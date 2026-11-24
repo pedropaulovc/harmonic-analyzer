@@ -1,10 +1,12 @@
 # MHA-PD-27 platen bottom guide: why each band tighter than the title block
 # stays (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the reason
-# lives here, not on the sheet). Read by the machinist review only. N-01 is
-# kept for the rail depth's band (.40/.39 here; .387 +.000/-.007 under the
-# held platen-rails change, #3540 C4, which creates this file with that N-01
-# entry), so the two files join without renumbering whichever lands second.
+# lives here, not on the sheet). Read by the machinist review only.
 necessity:
+  - id: N-01
+    feature: "sheet 1, the rail depth .383 +.000/-.003 (Depth@Guide, one-sided LIMITS, MHA-PD-11's section)"
+    kind: gap
+    reason: "deeper floats the platen into reducer disc MHA-PD-06"
+    source: "pd_platen_bottom_guide_spec.GUIDE_DEPTH_BAND is pd_platen_guide_spec's (MHA-PD-11's N-01 gives the numbers); owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B, superseding his 2026-11-24 .387 +.000/-.007: frameless MHA-PD-20 spacer, rails .383 +.000/-.003, check \"A .004 LEAF ENTERS AND A .013 LEAF DOES NOT\""
   - id: N-02
     feature: "sheet 1, the four rack-screw counterbores' Ø.125 +.005/-.000 (4X Ø.067 THRU ALL ⌴Ø.125 +.005/.000 ↧.219 ±.005): a wizard pocket's Ø is otherwise .XX, ±.01 (rule 3)"
     kind: gap
