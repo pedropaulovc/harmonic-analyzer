@@ -2607,7 +2607,7 @@ def test_review_prompt_rejects_reserved_token_before_reading_sheet_text(
 
 @pytest.mark.parametrize("kind", ["part", "assembly", "traveler"])
 def test_review_prompt_allows_reserved_token_in_sheet_text(
-    monkeypatch: pytest.MonkeyPatch, kind
+    monkeypatch: pytest.MonkeyPatch, kind, standing_page: Path
 ) -> None:
     sheet_text = f'Synthetic sheet quotes "{mr.SEVERITY_TOKEN}" verbatim.'
     monkeypatch.setattr(mr, "_text_layers", lambda _package: sheet_text)
@@ -2734,7 +2734,7 @@ def test_prompts_define_the_classification_contract() -> None:
     assert "Rule T10" in traveler_prompt
 
 
-def test_traveler_html_extraction_and_document_roles(tmp_path: Path) -> None:
+def test_traveler_html_extraction_and_document_roles(tmp_path: Path, standing_page: Path) -> None:
     traveler_pdf = _text_pdf(tmp_path / "part-traveler.pdf", [(80, 400, "Setup 1")])
     drawing_pdf = _text_pdf(tmp_path / "part.pdf", [(80, 400, "FRONT 1:1")])
     html_file = tmp_path / "traveler-hobby.html"
@@ -3144,7 +3144,7 @@ def test_necessity_register_rejects_malformed_entries(
 
 
 def test_review_prompt_states_the_necessity_register(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, standing_page: Path
 ) -> None:
     source = _text_pdf(tmp_path / "sheet.pdf", [(100, 400, "FRONT 5:1")])
     monkeypatch.setattr(mr, "CAD_ROOT", tmp_path)
