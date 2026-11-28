@@ -192,6 +192,13 @@ def test_no_printed_text_cites_an_internal_rule_or_ruling() -> None:
     assert not _internal_hits({**printed_constants(), **printed_registry_fields()})
 
 
+def test_no_printed_text_names_the_assembly_instructions_file() -> None:
+    """Owner 2026-11-28: a shop reader does not know ASSEMBLY.md; sheets name
+    the document as _assembly_instructions.PRINTED_NAME."""
+    texts = {**printed_constants(), **printed_registry_fields()}
+    assert {name for name, text in texts.items() if "ASSEMBLY.MD" in text.upper()} == set()
+
+
 def test_post_mount_screw_prints_no_installation_notes() -> None:
     row = yaml.safe_load((PARTS / "dt-vn-post-mount-screw.yaml").read_text(encoding="utf-8"))
     assert "installation_notes" not in row["dt-vn-post-mount-screw"]

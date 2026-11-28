@@ -1424,7 +1424,7 @@ def _fitup_text() -> dict[str, str]:
         # ASSEMBLY.md prints, #2889).
         "spring-bottom-loops-left": (
             f"LEAVE EACH BOTTOM LOOP FREE: {steps.HA_ANCHORS_SET_REF} ({INSTRUCTIONS}) "
-            f"HOOKS IT TO ITS {anchor} ANCHOR."
+            f"THREADS EACH {anchor} ANCHOR AND HOOKS IT."
         ),
     }
 

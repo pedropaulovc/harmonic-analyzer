@@ -573,9 +573,10 @@ def test_layout_keeps_text_off_the_part_border_and_title_block() -> None:
     shank_right = center_x + bolt.SHANK_DIA / 2 * scale
     keep = bolt_drawing.FRONT_KEEP
     # R3 measured ~2.57 mm per character of dimension text and ~5.75 mm per
-    # line. The widest cut-length line (28 characters, ~72 mm) stays inside
-    # the 12.7 mm border and 10 mm clear of the hex head.
-    cut_half_width = 0.036
+    # line. The widest cut-length line stays inside the 12.7 mm border and
+    # 10 mm clear of the hex head.
+    widest = max(map(len, bolt_drawing.DIMENSION_CALLOUTS["CutLength"].splitlines()))
+    cut_half_width = widest * 0.00257 / 2
     assert keep["CutLength"][0] - cut_half_width > 0.0127
     assert keep["CutLength"][0] + cut_half_width < head_left - 0.010
     assert tip_y < keep["CutLength"][1] < tip_y + bolt.LENGTH * scale
