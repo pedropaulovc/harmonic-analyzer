@@ -9,8 +9,6 @@ review leaf, when one exists, keys it instead.
 from __future__ import annotations
 
 import re
-import tomllib
-import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Sequence
@@ -18,7 +16,7 @@ from typing import Sequence
 from _paths import CAD_ROOT
 from machinist_exceptions import MachinistException, load_exceptions_file
 from machinist_review_config import split_versioned_guidelines
-from machinist_review_sheets_mcp import PDFIUM_LOCK, SheetStore
+from machinist_review_sheets_mcp import SheetStore
 
 GUIDELINES_FILE = CAD_ROOT / "docs" / "traveler-guidelines.md"
 PROCESS_ROOT = CAD_ROOT / "process"
@@ -33,20 +31,6 @@ STANDING_HTML = (
 STANDING_HEADING = (
     "SHOP STANDING INSTRUCTIONS (common sense in this shop: the traveler must "
     "not repeat or re-word any of it)"
-)
-# A plan converted to the standing page (root ``standing = true``) prints this
-# file's ``[standing] pointer`` at its head. Plans convert batch by batch (owner
-# 2026-11-25): an unconverted plan's review neither reads the standing page nor
-# applies rule T18's standing-page items. When
-# cad/config/machinist-review/standing-unconverted.yaml empties, delete it,
-# STANDING_NOT_APPLIED and its branch in standing_block.
-STANDING_TOML = PROCESS_ROOT / "shop" / "standing.toml"
-STANDING_NOT_APPLIED = (
-    "SHOP STANDING INSTRUCTIONS: NOT APPLIED (this plan is not yet converted to "
-    "the shop standing page; owner 2026-11-25: plans convert batch by batch). "
-    "Do not report rule T18 items about the standing page: repeated or "
-    "re-worded standing rules, the pointer line, or cautions in the head. Rule "
-    "T18's running page header/footer item and every other rule still apply."
 )
 
 
@@ -200,48 +184,6 @@ def standing_section(html: str) -> str:
     )
 
 
-def standing_pointer() -> str:
-    """The ``[standing] pointer`` line a converted plan prints at its head."""
-    pointer = tomllib.loads(STANDING_TOML.read_text(encoding="utf-8"))["standing"]["pointer"]
-    if not isinstance(pointer, str) or not pointer.strip():
-        raise ValueError(f"{STANDING_TOML}: [standing] pointer must be a non-empty string")
-    return pointer
-
-
-def standing_converted(traveler_text: str) -> bool:
-    """Whether a traveler's printed text carries the standing pointer. Compared
-    in Unicode compatibility form (a PDF text layer may print the ligature
-    ``ﬁ`` for ``fi``) with all whitespace removed (it wraps the line and may
-    split a word where the HTML does not)."""
-    def squeeze(text: str) -> str:
-        return "".join(unicodedata.normalize("NFKC", text).split())
-
-    return squeeze(standing_pointer()) in squeeze(traveler_text)
-
-
-def pdf_text(paths: Sequence[Path]) -> str:
-    """The raw text layer of every PDF in ``paths``, page by page."""
-    import pypdfium2 as pdfium
-
-    pages = []
-    with PDFIUM_LOCK:
-        for path in paths:
-            if path.suffix.casefold() != ".pdf":
-                continue
-            document = pdfium.PdfDocument(str(path))
-            try:
-                for page in document:
-                    textpage = page.get_textpage()
-                    try:
-                        pages.append(textpage.get_text_range())
-                    finally:
-                        textpage.close()
-                        page.close()
-            finally:
-                document.close()
-    return "\n".join(pages)
-
-
 def document_roles(
     sources: Sequence[Path], companion_count: int, sheet_count: int
 ) -> str:
@@ -250,17 +192,13 @@ def document_roles(
     then the shop standing page (``standing_block``). Everything a traveler
     review adds lives here, so ``machinist_review.py`` (a key input of every
     drawing review) stays as it is."""
-    return _companion_roles(sources, companion_count, sheet_count) + standing_block(
-        sources[: len(sources) - companion_count]
-    )
+    return _companion_roles(sources, companion_count, sheet_count) + standing_block()
 
 
-def standing_block(traveler_sources: Sequence[Path], standing: Path | None = None) -> str:
-    """A converted plan's traveler (its printed text carries the standing
-    pointer) gets the standing page's text, refused when the page is missing;
-    an unconverted one gets STANDING_NOT_APPLIED."""
-    if not standing_converted(pdf_text(traveler_sources)):
-        return f"\n{STANDING_NOT_APPLIED}\n"
+def standing_block(standing: Path | None = None) -> str:
+    """Every plan is converted to the standing page (root ``standing = true``,
+    owner 2026-11-25), so every traveler review gets the standing page's text,
+    refused when the page is missing."""
     standing = STANDING_HTML if standing is None else standing
     if not standing.is_file():
         raise FileNotFoundError(standing_missing(standing))

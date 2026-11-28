@@ -55,11 +55,24 @@ part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel flat bar (drawing: {{cad.material_spec}})"
 stock = "{{process.blank_x_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks."
-note = "Inches unless mm; G-code and console entries in mm (the files and the controller run G21). Finished {{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat. Speeds on the PM-30MV low belt (100–2800 rpm): no belt change. Both blanks go through each mill setup in turn before the next setup: after the first, unclamp it, clamp the second as the Holding says and pick up again every zero taken on the part itself (each setup's X0; Setup 4's Z0 on the sawn top; Setup 7's X0, Y0 and Z0); the fixed jaw's Y0 and a stack or parallel Z0 stand. Then run the file and its checks on it. Home the mill ($H) once, after switching it on: every M6's trip to the tool setter and the tap files' G53 retract count from home. Home again only after a power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash: homing brings the stored G54 back. Then check every zero of the setup again, each the way its step set it: each must read what its step set, within .001 in. One does not, cannot be reached with the part in, or the part may have moved: take the setup again from its first step, the part out. They all do: run the interrupted file again from its start. Feed Hold, then Reset with the axes stopped keeps position and G54: no homing, no new zero; run the interrupted file again from its start: its first M6 measures the tool, and cuts already made are cut in air."
 shop = "../shop"
 stock_refs = ["1018-flat-1x1-1-4"]
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
+
+# The shop's standing page carries what every traveler shares (units,
+# speeds, homing, Feed Hold, tool changes, proving a file, burrs); This job
+# keeps the finished sizes, the two blanks' order and the primer to buy.
+# PA04's proof stays at its step: it raises Z0 1.600 in, not the page's 1.000.
+standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat."],
+  ["Two blanks", "Both blanks go through each mill setup before the next. After the first, clamp the second as the Holding says and pick up again every zero taken on the part (each setup's X0; Setup 4's Z0 on the sawn top; Setup 7's X0, Y0 and Z0); the fixed jaw's Y0 and a stack or parallel Z0 stand. Then run the file and its checks."],
+  ["To buy", "Rust-Oleum Stops Rust Clean Metal Primer 7780830 (not owned; the last setup waits for it)."],
+]
 
 [cad]
 file = "../../out/features/dt_arbor_pedestal/features.toml"
@@ -350,7 +363,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 13/16 in and the 1/2 in parallels of the set stacked against each jaw. The blank lying on them along the jaws, W DOWN, gripped on F (against the FIXED jaw) and the opposite narrow face, centred on the jaws. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_x_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
-datum = "Program PA01_width (cam:dt_arbor_pedestal). G54: X0 the blank's LEFT end, Y0 the fixed jaw's face (F), Z0 the stacks' top (W); +Y toward the fixed jaw. The file starts with an M6 for the end mill; tool lengths from the tool setter."
+datum = "Program PA01_width (cam:dt_arbor_pedestal). G54: X0 the blank's LEFT end, Y0 the fixed jaw's face (F), Z0 the stacks' top (W); +Y toward the fixed jaw. The file starts with an M6 for the end mill."
 diagram = { file = "diagrams/width.svg", alt = "Across the jaws from the right end, 4 px/mm: the blank lying along the jaws on the 13/16 + 1/2 in stacks at each jaw, W down, F against the fixed jaw; the 1/2 in end mill, to scale, on its first level on a pass wholly over the blank, running +X toward you, faces the top face down in levels to the width: it becomes the east side E." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_x_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.east_side_width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_z_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{process.blank_x_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -358,17 +371,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before the first blank goes in, G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack, the jaws open."
-instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; the tool setter measures it). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the stack."
+instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the stack."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: G54 X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
 instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's LEFT end from the left, G10 L20 P1 X-2.540."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "First blank only: prove PA01_width in air, Z0 raised 1.000 in; every move clears the jaws. Then Z0 back."
-instruction_detailed = "First blank only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + 25.400) raises Z0 1.000 in. Run PA01_width, watching each move clear the jaws. G10 L2 P1 Z(the noted Z) puts Z0 back."
 feed = "hand"
 
 [[setups.operations]]
@@ -402,22 +410,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}",
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.blank_length_max_mm}}"], section_mm = { y = "{{cad.east_side_width_mm}}", z = "{{process.blank_z_mm}}" }, vise_left = "end" }
 
 [[setups.operations]]
-instruction = "Before clamping: file the burr off E's four edges (milled in Setup 2), one light stroke along each, and wipe the blank and the stacks clean: a burr tilts it."
-feed = "hand"
-
-[[setups.operations]]
 instruction = "Before the first blank goes in, G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack, the jaws open."
-instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: console M6 T1 (the tool setter measures it). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the stack."
+instruction_detailed = "Before the first blank goes in, the stacks in place and the jaws open: console M6 T1. Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the stack."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: G54 X0 the blank's RIGHT end, Y0 the fixed jaw's face (W): edge finder (900 rpm)."
 instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's RIGHT end from the right, G10 L20 P1 X2.540 (plus: the finder's centre is right of the end)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "First blank only: prove PA02_depth in air, Z0 raised 1.000 in. Then Z0 back."
-instruction_detailed = "First blank only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + 25.400) raises Z0 1.000 in. Run PA02_depth, watching each move clear the jaws. G10 L2 P1 Z(the noted Z) puts Z0 back."
 feed = "hand"
 
 [[setups.operations]]
@@ -444,15 +443,11 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 7/8 in parallel against each jaw. The blank upright on them, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
-datum = "Program PA03_seat. G54: X0 the near end N (the blank's left side), +X toward F; Y0 the fixed jaw's face (W), +Y toward it; Z0 the faced seat. The hold-down hole at X {{cad.hold_down_hole_z_from_min_mm:.3f}}, Y −{{cad.hold_down_hole_lateral_mm:.3f}} mm. Tool lengths from the tool setter at each M6; at every M6 stop the file has stopped the spindle and lifted the tool above the part."
+datum = "Program PA03_seat. G54: X0 the near end N (the blank's left side), +X toward F; Y0 the fixed jaw's face (W), +Y toward it; Z0 the faced seat. The hold-down hole at X {{cad.hold_down_hole_z_from_min_mm:.3f}}, Y −{{cad.hold_down_hole_lateral_mm:.3f}} mm."
 diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the blank upright on two 7/8 in parallels, a sawn end up, F toward you, N away; the 1/2 in end mill, to scale, at Z0 on a pass wholly over the blank, running +X, faces the seat {{process.seat_skim_mm:in.3dot}} off the sawn end. The hold-down hole's place dashed; the #15 drill is the next picture's." }
 envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.depth_top_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
-
-[[setups.operations]]
-instruction = "Before clamping: file the burr off N's four edges (milled in Setup 3), one light stroke along each, and wipe the blank and the parallels clean: a burr tilts it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the near end N, Y0 the fixed jaw's face (W): edge finder (900 rpm)."
@@ -461,12 +456,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; the tool setter measures it). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z0.559 (the {{process.seat_skim_mm:in.3dot}} skim plus the .002 leaf)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "First blank only: prove PA03_seat in air, Z0 raised 1.000 in; every move clears the jaws, through every M6. Then Z0 back."
-instruction_detailed = "First blank only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + 25.400) raises Z0 1.000 in. Run PA03_seat through every M6, watching each move clear the jaws. G10 L2 P1 Z(the noted Z) puts Z0 back."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z0.559 (the {{process.seat_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -520,19 +510,15 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 7/8 in + 1/2 in stacks against each jaw (1/8 in thick: the bore falls between them). The part lying along the jaws, N UP, F down on both stacks; gripped on W (against the FIXED jaw) and E; the seat to the RIGHT; centred on the jaws. The jaws grip only the lower {{process.step_grip_mm:in.3dot}} (a third of the part's height): the strap and the far face's stock. The step's floor stands {{process.step_floor_mm:in.3dot}} above the stacks, above the jaw tops; tap the part down onto both stacks and close the vise firmly."
-datum = "Program PA04_step_bore. G54: X0 the seat (the part's RIGHT end), the part to −X; Y0 the fixed jaw's face (W), +Y toward it; Z0 the stacks' top (F). The foot top at X −{{cad.foot_top_height_mm:.3f}}; the bore at X −{{cad.arbor_bore_height_mm:.3f}}, Y −{{cad.arbor_bore_lateral_mm:.3f}} mm. Tool lengths from the tool setter at each M6; at every M6 stop the file has stopped the spindle and lifted the tool above the part."
+datum = "Program PA04_step_bore. G54: X0 the seat (the part's RIGHT end), the part to −X; Y0 the fixed jaw's face (W), +Y toward it; Z0 the stacks' top (F). The foot top at X −{{cad.foot_top_height_mm:.3f}}; the bore at X −{{cad.arbor_bore_height_mm:.3f}}, Y −{{cad.arbor_bore_lateral_mm:.3f}} mm."
 diagram = { file = "diagrams/step.svg", alt = "From the front, 5.5 px/mm: the part lying on the 7/8 + 1/2 in stacks, N up, the seat to the right, the moving jaw in front as an outline; the 1/2 in end mill, to scale, on its first level and first pass at the left end, running −Y out of the page from W toward E (conventional); the step comes down in levels to the strap, the passes stepping toward the seat, the last with its edge on the foot top. The bore's centre line; the V drill is its own picture." }
 envelope = { x_span_mm = ["{{process.upright_top_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.step_riser_height_mm}}", "{{process.depth_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.step_riser_height_mm}}", "{{process.bore_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_v_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.upright_top_max_mm}}", part_height_mm = "{{process.depth_top_mm}}", parallel_height_mm = "{{process.step_riser_height_mm}}", overhang_mm = ["{{process.vise_step_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_top_max_mm}}"], section_mm = { y = "{{cad.east_side_width_mm}}", z = "{{process.step_floor_mm}}" }, vise_left = "end" }
 
 [[setups.operations]]
-instruction = "Before clamping: file the burr off the seat's four edges (milled in Setup 4), one light stroke along each, and wipe the part and the stacks clean: a burr tilts it."
-feed = "hand"
-
-[[setups.operations]]
 instruction = "Before the first part goes in, G54 Z0: the stacks' top, touched with the end mill on the fixed-jaw stack, the jaws open."
-instruction_detailed = "Before the first part goes in, the stacks in place and the jaws open: console M6 T1 (the tool setter measures it). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the part in: the collet would meet the part before the tip reached the stack."
+instruction_detailed = "Before the first part goes in, the stacks in place and the jaws open: console M6 T1. Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051. Raise Z. Not with the part in: the collet would meet the part before the tip reached the stack."
 feed = "hand"
 
 [[setups.operations]]
@@ -541,8 +527,8 @@ instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm):
 feed = "hand"
 
 [[setups.operations]]
-instruction = "First blank only: prove PA04_step_bore in air, Z0 raised {{process.step_prove_raise_mm:in.3dot}} in (the uncut top and the drill clear); every pass crosses above the jaw tops, through every M6. Then Z0 back."
-instruction_detailed = "First blank only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + {{process.step_prove_raise_mm:.3f}}) raises Z0 {{process.step_prove_raise_mm:in.3dot}} in: the drill's point then stands above N. Run PA04_step_bore through every M6, watching each move cut only air and each pass cross above the jaws. G10 L2 P1 Z(the noted Z) puts Z0 back."
+instruction = "First blank only: prove PA04_step_bore in air with Z0 raised {{process.step_prove_raise_mm:in.3dot}} in, not 1.000: at 1.000 the V drill would reach the uncut near end. Then Z0 back."
+instruction_detailed = "First blank only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + {{process.step_prove_raise_mm:.3f}}) raises Z0 {{process.step_prove_raise_mm:in.3dot}} in: the drill's point then stands above N. Run PA04_step_bore, watching each move cut only air. G10 L2 P1 Z(the noted Z) puts Z0 back."
 feed = "hand"
 
 [[setups.operations]]
@@ -618,29 +604,20 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 7/8 in parallels back against the jaws. The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}."
-datum = "Programs PA05_top_apex and PA06_apex_tap. G54: X0 the near end N (the RIGHT side), the part to −X; Y0 the fixed jaw's face (W), +Y toward it; Z0 the parallels' top (the seat). The apex hole at X −{{cad.apex_tap_z_from_min_mm:.3f}}, Y −{{cad.apex_tap_lateral_mm:.3f}} mm, the top at Z {{cad.envelope_y_mm:.3f}}. Tool lengths from the tool setter at each M6; every file starts with an M6 for its first tool, and at every M6 stop the file has stopped the spindle and lifted the tool above the part."
+datum = "Programs PA05_top_apex and PA06_apex_tap. G54: X0 the near end N (the RIGHT side), the part to −X; Y0 the fixed jaw's face (W), +Y toward it; Z0 the parallels' top (the seat). The apex hole at X −{{cad.apex_tap_z_from_min_mm:.3f}}, Y −{{cad.apex_tap_lateral_mm:.3f}} mm, the top at Z {{cad.envelope_y_mm:.3f}}. Every file starts with an M6 for its first tool."
 diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 7/8 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
 envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.step_floor_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before clamping: file the burr off the step's edges, the foot top's and the bore's mouths (milled in Setup 5), one light stroke along each, and wipe the part and the parallels clean."
-feed = "hand"
-
-[[setups.operations]]
 instruction = "Before the first part goes in, G54 Z0: the parallels' top (the seat), touched with the end mill on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before the first part goes in, the parallels in place and the jaws open: console M6 T1 (the tool setter measures it). Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z0.051. Raise Z. Not with the part in: the collet would meet the part before the tip reached the parallel."
+instruction_detailed = "Before the first part goes in, the parallels in place and the jaws open: console M6 T1. Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z0.051. Raise Z. Not with the part in: the collet would meet the part before the tip reached the parallel."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The part clamped as Holding says: G54 X0 the near end N (the RIGHT side), Y0 the fixed jaw's face (W): edge finder (900 rpm), its tip on the foot above the parallels."
 instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the part, G10 L20 P1 Y-2.540; its tip about .10 in above the seat, on the foot (below the jaw tops is fine: the jaws stand back from N), on N from the right, G10 L20 P1 X2.540."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "First part only: prove PA05_top_apex in air, Z0 raised 1.000 in, through every M6. Then Z0 back."
-instruction_detailed = "First part only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + 25.400) raises Z0 1.000 in. Run PA05_top_apex through every M6, watching each move. G10 L2 P1 Z(the noted Z) puts Z0 back."
 feed = "hand"
 
 [[setups.operations]]
@@ -694,7 +671,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run PA06_apex_tap: M6 T6, the tap guide in the 1/2 in collet, pointed end out (the tool setter measures it), spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run PA06_apex_tap: M6 T6, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front, 3 px/mm: the 4-40 tap, to scale across, in the T-handle wrench (schematic) in the apex hole; the Fisher tap guide in the spindle, its 1/2 in shank and 3/16 point to scale, the point in the wrench's centre hole; tap, wrench and guide in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]
@@ -729,10 +706,6 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.foot_top_height_mm}}",
 beam = { axis = "y", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.foot_top_height_mm}}"], section_mm = { x = "{{process.strap_net_width_mm}}", z = "{{cad.strap_outer_face_depth_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before clamping: file the burr off the top end's edges and the apex hole's mouth (milled in Setup 6), one light stroke along each, and wipe the part and the stack clean."
-feed = "hand"
-
-[[setups.operations]]
 instruction = "G54 X0 and Y from the bore: edge finder (900 rpm) on its walls; the seat is Y0, {{cad.arbor_bore_height_in:.3dot}} from the bore's centre (the jaws close on the foot: nothing else is reachable)."
 instruction_detailed = "Edge finder (900 rpm) in the bore, its tip .10 below F. X: on the bore's left wall G10 L20 P1 X0; on its right wall read the DRO X; MDI G0 X(half that reading); G10 L20 P1 X0. Y: on the bore's wall toward the moving jaw G10 L20 P1 Y0; on the wall toward the fixed jaw read the DRO Y; MDI G0 Y(half that reading); G10 L20 P1 Y-{{cad.arbor_bore_height_mm:.3f}}."
 feed = "hand"
@@ -751,12 +724,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: N, from F. The end mill touched on F over the foot, Z set to the F-to-N reading noted before clamping."
-instruction_detailed = "Console M6 T1 (the tool setter measures it). MDI G0 X0 Y-2.540: the cutter over the foot. Spindle stopped, its tip just dragging a .002 feeler leaf on F: G10 L20 P1 Z(the F-to-N reading × 25.4 + 0.051)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "First part only: prove PA07_outline in air, Z0 raised 1.000 in; every move clears the jaws. Then Z0 back."
-instruction_detailed = "First part only: send $# and note the G54 line's Z. G10 L2 P1 Z(that Z + 25.400) raises Z0 1.000 in. Run PA07_outline, watching each move clear the jaws. G10 L2 P1 Z(the noted Z) puts Z0 back."
+instruction_detailed = "Console M6 T1. MDI G0 X0 Y-2.540: the cutter over the foot. Spindle stopped, its tip just dragging a .002 feeler leaf on F: G10 L20 P1 Z(the F-to-N reading × 25.4 + 0.051)."
 feed = "hand"
 
 # PA07 stays on the chart setting, its cuts as they were: the outline finish
@@ -853,7 +821,7 @@ instruction = "If the enamel cannot follow now: oil the pedestal lightly, bag it
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Paint (the drawing: {{cad.finish}}): the owner's Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, the paint maker's primer for bare metal. The primer is not owned: buy it. The enamel: check the shelf, buy if none."
+instruction = "Paint (the drawing: {{cad.finish}}): the owner's Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, the paint maker's primer for bare metal. The enamel: check the shelf, buy if none."
 feed = "hand"
 
 [[setups.operations]]
