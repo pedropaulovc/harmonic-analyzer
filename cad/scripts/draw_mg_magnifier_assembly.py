@@ -7,14 +7,17 @@ model dimension (mg_magnifier_assembly_spec). The front view prints the lever
 group's two operator settings, the clamp station and the fixture drop. Every
 other view carries a letter (drawing-guidelines.md rules 9 and 26), its
 boundary circle or viewing arrow drawn on the right side view:
-- DETAIL A (2:1) shows only the bar, the axle and the spacer on its shank.
-  It prints, as references, the model's shank-step station from the
-  spacer's outer face (owner ruling 2026-11-24, fit audit part 2, C11: the
-  axle is set to the trial stack; the wheel hub hides the step once it is
-  fitted) and the axle's plain end below the bar's far face, where that
-  setting leaves it. A broken-out window to the axle's mid-plane shows the
-  plain end, sunk in the bar's bore, as the visible edge that reference
-  ends on.
+- DETAIL A (2:1) shows everything its rectangular boundary takes in: the
+  bar, the axle, the spacer and the whole wheel stack on the axle (items
+  14-18), so nothing inside the boundary is left out (issue #3658). It
+  prints, as references, the model's shank-step station from the spacer's
+  outer face (owner ruling 2026-11-24, fit audit part 2, C11: the axle is
+  set to the trial stack; the wheel hub hides the step once it is fitted)
+  and the axle's plain end below the bar's far face, where that setting
+  leaves it. One broken-out window to the axle's mid-plane, from past the
+  bar's far face to past the spigot face, shows the plain end, sunk in the
+  bar's bore, and the step, inside the hub, as the visible edges those
+  references end on (rule 9).
 - DETAIL B (4:1) shows the stack. It prints the drum's face below the
   wheel's spigot end as a reference (fit audit part 2, S4: seen, not read),
   the axle's thread end past the second nut as limits (the trial's
@@ -556,26 +559,39 @@ class StackDetail:
     """One cropped MG LEFT model view of the axle station.
 
     On this preserved view, sheet x runs with machine -z (away from the bar) and
-    sheet y with machine y. ``centre_d`` is the circle's centre as a stack
+    sheet y with machine y. ``centre_d`` is the view's anchor as a stack
     station d (from the bar front face, on the axle line); ``centre`` is where
     that point lands on the sheet. ``ink_drop_mm`` is how far below the axle
-    the detail's lowest printed edge stands, in model mm; the crop circle
-    itself does not print.
+    the detail's lowest printed edge stands, in model mm; the crop itself
+    does not print except where it cuts a part.
+
+    Its boundary, on the right side view and as the crop, is either a circle
+    of ``radius_mm`` round ``centre_d`` or, with ``fence_mm`` (d low, rise
+    low, d high, rise high, model mm from the axle line), a rectangle.
     """
 
     title: str
     scale: tuple[int, int]
     centre_d: float
-    radius_mm: float
     centre: tuple[float, float]
     stems: frozenset[str]
     ink_drop_mm: float
+    radius_mm: float = 0.0
+    fence_mm: tuple[float, float, float, float] | None = None
     orientation: str = stack.DRAWING_LEFT_VIEW
     # The detail's letter stands outside its boundary on the right side view,
     # toward this corner (x, y signs).
     letter_corner: tuple[int, int] = (1, 1)
     # Cut BREAK_OUT_WINDOW_MM to the axle's mid-plane before dimensioning.
     break_out: bool = False
+
+    def __post_init__(self) -> None:
+        if (self.radius_mm > 0.0) == (self.fence_mm is not None):
+            raise AssertionError(f"{self.title} needs one boundary: a radius or a fence")
+        if self.fence_mm is not None:
+            d_low, rise_low, d_high, rise_high = self.fence_mm
+            if not (d_low < self.centre_d < d_high and rise_low < 0.0 < rise_high):
+                raise AssertionError(f"{self.title}'s fence must hold its anchor")
 
     @property
     def letter(self) -> str:
@@ -593,17 +609,39 @@ class StackDetail:
             self.centre[1] + rise * self.mm,
         )
 
-    @property
-    def model_centre_m(self) -> tuple[float, float, float]:
+    def model_m(self, d: float, rise: float = 0.0) -> tuple[float, float, float]:
+        """Stack station ``d``, ``rise`` mm above the axle, as a machine point (m)."""
         return (
             stack.AXLE_X / 1000.0,
-            stack.AXLE_Y / 1000.0,
-            (stack.BAR_FRONT_Z - self.centre_d) / 1000.0,
+            (stack.AXLE_Y + rise) / 1000.0,
+            (stack.BAR_FRONT_Z - d) / 1000.0,
         )
+
+    @property
+    def model_centre_m(self) -> tuple[float, float, float]:
+        return self.model_m(self.centre_d)
 
     @property
     def crop_radius(self) -> float:
         return self.radius_mm * self.mm
+
+    def frames(self, d: float, rise: float = 0.0) -> bool:
+        """Whether stack station ``d``, ``rise`` above the axle, lies inside
+        the boundary."""
+        if self.fence_mm is None:
+            return math.hypot(d - self.centre_d, rise) < self.radius_mm
+        d_low, rise_low, d_high, rise_high = self.fence_mm
+        return d_low < d < d_high and rise_low < rise < rise_high
+
+    @property
+    def crop_box(self) -> tuple[float, float, float, float]:
+        """The crop's sheet box (left, bottom, right, top)."""
+        if self.fence_mm is None:
+            x, y = self.centre
+            r = self.crop_radius
+            return x - r, y - r, x + r, y + r
+        d_low, rise_low, d_high, rise_high = self.fence_mm
+        return (*self.sheet_xy(d_low, rise_low), *self.sheet_xy(d_high, rise_high))
 
     @property
     def label_text(self) -> str:
@@ -789,25 +827,48 @@ if (
 
 
 # The free field right of the isometric, above the title block. The gauge
-# detail spans the bar's far face to past the step; its lowest edge is the
-# bar's underside, the bore row height below the axle. Its circle frames the
-# bar's far face (the plain end's setting reads from it) to the step with
-# this much margin either side, so it grows with the spacer the gauge
-# carries (about 48 long, the circle about 120 across at 2:1). The endshake
-# detail spans the spigot face to the axle's tip; the hub and drum fill the
-# circle up to the spigot face, so its lowest edge is the circle's chord
-# there.
-_PRESSED_MARGIN = 6.25
+# detail's boundary is a rectangle (issue #3658): a circle wide enough to
+# frame the bar's far face (the plain end's setting reads from it) and the
+# step took in the wheel stack, which the detail then left out. The
+# rectangle runs from past the bar's far face to past the axle's thread
+# end, so the whole stack on the axle is in it, and stands this high either
+# side of the axle: over the drum (the hub and its spokes run past it and
+# are cut by it), so its lowest printed edge is the crop's own cut through
+# the hub. Every part inside it is drawn, as the right side view shows them.
+# The endshake detail spans the spigot face to the axle's tip; the hub and
+# drum fill the circle up to the spigot face, so its lowest edge is the
+# circle's chord there.
+_PRESSED_D_MARGIN = 5.0
+_PRESSED_TIP_MARGIN = 2.0
+PRESSED_FENCE_RISE = 11.0
 PRESSED = StackDetail(
     notes.PRESS_DETAIL_TITLE,
     (2, 1),
     (stack.BAR_FAR_D + stack.STEP_D) / 2.0,
-    (stack.STEP_D - stack.BAR_FAR_D) / 2.0 + _PRESSED_MARGIN,
     # 12 mm right of the old 0.330, so the plain end's reference, left of the
     # bar's far face, clear the isometric (its ink ends at x 0.255).
     (0.342, 0.200),
-    frozenset({"mg-wheel-bar", "mg-wheel-axle", "mg-wheel-axle-spacer"}),
-    BORE_ROW_HEIGHT,
+    frozenset(
+        {
+            "mg-wheel-bar",
+            "mg-wheel-axle",
+            "mg-wheel-axle-spacer",
+            "mg-vn-wheel-axle-back-washer",
+            "mg-magnifying-wheel",
+            "mg-wheel-drum",
+            "mg-vn-wheel-axle-front-washer",
+            "mg-vn-wheel-axle-nut",
+            # The lever wire leaves the drum inside the rectangle too.
+            notes.WIRE,
+        }
+    ),
+    PRESSED_FENCE_RISE,
+    fence_mm=(
+        stack.BAR_FAR_D - _PRESSED_D_MARGIN,
+        -PRESSED_FENCE_RISE,
+        stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
+        PRESSED_FENCE_RISE,
+    ),
     # Its label is the title and scale only, as DETAIL B's: the letter,
     # boundary and break-out say what the view shows, and the bond lives in
     # steps 9-9F and NOTE 1 (rule 9; machinist review, run
@@ -815,37 +876,47 @@ PRESSED = StackDetail(
     letter_corner=(-1, 1),
     break_out=True,
 )
-# DETAIL A's broken-out window (rule 9, issue #3031): the axle's plain end
-# sits BACK_END_SUNK inside the bar's bore, so a plain hidden-lines-removed
-# view never draws the edge BackEndSunk ends on. The window, (d, rise) mm
-# fit points of a closed freehand boundary, spans the far face and the plain
-# end with room either side and stays inside the bar's top and bottom faces
-# (BAR_TOP_ABOVE_ROW over, BORE_ROW_HEIGHT under the axle). It is cut from
-# the bar's +x end, the nearest face to the MG LEFT viewer, down to the
-# axle's mid-plane.
-_BREAK_OUT_CENTRE_D = stack.BAR_FAR_D + 2.0
-_BREAK_OUT_HALF_D = 3.5
-_BREAK_OUT_HALF_RISE = 4.0
+# DETAIL A's broken-out window (rule 9, issues #3031 and #3658): the axle's
+# plain end sits BACK_END_SUNK inside the bar's bore and its shank step
+# inside the wheel hub, so a plain hidden-lines-removed view never draws the
+# edges BackEndSunk and PressGauge end on. The window, (d, rise) mm fit
+# points of a closed freehand boundary, spans the far face to past the
+# spigot face with room either end, and stays inside the bar's top and
+# bottom faces (BAR_TOP_ABOVE_ROW over, BORE_ROW_HEIGHT under the axle) and
+# the spigot. It is cut from the bar's +x end, the nearest face to the MG
+# LEFT viewer (the wheel's rim stands nearer the axle), down to the axle's
+# mid-plane.
+_BREAK_OUT_D = (stack.BAR_FAR_D - 1.5, stack.HUB_FRONT_D + 0.9)
+_BREAK_OUT_CENTRE_D = sum(_BREAK_OUT_D) / 2.0
+_BREAK_OUT_HALF_D = (_BREAK_OUT_D[1] - _BREAK_OUT_D[0]) / 2.0
+_BREAK_OUT_HALF_RISE = 4.2
+_BREAK_OUT_POINTS = 12
 BREAK_OUT_WINDOW_MM = tuple(
     (
         _BREAK_OUT_CENTRE_D + _BREAK_OUT_HALF_D * math.cos(angle) * wobble,
         _BREAK_OUT_HALF_RISE * math.sin(angle) * wobble,
     )
     for angle, wobble in (
-        (index * math.pi / 4.0, (1.0, 0.92)[index % 2]) for index in range(8)
+        (index * 2.0 * math.pi / _BREAK_OUT_POINTS, (1.0, 0.92)[index % 2])
+        for index in range(_BREAK_OUT_POINTS)
     )
 )
 BREAK_OUT_DEPTH = WHEEL_BAR_X0 + BAR_LENGTH / 2.0 - stack.AXLE_X
-# Where the plain end's edge is picked: on the end face's edge-on line,
-# well inside the pin's radius.
+if RIM_OUTER_DIA / 2.0 >= BREAK_OUT_DEPTH:
+    raise AssertionError("the bar's +x end must stand nearest the DETAIL A viewer")
+# Where the window's edges are picked, each on its face's edge-on line: the
+# plain end and the step well inside the pin's radius (the step's face runs
+# from the shank down to the relief), the spacer's outer face between the
+# back washer's rim and its own, above the window.
 PLAIN_END_PICK_RISE = 1.0
+STEP_PICK_RISE = 1.6
+SPACER_FACE_PICK_RISE = 4.6
 _ENDSHAKE_CENTRE_D = (stack.HUB_FRONT_D + TIP_Y) / 2.0
 _ENDSHAKE_RADIUS = 7.0
 ENDSHAKE = StackDetail(
     notes.ENDSHAKE_DETAIL_TITLE,
     (4, 1),
     _ENDSHAKE_CENTRE_D,
-    _ENDSHAKE_RADIUS,
     (0.330, 0.112),
     frozenset(
         {
@@ -859,6 +930,7 @@ ENDSHAKE = StackDetail(
         }
     ),
     math.sqrt(_ENDSHAKE_RADIUS**2 - (_ENDSHAKE_CENTRE_D - stack.HUB_FRONT_D) ** 2),
+    radius_mm=_ENDSHAKE_RADIUS,
     letter_corner=(1, 1),
 )
 if (PRESSED.letter, ENDSHAKE.letter) != (
@@ -930,20 +1002,19 @@ if (
 
 
 def boundary_letter_xy(
-    centre: tuple[float, float], radius: float, corner: tuple[int, int]
+    box: tuple[float, float, float, float], corner: tuple[int, int]
 ) -> tuple[float, float]:
-    """Top-left of a detail letter standing off its boundary toward ``corner``."""
-    offset = radius + DETAIL_LETTER_GAP
-    return (
-        centre[0] + corner[0] * offset - (LETTER_BOX[0] if corner[0] < 0 else 0.0),
-        centre[1] + corner[1] * offset + (LETTER_BOX[1] if corner[1] > 0 else 0.0),
-    )
+    """Top-left of a detail letter standing off its boundary's sheet box
+    (left, bottom, right, top) toward ``corner``."""
+    x = box[2] + DETAIL_LETTER_GAP if corner[0] > 0 else box[0] - DETAIL_LETTER_GAP - LETTER_BOX[0]
+    y = box[3] + DETAIL_LETTER_GAP + LETTER_BOX[1] if corner[1] > 0 else box[1] - DETAIL_LETTER_GAP
+    return x, y
 
 
-# The gauge's dimension line runs above the spacer and the shank, inside the
-# circle, its value and callout over it; the plain end's reference stands left of
-# the bar's far face, their line level with the gauge's, clear of the bar's
-# top face. The endshake's
+# The gauge's dimension line runs above DETAIL A's rectangle, clear of the
+# hub it cuts, its value and callout over it; the plain end's reference
+# stands left of the bar's far face, their line level with the gauge's. The
+# endshake's
 # text stands right of the stack, above the nuts and past the crop, with its
 # callout below; the drum recess's and the thread end's lines run below the
 # axle, under the nuts' corners and over DETAIL B's label, their texts left of
@@ -955,7 +1026,8 @@ def boundary_letter_xy(
 # plus callout lines) from the position down to the line (its limit texts at
 # y 90 mm drew their lines at 77-80 mm, through DETAIL B's label).
 DIM_TEXT_HALF_LINE = 0.00255
-GAUGE_RISE = 12.0
+GAUGE_LINE_CLEAR = 2.0
+GAUGE_RISE = PRESSED_FENCE_RISE + GAUGE_LINE_CLEAR + DIM_TEXT_HALF_LINE / PRESSED.mm
 BACK_END_SUNK_RUN = 0.019
 ENDSHAKE_RISE = 5.5
 STACK_LINE_DROP = 5.25
@@ -1070,9 +1142,10 @@ def _sketch_in_view(
     label: str,
 ) -> Any:
     """Sketch a ``kind`` ("circle": centre, rim point; "line": ends;
-    "spline": its fit points) at sheet points (m) in ``view``'s own sketch and
-    return it (draw_ch_channel_assembly._sketch_in_view, with deterministic
-    creation)."""
+    "spline": its fit points; "rectangle": two opposite corners) at sheet
+    points (m) in ``view``'s own sketch and return it, a rectangle as its
+    four segments (draw_ch_channel_assembly._sketch_in_view, with
+    deterministic creation)."""
     view = _early_bound(view, "IView")
     _activate(adapter, view, label=label)
     sketch = _early_bound(view.GetSketch(), "ISketch")
@@ -1095,6 +1168,13 @@ def _sketch_in_view(
             segment = manager.CreateSpline(
                 double_array([value for point in points for value in point[:3]])
             )
+        elif kind == "rectangle":
+            # ISketchManager.CreateCornerRectangle: two opposite corners, the
+            # four edge segments back.
+            segments = tuple(manager.CreateCornerRectangle(*points[0], *points[1]) or ())
+            if len(segments) != 4:
+                raise RuntimeError(f"the {label} rectangle has {len(segments)} segments, not 4")
+            return tuple(_early_bound(each, "ISketchSegment") for each in segments)
         else:
             create = getattr(manager, {"circle": "CreateCircle", "line": "CreateLine"}[kind])
             segment = create(*points[0], *points[1])
@@ -1108,9 +1188,10 @@ def _sketch_in_view(
 @_telemetry.traced("magnifier.break_out_plain_end")
 def _break_out_plain_end(adapter: Any, view: Any, detail: StackDetail) -> None:
     """Cut ``detail``'s BREAK_OUT_WINDOW down to the axle's mid-plane, so the
-    axle's plain end, sunk in the bar's bore, prints as a visible edge for
-    BackEndSunk to end on (rule 9: a section or breakout, never a hidden
-    line); read back the section count and pick that edge."""
+    axle's plain end, sunk in the bar's bore, and its shank step, inside the
+    wheel hub, print as visible edges for BackEndSunk and PressGauge to end
+    on (rule 9: a section or breakout, never a hidden line); read back the
+    section count and pick those edges and the spacer's outer face."""
     draw = adapter.currentModel
     native = _early_bound(view, "IView")
     sheet = tuple(detail.sheet_xy(d, rise) for d, rise in BREAK_OUT_WINDOW_MM)
@@ -1128,15 +1209,16 @@ def _break_out_plain_end(adapter: Any, view: Any, detail: StackDetail) -> None:
     count = int(native.GetBreakOutSectionCount())
     if count != 1:
         raise RuntimeError(f"{detail.title} holds {count} broken-out sections, not 1")
-    _pick_view_edge(
-        adapter,
-        native,
-        detail.sheet_xy(stack.BACK_END_D, PLAIN_END_PICK_RISE),
-        label=f"{detail.title} axle plain end",
-    )
+    for d, rise, name in (
+        (stack.BACK_END_D, PLAIN_END_PICK_RISE, "axle plain end"),
+        (stack.SPACER_FACE_D, SPACER_FACE_PICK_RISE, "spacer outer face"),
+        (stack.STEP_D, STEP_PICK_RISE, "axle shank step"),
+    ):
+        _pick_view_edge(adapter, native, detail.sheet_xy(d, rise), label=f"{detail.title} {name}")
     _telemetry.info(
         f"{detail.title}: broken out {BREAK_OUT_DEPTH:.3f} mm deep from the bar's "
-        "end; the axle's plain end is a visible edge"
+        "end; the axle's plain end, the spacer's outer face and the shank step "
+        "are visible edges"
     )
 
 
@@ -1144,6 +1226,9 @@ def _crop(
     adapter: Any, view: Any, detail: StackDetail | LeverTipDetail | WheelRestView
 ) -> None:
     """Create the ordinary native view crop and read back its persisted fence."""
+    if isinstance(detail, StackDetail) and detail.fence_mm is not None:
+        _crop_to_fence(adapter, view, detail)
+        return
     view = _early_bound(view, "IView")
     segment = _sketch_in_view(
         adapter,
@@ -1169,6 +1254,52 @@ def _crop(
             f"{detail.title} is not cropped: Crop2 status {status}, IsCropped {cropped}"
         )
     _crop_box(view, detail)
+
+
+def _crop_to_fence(adapter: Any, view: Any, detail: StackDetail) -> None:
+    """Crop ``detail`` to its rectangular fence (draw_pd_platen._crop_section's
+    sequence: the rectangle sketched in the view's own sketch, its four edges
+    selected, then Crop2) and prove the cropped outline holds the fence and
+    lost the hub and spokes outside it."""
+    view = _early_bound(view, "IView")
+    label = f"{detail.title} crop"
+    before = tuple(float(value) for value in view.GetOutline())
+    left, bottom, right, top = detail.crop_box
+    segments = _sketch_in_view(adapter, view, "rectangle", ((left, top), (right, bottom)), label=label)
+    for index, segment in enumerate(segments):
+        if not segment.Select4(index > 0, null_callout()):
+            raise RuntimeError(f"{label}: cannot select fence edge {index + 1}")
+    status = int(view.Crop2(False, False, 1))
+    adapter.currentModel.ClearSelection2(True)
+    adapter.currentModel.EditRebuild3()
+    view.UpdateViewDisplayGeometry()
+    cropped = bool(view.IsCropped())
+    outline = tuple(float(value) for value in view.GetOutline())
+    _telemetry.info(
+        f"magnifier: {label} Crop2 status {status}, IsCropped {cropped}, "
+        f"outline {before!r} -> {outline!r}, fence {detail.crop_box!r}",
+        crop_status=status,
+        cropped=cropped,
+    )
+    # The outline carries a margin past the fence (draw_pd_platen), so the
+    # proof is that it still holds the fence and lost height: the wheel's
+    # hub and spokes past the fence's top and bottom.
+    holds = (
+        outline[0] <= left + DETAIL_POSITION_TOL_M
+        and outline[1] <= bottom + DETAIL_POSITION_TOL_M
+        and outline[2] >= right - DETAIL_POSITION_TOL_M
+        and outline[3] >= top - DETAIL_POSITION_TOL_M
+    )
+    if (
+        status != CROP_NO_ERROR
+        or not cropped
+        or not holds
+        or outline[3] - outline[1] >= before[3] - before[1]
+    ):
+        raise RuntimeError(
+            f"{detail.title} did not crop to its fence: status {status}, IsCropped "
+            f"{cropped}, outline {before!r} -> {outline!r}, fence {detail.crop_box!r}"
+        )
 
 
 def _crop_box(
@@ -1322,19 +1453,42 @@ def _mark_right_side_view(
 ) -> None:
     """DETAIL A's and B's boundaries and VIEW C's and D's viewing arrows on
     the right side view (MG LEFT); every mark is view-owned, so it moves
-    with the view (draw_ch_channel_assembly._mark_detail)."""
+    with the view (draw_ch_channel_assembly._mark_detail). DETAIL A's
+    boundary is its fence rectangle, DETAIL B's its circle."""
     numerator, denominator = SHEET_SCALE
     for detail in (PRESSED, ENDSHAKE):
         label = f"right side view {detail.title} boundary"
-        centre = model_point_in_view(adapter, view, detail.model_centre_m, label=label)
-        centre = (float(centre[0]), float(centre[1]))
-        radius = detail.radius_mm * numerator / denominator / 1000.0
-        boundary = _sketch_in_view(
-            adapter, view, "circle", (centre, (centre[0] + radius, centre[1])), label=label
-        )
-        _ink_segment(adapter, boundary, CONTINUOUS_LINE_STYLE, label=label)
+        if detail.fence_mm is None:
+            centre = model_point_in_view(adapter, view, detail.model_centre_m, label=label)
+            centre = (float(centre[0]), float(centre[1]))
+            radius = detail.radius_mm * numerator / denominator / 1000.0
+            boundary = (
+                _sketch_in_view(
+                    adapter, view, "circle", (centre, (centre[0] + radius, centre[1])), label=label
+                ),
+            )
+            box = (centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius)
+        else:
+            d_low, rise_low, d_high, rise_high = detail.fence_mm
+            corners = [
+                tuple(float(value) for value in model_point_in_view(
+                    adapter, view, detail.model_m(d, rise), label=label
+                ))[:2]
+                for d, rise in ((d_low, rise_low), (d_high, rise_high))
+            ]
+            box = (
+                min(x for x, _ in corners),
+                min(y for _, y in corners),
+                max(x for x, _ in corners),
+                max(y for _, y in corners),
+            )
+            boundary = _sketch_in_view(
+                adapter, view, "rectangle", ((box[0], box[3]), (box[2], box[1])), label=label
+            )
+        for segment in boundary:
+            _ink_segment(adapter, segment, CONTINUOUS_LINE_STYLE, label=label)
         _activate(adapter, view, label=label)
-        letter_xy = boundary_letter_xy(centre, radius, detail.letter_corner)
+        letter_xy = boundary_letter_xy(box, detail.letter_corner)
         if add_note(adapter, detail.letter, *letter_xy) is None:
             raise RuntimeError(f"failed to letter the {label}")
         source_step(label)

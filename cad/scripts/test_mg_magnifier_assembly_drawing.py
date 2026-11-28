@@ -627,9 +627,7 @@ def test_every_printed_step_is_one_short_action_by_the_shared_lint() -> None:
 
 
 def _circle_box(detail) -> tuple[float, float, float, float]:
-    x, y = detail.centre
-    r = detail.crop_radius
-    return x - r, y - r, x + r, y + r
+    return detail.crop_box
 
 
 @pytest.mark.parametrize("detail", [drawing.PRESSED, drawing.ENDSHAKE])
@@ -664,10 +662,15 @@ def test_each_detail_s_lowest_ink_is_its_geometry() -> None:
     import mg_magnifying_wheel_spec as wheel
     import mg_vn_wheel_axle_front_washer_spec as washer
     import mg_vn_wheel_axle_nut_spec as nut
-    from mg_wheel_bar_geom import BAR_SIDE, BAR_TOP_ABOVE_ROW
 
-    # The bar's underside: the row stands BAR_TOP_ABOVE_ROW under the top face.
-    assert drawing.PRESSED.ink_drop_mm == pytest.approx(BAR_SIDE - BAR_TOP_ABOVE_ROW)
+    # DETAIL A's fence bottom: the hub stands past it, so the crop's own cut
+    # through the hub is the lowest ink; the drum, washers and nuts stand
+    # inside it.
+    fence = drawing.PRESSED.fence_mm
+    assert fence is not None
+    assert drawing.PRESSED.ink_drop_mm == pytest.approx(-fence[1])
+    assert drawing.PRESSED.ink_drop_mm < mg_magnifying_wheel_geom.HUB_DIA / 2.0
+    assert mg_magnifying_wheel_geom.DRUM_OD / 2.0 < drawing.PRESSED.ink_drop_mm
     # The circle's chord at the spigot face: the spigot fills it there, and
     # the nuts and washer beside it stand higher.
     detail = drawing.ENDSHAKE
@@ -723,7 +726,7 @@ def test_each_detail_frames_both_ends_of_its_dimensions() -> None:
     ):
         for name in keep:
             for d in legs[name]:
-                assert abs(d - detail.centre_d) < detail.radius_mm, (detail.title, name, d)
+                assert detail.frames(d), (detail.title, name, d)
 
 
 def test_the_limit_texts_stand_outside_the_parts_clear_of_their_neighbours() -> None:
@@ -773,12 +776,18 @@ def test_the_limit_texts_stand_outside_the_parts_clear_of_their_neighbours() -> 
     assert drawing.ENDSHAKE_KEEP[stack.THREAD_PAST_LOCKNUT_DIMENSION][0] + half_width < SHEET_RIGHT
 
 
-def test_the_gauge_line_clears_the_bar_inside_the_crop() -> None:
-    from mg_wheel_bar_geom import BAR_TOP_ABOVE_ROW
-
-    assert BAR_TOP_ABOVE_ROW + 5.0 <= drawing.GAUGE_RISE < drawing.PRESSED.radius_mm
+def test_the_gauge_line_clears_the_fence_and_the_hub_it_cuts() -> None:
+    # Issue #3658: the hub runs past DETAIL A's fence, so the gauge's line
+    # stands above the fence, its text over the gauge's span.
+    fence = drawing.PRESSED.fence_mm
+    assert fence is not None
+    line_rise = (drawing.GAUGE_LINE_Y - drawing.PRESSED.centre[1]) / drawing.PRESSED.mm
+    assert line_rise == pytest.approx(fence[3] + drawing.GAUGE_LINE_CLEAR)
     x, y = drawing.PRESSED_KEEP[stack.PRESS_GAUGE_DIMENSION]
-    assert math.dist((x, y), drawing.PRESSED.centre) < drawing.PRESSED.crop_radius
+    assert drawing.PRESSED.sheet_xy(stack.SPACER_FACE_D)[0] < x
+    assert x < drawing.PRESSED.sheet_xy(stack.STEP_D)[0]
+    assert y > drawing.PRESSED.crop_box[3]
+    assert y + drawing.text_over_line(stack.PRESS_GAUGE_DIMENSION, 0.0) < SHEET_TOP
 
 
 def test_the_endshake_line_rides_above_the_nuts_and_text_stands_past_the_crop() -> None:
@@ -791,11 +800,13 @@ def test_the_endshake_line_rides_above_the_nuts_and_text_stands_past_the_crop() 
     assert x + 0.030 < SHEET_RIGHT
 
 
-def test_detail_a_breaks_out_the_plain_end_inside_the_bar() -> None:
-    """Issue #3031 (rule 9): BackEndSunk ends on the axle's plain end, sunk
-    in the bar's bore, so DETAIL A cuts a window from the bar's +x end to the
-    axle's mid-plane over the far face and the plain end; it stays inside the
-    bar's faces and the crop, and only DETAIL A is broken out."""
+def test_detail_a_breaks_out_the_plain_end_and_the_step() -> None:
+    """Issues #3031 and #3658 (rule 9): BackEndSunk ends on the axle's plain
+    end, sunk in the bar's bore, and PressGauge on the shank step, inside the
+    wheel hub, so DETAIL A cuts one window from the bar's +x end to the
+    axle's mid-plane from past the far face to past the spigot face; it
+    stays inside the bar's faces, the spigot and the crop, and only DETAIL A
+    is broken out."""
     from mg_wheel_bar_geom import (
         AXLE_BORE_DIA,
         BAR_LENGTH,
@@ -809,17 +820,27 @@ def test_detail_a_breaks_out_the_plain_end_inside_the_bar() -> None:
     ds = [d for d, _rise in drawing.BREAK_OUT_WINDOW_MM]
     rises = [rise for _d, rise in drawing.BREAK_OUT_WINDOW_MM]
     assert min(ds) < stack.BAR_FAR_D - 1.0
-    assert max(ds) > stack.BACK_END_D + 1.0
+    assert max(ds) > stack.HUB_FRONT_D > stack.STEP_D
     assert min(max(rises), -min(rises)) * 0.92 > AXLE_BORE_DIA / 2.0 + 1.0
     assert max(rises) < BAR_TOP_ABOVE_ROW
     assert -min(rises) < BORE_ROW_HEIGHT
+    assert max(abs(rise) for rise in rises) < mg_magnifying_wheel_geom.SPIGOT_DIA / 2.0
     for d, rise in drawing.BREAK_OUT_WINDOW_MM:
-        assert math.hypot(d - drawing.PRESSED.centre_d, rise) < drawing.PRESSED.radius_mm
+        assert drawing.PRESSED.frames(d, rise)
     # Cut from the bar's +x end (nearest the MG LEFT viewer) to the axle line.
     assert WHEEL_BAR_X0 + BAR_LENGTH / 2.0 - drawing.BREAK_OUT_DEPTH == pytest.approx(
         stack.AXLE_X
     )
+    assert drawing.RIM_OUTER_DIA / 2.0 < drawing.BREAK_OUT_DEPTH
     assert 0.0 < drawing.PLAIN_END_PICK_RISE < mg_wheel_axle_spec.PIN_DIA / 2.0 - 0.5
+    # The step's face runs from the shank down to the relief; the spacer's
+    # outer face pick stands above the window, under the spacer's rim.
+    assert (
+        mg_wheel_axle_spec.RELIEF_DIA / 2.0
+        < drawing.STEP_PICK_RISE
+        < mg_wheel_axle_spec.PIN_DIA / 2.0
+    )
+    assert max(rises) < drawing.SPACER_FACE_PICK_RISE < mg_wheel_axle_spacer_spec.OD / 2.0
 
 
 def test_break_out_plain_end_cuts_one_window_and_picks_the_end(monkeypatch) -> None:
@@ -857,7 +878,14 @@ def test_break_out_plain_end_cuts_one_window_and_picks_the_end(monkeypatch) -> N
         ("cut", drawing.BREAK_OUT_DEPTH / 1000.0),
         ("clear",),
         ("rebuild",),
-        ("pick", native, detail.sheet_xy(stack.BACK_END_D, drawing.PLAIN_END_PICK_RISE)),
+        *(
+            ("pick", native, detail.sheet_xy(d, rise))
+            for d, rise in (
+                (stack.BACK_END_D, drawing.PLAIN_END_PICK_RISE),
+                (stack.SPACER_FACE_D, drawing.SPACER_FACE_PICK_RISE),
+                (stack.STEP_D, drawing.STEP_PICK_RISE),
+            )
+        ),
     ]
 
 
@@ -890,13 +918,30 @@ def test_only_detail_a_is_broken_out_after_its_chain_and_import(monkeypatch, det
     assert order == ["place", "chain", "import", *cut, "crop", "label"]
 
 
-def test_the_gauge_detail_shows_only_the_bar_the_axle_and_the_spacer() -> None:
-    assert drawing.PRESSED.stems == {"mg-wheel-bar", "mg-wheel-axle", "mg-wheel-axle-spacer"}
-    assert {
-        "mg-vn-wheel-axle-front-washer",
-        "mg-vn-wheel-axle-nut",
-        "mg-magnifying-wheel",
-    } <= (drawing.ENDSHAKE.stems)
+def test_the_gauge_detail_draws_every_part_its_boundary_takes_in() -> None:
+    """Issue #3658: DETAIL A's boundary on the right side view takes in the
+    whole stack on the axle, so the detail draws it all (items 14-18 with
+    the bar, the axle and the spacer), and DETAIL B's parts are a subset."""
+    assert drawing.PRESSED.stems == {
+        "mg-wheel-bar",
+        "mg-wheel-axle",
+        "mg-wheel-axle-spacer",
+        notes.BACK_WASHER,
+        notes.WHEEL,
+        notes.DRUM,
+        notes.FRONT_WASHER,
+        notes.NUT,
+        notes.WIRE,
+    }
+    assert {notes.ITEM_NUMBERS[stem] for stem in drawing.PRESSED.stems if stem in notes.ITEM_NUMBERS} >= set(
+        range(14, 19)
+    )
+    assert drawing.ENDSHAKE.stems <= drawing.PRESSED.stems
+    # The fence takes in the bar's far face and the axle's thread end, so
+    # no part on the axle is cut short.
+    fence = drawing.PRESSED.fence_mm
+    assert fence is not None
+    assert fence[0] < stack.BAR_FAR_D and stack.THREAD_END_D < fence[2]
 
 
 def test_the_stack_chain_is_authored_on_the_axle_and_driven_from_globals(
@@ -1209,7 +1254,7 @@ def test_the_lettered_views_are_marked_on_the_right_side_view() -> None:
         assert "VIEW FROM" not in text
     # Each detail's letter stands outside its boundary toward its corner.
     for detail in (drawing.PRESSED, drawing.ENDSHAKE):
-        left, top = drawing.boundary_letter_xy((0.0, 0.0), 0.010, detail.letter_corner)
+        left, top = drawing.boundary_letter_xy((-0.010, -0.010, 0.010, 0.010), detail.letter_corner)
         box = (left, top - drawing.LETTER_BOX[1], left + drawing.LETTER_BOX[0], top)
         nearest = (
             min(max(0.0, box[0]), box[2]) if box[0] > 0 or box[2] < 0 else 0.0,
