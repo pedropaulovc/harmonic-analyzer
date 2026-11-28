@@ -586,6 +586,23 @@ def fitup_lines(stem: str) -> list[str]:
     return lines
 
 
+def matched_spring_set_lines() -> list[str]:
+    """The channel springs' matched-set selection, which the MHA-CH-VN-50
+    sheet requires in one line and points here for (owner ruling 2026-11-28,
+    #3709): buying and measuring are method, not geometry (rule 7)."""
+    import ch_vn_channel_spring_installed_notes as springs
+
+    return [
+        f"## {springs.MATCHED_SET_TITLE}",
+        "",
+        f"MHA-CH-VN-50 prints the requirement: {springs.DRAWING_NOTES} Select "
+        "the set before MHA-CH-00's springs are hooked.",
+        "",
+        *map(_list_item, springs.MATCHED_SET_STEPS),
+        "",
+    ]
+
+
 def markdown() -> str:
     ha_steps = build.ha_steps
     printed_at = sorted(
@@ -631,6 +648,7 @@ def markdown() -> str:
     ]
     for stem in STEPS_IN_DOCUMENT:
         lines += fitup_lines(stem)
+    lines += matched_spring_set_lines()
     lines += [
         "## Assembly tools, gauges and consumables",
         "",

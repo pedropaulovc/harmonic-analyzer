@@ -21,8 +21,8 @@ def test_two_point_qc_measures_the_catalogue_rate() -> None:
 
 
 def test_matched_set_loads_stretch_a_catalogue_spring_to_the_qc_lengths() -> None:
-    """The printed dead loads land a catalogue spring within 1 mm of each QC
-    length, on its linear branch and under the catalogue maximum load."""
+    """The ASSEMBLY.md dead loads land a catalogue spring within 1 mm of each
+    QC length, on its linear branch and under the catalogue maximum load."""
     lb = 4.4482216152605
     for load_lb, length in zip(notes.QC_LOADS_LB, notes.QC_LENGTHS_MM, strict=True):
         stretched = spec.FREE_LENGTH_MM + (
@@ -31,9 +31,26 @@ def test_matched_set_loads_stretch_a_catalogue_spring_to_the_qc_lengths() -> Non
         assert abs(stretched - length) < 1.0
         assert spec.FREE_LENGTH_MM < stretched < spec.MAX_LENGTH_MM
         assert load_lb * lb < spec.MAXIMUM_LOAD_N
-    # The purchased-sheet footer's rule-7 budget, which raises on the farm.
+
+
+def test_sheet_prints_one_requirement_line_and_assembly_md_the_procedure() -> None:
+    """#3709 (owner ruling 2026-11-28): the sheet keeps the matched-set
+    requirement in one line; the buy-and-measure procedure prints in the
+    release's ASSEMBLY.md, with the same tolerance and loads."""
+    import ha_assembly_package
+
     lines = note_lines(notes.DRAWING_NOTES, label="channel spring")
-    assert all(len(line) <= 70 for line in lines), lines
+    assert len(lines) == 1 and len(lines[0]) <= 70, lines
+    assert "ASSEMBLY.MD" in lines[0]
+    assert f"\u00b1{notes.MATCH_TOLERANCE_PERCENT:.2f}%" in lines[0]
+    for word in ("HANG", "CALIPER", "ORDER", "LOT"):
+        assert word not in notes.DRAWING_NOTES
+    section = "\n".join(ha_assembly_package.matched_spring_set_lines())
+    assert notes.DRAWING_NOTES in section
+    for load in notes.QC_LOADS_LB:
+        assert f"{load:.1f} lb" in section
+    assert f"Order {notes.ORDER_QUANTITY} " in section
+    assert notes.MATCHED_SET_TITLE in ha_assembly_package.markdown()
 
 
 def test_source_gauges_preserve_exact_values_and_supplier_spelling() -> None:
