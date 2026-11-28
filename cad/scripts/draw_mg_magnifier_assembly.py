@@ -8,8 +8,9 @@ group's two operator settings, the clamp station and the fixture drop. Every
 other view carries a letter (drawing-guidelines.md rules 9 and 26), its
 boundary circle or viewing arrow drawn on the right side view:
 - DETAIL A (2:1) shows everything its rectangular boundary takes in: the
-  bar, the axle, the spacer and the whole wheel stack on the axle (items
-  14-18), so nothing inside the boundary is left out (issue #3658). It
+  bar, the column clamp's front arc and screws, the axle, the spacer and
+  the whole wheel stack on the axle (items 14-18), so nothing inside the
+  boundary is left out (issue #3658). It
   prints, as references, the model's shank-step station from the spacer's
   outer face (owner ruling 2026-11-24, fit audit part 2, C11: the axle is
   set to the trial stack; the wheel hub hides the step once it is fitted)
@@ -132,6 +133,7 @@ from _machinist_review_mode import MachinistReviewMode
 from _layout_geometry import estimate_text_box
 from _layout_audit import arrowhead_segments
 from _session import run_build
+from frame_column_stations import COLUMN_X
 from _mg_wheel_rim_geometry import RIM_AXIAL, RIM_OUTER_DIA
 from mg_lever_thread_joint import ROD_DIA as LEVER_ROD_DIA
 from mg_magnifying_clamp_geom import HEX_AF as CLAMP_HEX_AF
@@ -142,6 +144,9 @@ from mg_wheel_axle_spec import PIN_DIA as AXLE_PIN_DIA
 from mg_wheel_axle_spec import STEP_STATION as AXLE_STEP_STATION
 from mg_wheel_axle_spec import TIP_Y
 from mg_wheel_bar_geom import BAR_LENGTH, BAR_TOP_ABOVE_ROW, BORE_ROW_HEIGHT, WHEEL_BAR_X0
+from sh_vn_clamp_screw_spec import HEAD_DIA as CLAMP_SCREW_HEAD_DIA
+from sh_column_clamp_front_geom import ARC_WIDTH as CLAMP_ARC_WIDTH
+from sh_column_clamp_front_geom import EAR_HOLE_Z as CLAMP_EAR_DX
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -834,7 +839,10 @@ if (
 # end, so the whole stack on the axle is in it, and stands this high either
 # side of the axle: over the drum (the hub and its spokes run past it and
 # are cut by it), so its lowest printed edge is the crop's own cut through
-# the hub. Every part inside it is drawn, as the right side view shows them.
+# the hub. Every part inside it is drawn, as the right side view shows them:
+# the wheel stack, the bar, the column clamp's front arc behind the bar's
+# far face and the two clamp screws' heads on its front face (the window
+# below breaks the heads away, as it does the arc's edge past the far face).
 # The endshake detail spans the spigot face to the axle's tip; the hub and
 # drum fill the circle up to the spigot face, so its lowest edge is the
 # circle's chord there.
@@ -860,6 +868,8 @@ PRESSED = StackDetail(
             "mg-vn-wheel-axle-nut",
             # The lever wire leaves the drum inside the rectangle too.
             notes.WIRE,
+            notes.CLAMP_FRONT,
+            notes.CLAMP_SCREW,
         }
     ),
     PRESSED_FENCE_RISE,
@@ -883,31 +893,45 @@ PRESSED = StackDetail(
 # points of a closed freehand boundary, spans the far face to past the
 # spigot face with room either end, and stays inside the bar's top and
 # bottom faces (BAR_TOP_ABOVE_ROW over, BORE_ROW_HEIGHT under the axle) and
-# the spigot. It is cut from the bar's +x end, the nearest face to the MG
-# LEFT viewer (the wheel's rim stands nearer the axle), down to the axle's
-# mid-plane.
+# the spigot. The plain end and the step stand about 2 mm in from its ends,
+# so it is a superellipse of this squareness, not an ellipse: it keeps most
+# of its height there (an ellipse this long pinched below the pin's radius
+# at both). It is cut from the bar's +x end, the nearest face to the MG
+# LEFT viewer (the wheel's rim, the clamp's arc and the screws' heads stand
+# nearer the axle), down to the axle's mid-plane.
 _BREAK_OUT_D = (stack.BAR_FAR_D - 1.5, stack.HUB_FRONT_D + 0.9)
 _BREAK_OUT_CENTRE_D = sum(_BREAK_OUT_D) / 2.0
 _BREAK_OUT_HALF_D = (_BREAK_OUT_D[1] - _BREAK_OUT_D[0]) / 2.0
 _BREAK_OUT_HALF_RISE = 4.2
-_BREAK_OUT_POINTS = 12
+_BREAK_OUT_SQUARENESS = 6.0
+_BREAK_OUT_POINTS = 16
+
+
+def _superellipse(value: float) -> float:
+    return math.copysign(abs(value) ** (2.0 / _BREAK_OUT_SQUARENESS), value)
+
+
 BREAK_OUT_WINDOW_MM = tuple(
     (
-        _BREAK_OUT_CENTRE_D + _BREAK_OUT_HALF_D * math.cos(angle) * wobble,
-        _BREAK_OUT_HALF_RISE * math.sin(angle) * wobble,
+        _BREAK_OUT_CENTRE_D + _BREAK_OUT_HALF_D * _superellipse(math.cos(angle)),
+        _BREAK_OUT_HALF_RISE * _superellipse(math.sin(angle)),
     )
-    for angle, wobble in (
-        (index * 2.0 * math.pi / _BREAK_OUT_POINTS, (1.0, 0.92)[index % 2])
-        for index in range(_BREAK_OUT_POINTS)
+    for angle in (
+        index * 2.0 * math.pi / _BREAK_OUT_POINTS for index in range(_BREAK_OUT_POINTS)
     )
 )
 BREAK_OUT_DEPTH = WHEEL_BAR_X0 + BAR_LENGTH / 2.0 - stack.AXLE_X
-if RIM_OUTER_DIA / 2.0 >= BREAK_OUT_DEPTH:
+if max(
+    RIM_OUTER_DIA / 2.0,
+    COLUMN_X + CLAMP_ARC_WIDTH / 2.0 - stack.AXLE_X,
+    COLUMN_X + CLAMP_EAR_DX + CLAMP_SCREW_HEAD_DIA / 2.0 - stack.AXLE_X,
+) >= BREAK_OUT_DEPTH:
     raise AssertionError("the bar's +x end must stand nearest the DETAIL A viewer")
 # Where the window's edges are picked, each on its face's edge-on line: the
 # plain end and the step well inside the pin's radius (the step's face runs
-# from the shank down to the relief), the spacer's outer face between the
-# back washer's rim and its own, above the window.
+# from the shank down to the relief), the spacer's outer face above the
+# window (the back washer's rim, a hair inside the spacer's, lies on the
+# same line).
 PLAIN_END_PICK_RISE = 1.0
 STEP_PICK_RISE = 1.6
 SPACER_FACE_PICK_RISE = 4.6

@@ -821,7 +821,28 @@ def test_detail_a_breaks_out_the_plain_end_and_the_step() -> None:
     rises = [rise for _d, rise in drawing.BREAK_OUT_WINDOW_MM]
     assert min(ds) < stack.BAR_FAR_D - 1.0
     assert max(ds) > stack.HUB_FRONT_D > stack.STEP_D
-    assert min(max(rises), -min(rises)) * 0.92 > AXLE_BORE_DIA / 2.0 + 1.0
+    # The window's height at the plain end and the step, about 2 mm in from
+    # its ends, read off the fit-point polygon (the closed spline through a
+    # convex polygon bulges outward of it): an ellipse this long pinched
+    # below the pin's radius there and lost the step's pick (Codjiflo, PR
+    # #3785).
+    window = drawing.BREAK_OUT_WINDOW_MM
+
+    def window_span(d: float) -> tuple[float, float]:
+        rises_at = [
+            rise0 + (rise1 - rise0) * (d - d0) / (d1 - d0)
+            for (d0, rise0), (d1, rise1) in zip(window, window[1:] + window[:1])
+            if d0 != d1 and (d0 - d) * (d1 - d) <= 0.0
+        ]
+        return min(rises_at), max(rises_at)
+
+    for station, pick in (
+        (stack.BACK_END_D, drawing.PLAIN_END_PICK_RISE),
+        (stack.STEP_D, drawing.STEP_PICK_RISE),
+    ):
+        low, high = window_span(station)
+        assert min(high, -low) > AXLE_BORE_DIA / 2.0 + 1.0
+        assert min(high, -low) > pick + 1.0
     assert max(rises) < BAR_TOP_ABOVE_ROW
     assert -min(rises) < BORE_ROW_HEIGHT
     assert max(abs(rise) for rise in rises) < mg_magnifying_wheel_geom.SPIGOT_DIA / 2.0
@@ -832,6 +853,13 @@ def test_detail_a_breaks_out_the_plain_end_and_the_step() -> None:
         stack.AXLE_X
     )
     assert drawing.RIM_OUTER_DIA / 2.0 < drawing.BREAK_OUT_DEPTH
+    # The clamp's arc and the screws' heads DETAIL A draws stand behind the
+    # bar's +x end too, so the cut's depth still reads from it.
+    assert drawing.COLUMN_X + drawing.CLAMP_ARC_WIDTH / 2.0 - stack.AXLE_X < drawing.BREAK_OUT_DEPTH
+    assert (
+        drawing.COLUMN_X + drawing.CLAMP_EAR_DX + drawing.CLAMP_SCREW_HEAD_DIA / 2.0 - stack.AXLE_X
+        < drawing.BREAK_OUT_DEPTH
+    )
     assert 0.0 < drawing.PLAIN_END_PICK_RISE < mg_wheel_axle_spec.PIN_DIA / 2.0 - 0.5
     # The step's face runs from the shank down to the relief; the spacer's
     # outer face pick stands above the window, under the spacer's rim.
@@ -920,8 +948,10 @@ def test_only_detail_a_is_broken_out_after_its_chain_and_import(monkeypatch, det
 
 def test_the_gauge_detail_draws_every_part_its_boundary_takes_in() -> None:
     """Issue #3658: DETAIL A's boundary on the right side view takes in the
-    whole stack on the axle, so the detail draws it all (items 14-18 with
-    the bar, the axle and the spacer), and DETAIL B's parts are a subset."""
+    whole stack on the axle, the column clamp's front arc behind the bar's
+    far face and the clamp screws' heads on its front face, so the detail
+    draws them all (items 14-18 with the bar, the axle, the spacer, the arc
+    and the screws), and DETAIL B's parts are a subset."""
     assert drawing.PRESSED.stems == {
         "mg-wheel-bar",
         "mg-wheel-axle",
@@ -932,6 +962,8 @@ def test_the_gauge_detail_draws_every_part_its_boundary_takes_in() -> None:
         notes.FRONT_WASHER,
         notes.NUT,
         notes.WIRE,
+        notes.CLAMP_FRONT,
+        notes.CLAMP_SCREW,
     }
     assert {notes.ITEM_NUMBERS[stem] for stem in drawing.PRESSED.stems if stem in notes.ITEM_NUMBERS} >= set(
         range(14, 19)
@@ -942,6 +974,10 @@ def test_the_gauge_detail_draws_every_part_its_boundary_takes_in() -> None:
     fence = drawing.PRESSED.fence_mm
     assert fence is not None
     assert fence[0] < stack.BAR_FAR_D and stack.THREAD_END_D < fence[2]
+    # The arc's face carries the bar's far face and the screws' heads sit on
+    # its front face, both inside the fence's rise, so both are in it.
+    assert drawing.PRESSED.frames(stack.BAR_FAR_D - 1.0, 0.0)
+    assert drawing.PRESSED.frames(1.0, drawing.CLAMP_SCREW_HEAD_DIA / 2.0 - 0.5)
 
 
 def test_the_stack_chain_is_authored_on_the_axle_and_driven_from_globals(
