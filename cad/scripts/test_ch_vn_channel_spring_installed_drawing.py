@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import ch_vn_channel_spring_installed_notes as notes
+import ch_vn_channel_spring_matched_set as matched_set
 import ch_vn_channel_spring_installed_spec as spec
 from _purchased_fastener_drawing import note_lines
 from spring_mount_geom import channel_force_n
@@ -24,7 +25,9 @@ def test_matched_set_loads_stretch_a_catalogue_spring_to_the_qc_lengths() -> Non
     """The ASSEMBLY.md dead loads land a catalogue spring within 1 mm of each
     QC length, on its linear branch and under the catalogue maximum load."""
     lb = 4.4482216152605
-    for load_lb, length in zip(notes.QC_LOADS_LB, notes.QC_LENGTHS_MM, strict=True):
+    for load_lb, length in zip(
+        matched_set.QC_LOADS_LB, matched_set.QC_LENGTHS_MM, strict=True
+    ):
         stretched = spec.FREE_LENGTH_MM + (
             load_lb * lb - spec.INITIAL_TENSION_N
         ) / spec.SPRING_RATE_N_PER_MM
@@ -36,7 +39,8 @@ def test_matched_set_loads_stretch_a_catalogue_spring_to_the_qc_lengths() -> Non
 def test_sheet_prints_one_requirement_line_and_assembly_md_the_procedure() -> None:
     """#3709 (owner ruling 2026-11-28): the sheet keeps the matched-set
     requirement in one line; the buy-and-measure procedure prints in the
-    release's ASSEMBLY.md, with the same tolerance and loads."""
+    release's ASSEMBLY.md, with the same tolerance and loads, and the tool
+    list names its instruments on MHA-CH-VN-50."""
     import ha_assembly_package
 
     lines = note_lines(notes.DRAWING_NOTES, label="channel spring")
@@ -45,12 +49,39 @@ def test_sheet_prints_one_requirement_line_and_assembly_md_the_procedure() -> No
     assert f"\u00b1{notes.MATCH_TOLERANCE_PERCENT:.2f}%" in lines[0]
     for word in ("HANG", "CALIPER", "ORDER", "LOT"):
         assert word not in notes.DRAWING_NOTES
-    section = "\n".join(ha_assembly_package.matched_spring_set_lines())
+    module = matched_set.__name__
+    assert module in ha_assembly_package.SHEET_SECTIONS
+    section = "\n".join(ha_assembly_package.sheet_section_lines(module))
     assert notes.DRAWING_NOTES in section
-    for load in notes.QC_LOADS_LB:
-        assert f"{load:.1f} lb" in section
-    assert f"Order {notes.ORDER_QUANTITY} " in section
-    assert notes.MATCHED_SET_TITLE in ha_assembly_package.markdown()
+    for load in matched_set.QC_LOADS_LB:
+        assert f"{load:.1f} LB WEIGHT" in section
+    assert f"ORDER {matched_set.ORDER_QUANTITY} " in section
+    assert matched_set.TITLE in ha_assembly_package.markdown()
+    named = {
+        use.tool.name
+        for use in ha_assembly_package.tool_uses()
+        if matched_set.DRAWING_NUMBER in use.drawings
+    }
+    assert {
+        "Calipers, 6 in, with depth rod",
+        "Dead weights for the spring rate check, made up in the step",
+    } <= named
+
+
+def test_assembly_md_procedure_stays_off_the_part_builder_closure() -> None:
+    """A wording edit to the ASSEMBLY.md procedure re-keys no SolidWorks leaf:
+    the part builder reaches the sheet's line, never the procedure module."""
+    from pathlib import Path
+
+    from _buildgraph import module_deps_of
+
+    scripts = Path(notes.__file__).resolve().parent
+    deps = {
+        Path(dep).resolve()
+        for dep in module_deps_of(scripts / "build_ch_vn_channel_spring_installed.py")
+    }
+    assert Path(notes.__file__).resolve() in deps
+    assert Path(matched_set.__file__).resolve() not in deps
 
 
 def test_source_gauges_preserve_exact_values_and_supplier_spelling() -> None:
@@ -59,8 +90,10 @@ def test_source_gauges_preserve_exact_values_and_supplier_spelling() -> None:
     assert math.isclose(spec.SUPPLIER_COIL_OD_MM, 0.25 * 25.4)
     assert math.isclose(spec.SUPPLIER_WIRE_DIA_MM, 0.026 * 25.4)
     assert spec.SUPPLIER_PRECISION == {
-        "SupplierFreeLength": 3, "SupplierMaximumLength": 3,
-        "SupplierCoilOD": 2, "SupplierWireDiameter": 3,
+        "SupplierFreeLength": 3,
+        "SupplierMaximumLength": 3,
+        "SupplierCoilOD": 2,
+        "SupplierWireDiameter": 3,
     }
 
 
