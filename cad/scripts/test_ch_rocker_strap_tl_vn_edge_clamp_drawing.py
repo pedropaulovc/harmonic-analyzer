@@ -68,8 +68,8 @@ def test_tier_two_row_and_its_own_specification_control_sheet() -> None:
     assert sheet.part == "ch_rocker_strap_tl_vn_edge_clamp"
     assert sheet.source_kind == "part"
     assert drawing.SPEC is sheet
-    assert drawing.MACHINIST_REVIEW is MachinistReviewMode.LEARN
-    assert mode_for_drawing(Path(drawing.__file__)) is MachinistReviewMode.LEARN
+    assert drawing.MACHINIST_REVIEW is MachinistReviewMode.ENFORCE
+    assert mode_for_drawing(Path(drawing.__file__)) is MachinistReviewMode.ENFORCE
 
 
 def test_catalogue_facts() -> None:
