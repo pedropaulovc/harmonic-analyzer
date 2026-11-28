@@ -427,9 +427,11 @@ current report does not discharge the operating assumptions or waivers below.
 - **Spring-rate matching dominates the part budget.** Match all 20 rates within
   ±1.25% of their measured common mean and record each initial-tension intercept.
   The catalog's ±10% rate band alone is not acceptable for channel consistency.
-  The MHA-CH-VN-50 channel-spring sheet's matched-set note orders 40 from one lot and
-  keeps the 20 that match; if a lot cannot supply a matched set, select another
-  lot rather than modifying the approved lever holes.
+  The MHA-CH-VN-50 channel-spring sheet prints the requirement in one line and its
+  necessity register carries the check:budget numbers; the release's ASSEMBLY.md
+  prints the selection (order 40 from one lot, keep the 20 that match; if a lot cannot
+  supply a matched set, select another lot rather than modifying the approved lever
+  holes). Owner ruling 2026-11-28 (#3709).
 - **The eccentricity limit is capability-driven, not accuracy-driven.** The
   drawing's ±0.025 (`dt_cylinder_gear_spec.ECCENTRICITY_TOLERANCE_MM`) is held by an
   indicated offset in a 4-jaw. Compare it with the current report's accuracy-only

@@ -9,7 +9,8 @@ draw script and in the step and sheet-text modules it imports
 (``*_assembly_sheet``, ``*_steps``, ``*_fitup``; another package's modules are
 that package's): every module-level string as evaluated (whole printed blocks,
 sizes filled in) and every string literal in the source (the pieces of text a
-function assembles at draw time), never a comment or docstring. Each row of
+function assembles at draw time), never a comment or docstring; so is the
+text of each ``SHEET_SECTIONS`` module, named on its sheet. Each row of
 ``TOOLS`` names a tool by the words the sheets use for it and points at its
 records in the shop directory cad/process/shop/ and cad/config/shop-equipment/, so the
 list carries only tools some sheet still names, says where, and marks each
@@ -63,6 +64,12 @@ STEPS_IN_DOCUMENT: tuple[str, ...] = (
 )
 _TEXT_MODULE_SUFFIXES = ("_assembly_sheet", "_steps", "_fitup")
 _PACKAGE_PREFIXES = tuple(sorted({f"{stem.split('-')[0]}_" for stem in PACKAGES}))
+# A section this document prints for a sheet that is not an assembly
+# package: the module holding its text, which the tool list reads as it reads
+# a package's, named on the sheet's drawing number (the module's
+# DRAWING_NUMBER). MHA-CH-VN-50 prints the matched-set requirement in one line
+# and points here for the selection (owner ruling 2026-11-28, #3709).
+SHEET_SECTIONS: tuple[str, ...] = ("ch_vn_channel_spring_matched_set",)
 
 
 def drawing_number(stem: str) -> str:
@@ -152,22 +159,34 @@ class Text:
     piece: bool
 
 
+def _texts(paths: tuple[Path, ...]) -> tuple[Text, ...]:
+    """The printable strings of the modules ``paths``, whitespace collapsed."""
+    found: dict[str, bool] = {}
+    for path in paths:
+        for text, piece in (
+            *((text, False) for text in _module_strings(path)),
+            *_literals(path),
+        ):
+            flat = " ".join(text.split())
+            if flat:
+                found[flat] = found.get(flat, True) and piece
+    return tuple(Text(text, piece) for text, piece in found.items())
+
+
 @cache
 def package_texts() -> dict[str, tuple[Text, ...]]:
-    """Each package's printable strings, whitespace collapsed, by stem."""
-    texts: dict[str, tuple[Text, ...]] = {}
-    for stem in PACKAGES:
-        found: dict[str, bool] = {}
-        for path in text_modules(stem):
-            for text, piece in (
-                *((text, False) for text in _module_strings(path)),
-                *_literals(path),
-            ):
-                flat = " ".join(text.split())
-                if flat:
-                    found[flat] = found.get(flat, True) and piece
-        texts[stem] = tuple(Text(text, piece) for text, piece in found.items())
+    """Each package's printable strings by stem, then each ``SHEET_SECTIONS``
+    module's by its sheet's drawing number."""
+    texts = {stem: _texts(text_modules(stem)) for stem in PACKAGES}
+    for module in SHEET_SECTIONS:
+        number = importlib.import_module(module).DRAWING_NUMBER
+        texts[number] = _texts((SCRIPTS_DIR / f"{module}.py",))
     return texts
+
+
+def named_on(source: str) -> str:
+    """The drawing number a ``package_texts`` key's text is named on."""
+    return source if source not in PACKAGES else drawing_number(source)
 
 
 @dataclass(frozen=True)
@@ -195,6 +214,11 @@ TOOLS: tuple[Tool, ...] = (
         r"MHA-[A-Z]{2}-\d{2}-TL-\d{2}",
     ),
     Tool("Steel press sleeve, made in the step", r"STEEL SLEEVE"),
+    # Any two masses near the printed loads, the same for every spring: the
+    # matched set is relative to its own mean (MHA-CH-VN-50 section, #3709).
+    Tool(
+        "Dead weights for the spring rate check, made up in the step", r"\bLB WEIGHT\b"
+    ),
     # MHA-PD-00's only mandrel is the stub it turns in place.
     Tool(
         "Stub mandrel, turned in place in the lathe chuck",
@@ -491,7 +515,7 @@ def tool_uses() -> tuple[Use, ...]:
     for stem, texts in package_texts().items():
         for text in texts:
             for tool, _start, _end, word in claimed(text.text, stem):
-                drawings.setdefault(tool.name, set()).add(drawing_number(stem))
+                drawings.setdefault(tool.name, set()).add(named_on(stem))
                 named.setdefault(tool.name, set()).add(word)
     return tuple(
         Use(tool, tuple(sorted(drawings[tool.name])), tuple(sorted(named[tool.name])))
@@ -512,7 +536,7 @@ TOOL_WORDS = re.compile(
     r"STRAIGHTEDGE|EPOXY|LOCTITE|SOLDER|FLUX|WAX|DEGREASE|DEGREASER|SCREWDRIVER|"
     r"SHAFT COLLARS?|"
     r"DRO|MILL|LATHE|TAILSTOCK|EDGE[- ]FIND\w*|IN-LB|TAPE MEASURE|HAMMER|MALLET|"
-    r"OIL(?! HOLE))\b"
+    r"LB WEIGHTS?|OIL(?! HOLE))\b"
 )
 # Tool words that name a part, not a tool, with why.
 NOT_TOOLS: tuple[tuple[str, str], ...] = (
@@ -548,7 +572,7 @@ def unlisted() -> tuple[tuple[str, str, str], ...]:
             if text.piece and match.group(0) in covered:
                 continue
             context = text.text[max(0, match.start() - 40) : match.end() + 30]
-            found.append((drawing_number(stem), match.group(0), context))
+            found.append((named_on(stem), match.group(0), context))
     return tuple(found)
 
 
@@ -584,6 +608,20 @@ def fitup_lines(stem: str) -> list[str]:
     if sheet.ASSEMBLY_CHECKS:
         lines += ["### Checks and notes", "", *map(_list_item, sheet.ASSEMBLY_CHECKS), ""]
     return lines
+
+
+def sheet_section_lines(module: str) -> list[str]:
+    """The section ``module`` (one of ``SHEET_SECTIONS``) prints: its title,
+    its pointer to the sheet, then its numbered steps."""
+    section = importlib.import_module(module)
+    return [
+        f"## {section.TITLE}",
+        "",
+        section.INTRO,
+        "",
+        *map(_list_item, section.STEPS),
+        "",
+    ]
 
 
 def markdown() -> str:
@@ -631,11 +669,14 @@ def markdown() -> str:
     ]
     for stem in STEPS_IN_DOCUMENT:
         lines += fitup_lines(stem)
+    for module in SHEET_SECTIONS:
+        lines += sheet_section_lines(module)
     lines += [
         "## Assembly tools, gauges and consumables",
         "",
-        "Every tool the assembly sheets or the fit-up steps above name (Named on: "
-        "the package whose sheets or steps name it), reconciled with cad/process/shop/ "
+        "Every tool the assembly sheets or the steps above name (Named on: the "
+        "package whose sheets or steps name it, or the sheet whose section above "
+        "does), reconciled with cad/process/shop/ "
         "and cad/config/shop-equipment/; the status is read from the shop-equipment "
         "records alone (cad/process/shop/ holds no ownership). OWNED: `status` `on_hand`. "
         "ORDERED: `not_received` (bought, not yet in the shop). TO BUY: `to_order`. "
