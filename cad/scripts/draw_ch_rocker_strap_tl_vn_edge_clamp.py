@@ -47,7 +47,7 @@ from ch_rocker_strap_tl_vn_edge_clamp_spec import (
 )
 
 
-MACHINIST_REVIEW = MachinistReviewMode.LEARN
+MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SPEC = DRAWINGS_BY_NAME["ch_rocker_strap_tl_vn_edge_clamp"]
 
 # Pre-fit room past each lane, sheet metres, from the native ink of farm r3
