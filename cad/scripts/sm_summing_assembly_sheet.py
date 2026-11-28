@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import ha_harmonic_analyzer_assembly_steps as ha_steps
 import fr_top_frame_spec as top_frame
 import sm_vn_knife_mount_dowel_spec as knife_dowel
@@ -174,7 +175,7 @@ DIMENSION_CALLOUTS = {
 # carries prints as a setting-table row built from the spec/sheet symbols.
 # Check 1 runs once both mounts are tightened (6H), not at 5C, while the
 # rear mount is still finger-tight.
-SETTING_TABLE_TITLE = "SETTING TABLE - ASSEMBLY.MD STEPS CITE EACH ROW"
+SETTING_TABLE_TITLE = f"SETTING TABLE - {INSTRUCTIONS} STEPS CITE EACH ROW"
 SETTING_TABLE_HEADER = (
     "ROW",
     "STEP",
@@ -249,7 +250,7 @@ def setting_row(row: str) -> str:
 
 
 # --- Fitter package text ----------------------------------------------------------
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 ASSEMBLED_NOTES = (
     "NOTES:",
     "1. NOT SHOWN: TOP FRAME MHA-FR-02. EACH KNIFE-MOUNT TOP SEAT CLAMPS TO "

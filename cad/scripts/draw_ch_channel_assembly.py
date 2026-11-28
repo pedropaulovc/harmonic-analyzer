@@ -123,6 +123,7 @@ from ch_fulcrum_shaft_spec import (
     FLAT_PITCH as FULCRUM_FLAT_PITCH,
     SHAFT_R as FULCRUM_SHAFT_R,
 )
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 from ch_pivot_bracket_sides import FOOT_Z1 as BRACKET_FOOT_Z1
 from ch_pivot_bracket_spec import (
     FOOT_H as BRACKET_FOOT_H,
@@ -1422,8 +1423,8 @@ def _fitup_text() -> dict[str, str]:
         # that joint and its setting (cited by its step, which the release's
         # ASSEMBLY.md prints, #2889).
         "spring-bottom-loops-left": (
-            f"LEAVE EACH BOTTOM LOOP FREE: {steps.HA_ANCHORS_SET_REF} (ASSEMBLY.MD) "
-            f"THREADS EACH {anchor} ANCHOR AND HOOKS THE LOOP INTO IT."
+            f"LEAVE EACH BOTTOM LOOP FREE: {steps.HA_ANCHORS_SET_REF} ({INSTRUCTIONS}) "
+            f"HOOKS IT TO ITS {anchor} ANCHOR."
         ),
     }
 

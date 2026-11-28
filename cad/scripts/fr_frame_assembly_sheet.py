@@ -14,6 +14,7 @@ from fractions import Fraction
 import math
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 from _assembly_contract import assembly_contract
 from _title_block_units import render_number
 import fr_frame_assembly_steps as steps
@@ -418,4 +419,4 @@ STEP_SECTIONS = tuple(
     )
 )
 ASSEMBLY_CHECKS: tuple[str, ...] = ()
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"

@@ -257,7 +257,7 @@ def test_no_view_label_repeats_its_sheet_scale() -> None:
     # Over-specification: the title block prints each sheet's scale.
     for caption in (drawing.EXPLODED_CAPTION, drawing.ASSEMBLY_ISO_CAPTION):
         assert not re.search(r"\d+\s*:\s*\d+", caption)
-    assert "ASSEMBLY.MD" in drawing.EXPLODED_CAPTION
+    assert "ASSEMBLY INSTRUCTIONS" in drawing.EXPLODED_CAPTION
     assert set(drawing.SHEET_LAYOUTS) == set(drawing.SHEET_SCALES) == set(drawing.SHEET_NAMES)
 
 

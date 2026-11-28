@@ -45,7 +45,7 @@ def test_sheet_prints_one_requirement_line_and_assembly_md_the_procedure() -> No
 
     lines = note_lines(notes.DRAWING_NOTES, label="channel spring")
     assert len(lines) == 1 and len(lines[0]) <= 70, lines
-    assert "ASSEMBLY.MD" in lines[0]
+    assert "(SEE ASSEMBLY INSTRUCTIONS)" in lines[0]
     assert f"\u00b1{notes.MATCH_TOLERANCE_PERCENT:.2f}%" in lines[0]
     for word in ("HANG", "CALIPER", "ORDER", "LOT"):
         assert word not in notes.DRAWING_NOTES

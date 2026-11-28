@@ -164,8 +164,23 @@ def test_bar_zero_step_cites_the_measuring_stick_setting_steps():
     assert ha_sheet.MS_SETTING_STEPS == f"{heads[0]}-{heads[-1]}"
     assert ms_sheet.STEP_SECTIONS[-1][1] == ms_sheet.USE_STEPS
     lines = " ".join(ha_sheet.step_lines("summing-levelled"))
-    assert f"WITH MHA-MS-00, PER ITS STEPS {ha_sheet.MS_SETTING_STEPS} (ASSEMBLY.MD)" in lines
+    assert (
+        f"WITH MHA-MS-00, PER ITS STEPS {ha_sheet.MS_SETTING_STEPS} "
+        "(ASSEMBLY INSTRUCTIONS)"
+    ) in lines
     assert any(
         f"FOR A BAR AT ZERO, GRADUATION {registration.ZERO_TICK_TEXT}" in step
         for step in ms_sheet.USE_STEPS
     )
+
+
+def test_sheets_name_the_assembly_instructions_not_the_file():
+    """Owner 2026-11-28: a shop reader does not know ASSEMBLY.md. Every
+    package's printed text names the document as its title does."""
+    import _assembly_instructions as instructions
+
+    assert package.markdown().startswith(f"# {instructions.TITLE}:")
+    assert instructions.PRINTED_NAME == instructions.TITLE.upper()
+    for source, texts in package.package_texts().items():
+        for text in texts:
+            assert "ASSEMBLY.MD" not in text.text.upper(), (source, text.text)

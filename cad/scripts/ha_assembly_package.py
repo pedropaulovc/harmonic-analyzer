@@ -43,6 +43,7 @@ import _process_plans
 import _shop_equipment
 from _assembly_contract import assembly_contract
 from _buildgraph import module_deps_of
+from _assembly_instructions import TITLE
 from _drawing_registry import DRAWINGS_BY_NAME
 from ha_harmonic_analyzer_assembly_spec import ASM_NAME, BOM_ORDER
 
@@ -637,7 +638,7 @@ def markdown() -> str:
         i for i, phase in enumerate(build.PHASES, start=1) if phase.frame == "APART"
     ]
     lines = [
-        "# MHA-HA-00 build sequence, fit-up steps and assembly tools",
+        f"# {TITLE}: MHA-HA-00 build sequence, fit-up steps and assembly tools",
         "",
         "Generated from the assembly packages' own steps and the shop files at "
         "this release (cad/scripts/ha_assembly_package.py); a change to a sheet "

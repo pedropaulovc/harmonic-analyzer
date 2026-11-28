@@ -398,7 +398,7 @@ def test_fitter_package_covers_rule_9() -> None:
     for text in (*sheet.ASSEMBLY_STEPS, *sheet.ASSEMBLY_CHECKS):
         assert "GRADUATION" not in text and "±" not in text
     assert "EXAMPLE POSITION" in sheet.EXAMPLE_POSE_NOTE
-    assert "(ASSEMBLY.MD STEP 10)" in sheet.EXAMPLE_POSE_NOTE
+    assert "(ASSEMBLY INSTRUCTIONS STEP 10)" in sheet.EXAMPLE_POSE_NOTE
     assert "CLAMP" in sheet.ASSEMBLY_STEPS[10] and sheet.ASSEMBLY_STEPS[10].startswith("10. ")
     # Rule 22: one action a step, so the plate's fit and its screws are two.
     assert [step.split(".")[0] for step in sheet.ASSEMBLY_STEPS[8:10]] == ["9", "9A"]
@@ -427,7 +427,7 @@ def test_fitter_package_covers_rule_9() -> None:
         for phrase in ("NEAR-FACE", "SAVED POSE", "PLATE IS MASTER", "DIA "):
             assert phrase not in text
     assert drawing.EXPLODED_CAPTION == sheet.EXPLODED_CAPTION == (
-        "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+        "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY INSTRUCTIONS"
     )
     # drawing-guidelines.md rule 2 (the title block is the general specification) and drawing-guidelines.md rule 7 (notes: few, flagged, never a method): the component Finish fields, not fitter notes or steps, own finish.
     assert not any("BLACKEN" in step or "FINISH" in step for step in sheet.ASSEMBLY_STEPS)
@@ -972,7 +972,7 @@ def test_stop_face_check_prints_at_the_end_face_nearer_the_10(monkeypatch) -> No
     tx, ty = calls["kw"]["text_xy"]
     assert tx > 0.1294 and ty > 0.1867
     assert f"{sheet.STOP_FACE_FEELER} FEELER DOES NOT ENTER" in sheet.STOP_FACE_NOTE
-    assert "(ASSEMBLY.MD STEP 10A)" in sheet.STOP_FACE_NOTE
+    assert "(ASSEMBLY INSTRUCTIONS\nSTEP 10A)" in sheet.STOP_FACE_NOTE
     # Rule 14: the lines end left of the (8.0) right extension line (the
     # 33-character first line of run 20261118T102641481Z-bfd27b57 crossed it).
     assert max(len(line) for line in sheet.STOP_FACE_NOTE.splitlines()) <= 26

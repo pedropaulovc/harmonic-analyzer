@@ -81,6 +81,8 @@ from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
 
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
+
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SPEC = DRAWINGS_BY_NAME["ha_harmonic_analyzer_assembly"]
@@ -258,7 +260,7 @@ ASSEMBLED_NOTE = _wrapped(
     (
         notes.ORIENTATION_NOTE,
         notes.NIB_PARKED_NOTE,
-        "INTEGRATION STEPS AND CHECKS BEFORE RUNNING: ASSEMBLY.MD.",
+        f"INTEGRATION STEPS AND CHECKS BEFORE RUNNING: {INSTRUCTIONS}.",
     ),
     width=ASSEMBLED_NOTE_WIDTH,
 )

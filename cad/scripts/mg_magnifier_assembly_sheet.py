@@ -19,6 +19,7 @@ import mg_magnifier_assembly_steps as _steps
 import sh_vn_clamp_screw_spec as _clamp_screw
 import mg_wheel_axle_spec as _axle
 import mg_vn_magnifying_bracket_screw_spec as _bracket_screw
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 from _inch_fraction import inch_fraction
 from sh_vn_thumb_screw_spec import SHANK_LEN as _THUMB_SHANK_LEN
 from sh_vn_thumb_screw_spec import THREAD as _THUMB_THREAD
@@ -181,7 +182,7 @@ if set(BOM_DESCRIPTIONS) != set(BOM_ORDER) or len(set(BOM_ORDER)) != len(BOM_ORD
     raise AssertionError("every BOM family needs exactly one description")
 
 # The fit-up steps and checks print in the release's ASSEMBLY.md (#2889).
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 
 # The BOM's item numbers, as the native table numbers the families (component
 # order in the source assembly); the drawing proves the inserted table prints

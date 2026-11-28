@@ -26,6 +26,7 @@ import pn_vn_pen_hanger_jam_nut_spec as hanger_jam_nut
 import pn_vn_pen_hanger_nut_spec as hanger_nut
 import sh_vn_arbor_set_screw_spec as rod_set_screw
 import _mcmaster_99607a213 as thumb_screw
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import ha_harmonic_analyzer_assembly_steps as ha_steps
 from _inch_fraction import inch_fraction
 from _assembly_contract import assembly_contract
@@ -238,7 +239,7 @@ EXPLODE_TRAILS = {
     "stirrup": STIRRUP_TRAIL,
 }
 
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 
 # The nib preset's text point, sketch mm: on the side of the marker-axis arm
 # away from the yaw wedge, and beyond the nib tip along the axis, so the

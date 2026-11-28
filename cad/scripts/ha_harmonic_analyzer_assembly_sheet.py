@@ -11,6 +11,7 @@ here does not rebuild the complete-machine assembly. No SolidWorks.
 from __future__ import annotations
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import fr_frame_assembly_steps as fr_steps
 import ha_build_sequence as build
 import ha_harmonic_analyzer_assembly_steps as steps
@@ -205,7 +206,7 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
     ),
     "drive-train-built": _BUILT_APART,
     "summing-hung": (
-        f"SUMMING LEVER: BUILD MHA-SM-00 STEPS 1-{SM_LAST_BENCH_STEP} (ASSEMBLY.MD) UNDER THE "
+        f"SUMMING LEVER: BUILD MHA-SM-00 STEPS 1-{SM_LAST_BENCH_STEP} ({INSTRUCTIONS}) UNDER THE "
         "TOP-FRAME CROSSBAR, THE MHA-SM-01 POST OUT OF ITS HUB.",
     ),
     "channel-built": (
@@ -226,7 +227,7 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
         f"DROP THE MHA-SM-01 POST INTO THE {_TOP_FRAME} TOP FRAME'S GOOSENECK HUB.",
         "HOOK THE MHA-SM-VN-51 LOWER LOOP INTO THE MHA-SM-VN-50 EYE.",
         f"SET EVERY {_AMPLITUDE_BAR} AMPLITUDE BAR TO ZERO WITH MHA-MS-00, PER "
-        f"ITS STEPS {MS_SETTING_STEPS} (ASSEMBLY.MD).",
+        f"ITS STEPS {MS_SETTING_STEPS} ({INSTRUCTIONS}).",
         "SLIDE THE POST IN ITS HUB UNTIL A DIGITAL ANGLE GAUGE ACROSS THE "
         f"MHA-SM-03 PLATE TOP READS {LEVEL_ACCEPTANCE} ({SETTING_TABLE_REF}).",
         # One printed line (the columns are full): the bare leg's set-screw
@@ -302,12 +303,12 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
     "lever-wire-fitted": (
         f"LEVER WIRE: FIT IT PER {mg_steps.DRAWING_NUMBER} STEPS "
         f"{mg_steps.step_number(mg_steps.WIRE_HOOKED_KEY)}-"
-        f"{mg_steps.step_number(mg_steps.WIRE_TIED_KEY)} (ASSEMBLY.MD).",
+        f"{mg_steps.step_number(mg_steps.WIRE_TIED_KEY)} ({INSTRUCTIONS}).",
     ),
     "pen-hung": (
         "PEN: HANG MHA-PN-00 FROM THE MHA-MG-08 BAR.",
         "LOCK ITS MHA-PN-VN-50 HANGER SCREW WITH THE MHA-PN-VN-54 NUT AND "
-        "MHA-PN-VN-55 JAM NUT PER THE MHA-PN-00 HANGER SCREW LOCK STEP (ASSEMBLY.MD).",
+        f"MHA-PN-VN-55 JAM NUT PER THE MHA-PN-00 HANGER SCREW LOCK STEP ({INSTRUCTIONS}).",
     ),
     # The wrap follows mg_wheel_group (PEN_WIRE_WRAP_DEG: from the right-hand
     # tangent counter-clockwise, up over the top, to the rim's radial wire tie
@@ -435,7 +436,7 @@ ASSEMBLY_CHECKS: tuple[str, ...] = (
     "8. THROUGH TWO CRANK TURNS BOTH WIRES STAY IN THEIR GROOVES.",
 )
 
-EXPLODED_CAPTION = "EXPLODED VIEW - INTEGRATION STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - INTEGRATION STEPS IN {INSTRUCTIONS}"
 ORIENTATION_NOTE = "FRONT VIEW: THE PAPER SIDE. THE CRANK IS AT THE RIGHT."
 # The model holds the pen parked (step "nib-set"); running needs it on the
 # paper (step "nib-on-paper"). The parked gap prints in the setting table.

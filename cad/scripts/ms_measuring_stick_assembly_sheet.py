@@ -27,6 +27,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import ms_measuring_stick_assembly_spec as spec
 import ms_stick_registration as registration
 import ms_stop_spec as stop
@@ -90,7 +91,7 @@ BOM_DESCRIPTIONS = {
     ),
 }
 
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 DRAWING_DIMENSIONS = {spec.SETTING_FEATURE: {spec.SETTING_DIMENSION}}
 # Components own material and finish; no assembly coating operation is required.
 # The fitter's order, one action a step; the explode
@@ -151,7 +152,8 @@ STOP_FACE_NOTE = (
     f"{STOP_FACE_FEELER} FEELER DOES NOT ENTER\n"
     "UNDER A SQUARE ON THE\n"
     f"TOP FACE OF {_ref(spec.STICK)}\n"
-    "(ASSEMBLY.MD STEP 10A)"
+    f"({INSTRUCTIONS}\n"
+    "STEP 10A)"
 )
 # At MHA-HA-00: setting a bar (#2434). The stop is turned over from the
 # fitted pose (item 4 below, the graduated face up), its end face nearer the
@@ -208,14 +210,14 @@ ASSEMBLY_CHECKS = (
 # Sheet 1: the pose drawn (and its near-face reference) is one example.
 EXAMPLE_POSE_NOTE = (
     f"STOP SHOWN CLAMPED AT AN EXAMPLE POSITION. {_ref(spec.BLOCK)} CLAMPS "
-    f"AT ANY POSITION ALONG {_ref(spec.STICK)} (ASSEMBLY.MD STEP 10)."
+    f"AT ANY POSITION ALONG {_ref(spec.STICK)} ({INSTRUCTIONS} STEP 10)."
 )
 # Sheet 4: VIEW B, the stop turned over and laid on a rocker arm (steps
 # 11-13A), the arm and the bar in phantom. The drawn stop is the sheet-1
 # example pose, so the arm and bar stand where that reading puts them. The
 # caption carries only what the view cannot show.
 IN_USE_CAPTION = (
-    "IN USE AT MHA-HA-00 (ASSEMBLY.MD STEPS 11-13A). ROCKER ARM AND AMPLITUDE "
+    f"IN USE AT MHA-HA-00 ({INSTRUCTIONS} STEPS 11-13A). ROCKER ARM AND AMPLITUDE "
     "BAR IN PHANTOM. STOP SHOWN AT AN EXAMPLE READING; FOR A BAR AT ZERO THE "
     f"STOP STANDS ON GRADUATION {ZERO_TICK_TEXT}."
 )

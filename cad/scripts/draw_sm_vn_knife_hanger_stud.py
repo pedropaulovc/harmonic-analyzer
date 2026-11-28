@@ -27,6 +27,7 @@ from _drawing_common import (
     read_required_properties,
     stamp_drawing_summary,
 )
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 from _drawing_dimensions import offset_dimension_text, set_dimension_callouts
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_leader_notes import add_property_linked_callout
@@ -99,7 +100,7 @@ FRONT_KEEP = {
 CHAMFER_TEXT_XY = (0.157, TIP_SHEET_Y - 0.014)
 # Words under each control, at most two lines (rule 7).
 DIMENSION_CALLOUTS = {
-    "CutLength": "UNDER HEAD TO TIP, CUT AT\nMHA-SM-00 STEP 4 (ASSEMBLY.MD)",
+    "CutLength": f"UNDER HEAD TO TIP, CUT AT MHA-SM-00\nSTEP 4 ({INSTRUCTIONS})",
     "ChamferWidth": "CUT END",
     "ThreadLengthMin": f"{THREAD} UNC FULL THREAD FROM TIP\nEXCEPT 1 PITCH MAX AT CUT END",
 }
