@@ -2941,6 +2941,26 @@ def test_standing_page_reaches_reviewer_and_judge_and_keys_the_review(
     assert second["judge"]["prompt_sha256"] != first["judge"]["prompt_sha256"]
 
 
+def test_every_enrolled_plan_is_converted_to_the_standing_page() -> None:
+    """Every traveler review reads the standing page (``standing_block``), so
+    every enrolled plan sets root ``standing = true`` and prints its pointer;
+    a new plan starts converted. Placeholder plans render no traveler."""
+    import tomllib
+
+    import _process_plans
+
+    unconverted = [
+        stem for stem in _process_plans.enrolled_stems()
+        if tomllib.loads(
+            _process_plans.plan_path(stem).read_text(encoding="utf-8")
+        ).get("standing") is not True
+    ]
+    assert unconverted == [], (
+        f"enrolled plans without root `standing = true`: {unconverted}; convert "
+        "each to the shop standing page (cad/process/README.md)"
+    )
+
+
 # --- owner-declared machinist exceptions -------------------------------------
 
 
