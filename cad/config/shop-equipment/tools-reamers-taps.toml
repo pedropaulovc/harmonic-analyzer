@@ -151,7 +151,7 @@ status = "not_received"
 cite = [
   "Owner (Pedro) 2026-11-28: no separate .3740 reamer purchase; the stub hole is cut with the 404-7303 set's .3740 member.",
 ]
-note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the McMaster-Carr 3087A55 single. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's .3740-.3745 band. The owner's photo of the set shows a .374 member: mike it on receipt. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the member is missing or worn."
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the McMaster-Carr 3087A55 single. MHA-DT-12-TL-01 stub hole, Ø.3740 REAM THRU (no band), press fit on TL-VN-50. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's REAM_H7 analysis band .3740-.3745 (+.0005/0). The owner's photo of the set shows a .374 member: mike it on receipt. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the member is missing or worn."
 dia_in = [0.3740, 0.3742]
 
 [tools.reamer-0365]
