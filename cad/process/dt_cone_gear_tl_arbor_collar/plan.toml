@@ -65,6 +65,7 @@ jaw_clearance_in = 0.1
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "centre"

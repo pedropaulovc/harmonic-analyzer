@@ -301,6 +301,7 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "sharp"

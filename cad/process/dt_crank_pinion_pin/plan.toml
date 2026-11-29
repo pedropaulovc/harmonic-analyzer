@@ -82,6 +82,7 @@ bush_stickout_mm = 2.54
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "centre-drill"

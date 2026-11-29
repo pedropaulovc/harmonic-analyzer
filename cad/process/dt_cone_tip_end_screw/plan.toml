@@ -101,6 +101,7 @@ ref = "drill-1-16"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "drill-e"

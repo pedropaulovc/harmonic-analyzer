@@ -77,6 +77,7 @@ turn_start_z_mm = 0.5
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "centre"

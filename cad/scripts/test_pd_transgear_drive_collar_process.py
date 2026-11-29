@@ -97,9 +97,11 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     # reamed holes are gauged by their own pins, so the .1920 reamer and the
     # three Class ZZ pin pairs are gone; the .001-step set reads the flat
     # pin's centre. The bench vise's aluminium soft jaws are to buy (owner
-    # ruling 2026-11-29: none owned).
+    # ruling 2026-11-29: none owned), and so are the AR's brass inserts (owner
+    # ruling 2026-11-29: Haas TCGT-21.51 HAL).
     tools = {t["id"]: t.get("status") for t in PLAN["tools"]}
     assert {k for k, status in tools.items() if status == "to_order"} == {
+        "ar",
         "reamer-0930",
         "reamer-0615",
         "pin-gauges",

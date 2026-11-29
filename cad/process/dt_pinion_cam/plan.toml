@@ -176,6 +176,7 @@ tap_wrench_reach_max_mm = 208.78
 id = "turn"
 name = "AR carbide turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 [[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"

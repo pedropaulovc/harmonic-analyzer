@@ -138,6 +138,7 @@ seat_trial_step_in = 0.0002
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "cutoff"

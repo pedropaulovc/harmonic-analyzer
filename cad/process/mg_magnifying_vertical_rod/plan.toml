@@ -129,6 +129,7 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "centre-drill"

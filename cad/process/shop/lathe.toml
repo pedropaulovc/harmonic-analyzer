@@ -85,7 +85,7 @@ description = "TCMT2151-HFP / TCMT110204-HFP carbide turning insert, HTP15, fini
 iso = "TCMT110204-HFP"
 ansi = "TCMT-21.51"
 grade = "HTP15"
-coating = "MT-CVD TiN-TiCN-Al2O3-ZrCN"
+coating = "MT-CVD coated"
 materials = ["steel_1018", "steel_o1"]
 
 # The AR with each insert: the brass, aluminium and 18-8 plans name the

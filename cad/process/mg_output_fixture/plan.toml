@@ -150,6 +150,7 @@ drill_f_feed_per_min_mm = 243.84
 id = "turn"
 name = "AR carbide turning tool"
 ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 [[tools]]
 id = "form"
 name = "R.024 full-radius groover (about .048 wide)"
