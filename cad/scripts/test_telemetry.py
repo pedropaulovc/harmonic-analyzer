@@ -822,6 +822,87 @@ def test_otlp_export_timeout_fallback_and_global_precedence(monkeypatch):
     assert _telemetry._otlp_export_timeout("traces") == 30.0
 
 
+@pytest.fixture
+def mute_collector():
+    """A local OTLP endpoint that accepts connections and never answers, so every
+    export ends in a read timeout (a collector too slow for the export deadline)."""
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(16)
+        yield f"http://127.0.0.1:{listener.getsockname()[1]}"
+
+
+@pytest.mark.parametrize("verbosity", ("warning", "debug"))
+def test_a_failed_otlp_export_never_follows_the_verdict(
+    tmp_path, mute_collector, verbosity
+):
+    """An export that times out at exit used to print the SDK's ``ReadTimeout``
+    traceback through Python's last-resort handler AFTER the tool's last line, so
+    the output's tail read as a crash and the verdict above it went unseen. The
+    process's exit code and output are the tool's alone: nothing at production
+    verbosity, one traceback-free line per failure at debug."""
+    child = (
+        "import _telemetry as t, sys\n"
+        "t.configure()\n"
+        "with t.span('work'):\n"
+        "    t.warn('VERDICT: STALE')\n"
+        "sys.exit(2)\n"
+    )
+    env = {
+        name: value for name, value in os.environ.items() if name not in _OTLP_ENV_NAMES
+    }
+    env |= {
+        "OTEL_EXPORTER_OTLP_ENDPOINT": mute_collector,
+        "OTEL_EXPORTER_OTLP_TIMEOUT": "200",
+        "HARMONIC_TELEMETRY_DIR": str(tmp_path),
+        "HARMONIC_VERBOSITY": verbosity,
+    }
+    out = subprocess.run(
+        [sys.executable, "-c", child],
+        env=env,
+        cwd=str(Path(__file__).resolve().parent),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert out.returncode == 2, out.stderr
+    assert "Traceback" not in out.stderr
+    lines = out.stderr.splitlines()
+    verdict = next(i for i, line in enumerate(lines) if "VERDICT: STALE" in line)
+    if verbosity == "warning":
+        assert lines[verdict + 1 :] == []
+    else:
+        exports = [line for line in lines if "telemetry (opentelemetry" in line]
+        assert exports, "debug verbosity shows the failed exports, one line each"
+        assert any("Timeout" in line for line in exports)
+
+
+def test_an_otel_diagnostic_is_one_line_even_for_a_multiline_error():
+    """A gRPC ``_InactiveRpcError`` renders over several lines; folded, the
+    status and details stay on the ``telemetry (...)`` line."""
+    try:
+        raise RuntimeError(
+            "<_InactiveRpcError of RPC that terminated with:\n\tstatus = X\n>"
+        )
+    except RuntimeError:
+        record = logging.LogRecord(
+            "opentelemetry.exporter",
+            logging.ERROR,
+            __file__,
+            1,
+            "Failed to export\nbatch",
+            None,
+            sys.exc_info(),
+        )
+    line = _telemetry._OtelDiagnosticFormatter().format(record)
+    assert "\n" not in line and "\t" not in line
+    assert line.startswith(
+        "  ..  telemetry (opentelemetry.exporter): Failed to export batch"
+    )
+    assert "status = X" in line
+
+
 @pytest.mark.parametrize("invalid_timeout", ("-1", "0", "1.5", "invalid"))
 def test_invalid_otlp_export_timeout_warns_and_falls_back(
     monkeypatch, capsys, invalid_timeout
