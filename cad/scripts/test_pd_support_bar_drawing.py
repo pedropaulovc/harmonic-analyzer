@@ -733,16 +733,18 @@ def test_section_a_a_thickness_text_clears_both_extension_lines() -> None:
 
 def test_round_counterbore_callout_stands_over_the_east_pair() -> None:
     """The native counterbore callout points at a round (east) hole; its
-    widest line (2.3 mm a character, measured) stands right of the front
-    finish symbol and left of the bar height's text."""
+    widest line (2.6 mm a character, measured on the R.040 seat audit's
+    farm render, whose 38-character mate line ran 99 mm) stands right of the
+    front finish symbol and its shelf left of the bar height's dimension
+    line (BACK_KEEP's x: at 5 mm left of the hole the shelf crossed it)."""
     half = (
         max(len(line) for line in drawing.CLAMP_CBORE_BELOW.splitlines())
-        * 0.0023
+        * 0.0026
         / 2.0
     )
     x = drawing.CLAMP_CALLOUT_XY[0]
     assert drawing.FRONT_FINISH_SYMBOL_XY[0] + 0.006 < x - half
-    assert x + half < drawing.BACK_KEEP["Height"][0] - 0.002
+    assert x + half < drawing.BACK_KEEP["Height"][0] - 0.003
     hole = drawing._back_x(max(part.CLAMP_ROUND_X))
     assert x - half < hole < x + half
 

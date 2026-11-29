@@ -654,11 +654,14 @@ BACK_KEEP = {
 }
 # The round counterbores' callout stands over the east pair, its leader
 # dropping to the inner one, between the front finish's reason and the bar
-# height's text. Its text block centres 2.8 mm under this point, so its four
-# lines (the floor corners' and the mate's under the size) run from ~156 down
-# to ~136 mm: under the principal view's length line (160.2 mm, r7 audit
-# text-on-line at +0.0216) and over the bar.
-CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.005, BACK_TOP + 0.017)
+# height's dimension line. Its text block centres 2.8 mm under this point, so
+# its four lines (the floor corners' and the mate's under the size) run from
+# ~156 down to ~136 mm: under the principal view's length line (160.2 mm, r7
+# audit text-on-line at +0.0216) and over the bar. Centred 10 mm left of the
+# hole, the 38-character mate line (~99 mm at 2.6 mm a character, R.040 seat
+# audit run 20261129T172430221Z) ends ~5 mm short of the height's line; at
+# 5 mm its shelf ran across it.
+CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.010, BACK_TOP + 0.017)
 # The front face's slide roughness, seen face-on: a leader to a point clear
 # of the holes, the symbol above the view where the old loose reason stood,
 # its ~35 mm reason line ending well left of the counterbores' callout
