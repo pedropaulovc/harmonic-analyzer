@@ -633,7 +633,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and a smooth file. Along the RULED EDGE one light stroke of the smooth file only, no chamfer tool: the ticks' open ends stay crisp. No burr may stand in a groove: pick it out with a brass or wood point."
+instruction = "Break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The four edges round the BACK with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), its base on the BACK: neither its base nor its bearing touches the RULED FACE. The edges round the RULED FACE and the ends' corners with the scraper and a smooth file, never on the RULED FACE itself; along the RULED EDGE one light stroke only: the ticks' open ends stay crisp. No burr may stand in a groove: pick it out with a brass or wood point."
 feed = "hand"
 
 [[setups.operations]]

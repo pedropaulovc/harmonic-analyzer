@@ -500,7 +500,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge and both mouths of the screw hole: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file, keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
+instruction = "Deburr every edge and both mouths of the screw hole: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), except the plates' B ends and the strap's front under the plates; the mouths with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file, keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
 feed = "hand"
 
 [[setups.operations]]
