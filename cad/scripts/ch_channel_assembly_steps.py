@@ -84,26 +84,17 @@ RIGHT_HUB_REMEDY: tuple[str, ...] = (
     "right-hub-span-to-upper-limit",
     "right-hub-return",
 )
-# A pin that slid in by hand is bonded with LOCTITE 641 instead of its rod or
-# bar being replaced (owner ruling 2026-11-24, fit audit question 3), per the
-# sheet's pin bond note; once cured the pin is checked held and its arm or
-# bar free, one check a step as the main flow's two are (rule 22). Every step
-# after the bond carries the block's prefix, so none reads as main flow. A
-# bond that fails its cured check is not bonded again: the pin comes out and
-# its rod or bar is replaced (main's remedy before the bond), and the new part
-# goes back to the step that starts it.
+# A pin that slid in by hand rejects its rod or bar (owner ruling 2026-11-28:
+# drawing note 1's press fit holds; the 2026-11-24 SLIP-and-bond route is
+# withdrawn): the pin is pushed out, the part replaced, and the new part goes
+# back to the step that starts it, one action a step (rule 22). Every step
+# after the push-out carries the block's prefix, so none reads as main flow.
 ROD_PIN_REMEDY: tuple[str, ...] = (
-    "rod-pin-bonded",
-    "rod-pin-bond-held",
-    "rod-pin-bond-swings",
     "rod-pin-pushed-out",
     "rod-replaced",
     "rod-pin-return",
 )
 BAR_PIN_REMEDY: tuple[str, ...] = (
-    "bar-pin-bonded",
-    "bar-pin-bond-held",
-    "bar-pin-bond-swings",
     "bar-pin-pushed-out",
     "bar-replaced",
     "bar-pin-return",

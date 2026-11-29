@@ -44,8 +44,8 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
 # ruling 2026-11-24, fit audit question 3: the hole is reamed .0775 and
 # prints the reamer's size with no band (drawing-guidelines.md rule 4, form
 # 3: reamed to the bought mate); the pin itself is the gauge: it presses in,
-# it does not enter by hand. A pin that does enter by hand is bonded at
-# MHA-CH-00, not a scrapped rod; no gauge pins.
+# it does not enter by hand. A pin that does enter by hand rejects the rod
+# (owner ruling 2026-11-28); no gauge pins.
 #
 # Notes 2 and 3 each name one mate for two tight bands that serve it (fan-out
 # rounds 1-2: named at both callouts it printed twice, named at one the other

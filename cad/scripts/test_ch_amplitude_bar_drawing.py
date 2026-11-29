@@ -125,8 +125,8 @@ def test_top_pin_hole_is_the_reamed_press_hole_for_the_bar_pivot_pin() -> None:
     assert precision == {"BarSection": 2, "TopPinX": 3, "TopPinDrop": 2, "TopPinDia": 4}
     # Machinist round 1: the three-place location states its function, the
     # hole's worst-case face wall, which the pin's joint budget holds too:
-    # .125 +/-.005 on the narrowest stock, at the largest hole a bonded pin
-    # is accepted in (.079), leaves the far wall .078, over the .060 floor and
+    # .125 +/-.005 on the narrowest stock, at the largest hole accepted (the
+    # largest pin, .0783), leaves the far wall .078, over the .060 floor and
     # under the .080 target (RV-06).
     import sh_vn_pivot_pin_bar_spec as pin
 

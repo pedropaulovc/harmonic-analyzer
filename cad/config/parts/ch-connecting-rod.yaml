@@ -50,7 +50,7 @@ ch-connecting-rod:
       kind: "accept"
       where: "front view, the pivot-pin hole Ø.0775 REAM THRU, SEE NOTE 1 (the MHA-SH-VN-58 pin does not enter by hand)"
       finding: "the reamer size is not a 64th or .001 over or under one, so the hole needs a reamer bought for this size (rule 4 form 3)"
-      reason: "Owner ruling 2026-11-24, fit audit question 3, approved as recommended (option A, \"as asked\"): \"May the .0775 holes print no band and be accepted by the pin itself (it presses in, it does not enter by hand), with a pin that does enter by hand bonded with LOCTITE 641 instead of the bar or rod being scrapped?\"; the audit's answer keeps the reamer (\"The .0775 reamer ($22.72) stays.\"). Accepts this hole's .0775 reamer size only; the hole still prints no band and the pin is its gauge."
+      reason: "Owner ruling 2026-11-24, fit audit question 3, approved as recommended (option A, \"as asked\"): \"May the .0775 holes print no band and be accepted by the pin itself (it presses in, it does not enter by hand), with a pin that does enter by hand bonded with LOCTITE 641 instead of the bar or rod being scrapped?\"; the audit's answer keeps the reamer (\"The .0775 reamer ($22.72) stays.\"). Owner ruling 2026-11-28 (Pedro) withdraws the bond half: a pin that enters by hand rejects the rod. Accepts this hole's .0775 reamer size only; the hole still prints no band and the pin is its gauge."
     - id: "RV-07"
       kind: "accept"
       where: "front view, the strap bore Ø1.213 +.005/.000 BORE, RUNNING FIT ON MHA-DT-12 (CLEARANCE .008-.015) (datum A)"

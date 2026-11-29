@@ -20,9 +20,8 @@ for anything proud (issue #1038). Press-fit retention is the user's choice
 and a pressed pin drives out with a punch. The RodPin member
 (``sh_vn_pivot_pin_rod_spec``) follows it (user ruling 2026-10-09, PR #1292
 review F1). Owner ruling 2026-11-24, fit audit question 3: the cheek holes
-are reamed .0775 with no band and the pin is their gauge; a pin that enters
-by hand is bonded with LOCTITE 641 at MHA-CH-00, on the cheek it ends in
-only, and comes out hot (the removable grade) for channel service.
+are reamed .0775 with no band and the pin is their gauge; owner ruling
+2026-11-28: a pin that enters by hand rejects the bar (no bond).
 
 Frame (part): pin axis = part Z, axial mid-plane = Front Plane (z = 0); the
 member is the INSTALLED pin -- a Ø PIN_DIA cylinder PIN_INSTALLED_LENGTH
@@ -71,9 +70,9 @@ BAR_HOLE_DIA = _bar.TOP_PIN_HOLE_DIA
 BAR_HOLE_LIMITS = _bar.TOP_PIN_HOLE_LIMITS
 if BAR_HOLE_LIMITS != _pin.HOLE_REAMED_LIMITS:
     raise AssertionError("the bar's restated reamer cut drifted from the pin's")
-# The largest hole accepted: one the pin entered by hand, bonded, that the
-# set's .079 pin does not enter (sh_vn_pivot_pin_spec.BOND_HOLE_MAX).
-BAR_HOLE_ACCEPTED_MAX = _pin.BOND_HOLE_MAX
+# The largest hole accepted: one the pin does not enter by hand
+# (sh_vn_pivot_pin_spec.HOLE_ACCEPTED_MAX, the largest pin).
+BAR_HOLE_ACCEPTED_MAX = _pin.HOLE_ACCEPTED_MAX
 # 1/4 in cold-finished square bar (the bar spec owns the stock band). The
 # bar's section prints only as the stock's reference size, so the stock band,
 # not the title block's .XX, bounds it.
@@ -117,13 +116,13 @@ def joint_budget() -> dict[str, float]:
     Every term is at the worst case of its printed band (drawing-guidelines.md rule 17 (walls and webs)): the
     purchased pin's 0/+.0002 in, the reamed cheek hole (the reamer's
     modelled cut, TOP_PIN_HOLE_LIMITS; for its walls, the largest hole
-    accepted bonded), the lever's #47 hole at the lever sheet's DRILLED
-    HOLES row, the lever thickness and plate offset at their bands, the top
-    notch and its ledge, the bar stock +0/-0.051, the hole's offset from the
-    back face at the bar sheet's .XXX band, the hubs that set the pitch never
-    shorter than nominal, the lever's height at the lever sheet's .XX, the
-    notch's depth and the pin's drop at the bar sheet's .XX, the supplied pin
-    at either end of its length grade.
+    accepted, BAR_HOLE_ACCEPTED_MAX), the lever's #47 hole at the lever
+    sheet's DRILLED HOLES row, the lever thickness and plate offset at their
+    bands, the top notch and its ledge, the bar stock +0/-0.051, the hole's
+    offset from the back face at the bar sheet's .XXX band, the hubs that set
+    the pitch never shorter than nominal, the lever's height at the lever
+    sheet's .XX, the notch's depth and the pin's drop at the bar sheet's .XX,
+    the supplied pin at either end of its length grade.
     """
     pin_min, pin_max = PIN_DIA_LIMITS
     hole_min, hole_max = BAR_HOLE_LIMITS
@@ -172,16 +171,13 @@ def joint_budget() -> dict[str, float]:
         # The reamed hole's wall to the bar's front/back faces: its offset
         # from the back face at either end of its band, on the narrowest
         # stock (the far face is the nearer one when the offset runs long),
-        # the hole at the largest a bonded pin is accepted in.
+        # the hole at the largest accepted (the largest pin).
         "hole_face_wall_min": min(
             _bar.BAR_DEPTH / 2.0 - HOLE_LOCATION_TOLERANCE - BAR_HOLE_ACCEPTED_MAX / 2.0,
             w_min
             - (_bar.BAR_DEPTH / 2.0 + HOLE_LOCATION_TOLERANCE)
             - BAR_HOLE_ACCEPTED_MAX / 2.0,
         ),
-        # A pin that entered by hand, bonded: the diametral gap the
-        # compound fills, at the largest hole accepted.
-        "bond_gap_max": BAR_HOLE_ACCEPTED_MAX - pin_min,
         # The cheek the pin presses into. The printed ledge is the near-side
         # cheek; the far cheek is what the widest notch leaves of the
         # narrowest stock beside the widest ledge -- the owner-approved #1038
@@ -211,13 +207,11 @@ if BUDGET["neighbour_clearance_min"] < RUNNING_FLOOR - 1e-9:
     raise AssertionError("a pin end can close the bar-to-bar running gap")
 if BUDGET["notch_roof_clearance_min"] < RUNNING_FLOOR - 1e-9:
     raise AssertionError("the lever's lower edge can reach the top notch's roof")
-# The hole's far-face wall is .0785 on the narrowest stock at the largest
-# bonded hole (.079): under the .080 target, over the .060 floor (MHA-CH-01
+# The hole's far-face wall is .0788 on the narrowest stock at the largest
+# accepted hole (.0783): under the .080 target, over the .060 floor (MHA-CH-01
 # RV-06, owner ruling 2026-11-01; printed .078 MIN).
 if BUDGET["hole_face_wall_min"] < RULE12_WALL_FLOOR - 1e-9:
     raise AssertionError("reamed hole to bar face under the drawing-guidelines.md rule 17 (walls and webs) floor")
-if BUDGET["bond_gap_max"] > _pin.LOCTITE_641_GAP_MAX:
-    raise AssertionError("a bonded bar pin's gap passes LOCTITE 641's gap fill")
 if BUDGET["length_excess_min"] <= 0.0:
     raise AssertionError("the shortest supplied pin cannot dress flush at both faces")
 if BUDGET["dress_stock_per_end_min"] < 0.0:

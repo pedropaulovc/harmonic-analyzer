@@ -21,10 +21,11 @@ from _printed_tolerance import printed_band_mm
 TOP_PIN_NUMBER = "MHA-SH-VN-58"  # BarPin member, pressed into the top pin hole
 LEVER_NUMBER = "MHA-CH-02"  # the channel lever the top notch straddles
 ROCKER_ARM_NUMBER = "MHA-CH-06"  # the rocker arm whose strap the foot notch rides
-# The largest pin hole a bonded pin is accepted in, sh_vn_pivot_pin_spec.
-# BOND_HOLE_MAX (.079), kept a literal so the bar's recipe does not re-key on
-# the pin spec (test_sh_vn_pivot_pin_bar_fit pins the two equal).
-BOND_HOLE_MAX = 0.0790 * 25.4
+# The largest pin hole accepted, one the pin does not enter by hand: the
+# largest pin, sh_vn_pivot_pin_spec.HOLE_ACCEPTED_MAX (.078325), kept a
+# literal so the bar's recipe does not re-key on the pin spec
+# (test_sh_vn_pivot_pin_bar_fit pins the two equal).
+HOLE_ACCEPTED_MAX = 0.078325 * 25.4
 
 # --- Drawing contract (drawing-simplicity-policy.md `How the repository
 # implements the guidelines`: the PART owns places and bands). ---
@@ -52,8 +53,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # hole at four (the reamer's size, no band). The hole's offset from the back
 # face prints at three places: the .XXX band (+/-.005) holds the reamed
 # hole's wall to the far face at .078 on the narrowest stock, at the largest
-# hole a bonded pin is accepted in (sh_vn_pivot_pin_bar_spec.joint_budget
-# hole_face_wall_min, MHA-CH-01 RV-06); at .XX it would fall to .073.
+# hole accepted (sh_vn_pivot_pin_bar_spec.joint_budget hole_face_wall_min,
+# MHA-CH-01 RV-06); at .XX it would fall to .073.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BarProfile": {
         "BarLength": 2,
@@ -145,14 +146,14 @@ if LEDGE_CHEEK_MIN < WALL_FLOOR_MM - 1e-9:
 def _pin_hole_wall_min() -> float:
     """The reamed pin hole's wall to the nearer depth face at the worst case:
     its offset at either end of the band its TopPinX places print, the hole
-    at the largest a bonded pin is accepted in (BOND_HOLE_MAX), on the
+    at the largest accepted (HOLE_ACCEPTED_MAX), on the
     narrowest stock; floored to three inch places. The
     tight location exists for this wall (machinist round 1, #1293: the
     three-place location read as a size with no function)."""
     location = printed_band_mm(
         DRAWING_PRECISION["TopPinProfile"]["TopPinX"], unit=bar.UNIT
     )
-    hole_max = BOND_HOLE_MAX
+    hole_max = HOLE_ACCEPTED_MAX
     near = bar.BAR_DEPTH / 2.0 - location
     far = (bar.BAR_DEPTH - bar.BAR_STOCK_UNDERSIZE) - (bar.BAR_DEPTH / 2.0 + location)
     wall = min(near, far) - hole_max / 2.0
@@ -173,8 +174,8 @@ ROOT_CALLOUT = "ROOTS R.015 MAX"
 # and prints the reamer's size with no band (drawing-guidelines.md rule 4,
 # form 3: reamed to the bought mate); the pin itself is the gauge, stated
 # once in the numbered sheet note its callout links (rules 4 and 7): it
-# presses in, it does not enter by hand. A pin that does enter by hand is
-# bonded at MHA-CH-00, not a scrapped bar; no gauge pins.
+# presses in, it does not enter by hand. A pin that does enter by hand
+# rejects the bar (owner ruling 2026-11-28); no gauge pins.
 TOP_PIN_NAME = "BAR PIVOT PIN"
 PIN_FIT_NOTE_NUMBER = 1
 DRAWING_NOTES = (
