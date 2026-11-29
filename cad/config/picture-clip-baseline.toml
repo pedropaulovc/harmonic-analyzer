@@ -25,11 +25,6 @@ findings = [
   "LEADER | Op 40, from the front: the sawn piece filed end down in the soft jaws, its sawn end 1/32 above the jaw tops; the smooth file across it files it toward the cut length, .14–.16 across both ends. | soft jaw",
 ]
 
-[plans.dt_cone_swing_platform]
-findings = [
-  "LEADER | Plan and front, 1.5 px/mm: the spoil plate on five 1-2-3 blocks, four step clamps over the corner blocks; the L drill in the first post screw hole, its point 2.7 mm below the plate in the space over the table, clear of every block. | 1-2-3 blocks under the plate (dashed)",
-]
-
 [plans.dt_cone_tip_block]
 findings = [
   "LEADER | Across the jaws from the right end, 5 px/mm: the strip lying N down on the 1 in + 1/2 in stacks, gripped on the bar's edges, SEAT at the fixed jaw; the 1/2 in end mill on its first level, on the pass over the strip's middle, running into the page: the face up becomes S. | 1 in + 1/2 in parallels",

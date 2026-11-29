@@ -20,12 +20,13 @@ parallels' thickness and the 1-2-3 blocks' and step clamps' footprints
 Route (plan text in ``plan.toml``): the plate is laid in the 1/4 x 2-1/2 in
 bar at 1.86° so that its east edge is the bar's straight edge E, as
 supplied; every other edge is milled. Setup 2, the sawn blank underside up
-on parallels in the vise, E against the fixed jaw, both ends overhanging:
+on parallels in the vise, E against the fixed jaw, both ends overhanging,
+a jack under each:
 dt-cone-swing-platform-01-holes faces both ends to length and drills every hole from the underside
 (the pivot B, the hold-down drilled and counterbored, the two post taps'
 and the wedge screw's #7 holes); dt-cone-swing-platform-02-post-far-tap/dt-cone-swing-platform-03-post-near-tap bring the tap guide over each
 post hole. Setup 3, vise off, the 1/2 x 6 in aluminium spoil plate on five
-1-2-3 blocks, step-clamped: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
+1-2-3 blocks, step-clamped, two screw jacks under it beside the L holes: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
 post screws. Setup 4, the blank top up on the plate, screwed down from
 below through the post taps and trammed on E: dt-cone-swing-platform-05-seat-drills runs the B drill on
 into the plate and reams the pivot (the bar flat on the plate takes the
@@ -136,7 +137,8 @@ PECK_REENTRY_MM = 0.5
 # parallels' thickness (1/8 in, fixtures.parallels-lms-6745); a 1-2-3 block
 # lying flat (3 x 2 in, 1 in up, fixtures.blocks-123); a step clamp's
 # footprint round its stud (LMS 1268 kit: about 1 x 4 in, 2 in tall above the
-# plate with its step block).
+# plate with its step block); a jack's head (process.jack_head_dia_mm), with
+# JAW_CLEARANCE_MM of air round it.
 JAW_DEPTH_MM = IN
 PARALLEL_THICKNESS_MM = IN / 8
 BLOCK_MM = (3 * IN, 2 * IN, IN)
@@ -818,6 +820,30 @@ def context(
         raise ValueError("a south hole reaches the jaws at the least overhang")
     if north_reach - JAW_CLEARANCE_MM < ov_max + jaw_w:
         raise ValueError("a north hole reaches the jaws at the most overhang")
+    # Rigidity (owner ruling 2026-11-29, rule T9): a jack under each
+    # overhang on the bar's centre line, process.jack_inset_in in from each
+    # sawn end (the pivot end's moves with the sawn length), its head
+    # touching the blank's far face, past the jaws' ends at every overhang.
+    jack_r = p["jack_head_dia_mm"] / 2
+    jack_in = p["jack_inset_in"] * IN
+    jacks2 = {
+        "marked-end jack": (jack_in, -width / 2),
+        "pivot-end jack, shortest blank": (p["blank_length_min_mm"] - jack_in, -width / 2),
+        "pivot-end jack, longest blank": (p["blank_length_max_mm"] - jack_in, -width / 2),
+    }
+    if jack_in + jack_r + JAW_CLEARANCE_MM > ov_min:
+        raise ValueError("the marked-end jack reaches the jaws at the least overhang")
+    if p["blank_length_min_mm"] - jack_in - jack_r - JAW_CLEARANCE_MM < ov_max + jaw_w:
+        raise ValueError("the pivot-end jack reaches the jaws at the most overhang")
+    jack_circles2 = [
+        {
+            "name": name,
+            "centre": [_r(q[0]), _r(q[1])],
+            "radius": _r(jack_r + JAW_CLEARANCE_MM),
+            "z_top": -t_min,
+        }
+        for name, q in jacks2.items()
+    ]
     clear2 = jaw_top2 + CLEAR_MM
     through2 = -(t_max + p["through_past_mm"])
     _agree(plan, "end_bottom_mm", through2)
@@ -981,6 +1007,33 @@ def context(
             < plate_len - block_len - JAW_CLEARANCE_MM
         ):
             raise ValueError(f"the outline's {name} end reaches the blocks")
+    # Rigidity (owner ruling 2026-11-29, rule T9): the two screw jacks under
+    # the plate, the L holes between them, each within 1 in of its hole and
+    # clear of every block; the drills' points keep off their heads.
+    plate_jacks = [
+        (p["plate_jack_x_mm"], p["plate_jack_front_y_mm"]),
+        (p["plate_jack_x_mm"], p["plate_jack_back_y_mm"]),
+    ]
+    for q, jack in zip(posts3, plate_jacks):
+        if math.dist(q, jack) > IN:
+            raise ValueError("a screw jack stands more than 1 in off its L hole")
+    for jack in plate_jacks:
+        for b in blocks:
+            reach_j = jack_r + JAW_CLEARANCE_MM
+            if (
+                b["x"][0] - reach_j < jack[0] < b["x"][1] + reach_j
+                and b["y"][0] - reach_j < jack[1] < b["y"][1] + reach_j
+            ):
+                raise ValueError(f"a screw jack stands on {b['name']}")
+    jack_circles3 = [
+        {
+            "name": f"screw jack {k}",
+            "centre": [_r(x), _r(y)],
+            "radius": _r(jack_r + JAW_CLEARANCE_MM),
+            "z_top": -plate_t,
+        }
+        for k, (x, y) in enumerate(plate_jacks, 1)
+    ]
     plate_spots: list[str] = []
     plate_clearance: list[str] = []
     for q in posts3:
@@ -1021,6 +1074,10 @@ def context(
     clamps4 = [
         {**b, "x": [x - pl_x for x in b["x"]], "y": [y - pl_y for y in b["y"]]}
         for b in clamps
+    ]
+    jack_circles4 = [
+        {**c, "centre": [_r(c["centre"][0] - pl_x), _r(c["centre"][1] - pl_y)]}
+        for c in jack_circles3
     ]
 
     # The outline: the corner clearing first (every level), then the rough
@@ -1524,7 +1581,11 @@ def context(
         ],
         ["dt-cone-swing-platform-01-holes", "pauses", {"z_top": jaw_top2, "count": 0}],
         ["dt-cone-swing-platform-01-holes", "depth", {"z_min": _r(min(tip2_min, through2))}],
-        ["dt-cone-swing-platform-01-holes@0", "keep_out", {"radius": r1, "boxes": vise2 + faced2}],
+        [
+            "dt-cone-swing-platform-01-holes@0",
+            "keep_out",
+            {"radius": r1, "boxes": vise2 + faced2, "circles": jack_circles2},
+        ],
         [
             "dt-cone-swing-platform-01-holes@0",
             "cleared",
@@ -1543,12 +1604,28 @@ def context(
         [
             "dt-cone-swing-platform-01-holes@1",
             "keep_out",
-            {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": vise2},
+            {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": vise2, "circles": jack_circles2},
         ],
-        ["dt-cone-swing-platform-01-holes@2", "keep_out", {"radius": d31 / 2, "boxes": vise2}],
-        ["dt-cone-swing-platform-01-holes@3", "keep_out", {"radius": d2 / 2, "boxes": vise2}],
-        ["dt-cone-swing-platform-01-holes@4", "keep_out", {"radius": db / 2, "boxes": vise2}],
-        ["dt-cone-swing-platform-01-holes@5", "keep_out", {"radius": d7 / 2, "boxes": vise2}],
+        [
+            "dt-cone-swing-platform-01-holes@2",
+            "keep_out",
+            {"radius": d31 / 2, "boxes": vise2, "circles": jack_circles2},
+        ],
+        [
+            "dt-cone-swing-platform-01-holes@3",
+            "keep_out",
+            {"radius": d2 / 2, "boxes": vise2, "circles": jack_circles2},
+        ],
+        [
+            "dt-cone-swing-platform-01-holes@4",
+            "keep_out",
+            {"radius": db / 2, "boxes": vise2, "circles": jack_circles2},
+        ],
+        [
+            "dt-cone-swing-platform-01-holes@5",
+            "keep_out",
+            {"radius": d7 / 2, "boxes": vise2, "circles": jack_circles2},
+        ],
         [
             "dt-cone-swing-platform-01-holes@1",
             "holes",
@@ -1658,9 +1735,17 @@ def context(
         [
             "dt-cone-swing-platform-04-plate-holes@0",
             "keep_out",
-            {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": plate_boxes},
+            {
+                "radius": CENTRE_DRILL["body_mm"] / 2,
+                "boxes": plate_boxes,
+                "circles": jack_circles3,
+            },
         ],
-        ["dt-cone-swing-platform-04-plate-holes@1", "keep_out", {"radius": dl / 2, "boxes": plate_boxes}],
+        [
+            "dt-cone-swing-platform-04-plate-holes@1",
+            "keep_out",
+            {"radius": dl / 2, "boxes": plate_boxes, "circles": jack_circles3},
+        ],
         ["dt-cone-swing-platform-04-plate-holes@1", "rapids_clear", {"z_top": 0.0, "open_holes": posts3}],
     ]
     for k in (0, 1):
@@ -1719,10 +1804,26 @@ def context(
             "holes",
             {"centres": seats, "z_bottom": _r(seat_25_tip)},
         ],
-        ["dt-cone-swing-platform-05-seat-drills@0", "keep_out", {"radius": db / 2, "boxes": part_boxes}],
-        ["dt-cone-swing-platform-05-seat-drills@1", "keep_out", {"radius": dream / 2, "boxes": part_boxes}],
-        ["dt-cone-swing-platform-05-seat-drills@2", "keep_out", {"radius": d43 / 2, "boxes": part_boxes}],
-        ["dt-cone-swing-platform-05-seat-drills@3", "keep_out", {"radius": d25 / 2, "boxes": part_boxes}],
+        [
+            "dt-cone-swing-platform-05-seat-drills@0",
+            "keep_out",
+            {"radius": db / 2, "boxes": part_boxes, "circles": jack_circles4},
+        ],
+        [
+            "dt-cone-swing-platform-05-seat-drills@1",
+            "keep_out",
+            {"radius": dream / 2, "boxes": part_boxes, "circles": jack_circles4},
+        ],
+        [
+            "dt-cone-swing-platform-05-seat-drills@2",
+            "keep_out",
+            {"radius": d43 / 2, "boxes": part_boxes, "circles": jack_circles4},
+        ],
+        [
+            "dt-cone-swing-platform-05-seat-drills@3",
+            "keep_out",
+            {"radius": d25 / 2, "boxes": part_boxes, "circles": jack_circles4},
+        ],
         [
             "dt-cone-swing-platform-05-seat-drills@0",
             "rapids_clear",

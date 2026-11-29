@@ -100,6 +100,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "drill-v": 4,
         "drill-43": 5,
         "tap-guide": 6,
+        "em-slot": 7,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     # The tap stop stands over the hole dt-arbor-pedestal-05-top-apex drilled, in the same frame.
@@ -145,6 +146,13 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("step_prove_raise_mm", 25.4, "step_prove_raise_mm"),
         ("depth_top_min_mm", 29.21, "depth_top_min_mm"),
         ("step_floor_max_mm", 11.938, "step_floor_max_mm"),
+        ("seat_grip_mm", 30.0, "seat_grip_mm"),
+        ("seat_proud_max_mm", 35.0, "seat_proud_max_mm"),
+        ("top_proud_mm", 32.0, "top_proud_mm"),
+        ("strap_gap_mm", 4.0, "strap_gap_mm"),
+        ("pad_grip_mm", 2.0828, "pad_grip_mm"),
+        ("pad_reach_mm", 15.0, "pad_reach_mm"),
+        ("vise_pad_inset_mm", -45.0469, "vise_pad_inset_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -160,6 +168,85 @@ def test_a_step_floor_below_the_jaw_tops_is_refused() -> None:
     params["step_riser_height_mm"] = 31.75
     params["step_grip_mm"] = params["vise_jaw_height_mm"] - 31.75
     with pytest.raises(ValueError, match="not above the jaw tops"):
+        _context(plan)
+
+
+def _jaw() -> float:
+    return PLAN["parameters"]["vise_jaw_height_mm"]
+
+
+def test_the_rigidity_holds_are_the_plans(ctx) -> None:
+    # Owner ruling 2026-11-29 (traveler rule T9): Setup 4 on the 5/32 in
+    # shim parallels, Setup 6 on the 1/2 in, each cut at most 1 in above the
+    # jaw tops; Setup 8's strap on the shop-made pad, which the outline's
+    # cutter keeps off.
+    params = PLAN["parameters"]
+    assert params["seat_parallel_height_mm"] == pytest.approx(5 / 32 * 25.4)
+    assert params["parallel_height_mm"] == pytest.approx(0.5 * 25.4)
+    assert params["seat_proud_max_mm"] <= 25.4
+    assert params["top_proud_mm"] <= 25.4
+    outline_boxes = next(
+        kwargs["boxes"]
+        for program, check, kwargs in ctx["expect"]
+        if program == "dt-arbor-pedestal-08-outline" and check == "keep_out"
+    )
+    pad = next(box for box in outline_boxes if box["name"] == "pad")
+    # Up to the strap's underside: the jaw tops plus the gap it fills.
+    assert pad["z_top"] == pytest.approx(
+        params["foot_grip_mm"] + params["strap_gap_mm"], abs=0.01
+    )
+    # The pad blank is gripped on its ends; the jaws stand above its face.
+    pad_boxes = next(
+        kwargs["boxes"]
+        for program, check, kwargs in ctx["expect"]
+        if program == "dt-arbor-pedestal-07-pad" and check == "keep_out"
+    )
+    assert {box["name"] for box in pad_boxes} == {"moving jaw", "fixed jaw"}
+    assert all(box["z_top"] > 0 for box in pad_boxes)
+
+
+def test_the_seat_on_7_8_parallels_is_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    params = plan["parameters"]
+    rise = 22.225 - params["seat_parallel_height_mm"]
+    params["seat_parallel_height_mm"] = 22.225
+    params["seat_grip_mm"] = _jaw() - 22.225
+    params["seat_proud_max_mm"] += rise
+    with pytest.raises(ValueError, match="above the jaw tops, over"):
+        _context(plan)
+
+
+def test_setup_6_jaws_across_the_bore_are_refused() -> None:
+    plan = copy.deepcopy(PLAN)
+    params = plan["parameters"]
+    drop = params["parallel_height_mm"] - 5 / 32 * 25.4
+    params["parallel_height_mm"] = 5 / 32 * 25.4
+    params["upright_grip_mm"] = _jaw() - params["parallel_height_mm"]
+    params["top_proud_mm"] -= drop
+    # The tap's stack stands on the parallels too (rounded down to .01 in).
+    stack_in = (params["tap_stack_max_mm"] + drop) / 25.4
+    params["tap_stack_max_mm"] = int(stack_in * 100 + 1e-9) / 100 * 25.4
+    with pytest.raises(ValueError, match="reach the bore"):
+        _context(plan)
+
+
+@pytest.mark.parametrize(
+    ("changes", "detail"),
+    [
+        # A pad reaching the flanks: the outline would cut it.
+        ({"pad_length_max_mm": 45.0}, "reaches the outline"),
+        # A short pad leaves the crown out past it more than 1 in.
+        ({"pad_length_min_mm": 20.0, "pad_reach_mm": 30.292}, "past the pad, over"),
+        # A pad band the measured gap does not fall in.
+        ({"pad_thickness_min_mm": 4.5}, "not inside the pad's"),
+        # A blank too short for the pad and its two saw cuts.
+        ({"pad_blank_length_min_mm": 40.0}, "faced middle"),
+    ],
+)
+def test_a_strap_pad_that_does_not_fit_is_refused(changes, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(changes)
+    with pytest.raises(ValueError, match=detail):
         _context(plan)
 
 
@@ -233,6 +320,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "M0",
             "tap_stop",
         ),
+        # The pad's last levels sent toward the fixed jaw: the cutter, below
+        # the jaw tops, cuts the jaw.
+        (
+            "pad",
+            lambda line: line == "G1 Z1.252 F{feed}",
+            lambda line: line + "\nG1 Y-5.000 F{feed}",
+            "keep_out",
+        ),
     ],
 )
 def test_a_seeded_fault_in_a_program_is_caught(
@@ -241,3 +336,9 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_a_bounded_face_narrower_than_the_cutter_is_refused() -> None:
+    assert RECIPE._between_stations((-12.7, 0.0), 6.35, 6.35) == [-6.35]
+    with pytest.raises(ValueError, match="narrower than the cutter"):
+        RECIPE._between_stations((-10.0, 0.0), 6.35, 6.35)

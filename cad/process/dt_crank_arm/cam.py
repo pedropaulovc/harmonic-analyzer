@@ -20,10 +20,12 @@ Route (plan text in ``plan.toml``): the 1 x 5/16 bar is used as supplied
 (width and thickness, drawing note 1). The sawn blank lies outboard face up
 on two 1 in parallels in the vise, gripped on its two long edges, one end
 overhanging the jaws' left ends, a same-bar spacer at the jaws' right ends.
-dt-crank-arm-01-hub-end (hub end overhanging): the hub seat by helical interpolation, the
-boss end's R.50 round, the anchor tap's and the match mark's spots and the
-#50 through; dt-crank-arm-02-anchor-tap brings the tap guide over the anchor hole for tapping by
-hand. The blank is then turned end for end, outboard face still up. dt-crank-arm-03-handle-end
+dt-crank-arm-01-hub-end (the hub end at most 1 in past the jaws, the anchor
+between them, the parallels set in past the anchor): the hub seat
+by helical interpolation, the boss end's R.50 round, the anchor tap's and the
+match mark's spots and the #50 through; dt-crank-arm-02-anchor-tap brings the
+tap guide over the anchor hole for tapping by hand. The blank is then turned
+end for end, outboard face still up. dt-crank-arm-03-handle-end
 (handle end overhanging): the handle end's R.50 round, the pivot spot, the
 #43 through and its countersink; dt-crank-arm-04-pivot-tap the tap guide over the pivot hole.
 
@@ -229,7 +231,7 @@ def _helix(
     clear: float,
 ) -> list[str]:
     """The seat: down a G2 helix of ``radius`` about ``centre`` from just above
-    the stock top to ``bottom`` (through, into air: the hub end overhangs),
+    the stock top to ``bottom`` (through, into air: no parallel under the seat),
     one level turn there, then to the centre and out. Each turn ends where it
     starts, so every G2 line is one whole turn."""
     cx, cy = centre
@@ -378,8 +380,9 @@ def context(
     if not g["seat_band"][0] <= seat_r * 2 + dem <= g["seat_band"][1]:
         raise ValueError("the seat helix's diameter is outside the seat's band")
     # The helix leaves a core of radius seat_r - cutter radius on the axis:
-    # cut free at break-through, it drops out under the overhang. A core
-    # thicker than CORE_DIA_MAX_MM could jam against the cutter as it falls.
+    # cut free at break-through, it drops to the vise bed (no parallel under
+    # the seat). A core thicker than CORE_DIA_MAX_MM could jam against the
+    # cutter as it falls.
     if seat_r <= 0 or 2 * (seat_r - dem / 2) > CORE_DIA_MAX_MM:
         raise ValueError("the seat helix leaves a core too thick to drop free")
     round_r = radius + dem / 2
@@ -421,13 +424,30 @@ def context(
     hub = (_r(radius + e1), _r(-half))
     anchor = (_r(g["anchor"][0] + radius + e1), _r(g["anchor"][1] - half))
     mark = (_r(g["mark"][0] + radius + e1), _r(g["mark"][1] - half))
-    # The jaws' left ends at least overhang_min from X0: the round's cutter,
-    # the anchor's drill and every spot stand left of them by the clearance.
+    # Setup 2 grips the hub end short (owner ruling 2026-11-29, rigidity: no
+    # station more than about 1 in past the hold): the jaws' left ends at
+    # least overhang_min from X0, the hub end at most 1 in past them;
+    # the round's cutter at the tangent points, beside the bar's edges, is the one cut
+    # that reaches over a jaw, and stands left of the jaws by the clearance.
+    round_reach = hub[0] + dem / 2
+    _agree(plan, "ca01_round_reach_mm", round_reach)
+    if round_reach + JAW_CLEARANCE_MM > p["overhang_min_mm"] + 1e-6:
+        raise ValueError(
+            "dt-crank-arm-01-hub-end's round reaches the jaws at the least overhang"
+        )
+    if p["overhang_max_mm"] > IN + 1e-6:
+        raise ValueError("the hub end stands more than 1 in past the jaws")
+    # The parallels' left ends at least parallel_inset_min right of the jaws'
+    # left ends: every through cut (the seat, the round, the #50 over the
+    # fixed jaw's parallel) and every spot stand left of them by the clearance.
     ca01_reach = max(hub[0] + dem / 2, anchor[0] + d50 / 2, hub[0] + seat_r + dem / 2)
     _agree(plan, "ca01_reach_mm", ca01_reach)
-    if ca01_reach + JAW_CLEARANCE_MM > p["overhang_min_mm"] + 1e-6:
+    if (
+        ca01_reach + JAW_CLEARANCE_MM
+        > p["overhang_min_mm"] + p["parallel_inset_min_mm"] + 1e-6
+    ):
         raise ValueError(
-            "dt-crank-arm-01-hub-end's cuts reach the jaws or the parallels at the least overhang"
+            "dt-crank-arm-01-hub-end's cuts reach the parallels at the least overhang and inset"
         )
     # The blank's corners at the hub end are cleared by the round's swath.
     corner = math.hypot(radius + e1, half)
@@ -714,11 +734,11 @@ def context(
 
     # Keep-outs. dt-crank-arm-01-hub-end: the jaws' left ends at the least overhang, each jaw
     # beside the bar's edge, their tops jaw_top above Z0; the parallels under
-    # the bar against each jaw, their left ends at the jaws' left ends, their
-    # tops at the underside.
-    def boxes(jaw_x0: float) -> list[dict[str, Any]]:
+    # the bar against each jaw, their left ends at the least inset right of
+    # the jaws' left ends, their tops at the underside.
+    def boxes(jaw_x0: float, par_x0: float) -> list[dict[str, Any]]:
         jaw_x = (jaw_x0, jaw_x0 + p["vise_jaw_width_mm"])
-        par_x = (jaw_x0, jaw_x0 + PARALLEL_LENGTH_MM)
+        par_x = (par_x0, par_x0 + PARALLEL_LENGTH_MM)
         return [
             _box("fixed jaw", jaw_x, (0.0, JAW_DEPTH_MM), jaw_top),
             _box("moving jaw", jaw_x, (-2 * half - JAW_DEPTH_MM, -2 * half), jaw_top),
@@ -731,10 +751,12 @@ def context(
             ),
         ]
 
-    ca01_boxes = boxes(p["overhang_min_mm"])
+    ca01_boxes = boxes(
+        p["overhang_min_mm"], p["overhang_min_mm"] + p["parallel_inset_min_mm"]
+    )
     # dt-crank-arm-03-handle-end: the arm runs to -X from the hub tip; the jaws' left ends at most
     # handle_jaw_end_max from it (nearest the round).
-    ca03_boxes = boxes(-p["handle_jaw_end_max_mm"])
+    ca03_boxes = boxes(-p["handle_jaw_end_max_mm"], -p["handle_jaw_end_max_mm"])
 
     t_ = numbers
     expect: list[list[Any]] = []

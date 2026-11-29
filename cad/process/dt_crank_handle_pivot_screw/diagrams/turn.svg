@@ -1,28 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø3/8 rod (process.stock_dia_in) 3.067 out of the jaw fronts (process.stickout_mm: S = P + .33 for the drawn M), Z0 the tip; the head Ø.262 (process.head_aim_dia_mm), the shoulder Ø.156 (process.shoulder_aim_dia_mm) to the under-head face at Z-2.463 (process.under_head_z_mm, U for the drawn M), the #4-40 blank Ø.1085 (process.thread_aim_dia_mm) to the seat at Z-.380 (process.seat_z_in), the part-off at Z-2.620 (process.part_off_z_mm, P). The 3-jaw's body and jaws are schematic (their sizes are not on record). The MT3 dead centre is schematic (its sizes are not on record). The AR tool schematic (not on record). Hatched: the about .03 faced off; dashed: this setup's turned outline. The dead centre goes in from Op 60 (after the centre drill): not drawn here. -->
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 200 px/in along and across the axis: the Ø3/8 rod (process.stock_dia_in) about .75 out of the jaw fronts (2 diameters; the rest of the blank in the chuck) for facing and centre-drilling, before Op 60 draws it out to S (process.stickout_mm: S = P + .30, jaw fronts to the faced tip). The tip at x 226.61 (the jaw fronts at x 76.61). The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record). Hatched: the about .03 faced off. The dead centre goes in from Op 60 (after the centre drill): not drawn here. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="22">Setup 3, Op 40: the AR tool faces the tip square, about .03 off: Z0 (to scale, 200 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 40: the rod about .75 out, the AR tool faces the tip square, about .03 off (to scale, 200 px/in)</text>
   <rect class="fixture-vise" x="-19.39" y="110.5" width="56" height="159"/>
-  <path class="part-kept" d="M40 152.5L690 152.5L690 227.5L40 227.5L37 216.79L40 206.07L37 195.36L40 184.64L37 173.93L40 163.21Z"/>
+  <path class="part-kept" d="M40 152.5L226.61 152.5L226.61 227.5L40 227.5L37 216.79L40 206.07L37 195.36L40 184.64L37 173.93L40 163.21Z"/>
   <rect class="clamp" x="36.61" y="122.5" width="40" height="30"/>
   <rect class="clamp" x="36.61" y="227.5" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="190" x2="740" y2="190"/>
-  <rect class="part-removed" x="690" y="152.5" width="6" height="75"/>
-  <path class="hidden" d="M146.69 163.8L197.4 163.8L197.4 174.4L614 174.4L614 179.13L690 179.13"/>
-  <line class="hidden" x1="166" y1="163.8" x2="166" y2="216.2"/>
-  <path class="cutter" d="M690 198L720 214L720 298L712 295L704 298L696 298L696 230Z"/>
-  <line class="arrow" x1="738" y1="268" x2="738" y2="218"/>
-  <line class="datum" x1="690" y1="60" x2="690" y2="96"/>
-  <text class="datum-label" x="684" y="72" text-anchor="end">Z0 the tip</text>
-  <text class="label" x="480" y="350" text-anchor="end">AR tool: face the tip square, about .03 off,</text>
-  <text class="label" x="480" y="366" text-anchor="end">to the centre, no pip; DRO Z0 on it</text>
-  <line class="leader" x1="482" y1="346" x2="708" y2="278"/>
-  <circle class="leader-dot" cx="708" cy="278" r="2"/>
-  <text class="label" x="100" y="102">dashed: the head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, the shoulder, the #4-40</text>
-  <text class="label" x="100" y="118">blank to the seat at Z-{{process.seat_z_in:.3dot}}; the part-off at Z−P</text>
-  <line class="leader" x1="408" y1="124" x2="410" y2="170.4"/>
-  <circle class="leader-dot" cx="410" cy="170.4" r="2"/>
-  <text class="label" x="40" y="296">3-jaw on the rod, S out (calipers' depth rod)</text>
-  <line class="leader" x1="140" y1="284" x2="58.61" y2="245.5"/>
+  <rect class="part-removed" x="226.61" y="152.5" width="6" height="75"/>
+  <path class="cutter" d="M226.61 198L256.61 214L256.61 298L248.61 295L240.61 298L232.61 298L232.61 230Z"/>
+  <line class="arrow" x1="274.61" y1="268" x2="274.61" y2="218"/>
+  <line class="dims" x1="76.61" y1="104" x2="76.61" y2="118"/>
+  <line class="dims" x1="226.61" y1="104" x2="226.61" y2="148"/>
+  <line class="dims" x1="76.61" y1="110" x2="226.61" y2="110"/>
+  <text class="label" x="100" y="102">about .75 out</text>
+  <text class="label" x="300" y="150">the rest of the blank in the chuck; once faced and</text>
+  <text class="label" x="300" y="166">centre-drilled, drawn out to S for the turning (Op 60)</text>
+  <text class="label" x="300" y="330">AR tool: face the tip square, about .03 off,</text>
+  <text class="label" x="300" y="346">to the centre, no pip</text>
+  <line class="leader" x1="298" y1="326" x2="250.61" y2="290"/>
+  <circle class="leader-dot" cx="250.61" cy="290" r="2"/>
+  <text class="label" x="40" y="296">3-jaw on the rod</text>
+  <line class="leader" x1="60" y1="284" x2="58.61" y2="245.5"/>
   <circle class="leader-dot" cx="58.61" cy="245.5" r="2"/>
 </svg>

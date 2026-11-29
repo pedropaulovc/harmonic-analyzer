@@ -65,7 +65,7 @@ cite = ["Online Metals order 1021704672 confirmation (2026-10-23), part 1165, 24
 [stock.6061-flat-1-2x3-4]
 form = "flat_bar"
 material = "6061-T6511 aluminium"
-note = "Bought (Online Metals order 1021704672, 2026-10-23, with the 1173 bar above): part 1164, 1/2 x 3/4 in rectangle 6061-T6511, 1 x 12 in, $7.31. The order prints no item notes, so no allocation is recorded."
+note = "Bought (Online Metals order 1021704672, 2026-10-23, with the 1173 bar above): part 1164, 1/2 x 3/4 in rectangle 6061-T6511, 1 x 12 in, $7.31. The order prints no item notes. Allocated: the MHA-DT-24 drill cover (fixtures.dt-pinion-spring-drill-cover), a 1 in length; the MHA-DT-02 strap pad (fixtures.dt-arbor-pedestal-strap-pad), one length (cad/process/dt_arbor_pedestal/plan.toml Setup 1); the rest is free."
 section_mm = [19.05, 12.7]
 length_mm = 304.8
 status = "on_hand"

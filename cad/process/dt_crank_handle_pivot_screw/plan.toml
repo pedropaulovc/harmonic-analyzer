@@ -16,7 +16,8 @@
 # - Bench: measure the bonded handle (MHA-DT-08 with MHA-DT-34 and -35) for
 #   the shoulder's length (drawing note 1: the measured stack plus .010-.040
 #   end play).
-# - Saw a blank. Lathe, 3-jaw, the tip end out on the tailstock dead centre
+# - Saw a blank. Lathe, 3-jaw: face and centre-drill the tip about .75 out,
+#   then draw the rod out to S and turn on the tailstock dead centre
 #   ("CENTRE OK" at the tip): turn the head's diameter over the whole length
 #   out of the jaws; the shoulder to the under-head station, roughed to
 #   Ø.1654, then finished to the drawn .1535-.1585; the #4-40 blank to
@@ -24,10 +25,19 @@
 #   MAX; the AR insert's R0.4 nose cannot). Chamfer the head, withdraw the
 #   centre, run the die to the seat, plunge the relief at the seat with the
 #   blade and cut its 45° lead with the blade's corner on the compound; part
-#   off at the head's length.
+#   in at the head's length to a Ø.060 core, the centre still in, and break
+#   the screw off by hand.
 # - Bench: file the part-off pip, saw the screwdriver slot with the 32 TPI
 #   junior hacksaw to a scribed depth, deburr, oil (FINISH: bright turned,
 #   oiled).
+#
+# Rigidity (owner ruling 2026-11-29, Pedro: rigidity gates; turned work more
+# than about 3 diameters out needs the tailstock or a steady under a cut):
+# the rod stands 2.86-3.09 in (8 diameters) out for the turning, so the tip
+# is faced and centre-drilled about .75 out (2 diameters) before it is drawn
+# out, and the part-off runs on the centre to a core, broken by hand once
+# the spindle stops; the tip chamfer is filed at the bench with the
+# shoulder gripped next to the seat, the tip .38 past the soft jaws.
 #
 # Flagged: the pin gauges (gauges.pin-gauges, the slot's two pins) and the
 # bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are
@@ -71,13 +81,14 @@ stock_dia_mm = 9.525
 blank_x_in = 0.375
 blank_y_in = 0.375
 # The blank and the stickout follow the part-off station P (Setup 1, from the
-# measured stack M): out of the jaw fronts S = P + .33 as chucked (.03 faced
-# off the tip leaves P + .30: the head turn's end at P + .10 then stands .20
-# clear of the jaws), and about .57 in the jaws, so B = P + .90. Over the
+# measured stack M). The tip is faced (.03 off) and centre-drilled about .75
+# out of the jaw fronts, then the rod is drawn out to S = P + .30, jaw
+# fronts to the faced tip (the head turn's end at P + .10 then stands .20
+# clear of the jaws), about .57 in the jaws, so B = P + .90. Over the
 # accepted stack M 1.97-2.20 (P = M + .562: 2.53-2.77) B is 3.43-3.67; the
 # blank envelope and the hold below are the longest case.
 blank_over_p_in = 0.90
-stickout_over_p_in = 0.33
+stickout_over_p_in = 0.30
 blank_min_in = 3.43
 blank_max_in = 3.67
 blank_z_in = 3.67
@@ -253,9 +264,9 @@ title = "Lathe: turn the screw on the centre, thread, relief, part off"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the rod, S (Setup 1) out of the jaw fronts, set with the calipers' depth rod, the beam's end on the jaw fronts; the rest in the jaws. The tailstock dead centre, greased, in the tip's centre hole for every cut but the die and the part-off: in for Ops 60–180 and 230–270, the quill backed off for each touch-off on the tip and for the readings (Ops 120, 130, 160, 180, 260) and brought back snug; out for the die (Ops 190–220, the quill squaring it) and the part-off (Op 280)."
-datum = "Z0 (carriage DRO) the tip's faced plane, set in Op 40; each tool touched on the tip again when it takes over (Ops 120, 130, 180, 280). The seat at Z−{{process.seat_z_in:.3dot}}; the under-head face at Z−U and the part-off at Z−P from Setup 1."
-diagram = { file = "diagrams/turn.svg", alt = "Op 40, to scale: the rod S out of the 3-jaw, the AR tool facing the tip square, about .03 off: Z0. Dashed: the head, the shoulder, the #4-40 blank to the seat at Z-{{process.seat_z_in:.3dot}} and the part-off at Z−P." }
+holding = "3-jaw on the rod: first about .75 out of the jaw fronts, the rest into the chuck, to face and centre-drill the tip (Ops 40–50); then drawn out to S (Setup 1), jaw fronts to the faced tip, set with the calipers' depth rod (Op 60). The tailstock dead centre, greased, in the tip's centre hole for every cut but the die: in for Ops 60–180 and 230–280, the quill backed off for each touch-off on the tip and for the readings (Ops 120, 130, 160, 180, 260, 280) and brought back snug; out for the die (Ops 190–220, the quill squaring it)."
+datum = "Z0 (carriage DRO) the tip's faced plane, set in Op 60; each tool touched on the tip again when it takes over (Ops 120, 130, 180, 280). The seat at Z−{{process.seat_z_in:.3dot}}; the under-head face at Z−U and the part-off at Z−P from Setup 1."
+diagram = { file = "diagrams/turn.svg", alt = "Op 40, to scale: the rod about .75 out of the 3-jaw, the rest in the chuck, the AR tool facing the tip square, about .03 off." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.stock_dia_mm}}", stock_diameter_mm = "{{process.stock_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_dia_min_mm}}", support = "tailstock" }
 turning_support = { kind = "tailstock", chuck_z_mm = "{{process.jaw_front_z_mm}}", centre_z_mm = 0.0 }
 
@@ -265,7 +276,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the tip end square, about .03 in off, to the centre with no pip; cutting oil. Set the DRO Z to zero on it: Z0 is the tip."
+instruction = "Chuck the rod about .75 out of the jaw fronts, the rest into the chuck. Face the tip end square, about .03 in off, to the centre with no pip."
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
 
@@ -282,7 +293,7 @@ cut_diameter_mm = 1.191
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the MT3 dead centre, a dab of grease on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass."
+instruction = "Loosen the chuck, draw the rod out to S (Setup 1), jaw fronts to the faced tip (calipers' depth rod), and tighten. The AR tool's point on the tip, the .002 feeler leaf between: set the DRO Z to +.002 (Z0 the tip). Swap the drill chuck for the MT3 dead centre, a dab of grease on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -472,8 +483,8 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Part off: tailstock away, compound square, holder re-squared. Spindle stopped: with the .002 feeler leaf on the tip, touch the blade's chuck-side face on it and set DRO Z to +(.002 + the blade's width): the DRO reads its tailstock-side face. The blade's tailstock-side face on Z−P. Spindle on: cutting oil, steady, backing out for chips. Hands clear: let the screw fall; pick it up from the bed or the chip tray only after the spindle has stopped."
-diagram = { file = "diagrams/turn-part.svg", alt = "Op 280, to scale: the tailstock away; the P1 blade, its tailstock-side face on Z−P, parting the screw off." }
+instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 180, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: cutting oil, feed in steadily, backing out for chips, (Op 70's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
+diagram = { file = "diagrams/turn-part.svg", alt = "Op 280, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−P, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
@@ -481,7 +492,7 @@ cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
 machine = "Bench"
-holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws."
+holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -537,7 +548,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX: the head in the bench vise's aluminium soft jaws, the smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that first crest, about .015); no burr left on it."
+instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX: turn the screw over in the aluminium soft jaws, the shoulder next to the seat gripped over the paper wrap, the thread up, the seat face just clear of the jaws (the tip {{process.seat_z_in:.3dot}} above them). The smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that first crest, about .015); no burr left on it."
 feed = "hand"
 
 [[setups.operations]]
