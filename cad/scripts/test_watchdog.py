@@ -19,6 +19,7 @@ worker blocks the agent from removing the source root).
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -287,6 +288,110 @@ def test_fatal_signals_carry_structured_context(
     assert (reason, code) == ("op-timeout", EXIT_OP_TIMEOUT)
     assert fields["idle_s"] == 901 and fields["timeout_s"] == 900
     assert "last_op" in fields
+
+
+def _quiet_abort(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let the real ``_abort`` run without logging or flushing telemetry."""
+    monkeypatch.setattr(_watchdog, "_error", lambda msg, **f: None)
+    monkeypatch.setattr(_telemetry, "shutdown", lambda: None)
+
+
+def test_a_fatal_exit_records_the_seat_verdict_a_pool_asked_for(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # solidworks-pool#238: four exit-87 leaves on one idle, linked,
+    # dialog-free W5 seat each reached the pool as a doit exit 2 -- a recipe
+    # failure. The verdict file is how the pool learns which seat to restart.
+    target = tmp_path / "execute.1.seat-verdict.json"
+    monkeypatch.setenv(_watchdog.SEAT_VERDICT_ENV, str(target))
+    monkeypatch.setattr(
+        _watchdog, "_seat_fields", {"seat_pid": 9376, "seat_started_epoch_s": 1.5}
+    )
+    _quiet_abort(monkeypatch)
+    monkeypatch.setattr(
+        _telemetry, "last_activity_op", lambda: "span-start adapter.open_doc"
+    )
+    dog, exits = _make(idle=913.0, timeout=900.0)
+
+    with pytest.raises(_Exit):
+        dog.tick()
+
+    assert exits == [EXIT_OP_TIMEOUT]
+    verdict = json.loads(target.read_text(encoding="utf-8"))
+    assert verdict == {
+        "schema": "harmonic-seat-verdict/1",
+        "exit_code": EXIT_OP_TIMEOUT,
+        "reason": "op-timeout",
+        "seat_pid": 9376,
+        "seat_started_epoch_s": 1.5,
+        "last_op": "span-start adapter.open_doc",
+        "idle_s": 913,
+    }
+    assert not (tmp_path / f"{target.name}.partial").exists()
+
+
+def test_no_verdict_is_written_unless_a_pool_asked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv(_watchdog.SEAT_VERDICT_ENV, raising=False)
+    monkeypatch.chdir(tmp_path)
+    _quiet_abort(monkeypatch)
+    dog, _ = _make(baseline=set(), crash={4242})
+
+    with pytest.raises(_Exit):
+        dog.tick()
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_seat_that_never_finished_starting_records_exit_89(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = tmp_path / "verdict.json"
+    monkeypatch.setenv(_watchdog.SEAT_VERDICT_ENV, str(target))
+    monkeypatch.setattr(_watchdog, "_seat_fields", {"seat_pid": 4321})
+
+    error = _watchdog.SeatNotReady("still starting")
+
+    assert error.code == _watchdog.EXIT_SEAT_NOT_READY
+    verdict = json.loads(target.read_text(encoding="utf-8"))
+    assert (verdict["exit_code"], verdict["reason"], verdict["seat_pid"]) == (
+        _watchdog.EXIT_SEAT_NOT_READY,
+        "seat-not-ready",
+        4321,
+    )
+
+
+def test_an_unwritable_verdict_never_stops_the_exit(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv(
+        _watchdog.SEAT_VERDICT_ENV, str(tmp_path / "absent" / "verdict.json")
+    )
+    _quiet_abort(monkeypatch)
+    dog, exits = _make(idle=901.0, timeout=900.0)
+
+    with pytest.raises(_Exit):
+        dog.tick()
+
+    assert exits == [EXIT_OP_TIMEOUT]
+
+
+@pytest.mark.parametrize("windows", [True, False])
+def test_start_clears_an_earlier_sessions_verdict(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, windows: bool
+) -> None:
+    # The farm re-runs an exit 89 once; if that re-run then fails as a recipe,
+    # the first run's verdict must not make it read as a wedged seat.
+    target = tmp_path / "verdict.json"
+    target.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv(_watchdog.SEAT_VERDICT_ENV, str(target))
+    monkeypatch.setenv("HARMONIC_COM_WATCHDOG", "0")
+    monkeypatch.setattr(_watchdog, "_WINDOWS", windows)
+
+    assert _watchdog.start() is None
+
+    assert not target.exists()
 
 
 def test_watchdog_self_logs_do_not_reset_the_idle_clock() -> None:

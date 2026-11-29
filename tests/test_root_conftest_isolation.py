@@ -42,6 +42,7 @@ def test_conftest_import_scrubs_an_inherited_build_environment(tmp_path):
         "SOLIDWORKS_POOL_CONFIG": str(live_pool_config),
         "OTEL_RESOURCE_ATTRIBUTES": "farm.worker=w@1,farm.execution=wf/run/1",
         "HARMONIC_SW_AUTOSTART": "1",
+        "HARMONIC_SEAT_VERDICT": str(tmp_path / "execute.1.seat-verdict.json"),
         "HARMONIC_TELEMETRY_DIR": str(tmp_path / "live-telemetry"),
         **{name: "inherited-secret" for name in _CREDENTIALS},
         **{name: "http://127.0.0.1:9" for name in _OTLP_ENDPOINTS},
@@ -74,6 +75,7 @@ def test_conftest_import_scrubs_an_inherited_build_environment(tmp_path):
     assert Path(env["SOLIDWORKS_POOL_CONFIG"]).parent == scratch
     assert env["OTEL_RESOURCE_ATTRIBUTES"] == "farm.worker=w@1"
     assert env["HARMONIC_SW_AUTOSTART"] == "0"
+    assert "HARMONIC_SEAT_VERDICT" not in env
     assert not [name for name in _CREDENTIALS if name in env]
     assert {name: env[name] for name in _OTLP_ENDPOINTS} == dict.fromkeys(
         _OTLP_ENDPOINTS, ""

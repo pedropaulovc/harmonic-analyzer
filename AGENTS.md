@@ -957,6 +957,23 @@ relaunch SolidWorks via the 3DEXPERIENCE Platform desktop shortcut (never
 COM-start it), rerun the build. The fatal/log-only contract is pinned by
 `check:watchdog` (`test_watchdog.py`).
 
+**Seat verdict for the farm pool.** doit turns 86/87/88/89 into build exit 2,
+which the pool cannot tell from a recipe failure: on 2026-11-29 four exit-87
+leaves on one idle, linked, dialog-free W5 seat were each reported
+`task_failed` and the next leaf reused the same pid (solidworks-pool#238). So
+when `HARMONIC_SEAT_VERDICT` names a path (the pool's execute helper sets it;
+local builds never do), the watchdog writes
+`{"schema": "harmonic-seat-verdict/1", "exit_code", "reason", "seat_pid",
+"seat_started_epoch_s", "last_op", "idle_s"}` there before the hard exit:
+from `_abort` for 86/87/88 and a `deadline` 89, from `SeatNotReady` for the
+gate's raised 89. Best-effort (never raises, never waits behind the
+telemetry flush) and atomic (sibling + rename). `start()` deletes it first, so
+the file describes the leaf's LAST COM session: an 89 the farm re-ran past is
+not a verdict on a later recipe failure. The pool reads it only after a failed
+build, reports the leaf `platform_unavailable` (retryable) and restarts that
+seat pid before the next COM leaf. `_watchdog.py` is in
+`RECIPE_SKIP_MODULES`, so this re-keys no recipe. Pinned by `test_watchdog.py`.
+
 **Seat startup gate — exit 89.** A seat launched seconds before a leaf can
 answer `GetCustomInfoValue` with `''` for every property of the first part it
 opens (2026-09-28 `drawing:crank_hub`, seat uptime 20 s; 2026-09-17
