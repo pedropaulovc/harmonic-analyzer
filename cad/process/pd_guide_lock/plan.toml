@@ -13,8 +13,8 @@
 # cold-drawn strip (one of the sheet's grades; McMaster-Carr 7702N136, to
 # order: cad/config/shop-equipment/stock-to-order.toml 1018-strip-1-16x5-8):
 # the shop has no shear for the 16 x 16 in sheet. The thickness is used as
-# supplied, miked before sawing. No corner radius gauge is on record: the
-# Starrett S167AZ set is to order (gauges.radius-gauges).
+# supplied, miked before sawing. No corner radius gauge is in the shop: the
+# Haas Tooling 09-0241 set is ordered, not received (gauges.radius-gauges).
 title = "Guide Lock"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"

@@ -38,8 +38,8 @@
 # tool (form-tool-r070).
 #
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
-# 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020) and the radius gauge
-# set (radius-gauges, Starrett S167AZ) are to order (cad/config/
+# 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020) is to order and the radius gauge
+# set (radius-gauges, Haas Tooling 09-0241) is ordered, not received (cad/config/
 # shop-equipment/); the lathe's tailstock dead centre is not in
 # the shop records (Precision Matthews ships dead centres with the lathe;
 # confirm it). The #4-40 die, the 13/16 die stock and the size 1 centre
@@ -137,7 +137,7 @@ ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "radius"
-name = "Starrett S167AZ radius gauges"
+name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
 status = "to_order"
 

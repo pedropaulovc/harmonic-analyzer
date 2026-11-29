@@ -89,28 +89,30 @@ cite = [
 # the T-handle wrench's centre hole (holders.tap-wrench-t-small), as its
 # sellers describe; its concave end takes a small tap's own 60° shank
 # point, with no wrench in the way. The owner named the product on
-# 2026-11-21 and ruled it to buy on 2026-11-22 ("tap guide to order"):
-# status to_order. It is a spring tap guide in the spindle as the #2837 ruling on
+# 2026-11-21 and ruled it to buy on 2026-11-22 ("tap guide to order"); he
+# bought it from Shars on 2026-11-28 (Order #200093600): status not_received.
+# It is a spring tap guide in the spindle as the #2837 ruling on
 # tools.spring-tap-guide asked (that record's 0.05° squareness is not
 # stated for this one). Its prechips description is cad/process/shop/, same
 # key.
 [tools.tap-guide-fisher]
-name = "Fisher Machine Shop micro tap guide No. 20 MTG (LittleMachineShop 1963), held in the 1/2 in R8 collet"
+name = "Fisher Machine Shop micro tap guide No. 20 MTG (Shars 313-0073), held in the 1/2 in R8 collet"
 kind = "tap_guide"
 make = "Fisher Machine Shop"
-sku = "1963"
-source = "https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805"
-status = "to_order"
-purchase = "$19.95 (LittleMachineShop, read live 2026-11-21)"
+sku = "313-0073"
+source = "https://www.shars.com/fisher-machine-model-20mtg-spring-load-tapping-guide"
+status = "not_received"
+purchase = "Ordered 2026-11-28, Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 313-0073 Fisher Machine Model 20MTG Micro Spring Load Tapping Guide, $16.56 before the Black Friday 20% (-$10.99 across it and the .011-.060 pin set); the same Fisher 20 MTG as LittleMachineShop 1963 ($19.95, read live 2026-11-21)."
 shank_dia_in = 0.5
 overall_length_in = 3.125
 point_dia_in = 0.1875
 point_travel_in = 0.5
-note = "Not owned: to buy (owner ruling 2026-11-22, \"tap guide to order\"). Spring-loaded reversible 3/16 in point, pointed at one end, concave (a centre hole) at the other; the point retracts 1/2 in into the body; spring tension adjustable by the end screw. Overall 3 1/8 in. Sizes are the sellers', not measured here."
+note = "Ordered 2026-11-28 (not yet received; owner ruling 2026-11-22, \"tap guide to order\"). Spring-loaded reversible 3/16 in point, pointed at one end, concave (a centre hole) at the other; the point retracts 1/2 in into the body; spring tension adjustable by the end screw. Overall 3 1/8 in. Sizes are the sellers', not measured here."
 cite = [
   "Owner (Pedro) 2026-11-21, answered in person, on tap guiding on the mill: \"remove mention of dead centre ; use https://littlemachineshop.com/products/tap-guide-fisher?variant=45472915226805 on r8 0.5 collet\"",
   "Owner (Pedro) 2026-11-22, relayed by Main: \"tap guide to order\"",
   "LittleMachineShop, Tap Guide, Fisher, SKU 1963, read 2026-11-21: \"0.500\" diameter body\"; \"The reversible point is spring loaded to maintain pressure on the tap. One end of the point has a center hole for small taps, while the other end is pointed for larger taps.\"; \"The 0.500\" diameter straight shank body is ground and knurled cap for easy handling.\"; \"Remove the setscrew in the back end to reverse the point.\"",
+  "Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 313-0073 Fisher Machine Model 20MTG Micro Spring Load Tapping Guide, $16.56",
   "Primary Tactical, Fisher Machine Shop, Inc. Micro Tap Guide (https://www.primarytactical.com/product/fisher-machine-shop-inc-micro-tap-guide/), read 2026-11-21: \"31/8\" (7.9cm) OAL, 1/2\" (13mm) diameter shank, 3/16\" (4.8mm) diameter tip, retracts 1/2\" into body. Adjustable spring tension.\"",
   "Carter Tools, Fisher Machine Shop #20MTG 1/2\" Shank Micro Tap Guide (https://www.cartertools.com/fmpdtg.html), read 2026-11-21: \"3/16\" diameter spring loaded point that can be reversed. The tip has a point on one end (l) and a concave taper (c) on the other.\"; \"The point will retract 1/2\" into the body.\"; \"The point is placed in the small hole at the end of the tap wrench ... and the tailstock advanced until the tap is against the hole and the point is fully retracted.\"; \"As you turn the tap wrench, the point springs forward, maintaining pressure againt the wrench\"",
 ]
@@ -317,47 +319,78 @@ cite = ["LittleMachineShop listing read 2026-11-17: SKU 5948, \"Reamers in this 
 
 # --- Placeholder process plans' reamers (quotes-2026-11-17-rev3.xlsx) -------
 # The chucking reamers the placeholder plans name, from the owner's quote
-# workbook (owner 2026-11-19), each to buy; description and diameter_mm are
-# cad/process/shop/ under the same key.
+# workbook (owner 2026-11-19); description and diameter_mm are
+# cad/process/shop/ under the same key. Every over/under size among them is a
+# member of the Shars 404-7303 set the owner ordered 2026-11-28 (Shars Order
+# #200093600; tools.reamer-4385 names the set), so those records are
+# not_received; the others are to buy.
 [tools.reamer-0775]
 kind = "reamer"
 status = "to_order"
 note = "quotes-2026-11-17-rev3.xlsx B-reamer-.0775: recommended McMaster-Carr 8803A168."
 
 [tools.reamer-1240]
+name = ".1240 in (1/8 under) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.1240: recommended Shars 404-7563."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7563 quotes-2026-11-17-rev3.xlsx B-reamer-.1240 recommended. Member inferred, not read: mike it on receipt."
 
 [tools.reamer-1260]
+name = ".1260 in (1/8 over) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.1260: recommended Shars 404-7564."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7564 quotes-2026-11-17-rev3.xlsx B-reamer-.1260 recommended. Member inferred, not read: mike it on receipt."
 
 [tools.reamer-1885]
+name = ".1885 in (3/16 over) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.1885: recommended Shars 404-7566."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7566 quotes-2026-11-17-rev3.xlsx B-reamer-.1885 recommended. Member inferred, not read: mike it on receipt."
 
 [tools.reamer-2490]
+name = ".2490 in (1/4 under) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.2490: recommended Shars 404-7567."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7567 quotes-2026-11-17-rev3.xlsx B-reamer-.2490 recommended. Member inferred, not read: mike it on receipt."
 
 [tools.reamer-2510]
+name = ".2510 in (1/4 over) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.2510 (optional tier there): recommended Zoro G3924812. To buy: owner ruling 2026-11-20 (#3073) buys a fixed reamer for each running/press fit rather than setting the adjustable set; REAM_SLIDE is a running fit. The workbook took it as owned (cad/scripts/_fit_ream_slide.py: the owned over reamers), but the owner's inventory of 2026-11-17 owns only tools.reamers-adjustable-lms-5948 and tools.reamer-0376."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the Zoro G3924812 quotes-2026-11-17-rev3.xlsx B-reamer-.2510 (optional tier there) recommended. Member inferred, not read: mike it on receipt. Bought: owner ruling 2026-11-20 (#3073) buys a fixed reamer for each running/press fit rather than setting the adjustable set; REAM_SLIDE is a running fit. The workbook took it as owned (cad/scripts/_fit_ream_slide.py: the owned over reamers), but the owner's inventory of 2026-11-17 owns only tools.reamers-adjustable-lms-5948 and tools.reamer-0376."
 
 [tools.reamer-4990]
+name = ".4990 in (1/2 under) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.4990: recommended Shars 404-7571."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7571 quotes-2026-11-17-rev3.xlsx B-reamer-.4990 recommended. The owner's photo of the set shows a .499 member: mike it on receipt."
 
 [tools.reamer-5010]
+name = ".5010 in (1/2 over) HSS chucking reamer, member of the Shars 404-7303 set"
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 kind = "reamer"
-status = "to_order"
-note = "quotes-2026-11-17-rev3.xlsx B-reamer-.5010: recommended Shars 404-7572."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the single Shars 404-7572 quotes-2026-11-17-rev3.xlsx B-reamer-.5010 recommended. The owner's photo of the set shows a .501 member: mike it on receipt; above 1/2 in the catalogue band is +.0003/-.0000."
 
 [tools.reamer-0615]
 make = "Alvord-Polk"
@@ -387,15 +420,18 @@ status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band, its MHA-PD-VN-54 dowels the gauges (fit audit 2026-11-23). MHA-PD-18's locating holes are .1240 since fit audit question 9 (owner ruling 2026-11-24)."
 
 # Owner ruling 2026-11-23 (tool audit Q11): both MHA-DT-05 post bores become
-# Ø.4385 +.0005/0, "7/16 over reamer of the Shars set". Buy it when the
-# MHA-DT-05 spec and the dt_crankshaft plan carry the .4385 bore (the post is
-# a casting on hold); until then tools.reamer-4500 is what the plans name.
+# Ø.4385 +.0005/0, "7/16 over reamer of the Shars set". The owner ordered the
+# set 2026-11-28 (Shars Order #200093600); until the MHA-DT-05 spec and the
+# dt_crankshaft plan carry the .4385 bore (the post is a casting on hold),
+# tools.reamer-4500 is what the plans name. This record carries the set's
+# purchase for every member record (tools.reamer-1240 ... -5010).
 [tools.reamer-4385]
 name = ".4385 in (7/16 over) HSS chucking reamer, member of the Shars 404-7303 set"
 make = "Shars"
 sku = "404-7303"
 source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
-purchase = "Shars 404-7303, .124-.501 over and under HSS chucking reamer set, 14 pieces, $77.88, in stock (read live 2026-11-23): one set serves every over/under size. Coverage unverified until received: Shars' page gives the range and the piece count but no member list. The same 14-piece import set at LittleMachineShop (3066, read 2026-11-23) lists .1240, .1260, .1865, .1885, .2490, .2510, .3115, .3135, .3740, .3760, .4365, .4385, .4990, .5010, and Shars sells singles at .2490 (404-7567) and .4990 (404-7571); no single .4385 page was found. Read the set's label on receipt."
+purchase = "Ordered 2026-11-28, Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 404-7303 .124-.501 over and under HSS chucking reamer set, 14 pieces, $77.88; one set serves every over/under size. Shars catalogue p.27: economy band +.0002/-.0000 through 1/2 in, +.0003/-.0000 above 1/2 to 5/8. Shars' page gives the range and the piece count but no member list; the same 14-piece import set at LittleMachineShop (3066, read 2026-11-23) lists .1240, .1260, .1865, .1885, .2490, .2510, .3115, .3135, .3740, .3760, .4365, .4385, .4990, .5010. The owner's photo of the set shows .501, .499, .4385, .3135, .3115 and .374; the rest are unread: mike each on receipt."
 kind = "reamer"
-status = "to_order"
-note = "Not owned: to buy. MHA-DT-05 post bores and the MHA-DT-11 drive-pin jig bore, Ø.4385 +.0005/0; the MHA-PD-19 press hole for the MHA-PD-28 bush, Ø.4385 REAM THRU (the bush is turned to the hole as cut)."
+status = "not_received"
+note = "Ordered 2026-11-28 (not yet received). MHA-DT-05 post bores and the MHA-DT-11 drive-pin jig bore, Ø.4385 +.0005/0; the MHA-PD-19 press hole for the MHA-PD-28 bush, Ø.4385 REAM THRU (the bush is turned to the hole as cut)."
+cite = ["Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 404-7303 0.124-0.501\" Over & Under HSS Chucking Reamer Set, $77.88"]

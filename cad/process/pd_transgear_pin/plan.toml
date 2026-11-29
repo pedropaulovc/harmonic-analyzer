@@ -73,7 +73,7 @@
 #
 # Flagged (to order): the .020 grooving tool, the sharp-nose turning tool
 # (cad/config/shop-equipment/tools-special-cutters.toml), the radius gauge
-# set (radius-gauges, Starrett S167AZ), the pin-gauge set (pin-gauges), the
+# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges), the
 # .1260 reamer (the arm's and the bushings' own) and the junior hacksaw that
 # slits the bush.
 # The arm MHA-PD-18, the sleeve MHA-PD-10 and both bushings MHA-PD-24 and
@@ -157,7 +157,7 @@ bush_stickout_mm = 6.35
 # filed: three steps leave a face about Ø.10 (head) and Ø.07 (tip) at the
 # apex and step corners a file takes off.
 dome_steps = 3
-# The radius gauges' leaves that screen each filed dome (Starrett S167AZ):
+# The radius gauges' leaves that screen each filed dome (Haas Tooling 09-0241):
 # the lesser rests on the rim, the greater touches at the apex, so the dome
 # lies between them, inside the drawn band. Head R.17-.19: 11/64 (R.1719)
 # and 3/16 (R.1875); tip R.06-.08: 1/16 (R.0625) and 5/64 (R.0781).
@@ -257,7 +257,7 @@ ref = "jig-files"
 
 [[tools]]
 id = "radius"
-name = "Starrett S167AZ radius gauges"
+name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
 status = "to_order"
 
