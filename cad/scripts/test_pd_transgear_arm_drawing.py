@@ -163,8 +163,12 @@ def test_the_latch_pin_hole_depth_is_a_min_over_a_drill_point() -> None:
         "'SpotFaceDia'": {"lane": "1", "text": "COUNTERBORE_PREFIX"},
         "'PinHoleDepth'": {"lane": "2", "text": "MIN_SUFFIX", "limit": "PIN_HOLE_DEPTH"},
         "'PinMouthChamfer'": {"lane": "2", "text": "MIN_SUFFIX", "limit": "PIN_MOUTH_CHAMFER"},
+        "'SpotCornerR'": {
+            "lane": "2", "text": "MAX_SUFFIX", "limit": "SPOT_FACE_CORNER_R_MAX",
+        },
     }
     assert spec.MIN_SUFFIX == " MIN"
+    assert spec.MAX_SUFFIX == " MAX"
     assert "set_single_limit" not in Path(part.__file__).read_text(encoding="utf-8")
     # The MIN's analysis record: the deepest hole that still holds the wall
     # target at the faces (run-off charged) and from its point to the pin

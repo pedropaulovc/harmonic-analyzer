@@ -223,6 +223,11 @@ SPRING_RIM_CLEARANCE = (
 ) / 2.0  # 0.68
 if min(HEAD_RADIAL_CLEARANCE, SHOULDER_RADIAL_CLEARANCE, SPRING_RIM_CLEARANCE) <= 0.0:
     raise AssertionError("the pivot screw or its spring binds in the arm")
+# The spring's rim, pushed to the wall, seats on the floor clear of the
+# floor's corner fillet: its least radial clearance covers the corner's
+# largest radius (owner audit 2026-11-29, inside-corner seats).
+if SPRING_RIM_CLEARANCE < ARM.SPOT_FACE_CORNER_R_MAX - 1e-9:
+    raise AssertionError("the spring's rim rides the spot face's floor corner")
 
 # --- MHA-PD-VN-56 plate screws in the arm ------------------------------------------
 if PLATE_SCREW.THREAD != ARM.PLATE_TAP_SPEC.size:

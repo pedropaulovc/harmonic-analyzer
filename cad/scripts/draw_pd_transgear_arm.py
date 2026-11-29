@@ -109,6 +109,7 @@ from pd_transgear_arm_geometry import (
     PIVOT_TANGENT_Y,
     PLATE_TAP_SPEC,
     PLATE_TAP_STATIONS,
+    SPOT_FACE_CORNER_R_MAX,
     SPOT_FACE_DIA,
     SPOT_FACE_FLOOR_FROM_FRONT,
     SPOT_FACE_FLOOR_TOLERANCE,
@@ -317,6 +318,10 @@ SECTION_KEEP = {
         _front_x(TIP_STATION - PIN_HOLE_DEPTH / 2.0),
         SECTION_CENTER[1] - 0.016,
     ),
+    # The floor corner's R.020 MAX under the section, right of the spot
+    # face, its leader up to the corner's arc; above the floor callout's
+    # two lines (FLOOR_TEXT_XY) and left of the section's caption.
+    "SpotCornerR": (_front_x(SPOT_FACE_DIA / 2.0) + 0.016, SECTION_CENTER[1] - 0.018),
 }
 # Its left edge stands ~12 mm right of the line.  SOLIDWORKS centres its
 # two lines (the value and the spring the floor seats) on this point;
@@ -654,7 +659,7 @@ requirement(
 # The rear counterbore on the pivot: ⌴ Ø.50 at the title block's row, its
 # floor .2717 ±.002 from the FRONT face (SECTION_KEEP "SpotFaceDia",
 # "FloorDepth"; the floor's callout: it seats the MHA-PD-VN-63 spring and
-# sets its working height).
+# sets its working height), its floor corner R.020 MAX ("SpotCornerR").
 requirement(
     "spot_face",
     kind="counterbore",
@@ -692,9 +697,17 @@ requirement(
             THICKNESS - SPOT_FACE_FLOOR_FROM_FRONT,
             ((_GEOM, "THICKNESS"), (_GEOM, "SPOT_FACE_FLOOR_FROM_FRONT")),
         ),
+        "corner_radius_max": (
+            SPOT_FACE_CORNER_R_MAX,
+            ((_GEOM, "SPOT_FACE_CORNER_R_MAX"), "MAX_SUFFIX", (_SELF, "SECTION_KEEP")),
+        ),
         "callout": (FLOOR_CALLOUT, ((_NOTES, "FLOOR_CALLOUT"),)),
     },
-    precision={"dia": _P["SpotFaceDia"], "floor": _P["FloorDepth"]},
+    precision={
+        "dia": _P["SpotFaceDia"],
+        "floor": _P["FloorDepth"],
+        "corner_radius_max": _P["SpotCornerR"],
+    },
 )
 # Datum C: the pin bore, Ø.126 REAM THRU with no band (FRONT_KEEP
 # "PinBoreDia"), 2.7093 BASIC from B, ⌖ Ø.004 A|B and ⊥ Ø.001 A (section

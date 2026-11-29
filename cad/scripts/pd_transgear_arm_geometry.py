@@ -176,6 +176,16 @@ SPOT_FACE_FLOOR_BAND = printed_reach_mm(
     (-SPOT_FACE_FLOOR_TOLERANCE, SPOT_FACE_FLOOR_TOLERANCE),
 )
 SPOT_FACE_DEPTH = THICKNESS - SPOT_FACE_FLOOR_FROM_FRONT
+# The floor's corner: the MHA-PD-VN-63 spring's rim seats on the floor, so
+# the corner prints its largest radius as the single limit R.020 MAX (owner
+# audit 2026-11-29, inside-corner seats: the title block's R.040 would let
+# the rim, pushed to the wall, ride the fillet).  The 1/2 end mill's own
+# square corner makes it.  transgear_hanger_joints checks that the rim's
+# least radial clearance to the wall clears it.  Modelled at the limit, a
+# tangent arc in the spot-face profile, " MAX" its suffix with no native
+# tolerance (MHA-PD-28's shoulder root).
+SPOT_FACE_CORNER_R_MAX = 0.508  # .020 MAX
+SPOT_FACE_CORNER_R_PLACES = 3
 
 PIVOT_BEARING_LENGTH_MAX = SPOT_FACE_FLOOR_FROM_FRONT + SPOT_FACE_FLOOR_BAND
 PIVOT_BORE_TO_FRONT_FACE_ANGLE_DEG = 90.0
