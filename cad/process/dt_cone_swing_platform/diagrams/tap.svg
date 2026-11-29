@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- From the front (+X right, +Z up), 3 px/mm, the left overhang. The 1/4-20 plug tap (major .250 = 19 px; its length and lead not on record: round cue) in the farther post hole (X29.328 Y-35.649), the T-handle wrench (schematic) and the Fisher tap guide (1/2 in shank, 3/16 point, tools.tap-guide-fisher) in the 1/2 in collet, its spring point in the wrench's centre hole: all turning or travelling with the tap, in the cutter colour. The hole through into air; the jaws' left ends at X44.23. -->
+  <!-- From the front (+X right, +Z up), 3 px/mm, the left overhang. The 1/4-20 plug tap (major .250 = 19 px; its length and lead not on record: round cue) in the farther post hole (X29.328 Y-35.649), the T-handle wrench (schematic) and the Fisher tap guide (1/2 in shank, 3/16 point, tools.tap-guide-fisher) in the 1/2 in collet, its spring point in the wrench's centre hole: all turning or travelling with the tap, in the cutter colour. The hole through into air; the jaws' left ends at X44.23. The marked end's jack (X14.288, Y-31.75) under the bar: head and screw schematic, the 1-2-3 block below it not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Ops 130-140 (dt-cone-swing-platform-02-post-far-tap): tap 1/4-20 by hand under the tap guide, the far post hole (3 px/mm)</text>
   <rect class="part-kept" x="123" y="300" width="360" height="19.05"/>
   <rect class="fixture-support" x="252.7" y="319.05" width="240" height="38.1"/>
   <rect class="hidden" x="252.7" y="260.03" width="240" height="97.12"/>
+  <rect class="fixture-support" x="134.3" y="319.05" width="57.15" height="4.5"/>
+  <rect class="fixture-support" x="145.72" y="323.55" width="34.3" height="33.6"/>
   <rect class="part-threads" x="198.46" y="300" width="19.05" height="19.05"/>
   <path class="cutter" d="M217.51 319.76L217.51 190L198.46 190L198.46 319.76A9.52 2.29 0 0 0 217.51 319.76Z"/>
   <rect class="cutter" x="147.98" y="180" width="120" height="10"/>
@@ -25,4 +27,8 @@
   <circle class="leader-dot" cx="211.98" cy="319.05" r="2"/>
   <text class="label" x="20" y="230">moving jaw (in front, outline)</text>
   <text class="label" x="20" y="246">and parallel, right</text>
+  <text class="label" x="20" y="372">marked end's jack (schematic)</text>
+  <text class="label" x="20" y="388">on a 1-2-3 block</text>
+  <line class="leader" x1="100" y1="362" x2="145.72" y2="345"/>
+  <circle class="leader-dot" cx="145.72" cy="345" r="2"/>
 </svg>

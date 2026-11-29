@@ -151,6 +151,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ({"ream_past_mm": 1.0}, "ream_tip_mm"),
         ({"outline_levels": 6}, "outline_level_mm"),
         ({"pivot_plate_x_mm": 300.0}, "pivot_plate_x_mm"),
+        ({"jack_inset_in": 1.5}, "marked-end jack reaches the jaws"),
+        ({"plate_jack_front_y_mm": 20.0}, "more than 1 in off its L hole"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:
@@ -214,6 +216,13 @@ def _shift_x(line: str, by: float) -> str:
             lambda line: "G0 Z7.477",
             "feed_out",
         ),
+        # The #7 brought onto the marked end's jack (rigidity, 2026-11-29).
+        (
+            "post_drills",
+            lambda line: line.startswith("G0 X29.328"),
+            lambda line: _shift_x(line, -8.0),
+            "keep_out",
+        ),
         # The relief's round cut climb (G3).
         (
             "relief",
@@ -229,3 +238,86 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+FIXTURES = tomllib.loads(
+    (Path(__file__).resolve().parents[1] / "config" / "shop-equipment" / "fixtures.toml").read_text(
+        encoding="utf-8"
+    )
+)["fixtures"]
+
+
+def _keep_outs(ctx: dict) -> dict[str, dict]:
+    return {name: kw for name, check, kw in RECIPE.expectations(ctx) if check == "keep_out"}
+
+
+def test_setup_2_jacks_prop_both_overhangs_clear_of_every_cut(ctx) -> None:
+    # Rigidity (owner ruling 2026-11-29, rule T9): a Little Giant jack screw
+    # on a 1-2-3 block lying flat under each overhang, on the bar's centre
+    # line; every station of dt-cone-swing-platform-01-holes past the jaws'
+    # ends lies within 1 in of a jack, and every cutter and drill keeps off
+    # the jacks' heads (the posted files' keep_out passes in the test above).
+    p = PLAN["parameters"]
+    keep = _keep_outs(ctx)
+    jacks = None
+    for k in range(6):
+        circles = keep[f"dt-cone-swing-platform-01-holes@{k}"]["circles"]
+        assert jacks is None or circles == jacks
+        jacks = circles
+    width = p["blank_width_in"] * 25.4
+    inset = p["jack_inset_in"] * 25.4
+    assert [c["centre"] for c in jacks] == [
+        pytest.approx([inset, -width / 2], abs=1e-3),
+        pytest.approx([p["blank_length_min_mm"] - inset, -width / 2], abs=1e-3),
+        pytest.approx([p["blank_length_max_mm"] - inset, -width / 2], abs=1e-3),
+    ]
+    assert all(c["z_top"] == pytest.approx(-p["blank_thickness_min_mm"]) for c in jacks)
+    # The stations: every hole, and both end passes along the bar's centre.
+    holes = next(
+        kw["centres"]
+        for name, check, kw in RECIPE.expectations(ctx)
+        if name == "dt-cone-swing-platform-01-holes@1" and check == "holes"
+    )
+    faced = p["faced_length_mm"] + p["south_face_mm"]
+    stations = [*holes, (p["south_face_mm"], -width / 2), (faced, -width / 2)]
+    jaw_left = p["s2_overhang_max_mm"]
+    jaw_right = p["s2_overhang_min_mm"] + p["vise_jaw_width_mm"]
+    for q in stations:
+        past = max(jaw_left - q[0], q[0] - jaw_right, 0.0)
+        near = min(
+            ((c["centre"][0] - q[0]) ** 2 + (c["centre"][1] - q[1]) ** 2) ** 0.5 for c in jacks
+        )
+        assert past <= 25.4 or near <= 25.4, q
+    # Each jack screw reaches the blank's far face from a block lying flat.
+    far_face_in = (p["vise_bed_height_mm"] + p["parallel_height_mm"]) / 25.4
+    low, high = FIXTURES["jack-screw-set-hhip-3900-0266"]["range_in"]
+    assert low < far_face_in - 1.0 < high
+    holding = PLAN["setups"][1]["holding"]
+    assert "HHIP 3900-0266" in holding and "1-2-3 block lying flat" in holding
+    assert "Lower both jacks before the vise opens" in holding
+
+
+def test_setup_3_screw_jacks_stand_beside_each_l_hole(ctx) -> None:
+    # Rigidity (owner ruling 2026-11-29, rule T9): the two small screw jacks
+    # under the spoil plate, each within 1 in of its L hole, clear of the L
+    # drill's point, kept for Setup 4's drills through the plate.
+    p = PLAN["parameters"]
+    keep = _keep_outs(ctx)
+    jacks = keep["dt-cone-swing-platform-04-plate-holes@1"]["circles"]
+    assert [c["centre"] for c in jacks] == [
+        [p["plate_jack_x_mm"], p["plate_jack_front_y_mm"]],
+        [p["plate_jack_x_mm"], p["plate_jack_back_y_mm"]],
+    ]
+    holes = next(
+        kw["centres"]
+        for name, check, kw in RECIPE.expectations(ctx)
+        if name == "dt-cone-swing-platform-04-plate-holes@1" and check == "holes"
+    )
+    for q, c in zip(holes, jacks):
+        assert ((c["centre"][0] - q[0]) ** 2 + (c["centre"][1] - q[1]) ** 2) ** 0.5 <= 25.4
+    for k in range(4):
+        assert len(keep[f"dt-cone-swing-platform-05-seat-drills@{k}"]["circles"]) == 2
+    low, high = FIXTURES["screw-jacks-hhip-3901-0076"]["range_mm"]
+    assert low < 25.4 < high  # the plate's underside on blocks lying flat
+    assert "HHIP 3901-0076" in PLAN["setups"][2]["holding"]
+    assert "screw jacks untouched" in PLAN["setups"][3]["holding"]

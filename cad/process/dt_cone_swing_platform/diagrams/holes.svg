@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Top: plan from above, 2.6 px/mm (+X right toward the pivot end, +Y up toward the fixed jaw; Y0 the fixed jaw's face = edge E, the blank at -Y; X0 the sawn marked end). The jaws 158.67 wide (vise_jaw_width_mm), their left ends s2_overhang_mm 44.23 from the sawn end; jaw thickness schematic. The 1/4 in end mill (6.35) on the first posted pass, dt-cone-swing-platform-01-holes L27-L28: X-2.175 (1.0 mm off the sawn end), Y+4.675 to Y-68.175 (-Y, away from the fixed jaw), Z-2.244 (level 1 of 3). Bottom: detail from the front (+X right, +Z up, +Y into the page), 6 px/mm: the end, Z0 the underside (up), the three levels to Z-6.731, the 1 in parallels under the blank inside the jaws (their length schematic), the moving jaw in front (outline), its top s2_jaw_top_mm 13.32 above Z0. Holes marked where dt-cone-swing-platform-01-holes puts them. -->
+  <!-- Top: plan from above, 2.6 px/mm (+X right toward the pivot end, +Y up toward the fixed jaw; Y0 the fixed jaw's face = edge E, the blank at -Y; X0 the sawn marked end). The jaws 158.67 wide (vise_jaw_width_mm), their left ends s2_overhang_mm 44.23 from the sawn end; jaw thickness schematic. The 1/4 in end mill (6.35) on the first posted pass, dt-cone-swing-platform-01-holes L27-L28: X-2.175 (1.0 mm off the sawn end), Y+4.675 to Y-68.175 (-Y, away from the fixed jaw), Z-2.244 (level 1 of 3). A jack under each end on the bar's centre line (Y-31.75), jack_inset_in 9/16 in from each sawn end (X14.288; X232.855 on the nominal 247.142 blank), its head drawn at jack_head_dia_mm 19.05 (schematic: not on record), each on a 1-2-3 block lying flat (dashed, under the bar: 2 in along X centred on the jack, 3 in across from E's line toward the front; its place schematic). Bottom: detail from the front (+X right, +Z up, +Y into the page), 6 px/mm: the end, Z0 the underside (up), the three levels to Z-6.731, the marked end's jack under it (head and screw schematic, the block below the picture), the 1 in parallels under the blank inside the jaws (their length schematic), the moving jaw in front (outline), its top s2_jaw_top_mm 13.32 above Z0. Holes marked where dt-cone-swing-platform-01-holes puts them. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 2 (dt-cone-swing-platform-01-holes, T1): face the marked end, underside up, E on the fixed jaw (2.6; detail 6 px/mm)</text>
   <rect class="clamp" x="155.01" y="43.6" width="412.55" height="36.4"/>
@@ -12,14 +12,24 @@
   <circle class="hidden" cx="656.19" cy="122.19" r="7.86"/>
   <circle class="hidden" cx="612.94" cy="120.95" r="3.96"/>
   <circle class="hidden" cx="621.32" cy="197" r="6.64"/>
+  <rect class="hidden" x="11.11" y="80" width="132.08" height="198.12"/>
+  <rect class="hidden" x="579.38" y="80" width="132.08" height="198.12"/>
+  <circle class="fixture-support" cx="77.15" cy="162.55" r="24.77"/>
+  <circle class="fixture-support" cx="645.42" cy="162.55" r="24.77"/>
+  <text class="label" x="46" y="38">jack on a 1-2-3 block (dashed, below)</text>
+  <line class="leader" x1="60" y1="41" x2="72" y2="138.3"/>
+  <circle class="leader-dot" cx="72" cy="138.3" r="2"/>
+  <text class="label" x="740" y="38" text-anchor="end">jack on a 1-2-3 block (dashed, below)</text>
+  <line class="leader" x1="660" y1="41" x2="640" y2="138.5"/>
+  <circle class="leader-dot" cx="640" cy="138.5" r="2"/>
   <circle class="cutter" cx="34.34" cy="132" r="8.25"/>
   <line class="arrow" x1="20.34" y1="100.8" x2="20.34" y2="158"/>
   <text class="label-on-clamp" x="362.4" y="67.6" text-anchor="middle">fixed jaw: edge E against it, Y0</text>
   <text class="label-on-clamp" x="362.4" y="269.1" text-anchor="middle">moving jaw</text>
   <text class="label" x="150" y="300">1/4 in end mill, first pass at Z-{{process.end_level_mm:.3f}} mm (1 of {{process.end_levels:d}}), 1.0 mm off the sawn end,</text>
   <text class="label" x="150" y="316">run across the bar away from the fixed jaw (−Y); then the pivot end to {{process.faced_length_mm:in.3f}}</text>
-  <line class="leader" x1="146" y1="296" x2="38.34" y2="142.4"/>
-  <circle class="leader-dot" cx="38.34" cy="142.4" r="2"/>
+  <line class="leader" x1="146" y1="296" x2="28.5" y2="137.8"/>
+  <circle class="leader-dot" cx="28.5" cy="137.8" r="2"/>
   <text class="label" x="150" y="340">dashed: the holes this file drills next (post taps, pivot, hold-down, wedge screw)</text>
   <text class="datum-label" x="36" y="69.6" text-anchor="end">X0</text>
   <rect class="part-kept" x="156" y="450" width="439.4" height="38.1"/>
@@ -30,14 +40,21 @@
   <line class="hidden" x1="126" y1="463.46" x2="162" y2="463.46"/>
   <line class="hidden" x1="126" y1="476.92" x2="162" y2="476.92"/>
   <line class="hidden" x1="126" y1="490.39" x2="162" y2="490.39"/>
+  <rect class="fixture-support" x="178.58" y="488.1" width="114.3" height="9"/>
+  <rect class="fixture-support" x="201.43" y="497.1" width="68.6" height="51.96"/>
   <text class="datum-label" x="160" y="444">Z0 the underside (U, up)</text>
   <text class="label" x="425.4" y="362.07">moving jaw (in front, outline), top .524 above Z0</text>
   <text class="label" x="605.4" y="514.1">1 in parallels under the</text>
   <text class="label" x="605.4" y="530.1">blank (one per jaw)</text>
   <line class="leader" x1="601.4" y1="510.1" x2="585.4" y2="508.1"/>
   <circle class="leader-dot" cx="585.4" cy="508.1" r="2"/>
-  <text class="label" x="166.95" y="530.39">levels of {{process.end_level_mm:.3f}} mm, to Z-6.731 (through)</text>
-  <text class="label" x="166.95" y="546.39">each plunged in air beside an edge</text>
-  <line class="leader" x1="162.95" y1="526.39" x2="144" y2="490.39"/>
+  <text class="label" x="166.95" y="392">levels of {{process.end_level_mm:.3f}} mm, to Z-6.731</text>
+  <text class="label" x="166.95" y="408">(through), each plunged in air</text>
+  <text class="label" x="166.95" y="424">beside an edge</text>
+  <line class="leader" x1="162.95" y1="404" x2="144" y2="490.39"/>
   <circle class="leader-dot" cx="144" cy="490.39" r="2"/>
+  <text class="label" x="300" y="514">jack (schematic)</text>
+  <text class="label" x="300" y="530">on a 1-2-3 block</text>
+  <line class="leader" x1="296" y1="512" x2="270.03" y2="520"/>
+  <circle class="leader-dot" cx="270.03" cy="520" r="2"/>
 </svg>
