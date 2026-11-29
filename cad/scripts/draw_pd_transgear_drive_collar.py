@@ -272,7 +272,7 @@ if any(
 # y 0.197) and its upper witness, right of the overall's row, under the top
 # border (0.267); its label hangs 4 mm under the circle (y 0.214) and the
 # isometric's caption stays far below (y 0.125).
-DETAIL_CENTER = (0.375, 0.233)
+DETAIL_CENTER = (0.370, 0.233)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.004)
 # The circle's letter on the section: in the air over the pilot, right of
@@ -291,14 +291,15 @@ def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
 # In detail B (as the section: the body left of the seat face, the pilot
 # right, open air above the floor and over the pilot): the width's line
 # 8 mm over the pilot, its ".06" centred between its two witnesses (15 mm
-# apart); the seat corner's "R.005 MAX" right of the step's witness and 5 mm
-# over the pilot, its leader dropping left through the undercut's air onto
-# the corner, 2 mm or more over the step's top edge.
+# apart); the seat corner's "R.005 MAX" wholly outside the circle on its
+# right (Codjiflo r2 on #3838: inside, the circle struck its "R"), between
+# it and the right border, 5 mm over the pilot, its leader running left
+# into the detail and down through the undercut's air onto the corner.
 _PILOT_TOP_IN_DETAIL = _detail_xy(0.0, PILOT_DIA / 2.0)[1]
 DETAIL_KEEP = {
     "UndercutWidth": (DETAIL_CENTER[0], _PILOT_TOP_IN_DETAIL + 0.008),
     "UndercutCornerR": (
-        _detail_xy(-UNDERCUT_WIDTH, 0.0)[0] + 0.018,
+        DETAIL_CENTER[0] + DETAIL_CROP_RADIUS + 0.016,
         _PILOT_TOP_IN_DETAIL + 0.005,
     ),
 }

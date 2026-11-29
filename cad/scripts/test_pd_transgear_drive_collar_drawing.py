@@ -799,9 +799,10 @@ def test_detail_b_and_the_undercut_dimensions_stand_clear() -> None:
     assert label_bottom - NOTE_LINE_PITCH > iso_top + gap
     # Every detail text stays inside the border and above the label's row.
     corner_x, corner_y = drawing.DETAIL_KEEP["UndercutCornerR"]
-    corner_half = len("R.005 MAX") * DIM_CHAR_WIDTH / 2.0
+    corner_half = len("R.005 MAX") * NOTE_CHAR_WIDTH / 2.0
     assert corner_x + corner_half < right_border - gap
-    assert corner_x - corner_half > drawing._detail_xy(-spec.UNDERCUT_WIDTH, 0.0)[0] + gap
+    # Wholly outside the detail's circle (Codjiflo r2 on #3838).
+    assert corner_x - corner_half > cx + crop + gap
     width_x, width_y = drawing.DETAIL_KEEP["UndercutWidth"]
     assert width_x == pytest.approx(cx)
     assert cy + crop < top_border - gap

@@ -372,6 +372,52 @@ def _orient_section(adapter: Any, section: Any) -> None:
         raise RuntimeError(f"thrust ring section front face at {front}, not the edge view's")
 
 
+def _drop_sheet_scale_from_caption(adapter: Any, section: Any) -> None:
+    """SECTION A-A is drawn at the sheet's scale, so its caption prints no
+    scale (rule 9).  SolidWorks links a scale line into the native caption
+    of a section given its own ratio (``create_section_view`` sets one)
+    whether or not it equals the sheet's; the line is removed from the
+    caption's linked fields (draw_dt_cone_tip_bushing's recipe)."""
+    native = _early_bound(section, "IView")
+    ratio = tuple(float(value) for value in native.ScaleRatio)
+    if abs(ratio[0] / ratio[1] - SHEET_SCALE[0] / SHEET_SCALE[1]) > 1e-9:
+        raise RuntimeError(f"MHA-PD-15 section A-A is not at the sheet scale: {ratio!r}")
+    captions = []
+    for raw_note in native.GetNotes() or ():
+        note = _early_bound(raw_note, "INote")
+        linked_text = str(note.PropertyLinkedText or "")
+        if "<VLLABEL>" in linked_text:
+            captions.append((note, linked_text))
+    if len(captions) != 1:
+        raise RuntimeError(f"expected one MHA-PD-15 section caption, found {len(captions)}")
+    note, linked_text = captions[0]
+    _telemetry.info(f"MHA-PD-15 section A-A caption fields {linked_text!r}")
+    if "<VLSCALE" not in linked_text:
+        return
+    wanted = caption_without_scale(linked_text)
+    note.PropertyLinkedText = wanted
+    rebuild_drawing(adapter, label="MHA-PD-15 section caption without scale")
+    if str(note.PropertyLinkedText or "") != wanted:
+        raise RuntimeError("MHA-PD-15 section caption fields did not persist")
+
+
+def caption_without_scale(linked_text: str) -> str:
+    """The caption's label line (``<VLNAME>`` and ``<VLLABEL>``) alone; any
+    other field layout fails loud rather than print the scale."""
+    lines = [
+        line for line in linked_text.replace("\r\n", "\n").split("\n") if line.strip()
+    ]
+    kept = [line for line in lines if "<VLSCALE" not in line]
+    if (
+        len(lines) - len(kept) != 1
+        or len(kept) != 1
+        or "<VLNAME>" not in kept[0]
+        or "<VLLABEL>" not in kept[0]
+    ):
+        raise RuntimeError(f"caption scale line is not separable: {linked_text!r}")
+    return kept[0]
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -423,6 +469,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="thrust ring longitudinal section",
     )
     _orient_section(adapter, side)
+    _drop_sheet_scale_from_caption(adapter, side)
     position_section_caption(
         adapter, side, SECTION_CAPTION_XY, label="thrust ring section A-A"
     )
