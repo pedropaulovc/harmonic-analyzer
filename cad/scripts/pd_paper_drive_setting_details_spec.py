@@ -200,7 +200,10 @@ COLLAR_DOWELS = SettingDetail(
                 COLLAR_FRONT_Z - DRIVE_PIN_PROUD_NOMINAL,
             ),
             length_mm=DRIVE_PIN_PROUD_NOMINAL,
-            band_mm=DRIVE_PIN_PROUD_BAND,
+            # The title block's .XXX +/-.005 is the proud's band (delegated
+            # ruling (coordinator) 2026-11-29, rule 4 default; no engagement
+            # floor on record), as DETAIL H's; the step prints its limits.
+            band_mm=None,
             # Above the dowel, in front of the collar's face.
             text=(KNOB_AXIS_XY[0], DRIVE_PIN_Y + 3.2, COLLAR_FRONT_Z - 1.2),
         ),
@@ -282,8 +285,11 @@ RACK_SETTINGS = SettingDetail(
             # Under the rack's crests, in front of both extension lines: the
             # value is wider than the 1 mm leg (centred on it, the guide's
             # extension line ran through it; run
-            # 20261117T144118108Z-771678f99db440ccbcec03874c9b1aca).
-            text=(_RACK_SIDE_X, placement.RACK_TIP_Y - 1.6, BAR_FRONT_Z - 3.0),
+            # 20261117T144118108Z-771678f99db440ccbcec03874c9b1aca), and low
+            # enough that the crest drop's lower arrow line ends above it
+            # (1.6 below the tips, it struck the 4 of .048; machinist review
+            # of a9e7b6ebbb, rule 14).
+            text=(_RACK_SIDE_X, placement.RACK_TIP_Y - 2.3, BAR_FRONT_Z - 3.0),
         ),
     ),
     step_keys=("rack-screwed", "guides-screwed"),
