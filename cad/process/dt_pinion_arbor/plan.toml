@@ -771,6 +771,7 @@ feed = "hand"
 cut_kind = "other"
 instruction = "Write the aims. Front journal AF: the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}}. Back journal AB: the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}} (the drum's whole bore passes over it). A: the larger of the two; the whole shaft is finished to A."
 inspection = "Each aim at least its strap's reading less .0026, so the journal (the aim to .0004 under it) runs .001–.003 in its strap. AB under that (SB more than {{process.strap_over_drum_max_in:.4dot}} over D): note the readings in the logbook and make the back strap again. AF under that (SF more than {{process.strap_over_drum_max_in:.4dot}} over DF): write AF again as the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and {{process.journal_aim_in:.4dot}}; open the drum's front end at the end of this setup."
+gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
