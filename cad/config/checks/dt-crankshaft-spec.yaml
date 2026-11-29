@@ -1,0 +1,11 @@
+# MHA-DT-11's checks (tolerance-policy.md, "Checks in spec modules and
+# tests"; cad/scripts/check_register.py). Entered with the owner's
+# 2026-11-28 ruling that keeps the .0930 drive-pin ream: both necessity
+# registers' N-01 (MHA-DT-11 and MHA-PD-22) cite the press window.
+checks:
+  - id: C-01
+    check: "DRIVE_PIN_PRESS_INTERFERENCE"
+    kind: joint
+    reason: "under it the pin loosens; over it, cracks the rim"
+    source: "owner ruling 2026-11-28 (Pedro), option A, closing D9: the .0930 ream is kept and #290 row D14's window .00035-.00105 in is the press's stated bound, its upper end the limit for the shared seat's .019 steel (MHA-DT-11) and .018 brass (MHA-PD-22) rims. McMaster 98381A catalogue diameter +.0001/+.0003 over 3/32 (_dowel_dimensions.DIA_BAND_IN) in the .0930 reamer's modelled cut +.0005/0 (_sprocket_seat_geometry.DRIVE_PIN_HOLE_BAND); the .0928 grid size would press .00055-.00125, near the top of ANSI B4.1 FN5 (.0003-.0013)"
+    basis: worst_case
