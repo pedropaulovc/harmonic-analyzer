@@ -549,8 +549,12 @@ requirement(
             limits(UNDERCUT_WIDTH, UNDERCUT_WIDTH_PLACES, unit=UNIT),
             ("UNDERCUT_WIDTH", "UNIT", (_SELF, "DETAIL_KEEP")),
         ),
+        # No "width_from": prechips reads a `<K>_from` as the distance from
+        # the feature's "at" (the seat face, where the undercut starts) to
+        # the reference, so seat_face would read 0 (gap proof
+        # 20261129T215027663Z); the step wall's own face carries the width,
+        # as on mg_wheel_axle's relief.
         "width_nominal": (UNDERCUT_WIDTH, ("UNDERCUT_WIDTH",)),
-        "width_from": ("seat_face", ((_SELF, "DETAIL_KEEP"),)),
         "corner_radius_max": (
             UNDERCUT_CORNER_R_MAX,
             ("UNDERCUT_CORNER_R_MAX", (_SELF, "DETAIL_KEEP"), (_SELF, "DIMENSION_SUFFIXES")),
