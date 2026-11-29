@@ -1,12 +1,12 @@
 # The reducer S-K setting's trial checks (tolerance-policy.md, "Checks in spec
 # modules and tests"; cad/scripts/check_register.py). Entered for #3636:
 # necessity/pd-paper-drive-assembly.yaml N-17 cites these gates as the source
-# of step 12T's trial move. Every N here is the S-to-N centre distance at a
+# of step 12U's trial move. Every N here is the S-to-N centre distance at a
 # setting the trial reaches, TRUE's radial error (TRUE_RADIAL_ERROR_MM, .00078:
 # the DRO's vendor .0002 per axis along S-K, shop equipment dro.pm-30mv, plus
 # half of each .0005 indicator sweep, owner ruling 2026-11-08 (Pedro), #2144
 # item 5.3) charged against it in full. The centre is set on the DRO and
-# indicator at step 12 (and moved by 12T), so every check is after_setting:
+# indicator at step 12 (and moved by 12U), so every check is after_setting:
 # the setting covers the stack; TRUE's error is what it cannot see.
 checks:
   - id: C-01

@@ -2262,8 +2262,10 @@ def _step_text(
 ) -> dict[str, tuple[str, ...]]:
     """Each step's sub-steps, one action or one check each."""
     n = _N
-    # The windows DETAILS L and F print as limits: the part specs' press
-    # windows on the .001 grid, so step and detail read alike.
+    # The press windows the steps print: DETAIL L's limits, the part spec's
+    # window on the .001 grid, so step and detail read alike; DETAIL F
+    # prints its nominal at the title block's band, whose limits 22A prints
+    # (as 14F prints DETAIL H's).
     pin_window = steps.inch_window(setting_details.LATCH_PROUD_BAND, 3, " TO ")
     drive_window = steps.inch_window(setting_details.DRIVE_PIN_PROUD_BAND, 3, " TO ")
     knob_window = KNOB_END_FLOAT_WINDOW
@@ -2347,11 +2349,11 @@ def _step_text(
         f"UNSCREW THE {n['pd-vn-transgear-pivot-screw']} SCREW.",
         "LIFT IT OUT, THE ARM AND THE SPACER ON IT.",
     )
-    # The pivot's reseat (16R-16U: unscrew, lift off, flush, clean; then
-    # 16L-16P: reseat, re-check) is written once and done from 35 (the
+    # The pivot's reseat (16S-16V: unscrew, lift off, flush, clean; then
+    # 16M-16Q: reseat, re-check) is written once and done from 35 (the
     # step-line budget); a repeat failure there rebuilds the arm as
     # 30T-30X, whose step 17 carries the full renewal and inspection. 30's
-    # rebuild takes only 16R-16S.
+    # rebuild takes only 16S-16T.
     pivot_remedied = (
         f"{s('hanger-pivoted', 16)}-{s('hanger-pivoted', 19)} AND "
         f"{s('hanger-pivoted', 11)}-{s('hanger-pivoted', 14)}"
@@ -2641,8 +2643,8 @@ def _step_text(
             f"THE {n['pd-transgear-knob-shaft']} SHAFT'S REAR END.",
             # #2432: a test indicator's contact cannot sweep the small pivot
             # bore squarely, so it sweeps a snug gauge pin standing in it.
-            # TRUE's sweep is the setting table's row (rule 22); 12F, 12H and
-            # 12Q read TRUE per this step.
+            # TRUE's sweep is the setting table's row (rule 22); 12G, 12J and
+            # 12R read TRUE per this step.
             "WITH A TEST INDICATOR IN THE SPINDLE, INDICATE A SNUG GAUGE PIN IN "
             f"THE ARM'S PIVOT BORE AND THE {n['pd-transgear-pin']} PIN'S "
             "SHANK IN ITS PIN BORE S, AT THE HEIGHT THE DISC WILL RUN, TRUE ON ONE DRO "
@@ -3407,7 +3409,7 @@ def _step_text(
             # No tooth-centring setting (delegated ruling 2026-11-26 (Main),
             # no precedent; owner review #2144; D48, fit audit part 2, B5).
             # Nothing reads the disc's phase: the two checks below cover every
-            # phase in one turn, and 12N's eight places 45 deg apart (18.75
+            # phase in one turn, and 12P's eight places 45 deg apart (18.75
             # teeth) read four.
             "CHECK: TURNED BY THE COLLAR, THE KNOB RUNS WITH NO TIGHT SPOT.",
             "CHECK: THE KNOB HAS SHAKE AT EVERY TOOTH.",
@@ -3796,7 +3798,7 @@ def setting_table_rows(
             "TURNS FREE, NO SHAKE",
             f"{n['pd-transgear-knob-shaft']} JOURNAL",
         ),
-        # The located step's TRUE (12C), which 12F, 12H and 12Q read per
+        # The located step's TRUE (12C), which 12G, 12J and 12R read per
         # 12C: the step column cites 12C alone, as those steps do, because
         # the table stands 2 mm inside its width limit and a four-step cell
         # would push it 12 mm past (format_step_notes).

@@ -35,9 +35,10 @@ if abs(DIA - DRIVE_PIN_DIA) > 1e-12:
 # from the seat face onto a stop that leaves it DRIVE_PIN_PROUD out, within
 # PROUD_RANGE (MHA-PD-00's collar-pins-pressed step prints it): the printed
 # .094 at the title block's .XXX +/-.005, .089-.099.  Delegated ruling
-# (coordinator) 2026-11-29, rule 4 default; no engagement floor on record
-# (machinist review of a9e7b6ebbb: the former .091-.098 was tighter than the
-# title block with no mate earning it).  The tip-inset check below still
+# (coordinator) 2026-11-29, no precedent, rule 4 default; no engagement
+# floor on record; owner review #2144 (machinist review of a9e7b6ebbb: the
+# former .091-.098 was tighter than the title block with no mate earning
+# it).  The tip-inset check below still
 # holds at .099 against the thinnest wheel.  The stop sets the tip, so the
 # dowel's length grade moves only the pressed end, inside the collar
 # (pd_transgear_drive_collar_spec checks it).

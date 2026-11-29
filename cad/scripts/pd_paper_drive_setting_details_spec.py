@@ -201,8 +201,9 @@ COLLAR_DOWELS = SettingDetail(
             ),
             length_mm=DRIVE_PIN_PROUD_NOMINAL,
             # The title block's .XXX +/-.005 is the proud's band (delegated
-            # ruling (coordinator) 2026-11-29, rule 4 default; no engagement
-            # floor on record), as DETAIL H's; the step prints its limits.
+            # ruling (coordinator) 2026-11-29, no precedent, rule 4 default;
+            # no engagement floor on record; owner review #2144), as DETAIL
+            # H's; the step prints its limits.
             band_mm=None,
             # Above the dowel, in front of the collar's face.
             text=(KNOB_AXIS_XY[0], DRIVE_PIN_Y + 3.2, COLLAR_FRONT_Z - 1.2),
