@@ -459,7 +459,7 @@ def context(
     p = plan["parameters"]
 
     # Targets: the middle of each printed band (the length's 10.62 ±.010;
-    # the height's .29 ±.01; the depth's .390-.400 LIMIT).
+    # the height's .29 ±.01; the depth's .380-.383 LIMIT).
     length = _mid(g["length_band"])
     height = _mid(g["height_band"])
     depth = _mid(g["depth_band"])

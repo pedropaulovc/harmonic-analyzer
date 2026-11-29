@@ -437,7 +437,7 @@ def context(
     p = plan["parameters"]
 
     # Targets: the middle of each printed band (the length's 10.62 ±.010;
-    # the height's .624 ±.005; the depth's .390-.400 LIMIT).
+    # the height's .624 ±.005; the depth's .380-.383 LIMIT).
     length = _mid(g["length_band"])
     height = _mid(g["height_band"])
     depth = _mid(g["depth_band"])
@@ -508,17 +508,26 @@ def context(
                 )
             if _setting(plan, shop, name) != speeds:
                 raise ValueError(f"'{name}' runs at another setting than '{first}'")
-    for name in ("underside", "height", "front face", "depth"):
+    # The rear face's own, lighter level ceiling: the finished rail's
+    # overhang past the jaws bends under its cut force within the finish limit
+    # (the cut's axial_doc_mm, the force's depth, is that ceiling).
+    level_keys = {
+        "underside": "face_step_max_mm",
+        "height": "face_step_max_mm",
+        "front face": "face_step_max_mm",
+        "depth": "depth_step_max_mm",
+    }
+    for name, key in level_keys.items():
         if not math.isclose(_cut(plan, name, "radial_woc_mm"), step_max, abs_tol=1e-6):
             raise ValueError(
                 f"'{name}' radial_woc_mm is not process.face_stepover_max_mm"
             )
-        if not math.isclose(_cut(plan, name, "axial_doc_mm"), level_max, abs_tol=1e-6):
-            raise ValueError(f"'{name}' axial_doc_mm is not process.face_step_max_mm")
+        if not math.isclose(_cut(plan, name, "axial_doc_mm"), p[key], abs_tol=1e-6):
+            raise ValueError(f"'{name}' axial_doc_mm is not process.{key}")
     under_levels = _levels(under_skim, 0.0, level_max)
     height_levels = _levels(height_top, height, level_max)
     front_levels = _levels(front_skim, 0.0, level_max)
-    depth_levels = _levels(depth_top, depth, level_max)
+    depth_levels = _levels(depth_top, depth, p["depth_step_max_mm"])
 
     # Ends: the cutter's side, one level from the rear face to end_past_mm
     # under the front face (into the air past the stacks' ends), in equal
@@ -700,7 +709,6 @@ def context(
             (under_levels, under_skim),
             (height_levels, height_top),
             (front_levels, front_skim),
-            (depth_levels, depth_top),
         )
     )
     if not math.isclose(deepest, level_max, abs_tol=PLAN_TOL_MM):

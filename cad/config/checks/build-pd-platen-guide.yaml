@@ -1,0 +1,12 @@
+# MHA-PD-11 platen guide's checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Entered 2026-11-28 with
+# owner ruling C4 option B (audit part 2): the lock gap is accepted by leaves
+# at MHA-PD-00 step 7, and no seat is milled, so the printed bands must hold
+# it inside the leaves on every rail and bar.
+checks:
+  - id: C-01
+    check: "platen guide on the support bar: as-made lock gap"
+    kind: gap
+    reason: "the locks drag on the bar or platen reaches MHA-PD-06"
+    source: "owner ruling 2026-11-28 (Pedro), audit part 2 question C4 option B: rails .383 +.000/-.003 (pd_platen_guide_spec.GUIDE_DEPTH_BAND), check \"A .004 LEAF ENTERS AND A .013 LEAF DOES NOT\" (pd_platen_guide_spec.LOCK_GAP_FIT); MHA-PD-07 bar .374 +.001/-.003 (#1563 option C). As made .005 to .012: .001 to each leaf, the place the shop reads a size. The .013 leaf's float leaves the MHA-PD-06 disc 0.041 mm of statistical air to the platen (floor 0.03, checks/pd-cluster-air.yaml C-01)"
+    basis: worst_case

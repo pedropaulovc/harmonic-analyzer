@@ -42,7 +42,7 @@ note = "To order: 3/8 x 1/2 in 1018 CF flat, 2 pieces x 12 in (standard length).
 section_mm = [12.7, 9.525]
 length_mm = 304.8
 status = "to_order"
-cite = ["OnlineMetals part 7482 https://www.onlinemetals.com/en/buy/carbon-steel/0-375-x-0-5-carbon-steel-rectangle-bar-1018-cold-finish/pid/7482 read live 2026-11-10: 3/8 x 1/2 1018 cold finish, ASTM A108, 12 in $4.80", "MHA-PD-11 sheet and pd_platen_guide_spec: GUIDE_HEIGHT .29 at .XX, GUIDE_DEPTH .40 +.00/-.01, length 10.62, quantity 2"]
+cite = ["OnlineMetals part 7482 https://www.onlinemetals.com/en/buy/carbon-steel/0-375-x-0-5-carbon-steel-rectangle-bar-1018-cold-finish/pid/7482 read live 2026-11-10: 3/8 x 1/2 1018 cold finish, ASTM A108, 12 in $4.80", "MHA-PD-11 sheet and pd_platen_guide_spec: GUIDE_HEIGHT .29 at .XX, GUIDE_DEPTH .383 +.000/-.003 (owner ruling 2026-11-28, C4 option B), length 10.62, quantity 2"]
 
 [stock.1018-flat-1-4x1-1-2]
 form = "flat_bar"
