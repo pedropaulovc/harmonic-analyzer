@@ -23,7 +23,9 @@ ownership reads the same key in the inventory (``_shop_equipment.load``),
 in whichever of its ``tools``, ``fixtures``, ``consumables``, ``gauges`` and
 ``holders`` sections holds it: its ``status`` (``on_hand``, ``not_received``,
 ``to_order`` or ``to_make``), or ``unrecorded`` when there is no record, the
-record has no status, or the plan tool has no ``ref``. A part without stock
+record has no status, or the plan tool has no ``ref``. An indexable turning
+tool (a shop record naming a ``holder`` and an ``insert``) reads the less
+ready of its holder's and its insert's records. A part without stock
 reads one placeholder stock row:
 ``vendor_sku`` when its registry row names supplier SKUs (bought hardware
 reworked in the shop) and its plan names no stock, ``no_stock_record`` for any
@@ -217,6 +219,12 @@ def _tool_status(record: dict | None) -> ToolStatus:
     return status
 
 
+def _least_ready(statuses) -> ToolStatus:
+    """The status furthest from on hand, in ``ToolStatus`` order."""
+    order = list(ToolStatus)
+    return max(statuses, key=order.index)
+
+
 # Inventory sections a plan tool or gauge's key is owned under: a plan's fixture,
 # tape or die stock is a shop ``tools`` record to prechips but a fixtures,
 # consumables or holders record here.
@@ -260,7 +268,9 @@ def load_plans(
 
     ``stems`` defaults to every plan under cad/process (``plan_stems``). A
     tool's or gauge's ownership is the inventory record under its shop key in
-    any of ``OWNERSHIP_SECTIONS``; a tool without a ``ref`` has none.
+    any of ``OWNERSHIP_SECTIONS``; a tool without a ``ref`` has none. An
+    indexable turning tool (a shop record naming ``holder`` and ``insert``)
+    is owned as the less ready of its holder's and its insert's records.
     """
     shop = _process_plans.load_shop(shop_dir)
     inventory = _shop_equipment.load(equipment_dir)
@@ -271,8 +281,17 @@ def load_plans(
         if ref and ref not in shop.get(kind, {}):
             errors.append(f"{plan_name}: {kind[:-1]} ref {ref!r} not in the shop")
             return None
+        record = shop.get(kind, {}).get(ref, {}) if ref else {}
+        owned = (
+            (record["holder"], record["insert"])
+            if kind == "tools" and "holder" in record
+            else (ref,)
+        )
         try:
-            status = _tool_status(_owned_record(inventory, ref) if ref else None)
+            status = _least_ready(
+                _tool_status(_owned_record(inventory, key) if key else None)
+                for key in owned
+            )
         except ValueError as exc:
             errors.append(f"{plan_name}: {kind[:-1]} {ref!r}: {exc}")
             return None

@@ -45,6 +45,7 @@ title = "This job"
 rows = [
   ["To order", "To order (not on hand): the .1260 chucking reamer."],
   ["Fit", "The bore's fit is accepted on the MHA-PD-23 pin, which is turned last to this bushing: keep the bushing with MHA-PD-18, MHA-PD-10 and MHA-PD-24."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -83,7 +84,7 @@ turn_start_z_mm = 0.5
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre"

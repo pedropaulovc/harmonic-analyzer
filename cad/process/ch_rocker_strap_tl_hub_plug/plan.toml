@@ -31,6 +31,12 @@ turning_material = "aluminum_6061"
 # speeds, coolant).
 standing = true
 
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
+]
+
 [cad]
 file = "../../out/features/ch_rocker_strap_tl_hub_plug/features.toml"
 adapter = "turned_bush"
@@ -66,7 +72,7 @@ turn_start_z_mm = 0.5
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre"

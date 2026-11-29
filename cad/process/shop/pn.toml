@@ -127,12 +127,12 @@ feed = "tailstock quill by hand, pecking, dry"
 # for the overhung pivot, .002 in/rev roughing and .001 in/rev finishing
 # (its .004 row feed springs the pivot past the finish limit).
 [settings.pn-lathe-ar-c360-turn]
-tool = "lathe-ar"
+tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.0508
 [settings.pn-lathe-ar-c360-finish]
-tool = "lathe-ar"
+tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.0254

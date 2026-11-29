@@ -39,6 +39,7 @@ standing = true
 title = "This job"
 rows = [
   ["To order", "To order (not on hand): the .0615 chucking reamer."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -79,7 +80,7 @@ turn_start_z_mm = 0.5
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre"

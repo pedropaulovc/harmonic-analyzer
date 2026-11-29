@@ -89,6 +89,7 @@ stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round ba
 shop = "../shop"
 stock_refs = ["1018-round-1"]
 material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
 milling_material = "steel_1018"
 
 standing = true
@@ -99,7 +100,7 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to mm radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4, 5 and 6 wait for them."],
 ]
 
 [cad]
@@ -299,7 +300,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "sharp"

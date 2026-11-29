@@ -46,6 +46,7 @@ stock = "Ø{{process.stock_dia_in:.4dot}} ground bar (to order, not on hand); on
 shop = "../shop"
 stock_refs = ["1018-ground-round-1-4"]
 material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
 milling_material = "steel_1018"
 
 standing = true
@@ -54,6 +55,7 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: grip it over a brass shim wrap (lathe) and never cut it."],
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3 and 4 wait for them."],
 ]
 
 [cad]
@@ -145,7 +147,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "ball"

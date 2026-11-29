@@ -19,10 +19,17 @@ stock = "Lot: {{process.quantity:d}} ferrule. Ø{{process.stock_dia_in:.4dot}} r
 shop = "../shop"
 stock_refs = ["c360-round-9-16"]
 material_key = "lathe-c360"
+turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant); nothing else in the old note was only this ferrule's.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
+]
 
 [cad]
 file = "../../out/features/dt_crank_handle_ferrule/features.toml"
@@ -51,7 +58,7 @@ jaw_clearance_in = 0.1
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre"

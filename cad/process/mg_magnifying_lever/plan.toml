@@ -69,6 +69,7 @@ stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} C360 rod, 
 shop = "../shop"
 stock_refs = ["c360-round-1-4"]
 material_key = "lathe-c360"
+turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant). The old note's O.D. rule prints where it applies: the
@@ -80,7 +81,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3, 6 and 7 wait for them."],
 ]
 
 [cad]
@@ -158,7 +159,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "thread"

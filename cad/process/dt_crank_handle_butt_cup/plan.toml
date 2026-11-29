@@ -43,6 +43,7 @@ title = "This job"
 rows = [
   ["To order", "To order (not on hand): the Class ZZ pin-gauge set (.061–.500 minus) for the pocket's .270/.280 check and the #20 hole check."],
   ["Make first", "Make this cup before the MHA-DT-32 screw, which is fitted to the bonded handle."],
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2 and 3 wait for them."],
 ]
 
 [cad]
@@ -89,7 +90,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "centre"

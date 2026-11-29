@@ -280,14 +280,14 @@ feed = "2.8 in/min, cutting oil"
 # plan's finish passes run .001 for the shoulder's Ra 1.6 under the R0.4
 # nose).
 [settings.dt-lathe-ar-1018-centre]
-tool = "lathe-ar"
+tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
 feed_mm_rev = 0.0508
 # Its finish passes (the shoulder and the thread blank, Ops 100 and 140) at
 # the .001 in/rev the plan's turning_deflection check passed.
 [settings.dt-lathe-ar-1018-centre-finish]
-tool = "lathe-ar"
+tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
 feed_mm_rev = 0.0254

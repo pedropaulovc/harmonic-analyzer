@@ -59,7 +59,7 @@ title = "This job"
 rows = [
   ["Square", "The square is the bar as bought: never cut it."],
   ["Packing", "Four soft strips, one between each jaw and its flat: brass, copper or aluminium, {{process.packing_min_in:.3dot}}–{{process.packing_max_in:.3dot}} thick, no wider than {{process.packing_width_max_in:.2dot}} (so neighbouring strips never touch), about {{process.packing_length_in:.2dot}} long. For example, sawn with the junior hacksaw from the .063 brass sheet's offcut (about .80 x .50 in all), burrs filed off."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4 grips the rod in them if it needs the vise."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4 grips the rod in them if it needs the vise. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2 and 3 wait for them."],
 ]
 
 [cad]
@@ -166,7 +166,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre-drill"

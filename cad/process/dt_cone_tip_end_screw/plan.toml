@@ -41,6 +41,7 @@ material = "18-8 stainless steel, McMaster-Carr 91794A559 (1/4-28 x 3/4 in slott
 stock = "Lot: {{process.quantity:d}} screw, bought: McMaster-Carr 91794A559, used as supplied but for the added hole. For the split bush that holds it: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar on hand."
 shop = "../shop"
 material_key = "lathe-18-8"
+turning_material = "stainless_304"
 
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant); This job says what only this screw needs.
@@ -50,6 +51,7 @@ standing = true
 title = "This job"
 rows = [
   ["As bought", "The screw's thread, head and slot are left as bought."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -98,7 +100,7 @@ ref = "drill-1-16"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "drill-e"

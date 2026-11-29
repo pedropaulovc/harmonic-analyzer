@@ -44,6 +44,12 @@ turning_material = "brass"
 # coolant). The note's screw sentence prints at Op 60, where the screw is used.
 standing = true
 
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
+]
+
 [cad]
 file = "../../out/features/pd_transgear_pivot_spacer/features.toml"
 adapter = "turned_bush"
@@ -107,7 +113,7 @@ seat_leaf_in = 0.002
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "centre"

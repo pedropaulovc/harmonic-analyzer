@@ -120,7 +120,7 @@ title = "This job"
 rows = [
   ["To order", "To order (not on hand): the .0615 reamer, the pin-gauge set and .3135 GO pin, and the sharp-nose lathe tool."],
   ["Gauge", "The MHA-PD-VN-69 dowel tries the chord ream."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 2's trial-piece ream (if the GO is refused) and Setup 5's bore clearing wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 2's trial-piece ream (if the GO is refused) and Setup 5's bore clearing wait for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -275,7 +275,7 @@ ream_feed_per_min_mm = 35.56
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
 
 [[tools]]
 id = "cutoff"
