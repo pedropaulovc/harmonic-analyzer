@@ -143,8 +143,12 @@ blank_length_min_in = 10.72
 blank_length_max_in = 10.80
 blank_length_min_mm = 272.288
 blank_length_max_mm = 274.32
-# The 12 in hacksaw's kerf (authored: a 12 in blade's .025 back plus its set;
-# the blade is not measured on record).
+# The 12 in hacksaw's kerf: an ESTIMATE, not measured (a 12 in blade's .025
+# back plus its set); the owner measures it (#3817). Nothing on the traveler
+# waits on it: it sets the to-scale saw picture and the rack allowance (four
+# 10.80 pieces and three kerfs fit the 48 in rack for any kerf up to 1.6 in),
+# and Op 20 accepts the piece on its own sawn length, so the first cut's kerf
+# need not be miked.
 kerf_in = 0.04
 # The section: 3/16 REF square (cad.teeth_height_ref, cad.back_face_depth_ref)
 # with the spec's receiving room, twice drawn bar's .003 either side
@@ -321,7 +325,7 @@ title = "Saw the piece"
 machine = "Bench"
 holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the rack flat top up on their flat faces."
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the rack's end in the bench vise's soft jaws, flat top up; the 12 in hacksaw's blade in its {{process.kerf_in:.2dot}} kerf on the waste side of the mark, {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in from the rack's end; the LEFT end marked; the rest of the 48 in rack drawn short to a break line." }
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the rack's end in the bench vise's soft jaws, flat top up; the 12 in hacksaw's blade in its kerf (about {{process.kerf_in:.2dot}}) on the waste side of the mark, {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in from the rack's end; the LEFT end marked; the rest of the 48 in rack drawn short to a break line." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
