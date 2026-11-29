@@ -34,6 +34,7 @@ from _drawing_dimensions import (
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_leaders import dimension_segments
 from _drawing_leader_notes import add_attached_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -47,6 +48,15 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
+from _fit_deviations import deviations
+from dt_crank_arm_hub_seat_spec import (
+    ARM_SEAT_CHAMFER_LIMITS,
+    HUB_DRAWING_DIMENSIONS,
+    HUB_DRAWING_PRECISION_BY_NAME,
+    SHOULDER_ROOT_R_BAND,
+    SHOULDER_ROOT_R_MAX,
+    SHOULDER_ROOT_TOL_TYPE,
+)
 from dt_crank_arm_spec import SEAM_BOND_CLEARANCE_MM
 from dt_crank_hub_geometry import (
     HUB_BARREL_LENGTH,
@@ -70,12 +80,11 @@ from dt_crank_hub_notes import (
     SEAT_LENGTH_MATCH_BAND,
     SEAT_LENGTH_NOTE,
     SHEET_NOTES,
+    SHOULDER_ROOT_CALLOUT,
 )
 from dt_crank_hub_spec import (
     AXIAL_PIN_DIA,
     AXIAL_PIN_RADIUS_FROM_AXIS,
-    DRAWING_DIMENSIONS,
-    DRAWING_PRECISION_BY_NAME,
     HUB_BARREL_DIA,
     HUB_BORE_DIA,
     HUB_LENGTH,
@@ -138,6 +147,8 @@ INBOARD_X = _sheet_x(HUB_LENGTH)
 RELIEF_X = _sheet_x(RELIEF_STATION)
 SEAM_END_X = _sheet_x(SEAM_DEPTH)
 SEAT_BOTTOM = _sheet_y(AXIAL_PIN_RADIUS_FROM_AXIS)
+SEAT_TOP = _sheet_y(-HUB_SEAT_DIA / 2.0)
+SEAT_BOTTOM_ROOT = _sheet_y(HUB_SEAT_DIA / 2.0)
 SERVICE_PIN_CENTER = (_sheet_x(SERVICE_PIN_STATION), SIDE_CENTER[1])
 SERVICE_PIN_DIA = blind_cut_dia_mm(SERVICE_PIN_HOLE_SPEC)
 SERVICE_PIN_TOP_RIM = (
@@ -241,6 +252,11 @@ SIDE_KEEP = {
     "ReliefDia": (INBOARD_X - 0.012, SIDE_CENTER[1]),
     "BarrelDia": (INBOARD_X - 0.034, SIDE_CENTER[1]),
     "SeatDia": (OUTBOARD_X + 0.020, 0.225),
+    # The shoulder root's R.004 MAX: above the seat, right of the shoulder,
+    # its leader dropping to the root's arc; its two-line callout stands
+    # clear of the barrel, short of the seat diameter's dimension line
+    # (OUTBOARD_X + 0.020) and right of the cross-hole callout's leader.
+    "ShoulderR": (SHOULDER_X + 0.012, 0.206),
 }
 HOLE_CALLOUT_XY = (0.150, 0.222)
 ISO_NOTE_XY = (0.345, 0.195)
@@ -258,6 +274,7 @@ DIMENSION_CALLOUTS = {
     "SeatDia": SEAT_CALLOUT,
     "SeatLength": SEAT_LENGTH_CALLOUT,
     "HubLength": HUB_LENGTH_CALLOUT,
+    "ShoulderR": SHOULDER_ROOT_CALLOUT,
 }
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
@@ -273,10 +290,11 @@ DIMENSION_CALLOUTS = {
 # match-reamed at assembly, never by the part's traveler. The declarations
 # print nothing.
 DRAWING_NOTES = SHEET_NOTES
-_P = DRAWING_PRECISION_BY_NAME
+_P = HUB_DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_crank_hub"
 _GEOM = "dt_crank_hub_geometry"
 _NOTES = "dt_crank_hub_notes"
+_SEAT = "dt_crank_arm_hub_seat_spec"
 # The printed one-sided match on the arm's measured thickness, (low, high) mm
 # from that thickness.
 _SEAT_MATCH = [
@@ -291,7 +309,11 @@ part_metadata(
         (_GEOM, "RELIEF_DIA"),
         (_GEOM, "HUB_BORE_DIA"),
     ),
-    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+    precision_sources=(
+        "DRAWING_PRECISION",
+        "DRAWING_PRECISION_BY_NAME",
+        (_SEAT, "HUB_DRAWING_PRECISION_BY_NAME"),
+    ),
 )
 requirement(
     "front_face",
@@ -324,12 +346,14 @@ requirement(
     },
     precision={"length": _P["HubLength"]},
 )
-# The arm shoulder: the seat's inboard end, where the barrel steps up.
+# The arm shoulder: the seat's inboard end, where the barrel steps up.  Its
+# root corner prints R.004 MAX, the corner the HSS sharp-nose tool leaves,
+# which MHA-DT-06's inboard mouth chamfer clears (owner audit 2026-11-29).
 requirement(
     "shoulder",
     kind="face",
     faces=(PlanarFace((0.0, -1.0, 0.0), -HUB_SEAT_LENGTH),),
-    requirements=("station_match",),
+    requirements=("station_match", "corner_radius_max"),
     fields={
         "plane": (
             {"frame": "model", "axis": "y", "value": HUB_SEAT_LENGTH},
@@ -348,7 +372,20 @@ requirement(
         ),
         "callout": (SEAT_LENGTH_CALLOUT, ((_NOTES, "SEAT_LENGTH_CALLOUT"),)),
         "note": (SEAT_LENGTH_NOTE, ((_NOTES, "SEAT_LENGTH_NOTE"),)),
+        "corner_radius_max": (
+            SHOULDER_ROOT_R_MAX,
+            ((_SEAT, "SHOULDER_ROOT_R_MAX"), (_SELF, "SIDE_KEEP")),
+        ),
+        "corner_callout": (
+            SHOULDER_ROOT_CALLOUT,
+            ((_NOTES, "SHOULDER_ROOT_CALLOUT"),),
+        ),
+        "corner_mate_chamfer_min": (
+            ARM_SEAT_CHAMFER_LIMITS[0],
+            ((_SEAT, "ARM_SEAT_CHAMFER_LIMITS"),),
+        ),
     },
+    precision={"corner_radius_max": _P["ShoulderR"]},
 )
 requirement(
     "seat",
@@ -561,6 +598,47 @@ def _add_seam_station(adapter: Any, view: Any) -> None:
         raise RuntimeError(f"{label} prints {places} places, not {SEAM_STATION_PLACES}")
 
 
+def _dress_shoulder_root(adapter: Any, annotations: list[Any]) -> None:
+    """Prove the side view's import prints the model's shoulder root as a
+    radial R.004 MAX (dt_crank_arm_hub_seat_spec) on the root's top arc, the
+    one under its text (SIDE_KEEP), its leader reaching the arc through an
+    arc extension: the text stands off the round's span
+    (draw_dt_crank_handle_pivot_screw._dress_head_seat)."""
+    matches = [a for a in annotations if dimension_name(adapter, a) == "ShoulderR"]
+    if len(matches) != 1:
+        raise RuntimeError(f"expected one MHA-DT-31 ShoulderR, got {len(matches)}")
+    ends = [point for segment in dimension_segments(matches[0]) for point in segment]
+    top = min(math.dist(point, (SHOULDER_X, SEAT_TOP)) for point in ends)
+    bottom = min(math.dist(point, (SHOULDER_X, SEAT_BOTTOM_ROOT)) for point in ends)
+    if not top < bottom:
+        raise RuntimeError(
+            "MHA-DT-31 ShoulderR attached to the root's lower arc "
+            f"({bottom * 1000:.2f} mm off it, {top * 1000:.2f} mm off the top one)"
+        )
+    radius = _early_bound(
+        _early_bound(matches[0], "IAnnotation").GetSpecificAnnotation(),
+        "IDisplayDimension",
+    )
+    if bool(radius.Diametric) or int(radius.Type2) != 5:  # swRadialDimension
+        raise RuntimeError("MHA-DT-31 ShoulderR imported as a non-radial dimension")
+    dimension = _early_bound(radius.GetDimension2(0), "IDimension")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    lower, upper = deviations(SHOULDER_ROOT_R_BAND)
+    if (
+        not math.isclose(
+            float(dimension.SystemValue), SHOULDER_ROOT_R_MAX / 1000.0, abs_tol=1e-9
+        )
+        or int(tolerance.Type) != SHOULDER_ROOT_TOL_TYPE
+        or not math.isclose(float(tolerance.GetMinValue()), lower / 1000.0, abs_tol=1e-12)
+        or not math.isclose(float(tolerance.GetMaxValue()), upper / 1000.0, abs_tol=1e-12)
+        or bool(dimension.IsReference())
+    ):
+        raise RuntimeError("MHA-DT-31 ShoulderR lost its model MAX limit")
+    radius.ArcExtensionLineOrOppositeSide = True
+    if not bool(radius.ArcExtensionLineOrOppositeSide):
+        raise RuntimeError("MHA-DT-31 ShoulderR refused its arc extension")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -604,24 +682,33 @@ def build(adapter: Any) -> dict[str, str]:
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(2, 1))
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
+    # The shoulder root's tangent edges would draw a second line beside the
+    # seat and the shoulder (draw_dt_crank_handle_pivot_screw).
+    for view, label in ((front, "outboard end view"), (right, "side view")):
+        native = _early_bound(view, "IView")
+        native.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
+        if int(native.GetDisplayTangentEdges2()) != 0:
+            raise RuntimeError(f"failed to hide the crank-hub {label} tangent edges")
+        native.UpdateViewDisplayGeometry()
 
     front_annotations = curate_view_dimensions(
         adapter,
         front,
         keep=END_KEEP,
         view_label="outboard end",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
+        dimensions_by_feature=HUB_DRAWING_DIMENSIONS,
     )
     right_annotations = curate_view_dimensions(
         adapter,
         right,
         keep=SIDE_KEEP,
         view_label="side",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
+        dimensions_by_feature=HUB_DRAWING_DIMENSIONS,
     )
     annotations = [*front_annotations, *right_annotations]
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
-    assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_precision(adapter, annotations, HUB_DRAWING_PRECISION_BY_NAME)
+    _dress_shoulder_root(adapter, right_annotations)
     set_reference_dimensions(adapter, annotations, REFERENCE_DIMENSIONS)
     for name in REFERENCE_LENGTHS:
         matches = [a for a in annotations if dimension_name(adapter, a) == name]

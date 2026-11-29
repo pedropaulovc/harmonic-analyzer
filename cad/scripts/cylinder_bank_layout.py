@@ -281,6 +281,10 @@ if RING_SLOT_MARGIN < RUNNING_FLOOR:
         f"the thinnest cam slot {SLOT_MIN:.4f} holds the thickest ring/shank "
         f"{max(RING_MAX, SHANK_MAX):.3f} by {RING_SLOT_MARGIN:.3f} < {RUNNING_FLOOR}"
     )
+# The ring bears on gear j's web face across its own face, so the cam's root
+# corner there (MHA-DT-12, R.004 MAX) and the strap bore's mouth chamfers
+# that clear it are booked in ch_connecting_rod_ring_seat_spec (owner audit
+# 2026-11-29, inside-corner seats).
 
 # --- datum chain for the cone-mesh and channel axial budgets ----------------
 FRONT_STRAP_LOCATE_BAND = 0.10  # DRO edge-find on the datum strap inner face

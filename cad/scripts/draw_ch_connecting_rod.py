@@ -77,6 +77,12 @@ from _printed_tolerance import inside_corner_radius_mm
 from _session import run_build
 from _surface_finish import MACHINED_UM, surface_finish_by_key
 import _telemetry
+from ch_connecting_rod_ring_seat_spec import (
+    RING_BORE_CHAMFER,
+    RING_BORE_CHAMFER_LIMITS,
+    RING_BORE_CHAMFER_PLACES,
+)
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX
 from ch_connecting_rod_notes import (
     CAM_SLOT_NOTE_NUMBER,
     DRAWING_DIMENSIONS,
@@ -188,7 +194,8 @@ FRONT_KEEP = {
     # meeting the rims (inside the ring the texts sat on the ring's ink). The
     # outer's text stands clear right of the centre distance's line (r1).
     "RingOuterDia": (0.145, 0.100),
-    "StrapBoreDia": (0.130, 0.040),
+    # Raised .004 off the bottom border for the chamfer's rows below it.
+    "StrapBoreDia": (0.130, 0.044),
     # Right of the shank, so the flanks never strike the value.
     "ShankWidthDim": (0.198, 0.150),
     "ForkWidthDim": _sheet_xy(0.0, FORK_TOP_Y + 8.0),
@@ -209,7 +216,11 @@ NEAR_SIDE_DIAMETERS = ("RingOuterDia", "StrapBoreDia")
 # fork's crown, a full round on the pin tangent to its sides; the reamed
 # press hole, size then process (rules 12 and 26) and the flag of the note
 # that names its pin and the matched fit once (rule 4, fan-out round 4: named
-# at the callout too, the mate printed twice).
+# at the callout too, the mate printed twice).  The bore's two mouths carry
+# .010 X 45° at .XXX, typed from ch_connecting_rod_ring_seat_spec on the
+# process line (pd_transgear_arm_plate_notes.PRESS_HOLE_CALLOUT's form), and
+# one line of words names what they clear: MHA-DT-12's cam root, R.004 MAX
+# (owner audit 2026-11-29, inside-corner seats; rule 3).
 _CLEARANCE_LEAST, _CLEARANCE_MOST = STRAP_DIAMETRAL_CLEARANCE
 
 
@@ -220,8 +231,10 @@ def _inch(value_mm: float, places: int) -> str:
 
 FRONT_CALLOUTS = {
     "StrapBoreDia": (
-        f"BORE\nRUNNING FIT ON {CAM_NUMBER}\n"
-        f"(CLEARANCE {_inch(_CLEARANCE_LEAST, 3)}-{_inch(_CLEARANCE_MOST, 3)})"
+        f"BORE, {_inch(RING_BORE_CHAMFER, RING_BORE_CHAMFER_PLACES)} X 45\u00b0 BOTH ENDS\n"
+        f"RUNNING FIT ON {CAM_NUMBER}\n"
+        f"(CLEARANCE {_inch(_CLEARANCE_LEAST, 3)}-{_inch(_CLEARANCE_MOST, 3)})\n"
+        "CHAMFERS CLEAR CAM ROOT"
     ),
     "ForkWidthDim": "FULL R",
     "PinHoleDia": f"REAM THRU\nSEE NOTE {PIN_FIT_NOTE_NUMBER}",
@@ -404,6 +417,8 @@ _P = {name: places for by in DRAWING_PRECISION.values() for name, places in by.i
 _SELF = "draw_ch_connecting_rod"
 _SPEC = "ch_connecting_rod_spec"
 _NOTES = "ch_connecting_rod_notes"
+_SEAT = "ch_connecting_rod_ring_seat_spec"
+_ROOT = "dt_cylinder_gear_cam_root_spec"
 _FRAME = ((_SELF, "_sheet_xy"), (_SELF, "_detail_xy"))
 _Z = (0.0, 0.0, 1.0)
 _DATUM_Z = -FORK_THICKNESS / 2.0
@@ -426,7 +441,7 @@ part_metadata(
         (_SPEC, "FORK_THICKNESS"),
         (_SPEC, "RING_OUTER_DIA"),
     ),
-    precision_sources=((_NOTES, "DRAWING_PRECISION"),),
+    precision_sources=((_NOTES, "DRAWING_PRECISION"), (_SEAT, "RING_BORE_CHAMFER_PLACES")),
 )
 # The fork's datum face (model -Z, the near tine's outer face): the near
 # tine, the slot, the ring's near face and the shank's near face all run from
@@ -652,7 +667,7 @@ requirement(
     "strap_bore",
     kind="hole",
     faces=(surface_finish_by_key(SURFACE_FINISHES, "strap_bore").face,),
-    requirements=("dia", "thru", "finish_ra", "process"),
+    requirements=("dia", "thru", "finish_ra", "process", "mouth_chamfer"),
     fields={
         "at": ([0.0, 0.0, 0.0], _FRAME),
         "axis": (_Z, _FRAME),
@@ -666,8 +681,19 @@ requirement(
         "finish_ra": (MACHINED_UM, ((_SPEC, "SURFACE_FINISHES"),)),
         "datum": ("A", ((_SELF, "DATUM_A_EDGE"),)),
         "callout": (FRONT_CALLOUTS["StrapBoreDia"], ((_SELF, "FRONT_CALLOUTS"),)),
+        "mouth_chamfer": (
+            list(RING_BORE_CHAMFER_LIMITS),
+            ((_SEAT, "RING_BORE_CHAMFER_LIMITS"), (_SELF, "FRONT_CALLOUTS")),
+        ),
+        "mouth_chamfer_nominal": (RING_BORE_CHAMFER, ((_SEAT, "RING_BORE_CHAMFER"),)),
+        "mouth_chamfer_ends": ("both", ((_SELF, "FRONT_CALLOUTS"),)),
+        "mouth_chamfer_clears": (CAM_ROOT_R_MAX, ((_ROOT, "CAM_ROOT_R_MAX"),)),
     },
-    precision={"dia": _P["StrapBoreDia"], "finish_ra": 1},
+    precision={
+        "dia": _P["StrapBoreDia"],
+        "finish_ra": 1,
+        "mouth_chamfer": RING_BORE_CHAMFER_PLACES,
+    },
 )
 # The reamed press hole through both tines on the rod axis: the .0775
 # reamer's size, no band, and REAM THRU / SEE NOTE 1 (owner ruling

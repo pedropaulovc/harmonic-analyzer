@@ -13,7 +13,10 @@
 #   round, its barrel in the 3-jaw over a shim wrap, the parted end out:
 #   face to length from the miked length (Z0 the front face), turn the seat
 #   until the arm slides on by hand, back to the shoulder at the measured
-#   arm thickness less .005, then centre, drill L and the 3/8 drill through
+#   arm thickness less .005, then square the shoulder's root with the
+#   sharp-nose tool (R.004 MAX, which the arm's inboard mouth chamfer
+#   clears: owner audit 2026-11-29, inside-corner seats; the AR's R1/64 nose
+#   would leave .0156), then centre, drill L and the 3/8 drill through
 #   from the tailstock in the same chucking, so the bore runs true to the
 #   seat the arm is bonded on.
 # - Setup 3, PM-30MV, vise: the hub lying on two parallels, gripped on the
@@ -59,7 +62,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "Crank arm MHA-DT-06 is finished before Setup 1"],
-  ["To buy", "Setups 1 and 2: the AR's TCMT-21.51 HFP inserts; Setup 4's bore clearing: the bench vise's aluminium soft jaws."],
+  ["To buy", "Setups 1 and 2: the AR's TCMT-21.51 HFP inserts; Op 110: the sharp-nose lathe tool; Setup 4's bore clearing: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -144,6 +147,12 @@ status = "to_order"
 id = "cutoff"
 name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "sharp"
+name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
+ref = "lathe-tool-sharp-nose"
+status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -293,6 +302,18 @@ feed = "hand"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Square the shoulder's root with the sharp-nose tool: the AR's R1/64 nose left a corner the arm's inboard chamfer does not clear. First, spindle stopped: the nose under the loupe, sharp and unchipped (it leaves the root R{{cad.shoulder_corner_radius_max_in:.3dot}} MAX); touch it on the seat just fitted and set the cross-slide DRO to that diameter: the seat is cut to that reading and no lower (no undercut). Spindle running, at that reading feed toward the chuck to Z−S by the DRO, then out across the shoulder about .03 a side at Z−S: a skim that squares the root and leaves the shoulder where Op 90 put it."
+rpm = 400
+feed = "hand, light"
+inspection = "The arm slides on again by hand and its inboard face meets the shoulder all round, no light under it; touch the sharp-nose tool on the shoulder: the DRO still reads −T to −(T − .010)."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
@@ -307,7 +328,7 @@ tool = "drill-l"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the L drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through until it reads 1.15, backing fully out to clear chips every .29: the point breaks out of the rear face inside the jaws; ease off as it does."
-diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 120, to scale: the seat turned; the L drill from the tailstock, run 1.15 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
+diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 130, to scale: the seat turned; the L drill from the tailstock, run 1.15 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
 settings = "lathe-drill-l-1018"
 cut_diameter_mm = 7.366
 hole_depth_mm = 29.21
@@ -320,7 +341,7 @@ tool = "drill-3-8"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the L hole's edge, zero the quill scale, drill through until it reads 1.15, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
-diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 130, to scale: the 3/8 drill from the tailstock, run 1.15 on the quill from the L hole's edge, opening the bore through." }
+diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 140, to scale: the 3/8 drill from the tailstock, run 1.15 on the quill from the L hole's edge, opening the bore through." }
 settings = "lathe-drill-3-8-1018"
 cut_diameter_mm = 9.525
 hole_depth_mm = 29.21
@@ -333,7 +354,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Tap the barrel down onto both edges while closing the vise."
-datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when), the hub not disturbed: check X0, Y0 and Z0 as Ops 140–160 set them (once the hole is spotted, Op 160's leaf on the top line beside the hole, not over it). One off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 140–160."
+datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when), the hub not disturbed: check X0, Y0 and Z0 as Ops 150–170 set them (once the hole is spotted, Op 170's leaf on the top line beside the hole, not over it). One off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 150–170."
 diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-.9741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.barrel_dia_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.barrel_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-66.7639, -66.7639], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -419,7 +440,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Length outside its band in Op 210: scrapped, not reworked; make another from Setup 1."
+instruction = "Length outside its band in Op 220: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

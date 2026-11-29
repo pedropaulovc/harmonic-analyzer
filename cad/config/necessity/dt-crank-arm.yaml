@@ -1,0 +1,8 @@
+# Why each value tighter than the title block stays on MHA-DT-06
+# (drawing-guidelines rule 4; the reason lives here, not on the sheet).
+necessity:
+  - id: N-01
+    feature: "sheet 1, front view, hub seat .010 X 45° FAR SIDE, CLEARS HUB ROOT"
+    kind: gap
+    reason: "a smaller chamfer lets the MHA-DT-31 root lift the arm"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_crank_arm_hub_seat_spec.ARM_SEAT_CHAMFER_LIMITS"

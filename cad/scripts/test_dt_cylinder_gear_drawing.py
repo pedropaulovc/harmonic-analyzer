@@ -18,6 +18,7 @@ import build_dt_cylinder_gear as part
 import dt_cylinder_gear_notes as notes
 import dt_cylinder_gear_shaft_spec as arbor
 import dt_cylinder_gear_spec as spec
+import dt_cylinder_gear_cam_root_spec as cam_root
 import draw_dt_cylinder_gear as drawing
 
 
@@ -281,7 +282,7 @@ def test_tip_limits_follow_printed_nominal_and_shared_grade(
 
 
 def test_every_marked_dimension_has_exactly_one_view_owner() -> None:
-    marked = set().union(*spec.DRAWING_DIMENSIONS.values())
+    marked = set().union(*cam_root.GEAR_DRAWING_DIMENSIONS.values())
     ownership = Counter(
         name
         for view_dimensions in (
@@ -293,6 +294,41 @@ def test_every_marked_dimension_has_exactly_one_view_owner() -> None:
     )
     assert ownership == Counter(marked)
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
+    for feature, names in spec.DRAWING_DIMENSIONS.items():
+        assert cam_root.GEAR_DRAWING_DIMENSIONS[feature] == names
+
+
+def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the cam's root into the
+    web face prints R.004 MAX in the side view, not the title block's R.040,
+    and the MHA-CH-03 ring's least mouth chamfer clears it with the ring
+    loaded against the cam."""
+    import ch_connecting_rod_ring_seat_spec as ring
+    from _printed_tolerance import inside_corner_radius_mm
+
+    inch = 25.4
+    assert cam_root.CAM_ROOT_R_MAX == pytest.approx(0.004 * inch)
+    assert cam_root.CAM_ROOT_R_BAND == (0.0, -cam_root.CAM_ROOT_R_MAX)
+    assert cam_root.CAM_ROOT_TOL_TYPE == 6  # swTolMAX
+    assert cam_root.GEAR_DRAWING_DIMENSIONS["CamRootFillet"] == {"CamRootR"}
+    assert cam_root.GEAR_DRAWING_PRECISION_BY_NAME["CamRootR"] == 3
+    assert "CamRootR" in drawing.RIGHT_KEEP and "CamRootR" not in drawing.DIMENSION_CALLOUTS
+    assert ring.RING_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.015 * inch))
+    assert ring.RING_CAM_CONTACT_GAP_MIN == 0.0
+    assert ring.CAM_ROOT_AIR_MIN == pytest.approx(0.001 * inch)
+    assert ring.RING_BORE_CHAMFER_LIMITS[0] < inside_corner_radius_mm(unit=spec.UNIT)
+    # The round's volume oracle: the square outside a quarter disk swept
+    # round the cam (Pappus), a fraction of a mm^3.
+    r, big_r = spec.CAM_DIA / 2.0, cam_root.CAM_ROOT_R_MAX
+    swept = 2.0 * math.pi * (r * big_r**2 * (1 - math.pi / 4) + big_r**3 * (10 - 3 * math.pi) / 12)
+    assert cam_root.CAM_ROOT_VOLUME_MM3 == pytest.approx(swept)
+    assert 0.0 < cam_root.CAM_ROOT_VOLUME_MM3 < 1.0
+    # The text stands left of the side view's web and under the eccentricity.
+    x, y = drawing.RIGHT_KEEP["CamRootR"]
+    half = len("R.004 MAX") * 0.00275 / 2.0
+    web_x = drawing.RIGHT_CENTER[0] - (spec.FACE_WIDTH - spec.OVERALL_THICKNESS / 2.0) * 0.0015
+    assert x + half < web_x
+    assert y < drawing.FRONT_KEEP["CamCy"][1] - 0.008
 
 
 def test_the_part_owns_every_printed_decimal_place() -> None:
@@ -306,6 +342,7 @@ def test_the_part_owns_every_printed_decimal_place() -> None:
     """
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert set(by_name) == set().union(*spec.DRAWING_DIMENSIONS.values())
+    assert cam_root.GEAR_DRAWING_PRECISION_BY_NAME == {**by_name, "CamRootR": 3}
     assert {name for name, places in by_name.items() if places == 3} == {
         "FaceWidth",
         "OutsideDia",

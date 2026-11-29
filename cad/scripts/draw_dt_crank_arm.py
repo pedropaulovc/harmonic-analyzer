@@ -68,6 +68,12 @@ from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _part_properties import part_drawing_unit
 from _printed_limits import drilled_limits, limits
+from dt_crank_arm_hub_seat_spec import (
+    ARM_SEAT_CHAMFER,
+    ARM_SEAT_CHAMFER_LIMITS,
+    ARM_SEAT_CHAMFER_PLACES,
+    SHOULDER_ROOT_R_MAX,
+)
 from _supplier_dimensions import supplier_reference_dimension
 from _drawing_view_display import set_hidden_lines_removed
 from _hole_spec import blind_cut_dia_mm
@@ -424,6 +430,7 @@ _SELF = "draw_dt_crank_arm"
 _SPEC = "dt_crank_arm_spec"
 _NOTES = "dt_crank_arm_notes"
 _HUB = "dt_crank_hub_geometry"
+_SEAT = "dt_crank_arm_hub_seat_spec"
 _FRAME = (_SPEC, "__frame__")
 _UNIT = (_SPEC, "UNIT")
 _Z = (0.0, 0.0, 1.0)
@@ -441,6 +448,7 @@ part_metadata(
         (_SPEC, "DRAWING_PRECISION_BY_NAME"),
         (_SPEC, "DRAWING_REFERENCE_PRECISION"),
         (_SELF, "_tap_drill_precision"),
+        (_SEAT, "ARM_SEAT_CHAMFER_PLACES"),
     ),
 )
 # The bar's two faces and two long edges, as supplied (note 1, the side
@@ -534,12 +542,14 @@ requirement(
 )
 # The hub seat: .76 at the title block's .XX (FRONT_KEEP "HubSeatDia"), made
 # first; MHA-DT-31 is turned to suit it (note 2). Its axis stands .50 from
-# the top edge at .XX (FRONT_KEEP "AxisFromEdge").
+# the top edge at .XX (FRONT_KEEP "AxisFromEdge").  Its inboard (far-side)
+# mouth is chamfered .010 X 45° at .XXX, clearing the hub's R.004 MAX
+# shoulder root (dt_crank_arm_hub_seat_spec), typed in its callout.
 requirement(
     "hub_seat",
     kind="hole",
     faces=(CylinderFace(HUB_SEAT_DIA),),
-    requirements=("dia", "thru", "axis_from_edge"),
+    requirements=("dia", "thru", "axis_from_edge", "mouth_chamfer"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": (_Z, (_FRAME,)),
@@ -556,9 +566,26 @@ requirement(
         "axis_from_edge_nominal": (HALF_WIDTH, ("HALF_WIDTH",)),
         "axis_from_edge_from": ("top_edge", ((_SELF, "FRONT_KEEP"),)),
         "callout": (HUB_SEAT_CALLOUT, ((_NOTES, "HUB_SEAT_CALLOUT"),)),
+        "mouth_chamfer": (
+            list(ARM_SEAT_CHAMFER_LIMITS),
+            ((_SEAT, "ARM_SEAT_CHAMFER_LIMITS"), (_NOTES, "HUB_SEAT_CALLOUT")),
+        ),
+        "mouth_chamfer_nominal": (
+            ARM_SEAT_CHAMFER,
+            ((_SEAT, "ARM_SEAT_CHAMFER"),),
+        ),
+        "mouth_chamfer_face": ("inboard_face", ((_NOTES, "HUB_SEAT_CALLOUT"),)),
+        "mouth_chamfer_clears": (
+            SHOULDER_ROOT_R_MAX,
+            ((_SEAT, "SHOULDER_ROOT_R_MAX"),),
+        ),
         "fit_note": (SEAT_PRESS_NOTE, ("SEAT_PRESS_NOTE",)),
     },
-    precision={"dia": _P["HubSeatDia"], "axis_from_edge": _P["AxisFromEdge"]},
+    precision={
+        "dia": _P["HubSeatDia"],
+        "axis_from_edge": _P["AxisFromEdge"],
+        "mouth_chamfer": ARM_SEAT_CHAMFER_PLACES,
+    },
 )
 # The MHA-DT-VN-59 seam: drilled 5/32 with the hub at assembly (note 3), so this
 # part's traveler does not make it; the callout's (.156) is a reference, its

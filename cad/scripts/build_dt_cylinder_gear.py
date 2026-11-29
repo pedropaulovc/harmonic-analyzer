@@ -41,6 +41,8 @@ Features, in order:
    follows the same simple-harmonic orbit the template was cut to produce.
    (This is the former standalone ``build_eccentric_cam.py`` / ``eccentric-cam``
    part, MHA-029, now folded into the gear -- the cam was always integral.)
+   Its root into the web face is modelled at R.004 MAX, which the MHA-CH-03
+   ring's strap-bore chamfers clear (dt_cylinder_gear_cam_root_spec).
 4. Alignment notch: .12 in deep saw KERF cut between two teeth (the p.23
    "notch" photo shows a thin kerf -- the real gears keep all 120 teeth, NOT
    a missing tooth). +Y (90 deg = 30*gamma) is a tooth crest at 120 T, so the
@@ -110,6 +112,15 @@ from _simplified_part import save_simplified_part
 from _fit_deviations import deviations
 from _gear import build_stock_form_gear, volume_check
 from _part_pmi import author_part_pmi
+from _single_limit_tolerance import set_single_limit
+from dt_cylinder_gear_cam_root_spec import (
+    CAM_ROOT_R_BAND,
+    CAM_ROOT_R_MAX,
+    CAM_ROOT_TOL_TYPE,
+    CAM_ROOT_VOLUME_MM3,
+    GEAR_DRAWING_DIMENSIONS,
+    GEAR_DRAWING_PRECISION,
+)
 from dt_cylinder_gear_notes import GEAR_DATA
 from dt_cylinder_gear_phase_band import (
     CAM_CENTER_XY,
@@ -123,8 +134,6 @@ from dt_cylinder_gear_spec import (
     CAM_DIA_BAND,
     CAM_THICKNESS,
     CAM_ROOT_WEB_MIN_MM,
-    DRAWING_DIMENSIONS,
-    DRAWING_PRECISION,
     ECCENTRICITY,
     ECCENTRICITY_TOLERANCE_MM,
     FACE_WIDTH,
@@ -369,6 +378,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "NotchDepth", f"{NOTCH_DEPTH}mm")
     set_global(adapter, "NotchWidth", f"{NOTCH_WIDTH}mm")
     set_global(adapter, "NotchClearance", f"{NOTCH_CLEARANCE}mm")
+    set_global(adapter, "CamRootR", f"{CAM_ROOT_R_MAX}mm")
 
     # Drive equations for the auxiliary sketches are collected here and applied in
     # one deferred batch at the end (every target must resolve against the
@@ -472,6 +482,27 @@ def build(adapter) -> dict[str, str]:
             "-- extrude direction flipped"
         )
     _telemetry.success(f"cam placement: COM y {com[1]:.3f} z {com[2]:.3f}")
+
+    # The cam's root into the web face (z = FACE_WIDTH): the cam circle's
+    # whole edge there (the cam lies wholly inside the root web, so the edge
+    # is one closed circle), picked at the cam's -Y side, under the bore:
+    # the side view's lower corner, where draw_dt_cylinder_gear prints it.
+    check(
+        "fillet cam root",
+        adapter.add_fillet(
+            CAM_ROOT_R_MAX,
+            [[cam_x, cam_y - CAM_DIAMETER / 2.0, FACE_WIDTH]],
+            propagate=False,
+        ),
+    )
+    name_last_feature(adapter, "CamRootFillet")
+    root_dimension = name_dimensions(adapter, "CamRootFillet", ["CamRootR"])
+    drive_jobs += [(root_dimension[0], '"CamRootR"')]
+    # A fraction of a mm^3, under the toothed body's mass-property noise:
+    # this checks that the round ate nothing, not that it moved the number.
+    volume = volume_check(
+        adapter, "cam root fillet", volume + CAM_ROOT_VOLUME_MM3, 0.005 * v_cam
+    )
     before_state = _body_state(adapter)
 
     # ------------------------------------------------------------------
@@ -752,7 +783,7 @@ def build(adapter) -> dict[str, str]:
         "GearBlankProfile",
         "OutsideDia",
         *deviations(OUTSIDE_DIA_BAND),
-        places=DRAWING_PRECISION["GearBlankProfile"]["OutsideDia"],
+        places=GEAR_DRAWING_PRECISION["GearBlankProfile"]["OutsideDia"],
         display_unit=UNIT,
     )
     # The bore prints the .3760 reamer's size and no band (fit audit
@@ -764,7 +795,7 @@ def build(adapter) -> dict[str, str]:
         "GearBlank",
         "FaceWidth",
         FACE_WIDTH_TOLERANCE_MM,
-        places=DRAWING_PRECISION["GearBlank"]["FaceWidth"],
+        places=GEAR_DRAWING_PRECISION["GearBlank"]["FaceWidth"],
         display_unit=UNIT,
     )
     set_dimension_bilateral_tolerance(
@@ -772,7 +803,7 @@ def build(adapter) -> dict[str, str]:
         "CamProfile",
         "CamDia",
         *deviations(CAM_DIA_BAND),
-        places=DRAWING_PRECISION["CamProfile"]["CamDia"],
+        places=GEAR_DRAWING_PRECISION["CamProfile"]["CamDia"],
         display_unit=UNIT,
     )
     # Centred (cylinder_bank_layout asserts it), so it prints +/-.
@@ -781,7 +812,7 @@ def build(adapter) -> dict[str, str]:
         "CamBoss",
         "OverallThickness",
         OVERALL_THICKNESS_BAND[0],
-        places=DRAWING_PRECISION["CamBoss"]["OverallThickness"],
+        places=GEAR_DRAWING_PRECISION["CamBoss"]["OverallThickness"],
         display_unit=UNIT,
     )
     set_dimension_symmetric_tolerance(
@@ -789,10 +820,19 @@ def build(adapter) -> dict[str, str]:
         "CamProfile",
         "CamCy",
         ECCENTRICITY_TOLERANCE_MM,
-        places=DRAWING_PRECISION["CamProfile"]["CamCy"],
+        places=GEAR_DRAWING_PRECISION["CamProfile"]["CamCy"],
         display_unit=UNIT,
     )
     _notch_width_max_limit(adapter)
+    # The cam root's single limit R.004 MAX (dt_cylinder_gear_cam_root_spec).
+    set_single_limit(
+        adapter,
+        "CamRootFillet",
+        "CamRootR",
+        limit=CAM_ROOT_R_MAX,
+        band=CAM_ROOT_R_BAND,
+        tol_type=CAM_ROOT_TOL_TYPE,
+    )
     # NotchDepth carries no model band: the sighted kerf prints to the
     # title-block .XX row (dt_cylinder_gear_spec.NOTCH_DEPTH).
     set_dimension_symmetric_angular_tolerance(
@@ -815,9 +855,9 @@ def build(adapter) -> dict[str, str]:
     # back instead of rewriting them).  The drawing adds only a checked
     # reference cam thickness.
     clear_dimensions_for_drawing(adapter)
-    for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
+    for feature_name, dimension_names in GEAR_DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    apply_drawing_precision(adapter, DRAWING_PRECISION)
+    apply_drawing_precision(adapter, GEAR_DRAWING_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(
         adapter,

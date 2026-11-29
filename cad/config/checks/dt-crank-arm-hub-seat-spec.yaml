@@ -1,0 +1,21 @@
+# What fails past each numeric check dt_crank_arm_hub_seat_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "SHOULDER_ROOT_R_MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-06 off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): SHOULDER_ROOT_AIR_MIN = ARM_SEAT_CHAMFER_LIMITS[0] + SEAT_CONTACT_GAP_MIN - SHOULDER_ROOT_R_MAX = .005 + 0 - .004 = .001 (the arm pushed against the seat)"
+    basis: worst_case
+  - id: C-02
+    check: "ARM_SEAT_CHAMFER_LIMITS"
+    kind: gap
+    reason: "a smaller mouth chamfer rides the hub's shoulder root"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the least leg .005 (.010 X 45° at .XXX) against SHOULDER_ROOT_R_MAX .004"
+    basis: worst_case
+  - id: C-03
+    check: "ARM_SEAT_LAND_WORST_MM"
+    kind: wall
+    reason: "the arm's bond face loses its land on the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): (HUB_BARREL_DIA_MIN .87 - HUB_SEAT_DIA_MAX_GENERAL .77) / 2 - edge break .010 - chamfer .015 = .025 >= SHOULDER_LAND_WORST_MIN .010 (dt_crank_hub_geometry.shoulder_land)"
+    basis: worst_case

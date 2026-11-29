@@ -25,3 +25,8 @@ necessity:
     kind: joint
     reason: "the taper pin alone drives the crank"
     source: "fit audit 2026-11-23, MHA-DT-31_DT-11.taper_pin: kept as drawn (README, Kept as drawn)"
+  - id: N-05
+    feature: "sheet 1, side view, shoulder root R.004 MAX, CLEARS MHA-DT-06 BORE CHAMFER"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-06 off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_crank_arm_hub_seat_spec.SHOULDER_ROOT_R_MAX"

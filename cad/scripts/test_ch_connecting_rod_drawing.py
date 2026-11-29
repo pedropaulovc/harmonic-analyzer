@@ -1029,6 +1029,25 @@ def test_rod_feature_bands_are_the_printed_ones() -> None:
     bore, pin = features["strap_bore"], features["pin_hole"]
     assert bore["dia"] == pytest.approx([_in(1.213), _in(1.218)])
     assert bore["datum"] == "A" and bore["finish_ra"] == pytest.approx(1.6)
+    # Both mouths .010 X 45° at .XXX (owner audit 2026-11-29): .005-.015.
+    assert bore["mouth_chamfer"] == pytest.approx([_in(0.005), _in(0.015)])
+    assert bore["mouth_chamfer_ends"] == "both"
     assert pin["dia"] == pytest.approx([_in(0.0775), _in(0.0779)])
     assert pin["position_dia"] == pytest.approx(_in(0.014))
     assert pin["callout"] == drawing.FRONT_CALLOUTS["PinHoleDia"]
+
+
+def test_both_strap_bore_mouths_clear_the_cam_root_and_stay_on_the_sheet() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the ring bears on the
+    MHA-DT-12 web, so both bore mouths print .010 X 45° on the bore's process
+    line and one line names what they clear; the raised block keeps every
+    row above the bottom border (inner border 0.0127 m, ~6 mm a row)."""
+    import ch_connecting_rod_ring_seat_spec as ring
+
+    callout = drawing.FRONT_CALLOUTS["StrapBoreDia"]
+    rows = callout.splitlines()
+    assert rows[0] == "BORE, .010 X 45\u00b0 BOTH ENDS"
+    assert rows[-1] == "CHAMFERS CLEAR CAM ROOT"
+    assert ring.RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM
+    _, y = drawing.FRONT_KEEP["StrapBoreDia"]
+    assert y - len(rows) * 0.006 - 0.0025 > 0.0127

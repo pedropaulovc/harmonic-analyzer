@@ -4,7 +4,9 @@ The local +Y axis runs inboard from the arm's outboard face.  The Ø.76 seat is
 flush through the 5/16 arm; the Ø.88 rear barrel supplies the inboard shoulder
 and carries the removable MHA-DT-09 hub-to-shaft cross-hole, located from that
 shoulder; behind it a Ø.65 relief turned to the rear face lets the #25 chain
-plates wrapping the crank T12 pass.  MHA-DT-VN-59 is an axial
+plates wrapping the crank T12 pass.  The shoulder's root corner is modelled
+at its R.004 MAX, which MHA-DT-06's inboard mouth chamfer clears
+(dt_crank_arm_hub_seat_spec).  MHA-DT-VN-59 is an axial
 seam groove at local +Z (six o'clock after assembly), match-reamed into arm
 and hub to SEAM_DEPTH, deeper than the cut pin.
 """
@@ -46,6 +48,14 @@ from _hole_spec import blind_cut_dia_mm
 from _holes import wizard_hole_on_cylinder
 from _part_pmi import author_part_pmi
 from _visibility import blank_reference_geometry
+from _single_limit_tolerance import set_single_limit
+from dt_crank_arm_hub_seat_spec import (
+    HUB_DRAWING_DIMENSIONS,
+    HUB_DRAWING_PRECISION,
+    SHOULDER_ROOT_R_BAND,
+    SHOULDER_ROOT_R_MAX,
+    SHOULDER_ROOT_TOL_TYPE,
+)
 from dt_crank_hub_geometry import (
     AXIAL_PIN_DIA,
     HUB_LENGTH_BAND,
@@ -55,8 +65,6 @@ from dt_crank_hub_geometry import (
 )
 from crank_native_acceptance import assert_signed_circle_center
 from dt_crank_hub_spec import (
-    DRAWING_DIMENSIONS,
-    DRAWING_PRECISION,
     HUB_BARREL_DIA,
     HUB_BARREL_LENGTH,
     HUB_BORE_DIA,
@@ -80,11 +88,18 @@ BARREL_R = HUB_BARREL_DIA / 2.0
 RELIEF_R = RELIEF_DIA / 2.0
 BORE_R = HUB_BORE_DIA / 2.0
 PIN_R = AXIAL_PIN_DIA / 2.0
+# The shoulder root fills the square outside a quarter disk beside the seat:
+# area R^2(1 - pi/4), first radial moment about the seat R^3(10 - 3 pi)/12
+# (Pappus; build_dt_crank_handle_pivot_screw's under-head round).
+V_ROOT = 2.0 * math.pi * (
+    SEAT_R * SHOULDER_ROOT_R_MAX**2 * (1.0 - math.pi / 4.0)
+    + SHOULDER_ROOT_R_MAX**3 * (10.0 - 3.0 * math.pi) / 12.0
+)
 V_BODY = math.pi * (
     SEAT_R**2 * HUB_SEAT_LENGTH
     + BARREL_R**2 * HUB_BARREL_LENGTH
     + RELIEF_R**2 * RELIEF_LENGTH
-)
+) + V_ROOT
 V_BORE = math.pi * BORE_R**2 * HUB_LENGTH
 V_SEAM_GROOVE = lens_area(PIN_R, SEAT_R) * SEAM_DEPTH
 
@@ -113,6 +128,7 @@ def build(adapter) -> dict[str, str]:
         ("BoreDia", HUB_BORE_DIA),
         ("ServicePinStation", SERVICE_PIN_STATION),
         ("AxialPinDia", AXIAL_PIN_DIA),
+        ("ShoulderR", SHOULDER_ROOT_R_MAX),
         ("SeamDepth", SEAM_DEPTH),
     ):
         set_global(adapter, name, f"{value}mm")
@@ -198,7 +214,24 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += profile.apply(adapter, "HubProfile")
     check("revolve hub", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "HubBody")
-    volume_check(adapter, "stepped hub body", V_BODY, 0.005 * V_BODY)
+    # The shoulder's root: the seat's full circle where it meets the barrel's
+    # front face, picked at -Z: the side view's top (draw_dt_crank_hub prints
+    # the radius there; the seam groove stands at +Z and stops at SEAM_DEPTH,
+    # short of the shoulder; the MHA-DT-09 pilot is further in).
+    check(
+        "fillet shoulder root",
+        adapter.add_fillet(
+            SHOULDER_ROOT_R_MAX,
+            [[0.0, HUB_SEAT_LENGTH, -SEAT_R]],
+            propagate=False,
+        ),
+    )
+    name_last_feature(adapter, "ShoulderRoot")
+    root_dimension = name_dimensions(adapter, "ShoulderRoot", ["ShoulderR"])
+    drive_jobs += [(root_dimension[0], '"ShoulderR"')]
+    # An R0.10 root adds a fraction of a mm^3: this checks that the fillet did
+    # not eat the seat or the shoulder, not that it moved the number.
+    volume_check(adapter, "stepped hub body and root", V_BODY, 0.005 * V_BODY)
 
     # Reamed through bore on the shaft axis.
     bore = SketchDims()
@@ -410,6 +443,15 @@ def build(adapter) -> dict[str, str]:
         axis_name=seam_axis,
         axis_expected_components_mm={0: 0.0, 2: AXIAL_PIN_RADIUS_FROM_AXIS},
     )
+    # The shoulder root's single limit R.004 MAX (dt_crank_arm_hub_seat_spec).
+    set_single_limit(
+        adapter,
+        "ShoulderRoot",
+        "ShoulderR",
+        limit=SHOULDER_ROOT_R_MAX,
+        band=SHOULDER_ROOT_R_BAND,
+        tol_type=SHOULDER_ROOT_TOL_TYPE,
+    )
     # The bore prints the 3/8 drill's Ø.375 under DRILLED HOLES, no native
     # band; MHA-DT-11 is turned to it (fit audit 2026-11-23, MHA-DT-31.bore;
     # D27, delegated ruling 2026-11-25 (Main), precedent: the fit-necessity
@@ -424,7 +466,7 @@ def build(adapter) -> dict[str, str]:
         "HubProfile",
         "HubLength",
         *deviations(HUB_LENGTH_BAND),
-        places=DRAWING_PRECISION["HubProfile"]["HubLength"],
+        places=HUB_DRAWING_PRECISION["HubProfile"]["HubLength"],
         display_unit=UNIT,
     )
     volume_check(adapter, "driven crank hub", final_volume, 0.001 * final_volume)
@@ -436,9 +478,9 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
     clear_dimensions_for_drawing(adapter)
-    for feature, dimensions in DRAWING_DIMENSIONS.items():
+    for feature, dimensions in HUB_DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature, dimensions)
-    apply_drawing_precision(adapter, DRAWING_PRECISION)
+    apply_drawing_precision(adapter, HUB_DRAWING_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(
         adapter,

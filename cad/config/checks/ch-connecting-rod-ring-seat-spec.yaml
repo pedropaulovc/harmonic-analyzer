@@ -1,0 +1,15 @@
+# What fails past each numeric check ch_connecting_rod_ring_seat_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "RING_BORE_CHAMFER_LIMITS"
+    kind: gap
+    reason: "a smaller mouth chamfer rides the MHA-DT-12 cam root"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): CAM_ROOT_AIR_MIN = RING_BORE_CHAMFER_LIMITS[0] + RING_CAM_CONTACT_GAP_MIN - CAM_ROOT_R_MAX = .005 + 0 - .004 = .001 (the ring loaded against the cam)"
+    basis: worst_case
+  - id: C-02
+    check: "RING_FACE_LAND_WORST_MM"
+    kind: wall
+    reason: "the ring's face land on the web thins below target"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): (RING_OUTER_DIA 1.61 - bore 1.218) / 2 - chamfer .015 - edge break .010 = .171 >= WALL_TARGET_MM .080"
+    basis: worst_case

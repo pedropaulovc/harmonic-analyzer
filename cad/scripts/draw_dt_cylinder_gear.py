@@ -42,6 +42,7 @@ from _drawing_edges import visible_view_entities
 from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_attached_note
 from _drawing_notes import add_property_linked_note
+from _drawing_leaders import dimension_segments
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed, set_hidden_lines_visible
@@ -53,13 +54,19 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
+from _fit_deviations import deviations
+from dt_cylinder_gear_cam_root_spec import (
+    CAM_ROOT_R_BAND,
+    CAM_ROOT_R_MAX,
+    CAM_ROOT_TOL_TYPE,
+    GEAR_DRAWING_PRECISION_BY_NAME,
+)
 from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_WALL_NOTE
 from dt_cylinder_gear_phase_band import CAM_CENTER_XY
 from dt_cylinder_gear_spec import (
     BORE_DIA,
     CAM_DIA,
     CAM_THICKNESS,
-    DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     FACE_WIDTH,
     NOTCH_CENTER_X,
@@ -158,6 +165,14 @@ RIGHT_KEEP = {
     "OutsideDia": (0.238, RIGHT_CENTER[1]),
     "FaceWidth": (0.205, 0.220),
     "OverallThickness": (0.237, 0.363),
+    # The cam root's R.004 MAX (dt_cylinder_gear_cam_root_spec) on the cam's
+    # lower corner into the web face (sheet ~(206, 260)): the text stands
+    # down and left of it, in the free lane between the front view's teeth
+    # (x ~172 at this height) and the side view's web (x ~206), under the
+    # eccentricity's text (y 257, x ~159..186).  The value alone: a
+    # single-limit corner radius is not a tight band (rule 4); why it is
+    # .004 is in the necessity register.
+    "CamRootR": (0.192, 0.243),
 }
 # Face width's text leaves its dimension line for the free lower-right lane:
 # at (0.225, 0.220) the OD's lower extension line (y 221.7) ran through it and
@@ -375,12 +390,16 @@ _SEL_EDGES = 1  # swSelectType_e.swSelEDGES
 
 
 def _cam_thickness_rims(view: Any) -> dict[float, Any]:
-    """The two circular boundaries of the exposed cam cylinder, by station.
+    """The two circular boundaries of the exposed cam, by station.
 
-    The cam boss merges into the gear blank at z=FACE_WIDTH and ends at
-    z=OVERALL_THICKNESS; both rims are edges of the one controlled cam face
-    (``SURFACE_FINISHES["cam_follower"]``), each a circle of the cam's radius
-    about the eccentric axis.  Exactly one rim must match at each station.
+    The cam boss ends at z=OVERALL_THICKNESS in a circle of the cam's radius
+    about the eccentric axis, an edge of the one controlled cam face
+    (``SURFACE_FINISHES["cam_follower"]``).  At the web it ends in the root
+    round (dt_cylinder_gear_cam_root_spec): the cam face meets the round at
+    z=FACE_WIDTH+R, and the round meets the web face at z=FACE_WIDTH in a
+    circle of the cam's radius plus R.  That circle is the face-width
+    station the reference measures from; it is read off the round's own
+    edges.  Exactly one rim must match at each station.
     """
     control = surface_finish_by_key(SURFACE_FINISHES, "cam_follower")
     faces = []
@@ -396,26 +415,54 @@ def _cam_thickness_rims(view: Any) -> dict[float, Any]:
         FACE_WIDTH: [],
         OVERALL_THICKNESS: [],
     }
+    rim_radius = {
+        FACE_WIDTH: CAM_DIA / 2.0 + CAM_ROOT_R_MAX,
+        OVERALL_THICKNESS: CAM_DIA / 2.0,
+    }
+    cam_face = _early_bound(faces[0], "IFace2")
+    root_faces = []
     circles = []
-    for edge in _early_bound(faces[0], "IFace2").GetEdges() or ():
+
+    def _circle(edge: Any) -> tuple[float, ...] | None:
         curve = _early_bound(edge, "IEdge").GetCurve()
         if curve is None:
-            continue
+            return None
         curve = _early_bound(curve, "ICurve")
         if not curve.IsCircle():
-            continue
+            return None
         # ICurve.CircleParams: centre xyz, axis xyz, radius (metres).
-        params = tuple(float(value) for value in curve.CircleParams)
+        return tuple(float(value) for value in curve.CircleParams)
+
+    def _match(edge: Any, params: tuple[float, ...]) -> None:
         circles.append(params)
         for station, edges in matches.items():
             centre = (CAM_X / 1000.0, CAM_Y / 1000.0, station / 1000.0)
             if (
                 math.dist(params[:3], centre) <= 1e-7
-                and abs(params[6] - CAM_DIA / 2000.0) <= 1e-7
+                and abs(params[6] - rim_radius[station] / 1000.0) <= 1e-7
                 and abs(abs(params[5]) - 1.0) <= 1e-6
                 and math.hypot(params[3], params[4]) <= 1e-6
             ):
                 edges.append((edge, params))
+
+    for edge in cam_face.GetEdges() or ():
+        params = _circle(edge)
+        if params is None:
+            continue
+        _match(edge, params)
+        # The cam's edge at the root round: its other face is the round.
+        if abs(params[2] - (FACE_WIDTH + CAM_ROOT_R_MAX) / 1000.0) <= 1e-7:
+            for face in _early_bound(edge, "IEdge").GetTwoAdjacentFaces2() or ():
+                if face is not None and not _early_bound(face, "IFace2").IsSame(cam_face):
+                    root_faces.append(_early_bound(face, "IFace2"))
+    if len(root_faces) != 1:
+        raise RuntimeError(
+            f"cam thickness reference: expected one cam root round, got {len(root_faces)}"
+        )
+    for edge in root_faces[0].GetEdges() or ():
+        params = _circle(edge)
+        if params is not None and abs(params[2] - FACE_WIDTH / 1000.0) <= 1e-7:
+            _match(edge, params)
     for station, edges in matches.items():
         if len(edges) != 1:
             raise RuntimeError(
@@ -467,10 +514,11 @@ def _cam_thickness_reference(adapter: Any, view: Any) -> Any:
             raise RuntimeError(
                 f"{label}: the selection is not the cam rim at z={station:g} mm"
             )
+        rim_radius = CAM_DIA / 2.0 + (CAM_ROOT_R_MAX if station == FACE_WIDTH else 0.0)
         landing = _project_mm(
             adapter,
             view,
-            (CAM_X, CAM_Y - CAM_DIA / 2.0, station),
+            (CAM_X, CAM_Y - rim_radius, station),
             label=f"{label} rim landing",
         )
         point_set = manager.SetSelectionPoint2(index, -1, landing[0], landing[1], 0.0)
@@ -575,6 +623,53 @@ def _pattern_notch_reference(adapter: Any, annotations: list[Any]) -> Any:
     return set_reference_dimension(adapter, matches[0], label="pattern-to-CAM-notch reference")
 
 
+def _dress_cam_root(adapter: Any, view: Any, annotations: list[Any]) -> None:
+    """Prove the side view's import prints the model's cam root as a radial
+    R.004 MAX (dt_cylinder_gear_cam_root_spec) on the round's lower arc, the
+    one its text (RIGHT_KEEP) stands by, its leader reaching the arc through
+    an arc extension (draw_dt_crank_handle_pivot_screw._dress_head_seat)."""
+    label = "MHA-DT-12 CamRootR"
+    matches = [a for a in annotations if dimension_name(adapter, a) == "CamRootR"]
+    if len(matches) != 1:
+        raise RuntimeError(f"expected one {label}, got {len(matches)}")
+    corners = {
+        side: model_point_in_view(
+            adapter,
+            view,
+            (CAM_X / 1000.0, (CAM_Y + sign * CAM_DIA / 2.0) / 1000.0, FACE_WIDTH / 1000.0),
+            label=f"cam root {side} corner",
+        )
+        for side, sign in (("lower", -1.0), ("upper", 1.0))
+    }
+    ends = [point for segment in dimension_segments(matches[0]) for point in segment]
+    off = {side: min(math.dist(point, xy) for point in ends) for side, xy in corners.items()}
+    if not off["lower"] < off["upper"]:
+        raise RuntimeError(
+            f"{label} attached to the round's upper arc "
+            f"({off['upper'] * 1000:.2f} mm off it, {off['lower'] * 1000:.2f} mm off the lower one)"
+        )
+    radius = _early_bound(
+        _early_bound(matches[0], "IAnnotation").GetSpecificAnnotation(),
+        "IDisplayDimension",
+    )
+    if bool(radius.Diametric) or int(radius.Type2) != 5:  # swRadialDimension
+        raise RuntimeError(f"{label} imported as a non-radial dimension")
+    dimension = _early_bound(radius.GetDimension2(0), "IDimension")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    lower, upper = deviations(CAM_ROOT_R_BAND)
+    if (
+        not math.isclose(float(dimension.SystemValue), CAM_ROOT_R_MAX / 1000.0, abs_tol=1e-9)
+        or int(tolerance.Type) != CAM_ROOT_TOL_TYPE
+        or not math.isclose(float(tolerance.GetMinValue()), lower / 1000.0, abs_tol=1e-12)
+        or not math.isclose(float(tolerance.GetMaxValue()), upper / 1000.0, abs_tol=1e-12)
+        or bool(dimension.IsReference())
+    ):
+        raise RuntimeError(f"{label} lost its model MAX limit")
+    radius.ArcExtensionLineOrOppositeSide = True
+    if not bool(radius.ArcExtensionLineOrOppositeSide):
+        raise RuntimeError(f"{label} refused its arc extension")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -621,6 +716,14 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
+    # The cam root round's tangent edges would ring the cam in the cam-side
+    # view with a second circle .004 out (draw_dt_crank_handle_pivot_screw);
+    # seen end-on there, the teeth's tangent edges are points.
+    native_front = _early_bound(front, "IView")
+    native_front.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
+    if int(native_front.GetDisplayTangentEdges2()) != 0:
+        raise RuntimeError("failed to hide the cylinder gear front view's tangent edges")
+    native_front.UpdateViewDisplayGeometry()
 
     detail = _notch_detail(adapter, front)
     set_hidden_lines_visible(adapter, detail)
@@ -653,8 +756,9 @@ def build(adapter: Any) -> dict[str, str]:
     # Every place the part authored (drawing-simplicity-policy.md `How the repository implements the guidelines`) must have survived the
     # import: a dimension that fell back to the sheet default would print a
     # band nobody specified.
-    assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_precision(adapter, annotations, GEAR_DRAWING_PRECISION_BY_NAME)
     _pattern_notch_reference(adapter, annotations)
+    _dress_cam_root(adapter, right, right_annotations)
     # Keep the controlled face-width value while moving only its text outside
     # the side-view extension lines; the offset leader returns to the dimension.
     offset_dimension_text(
