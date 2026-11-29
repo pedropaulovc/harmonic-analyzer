@@ -197,8 +197,10 @@ SHEET_NAMES = (
     "SETTING TABLE",
     "BILL OF MATERIALS",
 )
-# Geometric settings print as native dimensions on SETTING DETAILS; other
-# measurable settings and acceptances go in SETTING TABLE, cited by the steps.
+# Rule 22 (R5 machinist review): the geometric settings print as native
+# dimensions on the SETTING DETAILS sheet's lettered details, every other
+# measurable setting or acceptance as a row of the SETTING TABLE sheet; the
+# steps keep their values and cite the detail or row.
 SETTING_DETAIL_SHEET = "SETTING DETAILS"
 SETTING_TABLE_SHEET = "SETTING TABLE"
 if SPEC.layout is not DrawingLayout.LANDSCAPE:
@@ -206,10 +208,14 @@ if SPEC.layout is not DrawingLayout.LANDSCAPE:
 SHEET_LAYOUTS = {name: DrawingLayout.LANDSCAPE for name in SHEET_NAMES}
 
 # --- sheet 1: the whole paper drive, front, right and isometric -------------
-# SolidWorks pads the view outline (projected model box) by a fixed sheet-space
-# margin, so rescale checks read it back via step_down_to_fit. At 1:4 the front
-# and right views sit above the lower-left caption field, and the isometric fits
-# with its balloon ring above the title block.
+# Farm run 20261001T142942518Z placed the isometric at 1:3 and read its
+# outline 187.7 mm tall (ring 221.7 > the 198.0 room); its width passed. The
+# outline is the model's projected box, about 1.4x the ink the 1:5 render
+# showed, and SolidWorks pads it by a fixed sheet-space margin, so a rescale
+# is read back, never predicted (step_down_to_fit). At 1:4 the content alone
+# is 140.8 tall, its ring 174.8 inside the room. The front and right views
+# (1:5 ink 94 x 59 and 14 x 58 mm) grow to 118 x 74 and 18 x 73 above the
+# free lower-left field, the isometric right of them over the title block.
 ASSEMBLED_SCALE = (1.0, 4.0)
 FRONT_CENTER = (0.095, 0.190)
 RIGHT_CENTER = (0.205, 0.190)
@@ -223,8 +229,10 @@ ISO_RING_LIMITS = (0.235, 0.069, 0.418, 0.267)
 ASSEMBLED_CAPTION_XY = (0.018, 0.120)
 
 # --- last sheet: full qualified Numbers and two native BOM pieces ------------
-# Column widths match the drive-train BOM so Part Numbers do not wrap; the
-# horizontal split is chosen only after text, widths, and row heights rebuild.
+# f353's 22 mm Number column wrapped the identities: the native audit measured
+# the unsplit table 437.2384 mm high, not the requested rows' nominal height.
+# Use the drive-train's proven column widths without changing table text size;
+# choose the split only after text, widths and row heights have rebuilt.
 BOM_COLUMN_WIDTHS = {
     "item": 0.012,
     "part": 0.048,
@@ -241,7 +249,8 @@ BOM_SECOND_ANCHOR = (
 BOM_REFERENCE_SCALE = (1.0, 10.0)
 BOM_REFERENCE_CENTER = (0.060, 0.065)
 BOM_REFERENCE_LIMITS = (0.018, 0.028, 0.095, 0.104)
-# Caption top sits below the BOM tables' bottom rows (~0.117 m on 48 rows).
+# The caption's top row stands under the BOM tables' last rows (y ~.117 on
+# the 48-row fill); 19 rows clear the inner border.
 BOM_REFERENCE_CAPTION_XY = (0.100, 0.100)
 BOM_REFERENCE_CAPTION = (
     "REFERENCE\n"
@@ -253,23 +262,34 @@ BOM_REFERENCE_CAPTION = (
 # the BOM keeps above it.
 SHEET_INNER_BORDER_BOTTOM = 0.0127
 BOM_BORDER_CLEARANCE = 0.003
-# Transgear isometric at 2:3 above the title block. The MHA-PD-14 hook ear
-# extends the view height to 137.6 mm (ring 171.6 mm in a 172.0 mm field), so
-# transgear_view_shift centres it vertically.
+# The transgear alone at 2:3, above the title block. The v40 sheet 2
+# (594749aec's layout) printed its outline at x 285.3 to 396.6, y 111.2 to
+# 244.8 mm: a ring top of 261.8 in the 262.0 limit. The one-piece MHA-PD-14
+# hook's ear stands at machine x 77.6, 17.6 further +X than the bracket's
+# flap. The isometric looks along (-1, +1, -1), so sheet up is 0.408 x and
+# sheet right -0.707 x, and the outline grew to x 278.5 and y 248.8 (farm run
+# of 9055bc155: ring top 265.8). The view is 137.6 mm tall, so its ring of
+# 171.6 fits the field's 172.0 only when it is centred: transgear_view_shift
+# moves it down.
 TRANSGEAR_VIEW_SCALE = (2.0, 3.0)
 TRANSGEAR_VIEW_CENTER = (0.346, 0.170)
 BALLOON_MARGIN = 0.012
 TRANSGEAR_CAPTION_XY = (0.222, 0.082)
-# Sheet 2 isometric ring field, clearing the drawing border and caption.
+# Sheet 2 retains the established model fields; the BOM has the last sheet.
+# Its balloon circles still clear the drawing border and caption fields.
 SHEET_TWO_RING_LIMITS = (0.185, 0.090, 0.415, 0.262)
 BALLOON_RING_REACH = BALLOON_MARGIN + 0.005
-# Hanger pivot stack (step 16) in sheet 2's left field, clear of the isometric.
-# A 1:1 *Top circular-cropped locator on the MHA-PD-VN-57 axis carries cutting
-# line A-A vertically (machine -Z points down the sheet). SECTION A-A at 2:1
-# cuts every part of the stack (including the spring under the head) and
-# balloons each part. Points are in the screw part frame (mm): head underside
-# at y = 0, shoulder along -Y onto the bar back face, bar front face at
-# -(SHOULDER_LEN + BAR_DEPTH).
+# The hanger pivot (step 16, rules 9 and 22) in sheet 2's empty left field,
+# clear of the isometric's field (SHEET_TWO_RING_LIMITS[0]). A 1:1 *Top
+# locator, cropped to a circle on the MHA-PD-VN-57 axis and showing only the
+# pivot stack, carries cutting line A-A along that axis. SECTION A-A at 2:1
+# shows every part of the stack cut (the spring under the head and the arm
+# too, so no hidden lines are needed) and balloons each part. It is cropped
+# to a circle in the same way. A *Top view puts machine -Z (the bar's front face) down
+# the sheet, so the cutting line runs vertically through the circle's centre.
+# Points are in the screw's part frame (mm): the head's underside at y 0, the
+# shoulder down -Y seated on the bar's back face, so the bar's front face is
+# SHOULDER_LEN + BAR_DEPTH down.
 PIVOT_VIEW_ORIENTATION = "*Top"
 # Model mm about the stack's midpoint that frame the head to the front face.
 PIVOT_FRAME_RADIUS_MM = 15.0
@@ -309,12 +329,19 @@ PIVOT_FRONT_FACE_Y = -(pivot_screw.SHOULDER_LEN + BAR_DEPTH)
 PIVOT_VIEW_CENTRE_MM = (0.0, (pivot_screw.HEAD_H + PIVOT_FRONT_FACE_Y) / 2.0, 0.0)
 if (pivot_screw.HEAD_H - PIVOT_FRONT_FACE_Y) / 2.0 + 1.0 > PIVOT_FRAME_RADIUS_MM:
     raise AssertionError("the pivot circles must frame head to front face")
-# In this assembly section, IView returns no edges for cut components and hit
-# tests miss the support bar, so add_component_bom_balloons cannot attach.
-# Instead, circular-balloon leader notes point into each part's cut face using
-# validated BOM item numbers. Coaxial tips are in the screw part frame (mm) as
-# (y along axis, r off axis) on the section plane, alternating sides so each
-# column's leaders stay in tip order.
+# The section's balloons. Farm run 20261015T101105899Z: in this assembly
+# section, IView lists no edges for the cut components, and no hit test at the
+# support bar's extreme points found its ink. So add_component_bom_balloons
+# cannot attach to the section. Each part's item number from the validated BOM
+# is instead a circular-balloon pointer note (add_leader_note) whose tip lies
+# inside that part's own cut face. The stack is coaxial, so every tip is
+# written in the screw's part frame (mm), (y along the axis, r off it), on the
+# section plane:
+# head underside y 0; spring (a cone from its ID rim under the head to its OD
+# rim on the spot-face floor); the arm from that floor to its front face on the
+# spacer; the spacer on the shoulder; and the bar from its back face at
+# -SHOULDER_LEN to its front face. Sides alternate down the stack, so each
+# column's leaders are in the same order as their tips.
 _PIVOT_FLOOR_Y = -spring.MODEL_HEIGHT
 _PIVOT_ARM_FRONT_Y = -(pivot_screw.SHOULDER_LEN - joints.SPACER.LENGTH)
 PIVOT_BALLOON_TIPS = (
@@ -353,9 +380,11 @@ if {stem for stem, *_ in PIVOT_BALLOON_TIPS} != {
     name.rsplit("-", 1)[0] for name in PIVOT_VIEW_INSTANCES
 }:
     raise AssertionError("the pivot section balloons exactly its shown families")
-# Balloon columns sit BALLOON_MARGIN outside the section circle; 12 mm pitch
-# keeps 3.5 mm tall balloon boxes separated so the layout audit does not merge
-# them.
+# Balloon columns: centres BALLOON_MARGIN off the section's circle, as on the
+# other rings, at least one pitch apart within a column. Farm run
+# 20261015T110833827Z: at 9 mm two balloons (3.5 mm tall boxes) stood 5.49
+# apart, under the layout audit's 5.53 mm row pitch, and read as one block
+# (merged-blocks); 12 mm leaves 8.4.
 PIVOT_BALLOON_GAP = BALLOON_MARGIN
 PIVOT_BALLOON_PITCH = 0.012
 _SW_BALLOON_CIRCULAR = 1  # swBalloonStyle_e.swBS_Circular, the BOM balloons'
@@ -392,12 +421,22 @@ PIVOT_LOCATOR_CAPTION_XY = (
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
 
 # --- sheet 3: the transgear drawn apart, two isometric views ------------------
-# PAPER_DRIVE_EXPLODED separates the hanger plate, disc cluster, and knob stack
-# along machine Z. Drawn in *Isometric so Z-axis circles project as ellipses
-# instead of edge-on lines, split into two views (hanger + knob stack on the
-# left, disc cluster on the right) so the disc does not occlude the knob stack.
-# Both are full-detail (Default BOM) at fixed 2:3 scale (matching sheet 2);
-# outlines exceeding their field are rejected.
+# PAPER_DRIVE_EXPLODED moves the hanger's plate, the disc cluster and the knob
+# stack along their own axes (machine Z).
+# Farm runs 20261024T014330502Z and 20261024T021816733Z drew them from above:
+# every Z-axis circle and every round of the turned arm lay edge-on, and the
+# balloon leaders on them re-solved along the line (0.85 and 0.26 mm). The
+# isometric draws those circles as ellipses, as on sheet 2, but there the disc
+# would cover the knob stack (the two axes stand 29.5 mm apart on the sheet).
+# So each axis is its own view: the hanger and the knob stack on its shaft
+# left of the title block, the disc cluster on its pin above the caption.
+# Only those transgear instances show: the pivot stack is SECTION A-A's and
+# the latch hook stays on the bar. The views are full-detail for the same
+# reason as sheet 4's (the Default BOM). Both are drawn at 2:3, sheet 2's
+# transgear scale, and never rescaled (drawing guidelines rule 15); an outline
+# past its field is refused, not shrunk. An isometric's native outline is its
+# projected box, not its ink: farm run 20261024T025815061Z read the knob
+# stack and hanger's at 1:1 as 247.3 x 226.8 mm, past any 1:1 field here.
 TRANSGEAR_EXPLODED_ORIENTATION = "*Isometric"
 TRANSGEAR_EXPLODED_SCALE = (2.0, 3.0)
 if (
@@ -444,9 +483,14 @@ TITLE_BLOCK_KEEP_OUT = (
     DRAWING_TEMPLATES[SPEC.layout].title_block_left_m - 0.003,
     DRAWING_TEMPLATES[SPEC.layout].title_block_top_m + 0.003,
 )
-# Left view ring (knob stack + hanger) is ~199 mm tall at 2:3 (#2425 cup screw
-# extends behind the cup), so ring_floor lets it extend down into the open field
-# left of the title block (x 218-420, y 13-66 mm). Right view is the cluster.
+# The knob stack and hanger's ring at 2:3 is about 199 x 185 mm (run
+# 20261024T025815061Z's outline scaled), the cluster's about 135 x 130 mm
+# (its projected box from the builder's stations). The title block spans x
+# 218 to 420, y 13 to 66 mm, so the left field stops above it. #2425's cup
+# screw, thrown 18 mm behind the cup, made the knob stack's ring 199.3 mm
+# tall in that 197.0 mm field (run 20261121T015111001Z), so it may run down
+# into the empty field left of the title block, as far below as the left
+# field's margin from the border.
 TRANSGEAR_EXPLODED_GROUPS = (
     ExplodedGroup(
         "knob stack and hanger exploded",
@@ -466,10 +510,14 @@ TRANSGEAR_EXPLODED_CAPTION_XY = (0.270, 0.112)
 TRANSGEAR_EXPLODED_CAPTION_WIDTH = 52  # characters, above the title block
 
 # --- sheet 4: the platen-and-support steps, the ballooned exploded view -----
-# Shows PAPER_DRIVE_EXPLODED isolated to platen-and-support families, stepping
-# down the scale ladder until the native ring fits right of the steps.
-# Full-detail (release-manager ruling, PR #1895) so balloons resolve against the
-# Default BOM; Default Simplified occurrences resolve as item '*'.
+# The builder's PAPER_DRIVE_EXPLODED shows only these families here. No run
+# has read its outline yet, and sheet 1's showed the outline (the projected
+# box) well past the ink, so the view takes the largest ladder scale whose
+# ring fits right of the steps and over the title block (step_down_to_fit).
+# Its balloons must resolve against the Default BOM: native run
+# 20261023T205501918Z showed a "Default Simplified" occurrence resolve item
+# "*" there, so (release-manager ruling, PR #1895) this view is full-detail and
+# shows Default's own persisted explode at every ladder scale.
 EXPLODED_SCALE_LADDER = ((1.0, 3.0), (1.0, 4.0), (1.0, 5.0))
 EXPLODED_VIEW_ROLE = ViewRole.FULL_DETAIL
 if any(
@@ -486,7 +534,7 @@ PLATEN_NOTE_XY = (0.018, 0.262)
 PLATEN_NOTE_RIGHT = 0.222
 EXPLODED_RING_LIMITS = (PLATEN_NOTE_RIGHT + 0.003, 0.069, 0.418, 0.267)
 
-# --- step sheets: ordered steps in two columns, shared note-field budgets ---
+# --- sheets 5 to 8: ordered steps in two columns, same note-field budgets ----
 FITUP_SCALE = (1.0, 10.0)
 FITUP_REFERENCE_CENTER = (0.100, 0.045)
 FITUP_LINE_WIDTH = 68  # characters; default-format note text
@@ -500,24 +548,41 @@ FITUP_NOTE_LIMITS = ((0.210, 0.075), (0.418, 0.072))
 FITUP_TRANSGEAR_KEY = "disc-cluster-assembled"
 FITUP_CHAIN_KEY = "loaded-rack-geometry-checked"
 
-# DETAIL K: DRO setting of knob bore N from arm pin bore S, importing the
-# hidden KnobSettingReference chain (pd_paper_drive_knob_setting_spec) at 1:1
-# in *Front (matching the front-up mill setup). Cropped to a circle centred on
-# S-K (framing S, right-angle corner Q, K, and plate-screw tap T). One-word
-# dimension labels stay between extension lines; S, N, and T are lettered on
-# short leaders and keyed in the legend to the left.
+# Sheet 6's DETAIL K: K's DRO setting from the arm's pin bore S, the
+# assembly's hidden KnobSettingReference chain
+# (pd_paper_drive_knob_setting_spec) on the arm and plate seen from the
+# machine front at 1:1, as the arm-plate-located step sets them front up from
+# the pin pressed in S;
+# cropped to a circle on S-K's midpoint (S, Q and K all lie on it: Q is the
+# chain's right angle).
+# It stands under the second column, over the title block; each setting's
+# text stands well off its leg, away from the chain's third point, clear of
+# the circle (run 20261027T230707102Z put them 4 mm past it, over the arm's
+# edge). Its one-word callout keeps the text block between its leg's
+# extension lines (run 20261028T000650671Z: "ALONG ARM" was struck by one).
+# The three circles in the crop are lettered on short leaders and named in the
+# legend left of the circle (same run): S the pin bore, K the knob bore, and T
+# the arm's plate-screw tap that lies between them.
 KNOB_SETTING_VIEW_NAME = steps.KNOB_SETTING_VIEW_NAME
-# Sheet carrying the arm-plate-located step and DETAIL K (see STEP_SHEETS).
+# On the sheet the arm-plate-located step prints (STEP_SHEETS): #2417's
+# cluster and pin steps ahead of it no longer leave it room on sheet 5, nor
+# #2425's bush press on sheet 6.
 KNOB_SETTING_SHEET = "ASSEMBLY AND FIT-UP (CONT. 2)"
 KNOB_SETTING_SCALE = (1.0, 1.0)
 KNOB_SETTING_CENTER = (0.320, 0.097)
 KNOB_SETTING_RADIUS = 0.024
-# Offset for ALONG/ACROSS text: clears the crop circle and keeps extension
-# lines ~4 mm below the second step column.
+# At 15:150 Q sits higher in the crop, so at 0.030 ALONG's extension line from
+# Q struck the second column's continuation line (run 20261028T063820031Z,
+# machinist review r1-r3, rule 14); 0.024 keeps the texts clear of the
+# circle and the extension lines 4 mm under the column.
 KNOB_SETTING_TEXT_OFFSET = 0.024
-# S-to-N set band (43.794 +0.050/-0 mm) spans the crop diameter, so its text
-# sits past S away from Q; 0.018 m offset keeps N's extension line above the
-# title block border.
+# S to N, the set band (43.794 +0.050/-0 at 15:150), spans the crop's
+# diameter, so its text stands past S along the line, off it away from Q,
+# clear of the circle and under the second column. Its dimension line runs
+# through the text, so the offset also sets its extension lines: at 0.028
+# N's ran down onto the title block's top border (run
+# 20261028T050655383Z, machinist review r1/r3, rule 13); at 0.018 they end
+# in the view's field, above the title block.
 KNOB_SETTING_CENTRE_TEXT_PAST = 0.045
 KNOB_SETTING_CENTRE_TEXT_OFFSET = 0.018
 KNOB_SETTING_ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
@@ -526,21 +591,40 @@ KNOB_SETTING_ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
 KNOB_SETTING_INSTANCES = frozenset(
     {"pd-transgear-arm-1", "pd-transgear-arm-plate-1", "pd-transgear-knob-bush-1"}
 )
-# Acceptance for 'true' at arm-plate-located (exception PD-00-knob-setting-true):
-# a null sweep under .0005 in puts each centre within .00025 in (read on the
-# shop's 1 um lever indicator, shop.toml gauges.dti, owner 2026-11-17). Pivot
-# leverage amplifies across error to <= .0022 in, within the .004 in setup
-# radius (owner ruling 2026-11-08 (Pedro), #2144 item 5.3), and keeps radial
-# error (.0008 in) inside the S-N set band. Only the sweep prints (as a
-# setting-table row). Trial table moves stay within those limits (owner ruling
-# 2026-11-24, audit part 2 C1; derived in pd_paper_drive_knob_setting_spec).
-# Knob bore uses label N so K refers unambiguously to DETAIL K.
+# The located step's acceptance for "true": a null reading on the indicator, so the
+# setting's centring bound comes from this stated sweep, not from the
+# indicator's unknown accuracy over its range (codjiflo P2 on 8e8d5d5): a
+# sweep under .0005 puts each centre within .00025. The shop's 1 um lever
+# indicator (shop.toml gauges.dti, owner 2026-11-17) reads it with room to
+# spare. Why that sweep (exception PD-00-knob-setting-true): K's worst case
+# must stay inside its Ø.008 setting circle
+# (paper_drive_arm_registration.REDUCER_AXIS_SETUP_RADIUS_MM; owner ruling
+# 2026-11-08 (Pedro), #2144 item 5.3). The pivot lever amplifies the across
+# error, so a .0005 sweep puts K up to .0022 off, inside the .004 radius
+# (test_the_jig_bored_k_lands_in_the_set_band_with_margin_at_both_ends).
+# The radial part of that worst case (.0008) keeps N inside the S to N set
+# band, which governs along S-N; the .004 circle bounds the rest. Both are
+# consequences of the sweep, not readings: no step measures N against the
+# circle, so the sheet prints the sweep alone, as a setting-table row step
+# 12C cites (rule 22; the machinist review of 0ecf59d001 read the printed
+# "SO N LANDS ... WITHIN .004" as a second acceptance with no row).
+# The trial mesh may move the table only so far that N, indicated TRUE with
+# that radial error, stays within those limits (owner ruling 2026-11-24, audit
+# part 2 question C1; pd_paper_drive_knob_setting_spec derives the moves).
+# The knob-bore point's label inside DETAIL K. DETAIL K keeps its letter
+# (other sheets cite "MHA-PD-00 DETAIL K"), so the point takes a letter used
+# nowhere else on the package (machinist review round 7, rules 9 and 26: K
+# meant both the view and the bore).
 KNOB_BORE_LETTER = "N"
 KNOB_SETTING_SWEEP_IN = knob_setting.TRUE_SWEEP_IN
 KNOB_SETTING_SWEEP_TEXT = f"UNDER {f'{KNOB_SETTING_SWEEP_IN:g}'.lstrip('0')}"
-# Trial table moves in DRO counts on DETAIL K's axes (setting-table row).
-# Away move is omitted when the mid-band aim leaves too little room after
-# TRUE's radial error (tight pairs go straight to inspection).
+# The trial moves of the table, in DRO counts on DETAIL K's two axes
+# (pd_paper_drive_knob_setting_spec): one toward S for a shake over the
+# ceiling; away from S only where the limit leaves the mill a settable move
+# after TRUE's error (from the mid-band aim it leaves .00028, so none prints
+# and a pair that runs tight takes the inspection exit).  The move is a
+# table setting, so it is a setting-table row the step cites, never step
+# text (rule 22; codjiflo r2 on #3539).
 def _knob_move_text(move: tuple[float, float]) -> str:
     return f"{steps.inch_text(move[0], 4)} ALONG AND {steps.inch_text(move[1], 4)} ACROSS"
 
@@ -571,8 +655,10 @@ KNOB_SETTING_LEGEND = {
     KNOB_BORE_LETTER: f"{_config.parts('pd-transgear-knob-bush')['number']} KNOB BORE",
     "T": f"{_config.parts('pd-vn-transgear-arm-plate-screw')['number']} TAP",
 }
-# DRO frame along the arm's pivot-to-S axis (pd_transgear_arm_geometry.ARM_U);
-# ACROSS is perpendicular to it in the plate face.
+# The DRO frame is the arm's pivot-bore-to-S axis: ALONG runs from S toward
+# the pivot bore, off the crop (pd_paper_drive_knob_setting_spec.py:59-66,
+# 92-103, on pd_transgear_arm_geometry.ARM_U), the axis the located step
+# trams; ACROSS is square to it in the plate's face.
 KNOB_SETTING_PIVOT_LINES = (
     "ALONG: S TO PIVOT BORE",
     "ACROSS: SQUARE TO IT",
@@ -583,8 +669,14 @@ KNOB_SETTING_MESH_LINES = (
     f"S-{KNOB_BORE_LETTER} SETS {_config.parts('pd-transgear-knob-shaft')['number']} TO",
     f"{_config.parts('pd-rack-pinion')['number']} DISC MESH",
 )
-# Detail label, scale, step, mesh key, and legend. Omitting the comma after the
-# label keeps two-digit step numbers within the 22-char key width.
+# The caption is the detail's own label, scale and step (rule 9); a DETAIL
+# enlarges its parent's circle as that view sees it (the sheet 1 front view's
+# circle K, *Front here too), so ALONG and ACROSS read as the located step's
+# front-up setup sees the arm. Its parent is no longer named in prose
+# (integration review at 8fb7fb46f7: "VIEW K" plus "DETAIL OF CIRCLE K, SHEET
+# 1 FRONT VIEW" read as an arrow view explained in words). No comma after the
+# name: a two-digit step number keeps the line inside the key's 22-character
+# width, clear of the setting texts.
 KNOB_SETTING_CAPTION = "\n".join(
     (
         f"{KNOB_SETTING_VIEW_NAME} 1:1 (STEP {steps.step_number('arm-plate-located')})",
@@ -593,10 +685,13 @@ KNOB_SETTING_CAPTION = "\n".join(
         *KNOB_SETTING_PIVOT_LINES,
     )
 )
-# Top-left of DETAIL K's caption, below the second step column's field top.
+# Under the steps' field top (raised a line in round 10 for two parent lines
+# the caption no longer carries, so it now ends two lines higher).
 KNOB_SETTING_CAPTION_XY = (0.213, 0.139)
-# Letter offsets from circle centres (sheet m): S inward away from Q, T
-# diagonally off both chain legs, N radially past the bush hub outside the crop.
+# Each letter's centre stands this far off its circle's centre (sheet m): S
+# inward and away from Q (at 15:150 S-N spans most of the crop, so S's
+# letter past the pin would leave it), T diagonally away from both chain
+# legs, N radially out past the bush's hub, just outside the crop.
 KNOB_SETTING_LETTER_GAPS = {"S": 0.005, "T": 0.005, KNOB_BORE_LETTER: 0.0095}
 # Half a default-height capital letter (sheet m): note positions are the
 # text's upper-left corner.
@@ -611,9 +706,12 @@ for _point in (knob_setting.S_XY, knob_setting.K_XY, KNOB_SETTING_TAP_XY):
     ) / 1000.0 >= KNOB_SETTING_RADIUS:
         raise AssertionError("the knob setting circle must frame S, T and K")
 
-# Sheet 6 DETAIL E: shimmed ring gap between MHA-PD-VN-61 and MHA-PD-25
-# (ClusterFloatSetting in pd_paper_drive_cluster_float_spec), *Right at 5:1,
-# cropped on the gap below the left step column.
+# Sheet 6's DETAIL E: the cluster's shimmed ring gap, the assembly's hidden
+# ClusterFloatSetting line (pd_paper_drive_cluster_float_spec) between the
+# MHA-PD-VN-61 ring and the MHA-PD-25 front bushing on the pin, seen from the
+# side at 5:1 and cropped to a circle on the gap. It stands in sheet 6's left
+# field, under the knob stack's column and over the reference isometric's
+# caption; the shimming step on sheet 5 cites it.
 CLUSTER_FLOAT_VIEW_NAME = steps.CLUSTER_FLOAT_VIEW_NAME
 CLUSTER_FLOAT_SHEET = "ASSEMBLY AND FIT-UP (CONT.)"
 CLUSTER_FLOAT_ORIENTATION = "*Right"
@@ -677,9 +775,11 @@ CLUSTER_FLOAT_PARENT_RADIUS = max(
     PARENT_BOUNDARY_MIN_RADIUS,
     CLUSTER_FLOAT_RADIUS / _CLUSTER_FLOAT_M_PER_MM * _ASSEMBLED_M_PER_MM,
 )
-# Boundary letter offsets into clear sheet space: DETAIL K under the MHA-PD-07
-# bar right of the top chain run; DETAIL E left of the right view past the
-# thumbnut.
+# Each boundary's letter stands in clear sheet, pointing back to the circle's
+# rim: DETAIL K's right of the circle, under the MHA-PD-07 bar and right of
+# the chain's top run; DETAIL E's left of the right view, beyond the knob's
+# thumbnut (round 2: letters set just past the circle landed on the chain and
+# the sprocket; round 3: K at (8, 10) mm sat on the bar's lower edge).
 KNOB_SETTING_LETTER_OFFSET = (0.019, 0.0058)
 CLUSTER_FLOAT_LETTER_OFFSET = (-0.012, 0.004)
 VIEWING_ARROW_LENGTH = 0.010
@@ -993,8 +1093,9 @@ BOM_DESCRIPTIONS = {
     "pd-vn-transgear-retaining-ring": (
         f"RETAINING RING, MCMASTER {_SKU['pd-vn-transgear-retaining-ring']}"
     ),
-    # QTY covers the full kit (#2124): nominal stack shims plus spares stored in
-    # the spare T18 bore so fit-up has 0 to SHIM_COUNT_MAX available for DETAIL E.
+    # QTY counts the kit: the stack's nominal shims plus the spares stored in
+    # the spare T18's bore, so the fit-up's 0 to SHIM_COUNT_MAX (DETAIL E) is
+    # supplied (Codjiflo and machinist review, #2124).
     "pd-vn-transgear-cluster-shim": (
         f"SHIM, MCMASTER {_SKU['pd-vn-transgear-cluster-shim']}"
     ),
@@ -1097,8 +1198,9 @@ CHAIN_QUANTITIES = {
     "sh-vn-chain-link--OuterLink": chain.LINK_COUNT // 2 - 1,
     "pd-vn-chain-connecting-link": 1,
 }
-# MHA-SH-VN-50 covers two BOM rows (inner and outer chain links), so sheet text
-# includes the BOM item number (#3106); _validate_bom verifies these items.
+# MHA-SH-VN-50 numbers two BOM rows (the chain's inner and outer links), so
+# the sheet wording adds the BOM item to those two (#3106, rule 22: the number
+# alone named either row); _validate_bom reads each item back.
 SHARED_NUMBER_ITEMS = {
     "sh-vn-chain-link--InnerLink": 46,
     "sh-vn-chain-link--OuterLink": 47,
@@ -1111,17 +1213,23 @@ if {
     raise AssertionError("every Number on two BOM rows carries its item in the wording")
 
 
-# Spare 18-tooth sprocket takes its own chain loop and connecting link (owner
-# ruling 2026-11-20 (Pedro), #2429, option A): 62 pitches on the knob (12T
-# crank) or 68 on the crank (24T knob); order length covers the longer.
+# The spare 18-tooth sprocket takes its own loop, cut from the same supplier
+# chain and closed by its own connecting link (owner ruling 2026-11-20
+# (Pedro), #2429, option A). paper_drive_chain_fit closes it at the source
+# centres at 62 pitches with the spare on the knob (12-tooth crank) and 68
+# with it on the crank (24-tooth knob); the test solves both. The order
+# length covers the longer.
 SPARE_TEETH = next(
     teeth
     for name, teeth in sprocket.CONFIGS
     if name not in (sprocket.CRANK_CONFIG, sprocket.KNOB_CONFIG)
 )
 SPARE_LOOP_PITCHES = {"knob": 62, "crank": 68}
-# Clarifies that the two MHA-SH-VN-50 link rows come from one supplier chain
-# and gives the total cut/order length; appended to the BOM reference caption.
+# The inner and outer link rows print one purchase Number, one supplier
+# chain's two link kinds, so the BOM sheet says what that Number is and what
+# to order (2026-10-27 ENFORCE review, r1-r3: one Number with two
+# descriptions and quantities left the order unknown).  It joins the BOM
+# reference's caption, in the air right of that view.
 _CHAIN_CUT_PITCHES = (
     CHAIN_QUANTITIES["sh-vn-chain-link--InnerLink"]
     + CHAIN_QUANTITIES["sh-vn-chain-link--OuterLink"]
@@ -1161,10 +1269,18 @@ TRANSGEAR_INSTANCE_ROWS = {
     )
 }
 TRANSGEAR_INSTANCES = frozenset(TRANSGEAR_INSTANCE_ROWS)
-# Families omitted from sheet 2's isometric and ballooned on sheet 3's explode:
-# the feed sleeve exceeds the edge-pick budget, internal pins/screws/bush sit
-# inside or behind neighbours (#2409, #2425), and the pin/front bushing/ring
-# cluster within 3.5 mm on the pin nose.
+# Sheet 2's isometric cannot reach these families' ink. Farm run
+# 20261001T051043622Z found none for the feed sleeve: its extreme-point picks
+# missed, and its gear edges exceeded the fallback's edge budget. The rear
+# bushing behind the reducer disc and the knob drive and hanger hardware are
+# obscured by their neighbours. The pin, front bushing and retaining ring
+# attach within 3.5 mm of each other on the pin nose, so their three leaders
+# met there with overlapping arrowheads (machinist review, run
+# 20261024T124144759Z). The collar's flat pin and the hub's key pin sit
+# inside their hosts (#2409), as the MHA-PD-VN-71 screw sits in the cup's
+# counterbore; the MHA-PD-28 bush's hub stands under the thrust ring and in
+# the arm, its stub under the cup (#2425). Sheet 3's explode shows and
+# balloons them all, with every other family it draws apart.
 ISO_HIDDEN_STEMS = frozenset(
     {
         "pd-transgear-feed-pinion",
@@ -1189,8 +1305,11 @@ if not explode.TRANSGEAR_SHOWN_STEMS <= set(TRANSGEAR_QUANTITIES):
     raise AssertionError("the transgear explode shows transgear families only")
 if not ISO_HIDDEN_STEMS < explode.TRANSGEAR_SHOWN_STEMS:
     raise AssertionError("the explode shows every family the isometric cannot")
-# Pivot spring sits inside the arm counterbore under the screw head, hidden in
-# the isometric; Section A-A cuts through and balloons it (PIVOT_BALLOON_TIPS).
+# The pivot's spring sits in the arm's counterbore under the shoulder screw's
+# head, hidden from the isometric: the ENFORCE review of farm run
+# 20261024T090600202Z-8e9ffbb4 found its leader on the spacer's edge and the
+# arm's face. Section A-A on the same sheet cuts through it and balloons it
+# (PIVOT_BALLOON_TIPS), so the isometric leaves it out.
 ISO_SECTION_ONLY_STEMS = frozenset({"pd-vn-transgear-pivot-spring"})
 if not ISO_SECTION_ONLY_STEMS <= {stem for stem, *_ in PIVOT_BALLOON_TIPS}:
     raise AssertionError("Section A-A balloons every family the isometric leaves to it")
@@ -1203,17 +1322,28 @@ TRANSGEAR_EXPLODED_INSTANCES = frozenset(
 )
 if explode.KNOB_WHEEL_INSTANCE not in TRANSGEAR_EXPLODED_INSTANCES:
     raise AssertionError("the explode moves the mounted knob wheel it shows")
-# Disc hub anchor: front flange rim (part z = -FLANGE_THICK) facing away from
-# the knob stack, clear of the three screw heads on both isometrics.
+# The knob wheel is the mounted removable; the crank wheel and spare T18 are
+# sheet 1's.  The hub's walk took its flange's rear rim on the far side from
+# the knob stack (part (-10.676, -6.598, 0)), so on sheet 2 balloon 29's
+# leader crossed the T24 and thumbnut and its arrow was lost on the dark disc
+# (machinist review of run 20261028T090156127Z, r1/r3).  The diametrically
+# opposite point of the flange's front rim (part z = -FLANGE_THICK, wholly
+# drawn) faces away from the knob stack on both isometrics, clear of the
+# three screw heads.
 HUB_BALLOON_ANGLE = math.atan2(6.598, 10.676)
 HUB_BALLOON_POINT_MM = (
     round(hub.FLANGE_DIA / 2.0 * math.cos(HUB_BALLOON_ANGLE), 3),
     round(hub.FLANGE_DIA / 2.0 * math.sin(HUB_BALLOON_ANGLE), 3),
     -hub.FLANGE_THICK,
 )
-# Knob shaft anchor (#2095): 15T tooth tip at 192 deg on front face F (unrotated,
-# tooth every 24 deg from +X), projecting lower-right in *Isometric, clear of
-# the plate boss and forward neck.
+# Sheet 3's balloon 36 walked to the journal's rear end, where the shaft
+# meets the exploded plate's knob boss in the isometric, and read as the
+# plate's (2026-11-03 ENFORCE review of #2095's run 20261103T013313660Z,
+# r1/r3). It lands instead on a 15T tooth tip at F, the pinion's front face:
+# the knob shaft is placed unrotated (FRONT_STACK_PHASE_DEG 0) with a tooth
+# centred on local +X every 24 deg, and the tooth at 192 deg projects lower
+# right of the axis in the *Isometric (sheet right -0.707 x, sheet up
+# 0.408 x + 0.816 y), on F's camera side and away from the forward neck.
 KNOB_SHAFT_BALLOON_ANGLE = math.radians(8 * 360.0 / knob_shaft.TEETH)
 if knob_shaft.FRONT_STACK_PHASE_DEG != 0.0:
     raise AssertionError("balloon 36's tooth needs the knob shaft unrotated")
@@ -1223,9 +1353,17 @@ KNOB_SHAFT_BALLOON_POINT_MM = (
     round(_KNOB_TIP_R * math.sin(KNOB_SHAFT_BALLOON_ANGLE), 4),
     0.0,
 )
-# Feed sleeve anchor (#2551): edge corner where the 30-deg tooth tip land meets
-# its flank toward 45 deg, 6 mm forward of the rear face (must sit on an edge,
-# not mid-land). Faces the camera in *Isometric, clear of the MHA-PD-24 bushing.
+# Sheet 3's balloon 28 walked to the sleeve's rear-face tip arc (part
+# (4.892, 3.024, 0)), drawn hard against the exploded MHA-PD-24 bushing, so
+# its arrow read as the bushing's and balloon 26 seemed to share a part
+# (machinist review of #2551's run 20261111T200045620Z, r1/r3). It lands
+# instead on an edge along the teeth: the corner where the 30-degree tooth's
+# tip land meets its flank toward 45 degrees (teeth centre on local +X every
+# 30 degrees; the spaces centre on TOOTH_SPACE_INSPECTION_PHASE_RAD), 6 mm
+# forward of the rear face. The sleeve is placed turned about Y, so the
+# sheet's *Isometric looks along local (1, 1, 1) and that corner faces the
+# eye; at 2:3 it draws about 3 mm down-left of the old point. (A point on
+# the tip land off a corner is on no edge: run 20261111T221813123Z.)
 FEED_SLEEVE_BALLOON_Z = 6.0
 if not 0.0 < FEED_SLEEVE_BALLOON_Z < feed_pinion.FACE_WIDTH:
     raise AssertionError("balloon 28 lands on the feed sleeve's teeth")
@@ -1242,9 +1380,14 @@ FEED_SLEEVE_BALLOON_POINT_MM = (
     round(_FEED_TIP_R * math.sin(_FEED_CORNER_ANGLE), 4),
     FEED_SLEEVE_BALLOON_Z,
 )
-# Drive collar anchor (#2831): front face outer circle at local -X, projecting
-# lower-right in *Isometric, clear of the flat pin (-Y), drive dowels (+-Y),
-# and knob wheel.
+# Sheet 3's balloon 37 walked to the collar's lowest point, where the
+# MHA-PD-VN-70 flat pin, drawn just below it, ends, so its arrow read as the
+# pin's beside balloon 39's (#2831, machinist review of #2822's run
+# 20261115T133410689Z). It lands instead on the front face's outer circle at
+# local -X: the collar is placed unrotated about its axis (its flat pin at
+# local -Y draws below it), so -X draws lower right of the axis in the
+# *Isometric (sheet right -0.707 x), on the face the camera sees and clear
+# of the pin, the drive dowels (+-Y) and the knob wheel drawn down-left.
 COLLAR_BALLOON_POINT_MM = (round(-collar.OD / 2.0, 4), 0.0, 0.0)
 _BALLOON_POINTS_MM = {
     "pd-transgear-disc-hub": HUB_BALLOON_POINT_MM,
@@ -1286,12 +1429,24 @@ def transgear_balloon_items(
     )
 
 
-# Off-centre attachments can produce crossing leaders after _spread_balloons
-# pushes crowded circles apart along the ring. Swapping crossing slots shortens
-# total leader length (triangle inequality), so repeated swaps terminate.
+# _spread_balloons rings a view's balloons in its attachments' angular order
+# about the view's centre, then pushes crowded circles apart along the ring.
+# An attachment far from that centre can leave its leader across a pushed
+# neighbour's: on farm run 20261002T180658288Z (swmaker000009, inner view at
+# 1:3, its nine circles 0.60 rad apart on a 27 mm ring) the arm-plate screw's
+# (item 17) leader from its attachment (233.3, 188.8) mm crossed the rear
+# bushing's (item 24) from (229.0, 180.8) mm at (233.2, 189.0). Swapping two
+# crossing leaders' slots uncrosses them and strictly shortens their total
+# length (the triangle inequality), so repeated swaps end; the cap only
+# bounds a wrong input.
 _UNCROSS_SWAPS_MAX = 64
-# Also swap leaders closer than 0.5 mm whenever swapping shortens them, avoiding
-# near-touch crossings that drift across the 0.1 mm audit tolerance on rebuild.
+# Farm run 20261023T222629630Z (swmaker000004): the inner view's knob-shaft
+# (item 36) attachment sat within the audit's 0.1 mm touch tolerance of the cup
+# pin's (item 40) leader when the ring was uncrossed, so no swap was made, and
+# after later rebuilds it crossed 0.115 mm past it. The green run of the same
+# recipe had swapped them. Leaders nearer than this are swapped too whenever
+# that shortens them (so they were effectively crossing); a swap still strictly
+# shortens the total, so the loop ends.
 _UNCROSS_CLEARANCE_M = 5e-4
 
 
@@ -1425,16 +1580,24 @@ SPARE_SHIM_INSTANCES = frozenset(
     f"pd-vn-transgear-cluster-shim-{index}"
     for index in range(cluster_fit.SHIM_COUNT_MODEL + 1, cluster_fit.SHIM_COUNT_MAX + 1)
 )
-# Chain loop stations count from the knob wheel (even = inner, odd = outer,
-# last = connecting link). Pick mid-run inner/outer links clear of the knob
-# wrap and connecting link (#1531).
+# The chain's loop stations count from the knob wheel (the builder's
+# _chain_station_point); station s is the link @<role>:s // 2 + 1, inner links
+# on even stations, and the connecting link closes the loop at the last. The
+# first inner and outer links sat in the knob wheel's wrap beside the
+# connecting link, under the bar's and wheel's edges, and their three leaders
+# met there (machinist review, #1531). One inner link midway along one run
+# between the wheels and one outer link midway along the other stand clear.
 CHAIN_INNER_BALLOON_STATION = 24
 CHAIN_OUTER_BALLOON_STATION = 51
 if CHAIN_INNER_BALLOON_STATION % 2 or not CHAIN_OUTER_BALLOON_STATION % 2:
     raise AssertionError("inner links take even loop stations, outer links odd")
-# Fixed visible body points for inner and connecting links: the ray-occlusion
-# probe varies across SolidWorks seats and can pick an occluded point behind the
-# transgear arm.
+# The inner and connecting links' anchors are frozen at the body extreme
+# points the walk proved drawn on rolling main (swmaker00000A, run
+# 20261024T091056564Z). The walk's ray probe is seat-dependent: on
+# swmaker000005 (run 20261024T124144759Z) the same 12 rays over 349 bodies hit
+# 98 times, not 138, so it took a covered connecting-link point under the
+# transgear arm, and balloon 43's leader crossed the bar to it. A point that
+# is drawn stays drawn on a seat that misses occluders.
 CHAIN_INNER_BALLOON_POINT_MM = (4.946, -0.867, 1.650)
 CONNECTING_LINK_BALLOON_POINT_MM = (-2.042, -1.262, -3.550)
 ASSEMBLED_BALLOON_ANCHORS = {
@@ -1450,22 +1613,48 @@ ASSEMBLED_BALLOON_ANCHORS = {
     ),
     "pd-transgear-removable": BalloonAnchor(instance=SPARE_INSTANCE),
 }
-# Sheet 4 guide-lock anchor: pd-guide-lock-1 (top plate) stays behind the bar
-# when exploded; pd-guide-lock-2 (bottom plate) hangs clear below the bar.
+# Sheet 4's exploded view balloons every family it shows. The builder places
+# each lock station's top plate (on the top guide), then its bottom plate
+# (on the bottom guide), so pd-guide-lock-1 is the first station's top plate:
+# exploded, it still stands behind the bar, and the default (lowest-named)
+# landing put balloon 8 on the bar's lower edge (machinist review of run
+# 20261024T082548908Z-cf4349b5). Every lock rises with the top guide, so the
+# bottom plate, pd-guide-lock-2, hangs free under the bar.
 PLATEN_GUIDE_LOCK_INSTANCE = "pd-guide-lock-2"
-# Top guide anchor (#2410): top edge on the platen-mating face (part frame:
-# x along rail, y = height, z = 0), mid-span between A4 and A5, clear of locks.
+# The top guide: with MHA-PD-27 the bottom rail (#2410), MHA-PD-11 has one
+# instance, pd-platen-guide-1. Its earlier default landing, on the bottom
+# rail's end behind the platen, put balloon 7 beside the bar's front clamp
+# screw, its leader through that head and onto balloon 4's arrowhead
+# (machinist review of the final-head run 20261101T135807943Z). It explodes
+# clear above the platen; its balloon lands on its top edge on the
+# platen-mating face (part frame: x along the rail, y = height, z = 0),
+# mid-span between the A4 and A5 screw stations and clear of both lock
+# stations' plates and screws.
 PLATEN_GUIDE_INSTANCE = "pd-platen-guide-1"
 PLATEN_GUIDE_BALLOON_POINT_MM = (110.0, platen_guide.GUIDE_HEIGHT, 0.0)
-# Paper and platen anchors: mid-span edges clear of the end clips and rack
-# (paper top edge at z = 0; platen front-face bottom edge at z = 0).
+# The paper and the platen: the default landings put balloon 10 on the
+# paper's corner where it meets a clip and the platen, and balloon 5 on the
+# platen's bottom corner beside balloon 6's arrow on the rack end (machinist
+# review of run 20261111T044441656Z). Each lands mid-span on an edge of its
+# own face, clear of the clips at the ends: the paper on its top edge (part
+# frame: x along the sheet, y = height, the sketch plane z = 0), the platen
+# on its front face's bottom edge (front face z = 0), each off the other's
+# span.
 PLATEN_PAPER_BALLOON_POINT_MM = (0.6 * RECORDING_PAPER_WIDTH_MM, RECORDING_PAPER_HEIGHT_MM, 0.0)
 PLATEN_BALLOON_POINT_MM = (0.4 * platen.PLATE_WIDTH, 0.0, 0.0)
-# Bottom guide, rack, and 3rd rack screw hang clear below the platen, spaced
-# across its width (0.30, 0.60, 0.70 from crank side; platen at 0.40) so bottom
-# leaders stay ordered: bottom guide top-front edge (y = height, z = 0, Ry180
-# pose) between counterbores 3-4; rack flat-top edge (y = 0, z = 0) between
-# taps 3-4; 3rd rack screw by body.
+# The bottom guide, the rack and the rack screws hang below the platen
+# (explode.PLATEN_STEPS), nothing in front of or above them, each ballooned
+# on drawn ink and spread along the platen's width so their leaders come in
+# from below in the order they stand, apart from the platen's (0.4 of its
+# width from its crank-side edge). The bottom guide on its top face's front
+# edge (part frame: x along the rail, y = height from the underside, front
+# face z = 0), mid-span between its 3rd and 4th rack-screw counterbores,
+# which its Ry180 pose puts 0.30 of the width from the crank-side edge. The
+# rack on its flat top's edge (part frame: x along the strip from its
+# crank-side end, flat top y = 0, z = 0 on a long face), mid-span between its
+# 3rd and 4th taps, 0.70 of the width along. Between them, the 3rd rack screw
+# (on the 3rd tap, 0.60 along) by its own body: its head and shank stand clear
+# above the guide.
 BOTTOM_GUIDE_BALLOON_POINT_MM = (
     (bottom_guide.SCREW_HOLE_X[2] + bottom_guide.SCREW_HOLE_X[3]) / 2.0,
     bottom_guide.GUIDE_HEIGHT,
@@ -1566,8 +1755,9 @@ def exploded_ring_shift(outline: Box, group: ExplodedGroup) -> tuple[float, floa
     semi_y = (outline[3] - outline[1]) / 2.0 + BALLOON_MARGIN
     circle = BALLOON_RING_REACH - BALLOON_MARGIN
     keep_x, keep_y = TITLE_BLOCK_KEEP_OUT
-    # Balloon circles overhang the title block starting at x = keep_x - circle; the
-    # ellipse is lowest there (or at its bottom vertex if centred over the block).
+    # A circle reaches over the block from centres at keep_x - circle on; the
+    # ellipse's lower edge rises away from its centre, so it is lowest there,
+    # or at its foot when the centre itself stands over the block.
     across = max(keep_x - circle - centre_x, 0.0) / semi_x
     lowest = centre_y - semi_y * math.sqrt(1.0 - across**2) if across < 1.0 else math.inf
     findings = []
@@ -1665,42 +1855,87 @@ _N = {
     for stem, number in BOM_PART_NUMBERS.items()
 }
 KNOB_TEETH = knob_shaft.TEETH
-# Gear names in step text (#3107): avoid bare 'PINION' and '15T' (conflicts
-# with Detail K tap label T). Use KNOB PINION (MHA-PD-08) and FEED PINION
-# (MHA-PD-10).
+# The knob shaft's gear named in words (rule 26): a coined "15T" read as
+# Detail K's tap label T (machinist review of 7d151d7f13, r1 and r3). The
+# MHA-PD-10 sleeve is the BOM's Feed Pinion Sleeve, so neither gear is a bare
+# PINION (#3107, Codjiflo P3 on 3e6318a026): the knob shaft's is the KNOB
+# PINION, or PINION after its MHA-PD-08 number; the sleeve's the FEED PINION.
 KNOB_PINION = "KNOB PINION"
 FEED_PINION = "FEED PINION"
-# Knob end float (#2425, owner ruling 2026-11-20): cup front faced to
-# journal stand-out minus END_FLOAT, bonded and screwed, checked on feelers.
+# The knob's end float, set at fit-up (#2425, owner ruling 2026-11-20): the
+# cup's front faced until its pilot depth is END_FLOAT less than the
+# journal's stand-out behind the MHA-PD-28 bush, then bonded and screwed on
+# the journal end; accepted on feelers at the setting's own band.
 KNOB_END_FLOAT_RANGE = (
     knob_shaft.END_FLOAT - knob_shaft.END_FLOAT_SET_TOL,
     knob_shaft.END_FLOAT + knob_shaft.END_FLOAT_SET_TOL,
 )
-# Knob cup bond (#2425, owner ruling 2026-11-20): removable LOCTITE 641,
-# 24 h cure at 22 °C (Henkel TDS) before turning, loading, or oiling.
+# Rule 23's bond bullet for the cup on the journal end (#2425, owner ruling
+# 2026-11-20: LOCTITE 641, the removable grade, as the screw lock): the knob
+# stack's sub-step that coats the journal, which the BOM sheet's consumables
+# lines cite, and the cure before the knob is first turned, loaded or oiled
+# (Henkel's LOCTITE 641 TDS states its strength at 24 h, 22 °C).
 KNOB_CUP_BOND_SUB_STEP = 9
 KNOB_CUP_BOND_CURE_H = 24
-# Pivot spacer bond (owner ruling 2026-11-24, fit audit Q6): LOCTITE 638,
-# 24 h cure before seating the screw and loading the spring.
+# Rule 23's bond bullet for the MHA-PD-20 spacer on the MHA-PD-VN-57
+# shoulder (owner ruling 2026-11-24, fit audit question 6; LOCTITE 638,
+# the grade pd_transgear_pivot_spacer_spec holds the gap to): the sub-step
+# that coats the spacer's bore, which the BOM sheet's consumables lines cite,
+# and the cure before the screw is seated (the spring then loads the bond).
 PIVOT_SPACER_BOND_SUB_STEP = 7
 PIVOT_SPACER_BOND_CURE_H = 24
-# MHA-PD-23 pin bond in arm (owner ruling 2026-11-24, fit audit Q4): LOCTITE 638
-# (matches pd_transgear_pin_spec.RETAINING_COMPOUND and spacer bond), 24 h cure.
+# The same grade bonds the MHA-PD-23 pin in the arm (the next bullet), so
+# the two cures and grades are pinned equal by test.
+# Rule 23's bond bullet for the MHA-PD-23 pin in the arm (owner ruling
+# 2026-11-24, fit audit question 4): the grade the pin's sheet names
+# (pd_transgear_pin_spec.RETAINING_COMPOUND, pinned by test), the sub-step
+# that coats the pin, and the cure before the cluster is fitted on it
+# (Henkel's LOCTITE 638 TDS states its strength at 24 h, 22 °C).
 PIN_BOND_COMPOUND = "LOCTITE 638"
 PIN_BOND_SUB_STEP = 1
 PIN_BOND_CURE_H = 24
-# Reducer backlash check (#2417): feelers do not fit 48DP flanks, so knob shaft
-# and disc are pressed lightly together and the disc is rocked against a dial
-# indicator tangent to the tooth tip in mesh. Pressing closes both running fits
-# by half their diametral clearances (knob_setting.PRESSED_CLOSURE_MM).
+# The reducer's backlash as an indicator reads it (#2417: a feeler leaf
+# cannot be laid between 48DP flanks). The knob shaft and the disc are
+# pressed lightly together, the shaft held and the disc rocked, with a test
+# indicator's stylus tangent on the flank, at its tip, of the disc tooth
+# next to the 15T.
 #
-# Ceiling: worst-case circular backlash at top of S-N set band closed by min
-# clearances, scaled to tip radius and rounded up to the .001 in dial grid
-# (outward rounding so parts accepted on their own sheets are not rejected).
-# Pin lean is excluded because S is indicated at disc height; smaller knob tilt
-# terms are uncharged (#2510). No numeric floor prints (owner ruling 2026-11-24,
-# audit part 2 C2: needle movement + no-tight-spot turn suffice); code still
-# verifies non-binding at TRIAL_LOWEST_CENTRE_MM (owner ruling 2026-11-24, C1).
+# What that reads (codjiflo P2 on 27438d7: the running clearances are in the
+# shake). Pressed together, the knob journal sits on the S side of the bush
+# bore and the sleeve on the N side of the pin, so neither gives way along
+# the rock and the mesh stands at the tightest centre the two running fits
+# allow: closer than the axes by half of both diametral clearances
+# (knob_setting.PRESSED_CLOSURE_MM). The tooth beside the mesh moves only as far as the
+# flanks let it, so the cluster's shift on the pin and the pin's own bending
+# are not read as shake.
+#
+# The ceiling is the loosest reading the charged terms can give: the
+# circular backlash at the top of the S to N set band at every printed corner
+# (paper_drive_mesh_check.reducer_mesh), closed by the smallest clearances,
+# moved to the tip by the tip radius over the pitch radius and
+# rounded outward onto the shop indicator's division, so that a build inside
+# those terms is never refused and a reading over it sends the fitter to
+# the remedy. It is the only check at assembly on the loose side of this
+# mesh, the side the contact ratio lives on. The pin's lean in its bore (S is held
+# square only within .001 over the arm, which the disc's height multiplies)
+# is not in the window: the located step indicates S on the shank at the
+# height the disc runs, so the setting is made where the mesh is (codjiflo
+# P2 on 176fad0). The smaller tilt terms at the knob
+# (paper_drive_geom.reducer_axis_tilt_maxima_rad) are not charged: #2510.
+# Outward rounding
+# departs from the package's inward windows (steps.inch_window) because this
+# reading is a cross-check of parts already accepted on their own sheets.
+# No floor prints: the disc shakes, which the needle moving shows, and the
+# no-tight-spot turn checks the same thing all round (owner ruling
+# 2026-11-24, audit part 2 question C2: "Yes." to THE DISC SHAKES (THE
+# NEEDLE MOVES), .008 MAX; it retires the half-division floor of the
+# delegated ruling of 2026-11-10, review finding #2960). What stays coded is
+# that the tightest mesh the fits allow does not bind: a positive shake at
+# the closest N may stand after the trial's move toward S, TRUE's error
+# included (owner ruling 2026-11-24, audit part 2 question C1;
+# knob_setting.TRIAL_LOWEST_CENTRE_MM, -.00069) closed by the largest
+# clearances; the spec picks that move so it does not. A tight spot at any
+# setting is still caught by the re-run trial.
 _REDUCER_CIRCULAR_BACKLASH_MM = (
     mesh_check.reducer_mesh(
         knob_setting.TRIAL_LOWEST_CENTRE_MM - knob_setting.PRESSED_CLOSURE_MM[1]
@@ -1710,8 +1945,10 @@ _REDUCER_CIRCULAR_BACKLASH_MM = (
     ).backlash_mm[1],
 )
 _DISC_TIP_RADII_MM = [profile.blank_radius_mm for profile in disc.manufactured_profiles()]
-# Uses a .001 in dial indicator (shop.toml gauges.dial-indicators); ~0.19 mm max
-# tip shake exceeds the 1 um lever indicator's 0.14 mm range (owner 2026-11-17).
+# Read on one of the shop's .001 in dial indicators (shop.toml
+# gauges.dial-indicators): the loosest mesh shakes about 0.19 mm at the tip,
+# past the 1 um lever indicator's 0.14 mm range (gauges.dti, owner
+# 2026-11-17). The ceiling prints on the .001 grid, rounded up.
 REDUCER_DIAL_STEP_MM = 0.001 * 25.4
 REDUCER_SHAKE_MIN_MM = (
     _REDUCER_CIRCULAR_BACKLASH_MM[0] * min(_DISC_TIP_RADII_MM) / (disc.PITCH_DIA / 2.0)
@@ -1726,9 +1963,11 @@ if not REDUCER_SHAKE_MIN_MM > 0.0:
 REDUCER_BACKLASH_DIAL_TEXT = (
     f"(THE NEEDLE MOVES), {steps.inch_max_text(REDUCER_SHAKE_MAX_MM, 3)}"
 )
-# Eight stations 45 deg apart sample disc runout within 92% (cos 22.5) of peak
-# and step the 15T by 1.25 turns (4 phases 90 deg apart, 71% of peak; unread
-# part of .001 eccentricity is under .0003 in).
+# The disc is read at stations round one turn: 45 degrees apart sample its
+# once-a-turn tooth-space runout within cos 22.5 (92 %) of its peak. Each
+# move turns the 15T 1.25 turns, so it is read at four phases 90 degrees
+# apart, within cos 45 (71 %) of its own peak: the unread part of its .001
+# eccentricity moves the backlash under .0003, less than a division.
 REDUCER_DIAL_STATIONS = 8
 
 
@@ -1752,19 +1991,28 @@ GUIDE_SCREWS = len(platen.GUIDE_HOLE_X) * len(platen.GUIDE_HOLE_Y)
 CLIP_SCREWS = len(platen.SOCKET_XY)
 # The rack screws, one in each of the feed rack's taps.
 RACK_SCREWS = PLATEN_QUANTITIES[explode.RACK_SCREW]
-# Guide tap row: 5 platen-screw taps (tapped to print on MHA-PD-11, owner
-# ruling 2026-11-08 (Pedro), #2144 item 2.3) alternate with 4 lock taps (2nd,
-# 4th, 6th, 8th from either end). Steps count them plainly since A1-A9 tags
-# live only on MHA-PD-11.
+# Each guide's row of taps along its length: the platen-screw taps, tapped to
+# MHA-PD-11's print on the top guide (owner ruling 2026-11-08 (Pedro), #2144
+# item 2.3: the screws float in MHA-PD-02's holes, so nothing is spotted
+# through the platen), alternate with the 4 lock taps, so the lock taps are
+# the 2nd, 4th, 6th and 8th from either end (build_pd_platen_guide HOLE_X and
+# SCREW_STATION_X; the test checks the order). MHA-PD-27 keeps the same
+# stations. The steps count them in plain words: the A1-A9 tags live only on
+# MHA-PD-11 (machinist review round 4, rule 22).
 GUIDE_TAPS_IN_ROW = 9
-# Bottom guide platen-screw taps are spotted through MHA-PD-02 after setting
-# rack crests (delegated ruling 2026-11-14 (Main), #2144/#2410, pending owner
-# confirmation), using the largest 64ths transfer punch that fits the holes.
+# The bottom guide's platen-screw taps follow the rack's crest set, so they
+# are spotted through MHA-PD-02's lower row (delegated ruling 2026-11-14
+# (Main), pending owner confirmation; owner review #2144, #2410; precedent
+# R9-9) with the largest 64ths transfer punch that enters its holes
+# (pd_platen_bottom_guide_spec books its float).
 GUIDE_SPOT_PUNCH = Fraction(bottom_guide.PLATEN_SPOT_PUNCH_64THS, 64)
 
 
-# Engaged-feed datum is the rack's -X cut end, named via sheet 1's front view
-# since machine axes are not shown on the drawing (#3106).
+# The engaged-feed window, measured from the rack's -X cut end. Machine X is
+# drawn on no sheet, so the end is named by a view: the crank stands on the
+# drive's -X side, at the right of sheet 1's front view (#3106, rule 26: the
+# earlier "CRANK-SIDE CUT END" was a private convention; machinist review
+# before that: "-X CUT END" could not be found on the part).
 RACK_FEED_END_TEXT = "THE RACK'S RIGHT END IN SHEET 1'S FRONT VIEW"
 
 
@@ -1795,10 +2043,17 @@ def sub_step(key: str, index: int) -> str:
     return f"{steps.step_number(key)}{SUB_STEP_LETTERS[index]}"
 
 
-# Extra parts and consumables noted on the BOM sheet: 4 spare rack screws for
-# transfer screws, 1 spare connecting link (#2429), 8 shop #4-40 transfer
-# screws for lock marking, LOCTITE 638 (pin, spacer, hand-slid plate dowel),
-# and LOCTITE 641 (knob cup, #2425), with cure times.
+# Rule 22 (machinist review r3, r5): the BOM sheet states what the steps use
+# up beyond the BOM rows: four more MHA-SH-VN-59, cut into the rack's transfer
+# screws, the spare sprocket's connecting link (#2429), and the #4-40
+# transfer screws, a bought shop tool, four in each guide's lock taps when
+# the locks are struck; and (rule 23, #2425) the retaining compounds, one
+# row group per grade naming every sub-step that uses it, with its cure:
+# LOCTITE 638 bonds the MHA-PD-23 pin and the pivot spacer and, in the
+# fitted step's bond sub-steps, a plate dowel that slides in by hand (a
+# latch dowel that slides in renews the arm, step 10; a collar dowel or pin,
+# the collar, step 22);
+# LOCTITE 641 bonds the knob cup.
 LOCK_TRANSFER_SCREWS = 4 * 2
 # The sub-step that coats a hand-slid plate dowel.
 PLATE_DOWEL_BOND_SUB_STEP = 8
@@ -1857,7 +2112,8 @@ TAP_0_80_DRILL_TEXT = (
 # are the columns; MHA-FR-01 carries the base deck).
 FRAME_COLUMN = str(_config.parts("fr-tube-frame")["number"])
 FRAME_BASE = str(_config.parts("fr-harmonic-base")["number"])
-# Drive-train crankshaft referenced by drawing number in chain fit-up.
+# The drive-train crankshaft the chain fit-up pulls forward (rule 4: named by
+# its drawing number; machinist review round 4).
 CRANKSHAFT = str(_config.parts("dt-crankshaft")["number"])
 
 
@@ -1890,15 +2146,19 @@ ARM_PLATE_SCREW_HOLE_TEXT = (
 ARM_PLATE_SPOT_DRILL_TEXT = (
     f"#1 (\u00d8{steps.inch_text(plate_geometry.SCREW_HOLE_DIA, 3)})"
 )
-# Pilot drill (#32 from 115-piece index) for the 1/8 locating dowels, leaving
-# stock for the .1240 press ream.
+# The located step's pilots: a #32 drill (owned 115-piece index) under the
+# .1240 press ream leaves stock for both reams (machinist review round 8: the
+# step named no size or place; 1/8 dowels, fit audit 2026-11-23).
 PLATE_DOWEL_PILOT_DIA_MM = 2.9464  # #32 (.116)
 if PLATE_DOWEL_PILOT_DIA_MM >= min(plate_locating_interface.PRESS_HOLE_LIMITS_MM) - 0.1:
     raise AssertionError("the dowel pilots must leave ream stock")
 PLATE_DOWEL_PILOT_TEXT = f"#32 (\u00d8{steps.inch_text(PLATE_DOWEL_PILOT_DIA_MM, 3)})"
-# MHA-PD-12 holes are struck through MHA-PD-11 taps; marks are checked to the
-# printed .XXX band minus .001 in transfer allowance so drilled holes stay in
-# tolerance (FoPdFab1 ruling, pending owner confirmation, #2144).
+# MHA-PD-12's holes are struck through the MHA-PD-11 taps with the lock placed
+# by hand; each mark is checked from the lock's edges to the hole locations'
+# printed .XXX band less the transfer's own .001 (the screw point and the
+# drill on its mark), so the drilled holes stay inside the band the lock's
+# walls are judged at (FoPdFab1's per-joint ruling; pending owner
+# confirmation, owner review #2144).
 GUIDE_LOCK_TRANSFER_MM = 0.0254
 GUIDE_LOCK_MARK_BAND_MM = max(
     abs(deviation)
@@ -1919,9 +2179,10 @@ def _mark_window(location_mm: float) -> str:
     )
 
 
-# --- shared setting-table and step values -----------------------------------
-# Lock gap feeler check (owner rulings 2026-11-24 and 2026-11-28, audit part 2
-# C4, option B: .013 leaf).
+# --- rule 22: the values the setting table and the steps share ---------------
+# Owner rulings 2026-11-24 and 2026-11-28 (option B: the .013 leaf), audit
+# part 2 question C4, his words for step 7; the
+# setting table's row reads the same two leaves in its narrow column.
 LOCK_GAP_CHECK = (
     f"A {steps.inch_text(platen_guide.LOCK_GAP_FIT[0], 3)} LEAF ENTERS AND A "
     f"{steps.inch_text(platen_guide.LOCK_GAP_FIT[1], 3)} LEAF DOES NOT"
@@ -1935,13 +2196,20 @@ KNOB_END_FLOAT_WINDOW = steps.inch_window(KNOB_END_FLOAT_RANGE, 3, " TO ")
 DISC_TIR_TEXT = steps.inch_text(
     steps.inch_floor_mm(disc.TOOTH_SPACE_RUNOUT_TIR_MM, 3), 3
 )
-# Disc runout is sampled across 12 evenly spaced tooth spaces matching
-# MHA-PD-06 (owner rulings 2026-11-20 and 2026-11-21 (Pedro), #2665).
+# The disc is centred on its O.D., cut on the same arbor as its teeth, and
+# its tooth-space runout is read in 12 spaces about evenly round it: any
+# evenly spaced sample catches a once-a-turn runout (owner rulings
+# 2026-11-20 and 2026-11-21 (Pedro), #2665). The sample is MHA-PD-06's own
+# control's, so the two sheets read the same spaces.
 DISC_TIR_SAMPLE_SPACES = disc.TOOTH_SPACE_SAMPLE_SPACES
 DISC_TIR_SAMPLE_STRIDES = disc.TOOTH_SPACE_SAMPLE_STRIDES
-# Step 18 dresses disc screw tips flush, accepted by straightedge on the disc
-# rear face (fit audit part 2, B3). The .008 in deep dressing allowance stays
-# unprinted to preserve >= 1.5D thread engagement (ENGAGEMENT_WORST).
+# Step 18 dresses the disc screw tips flush and the setting table accepts
+# them by a straightedge lying flat on the disc rear face (drawing-guidelines
+# rule 4: the trial on the mate, not a feeler reading; fit audit part 2, B3):
+# that is the cut window's shallow end, .000, so the sheet prints FLUSH.
+# The window's deep end (.008) is not printed and not widened: it is the
+# dressing allowance the disc tap's worst engagement charges, which holds
+# 1.5D by .001 (pd_transgear_disc_screw_spec.ENGAGEMENT_WORST).
 if disc_screw.TIP_BELOW_REAR_FACE[0] != 0.0:
     raise AssertionError("the disc screw window's shallow end is not flush")
 DISC_SCREW_TIP_TEXT = "FLUSH"
@@ -2012,8 +2280,10 @@ def _step_text(
     # to it (drawing-guidelines rule 4, form 2).
     bush_ream = steps.inch_text(knob_bush.BORE_DIA, 4)
     bush_made = f"{sub_step('pin-pressed', 9)}-{sub_step('pin-pressed', 14)}"
-    # Owner ruling 2026-11-24 (audit part 2 C4): no lock seat is milled; part
-    # tolerances hold the rail-minus-bar gap inside the feeler check.
+    # Owner ruling 2026-11-24, audit part 2 question C4: the gap is the
+    # rail's depth less the bar's, and the two sheets hold it inside the leaf
+    # check (build_pd_platen_guide asserts it), so no seat is milled; a lock
+    # that fails has a part off its sheet.
     after_lock_gaps = steps.SEQUENCE[steps.SEQUENCE.index("lock-gaps-checked") + 1]
     teeth = KNOB_PINION
     knob = sprocket_name(sprocket.KNOB_CONFIG)
@@ -2045,16 +2315,23 @@ def _step_text(
         math.ceil(cluster_fit.UNSHIMMED_FLOAT_RANGE[1] / 25.4 * 1000.0 - 1e-9) / 1000.0,
     )
     bare_gap = " TO ".join(steps.inch_text(limit * 25.4, 3) for limit in _bare_in)
-    # Remedies crossing permanent joints renew the freed parts (owner ruling
-    # 2026-11-08, pending confirmation, #2144; step 31E re-faces without renewal).
-    # Knob cup uses removable LOCTITE 641 (#2425); pivot screw is unlocked (owner
-    # ruling U-MHA-PD-VN-57-no-lock, #1194) and comes out with its bonded spacer.
+    # Remedies that run back through joints made permanent by then (9G-9K
+    # tapped disc) release and renew named parts. Owner ruling 2026-11-08
+    # (auto-selected after timeout), pending owner confirmation (#2144):
+    # renew, 31E's cluster re-faced without renewal. The knob cup's LOCTITE
+    # 641 bond is the removable grade and its screw comes out (#2425).
+    # The pivot screw is unlocked (owner ruling U-MHA-PD-VN-57-no-lock,
+    # #1194); it comes out with the spacer bonded on its shoulder, and a
+    # rebuild renews both.
     knob_stack_off = (
         f"REMOVE THE {n['pd-transgear-thumbnut']} THUMBNUT, {knob_short} AND "
         "COLLAR."
     )
-    # LOCTITE 641 releases at ~250 °C; keep heat off the oil-lubricated bush
-    # (#2425). Screw removal and hot pull-off are separate sub-steps.
+    # Each a pair of sub-steps, one action each (machinist review, #2417).
+    # The cured LOCTITE 641 lets go only hot (rule 23: about 250 °C); the bush
+    # runs in oil, so the heat is kept off it (codjiflo review, #2425).  The
+    # screw's removal is its own sub-step, and the strips at 30 and 35 cite
+    # the pair in step 24 (machinist review r10 of #2425: one action each).
     knob_cup_off = (
         f"UNSCREW THE {n['pd-vn-transgear-knob-cup-screw']} SCREW.",
         f"PULL THE {n['pd-transgear-knob-cup']} CUP OFF THE JOURNAL HOT, ABOUT "
@@ -2065,28 +2342,39 @@ def _step_text(
         f"{s('knob-stack-fitted', 17)}-{s('knob-stack-fitted', 18)}."
     )
     knob_shaft_out = f"DRAW THE {n['pd-transgear-knob-shaft']} SHAFT OUT FORWARD."
-    # Bonded spacer captures the arm on the shoulder, so the arm lifts off the bar
-    # with the screw (#3487).
+    # The bonded spacer holds the arm captive on the shoulder, so the arm
+    # comes off the bar with the screw, not off the screw (Codjiflo r2 on
+    # #3487).
     pivot_unscrewed = (
         f"UNSCREW THE {n['pd-vn-transgear-pivot-screw']} SCREW.",
         "LIFT IT OUT, THE ARM AND THE SPACER ON IT.",
     )
-    # Pivot reseat (16S-16V then 16M-16Q) is written once and cited from step 35;
-    # step 30's rebuild uses only 16S-16T.
+    # The pivot's reseat (16S-16V: unscrew, lift off, flush, clean; then
+    # 16M-16Q: reseat, re-check) is written once and done from 35 (the
+    # step-line budget); a repeat failure there rebuilds the arm as
+    # 30T-30X, whose step 17 carries the full renewal and inspection. 30's
+    # rebuild takes only 16S-16T.
     pivot_remedied = (
         f"{s('hanger-pivoted', 16)}-{s('hanger-pivoted', 19)} AND "
         f"{s('hanger-pivoted', 11)}-{s('hanger-pivoted', 14)}"
     )
-    # Hub key pin MHA-PD-VN-69 is pressed in along a chord over the sleeve flat
-    # (#2409); the flat runs out at the nose so hub and disc slide off as one.
+    # #2409: the hub is keyed to the sleeve's flat by its MHA-PD-VN-69 pin,
+    # pressed along a chord of the hub to its ream's stop before the hub is
+    # fitted, its side lying over the flat. The flat runs out at the nose, so
+    # a remedy slides hub and disc off and back on with the pin riding it;
+    # the pin stays in the hub, on any sleeve.
     hub_pin = n["pd-vn-transgear-hub-key-pin"]
     hub_slid_off = (
         f"SLIDE THE HUB AND DISC OFF THE {n['pd-transgear-feed-pinion']} NOSE AS ONE, "
         f"THE {hub_pin} PIN RIDING THE FLAT."
     )
-    # Feed sleeve renewal after cluster hang (#3106): slide collar off (bonded cup
-    # stays, #2425), strip cluster, renew sleeve, redrill oil hole, refit collar.
-    # Written once at hanger-meshed and cited from loaded-rack-geometry-checked.
+    # #3106: a feed sleeve found outside after the cluster is hung is renewed
+    # as the trial's remedy renews it, from the stripped cluster: the collar
+    # slid on at the knob stack comes off first, the hub's oil hole is
+    # drilled on into the new sleeve and the collar goes back on (the bonded
+    # cup stays, #2425). Written once at hanger-meshed and pointed to from
+    # loaded-rack-geometry-checked (the step-line budget), one action per
+    # sub-step (machinist reviews of 592b20079f and 061b70f50d).
     sleeve_renewed = (
         f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE COLLAR OFF.",
         f"FOR IT, STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
@@ -2114,10 +2402,17 @@ def _step_text(
             "IF IT SLIPS, SLACKEN ALL FOUR SCREWS AND REPEAT "
             f"{s('bar-clamped', 1)}-{s('bar-clamped', 3)}.",
         ),
-        # Bare purchased rack screwed to MHA-PD-27 underside (#2410, owner rulings
-        # 2026-11-13; holes struck from rack taps, delegated ruling 2026-11-14 (Main)).
-        # Transfer screws are finger-tight short of tap bottom (RV-03 tooth-root wall)
-        # with pliers grip left proud; points lie on the strip centreline.
+        # Owner rulings 2026-11-13 (#2410): the bare purchased strip, screwed
+        # by its flat top to MHA-PD-27's underside with stock RackScrews from
+        # the guide's top; the guide's four holes are struck from the strip's
+        # taps (delegated ruling 2026-11-14 (Main)), the strip's front face
+        # set behind the guide's front face against a rule.
+        # One action per sub-step (rule 22; machinist review r3, r5). The
+        # transfer screws keep a grip for the pliers (codjiflo P2 on 19ef870):
+        # run in by fingers short of the tap's end, never bottomed against
+        # the tooth-root wall (RV-03), and the strip pressed square on the
+        # four points, which lie on its centreline and so stay on the roll
+        # axis of any tilt.
         "rack-screwed": (
             # The BOM sheet's expendables note gives these spares' item.
             f"SCREW A SPARE {BOM_PART_NUMBERS[explode.RACK_SCREW]} BY FINGERS INTO "
@@ -2158,8 +2453,12 @@ def _step_text(
             f"CLAMP THE {n['pd-platen-guide']} TOP GUIDE TO THE {n['pd-platen']} "
             "PLATEN'S BACK, ENDS FLUSH WITH THE PLATEN ENDS, ON THE UPPER ROW OF "
             f"\u00d8{steps.inch_text(platen.GUIDE_HOLE_DIA, 3)} PLATEN HOLES.",
-            # Hold both rack ends level on the height-gauge test indicator at first set
-            # (delegated ruling 2026-11-26 (Main), #2144, fit audit part 2 B4).
+            # The first set also holds the two ends level, read on the test
+            # indicator the height gauge carries (the gauge's own scale reads
+            # only the .100 band); before, that was only 28P's rework
+            # (steps.LEVEL_RACK_CREST_DRIFT). Delegated ruling 2026-11-26
+            # (Main), no precedent; owner review #2144 (D48, fit audit part 2,
+            # B4).
             f"CLAMP THE {n['pd-platen-bottom-guide']} BOTTOM GUIDE, RACK ON, TO THE "
             "PLATEN BACK, ENDS FLUSH, THE RACK'S CRESTS "
             f"{steps.RACK_CREST_TEXT} BELOW THE PLATEN'S BOTTOM EDGE "
@@ -2185,7 +2484,8 @@ def _step_text(
             f"IF THE TOP GUIDE MOVES, MAKE A NEW {n['pd-platen-guide']} GUIDE AND "
             f"REPEAT {s('guides-screwed', 0)} AND {s('guides-screwed', 7)}-"
             f"{s('guides-screwed', 12)} FOR IT.",
-            # Combine moving the rack to a new bottom guide and repeating the set.
+            # One action and its repeat, as the top guide's (machinist review
+            # of 70917f0316: making the guide and moving the rack read as two).
             "IF THE BOTTOM GUIDE MOVES, MOVE THE RACK TO A NEW "
             f"{n['pd-platen-bottom-guide']} GUIDE PER STEP "
             f"{steps.step_number('rack-screwed')} AND REPEAT "
@@ -2230,13 +2530,15 @@ def _step_text(
             "PUSH EACH LOCK AT ITS MIDDLE AWAY FROM THE BAR UNTIL ITS HOLES BEAR "
             "ON THE SCREWS.",
             "TIGHTEN THE LOCK SCREWS.",
-            # Holding check matching the other screwed joints (2M, 3N, 4C).
+            # Machinist review r8 (PD-00 on 5be0be4): every screwed joint
+            # gets a holding check (2M, 3N, 4C), the locks too.
             "CHECK: PUSHED FIRMLY BY HAND, NO LOCK MOVES ON ITS GUIDE.",
             f"IF ONE MOVES, FIT NEW {n['pd-vn-guide-lock-screw']} SCREWS AND REPEAT "
             f"{s('guide-locks-set', 0)}-{s('guide-locks-set', 3)}.",
         ),
-        # Owner ruling 2026-11-24 (audit part 2 C4): no lock seat is milled; replace
-        # any guide or bar outside its sheet.
+        # A check, its pass exit, then the part found off its sheet (owner
+        # ruling 2026-11-24, audit part 2 question C4: "no seat is ever
+        # milled").
         "lock-gaps-checked": (
             "CHECK: WITH THE LOCK SCREWS TIGHT, BETWEEN EACH LOCK'S FRONT FACE AND "
             f"THE BAR'S BACK FACE, {LOCK_GAP_CHECK} {row_cite('lock-gap')}.",
@@ -2251,10 +2553,18 @@ def _step_text(
             "REPLACE A BAR FOUND OUTSIDE AND REPEAT FROM STEP "
             f"{steps.step_number('bar-clamped')}.",
         ),
-        # Arm latch-pin hole runs past full insertion to a drill point (#3124), so
-        # proud is set during press; permanent press (MHA-PD-18 RV-03), so
-        # over-pressed or hand-slid dowels remake arm and dowel (#3127; bond salvage
-        # applies only after DETAIL K jig-boring per owner ruling 2026-11-20, #2497).
+        # #3124: the arm's hole runs past the deepest insertion to a drill
+        # point, so the proud is set as the dowel goes in, not by a floor;
+        # the press is permanent (MHA-PD-18 RV-03), so an over-pressed dowel
+        # stays in the arm it costs, and both are remade (Codjiflo #3127).
+        # A dowel that slides into the .1240 ream by hand is a slip fit (rule
+        # 23): the hole is reamed with the set reamer and the dowel is its
+        # gauge, so its size is unknown and no bonded clearance can be
+        # printed for it, and the arm does not yet carry DETAIL K's
+        # jig-boring, the one place owner ruling 2026-11-20 (#2497) allows
+        # compound; arm and dowel are remade, as the arm's traveler rejects
+        # the arm when the dowel enters by hand (MHA-PD-18 note 3; Codjiflo
+        # r2 on #3486: the bond salvage had no valid ruling).
         "latch-pin-pressed": (
             f"PRESS THE {n['pd-vn-transgear-latch-pin']} DOWEL, CHAMFERED END FIRST, "
             f"INTO THE {n['pd-transgear-arm']} ARM'S REAMED HOLE, {pin_window} PROUD, "
@@ -2264,10 +2574,17 @@ def _step_text(
             f"{n['pd-vn-transgear-latch-pin']} DOWEL AND REPEAT FROM STEP "
             f"{steps.step_number('latch-pin-pressed')}.",
         ),
-        # MHA-PD-23 pin is a slip fit bonded into the arm with LOCTITE 638 (owner
-        # ruling 2026-11-24, fit audit Q4). MHA-PD-28 bush is pressed into the plate
-        # from face A and reamed through before arm-plate-located (#2425, owner ruling
-        # 2026-11-20), placed last so arm-only remedies do not touch a bushed plate.
+        # Owner ruling 2026-11-24, fit audit question 4: the one-diameter
+        # MHA-PD-23 pin is a slip fit bonded in the arm's reamed hole (rule
+        # 23's bond bullet: degrease, coat the pin, seat, keep the compound
+        # off the running shank and the rear bushing's seat on the arm's
+        # front face, cure clamped before anything loads it); nothing is
+        # pressed, so the press remedy is gone.  One action per sub-step.
+        # #2425 (owner ruling 2026-11-20): the MHA-PD-28 bush is pressed into
+        # the plate from face A to its shoulder and its bore reamed through
+        # after the press, before the plate is set on the arm, so the located
+        # step indicates the finished knob bore. Last in this step, so the
+        # arm-only remedies above it never meet a bushed plate.
         "pin-pressed": (
             f"DEGREASE THE {n['pd-transgear-pin']} PIN'S SHANK UNDER ITS HEAD AND THE "
             f"{n['pd-transgear-arm']} ARM'S REAMED HOLE.",
@@ -2277,7 +2594,9 @@ def _step_text(
             "SEATS ON THE ARM.",
             "WIPE ALL COMPOUND OFF THE SHANK IN FRONT OF THE ARM AND OFF THE ARM'S "
             "FRONT FACE.",
-            # Keep clamp, cure, pull, and clean as separate sub-steps.
+            # One action per sub-step (machinist review
+            # 20261124T013305458Z, rule 22): the clamp, the cure, the pull
+            # and the clean each stand alone.
             "CLAMP THE HEAD ON THE ARM'S REAR FACE.",
             f"LET THE BOND CURE {PIN_BOND_CURE_H} H BEFORE ANYTHING IS FITTED ON "
             "THE PIN.",
@@ -2289,13 +2608,16 @@ def _step_text(
             f"PRESS THE {bush} BUSH, STUB FIRST, INTO THE {n['pd-transgear-arm-plate']} "
             f"PLATE FROM ITS FRONT FACE (FACE A ON {n['pd-transgear-arm-plate']}) "
             "UNTIL ITS SHOULDER SEATS.",
-            # Bush is turned to the plate's measured hole, so a slip fit replaces only
-            # the bush (#2425).
+            # The bush is turned to the plate's measured hole, so a slip fit
+            # is an undersize bush, not a bad plate (codjiflo review, #2425).
+            # One action per sub-step, the face named by its view and the
+            # ream by its mate, fit and gauge (machinist review r10, #2425).
             f"IF IT SLIDES IN BY HAND, REPEAT {s('pin-pressed', 9)} WITH A NEW {bush} "
             "BUSH TURNED TO THE PLATE'S MEASURED HOLE.",
             f"CHECK: A {bush_seat_feeler} FEELER DOES NOT ENTER UNDER THE SHOULDER "
             f"{row_cite('bush-seated')}.",
-            # Re-press and re-check once before renewing plate and bush (#2425).
+            # A first failure is pressed home and checked again before the
+            # pair is renewed (codjiflo review round 2, #2425).
             f"IF IT ENTERS, PRESS AGAIN TO THE SHOULDER AND REPEAT {s('pin-pressed', 11)}.",
             f"IF IT STILL ENTERS, REPEAT FROM {s('pin-pressed', 9)} WITH A NEW "
             f"{n['pd-transgear-arm-plate']} PLATE AND {bush} BUSH.",
@@ -2303,9 +2625,14 @@ def _step_text(
             f"{n['pd-transgear-knob-shaft']} JOURNAL, WHICH IS TURNED TO IT "
             f"{row_cite('bush-reamed')}.",
         ),
-        # Trial-mesh the reducer on its real seats before doweling (#2417): clamp
-        # plate along its pivot-bore edge clear of the disc, and clamp arm to the mill
-        # table on parallels (clearing shaft rear end) so DRO zero stays fixed on S.
+        # #2417: the pin is already bonded (its shank, not its head, is S),
+        # and the reducer is meshed on its real seats while the plate is
+        # still clamped and undrilled; it is doweled only once it reads.
+        # The plate overlaps the arm past the disc's tips only along its edge
+        # nearest the pivot bore, so the clamps go there; the arm is clamped
+        # to the table so that fitting and lifting the trial stack cannot
+        # move the DRO's zero off S (codjiflo P2 on 27438d7), and the
+        # parallels leave the knob shaft's rear end free below the plate.
         "arm-plate-located": (
             f"CLAMP THE {n['pd-transgear-arm-plate']} PLATE ON THE "
             f"{n['pd-transgear-arm']} ARM'S REAR FACE WITH TOOLMAKER'S CLAMPS, "
@@ -2314,16 +2641,23 @@ def _step_text(
             "CLAMP THE ARM FRONT UP ON PARALLELS ON THE MILL TABLE, THE PIN HEAD, "
             f"THE PLATE AND ITS CLAMPS CLEAR, WITH ROOM UNDER THE {bush} BUSH FOR "
             f"THE {n['pd-transgear-knob-shaft']} SHAFT'S REAR END.",
-            # Sweep a snug gauge pin in the small pivot bore (#2432); TRUE sweep
-            # tolerance is in the setting table and reused by 12G, 12J, and 12R.
+            # #2432: a test indicator's contact cannot sweep the small pivot
+            # bore squarely, so it sweeps a snug gauge pin standing in it.
+            # TRUE's sweep is the setting table's row (rule 22); 12G, 12J and
+            # 12R read TRUE per this step.
             "WITH A TEST INDICATOR IN THE SPINDLE, INDICATE A SNUG GAUGE PIN IN "
             f"THE ARM'S PIVOT BORE AND THE {n['pd-transgear-pin']} PIN'S "
             "SHANK IN ITS PIN BORE S, AT THE HEIGHT THE DISC WILL RUN, TRUE ON ONE DRO "
             f"AXIS {row_cite('true-sweep')}.",
-            # Prints on DETAIL K's sheet (STEP_SHEETS), so local citations omit sheet.
+            # The whole step prints on DETAIL K's sheet (STEP_SHEETS), so its
+            # pointers to the view and to 12C name no sheet (machinist review
+            # of 061b70f50d: a sheet's steps citing their own sheet).
             "ZERO THE DRO ON S.",
             f"SET THE TABLE TO {KNOB_SETTING_VIEW_NAME}'S ALONG AND ACROSS FROM S.",
-            # Slacken clamps before tapping so every loop to 12F frees the plate first.
+            # The clamps are slackened here, so every return to 12F (12K's
+            # re-tap, the trial move, a part's retrial) frees the plate first;
+            # the slackening and the tap are one action each (machinist review
+            # of 1e7aa11fdf, rule 22).
             "SLACKEN THE CLAMPS.",
             f"TAP THE PLATE UNTIL KNOB BORE {KNOB_BORE_LETTER} READS TRUE PER "
             f"{s('arm-plate-located', 2)}.",
@@ -2331,7 +2665,9 @@ def _step_text(
             f"CHECK: RE-INDICATED, {bush} KNOB BORE "
             f"{KNOB_BORE_LETTER} IS STILL TRUE PER {s('arm-plate-located', 2)}.",
             f"IF NOT, REPEAT {s('arm-plate-located', 5)}-{s('arm-plate-located', 8)}.",
-            # Group trial stack fit-on and lift-off to fit the 24-letter budget (#2629).
+            # #2629 (machinist rule 22): the pass exit takes its own letter
+            # within the step's 24-letter budget, so the trial stack goes on
+            # in one sub-step, as the lift-off takes it off in one.
             f"TRIAL MESH: FIT THE {n['pd-transgear-rear-bushing']} BUSHING AND THE "
             f"{n['pd-transgear-feed-pinion']} SLEEVE, HUB AND DISC, {FEED_PINION} "
             "REARWARD, ON THE PIN.",
@@ -2342,18 +2678,37 @@ def _step_text(
             "SPOT.",
             reducer_dial_check("SHAFT"),
             "LIFT OFF THE SHAFT, THE RING, THE CLUSTER AND THE BUSHING.",
-            # Confirm neither bore shifted during the trial: S at DRO zero and N at the
-            # current table setting (DETAIL K or after a trial move, #3539).
+            # The trial counts only if nothing moved under it: S still at the
+            # DRO's zero and N still true at the table's setting, DETAIL K's
+            # or as the trial move left it (codjiflo r2 on #3539: read
+            # against DETAIL K alone, a moved plate failed here and undid the
+            # move). Both bores named (machinist review on 0a4408f590).
             f"CHECK: RE-INDICATED PER {s('arm-plate-located', 2)}, "
             "PIN BORE S READS TRUE AT THE DRO'S ZERO AND "
             f"KNOB BORE {KNOB_BORE_LETTER} AT THE TABLE'S SETTING.",
             f"IF NOT, REPEAT FROM {s('arm-plate-located', 2)}.",
-            # Owner ruling 2026-11-24 (audit part 2 C1): trial may move the table within
-            # limits (+0.002/-0.001 in of DETAIL K; whole DRO counts in
-            # pd_paper_drive_knob_setting_spec) before blaming parts. Mid-band aim
-            # leaves no away move, so tight/no-shake meshes go straight to inspection.
-            # Renew the arm only if all gears and running fits are in print; new disc,
-            # sleeve, or shaft retries from DETAIL K's nominal table setting (#3539).
+            # The trial may move the plate before a part is blamed: owner
+            # ruling 2026-11-24, audit part 2 question C1, "Yes, the trial
+            # may move the plate within those limits." (.001 away from S for
+            # a tight spot, .001 toward S if the shake reads over .008; never
+            # above +.002 nor below -.001 of DETAIL K). It retires the
+            # delegated ruling of 2026-11-10 that the plate is not moved to
+            # chase a reading. Each move is whole DRO counts on both axes,
+            # derived so N, indicated TRUE, stays inside the limits
+            # (pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM,
+            # TRIAL_MOVE_AWAY_MM): from the mid-band aim no away move is
+            # left, so a tight spot or no shake goes straight to the
+            # inspection. A mesh that still reads outside the window with N
+            # true is a part off its drawing: a gear or one of the two
+            # running fits the window charges; only when all are inside is
+            # the arm renewed (codjiflo P2 on 176fad0). The restart follows
+            # the part (codjiflo P2 on ab2fdaf): a new plate is set to DETAIL
+            # K again, a new disc or sleeve is centred again; one sub-step
+            # per part (machinist review on 36242bf: one action per step).
+            # A new disc, sleeve or shaft is tried with the table back at
+            # DETAIL K's setting, not at a move made for the part it replaces
+            # (codjiflo r2 on #3539), so each repeats from the table's
+            # setting (the tap sub-step slackens the clamps first).
             f"IF {s('arm-plate-located', 12)} AND {s('arm-plate-located', 13)} "
             f"PASSED, GO TO STEP {steps.step_number('arm-plate-fitted')}.",
             (
@@ -2362,8 +2717,8 @@ def _step_text(
                 f"SETTING, MOVE THE TABLE TOWARD S BY THE TRIAL MOVE "
                 f"{row_cite('trial-move')}, THEN FROM {s('arm-plate-located', 5)}."
                 if KNOB_TRIAL_AWAY_MOVE_TEXT is None
-                # 'No shake' fails the dial check low and moves away from S
-                # like a tight spot.
+                # With the C2 floor gone, "no shake" fails the dial check
+                # low and moves away from S, as a tight spot does.
                 else f"IF {s('arm-plate-located', 12)} OR {s('arm-plate-located', 13)} "
                 f"ALONE FAILED AT {KNOB_SETTING_VIEW_NAME}'S SETTING, MOVE THE TABLE "
                 f"BY THE TRIAL MOVE {row_cite('trial-move')}, AWAY FROM S FOR A TIGHT "
@@ -2376,8 +2731,12 @@ def _step_text(
             f"{bush} AND {n['pd-transgear-feed-pinion']} "
             "BORES TO THEIR SHEETS.",
         ),
-        # Part renewals for trial-mesh failures (owner ruling 2026-11-28, #3558);
-        # every branch returns to arm-plate-located or rebuilds cleanly.
+        # The renewal of a part the located step's inspection finds outside
+        # (machinist review of
+        # 061b70f50d, rule 22: the sleeve's renewal took one sub-step for
+        # three actions; owner ruling 2026-11-28, #3558). Every branch
+        # returns into the located step or rebuilds, so none reads on into
+        # the fitted step.
         "trial-mesh-parts-renewed": (
             # The bush is pressed for good, so a bore found outside renews it
             # with its plate, made again as before (#2425).
@@ -2390,7 +2749,8 @@ def _step_text(
             f"{s('disc-cluster-assembled', 2)}-{s('disc-taps-transferred', 17)} ON THE "
             f"SAME HUB, ITS {hub_pin} PIN RIDING THE FLAT, AND REPEAT FROM "
             f"{s('arm-plate-located', 4)}.",
-            # Slacken disc screws before re-centring the disc on the replacement sleeve.
+            # The disc is screwed to the hub by then, so it is slackened before
+            # it is centred again (codjiflo P3 on 593f4ee).
             f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE HUB AND "
             "DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS SLACKENED.",
             "FOR IT, REPEAT "
@@ -2426,16 +2786,25 @@ def _step_text(
             "FROM THE REAR, "
             f"{steps.inch_window(plate_locating_interface.PROUD_LIMITS_MM, 3, ' TO ')} "
             f"PROUD, CALIPER DEPTH ROD {detail_cite('arm-plate-fitted')}.",
-            # Arm already carries DETAIL K jig-boring, so a hand-slid locating dowel is
-            # bonded with LOCTITE 638 (owner ruling 2026-11-20 (Pedro), #2497; exception
-            # PD-00-press-salvage), re-checked after cure, and renewed via 15D if loose.
+            # The arm carries DETAIL K's jig-boring by now, so a dowel that
+            # slides in is bonded, not scrapped with the arm (owner ruling
+            # 2026-11-20 (Pedro), #2497; machinist exception
+            # PD-00-press-salvage). The scrap rule stays at the bush's press
+            # (11), the latch dowel's (10B), the hub pin's (8) and the
+            # collar's pins (22); the MHA-PD-23 pin and the MHA-PD-20 spacer
+            # are bonded slip fits. The bond is five sub-steps, one action
+            # each (machinist review of 1e7aa11fdf, rule 22: as DETAIL H's
+            # note it read as this step's text); the cured dowel is read
+            # again before the plate goes on, and a bond that fails renews the
+            # arm's set as 15D does.
             "IF A DOWEL SLIDES IN BY HAND, PULL IT.",
             "FOR IT, DEGREASE THE DOWEL AND ITS HOLE.",
             "FOR IT, COAT THE DOWEL, NOT THE HOLE, WITH LOCTITE 638.",
             f"FOR IT, AT ONCE PRESS THE DOWEL BACK TO {s('arm-plate-fitted', 5)}'S PROUD.",
             f"FOR IT, LET THE BOND CURE {PIN_BOND_CURE_H} H.",
-            # State the cure wait explicitly before 14P refits the plate (delegated
-            # ruling 2026-11-26 (Main), #2144/#3646).
+            # Delegated ruling 2026-11-26 (Main), no precedent; owner review
+            # #2144 (D54; #3646): the check names the cure it waits for,
+            # since 14P refits the plate straight after.
             f"CHECK, CURED {PIN_BOND_CURE_H} H: A BONDED DOWEL, PUSHED, STILL READS AS "
             f"{s('arm-plate-fitted', 5)}.",
             f"IF IT MOVES OR READS OUTSIDE, RENEW AS {s('arm-plate-screws-cut', 3)}.",
@@ -2452,7 +2821,8 @@ def _step_text(
             "TAP EACH HOLE #8-32 UNC THRU.",
             f"FIT THE {n['pd-transgear-arm-plate']} PLATE ON ITS DOWELS, "
             "MATCH MARKS TOGETHER.",
-            # Snug both screws, then tighten in turn.
+            # Snug, then tighten, as the bar's and the locks' screws are
+            # (machinist review 20261124T013305458Z, rule 22).
             f"FIT {TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-screw']} "
             f"{n['pd-vn-transgear-arm-plate-screw']} SCREWS IN THE ARM'S THROUGH "
             "TAPS, BOTH SNUG.",
@@ -2462,16 +2832,24 @@ def _step_text(
             "IF IT SHAKES OR SHOWS DAYLIGHT, CLEAN AND DEBURR THE FACES AND "
             f"DOWELS AND REPEAT {s('arm-plate-fitted', 19)}-{s('arm-plate-fitted', 22)}.",
         ),
-        # Doweled mesh re-check opens this step to fit arm-plate-fitted's budget.
+        # The doweled set's re-read opens the screws' step: the bond's
+        # sub-steps took the fitted step's last letters (machinist review of
+        # 1e7aa11fdf, rule 22).
         "arm-plate-screws-cut": (
-            # Re-check the doweled set before irreversible bonds or hook drilling; uncut
-            # plate screws clear the disc
+            # The doweled plate is read before the pivot spacer is bonded, the cup
+            # bonded or the hook drilled, so a setting the dowels lost
+            # costs only the arm's own parts. The uncut plate screws stand
+            # under the disc with room to spare
             # (test_the_trial_stack_goes_together_at_the_located_step).
+            # Machinist review r9 (rule 22): one action, the clamp set-up the
+            # repeat's condition.
             f"REPEAT {s('arm-plate-located', 10)}-{s('arm-plate-located', 11)} WITH "
             "THE ARM CLAMPED FRONT UP ON THE SAME PARALLELS ON THE MILL TABLE.",
             f"CHECK: AS {s('arm-plate-located', 12)} AND {s('arm-plate-located', 13)}, "
             "A DIAL INDICATOR ON A MAGNETIC BASE.",
-            # Clean drilling chips and re-check once before scrapping the doweled set.
+            # A chip from the drilling just done reads as a tight spot or an
+            # off reading, so the doweled set is cleaned and read once more
+            # before it is scrapped (codjiflo P2 on ab2fdaf, as 28A/28B).
             "IF A CHECK FAILS, CLEAN THE TEETH AND SEATS AND REPEAT "
             f"{s('arm-plate-screws-cut', 0)}-{s('arm-plate-screws-cut', 1)}.",
             # Failing again after the clean, the dowels have not held.
@@ -2487,46 +2865,77 @@ def _step_text(
             "CUT EACH TIP FLUSH TO "
             f"{steps.inch_text(joints.PLATE_SCREW_CUT_PROUD_MAX, 3)} PROUD OF THE "
             f"ARM {row_cite('plate-screw-tips')}.",
-            # Title-block edge break applies (fit audit part 2, B2): worst thread
-            # engagement stays 1.91D (> 1.5D, transgear_hanger_joints).
+            # The title block's edge break governs (drawing-guidelines rule 2;
+            # fit audit part 2, B2): the arm tap's own exit break already
+            # costs more thread than any title-block break of the cut end, so
+            # the worst engagement is the same 1.91D either way, over rule
+            # 18's 1.5D (transgear_hanger_joints).
             "BREAK THE CUT EDGE.",
             "REFIT THE SAME SCREWS IN THE SAME HOLES, TIGHT.",
-            # Keep check and remedy in separate sub-steps.
+            # A check and its remedy are separate steps (rule 22; r10).
             "CHECK: ROCKED BY HAND, THE PLATE HAS NO SHAKE AND NO DAYLIGHT.",
             f"IF IT SHAKES OR SHOWS DAYLIGHT, DO {s('arm-plate-fitted', 23)} AND "
             f"REPEAT {s('arm-plate-screws-cut', 9)}.",
-            # Face pivot screw tip bare before spacer bonding makes it captive (#2430);
-            # seats identically bare because the spacer is flush with the shoulder end.
+            # #2430: the pivot screw's tip is faced on the bare screw, before
+            # the spring, the arm and the bonded spacer make it captive; it
+            # seats the same bare as finished (the spacer stands flush with
+            # the shoulder's end, both on the bar's back face). It is this
+            # step's last cut tip so step 16 keeps a letter for lifting the
+            # dry-trial spacer off (Codjiflo r1 on #3487).
             f"FACE THE {n['pd-vn-transgear-pivot-screw']} SCREW'S TIP UNTIL, SEATED "
             f"BARE IN THE {n['pd-support-bar']} BAR'S TAP, IT STANDS "
             f"{steps.inch_window(pivot_screw.TIP_RECESS, 3, ' TO ')} BELOW THE BAR'S "
             f"FRONT FACE, CALIPER DEPTH ROD {row_cite('pivot-tip')}.",
         ),
-        # Spacer is bonded to the shoulder with LOCTITE 638 (owner ruling 2026-11-24,
-        # fit audit Q6), cured clamped on a flat plate so its face matches the
-        # shoulder end; screw is unlocked (owner ruling U-MHA-PD-VN-57-no-lock, #1194).
+        # The spacer is bonded on the shoulder (LOCTITE 638; owner ruling
+        # 2026-11-24, fit audit question 6), its front face and the
+        # shoulder's end clamped down on one flat plate while it cures, so
+        # its faces' tilt is fixed in the bar; the MHA-PD-VN-63 spring holds
+        # the arm on it. The
+        # screw's tip is faced below the bar's front face, where the platen
+        # slides; the screw is unlocked, held by its shoulder seated on the
+        # bar's back face (owner ruling U-MHA-PD-VN-57-no-lock, #1194). The
+        # spot-face floor sets the spring room (transgear_hanger_joints).
         "hanger-pivoted": (
             f"FIT THE {n['pd-vn-transgear-pivot-spring']} SPRING ON ITS SHOULDER, FROM "
             "THE REAR.",
-            # Paste wax (named in full for the tool scan, #3487) keeps LOCTITE out of
-            # the arm bore and bearing face.
+            # Paste wax keeps the compound out of the running fit and off the
+            # face the arm bears on (rule 23); named in full so the package's
+            # tool scan lists it (Codjiflo r1 on #3487). The coat and the fit
+            # are one action each (machinist review of 1e7aa11fdf, rule 22).
             "COAT THE ARM'S BORE AND FRONT FACE WITH PASTE WAX.",
             "FIT THE ARM ON THE SHOULDER FROM THE REAR.",
-            # Dry trial verifies combined screw shoulder-end and spacer squareness
-            # (PIVOT_SHOULDER_END_SQUARENESS_ALLOWED, #3487). Plate uses polyethylene
-            # film (not wax) because the shoulder end is the unlocked screw's only seat.
+            # The dry trial is what holds one bought screw's shoulder end
+            # inside the squareness the drilled pivot bore tolerates
+            # (pd_transgear_arm_geometry.PIVOT_SHOULDER_END_SQUARENESS_ALLOWED):
+            # no catalogue row states it. It is also the acceptance of the
+            # spacer's bore-to-face squareness, which the MHA-PD-20 sheet
+            # holds only at the angular row: a spacer whose front face will
+            # not lie on the plate with the shoulder's end cannot cure in
+            # the plane the hanger tilt stack assumes (Codjiflo r1 on
+            # #3487). The plate is covered with polyethylene film, which the
+            # compound does not bond to, not waxed: the shoulder's end is
+            # the unlocked screw's only seat and takes no wax.
             f"CHECK, DRY: THE {n['pd-transgear-pivot-spacer']} SPACER, AS MADE, ON "
             "THE SHOULDER, SCREW HELD DOWN ON A FLAT PLATE COVERED WITH "
             f"POLYETHYLENE FILM, WHOSE HOLE CLEARS THE {pivot_screw.THREAD} THREAD, "
             f"NOT THE \u00d8{steps.inch_text(pivot_screw.SHOULDER_DIA, 4)} SHOULDER: "
             "THE SPACER SHOWS NO DAYLIGHT ON THE PLATE AND THE ARM SWINGS FREELY.",
-            # Lift spacer off by hand after dry trial; a failure renews both screw and
-            # spacer (trial cannot isolate which is out of square, #3558).
+            # The spacer comes off by hand whatever the trial showed: a pass
+            # takes it to the bond, a failure to the step's one renewal, then
+            # the inspection (Codjiflo r1 on #3487). The trial cannot tell a
+            # spacer face out of square from the screw's shoulder end, so the
+            # renewal takes both; nothing is bonded yet, so no press (#3558).
             "LIFT THE SPACER OFF THE SHOULDER.",
             f"IF {s('hanger-pivoted', 3)} FAILED, GO TO STEP "
             f"{steps.step_number('hanger-pivot-renewed')}.",
-            # Coat spacer bore (not shoulder) so assembly pushes excess compound forward
-            # away from the arm to be wiped clean; cure before seating screw.
+            # One action per sub-step (machinist review
+            # 20261124T013305458Z, rule 22): coat, push on, wipe and clamp
+            # each stand alone, and the cure is the wait before the screw is
+            # seated (the arm is first oiled only in the remedy after it).
+            # The bore is coated, not the shoulder: the shoulder's end
+            # entering the bore drives the compound toward the spacer's
+            # front face, away from the arm, where it is wiped.
             "DEGREASE THE SPACER'S BORE AND THE SHOULDER BELOW THE ARM.",
             "COAT THE SPACER'S BORE WITH LOCTITE 638, NOT THE SHOULDER.",
             "PUSH THE SPACER ON THE SHOULDER UNTIL ITS FRONT FACE IS FLUSH WITH "
@@ -2537,27 +2946,45 @@ def _step_text(
             f"WHEN THE BOND HAS CURED {PIVOT_SPACER_BOND_CURE_H} H, SEAT THE SCREW, "
             f"ITS SHOULDER TIGHT ON THE BAR'S BACK FACE ({PIVOT_VIEW_REF}).",
             "CHECK: NO DAYLIGHT BETWEEN THE SPACER AND THE BAR'S BACK FACE.",
-            # Hand-torque check confirms shoulder preload (unlocked screw's retention).
+            # The seat's preload is the joint's only retention (Codjiflo P2
+            # on 93879abc87): a hand-torque acceptance that locks nothing.
             "CHECK: A HEX KEY BY HAND DOES NOT LOOSEN THE SCREW.",
             "CHECK: RAISED AND RELEASED, THE ARM FALLS FREELY.",
             "IF ALL THREE CHECKS PASS, GO TO STEP "
             f"{steps.step_number('disc-screws-cut')}.",
-            # Arm is captive between screw head and bonded spacer; remove screw first.
+            # The arm is captured on the shoulder between the head and the
+            # bonded spacer, so the remedy takes the screw out first
+            # (Codjiflo P3 on 93879abc87).
             pivot_unscrewed[0],
             pivot_unscrewed[1],
             "FLUSH OIL INTO THE ARM'S BORE, WORKING THE ARM ON THE SHOULDER.",
             "CLEAN AND DEBURR THE SPACER END, BAR BACK FACE AND TAP MOUTH.",
-            # One clean-and-reseat retry (#3107); a second failure leaves screw and arm
-            # off for the renewal step below.
+            # #3107 (Codjiflo P3 on 3e6318a026, P2s on f92995b8e6): the
+            # renewal runs once; a second failure sends the bar and the arm
+            # to their sheets and closes every outcome, one action a step
+            # (machinist review of 17c29c2192, rule 22).  One repeat of the
+            # reseat, its checks, their skip and the strip: checks that now
+            # pass leave the step there, and checks that fail again leave
+            # the screw out and the arm off for the renewal, the next step.
             f"REPEAT {s('hanger-pivoted', 11)}-{s('hanger-pivoted', 17)} ONCE.",
         ),
-        # Pivot renewal (owner ruling 2026-11-28, #3558); every branch rebuilds.
+        # The pivot's renewal, its own step: the press-off and the repeat are
+        # one action each (machinist review of 061b70f50d, rule 22; owner
+        # ruling 2026-11-28, #3558). Every branch rebuilds, so none reads on.
         "hanger-pivot-renewed": (
-            # Free captive arm by pressing the screw out of any bonded spacer on the
-            # arbor press (LOCTITE 638 shears at ~199 N, SPACER_BOND_SHEAR_N; avoids
-            # heat near arm bonds; delegated ruling 2026-11-24 (Main), D10/Q7a option
-            # B, #2144). Dry trial failures skip the press (#3558). Screw head sits in
-            # the press plate slot.
+            # The arm is captive between the screw's head and the spacer
+            # bonded on its shoulder: the renewal frees it on the owned arbor
+            # press, the screw pushed out of the spacer (the LOCTITE 638 bond
+            # shears at about 199 N, transgear_hanger_joints
+            # .SPACER_BOND_SHEAR_N) with no heat near the arm's other bonds;
+            # screw and spacer are renewed anyway (delegated ruling 2026-11-24
+            # (Main), D10: owner question Q7a, option B; no precedent, #2144).
+            # The dry trial's failure jumps here too, its spacer already
+            # lifted off by hand: the press is for a bonded one alone
+            # (Codjiflo r1 on #3569; #3558). The screw's head, proud
+            # of the arm's rear face, goes down in a slot of the press's
+            # rotating plate (Central Machinery 59766 manual: the plate's
+            # width settings).
             "IF NOT YET RENEWED, PRESS ANY BONDED SPACER OFF THE SCREW ON THE "
             "ARBOR PRESS, ARM REAR FACE DOWN.",
             f"IF NOT YET RENEWED, REPEAT FROM {s('arm-plate-screws-cut', 11)} WITH A NEW "
@@ -2566,7 +2993,9 @@ def _step_text(
             f"IF ALREADY RENEWED, INSPECT THE {n['pd-support-bar']} BAR'S "
             f"TAP AND BACK FACE AND THE {n['pd-transgear-arm']} ARM'S BORE "
             "TO THEIR SHEETS.",
-            # A new bar rebuilds the whole paper drive, renewing an out-of-spec arm too.
+            # Codjiflo r2 on e8b4e199aa: a new bar renews everything built on
+            # it, so its route is the whole paper drive (Main's ruling), and
+            # an arm found outside with it is renewed in that rebuild.
             f"FOR A BAR FOUND OUTSIDE, MAKE A NEW {n['pd-support-bar']} BAR AND "
             f"REBUILD FROM STEP {steps.step_number('bar-clamped')}, WITH "
             f"{s('hanger-pivot-renewed', 4)}'S PARTS IF THE ARM IS ALSO OUTSIDE.",
@@ -2593,9 +3022,17 @@ def _step_text(
             "CHECK: TURNED EACH WAY, THE HUB DRIVES THE SLEEVE BY THE PIN.",
         ),
         "disc-taps-transferred": (
-            # Stub mandrel turned in place (#2418) avoids a fragile Ø1/8 mandrel
-            # between centres and runs true to the spindle; keep chucked through
-            # re-check. Sleeve rear face bears on shoulder, tailstock in front bore.
+            # #2418: not a Ø1/8 mandrel between centres, a precision tool of
+            # its own whose ends are no bigger than the smallest centre drill's
+            # body. A stub turned in the chuck to the bore runs true to the
+            # spindle by construction, is fitted to the actual bore and needs
+            # no drawing. The sleeve, not the slender stub, takes the truing
+            # taps: its rear face sits on the stub's faced shoulder and the
+            # tailstock centre holds its front bore mouth. The stub stays
+            # chucked until the re-check, or a re-chucked stub's own runout
+            # enters the reading.
+            # Machinist review r9 (cca037c3d, rule 22): turning the stub and
+            # mounting the cluster on it are separate sub-steps.
             "TURN A STUB MANDREL IN PLACE IN THE LATHE CHUCK TO A SLIDING FIT IN "
             f"THE {n['pd-transgear-feed-pinion']} BORE, WITH A FACED SHOULDER.",
             f"MOUNT THE {n['pd-transgear-feed-pinion']} SLEEVE, HUB AND DISC ON THE "
@@ -2628,13 +3065,17 @@ def _step_text(
             f"\u00d8{steps.inch_text(disc.TOOTH_SPACE_GAUGE_PIN_DIA_MM, 3)} GAUGE PIN "
             f"IN {DISC_TIR_SAMPLE_SPACES} SPACES, EVERY {DISC_TIR_SAMPLE_STRIDES[0]}TH "
             f"OR {DISC_TIR_SAMPLE_STRIDES[1]}TH, READS {tir} TIR MAX.",
-            # Re-centre using the gauge-pin tooth-space readings from the check above.
+            # The O.D. already read true, so the disc is set by the gauge
+            # pin's readings (machinist review 20261124T035641048Z: "the
+            # pins" named nothing the builder had met).
             "IF NOT, SLACKEN THE SCREWS.",
             f"TAP THE DISC CENTRAL BY {s('disc-taps-transferred', 12)}'S GAUGE-PIN READINGS "
             f"AND REPEAT {s('disc-taps-transferred', 9)} AND "
             f"{s('disc-taps-transferred', 12)}.",
-            # Bench acceptance for disc-hub shear clamp (joint_retention
-            # 'pd-paper-drive/disc-screws', exception PD-00-disc-hub-shear-clamp).
+            # Rule 23 bench acceptance for the disc screws: they carry the
+            # drive torque as shear on the flange's bolt circle
+            # (joint_retention 'pd-paper-drive/disc-screws', STATIC_CLAMP;
+            # machinist review round 6, accept PD-00-disc-hub-shear-clamp).
             "CHECK: WITH THE SLEEVE HELD, FIRM HAND TORQUE AT THE DISC RIM DOES "
             "NOT TURN THE DISC ON THE HUB.",
             f"IF IT TURNS, FIT NEW {n[explode.DISC_SCREW]}, REPEAT "
@@ -2670,10 +3111,19 @@ def _step_text(
             f"READ THE GAP BETWEEN THE {n['pd-transgear-front-bushing']} BUSHING AND "
             f"THE {n['pd-vn-transgear-retaining-ring']} RING WITH FEELERS "
             f"(WITH NO SHIMS IT READS {bare_gap}).",
-            # Shims sit under the rear bushing, so the stack comes off to adjust them.
-            # Bare stack is never below UNSHIMMED_FLOAT_RANGE, so an under reading
-            # always has a shim to remove. Bare range and shim thickness print inline
-            # to show that 0..SHIM_COUNT_RANGE[1] shims cover every stack.
+            # Machinist review rounds 8-10: the shims sit under the rear
+            # bushing, so the stack comes off to change them, either way, and
+            # goes back on to re-read. The bare stack is never under the
+            # window (transgear_cluster_fit.UNSHIMMED_FLOAT_RANGE), so an
+            # under gap is an overshoot: one shim comes off. The shims are
+            # sized to bring the gap to the window's middle. The check is the
+            # reading alone and the next sub-step names what it passes on
+            # (machinist review of fanout/integration 8fb7fb46f7: a bare-stack
+            # remark between them left "IF IT DOES" pointing at either). The
+            # bare gap's range and the shim's thickness print with the reading
+            # and the remedy, so the sheet shows that none to the most shims
+            # cover every stack and an under reading always has a shim to take
+            # off (review of the DETAIL E rename: the loop could stall).
             f"CHECK: THE GAP READS {CLUSTER_FLOAT_VIEW_NAME} (SHEET {float_sheet}).",
             f"IF THE GAP READS {CLUSTER_FLOAT_VIEW_NAME}, GO TO STEP "
             f"{steps.step_number('disc-cluster-shimmed') + 1}.",
@@ -2695,16 +3145,37 @@ def _step_text(
             f"{n['pd-vn-transgear-knob-drive-pin']} DOWELS INTO THE "
             f"{n['pd-transgear-drive-collar']} COLLAR TO A STOP, {drive_window} "
             f"PROUD OF ITS FRONT {detail_cite('collar-pins-pressed')}.",
-            # Collar pin holes are reamed to the bought dowels (MHA-PD-22 N-01/N-02),
-            # so a hand-slid dowel renews the collar (#3485). Drive-pin offsets are REF
-            # on MHA-PD-22, accepted by this 3-wheel drop trial (owner ruling
-            # 2026-11-24, fit audit Q8); a binding wheel is renewed. Every collar
-            # renewal runs through the last five sub-steps to refit or renew MHA-PD-08
-            # core and D-flat to the new collar's bore and flat pin (#3485).
+            # The collar's pin holes are reamed to the bought dowels, which
+            # are their gauges and print no band, so a dowel or pin that
+            # slides in by hand is in a hole of unknown size: no bonded
+            # clearance can be printed for it (rule 23), and the looseness
+            # is what the reams exist to prevent (MHA-PD-22's necessity
+            # register, N-01 and N-02).  The collar is renewed, rule 23's
+            # press remedy (Codjiflo P2 on #3485: the bond salvage printed
+            # no clearance).  The drive-pin offsets are REF targets on
+            # MHA-PD-22 (MHA-PD-09 keeps its printed band): their acceptance
+            # is this trial of the three wheels (owner ruling 2026-11-24, fit
+            # audit question 8, applied to MHA-PD-22 only).
+            # No easing drill is printed; a wheel that binds is renewed.
+            # A new collar has a fresh #11 bore and a fresh pin crest, and
+            # MHA-PD-08's core and D-flat were made to the old ones, so every
+            # collar renewal (here, the pilot's and the rear face's) runs
+            # through this step's last five sub-steps: the new collar is
+            # tried on the shaft, a shaft that binds is cut to it and one
+            # that shakes is renewed to it (Codjiflo P2 on #3485: the
+            # remedies broke the made-to-fit pair).  One action each.
             "IF A DOWEL SLIDES IN BY HAND, RENEW THE COLLAR PER "
             f"{s('collar-pins-pressed', 7)}-{s('collar-pins-pressed', 11)}.",
-            # Flat pin is pressed on the collar's own traveler so MHA-PD-08's D-flat can
-            # be milled to it before arm-plate-located (#3485); verify the joint here.
+            # The flat pin is pressed on the collar's own traveler, so the
+            # collar arrives with it and MHA-PD-08's D-flat, milled to that
+            # pin (its note 2), is finished before the shaft is first used
+            # at the arm-plate-located step (Codjiflo P2 on #3485: the flat
+            # needed a pin pressed at this later step).  So no step here
+            # presses it: this one says how the pin got there, for the first
+            # collar and for every renewed one, which 20's renewal block
+            # sends back through it (machinist review of 1fcdca8ca6: the
+            # balloon and BOM row had no step that made or cited the joint),
+            # and checks the joint (rule 23: a bench acceptance).
             f"CHECK: THE {n['pd-vn-transgear-collar-flat-pin']} PIN, PRESSED IN AS "
             f"EVERY {n['pd-transgear-drive-collar']} COLLAR IS MADE, STANDS ON THE "
             "BOTTOM OF ITS REAR BLIND HOLE AND DOES NOT MOVE BY HAND; "
@@ -2735,10 +3206,14 @@ def _step_text(
             "IF FACED BELOW THE WINDOW, RENEW THE COLLAR PER "
             f"{s('collar-pins-pressed', 7)}-{s('collar-pins-pressed', 11)}.",
         ),
-        # Knob end float (#2425, owner ruling 2026-11-20): read journal stand-out
-        # with shaft rearward, face cup front to pilot depth = stand-out - END_FLOAT,
-        # bond with LOCTITE 641 (on journal, not blind pilot, clear of bush), seat
-        # screw, and cure before loading.
+        # #2425 (owner ruling 2026-11-20): the end float is set at fit-up. The
+        # shaft stands rearward (pinion on the ring, ring on the bush's hub
+        # face), the journal's stand-out behind the bush is read, and the
+        # cup's front faced until its pilot depth is END_FLOAT less; the
+        # pilot is then bonded on the journal end with LOCTITE 641 and the
+        # MHA-PD-VN-71 screw seated on the axis (rule 23: the grade, degrease,
+        # the compound on the journal, not the blind pilot, kept off the bush
+        # bore the journal runs in, set at once, and the cure before load).
         "knob-stack-fitted": (
             f"PASS THE {n['pd-transgear-knob-shaft']} SHAFT THROUGH THE LOOSE "
             f"{n['pd-transgear-knob-thrust-ring']} RING INTO THE {bush} BUSH'S BORE "
@@ -2752,9 +3227,14 @@ def _step_text(
             f"{s('knob-stack-fitted', 2)}'S STAND-OUT {row_cite('cup-set')}.",
             "IF THE PILOT ENDS SHALLOWER, MAKE A NEW CUP AND REPEAT "
             f"{s('knob-stack-fitted', 3)}.",
-            # Dry trial catches a mis-faced cup before bonding (delegated ruling
-            # 2026-11-26 (Main), #2144, fit audit part 2 B6). Window stays .006 to .010
-            # (#2425, 2026-11-20): under-gap re-faces, over-gap renews the cup.
+            # A dry trial before the bond, as the pivot spacer's (step 16),
+            # catches a mis-faced cup before the LOCTITE goes on rather than
+            # after the cure and a hot pull-off. Delegated ruling 2026-11-26
+            # (Main), no precedent; owner review #2144 (D48, fit audit part 2,
+            # B6). The window stays .006 TO .010 (owner-accepted .008 ±.002,
+            # #2425, 2026-11-20). Faced too little the gap reads under and the
+            # cup is faced again; faced too far, over, and the cup is renewed,
+            # so the loop ends; each pass ends with the cup and screw off.
             f"CHECK, DRY: THE CUP'S PILOT ON THE JOURNAL END, THE "
             f"{n['pd-vn-transgear-knob-cup-screw']} SCREW SEATED, SHAFT REARWARD AS "
             f"{s('knob-stack-fitted', 1)}: THE GAP BETWEEN THE CUP'S FRONT AND THE "
@@ -2811,10 +3291,17 @@ def _step_text(
             "CHECK: THE HOOK BASE SEATS FLAT ON THE BAR.",
             "IF IT ROCKS, DEBURR THE TAP MOUTHS AND THE BASE.",
         ),
-        # Owner direction 2026-11-11 (#2416): set feed mesh by feel (fully engaged,
-        # no bind), easing down at any tight spot until teeth just turn free; no-skip
-        # check verifies engagement before drilling the hook. Design proof stays in
-        # paper_drive_rack_setup / steps.FEED_LOOSEST_MESH.
+        # Owner direction 2026-11-11 (#2416): the feed mesh only has to run
+        # without binding, keep its teeth engaged and feed the paper steadily;
+        # its backlash is not a function. So, as on the original, the arm is
+        # swung up until the teeth are fully engaged without binding and set
+        # there by feel, with no gauge, and accepted on function; a tight spot
+        # is cleared by easing the arm off at it. The band stays the builder's
+        # design proof (paper_drive_rack_setup); what a feel set leaves is
+        # steps.FEED_LOOSEST_MESH's. The ease stops where the teeth just turn
+        # free at the tight spot, which keeps the set at that spot's bind; the
+        # no-skip check before the hook is drilled only guards against the
+        # mesh coming loose (codjiflo P2 on 2f5bac993, P3 on da9bf7c5e).
         "hanger-meshed": (
             f"SWING THE ARM UP UNTIL THE {n['pd-transgear-feed-pinion']} TEETH ARE "
             f"FULLY ENGAGED IN THE {n['pd-feed-rack']} RACK WITHOUT BINDING.",
@@ -2838,9 +3325,11 @@ def _step_text(
             "IF IT SKIPPED, REPLACE ANY PART FOUND OUTSIDE, REPEAT FROM "
             f"{s('hanger-meshed', 0)}.",
         ),
-        # Match-drill hook pin hole at the set mesh, then refit with the hole's lower
-        # edge bearing on the pin so unclamping the arm cannot open the mesh
-        # (rack_setup.LATCH_SLACK_ALONG).
+        # The hook's pin hole is match-drilled from the pin at that mesh,
+        # then the hook is refitted with the hole's lower edge on
+        # the pin before its screws are tightened, so the unclamped arm has no
+        # room to fall and open the mesh (rack_setup.LATCH_SLACK_ALONG; Codex P1 on
+        # b2eb9a0e1).
         "hook-pin-hole-match-drilled": (
             f"HOLDING THAT MESH, MARK THE {n['pd-vn-transgear-latch-pin']} PIN'S "
             f"AXIS ON THE {n['pd-latch-hook']} HOOK'S STRAIGHT RUN WHERE THE PIN'S "
@@ -2870,14 +3359,22 @@ def _step_text(
             "CHECK: ARM, HOOK AND PLATEN STAY SEATED.",
             "CHECK: KNOB HELD, THE PLATEN SHAKES ALONG THE RACK AT BOTH ENDS AND "
             "THE MIDDLE OF THE FEED.",
-            # Pass exit first; any rack or guide rework shifts the rack relative to the
-            # match-drilled latch, so reset the bottom guide level and re-mesh on a new
-            # hook (bounded by steps.FEED_WORST_CASE_MESH).
+            # Codjiflo P2s on 6abe1aa7f and aa3c6786c: any rework of the rack
+            # or guides moves the rack against the match-drilled latch, so the
+            # mesh is set again by feel on a new hook. The bottom guide is set
+            # again per the first set, crests level (its screws float in the
+            # platen's holes); with every part inside its sheet the loop ends
+            # by steps.FEED_WORST_CASE_MESH's gate. The platen
+            # comes off for the rework as the retired faced-seat rework of step
+            # 7 took it (codjiflo P3 on 6c847adb0).
+            # Machinist review r8 (59eb13ee2): a pass exit first, so a builder
+            # whose checks all passed does not read on into the rework.
             "IF EVERY CHECK PASSES, GO TO STEP "
             f"{steps.step_number('fitup-pose-set')}.",
             f"IF A CHECK FAILS, INSPECT THE {n['pd-transgear-feed-pinion']} TEETH "
             f"AND THE {n['pd-feed-rack']} RACK TO THEIR SHEETS.",
-            # Inspection sub-step precedes the hand-push check.
+            # The inspection's own sub-step comes first, so the check needs no
+            # "after" (the step-line budget, machinist review of 592b20079f).
             "CHECK: PUSHED FIRMLY BY HAND ALONG AND ACROSS, THE RACK DOES NOT MOVE "
             "ON ITS GUIDE NOR THE GUIDES ON THE PLATEN.",
             f"AFTER CHECKING, UNSCREW AND REMOVE THE {n['pd-latch-hook']} HOOK.",
@@ -2888,7 +3385,9 @@ def _step_text(
             f"{steps.step_number('guides-screwed')} OR {s('hanger-meshed', 10)}.",
             f"IF NONE WAS FOUND, SLACKEN THE {n['pd-platen-bottom-guide']} BOTTOM "
             "GUIDE'S SCREWS.",
-            # Repeat initial crest levelling (delegated ruling 2026-11-26, #2144).
+            # The first set's levelling is repeated with it (delegated ruling
+            # 2026-11-26 (Main), no precedent; owner review #2144; D48, fit
+            # audit part 2, B4).
             f"SET THE GUIDE AGAIN PER {s('guides-screwed', 1)} {row_cite('crest-level')}.",
             "WITH THE GUIDE SET AGAIN, TIGHTEN ITS SCREWS.",
             f"REFIT PER {s('platen-hung', 9)}-{s('guide-locks-set', 3)}.",
@@ -2907,22 +3406,42 @@ def _step_text(
             f"SLIDE THE COLLAR BACK AGAINST THE {teeth}.",
             f"FIT THE {knob}, HELD BACK ON ITS SEAT.",
             f"FIT THE {n['pd-transgear-thumbnut']} THUMBNUT FINGER-TIGHT.",
-            # No tooth-centring setting (delegated ruling 2026-11-26 (Main), #2144, B5):
-            # full-turn checks plus 8-station dial check cover all tooth phases.
+            # No tooth-centring setting (delegated ruling 2026-11-26 (Main),
+            # no precedent; owner review #2144; D48, fit audit part 2, B5).
+            # Nothing reads the disc's phase: the two checks below cover every
+            # phase in one turn, and 12P's eight places 45 deg apart (18.75
+            # teeth) read four.
             "CHECK: TURNED BY THE COLLAR, THE KNOB RUNS WITH NO TIGHT SPOT.",
             "CHECK: THE KNOB HAS SHAKE AT EVERY TOOTH.",
-            # Final on-machine reducer dial check (#2417), citing trial wording (#3106).
+            # The final confirmation reads the doweled reducer as the trial
+            # (arm-plate-located) and the doweled re-read (arm-plate-fitted)
+            # did, now on the machine (#2417), held by the knob; it points
+            # to the trial's full wording (the step-line budget, #3106).
             f"CHECK: KNOB PRESSED LIGHTLY TOWARD THE DISC AND HELD, THE DISC "
             f"SHAKES {REDUCER_BACKLASH_DIAL_TEXT} AS {s('arm-plate-located', 13)} "
             f"{row_cite('reducer-shake')}.",
         ),
-        # On-machine mesh remedies: clean/check plate seat first, then branch by
-        # fault period (delegated ruling 2026-11-10, #2144, pending owner
-        # confirmation): disc turn -> renew disc; knob turn / loose plate -> pull cup
-        # (renews cup + screw, #2425, owner ruling 2026-11-08) and refit plate or
-        # renew shaft; all-round -> arm rebuild reusing cluster (delegated ruling
-        # 2026-11-07 (Main), #2144). Pass exits and branch guards prevent fall-through
-        # (#2629).
+        # The mesh was proven before the dowels and re-read on them before
+        # anything irreversible, so what usually fails here is the plate's
+        # seat (its screws were refitted at the cut) or a tooth fouled or
+        # damaged since: those are tried first and cost a clean, a knob
+        # stack or a disc (delegated ruling 2026-11-10 (PR #2494 takeover
+        # agent), no precedent; owner review #2144; pending owner
+        # confirmation). A fault that is the same all round
+        # is in the arm's setting, and still takes the whole-transgear
+        # rebuild (delegated ruling 2026-11-07 (Main), no precedent; owner
+        # review #2144; pending owner confirmation), now from the latch
+        # pin with the cluster reused. Taking the knob cup off renews the cup,
+        # faced to its shaft's stand-out, and its screw (#2425; the owner
+        # ruling 2026-11-08 renewing what a release frees, pending owner
+        # confirmation, #2144); the pivot screw comes out with its pressed
+        # spacer and both are renewed. One action per sub-step
+        # (machinist review, #2417): the turn only finds the fault's period;
+        # each remedy branch names it.
+        # #2629 (machinist rule 22): a pass exit before the branch and again
+        # after its clean-and-repeat, and each fault branch's sub-steps carry
+        # its condition, so a builder whose checks pass, or whose fault is
+        # another branch's, never reads on into a plain command.
         "fitup-mesh-remedied": (
             f"IF EVERY {s('fitup-pose-set', 6)}-{s('fitup-pose-set', 8)} CHECK "
             f"PASSES, GO TO STEP {steps.step_number('collar-rear-faced-to-fit')}.",
@@ -2938,7 +3457,10 @@ def _step_text(
             f"({s('disc-cluster-hung', 4)} BACK TO {s('disc-cluster-hung', 1)}), "
             "KEEPING ITS SHIMS.",
             f"FOR A DISC TOOTH, {hub_slid_off}",
-            # A replacement disc has its own thickness; fit and dress new disc screws.
+            # A new disc's thickness is its own, so the old screws' cut tips
+            # no longer sit in their window under its rear face: new screws,
+            # cut again (codjiflo P2 on 27438d7). The repeats and the return
+            # are one action each (machinist review of 061b70f50d, rule 22).
             f"FOR A DISC TOOTH, REPEAT {s('disc-cluster-assembled', 2)}-"
             f"{s('disc-taps-transferred', 17)} WITH A NEW "
             f"{n['pd-rack-pinion']} DISC AND NEW {n[explode.DISC_SCREW]} "
@@ -3008,7 +3530,8 @@ def _step_text(
             f"IF IT BINDS OR SHAKES, {knob_shaft_out}",
             f"IF IT BINDS OR SHAKES, DO {s('collar-pins-pressed', 9)}-"
             f"{s('collar-pins-pressed', 10)}.",
-            # State cup and screw renewal before repeating back to knob-stack-fitted.
+            # The cup's renewal is the repeat's condition, read before the
+            # repeat reaches it (machinist review of 061b70f50d, rule 22).
             "IF THE CUP CAME OFF, TAKE A NEW "
             f"{n['pd-transgear-knob-cup']} CUP AND "
             f"{n['pd-vn-transgear-knob-cup-screw']} SCREW FOR STEP "
@@ -3035,7 +3558,7 @@ def _step_text(
             "MINOR.",
         ),
         "collar-disc-air-inspected": (
-            # Separate lock removal and platen lift-off, matching 28K-28L.
+            # One action each, as 28K-28L (machinist review of 1e7aa11fdf).
             "WITH THE ARM LATCHED, REMOVE THE LOCKS.",
             "WITH THE LOCKS REMOVED, LIFT THE PLATEN OFF THE BAR.",
             "PUSH THE DISC AND COLLAR TOWARD EACH OTHER AND TURN THE DISC ONE "
@@ -3043,8 +3566,13 @@ def _step_text(
             f"CHECK: A {steps.COLLAR_DISC_AIR_TEXT.split()[0]} FEELER ENTERS "
             "BETWEEN THE COLLAR AND THE DISC ALL ROUND THE OVERLAP (CLEARANCE "
             f"{steps.COLLAR_DISC_AIR_TEXT}, {row_cite('collar-disc-air')[1:-1]}).",
-            # Pass exit skips re-face (#2629); on failure, measure thickest entering
-            # feeler before stripping so re-face takes off (min clearance - reading).
+            # The feeler check above only passes or fails, so the shortfall the
+            # re-face takes out is read here, before the stack comes off: the
+            # true air is at least this reading, so facing the step by the
+            # minimum less the reading leaves at least the minimum (integration
+            # review, run 20261109T062834910Z).
+            # #2629 (machinist rule 22): a pass exit to the platen's refit, so
+            # the re-face branch after it needs no carried condition.
             f"IF {s('collar-disc-air-inspected', 3)} PASSES, SKIP "
             f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 16)}.",
             "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0).",
@@ -3053,12 +3581,18 @@ def _step_text(
             f"{s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
             f"SLIDE THE HUB AND DISC OFF THE {n['pd-transgear-feed-pinion']} NOSE "
             f"AS ONE, THEIR SCREWS LEFT IN, THE {hub_pin} PIN RIDING THE FLAT.",
-            # Re-facing the MHA-PD-10 step face recovers collar-disc air from any
-            # source (step face Q1 C, hub spigot perp .001 per owner ruling 2026-11-08
-            # #2144 3.2, or arm pin bore S perp .001 per #2144 4.1) without disturbing
-            # disc screws. Drive the sleeve from its rear face on the stub shoulder
-            # using tailstock centre pressure (#2418; Ø1/8 mandrel friction cannot
-            # drive a steel cut and a collet on the Ø.313 boss faces the wrong way).
+            # The feeler check carries every feeler-accepted collar-air source:
+            # the MHA-PD-10 step face (Q1 C), the MHA-PD-17 spigot end ⊥ .001
+            # (owner ruling 2026-11-08 (Pedro), #2144 item 3.2) and the
+            # MHA-PD-18 pin bore S ⊥ Ø.001 A, its projected axis zone (owner
+            # ruling 2026-11-08 (Pedro), #2144 item 4.1). Setting the step
+            # back recovers the air whichever face or axis closed it; the
+            # spigot end is never re-faced, as that would take the disc off
+            # its screws.
+            # #2418: the sleeve is driven by its rear face on the stub's
+            # shoulder, pushed there by the tailstock centre in the bore mouth;
+            # a Ø1/8 mandrel's friction alone cannot drive a cut on steel, and
+            # a collet on the Ø.313 boss would face the step toward the collet.
             f"MOUNT THE {n['pd-transgear-feed-pinion']} SLEEVE ON A STUB MANDREL AS "
             f"{s('disc-taps-transferred', 0)}-{s('disc-taps-transferred', 1)}, ITS "
             "REAR FACE HELD ON THE MANDREL'S "
@@ -3079,7 +3613,8 @@ def _step_text(
             f"{steps.step_number('collar-shoulder-seated')}.",
             f"REPEAT {s('collar-disc-air-inspected', 2)}-"
             f"{s('collar-disc-air-inspected', 3)}.",
-            # Loop back to re-measure remaining shortfall if air is still short (#3107).
+            # #3107 (Codjiflo P3 on 3e6318a026): each re-face takes the read
+            # shortfall, so a still-short air is read and re-faced again.
             f"IF {s('collar-disc-air-inspected', 3)} STILL FAILS, REPEAT FROM "
             f"{s('collar-disc-air-inspected', 5)}.",
             f"REFIT THE PLATEN PER {s('platen-hung', 9)}-{s('guide-locks-set', 3)}.",
@@ -3107,10 +3642,13 @@ def _step_text(
             "CHECK: COLLAR TO DISC CLEARANCE "
             f"{steps.COLLAR_DISC_AIR_TEXT}, AS "
             f"{s('collar-disc-air-inspected', 3)}.",
-            # Pass exit followed by guarded per-check remedies (#2629).
+            # #2629 (machinist rule 22): a pass exit, then each failure's
+            # follow-on sub-steps carry its check.
             "IF EVERY CHECK PASSES, GO TO STEP "
             f"{steps.step_number('chain-closed')}.",
-            # Strip thumbnut, knob, and collar before refacing collar or pulling cup.
+            # A collar refaced at step 31 comes off with the thumbnut and the
+            # knob first, and every step it sets is then redone (machinist
+            # review of ab77adcbac).
             f"IF {s('fitup-accepted', 0)} OR {s('fitup-accepted', 1)} FAILS, "
             f"{knob_stack_off}",
             f"FOR {s('fitup-accepted', 0)}, REPEAT STEPS "
@@ -3139,9 +3677,12 @@ def _step_text(
             f"{steps.step_number('collar-disc-air-inspected')}.",
         ),
         "chain-closed": (
-            # Owner ruling 2026-11-20 (Pedro), #2429, option A: keep 66-pitch droop and
-            # state loop cut length (spare 18T loop is on BOM_CHAIN_ORDER_NOTE). Include
-            # BOM item numbers since both link rows share one Part Number.
+            # Owner ruling 2026-11-20 (Pedro), #2429, option A: the 66-pitch
+            # droop stays; the sheet says how the loop is cut. The spare
+            # 18-tooth sprocket's loop is the BOM sheet's (BOM_CHAIN_ORDER_NOTE),
+            # whose order length the cut is taken from. The two link rows share
+            # one Number, so the items name them. Cut, loop and join are one
+            # action each (machinist review of 592b20079f).
             f"CUT {chain.LINK_COUNT - 1} PITCHES "
             f"({CHAIN_QUANTITIES['sh-vn-chain-link--InnerLink']} INNER, ITEM "
             f"{SHARED_NUMBER_ITEMS['sh-vn-chain-link--InnerLink']}, AND "
@@ -3160,7 +3701,7 @@ def _step_text(
             "CHECK: THE CHAIN SEATS ON EVERY TOOTH OF BOTH WHEELS WITHOUT "
             "CLIMBING OR A TIGHT SPOT.",
             "CHECK: THE SLACK RUN TOUCHES NOTHING.",
-            # Pass exit skips the chain re-fit remedy (#2629).
+            # #2629 (machinist rule 22): a pass exit past the remedy.
             f"IF BOTH CHECKS PASS, SKIP {s('chain-run-accepted', 4)}-"
             f"{s('chain-run-accepted', 7)}.",
             f"OPEN THE {n['pd-vn-chain-connecting-link']} LINK.",
@@ -3168,7 +3709,9 @@ def _step_text(
             knob_stack_off,
             f"REPEAT STEPS {steps.step_number('collar-rear-faced-to-fit')}-"
             f"{steps.step_number('chain-run-accepted')}.",
-            # Shipping state: latched in mesh (delegated ruling 2026-11-07, #2144).
+            # As shipped: latched, the feed in mesh (delegated ruling
+            # 2026-11-07 (Main), no precedent; owner review #2144; pending
+            # owner confirmation).
             "LEAVE THE ARM LATCHED FOR SHIPPING.",
             f"CHECK: THE {n['pd-vn-transgear-latch-pin']} PIN IS THROUGH THE "
             f"{n['pd-latch-hook']} HOOK.",
@@ -3177,10 +3720,13 @@ def _step_text(
     }
 
 
-# Setting table (SETTING_TABLE_SHEET): all measurable settings and checks not
-# shown as a single model dimension on SETTING DETAILS (feeler/indicator/gauge
-# readings, struck marks, flush-cut windows, engaged feed, and cross-assembly
-# or internal depths). Values match the steps.
+# The setting table (SETTING_TABLE_SHEET): every measurable setting or
+# acceptance the steps print that is not a single model dimension on a
+# setting detail: feeler, indicator and gauge readings, struck marks, cut
+# windows from a flush or zero floor, the engaged feed's travel, and the
+# settings measured from parts this model does not carry (the MHA-FR-01 deck)
+# or hides inside a part (the pivot screw's tip in the bar's tap, the knob
+# cup's pilot depth).  Cells are the steps' own values.
 SETTING_TABLE_TITLE = (
     "SETTING TABLE: SETTINGS AND CHECKS NOT DIMENSIONED ON DETAILS F, H, J, L "
     f"(SHEET {SHEET_NAMES.index(SETTING_DETAIL_SHEET) + 1})"
@@ -3237,7 +3783,8 @@ def setting_table_rows(
             "DIAL INDICATOR, "
             f"\u00d8{steps.inch_text(disc.TOOTH_SPACE_GAUGE_PIN_DIA_MM, 3)} PIN",
         ),
-        # Step-11 bush acceptances have no dedicated detail view (#2425).
+        # The bush's two step-11 acceptances are on no view (machinist
+        # review r13, #2425, two runs).
         "bush-seated": (
             s("pin-pressed", 11),
             f"{n['pd-transgear-knob-bush']} SHOULDER ON THE "
@@ -3251,8 +3798,10 @@ def setting_table_rows(
             "TURNS FREE, NO SHAKE",
             f"{n['pd-transgear-knob-shaft']} JOURNAL",
         ),
-        # Cite 12C alone (12G, 12J, and 12R reference 12C) to keep the setting table
-        # within SETTING_TABLE_RIGHT_LIMIT (checked in format_step_notes).
+        # The located step's TRUE (12C), which 12G, 12J and 12R read per
+        # 12C: the step column cites 12C alone, as those steps do, because
+        # the table stands 2 mm inside its width limit and a four-step cell
+        # would push it 12 mm past (format_step_notes).
         "true-sweep": (
             s("arm-plate-located", 2),
             f"PIVOT-BORE GAUGE PIN, {n['pd-transgear-pin']} SHANK S, KNOB BORE "
@@ -3267,8 +3816,10 @@ def setting_table_rows(
             f"THE NEEDLE MOVES, {steps.inch_max_text(REDUCER_SHAKE_MAX_MM, 3)}",
             f"DIAL INDICATOR, {REDUCER_DIAL_STATIONS} PLACES",
         ),
-        # Trial table move in DRO counts (owner ruling 2026-11-24, audit part 2 C1;
-        # necessity N-17); cites DETAIL K's sheet for S, ALONG, and ACROSS.
+        # The located step's one move of the table (owner ruling 2026-11-24,
+        # audit part 2 question C1), whole DRO counts derived in
+        # pd_paper_drive_knob_setting_spec; S, ALONG and ACROSS are DETAIL
+        # K's, so the row points to its sheet (rule 22).  Necessity N-17.
         "trial-move": (
             s("arm-plate-located", 18),
             (
@@ -3316,8 +3867,8 @@ def setting_table_rows(
             engaged_feed_window(operating_domain),
             "STEEL RULE",
         ),
-        # Checked at initial set and 28P rework (fit audit part 2, B4); kept in place
-        # so later row numbers stay stable.
+        # Checked at the first set and again in 28P's rework (fit audit part
+        # 2, B4); the row stays where it was so the rows after it keep theirs.
         "crest-level": (
             f"{s('guides-screwed', 1)}, {s('loaded-rack-geometry-checked', 13)}",
             "RACK CRESTS, ONE END AGAINST THE OTHER",
@@ -3399,9 +3950,9 @@ class StepSlot:
 
 
 _TITLE_BLOCK_TOP = DRAWING_TEMPLATES[SPEC.layout].title_block_top_m
-# Step columns in reading order. Sheet 4's column sits left of the platen
-# exploded view; DETAIL E sits under sheet 6's left column, DETAIL K under
-# sheet 7's right.
+# The step columns in reading order. Sheet 4's one column stands left of the
+# platen exploded view, its caption one line under the steps; DETAIL E fills
+# sheet 6's left column below its steps and DETAIL K sheet 7's right column.
 STEP_SLOTS: tuple[StepSlot, ...] = (
     StepSlot("PLATEN AND SUPPORT", PLATEN_NOTE_XY, _TITLE_BLOCK_TOP + 2 * STEP_LINE_PITCH),
     StepSlot("ASSEMBLY AND FIT-UP", FITUP_NOTE_XY[0], FITUP_NOTE_LIMITS[0][1]),
@@ -3597,7 +4148,8 @@ _SPARE_CONFIGS = [
 ]
 if len(_SPARE_CONFIGS) != 1:
     raise AssertionError("sheet 1 names one crank, one knob and one spare sprocket")
-# Sheet 1 feed reference using plain tooth-count names instead of config codes.
+# Sheet 1's feed reference, the sprockets by plain name (machinist review
+# round 8, rule 26: the configuration codes read as undefined).
 PAPER_FEED_TEXT = (
     f"FEED SETUP: {sprocket.CRANK_TEETH}-TOOTH CRANK / {sprocket.KNOB_TEETH}-TOOTH "
     "KNOB SPROCKET.\n"
@@ -3655,10 +4207,12 @@ FITUP_REFERENCE_CAPTION = (
 )
 
 
-# --- SETTING DETAILS sheet --------------------------------------------------
-# Each lettered detail shows its hidden setting sketch isolated to measured
-# parts, cropped to a circle, and located on one of two reference views on the
-# same sheet (side view for F, H, J; front view for L). Sheet scale is 5:1.
+# --- the SETTING DETAILS sheet (rule 22) --------------------------------------
+# Each lettered detail shows its hidden setting sketch
+# (pd_paper_drive_setting_details_spec) on only the parts it measures,
+# cropped to a circle; its boundary is drawn on one of two cropped reference
+# views on the same sheet (rule 9): a side view for F, H and J and a front
+# view for L.  The sheet takes the details' 5:1; the others state their scale.
 SETTING_DETAILS_BY_LETTER = {detail.letter: detail for detail in setting_details.DETAILS}
 SETTING_DETAIL_CENTRES = {
     "F": (0.180, 0.205),
@@ -3681,8 +4235,10 @@ def _steps_label(keys: tuple[str, ...]) -> str:
     return "STEPS " + ", ".join(str(number) for number in numbers)
 
 
-# Wrap captions at 26 chars (~71 mm) so 85 mm spaced details clear each other
-# and the border.
+# A caption line is at most 26 characters (about 71 mm): the details stand
+# 85 mm apart, and the review of run
+# 20261117T144118108Z-771678f99db440ccbcec03874c9b1aca found one-line titles
+# printing over the next caption and through the border.
 SETTING_CAPTION_WIDTH = 26
 SETTING_DETAIL_CAPTIONS = {
     detail.letter: "\n".join(
@@ -3791,7 +4347,8 @@ def setting_parent_sheet1_radius(parent: SettingParent) -> float:
     )
 
 
-# Setting table hangs from top-left note corner and must fit inside right border.
+# The setting table hangs from the sheet's top-left note corner and must stand
+# inside the inner border's width.
 SETTING_TABLE_TOP_LEFT = (0.018, 0.262)
 SETTING_TABLE_RIGHT_LIMIT = 0.418
 
@@ -3933,7 +4490,8 @@ def _set_bom_column_widths(
     ):
         raise ValueError("paper-drive BOM width targets must be distinct visible columns")
 
-    # Keep the hidden native-key column at 118 mm alongside the visible widths.
+    # Keep the existing 118 mm native-key width for this production canary.
+    # Native2507 disproved the hidden201 row-minimum cause: Qty was hidden instead.
     targets = (*widths, (native_column, BOM_COLUMN_WIDTHS["description"]))
 
     def column_record(index: int, include_hidden: bool) -> tuple[Any, Any, Any]:
@@ -4461,8 +5019,9 @@ def _place_assembled_sheet(adapter: Any) -> Any:
             adapter, view, role=role, label=f"paper drive {orientation}"
         )
         if orientation != "*Isometric":
-            # Hide the loose spare T18 and spare shims in orthographic views where they
-            # read as an unlabelled edge-on bar; the isometric shows and balloons them.
+            # Lying flat on the deck, the spare T18 shows edge-on in the
+            # front and right views as a bare unlabelled bar; the isometric
+            # shows and balloons it (eye pass of PD run 11).
             view = set_drawing_view_instance_visibility(
                 adapter,
                 view,
@@ -4638,8 +5197,9 @@ def _place_bom_sheet(
         expected_snapshot=bom_snapshot,
     )
     _activate_sheet(adapter, SHEET_NAMES[1])
-    # Fit the view ring before adding balloons, then verify actual view
-    # configuration readback instead of assuming creation policy held.
+    # The ring fits before any balloon exists: the isometric is centred in
+    # the field's height. Requested creation policy is not proof of the
+    # actual post-operation configuration.
     _shift_view(
         adapter, view, transgear_view_shift(_view_outline(view)), label=f"{label} ring fit"
     )
@@ -4654,7 +5214,9 @@ def _place_bom_sheet(
         label=iso_label,
         margin=BALLOON_MARGIN,
     )
-    # Swap ring slots where off-depth attachments cross leaders in angular order.
+    # Farm run 20261015T082822796Z: the isometric's angular ring order still
+    # crossed items 14 and 16, whose attachments sit at different depths
+    # inside the ring; swapping their ring slots uncrosses them.
     _uncross_ring(adapter, landings, label=iso_label)
     _place_sheet_note(
         adapter,
@@ -4873,8 +5435,9 @@ def _place_pivot_view(adapter: Any, items: dict[str, str]) -> None:
     head, front = _centre_pivot_view(
         adapter, section, PIVOT_SECTION_CENTER, label=section_label
     )
-    # Balloon columns sit left and right of the vertical screw axis (up/down
-    # polarity does not affect column layout).
+    # The balloon columns stand left and right of a vertical axis (farm run
+    # 20261015T101105899Z read the cut bar 56 mm wide, 19 mm tall at 2:1);
+    # which end is up does not matter to them.
     if abs(head[0] - front[0]) > 1e-5:
         raise RuntimeError(
             f"{section_label}: the screw's axis runs {head!r} -> {front!r}, "
@@ -5068,7 +5631,7 @@ def _place_transgear_exploded_sheet(
             adapter, view, True, configuration=configuration, label=label
         )
         view = set_drawing_view_instance_visibility(adapter, view, exploded_group_instances(group), mode="show", label=label)
-        # Fixed scale (never stepped down): verify fit against the placed outline.
+        # One scale, never stepped down (rule 15): read the placed outline.
         shift = exploded_ring_shift(_view_outline(view), group)
         _shift_view(adapter, view, shift, label=f"{label} ring fit")
         _link_view_to_bom(view, table, label=label)
@@ -5218,7 +5781,9 @@ def _place_knob_setting_view(adapter: Any) -> None:
     )
     if imported != sorted(keep):
         raise RuntimeError(f"{label} imported {imported}, not {sorted(keep)}")
-    # Place arrows outside extension lines so they do not strike text on short legs.
+    # Arrows outside the extension lines: each value spans most of its short
+    # leg, so arrows inside struck its parentheses (run
+    # 20261028T030354738Z-98518b6344ca4a139d0dac48e7162995, r1 and r3).
     for raw in annotations:
         annotation = _early_bound(raw, "IAnnotation")
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
@@ -5467,8 +6032,9 @@ def _place_setting_sheets(adapter: Any, step_notes: StepNotes) -> None:
         _place_setting_parent(adapter, parent)
     for detail in setting_details.DETAILS:
         _place_setting_detail(adapter, detail)
-    # Place a reference isometric so the sheet's title block resolves model
-    # property links.
+    # A sheet carries its title block's property links through a view: the
+    # table's sheet takes the step sheets' reference isometric (run
+    # 20261117T133502796Z-117e953f2f9746a682948215106b40a1).
     _place_fitup_reference(adapter, SETTING_TABLE_SHEET)
     _activate_sheet(adapter, SETTING_TABLE_SHEET)
     box = insert_general_table(
