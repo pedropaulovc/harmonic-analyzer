@@ -68,8 +68,11 @@ DRAWING_DIMENSIONS = {
 LEVEL_TOLERANCE_DEG = float(_config.title_block("angular")["value_deg"])
 if LEVEL_TOLERANCE_DEG + 1.0 >= KNIFE_FREE_ROCK_FLOOR_DEG:
     raise AssertionError("the level tolerance eats the knife edge's free rock")
-# The feeler check 1 tries round each mount's clamped top seat.
-SEAT_FEELER_MM = 0.0508  # .002
+# The feeler check 1 tries round each mount's clamped top seat, at the title
+# block's three-place grade: owner ruling 2026-11-28 (Pedro, #3787 machinist
+# review, over-specification of the .002 leaf with no necessity entry) set
+# the .005 leaf; the mount not turning about its dowel by hand stays.
+SEAT_FEELER_MM = 0.127  # .005
 # Step 3 sets each MHA-MG-01 flange hole on its REF bracket-tap station to
 # the title block's three-place band, the band the station prints at.
 BRACKET_STATION_TOL_MM = (
@@ -192,7 +195,7 @@ ROCK_ROW = "4"
 # prints as a row the step and check cite, not as a sheet note (machinist
 # review, farm run 20261119T233258920Z, gating clarity: step 10 cited no row).
 # Its instrument prints as step 10 names it (codjiflo #3128): the seat row's
-# acceptance reads "NO .002 FEELER ENTERS" so the wider CHECK WITH column
+# acceptance reads "NO .005 FEELER ENTERS" so the wider CHECK WITH column
 # still fits the top border.
 LEVEL_ROW = "5"
 LEVEL_GAUGE = "DIGITAL ANGLE GAUGE"
