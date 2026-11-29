@@ -55,9 +55,10 @@ def test_required_drawing_paths() -> None:
 
 def test_every_marked_dimension_prints_in_exactly_one_view() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert set(drawing.END_KEEP) | set(drawing.SIDE_KEEP) == marked
-    assert not set(drawing.END_KEEP) & set(drawing.SIDE_KEEP)
-    kept = set(drawing.END_KEEP) | set(drawing.SIDE_KEEP)
+    views = (drawing.END_KEEP, drawing.SIDE_KEEP, drawing.DETAIL_KEEP)
+    assert set().union(*map(set, views)) == marked
+    assert sum(map(len, views)) == len(marked)
+    kept = set().union(*map(set, views))
     assert set(drawing.DIMENSION_CALLOUTS_BELOW) <= kept
     assert not hasattr(drawing, "DIMENSION_CALLOUTS_ABOVE")
 
@@ -65,8 +66,19 @@ def test_every_marked_dimension_prints_in_exactly_one_view() -> None:
 def test_turned_diameters_and_lengths_print_on_the_side_view() -> None:
     # drawing-guidelines.md rule 11 (turned parts read like the lathe): the turned outline and fitted lengths print on the axial cut.
     body = spec.DRAWING_DIMENSIONS["BodyProfile"]
-    assert body == {"CollarDia", "CollarLength", "PilotDia", "PilotLength"}
-    assert body <= set(drawing.SIDE_KEEP)
+    assert body == {
+        "CollarDia",
+        "CollarLength",
+        "PilotDia",
+        "PilotLength",
+        "UndercutDia",
+        "UndercutWidth",
+        "UndercutCornerR",
+    }
+    # The undercut's width and seat corner print in detail B (10:1), its
+    # Ø on the section (owner ruling (Pedro), 2026-11-29, option A).
+    assert body - set(drawing.SIDE_KEEP) == {"UndercutWidth", "UndercutCornerR"}
+    assert set(drawing.DETAIL_KEEP) == {"UndercutWidth", "UndercutCornerR"}
     assert spec.OVERALL_LENGTH == pytest.approx(spec.LENGTH + spec.PILOT_LENGTH)
     # Both lengths share one row under the section; the native "SECTION A-A"
     # caption is moved under the row's dimension line (machinist review of
@@ -525,7 +537,7 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
     for row in registry:
         assert row["kind"] in {"trace", "mesh", "gap", "joint", "bought_seat"}
         assert len(row["reason"].split()) <= 10, row["id"]
-    for needle in ("Ø.0930", "Ø.0615", ".118 ±.002", "Ø.689", "UNDERCUT Ø.360", "R.005 MAX"):
+    for needle in ("Ø.0930", "Ø.0615", ".118 ±.002", "Ø.689", "Ø.360", "R.005 MAX"):
         assert sum(needle in row["feature"] for row in registry) == 1, needle
     # Their acceptance is the pins themselves and the wheels' trial (notes).
     ream_note = spec.DRAWING_NOTES.splitlines()[spec.REAM_NOTE - 1]
@@ -534,7 +546,8 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
     # The rear break's leg and angle share one line; its mate rows name the
     # shaft corner it clears, short enough to hang left of its dimension line.
     assert drawing.DIMENSION_SUFFIXES["RearBreak"] == " X 45°"
-    assert drawing.DIMENSION_SUFFIXES.keys() == {"RearBreak", "FlatPinDia"}
+    assert drawing.DIMENSION_SUFFIXES.keys() == {"RearBreak", "FlatPinDia", "UndercutCornerR"}
+    assert drawing.DIMENSION_SUFFIXES["UndercutCornerR"] == " MAX"
     assert "ROOT CORNER" in drawing.DIMENSION_CALLOUTS_BELOW["RearBreak"]
     assert all(len(r) <= 21 for r in drawing.DIMENSION_CALLOUTS_BELOW["RearBreak"].splitlines())
     for location in ("FlatPinCentre", "FlatPinFloor"):
@@ -764,6 +777,47 @@ def test_the_notes_fit_left_of_the_title_block_and_under_the_views() -> None:
     assert longer < BORDER
 
 
+def test_detail_b_and_the_undercut_dimensions_stand_clear() -> None:
+    """Codjiflo r1 on #3838: the undercut's printing must not touch the
+    isometric's note, the O.D.'s block, the pilot's block or the border."""
+    gap = 0.00175  # the layout audit's text gap
+    template = DRAWING_TEMPLATES[drawing.SPEC.layout]
+    right_border = template.width_m - BORDER
+    top_border = template.height_m - BORDER
+    cx, cy = drawing.DETAIL_CENTER
+    crop = drawing.DETAIL_CROP_RADIUS
+    label_half = len("SCALE 10 : 1") * NOTE_CHAR_WIDTH / 2.0
+    label_bottom = drawing.DETAIL_LABEL_XY[1] - 2.0 * NOTE_LINE_PITCH
+    # The O.D.'s three-row block under the detail: its top row 4 mm over its
+    # keep, its widest row centred on the dimension line.
+    od_x, od_y = drawing.SIDE_KEEP["CollarDia"]
+    od_half = len("CLEARS CHAIN MHA-SH-VN-50") * DIM_CHAR_WIDTH / 2.0
+    od_top = od_y + 0.010
+    assert label_bottom > od_top + gap or cx - label_half > od_x + od_half + gap
+    # The isometric's note, upper-left anchored, lies far below the detail.
+    iso_left, iso_top = drawing.ISO_NOTE_XY
+    assert label_bottom - NOTE_LINE_PITCH > iso_top + gap
+    # Every detail text stays inside the border and above the label's row.
+    corner_x, corner_y = drawing.DETAIL_KEEP["UndercutCornerR"]
+    corner_half = len("R.005 MAX") * DIM_CHAR_WIDTH / 2.0
+    assert corner_x + corner_half < right_border - gap
+    assert corner_x - corner_half > drawing._detail_xy(-spec.UNDERCUT_WIDTH, 0.0)[0] + gap
+    width_x, width_y = drawing.DETAIL_KEEP["UndercutWidth"]
+    assert width_x == pytest.approx(cx)
+    assert cy + crop < top_border - gap
+    assert width_y + NOTE_LINE_PITCH < top_border - gap
+    assert width_y > drawing._PILOT_TOP_IN_DETAIL + NOTE_LINE_PITCH
+    # The undercut's Ø on the section reads between the pilot's front face
+    # and the pilot's own three-row block.
+    under_x, _ = drawing.SIDE_KEEP["UndercutDia"]
+    pilot_x, _ = drawing.SIDE_KEEP["PilotDia"]
+    under_half = len("Ø.360") * DIM_CHAR_WIDTH / 2.0
+    pilot_half = len("OF MHA-PD-09") * DIM_CHAR_WIDTH / 2.0
+    assert under_x - under_half > drawing._PILOT_X + gap
+    assert under_x + under_half + gap < pilot_x - pilot_half
+    assert pilot_x + pilot_half + gap < od_x
+
+
 def test_volume_gate_removes_only_the_ream_and_break_outside_the_bore() -> None:
     # Two unit circles a radius apart share 2*acos(1/2) - sqrt(3)/2; apart
     # they share nothing, one inside the other the smaller whole.
@@ -963,7 +1017,6 @@ def test_collar_feature_bands_are_the_printed_ones() -> None:
     assert undercut["width"] == pytest.approx([_in(0.05), _in(0.07)])
     assert undercut["corner_radius_max"] == pytest.approx(_in(0.005))
     assert undercut["mate"] == "MHA-PD-09"
-    assert undercut["callout"] == "UNDERCUT \u00d8.360 X .06\nR.005 MAX AT SEAT FACE"
     # The drilled bore: the #11 at the DRILLED HOLES row.
     assert features["bore"]["dia"] == pytest.approx([_in(0.191), _in(0.195)])
     assert features["bore"]["thru"] is True and features["bore"]["process"] == "drill"

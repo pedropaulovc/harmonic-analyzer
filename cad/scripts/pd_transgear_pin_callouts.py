@@ -17,8 +17,6 @@ from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from pd_transgear_pin_spec import (
     ARM_NUMBER,
     BOND_CLEARANCE_PRINTED,
-    GROOVE_CORNER_R_MAX,
-    GROOVE_CORNER_R_PLACES,
     RETAINING_COMPOUND,
     RING_NUMBER,
     RUNNING_CLEARANCE,
@@ -45,10 +43,11 @@ from pd_transgear_pin_spec import (
 # carried it, so the member made last printed no range): the least the
 # reamer and the shank model to the most the arm traveler's .127 set pin
 # accepts (pd_transgear_pin_spec.BOND_CLEARANCE_PRINTED), inside the
-# compound's gap.  The ring groove's Ø and width
-# name their ring once, in note 2 (rule 4), with the floor corners' one
-# limit, the ring maker's largest bottom radius (pd_transgear_pin_spec
-# .GROOVE_CORNER_R_MAX).  Kept here, not in the widely
+# compound's gap.  The ring groove's Ø, width and floor corners
+# name their ring once, in note 2 (rule 4); the corners' one limit, the
+# ring maker's largest bottom radius (pd_transgear_pin_spec
+# .GROOVE_CORNER_R_MAX), prints on its own model dimension, GrooveCornerR,
+# never in the note.  Kept here, not in the widely
 # imported spec, so the wording re-keys only this part.
 SHANK_FIT_NOTE = 1
 RING_GROOVE_NOTE = 2
@@ -64,8 +63,7 @@ DRAWING_NOTES = "\n".join((
     f"    {SHANK_ACCEPTANCE}; SHIM {SHIM_NUMBER} SLIDES ON.",
     f"    BONDED IN {ARM_NUMBER}, {RETAINING_COMPOUND}, CLEARANCE {BOND_CLEARANCE_TEXT}:",
     f"    {BOND_ACCEPTANCE}.",
-    f"{RING_GROOVE_NOTE}. RING GROOVE Ø, WIDTH AND CORNERS "
-    f"R{inch_text(GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_PLACES)} MAX: FOR RING",
+    f"{RING_GROOVE_NOTE}. RING GROOVE Ø, WIDTH AND CORNERS: FOR RING",
     f"    {RING_NUMBER} (McMASTER {RING.SKU}).",
     "1/4 IN BAR STOCK OK.",
 ))
@@ -75,9 +73,10 @@ TEXT_SUFFIX = 2  # swDimensionTextSuffix
 CALLOUT_ABOVE = 3  # swDimensionTextCalloutAbove
 CALLOUT_BELOW = 4  # swDimensionTextCalloutBelow
 
-# The ring the groove takes is named once, in note 2, which both of the
-# groove's catalogue bands, Ø and width, link to (rule 4: one feature with
-# several tight dimensions names its mate once, on one note linked to all).
+# The ring the groove takes is named once, in note 2, which the groove's
+# catalogue bands, Ø and width, and its corners' single limit link to (rule
+# 4: one feature with several tight dimensions names its mate once, on one
+# note linked to all).
 GROOVE_CALLOUT = f"SEE NOTE {RING_GROOVE_NOTE}"
 # The shank's reference Ø links its fits in numbered note 1 (rule 7: a
 # callout carries at most two lines of words; the fit route is the note's).
@@ -110,12 +109,17 @@ CALLOUTS: dict[int, dict[tuple[str, str], str]] = {
     CALLOUT_BELOW: {
         ("PinProfile", "ShankDia"): SHANK_CALLOUT,
         ("PinProfile", "GrooveWidth"): GROOVE_CALLOUT,
+        ("GrooveCornerFillet", "GrooveCornerR"): GROOVE_CALLOUT,
     },
     # The root radius is a single limit, its own one-line "R.005 MAX" (a
     # local MAX under the title block's inside corner needs no reason): the
     # modelled size IS the max, and the part authors the MAX (SolidWorks'
-    # native swTolMAX prints "max.").
-    TEXT_SUFFIX: {("SeatFillet", "SeatRadius"): SEAT_FILLET_SUFFIX},
+    # native swTolMAX prints "max.").  The groove's floor corners print the
+    # same way, the ring maker's R.005 MAX, linked to note 2.
+    TEXT_SUFFIX: {
+        ("SeatFillet", "SeatRadius"): SEAT_FILLET_SUFFIX,
+        ("GrooveCornerFillet", "GrooveCornerR"): SEAT_FILLET_SUFFIX,
+    },
 }
 if any("\n" in text for text in CALLOUTS[CALLOUT_ABOVE].values()):
     raise AssertionError("an above-callout with a line break never prints")

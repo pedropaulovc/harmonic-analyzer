@@ -76,7 +76,6 @@ from pd_transgear_pin_spec import (
     DRAWING_REFERENCE_PRECISION,
     FRONT_LAND,
     GROOVE_CORNER_R_MAX,
-    GROOVE_CORNER_R_PLACES,
     GROOVE_DIA,
     GROOVE_DIA_BAND,
     GROOVE_REAR_STATION,
@@ -199,6 +198,11 @@ SIDE_KEEP = {
     # .09's), where run 20261111T193324863Z printed it crossed
     # (text-on-line).  Its leader rises steeply to the lower seat corner.
     "SeatRadius": (SEAT_X - 0.040, SIDE_CENTER[1] - 0.016),
+    # The groove's floor corners, R.005 MAX over SEE NOTE 2 (owner audit
+    # 2026-11-29): up and right of the groove, over open sheet between the
+    # groove Ø's block (above) and the shank's outline, left of the shank
+    # Ø's dimension line; its leader runs down-left onto a floor corner.
+    "GrooveCornerR": (GROOVE_MID_X + 0.030, SHANK_TOP_Y + 0.022),
 }
 # The callouts and the dome heights' reference parentheses are authored on
 # the part's dimensions (``pd_transgear_pin_callouts``); the sheet only
@@ -449,21 +453,22 @@ requirement(
     precision={"radius_max": _P["SeatRadius"]},
 )
 # The ring groove's two floor corners: the ring maker's largest bottom
-# radius, R.005 MAX, printed in note 2 with the groove's Ø and width.
+# radius, R.005 MAX, on its own model dimension (SIDE_KEEP
+# "GrooveCornerR"), linked to note 2, which names the ring.
 requirement(
     "groove_corners",
     kind="fillet",
     faces=(TorusFace(GROOVE_DIA / 2.0 + GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_MAX),),
     requirements=("radius_max",),
     fields={
-        "radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _NOTES)),
+        "radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _KEEP)),
         "radius_nominal": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX",)),
         "axis": ([0.0, 0.0, 1.0], ("GROOVE_CORNER_R_MAX",)),
         "at": ([0.0, 0.0, 0.0], ("GROOVE_CORNER_R_MAX",)),
         "between": (["groove"], ("GROOVE_CORNER_R_MAX",)),
         "bought_seat": (RING_NUMBER, ("RING_NUMBER", _NOTES)),
     },
-    precision={"radius_max": GROOVE_CORNER_R_PLACES},
+    precision={"radius_max": _P["GrooveCornerR"]},
 )
 
 
@@ -504,22 +509,22 @@ def _assert_part_authored_text(adapter: Any, annotations: list[Any]) -> None:
         )
 
 
-def _dress_seat_radius(adapter: Any, annotations: list[Any]) -> None:
-    """The seat root's R MAX prints radial, and its leader stops at the
-    corner: ``ArcExtensionLineOrOppositeSide`` False keeps it from running on
-    through the arc centre into the head (draw_pn_pen_rod's shoulder)."""
-    found = [a for a in annotations if dimension_name(adapter, a) == "SeatRadius"]
-    if len(found) != 1:
-        raise RuntimeError(
-            f"expected one SeatRadius on the side view, found {len(found)}"
-        )
-    annotation = _early_bound(found[0], "IAnnotation")
-    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    if bool(display.Diametric):
-        raise RuntimeError("the imported seat radius is not radial")
-    display.ArcExtensionLineOrOppositeSide = False
-    if display.ArcExtensionLineOrOppositeSide is not False:
-        raise RuntimeError("SeatRadius leader still runs to the opposite side")
+def _dress_root_radii(adapter: Any, annotations: list[Any]) -> None:
+    """The seat root's and the groove corners' R MAX print radial, and each
+    leader stops at its corner: ``ArcExtensionLineOrOppositeSide`` False
+    keeps it from running on through the arc centre (draw_pn_pen_rod's
+    shoulder)."""
+    for name in ("SeatRadius", "GrooveCornerR"):
+        found = [a for a in annotations if dimension_name(adapter, a) == name]
+        if len(found) != 1:
+            raise RuntimeError(f"expected one {name} on the side view, found {len(found)}")
+        annotation = _early_bound(found[0], "IAnnotation")
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        if bool(display.Diametric):
+            raise RuntimeError(f"the imported {name} is not radial")
+        display.ArcExtensionLineOrOppositeSide = False
+        if display.ArcExtensionLineOrOppositeSide is not False:
+            raise RuntimeError(f"{name} leader still runs to the opposite side")
 
 
 def _shank_finish_pick(adapter: Any, side: Any) -> tuple[Any, tuple[float, float]]:
@@ -656,7 +661,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     _assert_part_authored_text(adapter, annotations)
-    _dress_seat_radius(adapter, annotations)
+    _dress_root_radii(adapter, annotations)
     _overall_reference(adapter, side)
 
     add_view_centerline(

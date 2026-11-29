@@ -17,6 +17,7 @@ import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
@@ -27,22 +28,25 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
-from _drawing_centerline import add_view_centerline
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision
 from _drawing_finish import add_surface_finish
+from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
+from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
+from _section_axis import create_section_axis_centerline, position_section_caption
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
@@ -54,9 +58,8 @@ from _printed_limits import drilled_limits, limits
 from pd_transgear_knob_thrust_ring_spec import (
     BORE_CALLOUT,
     BORE_MOUTH_CHAMFER,
+    BORE_MOUTH_CHAMFER_CALLOUT,
     BORE_MOUTH_CHAMFER_LIMITS,
-    BORE_MOUTH_CHAMFER_PLACES,
-    BORE_MOUTH_CHAMFER_TEXT,
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -89,9 +92,12 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# The *Right view rotated -90 degrees: model +Y runs to paper-right.
-SIDE_VIEW_ANGLE = -math.pi / 2.0
+# The longitudinal section A-A, cut on the end view's vertical centreline,
+# lies the ring's axis across the sheet with the front face left
+# (``_orient_section``): it shows the bore's chamfered mouths, whose leg
+# prints on the chamfer feature's own dimension (owner audit 2026-11-29).
 SIDE_CENTER = (0.180, 0.170)
+SECTION_CAPTION_XY = (SIDE_CENTER[0], SIDE_CENTER[1] - OD * _S / 2000.0 - 0.025)
 # Third-angle left view of the front face, on the profile's axis.
 END_CENTER = (0.090, SIDE_CENTER[1])
 ISO_CENTER = (0.300, SIDE_CENTER[1])
@@ -113,6 +119,11 @@ MOVED_TO_SIDE = frozenset({"RingOd"})
 # stack) clear the O.D.'s upper extension line.
 SIDE_KEEP = {
     "RingLength": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.032, 0.229),
+    # The mouths' leg, ".006" over "MIN X 45°" and "BOTH ENDS", left of the
+    # front face beside the upper mouth: its witnesses run left off the face,
+    # clear of the length's front witness on the face line above, its rows
+    # ending over the front face's finish symbol (top y ~0.160).
+    "BoreMouthChamfer": (SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.030, SIDE_CENTER[1] + ID / 2.0 * _S / 1000.0),
 }
 
 
@@ -220,22 +231,26 @@ requirement(
     },
     precision={"dia": _P["BoreDia"]},
 )
-# Both bore mouths: .006 MIN X 45° (the bore's callout rows), clearing the
-# MHA-PD-08 journal root; the title block's chamfer break caps them.
+# Both bore mouths: .006 MIN X 45° on the chamfer feature's own dimension
+# (section A-A, SIDE_KEEP "BoreMouthChamfer"), clearing the MHA-PD-08
+# journal root; the title block's chamfer break caps them.
 requirement(
     "bore_mouths",
     kind="chamfer",
     faces=(ConeFace(45.0),),
     requirements=("leg",),
     fields={
-        "leg": (list(BORE_MOUTH_CHAMFER_LIMITS), ("BORE_MOUTH_CHAMFER_LIMITS", "BORE_CALLOUT")),
+        "leg": (
+            list(BORE_MOUTH_CHAMFER_LIMITS),
+            ("BORE_MOUTH_CHAMFER_LIMITS", (_SELF, "SIDE_KEEP")),
+        ),
         "leg_nominal": (BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
-        "angle_deg": (45.0, ("BORE_CALLOUT",)),
-        "edge_of": ("bore", ("BORE_CALLOUT",)),
-        "at_face": (["datum_end", "far_end"], ("BORE_CALLOUT",)),
-        "callout": (BORE_MOUTH_CHAMFER_TEXT, ("BORE_MOUTH_CHAMFER_TEXT", "BORE_CALLOUT")),
+        "angle_deg": (45.0, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "edge_of": ("bore", ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "at_face": (["datum_end", "far_end"], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "callout": (BORE_MOUTH_CHAMFER_CALLOUT, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
     },
-    precision={"leg": BORE_MOUTH_CHAMFER_PLACES},
+    precision={"leg": _P["BoreMouthChamfer"]},
 )
 
 # swAnnotationType_e.swCenterMarkSym.  The template centre-marks the face
@@ -323,6 +338,40 @@ def _move_dimension(
     return matches[0]
 
 
+def _section_faces(adapter: Any, section: Any) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Sheet points of the front (y = 0) and rear (y = LENGTH) faces' centres."""
+    front, rear = (
+        model_point_in_view(adapter, section, (0.0, y / 1000.0, 0.0), label=f"ring {name}")
+        for name, y in (("front face", 0.0), ("rear face", LENGTH))
+    )
+    return front, rear
+
+
+def _orient_section(adapter: Any, section: Any) -> None:
+    """Lay section A-A as the edge view it replaces: the axis across, the
+    front face left, centred on SIDE_CENTER.  The ring is turned, so a half
+    turn that brings the front face left mirrors nothing it prints."""
+    native = _early_bound(section, "IView")
+    front, rear = _section_faces(adapter, section)
+    if abs(front[1] - rear[1]) > 1e-6:
+        raise RuntimeError(f"thrust ring section A-A axis is not across: {front}, {rear}")
+    if front[0] > rear[0]:
+        native.Angle = float(native.Angle) + math.pi
+        rebuild_drawing(adapter, label="thrust ring section front face left")
+        front, rear = _section_faces(adapter, section)
+        if front[0] >= rear[0] or abs(front[1] - rear[1]) > 1e-6:
+            raise RuntimeError(f"thrust ring section A-A did not turn: {front}, {rear}")
+    middle = ((front[0] + rear[0]) / 2.0, (front[1] + rear[1]) / 2.0)
+    position = tuple(float(v) for v in native.Position)
+    moved = [position[i] + SIDE_CENTER[i] - middle[i] for i in (0, 1)]
+    if native.SetViewPosition(double_array(moved), False) is not True:
+        raise RuntimeError("thrust ring section A-A could not be centred")
+    rebuild_drawing(adapter, label="thrust ring section centred")
+    front, rear = _section_faces(adapter, section)
+    if math.dist(front[:2], (_sheet_x(0.0), SIDE_CENTER[1])) > 1e-5:
+        raise RuntimeError(f"thrust ring section front face at {front}, not the edge view's")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -362,15 +411,21 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
     end = place_view(adapter, str(SOURCE), "*Bottom", *END_CENTER, scale=VIEW_SCALE)
-    side = place_view(adapter, str(SOURCE), "*Right", *SIDE_CENTER, scale=VIEW_SCALE)
-    native_side = _early_bound(side, "IView")
-    native_side.Angle = SIDE_VIEW_ANGLE
-    if (
-        abs(math.remainder(float(native_side.Angle) - SIDE_VIEW_ANGLE, 2.0 * math.pi))
-        > 1e-9
-    ):
-        raise RuntimeError("failed to lay the ring's edge view horizontal")
-    drawing_model.EditRebuild3()
+    half_od = OD * _S / 2000.0
+    side = create_section_view(
+        adapter,
+        end,
+        line_start=(END_CENTER[0], END_CENTER[1] - half_od - 0.006),
+        line_end=(END_CENTER[0], END_CENTER[1] + half_od + 0.006),
+        view_xy=SIDE_CENTER,
+        section_label="A",
+        scale=VIEW_SCALE,
+        label="thrust ring longitudinal section",
+    )
+    _orient_section(adapter, side)
+    position_section_caption(
+        adapter, side, SECTION_CAPTION_XY, label="thrust ring section A-A"
+    )
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
     for view in (end, side, iso):
         set_hidden_lines_removed(adapter, view)
@@ -420,12 +475,9 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError(
             f"expected 1 centre mark in the ring face view, found {found}"
         )
-    # The turning axis, picked on the O.D. face above it.
-    add_view_centerline(
-        adapter,
-        side,
-        face_xy=(SIDE_CENTER[0], SIDE_CENTER[1] + OD * _S / 4000.0),
-        label="knob thrust ring axis centerline",
+    # The turning axis across the section.
+    create_section_axis_centerline(
+        adapter, side, length_mm=LENGTH, label="knob thrust ring axis centerline"
     )
     for key, label in (
         ("front_face", "ring front (pinion) face finish"),

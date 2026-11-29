@@ -118,8 +118,15 @@ def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     # Owner audit 2026-11-29 (inside-corner seats): both mouths chamfered
     # at least the MHA-PD-08 journal root's R.004 MAX, capped by the title
     # block's break; the model cuts the least.
-    assert spec.BORE_MOUTH_CHAMFER_TEXT == "2X .006 MIN X 45\u00b0"
-    assert spec.BORE_CALLOUT.split("\n")[1] == spec.BORE_MOUTH_CHAMFER_TEXT
+    # The leg prints on the chamfer feature's own dimension in section A-A,
+    # its rows under it (Codjiflo r1 on #3838: no constant typed into text).
+    assert spec.BORE_CALLOUT == "DRILL THRU"
+    assert spec.DRAWING_DIMENSIONS["BoreMouths"] == {"BoreMouthChamfer"}
+    assert spec.DRAWING_PRECISION["BoreMouths"] == {"BoreMouthChamfer": 3}
+    assert spec.DIMENSION_CALLOUTS["BoreMouths"] == {
+        "BoreMouthChamfer": "MIN X 45\u00b0\nBOTH ENDS"
+    }
+    assert "BoreMouthChamfer" in drawing.SIDE_KEEP
     assert spec.BORE_MOUTH_CHAMFER_LIMITS == pytest.approx((0.006 * 25.4, 0.010 * 25.4))
     c = spec.BORE_MOUTH_CHAMFER
     assert part.V_MOUTHS == pytest.approx(

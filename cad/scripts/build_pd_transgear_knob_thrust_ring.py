@@ -92,6 +92,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "RingOd", f"{OD}mm")
     set_global(adapter, "RingLength", f"{LENGTH}mm")
     set_global(adapter, "BoreDia", f"{ID}mm")
+    set_global(adapter, "BoreMouthChamfer", f"{BORE_MOUTH_CHAMFER}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
@@ -134,8 +135,9 @@ def build(adapter) -> dict[str, str]:
     bbox_extent_check(adapter, "ring length", "y", LENGTH)
     bbox_extent_check(adapter, "ring O.D.", "x", OD)
 
-    # Both bore mouths chamfered at the printed minimum (the callout's
-    # .006 MIN X 45°), each picked on the bore's circular edge in its face.
+    # Both bore mouths chamfered at the printed minimum (.006 MIN X 45°), each
+    # picked on the bore's circular edge in its face; the feature's leg is the
+    # dimension section A-A prints (build_dt_cone_tip_bushing's EndChamfer).
     check(
         "chamfer both bore mouths",
         adapter.add_chamfer(
@@ -143,6 +145,8 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "BoreMouths")
+    chamfer_dim = name_dimensions(adapter, "BoreMouths", ["BoreMouthChamfer"])
+    drive_jobs.append((chamfer_dim[0], '"BoreMouthChamfer"'))
     volume_check(adapter, "ring with chamfered mouths", V_RING - V_MOUTHS, 0.1 * V_MOUTHS)
 
     # The mate axis: the first reference axis, so it is Axis1.

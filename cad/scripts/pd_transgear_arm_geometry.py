@@ -600,6 +600,15 @@ def material_properties(pivot_bore_mm: float, *, density_kg_m3: float = 7870.0) 
         math.pi * ((SPOT_FACE_DIA / 2.0)**2 - bore_radius**2) * SPOT_FACE_DEPTH,
         0.0, 0.0, (SPOT_FACE_FLOOR_FROM_FRONT + THICKNESS) / 2.0,
     )
+    # The floor corner's R.020 MAX spandrel, modelled at its limit, stays
+    # metal: (1 - pi/4) r^2 revolved at its centroid, which stands
+    # r (10 - 3 pi) / (3 (4 - pi)) in from the wall and up from the floor.
+    corner = SPOT_FACE_CORNER_R_MAX
+    corner_in = corner * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+    remove(
+        -(1.0 - math.pi / 4.0) * corner**2 * 2.0 * math.pi * (SPOT_FACE_DIA / 2.0 - corner_in),
+        0.0, 0.0, SPOT_FACE_FLOOR_FROM_FRONT + corner_in,
+    )
     remove(
         math.pi * (PIN_HOLE_DIA / 2.0)**2 * PIN_HOLE_DEPTH,
         TIP_STATION - PIN_HOLE_DEPTH / 2.0, 0.0, PIN_HOLE_Z,

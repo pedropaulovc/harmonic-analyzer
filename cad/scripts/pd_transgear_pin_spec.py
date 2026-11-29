@@ -305,6 +305,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HeadDomeProfile": {"HeadDomeR", "HeadDomeSagDim"},
     "TipDomeProfile": {"TipDomeR", "TipDomeSagDim", "TipDomeZ"},
     "SeatFillet": {"SeatRadius"},
+    "GrooveCornerFillet": {"GrooveCornerR"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinProfile": {
@@ -323,6 +324,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "TipDomeZ": TIP_STATION_PLACES,
     },
     "SeatFillet": {"SeatRadius": SEAT_FILLET_PLACES},
+    "GrooveCornerFillet": {"GrooveCornerR": GROOVE_CORNER_R_PLACES},
 }
 # The overall, apex to tip, a drawing reference for the bar cut (rule 10);
 # the dome heights print as references through ``pd_transgear_pin_callouts``.

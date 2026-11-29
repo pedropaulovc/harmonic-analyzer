@@ -577,7 +577,15 @@ KNOB_REVERSAL_PLAY_DEG = 2.0 * max(FLAT_PIN_PLAY_DEG)
 
 # --- The native features' marked dimensions --------------------------------
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "BodyProfile": {"CollarDia", "CollarLength", "PilotDia", "PilotLength"},
+    "BodyProfile": {
+        "CollarDia",
+        "CollarLength",
+        "PilotDia",
+        "PilotLength",
+        "UndercutDia",
+        "UndercutWidth",
+        "UndercutCornerR",
+    },
     "BoreProfile": {"BoreDia"},
     "PinHoleProfile": {"PinPosDia", "PinPosY", "PinNegY"},
     "FlatPinProfile": {"FlatPinDia", "FlatPinCentre", "FlatPinFloor"},
@@ -589,6 +597,9 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "CollarLength": LENGTH_PLACES,
         "PilotDia": PILOT_DIA_PLACES,
         "PilotLength": PILOT_LENGTH_PLACES,
+        "UndercutDia": UNDERCUT_DIA_PLACES,
+        "UndercutWidth": UNDERCUT_WIDTH_PLACES,
+        "UndercutCornerR": UNDERCUT_CORNER_R_PLACES,
     },
     "BoreProfile": {"BoreDia": BORE_DIA_PLACES},
     "PinHoleProfile": {
@@ -1104,11 +1115,3 @@ DRAWING_NOTES = (
 )
 if max(map(len, DRAWING_NOTES.splitlines())) > FIT_UP_NOTE_WIDTH:
     raise AssertionError("a MHA-PD-22 sheet note runs past the notes block")
-# The pilot-root undercut prints on one leader note in detail B, its tip on
-# the floor at the seat face's corner: the size, then the seat corner's
-# single limit (rule 16: a corner limit on a leader to the corner).
-UNDERCUT_CALLOUT = (
-    f"UNDERCUT \u00d8{inch_text(UNDERCUT_DIA, UNDERCUT_DIA_PLACES)} X "
-    f"{inch_text(UNDERCUT_WIDTH, UNDERCUT_WIDTH_PLACES)}\n"
-    f"R{inch_text(UNDERCUT_CORNER_R_MAX, UNDERCUT_CORNER_R_PLACES)} MAX AT SEAT FACE"
-)

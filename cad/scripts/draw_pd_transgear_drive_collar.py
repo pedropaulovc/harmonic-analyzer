@@ -42,7 +42,6 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_edge_dimensions import add_edge_dimension
-from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note, property_link
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -110,11 +109,8 @@ from pd_transgear_drive_collar_spec import (
     SHAFT_NUMBER,
     SPROCKET_NUMBER,
     TRIAL_NOTE,
-    UNDERCUT_CALLOUT,
     UNDERCUT_CORNER_R_MAX,
-    UNDERCUT_CORNER_R_PLACES,
     UNDERCUT_DIA,
-    UNDERCUT_DIA_PLACES,
     UNDERCUT_R_LIMITS,
     UNDERCUT_WIDTH,
     UNDERCUT_WIDTH_PLACES,
@@ -227,7 +223,12 @@ SIDE_KEEP = {
     # pilot's "CLEARS BORE" beside it; raised, it reads between the OD's
     # upper extension line and the pilot block's top.
     "CollarDia": (_PILOT_X + 0.069, SIDE_CENTER[1] + 0.022),
-    "PilotDia": (_PILOT_X + 0.022, SIDE_CENTER[1]),
+    # The pilot's Ø stands 16 mm farther out than the undercut's (owner
+    # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.360 reads
+    # on its own line between the pilot's front face and the pilot's
+    # three-row block: Ø.360 spans x 0.258..0.272, the block from 0.276.
+    "PilotDia": (_PILOT_X + 0.038, SIDE_CENTER[1]),
+    "UndercutDia": (_PILOT_X + 0.012, SIDE_CENTER[1]),
     "FlatPinFloor": ((_REAR_X + _FLAT_PIN_FLOOR_X) / 2.0, SIDE_CENTER[1] - HALF_OD - 0.005),
     "FlatPinCentre": (_REAR_X - 0.0025, SIDE_CENTER[1] + 0.006),
     # The block centres on its text point: its size row stands under the
@@ -242,13 +243,13 @@ OVERALL_TEXT_XY = ((_REAR_X + _SEAT_X) / 2.0, SIDE_CENTER[1] + HALF_OD + 0.010)
 _OVERALL_PICK_Y = SIDE_CENTER[1] + PILOT_DIA * 3.0 * _S / 8000.0
 OVERALL_PICKS = ((_PILOT_X, _OVERALL_PICK_Y), (_REAR_X, _OVERALL_PICK_Y))
 # DETAIL B: the pilot-root undercut where the MHA-PD-09 wheel seats (owner
-# ruling (Pedro), 2026-11-29, option A).  At 4:1 its floor stands 1.5 mm
-# under the pilot and its seat corner's R.005 is half a millimetre, between
-# the overall's row, the pilot length's witnesses and the pilot diameter's,
-# where no leader reaches it clear; a 10:1 native detail of the +Y root
-# (draw_dt_crank_handle_pivot_screw's relief detail) carries the one leader
-# note: the undercut's size and the seat corner's single limit, its tip on
-# the floor beside that corner (rule 16).
+# ruling (Pedro), 2026-11-29, option A).  At 4:1 the undercut is 6 mm wide
+# and its seat corner's R.005 half a millimetre, so its width and that
+# corner print on their model dimensions in a 10:1 native detail of the +Y
+# root (draw_dt_crank_handle_pivot_screw's relief detail: the relief's Ø on
+# the side view, its lead in the detail); the undercut's Ø prints on the
+# section (SIDE_KEEP "UndercutDia"), its diameter line running through the
+# axis, which no detail of the root takes in.
 DETAIL_LETTER = "B"
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
@@ -267,21 +268,16 @@ if any(
     for point in _UNDERCUT_CORNERS_MM
 ):
     raise AssertionError("detail B's fence must take in the undercut's corners")
-# Lower right, the sheet's open field: right of the section's caption and
-# the pilot length's text, left of the isometric's caption, above the title
-# block (its label hangs 4 mm under the circle).
-DETAIL_CENTER = (0.322, 0.100)
+# Upper right, the sheet's open field: over the O.D.'s callout block (top
+# y 0.197) and its upper witness, right of the overall's row, under the top
+# border (0.267); its label hangs 4 mm under the circle (y 0.214) and the
+# isometric's caption stays far below (y 0.125).
+DETAIL_CENTER = (0.375, 0.233)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.004)
 # The circle's letter on the section: in the air over the pilot, right of
 # the collar's seat face and left of the overall's pilot witness.
 DETAIL_LETTER_XY = (_SEAT_X + 0.0055, SIDE_CENTER[1] + HALF_PILOT + 0.010)
-# The undercut's note: its tip on the floor 0.2 mm past the seat corner's
-# round; its text (upper-left anchored) above the detail, under the O.D.'s
-# lower witness and between the pilot length's text and the isometric's
-# caption, so its leader drops into the undercut from above, through air.
-UNDERCUT_TIP_MM = (-(UNDERCUT_CORNER_R_MAX + 0.2), UNDERCUT_DIA / 2.0)
-UNDERCUT_TEXT_XY = (0.290, 0.128)
 
 
 def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
@@ -290,6 +286,22 @@ def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
         DETAIL_CENTER[0] + (DETAIL_FOCUS_MM[0] - model_z_mm) * _DS,
         DETAIL_CENTER[1] + (radius_mm - DETAIL_FOCUS_MM[1]) * _DS,
     )
+
+
+# In detail B (as the section: the body left of the seat face, the pilot
+# right, open air above the floor and over the pilot): the width's line
+# 8 mm over the pilot, its ".06" centred between its two witnesses (15 mm
+# apart); the seat corner's "R.005 MAX" right of the step's witness and 5 mm
+# over the pilot, its leader dropping left through the undercut's air onto
+# the corner, 2 mm or more over the step's top edge.
+_PILOT_TOP_IN_DETAIL = _detail_xy(0.0, PILOT_DIA / 2.0)[1]
+DETAIL_KEEP = {
+    "UndercutWidth": (DETAIL_CENTER[0], _PILOT_TOP_IN_DETAIL + 0.008),
+    "UndercutCornerR": (
+        _detail_xy(-UNDERCUT_WIDTH, 0.0)[0] + 0.018,
+        _PILOT_TOP_IN_DETAIL + 0.005,
+    ),
+}
 
 
 # The pilot is supplied long and faced at assembly, and the body's rear face
@@ -357,6 +369,8 @@ DIMENSION_CALLOUTS_BELOW = {
 DIMENSION_SUFFIXES = {
     "RearBreak": REAR_BREAK_SUFFIX,
     "FlatPinDia": f"{FLAT_PIN_HOLE_SUFFIX}{_INK_AIR}",
+    # The seat corner's single limit (rule 16): the model value is the MAX.
+    "UndercutCornerR": " MAX",
 }
 
 ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, ISO_CENTER[1] - 0.040)
@@ -504,14 +518,17 @@ requirement(
     precision={"dia": _P["PilotDia"]},
 )
 # The pilot-root undercut (owner ruling (Pedro), 2026-11-29, option A): its
-# floor Ø.360 at the .XXX row, .06 wide from the seat face at the .XX row,
-# its corner at the seat face R.005 MAX, all on detail B's one leader note.
+# floor Ø.360 at the .XXX row on the section (SIDE_KEEP "UndercutDia"), .06
+# wide from the seat face at the .XX row and its seat corner R.005 MAX in
+# detail B (DETAIL_KEEP), each on its model dimension.
 requirement(
     "pilot_undercut",
     kind="groove",
     faces=(
         CylinderFace(UNDERCUT_DIA),
         TorusFace(UNDERCUT_DIA / 2.0 + UNDERCUT_CORNER_R_MAX, UNDERCUT_CORNER_R_MAX),
+        # The step wall that ends the undercut, facing the seat face.
+        PlanarFace((0.0, 0.0, 1.0), -UNDERCUT_WIDTH),
     ),
     requirements=("dia", "width", "corner_radius_max"),
     fields={
@@ -519,27 +536,26 @@ requirement(
         "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
         "dia": (
             [2.0 * value for value in UNDERCUT_R_LIMITS],
-            ("UNDERCUT_R_LIMITS", "UNDERCUT_CALLOUT"),
+            ("UNDERCUT_R_LIMITS", (_SELF, "SIDE_KEEP")),
         ),
-        "dia_nominal": (UNDERCUT_DIA, ("UNDERCUT_DIA", "UNDERCUT_CALLOUT")),
+        "dia_nominal": (UNDERCUT_DIA, ("UNDERCUT_DIA", (_SELF, "SIDE_KEEP"))),
         "width": (
             limits(UNDERCUT_WIDTH, UNDERCUT_WIDTH_PLACES, unit=UNIT),
-            ("UNDERCUT_WIDTH", "UNIT", "UNDERCUT_CALLOUT"),
+            ("UNDERCUT_WIDTH", "UNIT", (_SELF, "DETAIL_KEEP")),
         ),
         "width_nominal": (UNDERCUT_WIDTH, ("UNDERCUT_WIDTH",)),
-        "width_from": ("seat_face", ("UNDERCUT_CALLOUT",)),
+        "width_from": ("seat_face", ((_SELF, "DETAIL_KEEP"),)),
         "corner_radius_max": (
             UNDERCUT_CORNER_R_MAX,
-            ("UNDERCUT_CORNER_R_MAX", "UNDERCUT_CALLOUT", (_SELF, "UNDERCUT_TIP_MM")),
+            ("UNDERCUT_CORNER_R_MAX", (_SELF, "DETAIL_KEEP"), (_SELF, "DIMENSION_SUFFIXES")),
         ),
-        "corner_at": ("seat_face", ("UNDERCUT_CALLOUT",)),
+        "corner_at": ("seat_face", ((_SELF, "DETAIL_KEEP"),)),
         "mate": (SPROCKET_NUMBER, ("SPROCKET_NUMBER",)),
-        "callout": (UNDERCUT_CALLOUT, ("UNDERCUT_CALLOUT",)),
     },
     precision={
-        "dia": UNDERCUT_DIA_PLACES,
-        "width": UNDERCUT_WIDTH_PLACES,
-        "corner_radius_max": UNDERCUT_CORNER_R_PLACES,
+        "dia": _P["UndercutDia"],
+        "width": _P["UndercutWidth"],
+        "corner_radius_max": _P["UndercutCornerR"],
     },
 )
 requirement(
@@ -812,27 +828,19 @@ def _undercut_detail(adapter: Any, side: Any) -> Any:
     return detail
 
 
-def _undercut_note(adapter: Any, detail: Any) -> None:
-    """The undercut's size and seat-corner limit on one leader note in
-    detail B, its tip on the floor beside the seat corner, read where the
-    native detail actually projects that point."""
-    tip = model_point_in_view(
+def _assert_detail_projection(adapter: Any, detail: Any) -> None:
+    """DETAIL_KEEP is laid out on ``_detail_xy``: prove detail B projects the
+    undercut's seat corner there, so its two dimensions land where planned."""
+    corner = (0.0, UNDERCUT_DIA / 2.0)
+    actual = model_point_in_view(
         adapter,
         detail,
-        (0.0, UNDERCUT_TIP_MM[1] / 1000.0, UNDERCUT_TIP_MM[0] / 1000.0),
-        label="undercut floor beside the seat corner",
+        (0.0, corner[1] / 1000.0, corner[0] / 1000.0),
+        label="undercut seat corner",
     )
-    expected = _detail_xy(*UNDERCUT_TIP_MM)
-    if math.dist(tip[:2], expected) > 0.0005:
-        raise RuntimeError(f"detail B projects the undercut floor at {tip}, not {expected}")
-    add_leader_note(
-        adapter,
-        UNDERCUT_CALLOUT,
-        text_xy=UNDERCUT_TEXT_XY,
-        attach_xy=tip[:2],
-        view=detail,
-        label="pilot-root undercut",
-    )
+    expected = _detail_xy(*corner)
+    if math.dist(actual[:2], expected) > 0.0005:
+        raise RuntimeError(f"detail B projects the seat corner at {actual}, not {expected}")
 
 
 def _set_dimension_suffixes(
@@ -991,7 +999,16 @@ def build(adapter: Any) -> dict[str, str]:
         set_hidden_lines_removed(adapter, view)
     detail = _undercut_detail(adapter, side)
     set_hidden_lines_removed(adapter, detail)
-
+    _assert_detail_projection(adapter, detail)
+    # Detail B takes its dimensions first: a dimension its parent section has
+    # imported is never imported again (draw_dt_crank_handle_pivot_screw).
+    detail_annotations = curate_view_dimensions(
+        adapter,
+        detail,
+        keep=DETAIL_KEEP,
+        view_label="undercut detail",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
     end_annotations = curate_view_dimensions(
         adapter,
         end,
@@ -1006,7 +1023,7 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="side",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    annotations = [*end_annotations, *side_annotations]
+    annotations = [*end_annotations, *side_annotations, *detail_annotations]
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
@@ -1020,7 +1037,6 @@ def build(adapter: Any) -> dict[str, str]:
     if add_note(adapter, NOTES_TEXT, *NOTES_XY) is None:
         raise RuntimeError("failed to add the collar's numbered sheet notes")
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
-    _undercut_note(adapter, detail)
 
     return finalize_drawing(
         adapter,

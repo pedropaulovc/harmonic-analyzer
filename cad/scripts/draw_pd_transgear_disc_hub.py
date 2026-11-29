@@ -744,7 +744,7 @@ requirement(
         "leg_nominal": (_spec.BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
         "angle_deg": (45.0, ("BORE_MOUTH_CHAMFER_TEXT",)),
         "edge_of": ("bore", ("BORE_CALLOUT_BELOW",)),
-        "at_face": (["spigot_end", "hub_front_face"], ("BORE_MOUTH_CHAMFER_TEXT",)),
+        "at_face": (["spigot_end", "front_face"], ("BORE_MOUTH_CHAMFER_TEXT",)),
         "callout": (
             _spec.BORE_MOUTH_CHAMFER_TEXT,
             ("BORE_MOUTH_CHAMFER_TEXT", "BORE_CALLOUT_BELOW"),

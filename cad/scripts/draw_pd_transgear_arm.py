@@ -80,6 +80,7 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _hole_spec import blind_cut_dia_mm
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
@@ -666,8 +667,10 @@ requirement(
     faces=(
         CylinderFace(SPOT_FACE_DIA),
         PlanarFace((0.0, 0.0, 1.0), SPOT_FACE_FLOOR_FROM_FRONT),
+        # The floor corner's R.020 MAX, modelled at its limit.
+        TorusFace(SPOT_FACE_DIA / 2.0 - SPOT_FACE_CORNER_R_MAX, SPOT_FACE_CORNER_R_MAX),
     ),
-    requirements=("dia", "floor"),
+    requirements=("dia", "floor", "corner_radius_max"),
     fields={
         "plane": (_plane("z", SPOT_FACE_FLOOR_FROM_FRONT), ((_GEOM, "SPOT_FACE_FLOOR_FROM_FRONT"),)),
         "entry": ([0.0, 0.0, THICKNESS], ((_GEOM, "THICKNESS"),)),
