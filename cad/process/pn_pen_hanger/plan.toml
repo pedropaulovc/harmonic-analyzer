@@ -15,16 +15,16 @@
 #
 # Route: Setup 1 saw the three blanks and a 1.40 x 6 in spoil plate off the
 # 1/2 x 6 in 6061 flat (stock.6061-flat-1-2x6-54in) and mic the blanks.
-# Setup 2 (PH01): the strap blank flat on the spoil plate on two 1 in
+# Setup 2 (pn-pen-hanger-01-strap): the strap blank flat on the spoil plate on two 1 in
 # parallels, back face up, gripped on its two as-supplied edges: spot and
 # drill the #15 screw hole, then the strap's outline on fourteen tabs (seven
-# on each long edge). Setup 3 (PH02): the two plate blanks end to end the same
+# on each long edge). Setup 3 (pn-pen-hanger-02-plates): the two plate blanks end to end the same
 # way: each plate's outline on four tabs (two on each long side). Setup 4,
 # bench: saw the parts off their tabs, file the stubs, deburr, inspect.
 # Setup 5, in the mill's vise (no spindle): degrease, bond the plates to the
 # strap's front with Loctite 638, the lower plate flush with the foot and
 # both corners against a gauge block, the upper one set from the lower by a
-# gauge-block stack; 24 h cure in the clamping. Setup 6 (PH03), the same
+# gauge-block stack; 24 h cure in the clamping. Setup 6 (pn-pen-hanger-03-slots), the same
 # clamping: the strap's rise and the upper plate's drop read on the DRO,
 # then both slots in line in one set of passes with the 1/8 in end mill.
 # Setup 7, bench: deburr, try the slots on the pen rod with a .007 feeler
@@ -75,8 +75,8 @@
 # kept for both; X0 the left end of the (left) blank, edge finder. Setup 6:
 # X0 the strap's foot end, Y0 the fixed jaw, Z0 the plates' far ends.
 #
-# NC (cam:pn_pen_hanger, cad/process/pn_pen_hanger/cam.py): PH01_strap,
-# PH02_plates, PH03_slots. Program names, the [parameters] and the
+# NC (cam:pn_pen_hanger, cad/process/pn_pen_hanger/cam.py): pn-pen-hanger-01-strap,
+# pn-pen-hanger-02-plates, pn-pen-hanger-03-slots. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 #1 centre drill, T2
 # #15 drill, T3 1/8 in end mill.
@@ -334,7 +334,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) and two plate blanks {{process.plate_blank_length_in:.2f}}–{{process.plate_blank_length_max_in:.2f}} long (aim 1.77) off the end of a 72 in length of the 1/8 x 1-1/2 in flat, each marked off with the tape. File the burrs off every sawn end."
 feed = "hand"
-inspection = "Strap blank at least {{process.blank_length_in:.2f}} long (the tape): the 6.380 strap with .31 at its top end and at least .30 past its foot for the frame. Each plate blank {{process.plate_blank_length_in:.3f}}–{{process.plate_blank_length_max_in:.3f}} (the calipers): PH02 cuts plate 2 at a fixed place, 1.775 from X0, and the blanks are butted, so blank 1's length sets plate 2's frame ends; inside this band every frame end keeps at least .18 past the cutter. Shorter: saw another; longer: file it down."
+inspection = "Strap blank at least {{process.blank_length_in:.2f}} long (the tape): the 6.380 strap with .31 at its top end and at least .30 past its foot for the frame. Each plate blank {{process.plate_blank_length_in:.3f}}–{{process.plate_blank_length_max_in:.3f}} (the calipers): pn-pen-hanger-02-plates cuts plate 2 at a fixed place, 1.775 from X0, and the blanks are butted, so blank 1's length sets plate 2's frame ends; inside this band every frame end keeps at least .18 past the cutter. Shorter: saw another; longer: file it down."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.plate_blank_length_min_mm}}", "{{process.plate_blank_length_max_mm}}"] },
 ]
@@ -363,7 +363,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6; jaws 6.25 wide), one against each jaw; the spoil plate on them, 6 in along X. The strap blank on the spoil plate, BACK up, its two as-supplied edges in the jaws, centred along the jaws by eye (about .40 past each jaw side). The spoil plate is shorter than the strap: slide it along under the blank until its left end is .05–.15 inside the blank's left end (a rule), so it lies under the strap's top end and the screw hole; the foot end is cut over air. Close the vise snug, tapping the blank down: the strap hangs on its tabs in the blank's frame, and the frame's two long strips carry the grip; do not crank it."
-datum = "Program PH01_strap (T1, T2, T3). G54: X0 the blank's left end (the strap's top end .315 in from it), Y0 the fixed jaw's face, Z0 the spoil plate's top. +X toward the blank's right end (the strap's foot), +Y toward the fixed jaw: the strap lies at −Y, its outer edge toward the fixed jaw."
+datum = "Program pn-pen-hanger-01-strap (T1, T2, T3). G54: X0 the blank's left end (the strap's top end .315 in from it), Y0 the fixed jaw's face, Z0 the spoil plate's top. +X toward the blank's right end (the strap's foot), +Y toward the fixed jaw: the strap lies at −Y, its outer edge toward the fixed jaw."
 diagram = { file = "diagrams/strap.svg", alt = "To scale. Plan view: the strap blank across the jaws on the spoil plate, back face up, the strap's tapering outline drawn in it with the top end to the left, seven tabs along each long edge; the #15 drill in the screw hole near the top end's outer corner. Across the jaws at the hole: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the drill's point in the spoil plate." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -402,7 +402,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run PH01_strap (M6 T1, the #1 centre drill in the drill chuck, at least 1.00 in out; set 2800): spot the screw hole Ø{{process.spot_dia_mm:in.3dot}}, .20 below the strap's top end and .27 in from its outer top corner (toward the fixed jaw)."
+instruction = "Run pn-pen-hanger-01-strap (M6 T1, the #1 centre drill in the drill chuck, at least 1.00 in out; set 2800): spot the screw hole Ø{{process.spot_dia_mm:in.3dot}}, .20 below the strap's top end and .27 in from its outer top corner (toward the fixed jaw)."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -447,7 +447,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2: the spoil plate on the parallels, where Setup 2 left it. The two plate blanks on it end to end, 1 on the left, their ends butted, centred along the jaws by eye (the pair, about 3.55 long, sits inside the jaws and over the spoil plate), their as-supplied edges in the jaws. Close the vise snug, tapping them down."
-datum = "Program PH02_plates (T3). G54: X0 blank 1's left end (picked up), Y0 and Z0 kept from Setup 2."
+datum = "Program pn-pen-hanger-02-plates (T3). G54: X0 blank 1's left end (picked up), Y0 and Z0 kept from Setup 2."
 diagram = { file = "diagrams/plates.svg", alt = "To scale. Plan view: the two plate blanks end to end across the jaws on the spoil plate, each with a .970 x .480 plate outline centred in it and two tabs on each long side; the 1/8 in end mill at its first plunge on plate 1's outline. Across the jaws there: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the end mill's end .010 into the spoil plate." }
 envelope = { x_span_mm = [91.44, "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = 88.9, part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.plate_jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -467,7 +467,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run PH02_plates (M6 T3; set 2800): each plate's outline anticlockwise, four levels to {{process.outline_through_mm:in.3dot}} into the spoil plate; below {{process.tab_top_mm:in.3dot}} the cutter lifts over two tabs on each long side. Each plate's bonded end is its left end (toward −X). Plunges into metal at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
+instruction = "Run pn-pen-hanger-02-plates (M6 T3; set 2800): each plate's outline anticlockwise, four levels to {{process.outline_through_mm:in.3dot}} into the spoil plate; below {{process.tab_top_mm:in.3dot}} the cutter lifts over two tabs on each long side. Each plate's bonded end is its left end (toward −X). Plunges into metal at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "plate outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.plate_end_waste_mm}}", 34.544] },
@@ -505,7 +505,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect the strap: its top end's run and its foot's width, the screw hole, the tab stubs."
-inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved PH01 path; the rise is read on the DRO in Setup 6. Outside: stop and tell the owner."
+inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved pn-pen-hanger-01-strap path; the rise is read on the DRO in Setup 6. Outside: stop and tell the owner."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.top_end_top_run_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_bottom_width_band_mm}}" },
@@ -569,7 +569,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 5: the bonded strap front up on the support block and the jack, both plates' outer sides on the fixed jaw, the packing block (on the strap and the parallel) between their inner sides and the moving jaw. Check the vise is still snug (do not tighten more)."
-datum = "Program PH03_slots (T3). G54: X0 the strap's foot end (the lower plate's outer face), Y0 the fixed jaw's face, Z0 the plates' far ends (the higher of the two). +X toward the strap's top end, +Y toward the fixed jaw."
+datum = "Program pn-pen-hanger-03-slots (T3). G54: X0 the strap's foot end (the lower plate's outer face), Y0 the fixed jaw's face, Z0 the plates' far ends (the higher of the two). +X toward the strap's top end, +Y toward the fixed jaw."
 diagram = { file = "diagrams/slots.svg", alt = "To scale. Side view from the moving jaw: the bonded strap on the support block and the screw jack, the two plates standing up from it, the 1/8 in end mill at the slots' floor in the upper plate on its pass along X through both plates in line; the slots ({{cad.slots_width_nominal_in:.3dot}}) wide, made to the pen rod, and .420 deep from the plates' far ends; the packing block in front, its top .03 above them; the jaws' top." }
 envelope = { x_span_mm = [49.69, "{{process.slot_cutter_dia_mm}}", "{{process.slot_cutter_dia_mm}}", 5.08], y_span_mm = [62.992, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_block_mm}}", "{{process.packing_block_mm}}", "{{cad.strap_front_thickness_as_supplied_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bond_seat_mm}}", 13.97], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.slot_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 62.992, along_jaws_mm = "{{process.packing_length_mm}}", part_height_mm = "{{cad.guide_plates_reach_mm}}", parallel_height_mm = "{{process.bond_seat_mm}}", overhang_mm = ["{{process.slot_jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -600,7 +600,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run PH03_slots (M6 T3, 1/8 in end mill at least .55 in out of the collet; set 2800): both slots in line, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep; on each level one pass along X through both plates and back, .0380 either side of the centre line ({{process.slot_width_mm:in.4dot}} wide). Before Cycle Start, brush cutting oil on both plates' far ends; hands clear while it runs."
+instruction = "Run pn-pen-hanger-03-slots (M6 T3, 1/8 in end mill at least .55 in out of the collet; set 2800): both slots in line, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep; on each level one pass along X through both plates and back, .0380 either side of the centre line ({{process.slot_width_mm:in.4dot}} wide). Before Cycle Start, brush cutting oil on both plates' far ends; hands clear while it runs."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },

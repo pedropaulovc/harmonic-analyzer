@@ -13,7 +13,7 @@ safe and clearance heights and the vise jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): both domes are turned first; the shaft
 then lies along the vise jaws on one 1 in parallel on edge, centred between
-the jaws, centred along them, gripped on its O.D.: FS01 mills both
+the jaws, centred along them, gripped on its O.D.: ch-fulcrum-shaft-01-flats mills both
 flats in one clamping, so they face the same way.
 
 Work frame (G54): X0 the apex of dome A (the datum end), +X along the shaft;
@@ -35,10 +35,10 @@ from typing import Any
 
 STEM = "ch_fulcrum_shaft"
 COMMENT = "MHA-CH-04 fulcrum shaft"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("FS01_flats", ("flats",)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("ch-fulcrum-shaft-01-flats", ("flats",)),)
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.
-LOAD_FIRST_TOOL = ("FS01_flats",)
+LOAD_FIRST_TOOL = ("ch-fulcrum-shaft-01-flats",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-eighth",)

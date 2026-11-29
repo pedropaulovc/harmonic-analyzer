@@ -19,27 +19,27 @@ shapes only).
 Route (plan text in ``plan.toml``): one blank of 1/2 x 2-1/4 in 1018 flat,
 sawn 1.05-1.15 long, per run; the bar's width is the block's width (X) with
 its waste on the ends, the sawn length its height (Y), the bar's thickness
-its depth (Z). PB01 (on edge, back face against the fixed jaw) skims a sawn
-face to the bottom face B. PB02 (on edge, gripped on the bar's two edges, B
+its depth (Z). dt-pinion-pivot-block-01-bottom (on edge, back face against the fixed jaw) skims a sawn
+face to the bottom face B. dt-pinion-pivot-block-02-top-holds (on edge, gripped on the bar's two edges, B
 down) faces the top to the height, then spots and drills both #9 hold-down
-holes through between the parallels. PB03 (upright, gripped on B and the top)
-skims the east bar edge to the east end; PB04 (turned over) faces the west
-end to the width. PB05 (lying, gripped on the two ends) faces the front face
+holes through between the parallels. dt-pinion-pivot-block-03-east-end (upright, gripped on B and the top)
+skims the east bar edge to the east end; dt-pinion-pivot-block-04-width (turned over) faces the west
+end to the width. dt-pinion-pivot-block-05-front-bores (lying, gripped on the two ends) faces the front face
 to the depth, then spots both bores, drills the pivot bore C and the lift
 bore F through, and reams the pivot bore .2510 (owner ruling 2026-11-24,
 fit audit question 12; fit audit F26).
 
 Work frames (G54), each set in its setup:
-- PB01: X0 the east bar edge (the left end), Y0 the fixed jaw (the back
+- dt-pinion-pivot-block-01-bottom: X0 the east bar edge (the left end), Y0 the fixed jaw (the back
   face), Z0 the faced bottom face B.
-- PB02: X0 the back face, Y0 the fixed jaw (the east bar edge), Z0 the
+- dt-pinion-pivot-block-02-top-holds: X0 the back face, Y0 the fixed jaw (the east bar edge), Z0 the
   parallels' top (B). The hold-downs' stations count from the east bar edge:
-  PB03 takes exactly ``east_skim_mm`` off that edge, so they land at their
+  dt-pinion-pivot-block-03-east-end takes exactly ``east_skim_mm`` off that edge, so they land at their
   drawn stations from the finished ends.
-- PB03: X0 the back face, Y0 the fixed jaw (B), Z0 the faced east end.
-- PB04: X0 the back face, Y0 the fixed jaw (the top face), Z0 the parallels'
+- dt-pinion-pivot-block-03-east-end: X0 the back face, Y0 the fixed jaw (B), Z0 the faced east end.
+- dt-pinion-pivot-block-04-width: X0 the back face, Y0 the fixed jaw (the top face), Z0 the parallels'
   top (the east end).
-- PB05: X0 the bottom face B, Y0 the fixed jaw (the west end), Z0 the
+- dt-pinion-pivot-block-05-front-bores: X0 the bottom face B, Y0 the fixed jaw (the west end), Z0 the
   parallels' top (the back face).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -59,12 +59,12 @@ COMMENT = "MHA-DT-18 pinion pivot block"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PB01_bottom", ("bottom_face",)),
-    ("PB02_top_holds", (("top_face",), ("hold_spot",), ("hold_drill",))),
-    ("PB03_east_end", ("east_end",)),
-    ("PB04_width", ("west_end",)),
+    ("dt-pinion-pivot-block-01-bottom", ("bottom_face",)),
+    ("dt-pinion-pivot-block-02-top-holds", (("top_face",), ("hold_spot",), ("hold_drill",))),
+    ("dt-pinion-pivot-block-03-east-end", ("east_end",)),
+    ("dt-pinion-pivot-block-04-width", ("west_end",)),
     (
-        "PB05_front_bores",
+        "dt-pinion-pivot-block-05-front-bores",
         (
             ("front_face",),
             ("bore_spot",),
@@ -573,7 +573,7 @@ def context(
         "front": _frame([g["west"], g["bottom"], 0.0], [-1, 0, 0], [0, 0, 1]),
     }
     for key, frame in frames.items():
-        # Each frame's back face is at X0 or (PB01) the jaw at Y0, its part to +X.
+        # Each frame's back face is at X0 or (dt-pinion-pivot-block-01-bottom) the jaw at Y0, its part to +X.
         corner = _to(frame, [g["east"], g["bottom"], 0.0])
         if key == "bottom" and not math.isclose(corner[1], 0.0, abs_tol=1e-6):
             raise ValueError("bottom: the back face is not at Y0")
@@ -593,10 +593,10 @@ def context(
         x, y, z = _to(frames["top"], hole["at"])
         if not math.isclose(z, height, abs_tol=1e-6):
             raise ValueError(
-                f"{hole['name']} does not enter at the top in the PB02 frame"
+                f"{hole['name']} does not enter at the top in the dt-pinion-pivot-block-02-top-holds frame"
             )
         holds.append([_r(x), _r(y)])
-    # The stations the sheet prints for PB02, from the east bar edge.
+    # The stations the sheet prints for dt-pinion-pivot-block-02-top-holds, from the east bar edge.
     _agree(plan, "hold_west_y_mm", holds[0][1])
     _agree(plan, "hold_east_y_mm", holds[1][1])
     bores = []
@@ -604,12 +604,12 @@ def context(
         x, y, z = _to(frames["front"], hole["at"])
         if not math.isclose(z, depth, abs_tol=1e-6):
             raise ValueError(
-                f"{hole['name']} does not enter at the front in the PB05 frame"
+                f"{hole['name']} does not enter at the front in the dt-pinion-pivot-block-05-front-bores frame"
             )
         bores.append([_r(x), _r(y)])
     pivots, lifts = bores[:1], bores[1:]
-    # The holes clear the parallels: PB02's against the bar edges (the
-    # narrowest bar puts the moving jaw's nearest), PB05's against the ends.
+    # The holes clear the parallels: dt-pinion-pivot-block-02-top-holds's against the bar edges (the
+    # narrowest bar puts the moving jaw's nearest), dt-pinion-pivot-block-05-front-bores's against the ends.
     for x, y in holds:
         if not (-w_min + t < y - d9 / 2 and y + d9 / 2 < -t):
             raise ValueError(f"the hold-down at Y {y} reaches a parallel ({t} thick)")
@@ -883,9 +883,9 @@ def context(
         ]
 
     single = {
-        "PB01_bottom": "bottom_face",
-        "PB03_east_end": "east_end",
-        "PB04_width": "west_end",
+        "dt-pinion-pivot-block-01-bottom": "bottom_face",
+        "dt-pinion-pivot-block-03-east-end": "east_end",
+        "dt-pinion-pivot-block-04-width": "west_end",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -900,7 +900,7 @@ def context(
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
     spot_r = CENTRE_DRILL["body_mm"] / 2
-    name = "PB02_top_holds"
+    name = "dt-pinion-pivot-block-02-top-holds"
     expect += [
         [
             name,
@@ -923,7 +923,7 @@ def context(
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-    name = "PB05_front_bores"
+    name = "dt-pinion-pivot-block-05-front-bores"
     expect += [
         [
             name,

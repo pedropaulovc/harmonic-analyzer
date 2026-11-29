@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 3: the #37 drill down through the foot. Left: looking along the jaws from the right end, 2 px/mm, as the setup picture; right: the top of the blank at 8 px/mm, and the seat from above, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3 (MB02_seat): the #37 drill through the foot, at mounting hole 1</text>
+  <text class="title" x="20" y="20">Setup 3 (mg-magnifying-bracket-02-seat): the #37 drill through the foot, at mounting hole 1</text>
   <rect class="fixture-vise" x="40" y="385" width="200" height="12"/>
   <rect class="clamp" x="77" y="295.1" width="60" height="89.9"/>
   <rect class="clamp" x="162.4" y="295.1" width="60" height="89.9"/>

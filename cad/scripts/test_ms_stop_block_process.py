@@ -98,12 +98,12 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
         "tap-guide": 6,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
-    assert "MS05_relief" not in dict(RECIPE.PROGRAMS)
-    # The thumb hole is tapped where MS08 drilled it.
+    assert not any(name.endswith("-relief") for name, _ops in RECIPE.PROGRAMS)
+    # The thumb hole is tapped where ms-stop-block-09-thumb drilled it.
     drilled = next(
         kwargs["centres"]
         for program, check, kwargs in context["expect"]
-        if program == "MS08_thumb@1" and check == "holes"
+        if program == "ms-stop-block-09-thumb@1" and check == "holes"
     )
     assert drilled == [context["manual"]["tap_thumb"]["at"]]
     for stop in context["manual"].values():

@@ -10,9 +10,9 @@
 # split off a 13 in length on the table first, held as the jig's carrier and
 # base bar were (ebd3bf3b44 plans: 1-2-3 blocks, LMS 1268 strap clamps; owner
 # ruling #2083: mill the bar to width, no bandsaw rip). In that one clamping
-# SP01 mills the plate's front edge, cuts a 1/2 in slot behind its back edge
+# ch-rocker-strap-tl-sub-plate-01-split-edges mills the plate's front edge, cuts a 1/2 in slot behind its back edge
 # and finishes the back edge, so both long edges are milled before the vise
-# grips them. SP02 then cuts everything on the top in one vise
+# grips them. ch-rocker-strap-tl-sub-plate-02-top then cuts everything on the top in one vise
 # clamping: the fence and stop tops faced, the plate top (Z0) milled down
 # round them, its walls (the fence face Y0, the stop face X0), the hub
 # counterbore, the fence notches and clamp pockets (1/8 in end mill), and
@@ -49,7 +49,7 @@
 # (the hole through plus the plug tap's chamfer) is under 1/2 in, so the
 # point follows the whole thread. FluidNC refuses jogs in the Hold an M0
 # leaves (wiki.fluidnc.com/en/features/single_block_mode), so each tap stop
-# is its own file ending M30 over its hole (SP03_tap_*).
+# is its own file ending M30 over its hole (ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 to ch-rocker-strap-tl-sub-plate-07-tap-hub).
 #
 # Adapter plan: prechips' fence_plate adapter binds every printed size, band,
 # station, the drawing number and the revision from the plate's feature
@@ -102,7 +102,7 @@ blank_length_in = 13.0
 saw_length_tol_mm = 2.54
 blank_width_in = 6.0
 blank_thickness_in = 0.5
-# The bar is miked before Setup 2: SP01 and SP02 are posted for this band
+# The bar is miked before Setup 2: ch-rocker-strap-tl-sub-plate-01-split-edges and ch-rocker-strap-tl-sub-plate-02-top are posted for this band
 # (their stock top is the thickest bar's); a bar under .495 might not leave
 # the faced top, one over .505 is cut deeper than the declared cuts. Out of
 # band, stop.
@@ -110,15 +110,15 @@ blank_thickness_min_in = 0.495
 blank_thickness_max_in = 0.505
 # Work-zero entries (mm, model frame): the .200 in edge finder's centre half
 # its Ø off the edge it finds; T1's tip on a .002 in feeler leaf on the table
-# beside the bar (SP01: 1-2-3 block and Z0 above the underside over it) or on
-# the top parallel, no plate in (SP02).
+# beside the bar (ch-rocker-strap-tl-sub-plate-01-split-edges: 1-2-3 block and Z0 above the underside over it) or on
+# the top parallel, no plate in (ch-rocker-strap-tl-sub-plate-02-top).
 sp01_x_set_mm = -15.24
 sp01_y_set_mm = -67.056
 sp01_z_set_mm = -35.9156
 sp02_x_set_mm = -15.24
 sp02_y_set_mm = 10.16
 sp02_z_set_mm = -10.5156
-# The fence top, faced, plus the .002 in leaf: SP02's Z check after homing.
+# The fence top, faced, plus the .002 in leaf: ch-rocker-strap-tl-sub-plate-02-top's Z check after homing.
 sp02_z_check_mm = 1.9304
 # Tapping under the spring tap guide (tools.tap-guide-fisher), on Setup 3's
 # 1.5 in parallels: the guide and the tap in its wrench together reach at
@@ -140,7 +140,7 @@ tap_wrench_reach_max_mm = 202.43
 # (test_shop_equipment.py holds them to the record).
 tap_guide_dia_mm = 12.7
 tap_guide_point_dia_mm = 4.7625
-# SP01, on the table. The front edge loses edge_stock_mm off the as-received
+# ch-rocker-strap-tl-sub-plate-01-split-edges, on the table. The front edge loses edge_stock_mm off the as-received
 # bar edge (an extruded edge; .040 in cleans its corner radius and width
 # spread, the author's allowance): a rough pass edge_rough_woc_mm and a
 # finish pass edge_finish_mm. The slot is roughed edge_finish_mm off the
@@ -159,7 +159,7 @@ side_max_stepdown_mm = 7.62
 # Slot levels, full width: at most .138 in each (four equal levels), the
 # author's choice for a 2-flute HSS slot at the base bar's slot setting.
 slot_step_mm = 3.5
-# SP02, in the vise. The fence and stop tops are faced in three passes each
+# ch-rocker-strap-tl-sub-plate-02-top, in the vise. The fence and stop tops are faced in three passes each
 # (12.7 mm plus the 0.5 mm overhang at both sides: face_woc_mm a pass), at
 # most the thickest bar's 0.381 mm off; the plate top (Z0) is milled from the
 # bar's top in one level, floor_woc_mm a pass (fifteen over 63.75 mm), at
@@ -201,7 +201,7 @@ hub_hole_depth_mm = 5.8674
 # Tool lengths and heights (mm): heights above the table, tool lengths from
 # spindle nose to tip.
 block_height_mm = 25.4           # 1-2-3 blocks lying flat, 1 in up.
-strap_inset_mm = 63.5           # SP01's straps over the blocks' middles.
+strap_inset_mm = 63.5           # ch-rocker-strap-tl-sub-plate-01-split-edges's straps over the blocks' middles.
 strap_right_x_mm = 266.7        # plate_length_mm − strap_inset_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
@@ -308,7 +308,7 @@ inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape
 gauge_checks = [{ gauge = "micrometers", band_mm = [12.573, 12.827] }]
 feed = "hand"
 
-# SP01, one clamping. The strip that becomes the plate sits on its own three
+# ch-rocker-strap-tl-sub-plate-01-split-edges, one clamping. The strip that becomes the plate sits on its own three
 # blocks under its own two straps, and the slot's two tabs keep it joined to
 # the rest of the bar (on its own two blocks under its own two straps) until
 # the bench. The straps run along X from studs beyond the bar's ends, so no
@@ -320,7 +320,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table,
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. Either broad face down on the five 1-2-3 blocks lying flat (1 in up, 3 in along X): three centred under the front 3 in of the bar (the plate), 1 in in from its ends and under its middle; two flush with the bar's back edge, 1 in in from its ends. Four step clamps (LMS 1268 kit) along X from studs beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end). The plate's blocks stay 1/2 in clear of the front edge and the slot line, the back blocks .45 in clear of the slot line; no step clamp over an edge the cutter runs along."
-datum = "Program SP01_split_edges (cam:ch_rocker_strap_tl_sub_plate), in the plate's frame: X0 {{cad.stop_width_mm:in.3dot}} in in from the bar's left sawn end; Y0 2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); Z0 {{cad.plate_top_height_mm:in.3dot}} above the underside. +Y toward the back of the table. After homing again (the standing page says when), check Y on the front edge: before the file has cut it the finder reads Y-67.056, after its finish pass Y-66.040. One off, the front edge part cut, or the bar moved once cutting has begun: stop and tell the owner. The bar moved before any cut: clamp it again and repeat the first operation."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-split-edges (cam:ch_rocker_strap_tl_sub_plate), in the plate's frame: X0 {{cad.stop_width_mm:in.3dot}} in in from the bar's left sawn end; Y0 2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); Z0 {{cad.plate_top_height_mm:in.3dot}} above the underside. +Y toward the back of the table. After homing again (the standing page says when), check Y on the front edge: before the file has cut it the finder reads Y-67.056, after its finish pass Y-66.040. One off, the front edge part cut, or the bar moved once cutting has begun: stop and tell the owner. The bar moved before any cut: clamp it again and repeat the first operation."
 diagram = { file = "diagrams/split.svg", alt = "Plan of the bar on the table: five 1-2-3 blocks, three under the plate and two under the rest of the bar, and four step clamps along X; the plate is the front 3 in strip; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the slot behind the strip, but for two tabs behind the plate's step clamps, and the strip's back edge." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [152.4, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
@@ -342,7 +342,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run SP01_split_edges (M6 T1, 1/2 in end mill; set 2250). Front edge, cutter moving +X (conventional), two equal levels, tip {{process.cutter_tip_below_mm:in.2dot}} under the bar: rough {{process.edge_rough_woc_mm:in.3dot}}, finish {{process.edge_finish_mm:in.3dot}}."
+instruction = "Run ch-rocker-strap-tl-sub-plate-01-split-edges (M6 T1, 1/2 in end mill; set 2250). Front edge, cutter moving +X (conventional), two equal levels, tip {{process.cutter_tip_below_mm:in.2dot}} under the bar: rough {{process.edge_rough_woc_mm:in.3dot}}, finish {{process.edge_finish_mm:in.3dot}}."
 settings = "em-half-hss-6061-v11-wide"
 milling_cuts = [
   { name = "front edge rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.side_max_stepdown_mm}}", radial_woc_mm = "{{process.edge_rough_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"], finish_cut = "front edge finish", finish_stock_mm = { y = "{{process.edge_finish_mm}}", z = "through" }, max_deflection_mm = 0.1 },
@@ -393,7 +393,7 @@ inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (cal
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
 feed = "hand"
 
-# SP02, one vise clamping for everything on the top. Beam stations are from
+# ch-rocker-strap-tl-sub-plate-02-top, one vise clamping for everything on the top. Beam stations are from
 # the left sawn end (X0 is at 12.7); the plate is centred in the jaws, its
 # thinnest section the plate under Z0.
 [[setups]]
@@ -403,7 +403,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels of the owned set stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops. It stands 3.38 in past each jaw: under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end, a jack just touching the underside ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the HHIP 3900-0070 machinist's jack on a 1-2-3 block lying flat, at the right end the HHIP 3900-0266 Little Giant jack screw on a 1-2-3 block on its 2 in side. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
-datum = "Program SP02_top, the plate's frame (the G54 of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward the fixed jaw; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. After homing again (the standing page says when), check G54 before Cycle Start: the edge finder on the LEFT end reads X {{process.sp02_x_set_mm:.3f}}; once the fence face is cut, the finder on it from the front reads Y -2.540; once the tops are faced: console M6 T1, then T1's tip on a .002 leaf on the fence top reads Z {{process.sp02_z_check_mm:.3f}}. One off, or the plate moved or lifted in the vise: stop and tell the owner. Before the fence face is cut: unclamp and run the first operation again."
+datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the G54 of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward the fixed jaw; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. After homing again (the standing page says when), check G54 before Cycle Start: the edge finder on the LEFT end reads X {{process.sp02_x_set_mm:.3f}}; once the fence face is cut, the finder on it from the front reads Y -2.540; once the tops are faced: console M6 T1, then T1's tip on a .002 leaf on the fence top reads Z {{process.sp02_z_check_mm:.3f}}. One off, or the plate moved or lifted in the vise: stop and tell the owner. Before the fence face is cut: unclamp and run the first operation again."
 diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, hatched what this setup removes; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate top above the jaws, the end mill's tip at the fence height." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.width_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_below_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{process.bar_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -431,7 +431,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run SP02_top (M6 T1, 1/2 in end mill; set 2250). The fence top (passes along X) and the end-stop top (passes along Y) faced to {{cad.fence_height_in:.3dot}} above Z0 (Z{{cad.fence_height_mm:.3f}} in the file), three zigzag passes each."
+instruction = "Run ch-rocker-strap-tl-sub-plate-02-top (M6 T1, 1/2 in end mill; set 2250). The fence top (passes along X) and the end-stop top (passes along Y) faced to {{cad.fence_height_in:.3dot}} above Z0 (Z{{cad.fence_height_mm:.3f}} in the file), three zigzag passes each."
 settings = "em-half-hss-6061-v11-wide"
 milling_cuts = [
   { name = "fence and stop tops", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"] },
@@ -570,8 +570,8 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Stop check before SP03_tap_clamp_1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: stop; do not tap on this setup."
-instruction_detailed = "Stop check before SP03_tap_clamp_1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, the plate up to the pocket floors, the collet, the tap guide's 3 1/8 in, and 1 in to bring the point down onto the wrench. Over: stop; do not tap on this setup."
+instruction = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: stop; do not tap on this setup."
+instruction_detailed = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, the plate up to the pocket floors, the collet, the tap guide's 3 1/8 in, and 1 in to bring the point down onto the wrench. Over: stop; do not tap on this setup."
 feed = "hand"
 
 [[setups.operations]]
@@ -579,12 +579,12 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Load and run SP03_tap_clamp_1, then _2, _3, _4, one file per hole, the steps below on each: each file loads T6 (M6; the tap guide in the 1/2 in collet, pointed end out, spindle stays off), goes to Z top over its hole and ends Idle."
+instruction = "Load and run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1, then ch-rocker-strap-tl-sub-plate-04-tap-clamp-2, ch-rocker-strap-tl-sub-plate-05-tap-clamp-3 and ch-rocker-strap-tl-sub-plate-06-tap-clamp-4, one file per hole, the steps below on each: each file loads T6 (M6; the tap guide in the 1/2 in collet, pointed end out, spindle stays off), goes to Z top over its hole and ends Idle."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "4-40 tap in the T-handle wrench in the hole, tap fluid; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home."
-diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. SP03_tap_clamp_1 taps hole 1 first, at X 25.400 in the overhang past the left jaw." }
+diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 25.400 in the overhang past the left jaw." }
 feed = "hand"
 
 [[setups.operations]]
@@ -600,7 +600,7 @@ speed_kind = "other"
 tool = "tap-10-32"
 drilling = "none"
 sizing = "other"
-instruction = "Load and run SP03_tap_hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide, its point pushed fully home in the wrench. Jog Z up clear of the wrench at the end."
+instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide, its point pushed fully home in the wrench. Jog Z up clear of the wrench at the end."
 diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at the hub hole: the #10-32 tap, to scale across, in the T-handle wrench from the counterbore floor, under the tap guide, its spring point in the wrench's centre hole, all in the tool colour." }
 feed = "hand"
 

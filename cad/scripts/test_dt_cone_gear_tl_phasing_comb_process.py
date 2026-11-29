@@ -78,7 +78,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 def test_context_accepts_the_plan_and_rounds_every_inside_corner(context) -> None:
     assert context["numbers"] == {"em-sixteenth": 1}
-    assert RECIPE.LOAD_FIRST_TOOL == ("CB01_outline",)
+    assert RECIPE.LOAD_FIRST_TOOL == ("dt-cone-gear-tl-phasing-comb-01-outline",)
     outline = next(
         kwargs for _p, check, kwargs in context["expect"] if check == "outline"
     )
@@ -107,7 +107,7 @@ def test_the_recipes_program_passes_every_check_it_declares(context, tmp_path) -
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
-    assert set(times) == {"CB01_outline"}
+    assert set(times) == {"dt-cone-gear-tl-phasing-comb-01-outline"}
 
 
 @pytest.mark.parametrize(

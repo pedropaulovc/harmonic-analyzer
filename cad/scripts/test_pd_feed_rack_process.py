@@ -110,7 +110,7 @@ def test_context_numbers_the_tools_and_runs_each_hole_file_at_its_own_zero(ctx) 
     assert len(taps) == 4
     # Each hole file runs once per hole at X0 Y0, X0 moved onto that hole's
     # tooth by hand: one hole, and the jaws and the stack from all four.
-    for program in ("FR03_spot", "FR04_drill"):
+    for program in ("pd-feed-rack-03-spot", "pd-feed-rack-04-drill"):
         (holes,) = _expect(ctx, program, "holes")
         assert holes["centres"] == [[0.0, 0.0]]
         (keep,) = _expect(ctx, program, "keep_out")
@@ -123,8 +123,8 @@ def test_context_numbers_the_tools_and_runs_each_hole_file_at_its_own_zero(ctx) 
 def test_each_end_is_milled_in_its_own_hold_from_the_milled_left_end(ctx) -> None:
     p = PLAN["parameters"]
     r = p["em_dia_mm"] / 2
-    (left,) = _expect(ctx, "FR01_left", "side_passes")
-    (right,) = _expect(ctx, "FR02_right", "side_passes")
+    (left,) = _expect(ctx, "pd-feed-rack-01-left", "side_passes")
+    (right,) = _expect(ctx, "pd-feed-rack-02-right", "side_passes")
     assert (left["final"], left["direction"]) == (round(-r, 3), -1.0)
     assert (right["final"], right["direction"]) == (
         round(p["length_target_mm"] + r, 3),
@@ -139,11 +139,11 @@ def test_each_end_is_milled_in_its_own_hold_from_the_milled_left_end(ctx) -> Non
             for box in _expect(ctx, program, "keep_out")[0]["boxes"]
             if box["name"] == "fixed jaw"
         )
-        for program in ("FR01_left", "FR02_right")
+        for program in ("pd-feed-rack-01-left", "pd-feed-rack-02-right")
     }
     skim = p["left_end_skim_mm"]
-    assert jaw["FR01_left"]["x"][0] == pytest.approx(p["end_overhang_mm"] - skim)
-    assert jaw["FR02_right"]["x"][1] == pytest.approx(p["right_clamp_end_mm"])
+    assert jaw["pd-feed-rack-01-left"]["x"][0] == pytest.approx(p["end_overhang_mm"] - skim)
+    assert jaw["pd-feed-rack-02-right"]["x"][1] == pytest.approx(p["right_clamp_end_mm"])
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:

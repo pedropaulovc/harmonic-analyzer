@@ -20,11 +20,11 @@ per load side by side across the jaws on the riser: two plain 6061 blocks
 end to end on the vise bed against the fixed jaw, narrower than the load
 (the moving jaw grips the last bar, never the riser) and wide enough to
 seat every bar at least half its width. Foot ends past the left jaw side:
-CA01 faces them, CA02 saws the foot notch. Rolled over, top ends past the
-right jaw side: CA03 faces them to the length, CA04 saws the top notch,
-CA05 spots, drills and reams the pin holes through both cheeks. The riser
+ch-amplitude-bar-01-foot-end faces them, ch-amplitude-bar-02-foot-notch saws the foot notch. Rolled over, top ends past the
+right jaw side: ch-amplitude-bar-03-top-end faces them to the length, ch-amplitude-bar-04-top-notch saws the top notch,
+ch-amplitude-bar-05-pin-hole spots, drills and reams the pin holes through both cheeks. The riser
 lifts the bars so each holder's nose, its tool set out by its stated
-projection, stays above the jaw tops at the deepest cut. CA00, once for a
+projection, stays above the jaw tops at the deepest cut. ch-amplitude-bar-00-riser-face, once for a
 new riser, faces its two blocks side by side along the jaws, each standing
 across them on both 1 in parallels, their tops over the jaw tops: passes
 past both jaw sides, from over the fixed jaw to past the moving jaw. Every
@@ -34,24 +34,24 @@ measuring terms no finer than the shop's gauges) is checked against each
 ledge band.
 
 Work frames (G54), each set in its setup:
-- CA00: X0 the vise's left jaw side, Y0 the fixed jaw, Z0 the higher riser
+- ch-amplitude-bar-00-riser-face: X0 the vise's left jaw side, Y0 the fixed jaw, Z0 the higher riser
   top on its parallels.
-- CA01, CA02: X0 the faced foot end (the bar along +X), Y0 the fixed jaw
+- ch-amplitude-bar-01-foot-end, ch-amplitude-bar-02-foot-notch: X0 the faced foot end (the bar along +X), Y0 the fixed jaw
   (the bars' F faces toward it), Z0 the bars' L faces on the riser.
-- CA03-CA05: X0 the top end at the length (the bar along -X), Y0 the fixed
+- ch-amplitude-bar-03-top-end to ch-amplitude-bar-05-pin-hole: X0 the top end at the length (the bar along -X), Y0 the fixed
   jaw (the B faces toward it), Z0 the bars' R faces on the riser.
 
 The slitting saw runs horizontally on the owned R8 stepped saw arbor: the
 body's shoulder above it, the cap and its screw below it. Its lower face is
-the programmed Z, touched off by hand (it has no tool-setter length, so CA02
-and CA04 load no tool), and its rim cuts the notch floor while its faces cut
+the programmed Z, touched off by hand (it has no tool-setter length, so ch-amplitude-bar-02-foot-notch
+and ch-amplitude-bar-04-top-notch load no tool), and its rim cuts the notch floor while its faces cut
 the walls. Every saw pass runs one way, conventional for an M3 saw: -Y with
 the saw left of the ends, +Y with it right of them (the other way it climbs,
 and a slitting saw climbing grabs: on this arbor, driven by the clamp's
 friction alone, it would turn on it). Each saw program's first pass is half
 a step, then an M0 stop with the spindle off for a look at the saw's witness
 lines; the heaviest pass's handbook torque is held under the clamp's
-friction torque. CA01 and CA03 leave the end mill parked over the saw's
+friction torque. ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave the end mill parked over the saw's
 touch-off station, its tip clear over the bars (the arbor, shorter than the
 end mill, then hangs higher): the saw comes down in Z only, and moves in X
 and Y only with its arbor's body, cap and screw head clear of the bars and
@@ -76,17 +76,17 @@ COMMENT = "MHA-CH-01 amplitude bar, one load"
 # section: the saw's witness-line stop), joined at M6 tool changes and M0
 # stops.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CA00_riser_face", ("riser_face",)),
-    ("CA01_foot_end", ("foot_end",)),
-    ("CA02_foot_notch", (("foot_light",), ("foot_line",), ("foot_notch",))),
-    ("CA03_top_end", ("top_end",)),
-    ("CA04_top_notch", (("top_light",), ("top_line",), ("top_notch",))),
-    ("CA05_pin_hole", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
+    ("ch-amplitude-bar-00-riser-face", ("riser_face",)),
+    ("ch-amplitude-bar-01-foot-end", ("foot_end",)),
+    ("ch-amplitude-bar-02-foot-notch", (("foot_light",), ("foot_line",), ("foot_notch",))),
+    ("ch-amplitude-bar-03-top-end", ("top_end",)),
+    ("ch-amplitude-bar-04-top-notch", (("top_light",), ("top_line",), ("top_notch",))),
+    ("ch-amplitude-bar-05-pin-hole", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
 )
 # The end mill and drill-chuck programs load their own first tool (M6, the
 # tool setter); the saw programs run on the saw already on its arbor and
 # touched off, which the tool setter cannot measure.
-LOAD_FIRST_TOOL = ("CA00_riser_face", "CA01_foot_end", "CA03_top_end", "CA05_pin_hole")
+LOAD_FIRST_TOOL = ("ch-amplitude-bar-00-riser-face", "ch-amplitude-bar-01-foot-end", "ch-amplitude-bar-03-top-end", "ch-amplitude-bar-05-pin-hole")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the cutoff saw, the press and the files are not).
 CAM_TOOLS = ("em-half", "saw", "spot", "drill-49", "reamer-0775")
@@ -150,13 +150,13 @@ WATTS_PER_HP = 745.7
 # Each holder's nose stands at least this far above the jaw tops at its
 # tool's deepest cut.
 HOLDER_CLEAR_MM = 1.0
-# CA00 faces this far past both of the riser blocks' ends, wherever the
+# ch-amplitude-bar-00-riser-face faces this far past both of the riser blocks' ends, wherever the
 # moving jaw closes on them.
 FACE_OVERHANG_MM = 1.0
 # The jaws grip the riser blocks at least this high above their parallels
-# while CA00 faces them.
+# while ch-amplitude-bar-00-riser-face faces them.
 RISER_GRIP_MIN_MM = 12.7
-# CA00's pass, touched off on the higher top, takes at least this (.001) off
+# ch-amplitude-bar-00-riser-face's pass, touched off on the higher top, takes at least this (.001) off
 # the lowest corner Setup 1 accepts.
 RISER_FACE_CUT_MIN_MM = 0.0254
 
@@ -532,7 +532,7 @@ def context(
     # bars' down face), at the riser's least faced height.
     jaw_top = p["vise_jaw_height_mm"] - p["riser_height_min_mm"]
     # The riser's heights: its blank (1 in bar, miked in Setup 1) less one
-    # riser_face_mm CA00 pass; a reface (one more pass) only above
+    # riser_face_mm ch-amplitude-bar-00-riser-face pass; a reface (one more pass) only above
     # riser_reface_floor_mm.
     face = p["riser_face_mm"]
     _agree(plan, "riser_height_min_mm", p["riser_blank_height_min_mm"] - face)
@@ -540,7 +540,7 @@ def context(
     _agree(plan, "riser_reface_floor_mm", p["riser_height_min_mm"] + face)
     if p["riser_blank_spread_max_mm"] + RISER_FACE_CUT_MIN_MM > face + 1e-9:
         raise ValueError(
-            "process.riser_blank_spread_max_mm leaves CA00's one riser_face_mm pass "
+            "process.riser_blank_spread_max_mm leaves ch-amplitude-bar-00-riser-face's one riser_face_mm pass "
             f"under {RISER_FACE_CUT_MIN_MM} mm to take off the lowest corner"
         )
     under = p["riser_parallel_height_mm"]
@@ -837,7 +837,7 @@ def context(
                 f"'{name}' axial_doc_mm is under the bar's height and the tip's overrun"
             )
     projection("the end mill", end_z, "half_mill_projection_min_mm", "half_mill_oal_mm")
-    # CA01 and CA03 leave T1 parked over the saw's touch-off station, its tip
+    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave T1 parked over the saw's touch-off station, its tip
     # CLEAR_MM over the bars' top, and higher if the arbor mounted in its
     # place (its lowest point no more than saw_arbor_length_mm from the nose;
     # T1's tip at least its collet and projection out) would hang lower than
@@ -937,7 +937,7 @@ def context(
     hx, hy, _hz = _to(frames["top"], hole["at"])
     holes = [[_r(hx), _r(hy - k * pitch)] for k in range(n_bars)]
     if not -load < holes[-1][1] < holes[0][1] < 0 or not -protrusion < hx < 0:
-        raise ValueError(f"pin holes {holes} are not on the bars in the CA05 frame")
+        raise ValueError(f"pin holes {holes} are not on the bars in the ch-amplitude-bar-05-pin-hole frame")
 
     # Passes along Y: from beside the moving jaw's side of the load to past
     # the fixed jaw's, or back; the saw starts and ends clear of every bar.
@@ -1035,7 +1035,7 @@ def context(
             }
         )
 
-    # CA00_riser_face, once for a new riser (its own G54: X0 the vise's left
+    # ch-amplitude-bar-00-riser-face, once for a new riser (its own G54: X0 the vise's left
     # jaw side, Y0 the fixed jaw's face, Z0 the higher riser top; the job
     # carries the bar's model only as FreeCAD's Job model). The two blocks
     # side by side along the jaws, centred, each standing across them on
@@ -1052,7 +1052,7 @@ def context(
     riser_jaw_top = p["vise_jaw_height_mm"] - under - p["riser_blank_height_min_mm"]
     if -face < riser_jaw_top + HOLDER_CLEAR_MM - 1e-6:
         raise ValueError(
-            "CA00: the end mill's tip does not pass over the jaw tops: the riser's "
+            "ch-amplitude-bar-00-riser-face: the end mill's tip does not pass over the jaw tops: the riser's "
             "least blank height on its parallels is under them"
         )
     length_min, length_max = p["riser_length_min_mm"], p["riser_length_max_mm"]
@@ -1102,7 +1102,7 @@ def context(
         ),
         _box("fixed jaw", (0.0, jaw_w), (0.0, JAW_DEPTH_MM), riser_jaw_top),
     ]
-    name = "CA00_riser_face"
+    name = "ch-amplitude-bar-00-riser-face"
     riser_expect = [
         [
             name,
@@ -1239,9 +1239,9 @@ def context(
     tn = numbers
     expect: list[list[Any]] = list(riser_expect)
     for name, key, final, raw, max_step, direction, rpm, tool, loads in (
-        ("CA01_foot_end", "foot_end", -r, -r - skim, skim, -1, em_rpm, "em-half", True),
+        ("ch-amplitude-bar-01-foot-end", "foot_end", -r, -r - skim, skim, -1, em_rpm, "em-half", True),
         (
-            "CA02_foot_notch",
+            "ch-amplitude-bar-02-foot-notch",
             "foot_notch",
             foot_saw_x[0],
             -radius,
@@ -1252,7 +1252,7 @@ def context(
             False,
         ),
         (
-            "CA03_top_end",
+            "ch-amplitude-bar-03-top-end",
             "top_end",
             r,
             r + top_excess,
@@ -1263,7 +1263,7 @@ def context(
             True,
         ),
         (
-            "CA04_top_notch",
+            "ch-amplitude-bar-04-top-notch",
             "top_notch",
             top_saw_x[-1],
             radius,
@@ -1367,7 +1367,7 @@ def context(
                             },
                         ]
                     )
-    name = "CA05_pin_hole"
+    name = "ch-amplitude-bar-05-pin-hole"
     expect += [
         [
             name,

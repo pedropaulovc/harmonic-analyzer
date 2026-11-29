@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, SEAT down, gripped on N and S (N on the fixed jaw); jaw tops upright_grip_mm 32.245 above the parallels; the 2-1/4 bar width (57.15) skimmed top_skim_mm 2.286: Z0 54.864 above the parallels. The 1/2 in end mill (50.8 px) on DT03's first level Z1.524 (of 1.524, .762, 0), on the pass at Y-5.850 (L31), -X, into the page. -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, SEAT down, gripped on N and S (N on the fixed jaw); jaw tops upright_grip_mm 32.245 above the parallels; the 2-1/4 bar width (57.15) skimmed top_skim_mm 2.286: Z0 54.864 above the parallels. The 1/2 in end mill (50.8 px) on dt-cone-tip-block-03-top's first level Z1.524 (of 1.524, .762, 0), on the pass at Y-5.850 (L31), -X, into the page. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4 (DT03, T1): skim TOP, the strip upright on 1/2 in parallels (4 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 4 (dt-cone-tip-block-03-top, T1): skim TOP, the strip upright on 1/2 in parallels (4 px/mm)</text>
   <rect class="fixture-vise" x="305.3" y="406" width="184.7" height="14"/>
   <rect class="clamp" x="325.3" y="226.22" width="50" height="179.78"/>
   <rect class="clamp" x="420" y="226.22" width="50" height="179.78"/>

@@ -11,12 +11,12 @@
 # and sweep the SR.19 crown with the LittleMachineShop 2569 ball turner set
 # to R.1875 (3/16) on a trial offcut. Then on the mill: the
 # rod lying along the vise jaws on one centred parallel, both flats in one
-# clamping (LR01_flats, X0 on the crown's apex: the flats are stationed from
+# clamping (dt-pinion-lift-rod-01-flats, X0 on the crown's apex: the flats are stationed from
 # the crown's root), so they face the same way. The Ø.064 cross hole is
 # match-drilled at assembly through the MHA-DT-16 hub (MHA-DT-00).
 #
 # NC (cam:dt_pinion_lift_rod, cad/process/dt_pinion_lift_rod/cam.py):
-# LR01_flats. Program name, the [parameters] and the milling_cuts names are a
+# dt-pinion-lift-rod-01-flats. Program name, the [parameters] and the milling_cuts names are a
 # contract with that recipe. T1 is the 1/8 in end mill.
 #
 # The crown: owner ruling 2026-11-23 (tool audit Q5, option D): "buy the
@@ -381,7 +381,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat runs just past the right jaw side; the cutter works down between the jaw faces, clear of them."
-datum = "Program LR01_flats (cam:dt_pinion_lift_rod). G54: X0 the crown's apex, +X along the rod toward the front face; Y0 the rod's axis; Z0 the top of the O.D. The file starts with an M6 for the end mill."
+datum = "Program dt-pinion-lift-rod-01-flats (cam:dt_pinion_lift_rod). G54: X0 the crown's apex, +X along the rod toward the front face; Y0 the rod's axis; Z0 the top of the O.D. The file starts with an M6 for the end mill."
 diagram = { file = "diagrams/flats.svg", alt = "The crowned rod lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, the back flat on the left overhang." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_back_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_jaw_from_x0_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -402,7 +402,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run LR01_flats (M6 T1, 1/8 in end mill; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the back flat {{process.flat_back_from_mm:in.3dot}}–{{process.flat_back_to_mm:in.3dot}} and the front flat {{process.flat_front_from_mm:in.3dot}}–{{process.flat_front_to_mm:in.3dot}} from the crown's apex."
+instruction = "Run dt-pinion-lift-rod-01-flats (M6 T1, 1/8 in end mill; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the back flat {{process.flat_back_from_mm:in.3dot}}–{{process.flat_back_to_mm:in.3dot}} and the front flat {{process.flat_front_from_mm:in.3dot}}–{{process.flat_front_to_mm:in.3dot}} from the crown's apex."
 settings = "endmill-carbide-3fl-1-8-lathe-1018"
 milling_cuts = [
   { name = "flat_back", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_eighth_dia_mm}}", axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.flat_stepover_max_mm}}", traverse_mm = ["{{process.flat_back_from_mm}}", "{{process.flat_back_to_mm}}"] },

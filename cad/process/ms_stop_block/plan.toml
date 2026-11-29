@@ -15,21 +15,21 @@
 # then taps them bottoming under the tap guide (Setup 13).
 #
 # Route: saw (Setup 1); lying on the 1 in and 1/2 in parallels stacked under
-# each jaw (1.5 in): skim the sawn back face (MS01), back face down, face the
-# mating face to the depth (MS02); gripped on those, skim the locating edge
-# (MS03), locating edge down, face the top to the height (MS04); mating face
+# each jaw (1.5 in): skim the sawn back face (ms-stop-block-01-back), back face down, face the
+# mating face to the depth (ms-stop-block-02-mating); gripped on those, skim the locating edge
+# (ms-stop-block-03-edge), locating edge down, face the top to the height (ms-stop-block-04-height); mating face
 # up, gripped across the bar's as-bought 1-1/4 ends (the waste beyond both
-# final ends), mill the rebate (MS05): the cut stops short of
+# final ends), mill the rebate (ms-stop-block-05-rebate): the cut stops short of
 # the bar's ends, so the roof is never squeezed by the jaws and stays tied at
 # both ends while it is cut; upright on 1 in parallels, gripped on the mating
-# and back faces, face the locating end and chamfer its roof corner (MS06),
-# then the far end to the length (MS07), the end facing opening the rebate
+# and back faces, face the locating end and chamfer its roof corner (ms-stop-block-06-locating-end),
+# then the far end to the length (ms-stop-block-07-far-end), the end facing opening the rebate
 # through; lying again, locating edge down, chamfer the far end's roof corner
-# (MS07b: upright, the finished far end stands too little over the jaws for
+# (ms-stop-block-08-far-chamfer: upright, the finished far end stands too little over the jaws for
 # the chamfer mill's point, #3607); lying, locating edge up, spot and drill the
-# thumb hole into the rebate (MS08), tap it by hand under the spring tap guide
-# (MS09); bench deburr; MHA-MS-03's pair pilot; tap both plate holes (MS10,
-# MS11); deburr, inspect; brass black (gated: the solution is to buy).
+# thumb hole into the rebate (ms-stop-block-09-thumb), tap it by hand under the spring tap guide
+# (ms-stop-block-10-thumb-tap); bench deburr; MHA-MS-03's pair pilot; tap both plate holes (ms-stop-block-11-plate-tap-1,
+# ms-stop-block-12-plate-tap-2); deburr, inspect; brass black (gated: the solution is to buy).
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -41,16 +41,16 @@
 # operator jogs Z only to push the point home again and to read the depth.
 # FluidNC refuses jogs in the Hold an M0 leaves
 # (wiki.fluidnc.com/en/features/single_block_mode), so each tap stop is its
-# own file ending M30 over its hole (MS09, MS10, MS11).
+# own file ending M30 over its hole (ms-stop-block-10-thumb-tap, ms-stop-block-11-plate-tap-1, ms-stop-block-12-plate-tap-2).
 #
 # Zeroing: every X/Y zero is the owned .200 in edge finder at 900 rpm
 # (logbook 2026-11-04, tools.edge-finder) and every Z zero a cutter on a
 # .002 feeler leaf, as the column clamp and magnifying clamp plans do.
 #
-# NC (cam:ms_stop_block, cad/process/ms_stop_block/cam.py): MS01_back,
-# MS02_mating, MS03_edge, MS04_height, MS05_rebate,
-# MS06_locating_end, MS07_far_end, MS07b_far_chamfer, MS08_thumb,
-# MS09_thumb_tap, MS10_plate_tap_1, MS11_plate_tap_2. Program names, the
+# NC (cam:ms_stop_block, cad/process/ms_stop_block/cam.py): ms-stop-block-01-back,
+# ms-stop-block-02-mating, ms-stop-block-03-edge, ms-stop-block-04-height, ms-stop-block-05-rebate,
+# ms-stop-block-06-locating-end, ms-stop-block-07-far-end, ms-stop-block-08-far-chamfer, ms-stop-block-09-thumb,
+# ms-stop-block-10-thumb-tap, ms-stop-block-11-plate-tap-1, ms-stop-block-12-plate-tap-2. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe. Tool
 # numbers are the places in the tools list among the mill's tools: T1 1/2 in
 # end mill, T2 1/8 in end mill, T3 chamfer mill, T4 centre drill, T5 #43, T6
@@ -105,12 +105,12 @@ back_skim_mm = 0.508
 edge_skim_mm = 0.508
 face_step_max_mm = 1.27
 # Each end gives up half the bar's width less the length: the locating end
-# first (MS06), from the bar's end down to far_top_mm above the parallels,
-# then the far end to the length (MS07). cam.py recomputes both.
+# first (ms-stop-block-06-locating-end), from the bar's end down to far_top_mm above the parallels,
+# then the far end to the length (ms-stop-block-07-far-end). cam.py recomputes both.
 end_trim_mm = 5.207
 far_top_mm = 26.543
 # The tallest stock each sizing program starts from: the thickest slice less
-# the back skim (MS02); the bar's thickness less the edge skim (MS04).
+# the back skim (ms-stop-block-02-mating); the bar's thickness less the edge skim (ms-stop-block-04-height).
 mating_top_max_mm = 15.24
 height_top_mm = 18.542
 # The depth is (.48) REF: the rebate width plus the back wall. It is
@@ -126,14 +126,14 @@ thickness_aim_mm = 12.319
 # 50 % engagement, shop settings.stop-em-half-c360), equally spaced.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 6.35
-# The rebate (MS05), aimed at each printed band's middle: the roof .090
+# The rebate (ms-stop-block-05-rebate), aimed at each printed band's middle: the roof .090
 # under the top face, the rebate .139 high and .335 deep from the mating
 # face, its roof-to-back inside corner R.003 MAX cut directly by the square
 # 1/8 in carbide end mill (owner ruling 2026-11-26, #3739 Option A). The
 # 1/8 in end mill slots down the middle in levels of .020 (.16 × D, under
 # Harvey's .18 × D for slotting), then finishes each wall full depth, each
 # taking rebate_wall_mm. It stops rebate_tab_mm short of the bar's ends, in
-# the waste MS06 and MS07 face off.
+# the waste ms-stop-block-06-locating-end and ms-stop-block-07-far-end face off.
 roof_aim_mm = 2.286
 rebate_height_aim_mm = 3.5306
 rebate_depth_aim_mm = 8.509
@@ -156,7 +156,7 @@ slot_go_pin_in = 0.121
 slot_nogo_pin_in = 0.130
 slot_test_feed_mm_min = 106.68
 # The test hole: at test_y_mm from the fixed jaw's face in the waste end
-# MS06/MS07 face off, a retest as far from the moving jaw's (test_far_y_mm,
+# ms-stop-block-06-locating-end/ms-stop-block-07-far-end face off, a retest as far from the moving jaw's (test_far_y_mm,
 # recomputed); cam.py holds it, at the largest cut the pins pass, .75 mm
 # clear of the faces, the final end and the rebate.
 slot_test_x_mm = 8.25
@@ -167,10 +167,10 @@ test_far_y_mm = 29.25
 # recomputes it).
 rebate_back_height_mm = 3.683
 # Roof chamfers: the 90° chamfer mill's axis chamfer_offset_mm outside the
-# end face's neighbour (the top face for MS06, the far end for MS07b), its
+# end face's neighbour (the top face for ms-stop-block-06-locating-end, the far end for ms-stop-block-08-far-chamfer), its
 # point chamfer_tip_depth_mm below the other face (the leg plus the offset),
 # so its cone cuts the .04 leg on both faces; its point taken as sharp. Point
-# heights: MS06 above the parallels (upright); MS07b above the stacks (lying,
+# heights: ms-stop-block-06-locating-end above the parallels (upright); ms-stop-block-08-far-chamfer above the stacks (lying,
 # top face up), where the far corner's pass has the jaw tops lying_grip_mm
 # below it (issue #3607: upright, the finished far end left the point .525
 # over the jaws, under the 1.0 mm jaw-clearance floor of D32: delegated ruling
@@ -338,7 +338,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The slice lying flat on them, a sawn face up, gripped across the bar's 3/4 thickness (its two as-bought wide faces), its 1-1/4 width along the jaws, end L to the LEFT, centred on the jaws. Tap it down onto both stacks with a soft mallet while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws; the sawn top stands at most {{process.blank_z_max_mm:in.3dot}} above the stacks."
-datum = "Program MS01_back (cam:ms_stop_block). G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face, Z0 the faced back face; +Y toward the fixed jaw. The file starts with an M6 for the end mill."
+datum = "Program ms-stop-block-01-back (cam:ms_stop_block). G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face, Z0 the faced back face; +Y toward the fixed jaw. The file starts with an M6 for the end mill."
 diagram = { file = "diagrams/back.svg", alt = "The slice lying flat on stacked parallels, a sawn face up, gripped across its 3/4 thickness; the 1/2 in end mill skims the sawn top, which becomes the back face." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_z_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_thickness_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.blank_z_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -359,7 +359,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS01_back (M6 T1, 1/2 in end mill; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run it again. Unclamp; mark this face BACK."
+instruction = "Run ms-stop-block-01-back (M6 T1, 1/2 in end mill; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run it again. Unclamp; mark this face BACK."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.back_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -372,7 +372,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the slice turned over: the back face down on both stacks, gripped across the same two as-bought faces, end L to the LEFT, centred. Tap it down onto both stacks while closing the vise."
-datum = "Program MS02_mating. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face, Z0 the stacks' top (the back face)."
+datum = "Program ms-stop-block-02-mating. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face, Z0 the stacks' top (the back face)."
 diagram = { file = "diagrams/mating.svg", alt = "The slice lying back face down on stacked parallels; the 1/2 in end mill faces the sawn top down to the block's depth in levels: it becomes the mating face." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.bar_thickness_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.mating_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_thickness_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.mating_top_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -392,7 +392,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS02_mating (M6 T1; set 2800): face the sawn top down to Z {{process.thickness_aim_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.mating_top_max_mm:in.3dot}} (the thickest slice: a thinner one cuts air first). Unclamp; mic the depth (back face to the face just cut) at all four corners."
+instruction = "Run ms-stop-block-02-mating (M6 T1; set 2800): face the sawn top down to Z {{process.thickness_aim_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.mating_top_max_mm:in.3dot}} (the thickest slice: a thinner one cuts air first). Unclamp; mic the depth (back face to the face just cut) at all four corners."
 settings = "stop-em-half-c360"
 inspection = "Depth {{process.thickness_min_mm:in.3dot}}–{{process.thickness_max_mm:in.3dot}} (aim {{process.thickness_aim_mm:in.3dot}}), miked at four corners. The drawing gives the depth as ({{cad.envelope_z_in:.2dot}}) REF: this band is an in-process target, so that any rebate in its {{cad.rebate_back_rebate_width_min_in:.3dot}}–{{cad.rebate_back_rebate_width_max_in:.3dot}} leaves the back wall in its {{cad.back_face_back_wall_min_in:.3dot}}–{{cad.back_face_back_wall_max_in:.3dot}}, checked in Setup 6."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.thickness_min_mm}}", "{{process.thickness_max_mm}}"] }]
@@ -401,7 +401,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{process.thickness_max_mm:in.3dot}}: reclamp as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{process.thickness_aim_mm:in.3dot}}) × 25.4); run MS02_mating again. Under {{process.thickness_min_mm:in.3dot}}: stop and tell the owner (the back wall may come out thin). Mark the face just cut MATING; keep it free of dings: MHA-MS-03 seats on it."
+instruction = "Over {{process.thickness_max_mm:in.3dot}}: reclamp as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{process.thickness_aim_mm:in.3dot}}) × 25.4); run ms-stop-block-02-mating again. Under {{process.thickness_min_mm:in.3dot}}: stop and tell the owner (the back wall may come out thin). Mark the face just cut MATING; keep it free of dings: MHA-MS-03 seats on it."
 feed = "hand"
 
 [[setups]]
@@ -411,7 +411,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The slice lying on a 1-1/4 in as-bought face, gripped on the mating face and the back face (the back face to the FIXED jaw), end L to the LEFT, centred on the jaws; tap it down onto both stacks while closing the vise. The face up becomes the locating edge. Its top stands {{process.bar_thickness_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
-datum = "Program MS03_edge. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face (the back face), Z0 the faced locating edge."
+datum = "Program ms-stop-block-03-edge. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face (the back face), Z0 the faced locating edge."
 diagram = { file = "diagrams/edge.svg", alt = "The slice lying on an as-bought face on stacked parallels, gripped on its mating and back faces; the 1/2 in end mill skims the top, which becomes the locating edge." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bar_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_top_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.bar_thickness_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -431,7 +431,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS03_edge (M6 T1; set 2800): skim the top {{process.edge_skim_mm:in.3dot}} at Z0. An as-bought patch left: Z0 .010 lower as in Setup 2 and run it again. Unclamp; mark this face EDGE (blue marking fluid and a scribed E): the thumb hole is drilled from it."
+instruction = "Run ms-stop-block-03-edge (M6 T1; set 2800): skim the top {{process.edge_skim_mm:in.3dot}} at Z0. An as-bought patch left: Z0 .010 lower as in Setup 2 and run it again. Unclamp; mark this face EDGE (blue marking fluid and a scribed E): the thumb hole is drilled from it."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "locating edge", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -444,7 +444,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the slice turned over: the locating edge down on both stacks, gripped on the mating and back faces (the mating face to the FIXED jaw), end L to the LEFT, centred."
-datum = "Program MS04_height. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face (the mating face), Z0 the stacks' top (the locating edge)."
+datum = "Program ms-stop-block-04-height. G54: X0 the slice's LEFT end (L), Y0 the fixed jaw's face (the mating face), Z0 the stacks' top (the locating edge)."
 diagram = { file = "diagrams/height.svg", alt = "The slice lying locating edge down on stacked parallels, gripped on its mating and back faces; the 1/2 in end mill faces the top down to the height in levels." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.height_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_y_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.height_top_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -463,7 +463,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS04_height (M6 T1; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; mic the height at both ends."
+instruction = "Run ms-stop-block-04-height (M6 T1; set 2800): face the top down to Z {{cad.envelope_y_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.height_top_mm:in.3dot}}. Unclamp; mic the height at both ends."
 settings = "stop-em-half-c360"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, locating edge to top face, miked at both ends. The rebate is set from the top face, so aim {{cad.top_face_height_in:.3dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -472,7 +472,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.top_face_height_in:.3dot}}) × 25.4); run MS04_height again. Under {{cad.top_face_height_min_in:.3dot}}: the slice is scrap."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.top_face_height_in:.3dot}}) × 25.4); run ms-stop-block-04-height again. Under {{cad.top_face_height_min_in:.3dot}}: the slice is scrap."
 feed = "hand"
 
 [[setups]]
@@ -482,7 +482,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The slice lying MATING face up, gripped across its as-bought 1-1/4 in width: end L against the FIXED jaw, the other end on the moving jaw; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both stacks while closing the vise. The jaws grip only the waste beyond both final ends: never grip across the .56 height once the rebate is cut (the roof would bend)."
-datum = "Program MS05_rebate. G54: X0 the TOP face (left), Y0 the fixed jaw's face (end L), Z0 the mating face; +Y toward the fixed jaw. The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each bar end, in the waste the end facing removes."
+datum = "Program ms-stop-block-05-rebate. G54: X0 the TOP face (left), Y0 the fixed jaw's face (end L), Z0 the mating face; +Y toward the fixed jaw. The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each bar end, in the waste the end facing removes."
 diagram = { file = "diagrams/rebate.svg", alt = "The slice lying mating face up, gripped across its 1-1/4 in width on its as-bought ends; the 1/8 in end mill, to scale, at the bottom of the rebate it slots along the slice beside the roof, stopping short of both ends." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.slot_cutter_dia_mm}}"], y_span_mm = ["{{process.bar_width_mm}}", "{{process.slot_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.rebate_back_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_width_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -503,7 +503,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): spindle stopped, set 2800; plunge it .050 into the waste end by the fixed jaw, which MS06 or MS07 faces off. MDI: M3 S2800, G0 X{{process.slot_test_x_mm:.3f}} Y-{{process.test_y_mm:.3f}} Z1.000, G1 Z-1.270 F{{process.slot_test_feed_mm_min:.1f}}, G0 Z5.000, M5."
+instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): spindle stopped, set 2800; plunge it .050 into the waste end by the fixed jaw, which ms-stop-block-06-locating-end or ms-stop-block-07-far-end faces off. MDI: M3 S2800, G0 X{{process.slot_test_x_mm:.3f}} Y-{{process.test_y_mm:.3f}} Z1.000, G1 Z-1.270 F{{process.slot_test_feed_mm_min:.1f}}, G0 Z5.000, M5."
 settings = "stop-em-eighth-c360"
 milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },
@@ -520,7 +520,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS05_rebate (M6 T2, 1/8 in end mill; set 2800): it slots the rebate down its middle in levels of {{process.rebate_step_mm:in.3dot}} to Z −{{process.rebate_depth_aim_mm:in.4dot}}, plunging at a slot end at half feed, then finishes the floor wall and the ceiling full depth, each {{process.rebate_wall_mm:in.4dot}}, leaving the roof-to-back corner within R{{cad.rebate_corner_radius_max_in:.3dot}} MAX. Air blast the chips out; no flood. The file ends with the spindle stopped and the end mill lifted clear: check the rebate still clamped."
+instruction = "Run ms-stop-block-05-rebate (M6 T2, 1/8 in end mill; set 2800): it slots the rebate down its middle in levels of {{process.rebate_step_mm:in.3dot}} to Z −{{process.rebate_depth_aim_mm:in.4dot}}, plunging at a slot end at half feed, then finishes the floor wall and the ceiling full depth, each {{process.rebate_wall_mm:in.4dot}}, leaving the roof-to-back corner within R{{cad.rebate_corner_radius_max_in:.3dot}} MAX. Air blast the chips out; no flood. The file ends with the spindle stopped and the end mill lifted clear: check the rebate still clamped."
 settings = "stop-em-eighth-c360"
 inspection = "Still clamped, near both ends of the cut and midway: rebate height {{cad.rebate_floor_rebate_height_min_in:.3dot}}–{{cad.rebate_floor_rebate_height_max_in:.3dot}} (calipers' inside jaws; then a gauge block of the low limit slips in, one of the high limit does not); roof {{cad.rebate_ceiling_roof_thickness_min_in:.3dot}}–{{cad.rebate_ceiling_roof_thickness_max_in:.3dot}} thick (calipers' outside jaw tips, one in the rebate, one on the top face); rebate depth {{cad.rebate_back_rebate_width_min_in:.3dot}}–{{cad.rebate_back_rebate_width_max_in:.3dot}} from the mating face (calipers' depth rod); back wall {{cad.back_face_back_wall_min_in:.3dot}}–{{cad.back_face_back_wall_max_in:.3dot}}: the Setup 3 depth less the rebate depth. Roof-to-back corner clean and sharp (R{{cad.rebate_corner_radius_max_in:.3dot}} MAX, held by the inspected square end mill). Ceiling Ra {{process.ceiling_ra_uin:d}} µin: no tool step or chatter mark catches a fingernail drawn across it."
 gauge_checks = [
@@ -535,7 +535,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − ({{process.rebate_depth_aim_mm:in.3dot}} − the reading) × 25.4); run MS05_rebate again. Any other miss (height or roof outside its band, depth over its band, back wall under {{cad.back_face_back_wall_min_in:.3dot}}): stop, unclamp nothing, and tell the owner."
+instruction = "Rebate shallow (under {{cad.rebate_back_rebate_width_min_in:.3dot}}): send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − ({{process.rebate_depth_aim_mm:in.3dot}} − the reading) × 25.4); run ms-stop-block-05-rebate again. Any other miss (height or roof outside its band, depth over its band, back wall under {{cad.back_face_back_wall_min_in:.3dot}}): stop, unclamp nothing, and tell the owner."
 feed = "hand"
 
 [[setups]]
@@ -545,7 +545,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The slice upright on them, end L UP, gripped on the mating face and the back face (the BACK face to the fixed jaw), the TOP face to the LEFT, centred on the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
-datum = "Program MS06_locating_end. G54: X0 the TOP face (left), Y0 the fixed jaw's face (the back face), Z0 the parallels' top (the bar's other end)."
+datum = "Program ms-stop-block-06-locating-end. G54: X0 the TOP face (left), Y0 the fixed jaw's face (the back face), Z0 the parallels' top (the bar's other end)."
 diagram = { file = "diagrams/locating-end.svg", alt = "The slice upright on two 1 in parallels, end L up, gripped on its mating and back faces; the 1/2 in end mill, to scale, faces the end down to the locating end in levels, opening the rebate." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.locating_chamfer_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.bar_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -566,7 +566,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS06_locating_end (M6 T1; set 2800): face end L down {{process.end_trim_mm:in.3dot}} to Z {{process.far_top_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}; the rebate breaks out through this end."
+instruction = "Run ms-stop-block-06-locating-end (M6 T1; set 2800): face end L down {{process.end_trim_mm:in.3dot}} to Z {{process.far_top_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}; the rebate breaks out through this end."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "locating end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.bar_width_mm}}" },
@@ -593,7 +593,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 7, the slice turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
-datum = "Program MS07_far_end. G54: X0 the TOP face (left), Y0 the fixed jaw's face (the mating face), Z0 the parallels' top (the locating end)."
+datum = "Program ms-stop-block-07-far-end. G54: X0 the TOP face (left), Y0 the fixed jaw's face (the mating face), Z0 the parallels' top (the locating end)."
 diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.far_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.envelope_x_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.far_top_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -608,7 +608,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS07_far_end (M6 T1; set 2800): face the far end down to Z {{cad.envelope_x_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.far_top_mm:in.3dot}}; the rebate breaks out through this end. The file ends with the spindle stopped and the end mill lifted clear: check the length there, still clamped."
+instruction = "Run ms-stop-block-07-far-end (M6 T1; set 2800): face the far end down to Z {{cad.envelope_x_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.far_top_mm:in.3dot}}; the rebate breaks out through this end. The file ends with the spindle stopped and the end mill lifted clear: check the length there, still clamped."
 settings = "stop-em-half-c360"
 inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} at the file's end (spindle stopped), still clamped: the calipers' depth rod from the faced end to the fixed-jaw parallel's top beside the block, at both sides. Mic it after unclamping."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }]
@@ -617,7 +617,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.far_end_length_in:.3dot}}) × 25.4); run MS07_far_end again from its start and re-check. Under {{cad.far_end_length_min_in:.3dot}}: the block is scrap."
+instruction = "Length over {{cad.far_end_length_max_in:.3dot}}, still clamped: send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.far_end_length_in:.3dot}}) × 25.4); run ms-stop-block-07-far-end again from its start and re-check. Under {{cad.far_end_length_min_in:.3dot}}: the block is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -633,7 +633,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 # Not upright: there the chamfer mill's point stood 0.525 mm over the jaws (issue #3607).
 holding = "The 1 in and 1/2 in parallels stacked against each jaw again (1.5 in), as Setup 5: the block lying on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both stacks while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
-datum = "Program MS07b_far_chamfer. G54: X0 the far end (RIGHT), the block to −X; Y0 the fixed jaw's face (the mating face); Z0 the stacks' top (the locating edge)."
+datum = "Program ms-stop-block-08-far-chamfer. G54: X0 the far end (RIGHT), the block to −X; Y0 the fixed jaw's face (the mating face); Z0 the stacks' top (the locating edge)."
 diagram = { file = "diagrams/chamfer-far.svg", alt = "The block lying locating edge down on stacked parallels, top face up, mating face to the fixed jaw, the far end to the right; the chamfer mill's point below the top face, its axis just outside the far end, runs across the jaws and chamfers the roof's far corner." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_y_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.far_chamfer_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_x_mm}}", part_height_mm = "{{cad.envelope_y_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -653,7 +653,7 @@ speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS07b_far_chamfer (M6 T3, chamfer mill; set 2800): one pass across the jaws along the roof's far corner, the far end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the top face and its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end: chamfer {{cad.roof_chamfer_2_size_in:.2dot}} × 45°."
+instruction = "Run ms-stop-block-08-far-chamfer (M6 T3, chamfer mill; set 2800): one pass across the jaws along the roof's far corner, the far end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the top face and its axis {{process.chamfer_offset_mm:in.3dot}} outside the far end: chamfer {{cad.roof_chamfer_2_size_in:.2dot}} × 45°."
 settings = "stop-chamfer-c360"
 inspection = "Chamfer leg {{cad.roof_chamfer_2_size_min_in:.3dot}}–{{cad.roof_chamfer_2_size_max_in:.3dot}}, read as in Setup 7 after unclamping. Over or under: stop and tell the owner; do not re-cut."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_2_size_band_mm}}" }]
@@ -668,7 +668,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and 1/2 in parallels stacked against each jaw again (1.5 in). The block lying on its TOP face, the LOCATING EDGE up, gripped on the mating face (to the FIXED jaw) and the back face; the locating end to the RIGHT; centred on the jaws. Tap it down onto both stacks while closing the vise."
-datum = "Programs MS08_thumb and MS09_thumb_tap. G54: X0 the locating end (RIGHT), the block to −X; Y0 the fixed jaw's face (the mating face); Z0 the stacks' top (the top face). The thumb hole at X −{{cad.thumb_tap_location_from_end_in:.3f}}, Y −{{cad.thumb_tap_location_from_mating_face_in:.3f}} in."
+datum = "Programs ms-stop-block-09-thumb and ms-stop-block-10-thumb-tap. G54: X0 the locating end (RIGHT), the block to −X; Y0 the fixed jaw's face (the mating face); Z0 the stacks' top (the top face). The thumb hole at X −{{cad.thumb_tap_location_from_end_in:.3f}}, Y −{{cad.thumb_tap_location_from_mating_face_in:.3f}} in."
 diagram = { file = "diagrams/thumb.svg", alt = "The block lying locating edge up on stacked parallels, mating face to the fixed jaw; the #43 drill, to scale, at the end of its feed through the floor, its point in the rebate, short of the roof." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_y_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.thumb_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_x_mm}}", part_height_mm = "{{cad.envelope_y_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -689,7 +689,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS08_thumb (M6 T4, centre drill; set 2800): spot the thumb hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43."
+instruction = "Run ms-stop-block-09-thumb (M6 T4, centre drill; set 2800): spot the thumb hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43."
 settings = "stop-spot-c360"
 milling_cuts = [
   { name = "thumb spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = "{{cad.thumb_tap_x_mm}}" },
@@ -729,7 +729,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS09_thumb_tap: M6 T6, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run ms-stop-block-10-thumb-tap: M6 T6, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/thumb-tap.svg", alt = "The block lying locating edge up; the 4-40 tap in the T-handle wrench in the thumb hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to stop {{process.thumb_tap_reach_mm:in.3dot}} below the locating edge, inside the rebate and short of the roof." }
 
 [[setups.operations]]
@@ -808,7 +808,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and 1/2 in parallels stacked against each jaw (1.5 in). The block alone (its plate set aside), lying MATING face up, gripped across the .84 length: the LOCATING END against the FIXED jaw (as MHA-MS-03 held the pair), the locating edge to the RIGHT; centred on the jaws. Never across the .56: the roof would bend."
-datum = "Programs MS10_plate_tap_1 and MS11_plate_tap_2. G54: X0 the locating edge (RIGHT), the block to −X; Y0 the fixed jaw's face (the locating end). No Z0: these files move Z only to the machine top (G53); each tap's depth is the DRO Z you note by hand. Hole 1 at Y −{{cad.plate_tap_1_x_from_min_in:.3f}}, hole 2 at Y −{{cad.plate_tap_2_x_from_min_in:.3f}}, both at X −{{cad.plate_tap_1_y_from_min_in:.3f}} in: the pair pilot's places, from the same flush end and edge."
+datum = "Programs ms-stop-block-11-plate-tap-1 and ms-stop-block-12-plate-tap-2. G54: X0 the locating edge (RIGHT), the block to −X; Y0 the fixed jaw's face (the locating end). No Z0: these files move Z only to the machine top (G53); each tap's depth is the DRO Z you note by hand. Hole 1 at Y −{{cad.plate_tap_1_x_from_min_in:.3f}}, hole 2 at Y −{{cad.plate_tap_2_x_from_min_in:.3f}}, both at X −{{cad.plate_tap_1_y_from_min_in:.3f}} in: the pair pilot's places, from the same flush end and edge."
 diagram = { file = "diagrams/plate-tap.svg", alt = "The block lying mating face up, gripped across its length, locating end on the fixed jaw; the 2-56 tap in the T-handle wrench in a piloted hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to stop {{process.plate_tap_reach_mm:in.3dot}} below the mating face." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.envelope_x_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -828,7 +828,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS10_plate_tap_1: M6 T6, the tap guide, spindle off; the file ends Idle at the machine top over hole 1 (near the locating end)."
+instruction = "Run ms-stop-block-11-plate-tap-1: M6 T6, the tap guide, spindle off; the file ends Idle at the machine top over hole 1 (near the locating end)."
 
 [[setups.operations]]
 instruction = "Centre the tap guide on the hole: send G20 (the DRO reads inches); stand the 2-56 plug tap, in its wrench, in the hole by hand; jog Z down until the guide's point nears the wrench's centre hole; jog X and Y in .001 in steps until the point drops into the centre hole without tilting the wrench (a square against the wrench's shank reads it upright)."
@@ -860,7 +860,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run MS11_plate_tap_2 (hole 2) and repeat the four steps above on it: centre the tap guide, the depth reference, the plug tap, the bottoming tap."
+instruction = "Run ms-stop-block-12-plate-tap-2 (hole 2) and repeat the four steps above on it: centre the tap guide, the depth reference, the plug tap, the bottoming tap."
 
 [[setups.operations]]
 instruction = "The thread depth ({{cad.plate_tap_1_thread_depth_min_in:.2dot}}–{{cad.plate_tap_1_thread_depth_max_in:.2dot}}) is held by the bottoming tap run to its DRO Z in the {{cad.plate_tap_1_drill_depth_min_in:.2dot}}–{{cad.plate_tap_1_drill_depth_max_in:.2dot}} pilot, not gauged. In each hole run a 2-56 screw (at least 3/8 under the head) in by hand to its stop; mark it at the mating face; out, read the mark to its end."

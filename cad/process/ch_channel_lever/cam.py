@@ -16,23 +16,23 @@ the approach, safe and clearance heights and the vise jaws' depth
 
 Route (plan text in ``plan.toml``): four 5/16 x 1 in blanks per load, side by
 side across the jaws on a faced 5/8 in aluminium spoil plate on 15/16 in
-parallels. Side B up: CL01 faces B to the hub's thickness, CL02 pockets B
+parallels. Side B up: ch-channel-lever-01-face-b faces B to the hub's thickness, ch-channel-lever-02-pocket-b pockets B
 down to the plate's near face (the 1/2 in end mill's slot and its arc round
-the hub, then the 1/8 in end mill's rings into the bar-to-hub roots), CL03
+the hub, then the 1/8 in end mill's rings into the bar-to-hub roots), ch-channel-lever-03-bore
 spots and drills the fulcrum bore D, then opens it F (owner ruling 2026-11-24,
-fit audit question 1: no reamer), CL04 spots and drills the #47 and
-#21 holes. Turned over, side A up: CL05 pockets A to the plate's far face,
-CL06 cuts the outline on seven tabs with the 1/8 in end mill, which leaves
+fit audit question 1: no reamer), ch-channel-lever-04-holes spots and drills the #47 and
+#21 holes. Turned over, side A up: ch-channel-lever-05-pocket-a pockets A to the plate's far face,
+ch-channel-lever-06-outline cuts the outline on seven tabs with the 1/8 in end mill, which leaves
 the two bar-to-hub roots at its own radius, R.0625, inside the drawing's
 2X R.065 (.060-.070; owner ruling 2026-11-23, tool audit Q9: no 5/64 in
-cutter), and CL07, on the same tool, rounds the hubs above and below the
-plate. A switch to a plate fixture replaces CL06, CL07 and their setup only.
+cutter), and ch-channel-lever-07-hub, on the same tool, rounds the hubs above and below the
+plate. A switch to a plate fixture replaces ch-channel-lever-06-outline, ch-channel-lever-07-hub and their setup only.
 
 Work frames (G54), each set in its setup: X0 the blanks' left ends (flush),
 Y0 the fixed jaw, Z0 the spoil plate's top. Blank k's centre line is Y
 −(k + ½) × the pitch; the hub centre is ``hub_from_end_mm`` from the left
-end. Side B up (CL01-CL04): the lever turned about X (model y → −Y, model
-z → −Z, face A on the plate). Side A up (CL05-CL07): model axes, face B on
+end. Side B up (ch-channel-lever-01-face-b to ch-channel-lever-04-holes): the lever turned about X (model y → −Y, model
+z → −Z, face A on the plate). Side A up (ch-channel-lever-05-pocket-a to ch-channel-lever-07-hub): model axes, face B on
 the plate.
 
 Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
@@ -52,21 +52,21 @@ COMMENT = "MHA-CH-02 channel lever, four per load"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CL01_face_b", ("face_b",)),
-    ("CL02_pocket_b", (("pocket_b",), ("rings_b",))),
-    ("CL03_bore", (("bore_spot",), ("bore_drill",), ("bore_open",))),
-    ("CL04_holes", (("holes_spot",), ("drill_47",), ("drill_21",))),
-    ("CL05_pocket_a", (("pocket_a",), ("rings_a",))),
-    ("CL06_outline", ("outline",)),
-    # Its own program, not a second CL06 section: on the same tool at the
-    # same speed the post joins sections with no M6 or M0, so CL06's
+    ("ch-channel-lever-01-face-b", ("face_b",)),
+    ("ch-channel-lever-02-pocket-b", (("pocket_b",), ("rings_b",))),
+    ("ch-channel-lever-03-bore", (("bore_spot",), ("bore_drill",), ("bore_open",))),
+    ("ch-channel-lever-04-holes", (("holes_spot",), ("drill_47",), ("drill_21",))),
+    ("ch-channel-lever-05-pocket-a", (("pocket_a",), ("rings_a",))),
+    ("ch-channel-lever-06-outline", ("outline",)),
+    # Its own program, not a second ch-channel-lever-06-outline section: on the same tool at the
+    # same speed the post joins sections with no M6 or M0, so ch-channel-lever-06-outline's
     # per-section checks could not tell the outline's passes from these.
-    ("CL07_hub", ("outline_hub",)),
+    ("ch-channel-lever-07-hub", ("outline_hub",)),
 )
-# Every program loads its own first tool (M6, the tool setter), but CL07:
-# it runs on the 1/8 in end mill CL06 left in the spindle, already touched
+# Every program loads its own first tool (M6, the tool setter), but ch-channel-lever-07-hub:
+# it runs on the 1/8 in end mill ch-channel-lever-06-outline left in the spindle, already touched
 # off.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "CL07_hub")
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-channel-lever-07-hub")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = (
@@ -512,7 +512,7 @@ def context(
     grip_min = shop["limits"]["vise_grip_min_mm"]
     if jaw_top_min < grip_min:
         raise ValueError("the jaws grip the blanks less than the shop's minimum")
-    # CL01 faces B over the moving jaw: the band's high end leaves the shop's
+    # ch-channel-lever-01-face-b faces B over the moving jaw: the band's high end leaves the shop's
     # jaw-clearance floor (cad/config/shop-equipment cnc.toml) under the
     # faced hub (#3607).
     if hub_t - jaw_top_max < floor - 1e-6:
@@ -1224,7 +1224,7 @@ def context(
             [name, "depth", {"z_min": _r(z_min)}],
         ]
 
-    name = "CL01_face_b"
+    name = "ch-channel-lever-01-face-b"
     expect += common(name, t_max, [tn["em-half"]], [face_rpm], hub_t)
     expect += [
         [name, "rapids_clear", {"z_top": t_max}],
@@ -1244,8 +1244,8 @@ def context(
         [name, "keep_out", {"radius": r, "boxes": jaws}],
     ]
     for name, floor, ring_floor in (
-        ("CL02_pocket_b", floor_b, ring_levels_b[-1]),
-        ("CL05_pocket_a", floor_a, ring_levels_a[-1]),
+        ("ch-channel-lever-02-pocket-b", floor_b, ring_levels_b[-1]),
+        ("ch-channel-lever-05-pocket-a", floor_a, ring_levels_a[-1]),
     ):
         expect += common(
             name, hub_t, [tn["em-half"], tn["em-eighth"]], [em_rpm, e8_rpm], floor
@@ -1300,7 +1300,7 @@ def context(
             ]
     for name, sections in (
         (
-            "CL03_bore",
+            "ch-channel-lever-03-bore",
             (
                 (
                     "spot",
@@ -1314,7 +1314,7 @@ def context(
             ),
         ),
         (
-            "CL04_holes",
+            "ch-channel-lever-04-holes",
             (
                 (
                     "spot",
@@ -1341,8 +1341,8 @@ def context(
             [s[1] for s in sections],
             min(s[2] for s in sections),
         )
-        # CL04's holes are in the pocket: its floor is their stock top.
-        top = hub_t if name == "CL03_bore" else floor_b
+        # ch-channel-lever-04-holes's holes are in the pocket: its floor is their stock top.
+        top = hub_t if name == "ch-channel-lever-03-bore" else floor_b
         for k, (tool, _rpm, bottom, radius, centres) in enumerate(sections):
             xy = [[_r(x), _r(y)] for x, y in centres]
             expect += [
@@ -1355,7 +1355,7 @@ def context(
                     ("keep_out", {"radius": radius, "boxes": jaws}),
                 )
             ]
-    name = "CL06_outline"
+    name = "ch-channel-lever-06-outline"
     expect += common(name, hub_t, [tn["em-eighth"]], [e8_rpm], out_levels[-1])
     expect += [
         [name, "rapids_clear", {"z_top": hub_t}],
@@ -1374,8 +1374,8 @@ def context(
         ],
         [name, "keep_out", {"radius": r8, "boxes": jaws}],
     ]
-    # CL07 carries on with CL06's 1/8 in end mill: no M6 at all.
-    name = "CL07_hub"
+    # ch-channel-lever-07-hub carries on with ch-channel-lever-06-outline's 1/8 in end mill: no M6 at all.
+    name = "ch-channel-lever-07-hub"
     expect += common(name, hub_t, [], [e8_rpm], -through)
     expect += [
         [name, "rapids_clear", {"z_top": hub_t}],

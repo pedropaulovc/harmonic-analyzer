@@ -7,11 +7,11 @@
        cutter's R6.35 arcs .25 in apart on the slot's centre line (cutter
        centres X 41.275 / 60.325 and X 244.475 / 263.525, the model frame;
        X0 is 12.7 mm in from the left end). The first cut drawn: the 1/2 in
-       end mill to scale (half_cutter_dia_mm 12.7 = 25.4 px) on SP01's first
+       end mill to scale (half_cutter_dia_mm 12.7 = 25.4 px) on ch-rocker-strap-tl-sub-plate-01-split-edges's first
        pass, the front edge's rough level, centre Y -70.104 at Z -4.661, fed
        +X from X -21.590 to 328.930; drawn at X +30, on the part. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="16">SP01, plan (back of the table at the top, 2 px/mm): split the plate off, mill both its long edges</text>
+  <text class="title" x="20" y="16">ch-rocker-strap-tl-sub-plate-01-split-edges, plan (back of the table at the top, 2 px/mm): split the plate off, mill both its long edges</text>
   <rect class="fixture-table" x="0" y="24" width="760" height="380"/>
   <!-- The bar: remainder at the back, the slot, the plate at the front. -->
   <rect class="part-rest" x="40" y="50" width="660" height="124.46"/>

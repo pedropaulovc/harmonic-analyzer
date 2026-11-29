@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 4: lying across the jaws on the stacks, L down, the seat on the fixed jaw, a rod at the sawn end; MB03 faces H and mills the notch's upper half. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
+  <!-- Setup 4: lying across the jaws on the stacks, L down, the seat on the fixed jaw, a rod at the sawn end; mg-magnifying-bracket-03-notch faces H and mills the notch's upper half. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 4 (MB03_notch): H, then the notch's upper half</text>
+  <text class="title" x="20" y="20">Setup 4 (mg-magnifying-bracket-03-notch): H, then the notch's upper half</text>
   <!-- From above, the fixed jaw at the top, 1.8 px/mm: the jaws to scale
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
        the 1 in + 1/2 in stacks 4 in long and 1/8 thick lying along the jaws

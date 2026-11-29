@@ -17,23 +17,23 @@ no record carries them: the safe and clearance heights, the passes' leads,
 the placing tolerance of a bar set by rule, 6061's modulus and the model
 probe's offsets.
 
-Route (``plan.toml``): the vise grips a 12 in 6061 bar on edge, and MS01
+Route (``plan.toml``): the vise grips a 12 in 6061 bar on edge, and ms-stick-01-fixture-face
 faces its top. The blank is bonded to that top on tape and never clamped.
-MS02 mills both ends and both edges with the 1/2 in end mill, level by
+ms-stick-02-outline mills both ends and both edges with the 1/2 in end mill, level by
 level, anticlockwise (the stick on the left of every pass: conventional
 with M3), every pass entered in air, beside the blank and off the fixture
-bar (the last levels reach the tape and the bar's top). MS03 engraves
+bar (the last levels reach the tape and the bar's top). ms-stick-03-graduations engraves
 the 101 graduations with the 30 degree V bit, each from off the ruled edge
-inward; MS04 the numerals along their stroke centrelines.
+inward; ms-stick-04-numerals the numerals along their stroke centrelines.
 
 Work frames (G54):
-- MS01: X0 the bar's right end (the bar to -X), Y0 its rear face (on the
+- ms-stick-01-fixture-face: X0 the bar's right end (the bar to -X), Y0 its rear face (on the
   fixed jaw; the bar to -Y), Z0 its top as bought.
-- MS02 to MS04: X0 the datum end (the stick to -X), Y0 the blank's rear edge
+- ms-stick-02-outline to ms-stick-04-numerals: X0 the datum end (the stick to -X), Y0 the blank's rear edge
   as bought, ``outline_trim_mm`` behind the plain edge (the stick to -Y, the
   ruled edge toward the operator), Z0 the ruled face. Model x runs with
   machine X; model y and z are reversed (the ruled face is model z 0, the
-  engraving cut into +z). MS02 takes X0 from the raw end; before MS03 the
+  engraving cut into +z). ms-stick-02-outline takes X0 from the raw end; before ms-stick-03-graduations the
   traveler sets it again on the milled datum end.
 
 The single hold (the stick is longer than the jaws) is checked in
@@ -58,10 +58,10 @@ STEM = "ms_stick"
 COMMENT = "MHA-MS-01 stick"
 # Programs in order, each listing its operation keys (one FreeCAD Job each).
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MS01_fixture_face", ("fixture_face",)),
-    ("MS02_outline", ("outline",)),
-    ("MS03_graduations", ("graduations",)),
-    ("MS04_numerals", ("numerals",)),
+    ("ms-stick-01-fixture-face", ("fixture_face",)),
+    ("ms-stick-02-outline", ("outline",)),
+    ("ms-stick-03-graduations", ("graduations",)),
+    ("ms-stick-04-numerals", ("numerals",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -514,7 +514,7 @@ def context(
                 f"the fixture bar's overhang bends {bend:.4f} mm {way} under {load:g} N, over process.fixture_deflection_max_mm"
             )
 
-    # MS01: two passes along the bar's whole top, the first woc wide from the
+    # ms-stick-01-fixture-face: two passes along the bar's whole top, the first woc wide from the
     # rear face, the second the rest; both run past both ends.
     woc = p["fixture_face_woc_mm"]
     if not 0 < bar_w - woc <= woc < em:
@@ -538,7 +538,7 @@ def context(
         f"G0 Z{CLEAR_MM:.3f}",
     ]
 
-    # MS02: the outline. Z0 is the blank's top (the ruled face), so the tape
+    # ms-stick-02-outline: the outline. Z0 is the blank's top (the ruled face), so the tape
     # stack moves the bar under the stick, never the stick's back. Depth:
     # through the thickest bar into the stack, short of the bar even on the
     # thinnest stack; under the thinnest bar on the thinnest stack (the bar's
@@ -598,7 +598,7 @@ def context(
             "the outline's deepest pass is within process.jaw_clearance_min_mm of the jaw tops"
         )
 
-    # Frame of MS02 to MS04 (model point p -> axes · (p - origin)): X0 the
+    # Frame of ms-stick-02-outline to ms-stick-04-numerals (model point p -> axes · (p - origin)): X0 the
     # datum end, Y0 the blank's rear edge, trim behind the plain edge, Z0 the
     # ruled face, model y and z reversed.
     frame = _frame([length, -trim, 0.0], [0, -1, 0], [0, 0, -1])
@@ -930,8 +930,8 @@ def context(
         },
     ]
 
-    # Keep-outs. MS01: the jaws under the bar's middle, their tops below its
-    # raw top. MS02 to MS04: the jaws anywhere along the bar (the blank is
+    # Keep-outs. ms-stick-01-fixture-face: the jaws under the bar's middle, their tops below its
+    # raw top. ms-stick-02-outline to ms-stick-04-numerals: the jaws anywhere along the bar (the blank is
     # set on it by rule), their tops below the thinnest blank on the thinnest
     # tape stack (the highest they stand under Z0).
     mid = -bar_l / 2
@@ -970,7 +970,7 @@ def context(
         (ruled_y, plain_y),
         -(thick_min - grads["floor_min"]),
     )
-    # MS03: the face beyond every tick's inner end and between the ticks.
+    # ms-stick-03-graduations: the face beyond every tick's inner end and between the ticks.
     land = tick_w
     tick_boxes = []
     for path, after in zip(tick_paths, [*tick_paths[1:], None]):
@@ -1026,7 +1026,7 @@ def context(
 
     t1, t2 = numbers["em-half"], numbers["engraver"]
     expect: list[list[Any]] = []
-    name = "MS01_fixture_face"
+    name = "ms-stick-01-fixture-face"
     expect += common(name, t1, rpm, -face)
     expect += [
         [
@@ -1048,7 +1048,7 @@ def context(
         ],
         [name, "keep_out", {"radius": r, "boxes": bar_jaws}],
     ]
-    name = "MS02_outline"
+    name = "ms-stick-02-outline"
     expect += common(name, t1, rpm, -depth)
     expect += [
         [
@@ -1129,7 +1129,7 @@ def context(
         [name, "cleared", {"points": edge_points, "radius": r, "z": _r(-depth)}],
         [name, "keep_out", {"radius": r, "boxes": [stick_box, bar_box, *stick_jaws]}],
     ]
-    name = "MS03_graduations"
+    name = "ms-stick-03-graduations"
     expect += common(name, t2, e_rpm, -tick_depth)
     expect += [
         [
@@ -1171,7 +1171,7 @@ def context(
             {"radius": tick_w / 2, "boxes": [*tick_boxes, floor, *stick_jaws]},
         ],
     ]
-    name = "MS04_numerals"
+    name = "ms-stick-04-numerals"
     expect += common(name, t2, e_rpm, -num_depth)
     expect += [
         [name, "holes", {"centres": num_starts, "z_bottom": _r(-num_depth)}],
@@ -1264,7 +1264,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     scribed ``blank_scribe_in``; X0 is ``outline_trim_mm`` inside its right
     end, so that end stays put. Across Y its rear edge at Y0 and the bar's
     nominal ``blank_width_in``; its thickness the bar's as supplied, never
-    machined (the model's). MS01 faces the fixture bar, not the part. The
+    machined (the model's). ms-stick-01-fixture-face faces the fixture bar, not the part. The
     engraving bit is a V of the plan's tip flat and the graduations' angle,
     which the jobs (a flat end mill of the shank) cannot describe."""
     p = inputs.plan["parameters"]
@@ -1301,7 +1301,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         [nums["y_span"][0] - num_w / 2, nums["y_span"][1] + num_w / 2],
         [0.0, p["numeral_depth_mm"]],
     ]
-    v_bit = "MS03/MS04 engrave with the 30° V bit (owner's engraver, plan Setup 3)"
+    v_bit = "ms-stick-03-graduations/ms-stick-04-numerals engrave with the 30° V bit (owner's engraver, plan Setup 3)"
     expected = [
         {
             "name": "graduations wider and deeper than modelled",
@@ -1344,6 +1344,6 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 "expected": expected,
             }
         },
-        "skip": {"MS01_fixture_face": "faces the fixture bar's top, not the stick"},
+        "skip": {"ms-stick-01-fixture-face": "faces the fixture bar's top, not the stick"},
         "tools": {ctx["numbers"]["engraver"]: [[tip, 0.0], [shank, (shank - tip) / flank]]},
     }

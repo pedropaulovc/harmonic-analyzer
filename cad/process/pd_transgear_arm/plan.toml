@@ -3,12 +3,12 @@
 #
 # Route, chosen for speed (one part, quantity 1): one blank of 3/8 x 1
 # precision-ground 1018 is sawn to 5.70-5.75 in; Setup 2 (PM-30MV CNC, the
-# blank flat on parallels, AR01_holes) makes every hole through the faces from
+# blank flat on parallels, pd-transgear-arm-01-holes) makes every hole through the faces from
 # the rear face: the pivot bore (B) drilled #9 and the pin bore (C) drilled and reamed,
 # the pivot's Ø.50 counterbore plunged to its floor with the 1/2 in end mill, the
 # pin bore's rear mouth broken with the chamfer mill. Setup 3 makes a 1/2 in
-# 6061 sub-plate (AR02_plate drills it, AR03/AR04 stop for the hand taps), the
-# arm is screwed down on it through its own bores and AR05_outline cuts the
+# 6061 sub-plate (pd-transgear-arm-02-plate drills it, pd-transgear-arm-03-tap-pivot/pd-transgear-arm-04-tap-pin stop for the hand taps), the
+# arm is screwed down on it through its own bores and pd-transgear-arm-05-outline cuts the
 # whole outline (pivot round, flanks, square end) through into the plate; the
 # screws hold the part, so no tabs. Setup 4 (the lathe) passes the arm
 # through the spindle bore, its square end in the 4-jaw dialled to the
@@ -53,8 +53,8 @@
 # 2026-11-23 (row india-stone-ib8): the stone is the owned two-grit stone's
 # 320 face (McMaster-Carr 4506A2), as ch_rocker_strap words it.
 #
-# Programs: AR01_holes (T1-T7), AR02_plate (T1, T8, T9), AR03_tap_pivot and
-# AR04_tap_pin (T10, the tap guide; spindle off), AR05_outline (T11). Setup 4
+# Programs: pd-transgear-arm-01-holes (T1-T7), pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and
+# pd-transgear-arm-04-tap-pin (T10, the tap guide; spindle off), pd-transgear-arm-05-outline (T11). Setup 4
 # is manual (the lathe). Zeroing per setup is in each setup's datum line.
 title = "Transgear arm"
 part = "{{cad.drawing_number}}"
@@ -123,9 +123,9 @@ plate_length_mm = 152.4
 plate_width_mm = 76.2
 plate_thickness_mm = 12.7
 pivot_on_plate_x_mm = 18.0
-# AR05's G54 X/Y is picked up on the arm itself, not the plate, so the screws'
+# pd-transgear-arm-05-outline's G54 X/Y is picked up on the arm itself, not the plate, so the screws'
 # clearance in the bores (up to ~.006 radial) does not move the outline off
-# the bores: AR01 put the pivot pivot_from_end_mm from the blank's left end
+# the bores: pd-transgear-arm-01-holes put the pivot pivot_from_end_mm from the blank's left end
 # and on its centre line, .500 in from each ground edge. With the .200 edge
 # finder: from -X on the left end, X = pivot_on_plate_x_mm less
 # pivot_from_end_mm less its radius; from +Y on the ground edge nearer the
@@ -180,7 +180,7 @@ reamer_oal_mm = 88.9
 # the vise bed, the 1 in parallels, the 1/2 in sub-plate and the collet
 # gauge: 289.096, rounded down to .01 in. The guide is 3 1/8 in (79.375)
 # overall; the tap's reach in its wrench is not on record, so the traveler
-# stops before AR03 unless the tap, point to the wrench's centre hole, is at
+# stops before pd-transgear-arm-03-tap-pivot unless the tap, point to the wrench's centre hole, is at
 # most tap_wrench_reach_max_mm: 289.052 less 79.375, 209.677, rounded down
 # to .01 in.
 tap_stack_max_mm = 289.052
@@ -307,7 +307,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, each 1/8 thick, on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw: the 1.00 blank's holes at Y −.500 stand .30 clear of each parallel. The blank on them face A down (the rear face up), along X, centred in the jaws' width; the jaws grip its two 1 in ground edges. Tap it down on the parallels with a soft hammer until neither parallel slides."
-datum = "Program AR01_holes (T1–T7). G54: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the parallels' top (face A). +X toward the blank's right end, +Y toward the fixed jaw: the blank lies at −Y, its centre line at Y −.500. The pivot at X {{process.pivot_from_end_mm:in.3dot}}."
+datum = "Program pd-transgear-arm-01-holes (T1–T7). G54: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the parallels' top (face A). +X toward the blank's right end, +Y toward the fixed jaw: the blank lies at −Y, its centre line at Y −.500. The pivot at X {{process.pivot_from_end_mm:in.3dot}}."
 diagram = { file = "diagrams/holes.svg", alt = "To scale, a section across the jaws at the pivot and a view from above: the blank face A down on two 1 in parallels against the jaws, rear face up; the #14 drill through the pivot bore B, {{process.pivot_from_end_mm:in.3dot}} from the left end on the centre line, its full diameter {{process.drill_past_mm:in.3dot}} past face A. From above: the arm's outline (made in Setup 3) dashed." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_9_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{cad.rear_face_thickness_stock_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.holes_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -320,7 +320,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Load and clamp the blank as in Holding; G54 X0 on its left end."
-instruction_detailed = "Edge finder (900 rpm) on the blank's left end from the left, at its centre line (Y −.500), the tip at mid-thickness (the station Setup 3 picks up again before AR05): G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm) on the blank's left end from the left, at its centre line (Y −.500), the tip at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): G10 L20 P1 X-2.540."
 feed = "hand"
 
 [[setups.operations]]
@@ -328,7 +328,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run AR01_holes (M6 T1; set 2800): spot the pivot and the pin bore to Ø{{process.spot_dia_mm:in.3dot}}, under both drills."
+instruction = "Run pd-transgear-arm-01-holes (M6 T1; set 2800): spot the pivot and the pin bore to Ø{{process.spot_dia_mm:in.3dot}}, under both drills."
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
@@ -443,8 +443,8 @@ title = "Outline on the screwed-down sub-plate"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. AR02–AR04 drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from AR02 to the end of AR05."
-datum = "AR02_plate (T1, T8, T9), AR03_tap_pivot and AR04_tap_pin (T10, spindle off): G54 X0 the plate's left end, Y0 the fixed jaw's face, Z0 the plate's top (face A, once the arm is on); the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500 (the plate's centre line). AR05_outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500; Z0 unchanged."
+holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
+datum = "pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): G54 X0 the plate's left end, Y0 the fixed jaw's face, Z0 the plate's top (face A, once the arm is on); the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500; Z0 unchanged."
 diagram = { file = "diagrams/outline.svg", alt = "To scale, a section across the jaws at X100 and a view from above: the sub-plate across the jaws on two parallels; the arm screwed down on it face A down through the pivot bore and the pin bore; the 1/4 in end mill on the first of {{process.outline_levels:d}} rough levels beside the flank nearer the fixed jaw, passing -X, anticlockwise round the outline." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -460,7 +460,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run AR02_plate (M6 T1; set 2800): spot the plate at the pivot and the pin stations."
+instruction = "Run pd-transgear-arm-02-plate (M6 T1; set 2800): spot the plate at the pivot and the pin stations."
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
@@ -502,7 +502,7 @@ instruction = "The #10-32 plug tap goes in the T-handle tap wrench with the cent
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stop check before AR03: measure the #10-32 tap and then the #4-40 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap and then the #4-40 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
 feed = "hand"
 
 [[setups.operations]]
@@ -510,7 +510,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run AR03_tap_pivot: M6 T10, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; tapping fluid, back off each half turn. Jog Z up clear."
+instruction = "Run pd-transgear-arm-03-tap-pivot: M6 T10, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; tapping fluid, back off each half turn. Jog Z up clear."
 diagram = { file = "diagrams/tap.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #10-32 tap in its T-handle wrench through the sub-plate, the tap guide in the spindle above it, its point in the wrench's centre hole, spindle off." }
 feed = "hand"
 
@@ -519,7 +519,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Swap the wrench to the #4-40 plug tap. Run AR04_tap_pin: the guide stays in (M6 T10 again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread. Both screws must run in by hand."
+instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (M6 T10 again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread. Both screws must run in by hand."
 diagram = { file = "diagrams/tap-pin.svg", alt = "To scale, the section at the pin station: the #4-40 tap in the wrench through the sub-plate, under the same tap guide, spindle off." }
 feed = "hand"
 
@@ -533,7 +533,7 @@ inspection = "The blank's edge reads within .001 over its length along X after t
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Pick up G54 X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; AR01 put the bores on the blank's end and edges)."
+instruction = "Pick up G54 X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
 instruction_detailed = "Edge finder (900 rpm), its tip at the arm's mid-thickness: on the blank's left end from −X, at Y −1.500: G10 L20 P1 X{{process.arm_x_set_mm:.3f}}. On the blank's ground edge nearer the fixed jaw from +Y, 1/2 in in from the left end: G10 L20 P1 Y{{process.arm_y_set_mm:.3f}}. Z0 stays the plate's top."
 feed = "hand"
 
@@ -542,7 +542,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run AR05_outline (M6 T11: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Each level starts with a slow plunge at the square end's middle. Air blast on the chips; no coolant on the plate."
+instruction = "Run pd-transgear-arm-05-outline (M6 T11: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Each level starts with a slow plunge at the square end's middle. Air blast on the chips; no coolant on the plate."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
   { name = "outline rough", kind = "slot", phase = "rough", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = 6.35, stations_mm = "{{process.arm_length_mm}}" },
@@ -644,7 +644,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Re-gauge both bores after deburring, then their spacing. Not gauged, held by AR01's one clamping from one G54 with face A on the parallels: C's Y position and its squareness to A."
+instruction = "Re-gauge both bores after deburring, then their spacing. Not gauged, held by pd-transgear-arm-01-holes's one clamping from one G54 with face A on the parallels: C's Y position and its squareness to A."
 inspection = "The pivot bore's .196 and .200 pins and the pin bore's .127 pin as in Setup 2; spacing B to C: the largest set pin that enters B and the set's .126 pin in C, the calipers over both less half of each, {{cad.pin_bore_x_mm:in.4dot}} ±.002. Outside: set it aside and tell the owner."
 gauge_checks = "other"
 

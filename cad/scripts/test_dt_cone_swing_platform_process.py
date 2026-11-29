@@ -117,13 +117,13 @@ def test_context_numbers_the_tools_and_places_the_holes(ctx) -> None:
     }
     # Setup 2: the pivot 236.997 from the sawn south end and 16.225 (E to the
     # pivot, square to E) from the fixed jaw; the B drill into air.
-    assert holes["PL01_holes@4"] == ([(236.997, -16.225)], -8.793)
+    assert holes["dt-cone-swing-platform-01-holes@4"] == ([(236.997, -16.225)], -8.793)
     # Setup 4: the B drill on 2.0 into the plate under the bore, the reamer
     # 1.5 in; G54 on the pivot.
-    assert holes["PL05_seat_drills@0"] == ([(0.0, 0.0)], -3.816)
-    assert holes["PL05_seat_drills@1"] == ([(0.0, 0.0)], -1.5)
+    assert holes["dt-cone-swing-platform-05-seat-drills@0"] == ([(0.0, 0.0)], -3.816)
+    assert holes["dt-cone-swing-platform-05-seat-drills@1"] == ([(0.0, 0.0)], -1.5)
     outline = next(
-        kw for p, c, kw in ctx["expect"] if p == "PL08_outline" and c == "outline"
+        kw for p, c, kw in ctx["expect"] if p == "dt-cone-swing-platform-08-outline" and c == "outline"
     )
     assert [p["offset"] for p in outline["passes"]] == [3.429, 3.175]
     assert [len(p["levels"]) for p in outline["passes"]] == [8, 2]

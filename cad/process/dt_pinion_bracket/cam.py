@@ -21,7 +21,7 @@ Route (plan text in ``plan.toml``): two straps from one sawn blank of 3/8 x
 1-1/4 in 1018 flat, end to end along it, face A (the bar's cold-finished
 face) down.
 
-- PB02 (the blank lying on stacked parallels, gripped on the bar's edges):
+- dt-pinion-bracket-02-flat (the blank lying on stacked parallels, gripped on the bar's edges):
   face B to the thickness, spot all four bores, drill the pivot bores C and
   ream them .2510 (fed in and out), drill the arbor bores 5/16 to size
   (owner ruling 2026-11-24, fit audit question 12), then cut
@@ -29,7 +29,7 @@ face) down.
   parallels, anticlockwise from one side of a bridge at the arbor end's apex
   round to its other side: the bridge alone holds each strap in the blank
   until the saw cuts across it (Setup 3).
-- PB04 (one strap on edge on stacked parallels, A against the fixed jaw, the
+- dt-pinion-bracket-04-edge (one strap on edge on stacked parallels, A against the fixed jaw, the
   far flank down, the seat flank up): spot the follower seat, drill it #26
   short of its floor, then the 1/8 in end mill plunges to the floor and
   interpolates the seat: one turn that flattens the floor, one that finishes
@@ -40,10 +40,10 @@ face) down.
   MHA-DT-00 STEP 16, SHAFT DRILL SET).
 
 Work frames (G54), each set in its setup:
-- PB02: X0 the blank's LEFT end, Y0 the fixed jaw's face (the bar's edge,
+- dt-pinion-bracket-02-flat: X0 the blank's LEFT end, Y0 the fixed jaw's face (the bar's edge,
   the blank at -Y), Z0 the stacks' top (face A). The straps' pivot bores at
   ``first_pivot_mm`` and one ``part_pitch_mm`` on, on the blank's centre line.
-- PB04: X0 the pivot bore's axis (the pivot end's apex found with the edge
+- dt-pinion-bracket-04-edge: X0 the pivot bore's axis (the pivot end's apex found with the edge
   finder, plus the end's radius), Y0 the fixed jaw's face (face A), Z0 the
   seat flank (the top).
 
@@ -68,7 +68,7 @@ COMMENT = "MHA-DT-14 pinion bracket strap"
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
-        "PB02_flat",
+        "dt-pinion-bracket-02-flat",
         (
             ("face_b",),
             ("bore_spot",),
@@ -79,7 +79,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         ),
     ),
     (
-        "PB04_edge",
+        "dt-pinion-bracket-04-edge",
         (
             ("edge_spot",),
             ("seat_drill",),
@@ -132,7 +132,7 @@ PARALLEL_LENGTH_MM = 4 * IN
 # The .200 in edge finder's tip radius (tools.edge-finder).
 EDGE_FINDER_RADIUS_MM = 0.1 * IN
 # A 0-1 in outside micrometer's anvil, .250 in across (Mitutoyo 103 series
-# and Starrett T436 catalogue pages): PB02's thickness check puts it under
+# and Starrett T436 catalogue pages): dt-pinion-bracket-02-flat's thickness check puts it under
 # the blank's overhang beyond the parallels.
 MIC_ANVIL_MM = 0.25 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
@@ -553,7 +553,7 @@ def context(
         raise ValueError(
             f"the outline slot comes {side:.3f} from a parallel's inner edge"
         )
-    # PB02's Z0 (face A on the stacks): the 1/2 in end mill touches face B,
+    # dt-pinion-bracket-02-flat's Z0 (face A on the stacks): the 1/2 in end mill touches face B,
     # as bought, wholly on the blank between its left end and the first
     # pivot bore (before anything is cut there), Z set to the
     # micrometer's reading there (Op 20); no stack is exposed beside the
@@ -571,7 +571,7 @@ def context(
             "the blank overhangs the parallels less than the micrometer's anvil"
         )
 
-    # PB02: face B to the thickness in one level.
+    # dt-pinion-bracket-02-flat: face B to the thickness in one level.
     face_rpm, face_feed = _setting(plan, shop, "face b")
     step_max = p["face_stepover_max_mm"]
     if not math.isclose(_cut(plan, "face b", "cutter_dia_mm"), em, abs_tol=1e-6):
@@ -661,13 +661,13 @@ def context(
         raise ValueError("the blank's top does not stand above the jaws")
     if not grip < W / 2:
         raise ValueError("on edge, the jaws reach the round ends' apex height")
-    # PB02's edge-finder tip below the jaw tops (it must touch the fixed
+    # dt-pinion-bracket-02-flat's edge-finder tip below the jaw tops (it must touch the fixed
     # jaw's face beside the blank) and on the blank's end.
     finder_z = p["blank_top_mm"] - p["finder_tip_depth_mm"]
     if not (0 < finder_z < grip):
         raise ValueError("the edge finder's tip is not below the jaw tops on the blank")
 
-    # PB04: Z0 the seat flank, the far flank on the stacks at -W; X0 the
+    # dt-pinion-bracket-04-edge: Z0 the seat flank, the far flank on the stacks at -W; X0 the
     # pivot bore's axis, the edge finder touching the pivot end's apex. The
     # operator adds the radius measured on each strap; the plan's worked
     # example is the drawing's printed radius, its band's middle.
@@ -771,7 +771,7 @@ def context(
     def reamer_tool(tool: str, dia: float, rpm: float, feed: float) -> dict[str, Any]:
         return tool_spec(tool, dia, "endmill", rpm, feed, flutes=6)
 
-    # PB02 passes: the blank's whole length along X, its width across Y.
+    # dt-pinion-bracket-02-flat passes: the blank's whole length along X, its width across Y.
     flat_ys = _stations((-bar_w, 0.0), r, step_max)
     flat_x = (-r - APPROACH_MM, blank_max + r + APPROACH_MM)
     flat_clear = T + CLEAR_MM
@@ -1022,7 +1022,7 @@ def context(
             *([["feed_out", {"z_top": top}]] if feed_out else []),
         ]
 
-    name = "PB02_flat"
+    name = "dt-pinion-bracket-02-flat"
     flat_sections = [
         (
             [face_rpm],
@@ -1112,7 +1112,7 @@ def context(
     for k, (_speeds, checks) in enumerate(flat_sections):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "PB04_edge"
+    name = "dt-pinion-bracket-04-edge"
     finish_offset = (finish_dia - e8) / 2
     sx, sy = seat_xy
     edge_sections = [

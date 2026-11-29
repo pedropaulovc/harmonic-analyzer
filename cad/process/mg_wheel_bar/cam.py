@@ -20,30 +20,30 @@ may stand out past a jaw's side and the least room the pickup needs.
 Route (plan text in ``plan.toml``): one blank of the 3/8 x 1-1/4 in 1018
 flat about 9.35 long; the 3/8 thickness is the drawing's depth as supplied.
 
-- WB02 (on edge, edge B down, the front face F at the fixed jaw): edge A
+- mg-wheel-bar-02-top (on edge, edge B down, the front face F at the fixed jaw): edge A
   faced down to the top face T, .840 above B.
-- WB03 (lying, F down, T at the fixed jaw, the sawn left end just out past
+- mg-wheel-bar-03-left (lying, F down, T at the fixed jaw, the sawn left end just out past
   the jaws): the left end milled with the cutter's side to X0; the hanger
   hole and the axle bore spotted, drilled #15 and 3/16 (owner ruling
   2026-11-24, fit audit question 18: the axle is bonded, no reamer).
-- WB04 (the same hold slid along the jaws, the right end just out past
+- mg-wheel-bar-04-right (the same hold slid along the jaws, the right end just out past
   them; X0 picked up again on the milled left end): the right end milled to
   the length; both clamp holes spotted and drilled #9.
-- WB05 (on edge, T down, the back face at the fixed jaw): edge B faced down
+- mg-wheel-bar-05-height (on edge, T down, the back face at the fixed jaw): edge B faced down
   to the height.
 
-The re-clamp (WB03/WB04): a centred hold leaves each end 1.58 in out past
+The re-clamp (mg-wheel-bar-03-left/mg-wheel-bar-04-right): a centred hold leaves each end 1.58 in out past
 the 6.247 in jaws, too far for a hole drilled near an end; each hold keeps
-its holes within ``HOLE_OUT_MAX_MM`` of a jaw's side, and WB04's X0 is the
-same milled end WB03 cut, standing at least ``PICKUP_ROOM_MIN_MM`` out past
+its holes within ``HOLE_OUT_MAX_MM`` of a jaw's side, and mg-wheel-bar-04-right's X0 is the
+same milled end mg-wheel-bar-03-left cut, standing at least ``PICKUP_ROOM_MIN_MM`` out past
 the jaws for the edge finder.
 
 Work frames (G54); X0 the finished left end in every one, +X along the bar:
-- WB02: Y0 the fixed jaw (F), Z0 the stacks' top (edge B), set from the
+- mg-wheel-bar-02-top: Y0 the fixed jaw (F), Z0 the stacks' top (edge B), set from the
   miked width.
-- WB03/WB04: Y0 the fixed jaw (T), Z0 the stacks' top (F), set from the
+- mg-wheel-bar-03-left/mg-wheel-bar-04-right: Y0 the fixed jaw (T), Z0 the stacks' top (F), set from the
   miked thickness.
-- WB05: Y0 the fixed jaw (the back face), Z0 the stacks' top (T), set from
+- mg-wheel-bar-05-height: Y0 the fixed jaw (the back face), Z0 the stacks' top (T), set from
   the miked width.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -63,9 +63,9 @@ COMMENT = "MHA-MG-08 wheel bar"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("WB02_top", ("top_face",)),
+    ("mg-wheel-bar-02-top", ("top_face",)),
     (
-        "WB03_left",
+        "mg-wheel-bar-03-left",
         (
             ("left_end",),
             ("left_spot",),
@@ -73,8 +73,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("hanger_drill",),
         ),
     ),
-    ("WB04_right", (("right_end",), ("right_spot",), ("clamp_drill",))),
-    ("WB05_height", ("bottom_face",)),
+    ("mg-wheel-bar-04-right", (("right_end",), ("right_spot",), ("clamp_drill",))),
+    ("mg-wheel-bar-05-height", ("bottom_face",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
@@ -448,7 +448,7 @@ def context(
     _agree(plan, "length_dro_min_mm", g["length_band"][0] + EDGE_FINDER_RADIUS_MM)
     _agree(plan, "length_dro_max_mm", g["length_band"][1] + EDGE_FINDER_RADIUS_MM)
     # The top face's cut, B to T: the narrowest bar still loses a skim off
-    # edge A, and WB05 still takes a skim off edge B down to the height.
+    # edge A, and mg-wheel-bar-05-height still takes a skim off edge B down to the height.
     top_w = p["top_width_mm"]
     level_max = p["face_step_max_mm"]
     if not height + level_max <= top_w <= width_min - level_max:
@@ -571,9 +571,9 @@ def context(
     grip_min = shop["limits"]["vise_grip_min_mm"]
     # (grip, the part's height in the jaws, the lowest face level above them)
     holds = {
-        "WB02": (grips["top_grip_mm"], width_max, top_w),
-        "WB03/WB04": (grips["lying_grip_mm"], depth_hi, None),
-        "WB05": (grips["height_grip_mm"], top_w, height),
+        "mg-wheel-bar-02-top": (grips["top_grip_mm"], width_max, top_w),
+        "mg-wheel-bar-03-left/mg-wheel-bar-04-right": (grips["lying_grip_mm"], depth_hi, None),
+        "mg-wheel-bar-05-height": (grips["height_grip_mm"], top_w, height),
     }
     for name, (grip, part_h, lowest) in holds.items():
         if grip < grip_min or grip < fraction * part_h - 1e-9:
@@ -586,20 +586,20 @@ def context(
             )
     if grips["lying_grip_mm"] >= depth_lo:
         raise ValueError(
-            "WB03/WB04: the thinnest bar's back face does not stand above the jaws"
+            "mg-wheel-bar-03-left/mg-wheel-bar-04-right: the thinnest bar's back face does not stand above the jaws"
         )
 
-    # The centred holds (WB02, WB05): each end of the longest blank out past
+    # The centred holds (mg-wheel-bar-02-top, mg-wheel-bar-05-height): each end of the longest blank out past
     # the jaws by half the difference.
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     _agree(plan, "vise_clamp_end_mm", (blank_max + jaw_w) / 2)
-    # The re-clamp (WB03, WB04), in the bar's work X (X0 the milled left end).
+    # The re-clamp (mg-wheel-bar-03-left, mg-wheel-bar-04-right), in the bar's work X (X0 the milled left end).
     out = p["end_overhang_mm"]
     _agree(plan, "left_clamp_end_mm", out + jaw_w)
     _agree(plan, "right_clamp_end_mm", blank_max - out)
     _agree(plan, "right_clamp_start_mm", blank_max - out - jaw_w)
     jaws_a = (out - left_skim, out - left_skim + jaw_w)
-    # WB04 sets the sawn right end `out` past the jaws, so the jaws move
+    # mg-wheel-bar-04-right sets the sawn right end `out` past the jaws, so the jaws move
     # with the blank's length: the shortest and the longest bound them.
     jaws_b_lo = (blank_min - left_skim - out - jaw_w, blank_min - left_skim - out)
     jaws_b_hi = (blank_max - left_skim - out - jaw_w, blank_max - left_skim - out)
@@ -618,20 +618,20 @@ def context(
     # Each end is milled out past its hold's jaws (the cutter's near side at
     # the finished end, the jaw side inside it).
     if jaws_a[0] < 0.0:
-        raise ValueError("WB03: the jaws reach past the finished left end")
+        raise ValueError("mg-wheel-bar-03-left: the jaws reach past the finished left end")
     if jaws_b_hi[1] > length:
-        raise ValueError("WB04: the jaws reach past the finished right end")
-    # The pickup: the milled left end out past WB04's jaws (the shortest blank).
+        raise ValueError("mg-wheel-bar-04-right: the jaws reach past the finished right end")
+    # The pickup: the milled left end out past mg-wheel-bar-04-right's jaws (the shortest blank).
     reach = jaws_b_lo[0]
     _agree(plan, "pickup_reach_min_mm", reach)
     if reach < PICKUP_ROOM_MIN_MM:
         raise ValueError(
-            f"WB04: the milled left end stands only {reach:.3f} out past the jaws"
+            f"mg-wheel-bar-04-right: the milled left end stands only {reach:.3f} out past the jaws"
         )
     _agree(plan, "z_touch_left_x_mm", _mid(list(jaws_a)))
     _agree(plan, "z_touch_right_x_mm", _mid(list(jaws_b_lo)))
     if not jaws_b_hi[0] <= p["z_touch_right_x_mm"] <= jaws_b_lo[1]:
-        raise ValueError("WB04's Z touch-off is not over the jaws for every blank")
+        raise ValueError("mg-wheel-bar-04-right's Z touch-off is not over the jaws for every blank")
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -858,7 +858,7 @@ def context(
 
     # Keep-outs: the jaws beside the gripped span, from the stacks' top to
     # the jaw tops; the stacks and the .125 pin under and beside edge B in
-    # WB03/WB04 (WB04's jaws the union over every blank length).
+    # mg-wheel-bar-03-left/mg-wheel-bar-04-right (mg-wheel-bar-04-right's jaws the union over every blank length).
     def jaws(
         x: tuple[float, float], across: float, z_top: float
     ) -> list[dict[str, Any]]:
@@ -909,8 +909,8 @@ def context(
         ]
 
     for name, levels, top, frame in (
-        ("WB02_top", top_levels, width_max, "top"),
-        ("WB05_height", height_levels, top_w, "height"),
+        ("mg-wheel-bar-02-top", top_levels, width_max, "top"),
+        ("mg-wheel-bar-05-height", height_levels, top_w, "height"),
     ):
         expect += [
             [
@@ -976,7 +976,7 @@ def context(
         ]
 
     sections = {
-        "WB03_left": (
+        "mg-wheel-bar-03-left": (
             [
                 tn["em-half"],
                 tn["spot"],
@@ -1005,7 +1005,7 @@ def context(
             ],
             min(end_z, tips["axle_drill"], tips["hanger_drill"]),
         ),
-        "WB04_right": (
+        "mg-wheel-bar-04-right": (
             [tn["em-half"], tn["spot"], tn["drill-9"]],
             [
                 ([end_rpm], end_checks(length + r, right_raw + r, 1.0, "right")),
@@ -1100,11 +1100,11 @@ AS_MACHINED_MODE = "report"
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """The sawn blank in WB02's frame: its stock box (the bar's 3/8
+    """The sawn blank in mg-wheel-bar-02-top's frame: its stock box (the bar's 3/8
     thickness as supplied, its width at the widest the gate passes), the
     sawn left end at -left_end_skim_mm staying put, the length along X at
     the plan's blank_length_min_mm-blank_length_max_mm band and its middle
-    (the plan marks no nominal; the route says "about 9.35"). WB03 and WB04
+    (the plan marks no nominal; the route says "about 9.35"). mg-wheel-bar-03-left and mg-wheel-bar-04-right
     run in the one lying frame (the jobs' "left" and "right" stocks, X0
     picked up again on the milled left end), so the route is listed."""
     p = inputs.plan["parameters"]
@@ -1115,7 +1115,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     }
     stock = next(job["stock"] for job in ctx["jobs"] if job["frame"] == "top")
     x0 = stock[0][0]
-    # The length aim: WB04 mills the right end to the middle of the printed
+    # The length aim: mg-wheel-bar-04-right mills the right end to the middle of the printed
     # length band (process.length_target_mm), the CAD sits at its nominal.
     f = inputs.features["features"]
     left, right = f["left_end"]["plane"]["value"], f["right_end"]["plane"]["value"]
@@ -1129,7 +1129,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 [f["bottom_face"]["plane"]["value"], f["top_face"]["plane"]["value"]],
                 [f["front_face"]["plane"]["value"], f["back_face"]["plane"]["value"]],
             ],
-            "reason": "WB04 mills the length to the middle of the printed band "
+            "reason": "mg-wheel-bar-04-right mills the length to the middle of the printed band "
             "(process.length_target_mm); the CAD is at the drawing's nominal",
             "aim": {
                 "band_mm": list(f["right_end"]["length"]),
@@ -1148,10 +1148,10 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 },
                 "expected": ends,
                 "route": [
-                    ["WB02_top", "top"],
-                    ["WB03_left", "lying"],
-                    ["WB04_right", "lying"],
-                    ["WB05_height", "height"],
+                    ["mg-wheel-bar-02-top", "top"],
+                    ["mg-wheel-bar-03-left", "lying"],
+                    ["mg-wheel-bar-04-right", "lying"],
+                    ["mg-wheel-bar-05-height", "height"],
                 ],
             }
         },

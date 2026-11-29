@@ -27,14 +27,14 @@ fence and its bottom arc away from it, its hub always at the plan's
 ``hub_x_mm``, ``-hub_y_mm``: over the centre of the plate's counterbored
 relief.
 
-- RS01 (edge clamps on): rough face 1 at a fixed Z, stop for the flip (end
+- ch-rocker-strap-01-rough-faces (edge clamps on): rough face 1 at a fixed Z, stop for the flip (end
   for end, the same edge on the fence), rough face 2. Release, turn over
   (face 1 up), reseat.
-- RS02: finish face 1. Release, turn over (face 2 up) and reseat.
-- RS03: finish face 2 to the finished thickness, spot, drill and ream the hub
+- ch-rocker-strap-02-finish-face-1: finish face 1. Release, turn over (face 2 up) and reseat.
+- ch-rocker-strap-03-finish-face-2-hub: finish face 2 to the finished thickness, spot, drill and ream the hub
   hole into the relief, the tips above the relief's floor. The file ends
   after the ream.
-- RS04 (edge clamps off): the blank bonded on blue painter's tape on both
+- ch-rocker-strap-04-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; a stepped plug in the relief locates the reamed hub, a
   screw and shouldered bushing hold it, the edge on the fence
@@ -65,18 +65,18 @@ COMMENT = "MHA-CH-13 rocker strap"
 # grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section: the flip stop), joined at M6 tool changes and M0 stops.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("RS01_rough_faces", (("face_1_rough",), ("flip",), ("face_2_rough",))),
-    ("RS02_finish_face_1", ("face_1_finish",)),
-    ("RS03_finish_face_2_hub", (("face_2_finish",), ("spot",), ("drill",), ("ream",))),
+    ("ch-rocker-strap-01-rough-faces", (("face_1_rough",), ("flip",), ("face_2_rough",))),
+    ("ch-rocker-strap-02-finish-face-1", ("face_1_finish",)),
+    ("ch-rocker-strap-03-finish-face-2-hub", (("face_2_finish",), ("spot",), ("drill",), ("ream",))),
     (
-        "RS04_outline",
+        "ch-rocker-strap-04-outline",
         ("fence_sliver", "outline_rough", "outline_finish", "outline_through"),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter): none relies on
-# the tool and length the previous file left. RS01 -> RS02 -> RS03 would hand
-# T1 on, but RS01 follows RS04's T2 on the next blank, RS04 follows RS03's T5,
-# and the plan sends a thin blank back for a skim (RS02 or RS03 again) or a
+# the tool and length the previous file left. ch-rocker-strap-01-rough-faces -> ch-rocker-strap-02-finish-face-1 -> ch-rocker-strap-03-finish-face-2-hub would hand
+# T1 on, but ch-rocker-strap-01-rough-faces follows ch-rocker-strap-04-outline's T2 on the next blank, ch-rocker-strap-04-outline follows ch-rocker-strap-03-finish-face-2-hub's T5,
+# and the plan sends a thin blank back for a skim (ch-rocker-strap-02-finish-face-1 or ch-rocker-strap-03-finish-face-2-hub again) or a
 # file is restarted after an abort on T3-T5: CNCjs keeps whatever length was
 # last set, so a carried-over tool would be cut with another's length.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -261,8 +261,8 @@ def context(
 
     # Faces at fixed Z (Z is thickness): face 1 roughs off half the nominal
     # allowance less the finish stock, face 2 roughs to two finish stocks over
-    # the finished thickness, then each face takes one finish stock (RS02,
-    # RS03), so a nominal blank loses the same from each face. The plan's face
+    # the finished thickness, then each face takes one finish stock (ch-rocker-strap-02-finish-face-1,
+    # ch-rocker-strap-03-finish-face-2-hub), so a nominal blank loses the same from each face. The plan's face
     # cuts take their depths from the same arithmetic (its prechips adapter,
     # cad.face_*_doc_mm); here the thinnest blank must still clean up.
     stock = p["face_finish_stock_mm"]
@@ -369,7 +369,7 @@ def context(
         raise ValueError(
             "'outline finish' radial_woc_mm is not process.outline_finish_stock_mm"
         )
-    # RS04 frame: the part's underside on the bond's stack (blue tape, CA
+    # ch-rocker-strap-04-outline frame: the part's underside on the bond's stack (blue tape, CA
     # glue, blue tape), so every part Z rises by the stack. The file is posted
     # on the nominal stack; the operator mics each bond's stack into the
     # record's band. Rough and finish stop at the onion skin; the through
@@ -809,7 +809,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
     t1 = ctx["numbers"]["em-half"]
     rs1, rs2, rs3, rs4 = (name for name, _ops in PROGRAMS)
     out: list[tuple[str, str, dict[str, Any]]] = [
-        # RS01: both rough faces, one tool, the flip stop between them. Face 2
+        # ch-rocker-strap-01-rough-faces: both rough faces, one tool, the flip stop between them. Face 2
         # starts from Z1 + SAFE_MM, above the thickest blank's top, so the
         # file's stock top is that blank's.
         (rs1, "spindle", {"rpm": face["rpm"]}),
@@ -869,7 +869,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
     for k, (_speeds, checks) in enumerate(sections):
         out += [(f"{rs3}@{k}", check, kw) for check, kw in checks]
 
-    # RS04: one tool, one speed. The fence-sliver rings first, then rough at
+    # ch-rocker-strap-04-outline: one tool, one speed. The fence-sliver rings first, then rough at
     # the finish stock outside the part and finish at the part edge, both to
     # the skin, then through at the part edge: anticlockwise, in the
     # elements' order, no tabs. The cutter misses the un-notched fence, the
@@ -1030,7 +1030,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     ops["ream"] = rt.bore(
         ream_job, ream_tc, "ream hub", hub, re_["z"], T + SAFE_MM, T + CLEAR_MM
     )
-    # RS04: the strap on the tape stack (its own model, raised by the stack). The
+    # ch-rocker-strap-04-outline: the strap on the tape stack (its own model, raised by the stack). The
     # fence-sliver rings (written by context()), then the top face's perimeter
     # outside, anticlockwise (conventional), entered at the bottom arc's -X
     # foot, away from the bushing; links clear the bushing's top.

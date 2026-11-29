@@ -16,16 +16,16 @@ clearance heights and the vise jaws' depth (keep-out shapes only).
 Route (``plan.toml``): the plate is cut and filed at the bench; on the mill
 it lies seating face down on its finished MHA-MS-02 block, the two gripped
 together across their .84 length on 1 in parallels, locating ends on the
-fixed jaw. MS01 spots both holes with the #1 centre drill and drills the #49
-pilots through the plate into the block, .300 below the block face. MS02:
+fixed jaw. ms-stop-plate-01-pair-pilot spots both holes with the #1 centre drill and drills the #49
+pilots through the plate into the block, .300 below the block face. ms-stop-plate-02-open:
 the plate turned over about its long axis on the same block, its pilots over
 the block's open window; the #41 opens both through into the window.
 
 Work frames (G54), each set in its setup:
-- MS01: X0 the locating edges (on the right; the pair to -X), Y0 the fixed
+- ms-stop-plate-01-pair-pilot: X0 the locating edges (on the right; the pair to -X), Y0 the fixed
   jaw (the locating ends; the pair to -Y), Z0 the plate's top at its nominal
   thickness above the block face.
-- MS02: X0 the plate's locating edge (now on the left; the plate to +X), Y0
+- ms-stop-plate-02-open: X0 the plate's locating edge (now on the left; the plate to +X), Y0
   the fixed jaw, Z0 the plate's top (its seating face).
 
 The stack's top stands below the jaw tops, so every move between holes runs
@@ -44,8 +44,8 @@ COMMENT = "MHA-MS-03 stop plate"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MS01_pair_pilot", (("pair_spot",), ("pair_pilot",))),
-    ("MS02_open", ("plate_open",)),
+    ("ms-stop-plate-01-pair-pilot", (("pair_spot",), ("pair_pilot",))),
+    ("ms-stop-plate-02-open", ("plate_open",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -359,9 +359,9 @@ def context(
     if missing:
         raise ValueError(f"plan tools lack {missing}")
 
-    # Frames (model point p -> axes · (p - origin)). MS01: the outer face up
+    # Frames (model point p -> axes · (p - origin)). ms-stop-plate-01-pair-pilot: the outer face up
     # at Z0, the locating end at the fixed jaw (+Y), the locating edge on the
-    # right. MS02: the plate turned over about its length (model X): the
+    # right. ms-stop-plate-02-open: the plate turned over about its length (model X): the
     # seating face up at Z0, the locating end still at the fixed jaw, the
     # locating edge now on the left.
     frames = {
@@ -389,7 +389,7 @@ def context(
         if not all(x0 < x < x1 and y0 < y < y1 for x, y in points):
             raise ValueError(f"{key}: holes {points} are not on the plate")
         centres[key] = points
-    # MS02 puts each pilot over the block's window: the block's locating edge
+    # ms-stop-plate-02-open puts each pilot over the block's window: the block's locating edge
     # lies under the plate's roof edge, so a hole's height from the plate's
     # locating edge stands at height − that from the block's.
     for hole in g["holes"]:
@@ -511,7 +511,7 @@ def context(
         ]
 
     expect: list[list[Any]] = []
-    name = "MS01_pair_pilot"
+    name = "ms-stop-plate-01-pair-pilot"
     expect += [
         [
             name,
@@ -537,7 +537,7 @@ def context(
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-    name = "MS02_open"
+    name = "ms-stop-plate-02-open"
     expect += [
         [
             name,
@@ -614,10 +614,10 @@ AS_MACHINED_MODE = "report"
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the plate as it comes to the mill,
     sawn and filed to its outline at the bench (Setups 1-2; the filed roof
-    chamfers are not in a box), MS01's stock in the ``pair`` frame, its
+    chamfers are not in a box), ms-stop-plate-01-pair-pilot's stock in the ``pair`` frame, its
     thickness the sheet's as rolled: the outer face's band, nominal the
     drawing's (the model's). The seating face lies on the block, so the
-    outer face (MS01's top) moves with the thickness. Both programs cut in
+    outer face (ms-stop-plate-01-pair-pilot's top) moves with the thickness. Both programs cut in
     their own frames; the #49's run into the block below is not this part."""
     g = _geometry(inputs.features)
     f = inputs.features["features"]

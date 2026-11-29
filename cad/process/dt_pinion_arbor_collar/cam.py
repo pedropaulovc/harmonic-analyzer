@@ -18,7 +18,7 @@ Route (``plan.toml``): the collar is still the turned end of its 2 in blank
 of 5/8 bar (faced, turned to Ø.59 .80 long, drilled 5/16). On the mill the
 blank lies along the vise jaws on one 1 in parallel standing on edge, the
 turned end .50 in out past the jaws' left side, an offcut of the bar on the
-parallel's right end. PC01 spots the pin hole with the #1 centre drill and
+parallel's right end. dt-pinion-arbor-collar-01-pin-hole spots the pin hole with the #1 centre drill and
 pecks the 1/16 through both walls, in the overhang, into air.
 
 Work frame (G54): X0 the datum end (face F), +X along the blank; Y0 the
@@ -34,10 +34,10 @@ from typing import Any
 STEM = "dt_pinion_arbor_collar"
 COMMENT = "MHA-DT-33 pinion arbor retention collar"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PC01_pin_hole", (("pin_spot",), ("pin_drill",))),
+    ("dt-pinion-arbor-collar-01-pin-hole", (("pin_spot",), ("pin_drill",))),
 )
 # The program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("PC01_pin_hole",)
+LOAD_FIRST_TOOL = ("dt-pinion-arbor-collar-01-pin-hole",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tools, the blade and the files are not).
 CAM_TOOLS = ("spot", "drill-1-16")

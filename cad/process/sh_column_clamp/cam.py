@@ -24,10 +24,10 @@ files' retract, the approach, safe and clearance heights, the face overhang
 and the vise jaws' depth (keep-out shapes only).
 
 Shared programs: through the height cut a blank is neither half yet, so
-both halves derive CC01-CC04, and :func:`context` refuses to post unless the
+both halves derive sh-column-clamp-01-first-end to sh-column-clamp-04-height, and :func:`context` refuses to post unless the
 two derivations agree move for move and check for check. They are then
 posted once (from the front's model; the paths are written, not read off
-it). CF05-CF06 are the front's, CB05-CB11 the back's and the pair's.
+it). sh-column-clamp-front-05-mating to sh-column-clamp-front-06-bar-drill are the front's, sh-column-clamp-back-07-mating to sh-column-clamp-back-13-face-off the back's and the pair's.
 
 Work stop (owner ruling 2026-11-24: "Yes, use the work stop for X0"): in
 every single-blank setup the owned work stop's rod lies between the jaws
@@ -42,33 +42,33 @@ them.
 
 Route (owner ruling 2026-11-20; plan text in ``plan.toml``): one 3/4 in
 square 1018 blank about 2.0 long per run. Upright on a 1 in parallel pair:
-CC01 faces the first end, CC02 (turned over) the other end to the width.
-Lying on the 1 in + 1/2 in parallel stacks: CC03 faces the bottom face,
-CC04 (bottom down) the top to the height. Jaws on the top and bottom faces:
-CF05 or CB05 skims the mating face. Mating face down: CF06 faces the
+sh-column-clamp-01-first-end faces the first end, sh-column-clamp-02-length (turned over) the other end to the width.
+Lying on the 1 in + 1/2 in parallel stacks: sh-column-clamp-03-bottom faces the bottom face,
+sh-column-clamp-04-height (bottom down) the top to the height. Jaws on the top and bottom faces:
+sh-column-clamp-front-05-mating or sh-column-clamp-back-07-mating skims the mating face. Mating face down: sh-column-clamp-front-06-bar-drill faces the
 front's bar face to the depth, then spots and drills both #9 ear holes from
-one zero; CB06 faces the back's back face to the pre-face depth (.610),
-spots and drills both #29 tap drills; CB07 and CB08 bring the tap guide
+one zero; sh-column-clamp-back-08-back-drill faces the back's back face to the pre-face depth (.610),
+spots and drills both #29 tap drills; sh-column-clamp-back-09-tap-1 and sh-column-clamp-back-10-tap-2 bring the tap guide
 over each for the 8-32 hand tap. Each back is then bolted to its front with
-their own #8-32 screws and gripped on the two outside faces: CB09
+their own #8-32 screws and gripped on the two outside faces: sh-column-clamp-11-pair-bore
 interpolates the full bore on the split line (helix down, then a finish and
-a spring pass at full depth), CB10 opens it .002 on the diameter if the
-gauge reads it small. Unbolted, the back alone: CB11 faces the grip offset
+a spring pass at full depth), sh-column-clamp-12-bore-open opens it .002 on the diameter if the
+gauge reads it small. Unbolted, the back alone: sh-column-clamp-back-13-face-off faces the grip offset
 (.020) off its mating face.
 
 Work frames (G54), each set in its setup:
-- CC01: X0 Y0 the bar's axis, Z0 the faced first end.
-- CC02: X0 Y0 the bar's axis, Z0 the parallels' top (the first end).
-- CC03-CC04: X0 the left end, Y0 the fixed jaw, Z0 the stacks' top.
-- CF05: X0 the left end (the near side N), Y0 the fixed jaw (B), Z0 the
-  stacks' top. CB05: the same from the RIGHT end (N).
-- CF06: X0 the RIGHT end (N), Y0 the fixed jaw (the bottom face B against
-  it), Z0 the stacks' top (the mating face). CB06-CB08: the same from the
+- sh-column-clamp-01-first-end: X0 Y0 the bar's axis, Z0 the faced first end.
+- sh-column-clamp-02-length: X0 Y0 the bar's axis, Z0 the parallels' top (the first end).
+- sh-column-clamp-03-bottom to sh-column-clamp-04-height: X0 the left end, Y0 the fixed jaw, Z0 the stacks' top.
+- sh-column-clamp-front-05-mating: X0 the left end (the near side N), Y0 the fixed jaw (B), Z0 the
+  stacks' top. sh-column-clamp-back-07-mating: the same from the RIGHT end (N).
+- sh-column-clamp-front-06-bar-drill: X0 the RIGHT end (N), Y0 the fixed jaw (the bottom face B against
+  it), Z0 the stacks' top (the mating face). sh-column-clamp-back-08-back-drill to sh-column-clamp-back-10-tap-2: the same from the
   LEFT end (N). The holes' stations from N and height from B are the
   drawings'.
-- CB09-CB10: X0 the two N ends (flush), Y0 the split line (+Y toward the
+- sh-column-clamp-11-pair-bore to sh-column-clamp-12-bore-open: X0 the two N ends (flush), Y0 the split line (+Y toward the
   fixed jaw and the back), Z0 the parallels' top (both B faces).
-- CB11: X0 the right end (N), Y0 the fixed jaw (B), Z0 the mating face as
+- sh-column-clamp-back-13-face-off: X0 the right end (N), Y0 the fixed jaw (B), Z0 the mating face as
   it stands after the bore.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -97,25 +97,25 @@ COMMENT = "MHA-SH-01 and MHA-SH-02 column clamp front and back"
 # section), joined at M6 tool changes. A key without a half is cut on every
 # blank; ``front.`` and ``back.`` keys are that half's.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CC01_first_end", ("first_end",)),
-    ("CC02_length", ("length",)),
-    ("CC03_bottom", ("bottom_face",)),
-    ("CC04_height", ("top_face",)),
-    ("CF05_mating", ("front.mating_face",)),
+    ("sh-column-clamp-01-first-end", ("first_end",)),
+    ("sh-column-clamp-02-length", ("length",)),
+    ("sh-column-clamp-03-bottom", ("bottom_face",)),
+    ("sh-column-clamp-04-height", ("top_face",)),
+    ("sh-column-clamp-front-05-mating", ("front.mating_face",)),
     (
-        "CF06_bar_drill",
+        "sh-column-clamp-front-06-bar-drill",
         (("front.outside_face",), ("front.ear_spot",), ("front.ear_drill",)),
     ),
-    ("CB05_mating", ("back.mating_face",)),
+    ("sh-column-clamp-back-07-mating", ("back.mating_face",)),
     (
-        "CB06_back_drill",
+        "sh-column-clamp-back-08-back-drill",
         (("back.outside_face",), ("back.ear_spot",), ("back.ear_drill",)),
     ),
-    ("CB07_tap_1", ("back.tap_1",)),
-    ("CB08_tap_2", ("back.tap_2",)),
-    ("CB09_pair_bore", ("back.pair_bore",)),
-    ("CB10_bore_open", ("back.bore_open",)),
-    ("CB11_face_off", ("back.face_off",)),
+    ("sh-column-clamp-back-09-tap-1", ("back.tap_1",)),
+    ("sh-column-clamp-back-10-tap-2", ("back.tap_2",)),
+    ("sh-column-clamp-11-pair-bore", ("back.pair_bore",)),
+    ("sh-column-clamp-12-bore-open", ("back.bore_open",)),
+    ("sh-column-clamp-back-13-face-off", ("back.face_off",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and a hand-tap file is its tool
@@ -123,10 +123,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The programs every blank runs, and the operation each posts.
 SHARED = {
-    "CC01_first_end": "first_end",
-    "CC02_length": "length",
-    "CC03_bottom": "bottom_face",
-    "CC04_height": "top_face",
+    "sh-column-clamp-01-first-end": "first_end",
+    "sh-column-clamp-02-length": "length",
+    "sh-column-clamp-03-bottom": "bottom_face",
+    "sh-column-clamp-04-height": "top_face",
 }
 # The plan's tools the mill runs for each half, called by the plan's own
 # ``number`` for each (the saw, the files and the hand tap are not).
@@ -635,7 +635,7 @@ def _front_context(
         x, y, _z = _to(frames["outside"], hole["at"])
         holes.append([_r(x), _r(y)])
     if not all(-width < x < 0 and -height < y < 0 for x, y in holes):
-        raise ValueError(f"ear holes {holes} are not on the part in the CF06 frame")
+        raise ValueError(f"ear holes {holes} are not on the part in the sh-column-clamp-front-06-bar-drill frame")
     # The holes clear the parallels: each between the stacks, inside them.
     for x, y in holes:
         if not (-height + t < y - d9 / 2 and y + d9 / 2 < -t):
@@ -670,7 +670,7 @@ def _front_context(
     }
 
     # Passes: upright the square section in X and Y; lying the width along X
-    # (from X0 at the left end, or to X0 at the right in CF06) and the
+    # (from X0 at the left end, or to X0 at the right in sh-column-clamp-front-06-bar-drill) and the
     # gripped span across Y from the fixed jaw (Y0) down.
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
@@ -867,11 +867,11 @@ def _front_context(
         ]
 
     single = {
-        "CC01_first_end": "first_end",
-        "CC02_length": "length",
-        "CC03_bottom": "bottom_face",
-        "CC04_height": "top_face",
-        "CF05_mating": "mating_face",
+        "sh-column-clamp-01-first-end": "first_end",
+        "sh-column-clamp-02-length": "length",
+        "sh-column-clamp-03-bottom": "bottom_face",
+        "sh-column-clamp-04-height": "top_face",
+        "sh-column-clamp-front-05-mating": "mating_face",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -885,7 +885,7 @@ def _front_context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "CF06_bar_drill"
+    name = "sh-column-clamp-front-06-bar-drill"
     expect += [
         [
             name,
@@ -1185,7 +1185,7 @@ def _back_context(
         for key in ("bottom", "top", "mating", "outside", "pair", "face_off")
     }
     if xr["outside"] != (0.0, width) or xr["pair"] != (0.0, width):
-        raise ValueError("CB06 and the pair: N is not the left end")
+        raise ValueError("sh-column-clamp-back-08-back-drill and the pair: N is not the left end")
     # The front's depth (its band, as the pair is assembled from any front)
     # and this back's pre-face depth band (the depth band plus the grip
     # offset nominal, as the plan sizes it): the stock takes the nominals,
@@ -1212,7 +1212,7 @@ def _back_context(
         x, y, _z = _to(frames["outside"], hole["at"])
         holes.append([_r(x), _r(y)])
     if not all(0 < x < width and -height < y < 0 for x, y in holes):
-        raise ValueError(f"ear holes {holes} are not on the part in the CB06 frame")
+        raise ValueError(f"ear holes {holes} are not on the part in the sh-column-clamp-back-08-back-drill frame")
     for _x, y in holes:
         if not (-height + t < y - d29 / 2 and y + d29 / 2 < -t):
             raise ValueError(f"the ear hole at Y {y} reaches a parallel ({t} thick)")
@@ -1570,9 +1570,9 @@ def _back_context(
     # stacks' top is the pre-face depth below Z0: the shallowest back brings
     # the rod nearest the cut.
     if xr["bottom"] != (0.0, width) or xr["top"] != (0.0, width):
-        raise ValueError("CC03 and CC04: N is not the left end")
+        raise ValueError("sh-column-clamp-03-bottom and sh-column-clamp-04-height: N is not the left end")
     if xr["mating"] != (-width, 0.0) or xr["face_off"] != (-width, 0.0):
-        raise ValueError("CB05 and CB11: N is not the right end")
+        raise ValueError("sh-column-clamp-back-07-mating and sh-column-clamp-back-13-face-off: N is not the right end")
     upright_base = -(blank_min - end_skim)
     keep["first_end"].append(_stop_rod(p, -hs, -1, (-hs, hs), upright_base))
     keep["length"].append(_stop_rod(p, -hs, -1, (-hs, hs)))
@@ -1652,12 +1652,12 @@ def _back_context(
         ]
 
     single = {
-        "CC01_first_end": "first_end",
-        "CC02_length": "length",
-        "CC03_bottom": "bottom_face",
-        "CC04_height": "top_face",
-        "CB05_mating": "mating_face",
-        "CB11_face_off": "face_off",
+        "sh-column-clamp-01-first-end": "first_end",
+        "sh-column-clamp-02-length": "length",
+        "sh-column-clamp-03-bottom": "bottom_face",
+        "sh-column-clamp-04-height": "top_face",
+        "sh-column-clamp-back-07-mating": "mating_face",
+        "sh-column-clamp-back-13-face-off": "face_off",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -1671,7 +1671,7 @@ def _back_context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "CB06_back_drill"
+    name = "sh-column-clamp-back-08-back-drill"
     expect += [
         [
             name,
@@ -1694,7 +1694,7 @@ def _back_context(
         )
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-    for name, key in (("CB07_tap_1", "tap_1"), ("CB08_tap_2", "tap_2")):
+    for name, key in (("sh-column-clamp-back-09-tap-1", "tap_1"), ("sh-column-clamp-back-10-tap-2", "tap_2")):
         expect += [
             [
                 name,
@@ -1708,7 +1708,7 @@ def _back_context(
             [name, "air_feed", {"z_top": pre_depth}],
         ]
     window = [[bore_x - big - 1.0, bore_x + big + 1.0], [-big - 1.0, big + 1.0]]
-    for name, radius in (("CB09_pair_bore", r_finish), ("CB10_bore_open", r_open)):
+    for name, radius in (("sh-column-clamp-11-pair-bore", r_finish), ("sh-column-clamp-12-bore-open", r_open)):
         expect += [
             [
                 name,
@@ -1904,13 +1904,13 @@ AS_MACHINED_MODE = "report"
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """What the as-machined report needs: each half's sawn blank (CC01's
+    """What the as-machined report needs: each half's sawn blank (sh-column-clamp-01-first-end's
     stock box, the raw top at +skim, the sawn length below it at the plan's
     band and its middle) and its route. A half runs the shared CC programs
-    in its own frames, then its own; the bolted pair (CB09) is posted in the
+    in its own frames, then its own; the bolted pair (sh-column-clamp-11-pair-bore) is posted in the
     back's ``pair`` frame, where the front sits at its own model coordinates
     (mating face on model X0, N ends and B faces flush, the bore on both
-    axes), which both exports must show. CB10 runs only when the gauge reads
+    axes), which both exports must show. sh-column-clamp-12-bore-open runs only when the gauge reads
     the bore small, so the route leaves it out."""
     halves = {
         "front": _front_context(
@@ -1940,12 +1940,12 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         frame_of = {op[0]: job["frame"] for job in own["jobs"] for op in job["ops"]}
         route = []
         for name, keys in PROGRAMS:
-            if name == "CB10_bore_open":
+            if name == "sh-column-clamp-12-bore-open":
                 continue
             flat = [key for item in keys for key in ((item,) if isinstance(item, str) else item)]
             if name in SHARED:
                 route.append([name, f"{half}.{frame_of[SHARED[name]]}"])
-            elif name == "CB09_pair_bore":
+            elif name == "sh-column-clamp-11-pair-bore":
                 route.append([name, "back.pair"])
             elif all(key.startswith(f"{half}.") for key in flat):
                 found = {frame_of[key.partition(".")[2]] for key in flat if key.partition(".")[2] in frame_of}
@@ -1962,5 +1962,5 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     return {
         "parts": parts,
         "frames": {f"{h}.{key}": f for h, own in halves.items() for key, f in own["frames"].items()},
-        "skip": {"CB10_bore_open": "runs only when the gauge reads the bore small"},
+        "skip": {"sh-column-clamp-12-bore-open": "runs only when the gauge reads the bore small"},
     }

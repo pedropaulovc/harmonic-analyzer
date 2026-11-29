@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 658" font-family="sans-serif" font-size="14">
-  <!-- Hand picture. The plan to scale at 4 px/mm (main's drawing: the spoil plate 152.4 x 127 mm, plate_length_mm and plate_width_mm, the blanks 91.44 x 50.8 mm and the part outlines from the feature bundle). PC01_sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X11.608 Y-11.811 (posted NC), in clip 1's left hole (centre X11.252), which it then opens by one clockwise circle; the detail at 20 px/mm. The section across the jaws at 2 px/mm, seen from the plate's right end, the fixed jaw on the right: the 1 in parallels (parallel_height_mm 25.4, 1/8 in thick, parallel_thickness 3.175), the 1/2 in plate (plate_thickness_mm 12.7), the jaw tops 6.845 mm above it (jaw_top_over_plate_mm); the tape stack .23-.33 mm and the .81 mm blanks are under 1 px apart at this scale, drawn as one line and named. The vise jaws' thickness is not on record: schematic. In the section the same end mill at the same plunge, Y-11.811, its end at the first level, Z0.546 (posted NC; Z0 the plate's top): its Ø1.5748 cutting end (.186 in flutes, 4.724 mm) and its 1/8 in (3.175 mm) shank broken off. -->
+  <!-- Hand picture. The plan to scale at 4 px/mm (main's drawing: the spoil plate 152.4 x 127 mm, plate_length_mm and plate_width_mm, the blanks 91.44 x 50.8 mm and the part outlines from the feature bundle). pd-platen-clip-01-sheet's first cut drawn: the 1/16 in downcut end mill Ø1.5748 mm (sheet_cutter_dia_mm) at its first plunge, X11.608 Y-11.811 (posted NC), in clip 1's left hole (centre X11.252), which it then opens by one clockwise circle; the detail at 20 px/mm. The section across the jaws at 2 px/mm, seen from the plate's right end, the fixed jaw on the right: the 1 in parallels (parallel_height_mm 25.4, 1/8 in thick, parallel_thickness 3.175), the 1/2 in plate (plate_thickness_mm 12.7), the jaw tops 6.845 mm above it (jaw_top_over_plate_mm); the tape stack .23-.33 mm and the .81 mm blanks are under 1 px apart at this scale, drawn as one line and named. The vise jaws' thickness is not on record: schematic. In the section the same end mill at the same plunge, Y-11.811, its end at the first level, Z0.546 (posted NC; Z0 the plate's top): its Ø1.5748 cutting end (.186 in flutes, 4.724 mm) and its 1/8 in (3.175 mm) shank broken off. -->
   <rect class="paper" x="0" y="0" width="1180" height="658"/>
-  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, blanks A and B taped on, PC01_sheet (plan to scale, 4 px/mm; section 2 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 2: spoil plate in the vise, blanks A and B taped on, pd-platen-clip-01-sheet (plan 4 px/mm; section 2 px/mm)</text>
   <rect class="clamp" x="50" y="30" width="630" height="40"/>
   <text class="label-on-clamp" x="70.0" y="55.0">fixed jaw</text>
   <rect class="clamp" x="50" y="578" width="630" height="40"/>
@@ -54,7 +54,7 @@
   <circle class="centre-line" cx="880" cy="150" r="14.22"/>
   <circle class="cutter" cx="887.11" cy="150" r="15.75"/>
   <path class="arrow" d="M895.47 122.53 A34.1 34.1 0 0 1 914.1 156"/>
-  <text class="label" x="970" y="90">1/16 in end mill (Ø.062), PC01's</text>
+  <text class="label" x="970" y="90">1/16 in end mill (Ø.062), the file's</text>
   <text class="label" x="970" y="106">first plunge, at a quarter feed,</text>
   <text class="label" x="970" y="122">near clip 1's left hole's centre;</text>
   <text class="label" x="970" y="138">one clockwise circle opens it</text>

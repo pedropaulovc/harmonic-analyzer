@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up (the right end is TOP), 5 px/mm. The block on edge on the 1 in + 1/2 in stacks, E down, N on the fixed jaw; jaw tops 6.845 above the stacks. Z0 the stacks' top (E). The 1/2 in end mill (63.5 px) on DT06's first level Z19.660 (from west_raw_max_mm 20.32 to width_target_mm 17.018), on the pass least past the block, Y-5.850 (L28), running X61.468 to X-8.890: -X, into the page. The pinch hole comes next (its own pictures). -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up (the right end is TOP), 5 px/mm. The block on edge on the 1 in + 1/2 in stacks, E down, N on the fixed jaw; jaw tops 6.845 above the stacks. Z0 the stacks' top (E). The 1/2 in end mill (63.5 px) on dt-cone-tip-block-06-west's first level Z19.660 (from west_raw_max_mm 20.32 to width_target_mm 17.018), on the pass least past the block, Y-5.850 (L28), running X61.468 to X-8.890: -X, into the page. The pinch hole comes next (its own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 6 (DT06, T1): face W to the width, the block on edge E down (5 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 6 (dt-cone-tip-block-06-west, T1): face W to the width, the block on edge E down (5 px/mm)</text>
   <rect class="fixture-vise" x="294.12" y="406" width="195.88" height="14"/>
   <rect class="clamp" x="314.12" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="420" y="181.27" width="50" height="224.73"/>

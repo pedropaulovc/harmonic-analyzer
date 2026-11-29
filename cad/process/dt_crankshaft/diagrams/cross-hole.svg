@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- From the front (+X right toward the jaws' right end, +Z up, +Y into the page), 3 px/mm. X0 F, Z0 the stub's top. The shaft on its journals on the 1 in parallel's top edge (parallel 1/8 x 1 x 4, its left end at the jaws' left face, jaw_left_from_f_mm 90.17); the jaws (behind, outline) X -90.17 .. 68.50 (vise_jaw_width_mm), tops jaw_top_over_stub_mm 9.227 above the stub's top. The slug as the spacer on the second parallel against the moving jaw (its right end spacer_parallel_end_in 2.75 right of F), its journal's end 1.20 right of F. The centre drill spots first (not drawn). The #9 (4.9784 = 14.9 px, 118 deg) at X -115.062 (cross_x_mm), its point at Z -12.021 (cross_drill_tip_mm): its full diameter 1.0 past the stub's underside, 24.9 mm left of the parallel's end, into the air. Drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 8 (PK01_cross_hole): the #9 through the stub, from the front (3 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 8 (dt-crankshaft-01-cross-hole): the #9 through the stub, from the front (3 px/mm)</text>
   <rect class="hidden" x="199.49" y="142.32" width="476.01" height="147.68"/>
   <text class="label" x="290" y="136.32">jaws (behind, outline), brass shim on the journals</text>
   <rect class="fixture-support" x="199.49" y="200.96" width="304.8" height="76.2"/>

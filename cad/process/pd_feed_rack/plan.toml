@@ -7,9 +7,9 @@
 #
 # Route: Setup 1 bench, mike the section and saw the piece with the junior
 # hacksaw. Setup 2 CNC teeth up on one parallel stack against the fixed jaw:
-# the LEFT end .30 in past the jaws' left side, FR01 mills it with the
+# the LEFT end .30 in past the jaws' left side, pd-feed-rack-01-left mills it with the
 # cutter's side; re-gripped with the RIGHT end .30 in past the right side,
-# X0 touched again on the milled left end, FR02 mills the right end to the
+# X0 touched again on the milled left end, pd-feed-rack-02-right mills the right end to the
 # length, and the length is read on the work X DRO in that hold (owner Q3:
 # the 6 in calipers cannot reach it and the 48 in rule does not prove ±.01;
 # the CNC holds the length). Centred in one hold, each end 2.2 in past the
@@ -24,14 +24,14 @@
 # they are clear of the jaws) and carried to the left end with L. Setup 3
 # CNC teeth down, centred: Y0 the tap line from the front face, Z0 the flat
 # top; for each hole X0 = E + t (E the touched end's G54 X, read with $#),
-# entered with G10 L2 P1 X. FR03 spots all four holes, then FR04 drills
+# entered with G10 L2 P1 X. pd-feed-rack-03-spot spots all four holes, then pd-feed-rack-04-drill drills
 # each 3/64 to .129 from the same E + t in the same clamping; each is a
-# one-hole file at X0 Y0, run once per hole. FR05 loads the tap guide once
+# one-hole file at X0 Y0, run once per hole. pd-feed-rack-05-tap loads the tap guide once
 # (one Idle-ending file, the pd_platen_bottom_guide precedent); the plug tap
 # then taps all four holes and the bottoming tap all four, the guide moved
 # between holes by MDI with no second M6. Setup 4 bench: deburr and check.
 #
-# The length's budget, FR02 from a fresh X0 on the milled left end: the
+# The length's budget, pd-feed-rack-02-right from a fresh X0 on the milled left end: the
 # edge finder's .0002 plus the repeatability .0008 against ±.010.
 #
 # This departs from the standing page's single G54 per setup: each hole of
@@ -67,7 +67,7 @@
 # depth's minimum), and the 3/64's full diameter at -3.277. Each tap is
 # chucked in the wrench once, for all four holes, and its reference (Zp,
 # Zb) is taken on the flat top beside hole 1, where Z0 was touched, right
-# after; FR05's M6 T4 probes the guide once, before Zp, and nothing probes
+# after; pd-feed-rack-05-tap's M6 T4 probes the guide once, before Zp, and nothing probes
 # it again until both taps are done, so each reference and its four stops
 # read through one chucking and one tool offset. The chain, in mm:
 #   the last turn in eighths, 1/80 in a turn         0.040  #0-80 pitch
@@ -95,8 +95,8 @@
 # (logbook 2026-11-04, tools.edge-finder); every Z zero a tool on a .002
 # feeler leaf.
 #
-# NC (cam:pd_feed_rack, cad/process/pd_feed_rack/cam.py): FR01_left,
-# FR02_right, FR03_spot, FR04_drill, FR05_tap. Program names, the [parameters] and the
+# NC (cam:pd_feed_rack, cad/process/pd_feed_rack/cam.py): pd-feed-rack-01-left,
+# pd-feed-rack-02-right, pd-feed-rack-03-spot, pd-feed-rack-04-drill, pd-feed-rack-05-tap. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/4 in end mill, T2
 # centre drill, T3 3/64 drill, T4 the tap guide (the taps are turned by hand).
@@ -183,11 +183,11 @@ parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-# The jaw tops over Z0 (the crests in FR01-FR02, the flat top in FR03-FR05)
+# The jaw tops over Z0 (the crests in pd-feed-rack-01-left to pd-feed-rack-02-right, the flat top in pd-feed-rack-03-spot to pd-feed-rack-05-tap)
 # on the thinnest strip; cam.py checks it.
 jaw_top_over_work_mm = 0.6477
 # The end holds: the end milled .30 in past its jaw side (cantilever about
-# 7 mm). FR01 grips the longest piece from there to left_clamp_end_mm; FR02
+# 7 mm). pd-feed-rack-01-left grips the longest piece from there to left_clamp_end_mm; pd-feed-rack-02-right
 # the same piece less the left end's skim, its raw right end .30 in past
 # the right side, the milled left end right_hold_overhang_mm out past the
 # left side (cam.py checks them).
@@ -341,7 +341,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The set's 1 in parallel on its 9/16 in, one stack against the FIXED jaw, centred. The piece teeth up on it along the jaws, the front face against the FIXED jaw, the LEFT end to the left and {{process.end_overhang_mm:in.2dot}} in out past the jaws' left side (the calipers' depth rod). Tap it down onto the stack while closing the vise; the crests stay under the jaw tops."
-datum = "Program FR01_left. G54: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end (the finished end), Y0 the front face, +Y toward the fixed jaw; Z0 the crests. The file starts with an M6 for the end mill. FR02_right, holds A and B: the zeros their steps set."
+datum = "Program pd-feed-rack-01-left. G54: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end (the finished end), Y0 the front face, +Y toward the fixed jaw; Z0 the crests. The file starts with an M6 for the end mill. pd-feed-rack-02-right, holds A and B: the zeros their steps set."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front at the left end, with an inset from above: the piece teeth up on the stack at the fixed jaw, its LEFT end {{process.end_overhang_mm:in.2dot}} in out past the jaws; the 1/4 in end mill's side on the left end's last pass at X0, its end {{process.end_past_mm:in.3dot}} under the flat top; from above, the pass runs −Y across the strip." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.section_mm}}", "{{process.em_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.end_floor_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = [
@@ -367,7 +367,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run FR01_left (M6 T1; set 2800): the left end with the cutter's side, from over the crests to {{process.end_past_mm:in.3dot}} under the flat top, to X0 in passes no deeper than {{process.end_step_max_mm:in.3dot}}, each across the strip one way (conventional)."
+instruction = "Run pd-feed-rack-01-left (M6 T1; set 2800): the left end with the cutter's side, from over the crests to {{process.end_past_mm:in.3dot}} under the flat top, to X0 in passes no deeper than {{process.end_step_max_mm:in.3dot}}, each across the strip one way (conventional)."
 settings = "rack-em-quarter-brass"
 milling_cuts = [
   { name = "left end", kind = "side", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", axial_doc_mm = "{{process.end_axial_doc_mm}}", radial_woc_mm = "{{process.end_step_max_mm}}", stations_mm = "{{process.left_end_skim_mm}}" },
@@ -387,7 +387,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run FR02_right (M6 T1; set 2800): the right end the same way, to X {{process.length_target_mm:.3f}} mm."
+instruction = "Run pd-feed-rack-02-right (M6 T1; set 2800): the right end the same way, to X {{process.length_target_mm:.3f}} mm."
 settings = "rack-em-quarter-brass"
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.right_hold_length_mm}}"], clamp_mm = ["{{process.right_hold_overhang_mm}}", "{{process.right_clamp_end_mm}}"], section_mm = { y = "{{process.section_min_mm}}", z = "{{process.section_min_mm}}" }, vise_left = "start", vise_hold = 2 }
 milling_cuts = [
@@ -471,7 +471,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stack against the FIXED jaw. The strip teeth DOWN on it, flat top up, the front face toward you (the moving jaw), the LEFT end to the left, centred (both ends about 2.2 in out past the jaws). Tap it down onto the stack while closing the vise."
-datum = "Programs FR03_spot and FR04_drill, each run once per hole, and FR05_tap, run once at hole 1. G54: X0 the hole's tooth, entered for each hole from the table (G10 L2 P1 X); Y0 the tap line, {{cad.tap_1_inset_in:.3dot}} in from the front face, +Y toward the back face; Z0 the flat top. Each file starts with an M6."
+datum = "Programs pd-feed-rack-03-spot and pd-feed-rack-04-drill, each run once per hole, and pd-feed-rack-05-tap, run once at hole 1. G54: X0 the hole's tooth, entered for each hole from the table (G10 L2 P1 X); Y0 the tap line, {{cad.tap_1_inset_in:.3dot}} in from the front face, +Y toward the back face; Z0 the flat top. Each file starts with an M6."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the strip teeth down on the stack at the fixed jaw, flat top up; the 3/64 drill in hole 1 over its tooth's centre (X0), its full diameter {{cad.tap_1_drill_depth_in:.3dot}} under the flat top (Z0); the moving jaw, in front, not drawn." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", 3.175], y_span_mm = ["{{process.section_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.section_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_tip_over_stack_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.section_mm}}", along_jaws_mm = "{{process.length_target_mm}}", part_height_mm = "{{process.section_max_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.hole_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -506,7 +506,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "For each hole: G10 L2 P1 X(its E + t), send $# and check the G54 X reads it, run FR03_spot (M6 T2; set 2800): the #1 centre drill spots Ø{{process.spot_dia_mm:in.3dot}} at X0 Y0."
+instruction = "For each hole: G10 L2 P1 X(its E + t), send $# and check the G54 X reads it, run pd-feed-rack-03-spot (M6 T2; set 2800): the #1 centre drill spots Ø{{process.spot_dia_mm:in.3dot}} at X0 Y0."
 settings = "rack-spot-brass"
 milling_cuts = [
   { name = "hole spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_mm_min}}", stations_mm = ["{{cad.tap_1_x_mm}}", "{{cad.tap_2_x_mm}}", "{{cad.tap_3_x_mm}}", "{{cad.tap_4_x_mm}}"] },
@@ -517,7 +517,7 @@ speed_kind = "spindle"
 tool = "drill-3-64"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-0-80-plug" }
-instruction = "Still clamped, for each hole: G10 L2 P1 X(the same E + t), $# check, run FR04_drill (M6 T3, the 3/64 at least {{process.drill_3_64_projection_min_mm:in.2dot}} out of the chuck; set 2800): pecks of {{process.peck_mm:in.3dot}}, full retract, to {{cad.tap_1_drill_depth_in:.3dot}} at full diameter. Dry."
+instruction = "Still clamped, for each hole: G10 L2 P1 X(the same E + t), $# check, run pd-feed-rack-04-drill (M6 T3, the 3/64 at least {{process.drill_3_64_projection_min_mm:in.2dot}} out of the chuck; set 2800): pecks of {{process.peck_mm:in.3dot}}, full retract, to {{cad.tap_1_drill_depth_in:.3dot}} at full diameter. Dry."
 peck = { step_mm = "{{process.peck_mm}}", retract = "full" }
 peck_reason = "a 3/64 drill 2.8 diameters deep in brass: each retract clears the chips before they pack round so small a drill and snap it"
 hole_depth_mm = "{{cad.tap_1_drill_depth_mm}}"
@@ -531,7 +531,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Hole 1: G10 L2 P1 X(its E + t), $# check, run FR05_tap once: M6 T4, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. From here until both taps are done: no M6 and no other file (a probe of the guide moves the tool offset under Zp and Zb)."
+instruction = "Hole 1: G10 L2 P1 X(its E + t), $# check, run pd-feed-rack-05-tap once: M6 T4, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. From here until both taps are done: no M6 and no other file (a probe of the guide moves the tool offset under Zp and Zb)."
 diagram = { file = "diagrams/tap.svg", alt = "To scale, from the front at tap 1 (the strip cut away on the tap line): the #0-80 tap in the T-handle wrench in hole 1, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to stop {{process.tap_point_depth_mm:in.3dot}} under the flat top. The wrench and the tap's length schematic." }
 
 [[setups.operations]]

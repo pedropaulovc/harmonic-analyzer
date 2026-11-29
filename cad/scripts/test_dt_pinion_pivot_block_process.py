@@ -97,16 +97,16 @@ def test_context_numbers_the_tools_and_places_the_holes_from_the_model(context) 
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     f = FEATURES["features"]
-    # PB05: X from B, Y back from the west end at the fixed jaw.
+    # dt-pinion-pivot-block-05-front-bores: X from B, Y back from the west end at the fixed jaw.
     bottom, west = f["bottom_face"]["plane"]["value"], f["west_end"]["plane"]["value"]
-    assert _centres(context, "PB05") == [
+    assert _centres(context, "dt-pinion-pivot-block-05-front-bores") == [
         [round(f[h]["at"][1] - bottom, 3), round(west - f[h]["at"][0], 3)]
         for h in ("pivot_bore", "lift_bore")
     ]
-    # PB02: X from the back face, Y back from the east bar edge, east_skim_mm
+    # dt-pinion-pivot-block-02-top-holds: X from the back face, Y back from the east bar edge, east_skim_mm
     # beyond the east end.
     east_edge = f["east_end"]["plane"]["value"] + PLAN["parameters"]["east_skim_mm"]
-    assert _centres(context, "PB02") == [
+    assert _centres(context, "dt-pinion-pivot-block-02-top-holds") == [
         [round(f[h]["at"][2], 3), round(f[h]["at"][0] - east_edge, 3)]
         for h in ("west_hold_down", "east_hold_down")
     ]

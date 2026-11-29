@@ -257,10 +257,10 @@ def test_a_picture_naming_another_operation_is_caught(tmp_path: Path) -> None:
     # the #31's, and its picture still said Op 80 for the Op 70 it shows.
     svg = '<svg xmlns="http://www.w3.org/2000/svg"><text class="title">{}</text></svg>'
     (tmp_path / "drill.svg").write_text(
-        svg.format("Op 80 (PL01, T4): the #31"), encoding="utf-8"
+        svg.format("Op 80 (dt-cone-swing-platform-01-holes, T4): the #31"), encoding="utf-8"
     )
     (tmp_path / "cbore.svg").write_text(
-        svg.format("Op 80 (PL01, T2): the counterbore"), encoding="utf-8"
+        svg.format("Op 80 (dt-cone-swing-platform-01-holes, T2): the counterbore"), encoding="utf-8"
     )
     plan = {
         "setups": [
@@ -287,7 +287,7 @@ def test_a_picture_naming_another_operation_is_caught(tmp_path: Path) -> None:
         "cbore.svg (Setup 2, Op 80) alt: 'Op 80's picture' names this picture",
     ]
     (tmp_path / "drill.svg").write_text(
-        svg.format("Op 70 (PL01, T2): the #31"), encoding="utf-8"
+        svg.format("Op 70 (dt-cone-swing-platform-01-holes, T2): the #31"), encoding="utf-8"
     )
     assert (
         picture_problems(tmp_path, plan)[0]
@@ -300,7 +300,7 @@ def test_a_range_title_must_start_at_its_own_operation(tmp_path: Path) -> None:
     # picture to Op 280, inside the old range but no longer its first op.
     svg = '<svg xmlns="http://www.w3.org/2000/svg"><text class="title">{}</text></svg>'
     (tmp_path / "tap.svg").write_text(
-        svg.format("Ops 270-310 (DT05): tap the foot hole"), encoding="utf-8"
+        svg.format("Ops 270-310 (dt-cone-tip-block-05-foot-tap): tap the foot hole"), encoding="utf-8"
     )
     (tmp_path / "setup.svg").write_text(
         svg.format("Ops 320-300: backwards"), encoding="utf-8"
@@ -315,7 +315,7 @@ def test_a_range_title_must_start_at_its_own_operation(tmp_path: Path) -> None:
                 "diagram": {"file": "setup.svg", "alt": "Setup 2."},
                 "operations": [
                     {
-                        "instruction": "Run DT05.",
+                        "instruction": "Run dt-cone-tip-block-05-foot-tap.",
                         "diagram": {"file": "tap.svg", "alt": "The tap."},
                     },
                     *({"instruction": f"Tap {n}."} for n in range(4)),

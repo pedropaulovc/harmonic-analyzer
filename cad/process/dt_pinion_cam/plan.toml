@@ -8,13 +8,13 @@
 #   pip sits inside the eccentric bore and is drilled away.
 # - Setup 2, PM-30MV CNC, vise: the cam upright on its faced front face,
 #   gripped on the turned O.D.; the fixed jaw and the edge finder locate the
-#   O.D. axis and CM01 spots, drills C and reams .2510 through at the drawn
+#   O.D. axis and dt-pinion-cam-01-bore spots, drills C and reams .2510 through at the drawn
 #   offset. The lathe was not chosen for the bore: the shop records only the
 #   3-jaw (workholding.chuck-3jaw-6), so an offset bore there means shimming
 #   a jaw by trial; on the mill the offset is a program coordinate.
 # - Setup 3, PM-30MV, vise: the cam lying, thick side up, oriented by a 1/4
-#   drill shank in the bore and the edge finder; CM02 spots and drills #50
-#   into the bore, CM03 brings the tap guide over it for hand tapping #2-56
+#   drill shank in the bore and the edge finder; dt-pinion-cam-02-set-screw spots and drills #50
+#   into the bore, dt-pinion-cam-03-set-screw-tap brings the tap guide over it for hand tapping #2-56
 #   (FluidNC cannot rigid-tap; as mg_magnifying_clamp). No drill press is
 #   recorded in the shop.
 # - Setup 4, bench: deburr, inspect (eccentricity over the 1/4 drill's
@@ -37,10 +37,10 @@
 # operator jogs Z only to push the point home again and to read the depth.
 # FluidNC refuses jogs in the Hold an M0 leaves
 # (wiki.fluidnc.com/en/features/single_block_mode), so the tap stop is its
-# own file ending M30 over its hole (CM03).
+# own file ending M30 over its hole (dt-pinion-cam-03-set-screw-tap).
 #
-# NC (cam:dt_pinion_cam, cad/process/dt_pinion_cam/cam.py): CM01_bore,
-# CM02_set_screw, CM03_set_screw_tap. Program names, the [parameters] and the
+# NC (cam:dt_pinion_cam, cad/process/dt_pinion_cam/cam.py): dt-pinion-cam-01-bore,
+# dt-pinion-cam-02-set-screw, dt-pinion-cam-03-set-screw-tap. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 centre drill, T2 C
 # drill, T3 .2510 reamer, T4 #50 drill, T5 the tap guide.
@@ -91,7 +91,7 @@ blank_z_in = 0.36
 # theoretical Ra = f²/(32 r) = 8 µin, under the O.D.'s 63.
 turn_rpm = 1200
 part_rpm = 400
-# CM01: the cam upright on its front face on the 1 in and 1/2 in parallels
+# dt-pinion-cam-01-bore: the cam upright on its front face on the 1 in and 1/2 in parallels
 # stacked against each jaw (1.5 in), so its rear face stands above the jaw
 # tops; the jaws grip the O.D. over the jaw height less the stack.
 parallel_height_mm = 25.4
@@ -116,7 +116,7 @@ ream_past_mm = 1.5
 # 1.847; the reamer 9.0 + 1.5. cam.py checks both.
 bore_drill_tip_mm = -11.847
 bore_ream_tip_mm = -10.5
-# CM02: lying, axis along the jaws, the O.D. on the 1 in parallels' inner
+# dt-pinion-cam-02-set-screw: lying, axis along the jaws, the O.D. on the 1 in parallels' inner
 # top edges (gap 8.25): the axis 6.023 above their tops, the jaw tops 6.222
 # above the O.D.'s top line (Z0). The rear face .25 in from the jaws' right
 # ends, so the orienting shank stands out past them.
@@ -307,8 +307,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat; check with the calipers before loading). A 1 in parallel with a 1/2 in parallel on it, both 1/8 in thick, against each jaw (1.5 in stacks). The cam upright on both stacks, face F DOWN, gripped on its O.D., centred on the jaws: its lower {{process.bore_grip_mm:in.3dot}} is in the jaws, its rear face stands above the jaw tops. Tap it down onto both stacks while closing the vise. Under the bore the {{process.bore_parallel_gap_mm:in.3dot}} gap between the stacks: the bore is offset ALONG the jaws, so the drill and reamer run out into that gap. Before Cycle Start look under the cam from the side: both stacks against the jaws, the gap clear."
-datum = "Program CM01_bore (cam:dt_pinion_cam). G54: X0 Y0 the O.D. axis, Z0 the rear face; +Y toward the fixed jaw; the bore at X+{{cad.bore_eccentricity_mm:.3f}} mm ({{cad.bore_eccentricity_in:.3dot}} in)."
-diagram = { file = "diagrams/bore.svg", alt = "CM01 T2, to scale: a section from the front, the cam upright on the two 1.5 in stacks, face F down, its rear face up at Z0; the C drill at X+{{cad.bore_eccentricity_mm:.3f}} mm through it, its point at Z{{process.bore_drill_tip_mm:.3f}} in the gap between the stacks. Beside it, from above: the drill at the bore, {{cad.bore_eccentricity_in:.3dot}} along the jaws from the O.D.'s axis." }
+datum = "Program dt-pinion-cam-01-bore (cam:dt_pinion_cam). G54: X0 Y0 the O.D. axis, Z0 the rear face; +Y toward the fixed jaw; the bore at X+{{cad.bore_eccentricity_mm:.3f}} mm ({{cad.bore_eccentricity_in:.3dot}} in)."
+diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-cam-01-bore T2, to scale: a section from the front, the cam upright on the two 1.5 in stacks, face F down, its rear face up at Z0; the C drill at X+{{cad.bore_eccentricity_mm:.3f}} mm through it, its point at Z{{process.bore_drill_tip_mm:.3f}} in the gap between the stacks. Beside it, from above: the drill at the bore, {{cad.bore_eccentricity_in:.3dot}} along the jaws from the O.D.'s axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", along_jaws_mm = "{{cad.cam_od_dia_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = [-72.0369, "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.envelope_z_mm}}"], clamp_mm = [0, "{{process.bore_grip_mm}}"], section_mm = { diameter = "{{cad.cam_od_dia_mm}}" }, vise_left = "other" }
@@ -332,7 +332,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM01_bore (M6 T1, centre drill; set 1800): spot Ø{{process.bore_spot_dia_mm:in.3dot}} at X {{cad.bore_eccentricity_mm:.3f}} mm, under the C drill."
+instruction = "Run dt-pinion-cam-01-bore (M6 T1, centre drill; set 1800): spot Ø{{process.bore_spot_dia_mm:in.3dot}} at X {{cad.bore_eccentricity_mm:.3f}} mm, under the C drill."
 rpm = 1800
 feed = "{{process.bore_spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -359,7 +359,7 @@ tool = "reamer"
 drilling = "none"
 sizing = "other"
 instruction = "Same file, M6 T3: .2510 reamer through, {{process.ream_past_mm:in.3dot}} past face F, fed in and fed back out with the spindle running; set 400. Plenty of Tapmatic Gold."
-diagram = { file = "diagrams/bore-ream.svg", alt = "CM01 T3, to scale: the .2510 reamer through the C hole, its end at Z{{process.bore_ream_tip_mm:.3f}}, {{process.ream_past_mm:in.3dot}} past face F." }
+diagram = { file = "diagrams/bore-ream.svg", alt = "dt-pinion-cam-01-bore T3, to scale: the .2510 reamer through the C hole, its end at Z{{process.bore_ream_tip_mm:.3f}}, {{process.ream_past_mm:in.3dot}} past face F." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -383,8 +383,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The cam lying along the jaws, face F to the LEFT, its rear face {{process.cross_jaw_end_mm:in.2f}} in from the jaws' RIGHT ends, its O.D. on the parallels' inner top edges, the bore BELOW the O.D.'s centre (thick wall up). A 1/4 in drill from the 115-piece index, shank first, in the bore from the right, standing out past the jaw ends. The other cam (or, for the second, the finished first) lies the same way at the jaws' LEFT ends as the balance, so the jaws close square. Snug the vise (ops 170–190 orient it)."
-datum = "Programs CM02_set_screw and CM03_set_screw_tap. G54: X0 face F, +X toward the rear face; Y0 the O.D. axis; Z0 the O.D.'s top line. Every move between holes runs above the jaw tops, which stand {{process.cross_jaw_top_mm:in.3dot}} above Z0."
-diagram = { file = "diagrams/cross.svg", alt = "CM02 T4, to scale: a section at the hole seen from the jaws' right ends, the fixed jaw at the right: the cam on the inner top edges of two 1 in parallels, the bore below the O.D.'s centre (thick wall up), the orienting shank out; the #50 down from the top line, its point at Z{{process.tap_drill_tip_mm:.3f}}, its full diameter at the bore's axis. Beside it, from the front: face F at the left, the hole at X {{cad.set_screw_tap_station_mm:.3f}} mm, the fixed jaw and its parallel behind; the balance cam at the jaws' left ends called out." }
+datum = "Programs dt-pinion-cam-02-set-screw and dt-pinion-cam-03-set-screw-tap. G54: X0 face F, +X toward the rear face; Y0 the O.D. axis; Z0 the O.D.'s top line. Every move between holes runs above the jaw tops, which stand {{process.cross_jaw_top_mm:in.3dot}} above Z0."
+diagram = { file = "diagrams/cross.svg", alt = "dt-pinion-cam-02-set-screw T4, to scale: a section at the hole seen from the jaws' right ends, the fixed jaw at the right: the cam on the inner top edges of two 1 in parallels, the bore below the O.D.'s centre (thick wall up), the orienting shank out; the #50 down from the top line, its point at Z{{process.tap_drill_tip_mm:.3f}}, its full diameter at the bore's axis. Beside it, from the front: face F at the left, the hole at X {{cad.set_screw_tap_station_mm:.3f}} mm, the fixed jaw and its parallel behind; the balance cam at the jaws' left ends called out." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.cam_od_dia_mm}}", along_jaws_mm = "{{cad.envelope_z_mm}}", part_height_mm = "{{cad.cam_od_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-143.3238, "rest"], jaw_offset = "balanced", balance = "twin_part", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_z_mm}}"], seat = "gripped full length across the O.D. in the vise jaws, on the parallels' edges", seat_mm = [0, "{{cad.envelope_z_mm}}"] }
@@ -418,7 +418,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM02_set_screw (M6 T1, centre drill; set 2800): spot Ø{{process.tap_spot_dia_mm:in.3dot}} with the pilot's point only, at X {{cad.set_screw_tap_station_mm:.3f}} mm on the top line."
+instruction = "Run dt-pinion-cam-02-set-screw (M6 T1, centre drill; set 2800): spot Ø{{process.tap_spot_dia_mm:in.3dot}} with the pilot's point only, at X {{cad.set_screw_tap_station_mm:.3f}} mm on the top line."
 rpm = 2800
 feed = "{{process.tap_spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -448,7 +448,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM03_set_screw_tap: M6 T5, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run dt-pinion-cam-03-set-screw-tap: M6 T5, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
 
 [[setups.operations]]
 instruction = "Tap depth reference: with the tap's point standing on the top line beside the hole and the tap guide's point pushed fully home in the wrench, note the DRO's work Z (mm)."

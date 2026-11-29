@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" width="900" height="740" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 50 px/in (1.969 px/mm), plan and section, from the platen's 10.62 x 5.31 (length_target_mm, height_target_mm) and the bar's 18 x 6 x 1/2 in; the tape stack drawn thicker. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 1 in out (half_mill_projection_min_mm 25.4, a least stick-out) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on PL04_platen's first cut, the thickness: its pass Y-63.849 (+X), a middle pass, at X136, Z3.861 (thickness_target_mm, Z0 the underside), the same place in both views. The holes and the edges come later in the same file: the holes are drawn dashed for their places (sockets A1-A4 over their relief pockets, guide holes B1-B10 with their counterbores). The blank's margin hatched: it goes to chips with the edges. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
+  <!-- Hand picture, to scale at 50 px/in (1.969 px/mm), plan and section, from the platen's 10.62 x 5.31 (length_target_mm, height_target_mm) and the bar's 18 x 6 x 1/2 in; the tape stack drawn thicker. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 1 in out (half_mill_projection_min_mm 25.4, a least stick-out) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-04-platen's first cut, the thickness: its pass Y-63.849 (+X), a middle pass, at X136, Z3.861 (thickness_target_mm, Z0 the underside), the same place in both views. The holes and the edges come later in the same file: the holes are drawn dashed for their places (sockets A1-A4 over their relief pockets, guide holes B1-B10 with their counterbores). The blank's margin hatched: it goes to chips with the edges. The screw jacks' and the step clamps' sizes are not on record: schematic. The 1-2-3 blocks are 1 x 2 x 3 in, lying flat (block_height_mm 25.4), 2 in along X. -->
   <rect class="paper" x="0" y="0" width="900" height="740"/>
-  <text class="title" x="20" y="24">PL04: P up, faced to the thickness, the first cut of Setup 6 (to scale, 1 in = 50 px)</text>
+  <text class="title" x="20" y="24">pd-platen-04-platen: P up, faced to the thickness, the first cut of Setup 6 (to scale, 1 in = 50 px)</text>
   <rect class="fixture-plate" x="5.5" y="102.75" width="900" height="300"/>
   <rect class="part-removed" x="180.55" y="102.75" width="550" height="300"/>
   <rect class="part-kept" x="190" y="120" width="531" height="265.5"/>
@@ -35,7 +35,7 @@
   <circle class="hidden" cx="667.7" cy="214.6" r="3.6"/>
   <circle class="cutter" cx="457.72" cy="245.69" r="12.5"/>
   <line class="arrow" x1="473.72" y1="245.69" x2="527.72" y2="245.69"/>
-  <text class="label-halo" x="475.72" y="275.69">1/2 in end mill, PL04's pass Y-63.849, +X</text>
+  <text class="label-halo" x="475.72" y="275.69">1/2 in end mill, pd-platen-04-platen's pass Y-63.849, +X</text>
   <rect class="clamp" x="-53.5" y="190.54" width="137.5" height="26"/>
   <rect class="clamp" x="826.5" y="190.54" width="137.5" height="26"/>
   <rect class="clamp" x="-53.5" y="288.96" width="137.5" height="26"/>

@@ -101,9 +101,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         for program, check, kwargs in ctx["expect"]
         if check == "holes"
     }
-    assert centres["FK03_seat@2"] == [[11.938, -6.985]]
-    assert centres["FK04_crown_bore@3"] == [[-25.2, -6.985]]
-    assert centres["FK06_crown@1"] == [[-4.064, -6.985]]
+    assert centres["ch-fulcrum-keeper-03-seat@2"] == [[11.938, -6.985]]
+    assert centres["ch-fulcrum-keeper-04-crown-bore@3"] == [[-25.2, -6.985]]
+    assert centres["ch-fulcrum-keeper-06-crown@1"] == [[-4.064, -6.985]]
     stop = ctx["manual"]["crown_tap"]
     assert stop["tool"] == 7 and stop["at"] == [-4.064, -6.985]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"

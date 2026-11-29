@@ -13,7 +13,7 @@
   <rect class="part-kept" x="200" y="209.75" width="37.5" height="84"/>
   <rect class="part-removed" x="200" y="168.75" width="37.5" height="41"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 50 px),
-       half_mill_projection_mm 28.45 (112 px) out of the collet, on WB02's
+       half_mill_projection_mm 28.45 (112 px) out of the collet, on mg-wheel-bar-02-top's
        first level (Z 30.706, the widest bar) on its pass at Y -3.675
        (cutter centre), the pass least past the bar's edges: .020 past the
        moving-jaw edge. Its square end drawn as the near half of the end

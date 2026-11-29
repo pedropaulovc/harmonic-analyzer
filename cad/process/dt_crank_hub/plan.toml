@@ -1,7 +1,7 @@
 # Crank hub MHA-DT-31, one off, from the 1 in 1018 CF bar on hand
 # (cad/config/shop-equipment/stock-bought.toml 1018-round-1). Turned on the
 # manual PM-1127VF-LB (owner ruling 2026-11-21: turned parts get lathe
-# travelers, no NC); the #14 cross hole drilled on the PM-30MV CNC (CM01).
+# travelers, no NC); the #14 cross hole drilled on the PM-30MV CNC (dt-crank-hub-01-pin-hole).
 # Route, chosen for speed (owner ruling 2026-11-21: the agent picks):
 # - Setup 1, lathe, the bar in the 3-jaw, Z0 the faced rear end: turn the
 #   barrel Ø.88 back past the parting line and the relief Ø.65 x .16 at the
@@ -17,7 +17,7 @@
 #   from the tailstock in the same chucking, so the bore runs true to the
 #   seat the arm is bonded on.
 # - Setup 3, PM-30MV, vise: the hub lying on two parallels, gripped on the
-#   barrel; CM01 spots and drills #14 through it at .53 from the front face.
+#   barrel; dt-crank-hub-01-pin-hole spots and drills #14 through it at .53 from the front face.
 # - Setup 4, bench: deburr, check the length, oil.
 # The taper ream through the #14 hole (note 1), the bond to the arm and the
 # 5/32 seam drilled with the arm (MHA-DT-VN-59) are assembly operations on
@@ -35,7 +35,7 @@
 # here gauges it (the .3760 reamer, its 23/64 pilot and the Class ZZ pins
 # zz-pins-3760-3765 are dropped from this plan).
 #
-# NC (cad/process/dt_crank_hub/cam.py): CM01_pin_hole. Program names, the
+# NC (cad/process/dt_crank_hub/cam.py): dt-crank-hub-01-pin-hole. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the places in the tools list among the mill's tools: T1
 # centre drill, T2 #14 drill.
@@ -96,7 +96,7 @@ regrip_grip_in = 0.4
 regrip_out_mm = 15.494
 # The overall length Setup 2 faces to: inside the .980-.994 band.
 length_target_in = 0.987
-# Mill, CM01 (shop records, as dt_pinion_cam): the PM 6 in vise.
+# Mill, dt-crank-hub-01-pin-hole (shop records, as dt_pinion_cam): the PM 6 in vise.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -324,8 +324,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 in thick, against each jaw. The hub lying along the jaws, centred on them, front face to the LEFT, its barrel on the parallels' inner top edges and gripped by the jaws; the seat and relief hang clear of both. Between the parallels a {{process.cross_parallel_gap_mm:in.3dot}} gap: the #14 runs out into it. Tap the barrel down onto both edges while closing the vise."
-datum = "Program CM01_pin_hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when), the hub not disturbed: check X0, Y0 and Z0 as Ops 140–160 set them (once the hole is spotted, Op 160's leaf on the top line beside the hole, not over it). One off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 140–160."
-diagram = { file = "diagrams/cross.svg", alt = "CM01 T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-24.741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
+datum = "Program dt-crank-hub-01-pin-hole (cam:dt_crank_hub). G54: X0 the front face, +X toward the rear face; Y0 the barrel's axis, +Y toward the fixed (rear) jaw; Z0 the barrel's top line; the jaw tops stand {{process.cross_jaw_top_mm:in.3dot}} above Z0. After homing again (the standing page says when), the hub not disturbed: check X0, Y0 and Z0 as Ops 140–160 set them (once the hole is spotted, Op 160's leaf on the top line beside the hole, not over it). One off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 140–160."
+diagram = { file = "diagrams/cross.svg", alt = "dt-crank-hub-01-pin-hole T2, to scale: a section at the hole seen from the rear face, the fixed jaw at the right: the barrel on the inner top edges of two 1 in parallels against the jaws; the #14 down through the barrel and the bore, its point at Z-24.741 in the gap between the parallels. Beside it, from the front, the front face at the left: the hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from it." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.barrel_dia_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.barrel_dia_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-66.7639, -66.7639], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.envelope_y_mm}}"], seat = "gripped across the barrel in the vise jaws, on the parallels' edges", seat_mm = [7.9375, 21.082] }
@@ -350,7 +350,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM01_pin_hole (M6 T1, #2 centre drill; set 1800): spot Ø{{process.spot_dia_mm:in.3dot}} on the top line at X {{cad.pin_hole_station_mm:.3f}} mm, under the #14."
+instruction = "Run dt-crank-hub-01-pin-hole (M6 T1, #2 centre drill; set 1800): spot Ø{{process.spot_dia_mm:in.3dot}} on the top line at X {{cad.pin_hole_station_mm:.3f}} mm, under the #14."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [

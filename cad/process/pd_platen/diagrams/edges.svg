@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" font-family="sans-serif" font-size="13">
   <!-- Hand picture, plan, to scale at 50 px/in (1.969 px/mm) from the platen's 10.62 x 5.31 (length_target_mm, height_target_mm). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm), seen from above, drawn on the left edge's last pass, X-6.350 (its side on X0), -Y, down to Z-0.152 (outline_breakthrough_mm, into the tape stack). The other three edges' passes arrowed in their order. P already faced; the holes come next in the file (not drawn). The blank's margin hatched: all to chips. -->
   <rect class="paper" x="0" y="0" width="900" height="490"/>
-  <text class="title" x="20" y="24">PL04, same file: the four edges to size with the cutter's side (to scale, 1 in = 50 px)</text>
+  <text class="title" x="20" y="24">pd-platen-04-platen, same file: the four edges to size with the cutter's side (to scale, 1 in = 50 px)</text>
   <rect class="fixture-plate" x="5.5" y="92.75" width="900" height="300"/>
   <rect class="part-removed" x="180.55" y="92.75" width="550" height="300"/>
   <rect class="part-kept" x="190" y="110" width="531" height="265.5"/>

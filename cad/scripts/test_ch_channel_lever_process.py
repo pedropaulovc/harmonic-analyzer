@@ -101,21 +101,21 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     }
     # The bores on the hubs' centres a blank's width apart; the pin and spring
     # holes 5.000 and 6.892 in along each lever's centre line from its bore.
-    assert holes["CL03_bore@0"][0] == [
+    assert holes["ch-channel-lever-03-bore@0"][0] == [
         [11.811, -12.7],
         [11.811, -38.1],
         [11.811, -63.5],
         [11.811, -88.9],
     ]
-    assert [c[0] for c in holes["CL04_holes@1"][0]] == [138.811] * 4
-    assert [c[0] for c in holes["CL04_holes@2"][0]] == [186.861] * 4
+    assert [c[0] for c in holes["ch-channel-lever-04-holes@1"][0]] == [138.811] * 4
+    assert [c[0] for c in holes["ch-channel-lever-04-holes@2"][0]] == [186.861] * 4
     # The D and F drills' full diameters .5 mm into the spoil plate (fit
     # audit question 1, owner ruling 2026-11-24: F drilled, no reamer).
-    assert holes["CL03_bore@2"][1] == -2.461
-    assert holes["CL03_bore@1"][1] == -2.377
+    assert holes["ch-channel-lever-03-bore@2"][1] == -2.461
+    assert holes["ch-channel-lever-03-bore@1"][1] == -2.377
     # Seven tabs per lever, each .050 thick on the plate's near face.
     outline = next(
-        kw for p, c, kw in ctx["expect"] if p == "CL06_outline" and c == "outline"
+        kw for p, c, kw in ctx["expect"] if p == "ch-channel-lever-06-outline" and c == "outline"
     )
     assert len(outline["tabs"]) == 28
     assert {(t["top"], t["floor"], t["thickness"]) for t in outline["tabs"]} == {
@@ -136,17 +136,17 @@ def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) ->
     The hub rounding is its own program on the same tool, with no tool
     change: each load runs two M6 fewer (T8 in, T2 back), 12 in all."""
     names = [name for name, _ops in RECIPE.PROGRAMS]
-    assert names[-2:] == ["CL06_outline", "CL07_hub"]
+    assert names[-2:] == ["ch-channel-lever-06-outline", "ch-channel-lever-07-hub"]
     assert RECIPE.LOAD_FIRST_TOOL == tuple(names[:-1])
     changes = {
         program: kwargs
         for program, check, kwargs in ctx["expect"]
         if check == "tool_changes"
     }
-    assert changes["CL06_outline"]["tools"] == [2]
-    assert changes["CL06_outline"]["loads_first"] is True
-    assert changes["CL07_hub"]["tools"] == []
-    assert changes["CL07_hub"]["loads_first"] is False
+    assert changes["ch-channel-lever-06-outline"]["tools"] == [2]
+    assert changes["ch-channel-lever-06-outline"]["loads_first"] is True
+    assert changes["ch-channel-lever-07-hub"]["tools"] == []
+    assert changes["ch-channel-lever-07-hub"]["loads_first"] is False
     assert sum(len(kwargs["tools"]) for kwargs in changes.values()) == 12
     band = FEATURES["features"]["outline"]["root_corner_r"]
     assert band == pytest.approx([0.060 * 25.4, 0.070 * 25.4])

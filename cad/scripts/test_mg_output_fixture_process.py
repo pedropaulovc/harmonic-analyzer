@@ -79,7 +79,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {"spot": 1, "drill-f": 2}
-    assert RECIPE.LOAD_FIRST_TOOL == ("MO01_cross_bore",)
+    assert RECIPE.LOAD_FIRST_TOOL == ("mg-output-fixture-01-cross-bore",)
     assert ctx["manual"] == {}
 
 
@@ -87,7 +87,7 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
-    assert set(times) == {"MO01_cross_bore"}
+    assert set(times) == {"mg-output-fixture-01-cross-bore"}
 
 
 @pytest.mark.parametrize(

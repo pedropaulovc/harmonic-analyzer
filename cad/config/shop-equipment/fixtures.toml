@@ -165,7 +165,7 @@ name = "Gooseneck bend form, shop-made"
 kind = "bend_form"
 status = "to_make"
 supply = "shop_made"
-purchase = "Make from the owned 1/2 x 6 in 6061 bar (stock.6061-flat-1-2x6-54in): two 9 in plates, each cut on the CNC by cam:sm_gooseneck (GF01_form_a, GF02_form_b, plate B plate A mirrored): an R3 arc through the plate, two stud holes, and a half-round groove in one face, a channel along the lead that closes over the tube's 2 in tail and a quarter cove round the arc. Plate B turned over onto plate A closes the groove round the tube. Process: cad/process/sm_gooseneck/plan.toml Setups 2 to 4."
+purchase = "Make from the owned 1/2 x 6 in 6061 bar (stock.6061-flat-1-2x6-54in): two 9 in plates, each cut on the CNC by cam:sm_gooseneck (sm-gooseneck-01-form-a, sm-gooseneck-02-form-b, plate B plate A mirrored): an R3 arc through the plate, two stud holes, and a half-round groove in one face, a channel along the lead that closes over the tube's 2 in tail and a quarter cove round the arc. Plate B turned over onto plate A closes the groove round the tube. Process: cad/process/sm_gooseneck/plan.toml Setups 2 to 4."
 note = "Workholding for the one MHA-SM-01 bend (sm-gooseneck.yaml process), bolted to the PM-30MV table through its stud holes (3/8-16 studs and T-nuts, clamping kit LMS 1268); the tube is pulled round it by hand. The 48 in tube's spare checks the groove first, then is trial-bent to 90° on the form before the real part (owner ruling 2026-11-22, option A). The sheet controls only where the tube's two ends finish (overall height and reach, both ends sawn and faced after the bend), the bend's angle and NO KINKS at the bend; the R3.0 is a reference."
 pieces = 1
 
@@ -466,7 +466,7 @@ note = "Not made: shop-made. drawing cross-check 2026-11-19: MHA-PD-14 R3.13 ±.
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
-note = "Not made: shop-made from the clip's own strip in the clip's traveler (cad/process/pd_platen_clip/plan.toml, PC01_sheet): four laminations of the .032 C26000 strip, each as long as the clip's rail and split along the bow profile into a male and a female die half; the four male halves stacked face to face against one vise jaw, the four female halves against the other, press the finger standing on edge between them. Drawing cross-check 2026-11-19: MHA-PD-03 FORMED, 6X (R1.36), .06 BOW RISE. The die radius is corrected for springback (Ri/Rf = 4x^3 - 3x + 1, x = Ri Y/(E t); E 16,000 ksi, Y 290-359 MPa, t .030-.034) so the formed rise lands inside .05-.07."
+note = "Not made: shop-made from the clip's own strip in the clip's traveler (cad/process/pd_platen_clip/plan.toml, pd-platen-clip-01-sheet): four laminations of the .032 C26000 strip, each as long as the clip's rail and split along the bow profile into a male and a female die half; the four male halves stacked face to face against one vise jaw, the four female halves against the other, press the finger standing on edge between them. Drawing cross-check 2026-11-19: MHA-PD-03 FORMED, 6X (R1.36), .06 BOW RISE. The die radius is corrected for springback (Ri/Rf = 4x^3 - 3x + 1, x = Ri Y/(E t); E 16,000 ksi, Y 290-359 MPa, t .030-.034) so the formed rise lands inside .05-.07."
 
 # MHA-DT-20 cone swing platform (cad/process/dt_cone_swing_platform), Setup
 # 4: the blank screwed to the 1/2 in spoil plate while its outline is cut.
@@ -527,7 +527,7 @@ name = "Socket head cap screws, #10-32 x 5/8 and #4-40 x 5/8, alloy steel black 
 kind = "fixture"
 status = "to_order"
 purchase = "McMaster-Carr 91251A344 (#10-32 x 5/8, head Ø5/16 x .19 high) and the 4-40 x 5/8 row of the same black-oxide alloy steel socket head screws (part number not read); one pack each, price not read."
-note = "Not owned: to buy. MHA-PD-18 transgear arm, Setup 3 (pd_transgear_arm/plan.toml): hold the arm on its 1/2 in 6061 sub-plate through the pivot bore (head on the spot face's floor) and the pin bore while AR05_outline cuts it free."
+note = "Not owned: to buy. MHA-PD-18 transgear arm, Setup 3 (pd_transgear_arm/plan.toml): hold the arm on its 1/2 in 6061 sub-plate through the pivot bore (head on the spot face's floor) and the pin bore while pd-transgear-arm-05-outline cuts it free."
 cite = ["McMaster-Carr socket head screws, 10-32 thread, 91251A344 (read 2026-11-22): https://www.mcmaster.com/products/socket-head-cap-screws/thread-size~10-32/", "McMaster-Carr socket head screws, black-oxide alloy steel, UNRC (read 2026-11-22): https://www.mcmaster.com/products/socket-head-screws/thread-type~unrc/"]
 
 # --- MHA-DT-24 pinion return leaf spring (cad/process/dt_pinion_spring/plan.toml)

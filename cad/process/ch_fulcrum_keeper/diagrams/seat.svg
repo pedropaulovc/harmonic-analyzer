@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 4: upright on the 1 in parallels, gripped on F and N; FK03 faces the seat, spots and drills the foot hole from it. 1 in = 127 px. -->
+  <!-- Setup 4: upright on the 1 in parallels, gripped on F and N; ch-fulcrum-keeper-03-seat faces the seat, spots and drills the foot hole from it. 1 in = 127 px. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 4 (FK03_seat): the seat, then the #41 foot hole down from it</text>
+  <text class="title" x="20" y="20">Setup 4 (ch-fulcrum-keeper-03-seat): the seat, then the #41 foot hole down from it</text>
   <rect class="fixture-vise" x="40" y="392" width="249.85" height="18"/>
   <rect class="clamp" x="70" y="167.27" width="60" height="224.73"/>
   <rect class="clamp" x="199.85" y="167.27" width="60" height="224.73"/>

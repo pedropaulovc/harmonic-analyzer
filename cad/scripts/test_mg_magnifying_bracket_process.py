@@ -105,8 +105,8 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         for program, check, kwargs in ctx["expect"]
         if check == "holes"
     }
-    assert centres["MB02_seat@2"] == [[-9.0, -6.639], [-22.7, -6.639]]
-    assert centres["MB06_nose@2"] == [[94.057, -5.5]]
+    assert centres["mg-magnifying-bracket-02-seat@2"] == [[-9.0, -6.639], [-22.7, -6.639]]
+    assert centres["mg-magnifying-bracket-06-nose@2"] == [[94.057, -5.5]]
     stop = ctx["manual"]["lever_tap"]
     assert stop["tool"] == 5 and stop["at"] == [94.057, -5.5]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -117,7 +117,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         if check == "depth"
     }
     assert (
-        depths["MB03_notch"] + depths["MB04_low"] < PLAN["parameters"]["high_level_mm"]
+        depths["mg-magnifying-bracket-03-notch"] + depths["mg-magnifying-bracket-04-low"] < PLAN["parameters"]["high_level_mm"]
     )
     # Issue #3742: the unloaded inside X-root follows INSIDE CORNERS R.040 MAX
     # and is modeled at .020 in (2x edge_break_r = 0.508 mm).
@@ -160,8 +160,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         # A short stick-out: the collet would reach the foot at the last level.
         ("neck_mill_projection_min_mm", 40.0, "collet reaches the foot"),
         ("neck_mill_projection_min_mm", 52.0, "less than 1 in"),
-        # The 1/2 in end mill set too short: its collet reaches MB03's part.
-        ("half_mill_projection_mm", 10.0, "MB03_notch: the end mill's collet"),
+        # The 1/2 in end mill set too short: its collet reaches mg-magnifying-bracket-03-notch's part.
+        ("half_mill_projection_mm", 10.0, "mg-magnifying-bracket-03-notch: the end mill's collet"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -210,14 +210,14 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G1 Z12.754 F{feed}",
             "face",
         ),
-        # The passes along the foot dropped: the inside corner keeps MB03's R.25.
+        # The passes along the foot dropped: the inside corner keeps mg-magnifying-bracket-03-notch's R.25.
         (
             "neck",
             lambda line: line == "G1 Y-19.890 F{feed}",
             lambda line: "G1 Y8.890 F{feed}",
             "cleared",
         ),
-        # MB03's last notch level left .010 high: its floor not cleared.
+        # mg-magnifying-bracket-03-notch's last notch level left .010 high: its floor not cleared.
         (
             "notch",
             lambda line: line == "G1 Z6.262 F{feed}",
@@ -238,7 +238,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G1 Z0.500 F{feed}",
             "holes",
         ),
-        # MB05's rapids at the old clearance plane, below the foot's top:
+        # mg-magnifying-bracket-05-neck's rapids at the old clearance plane, below the foot's top:
         # entering from beside the seat, the cutter crosses the foot.
         (
             "neck",
@@ -246,7 +246,7 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: "G0 X-10.000 Y-5.500 Z24.350",
             "keep_out",
         ),
-        # MB06's spot section opened below the foot's top: its first XY
+        # mg-magnifying-bracket-06-nose's spot section opened below the foot's top: its first XY
         # rapid after the M6 runs under the stated tool-change height.
         (
             "tap_spot",
@@ -294,8 +294,8 @@ def _reversed_wall_pass(ctx: dict, key: str, start: str, end: str) -> dict:
 @pytest.mark.parametrize(
     ("key", "start", "end", "program"),
     [
-        ("notch", "63.140", "19.350", "MB03_notch"),
-        ("low_side", "-19.350", "-63.140", "MB04_low"),
+        ("notch", "63.140", "19.350", "mg-magnifying-bracket-03-notch"),
+        ("low_side", "-19.350", "-63.140", "mg-magnifying-bracket-04-low"),
     ],
 )
 def test_the_foot_wall_pass_climbs(ctx, tmp_path, key, start, end, program) -> None:

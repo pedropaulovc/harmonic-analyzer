@@ -20,18 +20,18 @@ Route (plan text in ``plan.toml``): the 1 x 5/16 bar is used as supplied
 (width and thickness, drawing note 1). The sawn blank lies outboard face up
 on two 1 in parallels in the vise, gripped on its two long edges, one end
 overhanging the jaws' left ends, a same-bar spacer at the jaws' right ends.
-CA01 (hub end overhanging): the hub seat by helical interpolation, the
+dt-crank-arm-01-hub-end (hub end overhanging): the hub seat by helical interpolation, the
 boss end's R.50 round, the anchor tap's and the match mark's spots and the
-#50 through; CA02 brings the tap guide over the anchor hole for tapping by
-hand. The blank is then turned end for end, outboard face still up. CA03
+#50 through; dt-crank-arm-02-anchor-tap brings the tap guide over the anchor hole for tapping by
+hand. The blank is then turned end for end, outboard face still up. dt-crank-arm-03-handle-end
 (handle end overhanging): the handle end's R.50 round, the pivot spot, the
-#43 through and its countersink; CA04 the tap guide over the pivot hole.
+#43 through and its countersink; dt-crank-arm-04-pivot-tap the tap guide over the pivot hole.
 
 Work frames (G54), each set in its setup:
-- CA01/CA02: X0 the blank's left end (the hub end's), +X along the arm;
+- dt-crank-arm-01-hub-end/dt-crank-arm-02-anchor-tap: X0 the blank's left end (the hub end's), +X along the arm;
   Y0 the fixed jaw's face (the top edge, against it), the arm at -Y; Z0
   the outboard face.
-- CA03/CA04: X0 the hub end's tip (machined in CA01), the arm at -X; Y0 the
+- dt-crank-arm-03-handle-end/dt-crank-arm-04-pivot-tap: X0 the hub end's tip (machined in dt-crank-arm-01-hub-end), the arm at -X; Y0 the
   fixed jaw's face (the bottom edge, against it), the arm at -Y; Z0 the
   outboard face.
 
@@ -59,13 +59,13 @@ COMMENT = "MHA-DT-06 crank arm"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CA01_hub_end", (("seat", "boss_round"), ("hub_spots",), ("anchor_drill",))),
-    ("CA02_anchor_tap", ("anchor_tap_stop",)),
+    ("dt-crank-arm-01-hub-end", (("seat", "boss_round"), ("hub_spots",), ("anchor_drill",))),
+    ("dt-crank-arm-02-anchor-tap", ("anchor_tap_stop",)),
     (
-        "CA03_handle_end",
+        "dt-crank-arm-03-handle-end",
         (("handle_round",), ("pivot_spot",), ("pivot_drill",), ("pivot_sink",)),
     ),
-    ("CA04_pivot_tap", ("pivot_tap_stop",)),
+    ("dt-crank-arm-04-pivot-tap", ("pivot_tap_stop",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -416,7 +416,7 @@ def context(
     if grip < t:
         raise ValueError("the parallels lift the bar's top over the jaws")
 
-    # CA01 frame: model -> work: X = x + R + hub waste, Y = y - half, Z = z - t.
+    # dt-crank-arm-01-hub-end frame: model -> work: X = x + R + hub waste, Y = y - half, Z = z - t.
     e1 = p["hub_waste_mm"]
     hub = (_r(radius + e1), _r(-half))
     anchor = (_r(g["anchor"][0] + radius + e1), _r(g["anchor"][1] - half))
@@ -427,13 +427,13 @@ def context(
     _agree(plan, "ca01_reach_mm", ca01_reach)
     if ca01_reach + JAW_CLEARANCE_MM > p["overhang_min_mm"] + 1e-6:
         raise ValueError(
-            "CA01's cuts reach the jaws or the parallels at the least overhang"
+            "dt-crank-arm-01-hub-end's cuts reach the jaws or the parallels at the least overhang"
         )
     # The blank's corners at the hub end are cleared by the round's swath.
     corner = math.hypot(radius + e1, half)
     if corner > round_r + dem / 2 - 0.1:
         raise ValueError("the hub-end waste's corners lie outside the round's swath")
-    # The handle-end waste after CA01 (the hub tip at X0 in CA03): the
+    # The handle-end waste after dt-crank-arm-01-hub-end (the hub tip at X0 in dt-crank-arm-03-handle-end): the
     # longest blank's.
     e2_max = p["blank_length_max_mm"] - p["hub_waste_mm"] - (g["c2c"] + 2 * radius)
     _agree(plan, "handle_waste_max_mm", e2_max)
@@ -443,13 +443,13 @@ def context(
     if e2_min < 0:
         raise ValueError("the shortest blank is short of the arm")
 
-    # CA03 frame: turned end for end: X = -(x + R), Y = -(y + half), Z = z - t.
+    # dt-crank-arm-03-handle-end frame: turned end for end: X = -(x + R), Y = -(y + half), Z = z - t.
     pivot = (_r(-(g["c2c"] + radius)), _r(-half))
     ca03_reach = pivot[0] + dem / 2 + max(0.0, 0.0)
     _agree(plan, "ca03_reach_mm", -ca03_reach)
     if -(ca03_reach + JAW_CLEARANCE_MM) < p["handle_jaw_end_max_mm"] - 1e-6:
         raise ValueError(
-            "CA03's round reaches the jaws at their farthest from the hub tip"
+            "dt-crank-arm-03-handle-end's round reaches the jaws at their farthest from the hub tip"
         )
 
     # Tap stack ceiling (the tap files' hold): spindle-to-table maximum less
@@ -712,7 +712,7 @@ def context(
         "pivot_tap_stop": tap_stop("tap-4-40", pivot, "4-40", "PIVOT"),
     }
 
-    # Keep-outs. CA01: the jaws' left ends at the least overhang, each jaw
+    # Keep-outs. dt-crank-arm-01-hub-end: the jaws' left ends at the least overhang, each jaw
     # beside the bar's edge, their tops jaw_top above Z0; the parallels under
     # the bar against each jaw, their left ends at the jaws' left ends, their
     # tops at the underside.
@@ -732,7 +732,7 @@ def context(
         ]
 
     ca01_boxes = boxes(p["overhang_min_mm"])
-    # CA03: the arm runs to -X from the hub tip; the jaws' left ends at most
+    # dt-crank-arm-03-handle-end: the arm runs to -X from the hub tip; the jaws' left ends at most
     # handle_jaw_end_max from it (nearest the round).
     ca03_boxes = boxes(-p["handle_jaw_end_max_mm"])
 
@@ -753,7 +753,7 @@ def context(
 
     expect += [
         [
-            "CA01_hub_end",
+            "dt-crank-arm-01-hub-end",
             "tool_changes",
             {
                 "z_top": jaw_top,
@@ -762,7 +762,7 @@ def context(
             },
         ],
         [
-            "CA01_hub_end",
+            "dt-crank-arm-01-hub-end",
             "spindle",
             {
                 "rpm": [
@@ -772,18 +772,18 @@ def context(
                 ]
             },
         ],
-        ["CA01_hub_end", "pauses", {"z_top": jaw_top, "count": 0}],
-        ["CA01_hub_end", "depth", {"z_min": _r(min(bottom, anchor_tip))}],
-        ["CA01_hub_end@0", "keep_out", {"radius": dem / 2, "boxes": ca01_boxes}],
+        ["dt-crank-arm-01-hub-end", "pauses", {"z_top": jaw_top, "count": 0}],
+        ["dt-crank-arm-01-hub-end", "depth", {"z_min": _r(min(bottom, anchor_tip))}],
+        ["dt-crank-arm-01-hub-end@0", "keep_out", {"radius": dem / 2, "boxes": ca01_boxes}],
         [
-            "CA01_hub_end@1",
+            "dt-crank-arm-01-hub-end@1",
             "keep_out",
             {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": ca01_boxes},
         ],
-        ["CA01_hub_end@2", "keep_out", {"radius": d50 / 2, "boxes": ca01_boxes}],
-        ["CA01_hub_end@0", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@2", "keep_out", {"radius": d50 / 2, "boxes": ca01_boxes}],
+        ["dt-crank-arm-01-hub-end@0", "air_feed", {"z_top": 0.0}],
         [
-            "CA01_hub_end@0",
+            "dt-crank-arm-01-hub-end@0",
             "bounds",
             {
                 "window": near((hub[0] + seat_r, hub[1])),
@@ -794,7 +794,7 @@ def context(
             },
         ],
         [
-            "CA01_hub_end@0",
+            "dt-crank-arm-01-hub-end@0",
             "bounds",
             {
                 "window": near((hub[0], hub[1] - round_r)),
@@ -805,14 +805,14 @@ def context(
             },
         ],
         [
-            "CA01_hub_end@0",
+            "dt-crank-arm-01-hub-end@0",
             "cleared",
             {"points": hub_corners, "radius": dem / 2, "z": _r(bottom)},
         ],
         # The seat's helix clockwise inside it, the boss round anticlockwise
         # outside it: both conventional (module docstring).
         [
-            "CA01_hub_end@0",
+            "dt-crank-arm-01-hub-end@0",
             "arcs",
             {
                 "z_top": 0.0,
@@ -823,7 +823,7 @@ def context(
             },
         ],
         [
-            "CA01_hub_end@0",
+            "dt-crank-arm-01-hub-end@0",
             "arcs",
             {
                 "z_top": 0.0,
@@ -834,25 +834,25 @@ def context(
             },
         ],
         [
-            "CA01_hub_end@1",
+            "dt-crank-arm-01-hub-end@1",
             "holes",
             {"centres": [anchor, mark], "z_bottom": _r(-spot_depths["hub"])},
         ],
-        ["CA01_hub_end@1", "rapids_clear", {"z_top": 0.0}],
-        ["CA01_hub_end@1", "vertical_below_top", {"z_top": 0.0}],
-        ["CA01_hub_end@1", "air_feed", {"z_top": 0.0}],
-        ["CA01_hub_end@2", "holes", {"centres": [anchor], "z_bottom": _r(anchor_tip)}],
-        ["CA01_hub_end@2", "rapids_clear", {"z_top": 0.0, "open_holes": [anchor]}],
-        ["CA01_hub_end@2", "vertical_below_top", {"z_top": 0.0}],
-        ["CA01_hub_end@2", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@1", "rapids_clear", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@1", "vertical_below_top", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@1", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@2", "holes", {"centres": [anchor], "z_bottom": _r(anchor_tip)}],
+        ["dt-crank-arm-01-hub-end@2", "rapids_clear", {"z_top": 0.0, "open_holes": [anchor]}],
+        ["dt-crank-arm-01-hub-end@2", "vertical_below_top", {"z_top": 0.0}],
+        ["dt-crank-arm-01-hub-end@2", "air_feed", {"z_top": 0.0}],
         [
-            "CA02_anchor_tap",
+            "dt-crank-arm-02-anchor-tap",
             "tap_stop",
             {"tool": t_["tap-guide"], "at": anchor, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["CA02_anchor_tap", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-02-anchor-tap", "air_feed", {"z_top": 0.0}],
         [
-            "CA03_handle_end",
+            "dt-crank-arm-03-handle-end",
             "tool_changes",
             {
                 "z_top": jaw_top,
@@ -861,7 +861,7 @@ def context(
             },
         ],
         [
-            "CA03_handle_end",
+            "dt-crank-arm-03-handle-end",
             "spindle",
             {
                 "rpm": [
@@ -872,20 +872,20 @@ def context(
                 ]
             },
         ],
-        ["CA03_handle_end", "pauses", {"z_top": jaw_top, "count": 0}],
-        ["CA03_handle_end", "depth", {"z_min": _r(min(bottom, pivot_tip))}],
-        ["CA03_handle_end@0", "keep_out", {"radius": dem / 2, "boxes": ca03_boxes}],
+        ["dt-crank-arm-03-handle-end", "pauses", {"z_top": jaw_top, "count": 0}],
+        ["dt-crank-arm-03-handle-end", "depth", {"z_min": _r(min(bottom, pivot_tip))}],
+        ["dt-crank-arm-03-handle-end@0", "keep_out", {"radius": dem / 2, "boxes": ca03_boxes}],
         [
-            "CA03_handle_end@1",
+            "dt-crank-arm-03-handle-end@1",
             "keep_out",
             {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": ca03_boxes},
         ],
-        ["CA03_handle_end@2", "keep_out", {"radius": d43 / 2, "boxes": ca03_boxes}],
-        ["CA03_handle_end@3", "keep_out", {"radius": dsink / 2, "boxes": ca03_boxes}],
-        ["CA03_handle_end", "air_feed", {"z_top": 0.0}],
-        ["CA03_handle_end@0", "rapids_clear", {"z_top": 0.0}],
+        ["dt-crank-arm-03-handle-end@2", "keep_out", {"radius": d43 / 2, "boxes": ca03_boxes}],
+        ["dt-crank-arm-03-handle-end@3", "keep_out", {"radius": dsink / 2, "boxes": ca03_boxes}],
+        ["dt-crank-arm-03-handle-end", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-03-handle-end@0", "rapids_clear", {"z_top": 0.0}],
         [
-            "CA03_handle_end@0",
+            "dt-crank-arm-03-handle-end@0",
             "bounds",
             {
                 "window": near((pivot[0], pivot[1] - round_r)),
@@ -896,12 +896,12 @@ def context(
             },
         ],
         [
-            "CA03_handle_end@0",
+            "dt-crank-arm-03-handle-end@0",
             "cleared",
             {"points": handle_corners, "radius": dem / 2, "z": _r(bottom)},
         ],
         [
-            "CA03_handle_end@0",
+            "dt-crank-arm-03-handle-end@0",
             "arcs",
             {
                 "z_top": 0.0,
@@ -912,21 +912,21 @@ def context(
             },
         ],
         [
-            "CA03_handle_end@1",
+            "dt-crank-arm-03-handle-end@1",
             "holes",
             {"centres": [pivot], "z_bottom": _r(-spot_depths["pivot"])},
         ],
-        ["CA03_handle_end@2", "holes", {"centres": [pivot], "z_bottom": _r(pivot_tip)}],
-        ["CA03_handle_end@2", "rapids_clear", {"z_top": 0.0, "open_holes": [pivot]}],
-        ["CA03_handle_end@2", "vertical_below_top", {"z_top": 0.0}],
-        ["CA03_handle_end@3", "holes", {"centres": [pivot], "z_bottom": _r(sink_tip)}],
-        ["CA03_handle_end@3", "rapids_clear", {"z_top": 0.0, "open_holes": [pivot]}],
+        ["dt-crank-arm-03-handle-end@2", "holes", {"centres": [pivot], "z_bottom": _r(pivot_tip)}],
+        ["dt-crank-arm-03-handle-end@2", "rapids_clear", {"z_top": 0.0, "open_holes": [pivot]}],
+        ["dt-crank-arm-03-handle-end@2", "vertical_below_top", {"z_top": 0.0}],
+        ["dt-crank-arm-03-handle-end@3", "holes", {"centres": [pivot], "z_bottom": _r(sink_tip)}],
+        ["dt-crank-arm-03-handle-end@3", "rapids_clear", {"z_top": 0.0, "open_holes": [pivot]}],
         [
-            "CA04_pivot_tap",
+            "dt-crank-arm-04-pivot-tap",
             "tap_stop",
             {"tool": t_["tap-guide"], "at": pivot, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["CA04_pivot_tap", "air_feed", {"z_top": 0.0}],
+        ["dt-crank-arm-04-pivot-tap", "air_feed", {"z_top": 0.0}],
     ]
 
     return {

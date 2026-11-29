@@ -116,7 +116,7 @@ description = "Lathe knurling holder with straight 25 TPI wheel"
 [tools.pd-latch-hook-former]  # MHA-PD-14 R3.13 ±.02, R.38 ±.02
 description = "Shop-made latch-hook former: R3.13 roll and R.38 tab form"
 [tools.pd-platen-clip-bow-former]  # MHA-PD-03 FORMED, 6X (R1.36), .06 BOW RISE
-description = "Platen-clip bow former: four laminations of the .032 strip, each split into a male and a female die half (cut by PC01_sheet)"
+description = "Platen-clip bow former: four laminations of the .032 strip, each split into a male and a female die half (cut by pd-platen-clip-01-sheet)"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
 
@@ -278,7 +278,7 @@ feed = "2.8 in/min"
 # 4-flute carbide square end mill, .200 in of flutes, 1/8 in shank, 1-1/2 in
 # OAL, 30° helix (cad/config/shop-equipment/tools-cutting.toml
 # tools.endmill-kyocera-1800-1-16, on hand, #3739; replaces MSC 35497056):
-# CM02 needs only .10 in (2.54 mm) of flute reach above the flat, well inside
+# pd-transgear-disc-hub-02-pin-hole needs only .10 in (2.54 mm) of flute reach above the flat, well inside
 # its .200 in (5.08 mm) flutes. Speed and feed keep the conservative miniature
 # carbide plunge figure from Harvey Tool Speeds & Feeds, Miniature End Mills -
 # Square - Long Reach, Stub Flute, 9x Reach Multiple (W.C. Chapman's copy,

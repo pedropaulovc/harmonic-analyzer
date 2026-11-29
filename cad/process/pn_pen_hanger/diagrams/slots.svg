@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
   <!-- Hand picture, to scale at 3.307 px/mm (the 1/8 in strap 10.5 px). 1/8 in end mill Ø3.175 mm (slot_cutter_dia_mm, shop endmill-carbide-3fl-1-8) at the slots' floor, .420 below Z0 (slot_depth_mm), in the upper plate on its pass along X; its square end drawn as the near half of its end face, arc 12 % of its diameter deep; drawn .55 in out (slot_projection_min_mm 13.97, its least stick-out) to a break line. The screw jack about 4.3 in from the foot (the plan's holding); its size is not on record: schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="380"/>
-  <text class="title" x="20" y="24">Setup 6 (side view, to scale 3.3 px/mm): PH03, the 1/8 in end mill through both plates in line</text>
+  <text class="title" x="20" y="24">Setup 6 (side view, to scale 3.3 px/mm): pn-pen-hanger-03-slots, the 1/8 in end mill through both plates in line</text>
   <rect class="fixture-support" x="176.9" y="201.8" width="251.5" height="83.8"/>
   <rect class="part-kept" x="168.5" y="191.3" width="534.8" height="10.5"/>
   <rect class="part-kept" x="168.5" y="110.0" width="10.5" height="81.3"/>

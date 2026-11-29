@@ -18,7 +18,7 @@ Route (``plan.toml``): the shaft is finished on the lathe and its drive-pin
 holes are in. On the mill it lies along the vise jaws on one 1 in parallel
 standing on edge under its journals, the far end F to the right, the jaws'
 left face on the outboard journal; the collar, the stub and the dome stand
-out past it, and the hole goes through the stub into air. PK01 spots the
+out past it, and the hole goes through the stub into air. dt-crankshaft-01-cross-hole spots the
 hole on the stub's top and drills the #9 through in one feed.
 
 Work frame (G54): X0 the far end F, +X toward the jaws' right end; Y0 the
@@ -34,10 +34,10 @@ from typing import Any
 STEM = "dt_crankshaft"
 COMMENT = "MHA-DT-11 crankshaft"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PK01_cross_hole", (("cross_spot",), ("cross_drill",))),
+    ("dt-crankshaft-01-cross-hole", (("cross_spot",), ("cross_drill",))),
 )
 # The program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("PK01_cross_hole",)
+LOAD_FIRST_TOOL = ("dt-crankshaft-01-cross-hole",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the lathe tools, the jig, the gauges and the files are not).
 CAM_TOOLS = ("spot", "drill-9")
@@ -331,7 +331,7 @@ def context(
         }
 
     jobs = {
-        "PK01_cross_hole": [
+        "dt-crankshaft-01-cross-hole": [
             job(
                 "spot",
                 CENTRE_DRILL["body_mm"],
@@ -373,7 +373,7 @@ def context(
             ["keep_out", {"radius": cutter / 2, "boxes": boxes}],
         ]
 
-    name = "PK01_cross_hole"
+    name = "dt-crankshaft-01-cross-hole"
     expect: list[list[Any]] = [
         [
             name,

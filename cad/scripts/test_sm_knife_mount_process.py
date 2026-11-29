@@ -115,18 +115,18 @@ def test_context_numbers_the_tools_and_places_the_holes_from_the_model(context) 
     s_end = f["plus_x_side"]["plane"]["value"]
     front = f["front_face"]["plane"]["value"]
     top = f["top_seat"]["plane"]["value"]
-    # KM06: X from S, Y back from F at the fixed jaw: B at .200 and .275, the
+    # sm-knife-mount-06-top-holes: X from S, Y back from F at the fixed jaw: B at .200 and .275, the
     # tap .300 BASIC beyond B.
-    assert _centres(context, "KM06_top_holes@1") == [
+    assert _centres(context, "sm-knife-mount-06-top-holes@1") == [
         [round(s_end - f[h]["at"][0], 3), round(f[h]["at"][2] - front, 3)]
         for h in ("dowel_hole", "stud_tap")
     ]
-    b, tap = _centres(context, "KM06_top_holes@1")
+    b, tap = _centres(context, "sm-knife-mount-06-top-holes@1")
     assert b == [pytest.approx(0.200 * IN), pytest.approx(-0.275 * IN)]
     assert tap[0] - b[0] == pytest.approx(0.300 * IN)
-    # KM08: X down from A, Y back from S: .824 BASIC from A, .300 from B.
+    # sm-knife-mount-08-bore: X down from A, Y back from S: .824 BASIC from A, .300 from B.
     bore = f["knife_bore"]["at"]
-    assert _centres(context, "KM08_bore") == [
+    assert _centres(context, "sm-knife-mount-08-bore") == [
         [round(top - bore[1], 3), round(bore[0] - s_end, 3)]
     ]
     assert top - bore[1] == pytest.approx(0.824 * IN, abs=1e-3)

@@ -119,20 +119,20 @@ def test_context_numbers_the_tools_and_places_every_feature_from_end_a(ctx) -> N
             for n in names
         ]
 
-    assert _expected(ctx, "SB03_end_a@1", "holes")["centres"] == front(
+    assert _expected(ctx, "pd-support-bar-03-end-a@1", "holes")["centres"] == front(
         "clamp_hole_1", "clamp_hole_2", "pivot_tap"
     )
-    for section in ("SB03_end_a@2", "SB03_end_a@3"):
+    for section in ("pd-support-bar-03-end-a@2", "pd-support-bar-03-end-a@3"):
         assert _expected(ctx, section, "holes")["centres"] == front(
             "clamp_hole_1", "clamp_hole_2"
         )
-    for section in ("SB03_end_a@4", "SB03_end_a@5"):
+    for section in ("pd-support-bar-03-end-a@4", "pd-support-bar-03-end-a@5"):
         assert _expected(ctx, section, "holes")["centres"] == front("pivot_tap")
     # Turned over end for end: END A at the left, the bar toward +X.
     pivot = f["pivot_tap"]["at"]
     back = [round(pivot[0] - end_x, 3), round(pivot[1] - top_y, 3)]
-    assert _expected(ctx, "SB05_back_csk", "holes")["centres"] == [back]
-    assert _expected(ctx, "SB06_tap", "tap_stop")["at"] == back
+    assert _expected(ctx, "pd-support-bar-05-back-csk", "holes")["centres"] == [back]
+    assert _expected(ctx, "pd-support-bar-06-tap", "tap_stop")["at"] == back
 
 
 def test_each_slot_is_cut_to_its_programmed_width_about_its_station(ctx) -> None:
@@ -142,7 +142,7 @@ def test_each_slot_is_cut_to_its_programmed_width_about_its_station(ctx) -> None
     cutter = p["slot_cutter_dia_mm"]
     through, counterbores = [], []
     for name, check, kwargs in ctx["expect"]:
-        if (name, check) == ("SB04_slots", "bounds"):
+        if (name, check) == ("pd-support-bar-04-slots", "bounds"):
             deep = kwargs["z_min"] == pytest.approx(p["slot_bottom_mm"])
             (through if deep else counterbores).append(kwargs)
     # Each counterbore by two windows: its +Y straight's line, then its -Y.
@@ -244,8 +244,8 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 @pytest.mark.parametrize(
     ("constant", "value", "detail"),
     [
-        # An edge finder brought up from farther off needs travel SB02 never ran.
-        ("PICKUP_APPROACH_MM", 6.0, "SB02 proves"),
+        # An edge finder brought up from farther off needs travel pd-support-bar-02-top never ran.
+        ("PICKUP_APPROACH_MM", 6.0, "pd-support-bar-02-top proves"),
         # A wider margin than the sawn blank keeps inside the length band.
         ("LENGTH_MARGIN_MM", 2.0, "inside the length band"),
         # A wider margin than the countersink keeps under the drawing's maximum.

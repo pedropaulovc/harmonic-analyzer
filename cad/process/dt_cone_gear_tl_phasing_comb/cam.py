@@ -15,7 +15,7 @@ printed band the posted path may use.
 Route (plan text in ``plan.toml``): the blank, snipped from the .020 sheet,
 is bonded to the spoil plate (``fixtures.sheet-spoil-plate``), gripped in
 the vise on parallels, on blue painter's tape on both faces with CA glue
-between (owner 2026-11-23). One file, CB01_outline: the 1/16
+between (owner 2026-11-23). One file, dt-cone-gear-tl-phasing-comb-01-outline: the 1/16
 in carbide downcut end mill comes down in front of the blank, feeds in
 through the blank's margin and runs round the whole U at the finished size
 once per level, in the fewest equal levels each within the maker's slotting
@@ -41,10 +41,10 @@ from typing import Any
 
 STEM = "dt_cone_gear_tl_phasing_comb"
 COMMENT = "MHA-DT-03-TL-02 phasing comb"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("CB01_outline", ("outline",)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("dt-cone-gear-tl-phasing-comb-01-outline", ("outline",)),)
 # The file loads its own end mill (M6, the tool setter): the setup starts on
 # whatever the mill last held.
-LOAD_FIRST_TOOL = ("CB01_outline",)
+LOAD_FIRST_TOOL = ("dt-cone-gear-tl-phasing-comb-01-outline",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth",)
@@ -721,7 +721,7 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the snipped blank on the nominal
-    tape stack, at its steel-rule place on the plate (CB01's stock box:
+    tape stack, at its steel-rule place on the plate (dt-cone-gear-tl-phasing-comb-01-outline's stock box:
     blank_left_x_mm and blank_back_y_mm in from the plate's left end and
     back edge), the sheet's thickness at the drawing's stock band
     (``top.stock_thickness``) and its nominal (``stock_thickness_nominal``,

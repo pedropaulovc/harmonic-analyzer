@@ -92,15 +92,15 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
     # Both straps' bores on the blank's centre line, the arbor bores the
     # centre distance past the pivot bores; the seat its height from the
     # pivot bore's axis at its station from face A (the cross hole is
-    # match-drilled at assembly, owner ruling 2026-11-21: no PB04 hole).
+    # match-drilled at assembly, owner ruling 2026-11-21: no dt-pinion-bracket-04-edge hole).
     holes = {
         program: kwargs["centres"]
         for program, check, kwargs in context["expect"]
         if check == "holes"
     }
-    assert holes["PB02_flat@2"] == [[17.0, -15.875], [70.0, -15.875]]
-    assert holes["PB02_flat@3"] == [[45.0, -15.875], [98.0, -15.875]]
-    assert holes["PB04_edge@0"] == [[7.0, -4.572]]
+    assert holes["dt-pinion-bracket-02-flat@2"] == [[17.0, -15.875], [70.0, -15.875]]
+    assert holes["dt-pinion-bracket-02-flat@3"] == [[45.0, -15.875], [98.0, -15.875]]
+    assert holes["dt-pinion-bracket-04-edge@0"] == [[7.0, -4.572]]
     names = [name for _p, ops in RECIPE.PROGRAMS for group in ops for name in group]
     assert names and all("cross" not in name for name in names)
 

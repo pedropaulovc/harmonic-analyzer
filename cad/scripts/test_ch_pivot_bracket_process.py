@@ -106,9 +106,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         for program, check, kwargs in ctx["expect"]
         if check == "holes"
     }
-    assert centres["PB03_seat@2"] == [[12.7, -8.128]]
-    assert centres["PB04_arch_bore@3"] == [[-25.2, -8.128]]
-    assert centres["PB06_apex@1"] == [[-4.064, -8.128]]
+    assert centres["ch-pivot-bracket-03-seat@2"] == [[12.7, -8.128]]
+    assert centres["ch-pivot-bracket-04-arch-bore@3"] == [[-25.2, -8.128]]
+    assert centres["ch-pivot-bracket-06-apex@1"] == [[-4.064, -8.128]]
     stop = ctx["manual"]["apex_tap"]
     assert stop["tool"] == 7 and stop["at"] == [-4.064, -8.128]
     assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"

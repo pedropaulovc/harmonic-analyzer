@@ -18,11 +18,11 @@ Route (plan text in ``plan.toml``): the spigot, its groove and the axial
 #4-40 are made on the lathe on the end of the 7/16 hex bar (Setup 1). The
 bar then lies corner up along the vise jaws on two 1 in parallels, its
 spigot end .50 in out past the jaws' left side, the parallels' left ends
-stopping short of the bore: MO01 spots the top corner and drills F through
+stopping short of the bore: mg-output-fixture-01-cross-bore spots the top corner and drills F through
 both corners into the air under the bar. The part is parted off the bar
 afterwards (Setup 3), so the whole bar is gripped while it is drilled.
 
-Work frame (G54), MO01: X0 the spigot face, +X along the bar away from it;
+Work frame (G54), mg-output-fixture-01-cross-bore: X0 the spigot face, +X along the bar away from it;
 Y0 the hex axis (the turned spigot's, by the edge finder); Z0 the top corner.
 """
 
@@ -38,7 +38,7 @@ COMMENT = "MHA-MG-06 output fixture"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MO01_cross_bore", (("corner_spot",), ("cross_drill",))),
+    ("mg-output-fixture-01-cross-bore", (("corner_spot",), ("cross_drill",))),
 )
 # The program loads its own first tool (M6, the tool setter): the setup
 # starts on whatever the mill last held.
@@ -353,7 +353,7 @@ def context(
             ["keep_out", {"radius": radius, "boxes": boxes}],
         ]
 
-    name = "MO01_cross_bore"
+    name = "mg-output-fixture-01-cross-bore"
     top = max(0.0, cross_jaw_top)
     expect: list[list[Any]] = [
         [
@@ -442,14 +442,14 @@ SPIGOT_SIDES = 128
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """The bar as Setup 1's lathe leaves it, in MO01's frame: the hex prism
+    """The bar as Setup 1's lathe leaves it, in mg-output-fixture-01-cross-bore's frame: the hex prism
     (the export's hex across flats, its corners on the frame's Z) from the
     spigot's shoulder to the free end, joined to the turned spigot (its
     nominal diameter, a SPIGOT_SIDES-gon run 1 mm into the hex, inside it)
     from the spigot face to the shoulder. The groove and the axial #4-40
     the lathe also makes are not in it: the report shows them as material
     left. The bar beyond the free end (parted off afterwards, Setup 3) is
-    left out: MO01 drills only within the part. No sawn length to band."""
+    left out: mg-output-fixture-01-cross-bore drills only within the part. No sawn length to band."""
     f = inputs.features["features"]
     af = f["hex"]["af_ref"]
     ac = 2 * af / math.sqrt(3)

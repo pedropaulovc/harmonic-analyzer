@@ -18,27 +18,27 @@ face overhang and the vise jaws' depth (keep-out shapes only).
 Route (plan text in ``plan.toml``): two blanks and a trial coupon of 5/8 x
 1-1/4 in 4140 HT flat, sawn 1.05-1.15 long; the bar's thickness is the
 block's depth (Z), its width the height (Y), the sawn length the width (X).
-KM01 (lying, gripped on the bar edges, A at the fixed jaw) skims a broad face
-to the back face K; KM02 (turned over) faces the front face F to the depth.
-KM03 (on edge, A down, F at the fixed jaw) skims the underside U. KM04
-(upright, S up) skims the S end; KM05 (S down) faces the N end to the width.
-KM06 (on edge, U down, S at the left) faces the top seat A to the height,
+sm-knife-mount-01-back (lying, gripped on the bar edges, A at the fixed jaw) skims a broad face
+to the back face K; sm-knife-mount-02-front (turned over) faces the front face F to the depth.
+sm-knife-mount-03-bottom (on edge, A down, F at the fixed jaw) skims the underside U. sm-knife-mount-04-s-end
+(upright, S up) skims the S end; sm-knife-mount-05-width (S down) faces the N end to the width.
+sm-knife-mount-06-top-holes (on edge, U down, S at the left) faces the top seat A to the height,
 spots, drills datum B #30 (owner ruling 2026-11-24, fit audit OQ19), and drills the #25 tap
-hole; KM07 brings the tap guide over the tap hole and ends. KM08 (lying, K
+hole; sm-knife-mount-07-stud-tap brings the tap guide over the tap hole and ends. sm-knife-mount-08-bore (lying, K
 down, gripped on the ends, S at the fixed jaw, A at the left) spots, pilots
 #25, drills 31/64 and reams the .4990 knife bore through (owner ruling
 2026-11-23, tool audit Q13: the bore Ø.4985 +.0015/0, no 12 mm reamer).
 
 Work frames (G54), each set in its setup:
-- KM01: X0 the S end (the left), Y0 the fixed jaw (the A bar edge), Z0 the
+- sm-knife-mount-01-back: X0 the S end (the left), Y0 the fixed jaw (the A bar edge), Z0 the
   faced back face K.
-- KM02: X0 the N end, Y0 the fixed jaw (A edge), Z0 the stacks' top (K).
-- KM03: X0 the N end, Y0 the fixed jaw (F), Z0 the faced underside U.
-- KM04: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
-- KM05: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
+- sm-knife-mount-02-front: X0 the N end, Y0 the fixed jaw (A edge), Z0 the stacks' top (K).
+- sm-knife-mount-03-bottom: X0 the N end, Y0 the fixed jaw (F), Z0 the faced underside U.
+- sm-knife-mount-04-s-end: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
+- sm-knife-mount-05-width: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
   parallels' top (S).
-- KM06, KM07: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U).
-- KM08: X0 the top seat A, Y0 the fixed jaw (S), Z0 the stacks' top (K).
+- sm-knife-mount-06-top-holes, sm-knife-mount-07-stud-tap: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U).
+- sm-knife-mount-08-bore: X0 the top seat A, Y0 the fixed jaw (S), Z0 the stacks' top (K).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
@@ -60,13 +60,13 @@ COMMENT = "MHA-SM-02 knife mount"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes; flat keys are one Job.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("KM01_back", ("back_face",)),
-    ("KM02_front", ("front_face",)),
-    ("KM03_bottom", ("underside",)),
-    ("KM04_s_end", ("s_end",)),
-    ("KM05_width", ("n_end",)),
+    ("sm-knife-mount-01-back", ("back_face",)),
+    ("sm-knife-mount-02-front", ("front_face",)),
+    ("sm-knife-mount-03-bottom", ("underside",)),
+    ("sm-knife-mount-04-s-end", ("s_end",)),
+    ("sm-knife-mount-05-width", ("n_end",)),
     (
-        "KM06_top_holes",
+        "sm-knife-mount-06-top-holes",
         (
             ("top_face",),
             ("top_spot",),
@@ -74,8 +74,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("tap_drill",),
         ),
     ),
-    ("KM07_stud_tap", ("tap_stud",)),
-    ("KM08_bore", (("bore_spot",), ("bore_pilot",), ("bore_drill",), ("bore_ream",))),
+    ("sm-knife-mount-07-stud-tap", ("tap_stud",)),
+    ("sm-knife-mount-08-bore", (("bore_spot",), ("bore_pilot",), ("bore_drill",), ("bore_ream",))),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -499,8 +499,8 @@ def context(
     width_levels = _levels(end_top, width, level_max)
     height_levels = _levels(top_top, height, level_max)
 
-    # Holes. KM06: spot both, #30 pecked for datum B, #25 pecked for the
-    # tap. KM08: spot, #25 pilot pecked, the 31/64 drill in one feed, the
+    # Holes. sm-knife-mount-06-top-holes: spot both, #30 pecked for datum B, #25 pecked for the
+    # tap. sm-knife-mount-08-bore: spot, #25 pilot pecked, the 31/64 drill in one feed, the
     # .4990 reamer fed in and out.
     spot_rpm, spot_feed = _setting(plan, shop, "top spot")
     if _setting(plan, shop, "bore spot") != (spot_rpm, spot_feed):
@@ -545,14 +545,14 @@ def context(
     if depth / d3164 > 3:
         raise ValueError("the 31/64 drill's L/D is over 3: it would need pecks")
     past = p["drill_past_mm"]
-    # Datum B (KM06, Z0 = U): the #30's full diameter at the drawing's depth,
+    # Datum B (sm-knife-mount-06-top-holes, Z0 = U): the #30's full diameter at the drawing's depth,
     # as the tap drill's (the band .36-.38 takes the drill's point).
     dowel_depth = dowel["depth_nominal"]
     dowel_drill_tip = height - (dowel_depth + _point(d30))
     tap_drill_tip = height - (tap["drill_depth_nominal"] + _point(d25))
     _agree(plan, "dowel_drill_tip_height_mm", dowel_drill_tip)
     _agree(plan, "tap_drill_tip_height_mm", tap_drill_tip)
-    # The knife bore (KM08, Z0 = K).
+    # The knife bore (sm-knife-mount-08-bore, Z0 = K).
     pilot_tip = -(past + _point(d25))
     bore_tip = -(past + _point(d3164))
     _agree(plan, "pilot_tip_height_mm", pilot_tip)
@@ -575,7 +575,7 @@ def context(
     # The sheet's re-ream MDI feeds at the reamer's setting.
     _agree(plan, "bore_ream_feed_mm_min", r4990_feed)
 
-    # Hand tap (KM07): the bottoming tap's chamfer may be at most the drill's
+    # Hand tap (sm-knife-mount-07-stud-tap): the bottoming tap's chamfer may be at most the drill's
     # shallowest full-diameter depth less the thread depth; the plug tap's
     # point stops .006 in above that depth.
     _agree(
@@ -601,16 +601,16 @@ def context(
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
     for name, (grip, faced) in {
-        "KM02": (lying_grip, depth),
-        "KM05": (edge_grip, width),
-        "KM06": (edge_grip, height),
+        "sm-knife-mount-02-front": (lying_grip, depth),
+        "sm-knife-mount-05-width": (edge_grip, width),
+        "sm-knife-mount-06-top-holes": (edge_grip, height),
     }.items():
         if grip >= faced:
             raise ValueError(
                 f"{name}: the faced top {faced:.3f} is not above the jaw tops {grip:.3f}"
             )
     # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallels, KM06's work top and the
+    # clearance, the vise bed, the parallels, sm-knife-mount-06-top-holes's work top and the
     # collet's gauge, rounded down to .01 in; the tap's reach in its wrench,
     # less the guide's 3 1/8 in, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
@@ -756,7 +756,7 @@ def context(
         raise ValueError("the tap spacing's gross band is inside the pins' play")
     _agree(plan, "tap_from_b_min_mm", tap["basic_from_b"] - TAP_SPACING_GROSS_MM)
     _agree(plan, "tap_from_b_max_mm", tap["basic_from_b"] + TAP_SPACING_GROSS_MM)
-    # KM07's reference station on A: the tap's point (no wider than its drill)
+    # sm-knife-mount-07-stud-tap's reference station on A: the tap's point (no wider than its drill)
     # stands on solid A between B and the tap drill.
     ref_x = plan["parameters"]["tap_ref_x_mm"]
     if not (b_xy[0] + dowel["dia"][1] / 2 + d25 / 2 < ref_x < tap_xy[0] - d25):
@@ -774,7 +774,7 @@ def context(
         gap = math.hypot(reach, tip_y - bore["at"][1]) - r4990 / 2
         if gap < WEB_MIN_MM:
             raise ValueError(f"{name}'s drill point is {gap:.2f} from the bore")
-    # The bore clears KM08's parallels under S and N.
+    # The bore clears sm-knife-mount-08-bore's parallels under S and N.
     if not (-width + t < bore_xy[1] - r4990 / 2 and bore_xy[1] + r4990 / 2 < -t):
         raise ValueError(f"the bore at Y {bore_xy[1]} reaches a parallel ({t} thick)")
     # The coupon (gripped on its sawn ends, its A edge at X0) holds the bore
@@ -783,9 +783,9 @@ def context(
         bore_xy[0] + r4990 / 2 < w_min - under_skim and -bore_xy[1] + r4990 / 2 < l_min - t
     ):
         raise ValueError("the bore does not fit inside the smallest coupon")
-    # KM06's blind holes stop above the parallels' top.
+    # sm-knife-mount-06-top-holes's blind holes stop above the parallels' top.
     if min(dowel_drill_tip, tap_drill_tip) <= 0:
-        raise ValueError("a KM06 hole reaches the parallels")
+        raise ValueError("a sm-knife-mount-06-top-holes hole reaches the parallels")
 
     em_tool = {
         "tool": "em-half",
@@ -1069,11 +1069,11 @@ def context(
         ]
 
     single = {
-        "KM01_back": "back_face",
-        "KM02_front": "front_face",
-        "KM03_bottom": "underside",
-        "KM04_s_end": "s_end",
-        "KM05_width": "n_end",
+        "sm-knife-mount-01-back": "back_face",
+        "sm-knife-mount-02-front": "front_face",
+        "sm-knife-mount-03-bottom": "underside",
+        "sm-knife-mount-04-s-end": "s_end",
+        "sm-knife-mount-05-width": "n_end",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -1088,7 +1088,7 @@ def context(
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
     spot_r = CENTRE_DRILL["body_mm"] / 2
-    name = "KM06_top_holes"
+    name = "sm-knife-mount-06-top-holes"
     expect += [
         [
             name,
@@ -1123,13 +1123,13 @@ def context(
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     expect += [
         [
-            "KM07_stud_tap",
+            "sm-knife-mount-07-stud-tap",
             "tap_stop",
             {"tool": tn["tap-guide"], "at": tap_xy, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["KM07_stud_tap", "air_feed", {"z_top": height}],
+        ["sm-knife-mount-07-stud-tap", "air_feed", {"z_top": height}],
     ]
-    name = "KM08_bore"
+    name = "sm-knife-mount-08-bore"
     expect += [
         [
             name,
@@ -1219,7 +1219,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # line or a rapid that cuts.
 AS_MACHINED_MODE = "report"
 # The .4990 chucking reamer's 45° lead, taken at .020 (the longest the plan
-# allowed for datum B's reamer before B became drilled). KM08 reams the
+# allowed for datum B's reamer before B became drilled). sm-knife-mount-08-bore reams the
 # knife bore through, so its tip ends out of the part and the lead's length
 # changes nothing the report measures. The jobs carry the reamer as a 118°
 # drill for FreeCAD.
@@ -1227,14 +1227,14 @@ REAMER_LEAD_MM = 0.020 * IN
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """What the as-machined report needs: the sawn 4140 blank in KM01's
+    """What the as-machined report needs: the sawn 4140 blank in sm-knife-mount-01-back's
     ``back`` frame, its sawn length along X at the plan's band
     (``blank_length_min_mm``..``blank_length_max_mm``), nominal its middle
-    (the saw is not marked at one size). X0 is the S end, which KM04 skims
+    (the saw is not marked at one size). X0 is the S end, which sm-knife-mount-04-s-end skims
     from its high point, so it stays put. The bar's width (Y) and thickness
-    (Z) at their bands' middles: the thickness from the K face (KM01's Z0 is
-    the top less the skim), the width from the U edge (KM03's Z0 is the edge
-    less the skim), which the frames put where the widest bar has it. KM07 is
+    (Z) at their bands' middles: the thickness from the K face (sm-knife-mount-01-back's Z0 is
+    the top less the skim), the width from the U edge (sm-knife-mount-03-bottom's Z0 is the edge
+    less the skim), which the frames put where the widest bar has it. sm-knife-mount-07-stud-tap is
     a tap guide by hand and cuts nothing. The .4990 reamer cuts with a 45°
     lead of :data:`REAMER_LEAD_MM`, not a drill's point."""
     p = inputs.plan["parameters"]
@@ -1263,5 +1263,5 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         },
         "skip": {},
         "tools": tools,
-        "notes": ["the #10-24 thread is tapped by hand (KM07 brings the tap guide over it)"],
+        "notes": ["the #10-24 thread is tapped by hand (sm-knife-mount-07-stud-tap brings the tap guide over it)"],
     }

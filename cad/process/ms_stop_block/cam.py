@@ -18,36 +18,36 @@ depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a slice of the 3/4 × 1-1/4 C360 bar,
 the bar's 1-1/4 width along the block's length X, its 3/4 thickness the
-height Y, the sawn slice the depth Z. Lying on the stacked parallels: MS01
-skims the sawn back face, MS02 faces the mating face to the depth; MS03 skims
-the locating edge, MS04 faces the top to the height. Mating face up, gripped
+height Y, the sawn slice the depth Z. Lying on the stacked parallels: ms-stop-block-01-back
+skims the sawn back face, ms-stop-block-02-mating faces the mating face to the depth; ms-stop-block-03-edge skims
+the locating edge, ms-stop-block-04-height faces the top to the height. Mating face up, gripped
 across the bar's as-bought 1-1/4 ends (the waste beyond both final ends):
-MS05_rebate mills the rebate and its R.003 MAX roof-to-back corner directly
+ms-stop-block-05-rebate mills the rebate and its R.003 MAX roof-to-back corner directly
 with the square 1/8 in carbide end mill, stopping short of the bar's ends, so the
 roof is never squeezed by the jaws. Upright, gripped on the mating and back
-faces: MS06 faces the locating end and chamfers its roof corner, MS07 the
-far end to the length. Lying as for MS04 again, the locating edge down and
-the top face up: MS07b chamfers the far end's roof corner (upright, the
+faces: ms-stop-block-06-locating-end faces the locating end and chamfers its roof corner, ms-stop-block-07-far-end the
+far end to the length. Lying as for ms-stop-block-04-height again, the locating edge down and
+the top face up: ms-stop-block-08-far-chamfer chamfers the far end's roof corner (upright, the
 finished far end stands too little over the jaws for the chamfer mill's
-point: issue #3607). Lying, locating edge up: MS08 spots and drills the
-thumb hole into the rebate; MS09 brings the tap guide over it. After
-MHA-MS-03's pair pilot: MS10 and MS11 bring it over each plate hole.
+point: issue #3607). Lying, locating edge up: ms-stop-block-09-thumb spots and drills the
+thumb hole into the rebate; ms-stop-block-10-thumb-tap brings the tap guide over it. After
+MHA-MS-03's pair pilot: ms-stop-block-11-plate-tap-1 and ms-stop-block-12-plate-tap-2 bring it over each plate hole.
 
 Work frames (G54), each set in its setup; model frame x along the length
 from the locating end, y up from the locating edge, z into the block from
 the mating face:
-- MS01: X0 the bar's left end, Y0 the fixed jaw's face, Z0 the faced back
-  face. MS02: the same X0 Y0, Z0 the stacks' top (the back face).
-- MS03: X0 Y0 as MS01, Z0 the faced locating edge. MS04: Z0 the stacks' top.
-- MS05: X0 the top face (left), Y0 the fixed jaw's face (the bar's
+- ms-stop-block-01-back: X0 the bar's left end, Y0 the fixed jaw's face, Z0 the faced back
+  face. ms-stop-block-02-mating: the same X0 Y0, Z0 the stacks' top (the back face).
+- ms-stop-block-03-edge: X0 Y0 as ms-stop-block-01-back, Z0 the faced locating edge. ms-stop-block-04-height: Z0 the stacks' top.
+- ms-stop-block-05-rebate: X0 the top face (left), Y0 the fixed jaw's face (the bar's
   locating-end side), Z0 the mating face; +Y toward the fixed jaw.
-- MS06/MS07: X0 the top face (left), Y0 the fixed jaw's face, Z0 the
+- ms-stop-block-06-locating-end/ms-stop-block-07-far-end: X0 the top face (left), Y0 the fixed jaw's face, Z0 the
   parallels' top.
-- MS07b: X0 the far end (right, the part to -X), Y0 the fixed jaw's face
+- ms-stop-block-08-far-chamfer: X0 the far end (right, the part to -X), Y0 the fixed jaw's face
   (the mating face), Z0 the stacks' top (the locating edge).
-- MS08/MS09: X0 the locating end (right, the part to -X), Y0 the fixed jaw's
+- ms-stop-block-09-thumb/ms-stop-block-10-thumb-tap: X0 the locating end (right, the part to -X), Y0 the fixed jaw's
   face (the mating face), Z0 the stacks' top (the top face).
-- MS10/MS11: X0 the locating edge (right, the part to -X), Y0 the fixed
+- ms-stop-block-11-plate-tap-1/ms-stop-block-12-plate-tap-2: X0 the locating edge (right, the part to -X), Y0 the fixed
   jaw's face (the locating end).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -74,18 +74,18 @@ COMMENT = "MHA-MS-02 stop block"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MS01_back", ("back_face",)),
-    ("MS02_mating", ("mating_face",)),
-    ("MS03_edge", ("locating_edge",)),
-    ("MS04_height", ("top_face",)),
-    ("MS05_rebate", ("rebate",)),
-    ("MS06_locating_end", (("locating_end",), ("locating_chamfer",))),
-    ("MS07_far_end", ("far_end",)),
-    ("MS07b_far_chamfer", ("far_chamfer",)),
-    ("MS08_thumb", (("thumb_spot",), ("thumb_drill",))),
-    ("MS09_thumb_tap", ("tap_thumb",)),
-    ("MS10_plate_tap_1", ("tap_plate_1",)),
-    ("MS11_plate_tap_2", ("tap_plate_2",)),
+    ("ms-stop-block-01-back", ("back_face",)),
+    ("ms-stop-block-02-mating", ("mating_face",)),
+    ("ms-stop-block-03-edge", ("locating_edge",)),
+    ("ms-stop-block-04-height", ("top_face",)),
+    ("ms-stop-block-05-rebate", ("rebate",)),
+    ("ms-stop-block-06-locating-end", (("locating_end",), ("locating_chamfer",))),
+    ("ms-stop-block-07-far-end", ("far_end",)),
+    ("ms-stop-block-08-far-chamfer", ("far_chamfer",)),
+    ("ms-stop-block-09-thumb", (("thumb_spot",), ("thumb_drill",))),
+    ("ms-stop-block-10-thumb-tap", ("tap_thumb",)),
+    ("ms-stop-block-11-plate-tap-1", ("tap_plate_1",)),
+    ("ms-stop-block-12-plate-tap-2", ("tap_plate_2",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
@@ -415,7 +415,7 @@ def context(
     rebate_width = f["rebate_back"]["rebate_width"]
     _agree(plan, "thickness_min_mm", rebate_width[1] + back_wall[0])
     _agree(plan, "thickness_max_mm", rebate_width[0] + back_wall[1])
-    # MS02 faces to the window's middle: at +.010/0 on the rebate (owner
+    # ms-stop-block-02-mating faces to the window's middle: at +.010/0 on the rebate (owner
     # ruling 2026-11-21) the window's floor is the model's (.48) REF depth,
     # so facing to the model would aim at the reject edge.
     _agree(
@@ -523,7 +523,7 @@ def context(
                 f"'{name}' radial_woc_mm is over process.face_stepover_max_mm"
             )
 
-    # MS05, the rebate: machine X = height - y (X0 the top face), Y = -(x +
+    # ms-stop-block-05-rebate, the rebate: machine X = height - y (X0 the top face), Y = -(x +
     # trim) (Y0 the bar's locating-end side), Z = -z (Z0 the mating face).
     x_ceiling, x_floor = height - ceiling, height - floor
     x_centre = (x_ceiling + x_floor) / 2
@@ -626,10 +626,10 @@ def context(
             f"the test hole at X{test_x:g} is not {TEST_WALL_MM} mm inside the waste end"
         )
 
-    # MS06/MS07, the ends, and MS06's roof chamfer: machine X = height - y (the
+    # ms-stop-block-06-locating-end/ms-stop-block-07-far-end, the ends, and ms-stop-block-06-locating-end's roof chamfer: machine X = height - y (the
     # top face at X0), the faces along X, Y across [-depth, 0]; the chamfer
     # mill's axis offset outside the top face, its point below the end so
-    # the cone cuts the printed leg on both faces. MS07b chamfers the far
+    # the cone cuts the printed leg on both faces. ms-stop-block-08-far-chamfer chamfers the far
     # corner lying, top face up: its axis offset outside the far end (X0),
     # its point the same depth below the top face.
     chamfer_rpm, chamfer_feed = _setting(plan, shop, "locating chamfer")
@@ -645,7 +645,7 @@ def context(
     _agree(plan, "chamfer_tip_depth_mm", tip_depth)
     chamfer_ys = (tip_depth + APPROACH_MM, -depth - tip_depth - APPROACH_MM)
 
-    # MS08, the thumb hole from the locating edge into the rebate: machine
+    # ms-stop-block-09-thumb, the thumb hole from the locating edge into the rebate: machine
     # X = -x, Y = -z, Z = height - y.
     thumb = f["thumb_tap"]
     if thumb["axis"] != [0.0, 1.0, 0.0] or thumb["at"][1] != 0.0:
@@ -683,7 +683,7 @@ def context(
             "'thumb drill' peck is not process.peck_43_mm with full retract"
         )
 
-    # MS10/MS11, the plate holes after MHA-MS-03's pair pilot: machine X =
+    # ms-stop-block-11-plate-tap-1/ms-stop-block-12-plate-tap-2, the plate holes after MHA-MS-03's pair pilot: machine X =
     # -y (X0 the locating edge), Y = -x (Y0 the locating end).
     plate_xy = []
     for name in ("plate_tap_1", "plate_tap_2"):
@@ -728,7 +728,7 @@ def context(
         "rebate": ([-trim, height, 0.0], [[0, -1, 0], [-1, 0, 0], [0, 0, -1]]),
         "locating": ([far_top, height, depth], [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]),
         "far": ([0.0, height, 0.0], [[0, -1, 0], [0, 0, -1], [1, 0, 0]]),
-        # MS07b: lying as for MS04, the far end to the right.
+        # ms-stop-block-08-far-chamfer: lying as for ms-stop-block-04-height, the far end to the right.
         "far_chamfer": ([length, 0.0, 0.0], [[1, 0, 0], [0, 0, -1], [0, 1, 0]]),
         "thumb": ([0.0, height, 0.0], [[-1, 0, 0], [0, 0, -1], [0, -1, 0]]),
     }
@@ -802,7 +802,7 @@ def context(
     }
     locating_tip = far_top - tip_depth
     _agree(plan, "locating_chamfer_tip_mm", locating_tip)
-    # MS07b: the point below the top face, lying (Z0 the locating edge).
+    # ms-stop-block-08-far-chamfer: the point below the top face, lying (Z0 the locating edge).
     far_tip = height - tip_depth
     _agree(plan, "far_chamfer_tip_mm", far_tip)
     jobs = [
@@ -986,7 +986,7 @@ def context(
     jaws_upright = jaws(depth, (0.0, height), upright_grip)
     jaws_thumb = jaws(depth, (-length, 0.0), lying_grip)
     jaws_far_chamfer = jaws(depth, (-length, 0.0), lying_grip)
-    # MS05: gripped across the bar's width, the jaws along machine X; the
+    # ms-stop-block-05-rebate: gripped across the bar's width, the jaws along machine X; the
     # thinnest accepted block sets their tops highest below Z0.
     rebate_jaw_top = lying_grip - p["thickness_min_mm"]
     rebate_x = (height / 2 - jaw_w / 2, height / 2 + jaw_w / 2)
@@ -1067,31 +1067,31 @@ def context(
         ]
 
     programs = {
-        "MS01_back": (
+        "ms-stop-block-01-back": (
             back_skim,
             [t["em-half"]],
             0.0,
             [face_checks([0.0], back_skim, bar_x, -bar_y, jaws_back)],
         ),
-        "MS02_mating": (
+        "ms-stop-block-02-mating": (
             mating_top,
             [t["em-half"]],
             aim,
             [face_checks(mating_levels, mating_top, bar_x, -bar_y, jaws_mating)],
         ),
-        "MS03_edge": (
+        "ms-stop-block-03-edge": (
             edge_skim,
             [t["em-half"]],
             0.0,
             [face_checks([0.0], edge_skim, bar_x, -depth, jaws_edge)],
         ),
-        "MS04_height": (
+        "ms-stop-block-04-height": (
             height_top,
             [t["em-half"]],
             height,
             [face_checks(height_levels, height_top, bar_x, -depth, jaws_height)],
         ),
-        "MS05_rebate": (
+        "ms-stop-block-05-rebate": (
             0.0,
             [t["em-eighth"]],
             -slot_depth,
@@ -1119,7 +1119,7 @@ def context(
                 ],
             ],
         ),
-        "MS06_locating_end": (
+        "ms-stop-block-06-locating-end": (
             bar_x,
             [t["em-half"], t["chamfer"]],
             locating_tip,
@@ -1128,19 +1128,19 @@ def context(
                 chamfer_checks(far_top, jaws_upright),
             ],
         ),
-        "MS07_far_end": (
+        "ms-stop-block-07-far-end": (
             far_top,
             [t["em-half"]],
             length,
             [face_checks(far_levels, far_top, height, -depth, jaws_upright)],
         ),
-        "MS07b_far_chamfer": (
+        "ms-stop-block-08-far-chamfer": (
             height,
             [t["chamfer"]],
             far_tip,
             [chamfer_checks(height, jaws_far_chamfer)],
         ),
-        "MS08_thumb": (
+        "ms-stop-block-09-thumb": (
             height,
             [t["spot"], t["drill-43"]],
             thumb_tip,
@@ -1173,9 +1173,9 @@ def context(
             for k, checks in enumerate(sections):
                 expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     for name, key, top in (
-        ("MS09_thumb_tap", "tap_thumb", height),
-        ("MS10_plate_tap_1", "tap_plate_1", 0.0),
-        ("MS11_plate_tap_2", "tap_plate_2", 0.0),
+        ("ms-stop-block-10-thumb-tap", "tap_thumb", height),
+        ("ms-stop-block-11-plate-tap-1", "tap_plate_1", 0.0),
+        ("ms-stop-block-12-plate-tap-2", "tap_plate_2", 0.0),
     ):
         expect += [
             [
@@ -1255,17 +1255,17 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the sawn slice of the 3/4 × 1-1/4
-    bar, MS01's stock in the ``back`` frame (the bar's width along X, its
+    bar, ms-stop-block-01-back's stock in the ``back`` frame (the bar's width along X, its
     thickness along Y), the slice's thickness along Z at the plan's band
     (``blank_z_min_mm``..``blank_z_max_mm``), nominal its middle (the .59 the
-    saw is marked at). MS01's Z0 is the sawn top less the skim, so the top
-    stays put and the slice's length shows at the mating face. MS02 faces the
+    saw is marked at). ms-stop-block-01-back's Z0 is the sawn top less the skim, so the top
+    stays put and the slice's length shows at the mating face. ms-stop-block-02-mating faces the
     mating face to ``thickness_aim_mm`` from the back face, not to the
-    model's depth, and MS05 (Z0) and MS08 (Y0, the fixed jaw) are set on that
+    model's depth, and ms-stop-block-05-rebate (Z0) and ms-stop-block-09-thumb (Y0, the fixed jaw) are set on that
     faced mating face: their frames here stand on it, the ``rebate`` and
-    ``thumb`` frames moved along model Z. The tap files (MS09-MS11) are a tap
+    ``thumb`` frames moved along model Z. The tap files (ms-stop-block-10-thumb-tap to ms-stop-block-12-plate-tap-2) are a tap
     guide by hand and cut nothing; the plate holes' #49 pilots are drilled
-    from MHA-MS-03's MS01, not here."""
+    from MHA-MS-03's ms-stop-block-01-back, not here."""
     p = inputs.plan["parameters"]
     (x0, x1), (y0, y1), (_z0, z1) = next(job["stock"] for job in ctx["jobs"] if job["frame"] == "back")
     lo, hi = p["blank_z_min_mm"], p["blank_z_max_mm"]
@@ -1291,7 +1291,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
 
     length, height, depth = plane("far_end"), plane("top_face"), plane("back_face")
     floor = plane("rebate_floor")
-    shift = p["thickness_aim_mm"] - depth  # MS02's aim past the model's depth
+    shift = p["thickness_aim_mm"] - depth  # ms-stop-block-02-mating's aim past the model's depth
     thickness_aim = {
         "band_mm": [p["thickness_min_mm"], p["thickness_max_mm"]],
         "cad_mm": depth,
@@ -1307,7 +1307,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
             "name": "mating face thickness aim",
             "kind": "left",
             "within": [[0.0, length], [0.0, height], [-shift, 0.0]],
-            "reason": "MS02 faces to thickness_aim_mm, the middle of the window's band; the model sits at its .480 REF floor (owner ruling 2026-11-21)",
+            "reason": "ms-stop-block-02-mating faces to thickness_aim_mm, the middle of the window's band; the model sits at its .480 REF floor (owner ruling 2026-11-21)",
             "aim": thickness_aim,
         },
         {
@@ -1318,21 +1318,21 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 [0.0, floor],
                 [thumb["at"][2] - thumb_r - shift, thumb["at"][2] + thumb_r + shift],
             ],
-            "reason": "MS08 sets Y0 on the mating face MS02 faced to its aim, so the hole stands its printed .170 from that face, the aim's shift off the model's",
+            "reason": "ms-stop-block-09-thumb sets Y0 on the mating face ms-stop-block-02-mating faced to its aim, so the hole stands its printed .170 from that face, the aim's shift off the model's",
             "aim": thickness_aim,
         },
         {
             "name": "plate pilots plugged",
             "kind": "left",
             "within": [[0.0, length], [0.0, floor], [-shift, plug_bottom]],
-            "reason": "the two #2-56 holes are drilled #49 from MHA-MS-03's MS01_pair_pilot and tapped by hand (Setups 11-12); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
+            "reason": "the two #2-56 holes are drilled #49 from MHA-MS-03's ms-stop-plate-01-pair-pilot and tapped by hand (Setups 11-12); the plugs touch the mating-face aim strip, so the box is that strip's below the rebate",
             "max_mm": plug_r,
         },
         {
             "name": "rebate height aim",
             "kind": "gouge",
             "within": [[0.0, length], [0.0, floor], [0.0, plane("rebate_back")]],
-            "reason": "MS05 aims the rebate height at its band's middle (rebate_height_aim_mm); the model sits at the sliding fit's minimum (SEE NOTE 1). The thumb hole's near wall, shifted with the faced mating face, joins the floor's strip, so the box runs down to the locating edge",
+            "reason": "ms-stop-block-05-rebate aims the rebate height at its band's middle (rebate_height_aim_mm); the model sits at the sliding fit's minimum (SEE NOTE 1). The thumb hole's near wall, shifted with the faced mating face, joins the floor's strip, so the box runs down to the locating edge",
             "aim": {
                 "band_mm": f["rebate_floor"]["rebate_height"],
                 # The model's rebate height (ceiling − floor, 3.4035999 in
@@ -1356,5 +1356,5 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         },
         "frames": frames,
         "skip": {},
-        "notes": ["the plate holes' pilots come from MHA-MS-03's MS01_pair_pilot; every thread is tapped by hand"],
+        "notes": ["the plate holes' pilots come from MHA-MS-03's ms-stop-plate-01-pair-pilot; every thread is tapped by hand"],
     }

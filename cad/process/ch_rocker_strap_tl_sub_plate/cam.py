@@ -17,15 +17,15 @@ face overhang, the 1-2-3 blocks' footprint, the straps' lanes and the vise
 jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the 1/2 x 6 in 6061 bar is wider than the
-vise opens, so SP01 splits the plate off a 13 in length on the table: the
+vise opens, so ch-rocker-strap-tl-sub-plate-01-split-edges splits the plate off a 13 in length on the table: the
 front edge (rough and finish), a 1/2 in slot behind the plate, through but
 for two tabs that keep the plate joined to the bar's remainder until the
-bench, the back edge's finish, at two hand-set speeds (M0 stops). SP02 cuts the top in
+bench, the back edge's finish, at two hand-set speeds (M0 stops). ch-rocker-strap-tl-sub-plate-02-top cuts the top in
 one vise clamping: fence and stop tops faced, the plate top (Z0) milled round
 them, the stop and fence walls finished, the hub counterbore plunged (1/2 in
 end mill); the fence notches, clamp pockets and the hub tap's spot (1/8 in
 end mill); spot, #43 and #21 drills. Then one short file per hole to tap,
-SP03_tap_*: the tap guide loaded (M6), Z to the machine's top, over the
+ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 to ch-rocker-strap-tl-sub-plate-07-tap-hub: the tap guide loaded (M6), Z to the machine's top, over the
 hole, M30; the operator taps by hand with the wrench under the tap guide.
 
 The programs work in the plate's model frame, the strap programs' G54: X0
@@ -60,12 +60,12 @@ COMMENT = "MHA-CH-13-TL-01 rocker-strap sub-plate"
 # standard feed hold ... jogging disabled during pause";
 # http://wiki.fluidnc.com/en/features/single_block_mode), so each tap stop
 # is a file of its own that ends with M30 over its hole, the controller
-# Idle: SP03_tap_clamp_1..4, then SP03_tap_hub.
+# Idle: ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 to ch-rocker-strap-tl-sub-plate-06-tap-clamp-4, then ch-rocker-strap-tl-sub-plate-07-tap-hub.
 TAP_HOLES = ("clamp_1", "clamp_2", "clamp_3", "clamp_4", "hub")
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("SP01_split_edges", (("front_edge",), ("slot",), ("back_edge",))),
+    ("ch-rocker-strap-tl-sub-plate-01-split-edges", (("front_edge",), ("slot",), ("back_edge",))),
     (
-        "SP02_top",
+        "ch-rocker-strap-tl-sub-plate-02-top",
         (
             ("tops", "floor", "walls"),
             ("counterbore",),
@@ -77,23 +77,24 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ),
     # A literal (``_cam_programs.program_names`` reads it by AST): one per
     # TAP_HOLES entry, in order.
-    ("SP03_tap_clamp_1", ("tap_clamp_1",)),
-    ("SP03_tap_clamp_2", ("tap_clamp_2",)),
-    ("SP03_tap_clamp_3", ("tap_clamp_3",)),
-    ("SP03_tap_clamp_4", ("tap_clamp_4",)),
-    ("SP03_tap_hub", ("tap_hub",)),
+    ("ch-rocker-strap-tl-sub-plate-03-tap-clamp-1", ("tap_clamp_1",)),
+    ("ch-rocker-strap-tl-sub-plate-04-tap-clamp-2", ("tap_clamp_2",)),
+    ("ch-rocker-strap-tl-sub-plate-05-tap-clamp-3", ("tap_clamp_3",)),
+    ("ch-rocker-strap-tl-sub-plate-06-tap-clamp-4", ("tap_clamp_4",)),
+    ("ch-rocker-strap-tl-sub-plate-07-tap-hub", ("tap_hub",)),
 )
 if tuple(name for name, _ops in PROGRAMS[2:]) != tuple(
-    f"SP03_tap_{hole}" for hole in TAP_HOLES
+    f"ch-rocker-strap-tl-sub-plate-{number:02d}-tap-{hole.replace('_', '-')}"
+    for number, hole in enumerate(TAP_HOLES, 3)
 ):
-    raise ValueError("PROGRAMS must list one SP03_tap_* file per TAP_HOLES entry")
-# Every program loads its own first tool (M6, the tool setter): SP01 runs
-# once per plate on whatever the mill last held, SP02 after a vise setup,
+    raise ValueError("PROGRAMS must list one tap file per TAP_HOLES entry, numbered on from 03")
+# Every program loads its own first tool (M6, the tool setter): ch-rocker-strap-tl-sub-plate-01-split-edges runs
+# once per plate on whatever the mill last held, ch-rocker-strap-tl-sub-plate-02-top after a vise setup,
 # each tap file before its retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the saw, the taps and the files, are
-# not). SP02 runs all but the last; the tap files the last.
+# not). ch-rocker-strap-tl-sub-plate-02-top runs all but the last; the tap files the last.
 CAM_TOOLS = (
     "em-half",
     "em-eighth",
@@ -132,7 +133,7 @@ SAFE_MM = 1.0
 CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
-# SP01 keep-outs: a 1-2-3 block lying flat (2 in across Y, 3 in along X); a
+# ch-rocker-strap-tl-sub-plate-01-split-edges keep-outs: a 1-2-3 block lying flat (2 in across Y, 3 in along X); a
 # strap's lane, its half width and its reach past the clamp point, and its
 # run out to its stud beyond the bar's end.
 BLOCK_ACROSS_MM = 2 * IN
@@ -142,7 +143,7 @@ STRAP_NOSE_MM = 12.7
 STRAP_RUN_MM = 4 * IN
 # Nothing passes under a strap: its keep-out has no top.
 STRAP_TOP_MM = 1000.0
-# SP02 keep-outs: each vise jaw's depth outward from the plate's long edge.
+# ch-rocker-strap-tl-sub-plate-02-top keep-outs: each vise jaw's depth outward from the plate's long edge.
 JAW_DEPTH_MM = IN
 
 
@@ -420,7 +421,7 @@ def context(
     rpm_cb, feed_cb = _cut_feed(plan, "counterbore")
     if rpm_cb != rpm_1:
         raise ValueError(
-            f"'counterbore' at {rpm_cb:g} rpm, T1's tops at {rpm_1:g}: one speed for T1 in SP02"
+            f"'counterbore' at {rpm_cb:g} rpm, T1's tops at {rpm_1:g}: one speed for T1 in ch-rocker-strap-tl-sub-plate-02-top"
         )
     rpm_8, feed_8 = _setting(plan, shop, "pocket centre lines")
     for name in ("left notch", "right notch", "pocket walls"):
@@ -458,7 +459,7 @@ def context(
     x_hi = _r(x_right + saw + r1 + APPROACH_MM)
     x_mid = _r((x_left + x_right) / 2)
 
-    # ---- SP01: the bar on the table ------------------------------------------
+    # ---- ch-rocker-strap-tl-sub-plate-01-split-edges: the bar on the table ------------------------------------------
     clear_a, safe_a = _r(bar_top + CLEAR_MM), _r(bar_top + SAFE_MM)
     edge_levels = [_r(z) for z in _levels(bar_top, tip1, p["side_max_stepdown_mm"])]
     # Tabs: the slot's last level leaves two, centred behind the plate's
@@ -696,7 +697,7 @@ def context(
         [sp1, "keep_out", {"radius": r1, "boxes": sp01_boxes}],
     ]
 
-    # ---- SP02: the plate in the vise -------------------------------------------
+    # ---- ch-rocker-strap-tl-sub-plate-02-top: the plate in the vise -------------------------------------------
     oh = FACE_OVERHANG_MM
     wall_fin = p["wall_finish_mm"]
     clear_b, safe_b = _r(bar_top + CLEAR_MM), _r(bar_top + SAFE_MM)
@@ -1050,7 +1051,7 @@ def context(
         },
     ]
 
-    # SP02's checks, one tool section each (@0 T1 ... @6 T7).
+    # ch-rocker-strap-tl-sub-plate-02-top's checks, one tool section each (@0 T1 ... @6 T7).
     jaw_x = (
         x_left + p["plate_overhang_mm"],
         x_left + p["plate_overhang_mm"] + p["vise_jaw_width_mm"],
@@ -1188,7 +1189,7 @@ def context(
         [sp2, "depth", {"z_min": tip21}],
     ]
     for key, section in tap_files.items():
-        name = f"SP03_{key}"
+        name = next(n for n, ops in PROGRAMS if ops == (key,))
         expect += [
             [
                 name,
@@ -1268,18 +1269,18 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the 13 in length of the 1/2 x 6 in
-    bar SP01 holds on the table (its stock box: the sawn ends, the bar's
+    bar ch-rocker-strap-tl-sub-plate-01-split-edges holds on the table (its stock box: the sawn ends, the bar's
     as-received front edge edge_stock_mm outside the plate's front edge and
     its 6 in width behind it), in the model frame both mill programs run in
     (``build()`` imports the STEP at the identity ``ctx["model"]``; the G54
-    of SP01 and SP02 is the model origin). The band is the bar's miked
+    of ch-rocker-strap-tl-sub-plate-01-split-edges and ch-rocker-strap-tl-sub-plate-02-top is the model origin). The band is the bar's miked
     thickness, .495-.505 (the programs are posted for the thickest), its
     nominal the bar's marked .500; the underside lies on the blocks and the
     parallels, so it stays put and a thicker bar stands higher. The sawn
     length is taken at its nominal: the ends stay as sawn. The slot leaves
     two tabs that hold the bar's remainder (an offcut) to the plate's back
     edge until the bench, where they are broken and filed flush: expected
-    left, off the NC. The SP03 files are the
+    left, off the NC. The tap files are the
     hand taps under the tap guide (no frame). Expected: every inside corner
     of the fence notches and clamp pockets drawn at the sheet's R.070 MAX
     and cut at the 1/8 in end mill's R.0625, a corner gouge no deeper than
@@ -1294,7 +1295,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     (x0, _x1), y, (z0, _z1) = next(
         job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "front_edge"
     )
-    route = [[name, "model" if name in ("SP01_split_edges", "SP02_top") else None] for name, _ops in PROGRAMS]
+    route = [[name, "model" if name in ("ch-rocker-strap-tl-sub-plate-01-split-edges", "ch-rocker-strap-tl-sub-plate-02-top") else None] for name, _ops in PROGRAMS]
     cutter = next(job["dia"] for job in ctx["jobs"] if job["tool"] == "em-eighth") / 2
     reason = (
         "inside corners drawn R.070 MAX, cut at the 1/8 in end mill's R.0625"
@@ -1349,5 +1350,5 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         },
         "frames": {"model": ctx["model"]},
         "skip": {},
-        "notes": ["the SP03 files tap by hand under the tap guide: the report cuts no thread"],
+        "notes": ["the tap files tap by hand under the tap guide: the report cuts no thread"],
     }
