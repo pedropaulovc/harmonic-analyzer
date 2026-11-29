@@ -55,6 +55,18 @@ way out) and exits the process with 89, which ``dodo._exec_com`` treats like
 arms :func:`deadline`, a one-shot timer that aborts like the fatals above --
 log, flush, ``os._exit(89)`` -- if the gate overruns its bound.
 
+A pool that runs the leaf can ask for the fatal exits as a file: with
+``HARMONIC_SEAT_VERDICT`` naming a path, :func:`_record_seat_verdict` writes
+the exit code, reason, seat pid and last op there before the process exits
+(86/87/88 and a ``deadline`` 89 from :func:`_abort`, the startup gate's
+raised 89 from :class:`SeatNotReady`). The doit parent turns every one of
+these into exit 2, so this file is the only way the farm worker can tell a
+wedged seat from a recipe failure and restart the seat (solidworks-pool#238:
+four exit-87 leaves on one idle, linked, dialog-free W5 seat, each reported
+as a recipe failure). :func:`start` clears it, so a verdict describes the
+LAST COM session of the leaf -- an 89 the farm re-ran past is not a verdict
+on a later recipe failure. Unset (every local build), nothing is written.
+
 Disable entirely with ``HARMONIC_COM_WATCHDOG=0``; disable just the idle
 timeout with ``HARMONIC_COM_OP_TIMEOUT=0``.
 """
@@ -63,6 +75,7 @@ from __future__ import annotations
 
 import contextlib
 import enum
+import json
 import os
 import threading
 import time
@@ -85,6 +98,11 @@ EXIT_OP_TIMEOUT = 87
 EXIT_MODAL_DIALOG = 88
 EXIT_SEAT_NOT_READY = 89
 
+# The farm's seat-verdict contract (solidworks-pool ``agent/job_runner.py``
+# reads it): where to write, and the document's schema tag.
+SEAT_VERDICT_ENV = "HARMONIC_SEAT_VERDICT"
+SEAT_VERDICT_SCHEMA = "harmonic-seat-verdict/1"
+
 
 class SeatNotReady(SystemExit):
     """A seat that never finished starting: exit :data:`EXIT_SEAT_NOT_READY`.
@@ -97,6 +115,8 @@ class SeatNotReady(SystemExit):
     def __init__(self, message: str) -> None:
         super().__init__(message)
         self.code = EXIT_SEAT_NOT_READY
+        # Raised, not ``_abort``ed, so this is where the verdict is recorded.
+        _record_seat_verdict("seat-not-ready", EXIT_SEAT_NOT_READY)
 
 
 # Swapped by the offline gate and by the root test session (conftest.py):
@@ -240,6 +260,43 @@ def set_seat_provenance(fields: dict[str, object]) -> None:
     }
 
 
+def _record_seat_verdict(reason: str, code: int, **fields: object) -> None:
+    """Write the seat verdict to ``HARMONIC_SEAT_VERDICT``, if a pool asked.
+
+    Best-effort and first: it runs on the way to a hard exit, so it must never
+    raise and must not wait behind a telemetry flush. Written to a sibling and
+    renamed, so a reader never sees half a document.
+    """
+    target = os.environ.get(SEAT_VERDICT_ENV)
+    if not target:
+        return
+    pid = _seat_fields.get("seat_pid")
+    last_op = fields.get("last_op")
+    idle = fields.get("idle_s")
+    verdict = {
+        "schema": SEAT_VERDICT_SCHEMA,
+        "exit_code": code,
+        "reason": reason,
+        "seat_pid": pid if type(pid) is int else None,
+        "seat_started_epoch_s": _seat_fields.get("seat_started_epoch_s"),
+        "last_op": last_op if isinstance(last_op, str) else None,
+        "idle_s": idle if type(idle) is int else None,
+    }
+    with contextlib.suppress(Exception):
+        partial = f"{target}.partial"
+        with open(partial, "w", encoding="utf-8") as handle:
+            json.dump(verdict, handle)
+        os.replace(partial, target)
+
+
+def _clear_seat_verdict() -> None:
+    """Drop a verdict an earlier COM session of this leaf recorded."""
+    target = os.environ.get(SEAT_VERDICT_ENV)
+    if target:
+        with contextlib.suppress(OSError):
+            os.remove(target)
+
+
 def _abort(reason: str, message: str, code: int, **fields: object) -> None:
     """Record a fatal watchdog signal on BOTH telemetry channels, then flush.
 
@@ -248,7 +305,9 @@ def _abort(reason: str, message: str, code: int, **fields: object) -> None:
     too -- the watchdog thread has no ambient span context, so without an
     explicit span a fatal exit would leave no trace-side record at all. Both
     carry the same structured attrs (reason / idle_s / last_op / exit code),
-    so either channel alone reconstructs what happened."""
+    so either channel alone reconstructs what happened. The seat verdict file
+    (:func:`_record_seat_verdict`) is written before either."""
+    _record_seat_verdict(reason, code, **fields)
     _error(message, reason=reason, exit_code=code, **_seat_fields, **fields)
     with contextlib.suppress(Exception):
         with _telemetry.span(
@@ -558,6 +617,8 @@ def start() -> Watchdog | None:
     idle timeout. Returns ``None`` when disabled (``HARMONIC_COM_WATCHDOG=0``)
     or off-Windows."""
     global _active
+    # Unconditionally first: the verdict file describes the latest session.
+    _clear_seat_verdict()
     if not _WINDOWS:
         return None
     if _disabled():
