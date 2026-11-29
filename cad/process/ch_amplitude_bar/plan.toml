@@ -1068,7 +1068,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (sheet note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the bar is rejected: write REJECT on its tag, set it aside and tell the owner; a new bar from a new blank replaces it."
+inspection = "The pin does not enter past its chamfer by hand (sheet note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the bar is rejected: mark REJECT on it, set it aside once the load is unclamped and tell the owner; a new bar from a new blank replaces it."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1101,7 +1101,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Inspect first, the edges still sharp."
-inspection = "Pin hole: tried with the MHA-SH-VN-58 pin in Setup 5 (every load); a bar tagged REJECT goes no further. Foot notch's floor finish: Ra {{cad.foot_notch_finish_ra_uin:d}} µin, a smooth saw cut with no torn marks; torn: tell the owner."
+inspection = "Pin hole: tried with the MHA-SH-VN-58 pin in Setup 5 (every load); a bar marked REJECT goes no further. Foot notch's floor finish: Ra {{cad.foot_notch_finish_ra_uin:d}} µin, a smooth saw cut with no torn marks; torn: tell the owner."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -1068,7 +1068,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the rod is rejected: write REJECT on its tag, set it aside and tell the owner; a new rod from a new blank replaces it."
+inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the rod is rejected: mark REJECT on it and leave the load clamped, so Setup 6 still finishes the other rod; once the load is unclamped, set the rejected rod aside unbroken and tell the owner; a new rod from a new blank replaces it. Both rods of the load enter: stop and tell the owner."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1130,7 +1130,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Each rod, after the reamer: try an MHA-SH-VN-58 pin by hand in its pin hole again, chamfered end first, and take it out again."
-inspection = "The reamer by hand may have opened the hole: the same try as on the mill. The pin does not enter past its chamfer by hand. It enters: the rod is rejected: write REJECT on its tag, set it aside and tell the owner; a new rod from a new blank replaces it."
+inspection = "The reamer by hand may have opened the hole: the same try as on the mill. The pin does not enter past its chamfer by hand. It enters: the rod is rejected: mark REJECT on it, set it aside and tell the owner; a new rod from a new blank replaces it."
 gauge_checks = "other"
 
 [[setups.operations]]
