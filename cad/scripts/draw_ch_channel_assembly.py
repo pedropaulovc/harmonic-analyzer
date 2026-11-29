@@ -1324,7 +1324,8 @@ def _fitup_text() -> dict[str, str]:
         ),
         "keeper-feet-tapped": f"TAP THOSE HOLES TO THE {top_frame} DRAWING.",
         steps.KEEPERS_SCREWED_KEY: (
-            f"SCREW EACH {keeper} DOWN WITH ONE {foot_screw}."
+            f"SCREW EACH {keeper} DOWN WITH ONE {foot_screw}, "
+            f"{notes.KEEPER_SCREW_TORQUE_IN_LB:g} IN-LB."
         ),
         "keepers-unclamped": "REMOVE THE CLAMPS.",
         "keepers-held": f"CHECK EACH {keeper} DOES NOT TURN BY HAND.",
