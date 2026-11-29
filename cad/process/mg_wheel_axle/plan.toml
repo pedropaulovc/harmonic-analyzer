@@ -64,7 +64,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2 and 3 wait for them."],
+  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
+  ["Bought, not received", "Setup 2: the radius gauges (Haas 09-0241)."],
+  ["To make", "Setup 2: the .020 grooving tool (shop-made)."],
 ]
 
 [cad]
@@ -146,7 +148,7 @@ ref = "centre-drills-carbide-60"
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "die"
@@ -162,7 +164,7 @@ ref = "die-stock-13-16"
 id = "groove"
 name = "Grooving tool, .020 wide"
 ref = "grooving-tool-020"
-status = "to_order"
+status = "to_make"
 
 [[tools]]
 id = "file"

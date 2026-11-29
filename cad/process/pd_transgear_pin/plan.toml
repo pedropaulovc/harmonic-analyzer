@@ -97,7 +97,9 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "One pin, fitted to the reamed MHA-PD-18 arm and to MHA-PD-10, MHA-PD-24 and MHA-PD-25: make and ream them first."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2, 3 and 4 wait for them."],
+  ["To buy", "Setup 1: the .126 and .127 pin gauges and the sharp-nose HSS tool (LMS 1965); Setups 1–4: the AR's TCMT-21.51 HFP inserts."],
+  ["Bought, not received", "Setup 2: the .1260 reamer; Setups 3 and 4: the radius gauges (Haas 09-0241)."],
+  ["To make", "Setup 1: the .020 grooving tool (shop-made)."],
 ]
 
 [cad]
@@ -205,7 +207,7 @@ head_turn_end_z_mm = -58.166
 
 [[tools]]
 id = "pins"
-name = "Pin gauge set, the .127 pin"
+name = "Pin gauge set, the .126 and .127 pins"
 ref = "pin-gauges"
 status = "to_order"
 
@@ -245,7 +247,7 @@ status = "to_order"
 id = "groove"
 name = "Grooving tool, .020 wide"
 ref = "grooving-tool-020"
-status = "to_order"
+status = "to_make"
 
 [[tools]]
 id = "blade"
@@ -261,7 +263,7 @@ ref = "jig-files"
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "drill-31"
@@ -272,7 +274,7 @@ ref = "drill-31"
 id = "reamer"
 name = ".1260 chucking reamer"
 ref = "reamer-1260"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "hacksaw"

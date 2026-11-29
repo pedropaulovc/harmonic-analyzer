@@ -64,7 +64,7 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: grip it over a brass shim wrap (lathe) and never cut it."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4 and 5 wait for them."],
+  ["To buy", "Setups 2–5: the AR's TCMT-21.51 HFP inserts; Setups 3–5: the ball turner (LMS 2569)."],
 ]
 
 [cad]
@@ -159,8 +159,8 @@ status = "to_order"
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each .06 dome"
 status = "to_order"
+description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each .06 dome"
 
 [[tools]]
 id = "file"
