@@ -26,7 +26,7 @@
   <!-- First pass: X -.50, fed +Y, out over the fixed jaw. -->
   <circle class="cutter" cx="340" cy="130" r="20"/>
   <line class="arrow" x1="340" y1="106" x2="340" y2="64"/>
-  <text class="label" x="20" y="232">Three passes along Y at X −.50, 0 and +.50: +Y, −Y, +Y, each from in front of the blank to behind it,</text>
+  <text class="label" x="20" y="232">Three passes along Y at X −.5000, 0 and +.5000: +Y, −Y, +Y, each from in front of the blank to behind it,</text>
   <text class="label" x="20" y="248">over both jaw tops. X0 the blank's middle, Y0 its front face, Z0 its top.</text>
   <text class="label" x="20" y="276">Section across the jaws at the slot (from the right end; the front at the left)</text>
   <!-- Jaws (broken). -->
@@ -45,7 +45,7 @@
   <path class="cutter" d="M430 338.8L430 288L425.83 291L421.67 288L417.5 291L413.33 288L409.17 291L405 288L400.83 291L396.67 288L392.5 291L388.33 288L384.17 291L380 288L375.83 291L371.67 288L367.5 291L363.33 288L359.17 291L355 288L350.83 291L346.67 288L342.5 291L338.33 288L334.17 291L330 288L330 338.8A50 12 0 0 0 430 338.8Z"/>
   <line class="arrow" x1="440" y1="300" x2="476" y2="300"/>
   <text class="label" x="486" y="296">1/2 in HSS end mill, to scale (drawn short),</text>
-  <text class="label" x="486" y="312">rough level Z −{{process.saddle_rough_mm:.3f}}, fed +Y</text>
+  <text class="label" x="486" y="312">rough level Z −{{process.saddle_rough_mm:in.4dot}}, fed +Y</text>
   <line class="datum" x1="236" y1="330" x2="280" y2="330"/>
   <text class="datum-label" x="20" y="334">Z0: the blank's top</text>
   <text class="label" x="20" y="358">floor {{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}} below it</text>
