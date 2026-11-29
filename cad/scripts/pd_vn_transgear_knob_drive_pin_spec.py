@@ -33,17 +33,20 @@ if abs(DIA - DRIVE_PIN_DIA) > 1e-12:
 
 # No floor sets the depth in a through hole: the fitter presses each pin in
 # from the seat face onto a stop that leaves it DRIVE_PIN_PROUD out, within
-# PROUD_RANGE (MHA-PD-00's collar-pins-pressed step prints it):
-# .091-.098, the inch limits inside DRIVE_PIN_PROUD +/-.004.  The stop sets
-# the tip, so the dowel's length grade moves only the pressed end, inside the
-# collar (pd_transgear_drive_collar_spec checks it).
-PROUD_SET_TOL = 0.1016  # .004
-PROUD_RANGE = (2.3114, 2.4892)  # .091 .. .098
-if not (
-    DRIVE_PIN_PROUD - PROUD_SET_TOL <= PROUD_RANGE[0] < DRIVE_PIN_PROUD
-    < PROUD_RANGE[1] <= DRIVE_PIN_PROUD + PROUD_SET_TOL
-):
-    raise AssertionError("the printed proud range leaves the seat's set band")
+# PROUD_RANGE (MHA-PD-00's collar-pins-pressed step prints it): the printed
+# .094 at the title block's .XXX +/-.005, .089-.099.  Delegated ruling
+# (coordinator) 2026-11-29, no precedent, rule 4 default; no engagement
+# floor on record; owner review #2144 (machinist review of a9e7b6ebbb: the
+# former .091-.098 was tighter than the title block with no mate earning
+# it).  The tip-inset check below still
+# holds at .099 against the thinnest wheel.  The stop sets the tip, so the
+# dowel's length grade moves only the pressed end, inside the collar
+# (pd_transgear_drive_collar_spec checks it).
+PROUD_PRINTED = 2.3876  # .094, DRIVE_PIN_PROUD on the .001 grid
+PROUD_TOLERANCE = 0.127  # .005
+PROUD_RANGE = (PROUD_PRINTED - PROUD_TOLERANCE, PROUD_PRINTED + PROUD_TOLERANCE)
+if not PROUD_RANGE[0] < DRIVE_PIN_PROUD < PROUD_RANGE[1]:
+    raise AssertionError("the model's proud leaves the printed band")
 # The nominal pin's pressed end stands this far behind the seat face, inside
 # the MHA-PD-22 collar's through hole: the press fit's engaged length.
 PRESS_DEPTH = LENGTH - DRIVE_PIN_PROUD  # 2.3625
@@ -51,9 +54,9 @@ PRESS_DEPTH = LENGTH - DRIVE_PIN_PROUD  # 2.3625
 # The thumbnut's Ø14 neck clamps the T24 on its front face and covers the
 # inner half of each pin hole, so a tip standing past that face would take
 # the clamp off the wheel.  The highest-set pin stays inside the THINNEST
-# wheel by at least one more set tolerance.
+# wheel by at least .004.
 THINNEST_PLATE = PLATE + min(PLATE_BAND)  # 2.7
-TIP_INSET_MIN = PROUD_SET_TOL
+TIP_INSET_MIN = 0.1016  # .004
 
 
 def checked_tip_inset(proud_max: float, plate_min: float) -> float:
@@ -68,7 +71,7 @@ def checked_tip_inset(proud_max: float, plate_min: float) -> float:
     return inset
 
 
-TIP_INSET_WORST = checked_tip_inset(max(PROUD_RANGE), THINNEST_PLATE)  # 0.20
+TIP_INSET_WORST = checked_tip_inset(max(PROUD_RANGE), THINNEST_PLATE)  # 0.185
 
 # Inspected McMaster engineering drawing, 2026-10-19. Exact 3/16 length
 # remains .1875 in; supplier presentation is .188 at three decimal places.
