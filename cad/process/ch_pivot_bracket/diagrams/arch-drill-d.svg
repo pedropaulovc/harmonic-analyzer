@@ -12,7 +12,7 @@
   <text class="datum-label" x="434" y="83">X0 the seat; Y0 W</text>
   <circle class="cutter" cx="286.6" cy="115.58" r="14.06"/>
   <text class="label" x="500" y="118">the D drill (.246) in the bore,</text>
-  <text class="label" x="500" y="134">X −25.200 from the seat</text>
+  <text class="label" x="500" y="134">X −.9921 from the seat</text>
   <rect class="fixture-support" x="203.67" y="353" width="226.33" height="3"/>
   <path class="hidden" d="M203.67 322.2H430"/>
   <line class="hidden" x1="203.67" y1="303.85" x2="430" y2="303.85"/>
@@ -22,7 +22,7 @@
   <line class="centre-line" x1="286.6" y1="222.28" x2="286.6" y2="362"/>
   <line class="arrow" x1="256.6" y1="226.77" x2="256.6" y2="258.27"/>
   <circle class="datum" cx="400" cy="353" r="3.5"/>
-  <text class="label" x="20" y="216">Section along the bore's centre line (Y −8.128):</text>
+  <text class="label" x="20" y="216">Section along the bore's centre line (Y −.3200):</text>
   <text class="datum-label" x="410" y="369">Z0 the stacks' top</text>
   <text class="label" x="434" y="307.85">outboard face's plane (Setup 6)</text>
   <text class="label" x="434" y="336.2">jaw tops: the jaws grip waste only</text>

@@ -24,7 +24,7 @@
   <circle class="leader-dot" cx="86.65" cy="283.1" r="2"/>
   <path class="part-kept" d="M334.3 209.9L334.3 248A247.65 247.65 0 0 0 581.95 495.65L740 495.65L737 491.84L740 488.03L737 484.22L740 480.41L737 476.6L740 472.79L737 468.98L740 465.17L737 461.36L740 457.55L581.95 457.55A209.55 209.55 0 0 1 372.4 248L372.4 209.9Z"/>
   <rect class="part-removed" x="334.3" y="57.5" width="38.1" height="152.4"/>
-  <text class="label" x="384.4" y="77.5">tail, {{process.tube_tail_mm:ind}} in, off</text>
+  <text class="label" x="384.4" y="77.5">tail, {{process.tube_tail_mm:in.1f}} in, off</text>
   <line class="datum" x1="320.3" y1="209.9" x2="386.4" y2="209.9"/>
   <text class="datum-label" x="442.4" y="231.9">the scribed line, {{process.arm_line_mm:in.3f}} in above the</text>
   <text class="datum-label" x="442.4" y="247.9">leg's outer side; the jaw tops just below</text>

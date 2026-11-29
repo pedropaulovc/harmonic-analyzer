@@ -32,7 +32,7 @@
   <circle class="leader-dot" cx="130.81" cy="70" r="2"/>
   <line class="leader" x1="140" y1="236" x2="124.81" y2="206.06"/>
   <circle class="leader-dot" cx="124.81" cy="206.06" r="2"/>
-  <text class="label" x="30" y="250">point Z{{process.cross_drill_tip_mm:.3f}} mm, the hole</text>
+  <text class="label" x="30" y="250">point Z{{process.cross_drill_tip_mm:in.4dot}}, the hole</text>
   <text class="label" x="30" y="266">{{cad.cross_hole_station_in:.3dot}} from F</text>
   <text class="label" x="30" y="330">jaws' left face {{process.jaw_left_from_f_mm:in.2f}} from F, on the outboard journal;</text>
   <text class="label" x="30" y="346">1 in parallel on edge under the journals, its left end</text>

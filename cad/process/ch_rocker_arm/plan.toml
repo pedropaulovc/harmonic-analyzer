@@ -499,7 +499,7 @@ instruction = "The edge finder at 969 (a spindle stop), its tip .03 above the st
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). T1, spindle off, just dragging on the .200 gauge block laid on the strap over the left block, about X −25 (−1 in): G10 L20 P1 Z5.080."
+instruction = "Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). T1, spindle off, just dragging on the .200 gauge block laid on the strap over the left block, about 1 in left of X0: G10 L20 P1 Z.2000."
 feed = "hand"
 
 [[setups.operations]]
@@ -543,7 +543,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
 datum = "Program ch-rocker-arm-02-second-end-holes. G54 per arm: X0 Y0 the hub's axis, +X toward the tip block, the top edge trammed along X; Z0 the strap's top face (T1 on the .200 gauge block)."
-diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −3.94 and +3.94." }
+diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −3.9402 and +3.9402." }
 envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_supply_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.bore_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-6.35, 6.35], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
@@ -554,14 +554,14 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Tram the arm: edge finder on the strap's back (concave) edge from the back at X −100.08 (−3.94 in), then at X +100.08; read Y at each touch." },
-  { kind = "check", text = "The two readings within 0.05 (.002 in) of each other." },
+  { kind = "action", text = "Tram the arm: edge finder on the strap's back (concave) edge from the back at X −3.9402, then at X +3.9402; read Y at each touch." },
+  { kind = "check", text = "The two readings within .002 of each other." },
   { kind = "stop", text = "Not: tap the high end round about the hub, X0 Y0 again on the hub and read both again." },
 ]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Clamp both clamps snug. The strap's right tip lies on the tip block, no light under it. Then the edge finder on the hub's top end again and X0 Y0 set again, as in Setup 3: this X0 Y0 places the F bore. Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet); T1 on the .200 block over the left block: G10 L20 P1 Z5.080."
+instruction = "Clamp both clamps snug. The strap's right tip lies on the tip block, no light under it. Then the edge finder on the hub's top end again and X0 Y0 set again, as in Setup 3: this X0 Y0 places the F bore. Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet); T1 on the .200 block over the left block: G10 L20 P1 Z.2000."
 feed = "hand"
 
 [[setups.operations]]
@@ -623,8 +623,8 @@ milling_cuts = [
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: take out the #47 and put the .200 edge finder in, at 969. Run it down into the F bore, below the hub's top end; touch the bore's wall at +X and −X, then +Y and −Y, and read the G54 DRO (mm) at each touch." },
-  { kind = "check", text = "The bore's offset from X0 Y0, √(dX² + dY²) with dX and dY the means of each pair, {{process.bore_offset_max_mm:.2f}} or less: the hub's Ø.40 within its Ø.004 position to the bore (A). The bore's Ø (each pair's span plus {{process.edge_finder_dia_mm:.2f}}) {{process.bore_dro_min_mm:.3f}}–{{process.bore_dro_max_mm:.3f}} mm." },
+  { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: take out the #47 and put the .200 edge finder in, at 969. Run it down into the F bore, below the hub's top end; touch the bore's wall at +X and −X, then +Y and −Y, and read the G54 DRO at each touch." },
+  { kind = "check", text = "The bore's offset from X0 Y0, √(dX² + dY²) with dX and dY the means of each pair, {{process.bore_offset_max_mm:in.4dot}} or less: the hub's Ø.40 within its Ø.004 position to the bore (A). The bore's Ø (each pair's span plus {{process.edge_finder_dia_mm:in.3dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again; still out, tell the owner." },
 ]
 feed = "hand"

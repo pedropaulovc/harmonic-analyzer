@@ -35,7 +35,7 @@
   <circle class="hidden" cx="667.7" cy="214.6" r="3.6"/>
   <circle class="cutter" cx="457.72" cy="245.69" r="12.5"/>
   <line class="arrow" x1="473.72" y1="245.69" x2="527.72" y2="245.69"/>
-  <text class="label-halo" x="475.72" y="275.69">1/2 in end mill, pd-platen-04-platen's pass Y-63.849, +X</text>
+  <text class="label-halo" x="475.72" y="275.69">1/2 in end mill, pd-platen-04-platen's pass Y-2.5137, +X</text>
   <rect class="clamp" x="-53.5" y="190.54" width="137.5" height="26"/>
   <rect class="clamp" x="826.5" y="190.54" width="137.5" height="26"/>
   <rect class="clamp" x="-53.5" y="288.96" width="137.5" height="26"/>
@@ -57,7 +57,7 @@
   <circle class="leader-dot" cx="355.25" cy="218.6" r="2"/>
   <text class="label" x="364" y="364">guide holes B1–B10, counterbored from P (dashed: later)</text>
   <text class="label" x="20" y="424">Hatched: the blank's margin, all to chips with the edges. Back of the table at the top: the drawing's bottom edge is at the back.</text>
-  <text class="title" x="20" y="460">Section across the bar at X136, seen from the left end (1 in = 50 px): back on the left</text>
+  <text class="title" x="20" y="460">Section across the bar at X5.3543, seen from the left end (1 in = 50 px): back on the left</text>
   <line class="fixture-table" x1="150" y1="720" x2="600" y2="720"/>
   <rect class="fixture-support" x="275" y="670" width="150" height="50"/>
   <rect class="fixture-support" x="440" y="670" width="20" height="50"/>

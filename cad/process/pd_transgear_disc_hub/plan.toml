@@ -404,7 +404,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_body_dia_band_mm}}
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Flange or hub body over its band in Op 20 or Op 30: another finish pass, mike again; the step short: face on to Z-{{cad.hub_body_length_mm:in.3dot}}. A diameter under its band, or the step past Z-.303: part the turned length off as scrap and start again at Op 10."
+instruction = "Flange or hub body over its band in Op 20 or Op 30: another finish pass, mike again; the step short: face on to Z-{{cad.hub_body_length_mm:in.3dot}}. A diameter under its band, or the step past Z-.3030: part the turned length off as scrap and start again at Op 10."
 feed = "hand"
 
 [[setups.operations]]
@@ -596,8 +596,8 @@ instruction_detailed = "Spindle stopped, the DTI in the collet, its ball in the 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the flange's rear face, the centre drill's point on a .002 feeler leaf at X0 Y10.0, clear of the spigot and the holes."
-instruction_detailed = "Console M6 T1 (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck. MDI G0 X0 Y10.0. Spindle stopped, its point just dragging a .002 leaf on the flange's rear face: G10 L20 P1 Z0.051."
+instruction = "G54 Z0: the flange's rear face, the centre drill's point on a .002 feeler leaf at X0 Y.3937, clear of the spigot and the holes."
+instruction_detailed = "Console M6 T1 (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck. MDI G0 X0 Y.3937. Spindle stopped, its point just dragging a .002 leaf on the flange's rear face: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -628,7 +628,7 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.flange_hole_1_dia_band_
 
 [[setups.operations]]
 instruction = "A hole the .067 pin does not enter in Op 260: run the #51 through that hole again. The .071 pin entering one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
-instruction_detailed = "A hole the .067 pin does not enter in Op 260: the #51 still in the chuck, set 2800, M3; MDI G0 Z10, then G0 to that hole's X Y (X{{cad.flange_hole_1_x_mm:.3f}} Y0.000; X{{cad.flange_hole_2_x_mm:.3f}} Y{{cad.flange_hole_2_y_mm:.3f}}; X{{cad.flange_hole_3_x_mm:.3f}} Y{{cad.flange_hole_3_y_mm:.3f}}), G0 Z1.0, G1 Z{{process.flange_drill_tip_mm:.3f}} F71, G0 Z10, M5; gauge again. The .071 pin entering one: scrapped; make another from Setup 1 with a new #51."
+instruction_detailed = "A hole the .067 pin does not enter in Op 260: the #51 still in the chuck, set 2800, M3; MDI G0 Z.3937, then G0 to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), G0 Z.0394, G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8, G0 Z.3937, M5; gauge again. The .071 pin entering one: scrapped; make another from Setup 1 with a new #51."
 feed = "hand"
 
 [[setups]]
@@ -638,7 +638,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Before clamping, mike the hub body .15 from the hub front face (where the hole goes) and write it on this sheet as D. A 1 in parallel, 1/8 thick, against the fixed jaw only. The hub lying across the jaws, gripped end to end: the hub front face flat on the fixed jaw, the spigot's end on the moving jaw, the body's underside on the parallel, centred along the jaws. Wipe both jaws and both ends clean first; close the vise firmly by hand, no hammer, tapping the body down onto the parallel as it closes. The flange's top then stands {{process.pin_flange_top_mm:in.3dot}} above the hub's axis, the jaw tops {{process.pin_jaw_top_mm:in.3dot}}."
-datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:.3f}} Y−{{cad.pin_ream_station_mm:.3f}} mm (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 280–300."
+datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:in.4dot}} Y−{{cad.pin_ream_station_mm:in.4dot}} (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 280–300."
 diagram = { file = "diagrams/chord.svg", alt = "The hub lying in the vise, gripped end to end between the jaws, its body on a parallel against the fixed jaw; the chord hole drilled down through the body .174 off its axis, .15 from the hub front face, the ream stopping .160 below the axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_dia_mm}}", parallel_height_mm = "{{process.pin_parallel_height_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -646,17 +646,17 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.flange_dia_mm}}"], s
 
 [[setups.operations]]
 instruction = "G54 Y0: the fixed jaw's face, the edge finder from the hub's side."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face about 1 in left of the flange, its tip's centre about .20 below the jaw top, brought to it from −Y: G10 L20 P1 Y-2.540."
+instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face about 1 in left of the flange, its tip's centre about .20 below the jaw top, brought to it from −Y: G10 L20 P1 Y-.1000."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0: the hub's axis, midway between the body's left and right sides at Y−3.810, touched at one height."
-instruction_detailed = "Edge finder (900 rpm, its tip over .28 long) at Y-3.810, its shank about .02 above the flange's top; note the DRO Z. Touch the LEFT side from the left: G10 L20 P1 X0. Raise Z clear of the flange, cross over, lower to the noted Z and touch the RIGHT side from the right: G10 L20 P1 X(half the DRO X reading)."
+instruction = "G54 X0: the hub's axis, midway between the body's left and right sides at Y−.1500, touched at one height."
+instruction_detailed = "Edge finder (900 rpm, its tip over .28 long) at Y-.1500, its shank about .02 above the flange's top; note the DRO Z. Touch the LEFT side from the left: G10 L20 P1 X0. Raise Z clear of the flange, cross over, lower to the noted Z and touch the RIGHT side from the right: G10 L20 P1 X(half the DRO X reading)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the hub's axis, the 1/16 end mill ({{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out of the 1/8 in collet; seat its .800 plastic stop ring on the collet face if fitted, and sight the tip's end gash to centre before loading) on a .002 feeler leaf on the body's top line at X0 Y−3.810, set to half D plus the leaf."
-instruction_detailed = "Sight the 1/16 end mill's tip to confirm its end-cutting gash reaches centre, then console M6 T3 (1/16 end mill in the 1/8 in collet, {{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out; if its .800 plastic stop ring is fitted, seat the ring on the collet face). MDI G0 X0 Y-3.810. Spindle stopped, its tip just dragging a .002 leaf on the body's top line: G10 L20 P1 Z(D, the miked diameter from Holding, in mm, halved, + 0.051). Example only: D = .5400 gives Z6.909."
+instruction = "G54 Z0: the hub's axis, the 1/16 end mill ({{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out of the 1/8 in collet; seat its .800 plastic stop ring on the collet face if fitted, and sight the tip's end gash to centre before loading) on a .002 feeler leaf on the body's top line at X0 Y−.1500, set to half D plus the leaf."
+instruction_detailed = "Sight the 1/16 end mill's tip to confirm its end-cutting gash reaches centre, then console M6 T3 (1/16 end mill in the 1/8 in collet, {{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out; if its .800 plastic stop ring is fitted, seat the ring on the collet face). MDI G0 X0 Y-.1500. Spindle stopped, its tip just dragging a .002 leaf on the body's top line: G10 L20 P1 Z(D, the miked diameter from Holding, halved, + .0020). Example only: D = .5400 gives Z.2720."
 feed = "hand"
 
 [[setups.operations]]
@@ -664,7 +664,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-disc-hub-02-pin-hole (M6 T3, 1/16 end mill in the 1/8 in collet, its reach at least {{process.endmill_reach_min_in:.2dot}}: Kyocera 1800.0625.200's flutes run .200; set 2800): plunge a flat at the hole in {{process.pin_flat_peck_mm:.1f}} mm pecks to Z{{process.pin_flat_bottom_mm:.3f}}, so the #56 starts square on the sloping O.D."
+instruction = "Run pd-transgear-disc-hub-02-pin-hole (M6 T3, 1/16 end mill in the 1/8 in collet, its reach at least {{process.endmill_reach_min_in:.2dot}}: Kyocera 1800.0625.200's flutes run .200; set 2800): plunge a flat at the hole in {{process.pin_flat_peck_mm:in.3dot}} pecks to Z{{process.pin_flat_bottom_mm:in.4dot}}, so the #56 starts square on the sloping O.D."
 settings = "pd-hub-plunge-1-16-c360"
 milling_cuts = [
   { name = "pin flat", kind = "plunge", phase = "rough", cutter_dia_mm = 1.5875, flutes = 4, rpm = 2800, feed_mm_min = "{{process.plunge_feed_per_min_mm}}", stations_mm = ["{{cad.pin_ream_chord_mm}}"] },
@@ -675,7 +675,7 @@ speed_kind = "spindle"
 tool = "drill-56"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, M6 T4 (#56, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck): the knockout through the body, its point to Z{{process.knockout_tip_mm:.3f}} (the full diameter out of the underside, the point above the parallel), {{process.peck_56_mm:.1f}} mm pecks with full retract; set 2800."
+instruction = "Same file, M6 T4 (#56, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck): the knockout through the body, its point to Z{{process.knockout_tip_mm:in.4dot}} (the full diameter out of the underside, the point above the parallel), {{process.peck_56_mm:in.3dot}} pecks with full retract; set 2800."
 settings = "pd-hub-drill-56-c360"
 hole_depth_mm = 10.6
 peck = { step_mm = 1.0, retract = "full" }
@@ -688,7 +688,7 @@ speed_kind = "spindle"
 tool = "drill-53"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, M6 T5 (#53, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck): open the hole to the stop, the full diameter to Z{{process.ream_tip_mm:.3f}} (the point to Z{{process.pilot_tip_mm:.3f}}), {{process.peck_53_mm:.1f}} mm pecks with full retract; set 2800. It breaks into the bore, as drawn. The file ends with the spindle stopped."
+instruction = "Same file, M6 T5 (#53, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck): open the hole to the stop, the full diameter to Z{{process.ream_tip_mm:in.4dot}} (the point to Z{{process.pilot_tip_mm:in.4dot}}), {{process.peck_53_mm:in.3dot}} pecks with full retract; set 2800. It breaks into the bore, as drawn. The file ends with the spindle stopped."
 settings = "pd-collar-drill-53-c360"
 hole_depth_mm = 8.7737
 peck = { step_mm = 1.2, retract = "full" }
@@ -701,7 +701,7 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_ream_dia_band_mm}}" }
-instruction = "Run pd-transgear-disc-hub-03-pin-ream (M6 T6, the .0615 reamer, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck; set 1400): ream to the stop, the reamer's end to Z{{process.ream_tip_mm:.3f}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
+instruction = "Run pd-transgear-disc-hub-03-pin-ream (M6 T6, the .0615 reamer, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck; set 1400): ream to the stop, the reamer's end to Z{{process.ream_tip_mm:in.4dot}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
 settings = "pd-collar-ream-0615-c360"
 inspection = "The ream is accepted by its mate: the MHA-PD-VN-69 dowel, offered to the mouth by hand, does not enter the ream past the flat's floor (it may start into the flat). The .061 pin enters to the stop; refused: Op 380 first."
 gauge_checks = "other"
@@ -710,14 +710,14 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The stop: mike the .061 pin's length as P (in mm). Drop it into the ream to the stop. Jog the reamer's end (spindle stopped) down onto a .002 leaf on the pin's top end; the DRO Z, less 0.051 and less P, is the stop S (a negative Z, mm)."
-inspection = "Stop {{cad.pin_ream_stop_min_in:.3dot}}–{{cad.pin_ream_stop_max_in:.3dot}} below the axis: S from Z{{process.stop_shallow_mm:.3f}} to Z{{process.stop_deep_mm:.3f}}."
+instruction = "The stop: mike the .061 pin's length as P. Drop it into the ream to the stop. Jog the reamer's end (spindle stopped) down onto a .002 leaf on the pin's top end; the DRO Z, less .0020 and less P, is the stop S (a negative Z)."
+inspection = "Stop {{cad.pin_ream_stop_min_in:.3dot}}–{{cad.pin_ream_stop_max_in:.3dot}} below the axis: S from Z{{process.stop_shallow_mm:in.4dot}} to Z{{process.stop_deep_mm:in.4dot}}."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:.3f}}, rerun pd-transgear-disc-hub-03-pin-ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
-instruction_detailed = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350: spindle stopped, lift the pin out of the ream. Send $# and note the G54 line's Z as N. G10 L2 P1 Z(N − (S + {{cad.pin_ream_stop_mm:.3f}})). Run pd-transgear-disc-hub-03-pin-ream. G10 L2 P1 Z(N). Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:.3f}}: scrapped, not reworked; make another from Setup 1."
+instruction = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:in.4dot}}, rerun pd-transgear-disc-hub-03-pin-ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
+instruction_detailed = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350: spindle stopped, lift the pin out of the ream. With the axes stopped, G10 L20 P1 Z(the DRO Z + (S + {{cad.pin_ream_stop_mm:in.4dot}})) lowers Z0 by the shortfall. Run pd-transgear-disc-hub-03-pin-ream. The axes stopped again, G10 L20 P1 Z(the DRO Z − (S + {{cad.pin_ream_stop_mm:in.4dot}})) raises Z0 back by it. Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:in.4dot}}: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

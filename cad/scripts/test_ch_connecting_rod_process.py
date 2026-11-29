@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import _shop_equipment
 import cam_nc
@@ -42,7 +43,7 @@ def ctx() -> dict:
 
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
-    section its lines, the feeds in mm/min, after an M6 block (M5, the
+    section its lines, the feeds in in/min, after an M6 block (M5, the
     operator's %msg, M6) where the tool changes or the program loads its
     first tool; a manual section (the saw's witness-line stop) is its own
     lines, and the section after it restarts the spindle on its M3."""
@@ -54,7 +55,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         keys = [group[0] if isinstance(group, tuple) else group for group in groups]
@@ -86,7 +87,7 @@ def _post(ctx: dict, out: Path) -> None:
             ]
             previous = number
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

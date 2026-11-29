@@ -25,8 +25,8 @@ again on the milled left end and pd-feed-rack-02-right mills the right end to th
 strip about 0.47 mm: prechips' milling_deflection refuses it.) Then the
 strip is re-gripped twice more and each tap's tooth is measured from an
 end with a rod in the space beside it and the edge finder (no program).
-Setup 3, teeth down: each hole is zeroed in X on its own tooth (``G10 L2
-P1 X`` from the end the tooth was measured from, as the plan's table
+Setup 3, teeth down: each hole is zeroed in X on its own tooth (``G10 L20
+P1 X`` over the tooth, E + t from the left end, as the plan's table
 writes it), so pd-feed-rack-03-spot (spot) and pd-feed-rack-04-drill (drill) are one-hole files at X0 Y0,
 each run once per hole, all spots then all drills from the same zeros in
 one clamping. pd-feed-rack-05-tap loads the tap guide once, at hole 1; the guide reaches
@@ -891,11 +891,11 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 
 # The as-machined report (``cad/scripts/_as_machined.py``) cannot take this
 # part: pd-feed-rack-03-spot and pd-feed-rack-04-drill are one-hole files at X0 Y0, each run four times with
-# X0 moved onto a tooth measured in Setup 2 (G10 L2 P1 X), and the report
+# X0 moved onto a tooth measured in Setup 2 (G10 L20 P1 X), and the report
 # runs each file once in one frame.
 AS_MACHINED_NOT_COVERED = (
     "pd-feed-rack-03-spot and pd-feed-rack-04-drill are one-hole files at X0 Y0, each run once per"
-    " hole with X0 moved by hand onto a tooth measured in Setup 2 (G10 L2 P1"
+    " hole with X0 moved by hand onto a tooth measured in Setup 2 (G10 L20 P1"
     " X), and pd-feed-rack-05-tap's guide reaches holes 2-4 by MDI; the report runs each"
     " file once in one frame, and where the teeth fall on a sawn piece is"
     " known only at the machine"

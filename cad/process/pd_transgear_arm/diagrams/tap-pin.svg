@@ -18,7 +18,7 @@
   <line class="leader" x1="338.55" y1="343.15" x2="415.71" y2="327.15"/>
   <circle class="leader-dot" cx="415.71" cy="327.15" r="2"/>
   <text class="label-halo" x="198.55" y="262.57" text-anchor="middle">6061 sub-plate</text>
-  <text class="title" x="20" y="44">section at the pin station (X86.815), from the RIGHT end (4.5 px/mm)</text>
+  <text class="title" x="20" y="44">section at the pin station (X3.4179), from the RIGHT end (4.5 px/mm)</text>
   <path class="cutter" d="M264.95 285.61L264.95 150L252.15 150L252.15 285.61A6.4 1.54 0 0 0 264.95 285.61Z"/>
   <rect class="cutter" x="168.55" y="138" width="180" height="12"/>
   <rect class="cutter" x="246.55" y="134" width="24" height="20"/>

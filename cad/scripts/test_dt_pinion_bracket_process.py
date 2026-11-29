@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -42,7 +43,7 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in mm/min."""
+    feeds in in/min."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -51,7 +52,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         for group in groups:
@@ -71,7 +72,7 @@ def _post(ctx: dict, out: Path) -> None:
                 ),
             ]
         text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

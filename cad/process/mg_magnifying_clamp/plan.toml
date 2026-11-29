@@ -241,12 +241,12 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_ma
 
 [[setups.operations]]
 instruction = "G54 X0 midway between the two corners; Y0 the hex axis, half the miked across flats from the fixed jaw."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face beside the blank: G10 L20 P1 Y(half your across-flats reading in mm − 2.540); for .500, Y3.810. On the LEFT corner from the left: G10 L20 P1 X0. On the RIGHT corner from the right: G10 L20 P1 X(half the DRO X reading)."
+instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face beside the blank: G10 L20 P1 Y(half your across-flats reading − .1000); for .500, Y.1500. On the LEFT corner from the left: G10 L20 P1 X0. On the RIGHT corner from the right: G10 L20 P1 X(half the DRO X reading)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the faced bottom end, the sawn top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, at least 1.00 in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z0.559 (the {{process.bottom_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, at least 1.00 in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z.0220 (the {{process.bottom_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -262,7 +262,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "A sawn patch left on the end: abort the file, set G54 Z0 .020 below the end as it now stands and run mg-magnifying-clamp-01-bottom again."
-instruction_detailed = "A sawn patch left on the end: abort the file. Console M6 T1, its tip on the .002 leaf on the faced end: G10 L20 P1 Z0.559. Run mg-magnifying-clamp-01-bottom again."
+instruction_detailed = "A sawn patch left on the end: abort the file. Console M6 T1, its tip on the .002 leaf on the faced end: G10 L20 P1 Z.0220. Run mg-magnifying-clamp-01-bottom again."
 feed = "hand"
 
 [[setups.operations]]
@@ -306,8 +306,8 @@ instruction = "Run mg-magnifying-clamp-02-rod-tap: M6 T5, the tap guide in the 1
 diagram = { file = "diagrams/bottom-tap.svg", alt = "The clamp upright in the vise, bottom end up; the 4-40 tap in the T-handle wrench in the rod hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]
-instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on the faced end beside the hole and the tap guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G0 X3.810 (over the faced end beside the hole), then send G20: the DRO reads inches. Stand the 4-40 plug tap, in its T-handle wrench, on its point on the faced end; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI G0 X0 Y0."
+instruction = "Tap depth reference: the DRO's work Z with the tap's point standing on the faced end beside the hole and the tap guide's point pushed fully home in the wrench."
+instruction_detailed = "MDI G0 X.1500 (over the faced end beside the hole). Stand the 4-40 plug tap, in its T-handle wrench, on its point on the faced end; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI G0 X0 Y0."
 feed = "hand"
 
 [[setups.operations]]
@@ -320,7 +320,7 @@ instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Jog Z up clear, send G21, back the tap out by hand and blow the hole out."
+instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
 feed = "hand"
 
 [[setups]]
@@ -342,12 +342,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the faced bottom end; Y0 the hex axis, half the miked across flats from the fixed jaw."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face: G10 L20 P1 Y(half your across-flats reading in mm − 2.540); for .500, Y3.810. On the clamp's faced bottom end from the left: G10 L20 P1 X-2.540 (minus: the edge finder's centre is left of the end)."
+instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face: G10 L20 P1 Y(half your across-flats reading − .1000); for .500, Y.1500. On the clamp's faced bottom end from the left: G10 L20 P1 X-.1000 (minus: the edge finder's centre is left of the end)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the top corner, touched with the centre drill at the bore's station (the 1/2 in end mill is too wide to go between the jaws)."
-instruction_detailed = "Console M6 T2 (#2 centre drill). MDI G0 X{{cad.bore_height_mm:.3f}} Y0. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T2 (#2 centre drill). MDI G0 X{{cad.bore_height_mm:in.4dot}} Y0. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -355,7 +355,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-03-cross-bore (M6 T2, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.bore_height_mm:.3f}} mm, on the axis."
+instruction = "Run mg-magnifying-clamp-03-cross-bore (M6 T2, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.bore_height_mm:in.4dot}}, on the axis."
 settings = "clamp-spot-brass"
 milling_cuts = [
   { name = "corner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.corner_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
@@ -399,12 +399,12 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top
 
 [[setups.operations]]
 instruction = "Before the clamp goes in, G54 Z0: the parallels' top (the faced bottom end), touched with the 1/2 in end mill on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before the clamp goes in, the parallels in place and the jaws open: console M6 T1 (1/2 in end mill, at least 1.00 in out of the collet). Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z0.051. Raise Z. Not with the clamp in: no tool reaches the parallel beside it before its holder meets the clamp."
+instruction_detailed = "Before the clamp goes in, the parallels in place and the jaws open: console M6 T1 (1/2 in end mill, at least 1.00 in out of the collet). Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z.0020. Raise Z. Not with the clamp in: no tool reaches the parallel beside it before its holder meets the clamp."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The clamp in as Holding says: G54 X0 midway between the two corners, touched above the cross bore (the bore has cut the corners below .93); Y0 the hex axis, half the miked across flats from the fixed jaw."
-instruction_detailed = "The clamp in as Holding says. Edge finder (900 rpm) on the fixed jaw's face: G10 L20 P1 Y(half your across-flats reading in mm − 2.540). The edge finder's tip .10 below the top end, above the bore: on the LEFT corner from the left: G10 L20 P1 X0. On the RIGHT corner from the right: G10 L20 P1 X(half the DRO X reading)."
+instruction_detailed = "The clamp in as Holding says. Edge finder (900 rpm) on the fixed jaw's face: G10 L20 P1 Y(half your across-flats reading − .1000). The edge finder's tip .10 below the top end, above the bore: on the LEFT corner from the left: G10 L20 P1 X0. On the RIGHT corner from the right: G10 L20 P1 X(half the DRO X reading)."
 feed = "hand"
 
 [[setups.operations]]
@@ -422,7 +422,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Length over {{cad.block_height_max_in:.3dot}}: abort, lower G54 Z by the reading less {{cad.block_height_mm:in.3dot}}, run mg-magnifying-clamp-04-top again and re-check. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
-instruction_detailed = "Length over {{cad.block_height_max_in:.3dot}}: abort; send $# and note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.block_height_mm:in.3dot}}) × 25.4): a 1.174 reading is 0.356 less. Run mg-magnifying-clamp-04-top again and check the length again at its M6 T2 stop. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
+instruction_detailed = "Length over {{cad.block_height_max_in:.3dot}}: abort; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.block_height_mm:in.3dot}})) lowers Z0 by the excess: a 1.174 reading lowers it .014. Run mg-magnifying-clamp-04-top again and check the length again at its M6 T2 stop. Under {{cad.block_height_min_in:.3dot}}: the clamp is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -458,8 +458,8 @@ instruction = "Run mg-magnifying-clamp-05-thumb-tap: M6 T5, the tap guide, spind
 diagram = { file = "diagrams/top-tap.svg", alt = "The clamp upright in the vise, top end up; the 4-40 tap in the T-handle wrench in the thumb hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.thumb_tap_reach_min_in:.3dot}}–{{cad.thumb_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]
-instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on the faced top beside the hole and the tap guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G0 X3.810 (over the faced top beside the hole), then send G20. Stand the tap in its wrench on its point on the faced top; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI G0 X0 Y0."
+instruction = "Tap depth reference: the DRO's work Z with the tap's point standing on the faced top beside the hole and the tap guide's point pushed fully home in the wrench."
+instruction_detailed = "MDI G0 X.1500 (over the faced top beside the hole). Stand the tap in its wrench on its point on the faced top; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI G0 X0 Y0."
 feed = "hand"
 
 [[setups.operations]]
@@ -471,7 +471,7 @@ instruction = "Tap by hand under the tap guide as the rod hole, reading the dept
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Jog Z up clear, send G21, back the tap out by hand; blow the hole and the bore out."
+instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the bore out."
 feed = "hand"
 
 [[setups]]

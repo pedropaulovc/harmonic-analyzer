@@ -30,7 +30,7 @@
   <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
   <text class="label" x="440" y="157.05">Arrowed: this pass runs +X, along the rail;</text>
   <text class="label" x="440" y="173.05">the passes zigzag across it, end to end.</text>
-  <text class="label" x="440" y="197.05">1/2 in end mill, the file's pass Y-8.312,</text>
+  <text class="label" x="440" y="197.05">1/2 in end mill, the file's pass Y-.3272,</text>
   <text class="label" x="440" y="213.05">its one level: {{process.underside_skim_mm:in.3dot}} off</text>
   <line class="leader" x1="438" y1="193.05" x2="292.15" y2="206.28"/>
   <circle class="leader-dot" cx="292.15" cy="206.28" r="2"/>

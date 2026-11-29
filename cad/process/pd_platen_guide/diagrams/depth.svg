@@ -32,7 +32,7 @@
   <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
   <text class="label" x="440" y="146.76">Arrowed: this pass runs -X, along the rail;</text>
   <text class="label" x="440" y="162.76">the passes zigzag across it, end to end.</text>
-  <text class="label" x="440" y="186.76">1/2 in end mill, pd-platen-guide-04-depth's pass Y-2.913,</text>
+  <text class="label" x="440" y="186.76">1/2 in end mill, pd-platen-guide-04-depth's pass Y-.1147,</text>
   <text class="label" x="440" y="202.76">its last level, Z{{process.depth_target_mm:in.4dot}}</text>
   <line class="leader" x1="438" y1="182.76" x2="313.75" y2="237.47"/>
   <circle class="leader-dot" cx="313.75" cy="237.47" r="2"/>

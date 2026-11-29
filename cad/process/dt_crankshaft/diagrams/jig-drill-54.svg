@@ -19,7 +19,7 @@
   <text class="label" x="30" y="40">#54 drill {{process.knockout_stickout_in:.2f}} out: through the spigot into the gap,</text>
   <text class="label" x="30" y="56">its tip to Z-{{process.knockout_tip_in:.2dot}}, pecking .02</text>
   <line class="dims" x1="205.6" y1="150" x2="205.6" y2="206"/>
-  <text class="label" x="199.6" y="182" text-anchor="end">{{process.pin_x_mm:.3f}} mm</text>
+  <text class="label" x="199.6" y="182" text-anchor="end">{{process.pin_x_mm:in.4dot}}</text>
   <text class="datum-label" x="396" y="72" text-anchor="end">Z0 + H: the spigot face</text>
   <text class="datum-label" x="199.6" y="142" text-anchor="end">X0 the stub's axis</text>
 </svg>

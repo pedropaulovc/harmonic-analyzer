@@ -20,7 +20,7 @@
   <line class="centre-line" x1="155.52" y1="221.74" x2="155.52" y2="322"/>
   <rect class="hidden" x="359" y="174.27" width="41" height="25.15"/>
   <path class="cutter" d="M93.11 143.54L93.11 64L85.34 61L77.58 64L69.82 61L62.06 64L54.3 61L46.54 64L38.78 61L31.02 64L23.26 64L23.26 143.54A34.92 8.38 0 0 0 93.11 143.54Z"/>
-  <text class="label" x="150" y="70">1/2 in end mill, level 1 (Z 26.924 mm), first pass at the left end:</text>
+  <text class="label" x="150" y="70">1/2 in end mill, level 1 (Z 1.0600), first pass at the left end:</text>
   <text class="label" x="150" y="86">−Y, out of the page (from W toward E, conventional); levels of {{process.step_level_mm:in.3dot}},</text>
   <text class="label" x="150" y="102">passes {{process.step_station_mm:in.3dot}} apart toward the seat, the last with its edge on the foot top</text>
   <line class="leader" x1="146" y1="80" x2="94" y2="110"/>

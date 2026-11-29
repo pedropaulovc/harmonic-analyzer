@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -50,7 +51,7 @@ def _sections(groups: tuple) -> list[tuple[str, ...]]:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section one M6 block (M5, the operator's %msg, M6, M3) and the lines of
-    each of its operations, the feeds in mm/min; a tap stop's lines after its
+    each of its operations, the feeds in in/min; a tap stop's lines after its
     M6, ending with its M30."""
     jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
@@ -60,7 +61,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         sections = _sections(groups)
@@ -91,7 +92,7 @@ def _post(ctx: dict, out: Path) -> None:
                 ]
         if not any(keys[0] in ctx["manual"] for keys in sections):
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

@@ -40,7 +40,7 @@
   <circle class="leader-dot" cx="80" cy="134" r="2"/>
   <text class="label" x="560" y="320">B drill down its own hole and</text>
   <text class="label" x="560" y="336">into the plate, its point</text>
-  <text class="label" x="560" y="352">at Z{{process.pivot_redrill_tip_mm:.3f}} mm</text>
+  <text class="label" x="560" y="352">at Z{{process.pivot_redrill_tip_mm:in.4dot}}</text>
   <line class="leader" x1="556" y1="316" x2="446" y2="344"/>
   <circle class="leader-dot" cx="446" cy="344" r="2"/>
   <text class="label" x="212" y="381.2">the blank, top up (U down)</text>

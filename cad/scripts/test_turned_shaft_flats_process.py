@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -40,7 +41,7 @@ def _context(stem: str, plan: dict | None = None) -> dict:
 
 def _post(stem: str, ctx: dict, out: Path) -> None:
     """The program as the runtime posts it: the grbl preamble, the M6 block
-    (M5, the operator's %msg, M6, M3) and the lines, feeds in mm/min."""
+    (M5, the operator's %msg, M6, M3) and the lines, feeds in in/min."""
     recipe = _cam_programs.load_recipe(stem)
     ((name, _keys),) = recipe.PROGRAMS
     (job,) = ctx["jobs"]
@@ -50,7 +51,7 @@ def _post(stem: str, ctx: dict, out: Path) -> None:
         f"({ctx['comment']})",
         "(Begin preamble)",
         "G17 G90",
-        "G21",
+        "G20",
         "G54",
         "M5",
         f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
@@ -63,7 +64,7 @@ def _post(stem: str, ctx: dict, out: Path) -> None:
             for line in lines
         ]
     text += ["M5", "G17 G90", "M2"]
-    (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+    (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(stem: str, ctx: dict, out: Path) -> list:

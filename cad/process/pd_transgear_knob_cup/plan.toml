@@ -180,7 +180,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the bar end square, about {{process.face_allowance_in:.2dot}} off, the last skim no more than .002 deep at the settings' feed: the front face, the thrust face on MHA-PD-28, Ra 63 (the AR's R0.4 mm nose at that feed leaves about Ra 32), kept as is if MHA-PD-00 step 24 needs no facing. Set DRO Z0 on it."
+instruction = "Face the bar end square, about {{process.face_allowance_in:.2dot}} off, the last skim no more than .002 deep at the settings' feed: the front face, the thrust face on MHA-PD-28, Ra 63 (the AR's R.016 nose at that feed leaves about Ra 32), kept as is if MHA-PD-00 step 24 needs no facing. Set DRO Z0 on it."
 settings = "lathe-ar-c360"
 cut_diameter_mm = 22.225
 

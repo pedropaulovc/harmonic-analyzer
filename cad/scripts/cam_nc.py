@@ -259,7 +259,9 @@ def ream_end_face_clear(
 
 
 def verify(expectations, directory: Path, known: dict[str, str] | None = None) -> list[_gcode.Finding]:
-    """Run every expectation against its posted program or tool section.
+    """Run every expectation against its posted program or tool section, and
+    :func:`_gcode.check_inches` against every file they name: every program
+    runs in inches.
 
     Every ``keep_out`` check runs with the shop's jaw-clearance floor; a
     recipe's own ``clearance`` may raise it, not lower it. A listed file's
@@ -279,6 +281,8 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
             kwargs = {**kwargs, "clearance": own}
             floored.add(f"{program.partition('@')[0]}.nc")
         findings += getattr(_gcode, f"check_{check}")(_program(directory, program, cache), **kwargs)
+    for nc in cache.values():
+        findings += _gcode.check_inches(nc)
     kept: list[_gcode.Finding] = []
     violating: set[str] = set()
     for finding in findings:

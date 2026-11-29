@@ -409,7 +409,7 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). T1, spindle off, just dragging on a .200 gauge block on the plate top: G10 L20 P1 Z5.080. The .200 edge finder at 900 rpm on the end stop's face: G10 L20 P1 X2.540; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: G10 L20 P1 Y-2.540 (its 2.540 mm radius each time)."
+instruction = "Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). T1, spindle off, just dragging on a .200 gauge block on the plate top: G10 L20 P1 Z.2000. The .200 edge finder at 900 rpm on the end stop's face: G10 L20 P1 X.1000; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: G10 L20 P1 Y-.1000 (its .100 radius each time)."
 feed = "hand"
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
@@ -428,7 +428,7 @@ feed = "hand"
 # drawing's high limit on the fence and end stop.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Edge finder out; console M6 T1; on the .200 block: G10 L20 P1 Z-20.320 (Z0 25.4 mm, 1.000 in, high). Run each file single block through its first plunges. Then M6 T1 and G10 L20 P1 Z5.080 on the block again." },
+  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Edge finder out; console M6 T1; on the .200 block: G10 L20 P1 Z-.8000 (Z0 1.000 in high). Run each file single block through its first plunges. Then M6 T1 and G10 L20 P1 Z.2000 on the block again." },
 ]
 feed = "hand"
 
@@ -630,7 +630,7 @@ feed = "hand"
 # blank's own thickness, miked first.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Mic the blank's thickness at both ends and at mid-length beside the hub hole; write the three readings down in mm." },
+  { kind = "action", text = "Mic the blank's thickness at both ends and at mid-length beside the hub hole; write the three readings down." },
   { kind = "action", text = "Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 feed = "hand"
@@ -684,14 +684,14 @@ feed = "hand"
 
 # The stack: the mill's own Z, the way Z0 was set (the .200 gauge block under
 # a stopped cutter). Work Z read there = .200 block + stack + blank, so
-# stack = Z − 5.080 − the blank's reading at that place (mm, the console's).
+# stack = Z − .2000 − the blank's reading at that place (in, the console's).
 [[setups.operations]]
-instruction = "Console M6 T2 (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − 5.080 − the blank's reading there."
+instruction = "Console M6 T2 (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − .2000 − the blank's reading there."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Stack {{process.tape_stack_min_mm:.2f}}–{{process.tape_stack_max_mm:.2f}} mm ({{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}) at all three places, the two ends within 0.05 mm (.002) of each other." },
+  { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} at all three places, the two ends within .002 of each other." },
   { kind = "stop", text = "Outside the band, or the ends further apart: peel the blank off, clean both faces, re-tape and re-bond from the degrease." },
 ]
 feed = "hand"

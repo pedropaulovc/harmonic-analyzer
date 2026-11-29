@@ -276,7 +276,7 @@ written without it):
    most each; nothing a setup's Holding, Datum or op already prints.
 2. Delete every sentence anywhere in the plan (head, Holding, Datum, op
    text, detail, steps, inspection) that says again what a standing row says:
-   - units and G21;
+   - units and G20 (and any "send G20" / "send G21": nothing switches units);
    - speeds and belt;
    - homing once, homing again, and the zero re-check;
    - Feed Hold / Reset, including "(the controller keeps G54...)";

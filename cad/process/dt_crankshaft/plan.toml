@@ -96,7 +96,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to mm radius)."],
+  ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
   ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them."],
@@ -880,7 +880,7 @@ machine = "PM-1127VF-LB lathe / the jig on the AXA No. 4 holder; cutters in the 
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The drive-pin jig (fixtures record; made before this setup): 1 in 1018, 4.75 long, its Ø.750 shank 2.00 long, a 3/8 clearance 1.90 deep from the shank end, a 10-32 set screw on a brass pad 1.25 from the front face; its .4385 bore, 2.95 deep, is reamed here and breaks into the 3/8 hole. Its shank in the AXA No. 4 holder on the tool post, its head toward the headstock, the holder's height collar set with the jig's axis at the spindle's centre height (by the centre in the 3-jaw on the jig face). The holder is not moved again until the shaft's holes are done, except for a new slug or a restart, whose turning needs the post: then the holder comes off, goes back on its height collar, X0 is swept again and the targets are proved again on the new slug before the shaft. The cross slide's gib locked between moves. The gap spacer: the 1/2 in high parallel of the 1/8 in thick set, stood upright beside the journal between the spigot's rear face and the jig face, slid out sideways once the set screw is snug. The shaft in the jig: far end first, the spacer in, the set screw down on the relief (snug, not tight), the spacer then withdrawn: F then sits 3.53 into the jig, in the 3/8 hole. The slug likewise: its centre-drilled journal end first, the spacer behind its spigot, the set screw on its journal (.23 from its end), the journal's end 1.48 into the jig; its stub end, faced in Setup 6, stands out."
-datum = "X0 (cross-slide DRO, set to read mm and radius for this setup) the stub's axis: the DTI in the drill chuck swept round the stub, front and back readings equal. Z (carriage DRO, inches) the spigot's stub-side face (the spigot face): its height H below the stub's end (the slug's stub end faced in Setup 6, the shaft's dome apex) read with the calipers' depth rod and written; each cutter at X0, spindle stopped, its tip touched on the stub's end, DRO Z set to +H, then the carriage backed off .10 before any cross-slide move; the spindle started only at the hole's target. No cutter is touched on the face itself: the holes' stations would swallow its tip. The jig's bore lies on the spindle axis because it is cut in place."
+datum = "X0 (cross-slide DRO, set to read radius for this setup) the stub's axis: the DTI in the drill chuck swept round the stub, front and back readings equal. Z (carriage DRO, inches) the spigot's stub-side face (the spigot face): its height H below the stub's end (the slug's stub end faced in Setup 6, the shaft's dome apex) read with the calipers' depth rod and written; each cutter at X0, spindle stopped, its tip touched on the stub's end, DRO Z set to +H, then the carriage backed off .10 before any cross-slide move; the spindle started only at the hole's target. No cutter is touched on the face itself: the holes' stations would swallow its tip. The jig's bore lies on the spindle axis because it is cut in place."
 diagram = { file = "diagrams/jig.svg", alt = "Plan from above, 3 px/mm: the jig on the tool post in the AXA No. 4 holder, its head toward the headstock; the 27/64 drill in the 3-jaw, the jig fed onto it with the carriage to {{process.jig_ream_depth_in:.2f}} plus .10 deep." }
 lathe_hold = "other"
 
@@ -934,7 +934,7 @@ instruction = "Over {{process.jig_clearance_max_in:.4dot}}, or a journal will no
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The drill chuck's 1/2 in arbor in the 3-jaw; the DTI in the drill chuck. The slug in the jig as Holding says. Sweep the stub beside the spigot face by turning the spindle by hand: move the cross slide until the front and back readings agree, then again 15 mm out; set DRO X0. Write the four readings, and H: the calipers' depth rod from the slug's end to the spigot face."
+instruction = "The drill chuck's 1/2 in arbor in the 3-jaw; the DTI in the drill chuck. The slug in the jig as Holding says. Sweep the stub beside the spigot face by turning the spindle by hand: move the cross slide until the front and back readings agree, then again .59 in out; set DRO X0. Write the four readings, and H: the calipers' depth rod from the slug's end to the spigot face."
 inspection = "Front and back within {{process.dti_x0_mm:.3f}} mm at both places."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.dti_x0_mm}}"] }]
 
@@ -948,7 +948,7 @@ speed_kind = "spindle"
 tool = "spot-carbide"
 drilling = "none"
 sizing = "other"
-instruction = "The spot drill {{process.spot_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H, as the Datum says. Each hole: cross slide to X+{{process.pin_x_mm:.3f}} mm (.2756 in) from X+7.500 mm and to X-{{process.pin_x_mm:.3f}} mm from X-6.500 mm (both moves ending in −X), gib locked, DRO re-read. Spot each to Z-{{process.spot_depth_in:.3dot}} (Ø.070)."
+instruction = "The spot drill {{process.spot_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H, as the Datum says. Each hole: cross slide to X+{{process.pin_x_mm:in.4dot}} from X+.2953 and to X-{{process.pin_x_mm:in.4dot}} from X-.2559 (both moves ending in −X), gib locked, DRO re-read. Spot each to Z-{{process.spot_depth_in:.3dot}} (Ø.070)."
 rpm = 1800
 feed = "carriage handwheel, light"
 
@@ -959,7 +959,7 @@ tool = "drill-43"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "The #43 drill {{process.drill_43_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.drill_43_tip_in:.3dot}} (full diameter at {{process.drill_43_depth_in:.3dot}}) in one steady feed (L/D 2), cutting oil."
-diagram = { file = "diagrams/jig-drill-43.svg", alt = "Plan from above, 8 px/mm: the slug's journal in the jig bore, the 1/8 spacer gap behind the spigot; the #43 drill in the drill chuck, {{process.drill_43_stickout_in:.2f}} in out, {{process.pin_x_mm:.3f}} mm off the stub's axis, its tip at Z-{{process.drill_43_tip_in:.3dot}} from the spigot face." }
+diagram = { file = "diagrams/jig-drill-43.svg", alt = "Plan from above, 8 px/mm: the slug's journal in the jig bore, the 1/8 spacer gap behind the spigot; the #43 drill in the drill chuck, {{process.drill_43_stickout_in:.2f}} in out, {{process.pin_x_mm:in.4dot}} off the stub's axis, its tip at Z-{{process.drill_43_tip_in:.3dot}} from the spigot face." }
 rpm = 1800
 feed = "carriage handwheel, steady, cutting oil"
 hole_depth_mm = 4.445
@@ -1015,7 +1015,7 @@ instruction = "c still outside .000–.020 on a second reading: stop, do not rea
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "An offset within {{process.pin_uncertainty_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}} (inside the reading's own uncertainty): no correction to that side. More than {{process.pin_uncertainty_in:.4dot}} off: that side's DRO target moves by its error the other way, in mm; write the new target."
+instruction = "An offset within {{process.pin_uncertainty_in:.4dot}} of {{cad.drive_pin_1_offset_in:.4dot}} (inside the reading's own uncertainty): no correction to that side. More than {{process.pin_uncertainty_in:.4dot}} off: that side's DRO target moves by its error the other way; write the new target."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1035,7 +1035,7 @@ instruction = "A slug hole the .0930 plus pin does not enter: ream it again by t
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The shaft in the jig as Holding says. Mike its stub beside the spigot face (within .0002 of its Setup 3 reading). Sweep the stub with the DTI as for the slug, beside the spigot face and 15 mm out; set DRO X0. Write the readings, and the shaft's H: the calipers' depth rod from the dome's apex to the spigot face."
+instruction = "The shaft in the jig as Holding says. Mike its stub beside the spigot face (within .0002 of its Setup 3 reading). Sweep the stub with the DTI as for the slug, beside the spigot face and .59 in out; set DRO X0. Write the readings, and the shaft's H: the calipers' depth rod from the dome's apex to the spigot face."
 inspection = "Front and back within {{process.dti_x0_mm:.3f}} mm at both places."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.dti_x0_mm}}"] }]
 
@@ -1115,7 +1115,7 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the reamer for the DTI in the drill chuck. Sweep the stub beside the spigot face and 15 mm out as before, front and back within {{process.dti_x0_mm:.3f}} mm; set DRO X0. Take the DTI out."
+instruction = "Swap the reamer for the DTI in the drill chuck. Sweep the stub beside the spigot face and .59 in out as before, front and back within {{process.dti_x0_mm:.3f}} mm; set DRO X0. Take the DTI out."
 feed = "hand"
 
 [[setups.operations]]
@@ -1145,7 +1145,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face; the shaft on its top edge along the jaws, F to the RIGHT, the jaws' left face 3.55 in from F (on the outboard journal; calipers' depth rod), brass shim over both journals at the jaws. The jaw spacer is the proof slug: the pair's other 1 in parallel on edge against the moving jaw, beside the first, its right end {{process.spacer_parallel_end_in:.2dot}} right of F; the slug on its corner, its journal toward F, the journal's end {{process.slug_gap_in:.2dot}} right of F (rule), the same brass shim over its journal at the jaws, its spigot hanging past the parallel's end and the jaws. That {{process.slug_gap_in:.2dot}} gap is the edge finder's room at F. Under the hole nothing but air."
 datum = "Program dt-crankshaft-01-cross-hole (cam:dt_crankshaft). G54: X0 F, +X toward the jaws' right end; Y0 the stub's axis; Z0 the stub's top. The file starts with an M6 for the centre drill."
-diagram = { file = "diagrams/cross-hole.svg", alt = "From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub {{cad.cross_hole_station_in:.2f}} from F, its full diameter 1.0 mm past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end {{process.slug_gap_in:.2f}} right of F." }
+diagram = { file = "diagrams/cross-hole.svg", alt = "From the front, 3 px/mm: the shaft on its journals on a 1 in parallel on edge, F to the right, the jaws behind; the stub and the dome out past the jaws' left face; the #9 through the stub {{cad.cross_hole_station_in:.2f}} from F, its full diameter {{process.drill_past_mm:in.3dot}} past the underside; the slug as the spacer on a second parallel against the moving jaw, its journal's end {{process.slug_gap_in:.2f}} right of F." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.outboard_journal_dia_ref}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{cad.outboard_journal_dia_ref}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.left_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.left_overhang_mm}}", "{{process.part_length_mm}}"], section_mm = { diameter = "{{cad.hub_shaft_dia_least_mm}}" }, vise_left = "start" }
@@ -1180,13 +1180,13 @@ instruction_detailed = "Edge finder (900 rpm, Ø.200), its tip level with the st
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 F: edge finder (900 rpm), 2.5 mm off the axis (off F's centre hole)."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the jaws; X right until the tip is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI G0 Y2.500; jog Z down to the shaft's axis height; bring it in from the right onto F: G10 L20 P1 X2.540. Jog X right .2 in and Z up clear."
+instruction = "G54 X0 F: edge finder (900 rpm), .098 off the axis (off F's centre hole)."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the jaws; X right until the tip is about .2 in right of F, in the {{process.slug_gap_in:.2dot}} gap before the slug; MDI G0 Y.0984; jog Z down to the shaft's axis height; bring it in from the right onto F: G10 L20 P1 X.1000. Jog X right .2 in and Z up clear."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the top of the stub, touched with the centre drill over its axis."
-instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X-120.000 Y0.000: over the stub. Spindle stopped, its point just dragging a .002 feeler leaf on the stub's top: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X-4.7244 Y0.000: over the stub. Spindle stopped, its point just dragging a .002 feeler leaf on the stub's top: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -1194,7 +1194,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "The #9 stands at least {{process.cross_projection_min_mm:in.2f}} in out of the chuck. Run dt-crankshaft-01-cross-hole (M6 T1, centre drill; set 1800): spot the cross hole Ø{{process.cross_spot_dia_mm:in.3dot}} on the stub's top at X{{process.cross_x_mm:.3f}} mm."
+instruction = "The #9 stands at least {{process.cross_projection_min_mm:in.2f}} in out of the chuck. Run dt-crankshaft-01-cross-hole (M6 T1, centre drill; set 1800): spot the cross hole Ø{{process.cross_spot_dia_mm:in.3dot}} on the stub's top at X{{process.cross_x_mm:in.4dot}}."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1221,7 +1221,7 @@ inspection = "Cross hole Ø{{cad.cross_hole_dia_min_in:.3dot}}–{{cad.cross_hol
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.cross_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "The GO does not pass: T2 still in, MDI G0 X{{process.cross_x_mm:.3f}} Y0 Z1, M3 S1000, G1 Z{{process.cross_drill_tip_mm:.3f}} F{{process.drill_9_feed_per_min_mm:.1f}}, G0 Z10, M5; gauge again. Still tight, or the NO-GO enters: the shaft is scrap; start again from Setup 1."
+instruction = "The GO does not pass: T2 still in, MDI G0 X{{process.cross_x_mm:in.4dot}} Y0 Z.0394, M3 S1000, G1 Z{{process.cross_drill_tip_mm:in.4dot}} F{{process.drill_9_feed_per_min_mm:in.1f}}, G0 Z.3937, M5; gauge again. Still tight, or the NO-GO enters: the shaft is scrap; start again from Setup 1."
 feed = "hand"
 
 [[setups]]

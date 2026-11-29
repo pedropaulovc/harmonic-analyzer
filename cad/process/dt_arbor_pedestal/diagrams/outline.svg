@@ -28,7 +28,7 @@
   <line class="leader" x1="400" y1="160" x2="270" y2="184.34"/>
   <circle class="leader-dot" cx="270" cy="184.34" r="2"/>
   <text class="label" x="404" y="150">1/2 in end mill, far face level 1</text>
-  <text class="label" x="404" y="166">(Z 28.702 mm), pass Y -29.205: +X;</text>
+  <text class="label" x="404" y="166">(Z 1.1300), pass Y -1.1498: +X;</text>
   <text class="label" x="404" y="182">F faced first, two levels of {{process.far_face_level_mm:in.3dot}}</text>
   <line class="leader" x1="400" y1="250" x2="302.9" y2="245"/>
   <circle class="leader-dot" cx="302.9" cy="245" r="2"/>

@@ -22,7 +22,7 @@
   <text class="label-halo" x="272" y="354">1 in parallels</text>
   <path class="cutter" d="M198.29 183.6L198.29 75.9L147.49 75.9L147.49 183.6A25.4 6.1 0 0 0 198.29 183.6Z"/>
   <text class="label" x="14" y="76">1/2 in end mill,</text>
-  <text class="label" x="14" y="92">pass Y -6.977,</text>
+  <text class="label" x="14" y="92">pass Y -.2747,</text>
   <text class="label" x="14" y="108">tip at Z0;</text>
   <text class="label" x="14" y="124">+X: out of</text>
   <text class="label" x="14" y="140">the page</text>

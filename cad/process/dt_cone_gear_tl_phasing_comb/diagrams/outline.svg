@@ -42,7 +42,7 @@
   <text class="label" x="20" y="545">blank on blue tape, CA glue, blue tape, its left end and back edge {{process.blank_left_x_mm:in.2dot}} in from</text>
   <text class="label" x="20" y="561">the plate's left end and back edge; dashed: the tape seams, the plate's 1.41 in from the fixed</text>
   <text class="label" x="20" y="577">jaw (in the U's slot), the blank's .09 in from its back edge (.59 from the fixed jaw)</text>
-  <text class="title" x="520" y="110">Detail: section at X 66.675,</text>
+  <text class="title" x="520" y="110">Detail: section at X 2.6250,</text>
   <text class="title" x="520" y="126">from the right end, +Y right (20 px/mm)</text>
   <path class="fixture-plate" d="M530 250L730 250L727 257.5L730 265L727 272.5L730 280L530 280L527 272.5L530 265L527 257.5Z"/>
   <rect class="bond" x="544" y="244.4" width="186" height="5.6"/>
@@ -54,7 +54,7 @@
   <text class="label" x="600" y="172" text-anchor="end">+Y</text>
   <line class="datum" x1="726" y1="250" x2="752" y2="250"/>
   <text class="datum-label" x="655" y="296">Z0 plate top</text>
-  <text class="label" x="659" y="217.5" text-anchor="end">tip Z 0.369 mm (level 1)</text>
+  <text class="label" x="659" y="217.5" text-anchor="end">tip Z .0145 (level 1)</text>
   <line class="leader" x1="560" y1="312" x2="538" y2="249.2"/>
   <circle class="leader-dot" cx="538" cy="249.2" r="2"/>
   <text class="label" x="564" y="322">tape, CA, tape: stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}};</text>
@@ -67,7 +67,7 @@
   <text class="label" x="520" y="428">drawn short (break). Each level</text>
   <text class="label" x="520" y="444">{{process.level_depth_mm:in.4dot}} deeper; the last</text>
   <text class="label" x="520" y="460">{{process.outline_tip_into_plate_mm:in.3dot}} into the plate</text>
-  <text class="label" x="520" y="486">posted Z from the file (mm);</text>
+  <text class="label" x="520" y="486">posted Z from the file;</text>
   <text class="label" x="520" y="502">the plate's tape thickness alone</text>
   <text class="label" x="520" y="518">is schematic (half the stack)</text>
 </svg>

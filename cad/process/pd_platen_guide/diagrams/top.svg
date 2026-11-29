@@ -32,7 +32,7 @@
   <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
   <text class="label" x="440" y="150.7">Arrowed: this pass runs +X, along the rail;</text>
   <text class="label" x="440" y="166.7">the passes zigzag across it, end to end.</text>
-  <text class="label" x="440" y="190.7">1/2 in end mill, pd-platen-guide-02-top's pass Y-6.850,</text>
+  <text class="label" x="440" y="190.7">1/2 in end mill, pd-platen-guide-02-top's pass Y-.2697,</text>
   <text class="label" x="440" y="206.7">Z{{process.rough_height_mm:in.4dot}}, the rough height</text>
   <line class="leader" x1="438" y1="186.7" x2="298" y2="242.55"/>
   <circle class="leader-dot" cx="298" cy="242.55" r="2"/>

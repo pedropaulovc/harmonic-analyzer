@@ -24,5 +24,5 @@
   <text class="label" x="384" y="205">{{process.apex_peck_mm:in.3dot}}, full retract; its full diameter {{process.apex_drill_past_mm:in.3dot}} past the wall</text>
   <line class="leader" x1="380" y1="224" x2="236" y2="185.23"/>
   <circle class="leader-dot" cx="236" cy="185.23" r="2"/>
-  <text class="label" x="384" y="228">point Z {{process.apex_tip_height_mm:.2f}} mm, in the bore</text>
+  <text class="label" x="384" y="228">point Z {{process.apex_tip_height_mm:in.4dot}}, in the bore</text>
 </svg>

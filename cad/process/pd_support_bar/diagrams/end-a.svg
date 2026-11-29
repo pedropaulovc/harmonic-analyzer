@@ -15,7 +15,7 @@
   <line class="datum" x1="480" y1="279.5" x2="520" y2="279.5"/>
   <text class="datum-label" x="472" y="271.5" text-anchor="end">Z0 the front face F</text>
   <text class="label" x="200" y="60">1/2 in end mill, its side on X0: pd-support-bar-03-end-a's last pass</text>
-  <text class="label" x="200" y="76">on END A, X6.350, across the bar +Y (into the</text>
+  <text class="label" x="200" y="76">on END A, X.2500, across the bar +Y (into the</text>
   <text class="label" x="200" y="92">page), its end {{process.end_past_mm:in.3dot}} under the back face;</text>
   <text class="label" x="200" y="108">side steps of {{process.end_step_max_mm:in.3dot}}, the full depth at once</text>
   <line class="leader" x1="480" y1="72" x2="600" y2="249.63"/>

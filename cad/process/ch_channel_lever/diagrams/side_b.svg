@@ -112,10 +112,10 @@
 <path class="leader" d="M426.0 582.1 L131.6 522.4"/>
 <circle class="leader-dot" cx="131.6" cy="522.4" r="2"/>
 <text class="label" x="430.0" y="586.1">bore, drilled D then F (ch-channel-lever-03-bore)</text>
-<text class="title" x="660" y="22">Section at X 60, from the left end</text>
+<text class="title" x="660" y="22">Section at X 2.3622, from the left end</text>
 <text class="label" x="660" y="52">jaws' top .237–.260 over the plate (checked);</text>
-<text class="label" x="660" y="68">the faced hub stands 1.03–1.61 mm over that top</text>
-<text class="label" x="660" y="84">(1.18–1.44 on a .578–.588 plate);</text>
+<text class="label" x="660" y="68">the faced hub stands .041–.063 over that top</text>
+<text class="label" x="660" y="84">(.046–.057 on a .578–.588 plate);</text>
 <text class="label" x="660" y="100">the plate's milled edge is .024–.068 short</text>
 <text class="label" x="660" y="116">of the moving jaw: the jaws grip the blanks only</text>
 <rect class="fixture-vise" x="670" y="330" width="330" height="14"/>

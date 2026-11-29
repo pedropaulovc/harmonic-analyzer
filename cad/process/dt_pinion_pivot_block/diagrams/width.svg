@@ -25,8 +25,8 @@
   <text class="label-halo" x="230.3" y="190" text-anchor="middle">west waste</text>
   <text class="label-halo" x="230.3" y="352" text-anchor="middle">E down</text>
   <path class="cutter" d="M269.85 139.11L269.85 66L262.59 63L255.33 66L248.08 63L240.82 66L233.56 63L226.31 66L219.05 66L219.05 139.11A25.4 6.1 0 0 0 269.85 139.11Z"/>
-  <text class="label" x="364" y="70">1/2 in end mill, level 1 (Z 53.499 mm), pass</text>
-  <text class="label" x="364" y="86">Y -9.038: +X, out of the page; equal levels,</text>
+  <text class="label" x="364" y="70">1/2 in end mill, level 1 (Z 2.1063), pass</text>
+  <text class="label" x="364" y="86">Y -.3558: +X, out of the page; equal levels,</text>
   <text class="label" x="364" y="102">each {{process.face_step_max_mm:in.3dot}} max, down to the width</text>
   <line class="leader" x1="360" y1="80" x2="270" y2="80"/>
   <circle class="leader-dot" cx="270" cy="80" r="2"/>

@@ -51,12 +51,12 @@
   <text class="label" x="200" y="250">RULED EDGE (toward you)</text>
   <line class="arrow" x1="85.7" y1="222" x2="85.7" y2="196"/>
   <path class="leader" d="M85.7 228 L85.7 262"/>
-  <text class="label" x="30" y="278">0 tick: X−{{cad.graduations_zero_station_mm:.3f}}</text>
+  <text class="label" x="30" y="278">0 tick: X−{{cad.graduations_zero_station_mm:in.4dot}}</text>
   <text class="label" x="30" y="294">({{cad.graduations_zero_station_in:.3f}} from the datum end)</text>
   <path class="leader" d="M156.7 150 L200 84"/>
   <text class="label" x="180" y="78">the one half-division tick, {{cad.graduations_half_length_in:.2dot}} long</text>
   <path class="leader" d="M655.7 190 L648 250"/>
-  <text class="label" x="590" y="264">10 tick: X−{{cad.graduations_ten_station_ref_mm:.3f}}</text>
+  <text class="label" x="590" y="264">10 tick: X−{{cad.graduations_ten_station_ref_mm:in.4dot}}</text>
   <text class="label" x="30" y="330">every tick starts off the RULED EDGE</text>
   <!-- T2 on the 0 tick, half way along it. -->
   <circle class="cutter" cx="85.7" cy="175" r="15.9"/>
@@ -85,6 +85,6 @@
   <path class="dims" d="M557 290 L622 290 M514 442.4 L622 442.4 M614 290 L614 442.4"/>
   <text class="label" x="626" y="362">{{process.tick_depth_mm:in.3dot}} deep</text>
   <text class="label" x="626" y="378">(numerals {{process.numeral_depth_mm:in.3dot}})</text>
-  <text class="label" x="626" y="410">30° V, {{process.engraver_tip_mm:.1f}} mm flat tip:</text>
+  <text class="label" x="626" y="410">30° V, {{process.engraver_tip_mm:in.3dot}} flat tip:</text>
   <text class="label" x="626" y="426">deeper = wider</text>
 </svg>

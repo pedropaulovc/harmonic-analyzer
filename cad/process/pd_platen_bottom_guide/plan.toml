@@ -321,12 +321,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "G54 X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's LEFT end from the left, G10 L20 P1 X-4.064 (its .100 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim: X0 is the finished end)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; on the blank's LEFT end from the left, G10 L20 P1 X-.1600 (its .100 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim: X0 is the finished end)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the skimmed underside, the top's high point less the {{process.underside_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the top face (try both ends and the middle): G10 L20 P1 Z1.321 (the {{process.underside_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the top face (try both ends and the middle): G10 L20 P1 Z.0520 (the {{process.underside_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -334,7 +334,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-01-underside (M6 T1, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run it again. Unclamp; mark this face U (the underside) with marking fluid."
+instruction = "Run pd-platen-bottom-guide-01-underside (M6 T1, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the top face at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "underside", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
@@ -354,13 +354,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{process.height_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic U to the top at the blank's middle and write it down (mm = in × 25.4). Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0."
-instruction_detailed = "Before clamping: mic U to the top at the blank's middle; write it down in mm (in × 25.4). Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-2.540; on the LEFT end from the left, G10 L20 P1 X-4.064."
+instruction = "Before clamping: mic U to the top at the blank's middle and write it down. Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0."
+instruction_detailed = "Before clamping: mic U to the top at the blank's middle; write it down. Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-.1000; on the LEFT end from the left, G10 L20 P1 X-.1600."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the stacks' top, from that reading and the end mill touched on the top at the blank's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X134.874 Y-9.525 (the blank's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z(the reading in mm + 0.051)."
+instruction_detailed = "Console M6 T1; MDI G0 X5.3100 Y-.3750 (the blank's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z(the reading + .0020)."
 feed = "hand"
 
 [[setups.operations]]
@@ -395,12 +395,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Repeat Setup 2's edge-finder X0 and Y0 (the blank was re-gripped; Y0 is now the top face)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-2.540; on the LEFT end from the left, G10 L20 P1 X-4.064."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-.1000; on the LEFT end from the left, G10 L20 P1 X-.1600."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the front face, the face up's high point less {{process.front_skim_mm:in.3dot}}."
-instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the face up (try both ends and the middle): G10 L20 P1 Z4.496 (the {{process.front_skim_mm:in.3dot}} plus the .002 leaf)."
+instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the face up (try both ends and the middle): G10 L20 P1 Z.1770 (the {{process.front_skim_mm:in.3dot}} plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -428,13 +428,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_target_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.height_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic F to the face up at the blank's middle and write it down (mm = in × 25.4). Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0 (Y0 is now U)."
-instruction_detailed = "Before clamping: mic F to the face up at the blank's middle; write it down in mm (in × 25.4). Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-2.540; on the LEFT end from the left, G10 L20 P1 X-4.064."
+instruction = "Before clamping: mic F to the face up at the blank's middle and write it down. Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0 (Y0 is now U)."
+instruction_detailed = "Before clamping: mic F to the face up at the blank's middle; write it down. Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-.1000; on the LEFT end from the left, G10 L20 P1 X-.1600."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the stacks' top, from that reading and the end mill touched on the face up at the blank's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X134.874 Y-7.925 (the blank's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: G10 L20 P1 Z(the reading in mm + 0.051)."
+instruction_detailed = "Console M6 T1; MDI G0 X5.3100 Y-.3120 (the blank's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the face up: G10 L20 P1 Z(the reading + .0020)."
 feed = "hand"
 
 [[setups.operations]]
@@ -468,13 +468,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_target_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{process.height_target_mm}}", z = "{{process.depth_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic F to R at the rail's middle and write it down (mm = in × 25.4). Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end, where pd-platen-bottom-guide-05-ends-drill mills it."
-instruction_detailed = "Before clamping: mic F to R at the rail's middle; write it down in mm (in × 25.4). Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-2.540; on the sawn LEFT end from the left, G10 L20 P1 X-4.064. The end mill takes that end back to X0, so the hole stations count from the end it leaves."
+instruction = "Before clamping: mic F to R at the rail's middle and write it down. Clamp it as Holding says and repeat Setup 2's edge-finder X0 and Y0: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end, where pd-platen-bottom-guide-05-ends-drill mills it."
+instruction_detailed = "Before clamping: mic F to R at the rail's middle; write it down. Clamp it as Holding says. Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-.1000; on the sawn LEFT end from the left, G10 L20 P1 X-.1600. The end mill takes that end back to X0, so the hole stations count from the end it leaves."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the stacks' top (F), from that reading and the end mill touched on R at the rail's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X134.874 Y-7.925. Spindle stopped, its tip just dragging a .002 feeler leaf on R: G10 L20 P1 Z(the reading in mm + 0.051)."
+instruction_detailed = "Console M6 T1; MDI G0 X5.3100 Y-.3120. Spindle stopped, its tip just dragging a .002 feeler leaf on R: G10 L20 P1 Z(the reading + .0020)."
 feed = "hand"
 
 # The ends are not measured: 10.198 deep is past the deepest measured cut
@@ -527,7 +527,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "File done, still clamped: take the #43 drill out of the spindle (keep it for the next op) and fit the edge finder; then the length, before tapping."
-instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the edge finder in the spindle. Send G20 (the DRO reads inches). Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100. Send G21."
+instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the edge finder in the spindle. Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
 inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: stop and tell the owner (both ends are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
@@ -538,7 +538,7 @@ inspection = "Hole 1 {{cad.lock_tap_1_station_min_in:.3dot}}–{{cad.lock_tap_1_
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "No #4-40 spiral-point tap in hand (it is to buy): unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (G10 L20 P1 X-2.540), then go on."
+instruction = "No #4-40 spiral-point tap in hand (it is to buy): unclamp, tag the rail AWAITING 4-40 TAP and stop here. When it comes: clamp as this setup, edge finder Y0 as before and X0 on the milled left end (G10 L20 P1 X-.1000), then go on."
 feed = "hand"
 
 [[setups.operations]]
@@ -559,7 +559,7 @@ diagram = { file = "diagrams/tap.svg", alt = "Across the jaws at a lock hole, th
 
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on R beside the hole and the tap guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI G91 G0 X3.810 (beside the hole, on R), G90, then send G20: the DRO reads inches. Stand the tap, in its wrench, on its point on R; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, send G21 and MDI G91 G0 X-3.810, G90: back over the hole."
+instruction_detailed = "MDI G91 G0 X.1500 (beside the hole, on R), G90. Stand the tap, in its wrench, on its point on R; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear and MDI G91 G0 X-.1500, G90: back over the hole."
 feed = "hand"
 
 [[setups.operations]]
@@ -567,12 +567,12 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Send G20. Tap {{cad.lock_tap_1_thread}} through by hand under the tap guide, spindle off, cutting oil: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through F, the full thread the whole depth."
-instruction_detailed = "Send G20, as when the depth was noted. Tap's point in the hole, a drop of cutting oil; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench steadily (a spiral point pushes its chips ahead, through F); push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
+instruction = "Tap {{cad.lock_tap_1_thread}} through by hand under the tap guide, spindle off, cutting oil: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through F, the full thread the whole depth."
+instruction_detailed = "Tap's point in the hole, a drop of cutting oil; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench steadily (a spiral point pushes its chips ahead, through F); push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Jog Z up clear, send G21, back the tap out by hand and blow the hole out."
+instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
 inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: stop and tell the owner."
 gauge_checks = "other"
 feed = "hand"
@@ -582,7 +582,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-bottom-guide-07-tap-2, then pd-platen-bottom-guide-08-tap-3 and pd-platen-bottom-guide-09-tap-4 (the tap guide still in, spindle off; each ends Idle over its hole). Tap each the same way: G20, depth reference beside it, tap through to the same depth under the tap guide, G21, back out, blow out, screw check."
+instruction = "Run pd-platen-bottom-guide-07-tap-2, then pd-platen-bottom-guide-08-tap-3 and pd-platen-bottom-guide-09-tap-4 (the tap guide still in, spindle off; each ends Idle over its hole). Tap each the same way: depth reference beside it, tap through to the same depth under the tap guide, back out, blow out, screw check."
 feed = "hand"
 
 [[setups]]

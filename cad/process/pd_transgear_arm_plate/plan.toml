@@ -453,7 +453,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw. The spoil block on them, its 3 in width across the jaws (its as-bought 1 in edges in the jaws), centred along the jaws; tap it down and tighten: its top stands {{process.spoil_over_jaws_mm:in.3dot}} over the jaw tops. The blank bonded on its top face A down (rear face up): ScotchBlue 2090 blue painter's tape on the block and on face A, GH1200 thick CA glue between, the stack {{process.tape_stack_mm:in.3dot}} thick; its C edge flush with the block's edge at the FIXED jaw, its R end to the RIGHT, {{process.spoil_end_margin_mm:in.2dot}} in from the block's right end. Nothing else holds it. Cut dry or with a light air blast: no flood or mist coolant and no water (the paper tape soaks and lets go); oil only where an op says, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, stop and let it cool."
-datum = "Programs pd-transgear-arm-plate-01-holes (T1–T5), pd-transgear-arm-plate-02-sink (T6), pd-transgear-arm-plate-03-outline (T1). G54: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate. After homing again (the standing page says when): pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from): stop and tell the owner. Before that: check that the blank has not moved on its bond, then check G54. The edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:.3f}}; the R end from +X at mid-width reads X {{process.x_set_mm:.3f}}. Console M6 T1, then its end on a .002 leaf on the blank's top: Z (the written thickness in mm + {{process.z_leaf_mm:.3f}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:.3f}} + {{process.z_leaf_mm:.3f}} once it has. One off, or the blank moved: stop and tell the owner."
+datum = "Programs pd-transgear-arm-plate-01-holes (T1–T5), pd-transgear-arm-plate-02-sink (T6), pd-transgear-arm-plate-03-outline (T1). G54: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate. After homing again (the standing page says when): pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from): stop and tell the owner. Before that: check that the blank has not moved on its bond, then check G54. The edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}}; the R end from +X at mid-width reads X {{process.x_set_mm:in.4dot}}. Console M6 T1, then its end on a .002 leaf on the blank's top: Z (the written thickness + {{process.z_leaf_mm:in.4dot}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} + {{process.z_leaf_mm:in.4dot}} once it has. One off, or the blank moved: stop and tell the owner."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, a section across the jaws and a view from above: the spoil block across the vise jaws on two parallels, its top over the jaw tops; the blank on the tape stack, its C edge flush with the block's fixed-jaw edge, R end to the right; the 3/8 in end mill on a facing pass at the first level, Z{{process.face_rough_z_mm:in.3dot}}, passing -X. From above: X0 Y0 at K, the plate's outline and holes dashed (cut later)." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{process.spoil_width_mm}}", 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_min_mm}}", "{{process.drill_2764_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.spoil_width_mm}}", along_jaws_mm = "{{process.spoil_length_mm}}", part_height_mm = "{{process.spoil_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-34.887, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -488,13 +488,13 @@ instruction = "Wait 5 minutes before touching the blank (the maker's glue cures 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet). Spindle stopped, its end just dragging a .002 feeler leaf, note the machine Z (MPos, mm) on the blank's top 1/2 in in from the R end and from the front edge, then on the bare block 1 in in front of the blank at the same X. The same at the far end."
+instruction = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet). Spindle stopped, its end just dragging a .002 feeler leaf, note the machine Z (MPos) on the blank's top 1/2 in in from the R end and from the front edge, then on the bare block 1 in in front of the blank at the same X. The same at the far end."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Each end's tape stack: its blank reading less its block reading less that end's written thickness (in × 25.4)." },
-  { kind = "check", text = "Both stacks {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} ({{process.tape_stack_min_mm:.2f}}–{{process.tape_stack_max_mm:.2f}} mm), and within .002 (0.05 mm) of each other." },
+  { kind = "action", text = "Each end's tape stack: its blank reading less its block reading less that end's written thickness." },
+  { kind = "check", text = "Both stacks {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, and within .002 of each other." },
   { kind = "stop", text = "Outside, or the ends differ more: peel the blank off as Setup 3 frees the plate, clean both faces, and tape and bond again from this setup's first op." },
 ]
 feed = "hand"
@@ -509,11 +509,11 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 and Y0 at K with the edge finder (900 rpm): from +X on the R end, from +Y on the C edge."
-instruction_detailed = "Fit the edge finder by hand in place of T1 (no M6); set 900 by hand, MDI M3. Its tip about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end from +X, at mid-width: G10 L20 P1 X{{process.x_set_mm:.3f}}. On the C edge from +Y, 1/2 in in from the R end: G10 L20 P1 Y{{process.y_set_mm:.3f}}."
+instruction_detailed = "Fit the edge finder by hand in place of T1 (no M6); set 900 by hand, MDI M3. Its tip about .12 above the block's top (between the blank's top and face A, clear of the block). On the R end from +X, at mid-width: G10 L20 P1 X{{process.x_set_mm:in.4dot}}. On the C edge from +Y, 1/2 in in from the R end: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The blank lies along X: back the edge finder off .10 in +Y; MDI G0 X−33 (1/2 in in from the far end of the shortest blank), touch the C edge again from +Y and read the work Y. M5."
+instruction = "The blank lies along X: back the edge finder off .10 in +Y; MDI G0 X−1.2992 (1/2 in in from the far end of the shortest blank), touch the C edge again from +Y and read the work Y. M5."
 inspection = "The second C-edge reading within .002 of the first (the blank lies along X)."
 gauge_checks = "other"
 feed = "hand"
@@ -526,7 +526,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: face A, from the thickness written on the blank and T1 touched on its top over the miked spot."
-instruction_detailed = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet); MDI G0 X{{process.z_touch_x_mm:.3f}} Y{{process.z_touch_y_mm:.3f}} (the blank's middle, 1/2 in in from its front edge). Spindle stopped, its end just dragging a .002 feeler leaf on the blank: G10 L20 P1 Z(the written thickness in mm + {{process.z_leaf_mm:.3f}})."
+instruction_detailed = "Console M6 T1 (3/8 in end mill, at least 1.00 in out of its collet); MDI G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}} (the blank's middle, 1/2 in in from its front edge). Spindle stopped, its end just dragging a .002 feeler leaf on the blank: G10 L20 P1 Z(the written thickness + {{process.z_leaf_mm:in.4dot}})."
 feed = "hand"
 
 [[setups.operations]]
@@ -628,7 +628,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if a rim is small: lower Z0 by the shortfall, run pd-transgear-arm-plate-02-sink again, put Z0 back, then repeat the .250 pin check."
-instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face. Send $# and note the G54 line's Z. G10 L2 P1 Z(that Z − the shortfall in mm). Run pd-transgear-arm-plate-02-sink. G10 L2 P1 Z(the noted Z) puts Z0 back before pd-transgear-arm-plate-03-outline."
+instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face; write it down. With the axes stopped, G10 L20 P1 Z(the DRO Z + the shortfall) lowers Z0 by it. Run pd-transgear-arm-plate-02-sink. The axes stopped again, G10 L20 P1 Z(the DRO Z − the written shortfall) raises Z0 back by it before pd-transgear-arm-plate-03-outline."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 feed = "hand"

@@ -18,7 +18,7 @@
   <circle class="leader-dot" cx="174.43" cy="365" r="2"/>
   <line class="leader" x1="271.1" y1="349" x2="307.77" y2="365"/>
   <circle class="leader-dot" cx="307.77" cy="365" r="2"/>
-  <text class="title" x="20" y="44">section at the pin bore (X82.715), from the RIGHT end (7 px/mm)</text>
+  <text class="title" x="20" y="44">section at the pin bore (X3.2565), from the RIGHT end (7 px/mm)</text>
   <path class="cutter" d="M252.3 56L252.3 297.5L249.3 300.5L232.9 300.5L229.9 297.5L229.9 56L237.37 53L244.83 56Z"/>
   <line class="arrow" x1="211.1" y1="76" x2="211.1" y2="116"/>
   <text class="label" x="20" y="76">.1260 reamer, in and out</text>

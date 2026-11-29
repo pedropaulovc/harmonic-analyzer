@@ -18,7 +18,7 @@
   <circle class="leader-dot" cx="174.43" cy="365" r="2"/>
   <line class="leader" x1="271.1" y1="349" x2="307.77" y2="365"/>
   <circle class="leader-dot" cx="307.77" cy="365" r="2"/>
-  <text class="title" x="20" y="44">section at the pin bore (X82.715), from the RIGHT end (7 px/mm)</text>
+  <text class="title" x="20" y="44">section at the pin bore (X3.2565), from the RIGHT end (7 px/mm)</text>
   <path class="cutter" d="M263.33 56L263.33 213.72L241.1 235.95L218.88 213.72L218.88 56L226.28 53L233.69 56L241.1 53L248.51 56L255.92 53Z"/>
   <line class="arrow" x1="201.1" y1="76" x2="201.1" y2="116"/>
   <text class="label" x="20" y="76">90° chamfer mill, its point</text>

@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -29,7 +30,7 @@ SHOP = _process_plans.load_shop()
 PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 RECIPE = _cam_programs.load_recipe(STEM)
 FEATURES = export_features.requirement_manifest(STEM)
-PREAMBLE = ["(Begin preamble)", "G17 G90", "G21", "G54"]
+PREAMBLE = ["(Begin preamble)", "G17 G90", "G20", "G54"]
 
 
 def _context(plan: dict | None = None) -> dict:
@@ -44,7 +45,7 @@ def ctx() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its
-    operations' lines, the feeds in mm/min; a manual section (the tap stop)
+    operations' lines, the feeds in in/min; a manual section (the tap stop)
     its M6 block and its own G-code, ending the file."""
     jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
@@ -81,7 +82,7 @@ def _post(ctx: dict, out: Path) -> None:
                 ]
         if not manual_only:
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

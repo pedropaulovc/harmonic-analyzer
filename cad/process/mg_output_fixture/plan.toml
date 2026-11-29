@@ -343,12 +343,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the spigot's middle. On the spigot's front side (toward the moving jaw), from the front: G10 L20 P1 Y0. On its back side, from the back: G10 L20 P1 Y(half the DRO Y reading). On the spigot face from the left, at Y0: G10 L20 P1 X-2.540 (minus: the edge finder's centre is left of the face)."
+instruction_detailed = "Edge finder (900 rpm), its tip level with the spigot's middle. On the spigot's front side (toward the moving jaw), from the front: G10 L20 P1 Y0. On its back side, from the back: G10 L20 P1 Y(half the DRO Y reading). On the spigot face from the left, at Y0: G10 L20 P1 X-.1000 (minus: the edge finder's centre is left of the face)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the top corner, touched with the centre drill at the bore's station."
-instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X{{cad.rod_bore_face_station_mm:.3f}} Y0. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -356,7 +356,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-output-fixture-01-cross-bore (M6 T1, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.rod_bore_face_station_mm:.3f}} mm, on the axis."
+instruction = "Run mg-output-fixture-01-cross-bore (M6 T1, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.rod_bore_face_station_mm:in.4dot}}, on the axis."
 settings = "fixture-spot-c360"
 milling_cuts = [
   { name = "corner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.corner_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = 12.446 },
@@ -389,7 +389,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "The bar back in the 3-jaw, a jaw on every other flat, the spigot end {{process.stickout_in:.2f}} in out of the jaw fronts."
 datum = "DRO Z set with the blade on the spigot face in Op 190."
-diagram = { file = "diagrams/part.svg", alt = "To scale: the bar in the 3-jaw, the fixture's spigot end out, the F bore through it; the P1 blade, its tailstock-side face at Z−.720, parting the fixture off .72 long." }
+diagram = { file = "diagrams/part.svg", alt = "To scale: the bar in the 3-jaw, the fixture's spigot end out, the F bore through it; the P1 blade, its tailstock-side face at Z−.7200, parting the fixture off .72 long." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diameter_mm = 12.8316, stickout_mm = 24.13, minimum_diameter_mm = 8.2968, support = "none" }
 
 [[setups.operations]]

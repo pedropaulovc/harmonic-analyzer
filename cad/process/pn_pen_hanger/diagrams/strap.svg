@@ -42,7 +42,7 @@
   <path class="cutter" d="M320.17 324.97L320.17 429.64L311.94 434.59L303.71 429.64L303.71 324.97L307.82 321.97L311.94 324.97L316.05 321.97Z"/>
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
-  <text class="title" x="200" y="312.97">Across the jaws at X13, fixed jaw at the right</text>
+  <text class="title" x="200" y="312.97">Across the jaws at X.5118, fixed jaw at the right</text>
   <text class="label" x="449.16" y="519.28">1 in parallel against</text>
   <text class="label" x="449.16" y="535.28">each jaw</text>
   <line class="leader" x1="447.16" y1="515.28" x2="381.44" y2="529.28"/>

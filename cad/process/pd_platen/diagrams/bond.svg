@@ -20,7 +20,7 @@
   <line class="datum" x1="179" y1="54" x2="179" y2="274"/>
   <circle class="cutter" cx="367.51" cy="159.2" r="8.5"/>
   <line class="arrow" x1="379.51" y1="159.2" x2="421.51" y2="159.2"/>
-  <text class="label" x="300" y="40">1/2 in end mill, pd-platen-03-face's pass Y-63.849, +X</text>
+  <text class="label" x="300" y="40">1/2 in end mill, pd-platen-03-face's pass Y-2.5137, +X</text>
   <line class="leader" x1="400" y1="44" x2="367.51" y2="150.7"/>
   <circle class="leader-dot" cx="367.51" cy="150.7" r="2"/>
   <text class="label" x="20" y="36">scribed line: the blank's left end</text>
@@ -45,7 +45,7 @@
   <line class="leader" x1="60" y1="300" x2="171.5" y2="263"/>
   <circle class="leader-dot" cx="171.5" cy="263" r="2"/>
   <text class="label" x="300" y="312">front of the table (operator)</text>
-  <text class="title" x="20" y="344">Section across the bar at X136, seen from the left end (1 in = 44 px): back on the left, operator on the right</text>
+  <text class="title" x="20" y="344">Section across the bar at X5.3543, seen from the left end (1 in = 44 px): back on the left, operator on the right</text>
   <line class="fixture-table" x1="120" y1="520" x2="640" y2="520"/>
   <rect class="fixture-support" x="316" y="476" width="132" height="44"/>
   <rect class="fixture-support" x="461" y="476" width="18" height="44"/>

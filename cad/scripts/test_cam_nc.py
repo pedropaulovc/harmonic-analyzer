@@ -29,6 +29,55 @@ def _program(tmp_path: Path, text: str) -> _gcode.Program:
     return _gcode.read_program(path)
 
 
+def _inches(text: str) -> str:
+    """``text``, written in millimetres, as the post writes it: G20 first,
+    then every line in inches."""
+    return "G20\n" + "".join(_gcode.to_inches(line) + "\n" for line in text.splitlines())
+
+
+def test_inch_words_are_read_in_millimetres_under_g20(tmp_path):
+    program = _program(tmp_path, "G20\nG0 X1.0000 Y-0.5000 Z0.2000\nG1 Z-0.1000 F10.0000\nG2 X1.5000 Y0 I0.2500 J0.2500\n")
+    first, plunge, arc = program.moves
+    assert first.end == pytest.approx((25.4, -12.7, 5.08))
+    assert plunge.end[2] == pytest.approx(-2.54) and plunge.feed == pytest.approx(254.0)
+    assert arc.centre == pytest.approx((31.75, -6.35, -2.54))
+    assert program.units == ((1, 20),)
+    # G21 switches back: the words on its own line and after are millimetres.
+    switched = _program(tmp_path, "G20\nG0 X1 Y1 Z1\nG21 G0 X10\n")
+    assert switched.moves[-1].end == pytest.approx((10.0, 25.4, 25.4))
+    probe = _program(tmp_path, "G20\nG38.2 X1.0000 F2.0000\nG10 L20 P1 X-0.1000\n")
+    assert dict(probe.probes[1].axes) == {"X": pytest.approx(-2.54)}
+    with pytest.raises(ValueError, match="G20 and G21"):
+        _program(tmp_path, "G20 G21\n")
+
+
+def test_a_recipes_millimetre_line_is_written_in_inches():
+    assert _gcode.to_inches("G0 X25.400 Y-41.910") == "G0 X1.0000 Y-1.6500"
+    assert _gcode.to_inches("G1 Z-0.001 F254.000") == "G1 Z0.0000 F10.0000"
+    assert _gcode.to_inches("G2 X12.7 Y0 I-6.35 J0") == "G2 X0.5000 Y0.0000 I-0.2500 J0.0000"
+    # G10's L and P, probing's G38.2, spindle, tool and M words are not lengths.
+    assert _gcode.to_inches("G10 L20 P1 Z0.051") == "G10 L20 P1 Z0.0020"
+    assert _gcode.to_inches("G38.2 Z-5 F50") == "G38.2 Z-0.1969 F1.9685"
+    assert _gcode.to_inches("M6 T6 S2450") == "M6 T6 S2450"
+    # Comments and a CNCjs %msg line are text, written as they are.
+    assert _gcode.to_inches("G53 G0 Z0.000 (Z 25.4 X10)") == "G53 G0 Z0.0000 (Z 25.4 X10)"
+    assert _gcode.to_inches("%msg PAUSE: X 25.4") == "%msg PAUSE: X 25.4"
+
+
+def test_every_program_runs_in_inches(tmp_path):
+    assert _gcode.check_inches(_program(tmp_path, "G17 G90\nG20\nG54\nG0 X0 Y0 Z1\n")) == []
+    metric = _program(tmp_path, "G17 G90\nG21\nG54\nG0 X0 Y0 Z1\n")
+    assert [f.detail for f in _gcode.check_inches(metric)] == ["line 2: G21 (millimetres)", "no G20 before the first motion (line 4)"]
+    switched = _program(tmp_path, "G20\nG0 X0 Y0 Z1\nG21\nG0 Z2\n")
+    assert [f.detail for f in _gcode.check_inches(switched)] == ["line 3: G21 (millimetres)"]
+    late = _program(tmp_path, "G53 G0 Z0\nG20\nG0 X0 Y0 Z1\n")
+    assert [f.detail for f in _gcode.check_inches(late)] == ["no G20 before the first motion (line 1)"]
+    # verify holds every file its expectations name to it.
+    (tmp_path / "A1.nc").write_text("G21\nG0 X0 Y0 Z12\nG1 Z1 F100\n", encoding="utf-8")
+    found = cam_nc.verify([("A1", "depth", {"z_min": 1.0})], tmp_path, known={})
+    assert [(f.program, f.check) for f in found] == [("A1.nc", "inches"), ("A1.nc", "inches")]
+
+
 def test_silent_freecad_output_is_a_failure():
     # freecadcmd exits 0 even when its script raised: only the marker line counts.
     with pytest.raises(cam_nc.FreeCadError):
@@ -108,23 +157,23 @@ def test_a_program_that_loads_its_first_tool_does_so_before_any_move(tmp_path):
 
 
 _TAP_STOP = (
-    "(ch-rocker-strap-tl-sub-plate-03-tap-clamp-1)\n(T6 Fisher spring tap guide)\n(Begin preamble)\nG17 G90\nG21\nG54\n"
+    "(ch-rocker-strap-tl-sub-plate-03-tap-clamp-1)\n(T6 Fisher spring tap guide)\n(Begin preamble)\nG17 G90\nG20\nG54\n"
     "M5\n%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP IN CLAMP HOLE 1\n"
-    "M6 T6\nG53 G0 Z0.000\nG0 X25.400 Y-41.910\n(4-40 TAP IN CLAMP HOLE 1)\nM30\n"
+    "M6 T6\nG53 G0 Z0.0000\nG0 X1.0000 Y-1.6500\n(4-40 TAP IN CLAMP HOLE 1)\nM30\n"
 )
 
 
 @pytest.mark.parametrize(
     ("fault", "seeded", "detail"),
     [
-        ("no retract", ("G53 G0 Z0.000\n", ""), "first motion is not a G53 G0 Z retract"),
-        ("XY before the retract", ("G53 G0 Z0.000\nG0 X25.400 Y-41.910\n", "G0 X25.400 Y-41.910\nG53 G0 Z0.000\n"), "first motion is not a G53"),
+        ("no retract", ("G53 G0 Z0.0000\n", ""), "first motion is not a G53 G0 Z retract"),
+        ("XY before the retract", ("G53 G0 Z0.0000\nG0 X1.0000 Y-1.6500\n", "G0 X1.0000 Y-1.6500\nG53 G0 Z0.0000\n"), "first motion is not a G53"),
         ("motion before the M6", ("M5\n", "G0 X0 Y0\nM5\n"), "motion before the M6"),
-        ("a part-coordinate Z", ("(4-40", "G0 Z5\n(4-40"), "a Z move in part coordinates"),
-        ("a feed move", ("G0 X25.400 Y-41.910\n", "G0 X25.400 Y-41.910 Z1\nG1 X26 Y-41.910 Z1 F100\n"), "only G0 in part coordinates"),
+        ("a part-coordinate Z", ("(4-40", "G0 Z0.2000\n(4-40"), "a Z move in part coordinates"),
+        ("a feed move", ("G0 X1.0000 Y-1.6500\n", "G0 X1.0000 Y-1.6500 Z0.0400\nG1 X1.0200 Y-1.6500 Z0.0400 F4.0000\n"), "only G0 in part coordinates"),
         ("an M0 stop", ("M30\n", "M0\nM30\n"), "an M0 holds the controller"),
         ("no M30", ("M30\n", "M2\n"), "last command is not M30"),
-        ("the wrong hole", ("X25.400", "X26.400"), "expected over"),
+        ("the wrong hole", ("X1.0000", "X1.0400"), "expected over"),
         ("the spindle on", ("M6 T6\n", "M6 T6\nM3 S900\n"), "the spindle stays off"),
         ("a bare M3", ("M6 T6\n", "M6 T6\nM3\n"), "M3/M4 starts the spindle"),
         ("a bare G28", ("M30\n", "G28\nM30\n"), "G28/G30 moves the guide"),
@@ -147,9 +196,9 @@ def test_text_left_outside_a_nested_comment_is_refused(tmp_path):
 
 
 def test_a_tap_stop_retract_must_reach_the_machine_top(tmp_path):
-    low = _program(tmp_path, _TAP_STOP.replace("G53 G0 Z0.000", "G53 G0 Z-50.000"))
+    low = _program(tmp_path, _TAP_STOP.replace("G53 G0 Z0.0000", "G53 G0 Z-2.0000"))
     found = [f.detail for f in _gcode.check_tap_stop(low, 6, (25.4, -41.91), 0.0)]
-    assert found == ["the G53 retract names Z-50.000, below the machine top 0.000"]
+    assert found == ["the G53 retract names Z-50.800, below the machine top 0.000"]
 
 
 def test_probe_sets_one_work_zero_after_a_touch_along_its_axis(tmp_path):
@@ -936,8 +985,8 @@ def test_fleet_supports_vise_body_and_stock_do_not(name):
 
 def test_verify_applies_the_shop_floor_and_reads_the_known_list(tmp_path):
     assert cam_nc.jaw_clearance_min_mm() == 1.0
-    (tmp_path / "A1.nc").write_text("G0 X5 Y-10 Z12\nG0 Z6.5\nG1 Y3 F500\nG0 Z12\n", encoding="utf-8")
-    (tmp_path / "B1.nc").write_text("G0 X5 Y-10 Z12\nG0 Z7.2\nG1 Y3 F500\nG0 Z12\n", encoding="utf-8")
+    (tmp_path / "A1.nc").write_text(_inches("G0 X5 Y-10 Z12\nG0 Z6.5\nG1 Y3 F500\nG0 Z12\n"), encoding="utf-8")
+    (tmp_path / "B1.nc").write_text(_inches("G0 X5 Y-10 Z12\nG0 Z7.2\nG1 Y3 F500\nG0 Z12\n"), encoding="utf-8")
     checks = [
         (name, "keep_out", {"radius": 6.35, "boxes": [_JAW]}) for name in ("A1", "B1")
     ]
@@ -986,7 +1035,8 @@ def test_a_listed_jaw_clearance_violation_is_stopped_in_the_op_that_runs_it():
     """Every file on KNOWN_JAW_CLEARANCE_VIOLATIONS opens each op that runs it
     (its instruction says "Run <program>") with cam_nc.DO_NOT_RUN_STOP, citing
     the shop floor; no op carries that stop for a file off the list."""
-    floor = f"{cam_nc.jaw_clearance_min_mm():.1f} mm floor"
+    # The traveler prints the floor in inches, as dot-leading three places.
+    floor = f"{cam_nc.jaw_clearance_min_mm() / _gcode.MM_PER_INCH:.3f}".removeprefix("0") + " floor"
     listed = cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS
     stopped: dict[str, int] = {}
     wrong = []

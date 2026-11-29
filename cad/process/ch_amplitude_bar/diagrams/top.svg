@@ -19,7 +19,7 @@
   <text class="label" x="319" y="417" text-anchor="end">{{process.end_protrusion_mm:in.2dot}} past the jaws' right side</text>
   <text class="label" x="20" y="60">1/2 in end mill, {{process.half_mill_projection_min_mm:in.2dot}} out of the collet (drawn short):</text>
   <text class="label" x="20" y="76">its side faces the four top ends to X0 (the length), the tip</text>
-  <text class="label" x="20" y="92">{{process.end_tip_below_mm:.1f}} mm under R, in passes along +Y {{process.end_step_max_mm:in.3dot}} apart,</text>
+  <text class="label" x="20" y="92">{{process.end_tip_below_mm:in.3dot}} under R, in passes along +Y {{process.end_step_max_mm:in.3dot}} apart,</text>
   <text class="label" x="20" y="108">from {{process.top_excess_max_mm:in.3dot}} out; the last pass drawn</text>
   <text class="label" x="319" y="175" text-anchor="end">fixed jaw behind; the moving</text>
   <text class="label" x="319" y="191" text-anchor="end">jaw, in front, as an outline</text>

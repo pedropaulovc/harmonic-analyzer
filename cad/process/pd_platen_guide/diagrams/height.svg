@@ -33,7 +33,7 @@
   <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
   <text class="label" x="440" y="147.69">Arrowed: this pass runs -X, along the rail;</text>
   <text class="label" x="440" y="163.69">the passes zigzag across it, end to end.</text>
-  <text class="label" x="440" y="187.69">1/2 in end mill, pd-platen-guide-15-height's pass Y-3.840,</text>
+  <text class="label" x="440" y="187.69">1/2 in end mill, pd-platen-guide-15-height's pass Y-.1512,</text>
   <text class="label" x="440" y="203.69">its last level, Z{{process.height_target_mm:in.4dot}}</text>
   <line class="leader" x1="438" y1="183.69" x2="310.04" y2="248.14"/>
   <circle class="leader-dot" cx="310.04" cy="248.14" r="2"/>
@@ -49,12 +49,12 @@
   <line class="dims" x1="166.2" y1="209.59" x2="200.2" y2="209.59"/>
   <line class="dims" x1="166.2" y1="220" x2="200.2" y2="220"/>
   <line class="dims" x1="190.2" y1="195.59" x2="190.2" y2="234"/>
-  <text class="label" x="204.2" y="222">0.521 mm</text>
+  <text class="label" x="204.2" y="222">.0205</text>
   <line class="dims" x1="110" y1="250" x2="160.2" y2="250"/>
-  <text class="label" x="135.1" y="266" text-anchor="middle">2.510 mm</text>
+  <text class="label" x="135.1" y="266" text-anchor="middle">.0988</text>
   <text class="label-on-clamp" x="140" y="234" text-anchor="middle">fixed jaw</text>
   <text class="label" x="20" y="141.59">Detail at the fixed jaw's top, 20 px/mm: the end mill's flat end</text>
   <text class="label" x="20" y="62">Drawn true: on this pass the end mill's end passes</text>
-  <text class="label" x="20" y="78">{{process.height_jaw_clear_mm:in.4dot}} over both jaw tops, 2.510 mm over the</text>
-  <text class="label" x="20" y="94">fixed jaw and 0.500 mm past the moving jaw's face.</text>
+  <text class="label" x="20" y="78">{{process.height_jaw_clear_mm:in.4dot}} over both jaw tops, .0988 over the</text>
+  <text class="label" x="20" y="94">fixed jaw and .0197 past the moving jaw's face.</text>
 </svg>

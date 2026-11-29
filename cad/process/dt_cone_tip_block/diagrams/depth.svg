@@ -19,8 +19,8 @@
   <line class="leader" x1="318.19" y1="129.37" x2="328.19" y2="119.37"/>
   <line class="datum" x1="572" y1="215.5" x2="592" y2="215.5"/>
   <text class="datum-label" x="596" y="219.5">Z0 the stacks' top (N)</text>
-  <text class="label" x="20" y="60">1/2 in end mill, first level Z12.226, the pass at</text>
-  <text class="label" x="20" y="76">Y-28.961 running −X (into the page);</text>
+  <text class="label" x="20" y="60">1/2 in end mill, first level Z.4813, the pass at</text>
+  <text class="label" x="20" y="76">Y-1.1402 running −X (into the page);</text>
   <text class="label" x="20" y="92">levels to Z{{process.depth_target_mm:in.4dot}}: this face becomes S</text>
   <line class="leader" x1="250" y1="92" x2="345.19" y2="124.37"/>
   <circle class="leader-dot" cx="345.19" cy="124.37" r="2"/>

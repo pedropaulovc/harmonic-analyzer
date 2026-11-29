@@ -20,9 +20,9 @@
   <text class="datum-label" x="610.8" y="80">Z0 pivot end</text>
   <line class="dims" x1="396.52" y1="108" x2="396.52" y2="154.33"/>
   <line class="dims" x1="396.52" y1="116" x2="604.8" y2="116"/>
-  <text class="label" x="406.52" y="110">shoulder at Z-{{cad.pivot_length_in:.3dot}}</text>
+  <text class="label" x="406.52" y="110">shoulder at Z-{{cad.pivot_length_in:.4dot}}</text>
   <text class="label" x="456.52" y="300">1/16 P1 blade, its chuck-side face</text>
-  <text class="label" x="456.52" y="316">on Z-{{cad.pivot_length_in:.3dot}}: plunged to the pivot's O.D.,</text>
+  <text class="label" x="456.52" y="316">on Z-{{cad.pivot_length_in:.4dot}}: plunged to the pivot's O.D.,</text>
   <text class="label" x="456.52" y="332">the corner sharp (R{{cad.pivot_corner_radius_max_mm:in.3dot}} MAX)</text>
   <text class="label" x="20" y="44">hatched: the groove, three plunges of the same blade next,</text>
   <text class="label" x="20" y="60">{{cad.groove_station_in:.3dot}}-{{cad.groove_end_station_in:.3dot}} from the shoulder, floor Ø{{cad.groove_dia_in:.3dot}}</text>

@@ -57,8 +57,9 @@
 # Zeroing: Z0 the spoil plate's bare top before the blanks go on, touched
 # with T1 on a .002 feeler leaf, kept for every load (the tool setter
 # measures each M6, holder swaps included); Y0 the fixed jaw, edge finder,
-# kept for side B and shifted by each load's width for side A (the load is
-# turned over as one stack, so every centre line moves by the same amount);
+# kept for side B and touched again on the jaw for each side-A load, shifted
+# by its width (the load is turned over as one stack, so every centre line
+# moves by the same amount);
 # X0 the left end of the blank against the fixed jaw, edge finder at 900
 # rpm, picked up again on every load and after the flip.
 #
@@ -90,7 +91,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in Setup 2; A, the far face, stays as bought. Mark A on each blank in Setup 1 and keep it readable."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "The spoil plate, the parallels, G54 Z0 and the noted Setup 2 G54 Y stay for every load and both sides, while the vise, parallels and spoil plate have not moved (moved: stop and tell the owner); X0 is picked up on every load."],
+  ["Zeros", "The spoil plate, the parallels and G54 Z0 stay for every load and both sides, while the vise, parallels and spoil plate have not moved (moved: stop and tell the owner). Y0 is the fixed jaw's face, touched with the edge finder in Setup 2 and again before each Setup 3 load goes in, shifted by that load's width; X0 is picked up on every load."],
   ["To buy", "To buy before Setup 6 (none on record): #0 steel wool, alcohol and cotton swabs."],
   ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
 ]
@@ -392,7 +393,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Mic each blank's thickness at both ends and the middle, and its width at the middle. Mark one wide face A with marking fluid along its length; the other is B. Number the blanks 1–{{process.quantity:d}} on A at one end, the left end in every setup, and write each blank's width (to .0001) beside its number. Keep the blanks in loads of four: 1–4, 5–8 and so on."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}}: this traveler's incoming-stock gate (the drawing's hub is {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}}, faced from B). Width .9960–1.0020: this traveler's gate, which keeps the pockets' 1 mm wall at the blank's sides (Setup 3 corrects Y for each load's total width). Outside either: set the blank aside and tell the owner."
+inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}}: this traveler's incoming-stock gate (the drawing's hub is {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}}, faced from B). Width .9960–1.0020: this traveler's gate, which keeps the pockets' .039 wall at the blank's sides (Setup 3 corrects Y for each load's total width). Outside either: set the blank aside and tell the owner."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -428,7 +429,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_m
 # .39-.50 over the blocks (the edge_* parameters above).
 [[setups.operations]]
 instruction = "Every lot, before the first load: console M6 T1. Mill one long edge of the new spoil plate, stood on edge on the vise bed between two 1-2-3 blocks a side on parallels, in three passes back to front, the table moving right (conventional), at most 10 in/min, so the plate is 3.940–3.960 wide."
-instruction_detailed = "Every lot, before the first load. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Calipers across the new spoil plate's width at its LEFT end: W. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair (one under each long edge, the outer one at the jaw). Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it onto the bed and the blocks onto their parallels while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, its top edge about .50 over them. Spindle stopped, touch the T1 tip on the top edge at the LEFT end over a .002 feeler leaf and note Z (mm); lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + W − 3.950) × 25.4. Take the top edge by hand jog in three passes along X, each with the table moving right (the cutter crossing the plate from its RIGHT end to its LEFT, the uncut edge in front of the cutter's centre: conventional), at most 10 in/min, the cutter running off both ends: first with its centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. The plate is then 3.950 wide, its top .39–.45 over the blocks' tops. Lift Z clear and stop the spindle before the next op."
+instruction_detailed = "Every lot, before the first load. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Calipers across the new spoil plate's width at its LEFT end: W. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair (one under each long edge, the outer one at the jaw). Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it onto the bed and the blocks onto their parallels while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, its top edge about .50 over them. Spindle stopped, touch the T1 tip on the top edge at the LEFT end over a .002 feeler leaf and note Z; lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + W − 3.950). Take the top edge by hand jog in three passes along X, each with the table moving right (the cutter crossing the plate from its RIGHT end to its LEFT, the uncut edge in front of the cutter's centre: conventional), at most 10 in/min, the cutter running off both ends: first with its centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. The plate is then 3.950 wide, its top .39–.45 over the blocks' tops. Lift Z clear and stop the spindle before the next op."
 feed = "hand"
 diagram = { file = "diagrams/plate_edge.svg", alt = "Section across the jaws from the LEFT end: the spoil plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
@@ -439,12 +440,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_width_mi
 
 [[setups.operations]]
 instruction = "Every lot: face the spoil plate's top alone to .583 on the 1 in and 1/2 in pairs stacked, its top above the jaws."
-instruction_detailed = "Every lot. Take the four blocks and the 1/2 and 9/16 in pairs out. Stack the set's 1 in pair on its 1/2 in pair, one stack against each jaw (1.5 in), the stacks centred along the jaws. Lay the plate flat on them, centred along them (its ends about 1 in past the 4 in stacks), its milled edge toward the moving jaw, LEFT end to the left; tap it down onto both stacks while closing the vise on the plate alone: the jaws grip the lower .27 of its edges and its top stands about .36 above them. Mic it at both ends (the anvil under the plate's end, past the stacks' ends): T, the thicker reading. Spindle stopped, touch the T1 tip on the plate's top over a .002 feeler leaf at the end that read T and note Z (mm); lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + T − .583) × 25.4 and face the whole top by hand jog in overlapping passes along X at most .4 apart, the cutter running off both ends and over both jaws' tops, so it leaves no lip at the edges. More than .050 to take off: two levels. Lift Z clear and stop the spindle before the next op."
+instruction_detailed = "Every lot. Take the four blocks and the 1/2 and 9/16 in pairs out. Stack the set's 1 in pair on its 1/2 in pair, one stack against each jaw (1.5 in), the stacks centred along the jaws. Lay the plate flat on them, centred along them (its ends about 1 in past the 4 in stacks), its milled edge toward the moving jaw, LEFT end to the left; tap it down onto both stacks while closing the vise on the plate alone: the jaws grip the lower .27 of its edges and its top stands about .36 above them. Mic it at both ends (the anvil under the plate's end, past the stacks' ends): T, the thicker reading. Spindle stopped, touch the T1 tip on the plate's top over a .002 feeler leaf at the end that read T and note Z; lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + T − .583) and face the whole top by hand jog in overlapping passes along X at most .4 apart, the cutter running off both ends and over both jaws' tops, so it leaves no lip at the edges. More than .050 to take off: two levels. Lift Z clear and stop the spindle before the next op."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Every lot, still clamped: the spoil plate's thickness after facing."
-inspection = ".578–.588 (the micrometers at both ends, the anvil under the plate's end): on the 15/16 in pair this puts the jaws' top .244–.254 above it. Over .588: face it again as in the op before (touch over the leaf, clear past the RIGHT end, start the spindle, Z in mm, face, lift Z clear and stop the spindle), with the thicker reading in place of T, and recheck. Under .578: saw a new plate and start again from the width op."
+inspection = ".578–.588 (the micrometers at both ends, the anvil under the plate's end): on the 15/16 in pair this puts the jaws' top .244–.254 above it. Over .588: face it again as in the op before (touch over the leaf, clear past the RIGHT end, start the spindle, face, lift Z clear and stop the spindle), with the thicker reading in place of T, and recheck. Under .578: saw a new plate and start again from the width op."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
 
 [[setups.operations]]
@@ -462,22 +463,22 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every lot, the plate clamped alone on the 15/16 in pair: the jaws' top above its top."
-inspection = "Jaws' top .237–.260 above the spoil plate's top (the calipers' depth rod, its end on the plate beside each jaw, near the jaws' left side and near the plate's right end; the plate touches both jaws): .237 grips the blanks the shop's 6 mm minimum; .260 keeps the jaws .040 under the faced B face (.3005). A plate faced to .583 reads about .249. Outside the band, or the four readings spread more than .002: open the vise, lift the plate, wipe the parallels, the vise bed and the plate's underside of chips, set it back, clamp it alone and check again. Still outside: check the parallels are the 15/16 in pair and mic the plate again (.578–.588); both right: stop and tell the owner."
+inspection = "Jaws' top .237–.260 above the spoil plate's top (the calipers' depth rod, its end on the plate beside each jaw, near the jaws' left side and near the plate's right end; the plate touches both jaws): .237 grips the blanks the shop's .236 minimum; .260 keeps the jaws .040 under the faced B face (.3005). A plate faced to .583 reads about .249. Outside the band, or the four readings spread more than .002: open the vise, lift the plate, wipe the parallels, the vise bed and the plate's underside of chips, set it back, clamp it alone and check again. Still outside: check the parallels are the 15/16 in pair and mic the plate again (.578–.588); both right: stop and tell the owner."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Then G54 Z0 on the spoil plate's top with T1; the plate is not lifted again this lot."
-instruction_detailed = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Spindle stopped, the T1 tip just dragging a .002 feeler leaf on the spoil plate's top: G10 L20 P1 Z0.051. This Z0 stays for every load and both sides; from here on the spoil plate is not lifted, only brushed and stoned in place, and never clamped: the jaws close on the blanks."
+instruction_detailed = "Open the vise a quarter turn, the jaws just off the plate: it stays on the parallels, the moving one under its milled edge (pushed out with the jaw: slide it back flush with that edge). Spindle stopped, the T1 tip just dragging a .002 feeler leaf on the spoil plate's top: G10 L20 P1 Z.0020. This Z0 stays for every load and both sides; from here on the spoil plate is not lifted, only brushed and stoned in place, and never clamped: the jaws close on the blanks."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Y0 the fixed jaw's face: edge finder (900 rpm), from the blanks' side. Send $# and note the G54 line's Y for Setup 3."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from the blanks' side (−Y): G10 L20 P1 Y-2.540. Send $# and write down the G54 line's Y: Setup 3 sets each load's Y from it."
+instruction = "G54 Y0 the fixed jaw's face: edge finder (900 rpm), from the blanks' side. Setup 3 touches the jaw again the same way for each load."
+instruction_detailed = "Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from the blanks' side (−Y): G10 L20 P1 Y-.1000. Y0 stays for every Setup 2 load; Setup 3 touches the jaw again the same way before each load goes in, shifted by its width."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Every load: load four blanks as in Holding; G54 X0 the left end of the blank against the fixed jaw: edge finder (900 rpm), from the left."
-instruction_detailed = "Load the four as in Holding. Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: G10 L20 P1 X-2.540."
+instruction_detailed = "Load the four as in Holding. Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
@@ -498,7 +499,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_ba
 
 [[setups.operations]]
 instruction = "First load only, once, and only when the op before read over .3010: lower Z0 by the excess and run ch-channel-lever-01-face-b again."
-instruction_detailed = "Send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − (the reading − {{process.hub_thickness_mm:in.4dot}}) × 25.4): a reading of .3015 lowers Z0 .0254 mm. Run ch-channel-lever-01-face-b again. The corrected Z0 stays for ch-channel-lever-02-pocket-b onward, for every later load and for side A."
+instruction_detailed = "With the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{process.hub_thickness_mm:in.4dot}})), which lowers Z0 by the excess: a reading of .3015 lowers Z0 .0010. Run ch-channel-lever-01-face-b again. The corrected Z0 stays for ch-channel-lever-02-pocket-b onward, for every later load and for side A."
 feed = "hand"
 
 [[setups.operations]]
@@ -655,7 +656,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Take the load's four blanks as left by Setup 2 (side B done, deburred, kept in their order) and turn them over together as one stack about its length (A up, B on the spoil plate): the blank that was against the fixed jaw now lies against the moving jaw; numbers still at the left ends. Back on the spoil plate, still against the fixed jaw on the 15/16 in parallels with the moving parallel under its milled edge (moved: slide it back flush), left ends flushed as in Setup 2 (the 1-2-3 block's 3 in edge set twice, overlapping, against the spoil plate's left edge; all four ends felt flush). Tap the blanks down while closing the vise: the jaws grip the blanks only, as in Setup 2."
-datum = "Program ch-channel-lever-05-pocket-a (T1, T2). G54: X0 the left end of the blank against the fixed jaw (picked up again on every load), Y0 the noted Setup 2 Y shifted by this load's width (op below), Z0 unchanged."
+datum = "Program ch-channel-lever-05-pocket-a (T1, T2). G54: X0 the left end of the blank against the fixed jaw (picked up again on every load), Y0 the fixed jaw's face shifted by this load's width (touched again before the load goes in, op below), Z0 unchanged."
 diagram = { file = "diagrams/side_a_pocket.svg", alt = "The load turned over as one stack, A up, on the spoil plate, the blanks still whole rectangles (the outline comes in Setup 4); left of their left ends the 1-2-3 block that flushes them, as in Setup 2 (across blanks 1–3 and the plate's left edge, then dashed across blanks 2–4); what this setup cuts is hatched: each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, and the two 1/8 in rings round the hub at ±55°, to the web's far face. The bore and holes from Setup 2 show through. A 2.5 x detail shows one hub." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -671,13 +672,13 @@ inspection = "A 6 in rule laid across the spoil plate at both ends and the middl
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Every load: edge finder (900 rpm): G54 X0 on the left end of the blank against the fixed jaw, from the left."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: G10 L20 P1 X-2.540."
+instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): G54 Y0 from W, this load's width, with the edge finder on the fixed jaw's face as in Setup 2. Z0 stays."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. Turned over as one stack, every blank's centre line moves by 4.0000 − W, the same for all four. Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from the blanks' side (−Y): G10 L20 P1 Y(−.1000 + (W − 4.0000)), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9960 enters G10 L20 P1 Y-.1040 and moves Y0 .0040 toward the fixed jaw. Then turn the four over and clamp them as in the Holding."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Every load: G54 Y from W, this load's width; then console M6 T1. Z0 stays."
-instruction_detailed = "W = the sum of the four widths written on this load's blanks in Setup 1. Turned over as one stack, every blank's centre line moves by 4.000 − W, the same for all four: G10 L2 P1 Y(the noted Setup 2 Y − (W − 4.000) × 25.4). Example: W = 3.9960 moves Y0 .1016 mm toward the fixed jaw. Console M6 T1."
+instruction = "Every load, clamped: edge finder (900 rpm): G54 X0 on the left end of the blank against the fixed jaw, from the left; then console M6 T1."
+instruction_detailed = "Edge finder (900 rpm), its tip .10 below the blanks' top, on the left end of the blank against the fixed jaw, from the left: G10 L20 P1 X-.1000. Console M6 T1."
 feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
@@ -760,7 +761,7 @@ inspection = "A 6 in rule laid across the spoil plate at both ends and the middl
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Next load: take the next load's four (side B done), turn them over, clamp them as in Setup 3 and repeat Setup 3 and this setup from its first op."
+instruction = "Next load: take the next load's four (side B done) and repeat Setup 3 and this setup from Setup 3's G54 Y op (Y0 set before they go in, then the four turned over and clamped as in Setup 3)."
 feed = "hand"
 
 [[setups]]

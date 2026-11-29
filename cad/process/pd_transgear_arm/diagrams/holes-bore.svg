@@ -19,7 +19,7 @@
   <circle class="leader-dot" cx="174.43" cy="365" r="2"/>
   <line class="leader" x1="271.1" y1="349" x2="307.77" y2="365"/>
   <circle class="leader-dot" cx="307.77" cy="365" r="2"/>
-  <text class="title" x="20" y="44">section at the pivot (X13.9), from the RIGHT end (7 px/mm)</text>
+  <text class="title" x="20" y="44">section at the pivot (X.5472), from the RIGHT end (7 px/mm)</text>
   <path class="cutter" d="M258.52 56L258.52 297L241.1 307.47L223.68 297L223.68 56L232.39 53L241.1 56L249.81 53Z"/>
   <line class="arrow" x1="207.1" y1="76" x2="207.1" y2="116"/>
   <text class="label" x="20" y="76">#9 drill, in and out at feed:</text>
