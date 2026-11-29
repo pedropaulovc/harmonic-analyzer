@@ -67,7 +67,7 @@ title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13 (the drawing's note 2)"
-stock = "Per arm: one finished hub MHA-CH-12 (its land slides by hand into a strap's reamed hole; the Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore drilled with the letter-D drill; {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Once, for the six bond saddles (Setup 1): 20 in of the owned 1/2 × 1 in 6061 bar."
+stock = "Per arm: one finished hub MHA-CH-12 (its land slides by hand into a strap's reamed hole; the Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore drilled with the letter-D drill; {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long) and one finished strap MHA-CH-13; {{process.quantity:d}} arms."
 shop = "../shop"
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
@@ -351,7 +351,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Unclamp. File the burrs off the slot's edges and the blank's ends: none may stand on a shoulder or on the floor."
+instruction = "Unclamp. File the burrs off the slot's edges, where the passes ran out: none may stand on a shoulder or on the floor."
 feed = "hand"
 
 [[setups.operations]]
