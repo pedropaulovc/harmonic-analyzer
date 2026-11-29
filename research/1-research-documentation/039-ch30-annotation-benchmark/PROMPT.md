@@ -22,5 +22,5 @@ Steps:
 7. Return the final JSON verbatim as your last message, plus one line per point
    stating how you verified it.
 
-If the /developing-solidworks skill is unavailable in your session, skip it; it is
+If the /developing-solidworks skill is unavailable in your session, skip it — it is
 irrelevant to this task.

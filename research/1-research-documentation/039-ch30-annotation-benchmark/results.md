@@ -1,9 +1,9 @@
-# ch30 annotation benchmark: results
+# ch30 annotation benchmark — results
 
 ## Convention-normalized (headline)
 
-Analyzer-corner names may apply ONE consistent left/right relabel per image,
-because SPEC's "machine-relative" left/right was ambiguous and models split between the
+Analyzer-corner names may apply ONE consistent left↔right relabel per image —
+SPEC's "machine-relative" left/right was ambiguous and models split between the
 machine's-own-left and viewer-facing-front conventions. This table scores dot
 PLACEMENT; the flips used are listed below the strict table.
 
