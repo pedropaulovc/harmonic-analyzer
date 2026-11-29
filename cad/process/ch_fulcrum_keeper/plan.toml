@@ -73,6 +73,7 @@ rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
   ["To order", "The blackening's supplies (the last setup waits for them): #0 steel wool, alcohol and cotton swabs."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 8's edge break waits for both."],
 ]
 
 [cad]
@@ -311,6 +312,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -753,10 +765,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer .010 max: smooth file on the outside edges, the scraper from the deburring set on the bore's, the foot hole's and the crown hole's mouths (no countersink). Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the lug's outer face O flat: stone them lightly on a flat stone. Wash off the oil."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer .010 max: the air chamfer tool on the outside edges (steel inserts, depth 0.2 mm, tried on a scrap edge first), the scraper from the deburring set on the bore's, the foot hole's and the crown hole's mouths (no countersink). Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the lug's outer face O flat: stone them lightly on a flat stone. Wash off the oil."
 feed = "hand"
 inspection = "I down on the surface plate: it does not rock. The combination square's blade on edge across O, along and across it (the foot stands past that face, so it cannot go down on the plate): no light under the blade. No burr stands proud."
 gauge_checks = "other"

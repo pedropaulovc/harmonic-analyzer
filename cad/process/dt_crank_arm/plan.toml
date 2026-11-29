@@ -66,7 +66,7 @@ title = "This job"
 rows = [
   ["As supplied", "Width and thickness are the bar's, as supplied (drawing note 1): no face or edge is machined."],
   ["Not made here", "The seam (5/32 drill .17 deep, drawing note 3) is drilled at assembly, not here."],
-  ["Waiting on", "The ZZ minus pin set is ordered, not received: Setup 4's countersink check waits for its .118 pin."],
+  ["Waiting on", "The ZZ minus pin set is ordered, not received: Setup 4's countersink check waits for its .118 pin. The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both."],
 ]
 
 [cad]
@@ -253,6 +253,16 @@ name = "Pin gauge .118 minus"
 ref = "pin-gauges"  # A1-pin-set-061-250, its minus box (Haas 09-0101)
 description = "Class ZZ pin gauge .118 minus (.1178-.1180), from the minus set on order: the countersink's Ø.122 MAX with the height gauge"
 status = "not_received"
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -508,10 +518,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "deburr"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge of both rounds and the two sawn-edge corners where the rounds meet the edges, both mouths of the seat, the anchor hole's two mouths and the pivot hole's underside mouth (not the countersink), to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max (deburring tool and smooth file). Run the taps through again by hand to clear the burrs. Wash off the oil and chips."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every edge of both rounds with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the two sawn-edge corners where the rounds meet the edges, both mouths of the seat, the anchor hole's two mouths and the pivot hole's underside mouth (not the countersink) with the deburring tool and smooth file. Run the taps through again by hand to clear the burrs. Wash off the oil and chips."
 feed = "hand"
 
 [[setups.operations]]

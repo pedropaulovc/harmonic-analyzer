@@ -70,6 +70,7 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} thick (face A to face B)."],
   ["To buy", "Not on hand, to buy before the job: the .2510 reamer and the seat's two Class ZZ pins (.157 plus, .160 minus)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
 ]
 
 [cad]
@@ -286,6 +287,17 @@ ref = "feeler-gauges"
 id = "pins-1570"
 name = "Class ZZ pins: .157 plus (GO) and .160 minus (NO-GO)"
 ref = "zz-pins-1570-1600"
+status = "to_order"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
 status = "to_order"
 
 [[setups]]
@@ -587,10 +599,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the seat's mouth flush (no countersink); break every other edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Wash off the oil."
+instruction = "Deburr the seat's mouth flush (no countersink); break every other edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the slot's and the bores' edges with the smooth file. Wash off the oil."
 feed = "hand"
 
 [[setups.operations]]

@@ -73,6 +73,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.outer_face_length_min_in:.2dot}}–{{cad.outer_face_length_max_in:.2dot}} long (F to O), {{cad.high_side_width_min_in:.2dot}}–{{cad.high_side_width_max_in:.2dot}} wide (L to H); the neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}} thick, the foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}}."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 9's edge break waits for both."],
 ]
 
 [cad]
@@ -324,6 +325,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -773,10 +785,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: smooth file on the outside edges, the scraper from the deburring set on the holes' mouths (no countersink). Leave the inside corner under the foot as cut (R.040 max: the end mill's corner; do not file a radius into it). Stone the seat lightly on a flat stone. Wash off the oil."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges, the scraper from the deburring set on the holes' mouths (no countersink). Leave the inside corner under the foot as cut (R.040 max: the end mill's corner; do not file a radius into it). Stone the seat lightly on a flat stone. Wash off the oil."
 feed = "hand"
 inspection = "The seat on the surface plate: it does not rock. No burr stands proud, none in the thread's mouth."
 gauge_checks = "other"

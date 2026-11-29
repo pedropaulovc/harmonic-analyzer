@@ -142,3 +142,16 @@ cite = [
   "Owner (Pedro) 2026-11-24, measured, verbatim (cnc rulings record, C:/farm-runs/triage-2026-11-19/cnc/rulings.md): \"jaw fronts to the rear of the spindle 17in\"",
 ]
 note = "Ownership, the tailstock taper, the spindle bore, the power-feed ranges and the supported bar length behind the chuck (jaw_fronts_to_spindle_rear_in measured 17 in by the owner 2026-11-24; bar_behind_jaw_fronts_max_in is that less bar_behind_margin_in: bar ends inside the spindle unless an outboard support is declared); its other facts are cad/process/shop/, same key. Explicit on_hand preserves the pre-split ASSEMBLY.md OWNED, which read a shop.toml record with no present key as owned."
+
+# The makerspace's air compressor and hose (owner 2026-11-28: available at
+# the makerspace): the mini air chamfer tool's supply (tools.air-chamfer-tool,
+# 1/4 in inlet, 90 psi). Makerspace equipment (owner ruling 2026-11-20,
+# #2288); make, model, tank, rated pressure and the hose's coupler are not on
+# record.
+[machines.air-compressor-makerspace]
+name = "Air compressor and air hose (makerspace)"
+kind = "air_compressor"
+status = "on_hand"
+location = "makerspace"
+note = "The makerspace's, available to use. Make, model, rated pressure and the hose's coupler not recorded: the chamfer tool's 1/4 in inlet needs a plug that fits that coupler."
+cite = ["Owner (Pedro) 2026-11-28: the makerspace has an air compressor and hose"]

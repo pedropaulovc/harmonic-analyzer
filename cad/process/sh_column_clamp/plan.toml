@@ -108,6 +108,7 @@ rows = [
   ["Order", "Every blank goes through a setup before the next setup starts. From the pair bore (Setup 9) on, each back stays with its own front."],
   ["Programs", "A CC file cuts any blank, a CF file a front, a CB file a back or the pair. One T number is one tool in every file (Tools, below)."],
   ["Finished sizes", "Setup 1's table."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both."],
 ]
 
 
@@ -388,6 +389,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -1107,10 +1119,18 @@ gauge_checks = [
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer-steel"
 drilling = "none"
 sizing = "other"
-instruction = "Every half, the one edge break: every edge, the bore's at the top and bottom faces and along the mating face included, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, scraper and smooth file; no burr may stand proud of the mating face. Keep N and B readable. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
+instruction = "Fit the steel inserts in the air chamfer tool in place of its aluminium ones; set its depth to 0.2 mm and try it on a scrap edge of the bar: the chamfer no wider than {{cad.chamfer_max_in:.3dot}}."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "air-chamfer"
+drilling = "none"
+sizing = "other"
+instruction = "Every half, the one edge break: every edge, the bore's at the top and bottom faces and along the mating face included, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool, the bore's edges with the scraper and smooth file; no burr may stand proud of the mating face. Keep N and B readable. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
 feed = "hand"
 
 [[setups.operations]]

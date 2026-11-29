@@ -104,6 +104,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_edge_width_min_in:.2f}}–{{cad.right_edge_width_max_in:.2f}} long, {{cad.top_edge_height_min_in:.2f}}–{{cad.top_edge_height_max_in:.2f}} high, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick."],
   ["To buy", "The two pin gauges before the final inspection; the Brass Black kit before Setup 8."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 7's edge break waits for it."],
 ]
 
 [cad]
@@ -395,6 +396,12 @@ id = "ca-accelerator"
 name = "Starbond CA accelerator spray"
 ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -908,10 +915,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break all twelve outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file: the eight round the two faces and the four at the corners. File off any fin the tape left at the bottom of an edge."
+instruction = "File off any fin the tape left at the bottom of an edge. Then break all twelve outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first): the eight round the two faces and the four at the corners."
 feed = "hand"
 inspection = "No sharp edge or corner; no burr proud of any face or edge. One left: file it off."
 gauge_checks = "other"

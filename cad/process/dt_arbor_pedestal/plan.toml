@@ -73,6 +73,7 @@ rows = [
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says, pick up again the zeros below, then run the file and its checks."],
   ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 7's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
   ["To buy", "Rust-Oleum Stops Rust Clean Metal Primer 7780830 (not owned; the last setup waits for it)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 8's edge break waits for both."],
 ]
 
 [cad]
@@ -317,6 +318,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -784,10 +796,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: smooth file on the outside edges, the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink). Leave the step's inside corner as cut. Keep the seat flat: stone it lightly on a flat stone. Wipe off the oil and the stone's grit before the seat goes on the surface plate."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges, the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink). Leave the step's inside corner as cut. Keep the seat flat: stone it lightly on a flat stone. Wipe off the oil and the stone's grit before the seat goes on the surface plate."
 feed = "hand"
 inspection = "The seat down on the surface plate: it does not rock and no burr stands proud."
 gauge_checks = "other"

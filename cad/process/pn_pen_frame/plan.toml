@@ -73,6 +73,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}} wide (L, the left face, to the right face), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (B, the bottom end with the tap, to T, the top end), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face to front face)."],
   ["Coolant", "Brass: no coolant on the end mills."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it."],
 ]
 
 [cad]
@@ -264,6 +265,12 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -648,10 +655,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: every outside edge, the window's edges on both faces, the drill's exit in the window and the thread's mouth on B, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; no countersink at the tap. The window's corners stay sharp to the cutter's radius: break their edges only. Wash off the oil. Finish: as machined, no coating."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every outside edge with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first); the window's edges on both faces, the drill's exit in the window and the thread's mouth on B with the scraper from the deburring set and a smooth file; no countersink at the tap. The window's corners stay sharp to the cutter's radius: break their edges only. Wash off the oil. Finish: as machined, no coating."
 feed = "hand"
 inspection = "Accepted on the mill: height, width, depth (Setups 3, 5, 7), the window and its rails (Setup 7), the hole's place (Setup 8). Here: no burr stands on any edge, the window's corners are round with no step (the 1/8 in end mill's finish), and the tapped hole shows full threads through the bottom rail into the window."
 gauge_checks = "other"

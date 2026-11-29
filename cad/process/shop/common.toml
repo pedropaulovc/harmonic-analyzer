@@ -782,6 +782,20 @@ diameter_mm = 6.35
 # range 1-16.5 mm, angle 90°. MHA-PD-19 chamfers K's mouth with it.
 [tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5)
 description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMaster 4289A78), with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
+# The mini air chamfer tool (inventory tools.air-chamfer-tool, bought by the
+# owner 2026-11-28) breaks the outside edges of the milled flat and square
+# bar parts at the bench: a 45° chamfer, depth set 0.1-0.9 mm (Amazon
+# B0DN47YV56, read 2026-11-28), so the title block's R.010 or .010 chamfer
+# MAX edge break (cad/config/title_block.yaml in.edge_break) is a 0.2 mm
+# (.008) setting. Its included C inserts are for aluminium (owner 2026-11-28);
+# brass takes them too (the listing puts copper with aluminium), steel the
+# steel inserts (inventory tools.air-chamfer-inserts-steel, to buy). The
+# listing gives no smallest hole, so the plans keep hole mouths on the
+# deburring set.
+[tools.air-chamfer-tool]  # inventory tools.air-chamfer-tool (AMTOVL AVL055)
+description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, depth 0.1–0.9 mm, 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
+[tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Amazon B0CJXPQ7C8)
+description = "Carbide triangular C inserts for steel, 10, for the mini air chamfer tool (Amazon B0CJXPQ7C8)"
 [tools.die-stock-13-16]  # inventory holders.die-stock-13-16
 description = "Die stock for 13/16 in round dies (Drillco 3000DS1)"
 [tools.dies-zoro-wb7365521946]  # inventory tools.dies-zoro-wb7365521946

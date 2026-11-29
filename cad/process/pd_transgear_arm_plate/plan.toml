@@ -114,6 +114,7 @@ title = "This job"
 rows = [
   ["Edges", "The two long edges are the bar's, as supplied: no cut touches them."],
   ["To buy", "To buy before starting: the bar, the over/under reamer set (its .4385), the 3/8 in 82° countersink and the .061-.500 pin gauge set (Setup 2 checks the countersinks while the blank is still bonded)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both."],
 ]
 
 [cad]
@@ -383,6 +384,17 @@ id = "ca-accelerator"
 name = "Starbond CA accelerator spray"
 ref = "ca-accelerator-starbond"
 description = "Starbond CA glue accelerator: misted on face A's tape so the glue grabs at once (Setup 2)"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -745,10 +757,10 @@ gauge_checks = [
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "deburr"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max (deburring scraper and smooth file); deburr the screw holes' face-A mouths and K's rear-face mouth flush (not K's chamfer, not the countersinks). Wash off the chips."
+instruction = "Break every outside edge of the outline on both faces to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first; the smooth file where it does not reach); deburr the screw holes' face-A mouths and K's rear-face mouth flush with the deburring scraper (not K's chamfer, not the countersinks). Wash off the chips."
 feed = "hand"
 inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"

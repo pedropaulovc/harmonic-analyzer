@@ -88,6 +88,7 @@ rows = [
   ["Slide faces", "Two slide faces, {{cad.front_face_finish_ra_uin:d}} µin Ra: the top face T, milled here, and the front face F, the bar's cold-finished skin, never cut: keep F off chips and grit."],
   ["Not made here", "The 2X #4-40 UNC tapped holes (the drawing: spotted through MHA-PD-14 at assembly)."],
   ["To buy", "The 3/8 x 1 in bar before Setup 1; the pin-gauge sets before Setup 3."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 6's edge break waits for both."],
 ]
 
 [cad]
@@ -357,6 +358,17 @@ ref = "deburring-set"
 id = "pin-gauges"
 name = "Pin gauges .011-.500, to buy"
 ref = "pin-gauges"
+status = "to_order"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
 status = "to_order"
 
 [[setups]]
@@ -735,10 +747,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file; a light stroke only along T's and F's edges, the file kept off their flats (the slide faces). Wash off the oil and dry."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), but not T's and F's edges (the slide faces): those a light stroke of the smooth file along them, the file kept off their flats. Wash off the oil and dry."
 feed = "hand"
 inspection = "No burr stands proud of any face or end. One does: file it off."
 gauge_checks = "other"

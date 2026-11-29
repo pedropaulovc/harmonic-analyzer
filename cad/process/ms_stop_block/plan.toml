@@ -74,6 +74,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (locating end to far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (locating edge to top face), ({{cad.envelope_z_in:.2dot}}) deep (mating face to back face)."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 11's edge break waits for it."],
 ]
 
 [cad]
@@ -299,6 +300,12 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -760,10 +767,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the rebate: its ends where the end facing broke through, its edges along the mating face and the roof's underside (a scraper from the deburring set, lightly: the rebate's height is a sliding fit, NOTE 1; leave the roof-to-back inside corner as cut, R{{cad.rebate_corner_radius_max_in:.3dot}} max, and do not file or scrape a radius into it), the thumb hole's exit in the rebate and its mouth on the locating edge. Break every other edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Deburr the rebate: its ends where the end facing broke through, its edges along the mating face and the roof's underside (a scraper from the deburring set, lightly: the rebate's height is a sliding fit, NOTE 1; leave the roof-to-back inside corner as cut, R{{cad.rebate_corner_radius_max_in:.3dot}} max, and do not file or scrape a radius into it), the thumb hole's exit in the rebate and its mouth on the locating edge. Break every other edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the smooth file."
 feed = "hand"
 
 [[setups.operations]]
