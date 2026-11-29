@@ -135,17 +135,23 @@ cite = [
 # MHA-DT-12-TL-01 (cam turning fixture, #2361) press reams, both REAM_H7's
 # +.0005/0: the stub hole for the 97175A344 pull-out dowel (+.0001/+.0003 over
 # 3/8, so .0006-.0013 interference) and the clock pin's blind hole for the
-# .0375 minus gauge pin. To purchase: not owned; SKU and price read live on
-# each vendor page 2026-11-14 (McMaster's .0365 is not listed; KBC's is).
+# .0375 minus gauge pin. The stub hole is cut with the .3740 (3/8 under)
+# member of the Shars 404-7303 over/under set, the set that also supplies
+# tools.reamer-4385 (owner direction 2026-11-28, Pedro: no separate .3740
+# reamer purchase); the set is ordered, not received. The .0365 is to
+# purchase: not owned; its SKU and price were read live on KBC's page
+# 2026-11-14 (McMaster's .0365 is not listed; KBC's is).
 [tools.reamer-3740]
-name = "Alvord-Polk .3740 in (3/8 undersized) HSS straight-flute chucking reamer"
+name = ".3740 in (3/8 under) HSS chucking reamer, member of the Shars 404-7303 set"
 kind = "reamer"
-make = "Alvord-Polk Tool"
-sku = "3087A55"
-source = "https://www.mcmaster.com/3087A55/"
-status = "to_order"
-purchase = "McMaster-Carr 3087A55, $40.24 (listing read live 2026-11-14); catalogue cutting band 0 to +.0002, .3740-.3742, inside the hole's .3740-.3745 band."
-note = "Not owned: to buy. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50."
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
+status = "not_received"
+cite = [
+  "Owner (Pedro) 2026-11-28: no separate .3740 reamer purchase; the stub hole is cut with the 404-7303 set's .3740 member.",
+]
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the McMaster-Carr 3087A55 single. MHA-DT-12-TL-01 stub hole, Ø.3740 REAM THRU (no band), press fit on TL-VN-50. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's REAM_H7 analysis band .3740-.3745 (+.0005/0). The owner's photo of the set shows a .374 member: mike it on receipt. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the member is missing or worn."
 dia_in = [0.3740, 0.3742]
 
 [tools.reamer-0365]
