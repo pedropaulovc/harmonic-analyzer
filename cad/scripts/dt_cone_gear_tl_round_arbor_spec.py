@@ -56,6 +56,7 @@ from _inch_wall_limits import WALL_FLOOR_MM
 from _mcmaster_90480a009 import ACROSS_FLATS as _NUT_ACROSS_FLATS
 from _package_units import drawing_unit
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
+from _turned_corner_volume import ring_fillet_volume_mm3
 
 PART_NAME = "dt-cone-gear-tl-round-arbor"
 _ROW = _config.parts("dt-cone-gear-tl-round-arbor")
@@ -181,10 +182,20 @@ if STANDOFF - _PAIR < CHUCK_STANDOFF_MIN - 1e-9:
     raise AssertionError("the blank's near face stands closer than .75 to the jaws")
 # The seat stops short of the blank's far face, so the collar always bears
 # on the blank, never on the seat's end (rule 19: held by the loose bands).
+# The step down to the pilot has a root the collar's bore edge could ride
+# (its drilled mouth has the title block's break, no minimum, and the collar
+# can lie against the pilot): owner audit 2026-11-29 (inside-corner seats).
+# The root prints SEAT_END_R MAX and the seat ends short of the blank's far
+# face by more than that radius, so the fillet's whole axial run along the
+# pilot stays under the blank and the collar's face never meets it, whatever
+# its bore edge.
 SEAT_LENGTH = 0.24 * INCH
-if SEAT_LENGTH + _PAIR >= FACE_MIN_MM:
-    raise AssertionError("the seat's end can reach the blank's far face")
-SEAT_ENGAGEMENT_MIN = SEAT_LENGTH - _PAIR
+SEAT_END_R = 0.010 * INCH
+SEAT_END_COLLAR_AIR_MIN = FACE_MIN_MM - (SEAT_LENGTH + _PAIR) - SEAT_END_R
+if SEAT_END_COLLAR_AIR_MIN < 0.001 * INCH:
+    raise AssertionError(
+        "the collar can meet the seat-end root: it bears on the arbor, not the blank"
+    )
 # Pilot: the collar's drilled bore slides on it; under the blank's bore so
 # the blank passes over it, over the thread's major so the thread is
 # reduced. A plain clearance size at the title block's .XXX band, never a
@@ -195,6 +206,10 @@ PILOT_DIA = 0.220 * INCH
 PILOT_END = 0.42 * INCH
 if not PILOT_DIA + _XXX < BORE_MIN_MM:
     raise AssertionError("the blank does not pass over the largest pilot")
+# The seat-end root fits on its step: the seat stands over the pilot by
+# more than the radius at the printed limits.
+if (SEAT_DIA_MIN - (PILOT_DIA + _XXX)) / 2.0 - SEAT_END_R < 0.001 * INCH:
+    raise AssertionError("the seat-end root is taller than its step")
 # Thread: #8-32 UNC, the title block carries the class (rule 2). ASME B1.1
 # #8-32 UNC-2A: major .1631/.1571; the root (UNR minimum root radius) stands
 # 1.22687 p under the major, so its least diameter is
@@ -235,14 +250,35 @@ OVERALL_LENGTH = GRIP_LENGTH + STANDOFF + ARBOR_END
 if THREAD_ROOT_MIN / 2.0 >= WALL_FLOOR_MM:
     raise AssertionError("the #8-32 root now holds a centre hole's wall")
 
-# Shoulder root: the blank bears flat on the shoulder, so its root may not
-# stand proud of the bore's edge break: R.004 MAX, the keyed arbor's (and
-# MHA-DT-04's land-step root), printed as a single limit with " MAX" as the
-# value's suffix and no native tolerance. It serves the seat's mate, so it
-# carries the seat's note flag (rule 4).
-SHOULDER_R = 0.004 * INCH
-SHOULDER_R_TOL_TYPE = 0  # swTolType_e.swTolNONE
-SHOULDER_R_SUFFIX = " MAX"
+# Shoulder relief groove (owner audit 2026-11-29, inside-corner seats): T024
+# bears on the shoulder with a reamed bore whose mouth has only the title
+# block's break, no minimum, so ANY root radius left in the corner would
+# lift it off the face. The corner is undercut instead: a groove into the
+# seat at the shoulder, both its corners the sharp-nose HSS tool's
+# (cad/process/shop: tools.lathe-tool-sharp-nose, nose R.004 or less), so
+# the shoulder face runs down past the bore's edge. The blank lies against
+# the seat, so its bore's edge stands at the seat's own radius on that side:
+# the groove's corner tops stand under the smallest seat by
+# SHOULDER_GROOVE_BORE_AIR_MIN. Its Ø and width print at the title block's
+# .XX; every corner limit prints as a single limit with " MAX" as the
+# value's suffix and no native tolerance (the keyed arbor's).
+SHOULDER_GROOVE_DIA = 0.22 * INCH
+SHOULDER_GROOVE_WIDTH = 0.02 * INCH
+SHOULDER_GROOVE_R = 0.004 * INCH
+SHOULDER_GROOVE_BORE_AIR_MIN = SEAT_DIA_MIN / 2.0 - (
+    (SHOULDER_GROOVE_DIA + _XX) / 2.0 + SHOULDER_GROOVE_R
+)
+if SHOULDER_GROOVE_BORE_AIR_MIN < 0.001 * INCH:
+    raise AssertionError("a shoulder-groove corner stands under the blank's bore edge")
+if SHOULDER_GROOVE_WIDTH - _XX - 2.0 * SHOULDER_GROOVE_R < 0.001 * INCH:
+    raise AssertionError("the shoulder groove has no floor between its two corners")
+# Not the arbor's weakest section: the thread relief is.
+if (SHOULDER_GROOVE_DIA - _XX) - (RELIEF_DIA + _XXX) < 0.001 * INCH:
+    raise AssertionError("the shoulder groove is the arbor's least section")
+# The blank bears on the seat from the groove's far wall to the seat's end.
+SEAT_ENGAGEMENT_MIN = SEAT_LENGTH - _PAIR - (SHOULDER_GROOVE_WIDTH + _XX)
+CORNER_R_TOL_TYPE = 0  # swTolType_e.swTolNONE
+CORNER_R_SUFFIX = " MAX"
 
 # --- Backing: the blank backed under its root ---------------------------------------
 # The cutter runs out past both faces at the root circle, so everything beside
@@ -376,7 +412,20 @@ def _union_volume() -> float:
 
 
 TURNED_VOLUME = _union_volume()
-FINISHED_VOLUME = TURNED_VOLUME
+SHOULDER_GROOVE_VOLUME = (
+    math.pi / 4.0 * (SEAT_DIA**2 - SHOULDER_GROOVE_DIA**2) * SHOULDER_GROOVE_WIDTH
+)
+# Each fillet the model carries adds its corner's spandrel.
+SHOULDER_GROOVE_ROOTS_VOLUME = 2.0 * ring_fillet_volume_mm3(
+    SHOULDER_GROOVE_R, SHOULDER_GROOVE_DIA / 2.0
+)
+SEAT_END_ROOT_VOLUME = ring_fillet_volume_mm3(SEAT_END_R, PILOT_DIA / 2.0)
+FINISHED_VOLUME = (
+    TURNED_VOLUME
+    - SHOULDER_GROOVE_VOLUME
+    + SHOULDER_GROOVE_ROOTS_VOLUME
+    + SEAT_END_ROOT_VOLUME
+)
 
 # Model globals (mm); the build sets each and drives its dimensions from it.
 # Every station is from the grip's end face (the Front Plane).
@@ -393,6 +442,8 @@ GLOBALS: dict[str, float] = {
     "ReliefEndZ": RELIEF_END_Z,
     "ThreadDia": THREAD_MAJOR,
     "OverallLength": OVERALL_LENGTH,
+    "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
+    "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
 }
 SHOULDER_EXPRESSION = '"ShoulderZ"'
 OVERALL_EXPRESSION = '"OverallLength"'
@@ -400,7 +451,17 @@ THREAD_LENGTH_EXPRESSION = '"OverallLength" - "ReliefEndZ"'
 
 # --- Drawing -------------------------------------------------------------------------
 SHOULDER_PLANE = "ShoulderPlane"
-SHOULDER_FILLET = "ShoulderFillet"
+# The shoulder groove: a revolve cut on the Right Plane (the side view's,
+# so its Ø and width import there), its two roots one fillet feature.
+SHOULDER_GROOVE_SKETCH = "ShoulderGrooveProfile"
+SHOULDER_GROOVE_FEATURE = "ShoulderGroove"
+SHOULDER_GROOVE_ROOTS = "ShoulderGrooveRoots"
+SEAT_END_ROOT = "SeatEndRoot"
+# Each corner limit: (fillet feature, its dimension, the radius it prints).
+CORNER_LIMITS: tuple[tuple[str, str, float], ...] = (
+    (SHOULDER_GROOVE_ROOTS, "ShoulderGrooveR", SHOULDER_GROOVE_R),
+    (SEAT_END_ROOT, "SeatEndR", SEAT_END_R),
+)
 # The hidden reference sketch on the Right Plane (the side view's plane): a
 # centreline on the axis from the grip's end face to the thread's end.
 OVERALL_SKETCH = "OverallReference"
@@ -450,7 +511,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         if length in SHEET_LENGTHS
     },
     OVERALL_SKETCH: {"Overall"},
-    SHOULDER_FILLET: {"ShoulderR"},
+    SHOULDER_GROOVE_SKETCH: {"ShoulderGrooveDia", "ShoulderGrooveWidth"},
+    **{feature: {name} for feature, name, _radius in CORNER_LIMITS},
 }
 _PLACES_BY_NAME: dict[str, int] = {
     "GripDia": 2,
@@ -465,7 +527,9 @@ _PLACES_BY_NAME: dict[str, int] = {
     "ReliefDia": 3,
     "ReliefEnd": 2,
     "Overall": 2,
-    "ShoulderR": 3,
+    "ShoulderGrooveDia": 2,
+    "ShoulderGrooveWidth": 2,
+    **{name: 3 for _feature, name, _radius in CORNER_LIMITS},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     feature: {name: _PLACES_BY_NAME[name] for name in sorted(names)}
@@ -489,7 +553,9 @@ DRAWING_VALUES_BY_NAME: dict[str, float] = {
     "ReliefDia": RELIEF_DIA,
     "ReliefEnd": RELIEF_END_Z,
     "Overall": OVERALL_LENGTH,
-    "ShoulderR": SHOULDER_R,
+    "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
+    "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
+    **{name: radius for _feature, name, radius in CORNER_LIMITS},
 }
 if set(DRAWING_VALUES_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
     raise AssertionError("every marked arbor dimension needs its value")
@@ -537,9 +603,10 @@ if inch_grid_mm(RELIEF_DIA, 2) + _XX < THREAD_ROOT_MIN:
     raise AssertionError("the relief no longer needs its third place")
 CALLOUTS_BELOW: dict[str, str] = {
     "SeatDia": SEAT_NOTE_FLAG,
-    "ShoulderR": SEAT_NOTE_FLAG,
     "GripDia": "STOCK OK",
     "PilotDia": f"CLEARS {_COLLAR_SHORT}",
     "ReliefDia": RELIEF_CALLOUT,
 }
+# The groove's two-corner radius prints its count above (rule 7's nX).
+CALLOUTS_ABOVE: dict[str, str] = {"ShoulderGrooveR": "2X"}
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"

@@ -6,7 +6,8 @@ machine key's own undersized section (``cone_land_key``: the blanks' keyways
 are sized for it), cut short. McMaster's only undersized 1/16 key stock,
 98830A511, is already MHA-DT-VN-71's SKU (one SKU in two identities would
 force a Shared identity, AGENTS.md), so this is a made tooling part cut from
-such stock, e.g. that bar's offcut; only its length is made.
+such stock, e.g. that bar's offcut; only its length and the chamfers on its
+two bottom long edges are made.
 
 Part frame (MHA-DT-VN-71's): origin at the key's shoulder end, on its bottom
 face, mid-width; length along +Z, height along +X, width centred on the Top
@@ -37,12 +38,36 @@ LENGTH_PLACES = arbor.KEY_LENGTH_PLACES
 FLOOR_OFFSET_MM = arbor.KEYSEAT_FLOOR_OFFSET
 END_Z_MM = arbor.KEY_END_Z
 
+# The bottom long edges' chamfer (owner ruling 2026-11-29, Pedro, keyseat
+# option A): the key's bottom edges are filed .010 X 45° (.005 MIN at the
+# title block's .XXX) past the keyseat's floor corners
+# (arbor.KEYSEAT_CORNER_R, printed R.004 MAX for the shop's .001 between
+# the two). A 45° chamfer of leg c clears a corner fillet of radius R when
+# c >= R: its chord then runs through both tangent points and the arc
+# bulges toward the corner. The key then lies flat on the floor, so its top
+# keeps the keyseat's KEY_TOP_CLEARANCE_MIN under every blank's keyway.
+# Hand-filed (the traveler's bench op).
+BOTTOM_CHAMFER = 0.010 * arbor.INCH
+BOTTOM_CHAMFER_PLACES = 3
+BOTTOM_CHAMFER_MIN = BOTTOM_CHAMFER - 0.005 * arbor.INCH
+BOTTOM_CHAMFER_MAX = BOTTOM_CHAMFER + 0.005 * arbor.INCH
+BOTTOM_CHAMFER_CORNER_AIR_MIN = BOTTOM_CHAMFER_MIN - arbor.KEYSEAT_CORNER_R
+if BOTTOM_CHAMFER_CORNER_AIR_MIN < 0.001 * arbor.INCH - 1e-9:
+    raise AssertionError("the key's bottom edges ride the keyseat's floor corners")
+# The key's sides still bear on the keyseat's walls above its largest
+# chamfers, up to the keyseat's least edge depth.
+KEY_WALL_BEARING_MIN = arbor.KEYSEAT_EDGE_DEPTH_MIN - BOTTOM_CHAMFER_MAX
+if KEY_WALL_BEARING_MIN < 0.001 * arbor.INCH:
+    raise AssertionError("the key's chamfers leave its sides no keyseat wall to bear on")
+BOTTOM_CHAMFER_SUFFIX = " X 45°"
+BOTTOM_CHAMFER_COUNT = "2X"
+
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "KeyProfile": {"KeyWidth", "KeyHeight"},
+    "KeyProfile": {"KeyWidth", "KeyHeight", "KeyChamfer"},
     "KeyBody": {"CutLength"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "KeyProfile": {"KeyWidth": 4, "KeyHeight": 4},
+    "KeyProfile": {"KeyWidth": 4, "KeyHeight": 4, "KeyChamfer": BOTTOM_CHAMFER_PLACES},
     "KeyBody": {"CutLength": LENGTH_PLACES},
 }
 # The section is the stock's, printed as its fraction reference; its
@@ -60,7 +85,15 @@ if {name for names in DRAWING_DIMENSIONS.values() for name in names} != set(
     raise AssertionError("every marked arbor key dimension needs authored places")
 if abs(arbor.inch_grid_mm(LENGTH, LENGTH_PLACES) - LENGTH) > 1e-9:
     raise AssertionError("the key's length is off its .XX grid")
+if (
+    abs(arbor.inch_grid_mm(BOTTOM_CHAMFER, BOTTOM_CHAMFER_PLACES) - BOTTOM_CHAMFER)
+    > 1e-9
+):
+    raise AssertionError("the key's chamfer is off its .XXX grid")
 
 # One note line names the stock (rule 7); the arbor's keyseat and the blanks'
-# keyways print the key's fit.
-DRAWING_NOTES = "CUT FROM 1/16 SQUARE UNDERSIZED KEY STOCK; SECTION AS SUPPLIED."
+# keyways print the key's fit. The stock's width and height stay as
+# supplied; the chamfers are the sheet's own dimension.
+DRAWING_NOTES = (
+    "CUT FROM 1/16 SQUARE UNDERSIZED KEY STOCK; WIDTH AND HEIGHT AS SUPPLIED."
+)

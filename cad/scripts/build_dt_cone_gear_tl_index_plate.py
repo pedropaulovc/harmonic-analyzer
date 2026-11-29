@@ -56,11 +56,13 @@ from _sketch import (
     set_sketch_direct_db,
 )
 from _sketch_circle import define_circle
+from _turned_corner_volume import arc_fillet_volume_mm3
 from _visibility import blank_reference_geometry
 from dt_cone_gear_tl_index_plate_spec import (
     BORE_DIA,
     CBORE_DEPTH,
     CBORE_DIA,
+    CBORE_FLOOR_R,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     GLOBALS,
@@ -70,6 +72,7 @@ from dt_cone_gear_tl_index_plate_spec import (
     MOUNT_HOLE_DIA,
     MOUNT_PCD,
     MOUNT_SEED,
+    MOUNT_SEED_DEG,
     MOUNT_X_FACTOR,
     MOUNT_Y_FACTOR,
     PLATE_DIA,
@@ -100,8 +103,14 @@ V_MOUNT_HOLE = math.pi * (MOUNT_HOLE_DIA / 2.0) ** 2 * THICKNESS
 V_CBORE = (
     math.pi * ((CBORE_DIA / 2.0) ** 2 - (MOUNT_HOLE_DIA / 2.0) ** 2) * CBORE_DEPTH
 )
+# Each counterbore's floor corner fillet adds its spandrel round the bore.
+V_CBORE_FLOOR_CORNER = arc_fillet_volume_mm3(
+    CBORE_FLOOR_R, CBORE_DIA / 2.0, 2.0 * math.pi
+)
 V_FINISHED = (
-    V_PLATE - sum(RING_COUNTS) * V_INDEX_HOLE - MOUNT_COUNT * (V_MOUNT_HOLE + V_CBORE)
+    V_PLATE
+    - sum(RING_COUNTS) * V_INDEX_HOLE
+    - MOUNT_COUNT * (V_MOUNT_HOLE + V_CBORE - V_CBORE_FLOOR_CORNER)
 )
 
 
@@ -491,6 +500,27 @@ def build(adapter: Any) -> dict[str, str]:
         "mounting holes",
         volume - (MOUNT_COUNT - 1) * (V_MOUNT_HOLE + V_CBORE),
         0.03 * MOUNT_COUNT * (V_MOUNT_HOLE + V_CBORE),
+    )
+    # Each counterbore's floor corner at its printed R MAX (the square end
+    # mill's corner): one fillet over the three floor circles, each picked
+    # on its radial outside.
+    floor_z = THICKNESS - CBORE_DEPTH
+    cbore_r = CBORE_DIA / 2.0
+    picks = []
+    for k in range(MOUNT_COUNT):
+        angle = math.radians(MOUNT_SEED_DEG + 360.0 * k / MOUNT_COUNT)
+        radius = MOUNT_PCD / 2.0 + cbore_r
+        picks.append([radius * math.cos(angle), radius * math.sin(angle), floor_z])
+    check(
+        "fillet counterbore floor corners",
+        adapter.add_fillet(CBORE_FLOOR_R, picks, propagate=False),
+    )
+    name_last_feature(adapter, "CboreFloorCorners")
+    volume = volume_check(
+        adapter,
+        "counterbore floor corners",
+        volume + MOUNT_COUNT * V_CBORE_FLOOR_CORNER,
+        0.03 * MOUNT_COUNT * V_CBORE_FLOOR_CORNER + 0.05,
     )
     _require_one_solid_body(adapter, label="index plate")
 

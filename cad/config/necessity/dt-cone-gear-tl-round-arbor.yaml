@@ -18,3 +18,13 @@ necessity:
     kind: mesh
     reason: "seat play becomes the cut teeth's runout"
     source: "cone_set_stack.NOMINAL_CONTACT_RATIO_MIN"
+  - id: N-02
+    feature: "sheet 1, detail A, shoulder groove roots 2X R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts T024 off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_round_arbor_spec.SHOULDER_GROOVE_BORE_AIR_MIN"
+  - id: N-03
+    feature: "sheet 1, detail A, seat-end root R.010 MAX"
+    kind: gap
+    reason: "a larger root radius lifts the collar off T024"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_round_arbor_spec.SEAT_END_COLLAR_AIR_MIN"

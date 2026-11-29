@@ -78,14 +78,14 @@ def test_the_rules_are_the_keyed_arbors() -> None:
         "BACKING_SHARE_MIN",
         "PLAY_SHARE",
         "CHUCK_STANDOFF_MIN",
-        "SHOULDER_R",
-        "SHOULDER_R_TOL_TYPE",
-        "SHOULDER_R_SUFFIX",
+        "SHOULDER_GROOVE_WIDTH",
+        "SHOULDER_GROOVE_R",
+        "CORNER_R_TOL_TYPE",
+        "CORNER_R_SUFFIX",
         "GRIP_DIA",
         "GRIP_LENGTH",
         "STOCK_DIA",
         "SEAT_PLACES",
-        "SEAT_LENGTH",
         "SEAT_NOTE_FLAG",
         "NOTE_LINE_CHARS",
         "ISOMETRIC_VIEW_NOTE",
@@ -112,8 +112,28 @@ def test_the_seat_fits_t024_inside_the_tir_share() -> None:
     assert spec.SEAT_RUNOUT_ALLOWANCE_MM > 0.0
     assert spec.DRAWING_PRECISION_BY_NAME["SeatDia"] == 3
     assert spec.CALLOUTS_BELOW["SeatDia"] == spec.SEAT_NOTE_FLAG == "SEE NOTE 1"
-    assert spec.CALLOUTS_BELOW["ShoulderR"] == spec.SEAT_NOTE_FLAG
-    assert spec.SHOULDER_R == pytest.approx(0.004 * INCH)
+    assert spec.SHOULDER_GROOVE_R == pytest.approx(0.004 * INCH)
+    assert spec.CALLOUTS_ABOVE == {"ShoulderGrooveR": "2X"}
+
+
+def test_every_seat_corner_lets_its_mate_seat_flat() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): T024's bore edge and the
+    collar's have the title block's break (no minimum, so sharp), so the
+    shoulder's corner is undercut and the seat's end root stays under the
+    blank at the printed limits."""
+    corners = {name: radius for _feature, name, radius in spec.CORNER_LIMITS}
+    assert corners == pytest.approx(
+        {"ShoulderGrooveR": 0.004 * INCH, "SeatEndR": 0.010 * INCH}
+    )
+    groove_top = (spec.SHOULDER_GROOVE_DIA + XX) / 2.0 + spec.SHOULDER_GROOVE_R
+    assert spec.SEAT_DIA_MIN / 2.0 - groove_top >= 0.001 * INCH
+    assert spec.SHOULDER_GROOVE_WIDTH - XX > 2.0 * spec.SHOULDER_GROOVE_R
+    assert spec.SHOULDER_GROOVE_DIA - XX > spec.RELIEF_DIA + XXX
+    air = spec.BLANK.face[0] - (spec.SEAT_LENGTH + 2.0 * XX) - spec.SEAT_END_R
+    assert air >= 0.001 * INCH
+    step = (spec.SEAT_DIA_MIN - (spec.PILOT_DIA + XXX)) / 2.0
+    assert step - spec.SEAT_END_R >= 0.001 * INCH
+    assert spec.SEAT_ENGAGEMENT_MIN > 0.0
 
 
 def test_the_note_names_t024_by_its_full_number() -> None:
@@ -255,7 +275,7 @@ def test_the_stations_and_volume_close_on_the_sections() -> None:
     assert spec.OVERALL_LENGTH == pytest.approx(2.33 * INCH)
     turned = sum(math.pi / 4.0 * dia**2 * length for dia, length in lengths)
     assert spec.TURNED_VOLUME == pytest.approx(turned, rel=1e-9)
-    assert spec.FINISHED_VOLUME == spec.TURNED_VOLUME
+    assert 0.0 < spec.FINISHED_VOLUME < spec.TURNED_VOLUME
     names = {name for name, *_rest in spec.SECTIONS}
     assert names == set(spec.SECTION_DIMENSIONS)
 
@@ -295,7 +315,7 @@ def test_every_marked_dimension_is_placed_with_places_and_value() -> None:
     assert set(spec.DRAWING_VALUES_BY_NAME) == marked
     assert set(spec.CALLOUTS_BELOW) <= marked
     assert set(spec.DIMENSION_TEXT) <= marked
-    placed = {*drawing.DIA_TEXT, *drawing.LENGTH_SPANS_Z, "ShoulderR"}
+    placed = {*drawing.DIA_TEXT, *drawing.LENGTH_SPANS_Z, *drawing.DETAIL_NAMES}
     assert placed == marked
     assert spec.SHEET_NOTES.startswith(f"{spec.SEAT_NOTE_NUMBER}. SEAT:")
     for callout in spec.CALLOUTS_BELOW.values():

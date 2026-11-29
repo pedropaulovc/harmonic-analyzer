@@ -66,6 +66,8 @@ def _torus(
 _PIN_HALF = lever_pin.PIN_LEN / 2.0
 _PIN_R = lever_pin.PIN_DIA / 2.0
 _KEY_HALF = key.SIZE / 2.0
+_S2 = 1.0 / math.sqrt(2.0)
+_KEY_CHAMFER = (_KEY_HALF - key.BOTTOM_CHAMFER) * _S2
 _FAR = comb.GRIP_SPAN + comb.SPRING_WIDTH
 _TUBE_R = goose.TUBE_DIA / 2.0
 _BORE_R = goose.TUBE_BORE_DIA / 2.0
@@ -108,6 +110,8 @@ _FACES: dict[str, dict[str, FaceGeometry]] = {
         "section top": _plane(_X, key.SIZE),
         "section side": _plane(_MINUS_Y, _KEY_HALF),
         "section other side": _plane(_Y, _KEY_HALF),
+        "bottom_chamfers low": _plane((-_S2, -_S2, 0.0), _KEY_CHAMFER),
+        "bottom_chamfers high": _plane((-_S2, _S2, 0.0), _KEY_CHAMFER),
     },
     "dt_cone_gear_tl_phasing_comb": {
         "south_end": _plane(_MINUS_X, 0.0),
@@ -175,9 +179,10 @@ def test_the_key_prints_its_cut_length_on_undersized_stock() -> None:
     features = export_features.requirement_manifest("dt_cone_gear_tl_arbor_key")[
         "features"
     ]
-    assert _inch(features["far_end"]["length"]) == [0.14, 0.16]
+    assert _inch(features["far_end"]["length"]) == [0.13, 0.15]
     assert _inch(features["section"]["stock"]) == [0.0605, 0.0625]
     assert features["section"]["size_ref"] == pytest.approx(IN / 16)
+    assert _inch(features["bottom_chamfers"]["leg"], 3) == [0.005, 0.015]
 
 
 def test_the_comb_prints_its_steps_depths_and_grip() -> None:

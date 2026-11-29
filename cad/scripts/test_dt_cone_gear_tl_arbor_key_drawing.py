@@ -73,6 +73,22 @@ def test_the_key_sits_on_the_keyseat_floor_in_the_arbor_frame() -> None:
     assert arbor.KEYSEAT_EDGE_DEPTH_MIN > spec.SIZE / 2.0
 
 
+def test_the_bottom_chamfers_clear_the_keyseats_floor_corners() -> None:
+    """Owner ruling 2026-11-29 (keyseat option A): the key's bottom long
+    edges .010 X 45° at the title block's .XXX, whose smallest leg passes the
+    keyseat's R.004 MAX floor corners by the shop's .001 (a 45° chamfer of
+    leg c clears radius R when c >= R)."""
+    assert spec.BOTTOM_CHAMFER == pytest.approx(0.010 * INCH)
+    assert spec.BOTTOM_CHAMFER_PLACES == 3
+    assert spec.BOTTOM_CHAMFER_MIN == pytest.approx(0.005 * INCH)
+    assert arbor.KEYSEAT_CORNER_R == pytest.approx(0.004 * INCH)
+    assert spec.BOTTOM_CHAMFER_MIN - arbor.KEYSEAT_CORNER_R >= 0.001 * INCH - 1e-9
+    assert spec.KEY_WALL_BEARING_MIN >= 0.001 * INCH
+    assert spec.DRAWING_PRECISION_BY_NAME["KeyChamfer"] == 3
+    assert (spec.BOTTOM_CHAMFER_COUNT, spec.BOTTOM_CHAMFER_SUFFIX) == ("2X", " X 45°")
+    assert part.__doc__ and "chamfer" in part.__doc__
+
+
 def test_the_sheet_marks_every_dimension_once() -> None:
     marked = {name for names in spec.DRAWING_DIMENSIONS.values() for name in names}
     kept = set(drawing.FRONT_KEEP) | set(drawing.RIGHT_KEEP)

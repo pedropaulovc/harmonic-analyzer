@@ -1,14 +1,16 @@
 # Keyed cutting arbor key MHA-DT-03-TL-06, one off (owner ruling 2026-11-21:
 # bench and trivially cut parts get travelers too). Route chosen for speed:
 # all at the bench, no machine. The section is the 1/16 undersized key
-# stock's as supplied (the sheet's (1/16") REF and SECTION AS SUPPLIED),
-# miked once on arrival. A 1/16 square is too slender for the 14 in saw's
-# vise, so it is cut by hand: Setup 1 in the bench vise's aluminium soft jaws
-# files the bar end square (the datum end), saws a .17 piece off it with the
-# junior hacksaw and files the sawn end to the .14-.16 cut length, calipered between
-# passes. Setup 2 at the bench breaks the cut ends and checks the length
-# (FINISH: as supplied). The kit (MHA-DT-03-TL-05) bonds it in the arbor's
-# keyseat.
+# stock's as supplied (the sheet's (1/16") REF and WIDTH AND HEIGHT AS
+# SUPPLIED), miked once on arrival. A 1/16 square is too slender for the 14 in
+# saw's vise, so it is cut by hand: Setup 1 in the bench vise's aluminium soft
+# jaws files the bar end square (the datum end), saws a .17 piece off it with
+# the junior hacksaw and files the sawn end to the .13-.15 cut length,
+# calipered between passes. Setup 2 at the bench breaks the cut ends, checks
+# the length and files the bottom face's two long edges .010 X 45° (owner
+# ruling 2026-11-29, keyseat option A: the arbor's keyseat floor corners are
+# R.004 MAX, and an edge with only a break rides them) (FINISH: as supplied).
+# The kit (MHA-DT-03-TL-05) bonds it in the arbor's keyseat.
 #
 # Stock: the 12 in bar of 1/16 undersized key stock (McMaster-Carr 98830A511,
 # the MHA-DT-VN-71 bar; its offcut serves) is to order
@@ -46,7 +48,7 @@ quantity = 1
 # section is square, so width and thickness are the same size).
 blank_length_axis = 2
 blank_thickness_axis = 0
-# Sawn off the filed end: the .15 key and the allowance left on the sawn end
+# Sawn off the filed end: the .14 key and the allowance left on the sawn end
 # for filing it to length, which also takes up the saw's squareness.
 blank_length_in = 0.17
 blank_width_in = 0.0625
@@ -121,11 +123,11 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: break the cut ends, check the length"
+title = "Bench: break the cut ends, check the length, chamfer the bottom edges"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished key: its .15 cut length between the two filed ends, the 1/16 square section as supplied." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished key: its {{cad.far_end_length_nominal_in:.2dot}} cut length between the two filed ends, the 1/16 square section as supplied but for the two 45° chamfers along the bottom face B." }
 vise_hold = "other"
 beam = "other"
 
@@ -134,7 +136,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Stone the burr off both cut ends on the 320-grit face of the two-grit sharpening stone and break their edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the four long flats as supplied."
+instruction = "Stone the burr off both cut ends on the 320-grit face of the two-grit sharpening stone and break their edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the four long flats as supplied (Op 80 chamfers two long edges)."
 feed = "hand"
 
 [[setups.operations]]
@@ -145,6 +147,15 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Over {{cad.far_end_length_max_in:.2dot}}: file the sawn end again as in Op 40, then repeat Ops 50 and 60. Under {{cad.far_end_length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Ops 20 to 60 on the rest of the bar."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Mark one long face B with a marker: it goes down on the arbor's keyseat floor. Clamp the key in the bench vise's soft jaws as in Setup 1, gripped on the two faces beside B, B up and 1/32 in above the jaw tops. Hold the smooth file at 45° along one long edge of B and file a flat chamfer the whole length in light strokes; then the other long edge of B. Each {{cad.bottom_chamfers_leg_min_in:.3dot}}–{{cad.bottom_chamfers_leg_max_in:.3dot}} × 45°: a break is not enough, the keyseat's floor corners are radiused and a broken edge rides them."
+inspection = "Both chamfers run the whole length. Read the flat left on B between them with the calipers' jaw tips: the width miked in Op 10 less twice {{cad.bottom_chamfers_leg_max_in:.3dot}} at the least, less twice {{cad.bottom_chamfers_leg_min_in:.3dot}} at the most. Too wide: file again. Too narrow: scrap it and make another by repeating Ops 20 to 80."
 feed = "hand"
 
 [[setups.operations]]

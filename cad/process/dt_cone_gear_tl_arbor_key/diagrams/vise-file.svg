@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
-  <!-- Scale 1 in = 800 px (key stock .0625 = 50 px). The piece, filed end down, gripped on two flats with nothing under it, its sawn end 1/32 in (25 px) above the jaw tops: blank_length_in .17 (136 px) as sawn, filed toward the .15 length. The soft jaws and the file's section are schematic (not on record). -->
+  <!-- Scale 1 in = 800 px (key stock .0625 = 50 px). The piece, filed end down, gripped on two flats with nothing under it, its sawn end 1/32 in (25 px) above the jaw tops: blank_length_in .17 (136 px) as sawn, filed toward the .14 length. The soft jaws and the file's section are schematic (not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20" y="22">Op 40: file the sawn end to the cut length, from the front (1 in = 800 px)</text>
   <path class="fixture-vise" d="M195 380L195 250L305 250L305 380L297.67 377L290.33 380L283 377L275.67 380L268.33 377L261 380L253.67 377L246.33 380L239 377L231.67 380L224.33 377L217 380L209.67 377L202.33 380Z"/>

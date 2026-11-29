@@ -12,3 +12,8 @@ necessity:
     kind: mesh
     reason: "hole spacing becomes the cone gears' tooth spacing"
     source: "dt_cone_gear_tl_index_plate_spec.INDEX_ERROR_TOOTH_FRACTION_MAX"
+  - id: N-02
+    feature: "sheet 1, face view, 3X counterbore FLOOR R.005 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts the screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_index_plate_spec.CBORE_FLOOR_R_AIR_MIN"

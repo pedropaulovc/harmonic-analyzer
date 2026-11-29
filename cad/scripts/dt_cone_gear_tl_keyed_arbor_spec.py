@@ -47,6 +47,11 @@ import dt_crank_drive_gear_spec as crank
 from _inch_wall_limits import WALL_FLOOR_MM
 from _package_units import drawing_unit
 from _printed_tolerance import angular_band_deg, drilled_oversize_mm, printed_band_mm
+from _turned_corner_volume import (
+    arc_fillet_volume_mm3,
+    ring_fillet_volume_mm3,
+    straight_fillet_volume_mm3,
+)
 
 PART_NAME = "dt-cone-gear-tl-keyed-arbor"
 _ROW = _config.parts("dt-cone-gear-tl-keyed-arbor")
@@ -186,12 +191,53 @@ STANDOFF = 0.88 * INCH
 CHUCK_STANDOFF_MIN = 0.75 * INCH  # issue #2465 comment: #2 cutter run-out
 if STANDOFF - _PAIR < CHUCK_STANDOFF_MIN - 1e-9:
     raise AssertionError("the blank's near face stands closer than .75 to the jaws")
+# Every inside corner the shop turns here is the sharp-nose HSS tool's
+# (cad/process/shop: tools.lathe-tool-sharp-nose, nose R.004 or less, tip
+# under .016 wide), printed as a single limit "R.004 MAX". No native
+# tolerance: the part authors " MAX" as the value's suffix, since
+# SolidWorks' native swTolMAX prints a lowercase "max." (pd_transgear_thumbnut
+# _spec's countersink).
+CORNER_R_TOL_TYPE = 0  # swTolType_e.swTolNONE
+CORNER_R_SUFFIX = " MAX"
 # The seat stops short of every blank's far face, so the collar always bears
 # on the blank, never on the seat's end (rule 19: held by the loose bands).
-SEAT_LENGTH = 0.24 * INCH
-if SEAT_LENGTH + _PAIR >= FACE_MIN_MM:
-    raise AssertionError("the seat's end can reach a blank's far face")
-SEAT_ENGAGEMENT_MIN = SEAT_LENGTH - _PAIR
+# The step down to the pilot has a root the collar's bore edge could ride
+# (its drilled mouth has the title block's break, no minimum, and the collar
+# can lie against the pilot): owner audit 2026-11-29 (inside-corner seats).
+# The root prints SEAT_END_R MAX and the seat ends short of the thinnest
+# blank's far face by more than that radius, so the fillet's whole axial run
+# along the pilot stays under the blank and the collar's face never meets it,
+# whatever its bore edge. .23, not .24: at .24 the seat's end stood .0007
+# inside T030's far face, under any root radius the tool leaves.
+SEAT_LENGTH = 0.23 * INCH
+SEAT_END_R = 0.004 * INCH
+SEAT_END_COLLAR_AIR_MIN = FACE_MIN_MM - (SEAT_LENGTH + _PAIR) - SEAT_END_R
+if SEAT_END_COLLAR_AIR_MIN < 0.001 * INCH:
+    raise AssertionError(
+        "the collar can meet the seat-end root: it bears on the arbor, not the blank"
+    )
+
+# Shoulder relief groove (owner audit 2026-11-29, inside-corner seats): every
+# blank bears on the shoulder with a reamed bore whose mouth has only the
+# title block's break, no minimum, so ANY root radius left in the corner
+# would lift it off the face. The corner is undercut instead: a groove into
+# the seat at the shoulder, both its corners the sharp-nose tool's, so the
+# shoulder face runs down past every bore's edge. A blank on the seat has its
+# bore's edge at the seat's own radius on the side it lies against, so the
+# groove's corner tops stand under the smallest seat by SHOULDER_GROOVE_BORE_AIR_MIN.
+# Its Ø and width print at the title block's .XX.
+SHOULDER_GROOVE_DIA = 0.34 * INCH
+SHOULDER_GROOVE_WIDTH = 0.02 * INCH
+SHOULDER_GROOVE_R = 0.004 * INCH
+SHOULDER_GROOVE_BORE_AIR_MIN = SEAT_DIA_MIN / 2.0 - (
+    (SHOULDER_GROOVE_DIA + _XX) / 2.0 + SHOULDER_GROOVE_R
+)
+if SHOULDER_GROOVE_BORE_AIR_MIN < 0.001 * INCH:
+    raise AssertionError("a shoulder-groove corner stands under a blank's bore edge")
+if SHOULDER_GROOVE_WIDTH - _XX - 2.0 * SHOULDER_GROOVE_R < 0.001 * INCH:
+    raise AssertionError("the shoulder groove has no floor between its two corners")
+# The blank bears on the seat from the groove's far wall to the seat's end.
+SEAT_ENGAGEMENT_MIN = SEAT_LENGTH - _PAIR - (SHOULDER_GROOVE_WIDTH + _XX)
 # Pilot: the collars' bore slides on it, under the keyseat floor so the keyseat
 # runs out over it, over the thread's major so the thread is reduced. A plain
 # clearance size for the collar's drilled bore at the title block's .XXX band,
@@ -225,16 +271,11 @@ STOCK_DIA = 0.625 * INCH
 if not GRIP_DIA - _XX <= STOCK_DIA - 0.002 * INCH and STOCK_DIA <= GRIP_DIA + _XX:
     raise AssertionError("5/8 stock no longer passes as the grip")
 
-# Shoulder root: the blank bears flat on the shoulder, so its root may not
-# stand proud of the bore's edge break: R.004 MAX, the land-step root of
-# MHA-DT-04 (dt_cone_gear_shaft_spec), printed as a single limit. No native
-# tolerance: the part authors " MAX" as the value's suffix, since
-# SolidWorks' native swTolMAX prints a lowercase "max." (pd_transgear_thumbnut
-# _spec's countersink). It serves the seat's mates, so it carries the seat's
-# note flag (rule 4: one flag note linked to every dimension of the feature).
-SHOULDER_R = 0.004 * INCH
-SHOULDER_R_TOL_TYPE = 0  # swTolType_e.swTolNONE
-SHOULDER_R_SUFFIX = " MAX"
+# The shoulder (the blank's datum face) has no root of its own: the relief
+# groove above runs it down under every bore. The groove is not the arbor's
+# weakest section: the thread relief is.
+if (SHOULDER_GROOVE_DIA - _XX) - (RELIEF_DIA + _XX) < 0.001 * INCH:
+    raise AssertionError("the shoulder groove is the arbor's least section")
 
 # --- Centre holes ------------------------------------------------------------------
 CENTRE_INCLUDED_ANGLE_DEG = 60.0
@@ -272,14 +313,25 @@ KEYSEAT_PLACES = cone_land_key.KEYSEAT_PLACES  # the width's
 KEYSEAT_S_PLACES = cone_land_key.KEYSEAT_S_PLACES  # S on the .001 grid
 # The end mill closes the keyseat at the shoulder end, its radius centred this
 # far from the shoulder (the shaft's collar-end set, the same reason: clear of
-# the face at the band's low limit).
+# the face at the band's low limit; at that limit its end radius may run into
+# the shoulder groove, which takes no harm).
 KEY_END_SET = cone_land_key.KEY_END_SET_MM
 KEY_END_SET_PLACES = cone_land_key.KEY_END_SET_PLACES
 if (
     KEY_END_SET - _XX - cone_land_key.limits(KEYSEAT_WIDTH, KEYSEAT_WIDTH_BAND)[1] / 2.0
-    <= SHOULDER_R
+    < 0.001 * INCH
 ):
-    raise AssertionError("the keyseat's end radius reaches the shoulder root")
+    raise AssertionError("the keyseat's end radius nicks the shoulder face")
+# The keyseat's floor-to-wall corners (owner ruling 2026-11-29, Pedro, keyseat
+# option A: the corners print a limit and the key's bottom edges are
+# chamfered past them): the key's bottom lies on the floor and its top
+# carries only KEY_TOP_CLEARANCE_MIN under a blank's keyway, so a corner the
+# key rode would stop the blanks sliding on. R.004 MAX, not R.005: the key's
+# chamfer is ruled .010 X 45° (.005 MIN), and R.004 leaves the shop's .001
+# between them (tolerance-policy.md, "Checks in spec modules and tests";
+# the cross-part check is dt_cone_gear_tl_arbor_key_spec's). The 1/16 square
+# end mill's own corner makes them.
+KEYSEAT_CORNER_R = 0.004 * INCH
 _SEAT_RADIUS_MIN = SEAT_DIA_MIN / 2.0
 _SEAT_RADIUS_MAX = SEAT_DIA / 2.0
 # Floor from the axis: S (from the seat's far side) less the far side's radius.
@@ -312,12 +364,15 @@ if (
 # A broached blank slides over the key: T and S share the far side, whatever
 # the two diameters (cone_land_key's own worst case, asserted there).
 KEY_TOP_CLEARANCE_MIN = cone_land_key.KEY_TOP_RADIAL_CLEARANCE_MIN_MM
-# The key: .15 of the machine's key stock (MHA-DT-03-TL-06), its square
+# The key: .14 of the machine's key stock (MHA-DT-03-TL-06), its square
 # end on the end radius's centre line, lying wholly on the seat (supported by
-# the keyseat floor) and wholly under every blank (the collar's plain bore
-# then never meets it).
-KEY_LENGTH = 0.15 * INCH
+# the keyseat floor, clear of the shoulder groove) and wholly under every
+# blank (the collar's plain bore then never meets it). .14, not .15: the
+# shorter seat (SEAT_LENGTH) leaves no room for more.
+KEY_LENGTH = 0.14 * INCH
 KEY_LENGTH_PLACES = 2
+if (KEY_END_SET - _XX) - (SHOULDER_GROOVE_WIDTH + _XX) < 0.001 * INCH:
+    raise AssertionError("the key's end stands over the shoulder groove")
 KEY_FAR_END_MAX = KEY_END_SET + _XX + KEY_LENGTH + _XX
 if KEY_FAR_END_MAX > SEAT_LENGTH - _PAIR + 1e-9:
     raise AssertionError("the key overhangs the seat's end")
@@ -527,7 +582,32 @@ def keyseat_end_volume_mm3(steps: int = 4000) -> float:
 KEYSEAT_CUT_LENGTH = SEAT_LENGTH - KEY_END_SET
 KEYSEAT_VOLUME = keyseat_area_mm2() * KEYSEAT_CUT_LENGTH
 KEYSEAT_END_VOLUME = keyseat_end_volume_mm3()
-FINISHED_VOLUME = TURNED_VOLUME - CENTRE_VOLUME - KEYSEAT_VOLUME - KEYSEAT_END_VOLUME
+# The shoulder groove, cut from the seat. At nominal the keyseat's end
+# radius (KEY_END_SET less half the width, .01875) reaches .00125 into the
+# groove's .02: the metal the two share is under 0.001 mm^3, left out.
+SHOULDER_GROOVE_VOLUME = (
+    math.pi / 4.0 * (SEAT_DIA**2 - SHOULDER_GROOVE_DIA**2) * SHOULDER_GROOVE_WIDTH
+)
+# Each fillet the model carries adds its corner's spandrel: the groove's two
+# roots, the seat's end root on the pilot, the keyseat's two floor corners
+# along the straight cut and round the end radius's half turn.
+SHOULDER_GROOVE_ROOTS_VOLUME = 2.0 * ring_fillet_volume_mm3(
+    SHOULDER_GROOVE_R, SHOULDER_GROOVE_DIA / 2.0
+)
+SEAT_END_ROOT_VOLUME = ring_fillet_volume_mm3(SEAT_END_R, PILOT_DIA / 2.0)
+KEYSEAT_CORNERS_VOLUME = 2.0 * straight_fillet_volume_mm3(
+    KEYSEAT_CORNER_R, KEYSEAT_CUT_LENGTH
+) + arc_fillet_volume_mm3(KEYSEAT_CORNER_R, KEYSEAT_WIDTH / 2.0, math.pi)
+FINISHED_VOLUME = (
+    TURNED_VOLUME
+    - CENTRE_VOLUME
+    - SHOULDER_GROOVE_VOLUME
+    + SHOULDER_GROOVE_ROOTS_VOLUME
+    - KEYSEAT_VOLUME
+    - KEYSEAT_END_VOLUME
+    + KEYSEAT_CORNERS_VOLUME
+    + SEAT_END_ROOT_VOLUME
+)
 
 # Model globals (mm); the build sets each and drives its dimensions from it.
 # Every station is from the grip's end face (the Front Plane).
@@ -549,6 +629,8 @@ GLOBALS: dict[str, float] = {
     "KeyseatW": KEYSEAT_WIDTH,
     "KeyseatS": KEYSEAT_S,
     "KeyseatEndSet": KEY_END_SET,
+    "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
+    "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
 }
 SHOULDER_EXPRESSION = '"ShoulderZ"'
 OVERALL_EXPRESSION = '"OverallLength"'
@@ -564,7 +646,19 @@ KEYSEAT_END_SKETCH = "KeyseatEndProfile"
 KEYSEAT_END_FEATURE = "KeyseatEnd"
 CENTRE_SKETCH = "CentreProfile"
 CENTRE_FEATURE = "Centres"
-SHOULDER_FILLET = "ShoulderFillet"
+# The shoulder groove: a revolve cut on the Right Plane (the side view's,
+# so its Ø and width import there), its two roots one fillet feature.
+SHOULDER_GROOVE_SKETCH = "ShoulderGrooveProfile"
+SHOULDER_GROOVE_FEATURE = "ShoulderGroove"
+SHOULDER_GROOVE_ROOTS = "ShoulderGrooveRoots"
+SEAT_END_ROOT = "SeatEndRoot"
+KEYSEAT_CORNERS = "KeyseatCorners"
+# Each corner limit: (fillet feature, its dimension, the radius it prints).
+CORNER_LIMITS: tuple[tuple[str, str, float], ...] = (
+    (SHOULDER_GROOVE_ROOTS, "ShoulderGrooveR", SHOULDER_GROOVE_R),
+    (SEAT_END_ROOT, "SeatEndR", SEAT_END_R),
+    (KEYSEAT_CORNERS, "KeyseatCornerR", KEYSEAT_CORNER_R),
+)
 
 
 def profile_sketch(section: str) -> str:
@@ -613,7 +707,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     CENTRE_SKETCH: {"HeadCentreDia", "TailCentreDia", "CentreOverall"},
     KEYSEAT_SKETCH: {"KeyseatWidth", "KeyseatS"},
     KEYSEAT_END_SKETCH: {"KeyseatEndSet"},
-    SHOULDER_FILLET: {"ShoulderR"},
+    SHOULDER_GROOVE_SKETCH: {"ShoulderGrooveDia", "ShoulderGrooveWidth"},
+    **{feature: {name} for feature, name, _radius in CORNER_LIMITS},
 }
 _PLACES_BY_NAME: dict[str, int] = {
     "GripDia": 2,
@@ -633,7 +728,9 @@ _PLACES_BY_NAME: dict[str, int] = {
     "KeyseatWidth": KEYSEAT_PLACES,
     "KeyseatS": KEYSEAT_S_PLACES,
     "KeyseatEndSet": KEY_END_SET_PLACES,
-    "ShoulderR": 3,
+    "ShoulderGrooveDia": 2,
+    "ShoulderGrooveWidth": 2,
+    **{name: 3 for _feature, name, _radius in CORNER_LIMITS},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     feature: {name: _PLACES_BY_NAME[name] for name in sorted(names)}
@@ -662,7 +759,9 @@ DRAWING_VALUES_BY_NAME: dict[str, float] = {
     "KeyseatWidth": KEYSEAT_WIDTH,
     "KeyseatS": KEYSEAT_S,
     "KeyseatEndSet": KEY_END_SET,
-    "ShoulderR": SHOULDER_R,
+    "ShoulderGrooveDia": SHOULDER_GROOVE_DIA,
+    "ShoulderGrooveWidth": SHOULDER_GROOVE_WIDTH,
+    **{name: radius for _feature, name, radius in CORNER_LIMITS},
 }
 if set(DRAWING_VALUES_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
     raise AssertionError("every marked arbor dimension needs its value")
@@ -752,7 +851,6 @@ CALLOUTS_BELOW: dict[str, str] = {
     "SeatDia": SEAT_NOTE_FLAG,
     "KeyseatWidth": SEAT_NOTE_FLAG,
     "KeyseatS": SEAT_NOTE_FLAG,
-    "ShoulderR": SEAT_NOTE_FLAG,
     "GripDia": "STOCK OK",
     "PilotDia": f"CLEARS {_COLLAR_SHORT}",
     "HeadCentreDia": "CENTRE HOLE",
@@ -760,6 +858,8 @@ CALLOUTS_BELOW: dict[str, str] = {
         f"CENTRE HOLE\nHOLDS WALL {inch_text(TAIL_CENTRE_WALL_TEXT * INCH, 3)} MIN"
     ),
 }
+# Each two-corner radius prints its count above (rule 7's nX).
+CALLOUTS_ABOVE: dict[str, str] = {"ShoulderGrooveR": "2X", "KeyseatCornerR": "2X"}
 # The keyseat width is a reference (MODEL_BANDS_MM above): parenthesized.
 DIMENSION_PREFIXES: dict[str, str] = {
     "HeadCentreDia": CENTRE_PREFIX,

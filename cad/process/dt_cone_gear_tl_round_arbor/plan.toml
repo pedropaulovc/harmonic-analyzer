@@ -14,6 +14,11 @@ id = "threading-bits-lms-6685"
 name = "5/16 HSS threading bit"
 ref = "threading-bits-lms-6685"  # drawing callout 2026-11-20: #8-32 UNC thread end (#2356)
 
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
+ref = "lathe-tool-sharp-nose"  # drawing callout 2026-11-29 (owner audit, inside-corner seats): detail A's shoulder groove Ø.22 X .02, 2X R.004 MAX, and the seat-end root R.010 MAX
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

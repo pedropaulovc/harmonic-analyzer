@@ -145,6 +145,7 @@ def test_callouts_name_counts_and_the_counterbore() -> None:
     assert spec.CALLOUTS_BELOW["MountHoleDia"].split("\n") == [
         "DRILL THRU",
         "<HOLE-SPOT><MOD-DIAM>.35 <HOLE-DEPTH> .15",
+        "FLOOR R.005 MAX",
         "BS-0 HEAD SCREWS",
         "WALL .03 MIN",
     ]
@@ -152,6 +153,16 @@ def test_callouts_name_counts_and_the_counterbore() -> None:
     assert set(spec.CALLOUTS_ABOVE) <= marked
     assert set(spec.CALLOUTS_BELOW) <= marked
     assert set(drawing.FACE_KEEP) | set(drawing.EDGE_KEEP) == marked
+
+
+def test_the_counterbore_floor_corner_clears_the_screw_head() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): the head's underside edge
+    # is taken sharp, so the floor's fillet must start outside it in the
+    # smallest counterbore, the head centred on its screw.
+    assert math.isclose(spec.CBORE_FLOOR_R, 0.005 * INCH)
+    radial_clearance = (spec.CBORE_DIA - 0.01 * INCH - spec.MOUNT_SCREW_HEAD_DIA) / 2.0
+    assert radial_clearance - spec.CBORE_FLOOR_R >= 0.001 * INCH
+    assert math.isclose(spec.CBORE_FLOOR_R_AIR_MIN, 0.00325 * INCH)
 
 
 def test_the_measured_stock_plate_sets_the_envelope_and_the_screw_seat() -> None:
@@ -223,9 +234,12 @@ def test_the_bolt_circle_is_inferred_from_the_owners_two_readings() -> None:
 
 def test_the_build_volume_budget_counts_every_hole() -> None:
     holes = sum(spec.RING_COUNTS) * part.V_INDEX_HOLE
-    mounts = spec.MOUNT_COUNT * (part.V_MOUNT_HOLE + part.V_CBORE)
+    mounts = spec.MOUNT_COUNT * (
+        part.V_MOUNT_HOLE + part.V_CBORE - part.V_CBORE_FLOOR_CORNER
+    )
     assert math.isclose(part.V_FINISHED, part.V_PLATE - holes - mounts)
     assert part.V_CBORE > 0.0
+    assert 0.0 < part.V_CBORE_FLOOR_CORNER < 0.001 * part.V_CBORE
 
 
 def test_builder_declares_the_spec_part_name() -> None:

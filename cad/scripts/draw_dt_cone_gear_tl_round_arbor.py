@@ -6,7 +6,9 @@ centre holes: the side view draws the arbor as it lies in the lathe (rule
 11), every diameter on its own step, every length a baseline from the grip's
 end face with the overall tying the thread's end (rule 10). No end view: with
 no keyseat it would only repeat the side view's diameters as concentric
-circles. One note states the seat's matched fit.
+circles. One note states the seat's matched fit. Detail A
+(``_arbor_root_detail``) enlarges the shoulder's relief groove and the
+seat's end root.
 """
 
 from __future__ import annotations
@@ -20,6 +22,13 @@ from solidworks_mcp.adapters.solidworks.drawing import place_view
 
 import _telemetry
 import dt_cone_gear_tl_round_arbor_spec as spec
+from _arbor_root_detail import (
+    DETAIL_NAMES,
+    RootDetail,
+    dimension_then_crop,
+    mark_and_label,
+    place_detail,
+)
 from _check import check
 from _drawing_common import (
     DrawingOutputs,
@@ -55,16 +64,25 @@ OUTPUTS = DrawingOutputs(
 )
 
 # Sheet metres. The 2.33 arbor at 3:1 spans 178 mm of the B sheet, its grip
-# end right (the keyed arbor's side view); the isometric sits right of the
-# grip end above the title block, the note block lower left. Nothing stands
-# in the field below the title block's top (0.066).
+# end right (the keyed arbor's side view); detail A stands right of the grip
+# end over the isometric, which sits above the title block, the note block
+# lower left. Nothing stands in the field below the title block's top (0.066).
 SHEET_SCALE = (3.0, 1.0)
 SIDE_SCALE = (3, 1)
 ISO_SCALE = (1, 1)
 SIDE_CENTER = (0.190, 0.170)
-ISO_CENTER = (0.375, 0.150)
+ISO_CENTER = (0.375, 0.105)
 NOTES_XY = (0.020, 0.060)
-ISO_NOTE_XY = (0.345, 0.112)
+ISO_NOTE_XY = (0.345, 0.080)
+# Detail A at 5:1 (the smaller seat fills the keyed arbor's 4:1 crop), at
+# the keyed arbor's place.
+DETAIL = RootDetail(
+    spec=spec,
+    source=str(SOURCE),
+    scale=(5, 1),
+    center=(0.366, 0.222),
+    side_scale=SIDE_SCALE[0] / SIDE_SCALE[1],
+)
 
 # Side view, above the arbor: each diameter's text stands off its own step's
 # dimension line (TEXT_GAP) on one side, at a rise over the grip's top (the
@@ -100,10 +118,6 @@ LENGTH_SPANS_Z: dict[str, tuple[float, float, int]] = {
 }
 LENGTH_BASE = 0.012
 LENGTH_TIER = 0.009
-# The shoulder root's radius: toward the head of the shoulder, between the
-# arbor and the first tier, where no extension line runs.
-SHOULDER_R_RUN = 0.0176
-SHOULDER_R_DROP = 0.006
 
 
 def _sheet_points(
@@ -152,10 +166,8 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
             sheet[f"{name}@"][0],
             bottom_y - LENGTH_BASE - (tier - 1) * LENGTH_TIER,
         )
-    keep["ShoulderR"] = (
-        sheet["shoulder"][0] + outward * SHOULDER_R_RUN,
-        bottom_y - SHOULDER_R_DROP,
-    )
+    if set(keep) & set(DETAIL_NAMES):
+        raise AssertionError("a detail-A dimension is laid out in the side view")
     return keep
 
 
@@ -206,9 +218,16 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="side",
         dimensions_by_feature=spec.DRAWING_DIMENSIONS,
     )
+    detail = place_detail(adapter, DETAIL)
+    set_hidden_lines_removed(adapter, detail)
+    annotations += dimension_then_crop(adapter, DETAIL, detail)
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, dict(spec.CALLOUTS_BELOW))
+    set_dimension_callouts(
+        adapter, annotations, dict(spec.CALLOUTS_ABOVE), location="above"
+    )
     set_dimension_text(adapter, annotations, dict(spec.DIMENSION_TEXT))
+    mark_and_label(adapter, DETAIL, detail, side, SHEET_SCALE)
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
     return finalize_drawing(

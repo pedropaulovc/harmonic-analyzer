@@ -248,6 +248,20 @@ if HEAD_BELOW_FACE_MIN < 0.0:
 # Smallest counterbore over the head: .0165 on diameter.
 if (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA < 0.015 * INCH:
     raise AssertionError("counterbore does not clear the plate screw's Ø.3235 head")
+# The counterbore's floor corner (owner audit 2026-11-29, inside-corner
+# seats): the screw head seats on the floor, and its underside edge is
+# shop equipment of unknown break, so take it sharp. Unprinted, the title
+# block's R.040 would lift the head; printed R.005 MAX (the square end
+# mill's corner), the fillet starts outside the head's edge in the smallest
+# counterbore by CBORE_FLOOR_R_AIR_MIN, the head centred on its screw in the
+# BS-0 head's tapped hole on the counterbore's axis (the bolt circle is the
+# head's own, above).
+CBORE_FLOOR_R = 0.005 * INCH
+CBORE_FLOOR_R_AIR_MIN = (
+    (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA
+) / 2.0 - CBORE_FLOOR_R
+if CBORE_FLOOR_R_AIR_MIN < 0.001 * INCH:
+    raise AssertionError("the counterbore's floor corner can lift a plate screw's head")
 # Seed hole at 150 degrees; the pattern adds 270 (on the vertical centreline)
 # and 30. Its row plane is the Top plane offset by the seed's +Y.
 MOUNT_SEED_DEG = 150.0
@@ -483,6 +497,8 @@ CBORE_CALLOUT = (
     f"<HOLE-SPOT><MOD-DIAM>{inch_text(CBORE_DIA, CBORE_PLACES)}"
     f" <HOLE-DEPTH> {inch_text(CBORE_DEPTH, CBORE_DEPTH_PLACES)}"
 )
+# The counterbore's floor corner limit, a size line under the counterbore's.
+CBORE_FLOOR_CALLOUT = f"FLOOR R{inch_text(CBORE_FLOOR_R, 3)} MAX"
 HOLE_COUNT = sum(RING_COUNTS)
 CALLOUTS_ABOVE: dict[str, str] = {
     PRINTED_HOLE: f"{HOLE_COUNT}X",
@@ -508,7 +524,8 @@ CALLOUTS_BELOW: dict[str, str] = {
     ),
     "BoreDia": f"BORE THRU\n{HEAD} PLATE HUB\nENTERS, NO SHAKE",
     "MountHoleDia": (
-        f"DRILL THRU\n{CBORE_CALLOUT}\n{HEAD} SCREWS\n{CBORE_WALL_CALLOUT}"
+        f"DRILL THRU\n{CBORE_CALLOUT}\n{CBORE_FLOOR_CALLOUT}\n{HEAD} SCREWS\n"
+        f"{CBORE_WALL_CALLOUT}"
     ),
 }
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"

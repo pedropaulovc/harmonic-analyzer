@@ -108,10 +108,10 @@ def test_the_note_names_every_mate_by_its_drawing_number() -> None:
     assert pilot == "CLEARS TL-04"
     assert "FIT" not in pilot
     assert spec.COLLAR_BORE - (spec.PILOT_DIA + XXX) > 0.0  # a clearance
-    # The shoulder root prints the repo's MAX form and links the seat's note,
-    # which names the bores that seat on the shoulder.
-    assert spec.SHOULDER_R_TOL_TYPE == 0 and spec.SHOULDER_R_SUFFIX == " MAX"
-    assert spec.CALLOUTS_BELOW["ShoulderR"] == spec.SEAT_NOTE_FLAG
+    # Every corner limit prints the repo's MAX form; the groove's two roots
+    # and the keyseat's two floor corners carry their count.
+    assert spec.CORNER_R_TOL_TYPE == 0 and spec.CORNER_R_SUFFIX == " MAX"
+    assert spec.CALLOUTS_ABOVE == {"ShoulderGrooveR": "2X", "KeyseatCornerR": "2X"}
     assert spec.THREAD_CALLOUT == "1/4-28 UNF"
 
 
@@ -262,6 +262,34 @@ def test_the_tight_bands_live_on_the_model_dimensions() -> None:
     assert spec.SHEET_NOTES.startswith(f"{spec.SEAT_NOTE_NUMBER}. SEAT:")
     for callout in spec.CALLOUTS_BELOW.values():
         assert len(callout.splitlines()) <= 2
+
+
+def test_every_seat_corner_lets_its_mate_seat_flat() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): a mate whose edge has
+    the title block's break (no minimum, so sharp) seats flat only if the
+    corner under it is undercut or stands clear of it at the printed limits.
+    """
+    corners = {name: radius for _feature, name, radius in spec.CORNER_LIMITS}
+    assert corners == pytest.approx(
+        {
+            "ShoulderGrooveR": 0.004 * INCH,
+            "SeatEndR": 0.004 * INCH,
+            "KeyseatCornerR": 0.004 * INCH,
+        }
+    )
+    # The shoulder: the groove's corner tops stand under every blank's bore
+    # edge (the smallest seat), and the groove has a floor.
+    groove_top = (spec.SHOULDER_GROOVE_DIA + XX) / 2.0 + spec.SHOULDER_GROOVE_R
+    assert spec.SEAT_DIA_MIN / 2.0 - groove_top >= 0.001 * INCH
+    assert spec.SHOULDER_GROOVE_WIDTH - XX > 2.0 * spec.SHOULDER_GROOVE_R
+    # The groove stays out of the keyseat floor's way and the key off it.
+    assert (spec.SHOULDER_GROOVE_DIA - XX) / 2.0 > spec.KEYSEAT_FLOOR_MAX
+    assert spec.KEY_END_SET - XX > spec.SHOULDER_GROOVE_WIDTH + XX
+    # The seat's end: its root's whole run stays under the thinnest blank.
+    for blank in spec.KEYED_GEARS:
+        air = blank.face[0] - (spec.SEAT_LENGTH + 2.0 * XX) - spec.SEAT_END_R
+        assert air >= 0.001 * INCH, blank.tag
+    assert spec.SEAT_ENGAGEMENT_MIN > 0.0
 
 
 def test_the_cli_takes_its_own_stem(monkeypatch) -> None:

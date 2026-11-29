@@ -12,7 +12,12 @@ stock_refs = ["1018-round-5-8"]
 [[tools]]
 id = "keyseat-endmill-1-16"
 name = "1/16 keyseat end mill"
-ref = "keyseat-endmill-1-16"  # F-keyseat-endmill
+ref = "keyseat-endmill-1-16"  # F-keyseat-endmill; its square corners leave the keyseat's floor corners 2X R.004 MAX (owner ruling 2026-11-29, keyseat option A, at R.004 for the .001 to the key's .005 MIN chamfer); no corner radius is on record for McMaster 2802A81, so the first op checks the cutter
+
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
+ref = "lathe-tool-sharp-nose"  # drawing callout 2026-11-29 (owner audit, inside-corner seats): detail A's shoulder groove Ø.34 X .02, 2X R.004 MAX, and the seat-end root R.004 MAX
 
 [[tools]]
 id = "threading-bits-lms-6685"
@@ -28,6 +33,9 @@ ref = "centre-drills-carbide-60"  # drawing cross-check 2026-11-19: .11 and .070
 machine_kind = "other"
 machine = "To be written"
 title = "Traveler to come"
+
+[[setups.operations]]
+instruction = "Before the keyseat is cut, look at both corners of the 1/16 square end mill's end under a loupe, against a .004 radius gauge or a .004 feeler's corner: each must be sharp or smaller than R.004 (the sheet's keyseat floor corners, 2X R.004 MAX; the key's chamfers clear nothing larger). A worn or radiused corner: use another cutter."
 
 [[setups.operations]]
 instruction = "Process not written yet."

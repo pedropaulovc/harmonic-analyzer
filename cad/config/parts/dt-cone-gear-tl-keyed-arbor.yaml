@@ -13,7 +13,7 @@ dt-cone-gear-tl-keyed-arbor:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "turn between centres from 5/8 in round: centre both ends, turn the seat, pilot and thread relief and the standoff to the shoulder in one setup; single-point or die the 1/4-28 thread; mill the keyseat with a 1/16 end mill; break edges, not the shoulder root"
+  process: "turn between centres from 5/8 in round: centre both ends, turn the seat, pilot and thread relief and the standoff to the shoulder in one setup, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the 1/4-28 thread; mill the keyseat with a 1/16 square end mill; break edges, not the groove's or the seat end's roots"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

@@ -5,7 +5,9 @@ keyed arbor's recipe (``build_dt_cone_gear_tl_keyed_arbor``, MHA-DT-04's):
 each turned diameter is a circle on the plane at its own end station,
 extruded back to its origin, so each diameter's dimension stands on its own
 step in the side view and each length is a feature depth. No keyseat and no
-centre holes (owner ruling 2026-11-20, #2356: no tail centre). The overall
+centre holes (owner ruling 2026-11-20, #2356: no tail centre); the shoulder's
+relief groove and the seat's end root are the keyed arbor's
+(``_arbor_shoulder_groove``). The overall
 length, which no feature depth carries (the thread runs back only to the
 relief), is the one driving dimension of a hidden reference sketch on the
 Right Plane (``build_dt_crankshaft``'s StationReference).
@@ -24,7 +26,11 @@ import math
 import sys
 from typing import Any
 
-import _telemetry
+from _arbor_shoulder_groove import (
+    corner_fillet,
+    corner_max_limits,
+    cut_shoulder_groove,
+)
 from _appearance import apply_material
 from _check import check
 from _com import _early_bound
@@ -35,7 +41,7 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_precision import _named_dimension, apply_drawing_precision
+from _drawing_precision import apply_drawing_precision
 from _feature_tree import name_last_feature
 from _part_checks import report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
@@ -107,18 +113,44 @@ def build(adapter) -> dict[str, str]:
 
     _add_overall_reference(adapter, drive_jobs)
 
-    # The shoulder root: a full circle on the seat, picked at -X.
-    check(
-        "fillet shoulder root",
-        adapter.add_fillet(
-            spec.SHOULDER_R,
-            [[-spec.SEAT_DIA / 2.0, 0.0, spec.SHOULDER_Z]],
-            propagate=False,
-        ),
+    # The shoulder's relief groove (_arbor_shoulder_groove), then its two
+    # roots, one fillet: full circles on the floor's radius at the shoulder
+    # face and at the far wall, picked at -X.
+    cut_shoulder_groove(
+        adapter,
+        drive_jobs,
+        sketch_xy=lambda model: _sketch_xy_mm(adapter, model),
+        shoulder_z=spec.SHOULDER_Z,
+        seat_dia=spec.SEAT_DIA,
+        groove_dia=spec.SHOULDER_GROOVE_DIA,
+        groove_width=spec.SHOULDER_GROOVE_WIDTH,
+        sketch_name=spec.SHOULDER_GROOVE_SKETCH,
+        feature_name=spec.SHOULDER_GROOVE_FEATURE,
+        shoulder_expression=spec.SHOULDER_EXPRESSION,
     )
-    name_last_feature(adapter, spec.SHOULDER_FILLET)
-    name_dimensions(adapter, spec.SHOULDER_FILLET, ["ShoulderR"])
-    volume_check(adapter, "shoulder root", volume, 0.005 * volume)
+    volume -= spec.SHOULDER_GROOVE_VOLUME
+    volume_check(adapter, "shoulder groove", volume, 0.1 * spec.SHOULDER_GROOVE_VOLUME)
+    groove_r = spec.SHOULDER_GROOVE_DIA / 2.0
+    volume += spec.SHOULDER_GROOVE_ROOTS_VOLUME
+    corner_fillet(
+        adapter,
+        spec.CORNER_LIMITS,
+        spec.SHOULDER_GROOVE_ROOTS,
+        [
+            [-groove_r, 0.0, spec.SHOULDER_Z],
+            [-groove_r, 0.0, spec.SHOULDER_Z + spec.SHOULDER_GROOVE_WIDTH],
+        ],
+        volume,
+    )
+    # The seat's end root on the pilot: a full circle, picked at -X.
+    volume += spec.SEAT_END_ROOT_VOLUME
+    corner_fillet(
+        adapter,
+        spec.CORNER_LIMITS,
+        spec.SEAT_END_ROOT,
+        [[-spec.PILOT_DIA / 2.0, 0.0, spec.SEAT_END_Z]],
+        volume,
+    )
 
     force_rebuild(adapter)
     for dimension_name, expression in drive_jobs:
@@ -132,7 +164,9 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    _shoulder_root_max_limit(adapter)
+    corner_max_limits(
+        adapter, spec.CORNER_LIMITS, spec.CORNER_R_TOL_TYPE, spec.CORNER_R_SUFFIX
+    )
     apply_drawing_precision(adapter, spec.DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in spec.DRAWING_DIMENSIONS.items():
@@ -270,23 +304,6 @@ def _add_overall_reference(adapter: Any, drive_jobs: list[tuple[str, str]]) -> N
     check(f"exit_sketch {label}", adapter.exit_sketch())
     name_last_feature(adapter, spec.OVERALL_SKETCH)
     drive_jobs += dims.apply(adapter, spec.OVERALL_SKETCH)
-
-
-@_telemetry.traced("part.round_arbor.shoulder_root_max")
-def _shoulder_root_max_limit(adapter: Any) -> None:
-    """ShoulderR as the single limit "R.004 MAX": no native tolerance, " MAX"
-    its suffix (build_dt_cone_gear_tl_keyed_arbor._shoulder_root_max_limit),
-    since swTolMAX prints a lowercase "max."."""
-    display, dimension = _named_dimension(adapter, spec.SHOULDER_FILLET, "ShoulderR")
-    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    tolerance.Type = spec.SHOULDER_R_TOL_TYPE
-    display = _early_bound(display, "IDisplayDimension")
-    display.SetText(2, spec.SHOULDER_R_SUFFIX)  # swDimensionTextSuffix
-    if (
-        int(tolerance.Type) != spec.SHOULDER_R_TOL_TYPE
-        or str(display.GetText(2) or "") != spec.SHOULDER_R_SUFFIX
-    ):
-        raise RuntimeError("ShoulderR: the MAX single limit did not persist")
 
 
 def _sketch_xy_mm(

@@ -6,7 +6,9 @@ baseline from the grip's end face with the overall tying the thread's end
 (rule 10), both centre holes in symbol form. The end view from the thread
 end, projected left of it, prints the keyseat's width and S on the seat's
 outline. One note states the seat's matched fit and the keyseat's key; the
-kit's fitting steps (MHA-DT-03-TL-05) say how the key is set.
+kit's fitting steps (MHA-DT-03-TL-05) say how the key is set. Detail A
+(``_arbor_root_detail``) enlarges the shoulder's relief groove and the
+seat's end root.
 """
 
 from __future__ import annotations
@@ -20,6 +22,13 @@ from solidworks_mcp.adapters.solidworks.drawing import dimension_name, place_vie
 
 import _telemetry
 import dt_cone_gear_tl_keyed_arbor_spec as spec
+from _arbor_root_detail import (
+    DETAIL_NAMES,
+    RootDetail,
+    dimension_then_crop,
+    mark_and_label,
+    place_detail,
+)
 from _check import check
 from _com import _early_bound
 from _drawing_common import (
@@ -58,17 +67,27 @@ OUTPUTS = DrawingOutputs(
 
 # Sheet metres. The 2.58 arbor at 3:1 spans 197 mm of the B sheet, its grip
 # end right; the end view from the thread end stands left of it at the same
-# scale and height (third-angle), the keyseat's width between the two. The
-# isometric sits right of the grip end above the title block, the note block
-# lower left. Nothing stands in the field below the title block's top (0.066).
+# scale and height (third-angle), the keyseat's width between the two.
+# Detail A (_arbor_root_detail) stands right of the grip's end over the
+# isometric, which sits above the title block, the note block lower left.
+# Nothing stands in the field below the title block's top (0.066).
 SHEET_SCALE = (3.0, 1.0)
 SIDE_SCALE = (3, 1)
 ISO_SCALE = (1, 1)
 SIDE_CENTER = (0.2083, 0.170)
 END_CENTER = (0.045, 0.170)
-ISO_CENTER = (0.375, 0.150)
+ISO_CENTER = (0.375, 0.105)
 NOTES_XY = (0.020, 0.060)
-ISO_NOTE_XY = (0.345, 0.112)
+ISO_NOTE_XY = (0.345, 0.080)
+# Detail A at 4:1, right of the head centre's callout, which ends 0.343
+# across at 0.202-0.213 up.
+DETAIL = RootDetail(
+    spec=spec,
+    source=str(SOURCE),
+    scale=(4, 1),
+    center=(0.366, 0.222),
+    side_scale=SIDE_SCALE[0] / SIDE_SCALE[1],
+)
 
 # Side view, above the arbor: each diameter's text stands off its own step's
 # dimension line (TEXT_GAP) on one side, at a rise over the grip's top. A
@@ -115,10 +134,6 @@ LENGTH_SPANS_Z: dict[str, tuple[float, float, int]] = {
 }
 LENGTH_BASE = 0.012
 LENGTH_TIER = 0.009
-# The shoulder root's radius: toward the head of the shoulder, between the
-# arbor and the first tier, where no extension line runs.
-SHOULDER_R_RUN = 0.0176
-SHOULDER_R_DROP = 0.006
 # End view: S under the view, the width toward the side view. The width's
 # stacked text (.0625 +.0020/.0000 over SEE NOTE 1) runs END_WIDTH_TEXT right
 # of its position (farm 20261113T042822797Z's sheet); at END_WIDTH_RUN 0.027
@@ -133,6 +148,10 @@ END_S_TEXT = 0.026
 END_WIDTH_RUN = 0.015
 END_WIDTH_RISE = 0.012
 END_WIDTH_TEXT = 0.027
+# The keyseat's floor corners (2X R.004 MAX): below the width's text, right
+# of the end view's outer circle and left of the tail centre's line.
+END_CORNER_RUN = 0.026
+END_CORNER_DROP = 0.012
 
 
 def _sheet_points(
@@ -186,15 +205,14 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
         sheet["keyend"][0] - outward * KEYSEAT_END_SET_RUN,
         top_y + KEYSEAT_END_SET_RISE,
     )
-    keep["ShoulderR"] = (
-        sheet["shoulder"][0] + outward * SHOULDER_R_RUN,
-        bottom_y - SHOULDER_R_DROP,
-    )
+    if set(keep) & set(DETAIL_NAMES):
+        raise AssertionError("a detail-A dimension is laid out in the side view")
     return keep
 
 
 def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
-    """The keyseat's S under the end view and its width toward the side view."""
+    """The keyseat's S under the end view, its width toward the side view and
+    its floor corners' radius under the width."""
     radius = spec.SEAT_DIA / 2.0
     z = spec.SEAT_END_Z
     sheet = _sheet_points(
@@ -222,6 +240,10 @@ def _end_keep(adapter: Any, end: Any) -> dict[str, tuple[float, float]]:
         "KeyseatWidth": (
             sheet["keyseat"][0] + END_WIDTH_RUN,
             sheet["centre"][1] + END_WIDTH_RISE,
+        ),
+        "KeyseatCornerR": (
+            sheet["keyseat"][0] + END_CORNER_RUN,
+            sheet["centre"][1] - END_CORNER_DROP,
         ),
     }
 
@@ -308,10 +330,17 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=spec.DRAWING_DIMENSIONS,
     )
     annotations = [*side_annotations, *end_annotations]
+    detail = place_detail(adapter, DETAIL)
+    set_hidden_lines_removed(adapter, detail)
+    annotations += dimension_then_crop(adapter, DETAIL, detail)
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, dict(spec.CALLOUTS_BELOW))
+    set_dimension_callouts(
+        adapter, annotations, dict(spec.CALLOUTS_ABOVE), location="above"
+    )
     _set_affixes(adapter, annotations)
     set_dimension_text(adapter, annotations, dict(spec.DIMENSION_TEXT))
+    mark_and_label(adapter, DETAIL, detail, side, SHEET_SCALE)
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
     return finalize_drawing(

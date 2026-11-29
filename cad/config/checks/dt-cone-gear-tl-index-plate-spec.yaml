@@ -106,3 +106,9 @@ checks:
     reason: "a thin bar lets the counterbore floor fall short"
     source: "Online Metals aluminium tolerance table (https://www.onlinemetals.com/en/aluminum-tolerances), rectangle bar, extruded, .250 to .499 thick: ±.008; part 1148 (stock 6061-flat-1-4x5); the plan mikes the bar first"
     basis: worst_case
+  - id: C-18
+    check: "CBORE_FLOOR_R_AIR_MIN"
+    kind: gap
+    reason: "the floor corner lifts a screw head off its seat"
+    source: "owner audit 2026-11-29 (inside-corner seats): the BS-0 screw head's underside edge taken sharp; owner fact 2026-11-24 \"head dia 0.3235\"; the counterbore's .XX Ø minimum, the head centred on its screw in the head's tapped hole; floor R.005 MAX (square end mill)"
+    basis: worst_case
