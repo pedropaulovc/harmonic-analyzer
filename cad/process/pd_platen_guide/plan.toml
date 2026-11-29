@@ -92,7 +92,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (U, the underside, to the top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (F, the front face, to R, the rear face)."],
-  ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 8: the air chamfer tool's steel inserts."],
+  ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
   ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 8: the air chamfer tool."],
 ]
 

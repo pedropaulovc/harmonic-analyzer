@@ -75,7 +75,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (locating end to far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (locating edge to top face), ({{cad.envelope_z_in:.2dot}}) deep (mating face to back face)."],
   ["To buy", "Setup 6: the pin-gauge set; Setup 15: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2–5, 7 and 8: the 1/2 in carbide end mill; Setups 10 and 13: the spring tap guide; Setup 11: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–5 and 7–9: the 1/2 in carbide end mill; Setups 10 and 13: the spring tap guide; Setup 11: the air chamfer tool."],
 ]
 
 [cad]

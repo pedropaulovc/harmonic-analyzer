@@ -137,7 +137,7 @@ title = "This job"
 rows = [
   ["As supplied", "Thickness and edge E are the bar's, as supplied: neither face is machined."],
   ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar thinner than the VN-52 shoulder, the steel shim washers under its head (owner ruling 2026-11-22; GitHub issue 3363 adds them to the assembly's hardware)."],
-  ["To buy", "Setup 1: the 48 in steel rule; Setup 5: the air chamfer tool's steel inserts; At assembly (MHA-DT-00): the 1/4 ID steel shim washers."],
+  ["To buy", "Setup 1: the 48 in steel rule; Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs; At assembly (MHA-DT-00): the 1/4 ID steel shim washers."],
   ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setup 4: the .2510 reamer; Setup 5: the air chamfer tool."],
 ]
 

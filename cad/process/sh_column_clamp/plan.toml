@@ -108,8 +108,8 @@ rows = [
   ["Order", "Every blank goes through a setup before the next setup starts. From the pair bore (Setup 9) on, each back stays with its own front."],
   ["Programs", "A CC file cuts any blank, a CF file a front, a CB file a back or the pair. One T number is one tool in every file (Tools, below)."],
   ["Finished sizes", "Setup 1's table."],
-  ["To buy", "Setup 11: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 11: the air chamfer tool."],
+  ["To buy", "Setup 11: the air chamfer tool's steel inserts; Setup 11's paint: Rust-Oleum Stops Rust Clean Metal Primer 7780830 and, if none is on the shelf, Flat Black 376855 enamel."],
+  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setups 7, 8 and 11: the minus pin gauges; Setup 8: the spring tap guide; Setup 11: the air chamfer tool."],
 ]
 
 
@@ -403,6 +403,11 @@ id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 status = "to_order"
+[[tools]]
+id = "pin-gauges"
+name = "Minus pin gauges (the minus set on order)"
+ref = "pin-gauges"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"

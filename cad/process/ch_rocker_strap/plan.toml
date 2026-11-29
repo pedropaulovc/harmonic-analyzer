@@ -51,7 +51,7 @@ rows = [
   ["Finished", "{{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} thick, ({{cad.overall_length_in:.2f}}) long."],
   ["Fixture", "One blank at a time through Setups 2–5, on the fixture MHA-CH-13-TL-00 (made beforehand to its drawings)."],
   ["To buy", "Setup 4: the .4000 reamer."],
-  ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill."],
+  ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill; Setups 4 and 6: the .400 minus pin gauge."],
   ["To make", "Setups 2–5: the fixture MHA-CH-13-TL-00 (its own traveler)."],
 ]
 
@@ -362,6 +362,11 @@ id = "ca-accelerator"
 name = "CA accelerator"
 ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauge .400 minus (the minus set on order)"
+ref = "pin-gauges"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"

@@ -77,7 +77,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (paper end P to the far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}} deep (front face to back face)."],
   ["To buy", "Setup 8: the #4-40 bottoming tap; Setup 9's bore clearing: the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 9: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 9: the air chamfer tool."],
 ]
 
 [cad]

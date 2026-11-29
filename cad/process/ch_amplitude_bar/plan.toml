@@ -146,8 +146,8 @@ rows = [
   ["Finished", "{{cad.top_end_length_min_in:.2f}}–{{cad.top_end_length_max_in:.2f}} long, foot end to top end."],
   ["Faces", "The drawing names none; this traveler names them L, F, R and B and marks them on each blank in Setup 1 (Op 20). L carries the foot notch's ledge (Detail A, .073), R the top notch's ledge (Detail B, .063), and B is the face the pin hole is located from (View C, .125). Keep the marks readable."],
   ["Overhang", "The bars hang about 25 in past the vise: before every X move, check nothing stands in their sweep beside the table."],
-  ["To buy", "Setups 1, 4 and 5: the 48 in steel rule; Setup 5: the .0775 reamer and the .077 pin gauge."],
-  ["Bought, not received", "Setups 2, 3 and 5: the 1/2 in carbide end mill."],
+  ["To buy", "Setups 1, 4 and 5: the 48 in steel rule; Setup 5: the .0775 reamer."],
+  ["Bought, not received", "Setups 2, 3 and 5: the 1/2 in carbide end mill; Setup 5: the .077 minus pin gauge."],
 ]
 
 [cad]
@@ -559,8 +559,8 @@ ref = "jig-files"
 id = "pin-gauges"
 name = "Pin gauge .077 from the .061-.500 set"
 ref = "pin-gauges"
+status = "not_received"
 description = "One pin of the .001-step minus set on order: the .077 stands in the reamed hole for the drop and place readings"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"

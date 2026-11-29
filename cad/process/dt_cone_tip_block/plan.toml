@@ -128,7 +128,7 @@ rows = [
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
   ["To buy", "Setup 5: the #4-40 bottoming tap; Setup 10's saw mounting: the bench vise's aluminium soft jaws; Setup 11: the air chamfer tool's steel inserts; Setup 12: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setups 5, 7 and 8: the spring tap guide; Setup 11: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–6, 8 and 9: the 1/2 in carbide end mill; Setups 5, 7 and 8: the spring tap guide; Setup 11: the air chamfer tool."],
 ]
 
 [cad]

@@ -128,7 +128,7 @@ rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
   ["G54 X and Y", "Pick up G54 X once, in Setup 2, and Y0 on the fixed jaw's face with the edge finder: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6. Setup 3 touches the jaw again before each load goes in, Y0 shifted by that load's width (the pair turned over as one stack); Setup 4 touches it again unshifted, as in Setup 2, and that Y carries through Setups 4 to 6."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
-  ["To buy", "Setup 5: the .0775 reamer; Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
+  ["To buy", "Setups 5 and 7: the .0775 reamer; Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
   ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill; Setup 7: the air chamfer tool."],
 ]
 

@@ -73,7 +73,7 @@ rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
   ["To buy", "Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the air chamfer tool."],
 ]
 
 [cad]

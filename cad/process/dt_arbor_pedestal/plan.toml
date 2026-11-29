@@ -97,7 +97,7 @@ rows = [
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says, pick up again the zeros below, then run the file and its checks."],
   ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 8's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
   ["To buy", "Setup 9: Rust-Oleum Stops Rust Clean Metal Primer 7780830 and the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2–6 and 8: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 9: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 9: the air chamfer tool."],
 ]
 
 [cad]

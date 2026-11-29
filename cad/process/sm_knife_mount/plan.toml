@@ -54,7 +54,7 @@ rows = [
   ["Hard bar", "The bar is pre-hardened (28-32 HRC): every speed here is about half the 1018 jobs'; do not raise them."],
   ["Marks", "A the top seat (datum A), U the underside, F the front face, K the back face, S the end nearest the small hole (datum B), N the other end."],
   ["To buy", "Setup 1: the bar; Setups 7 and 9: the minus and plus pin-gauge sets; Setups 8 and 9: the Class ZZ .4985 plus and .500 minus pins."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the .4990 reamer."],
+  ["Bought, not received", "Setups 2–8: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the .4990 reamer."],
 ]
 
 [cad]

@@ -61,8 +61,8 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.block_height_min_in:.3dot}}–{{cad.block_height_max_in:.3dot}} long."],
   ["Finish", "Brass black, the last setup, once the Brass Black is bought (owner 2026-11-17): machined now, blackened later; until then the clamp is tagged AWAITING BRASS BLACK."],
-  ["To buy", "Setup 6: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
-  ["Bought, not received", "Setups 2 and 4: the 1/2 in carbide end mill and the spring tap guide."],
+  ["To buy", "Setup 3: the pin gauges; Setup 6: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
+  ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setups 2–4: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -206,6 +206,11 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"

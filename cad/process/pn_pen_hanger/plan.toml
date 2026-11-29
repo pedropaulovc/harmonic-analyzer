@@ -103,7 +103,7 @@ rows = [
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
   ["To buy", "Setup 4: the air chamfer tool's steel inserts; Setup 5: the degreaser; Setup 8: #0 steel wool, alcohol and cotton swabs."],
   ["Bought, not received", "Setup 4: the air chamfer tool."],
-  ["To make", "Setup 7: the pen rod MHA-PN-04 (the slots are tried on it)."],
+  ["To make", "Setups 7 and 8: the pen rod MHA-PN-04 (the slots are tried on it)."],
 ]
 
 [cad]
