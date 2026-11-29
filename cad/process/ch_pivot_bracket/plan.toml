@@ -567,7 +567,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore open", kind = "drill", phase = "finish", cutter_dia_mm = 6.5278, flutes = 2, rpm = 969, feed_mm_min = "{{process.bore_open_feed_per_min_mm}}", stations_mm = "{{cad.bore_height_mm}}" },
 ]
-inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut (stock 1018-ground-round-1-4, the MHA-CH-05 bar) slides through the bore by hand. Tight: stop and tell the owner."
+inspection = "Still clamped, the first part before the second is drilled: the 1/4 in ground bar offcut (the MHA-CH-05 bar) slides through the bore by hand. Tight: stop and tell the owner."
 gauge_checks = "other"
 
 [[setups]]

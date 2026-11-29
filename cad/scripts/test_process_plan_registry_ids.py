@@ -5,10 +5,13 @@ name and description, never its key. A key typed into printed text
 ("aluminium soft jaws (tools.soft-jaws-aluminium-5)") reads to the machinist
 as a part number nobody can buy (#3814's traveler review). Every string in an
 enrolled plan is printed or is an identifier field that holds a bare key
-(``ref``, ``tool``, ``settings``, ``gauge``), so any ``<section>.<key>`` of
-the shop and inventory sections is printed text. Setup and operation pictures
-print their SVG ``<text>`` the same way. TOML comments are not printed and may
-cite keys.
+(``ref``, ``tool``, ``settings``, ``gauge``), so a key cited in printed text
+is a leak in either form: dotted (``<section>.<key>``) or spelled out after
+its section or "shop" ("(shop vise-pm-6)", "(stock 1018-ground-round-1-4)",
+"(shop key saw-arbor-r8-stepped)"). The sections and keys are read from the
+shop directory and the inventory, so a new section or record is covered
+without editing this test. Setup and operation pictures print their SVG
+``<text>`` the same way. TOML comments are not printed and may cite keys.
 """
 
 from __future__ import annotations
@@ -21,13 +24,28 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
+import _shop_equipment
 
-# Every record-keyed section of the shop directory (cad/process/shop/) and the
-# inventory (cad/config/shop-equipment/).
-REGISTRY_ID = re.compile(
-    r"\b(?:tools|fixtures|consumables|stock|gauges|workholding|holders|machines"
-    r"|hardware|settings|measured_cuts)\.[a-z0-9][a-z0-9-]*"
-)
+
+def _registry_id() -> re.Pattern[str]:
+    sections: set[str] = set()
+    keys: set[str] = set()
+    for document in (_process_plans.load_shop(), _shop_equipment.load()):
+        for section, records in document.items():
+            if isinstance(records, dict) and all(
+                isinstance(record, dict) for record in records.values()
+            ):
+                sections.add(section)
+                keys |= set(records)
+    section = "|".join(sorted(map(re.escape, sections)))
+    key = "|".join(sorted(map(re.escape, keys), key=len, reverse=True))
+    return re.compile(
+        rf"\b(?:(?:{section})\.[a-z0-9][a-z0-9-]*"
+        rf"|(?:shop(?: key)?|{section}) (?:{key})(?![a-z0-9-]))"
+    )
+
+
+REGISTRY_ID = _registry_id()
 SVG_TEXT = "{http://www.w3.org/2000/svg}text"
 # Path fields prechips reads and never prints: a picture named
 # diagrams/stock.svg is not a printed key.

@@ -475,7 +475,7 @@ name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
 ref = "slitting-saw-2-75-064"
 [[tools]]
 id = "arbor"
-name = "R8 stepped saw arbor, owned (shop key saw-arbor-r8-stepped): 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
+name = "R8 stepped saw arbor, owned: 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
 ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "tap-4-40"
