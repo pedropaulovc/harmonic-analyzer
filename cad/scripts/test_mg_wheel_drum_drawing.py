@@ -23,10 +23,11 @@ def test_required_drawing_paths() -> None:
     assert DRAWINGS_BY_NAME["mg_wheel_drum"].script == Path(drawing.__file__).resolve()
 
 
-def test_dimension_transfer_uses_shared_helper() -> None:
-    from _drawing_dimensions import move_model_dimension
+def test_both_diameters_print_near_side_on_the_face_view() -> None:
+    from _drawing_leaders import set_near_side_diameter
 
-    assert drawing.move_model_dimension is move_model_dimension
+    assert drawing.set_near_side_diameter is set_near_side_diameter
+    assert set(drawing.FRONT_KEEP) == {"DrumOd", "DrumBore"}
 
 
 def test_every_marked_dimension_has_one_view_and_model_places() -> None:

@@ -27,9 +27,9 @@ from _drawing_common import (
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
-    move_model_dimension,
     set_dimension_callouts,
 )
+from _drawing_leaders import set_near_side_diameter
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
@@ -102,16 +102,16 @@ DRAWING_PRECISION_BY_NAME = {
     for name, digits in names.items()
 }
 
-# Both diameters import on the face view, where every diameter line runs
-# through the centre: two would cross there. The bore keeps the face view;
-# the O.D. is a donor there and moves onto A-A, left of the ring, clear of
-# the chamfer's block on the right.  The bore's two-line callout stands up
-# and right of the face view, far enough right that its leader runs in on a
-# slant, clear of A-A's cutting line up the centreline; the length's
-# one-line callout hangs under the section, above its caption, so the two
-# text blocks never share a row.  The length's block is wider than the ring
-# (about 76 mm), so it stands LEFT of the section's extension lines rather
-# than centred between them.
+# Both diameters import on the face view, the only view that shows them (the
+# annulus sketch's circles do not import onto A-A).  Each prints with one
+# arrow on its near rim and no line through the centre
+# (``set_near_side_diameter``), so the two never cross there.  The O.D.
+# stands down and left of the face view; the bore's two-line callout up and
+# right, far enough right that its leader runs in on a slant, clear of A-A's
+# cutting line up the centreline; the length's one-line callout hangs under
+# the section, above its caption, so the text blocks never share a row.  The
+# length's block is wider than the ring (about 76 mm), so it stands LEFT of
+# the section's extension lines rather than centred between them.
 _RECESS_BLOCK_HALF = 0.039
 FRONT_KEEP = {
     "DrumOd": (0.060, 0.090),
@@ -124,7 +124,6 @@ SECTION_KEEP = {
     "DrumLen": (_SECTION_LEFT - 0.004 - _RECESS_BLOCK_HALF, 0.112),
     "BoreChamferSize": (_SECTION_RIGHT + 0.012, _BORE_TOP - 0.006),
 }
-OD_ON_SECTION = (_SECTION_LEFT - 0.030, SECTION_CENTER[1])
 
 
 # Each size names its mate once, on its own callout (rules 4 and 7): the
@@ -214,7 +213,7 @@ requirement(
         "span": ([-_HALF, _HALF], ((_GEOM, "DRUM_LEN"),)),
         "dia": (
             limits(DRUM_OD, _P["DrumOd"], unit=UNIT),
-            ((_GEOM, "DRUM_OD"), (_GEOM, "UNIT"), (_SELF, "OD_ON_SECTION")),
+            ((_GEOM, "DRUM_OD"), (_GEOM, "UNIT"), (_SELF, "FRONT_KEEP")),
         ),
         "dia_nominal": (DRUM_OD, ((_GEOM, "DRUM_OD"),)),
     },
@@ -392,17 +391,10 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="longitudinal section",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    od_donors = [a for a in front_annotations if dimension_name(adapter, a) == "DrumOd"]
-    if len(od_donors) != 1:
-        raise RuntimeError("expected one drum O.D. donor dimension")
-    moved_od = move_model_dimension(
-        adapter, od_donors[0], section, OD_ON_SECTION, source_view=front
-    )
-    annotations = [
-        *(a for a in front_annotations if dimension_name(adapter, a) != "DrumOd"),
-        *section_annotations,
-        moved_od,
-    ]
+    # One arrow on each diameter's near rim: no line through the centre.
+    for annotation in front_annotations:
+        set_near_side_diameter(annotation, dimension_name(adapter, annotation))
+    annotations = [*front_annotations, *section_annotations]
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
