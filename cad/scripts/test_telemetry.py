@@ -848,7 +848,9 @@ def test_a_failed_otlp_export_never_follows_the_verdict(
         "    t.warn('VERDICT: STALE')\n"
         "sys.exit(2)\n"
     )
-    env = {name: value for name, value in os.environ.items() if name not in _OTLP_ENV_NAMES}
+    env = {
+        name: value for name, value in os.environ.items() if name not in _OTLP_ENV_NAMES
+    }
     env |= {
         "OTEL_EXPORTER_OTLP_ENDPOINT": mute_collector,
         "OTEL_EXPORTER_OTLP_TIMEOUT": "200",
@@ -874,6 +876,31 @@ def test_a_failed_otlp_export_never_follows_the_verdict(
         exports = [line for line in lines if "telemetry (opentelemetry" in line]
         assert exports, "debug verbosity shows the failed exports, one line each"
         assert any("Timeout" in line for line in exports)
+
+
+def test_an_otel_diagnostic_is_one_line_even_for_a_multiline_error():
+    """A gRPC ``_InactiveRpcError`` renders over several lines; folded, the
+    status and details stay on the ``telemetry (...)`` line."""
+    try:
+        raise RuntimeError(
+            "<_InactiveRpcError of RPC that terminated with:\n\tstatus = X\n>"
+        )
+    except RuntimeError:
+        record = logging.LogRecord(
+            "opentelemetry.exporter",
+            logging.ERROR,
+            __file__,
+            1,
+            "Failed to export\nbatch",
+            None,
+            sys.exc_info(),
+        )
+    line = _telemetry._OtelDiagnosticFormatter().format(record)
+    assert "\n" not in line and "\t" not in line
+    assert line.startswith(
+        "  ..  telemetry (opentelemetry.exporter): Failed to export batch"
+    )
+    assert "status = X" in line
 
 
 @pytest.mark.parametrize("invalid_timeout", ("-1", "0", "1.5", "invalid"))
