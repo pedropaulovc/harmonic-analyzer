@@ -152,12 +152,15 @@ depth_raw_max_mm = 14.6558
 # need 6.517, over the limit). The rail's .624 faces take four too (15.85 +
 # 0.5 in four: 4.088): three of 5.450 would run no shorter (an odd count
 # returns along its last pass to start the next level) and put prechips'
-# bending estimate of the rear face over the finish limit. cam.py checks
+# bending estimate of the rear face over the finish limit. The rear face's
+# levels stop at .045 (depth_step_max_mm), five of .039: at .050 the .383
+# rail's free end bends over the finish limit. cam.py checks
 # both are the declared cut. The faces zigzag (owner ruling 2026-11-16), so
 # every other pass climbs: that half is not what the dechatter cut measured.
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 4.8875
 face_step_max_mm = 1.27
+depth_step_max_mm = 1.143
 # Ends: the same cutter's side, one level from the rear face to .020 under
 # the front face (end_axial_doc_mm, cam.py checks it), in equal radial steps
 # no deeper than .030, one-way conventional passes across the rail. They
@@ -427,12 +430,12 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PB04_depth (M6 T1; 2450, display near 2485): face the rear face down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.depth_raw_max_mm:in.3dot}}. Unclamp; mark this face R (the rear face); mic the depth."
+instruction = "Run PB04_depth (M6 T1; 2450, display near 2485): face the rear face down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.depth_step_max_mm:in.3dot}} from {{process.depth_raw_max_mm:in.3dot}}. Unclamp; mark this face R (the rear face); mic the depth."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Depth {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}}, F to R, miked at both ends and the middle."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_depth_band_mm}}" }]
 milling_cuts = [
-  { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
+  { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.depth_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
 ]
 
 [[setups.operations]]

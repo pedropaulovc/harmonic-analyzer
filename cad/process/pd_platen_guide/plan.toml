@@ -177,7 +177,8 @@ top_skim_min_mm = 0.127
 # jaws bends under the cut within the traveler's finish limit (prechips
 # milling_deflection, both ways, at the declared width): the underside's
 # .020 skim and the top's rough skim in one level, the front face's .050 in
-# three (.017 max), the rear's .0705 in five (.015 max), the finished
+# three (.017 max), the rear's .0705 in five (.0146 max: at .015 the .383
+# rail's free end bends to the limit), the finished
 # height's .055 in five (.011 max: at the .201 width four levels bend the
 # rail's free end over the limit; five levels of two passes are ten passes,
 # where 3.3 mm wide took sixteen). The faces zigzag (owner ruling
@@ -188,7 +189,7 @@ face_stepover_max_mm = 5.0951
 underside_step_max_mm = 0.508
 top_step_max_mm = 0.381
 front_step_max_mm = 0.4318
-depth_step_max_mm = 0.381
+depth_step_max_mm = 0.3708
 height_step_max_mm = 0.2794
 # Ends: the same cutter's side, one level from the rear face to .020 under
 # the front face (end_axial_doc_mm, cam.py checks it), in equal radial steps
