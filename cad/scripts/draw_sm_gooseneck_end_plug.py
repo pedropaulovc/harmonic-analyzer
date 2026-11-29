@@ -13,7 +13,8 @@ frames or datums).  The sheet carries, at 4:1:
 * the SIDE VIEW (``*Front``), where a turned part's diameters sit beside its
   lengths (rule 11), on its axis centerline: the head Ø left of the end face,
   the spigot Ø right of its end (a reference: note 1's fit to the measured
-  MHA-SM-01 bore governs), and the head and overall lengths over the part;
+  MHA-SM-01 bore governs), the head and overall lengths over the part, and
+  the shoulder's root R.004 MAX, where MHA-SM-01's arm end seats;
 * the END VIEW (``*Left``, third-angle left of the side view): the end face,
   carrying the native blind-tap callout, which names the screw and states its
   engagement (owner minor sm-gooseneck-end-plug RV-01);
@@ -68,6 +69,7 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _printed_limits import drilled_limits, limits
 from _session import run_build
+from sm_gooseneck_arm_seat import SHOULDER_ROOT_R_MAX
 from sm_gooseneck_end_plug_spec import (
     BOND_WINDOW,
     DIMENSION_CALLOUTS_BY_NAME,
@@ -130,12 +132,19 @@ TOP_Y = FRONT_CENTER[1] + _HALF_DIA
 # The side view's dimensions: the two lengths stacked over the part, the head
 # length nearer; the head Ø left of the end face, in the gap to the end
 # view's circle; the spigot Ø, with its two-row fit callout, right of the
-# spigot's end, short of the isometric.
+# spigot's end, short of the isometric.  The shoulder's root (R.004 MAX,
+# where MHA-SM-01's arm end seats) stands over the spigot right of the root,
+# in the field under the overall length, its leader down to the root's arc:
+# its text (~23 mm wide) clears the head length's extension line on the
+# shoulder and the overall length's on the spigot's end.
+ROOT_X = _front_x(PLUG_HEAD_LENGTH)
+SPIGOT_TOP_Y = FRONT_CENTER[1] + PLUG_SHANK_DIA / 2.0 * _S
 FRONT_KEEP = {
     "PlugHeadLength": (_front_x(PLUG_HEAD_LENGTH / 2.0), TOP_Y + 0.010),
     "PlugLength": (FRONT_CENTER[0], TOP_Y + 0.022),
     "PlugDia": (END_FACE_X - 0.014, FRONT_CENTER[1]),
     "PlugShankDia": (SPIGOT_END_X + 0.016, FRONT_CENTER[1]),
+    "ShoulderR": (ROOT_X + 0.0175, SPIGOT_TOP_Y + 0.0095),
 }
 if set(FRONT_KEEP) != {name for names in DRAWING_DIMENSIONS.values() for name in names}:
     raise AssertionError("the end plug sheet does not place every marked dimension")
@@ -169,6 +178,7 @@ TAPPED_HOLE_NOTE = "Tapped Hole"
 _P = DRAWING_PRECISION_BY_NAME
 _JOINT = "sm_gooseneck_spring_joint"
 _GEOM = "sm_gooseneck_geom"
+_SEAT = "sm_gooseneck_arm_seat"
 _SELF = "draw_sm_gooseneck_end_plug"
 # The printed window, inches rounded inward (BOND_WINDOW), as millimetres.
 _BOND_WINDOW_MM = [
@@ -204,7 +214,7 @@ requirement(
     "shoulder",
     kind="face",
     faces=(PlanarFace((1.0, 0.0, 0.0), PLUG_HEAD_LENGTH),),
-    requirements=("station",),
+    requirements=("station", "root_radius_max"),
     fields={
         "plane": (
             {"frame": "model", "axis": "x", "value": PLUG_HEAD_LENGTH},
@@ -217,8 +227,13 @@ requirement(
         ),
         "station_nominal": (PLUG_HEAD_LENGTH, ((_GEOM, "PLUG_HEAD_LENGTH"),)),
         "station_from": ("datum_end", ((_SELF, "FRONT_KEEP"),)),
+        # MHA-SM-01's arm end seats here; its mouth chamfer clears the root.
+        "root_radius_max": (
+            SHOULDER_ROOT_R_MAX,
+            ((_SEAT, "SHOULDER_ROOT_R_MAX"), "SHOULDER_ROOT_SUFFIX", (_SELF, "FRONT_KEEP")),
+        ),
     },
-    precision={"station": _P["PlugHeadLength"]},
+    precision={"station": _P["PlugHeadLength"], "root_radius_max": _P["ShoulderR"]},
 )
 requirement(
     "far_end",

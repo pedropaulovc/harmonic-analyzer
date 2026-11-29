@@ -17,12 +17,16 @@ One part of one solid body, built in this order:
 1. ``Leg``: the tube from its foot LEG_BOTTOM up to the bend tangent LEG_TOP.
 2. ``BendArmSweep``: the 90-degree bend R BEND_R and the TUBE_STRAIGHT arm to
    the faced end TUBE_END_X along ``BendPath``, hollow, merged onto the leg.
-3. ``StationReference``: a hidden construction sketch on the Front plane
+3. ``ArmMouth``: the faced arm end's 45° bore-mouth chamfer, a revolved cut
+   of ``ArmMouthProfile`` on ``ArmAxisPlane`` (the horizontal plane through
+   the arm's axis, section A-A's cutting plane), so its printed leg imports
+   into A-A (owner audit 2026-11-29: MHA-SM-05's shoulder seats there).
+4. ``StationReference``: a hidden construction sketch on the Front plane
    whose two lines lie on the leg and arm axes; its dimensions are the
    elevation's leg length and arm straight.
-4. ``TubeOdReference``: a hidden Front-plane sketch carrying the tube's stock
+5. ``TubeOdReference``: a hidden Front-plane sketch carrying the tube's stock
    Ø across the bare leg.
-5. ``OverallReference``: a hidden construction sketch on the Front plane
+6. ``OverallReference``: a hidden construction sketch on the Front plane
    whose lines lie on the foot face, the leg's outer silhouette and the arm's
    top silhouette; its dimensions are the elevation's overall height and
    reach.
@@ -44,7 +48,7 @@ import _telemetry
 from _appearance import apply_material
 from _check import check
 from _com import _early_bound
-from _dimensions import drive_dimension, set_global
+from _dimensions import drive_dimension, name_dimensions, set_global
 from _document_units import apply_package_model_units
 from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_marks import (
@@ -67,6 +71,7 @@ from _rebuild import force_rebuild
 from _session import run_build
 from _sketch import (
     SketchDims,
+    add_line_chain,
     anchor_point_to_origin,
     blank_sketch,
     dimension_between,
@@ -75,7 +80,9 @@ from _sketch import (
 )
 from _sketch_circle import define_circle
 from _visibility import blank_reference_geometry
+from sm_gooseneck_arm_seat import ARM_MOUTH_CHAMFER
 from sm_gooseneck_spec import (
+    ARM_MOUTH_PROFILE,
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
@@ -122,6 +129,12 @@ V_LEG = RING_AREA * (LEG_TOP - LEG_BOTTOM)
 V_BEND = math.pi / 2.0 * BEND_R * RING_AREA
 V_ARM = RING_AREA * TUBE_STRAIGHT
 V_FINAL = V_LEG + V_BEND + V_ARM
+# The arm mouth's chamfer ring: a right triangle of legs ARM_MOUTH_CHAMFER,
+# its centroid a third of a leg outside the bore (Pappus).
+V_ARM_MOUTH = math.pi * ARM_MOUTH_CHAMFER**2 * (TUBE_IR + ARM_MOUTH_CHAMFER / 3.0)
+# The mouth profile's stand-off past the faced end, in air, and the revolve
+# axis's own length beyond it (build_pd_transgear_arm's pin bore mouth).
+ARM_MOUTH_OVERRUN = 1.0
 
 
 def _volume(adapter) -> float:
@@ -396,6 +409,7 @@ def _overall_reference(adapter) -> list[tuple[str, str]]:
 def build(adapter) -> dict[str, str]:
     from solidworks_mcp.adapters.base import (
         CreatePlaneParameters,
+        RevolveParameters,
         SweepParameters,
     )
 
@@ -416,6 +430,7 @@ def build(adapter) -> dict[str, str]:
         ("LegBottom", LEG_BOTTOM),
         ("BendR", BEND_R),
         ("TubeEndX", TUBE_END_X),
+        ("ArmMouthChamfer", ARM_MOUTH_CHAMFER),
     ):
         set_global(adapter, name, f"{value}mm")
     set_global(adapter, "ArmY", '"LegTop" + "BendR"')
@@ -636,7 +651,126 @@ def build(adapter) -> dict[str, str]:
     final_vol = volume_check(adapter, "bend + arm", V_FINAL, 0.02 * V_FINAL)
     _telemetry.info(f"gooseneck volume {final_vol:.1f} mm^3 (analytic {V_FINAL:.1f})")
 
-    # 3. Drawing-only station reference on the Front plane: two construction
+    # 3. The faced arm end's bore mouth: a 45-degree revolved cut about the
+    # arm's axis (owner audit 2026-11-29: its least leg clears MHA-SM-05's
+    # shoulder root, sm_gooseneck_end_plug_spec).  Its profile lies on
+    # ArmAxisPlane, the horizontal plane through the arm's axis, which is
+    # section A-A's cutting plane, so A-A imports the printed leg
+    # (build_pd_transgear_arm's pin bore mouth, #2174; sketch (u, v) is model
+    # (x, -z), the arm's axis at v = 0, as the end piece's profile there
+    # before #2315).  The profile spans the bore's empty middle from the axis,
+    # the leg's depth inside the faced end, out past the end into air; only
+    # the mouth's ring is metal.
+    check(
+        "create_plane ArmAxisPlane",
+        adapter.create_plane(
+            CreatePlaneParameters(mode="offset", base_plane="Top Plane", offset=ARM_Y)
+        ),
+    )
+    name_last_feature(adapter, "ArmAxisPlane")
+    drive_jobs.append(
+        (name_dimensions(adapter, "ArmAxisPlane", ["ArmAxisStation"])[0], '"ArmY"')
+    )
+    mouth = SketchDims()
+    inner_x = TUBE_END_X + ARM_MOUTH_CHAMFER
+    beyond_x = TUBE_END_X - ARM_MOUTH_OVERRUN
+    rim_r = TUBE_IR + ARM_MOUTH_CHAMFER
+    mouth_points = [
+        (inner_x, 0.0),
+        (inner_x, TUBE_IR),
+        (TUBE_END_X, rim_r),
+        (beyond_x, rim_r),
+        (beyond_x, 0.0),
+    ]
+    check("create_sketch arm mouth", adapter.create_sketch("ArmAxisPlane"))
+    set_sketch_direct_db(adapter, True)
+    try:
+        mouth_axis = check(
+            "arm mouth axis",
+            adapter.add_centerline(beyond_x, 0.0, beyond_x - ARM_MOUTH_OVERRUN, 0.0),
+        )
+        floor, mouth_leg, rim, top, axis_side = add_line_chain(adapter, mouth_points)
+    finally:
+        # Session state on the seat (as the bend path above).
+        set_sketch_direct_db(adapter, False)
+    for line, relation in (
+        (floor, "vertical"),
+        (rim, "horizontal"),
+        (top, "vertical"),
+        (axis_side, "horizontal"),
+        (mouth_axis, "horizontal"),
+    ):
+        check(
+            f"arm mouth {relation} {line}",
+            adapter.add_sketch_constraint(line, None, relation),
+        )
+    check(
+        "arm mouth axis on the profile",
+        adapter.add_sketch_constraint(
+            f"{mouth_axis}.start", f"{axis_side}.start", "coincident"
+        ),
+    )
+    check(
+        "arm mouth on the arm's axis",
+        adapter.add_sketch_constraint(
+            f"{axis_side}.start", "origin", "horizontal_points"
+        ),
+    )
+    check(
+        "arm mouth axis length",
+        adapter.add_sketch_dimension(mouth_axis, None, "linear", ARM_MOUTH_OVERRUN),
+    )
+    mouth.record("ArmMouthAxisLength")
+    dimension_between(
+        adapter, "origin", f"{rim}.start", "horizontal_distance", -TUBE_END_X,
+        "arm mouth on the faced end",
+    )
+    mouth.record("ArmMouthSeat", '-"TubeEndX"')
+    dimension_between(
+        adapter, f"{rim}.start", f"{rim}.end", "horizontal_distance",
+        ARM_MOUTH_OVERRUN, "arm mouth overrun",
+    )
+    mouth.record("ArmMouthOverrun")
+    check(
+        "arm mouth bore radius",
+        adapter.add_sketch_dimension(floor, None, "linear", TUBE_IR),
+    )
+    mouth.record("ArmMouthBoreR", '"TubeDia" / 2 - "WallT"')
+    # The printed leg, across the faced end (A-A shows it on the cut); the
+    # equal leg along the bore holds the 45 degrees.
+    dimension_between(
+        adapter, f"{mouth_leg}.start", f"{mouth_leg}.end", "vertical_distance",
+        ARM_MOUTH_CHAMFER, "arm mouth leg on the faced end",
+    )
+    mouth.record("ArmMouthChamfer", '"ArmMouthChamfer"')
+    dimension_between(
+        adapter, f"{mouth_leg}.start", f"{mouth_leg}.end", "horizontal_distance",
+        ARM_MOUTH_CHAMFER, "arm mouth leg along the bore",
+    )
+    mouth.record("ArmMouthChamferDepth", '"ArmMouthChamfer"')
+    ensure_fully_defined(adapter, "arm mouth profile")
+    check("exit_sketch arm mouth", adapter.exit_sketch())
+    name_last_feature(adapter, ARM_MOUTH_PROFILE)
+    drive_jobs += mouth.apply(adapter, ARM_MOUTH_PROFILE)
+    check(
+        "revolve-cut arm mouth",
+        adapter.create_revolve(RevolveParameters(angle=360.0, is_cut=True)),
+    )
+    name_last_feature(adapter, "ArmMouth")
+    blank_reference_geometry(adapter, (("ArmAxisPlane", "PLANE"),))
+    cut_vol = volume_check(
+        adapter,
+        "arm mouth",
+        final_vol - V_ARM_MOUTH,
+        0.05 * V_ARM_MOUTH + 0.05,
+    )
+    _telemetry.info(
+        f"arm mouth removed {final_vol - cut_vol:.3f} mm^3 "
+        f"(analytic {V_ARM_MOUTH:.3f})"
+    )
+    final_vol = cut_vol
+
+    # 4. Drawing-only station reference on the Front plane: two construction
     # lines on the leg and arm axes whose length dimensions ARE the printed
     # leg length (foot to the bend's entry tangent) and arm straight (the
     # bend's exit tangent to the faced arm end), driven by the same globals so

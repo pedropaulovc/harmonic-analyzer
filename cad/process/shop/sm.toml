@@ -169,3 +169,17 @@ resolution_mm = 0.00508
 [tools.zz-pins-4985-5000]
 description = "Class ZZ pins for .4985-.5000: GO .4985 plus (single), NO-GO .500 minus (the .061-.500 box)"
 
+
+# --- MHA-SM-05 gooseneck end plug (cad/process/sm_gooseneck_end_plug) --------
+# The sharp-nose tool plunges the AR's R1/64 fillet out of the shoulder's
+# root (R.004 MAX; owner audit 2026-11-29, inside-corner seats), on the
+# 1018 plug. The plunge is a form cut across the root that must stop dead at
+# the miked spigot Ø, so it takes the parting rule pd.toml's grooving tool
+# takes (lathe-groove-1018): 300 rpm, fed by hand, cutting oil, well under
+# the turning HSS chart speed in 1018 (lathe.toml header, LittleMachineShop
+# "Cutting Speeds", 125 ft/min, about 1300 rpm on the Ø.37 spigot).
+[settings.sm-end-plug-sharp-nose-1018]
+tool = "lathe-tool-sharp-nose"
+material = "lathe-1018-cold-finished"
+rpm = 300
+feed = "by hand on the cross-slide handwheel, light and steady, cutting oil; stop at the DRO X reading"

@@ -27,7 +27,8 @@
 # plus that springback, checked off the form with the digital angle gauge
 # and bent again until it holds 89–91°. Setup 6 accepts the bend (no kink).
 # Setup 7 saws and files both ends to the reach and the height, deburrs,
-# polishes and oils.
+# countersinks the arm's bore mouth to its printed chamfer (MHA-SM-05's
+# shoulder seats on that end), polishes and oils.
 #
 # The bend's acceptance. Springback: J D Squared, "Model 3 Bender
 # Directions" (2009, https://support.jd2.com/MiscDown/dl/M3BDirections.pdf):
@@ -674,8 +675,22 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr both ends inside and out: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
+instruction = "Deburr both ends inside and out, all but the arm end's bore mouth (next op): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 feed = "hand"
+
+# The arm end's bore mouth (owner audit 2026-11-29, inside-corner seats):
+# MHA-SM-05's shoulder seats on the faced arm end, its root up to R.004, so
+# the mouth's chamfer (section A-A) is held to its printed band, not left to
+# the title block's break, which has no minimum.
+[[setups.operations]]
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Arm end in the soft jaws. With the deburring set's 90° countersink blade (RD16.5), countersink the arm's bore mouth by hand, turning evenly, until the chamfer is an even ring all round: {{cad.arm_mouth_leg_min_in:.3dot}}–{{cad.arm_mouth_leg_max_in:.3dot}} X 45°, aim {{cad.arm_mouth_leg_nominal_in:.3dot}}. MHA-SM-05's shoulder seats on the faced end; the chamfer clears its root."
+feed = "hand"
+inspection = "Calipers' inside jaws: the bore just inside the mouth (B), then the mouth's Ø at the faced end (M). M less B is twice the leg: {{cad.arm_mouth_leg_min_in:.3dot}}–{{cad.arm_mouth_leg_max_in:.3dot}} a side. Under: countersink a little more; over: scrap (the end cannot be faced back without losing the reach)."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"

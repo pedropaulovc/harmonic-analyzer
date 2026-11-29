@@ -66,12 +66,22 @@ def test_plug_is_flush_and_its_spigot_sits_in_the_bore() -> None:
     assert spec.SPIGOT_LENGTH_MAX == pytest.approx(0.44 * IN)
     assert spec.SPIGOT_LENGTH_MIN == pytest.approx(0.40 * IN)
     assert spec.SPIGOT_LENGTH_MAX < geom.TUBE_STRAIGHT
+    root = part.SHOULDER_ROOT_R_MAX
+    assert part.V_ROOT == pytest.approx(
+        2.0
+        * math.pi
+        * (
+            part.SHANK_R * root**2 * (1.0 - math.pi / 4.0)
+            + root**3 * (5.0 / 6.0 - math.pi / 4.0)
+        )
+    )
     assert part.V_PLUG == pytest.approx(
         math.pi
         * (
             (geom.PLUG_DIA / 2.0) ** 2 * geom.PLUG_HEAD_LENGTH
             + (joint.PLUG_SHANK_DIA / 2.0) ** 2 * geom.PLUG_SHANK_LENGTH
         )
+        + part.V_ROOT
     )
     assert part.V_FINAL == pytest.approx(part.V_PLUG - part.V_TAP)
 
@@ -92,18 +102,49 @@ def test_blind_tap_stays_inside_the_head() -> None:
 
 
 def test_profile_marks_exactly_the_printed_dimensions() -> None:
-    # Head Ø and length, spigot Ø and overall length: the spigot's length is
-    # their difference and prints no value of its own.
-    names = {"PlugDia", "PlugHeadLength", "PlugShankDia", "PlugLength"}
+    # Head Ø and length, spigot Ø, overall length and the shoulder's root:
+    # the spigot's length is their difference and prints no value of its own.
+    names = {"PlugDia", "PlugHeadLength", "PlugShankDia", "PlugLength", "ShoulderR"}
     assert spec.DRAWING_DIMENSIONS == {spec.PROFILE: names}
     assert spec.DRAWING_PRECISION_BY_NAME == {
         "PlugDia": 2,
         "PlugHeadLength": 2,
         "PlugLength": 2,
         "PlugShankDia": 3,
+        "ShoulderR": 3,
     }
     assert spec.REFERENCE_DIMENSIONS == {spec.PROFILE: frozenset({"PlugShankDia"})}
     assert spec.DIMENSION_CALLOUTS == {spec.PROFILE: {"PlugShankDia": "SEE NOTE 1"}}
+
+
+def test_shoulder_root_seats_the_tube_flat() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): MHA-SM-01's faced arm end
+    # seats on the shoulder; the root prints R.004 MAX (the sharp-nose tool's
+    # own nose) as a single limit, and the tube's mouth chamfer clears it with
+    # no radial gap on the contact side, leaving a flat land.
+    import sm_gooseneck_arm_seat as seat
+
+    assert seat.SHOULDER_ROOT_R_MAX == pytest.approx(0.004 * IN)
+    assert (spec.SHOULDER_ROOT_TOL_TYPE, spec.SHOULDER_ROOT_SUFFIX) == (0, " MAX")
+    assert seat.ARM_MOUTH_CHAMFER_MIN + seat.SEAT_GAP_CONTACT >= seat.SHOULDER_ROOT_R_MAX
+    assert seat.SEAT_NUMBER == spec.NUMBER
+    # Each margin holds the shop's .001 reading (tolerance-policy.md).
+    assert seat.SEAT_MARGIN_MIN == pytest.approx(0.001 * IN)
+    assert seat.SEAT_CLEARANCE_MIN >= seat.SEAT_MARGIN_MIN
+    assert spec.SEAT_LAND_MIN >= seat.SEAT_MARGIN_MIN
+    # The bond starts past the mouth's chamfer: its longest leg comes off the
+    # shortest spigot, and the bond still holds twice the screw's removal.
+    assert spec.BOND_LENGTH_MIN == pytest.approx(
+        spec.SPIGOT_LENGTH_MIN - seat.ARM_MOUTH_CHAMFER_MAX
+    )
+    assert spec.BOND_TORQUE_CAPACITY_MIN >= (
+        joint.BOND_TORQUE_MARGIN_MIN * joint.SCREW_REMOVAL_TORQUE
+    )
+    # The side view places the root's limit over the spigot, right of the
+    # root, under the overall length.
+    x, y = drawing.FRONT_KEEP["ShoulderR"]
+    assert drawing.ROOT_X < x < drawing.SPIGOT_END_X - 0.012
+    assert drawing.SPIGOT_TOP_Y < y < drawing.FRONT_KEEP["PlugLength"][1] - 0.008
 
 
 def test_only_the_reference_value_is_bracketed_under_its_callout(monkeypatch) -> None:

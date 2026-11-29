@@ -14,7 +14,8 @@ One solid body, built in this order:
 
 1. ``EndPlug``: one revolve of ``EndPlugProfile``, the half-section on the
    Front plane about the plug's axis (model X): the head from the end face
-   (x 0) along +X, then the spigot.
+   (x 0) along +X, then the shoulder's R.004 MAX root arc (owner audit
+   2026-11-29: MHA-SM-01's arm end seats on the shoulder), then the spigot.
 2. ``ThreadBore``: the native blind bottoming tap from ``TAP_SPEC``, started
    on the end face at its centre, both depths from it.
 3. ``SpringScrewAxis``: the plug's axis (Front Plane x Top Plane), hidden,
@@ -24,7 +25,7 @@ Layout (mm): origin at the end face's centre, the plug along +X to
 PLUG_LENGTH; the end face faces -X.  The summing assembly places the plug at
 the gooseneck's end face with the gooseneck's own rotation, so the spigot
 runs into the tube.  Edges are broken by the title block's .010 note; none
-is modelled (as MHA-SM-01's end piece before it).
+is modelled, and the shoulder's root is the profile's arc at its limit.
 
 Run on a SolidWorks worker::
 
@@ -66,6 +67,7 @@ from _sketch import (
     ensure_fully_defined,
     set_sketch_direct_db,
 )
+from sm_gooseneck_arm_seat import SHOULDER_ROOT_R_MAX
 from sm_gooseneck_end_plug_spec import (
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
@@ -74,6 +76,8 @@ from sm_gooseneck_end_plug_spec import (
     ISOMETRIC_VIEW_NOTE,
     PROFILE,
     REFERENCE_DIMENSIONS,
+    SHOULDER_ROOT_SUFFIX,
+    SHOULDER_ROOT_TOL_TYPE,
 )
 from sm_gooseneck_geom import (
     PLUG_DIA,
@@ -107,8 +111,21 @@ TAP_DRILL_R = TAP_DRILL_DIA / 2.0
 if not TAP_DRILL_R < SHANK_R < PLUG_R:
     raise AssertionError("gooseneck end plug's spigot does not step down from its head")
 
-# Analytic volumes, mm^3.
-V_PLUG = math.pi * (PLUG_R**2 * PLUG_HEAD_LENGTH + SHANK_R**2 * PLUG_SHANK_LENGTH)
+# Analytic volumes, mm^3.  The root arc fills the square outside a quarter
+# disk beside the spigot: section r^2(1 - pi/4), its first moment about the
+# spigot line r^3(5/6 - pi/4) (Pappus, build_pd_transgear_knob_bush's V_ROOT).
+V_ROOT = (
+    2.0
+    * math.pi
+    * (
+        SHANK_R * SHOULDER_ROOT_R_MAX**2 * (1.0 - math.pi / 4.0)
+        + SHOULDER_ROOT_R_MAX**3 * (5.0 / 6.0 - math.pi / 4.0)
+    )
+)
+V_PLUG = (
+    math.pi * (PLUG_R**2 * PLUG_HEAD_LENGTH + SHANK_R**2 * PLUG_SHANK_LENGTH)
+    + V_ROOT
+)
 V_TAP = blind_hole_volume_mm3(TAP_DRILL_DIA, TAP_DRILL_DEPTH)
 V_FINAL = V_PLUG - V_TAP
 
@@ -181,6 +198,23 @@ def _author_reference_dimensions(adapter) -> None:
                 )
 
 
+@_telemetry.traced("part.end_plug.shoulder_root_max")
+def _shoulder_root_max_limit(adapter) -> None:
+    """ShoulderR as the single limit "R.004 MAX": no native tolerance, " MAX"
+    its suffix (build_pd_transgear_knob_bush._shoulder_root_max_limit), since
+    swTolMAX prints a lowercase "max."."""
+    display, dimension = _named_dimensions(adapter, PROFILE, {"ShoulderR"})["ShoulderR"]
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    tolerance.Type = SHOULDER_ROOT_TOL_TYPE
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetText(2, SHOULDER_ROOT_SUFFIX)  # swDimensionTextSuffix
+    if (
+        int(tolerance.Type) != SHOULDER_ROOT_TOL_TYPE
+        or str(display.GetText(2) or "") != SHOULDER_ROOT_SUFFIX
+    ):
+        raise RuntimeError("ShoulderR: the MAX single limit did not persist")
+
+
 def build(adapter) -> dict[str, str]:
     from solidworks_mcp.adapters.base import RevolveParameters
 
@@ -197,6 +231,7 @@ def build(adapter) -> dict[str, str]:
         ("PlugHeadLength", PLUG_HEAD_LENGTH),
         ("PlugShankLength", PLUG_SHANK_LENGTH),
         ("PlugShankDia", PLUG_SHANK_DIA),
+        ("ShoulderR", SHOULDER_ROOT_R_MAX),
     ):
         set_global(adapter, name, f"{value}mm")
     set_global(adapter, "PlugLength", '"PlugHeadLength" + "PlugShankLength"')
@@ -208,16 +243,25 @@ def build(adapter) -> dict[str, str]:
 
     # 1. The plug: one revolve of the half-section on the Front plane (sketch
     # (u, v) is model (x, y)), about a centreline on the axis.  The chain runs
-    # from the spigot's end on the axis round to the end face's centre at
-    # the origin, and closes along the axis.
+    # from the shoulder's root tangent on the head step round the head, the
+    # end face, along the axis and up the spigot's end to the root's tangent
+    # on the spigot; the root's arc (concave, centred off the part beyond the
+    # shoulder and the spigot) closes it, so the root's radius is a profile
+    # dimension the side view imports (rule 11: every shoulder fillet has a
+    # size).
+    root_r = SHOULDER_ROOT_R_MAX
+    root_center = (PLUG_HEAD_LENGTH + root_r, SHANK_R + root_r)
+    root_on_step = (PLUG_HEAD_LENGTH, SHANK_R + root_r)
+    root_on_spigot = (PLUG_HEAD_LENGTH + root_r, SHANK_R)
     profile = SketchDims()
     points = [
-        (PLUG_LENGTH, 0.0),
-        (PLUG_LENGTH, SHANK_R),
-        (PLUG_HEAD_LENGTH, SHANK_R),
+        root_on_step,
         (PLUG_HEAD_LENGTH, PLUG_R),
         (0.0, PLUG_R),
         (0.0, 0.0),
+        (PLUG_LENGTH, 0.0),
+        (PLUG_LENGTH, SHANK_R),
+        root_on_spigot,
     ]
     check("create_sketch end plug", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -226,12 +270,19 @@ def build(adapter) -> dict[str, str]:
             "end plug axis centerline",
             adapter.add_centerline(0.0, 0.0, PLUG_LENGTH, 0.0),
         )
-        lines = add_line_chain(adapter, points)
+        lines = add_line_chain(adapter, points, close=False)
+        # add_arc is CCW: from the step's tangent (180 deg about the centre)
+        # to the spigot's (270 deg) is the 90-degree root
+        # (build_pd_transgear_knob_bush's shoulder root).
+        root_arc = check(
+            "shoulder root arc",
+            adapter.add_arc(*root_center, *root_on_step, *root_on_spigot),
+        )
     finally:
         # Session state on the seat: a failed segment must not leave sketch
         # inference off for the next leaf.
         set_sketch_direct_db(adapter, False)
-    spigot_end, spigot_side, head_step, head_side, end_face, floor = lines
+    head_step, head_side, end_face, floor, spigot_end, spigot_side = lines
     for line, relation in (
         (spigot_end, "vertical"),
         (spigot_side, "horizontal"),
@@ -274,6 +325,19 @@ def build(adapter) -> dict[str, str]:
             adapter, axis, line, (u_mid, radius + 4.0), name
         )
         profile.record(name, f'"{name}"')
+    check(
+        "shoulder root radius",
+        adapter.add_sketch_dimension(root_arc, None, "radial", root_r),
+    )
+    profile.record("ShoulderR", '"ShoulderR"')
+    for first, second, label in (
+        (head_step, root_arc, "head step"),
+        (root_arc, spigot_side, "spigot"),
+    ):
+        check(
+            f"shoulder root tangent to the {label}",
+            adapter.add_sketch_constraint(first, second, "tangent"),
+        )
     ensure_fully_defined(adapter, "end plug sketch")
     check("exit_sketch end plug", adapter.exit_sketch())
     name_last_feature(adapter, PROFILE)
@@ -341,6 +405,7 @@ def build(adapter) -> dict[str, str]:
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    _shoulder_root_max_limit(adapter)
     _author_dimension_callouts(adapter)
     _author_reference_dimensions(adapter)
     apply_drawing_properties(

@@ -18,7 +18,14 @@ import dt_cone_gear_tl_phasing_comb_spec as comb
 import dt_pinion_lever_pin_geometry as lever_pin
 import export_features
 import sm_gooseneck_geom as goose
-from _gtol_face import SURFACE_CYLINDER, SURFACE_PLANE, SURFACE_TORUS, FaceGeometry
+import sm_gooseneck_arm_seat as goose_seat
+from _gtol_face import (
+    SURFACE_CONE,
+    SURFACE_CYLINDER,
+    SURFACE_PLANE,
+    SURFACE_TORUS,
+    FaceGeometry,
+)
 
 IN = 25.4
 _X, _MINUS_X = (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)
@@ -141,6 +148,23 @@ _FACES: dict[str, dict[str, FaceGeometry]] = {
         "blank leg bore": _cylinder(goose.TUBE_BORE_DIA, _Y, _LEG_BOX),
         "blank arm bore": _cylinder(goose.TUBE_BORE_DIA, _X, _ARM_BOX),
         "blank bend bore": _torus(goose.BEND_R, _BORE_R, _BEND_CENTER),
+        "arm_mouth": FaceGeometry(
+            None,
+            SURFACE_CONE,
+            (0.0,) * 7 + (math.radians(45.0),),
+            None,
+            tuple(
+                value / 1000
+                for value in (
+                    goose.TUBE_END_X,
+                    goose.ARM_Y - _BORE_R - goose_seat.ARM_MOUTH_CHAMFER,
+                    -_BORE_R - goose_seat.ARM_MOUTH_CHAMFER,
+                    goose.TUBE_END_X + goose_seat.ARM_MOUTH_CHAMFER,
+                    goose.ARM_Y + _BORE_R + goose_seat.ARM_MOUTH_CHAMFER,
+                    _BORE_R + goose_seat.ARM_MOUTH_CHAMFER,
+                )
+            ),
+        ),
     },
 }
 
@@ -216,6 +240,16 @@ def test_the_gooseneck_prints_where_its_ends_finish() -> None:
     assert features["bend"]["centreline_radius"] == pytest.approx(3.0 * IN)
     blank = features["blank"]
     assert blank["section"] == "tube"
+    # The arm mouth's chamfer clears MHA-SM-05's shoulder root (owner audit
+    # 2026-11-29): .015 X 45° at .XXX, printed in section A-A.
+    mouth = features["arm_mouth"]
+    assert _inch(mouth["leg"], 3) == [0.010, 0.020]
+    assert (mouth["angle_deg"], mouth["edge_of"], mouth["at_end"]) == (
+        45.0,
+        "blank",
+        "arm_end",
+    )
+    assert (mouth["section"], mouth["mate"]) == ("A", "MHA-SM-05")
     # The developed length runs the tube's centreline: leg, quarter bend, arm.
     assert blank["developed_length"] == pytest.approx(
         goose.LEG_LENGTH + math.pi / 2.0 * goose.BEND_R + goose.TUBE_STRAIGHT

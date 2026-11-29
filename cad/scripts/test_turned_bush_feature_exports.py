@@ -249,6 +249,9 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(plug_end["tap"]["drill_depth"]) == [0.55, 0.57]
     assert _inch(plug_end["tap"]["thread_depth"]) == [0.43, 0.45]
     assert _inch(plug_end["step"]["diametral_clearance"]) == [0.004, 0.009]
+    # Owner audit 2026-11-29: the tube's faced end seats on the shoulder, so
+    # its root prints a single upper limit the tube's mouth chamfer clears.
+    assert _inch([plug_end["shoulder"]["root_radius_max"]]) == [0.004]
 
 
 def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
