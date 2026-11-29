@@ -174,9 +174,9 @@ class Program:
     section: int | None = None
     # Every G20 (inch) and G21 (mm) word in file order, as (line, 20 or 21).
     units: tuple[tuple[int, int], ...] = ()
-    # Every line naming an X, Y or Z word (a part move with any of its axes,
-    # a machine-coordinate or probing move, a G10 setting).
-    axis_lines: tuple[int, ...] = ()
+    # Every line holding a length or feed word (an axis of any move, probe or
+    # G10 setting, an arc's centre, a feed): the units read it.
+    length_lines: tuple[int, ...] = ()
 
     @property
     def name(self) -> str:
@@ -219,7 +219,7 @@ class Program:
                 tuple(p for p in self.probes if first <= p.line < last),
                 index,
                 tuple(u for u in self.units if first <= u[0] < last),
-                tuple(n for n in self.axis_lines if first <= n < last),
+                tuple(n for n in self.length_lines if first <= n < last),
             ))
         return sections
 
@@ -258,7 +258,7 @@ def read_program(path: Path) -> Program:
     machine_moves: list[int] = []
     probes: list[Probe] = []
     units: list[tuple[int, int]] = []
-    axis_lines: list[int] = []
+    length_lines: list[int] = []
     scale = 1.0
     previous = ""
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -305,9 +305,9 @@ def read_program(path: Path) -> Program:
                 spindle.append((number, value))
             elif letter == "F":
                 feed = value
+        if any(letter in _LENGTH_LETTERS for letter, _value in words):
+            length_lines.append(number)
         axes = {letter: value for letter, value in words if letter in "XYZ"}
-        if axes:
-            axis_lines.append(number)
         if codes & {28, 30, 53}:
             machine_moves.append(number)
             # A bare G28/G30 homes every axis; otherwise only the named axes move.
@@ -351,7 +351,7 @@ def read_program(path: Path) -> Program:
             ))
         position = target
     return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes),
-                   units=tuple(units), axis_lines=tuple(axis_lines))
+                   units=tuple(units), length_lines=tuple(length_lines))
 
 
 def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, float]]:
@@ -383,15 +383,17 @@ def to_inches(line: str) -> str:
 
 
 def check_inches(program: Program) -> list[Finding]:
-    """The program runs in inches: a ``G20`` before the first line naming an
-    axis (any move, even of one axis, a probe or a G10 setting) and before
-    any machine-coordinate move, and no ``G21`` anywhere (the controller is
-    never switched to millimetres)."""
+    """The program runs in inches: a ``G20`` on or before the first line
+    holding a length or feed word (any move, even of one axis, a probe, a G10
+    setting, a modal feed) and before any machine-coordinate move, and no
+    ``G21`` anywhere (the controller is never switched to millimetres)."""
     findings = [Finding(program.name, "inches", f"line {line}: G21 (millimetres)") for line, code in program.units if code == 21]
-    first = min([*program.axis_lines, *program.machine_moves], default=math.inf)
+    first = min([*program.length_lines, *program.machine_moves], default=math.inf)
     inch = [line for line, code in program.units if code == 20]
-    if not inch or inch[0] > first:
-        findings.append(Finding(program.name, "inches", f"no G20 before the first motion (line {first})"))
+    if not inch:
+        findings.append(Finding(program.name, "inches", "no G20"))
+    elif inch[0] > first:
+        findings.append(Finding(program.name, "inches", f"no G20 before line {first}, its first length, feed or machine move"))
     return findings
 
 
@@ -828,7 +830,9 @@ def check_side_passes(
     if not passes:
         return [Finding(program.name, "passes", f"no {axis}-constant pass longer than {span}")]
     toward = 1.0 if final > raw else -1.0
-    stations = sorted({round(m.end[a], 3) for m in passes}, key=lambda v: toward * v)
+    # Posted positions sit on the inch grid (4 places, exact at 5 in mm): a
+    # coarser rounding here would add its own error to the grid's.
+    stations = sorted({round(m.end[a], 5) for m in passes}, key=lambda v: toward * v)
     findings = []
     if not _close(stations[-1], final):
         findings.append(Finding(program.name, "passes", f"final {axis} {stations[-1]:.3f}, expected {final:.3f}"))
@@ -841,7 +845,7 @@ def check_side_passes(
         previous = station
     if max_stepdown is not None:
         for station in stations:
-            levels = sorted({round(m.end[2], 3) for m in passes if _close(m.end[a], station)}, reverse=True)
+            levels = sorted({round(m.end[2], 5) for m in passes if _close(m.end[a], station)}, reverse=True)
             previous = below_z
             for level in levels:
                 if previous - level > max_stepdown + _TOL_MM:

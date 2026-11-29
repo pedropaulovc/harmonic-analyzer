@@ -69,14 +69,17 @@ def test_a_recipes_millimetre_line_is_written_in_inches():
 def test_every_program_runs_in_inches(tmp_path):
     assert _gcode.check_inches(_program(tmp_path, "G17 G90\nG20\nG54\nG0 X0 Y0 Z1\n")) == []
     metric = _program(tmp_path, "G17 G90\nG21\nG54\nG0 X0 Y0 Z1\n")
-    assert [f.detail for f in _gcode.check_inches(metric)] == ["line 2: G21 (millimetres)", "no G20 before the first motion (line 4)"]
+    assert [f.detail for f in _gcode.check_inches(metric)] == ["line 2: G21 (millimetres)", "no G20"]
     switched = _program(tmp_path, "G20\nG0 X0 Y0 Z1\nG21\nG0 Z2\n")
     assert [f.detail for f in _gcode.check_inches(switched)] == ["line 3: G21 (millimetres)"]
     late = _program(tmp_path, "G53 G0 Z0\nG20\nG0 X0 Y0 Z1\n")
-    assert [f.detail for f in _gcode.check_inches(late)] == ["no G20 before the first motion (line 1)"]
+    assert [f.detail for f in _gcode.check_inches(late)] == ["no G20 before line 1, its first length, feed or machine move"]
     # A move naming one axis runs before G20 just the same.
     one_axis = _program(tmp_path, "G0 Z1.0000\nG20\nG0 X1.0000 Y1.0000\n")
-    assert [f.detail for f in _gcode.check_inches(one_axis)] == ["no G20 before the first motion (line 1)"]
+    assert [f.detail for f in _gcode.check_inches(one_axis)] == ["no G20 before line 1, its first length, feed or machine move"]
+    # So does a modal feed: read in mm/min before G20.
+    feed = _program(tmp_path, "F5.0\nG20\nG1 X1 Y0 Z0\n")
+    assert [f.detail for f in _gcode.check_inches(feed)] == ["no G20 before line 1, its first length, feed or machine move"]
     # verify holds every file its expectations name to it.
     (tmp_path / "A1.nc").write_text("G21\nG0 X0 Y0 Z12\nG1 Z1 F100\n", encoding="utf-8")
     found = cam_nc.verify([("A1", "depth", {"z_min": 1.0})], tmp_path, known={})
@@ -267,6 +270,16 @@ def test_finish_pass_heavier_than_the_finish_step_is_caught(tmp_path):
     assert _gcode.check_side_passes(program, final=-6.35, **kwargs) == []
     findings = _gcode.check_side_passes(program, final=-6.35, finish=0.254, **kwargs)
     assert [f.detail for f in findings] == ["Y -6.350 removes 0.500 > 0.254"]
+
+
+def test_a_step_of_exactly_the_limit_passes_once_both_ends_round_to_the_inch_grid(tmp_path):
+    # True stations 0.0214 and 3.0214 mm, a 3.000 step, post as Y0.0008 and
+    # Y0.1190 (0.02032 and 3.02260 mm): within the two roundings' 0.00254.
+    program = _program(tmp_path, (
+        "G20\nG0 X0 Y0.0008 Z0.2\nG1 Z-0.5 F10\nG1 X15\nG0 Z0.2\nG0 X0 Y0.1190\nG1 Z-0.5\nG1 X15\nG0 Z0.2\n"
+    ))
+    kwargs = {"axis": "Y", "raw": 0.0214, "span": 200.0, "below_z": 0.0, "max_step": 3.0, "direction": 1.0}
+    assert _gcode.check_side_passes(program, final=3.0214, **kwargs) == []
 
 
 def test_a_climb_roughing_pass_is_caught(tmp_path):
