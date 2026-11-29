@@ -13,17 +13,17 @@ checks:
     check: "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
     kind: gap
     reason: "a clamp-screw head rides its floor corner and stands proud"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-53 (90280A201) head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX (R.003) must not exceed clamp_round_head_clearance (.00325)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius + the .001 the shop reads (tolerance-policy.md; Codjiflo review 6103798267); the stock MHA-SH-VN-53 (90280A201) head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX (R.002, the 5/16 square end mill's own corner; #2422's Ø.3125 kept) must stand .001 under clamp_round_head_clearance (.00325): margin .00125"
     basis: worst_case
   - id: C-03
     check: "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
     kind: gap
     reason: "a clamp-screw head rides its slot floor corner"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-53 head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX (R.005) must not exceed clamp_slot_head_clearance (.0070)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius + the .001 the shop reads (tolerance-policy.md); the stock MHA-SH-VN-53 head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX (R.005) must stand .001 under clamp_slot_head_clearance (.0070): margin .002"
     basis: worst_case
   - id: C-04
     check: "no flat counterbore floor is left under an MHA-SH-VN-53 head"
     kind: gap
     reason: "no flat floor is left for the clamp-screw head"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): each narrowest counterbore (Ø.3125 round, .330 slot) less its corner limit, against the widest .200 hole or slot plus the title block's .010 break; leaves .043 and .050; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): each narrowest counterbore (Ø.3125 round, .330 slot) less its corner limit, against the widest .200 hole or slot plus the title block's .010 break; leaves .044 and .050; the .001 in floor is what the shop reads (tolerance-policy.md)"
     basis: worst_case

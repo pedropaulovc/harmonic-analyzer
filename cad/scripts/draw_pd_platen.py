@@ -321,9 +321,13 @@ CLIP_NUMBER = _config.parts("pd-platen-clip")["number"]
 # text above the plate's left half, right of the upper left socket; the socket
 # callout rides the upper right socket's tap drill, its leader up to text above
 # the plate's right end.  Each is its group's one size callout (rule 10: the
-# hole table carries no SIZE) and names the part whose pattern the table's
-# .XXX locations match; the counterbores open on the far (paper) face, deep
-# enough to sink the named guide screw's heads.
+# hole table carries no SIZE).  The socket callout names the part whose
+# pattern the table's .XXX locations match (RV-01); the guide holes' mate,
+# MHA-PD-11, stands once, in the hole table's MATE column (rule 7: the mate a
+# location serves sits once, on the callout or the table row; R.040 seat
+# audit, the r1/r2 machinist review read the callout's PATTERN MATCHES row as
+# a third line of words).  The counterbores open on the far (paper) face,
+# deep enough to sink the named guide screw's heads.
 _GUIDE_PICK_HOLE = (GUIDE_HOLE_X[0], GUIDE_HOLE_Y[1])
 _DIAG = math.sqrt(0.5)
 GUIDE_EDGE_XY = (
@@ -341,17 +345,16 @@ GUIDE_EDGE_XY = (
 # ~5 mm clear of the guide's right end.
 GUIDE_CALLOUT_HALF_WIDTH = 0.057
 GUIDE_CALLOUT_XY = (0.144, 0.248)
-# Five rows: the size, the pattern's mate, the counterbore by its symbol with
-# its side and the screw whose heads it sinks after its depth (round 4, rule
-# 26: "DRILL, C'BORE FAR SIDE FOR ..." wrote the counterbore in words over its
-# own symbol row), under it its floor corners' largest radius (owner audit
-# 2026-11-29, inside-corner seats: pd_platen_spec.CBORE_CORNER_R_MAX, a size
-# line, as MHA-DT-14's seat callout prints its floor corners), and last the
-# function the depth's own band and that corner hold, rule 3's exception
-# form: owner ruling 2026-11-25 (#3619), "b: depth .115 ±.005, HOLDS HEAD
-# BELOW FACE". The side, screw, corner and function join the definition
-# part that ends on the counterbore's depth (_name_counterbore_side).
-GUIDE_CALLOUT_PROCESS = f"PATTERN MATCHES {GUIDE_NUMBER}\n"
+# Four rows: the size, the counterbore by its symbol with its side and the
+# screw whose heads it sinks after its depth (round 4, rule 26: "DRILL,
+# C'BORE FAR SIDE FOR ..." wrote the counterbore in words over its own symbol
+# row), under it its floor corners' largest radius (owner audit 2026-11-29,
+# inside-corner seats: pd_platen_spec.CBORE_CORNER_R_MAX, as MHA-DT-14's seat
+# callout prints its floor corners), and last the function the depth's own
+# band and that corner hold, rule 3's exception form: owner ruling 2026-11-25
+# (#3619), "b: depth .115 ±.005, HOLDS HEAD BELOW FACE". Two lines of words
+# (rule 7). The side, screw, corner and function join the definition part
+# that ends on the counterbore's depth (_name_counterbore_side).
 GUIDE_CBORE_FUNCTION = "HOLDS HEAD BELOW FACE"
 GUIDE_CBORE_SUFFIX = (
     f"FAR SIDE FOR {GUIDE_SCREW_NUMBER}\n{CBORE_CORNER_CALLOUT}\n{GUIDE_CBORE_FUNCTION}"
@@ -544,7 +547,7 @@ for _index, (_x, _y) in enumerate(_GUIDE_TABLE, 1):
                 ("GUIDE_HOLE_DIA", "UNIT", "GUIDE_CALLOUT_PRECISION"),
             ),
             "nominal_dia": (GUIDE_HOLE_DIA, ("GUIDE_HOLE_DIA",)),
-            "thru": (True, ((_SELF, "GUIDE_CALLOUT_PROCESS"),)),
+            "thru": (True, ((_SELF, "build"),)),
             "cbore_dia": (
                 limits(CBORE_DIA, GUIDE_CALLOUT_PRECISION["hw-cbdia"], CBORE_DIA_BAND, unit=UNIT),
                 ("CBORE_DIA", "CBORE_DIA_BAND", "UNIT", "GUIDE_CALLOUT_PRECISION"),
@@ -562,8 +565,8 @@ for _index, (_x, _y) in enumerate(_GUIDE_TABLE, 1):
                 ("CBORE_CORNER_R_MAX", "CBORE_CORNER_CALLOUT", (_SELF, "GUIDE_CBORE_SUFFIX")),
             ),
             "callout": (
-                GUIDE_CALLOUT_PROCESS + GUIDE_CBORE_SUFFIX,
-                ((_SELF, "GUIDE_CALLOUT_PROCESS"), (_SELF, "GUIDE_CBORE_SUFFIX")),
+                GUIDE_CBORE_SUFFIX,
+                ((_SELF, "GUIDE_CBORE_SUFFIX"),),
             ),
             "tag": (f"B{_index}", _TABLE),
         },
@@ -1588,7 +1591,6 @@ def build(adapter: Any) -> dict[str, str]:
         edge_xy=GUIDE_EDGE_XY,
         callout_xy=GUIDE_CALLOUT_XY,
         label="guide-screw counterbored holes",
-        process=GUIDE_CALLOUT_PROCESS,
     )
     set_hole_callout_precision(
         guide_callout, GUIDE_CALLOUT_PRECISION, label="guide-screw counterbored holes"

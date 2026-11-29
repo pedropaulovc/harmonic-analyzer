@@ -217,6 +217,10 @@ SCREW_LINE_NOTE_XY = (0.016, 0.262)
 # The sheet's one manufacturing note, for the feature export (the drawing
 # declares DRAWING_NOTES, so the part's recipe does not re-key on it).
 DRAWING_NOTES = SCREW_LINE_NOTE
+# Under the round counterbores' row: the floor corners' largest radius
+# (owner audit 2026-11-29, inside-corner seats), then the mate's line
+# (pd_support_bar_drawing_spec): two lines of words (rule 7).
+CLAMP_CBORE_BELOW = f"{CLAMP_CBORE_CORNER_CALLOUT}\n{CLAMP_CBORE_CALLOUT}"
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
@@ -473,7 +477,10 @@ for _index, (_x, _station, _name) in enumerate(
                     ((_BUILD, "CLAMP_CBORE_DIA"), (_DSPEC, "CLAMP_CBORE_DIA_LIMITS")),
                 ),
                 "cbore_dia_nominal": (CLAMP_CBORE_DIA, ((_BUILD, "CLAMP_CBORE_DIA"),)),
-                "callout": (CLAMP_CBORE_CALLOUT, ((_DSPEC, "CLAMP_CBORE_CALLOUT"),)),
+                "callout": (
+                    CLAMP_CBORE_BELOW,
+                    ((_DSPEC, "CLAMP_CBORE_CALLOUT"), (_SELF, "CLAMP_CBORE_BELOW")),
+                ),
                 "floor_corner_r_max": (
                     CLAMP_CBORE_CORNER_R_MAX,
                     ((_DSPEC, "CLAMP_CBORE_CORNER_R_MAX"), (_DSPEC, "CLAMP_CBORE_CORNER_CALLOUT"),
@@ -563,7 +570,7 @@ def _back_x(model_x: float) -> float:
 
 
 # The hanger stations are baselines from the left end, stacked under the bar
-# shortest first (12 mm rows), the length outermost; their texts step right
+# shortest first (13 mm rows), the length outermost; their texts step right
 # so none crosses a longer row's extension line, and stand clear of the
 # pivot station's. Each row draws its own centreline, only where its holes
 # are (build_pd_support_bar.ROW_CENTRELINES; round 4 machinist review: one
@@ -595,7 +602,7 @@ def _back_x(model_x: float) -> float:
 # and passes ~2 mm under the pivot block, whose right end its block starts
 # ~5 mm past (widest rows ~53 mm, and ~82 mm for the pair's spotting route,
 # at 2.64 mm a character); it ends ~30 mm short of section A-A's .374.
-ROW_STEP = 0.012
+ROW_STEP = 0.013
 CSK_CALLOUT_RISE = 0.022
 HANGER_ROW_LINE_SIDE = 0.003
 HANGER_ROW_TEXT_RISE = 0.0055
@@ -647,16 +654,11 @@ BACK_KEEP = {
 }
 # The round counterbores' callout stands over the east pair, its leader
 # dropping to the inner one, between the front finish's reason and the bar
-# height's text. Its text block centres 2.8 mm under this point, so its five
-# lines (the floor corners' and the mate's under the size) run from ~160 down
-# to ~134 mm: under the principal view's length line (164.9 mm; the 12 mm
-# rows above lift it 4 mm off the r7 audit's 160.2, text-on-line at +0.0216)
-# and over the bar.
-CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.005, BACK_TOP + 0.0188)
-# Under the round counterbores' row: the floor corners' largest radius, a
-# size line (owner audit 2026-11-29, inside-corner seats), then the mate's
-# two lines of words (pd_support_bar_drawing_spec).
-CLAMP_CBORE_BELOW = f"{CLAMP_CBORE_CORNER_CALLOUT}\n{CLAMP_CBORE_CALLOUT}"
+# height's text. Its text block centres 2.8 mm under this point, so its four
+# lines (the floor corners' and the mate's under the size) run from ~156 down
+# to ~136 mm: under the principal view's length line (160.2 mm, r7 audit
+# text-on-line at +0.0216) and over the bar.
+CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.005, BACK_TOP + 0.017)
 # The front face's slide roughness, seen face-on: a leader to a point clear
 # of the holes, the symbol above the view where the old loose reason stood,
 # its ~35 mm reason line ending well left of the counterbores' callout
@@ -730,8 +732,10 @@ DETAIL_KEEP = {
 # then measures the native line and moves it onto the clamp line, so the
 # seed need only land in the slot. After the callout is hung, OffsetText
 # keeps the original line in the open slot while placing its native text
-# right of B-B, below detail C's shelf. Native segment readback must stay
-# out of the actual section material.
+# and the floor corners' two-line limit under it (pd_support_bar_drawing_spec.
+# CLAMP_SLOT_CBORE_CORNER_CALLOUT, ~15 mm tall) right of B-B, below detail C's
+# shelf and over B-B's caption. Native segment readback must stay out of the
+# actual section material.
 # The caption's top centre stands SLOT_CAPTION_DROP under the
 # section's centre: its block (r7: 14.6 tall, its top 0.05 under the anchor)
 # then has 3 mm of air under the cut and 3.4 over the inner border's edge

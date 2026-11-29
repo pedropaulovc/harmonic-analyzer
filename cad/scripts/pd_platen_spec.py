@@ -239,15 +239,15 @@ if HEAD_RADIAL_CLEARANCE_MIN < _SHOP_READS - 1e-9:
 # to clear it (worst case 0): the head would ride the fillet, tilt and stand
 # proud of the paper face. A head pushed its full float toward the narrowest
 # pocket's wall still stands HEAD_RADIAL_CLEARANCE_MIN off it, so a fillet no
-# larger than that ends on the floor short of the rim (edge break + radial
-# gap >= corner radius). The counterbore's end mill leaves its own square
+# larger than that, by the .001 the shop reads, ends on the floor short of
+# the rim (edge break + radial gap >= corner radius + .001). The counterbore's end mill leaves its own square
 # corner (cad/process/pd_platen/plan.toml). The callout prints the limit on
 # the line under the counterbore's.
 CBORE_CORNER_R_MAX = 0.254  # .010
-if CBORE_CORNER_R_MAX > HEAD_RADIAL_CLEARANCE_MIN + 1e-9:
+if CBORE_CORNER_R_MAX + _SHOP_READS > HEAD_RADIAL_CLEARANCE_MIN + 1e-9:
     raise AssertionError(
         "a guide-screw head rides its counterbore's floor corner: "
-        f"R{CBORE_CORNER_R_MAX} over {HEAD_RADIAL_CLEARANCE_MIN}"
+        f"R{CBORE_CORNER_R_MAX} + .001 over {HEAD_RADIAL_CLEARANCE_MIN}"
     )
 # And a flat floor is left for the head to bear on: from the loose hole's
 # mouth (its DRILLED HOLES largest and the title block's .010 break) out to

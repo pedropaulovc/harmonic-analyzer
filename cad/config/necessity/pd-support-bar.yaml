@@ -3,17 +3,17 @@
 # here, not on the sheet). Read by the machinist review only.
 necessity:
   - id: N-01
-    feature: "sheet 1, VIEW D, the 2X round clamp counterbores' Ø.3125 +.0100/.0000 (2X Ø.196 DRILL THRU ALL ⌴Ø.3125 +.0100/.0000 ↧.19, CLEARANCE FOR MHA-SH-VN-53 INTO MHA-SH-02 TAPS, SEE NOTE 1): a wizard pocket's Ø is otherwise .XX, ±.01 (rule 3), and its four places keep the .3125 low limit (rule 3: a dimension with its own band keeps the places of its authored limits)"
+    feature: "sheet 1, VIEW D, the 2X round clamp counterbores' Ø.3125 +.0100/.0000 (2X Ø.196 DRILL THRU ALL ⌴Ø.3125 +.0100/.0000 ↧.19, FLOOR CORNERS R.002 MAX, CLEARANCE FOR MHA-SH-VN-53, SEE NOTE 1): a wizard pocket's Ø is otherwise .XX, ±.01 (rule 3), and its four places keep the .3125 low limit (rule 3: a dimension with its own band keeps the places of its authored limits)"
     kind: gap
     reason: "at .303 the MHA-SH-VN-53 head meets the pocket wall"
     source: "build_pd_support_bar guard (build_pd_support_bar.py:409-413, clamp_round_head_clearance; checks/build-pd-support-bar.yaml C-01): head Ø.270 MAX (sh_vn_clamp_screw_spec.HEAD_DIA, McMaster 90280A201) on its .164 shank floated .018 across the widest .200 hole leaves +.0032 to the wall at .3125 and -.0015 at the .XX row's .303 (.313 printed); owner ruling 2026-11-20 (Pedro), #2422, on the question \"Change the two round Ø.335 counterbores to a 5/16 plunge (Ø.3125 +.010/0) and print the pivot coordinates at the title-block ±.005 instead of ±.002?\": \"Follow recommendations unless noted otherwise\""
   - id: N-02
-    feature: "sheet 1, VIEW D, the 2X round clamp counterbores' floor corners FLOOR CORNERS R.003 MAX (2X Ø.196 DRILL THRU ALL ⌴Ø.3125 +.0100/.0000 ↧.19, FLOOR CORNERS R.003 MAX, CLEARANCE FOR MHA-SH-VN-53 INTO MHA-SH-02 TAPS, SEE NOTE 1): an inside corner is otherwise the title block's R.040 MAX"
+    feature: "sheet 1, VIEW D, the 2X round clamp counterbores' floor corners FLOOR CORNERS R.002 MAX (2X Ø.196 DRILL THRU ALL ⌴Ø.3125 +.0100/.0000 ↧.19, FLOOR CORNERS R.002 MAX, CLEARANCE FOR MHA-SH-VN-53, SEE NOTE 1): an inside corner is otherwise the title block's R.040 MAX"
     kind: gap
     reason: "a larger corner radius lifts the MHA-SH-VN-53 head"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX against build_pd_support_bar.clamp_round_head_clearance (.00325: the head pushed its .018 float toward the Ø.3125 narrowest wall); the stock 90280A201 head has no catalogue edge break, so at R.040 it rides the fillet .024 and stands flush with the front face the platen slides across; the 5/16 end mill's plunge leaves its own square corner"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX against build_pd_support_bar.clamp_round_head_clearance (.00325: the head pushed its .018 float toward the Ø.3125 narrowest wall), .001 under it as the shop reads (Codjiflo review 6103798267); the stock 90280A201 head has no catalogue edge break, so at R.040 it rides the fillet .024 and stands flush with the front face the platen slides across; the 5/16 square end mill's plunge leaves its own corner, R.002 at most"
   - id: N-03
-    feature: "sheet 1, DETAIL C, the 2X slot counterbores' floor corners FLOOR CORNERS R.005 MAX (2X .335 +.010/-.005, ON .118 CENTRES FOR MHA-SH-VN-53 HEAD, FLOOR CORNERS R.005 MAX): an inside corner is otherwise the title block's R.040 MAX"
+    feature: "sheet 1, SECTION B-B, the slot counterbores' floor corners under their depth (.19, FLOOR CORNERS R.005 MAX): an inside corner is otherwise the title block's R.040 MAX"
     kind: gap
     reason: "a larger corner radius lifts the MHA-SH-VN-53 head"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_support_bar_drawing_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX against build_pd_support_bar.clamp_slot_head_clearance (.0070: the slid head against the .330 narrowest, shortest slot counterbore); the stock 90280A201 head has no catalogue edge break, so at R.040 it rides the fillet .017 and the clamp bears on a line; the 1/8 end mill's corner makes it"

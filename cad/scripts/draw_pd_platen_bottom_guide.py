@@ -152,20 +152,21 @@ LOCK_NUMBER = _config.parts("pd-guide-lock")["number"]
 LOCK_CALLOUT_BELOW = f"FOR {LOCK_NUMBER} LOCKS"
 PLATEN_CALLOUT_BELOW = f"TRANSFER FROM {PLATEN_NUMBER} AT ASSEMBLY"
 SCREW_CALLOUT_BELOW = (
-    f"{SCREW_CBORE_CORNER_CALLOUT}\n"
-    f"TRANSFER FROM {RACK_NUMBER} AT ASSEMBLY\n{SCREW_CBORE_FRONT_WALL_TEXT}"
+    f"TRANSFER FROM {RACK_NUMBER} AT ASSEMBLY\n"
+    f"{SCREW_CBORE_CORNER_CALLOUT}, {SCREW_CBORE_FRONT_WALL_TEXT}"
 )
 # The counterbore prints its own bands (owner ruling 2026-11-26, #3738:
 # Ø.125 +.005/−0 and depth .219 ±.005; build_pd_platen_bottom_guide puts them
 # on the Hole Wizard feature, _print_counterbore_bands their places). It names
 # no function: a dimension with its own band needs none (rule 3), the floor's
 # reason is already the height's (HEIGHT_CALLOUT: the floor is the height less
-# this depth), and one reason on two dimensions is narration (rule 7). Under
-# it, first, its floor corners' largest radius, a size line (owner audit
-# 2026-11-29, inside-corner seats: pd_platen_bottom_guide_spec.
-# SCREW_CBORE_CORNER_R_MAX, as MHA-DT-14's seat callout prints its floor
-# corners); then its two word lines, the transfer and the stated wall
-# (rule 7: at most two).
+# this depth), and one reason on two dimensions is narration (rule 7). Its two
+# word lines (rule 7: at most two) are the transfer and the counterbore's two
+# limits: its floor corners' largest radius (owner audit 2026-11-29,
+# inside-corner seats: pd_platen_bottom_guide_spec.SCREW_CBORE_CORNER_R_MAX,
+# MHA-DT-14's FLOOR CORNERS form) and the stated wall. On its own line the
+# corner limit made a third line of words (R.040 seat audit, machinist
+# review r3).
 SCREW_CBORE_PLACES = {"hw-cbdia": 3, "hw-cbdepth": 3}
 TAPPED_HOLE_NOTE = "Tapped Hole"
 _TAP_DRILL = blind_cut_dia_mm(LOCK_TAP_SPEC)

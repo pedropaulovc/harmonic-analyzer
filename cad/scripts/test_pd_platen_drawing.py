@@ -72,14 +72,16 @@ def _view_boxes() -> dict[str, tuple[float, float, float, float]]:
 def test_printed_guide_and_screw_numbers_resolve_to_the_registered_parts() -> None:
     registered = {row["number"] for row in _config.parts().values()}
     printed = set(
-        re.findall(
-            r"\bMHA-[A-Z0-9]+(?:-[A-Z0-9]+)+\b",
-            draw.GUIDE_CALLOUT_PROCESS + draw.GUIDE_CBORE_SUFFIX,
-        )
+        re.findall(r"\bMHA-[A-Z0-9]+(?:-[A-Z0-9]+)+\b", draw.GUIDE_CBORE_SUFFIX)
     )
     assert printed <= registered, printed - registered
-    for mate in ("pd-platen-guide", "sh-vn-brass-fillister-screw"):
-        assert _config.parts(mate)["number"] in printed
+    assert _config.parts("sh-vn-brass-fillister-screw")["number"] in printed
+    # The guide holes' mate stands once, in the hole table's MATE column, not
+    # on the callout too (rule 7: once; R.040 seat audit review).
+    assert _config.parts("pd-platen-guide")["number"] not in printed
+    assert set(draw.HOLE_TABLE_MATES[xy] for xy in spec.GUIDE_HOLE_XY) == {
+        _config.parts("pd-platen-guide")["number"]
+    }
 
 
 def test_no_socket_boss_feature_or_dimension_remains():
@@ -432,8 +434,9 @@ def test_hole_table_locations_print_every_station_at_the_part_places():
 
 
 def test_hole_table_mates_match_the_registered_patterns_and_callouts():
-    # Every row's MATE cell is its group's mate part number alone, which the
-    # group's size callout names too; the guide screw stays on that callout.
+    # Every row's MATE cell is its group's mate part number alone; the socket
+    # callout names its pattern's mate too (RV-01), the guide callout the
+    # guide screw only.
     registered = {row["number"] for row in _config.parts().values()}
     guide = _config.parts("pd-platen-guide")["number"]
     clip = _config.parts("pd-platen-clip")["number"]
@@ -445,7 +448,6 @@ def test_hole_table_mates_match_the_registered_patterns_and_callouts():
             assert mate in re.findall(pattern, draw.SOCKET_CALLOUT_PROCESS)
         else:
             assert mate == guide
-            assert mate in re.findall(pattern, draw.GUIDE_CALLOUT_PROCESS)
     assert _config.parts("sh-vn-brass-fillister-screw")["number"] in (
         draw.GUIDE_CBORE_SUFFIX
     )
@@ -458,8 +460,7 @@ def test_counterbore_side_follows_its_symbol_row_not_words():
     # Round 4 (rule 26): the counterbore is its symbol, never the word C'BORE;
     # its side and screw follow its depth on the symbol row, its function on
     # the line under it.
-    assert "C'BORE" not in draw.GUIDE_CALLOUT_PROCESS + draw.GUIDE_CBORE_SUFFIX
-    assert "DRILL" not in draw.GUIDE_CALLOUT_PROCESS
+    assert "C'BORE" not in draw.GUIDE_CBORE_SUFFIX
     row = "<HOLE-CBORE> <MOD-DIAM><hw-cbdia> <HOLE-DEPTH> <hw-cbdepth>"
     definitions = {5: "<MOD-DIAM><hw-diam> <hw-thru>", 6: "", 7: "", 8: row}
     part, updated = draw.counterbore_side_definition(definitions)

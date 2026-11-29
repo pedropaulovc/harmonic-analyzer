@@ -92,18 +92,23 @@ CLAMP_SLOT_CBORE_WIDTH_LIMITS = (-0.127, 0.254)  # -.005/+.010
 # front face the platen slides across. A head pushed its full float toward
 # the narrowest counterbore's wall still stands its least gap off it
 # (build_pd_support_bar.clamp_round_head_clearance, .00325;
-# clamp_slot_head_clearance, .0070), so a corner no larger ends on the
-# floor short of the rim. The round pair's is the 5/16 end mill's plunge
-# corner, the slots' the 1/8 end mill's (cad/process/pd_support_bar).
-CLAMP_CBORE_CORNER_R_MAX = 0.0762  # .003
+# clamp_slot_head_clearance, .0070), so a corner no larger, with the .001
+# margin the shop reads, ends on the floor short of the rim. The round
+# pair's R.002 is the 5/16 square end mill's own plunge corner (#2422's
+# Ø.3125 stays), the slots' R.005 the 1/8 end mill's
+# (cad/process/pd_support_bar).
+CLAMP_CBORE_CORNER_R_MAX = 0.0508  # .002
 CLAMP_SLOT_CBORE_CORNER_R_MAX = 0.127  # .005
-# Each prints as a size line under its counterbore's callout, in MHA-DT-14's
-# seat callout form.
+# MHA-DT-14's seat callout form. The round pair's prints under its
+# counterbore's row; the slots' under section B-B's counterbore depth, the
+# view that cuts the floor, in two short lines: the lane right of B-B and
+# under detail C's counterbore width has no room for one (a third line under
+# that width overran section B-B, farm run 20261129T162136390Z).
 CLAMP_CBORE_CORNER_CALLOUT = (
     f"FLOOR CORNERS R{CLAMP_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
 )
 CLAMP_SLOT_CBORE_CORNER_CALLOUT = (
-    f"FLOOR CORNERS R{CLAMP_SLOT_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
+    f"FLOOR CORNERS\nR{CLAMP_SLOT_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
 )
 HANGER_STATION_NAMES = ("PivotTapStation", "BracketTapStation1", "BracketTapStation2")
 # The hook taps' stations print as REF, "(11.459)": the MHA-PD-14 hook is the
@@ -238,11 +243,10 @@ DIMENSION_CALLOUTS = {
     # machinist review: .118 had no stated function; then "THE HEAD" named no
     # mate). The block grows left from its shoulder at the leader; its widest
     # row (~49 mm) clears section B-B (draw_pd_support_bar.SLOT_SECTION_CENTER).
-    # Last, the floor corners' size line (CLAMP_SLOT_CBORE_CORNER_R_MAX): its
-    # two lines of words stay two.
-    "ClampSlotCboreWidth": (
-        f"ON .118 CENTRES FOR\nMHA-SH-VN-53 HEAD\n{CLAMP_SLOT_CBORE_CORNER_CALLOUT}"
-    ),
+    "ClampSlotCboreWidth": "ON .118 CENTRES FOR\nMHA-SH-VN-53 HEAD",
+    # Under the slot counterbores' depth in section B-B, which cuts their
+    # floor: its corners' largest radius (CLAMP_SLOT_CBORE_CORNER_R_MAX).
+    "ClampSlotCboreDepth": CLAMP_SLOT_CBORE_CORNER_CALLOUT,
 }
 # Above the countersinks' Ø: the tap each callout carries (DIMENSION_CALLOUTS).
 DIMENSION_CALLOUTS_ABOVE = {
@@ -261,14 +265,18 @@ DIMENSION_PREFIXES = {
     ("CountersinkReference", "BracketCskDia"): _COUNTERSINK_PREFIX,
 }
 # Under the round counterbores' native callout: the mate in the standard
-# clearance form, the screw and the taps it threads into (round 4 machinist
-# review: "LOCATE TO" read as an instruction). The holes are drilled at the
+# clearance form and the screw (round 4 machinist review: "LOCATE TO" read
+# as an instruction). The holes are drilled at the
 # printed row and stations, whose title-block ±.005 closes the MHA-SH-02
 # taps' fixed-fastener stack (build_pd_support_bar.CLAMP_POSITION_BAND); the
 # drill wander left over is note 1's stated shortfall (pd-support-bar RV-03),
 # which the callout points to (r2 machinist review on MHA-MG-08: an unlinked
 # note named no feature).
-CLAMP_CBORE_CALLOUT = "CLEARANCE FOR MHA-SH-VN-53\nINTO MHA-SH-02 TAPS, SEE NOTE 1"
+# The floor corners' line stands over it (draw_pd_support_bar.
+# CLAMP_CBORE_BELOW), so the taps go unnamed here: note 1 names each hole's
+# MHA-SH-02 tap, and the callout keeps two lines of words (rule 7; R.040
+# seat audit).
+CLAMP_CBORE_CALLOUT = "CLEARANCE FOR MHA-SH-VN-53, SEE NOTE 1"
 # The round holes' drill, written after their size in the native THRU row
 # (rule 26: size, then process, then depth; the counterbore is its symbol).
 CLAMP_HOLE_PROCESS = "DRILL"

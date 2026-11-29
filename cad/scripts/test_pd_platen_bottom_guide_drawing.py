@@ -196,11 +196,10 @@ def test_the_counterbore_prints_the_owners_bands_in_two_word_lines() -> None:
     assert drawing.SCREW_CBORE_PLACES == {"hw-cbdia": 3, "hw-cbdepth": 3}
     # Rule 7: at most two word lines on a callout, and one reason once: the
     # engagement the floor sets is named by the height alone. The floor
-    # corners' limit is a size line, first under the counterbore's row.
+    # corners' limit shares the stated wall's line (R.040 seat audit).
     assert drawing.SCREW_CALLOUT_BELOW.splitlines() == [
-        "FLOOR CORNERS R.008 MAX",
         "TRANSFER FROM MHA-PD-26 AT ASSEMBLY",
-        "WALL .044 MIN TO FRONT FACE",
+        "FLOOR CORNERS R.008 MAX, WALL .044 MIN TO FRONT FACE",
     ]
     assert "ENGAGEMENT" in drawing.HEIGHT_CALLOUT
     # The worst cases at the printed bands, inch. The tip margin is ZERO.

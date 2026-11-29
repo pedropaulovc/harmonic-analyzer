@@ -218,15 +218,16 @@ if not (SCREW_HOLE_DIA < _screw.HEAD_DIA and SCREW_HEAD_ENTRY_MIN >= 0.0254 - 1e
 # ENGAGEMENT .032 MIN counts on (pd_feed_rack_spec.ENGAGEMENT_WORST, which
 # takes the head flat on the floor). A head pushed its full float toward the
 # narrowest counterbore's wall still stands half SCREW_HEAD_ENTRY_MIN off it,
-# so a fillet no larger than that ends on the floor short of the head's rim.
+# so a fillet no larger than that, by the .001 the shop reads
+# (tolerance-policy.md, "Checks in spec modules and tests"), ends on the
+# floor short of the head's rim.
 # The 1/8 end mill that cuts the counterbore at MHA-PD-00 leaves its own
-# square corner. The callout prints the limit first under the counterbore's
-# row.
+# square corner. The callout prints the limit beside the stated wall.
 SCREW_CBORE_CORNER_R_MAX = 0.2032  # .008
-if SCREW_CBORE_CORNER_R_MAX > SCREW_HEAD_ENTRY_MIN / 2.0 + 1e-9:
+if SCREW_CBORE_CORNER_R_MAX + 0.0254 > SCREW_HEAD_ENTRY_MIN / 2.0 + 1e-9:
     raise AssertionError(
         "a rack-screw head rides its counterbore's floor corner: "
-        f"R{SCREW_CBORE_CORNER_R_MAX} over {SCREW_HEAD_ENTRY_MIN / 2.0}"
+        f"R{SCREW_CBORE_CORNER_R_MAX} + .001 over {SCREW_HEAD_ENTRY_MIN / 2.0}"
     )
 # And a flat floor is left for the head to bear on: from the #51 hole's
 # mouth (its DRILLED HOLES largest and the title block's .010 break) out to

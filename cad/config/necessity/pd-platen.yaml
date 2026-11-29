@@ -8,7 +8,7 @@ necessity:
     reason: "at ±.01 a guide-screw head stands proud of the paper"
     source: "pd_platen_spec.HEAD_RECESS_MIN (and CBORE_FLOOR_MIN: the deepest pocket at ±.01 leaves .022 under RV-02's .027); owner ruling 2026-11-25 (#3619): \"b: depth .115 ±.005, HOLDS HEAD BELOW FACE\""
   - id: N-02
-    feature: "sheet 1, the ten guide-screw counterbores' floor corners FLOOR CORNERS R.010 MAX (10X Ø.144 THRU ALL ⌴Ø.26 ↧.115 ±.005 FAR SIDE FOR MHA-SH-VN-51, FLOOR CORNERS R.010 MAX, HOLDS HEAD BELOW FACE): an inside corner is otherwise the title block's R.040 MAX"
+    feature: "sheet 1, the ten guide-screw counterbores' floor corners FLOOR CORNERS R.010 MAX (10X Ø.144 THRU ALL, ⌴Ø.26 ↧.115 ±.005 FAR SIDE FOR MHA-SH-VN-51, FLOOR CORNERS R.010 MAX, HOLDS HEAD BELOW FACE): an inside corner is otherwise the title block's R.040 MAX"
     kind: gap
     reason: "a larger corner radius lifts the MHA-SH-VN-51 head"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_platen_spec.CBORE_CORNER_R_MAX against HEAD_RADIAL_CLEARANCE_MIN (.0155: the head pushed its .018 float toward the Ø.25 narrowest pocket's wall); the stock 90114A511 head has no catalogue edge break, so at R.040 it rides the fillet .008 and stands about .005 proud of the paper face"

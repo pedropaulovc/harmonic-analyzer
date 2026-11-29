@@ -423,17 +423,19 @@ if clamp_round_head_clearance() < 0.0:
 # seats): the stock head has no catalogue edge break (worst case 0), so it
 # seats flat only when the corner's fillet ends on the floor short of its
 # rim with the shank pushed its full float toward the narrowest wall (edge
-# break + least gap >= corner radius; pd_support_bar_drawing_spec prints
-# each limit).
-if CLAMP_CBORE_CORNER_R_MAX > clamp_round_head_clearance() + 1e-9:
+# break + least gap >= corner radius + the .001 the shop reads,
+# tolerance-policy.md "Checks in spec modules and tests";
+# pd_support_bar_drawing_spec prints each limit).
+CLAMP_CORNER_MARGIN_MIN = 0.0254  # .001
+if CLAMP_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_round_head_clearance() + 1e-9:
     raise AssertionError(
         "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
-        f"R{CLAMP_CBORE_CORNER_R_MAX} over {clamp_round_head_clearance():.4f}"
+        f"R{CLAMP_CBORE_CORNER_R_MAX} + .001 over {clamp_round_head_clearance():.4f}"
     )
-if CLAMP_SLOT_CBORE_CORNER_R_MAX > clamp_slot_head_clearance() + 1e-9:
+if CLAMP_SLOT_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_slot_head_clearance() + 1e-9:
     raise AssertionError(
         "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
-        f"R{CLAMP_SLOT_CBORE_CORNER_R_MAX} over {clamp_slot_head_clearance():.4f}"
+        f"R{CLAMP_SLOT_CBORE_CORNER_R_MAX} + .001 over {clamp_slot_head_clearance():.4f}"
     )
 
 

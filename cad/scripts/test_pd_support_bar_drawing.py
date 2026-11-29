@@ -340,13 +340,13 @@ def test_clamp_callout_stands_between_the_bar_and_the_length_line() -> None:
     length line runs 2.8 mm under its text anchor."""
     pitch, below_anchor = 0.0056, 0.0028
     # The native size and DRILL, C'BORE lines, then the floor corners' and
-    # the mate lines.
+    # the mate's lines.
     lines = 2 + len(drawing.CLAMP_CBORE_BELOW.splitlines())
-    assert lines == 5
+    assert lines == 4
     centre = drawing.CLAMP_CALLOUT_XY[1] - below_anchor
     first = centre + (lines - 1) * pitch / 2.0
     last = centre - (lines - 1) * pitch / 2.0
-    length_line = drawing.FRONT_KEEP["Length"][1] - 0.0028  # 164.9 mm
+    length_line = drawing.FRONT_KEEP["Length"][1] - 0.0028  # 160.2 mm
     assert first + 0.0045 <= length_line - 0.003
     assert last + 0.0009 >= drawing.BACK_TOP + 0.005
 
@@ -772,53 +772,52 @@ def test_locations_and_overall_sizes_carry_no_words() -> None:
     # serves, by the screw's number (v49 machinist review: the .118 had no
     # function, then "THE HEAD" no mate); the round holes name theirs once.
     callouts = [*drawing.DIMENSION_CALLOUTS.values(), sheet_spec.CLAMP_CBORE_CALLOUT]
-    assert "ClampSlotCboreDepth" not in words
+    # The slot counterbores' depth in section B-B carries only its floor
+    # corners' limit (owner audit 2026-11-29, inside-corner seats).
+    assert drawing.DIMENSION_CALLOUTS["ClampSlotCboreDepth"] == (
+        sheet_spec.CLAMP_SLOT_CBORE_CORNER_CALLOUT
+    )
     cbore = drawing.DIMENSION_CALLOUTS["ClampSlotCboreWidth"]
     assert sheet_spec.SHEET_PRECISION["ClampSlotProfile"]["ClampSlotTravel"] == 3
     screw = _config.parts("sh-vn-clamp-screw")["number"]
-    assert cbore.splitlines() == [
-        "ON .118 CENTRES FOR",
-        f"{screw} HEAD",
-        sheet_spec.CLAMP_SLOT_CBORE_CORNER_CALLOUT,
-    ]
+    assert cbore.splitlines() == ["ON .118 CENTRES FOR", f"{screw} HEAD"]
     assert sum("CLEARANCE FOR MHA-SH-VN-53" in " ".join(text.split()) for text in callouts) == 2
     for text in callouts:
         assert not re.search(r"\b(LOCATE TO|SEATS|HEADS|SLIDING|TO SUIT)\b", text), text
-    # At most two lines of words under each callout; a counterbore's floor
-    # corners' limit is a size line (owner audit 2026-11-29, inside-corner
-    # seats; MHA-DT-14's seat callout form).
-    corner_lines = {
-        sheet_spec.CLAMP_CBORE_CORNER_CALLOUT,
-        sheet_spec.CLAMP_SLOT_CBORE_CORNER_CALLOUT,
-    }
+    # At most two lines of words under each callout, the floor corners'
+    # limits counted (owner audit 2026-11-29, inside-corner seats; MHA-DT-14's
+    # FLOOR CORNERS form).
     assert all(
-        len([line for line in text.splitlines() if line not in corner_lines]) <= 2
-        for text in drawing.DIMENSION_CALLOUTS.values()
+        len(text.splitlines()) <= 2 for text in drawing.DIMENSION_CALLOUTS.values()
     )
-    assert len(sheet_spec.CLAMP_CBORE_CALLOUT.splitlines()) <= 2
     assert drawing.CLAMP_CBORE_BELOW.splitlines() == [
-        "FLOOR CORNERS R.003 MAX",
-        *sheet_spec.CLAMP_CBORE_CALLOUT.splitlines(),
+        "FLOOR CORNERS R.002 MAX",
+        "CLEARANCE FOR MHA-SH-VN-53, SEE NOTE 1",
     ]
-    assert sheet_spec.CLAMP_SLOT_CBORE_CORNER_CALLOUT == "FLOOR CORNERS R.005 MAX"
+    assert sheet_spec.CLAMP_SLOT_CBORE_CORNER_CALLOUT.splitlines() == [
+        "FLOOR CORNERS",
+        "R.005 MAX",
+    ]
 
 
 def test_clamp_screw_heads_seat_flat_clear_of_the_floor_corners() -> None:
     # Owner audit 2026-11-29 (inside-corner seats): the stock MHA-SH-VN-53
     # head has no catalogue edge break, so it seats flat only when each
     # counterbore's floor corner ends short of its rim with the shank pushed
-    # its full float toward the narrowest wall (edge break 0 + gap >= R).
+    # its full float toward the narrowest wall (edge break 0 + gap >= R),
+    # by the .001 the shop reads (Codjiflo review 6103798267).
     inch = 25.4
     assert part.clamp_round_head_clearance() == pytest.approx(0.00325 * inch, abs=1e-5 * inch)
     assert part.clamp_slot_head_clearance() == pytest.approx(0.0070 * inch, abs=1e-5 * inch)
-    assert sheet_spec.CLAMP_CBORE_CORNER_R_MAX == pytest.approx(0.003 * inch)
+    assert sheet_spec.CLAMP_CBORE_CORNER_R_MAX == pytest.approx(0.002 * inch)
     assert sheet_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX == pytest.approx(0.005 * inch)
-    assert sheet_spec.CLAMP_CBORE_CORNER_R_MAX <= part.clamp_round_head_clearance()
-    assert sheet_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX <= part.clamp_slot_head_clearance()
+    margin = 0.001 * inch - 1e-9
+    assert part.clamp_round_head_clearance() - sheet_spec.CLAMP_CBORE_CORNER_R_MAX >= margin
+    assert part.clamp_slot_head_clearance() - sheet_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX >= margin
     # A flat floor stays between each hole's (slot's) mouth break and the
     # corner: round Ø.3125 against the .200 hole, slot .330 against .200.
     assert part.CLAMP_ROUND_FLOOR_LAND_MIN == pytest.approx(
-        (0.3125 / 2.0 - 0.003 - (0.200 / 2.0 + 0.010)) * inch, abs=1e-4 * inch
+        (0.3125 / 2.0 - 0.002 - (0.200 / 2.0 + 0.010)) * inch, abs=1e-4 * inch
     )
     assert part.CLAMP_SLOT_FLOOR_LAND_MIN == pytest.approx(
         (0.330 / 2.0 - 0.005 - (0.200 / 2.0 + 0.010)) * inch, abs=1e-4 * inch

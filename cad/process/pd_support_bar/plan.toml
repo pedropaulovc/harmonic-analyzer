@@ -167,7 +167,7 @@ end_axial_doc_mm = 10.033
 # into the air between the stacks; its 118° point below that (cam.py checks
 # the tips). The clamp holes' counterbores: the 5/16 in end mill plunged to
 # the drawing's depth; its end flat on the floor, its square corner is the
-# floor's corner, inside the drawing's R.003 MAX (owner audit 2026-11-29,
+# floor's corner, inside the drawing's R.002 MAX (owner audit 2026-11-29,
 # inside-corner seats: a larger corner lifts the MHA-SH-VN-53 head). Use a
 # sharp-cornered one: a worn or honed corner leaves more.
 spot_dia_mm = 3.175
