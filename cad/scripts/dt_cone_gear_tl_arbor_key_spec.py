@@ -61,6 +61,13 @@ if KEY_WALL_BEARING_MIN < 0.001 * arbor.INCH:
     raise AssertionError("the key's chamfers leave its sides no keyseat wall to bear on")
 BOTTOM_CHAMFER_SUFFIX = " X 45°"
 BOTTOM_CHAMFER_COUNT = "2X"
+# Rule 3: a clearance size names what it clears. The key shares the
+# keyed arbor's MHA-DT-03 parent, so its short form (rule 4).
+_CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
+_ARBOR_SHORT = arbor.PART_NUMBER.removeprefix(f"{_CONE_NUMBER}-")
+if _ARBOR_SHORT == arbor.PART_NUMBER:
+    raise AssertionError("the keyed arbor no longer shares the key's parent number")
+BOTTOM_CHAMFER_CLEARS = f"CLEARS {_ARBOR_SHORT}\nKEYSEAT CORNERS"
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "KeyProfile": {"KeyWidth", "KeyHeight", "KeyChamfer"},
