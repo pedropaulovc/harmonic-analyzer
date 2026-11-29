@@ -341,3 +341,97 @@ def test_parallel_pytest_shares_remaining_slots_with_small_checks(tmp_path, chec
         for proc in (small, parallel, waiting, blocker):
             if proc is not None:
                 _stop(proc)
+
+
+def _check_dodo(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    import dodo
+
+    monkeypatch.setattr(dodo, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(dodo, "LOGS", tmp_path / "logs")
+    return dodo
+
+
+def test_rerun_keeps_the_failed_runs_log(tmp_path, check_env, monkeypatch):
+    """A rerun must not erase the log of the run that failed before it (#3844)."""
+    dodo = _check_dodo(tmp_path, monkeypatch)
+    script = tmp_path / "flaky_check.py"
+    script.write_text(
+        "import sys\nprint('run', sys.argv[1], flush=True)\n"
+        "raise SystemExit(int(sys.argv[2]))\n",
+        encoding="utf-8",
+    )
+    stamp = tmp_path / "check-fixture.ok"
+    failed = tmp_path / "logs" / "failed"
+
+    def run(tag: str, code: int) -> None:
+        dodo._run_stamped(
+            [sys.executable, str(script), tag, str(code)],
+            "check fixture", str(stamp), "check:fixture",
+        )
+
+    with pytest.raises(RuntimeError, match=r"^check fixture failed \(exit 7\)$"):
+        run("one", 7)
+    run("two", 0)
+    kept = list(failed.glob("check-fixture-*.log"))
+    assert len(kept) == 1
+    assert "run one" in kept[0].read_text(encoding="utf-8")
+    # A successful run's log is still overwritten, not kept.
+    run("three", 0)
+    assert list(failed.iterdir()) == kept
+    log = (tmp_path / "logs" / "check-fixture.log").read_text(encoding="utf-8")
+    assert "run three" in log
+    assert log.splitlines()[-1] == "<<  check fixture: exit 0"
+
+
+def test_failed_logs_are_kept_up_to_a_bound(tmp_path, monkeypatch):
+    """A log with no exit trailer (its run died with the doit parent) is kept too;
+    the oldest kept logs go once there are more than the bound."""
+    dodo = _check_dodo(tmp_path, monkeypatch)
+    log = tmp_path / "logs" / "check-fixture.log"
+    log.parent.mkdir()
+    for index in range(dodo._FAILED_LOGS_KEPT + 2):
+        log.write_text(f">>  check fixture: run {index}\n.....  [ 96%]\n", encoding="utf-8")
+        os.utime(log, (1_700_000_000 + index * 60,) * 2)
+        dodo._keep_failed_log(log)
+        assert not log.exists()
+    kept = sorted((tmp_path / "logs" / "failed").iterdir())
+    assert [path.read_text(encoding="utf-8").splitlines()[0].split()[-1] for path in kept] == [
+        str(index) for index in range(2, dodo._FAILED_LOGS_KEPT + 2)
+    ]
+    assert kept[0].name == "check-fixture-20231114T221520Z.log"
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("import os\ndef test_killed():\n    os._exit(1)\n",
+         r"^check fixture failed \(exit 1\): killed externally / no pytest summary$"),
+        ("def test_fails():\n    assert False\n", r"^check fixture failed \(exit 1\)$"),
+    ],
+    ids=["killed", "failed"],
+)
+def test_pytest_without_its_summary_is_reported_as_killed(
+    tmp_path, check_env, monkeypatch, body, expected
+):
+    """A controller killed from outside exits 1 like a failing suite; only the
+    missing terminal summary tells them apart (#3844)."""
+    dodo = _check_dodo(tmp_path, monkeypatch)
+    records = []
+    real_error = dodo._telemetry.error
+
+    def record(message, **attributes):
+        records.append(attributes)
+        real_error(message, **attributes)
+
+    monkeypatch.setattr(dodo._telemetry, "error", record)
+    suite = tmp_path / "test_suite.py"
+    suite.write_text(body, encoding="utf-8")
+    stamp = tmp_path / "check-fixture.ok"
+    with pytest.raises(RuntimeError, match=expected):
+        dodo._run_stamped(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(suite)],
+            "check fixture", str(stamp), "check:fixture",
+        )
+    kinds = [attrs["failure_kind"] for attrs in records if "failure_kind" in attrs]
+    assert kinds == (["killed externally / no pytest summary"] if "killed" in expected else [])

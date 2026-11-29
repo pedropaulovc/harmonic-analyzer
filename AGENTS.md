@@ -184,6 +184,9 @@ git submodule update --init --recursive
    `cad/scripts/test_pd_transgear_adapter_contract.py`; it checks every direct
    `adapter.<method>(...)` call, not an API allowlist. Offline contracts do not
    replace final-source native geometry/readback proof.
+4. The dev host is shared: never run `pkill -f <pattern>`. It matches every
+   process whose command line contains the pattern, including other worktrees'
+   pytest runs that name `test_<pattern>.py` (#3844). Kill by PID or your own job.
 
 ## Minimum merge gate (every PR)
 

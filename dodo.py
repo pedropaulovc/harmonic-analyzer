@@ -687,7 +687,85 @@ def _exec(
     started = time.time()
     rc = _run_subprocess(cmd, label, log_stem, task=task)
     if rc:
-        _fail_task(label, rc, started=started)
+        cause = (
+            _PYTEST_CUT_SHORT
+            if log_stem is not None and _pytest_cut_short(cmd, LOGS / f"{log_stem}.log", rc)
+            else None
+        )
+        _fail_task(label, rc, started=started, cause=cause)
+
+
+# A teed log's last line once its subprocess has exited. A log whose last line
+# is not "exit 0" belongs to a run that failed or was cut off with its parent.
+_LOG_TRAILER = "<<  {label}: exit {rc}\n"
+# pytest's terminal summary, e.g. "17566 passed, 3 skipped in 1252.02s" (``-q``)
+# or the same line between "=" rules; "no tests ran in 0.01s" when empty.
+_PYTEST_SUMMARY = re.compile(
+    r"^=*\s*(?:no tests ran|\d+ \w+(?:, \d+ \w+)*) in \d+(?:\.\d+)?s\b", re.MULTILINE
+)
+_PYTEST_CUT_SHORT = "killed externally / no pytest summary"
+
+
+def _pytest_cut_short(cmd: list[str], log: Path, rc: int) -> bool:
+    """Whether a failed pytest run ended without printing its terminal summary.
+
+    pytest prints a summary line for every outcome it reaches itself: failures
+    (1), an interrupt (2), no tests (5). It skips it only for an internal error
+    (3) or a usage error (4), which say so in the log. Anything else that leaves
+    no summary is a controller that was killed or vanished, like the host-wide
+    ``pkill -f`` that cut a check:recipe off at 96% (#3844). Reporting that as a
+    plain "exit 1" reads as a test failure, so the caller names it instead."""
+    if rc in (3, 4) or not any(
+        cmd[index:index + 2] == ["-m", "pytest"] for index in range(len(cmd) - 1)
+    ):
+        return False
+    try:
+        with log.open("rb") as fh:
+            fh.seek(max(0, fh.seek(0, os.SEEK_END) - (256 << 10)))
+            tail = fh.read().decode("utf-8", errors="replace")
+    except OSError:
+        return False
+    return "INTERNALERROR>" not in tail and not _PYTEST_SUMMARY.search(tail)
+
+
+# Failed check logs kept per gate under cad/out/logs/failed/, oldest dropped.
+_FAILED_LOGS_KEPT = 5
+
+
+def _keep_failed_log(log: Path) -> None:
+    """Move ``log`` to ``failed/<stem>-<UTC mtime>.log`` unless its run succeeded.
+
+    A gate's log is rewritten by every run, so a rerun after a failure used to
+    erase the only record of what failed (#3844). Logs whose last line is the
+    ``exit 0`` trailer are overwritten as before; anything else (a failure, or
+    no trailer because the run died with its parent) is kept. The subdirectory
+    keeps them out of the release's logs asset, which ships ``logs/*.log``."""
+    try:
+        with log.open("rb") as fh:
+            fh.seek(max(0, fh.seek(0, os.SEEK_END) - 4096))
+            lines = fh.read().decode("utf-8", errors="replace").splitlines()
+        mtime = log.stat().st_mtime
+    except FileNotFoundError:
+        return
+    if lines and lines[-1].startswith("<<  ") and lines[-1].endswith(": exit 0"):
+        return
+    failed = log.parent / "failed"
+    failed.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.fromtimestamp(mtime, datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
+    target = failed / f"{log.stem}-{stamp}.log"
+    suffix = 1
+    while target.exists():
+        target = failed / f"{log.stem}-{stamp}-{suffix}.log"
+        suffix += 1
+    log.replace(target)
+    _telemetry.warn(f"[forensics] kept the previous failed run's log as {target}")
+    kept = sorted(
+        failed.glob(f"{log.stem}-[0-9]*Z*.log"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    for old in kept[_FAILED_LOGS_KEPT:]:
+        old.unlink(missing_ok=True)
 
 
 _EXTERNAL_LOG_LEVELS = {
@@ -766,7 +844,9 @@ def _run_subprocess(
             sys.stdout.flush()
             fh.write(line)
             fh.flush()
-        return proc.wait()
+        rc = proc.wait()
+        fh.write(_LOG_TRAILER.format(label=label, rc=rc))
+        return rc
 
 
 # SolidWorks autostart + reactive recovery for COM subprocesses (see _sw_lifecycle).
@@ -1264,7 +1344,7 @@ def _artefact_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _fail_task(label: str, rc: int, *, started: float) -> None:
+def _fail_task(label: str, rc: int, *, started: float, cause: str | None = None) -> None:
     """Fail a task loud -- after publishing whatever forensics it left behind.
 
     Always raises. The manifest (path, size, sha256 of each artefact) is emitted
@@ -1311,7 +1391,19 @@ def _fail_task(label: str, rc: int, *, started: float) -> None:
     read could have answered it. ``_failure_artefact_hint`` sends the reader to
     THIS line, so it has to exist in both outcomes (measured on
     ``part:pen_set_screw``, gate build 2026-09-18).
+
+    ``cause`` names a failure the exit code misdescribes (a pytest controller
+    killed from outside exits 1 like a failing test); it goes on its own ERROR
+    record as ``failure_kind`` and into the raised message.
     """
+    if cause is not None:
+        with contextlib.suppress(Exception):
+            _telemetry.error(
+                f"[forensics] {label}: {cause} (exit {rc})",
+                label=label,
+                exit_code=rc,
+                failure_kind=cause,
+            )
     commit_gb = _sw_commit_gb()
     if commit_gb is not None:
         with contextlib.suppress(Exception):
@@ -1354,7 +1446,9 @@ def _fail_task(label: str, rc: int, *, started: float) -> None:
                 failure_dir=str(FAILURES),
                 artefacts="",
             )
-    raise RuntimeError(f"{label} failed (exit {rc})")
+    raise RuntimeError(
+        f"{label} failed (exit {rc})" + (f": {cause}" if cause is not None else "")
+    )
 
 
 def _failure_artefact_hint(log_blob: str | None) -> str:
@@ -1440,6 +1534,7 @@ def _run_stamped(cmd: list[str], label: str, stamp: str, task: str) -> None:
     cache-keyed leaves whose stamp is written by :func:`_cached_com_action`."""
     if task.startswith("check:"):
         cmd = _local_check.command(cmd, task)
+        _keep_failed_log(LOGS / f"{Path(stamp).stem}.log")
     _run(cmd, label, log_stem=Path(stamp).stem, task=task)
     Path(stamp).parent.mkdir(parents=True, exist_ok=True)
     Path(stamp).write_text(f"{label}\n", encoding="utf-8")
