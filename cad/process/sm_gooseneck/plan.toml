@@ -48,10 +48,11 @@
 # checked and a trial on the piece's other end bends clean.
 #
 # To order: the tube (stock-to-order.toml stock.4130n-tube-1-2x0065,
-# OnlineMetals 7322), the junior hacksaw (tools-hand.toml junior-hacksaw),
-# the 48 in steel rule (tools-hand.toml steel-rule-48) and the Barricade oil
-# (consumables.toml barricade-birchwood-casey). The form is to make from
-# owned bar.
+# OnlineMetals 7322), the 48 in steel rule (tools-hand.toml steel-rule-48),
+# the Barricade oil (consumables.toml barricade-birchwood-casey) and the
+# bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5).
+# The junior hacksaw (tools-hand.toml junior-hacksaw) is on hand: its 32 TPI
+# keeps two teeth on the .065 wall. The form is to make from owned bar.
 title = "Gooseneck"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -66,8 +67,15 @@ stock_refs = ["4130n-tube-1-2x0065", "6061-flat-1-2x6-54in"]
 
 # The shop's standing page carries what every traveler shares (units, speeds,
 # homing, Feed Hold, tool changes, proving a file, burrs). The note's finish
-# (polished bare, oiled) is Setup 7's own ops, so there is no This job block.
+# (polished bare, oiled) is Setup 7's own ops; This job holds only the soft
+# jaws awaited.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 7 waits for them."],
+]
 
 [cad]
 file = "../../out/features/sm_gooseneck/features.toml"
@@ -213,6 +221,12 @@ ref = "sm-gooseneck-bend-form"
 id = "hacksaw"
 name = "Junior hacksaw"
 ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[tools]]
 id = "file"
@@ -584,7 +598,7 @@ machine_kind = "other"
 title = "Saw and file the ends; finish"
 machine = "Bench / mill table"
 indexing = "none"
-holding = "Bench vise, soft jaws, for sawing and filing; the mill table as the flat for the height gauge."
+holding = "Bench vise, aluminium soft jaws (tools.soft-jaws-aluminium-5) on their flat faces, for sawing and filing; the mill table as the flat for the height gauge."
 datum = "The leg's outer side (the side away from the arm) for the reach; the arm's top for the overall height."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front with the moving jaw taken away: the arm in the bench vise's soft jaws at their right end, turned so the bend lies in the jaws' plane and sweeps out past that end, clear of the screw and slide; a .500 packing of the trial tube at the jaws' left end; the jaw tops just below the scribed line; the junior hacksaw's blade square to the arm just outside the line, the 2 in tail coming off. A small view across the jaws: the .500 tube between them." }
 envelope = "other"
@@ -611,7 +625,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Arm in the bench vise's soft jaws, turned so the bend lies between the jaws, in their plane: the arm at one end of the jaws, the bend sweeping out past that end, clear of the screw and slide below. A {{process.stock_od_in:.3dot}} packing (a piece of the trial tube) between the jaws at their other end keeps them square. The jaw tops just below the line. Saw the tail off just outside the line, square to the arm."
+instruction = "Arm in the bench vise's aluminium soft jaws, turned so the bend lies between the jaws, in their plane: the arm at one end of the jaws, the bend sweeping out past that end, clear of the screw and slide below. A {{process.stock_od_in:.3dot}} packing (a piece of the trial tube) between the jaws at their other end keeps them square. The jaw tops just below the line. Saw the tail off just outside the line, square to the arm."
 feed = "hand"
 
 [[setups.operations]]
@@ -634,7 +648,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Leg in the bench vise's soft jaws. Saw the foot's end off just outside the mark, square to the leg."
+instruction = "Leg in the bench vise's aluminium soft jaws. Saw the foot's end off just outside the mark, square to the leg."
 feed = "hand"
 
 [[setups.operations]]

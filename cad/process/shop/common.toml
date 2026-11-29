@@ -266,7 +266,7 @@ diameter_mm = 3.4544
 description = "8-32 UNC plug tap; T-handle wrench"
 tap_drill_mm = 3.4544
 [tools.jig-files]
-description = "10 in mill second-cut and 8 in smooth files; bench vise with soft jaws"
+description = "10 in mill second-cut and 8 in smooth files"
 
 # Source: ch_rocker_arm_tl_oblique_carrier/plan.toml (MHA-CH-06-TL-21 v49).
 # Number and letter drills are the 115-piece index's (jig-drill-11-32);
@@ -929,14 +929,27 @@ material = "6061-t6511"
 rpm = 1250
 feed = "5 in/min"
 
-# --- Bench-cut rod and tube (dt, sm) -------------------------------------------
+# --- Bench-cut rod, tube and stock (dt, sm, pd, ch, pn) ------------------------
 # Moved here from dt.toml. MHA-DT-30 (cad/process/dt_pinion_lever_pin): a 1/16
 # rod is too slender for the 3-jaw or the 14 in saw's vise, so it is sawn by
 # hand in the bench vise. MHA-SM-01 (cad/process/sm_gooseneck): both ends of
 # the bent tube are sawn in the bench vise, where the 14 in saw cannot hold the
-# bent part. Ownership: cad/config/shop-equipment/tools-hand.toml, same key.
+# bent part. Owner ruling 2026-11-29 (Pedro): both hand hacksaws are on hand;
+# the 12 in saw cuts stock by hand (the MHA-PD-26 rack's piece, the MHA-PD-20
+# bar pieces, the frame tabs), the junior the small pieces (rod, pins, slits,
+# thin sheet and tube). Blades as the saws come (assumed, owner 2026-11-29).
+# Ownership: cad/config/shop-equipment/tools-hand.toml, same keys.
 [tools.junior-hacksaw]
 description = "Junior hacksaw, 6 in blade, 32 TPI"
+[tools.hacksaw-12]
+description = "Hacksaw, 12 in blade, 24 TPI bi-metal"
+
+# The bench vise's soft jaws (owner ruling 2026-11-29: none owned; to buy).
+# One magnetic aluminium pair serves every traveler's bench-vise grip.
+# Ownership and the purchase read: cad/config/shop-equipment/tools-hand.toml,
+# same key; the vise: fixtures.bench-vise-irwin-4-5 there.
+[tools.soft-jaws-aluminium-5]
+description = "Magnetic aluminium soft jaws for the 4.5 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so

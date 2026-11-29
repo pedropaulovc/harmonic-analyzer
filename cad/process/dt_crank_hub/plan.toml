@@ -58,6 +58,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "Crank arm MHA-DT-06 is finished before Setup 1"],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4's bore clearing waits for them."],
 ]
 
 [cad]
@@ -171,6 +172,12 @@ ref = "drill-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"
@@ -400,7 +407,7 @@ speed_kind = "other"
 tool = "drill-3-8"
 drilling = "none"
 sizing = "other"
-instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the bench vise between soft jaws, oil it, and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
+instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), oil it, and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
 feed = "hand"
 
 [[setups.operations]]

@@ -38,7 +38,8 @@ drawings"), plus the shop's process equipment:
 - **Bench, hand tools and bore checks:** assume a well-equipped home shop —
   most ordinary hand tools (files, stones, abrasive rolls, scrapers, blades,
   squares, clamps, hex keys, wrenches, torque wrenches / torque screwdriver,
-  soft-jaw bench vise, miter saw or bandsaw, spring-loaded spindle tap guide,
+  bench vise (its aluminium soft jaws are to buy, so a traveler that uses them
+  lists them), hacksaws, miter saw or bandsaw, spring-loaded spindle tap guide,
   feeler leaves) are available even when not itemized on the Tools table. A
   fit bore is accepted with its mate, as "What the shop holds" says: the
   bought shaft or pin tried in it, or the made mate turned to it. A pin-gauge

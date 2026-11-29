@@ -128,7 +128,7 @@ rows = [
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
   ["To buy", "To buy: the 4-40 bottoming tap; #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both. The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 10's saw mounting waits for them."],
 ]
 
 [cad]
@@ -531,6 +531,12 @@ status = "not_received"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
+status = "to_order"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
 [[setups]]
@@ -1178,7 +1184,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blade_min_mm}}", 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "At the bench, the arbor's shank upright in the soft-jawed vise, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with M3). The cap on it."
+instruction = "At the bench, the arbor's shank upright in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), in their vertical V-groove, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with M3). The cap on it."
 inspection = "The saw flat on the shoulder and the cap flat on the saw, no gap."
 gauge_checks = "other"
 feed = "hand"

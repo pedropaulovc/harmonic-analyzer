@@ -294,6 +294,10 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 [[tools]]
+id = "hacksaw"
+name = "Hacksaw, 12 in, 24 TPI"
+ref = "hacksaw-12"
+[[tools]]
 id = "deburr"
 name = "Deburring set"
 ref = "deburring-set"
@@ -492,7 +496,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Saw each part out: the frame flat on the bench, the part supported level beside it, a hacksaw through each tab (never bend or pry the frame). File each tab's stub flush with the edge."
+instruction = "Saw each part out: the frame flat on the bench, the part supported level beside it, the 12 in hacksaw through each tab (never bend or pry the frame). File each tab's stub flush with the edge."
 feed = "hand"
 
 [[setups.operations]]

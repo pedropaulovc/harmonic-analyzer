@@ -3,16 +3,17 @@
 # bench, no machine. The 1/16 in drill rod's diameter is the drawing's STOCK
 # OK band, left as supplied (miked once on arrival). A 1/16 rod is too slender
 # for the 3-jaw or the 14 in saw's vise, so it is cut by hand: Setup 1 in the
-# bench vise's soft jaws files the rod end square (the datum end), saws a .65
-# piece off it with a junior hacksaw and files the sawn end to the .62-.64 cut
+# bench vise's aluminium soft jaws files the rod end square (the datum end),
+# saws a .65 piece off it with the junior hacksaw and files the sawn end to the .62-.64 cut
 # length, calipered between strokes. Setup 2 at the bench breaks the edges,
 # checks the length and oils the pin (FINISH: bare steel, machine-oil film).
 # The cut length is trimmed and peened flush at assembly (MHA-DT-00 LEVER PIN
 # SET), where its hole is match-drilled.
 #
 # Stock: 1/16 in drill rod is to order (cad/config/shop-equipment/
-# stock-to-order.toml drill-rod-1-16); the junior hacksaw is to order too
-# (tools-hand.toml tools.junior-hacksaw).
+# stock-to-order.toml drill-rod-1-16). The junior hacksaw is on hand
+# (tools-hand.toml tools.junior-hacksaw); the bench vise's aluminium soft
+# jaws are to buy (tools-hand.toml tools.soft-jaws-aluminium-5).
 title = "Pinion Lever Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -27,6 +28,7 @@ standing = true
 title = "This job"
 rows = [
   ["Dry", "Hand tools on the drill rod, dry."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -51,13 +53,19 @@ part_kerf_in = 0.03
 
 [[tools]]
 id = "file"
-name = "8 in smooth file; bench vise with soft jaws"
+name = "8 in smooth file"
 ref = "jig-files"
 
 [[tools]]
 id = "saw"
 name = "Junior hacksaw, 32 TPI blade"
 ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 # Owned two-grit stone in place of the India stone (tool audit 2026-11-23,
 # level 0, india-stone-ib8: an India stone is aluminium oxide, as is the
@@ -70,8 +78,8 @@ ref = "sharpening-stone-two-grit"
 [[setups]]
 machine_kind = "other"
 title = "Bench vise: square the rod end, saw the piece, file it to length"
-machine = "Bench vise with soft jaws"
-holding = "The 1/16 rod, then the sawn piece, upright in the bench vise's soft jaws. Each op says how far it stands out: to file, no more than 1/16 in above the jaw tops (the thin rod bends under the file)."
+machine = "Bench vise with aluminium soft jaws"
+holding = "The 1/16 rod, then the sawn piece, upright in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), on their flat faces clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/16 in above the jaw tops (the thin rod bends under the file)."
 envelope = "other"
 indexing = "none"
 diagram = { file = "diagrams/vise.svg", alt = "Op 20, to scale: the rod's end 1/16 above the bench vise's soft jaws, the smooth file flat across it, filing it square." }

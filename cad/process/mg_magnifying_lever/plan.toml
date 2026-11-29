@@ -77,6 +77,12 @@ material_key = "lathe-c360"
 # MHA-MG-02 screw seat.
 standing = true
 
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them."],
+]
+
 [cad]
 file = "../../out/features/mg_magnifying_lever/features.toml"
 adapter = "turned_shaft"
@@ -192,6 +198,12 @@ description = "MT3 dead centre in the lathe tailstock: carries the stub's centre
 id = "part"
 name = "P1 HSS cutoff blade"
 ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -369,7 +381,7 @@ feed = "hand"
 machine_kind = "other"
 title = "Bench: end B's pip, edge break, thread length"
 machine = "Bench"
-holding = "Bench vise with soft jaws, the lever gripped lightly over the brass shim wrap on plain rod behind the thread, end B out past the jaws and clear of them."
+holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the lever gripped lightly over the brass shim wrap on plain rod behind the thread, end B out past the jaws and clear of them."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -554,7 +566,7 @@ instruction = "Under {{cad.faced_length_min_in:.2dot}}: a carriage moved during 
 machine_kind = "other"
 title = "Bench: deburr, try the thread, bag"
 machine = "Bench"
-holding = "Bench vise with soft jaws, the lever gripped lightly over the brass shim wrap on plain rod near end B, the thread clear of the jaws."
+holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the lever gripped lightly over the brass shim wrap on plain rod near end B, the thread clear of the jaws."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

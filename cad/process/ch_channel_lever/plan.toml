@@ -328,6 +328,10 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+[[tools]]
+id = "hacksaw"
+name = "Hacksaw, 12 in, 24 TPI"
+ref = "hacksaw-12"
 
 [[tools]]
 id = "air-chamfer"
@@ -745,7 +749,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Write each frame's number on its lever's bar with a felt marker. Then cut each lever out: the frame flat on the bench, the lever supported level beside it, saw through each tab with a hacksaw (never bend or pry the frame). File each tab's stub flush with the edge."
+instruction = "Write each frame's number on its lever's bar with a felt marker. Then cut each lever out: the frame flat on the bench, the lever supported level beside it, saw through each tab with the 12 in hacksaw (never bend or pry the frame). File each tab's stub flush with the edge."
 feed = "hand"
 
 [[setups.operations]]

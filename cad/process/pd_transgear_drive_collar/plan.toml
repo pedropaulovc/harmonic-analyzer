@@ -85,6 +85,7 @@ rows = [
   ["Left long", "The body and the pilot leave this traveler long (supply {{cad.rear_face_supply_length_min_mm:in.3dot}} and {{cad.pilot_face_supply_length_min_mm:in.3dot}} MIN): MHA-PD-00 faces both to fit."],
   ["Gauges", "The reamed holes' gauges are their own pins (2 MHA-PD-VN-54 dowels, 1 MHA-PD-VN-70 pin): have them at the mill."],
   ["To order", "To order (not on hand): the .0930 and .0615 reamers and the .001-step pin gauge set."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3's bore clearing waits for them."],
 ]
 
 [cad]
@@ -257,6 +258,12 @@ ref = "jig-files"
 id = "arbor-press"
 name = "Arbor press, 1 ton"
 ref = "arbor-press"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"
@@ -486,7 +493,7 @@ speed_kind = "other"
 tool = "drill-11"
 drilling = "none"
 sizing = "other"
-instruction = "Clear the flat pin hole's breakthrough slivers inside the bore: grip the #11 drill's shank upright in the bench vise between soft jaws and turn the collar down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out the bore and the holes."
+instruction = "Clear the flat pin hole's breakthrough slivers inside the bore: grip the #11 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) and turn the collar down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out the bore and the holes."
 feed = "hand"
 
 [[setups.operations]]

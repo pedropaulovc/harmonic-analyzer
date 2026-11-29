@@ -73,9 +73,9 @@
 #
 # Flagged (to order): the .020 grooving tool, the sharp-nose turning tool
 # (cad/config/shop-equipment/tools-special-cutters.toml), the radius gauge
-# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges), the
-# .1260 reamer (the arm's and the bushings' own) and the junior hacksaw that
-# slits the bush.
+# set (radius-gauges, Haas Tooling 09-0241, ordered 2026-11-28, not received), the pin-gauge set (pin-gauges) and the
+# .1260 reamer (the arm's and the bushings' own). The junior hacksaw that
+# slits the bush is on hand.
 # The arm MHA-PD-18, the sleeve MHA-PD-10 and both bushings MHA-PD-24 and
 # MHA-PD-25 must be made and reamed before this pin: the shank is fitted to
 # them.
@@ -276,7 +276,6 @@ status = "to_order"
 id = "hacksaw"
 name = "Junior hacksaw, 32 TPI"
 ref = "junior-hacksaw"
-status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"
