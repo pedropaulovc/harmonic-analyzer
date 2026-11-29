@@ -1,21 +1,21 @@
-# AGENTS.md — harmonic-analyzer
+# AGENTS.md: harmonic-analyzer
 
 > [!IMPORTANT]
-> **Start every session by invoking the `/developing-solidworks` skill — make it
-> your first tool call, before answering or editing anything.** It loads the
+> **Start every session by invoking the `/developing-solidworks` skill as your
+> first tool call, before answering or editing anything.** It loads the
 > SolidWorks COM conventions and pitfalls the rest of this repo assumes you know;
 > reading this file isn't a substitute for loading it. If you've already produced
-> output this session without it, invoke it now rather than skipping it.
+> output this session without it, invoke it now; do not skip it.
 >
 > **Scope:** this applies to any session that touches `cad/`, `dodo.py`,
 > `cad/comparisons/tools/`, or anything COM. A session confined to the prose and
 > web areas below (`book/`, `logbook/`, `kickstarter/`, `ai-story/`, `web/`)
-> does not need it — but the moment such a task sends you into `cad/`, load it
-> before the first edit.
+> does not need it, but if such a task sends you into `cad/`, load it before
+> the first edit.
 
 Orientation for coding agents. Pairs with `cad/docs/pipeline/` (flow diagrams).
 
-## Repository areas — read the local AGENTS.md first
+## Repository areas (read the local AGENTS.md first)
 
 The repo now carries the CAD reconstruction **and** the publishing project built
 on top of it. Each area has its own `AGENTS.md` with rules that override the
@@ -23,7 +23,7 @@ general guidance here; read it before working in that area.
 
 | area | what it is | needs SolidWorks | local AGENTS.md |
 |---|---|:---:|---|
-| `cad/`, `dodo.py`, `cad/comparisons/` | the CAD reconstruction and its build pipeline — **this file** | yes | — |
+| `cad/`, `dodo.py`, `cad/comparisons/` | the CAD reconstruction and its build pipeline (**this file**) | yes | — |
 | [`book/`](book/README.md) | *A Project for Hobby Machinists* (Quarto), the main machining and publication deliverable | no | [`book/AGENTS.md`](book/AGENTS.md) |
 | [`logbook/`](logbook/README.md) | machining curriculum + practice log; feeds the book | no | [`logbook/AGENTS.md`](logbook/AGENTS.md) |
 | [`kickstarter/`](kickstarter/README.md) | campaign planning | no | [`kickstarter/AGENTS.md`](kickstarter/AGENTS.md) |
@@ -39,9 +39,9 @@ both; manufacture is still a separate workstream on the project board.
 Four rules cut across all of them, because they are what the project's
 credibility rests on:
 
-1. **The CAD is the source of truth for geometry.** `cad/config/` and
-   `cad/scripts/build_*.py` — never a remembered number, never a figure read off
-   a render.
+1. **The CAD is the source of truth for geometry.** Read geometry from
+   `cad/config/` and `cad/scripts/build_*.py`; never rely on a remembered number
+   or read a figure off a render.
 2. **The drawing guidelines are a required CAD design standard.** Read
    [`cad/docs/drawing-guidelines.md`](cad/docs/drawing-guidelines.md) and its
    repository governance in
@@ -68,7 +68,7 @@ credibility rests on:
    Drawing review is
    the last DFM backstop: a finding that exposes a plausible model omission,
    contradiction, or unmanufacturable feature must be reconciled against the
-   source CAD and primary evidence, not papered over on the sheet. Escalate a
+   source CAD and primary evidence instead of papered over on the sheet. Escalate a
    materially ambiguous geometry or process choice to the user. Before asking
    the user to choose a geometry change, include a clear drawing sketch comparing
    the viable options, with relevant dimensions, interfaces, clearances, and
@@ -182,8 +182,8 @@ git submodule update --init --recursive
    census against the adapter, without importing recipes or constructing an
    adapter. The knob-shaft and feed-pinion census is
    `cad/scripts/test_pd_transgear_adapter_contract.py`; it checks every direct
-   `adapter.<method>(...)` call, not an API allowlist. Offline contracts do not
-   replace final-source native geometry/readback proof.
+   `adapter.<method>(...)` call instead of an API allowlist. Offline contracts
+   do not replace final-source native geometry/readback proof.
 4. The dev host is shared: never run `pkill -f <pattern>`. It matches every
    process whose command line contains the pattern, including other worktrees'
    pytest runs that name `test_<pattern>.py` (#3844). Kill by PID or your own job.
@@ -195,7 +195,7 @@ Except for the narrowly generated-only post-release PR defined below, each PR
 must satisfy all requirements here within the CAD scope stated above. An
 individual PR or stack does not need a successful full `build` before merging.
 
-1. **Focused proof** — run the source checks appropriate to the change and the
+1. **Focused proof:** run the source checks appropriate to the change and the
    affected native leaves when SolidWorks behavior or saved artifacts change.
    Include affected assembly/mating checks when the changed behavior reaches
    them. Identify downstream drawing inputs from the dependency graph or
@@ -204,7 +204,7 @@ individual PR or stack does not need a successful full `build` before merging.
    Record the checked commit, commands, results and native artifacts in the PR.
    Focused proof must exercise the changed behavior; compilation or a cache hit
    alone does not establish a new native side-effect.
-2. **Remote reviewer approved**: Codjiflo approved the latest push
+2. **Remote reviewer approved:** Codjiflo approved the latest push
    (no findings, or its findings were addressed and re-reviewed clean), or
    the PR has used its two completed review rounds and has no open P0/P1, as
    described below.
@@ -228,11 +228,11 @@ individual PR or stack does not need a successful full `build` before merging.
    repository, link the issue from its review thread and resolve the thread.
    Those findings no longer block the merge. Open P0/P1 findings always block.
    The other gates still apply to the final head.
-3. **Visual inspection of renders** — an eye pass over the rendered PNGs of
+3. **Visual inspection of renders:** do an eye pass over the rendered PNGs of
    every part/assembly the PR touched (regenerate them if stale or hard to
    read; move the camera off the standard axes when needed). The CAD gates
-   prove volumes and mates, not that the geometry LOOKS like the machine —
-   a shape can pass every check and still be visibly wrong.
+   prove volumes and mates, but a shape can pass every check and still look
+   visibly wrong compared with the real machine.
    **Drawing sheets have a cached machinist-review leaf; an eye pass does not
    replace it.** `check:machinist_review:<stem>` runs in both `build` and `release`
    for every drawing that opts in, on the submitter without a COM seat. It runs
@@ -292,14 +292,13 @@ if its focused proof fails, drop it and prove the remainder.
 Merge bottom-up and do NOT pass `--delete-branch`:
 deleting a parent branch auto-closes the children still targeting it.
 
-**Rebase on `main` proactively, not reactively.** Check the branch against
-`origin/main` (`git fetch origin main && git status`/`git log HEAD..origin/main`)
-before starting new work on it, and always before focused native proof and
-rendering: a stale branch risks green proof that
-still conflicts or drifts (config/digest/cache-key changes on `main` invalidate
-what you just built). Rebase (`git pull --rebase origin main`) as soon as you
-find `main` has moved, rather than waiting for a merge conflict or a failed
-gate to force it.
+**Rebase on `main` proactively.** Check the branch against `origin/main`
+(`git fetch origin main && git status`/`git log HEAD..origin/main`) before
+starting new work on it, and always before focused native proof and rendering:
+a stale branch risks green proof that still conflicts or drifts
+(config/digest/cache-key changes on `main` invalidate what you just built).
+Rebase (`git pull --rebase origin main`) as soon as you find `main` has moved
+instead of waiting for a merge conflict or a failed gate.
 
 ### Rolling main and daily releases
 
@@ -311,14 +310,14 @@ When rolling-main validation fails, the release manager attributes the failure.
 If the repair is simple and bounded, delegate it immediately for a prompt
 roll-forward; otherwise roll back the attributable PR. Keep releases blocked
 until main is green. Publish the daily release only from a main commit whose
-full build and all release checks passed, using artifacts from that
-commit. This trial changes PR merge policy, not the build graph, executors,
-cache contracts or release qualification.
+full build and all release checks passed, using artifacts from that commit.
+This trial changes PR merge policy only; the build graph, executors, cache
+contracts and release qualification stay unchanged.
 
 ## Initialize the project (uv)
 
 This repo is a **uv project** (`pyproject.toml` + `uv.lock` at the root). One
-command builds the environment from the lockfile — no manual `pip install`:
+command builds the environment from the lockfile without manual `pip install`:
 
 ```
 git submodule update --init   # optional: ./references (the comparison gallery)
@@ -331,12 +330,12 @@ uv sync                       # core deps + the dev group (pytest) — everythin
 `pyproject.toml`, re-run `uv sync`; commit `pyproject.toml` **and** `uv.lock`
 (never `.venv/`).
 
-## SolidWorks is the source of truth — CadQuery is local-only
+## SolidWorks is the source of truth (CadQuery is local-only)
 
 This codebase builds its CAD **primarily with SolidWorks** via the COM API; the
 SolidWorks parts/assemblies are the only artefacts that ship. When a SolidWorks
 seat isn't available, you MAY use **CadQuery** as a head-less stand-in to
-prototype or eyeball a part's geometry — but **for local development ONLY**.
+prototype or eyeball a part's geometry, **for local development ONLY**.
 
 **No CadQuery code may be merged.** Keep stand-ins out of commits and PRs; the
 SolidWorks build script stays the single tracked source for every part. (Any
@@ -344,10 +343,10 @@ CadQuery file that lands on a branch must be removed before merge.)
 
 ## The pipeline is one doit graph
 
-`dodo.py` (repo root) drives the **whole** pipeline: build → verify → export →
-release. There is no separate orchestrator and no hand-run scripts for the happy
-path — every stage is a doit task. Run it through uv (SolidWorks already open for
-the COM tasks):
+`dodo.py` (repo root) drives the **whole** pipeline: build -> verify -> export
+-> release. There is no separate orchestrator and no hand-run scripts for the
+happy path; every stage is a doit task. Run it through uv (SolidWorks already
+open for the COM tasks):
 
 ```
 uv run python -m doit             # = `build`: everything + every gate
@@ -361,8 +360,8 @@ uv run python farm_build.py --help  # the farm CLI: run / watch / status / list 
 The SolidWorks-free `check:*` gates and the comparison/diff tooling run from this
 `.venv` with nothing else installed; the COM tasks (`part:`/`assembly:`/`drawing:`/
 `verify_soundness:`/`verify:`/`export`/`package:release`) need a
-SolidWorks seat — either open on this machine (`build.py`, always local) or on the
-build farm (`farm_build.py`, which is how a seatless machine runs them).
+SolidWorks seat, either open on this machine (`build.py`, always local) or on
+the build farm (`farm_build.py`, which is how a seatless machine runs them).
 
 `check:graph` includes the SolidWorks-free part-coverage contract
 (`cad/scripts/test_part_coverage.py`). Every non-tooling part must be reachable
@@ -381,9 +380,10 @@ The `check:recipe` source contracts also cover tooling fixtures. When a builder
 loops over fit bands, register its module-level source expression in
 `test_fit_bands.py::LOCAL_BAND_SOURCES` (`each` for tuples, `values` for mappings).
 Bands used only by indexed inspection/stack calculations belong in
-`INDEXED_FIT_BANDS`, which validates them too, not in the non-fit exemptions.
-Keep names passed to `blank_reference_geometry` literal at their authoring site
-so the offline stale-feature check can see that the builder creates them.
+`INDEXED_FIT_BANDS`, which validates them too; do not place them in the non-fit
+exemptions. Keep names passed to `blank_reference_geometry` literal at their
+authoring site so the offline stale-feature check can see that the builder
+creates them.
 
 **Every farm build goes through `farm_build.py`** (the full contract lives in
 [`DEVELOPING.md`](DEVELOPING.md#farm-builds-farm_buildpy)):
@@ -401,16 +401,16 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   not on origin, `release`, a `name=value` or empty target, a missing/invalid
   `--display-name` (nonblank, single-line, ≤160 characters; owner/session plus
   reason, e.g. `'InchPD - Add detail view to pd_transgear_stub v3'`) or a
-  `--leaf-timeout` outside 1–180 minutes. It then starts a detached supervisor
+  `--leaf-timeout` outside 1-180 minutes. It then starts a detached supervisor
   and returns once the build has passed its preflight and registered with the
   FIFO coordinator (exit 0), or with the build's own exit code if it stopped
   first. The supervisor survives the caller and every harness deadline, so no
   OMP service or `persist` is needed to launch; `watch` is the long-running part
   (run it with no timeout, or poll `status`).
 - Preflight (inside the build, before any farm side effect): doit parses the
-  targets (unknown target → exit 3); every would-be leaf in the requested closure
-  is checked against the pool's `agent/protocol.py` `leaf_admitted`; forced
-  refreshes must name cache-keyed leaves in the closure; the
+  targets (an unknown target exits 3); every would-be leaf in the requested
+  closure is checked against the pool's `agent/protocol.py` `leaf_admitted`;
+  forced refreshes must name cache-keyed leaves in the closure; the
   `check:undefined_names` Ruff scan must pass; the fleet must advertise protocol
   **7** (`farm.py agents --json`). Any refusal exits 2.
 - Forced overwrites: `--force-cache-refresh 'part:pn_pen_rod'
@@ -429,7 +429,7 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
   unknown and remote leaves may still run, never that they were cancelled; only
   `cancel` stops them, and it exits 1 (retry it) while any leaf is unaccounted for.
 
-## Task groups — the prefix tells you if SolidWorks is needed
+## Task groups (the prefix tells you if SolidWorks is needed)
 
 | group | needs SolidWorks | takes the COM seat lock | farm-dispatchable |
 |-------|:---:|:---:|:---:|
@@ -441,7 +441,7 @@ uv run python farm_build.py cancel <run-id | tag> --why "superseded by <sha>"
 | `package:manifest:<stem>` (binds declarations into `features.toml`), `package:manifest` | **no** | no | no (submitter-side) |
 | `verify:soundness` | no (aggregator) | no | — (its leaves are) |
 | `check:math`, `check:config`, `check:graph`, `check:undefined_names`, `check:nameplate`, `check:numerals`, `check:recipe`, `check:cache`, `check:partiso`, `check:inert`, `check:budget` | **no** | no (parallel) | no (runs locally) |
-| `check:verify_telemetry` | **no** | no (opt-in — NOT in build/release) | no |
+| `check:verify_telemetry` | **no** | no (opt-in; NOT in build/release) | no |
 | `check:machinist_review:<stem>` (one cached aggregate per drawing; opt-in enforcement) | **no** | no (parallel) | no (submitter-only) |
 | `prechips:<stem>` (enrolled process travelers; in `build` and `release`, NOT in `build_bare`) | **no** (latest PyPI prechips via `uv tool run`; headless Edge/Chrome prints the hobby PDF) | no (parallel; needs its own scoped `features.toml`) | no (submitter-only) |
 | `cam:<stem>` (enrolled NC programs; in `build` and `release`, NOT in `build_bare`) | **no** (needs FreeCAD 1.1+: `$HARMONIC_FREECAD` or a discovered `freecadcmd`; fails loud without it) | no (needs its own scoped `features.toml`) | no (submitter-only; no worker has FreeCAD) |
@@ -454,8 +454,9 @@ The `check:*` pytest subprocesses disable `cacheprovider` at their shared comman
 definition in `dodo.py`; these gates do not use `--lf`/`--ff`. Under parallel
 `doit -n N`, pytest's root-level `pytest-cache-files-*` atomic rename can race
 another gate's Windows collection `lstat`, even with an explicit test-file path.
-Keep this policy on the gate commands, not global pytest configuration, so local
-interactive pytest retains its cache and unrelated CAD recipes do not re-key.
+Keep this policy on the gate commands instead of global pytest configuration, so
+local interactive pytest retains its cache and unrelated CAD recipes do not
+re-key.
 
 `package:features:<stem>` exports a bundle for every part with its own drawing
 (`export_features.SUPPORTED_PARTS`: `draw_<stem>.py` beside `build_<stem>.py`,
@@ -468,24 +469,24 @@ uses `uptodate: [False]` to reach the cache probe even with existing local
 targets. Its key is the generic exporter closure, the config it reads for that
 part and the native part identity. The seat-free `package:manifest:<stem>`
 (`export_features.py <stem>`) then runs the drawing's face selectors over the
-inventory and writes `features.toml`; it is a plain doit task, not cached.
+inventory and writes `features.toml`; it is a plain uncached doit task.
 Parts whose `draw_<stem>.py` has module-level
 `_feature_requirements.requirement(...)` declarations beside its printed drawing
-requirements (`DECLARED_PARTS`, derived by import-free AST discovery, not a
-maintained part list) list features; every other part's
+requirements (`DECLARED_PARTS`, derived by import-free AST discovery instead of
+a maintained part list) list features; every other part's
 manifest has an empty `[features]` table and reads no drawing. Source-path
 construction is also static: neither operation imports draw modules during graph
 loading. Each declared manifest depends on its own **entire draw-module
 closure** and cited-module/config inputs. A draw-only edit re-runs only that
 part's manifest task, never a COM leaf; shared `_drawing_common`, layout-audit,
 `_pdf_ink` or drawing-helper edits re-run every declared manifest task.
-`Requirement` returns are registry descriptors for inspection
-or explicit consumption, not automatic print-path wiring: the rocker consumes
+`Requirement` returns are registry descriptors for inspection or explicit
+consumption and do not wire the print path automatically: the rocker consumes
 datum/rod-FCF fields and checks four imported native precisions against them.
 Feature precision requires explicit `part_metadata.precision_sources`; printed
-literals cite their actual notes or drawing function authority, not unrelated
-numeric symbols. Retained non-printed process values cite their route or native
-authority without claiming new sheet text.
+literals cite their actual notes or drawing function authority instead of
+unrelated numeric symbols. Retained non-printed process values cite their route
+or native authority without claiming new sheet text.
 `package:features` and `package:manifest` are seat-free aggregators.
 Python citations are `file.py#symbol` (no line numbers); YAML citations
 resolve scalar key paths. Missing cited symbols fail loudly. The manifest's
@@ -568,7 +569,7 @@ shop data, "no pedantism of not measured value inferred; if it is in the
 inputs they will be considered" (2026-11-10). Shop values are used as
 written, with no measured/placeholder provenance, and they are HA's own
 recorded values (the deleted inventory's, where it had one; tool diameters stay
-nominal), not prechips example values. Only exit 0 from both profiles and a printed
+nominal), never prechips example values. Only exit 0 from both profiles and a printed
 PDF passes; exit 2 from either profile is a prechips refusal (bad input or a failed
 enforced check) and leaves no traveler file nor a stamp. The task is not cache-keyed and always runs when asked
 (`uptodate: [False]`), because its generator version floats. Each plan's `[cad]` table names a neutral prechips
@@ -617,26 +618,26 @@ cutting / air-at-feed / rapid minutes, and writes
 and `manifest.json` (freecadcmd's console output stays in `freecadcmd.log`
 there). Any failed check removes every output. The task's file deps include
 the feature bundle, so a CAD change re-posts the programs; the FreeCAD
-version and the post file FreeCAD loaded are recorded, not keyed. The
-FreeCAD positive control, `test_cam_nc_freecad.py`, is in no `check:*` gate:
-run it by hand after changing the driver, the runtime or FreeCAD. The
-generated NC is never committed. Like a traveler, it is not machining
-approval: prove each program in air and check the setup against the
+version and the post file FreeCAD loaded are recorded without entering the
+cache key. The FreeCAD positive control, `test_cam_nc_freecad.py`, is in no
+`check:*` gate: run it by hand after changing the driver, the runtime or
+FreeCAD. The generated NC is never committed. Like a traveler, it is not
+machining approval: prove each program in air and check the setup against the
 traveler first.
 
-- `build` is the **one** fully-safe entry: every part + assembly + every gate.
-  (`verify.py` has no `--suite all` anymore — `build` replaced it.) It offers the
-  SAME closure under both executors: every COM task, gates included, is a
+- `build` is the **one** fully-safe entry: every part + assembly + every gate
+  (`verify.py` has no `--suite all` anymore; `build` replaced it). It has
+  the SAME closure under both executors: every COM task, gates included, is a
   cache-keyed leaf, so `farm_build.py run build` runs the whole thing without a
   local seat.
 - On the farm each leaf gets the `--leaf-timeout` budget `farm_build.py run`
-  requires (1–180 min). A cold
+  requires (1-180 min). A cold
   run (nothing in the remote cache, workers that must shallow-fetch the exact
   commit and synchronize the locked external environment, and a cold SolidWorks
-  start) needs more — the slowest measured pre-migration leaf was `part:fulcrum_keeper` at
-  61.5 min — so give a cold run a generous budget (90); the farm clamps the
-  request to 60 s–3 h. Too small a budget on a cold run costs one retry and then
-  a `platform`-style failure per slow leaf.
+  start) needs more (the slowest measured pre-migration leaf was `part:fulcrum_keeper`
+  at 61.5 min), so give a cold run a generous budget (90); the farm clamps the
+  request to 60 s to 3 h. Too small a budget on a cold run costs one retry and
+  then a `platform`-style failure per slow leaf.
 - `build_bare` = parts + assemblies only (fast, no export). In `rw` cache mode
   each rebuilt assembly still runs its in-leaf soundness battery (see "Verify
   suites"); `build_bare` schedules no standalone gate.
@@ -665,7 +666,7 @@ traveler first.
   the enrolled parts' `features.toml`, and `release` needs every bundle's, which
   `package:manifest` binds and `check:features_bound` checks on the submitter
   with no extra leaf, #3469). On success copy
-  the run's complete `out/` (`status` → `outputs`) over the owning worktree's
+  the run's complete `out/` (`status` -> `outputs`) over the owning worktree's
   `cad/out`, then run `uv run --frozen python -m doit -s gallery`,
   `uv run --frozen python -m doit -s prechips` (every enrolled traveler, from the
   restored feature bundles) and `uv run --frozen python -m doit -s release -- vNN`
@@ -724,7 +725,7 @@ If the notes update fails after publication, retry only the notes edit. Do not
 rerun the publisher, retag, rebuild or re-upload unchanged artifacts to correct
 prose.
 
-## `.farm-sources.json` — submodules the farm does not acquire
+## `.farm-sources.json`: submodules the farm does not acquire
 
 Each leaf names one committed `HEAD`. The worker initializes its own disposable
 workspace, fetches that exact SHA from the approved repository with depth one and
@@ -774,8 +775,8 @@ the normal release closure. No farm-dispatchable task's `file_dep` or action
 touches the submodule: the `REFERENCES_DIR` every build script imports is
 `cad/references` (`_paths.py`), a tracked in-repo directory of vendored
 DXF/vendor models, and `cut_release.py` only *string-matches* the `references/`
-prefix when it rewrites doc links (it reads no file there — `release` runs on
-the submitter anyway).
+prefix when it rewrites doc links (it reads no file there, and `release` runs
+on the submitter anyway).
 
 **Excluded-submodule guard covers the exported task graph.** Farm graph export
 serializes the selected `build` and `release` closures and rejects any serialized
@@ -802,13 +803,14 @@ initialize it before a release with `git submodule update --init references`.
 
 ## The COM seat lock (do not break this)
 
-One SolidWorks STA seat ⇒ COM tasks must never run concurrently. Serialization is
-enforced at **runtime** by a cross-process **file lock** (`_com_seat` in `dodo.py`,
-backed by `filelock`), NOT by fake `task_dep` edges. Every COM subprocess acquires
-the machine-global seat lock right before it drives SolidWorks and releases it after,
-so at most one COM task touches the seat at a time **even under `-n N`** — while the
-SolidWorks-free `check:*` tasks (which never take the lock) fan out in parallel. The
-lock lives under `%PROGRAMDATA%/harmonic-analyzer/com-seat.lock` (override with
+Because there is one SolidWorks STA seat, COM tasks must never run concurrently.
+Serialization is enforced at **runtime** by a cross-process **file lock**
+(`_com_seat` in `dodo.py`, backed by `filelock`), NOT by fake `task_dep` edges.
+Every COM subprocess acquires the machine-global seat lock right before it
+drives SolidWorks and releases it after, so at most one COM task touches the
+seat at a time **even under `-n N`**, while the SolidWorks-free `check:*` tasks
+(which never take the lock) fan out in parallel. The lock lives under
+`%PROGRAMDATA%/harmonic-analyzer/com-seat.lock` (override with
 `HARMONIC_COM_LOCK`) and, being machine-global, also serializes COM **across
 worktrees and concurrent `doit` invocations** on the seat.
 
@@ -816,15 +818,15 @@ The task graph now carries only **real** dependency edges (an assembly's `file_d
 on its parts, `verify`/`export`/`package:release` on the built `.SLDASM` identities,
 `release` on `export`+`gallery`+`package:release`+`verify:*`+`check:*`),
 so the DAG reads true and a COM failure
-no longer skips *unrelated* downstream COM tasks. (History: this replaced the old
-`task_dep` **spine** — `_COM_TAIL`/`_spine_dep`/`_assert_spine_complete`, a
-topological linearization of every COM task — which made the DAG lie and coupled
-ordering to serialization. See `memory/com-seat-lock.md`.) The one COM-to-COM
-`task_dep` left is the `verify:soundness` aggregator over its own
+no longer skips *unrelated* downstream COM tasks. (History: this replaced the
+old `task_dep` **spine** (`_COM_TAIL`/`_spine_dep`/`_assert_spine_complete`, a
+topological linearization of every COM task), which distorted the DAG and
+coupled ordering to serialization. See `memory/com-seat-lock.md`.) The one
+COM-to-COM `task_dep` left is the `verify:soundness` aggregator over its own
 `verify_soundness:<stem>` leaves: it drives no SolidWorks itself, and that edge is
 what puts the leaves inside the graph the farm packages.
 
-**Invariant:** there is exactly ONE way to run SolidWorks from a task —
+**Invariant:** run SolidWorks from a task only through
 `_cached_com_action(label, cmd, file_deps, outputs, log_stem, stamp=None)`. It
 probes the remote cache, dispatches a farm leaf when the executor is `farm`, and
 otherwise takes `_com_seat(...)`, re-probes under the lock, runs `_exec_com` and
@@ -846,27 +848,28 @@ COM work and mandatory publication-loser adoption hold the seat. Adoption reuses
 the release-once/reprobe path and fails if the canonical archive cannot be restored.
 
 **Serializes but does NOT isolate:** SolidWorks keys open documents by *filename* and
-carries session-global state, so the lock is a safety belt — not a green light for
-genuinely-independent concurrent builds on one machine. Still: never hand-launch two
-SolidWorks build scripts at once. Corollary — **the lock holder owns the session**:
-whoever acquires the seat is right to, and must, discard every open document and
-start from an empty session (`_session.run_build` does exactly that at connect and
-fails if any `cad/out` document survives). Work left open across a lock release was
-never protected: save or discard before releasing, and never expect a document to
-be there when you get the seat back. A read-only probe that opens a drawing also
-loads its parts read-only by the same filename a sibling's part build wants — the
-fresh start is what makes that harmless. **And the holder leaves the seat EMPTY:**
-`run_build`'s teardown closes every `cad/out` document too, because a resident
-document (a part after its own build, the hidden models behind a closed drawing)
-share-locks its file past the COM session, and the NEXT task's remote-cache restore
-runs *outside* the seat, before any connect-time discard — the extract fails with
-`PermissionError`, and "build locally" would mint a fresh `.execution` token no
-other seat can reproduce, silently forking every dependent's cache key (2026-09-17,
-farm worker 4). A build that dies before its teardown (crash, kill) is covered on
+carries session-global state, so the lock is a safety belt and does not enable
+genuinely independent concurrent builds on one machine. Still, never hand-launch
+two SolidWorks build scripts at once. Corollary: **the lock holder owns the
+session**. Whoever acquires the seat is right to, and must, discard every open
+document and start from an empty session (`_session.run_build` does exactly
+that at connect and fails if any `cad/out` document survives). Work left open
+across a lock release was never protected: save or discard before releasing,
+and never expect a document to be there when you get the seat back. A read-only
+probe that opens a drawing also loads its parts read-only by the same filename
+a sibling's part build wants, and the fresh start makes that harmless. **And
+the holder leaves the seat EMPTY:** `run_build`'s teardown closes every
+`cad/out` document too, because a resident document (a part after its own
+build, the hidden models behind a closed drawing) share-locks its file past the
+COM session, and the NEXT task's remote-cache restore runs *outside* the seat,
+before any connect-time discard: the extract fails with `PermissionError`, and
+"build locally" would mint a fresh `.execution` token no other seat can
+reproduce, silently forking every dependent's cache key (2026-09-17, farm
+worker 4). A build that dies before its teardown (crash, kill) is covered on
 the restore side: `_artifact_cache.restore` raises `RestoreLocked` instead of
 falling through, and the seat-holding action runs `release_seat_documents.py`
-(an empty `run_build` session — the discard IS the work) and re-probes; still
-locked after that is fatal.
+(an empty `run_build` session whose only work is the discard) and re-probes;
+still locked after that is fatal.
 
 Release packaging records each cleanup operation before calling COM, including
 the close iteration, document title, and best-effort path and open-document count.
@@ -880,48 +883,49 @@ identifies which close failed; it is not a retry or a claim that cleanup succeed
 
 **Empty of directories, too.** SolidWorks moves its own *process current directory*
 to follow the documents it opens, so after a build that saved into `cad/out/sldprt`
-the seat's `cwd` **is** that directory — and Windows refuses to remove a directory
+the seat's `cwd` **is** that directory, and Windows refuses to remove a directory
 that is any process's `cwd`. Closing documents does not release it (the `cwd`
 belongs to the process, not to a document), so `run_build`'s teardown and
 `package_native._release_seat` both park it with
 `_seat_forensics.release_seat_working_directory`. The park directory is *checked*, never
 assumed: `tempfile.gettempdir()` reads `TMPDIR`/`TEMP`/`TMP` and falls back to the
-process `cwd` — which under the farm helper is the workspace being torn down — so
+process `cwd` (which under the farm helper is the workspace being torn down), so
 `_seat_park_directory` rejects any candidate inside this checkout or inside
 `FARM_WORK_ROOT` and falls through to `%SystemRoot%\Temp`, then the drive root.
 Off the farm this is invisible: the
 checkout outlives the seat. On a farm worker the checkout is a disposable source
 root the agent removes between leaves and evicts to bound the disk, so a seat
-parked in one fails an *unrelated* leaf's cleanup with `WinError 32` — the
+parked in one fails an *unrelated* leaf's cleanup with `WinError 32`; the
 release's first farm `export` leaf died three times that way (2026-09-18,
-swmaker000006, seat parked in an hours-old `drawing:*` root). Parked at teardown,
-not at connect (the seat drifts back in on the next open/save), and
-unconditionally rather than only out of *this* checkout: a worker holds several
-source roots, and the one pinning a seat is often a sibling whose own leaf died
-before its teardown — re-pointing always is what heals that.
+swmaker000006, seat parked in an hours-old `drawing:*` root). Park the working
+directory at teardown instead of at connect (the seat drifts back in on the
+next open/save), and do it unconditionally instead of only out of *this*
+checkout: a worker holds several source roots, and the one pinning a seat is
+often a sibling whose own leaf died before teardown, so re-pointing every time
+heals it.
 
 Tradeoff (documented, accepted): under a cold `-n N` full build, workers that grab a
 COM task block on the seat, so the `check:*` gates can be starved toward the end of
-the run (they still run N-wide once COM drains) — a few tens of seconds on a ~25 min
-cold build; the incremental/cache-hit common case keeps restores parallel.
+the run (they still run N-wide once COM drains), costing a few tens of seconds on
+a ~25 min cold build; the incremental/cache-hit common case keeps restores parallel.
 
-## COM watchdog — crash + wedge detection
+## COM watchdog (crash and wedge detection)
 
 Every COM subprocess runs a daemon watchdog thread (`_watchdog.py`;
 `_session.run_build` starts it right before `sw.connect` and stops it after
 `sw.disconnect`) so a dead SolidWorks can never hold the seat forever. Four
 signals, three fatal, one log-only:
 
-- **Crash — fatal, exit 86.** A NEW `sldexitapp.exe` process (SolidWorks' own
+- **Crash (fatal, exit 86).** A NEW `sldexitapp.exe` process (SolidWorks' own
   crash-report handler; owner of the `#32770` dialog titled "SOLIDWORKS Design" /
   "…has encountered a problem… Generating crash report") means SLDWORKS.exe
   crashed. Do NOT wait on the Windows event log: sldexitapp intercepts WER, so
   the `AppCrash_sldworks.exe` entry lands only once the report completes
-  (observed stuck 8.5 h+) — process appearance is the earliest reliable event.
+  (observed stuck 8.5 h+); process appearance is the earliest reliable event.
   A pid already alive when the watchdog starts is a stale dialog from an earlier
   crash and is ignored (warned once), so a healthy new SolidWorks can build next
   to a lingering dialog.
-- **Modal dialog — fatal, exit 88.** A visible `#32770` message box titled
+- **Modal dialog (fatal, exit 88).** A visible `#32770` message box titled
   "SOLIDWORKS Design", owned by `sldworks.exe`, whose owner window (the main
   frame) is disabled. No COM call completes until a human clicks, and the box
   that started this (2026-09-02, mid top-assembly build: "Your system is
@@ -930,22 +934,22 @@ signals, three fatal, one log-only:
   never clicks Yes: it aborts once the box has survived two consecutive polls
   (a transient box only warns), and `dodo._exec_com` treats 88 like a crash
   (force-recover + retry). The message text rides the abort's `dialog_text`.
-- **Op timeout — fatal, exit 87.** No telemetry activity — span boundary or log
-  record (`_telemetry.last_activity()`, poked by every span/log) — for
+- **Op timeout (fatal, exit 87).** No telemetry activity (span boundary or log
+  record via `_telemetry.last_activity()`, poked by every span/log) for
   `HARMONIC_COM_OP_TIMEOUT` seconds (default 900). Calibrated from ~3 weeks of
   `traces.jsonl`: the longest single healthy COM op on record is ~230 s
-  (`verify.rebuild`), so 15 min is ~4× headroom — while whole COM tasks
+  (`verify.rebuild`), so 15 min is ~4× headroom, while whole COM tasks
   legitimately run ~27 min (measured as pre-migration `assembly:summing`), which is why the timeout keys
   on per-op activity, never on process lifetime. Any task-level watchdog must
   use ≥ 40 min.
-- **Hung window — log-only, never fatal.** A SLDWORKS.exe top-level window
+- **Hung window (log-only, never fatal).** A SLDWORKS.exe top-level window
   failing `IsHungAppWindow` gets a throttled `!!` warn (once per 5 min):
   SolidWorks legitimately stops pumping messages while resolving complex
-  geometry, so "not Responding" alone is too noisy to kill on — but the warn
+  geometry, so "not Responding" alone is too noisy to kill on, while the warn
   makes a wedge visible in the log timeline before the op timeout fires.
 
-A fatal signal logs `xx`, flushes telemetry, and hard-exits (`os._exit`) — the
-main thread is blocked inside the dead COM call, so only a process exit frees
+A fatal signal logs `xx`, flushes telemetry, and hard-exits (`os._exit`), because
+the main thread is blocked inside the dead COM call and only a process exit frees
 it. The doit parent then fails the task, and since the seat lock is held by the
 PARENT's `_com_seat`, the machine-global seat releases cleanly. Kill switch:
 `HARMONIC_COM_WATCHDOG=0`. On a local build, recovery after exit 86/87/88/89
@@ -968,30 +972,30 @@ local builds never do), the watchdog writes
 from `_abort` for 86/87/88 and a `deadline` 89, from `SeatNotReady` for the
 gate's raised 89. Best-effort (never raises, never waits behind the
 telemetry flush) and atomic (sibling + rename). `start()` deletes it first, so
-the file describes the leaf's LAST COM session: an 89 the farm re-ran past is
+the file describes the leaf's last COM session: an 89 the farm re-ran past is
 not a verdict on a later recipe failure. The pool reads it only after a failed
 build, reports the leaf `platform_unavailable` (retryable) and restarts that
 seat pid before the next COM leaf. `_watchdog.py` is in
 `RECIPE_SKIP_MODULES`, so this re-keys no recipe. Pinned by `test_watchdog.py`.
 
-**Seat startup gate — exit 89.** A seat launched seconds before a leaf can
+**Seat startup gate (exit 89).** A seat launched seconds before a leaf can
 answer `GetCustomInfoValue` with `''` for every property of the first part it
 opens (2026-09-28 `drawing:crank_hub`, seat uptime 20 s; 2026-09-17
 `drawing:pinion_handle`; both drew clean on a warm seat). So `run_build`'s
 connect path (`_seat_forensics.await_seat_startup`, inside `seat.identity`,
 before the first document operation) reads `ISldWorks.StartupProcessCompleted`
-and holds the seat while it says False or rejects the call as busy —
-whatever the seat's age or origin, which only ride the `sw.startup_wait` span
-(`uptime_s`, `seat_origin`, `waited_s`, `reads`, `outcome` ∈
-`already_ready`/`ready_after_wait`/`timeout`/`unsupported`/`unreadable`) —
+and holds the seat while it says False or rejects the call as busy, regardless
+of seat age or origin (those only ride the `sw.startup_wait` span with
+`uptime_s`, `seat_origin`, `waited_s`, `reads`, `outcome` ∈
+`already_ready`/`ready_after_wait`/`timeout`/`unsupported`/`unreadable`),
 bounded at 60 s. `timeout` raises `_watchdog.SeatNotReady` (a `SystemExit`,
 so `run_build`'s `except Exception` cannot turn it into exit 1); a read that
 never returns is cut off by `_watchdog.deadline` at 65 s (log, flush,
 `os._exit(89)`; the flush is best-effort, the exit is not, and a gate that
 returns as the deadline fires never proceeds: whichever claims it first
 decides, and a gate that lost exits 89 itself if the timer's flush stalls
-past 10 s). Either way the process exits 89 — `_telemetry.build_session`
-names the exit and flushes on a `SystemExit` — which `_exec_com` recovers and
+past 10 s). Either way the process exits 89 (`_telemetry.build_session`
+names the exit and flushes on a `SystemExit`), which `_exec_com` recovers and
 retries like a crash; on a farm leaf (`HARMONIC_SW_AUTOSTART=0`, the keeper
 owns the seat) it instead re-runs once on the untouched seat. Once a seat has
 said False or busy, only True or the bound ends the hold: a later unreadable
@@ -1004,7 +1008,7 @@ wait short. The seat line reports `startup=`/`startup_completed=`/
 Pinned by `test_seat_startup_gate.py` (`check:recipe`) and the startup tests
 in `test_failure_forensics.py`.
 
-**Memory preflight — restart before the warning, not after.** SolidWorks'
+**Memory preflight (restart before the warning).** SolidWorks'
 commit charge grows across a day of builds (66 GB after ~10 h on the 127 GB
 seat, 2026-09-02) until it pops that low-memory modal itself. So every COM call
 site runs `_sw_preflight` under the seat lock, right after the once-per-worker
@@ -1017,22 +1021,22 @@ anyway. Pinned by `test_dodo_recipe.py` (`check:recipe`).
 **Every watchdog action is traceable post-hoc.** All watchdog records carry the
 `watchdog_signal` attribute, so `logs.jsonl` yields the full story with one
 filter (`rg watchdog_signal … | jq …`): one "COM watchdog armed" info per COM
-session (timeout/poll/baseline pids — its absence means the session ran
+session (timeout/poll/baseline pids; its absence means the session ran
 unprotected), throttled hung-window warns with `hung_s`/`idle_s`, a "responsive
 again" info closing each hung episode, and on a fatal an error carrying
 `reason`/`idle_s`/`last_op`/`exit_code`. Fatals ALSO emit a `watchdog.abort`
 ERROR span (same attrs) so `traces.jsonl` shows the abort even though the
 watchdog thread has no ambient span context. `last_op` is
-`_telemetry.last_activity_op()` — the heartbeat remembers *what* last poked it
+`_telemetry.last_activity_op()`, which remembers *what* last poked the heartbeat
 (`span-start <name>` / `span-end <name>` / `log <head>`), so an idle-timeout
-abort names the COM operation it was wedged inside, no scrollback needed.
+abort names the wedged COM operation without needing scrollback.
 
-## Incremental rebuilds — refresh vs full
+## Incremental rebuilds (refresh vs full)
 
 doit hashes script + config **content** (immune to git/worktree mtime churn) and
-propagates a part → assembly DAG. When only a part changed, the dependent
-assembly is *refreshed* — reopen + per-config `ForceRebuild3` + health/DOF/
-interference gates + in-place `Save3` (seconds) — instead of a from-scratch
+propagates a part-to-assembly DAG. When only a part changed, the dependent
+assembly is *refreshed* (reopen + per-config `ForceRebuild3` + health/DOF/
+interference gates + in-place `Save3`, taking seconds) instead of a from-scratch
 re-insert/re-mate (~500 s). It escalates to a *full* rebuild (+ any post-assembly
 hooks) when the assembly script / a shared CAD helper in its recipe closure / a hook changed, or the target is
 missing. Force a full rebuild of one assembly by deleting its `.SLDASM` target,
@@ -1055,39 +1059,39 @@ re-export facade. Diagnostic scripts use `diagnostics/_script_paths.py` only to
 bootstrap the scripts path; it exports no CAD helpers.
 
 **Fail loud.** A refresh that hits a dangling mate, free DOF, or interference
-exits non-zero and leaves the `.SLDASM` untouched — never a stale artefact.
+exits non-zero and leaves the `.SLDASM` untouched so no stale artefact is written.
 A refresh whose mass-properties fingerprint is IDENTICAL to the last gated
 save (and that auto-repaired nothing) skips the three health/DOF/interference
-gates — they would re-prove what that save already proved (measured 274 s of
-a 780 s no-op top-assembly refresh) — while `verify:soundness` independently
+gates because they would re-prove what that save already proved (measured 274 s of
+a 780 s no-op top-assembly refresh), while `verify:soundness` independently
 re-proves every saved assembly (in `rw` mode usually inside this same leaf; see
 "Verify suites").
 
-**Idempotent — artefact bytes don't drive rebuilds.** Saving an assembly makes
-SolidWorks rewrite volatile save metadata into every nested `.SLDPRT`/`.SLDASM`
-(the parent-md5 cascade), so a part's *bytes* legitimately churn after its `part:`
-task — and after a lower assembly — recorded them. To stop that churn from
-re-refreshing every dependent on each build, `ContentChecker._digest` keys a
-`.SLDPRT`/`.SLDASM` on its **producing task's build-input recipe** (script + helper
-closure + config it reads, folded transitively through referenced artefacts), not
-its output bytes — see `_stable_artefact_digest` in `dodo.py`. A real
-script/config/referenced-part change still flips the digest; pure save-churn does
-not, so a no-change `doit build` is now a true no-op (no phantom refreshes). It is
-one chokepoint, so doit staleness and the remote cache key (also `_digest`) stay
-in lockstep — and
-the cache now hits cross-machine despite per-build PID/save churn. (The recipe digest
-is built from **repo-relative** path tags via `_rel_tag`, so it is identical across
-checkout roots — an absolute tag would shift every assembly's key per seat and
-silently kill cross-machine hits.) *Migration:* this shifts every assembly's cache
-key and each artefact dep's stored digest once; the build self-heals over one run
-(one rebuild re-stamps the ledger), or run `doit reset-dep` to migrate the `.doit.db`
-in place without a rebuild.
+**Idempotent rebuilds (artefact bytes do not drive rebuilds).** Saving an
+assembly makes SolidWorks rewrite volatile save metadata into every nested
+`.SLDPRT`/`.SLDASM` (the parent-md5 cascade), so a part's *bytes* legitimately
+churn after its `part:` task (and after a lower assembly) recorded them. To
+stop that churn from re-refreshing every dependent on each build,
+`ContentChecker._digest` keys a `.SLDPRT`/`.SLDASM` on its **producing task's
+build-input recipe** (script + helper closure + config it reads, folded
+transitively through referenced artefacts) instead of its output bytes (see
+`_stable_artefact_digest` in `dodo.py`). A real script/config/referenced-part
+change still flips the digest; pure save-churn does not, so a no-change
+`doit build` is now a true no-op (no phantom refreshes). It is one chokepoint,
+so doit staleness and the remote cache key (also `_digest`) stay in lockstep,
+and the cache hits cross-machine despite per-build PID/save churn. (The recipe
+digest is built from **repo-relative** path tags via `_rel_tag`, so it is
+identical across checkout roots; an absolute tag would shift every assembly's
+key per seat and silently kill cross-machine hits.) *Migration:* this shifts
+every assembly's cache key and each artefact dep's stored digest once; the
+build self-heals over one run (one rebuild re-stamps the ledger), or run
+`doit reset-dep` to migrate the `.doit.db` in place without a rebuild.
 
 > [!NOTE]
 > **Recipe digest and CAD identity are separate signals.** The recipe-derived
 > `.SLDPRT`/`.SLDASM` digest stays byte-churn-immune for idempotent doit freshness,
 > while each built/restored artefact also gets an exact SHA-256 execution token.
-> Assemblies depend on their immediate children’s tokens: a same-recipe from-scratch
+> Assemblies depend on their immediate children's tokens: a same-recipe from-scratch
 > rebuild (new PIDs) therefore refreshes dependents, and an assembly cache entry only
 > hits against the exact child identities/rebuild stamps it was saved with. Assembly
 > tokens propagate this through subassemblies to the top. Pure parent-save metadata
@@ -1098,12 +1102,11 @@ in place without a rebuild.
 The cross-machine extension of the above: COM tasks are keyed by their
 `file_dep` content hash and their outputs are pulled from / published to a shared
 **Azure Blob** cache (over 443) instead of rebuilt on the SolidWorks seat.
-Default role is `rw` — a clean checkout on an authorized seat pulls and publishes
-with **zero setup**. Set/override a seat's role with `HARMONIC_REMOTE_CACHE_MODE`
-or a gitignored `.harmonic-remote-cache-mode` file at the repo root
-(`off`/`ro`/`rw`). Full
-details — roles, auth, salt-busting, provisioning, caveats — in
-[`DEVELOPING.md`](DEVELOPING.md).
+Default role is `rw`, so a clean checkout on an authorized seat pulls and
+publishes with **zero setup**. Set/override a seat's role with
+`HARMONIC_REMOTE_CACHE_MODE` or a gitignored `.harmonic-remote-cache-mode` file
+at the repo root (`off`/`ro`/`rw`). Full details (roles, auth, salt-busting,
+provisioning, caveats) are in [`DEVELOPING.md`](DEVELOPING.md).
 
 **Canonical publication (epoch 4, #1428).** Ordinary writes are create-only:
 the first complete archive wins. A failed upload with a canonical entry returns
@@ -1128,45 +1131,45 @@ iterating a set of str, nor by a component enumeration's own order
 raises on a component without a name. See DEVELOPING.md "Deterministic COM
 request order".
 
-**Per-seat part order — two cold builders split the work, not duplicate it.**
+**Per-seat part order (cold builders split work).**
 Parts have no inter-part deps, so the order in which their tasks are offered to the
 scheduler is free. Two seats cold-building in the *same* order march in lock-step,
-each MISS the shared cache on the same next part and build it in parallel (N seats ⇒
+each MISS the shared cache on the same next part and build it in parallel (N seats do
 N× the COM work). So `task_part` YIELDS the parts in a **per-seat permutation**
 (`_seat_part_order` in `dodo.py`) and `build` lists them the same way: seat A climbs
 one way, seat B another, so by the time the slower seat reaches a part the faster one
-has usually published it (a HIT) — the fleet builds each part ~once. With the spine
+has usually published it (a HIT), and the fleet builds each part ~once. With the spine
 gone this is a best-effort **scheduling hint**: correctness comes from the COM seat
 lock plus a **re-probe of the cache after the seat is acquired** (`_cached_part_action`
 / `build_or_refresh` restore again under the lock, in case a peer published while we
-waited), so an imperfectly-honored order costs a little cache-split efficiency, never
+waited), so an imperfectly honored order costs a little cache-split efficiency, never
 a duplicated or skipped build. The seed is the **hostname** (via `hashlib`, *not* the
 PYTHONHASHSEED-salted builtin `hash()`, so it is identical across the parent and every
 `-n` worker). `HARMONIC_BUILD_ORDER_SEED` overrides it. Order never feeds a cache key
-or digest — it is purely scheduling, so permuting is always safe.
+or digest; it is purely scheduling, so permuting is always safe.
 
 **Debugging a miss.** A cache key is `sha256(epoch + salt + Σ(relpath, digest))`,
 so a key that shifts unexpectedly is usually one dep digest moving. Three tools
 make that visible without scrollback archaeology (all best-effort, never able to
 fail a build):
 
-- **`doit cache_status`** — per part/assembly: HIT/MISS (a backend presence probe,
-  no download) + key + the per-dep digests, so *any miss is explainable in one
-  command*. Positional args after `--`: label substrings to filter
+- **`doit cache_status`:** per part/assembly, prints HIT/MISS (a backend presence
+  probe, no download) + key + the per-dep digests, so *any miss is explainable
+  in one command*. Positional args after `--`: label substrings to filter
   (`doit cache_status -- dt_cone_gear`), `miss` (only misses), `all` (dump dep digests
   for every task, not just misses). A `DRIFT(...)` flag marks a task whose current
   key differs from the last key this seat published.
-- **`HARMONIC_CACHE_DEBUG=1`** — during a real build, logs every `(digest, relpath)`
+- **`HARMONIC_CACHE_DEBUG=1`:** during a real build, logs every `(digest, relpath)`
   feeding each key plus the final key, tagged by task.
-- **`cad/out/reports/cache.jsonl`** — append-only event log (key + event:
+- **`cad/out/reports/cache.jsonl`:** append-only event log (key + event:
   `store`/`restore_hit`/`restore_miss`/`restore_hit_drift`/…), so post-hoc debugging
-  reads a file. On a HIT under a key this seat never published — the
-  store-skip-on-hit drift that bit v0.9.0 — `restore` emits a `WARN` and a
+  reads a file. On a HIT under a key this seat never published (the
+  store-skip-on-hit drift that bit v0.9.0), `restore` emits a `WARN` and a
   `restore_hit_drift` event. A process that *structurally cannot* publish (a
   farm submitter, which dispatches every leaf and never reaches
   `store`; a `ro` seat) hits foreign keys as its normal path, so there the same
   event is recorded with `drift_expected: true` + a `drift_reason` and logged at
-  debug — the `WARN` keeps meaning "a publishing seat drifted".
+  debug; `WARN` keeps meaning "a publishing seat drifted".
 
 **Reasoned, per-leaf refresh.** To deliberately replace an unchanged leaf's cached
 result, use `build.py --force-cache-refresh part:pn_pen_rod
@@ -1175,20 +1178,21 @@ The same flags work on `farm_build.py run`.
 The label option is repeatable and accepts comma-separated exact task names.
 Only remote-cache-keyed leaves in the selected dependency closure qualify; ordinary
 stamped `check:*` tasks, aggregators, `prechips` and `gallery` do not. New cached
-actions declare this contract with `@_cache.keyed_action`, not a task-name prefix.
+actions declare this contract with `@_cache.keyed_action` instead of a task-name prefix.
 With `-s`/`--single`, only explicitly selected leaves qualify; doit omits their
 dependencies, so a dependency-only label cannot be refreshed.
 Refresh requires `rw`, bypasses doit freshness and every pre-build restore,
 including the under-seat re-probe, and fails unless publication returns `stored`.
-Forced assembly refreshes rerun the full recipe and hooks, not a reload of the
-previous local assembly, even when its recipe sidecar is unchanged.
+Forced assembly refreshes rerun the full recipe and hooks instead of reloading
+the previous local assembly, even when its recipe sidecar is unchanged.
 The farm submitter still restores the newly published bytes after success.
 Refresh is the sole explicit same-key replacement: the first refresh probe captures
 the ETag (or absence) **before work/seat wait**, and publication compares against
 that unchanged snapshot. A conflict or upload failure is fatal.
 Concurrent consumers may fail strict `cache_missing`; never accept a different key.
 Each new process/redispatch snapshots independently before work. An overlapping
-stale/zombie attempt whose precondition changed fails CAS loudly, not last-writer-wins.
+stale/zombie attempt whose precondition changed fails CAS loudly instead of using
+last-writer-wins.
 Refresh is invocation-scoped; nothing persists in source or changes the salt. The submitter
 and the matching worker leaf receive `HARMONIC_CACHE_REFRESH` JSON containing
 `labels` and `reason`; never hand-edit that carrier to evade wrapper validation.
@@ -1205,7 +1209,7 @@ leaf), the review/exception/necessity/sheet-server
 code and its pinned local-import closure, the selected kind's reviewer template
 and shared reviewer/judge severity contract, shared judge instructions/schemas,
 and the integer `major_version` in `cad/docs/drawing-guidelines.md`'s YAML
-frontmatter, not the file's bytes (dodo writes it to a sidecar under
+frontmatter instead of the file's bytes (dodo writes it to a sidecar under
 `cad/out/.machinist-review/`, which both the key and doit read; owner ruling
 2026-11-17). Bump it when a guidelines edit should change review verdicts.
 Any other edit re-keys nothing: cached verdicts are reused unchanged, and only
@@ -1238,9 +1242,9 @@ The opt-in `review_sweep` task (DEVELOPING.md, "Machinist-review sweep")
 reviews older sheets again without replacing a verdict or failing; it is never
 part of `build` or `release`.
 For Claude this key describes the hashed SDK-first/API-pool, OMP-fallback routing
-policy, not a transport preselected from mutable quota state. The canonical
+policy instead of a transport preselected from mutable quota state. The canonical
 cached report preserves each attempt's actual transport and routes; adopters
-retain that provenance rather than claiming SDK and OMP are identical harnesses.
+retain that provenance and do not claim SDK and OMP are identical harnesses.
 
 ## File-granular recipe helpers
 
@@ -1248,7 +1252,7 @@ retain that provenance rather than claiming SDK and OMP are identical harnesses.
 moving an import into a function does not narrow a recipe's cache key. Keep
 unrelated recipe data and save machinery in separate, statically imported files.
 
-Each imported file enters the key as its **syntax tree**, not its bytes
+Each imported file enters the key as its **syntax tree** instead of its bytes
 (`_buildgraph.syntax_digest`): comments, docstrings, blank lines and layout
 re-key nothing, and any change to the program re-keys every leaf that imports
 the file. A module that names `__doc__` keeps its docstrings. Never read a
@@ -1286,18 +1290,18 @@ Drawings and assemblies do not import the part-side machinery.
 Vendor dimensions belong in pure per-SKU helpers imported by both the recipe and
 the spec, never in a family table or recipe module imported by unrelated specs.
 Shared parameterized geometry belongs in its own helper (for example
-`_shoulder_screw_geometry`), not in another SKU's decorated recipe module.
-Assemblies and drawings read dimensions from specs or these pure providers, not
+`_shoulder_screw_geometry`), never in another SKU's decorated recipe module.
+Assemblies and drawings read dimensions from specs or these pure providers, never
 from part builders. `pd_feed_rack_spec` owns the rack section and receiving
 contract; `_platen_rack_receiving` supplies its source receiving controls without
 importing the feed-law and loaded-geometry checks in `paper_drive_geom`.
 `_paper_drive_placement` owns the pivot, stud, knob-axis and rack placements;
 `_recording_geometry` owns the paper and pen anchors. Pen-side consumers read the
-wheel rim/wire interface from `_mg_wheel_rim_geometry`, not the wheel's solvers.
+wheel rim/wire interface from `_mg_wheel_rim_geometry`, never the wheel's solvers.
 `_cone_gear_geometry` and `_cone_gear_readback` share cone calculations and saved
 topology checks without importing cone-part derivation.
 `_column_clamp_interface` owns the shared bar depth and column-clamp seating
-depths; bar and latch consumers import it directly, not the clamp's bore/ear
+depths; bar and latch consumers import it directly, never the clamp's bore/ear
 geometry. The support-bar builder still reads `sh_column_clamp_fit` for its
 physically mating clamp-screw clearance budget.
 The transgear arm and pivot spacer read the pivot screw's catalogue shoulder
@@ -1307,11 +1311,11 @@ owns the arm/plate dowel-hole limits (both reamed through), proud set and mouth
 breaks; `pd_vn_transgear_arm_plate_locating_pin_spec` retains purchased-pin data
 and the stock-to-interface fit and insertion calculations, and the arm spec
 asserts the front punch-out air (`LOCATOR_PUNCH_AIR_MIN_MM`). Mating geometry
-imports the narrow providers directly, not either full hardware spec.
+imports the narrow providers directly, never either full hardware spec.
 `_rocker_interface` owns the shared rocker profile dimensions and rod-pin
 coordinates. Rod specs, rocker builders and geometry consumers import it
 directly; manufacturing limits and fit checks stay in the rocker and rod specs.
-Feature citations for these shared dimensions name `_rocker_interface`, not the
+Feature citations for these shared dimensions name `_rocker_interface`, never the
 full rocker-arm spec or a builder.
 `_sprocket_seat_geometry` owns the shared ANSI #25 plate/chain envelope and
 shaft-seat/drive-pin interface used by the crank hub, both shafts and their
@@ -1349,7 +1353,7 @@ or `1/16`), they rebind a name the spec/explode spec defines, or a drawing-only
 
 ## Fine-grained config deps
 
-Each part/assembly depends on ONLY the `cad/config` files it actually reads,
+Each part/assembly depends on ONLY the `cad/config` files it reads,
 derived by static analysis of its `_config.<accessor>` calls (`config_files_of`
 in `_buildgraph.py`); `dodo.py` honors it as the file_dep + assembly-recipe set.
 The config is split per-subsystem (`cad/config/machine/<subsystem>.yaml` +
@@ -1357,22 +1361,22 @@ The config is split per-subsystem (`cad/config/machine/<subsystem>.yaml` +
 `_defaults.yaml`), and per-fit-group (`cad/config/tolerances/<group>.yaml` +
 `_base.yaml` for units/general classes); `_config._doc` re-aggregates them
 transparently, so accessors/verify/provenance are unchanged. Literal
-`_config.fit("<group>", ...)` reads depend only on that group's file, not the
-general classes; dynamic group reads depend on the whole tolerance family.
+`_config.fit("<group>", ...)` reads depend only on that group's file and ignore
+the general classes; dynamic group reads depend on the whole tolerance family.
 Net: editing one part's registry row rebuilds only that part; a
 `machine channels.active_count` edit (in `machine/channels.yaml`) skips the gear
 parts (they read `machine/gear_train.yaml`); the narrative `dimensions.yaml`
-(read by no part) rebuilds nothing. It is
-CONSERVATIVE — any `_config` use the analyzer can't classify falls back to the
-whole config — so it can only over-rebuild, never skip a real change. Don't add a
-new `_config` accessor without mapping it in `_buildgraph` (`check:graph`'s
-coverage test fails loud otherwise).
+(read by no part) rebuilds nothing. It is CONSERVATIVE (any `_config` use the
+analyzer can't classify falls back to the whole config), so it can only
+over-rebuild and never skip a real change. Don't add a new `_config` accessor
+without mapping it in `_buildgraph` (`check:graph`'s coverage test fails loud
+otherwise).
 
 Fit helpers are file-granular too: `_fit_deviations.py` owns numerical bands
 and validation; `_fit_ream_slide.py`, `_fit_shaft_h.py`, and `_fit_ream_h7.py`
 own the individual fit classes. Geometry imports numerical helpers, and a
 fit-class edit reaches only consumers that import that class. Drawing tolerances
-come from the model/spec, not separate text renderers.
+come from the model/spec instead of separate text renderers.
 
 **Shop TOML files.** `cad/config/shop-equipment/*.toml` and
 `cad/process/shop/*.toml` are in no COM leaf's cache key, so no part, assembly or
@@ -1385,12 +1389,12 @@ soundness, feature or export closure
 (`test_shop_file_readers_stay_outside_every_com_leaf`). A read by path from any
 other module is not caught: add the file to that leaf's deps.
 
-**Per-assembly contracts — `cad/config/assemblies/<dashed-stem>.yaml`.** Data
+**Per-assembly contracts (`cad/config/assemblies/<dashed-stem>.yaml`).** Data
 that belongs to ONE assembly (its learned `flip_invert` seeds and its free-DOF
 contract: `free_dof`/`free_dof_per_active_channel`, `required_free_stems`,
 `allowed_free_stems`; and `carries_chain`, which hands the soundness
 interference gate the chain's wheel mounts) lives in its own file, read through
-`_assembly_contract.py` — never as a stem-keyed table in `_assembly.py` (on every
+`_assembly_contract.py`, never as a stem-keyed table in `_assembly.py` (on every
 assembly's recipe: one drive-train seed there used to re-key all eight
 assemblies and every gate behind them) or `verify.py` (on every soundness
 gate's). Any closure reaching `_assembly_contract`
@@ -1399,15 +1403,15 @@ file for an assembly task and, for a drawing task, to the contracts its closure
 names as `assembly_contract("<literal stem>")` (`_buildgraph.assembly_contract_reads`;
 a runtime stem keeps the family), and `_soundness_file_deps` adds the gate's own file.
 Each `build_<stem>_assembly.build()` opens with
-`activate_assembly_contract(ASM_NAME)` — the file its seeds come from is the file
-its recipe depends on. A signature two assemblies both query goes in BOTH files
-(the reverted #193 split was disjoint). `_seed_flip` records every signature it
-queries, and the save chokepoint's `audit_flip_seeds` logs them and warns on
-entries no mate queried. `check:recipe` (`test_assembly_contract.py`) pins all of
-this. The accessor is deliberately not in `_config.py`: editing that re-keys
-every part.
+`activate_assembly_contract(ASM_NAME)` so the file its seeds come from is the
+file its recipe depends on. A signature two assemblies both query goes in BOTH
+files (the reverted #193 split was disjoint). `_seed_flip` records every
+signature it queries, and the save chokepoint's `audit_flip_seeds` logs them and
+warns on entries no mate queried. `check:recipe` (`test_assembly_contract.py`)
+pins all of this. The accessor is deliberately not in `_config.py`: editing that
+re-keys every part.
 
-**Per-assembly allowed-interference tables — `cad/scripts/_<stem>_interference.py`.**
+**Per-assembly allowed-interference tables (`cad/scripts/_<stem>_interference.py`).**
 Each assembly's intended-fit pairs and maximum overlap volumes live in its own
 module exporting `ALLOWED_PAIRS` (`_buildgraph.interference_module(stem)` /
 `interference_contract_file(stem)` name it), importing only the specs its own
@@ -1461,8 +1465,8 @@ enforces it, and derives its scope from that one constant:
    pick that selected nothing) and `package_native._release_seat`.
    The pinned failure captures never return, but a caller can catch their
    exceptions and continue: `draw_rocker_arm` retries a missed pivot-bore pick. Therefore
-   `capture_pick_miss` preserves the pick's `RuntimeError` and logs WARN, not a
-   terminal-failure verdict. The one exception is `capture_com_failure(...)`
+   `capture_pick_miss` preserves the pick's `RuntimeError` and logs WARN instead
+   of a terminal-failure verdict. The one exception is `capture_com_failure(...)`
    as a bare statement: it always raises. A new call site fails loud with
    file:line.
 3. **No COM write before a save.** The module calls no mutator verb
@@ -1477,7 +1481,7 @@ enforces it, and derives its scope from that one constant:
 4. **Pinned reads.** The module reads tracked code only as attributes from a
    pinned list (`_com._read_member`, `_com._early_bound`, …,
    `_sketch_closure._sketch_state`). Tracked helpers are accessed through module
-   attributes rather than from-imports, keeping the importing helper modules
+   attributes instead of from-imports, keeping the importing helper modules
    cycle-safe.
 
 **What must stay tracked.** A verdict a build raises on stays tracked, because
@@ -1485,8 +1489,8 @@ identical inputs must give an identical verdict. The sketch-closure census and
 `record_sketch_closure`/`log_profile_geometry` live in the tracked
 `_sketch_closure.py` for that reason. So does anything that writes into the
 model before it is saved, such as `_build_id`'s `Generator` property. The
-startup gate's exit 89 is not such a verdict: it judges the seat, not the
-model, fires before any document opens, and leaves no artefact — the same
+startup gate's exit 89 is not such a verdict: it judges the seat instead of the
+model, fires before any document opens, and leaves no artefact, for the same
 reason `_watchdog`'s aborts are inert.
 
 If you need a new inert entry point, add it to the gate's `CALL_SITES` only if
@@ -1507,15 +1511,15 @@ diagnosis or a verdict on seat health.
 open the model (wrapped as `verify:*`). Old names static/isolation/motion/truth,
 the `all` aggregate, and the separate `subsystems` suite are gone.
 
-Both COM suites are **cache-keyed farm leaves**, not local-only gates. `soundness`
-is split one leaf per assembly (`verify_soundness:<stem>`, stamping
+Both COM suites are **cache-keyed farm leaves** instead of local-only gates.
+`soundness` is split one leaf per assembly (`verify_soundness:<stem>`, stamping
 `cad/out/reports/verify-soundness-<dashed>.ok`), so a change to one assembly
 re-proves only that model and a gate a peer or worker already proved RESTORES
 instead of reopening anything; the public `verify:soundness` task is a
 SolidWorks-free aggregator over those child stamps (it keeps the CLI and the
 release edge). `verify:kinematics` is one leaf. A gate's stamp IS its cached
-artefact — identical inputs imply an identical verdict — which is what lets a
-machine with no seat run the full gate set through `farm_build.py`.
+artefact (identical inputs imply an identical verdict), which lets a machine
+with no seat run the full gate set through `farm_build.py`.
 
 **The assembly leaf proves its own soundness.** Every `assembly:<stem>` leaf that
 builds or refreshes on a seat (FULL or PARTS, including a no-op refresh
@@ -1532,94 +1536,95 @@ and fails the build); or the cache mode cannot publish (`ro`/off locally).
 `soundness` opens EVERY built (sub)assembly standalone and runs the shared health
 battery on each: **one shared re-solve** (`verify.rebuild`) after open, then DOF /
 over-constrained / model-healthy-deep / interference reading that resolved model
-(the three gates that each used to `ForceRebuild3` now share one — `resolve=False`;
-model-healthy gets the shared rebuild's result). **gear-ratios** runs on the two
-gear-carrying assemblies (it was demoted to a release preflight when it cost ~80 s;
-the MateGroup read now costs ~6.5 s, so the preflight task is gone). Two former
-members left the every-build battery: **channel-independence** (the retired
-`subsystems` suite's one unique gate) is FOLDED IN — soundness already opens
-`ch-channel`, so it runs there; and **component-count is REMOVED** (every failure it
-ever raised was a stale band or a gate bug, never a real regression — `_COMPONENT_BAND`
-stays as reference data). The **DOF gate splits by whether the assembly has
-freed operational DOF** (see "Default-free DOF" below): an assembly with freed
-DOF (drive-train + channel + magnifier + paper-drive + summing + pen) is
-checked by the **free-DOF set gate** (`assert_free_dof_necessity`) — at least
-the expected number of top-level components read under-constrained, each freed
-DOF's own family among them (necessity), AND, where the assembly's allowed
-coupled-family list is pinned (`allowed_free_stems` in its
-`cad/config/assemblies/<stem>.yaml`), no component
-OUTSIDE that list reads under-constrained (the exact-set direction — an
+(the three gates that each used to `ForceRebuild3` now share one via
+`resolve=False`, and model-healthy gets the shared rebuild's result).
+**gear-ratios** runs on the two gear-carrying assemblies (it was demoted to a
+release preflight when it cost ~80 s; the MateGroup read now costs ~6.5 s, so
+the preflight task is gone). Two former members left the every-build battery:
+**channel-independence** (the retired `subsystems` suite's one unique gate) is
+FOLDED IN (soundness already opens `ch-channel`, so it runs there); and
+**component-count is REMOVED** (every failure it ever raised was a stale band or
+a gate bug, never a real regression; `_COMPONENT_BAND` stays as reference data).
+The **DOF gate splits by whether the assembly has freed operational DOF** (see
+"Default-free DOF" below): an assembly with freed DOF (drive-train + channel +
+magnifier + paper-drive + summing + pen) is checked by the **free-DOF set gate**
+(`assert_free_dof_necessity`): at least the expected number of top-level
+components read under-constrained, each freed DOF's own family among them
+(necessity), AND, where the assembly's allowed coupled-family list is pinned
+(`allowed_free_stems` in its `cad/config/assemblies/<stem>.yaml`), no component
+OUTSIDE that list reads under-constrained (the exact-set direction: an
 unintended freedom, e.g. a dropped mate on a structural part, fails soundness
 loud). Every assembly with nothing freed gets the strict 0-DOF check,
 unchanged. All NON-DOF gates always run on the as-built model. gear-ratios
 runs on `dt-drive-train` (crank + channel meshes) and `pd-paper-drive` (15T:150T
 feed mesh), the only assemblies carrying rotational gear mates (~6.5 s each).
-(History: `subsystems` used to re-open all 8 and repeat the whole battery — ~95%
-duplicate COM work — then was trimmed to only `channel`-independence, and is now
-folded into soundness entirely; see `memory/release-perf-incremental.md` and
+(History: `subsystems` used to re-open all 8 and repeat the whole battery, about
+95% duplicate COM work, then was trimmed to only `channel`-independence, and is
+now folded into soundness entirely; see `memory/release-perf-incremental.md` and
 `memory/checks-perf-value-audit.md`.)
 
 ## Default-free DOF (operational kinematics)
 
-The default build saves a **working kinematic model**, NOT a frozen one: the
-predetermined operational DOF are left FREE. That is drive-train's **crank spin**
+The default build saves a **working kinematic model** with the predetermined
+operational DOF left FREE instead of frozen. That is drive-train's **crank spin**
 (drag the crank in the saved `.SLDASM` and the whole geared train turns),
-**cone-platform swing** (the p1 disengage: the plate — carrying the cone set AND
-the crank rig on the merged column — swings on its pivot screw), **pinion engage
-swing** (PR8: the strap+pinion rigid group swings on the torque shaft — the p2
+**cone-platform swing** (the p1 disengage: the plate, carrying the cone set AND
+the crank rig on the merged column, swings on its pivot screw), **pinion engage
+swing** (PR8: the strap+pinion rigid group swings on the torque shaft, the p2
 setup motion, formerly park-driven at the engaged pose) **and lift-rod/cam spin**
 (PR8: the eccentric-cam engage path; 4 DOF total for drive-train), plus channel's
-**3 DOF per active channel** (rocker swing +
-connecting-rod follow + amplitude-bar slide; 2026-07-07 the **channel lever is
-COUPLED**, not separately freed: the J5 foot-on-arc mate — the amplitude bar's
-foot axis held at its as-solved radius from the rocker's arc-centre axis
-`Axis3@rocker` — closes the rocker → bar → lever chain, so dragging the rocker
-articulates the whole channel and the lever reads under-constrained WITH it;
-the old J4 hard spin pin is gone), plus magnifier's **lever
-knife-rock + lever-wire swing/spin** (3 DOF, 2026-07-04: the lever pivots about
-the summing bar's knife-edge ridge — engineerguy video 2/4+4/4, ~6 mm tip arc —
-carrying the clamp/vertical-rod/fixture group AND the magnifying-bracket
-(2026-07-07: the bracket AFFIXES the rod to the rocking summing bar, so it is
-lock-mated to the lever, not grounded — its collar carries the rod concentric
-at every rock angle); the lever-wire ball-joints at the fixture hook and rides
-the hub drum at its 0.25 stand-off tangency; and the **WIRE-1 yoke mate** — the
-wheel's `WireYokePoint` held coincident to the lever-wire's `YokePlane`, the
-linearized inextensible-wire constraint — turns the magnifying wheel with it;
-the wheel is COUPLED, not separately freed), plus summing's **lever knife-edge
+**3 DOF per active channel** (rocker swing + connecting-rod follow +
+amplitude-bar slide; 2026-07-07 the **channel lever is COUPLED** instead of
+separately freed: the J5 foot-on-arc mate, holding the amplitude bar's foot axis
+at its as-solved radius from the rocker's arc-centre axis `Axis3@rocker`, closes
+the rocker -> bar -> lever chain, so dragging the rocker articulates the whole
+channel and the lever reads under-constrained WITH it; the old J4 hard spin pin
+is gone), plus magnifier's **lever knife-rock + lever-wire swing/spin** (3 DOF,
+2026-07-04: the lever pivots about the summing bar's knife-edge ridge,
+engineerguy video 2/4+4/4, ~6 mm tip arc, carrying the clamp/vertical-rod/
+fixture group AND the magnifying-bracket (2026-07-07: the bracket AFFIXES the
+rod to the rocking summing bar, so it is lock-mated to the lever instead of
+grounded, and its collar carries the rod concentric at every rock angle); the
+lever-wire ball-joints at the fixture hook and rides the hub drum at its 0.25
+stand-off tangency; and the **WIRE-1 yoke mate**, holding the wheel's
+`WireYokePoint` coincident to the lever-wire's `YokePlane` as the linearized
+inextensible-wire constraint, turns the magnifying wheel with it, so the wheel
+is COUPLED instead of separately freed), plus summing's **lever knife-edge
 rock** (1 DOF, 2026-07-07: the summing lever rocks live on the knife-mount
 ridge, the lock-mated boss-hook riding it), plus pen's **carriage travel**
 (1 DOF, 2026-07-07: the rod + lock-mated marker/pen-wire slide vertically in
-the v-block; the shipped model carries NO F5 pen-driver equation —
+the v-block; the shipped model carries NO F5 pen-driver equation;
 `verify:kinematics` authors the travel drive transiently from the DOF manifest
 (`DRIVE_pen_travel`), installs the chained-Fourier equation on it, sweeps
 `CrankDeg`, and discards unsaved), plus paper-drive's **crank spin**
 (1 DOF, 2026-07-05: the crank-end T12 sprocket spins free; a native **Belt/Chain
 feature** (`adapter.insert_belt_chain`, EngageBelt) couples it to the knob T24 at
 the 12:24 chain ratio, and a **rack-pinion mate** feeds the platen off the knob
-axis at the NET through-train travel `NET_RACK_TRAVEL_PER_KNOB_REV` — knob T24 and
-knob are COUPLED, the platen feed is COUPLED, not separately freed). paper-drive's
-engaged path is a documented KINEMATIC coupling at the faithful ch30 rest geometry:
-the intermediate transgear (fine-pinion → 96T disc) keeps its 13.1 mm rest gap and
-the coupling spans it — the single latch arm cannot serve both the 66.05 rest and
-51.0 engaged centre distances (DIMENSIONS.md Appendix C #8's open kinematic riddle),
-so the engage is coupled, not geometrically meshed.
+axis at the NET through-train travel `NET_RACK_TRAVEL_PER_KNOB_REV`; knob T24
+and knob are COUPLED, and the platen feed is COUPLED instead of separately
+freed). paper-drive's engaged path is a documented KINEMATIC coupling at the
+faithful ch30 rest geometry: the intermediate transgear (fine-pinion to 96T
+disc) keeps its 13.1 mm rest gap and the coupling spans it; the single latch arm
+cannot serve both the 66.05 rest and 51.0 engaged centre distances
+(DIMENSIONS.md Appendix C #8's open kinematic riddle), so the engage is coupled
+instead of geometrically meshed.
 
 The mechanism is the **kinematic DOF manifest**. A freed DOF gets NO driver
-mate at all — every part is inserted on its exact Python-solved transform and
+mate at all: every part is inserted on its exact Python-solved transform and
 the real contact mates hold it, so the saved pose is deterministic without
 full definition. The build only RECORDS each freed DOF's drive spec
-(`free_dof_key=…` on the `*_driver` helpers → `_assembly` records
+(`free_dof_key=…` on the `*_driver` helpers, which `_assembly` records as
 `entities`/scalars/rest value/mate side) into a sidecar `.<stem>.dof.json`
 beside the `.SLDASM` (a cached assembly output, so it rides the remote cache).
 `verify:kinematics` authors those specs
 TRANSIENTLY (`_assembly_postbuild.author_dof_drives`, mates named
-`DRIVE_<key>`) to pin or sweep a DOF on a reopened model, then discard the
-model **without saving** — the shipped `.SLDASM` stays the free kinematic
+`DRIVE_<key>`) to pin or sweep a DOF on a reopened model, then discards the
+model **without saving**, so the shipped `.SLDASM` stays the free kinematic
 model.
 
-(History: this replaced the two-sided "park driver" machinery — deferred
+(History: this replaced the two-sided "park driver" machinery (deferred
 `PARK_*` mates, a `locked` build mode in `build_lock.yaml`, and a release
-0-DOF closure proof (`assert_park_closure`). Killed 2026-07-09: placement
+0-DOF closure proof, `assert_park_closure`). Killed 2026-07-09: placement
 already made the build deterministic, the closure re-proved what insertion
 fixed, and the replay path was a recurring bug source. See
 `memory/default-free-dof-park-drivers.md`.)
@@ -1627,114 +1632,116 @@ fixed, and the replay path was a recurring bug source. See
 There is **no scalar DOF API** in SolidWorks COM. `soundness` proves the free
 set from both directions with one status walk (`assert_free_dof_necessity`):
 ≥ N components under-constrained with each freed DOF's family present
-(necessity), and — where the contract's `allowed_free_stems` pins the assembly's
-coupled families — no component outside that list under-constrained (exact
-set).
+(necessity), and, where the contract's `allowed_free_stems` pins the assembly's
+coupled families, no component outside that list under-constrained (exact set).
 
 ## Stamps & incrementality
 
 Gates produce no CAD artefact, so each writes a stamp under `cad/out/reports/`
-(`verify-*.ok` / `check-*.ok`) as its doit target — re-runs only when a `file_dep`
-changes. `cad/out/` is gitignored.
+(`verify-*.ok` / `check-*.ok`) as its doit target, re-running only when a
+`file_dep` changes. `cad/out/` is gitignored.
 
-## Observability — OpenTelemetry (do not `print`)
+## Observability: OpenTelemetry (do not `print`)
 
-The pipeline is instrumented with **OpenTelemetry**, not `print()`. `cad/scripts/
-_telemetry.py` is the spine; it **configures itself on first use** (the first log,
-span or `inject_env`; importing it only registers its exit flush) with console logging +
-tracing, zero env, no collector, and is wrapped by `_check`, so the ~170
-scripts that `from _check import log, check` are instrumented unchanged.
+The pipeline is instrumented with **OpenTelemetry** instead of `print()`.
+`cad/scripts/_telemetry.py` is the spine; it **configures itself on first use**
+(the first log, span or `inject_env`; importing it only registers its exit
+flush) with console logging + tracing, zero env, no collector, and is wrapped by
+`_check`, so the ~170 scripts that `from _check import log, check` are
+instrumented unchanged.
 
-- **Log, don't print.** Use the severity helpers — `_telemetry.debug` (`..`),
+- **Log, don't print.** Use the severity helpers: `_telemetry.debug` (`..`),
   `.info` (`--`), `.success` (the old `  OK  `), `.warn` (`!!`), `.error` (`xx`).
   Each prints the historical glyph line to **stderr** *and* emits a correlated
   OTel log record at the matching `SeverityNumber`. `_check.log`/`check` are thin
-  aliases (`log`→`debug`, a passing `check`→`success`). New code must not add bare
-  `print()` for status — reserve `print` for machine-readable stdout a caller pipes.
-- **Log vs event — a moment IN a span is a span event.** A fact that belongs to a
-  span's timeline (a cache hit/miss, a mate flip-recovery, a transient drive
-  authored) is recorded with `_telemetry.event("name", **attrs)` — an OTel
-  **span event** on the current span — not (only) a standalone log record. It shows
-  *when within the span* it happened and carries structured attrs, and is a no-op
-  when no span is recording (so a caller never guards). Keep a `warn`/`error` LOG
-  for anything a human scanning the console must see. A routine cache miss is a
-  `debug` log plus a `cache.miss` event, so warning-level builds stay concise while
-  the trace still shows it right before the build it triggered. Use a plain log for
-  narration that isn't tied to one
+  aliases (`log` -> `debug`, a passing `check` -> `success`). New code must not
+  add bare `print()` for status; reserve `print` for machine-readable stdout a
+  caller pipes.
+- **Log vs event (a moment IN a span is a span event).** A fact that belongs to
+  a span's timeline (a cache hit/miss, a mate flip-recovery, a transient drive
+  authored) is recorded with `_telemetry.event("name", **attrs)` (an OTel
+  **span event** on the current span) instead of only a standalone log record.
+  It shows *when within the span* it happened and carries structured attrs, and
+  is a no-op when no span is recording (so a caller never guards). Keep a
+  `warn`/`error` LOG for anything a human scanning the console must see. A
+  routine cache miss is a `debug` log plus a `cache.miss` event, so
+  warning-level builds stay concise while the trace still shows it right before
+  the build it triggered. Use a plain log for narration that isn't tied to one
   span's lifetime.
-- **Spans, no gaps.** Wrap work in `with _telemetry.span("name", **attrs):` — it
-  sets status OK on clean exit and, on an exception, records it + sets ERROR before
-  re-raising, so a failure is never a silent hole. The build is a TREE of operation
-  spans, not a monolith: the per-step focused helpers (`define_circle`,
-  `extrude_at_offset`, `volume_check`, `save_part_and_images`, …) carry an
-  `@_telemetry.traced("sketch.circle", label_param="label")` decorator, so each
-  becomes a child span automatically. `verify.Report.gate` opens one per gate.
-  **Any new COM-touching entry point must open a span** (mirrors the COM-spine
-  invariant): an unparented operation is a gap. Add `@traced` to a new operation
-  helper rather than leaving it inside the parent span unsegmented.
-- **Right granularity — segment the slow, don't span the trivial.** Two failure
-  modes, both regressions: (1) a long gate that is ONE opaque span — the bulk of
-  its wall-clock hidden in an unspanned region (the `no-over-constrained`,
+- **Spans, no gaps.** Wrap work in `with _telemetry.span("name", **attrs):`,
+  which sets status OK on clean exit and, on an exception, records it + sets
+  ERROR before re-raising, so a failure is never a silent hole. The build is a
+  TREE of operation spans instead of a monolith: the per-step focused helpers
+  (`define_circle`, `extrude_at_offset`, `volume_check`, `save_part_and_images`,
+  …) carry an `@_telemetry.traced("sketch.circle", label_param="label")`
+  decorator, so each becomes a child span automatically. `verify.Report.gate`
+  opens one per gate. **Any new COM-touching entry point must open a span**
+  (mirrors the COM-spine invariant): an unparented operation is a gap. Add
+  `@traced` to a new operation helper instead of leaving it inside the parent
+  span unsegmented.
+- **Right granularity (segment the slow, don't span the trivial).** Two failure
+  modes, both regressions: (1) a long gate that is ONE opaque span, with the
+  bulk of its wall-clock hidden in an unspanned region (the `no-over-constrained`,
   `gear-ratios`, `component-count` gates were each a single 80-90 s black box).
   Split the expensive COM sub-steps into named child spans (`over.rebuild` /
   `over.scan`, `gear.read_links`, `count.read`, `verify.open`), exactly as
   `gate.dof`/`gate.health` already do. (2) a tight loop that opens a span PER
-  item — `dof.check` per component, `health.whats_wrong` per target — flooding the
-  trace with hundreds of near-instant "OK" leaves (335 + 343 in one soundness
-  pass) that drown the signal. Do NOT span per item: keep ONE span around the loop
-  and record the aggregate (counts) as attributes; per-item lines stay `debug`
-  logs, and offenders are named in the raised error the gate span records. (The
-  retired park-closure gate was the canonical positive example: its per-driver
-  suppress/re-engage cycling split into `park.*` phase child spans instead of
-  one multi-minute black box — apply the same segmentation to any future
-  multi-phase COM gate.)
-- **Descriptive span names, not generic ones.** A waterfall of 40 identical
+  item (`dof.check` per component, `health.whats_wrong` per target), flooding
+  the trace with hundreds of near-instant "OK" leaves (335 + 343 in one
+  soundness pass) that drown the signal. Do NOT span per item: keep ONE span
+  around the loop and record the aggregate (counts) as attributes; per-item
+  lines stay `debug` logs, and offenders are named in the raised error the gate
+  span records. (The retired park-closure gate was the canonical positive
+  example: its per-driver suppress/re-engage cycling split into `park.*` phase
+  child spans instead of one multi-minute black box; apply the same segmentation
+  to any future multi-phase COM gate.)
+- **Descriptive span names.** A waterfall of 40 identical
   `mate distance` rows is unreadable. The single mate chokepoint (`_assembly._mate`)
   names its span for the caller's descriptive `label` (`mate top@crank_pin <-> …`),
   keeping the mate `kind` as an attribute. Prefer a name that says WHICH thing over
   one that says only the operation TYPE.
 - **The build body is one `<kind>.build` phase span.** `dodo._exec` opens a span
-  NAMED for the doit task (`task part:dt_cone_gear`, `task assembly:dt_drive_train`) — the
-  build subprocess CONTINUES it via the injected `TRACEPARENT`. Inside the
+  NAMED for the doit task (`task part:dt_cone_gear`, `task assembly:dt_drive_train`),
+  and the build subprocess CONTINUES it via the injected `TRACEPARENT`. Inside the
   subprocess `run_build` opens ONE inner `part.build` / `assembly.build` phase span
   around the `build()` body (a sibling of `sw.connect` / `sw.disconnect`), so the
   ~40 mates + gates read as children of `assembly.build drive-train` instead of a
-  flat run under the task span. This is a PHASE, not the removed `build.<target>`
-  ROOT layer that mirrored the task span 1:1 — connect/teardown stay OUTSIDE it.
+  flat run under the task span. This is a PHASE instead of the removed `build.<target>`
+  ROOT layer that mirrored the task span 1:1; connect/teardown stay OUTSIDE it.
   `build_session` still *continues* the injected doit task span (no second root)
   and opens a local `build.<target>` root only when a build script runs standalone.
   Non-build entries (`verify.py`, `export_models.py`, the `diagnostics/` probes) get
-  no phase wrapper (`kind is None`) — their gates already self-group.
+  no phase wrapper (`kind is None`), because their gates already self-group.
 - **Resource = pipeline stage.** The OTel resource `service.name` (the Aspire
-  "resource" column) is set PER PROCESS to its stage — `part-build` /
-  `assembly-build` / `verify-<suite>` / `check-<gate>` / `export` / `release` —
+  "resource" column) is set PER PROCESS to its stage (`part-build` /
+  `assembly-build` / `verify-<suite>` / `check-<gate>` / `export` / `release`)
   under the shared `service.namespace = harmonic-analyzer`, so a trace groups by
   subsystem instead of every span reading one umbrella name. `dodo._exec` injects
   `OTEL_SERVICE_NAME` (the standard OTel var, from `_stage_name`) into each
   subprocess env, so the child is labelled the moment it imports `_telemetry`; a
-  standalone script self-labels via `_telemetry.set_service(...)` (fallback-only —
+  standalone script self-labels via `_telemetry.set_service(...)` (fallback-only:
   it never clobbers an inherited label; `force=True` overrides). The resource is
   fixed at provider creation, so a relabel just routes the process's later spans
   and logs to the provider for the new resource (`_provider_for_service`); the OTel
   global provider pair is installed once and never replaced. Add a new stage to
-  `_stage_name` when a new task family
-  appears. The doit PARENT's `task <label>` span uses `_stage_name` too (via
-  `service=` on `_telemetry.span`), so a task and the subprocess it spawns share one
-  resource — `task part:dt_cone_gear` reads `part-build`, `task assembly:pn_pen` reads
-  `assembly-build`, a drawing reads `drawing-export` — instead of the task reading
-  the umbrella name while its own children read the stage. `harmonic-analyzer` is
-  now a namespace and a fallback for an unmapped label, not a span label.
+  `_stage_name` when a new task family appears. The doit PARENT's `task <label>`
+  span uses `_stage_name` too (via `service=` on `_telemetry.span`), so a task
+  and the subprocess it spawns share one resource (`task part:dt_cone_gear` reads
+  `part-build`, `task assembly:pn_pen` reads `assembly-build`, a drawing reads
+  `drawing-export`) instead of the task reading the umbrella name while its own
+  children read the stage. `harmonic-analyzer` is now a namespace and a fallback
+  for an unmapped label, never a span label.
     - **`build-infra` owns the seat + cache spans.** Queueing for the COM seat and
       pulling/publishing artefacts belong to no pipeline stage, so `com.seat.wait`,
       `cache.probe` and `cache.store` are attributed to a `build-infra` resource
-      (`_telemetry.BUILD_INFRA_SERVICE`) — NOT to the stage their task belongs to —
+      (`_telemetry.BUILD_INFRA_SERVICE`), never to the stage their task belongs to,
       so the resource column answers "how much of this build was queue and transfer,
       not work?" in one filter. Together with the stage-labelled `task` span above,
       every span now names either the stage doing the work or the infrastructure
       serving it. A resource is fixed per
       provider, so this is a SECOND `TracerProvider` in the same process
       (`_provider_for_service`); every provider emits through ONE shared
-      processor set — one console stream, one `traces.jsonl`, one OTLP exporter.
+      processor set: one console stream, one `traces.jsonl`, one OTLP exporter.
       Pass `service=` to
       `_telemetry.span` to put a span there; it changes only the resource, never the
       parent/child shape. (No provider has an exit hook: `shutdown()` closes the
@@ -1766,27 +1773,27 @@ scripts that `from _check import log, check` are instrumented unchanged.
       thread (`_cache.prewarm`, root span `cache.prewarm`), so its first
       `cache.probe` reuses the imported SDK, token and TLS connection; the probe
       waits at most 3 s for it, and a failed prewarm is never memoized.
-- **A COM task is a CHAIN of top-level spans, one per phase — never one span that
-  swallows the lot.** A cached part/assembly/drawing task emits, all as siblings:
-  `cache.probe <label>` (the remote-cache restore attempt — on a HIT this IS the
+- **A COM task is a CHAIN of top-level spans, one per phase (never one span that
+  swallows the lot).** A cached part/assembly/drawing task emits, all as siblings:
+  `cache.probe <label>` (the remote-cache restore attempt; on a HIT this IS the
   task, an Azure download, so the task never vanishes from the trace),
   `com.seat.wait <label>` (blocking on the COM seat), `cache.reprobe <label>` (the
-  under-seat re-probe — a peer may have published while we queued, and on a hit that
+  under-seat re-probe: a peer may have published while we queued, and on a hit that
   is another full download, so it is never inside the work span), `task <label>` (the
   work, starting once the seat is HELD) and `cache.store <label>` (the publish, whose
-  `cache` attribute carries the outcome `_cache.store` returns —
-  `stored`/`lost`/`skip`/`empty`/`error`/`off` — since a swallowed upload failure must not
+  `cache` attribute carries the outcome `_cache.store` returns:
+  `stored`/`lost`/`skip`/`empty`/`error`/`off`, since a swallowed upload failure must not
   look like a successful publish). Each
   phase is then timed for what it is: the `task` span can no longer absorb queueing
   or network transfer, so "how long does this part take to build?" is finally
-  answerable from `traces.jsonl` — which is what the watchdog calibration and every
+  answerable from `traces.jsonl`, which is what the watchdog calibration and every
   perf audit read. Without the split, the same part read 40 s on an idle seat and
   20 min behind a cold assembly build.
     - `_com_seat` opens the wait span and hands the caller the seconds blocked; the
       `task` span carries them as `seat_wait_s` (`_tag_seat_wait`), so the queue is
-      answerable from the task span alone. On release — the `task` span having
-      already closed — the seat's TOTAL elapsed time goes to a **log** record with
-      `wait_s`/`held_s`/`elapsed_s` fields, not a span event.
+      answerable from the task span alone. On release (the `task` span having
+      already closed), the seat's TOTAL elapsed time goes to a **log** record with
+      `wait_s`/`held_s`/`elapsed_s` fields instead of a span event.
     - **Do not nest these.** Putting the wait inside the task span is what this
       replaced, and so is the interim fix that moved the task span's start forward
       to elide the wait: mutating a live span's start is not a spec'd operation
@@ -1799,9 +1806,9 @@ scripts that `from _check import log, check` are instrumented unchanged.
 - **Cache decisions stay on the phase spans.** A HIT/MISS/STORE is a `cache.*` **span
   event** + a `cache` attribute on the phase span that made the decision (`hit`/`miss`
   on `cache.probe`, `hit-after-wait`/`miss` on `task`), so a miss and the build it
-  triggered are backtraceable from the signals, not just the console. A routine
-  miss is `debug`; soft errors and *actionable* drift stay `warn` (`!!`) — drift a
-  non-publishing process (farm submitter, `ro` seat) cannot avoid is `debug` with
+  triggered are backtraceable from the signals instead of only the console. A routine
+  miss is `debug`; soft errors and *actionable* drift stay `warn` (`!!`), while drift
+  a non-publishing process (farm submitter, `ro` seat) cannot avoid is `debug` with
   `drift_expected` on its event. Every outcome is still appended to `cache.jsonl`.
   (`_artifact_cache.py`.)
 - **Cross-process trace continuity.** `dodo._exec` (the span-less core `_run` and
@@ -1810,17 +1817,17 @@ scripts that `from _check import log, check` are instrumented unchanged.
   script's `build_session` extracts it, so the doit task and the process it
   spawns are **one** end-to-end trace. Preserve `env=_telemetry.inject_env()` on any
   new subprocess launch.
-- **The process boundary itself is billed, not dark.** Between a task span starting
-  and the child's first span (`sw.connect`) sat ~2–5 s of nothing: process creation,
+- **The process boundary itself is billed.** Between a task span starting and
+  the child's first span (`sw.connect`) sat ~2-5 s of nothing: process creation,
   interpreter boot, and the import graph (`solidworks_mcp` + the shared helpers ≈ 0.75 s idle,
   more under `-n` contention). `inject_env` now also stamps `HARMONIC_SPAWN_NS` with
   the launch instant, and the child's `build_session`/`run_pipeline_span` calls
   `_telemetry.record_process_startup()` once, drawing `proc.startup` with children
-  `proc.launch` (spawn → `_telemetry` import) and `proc.import` (→ first span). The
-  spans are back-dated with OTel's creation-time `start_time`, which is exactly its
-  documented use ("SHOULD only be set when span creation time has already passed") —
-  no live span is mutated. A process nobody stamped (standalone run) or a stale
-  inherited stamp (>1 h) records nothing.
+  `proc.launch` (spawn to `_telemetry` import) and `proc.import` (import to first
+  span). The spans are back-dated with OTel's creation-time `start_time`, which is
+  exactly its documented use ("SHOULD only be set when span creation time has
+  already passed"), so no live span is mutated. A process nobody stamped
+  (standalone run) or a stale inherited stamp (>1 h) records nothing.
 - **Adapter calls are spans without touching a recipe.** 42.9 h of `part.build`'s
   79.4 h (30 days to 2026-09-27) sat in no child span, and log-gap attribution put
   ~9 h of it on a build script's direct `adapter.<feature>(...)` calls
@@ -1830,9 +1837,9 @@ scripts that `from _check import log, check` are instrumented unchanged.
   each document/feature/reference-geometry method in
   `_telemetry.ADAPTER_TRACED_METHODS` runs in an `adapter.<method>` span with its
   leading name/path as `arg` (never `label`: `label` at depth 0 is the farm's leaf
-  key). Per-entity sketch calls stay out of the list — that would be the per-item
-  flood above. A returned `AdapterResult` failure is an `adapter.status` +
-  `error.message` attribute, not an ERROR span (callers probe with failures). The
+  key). Per-entity sketch calls stay out of the list, because that would cause the
+  per-item flood above. A returned `AdapterResult` failure is an `adapter.status` +
+  `error.message` attribute instead of an ERROR span (callers probe with failures). The
   wrapper lives in recipe-inert `_telemetry`, so extending the list re-keys no
   leaf; a span in the vendored adapter would re-key every leaf importing it.
 - **A log record names its caller, and a failed span names its cause.** App
@@ -1861,12 +1868,12 @@ scripts that `from _check import log, check` are instrumented unchanged.
   unavailable explicit local collectors, and exporter-initialization failures
   disable that signal and emit a warning through the configured console/file
   logging spine. Second, OTLP export is **batched** (`BatchSpanProcessor` /
-  `BatchLogRecordProcessor`), never on the calling thread—a build subprocess holds
-  the COM seat for its whole life. Console + `.jsonl` stay on Simple processors
-  (live console; capture that cannot lose a record to a queue). The batch trade is
-  safe only because `shutdown()` flushes both providers on both exit paths
-  (`run_build`'s tail and the watchdog before `os._exit`). Timeout environment
-  values use the standard integer-millisecond unit. Signal-specific
+  `BatchLogRecordProcessor`), never on the calling thread, because a build
+  subprocess holds the COM seat for its whole life. Console + `.jsonl` stay on
+  Simple processors (live console; capture that cannot lose a record to a queue).
+  The batch trade is safe only because `shutdown()` flushes both providers on
+  both exit paths (`run_build`'s tail and the watchdog before `os._exit`). Timeout
+  environment values use the standard integer-millisecond unit. Signal-specific
   `OTEL_EXPORTER_OTLP_TRACES_TIMEOUT` / `OTEL_EXPORTER_OTLP_LOGS_TIMEOUT` override
   global `OTEL_EXPORTER_OTLP_TIMEOUT`. Empty values fall through; malformed,
   non-positive, or oversized values warn and fall through. If neither setting
@@ -1882,19 +1889,19 @@ scripts that `from _check import log, check` are instrumented unchanged.
   (`traces.jsonl` / `logs.jsonl`, gitignored), or under `HARMONIC_TELEMETRY_DIR`
   when that is set and non-empty. Pass `configure(console=False)` to
   suppress the console channels without touching capture.
-- **Debug from the capture, not scrollback.** Each line of those two files is one
+- **Debug from the capture instead of scrollback.** Each line of those two files is one
   OTel record: `traces.jsonl` spans carry `name`, start/end, `status`, the task
   `attributes` (label, cmd) and a `resource` whose `service.name` is the pipeline
   stage; `logs.jsonl` records carry `severity_text`/`body` plus the correlated
-  trace/span ids. When diagnosing a failed, slow, or mysteriously-rebuilt task,
+  trace/span ids. When diagnosing a failed, slow, or mysteriously rebuilt task,
   query these with `rg`/`jq` (filter by span name, ERROR status, stage, or a
-  trace id lifted from a log line) — and pair them with the per-task console logs
-  teed under `cad/out/logs/` — rather than scraping the doit console output.
+  trace id lifted from a log line), paired with the per-task console logs teed
+  under `cad/out/logs/`, instead of scraping the doit console output.
 - Safety net: `cad/scripts/test_telemetry.py` (SolidWorks-free, `check:telemetry`)
-  asserts the severity split, no-gap span status, log↔trace correlation, and
+  asserts the severity split, no-gap span status, log-trace correlation, and
   cross-process propagation. Run it after editing `_telemetry.py`.
   `cad/scripts/test_verify_telemetry.py` (`check:verify_telemetry`) pins the verify-
-  gate span SHAPE — it drives the REAL gates through a mock SolidWorks whose COM
+  gate span SHAPE: it drives the REAL gates through a mock SolidWorks whose COM
   calls sleep at durations calibrated from the release logs (`HARMONIC_MOCK_SCALE`,
   default 0.01 of real; `… --demo` prints the real console span tree), asserting
   the per-item floods stay collapsed and the slow gates keep their child spans. Run
@@ -1907,13 +1914,13 @@ parallelizes its per-mesh Hausdorff classification across a process pool
 (`--jobs`, default auto). `cut_release` benefits with no change. `--jobs 1`
 forces serial (debugging / a fallback if the spawn-mode pool misbehaves).
 
-## Comparison gallery — its own task, shipped in the release bundle
+## Comparison gallery (its own task, shipped in the release bundle)
 
 The reference-photo comparison gallery (this model overlaid on Michelson's ch30
 photos) is **derived**: its CAD renders, composites, RMS scores, `index.html` and
 even the prepared reference crops drift as the model (or a crop param) changes.
-Tracking them dirtied the tree on every rebuild and shipped a stale showcase, so
-the whole gallery is now **gitignored and regenerated** —
+Tracking them dirtied the tree on every rebuild and shipped a stale gallery, so
+the whole gallery is now **gitignored and regenerated**:
 `cad/comparisons/{ref,render,composite}/`, `cad/comparisons/scores.json`,
 `cad/comparisons/index.html`. Only the **source** stays tracked:
 `cad/comparisons/manifest.json` (the pose/align source of truth), `ATTRIBUTION.md`
@@ -1921,26 +1928,26 @@ the whole gallery is now **gitignored and regenerated** —
 `references` submodule and their crops are re-derived by `prepare_reference`.
 Because nothing tracked is rewritten, the refresh can never dirty the worktree
 the release tag pins (an earlier version kept `ref/` tracked and could publish a
-dirty tree — Codex P2).
+dirty tree; Codex P2).
 
 **Its own `gallery` task, which `release` depends on.** `gallery` runs
-`export_models.py --comparisons` — `refresh_comparison_gallery()` and nothing else:
-no COM, no adapter, no seat. It is ordered after `export` by a `file_dep` on
+`export_models.py --comparisons` (`refresh_comparison_gallery()` and nothing else:
+no COM, no adapter, no seat). It is ordered after `export` by a `file_dep` on
 `cad/out/reports/release-neutral.json`, so the offline renderer reads settled
 geometry, and renders `--stale-only` so only pairs whose geometry changed
 re-render. It first **prunes** any render/composite/score/ref whose pair id left
-the manifest (targeted, so it does *not* force a full re-render) — so a
+the manifest (targeted, so it does *not* force a full re-render), so a
 removed/renamed pair leaves nothing stale and the pair count stays honest.
-`cut_release.py:stage_comparisons` then simply **copies** that gallery — plus
-`ATTRIBUTION.md`, so the redistributed CC BY imagery stays credited — under the
+`cut_release.py:stage_comparisons` then copies that gallery, along with
+`ATTRIBUTION.md` so the redistributed CC BY imagery stays credited, under the
 bundle's `cad/comparisons/`. Each release therefore publishes a fresh,
 self-contained snapshot (`open cad/comparisons/index.html`).
 
 **It fails LOUD, and that is why it left the export stage.** The refresh needs
 Blender (`$HARMONIC_BLENDER` or a discovered install) and no farm worker has it,
-so while it lived at the tail of `export_models.main` it had to be best-effort —
+so while it lived at the tail of `export_models.main` it had to be best-effort,
 which meant a seat without Blender warned, skipped, and let `release` ship a
-stale (or missing) showcase. Now the Blender-bound work is a separate task that
+stale (or missing) gallery. Now the Blender-bound work is a separate task that
 runs on the submitter and exits non-zero on any render/composite/scoring fault
 (`export.comparisons` span; no digest stamp is written, so the next run still
 sees the gallery as stale), while `export` became a farm-dispatchable COM leaf
@@ -1950,17 +1957,17 @@ directly (`uv run cad/comparisons/tools/render_offline.py`, then `gallery.py`).
 
 ## Considered but NOT done (with reasons)
 
-- **`transcode:<stem>` — dropped.** The build writes PNGs via a single COM
+- **`transcode:<stem>` (dropped).** The build writes PNGs via a single COM
   `export_image()` call (`_part_save.save_part_and_images`); there is no separable
   Pillow/BMP step in the build path to move off the seat, so there is nothing to
-  parallelize. (BMP→Pillow transcode exists only in `cut_release._export_pngs`,
-  inside the already-serial release job — not worth extracting.) The release PNG
+  parallelize. (BMP-to-Pillow transcode exists only in `cut_release._export_pngs`,
+  inside the already-serial release job, so it is not worth extracting.) The release PNG
   cost is instead addressed by an **incremental render cache** keyed on
   resolved-geometry fingerprint (`cut_release._png_key`), so a geometry-unchanged
-  release re-renders nothing. (STEP/STL are still SaveAs3-exported per document —
-  `cad/out` is the manifest-driven render cache, not the full per-document neutral
-  set, so it cannot be copied wholesale.) See `memory/release-perf-incremental.md`.
-- **`diff:<stem>` per-part doit fan-out — not a fit.** `render_diff` renders the
-  *whole* assembly in 4 views, not per-part images; the expensive, parallelizable
+  release re-renders nothing. (STEP/STL are still SaveAs3-exported per document;
+  `cad/out` is the manifest-driven render cache instead of the full per-document
+  neutral set, so it cannot be copied wholesale.) See `memory/release-perf-incremental.md`.
+- **`diff:<stem>` per-part doit fan-out (not a fit).** `render_diff` renders the
+  *whole* assembly in 4 views instead of per-part images; the expensive, parallelizable
   work is the Hausdorff loop, which is now parallelized inside the script (above)
-  rather than as separate doit tasks.
+  instead of as separate doit tasks.
