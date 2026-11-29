@@ -104,6 +104,10 @@ JAW_DEPTH_MM = IN
 OUTLINE_TOL_MM = 0.05
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# The shop's rigidity screen (cad/docs/traveler-guidelines.md rule T9, owner
+# ruling 2026-11-28): no cut station more than about 1 in past the work's
+# jaws, parallels, blocks or clamp points with nothing under or on it.
+RIGID_REACH_MAX_MM = IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -563,19 +567,43 @@ def context(
         raise ValueError(
             "the spoil plate misses the moving parallel on the widest load"
         )
-    # The width op stands the bought plate on edge on the set's shim pair:
-    # the jaws grip at least the shop's fraction of its width, and its top
-    # edge stands the jaw-clearance floor over them.
-    edge_grip = p["vise_jaw_height_mm"] - p["edge_shim_height_mm"]
-    if (
-        edge_grip
-        < shop["limits"]["vise_grip_fraction_min"] * p["spoil_plate_width_max_mm"]
-    ):
+    # The width op (rigidity, owner ruling 2026-11-29): the plate on its edge
+    # on the vise bed between two 1-2-3 blocks a side, on end on a parallel
+    # pair each (the fixed jaw's the lower), the jaws closed on the blocks.
+    # They and the bought plate fit the vise's opening; the jaws grip the
+    # blocks the shop's minimum and fraction over the higher pair; the blocks
+    # clamp the shop's fraction of the plate's width; the end mill's tip, at
+    # the milled edge, passes the jaw-clearance floor over the higher blocks;
+    # and the bought edge and the plate's ends stand no more than the
+    # rigidity screen past the lower blocks.
+    fraction = shop["limits"]["vise_grip_fraction_min"]
+    block_h = p["edge_block_height_mm"]
+    low, high = p["edge_parallel_low_mm"], p["edge_parallel_high_mm"]
+    opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
+    if 2 * p["edge_block_across_mm"] + p["spoil_plate_bought_mm"] > opening:
         raise ValueError(
-            "the jaws grip the spoil plate on edge less than the shop's fraction"
+            "the edge blocks and the spoil plate do not fit the vise's opening"
         )
-    if p["spoil_plate_width_min_mm"] - edge_grip < floor:
-        raise ValueError("the spoil plate's edge does not stand clear over the jaws")
+    if p["vise_jaw_height_mm"] - high < max(grip_min, fraction * block_h):
+        raise ValueError(
+            "the jaws grip the edge blocks less than the shop's minimum or fraction"
+        )
+    if block_h < fraction * p["spoil_plate_bought_width_mm"]:
+        raise ValueError(
+            "the edge blocks clamp less than the shop's fraction of the spoil plate"
+        )
+    if p["spoil_plate_width_min_mm"] - high - block_h < floor:
+        raise ValueError("the end mill's tip does not pass clear over the edge blocks")
+    if p["spoil_plate_bought_width_mm"] - low - block_h > RIGID_REACH_MAX_MM + 1e-6:
+        raise ValueError(
+            "the spoil plate's edge stands more than 1 in over the edge blocks"
+        )
+    if (
+        p["spoil_plate_length_mm"] - 2 * p["edge_block_along_mm"]
+    ) / 2 > RIGID_REACH_MAX_MM + 1e-6:
+        raise ValueError(
+            "the spoil plate's ends stand more than 1 in past the edge blocks"
+        )
     jaw_w = p["vise_jaw_width_mm"]
     jaw_x0 = (p["blank_length_in"] * IN - jaw_w) / 2
     _agree(plan, "jaw_start_mm", jaw_x0)

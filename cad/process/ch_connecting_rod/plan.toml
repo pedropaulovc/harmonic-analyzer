@@ -221,19 +221,46 @@ floor_rough_1_mm = -0.762
 # The plate's width (#3652): delegated ruling 2026-11-26 (Main), no
 # precedent (D44's fix on ch_channel_lever, #3647); owner review #2144. A
 # 4 in length sawn off the owned 1/2 x 6 in flat (its as-bought 6 in width
-# runs along X), one sawn long edge milled to 3.940-3.960, the plate stood
-# on edge on the parallel set's 5/32 in shim pair (edge_shim_height_mm;
-# the jaws then grip 40 % of its 4 in, over the shop's third). That is .030
-# or more under the narrowest load of two blanks (3.990, from Setup 1's
-# 1.995-2.002 width gate), so the jaws grip the blanks and never the plate,
-# and over the widest load less a parallel (4.004 - .125 = 3.879), so its
-# far edge stays .061 or more on the moving parallel even pushed against
-# its jaw (the sawn 3.9 in plate bore .021-.035 there). At the gate's
-# narrow end the outer blank's frame beside the ring is 1.52 mm
+# runs along X), one sawn long edge milled to 3.940-3.960 (its hold below).
+# That is .030 or more under the narrowest load of two blanks (3.990, from
+# Setup 1's 1.995-2.002 width gate), so the jaws grip the blanks and never
+# the plate, and over the widest load less a parallel (4.004 - .125 =
+# 3.879), so its far edge stays .061 or more on the moving parallel even
+# pushed against its jaw (the sawn 3.9 in plate bore .021-.035 there). At
+# the gate's narrow end the outer blank's frame beside the ring is 1.52 mm
 # (frame_min_mm 1.5).
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
-edge_shim_height_mm = 3.96875
+# The width op's hold. Owner ruling 2026-11-29 (Pedro): fix the blind
+# traveler review's rigidity finding (rule T9): stood on edge on the 5/32 in
+# shim pair, the plate was gripped only over its lower 1.61 in and its top
+# edge was milled about 2.4 in above the grip. It now stands on its edge on
+# the vise bed between two 1-2-3 blocks a side, as ch_channel_lever's spoil
+# plate: each on end (edge_block_height_mm up, edge_block_across_mm across
+# the jaws, edge_block_along_mm along X), end to end (4 in) and centred on
+# the 6 in plate, so its ends stand 1 in past them; the fixed jaw's blocks on
+# the set's 1/2 in pair (edge_parallel_low_mm), the moving jaw's on its 9/16
+# in pair (edge_parallel_high_mm; the set has one pair of each height), one
+# parallel under each long edge of a block. The jaws close on the blocks and
+# parallels; the blocks clamp the plate's faces from about .5 to 3.5 in up.
+# Its edge (3.95 after the cut, at most 4.06 sawn: support_plate_sawn_max_mm,
+# Setup 1's gate) then stands .39-.56 over the blocks' tops, and the end
+# mill's tip, at the milled edge, passes .39 or more over them. On the bed
+# alone the blocks' tops would stand 3.00 up, the edge about 1 in over them.
+# Rejected: the plate flat on 1-2-3 blocks on the table under step clamps (a
+# 1/2 in deep side cut on no measured setting, and a second hold beside the
+# vise); the angle plate (fixtures.angle-plate-4) is not owned. cam.py checks
+# the blocks and the plate fit the vise's opening, the jaws grip the blocks
+# the shop's minimum and third, the blocks clamp a third of the plate's
+# width, the end mill's tip passes the jaw-clearance floor over them, and the
+# edge and the plate's ends stand no more than about 1 in past them (rule
+# T9).
+edge_parallel_low_mm = 12.7
+edge_parallel_high_mm = 14.2875
+edge_block_height_mm = 76.2
+edge_block_across_mm = 25.4
+edge_block_along_mm = 50.8
+support_plate_sawn_max_mm = 103.124
 support_plate_thickness_mm = 12.7
 # Setup 2 faces the plate's top (support_plate_face_mm, .010) alone on the
 # set's 1 in pair stacked on its 1/2 in pair (facing_stack_mm), its top above
@@ -635,15 +662,18 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # with the uncut edge in front of the cutter's centre (on its left with M3:
 # conventional), three passes .250 apart, back to front, over the 1/2 edge.
 # Delegated ruling 2026-11-26 (Main), no precedent (as D44 on
-# ch_channel_lever, #3647); owner review #2144.
+# ch_channel_lever, #3647); owner review #2144. Its hold (owner ruling
+# 2026-11-29, rule T9 rigidity): on the vise bed between 1-2-3 blocks on
+# parallels, the edge .39-.56 over the blocks (the edge_* parameters above).
 [[setups.operations]]
-instruction = "Once per batch, before the first load: console M6 T1. Mill one long edge of the new support plate, stood on edge in the vise, in three passes back to front, the table moving right (conventional), at most 10 in/min, so the plate is 3.940–3.960 wide."
-instruction_detailed = "Once per batch, before the first load, the parallels out of the vise. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Calipers across the new support plate's width at its LEFT end: W. Stand the plate on one long edge on the parallel set's 5/32 in shim pair, one against each jaw, its two faces in the jaws, LEFT end to the left; tap it down onto both while closing the vise (the jaws grip the lower 1.61 of its 4 in). Spindle stopped, touch the T1 tip on the top edge at the LEFT end over a .002 feeler leaf and note Z (mm); lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + W − 3.950) × 25.4. Take the top edge by hand jog in three passes along X, each with the table moving right (the cutter crossing the plate from its RIGHT end to its LEFT, the uncut edge in front of the cutter's centre: conventional), at most 10 in/min, the cutter running off both ends: first with its centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. The plate is then 3.950 wide. Lift Z clear and stop the spindle before the next op."
+instruction = "Once per batch, before the first load: console M6 T1. Mill one long edge of the new support plate, stood on edge on the vise bed between two 1-2-3 blocks a side on parallels, in three passes back to front, the table moving right (conventional), at most 10 in/min, so the plate is 3.940–3.960 wide."
+instruction_detailed = "Once per batch, before the first load, the 1 in pair out of the vise. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Calipers across the new support plate's width at its LEFT end: W. On the vise bed, the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in across the jaws, 2 in along X), end to end and centred on the jaws, each block on both parallels of its pair (one under each long edge, the outer one at the jaw). Stand the plate on one long edge on the vise bed between the blocks, LEFT end to the left, its ends 1 in past the blocks; tap it onto the bed and the blocks onto their parallels while closing the vise on the blocks: they clamp the plate from about .5 to 3.5 in up, its top edge about .50 over them. Spindle stopped, touch the T1 tip on the top edge at the LEFT end over a .002 feeler leaf and note Z (mm); lift, pull the leaf, jog clear past the plate's RIGHT end, set 2650 and start the spindle; bring Z to the noted Z less (.002 + W − 3.950) × 25.4. Take the top edge by hand jog in three passes along X, each with the table moving right (the cutter crossing the plate from its RIGHT end to its LEFT, the uncut edge in front of the cutter's centre: conventional), at most 10 in/min, the cutter running off both ends: first with its centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. The plate is then 3.950 wide, its top .39–.45 over the blocks' tops. Lift Z clear and stop the spindle before the next op."
 feed = "hand"
+diagram = { file = "diagrams/plate-edge.svg", alt = "Section across the jaws from the LEFT end: the support plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, the fixed jaw's blocks on the 1/2 in pair of parallels, the moving jaw's on the 9/16 in pair, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .39–.45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
-instruction = "Once per batch: open the vise, lift the plate out and take the shim pair out; the plate's width."
-inspection = "3.940–3.960 (the calipers across the plate, at both ends and the middle): under the narrowest pair (3.990), so the jaws grip the blanks and never the plate, and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: stand it back on the shim pair and take the edge again as in the op before (touch, three passes, the table moving right), with the LEFT-end reading in place of W, and recheck. Under 3.940: saw a new plate and start again from the op before."
+instruction = "Once per batch: open the vise, lift the plate out and take the four blocks and both pairs out; the plate's width."
+inspection = "3.940–3.960 (the calipers across the plate, at both ends and the middle): under the narrowest pair (3.990), so the jaws grip the blanks and never the plate, and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand it between them and take the edge again as in the op before (touch, three passes, the table moving right), with the LEFT-end reading in place of W, and recheck. Under 3.940: saw a new plate and start again from the op before."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_min_mm}}", "{{process.support_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
