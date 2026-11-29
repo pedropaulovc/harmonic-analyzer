@@ -47,7 +47,9 @@ RING_BORE_CHAMFER_LIMITS = (
 RING_CAM_CONTACT_GAP_MIN = 0.0
 
 # Corner air at the worst case: the least chamfer leg against the cam root's
-# largest radius, the ring against the cam (c + g >= R).
+# largest radius, the ring against the cam (c + g >= R), at least the .001 a
+# size is read to (tolerance-policy.md, "Checks in spec modules and tests").
+SIZE_READING_MM = 0.0254  # .001
 CAM_ROOT_AIR_MIN = round(
     RING_BORE_CHAMFER_LIMITS[0] + RING_CAM_CONTACT_GAP_MIN - CAM_ROOT_R_MAX, 6
 )
@@ -69,9 +71,12 @@ RING_BORE_CHAMFER_VOLUME_MM3 = (
 )
 
 for _ok, _what in (
-    (CAM_ROOT_AIR_MIN >= 0.0, "the MHA-DT-12 cam root lifts the MHA-CH-03 ring off the web"),
     (
-        RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM,
+        CAM_ROOT_AIR_MIN >= SIZE_READING_MM - 1e-9,
+        "the MHA-DT-12 cam root lifts the MHA-CH-03 ring off the web",
+    ),
+    (
+        RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM + SIZE_READING_MM - 1e-9,
         "the MHA-CH-03 mouth chamfers leave the ring's face land under the wall target",
     ),
 ):

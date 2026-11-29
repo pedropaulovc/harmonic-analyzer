@@ -62,7 +62,10 @@ SEAT_CONTACT_GAP_MIN = 0.0
 # Corner air at the worst case: the arm's least chamfer leg against the
 # root's largest radius, with the arm pushed against the seat.  A radius R
 # fills its corner out to R along the shoulder, so a 45-degree break of leg c
-# clears it once c + g >= R.
+# clears it once c + g >= R; the limits are chosen so the air is at least
+# the .001 a size is read to (tolerance-policy.md, "Checks in spec modules
+# and tests": a margin under the shop's reading is no evidence).
+SIZE_READING_MM = 0.0254  # .001
 SHOULDER_ROOT_AIR_MIN = round(
     ARM_SEAT_CHAMFER_LIMITS[0] + SEAT_CONTACT_GAP_MIN - SHOULDER_ROOT_R_MAX, 6
 )
@@ -79,11 +82,11 @@ ARM_SEAT_LAND_WORST_MM = round(
 
 for _ok, _what in (
     (
-        SHOULDER_ROOT_AIR_MIN >= 0.0,
+        SHOULDER_ROOT_AIR_MIN >= SIZE_READING_MM - 1e-9,
         "the MHA-DT-31 shoulder root lifts the MHA-DT-06 arm off the shoulder",
     ),
     (
-        ARM_SEAT_LAND_WORST_MM >= SHOULDER_LAND_WORST_MIN - 1e-9,
+        ARM_SEAT_LAND_WORST_MM >= SHOULDER_LAND_WORST_MIN + SIZE_READING_MM - 1e-9,
         "the MHA-DT-06 mouth chamfer leaves no land on the MHA-DT-31 shoulder",
     ),
 ):
