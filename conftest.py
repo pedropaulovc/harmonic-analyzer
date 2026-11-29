@@ -55,6 +55,8 @@ for _name in (
     "AZURE_STORAGE_CONNECTION_STRING",
     "AZURE_STORAGE_KEY",
     "AZURE_STORAGE_SAS_TOKEN",
+    # A host's narrowing of DefaultAzureCredential's chain.
+    "AZURE_TOKEN_CREDENTIALS",
 ):
     os.environ.pop(_name, None)
 # Export no telemetry (an empty endpoint disables its signal), and capture the
@@ -81,22 +83,27 @@ os.environ["HARMONIC_TELEMETRY_DIR"] = str(Path(_SCRATCH.name) / "telemetry")
 _CHILD_GUARD_DIR = Path(__file__).resolve().parent / "tests" / "_child_guard"
 
 
-def _load_shared_guard():
+def _load_child_guard(name):
     # A worker already loaded this module through sitecustomize. Keep that same
     # module so its installed wrappers and audit hooks see the pytest handoff.
-    existing = sys.modules.get("harmonic_solidworks_guard")
+    existing = sys.modules.get(name)
     if existing is not None:
         return existing
-    spec = importlib.util.spec_from_file_location(
-        "harmonic_solidworks_guard", _CHILD_GUARD_DIR / "harmonic_solidworks_guard.py"
-    )
+    spec = importlib.util.spec_from_file_location(name, _CHILD_GUARD_DIR / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
 
-_guard = _load_shared_guard()
+_guard = _load_child_guard("harmonic_solidworks_guard")
+_cloud = _load_child_guard("harmonic_cloud_guard")
+# The log every refusal of the cloud is recorded in (this process's and its
+# children's), how much of it has been reported, and an xdist controller's log
+# a worker hands its leftovers to.
+_cloud_log: str | None = None
+_cloud_log_read = 0
+_cloud_parent_log: str | None = None
 _refused: list[str] = []
 # The log this session's guarded children record their refusals in, and how
 # much of it has been reported.
@@ -189,6 +196,14 @@ def _install_activation_guard():
         _guard.guard_module(module_name, module, _refuse, class_ids)
 
 
+def _put_child_guards_on_pythonpath():
+    entries = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    if str(_CHILD_GUARD_DIR) not in entries:
+        os.environ["PYTHONPATH"] = os.pathsep.join(
+            [str(_CHILD_GUARD_DIR), *filter(None, entries)]
+        )
+
+
 def _guard_child_processes(config):
     """Give a worker its own log; its nested descendants keep that same log."""
     global _child_log, _child_log_read
@@ -198,11 +213,73 @@ def _guard_child_processes(config):
         os.environ[_guard.MARKER] = path
     _child_log = os.environ[_guard.MARKER]
     _child_log_read = os.path.getsize(_child_log)
-    entries = os.environ.get("PYTHONPATH", "").split(os.pathsep)
-    if str(_CHILD_GUARD_DIR) not in entries:
-        os.environ["PYTHONPATH"] = os.pathsep.join(
-            [str(_CHILD_GUARD_DIR), *filter(None, entries)]
-        )
+    _put_child_guards_on_pythonpath()
+
+
+def _refuse_cloud(route, detail):
+    stack = "".join(traceback.format_stack(limit=25)[:-2])
+    text = _cloud.message(route, detail, "") + f"Caller stack:\n{stack}"
+    _cloud.record(text)
+    raise _cloud.CloudAccessBlocked(text)
+
+
+def _install_cloud_guard(config):
+    """Refuse the remote cache, Azure and the farm here and in every Python child.
+
+    On every platform and whatever ``NOSW_GUARD`` says: see
+    ``tests/_child_guard/harmonic_cloud_guard.py``. Each session records in a
+    log of its own, so sibling workers never fail each other's tests and a
+    refusal a guard test consumes stays consumed. What a session did not
+    consume goes up: an xdist worker's through ``workeroutput`` to its
+    controller, a nested session's into the log of the session that started
+    it, so the outer test fails too.
+    """
+    global _cloud_log, _cloud_log_read, _cloud_parent_log
+    if not hasattr(config, "workerinput"):
+        _cloud_parent_log = os.environ.get(_cloud.MARKER) or None
+    handle, _cloud_log = tempfile.mkstemp(
+        prefix="cloud-refusals-", suffix=".log", dir=_SCRATCH.name
+    )
+    os.close(handle)
+    _cloud_log_read = 0
+    os.environ[_cloud.MARKER] = _cloud_log
+    _put_child_guards_on_pythonpath()
+    # Inherited hooks must raise/record in this pytest host, not end the worker.
+    _cloud._pytest_refuse = _refuse_cloud
+    _cloud.snapshot_identity()
+    _cloud.install(_refuse_cloud)
+
+
+def _publish_cloud_refusals(refusals, config):
+    """Hand refusals this session did not consume to the session above it."""
+    if not refusals:
+        return
+    if hasattr(config, "workerinput"):
+        _cloud_published.extend(refusals)
+    elif _cloud_parent_log is not None:
+        with open(_cloud_parent_log, "a", encoding="utf-8") as log:
+            log.write("".join(refusals))
+
+
+def _take_cloud_refusals():
+    """Refusals of the cloud recorded here or in a child since the last call."""
+    global _cloud_log_read
+    if _cloud_log is None:
+        return []
+    try:
+        with open(_cloud_log, encoding="utf-8") as log:
+            log.seek(_cloud_log_read)
+            text = log.read()
+            _cloud_log_read = log.tell()
+    except OSError:
+        return []
+    return [text] if text else []
+
+
+# A worker's unconsumed refusals, for its controller; a controller's workers'
+# refusals that no test failed on.
+_cloud_published: list[str] = []
+_cloud_unattributed: list[str] = []
 
 
 def _child_refusals():
@@ -337,6 +414,7 @@ def pytest_configure(config):
     and whatever ``NOSW_GUARD`` says, the watchdog's hard exit is refused the
     same way instead of ending pytest.
     """
+    _install_cloud_guard(config)
     _memoize_doit_plugin_entry_points()
     if "HARMONIC_BUILDGRAPH_CACHE" not in os.environ:
         os.environ["HARMONIC_BUILDGRAPH_CACHE"] = tempfile.mkdtemp(
@@ -404,14 +482,54 @@ def _publish_nested_refusals(refusals, config):
 def pytest_testnodedown(node, error):
     # A crashed worker has no workeroutput. Publish completed workers' evidence
     # immediately: maxfail can finish the session before the final node exits.
-    _publish_nested_refusals(
-        getattr(node, "workeroutput", {}).get("solidworks_refusals", []), node.config
-    )
+    output = getattr(node, "workeroutput", {})
+    _publish_nested_refusals(output.get("solidworks_refusals", []), node.config)
+    _publish_cloud_refusals(output.get("cloud_refusals", []), node.config)
+    _cloud_unattributed.extend(output.get("cloud_unattributed", []))
 
 
 def pytest_sessionfinish(session, exitstatus):
     # Collection can abort before any autouse fixture gets to enforce the guard.
     _publish_nested_refusals(_take_refusals(), session.config)
+    leftover = _take_cloud_refusals()
+    _publish_cloud_refusals(leftover, session.config)
+    workeroutput = getattr(session.config, "workeroutput", None)
+    if workeroutput is not None:
+        workeroutput["cloud_refusals"] = list(_cloud_published)
+        workeroutput["cloud_unattributed"] = leftover
+        return
+    unattributed = [*_cloud_unattributed, *leftover]
+    if unattributed:
+        sys.stderr.write("Cloud access refused outside any test:\n" + "".join(unattributed))
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+@pytest.fixture
+def cloud_access_refusals():
+    """Take the refusals of the cloud so far; a guard test consumes them."""
+    return _take_cloud_refusals
+
+
+@pytest.fixture(autouse=True)
+def _no_cloud_access(request):
+    """Fail a test that reached for the remote cache, Azure or the farm.
+
+    Even when the code under test swallowed the refusal (the cache treats a
+    backend error as a miss) or a child's exit code hid it. A refusal outside
+    any test body fails the next test rather than vanishing.
+    """
+    earlier = _take_cloud_refusals()
+    if earlier:
+        _publish_cloud_refusals(earlier, request.config)
+        pytest.fail(
+            "Cloud access refused before this test:\n" + "\n".join(earlier),
+            pytrace=False,
+        )
+    yield
+    refused = _take_cloud_refusals()
+    if refused:
+        _publish_cloud_refusals(refused, request.config)
+        pytest.fail("Cloud access refused:\n" + "\n".join(refused), pytrace=False)
 
 
 @pytest.fixture(autouse=True)

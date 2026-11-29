@@ -505,7 +505,9 @@ def test_nested_pytest_forwards_only_unconsumed_refusals(
     shutil.copy2(REPO_ROOT / "conftest.py", tmp_path / "conftest.py")
     guard_dir = tmp_path / "tests" / "_child_guard"
     guard_dir.mkdir(parents=True)
-    for name in ("sitecustomize.py", "harmonic_solidworks_guard.py"):
+    for name in (
+        "sitecustomize.py", "harmonic_solidworks_guard.py", "harmonic_cloud_guard.py"
+    ):
         shutil.copy2(REPO_ROOT / "tests" / "_child_guard" / name, guard_dir / name)
     probe = (
         "try:\n"
