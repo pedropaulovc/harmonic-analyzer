@@ -1,39 +1,39 @@
 
-### Week 1: In-depth Literature and Resource Review
-- **Careful Study of Provided Materials**
-  - Thoroughly read the provided PDF document on Albert Michelson’s Harmonic Analyzer.
-  - View video series from the EngineerGuy channel, making detailed notes of operational aspects.
-  - Highlight key features and operating principles described, ensuring a comprehensive grasp of the analyzer's working principles.
+### Week 1: In-depth literature and resource review
+- **Study provided materials**
+  - Read the provided PDF document on Albert Michelson's Harmonic Analyzer.
+  - View the video series from the EngineerGuy channel and take detailed notes on operation.
+  - Note the main features and operating principles described so the analyzer's mechanics are clear.
 
-- **Mechanical Principles Documentation**
-  - Clearly outline core principles of Fourier analysis and synthesis as implemented by the analyzer.
-  - Document the fundamental relationships between mechanical movements (rotation, oscillation, and translation) and mathematical functions (sine, cosine).
+- **Mechanical principles documentation**
+  - Outline the principles of Fourier analysis and synthesis as implemented by the analyzer.
+  - Document the relationships between mechanical movements (rotation, oscillation, and translation) and mathematical functions (sine, cosine).
 
-- **Detailed Breakdown of Mechanisms**
-  - Identify and document the specific functions and interactions of each key mechanism:
-    - **Crank:** Function in providing motive power.
-    - **Cone Gear Set:** Role in frequency translation.
-    - **Cylinder Gear Set:** Conversion to sinusoidal oscillations.
-    - **Rocker Arms:** Translating oscillations into sinusoidal waveforms.
-    - **Amplitude Bars:** Adjusting and defining weighting of waveforms.
-    - **Summing Lever and Springs:** Aggregating weighted motions.
-    - **Magnifying Mechanism:** Scaling motion for practical output.
-    - **Platen and Pen Mechanism:** Recording and visualization.
+- **Breakdown of mechanisms**
+  - Identify and document the specific functions and interactions of each mechanism:
+    - **Crank:** provides motive power.
+    - **Cone gear set:** handles frequency translation.
+    - **Cylinder gear set:** converts rotation to sinusoidal oscillations.
+    - **Rocker arms:** translate oscillations into sinusoidal waveforms.
+    - **Amplitude bars:** adjust and set the weighting of waveforms.
+    - **Summing lever and springs:** aggregate weighted motions.
+    - **Magnifying mechanism:** scales motion for practical output.
+    - **Platen and pen mechanism:** records and plots the output.
 
-### Week 2: Component Identification and Manufacturing Methods
-- **Create a Comprehensive Component List**
+### Week 2: Component identification and manufacturing methods
+- **Create a complete component list**
   - Enumerate each mechanical part (gears, cams, levers, bars, springs).
-  - Classify components by their function, complexity, precision requirements, and material specifications.
+  - Classify components by function, complexity, precision requirements, and material specifications.
 
-- **Precise Gear Ratio and Dimension Analysis**
+- **Gear ratio and dimension analysis**
   - Document exact gear ratios used by Michelson, detailing the mathematical relationships between gears.
-  - Establish key dimensions and tolerances for all critical components from documented evidence.
+  - Establish dimensions and tolerances for critical components from documented evidence.
 
-- **Manufacturing Method Investigation**
-  - Investigate historical machining methods relevant to late-19th-century mechanical instruments.
-  - Document modern equivalents (CNC machining, precision metal 3D printing) best suited to replicate fidelity and functionality.
-  - Identify potential material requirements, emphasizing mechanical and durability characteristics.
+- **Manufacturing method investigation**
+  - Investigate historical machining methods used for late-19th-century mechanical instruments.
+  - Document modern equivalents (CNC machining, precision metal 3D printing) suited to replicate fidelity and functionality.
+  - Identify material requirements, noting mechanical and durability needs.
 
-- **Documentation and Organization**
-  - Structure documentation clearly, ensuring easy referencing for future phases (CAD modeling, manufacturing, and assembly).
-  - Set up repositories or digital folders for systematic organization of notes, images, CAD sketches, and sources.
+- **Documentation and organization**
+  - Structure documentation for easy referencing in later phases (CAD modeling, manufacturing, and assembly).
+  - Set up repositories or digital folders to organize notes, images, CAD sketches, and sources.

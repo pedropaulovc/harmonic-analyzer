@@ -86,17 +86,17 @@ competency check (with a number) · notes · sessions.
 
 | # | module | h `[EST]` | ends by making |
 |---|---|---:|---|
-| M00 | [Safety and shop setup](m00-safety-and-shop-setup.md) | 8 | — |
+| M00 | [Safety and shop setup](m00-safety-and-shop-setup.md) | 8 | - |
 | M01 | [Measurement and layout](m01-measurement-and-layout.md) | 12 | the measured allowance sheet for the first mill parts' stock |
-| M02 | [Lathe I — facing, turning, shoulders](m02-lathe-i-facing-turning-shoulders.md) | 20 | `dt-crank-pin`, `ch-pivot-shaft` blank |
-| M03 | [Lathe II — drilling, boring, reaming](m03-lathe-ii-drilling-boring-reaming.md) | 16 | one `pivot-bushing` |
-| M04 | [Lathe III — parting to length, batch work](m04-lathe-iii-parting-to-length-and-batch-work.md) | 20 | 19× `pivot-bushing` + 19× `lever-bushing` |
-| M05 | [Lathe IV — slender work, steadies, tapers](m05-lathe-iv-slender-work-steadies-tapers.md) | 16 | `ch-pivot-shaft`, `ch-fulcrum-shaft`, `dt-cone-gear-shaft` |
-| M06 | [Mill I — tramming, squaring, edge finding](m06-mill-i-tramming-squaring-edge-finding.md) | 24 | `sm-knife-mount` ×2 |
+| M02 | [Lathe I: facing, turning, shoulders](m02-lathe-i-facing-turning-shoulders.md) | 20 | `dt-crank-pin`, `ch-pivot-shaft` blank |
+| M03 | [Lathe II: drilling, boring, reaming](m03-lathe-ii-drilling-boring-reaming.md) | 16 | one `pivot-bushing` |
+| M04 | [Lathe III: parting to length, batch work](m04-lathe-iii-parting-to-length-and-batch-work.md) | 20 | 19× `pivot-bushing` + 19× `lever-bushing` |
+| M05 | [Lathe IV: slender work, steadies, tapers](m05-lathe-iv-slender-work-steadies-tapers.md) | 16 | `ch-pivot-shaft`, `ch-fulcrum-shaft`, `dt-cone-gear-shaft` |
+| M06 | [Mill I: tramming, squaring, edge finding](m06-mill-i-tramming-squaring-edge-finding.md) | 24 | `sm-knife-mount` ×2 |
 | M08 | [Hole patterns, reaming and tapping](m08-hole-patterns-reaming-and-tapping.md) | 16 | `fr-rocker-arm-support` feet, spring-hole pattern |
-| M07 | [Mill II — profiling, slots, workholding](m07-mill-ii-profiling-slots-workholding.md) | 28 | `ch-rocker-strap` ×20 from its CNC programs, then `ch-connecting-rod` ×20 |
+| M07 | [Mill II: profiling, slots, workholding](m07-mill-ii-profiling-slots-workholding.md) | 28 | `ch-rocker-strap` ×20 from its CNC programs, then `ch-connecting-rod` ×20 |
 | M09 | [The dividing head and indexing](m09-the-dividing-head-and-indexing.md) | 20 | `dt-cylinder-gear` alignment notches |
-| M10 | [Gear cutting](m10-gear-cutting-making-the-cutter-then-the-gear.md) | 60+ | form cutters, then `dt-cone-gear` T120 → the whole train |
+| M10 | [Gear cutting](m10-gear-cutting-making-the-cutter-then-the-gear.md) | 60+ | form cutters, then `dt-cone-gear` T120 through the whole train |
 | M11 | [Soldering, finishing, assembly craft](m11-soldering-finishing-and-assembly-craft.md) | 16 | cone gear stack on its D-flat shaft |
 
 Total `[EST]` ≈ **256 h**, and M10 is certainly underestimated.
@@ -119,7 +119,7 @@ track opens on squaring blocks and the rocker strap's programs.
 
 ## Critical path
 
-**M09 → M10.** This remains the gear-work learning sequence. The dividing head
+**M09 to M10.** This remains the gear-work learning sequence. The dividing head
 is delivered, installed and usable, so equipment availability no longer blocks
 it. M09 follows M07. M10 still requires M09 and M05. Stock 20° inch cutters cover
 every gear except the T006 cone, which needs one self-made cutter, DT6-FORM1
@@ -136,13 +136,13 @@ handbook.
 
 ## Reading list, in order
 
-1. `references/machining-for-hobbyists-getting-started/` — front to back, once,
+1. `references/machining-for-hobbyists-getting-started/`: front to back, once,
    before touching anything
 2. The installed machines' manufacturer manuals. The PM-1127VF-LB lathe manual
    is unresolved pending build-year/nameplate verification and a matching
    manufacturer manual; see [M00](m00-safety-and-shop-setup.md#references).
    `references/jet-bd-920n-operators-manual.pdf` is historical reference for the
    former JET only.
-3. `references/machinerys-handbook/` — as a lookup, never front to back
-4. `references/gears-and-gear-cutting/` — before M09, not before M10; the
+3. `references/machinerys-handbook/`: as a lookup, never front to back
+4. `references/gears-and-gear-cutting/`: before M09, not before M10; the
    indexing chapters come first

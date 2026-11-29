@@ -37,10 +37,10 @@ entry's advice for op 10.
 
 | # | operation | tool | RPM | feed | DOC | result |
 |---|---|---|---|---|---|---|
-| 1 | saw the blank | 14 in Evolution metal miter saw | — | by hand | — | about 0.3 in over length |
-| 2 | set up on the table | 1-2-3 blocks, 3901-0076 jack, straps | — | — | — | good: held for the far-edge pass |
+| 1 | saw the blank | 14 in Evolution metal miter saw | - | by hand | - | about 0.3 in over length |
+| 2 | set up on the table | 1-2-3 blocks, 3901-0076 jack, straps | - | - | - | good: held for the far-edge pass |
 | 3 | face the far long edge | 1/2 in 2-fl HSS end mill, CNCjs macros | 1800 | 7 in/min | 0.050 in radial; axial past the bottom of the bar by about 0.100 in (by eye) | faced |
-| 4 | bumped the part while jogging | — | — | — | — | part moved visibly; touched off again with the cutter and kept facing |
+| 4 | bumped the part while jogging | - | - | - | - | part moved visibly; touched off again with the cutter and kept facing |
 
 ## Measured
 

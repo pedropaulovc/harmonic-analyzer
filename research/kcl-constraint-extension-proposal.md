@@ -304,17 +304,15 @@ middleRib = startSketchOn(XZ)
   |> extrude(length = ribThickness, symmetric = true)
 ```
 
-### Benefits of Constrained Approach
+### Benefits of the constrained approach
 
-1. **No manual tangent calculation** - solver finds exact points
-2. **Symmetry enforced** - not approximated by coordinate negation
-3. **Self-documenting** - constraints express design intent
-4. **Robust to changes** - modify `arcRadius` and tangent points auto-update
-5. **Validated geometry** - solver ensures constraints are satisfied
+1. **No manual tangent calculation:** solver finds exact points
+2. **Symmetry enforced:** not approximated by coordinate negation
+3. **Self-documenting:** constraints express design intent
+4. **Handles changes cleanly:** modify `arcRadius` and tangent points update automatically
+5. **Validated geometry:** solver checks that constraints are satisfied
 
----
-
-## New Functions Summary
+## New functions summary
 
 ### Constraint Functions
 
@@ -365,10 +363,10 @@ middleRib = startSketchOn(XZ)
 
 A geometric constraint solver (e.g., [Slvs](https://github.com/solvespace/solvespace/tree/master/include/slvs.h), Planern) would need to:
 
-1. **Parse constraints into equation system** - Each constraint becomes equations
-2. **Build Jacobian matrix** - For Newton-Raphson iteration
-3. **Solve iteratively** - Find geometry satisfying all constraints
-4. **Update sketch geometry** - Replace approximate values with solved values
+1. **Parse constraints into an equation system:** each constraint becomes equations
+2. **Build the Jacobian matrix:** for Newton-Raphson iteration
+3. **Solve iteratively:** find geometry satisfying all constraints
+4. **Update sketch geometry:** replace approximate values with solved values
 
 ### Degrees of Freedom Analysis
 

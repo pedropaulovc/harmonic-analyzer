@@ -6,7 +6,7 @@ hours_estimated: 16
 hours_actual: 0
 ---
 
-# M11 — Soldering, finishing and assembly craft
+# M11: Soldering, finishing and assembly craft
 
 ## Objectives
 
@@ -18,7 +18,7 @@ hours_actual: 0
 ## Prerequisites
 
 - m03
-- m10 — the "now make" is the cone gear stack on its D-flat shaft, so the
+- m10: the "now make" is the cone gear stack on its D-flat shaft, so the
   gears have to exist first. (The silver-solder *practice* can be done any
   time after m03.)
 
@@ -52,7 +52,7 @@ compare.
 - **Skip a grit.** Polish scrap brass skipping one grit and another piece
   through every grit. Compare the scratch patterns.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 The **cone gear stack on its D-flat shaft**: the 64T and twenty cone gears slid on flat to flat, touching, with the stack collar locked off a feeler. Silver-solder the `dt-crank-pin-ring` ends. Then finish the `dt-crank-handle` and a `ch-connecting-rod`.
 

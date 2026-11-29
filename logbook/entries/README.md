@@ -22,7 +22,7 @@ fabricated observation would poison the whole book.
 ## Conventions
 
 - Frontmatter `outcome` is one of `success` · `partial` · `scrapped` ·
-  `aborted`. Don't invent others — [`../progress.md`](../progress.md) counts
+  `aborted`. Don't invent others; [`../progress.md`](../progress.md) counts
   them.
 - Name the module in frontmatter so the module's session table can be updated.
 - Raw photos and video go outside the repo (`logbook/media/` is gitignored);

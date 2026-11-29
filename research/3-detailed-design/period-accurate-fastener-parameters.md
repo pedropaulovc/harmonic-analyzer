@@ -13,7 +13,7 @@ Reference data for hand-modelling the analyzer's fasteners in SolidWorks with
 1890-correct thread forms and head/nut geometry. The SolidWorks Toolbox is **not**
 period-appropriate: every Toolbox library is keyed to a standards body founded
 after 1890 (ANSI 1918, ISO 1947, DIN 1917, JIS 1949, BSI 1901…), and its hallmark
-parts — hex-socket (Allen, 1910), Phillips (1930s), retaining rings, metric series —
+parts (hex-socket / Allen 1910, Phillips 1930s, retaining rings, metric series)
 are outright anachronistic. Model the fasteners by hand instead.
 
 ## Thread system by fastener class
@@ -27,25 +27,23 @@ are outright anachronistic. Model the fasteners by hand instead.
 Avoid while modelling: 60° V-threads on British parts (reads as Unified/metric),
 hex-socket / Phillips / Torx drives, and the reduced modern hex sizes.
 
----
-
 ## 1. Whitworth (BSW) thread form
 
 Profile is identical for every size; only pitch scales. Sweep this along the helix.
 
 | Parameter | Value | Notes |
 |---|---|---|
-| Included thread angle | **55°** | symmetric → 27.5° per flank |
-| Pitch, p | **1 / TPI** in | 20 TPI → p = 0.0500″ |
+| Included thread angle | **55°** | symmetric (27.5° per flank) |
+| Pitch, p | **1 / TPI** in | 20 TPI gives p = 0.0500″ |
 | Sharp-V height, H | 0.960491 · p | H = p / (2·tan 27.5°) |
 | **Real thread depth, h** | **0.640327 · p** | = ⅔ H (top ⅙ + bottom ⅙ of H rounded away) |
-| **Crest & root radius, r** | **0.137329 · p** | crest and root rounded to the *same* radius — the Whitworth signature |
+| **Crest & root radius, r** | **0.137329 · p** | crest and root rounded to the *same* radius (the Whitworth signature) |
 | Minor (core) dia | D − 2h = D − 1.28065·p | |
 | Effective (pitch) dia | D − h = D − 0.640327·p | |
 
 **SW recipe:** sketch a 55° isosceles V of full height H = 0.9605 p, truncate top and
 bottom by H/6 each, blend radius r = 0.13733 p onto both crest and root, then sweep
-along a helix of pitch p. SW's built-in Thread feature has no Whitworth/BA profile —
+along a helix of pitch p. SW's built-in Thread feature has no Whitworth/BA profile;
 use a custom swept cut (or a cosmetic thread on lightweight parts).
 
 ### BSW coarse series (analyzer range)
@@ -64,9 +62,7 @@ use a custom swept cut (or a cosmetic thread on lightweight parts).
 
 Core/effective diameters computed from the form constants above.
 
----
-
-## 2. British Association (BA) thread form — small instrument screws
+## 2. British Association (BA) thread form (small instrument screws)
 
 | Parameter | Value |
 |---|---|
@@ -86,11 +82,9 @@ Core/effective diameters computed from the form constants above.
 
 Core dia = major − 2(0.6 p); effective = major − 0.6 p.
 
----
-
 ## 3. Hex head & nut proportions (Whitworth)
 
-Use the **old/large** across-flats (A/F) for an authentic 1890 look — the WWII
+Use the **old/large** across-flats (A/F) for an authentic 1890 look. The WWII
 austerity reduction (codified in BS 1083) shrank the Whitworth hexagon by one size,
 so a modern nut looks too dainty on a period machine. Across-corners
 e = A/F ÷ cos30° = **1.1547 × A/F**.
@@ -112,11 +106,9 @@ Old series = modern shifted up one size; cross-checked against the well-document
 - Bolt-head thickness ≈ **0.7 · D**.
 - Chamfer the top face at 30° (120° cone) so flats meet the chamfer at the six corners.
 
----
-
 ## 4. Slotted cheese-head screw (British "cheese" ≈ US fillister)
 
-Exact BSW/BSF dimensions (BS 450 — codifies the traditional 1.5 D head that long
+Exact BSW/BSF dimensions (BS 450, which codifies the traditional 1.5 D head that long
 predates the standard):
 
 | Nominal | Head dia (dk) | Head height (k) | Slot width (n) | Slot depth (t) |
@@ -133,11 +125,9 @@ predates the standard):
 slot width ≈ **0.16 D**, slot depth ≈ **0.45 × head height**. Cheese head = straight
 cylindrical sides, slightly rounded top edge.
 
-Other period heads by the same D-proportions: **countersunk** ≈ 2 D dia — but note
-British 1890 countersinks were often **90°**, not the US 82°; **round/dome head** ≈
+Other period heads by the same D-proportions: **countersunk** ≈ 2 D dia (note that
+British 1890 countersinks were often **90°**, not the US 82°); **round/dome head** ≈
 1.8 D dia × 0.7 D high.
-
----
 
 ## Chronology of anachronisms (do NOT use)
 
@@ -151,13 +141,11 @@ British 1890 countersinks were often **90°**, not the US 82°; **round/dome hea
 | Nylon-insert lock nut (Nyloc) | 1941 | ✗ |
 | Reduced ("modern") Whitworth hex | WWII | ✗ (use large A/F) |
 
----
-
 ## Sources
 
-- British Standard Whitworth — https://en.wikipedia.org/wiki/British_Standard_Whitworth
-- British Association screw threads — https://en.wikipedia.org/wiki/British_Association_screw_threads
-- BS 1083 precision hexagon nuts (BSW/BSF) — https://www.globalfastener.com/standards/detail_2736.html
-- BS 450 slotted cheese-head screws (BSW/BSF) — https://www.globalfastener.com/standards/detail.php?sid=MzQwNA==
-- ASME landmark, U.S. Standard screw threads (Sellers 1864) — https://www.asme.org/about-asme/engineering-history/landmarks/234-the-united-states-standard-screw-threads
-- Allen wrench/screw origin (1910) — https://ironcubeworks.com/who-invented-the-allen-wrench/
+- British Standard Whitworth: https://en.wikipedia.org/wiki/British_Standard_Whitworth
+- British Association screw threads: https://en.wikipedia.org/wiki/British_Association_screw_threads
+- BS 1083 precision hexagon nuts (BSW/BSF): https://www.globalfastener.com/standards/detail_2736.html
+- BS 450 slotted cheese-head screws (BSW/BSF): https://www.globalfastener.com/standards/detail.php?sid=MzQwNA==
+- ASME landmark, U.S. Standard screw threads (Sellers 1864): https://www.asme.org/about-asme/engineering-history/landmarks/234-the-united-states-standard-screw-threads
+- Allen wrench/screw origin (1910): https://ironcubeworks.com/who-invented-the-allen-wrench/

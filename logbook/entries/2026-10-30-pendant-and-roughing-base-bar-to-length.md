@@ -34,8 +34,8 @@ Continues [2026-10-29](2026-10-29-vise-install-and-first-cuts.md).
 
 | # | operation | tool | RPM | feed | DOC | result |
 |---|---|---|---|---|---|---|
-| 1 | get the pendant talking to CNCjs | — | — | — | — | works after installing a driver |
-| 2 | touch off on the bottom-right corner | side of the cutter, spindle turned by hand | — | — | — | Y travel about 5 mm short of the top-left corner |
+| 1 | get the pendant talking to CNCjs | - | - | - | - | works after installing a driver |
+| 2 | touch off on the bottom-right corner | side of the cutter, spindle turned by hand | - | - | - | Y travel about 5 mm short of the top-left corner |
 | 3 | side-mill the end (climb, without realizing) | 5/8 in 4-fl TiN HSS | on the knob; not recorded | 400 mm/min | radial in 0.100 or 0.150 in steps; axial not recorded | chatter; needle chips |
 | 4 | side-mill the end | same | 1500 | 400 mm/min | 0.150 in radial, 1 in axial | loud ringing; I backed into the cut; spindle e-stop; cutter pulled 1/4 in out of the collet; part gouged |
 | 5 | full-width shallow cuts | same, reseated | 1500 | 230 mm/min | not recorded | a lot of chatter; loose arc chips |

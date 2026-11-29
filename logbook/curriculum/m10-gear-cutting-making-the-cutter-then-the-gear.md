@@ -6,7 +6,7 @@ hours_estimated: 60
 hours_actual: 0
 ---
 
-# M10 — Gear cutting — making the cutter, then the gear
+# M10: Gear cutting (making the cutter, then the gear)
 
 ## Objectives
 
@@ -52,7 +52,7 @@ compare.
 - **Blank runout.** Cut a practice blank on a mandrel with measurable runout
   and see how the tooth depth varies around it.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 **`dt-cone-gear` T120** first (largest, most forgiving), then the `dt-cylinder-gear` ×20, then down the cone set toward T006.
 
@@ -62,7 +62,7 @@ A cut gear that meshes with its mate through a full rotation with no tight spot,
 
 ## Notes
 
-**The long pole of the entire project.** 60 h is a guess and probably low. The T006 gear (4.31 mm OD, 1/32 in (Ø0.794 mm) bore, **0.64 mm minimum root-to-bore web**) is the single hardest part in the machine — treat reaching it as a separate milestone, and cut a first article long before committing the set.
+**The long pole of the entire project.** 60 h is a guess and probably low. The T006 gear (4.31 mm OD, 1/32 in (Ø0.794 mm) bore, **0.64 mm minimum root-to-bore web**) is the single hardest part in the machine; treat reaching it as a separate milestone, and cut a first article long before committing the set.
 
 ## Sessions
 

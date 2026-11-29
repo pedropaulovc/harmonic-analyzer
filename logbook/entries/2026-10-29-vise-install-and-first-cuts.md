@@ -31,9 +31,9 @@ hours: 6.5
 
 | # | operation | tool | RPM | feed | DOC | result |
 |---|---|---|---|---|---|---|
-| 1 | install vise, indicate fixed jaw in X | Mitutoyo dial indicator in an R8 collet | — | — | — | ±12.5 µm over the jaw, after 1.5 h |
-| 2 | lay out the cut line | Dykem, tungsten scriber, combination square | — | — | — | line smeared: Dykem still wet |
-| 3 | saw off the bar | miter saw, no lubricant | not recorded | by hand | — | cut easily; two passes left a step |
+| 1 | install vise, indicate fixed jaw in X | Mitutoyo dial indicator in an R8 collet | - | - | - | ±12.5 µm over the jaw, after 1.5 h |
+| 2 | lay out the cut line | Dykem, tungsten scriber, combination square | - | - | - | line smeared: Dykem still wet |
+| 3 | saw off the bar | miter saw, no lubricant | not recorded | by hand | - | cut easily; two passes left a step |
 | 4 | mill long edge | 1/2 in 2-fl HSS end mill | 2500 | 10 mm/min (keyboard jog) | 0.1 mm | very clean |
 | 5 | mill long edge | same | 2500 | 10 mm/min | 1 mm | very clean |
 | 6 | mill long edge | same | 2500 | 10 mm/min | 2 mm | great finish, no chatter; vibration felt through the floor |

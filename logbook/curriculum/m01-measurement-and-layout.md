@@ -6,7 +6,7 @@ hours_estimated: 12
 hours_actual: 0
 ---
 
-# M01 — Measurement and layout
+# M01: Measurement and layout
 
 ## Objectives
 
@@ -29,7 +29,7 @@ hours_actual: 0
 
 - Calipers vs micrometer: measure one gauge block twenty times with each; compute your own spread. **This number is your real tolerance floor.**
 - Bore measurement: telescoping gauge, small-hole gauge, bore gauge
-- Indicating: runout, flatness, tram — what a DTI actually tells you
+- Indicating: runout, flatness, tram (what a DTI actually tells you)
 - Layout: bluing, scribing, edge finding with the touch probe, and the mill's work coordinates as the datum
 - Read the drawing sheets in `cad/out/pdf/` and translate three callouts into shop checks
 
@@ -55,7 +55,7 @@ compare.
   and a finish pass, cutting to an absolute work coordinate. 2026-10-30 lost a
   part the first way.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 **The allowance sheet for the first mill parts' stock.** Measure the stock for
 the `sm-knife-mount` blocks (M06) and the `ch-rocker-strap` flat (M07). For

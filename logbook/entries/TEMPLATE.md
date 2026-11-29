@@ -30,8 +30,8 @@ hours: 0.0
 ## What happened
 
 The honest narrative. What surprised me, what I did wrong, what I would do
-differently. Include the failed attempts — **this is the part the book cannot
-get anywhere else.**
+differently. Include the failed attempts; **the book cannot get this
+anywhere else.**
 
 ## Cost
 

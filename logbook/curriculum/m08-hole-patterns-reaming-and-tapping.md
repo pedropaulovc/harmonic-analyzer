@@ -6,7 +6,7 @@ hours_estimated: 16
 hours_actual: 0
 ---
 
-# M08 — Hole patterns, reaming and tapping
+# M08: Hole patterns, reaming and tapping
 
 ## Objectives
 
@@ -17,7 +17,7 @@ hours_actual: 0
 
 ## Prerequisites
 
-- m06 — blocks squared, so there are faces to locate holes from
+- m06 (blocks squared, so there are faces to locate holes from)
 
 ## References
 
@@ -33,7 +33,7 @@ hours_actual: 0
 - Position tolerance and what it means when you drill
 - Hole patterns from the program, in absolute work coordinates zeroed with the
   touch probe, instead of counting increments
-- Spot drill, drill, ream — and when to skip a step
+- Spot drill, drill, ream, and when to skip a step
 - Tapping by hand, under the spindle, and with a tapping head
 - Counterbores: depth from the right Z zero
 - Blind holes: tap drill depth, bottoming taps, chip packing
@@ -61,7 +61,7 @@ compare.
   one with too much, and compare them with one at the handbook allowance on a
   gauge pin.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 **`fr-rocker-arm-support`** foot holes: 4× 1/2-13 UNC-2B
 through the 6.35 mm foot, tap drill Ø10.716 mm (Ø10.72 displayed; 27/64 in),

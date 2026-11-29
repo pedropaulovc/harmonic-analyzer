@@ -107,7 +107,7 @@
 | Processor               | 2.5–3+ GHz                                    | 2.5–3+ GHz                                   |
 | Microsoft Windows       | Windows 10 (64-bit) v1809 or newer; Windows 11 | Windows 10 (64-bit) v1809 or newer; Windows 11 |
 | Apple macOS             | macOS 11 Big Sur; macOS 12 Monterey; macOS 13 Ventura (v2.0.15289+) | macOS 11 Big Sur; macOS 12 Monterey; macOS 13 Ventura (v2.0.15289+) |
-| Linux                   | —                                             | —                                            |
+| Linux                   | -                                             | -                                            |
 | Disk space              | 30 GB                                         | 30 GB                                        |
 | RAM                     | 8–32 GB                                       | 8–32 GB                                      |
 | Video graphics card     | DirectX 11-capable, Shader Model 5, min. 4 GB | DirectX 11-capable, Shader Model 5, min. 4 GB |
