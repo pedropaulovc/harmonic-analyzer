@@ -398,7 +398,10 @@ DRIVE_PIN_PRESS_INTERFERENCE = (
 if min(DRIVE_PIN_PRESS_INTERFERENCE) <= 0.0:
     raise AssertionError("the drive-pin hole band loses the press at its upper limit")
 # #290 fit row D14: the 98381A dowel (+.0001/+.0003) in the .0930 REAM_H7
-# hole presses .00035 to .00105.
+# hole presses .00035 to .00105.  The window is the press's stated bound,
+# its upper end included (owner ruling 2026-11-28 (Pedro), option A, closing
+# D9: the .0930 is kept; the .0928 grid size would press .00055-.00125;
+# cad/config/checks/dt-crankshaft-spec.yaml C-01).
 if not all(
     abs(have - want * dt_vn_crank_seat_drive_pin_spec.MM_PER_IN) <= 1e-6
     for have, want in zip(DRIVE_PIN_PRESS_INTERFERENCE, (0.00035, 0.00105))
