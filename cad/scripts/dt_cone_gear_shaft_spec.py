@@ -562,7 +562,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "Sec2": {"Sec2End": 3},
     "Sec1KeyseatProfile": {
         "Sec1KeyseatWidth": cone_land_key.KEYSEAT_PLACES,
-        "Sec1KeyseatS": cone_land_key.KEYSEAT_PLACES,
+        "Sec1KeyseatS": cone_land_key.KEYSEAT_S_PLACES,
     },
     "SocketProfile": {"SocketDia": cone_tip_cluster.STEM_PLACES},
     "Sec1KeyseatEndProfile": {"Sec1KeyseatEndSet": cone_land_key.KEY_END_SET_PLACES},

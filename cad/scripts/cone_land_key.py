@@ -51,21 +51,26 @@ KEY_STOCK_BAND = (0.0, -0.0508)  # +.000/-.002
 # Shaft keyseat: milled with a 1/16 end mill, width +.0020/-.0000 (the shop
 # table's milled-width row, .002 wide: the key slides in any keyseat a 1/16
 # end mill cuts, so the width needs no tighter band and no fit route), floor
-# at S = .3355 +.0000/-.0040, the row for a milled step located from its
-# datum (.004 wide).  S follows the broached keyway below: its largest is
+# at S = .335 +.000/-.004, the row for a milled step located from its datum
+# (.004 wide).  S follows the broached keyway below: its largest stays under
 # T's smallest less the largest key and the .0015 top clearance PR #2331 set
-# (.3995 - .0625 - .0015 = .3355).  .0395 deep at the keyseat's centreline,
-# .0044 deeper than ANSI B17.1's S for this key and land (.3411, below):
-# B17.1 keeps the standard shaft keyseat under a shallow hub, but here
-# .3411 + .0625 = .4036 stands over the broach's shallowest cut.
+# (.3995 - .0625 - .0015 = .3355), on the three-place grid (.335: the
+# former .3355 +.0000/-.0040 printed a nominal and limits off the shop's .001
+# grid, a rule-3 finding on the keyed arbor that shares it; the keyseat goes
+# .0005 deeper, the key's top clearance to .002, its least reach into a hub
+# keyway .0005 shorter).  .040 deep at the keyseat's centreline, .0061
+# deeper than ANSI B17.1's S for this key and land (.3411, below): B17.1
+# keeps the standard shaft keyseat under a shallow hub, but here .3411 +
+# .0625 = .4036 stands over the broach's shallowest cut.
 KEYSEAT_WIDTH_MM = KEY_SIZE_MM
 KEYSEAT_WIDTH_BAND = (0.0508, 0.0)  # +.0020/-.0000
-KEYSEAT_S_MM = 8.5217  # .3355
-KEYSEAT_S_BAND = (0.0, -0.1016)  # +.0000/-.0040
-KEYSEAT_PLACES = 4
+KEYSEAT_S_MM = 8.509  # .335
+KEYSEAT_S_BAND = (0.0, -0.1016)  # +.000/-.004
+KEYSEAT_PLACES = 4  # the width's (.0625) REF
+KEYSEAT_S_PLACES = 3
 # Distance of the keyseat floor from the land's axis, on +X.
 KEYSEAT_FLOOR_OFFSET_MM = KEYSEAT_S_MM - LAND_DIA_MM / 2.0
-KEYSEAT_DEPTH_MM = LAND_DIA_MM - KEYSEAT_S_MM  # .0395 at the centreline
+KEYSEAT_DEPTH_MM = LAND_DIA_MM - KEYSEAT_S_MM  # .040 at the centreline
 
 # Hub keyway: one pass of a 1/16 A broach, width +.0020/-.0000 (the shop
 # table's milled-width row, .002 wide; machinist review of PR #2331 at
@@ -186,8 +191,8 @@ if KEY_BOTTOM_FLAT_MIN_MM <= 0.0:
 # The key's top under a keyway's top, worst case: T at its minimum, S and the
 # key at their maximum, and the key lifted off the floor by the keyseat's
 # floor corner (KEY_SEAT_LIFT_MAX_MM, none while the key's least bottom
-# chamfer meets the corner).  At least .0015: a gear always slides over the
-# key.
+# chamfer clears the corner).  At least .0015 (.002 at the printed limits): a
+# gear always slides over the key.
 KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM = 0.0381  # .0015
 KEY_TOP_RADIAL_CLEARANCE_MIN_MM = (
     limits(KEYWAY_T_MM, KEYWAY_T_BAND)[0]

@@ -134,14 +134,15 @@ def test_one_broach_pass_lands_in_t_and_the_keyseat_clears_the_key_under_it() ->
     # ANSI B17.1 for a 1/16 key on Ø.375: T = D - Y + H/2 + .005 (.4087)
     # would cut past T's largest, where T030's web was ruled; its S =
     # D - Y - H/2 (.3411) would stand the key's top over T's smallest.  The
-    # printed S at its largest keeps the key's top .0015 under it.
+    # printed S at its largest (.335, on the .001 grid) keeps the key's top
+    # .002 under it, over the .0015 floor.
     key = cone_land_key.KEY_SIZE_MM
     key_max = _limits(key, cone_land_key.KEY_STOCK_BAND)[1]
     s_max = _limits(cone_land_key.KEYSEAT_S_MM, cone_land_key.KEYSEAT_S_BAND)[1]
     y = _chord_height(land, key)
     assert land - y + key / 2.0 + 0.127 > t_max
     assert land - y - key / 2.0 + key_max > t_min
-    assert t_min - s_max - key_max == pytest.approx(0.0381)
+    assert t_min - s_max - key_max == pytest.approx(0.0508)
 
 
 def test_every_keyed_web_is_proved_at_the_keyway_corner() -> None:

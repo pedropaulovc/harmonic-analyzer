@@ -282,7 +282,7 @@ def test_display_precision_is_owned_by_the_part() -> None:
         "Sec1End": 3,
         "Sec2End": 3,
         "Sec1KeyseatWidth": cone_land_key.KEYSEAT_PLACES,
-        "Sec1KeyseatS": cone_land_key.KEYSEAT_PLACES,
+        "Sec1KeyseatS": cone_land_key.KEYSEAT_S_PLACES,
         "SocketDia": cone_tip_cluster.STEM_PLACES,
         # The keyseat end's centre from the collar face: the title block's .XX.
         "Sec1KeyseatEndSet": 2,
@@ -1020,7 +1020,7 @@ def test_land_one_keyseat_runs_off_over_land_two_with_the_key_bands() -> None:
     assert keyway_min > land2_max
     assert spec.DRAWING_PRECISION["Sec1KeyseatProfile"] == {
         "Sec1KeyseatWidth": key.KEYSEAT_PLACES,
-        "Sec1KeyseatS": key.KEYSEAT_PLACES,
+        "Sec1KeyseatS": key.KEYSEAT_S_PLACES,
     }
     # Exact strip area against a fine numerical integration.
     radius = key.LAND_DIA_MM / 2.0
