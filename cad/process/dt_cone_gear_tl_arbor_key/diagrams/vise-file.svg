@@ -11,8 +11,8 @@
   <path class="cutter" d="M180 225L480 225L477 218L480 211L180 211L177 218Z"/>
   <line class="arrow" x1="210" y1="193" x2="390" y2="193"/>
   <text class="label" x="400" y="197">push stroke; caliper between passes</text>
-  <text class="datum-label" x="185" y="366" text-anchor="end">filed end down</text>
-  <line class="leader" x1="189" y1="361" x2="305" y2="361"/>
+  <text class="datum-label" x="185" y="405" text-anchor="end">filed end down</text>
+  <line class="leader" x1="189" y1="400" x2="305" y2="361"/>
   <line class="dims" x1="359" y1="229" x2="499" y2="229"/>
   <line class="dims" x1="469" y1="250" x2="499" y2="250"/>
   <line class="dims" x1="469" y1="361" x2="499" y2="361"/>

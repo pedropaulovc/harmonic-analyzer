@@ -35,7 +35,7 @@ machine = "To be written"
 title = "Traveler to come"
 
 [[setups.operations]]
-instruction = "Before the keyseat is cut, look at both corners of the 1/16 square end mill's end under a loupe, against a .004 radius gauge or a .004 feeler's corner: each must be sharp or smaller than R.004 (the sheet's keyseat floor corners, 2X R.004 MAX; the key's chamfers clear nothing larger). A worn or radiused corner: use another cutter."
+instruction = "Before the keyseat is cut, check both corners of the 1/16 square end mill's end against the .004 leaf of the owned feeler-gauge set (gauges.feeler-gauges): in good light, the leaf's edge held on the cutter's end beside each corner, the corner's rounding must not run onto the end farther than the leaf is thick (the sheet's keyseat floor corners, 2X R.004 MAX; the key's chamfers clear nothing larger). A corner rounded past the leaf, or worn: use another cutter."
 
 [[setups.operations]]
 instruction = "Process not written yet."

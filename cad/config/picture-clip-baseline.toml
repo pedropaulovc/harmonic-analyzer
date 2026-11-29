@@ -22,7 +22,6 @@ findings = [
 [plans.dt_cone_gear_tl_arbor_key]
 findings = [
   "LEADER | Op 20, from the front: the 1/16 square bar upright in the bench vise's soft jaws, gripped on two opposite flats, its end 1/32 above the jaw tops; the smooth file flat across the end files it square, the datum end. Drawn 1 in = 800 px; the jaws and the file's section are schematic. | flat across the end, square to the flats",
-  "LEADER | Op 40, from the front: the sawn piece filed end down in the soft jaws, its sawn end 1/32 above the jaw tops; the smooth file across it files it toward the cut length, .14–.16 across both ends. | soft jaw",
 ]
 
 [plans.dt_cone_tip_block]
