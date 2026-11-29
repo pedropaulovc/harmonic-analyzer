@@ -30,7 +30,7 @@
 # row; the stock BOM reads the registry SKU, which a stock_refs entry would
 # replace, so the bush's brass (stock-bought.toml c360-round-1-2, a .30 in
 # piece) is named in the stock line only. Every
-# tool but the junior hacksaw that slits the bush is on hand: the 1/16
+# tool is on hand, the junior hacksaw that slits the bush too: the 1/16
 # drill is in the owned 115-piece index (tools-drills.toml drill-1-16). The
 # .0630 reamer and its Class ZZ pins (reamer-0630, zz-pins-0630-0635) are no
 # longer needed.
@@ -114,7 +114,6 @@ ref = "saw-evolution-14"
 id = "hacksaw"
 name = "Junior hacksaw, 32 TPI"
 ref = "junior-hacksaw"
-status = "to_order"
 
 [[tools]]
 id = "file"

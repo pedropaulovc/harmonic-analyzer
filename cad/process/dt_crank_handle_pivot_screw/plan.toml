@@ -29,8 +29,9 @@
 #   junior hacksaw to a scribed depth, deburr, oil (FINISH: bright turned,
 #   oiled).
 #
-# Flagged: the junior hacksaw (tools-hand.toml junior-hacksaw) and the pin
-# gauges (gauges.pin-gauges, the slot's two pins) are to order. The owned
+# Flagged: the pin gauges (gauges.pin-gauges, the slot's two pins) and the
+# bench vise's aluminium soft jaws (tools-hand.toml soft-jaws-aluminium-5) are
+# to order; the junior hacksaw (tools-hand.toml junior-hacksaw) is on hand. The owned
 # 1 in x .032 slitting saw
 # the placeholder named would need a 3/8 in arbor not on record and an NC slot
 # file on the mill; the bench saw needs neither. No #4-40 ring gauge is on
@@ -50,6 +51,12 @@ turning_material = "steel_1018"
 # speeds, coolant); Setup 1's ops print the measured stack and the stations
 # written on this sheet, so nothing else in the old note was only this screw's.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4 waits for them."],
+]
 
 [cad]
 file = "../../out/features/dt_crank_handle_pivot_screw/features.toml"
@@ -186,14 +193,19 @@ ref = "die-stock-13-16"
 
 [[tools]]
 id = "hacksaw"
-name = "Hacksaw, 32 TPI blade"
+name = "Junior hacksaw, 32 TPI blade"
 ref = "junior-hacksaw"
-status = "to_order"
 
 [[tools]]
 id = "file"
 name = "Smooth file"
 ref = "jig-files"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -469,7 +481,7 @@ cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
 machine = "Bench"
-holding = "The bench vise with soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws."
+holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -525,7 +537,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX: the head in the bench vise's soft jaws, the smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that first crest, about .015); no burr left on it."
+instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX: the head in the bench vise's aluminium soft jaws, the smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that first crest, about .015); no burr left on it."
 feed = "hand"
 
 [[setups.operations]]

@@ -99,6 +99,7 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to mm radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them."],
 ]
 
 [cad]
@@ -383,8 +384,14 @@ ref = "riser-drill-9"
 
 [[tools]]
 id = "file"
-name = "Files; bench vise with soft jaws"
+name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[tools]]
 id = "lathe-file"
@@ -1221,7 +1228,7 @@ feed = "hand"
 machine_kind = "other"
 title = "Bench: deburr, mark, check, oil"
 machine = "Bench"
-holding = "Bench vise with soft jaws on the spigot."
+holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5) on the spigot."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -1245,7 +1252,7 @@ instruction = "Break all remaining outside edges R{{cad.edge_break_in:.3dot}} or
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Prick one punch mark on the dome, about .10 off the apex (the drawing: location not critical), the shaft upright in the soft jaws on the spigot, dome up. Stone off any raised burr round the mark."
+instruction = "Prick one punch mark on the dome, about .10 off the apex (the drawing: location not critical), the shaft upright in the aluminium soft jaws on the spigot, dome up. Stone off any raised burr round the mark."
 feed = "hand"
 
 [[setups.operations]]

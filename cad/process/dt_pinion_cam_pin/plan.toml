@@ -45,8 +45,9 @@
 # stock-bought.toml o1-drill-rod-5-32, McMaster 8893K162, 36 in, PO
 # 1103PCAMPOS). Flagged: the ball turner (shop/lathe.toml
 # tools.ball-radius-turner-lms-2569), the radius gauges
-# (gauges.radius-gauges) and the junior hacksaw that slits the bush are to
-# order. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
+# (gauges.radius-gauges) and the bench vise's aluminium soft jaws
+# (tools-hand.toml soft-jaws-aluminium-5) are to order; the junior hacksaw
+# that slits the bush is on hand. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
 # low-end O1 row.
 title = "Pinion Cam Pin"
 part = "{{cad.drawing_number}}"
@@ -63,6 +64,7 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: the ground rod's own surface is the drawing's Ra 63 cam contact, so hold it only in the brass split bush and never cut, file or stone it."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 6 waits for them."],
 ]
 
 [cad]
@@ -145,6 +147,11 @@ ref = "drill-21"
 id = "hacksaw"
 name = "Junior hacksaw, 32 TPI"
 ref = "junior-hacksaw"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
 [[tools]]
@@ -402,7 +409,7 @@ instruction = "Repeat Ops 180–280 on the second blank."
 machine_kind = "other"
 title = "Bench: break the edge, check, oil"
 machine = "Bench"
-holding = "Bench vise with soft jaws closed lightly on the split bush, the pin in the bush, the end being filed just clear of the bush's face."
+holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5) closed lightly on the split bush, the pin in the bush, the end being filed just clear of the bush's face."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

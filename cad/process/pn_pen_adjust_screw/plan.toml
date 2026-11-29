@@ -31,7 +31,7 @@
 #   shoulder; the carriage stops at the shoulder and the cross slide faces
 #   out to the head's O.D. and no further.
 # - The #0-80 UNF thread is die-cut by hand at the bench (registry: die-cut
-#   #0-80 thread), the head in the bench vise's soft jaws.
+#   #0-80 thread), the head in the bench vise's aluminium soft jaws.
 #
 # Setups: 1 saw the blank, mike the bar; 2 lathe: face the head end (skim
 # the head only if the bar is over .2500); 3 lathe: face the thread end to
@@ -41,7 +41,8 @@
 # Flagged: no #0-80 class 2A ring gauge and no tailstock die holder are on
 # record: the thread is die-cut at the bench and accepted by the blank's
 # major (micrometer, before the die) and a hand trial of the MHA-PN-VN-53
-# nut (McMaster 92671A115, the screw's mate).
+# nut (McMaster 92671A115, the screw's mate). The bench vise's aluminium soft
+# jaws are to order (tools-hand.toml soft-jaws-aluminium-5).
 title = "Pen Adjust Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -54,10 +55,16 @@ milling_material = "brass"
 turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, speeds,
-# coolant, homing, Feed Hold, tool changes, proving a file, burrs). No This
-# job rows: the note's one job fact ("The head is the bar as bought") is
-# Op 20's own words.
+# coolant, homing, Feed Hold, tool changes, proving a file, burrs). This job
+# holds only the soft jaws awaited: the note's one job fact ("The head is the
+# bar as bought") is Op 20's own words.
 standing = true
+
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 6 waits for them."],
+]
 
 [cad]
 file = "../../out/features/pn_pen_adjust_screw/features.toml"
@@ -170,8 +177,14 @@ ref = "drill-54"
 
 [[tools]]
 id = "file"
-name = "Files; bench vise with soft jaws"
+name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[tools]]
 id = "die"
@@ -390,7 +403,7 @@ instruction = "Over {{cad.step_dia_max_in:.4dot}} or under {{cad.step_dia_min_in
 machine_kind = "other"
 title = "Bench: die-cut the thread, check, bag"
 machine = "Bench"
-holding = "Bench vise with soft jaws on the head, the spigot up and square to the jaws."
+holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5) on the head, the spigot up and square to the jaws."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

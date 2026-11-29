@@ -96,7 +96,6 @@ status = "to_order"
 id = "hacksaw"
 name = "Junior hacksaw, 32 TPI"
 ref = "junior-hacksaw"
-status = "to_order"
 
 [[tools]]
 id = "saw"

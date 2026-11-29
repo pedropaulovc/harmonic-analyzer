@@ -5,7 +5,7 @@
 # its ends milled to the 10.62 length and four #0-80 taps drilled into its
 # flat top, each on a tooth's centre (ON TOOTH CENTRES ±.005).
 #
-# Route: Setup 1 bench, mike the section and saw the piece with the junior
+# Route: Setup 1 bench, mike the section and saw the piece with the 12 in
 # hacksaw. Setup 2 CNC teeth up on one parallel stack against the fixed jaw:
 # the LEFT end .30 in past the jaws' left side, pd-feed-rack-01-left mills it with the
 # cutter's side; re-gripped with the RIGHT end .30 in past the right side,
@@ -87,9 +87,10 @@
 #
 # Stock (cad/config/shop-equipment/ stock.sdp-rack-a-1b12-y324, to order,
 # price read live 2026-11-27): one 48 in rack gives four 10.75 pieces plus
-# kerfs (43.1 in): the part and three spares. Tools to order: the junior
-# hacksaw (tools.junior-hacksaw) and the Fisher tap guide
-# (tools.tap-guide-fisher).
+# kerfs (43.1 in): the part and three spares. Tools to order: the Fisher tap
+# guide (tools.tap-guide-fisher) and the bench vise's aluminium soft jaws
+# (tools.soft-jaws-aluminium-5). The rack is sawn with the 12 in hacksaw
+# (tools.hacksaw-12, on hand).
 #
 # Zeroing: every X/Y zero is the owned .200 in edge finder at 900 rpm
 # (logbook 2026-11-04, tools.edge-finder); every Z zero a tool on a .002
@@ -118,7 +119,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["To buy before Setup 1", "The SDP/SI A 1B12-Y324 rack, 48 in ($252.94, 11 weeks), the junior hacksaw and the Fisher tap guide. The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
+  ["To buy before Setup 1", "The SDP/SI A 1B12-Y324 rack, 48 in ($252.94, 11 weeks), and the Fisher tap guide. The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 1 waits for them."],
   ["Tooth centres", "Each tap goes on a tooth's centre. Where the teeth fall on a sawn piece is unknown, so Setup 2 measures each tap's tooth from an end and Setup 3 zeroes X on it, hole by hole. The tables carry every number, in mm; write each one in."],
 ]
 
@@ -141,9 +143,9 @@ blank_length_min_in = 10.72
 blank_length_max_in = 10.80
 blank_length_min_mm = 272.288
 blank_length_max_mm = 274.32
-# The junior hacksaw's kerf (authored, as dt_pinion_lever_pin: the blade is
-# not measured on record).
-kerf_in = 0.03
+# The 12 in hacksaw's kerf (authored: a 12 in blade's .025 back plus its set;
+# the blade is not measured on record).
+kerf_in = 0.04
 # The section: 3/16 REF square (cad.teeth_height_ref, cad.back_face_depth_ref)
 # with the spec's receiving room, twice drawn bar's .003 either side
 # (pd_feed_rack_spec.PURCHASED_RACK_SECTION_ROOM_IN): SDP/SI publishes none
@@ -297,8 +299,8 @@ name = "#0-80 bottoming tap"
 ref = "tap-0-80-bottoming"
 [[tools]]
 id = "saw"
-name = "Junior hacksaw (to order)"
-ref = "junior-hacksaw"
+name = "Hacksaw, 12 in, 24 TPI"
+ref = "hacksaw-12"
 [[tools]]
 id = "files"
 name = "Files"
@@ -307,14 +309,19 @@ ref = "jig-files"
 id = "deburring-set"
 name = "Deburring scraper set"
 ref = "deburring-set"
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw the piece"
 machine = "Bench"
-holding = "The bench vise with soft jaws, the rack flat top up."
+holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the rack flat top up on their flat faces."
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the rack's end in the bench vise's soft jaws, flat top up; the junior hacksaw's blade in its {{process.kerf_in:.2dot}} kerf on the waste side of the mark, {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in from the rack's end; the LEFT end marked; the rest of the 48 in rack drawn short to a break line." }
+diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the rack's end in the bench vise's soft jaws, flat top up; the 12 in hacksaw's blade in its {{process.kerf_in:.2dot}} kerf on the waste side of the mark, {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in from the rack's end; the LEFT end marked; the rest of the 48 in rack drawn short to a break line." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -329,7 +336,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the soft jaws, the line 1/16 out past them; saw on the waste side with the junior hacksaw, light strokes. File both ends' burrs off and mark the rack's own end LEFT: every X counts from it."
+instruction = "Scribe a line 10.75 from the rack's end with the combination square. The rack in the aluminium soft jaws, the line 1/16 out past them; saw on the waste side with the 12 in hacksaw, light strokes. File both ends' burrs off and mark the rack's own end LEFT: every X counts from it."
 feed = "hand"
 inspection = "Piece {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long on the combination square's 12 in blade. Shorter: saw another; longer: saw again."
 gauge_checks = "other"

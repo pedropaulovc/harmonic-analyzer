@@ -42,13 +42,14 @@ milling_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units,
 # homing, Feed Hold, tool changes, proving a file); the Holdings print the
-# paper and the soft jaws. This job keeps what only this pin needs.
+# paper and the aluminium soft jaws. This job keeps what only this pin needs.
 standing = true
 
 [[notes]]
 title = "This job"
 rows = [
   ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 90)."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3 grips the pin in them if it needs the vise."],
 ]
 
 [cad]
@@ -150,6 +151,12 @@ id = "file"
 name = "Smooth file"
 ref = "jig-files"
 
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: receive the pin"
@@ -229,7 +236,7 @@ instruction = "Raise the spindle clear and unclamp the pin and the spacer."
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 machine = "Bench"
-holding = "In the hand; the bench vise with soft jaws, the pin gripped lightly at its small end, if needed."
+holding = "In the hand; the bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the pin gripped lightly at its small end, if needed."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

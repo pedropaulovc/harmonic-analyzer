@@ -42,10 +42,9 @@
 # To order: the strip (stock-to-order.toml c260-h02-strip-032x2, McMaster
 # 8859K86; its rest goes to MHA-PD-14), the 1/16 downcut end mill
 # (tools-special-cutters.toml endmill-carbide-3fl-1-16-downcut, Harvey Tool
-# 896262, #3740), the junior hacksaw
-# (tools-hand.toml junior-hacksaw, bought for the DT pins anyway) and the pin
-# gauges (gauges.pin-gauges). The spoil plate is to make from owned stock.
-# On hand: the blue tape, the CA glue and its accelerator (consumables.toml
+# 896262, #3740) and the pin gauges (gauges.pin-gauges). The spoil plate is
+# to make from owned stock.
+# On hand: the junior hacksaw (tools-hand.toml junior-hacksaw), the blue tape, the CA glue and its accelerator (consumables.toml
 # hold-painters-tape-ca).
 #
 # Tool audit 2026-11-23 (row aviation-snips-straight): the two 2 in

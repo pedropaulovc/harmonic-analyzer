@@ -31,6 +31,7 @@ standing = true
 title = "This job"
 rows = [
   ["Not made here", "The two Ø.125 holes are drilled at assembly, not here."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 2 waits for them."],
 ]
 
 [cad]
@@ -60,7 +61,7 @@ ref = "saw-evolution-14"
 
 [[tools]]
 id = "files"
-name = "Files; bench vise, soft jaws"
+name = "Files"
 ref = "jig-files"
 
 [[tools]]
@@ -85,6 +86,12 @@ ref = "deburring-set"
 id = "stone"
 name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -114,9 +121,9 @@ instruction = "Saw the strip's end square (a skim). Then scribe {{process.blank_
 [[setups]]
 machine_kind = "other"
 title = "File the outline and corners, deburr, inspect"
-machine = "Bench vise, soft jaws"
+machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
-holding = "Soft jaws: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
+holding = "The aluminium soft jaws (tools.soft-jaws-aluminium-5), on their flat faces: the piece flat between them with the edge or end being filed standing just above the jaws' top (no more than .06 out, so the thin plate does not chatter)."
 datum = "The guide edge (filed first, straight and square) for the height; the left end (filed first, square to the guide edge) for the width."
 diagram = { file = "diagrams/file.svg", alt = "To scale, the finished plate's outline: the width {{cad.right_end_width_min_in:.2dot}}–{{cad.right_end_width_max_in:.2dot}} along the strip, the height {{cad.far_edge_height_min_in:.2dot}}–{{cad.far_edge_height_max_in:.2dot}} across it, the guide edge and the left end marked as the filing datums, the four R{{cad.corners_radius_nominal_in:.2dot}} corners; the two Ø.125 holes shown dashed as drilled at assembly." }
 envelope = "other"

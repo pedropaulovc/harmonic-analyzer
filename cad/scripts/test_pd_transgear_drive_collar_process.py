@@ -96,12 +96,14 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     # Fit audit 2026-11-23: the bore is drilled #11 (owned index) and the
     # reamed holes are gauged by their own pins, so the .1920 reamer and the
     # three Class ZZ pin pairs are gone; the .001-step set reads the flat
-    # pin's centre.
+    # pin's centre. The bench vise's aluminium soft jaws are to buy (owner
+    # ruling 2026-11-29: none owned).
     tools = {t["id"]: t.get("status") for t in PLAN["tools"]}
     assert {k for k, status in tools.items() if status == "to_order"} == {
         "reamer-0930",
         "reamer-0615",
         "pin-gauges",
+        "soft-jaws",
     }
     assert "drill-11" in tools and not {"reamer-1920", "drill-14"} & set(tools)
     assert not any(k.startswith("zz-") for k in tools)

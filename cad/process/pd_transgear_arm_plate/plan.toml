@@ -114,7 +114,7 @@ title = "This job"
 rows = [
   ["Edges", "The two long edges are the bar's, as supplied: no cut touches them."],
   ["To buy", "To buy before starting: the bar, the over/under reamer set (its .4385), the 3/8 in 82° countersink and the .061-.500 pin gauge set (Setup 2 checks the countersinks while the blank is still bonded)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both. The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3's straightening (if face A rocks) waits for them."],
 ]
 
 [cad]
@@ -394,6 +394,12 @@ status = "not_received"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
+status = "to_order"
+
+[[tools]]
+id = "soft-jaws"
+name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
+ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
 [[setups]]
@@ -702,7 +708,7 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if face A rocks: soft jaws in the bench vise; the plate standing on a side edge between them, two 1/8 in drill shanks across it near its ends on the hollow face, one across its middle on the crowned face. Close the vise a little, open it, lay the plate on the surface plate again; repeat in small steps."
+instruction = "Only if face A rocks: the aluminium soft jaws (tools.soft-jaws-aluminium-5) in the bench vise; the plate standing on a side edge between their flat faces, two 1/8 in drill shanks across it near its ends on the hollow face, one across its middle on the crowned face. Close the vise a little, open it, lay the plate on the surface plate again; repeat in small steps."
 inspection = "Face A lies on the surface plate without rocking."
 gauge_checks = "other"
 feed = "hand"
