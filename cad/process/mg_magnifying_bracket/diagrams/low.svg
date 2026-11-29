@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5: turned over, H down on the stacks, across the jaws as Setup 4, O to the right; MB04 faces L and mills the notch's lower half through to MB03's. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
+  <!-- Setup 5: turned over, H down on the stacks, across the jaws as Setup 4, O to the right; mg-magnifying-bracket-04-low faces L and mills the notch's lower half through to mg-magnifying-bracket-03-notch's. Left: from above, 1.8 px/mm; right: a section through the notch at the pass drawn, 4 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 5 (MB04_low): L to the width, then the notch through</text>
+  <text class="title" x="20" y="20">Setup 5 (mg-magnifying-bracket-04-low): L to the width, then the notch through</text>
   <!-- From above, the fixed jaw at the top, 1.8 px/mm: the jaws to scale
        (vise_jaw_width_mm 158.67), the blank 54.26 x 121.92 (the longest),
        the 1 in + 1/2 in stacks 4 in long and 1/8 thick lying along the jaws
@@ -50,7 +50,7 @@
   <text class="label" x="470" y="350">F</text>
   <text class="label" x="680" y="350">O</text>
   <text class="label" x="612" y="252">L: Z {{cad.high_side_width_mm:in.4dot}}, {{process.low_skim_mm:in.3dot}} off</text>
-  <text class="label" x="480" y="326">MB03's half, open</text>
-  <text class="label" x="470" y="372">notch down to Z {{process.notch_through_mm:in.3dot}}, {{process.notch_past_mm:in.3dot}} through MB03's floor</text>
+  <text class="label" x="480" y="326">the notch's first half, open</text>
+  <text class="label" x="470" y="372">notch down to Z {{process.notch_through_mm:in.3dot}}, {{process.notch_past_mm:in.3dot}} past the first half</text>
   <text class="datum-label" x="470" y="392">Z0 the stacks' top (H)</text>
 </svg>

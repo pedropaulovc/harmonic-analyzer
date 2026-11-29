@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 4, side elevation through the hole's plane, 200 px to the inch: +Y to the right along the hub's axis (y 200), Y0 the fixed jaw's face at x 500, the hub front face on it; the 1 in parallel under the body against the fixed jaw; the hole .174 in front of the axis at Y-.15 (x 470), the ream to .160 below the axis, the #56 knockout on through. Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 4: the hub gripped end to end on a parallel; CM02 drills, CM03 reams the key pin's chord hole</text>
+  <text class="title" x="20" y="22">Setup 4: pd-transgear-disc-hub-02-pin-hole drills, pd-transgear-disc-hub-03-pin-ream reams the key pin's chord hole</text>
   <rect class="clamp" x="500" y="100" width="60" height="270"/>
   <rect class="clamp" x="332" y="100" width="60.2" height="270"/>
   <rect class="fixture-support" x="475" y="254" width="25" height="116"/>

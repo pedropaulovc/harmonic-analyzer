@@ -20,19 +20,19 @@ blank's frame (keep-out and check shapes only).
 Route (plan text in ``plan.toml``): the strap and the two guide plates are
 cut from the 1/8 x 1-1/2 in bar on tabs, each blank flat on a 1/2 in 6061
 spoil plate on two 1 in parallels, gripped on its two as-supplied edges.
-PH01 (the strap blank, back face up): spot and drill the #15 screw hole,
-then the strap's outline on tabs. PH02 (two plate blanks end to end): each
+pn-pen-hanger-01-strap (the strap blank, back face up): spot and drill the #15 screw hole,
+then the strap's outline on tabs. pn-pen-hanger-02-plates (two plate blanks end to end): each
 plate's outline on tabs. The plates are bonded to the strap's front in the
-vise (Setup 5), and after the 24 h cure PH03, in that same clamping, cuts
+vise (Setup 5), and after the 24 h cure pn-pen-hanger-03-slots, in that same clamping, cuts
 both slots in line in one set of passes along the strap's axis.
 
 Work frames (G54), each set in its setup:
-- PH01: X0 the strap blank's left end (the strap's top end at +X), Y0 the
+- pn-pen-hanger-01-strap: X0 the strap blank's left end (the strap's top end at +X), Y0 the
   fixed jaw's face (the bar's edge on the strap's outer side), the strap at
   -Y; Z0 the spoil plate's top (the blank's underside), the back face up.
-- PH02: X0 the left plate blank's left end, Y0 the fixed jaw's face, Z0 the
+- pn-pen-hanger-02-plates: X0 the left plate blank's left end, Y0 the fixed jaw's face, Z0 the
   spoil plate's top; each plate's bonded end toward -X.
-- PH03: X0 the strap's foot end (the lower plate's outer face, flush with
+- pn-pen-hanger-03-slots: X0 the strap's foot end (the lower plate's outer face, flush with
   it), +X toward the top end; Y0 the fixed jaw's face (both plates' outer
   sides against it); Z0 the plates' far ends, the strap below.
 
@@ -53,9 +53,9 @@ COMMENT = "MHA-PN-02 pen hanger"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PH01_strap", (("strap_spot",), ("strap_drill",), ("strap_outline",))),
-    ("PH02_plates", ("plate_outline",)),
-    ("PH03_slots", ("slots",)),
+    ("pn-pen-hanger-01-strap", (("strap_spot",), ("strap_drill",), ("strap_outline",))),
+    ("pn-pen-hanger-02-plates", ("plate_outline",)),
+    ("pn-pen-hanger-03-slots", ("slots",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -471,7 +471,7 @@ def context(
     bottom = -through
     clear = jaw_top + CLEAR_MM
 
-    # PH01: the strap in its blank, back face up. Model -> work: X = e1 - y,
+    # pn-pen-hanger-01-strap: the strap in its blank, back face up. Model -> work: X = e1 - y,
     # Y = x - bar edge, Z = z + t (the front face on the spoil plate).
     e1 = p["top_waste_mm"]
     edge = p["bar_edge_offset_mm"]
@@ -587,7 +587,7 @@ def context(
             raise ValueError("a strap tab lies beside the lower plate's seat")
     strap_outline = _laps(corners, r8, 0, levels, t_max, strap_tabs, clear)
 
-    # PH02: two plate blanks end to end, each plate's bonded end to -X,
+    # pn-pen-hanger-02-plates: two plate blanks end to end, each plate's bonded end to -X,
     # centred across the bar. Model (lower plate) -> work: X = -z + e2 + z_bond
     # (the bond face at X = e2), Y = -x - bar_w / 2, Z = y - y_lower.
     e2 = p["plate_end_waste_mm"]
@@ -633,7 +633,7 @@ def context(
     for pc in plate_corners:
         plate_outline += _laps(pc, r8, 3, levels, t_max, plate_tabs, clear)
 
-    # PH03: the bonded strap in the vise, plates up. Model -> work: X = y - y_foot,
+    # pn-pen-hanger-03-slots: the bonded strap in the vise, plates up. Model -> work: X = y - y_foot,
     # Y = x - x_outer (the plates' outer sides on the fixed jaw), Z = -z + z_end.
     z_end = -(g["t"] + g["reach"])
     x_outer = half_w
@@ -708,7 +708,7 @@ def context(
         ]
     slots.append(f"G0 Z{_r(clear_6):.3f}")
 
-    # The 1/8 in collet's and the chuck's noses over the jaws (PH01/PH02
+    # The 1/8 in collet's and the chuck's noses over the jaws (pn-pen-hanger-01-strap/pn-pen-hanger-02-plates
     # cut within a holder's radius of the jaws): each tool's least
     # projection keeps its nose above the jaw tops at its deepest point.
     for what, deepest, projection in (
@@ -901,8 +901,8 @@ def context(
         ),
     ]
 
-    # Keep-outs. PH01/PH02: the jaws on the bar's edges from Z0 to their
-    # top, along the whole blank. PH03: the jaws on the plates' sides to
+    # Keep-outs. pn-pen-hanger-01-strap/pn-pen-hanger-02-plates: the jaws on the bar's edges from Z0 to their
+    # top, along the whole blank. pn-pen-hanger-03-slots: the jaws on the plates' sides to
     # their top, the packing block on the plates' inner sides, and each
     # plate's two arms beside the slot's widest limit.
     long = p["blank_length_max_mm"] + 2 * JAW_DEPTH_MM
@@ -949,7 +949,7 @@ def context(
         e for k, pc in enumerate(plate_corners) for e in _elements(pc, f"plate {k + 1}")
     ]
     hole_xy = [[_r(hole[0]), _r(hole[1])]]
-    name = "PH01_strap"
+    name = "pn-pen-hanger-01-strap"
     expect += [
         [
             name,
@@ -990,7 +990,7 @@ def context(
             },
         ],
     ]
-    name = "PH02_plates"
+    name = "pn-pen-hanger-02-plates"
     expect += [
         [
             name,
@@ -1016,7 +1016,7 @@ def context(
             },
         ],
     ]
-    name = "PH03_slots"
+    name = "pn-pen-hanger-03-slots"
     expect += [
         [
             name,
@@ -1089,13 +1089,13 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 
 
 # The as-machined report (``cad/scripts/_as_machined.py``) cannot take this
-# part: it is built up from three blanks (the strap's, PH01; the two plates'
-# end to end in PH02's one frame) bonded at gauge-block places before PH03,
+# part: it is built up from three blanks (the strap's, pn-pen-hanger-01-strap; the two plates'
+# end to end in pn-pen-hanger-02-plates's one frame) bonded at gauge-block places before pn-pen-hanger-03-slots,
 # and the report holds one blank per part.
 AS_MACHINED_NOT_COVERED = (
     "a built-up part: the STEP is the strap with two bonded guide plates, cut"
-    " from three blanks (the strap's in PH01, the two plates' end to end in"
-    " PH02, whose one frame maps only the lower plate onto the model) and"
-    " bonded at gauge-block places before PH03 slots them; the report holds"
+    " from three blanks (the strap's in pn-pen-hanger-01-strap, the two plates' end to end in"
+    " pn-pen-hanger-02-plates, whose one frame maps only the lower plate onto the model) and"
+    " bonded at gauge-block places before pn-pen-hanger-03-slots slots them; the report holds"
     " one blank per part"
 )

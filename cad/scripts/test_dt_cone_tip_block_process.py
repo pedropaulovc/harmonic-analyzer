@@ -123,7 +123,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
     # Every program but the saw's loads its first tool: the saw is mounted
     # on its arbor by hand, with no tool-setter length.
     names = [name for name, _ops in RECIPE.PROGRAMS]
-    assert set(RECIPE.LOAD_FIRST_TOOL) == set(names) - {"DT11_slit"}
+    assert set(RECIPE.LOAD_FIRST_TOOL) == set(names) - {"dt-cone-tip-block-11-slit"}
     taps = {key: stop for key, stop in context["manual"].items() if key != "slit_check"}
     assert set(taps) == {"tap_foot", "tap_pinch", "tap_adjuster"}
     for stop in taps.values():
@@ -249,7 +249,7 @@ def test_the_slit_saw_steps_in_to_the_slits_depth(context) -> None:
     assert first[0] == pytest.approx(steps[0] / 2, abs=2e-3)
     assert first[0] == pytest.approx(p["slit_first_pass_mm"], abs=1e-3)
     assert steps[0] == pytest.approx(p["slit_step_mm"], abs=1e-3)
-    groups = dict(RECIPE.PROGRAMS)["DT11_slit"]
+    groups = dict(RECIPE.PROGRAMS)["dt-cone-tip-block-11-slit"]
     assert [group[0] for group in groups] == ["slit_first", "slit_check", "slit"]
     stop = context["manual"]["slit_check"]
     assert stop["tool"] == context["numbers"]["slit-saw"]
@@ -261,7 +261,7 @@ def test_the_adjuster_is_drilled_where_it_is_countersunk_and_tapped(context) -> 
     drilled = next(
         kwargs["centres"]
         for program, check, kwargs in context["expect"]
-        if program.startswith("DT08_adjuster") and check == "holes"
+        if program.startswith("dt-cone-tip-block-08-adjuster") and check == "holes"
     )
     assert [context["manual"]["tap_adjuster"]["at"]] == [drilled[0]]
 

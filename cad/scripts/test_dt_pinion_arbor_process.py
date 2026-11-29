@@ -54,7 +54,7 @@ def test_the_programs_drill_each_station_in_its_overhang_into_air():
         for program, check, k in ctx["expect"]
         if check == "holes"
     }
-    assert centres == {"PA01_cross_hole": [[cross, 0.0]], "PA02_pin_hole": [[pin, 0.0]]}
+    assert centres == {"dt-pinion-arbor-01-cross-hole": [[cross, 0.0]], "dt-pinion-arbor-02-pin-hole": [[pin, 0.0]]}
     bottoms = [k["z_bottom"] for _p, check, k in ctx["expect"] if check == "holes"]
     assert min(bottoms) < -p["bar_dia_mm"]
     assert offset - f["cross_hole"]["station"][0] < p["cross_jaw_left_mm"]

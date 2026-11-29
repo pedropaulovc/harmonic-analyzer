@@ -21,38 +21,38 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): a strip about .80 wide sawn off the end
 of the 1/2 x 2-1/4 in 1018 flat, the bar's 2-1/4 width the block's height.
-DT01 (lying, gripped on the bar's edges) faces S to the depth off the
-cold-finished N; DT02 (on edge, gripped on N and S) skims E; DT03 (upright)
-skims the top; DT04 (upright, turned over) faces the seat to the height,
-spots and drills the #43 foot hole from it, DT05 brings the tap guide over
-it. DT06 (on edge, E down) faces W to the width, spots and drills the #43
+dt-cone-tip-block-01-depth (lying, gripped on the bar's edges) faces S to the depth off the
+cold-finished N; dt-cone-tip-block-02-east (on edge, gripped on N and S) skims E; dt-cone-tip-block-03-top (upright)
+skims the top; dt-cone-tip-block-04-seat (upright, turned over) faces the seat to the height,
+spots and drills the #43 foot hole from it, dt-cone-tip-block-05-foot-tap brings the tap guide over
+it. dt-cone-tip-block-06-west (on edge, E down) faces W to the width, spots and drills the #43
 pinch hole through both halves (the block's two sides of the slit), opens
-the W half #30 to the slot; DT07 (W down) brings the tap guide over it from
-E. DT08 (lying, N up) spots, drills #3
+the W half #30 to the slot; dt-cone-tip-block-07-pinch-tap (W down) brings the tap guide over it from
+E. dt-cone-tip-block-08-adjuster (lying, N up) spots, drills #3
 through and countersinks the adjuster, its height from the seat the
-measured MHA-DT-05 axis height H (a G54 X shift the traveler sets); DT09
-brings the tap guide over it; DT10 (S up) countersinks its other end.
-DT11 (on edge, E down, the top end past the right jaw side) saws the slit
+measured MHA-DT-05 axis height H (a G54 X shift the traveler sets); dt-cone-tip-block-09-adjuster-tap
+brings the tap guide over it; dt-cone-tip-block-10-south-csk (S up) countersinks its other end.
+dt-cone-tip-block-11-slit (on edge, E down, the top end past the right jaw side) saws the slit
 into the adjuster with the owned 2-3/4 x .064 slitting saw on the owned R8
 stepped arbor: a light first pass, a stop to read the friction drive's
 marker lines, then the rest.
 
 Work frames (G54), each set in its setup:
-- DT01: X0 the strip's E-marked sawn face (left), Y0 the fixed jaw (the
+- dt-cone-tip-block-01-depth: X0 the strip's E-marked sawn face (left), Y0 the fixed jaw (the
   bar edge toward the seat), Z0 the stacks' top (N).
-- DT02: X0 the unmarked bar edge, the top to be (left; the seat edge to
+- dt-cone-tip-block-02-east: X0 the unmarked bar edge, the top to be (left; the seat edge to
   the right), Y0 the fixed jaw (N), Z0 E skimmed.
-- DT03: X0 W (left), Y0 the fixed jaw (N), Z0 the top skimmed.
-- DT04/DT05: X0 E (left), Y0 the fixed jaw (N), Z0 the parallels' top (the
+- dt-cone-tip-block-03-top: X0 W (left), Y0 the fixed jaw (N), Z0 the top skimmed.
+- dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: X0 E (left), Y0 the fixed jaw (N), Z0 the parallels' top (the
   top).
-- DT06: X0 the seat (left), Y0 the fixed jaw (N), Z0 the stacks' top (E).
-- DT07: X0 the seat (right, the block to -X), Y0 the fixed jaw (N); no Z0.
-- DT08/DT09: X0 the seat (left) shifted by H - 1.500, Y0 the fixed jaw (E),
+- dt-cone-tip-block-06-west: X0 the seat (left), Y0 the fixed jaw (N), Z0 the stacks' top (E).
+- dt-cone-tip-block-07-pinch-tap: X0 the seat (right, the block to -X), Y0 the fixed jaw (N); no Z0.
+- dt-cone-tip-block-08-adjuster/dt-cone-tip-block-09-adjuster-tap: X0 the seat (left) shifted by H - 1.500, Y0 the fixed jaw (E),
   Z0 the nominal depth below N (touched off on N, so the countersink is cut
   from the face whatever the block's depth).
-- DT10: X0 the seat (right, the block to -X) shifted by H - 1.500, Y0 the
+- dt-cone-tip-block-10-south-csk: X0 the seat (right, the block to -X) shifted by H - 1.500, Y0 the
   fixed jaw (E), Z0 the nominal depth below S (touched off on S).
-- DT11: X0 the top (right, the block to -X), Y0 the fixed jaw (N), Z0 the
+- dt-cone-tip-block-11-slit: X0 the top (right, the block to -X), Y0 the fixed jaw (N), Z0 the
   stacks' top (E); Z is the saw's lower face.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -84,25 +84,25 @@ COMMENT = "MHA-DT-21 cone tip block"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes. A literal: dodo.py reads it with ast.literal_eval.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("DT01_depth", ("depth_face",)),
-    ("DT02_east", ("east_face",)),
-    ("DT03_top", ("top_face",)),
-    ("DT04_seat", (("seat_face",), ("foot_spot",), ("foot_drill",))),
-    ("DT05_foot_tap", ("tap_foot",)),
+    ("dt-cone-tip-block-01-depth", ("depth_face",)),
+    ("dt-cone-tip-block-02-east", ("east_face",)),
+    ("dt-cone-tip-block-03-top", ("top_face",)),
+    ("dt-cone-tip-block-04-seat", (("seat_face",), ("foot_spot",), ("foot_drill",))),
+    ("dt-cone-tip-block-05-foot-tap", ("tap_foot",)),
     (
-        "DT06_west",
+        "dt-cone-tip-block-06-west",
         (("west_face",), ("pinch_spot",), ("pinch_drill",), ("pinch_clearance",)),
     ),
-    ("DT07_pinch_tap", ("tap_pinch",)),
-    ("DT08_adjuster", (("adjuster_spot",), ("adjuster_drill",), ("north_csk",))),
-    ("DT09_adjuster_tap", ("tap_adjuster",)),
-    ("DT10_south_csk", ("south_csk",)),
-    ("DT11_slit", (("slit_first",), ("slit_check",), ("slit",))),
+    ("dt-cone-tip-block-07-pinch-tap", ("tap_pinch",)),
+    ("dt-cone-tip-block-08-adjuster", (("adjuster_spot",), ("adjuster_drill",), ("north_csk",))),
+    ("dt-cone-tip-block-09-adjuster-tap", ("tap_adjuster",)),
+    ("dt-cone-tip-block-10-south-csk", ("south_csk",)),
+    ("dt-cone-tip-block-11-slit", (("slit_first",), ("slit_check",), ("slit",))),
 )
 # The end mill, drill and chamfer programs and the tap stops load their own
 # first tool (M6, the tool setter); the saw program runs on the saw already
 # on its arbor and touched off, which the tool setter cannot measure.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "DT11_slit")
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "dt-cone-tip-block-11-slit")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the cutoff saw, the taps and the files are not).
 CAM_TOOLS = (
@@ -675,7 +675,7 @@ def context(
     # The adjuster: #3 through from N, drill_past_mm past S.
     adj_tip = -(p["drill_past_mm"] + _point(d3))
     _agree(plan, "adjuster_tip_height_mm", adj_tip)
-    # DT08 is touched off on N at the nominal depth (so the countersink is
+    # dt-cone-tip-block-08-adjuster is touched off on N at the nominal depth (so the countersink is
     # cut from N): the #3's full diameter still runs past S on the deepest
     # block, and its point no further below the stacks' top on the thinnest
     # than the stack check below allows (it is in the air between them).
@@ -775,7 +775,7 @@ def context(
     _agree(plan, "upright_grip_mm", upright_grip)
     t_par = p["parallel_thickness_mm"]
     # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the tallest tapping setup (DT04/DT05: the 1/2
+    # clearance, the vise bed, the tallest tapping setup (dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: the 1/2
     # in parallels and the block before its seat is faced, the setup's work
     # top) and the collet's gauge, rounded down to .01 in; the tap's own
     # reach the stack less the guide.
@@ -795,7 +795,7 @@ def context(
         "tap_wrench_reach_max_mm",
         math.floor((stack_max - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
     )
-    # DT09 taps the 1/4-28 with the block lying on the 1.5 in stacks: its
+    # dt-cone-tip-block-09-adjuster-tap taps the 1/4-28 with the block lying on the 1.5 in stacks: its
     # own ceiling, the deepest block in place of the upright one.
     adj_stack = (
         machine["spindle_to_table_mm"][1]
@@ -1127,7 +1127,7 @@ def context(
     if foot_xy != [_r(foot["at"][0] - east_x), _r(foot["at"][2] - north_z)]:
         raise ValueError(f"foot hole {foot_xy} is not where the seat frame puts it")
     if not (0 < pinch_xy[0] < length and -depth < pinch_xy[1] < 0):
-        raise ValueError(f"pinch hole {pinch_xy} is not on the block in DT06")
+        raise ValueError(f"pinch hole {pinch_xy} is not on the block in dt-cone-tip-block-06-west")
     if not math.isclose(pinch_xy[0], -tap_pinch_xy[0]) or adj_xy[0] != -south_xy[0]:
         raise ValueError("a hole's place differs between its setups")
 
@@ -1263,7 +1263,7 @@ def context(
                 _face(levels, top, xs, ys),
             )
         )
-    # DT04: the seat, then the foot hole.
+    # dt-cone-tip-block-04-seat: the seat, then the foot hole.
     levels, top, xs, ys, _y, frame, _span = faces["seat_face"]
     jobs.append(
         job(
@@ -1293,7 +1293,7 @@ def context(
             _pecked(foot_xy, length, foot_tip, peck43, seat_clear),
         )
     )
-    # DT06: W to the width is posted above; the pinch hole.
+    # dt-cone-tip-block-06-west: W to the width is posted above; the pinch hole.
     west_clear = width + CLEAR_MM
     jobs.append(
         job(
@@ -1322,7 +1322,7 @@ def context(
             _pecked(pinch_xy, width, clear_tip, peck, west_clear),
         )
     )
-    # DT08: the adjuster from N; DT10: S's countersink.
+    # dt-cone-tip-block-08-adjuster: the adjuster from N; dt-cone-tip-block-10-south-csk: S's countersink.
     adj_clear = depth + CLEAR_MM
     csk_tip = depth - z_t
     _agree(plan, "csk_tip_height_mm", csk_tip)
@@ -1362,7 +1362,7 @@ def context(
             _countersink(south_xy, depth, csk_tip, orbit, adj_clear),
         )
     )
-    # DT11: the slit, passes along +Y (conventional: the M3 saw right of the
+    # dt-cone-tip-block-11-slit: the slit, passes along +Y (conventional: the M3 saw right of the
     # top end), from beside the moving jaw's side of the block to past the
     # fixed jaw's. The first, light pass is a section of its own: the stop
     # after it reads the friction drive's marker line before the full passes.
@@ -1491,7 +1491,7 @@ def context(
         if gap <= 0:
             raise ValueError(f"process.{key}: the hole can reach a stack")
         _agree(plan, key, gap)
-    # DT11: the jaws inward of the overhang, the stacks inside them, the
+    # dt-cone-tip-block-11-slit: the jaws inward of the overhang, the stacks inside them, the
     # spacer strip standing on the vise bed at the jaws' left end, and the
     # block itself (the arbor's parts must miss it at every Z).
     side = -overhang
@@ -1591,9 +1591,9 @@ def context(
         ]
 
     for name, key in (
-        ("DT01_depth", "depth_face"),
-        ("DT02_east", "east_face"),
-        ("DT03_top", "top_face"),
+        ("dt-cone-tip-block-01-depth", "depth_face"),
+        ("dt-cone-tip-block-02-east", "east_face"),
+        ("dt-cone-tip-block-03-top", "top_face"),
     ):
         top = faces[key][1]
         expect += [
@@ -1609,7 +1609,7 @@ def context(
     seat_keep = keep["seat_face"]
     for name, top, tools, rpms, deepest, sections in (
         (
-            "DT04_seat",
+            "dt-cone-tip-block-04-seat",
             s_raw_max,
             ["em-half", "spot", "drill-43"],
             [face_rpm, spot_rpm, d43_rpm],
@@ -1627,7 +1627,7 @@ def context(
             ],
         ),
         (
-            "DT06_west",
+            "dt-cone-tip-block-06-west",
             w_raw_max,
             ["em-half", "spot", "drill-43", "drill-30"],
             [face_rpm, spot_rpm, d43_rpm, d30_rpm],
@@ -1647,7 +1647,7 @@ def context(
             ],
         ),
         (
-            "DT08_adjuster",
+            "dt-cone-tip-block-08-adjuster",
             depth,
             ["spot", "drill-3", "chamfer"],
             [spot_rpm, d3_rpm, csk_rpm],
@@ -1681,7 +1681,7 @@ def context(
                 for check, kwargs in checks
                 if check != "depth"
             ]
-    name = "DT10_south_csk"
+    name = "dt-cone-tip-block-10-south-csk"
     expect += [
         [
             name,
@@ -1693,7 +1693,7 @@ def context(
         [name, "depth", {"z_min": _r(csk_tip)}],
         *[[name, check, kwargs] for check, kwargs in csk_checks(south_xy, south_keep)],
     ]
-    name = "DT11_slit"
+    name = "dt-cone-tip-block-11-slit"
     expect += [
         [name, "tool_changes", {"z_top": width, "tools": [], "loads_first": False}],
         [name, "spindle", {"rpm": [[saw_rpm]]}],
@@ -1750,9 +1750,9 @@ def context(
                 ]
             )
     for program, key, top in (
-        ("DT05_foot_tap", "tap_foot", length),
-        ("DT07_pinch_tap", "tap_pinch", width),
-        ("DT09_adjuster_tap", "tap_adjuster", depth),
+        ("dt-cone-tip-block-05-foot-tap", "tap_foot", length),
+        ("dt-cone-tip-block-07-pinch-tap", "tap_pinch", width),
+        ("dt-cone-tip-block-09-adjuster-tap", "tap_adjuster", depth),
     ):
         expect += [
             [

@@ -16,7 +16,7 @@ the vise jaws' depth (keep-out shapes only).
 Route (``plan.toml``): the pin is bought (McMaster 98390A254, No. 3 taper
 pin); on the mill it lies along the vise jaws on one 1 in parallel standing
 on edge, the big end .25 in out past the jaws' left side, a wrung gauge-block
-spacer on the parallel's right end. DP01 spots the hole with the #1 centre
+spacer on the parallel's right end. dt-crank-pin-01-ring-hole spots the hole with the #1 centre
 drill and pecks the #45 through, in the overhang, into air.
 
 Work frame (G54): X0 the big end's rim plane, +X along the pin toward the
@@ -33,10 +33,10 @@ from typing import Any
 STEM = "dt_crank_pin"
 COMMENT = "MHA-DT-09 crank pin"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("DP01_ring_hole", (("hole_spot",), ("hole_drill",))),
+    ("dt-crank-pin-01-ring-hole", (("hole_spot",), ("hole_drill",))),
 )
 # The program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("DP01_ring_hole",)
+LOAD_FIRST_TOOL = ("dt-crank-pin-01-ring-hole",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the files are not).
 CAM_TOOLS = ("spot", "drill-45")

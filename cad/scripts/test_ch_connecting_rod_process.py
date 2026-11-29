@@ -113,12 +113,12 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     }
     # The pin holes on the crowns' centres, a blank's width apart; the #49's
     # full diameter .5 mm and the reamer's 1.0 mm past face D.
-    assert holes["CR07_pin@1"] == ([[181.866, -25.4], [181.866, -76.2]], -1.057)
-    assert holes["CR07_pin@2"][1] == -1.0
+    assert holes["ch-connecting-rod-08-pin@1"] == ([[181.866, -25.4], [181.866, -76.2]], -1.057)
+    assert holes["ch-connecting-rod-08-pin@2"][1] == -1.0
     # Seven tabs per rod, each .060 thick on the shank's near face; the
     # outline in three levels.
     outline = next(
-        kw for p, c, kw in ctx["expect"] if p == "CR08_outline@0" and c == "outline"
+        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-09-outline@0" and c == "outline"
     )
     assert len(outline["tabs"]) == 14
     assert {(t["top"], t["floor"], t["thickness"]) for t in outline["tabs"]} == {
@@ -128,14 +128,14 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     # The saw's two heights, each three steps into the crowns: a step is what
     # the arbor's friction drive carries with its reserve.
     saw = next(
-        kw for p, c, kw in ctx["expect"] if p == "CR06_slot" and c == "side_passes"
+        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-07-slot" and c == "side_passes"
     )
     assert (saw["final"], saw["raw"]) == (207.012, 221.744)
     assert saw["max_step"] == pytest.approx(14.732 / 3)
     # The end trim: two passes of 1/16 in from the longest blank's end to the
     # crowns, each 6.6 mm deep, on the measured deep setting.
     trim = next(
-        kw for p, c, kw in ctx["expect"] if p == "CR04a_end_trim" and c == "side_passes"
+        kw for p, c, kw in ctx["expect"] if p == "ch-connecting-rod-04-end-trim" and c == "side_passes"
     )
     assert (
         trim["final"],
@@ -155,13 +155,13 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_saw_is_mounted_and_moved_only_where_its_arbor_clears(ctx) -> None:
     p = PLAN["parameters"]
-    # CR05 leaves T1 parked over the touch-off station: up, then X, then Y.
+    # ch-connecting-rod-06-bore leaves T1 parked over the touch-off station: up, then X, then Y.
     assert _lines(ctx, "bore")[-3:] == [
         f"G0 Z{p['saw_park_z_mm']:.3f}",
         f"G0 X{p['saw_touch_x_mm']:.3f}",
         "G0 Y-25.400",
     ]
-    # CR06 rises straight up from the touch-off before any X or Y move, and
+    # ch-connecting-rod-07-slot rises straight up from the touch-off before any X or Y move, and
     # moves between passes at that height (down to a pass only beside the
     # load, 1 mm over the stock top).
     for key in ("slot_light", "slot"):
@@ -233,7 +233,7 @@ def test_the_slot_program_stops_after_a_light_pass_for_the_witness_lines(
     )
     # Then M5, the operator's %msg and M0; the rest restarts on its own M3.
     _post(ctx, tmp_path)
-    text = (tmp_path / "CR06_slot.nc").read_text(encoding="utf-8").splitlines()
+    text = (tmp_path / "ch-connecting-rod-07-slot.nc").read_text(encoding="utf-8").splitlines()
     stop = text.index("M0")
     assert text.count("M0") == 1 and "M6" not in " ".join(text)
     assert text[stop - 2] == "M5" and "WITNESS LINES" in text[stop - 1]
@@ -506,7 +506,7 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
                 "saw_below_max_mm": 17.78,
                 "saw_clear_z_mm": 29.13,
             },
-            "under the stock top in CR06's air proof",
+            "under the stock top in ch-connecting-rod-07-slot's air proof",
         ),
         (
             {

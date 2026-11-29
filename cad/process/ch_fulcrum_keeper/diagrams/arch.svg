@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 5: lying, I up, seat to the right (X0); FK04 profiles the crown and spots, D drills and F drills the bore on its centre, above the jaw tops. 1 in = 139.7 px. -->
+  <!-- Setup 5: lying, I up, seat to the right (X0); ch-fulcrum-keeper-04-crown-bore profiles the crown and spots, D drills and F drills the bore on its centre, above the jaw tops. 1 in = 139.7 px. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 5 (FK04_crown_bore): the crown and the bore, I up</text>
+  <text class="title" x="20" y="20">Setup 5 (ch-fulcrum-keeper-04-crown-bore): the crown and the bore, I up</text>
   <text class="label" x="20" y="45">From above (the fixed jaw at the top, the seat at the right):</text>
   <rect class="clamp" x="183.24" y="58" width="266.76" height="22"/>
   <text class="label-on-clamp" x="347.64" y="73" text-anchor="middle">fixed jaw</text>

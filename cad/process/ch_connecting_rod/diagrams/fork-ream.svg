@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" width="780" height="430" font-family="sans-serif" font-size="13">
-  <!-- Setup 5, the .0775 reamer. Hand picture. The section along fork 1's centre line (Y -25.400) at 8 px/mm: the fork 6.096 thick (fork_thickness_mm) on Z0, the plate's top (face D), its crown X 186.819 (crown_x_mm); the slot cut by CR06 from its floor X 172.087 (slot_floor_x_mm) to the crown, between Z 1.702 (saw_low_mm) and 4.394 (saw_high_mm 2.769 + the saw's 1.626); the pin hole at X 181.866 (pin_x_mm). The jaws end at X 170.674 and the plate at 152.4: the fork is in the air. The .0775 reamer to scale (cutter_dia_mm 1.9685 = 15.7 px; plan tool reamer-0775), its end drawn as the near half of the end face, 12 % deep, its true end at CR07's Z -1.000 (ream_past_mm 1.0); drawn short to a break line (its chuck not drawn). -->
+  <!-- Setup 5, the .0775 reamer. Hand picture. The section along fork 1's centre line (Y -25.400) at 8 px/mm: the fork 6.096 thick (fork_thickness_mm) on Z0, the plate's top (face D), its crown X 186.819 (crown_x_mm); the slot cut by ch-connecting-rod-07-slot from its floor X 172.087 (slot_floor_x_mm) to the crown, between Z 1.702 (saw_low_mm) and 4.394 (saw_high_mm 2.769 + the saw's 1.626); the pin hole at X 181.866 (pin_x_mm). The jaws end at X 170.674 and the plate at 152.4: the fork is in the air. The .0775 reamer to scale (cutter_dia_mm 1.9685 = 15.7 px; plan tool reamer-0775), its end drawn as the near half of the end face, 12 % deep, its true end at ch-connecting-rod-08-pin's Z -1.000 (ream_past_mm 1.0); drawn short to a break line (its chuck not drawn). -->
   <rect class="paper" x="0" y="0" width="780" height="430"/>
-  <text class="title" x="20" y="24">Setup 5, CR07 T5, the .0775 reamer: section along fork 1 (8 px/mm); from above (4 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 5, ch-connecting-rod-08-pin T5, the .0775 reamer: section along fork 1 (8 px/mm); from above (4 px/mm)</text>
   <rect class="clamp" x="20" y="160.24" width="185.39" height="150.76"/>
   <text class="label-on-clamp" x="28" y="178.24">fixed jaw (behind), ends X 170.7</text>
   <path class="part-kept" d="M334.55 166.23L334.55 215L20 215L17 210.94L20 206.87L17 202.81L20 198.74L17 194.68L20 190.62L17 186.55L20 182.49L17 178.42L20 174.36L17 170.3L20 166.23Z"/>
@@ -15,7 +15,7 @@
   <text class="label-on-clamp" x="28" y="233">Z0: D, the plate's top level</text>
   <line class="leader" x1="248" y1="287" x2="248" y2="191"/>
   <circle class="leader-dot" cx="248" cy="191" r="2"/>
-  <text class="label" x="211.39" y="301">the slot (CR06), between the tines</text>
+  <text class="label" x="211.39" y="301">the slot (ch-connecting-rod-07-slot), between the tines</text>
   <text class="label" x="308.93" y="87">.0775 reamer, through both tines,</text>
   <text class="label" x="308.93" y="103">in and out at feed;</text>
   <text class="label" x="308.93" y="119">its tip {{process.ream_past_mm:in.3dot}} past D</text>

@@ -16,19 +16,19 @@ the approach, safe and clearance heights, the face overhang and the vise
 jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the blank stands upright on two 1 in
-parallels in the vise, bottom end up: MC01 faces the bottom, spots and
-drills the rod hole (#43); MC02 brings the tap guide over it for tapping by
-hand. It then lies corner up between the parallels: MC03 spots the corner
-and drills F through both corners. Upright again, top end up: MC04 faces the
+parallels in the vise, bottom end up: mg-magnifying-clamp-01-bottom faces the bottom, spots and
+drills the rod hole (#43); mg-magnifying-clamp-02-rod-tap brings the tap guide over it for tapping by
+hand. It then lies corner up between the parallels: mg-magnifying-clamp-03-cross-bore spots the corner
+and drills F through both corners. Upright again, top end up: mg-magnifying-clamp-04-top faces the
 top to length in levels, spots and drills the thumb hole into the bore;
-MC05 brings the tap guide over it.
+mg-magnifying-clamp-05-thumb-tap brings the tap guide over it.
 
 Work frames (G54), each set in its setup:
-- MC01/MC02: X0 Y0 the hex axis, Z0 the faced bottom end; the corners along
+- mg-magnifying-clamp-01-bottom/mg-magnifying-clamp-02-rod-tap: X0 Y0 the hex axis, Z0 the faced bottom end; the corners along
   X, +Y toward the fixed jaw.
-- MC03: X0 the faced bottom end, +X along the block; Y0 the axis; Z0 the top
+- mg-magnifying-clamp-03-cross-bore: X0 the faced bottom end, +X along the block; Y0 the axis; Z0 the top
   corner.
-- MC04/MC05: X0 Y0 the hex axis, Z0 the parallels' top (the faced bottom).
+- mg-magnifying-clamp-04-top/mg-magnifying-clamp-05-thumb-tap: X0 Y0 the hex axis, Z0 the parallels' top (the faced bottom).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. The
@@ -55,11 +55,11 @@ COMMENT = "MHA-MG-02 magnifying clamp"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MC01_bottom", (("bottom_face",), ("rod_spot",), ("rod_drill",))),
-    ("MC02_rod_tap", ("tap_rod",)),
-    ("MC03_cross_bore", (("corner_spot",), ("cross_drill",))),
-    ("MC04_top", (("top_face",), ("thumb_spot",), ("thumb_drill",))),
-    ("MC05_thumb_tap", ("tap_thumb",)),
+    ("mg-magnifying-clamp-01-bottom", (("bottom_face",), ("rod_spot",), ("rod_drill",))),
+    ("mg-magnifying-clamp-02-rod-tap", ("tap_rod",)),
+    ("mg-magnifying-clamp-03-cross-bore", (("corner_spot",), ("cross_drill",))),
+    ("mg-magnifying-clamp-04-top", (("top_face",), ("thumb_spot",), ("thumb_drill",))),
+    ("mg-magnifying-clamp-05-thumb-tap", ("tap_thumb",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and each tap file before its
@@ -345,9 +345,9 @@ def context(
     if top_doc > _cut(plan, "top face", "axial_doc_mm") + 1e-9:
         raise ValueError(f"top levels of {top_doc:.3f} exceed 'top face' axial_doc_mm")
 
-    # Holes. MC01: Z0 the faced bottom; the rod drill's full diameter to its
-    # drawn depth. MC04: Z0 the bottom; the thumb drill's to its drawn depth,
-    # the bore's axis. MC03: Z0 the top corner; through the far corner.
+    # Holes. mg-magnifying-clamp-01-bottom: Z0 the faced bottom; the rod drill's full diameter to its
+    # drawn depth. mg-magnifying-clamp-04-top: Z0 the bottom; the thumb drill's to its drawn depth,
+    # the bore's axis. mg-magnifying-clamp-03-cross-bore: Z0 the top corner; through the far corner.
     spot_rpm, spot_feed = _setting(plan, shop, "rod spot")
     for name in ("corner spot", "thumb spot"):
         if _setting(plan, shop, name) != (spot_rpm, spot_feed):
@@ -616,11 +616,11 @@ def context(
             _box("fixed jaw", x, (hy, hy + JAW_DEPTH_MM), z_top),
         ]
 
-    # MC01: the jaw tops below the faced bottom by the shortest blank less
+    # mg-magnifying-clamp-01-bottom: the jaw tops below the faced bottom by the shortest blank less
     # the skim, less the grip.
     jaws_bottom = jaws(grip - (blank_min - skim))
     jaws_top = jaws(grip)
-    # MC03: the parallels' tops corner_top below Z0, from the bottom end
+    # mg-magnifying-clamp-03-cross-bore: the parallels' tops corner_top below Z0, from the bottom end
     # cross_parallel_end_mm in, out to the left; the jaws above them grip the
     # vertical flats to the jaw tops.
     par_top = -corner_top
@@ -676,7 +676,7 @@ def context(
         ]
 
     programs = {
-        "MC01_bottom": (
+        "mg-magnifying-clamp-01-bottom": (
             skim,
             [t["em-half"], t["spot"], t["drill-43"]],
             [[face_rpm], [spot_rpm], [d43_rpm]],
@@ -691,7 +691,7 @@ def context(
         ),
         # Lying corner up, the jaw tops stand above the block: every tool
         # change and every move across to the hole stays above them.
-        "MC03_cross_bore": (
+        "mg-magnifying-clamp-03-cross-bore": (
             max(0.0, cross_jaw_top),
             [t["spot"], t["drill-f"]],
             [[spot_rpm], [f_rpm]],
@@ -707,7 +707,7 @@ def context(
                 hole_checks([bore_xy], 0.0, cross_tip, dF / 2, cross_boxes),
             ],
         ),
-        "MC04_top": (
+        "mg-magnifying-clamp-04-top": (
             upright_top,
             [t["em-half"], t["spot"], t["drill-43"]],
             [[face_rpm], [spot_rpm], [d43_rpm]],
@@ -735,8 +735,8 @@ def context(
         for k, checks in enumerate(sections):
             expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     for name, key, top in (
-        ("MC02_rod_tap", "tap_rod", 0.0),
-        ("MC05_thumb_tap", "tap_thumb", height),
+        ("mg-magnifying-clamp-02-rod-tap", "tap_rod", 0.0),
+        ("mg-magnifying-clamp-05-thumb-tap", "tap_thumb", height),
     ):
         expect += [
             [
@@ -810,13 +810,13 @@ AS_MACHINED_MODE = "report"
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """The sawn blank of 1/2 in hex bar in MC01's frame: a hex prism along Z
+    """The sawn blank of 1/2 in hex bar in mg-magnifying-clamp-01-bottom's frame: a hex prism along Z
     on the hex axis, the plan's blank_af_in across the flats on Y, its
     corners on X; the sawn bottom end at +bottom_skim_mm stays put (Z0 is
     set from its high point less the skim), the length down Z at the plan's
     blank_length_min_in-blank_length_max_in band and its middle (the plan
     marks no nominal length). Every program runs in its jobs' frame, in
-    order; the tap files (MC02, MC05) cut nothing."""
+    order; the tap files (mg-magnifying-clamp-02-rod-tap, mg-magnifying-clamp-05-thumb-tap) cut nothing."""
     p = inputs.plan["parameters"]
     lengths = {
         "nominal": (p["blank_length_min_in"] + p["blank_length_max_in"]) / 2 * IN,

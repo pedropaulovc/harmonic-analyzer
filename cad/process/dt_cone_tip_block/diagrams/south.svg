@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you; the right end is SEAT): +Y right, +Z up, 5 px/mm. The block turned end over end on the same stacks: S up, N down, E on the fixed jaw; Z0 .4400 below S. The 1/4 in 90 deg chamfer mill (31.8 px) at Y-8.636 (X-38.100, DT10 L28), its point at Z8.576, then once round r .6639: countersink Ø.257 x 90 deg at S. N's countersink (Setup 8) below. -->
+  <!-- Across the jaws from the right end (+X toward you; the right end is SEAT): +Y right, +Z up, 5 px/mm. The block turned end over end on the same stacks: S up, N down, E on the fixed jaw; Z0 .4400 below S. The 1/4 in 90 deg chamfer mill (31.8 px) at Y-8.636 (X-38.100, dt-cone-tip-block-10-south-csk L28), its point at Z8.576, then once round r .6639: countersink Ø.257 x 90 deg at S. N's countersink (Setup 8) below. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 9 (DT10, T6): the chamfer mill circles the adjuster's countersink at S (5 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 9 (dt-cone-tip-block-10-south-csk, T6): the chamfer mill circles the adjuster's countersink at S (5 px/mm)</text>
   <rect class="fixture-vise" x="284.91" y="406" width="225.09" height="14"/>
   <rect class="clamp" x="304.91" y="181.27" width="50" height="224.73"/>
   <rect class="clamp" x="440" y="181.27" width="50" height="224.73"/>

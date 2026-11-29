@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "locating edge") = 50.8 px, on MS03_edge's second pass, Y −5.850 (over the slice), its end on the skimmed face; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
+  <!-- To scale at 4 px/mm (the .485 depth = 48.8 px). The 1/2 in end mill Ø12.7 (milling_cuts "locating edge") = 50.8 px, on ms-stop-block-03-edge's second pass, Y −5.850 (over the slice), its end on the skimmed face; at least 1.00 in out of the collet (half_mill_projection_min_mm): drawn short, broken off. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="16" y="22">Setup 4 (MS03): skim the locating edge</text>
+  <text class="title" x="16" y="22">Setup 4 (ms-stop-block-03-edge): skim the locating edge</text>
   <rect class="fixture-vise" x="121.6" y="330.0" width="156.8" height="22.0"/>
   <rect class="clamp" x="145.6" y="150.2" width="30.0" height="179.8"/>
   <rect class="clamp" x="224.4" y="150.2" width="30.0" height="179.8"/>

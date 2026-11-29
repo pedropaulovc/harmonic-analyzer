@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, W) right, +X out of the page. The same 13/16 + 1/2 in stacks. The 1/2 in end mill (50.8 px, 12 % end arc) on PA02's first level Z 30.607, pass Y -11.932 (wholly over the blank), running +X toward you (NC line 33); drawn short to a break. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, W) right, +X out of the page. The same 13/16 + 1/2 in stacks. The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-02-depth's first level Z 30.607, pass Y -11.932 (wholly over the blank), running +X toward you (NC line 33); drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3 (PA02_depth), 4 px/mm: face the top down; it becomes the near end N</text>
+  <text class="title" x="20" y="22">Setup 3 (dt-arbor-pedestal-02-depth), 4 px/mm: face the top down; it becomes the near end N</text>
   <rect class="fixture-vise" x="127.25" y="375" width="245.5" height="14"/>
   <rect class="clamp" x="147.25" y="195.22" width="55" height="179.78"/>
   <rect class="clamp" x="297.75" y="195.22" width="55" height="179.78"/>

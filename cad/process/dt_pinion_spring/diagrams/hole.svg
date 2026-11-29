@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 650" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="840" height="650"/>
-  <text class="title" x="20.00" y="22.00">Setup 2, PS01 T1: section across the jaws through the hole, from the plate's left end (to scale, 3 px/mm)</text>
+  <text class="title" x="20.00" y="22.00">Setup 2, dt-pinion-spring-01-hole T1: section across the jaws through the hole, from the plate's left end (to scale, 3 px/mm)</text>
   <rect class="clamp" x="60.00" y="209.46" width="76.20" height="134.84"/>
   <rect class="clamp" x="517.20" y="209.46" width="76.20" height="134.84"/>
   <text class="label-on-clamp" x="64.00" y="336.30">fixed jaw</text>

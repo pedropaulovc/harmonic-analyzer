@@ -19,7 +19,7 @@ centre drill's catalogue geometry (it sets the spot depth), the twist drill's
 Route (``plan.toml``): both ends are faced on the lathe first, so the blank
 is the screw's length at the bar's Ø.25. On the mill it lies along the vise
 jaws on one 1 in parallel standing on edge, the head end .25 in out past the
-jaws' left side, an offcut of the bar on the parallel's right end. PS01
+jaws' left side, an offcut of the bar on the parallel's right end. pn-pen-adjust-screw-01-eye
 spots the eye with the #1 centre drill and pecks the #54 through, in the
 overhang, into air.
 
@@ -36,10 +36,10 @@ from typing import Any
 STEM = "pn_pen_adjust_screw"
 COMMENT = "MHA-PN-07 pen adjust screw"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PS01_eye", (("eye_spot",), ("eye_drill",))),
+    ("pn-pen-adjust-screw-01-eye", (("eye_spot",), ("eye_drill",))),
 )
 # The program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("PS01_eye",)
+LOAD_FIRST_TOOL = ("pn-pen-adjust-screw-01-eye",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tool, the files and the die are not).
 CAM_TOOLS = ("spot", "drill-54")
@@ -458,9 +458,9 @@ AS_MACHINED_SIDES = 360
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """What the as-machined report needs: PS01's blank, the Ø.25 bar as
+    """What the as-machined report needs: pn-pen-adjust-screw-01-eye's blank, the Ø.25 bar as
     bought (the plan's stock_dia_in) already faced at both ends on the lathe
-    to the screw's nominal length (Setups 2-3), in PS01's frame (its job
+    to the screw's nominal length (Setups 2-3), in pn-pen-adjust-screw-01-eye's frame (its job
     stock: X0 the head end, the axis on Y0, the O.D. top Z0). The bar is
     taken as bought: a bar over .2500 has its head skimmed in Setup 2. The
     spigot (Setup 5) and the #0-80 thread (Setup 6) are cut after the mill
@@ -479,7 +479,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         "parts": {
             "": {
                 "blank": {"frame": "eye", "prism": {"axis": "x", "polygon": circle, "span": [x0, x1]}},
-                "route": [["PS01_eye", "eye"]],
+                "route": [["pn-pen-adjust-screw-01-eye", "eye"]],
                 # One connected region: the spigot's skin and the head's
                 # run together round the shoulder, so the causes share it.
                 "expected": [
@@ -489,7 +489,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                         "frame": "eye",
                         "within": [[x0, x1], [-radius, radius], [-2 * radius, 0.0]],
                         "reason": "Setup 5 step-turns the Ø.058 spigot on the lathe and Setup 6 die-cuts the"
-                        " #0-80 thread at the bench, both after PS01; the head is the Ø.25 bar as bought,"
+                        " #0-80 thread at the bench, both after pn-pen-adjust-screw-01-eye; the head is the Ø.25 bar as bought,"
                         " inside the drawing's .23-.25 head band (plan header, Op 20)",
                         "max_mm": radius - step["dia"][0] / 2,
                     }

@@ -127,12 +127,12 @@ def test_context_numbers_the_tools_and_makes_every_hole_from_one_zero(ctx) -> No
 
     sockets, guides = work("socket_"), work("guide_")
     assert (len(sockets), len(guides)) == (4, 10)
-    assert _centres(ctx, "PL04_platen@1") == sorted(sockets + guides)
-    assert _centres(ctx, "PL04_platen@2") == sockets
-    assert _centres(ctx, "PL04_platen@3") == guides
-    assert _centres(ctx, "PL04_platen@4") == guides
+    assert _centres(ctx, "pd-platen-04-platen@1") == sorted(sockets + guides)
+    assert _centres(ctx, "pd-platen-04-platen@2") == sockets
+    assert _centres(ctx, "pd-platen-04-platen@3") == guides
+    assert _centres(ctx, "pd-platen-04-platen@4") == guides
     # The relief pockets in the bar sit under the sockets, from the same zero.
-    assert _centres(ctx, "PL02_bar_relief") == sockets
+    assert _centres(ctx, "pd-platen-02-bar-relief") == sockets
     taps = [ctx["manual"][f"tap_{k}"] for k in range(1, 5)]
     assert [stop["at"] for stop in taps] == sockets
     for stop in taps:

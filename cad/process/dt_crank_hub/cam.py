@@ -17,7 +17,7 @@ point, the approach, safe and clearance heights and the vise jaws' depth
 Route (plan text in ``plan.toml``): the hub is turned and its bore drilled on
 the lathe (no NC). It then lies in the vise, its axis along the jaws,
 gripped on the barrel with the barrel on two 1 in parallels' inner top
-edges: CM01 spots the barrel's top line and drills #14 down through the
+edges: dt-crank-hub-01-pin-hole spots the barrel's top line and drills #14 down through the
 barrel and the bore into the gap between the parallels. The #14 hole is
 taper-reamed at assembly with the crankshaft (drawing note 1).
 
@@ -39,7 +39,7 @@ COMMENT = "MHA-DT-31 crank hub"
 # Programs in order, each listing its operation keys, one section per
 # group (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CM01_pin_hole", (("pin_spot",), ("pin_drill",))),
+    ("dt-crank-hub-01-pin-hole", (("pin_spot",), ("pin_drill",))),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -394,7 +394,7 @@ def context(
             ["keep_out", {"radius": radius_, "boxes": boxes}],
         ]
 
-    name = "CM01_pin_hole"
+    name = "dt-crank-hub-01-pin-hole"
     expect: list[list[Any]] = [
         [
             name,

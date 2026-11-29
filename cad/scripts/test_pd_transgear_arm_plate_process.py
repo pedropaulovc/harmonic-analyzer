@@ -99,8 +99,8 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     }
     # K at the origin; the screw holes 1.2098 along -X, .4281 and .1624 to
     # either side of the length's centre line (model X -10.875 and 4.125).
-    assert holes["AP01_holes@2"] == [[0.0, 0.0], [-30.728, -10.875], [-30.728, 4.125]]
-    assert holes["AP02_sink@0"] == [[-30.728, -10.875], [-30.728, 4.125]]
+    assert holes["pd-transgear-arm-plate-01-holes@2"] == [[0.0, 0.0], [-30.728, -10.875], [-30.728, 4.125]]
+    assert holes["pd-transgear-arm-plate-02-sink@0"] == [[-30.728, -10.875], [-30.728, 4.125]]
 
 
 def test_the_frames_put_k_and_a_screw_hole_where_the_programs_cut_them(ctx) -> None:

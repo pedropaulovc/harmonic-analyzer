@@ -20,26 +20,26 @@ shapes only).
 
 Route (plan text in ``plan.toml``): one 3/8 x 1-1/4 in C36000 blank about
 1.70 long. Upright on a 1 in parallel pair, gripped on the bar's wide faces:
-PF01 faces the top end, PF02 (turned over) the bottom end to the height. On
-edge on the same pair: PF03 skims the left face, PF04 (turned over) faces
+pn-pen-frame-01-top-end faces the top end, pn-pen-frame-02-height (turned over) the bottom end to the height. On
+edge on the same pair: pn-pen-frame-03-left-face skims the left face, pn-pen-frame-04-width (turned over) faces
 the right face to the width. Lying on the 1 in + 1/2 in parallel stacks
-under the end rails, gripped on the ends: PF05 skims the back face, PF06
+under the end rails, gripped on the ends: pn-pen-frame-05-back-face skims the back face, pn-pen-frame-06-window
 (turned over) faces the front face to the depth, roughs the window with a
 1/8 in slot round its edge and finishes its walls and corners with the same
 end mill (owner ruling 2026-11-23, tool audit Q9: the corners print R.065,
-.060-.070; no 5/64 cutter). Upright, the bottom end up: PF07
-spots and drills the #43 through the bottom rail into the window, PF08
+.060-.070; no 5/64 cutter). Upright, the bottom end up: pn-pen-frame-07-tap-drill
+spots and drills the #43 through the bottom rail into the window, pn-pen-frame-08-tap
 brings the tap guide over it for tapping by hand.
 
 Work frames (G54), each set in its setup:
-- PF01/PF02: X0 Y0 the bar's axis, Z0 the faced top end (PF01) or the
-  parallels' top (PF02); +Y toward the fixed jaw (the back face).
-- PF03: X0 the bottom end, Y0 the fixed jaw (back face), Z0 the parallels.
-- PF04: X0 the top end, Y0 the fixed jaw (back face), Z0 the parallels.
-- PF05: X0 the left face, Y0 the fixed jaw (bottom end), Z0 the stacks.
-- PF06: X0 the left face, Y0 the fixed jaw (top end), Z0 the stacks (the
+- pn-pen-frame-01-top-end/pn-pen-frame-02-height: X0 Y0 the bar's axis, Z0 the faced top end (pn-pen-frame-01-top-end) or the
+  parallels' top (pn-pen-frame-02-height); +Y toward the fixed jaw (the back face).
+- pn-pen-frame-03-left-face: X0 the bottom end, Y0 the fixed jaw (back face), Z0 the parallels.
+- pn-pen-frame-04-width: X0 the top end, Y0 the fixed jaw (back face), Z0 the parallels.
+- pn-pen-frame-05-back-face: X0 the left face, Y0 the fixed jaw (bottom end), Z0 the stacks.
+- pn-pen-frame-06-window: X0 the left face, Y0 the fixed jaw (top end), Z0 the stacks (the
   back face).
-- PF07/PF08: X0 the left face (the part to -X), Y0 the fixed jaw (back
+- pn-pen-frame-07-tap-drill/pn-pen-frame-08-tap: X0 the left face (the part to -X), Y0 the fixed jaw (back
   face), Z0 the bottom end.
 
 Faces are the drawing's: its front view looks at the model's +Z face, so
@@ -72,17 +72,17 @@ COMMENT = "MHA-PN-01 pen frame"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PF01_top_end", ("top_end",)),
-    ("PF02_height", ("bottom_end",)),
-    ("PF03_left_face", ("left_face",)),
-    ("PF04_width", ("right_face",)),
-    ("PF05_back_face", ("back_face",)),
+    ("pn-pen-frame-01-top-end", ("top_end",)),
+    ("pn-pen-frame-02-height", ("bottom_end",)),
+    ("pn-pen-frame-03-left-face", ("left_face",)),
+    ("pn-pen-frame-04-width", ("right_face",)),
+    ("pn-pen-frame-05-back-face", ("back_face",)),
     (
-        "PF06_window",
+        "pn-pen-frame-06-window",
         (("front_face",), ("window_rough", "window_finish")),
     ),
-    ("PF07_tap_drill", (("tap_spot",), ("tap_drill",))),
-    ("PF08_tap", ("tap",)),
+    ("pn-pen-frame-07-tap-drill", (("tap_spot",), ("tap_drill",))),
+    ("pn-pen-frame-08-tap", ("tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -567,7 +567,7 @@ def context(
     _agree(plan, "face_level_mm", face_level)
     if edge_level <= W or face_level <= D:
         raise ValueError("the bar leaves nothing to face to the width or the depth")
-    # PF03 and PF05 skim at a fixed height above the parallels: the bar's
+    # pn-pen-frame-03-left-face and pn-pen-frame-05-back-face skim at a fixed height above the parallels: the bar's
     # width and thickness, miked before Setup 2, must give each skim at
     # least bar_skim_min_mm and at most one face level.
     skim_min, skim_max = p["bar_skim_min_mm"], p["face_step_max_mm"]
@@ -807,7 +807,7 @@ def context(
                 )
     hole = _to(frames["tap"], g["tap_at"])
     if not math.isclose(hole[2], 0.0, abs_tol=1e-6):
-        raise ValueError("the tap's entry is not on Z0 (the bottom end) in PF07")
+        raise ValueError("the tap's entry is not on Z0 (the bottom end) in pn-pen-frame-07-tap-drill")
     hole_xy = [_r(hole[0]), _r(hole[1])]
 
     em_tool = {
@@ -907,7 +907,7 @@ def context(
             }
         )
 
-    # The window in PF06's frame (X0 the left face, Y0 the top end).
+    # The window in pn-pen-frame-06-window's frame (X0 the left face, Y0 the top end).
     wx = (x0, x1)
     wy = (y0 - H, y1 - H)
     rough_x, rough_y = (
@@ -1078,11 +1078,11 @@ def context(
         ]
 
     single = {
-        "PF01_top_end": "top_end",
-        "PF02_height": "bottom_end",
-        "PF03_left_face": "left_face",
-        "PF04_width": "right_face",
-        "PF05_back_face": "back_face",
+        "pn-pen-frame-01-top-end": "top_end",
+        "pn-pen-frame-02-height": "bottom_end",
+        "pn-pen-frame-03-left-face": "left_face",
+        "pn-pen-frame-04-width": "right_face",
+        "pn-pen-frame-05-back-face": "back_face",
     }
     for name, key in single.items():
         top = faces[key][2]
@@ -1096,7 +1096,7 @@ def context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "PF06_window"
+    name = "pn-pen-frame-06-window"
     expect += [
         [
             name,
@@ -1113,7 +1113,7 @@ def context(
     ]
     for k, checks in enumerate((face_checks("front_face"), window_checks)):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-    name = "PF07_tap_drill"
+    name = "pn-pen-frame-07-tap-drill"
     expect += [
         [
             name,
@@ -1133,11 +1133,11 @@ def context(
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     expect += [
         [
-            "PF08_tap",
+            "pn-pen-frame-08-tap",
             "tap_stop",
             {"tool": tn["tap-guide"], "at": hole_xy, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["PF08_tap", "air_feed", {"z_top": 0.0}],
+        ["pn-pen-frame-08-tap", "air_feed", {"z_top": 0.0}],
     ]
 
     return {
@@ -1200,12 +1200,12 @@ AS_MACHINED_MODE = "report"
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     """What the as-machined report needs: the blank sawn off the 3/8 x 1-1/4
-    in bar, as PF01 holds it upright (its stock box: the bar's section, the
+    in bar, as pn-pen-frame-01-top-end holds it upright (its stock box: the bar's section, the
     raw top end the end skim above Z0), the sawn length below the raw top at
     the plan's 1.65-1.75 in band and its middle (the plan's "sawn 1.70
-    ±.05"). The top end touches Z0 in PF01, so the raw top stays put and a
-    longer blank reaches further down, which PF02 faces off. Every program
-    runs in its jobs' one frame; PF08 is the hand tap (no frame)."""
+    ±.05"). The top end touches Z0 in pn-pen-frame-01-top-end, so the raw top stays put and a
+    longer blank reaches further down, which pn-pen-frame-02-height faces off. Every program
+    runs in its jobs' one frame; pn-pen-frame-08-tap is the hand tap (no frame)."""
     p = inputs.plan["parameters"]
     lengths = {
         "nominal": (p["blank_length_min_in"] + p["blank_length_max_in"]) / 2 * IN,
@@ -1225,5 +1225,5 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
             }
         },
         "skip": {},
-        "notes": ["PF08 is the 4-40 tap by hand under the tap guide: the report cuts no thread"],
+        "notes": ["pn-pen-frame-08-tap is the 4-40 tap by hand under the tap guide: the report cuts no thread"],
     }

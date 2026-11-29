@@ -23,7 +23,7 @@ lanes, and the least wall the plan's stud holes keep.
 
 Route (plan text in ``plan.toml``): each plate, a 9 in length of the owned 1/2
 x 6 in bar, lies on three 1-2-3 blocks on the table under three step clamps
-(LMS 1268), as the MHA-CH-13-TL-01 sub-plate's SP01 does. One file per plate:
+(LMS 1268), as the MHA-CH-13-TL-01 sub-plate's ch-rocker-strap-tl-sub-plate-01-split-edges does. One file per plate:
 T1, the 1/2 in end mill, plunges the two stud holes and cuts the form's arc
 out through the plate in four levels (the waste, the plate outside the arc,
 comes free under its own clamp); T2, the 1/4 in ball end mill, cuts the
@@ -32,7 +32,7 @@ plate top (the offset steps alone leave a core there whenever the ball is
 narrower than the groove's radius), then Z steps round the centre line: a full
 half-round channel along the lead that holds the tube's tail, and a quarter
 cove on the arc's top edge. Plate B is plate A mirrored, so that turned over
-onto A its cove meets A's: GF02 is GF01 with X negated (its zero at the
+onto A its cove meets A's: sm-gooseneck-02-form-b is sm-gooseneck-01-form-a with X negated (its zero at the
 plate's right end).
 
 Work frame (G54, plate A): X0 Y0 the arc's centre, +X from the lead toward the
@@ -53,12 +53,12 @@ COMMENT = "MHA-SM-01 gooseneck bend form"
 # One file per plate: T1's section (stud holes, then the arc through), then
 # T2's (the groove), joined at the M6.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("GF01_form_a", (("holes_a", "outline_a"), ("groove_a",))),
-    ("GF02_form_b", (("holes_b", "outline_b"), ("groove_b",))),
+    ("sm-gooseneck-01-form-a", (("holes_a", "outline_a"), ("groove_a",))),
+    ("sm-gooseneck-02-form-b", (("holes_b", "outline_b"), ("groove_b",))),
 )
 # Each file loads its own first tool: a plate is set up with whatever the
 # mill last held.
-LOAD_FIRST_TOOL = ("GF01_form_a", "GF02_form_b")
+LOAD_FIRST_TOOL = ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-half", "ball")
@@ -770,7 +770,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # The as-machined report (``cad/scripts/_as_machined.py``) cannot compare
 # these programs with the part: they cut the bend form, a shop fixture.
 AS_MACHINED_NOT_COVERED = (
-    "GF01/GF02 cut the bend form (fixtures.sm-gooseneck-bend-form, two 6061 plates),"
+    "sm-gooseneck-01-form-a/sm-gooseneck-02-form-b cut the bend form (fixtures.sm-gooseneck-bend-form, two 6061 plates),"
     " not MHA-SM-01: the gooseneck is 1/2 in 4130 tube bent by hand on that form and"
     " sawn to length; no CAD model of the form exists to compare with"
 )

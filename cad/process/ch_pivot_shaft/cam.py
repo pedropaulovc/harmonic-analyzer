@@ -17,7 +17,7 @@ the jaws, gripped on its O.D., one tip far enough out past the left jaw side
 that the cutter clears the jaws over the whole of that end's flat (a .04
 deep flat is .18 wide: centred along the jaws, the shaft would put the flat's
 inner end between the jaw faces, where the cutter's sweep would reach them).
-PS01 mills that flat; the shaft is turned end for end, its first flat
+ch-pivot-shaft-01-flat mills that flat; the shaft is turned end for end, its first flat
 indicated level, and the same file mills the other flat. The drawing
 stations each flat from its own tip, and the two are the same flat, so one
 file serves both (the recipe checks they are).
@@ -42,10 +42,10 @@ from typing import Any
 
 STEM = "ch_pivot_shaft"
 COMMENT = "MHA-CH-05 pivot shaft"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("PS01_flat", ("flat",)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("ch-pivot-shaft-01-flat", ("flat",)),)
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.
-LOAD_FIRST_TOOL = ("PS01_flat",)
+LOAD_FIRST_TOOL = ("ch-pivot-shaft-01-flat",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-eighth",)

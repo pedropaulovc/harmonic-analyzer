@@ -88,7 +88,7 @@ def test_plan_binds_the_plate_from_its_feature_export() -> None:
 def test_plan_holding_and_hole_depths_are_the_spec() -> None:
     assert P["clamp_hole_depth_mm"] == pytest.approx(spec.CLAMP_THREAD_LENGTH)
     assert P["hub_hole_depth_mm"] == pytest.approx(spec.HUB_THREAD_LENGTH)
-    # SP02 cantilevers the plate from the vise, centred on the jaws.
+    # ch-rocker-strap-tl-sub-plate-02-top cantilevers the plate from the vise, centred on the jaws.
     assert P["plate_overhang_mm"] == pytest.approx(
         (spec.PLATE_LENGTH - P["vise_jaw_width_mm"]) / 2
     )
@@ -150,10 +150,10 @@ def test_programs_cut_through_and_stop_for_each_tap(ctx) -> None:
     stops = {
         program: kw["at"] for program, check, kw in ctx["expect"] if check == "tap_stop"
     }
-    # One file per hole to tap, each ending Idle over its hole; SP02 no M0.
+    # One file per hole to tap, each ending Idle over its hole; ch-rocker-strap-tl-sub-plate-02-top no M0.
     assert list(stops) == [
-        *(f"SP03_tap_clamp_{k}" for k in range(1, len(spec.CLAMP_STATIONS) + 1)),
-        "SP03_tap_hub",
+        *(f"ch-rocker-strap-tl-sub-plate-{k + 2:02d}-tap-clamp-{k}" for k in range(1, len(spec.CLAMP_STATIONS) + 1)),
+        "ch-rocker-strap-tl-sub-plate-07-tap-hub",
     ]
     assert [xy[0] for xy in stops.values()] == pytest.approx(
         [*spec.CLAMP_STATIONS, spec.HUB_X]
@@ -161,15 +161,15 @@ def test_programs_cut_through_and_stop_for_each_tap(ctx) -> None:
     assert [
         kw["count"]
         for program, check, kw in ctx["expect"]
-        if program == "SP02_top" and check == "pauses"
+        if program == "ch-rocker-strap-tl-sub-plate-02-top" and check == "pauses"
     ] == [0]
     depth = {
         program: kw["z_min"]
         for program, check, kw in ctx["expect"]
         if check == "depth" and "@" not in program
     }
-    assert depth["SP01_split_edges"] < spec.UNDERSIDE_Z
-    assert depth["SP02_top"] == pytest.approx(
+    assert depth["ch-rocker-strap-tl-sub-plate-01-split-edges"] < spec.UNDERSIDE_Z
+    assert depth["ch-rocker-strap-tl-sub-plate-02-top"] == pytest.approx(
         spec.UNDERSIDE_Z + P["drill_tip_below_mm"], abs=1e-3
     )
     assert ctx["numbers"] == {

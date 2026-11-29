@@ -18,25 +18,25 @@ shapes only).
 
 Route (``plan.toml``): a piece of the bought SDP/SI A 1B12-Y324 brass rack,
 sawn by hand. Setup 2, teeth up on one parallel stack against the fixed
-jaw: FR01 mills the left end with the cutter's side, that end .30 in past
+jaw: pd-feed-rack-01-left mills the left end with the cutter's side, that end .30 in past
 the jaws; re-gripped with the right end .30 in past them, X0 is touched
-again on the milled left end and FR02 mills the right end to the length.
+again on the milled left end and pd-feed-rack-02-right mills the right end to the length.
 (Centred, each end 2.2 in past the jaws, the side pass bends the 3/16
 strip about 0.47 mm: prechips' milling_deflection refuses it.) Then the
 strip is re-gripped twice more and each tap's tooth is measured from an
 end with a rod in the space beside it and the edge finder (no program).
 Setup 3, teeth down: each hole is zeroed in X on its own tooth (``G10 L2
 P1 X`` from the end the tooth was measured from, as the plan's table
-writes it), so FR03 (spot) and FR04 (drill) are one-hole files at X0 Y0,
+writes it), so pd-feed-rack-03-spot (spot) and pd-feed-rack-04-drill (drill) are one-hole files at X0 Y0,
 each run once per hole, all spots then all drills from the same zeros in
-one clamping. FR05 loads the tap guide once, at hole 1; the guide reaches
+one clamping. pd-feed-rack-05-tap loads the tap guide once, at hole 1; the guide reaches
 holes 2-4 by MDI with no second M6, so the taps' depth references hold.
 
 Work frames (G54):
-- FR01, FR02: X0 the finished left end (the sawn end less the skim), +X
+- pd-feed-rack-01-left, pd-feed-rack-02-right: X0 the finished left end (the sawn end less the skim), +X
   along the strip; Y0 the front face (against the fixed jaw), +Y toward
   that jaw; Z0 the tooth crests.
-- FR03-FR05: X0 the hole's tooth centre, +X toward the right end; Y0 the
+- pd-feed-rack-03-spot to pd-feed-rack-05-tap: X0 the hole's tooth centre, +X toward the right end; Y0 the
   tap's line, the inset from the front face (toward the operator), +Y toward
   the back face; Z0 the flat top.
 
@@ -58,13 +58,13 @@ STEM = "pd_feed_rack"
 COMMENT = "MHA-PD-26 feed rack"
 # Programs in order, each listing its operation keys (one section each).
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("FR01_left", ("left_end",)),
-    ("FR02_right", ("right_end",)),
-    ("FR03_spot", ("spot",)),
-    ("FR04_drill", ("drill",)),
-    ("FR05_tap", ("tap",)),
+    ("pd-feed-rack-01-left", ("left_end",)),
+    ("pd-feed-rack-02-right", ("right_end",)),
+    ("pd-feed-rack-03-spot", ("spot",)),
+    ("pd-feed-rack-04-drill", ("drill",)),
+    ("pd-feed-rack-05-tap", ("tap",)),
 )
-# Every program loads its own first tool (M6, the tool setter): FR03 and FR04
+# Every program loads its own first tool (M6, the tool setter): pd-feed-rack-03-spot and pd-feed-rack-04-drill
 # run once per hole and each starts on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
@@ -430,7 +430,7 @@ def context(
     _agree(plan, "jaw_top_over_work_mm", jaw_top)
     jaw_w = p["vise_jaw_width_mm"]
     # The ends, one hold each, the end milled end_overhang_mm past the jaw
-    # side: FR01 holds the longest piece from its left end; FR02 the same
+    # side: pd-feed-rack-01-left holds the longest piece from its left end; pd-feed-rack-02-right the same
     # piece less the left end's skim, from its right end.
     end_overhang = p["end_overhang_mm"]
     _agree(plan, "left_clamp_end_mm", end_overhang + jaw_w)
@@ -597,10 +597,10 @@ def context(
         raise ValueError(f"plan tools lack {missing}")
 
     # Frames (model point -> axes · (p - origin)).
-    # FR01, FR02: teeth up, the front face against the fixed jaw: X along
+    # pd-feed-rack-01-left, pd-feed-rack-02-right: teeth up, the front face against the fixed jaw: X along
     # the strip, Y0 the front face (+Y toward the fixed jaw, model -Z), Z0
     # the crests (model +Y).
-    # FR03-FR05: teeth down, the front face toward the operator: Y0 the tap
+    # pd-feed-rack-03-spot to pd-feed-rack-05-tap: teeth down, the front face toward the operator: Y0 the tap
     # line (+Y toward the back face, model +Z), Z0 the flat top (model -Y),
     # X0 tap 1's tooth (each hole is zeroed on its own tooth alike).
     section = g["section"]
@@ -717,9 +717,9 @@ def context(
         }
     }
 
-    # Keep-outs. FR01, FR02: the jaws over the piece, the stack under it
+    # Keep-outs. pd-feed-rack-01-left, pd-feed-rack-02-right: the jaws over the piece, the stack under it
     # against the fixed jaw, centred on the jaws; the moving jaw at the
-    # narrowest strip. FR03-FR05 run at each of the four holes, so their
+    # narrowest strip. pd-feed-rack-03-spot to pd-feed-rack-05-tap run at each of the four holes, so their
     # shapes are the jaws and the stack seen from every hole's zero.
     def end_keep(jaw_left: float) -> list[dict[str, Any]]:
         jaw_x = (jaw_left, jaw_left + jaw_w)
@@ -807,11 +807,11 @@ def context(
         ]
 
     expect: list[list[Any]] = end_checks(
-        "FR01_left", -r, -skim - r, -1.0, left_keep
-    ) + end_checks("FR02_right", length + r, right_raw + r, 1.0, right_keep)
+        "pd-feed-rack-01-left", -r, -skim - r, -1.0, left_keep
+    ) + end_checks("pd-feed-rack-02-right", length + r, right_raw + r, 1.0, right_keep)
     for name, tool, rpm, bottom, radius in (
-        ("FR03_spot", "spot", spot_rpm, -spot_depth, CENTRE_DRILL["body_mm"] / 2),
-        ("FR04_drill", "drill-3-64", drill_rpm, tip, d364 / 2),
+        ("pd-feed-rack-03-spot", "spot", spot_rpm, -spot_depth, CENTRE_DRILL["body_mm"] / 2),
+        ("pd-feed-rack-04-drill", "drill-3-64", drill_rpm, tip, d364 / 2),
     ):
         expect += [
             [
@@ -826,7 +826,7 @@ def context(
         ]
     expect += [
         [
-            "FR05_tap",
+            "pd-feed-rack-05-tap",
             "tap_stop",
             {
                 "tool": tn["tap-guide"],
@@ -834,7 +834,7 @@ def context(
                 "machine_top": MACHINE_Z_TOP_MM,
             },
         ],
-        ["FR05_tap", "air_feed", {"z_top": 0.0}],
+        ["pd-feed-rack-05-tap", "air_feed", {"z_top": 0.0}],
     ]
 
     return {
@@ -890,13 +890,13 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 
 
 # The as-machined report (``cad/scripts/_as_machined.py``) cannot take this
-# part: FR03 and FR04 are one-hole files at X0 Y0, each run four times with
+# part: pd-feed-rack-03-spot and pd-feed-rack-04-drill are one-hole files at X0 Y0, each run four times with
 # X0 moved onto a tooth measured in Setup 2 (G10 L2 P1 X), and the report
 # runs each file once in one frame.
 AS_MACHINED_NOT_COVERED = (
-    "FR03_spot and FR04_drill are one-hole files at X0 Y0, each run once per"
+    "pd-feed-rack-03-spot and pd-feed-rack-04-drill are one-hole files at X0 Y0, each run once per"
     " hole with X0 moved by hand onto a tooth measured in Setup 2 (G10 L2 P1"
-    " X), and FR05_tap's guide reaches holes 2-4 by MDI; the report runs each"
+    " X), and pd-feed-rack-05-tap's guide reaches holes 2-4 by MDI; the report runs each"
     " file once in one frame, and where the teeth fall on a sawn piece is"
     " known only at the machine"
 )

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT (west) end: +Y (toward the fixed jaw) right, +X out of the page. The 1/2 in end mill (12.7 = 50.8 px, 28.45 out of the collet = 113.8 px, square end drawn as the near half of its end face, 12 % deep) on PB01's last pass, Y -6.977 (the pass least past the blank: 0.6 mm past its front face, over the moving jaw's side; the other two stand 3.8 and 8.3 mm over the fixed jaw), tip at Z0, entering the blank's left end (X0) on its first run along it, +X (NC line 33). The collet is not drawn (not on record). -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT (west) end: +Y (toward the fixed jaw) right, +X out of the page. The 1/2 in end mill (12.7 = 50.8 px, 28.45 out of the collet = 113.8 px, square end drawn as the near half of its end face, 12 % deep) on dt-pinion-pivot-block-01-bottom's last pass, Y -6.977 (the pass least past the blank: 0.6 mm past its front face, over the moving jaw's side; the other two stand 3.8 and 8.3 mm over the fixed jaw), tip at Z0, entering the blank's left end (X0) on its first run along it, +X (NC line 33). The collet is not drawn (not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 2 (PB01), 4 px/mm: on edge on 1 in parallels, back face K at the fixed jaw; skim B</text>
+  <text class="title" x="20" y="22">Setup 2 (dt-pinion-pivot-block-01-bottom), 4 px/mm: on edge on 1 in parallels, back face K at the fixed jaw; skim B</text>
   <text class="title" x="40" y="50">Across the jaws, from the right (west) end</text>
   <text class="title" x="380" y="50">From the moving-jaw side (jaw in front)</text>
   <rect class="fixture-vise" x="60" y="400" width="240" height="16"/>

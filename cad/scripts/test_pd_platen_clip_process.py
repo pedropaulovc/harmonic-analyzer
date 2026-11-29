@@ -84,7 +84,7 @@ def _outline(ctx: dict) -> dict:
 
 def test_context_accepts_the_plan_and_cuts_every_piece(context) -> None:
     assert context["numbers"] == {"em-sixteenth": 1}
-    assert RECIPE.LOAD_FIRST_TOOL == ("PC01_sheet",)
+    assert RECIPE.LOAD_FIRST_TOOL == ("pd-platen-clip-01-sheet",)
     names = {
         e["name"].split(" ", 2)[0] + " " + e["name"].split(" ", 2)[1]
         for e in _outline(context)["elements"]
@@ -119,7 +119,7 @@ def test_the_recipes_program_passes_every_check_it_declares(context, tmp_path) -
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
-    assert set(times) == {"PC01_sheet"}
+    assert set(times) == {"pd-platen-clip-01-sheet"}
 
 
 @pytest.mark.parametrize(

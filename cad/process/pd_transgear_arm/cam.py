@@ -16,21 +16,21 @@ chamfer mill's point, the safe and clearance heights, the jaws' depth (keep-out
 shapes only) and the fixture screws' heads (keep-out shapes only).
 
 Route (``plan.toml``): the arm is cut from one blank of 3/8 x 1 ground flat,
-its faces as supplied. AR01 (Setup 2): the blank lies front face (datum A) down
+its faces as supplied. pd-transgear-arm-01-holes (Setup 2): the blank lies front face (datum A) down
 on 1 in parallels, gripped by its edges; spot and drill the pivot bore (#14,
 then #9 to size), spot, drill and ream
 the pin bore through, plunge the rear spot face with the 1/2 in end mill,
 chamfer the pin bore's rear mouth. Setup 3: a 1/2 in 6061 plate in the vise;
-AR02 drills it for a #10-32 and a #4-40 screw under the two bores, AR03 and
-AR04 stop for the hand taps; the arm is screwed down through its bores and
-AR05 cuts the whole outline through into the plate (no tabs: the screws hold
+pd-transgear-arm-02-plate drills it for a #10-32 and a #4-40 screw under the two bores, pd-transgear-arm-03-tap-pivot and
+pd-transgear-arm-04-tap-pin stop for the hand taps; the arm is screwed down through its bores and
+pd-transgear-arm-05-outline cuts the whole outline through into the plate (no tabs: the screws hold
 it). Setup 4 drills and reams the blind latch-pin hole on the lathe (the arm
 through the spindle, its square end in the 4-jaw): no NC.
 
 Work frames (G54), each set in its setup:
-- holes (AR01): X0 the blank's left end, Y0 the fixed jaw (the blank to −Y),
+- holes (pd-transgear-arm-01-holes): X0 the blank's left end, Y0 the fixed jaw (the blank to −Y),
   Z0 the parallels' top (face A).
-- plate (AR02-AR05): X0 the plate's left end, Y0 the fixed jaw (the plate to
+- plate (pd-transgear-arm-02-plate to pd-transgear-arm-05-outline): X0 the plate's left end, Y0 the fixed jaw (the plate to
   −Y), Z0 the plate's top (face A once the arm is on).
 """
 
@@ -47,7 +47,7 @@ COMMENT = "MHA-PD-18 transgear arm"
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
-        "AR01_holes",
+        "pd-transgear-arm-01-holes",
         (
             ("holes_spot",),
             ("pivot_drill",),
@@ -58,10 +58,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("pin_mouth",),
         ),
     ),
-    ("AR02_plate", (("plate_spot",), ("plate_drill_10",), ("plate_drill_4",))),
-    ("AR03_tap_pivot", ("tap_pivot",)),
-    ("AR04_tap_pin", ("tap_pin",)),
-    ("AR05_outline", ("outline",)),
+    ("pd-transgear-arm-02-plate", (("plate_spot",), ("plate_drill_10",), ("plate_drill_4",))),
+    ("pd-transgear-arm-03-tap-pivot", ("tap_pivot",)),
+    ("pd-transgear-arm-04-tap-pin", ("tap_pin",)),
+    ("pd-transgear-arm-05-outline", ("outline",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -1025,7 +1025,7 @@ def context(
         return checks
 
     expect: list[list[Any]] = []
-    name = "AR01_holes"
+    name = "pd-transgear-arm-01-holes"
     order = [
         "spot",
         "drill-14",
@@ -1070,7 +1070,7 @@ def context(
     for k, checks in enumerate(sections):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "AR02_plate"
+    name = "pd-transgear-arm-02-plate"
     expect += [
         [
             name,
@@ -1105,7 +1105,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    for name, key in (("AR03_tap_pivot", "tap_pivot"), ("AR04_tap_pin", "tap_pin")):
+    for name, key in (("pd-transgear-arm-03-tap-pivot", "tap_pivot"), ("pd-transgear-arm-04-tap-pin", "tap_pin")):
         expect += [
             [
                 name,
@@ -1119,7 +1119,7 @@ def context(
             [name, "air_feed", {"z_top": 0.0}],
         ]
 
-    name = "AR05_outline"
+    name = "pd-transgear-arm-05-outline"
     expect += [
         [
             name,

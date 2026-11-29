@@ -58,7 +58,7 @@ MODE_GATE = "gate"
 MODES = (MODE_REPORT, MODE_GATE)
 # A difference thinner than this is noise: above the post's 0.001 mm
 # rounding, FreeCAD's tessellation and the 0.0254 mm radial opening of the
-# clamp's CB10 bore pass; below the tightest positional band in the plans
+# clamp's sh-column-clamp-12-bore-open bore pass; below the tightest positional band in the plans
 # (±0.102 mm). Measured on the column clamp trial (2026-11-25).
 NOISE_MM = 0.075
 SPEC_ENV = "HARMONIC_AS_MACHINED_SPEC"  # _freecad_as_machined.SPEC_ENV

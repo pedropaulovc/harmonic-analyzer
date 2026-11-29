@@ -105,10 +105,10 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
         "reamer-0775": 5,
     }
     assert set(RECIPE.LOAD_FIRST_TOOL) == {
-        "CA00_riser_face",
-        "CA01_foot_end",
-        "CA03_top_end",
-        "CA05_pin_hole",
+        "ch-amplitude-bar-00-riser-face",
+        "ch-amplitude-bar-01-foot-end",
+        "ch-amplitude-bar-03-top-end",
+        "ch-amplitude-bar-05-pin-hole",
     }
     # The saw's two levels per notch: the ledge, then the far wall less the
     # saw's thickness: the foot notch the band's middle wide, the top notch
@@ -125,7 +125,7 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     holes = next(
         kwargs["centres"]
         for program, check, kwargs in ctx["expect"]
-        if program.startswith("CA05") and check == "holes"
+        if program.startswith("ch-amplitude-bar-05-pin-hole") and check == "holes"
     )
     assert holes == [
         [-6.35, -3.175],
@@ -144,7 +144,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_saw_is_mounted_and_moved_only_where_its_arbor_clears(ctx) -> None:
     p = PLAN["parameters"]
-    # CA01 and CA03 leave T1 parked over the touch-off station, past the
+    # ch-amplitude-bar-01-foot-end and ch-amplitude-bar-03-top-end leave T1 parked over the touch-off station, past the
     # ends on the saw's side: up, then X, then Y.
     for key, side in (("foot_end", -1), ("top_end", 1)):
         assert _lines(ctx, key)[-3:] == [
@@ -218,7 +218,7 @@ def test_each_saw_program_stops_after_a_light_pass_for_the_witness_lines(
         assert sum(line.startswith(f"G0 X{x:.3f} Y") for line in lines) == 1
     # Then M5, the operator's %msg and M0; the rest restarts on its own M3.
     _post(ctx, tmp_path)
-    for name in ("CA02_foot_notch", "CA04_top_notch"):
+    for name in ("ch-amplitude-bar-02-foot-notch", "ch-amplitude-bar-04-top-notch"):
         text = (tmp_path / f"{name}.nc").read_text(encoding="utf-8").splitlines()
         stop = text.index("M0")
         assert text.count("M0") == 1 and "M6" not in " ".join(text)

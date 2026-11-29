@@ -17,14 +17,14 @@ shapes only).
 
 Route (plan text in ``plan.toml``): the O.D. and both faces are turned on
 the lathe (no NC). The disc then stands on its front face on the parallels
-in the vise, gripped on its O.D.: CM01 spots, drills C and reams the bore
+in the vise, gripped on its O.D.: dt-pinion-cam-01-bore spots, drills C and reams the bore
 through, offset from the O.D. axis along the jaws. It then lies in the vise,
-its axis along the jaws, the thick side up: CM02 spots and drills #50 down
-into the bore; CM03 brings the tap guide over it for tapping by hand.
+its axis along the jaws, the thick side up: dt-pinion-cam-02-set-screw spots and drills #50 down
+into the bore; dt-pinion-cam-03-set-screw-tap brings the tap guide over it for tapping by hand.
 
 Work frames (G54), each set in its setup:
-- CM01: X0 Y0 the O.D. axis, Z0 the rear face (up); the bore at +X.
-- CM02/CM03: X0 the front face, +X along the disc's axis; Y0 the O.D.
+- dt-pinion-cam-01-bore: X0 Y0 the O.D. axis, Z0 the rear face (up); the bore at +X.
+- dt-pinion-cam-02-set-screw/dt-pinion-cam-03-set-screw-tap: X0 the front face, +X along the disc's axis; Y0 the O.D.
   axis; Z0 the O.D.'s top line.
 
 Toolpath rules (owner rulings 2026-11-16): plunges at the cutting feed, real
@@ -52,9 +52,9 @@ COMMENT = "MHA-DT-23 pinion eccentric cam"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CM01_bore", (("bore_spot",), ("bore_drill",), ("bore_ream",))),
-    ("CM02_set_screw", (("tap_spot",), ("tap_drill",))),
-    ("CM03_set_screw_tap", ("tap_stop",)),
+    ("dt-pinion-cam-01-bore", (("bore_spot",), ("bore_drill",), ("bore_ream",))),
+    ("dt-pinion-cam-02-set-screw", (("tap_spot",), ("tap_drill",))),
+    ("dt-pinion-cam-03-set-screw-tap", ("tap_stop",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -308,7 +308,7 @@ def context(
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
 
-    # CM01: the disc on its front face on the stacked parallels; Z0 the rear
+    # dt-pinion-cam-01-bore: the disc on its front face on the stacked parallels; Z0 the rear
     # face. The jaws grip the O.D. from the parallels' tops to the jaw tops.
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
     _agree(plan, "bore_grip_mm", grip)
@@ -346,13 +346,13 @@ def context(
     if radius - ecc - dr / 2 < features["features"]["bore"]["thin_wall_min"] - 1e-6:
         raise ValueError("the nominal bore leaves less than the thin-side wall")
 
-    # CM02: lying in the vise, axis along X, its O.D. on the 1 in
+    # dt-pinion-cam-02-set-screw: lying in the vise, axis along X, its O.D. on the 1 in
     # parallels' inner top edges; Z0 the O.D.'s top line.
     drop = math.sqrt(radius**2 - (gap / 2) ** 2)  # axis above the parallels' tops
     _agree(plan, "cross_axis_height_mm", drop)
     cross_jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"] - drop - radius
     _agree(plan, "cross_jaw_top_mm", cross_jaw_top)
-    # The tap stack's ceiling (CM03, the same hold): spindle-to-table maximum
+    # The tap stack's ceiling (dt-pinion-cam-03-set-screw-tap, the same hold): spindle-to-table maximum
     # less the tool-change clearance, the vise bed, the parallels, the cam's
     # top above them and the collet's gauge, rounded down to .01 in.
     machine = shop["machines"]["pm-30mv"]
@@ -549,7 +549,7 @@ def context(
         }
     }
 
-    # Keep-outs. CM01: the jaws on the O.D. at ±radius along Y, their tops
+    # Keep-outs. dt-pinion-cam-01-bore: the jaws on the O.D. at ±radius along Y, their tops
     # bore_jaw_top below Z0, across the jaws' width; the stacked parallels
     # under the disc against each jaw, their tops at the front face.
     jaw_x = (-p["vise_jaw_width_mm"] / 2, p["vise_jaw_width_mm"] / 2)
@@ -560,7 +560,7 @@ def context(
         _box("moving-jaw parallels", par_x, (-radius, -gap / 2), -length),
         _box("fixed-jaw parallels", par_x, (gap / 2, radius), -length),
     ]
-    # CM02: the jaws on the O.D.'s equator, their tops cross_jaw_top above
+    # dt-pinion-cam-02-set-screw: the jaws on the O.D.'s equator, their tops cross_jaw_top above
     # Z0; the 1 in parallels' inner edges under it, their tops at the axis
     # less the drop. The disc near the jaws' right ends (X0 its front face).
     par_top = -radius - drop
@@ -588,7 +588,7 @@ def context(
         ]
 
     programs = {
-        "CM01_bore": (
+        "dt-pinion-cam-01-bore": (
             0.0,
             [t["spot"], t["drill-c"], t["reamer"]],
             [
@@ -606,7 +606,7 @@ def context(
         ),
         # Lying, the jaw tops stand above the disc: every tool change and
         # every move across to the hole stays above them.
-        "CM02_set_screw": (
+        "dt-pinion-cam-02-set-screw": (
             max(0.0, cross_jaw_top),
             [t["spot"], t["drill-50"]],
             [[speeds["tap spot"][0]], [speeds["tap drill"][0]]],
@@ -630,11 +630,11 @@ def context(
             expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
     expect += [
         [
-            "CM03_set_screw_tap",
+            "dt-pinion-cam-03-set-screw-tap",
             "tap_stop",
             {"tool": t["tap-guide"], "at": tap_xy, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["CM03_set_screw_tap", "air_feed", {"z_top": 0.0}],
+        ["dt-pinion-cam-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
     ]
 
     return {

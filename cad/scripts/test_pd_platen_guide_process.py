@@ -102,7 +102,7 @@ def test_context_numbers_the_tools_and_drills_all_nine_taps_from_one_zero(ctx) -
     drilled = next(
         kwargs["centres"]
         for program, check, kwargs in ctx["expect"]
-        if program == "PG05_ends_drill@2" and check == "holes"
+        if program == "pd-platen-guide-05-ends-drill@2" and check == "holes"
     )
     # X from the milled left end, Y down from the underside at the fixed jaw:
     # the front taps and the lock taps alike, all from the rear face.
@@ -125,11 +125,11 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
 
 def test_the_height_is_faced_last_on_the_stacks_its_holes_would_not_clear(ctx) -> None:
     names = [name for name, _ops in RECIPE.PROGRAMS]
-    assert names.index("PG05_ends_drill") < names.index("PG15_height")
+    assert names.index("pd-platen-guide-05-ends-drill") < names.index("pd-platen-guide-15-height")
     stack = next(
         box
         for program, check, kwargs in ctx["expect"]
-        if program == "PG05_ends_drill@2" and check == "keep_out"
+        if program == "pd-platen-guide-05-ends-drill@2" and check == "keep_out"
         for box in kwargs["boxes"]
         if box["name"] == "stack under the rough top"
     )

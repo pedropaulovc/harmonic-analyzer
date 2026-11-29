@@ -19,8 +19,8 @@ Route (``plan.toml``): both ends are faced, the blank otherwise still 5/8
 bar its whole length (its full section keeps the overhang stiff under the
 drill thrust). On the mill the blank lies along the vise jaws on one 1 in
 parallel standing on edge, the faced head end out past the jaws' left face,
-both holes in the overhang, drilled into air. PA01 spots the cross hole on
-the bar's top, drills it C and reams it .2510 through the bar; PA02 spots
+both holes in the overhang, drilled into air. dt-pinion-arbor-01-cross-hole spots the cross hole on
+the bar's top, drills it C and reams it .2510 through the bar; dt-pinion-arbor-02-pin-hole spots
 the pin hole with the centre drill's pilot point and pecks the 1/16 through
 the bar. The holes stay through when the head is turned to Ø.59 and the
 shaft to Ø.3125 afterwards.
@@ -38,11 +38,11 @@ from typing import Any
 STEM = "dt_pinion_arbor"
 COMMENT = "MHA-DT-22 integral pinion arbor"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PA01_cross_hole", (("cross_spot",), ("cross_drill",), ("cross_ream",))),
-    ("PA02_pin_hole", (("pin_spot",), ("pin_drill",))),
+    ("dt-pinion-arbor-01-cross-hole", (("cross_spot",), ("cross_drill",), ("cross_ream",))),
+    ("dt-pinion-arbor-02-pin-hole", (("pin_spot",), ("pin_drill",))),
 )
 # Each program loads its own first tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("PA01_cross_hole", "PA02_pin_hole")
+LOAD_FIRST_TOOL = ("dt-pinion-arbor-01-cross-hole", "dt-pinion-arbor-02-pin-hole")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tools, the gauges and the files are not).
 CAM_TOOLS = ("spot", "drill-c", "reamer", "drill-1-16")
@@ -444,7 +444,7 @@ def context(
         }
 
     jobs = {
-        "PA01_cross_hole": [
+        "dt-pinion-arbor-01-cross-hole": [
             job(
                 "spot",
                 CENTRE_DRILL["body_mm"],
@@ -473,7 +473,7 @@ def context(
                 shape="endmill",
             ),
         ],
-        "PA02_pin_hole": [
+        "dt-pinion-arbor-02-pin-hole": [
             job(
                 "spot",
                 CENTRE_DRILL["body_mm"],
@@ -524,7 +524,7 @@ def context(
     expect: list[list[Any]] = []
     for name, tool_ids, sections in (
         (
-            "PA01_cross_hole",
+            "dt-pinion-arbor-01-cross-hole",
             ("spot", "drill-c", "reamer"),
             (
                 hole_checks(
@@ -542,7 +542,7 @@ def context(
             ),
         ),
         (
-            "PA02_pin_hole",
+            "dt-pinion-arbor-02-pin-hole",
             ("spot", "drill-1-16"),
             (
                 hole_checks(
@@ -570,7 +570,7 @@ def context(
                 "depth",
                 {
                     "z_min": _r(
-                        min(ream_tip, drill_tip) if name.startswith("PA01") else pin_tip
+                        min(ream_tip, drill_tip) if name.startswith("dt-pinion-arbor-01-cross-hole") else pin_tip
                     )
                 },
             ],

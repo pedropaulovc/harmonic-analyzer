@@ -19,31 +19,31 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): one 1 x 1-1/4 in 1018 blank about 2.25
 long per run, its length along the model's Y (the pedestal's height).
-Lying on the 1 in bar face W, jaws on the two 1-1/4 faces: PA01 faces the
+Lying on the 1 in bar face W, jaws on the two 1-1/4 faces: dt-arbor-pedestal-01-width faces the
 east side to the width. Lying on the far face's bar face, jaws on W and E:
-PA02 faces the near end to the depth plus the stock left on the far face.
-Upright, a sawn end up: PA03 faces the foot seat, spots and drills the #15
+dt-arbor-pedestal-02-depth faces the near end to the depth plus the stock left on the far face.
+Upright, a sawn end up: dt-arbor-pedestal-03-seat faces the foot seat, spots and drills the #15
 hold-down hole into the waste above the foot. Lying again, the near end up,
-the far face's stock on the stacks: PA04 mills the step down to the strap
+the far face's stock on the stacks: dt-arbor-pedestal-04-step-bore mills the step down to the strap
 (which opens the hold-down hole), then spots and drills (V) the arbor
-bore through the strap. Upright on the seat: PA05 faces the top end to the
-height, spots and drills #43 from the apex into the bore; PA06 brings the
+bore through the strap. Upright on the seat: dt-arbor-pedestal-05-top-apex faces the top end to the
+height, spots and drills #43 from the apex into the bore; dt-arbor-pedestal-06-apex-tap brings the
 tap guide over it for tapping by hand. Far face up, the foot gripped
-between the jaws by the seat and the foot top: PA07 faces the far face to
+between the jaws by the seat and the foot top: dt-arbor-pedestal-07-outline faces the far face to
 the depth and profiles the flanks and the crown through the strap.
 
 Work frames (G54), each set in its setup:
-- PA01: X0 the blank's left end, Y0 the fixed jaw (the far face's bar
+- dt-arbor-pedestal-01-width: X0 the blank's left end, Y0 the fixed jaw (the far face's bar
   face), Z0 the stacks' top (W).
-- PA02: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the stacks' top
+- dt-arbor-pedestal-02-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the stacks' top
   (the far face's bar face).
-- PA03: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
+- dt-arbor-pedestal-03-seat: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
   seat.
-- PA04: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the stacks'
+- dt-arbor-pedestal-04-step-bore: X0 the seat (the RIGHT end), Y0 the fixed jaw (W), Z0 the stacks'
   top (the far face's bar face).
-- PA05/PA06: X0 the near end (the RIGHT side), Y0 the fixed jaw (W), Z0 the
+- dt-arbor-pedestal-05-top-apex/dt-arbor-pedestal-06-apex-tap: X0 the near end (the RIGHT side), Y0 the fixed jaw (W), Z0 the
   parallels' top (the seat).
-- PA07: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
+- dt-arbor-pedestal-07-outline: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
   Z0 the parallel's top (the near end).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -74,16 +74,16 @@ COMMENT = "MHA-DT-02 arbor pedestal"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes; flat keys are one Job.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PA01_width", ("width",)),
-    ("PA02_depth", ("depth",)),
-    ("PA03_seat", (("seat",), ("hold_spot",), ("hold_drill",))),
+    ("dt-arbor-pedestal-01-width", ("width",)),
+    ("dt-arbor-pedestal-02-depth", ("depth",)),
+    ("dt-arbor-pedestal-03-seat", (("seat",), ("hold_spot",), ("hold_drill",))),
     (
-        "PA04_step_bore",
+        "dt-arbor-pedestal-04-step-bore",
         (("step",), ("bore_spot",), ("bore_drill",)),
     ),
-    ("PA05_top_apex", (("top",), ("apex_spot",), ("apex_drill",))),
-    ("PA06_apex_tap", ("tap_apex",)),
-    ("PA07_outline", ("far_face", "outline")),
+    ("dt-arbor-pedestal-05-top-apex", (("top",), ("apex_spot",), ("apex_drill",))),
+    ("dt-arbor-pedestal-06-apex-tap", ("tap_apex",)),
+    ("dt-arbor-pedestal-07-outline", ("far_face", "outline")),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -131,7 +131,7 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745). In
-# PA07 the strap stands over the moving jaw's body: its keep-out runs 4 in
+# dt-arbor-pedestal-07-outline the strap stands over the moving jaw's body: its keep-out runs 4 in
 # out from the foot top, past the strap's end.
 JAW_DEPTH_MM = IN
 JAW_BODY_MM = 4 * IN
@@ -506,8 +506,8 @@ def context(
     step_max = p["face_stepover_max_mm"]
     far_step_max = p["far_face_stepover_max_mm"]
     level_max = p["face_step_max_mm"]
-    # Three settings: the faces (PA01-PA03, PA05), the step (PA04), and the
-    # far face with the outline (PA07, one Job, one speed).
+    # Three settings: the faces (dt-arbor-pedestal-01-width to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore), and the
+    # far face with the outline (dt-arbor-pedestal-07-outline, one Job, one speed).
     face_rpm, face_feed = _setting(plan, shop, "width")
     step_rpm, step_feed = _setting(plan, shop, "step")
     outline_rpm, outline_feed = _setting(plan, shop, "far face")
@@ -541,7 +541,7 @@ def context(
     width_levels = _levels(blank_x, width, level_max)
     depth_levels = _levels(blank_z, height, level_max)
     top_levels = _levels(upright_top, top, level_max)
-    # The bar checked before sawing (Setup 1): PA01 and PA02 face from the
+    # The bar checked before sawing (Setup 1): dt-arbor-pedestal-01-width and dt-arbor-pedestal-02-depth face from the
     # nominal 1 in and 1-1/4 in, so a bar over them deepens each program's
     # first level by the excess; it may grow only to the measured level
     # depth, and the same amount under is accepted (a thinner bar still
@@ -660,16 +660,16 @@ def context(
     bore_rpm, bore_feed = _setting(plan, shop, "bore drill")
     apex_rpm, apex_feed = _setting(plan, shop, "apex drill")
 
-    # Hold-down (PA03): one plunge from the seat, full diameter past the
+    # Hold-down (dt-arbor-pedestal-03-seat): one plunge from the seat, full diameter past the
     # foot top into the waste the step removes.
     hold_tip = -(foot_top + p["hold_drill_past_mm"] + _point(d15))
     _agree(plan, "hold_tip_depth_mm", -hold_tip)
-    # Bore (PA04): from the step's floor through the strap and the far face's
+    # Bore (dt-arbor-pedestal-04-step-bore): from the step's floor through the strap and the far face's
     # stock, the V drill's full diameter past the stacks' top (into the gap
     # between them; fit audit F01: no reamer).
     bore_tip = -(p["bore_drill_past_mm"] + _point(dv))
     _agree(plan, "bore_tip_height_mm", bore_tip)
-    # Apex (PA05): #43 pecked from the apex, its full diameter past the
+    # Apex (dt-arbor-pedestal-05-top-apex): #43 pecked from the apex, its full diameter past the
     # bore's wall at the hole's edge.
     bore_r = dv / 2
     edge_wall = g["crown_y"] + math.sqrt(bore_r**2 - (d43 / 2) ** 2)
@@ -681,7 +681,7 @@ def context(
         raise ValueError(
             "'apex drill' peck is not process.apex_peck_mm with full retract"
         )
-    # Hand tap (PA06): the plug tap's lead past the bore's wall at the
+    # Hand tap (dt-arbor-pedestal-06-apex-tap): the plug tap's lead past the bore's wall at the
     # thread's major diameter, and 1.0 short of the bore's far wall.
     major = _thread_major(apex["thread"])
     major_wall = g["crown_y"] + math.sqrt(bore_r**2 - (major / 2) ** 2)
@@ -734,13 +734,13 @@ def context(
         - p["r8_collet_gauge_mm"]
     )
     _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
-    # The PA07 beam's strap section: the crown's Ø less the bore's largest.
+    # The dt-arbor-pedestal-07-outline beam's strap section: the crown's Ø less the bore's largest.
     _agree(plan, "strap_net_width_mm", 2 * g["radius"] - g["bore_dia"][1])
-    # PA04's air prove-out: Z0 raised by the least .1 in multiple that puts
+    # dt-arbor-pedestal-04-step-bore's air prove-out: Z0 raised by the least .1 in multiple that puts
     # the drill's point CLEAR_MM above the uncut near end.
     raise_mm = math.ceil((height + CLEAR_MM - bore_tip) / 2.54 - 1e-9) * 2.54
     _agree(plan, "step_prove_raise_mm", raise_mm)
-    # The near end (PA02) and the step's floor (PA04) each take half the
+    # The near end (dt-arbor-pedestal-02-depth) and the step's floor (dt-arbor-pedestal-04-step-bore) each take half the
     # strap's band: the floor is cut from F, the far face later from N.
     strap_band = features["features"]["strap_outer_face"]["depth"]
     share = (strap_band[1] - strap_band[0]) / 4
@@ -901,7 +901,7 @@ def context(
         ),
     }
 
-    # The outline in the PA07 frame, in cutting order: up the side at +X
+    # The outline in the dt-arbor-pedestal-07-outline frame, in cutting order: up the side at +X
     # (the model's west flank), over the crown, down the other: clockwise
     # seen from above, climb with the clockwise spindle.
     def model_xy(point: tuple[float, float]) -> tuple[float, float]:
@@ -986,7 +986,7 @@ def context(
                 ],
             }
         )
-    # PA07 is one Job: the far face, then the outline, same tool and speed.
+    # dt-arbor-pedestal-07-outline is one Job: the far face, then the outline, same tool and speed.
     outline_job = jobs[-1]
     outline_job["label"] = "far face and outline"
     outline_job.update(rpm=outline_rpm, feed=outline_feed, plunge=outline_feed)
@@ -1138,7 +1138,7 @@ def context(
 
     # Keep-outs. Lying: the jaws beside the gripped span from the stacks' top
     # to the jaw top, across the jaw width. Upright: the jaws grip the sides
-    # from the parallels' top to the jaw top. PA07: the fixed jaw behind the
+    # from the parallels' top to the jaw top. dt-arbor-pedestal-07-outline: the fixed jaw behind the
     # seat, the moving jaw's body under the strap from the foot top out.
     jaw_w = p["vise_jaw_width_mm"]
 
@@ -1184,7 +1184,7 @@ def context(
         ],
     }
     bore_keep = keep["step"] + stacks((-upright_top, 0.0), (-width, 0.0))
-    # In PA07 the foot stands to the far face: the outline's cutter misses it.
+    # In dt-arbor-pedestal-07-outline the foot stands to the far face: the outline's cutter misses it.
     outline_keep = keep["outline"] + [
         _box("foot", (-half, half), (-foot_top, 0.0), depth)
     ]
@@ -1230,7 +1230,7 @@ def context(
             ["keep_out", {"radius": radius, "boxes": boxes}],
         ]
 
-    for name, key in (("PA01_width", "width"), ("PA02_depth", "depth")):
+    for name, key in (("dt-arbor-pedestal-01-width", "width"), ("dt-arbor-pedestal-02-depth", "depth")):
         face_top = faces[key][2]
         expect += [
             [
@@ -1252,7 +1252,7 @@ def context(
     ]
     spot_r = CENTRE_DRILL["body_mm"] / 2
     sections = {
-        "PA03_seat": (
+        "dt-arbor-pedestal-03-seat": (
             seat_skim,
             [tn["em-half"], tn["spot"], tn["drill-15"]],
             [[face_rpm], [spot_rpm], [hold_rpm]],
@@ -1269,7 +1269,7 @@ def context(
                 hole_checks([hold_xy], 0.0, hold_tip, d15 / 2, keep["seat"]),
             ],
         ),
-        "PA04_step_bore": (
+        "dt-arbor-pedestal-04-step-bore": (
             height,
             [tn["em-half"], tn["spot"], tn["drill-v"]],
             [[step_rpm], [spot_rpm], [bore_rpm]],
@@ -1305,7 +1305,7 @@ def context(
                 hole_checks([bore_xy], floor, bore_tip, dv / 2, bore_keep),
             ],
         ),
-        "PA05_top_apex": (
+        "dt-arbor-pedestal-05-top-apex": (
             upright_top,
             [tn["em-half"], tn["spot"], tn["drill-43"]],
             [[face_rpm], [spot_rpm], [apex_rpm]],
@@ -1341,14 +1341,14 @@ def context(
 
     expect += [
         [
-            "PA06_apex_tap",
+            "dt-arbor-pedestal-06-apex-tap",
             "tap_stop",
             {"tool": tn["tap-guide"], "at": apex_xy, "machine_top": MACHINE_Z_TOP_MM},
         ],
-        ["PA06_apex_tap", "air_feed", {"z_top": top}],
+        ["dt-arbor-pedestal-06-apex-tap", "air_feed", {"z_top": top}],
     ]
 
-    name = "PA07_outline"
+    name = "dt-arbor-pedestal-07-outline"
     expect += [
         [
             name,

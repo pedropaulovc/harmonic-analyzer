@@ -12,10 +12,10 @@
 # parallels, its top over the jaw tops; the blank bonded face A down on it
 # with blue painter's tape on both faces and CA glue between, its datum-C
 # edge flush with the block's edge at the
-# fixed jaw. AP01_holes faces the rear face to the thickness, spots, drills
+# fixed jaw. pd-transgear-arm-plate-01-holes faces the rear face to the thickness, spots, drills
 # #1 through at K and at both screw holes, opens K with the 27/64 drill and
-# reams it with the over/under set's .4385 reamer; AP02_sink countersinks the two screw holes 82° on the rear
-# face (checked, and run again lower if small); AP03_outline mills the end
+# reams it with the over/under set's .4385 reamer; pd-transgear-arm-plate-02-sink countersinks the two screw holes 82° on the rear
+# face (checked, and run again lower if small); pd-transgear-arm-plate-03-outline mills the end
 # round, the two tapers and the top edge with the 3/8 in end mill's side,
 # through into the spoil block: the whole waste goes to chips, the side edges
 # stay as supplied. Setup 3, bench: free the plate from the tape, then
@@ -89,7 +89,7 @@
 # .001.
 #
 # NC (cam:pd_transgear_arm_plate, cad/process/pd_transgear_arm_plate/cam.py):
-# AP01_holes, AP02_sink, AP03_outline. Program names, the
+# pd-transgear-arm-plate-01-holes, pd-transgear-arm-plate-02-sink, pd-transgear-arm-plate-03-outline. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the places in the tools list among the mill's tools: T1
 # 3/8 in end mill, T2 #1 centre drill, T3 #1 drill, T4 27/64 drill, T5 .4385
@@ -206,8 +206,8 @@ face_stepover_mm = 4.4
 # binding limit is the deepest level the same cutter runs in a reviewed
 # traveler: this 3/8 in carbide 3-flute end mill is not in measured-cuts.toml,
 # and its deepest full-width slot level in 1018 at this setting (2800 rpm,
-# .0025 in/tooth) on main is dt_crank_arm's 1.0239 mm (CA01_hub_end "boss
-# round" and CA03_handle_end "handle round"). Five levels would be 1.1024,
+# .0025 in/tooth) on main is dt_crank_arm's 1.0239 mm (dt-crank-arm-01-hub-end "boss
+# round" and dt-crank-arm-03-handle-end "handle round"). Five levels would be 1.1024,
 # over it; six are .9186 (.036). Feed and speed unchanged. The bond cap
 # (.6 MPa) does not bind: in prechips' model six levels ask .15 MPa in shear
 # and .28 in tension (the corner clear's full-width slot lifting the plate's
@@ -447,7 +447,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw. The spoil block on them, its 3 in width across the jaws (its as-bought 1 in edges in the jaws), centred along the jaws; tap it down and tighten: its top stands {{process.spoil_over_jaws_mm:in.3dot}} over the jaw tops. The blank bonded on its top face A down (rear face up): ScotchBlue 2090 blue painter's tape on the block and on face A, GH1200 thick CA glue between, the stack {{process.tape_stack_mm:in.3dot}} thick; its C edge flush with the block's edge at the FIXED jaw, its R end to the RIGHT, {{process.spoil_end_margin_mm:in.2dot}} in from the block's right end. Nothing else holds it. Cut dry or with a light air blast: no flood or mist coolant and no water (the paper tape soaks and lets go); oil only where an op says, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, stop and let it cool."
-datum = "Programs AP01_holes (T1–T5), AP02_sink (T6), AP03_outline (T1). G54: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate. After homing again (the standing page says when): AP03_outline has begun (it cuts away the edges X0 Y0 was set from): stop and tell the owner. Before that: check that the blank has not moved on its bond, then check G54. The edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:.3f}}; the R end from +X at mid-width reads X {{process.x_set_mm:.3f}}. Console M6 T1, then its end on a .002 leaf on the blank's top: Z (the written thickness in mm + {{process.z_leaf_mm:.3f}}) before AP01_holes has faced it, Z {{process.thickness_target_mm:.3f}} + {{process.z_leaf_mm:.3f}} once it has. One off, or the blank moved: stop and tell the owner."
+datum = "Programs pd-transgear-arm-plate-01-holes (T1–T5), pd-transgear-arm-plate-02-sink (T6), pd-transgear-arm-plate-03-outline (T1). G54: X0 Y0 the press hole K's axis, the plate's length along −X (the end round at +X, the top edge at −X), +Y toward the fixed jaw (the C edge at Y {{cad.outline_edge_right_x_in:.3dot}}); Z0 face A (the blank's underside, {{process.tape_stack_mm:in.3dot}} above the block's top on the tape stack), set from T1 on the blank's top less its miked thickness, so the stack moves no depth on the plate. After homing again (the standing page says when): pd-transgear-arm-plate-03-outline has begun (it cuts away the edges X0 Y0 was set from): stop and tell the owner. Before that: check that the blank has not moved on its bond, then check G54. The edge finder fitted by hand, as when X0 Y0 was set: the C edge from +Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:.3f}}; the R end from +X at mid-width reads X {{process.x_set_mm:.3f}}. Console M6 T1, then its end on a .002 leaf on the blank's top: Z (the written thickness in mm + {{process.z_leaf_mm:.3f}}) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:.3f}} + {{process.z_leaf_mm:.3f}} once it has. One off, or the blank moved: stop and tell the owner."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, a section across the jaws and a view from above: the spoil block across the vise jaws on two parallels, its top over the jaw tops; the blank on the tape stack, its C edge flush with the block's fixed-jaw edge, R end to the right; the 3/8 in end mill on a facing pass at the first level, Z{{process.face_rough_z_mm:in.3dot}}, passing -X. From above: X0 Y0 at K, the plate's outline and holes dashed (cut later)." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{process.spoil_width_mm}}", 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.spoil_height_mm}}", "{{process.tape_stack_min_mm}}", "{{process.drill_2764_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.spoil_width_mm}}", along_jaws_mm = "{{process.spoil_length_mm}}", part_height_mm = "{{process.spoil_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-34.887, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -528,7 +528,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run AP01_holes (M6 T1, 3/8 in end mill; set 2800, dry: no oil reaches the tape): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
+instruction = "Run pd-transgear-arm-plate-01-holes (M6 T1, 3/8 in end mill; set 2800, dry: no oil reaches the tape): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
@@ -597,7 +597,7 @@ speed_kind = "spindle"
 tool = "sink"
 drilling = "none"
 sizing = "other"
-instruction = "Run AP02_sink (M6 T6, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.3dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face."
+instruction = "Run pd-transgear-arm-plate-02-sink (M6 T6, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.3dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face."
 diagram = { file = "diagrams/bond-sink.svg", alt = "To scale, a section across the jaws at the screw holes: the 82° countersink, its point {{process.sink_tip_mm:in.3dot}} above face A, on screw hole 1; rim Ø{{process.sink_dia_mm:in.3dot}} on the rear face." }
 rpm = 420
 feed = "{{process.sink_feed_per_min_mm:in.2f}} in/min"
@@ -621,8 +621,8 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if a rim is small: lower Z0 by the shortfall, run AP02_sink again, put Z0 back, then repeat the .250 pin check."
-instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face. Send $# and note the G54 line's Z. G10 L2 P1 Z(that Z − the shortfall in mm). Run AP02_sink. G10 L2 P1 Z(the noted Z) puts Z0 back before AP03_outline."
+instruction = "Only if a rim is small: lower Z0 by the shortfall, run pd-transgear-arm-plate-02-sink again, put Z0 back, then repeat the .250 pin check."
+instruction_detailed = "The shortfall: {{process.sink_pin_depth_mid_mm:in.4dot}} less the shallower pin end's depth below the rear face. Send $# and note the G54 line's Z. G10 L2 P1 Z(that Z − the shortfall in mm). Run pd-transgear-arm-plate-02-sink. G10 L2 P1 Z(the noted Z) puts Z0 back before pd-transgear-arm-plate-03-outline."
 inspection = "The pin's end {{process.sink_pin_depth_min_mm:in.4dot}}–{{process.sink_pin_depth_max_mm:in.4dot}} below the rear face, both countersinks."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.sink_pin_depth_min_mm}}", "{{process.sink_pin_depth_max_mm}}"] }]
 feed = "hand"
@@ -638,7 +638,7 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run AP03_outline (M6 T1, 3/8 in end mill; set 2800, dry): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
+instruction = "Run pd-transgear-arm-plate-03-outline (M6 T1, 3/8 in end mill; set 2800, dry): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
@@ -664,13 +664,13 @@ machine_kind = "other"
 title = "Free the plate"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/free.svg", alt = "The plate on the spoil block after AP03: its outline cut through into the block, the waste gone; a thin blade worked under the block's tape from the C edge along the plate's length." }
+diagram = { file = "diagrams/free.svg", alt = "The plate on the spoil block after pd-transgear-arm-plate-03-outline: its outline cut through into the block, the waste gone; a thin blade worked under the block's tape from the C edge along the plate's length." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Unclamp the spoil block and lift it out of the vise, plate still on it; brush the chips off. AP03 turned the whole waste to chips: there is no waste piece to free."
+instruction = "Unclamp the spoil block and lift it out of the vise, plate still on it; brush the chips off. pd-transgear-arm-plate-03-outline turned the whole waste to chips: there is no waste piece to free."
 feed = "hand"
 
 [[setups.operations]]

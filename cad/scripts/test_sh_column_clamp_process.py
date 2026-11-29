@@ -145,8 +145,8 @@ def test_one_tool_number_means_one_tool_in_every_file(context) -> None:
         for program, check, kwargs in context["expect"]
         if check == "tool_changes"
     }
-    assert called["CF06_bar_drill"] == [1, 2, 3]
-    assert called["CB06_back_drill"] == [1, 2, 4]
+    assert called["sh-column-clamp-front-06-bar-drill"] == [1, 2, 3]
+    assert called["sh-column-clamp-back-08-back-drill"] == [1, 2, 4]
     for stop in context["manual"].values():
         assert stop["tool"] == 5
         assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
@@ -165,7 +165,7 @@ def test_both_halves_holes_come_from_one_zero_at_the_near_side(context) -> None:
     front_holes = next(
         kwargs["centres"]
         for program, check, kwargs in context["expect"]
-        if program.startswith("CF06") and check == "holes"
+        if program.startswith("sh-column-clamp-front-06-bar-drill") and check == "holes"
     )
     back_holes = [context["manual"][key]["at"] for key in ("back.tap_1", "back.tap_2")]
     assert [[-x, y] for x, y in front_holes] == back_holes
@@ -273,7 +273,7 @@ def test_a_depth_remedy_puts_z0_back_only_after_the_file_has_drilled() -> None:
         operation
         for setup in PLAN["setups"]
         for operation in setup["operations"]
-        if "run CC02_length again" in operation["instruction"]
+        if "run sh-column-clamp-02-length again" in operation["instruction"]
     ]
     assert "put G54 Z back for the next blank" in width["instruction"]
     assert "Z0 goes back for the next blank" in width["instruction_detailed"]
@@ -317,16 +317,22 @@ def test_the_sheet_names_exactly_the_recipes_programs() -> None:
     listed = [name for setup in PLAN["setups"] for name in setup.get("programs", ())]
     assert sorted(listed) == sorted(PROGRAMS)
     setups = PLAN_TEXT[PLAN_TEXT.index("[[setups]]") :]
-    assert set(re.findall(r"\bC[CFB]\d\d_\w+", setups)) == set(PROGRAMS)
-    # A setup of one half runs no other half's file; a shared one only CC.
+    assert set(re.findall(r"\bsh-column-clamp(?:-front|-back)?-\d\d-[a-z0-9-]*[a-z0-9]", setups)) == set(PROGRAMS)
+    # A setup of one half runs only that half's files; a shared one (every
+    # blank, or the bolted pair it serves) only the family's.
     for setup in PLAN["setups"]:
-        letters = {name[1] for name in setup.get("programs", ())}
-        if setup.get("part") == "front":
-            assert letters == {"F"}, setup["title"]
+        owners = {
+            re.fullmatch(r"sh-column-clamp(?:-(front|back))?-\d\d-[a-z0-9-]+", name).group(1)
+            for name in setup.get("programs", ())
+        }
+        if "serves" in setup:
+            assert owners == {None}, setup["title"]
+        elif setup.get("part") == "front":
+            assert owners == {"front"}, setup["title"]
         elif setup.get("part") == "back":
-            assert letters == {"B"}, setup["title"]
-        elif "serves" not in setup and "mating" not in setup["title"].lower():
-            assert letters <= {"C"}, setup["title"]
+            assert owners == {"back"}, setup["title"]
+        elif "mating" not in setup["title"].lower():
+            assert owners <= {None}, setup["title"]
 
 
 def test_the_backs_are_marked_k_and_the_fronts_f() -> None:
@@ -365,15 +371,15 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
             rods.setdefault(program.partition("@")[0], []).extend(
                 box for box in kwargs["boxes"] if box["name"] == "work stop rod"
             )
-    pair = {"CB09_pair_bore", "CB10_bore_open"}
+    pair = {"sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"}
     assert all(not rods[name] for name in pair)
     assert all(rods[name] for name in set(rods) - pair)
-    assert set(rods) == set(PROGRAMS) - {"CB07_tap_1", "CB08_tap_2"}
+    assert set(rods) == set(PROGRAMS) - {"sh-column-clamp-back-09-tap-1", "sh-column-clamp-back-10-tap-2"}
     # Lying, the stacks' top is Z0: the rod's box stands the clearance over it.
-    assert [box["z_top"] for box in rods["CC04_height"]] == [pytest.approx(top)]
-    # The rod is on the N end: right of the front in CF06, left of the back in CB06.
-    assert rods["CF06_bar_drill"][0]["x"][0] == 0.0
-    assert rods["CB06_back_drill"][0]["x"][1] == 0.0
+    assert [box["z_top"] for box in rods["sh-column-clamp-04-height"]] == [pytest.approx(top)]
+    # The rod is on the N end: right of the front in sh-column-clamp-front-06-bar-drill, left of the back in sh-column-clamp-back-08-back-drill.
+    assert rods["sh-column-clamp-front-06-bar-drill"][0]["x"][0] == 0.0
+    assert rods["sh-column-clamp-back-08-back-drill"][0]["x"][1] == 0.0
     # A rod set .033 higher than the plan allows is under the face-off's cut.
     plan = copy.deepcopy(PLAN)
     plan["parameters"]["stop_rod_top_max_mm"] = 12.0
@@ -381,7 +387,7 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
     _post(high, tmp_path)
     hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
     assert hits and all("work stop rod" in str(f) for f in hits)
-    assert {f.program for f in hits} == {"CB11_face_off.nc"}
+    assert {f.program for f in hits} == {"sh-column-clamp-back-13-face-off.nc"}
 
 
 @pytest.mark.parametrize(

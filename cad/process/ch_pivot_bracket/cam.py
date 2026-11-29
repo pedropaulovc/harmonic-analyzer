@@ -19,22 +19,22 @@ file's retract.
 Route (the agent's for speed, owner rulings 2026-11-21; plan text in
 ``plan.toml``): one 3/4 in square 1018 blank 1.45-1.50 long per run, the
 bar's length along the bracket's height. Lying on the 1 in + 1/2 in parallel
-stacks: PB01 skims the west side W, PB02 (W down) faces the east side to the
-width. Upright on the 1 in parallels: PB03 faces the seat, spots and drills
+stacks: ch-pivot-bracket-01-west skims the west side W, ch-pivot-bracket-02-width (W down) faces the east side to the
+width. Upright on the 1 in parallels: ch-pivot-bracket-03-seat faces the seat, spots and drills
 the #15 hold-down hole from it into the waste above the foot. Lying, the
-inboard face I up: PB04 profiles the arch through the ear and spots, drills
+inboard face I up: ch-pivot-bracket-04-arch-bore profiles the arch through the ear and spots, drills
 (D) and opens (F) the bore through it, both into the waste the step removes; the jaws
-grip only that waste. Lying, I down: PB05 faces the foot end to the length
+grip only that waste. Lying, I down: ch-pivot-bracket-05-step faces the foot end to the length
 and mills the step to the ear, opening the bore and the hold-down hole.
-Upright on the seat: PB06 spots and drills #43 through the apex into the
-bore; PB07 is the hand-tap stop.
+Upright on the seat: ch-pivot-bracket-06-apex spots and drills #43 through the apex into the
+bore; ch-pivot-bracket-07-apex-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- PB01-PB02: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
-- PB03: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
-- PB04: X0 the seat (the right end, the part to -X), Y0 W, Z0 the stacks.
-- PB05: X0 the seat (the left end), Y0 W, Z0 the stacks (I).
-- PB06-PB07: X0 I (the right side, the part to -X), Y0 W, Z0 the
+- ch-pivot-bracket-01-west to ch-pivot-bracket-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
+- ch-pivot-bracket-03-seat: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
+- ch-pivot-bracket-04-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the stacks.
+- ch-pivot-bracket-05-step: X0 the seat (the left end), Y0 W, Z0 the stacks (I).
+- ch-pivot-bracket-06-apex to ch-pivot-bracket-07-apex-tap: X0 I (the right side, the part to -X), Y0 W, Z0 the
   parallels (the seat).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -62,16 +62,16 @@ COMMENT = "MHA-CH-08 pivot bracket"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PB01_west", ("west_side",)),
-    ("PB02_width", ("east_side",)),
-    ("PB03_seat", (("seat",), ("hold_spot",), ("hold_drill",))),
+    ("ch-pivot-bracket-01-west", ("west_side",)),
+    ("ch-pivot-bracket-02-width", ("east_side",)),
+    ("ch-pivot-bracket-03-seat", (("seat",), ("hold_spot",), ("hold_drill",))),
     (
-        "PB04_arch_bore",
+        "ch-pivot-bracket-04-arch-bore",
         (("arch",), ("bore_spot",), ("bore_drill",), ("bore_open",)),
     ),
-    ("PB05_step", ("step",)),
-    ("PB06_apex", (("apex_spot",), ("apex_drill",))),
-    ("PB07_apex_tap", ("apex_tap",)),
+    ("ch-pivot-bracket-05-step", ("step",)),
+    ("ch-pivot-bracket-06-apex", (("apex_spot",), ("apex_drill",))),
+    ("ch-pivot-bracket-07-apex-tap", ("apex_tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -486,7 +486,7 @@ def context(
         )
 
     # The faces W, E and the seat run the measured face setting; the arch
-    # and PB05 (the foot end, the step and its full-depth wall pass, one
+    # and ch-pivot-bracket-05-step (the foot end, the step and its full-depth wall pass, one
     # operation) stay on the chart's: the arch's finish and the wall pass
     # cut deeper than any measured pass. Each face cut declares its true
     # stepover, the most any of its passes engages (posted: face_passes),
@@ -643,11 +643,11 @@ def context(
     # collet nose stays CLEAR_MM over that program's stock top.
     projection = p["half_mill_projection_mm"]
     for what, top, deepest in (
-        ("PB01", section, west_level),
-        ("PB02", west_level, width),
-        ("PB03", seat_skim, 0.0),
-        ("PB04", section, arch_bottom),
-        ("PB05", section, ear),
+        ("ch-pivot-bracket-01-west", section, west_level),
+        ("ch-pivot-bracket-02-width", west_level, width),
+        ("ch-pivot-bracket-03-seat", seat_skim, 0.0),
+        ("ch-pivot-bracket-04-arch-bore", section, arch_bottom),
+        ("ch-pivot-bracket-05-step", section, ear),
     ):
         if deepest + projection < top + CLEAR_MM:
             raise ValueError(
@@ -748,7 +748,7 @@ def context(
     def run(x: tuple[float, float]) -> tuple[float, float]:
         return (x[0] - r - APPROACH_MM, x[1] + r + APPROACH_MM)
 
-    # The faces at the measured cap; PB05's foot end and step at their own
+    # The faces at the measured cap; ch-pivot-bracket-05-step's foot end and step at their own
     # (unchanged, chart) stepover.
     lying_ys = _stations((-section, 0.0), r, face_cap)
     seat_ys = _stations((-width, 0.0), r, face_cap)
@@ -1076,10 +1076,10 @@ def context(
         ]
 
     for name, levels, top in (
-        ("PB01_west", [west_level], section),
-        ("PB02_width", width_levels, west_level),
+        ("ch-pivot-bracket-01-west", [west_level], section),
+        ("ch-pivot-bracket-02-width", width_levels, west_level),
     ):
-        frame = "west" if name == "PB01_west" else "width"
+        frame = "west" if name == "ch-pivot-bracket-01-west" else "width"
         engagement = p["lying_stepover_mm"]
         expect += [
             [
@@ -1098,7 +1098,7 @@ def context(
             ],
         ]
 
-    name = "PB03_seat"
+    name = "ch-pivot-bracket-03-seat"
     expect += [
         [
             name,
@@ -1134,7 +1134,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "PB04_arch_bore"
+    name = "ch-pivot-bracket-04-arch-bore"
     expect += [
         [
             name,
@@ -1182,7 +1182,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "PB05_step"
+    name = "ch-pivot-bracket-05-step"
     floor_points = [
         [_r(x), _r(y)]
         for x in (foot_top + 0.1, (foot_top + top_max) / 2, top_max)
@@ -1239,7 +1239,7 @@ def context(
         ],
     ]
 
-    name = "PB06_apex"
+    name = "ch-pivot-bracket-06-apex"
     expect += [
         [
             name,
@@ -1268,7 +1268,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "PB07_apex_tap"
+    name = "ch-pivot-bracket-07-apex-tap"
     expect += [
         [
             name,
@@ -1303,7 +1303,7 @@ def _step_lines(
     wall_x: float,
     wall_y: tuple[float, float],
 ) -> list[str]:
-    """PB05: the foot end faced at ``length`` across the whole part (X passes
+    """ch-pivot-bracket-05-step: the foot end faced at ``length`` across the whole part (X passes
     from beside the seat at the facing stations ``ys``), then the step's
     ``levels``, each in X passes at ``step_ys`` from beside the far end to the
     wall station and back, then one full-depth wall pass from beside W along

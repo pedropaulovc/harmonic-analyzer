@@ -18,22 +18,22 @@ overhang and the vise jaws' depth (keep-out shapes only).
 Route (plan text in ``plan.toml``): one 3/4 in square 1018 blank about
 10.8 long, lying along the jaws on the 1 in + 1/2 in parallel stacks,
 centred, both ends out past the jaws. Gripped on two cold-finished faces:
-PB01 skims the underside, PB02 (underside down) faces the top to the
-height. Gripped on the underside and the top: PB03 takes the front face
-down, PB04 (front down) faces the rear to the depth. Both stacks then go to
-the fixed jaw's side, clear of the hole exits: PB05 mills both ends to the
+pd-platen-bottom-guide-01-underside skims the underside, pd-platen-bottom-guide-02-height (underside down) faces the top to the
+height. Gripped on the underside and the top: pd-platen-bottom-guide-03-front takes the front face
+down, pd-platen-bottom-guide-04-depth (front down) faces the rear to the depth. Both stacks then go to
+the fixed jaw's side, clear of the hole exits: pd-platen-bottom-guide-05-ends-drill mills both ends to the
 length with the cutter's side, spots and drills the four #43 lock-tap
-holes through from one zero; PB06-PB09 bring the tap guide over each for
+holes through from one zero; pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4 bring the tap guide over each for
 tapping by hand. The five platen taps and four rack-screw holes are made at
 MHA-PD-00 (``made_at = "assembly"``), not here.
 
 Work frames (G54), each set in its setup; X0 is always the finished left
 end (the sawn end plus the left-end skim), +X along the rail:
-- PB01: Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
-- PB02: Y0 the fixed jaw, Z0 the stacks' top (the underside), set from the
+- pd-platen-bottom-guide-01-underside: Y0 the fixed jaw (a cold-finished face), Z0 the skimmed underside.
+- pd-platen-bottom-guide-02-height: Y0 the fixed jaw, Z0 the stacks' top (the underside), set from the
   miked height.
-- PB03: Y0 the fixed jaw (the top face), Z0 the faced front face.
-- PB04/PB05: Y0 the fixed jaw (the underside), Z0 the stacks' top (the
+- pd-platen-bottom-guide-03-front: Y0 the fixed jaw (the top face), Z0 the faced front face.
+- pd-platen-bottom-guide-04-depth/pd-platen-bottom-guide-05-ends-drill: Y0 the fixed jaw (the underside), Z0 the stacks' top (the
   front face), set from the miked thickness.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -62,15 +62,15 @@ COMMENT = "MHA-PD-27 platen bottom guide"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PB01_underside", ("underside",)),
-    ("PB02_height", ("top_face",)),
-    ("PB03_front", ("front_face",)),
-    ("PB04_depth", ("rear_face",)),
-    ("PB05_ends_drill", (("ends",), ("lock_spot",), ("lock_drill",))),
-    ("PB06_tap_1", ("tap_1",)),
-    ("PB07_tap_2", ("tap_2",)),
-    ("PB08_tap_3", ("tap_3",)),
-    ("PB09_tap_4", ("tap_4",)),
+    ("pd-platen-bottom-guide-01-underside", ("underside",)),
+    ("pd-platen-bottom-guide-02-height", ("top_face",)),
+    ("pd-platen-bottom-guide-03-front", ("front_face",)),
+    ("pd-platen-bottom-guide-04-depth", ("rear_face",)),
+    ("pd-platen-bottom-guide-05-ends-drill", (("ends",), ("lock_spot",), ("lock_drill",))),
+    ("pd-platen-bottom-guide-06-tap-1", ("tap_1",)),
+    ("pd-platen-bottom-guide-07-tap-2", ("tap_2",)),
+    ("pd-platen-bottom-guide-08-tap-3", ("tap_3",)),
+    ("pd-platen-bottom-guide-09-tap-4", ("tap_4",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and each tap file before its
@@ -643,7 +643,7 @@ def context(
         x, y, _z = _to(frames["depth"], [tap["x"], tap["y"], 0.0])
         holes.append([_r(x), _r(y)])
     if not all(0 < x < length and -height < y < 0 for x, y in holes):
-        raise ValueError(f"lock holes {holes} are not on the rail in the PB05 frame")
+        raise ValueError(f"lock holes {holes} are not on the rail in the pd-platen-bottom-guide-05-ends-drill frame")
     # Both stacks against the fixed jaw (the underside): every hole and the
     # tap through it (its basic major diameter, #N: .060 + .013 N in) exit
     # clear of them and of the moving jaw.
@@ -832,9 +832,9 @@ def context(
         }
 
     # Keep-outs: the jaws beside the gripped span, from the stacks' top to
-    # the jaw tops, centred on the finished rail; in PB05 both stacks under
+    # the jaw tops, centred on the finished rail; in pd-platen-bottom-guide-05-ends-drill both stacks under
     # the underside's edge against the fixed jaw. Where Z0 is a skimmed face
-    # (PB01, PB03) the stacks' top is the thinnest bar's seat below it.
+    # (pd-platen-bottom-guide-01-underside, pd-platen-bottom-guide-03-front) the stacks' top is the thinnest bar's seat below it.
     mid = length / 2
     span = (mid - jaw_w / 2, mid + jaw_w / 2)
 
@@ -896,10 +896,10 @@ def context(
         ]
 
     single = {
-        "PB01_underside": "underside",
-        "PB02_height": "top_face",
-        "PB03_front": "front_face",
-        "PB04_depth": "rear_face",
+        "pd-platen-bottom-guide-01-underside": "underside",
+        "pd-platen-bottom-guide-02-height": "top_face",
+        "pd-platen-bottom-guide-03-front": "front_face",
+        "pd-platen-bottom-guide-04-depth": "rear_face",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -913,7 +913,7 @@ def context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "PB05_ends_drill"
+    name = "pd-platen-bottom-guide-05-ends-drill"
     expect += [
         [
             name,
@@ -971,7 +971,7 @@ def context(
     for k, key in enumerate(sorted(manual), 6):
         expect += [
             [
-                f"PB{k:02d}_{key}",
+                f"pd-platen-bottom-guide-{k:02d}-{key.replace('_', '-')}",
                 "tap_stop",
                 {
                     "tool": tn["tap-guide"],
@@ -979,7 +979,7 @@ def context(
                     "machine_top": MACHINE_Z_TOP_MM,
                 },
             ],
-            [f"PB{k:02d}_{key}", "air_feed", {"z_top": depth}],
+            [f"pd-platen-bottom-guide-{k:02d}-{key.replace('_', '-')}", "air_feed", {"z_top": depth}],
         ]
 
     return {

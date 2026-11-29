@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 700" width="760" height="700" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, plan and section to scale at 4.5 px/mm from the 1-1/2 in bar. 1/8 in end mill Ø3.175 mm (eighth_cutter_dia_mm, shop endmill-carbide-3fl-1-8) at PH02's first plunge, X36.132 Y-19.05 (plate 1's outline), at its last level, .010 into the spoil plate (outline_through_mm); its square end drawn as the near half of its end face, arc 12 % of its diameter deep; drawn .55 in out (its least stick-out) to a break line. Parallels 1 in, the spoil plate 1/2 x 1.40, as Setup 2; the jaws' thickness, the parallels' and the spoil plate's place along X are not on record: schematic. -->
+  <!-- Hand picture, plan and section to scale at 4.5 px/mm from the 1-1/2 in bar. 1/8 in end mill Ø3.175 mm (eighth_cutter_dia_mm, shop endmill-carbide-3fl-1-8) at pn-pen-hanger-02-plates's first plunge, X36.132 Y-19.05 (plate 1's outline), at its last level, .010 into the spoil plate (outline_through_mm); its square end drawn as the near half of its end face, arc 12 % of its diameter deep; drawn .55 in out (its least stick-out) to a break line. Parallels 1 in, the spoil plate 1/2 x 1.40, as Setup 2; the jaws' thickness, the parallels' and the spoil plate's place along X are not on record: schematic. -->
   <rect class="paper" x="0" y="0" width="760" height="700"/>
-  <text class="title" x="20" y="24">Setup 3 (plan view): PH02, the 1/8 in end mill on plate 1's outline, to scale (4.5 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 3 (plan view): pn-pen-hanger-02-plates, the 1/8 in end mill on plate 1's outline, to scale (4.5 px/mm)</text>
   <rect class="clamp" x="60.0" y="49.5" width="585.0" height="40.5"/>
   <rect class="clamp" x="60.0" y="261.5" width="585.0" height="40.5"/>
   <rect class="part-rest" x="150.0" y="90.0" width="200.7" height="171.5"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 8, MB07: the 1/4-20 tap in the T-handle wrench under the spring tap guide, spindle off. Looking at the moving jaw, 4 px/mm. -->
+  <!-- Setup 8, mg-magnifying-bracket-07-lever-tap: the 1/4-20 tap in the T-handle wrench under the spring tap guide, spindle off. Looking at the moving jaw, 4 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 8 (MB07_lever_tap): tap 1/4-20 by hand under the tap guide</text>
+  <text class="title" x="20" y="20">Setup 8 (mg-magnifying-bracket-07-lever-tap): tap 1/4-20 by hand under the tap guide</text>
   <rect class="fixture-support" x="40" y="300" width="160" height="80"/>
   <!-- The jaws, in front of the part, as an outline: their tops
        upright_grip_mm 19.545 above the parallels' top. -->

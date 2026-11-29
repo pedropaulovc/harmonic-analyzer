@@ -494,7 +494,7 @@ sheet:
   or caution, in the head or in a step, that says again what the standing page
   covers is a finding. A different value or condition is a contradiction. A
   step that departs from a standing instruction says so at that step (`do not
-  home from here to the end of MS04`, `this file has no M6: console M6 T2
+  home from here to the end of ms-stop-block-04-height`, `this file has no M6: console M6 T2
   before running it again`): that is not a repeat.
 - **A caution prints at the step where it applies, and only when that step is
   critical, uncommon or confusing for this part** (owner 2026-11-25: "too

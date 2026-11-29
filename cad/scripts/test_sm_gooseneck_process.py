@@ -82,7 +82,7 @@ def _findings(ctx: dict, out: Path) -> list:
 
 def test_context_numbers_the_tools_and_mirrors_plate_b(context) -> None:
     assert context["numbers"] == {"em-half": 1, "ball": 2}
-    assert RECIPE.LOAD_FIRST_TOOL == ("GF01_form_a", "GF02_form_b")
+    assert RECIPE.LOAD_FIRST_TOOL == ("sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b")
     a, b = context["frames"]["a"], context["frames"]["b"]
     assert a["x"] == pytest.approx([-v for v in reversed(b["x"])])
     assert a["y"] == b["y"]
@@ -110,7 +110,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
-    assert set(times) == {"GF01_form_a", "GF02_form_b"}
+    assert set(times) == {"sm-gooseneck-01-form-a", "sm-gooseneck-02-form-b"}
 
 
 @pytest.mark.parametrize(

@@ -19,13 +19,13 @@ hold.
 
 Route (plan text in ``plan.toml``): the 1/4 × 6 × 11 in brass blank is
 bonded, for every cut, to the 1/2 × 6 × 18 in 6061 fixture bar clamped on
-two 1-2-3 blocks on the table (no vise). PL01 skims the bar's top under the
-blank's place; PL02 plunges four relief pockets under the socket stations.
-PL03, run three times with the blank turned over each time (B, P, B up),
-faces one equal cut off the top. PL04, P up: face P to the thickness, mill
+two 1-2-3 blocks on the table (no vise). pd-platen-01-bar-skim skims the bar's top under the
+blank's place; pd-platen-02-bar-relief plunges four relief pockets under the socket stations.
+pd-platen-03-face, run three times with the blank turned over each time (B, P, B up),
+faces one equal cut off the top. pd-platen-04-platen, P up: face P to the thickness, mill
 the four edges to size with the cutter's side (the whole margin goes to
 chips), spot the fourteen holes, #50 through the four sockets, #27 through
-the ten guide holes, counterbore the ten from P. PL05-PL08 bring the tap
+the ten guide holes, counterbore the ten from P. pd-platen-05-tap-1 to pd-platen-08-tap-4 bring the tap
 guide over each socket for tapping by hand.
 
 Work frame (G54), X and Y set once on the bar for every program: X0 the
@@ -33,9 +33,9 @@ platen's left edge and Y0 its bottom edge as drawn, +X along the plate. The
 drawing's view shows the back face, and the plate is cut paper face up, so
 work Y is minus the drawing's Y (the bottom edge is at the back of the
 table) and work Z counts up from the back face. Z0:
-- PL01: the skimmed bar top (its high point less the skim); PL02 the same.
-- PL03: the cut face (the top's high point less the cut).
-- PL04 and the tap files: the plate's underside (the back face, on the
+- pd-platen-01-bar-skim: the skimmed bar top (its high point less the skim); pd-platen-02-bar-relief the same.
+- pd-platen-03-face: the cut face (the top's high point less the cut).
+- pd-platen-04-platen and the tap files: the plate's underside (the back face, on the
   tape stack), set from P's top less the miked thickness.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -64,11 +64,11 @@ COMMENT = "MHA-PD-02 platen"
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PL01_bar_skim", ("bar_skim",)),
-    ("PL02_bar_relief", ("relief",)),
-    ("PL03_face", ("face",)),
+    ("pd-platen-01-bar-skim", ("bar_skim",)),
+    ("pd-platen-02-bar-relief", ("relief",)),
+    ("pd-platen-03-face", ("face",)),
     (
-        "PL04_platen",
+        "pd-platen-04-platen",
         (
             ("thickness", "edges"),
             ("spot",),
@@ -77,10 +77,10 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("cbore",),
         ),
     ),
-    ("PL05_tap_1", ("tap_1",)),
-    ("PL06_tap_2", ("tap_2",)),
-    ("PL07_tap_3", ("tap_3",)),
-    ("PL08_tap_4", ("tap_4",)),
+    ("pd-platen-05-tap-1", ("tap_1",)),
+    ("pd-platen-06-tap-2", ("tap_2",)),
+    ("pd-platen-07-tap-3", ("tap_3",)),
+    ("pd-platen-08-tap-4", ("tap_4",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and each tap file before its
@@ -814,8 +814,8 @@ def context(
     gauge = p["r8_collet_gauge_mm"]
     base = p["block_height_mm"] + p["bar_top_min_mm"]
     for what, deepest, tool in (
-        ("PL02's pockets", -relief, p["half_mill_projection_min_mm"]),
-        ("PL04's holes", guide_tip, p["quarter_mill_projection_min_mm"]),
+        ("pd-platen-02-bar-relief's pockets", -relief, p["half_mill_projection_min_mm"]),
+        ("pd-platen-04-platen's holes", guide_tip, p["quarter_mill_projection_min_mm"]),
     ):
         if base + deepest + gauge + tool < reach_min:
             raise ValueError(f"{what}: the shortest tool does not reach the cut")
@@ -855,7 +855,7 @@ def context(
 
     # Frames (model point p -> axes · (p - origin)); the plate paper face
     # up, turned about X: work Y is minus the model's, work Z counts up
-    # from the back face. In PL03 the model sits under the cut face.
+    # from the back face. In pd-platen-03-face the model sits under the cut face.
     y_axis, z_axis = [0, -1, 0], [0, 0, -1]
     frames = {
         "face": _frame([0.0, 0.0, 0.0], y_axis, z_axis),
@@ -924,13 +924,13 @@ def context(
         "plunge": plunge_feed,
     }
 
-    # PL01: the bar's top over the seat, passes along X across the bar's
+    # pd-platen-01-bar-skim: the bar's top over the seat, passes along X across the bar's
     # whole width; the plunge off the bar's back edge.
     bar_ys = _stations(bar_y, r, step_max)
     bar_lead = bar_y[1] + r + APPROACH_MM
     if not (free_x[0] <= seat[0] - r and seat[1] + r <= free_x[1]):
         raise ValueError("the bar skim reaches a step clamp's zone")
-    # PL03/PL04: the largest blank, passes along X from beside its left end
+    # pd-platen-03-face/pd-platen-04-platen: the largest blank, passes along X from beside its left end
     # to beside its right end.
     face_x = (blank_x[0] - r - APPROACH_MM, blank_x[1] + r + APPROACH_MM)
     if not (free_x[0] <= face_x[0] - r and face_x[1] + r <= free_x[1]):
@@ -1143,27 +1143,27 @@ def context(
             [name, "pauses", {"z_top": top, "count": 0}],
         ]
 
-    name = "PL01_bar_skim"
+    name = "pd-platen-01-bar-skim"
     expect += single(name, skim, skim_rpm)
     expect += [[name, "depth", {"z_min": 0.0}]]
     expect += [
         [name, check, kwargs]
         for check, kwargs in face_checks(0.0, skim, bar_y, seat[1] - seat[0] - 1.0)
     ]
-    name = "PL02_bar_relief"
+    name = "pd-platen-02-bar-relief"
     expect += single(name, 0.0, skim_rpm)
     expect += [
         [name, check, kwargs] for check, kwargs in hole_checks(sockets, -relief, 0.0, r)
     ]
     expect += [[name, "vertical_below_top", {"z_top": 0.0}]]
-    name = "PL03_face"
+    name = "pd-platen-03-face"
     expect += single(name, cut, face_rpm)
     expect += [[name, "depth", {"z_min": 0.0}]]
     expect += [
         [name, check, kwargs] for check, kwargs in face_checks(0.0, cut, blank_y, l_min)
     ]
 
-    name = "PL04_platen"
+    name = "pd-platen-04-platen"
     order = ["em-half", "spot", "drill-50", "drill-27", "em-quarter"]
     expect += [
         [
@@ -1269,7 +1269,7 @@ def context(
     for k, key in enumerate(sorted(manual), 5):
         expect += [
             [
-                f"PL{k:02d}_{key}",
+                f"pd-platen-{k:02d}-{key.replace('_', '-')}",
                 "tap_stop",
                 {
                     "tool": tn["tap-guide"],
@@ -1277,7 +1277,7 @@ def context(
                     "machine_top": MACHINE_Z_TOP_MM,
                 },
             ],
-            [f"PL{k:02d}_{key}", "air_feed", {"z_top": thick}],
+            [f"pd-platen-{k:02d}-{key.replace('_', '-')}", "air_feed", {"z_top": thick}],
         ]
 
     # The cutter's centre stays inside the machine's travel: every station

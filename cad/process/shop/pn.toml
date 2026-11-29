@@ -5,7 +5,7 @@
 # merges the directory's files by section and refuses a key defined twice.
 
 # --- MHA-PN-07 pen adjust screw (cad/process/pn_pen_adjust_screw/plan.toml) ---
-# The eye on the PM-30MV (program PS01_eye), in the C360 blank. Speeds:
+# The eye on the PM-30MV (program pn-pen-adjust-screw-01-eye), in the C360 blank. Speeds:
 # LittleMachineShop "Cutting Speeds", Drilling & Reaming, row Brass (C35600,
 # C37700, C36000, ...): 160-175 ft/min (read 2026-11-17, as shop/mg.toml's
 # clamp holes): over 11,000 rpm on the #54 and on the #1 centre drill's 3/64

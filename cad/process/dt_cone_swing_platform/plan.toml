@@ -10,21 +10,21 @@
 # supplied; every other edge is milled, the waste a wedge on the west side.
 # Setup 1 saws the blank (9.70-9.76 in) and gates its thickness. Setup 2, the
 # UNDERSIDE up on parallels in the vise, E on the fixed jaw, both ends
-# overhanging: PL01 faces both ends to length, spots every hole, drills the
+# overhanging: dt-cone-swing-platform-01-holes faces both ends to length, spots every hole, drills the
 # hold-down #31 and counterbores it from the underside (the 1/8 in end mill's
 # helix), drills B through the pivot, and drills #7 at the two post taps and
-# the wedge screw's hole; PL02/PL03 bring the tap guide over each post hole
+# the wedge screw's hole; dt-cone-swing-platform-02-post-far-tap/dt-cone-swing-platform-03-post-near-tap bring the tap guide over each post hole
 # for the 1/4-20. Setup 3, vise off: the 1/2 x 6 in aluminium spoil plate on
-# 1-2-3 blocks, step-clamped: PL04 drills its two clearance holes for the
+# 1-2-3 blocks, step-clamped: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
 # post screws. Setup 4, the blank top up on the plate, screwed from below
-# into its post taps and trammed on E; G54 on the pivot hole: PL05 runs the
+# into its post taps and trammed on E; G54 on the pivot hole: dt-cone-swing-platform-05-seat-drills runs the
 # B drill on into the plate and reams the pivot .2510 (the bar flat on the
 # plate: a reamer's thrust on Setup 2's overhang bent it past the finish
 # limit), then drills the plate through the hold-down and wedge holes;
-# PL06-PL07 bring the tap guide over each (4-40, 10-24); the hold-down and
-# wedge screws go in; PL08 cuts the outline through (the SE corner cleared,
+# dt-cone-swing-platform-06-holddown-tap to dt-cone-swing-platform-07-wedge-tap bring the tap guide over each (4-40, 10-24); the hold-down and
+# wedge screws go in; dt-cone-swing-platform-08-outline cuts the outline through (the SE corner cleared,
 # roughed in levels, finished); the bar's thickness and the shoulder
-# screw's length pick the relief's floor and PL09 cuts the top relief
+# screw's length pick the relief's floor and dt-cone-swing-platform-09-relief cuts the top relief
 # (drawing note 1); a fitted relief is swing-tested on the wedge seat, the
 # flat face its shoulder was measured on.
 # Setup 5, bench: deburr, inspect. Setup 6: black oxide (Brownells Oxpho-Blue).
@@ -87,9 +87,9 @@
 # and can serve again.
 #
 # NC (cam:dt_cone_swing_platform, cad/process/dt_cone_swing_platform/
-# cam.py): PL01_holes, PL02_post_far_tap, PL03_post_near_tap,
-# PL04_plate_holes, PL05_seat_drills, PL06_holddown_tap, PL07_wedge_tap,
-# PL08_outline, PL09_relief. Program names, the [parameters]
+# cam.py): dt-cone-swing-platform-01-holes, dt-cone-swing-platform-02-post-far-tap, dt-cone-swing-platform-03-post-near-tap,
+# dt-cone-swing-platform-04-plate-holes, dt-cone-swing-platform-05-seat-drills, dt-cone-swing-platform-06-holddown-tap, dt-cone-swing-platform-07-wedge-tap,
+# dt-cone-swing-platform-08-outline, dt-cone-swing-platform-09-relief. Program names, the [parameters]
 # and the milling_cuts names are a contract with that recipe. Tool numbers
 # are the places in the tools list among the mill's tools: T1 1/4 in end
 # mill, T2 1/8 in end mill, T3 #1 centre drill, T4 #31, T5 B, T6 .2510
@@ -106,7 +106,7 @@ milling_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units,
 # speeds, homing, Feed Hold, tool changes, proving a file); the tap-guide
-# files' first-run watch moved to PL02's run op, and the finish prints at the
+# files' first-run watch moved to dt-cone-swing-platform-02-post-far-tap's run op, and the finish prints at the
 # blackening setup. This job keeps what only this platform needs.
 standing = true
 
@@ -305,7 +305,7 @@ shoulder_min_mm = 6.35
 relief_ref_mm = 0.25
 relief_stock_top_mm = 0.25
 # The pivot-end edge's station band (the feature export's north_edge
-# station), printed in mm for the DRO check after PL08.
+# station), printed in mm for the DRO check after dt-cone-swing-platform-08-outline.
 north_station_min_mm = 6.858
 north_station_max_mm = 7.366
 # Holders: HA holders.r8-collets-lms-4860.gauge_len_mm; archive
@@ -453,8 +453,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw. The blank on them, U (underside) UP, edge E against the FIXED jaw, its marked end to the LEFT, overhanging the jaws' left ends by {{process.s2_overhang_min_mm:in.2f}}–{{process.s2_overhang_max_mm:in.2f}} (calipers' depth rod from the jaws' left end face to the blank's end): both ends overhang about the same. Tap it down on the parallels with a soft hammer and tighten. The jaws stand at most {{process.s2_jaw_top_mm:in.3dot}} above the underside."
-datum = "Programs PL01_holes (T1–T5, T7), PL02_post_far_tap and PL03_post_near_tap (T11). G54: X0 the blank's sawn marked end, +X toward the pivot end; Y0 the fixed jaw's face (edge E), the blank at −Y; Z0 the underside; every move between cuts runs above the jaw tops."
-diagram = { file = "diagrams/holes.svg", alt = "Plan from above, 2.6 px/mm: the blank underside up on two 1 in parallels in the vise, E on the fixed jaw, both ends overhanging; the 1/4 in end mill on its first pass 1.0 mm off the sawn marked end, running across the bar away from the fixed jaw at Z-2.244; the holes PL01 drills next dashed. Below, from the front, 6 px/mm: the three levels through the end." }
+datum = "Programs dt-cone-swing-platform-01-holes (T1–T5, T7), dt-cone-swing-platform-02-post-far-tap and dt-cone-swing-platform-03-post-near-tap (T11). G54: X0 the blank's sawn marked end, +X toward the pivot end; Y0 the fixed jaw's face (edge E), the blank at −Y; Z0 the underside; every move between cuts runs above the jaw tops."
+diagram = { file = "diagrams/holes.svg", alt = "Plan from above, 2.6 px/mm: the blank underside up on two 1 in parallels in the vise, E on the fixed jaw, both ends overhanging; the 1/4 in end mill on its first pass 1.0 mm off the sawn marked end, running across the bar away from the fixed jaw at Z-2.244; the holes dt-cone-swing-platform-01-holes drills next dashed. Below, from the front, 6 px/mm: the three levels through the end." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 6.35, 6.35, 3.0], y_span_mm = ["{{cad.blank_width_mm}}", 6.35, 6.35, 3.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_min_mm}}", "{{process.drill_b_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.b_drill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.s2_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.s2_overhang_mm}}", 202.9078], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
@@ -469,7 +469,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run PL01_holes (M6 T1, 1/4 in end mill; set 2800, brush oil): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge."
+instruction = "Run dt-cone-swing-platform-01-holes (M6 T1, 1/4 in end mill; set 2800, brush oil): face the marked end {{process.south_face_mm:in.3dot}} in and the pivot end to {{process.faced_length_mm:in.3f}} overall, the end mill's side square across the bar, {{process.end_levels:d}} levels of {{process.end_level_mm:in.3dot}} through, each plunged in air beside an edge."
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
 feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
@@ -565,7 +565,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "The tap-guide files (PL02, PL03, PL06, PL07) only carry the guide in Idle over a hole: watch their first run, a hand on feed hold. Run PL02_post_far_tap: M6 T11, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the post hole farther from E."
+instruction = "The tap-guide files (dt-cone-swing-platform-02-post-far-tap, dt-cone-swing-platform-03-post-near-tap, dt-cone-swing-platform-06-holddown-tap, dt-cone-swing-platform-07-wedge-tap) only carry the guide in Idle over a hole: watch their first run, a hand on feed hold. Run dt-cone-swing-platform-02-post-far-tap: M6 T11, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the post hole farther from E."
 diagram = { file = "diagrams/tap.svg", alt = "From the front, 3 px/mm: the 1/4-20 tap in the farther post hole, the T-handle wrench on it, the tap guide in the spindle with its spring point in the wrench's centre hole, all in the cutter colour; the hole runs through into air past the jaws' left ends." }
 
 [[setups.operations]]
@@ -577,7 +577,7 @@ instruction = "Tap 1/4-20 through by hand under the tap guide, spindle off, cutt
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Jog Z up clear, back the tap out by hand. Run PL03_post_near_tap (M6 T11, spindle off; ends Idle over the post hole nearer E) and tap it the same way; jog up, back the tap out, blow out both holes."
+instruction = "Jog Z up clear, back the tap out by hand. Run dt-cone-swing-platform-03-post-near-tap (M6 T11, spindle off; ends Idle over the post hole nearer E) and tap it the same way; jog up, back the tap out, blow out both holes."
 feed = "hand"
 
 [[setups.operations]]
@@ -591,7 +591,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table,
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off the table. The 1/2 x 6 x 18 in 6061 spoil plate on five 1-2-3 blocks lying flat (1 in up): two under each end, 3 in in from the end, and one under the middle; its long edges along X. One LMS step clamp (1268 kit, 3/8-16 stud in a T-slot, step block set level) over each corner block, the clamp nose on the plate over its block."
-datum = "Program PL04_plate_holes (T3, T8). G54: X0 the plate's left end, Y0 its front edge (edge finder at 900 rpm), Z0 its top (T1's end on a .002 leaf). Every move between cuts runs above the step clamps."
+datum = "Program dt-cone-swing-platform-04-plate-holes (T3, T8). G54: X0 the plate's left end, Y0 its front edge (edge finder at 900 rpm), Z0 its top (T1's end on a .002 leaf). Every move between cuts runs above the step clamps."
 diagram = { file = "diagrams/plate.svg", alt = "Plan and front, 1.5 px/mm: the spoil plate on five 1-2-3 blocks, four step clamps over the corner blocks; the L drill in the first post screw hole, its point 2.7 mm below the plate in the space over the table, clear of every block." }
 envelope = { x_span_mm = ["{{process.spoil_plate_length_mm}}", 7.366, 3.0], y_span_mm = ["{{process.spoil_plate_width_mm}}", 7.366, 3.0], work_top_mm = [25.4, "{{process.spoil_plate_thickness_mm}}"], deepest_cut_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.drill_l_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.l_drill_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_min_mm}}"] }
 vise_hold = "other"
@@ -607,7 +607,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run PL04_plate_holes (M6 T3, #1 centre drill; set 2800): spot the two post screws' holes Ø{{process.spot_dia_mm:in.3dot}}."
+instruction = "Run dt-cone-swing-platform-04-plate-holes (M6 T3, #1 centre drill; set 2800): spot the two post screws' holes Ø{{process.spot_dia_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -639,8 +639,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / spoil 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The spoil plate as Setup 3, clamps untouched. The blank TOP UP (U down) on the plate, E toward you (front), its marked end to the LEFT over the two L holes; two 1/4-20 x 3/4 SHCS up through the holes from under the plate into the post taps, snug. Trammed: E along X within .001 over its length (DTI), then both screws tight. Later ops add a #4-40 x 1/2 SHCS (hold-down) and a #10-24 x 1/2 SHCS (the waste wedge on the far edge)."
-datum = "Programs PL05_seat_drills to PL09_relief (T1, T5, T6, T9, T10, T11). G54: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, edge finder), +X toward the pivot end, +Y away from E; Z0 the plate's top (T1 on a .002 leaf), until the re-zero before PL09 moves it to the relief's floor. Every move between cuts runs above the screw heads."
-diagram = { file = "diagrams/outline.svg", alt = "Plan from above, 2.5 px/mm: the blank top up on the spoil plate, E to the front, screwed down at the two post taps from below; the outline drawn, the waste PL08 and PL09 mill off hatched. Below, a section at the pivot, 8 px/mm: the B drill down its own hole into the plate." }
+datum = "Programs dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-09-relief (T1, T5, T6, T9, T10, T11). G54: X0 Y0 the pivot hole's axis (the B drill's shank standing in it, edge finder), +X toward the pivot end, +Y away from E; Z0 the plate's top (T1 on a .002 leaf), until the re-zero before dt-cone-swing-platform-09-relief moves it to the relief's floor. Every move between cuts runs above the screw heads."
+diagram = { file = "diagrams/outline.svg", alt = "Plan from above, 2.5 px/mm: the blank top up on the spoil plate, E to the front, screwed down at the two post taps from below; the outline drawn, the waste dt-cone-swing-platform-08-outline and dt-cone-swing-platform-09-relief mill off hatched. Below, a section at the pivot, 8 px/mm: the B drill down its own hole into the plate." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 6.35, 6.35, 6.4, 3.0], y_span_mm = ["{{cad.blank_width_mm}}", 6.35, 6.35, 6.4, 3.0], work_top_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = [25.4, "{{process.spoil_plate_thickness_mm}}", "{{process.drill_25_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "plate", extent_mm = [-235.997, 8.642], seat = "the 1/2 x 6 in 6061 spoil plate", seat_mm = [-342.28, 114.92], clamps_mm = [-213.887, -207.669, -16.635], section_mm = { y = "{{process.platform_narrowest_mm}}", z = "{{process.blank_thickness_min_mm}}" } }
@@ -669,7 +669,7 @@ speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Run PL05_seat_drills (M6 T5, B drill, at least {{process.drill_projection_min_mm:in.2f}} out; set 1200): down its own hole in the pivot and on into the plate, the tip {{process.pivot_redrill_tip_mm:in.3dot}} below Z0, so the reamer runs out into a hole."
+instruction = "Run dt-cone-swing-platform-05-seat-drills (M6 T5, B drill, at least {{process.drill_projection_min_mm:in.2f}} out; set 1200): down its own hole in the pivot and on into the plate, the tip {{process.pivot_redrill_tip_mm:in.3dot}} below Z0, so the reamer runs out into a hole."
 rpm = 1200
 feed = "{{process.drill_b_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = 2.0
@@ -738,7 +738,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run PL06_holddown_tap: M6 T11, the tap guide, spindle off; the file ends Idle at the machine top over the hold-down hole."
+instruction = "Run dt-cone-swing-platform-06-holddown-tap: M6 T11, the tap guide, spindle off; the file ends Idle at the machine top over the hold-down hole."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -750,7 +750,7 @@ diagram = { file = "diagrams/outline-tap-4-40.svg", alt = "Section at the hold-d
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Run PL07_wedge_tap (M6 T11, spindle off; Idle over the wedge screw's hole). Tap #10-24 through the plate by hand under the guide, down through the blank's #7 hole, until the full threads show under the plate. Jog up, back the tap out, blow out."
+instruction = "Run dt-cone-swing-platform-07-wedge-tap (M6 T11, spindle off; Idle over the wedge screw's hole). Tap #10-24 through the plate by hand under the guide, down through the blank's #7 hole, until the full threads show under the plate. Jog up, back the tap out, blow out."
 diagram = { file = "diagrams/outline-tap-10-24.svg", alt = "Section at the wedge screw's hole, 4 px/mm: the #10-24 tap down through the blank's #7 hole and through the plate, under the tap guide and the wrench." }
 feed = "hand"
 
@@ -763,8 +763,8 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "E is cut only at the pivot-end corner's round. Run PL08_outline (M6 T1, 1/4 in end mill; set 2800, brush oil): one running file, three stages: a clearing pass along the chamfer takes the blank's corner there; the rough pass round the outline {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E; all conventional (G3), {{process.outline_through_mm:in.3dot}} into the plate."
-diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on PL08's first pass, along the chamfer at Z5.604, taking the blank's corner; then round the outline anticlockwise." }
+instruction = "E is cut only at the pivot-end corner's round. Run dt-cone-swing-platform-08-outline (M6 T1, 1/4 in end mill; set 2800, brush oil): one running file, three stages: a clearing pass along the chamfer takes the blank's corner there; the rough pass round the outline {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E; all conventional (G3), {{process.outline_through_mm:in.3dot}} into the plate."
+diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z5.604, taking the blank's corner; then round the outline anticlockwise." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
 feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
@@ -775,7 +775,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Spindle stopped, blow the chips away. T1 out of the spindle, the edge finder in (900 rpm): on the pivot-end edge from +X at Y0. X0 is the pivot's axis, so the DRO X there (mm) less 2.540 is that edge's station."
-inspection = "Pivot-end edge {{process.north_station_min_mm:.2f}}–{{process.north_station_max_mm:.2f}} mm ({{cad.north_edge_station_min_in:.2f}}–{{cad.north_edge_station_max_in:.2f}} in) from the pivot's axis: the outline's registration on the pivot. Outside: stop and tell the owner. Not gauged: the rest of the outline and the post, hold-down and wedge holes (PL01 drilled them with the pivot in one program; the paths hold them). Setup 5 checks the relief's and the notch's widths."
+inspection = "Pivot-end edge {{process.north_station_min_mm:.2f}}–{{process.north_station_max_mm:.2f}} mm ({{cad.north_edge_station_min_in:.2f}}–{{cad.north_edge_station_max_in:.2f}} in) from the pivot's axis: the outline's registration on the pivot. Outside: stop and tell the owner. Not gauged: the rest of the outline and the post, hold-down and wedge holes (dt-cone-swing-platform-01-holes drilled them with the pivot in one program; the paths hold them). Setup 5 checks the relief's and the notch's widths."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -793,7 +793,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run PL09_relief (M6 T1; set 2800): one level at Z0 (the branch's floor), in from beside the pivot-end edge along E's side, round the pivot (G2) and out along the far side: the relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge."
+instruction = "Run dt-cone-swing-platform-09-relief (M6 T1; set 2800): one level at Z0 (the branch's floor), in from beside the pivot-end edge along E's side, round the pivot (G2) and out along the far side: the relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge."
 diagram = { file = "diagrams/outline-relief.svg", alt = "Plan of the pivot end, 8 px/mm: the 1/4 in end mill on the relief's floor, in from the pivot-end edge along E's side, round the pivot and out along the far side." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
@@ -808,7 +808,7 @@ inspection = "Swings free with no tight spot and no axial shake felt (drawing no
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up G54 X/Y on it as above; shank and edge finder out, T1 back. Send $#, note G54 Z; G10 L2 P1 Z(noted Z − 0.013) (.0005 lower; no touch-off). Run PL09_relief again (its M6 T1 measures T1); repeat the swing test."
+instruction = "FIT branch, tight only: VN-52 out; the platform back on its post screws, E trammed as above, hold-down screw in. T1 out of its collet, its 1/4 in shank stood down in the bore: pick up G54 X/Y on it as above; shank and edge finder out, T1 back. Send $#, note G54 Z; G10 L2 P1 Z(noted Z − 0.013) (.0005 lower; no touch-off). Run dt-cone-swing-platform-09-relief again (its M6 T1 measures T1); repeat the swing test."
 feed = "hand"
 
 [[setups.operations]]

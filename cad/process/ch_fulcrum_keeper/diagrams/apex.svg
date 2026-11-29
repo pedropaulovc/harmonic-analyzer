@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Setup 7: upright on the seat; FK06 spots the crown and drills 1/16 into the bore. 1 in = 177.8 px. -->
+  <!-- Setup 7: upright on the seat; ch-fulcrum-keeper-06-crown spots the crown and drills 1/16 into the bore. 1 in = 177.8 px. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="20">Setup 7 (FK06_crown): spot and drill 1/16 through the crown into the bore</text>
+  <text class="title" x="20" y="20">Setup 7 (ch-fulcrum-keeper-06-crown): spot and drill 1/16 through the crown into the bore</text>
   <rect class="fixture-support" x="175.54" y="380" width="184.46" height="6"/>
   <polygon class="part-kept" points="330,380 214.43,380 214.43,339.6 273.1,339.6 273.1,154.7 330,154.7"/>
   <rect class="holes" x="273.1" y="180.95" width="56.9" height="45.3"/>

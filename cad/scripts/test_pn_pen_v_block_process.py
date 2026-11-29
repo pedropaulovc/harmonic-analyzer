@@ -163,7 +163,7 @@ def test_the_tip_sweeps_the_flat_edge_to_edge_within_the_ridge_limit(ctx) -> Non
 
 def test_the_neck_breaks_run_each_neck_face_to_the_stop(ctx) -> None:
     """Owner seat ruling 2026-11-23: the neck's two top edges .080 X 45°
-    with the chamfer mill. Its point runs along each neck face (VB06 Y
+    with the chamfer mill. Its point runs along each neck face (pn-pen-v-block-06-top-bore Y
     -.080 and -.780 from the front face) in three equal levels to the .080
     leg, from a ramp beside P to the export's stop (.33), and is fed up
     there; the whole cone starts clear of P."""

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 3, section across the jaws through the axis, seen along +X, 150 px to the inch: the vise bed at y 360, the 1-1/2 in stacked parallels against the jaws, the flange's front face on them, the body hanging in the gap, Z0 the flange's rear face at y 120.9. The 120° and 240° holes project at x 331.3 and 428.7 (the 0° hole lies on +X, behind the bore). Styles: prechips.palette. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3: the hub upright on stacked parallels in the vise; CM01 drills the three #51 holes through the flange</text>
+  <text class="title" x="20" y="22">Setup 3: the hub upright on stacked parallels; pd-transgear-disc-hub-01-flange-holes drills the three #51 flange holes</text>
   <rect class="clamp" x="220" y="94.5" width="81.25" height="265.5"/>
   <rect class="clamp" x="458.75" y="94.5" width="81.25" height="265.5"/>
   <rect class="fixture-support" x="301.25" y="135" width="18.75" height="225"/>

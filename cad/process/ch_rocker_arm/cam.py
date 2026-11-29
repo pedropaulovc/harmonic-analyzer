@@ -20,17 +20,17 @@ Route (plan text in ``plan.toml``): after the bond's 24 h cure the arm lies
 on two 1-2-3 blocks, 2 in up, the hub's lower end in the .500 gap between
 them, a step clamp over each block, the strap's right tip on a third block.
 
-- RA01 (strap face 1 up): face the hub's top end (datum G's) to the hub end
+- ch-rocker-arm-01-first-end (strap face 1 up): face the hub's top end (datum G's) to the hub end
   height over the strap's top face in two X passes, the cutter's centre at
   Y +r then -r.
-- RA02 (turned over, strap face 2 up, trammed on the strap's top edge): face
+- ch-rocker-arm-02-second-end-holes (turned over, strap face 2 up, trammed on the strap's top edge): face
   the other end the same way; the F drill through the hub down its letter-D
   pilot bore; spot and drill #47 through the strap at the rod-pin hole's
   BASIC place.
 
 Work frame (G54, both programs): X0 Y0 the hub's axis, Z0 the strap's top
-face. RA02 is the model frame moved to the hub's axis and the strap's +Z
-face; RA01 is that turned over about Y (the hub's -Z end up).
+face. ch-rocker-arm-02-second-end-holes is the model frame moved to the hub's axis and the strap's +Z
+face; ch-rocker-arm-01-first-end is that turned over about Y (the hub's -Z end up).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges at the cutting feed, real G0 above the stock.
@@ -47,9 +47,9 @@ COMMENT = "MHA-CH-06 rocker arm"
 # Programs in order, each listing its operation keys, one section per group
 # (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("RA01_first_end", (("face_first",),)),
+    ("ch-rocker-arm-01-first-end", (("face_first",),)),
     (
-        "RA02_second_end_holes",
+        "ch-rocker-arm-02-second-end-holes",
         (("face_second",), ("bore",), ("rod_spot",), ("rod_drill",)),
     ),
 )

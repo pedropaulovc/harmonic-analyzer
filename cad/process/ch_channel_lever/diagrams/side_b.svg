@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: four blanks B up on the spoil plate across the jaws; face B, pocket B (slot, arc, rings), bore and holes. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Section across the jaws at 2.6 px/mm from the plan's [parameters]: the 15/16 in parallels (parallel_height_mm, parallel_thickness_mm), the plate faced to .583 (spoil_plate_thickness_mm) and 3.950 wide (spoil_plate_width_mm) against the fixed jaw, the jaws' height (vise_jaw_height_mm), the blanks 7.9375 bought and 7.6327 faced (blank_thickness_max_mm, hub_thickness_mm), the moving jaw at the nominal 4.000 load, T1 (face_cutter_dia_mm, half_mill_projection_mm) on CL01's row over the moving jaw (Y -101.55, the program's row there). Schematic: the jaws' depth (6 mm drawn) and the vise bed. Styles: prechips.palette. -->
+<!-- Setup 2: four blanks B up on the spoil plate across the jaws; face B, pocket B (slot, arc, rings), bore and holes. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Section across the jaws at 2.6 px/mm from the plan's [parameters]: the 15/16 in parallels (parallel_height_mm, parallel_thickness_mm), the plate faced to .583 (spoil_plate_thickness_mm) and 3.950 wide (spoil_plate_width_mm) against the fixed jaw, the jaws' height (vise_jaw_height_mm), the blanks 7.9375 bought and 7.6327 faced (blank_thickness_max_mm, hub_thickness_mm), the moving jaw at the nominal 4.000 load, T1 (face_cutter_dia_mm, half_mill_projection_mm) on ch-channel-lever-01-face-b's row over the moving jaw (Y -101.55, the program's row there). Schematic: the jaws' depth (6 mm drawn) and the vise bed. Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 625" width="1010" height="625" font-family="sans-serif" font-size="12">
 <rect class="paper" width="1010" height="625"/>
 <text class="label" x="20" y="20">Side B up: face, pocket, rings, bore and holes (top view)</text>
@@ -98,10 +98,10 @@
 <text class="label" x="430" y="505">slot, arc and rings all to</text>
 <text class="label" x="430" y="521">the web's near face; the pin and</text>
 <text class="label" x="430" y="537">spring holes lie on the centre</text>
-<text class="label" x="430" y="553">line further right (CL04)</text>
+<text class="label" x="430" y="553">line further right (ch-channel-lever-04-holes)</text>
 <path class="leader" d="M426.0 582.1 L131.6 522.4"/>
 <circle class="leader-dot" cx="131.6" cy="522.4" r="2"/>
-<text class="label" x="430.0" y="586.1">bore, drilled D then F (CL03)</text>
+<text class="label" x="430.0" y="586.1">bore, drilled D then F (ch-channel-lever-03-bore)</text>
 <text class="title" x="660" y="22">Section at X 60, from the left end</text>
 <text class="label" x="660" y="52">jaws' top .237–.260 over the plate (checked);</text>
 <text class="label" x="660" y="68">the faced hub stands 1.03–1.61 mm over that top</text>
@@ -120,7 +120,7 @@
 <rect class="part-kept" x="898.12" y="209.75" width="66.04" height="19.85"/>
 <rect class="part-removed" x="700" y="208.96" width="264.16" height="0.79"/>
 <path class="cutter" d="M980.5 205.79L980.5 135.75L976.4 138.75L972.3 135.75L968.1 138.75L964 135.75L959.9 138.75L955.8 135.75L951.6 138.75L947.5 135.75L947.5 205.79A16.5 3.96 0 0 0 980.5 205.79Z"/>
-<text class="label" x="940" y="160" text-anchor="end">T1, 1/2 in: CL01 faces B</text>
+<text class="label" x="940" y="160" text-anchor="end">T1, 1/2 in: ch-channel-lever-01-face-b faces B</text>
 <line class="datum" x1="662" y1="229.6" x2="684" y2="229.6"/>
 <text class="datum-label" x="682" y="225" text-anchor="end">Z0</text>
 <text class="label" x="684.4" y="204">fixed jaw</text>

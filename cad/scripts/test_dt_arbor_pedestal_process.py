@@ -102,11 +102,11 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "tap-guide": 6,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
-    # The tap stop stands over the hole PA05 drilled, in the same frame.
+    # The tap stop stands over the hole dt-arbor-pedestal-05-top-apex drilled, in the same frame.
     apex_holes = next(
         kwargs["centres"]
         for program, check, kwargs in ctx["expect"]
-        if program == "PA05_top_apex@2" and check == "holes"
+        if program == "dt-arbor-pedestal-05-top-apex@2" and check == "holes"
     )
     stop = ctx["manual"]["tap_apex"]
     assert apex_holes == [stop["at"]]

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, TOP down, N on the fixed jaw; jaw tops 32.245 above the parallels. Z0 the parallels' top. The 1/2 in end mill (50.8 px) on DT04's first level Z54.388 (from seat_raw_max_mm 54.991 to length_target_mm 52.578), on the pass least past the strip, Y-5.850 (L27), running X29.210 to X-8.890: -X, into the page. The foot hole comes next (its own pictures). -->
+  <!-- Across the jaws from the right end (+X toward you): +Y (toward the fixed jaw) right, +Z up, 4 px/mm. The strip upright on the 1/2 in parallels, TOP down, N on the fixed jaw; jaw tops 32.245 above the parallels. Z0 the parallels' top. The 1/2 in end mill (50.8 px) on dt-cone-tip-block-04-seat's first level Z54.388 (from seat_raw_max_mm 54.991 to length_target_mm 52.578), on the pass least past the strip, Y-5.850 (L27), running X29.210 to X-8.890: -X, into the page. The foot hole comes next (its own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 5 (DT04, T1): face SEAT to the height, the strip upright TOP down (4 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 5 (dt-cone-tip-block-04-seat, T1): face SEAT to the height, the strip upright TOP down (4 px/mm)</text>
   <rect class="fixture-vise" x="305.3" y="406" width="184.7" height="14"/>
   <rect class="clamp" x="325.3" y="226.22" width="50" height="179.78"/>
   <rect class="clamp" x="420" y="226.22" width="50" height="179.78"/>

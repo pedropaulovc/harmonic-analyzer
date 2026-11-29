@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, B) right, +X out of the page, K behind. The 1/2 in end mill (50.8 px; drawn short to a break, its 28.45 out of the collet does not fit; 12 % end arc) on PB03's first level Z 1.270, pass Y -9.038 (wholly over the block), entering at K, +X (NC line 33). -->
+  <!-- 4 px/mm. Across the jaws seen from the right end, the block's front face (+X): +Y (toward the fixed jaw, B) right, +X out of the page, K behind. The 1/2 in end mill (50.8 px; drawn short to a break, its 28.45 out of the collet does not fit; 12 % end arc) on dt-pinion-pivot-block-03-east-end's first level Z 1.270, pass Y -9.038 (wholly over the block), entering at K, +X (NC line 33). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
-  <text class="title" x="20" y="22">Setup 4 (PB03), 4 px/mm: upright on 1/2 in parallels, jaws on B and the top; skim E to the east end</text>
+  <text class="title" x="20" y="22">Setup 4 (dt-pinion-pivot-block-03-east-end), 4 px/mm: upright on 1/2 in parallels, jaws on B and the top; skim E to the east end</text>
   <text class="title" x="40" y="50">Across the jaws, from the right end, the front face (+X toward you; K behind)</text>
   <rect class="fixture-vise" x="110" y="410" width="240" height="16"/>
   <rect class="clamp" x="130" y="230.2" width="50" height="179.8"/>

@@ -19,34 +19,34 @@ retract.
 
 Route (the agent's, for speed; plan text in ``plan.toml``): one blank of 1/2 ×
 2-1/4 in 1018 flat, sawn 4.75-4.80 long, the bar's length along the bracket's
-height (the neck), its width across the foot. MB01, on edge on the 1 in
+height (the neck), its width across the foot. mg-magnifying-bracket-01-width, on edge on the 1 in
 parallels: face the bar's upper edge to the foot's length (the free end F;
-the lower, as-bought edge stays as the outer face O). MB02, upright on the
+the lower, as-bought edge stays as the outer face O). mg-magnifying-bracket-02-seat, upright on the
 vise bed: face the seat, spot and drill the two #37 mounting holes down from
-it, through the foot into the notch's waste. MB03, lying on the 1 in + 1/2 in
+it, through the foot into the notch's waste. mg-magnifying-bracket-03-notch, lying on the 1 in + 1/2 in
 stacks (one under the seat end, one under the sawn end), gripped across its
 length (the seat on the fixed jaw, a rod on the sawn end): face the high side
 H, then mill the notch between the foot and the neck, open at F, half the
-width deep, the neck's wall left 0.5 mm full. MB04, H down: face the low side
-L to the width, then mill the notch's other half through to MB03's, so no
+width deep, the neck's wall left 0.5 mm full. mg-magnifying-bracket-04-low, H down: face the low side
+L to the width, then mill the notch's other half through to mg-magnifying-bracket-03-notch's, so no
 thin skin is ever cut. The nose waste is sawn off at the
-bench. MB05, on edge on the stacks, the foot past the jaws' left side: face
+bench. mg-magnifying-bracket-05-neck, on edge on the stacks, the foot past the jaws' left side: face
 the neck's inner face to the neck thickness and cut the inside corner under
 the foot (the end mill's corner, under the title block's INSIDE CORNERS R.040
-MAX; MB03's cutter left its R.25 there). MB06, on edge on the 1 in parallels, the nose past the jaws' right
-side: profile the nose R.217 and spot and drill #7 through for the tap; MB07
+MAX; mg-magnifying-bracket-03-notch's cutter left its R.25 there). mg-magnifying-bracket-06-nose, on edge on the 1 in parallels, the nose past the jaws' right
+side: profile the nose R.217 and spot and drill #7 through for the tap; mg-magnifying-bracket-07-lever-tap
 is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- MB01: X0 the blank's seat end (left), Y0 the fixed jaw (L), Z0 the
+- mg-magnifying-bracket-01-width: X0 the blank's seat end (left), Y0 the fixed jaw (L), Z0 the
   parallels (O).
-- MB02: X0 the free end F (right, the part to -X), Y0 the fixed jaw (L), Z0
+- mg-magnifying-bracket-02-seat: X0 the free end F (right, the part to -X), Y0 the fixed jaw (L), Z0
   the faced seat.
-- MB03: X0 the outer face O (left), Y0 the fixed jaw (the seat), Z0 the
+- mg-magnifying-bracket-03-notch: X0 the outer face O (left), Y0 the fixed jaw (the seat), Z0 the
   stacks (L).
-- MB04: X0 O (right, the part to -X), Y0 the fixed jaw (the seat), Z0 the
+- mg-magnifying-bracket-04-low: X0 O (right, the part to -X), Y0 the fixed jaw (the seat), Z0 the
   stacks (H).
-- MB05-MB07: X0 the seat (left), Y0 the fixed jaw (L), Z0 the stacks or the
+- mg-magnifying-bracket-05-neck to mg-magnifying-bracket-07-lever-tap: X0 the seat (left), Y0 the fixed jaw (L), Z0 the stacks or the
   parallels (O).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -71,13 +71,13 @@ COMMENT = "MHA-MG-01 magnifying bracket"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("MB01_width", ("width",)),
-    ("MB02_seat", (("seat",), ("mount_spot",), ("mount_drill",))),
-    ("MB03_notch", ("notch",)),
-    ("MB04_low", ("low_side",)),
-    ("MB05_neck", ("neck",)),
-    ("MB06_nose", (("nose",), ("tap_spot",), ("tap_drill",))),
-    ("MB07_lever_tap", ("lever_tap",)),
+    ("mg-magnifying-bracket-01-width", ("width",)),
+    ("mg-magnifying-bracket-02-seat", (("seat",), ("mount_spot",), ("mount_drill",))),
+    ("mg-magnifying-bracket-03-notch", ("notch",)),
+    ("mg-magnifying-bracket-04-low", ("low_side",)),
+    ("mg-magnifying-bracket-05-neck", ("neck",)),
+    ("mg-magnifying-bracket-06-nose", (("nose",), ("tap_spot",), ("tap_drill",))),
+    ("mg-magnifying-bracket-07-lever-tap", ("lever_tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -481,7 +481,7 @@ def context(
     seat_skim, low_skim = p["seat_skim_mm"], p["low_skim_mm"]
     high_level = thick + low_skim
     _agree(plan, "high_level_mm", high_level)
-    # MB02 drills from the bar's face that L's skim later comes off.
+    # mg-magnifying-bracket-02-seat drills from the bar's face that L's skim later comes off.
     _agree(plan, "mount_y_mm", g["holes"][0]["lateral_nominal"] + low_skim)
     level_max = p["face_step_max_mm"]
     if t_max - high_level > level_max + 1e-9 or low_skim > level_max + 1e-9:
@@ -517,7 +517,7 @@ def context(
             raise ValueError(
                 f"'{name}' cutter Ø{_cut(plan, name, 'cutter_dia_mm')}, the end mill is Ø{em}"
             )
-    # F and the seat (MB01, MB02) run at their measured setting; MB03-MB06
+    # F and the seat (mg-magnifying-bracket-01-width, mg-magnifying-bracket-02-seat) run at their measured setting; mg-magnifying-bracket-03-notch to mg-magnifying-bracket-06-nose
     # (the notch's full-width stepovers, the neck at a longer stick-out, the
     # nose's deep finish) at the chart's, one speed among them.
     face_rpm, face_feed = _setting(plan, shop, "width")
@@ -547,9 +547,9 @@ def context(
 
     # The notch, between the foot's underside and the neck's wall (left
     # neck_stock_mm full), open at F, closed by the waste at the sawn end:
-    # half its depth from H (MB03, down to notch_split_mm above the stacks,
-    # L down), the rest from L once L is faced (MB04, H down, through
-    # notch_past_mm past MB03's floor), so no thin skin is ever cut.
+    # half its depth from H (mg-magnifying-bracket-03-notch, down to notch_split_mm above the stacks,
+    # L down), the rest from L once L is faced (mg-magnifying-bracket-04-low, H down, through
+    # notch_past_mm past mg-magnifying-bracket-03-notch's floor), so no thin skin is ever cut.
     split = (high_level + low_skim - p["notch_past_mm"]) / 2
     _agree(plan, "notch_split_mm", split)
     through = high_level - split - p["notch_past_mm"]
@@ -562,9 +562,9 @@ def context(
         p["notch_level_mm"],
         abs_tol=PLAN_TOL_MM,
     ):
-        raise ValueError("MB04's notch levels are not MB03's")
+        raise ValueError("mg-magnifying-bracket-04-low's notch levels are not mg-magnifying-bracket-03-notch's")
     if through <= 0:
-        raise ValueError("MB04's notch reaches the stacks")
+        raise ValueError("mg-magnifying-bracket-04-low's notch reaches the stacks")
     # Y passes (along the part) at X stations from beside F in to the neck's
     # wall station, each taking the same width.
     raw_x = width + r
@@ -612,8 +612,8 @@ def context(
     if blank_min - seat_skim - notch_end < p["waste_min_mm"]:
         raise ValueError("the shortest blank leaves too little waste beyond the notch")
 
-    # The neck (MB05): the inner face down to the neck from O, in levels from
-    # the top of MB03's corner radius (r above the neck's stock), each in
+    # The neck (mg-magnifying-bracket-05-neck): the inner face down to the neck from O, in levels from
+    # the top of mg-magnifying-bracket-03-notch's corner radius (r above the neck's stock), each in
     # zigzag X passes from the nose end to the foot's underside (the cutter's
     # edge on it): the end mill's corner makes the inside corner (INSIDE CORNERS
     # R.040 MAX).
@@ -631,7 +631,7 @@ def context(
         raise ValueError("'neck' axial_doc_mm is not process.neck_level_mm")
     neck_woc = _cut(plan, "neck", "radial_woc_mm")
 
-    # The nose (MB06): rough levels finish_stock off the radius, then the
+    # The nose (mg-magnifying-bracket-06-nose): rough levels finish_stock off the radius, then the
     # full-depth finish on it; through the neck and nose_past_mm below O.
     stock_n = p["nose_finish_stock_mm"]
     nose_depth = neck + p["nose_past_mm"]
@@ -724,8 +724,8 @@ def context(
         ("vise_width_inset_mm", width),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
-    # MB05: the jaws' left side foot_jaw_clear_mm inboard of the underside,
-    # the seat that far past it; MB06: the jaws' right side
+    # mg-magnifying-bracket-05-neck: the jaws' left side foot_jaw_clear_mm inboard of the underside,
+    # the seat that far past it; mg-magnifying-bracket-06-nose: the jaws' right side
     # nose_jaw_back_mm back from the nose's centre, the longest part's sawn
     # end that far past it.
     jaw_left = foot + p["foot_jaw_clear_mm"]
@@ -821,10 +821,10 @@ def context(
     long_ys = _stations((-long_max, 0.0), r, step_max)
     neck_ys = _stations((-thick, 0.0), r, step_max)
 
-    # MB03: H faced across the whole blank, then the notch's upper half;
-    # MB04: L faced, then the notch's lower half through MB03's floor. The
-    # stations mirror in X (O at X0 on the left in MB03, on the right in
-    # MB04); the Y lines are the same (the seat at the fixed jaw).
+    # mg-magnifying-bracket-03-notch: H faced across the whole blank, then the notch's upper half;
+    # mg-magnifying-bracket-04-low: L faced, then the notch's lower half through mg-magnifying-bracket-03-notch's floor. The
+    # stations mirror in X (O at X0 on the left in mg-magnifying-bracket-03-notch, on the right in
+    # mg-magnifying-bracket-04-low); the Y lines are the same (the seat at the fixed jaw).
     notch_top = t_max
     high_lines = _face([high_level], notch_top, run((0.0, width)), long_ys)
     air_x = _r(width + r + APPROACH_MM)
@@ -837,7 +837,7 @@ def context(
         high_level, thick, through_levels, through_xs, -air_x, foot_y, waste_y
     )
 
-    # MB05: each level entered from beside the part over the fixed jaw, at
+    # mg-magnifying-bracket-05-neck: each level entered from beside the part over the fixed jaw, at
     # the nose end, then zigzag X passes to the foot's station and back.
     neck_top = neck_raw + r
     neck_in = _r(part_max - r + FACE_OVERHANG_MM)
@@ -855,7 +855,7 @@ def context(
     foot_x = _r(foot + r)
     side_y = _r(r + APPROACH_MM)
     nclear = _r(neck_top + CLEAR_MM)
-    # MB05 and MB06 stand the part on edge: the foot rises to the part's
+    # mg-magnifying-bracket-05-neck and mg-magnifying-bracket-06-nose stand the part on edge: the foot rises to the part's
     # width above O. Every section opens and closes at ``travel``, above the
     # foot and every jaw, so no XY rapid after an M6 can reach either. At the
     # neck's last level the end mill stands beside the foot: its projection
@@ -905,7 +905,7 @@ def context(
         ]
     neck_lines.append(f"G0 Z{travel:.3f}")
 
-    # MB06: the nose outline (machine XY, climb: round the outside
+    # mg-magnifying-bracket-06-nose: the nose outline (machine XY, climb: round the outside
     # clockwise), from beside L, round the nose, to beside H; the leads run
     # nose_lead_mm along each side back from the tangent points.
     cx, cy = tap_xy
@@ -953,16 +953,16 @@ def context(
                 f"G1 X{_r(cx - lead):.3f} F{{feed}}",
             ]
     nose_lines.append(f"G0 Z{travel:.3f}")
-    # The end mill set half_mill_projection_mm out (MB01-MB04 and, at the
-    # shortest, MB06): its collet's nose clears the stock's top and the jaw
-    # tops at each program's deepest end-mill cut. MB05's longer set is
+    # The end mill set half_mill_projection_mm out (mg-magnifying-bracket-01-width to mg-magnifying-bracket-04-low and, at the
+    # shortest, mg-magnifying-bracket-06-nose): its collet's nose clears the stock's top and the jaw
+    # tops at each program's deepest end-mill cut. mg-magnifying-bracket-05-neck's longer set is
     # checked above.
     for program, deepest, highest in (
-        ("MB01_width", width, max(w_max, upright_grip)),
-        ("MB02_seat", 0.0, seat_skim),
-        ("MB03_notch", split, max(t_max, lying_grip)),
-        ("MB04_low", through, max(high_level, lying_grip)),
-        ("MB06_nose", nose_bottom, max(neck, upright_grip)),
+        ("mg-magnifying-bracket-01-width", width, max(w_max, upright_grip)),
+        ("mg-magnifying-bracket-02-seat", 0.0, seat_skim),
+        ("mg-magnifying-bracket-03-notch", split, max(t_max, lying_grip)),
+        ("mg-magnifying-bracket-04-low", through, max(high_level, lying_grip)),
+        ("mg-magnifying-bracket-06-nose", nose_bottom, max(neck, upright_grip)),
     ):
         if deepest + p["half_mill_projection_mm"] < highest + CLEAR_MM:
             raise ValueError(
@@ -1133,7 +1133,7 @@ def context(
             _box("fixed-jaw parallels", x, (y[1] - t, y[1]), z_top),
         ]
 
-    # Gripped across the length (MB03-MB04): the fixed jaw on the seat; one
+    # Gripped across the length (mg-magnifying-bracket-03-notch to mg-magnifying-bracket-04-low): the fixed jaw on the seat; one
     # stack against it under the seat end, the other under the sawn end, its
     # outer face flush with it; the rod between the sawn end and the moving
     # jaw at the part's mid-height, wherever the blank's length puts them.
@@ -1172,7 +1172,7 @@ def context(
         ),
         "notch": across(lying_grip, (0.0, width), p["bar_thickness_max_mm"]),
         "low": across(lying_grip, (-width, 0.0), high_level),
-        # On edge (MB05, MB06) the foot stands the part's width tall.
+        # On edge (mg-magnifying-bracket-05-neck, mg-magnifying-bracket-06-nose) the foot stands the part's width tall.
         "neck": [_box("foot", (0.0, foot), (-thick, 0.0), width)]
         + jaws(lying_grip, neck_jaws, (-thick, 0.0))
         + [
@@ -1237,7 +1237,7 @@ def context(
 
     def single(name, top, z_min, checks, rpm, change_top=None) -> list[list[Any]]:
         """``change_top``: what an XY rapid after the M6 must clear, when it
-        stands higher than the stock top (the foot, MB05)."""
+        stands higher than the stock top (the foot, mg-magnifying-bracket-05-neck)."""
         return [
             [
                 name,
@@ -1255,14 +1255,14 @@ def context(
         ]
 
     expect += single(
-        "MB01_width",
+        "mg-magnifying-bracket-01-width",
         w_max,
         width,
         face_checks(width_levels, w_max, (-t_max, 0.0), blank_max, "width", skim_step),
         face_rpm,
     )
 
-    name = "MB02_seat"
+    name = "mg-magnifying-bracket-02-seat"
     expect += [
         [
             name,
@@ -1296,7 +1296,7 @@ def context(
         the neck's wall to F and from the foot to the notch's end; the foot
         wall's pass meets only the cusps the stepovers left, climb."""
         # The neck's wall meets the foot and the waste in the cutter's
-        # radius (MB05 squares the foot's corner); every other edge is sharp.
+        # radius (mg-magnifying-bracket-05-neck squares the foot's corner); every other edge is sharp.
         mid_x, mid_y = (neck_raw + width) / 2, (-foot - notch_end) / 2
         points = [
             [_r(sign * x), _r(y)]
@@ -1329,14 +1329,14 @@ def context(
         ]
 
     expect += single(
-        "MB03_notch",
+        "mg-magnifying-bracket-03-notch",
         t_max,
         split,
         notch_checks("notch", t_max, high_level, split, notch_xs, air_x, 1.0),
         chart_rpm,
     )
     expect += single(
-        "MB04_low",
+        "mg-magnifying-bracket-04-low",
         high_level,
         through,
         notch_checks("low", high_level, thick, through, through_xs, -air_x, -1.0),
@@ -1344,7 +1344,7 @@ def context(
     )
     corner_points = [[_r(foot + 0.1), _r(y)] for y in (-0.1, -thick / 2, -thick + 0.1)]
     expect += single(
-        "MB05_neck",
+        "mg-magnifying-bracket-05-neck",
         neck_top,
         neck,
         [
@@ -1371,7 +1371,7 @@ def context(
         change_top=width,
     )
 
-    name = "MB06_nose"
+    name = "mg-magnifying-bracket-06-nose"
     expect += [
         [
             name,
@@ -1418,7 +1418,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "MB07_lever_tap"
+    name = "mg-magnifying-bracket-07-lever-tap"
     expect += [
         [
             name,
@@ -1491,14 +1491,14 @@ AS_MACHINED_MODE = "report"
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
-    """The sawn blank in MB01's frame: its stock box (the bar's section at
+    """The sawn blank in mg-magnifying-bracket-01-width's frame: its stock box (the bar's section at
     the thickest and widest the saw's gate passes, the programs' own stock),
     X0 the blank's seat end, the length along X at the plan's
     blank_length_min_mm-blank_length_max_mm band and its middle (the plan
-    marks no nominal). Every program runs in its jobs' frame, in order; MB07
+    marks no nominal). Every program runs in its jobs' frame, in order; mg-magnifying-bracket-07-lever-tap
     (the hand tap) cuts nothing. The bench saw that takes the nose waste off
-    between MB04 and MB05 is no posted move: the waste rides through MB05
-    until MB06's nose profile, through the neck, cuts it free."""
+    between mg-magnifying-bracket-04-low and mg-magnifying-bracket-05-neck is no posted move: the waste rides through mg-magnifying-bracket-05-neck
+    until mg-magnifying-bracket-06-nose's nose profile, through the neck, cuts it free."""
     p = inputs.plan["parameters"]
     lengths = {
         "nominal": (p["blank_length_min_mm"] + p["blank_length_max_mm"]) / 2,
@@ -1533,7 +1533,7 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
                 [g["under"] - root_r, g["under"]],
             ],
             "reason": "the inside corner under the foot follows the title block's "
-            "INSIDE CORNERS R.040 MAX and is modelled at .020 (#3742); MB05 is "
+            "INSIDE CORNERS R.040 MAX and is modelled at .020 (#3742); mg-magnifying-bracket-05-neck is "
             "simulated with a square end mill",
             "max_mm": root_r * (math.sqrt(2) - 1) + 0.01,
         },
@@ -1576,9 +1576,9 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
         },
         "skip": {},
         "notes": [
-            "The nose waste is sawn off at the bench between MB04 and MB05 "
+            "The nose waste is sawn off at the bench between mg-magnifying-bracket-04-low and mg-magnifying-bracket-05-neck "
             "(plan: saw off the nose waste): no posted move, so it stays on "
-            "the blank until MB06's through profile cuts it free (shed as an "
-            "offcut; MB06's removed volume carries it)."
+            "the blank until mg-magnifying-bracket-06-nose's through profile cuts it free (shed as an "
+            "offcut; mg-magnifying-bracket-06-nose's removed volume carries it)."
         ],
     }

@@ -253,7 +253,7 @@ description = "C26000 cartridge brass, annealed (soft), round wire, .040 in"
 
 # --- MHA-DT-09 crank pin (cad/process/dt_crank_pin/plan.toml) ---------------
 # The bought 12L14 taper pin's #45 ring hole on the PM-30MV (program
-# DP01_ring_hole). Authored, no source on record: both tools at the mill's
+# dt-crank-pin-01-ring-hole). Authored, no source on record: both tools at the mill's
 # 2800 rpm top (machines.pm-30mv), the #45 then at about 60 sfm, well under
 # HSS's speed in free-machining 12L14, and fed at .001 in/rev (2.8 in/min),
 # as the pen adjust screw's #54 in brass (pn.toml pn-drill-54-c360).
@@ -351,7 +351,7 @@ diameter_mm = 5.6134
 [tools.dt-pinion-spring-drill-cover]
 description = "Drill cover: a 1 in length of the 1/2 x 3/4 in 6061 bar, bonded on its 1/2 in face over the strip"
 # The #30 hole through the full-hard strip under its 6061 cover (program
-# PS01_hole). Machinery's Handbook 27th ed. Table 19, Feeds and Speeds for
+# dt-pinion-spring-01-hole). Machinery's Handbook 27th ed. Table 19, Feeds and Speeds for
 # Drilling, Reaming, and Threading Stainless Steels (PDF1388/p1067), row
 # Precipitation hardening (15-5PH, 17-4PH, 17-7PH, ...), 375-450 HB: HSS
 # drilling 20 ft/min. The strip is full hard, Rockwell C41 minimum

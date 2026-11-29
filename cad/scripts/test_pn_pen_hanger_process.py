@@ -95,8 +95,8 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     assert "lathe-plunge-3-16-c360" not in SHOP["settings"]
     # The screw hole 5.0 mm below the strap's top end (X0 + .315 in) and
     # 6.80 mm in from its outer top corner, the strap centred on the bar.
-    spot = _expect(ctx, "PH01_strap@0", "holes")
-    drill = _expect(ctx, "PH01_strap@1", "holes")
+    spot = _expect(ctx, "pn-pen-hanger-01-strap@0", "holes")
+    drill = _expect(ctx, "pn-pen-hanger-01-strap@1", "holes")
     assert spot["centres"] == drill["centres"] == [[13.0, -20.895]]
     # The #15's full diameter .5 mm into the spoil plate; the spot on the
     # thinnest bar's top.
@@ -104,8 +104,8 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     assert spot["z_bottom"] == 1.18
     # Fourteen tabs on the strap, four on each plate, all .050 thick on the
     # bar's underside.
-    strap = _expect(ctx, "PH01_strap@2", "outline")
-    plates = _expect(ctx, "PH02_plates", "outline")
+    strap = _expect(ctx, "pn-pen-hanger-01-strap@2", "outline")
+    plates = _expect(ctx, "pn-pen-hanger-02-plates", "outline")
     assert len(strap["tabs"]) == 14
     assert len(plates["tabs"]) == 8
     assert {

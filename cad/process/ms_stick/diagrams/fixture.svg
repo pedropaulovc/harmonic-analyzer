@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: the fixture bar on edge in the vise, its top faced (MS01_fixture_face). Left: seen from the bar's right end (looking toward -X), so +Y and the fixed jaw are on the right; 6 px/mm. Right: from above, 1.2 px/mm. Both views show T1 on MS01's second pass, Y −9.525 (pass 1 hangs over the fixed jaw's side): the 1/2 in end mill Ø12.7 (face_cutter_dia_mm) = 76.2 px left, 15.2 px right, its end on the faced top, Z −0.254; it stands 1.50 in out of the collet (half_mill_projection_mm), drawn short and broken off. Hand-drawn; styles: prechips.palette. -->
+<!-- Setup 2: the fixture bar on edge in the vise, its top faced (ms-stick-01-fixture-face). Left: seen from the bar's right end (looking toward -X), so +Y and the fixed jaw are on the right; 6 px/mm. Right: from above, 1.2 px/mm. Both views show T1 on ms-stick-01-fixture-face's second pass, Y −9.525 (pass 1 hangs over the fixed jaw's side): the 1/2 in end mill Ø12.7 (face_cutter_dia_mm) = 76.2 px left, 15.2 px right, its end on the faced top, Z −0.254; it stands 1.50 in out of the collet (half_mill_projection_mm), drawn short and broken off. Hand-drawn; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 2: fixture bar, top faced by MS01 (left: seen from its right end; right: from above)</text>
+  <text class="title" x="12" y="20">Setup 2: fixture bar, top faced by ms-stick-01-fixture-face (left: seen from its right end; right: from above)</text>
   <g transform="translate(0,100)">
   <!-- LEFT: view from the right end. Vise bed. -->
   <rect class="fixture-vise" x="30" y="366" width="300" height="26"/>

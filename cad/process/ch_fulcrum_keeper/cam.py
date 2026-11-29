@@ -22,23 +22,23 @@ to the keeper's model axes for the STEP import (:func:`_model_frame`).
 
 Route (the agent's for speed; plan text in ``plan.toml``): one 3/4 in square
 1018 blank about 1.35 long per run, the bar's length along the keeper's
-height. Lying on the 1 in + 1/2 in parallel stacks: FK01 skims the far side
-F, FK02 (F down) faces the near side N to the width. Upright on the 1 in
-parallels: FK03 faces the seat, spots and drills the #41 foot hole from it
-into the waste above the .227 stepped foot. Lying, the inner face I up: FK04
+height. Lying on the 1 in + 1/2 in parallel stacks: ch-fulcrum-keeper-01-far skims the far side
+F, ch-fulcrum-keeper-02-width (F down) faces the near side N to the width. Upright on the 1 in
+parallels: ch-fulcrum-keeper-03-seat faces the seat, spots and drills the #41 foot hole from it
+into the waste above the .227 stepped foot. Lying, the inner face I up: ch-fulcrum-keeper-04-crown-bore
 profiles the crown through the lug and spots, drills D and opens F the bore
 through it, both into the waste the step removes; the jaws grip only that
-waste. Lying, I down: FK05 faces the foot tip to the length and mills the open
+waste. Lying, I down: ch-fulcrum-keeper-05-step faces the foot tip to the length and mills the open
 step to the .32 lug and .227 foot top (#3744 Panel F), opening the bore and
-the foot hole with the 1/2 in end mill. Upright on the seat: FK06 spots and
-drills 1/16 through the crown into the bore; FK07 is the hand-tap stop.
+the foot hole with the 1/2 in end mill. Upright on the seat: ch-fulcrum-keeper-06-crown spots and
+drills 1/16 through the crown into the bore; ch-fulcrum-keeper-07-crown-tap is the hand-tap stop.
 
 Work frames (G54), each set in its setup:
-- FK01-FK02: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
-- FK03: X0 I, Y0 the fixed jaw (F), Z0 the faced seat.
-- FK04: X0 the seat (the right end, the part to -X), Y0 F, Z0 the stacks.
-- FK05: X0 the seat (the left end), Y0 F, Z0 the stacks (I).
-- FK06-FK07: X0 I (the right side, the part to -X), Y0 F, Z0 the
+- ch-fulcrum-keeper-01-far to ch-fulcrum-keeper-02-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the stacks.
+- ch-fulcrum-keeper-03-seat: X0 I, Y0 the fixed jaw (F), Z0 the faced seat.
+- ch-fulcrum-keeper-04-crown-bore: X0 the seat (the right end, the part to -X), Y0 F, Z0 the stacks.
+- ch-fulcrum-keeper-05-step: X0 the seat (the left end), Y0 F, Z0 the stacks (I).
+- ch-fulcrum-keeper-06-crown to ch-fulcrum-keeper-07-crown-tap: X0 I (the right side, the part to -X), Y0 F, Z0 the
   parallels (the seat).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -60,16 +60,16 @@ from typing import Any
 STEM = "ch_fulcrum_keeper"
 COMMENT = "MHA-CH-07 fulcrum keeper"
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("FK01_far", ("far_side",)),
-    ("FK02_width", ("near_side",)),
-    ("FK03_seat", (("seat",), ("foot_spot",), ("foot_drill",))),
+    ("ch-fulcrum-keeper-01-far", ("far_side",)),
+    ("ch-fulcrum-keeper-02-width", ("near_side",)),
+    ("ch-fulcrum-keeper-03-seat", (("seat",), ("foot_spot",), ("foot_drill",))),
     (
-        "FK04_crown_bore",
+        "ch-fulcrum-keeper-04-crown-bore",
         (("crown",), ("bore_spot",), ("bore_drill",), ("bore_open",)),
     ),
-    ("FK05_step", ("step",)),
-    ("FK06_crown", (("crown_spot",), ("crown_drill",))),
-    ("FK07_crown_tap", ("crown_tap",)),
+    ("ch-fulcrum-keeper-05-step", ("step",)),
+    ("ch-fulcrum-keeper-06-crown", (("crown_spot",), ("crown_drill",))),
+    ("ch-fulcrum-keeper-07-crown-tap", ("crown_tap",)),
 )
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 CAM_TOOLS = (
@@ -593,11 +593,11 @@ def context(
         raise ValueError("the arch or the step's floor reaches the jaw tops")
     projection = p["half_mill_projection_mm"]
     for what, top, deepest in (
-        ("FK01", section, west_level),
-        ("FK02", west_level, width),
-        ("FK03", seat_skim, 0.0),
-        ("FK04", section, arch_bottom),
-        ("FK05", section, ear),
+        ("ch-fulcrum-keeper-01-far", section, west_level),
+        ("ch-fulcrum-keeper-02-width", west_level, width),
+        ("ch-fulcrum-keeper-03-seat", seat_skim, 0.0),
+        ("ch-fulcrum-keeper-04-crown-bore", section, arch_bottom),
+        ("ch-fulcrum-keeper-05-step", section, ear),
     ):
         if deepest + projection < top + CLEAR_MM:
             raise ValueError(
@@ -1018,10 +1018,10 @@ def context(
         ]
 
     for name, levels, top in (
-        ("FK01_far", [west_level], section),
-        ("FK02_width", width_levels, west_level),
+        ("ch-fulcrum-keeper-01-far", [west_level], section),
+        ("ch-fulcrum-keeper-02-width", width_levels, west_level),
     ):
-        frame = "west" if name == "FK01_far" else "width"
+        frame = "west" if name == "ch-fulcrum-keeper-01-far" else "width"
         engagement = p["lying_stepover_mm"]
         expect += [
             [
@@ -1040,7 +1040,7 @@ def context(
             ],
         ]
 
-    name = "FK03_seat"
+    name = "ch-fulcrum-keeper-03-seat"
     expect += [
         [
             name,
@@ -1076,7 +1076,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "FK04_crown_bore"
+    name = "ch-fulcrum-keeper-04-crown-bore"
     expect += [
         [
             name,
@@ -1122,7 +1122,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "FK05_step"
+    name = "ch-fulcrum-keeper-05-step"
     floor_points = [
         [_r(x), _r(y)]
         for x in (foot_top + 0.1, (foot_top + top_max) / 2, top_max)
@@ -1177,7 +1177,7 @@ def context(
         ],
     ]
 
-    name = "FK06_crown"
+    name = "ch-fulcrum-keeper-06-crown"
     expect += [
         [
             name,
@@ -1206,7 +1206,7 @@ def context(
     ):
         expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
 
-    name = "FK07_crown_tap"
+    name = "ch-fulcrum-keeper-07-crown-tap"
     expect += [
         [
             name,

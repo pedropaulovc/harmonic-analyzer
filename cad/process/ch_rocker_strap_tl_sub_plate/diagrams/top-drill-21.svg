@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 3. Section across the jaws at X 152.400, 5 px/mm, front at the left, Z0 the plate top at y 250: the plate 3.00 wide between the jaws, its underside 10.566 below Z0, the fence 1.880 up at the back. The #21 drill to scale (cutter_dia_mm 4.0386; plan tool drill-21), 118 deg point, at X 152.400, Y -25.400, from the counterbore floor (Z -4.699), its point at Z -12.280 (drill_tip_below_mm -1.713 under the underside): its full diameter 0.5 mm past the underside, between the parallels. Drawn short to a break line (its chuck is not drawn: no size on record). Jaws' depth and the vise body are not on record: drawn schematic. Parallels 1/8 in thick (the shaft plans' parallel_thickness_mm; this plan does not restate it), 1 in + 1/2 in stacked (parallel_height_mm 38.1), broken.  -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="24">Setup 3, SP02 T5, the #21 drill: section across the jaws at the hub hole (5 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 3, ch-rocker-strap-tl-sub-plate-02-top T5, the #21 drill: section across the jaws at the hub hole (5 px/mm)</text>
   <rect class="clamp" x="139" y="268.54" width="40" height="114.29"/>
   <rect class="clamp" x="560" y="268.54" width="40" height="114.29"/>
   <path class="fixture-support" d="M194.88 302.83L194.88 382.83L190.91 385.83L186.94 382.83L182.97 385.83L179 382.83L179 302.83Z"/>

@@ -8,18 +8,18 @@
 # thumb-screw tap.
 #
 # Route: saw and mic the bar; Setups 2-3 upright on the 1 in parallels,
-# gripped on the bar's two wide faces: face the top end T (PF01), turn over,
-# face the bottom end to the height (PF02); Setups 4-5 on edge on the same
-# parallels, gripped on the same faces: skim the left face L (PF03), turn
-# over, face the right face to the width (PF04); Setups 6-7 lying on the
+# gripped on the bar's two wide faces: face the top end T (pn-pen-frame-01-top-end), turn over,
+# face the bottom end to the height (pn-pen-frame-02-height); Setups 4-5 on edge on the same
+# parallels, gripped on the same faces: skim the left face L (pn-pen-frame-03-left-face), turn
+# over, face the right face to the width (pn-pen-frame-04-width); Setups 6-7 lying on the
 # 1 in + 1/2 in parallel stacks under the end rails, gripped on the faced
-# ends: skim the back face (PF05), turn over, face the front face to the
+# ends: skim the back face (pn-pen-frame-05-back-face), turn over, face the front face to the
 # depth, slot round the window with the 1/8 in carbide end mill (the slug
 # drops between the stacks), then finish its walls and corners with the
-# same end mill (PF06); Setup 8
+# same end mill (pn-pen-frame-06-window); Setup 8
 # upright, the bottom end up, the back face to the fixed jaw: spot and
-# drill the #43 through the bottom rail into the window (PF07), then tap
-# 4-40 through by hand under the spring tap guide (PF08); bench deburr and
+# drill the #43 through the bottom rail into the window (pn-pen-frame-07-tap-drill), then tap
+# 4-40 through by hand under the spring tap guide (pn-pen-frame-08-tap); bench deburr and
 # inspect. Finish as machined.
 #
 # The window's corners print R.065 (.060-.070): owner ruling 2026-11-23,
@@ -44,11 +44,11 @@
 # operator jogs Z only to push the point home again and to read the depth.
 # FluidNC refuses jogs in the Hold an M0 leaves
 # (wiki.fluidnc.com/en/features/single_block_mode), so the tap stop is its
-# own file ending M30 over its hole (PF08).
+# own file ending M30 over its hole (pn-pen-frame-08-tap).
 #
-# NC (cam:pn_pen_frame, cad/process/pn_pen_frame/cam.py): PF01_top_end,
-# PF02_height, PF03_left_face, PF04_width, PF05_back_face, PF06_window,
-# PF07_tap_drill, PF08_tap. Program names, the [parameters] and the
+# NC (cam:pn_pen_frame, cad/process/pn_pen_frame/cam.py): pn-pen-frame-01-top-end,
+# pn-pen-frame-02-height, pn-pen-frame-03-left-face, pn-pen-frame-04-width, pn-pen-frame-05-back-face, pn-pen-frame-06-window,
+# pn-pen-frame-07-tap-drill, pn-pen-frame-08-tap. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2
 # 1/8 in end mill, T3 centre drill, T4 #43, T5 the tap guide (the tap is
@@ -104,12 +104,12 @@ kerf_in = 0.125
 end_skim_mm = 0.508
 edge_skim_mm = 0.508
 face_skim_mm = 0.508
-# The heights PF03 and PF05 skim to above the parallels or stacks: the
+# The heights pn-pen-frame-03-left-face and pn-pen-frame-05-back-face skim to above the parallels or stacks: the
 # nominal bar less its skim; cam.py checks them.
 edge_level_mm = 31.242
 face_level_mm = 9.017
 face_step_max_mm = 1.27
-# PF03 and PF05 skim L and the back face at a fixed height above the
+# pn-pen-frame-03-left-face and pn-pen-frame-05-back-face skim L and the back face at a fixed height above the
 # parallels (the nominal bar less the .020 skim): the bar is miked before
 # Setup 2 and must give each skim at least bar_skim_min_mm (.005 in, the
 # least that cleans the extruded skin, as the V block plan's window) and at
@@ -125,9 +125,9 @@ bar_thick_max_mm = 10.287
 face_cutter_dia_mm = 12.7
 face_stepover_max_mm = 5.08
 # Upright, the longest blank less the top-end skim stands above the
-# parallels in PF02 (44.45 − 0.508); cam.py checks it.
+# parallels in pn-pen-frame-02-height (44.45 − 0.508); cam.py checks it.
 upright_top_max_mm = 43.942
-# The window (PF06), all with the 1/8 in carbide end mill (owner ruling
+# The window (pn-pen-frame-06-window), all with the 1/8 in carbide end mill (owner ruling
 # 2026-11-23, tool audit Q9: no 5/64 cutter). First a slot round its edge,
 # window_finish_stock_mm (.003 in) inside the walls, in equal levels no
 # deeper than .35 × its diameter (Harvey Tool miniature square end mills,
@@ -150,13 +150,13 @@ window_finish_stock_mm = 0.0762
 window_run_past_mm = 0.508
 window_step_mm = 1.04775
 window_plunge_feed_per_min_mm = 117.348
-# PF06's frame (X0 L, Y0 T at the fixed jaw): the window's right wall from L
+# pn-pen-frame-06-window's frame (X0 L, Y0 T at the fixed jaw): the window's right wall from L
 # (the width less the right rail) and its walls from T (the height less the
 # bottom rail, and the top rail); cam.py checks each against the model.
 window_right_mm = 22.098
 window_far_mm = 34.036
 window_near_mm = 6.096
-# Thumb-screw tap (PF07, PF08), from the bottom end B: spot Ø.080 with the
+# Thumb-screw tap (pn-pen-frame-07-tap-drill, pn-pen-frame-08-tap), from the bottom end B: spot Ø.080 with the
 # #2 centre drill, under the #43 (the magnifying clamp plan's spot); #43
 # pecks of .080 with full retract, its full diameter tap_drill_past_mm (1.0)
 # past the .24 bottom rail into the window: drill_full_depth_mm 7.096 (the
@@ -308,7 +308,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across its two wide faces (BK to the fixed jaw), the 1-1/4 width along the jaws, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
-datum = "Program PF01_top_end (cam:pn_pen_frame). G54: X0 Y0 the bar's axis, Z0 the faced top end; +Y toward the fixed jaw (BK). The file starts with an M6 for the end mill."
+datum = "Program pn-pen-frame-01-top-end (cam:pn_pen_frame). G54: X0 Y0 the bar's axis, Z0 the faced top end; +Y toward the fixed jaw (BK). The file starts with an M6 for the end mill."
 diagram = { file = "diagrams/top-end.svg", alt = "To scale, across the jaws: the blank upright on two 1 in parallels, a sawn end up, BK at the fixed jaw; the 1/2 in end mill on its second pass along the jaws, .020 off the sawn end." }
 envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thick_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 44.45], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -329,7 +329,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF01_top_end (M6 T1, 1/2 in end mill; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run it again. Unclamp; mark this end T with marking fluid."
+instruction = "Run pn-pen-frame-01-top-end (M6 T1, 1/2 in end mill; set 2800): face the top end at Z0, {{process.end_skim_mm:in.3dot}} off the high point, two passes. A sawn patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run it again. Unclamp; mark this end T with marking fluid."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "top end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.end_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -342,7 +342,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: T down on both parallels, BK to the fixed jaw, the sawn end up."
-datum = "Program PF02_height. G54: X0 Y0 the bar's axis, Z0 the parallels' top (T); +Y toward the fixed jaw (BK)."
+datum = "Program pn-pen-frame-02-height. G54: X0 Y0 the bar's axis, Z0 the parallels' top (T); +Y toward the fixed jaw (BK)."
 diagram = { file = "diagrams/height.svg", alt = "To scale, across the jaws: the blank upright on two 1 in parallels, T down; the 1/2 in end mill at its last level, the height 1.580, the levels above it hatched: it becomes the bottom end B." }
 envelope = { x_span_mm = ["{{process.blank_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thick_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.top_face_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}", along_jaws_mm = "{{process.blank_width_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -362,7 +362,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF02_height (M6 T1; set 2800): face the sawn end down to Z {{cad.top_face_height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Unclamp; mic the height. This end is B, the bottom end the tap goes into: mark it."
+instruction = "Run pn-pen-frame-02-height (M6 T1; set 2800): face the sawn end down to Z {{cad.top_face_height_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}} (the longest blank: a shorter one cuts air first). Unclamp; mic the height. This end is B, the bottom end the tap goes into: mark it."
 settings = "pn-em-half-c360"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, T to B, miked at both edges."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -371,7 +371,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep G54 Z: the parallels have not moved); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.top_face_height_mm:in.3dot}}) × 25.4); run PF02_height again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep G54 Z: the parallels have not moved); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.top_face_height_mm:in.3dot}}) × 25.4); run pn-pen-frame-02-height again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups]]
@@ -381,7 +381,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in parallels against the jaws. The blank on edge on them, lying along the jaws, B to the LEFT, gripped across its two wide faces (BK to the fixed jaw), centred on the jaws; the edge up becomes the left face L. Tap it down onto both parallels while closing the vise. It stands {{process.blank_width_mm:in.3dot}} above the parallels, the lower {{process.upright_grip_mm:in.3dot}} in the jaws."
-datum = "Program PF03_left_face. G54: X0 the bottom end B (the LEFT end), Y0 the fixed jaw's face (BK), Z0 the parallels' top; +Y toward the fixed jaw."
+datum = "Program pn-pen-frame-03-left-face. G54: X0 the bottom end B (the LEFT end), Y0 the fixed jaw's face (BK), Z0 the parallels' top; +Y toward the fixed jaw."
 diagram = { file = "diagrams/left.svg", alt = "To scale, along the jaws: the blank on edge on two 1 in parallels, B to the left; the 1/2 in end mill on a pass along X over it skims the edge up, which becomes the left face L." }
 envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thick_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 31.242], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}", along_jaws_mm = "{{cad.top_face_height_mm}}", part_height_mm = "{{process.blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_edge_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -402,7 +402,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF03_left_face (M6 T1; set 2800): skim the edge up down to Z {{process.edge_level_mm:in.3dot}} above the parallels, two passes along the jaws: {{process.edge_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) and run it again. Unclamp; mark this face L."
+instruction = "Run pn-pen-frame-03-left-face (M6 T1; set 2800): skim the edge up down to Z {{process.edge_level_mm:in.3dot}} above the parallels, two passes along the jaws: {{process.edge_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) and run it again. Unclamp; mark this face L."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "left face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
@@ -415,7 +415,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over on its edge: L down on both parallels, BK still to the fixed jaw, so T is now the LEFT end."
-datum = "Program PF04_width. G54: X0 the top end T (the LEFT end), Y0 the fixed jaw's face (BK), Z0 the parallels' top (L)."
+datum = "Program pn-pen-frame-04-width. G54: X0 the top end T (the LEFT end), Y0 the fixed jaw's face (BK), Z0 the parallels' top (L)."
 diagram = { file = "diagrams/width.svg", alt = "To scale, along the jaws: the blank on edge on two 1 in parallels, L down, T to the left; the 1/2 in end mill at its last level, Z 1.000 (the width), the levels above it hatched: it becomes the right face." }
 envelope = { x_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thick_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 31.242], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.right_face_width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thick_mm}}", along_jaws_mm = "{{cad.top_face_height_mm}}", part_height_mm = 31.242, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_edge_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -430,7 +430,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF04_width (M6 T1; set 2800): face the edge up down to Z {{cad.right_face_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the width."
+instruction = "Run pn-pen-frame-04-width (M6 T1; set 2800): face the edge up down to Z {{cad.right_face_width_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic the width."
 settings = "pn-em-half-c360"
 inspection = "Width {{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}}, L to the right face, miked near both ends."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.right_face_width_band_mm}}" }]
@@ -439,7 +439,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep G54 Z: the parallels have not moved); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.right_face_width_mm:in.3dot}}) × 25.4); run PF04_width again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep G54 Z: the parallels have not moved); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.right_face_width_mm:in.3dot}}) × 25.4); run pn-pen-frame-04-width again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups]]
@@ -449,7 +449,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The set's parallels are 1/8 thick; do not use a stack thicker than .20 (in Setup 7 the window cutters run .020 below the stacks' top, .24 from each jaw). The blank lying flat on them, BK up, gripped across its ends: B against the FIXED jaw, T against the moving jaw, L to the LEFT, centred on the jaws. Each stack sits under an end, inside its .24 rail. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_thick_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
-datum = "Program PF05_back_face. G54: X0 the left face L, Y0 the fixed jaw's face (B), Z0 the stacks' top; +Y toward the fixed jaw."
+datum = "Program pn-pen-frame-05-back-face. G54: X0 the left face L, Y0 the fixed jaw's face (B), Z0 the stacks' top; +Y toward the fixed jaw."
 diagram = { file = "diagrams/front.svg", alt = "To scale, from above and across the jaws: the blank lying on stacked 1 + 1/2 in parallels under its two ends, gripped on B (fixed jaw) and T; the 1/2 in end mill on a middle pass skims the face up, the back face BK." }
 envelope = { x_span_mm = ["{{cad.right_face_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_thick_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", 9.017], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.top_face_height_mm}}", along_jaws_mm = "{{cad.right_face_width_mm}}", part_height_mm = "{{process.blank_thick_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -470,7 +470,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF05_back_face (M6 T1; set 2800): skim the face up down to Z {{process.face_level_mm:in.3dot}} above the stacks, passes along X stepping across the jaws: {{process.face_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) and run it again. Unclamp; re-mark this face BK."
+instruction = "Run pn-pen-frame-05-back-face (M6 T1; set 2800): skim the face up down to Z {{process.face_level_mm:in.3dot}} above the stacks, passes along X stepping across the jaws: {{process.face_skim_mm:in.3dot}} off a nominal bar, {{process.bar_skim_min_mm:in.3dot}}–{{process.face_step_max_mm:in.3dot}} off a bar inside Op 20's window. An extruded patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) and run it again. Unclamp; re-mark this face BK."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
@@ -483,7 +483,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same 1/8 thick stacks (.20 thick at most), under the ends only: the window falls between them, its walls .24 from each jaw, so each stack clears the cutters by .11 with the set's 1/8 parallels (.04 at the .20 most). The blank turned over end for end: BK down on both stacks, T against the FIXED jaw, B against the moving jaw, L to the LEFT, centred. Close the vise snug, not heavy: once the window is cut, the jaw force rides on the two .13 side rails. Tap it down onto both stacks while closing."
-datum = "Program PF06_window. G54: X0 the left face L, Y0 the fixed jaw's face (T), Z0 the stacks' top (BK); +Y toward the fixed jaw. The window spans X {{cad.window_left_wall_mm:in.3f}}–{{process.window_right_mm:in.3f}} and Y −{{process.window_far_mm:in.3f}} to −{{process.window_near_mm:in.3f}}."
+datum = "Program pn-pen-frame-06-window. G54: X0 the left face L, Y0 the fixed jaw's face (T), Z0 the stacks' top (BK); +Y toward the fixed jaw. The window spans X {{cad.window_left_wall_mm:in.3f}}–{{process.window_right_mm:in.3f}} and Y −{{process.window_far_mm:in.3f}} to −{{process.window_near_mm:in.3f}}."
 diagram = { file = "diagrams/window.svg", alt = "To scale, from above and across the jaws: the blank lying on stacked parallels under its ends, BK down, T at the fixed jaw; the 1/2 in end mill on a middle pass faces the front face to the depth; the window the 1/8 in end mill cuts next hatched." }
 envelope = { x_span_mm = ["{{cad.right_face_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", 9.017], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", -0.508], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.top_face_height_mm}}", along_jaws_mm = "{{cad.right_face_width_mm}}", part_height_mm = 9.017, parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -499,7 +499,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF06_window (M6 T1; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the M6 T2 stop, still clamped: check the depth."
+instruction = "Run pn-pen-frame-06-window (M6 T1; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the M6 T2 stop, still clamped: check the depth."
 settings = "pn-em-half-c360"
 inspection = "Depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} at the M6 T2 stop: the calipers' depth rod from the front face down to the fixed-jaw stack's top beside the part, at both edges."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.back_face_depth_band_mm}}" }]
@@ -508,7 +508,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.back_face_depth_max_in:.3dot}}: stop the file there; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.back_face_depth_mm:in.4dot}}) × 25.4); run PF06_window again from its start and re-check. Under {{cad.back_face_depth_min_in:.3dot}}: the blank is scrap."
+instruction = "Depth over {{cad.back_face_depth_max_in:.3dot}}: stop the file there; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.back_face_depth_mm:in.4dot}}) × 25.4); run pn-pen-frame-06-window again from its start and re-check. Under {{cad.back_face_depth_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -560,7 +560,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The frame upright on them, B up (T down), gripped across its front and back faces, the BACK face BK to the FIXED jaw, L to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise: the jaws grip the side rails and the top rail; the bottom rail stands above them."
-datum = "Programs PF07_tap_drill and PF08_tap. G54: X0 the left face L (on the right: the frame lies to −X), Y0 the fixed jaw's face (BK), Z0 the bottom end B; +Y toward the fixed jaw. The hole at X −{{cad.thumb_screw_tap_station_in:.3f}}, Y −{{cad.thumb_screw_tap_z_from_min_in:.3f}}."
+datum = "Programs pn-pen-frame-07-tap-drill and pn-pen-frame-08-tap. G54: X0 the left face L (on the right: the frame lies to −X), Y0 the fixed jaw's face (BK), Z0 the bottom end B; +Y toward the fixed jaw. The hole at X −{{cad.thumb_screw_tap_station_in:.3f}}, Y −{{cad.thumb_screw_tap_z_from_min_in:.3f}}."
 diagram = { file = "diagrams/drill.svg", alt = "To scale, across the jaws: the frame upright on two 1 in parallels, B up, BK at the fixed jaw; the #43 drill down through the .24 bottom rail, its full diameter 1 mm into the window, .155 from BK." }
 envelope = { x_span_mm = ["{{cad.right_face_width_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.back_face_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.top_face_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.back_face_depth_mm}}", along_jaws_mm = "{{cad.right_face_width_mm}}", part_height_mm = "{{cad.top_face_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -581,7 +581,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF07_tap_drill (M6 T3, #2 centre drill; set 2800): spot the hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43 drill."
+instruction = "Run pn-pen-frame-07-tap-drill (M6 T3, #2 centre drill; set 2800): spot the hole Ø{{process.spot_dia_mm:in.3dot}}, under the #43 drill."
 settings = "pn-spot-c360"
 milling_cuts = [
   { name = "tap spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = "{{cad.top_face_height_mm}}" },
@@ -622,7 +622,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run PF08_tap: M6 T5, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run pn-pen-frame-08-tap: M6 T5, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/tap.svg", alt = "The frame upright in the vise, B up, BK at the fixed jaw; the 4-40 tap in the T-handle wrench in the hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below B, into the window. The frame and the tap's diameter to scale; the wrench and the guide schematic." }
 
 [[setups.operations]]

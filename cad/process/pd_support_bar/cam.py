@@ -26,38 +26,38 @@ Route (plan text in ``plan.toml``): one blank of the 3/8 x 1 in 1018 flat
 about 17.87 long; the 3/8 thickness is the drawing's depth as supplied and
 the bottom edge stays as supplied; the far end stays sawn and filed.
 
-- SB02 (on edge, the bottom edge down, the back face at the fixed jaw): the
+- pd-support-bar-02-top (on edge, the bottom edge down, the back face at the fixed jaw): the
   top edge skimmed to the top face T, .993 above the bottom edge.
-- SB03 (lying, the front face F up, T at the fixed jaw, the sawn END A just
+- pd-support-bar-03-end-a (lying, the front face F up, T at the fixed jaw, the sawn END A just
   out past the jaws' right side): END A milled with the cutter's side to
   X0; clamp holes 1 and 2 and the pivot hole spotted; the clamp holes
   drilled #9 and counterbored with the 5/16 in end mill; the pivot hole
   drilled #29 and its front mouth countersunk.
-- SB04 (the same hold slid along the jaws, the milled END A 5.75 in out
+- pd-support-bar-04-slots (the same hold slid along the jaws, the milled END A 5.75 in out
   past them; X0 picked up again on it): both clamp slots ramped through
   with the 1/8 in end mill, then their counterbores.
-- SB05 (turned over end for end, the back face up, T at the fixed jaw, END
+- pd-support-bar-05-back-csk (turned over end for end, the back face up, T at the fixed jaw, END
   A 5.75 in out past the jaws' left side; X0 picked up on it): the pivot
   hole's back mouth countersunk.
-- SB06 (the same hold): the tap guide brought over the pivot hole, the
+- pd-support-bar-06-tap (the same hold): the tap guide brought over the pivot hole, the
   spindle off; the 8-32 thread is cut by hand under it.
 
 The re-clamp: the bar is three times the jaws' width. A #9 drilled 5 in out
-past the jaws would bend the bar far over a finish hole's limit, so SB03
+past the jaws would bend the bar far over a finish hole's limit, so pd-support-bar-03-end-a
 keeps its holes within ``HOLE_OUT_MAX_MM`` of a jaw's side. No hold keeps
 both END A in reach for a pickup and the slots near the jaws, so the slots
 are milled, not drilled: the 1/8 in end mill ramping a few thousandths a
 lap, which prechips' deflection screen passes at their overhang. Every
 pickup is the same milled END A, ``PICKUP_ROOM_MIN_MM`` or more out past
-the jaws. SB02, SB04 and SB05 hold the bar at one station along the jaws,
-so SB02's own passes, proved in air, travel farther to each side than any
+the jaws. pd-support-bar-02-top, pd-support-bar-04-slots and pd-support-bar-05-back-csk hold the bar at one station along the jaws,
+so pd-support-bar-02-top's own passes, proved in air, travel farther to each side than any
 later pickup (``REACH_RULE_TOL_MM`` to spare for the rule).
 
 Work frames (G54); X0 the milled END A in every one:
-- SB02: +X to the right, the bar toward -X; Y0 the fixed jaw (the back
+- pd-support-bar-02-top: +X to the right, the bar toward -X; Y0 the fixed jaw (the back
   face); Z0 the parallels' top (the bottom edge), set from the miked width.
-- SB03/SB04: the bar toward -X; Y0 the fixed jaw (T); Z0 the front face F.
-- SB05/SB06: +X along the bar; Y0 the fixed jaw (T); Z0 the back face.
+- pd-support-bar-03-end-a/pd-support-bar-04-slots: the bar toward -X; Y0 the fixed jaw (T); Z0 the front face F.
+- pd-support-bar-05-back-csk/pd-support-bar-06-tap: +X along the bar; Y0 the fixed jaw (T); Z0 the back face.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock. END
@@ -82,9 +82,9 @@ COMMENT = "MHA-PD-07 support bar"
 # are grouped in tuples is one section per group (a FreeCAD Job, or a manual
 # section), joined at M6 tool changes; a flat list is one Job.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("SB02_top", ("top_face",)),
+    ("pd-support-bar-02-top", ("top_face",)),
     (
-        "SB03_end_a",
+        "pd-support-bar-03-end-a",
         (
             ("end_a",),
             ("spot",),
@@ -94,9 +94,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("front_csk",),
         ),
     ),
-    ("SB04_slots", ("slots", "slot_counterbores")),
-    ("SB05_back_csk", ("back_csk",)),
-    ("SB06_tap", ("tap",)),
+    ("pd-support-bar-04-slots", ("slots", "slot_counterbores")),
+    ("pd-support-bar-05-back-csk", ("back_csk",)),
+    ("pd-support-bar-06-tap", ("tap",)),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
@@ -842,8 +842,8 @@ def context(
     grip_min = shop["limits"]["vise_grip_min_mm"]
     # (grip, the part's height in the jaws, the lowest face level above them)
     for name, grip, part_h, lowest in (
-        ("SB02", top_grip, width_max, height),
-        ("SB03-SB06", lying_grip, depth_hi, None),
+        ("pd-support-bar-02-top", top_grip, width_max, height),
+        ("pd-support-bar-03-end-a to pd-support-bar-06-tap", lying_grip, depth_hi, None),
     ):
         if grip < grip_min or grip < fraction * part_h - 1e-9:
             raise ValueError(
@@ -855,17 +855,17 @@ def context(
             )
     if lying_grip >= depth_lo:
         raise ValueError(
-            "SB03-SB06: the thinnest bar's top does not stand above the jaws"
+            "pd-support-bar-03-end-a to pd-support-bar-06-tap: the thinnest bar's top does not stand above the jaws"
         )
 
-    # SB03 (hold A): the sawn END A end_overhang_mm out past the jaws. The
+    # pd-support-bar-03-end-a (hold A): the sawn END A end_overhang_mm out past the jaws. The
     # jaws' span from the milled END A, toward the far end.
     out = p["end_overhang_mm"]
     span_a = (out - skim, out - skim + jaw_w)
     _agree(plan, "a_clamp_start_mm", span_a[0])
     _agree(plan, "a_clamp_end_mm", span_a[1])
     if span_a[0] <= 0.0:
-        raise ValueError("SB03: the jaws reach the milled END A")
+        raise ValueError("pd-support-bar-03-end-a: the jaws reach the milled END A")
     for name, station in (
         *((n, h["station"]) for n, h in holes.items()),
         ("pivot_tap", pivot["station"]),
@@ -873,10 +873,10 @@ def context(
         if not span_a[0] - HOLE_OUT_MAX_MM <= station <= span_a[1] + HOLE_OUT_MAX_MM:
             raise ValueError(
                 f"{name} at {station:.3f} from END A stands over {HOLE_OUT_MAX_MM} out "
-                f"past SB03's jaws {span_a[0]:.3f}-{span_a[1]:.3f}"
+                f"past pd-support-bar-03-end-a's jaws {span_a[0]:.3f}-{span_a[1]:.3f}"
             )
-    # SB02, SB04, SB05 (hold B): the milled END A pickup_out_mm out past the
-    # jaws (SB02's sawn one the skim farther).
+    # pd-support-bar-02-top, pd-support-bar-04-slots, pd-support-bar-05-back-csk (hold B): the milled END A pickup_out_mm out past the
+    # jaws (pd-support-bar-02-top's sawn one the skim farther).
     pick = p["pickup_out_mm"]
     span_b = (pick, pick + jaw_w)
     _agree(plan, "top_out_mm", pick + skim)
@@ -885,16 +885,16 @@ def context(
         raise ValueError(f"the pickup end stands only {pick:.3f} out past the jaws")
     if not span_b[0] <= pivot["station"] <= span_b[1]:
         raise ValueError(
-            "SB05/SB06: the pivot hole is not between the jaws for the tap"
+            "pd-support-bar-05-back-csk/pd-support-bar-06-tap: the pivot hole is not between the jaws for the tap"
         )
     if min(s["station"] for s in slots.values()) - half_run - e_cbore - r8 <= span_b[1]:
-        raise ValueError("SB04: a slot is not out past the jaws")
+        raise ValueError("pd-support-bar-04-slots: a slot is not out past the jaws")
     _agree(plan, "z_touch_a_x_mm", -_mid(list(span_a)))
     _agree(plan, "z_touch_b_x_mm", -_mid(list(span_b)))
     _agree(plan, "z_touch_c_x_mm", _mid(list(span_b)))
     _agree(plan, "z_touch_top_y_mm", -bar_t / 2)
     _agree(plan, "z_touch_lying_y_mm", -height / 2)
-    # Reach: SB02's cutter centre travels this far to each side of the jaws'
+    # Reach: pd-support-bar-02-top's cutter centre travels this far to each side of the jaws'
     # middle; every later pickup, the rule's error twice over, stays inside.
     centre_b = _mid(list(span_b))
     face_reach = {
@@ -903,15 +903,15 @@ def context(
     }
     touch = EDGE_FINDER_RADIUS_MM + PICKUP_APPROACH_MM
     for name, side, need in (
-        ("SB04's X0 pickup", "end_a", centre_b + touch),
-        ("SB04's length check", "far", bar_max + touch - centre_b),
-        # Turned over, END A lies where SB02's far end did.
-        ("SB05's X0 pickup", "far", centre_b + touch),
+        ("pd-support-bar-04-slots's X0 pickup", "end_a", centre_b + touch),
+        ("pd-support-bar-04-slots's length check", "far", bar_max + touch - centre_b),
+        # Turned over, END A lies where pd-support-bar-02-top's far end did.
+        ("pd-support-bar-05-back-csk's X0 pickup", "far", centre_b + touch),
     ):
         if need + REACH_RULE_TOL_MM > face_reach[side]:
             raise ValueError(
                 f"{name} needs {need:.3f} of travel from the jaws' middle, over the "
-                f"{face_reach[side]:.3f} SB02 proves less {REACH_RULE_TOL_MM} for the rule"
+                f"{face_reach[side]:.3f} pd-support-bar-02-top proves less {REACH_RULE_TOL_MM} for the rule"
             )
 
     # The tap: its point through the front face by its chamfer, its shank
@@ -1218,21 +1218,21 @@ def context(
     tn = numbers
     expect: list[list[Any]] = []
 
-    # SB02: the face.
+    # pd-support-bar-02-top: the face.
     expect += [
         [
-            "SB02_top",
+            "pd-support-bar-02-top",
             "tool_changes",
             {"z_top": width_max, "tools": [tn["em-half"]], "loads_first": True},
         ],
-        ["SB02_top", "spindle", {"rpm": [[face_rpm]]}],
-        ["SB02_top", "pauses", {"z_top": width_max, "count": 0}],
-        ["SB02_top", "depth", {"z_min": _r(height)}],
-        ["SB02_top", "rapids_clear", {"z_top": width_max}],
-        ["SB02_top", "air_feed", {"z_top": width_max}],
+        ["pd-support-bar-02-top", "spindle", {"rpm": [[face_rpm]]}],
+        ["pd-support-bar-02-top", "pauses", {"z_top": width_max, "count": 0}],
+        ["pd-support-bar-02-top", "depth", {"z_min": _r(height)}],
+        ["pd-support-bar-02-top", "rapids_clear", {"z_top": width_max}],
+        ["pd-support-bar-02-top", "air_feed", {"z_top": width_max}],
         *[
             [
-                "SB02_top",
+                "pd-support-bar-02-top",
                 "face_passes",
                 {
                     "z": _r(z),
@@ -1245,7 +1245,7 @@ def context(
             ]
             for z in top_levels
         ],
-        ["SB02_top", "keep_out", {"radius": r, "boxes": keep["top"]}],
+        ["pd-support-bar-02-top", "keep_out", {"radius": r, "boxes": keep["top"]}],
     ]
 
     def hole_checks(
@@ -1262,7 +1262,7 @@ def context(
     def centres(names_: list[str]) -> list[list[float]]:
         return [xy[n] for n in names_]
 
-    # SB03: END A's passes run +Y, the stock on each pass's left:
+    # pd-support-bar-03-end-a: END A's passes run +Y, the stock on each pass's left:
     # conventional with the spindle's M3.
     end_final, end_raw = r, skim + r
     end_checks = [
@@ -1323,7 +1323,7 @@ def context(
     ]
     expect += [
         [
-            "SB03_end_a",
+            "pd-support-bar-03-end-a",
             "tool_changes",
             {
                 "z_top": 0.0,
@@ -1341,14 +1341,14 @@ def context(
                 "loads_first": True,
             },
         ],
-        ["SB03_end_a", "spindle", {"rpm": [[rpm] for rpm, _checks in sb03]}],
-        ["SB03_end_a", "pauses", {"z_top": 0.0, "count": 0}],
-        ["SB03_end_a", "depth", {"z_min": _r(min(end_z, *tips.values()))}],
+        ["pd-support-bar-03-end-a", "spindle", {"rpm": [[rpm] for rpm, _checks in sb03]}],
+        ["pd-support-bar-03-end-a", "pauses", {"z_top": 0.0, "count": 0}],
+        ["pd-support-bar-03-end-a", "depth", {"z_min": _r(min(end_z, *tips.values()))}],
     ]
     for k, (_rpm, checks) in enumerate(sb03):
-        expect += [[f"SB03_end_a@{k}", check, kwargs] for check, kwargs in checks]
+        expect += [[f"pd-support-bar-03-end-a@{k}", check, kwargs] for check, kwargs in checks]
 
-    # SB04: each slot's through path spanning the programmed width less
+    # pd-support-bar-04-slots: each slot's through path spanning the programmed width less
     # the cutter, to the slots' bottom; the counterbore's path by the
     # moves ending on each of its straights' lines, no deeper than its floor; the
     # floor cleared all round; every arc clockwise. Each path's level lap
@@ -1357,16 +1357,16 @@ def context(
     # on the cutter's left.
     expect += [
         [
-            "SB04_slots",
+            "pd-support-bar-04-slots",
             "tool_changes",
             {"z_top": 0.0, "tools": [tn["em-eighth"]], "loads_first": True},
         ],
-        ["SB04_slots", "spindle", {"rpm": [[slot_rpm]]}],
-        ["SB04_slots", "pauses", {"z_top": 0.0, "count": 0}],
-        ["SB04_slots", "depth", {"z_min": _r(slot_z)}],
-        ["SB04_slots", "rapids_clear", {"z_top": 0.0}],
-        ["SB04_slots", "air_feed", {"z_top": 0.0}],
-        ["SB04_slots", "keep_out", {"radius": r8, "boxes": keep["b"]}],
+        ["pd-support-bar-04-slots", "spindle", {"rpm": [[slot_rpm]]}],
+        ["pd-support-bar-04-slots", "pauses", {"z_top": 0.0, "count": 0}],
+        ["pd-support-bar-04-slots", "depth", {"z_min": _r(slot_z)}],
+        ["pd-support-bar-04-slots", "rapids_clear", {"z_top": 0.0}],
+        ["pd-support-bar-04-slots", "air_feed", {"z_top": 0.0}],
+        ["pd-support-bar-04-slots", "keep_out", {"radius": r8, "boxes": keep["b"]}],
     ]
     floor_ring = (p["slot_width_mm"] + p["slot_cbore_width_mm"]) / 4
     for n in slot_names:
@@ -1381,7 +1381,7 @@ def context(
         margin = (e_c - e) / 2
         expect += [
             [
-                "SB04_slots",
+                "pd-support-bar-04-slots",
                 "bounds",
                 {
                     "window": [
@@ -1397,7 +1397,7 @@ def context(
             ],
             *[
                 [
-                    "SB04_slots",
+                    "pd-support-bar-04-slots",
                     "bounds",
                     {
                         "window": [
@@ -1419,7 +1419,7 @@ def context(
                 )
             ],
             [
-                "SB04_slots",
+                "pd-support-bar-04-slots",
                 "cleared",
                 {
                     "points": [
@@ -1433,7 +1433,7 @@ def context(
                 },
             ],
             [
-                "SB04_slots",
+                "pd-support-bar-04-slots",
                 "engagement",
                 {
                     "stock": box,
@@ -1447,7 +1447,7 @@ def context(
                 },
             ],
             [
-                "SB04_slots",
+                "pd-support-bar-04-slots",
                 "engagement",
                 {
                     "stock": box,
@@ -1463,22 +1463,22 @@ def context(
             ],
         ]
 
-    # SB05 and the tap stop.
+    # pd-support-bar-05-back-csk and the tap stop.
     expect += [
         [
-            "SB05_back_csk",
+            "pd-support-bar-05-back-csk",
             "tool_changes",
             {"z_top": 0.0, "tools": [tn["chamfer"]], "loads_first": True},
         ],
-        ["SB05_back_csk", "spindle", {"rpm": [[speeds["back countersink"][0]]]}],
-        ["SB05_back_csk", "pauses", {"z_top": 0.0, "count": 0}],
-        ["SB05_back_csk", "depth", {"z_min": _r(csk_z)}],
+        ["pd-support-bar-05-back-csk", "spindle", {"rpm": [[speeds["back countersink"][0]]]}],
+        ["pd-support-bar-05-back-csk", "pauses", {"z_top": 0.0, "count": 0}],
+        ["pd-support-bar-05-back-csk", "depth", {"z_min": _r(csk_z)}],
         *[
-            ["SB05_back_csk", check, kwargs]
+            ["pd-support-bar-05-back-csk", check, kwargs]
             for check, kwargs in hole_checks([pivot_back], csk_z, d_chamfer / 2, "c")
         ],
         [
-            "SB06_tap",
+            "pd-support-bar-06-tap",
             "tap_stop",
             {
                 "tool": tn["tap-guide"],
@@ -1486,7 +1486,7 @@ def context(
                 "machine_top": MACHINE_Z_TOP_MM,
             },
         ],
-        ["SB06_tap", "air_feed", {"z_top": 0.0}],
+        ["pd-support-bar-06-tap", "air_feed", {"z_top": 0.0}],
     ]
 
     return {

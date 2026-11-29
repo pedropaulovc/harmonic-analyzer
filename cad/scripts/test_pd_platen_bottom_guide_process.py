@@ -102,7 +102,7 @@ def test_context_numbers_the_tools_and_drills_every_lock_tap_from_one_zero(ctx) 
     drilled = next(
         kwargs["centres"]
         for program, check, kwargs in ctx["expect"]
-        if program == "PB05_ends_drill@2" and check == "holes"
+        if program == "pd-platen-bottom-guide-05-ends-drill@2" and check == "holes"
     )
     # X from the milled left end, Y down from the underside at the fixed jaw.
     assert drilled == [[round(f["at"][0], 3), round(-f["at"][1], 3)] for f in lock]

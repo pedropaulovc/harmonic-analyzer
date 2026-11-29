@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 2: on edge on the 1 in parallels, O down; MB01 faces the top edge to the foot's length (F). 3 px/mm, looking along the jaws from the right end (-X). -->
+  <!-- Setup 2: on edge on the 1 in parallels, O down; mg-magnifying-bracket-01-width faces the top edge to the foot's length (F). 3 px/mm, looking along the jaws from the right end (-X). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 2 (MB01_width): the upper edge faced to the foot's length; it becomes F</text>
+  <text class="title" x="20" y="20">Setup 2 (mg-magnifying-bracket-01-width): the upper edge faced to the foot's length; it becomes F</text>
   <rect class="fixture-vise" x="40" y="380" width="220" height="14"/>
   <rect class="clamp" x="70" y="245.2" width="60" height="134.8"/>
   <rect class="clamp" x="168.1" y="245.2" width="60" height="134.8"/>
@@ -15,7 +15,7 @@
   <line class="active-face" x1="130" y1="141.1" x2="168.1" y2="141.1"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 38.1 px at
        3 px/mm), half_mill_projection_mm 28.45 (85 px) out of the collet, on
-       MB01's first level (Z 56.268, the widest bar) on its pass at Y -6.977
+       mg-magnifying-bracket-01-width's first level (Z 56.268, the widest bar) on its pass at Y -6.977
        (cutter centre), the pass least past the blank's sides: .025 past the
        moving-jaw side. Square end drawn as the near half of the end face,
        12 % deep. The collet is not drawn (its size is not on record). -->

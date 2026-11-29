@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="16">Setup 2 (side view, to scale 300 px/in): the bar corner up along the jaws; MO01 drills F through the corners</text>
+  <text class="title" x="20" y="16">Setup 2 (side view, 300 px/in): the bar corner up along the jaws; mg-output-fixture-01-cross-bore drills F through the corners</text>
   <rect class="clamp" x="270" y="29" width="470" height="351"/>
   <rect class="fixture-support" x="345" y="260" width="395" height="120"/>
   <rect class="part-kept" x="120" y="137" width="75" height="126"/>

@@ -20,7 +20,7 @@ are bonded to the spoil plate on blue painter's tape on both faces with CA
 glue between (owner 2026-11-23; ``fixtures.sheet-spoil-
 plate``) gripped in the vise on parallels: blank A's back edge on the fixed
 jaw, blank B's against blank A's front edge, both left ends flush with the
-plate's left end. One file, PC01_sheet, with the 1/16 in carbide downcut end
+plate's left end. One file, pd-platen-clip-01-sheet, with the 1/16 in carbide downcut end
 mill: the four Ø.116 holes, each plunged near its centre and opened by one
 circle; the two clips' flat outlines (rail, slits, finger) at their
 developed length; then the bow former's four die laminations, each cut out
@@ -53,10 +53,10 @@ from typing import Any
 
 STEM = "pd_platen_clip"
 COMMENT = "MHA-PD-03 platen clip"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("PC01_sheet", ("sheet",)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("pd-platen-clip-01-sheet", ("sheet",)),)
 # The file loads its own end mill (M6, the tool setter): the setup starts on
 # whatever the mill last held.
-LOAD_FIRST_TOOL = ("PC01_sheet",)
+LOAD_FIRST_TOOL = ("pd-platen-clip-01-sheet",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-sixteenth",)

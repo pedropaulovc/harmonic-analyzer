@@ -19,7 +19,7 @@ shapes only).
 Route (plan text in ``plan.toml``): the collar is turned, its bore drilled #11
 and the body parted off long on the lathe (no NC). It then stands in the
 vise seat face down on two stacked parallels, the pilot hanging between
-them, rear face up: CM01 spots, drills #43 and reams the 2X .0930 dowel
+them, rear face up: pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X .0930 dowel
 holes through into the gap between the stacks, then drills #53 and reams
 the .0615 flat pin's hole blind to its floor.
 
@@ -43,7 +43,7 @@ COMMENT = "MHA-PD-22 transgear drive collar"
 # group (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
-        "CM01_holes",
+        "pd-transgear-drive-collar-01-holes",
         (
             ("spot",),
             ("dowel_drill",),
@@ -609,7 +609,7 @@ def context(
 
     t = numbers
     top = max(0.0, jaw_top)
-    name = "CM01_holes"
+    name = "pd-transgear-drive-collar-01-holes"
     rpms = [
         speeds[cut][0]
         for cut in ("spot", "dowel drill", "dowel ream", "flat drill", "flat ream")

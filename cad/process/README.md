@@ -201,8 +201,9 @@ The contract:
   `travelers/<part slug>-traveler.pdf`.
 - **NC: one recipe, one program set, one manifest.** `<family>/cam.py` posts
   every program of the family once into `cad/out/nc/<family>/` (a release:
-  `nc/<family>/`): the programs every blank runs (`CC01`-`CC04`), then each
-  part's own (`CF*`, `CB*`). Its `context` is given each part's features, plan
+  `nc/<family>/`): the programs every blank runs (`sh-column-clamp-01-first-end` to `sh-column-clamp-04-height`), then each
+  part's own (`sh-column-clamp-front-*`, `sh-column-clamp-back-*`) and the
+  bolted pair's (`sh-column-clamp-11-pair-bore`, `sh-column-clamp-12-bore-open`). Its `context` is given each part's features, plan
   view and STEP by id, derives the shared programs from every part and
   refuses to post unless they agree move for move and check for check. The
   one `manifest.json` records every part's bundle (`features/<part stem>`,
@@ -291,7 +292,7 @@ written without it):
    - burrs off before a face seats;
    - the work stop's rod drawn back before a touch-off.
 3. Keep, at its own step, every departure from a standing row that is true
-   only for this part: "do not home from here to the end of MS04", "this file
+   only for this part: "do not home from here to the end of ms-stop-block-04-height", "this file
    has no M6: console M6 T2 before running it again", "pick G54 up again after
    a vise move", a rod moved mid-setup, a part-specific Feed Hold caution.
    Rewrite old wording that contradicts the standing page ("home at the start
@@ -578,7 +579,7 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   run the interrupted file again from its start: a file that loads a tool
   opens with its `M6`, which measures the tool in the spindle again, right
   under any of the three. A file with no `M6` (`cam.py`'s `LOAD_FIRST_TOOL`
-  leaves it out: `CL07_hub`, and the slitting-saw and notch files) says in
+  leaves it out: `ch-channel-lever-07-hub`, and the slitting-saw and notch files) says in
   its plan what comes first: a console `M6` for the tool in the spindle, or
   the saw's own touch-off.
 - After a homing the stored G54 comes back with the home, as near as the home
@@ -612,7 +613,11 @@ the runtime: `_cam_programs.cam_inputs`) fails the cut.
 
 A recipe has five parts (and the as-machined declaration, below):
 
-- `PROGRAMS`: the file names, each listing its operations, flat (one FreeCAD
+- `PROGRAMS`: the file names, each `<part slug>-<NN>-<what it cuts>` (owner
+  ruling 2026-11-28; `dt-pinion-pivot-block-02-top-holds`): the slug of the
+  part the file cuts, or a family plan's own slug for a file several of its
+  parts share; NN runs up in program order, each once in the directory
+  (`test_cam_program_names.py`). Each lists its operations, flat (one FreeCAD
   Job, posted as it is) or in sections (one Job per tool and spindle speed,
   or a manual section: G-code the recipe writes itself, such as an operator
   stop or a probing cycle). Sections join into one file. A file may be one
@@ -692,7 +697,7 @@ CAM can produce toolpaths that look valid yet are wrong; the expectations
 caught a spot depth measured from the counterbore floor, a feed height below
 the stock top, a slot cut from the outside and an oversized radial step in the
 first recipe, and the declared cut direction caught the rail ends of
-`pd_platen_guide` PG05 and `pd_platen_bottom_guide` PB05 cutting climb where
+`pd-platen-guide-05-ends-drill` and `pd-platen-bottom-guide-05-ends-drill` cutting climb where
 their plans said conventional (#3669). A failed check removes every output.
 Fix the recipe, not the expectation.
 

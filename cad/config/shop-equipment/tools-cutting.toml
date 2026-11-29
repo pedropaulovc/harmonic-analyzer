@@ -684,8 +684,8 @@ note = "Diameter and flute length are cad/process/shop/pd.toml tools.endmill-kyo
 # printed .016 MIN / .024 MAX tick at its face plunged .023-.037 deep (.020
 # MIN deep, .080 MIN stock under at the .120 thinnest bar), and the .016
 # MIN-deep numerals. Its cutting setting is cad/process/shop/
-# settings.ms-stick-engrave-brass; the CNC programs MS03_graduations and
-# MS04_numerals (cam:ms_stick) cut every station and stroke.
+# settings.ms-stick-engrave-brass; the CNC programs ms-stick-03-graduations and
+# ms-stick-04-numerals (cam:ms_stick) cut every station and stroke.
 [tools.engravers-esao-30-0-1]
 name = "ESAO titanium-coated flat-bottom V engraving bits, 3.175 mm shank, 30 deg, 0.1 mm tip"
 kind = "engraving_bit"

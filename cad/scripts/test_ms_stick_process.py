@@ -165,8 +165,8 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
     # The run times the traveler states.
     p = PLAN["parameters"]
     for name, key in (
-        ("MS03_graduations", "graduations_run_min"),
-        ("MS04_numerals", "numerals_run_min"),
+        ("ms-stick-03-graduations", "graduations_run_min"),
+        ("ms-stick-04-numerals", "numerals_run_min"),
     ):
         assert times[name].total <= p[key] <= times[name].total + 3
 
@@ -339,18 +339,18 @@ def test_a_climb_pass_is_caught(ctx, tmp_path) -> None:
 
 
 def _outline_entries(ctx: dict) -> list[list[float]]:
-    """Where MS02 plunges: the recipe's ``holes`` expectation."""
+    """Where ms-stick-02-outline plunges: the recipe's ``holes`` expectation."""
     (holes,) = [
         kwargs
         for name, check, kwargs in RECIPE.expectations(ctx)
-        if name == "MS02_outline" and check == "holes"
+        if name == "ms-stick-02-outline" and check == "holes"
     ]
     return holes["centres"]
 
 
 def test_every_outline_pass_is_entered_off_the_fixture_bar(ctx) -> None:
     """The last level reaches the tape and, under a thin blank, the fixture
-    bar's top. Every plunge of MS02 stands with the whole cutter behind the
+    bar's top. Every plunge of ms-stick-02-outline stands with the whole cutter behind the
     bar's rear face (Y0) or in front of its front face; the blank lies
     inside the bar's width."""
     p = PLAN["parameters"]
@@ -363,7 +363,7 @@ def test_every_outline_pass_is_entered_off_the_fixture_bar(ctx) -> None:
 
 
 def test_the_outline_diagram_draws_the_posted_entries(ctx) -> None:
-    """Setup 3's picture shows where MS02 comes down: the end mill at the
+    """Setup 3's picture shows where ms-stick-02-outline comes down: the end mill at the
     datum-end pass's entry, and every drawn pass starting at its posted
     entry (of the zero-end passes it draws the last). The scale and origins
     are the picture's own: 10 px/mm, Y0 at px 150, X0 at px 650 right of the

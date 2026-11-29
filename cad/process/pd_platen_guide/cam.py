@@ -17,28 +17,28 @@ heights, the face overhang and the vise jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): one 3/8 x 1/2 in 1018 flat blank about
 10.8 long, lying along the jaws on parallel stacks, centred, both ends out
-past the jaws. Gripped across the 1/2 in faces: PG01 skims the underside U,
-PG02 (U down) faces the top to the rough height, .055 over the finished.
-Gripped on U and that top: PG03 skims the front face F, PG04 (F down) faces
+past the jaws. Gripped across the 1/2 in faces: pd-platen-guide-01-underside skims the underside U,
+pd-platen-guide-02-top (U down) faces the top to the rough height, .055 over the finished.
+Gripped on U and that top: pd-platen-guide-03-front skims the front face F, pd-platen-guide-04-depth (F down) faces
 the rear face R to the depth. One stack then goes under the top's edge
-against the moving jaw, clear of the hole exits: PG05 mills both ends to
+against the moving jaw, clear of the hole exits: pd-platen-guide-05-ends-drill mills both ends to
 the length with the cutter's side, spots and drills all nine #43 holes
-through from R from one zero; PG06-PG14 bring the tap guide over each for
+through from R from one zero; pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9 bring the tap guide over each for
 tapping by hand. The holes come before the finished height: at .29 a
-1/8 in parallel under either edge would sit under the hole exits. PG15
+1/8 in parallel under either edge would sit under the hole exits. pd-platen-guide-15-height
 (U down, gripped on F and R on the same stacks) faces the top to the
 height last, its last level .020 over the jaw tops.
 
 Work frames (G54), each set in its setup; X0 is always the finished left
 end (the sawn end plus the left-end skim), +X along the rail:
-- PG01: Y0 the fixed jaw (a cold-finished 1/2 in face), Z0 the skimmed
+- pd-platen-guide-01-underside: Y0 the fixed jaw (a cold-finished 1/2 in face), Z0 the skimmed
   underside.
-- PG02: Y0 the fixed jaw (the same face), Z0 the stacks' top (U), set from
+- pd-platen-guide-02-top: Y0 the fixed jaw (the same face), Z0 the stacks' top (U), set from
   the miked height.
-- PG03: Y0 the fixed jaw (the rough top), Z0 the skimmed front face.
-- PG04/PG05: Y0 the fixed jaw (U), Z0 the stacks' top (F), set from the
+- pd-platen-guide-03-front: Y0 the fixed jaw (the rough top), Z0 the skimmed front face.
+- pd-platen-guide-04-depth/pd-platen-guide-05-ends-drill: Y0 the fixed jaw (U), Z0 the stacks' top (F), set from the
   miked thickness.
-- PG15: Y0 the fixed jaw (R), Z0 the stacks' top (U), set from the miked
+- pd-platen-guide-15-height: Y0 the fixed jaw (R), Z0 the stacks' top (U), set from the miked
   height.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -69,24 +69,24 @@ TAP_COUNT = 9
 # are grouped in tuples is one section per group (a FreeCAD Job), joined at
 # M6 tool changes. A literal: dodo.py reads it with ast.literal_eval.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("PG01_underside", ("underside",)),
-    ("PG02_top", ("top_skim",)),
-    ("PG03_front", ("front_face",)),
-    ("PG04_depth", ("rear_face",)),
-    ("PG05_ends_drill", (("ends",), ("tap_spot",), ("tap_drill",))),
-    ("PG06_tap_1", ("tap_1",)),
-    ("PG07_tap_2", ("tap_2",)),
-    ("PG08_tap_3", ("tap_3",)),
-    ("PG09_tap_4", ("tap_4",)),
-    ("PG10_tap_5", ("tap_5",)),
-    ("PG11_tap_6", ("tap_6",)),
-    ("PG12_tap_7", ("tap_7",)),
-    ("PG13_tap_8", ("tap_8",)),
-    ("PG14_tap_9", ("tap_9",)),
-    ("PG15_height", ("top_face",)),
+    ("pd-platen-guide-01-underside", ("underside",)),
+    ("pd-platen-guide-02-top", ("top_skim",)),
+    ("pd-platen-guide-03-front", ("front_face",)),
+    ("pd-platen-guide-04-depth", ("rear_face",)),
+    ("pd-platen-guide-05-ends-drill", (("ends",), ("tap_spot",), ("tap_drill",))),
+    ("pd-platen-guide-06-tap-1", ("tap_1",)),
+    ("pd-platen-guide-07-tap-2", ("tap_2",)),
+    ("pd-platen-guide-08-tap-3", ("tap_3",)),
+    ("pd-platen-guide-09-tap-4", ("tap_4",)),
+    ("pd-platen-guide-10-tap-5", ("tap_5",)),
+    ("pd-platen-guide-11-tap-6", ("tap_6",)),
+    ("pd-platen-guide-12-tap-7", ("tap_7",)),
+    ("pd-platen-guide-13-tap-8", ("tap_8",)),
+    ("pd-platen-guide-14-tap-9", ("tap_9",)),
+    ("pd-platen-guide-15-height", ("top_face",)),
 )
-# The nine tap stops, PG06-PG14, one per tap in X order.
-TAP_PROGRAMS = tuple(program for program in PROGRAMS if "_tap_" in program[0])
+# The nine tap stops, pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9, one per tap in X order.
+TAP_PROGRAMS = tuple(program for program in PROGRAMS if "-tap-" in program[0])
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
@@ -483,10 +483,10 @@ def context(
         p["front_skim_mm"],
         p["left_end_skim_mm"],
     )
-    # U to the raw top (the bar less the underside skim), faced in PG02 to
-    # the rough height across the jaws in PG03-PG05 (machined faces at both
-    # jaws, and the one stack in PG05 at a known distance from U), then to
-    # the height in PG15; F to the raw rear: the bar less its skim.
+    # U to the raw top (the bar less the underside skim), faced in pd-platen-guide-02-top to
+    # the rough height across the jaws in pd-platen-guide-03-front to pd-platen-guide-05-ends-drill (machined faces at both
+    # jaws, and the one stack in pd-platen-guide-05-ends-drill at a known distance from U), then to
+    # the height in pd-platen-guide-15-height; F to the raw rear: the bar less its skim.
     raw_min, raw_max = y_min - under_skim, y_max - under_skim
     rough = p["rough_height_mm"]
     depth_top = z_max - front_skim
@@ -606,7 +606,7 @@ def context(
     tip = -(p["drill_past_mm"] + _point(d43))
     _agree(plan, "drill_tip_height_mm", tip)
 
-    # Vise: lying on the stacked risers, centred on the jaws. In PG15 the
+    # Vise: lying on the stacked risers, centred on the jaws. In pd-platen-guide-15-height the
     # finished .29 rail stands least above the jaw tops: its last level must
     # clear them by jaw_clear_min_mm, the band's floor by more than nothing.
     grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
@@ -614,7 +614,7 @@ def context(
     _agree(plan, "height_jaw_clear_mm", height - grip)
     if height - grip < p["jaw_clear_min_mm"] or g["height_band"][0] <= grip:
         raise ValueError(
-            f"PG15's last level stands {height - grip:.3f} over the jaw tops, "
+            f"pd-platen-guide-15-height's last level stands {height - grip:.3f} over the jaw tops, "
             f"under process.jaw_clear_min_mm {p['jaw_clear_min_mm']}"
         )
     jaw_w = p["vise_jaw_width_mm"]
@@ -690,12 +690,12 @@ def context(
         x, y, _z = _to(frames["depth"], [tap["x"], tap["y"], 0.0])
         holes.append([_r(x), _r(y)])
     if not all(0 < x < length and -rough < y < 0 for x, y in holes):
-        raise ValueError(f"holes {holes} are not on the rail in the PG05 frame")
+        raise ValueError(f"holes {holes} are not on the rail in the pd-platen-guide-05-ends-drill frame")
     # The one stack under the rough top's edge, against the moving jaw:
     # every hole and the tap through it (its basic major diameter, #N: .060
     # + .013 N in), at the top of its height band, exits clear of it. At the
     # finished height it would not: no stack under either edge clears the
-    # exits, so the holes come before PG15.
+    # exits, so the holes come before pd-platen-guide-15-height.
     major = max(
         (0.060 + 0.013 * int(re.match(r"#(\d+)-", tap["thread"]).group(1))) * IN
         for tap in g["taps"]
@@ -713,7 +713,7 @@ def context(
     )
     if finished_clear >= t:
         raise ValueError(
-            "a stack under the finished rail's edge clears the exits: drill after PG15"
+            "a stack under the finished rail's edge clears the exits: drill after pd-platen-guide-15-height"
         )
 
     em_tool = {
@@ -911,8 +911,8 @@ def context(
 
     # Keep-outs: the jaws beside the gripped span, from the stacks' top to
     # the jaw tops, centred on the finished rail. Where Z0 is a skimmed face
-    # (PG01, PG03) the stacks' top is the thinnest bar's seat below it. In
-    # PG05 the one stack lies under the rough top's edge.
+    # (pd-platen-guide-01-underside, pd-platen-guide-03-front) the stacks' top is the thinnest bar's seat below it. In
+    # pd-platen-guide-05-ends-drill the one stack lies under the rough top's edge.
     mid = length / 2
     span = (mid - jaw_w / 2, mid + jaw_w / 2)
 
@@ -973,11 +973,11 @@ def context(
         ]
 
     single = {
-        "PG01_underside": "underside",
-        "PG02_top": "top_skim",
-        "PG03_front": "front_face",
-        "PG04_depth": "rear_face",
-        "PG15_height": "top_face",
+        "pd-platen-guide-01-underside": "underside",
+        "pd-platen-guide-02-top": "top_skim",
+        "pd-platen-guide-03-front": "front_face",
+        "pd-platen-guide-04-depth": "rear_face",
+        "pd-platen-guide-15-height": "top_face",
     }
     for name, key in single.items():
         top = faces[key][1]
@@ -991,7 +991,7 @@ def context(
             [name, "pauses", {"z_top": top, "count": 0}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key)],
         ]
-    name = "PG05_ends_drill"
+    name = "pd-platen-guide-05-ends-drill"
     expect += [
         [
             name,

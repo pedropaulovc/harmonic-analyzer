@@ -14,7 +14,7 @@ safe and clearance heights and the vise jaws' depth (keep-out shapes only).
 Route (plan text in ``plan.toml``): the front end is faced and the far end
 crowned first; the rod then lies along the vise jaws on one 1 in parallel
 on edge, centred between the jaws, centred along them, gripped on its
-O.D.: LR01 mills both flats in one clamping, so they face the same way. The
+O.D.: dt-pinion-lift-rod-01-flats mills both flats in one clamping, so they face the same way. The
 Ø.064 cross hole is match-drilled at assembly (MHA-DT-00), not here.
 
 Work frame (G54): X0 the apex of the far end's crown (the flats are stationed
@@ -37,10 +37,10 @@ from typing import Any
 
 STEM = "dt_pinion_lift_rod"
 COMMENT = "MHA-DT-17 pinion lift rod"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("LR01_flats", ("flats",)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("dt-pinion-lift-rod-01-flats", ("flats",)),)
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.
-LOAD_FIRST_TOOL = ("LR01_flats",)
+LOAD_FIRST_TOOL = ("dt-pinion-lift-rod-01-flats",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-eighth",)

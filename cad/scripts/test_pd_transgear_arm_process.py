@@ -98,7 +98,7 @@ def test_context_numbers_the_mill_tools_and_puts_the_holes_on_the_model(ctx) -> 
     spotted = next(
         kwargs["centres"]
         for program, check, kwargs in ctx["expect"]
-        if program == "AR01_holes@0" and check == "holes"
+        if program == "pd-transgear-arm-01-holes@0" and check == "holes"
     )
     pivot_x = PLAN["parameters"]["pivot_from_end_mm"]
     assert spotted == [[pivot_x, -12.7], [round(pivot_x + pin, 3), -12.7]]
@@ -145,7 +145,7 @@ def test_the_outline_clears_the_screw_heads_and_reaches_every_blank_corner(ctx) 
     keep = next(
         kwargs
         for program, check, kwargs in ctx["expect"]
-        if program == "AR05_outline" and check == "keep_out"
+        if program == "pd-transgear-arm-05-outline" and check == "keep_out"
     )
     assert [c["name"] for c in keep["circles"]] == [
         "pivot screw head",
@@ -154,7 +154,7 @@ def test_the_outline_clears_the_screw_heads_and_reaches_every_blank_corner(ctx) 
     outline = next(
         kwargs
         for program, check, kwargs in ctx["expect"]
-        if program == "AR05_outline" and check == "outline"
+        if program == "pd-transgear-arm-05-outline" and check == "outline"
     )
     rough, finish = outline["passes"]
     assert finish["offset"] == pytest.approx(3.175) and finish["levels"] == [-0.254]
@@ -285,7 +285,7 @@ def test_a_tap_stop_that_holds_instead_of_ending_is_caught(ctx, tmp_path) -> Non
 
 
 def test_the_lathe_setup_has_no_program(ctx) -> None:
-    assert all(not name.startswith("AR06") for name, _ops in RECIPE.PROGRAMS)
+    assert all(not name.startswith("pd-transgear-arm-06-") for name, _ops in RECIPE.PROGRAMS)
     lathe = next(s for s in PLAN["setups"] if s["machine_kind"] == "lathe")
     assert lathe["title"].startswith("Latch-pin hole")
     assert math.isclose(PLAN["parameters"]["arm_length_mm"], 141.4)

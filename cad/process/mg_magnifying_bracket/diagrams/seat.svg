@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3: upright on the vise bed, a sawn end up; MB02 faces the seat, spots and drills the two #37 holes down through the foot. Left: 2 px/mm looking along the jaws from the right end; right: the seat from above, 3 px/mm. -->
+  <!-- Setup 3: upright on the vise bed, a sawn end up; mg-magnifying-bracket-02-seat faces the seat, spots and drills the two #37 holes down through the foot. Left: 2 px/mm looking along the jaws from the right end; right: the seat from above, 3 px/mm. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 3 (MB02_seat): the seat, then the two #37 holes down from it</text>
+  <text class="title" x="20" y="20">Setup 3 (mg-magnifying-bracket-02-seat): the seat, then the two #37 holes down from it</text>
   <rect class="fixture-vise" x="40" y="385" width="200" height="12"/>
   <rect class="clamp" x="77" y="295.1" width="60" height="89.9"/>
   <rect class="clamp" x="162.4" y="295.1" width="60" height="89.9"/>
@@ -14,7 +14,7 @@
   <line class="hidden" x1="137" y1="150.5" x2="162.4" y2="150.5"/>
   <!-- The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 25.4 px at
        2 px/mm), half_mill_projection_mm 28.45 (57 px) out of the collet, on
-       MB02's seat skim (one level, Z0) on its pass at Y -6.977 (cutter
+       mg-magnifying-bracket-02-seat's seat skim (one level, Z0) on its pass at Y -6.977 (cutter
        centre), the pass least past the blank's sides. Square end drawn as
        the near half of the end face, 12 % deep. The collet is not drawn (its
        size is not on record). The #37 holes: their own op's picture. -->

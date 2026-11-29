@@ -96,7 +96,7 @@ def test_the_plan_is_an_enrolled_joined_hub_traveler_and_cam_stem() -> None:
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {"em-half": 1, "drill-f": 2, "spot": 3, "drill-47": 4}
-    assert RECIPE.LOAD_FIRST_TOOL == ("RA01_first_end", "RA02_second_end_holes")
+    assert RECIPE.LOAD_FIRST_TOOL == ("ch-rocker-arm-01-first-end", "ch-rocker-arm-02-second-end-holes")
 
 
 def test_the_members_are_the_hub_and_strap_travelers_products() -> None:
@@ -183,7 +183,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
-    assert set(times) == {"RA01_first_end", "RA02_second_end_holes"}
+    assert set(times) == {"ch-rocker-arm-01-first-end", "ch-rocker-arm-02-second-end-holes"}
 
 
 @pytest.mark.parametrize(

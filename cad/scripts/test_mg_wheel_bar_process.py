@@ -107,9 +107,9 @@ def test_context_numbers_the_tools_and_drills_every_hole_from_the_milled_left_en
         ]
 
     # X from the milled left end, Y down from T at the fixed jaw.
-    assert centres("WB03_left@2") == model("axle_bore")
-    assert centres("WB03_left@3") == model("hanger_hole")
-    assert centres("WB04_right@2") == model("clamp_hole_1", "clamp_hole_2")
+    assert centres("mg-wheel-bar-03-left@2") == model("axle_bore")
+    assert centres("mg-wheel-bar-03-left@3") == model("hanger_hole")
+    assert centres("mg-wheel-bar-04-right@2") == model("clamp_hole_1", "clamp_hole_2")
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:

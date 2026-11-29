@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 4: the stick on its tape from above, two stretches at 10 px/mm (left X-150..-124, right X-22..0), ticks and numerals as MS03 and MS04 cut them; lower right: the groove in section at 200 px/mm; upper right: T2 from the side at 6 px/mm. +X right, +Y up (rear). T2, the ESAO 30° V engraving bit (shop tools.engravers-esao-30-0-1, 32.45 long), is drawn at MS03's first tick, the 0 tick, at its full depth: from above its 1/8 in shank Ø3.175 (shank_mm) = 31.75 px; in the section its 30° V (included_angle_deg) and 0.1 mm flat tip (engraver_tip_mm; 20 px) at the tick's depth, .030 (tick_depth_mm; 152.4 px), the face .020 wide (tick_width_mm; 101.7 px), broken off above the face; from the side, 15.24 mm out of the 1/8 collet (engraver_projection_mm; 91.4 px), the shank 19.05 px wide, its V 5.74 mm long (the 3.175 shank less the 0.1 tip, over 2 tan 15°; 34.4 px), the collet broken off above. Hand-drawn; styles: prechips.palette. -->
+<!-- Setup 4: the stick on its tape from above, two stretches at 10 px/mm (left X-150..-124, right X-22..0), ticks and numerals as ms-stick-03-graduations and ms-stick-04-numerals cut them; lower right: the groove in section at 200 px/mm; upper right: T2 from the side at 6 px/mm. +X right, +Y up (rear). T2, the ESAO 30° V engraving bit (shop tools.engravers-esao-30-0-1, 32.45 long), is drawn at ms-stick-03-graduations's first tick, the 0 tick, at its full depth: from above its 1/8 in shank Ø3.175 (shank_mm) = 31.75 px; in the section its 30° V (included_angle_deg) and 0.1 mm flat tip (engraver_tip_mm; 20 px) at the tick's depth, .030 (tick_depth_mm; 152.4 px), the face .020 wide (tick_width_mm; 101.7 px), broken off above the face; from the side, 15.24 mm out of the 1/8 collet (engraver_projection_mm; 91.4 px), the shank 19.05 px wide, its V 5.74 mm long (the 3.175 shank less the 0.1 tip, over 2 tan 15°; 34.4 px), the collet broken off above. Hand-drawn; styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 450" width="820" height="450" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 4: graduations MS03 and numerals MS04 (from above; two stretches of the stick)</text>
+  <text class="title" x="12" y="20">Setup 4: graduations ms-stick-03-graduations and numerals ms-stick-04-numerals (from above; two stretches of the stick)</text>
   <!-- Fixture bar top under the stick: Y-12.7..0 is 127 px; the stick Y-8.763..-0.762. -->
   <rect class="fixture-plate" x="20" y="102" width="700" height="127"/>
   <rect class="part-kept" x="40" y="110" width="260" height="80"/>
@@ -60,7 +60,7 @@
   <text class="label" x="30" y="330">every tick starts off the RULED EDGE</text>
   <!-- T2 on the 0 tick, half way along it. -->
   <circle class="cutter" cx="85.7" cy="175" r="15.9"/>
-  <text class="label-halo" x="106" y="220">T2 on the 0 tick (MS03's first)</text>
+  <text class="label-halo" x="106" y="220">T2 on the 0 tick (ms-stick-03-graduations's first)</text>
   <!-- Upper right: T2 from the side, 6 px/mm. Collet face at y 92; the shank x 760.5..779.5 down to y 149; its V to the tip at y 183.4 (0.6 px wide). -->
   <path class="cutter" d="M752 92 L752 76 L758 72 L764 78 L770 72 L776 78 L782 72 L788 76 L788 92 Z"/>
   <path class="cutter" d="M760.5 92 L760.5 149 L769.7 183.4 L770.3 183.4 L779.5 149 L779.5 92 Z"/>

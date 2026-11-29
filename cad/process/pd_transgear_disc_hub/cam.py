@@ -18,16 +18,16 @@ the vise jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the hub is turned, faced and its bore
 reamed on the lathe (no NC). Setup 3 stands it upright, the flange's front
-face on two stacked parallels, the body hanging between them: CM01 spots and
+face on two stacked parallels, the body hanging between them: pd-transgear-disc-hub-01-flange-holes spots and
 drills the three #51 holes through the flange. Setup 4 lays it across the
 vise, gripped end to end, the body on a parallel against the fixed jaw:
-CM02 plunges a flat with the 1/16 end mill where the chord hole meets the
+pd-transgear-disc-hub-02-pin-hole plunges a flat with the 1/16 end mill where the chord hole meets the
 sloping O.D., drills the #56 knockout through and the #53 to the stop;
-CM03 reams .0615 to the stop.
+pd-transgear-disc-hub-03-pin-ream reams .0615 to the stop.
 
-Work frames (G54): CM01 X0 Y0 the bore's axis, Z0 the flange's rear face,
+Work frames (G54): pd-transgear-disc-hub-01-flange-holes X0 Y0 the bore's axis, Z0 the flange's rear face,
 +Z up the spigot, the holes at 0°, 120° and 240° from +X (X along the
-jaws). CM02/CM03 X0 the hub's axis (+X the chord's side), Y0 the hub front
+jaws). pd-transgear-disc-hub-02-pin-hole/pd-transgear-disc-hub-03-pin-ream X0 the hub's axis (+X the chord's side), Y0 the hub front
 face on the fixed jaw (the hub toward -Y), Z0 the hub's axis, +Z the chord
 hole's entry side.
 
@@ -46,9 +46,9 @@ COMMENT = "MHA-PD-17 transgear disc hub"
 # Programs in order, each listing its operation keys, one section per
 # group (a FreeCAD Job), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CM01_flange_holes", (("flange_spot",), ("flange_drill",))),
-    ("CM02_pin_hole", (("pin_flat",), ("pin_knockout",), ("pin_pilot",))),
-    ("CM03_pin_ream", (("pin_ream",),)),
+    ("pd-transgear-disc-hub-01-flange-holes", (("flange_spot",), ("flange_drill",))),
+    ("pd-transgear-disc-hub-02-pin-hole", (("pin_flat",), ("pin_knockout",), ("pin_pilot",))),
+    ("pd-transgear-disc-hub-03-pin-ream", (("pin_ream",),)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -85,8 +85,8 @@ PECK_REENTRY_MM = 0.5
 # parallels' length (6 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
-# The hub body's least radial air to each stack's inner face (CM01), and
-# the knockout's point's least height over the parallel (CM02).
+# The hub body's least radial air to each stack's inner face (pd-transgear-disc-hub-01-flange-holes), and
+# the knockout's point's least height over the parallel (pd-transgear-disc-hub-02-pin-hole).
 AIR_MIN_MM = 0.2
 # Setup 1 (lathe): the blade's chuck-side face at least this far from the
 # jaw fronts when it parts the hub off.
@@ -438,7 +438,7 @@ def context(
             "stock": stock,
         }
 
-    # --- CM01: upright on the stacks, Z0 the flange's rear face. ---------
+    # --- pd-transgear-disc-hub-01-flange-holes: upright on the stacks, Z0 the flange's rear face. ---------
     flange_r = g["flange_dia"] / 2
     thickness = p["parallel_thickness_mm"]
     _agree(plan, "flange_parallel_gap_mm", g["flange_dia"] - 2 * thickness)
@@ -559,7 +559,7 @@ def context(
         },
     ]
 
-    # --- CM02/CM03: lying, gripped end to end; Z0 the axis. -------------
+    # --- pd-transgear-disc-hub-02-pin-hole/pd-transgear-disc-hub-03-pin-ream: lying, gripped end to end; Z0 the axis. -------------
     body_r = g["body_dia"] / 2
     r_max = g["body_band"][1] / 2
     r_min = g["body_band"][0] / 2
@@ -602,7 +602,7 @@ def context(
         raise ValueError("the #56's point reaches the parallel")
     stop = -g["stop_nominal"]
     # The #53's full diameter ends at the nominal stop on purpose: its 118°
-    # cone below is the pin's firm seat. A corrective CM03 rerun (the stop
+    # cone below is the pin's firm seat. A corrective pd-transgear-disc-hub-03-pin-ream rerun (the stop
     # short by the reamer's bevel, at most .010) is deliberately allowed to
     # end-cut into that cone in free-machining C360, rather than drilling the
     # #53 deeper and losing the seat; ops 350-360 take it in one rerun by the
@@ -766,7 +766,7 @@ def context(
     expect: list[list[Any]] = []
     for name, tools, cuts, top, z_min, pauses_top in (
         (
-            "CM01_flange_holes",
+            "pd-transgear-disc-hub-01-flange-holes",
             ("spot", "drill-51"),
             ("flange spot", "flange drill"),
             flange_jaw_top,
@@ -774,7 +774,7 @@ def context(
             flange_clear - CLEAR_MM,
         ),
         (
-            "CM02_pin_hole",
+            "pd-transgear-disc-hub-02-pin-hole",
             ("endmill", "drill-56", "drill-53"),
             ("pin flat", "pin knockout", "pin pilot"),
             flange_r,
@@ -782,7 +782,7 @@ def context(
             pin_clear - CLEAR_MM,
         ),
         (
-            "CM03_pin_ream",
+            "pd-transgear-disc-hub-03-pin-ream",
             ("reamer-0615",),
             ("pin ream",),
             flange_r,
@@ -806,7 +806,7 @@ def context(
         ]
     sections = (
         (
-            "CM01_flange_holes@0",
+            "pd-transgear-disc-hub-01-flange-holes@0",
             hole_xy,
             0.0,
             -spot,
@@ -815,7 +815,7 @@ def context(
             cm01_circles,
         ),
         (
-            "CM01_flange_holes@1",
+            "pd-transgear-disc-hub-01-flange-holes@1",
             hole_xy,
             0.0,
             flange_tip,
@@ -823,10 +823,10 @@ def context(
             cm01_boxes,
             cm01_circles,
         ),
-        ("CM02_pin_hole@0", [xy], em_top, flat, dem, cm02_boxes, ()),
-        ("CM02_pin_hole@1", [xy], flat, knockout_tip, d56, cm02_boxes, ()),
-        ("CM02_pin_hole@2", [xy], pilot_top, pilot_tip, d53, cm02_boxes, ()),
-        ("CM03_pin_ream@0", [xy], ream_top, stop, r615, cm02_boxes, ()),
+        ("pd-transgear-disc-hub-02-pin-hole@0", [xy], em_top, flat, dem, cm02_boxes, ()),
+        ("pd-transgear-disc-hub-02-pin-hole@1", [xy], flat, knockout_tip, d56, cm02_boxes, ()),
+        ("pd-transgear-disc-hub-02-pin-hole@2", [xy], pilot_top, pilot_tip, d53, cm02_boxes, ()),
+        ("pd-transgear-disc-hub-03-pin-ream@0", [xy], ream_top, stop, r615, cm02_boxes, ()),
     )
     for program, centres, top, bottom, dia, boxes, circles in sections:
         expect += [
@@ -835,7 +835,7 @@ def context(
                 centres, top, bottom, dia / 2, boxes, circles
             )
         ]
-    expect.append(["CM03_pin_ream@0", "feed_out", {"z_top": _r(ream_top)}])
+    expect.append(["pd-transgear-disc-hub-03-pin-ream@0", "feed_out", {"z_top": _r(ream_top)}])
 
     return {
         "stem": STEM,

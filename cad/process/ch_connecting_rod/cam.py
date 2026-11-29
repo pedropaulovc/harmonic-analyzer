@@ -21,34 +21,34 @@ ring at the left end. Each face is pocketed
 inside the blank's uncut edges (its frame): the ring's zone full width, the
 ring and the fork standing as islands; along the shank only a band the
 shank's width plus the outline's kerf, the waste beyond it staying whole.
-Side 2 (the fork's far face) up: CR01 skims the fork's far face and roughs
-side 2 to .020 over its floors. Side 1 (the datum face, as bought) up: CR02
-roughs side 1; the blanks are released and reseated; CR03 finishes side 1.
-Side 2 up again: CR04a trims the blank's right end to the fork's crown on
-the measured deep setting; CR04 finishes side 2 and clears the waste beside
-the fork's end through; CR05 bores
-the ring by interpolation; CR06 saws the fork slot with the slitting saw
-running horizontally; CR07 spots, drills and reams the pin hole; CR08 cuts
+Side 2 (the fork's far face) up: ch-connecting-rod-01-rough-2 skims the fork's far face and roughs
+side 2 to .020 over its floors. Side 1 (the datum face, as bought) up: ch-connecting-rod-02-rough-1
+roughs side 1; the blanks are released and reseated; ch-connecting-rod-03-finish-1 finishes side 1.
+Side 2 up again: ch-connecting-rod-04-end-trim trims the blank's right end to the fork's crown on
+the measured deep setting; ch-connecting-rod-05-finish-2 finishes side 2 and clears the waste beside
+the fork's end through; ch-connecting-rod-06-bore bores
+the ring by interpolation; ch-connecting-rod-07-slot saws the fork slot with the slitting saw
+running horizontally; ch-connecting-rod-08-pin spots, drills and reams the pin hole; ch-connecting-rod-09-outline cuts
 the outline on seven tabs with the 1/8 in end mill, whose radius is the
 shank's four corners' R.065 (.060-.070; owner ruling 2026-11-23, tool audit
-Q9: no 5/64 cutter). A switch to a plate fixture replaces CR08 and its setup
+Q9: no 5/64 cutter). A switch to a plate fixture replaces ch-connecting-rod-09-outline and its setup
 only.
 
 Work frames (G54): X0 the blanks' left ends (flush), Y0 the fixed jaw, blank
 k's centre line at Y −(k + ½) × the pitch, the ring's centre
-``ring_from_end_mm`` from the left end. Side 2 up (CR01, CR04a-CR08): Z0 the
+``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-09-outline): Z0 the
 support plate's top, which is the datum face (model y → X, model −x → Y,
-model z → Z). Side 1 up (CR02, CR03): Z0 the datum face, on top (model y →
+model z → Z). Side 1 up (ch-connecting-rod-02-rough-1, ch-connecting-rod-03-finish-1): Z0 the datum face, on top (model y →
 X, model x → Y, model −z → Z), the pair turned over as one stack and Y0
 shifted by the load's measured width off the nominal, so the programs stay
 on the nominal centres.
 
 Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
 cutting feed, plunges into metal at the plan's slow feed, real G0 above the
-stock. The slitting saw has no tool-setter length: CR06 loads no tool, its
+stock. The slitting saw has no tool-setter length: ch-connecting-rod-07-slot loads no tool, its
 Z0 is touched off from the saw's lower face. It runs on the owned R8 stepped
 saw arbor (the body's shoulder above it, the cap and its screw below it),
-driven by the clamp's friction alone: CR06's first pass is half a step,
+driven by the clamp's friction alone: ch-connecting-rod-07-slot's first pass is half a step,
 then an M0 stop with the spindle off for a look at the saw's witness lines,
 and one step's handbook torque is held under the clamp's friction torque.
 """
@@ -66,20 +66,20 @@ COMMENT = "MHA-CH-03 connecting rod, two per load"
 # section: the saw's witness-line stop), joined at M6 tool changes and M0
 # stops.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("CR01_rough_2", (("rough_2",), ("band_rough_2",))),
-    ("CR02_rough_1", (("rough_1",), ("band_rough_1",))),
-    ("CR03_finish_1", (("finish_1",), ("band_1",))),
-    ("CR04a_end_trim", ("end_trim",)),
-    ("CR04_finish_2", (("finish_2",), ("band_2",))),
-    ("CR05_bore", ("bore",)),
-    ("CR06_slot", (("slot_light",), ("slot_line",), ("slot",))),
-    ("CR07_pin", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
-    ("CR08_outline", ("outline",)),
+    ("ch-connecting-rod-01-rough-2", (("rough_2",), ("band_rough_2",))),
+    ("ch-connecting-rod-02-rough-1", (("rough_1",), ("band_rough_1",))),
+    ("ch-connecting-rod-03-finish-1", (("finish_1",), ("band_1",))),
+    ("ch-connecting-rod-04-end-trim", ("end_trim",)),
+    ("ch-connecting-rod-05-finish-2", (("finish_2",), ("band_2",))),
+    ("ch-connecting-rod-06-bore", ("bore",)),
+    ("ch-connecting-rod-07-slot", (("slot_light",), ("slot_line",), ("slot",))),
+    ("ch-connecting-rod-08-pin", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
+    ("ch-connecting-rod-09-outline", ("outline",)),
 )
 # The end mill and drill-chuck programs load their own first tool (M6, the
 # tool setter); the saw program runs on the saw already on its arbor and
 # touched off, which the tool setter cannot measure.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "CR06_slot")
+LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-connecting-rod-07-slot")
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = (
@@ -117,7 +117,7 @@ OUTLINE_TOL_MM = 0.05
 # The 1/8 in outline and the 1/2 in fork contour overlap this far along the
 # fork's sides past the slot's floor.
 FORK_OVERLAP_MM = 1.0
-# CR06's first pass takes this share of a step, then stops (M0, spindle off)
+# ch-connecting-rod-07-slot's first pass takes this share of a step, then stops (M0, spindle off)
 # for the witness lines: a light proof of the friction drive.
 LIGHT_PASS_SHARE = 0.5
 # A saw pass may take this share of the friction drive's torque at most: the
@@ -530,7 +530,7 @@ def context(
     # the shortest blank's right end by its margin (the tape's reading and
     # the saw cut's squareness: a short blank would leave a flat on the
     # crown, and the slot's depth and the boss's length are taken from it;
-    # CR04 trims the end to the crown).
+    # ch-connecting-rod-05-finish-2 trims the end to the crown).
     _agree(plan, "blank_length_min_mm", p["blank_length_in"] * IN)
     _agree(plan, "blank_length_max_mm", p["blank_length_max_in"] * IN)
     _agree(plan, "blank_pitch_mm", p["blank_width_in"] * IN)
@@ -731,7 +731,7 @@ def context(
     n_steps = math.ceil(g["slot_depth"] / p["slot_step_max_mm"] - 1e-9)
     slot_steps = [g["slot_depth"] * (k + 1) / n_steps for k in range(n_steps)]
     _agree(plan, "slot_step_mm", slot_steps[0])
-    # CR06's first pass, at the near wall's level: a share of a step.
+    # ch-connecting-rod-07-slot's first pass, at the near wall's level: a share of a step.
     slot_light = LIGHT_PASS_SHARE * slot_steps[0]
     _agree(plan, "slot_light_mm", slot_light, RUNOUT_TOL_MM)
     saw_rpm, saw_feed = _setting(plan, shop, "fork slot")
@@ -787,18 +787,18 @@ def context(
     stand = p["saw_screw_head_stand_max_mm"]
     below = cap_t + stand
     _agree(plan, "saw_below_max_mm", below)
-    # CR06 moves between passes with the stack's lowest point CLEAR_MM over
+    # ch-connecting-rod-07-slot moves between passes with the stack's lowest point CLEAR_MM over
     # the stock top.
     saw_clear = t_max + CLEAR_MM + below
     _agree(plan, "saw_clear_z_mm", saw_clear)
-    # CR06's air proof raises Z0 by AIR_PROOF_RAISE_MM, lifting the whole
+    # ch-connecting-rod-07-slot's air proof raises Z0 by AIR_PROOF_RAISE_MM, lifting the whole
     # stack CLEAR_MM over the stock top at the lower level: the stand's bound
     # is the largest that proof tolerates, to STAND_STEP_MM.
     stand_limit = AIR_PROOF_RAISE_MM + saw_zs[0] - cap_t - t_max - CLEAR_MM
     if stand > stand_limit + 1e-6:
         raise ValueError(
             "process.saw_screw_head_stand_max_mm leaves the arbor's stack under "
-            "the stock top in CR06's air proof"
+            "the stock top in ch-connecting-rod-07-slot's air proof"
         )
     if stand <= stand_limit - STAND_STEP_MM:
         raise ValueError(
@@ -910,7 +910,7 @@ def context(
     _agree(plan, "saw_touch_y_mm", touch[1])
     # The saw's and T3's Z0 on the fork's F face, over the .002 leaf.
     _agree(plan, "fork_touch_z_mm", fork_t + LEAF_MM)
-    # CR05 leaves T1 parked over that station, its tip CLEAR_MM over the
+    # ch-connecting-rod-06-bore leaves T1 parked over that station, its tip CLEAR_MM over the
     # stock top, and higher by as much as the arbor mounted in its place (its
     # lowest point no more than saw_arbor_length_mm from the nose; T1's tip
     # its collet and its set projection out) hangs lower than T1: the saw
@@ -1232,8 +1232,8 @@ def context(
     finish1, band1_levels, band1 = side_pockets(side1, 0.0, False)
     finish2, band2_levels, band2 = side_pockets(side2, t_max, False)
 
-    # The end trim, its own program (CR04a_end_trim, the measured deep
-    # setting), run before CR04_finish_2: the end zone's arcs below come down
+    # The end trim, its own program (ch-connecting-rod-04-end-trim, the measured deep
+    # setting), run before ch-connecting-rod-05-finish-2: the end zone's arcs below come down
     # at the cutting feed on the crown's apex, beside the stock only once the
     # end is trimmed. Passes from the longest blank's end in to the crown,
     # each the plan's even step wide and the full depth to
@@ -1867,9 +1867,9 @@ def context(
     crowns = [(rx + g["crown"], yc) for yc in centres]
     rings = [(rx, yc) for yc in centres]
     for name, side, rough, jaw_boxes, top, check_top in (
-        ("CR01_rough_2", side2, True, jaws2, side2["top"], t_max),
-        ("CR02_rough_1", side1, True, jaws1, 0.0, 0.0),
-        ("CR03_finish_1", side1, False, jaws1, 0.0, 0.0),
+        ("ch-connecting-rod-01-rough-2", side2, True, jaws2, side2["top"], t_max),
+        ("ch-connecting-rod-02-rough-1", side1, True, jaws1, 0.0, 0.0),
+        ("ch-connecting-rod-03-finish-1", side1, False, jaws1, 0.0, 0.0),
     ):
         floor = side["floor_rough"] if rough else side["floor"]
         expect += common(
@@ -1961,7 +1961,7 @@ def context(
                     },
                 ]
             )
-            if name == "CR01_rough_2":
+            if name == "ch-connecting-rod-01-rough-2":
                 fork_pts = []
                 for yc in centres:
                     for x in (fb + 2.0, rx + g["crown"]):
@@ -1976,11 +1976,11 @@ def context(
                     ]
                 )
     boxes, circles = islands(side2)
-    # CR04a: every pass at full depth on the measured deep setting, from the
+    # ch-connecting-rod-04-end-trim: every pass at full depth on the measured deep setting, from the
     # longest blank's end in to the crown along +Y (conventional), each pass
     # taking no more than the plan's step and stepping down no more than the
     # declared depth, clear of the jaws, the frames and the fork.
-    name = "CR04a_end_trim"
+    name = "ch-connecting-rod-04-end-trim"
     expect += common(name, t_max, [tn["em-half"]], [trim_rpm], -trim_run_past)
     trim_pts = [
         [_r(crown_x + 0.3), _r(y)]
@@ -2015,7 +2015,7 @@ def context(
         ],
     ]
 
-    name = "CR04_finish_2"
+    name = "ch-connecting-rod-05-finish-2"
     expect += common(
         name,
         t_max,
@@ -2065,7 +2065,7 @@ def context(
             "keep_out",
             {"radius": r8, "boxes": jaws2 + frames_of(t_max), "circles": circles},
         ],
-        # As CR01-CR03's corners and ring.
+        # As ch-connecting-rod-01-rough-2 to ch-connecting-rod-03-finish-1's corners and ring.
         [
             f"{name}@0",
             "arcs",
@@ -2105,7 +2105,7 @@ def context(
         ),
     ]
 
-    name = "CR05_bore"
+    name = "ch-connecting-rod-06-bore"
     expect += common(name, t_max, [tn["em-half"]], [bore_rpm], bore_levels[-1])
     bore_elements = []
     for k, yc in enumerate(centres):
@@ -2192,7 +2192,7 @@ def context(
             out.append(moved)
         return out
 
-    name = "CR06_slot"
+    name = "ch-connecting-rod-07-slot"
     expect += [
         [name, "tool_changes", {"z_top": t_max, "tools": [], "loads_first": False}],
         [name, "spindle", {"rpm": [[saw_rpm]]}],
@@ -2258,7 +2258,7 @@ def context(
                 ]
             )
 
-    name = "CR07_pin"
+    name = "ch-connecting-rod-08-pin"
     expect += common(
         name,
         t_max,
@@ -2286,7 +2286,7 @@ def context(
         ]
     expect.append([f"{name}@2", "feed_out", {"z_top": fork_t}])
 
-    name = "CR08_outline"
+    name = "ch-connecting-rod-09-outline"
     expect += common(
         name,
         t_max,

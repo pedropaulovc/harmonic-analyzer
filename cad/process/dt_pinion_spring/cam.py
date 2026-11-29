@@ -18,7 +18,7 @@ drill's 118° point, the safe and clearance heights and the vise jaws' depth
 Route (``plan.toml``): a .60 x 2.50 in piece hacksawed off the 17-7 PH roll
 is bonded on blue tape and CA glue to the spoil plate on 1 in parallels
 across the vise jaws, and a 1 in length of the 1/2 x 3/4 in 6061 bar is
-bonded over it on its 1/2 in face, the same way. PS01 pecks the #30 through
+bonded over it on its 1/2 in face, the same way. dt-pinion-spring-01-hole pecks the #30 through
 the cover, the strip and both tape stacks into the plate, so the drill meets
 the .015 strip backed on both faces (no breakthrough grab, no lobing). The
 outline is then filed from the hole at the bench, and the two bends formed
@@ -47,9 +47,9 @@ from typing import Any
 
 STEM = "dt_pinion_spring"
 COMMENT = "MHA-DT-24 pinion return leaf spring"
-PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("PS01_hole", (("hole_drill",),)),)
+PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("dt-pinion-spring-01-hole", (("hole_drill",),)),)
 # The program loads its own tool (M6, the tool setter).
-LOAD_FIRST_TOOL = ("PS01_hole",)
+LOAD_FIRST_TOOL = ("dt-pinion-spring-01-hole",)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("drill-30",)
@@ -578,7 +578,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # program with the part: it drills a flat strip, and the STEP is the formed,
 # installed spring.
 AS_MACHINED_NOT_COVERED = (
-    "PS01 drills the flat .015 strip piece on the spoil plate; MHA-DT-24's STEP is"
+    "dt-pinion-spring-01-hole drills the flat .015 strip piece on the spoil plate; MHA-DT-24's STEP is"
     " the spring formed and installed (two bends at the bench afterwards), so no"
     " blank-and-moves comparison with it exists"
 )

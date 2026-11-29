@@ -35,7 +35,7 @@
 #
 # Setups: 1 saw the blank, mike the bar; 2 lathe: face the head end (skim
 # the head only if the bar is over .2500); 3 lathe: face the thread end to
-# length; 4 mill: the #54 eye (program PS01_eye); 5 lathe: step-turn the
+# length; 4 mill: the #54 eye (program pn-pen-adjust-screw-01-eye); 5 lathe: step-turn the
 # spigot; 6 bench: die-cut the thread, deburr, check, bag (FINISH: plain).
 #
 # Flagged: no #0-80 class 2A ring gauge and no tailstock die holder are on
@@ -285,7 +285,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the head end to the LEFT, set {{process.head_overhang_mm:in.2dot}} in out past the jaws' left face with the calipers' depth rod, never under .24; the 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the eye nothing but air."
-datum = "Program PS01_eye (cam:pn_pen_adjust_screw). G54: X0 the head end (faced in Op 40), +X along the blank; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the top of the O.D. The file starts with an M6 for the centre drill."
+datum = "Program pn-pen-adjust-screw-01-eye (cam:pn_pen_adjust_screw). G54: X0 the head end (faced in Op 40), +X along the blank; Y0 the blank's axis, +Y toward the fixed jaw; Z0 the top of the O.D. The file starts with an M6 for the centre drill."
 diagram = { file = "diagrams/eye.svg", alt = "To scale: the blank on a 1 x 4 in parallel on edge between the jaws, its head end .25 in out past the jaws' left face; the #54 drill through the eye .16 in from the head end, its point in the air under it; a 1 in offcut on the parallel's right end balances the jaws." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", 3.175], y_span_mm = ["{{cad.stock_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.eye_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_54_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.head_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -306,7 +306,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run PS01_eye: the #1 centre drill (T1, set 2800) spots the eye {{cad.cross_hole_station_in:.3dot}} in from the head end on the axis, to Ø{{process.spot_dia_mm:in.3dot}}; at the M6 stop the #54 drill (T2, at least {{process.drill_54_projection_min_mm:in.2dot}} in out of the chuck) goes in."
+instruction = "Run pn-pen-adjust-screw-01-eye: the #1 centre drill (T1, set 2800) spots the eye {{cad.cross_hole_station_in:.3dot}} in from the head end on the axis, to Ø{{process.spot_dia_mm:in.3dot}}; at the M6 stop the #54 drill (T2, at least {{process.drill_54_projection_min_mm:in.2dot}} in out of the chuck) goes in."
 settings = "pn-centre-drill-c360"
 milling_cuts = [
   { name = "eye spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 71.12, stations_mm = "{{cad.cross_hole_station_mm}}" },

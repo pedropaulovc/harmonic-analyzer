@@ -20,16 +20,16 @@ shapes only).
 Route (plan text in ``plan.toml``): the 1/4 x 1-1/2 in bar's long edges are
 the plate's side edges, as supplied. The sawn blank is bonded face A down on
 a 6061 spoil block held in the vise, its C edge flush with the block's edge
-at the fixed jaw. AP01 faces the rear face to the thickness, spots, drills
-#1 through K and both screw holes, opens K 27/64 and reams it .4385; AP02
-countersinks the screw holes; AP03 clears the end's corners with a half
+at the fixed jaw. pd-transgear-arm-plate-01-holes faces the rear face to the thickness, spots, drills
+#1 through K and both screw holes, opens K 27/64 and reams it .4385; pd-transgear-arm-plate-02-sink
+countersinks the screw holes; pd-transgear-arm-plate-03-outline clears the end's corners with a half
 circle, then mills the end round, the tapers and the top edge with the
 cutter's side, through into the spoil block. K's face-A chamfer is cut by
 hand at the bench after the plate is freed (delegated ruling 2026-11-22,
 owner review #2144): no NC.
 
 Work frame (G54), set in Setup 2:
-- AP01-AP03 (``bond``): X0 Y0 K's axis, the plate's length along -X (the
+- pd-transgear-arm-plate-01-holes to pd-transgear-arm-plate-03-outline (``bond``): X0 Y0 K's axis, the plate's length along -X (the
   end round at +X), +Y toward the fixed jaw (the C edge, model +X); Z0 face
   A (model Z0), the rear face up. Work (X, Y, Z) = (-y, x, z).
 
@@ -53,11 +53,11 @@ COMMENT = "MHA-PD-19 transgear arm plate"
 # M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
-        "AP01_holes",
+        "pd-transgear-arm-plate-01-holes",
         (("face",), ("spots",), ("screw_drill",), ("press_drill",), ("press_ream",)),
     ),
-    ("AP02_sink", (("screw_sink",),)),
-    ("AP03_outline", (("corner_clear", "outline"),)),
+    ("pd-transgear-arm-plate-02-sink", (("screw_sink",),)),
+    ("pd-transgear-arm-plate-03-outline", (("corner_clear", "outline"),)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -902,7 +902,7 @@ def context(
     clear_box = {"stock": [list(a) for a in blank]}
     expect: list[list[Any]] = [
         [
-            "AP01_holes",
+            "pd-transgear-arm-plate-01-holes",
             "tool_changes",
             {
                 "z_top": raw_top,
@@ -917,7 +917,7 @@ def context(
             },
         ],
         [
-            "AP01_holes",
+            "pd-transgear-arm-plate-01-holes",
             "spindle",
             {
                 "rpm": [
@@ -929,13 +929,13 @@ def context(
                 ]
             },
         ],
-        ["AP01_holes", "pauses", {"z_top": raw_top, "count": 0}],
-        ["AP01_holes", "depth", {"z_min": _r(drill_2764_tip)}],
-        ["AP01_holes@0", "rapids_clear", {"z_top": raw_top}],
-        ["AP01_holes@0", "air_feed", {"z_top": raw_top}],
-        ["AP01_holes@0", "keep_out", {"radius": rc, "boxes": bond_boxes}],
+        ["pd-transgear-arm-plate-01-holes", "pauses", {"z_top": raw_top, "count": 0}],
+        ["pd-transgear-arm-plate-01-holes", "depth", {"z_min": _r(drill_2764_tip)}],
+        ["pd-transgear-arm-plate-01-holes@0", "rapids_clear", {"z_top": raw_top}],
+        ["pd-transgear-arm-plate-01-holes@0", "air_feed", {"z_top": raw_top}],
+        ["pd-transgear-arm-plate-01-holes@0", "keep_out", {"radius": rc, "boxes": bond_boxes}],
         [
-            "AP01_holes@0",
+            "pd-transgear-arm-plate-01-holes@0",
             "face_passes",
             {
                 "z": _r(p["face_rough_z_mm"]),
@@ -947,7 +947,7 @@ def context(
             },
         ],
         [
-            "AP01_holes@0",
+            "pd-transgear-arm-plate-01-holes@0",
             "face_passes",
             {
                 "z": _r(t),
@@ -958,33 +958,33 @@ def context(
                 "overhang": FACE_OVERHANG_MM,
             },
         ],
-        *hole_checks("AP01_holes@1", spots, spot_z, CENTRE_DRILL["body_mm"] / 2),
-        *hole_checks("AP01_holes@2", spots, drill_1_tip, d1 / 2, spots),
-        *hole_checks("AP01_holes@3", [k], drill_2764_tip, d2764 / 2, [k]),
-        *hole_checks("AP01_holes@4", [k], -p["ream_past_mm"], dream / 2, [k]),
-        ["AP01_holes@4", "feed_out", {"z_top": t}],
+        *hole_checks("pd-transgear-arm-plate-01-holes@1", spots, spot_z, CENTRE_DRILL["body_mm"] / 2),
+        *hole_checks("pd-transgear-arm-plate-01-holes@2", spots, drill_1_tip, d1 / 2, spots),
+        *hole_checks("pd-transgear-arm-plate-01-holes@3", [k], drill_2764_tip, d2764 / 2, [k]),
+        *hole_checks("pd-transgear-arm-plate-01-holes@4", [k], -p["ream_past_mm"], dream / 2, [k]),
+        ["pd-transgear-arm-plate-01-holes@4", "feed_out", {"z_top": t}],
         [
-            "AP02_sink",
+            "pd-transgear-arm-plate-02-sink",
             "tool_changes",
             {"z_top": t, "tools": [tn["sink"]], "loads_first": True},
         ],
-        ["AP02_sink", "spindle", {"rpm": [[speeds["screw sink"][0]]]}],
-        ["AP02_sink", "pauses", {"z_top": t, "count": 0}],
-        ["AP02_sink", "depth", {"z_min": _r(sink_tip)}],
-        *hole_checks("AP02_sink@0", screws, sink_tip, dsink / 2, screws),
+        ["pd-transgear-arm-plate-02-sink", "spindle", {"rpm": [[speeds["screw sink"][0]]]}],
+        ["pd-transgear-arm-plate-02-sink", "pauses", {"z_top": t, "count": 0}],
+        ["pd-transgear-arm-plate-02-sink", "depth", {"z_min": _r(sink_tip)}],
+        *hole_checks("pd-transgear-arm-plate-02-sink@0", screws, sink_tip, dsink / 2, screws),
         [
-            "AP03_outline",
+            "pd-transgear-arm-plate-03-outline",
             "tool_changes",
             {"z_top": t, "tools": [tn["em"]], "loads_first": True},
         ],
-        ["AP03_outline", "spindle", {"rpm": [[speeds["outline"][0]]]}],
-        ["AP03_outline", "pauses", {"z_top": t, "count": 0}],
-        ["AP03_outline", "depth", {"z_min": _r(bottom)}],
-        ["AP03_outline@0", "rapids_clear", {"z_top": t}],
-        ["AP03_outline@0", "air_feed", {"z_top": t}],
-        ["AP03_outline@0", "keep_out", {"radius": rc, "boxes": bond_boxes}],
+        ["pd-transgear-arm-plate-03-outline", "spindle", {"rpm": [[speeds["outline"][0]]]}],
+        ["pd-transgear-arm-plate-03-outline", "pauses", {"z_top": t, "count": 0}],
+        ["pd-transgear-arm-plate-03-outline", "depth", {"z_min": _r(bottom)}],
+        ["pd-transgear-arm-plate-03-outline@0", "rapids_clear", {"z_top": t}],
+        ["pd-transgear-arm-plate-03-outline@0", "air_feed", {"z_top": t}],
+        ["pd-transgear-arm-plate-03-outline@0", "keep_out", {"radius": rc, "boxes": bond_boxes}],
         [
-            "AP03_outline@0",
+            "pd-transgear-arm-plate-03-outline@0",
             "outline",
             {
                 "elements": elements,
@@ -996,7 +996,7 @@ def context(
             },
         ],
         [
-            "AP03_outline@0",
+            "pd-transgear-arm-plate-03-outline@0",
             "cleared",
             {
                 "points": [

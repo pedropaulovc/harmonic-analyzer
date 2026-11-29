@@ -21,28 +21,28 @@ Route (plan text in ``plan.toml``): the plate is laid in the 1/4 x 2-1/2 in
 bar at 1.86° so that its east edge is the bar's straight edge E, as
 supplied; every other edge is milled. Setup 2, the sawn blank underside up
 on parallels in the vise, E against the fixed jaw, both ends overhanging:
-PL01 faces both ends to length and drills every hole from the underside
+dt-cone-swing-platform-01-holes faces both ends to length and drills every hole from the underside
 (the pivot B, the hold-down drilled and counterbored, the two post taps'
-and the wedge screw's #7 holes); PL02/PL03 bring the tap guide over each
+and the wedge screw's #7 holes); dt-cone-swing-platform-02-post-far-tap/dt-cone-swing-platform-03-post-near-tap bring the tap guide over each
 post hole. Setup 3, vise off, the 1/2 x 6 in aluminium spoil plate on five
-1-2-3 blocks, step-clamped: PL04 drills its two clearance holes for the
+1-2-3 blocks, step-clamped: dt-cone-swing-platform-04-plate-holes drills its two clearance holes for the
 post screws. Setup 4, the blank top up on the plate, screwed down from
-below through the post taps and trammed on E: PL05 runs the B drill on
+below through the post taps and trammed on E: dt-cone-swing-platform-05-seat-drills runs the B drill on
 into the plate and reams the pivot (the bar flat on the plate takes the
 reamer's thrust), then drills the plate through the hold-down and wedge
-holes; PL06-PL07 bring the tap guide over each; PL08 cuts the outline
+holes; dt-cone-swing-platform-06-holddown-tap to dt-cone-swing-platform-07-wedge-tap bring the tap guide over each; dt-cone-swing-platform-08-outline cuts the outline
 through (the SE corner cleared, roughed level by level, finished), the
-wedge of waste screwed down; PL09 cuts the top relief to its floor (the
+wedge of waste screwed down; dt-cone-swing-platform-09-relief cuts the top relief to its floor (the
 shoulder screw's measured length, or the sheet's .010 REF below the top).
 
 Work frames (G54), each set in its setup (S3 = the plate frame):
-- PL01-PL03: X0 the sawn blank's south end (left), +X north along E; Y0 the
+- dt-cone-swing-platform-01-holes to dt-cone-swing-platform-03-post-near-tap: X0 the sawn blank's south end (left), +X north along E; Y0 the
   fixed jaw's face (edge E), the blank at -Y; Z0 the underside (up).
-- PL04: X0 the spoil plate's left end, Y0 its front edge, the plate at +Y;
+- dt-cone-swing-platform-04-plate-holes: X0 the spoil plate's left end, Y0 its front edge, the plate at +Y;
   Z0 its top.
-- PL05-PL08: X0 Y0 the pivot bore's axis, +X north along E, +Y west (E at
+- dt-cone-swing-platform-05-seat-drills to dt-cone-swing-platform-08-outline: X0 Y0 the pivot bore's axis, +X north along E, +Y west (E at
   the front, -Y); Z0 the spoil plate's top (the plate's underside).
-- PL09: as PL08 but Z0 the relief's floor.
+- dt-cone-swing-platform-09-relief: as dt-cone-swing-platform-08-outline but Z0 the relief's floor.
 
 Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
 cutting feed, real G0 above the stock. The outline runs anticlockwise round
@@ -70,7 +70,7 @@ COMMENT = "MHA-DT-20 cone swing platform"
 # section), joined at M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
-        "PL01_holes",
+        "dt-cone-swing-platform-01-holes",
         (
             ("ends",),
             ("hole_spots",),
@@ -80,17 +80,17 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("post_drills",),
         ),
     ),
-    ("PL02_post_far_tap", ("post_far_tap_stop",)),
-    ("PL03_post_near_tap", ("post_near_tap_stop",)),
-    ("PL04_plate_holes", (("plate_spots",), ("plate_clearance",))),
+    ("dt-cone-swing-platform-02-post-far-tap", ("post_far_tap_stop",)),
+    ("dt-cone-swing-platform-03-post-near-tap", ("post_near_tap_stop",)),
+    ("dt-cone-swing-platform-04-plate-holes", (("plate_spots",), ("plate_clearance",))),
     (
-        "PL05_seat_drills",
+        "dt-cone-swing-platform-05-seat-drills",
         (("pivot_redrill",), ("pivot_ream",), ("holddown_seat",), ("screw_seats",)),
     ),
-    ("PL06_holddown_tap", ("holddown_tap_stop",)),
-    ("PL07_wedge_tap", ("wedge_tap_stop",)),
-    ("PL08_outline", (("outline",),)),
-    ("PL09_relief", (("relief",),)),
+    ("dt-cone-swing-platform-06-holddown-tap", ("holddown_tap_stop",)),
+    ("dt-cone-swing-platform-07-wedge-tap", ("wedge_tap_stop",)),
+    ("dt-cone-swing-platform-08-outline", (("outline",),)),
+    ("dt-cone-swing-platform-09-relief", (("relief",),)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
@@ -1493,7 +1493,7 @@ def context(
     tip2_min = min(tips.values())
     expect: list[list[Any]] = [
         [
-            "PL01_holes",
+            "dt-cone-swing-platform-01-holes",
             "tool_changes",
             {
                 "z_top": jaw_top2,
@@ -1509,7 +1509,7 @@ def context(
             },
         ],
         [
-            "PL01_holes",
+            "dt-cone-swing-platform-01-holes",
             "spindle",
             {
                 "rpm": [
@@ -1522,11 +1522,11 @@ def context(
                 ]
             },
         ],
-        ["PL01_holes", "pauses", {"z_top": jaw_top2, "count": 0}],
-        ["PL01_holes", "depth", {"z_min": _r(min(tip2_min, through2))}],
-        ["PL01_holes@0", "keep_out", {"radius": r1, "boxes": vise2 + faced2}],
+        ["dt-cone-swing-platform-01-holes", "pauses", {"z_top": jaw_top2, "count": 0}],
+        ["dt-cone-swing-platform-01-holes", "depth", {"z_min": _r(min(tip2_min, through2))}],
+        ["dt-cone-swing-platform-01-holes@0", "keep_out", {"radius": r1, "boxes": vise2 + faced2}],
         [
-            "PL01_holes@0",
+            "dt-cone-swing-platform-01-holes@0",
             "cleared",
             {
                 "points": [
@@ -1539,18 +1539,18 @@ def context(
                 "z": _r(through2),
             },
         ],
-        ["PL01_holes@0", "air_feed", {"z_top": 0.0}],
+        ["dt-cone-swing-platform-01-holes@0", "air_feed", {"z_top": 0.0}],
         [
-            "PL01_holes@1",
+            "dt-cone-swing-platform-01-holes@1",
             "keep_out",
             {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": vise2},
         ],
-        ["PL01_holes@2", "keep_out", {"radius": d31 / 2, "boxes": vise2}],
-        ["PL01_holes@3", "keep_out", {"radius": d2 / 2, "boxes": vise2}],
-        ["PL01_holes@4", "keep_out", {"radius": db / 2, "boxes": vise2}],
-        ["PL01_holes@5", "keep_out", {"radius": d7 / 2, "boxes": vise2}],
+        ["dt-cone-swing-platform-01-holes@2", "keep_out", {"radius": d31 / 2, "boxes": vise2}],
+        ["dt-cone-swing-platform-01-holes@3", "keep_out", {"radius": d2 / 2, "boxes": vise2}],
+        ["dt-cone-swing-platform-01-holes@4", "keep_out", {"radius": db / 2, "boxes": vise2}],
+        ["dt-cone-swing-platform-01-holes@5", "keep_out", {"radius": d7 / 2, "boxes": vise2}],
         [
-            "PL01_holes@1",
+            "dt-cone-swing-platform-01-holes@1",
             "holes",
             {
                 "centres": [
@@ -1561,17 +1561,17 @@ def context(
             },
         ],
         [
-            "PL01_holes@2",
+            "dt-cone-swing-platform-01-holes@2",
             "holes",
             {"centres": [holes2["holddown"]], "z_bottom": _r(tips["#31"])},
         ],
         [
-            "PL01_holes@4",
+            "dt-cone-swing-platform-01-holes@4",
             "holes",
             {"centres": [holes2["pivot"]], "z_bottom": _r(tips["B"])},
         ],
         [
-            "PL01_holes@5",
+            "dt-cone-swing-platform-01-holes@5",
             "holes",
             {
                 "centres": [holes2[k] for k in ("post_east", "post_west", "wedge")],
@@ -1579,7 +1579,7 @@ def context(
             },
         ],
         [
-            "PL01_holes@3",
+            "dt-cone-swing-platform-01-holes@3",
             "bounds",
             {
                 "window": near(holes2["holddown"], 3.0),
@@ -1595,10 +1595,10 @@ def context(
                 "arc": "G2",
             },
         ],
-        ["PL01_holes@3", "air_feed", {"z_top": 0.0}],
+        ["dt-cone-swing-platform-01-holes@3", "air_feed", {"z_top": 0.0}],
         # The counterbore's helix, clockwise inside it: conventional.
         [
-            "PL01_holes@3",
+            "dt-cone-swing-platform-01-holes@3",
             "arcs",
             {
                 "z_top": 0.0,
@@ -1615,13 +1615,13 @@ def context(
             5: [holes2[q] for q in ("post_east", "post_west", "wedge")],
         }.get(k, [])
         expect += [
-            [f"PL01_holes@{k}", "rapids_clear", {"z_top": 0.0, "open_holes": opened}],
-            [f"PL01_holes@{k}", "vertical_below_top", {"z_top": 0.0}],
-            [f"PL01_holes@{k}", "air_feed", {"z_top": 0.0}],
+            [f"dt-cone-swing-platform-01-holes@{k}", "rapids_clear", {"z_top": 0.0, "open_holes": opened}],
+            [f"dt-cone-swing-platform-01-holes@{k}", "vertical_below_top", {"z_top": 0.0}],
+            [f"dt-cone-swing-platform-01-holes@{k}", "air_feed", {"z_top": 0.0}],
         ]
     for program, key in (
-        ("PL02_post_far_tap", "post_west"),
-        ("PL03_post_near_tap", "post_east"),
+        ("dt-cone-swing-platform-02-post-far-tap", "post_west"),
+        ("dt-cone-swing-platform-03-post-near-tap", "post_east"),
     ):
         expect += [
             [
@@ -1638,7 +1638,7 @@ def context(
     plate_boxes = blocks + clamps
     expect += [
         [
-            "PL04_plate_holes",
+            "dt-cone-swing-platform-04-plate-holes",
             "tool_changes",
             {
                 "z_top": CLAMP_MM[2],
@@ -1647,32 +1647,32 @@ def context(
             },
         ],
         [
-            "PL04_plate_holes",
+            "dt-cone-swing-platform-04-plate-holes",
             "spindle",
             {"rpm": [[speeds["plate spots"][0]], [speeds["plate clearance"][0]]]},
         ],
-        ["PL04_plate_holes", "pauses", {"z_top": CLAMP_MM[2], "count": 0}],
-        ["PL04_plate_holes", "depth", {"z_min": _r(plate_tip)}],
-        ["PL04_plate_holes@0", "holes", {"centres": posts3, "z_bottom": _r(spot_z)}],
-        ["PL04_plate_holes@1", "holes", {"centres": posts3, "z_bottom": _r(plate_tip)}],
+        ["dt-cone-swing-platform-04-plate-holes", "pauses", {"z_top": CLAMP_MM[2], "count": 0}],
+        ["dt-cone-swing-platform-04-plate-holes", "depth", {"z_min": _r(plate_tip)}],
+        ["dt-cone-swing-platform-04-plate-holes@0", "holes", {"centres": posts3, "z_bottom": _r(spot_z)}],
+        ["dt-cone-swing-platform-04-plate-holes@1", "holes", {"centres": posts3, "z_bottom": _r(plate_tip)}],
         [
-            "PL04_plate_holes@0",
+            "dt-cone-swing-platform-04-plate-holes@0",
             "keep_out",
             {"radius": CENTRE_DRILL["body_mm"] / 2, "boxes": plate_boxes},
         ],
-        ["PL04_plate_holes@1", "keep_out", {"radius": dl / 2, "boxes": plate_boxes}],
-        ["PL04_plate_holes@1", "rapids_clear", {"z_top": 0.0, "open_holes": posts3}],
+        ["dt-cone-swing-platform-04-plate-holes@1", "keep_out", {"radius": dl / 2, "boxes": plate_boxes}],
+        ["dt-cone-swing-platform-04-plate-holes@1", "rapids_clear", {"z_top": 0.0, "open_holes": posts3}],
     ]
     for k in (0, 1):
         expect += [
-            [f"PL04_plate_holes@{k}", "vertical_below_top", {"z_top": 0.0}],
-            [f"PL04_plate_holes@{k}", "air_feed", {"z_top": 0.0}],
+            [f"dt-cone-swing-platform-04-plate-holes@{k}", "vertical_below_top", {"z_top": 0.0}],
+            [f"dt-cone-swing-platform-04-plate-holes@{k}", "air_feed", {"z_top": 0.0}],
         ]
     seats = [holes4["wedge"]]
     part_boxes = blocks4 + clamps4
     expect += [
         [
-            "PL05_seat_drills",
+            "dt-cone-swing-platform-05-seat-drills",
             "tool_changes",
             {
                 "z_top": clear4 - CLEAR_MM,
@@ -1681,7 +1681,7 @@ def context(
             },
         ],
         [
-            "PL05_seat_drills",
+            "dt-cone-swing-platform-05-seat-drills",
             "spindle",
             {
                 "rpm": [
@@ -1692,62 +1692,62 @@ def context(
                 ]
             },
         ],
-        ["PL05_seat_drills", "pauses", {"z_top": part_top, "count": 0}],
+        ["dt-cone-swing-platform-05-seat-drills", "pauses", {"z_top": part_top, "count": 0}],
         [
-            "PL05_seat_drills",
+            "dt-cone-swing-platform-05-seat-drills",
             "depth",
             {"z_min": _r(min(seat_25_tip, seat_43_tip, redrill_tip))},
         ],
         [
-            "PL05_seat_drills@0",
+            "dt-cone-swing-platform-05-seat-drills@0",
             "holes",
             {"centres": [pivot4], "z_bottom": _r(redrill_tip)},
         ],
         [
-            "PL05_seat_drills@1",
+            "dt-cone-swing-platform-05-seat-drills@1",
             "holes",
             {"centres": [pivot4], "z_bottom": _r(ream_tip)},
         ],
-        ["PL05_seat_drills@1", "feed_out", {"z_top": part_top}],
+        ["dt-cone-swing-platform-05-seat-drills@1", "feed_out", {"z_top": part_top}],
         [
-            "PL05_seat_drills@2",
+            "dt-cone-swing-platform-05-seat-drills@2",
             "holes",
             {"centres": [holes4["holddown"]], "z_bottom": _r(seat_43_tip)},
         ],
         [
-            "PL05_seat_drills@3",
+            "dt-cone-swing-platform-05-seat-drills@3",
             "holes",
             {"centres": seats, "z_bottom": _r(seat_25_tip)},
         ],
-        ["PL05_seat_drills@0", "keep_out", {"radius": db / 2, "boxes": part_boxes}],
-        ["PL05_seat_drills@1", "keep_out", {"radius": dream / 2, "boxes": part_boxes}],
-        ["PL05_seat_drills@2", "keep_out", {"radius": d43 / 2, "boxes": part_boxes}],
-        ["PL05_seat_drills@3", "keep_out", {"radius": d25 / 2, "boxes": part_boxes}],
+        ["dt-cone-swing-platform-05-seat-drills@0", "keep_out", {"radius": db / 2, "boxes": part_boxes}],
+        ["dt-cone-swing-platform-05-seat-drills@1", "keep_out", {"radius": dream / 2, "boxes": part_boxes}],
+        ["dt-cone-swing-platform-05-seat-drills@2", "keep_out", {"radius": d43 / 2, "boxes": part_boxes}],
+        ["dt-cone-swing-platform-05-seat-drills@3", "keep_out", {"radius": d25 / 2, "boxes": part_boxes}],
         [
-            "PL05_seat_drills@0",
+            "dt-cone-swing-platform-05-seat-drills@0",
             "rapids_clear",
             {"z_top": part_top, "open_holes": [pivot4]},
         ],
-        ["PL05_seat_drills@1", "rapids_clear", {"z_top": part_top}],
+        ["dt-cone-swing-platform-05-seat-drills@1", "rapids_clear", {"z_top": part_top}],
         [
-            "PL05_seat_drills@2",
+            "dt-cone-swing-platform-05-seat-drills@2",
             "rapids_clear",
             {"z_top": part_top, "open_holes": [holes4["holddown"]]},
         ],
         [
-            "PL05_seat_drills@3",
+            "dt-cone-swing-platform-05-seat-drills@3",
             "rapids_clear",
             {"z_top": part_top, "open_holes": seats},
         ],
     ]
     for k in range(4):
         expect += [
-            [f"PL05_seat_drills@{k}", "vertical_below_top", {"z_top": part_top}],
-            [f"PL05_seat_drills@{k}", "air_feed", {"z_top": part_top}],
+            [f"dt-cone-swing-platform-05-seat-drills@{k}", "vertical_below_top", {"z_top": part_top}],
+            [f"dt-cone-swing-platform-05-seat-drills@{k}", "air_feed", {"z_top": part_top}],
         ]
     for program, key in (
-        ("PL06_holddown_tap", "holddown"),
-        ("PL07_wedge_tap", "wedge"),
+        ("dt-cone-swing-platform-06-holddown-tap", "holddown"),
+        ("dt-cone-swing-platform-07-wedge-tap", "wedge"),
     ):
         expect += [
             [
@@ -1764,22 +1764,22 @@ def context(
     cleared_corners = [list(corners[k]) for k in ("NE", "SE", "SW")]
     expect += [
         [
-            "PL08_outline",
+            "dt-cone-swing-platform-08-outline",
             "tool_changes",
             {"z_top": part_top, "tools": [t_["em-quarter"]], "loads_first": True},
         ],
-        ["PL08_outline", "spindle", {"rpm": [[speeds["outline rough"][0]]]}],
-        ["PL08_outline", "pauses", {"z_top": part_top, "count": 0}],
-        ["PL08_outline", "depth", {"z_min": _r(through4)}],
-        ["PL08_outline", "air_feed", {"z_top": part_top}],
-        ["PL08_outline", "rapids_clear", {"z_top": part_top}],
+        ["dt-cone-swing-platform-08-outline", "spindle", {"rpm": [[speeds["outline rough"][0]]]}],
+        ["dt-cone-swing-platform-08-outline", "pauses", {"z_top": part_top, "count": 0}],
+        ["dt-cone-swing-platform-08-outline", "depth", {"z_min": _r(through4)}],
+        ["dt-cone-swing-platform-08-outline", "air_feed", {"z_top": part_top}],
+        ["dt-cone-swing-platform-08-outline", "rapids_clear", {"z_top": part_top}],
         [
-            "PL08_outline",
+            "dt-cone-swing-platform-08-outline",
             "keep_out",
             {"radius": r1, "boxes": part_boxes, "circles": heads},
         ],
         [
-            "PL08_outline",
+            "dt-cone-swing-platform-08-outline",
             "outline",
             {
                 "elements": els(outline),
@@ -1800,22 +1800,22 @@ def context(
             },
         ],
         [
-            "PL08_outline",
+            "dt-cone-swing-platform-08-outline",
             "cleared",
             {"points": cleared_corners, "radius": r1, "z": _r(through4)},
         ],
         [
-            "PL09_relief",
+            "dt-cone-swing-platform-09-relief",
             "tool_changes",
             {"z_top": relief_top, "tools": [t_["em-quarter"]], "loads_first": True},
         ],
-        ["PL09_relief", "spindle", {"rpm": [[speeds["relief"][0]]]}],
-        ["PL09_relief", "pauses", {"z_top": relief_top, "count": 0}],
-        ["PL09_relief", "depth", {"z_min": 0.0}],
-        ["PL09_relief", "rapids_clear", {"z_top": relief_top}],
-        ["PL09_relief", "air_feed", {"z_top": relief_top}],
+        ["dt-cone-swing-platform-09-relief", "spindle", {"rpm": [[speeds["relief"][0]]]}],
+        ["dt-cone-swing-platform-09-relief", "pauses", {"z_top": relief_top, "count": 0}],
+        ["dt-cone-swing-platform-09-relief", "depth", {"z_min": 0.0}],
+        ["dt-cone-swing-platform-09-relief", "rapids_clear", {"z_top": relief_top}],
+        ["dt-cone-swing-platform-09-relief", "air_feed", {"z_top": relief_top}],
         [
-            "PL09_relief",
+            "dt-cone-swing-platform-09-relief",
             "keep_out",
             {
                 "radius": r1,
@@ -1825,7 +1825,7 @@ def context(
             },
         ],
         [
-            "PL09_relief",
+            "dt-cone-swing-platform-09-relief",
             "bounds",
             {
                 "window": [[-rr - 1.0, x_in + 1.0], [-rr - 1.0, rr + 1.0]],
@@ -1844,7 +1844,7 @@ def context(
         ],
         # The relief, clockwise round the pivot with the part outside it.
         [
-            "PL09_relief",
+            "dt-cone-swing-platform-09-relief",
             "arcs",
             {
                 "z_top": relief_top,

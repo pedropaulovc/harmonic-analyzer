@@ -87,9 +87,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "reamer-0615": 6,
     }
     assert RECIPE.LOAD_FIRST_TOOL == (
-        "CM01_flange_holes",
-        "CM02_pin_hole",
-        "CM03_pin_ream",
+        "pd-transgear-disc-hub-01-flange-holes",
+        "pd-transgear-disc-hub-02-pin-hole",
+        "pd-transgear-disc-hub-03-pin-ream",
     )
 
 
@@ -191,7 +191,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
-    assert set(times) == {"CM01_flange_holes", "CM02_pin_hole", "CM03_pin_ream"}
+    assert set(times) == {"pd-transgear-disc-hub-01-flange-holes", "pd-transgear-disc-hub-02-pin-hole", "pd-transgear-disc-hub-03-pin-ream"}
 
 
 @pytest.mark.parametrize(

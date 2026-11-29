@@ -2,7 +2,7 @@
 # for it (cad/config/shop-equipment/stock-bought.toml c360-round-1-1-8, one
 # 3 in piece). Turned on the manual PM-1127VF-LB (owner ruling 2026-11-21:
 # turned parts get lathe travelers, no NC); the flange holes and the key
-# pin's chord hole drilled and reamed on the PM-30MV CNC (CM01-CM03).
+# pin's chord hole drilled and reamed on the PM-30MV CNC (pd-transgear-disc-hub-01-flange-holes to pd-transgear-disc-hub-03-pin-ream).
 # Route, chosen for speed (owner ruling 2026-11-21: the agent picks):
 # - Setup 1, lathe, the bar in the 3-jaw, Z0 the faced hub front face: turn
 #   the flange Ø1.05 back past the parting line, the hub body Ø.540 back to
@@ -20,16 +20,16 @@
 #   faces run square to the bore (datum A), checked there with the DTI.
 # - Setup 3, PM-30MV, vise: the hub upright, the flange's front face on two
 #   stacked parallels, the body hanging between them, gripped on the flange;
-#   X0 Y0 the bore swept with the DTI. CM01 spots and drills the three #51
+#   X0 Y0 the bore swept with the DTI. pd-transgear-disc-hub-01-flange-holes spots and drills the three #51
 #   holes through the flange on the Ø.75 circle. Their clocking is free: the
 #   sheet relates them to nothing.
 # - Setup 4, PM-30MV, vise: the hub lying, gripped end to end (the hub front
 #   face on the fixed jaw, the spigot end on the moving jaw), its body on a
-#   1 in parallel. CM02 plunges a flat with the 1/16 end mill on the sloping
+#   1 in parallel. pd-transgear-disc-hub-02-pin-hole plunges a flat with the 1/16 end mill on the sloping
 #   O.D. (the chord meets it 40° off square), drills the #56 knockout
-#   through and the #53 to the stop; CM03 reams .0615 to the stop. The stop
+#   through and the #53 to the stop; pd-transgear-disc-hub-03-pin-ream reams .0615 to the stop. The stop
 #   (the title block's ±.005) is measured with the set's .061 pin standing in the ream and
-#   CM03 is run again deeper by the shortfall: a chucking reamer's bevel
+#   pd-transgear-disc-hub-03-pin-ream is run again deeper by the shortfall: a chucking reamer's bevel
 #   leaves its full diameter short of its tip by an unknown .000-.010.
 #   That rerun may end-cut up to .010 into the #53's 118° point cone below
 #   the stop, by design (Codjiflo #3407 P2): the cone is the VN-69 pin's
@@ -97,8 +97,8 @@
 # 2026-11-26 (Main), no precedent; owner review #2144 (rulings.md D40). Its
 # outer edge meets the O.D. lower, so the flat goes one peck deeper.
 #
-# NC (cad/process/pd_transgear_disc_hub/cam.py): CM01_flange_holes,
-# CM02_pin_hole, CM03_pin_ream. Program names, the [parameters] and the
+# NC (cad/process/pd_transgear_disc_hub/cam.py): pd-transgear-disc-hub-01-flange-holes,
+# pd-transgear-disc-hub-02-pin-hole, pd-transgear-disc-hub-03-pin-ream. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 #2 centre drill, T2
 # #51, T3 1/16 end mill, T4 #56, T5 #53, T6 .0615 reamer.
@@ -211,7 +211,7 @@ nogo_pin_max_mm = 7.9756
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-# Setup 3 (CM01): against each jaw a stack of the set's 1 in and 1/2 in
+# Setup 3 (pd-transgear-disc-hub-01-flange-holes): against each jaw a stack of the set's 1 in and 1/2 in
 # parallels, 1/8 in thick (fixtures.parallels-lms-6745), the flange's front
 # face on their tops, the body hanging in the gap between them; the jaw
 # tops above Z0 (the flange's rear face). cam.py recomputes both.
@@ -225,10 +225,10 @@ flange_jaw_top_mm = 4.4577
 flange_spot_dia_mm = 1.27
 flange_drill_past_mm = 1.0
 flange_drill_tip_mm = -3.8989
-# Every CM01 tool at least this far out of the chuck: the deepest tip below
+# Every pd-transgear-disc-hub-01-flange-holes tool at least this far out of the chuck: the deepest tip below
 # the jaw tops plus 5 mm (cam.py checks it).
 flange_tool_out_min_in = 0.55
-# Setup 4 (CM02, CM03): a 1 in parallel, 1/8 in thick, against the fixed
+# Setup 4 (pd-transgear-disc-hub-02-pin-hole, pd-transgear-disc-hub-03-pin-ream): a 1 in parallel, 1/8 in thick, against the fixed
 # jaw under the body; the jaw tops and the flange's top above Z0 (the hub's
 # axis). cam.py recomputes both.
 pin_parallel_height_mm = 25.4
@@ -258,7 +258,7 @@ pilot_tip_mm = -4.518
 ream_tip_mm = -4.064
 peck_56_mm = 1.0
 peck_53_mm = 1.2
-# Every chucked CM02/CM03 drill and reamer at least this far out of the chuck:
+# Every chucked pd-transgear-disc-hub-02-pin-hole/pd-transgear-disc-hub-03-pin-ream drill and reamer at least this far out of the chuck:
 # the deepest tip below the flange's top plus 5 mm (cam.py checks it).
 pin_tool_out_min_in = 1.0
 # Speeds and feeds: the shop settings (cad/process/shop/pd.toml, the
@@ -577,7 +577,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 1/2 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The hub upright, the flange's front face down on both stacks' tops, the body hanging in the {{process.flange_parallel_gap_mm:in.3dot}} gap between them, the spigot up; gripped on the flange's rim, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand {{process.flange_jaw_top_mm:in.3dot}} above the flange's rear face."
-datum = "Program CM01_flange_holes (cam:pd_transgear_disc_hub). G54: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 230–240."
+datum = "Program pd-transgear-disc-hub-01-flange-holes (cam:pd_transgear_disc_hub). G54: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 230–240."
 diagram = { file = "diagrams/flange.svg", alt = "The hub upright, the flange's front face on two stacked parallels in the vise, the body hanging between them, gripped on the flange's rim; the three #51 holes drilled through the flange on the Ø.75 circle into the gap." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.flange_dia_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_length_mm}}", parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -598,7 +598,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM01_flange_holes (M6 T1, #2 centre drill; set 2800): spot the three holes Ø{{process.flange_spot_dia_mm:in.3dot}}, on the pilot's point, under the #51."
+instruction = "Run pd-transgear-disc-hub-01-flange-holes (M6 T1, #2 centre drill; set 2800): spot the three holes Ø{{process.flange_spot_dia_mm:in.3dot}}, on the pilot's point, under the #51."
 settings = "pd-collar-spot-c360"
 milling_cuts = [
   { name = "flange spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.flange_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.flange_hole_1_x_mm}}"] },
@@ -631,7 +631,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Before clamping, mike the hub body .15 from the hub front face (where the hole goes) and write it on this sheet as D. A 1 in parallel, 1/8 thick, against the fixed jaw only. The hub lying across the jaws, gripped end to end: the hub front face flat on the fixed jaw, the spigot's end on the moving jaw, the body's underside on the parallel, centred along the jaws. Wipe both jaws and both ends clean first; close the vise firmly by hand, no hammer, tapping the body down onto the parallel as it closes. The flange's top then stands {{process.pin_flange_top_mm:in.3dot}} above the hub's axis, the jaw tops {{process.pin_jaw_top_mm:in.3dot}}."
-datum = "Programs CM02_pin_hole and CM03_pin_ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:.3f}} Y−{{cad.pin_ream_station_mm:.3f}} mm (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 280–300."
+datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:.3f}} Y−{{cad.pin_ream_station_mm:.3f}} mm (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 280–300."
 diagram = { file = "diagrams/chord.svg", alt = "The hub lying in the vise, gripped end to end between the jaws, its body on a parallel against the fixed jaw; the chord hole drilled down through the body .174 off its axis, .15 from the hub front face, the ream stopping .160 below the axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_dia_mm}}", parallel_height_mm = "{{process.pin_parallel_height_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -657,7 +657,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run CM02_pin_hole (M6 T3, 1/16 end mill in the 1/8 in collet, its reach at least {{process.endmill_reach_min_in:.2dot}}: Kyocera 1800.0625.200's flutes run .200; set 2800): plunge a flat at the hole in {{process.pin_flat_peck_mm:.1f}} mm pecks to Z{{process.pin_flat_bottom_mm:.3f}}, so the #56 starts square on the sloping O.D."
+instruction = "Run pd-transgear-disc-hub-02-pin-hole (M6 T3, 1/16 end mill in the 1/8 in collet, its reach at least {{process.endmill_reach_min_in:.2dot}}: Kyocera 1800.0625.200's flutes run .200; set 2800): plunge a flat at the hole in {{process.pin_flat_peck_mm:.1f}} mm pecks to Z{{process.pin_flat_bottom_mm:.3f}}, so the #56 starts square on the sloping O.D."
 settings = "pd-hub-plunge-1-16-c360"
 milling_cuts = [
   { name = "pin flat", kind = "plunge", phase = "rough", cutter_dia_mm = 1.5875, flutes = 4, rpm = 2800, feed_mm_min = "{{process.plunge_feed_per_min_mm}}", stations_mm = ["{{cad.pin_ream_chord_mm}}"] },
@@ -694,7 +694,7 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_ream_dia_band_mm}}" }
-instruction = "Run CM03_pin_ream (M6 T6, the .0615 reamer, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck; set 1400): ream to the stop, the reamer's end to Z{{process.ream_tip_mm:.3f}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
+instruction = "Run pd-transgear-disc-hub-03-pin-ream (M6 T6, the .0615 reamer, at least {{process.pin_tool_out_min_in:.2dot}} out of the chuck; set 1400): ream to the stop, the reamer's end to Z{{process.ream_tip_mm:.3f}}, fed in and fed out. The file ends with the spindle stopped and the reamer raised clear."
 settings = "pd-collar-ream-0615-c360"
 inspection = "The ream is accepted by its mate: the MHA-PD-VN-69 dowel, offered to the mouth by hand, does not enter the ream past the flat's floor (it may start into the flat). The .061 pin enters to the stop; refused: Op 380 first."
 gauge_checks = "other"
@@ -709,8 +709,8 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:.3f}}, rerun CM03_pin_ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
-instruction_detailed = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350: spindle stopped, lift the pin out of the ream. Send $# and note the G54 line's Z as N. G10 L2 P1 Z(N − (S + {{cad.pin_ream_stop_mm:.3f}})). Run CM03_pin_ream. G10 L2 P1 Z(N). Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:.3f}}: scrapped, not reworked; make another from Setup 1."
+instruction = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:.3f}}, rerun pd-transgear-disc-hub-03-pin-ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
+instruction_detailed = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350: spindle stopped, lift the pin out of the ream. Send $# and note the G54 line's Z as N. G10 L2 P1 Z(N − (S + {{cad.pin_ream_stop_mm:.3f}})). Run pd-transgear-disc-hub-03-pin-ream. G10 L2 P1 Z(N). Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:.3f}}: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -720,7 +720,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.pin_ream_chord_band_mm}
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The .061 pin not entering to the stop in Op 340: lift it out, blow out the chips, oil the reamer, run CM03_pin_ream once more, G54 unchanged; try it again. It now enters: Ops 350–370. Still refused: scrapped. The dowel entering the ream past the flat's floor by hand (the ream is too large for the press; no cut remedies it), or the centre outside its band in Op 370: scrapped. Either way make another from Setup 1."
+instruction = "The .061 pin not entering to the stop in Op 340: lift it out, blow out the chips, oil the reamer, run pd-transgear-disc-hub-03-pin-ream once more, G54 unchanged; try it again. It now enters: Ops 350–370. Still refused: scrapped. The dowel entering the ream past the flat's floor by hand (the ream is too large for the press; no cut remedies it), or the centre outside its band in Op 370: scrapped. Either way make another from Setup 1."
 feed = "hand"
 
 [[setups]]

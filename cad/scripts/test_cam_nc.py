@@ -108,7 +108,7 @@ def test_a_program_that_loads_its_first_tool_does_so_before_any_move(tmp_path):
 
 
 _TAP_STOP = (
-    "(SP03_tap_clamp_1)\n(T6 Fisher spring tap guide)\n(Begin preamble)\nG17 G90\nG21\nG54\n"
+    "(ch-rocker-strap-tl-sub-plate-03-tap-clamp-1)\n(T6 Fisher spring tap guide)\n(Begin preamble)\nG17 G90\nG21\nG54\n"
     "M5\n%msg TOOL CHANGE: T6 Fisher spring tap guide, SPINDLE STAYS OFF. NEXT: 4-40 TAP IN CLAMP HOLE 1\n"
     "M6 T6\nG53 G0 Z0.000\nG0 X25.400 Y-41.910\n(4-40 TAP IN CLAMP HOLE 1)\nM30\n"
 )
@@ -223,7 +223,7 @@ def test_a_climb_roughing_pass_is_caught(tmp_path):
     assert [f.detail for f in _gcode.check_side_passes(program, **kwargs)] == ["Y -6.350 Z -7.000: pass does not run +X"]
 
 
-# A left end milled with the cutter's side (pd_platen_guide PG05, #3669): the
+# A left end milled with the cutter's side (pd-platen-guide-05-ends-drill, #3669): the
 # passes step from raw X-7.62 toward final X-6.35, so the rail lies +X of them.
 _END_KWARGS = {"axis": "X", "final": -6.35, "raw": -7.62, "max_step": 1.27, "span": 20.0, "below_z": 10.0}
 _END_DOWN = "G0 X-6.35 Y8.89 Z15\nG1 Z-0.5 F500\nG1 Y-17.65\nG0 Z15\n"
@@ -233,7 +233,7 @@ _END_UP = "G0 X-6.35 Y-17.65 Z15\nG1 Z-0.5 F500\nG1 Y8.89\nG0 Z15\n"
 def test_a_declared_conventional_side_pass_is_judged_from_its_path_stock_side_and_spindle(tmp_path):
     # Under M3 (clockwise seen from above) a -Y pass has the rail on the
     # cutter's left: conventional. The same pass reversed has it on the right:
-    # climb, which the posted PG05 and PB05 cut while their recipes said
+    # climb, which the posted pd-platen-guide-05-ends-drill and pd-platen-bottom-guide-05-ends-drill cut while their recipes said
     # conventional (#3669).
     down = _program(tmp_path, "M3 S2650\n" + _END_DOWN)
     assert _gcode.check_side_passes(down, direction=-1.0, cut="conventional", **_END_KWARGS) == []
@@ -511,7 +511,7 @@ _L_LAP = (
 
 def test_a_concave_corner_arc_of_an_anticlockwise_outline_is_still_conventional(tmp_path):
     # G2 or G3 alone cannot tell climb from conventional: the fillet's G2 keeps
-    # the part on the cutter's left like the G3 corners (#3690, PL08's 20 G2).
+    # the part on the cutter's left like the G3 corners (#3690, dt-cone-swing-platform-08-outline's 20 G2).
     passes = [{"offset": 1.0, "levels": [-1.0]}]
     program = _program(tmp_path, "M3 S2800\nG0 X5 Y-1 Z5\n" + _L_LAP + "G0 Z5\n")
     assert [m.motion for m in program.cutting].count(_gcode.Motion.ARC_CW) == 1
@@ -830,7 +830,7 @@ def test_a_reamer_must_pass_by_its_recorded_chamfer_plus_the_margin():
 
 def test_a_reamers_flat_end_must_not_pass_its_pre_drills_full_diameter_in_solid():
     clear = cam_nc.ream_end_face_clear
-    # main's AP01 before #3696: the reamer to Z-1.0, the 27/64 full to Z-0.5,
+    # main's pd-transgear-arm-plate-01-holes before #3696: the reamer to Z-1.0, the 27/64 full to Z-0.5,
     # the spoil block solid straight under face A (Z0).
     with pytest.raises(
         ValueError, match=r"k: its flat end goes past .* \(Z-0.500\) to Z-1.000"
@@ -959,7 +959,7 @@ def test_verify_applies_the_shop_floor_and_reads_the_known_list(tmp_path):
 
 
 def test_the_known_jaw_clearance_list_names_its_issue():
-    assert cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS.keys() == {"PG15_height.nc"}
+    assert cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS.keys() == {"pd-platen-guide-15-height.nc"}
     assert all("#3607" in why for why in cam_nc.KNOWN_JAW_CLEARANCE_VIOLATIONS.values())
 
 
@@ -975,11 +975,11 @@ def test_cnc_toml_alone_of_the_inventory_is_a_cam_input():
     assert "jaw-clearance" in _shop_equipment.merge([inputs["shop-equipment/cnc.toml"]])["cnc"]
 
 
-# CL01_face_b leaves KNOWN_JAW_CLEARANCE_VIOLATIONS with #3647, which makes it
+# ch-channel-lever-01-face-b leaves KNOWN_JAW_CLEARANCE_VIOLATIONS with #3647, which makes it
 # clear the jaws; until then it is listed without a stop. The exemption counts
 # only while the file is listed, so the test passes on main, here, and after
 # either PR merges first, with no edit.
-_STOP_PENDING = {"CL01_face_b.nc": "#3647"}
+_STOP_PENDING = {"ch-channel-lever-01-face-b.nc": "#3647"}
 
 
 def test_a_listed_jaw_clearance_violation_is_stopped_in_the_op_that_runs_it():
