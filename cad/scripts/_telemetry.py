@@ -1055,6 +1055,9 @@ def _configure(*, console: bool) -> None:
 
     want_console = console
     console_level = _console_level()
+    # Before any exporter, resource or shutdown of the previous processors can
+    # log through the SDK.
+    _route_otel_diagnostics(want_console and console_level <= logging.DEBUG)
 
     # Resolve before constructing processors. Each exporter call gets a one-second
     # default below; batch shutdown can still make one call per queued batch.
@@ -1162,21 +1165,21 @@ def _configure(*, console: bool) -> None:
         stream.setLevel(console_level)
         pylog.addHandler(stream)
         _log_utc_anchor(pylog, stream)
-    _route_otel_diagnostics(want_console and console_level <= logging.DEBUG)
     _use_utc_in_loguru()
     for warning in pending_otlp_warnings:
         pylog.warning("%s", warning)
 
 
 class _OtelDiagnosticFormatter(logging.Formatter):
-    """One line per OTel SDK diagnostic, its exception folded into the line."""
+    """One line per OTel SDK diagnostic, its exception folded into the line
+    (a gRPC ``_InactiveRpcError`` renders over several)."""
 
     def format(self, record: logging.LogRecord) -> str:
         message = record.getMessage()
         exc = record.exc_info[1] if record.exc_info else None
         if exc is not None:
             message = f"{message} ({type(exc).__name__}: {exc})"
-        return f"  ..  telemetry ({record.name}): {message}"
+        return f"  ..  telemetry ({record.name}): {' '.join(message.split())}"
 
 
 def _route_otel_diagnostics(show: bool) -> None:
