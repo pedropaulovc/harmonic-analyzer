@@ -39,7 +39,7 @@
 # - Setup 5, bench: deburr, clear the bore, try the pin's ream, oil.
 # Left to MHA-PD-00 (final op): the MHA-PD-VN-69 pin pressed into the ream
 # (step 8A), the disc spotted through the three flange holes (9G), the
-# Ø.043 oil hole match-drilled with MHA-PD-10 (17).
+# Ø.043 oil hole match-drilled with MHA-PD-10 (19).
 #
 # Not on hand (to order): the .0615 chucking reamer
 # (cad/config/shop-equipment/tools-reamers-taps.toml reamer-0615) and the
@@ -770,5 +770,5 @@ instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Left to MHA-PD-00, not done here: the MHA-PD-VN-69 pin pressed into the ream to its stop (step 8A), the disc spot-drilled through the three flange holes (9G), and the Ø{{cad.oil_hole_dia_min_in:.3dot}} oil hole match-drilled with MHA-PD-10 into the bore (17)."
+instruction = "Left to MHA-PD-00, not done here: the MHA-PD-VN-69 pin pressed into the ream to its stop (step 8A), the disc spot-drilled through the three flange holes (9G), and the Ø{{cad.oil_hole_dia_min_in:.3dot}} oil hole match-drilled with MHA-PD-10 into the bore (19)."
 feed = "hand"
