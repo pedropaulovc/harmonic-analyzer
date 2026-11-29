@@ -2,8 +2,8 @@
 
 > Dated incidents and calibration examples retain their recorded identifiers and paths. Current identities are listed in [subsystem identities](subsystem-identities.md).
 
-Mid-incident playbook for the question *"I need SolidWorks to do ONE thing —
-how do I run it from here?"*. This checkout has **no local seat**: every
+Mid-incident playbook for the question *"I need SolidWorks to do ONE thing:
+how do I run it from here?"*. This checkout has no local seat: every
 SolidWorks-touching task runs on the farm
 (`farm_build.py run`, [`../../farm_build.py`](../../farm_build.py)).
 
@@ -20,8 +20,8 @@ the doit entry points in
 
 ## 1. Decide the route
 
-**First: does it need a seat at all?** It does if it drives COM — opens, reads,
-rebuilds, saves or exports a `.SLDPRT`/`.SLDASM`/`.SLDDRW`. It does not for the
+**First: does it need a seat at all?** It does if it drives COM: opening, reading,
+rebuilding, saving or exporting a `.SLDPRT`/`.SLDASM`/`.SLDDRW`. It does not for the
 `check:*` gates, `cache_status`, `gallery` (Blender), or any offline test; those
 run locally and in parallel, and never take the seat lock (`AGENTS.md`, "Task
 groups"). Half of all "I need a seat" questions end here.
@@ -30,19 +30,19 @@ If it needs a seat, pick ONE of four:
 
 | route | when | how |
 |---|---|---|
-| **A — dispatch the existing task** | the thing you want IS a doit task, or its artefact is a task's output | `uv run python farm_build.py run <task> --display-name "Owner/session - Reason" --leaf-timeout 90` |
-| **B — throwaway-branch leaf** | you need ad-hoc COM code, not an existing task | add ONE `_cached_com_action` task on a throwaway branch, push it, dispatch it as in A |
-| **C — attach-only diagnostics probe** | interactive investigation on a machine that HAS a licensed running seat | `dodo._com_seat` + `run_owned_diagnostic` ([`../scripts/diagnostics/_owned_native_session.py`](../scripts/diagnostics/_owned_native_session.py)) |
-| **D — don't** | you only want to *look* at a model or drawing | audit the artefact offline; never launch a build to inspect one |
+| **A: dispatch the existing task** | the thing you want IS a doit task, or its artefact is a task's output | `uv run python farm_build.py run <task> --display-name "Owner/session - Reason" --leaf-timeout 90` |
+| **B: throwaway-branch leaf** | you need ad-hoc COM code, not an existing task | add ONE `_cached_com_action` task on a throwaway branch, push it, dispatch it as in A |
+| **C: attach-only diagnostics probe** | interactive investigation on a machine that HAS a licensed running seat | `dodo._com_seat` + `run_owned_diagnostic` ([`../scripts/diagnostics/_owned_native_session.py`](../scripts/diagnostics/_owned_native_session.py)) |
+| **D: don't** | you only want to *look* at a model or drawing | audit the artefact offline; never launch a build to inspect one |
 
-Route **C is unavailable from this checkout** — it attaches to an already
+Route C is unavailable from this checkout: it attaches to an already
 running `SldWorks.Application` in the Running Object Table
 (`win32com.client.GetActiveObject`), which requires a licensed seat on the same
 machine. The only seats left are the farm workers, and driving one directly is
 a `solidworks-pool` operation, not a harmonic-analyzer one. Its invariants
 (§2) still bind whoever runs it there.
 
-### Route A — dispatch an existing task
+### Route A: dispatch an existing task
 
 `run` builds the pushed, clean HEAD from a private snapshot, so nothing done in
 your worktree mid-run can move a key, and records the run so a successor can
@@ -58,8 +58,8 @@ uv run python farm_build.py run build --display-name "InchPD - Full build" --lea
 
 Nothing reaches the fleet until the requested task names are known-good: the
 build loads the doit graph, resolves your selection against it, and exits 3
-naming the offending target when a name is unknown — dashed spellings such as
-`part:dt-arbor-pedestal` included, because it never normalizes a dash into an
+naming the offending target when a name is unknown, including dashed spellings such as
+`part:dt-arbor-pedestal`, because it never normalizes a dash into an
 underscore. No fleet query, no workflow and no action happen on that path.
 
 Then, still before the first action, the farm preflight refuses to start
@@ -125,8 +125,8 @@ descendants, so `workspace/.venv` is never created or erased by `clean -ffdx`.
 The submitter sets `HARMONIC_SW_AUTOSTART=0` (no local SolidWorks is touched)
 and runs doit with `-n 8` (`HARMONIC_FARM_PARALLELISM`) so leaves overlap.
 
-Leaf budget: `--leaf-timeout` minutes per attempt (required, 1–180; the farm
-clamps to 60 s–3 h). A cold leaf measured 61.5 min, so give anything cold 90;
+Leaf budget: `--leaf-timeout` minutes per attempt (required, 1-180; the farm
+clamps to 60 s-3 h). A cold leaf measured 61.5 min, so give anything cold 90;
 too small a budget costs one retry and then a failure per slow leaf.
 
 `check:*` tasks stay LOCAL even on the farm: farm dispatch happens
@@ -134,7 +134,7 @@ only inside `_cached_com_action`, and `check:*` tasks go through `_run`, which
 has no seat and no farm path. (The farm protocol admits `check:` leaves with
 no cache key, but nothing in this repo submits one.)
 
-### Route B — a throwaway-branch leaf
+### Route B: a throwaway-branch leaf
 
 A farm leaf is *a doit task name*. There is no "run this script on a worker"
 endpoint, so ad-hoc COM code becomes one cache-keyed task, on a branch you
@@ -158,7 +158,7 @@ throw away afterwards. Non-negotiable shape:
 3. **Declare machine-stable `file_dep`s and put every output under
    `cad/out/`.** The cache refuses to extract anything else, and an absolute
    local path or a timestamp in the dep list makes the submitter and the worker
-   compute different keys — every leaf then fails "farm reported success but
+   compute different keys, so every leaf then fails "farm reported success but
    cache key … is absent".
 4. **Produce something cacheable.** A verdict-only task passes `stamp=` and
    that stamp IS the cached artefact. A leaf that stores nothing under its key
@@ -173,7 +173,7 @@ throw away afterwards. Non-negotiable shape:
 - **The seat lock is machine-global.** `%PROGRAMDATA%/harmonic-analyzer/com-seat.lock`
   (override `HARMONIC_COM_LOCK`), `filelock`-backed, taken by `dodo._com_seat`.
   It serializes COM across worktrees and concurrent `doit` invocations on one
-  machine — that is why a worker's leaf and a hand-run probe on the same
+  machine, which is why a worker's leaf and a hand-run probe on the same
   machine cannot collide. Blocking on it is normal: `com.seat.wait <label>` is
   its own span, and the holder is logged every 30 s. Never ask a sibling
   whether the seat is free; submit and queue.
@@ -201,13 +201,13 @@ throw away afterwards. Non-negotiable shape:
   3. "just build locally" mints a fresh `.execution` identity token
      (`sha256` of the artefact bytes) that no other seat can reproduce;
   4. every dependent keys on that token, so their cache keys fork off the
-     fleet's — observed 2026-09-17 on worker 4, which rebuilt
+     fleet's (observed 2026-09-17 on worker 4, which rebuilt
      `measuring_stick` behind an open top-assembly drawing and failed its leaf
-     `cache_missing`.
+     `cache_missing`).
 
   Step 2 is therefore NOT swallowed: `_artifact_cache.restore` raises
-  `RestoreLocked` rather than falling through. Locally the seat-holder runs
-  `release_seat_documents.py` (an empty `run_build` session — the discard IS
+  `RestoreLocked` instead of falling through. Locally the seat-holder runs
+  `release_seat_documents.py` (an empty `run_build` session where the discard IS
   the work) and re-probes once; still locked after that is fatal. Under the
   farm executor the submitter holds no seat to release, so it fails loud.
 - **A probe attaches, never launches.** `HARMONIC_SW_AUTOSTART=0` plus a held
@@ -224,7 +224,7 @@ throw away afterwards. Non-negotiable shape:
   gets a different identity token, publishes under its own key, and the
   helper's probe for YOUR key comes back absent. The worker spends a second
   full run with `--always-execute` first (that is the `attempts: 2` you see),
-  then fails `cache_missing` — which is non-retryable, so it kills the build.
+  then fails `cache_missing`, which is non-retryable and kills the build.
   Same trap with `HARMONIC_REMOTE_CACHE_MODE=off`.
 - **Never build from a checkout that changes mid-run.** The submitter computes
   every key from its files while the workers build the launch commit; if they
@@ -239,7 +239,7 @@ throw away afterwards. Non-negotiable shape:
   `restore_hit_drift`/…); `HARMONIC_CACHE_DEBUG=1` on the run you are
   diagnosing to log every key input as it is computed. A key is
   `sha256(epoch + salt + Σ(relpath, digest))`, so an unexpected shift is
-  almost always ONE dep digest moving — diff the two dep lists, do not reason
+  almost always ONE dep digest moving: diff the two dep lists, do not reason
   about it.
 - A miss is routine and never fails a build; a *locked restore* is the one
   exception (above).
@@ -247,18 +247,18 @@ throw away afterwards. Non-negotiable shape:
 ## 4. Getting evidence when it fails
 
 **Local half** (the submitter). Its outputs live in `<out>`: the `outputs`
-field of `farm_build.py status <run-id>` — the run's `out\` once it ends, the
-snapshot's own `cad\out` while it is still running or when the move failed.
+field of `farm_build.py status <run-id>` (the run's `out\` once it ends, or the
+snapshot's own `cad\out` while it is still running or when the move failed).
 The caller's `cad/out` holds nothing from a farm run.
 
-- `<out>/logs/<log_stem>.log` — the per-task console tee (only for tasks that
+- `<out>/logs/<log_stem>.log`: the per-task console tee (only for tasks that
   pass a `log_stem`; otherwise output is inherited straight to the terminal,
   which for a farm run is the run's `build.log`).
-- `<out>/reports/telemetry/traces.jsonl` and `logs.jsonl` — every span and
+- `<out>/reports/telemetry/traces.jsonl` and `logs.jsonl`: every span and
   log record as JSON; query them with `rg`/`jq` instead of scraping the console
-  (`AGENTS.md`, "Observability"). What matters for an ad-hoc operation: the
-  phase spans are SIBLINGS — `cache.probe` → `com.seat.wait` →
-  `cache.reprobe` → `task` → `cache.store` — so a slow leaf is attributable to
+  (`AGENTS.md`, "Observability"). For an ad-hoc operation, the
+  phase spans are SIBLINGS (`cache.probe` → `com.seat.wait` →
+  `cache.reprobe` → `task` → `cache.store`), so a slow leaf is attributable to
   queueing, Azure transfer or real work without arithmetic, and correlating
   them means filtering on the `label` attribute, not on a parent span.
 - Watchdog story, one filter: every watchdog record carries the
@@ -321,27 +321,27 @@ canonical workflow ID. Follow
 [the handoff recovery procedure](../../DEVELOPING.md#recovering-a-run-across-a-handoff).
 
 **A failure OUTSIDE the recipe has no leaf log.** `farm.py logs` needs
-`log_blob`, and the worker only publishes one once it has actually run the
-build helper. Everything earlier or elsewhere — admission (`invalid_request`,
+`log_blob`, and the worker only publishes one once it has run the
+build helper. Everything earlier or elsewhere (admission (`invalid_request`,
 `incompatible`), exact-commit acquisition/environment/graph preparation, an
-exhausted drain handoff, or any control-plane fault — comes back through
+exhausted drain handoff, or any control-plane fault) comes back through
 `control.failed_result`, which sets `log_blob=None` (and `exit_code=None`,
 `attempt=0`). `farm.py logs` then reports "published no log": that is not a
 missing log, it is the answer. Read the control-plane result instead
 (`farm.py status`, whose `failure: [<category>] <message>` line carries it) and
 `farm.py workers` for pollers and backlog. `log_blob` is also `None` when the
-upload itself failed — log publication never fails a leaf, and the worker logs
+upload itself failed: log publication never fails a leaf, and the worker logs
 `log_upload_failed` instead.
 
 Failure categories, and what they mean for you:
 
 | category | retried? | read it as |
 |---|---|---|
-| `task_failed` | no | your recipe failed with a working seat — a real bug |
-| `cache_missing` | no | the leaf succeeded but your key is absent — your checkout changed mid-run (named in the message), or §3 |
+| `task_failed` | no | your recipe failed with a working seat (a real bug) |
+| `cache_missing` | no | the leaf succeeded but your key is absent: your checkout changed mid-run (named in the message), or §3 |
 | `execute_rejected` | no | the task name/graph/key was refused (route B rules) |
 | `restore_mismatch` | no | prepared HEAD/clean/submodule/exclusion state or metadata commit does not match the request; this includes an exclusion naming no submodule gitlink in the commit |
-| `source_unavailable` | yes | the exact-SHA depth-one fetch from the approved repository failed — push it there or fix repository access |
+| `source_unavailable` | yes | the exact-SHA depth-one fetch from the approved repository failed; push it there or fix repository access |
 | `source_declaration` | no | committed `.farm-sources.json` is unreadable, invalid JSON, or has the wrong data shape |
 | `environment_sync` | yes | synchronizing the locked external environment failed or created a forbidden workspace `.venv` |
 | `environment_missing`, `graph_export` | no | the external interpreter is absent after sync, or graph preparation failed |
@@ -349,7 +349,7 @@ Failure categories, and what they mean for you:
 | `invalid_request` | no | the requested task is absent from the prepared graph |
 | `platform_unavailable` | yes | the seat, not the recipe: SolidWorks gone after a failed leaf, or present but owning a blocking dialog |
 | `cache_unreachable` | yes | the worker could not probe the cache |
-| `infrastructure` | yes | not one of the named categories — the control plane retried (3 attempts) and the last one still failed |
+| `infrastructure` | yes | not one of the named categories: the control plane retried (3 attempts) and the last one still failed |
 
 ## 5. Watchdog exit codes
 
@@ -360,23 +360,23 @@ and hard-exits, because the main thread is blocked inside a dead COM call:
 
 | exit | signal | recovery |
 |---:|---|---|
-| **86** | crash — a NEW `sldexitapp.exe` (SolidWorks' own crash-report handler) appeared | automatic: `_exec_com` waits 60/120/240 s, force-recovers (kill → relaunch) and retries, up to 3 retries |
-| **87** | op timeout — no span boundary or log record for `HARMONIC_COM_OP_TIMEOUT` s (default 900) | same automatic path; if it repeats, the wedged op is named in the abort record's `last_op` |
-| **88** | modal dialog — a `#32770` "SOLIDWORKS Design" box owned by `sldworks.exe` disabling the main frame, surviving two polls | same automatic path (the watchdog never clicks); the box text rides `dialog_text`. The memory box means the seat was already dying |
-| **89** | seat not ready — not the watchdog thread but the connect-time startup gate (`_seat_forensics.await_seat_startup`): the seat still reports `ISldWorks.StartupProcessCompleted=False`, or rejects the call as busy, after 60 s, before any document opened (`sw.startup_wait` span, `outcome=timeout`); or one read has not returned by 65 s (`_watchdog.deadline`, `watchdog.abort reason=seat-not-ready`) | locally, the same automatic path; on a farm leaf (`HARMONIC_SW_AUTOSTART=0`, the keeper owns the seat) `_exec_com` re-runs once on the untouched seat, whose gate waits again, then fails |
+| **86** | crash: a NEW `sldexitapp.exe` (SolidWorks' own crash-report handler) appeared | automatic: `_exec_com` waits 60/120/240 s, force-recovers (kill → relaunch) and retries, up to 3 retries |
+| **87** | op timeout: no span boundary or log record for `HARMONIC_COM_OP_TIMEOUT` s (default 900) | same automatic path; if it repeats, the wedged op is named in the abort record's `last_op` |
+| **88** | modal dialog: a `#32770` "SOLIDWORKS Design" box owned by `sldworks.exe` disabling the main frame, surviving two polls | same automatic path (the watchdog never clicks); the box text rides `dialog_text`. The memory box means the seat was already dying |
+| **89** | seat not ready: from the connect-time startup gate (`_seat_forensics.await_seat_startup`), not the watchdog thread: the seat still reports `ISldWorks.StartupProcessCompleted=False`, or rejects the call as busy, after 60 s, before any document opened (`sw.startup_wait` span, `outcome=timeout`); or one read has not returned by 65 s (`_watchdog.deadline`, `watchdog.abort reason=seat-not-ready`) | locally, the same automatic path; on a farm leaf (`HARMONIC_SW_AUTOSTART=0`, the keeper owns the seat) `_exec_com` re-runs once on the untouched seat, whose gate waits again, then fails |
 
-A hung window (`IsHungAppWindow`) is **log-only** — SolidWorks legitimately
-stops pumping messages while solving geometry — but the throttled warn makes a
+A hung window (`IsHungAppWindow`) is log-only (SolidWorks legitimately
+stops pumping messages while solving geometry), but the throttled warn makes a
 wedge visible before 87 fires.
 
 By hand, on a machine with a seat: clear the crash dialog, relaunch SolidWorks
 via the 3DEXPERIENCE Platform desktop shortcut (never COM-start it), rerun.
-On the farm you do none of that — a leaf that exits 86/87/88 and leaves no
+On the farm you do none of that: a leaf that exits 86/87/88 and leaves no
 `sldworks.exe`, or leaves one owning a blocking dialog, is classified
 `platform_unavailable` and retried on a fresh attempt; only a failure with a
 healthy seat is `task_failed`. Kill switch for local debugging:
 `HARMONIC_COM_WATCHDOG=0` (`HARMONIC_COM_OP_TIMEOUT=0` disables just the idle
-timeout). Do not leave either off in anything you dispatch — a dead seat then
+timeout). Do not leave either off in anything you dispatch, or a dead seat
 holds its lock until something else notices.
 
 Pre-emptive half: every COM call site runs `_sw_preflight` under the seat lock

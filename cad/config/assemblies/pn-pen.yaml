@@ -1,5 +1,5 @@
 number: MHA-PN-00
-# pen assembly contract -- per-assembly build data read through
+# pen assembly contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. Editing this file re-keys ONLY the pen
 # closure (its assembly leaf, its verify_soundness leaf, and whatever consumes
 # its saved .SLDASM), never a sibling assembly.
@@ -19,7 +19,7 @@ number: MHA-PN-00
 # free_dof (+ free_dof_per_active_channel x active channels): the operational
 #   DOF the saved model ships free (verify:soundness).
 flip_invert:
-  # (was "pen rod travel snapshot" -- the label gained the PARK-driver tag
+  # (was "pen rod travel snapshot"; the label gained the PARK-driver tag
   # 2026-07-07; same mate, same learned side)
   - pen rod travel PARK driver (freed in default build)
 # The carriage riders (v-block, marker, stirrup frame + thumb screw, rod set
@@ -36,7 +36,7 @@ allowed_free_stems:
   - pn-pen-adjust-screw
   - pn-vn-pen-adjust-nut
 # One freed DOF (the carriage travel); every lock-mated rider and the pen-wire
-# must ride it -- with the neutral preset the motion sweep reads got == want
+# must ride it; with the neutral preset the motion sweep reads got == want
 # == 0 even if a rider were disconnected (codex #201).
 required_free_stems:
   - pn-pen-rod

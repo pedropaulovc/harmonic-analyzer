@@ -1,5 +1,5 @@
 number: MHA-PD-00
-# paper-drive assembly contract -- per-assembly build data read through
+# paper-drive assembly contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. Editing this file re-keys ONLY the paper-drive
 # closure (its assembly leaf, its verify_soundness leaf, and whatever consumes
 # its saved .SLDASM), never a sibling assembly.
@@ -21,7 +21,7 @@ number: MHA-PD-00
 flip_invert:
   - crank chain wheel axial
   - knob chain wheel axial
-  # (was "rack pinion disc axial" -- the 120T disc's label became "reducer
+  # (was "rack pinion disc axial"; the 120T disc's label became "reducer
   # disc" in the PR #196 real-train rework; same mate, same learned side.
   # Latent until 2026-07-07's full paper-drive rebuild re-keyed it.)
   - reducer disc axial
@@ -59,7 +59,7 @@ allowed_free_stems:
   - pd-transgear-removable
   - pd-transgear-thumbnut  # rides the knob shaft (lock-mated)
 # One freed DOF (the crank T12 spin). paper-drive is checked by INSTANCE, not
-# this stem (verify._required_free_instances) -- three transgear-removable
+# this stem (verify._required_free_instances): three transgear-removable
 # siblings share the stem, so a stem check passes even if T12 is pinned and
 # T24/T18 is loose (codex #189 :679). Kept as reference data only.
 required_free_stems:

@@ -133,7 +133,7 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   demonstrated. Source-clean guards remain fail-closed before drawing export.
   Purchased supplier-reference sheets retain the supplier's explicit units,
   precision and exact fractions, and print every native supplier size as
-  untoleranced REF (the catalogue tolerance governs) rather than project
+  untoleranced REF (the catalogue tolerance governs), not project
   fabrication controls, except a tier-2 specification-control limit below.
   `_supplier_dimensions` formats a visible native value without
   assigning `SystemValue` or replacing numeric text; REF sizes are parenthesized
@@ -197,13 +197,13 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   imports it. When a builder stamps notes into a saved model property, that
   helper is a part recipe input: a note edit rebuilds or restores the part
   under the changed key before a property-linked drawing can print it.
-- **Views (rules 8–10).** A cut-surface-only section uses
+- **Views (rules 8-10).** A cut-surface-only section uses
   `IDrSection::SetDisplayOnlySurfaceCut` and never shows hidden lines. A Hole
   Wizard placement sketch cannot carry a datum point (every point in it is a
   hole), so a hole's model dimensions stay origin-based and the print
   dimensions it from the datum feature with a driven dimension picked on both
   features.
-- **Layout (rules 13–15).** Each `DrawingSpec` records its sheet orientation.
+- **Layout (rules 13-15).** Each `DrawingSpec` records its sheet orientation.
   The layout audit (`_layout_audit`) checks the template's border and
   title-block keep-out; the machinist review judges containment, balance and
   fit of every visible element. An eye pass never substitutes for it (merge
@@ -241,7 +241,7 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   sheet stays clean; the reviewer fails a tight feature that has no registry
   reason." The register is part of the part's registry, kept as a sibling of
   `cad/config/parts/<dashed>.yaml` and
-  of the assembly contract rather than a key inside them, because both are
+  of the assembly contract instead of a key inside them, because both are
   content-hashed inputs of the package's SolidWorks leaves: a reason written
   there would rebuild the part and its drawing. Only the review reads the
   register, so adding or editing an entry re-reviews that one package and
@@ -305,7 +305,7 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   the CAD and regenerate. When the evidence permits materially different
   geometries or processes, escalate the feature, the evidence and the viable
   options to the user, with a sketch comparing them. A reviewer can be wrong:
-  validate the premise rather than implementing its proposed fix.
+  validate the premise before implementing its proposed fix.
 
 ## GD&T allowlist (rule 5)
 
@@ -320,7 +320,7 @@ frames and no datums. A new entry needs a user ruling or a delegated ruling
 
 ## Named exceptions
 
-A shortfall against rules 17–19 is acceptable only
+A shortfall against rules 17-19 is acceptable only
 by a ruling declared as a `machinist_exceptions` entry (kind `minor`) under
 the package's own key in its config YAML. The wall floor, the 1.5D
 engagement and rule 19's stack are never loosened to admit a shortfall. A
@@ -363,8 +363,8 @@ exemption and accepts no other specification, geometry or numeric shortfall.
 
 The owner's Option B ruling of **2026-11-06** applies only to
 **MHA-CH-06-TL-21**. Its native table includes all thirteen top-face holes
-(A1, B1, A2, B2, CL, CR, R1–R4, L1, L2 and HUB), with X/Y taken from A1's
-actual bore axis and +X along A1–B1. Coordinates print `.XXX` under the
+(A1, B1, A2, B2, CL, CR, R1-R4, L1, L2 and HUB), with X/Y taken from A1's
+actual bore axis and +X along A1-B1. Coordinates print `.XXX` under the
 existing title-block `±.005`. HUB is the ordinary #8-32 clamp tap made in situ
 at TL-00 step 10, so its location cells are explicitly REF and it has no
 manufactured XY; its native callout stays on the HUB CLAMP sheet. The
@@ -477,12 +477,12 @@ judge inspects the after sheets and receives that same kind-specific classificat
 and evidence contract, not the reviewer's detection or report instructions.
 It vets every finding against the guidelines, text layer and owner exceptions,
 and clusters duplicate claims. Categories follow the contract's defect-type
-precedence rather than the original filing: the judge corrects misfiled claims,
+precedence, not the original filing: the judge corrects misfiled claims,
 confirms real findings, rejects misreads, and keeps contract-defined minor or
 accepted-exception claims non-gating. Complete `--prompt-file` rubric overrides
 remain opaque; repository templates must be composed before use as overrides.
 Historical benchmark composition pins the reviewer rubric, resolving its
-severity contract from the same Git ref rather than the working tree. The
+severity contract from the same Git ref, not the working tree. The
 benchmark judge and its kind-specific contract still come from the working
 tree for both configurations, as before this change. A confirmed finding in
 any gating category (blocker, over-specification or clarity) gates only when
@@ -525,7 +525,7 @@ both verdicts and the finding diff.
 - Claude execution first selects an eligible API credential from the private
   codjiflo pool and uses the pinned Python Claude Agent SDK. Its bundled runtime
   runs in bare mode: OAuth/keychain auth and implicit hooks, memory, plugins and
-  CLAUDE.md discovery are disabled, with skills additionally disabled explicitly.
+  CLAUDE.md discovery are disabled, with skills also disabled explicitly.
   The bundled Claude 2.1.132 parser rejects the former `--restricted` and
   `--permission-prompts` flags. Isolation instead uses supported `--bare`,
   explicit skill disabling, `tools=[]`, `permission_mode="dontAsk"`, empty
@@ -614,7 +614,7 @@ both verdicts and the finding diff.
   for synchronous MCP startup and validates actual RPC `get_state.dumpTools`,
   system-prompt isolation and resolved provider. Startup is bounded to 120
   seconds within the total attempt deadline; timeout diagnostics retain the
-  startup phase and its budget rather than reporting a full-attempt timeout.
+  startup phase and its budget instead of reporting a full-attempt timeout.
   An exhausted overall deadline remains an attempt timeout even when it expires
   inside a startup phase; the startup budget must not relabel that failure.
   The timers share an absolute attempt deadline; equal startup/attempt
@@ -633,7 +633,7 @@ both verdicts and the finding diff.
   SDK dataclasses are converted once; native records are redacted before being
   streamed to disk. Normalized image/tool events still accumulate in memory for
   the existing stdout/evaluation interface; only native records are streamed.
-  OMP streaming logs retain incremental deltas rather than repeated cumulative
+  OMP streaming logs retain incremental deltas instead of repeated cumulative
   message snapshots. Terminal messages, including real tool images and usage,
   remain intact. Verdict extraction and successful inspection use only the final
   route; billed usage sums every route, including quota-rotated API attempts.
@@ -701,7 +701,7 @@ both verdicts and the finding diff.
   runtime context/tools, private-HOME cwd and session containment, nonempty valid
   persisted image digests, and completed shutdown. `omp_prompt` and
   `omp_prompt_sha256` bind the exact submitted message, including its appended
-  JSON schema, rather than just the rubric. These completion requirements apply
+  JSON schema, not just the rubric. These completion requirements apply
   to successful invocations; failed startup/attempt history remains usable
   without pretending completion evidence exists.
   OMP has no constrained decoding. When its final text fails the verdict
@@ -804,6 +804,6 @@ Regression tests defend observable manufacturing contracts and plausible
 failures, not note wording, line counts or mocked API-call sequences. Native
 drawing generation verifies persisted dimension values, tolerances, reference
 state and required view modes. A finish attachment identifies the controlled
-model face and keeps its physical leader landing, not merely a non-dangling
+model face and keeps its physical leader landing, not just a non-dangling
 transient silhouette. A sheet-derived linear reference reads back a linear
 native dimension type before its system value is read as a length.

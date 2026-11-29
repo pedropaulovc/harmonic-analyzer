@@ -1,5 +1,5 @@
 
-alignment_pinion:                  # ch25 — engages the cylinder-gear set for zeroing
+alignment_pinion:                  # ch25: engages the cylinder-gear set for zeroing
   teeth: 32
   disengaged_tip_gap_mm: 2.2425    # PINION_GAP; U28 park-out (was 2.0)
   engaged_center_extension_mm: 0.35  # chosen extension; actual stock-form backlash qualification pending

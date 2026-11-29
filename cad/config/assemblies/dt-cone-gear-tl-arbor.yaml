@@ -1,5 +1,5 @@
 number: MHA-DT-03-TL-05
-# Keyed cutting arbor kit contract -- per-assembly build data read through
+# Keyed cutting arbor kit contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. A shop fixture (issue #2465): it never
 # enters a machine assembly or BOM. Its components are the keyed arbor
 # dt-cone-gear-tl-keyed-arbor (MHA-DT-03-TL-03), its bonded key

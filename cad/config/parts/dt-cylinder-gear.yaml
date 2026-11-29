@@ -7,7 +7,7 @@ dt-cylinder-gear:
   tolerance_class: machined_block
   # Gear+cam composite: this part absorbs the former standalone eccentric-cam
   # (MHA-029, removed). fit_class is the gear's primary interface (gear_mesh);
-  # the integral cam OD is additionally a cam_follower_contact bearing surface
+  # the integral cam OD is also a cam_follower_contact bearing surface
   # for the connecting-rod strap (cam dims/provenance in build_dt_cylinder_gear.py).
   fit_class: gear_mesh
   process: "gear cutting: 120T 48DP PA20 with the finite 55T stock form cutter and integral custom eccentric cam; matched set of 20: finish-face gears 0-19 in order, each to .3000 less the running sum of the earlier gears' miced deviations from .3000, inside its printed .3000 +/-.0010; a replacement gear is faced to the set's shortfall"

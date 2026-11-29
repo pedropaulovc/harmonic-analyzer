@@ -8,7 +8,7 @@ pd-transgear-knob-shaft:
   tolerance_class: machined_block
   drawing_unit: in
   fit_class: shaft_in_bushing
-  # Selected stock cutter: TTC 10-289-487, 48DP PA20 #7 (14–16T); in stock 2026-10-27.
+  # Selected stock cutter: TTC 10-289-487, 48DP PA20 #7 (14-16T); in stock 2026-10-27.
   # https://www.travers.com/product/ttc-10-289-487-involute-style-gear-cutter-10-289-487
   # Same body as the #8 10-289-488. StockForm uses the lower-count 14T master;
   # rigid template translation is not x.

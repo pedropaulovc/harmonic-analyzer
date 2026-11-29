@@ -7,7 +7,7 @@
 # SUPPRESSED in Default (so the shipped Default stays the free kinematic model
 # the gates prove) and UNSUPPRESSED in the pose configuration with the value
 # listed here. The cosmetic channel-spring bank is re-posed rigidly per
-# configuration (its length variants are Default's -- see the fan note below).
+# configuration (its length variants are Default's; see the fan note below).
 source: ch15 p.30 (page001_img01, the fanned bank) + ch14 p.28 end views (0 / 6 / 14 / 40 cranks)
 confidence: low
 notes: >

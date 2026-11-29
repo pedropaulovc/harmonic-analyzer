@@ -1,4 +1,4 @@
-# Coefficient-error budget for the critical features -- the tolerances that the
+# Coefficient-error budget for the critical features: the tolerances that the
 # sensitivity model in cad/scripts/error_budget.py (doit: check:budget) derives
 # from the whole-device benchmark in cad/docs/michelson-1898-trial-accuracy.md.
 # Method and the resulting guidance: cad/docs/tolerance-policy.md.
@@ -6,7 +6,7 @@
 # This file is READ BY NO BUILD SCRIPT: it holds allocation (how much of the
 # output error each feature may consume), not geometry, so editing it never
 # rebuilds CAD. The nominal each feature is toleranced against stays in the
-# spec module named under `nominal` -- check:budget fails if that symbol moves.
+# spec module named under `nominal`; check:budget fails if that symbol moves.
 # The drawing-facing limits (tolerances/, title_block.yaml, *_spec.py notes)
 # must agree with the `tolerance` here; check:budget pins the ones it can read.
 units: mm
@@ -25,9 +25,9 @@ targets:
   scatter_mae_fs_pct: 0.30       # mean |e_k| over k, inputs and draws
   scatter_p99_max_fs_pct: 1.5    # 99th percentile of the worst coefficient of a draw
   pair_consistency_max_fs_pct: 2.0 # EXPECTED worst coefficient of the two-channel input (mean over
-                                 # machines of max_k), every error source drawn JOINTLY -- scatter,
+                                 # machines of max_k), every error source drawn JOINTLY (scatter,
                                  # both reads of each coefficient, the stall at each read, the crank
-                                 # index -- on the credited machine's residual (report: pair_joint).
+                                 # index) on the credited machine's residual (report: pair_joint).
                                  # Compared with the benchmark's largest SINGLE tabulated difference,
                                  # which is one machine's worst coefficient, so the comparable model
                                  # statistic is the expected max, not a quantile of an ensemble; the
@@ -41,10 +41,10 @@ allocation_share:
   mae_fs_pct: 0.05
   pair_p99_pct: 0.50
 
-# Inputs the budget is evaluated on (ordinates x_i in [0, 1] on 20 elements --
+# Inputs the budget is evaluated on (ordinates x_i in [0, 1] on 20 elements;
 # the built CAD keeps every bar on the lifting side, build_ch_channel_assembly
 # rejects amplitude_mm < 0; a signed function is lifted by a constant before
-# analysis -- station d_i = x_i * amplitude.max_travel_mm, coefficient k read
+# analysis; station d_i = x_i * amplitude.max_travel_mm, coefficient k read
 # at theta_k = k*pi/20).  See error_budget.py:reference_inputs.
 reference_inputs: [all_ones, rect_half, gaussian_a0p1, alternating, pair_1_20]
 
@@ -153,8 +153,8 @@ monte_carlo:
 
 # Channel-specific features. `tolerance` is the +/- half-width of the drawing
 # (or matching/setup) limit; `unit` is mm unless stated. `class`:
-#   channel  -- scatters independently per channel (enters the sum directly)
-#   setup    -- re-introduced every trial by the operator (measuring stick, alignment)
+#   channel: scatters independently per channel (enters the sum directly)
+#   setup:   re-introduced every trial by the operator (measuring stick, alignment)
 # `quantity`: which transfer quantity the deviation perturbs.
 critical_features:
   cam_eccentricity:

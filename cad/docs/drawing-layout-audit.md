@@ -84,7 +84,7 @@ printed match is `text-unmatched`, and printed text no COM item claims
 (outside the title block, the border band and tables) is
 `pdf-text-unclaimed`, which is what a refused COM read looks like on paper.
 
-The page must hold the sheet, or the audit stops rather than fall back to
+The page must hold the sheet; if not, the audit stops instead of falling back to
 COM boxes: the page size must equal `GetProperties2`'s (0.5 mm), COM text on
 a page with no PDF text fails, and so does a sheet where fewer than half of
 at least five COM strings find their printed text (origin, scale or page

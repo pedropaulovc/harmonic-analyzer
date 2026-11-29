@@ -2,7 +2,7 @@
 channels:
   count: 20                        # full channel table size (channels.yaml rows)
   active_count: 20                 # all 20 channels active (full state)
-  station_pitch_mm: 7.62           # PITCH — z-spacing between channel stations; .300 in (owner ruling 2026-11-11, #1038)
+  station_pitch_mm: 7.62           # PITCH: z-spacing between channel stations; .300 in (owner ruling 2026-11-11, #1038)
   station_z0_mm: -69.08391221957346 # bank-centred recenter: z_station(j) = station_z0 + station_pitch*j (= _cone_axis_constants.CHANNEL_Z0)
   rocker_pivot_xy_mm: [72.9, 253.8]   # rocker pivot shaft axis (x, y); machine frame (crank at -X)
   lever_fulcrum_xy_mm: [199.9, 1061.3932] # lever fulcrum shaft axis (x, y): keeper seat 1036.1932

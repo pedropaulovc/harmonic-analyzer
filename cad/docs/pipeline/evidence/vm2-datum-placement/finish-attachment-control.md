@@ -38,6 +38,6 @@ bytes:
 The production correction must require that explicit selection and
 reattachment sequence, verify selection and resulting attachment identity,
 and reject a failed rebuild or dangling/empty/wrong attachment. The full
-production lifecycle additionally verifies rim termination, current finish
+production lifecycle also verifies rim termination, current finish
 ink, clearance and source-byte preservation after cold reopen and move/scale.
 These experimental observations alone do not establish final print acceptance.

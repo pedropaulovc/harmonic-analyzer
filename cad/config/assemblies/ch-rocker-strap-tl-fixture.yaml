@@ -1,5 +1,5 @@
 number: MHA-CH-13-TL-00
-# Rocker strap sub-plate fixture contract -- per-assembly build data read
+# Rocker strap sub-plate fixture contract: per-assembly build data read
 # through cad/scripts/_assembly_contract.py. A shop fixture (2026-11-17 owner
 # ask): it never enters a machine assembly or BOM. Its components are the
 # sub-plate ch-rocker-strap-tl-sub-plate (MHA-CH-13-TL-01, fence and end stop

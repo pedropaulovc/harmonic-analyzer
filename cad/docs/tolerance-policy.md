@@ -1,8 +1,8 @@
 # Tolerance & fits policy
 
 Tolerance is part of the **design source**, not a late drawing annotation. Because the output
-is a force balance, *inconsistent* fits across the 20 channels bias the equilibrium rather than
-just adding noise — **channel-to-channel consistency matters more than absolute precision**.
+is a force balance, *inconsistent* fits across the 20 channels bias the equilibrium instead of
+just adding noise: **channel-to-channel consistency matters more than absolute precision**.
 Fits are therefore shared parameters applied uniformly, never per-part magic numbers.
 
 ## Source of truth
@@ -19,7 +19,7 @@ reads key only that group; dynamic or unknown groups and fit references retain
 the whole family.
 
 Accuracy-driven limits on the **critical features** live in
-[`cad/config/error_budget.yaml`](../config/error_budget.yaml) and are derived — not asserted —
+[`cad/config/error_budget.yaml`](../config/error_budget.yaml) and are derived, not asserted,
 by the sensitivity model [`cad/scripts/error_budget.py`](../scripts/error_budget.py)
 (`uv run python cad/scripts/error_budget.py`; gate `check:budget`,
 [`test_error_budget.py`](../scripts/test_error_budget.py)). Current derived
@@ -28,7 +28,7 @@ results and setup tables come from that report, not copied capacity snapshots.
 **What this buys, concretely:** every individual part tolerance on a critical feature can be
 traced to a number. Ask "why ±0.025 on the cam eccentricity, why ±1.25 % on the springs,
 why ±0.10 on a lever arm and not ±0.05?" and the answer is the sensitivity table, the Monte
-Carlo row and the allowance — not a habit. That was the goal of the exercise, and the
+Carlo row and the allowance, not a habit. That was the goal of the exercise, and the
 per-feature answer is the "Result" section below. The readout procedure turned out to be a
 necessary part of the same answer (a tolerance is only meaningful against the accuracy the
 machine can reach, and most of that accuracy lives in how the trace is read); it is
@@ -57,28 +57,28 @@ chain; a limit that cannot cite each step is a habit, not a requirement.
    A deviation that perturbs none of these (a cosmetic profile, a clearance on a
    one-sided-loaded joint) is not an accuracy feature; it gets a fit class or the general grade.
 2. **Classify the deviation.**
-   - *Common-mode* — the same on every channel (magnifier ratio, counter-spring rate, a
+   - *Common-mode*: the same on every channel (magnifier ratio, counter-spring rate, a
      spring-preload offset, the slide-arc gain curve). Removed by the calibration run and the
      mean-line zero of the readout procedure below. Free.
-   - *Setup* — re-introduced by the operator each trial (measuring-stick reading, alignment).
+   - *Setup*: re-introduced by the operator each trial (measuring-stick reading, alignment).
      A procedure limit, not a machining limit.
-   - *Channel-specific* — scatters independently per channel and enters the sum directly.
+   - *Channel-specific*: scatters independently per channel and enters the sum directly.
      This is the only class a **part** tolerance controls.
-3. **Compute the sensitivity** — ∂(channel gain)/∂(feature) from the transfer function
+3. **Compute the sensitivity**, ∂(channel gain)/∂(feature), from the transfer function
    (table below), verified against finite differences of the exact kinematics.
 4. **Convert scatter to coefficient error** by Monte Carlo through the readout procedure on the
    reference inputs, in % of the greatest term. Random per-channel gain scatter of σ is
    averaged down to roughly σ/√(2m) over m active channels for a broad spectrum, but shows
-   up almost undiluted for a sparse one — so both a broad and a two-channel input are scored.
+   up almost undiluted for a sparse one, so both a broad and a two-channel input are scored.
 5. **Allocate** against the benchmark. The channel-specific scatter of every critical feature
    combined may consume at most `targets.scatter_mae_fs_pct` (0.30 % of the 0.7 %); the rest
    is reserved for the nominal-design residual, hysteresis and readout, which are not part
    tolerances. Then compare the derived limit with what a hobby shop and its instruments can
    hold and inspect; if capability is the binding constraint, change the *design* (matching,
-   adjustment, calibration) rather than writing an unholdable number.
+   adjustment, calibration) instead of writing an unholdable number.
 6. **Pick the drawing limit** as the tightest of (a) what accuracy needs from step 5, (b) what
    the fit class needs (a running fit only exists if the size limits are narrower than the
-   clearance band), (c) what the process needs (wall, thread, wear) — and never tighter than
+   clearance band), and (c) what the process needs (wall, thread, wear), never tighter than
    the tightest of those. The report's `allowable` column is the accuracy bound alone.
 7. **Verify on the assembled machine** with the trials in the last section; the model is a
    prediction until a trial confirms it.
@@ -171,7 +171,7 @@ own thin-only bands (thickness +0/−0.04, OD +0/−0.02) for its relief, and
 T012/T018/T024 are thick-only (+0.075/−0) for the standard blank (owner ruling
 2026-11-22, #2473 option G). Gates:
 
-- **Cones T012–T120** (`cone_set_stack`, `dt_mesh_checks.cone_check`): the cone
+- **Cones T012-T120** (`cone_set_stack`, `dt_mesh_checks.cone_check`): the cone
   centre is set by feel at assembly (owner direction 2026-11-11, #2365,
   superseding the feeler sets of 2026-10-10 and 2026-11-08). The set swung in
   until a gear just binds and held, each pedestal tapped in or out until the
@@ -295,7 +295,7 @@ finite-difference on the exact kinematics):
 | rocker rod-pin radius `_rocker_interface.ROD_HOLE_X` | 133.07 | −0.75 \| −0.75 | |
 | channel-lever bar-pin arm `ch_channel_lever_spec.BAR_PIN_X` | 127.0 | −0.79 \| −0.76 | |
 | channel-lever spring-hook arm `ch_channel_lever_spec.LEVER_SPRING_X` | 175.05 | +0.57 \| +0.57 | set by the plumb spring axis (fulcrum 199.9 − anchor 24.85), not a round 7" |
-| summing-lever hole position `sm_summing_lever_spec.HOLE_X` | 39.85 mm | +2.667 %/mm | moving the hole changes both the arm and the force direction — and takes the lever reach with it |
+| summing-lever hole position `sm_summing_lever_spec.HOLE_X` | 39.85 mm | +2.667 %/mm | moving the hole changes both the arm and the force direction, and takes the lever reach with it |
 | channel spring rate | 0.175127 N/mm (catalog) | +1.00000 %/% | loaded numerator; the common stiffness denominator calibrates out |
 | channel initial tension | 1.77929 N (catalog) | 0.00000 %/N | with the axis plumb the pretension's geometric gain term vanishes; DC zeroing removes its offset |
 | rocker slide radius, rod length, cam OD roundness, gear runout | — | < 0.1 %/mm | DC or 2·i harmonic only; not gain |
@@ -311,7 +311,7 @@ lag are.
 The exact kinematics (eccentric + rod on the rocker's −X crank side + rocker pin on an arc + the
 rigid 801.95 mm bar whose notch-roof contact rides the R800 slide on the +X side + lever arc,
 exactly `build_ch_channel_assembly._arc_geometry` / `solve_state`) are not a pure cosine. From the
-report (gain measured from the null station; the sign is the machine-hand convention — the lobe
+report (gain measured from the null station; the sign is the machine-hand convention: the lobe
 lifts the crank side, so a +X bar reads negative at the top of stroke):
 
 | station (mm) | gain / linear | 2nd harmonic / fundamental |
@@ -331,35 +331,35 @@ CAD as built and is not budgeted.
   $\approx e/4L$ = 1.3 % of each channel's amplitude, 1.4 % at full scale rising to 6.5 % at an
   idle bar once the arc geometry is added (the idle bar's small fundamental makes the ratio
   large). It aliases onto every readout point (channel 20's 2nd harmonic is +1.5 % at *all*
-  $\theta_k$), so uncorrected it costs 0.1–0.2 % MAE and 1.3–1.5 % max on broad inputs and
-  1.1 % MAE / 3.0 % max on the two-channel input — larger than every machining term combined.
+  $\theta_k$), so uncorrected it costs 0.1-0.2 % MAE and 1.3-1.5 % max on broad inputs and
+  1.1 % MAE / 3.0 % max on the two-channel input, larger than every machining term combined.
 - **Null station −2.58 mm** (foot-axis x from the pivot): the notch roof touches the arc
   3.175 mm from the foot axis (`ch_amplitude_bar_spec.BAR_WIDTH/2`) and the arc's low point sits
-  8 mm above the pivot centreline, so a bar at the geometric zero still moves — 18 idle bars at
+  8 mm above the pivot centreline, so a bar at the geometric zero still moves: 18 idle bars at
   "zero" add a coherent 2.9 %-of-full-scale error each (up to 24 % max on a two-channel input if
   it is ignored). The null station is on the side of the pivot the CAD cannot build, so it is
   **not** where the stick zero goes; because the gain from the null is linear to 0.2 % over the
-  range, every bar reads as ordinate $(d_i - d_0)/d_\text{max}$ — a **known common lift of
+  range, every bar reads as ordinate $(d_i - d_0)/d_\text{max}$, a **known common lift of
   0.029** on every channel. Under the machine's own 20-element rule a constant lift $\ell$ reads
   as $20\ell$ at k = 0 and $-\ell$ at every **odd** k ($\sum_{i=1}^{20}\cos(ik\pi/20) = -1$ for
-  odd k, 0 for even k ≥ 2), so the correction is a fixed vector subtracted from every trial —
+  odd k, 0 for even k ≥ 2), so the correction is a fixed vector subtracted from every trial,
   not a k = 0 adjustment alone (ignoring the odd-k term would leave 0.2 % on a broad input and
   2 % on the two-channel case).
-- **Gain non-uniformity** 1.0 % to 2.5 % across the range, once measured from the null station —
-  large enough that a millimetre-ruled stick is wrong by up to 0.06 % MAE / 0.33 % max on the
+- **Gain non-uniformity** 1.0 % to 2.5 % across the range, once measured from the null station,
+  is large enough that a millimetre-ruled stick is wrong by up to 0.06 % MAE / 0.33 % max on the
   Gaussian input. The stick stays a linear rule (14.20 mm per division, as engraved); bars are
   set to linear stations and the ordinate each one *reads* is a **table lookup** in the shipped
-  `READOUT.md`, subtracted as a read-vs-set vector — the correction Michelson built into his
-  "hand stamped, unevenly spaced" stick.
+  `READOUT.md`, subtracted as a read-vs-set vector (the correction Michelson built into his
+  "hand stamped, unevenly spaced" stick).
 
 All three are deterministic functions of the design, so they are removed by procedure, not by
 tolerance (readout section below). With the calibrated stick, the read-vs-set vector subtracted
 and the second-harmonic correction applied, the nominal residual falls to ≤ 0.01 % MAE / 0.03 %
-max on every reference input — the "+cal stick" column of the report — on a machine whose cam
+max on every reference input (the "+cal stick" column of the report) on a machine whose cam
 lobes stand vertical at crank home. The CAD's do: each lobe is cut half a tooth pitch clockwise
 of a crest, so the drive train's tooth-in-gap lock (`gear_train.cylinder_lock_phase_deg`, 1.5°)
 turns it up (owner ruling 2026-11-20 on #749). A lobe left on the crest would sit 1.5° off, a
-common phase whose 0.15–0.30 % MAE / 1.7 % max none of these corrections touch. The rocker was
+common phase whose 0.15-0.30 % MAE / 1.7 % max none of these corrections touch. The rocker was
 left as it was, so each connecting rod re-closes to 158.366 mm and leans 0.082° at crank home
 (`channel_kinematics.ROD_LEAN_DEG`; delegated ruling 2026-11-20 on #749, no precedent, owner review #2144).
 Lengthening the rod would remove it by design but is not photo-faithful; the correction is the
@@ -381,25 +381,25 @@ flowchart LR
 
 Monte Carlo of [`error_budget.yaml`](../config/error_budget.yaml) (4000 draws,
 zero-centred features uniform within ± tolerance per channel; `cone_tip_bond_clock`
-draws the bonded T006–T024's phasing-comb play, ±0.866 mm of pitch arc per gear
+draws the bonded T006-T024's phasing-comb play, ±0.866 mm of pitch arc per gear
 (the MHA-DT-03-TL-02 comb, one .020 in sheet cut to a U with one blade per gear at
 the title block's bands and a spring arm's second T030 blade that bounds its lean, its yaw bounded only by T030's face,
 each bonded gear floating round its bond clearance, T006 worst:
 `dt_cone_gear_tl_phasing_comb_spec.PHASE_ERROR_MM`; owner rulings C1 keyed and b1,
 2026-11-09, single blade, 2026-11-10, PR #1992, single sheet, 2026-11-13, and the
 U over the standing cone, 2026-11-14, #2734), and `cone_key_play`
-the T030–T120 keyway side clearance on the MHA-DT-VN-71 key (0–.004 in,
-`cone_land_key.KEYWAY_SIDE_CLEARANCE_MM`) about its 0.0508 mm mean — `class: channel` drawn once per draw and shared by every trial,
-`class: setup` (station setting) redrawn per trial as the operator resets the bars — applied to each bar's **physical hook waveform** at its
-station — so a gain error scales the channel's second harmonic, a phase error rotates it, and a
+the T030-T120 keyway side clearance on the MHA-DT-VN-71 key (0-.004 in,
+`cone_land_key.KEYWAY_SIDE_CLEARANCE_MM`) about its 0.0508 mm mean; `class: channel` is drawn once per draw and shared by every trial,
+`class: setup` (station setting) is redrawn per trial as the operator resets the bars, applied to each bar's **physical hook waveform** at its
+station, so a gain error scales the channel's second harmonic, a phase error rotates it, and a
 kinematic deviation (eccentricity, the rod pin, the lever's bar pin and spring eye: `feature_axes`) **reshapes** it
 through a linearised deviated cycle (central differences of the exact kinematics, exact to 1e-6 of
 the stroke), so the operator's fixed κ row is wrong for that channel by the amount the tolerance
-moves c2/c1 — second order, but scored, not assumed. A hole held by a diametral **position zone** draws
+moves c2/c1 (second order, but scored, not assumed). A hole held by a diametral **position zone** draws
 **both axes** (the zone's bounding square): the rod pin's tangential offset and, on the lever, the hook-line
-skew a tangential hole offset amounts to — 10–30× weaker than the radial arm, but sampled, not assumed —
+skew a tangential hole offset amounts to (10-30× weaker than the radial arm, but sampled, not assumed),
 then through the shipped readout;
-every bar at the physical amplitude its station reads — an idle bar's ≈ 0.028 of motion is perturbed by its own channel's
+every bar at the physical amplitude its station reads, so an idle bar's ≈ 0.028 of motion is perturbed by its own channel's
 deviations too), % of the greatest term. "broad"
 pools the all-ones, half-rectangle, Gaussian and lifted-square (odd channels on) inputs; "pair" is channels 1 and
 20 alone, the consistency stress case. `allowable` is the tolerance at which a
@@ -409,7 +409,7 @@ equal-share allocation.
 The configured limits and their holding methods remain in
 `error_budget.yaml.critical_features`; the model derives their error shares at
 each input's **conservative operating-band setup**. Read the current report
-rather than carrying forward statistics or allowables from nominal model travel:
+instead of carrying forward statistics or allowables from nominal model travel:
 
 | current result | report source (`error_budget.py --json`) |
 |---|---|
@@ -430,7 +430,7 @@ current report does not discharge the operating assumptions or waivers below.
   The MHA-CH-VN-50 channel-spring sheet prints the requirement in one line and its
   necessity register carries the check:budget numbers; the release's ASSEMBLY.md
   prints the selection (order 40 from one lot, keep the 20 that match; if a lot cannot
-  supply a matched set, select another lot rather than modifying the approved lever
+  supply a matched set, select another lot instead of modifying the approved lever
   holes). Owner ruling 2026-11-28 (#3709).
 - **The eccentricity limit is capability-driven, not accuracy-driven.** The
   drawing's ±0.025 (`dt_cylinder_gear_spec.ECCENTRICITY_TOLERANCE_MM`) is held by an
@@ -455,21 +455,21 @@ current report does not discharge the operating assumptions or waivers below.
   keyed cone gear's teeth are indexed from its
   +X keyway on one setup, the keyway and the phase-0 tooth sharing the front
   view's drawn centreline at the title block's ±1° (`cone_flat_clock`):
-  T030–T120 and the 64T on the land-1 key (owner
+  T030-T120 and the 64T on the land-1 key (owner
   decision C1 keyed, 2026-11-09, PR #1992). The keyed gears share one key, so
   its play is a common crank-index time shift and only each keyway's side
-  clearance scatters. The four tip gears T006–T024 have no bore feature: each
+  clearance scatters. The four tip gears T006-T024 have no bore feature: each
   is clocked to T030 by one blade of the MHA-DT-03-TL-02 phasing comb in the
   tooth space beside its phase-0 tooth (owner rulings 2026-11-09,
   2026-11-10 and 2026-11-13) while its LOCTITE 638 bond grabs, so it sits
   within its blade's play, the comb's slide in T030's space and its lean
   between its two T030 blades and its yaw on T030's face (±0.866 mm of pitch arc at T006, the worst),
   drawn per gear (`cone_tip_bond_clock`). The former D-flat
-  play on lands 2–4 and its per-land mean residual retired with the flats.
+  play on lands 2-4 and its per-land mean residual retired with the flats.
   Crank in one direction only; a
-  reversal re-seats every mesh on the other flank (0.05–0.20 mm backlash).
-- **Every clearance in the position-driven chain is benign under one-sided load** — strap on
-  cam, rod pin, rocker pivot, bar foot, top pin, spring hooks — because the channel spring
+  reversal re-seats every mesh on the other flank (0.05-0.20 mm backlash).
+- **Every clearance in the position-driven chain is benign under one-sided load** (strap on
+  cam, rod pin, rocker pivot, bar foot, top pin, spring hooks), because the channel spring
   preloads the whole chain in one direction for a station of fixed sign. The strap's
   0.20 mm diametral clearance would otherwise be a 2.3 %-of-amplitude step: it becomes a DC
   offset the mean-line zero removes. Fit classes on these joints exist to prevent binding, not
@@ -545,7 +545,7 @@ operator forms from step 1; the table is the only data the procedure needs beyon
 
 1. **Set each bar to its linear station** $x_i \cdot 88$ mm from the rocker pivot (every
    station ≥ 0, the only side the CAD builds) with the measuring stick, Michelson's way
-   (MHA-MS-00 steps 11–13A: the stop clamped at the station's stick reading, its end face on
+   (MHA-MS-00 steps 11-13A: the stop clamped at the station's stick reading, its end face on
    the rocker arm's outer tip, the bar slid out to the stick's 10 end; #2434, delegated ruling
    2026-11-17, no precedent, option 2, owner review on #2144). The stick's zero is not at the
    pivot: `READOUT.md`'s stick-reading
@@ -553,19 +553,19 @@ operator forms from step 1; the table is the only data the procedure needs beyon
    0.2 tick. Then **record the ordinate it actually reads** from the station table in the shipped
    `READOUT.md` (verify the table on the assembled machine from single-channel runs: one bar
    alone at each station, its k = 0 amplitude as a fraction of a full-scale bar's). The read
-   ordinate differs from the set one — an idle bar at zero reads $\ell$ = 0.029, not
-   0 — and that difference is what the correction subtracts. Every trial then carries the read-vs-set vector
-   $\sum_i (x^{read}_i - x^{set}_i)\cos(ik\pi/20)$ — for idle bars $20\ell$ at k = 0, $-\ell$ at
-   odd k, 0 at even k ≥ 2 — subtracted from every reading (in ordinate units, after
+   ordinate differs from the set one (an idle bar at zero reads $\ell$ = 0.029, not
+   0), and that difference is what the correction subtracts. Every trial then carries the read-vs-set vector
+   $\sum_i (x^{read}_i - x^{set}_i)\cos(ik\pi/20)$ (for idle bars $20\ell$ at k = 0, $-\ell$ at
+   odd k, 0 at even k ≥ 2), subtracted from every reading (in ordinate units, after
    normalising). Graduate or
-   calibrate the stick from single-channel runs, not from a ruler — the gain deviates from
-   linear by 0.9–1.1 % across the range (table above), and Michelson's own stick was "hand
+   calibrate the stick from single-channel runs, not from a ruler: the gain deviates from
+   linear by 0.9-1.1 % across the range (table above), and Michelson's own stick was "hand
    stamped, unevenly spaced" for the same reason. Set each bar by interpolating to 1/5 of the
    stick's 1.42 mm minor division (`READOUT.md` step 1): a 0.28 mm step gives ±0.14 mm
-   rounding, ±0.25 mm with eye and parallax — the budget's setting term. A bar at a zero
+   rounding, ±0.25 mm with eye and parallax (the budget's setting term). A bar at a zero
    ordinate cannot be set below the pivot, so its setting error is one-sided [0, +0.25]: on
    average it stands at +0.125 mm, so **record its read ordinate at that station** (0.0294,
-   not the table's 0.0281 at 0) — a lift of the same kind as the null lift, removed by the same
+   not the table's 0.0281 at 0). That is a lift of the same kind as the null lift, removed by the same
    read-vs-set vector, so only the scatter about it survives; a full-scale bar is one-sided the
    other way, [−0.25, 0] against the travel stop, recorded at 87.875 mm (0.9986). `READOUT.md`
    prints both numbers; the Monte Carlo samples both one-sided bands and subtracts the same
@@ -573,8 +573,8 @@ operator forms from step 1; the table is the only data the procedure needs beyon
 2. **Normalise each trial by its own k = 0 reading** in the units the operator has: with
    $S = \sum_i x^\text{read}_i$ and $C_2 = \sum_i x^\text{read}_i\kappa_i$ (both ordinate-unit
    sums from step 1) the k = 0 pen reading is $r_0 = s\,(S + C_2)$, so the trial's pen scale is
-   $s = r_0/(S + C_2)$ and every reading becomes $r_k/s$ — Michelson's normalisation to the
-   greatest term, with no internal unit needed (`READOUT.md` step 3; the model's
+   $s = r_0/(S + C_2)$ and every reading becomes $r_k/s$ (Michelson's normalisation to the
+   greatest term, with no internal unit needed; `READOUT.md` step 3, and the model's
    `read_coefficients` is the same arithmetic). This removes all common-mode
    gain, including the magnifier setting, so the magnifier is reset per trial to bring the
    k = 0 term to the full stroke. Its finite range is the conservative component
@@ -610,12 +610,12 @@ operator forms from step 1; the table is the only data the procedure needs beyon
    measured: run channel 20 alone;
    $\kappa = (r_\text{even}-|r_\text{odd}|)/(r_\text{even}+|r_\text{odd}|)$ over its
    alternating readings). Use the **read** ordinate, not the set one: an idle bar still moves
-   (its $c_1$ is the null lift), so its second harmonic is $\kappa\,x^\text{read} \neq 0$ — on
+   (its $c_1$ is the null lift), so its second harmonic is $\kappa\,x^\text{read} \neq 0$; on
    `pair_1_20` the 18 idle channels' $c_2$ is what the correction removes.
 6. **Crank in one direction**, and read coefficient $k$ after $2k$ turns (the 80-turn period
    makes $\theta_k = k\pi/20$ exactly two turns apart) with the crank stopped and its arm
    pointing straight down, the saved pose, judged by eye or, if needed, with a digital angle
-   gauge on the arm (owner ruling 2026-11-20, #2385), rather than at a ruled abscissa on a
+   gauge on the arm (owner ruling 2026-11-20, #2385), instead of at a ruled abscissa on a
    moving paper.
 7. Report errors as $e_k = (O_k - C_k)/\max_j|C_j|$ with $C_k$ computed by the **same
    20-sample rule** the machine realises, so quadrature error is never charged to the hardware.
@@ -628,9 +628,9 @@ operator forms from step 1; the table is the only data the procedure needs beyon
 | channel phase | same runs, zero-crossing position vs. expected | cam-to-notch, mesh lag | ≤ 0.4° each (0.25° + 0.14° budgeted) |
 | hysteresis | one bar at full scale, crank forward then back slowly | knife edge, wheel bearing, wire preload | proposed: trace width ≤ 1 % of that channel's stroke (an edge rolling-resistance length ≤ 0.005 mm at the derived load) |
 | station table check | one bar alone at each station, k = 0 amplitude vs a full-scale bar | slide-arc height, contact offset, gain curvature | matches the `READOUT.md` table; idle bar reads ≈ 0.029; subtract the read-vs-set vector (20ℓ at k = 0, −ℓ at odd k) from every trial |
-| broad-input benchmark | Michelson's Gaussian ($e^{-(0.1i)^2}$) and half-range rectangle, corrected readout | everything | MAE ≈ 0.7 %, max ≈ 2 % of the greatest term — historical parity |
+| broad-input benchmark | Michelson's Gaussian ($e^{-(0.1i)^2}$) and half-range rectangle, corrected readout | everything | MAE ≈ 0.7 %, max ≈ 2 % of the greatest term (historical parity) |
 | sparse-input stress | channels 1 and 20 alone | consistency without averaging | expected worst coefficient ≤ 2 % (p99 2.383 reported) |
-| pinion-spring bend coupon (before forming MHA-DT-24) | cut a coupon from the 2325K19 roll along its 50 in length (bend line across the rolling direction, as the part is cut); bend it 90° and 25° over a 7/32 in (Ø5.56) drill-rod mandrel, R2.78, at or under the R2.8 the ±0.5 formed band accepts on both R3.3 bends; then form one leaf and measure its free preset | whether 17-7 PH Condition C takes the tightest radius the drawing accepts at 0.015 in — the R3.3 nominal is proxied from NASA SP-5089 Table XXXI (hardened STA sheet, 0.012–0.016 in, R 0.13 in), and Condition C has less elongation, so the coupon qualifies the band's low limit, not the nominal | no crack or orange peel on the outside of either bend under a 10× loupe; the free crest preset measures 2.55 ± 0.5 into the flank (the formed band whose every corner the preload and stress gates in `build_dt_drive_train_assembly` walk); a crack moves both nominal radii up until the coupon passes at their low limit, and re-runs the corner gates |
+| pinion-spring bend coupon (before forming MHA-DT-24) | cut a coupon from the 2325K19 roll along its 50 in length (bend line across the rolling direction, as the part is cut); bend it 90° and 25° over a 7/32 in (Ø5.56) drill-rod mandrel, R2.78, at or under the R2.8 the ±0.5 formed band accepts on both R3.3 bends; then form one leaf and measure its free preset | whether 17-7 PH Condition C takes the tightest radius the drawing accepts at 0.015 in (the R3.3 nominal is proxied from NASA SP-5089 Table XXXI, hardened STA sheet, 0.012-0.016 in, R 0.13 in, and Condition C has less elongation, so the coupon qualifies the band's low limit, not the nominal) | no crack or orange peel on the outside of either bend under a 10× loupe; the free crest preset measures 2.55 ± 0.5 into the flank (the formed band whose every corner the preload and stress gates in `build_dt_drive_train_assembly` walk); a crack moves both nominal radii up until the coupon passes at their low limit, and re-runs the corner gates |
 
 ## Fit classes (interfaces that must carry a rule)
 
@@ -657,7 +657,7 @@ leaves its targets.
 
 ## Current analytic clearance assertions (kept, being migrated)
 
-The build scripts already assert clearance margins analytically (and raise on violation) — these
+The build scripts already assert clearance margins analytically (and raise on violation); these
 are the concrete realizations of the classes above, being lifted into `tolerances/`. A raising
 guard is a check in the sense of "Checks in spec modules and tests" and has its entry in the
 check register; one that cannot give the three answers is removed, not kept because it passes:
@@ -666,7 +666,7 @@ check register; one that cannot give the three answers is removed, not kept beca
 - oblique cone↔drum mesh set point (edge slack, `cone_set_stack`). The engaged cone centre is
   set by feel at assembly and locked with the cone-lock-knob (MHA-DT-VN-51); the
   swing stop screw (the shared MHA-SH-VN-52 in its swing-stop occurrence) only limits the disengaged swing;
-- rack–pinion backlash;
+- rack-pinion backlash;
 - bushing clearance under the amplitude-bar foot.
 
 ## Open items the budget exposed
@@ -739,7 +739,7 @@ check register; one that cannot give the three answers is removed, not kept beca
   stations are unchanged and the pattern is located **Ø.010 RFS**, the shop
   table's cap for a tap with no fit word (#2326). The shortest in-band
   anchor, backed out its full turn, keeps full thread through the thickest
-  in-band plate (6.858–7.366 mm limits); its cut end hangs **2.525 mm** below the plate
+  in-band plate (6.858-7.366 mm limits); its cut end hangs **2.525 mm** below the plate
   underside nominally, **2.921 mm** at most. The counter **9490T1 #10-24**
   keeps its boss-through trim with its eye **3.836 mm** above the boss top,
   no jam nut; neither counter anchor nor boss pose changes. Existing upper
@@ -753,10 +753,10 @@ check register; one that cannot give the three answers is removed, not kept beca
   underside rear-bottom-right **(+X,−Y,−Z)** at **1:4**, keeping six views.
   The gooseneck end plug (MHA-SM-05) remains Ø.500 to retain the counter's double loop.
   Option A's historical source-union estimate at the prior **8.20 mm** receiver
-  depth is **+6.769 cm³**, approximately **49–53 g**,
-  only at illustrative density 7.2–7.85 g/cm³; its signed-change centroid is
+  depth is **+6.769 cm³**, approximately **49-53 g**,
+  only at illustrative density 7.2-7.85 g/cm³; its signed-change centroid is
   **(22.744, −3.517, −0.0777) mm**, not the final part CG. The corresponding
-  level-pose gravity moment is **10.87–11.85 N·mm**, excluding out-of-plane
+  level-pose gravity moment is **10.87-11.85 N·mm**, excluding out-of-plane
   root-blend changes and every later rib-depth change, including the current
   uniform **5.00 mm** ribs. These are historical estimates, not current
   mass/CG acceptance values (derivation and limits in [machining DFM](machining-dfm.md#summing-lever--knife-edge-t1--least-forgiving-interface)).
@@ -771,7 +771,7 @@ check register; one that cannot give the three answers is removed, not kept beca
   earlier calibration and gravity measurements do not certify #2129.
   Assembly seating uses the native supplier surfaces, not the ideal-circle
   offsets used to initialize the model. Supplier and replica probes found the
-  same 3.7–4.4 µm departure from the nominal round-wire envelope at the counter
+  same 3.7-4.4 µm departure from the nominal round-wire envelope at the counter
   contact. The builders bracket actual assembly interference and take the clear
   endpoint to 0.000001 mm positional convergence; they do not waive small
   intersection volumes. A current seat has zero reported interference and either
@@ -814,11 +814,11 @@ check register; one that cannot give the three answers is removed, not kept beca
 
   The bracket-arm load screen uses the same fitted frame for gravity:
   $a_{\max}=L_{\max}-N_{\min}/2-P_{\min}=161.710$ mm from the neck,
-  rather than the nominal fixed-tip 160 mm. It conservatively applies the
+  not the nominal fixed-tip 160 mm. It conservatively applies the
   whole lever-group weight at that station; the built hook, wire direction,
   neck and relocated mounting row retain their actual machine coordinates.
   Joint moments use that actual row's centroid projected to the seat plane,
-  including its −0.71 mm relocation rather than the old nominal row.
+  including its −0.71 mm relocation, not the old nominal row.
   Section calculations use minimum accepted **11.7 × 10.9 mm**, not nominal
   12.5 × 11.0; the longest printed seat distance, independent head locations
   and shortest grip bound the arm span at **91.311 mm** (#1038: the lever's
@@ -852,7 +852,7 @@ check register; one that cannot give the three answers is removed, not kept beca
   minimum and built settings, including nonlinear spring equilibrium and wire
   tangency. Distinguish physical wire pitch radius from display stand-off.
   The counter eye's mid-shank axial station is a placement convention; check
-  axial contact migration and retaining-head clearance rather than assuming
+  axial contact migration and retaining-head clearance instead of assuming
   friction holds that station.
 - **Knife and pen performance still need physical evidence.** The 0.005 mm
   rolling-resistance assumption is not established by a material name or the
@@ -868,24 +868,24 @@ check register; one that cannot give the three answers is removed, not kept beca
 
 ## Scope of manufacturing outputs
 
-Reassessed in [`tolerance-gdt-assessment.md`](./tolerance-gdt-assessment.md) §11 — nothing here is
+Reassessed in [`tolerance-gdt-assessment.md`](./tolerance-gdt-assessment.md) §11; nothing here is
 left "deferred":
 
-- **GD&T (full, ASME Y14.5-2018), surface-finish specs, critical-feature callouts — IN SCOPE.**
+- **GD&T (full, ASME Y14.5-2018), surface-finish specs, critical-feature callouts: IN SCOPE.**
   Held in config, stamped into the model as PMI, imported onto the drawings, audited. The full
-  vocabulary is available — form, orientation, location (true position + MMC/LMC bonus), profile,
-  and runout, over explicit datum reference frames — applied **functionally**: a feature-control
+  vocabulary is available (form, orientation, location (true position + MMC/LMC bonus), profile,
+  and runout, over explicit datum reference frames), applied **functionally**: a feature-control
   frame appears only where the error model rewards it (the knife edge, the cams, channel
   consistency), and a general tolerance block (an ASME decimal-place title-block table; ISO 2768 if
   drawing to ISO) governs everything unspecified. This
   **retires the earlier "lite" cap** that limited geometry to dial-indicator runout on the theory the
-  audience couldn't parse frames — the supplement now ships a GD&T primer instead (see assessment
+  audience couldn't parse frames; the supplement now ships a GD&T primer instead (see assessment
   §1/§5).
-- **2D shop drawings — IN SCOPE (planned).** A hobby machinist builds from a dimensioned, toleranced
+- **2D shop drawings: IN SCOPE (planned).** A hobby machinist builds from a dimensioned, toleranced
   print, so generated PDF drawings (Tier-1 precision-critical parts first) are the vehicle that
   carries the tolerances to the bench. Same `SaveAs3` path the STEP/STL export already uses; a new
   `drawing:<stem>` doit task that takes the COM seat lock.
-- **CAM (STEP→CAM→G-code) — IN SCOPE, deferred until the nominal model is frozen and validated.**
+- **CAM (STEP→CAM→G-code): IN SCOPE, deferred until the nominal model is frozen and validated.**
   The build is manual-primary for fidelity, with the PM-30MV **CNC** cutting the repetitive high-count
   parts (20 cams, 19+19 spacer bushings, cone/cylinder gear train). The primary feed is the **3D solid
   via STEP** (emitted by `SaveAs3` in `export_models.py`/`cut_release.py`) into **Fusion 360**
@@ -893,6 +893,6 @@ left "deferred":
   neutral export writes one STEP per SLDPRT (active config), so a multi-config part like the 20-config
   `dt-cone-gear` needs a **per-config STEP export path added** before all 20 can be fed to CAM (see the
   assessment §11). Authored after the §4 Findings close. Manual mill + lathe still make every one-off part.
-- **DXF — narrow role, NOT the primary CAM feed.** 2D only; used only for genuinely flat parts, 2.5D
-  contour/indexed profiles (cam/gear-tooth flanks), and inspection-reference overlays — subordinate to
+- **DXF: narrow role, NOT the primary CAM feed.** 2D only; used only for genuinely flat parts, 2.5D
+  contour/indexed profiles (cam/gear-tooth flanks), and inspection-reference overlays, subordinate to
   the STEP→CAM path (which handles the real 3D solids). Carries geometry, not tolerances.

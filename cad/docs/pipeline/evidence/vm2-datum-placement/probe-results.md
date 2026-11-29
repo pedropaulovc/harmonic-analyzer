@@ -68,7 +68,7 @@ Rack source bytes changed during the requested-position trial:
 - Before: `1cce146435cf80cac5d9827bd76e0b6948764ed314f5304956e08acc1e46bd96`
 - After: `612fda6a2db58670dce187b1e59016f721067a9f89c4a374b06bee035407bc15`
 
-The probe failed rather than accepting this change. The
+The probe failed instead of accepting this change. The
 [read-only inventory](probes/rack-export-failure-inventory.json) found the exact
 source and saved partial drawing clean. The
 [closure receipt](probes/rack-export-failure-closed.json) preserves the identity

@@ -24,7 +24,7 @@ These DOF files describe driving entities, rest values and verification position
 - Both adapter pins: `2269009ed56712867826516f4406afc98a0c2814`.
 - Candidate `closed-64c3dab4/snapshot.zip`: 325,124,327 bytes, SHA-256 `d225536a25209191f422dbbf47c16af8f9aecd636b5b03baf0bc0e2876f70569`. Its whole-file hash and size were rechecked. This comparison reread and hash-verified 260 selected members against the frozen receipt, including the native files, sidecars, ledger, cache log and relevant source/telemetry. Current live outputs were not used.
 - Baseline manifest SHA-256: `2bbab87b02b55141689d0b96fae047154651ebc4a1725067d8626684fabec9b7`. The prior publication-validation receipt hash was rechecked, and all 130 published comparison sidecars were rehashed. The original baseline native ZIP is retained on VM2, not supplied in this publication; its native hashes are historical manifest evidence.
-- All 115 paths in the candidate no-save closure witness match the snapshot. This set covers 106 leaf parts, eight assemblies and the top drawing. `chain-sprocket.SLDPRT` and `hex-bolt.SLDPRT` are outside that witness; both are present and hash-verified in the snapshot. Thus “115 closure paths” must not be presented as all 116 part/assembly files.
+- All 115 paths in the candidate no-save closure witness match the snapshot. This set covers 106 leaf parts, eight assemblies and the top drawing. `chain-sprocket.SLDPRT` and `hex-bolt.SLDPRT` are outside that witness; both are present and hash-verified in the snapshot. Thus "115 closure paths" must not be presented as all 116 part/assembly files.
 
 ## Separate identity and recipe results
 

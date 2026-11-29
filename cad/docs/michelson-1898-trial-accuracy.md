@@ -1,4 +1,4 @@
-# Michelson–Stratton 1898 trial accuracy and its use in machining tolerances
+# Michelson-Stratton 1898 trial accuracy and its use in machining tolerances
 
 ## Decision
 
@@ -6,7 +6,7 @@ Michelson and Stratton's published trials establish a **whole-device performance
 
 - typical coefficient error: about **0.7% of the largest coefficient**;
 - largest tabulated individual coefficient difference: **2.0% of the largest coefficient**;
-- authors' application context: **1–2% error** where high accuracy is not required.
+- authors' application context: **1-2% error** where high accuracy is not required.
 
 Use those values to judge the assembled and calibrated analyzer and to constrain a sensitivity-based tolerance budget. **Do not apply 0.7% or 2% directly to every part dimension.** The paper gives no dimensions, fits, clearances, runout limits, surface finishes, spring-rate tolerances, or allocation of total error among mechanisms.
 
@@ -14,14 +14,14 @@ This document is the source of truth for the **historical trial benchmark and it
 
 ## Source and method
 
-Source: A. A. Michelson and S. W. Stratton, “A New Harmonic Analyzer,” *American Journal of Science*, fourth series, vol. V (January 1898), pp. 1–13.
+Source: A. A. Michelson and S. W. Stratton, "A New Harmonic Analyzer," *American Journal of Science*, fourth series, vol. V (January 1898), pp. 1-13.
 
 Repository scan: [`28_Michelsons_1898_Paper.pdf`](../../references/albert-michelsons-harmonic-analyzer/28_Michelsons_1898_Paper.pdf), SHA-256 `640058610cd84bb467d08d84ec2d759a71d7c26bf41205324097d67009f5733a`.
 
 The four landscape PDF pages were rendered at 300 dpi for inspection, but their
 embedded source rasters are about 100 dpi; upsampling adds no source detail. The
 numerical comparisons below are transcribed from the printed `obs.`, `calc.`, and
-`Δ` tables on journal pp. 10–11. Derived absolute statistics use the printed `Δ`
+`Δ` tables on journal pp. 10-11. Derived absolute statistics use the printed `Δ`
 column, normalized to the greatest tabulated term (`100`).
 
 Two printed signs disagree with subtraction of the adjacent values: Figure 11
@@ -33,19 +33,19 @@ treat the printed `Δ` signs literally and are therefore transcription-sensitive
 The grid-paper figures were inspected independently. In the extracted JPEGs, a minor
 grid square is about four pixels wide and traces are about one to three pixels thick.
 Following a trace therefore carries about `±1–2 px` (`±0.25–0.5` minor square)
-uncertainty before scan skew and annotations. None of Figures 11–13 gives a numeric
+uncertainty before scan skew and annotations. None of Figures 11-13 gives a numeric
 vertical scale that converts this separation into coefficient units, and some curves are
 intentionally displaced instead of overlaid. The printed tables are the only defensible
 numeric comparison.
 
 Three primary statements govern the interpretation:
 
-- journal p. 11, Figure 11 trial: “The average error is only 0·65 of one per cent. of the
-  value of the greatest term”;
-- journal p. 11, Figure 12 trial: “Here the average error is only 0·7 per cent of the
-  value of the greatest term”;
-- journal p. 13: the machine saves substantial labor “in cases where an error of one or
-  two per cent is unimportant.”
+- journal p. 11, Figure 11 trial: "The average error is only 0·65 of one per cent. of the
+  value of the greatest term";
+- journal p. 11, Figure 12 trial: "Here the average error is only 0·7 per cent of the
+  value of the greatest term";
+- journal p. 13: the machine saves substantial labor "in cases where an error of one or
+  two per cent is unimportant."
 
 ## What the trials measured
 
@@ -61,7 +61,7 @@ The paper does not separate these contributions. Its numbers are end-to-end erro
 
 The paper also mentions encouraging results from an earlier **20-element** machine (journal p. 2) but publishes no numerical trial data for it. The numerical results below belong to the **80-element** machine and must not be presented as a demonstrated accuracy of this project's 20-element reconstruction.
 
-## Trial 1 — rectangular input, Figure 11
+## Trial 1: rectangular input, Figure 11
 
 For a function constant from `0` to `a` and zero elsewhere, the exact integral underlying its cosine coefficient is
 
@@ -106,9 +106,9 @@ end row it omitted from the stated twenty-coefficient average.
 
 ![Figure 11 (journal p. 9): measured coefficient curve on grid paper, with A the 25-term calculated summation and B the observed trace](../../references/albert-michelsons-harmonic-analyzer/ch28_images/page003_img02.jpeg)
 
-**Image reading.** The upper grid-paper plot follows the expected damped oscillatory `sin(ka)/k` form, including repeated zero crossings and alternating lobes. The lower curves are explicitly labelled `A` (calculated, 25 terms) and `B` (observed), but they are vertically offset for legibility. Their pixel separation is therefore not an error ordinate. The image supports the table's qualitative conclusion—correct phase, sign, and rectangular reconstruction—but cannot improve on the printed coefficient errors.
+**Image reading.** The upper grid-paper plot follows the expected damped oscillatory `sin(ka)/k` form, including repeated zero crossings and alternating lobes. The lower curves are explicitly labelled `A` (calculated, 25 terms) and `B` (observed), but they are vertically offset for legibility. Their pixel separation is therefore not an error ordinate. The image supports the table's qualitative conclusion (correct phase, sign, and rectangular reconstruction), but cannot improve on the printed coefficient errors.
 
-## Trial 2 — Gaussian input, Figure 12
+## Trial 2: Gaussian input, Figure 12
 
 The second input is
 
@@ -130,7 +130,7 @@ Journal p. 11 prints thirteen rows (`n = 0…12`). Its `Δ` sequence is:
 ```
 
 The authors report an average error of **0.7% of the greatest term**. The paper
-calls these the “first twelve terms” while printing 13 rows (`n = 0…12`).
+calls these the "first twelve terms" while printing 13 rows (`n = 0…12`).
 Averaging all 13 gives `0.723%`; averaging `n = 0…11` gives `0.692%`. Both round
 to the printed `0.7%`. The Figure 11-style harmonic-only interpretation
 `n = 1…12` gives `0.783%`, which rounds to `0.8%` and is therefore excluded.
@@ -155,7 +155,7 @@ $$
 plotted observed points and no calculated overlay, so the image supports only the smooth,
 even, rapidly decaying shape. The observed-versus-calculated comparison exists in the
 printed table. Because the coefficients approach zero, the paper reports absolute
-discrepancy against the largest term rather than percent error per coefficient.
+discrepancy against the largest term instead of percent error per coefficient.
 
 ## Combined numerical estimate
 
@@ -178,9 +178,9 @@ were chosen demonstrations, not random samples from a defined population. The pr
 precision also limits secondary statistics. Figure 11 readings are predominantly quantized
 to `0.5` unit, so one tabulated observation carries up to about `±0.25% FS` rounding
 uncertainty before scan/transcription uncertainty. The pooled table retains extra digits to
-make the arithmetic reproducible; they do not represent measured precision.
+make the arithmetic reproducible; they are not measured precision.
 
-## Full synthesis/reconstruction — Figure 13
+## Full synthesis/reconstruction: Figure 13
 
 Figure 13 (journal p. 12, described on p. 13) completes the analysis/recombination
 cycle for an arbitrary outline:
@@ -196,7 +196,7 @@ results from a 20-element machine and provide no accuracy claim for this project
 
 ![Figure 13: original outline, coefficient traces, component reconstructions, and 20-term reconstructed outline](../../references/albert-michelsons-harmonic-analyzer/ch28_images/page004_img03.jpeg)
 
-The authors say `F` agrees sufficiently well with `A` for the original to be “easily recognizable.” The image confirms topology and major feature placement, including the face profile noted in the modern introduction. It does **not** support a defensible pointwise error number:
+The authors say `F` agrees sufficiently well with `A` for the original to be "easily recognizable." The image confirms topology and major feature placement, including the face profile noted in the modern introduction. It does **not** support a defensible pointwise error number:
 
 - `A` and `F` are drawn in different parts of the sheet, not on a shared baseline;
 - no common ordinate scale is stated;
@@ -222,7 +222,7 @@ The historical benchmark is:
 | Mean absolute coefficient error | **about 0.7% FS** | Historical comparison value for an 80-element, end-to-end trial |
 | RMS coefficient error | **about 0.9% FS** | Diagnostic summary derived from the two printed tables |
 | Largest individual difference | **2.0% FS** | Largest tabulated value, on journal p. 10; derived here, not stated by the authors as a limit |
-| Application-level error | **1–2%** | Authors' use-case context on journal p. 13, not a tolerance limit |
+| Application-level error | **1-2%** | Authors' use-case context on journal p. 13, not a tolerance limit |
 
 The paper does not set a mechanical-residual limit. A claim of historical parity must
 compare the assembled machine's end-to-end result with the historical `about 0.7% FS`

@@ -1,5 +1,5 @@
 number: MHA-CH-00
-# channel assembly contract -- per-assembly build data read through
+# channel assembly contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. Editing this file re-keys ONLY the channel
 # closure (its assembly leaf, its verify_soundness leaf, and whatever consumes
 # its saved .SLDASM), never a sibling assembly.
@@ -31,7 +31,7 @@ allowed_free_stems:
   - sh-vn-pivot-pin
 # Rocker swing + rod follow + bar amplitude, plus the channel lever which
 # must read under-constrained WITH the chain (closed by the J5 foot-on-arc
-# coupling off the rocker -- a frozen lever means the coupling died).
+# coupling off the rocker; a frozen lever means the coupling died).
 required_free_stems:
   - ch-rocker-arm
   - ch-connecting-rod

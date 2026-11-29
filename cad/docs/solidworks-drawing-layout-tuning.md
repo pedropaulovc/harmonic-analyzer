@@ -14,8 +14,8 @@ one section's callouts crowding the next. Also use when a SolidWorks API refuses
 a placement operation (`OffsetText` on a diametric dimension, HLR on a detail
 view, moving a section view to another sheet).
 
-Do not use for what the drawing SAYS — dimension selection, tolerancing,
-callout wording, view choice. That is `cad/docs/drawing-guidelines.md`.
+Do not use for what the drawing SAYS (dimension selection, tolerancing,
+callout wording, view choice). That is `cad/docs/drawing-guidelines.md`.
 
 ## The loop
 
@@ -64,14 +64,14 @@ get one drawing through.
 The retained report
 `C:/farm-runs/com-perf-combined-mg-inspection-20261021/reports/layout-audit/mg-magnifier-assembly.json`
 measures ASSEMBLY STEPS sequence `DetailItem376` at native extent
-[17.6178, 95.3983]–[227.9432, 258.4113] mm and CHECK `DetailItem377` at
-[17.6178, 61.8495]–[224.9324, 84.6455] mm, insertion (18, 84.4) mm.
-The title-block keep-out is [216, 0]–[431.8, 66] mm. Move CHECK's insertion
+[17.6178, 95.3983]..[227.9432, 258.4113] mm and CHECK `DetailItem377` at
+[17.6178, 61.8495]..[224.9324, 84.6455] mm, insertion (18, 84.4) mm.
+The title-block keep-out is [216, 0]..[431.8, 66] mm. Move CHECK's insertion
 to (18, 92.6) mm (+8.2 mm up), not the audit's downward hint, and sequence
 insertion ultimately from (18, 258) to (18, 260.5) mm (+2.5 mm up).
-Original-seat translation predicts CHECK extent [17.6178, 70.0495]–[224.9324,
+Original-seat translation predicts CHECK extent [17.6178, 70.0495]..[224.9324,
 92.8455] mm: 4.0495 mm above the title block and 5.0528 mm below the
-sequence's translated extent [17.6178, 97.8983]–[227.9432, 260.9113] mm.
+sequence's translated extent [17.6178, 97.8983]..[227.9432, 260.9113] mm.
 Sequence top inner-border clearance is 5.7887 mm; predicted printed gap is
 5.9353 mm. Actual median printed heights are 3.8733/3.8734 mm, so existing
 near-contact/separation thresholds are 1.93665/3.8733 mm, not nominal-font
@@ -80,8 +80,8 @@ The finished-view outline starts at x=276.6802 mm, leaving CHECK/sequence
 horizontal air of 51.7478/48.7370 mm; its caption and wire balloon are farther
 right. CHECK left/bottom inner-border clearances are 4.9178/57.3495 mm.
 The subsequent 86bc native drawing at sequence Y259.5/CHECK Y92.6 passed
-with zero gating findings, but measured sequence extent [17.6475, 96.8088]–
-[227.8142, 259.7953] and CHECK [17.6475, 70.1210]–[224.4782, 92.9963] mm.
+with zero gating findings, but measured sequence extent [17.6475, 96.8088]..
+[227.8142, 259.7953] and CHECK [17.6475, 70.1210]..[224.4782, 92.9963] mm.
 Its 3.8125 mm native gap missed our unchanged 4 mm padding acceptance,
 despite a 4.9354 mm printed gap clearing the 3.8733 mm advisory threshold.
 Evidence: `C:/farm-runs/com-perf-mg-clearance-inspection-20261021/actual-clearance-measurements.json`.
@@ -121,7 +121,7 @@ Do not hard-code a ×20 correction or change the reference's measured-fit scale
 to conceal it. Model-view insertion can also auto-drift the native sheet scale:
 pin and read back the fitted reference ratio **before** reading the sketch
 transform or creating the lines. This is the same ratio the finalizer re-pins,
-including when the reference needs 1:25 or 1:30 rather than 1:20.
+including when the reference needs 1:25 or 1:30 instead of 1:20.
 
 The recipe now requires every segment to belong to that sheet sketch and
 remain non-construction geometry. Both native endpoints inverse-map to their
@@ -262,7 +262,7 @@ comparison remain unchanged. Do not guess root names or reapply hiding.
 Bind notes returned by `IView.GetNotes` to `INote` before calling `GetText` or
 `IsBomBalloon`; raw dispatch can materialize those zero-argument members as a
 string or Boolean. Keep exact caption/uniqueness and balloon-count/native-identity
-checks rather than guessing callable forms.
+checks instead of guessing callable forms.
 
 `INote.GetExtent` also encloses an attached leader; it is not a text-only box.
 For capture-label ink checks, use native `IDisplayData` text runs with positive
@@ -312,7 +312,7 @@ evidence of the actual layout.
 When a placement guard refuses, report the stage, requested and actual
 annotation origins, native arrow tips, `OffsetText`, tolerances and differences.
 Keep unavailable probes as explicit read errors and preserve the original
-exception. A combined “line moved or text missed” error cannot distinguish a
+exception. A combined "line moved or text missed" error cannot distinguish a
 setter refusal from a clamped position, and does not justify loosening a guard.
 
 For the oblique block's multiline linear captions, after enabling `OffsetText`
@@ -339,7 +339,7 @@ pointer's text box `[161.8,228.9]..[165.1,232.5]` mm and its leader
 `(165.6,230.9) -> (163.4,222.0)` mm. C is a view-owned viewing pointer,
 not a datum-feature symbol. Keep its tip and the callout's selected counterbore
 edge; move the callout text anchor from `(188,250)` to `(212,250)` mm.
-The projected text-end route is then right of C rather than through it.
+The projected text-end route is then right of C instead of through it.
 
 On **Register recesses**, the complete native `CapRegister2Dia` block's
 horizontal shoulder at Y233.9 mm crossed `CapRegisterUpperY` at X294.5 mm,
@@ -449,7 +449,7 @@ piece must stay in the measured lower-right `(185,100)..(312,130)` mm text lane.
 The local guard also makes the already-computed report findings fatal for
 this note only: `outside-border`, `keep-out`, `text-clearance`, `text-on-view`,
 `text-on-line` and `text-unmatched`. Other notes' findings are not reclassified.
-It reuses the shared audit's geometry and clearance policy rather than
+It reuses the shared audit's geometry and clearance policy instead of
 implementing another collision checker or rerunning the audit.
 Only the leader/arrow may leave the text lane; their independent native
 geometry proofs remain below. Telemetry records the measured PDF row bounds
@@ -563,7 +563,7 @@ all existing audit kinds, fit guards and model-owned tolerance controls remain.
 
 ### Stock allowances and local drawing-number fit
 
-When the native model shows a fitted part rather than its supply blank,
+When the native model shows a fitted part instead of its supply blank,
 attach `SUPPLY n.n MIN THICK` to the real thickness's REF callout (TL-31).
 Do not dimension an undrawn blank or retain an annotation-only sketch that
 leaves a witness in empty paper. Keep the actual fitted acceptance and its
@@ -610,7 +610,7 @@ without inventing a new drawing or claiming an R20 render.
 The six other R19 gating records were classified from native/PDF/PNG evidence,
 **not demoted**: 6/7 are padded-outline `text-on-view` phantoms above detail D;
 13 is the printed U inside native `<CL-U>` that the text claim key misses;
-14–16 are printed 0.18 mm model edges the classifier expects at 0.25 mm.
+14-16 are printed 0.18 mm model edges the classifier expects at 0.25 mm.
 Their shared collector/claim/edge-classification follow-up is
 [#1419](https://github.com/pedropaulovc/harmonic-analyzer/issues/1419#issuecomment-6139402807).
 Keep those classes outside this rocker's six-class cutover; do not hide their
@@ -634,7 +634,7 @@ to the arc centre, and the old note 5 is gone). Do not replace the removed dimen
 with another offset, seed or route mechanism. Retain R23's R800/R816 positions;
 their C1/C2 clarity findings remain open. Remove automatic
 centre-mark reinsertion on front/D/E while strictly retaining the native
-2/1/1 **printed** centre-mark census, rather than counting every allocated
+2/1/1 **printed** centre-mark census instead of counting every allocated
 annotation or merely deleting the observed front pair.
 An isolated translated box is only an offline predicate control, never native
 after-fix proof. Detail D uses the existing non-feature `NoOutline` convention;
@@ -650,7 +650,7 @@ parent add the six real classes above to `STEM_ENFORCED_KINDS["ch-rocker-arm"]`.
 R21 at `3d771e59d3d2e5afc42763ff6e056693ff06da3e`, run
 `20261013T095135303Z-94e3c17bba524633997e55a0bf8a0cef`, passed the corrected
 width owner and D's `NoOutline`/persisted-crop checks on SP4, then refused
-because detail D had two type-13 annotations rather than one. R19's native
+because detail D had two type-13 annotations instead of one. R19's native
 records explain why: D's template `DetailItem352` has eight printed lines,
 whereas `DetailItem354` has readable empty display data and an anchor at
 (708.6834, 127.0803) mm, outside its crop. E similarly retains printed
@@ -668,7 +668,7 @@ entire annotation array with non-centre marks plus printed/ghost buckets, and
 preserve the exact printed
 counts. Ghosts remain untouched: deleting an invisible object adds native
 risk without improving the sheet. The R19 dump rounds coordinates to 0.1 um;
-replay fixtures must state that quantization rather than silently adding
+replay fixtures must state that quantization instead of silently adding
 runtime crop padding.
 
 R22 at `db94ffe29a8878fe6aab46181b0f66fa483cf393`, run
@@ -702,7 +702,7 @@ complete-circle exterior guard. The inside-circle attempt recorded by
 arrow extension onto the strap, despite the expected radial leader flags.
 The proposed 130/190 mm position shares that unproven mechanism; a fabricated
 tail-free fixture does not establish native behaviour. C1's finite-top-arc
-landing clarity therefore remains open, rather than claiming an off-part
+landing clarity therefore remains open instead of claiming an off-part
 leader proof. R816 also retains R23's native-proven **169/128 mm** position and
 complete-circle exterior guard; C1/C2 stay open for the current blind review.
 The 5.59 land dimension retains both real corner attachments and the unchanged
@@ -792,7 +792,7 @@ cleanup before rebuilding; never call the old drawing proxy from a failure
 cleanup path after re-resolution fails. Preserve the primary refusal and its
 timings when a still-owned selection's cleanup also fails.
 
-The [matched channel A–B–B–A report and independent replay](https://github.com/user-attachments/files/34537651/channel-matched-abba-proof.zip)
+The [matched channel A-B-B-A report and independent replay](https://github.com/user-attachments/files/34537651/channel-matched-abba-proof.zip)
 measured seven isolation calls per fresh drawing at A1/B1/B2/A2 =
 1419.6296 / 71.5919 / 72.2693 / 1663.9559 seconds: summed isolation time fell
 **95.3346% (21.43445×)**. Inputs were hash-identical in one SOLIDWORKS process,
@@ -805,7 +805,7 @@ queue time is excluded and witness overhead is reported separately.
 distinguishes full reviews from minimal-change policy passes. Raw audit findings
 are retained: the independently replayed PD balloon-9 ring-fit false positive is
 tracked in [#2305](https://github.com/pedropaulovc/harmonic-analyzer/issues/2305),
-not suppressed or “fixed” by moving correct sheet ink.
+not suppressed or "fixed" by moving correct sheet ink.
 
 ## What is readable from the API (stop guessing)
 
@@ -818,14 +818,14 @@ not suppressed or “fixed” by moving correct sheet ink.
 | Text items, height (m), anchor corner, angle | `IDisplayData::GetTextCount` / `GetTextAtIndex` / `GetTextHeightAtIndex` / `GetTextPositionAtIndex` / `GetTextRefPositionAtIndex` (`swTextPosition_e`) / `GetTextAngleAtIndex` | `types/IDisplayData/*.md` |
 | Whether an annotation renders at all | `IAnnotation::Visible` -> `swAnnotationVisibilityState_e` (1 visible, 2 half-hidden, 3 hidden) | `types/IAnnotation/Visible.md`, `enums/swAnnotationVisibilityState_e.md` |
 | Sheet ink vs template ink | `IAnnotation::OwnerType` -> `swAnnotationOwner_e` (0 view, 1 sheet, 2 template) | `types/IAnnotation/OwnerType.md` |
-| All dimensions' lines, arcs, arrows, text positions in one array | `IView::GetDimensionDisplayInfo5` (+ `GetDimensionDisplayInfoSize2`) | `types/IView/GetDimensionDisplayInfo5.md` — **current sheet/view only**, and "does not support hole callouts" |
+| All dimensions' lines, arcs, arrows, text positions in one array | `IView::GetDimensionDisplayInfo5` (+ `GetDimensionDisplayInfoSize2`) | `types/IView/GetDimensionDisplayInfo5.md` (**current sheet/view only**, and "does not support hole callouts") |
 | Sheet size | `ISheet::GetProperties2` -> `[paperSize, templateIn, scale1, scale2, firstAngle, width, height, sameCustomProp]` | `types/ISheet/GetProperties2.md` |
-| Inner border keep-out | `ISheet::GetZoneMargin(swZoneMargin_e)` — **takes the side as an argument** (top 0, bottom 1, right 2, left 3) | `types/ISheet/GetZoneMargin.md`, `enums/swZoneMargin_e.md` |
+| Inner border keep-out | `ISheet::GetZoneMargin(swZoneMargin_e)` (**takes the side as an argument**: top 0, bottom 1, right 2, left 3) | `types/ISheet/GetZoneMargin.md`, `enums/swZoneMargin_e.md` |
 | Every sheet, without activating any | `IDrawingDoc::GetSheetNames` + `IDrawingDoc::Sheet(name)` -> `ISheet`, then `ISheet::GetViews` | `types/IDrawingDoc/GetSheetNames.md`, `types/ISheet/GetViews.md` |
 | Dimensions on an INACTIVE sheet | `IView::GetFirstDisplayDimension6` | `types/IView/GetFirstDisplayDimension6.md` ("obsoletes ...5 by supporting inactive sheets") |
-| Where a datum tag REALLY went after `SetPosition2` | `IAnnotation::GetPosition` — the leader/symbol junction, not the symbol centre: reads 0–5 mm from the request on a straight attachment, 17 mm on an OD-attached tag whose attachment re-solved along the edge (bearing swung 4.7°). `IAnnotation::GetLeaderCount` is 0 for every datum tag, and in the authoring session `IDatumTag::GetLineCount/GetLineAtIndex` stay frozen at the INSERTION geometry through a rebuild — useless as a readback. | `drawing:pinion_cam` datums A–D, 2026-09-16, two seats; `_drawing_gdt.add_datum_feature` |
+| Where a datum tag REALLY went after `SetPosition2` | `IAnnotation::GetPosition` (the leader/symbol junction, not the symbol centre): reads 0 to 5 mm from the request on a straight attachment, 17 mm on an OD-attached tag whose attachment re-solved along the edge (bearing swung 4.7°). `IAnnotation::GetLeaderCount` is 0 for every datum tag, and in the authoring session `IDatumTag::GetLineCount/GetLineAtIndex` stay frozen at the INSERTION geometry through a rebuild (useless as a readback). | `drawing:pinion_cam` datums A-D, 2026-09-16, two seats; `_drawing_gdt.add_datum_feature` |
 
-All of it is **sheet space, metres**, origin at the sheet's lower-left — for
+All of it is **sheet space, metres**, origin at the sheet's lower-left, for
 view-owned annotations too (measured: a dimension inside a view 102 mm from the
 left edge reports `GetPosition` x = 0.074 m, and its `GetDisplayData` lines agree).
 Report and reason in mm; call the API in m. The third coordinate is model depth
@@ -927,7 +927,7 @@ Every one of these produced a plausible-looking wrong answer instead of an error
   `Position`, `Sheet`, `ModelToViewTransform`; `IAnnotation::OwnerType`,
   `Visible`, `Layer`; `ITableAnnotation::RowCount`/`ColumnCount`;
   `IDisplayDimension::OffsetText`/`LeaderVisibility` are all propget/propput.
-  There is no `IView::GetName` — that call raises, and a `getattr`-and-call
+  There is no `IView::GetName`: that call raises, and a `getattr`-and-call
   helper will silently fall back to a default. Read them as attributes.
 - **`IView::Sheet` is None on the sheet's own view.** `IDrawingDoc::GetViews`
   returns one array per sheet whose first entry is the SHEET's view; that entry's
@@ -940,7 +940,7 @@ Every one of these produced a plausible-looking wrong answer instead of an error
   suppression state.
 - **The sheet FORMAT is in there too.** Frame, zone letters and title-block text
   arrive as `OwnerType` = 2 (`swAnnotationOwner_DrawingTemplate`) on the sheet's
-  view — on tube-frame, 41 of the sheet view's 42 annotations. Filter to
+  view (on tube-frame, 41 of the sheet view's 42 annotations). Filter to
   `OwnerType` = 1 for sheet-owned ink, or you audit the template against itself.
 - **`GetDisplayData` is the window's rendering, not the sheet's.** A balloon's
   circle and leader start read at fit to the sheet sit where the seat's window
@@ -1064,7 +1064,7 @@ Every one of these produced a plausible-looking wrong answer instead of an error
 
 ## Longer parent-scoped identity callouts
 
-Budget the whole printed block, including its shelf, rather than just the
+Budget the whole printed block, including its shelf, instead of just the
 dimension anchor. The fulcrum shaft's `SETS MHA-CH-VN-55` block measured 44.9 mm
 wide in the native PDF and overran the inner border by 0.19 mm. Its recipe moves
 the anchor 4 mm left; the containment check uses a 45 mm envelope and retains
@@ -1103,20 +1103,20 @@ start alike when it refuses.
 Full parent-scoped Numbers can also grow a BOM without changing its column
 widths or font. On MHA-SM-00 sheet 2, the native table bottom moved from
 179.495 to 158.6533 mm after the identity cutover; its fixed caption at
-Y176 mm then overprinted rows 8–9. Measure the rebuilt top-left table's
+Y176 mm then overprinted rows 8-9. Measure the rebuilt top-left table's
 annotation position minus the sum of `ITableAnnotation.GetRowHeight` values,
-as the magnifier package does, rather than estimating from the nominal row
+as the magnifier package does, instead of estimating from the nominal row
 pitch. The summing caption follows that measured bottom with a 6 mm anchor
 offset. Its `INote.GetExtent` must prove at least 4 mm below the table and
 remain clear of the border/title block both on placement and after the final
 rebuild. Keep every BOM row, complete Number, caption text and native font;
 log the measured table bounds, caption bounds and air for native acceptance.
 
-## Refusal catalogue — do / don't
+## Refusal catalogue: do / don't
 
 **a. `IDisplayDimension::OffsetText` on a radial or diametric dimension.**
 Don't: set `OffsetText = True` on a radius/diameter dim and expect the text to
-leave the dimension line. It reads back False — measured on tube-frame's Ø5.00
+leave the dimension line. It reads back False, measured on tube-frame's Ø5.00
 cross-hole callout (`{'Diametric': True, 'OffsetText': False, ...}`), which
 failed the recipe's own assertion "cross-hole callout text did not leave its
 dimension line". `types/IDisplayDimension/OffsetText.md` says why: "Because
@@ -1127,13 +1127,13 @@ Do: the text is already leader-attached, so place it with
 What actually fixed the 93 mm tail on that callout was
 `IDisplayDimension::LeaderVisibility = 3` (`swLeaderLineNone`,
 `enums/swLeaderLineVisibility_e.md`): the tail disappeared and the arrowhead
-survived — `IDisplayData::GetArrowHeadCount` stayed 1
-(`types/IDisplayData/GetArrowHeadCount.md`). `LeaderVisibility = 2`
+survived (`IDisplayData::GetArrowHeadCount` stayed 1,
+`types/IDisplayData/GetArrowHeadCount.md`). `LeaderVisibility = 2`
 (`swLeaderLineSecond`) changed nothing, and `SetPosition2` alone re-reported the
-same position — the tail was the dimension LINE pair, not a leader. Also on the
+same position, because the tail was the dimension LINE pair, not a leader. Also on the
 dimension: `ArcExtensionLineOrOppositeSide` (radial only,
 `types/IDisplayDimension/ArcExtensionLineOrOppositeSide.md`), `DisplayAsLinear`
-(render a diameter as a linear dim, then the linear rules apply —
+(render a diameter as a linear dim, then the linear rules apply; see
 `types/IDisplayDimension/DisplayAsLinear.md`), and `SetBrokenLeader2(UseDoc,
 Broken)` (`types/IDisplayDimension/SetBrokenLeader2.md`). Re-read the geometry
 from `GetDisplayData` afterwards; the render is not the evidence.
@@ -1155,7 +1155,7 @@ connector from that arc ends below both complete printed rows, leaving at least
 0.9338 mm ink air. Do not freeze or rigidly translate the old connector's arc
 attachment. The regression replays both native/PDF rows, the complete neighboring
 blocks and witnesses, the retained arc/arrows, and the entire possible connector
-envelope. The connector crosses the upper height witness rather than the lower
+envelope. The connector crosses the upper height witness instead of the lower
 one, a line/line crossing, not text. These are placement projections: fresh
 native/PDF inspection must prove the actual re-solved route and full-sheet ink.
 The model-owned angle, one-place precision, symmetric band, attachments, all six
@@ -1232,7 +1232,7 @@ extended centre mark.
 
 **b. `IView::SetDisplayMode4` refusing HLR on a native detail view.**
 Don't: read `False` as "detail views can't do HLR". Two causes, both documented
-in `types/IView/SetDisplayMode4.md`: (1) `UseParent = True` — "If UseParent is
+in `types/IView/SetDisplayMode4.md`: (1) `UseParent = True`: "If UseParent is
 true and a parent view exists, then this method's Mode, Faceted, and Edges
 parameters are ignored"; (2) a same-mode set is a no-op that also returns False.
 Do: pass `UseParent = False` and assert the RESULT, not the return value:
@@ -1241,20 +1241,20 @@ mode you asked for (`types/IView/GetUseParentDisplayMode.md`,
 `types/IView/GetDisplayMode2.md`). This is what
 `_drawing_view_display.set_hidden_lines_visible` does: `SetDisplayMode4(False, HLR,
 ...)`, verify, then `SetDisplayMode4(False, HLV, ...)`, verify. There is no
-`UseParentSettings` property — not found in the bundle; the flag is the first
+`UseParentSettings` property (not found in the bundle); the flag is the first
 argument of `SetDisplayMode4`. Modes are `swViewDisplayMode_e`: 1 wireframe
 (= hidden lines visible), 2 hidden lines removed, 3 hidden lines greyed.
 
 **c. Moving a section/detail view to another sheet.**
-Don't: assign `IView::Sheet` — it is get-only (`types/IView/Sheet.md`), and no
+Don't: assign `IView::Sheet`: it is get-only (`types/IView/Sheet.md`), and no
 `IView::SetSheet` / `IDrawingDoc` view-move method exists in the bundle
 (`IDrawingDoc` has `PasteSheet` and `ReorderSheets`, which move whole SHEETS;
 `IModelDocExtension::MoveOrCopy` moves selected annotations/sketch entities
-WITHIN a sheet — `types/IModelDocExtension/MoveOrCopy.md`). **No API to relocate
+WITHIN a sheet; see `types/IModelDocExtension/MoveOrCopy.md`). **No API to relocate
 an existing view across sheets was found in the bundle.**
 Do: re-create the view on the destination sheet from its own definition and
-delete the original — `IDrawingDoc::CreateSectionViewAt5` /
-`CreateDetailViewAt4` on the new sheet, then re-apply its display mode, scale
+delete the original (`IDrawingDoc::CreateSectionViewAt5` /
+`CreateDetailViewAt4` on the new sheet), then re-apply its display mode, scale
 and annotations. In a recipe this is cheaper than it sounds, because the recipe
 already owns the code that created it: parameterise the sheet, do not migrate
 the object.
@@ -1286,13 +1286,13 @@ REF value.
 Don't: trust `GetDisplayMode2` / `GetFacettedHlrDisplay` to mean the EXPORT will
 carry the dashed edges. An annotation attached after placement leaves the HLV
 edge set unregenerated, and `IView::UpdateViewDisplayGeometry` does not rebuild
-it — that method "accesses new view geometry before Microsoft has repainted the
+it: that method "accesses new view geometry before Microsoft has repainted the
 window" (`types/IView/UpdateViewDisplayGeometry.md`), which is a repaint
 concern, not a regen. `IModelDoc2::GraphicsRedraw2` is display-only and marked
 Obsolete in favour of `IModelView::GraphicsRedraw`
 (`types/IModelDoc2/GraphicsRedraw2.md`).
 Do: re-assert the display mode AFTER the last annotation on that view, with a
-real mode CHANGE (HLR then HLV), then verify with `GetDisplayMode2` —
+real mode CHANGE (HLR then HLV), then verify with `GetDisplayMode2`.
 `_drawing_view_display.set_hidden_lines_visible` exists for exactly this and is
 idempotent by design.
 
@@ -1300,7 +1300,7 @@ idempotent by design.
 Don't: chase hatch flags first. `IDrSection::GetAutoHatch` /
 `SetAutoHatch` / `ScaleHatchPattern` control the pattern
 (`types/IDrSection/GetAutoHatch.md`), but an unhatched olive face is the
-signature of a cut that did not close — the section line does not span the
+signature of a cut that did not close: the section line does not span the
 view, so SolidWorks renders an uncut face instead of a section.
 Do: read `IView::GetSection` -> `IDrSection`
 (`types/IView/GetSection.md`) and check `GetPartialSection()`
@@ -1309,10 +1309,10 @@ for a partial cut, the section line is short: extend it past both silhouette
 edges, or call `SetPartialSection(False)`
 (`types/IDrSection/SetPartialSection.md`). `GetLineInfo` / `IGetLineSegmentCount`
 give the line's actual extent to compare against `IView::GetOutline`.
-(`ISectionViewData` is the MODEL-side section-view feature — `FirstPlane`,
-`GraphicsOnlySection` — not the drawing section; do not reach for it here.)
-When a short line is what you WANT — an ASME removed section through one rail
-of a symmetric frame, not that rail and its unannotated twin — ask for it:
+(`ISectionViewData` is the MODEL-side section-view feature, with `FirstPlane`
+and `GraphicsOnlySection`, not the drawing section; do not reach for it here.)
+When a short line is what you WANT (an ASME removed section through one rail
+of a symmetric frame, not that rail and its unannotated twin), ask for it:
 `_drawing_sections.create_section_view(..., partial=True)` passes
 `swCreateSectionView_Partial` (0x10) to `CreateSectionViewAt5`, SolidWorks
 sections just the span, the cut closes, and `GetPartialSection()` reads True by
@@ -1325,15 +1325,15 @@ full-cut centre.
 Don't: insert the label as a sheet note. A note whose leader ENDS on a view
 is, to the audit, a sheet-owned leader crossing that view (12 findings for six
 labels), and it does not move with the view.
-Do: insert it while the view is active — `add_leader_note(..., view=view)`
+Do: insert it while the view is active (`add_leader_note(..., view=view)`
 activates the view first and proves `IAnnotation::OwnerType ==
-swAnnotationOwner_DrawingView` (0) — so the view owns it, lists it under
+swAnnotationOwner_DrawingView` (0)) so the view owns it, lists it under
 `GetAnnotations`, and the audit exempts the one view a leader is allowed to land
 on. `place_pictorial_sheet` does this for every octant face label.
 
 **f3. Face names: the print's or the machine's?** The fleet's pictorial face
 labels default to the PRINT's (FRONT = the face `*Front` shows, +Z; RIGHT =
-+X) — the ASME orientation-key reading. The MACHINE's front is model −Z
++X), which is the ASME orientation-key reading. The MACHINE's front is model −Z
 (`dimensions.yaml` "Z = depth (− front)"), and model-owned dimension names
 carry that word (`StudFrontZ` → "FRONT HANGER Z"). When a package prints both,
 a blind reviewer reads them as conflicting locations, and a key note that
@@ -1479,7 +1479,7 @@ ambiguous.
 Do: pick by COORDINATE, decided at build time from geometry.
 `IBody2::GetFaces` (`types/IBody2/GetFaces.md`) plus `IFace2::GetBox` ->
 `[XCorner1, YCorner1, ZCorner1, XCorner2, YCorner2, ZCorner2]`
-(`types/IFace2/GetBox.md`) identifies which bore is which by position — note its
+(`types/IFace2/GetBox.md`) identifies which bore is which by position. Note its
 warning that the box is approximate and "may vary after rebuilding", so use it
 to DISCRIMINATE between well-separated candidates, never as a dimension. Then
 select with `IModelDocExtension::SelectByID2(Name="", Type="FACE", X, Y, Z, ...)`
@@ -1488,7 +1488,7 @@ select with `IModelDocExtension::SelectByID2(Name="", Type="FACE", X, Y, Z, ...)
 which "selects the first entity ... intersected by a ray" and, unlike the
 obsolete `IModelDoc2::SelectByRay`, re-selects "the original entity ...
 regardless of the viewing transform". In a DRAWING, "use model space view to
-determine the selection vector" — project through `IView::ModelToViewTransform`
+determine the selection vector": project through `IView::ModelToViewTransform`
 (get-only, `types/IView/ModelToViewTransform.md`), which is what
 `_drawing_projection.model_point_in_view` wraps.
 
@@ -1496,10 +1496,10 @@ determine the selection vector" — project through `IView::ModelToViewTransform
 Don't: attach a datum tag to a bore by selecting the edge OBJECT
 (`add_datum_feature(entity=visible_circle_edge(...), shoulder=True)`) and then
 loosen the placement guard until the build passes. `SetPosition2` returns True
-and the tag stays at its default drop on the far side of the bore — crank_pinion
+and the tag stays at its default drop on the far side of the bore (crank_pinion
 datum A read 60.3 mm from its request and printed on top of the Ø dimension
 leader; the 80 mm `position_tolerance_m` that let it through was added in the
-same commit as the `entity=` pick (73a3ceb1). fr_top_frame datum B, attached to
+same commit as the `entity=` pick (73a3ceb1)). fr_top_frame datum B, attached to
 its scanned dowel-hole circle by `edge_entity=`, read 37.6 mm from its request
 (farm run 20261009T164113078Z).
 Do: pick the edge by SHEET POINT (`edge_xy=bore_top`, as cone_gear and the
@@ -1511,8 +1511,8 @@ channel_lever, platen_guide, rocker_arm, cone_tip_block E).
 For a datum defining a width's median plane, keep the native attachment to
 the width dimension, not either side edge. On `fr-top-frame` sheet 2,
 run `20261014T055244900Z` proved D stayed on that dimension but ignored the
-requested `(142, 95)` mm placement: its native box was at X122.7–129.7,
-Y106.0–113.0 mm and overprinted **CROSSBAR FLANGE**. Move the associative
+requested `(142, 95)` mm placement: its native box was at X122.7 to 129.7,
+Y106.0 to 113.0 mm and overprinted **CROSSBAR FLANGE**. Move the associative
 width text within its existing clear band instead of loosening attachment
 checks. Read both annotations' native display data after rebuilding and
 require 2 mm between D's ink and **each** width-text row; a combined two-row
@@ -1537,7 +1537,7 @@ Do: select the entity, call `ISelectionMgr::SetSelectionPoint2(1, -1, x, y,
 of the selected kind, and require that entity to BE the selected one
 (`_drawing_attachment._assert_attached_to`). `ISldWorks::IsSame` proves an edge or
 face; it reads 0 for every silhouette, so a silhouette is proved through
-`ISilhouetteEdge::GetFace` — the selected and attached silhouettes' faces
+`ISilhouetteEdge::GetFace`: the selected and attached silhouettes' faces
 passed IsSame on all 16 silhouette finishes and frames of farm run
 20260928T085009031Z, and `IModelDocExtension::IsSamePersistentID` on the
 drawing agreed. The two flanks of one cylinder share that face; the leader
@@ -1609,7 +1609,7 @@ note classification, and retain all annotation/table/title-block/leader
 objects, scopes and collision policies. Incidental coverage from a padded
 view box is not the annotation's contract; the native/PDF audit still reads
 those objects. Every other view kind retains its existing outline.
-The rocker additionally compares all four shared crop edges, in both
+The rocker also compares all four shared crop edges, in both
 directions, with its independent source-fence formula within the existing
 50 micrometres. That check must stay: synthetic math fixtures do not prove
 the new cross-view inverse step on a real seat. No new optional ownership,
@@ -1627,12 +1627,12 @@ radius. The pick resolves to whichever line SolidWorks tests first and the
 sheet prints a correct-looking symbol on the wrong feature: summing-lever
 datum B, aimed at the plate's end face, landed on the end rib's flange 5.08 mm
 inboard, and the BASIC start-Z dimension off the same pick read 3.35 for 8.43
-(#1105, run 20260928T090231982Z) — no error, only a print that would put the
+(#1105, run 20260928T090231982Z): no error, only a print that would put the
 hole pattern 5 mm from where the casting has it.
 Do: name the edge (`scan_view_edges` + an exact model-space filter, or
 `ViewEdges.circle_at` for a rim) and pass it as `edge_entity` / `entities`;
 `add_datum_feature` then proves the tag sits on THAT edge by `IsSame`
-(`_assert_attached_to`, `expected_leaders=0` — a datum tag's triangle is not
+(`_assert_attached_to`, `expected_leaders=0`; a datum tag's triangle is not
 a `SetLeader3` leader). A datum that must keep its coordinate landing point
 passes the named edge as `expected_entity`: the hit-test's selection must be
 that edge before insertion, so the wrong-neighbour case cannot pass by the
@@ -1640,7 +1640,7 @@ selection and the readback agreeing with each other. `assert_dimension_measures`
 takes the same two named entities and proves the dimension's attached
 entities ARE them (`IAnnotation::GetAttachedEntities3` + `IsSame`, no extra
 attachment, not dangling) before checking the value against the spec
-constant — the value alone accepts any of a hole row's equal-pitch pairs or
+constant. The value alone accepts any of a hole row's equal-pitch pairs or
 any rim at the row's X. `entities=None` is value-only and the call site says
 why. Every datum and dimension of summing-lever's pattern definition (A, B,
 76.20, 39.85, 8.43, 7.06) is identity-checked. A coordinate-only datum
@@ -1668,7 +1668,7 @@ there is no coordinate-only, rounded-crest or cylinder-centre fallback.
 The initial and settled checks prove both exact attachments, native value,
 VIEW F ownership/visibility, projected rise and ordinary two-place precision.
 Its (403.5, 128) mm text request uses the open right/below lane: R2 projection
-predicts X403.5–415.1375, Y125.2219–128.7219 mm text, 3.9625 mm inside the
+predicts X403.5 to 415.1375, Y125.2219 to 128.7219 mm text, 3.9625 mm inside the
 right border and right of the tap callout. This is a placement projection;
 fresh native/PDF inspection must prove the complete witnesses, outside arrows,
 shoulder and text remain clear. Shared audit guards remain unchanged.
@@ -1678,7 +1678,7 @@ attachment evidence. Farm run
 `20261022T204612817Z-cd964f67d895402c96f536ac40ba51d8`
 (`C:/src/farm-runs/fix1667`) selected `fr-nameplate-1` at machine
 x=163/163, y=52.300, z=25 mm and `fr-harmonic-base-1` at x=167/167,
-y=50.006, z=25 mm. The initial dimension read 4 mm and not dangling, but
+y=50.006, z=25 mm. The initial dimension read 4 mm and was not dangling;
 the final rebuild returned dangling with attached types `()`.
 Changing the component provider to `IDrawingComponent.Component` did not
 fix that loss. Do not suppress the final guard or retry unchanged.
@@ -1702,7 +1702,7 @@ retains model topology through rebuilds within this SolidWorks session, but is
 invalid if its source entity is deleted. Keep the ray's explicit `IComponent2`
 alongside it to identify the source part and occurrence; do not recover that
 ownership through `IEntity.GetComponent`. Missing or unsafe handles refuse
-rather than rematching similarly shaped geometry. This session-local proof
+instead of rematching similarly shaped geometry. This session-local proof
 does not promise identity across close/reopen.
 
 After creation rebuild and final rebuild, reacquire the section edges from
@@ -1822,12 +1822,12 @@ only the regenerated native audit and printed sheet prove the repair.
 
 The summing lever's sheet-1 `3X 5.00` made the same vertical-dimension mistake
 in R2 (`20261022T190921801Z-dbfece22b19a4d68ac2dd248e5168731`): native text/
-shoulder X191.1396–209.5 mm and printed ink X192.5961–208.0575 mm crossed
+shoulder X191.1396 to 209.5 mm and printed ink X192.5961 to 208.0575 mm crossed
 the boss-X `76.20` witness at X197.2187 mm. Its existing `TOP_KEEP` curation
 request moves from **(209.5, 103.5) to (193.5, 103.5) mm**: the complete
 native text/shoulder/arrow column moves 16 mm left without a new `OffsetText`
 mode or a detached note. Translation of the recorded native span predicts
-X175.1396–193.5 mm, 3.7187 mm air to the witness and 7.6201 mm to the full
+X175.1396 to 193.5 mm, 3.7187 mm air to the witness and 7.6201 mm to the full
 `MID RIB CENTRE` row. The Ø25.40 block remains above/right, not squeezed by
 an upward nudge; the lower finish symbol and dimension rows stay untouched.
 The existing drawing regression replays both recorded text boxes and the
@@ -1863,7 +1863,7 @@ the diameter-specific helper for actual diameters.
 
 **p. A generic Hole Wizard note census copied from a previous topology.**
 Don't: retain a through-tap note count after changing the native feature, or
-replace it with a universal “blind taps emit no note” rule. The fixture's old
+replace it with a universal "blind taps emit no note" rule. The fixture's old
 through-to-bore feature emitted one `Tapped Hole` note; retry08's blind feature
 emitted zero on the same worker, while other blind-tap drawings still emit one.
 Do: keep the final note sweep and a strict part-specific measured census. Keep
@@ -1931,7 +1931,7 @@ The R5.50 nose and location bands do not establish a maximum finished thread
 root. ASME B1.1-2003 §§5.5 and8.3.2 explicitly leave the internal maximum
 major diameter unspecified. The user chose a normal standard through tap, so
 remove the former custom Ø6.45 inspection sketch, callout and false guaranteed
-wall calculation rather than pretending 2B supplies the missing upper bound.
+wall calculation instead of pretending 2B supplies the missing upper bound.
 Nominal standard-major wall is2.325 and nominal mouth wall2.125; those are not
 manufactured worst-case certificates. Actual finished walls remain subject to
 drawing-policy rule17 (2.0 target/1.5 floor). The retained modeled0.20 chamfers
@@ -1980,9 +1980,9 @@ the fitted free tip; it does not define a second fixed-position joint proof.
 There is no press-fit force/finish/elastic-yield contract or added lock.
 
 After comparing the head-options PNG, the owner explicitly selected
-**“A — Keep geometry; approve exception”** in this session. This later explicit
+**"A — Keep geometry; approve exception"** in this session. This later explicit
 reply, not the earlier timed-out selector or annotation-only direction,
-authorizes package-owned **RV-03 — Retained head wall controls**, `kind: accept`,
+authorizes package-owned **RV-03: Retained head wall controls**, `kind: accept`,
 in `config/parts/mg-magnifying-bracket.yaml`. Its rules4/17 scope is exactly
 **NoseR R5.50±0.05** and **TapFromTip/TapFromSide5.50±0.05**, retaining the
 existing head geometry, these three bands and their native `RETAINS TAP WALL`
@@ -2031,9 +2031,9 @@ The dependent MHA-MG-02 clamp uses **1/2 in hex** brass, keeps its bore at
 **19.95** from the bottom seat and its overall height at **29.50**. The hook
 stays at **919.7**; neither `.XX` ±0.51 band tightens. The native TOP
 **HEX 12.70**, at **two places and not REF**, uses the ordinary
-title-block `.XX` ±0.51 size12.19–13.21 on all three opposed-flat pairs over
+title-block `.XX` ±0.51 size 12.19 to 13.21 on all three opposed-flat pairs over
 the full height. The ordinary drawn angles use the default±1°; do not exempt
-the shape as unconstrained “flats as supplied”. The model-owned `HEX ` prefix
+the shape as unconstrained "flats as supplied". The model-owned `HEX ` prefix
 imports with the actual AF dimension; no separate stock-definition leader is
 needed. The source uses tolerance TypeNONE=0; inactive min/max getters are
 observations, not accepted limits. Read value, both precisions, non-reference
@@ -2057,7 +2057,7 @@ Retain `MHA-MG-04 SHOULDER SEAT: NO CHAMFER OR SPOTFACE AT TAP`; `AT TAP`
 does not constrain unrelated edges. Retain29.50 and .XX±0.51 without a height
 qualifier, and identify MHA-SH-VN-55 at its actual top-tap callout.
 
-Spend17.00tan(0.3°) bore run-off even at central tap/floor targets, rather than
+Spend17.00tan(0.3°) bore run-off even at central tap/floor targets instead of
 an unowned nominal half-depth. Intersect actual male/female full-profile
 intervals, excluding the stock screw's **0.47625** tip chamfer and mouth break.
 The finite flat-tip contact includes independent relative-entry error and the
@@ -2088,7 +2088,7 @@ For positive `s` the new joint set is not even a strict subset:
 control but fails the new direct tap interval. The conservative maximum
 tap/bore centre offset falls from **1.07 to 1.02**; do not add a diameter
 half-band to that centre-to-centre location. The tap/tap entry offset maximum
-is also 1.02, rather than the former 2.04.
+is also 1.02, down from the former 2.04.
 
 The native witnesses still select the real Wizard points and externally
 convert the actual stock edge and cut-producing bore circle. Retain the
@@ -2100,7 +2100,7 @@ printed rim acceptance**. Measure the projected local start to the same
 converted flat segment through the existing point-to-flat constructor; the
 bore uses its converted circle centre and that identical flat. Remove the
 obsolete rim dimension names, tolerance metadata and point-pair acceptance
-contracts rather than retaining them as secondary controls.
+contracts instead of retaining them as secondary controls.
 
 Provisional seeds choose the positive projection branch, not measurement
 authority. Create endpoints away from the actual bore centre and previous
@@ -2169,7 +2169,7 @@ R14 proved independent provisional endpoints and actual creation of26 with
 two point definitions, unsuppressed and correctly aligned. Raw definition-point
 dispatches nevertheless compared as `(0,0)` against the retained start. Its
 expected-start ID was not recorded, so equality of the documented native point
-keys still requires direct readback rather than a pointer-normalization claim.
+keys still requires direct readback instead of a pointer-normalization claim.
 R11 regressed the already-passed HORIZONTAL4 check because mandatory runtime
 type information returned `Invalid index`; that optional metadata is not an
 interface-capability contract. Classify each actual definition with native
@@ -2210,7 +2210,7 @@ For points, [`ISketchPoint.GetID`](https://help.solidworks.com/2026/english/api/
 explicitly defines **point type + owning sketch name + ordered ID pair**:
 the pair is unique only within that sketch and can overlap other element types.
 Use this as the primary native point association and independence contract for
-selection, relation definitions and annotation attachments—not a fallback
+selection, relation definitions and annotation attachments, not as a fallback
 selected only when raw pointer comparison fails. Require unambiguous point
 capability, valid native fields and the same strict self/owner controls.
 Read the keys afresh in each validation phase: these are not persistent IDs
@@ -2341,8 +2341,8 @@ edges. It did **not** reach `FootCorners`, holes, finishPMI or final topology
 checks. The worker log explicitly reports no forensic artefacts; no failed
 Brep was captured. Interacting termination at the newly coplanar side/root
 junction is a source-grounded **inference**, not a measured kernel diagnosis.
-The correction selects all **three raw incident edges**—insideXroot plus
-both free-foot front/side edges—in one constantR0.25 native feature,
+The correction selects all **three raw incident edges** (inside X root plus
+both free-foot front/side edges) in one constant R0.25 native feature,
 `RootAndFootRounds`, with `propagate=False`. It replaces the two sequential
 features; there is no radius reduction, omitted outside round or fallback.
 This follows the existing multi-edge constant-radius construction pattern in
@@ -2445,7 +2445,7 @@ single sheet and four views; native redraw and machinist review decide fit.
 The 2026-10-23 R7 bracket attempt `20261023T062821Z-1-881fad50`
 (source `6e9e4a5e5884`) captured all final native ink before refusing
 `NoseR: neighbouring native line crowds its text`. Its radius text union was
-X245.683–286.317/Y223.4437–232.500mm. The through-tap leader from
+X245.683 to 286.317 / Y223.4437 to 232.500 mm. The through-tap leader from
 (230.5142,212.8907) to (314.4281,227.6389)mm crossed that union's 2mm
 clearance envelope for 9.2782mm. The same capture also showed the
 `TapFromTip` outward-arrow flank crossing its `RETAINS TAP WALL` row.
@@ -2533,7 +2533,7 @@ projection acting together. Built165 and nominal part geometry do not move.
 These are not new printed stock limits or all-machine clearance claims.
 
 As-made fit-up can inspect and admit more travel, but published capacity does
-not credit it. These fitted component bounds, rather than a fixed free-tip frame, are
+not credit it. These fitted component bounds (not a fixed free-tip frame) are
 not a positive stop or an all-machine articulation certificate. Keep the entire
 bore clear of the as-made runout/thread and hemisphere. The existing minimum-
 pose/kinematics native gate remains open.
@@ -2542,9 +2542,9 @@ The unseated lever thread is not a static clamp: it has no shoulder or preload,
 and its rotation sets installed projection. Its operational retention audit
 uses the existing adjuster classification and joint-specific
 `U-MHA-MG-03-no-lock` ruling, also declared as RV-02 in the assembly and mating
-part packages. The user's exact2026-10-20 direction was “no further thread
+part packages. The user's exact 2026-10-20 direction was "no further thread
 locking needed because mg-magnifying-lever does not experience rotational
-forces”. The approved implementation has no added lock; that is not native
+forces". The approved implementation has no added lock; that is not native
 test proof of immunity to vibration, projection drift or backout. The former
 custom-root wall declaration is removed; normal standard tapping does not
 establish an upper root limit or an all-standard-variation wall guarantee.
@@ -2578,9 +2578,9 @@ every manufactured geometry or the receiver's actual contact footprint.
 
 Keep a mounting-face caption beside the view it describes, clear of its
 native hole leader and coordinate witnesses. Distribute short controls
-between views rather than forcing overlapping inside arrowheads. For each
-new source state, the final native layout audit and rendered sheet—not old
-sheet coordinates or source-only tests—decide whether that placement ships.
+between views instead of forcing overlapping inside arrowheads. For each
+new source state, the final native layout audit and rendered sheet (not old
+sheet coordinates or source-only tests) decide whether that placement ships.
 
 The MG-06 hex fixture's principal `*Top` view looks down the rod bore,
 which runs through the hex corners along local Y, not normal to a flat.
@@ -2664,7 +2664,7 @@ audit demands one text height of clearance between callouts of different views.
 Hidden lines only where they inform. One hidden-line view per part is typical,
 sometimes none, occasionally two for orthogonal cross-hole families; every other
 orthographic view is hidden-lines-removed so dimensions sit on clean geometry.
-Assembly views are HLR. Never dimension to a hidden line — cut a section.
+Assembly views are HLR. Never dimension to a hidden line; cut a section.
 Re-assert the mode after annotating (see refusal **e**).
 
 Dashes in an HLR view are not always hidden lines. A part-hidden reference
@@ -2746,9 +2746,9 @@ integer status of `0`.
 
 - The COM seat is shared but SELF-SERIALIZING: `_com_seat` (a machine-global
   file lock) queues every doit COM task and the attach-only audit runner. Do
-  NOT ask sibling agents whether the seat is free -- submit the build
+  NOT ask sibling agents whether the seat is free; submit the build
   synchronously and let it queue; `com.seat.wait` in the log is normal.
-- **The lock serializes, it does not isolate — so the lock holder OWNS the
+- **The lock serializes, it does not isolate, so the lock holder OWNS the
   session.** Every process drives the same SolidWorks, whose open-document
   table is keyed by FILENAME: a read-only probe that opens `fr-top-frame.SLDDRW`
   also loads `fr-top-frame.SLDPRT` read-only, and a later `part:fr_top_frame` build
@@ -2757,7 +2757,7 @@ integer status of `0`.
   and must, `ISldWorks::CloseAllDocuments(True)` and start from an empty
   session; any document a previous holder left open unsaved was never
   protected, and it is not the taker's problem. Nobody holds work across a
-  lock release — save or discard before releasing.
+  lock release: save or discard before releasing.
 - Attach, never launch: `HARMONIC_SW_AUTOSTART=0` plus a held
   `HARMONIC_COM_SEAT`. `cad/scripts/diagnostics/_owned_native_session.py` is the
   attach-only runner.

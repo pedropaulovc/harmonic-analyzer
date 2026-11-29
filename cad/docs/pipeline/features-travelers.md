@@ -176,7 +176,7 @@ a size band.
 
 Pivot-cap fitted-head acceptance uses the manifest's required, cited `note`
 field, not private schema keys. The unchanged printed counterbore callouts
-retain the actual seated highest-head recess of 0.50–0.60 normal to the actual
+retain the actual seated highest-head recess of 0.50-0.60 normal to the actual
 cap top and the 2.00 minimum whole-floor thickness, including full-width edge
 openings. Their citations include `fitted_counterbore_acceptance` as well as
 the printed limits. The 8.40 model cut remains `depth_ref`, not a toleranced
@@ -284,9 +284,9 @@ SolidWorks leaves (123 more than the eight declared parts): each opens the part,
 labels its faces, saves the STEP and closes, about 10 s of seat time plus the
 per-leaf farm overhead (roughly 2-2.5 worker-hours, 15-20 min wall at farm
 parallelism 8 on an idle queue). The full export still opens each part again
-for STL/PNG, so the STEP work moves rather than disappears; the added cost is
+for STL/PNG, so the STEP work moves instead of disappearing; the added cost is
 the per-leaf dispatch and the second open.
-Full `export` consumes the labelled STEPs and inventories rather than any
+Full `export` consumes the labelled STEPs and inventories instead of any
 manifest or draw closure; changed STEP bytes can therefore re-key it
 downstream. Feature leaves use `uptodate: [False]`, like full export, so each
 invocation reaches the cache probe even when local targets exist; target
