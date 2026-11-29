@@ -168,14 +168,11 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 _PIN_HOLE_DIA = blind_cut_dia_mm(PIN_HOLE_SPEC)
 
-# Feature requirements (package:features; the drilled_block adapter's kinds),
-# in the model frame: the shaft axis along +Y from the dome root (y 0), every
-# printed station from the FAR END (y = SHAFT_LENGTH), the one faced end the
-# shop zeroes on; the drive-pin holes along +Y into the collar's seat face at
-# z = +/-DRIVE_PIN_CIRCLE_RADIUS; the #9 cross hole along model X.  The
-# declarations print nothing; each band is the one the sheet prints
-# (DRAWING_PRECISION_BY_NAME places, the title block's rows, each
-# dimension's own band).
+# Feature requirements (drilled_block kinds) in the model frame: shaft axis
+# along +Y from dome root (y=0), stations measured from the far end (y =
+# SHAFT_LENGTH), drive-pin holes along +Y into the collar seat face at z =
+# +/-DRIVE_PIN_CIRCLE_RADIUS, and #9 cross hole along X. Bands match the sheet's
+# printed precision and tolerances; declarations emit no sheet annotations.
 _P = DRAWING_PRECISION_BY_NAME
 _NOTES = "dt_crankshaft_notes"
 _FRAME = ("build_dt_crankshaft", "__frame__")
@@ -667,19 +664,13 @@ COLLAR_REAR_X = _sheet_x(COLLAR_REAR)
 FAR_END_X = _sheet_x(SHAFT_LENGTH)
 JOURNAL_FLANK_Y = _sheet_y(JOURNAL_DIA / 2.0)
 
-# Baseline rows below the profile, all from the FAR END and stacked
-# shortest-first so no extension line crosses a dimension line.  The text
-# sits ~3 mm above its requested point and the dimension line ~5 mm below
-# it; the two seat-collar stations make ten rows between the collar's
-# underside and the title block, so the pitch closes from 12 to 9.5 mm.  The
-# 2.0 dome height stands over the first row at the far left, where no
-# baseline reaches; the last row clears the title block.
+# Baseline rows below the profile, stacked shortest-first from the far end so no
+# extension line crosses a dimension line. Ten rows between collar underside and
+# title block require a 9.5 mm pitch; DomeHeight sits at the far left above row 0.
 _ROW_PITCH = 0.0095
 _ROW_Y = tuple(round(0.162 - k * _ROW_PITCH, 4) for k in range(10))
-# The six diameters are authored in end-profile sketches; the end view
-# receives them first and they are then dragged onto the profile (drawing-guidelines.md rule 11 (turned parts read like the lathe):
-# diameters on the side view).  Their temporary end-view spots are clear of
-# everything else on the sheet.
+# Six diameters originate in end-profile sketches; import them on the end view
+# first (in clear staging positions) and drag them onto the side profile.
 END_DIAMETERS = {
     "ShaftDiaDim": (0.036, 0.215),
     "JournalDiaDim": (0.036, 0.228),
@@ -688,20 +679,16 @@ END_DIAMETERS = {
     "SpigotDiaDim": (0.024, 0.241),
     "NeckDiaDim": (0.024, 0.228),
 }
-# The drive-pin holes' locations stay in the end view, the one view that
-# shows them as true (visible) circles: each hole from the shaft axis, its
-# dimension line just right of the view, text beyond the view's top (+Z hole)
-# and bottom (-Z hole), in the gap before the dome's extension lines.  Each
-# prints its value and band only (drawing-guidelines.md rule 7); the mate the
-# band serves is named on the holes' REAM callout.
+# Drive-pin hole locations stay on the end view (the only view showing them as
+# visible circles): dimension lines just right of the view, text above/below in
+# the gap before the dome extension lines. Mate is named once on the REAM callout.
 END_PIN_KEEP = {
     "DrivePinOffset1": (0.058, 0.210),
     "DrivePinOffset2": (0.058, 0.145),
 }
 END_KEEP = {**END_DIAMETERS, **END_PIN_KEEP}
 SIDE_KEEP = {
-    # Below the dome, 6 mm over the lower 7.000's text (machinist review of
-    # 5a219a81904f: on the first row the 2.0 read as stacked on the 7.000).
+    # Below the dome, 6 mm above the lower drive-pin location text.
     "DomeHeight": (DOME_TIP_X - 0.016, 0.168),
     "PinionSeatStation": ((SEAT_STEP_X + FAR_END_X) / 2.0, _ROW_Y[0]),
     "JournalInboardStation": ((JOURNAL_END_X + FAR_END_X) / 2.0, _ROW_Y[1]),
@@ -711,11 +698,8 @@ SIDE_KEEP = {
     "CollarRearStation": ((COLLAR_REAR_X + FAR_END_X) / 2.0, _ROW_Y[5]),
     "CollarSeatStation": ((COLLAR_SEAT_X + FAR_END_X) / 2.0 - 0.020, _ROW_Y[6]),
     "PinHoleStation": ((PIN_X + FAR_END_X) / 2.0, _ROW_Y[7]),
-    # The shaft length's native unilateral block sits right of the reference
-    # overall on the next row down, not over it; its stack suffix widens it
-    # left, so the overall's text stands left of that (layout audit of
-    # 902433a8d: 1.3 mm text clearance; round 2: the longer CLEARANCE suffix
-    # left 1.34 mm to the (5.37), so the block stands 3 mm further right).
+    # Offset Depth right of OverallLength on the row below so its stack suffix
+    # clears the reference (5.37) text.
     "Depth": ((DOME_ROOT_X + FAR_END_X) / 2.0 + 0.038, _ROW_Y[8]),
     "OverallLength": ((DOME_TIP_X + FAR_END_X) / 2.0 - 0.030, _ROW_Y[9]),
     # Above the dome, between the +Z drive-pin location's text and the
@@ -723,43 +707,20 @@ SIDE_KEEP = {
     # left of the other, to the dome's sphere.
     "DomeSphereRadius": (DOME_TIP_X - 0.005, 0.230),
 }
-# The 16T pin cross-hole's size prints in its own callout, a REF Ø on the
-# size line (PINION_PIN_CALLOUT): the model's REF witness PinionPinHoleDia
-# stood its extension lines on the hole's dashed edges at the seat's top
-# silhouette (drawing-guidelines.md rule 9: never dimension to a hidden line),
-# so the side view's import deletes it.
+# 16T pin cross-hole size prints in PINION_PIN_CALLOUT (REF Ø); delete the
+# model's PinionPinHoleDia witness so no dimension attaches to hidden edges.
 UNPRINTED_DIMENSIONS = frozenset({"PinionPinHoleDia"})
-# A dragged diameter prints its dimension line at the requested X with the
-# text running to its RIGHT (run 20260923T030252135Z-49e46990).  Its
-# extension lines run parallel to the axis from the profile SKETCH that owns
-# it, so each must sit on the section that sketch starts: the Ø9.525 circle
-# lies at the dome root, and placed on the far-end seat its extension lines
-# drew solid through the journal (run 20260923T031747843Z-94724e44).
-# The Ø9.525 sits on the core LEFT of the cross-hole, so its lines stop short
-# of the hole the callout's leader leaves (leader-crosses-line, af13c8ff8);
-# the Ø9.0 seat's sits on the seat, left of the pinion pin hole.
-# Each banded diameter is a four-row block (fit / upper limit / value /
-# mate) whose left edge stands on its dimension line and whose landing line
-# runs under its widest row; each request is the block's centre.  The
-# cross-hole callout's leader climbs from the hole at ~1.45 (dy/dx) to its
-# block (HOLE_CALLOUT_XY): left of it the Ø9.525's block lands 3.5 mm clear
-# of it, right of it the Ø17.50's block tops out 6 mm under it (machinist
-# review of b5c02e5d6: the leader crossed the Ø9.525's landing line).  The
-# Ø11.388 stands 4 mm right of the Ø17.50's block (layout audit of
-# 902433a8d: 2.3 mm read as one callout), its landing line 2 mm over the
-# outboard journal's finish symbol and its fit row 7 mm under the cross-hole
-# callout's landing line; the relief's Ø10.4 stands right of it.
-# The inch sliding band (0/-0.02032) widened the Ø9.525's block 6 mm to the
-# right, onto the leader, so the block stands 4 mm higher, where the leader
-# has climbed 2.8 mm past its landing line's end (machinist review, #290
-# batch 0).
-# The one model witness NeckDiaDim prints the core's Ø.375 ±.010 as 2X over
-# the Ø9.000's block, the count naming both bare necks (no prose locator:
-# round-3 machinist review): the collar-side land is 2.7 mm on the sheet,
-# and its own 27 mm callout found no clear spot (farm run 10: on the collar,
-# or across the outboard journal's leaders; a detail view cannot take the
-# dragged diameter, draw_dt_cone_gear_shaft).
-# The Ø9.000's line stays 2 mm past its step, clear of the retention-pin note.
+# Dragged diameters place their dimension line at the requested X with text
+# extending right, and extension lines run from the owning profile sketch (so
+# each must sit over the section its sketch defines: ShaftDiaDim at dome root
+# left of the cross-hole, PinionSeatDiaDim on the seat left of the pin hole).
+# Positions step around the cross-hole leader (~1.45 dy/dx): ShaftDiaDim sits
+# left and high enough to clear the leader, SpigotDiaDim below the leader,
+# JournalDiaDim right of SpigotDiaDim above the outboard finish symbol, and
+# ReliefDiaDim right of JournalDiaDim. NeckDiaDim prints 2X for both necks over
+# PinionSeatDiaDim (the 2.7 mm collar-side neck cannot fit its own callout and
+# detail views cannot hold dragged diameters). PinionSeatDiaDim stays 2 mm past
+# its step to clear the retention-pin note.
 DIAMETER_POSITIONS = {
     "ShaftDiaDim": (PIN_X - 0.016, 0.2235),
     # Its leader left of the journal finish symbol's V.
@@ -770,14 +731,10 @@ DIAMETER_POSITIONS = {
     "SpigotDiaDim": (COLLAR_SEAT_X + 0.0075, 0.2215),
     "NeckDiaDim": (JOURNAL_END_X + 0.0006, 0.230),
 }
-# Each fit diameter keeps its fit name above its value and links numbered
-# note 3 (each mate, the matched-fit route and the clearance) under it, so
-# each block stays as narrow as its value row: the #9 cross-hole's leader
-# passes right of the Ø.3750's block and the 16T pin note's leader right of
-# the Ø.3125's (farm round 1: the 116-mm route rows ran through both).  The
-# bare necks carry their own loose diameter.  The 2X Ø.4375 names both
-# bearing lands across the relief.  The spigot's diameter links
-# note 2, the chain they clear.
+# Fit diameters place fit name above value and link note 3 below so blocks stay
+# narrow enough for the #9 cross-hole and 16T pin leaders to pass clear.
+# NeckDiaDim covers both necks, 2X Ø.4375 both bearing lands, and SpigotDiaDim
+# links note 2.
 CALLOUTS_ABOVE = {
     "ShaftDiaDim": SLIDING_FIT,
     "JournalDiaDim": JOURNAL_FIT,
@@ -801,13 +758,10 @@ SUFFIXES = {
     "CollarSeatStation": COLLAR_SEAT_MATE,
     "Depth": SHAFT_LENGTH_MATE,
 }
-# Both running lands carry separate part-owned finish symbols. The outboard
-# symbol sits right of the Ø11.388 dimension line, its leader landing on the
-# land just short of the relief shoulder; the inboard symbol retains its
-# clear spot above the relief.  The collar's rear (boss) face takes its
-# own symbol on that face's edge-on line ABOVE the axis, the symbol in the
-# pocket over the outboard land under the spigot's Ø text: under the axis
-# every way to that face crosses a station's extension line.
+# Both running lands carry part-owned finish symbols (outboard right of the
+# journal diameter line, inboard above the relief). Collar rear thrust face
+# takes its symbol above the axis under SpigotDiaDim's text, clear of the
+# station extension lines below the axis.
 JOURNAL_FINISHES = {
     "outboard_journal": (
         (RELIEF_START_X - 0.0009, JOURNAL_FLANK_Y),
@@ -820,36 +774,22 @@ JOURNAL_FINISHES = {
         (RELIEF_END_X + 0.012, 0.200),
     ),
 }
-# The landing on the rear (thrust) face's edge-on line, 0.8 mm (1.6 mm on the
-# sheet) inside the collar's silhouette, so the head ends on that face and not
-# on the corner it shares with the collar's OD (machinist review of e04fd60ab:
-# a corner landing read as either surface).  The leader attaches to the
-# planar face itself (_collar_rear_face): selected by its rim, SolidWorks
-# lands a point on an edge-on circle at its projected extreme, the corner
-# (run 20261001T051043622Z: requested y 0.1986, landed 0.2006).  The symbol
-# stands under the spigot's Ø block, right of the face; its short leader
-# falls 2.4 mm to the landing on the Ø.689 face (run
-# 20261111T221902124Z: the head ends on the face, clear of both Ø blocks).
+# Land collar rear finish 0.8 mm inside the silhouette on the planar face itself
+# (_collar_rear_face) so the arrow clearly targets the thrust face instead of
+# the OD corner (selecting an edge-on circle rim snaps to its outer corner in
+# SolidWorks). Symbol sits under SpigotDiaDim's text with a short leader.
 COLLAR_REAR_FINISH = (
     (COLLAR_REAR_X, _sheet_y(SPIGOT_DIA / 2.0 - 0.8)),
     (COLLAR_REAR_X + 0.0069, 0.1983),
 )
-# The drive-pin holes' native REAM callout (size and depth from the cut, the
-# depth's band appended by _band_hole_depth)
-# with the press prose under it on two long rows (four rows in all): its
-# leader picks the upper hole's rim and the text sits above the end view and
-# the dome, left of the cross-hole callout, inside the top border.  The text
-# centres on this anchor, and the press row runs ~110 mm wide, so its left end
-# printed 3 mm past the inner border (run 15 and 06a20f94c): the callout is
-# moved from its read-back box to clear the zone frame, and the placement is
-# asserted (place_callout_clear).
+# Drive-pin holes native REAM callout (depth band appended by _band_hole_depth)
+# sits above the end view and dome, left of the cross-hole callout. Because the
+# ~110 mm press row centers on this anchor, place_callout_clear shifts it inside
+# the inner border using its read-back bounding box.
 DRIVE_PIN_CALLOUT_XY = (0.066, 0.250)
-# Text centred up-right of the cross-hole: the callout's leader leaves the
-# text's left end and runs down-left at ~55 deg to the hole, a clean
-# crossing of the 122.7 station's extension line rather than a near
-# parallel one (run 20260923T030252135Z-49e46990).  Its drill row and its
-# SEE NOTE 1 row centre on y 0.251; its left end sets the leader's slope that
-# the diameter blocks under it are laid out around (DIAMETER_POSITIONS).
+# Cross-hole callout sits upper-right of the hole so its leader drops at ~55 deg
+# cleanly across the station extension line; its left edge sets the leader slope
+# cleared by DIAMETER_POSITIONS below.
 HOLE_CALLOUT_XY = (PIN_X + 0.077, 0.251)
 # The Hole Wizard drills' (#9 cross-hole, #54 knockouts) native size prints
 # the title block's .XXX on the inch sheet.
@@ -859,44 +799,24 @@ WIZARD_CALLOUT_PRECISION = {"hw-diam": 3}
 # text and left of the dome's extension line (x 0.0897).
 # Its leader leaves the text's left end up-left to the lower hole's floor.
 KNOCKOUT_CALLOUT_XY = (0.064, 0.115)
-# The punch-mark note's two rows (~53 mm) sit, anchored upper-left, below the
-# knockout callout (its last row at y ~0.107) and left of the dome's extension
-# line (x 0.0897).  The mark lies left of the text's middle, so the leader
-# leaves the text's left end and rises steeply to the mark at about 225 deg on
-# the dome: clear of its own first row, and left of the knockout callout's
-# leader (x 0.036-0.038) all the way up.  #1679 (owner ruling 2026-11-13):
-# the knockout callout gained its WALL row, and SolidWorks centres the block
-# on its point, so its last row stands half a row (2.7 mm) lower; the note
-# drops 3 mm with it.
+# Punch-mark note (~53 mm, anchored upper-left) sits below the knockout callout
+# (dropped 3 mm for its added WALL row, #1679 owner ruling 2026-11-13) and left
+# of the dome extension line, with its leader rising cleanly left of the knockout
+# leader to ~225 deg on the dome.
 FIDUCIAL_NOTE_XY = (0.022, 0.097)
-# The 16T retention-pin hole is match-drilled through the seated pinion's
-# radial hole at assembly; its callout (dt_crankshaft_notes.PINION_PIN_CALLOUT)
-# gives the REF size, the operation, the pinion hole that locates it and the
-# pin's fit.  A bare transfer note gave the shaft's machinist none of these
-# (machinist review of 4d4e038e3).  The note is attached to the hole's own visible rim edge: a radial hole in a
-# round shaft has a saddle rim, not a circle, so a native Hole Wizard
-# callout cannot bind to it (run1-61671871a).  Its TEXT sits, anchored
-# upper-left, in the free field above the far-end seat, right of the cross-hole
-# callout's text (which spans ~30 mm right of its centre) and left of the
-# isometric; it is placed from its own measured box.
-# Its leader must end on the hole, which the side view shows straddling the
-# axis -- below the field's floor -- so the leader is held to the hole's
-# window instead (run1b-e7fd1a2ec: the leader tip, not the text, read 0.3 mm
-# under the floor).
+# 16T retention-pin hole is match-drilled at assembly through the seated pinion.
+# Because a radial hole in a round shaft has a saddle rim rather than a circle,
+# a native Hole Wizard callout cannot bind to it; PINION_PIN_CALLOUT is attached
+# to the visible rim edge instead. Its text is anchored upper-left above the
+# far-end seat (between cross-hole callout and isometric) from its measured box,
+# while its leader tip is validated inside PINION_PIN_HOLE_WINDOW on the axis.
 PINION_PIN_X = _sheet_x(PINION_PIN_STATION_Y)
-# The leader lands on the right of the rim (layout audit of bb0779352:
-# landed lower-left, it crossed the then REF Ø's right extension line).  The
-# rim edge this picks is the saddle's far lobe, not the outline circle;
-# SolidWorks snapped a landing at the circle's right extreme to (+2.0, +0.55)
-# mm from the hole's station on the axis (run 20261101T171554477Z-3604067c),
-# so it lands there.
+# Land the leader on the right lobe of the saddle rim (+2.0, +0.55 mm from the
+# hole station on axis, matching SolidWorks' edge snap point).
 PINION_PIN_LEADER_LANDING = (PINION_PIN_X + 0.0020, SIDE_CENTER[1] + 0.00055)
-# High in its field (top row ~4.5 mm under the border), so the right neck's
-# Ø.375 and the Ø.3125's block stand under it.  Its last (longest, ~125 mm)
-# row ends near x 0.370, where the leader starts (round 2: the leader leaves
-# the end of the last row), so the leader drops right of the Ø.3125's block
-# (ends x 0.3526) and left of the isometric (starts x 0.3779).  The text's
-# left end stays right of the #9 cross-hole callout's text (ends x 0.2282).
+# Placed near the top border so NeckDiaDim and PinionSeatDiaDim fit below; the
+# leader leaves the right end of the longest row (~x 0.370) between PinionSeatDiaDim
+# and the isometric.
 PINION_PIN_NOTE_XY = (0.2455, 0.264)
 PINION_PIN_NOTE_FIELD = (
     HOLE_CALLOUT_XY[0] + 0.032,
@@ -914,9 +834,7 @@ PINION_PIN_HOLE_WINDOW = (
 )
 NOTE_FIELD_MARGIN = 0.001
 NOTES_XY = (0.016, 0.062)
-# The numbered notes, under the general note's one line with 3.6 mm of air
-# (round 2 text-separation: 2.4 mm read as one block), left of the title
-# block.
+# Numbered notes sit below the one-line general note (3.6 mm gap) left of title block.
 SHEET_NOTES_XY = (NOTES_XY[0], NOTES_XY[1] - 0.0075)
 # The plain Ø9.000 end is the right-hand edge of FRONT (the horizontal
 # ``side`` view), not the top end of the pictorial. Pick its lower half so
@@ -931,10 +849,8 @@ FAR_END_FRONT_RIM_WINDOW = (
     FAR_END_FRONT_RIM_PICK[0] + 0.0005,
     FAR_END_FRONT_RIM_PICK[1] + 0.0005,
 )
-# The two-row note sits well below the isometric caption, so it does not
-# read as part of it, above the title block. Its leader rises in the corridor
-# RIGHT of the FRONT station witnesses and LEFT of the pictorial/caption,
-# directly to the plain end.
+# Two-row note sits well below the isometric caption and above the title block;
+# its leader rises between the FRONT station witnesses and the pictorial to the plain end.
 CENTRES_NOTE_XY = (0.370, 0.085)
 NOTE_TEXT_GAP = 0.0035  # one 3.5 mm note-text height
 ISO_NOTE_XY = (0.376, 0.108)
@@ -1583,10 +1499,9 @@ def build(adapter: Any) -> dict[str, str]:
             "Isometric View Note",
         ),
     )
-    # Inch sheet (#290).  The drive-pin holes are a cut, not a Hole Wizard
-    # feature, so their native callout prints at the document's places: the
-    # sheet opens at HOLE_CALLOUT_PLACES, and every Hole Wizard callout is set
-    # back to the title block's three below.
+    # Inch sheet (#290). Drive-pin holes are a cut feature, so their callout uses
+    # the document's decimal places (HOLE_CALLOUT_PLACES); Hole Wizard callouts
+    # are reset to 3 places below.
     drawing_model, _sheet = new_project_drawing(
         adapter,
         property_view=PART_STEM,
@@ -1783,8 +1698,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="16T retention-pin transfer",
     )
     _add_centres_note(adapter, drawing_model, side)
-    # A straight leader: the factory's bent knee ran left from the V through
-    # the journal diameter's leader (layout audit, farm run 10).
+    # Straighten leader so the factory knee does not cross the journal diameter leader.
     _straighten_finish_leader(
         add_surface_finish(
             adapter,
@@ -1809,9 +1723,8 @@ def build(adapter: Any) -> dict[str, str]:
         char_height=0.0025,
     )
     collar_rear_face = _collar_rear_face(_collar_rear_rim(adapter, side))
-    # A straight native route; the symbol origin and the exact physical tip
-    # stay the factory's. A smart arrowhead on a FACE attachment prints a dot
-    # (swDOT_ARROWHEAD, farm run 20261023T182235406Z).
+    # Straighten leader while keeping symbol origin and tip; a smart arrowhead on
+    # a FACE attachment prints a dot (swDOT_ARROWHEAD).
     _straighten_finish_leader(
         add_surface_finish(
             adapter,
@@ -1830,9 +1743,8 @@ def build(adapter: Any) -> dict[str, str]:
     if add_note(adapter, SHEET_NOTES, *SHEET_NOTES_XY) is None:
         raise RuntimeError("failed to add the crankshaft's numbered notes")
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
-    # The end view prints hidden lines removed with the rest (drawing-guidelines.md
-    # rule 9 (show internal shape in solid lines)): the punch mark is flagged by
-    # its own leader, so no dashed cross-hole is needed to clock it.
+    # End view uses HLR like the other orthographic views; the punch mark is
+    # flagged directly by its leader so no dashed cross-hole is needed.
 
     return finalize_drawing(
         adapter,

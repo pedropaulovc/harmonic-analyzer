@@ -129,9 +129,8 @@ SHEET_SCALES = {name: SHEET_SCALE for name in SHEET_NAMES}
 _LINEAR_DIMENSION = 2  # swLinearDimension
 _HORIZONTAL_LINEAR_DIMENSION = 11  # swHorLinearDimension
 
-# Sheet geometry, metres: the template's inner border and the title block in
-# its lower-right corner. Every view outline and balloon ring stays inside the
-# border and out of the title block (drawing-guidelines.md rule 13 (stay inside the border)).
+# Sheet geometry (m): inner border and lower-right title block. Every view
+# outline and balloon ring stays inside the border and clear of the title block.
 _TEMPLATE = DRAWING_TEMPLATES[DrawingLayout.LANDSCAPE]
 SHEET_INNER_BORDER = (0.0127, 0.0127, 0.4191, 0.2667)
 TITLE_BLOCK = (
@@ -151,11 +150,9 @@ CLAMP_SECTION_SCALE = (4.0, 1.0)
 CLAMP_SECTION_LABEL = "A"
 CLAMP_SECTION_TOP_CLEARANCE = 0.018
 CLAMP_SECTION_BOTTOM_CLEARANCE = 0.004
-# VIEW B's viewing arrow (rules 9 and 26): on the projected bottom view,
-# square down onto its front edge (third angle: the edge toward the front
-# view), so VIEW B looks the way the front view does. It stands over the
-# bare stick between the 7 and 8, clear of the clamp and its section line;
-# the letter sits at the tail.
+# VIEW B viewing arrow on the projected bottom view, square onto its front
+# (+Z) edge over the bare stick between 7 and 8, clear of the clamp/section
+# line, with the letter at the tail.
 VIEW_B_LETTER_HEIGHT = 0.005
 VIEW_B_ARROW_TIP_GAP = 0.0035
 VIEW_B_ARROW_LENGTH = 0.010
@@ -176,15 +173,10 @@ EXAMPLE_NOTE_WIDTH = 52  # characters; default-format note text
 STOP_FACE_NOTE_TIP_MM = (stop.BLOCK_LENGTH, -4.0, 0.0)
 STOP_FACE_NOTE_OFFSET = (0.025, 0.030)
 
-# Sheet 2 alone is portrait: the native full-size exploded outline plus its
-# unchanged 24 mm balloon ring is 202.0739 mm high; landscape has 200.7 mm
-# above the title block. Retain 1:1 and translate the whole portrait group.
-# dfd8c30ee native sheet 2 full-page ink: lowest balloon 4 ~136.6 mm,
-# caption top 383.2265 mm, versus usable y=66..419.1 mm. Its visible
-# centre is 259.91325 mm, 17.36325 mm above the usable centre. GetOutline
-# includes undrawn space; retain it for containment, not visible balance.
-# Undo the previous placement shift when expressing this measured ink in
-# the original 235 mm view-centre frame. Balloons follow the moved view.
+# Sheet 2 is portrait to keep 1:1 scale: exploded outline plus 24 mm balloon
+# ring (~202 mm high) exceeds landscape's 200.7 mm above the title block.
+# Group shift centers visible ink (balloon 4 to caption) in usable y = 66..419
+# mm; GetOutline includes blank space, so use it for containment only.
 _EXPLODED_TEMPLATE = DRAWING_TEMPLATES[DrawingLayout.PORTRAIT]
 _EXPLODED_MEASURED_GROUP_Y = (
     0.1366 + 0.03177155,
@@ -198,9 +190,7 @@ EXPLODED_GROUP_SHIFT_Y = (
 EXPLODED_ISO_CENTER = (_EXPLODED_TEMPLATE.width_m / 2.0, 0.235 + EXPLODED_GROUP_SHIFT_Y)
 BALLOON_MARGIN = 0.012
 SECOND_SCREW_BALLOON_MARGIN = 0.024
-# PART NUMBER holds the longest number (MHA-SH-VN-55, 12 glyphs at ~2.9 mm
-# measured on the 1c08225 sheet 2) on one line: at 32 mm it broke after the
-# last hyphen (machinist review stability r3, clarity).
+# PART NUMBER column fits longest ID (MHA-SH-VN-55, 12 chars) on one line.
 BOM_COLUMN_WIDTHS = {
     "item": 0.012,
     "part": 0.042,
@@ -345,10 +335,8 @@ PLATE_SCREW_INSTANCES = tuple(
 )
 if len(PLATE_SCREW_INSTANCES) != 2:
     raise AssertionError("the cover plate takes exactly two screws")
-# The plate's body walk landed balloon 2 on its corner at the stick's edge,
-# where it read as pointing at the stick (machinist review, run
-# 20261024T043544205Z-432c211c). Pin it to the middle of the screw-side
-# face's bottom edge, the plate edge farthest from the stick.
+# Pin balloon 2 to the screw-side bottom edge midpoint (farthest plate edge
+# from the stick) so it cannot land on a corner that reads as the stick.
 PLATE_BALLOON_POINT_MM = (stop.BLOCK_LENGTH / 2.0, 0.0, stop.PLATE_Z_MIN)
 BALLOON_ANCHORS = {
     stem: BalloonAnchor(instance=PLATE_SCREW_INSTANCES[0])
@@ -722,9 +710,7 @@ def _assert_section_setting_clearance(front: Any, display: Any) -> None:
     if not ink_top:
         raise RuntimeError("clamped setting: missing native dimension ink")
     section_clearance = marker_bottom - max(ink_top)
-    # Emit the actual bounds BEFORE refusal as well as on success. The b3
-    # refusal retained only its 0.354 mm gap, hiding the marker/font envelope
-    # that invalidated the earlier estimate from an older layout audit.
+    # Emit actual bounds before raising so failures record the marker/font envelope.
     _telemetry.event(
         "drawing.ms_measuring_stick_assembly.section_setting_clearance",
         marker_extension_m=CLAMP_SECTION_TOP_CLEARANCE,
@@ -751,9 +737,8 @@ def _assert_section_setting_clearance(front: Any, display: Any) -> None:
             f"(marker bottom {marker_bottom * 1000.0:.6f} mm, "
             f"dimension ink top {max(ink_top) * 1000.0:.6f} mm)"
         )
-    # Native RD1's plain value rests ON its dimension line; the witnesses
-    # extend 1 mm above it. Compare glyph bottoms with the horizontal
-    # dimension line, not that complete line/arrow envelope.
+    # Native RD1's value rests on its dimension line while witnesses extend
+    # 1 mm above it; compare glyph bottoms against the horizontal line itself.
     if not dimension_line_y or not all(math.isfinite(y) for y in dimension_line_y):
         raise RuntimeError("clamped setting: missing native horizontal dimension line")
     text_bottom = []
@@ -777,9 +762,7 @@ def _assert_section_setting_clearance(front: Any, display: Any) -> None:
         raise RuntimeError("clamped setting: missing native setting text")
     line_y = max(dimension_line_y)
     bottom_y = min(text_bottom)
-    # Display coordinates carry float32 local offsets. Allow one native
-    # float32 ULP, as the existing native-display containment checks do,
-    # rather than a drawing-layout allowance or a blanket micron margin.
+    # Display coordinates carry float32 local offsets; allow one float32 ULP.
     bits = struct.unpack(">I", struct.pack(">f", max(abs(bottom_y), abs(line_y))))[0]
     exponent = (bits >> 23) & 0xFF
     if exponent == 0xFF:
@@ -922,9 +905,8 @@ def _add_assembly_dimensions(adapter: Any, front: Any) -> Callable[[], None]:
                 "IDisplayDimension",
             )
         else:
-            # The shared helper activates the view and selects through the
-            # raw model dispatch: an early-bound IDrawingDoc does not declare
-            # ClearSelection2 (farm run 20261011T185358102Z-b24055aa).
+            # Shared helper activates the view and selects via raw model
+            # dispatch; early-bound IDrawingDoc lacks ClearSelection2.
             _show_base_view_sketches(
                 adapter, front, (spec.SETTING_FEATURE,), label="clamped setting",
             )
@@ -999,10 +981,8 @@ def _place_clamped_sheet(adapter: Any) -> Callable[[], None]:
     underside) and clamp section, the near-face reference of the drawn pose
     and the note that the pose is an example."""
     _activate_sheet(adapter, SHEET_NAMES[0])
-    # Native StandardWithConnector, as in draw_fr_top_frame: one whole
-    # cutting-plane line joins both arrows (drawing guidelines: arrows standing
-    # alone are not a cutting plane). It runs across the clamp only, at the
-    # thumbscrew axis, because section A shows that one clamp.
+    # Native StandardWithConnector joins both arrows with a full cutting-plane
+    # line across the clamp at the thumbscrew axis.
     extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
     if not extension.SetUserPreferenceInteger(542, 0, 0):
         raise RuntimeError("failed to set connected section cutting line")

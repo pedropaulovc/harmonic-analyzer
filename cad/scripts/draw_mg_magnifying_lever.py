@@ -62,18 +62,14 @@ DETAIL_CENTER = (0.310, 0.190)
 DETAIL_SCALE = (3, 1)
 DETAIL_FOCUS = (0.156, 0.0, 0.0)
 DETAIL_RADIUS_MM = 12.5
-# Three native callout rows wrap BRACKET below its mate ID. They sit under the
-# rod, on the side of the callout's native attachment, so the leader does not
-# cross the part. Their actual font, leader and clearance still require native audit.
-# The .71 sits just above the rod's threaded end, short witnesses.
+# Three callout rows wrap BRACKET below its mate ID, placed under the rod on
+# the callout's native attachment side so the leader does not cross the part.
+# ThreadLength (.71) sits just above the threaded end.
 DETAIL_KEEP = {"ThreadLength": (0.323, 0.209), "IncompleteLength": (0.381, 0.165)}
-# R24: end the diameter witnesses left of the unchanged finish symbol/leader;
-# keep the qualifier above the screw-seat note. The free-end (SR.125) position
-# is its text centre; native ink (run 20261118T063541700Z) bends the radial
-# leader 3.5 mm off the text's near end and runs its shelf 2 mm past the far
-# end. Its text stands right of that bend, above the rod and short of
-# the Ø dimension line, so the bend stays up-left of the sphere centre and the
-# arrow lands on the dome while nothing reaches the left border.
+# Keep diameter witnesses left of the finish symbol and the qualifier above the
+# screw-seat note. DomeR (SR.125) is its text center, placed right of the radial
+# leader bend (3.5 mm off text) and left of the diameter line so the arrow lands
+# on the dome clear of the left border.
 FRONT_KEEP = {"OverallLength": (0.115, 0.088), "RodDia": (0.055, 0.166), "DomeR": (0.0416, 0.130)}
 DETAIL_THREAD_NOTE_XY = (0.2760, 0.172)
 # ASME Y14.6 simplified external thread, sketched in the view: a thin
@@ -102,15 +98,10 @@ ROD_DIA_CALLOUT = (
     f"-{_inch(ROD_BORE_CLEARANCE[1])})"
 )
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_mg_magnifying_lever: axis +X through the origin; the free
-# hemisphere's apex at x = 0, the datum end the 6.59 runs from; the flat
-# threaded end at x = ROD_LENGTH). The rod is the 1/4 brass stock as bought
-# (a REF fraction) and carries the 1/4-20 UNC thread on its last .71, cut
-# single-point from the flat end (registry process); the dome is the
-# reference (SR.125), a hemisphere on the stock. The declarations print
-# nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +X, free hemisphere apex datum at x = 0, flat threaded end at
+# x = ROD_LENGTH). Stock is 1/4 brass (REF), 1/4-20 UNC thread spans the last
+# .71 single-point cut from the flat end, and dome is reference (SR.125).
 _P = DRAWING_PRECISION
 _SELF = "draw_mg_magnifying_lever"
 _JOINT = "mg_lever_thread_joint"
@@ -396,8 +387,8 @@ def _print_native_thread_callout(adapter: Any, view: Any) -> Any:
         raise RuntimeError(f"native lever ISldWorks.IsSame reader before.owner_to_detail failed: {exc}") from exc
     if owner_type == 0 and owner_to_detail != 1:
         raise RuntimeError("native lever thread callout belongs to another drawing view")
-    # R8 INote readback canonicalizes line endings to CRLF. Preserve every row
-    # and space; send and compare the same native payload, not normalized text.
+    # INote readback canonicalizes line endings to CRLF; send and compare the
+    # native CRLF payload directly so every row and space is preserved.
     native_text = PRINT_THREAD_CALLOUT.replace("\n", "\r\n")
     audit = {
         "portable_text": PRINT_THREAD_CALLOUT,

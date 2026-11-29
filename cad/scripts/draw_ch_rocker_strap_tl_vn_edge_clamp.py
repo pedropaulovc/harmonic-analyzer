@@ -50,24 +50,15 @@ from ch_rocker_strap_tl_vn_edge_clamp_spec import (
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SPEC = DRAWINGS_BY_NAME["ch_rocker_strap_tl_vn_edge_clamp"]
 
-# Pre-fit room past each lane, sheet metres, from the native ink of farm r3
-# (1:1, every text shelved) and r7 (4:1). The shared plan sets each lane's
-# annotation position 6 mm past the view outline. A vertical reference's line
-# stands on that position and its text is 12.5-13.6 mm wide: centred on the
-# line, or (D, a 7.6 mm span at 4:1) shelved 3.2 mm past it, ~17 mm out. A
-# horizontal reference's position is its value's baseline: the value's caps
-# stand 3.8 mm above it, the letter's baseline 5.6 mm below, and the line and
-# arrows ink 6.55 mm below (r7: F at y .097639 inked to .091085). r7 also
-# dropped F a further 8 mm, which put that ink 2.9 mm under FRONT's cell;
-# undropped, F's value stands 2.2 mm under the outline, 7.8 mm under the heel.
+# Margin past each lane (sheet metres) for shelved text and horizontal
+# reference ink. Vertical refs sit 6 mm past the outline (~13 mm wide, or
+# ~17 mm when shelved). Horizontal ref ink (label + arrows) drops ~6.6 mm
+# below the value baseline.
 TEXT_BESIDE_M = 0.022
 TEXT_ABOVE_M = 0.006
 INK_BELOW_M = 0.008
-# A span too short for its text and arrows draws them outside, the dimension
-# line running 6.35 mm past each witness (r3). A ends on the knife and D
-# .002 in past the top, so their lines can pass the outlines' 5.59 mm pads by
-# ~0.8 and ~1.0 mm at 4:1: each view with a side lane keeps room past both
-# ends of it.
+# Short spans draw arrows outside, overshooting witnesses by ~6.35 mm; keep
+# room past both ends of each side lane so arrows clear the view pad.
 ARROW_OVERSHOOT_M = 0.0015
 _SIDE_INDEX = {"left": 0, "bottom": 1, "right": 2, "top": 3}
 

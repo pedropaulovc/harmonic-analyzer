@@ -151,15 +151,11 @@ requirement(
     },
     precision={"height": _P["DomeHeight"], "supply_length": 1},
 )
-# The O.D. prints REF (the bought ground stock). Its feature still carries a
-# band, because the traveler's as-supplied O.D. (plan process.
-# as_supplied_outer) reads a banded diameter: prechips 0.11.47 refuses a bare
-# reference ("'outer' is not a banded diameter", head 4bff0cce54). The band
-# is no sheet text: it is the purchase requirement for the stock, "3/8 in SAE
-# 1018 or 1045 precision-ground round whose stated diameter tolerance lies
-# inside +.0000/-.0008" (cad/config/shop-equipment/stock-to-order.toml,
-# issue #2346 owner ruling 2026-11-20; no SKU selected yet), carried by
-# SHAFT_DIA_BAND (= _fit_shaft_h.SHAFT_H).
+# The O.D. prints REF (bought ground stock), but the feature still carries a
+# band because prechips requires a banded diameter on as_supplied_outer. The
+# band is not printed on the sheet: it records the stock purchase requirement
+# (3/8 in SAE 1018/1045 ground round within +.0000/-.0008, issue #2346 owner
+# ruling 2026-11-20, cad/config/shop-equipment/stock-to-order.toml).
 requirement(
     "outer",
     kind="diameter",
@@ -196,12 +192,9 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# One orthographic view: a plain rod is fully defined by its side view plus a
-# diameter, and drawing-guidelines.md rule 11 (turned parts read like the lathe) puts that diameter ON the side view.  The arbor is
-# modelled axis-along-+Y (its assembly pose), so the side view is "*Front"
-# rotated -90 deg (IView.Angle) -- axis horizontal, as the bar sits in the
-# lathe.  An end view would carry nothing but the diameter it is not allowed to
-# keep, so this sheet has none.
+# Single orthographic view (drawing-guidelines.md rule 11 puts diameters on
+# the side view, so no end view is needed). Model axis is +Y, so *Front is
+# rotated -90 deg to put the axis horizontal as in the lathe.
 PROFILE_CENTER = (0.140, 0.190)
 PROFILE_ROTATION = -math.pi / 2.0  # model +Y (arbor axis) -> sheet +x
 SHAFT_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * SHEET_SCALE[0] / 2000.0
@@ -209,38 +202,26 @@ SHAFT_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * SHEET_SCALE[0] / 2000.0
 # (ARBOR_LENGTH, the span over both straps) is centred too.
 SHAFT_LEFT_X = PROFILE_CENTER[0] - ARBOR_LENGTH * SHEET_SCALE[0] / 2000.0
 SHAFT_RIGHT_X = PROFILE_CENTER[0] + ARBOR_LENGTH * SHEET_SCALE[0] / 2000.0
-# The 168 shaft's isometric silhouette is a mostly-VERTICAL slender bar (~0.153
-# m long at 1:1 -- taller than the drawable band), so the pictorial renders at
-# 1:2 and says so in its own note.
+# Isometric silhouette is tall and slender (~153 mm at 1:1), so render at 1:2
+# with its own scale note.
 ISO_CENTER = (0.330, 0.175)
 ISO_SCALE = (1, 2)
-# A circle sketch's diameter only imports into a view that FACES the circle, so
-# it arrives in a temporary "*Top" donor and is then MOVED (never copied) onto
-# the side view, which is where a turned part's diameters belong.  The donor
-# then carries no manufacturing information and is deleted.  Pattern and
-# verification from draw_pinion_handle (its grip/tube diameters make the same
-# trip); a farm leaf of draw_cone_gear_shaft re-proved it on a stepped shaft.
+# Circle sketch diameters only import into a view facing the circle, so
+# import ShaftDia in a temporary *Top donor view, move it to the side view,
+# and delete the donor.
 DONOR_CENTER = (0.355, 0.248)
 DONOR_KEEP = {"ShaftDia": (0.392, DONOR_CENTER[1])}
 PROFILE_DIAMETERS = {"ShaftDia": (0.196, 0.222)}
-# A short dimension's callout is far wider than the span it measures, so its
-# text stands OUTSIDE the witness pair, clear of both lines, and the dimension
-# line runs out under it: centred over the dome, both witnesses ran into
-# "BOTH ENDS" (r1 machinist review), as on draw_ch_pivot_shaft's dome.
-# Callout text runs ~2.75 mm a character at the template's dimension height.
+# Short-span callouts sit outside the witness pair so witnesses stay clear of
+# "BOTH ENDS". Template dimension text runs ~2.75 mm per character.
 CALLOUT_CHAR_WIDTH = 0.00275
 CALLOUT_WITNESS_GAP = 0.003
 DOME_TIP_X = SHAFT_RIGHT_X + ARBOR_DOME_HEIGHT * SHEET_SCALE[0] / 1000.0
 # The sphere's centre sits on the axis, inside the bar.
 DOME_CENTRE_X = DOME_TIP_X - DOME_SPHERE_RADIUS * SHEET_SCALE[0] / 1000.0
-# A radial dimension's line runs from the sphere's centre to the LEFT end of
-# the text's underline (the leader shoulder under "BOTH ENDS"), not to the
-# text position: on the r4 render (keep (0.2500, 0.1780)) the shoulder began
-# 14.15 mm left of and 5.5 mm below it, so the line ran out at ~40 deg below
-# the axis, past the dome's rim, and its arrow sat on the length's witness
-# (r4 machinist review). The keep below puts the shoulder on the line from
-# the centre at ~17 deg, mid-way down the dome's lower arc (which spans ~35
-# deg from the axis to the rim).
+# A radial leader runs from the sphere centre to the left end of the underline
+# shoulder under "BOTH ENDS" (offset (-14.15, -5.5) mm from text position).
+# Placing the shoulder at ~17 deg lands mid-way on the dome's ~35 deg lower arc.
 RADIUS_SHOULDER_OFFSET = (-0.01415, -0.0055)
 DOME_RADIUS_LEADER_DEG = 17.0
 _SHOULDER_X = DOME_TIP_X + 0.020
@@ -263,20 +244,15 @@ PROFILE_KEEP = {
         _SHOULDER_Y - RADIUS_SHOULDER_OFFSET[1],
     ),
 }
-# Ra on the one running surface: the O.D. the 20 cylinder gears turn on and
-# both pedestals journal.  A revolved/extruded flank is a drawing SILHOUETTE,
-# not a model edge, so the pick names that entity type.
-# A straight-up leader (same x as the pick) keeps it off the geometry, as on
-# draw_pivot_shaft's identical O.D. flank; the Ra text renders above the arm.
+# Ra on the running O.D. (20 cylinder gears and both pedestals). A cylindrical
+# flank is a drawing silhouette rather than a model edge, so pick that entity
+# type with a straight-up leader so the Ra symbol sits clear above the bar.
 FINISH_EDGE = (SHAFT_LEFT_X + 0.038, SHAFT_FLANK_Y)
 FINISH_SYMBOL = (FINISH_EDGE[0], 0.206)
-# Note text height, as on draw_ch_pivot_shaft's identical O.D. symbol: at the
-# template default the Ra text printed ~8 mm tall over the bar (r2 render).
+# Match note text height; the template default rendered Ra ~8 mm tall.
 FINISH_CHAR_HEIGHT = 0.0025
-# The set-screw spot requirement lands on the bar's lower flank 5 mm in from
-# the south end, under the pedestal strap the tap passes through, right of the
-# length's witness at that end.  Its two rows (~120 mm) stand in the band
-# between the bar and the length's reference text below it.
+# Set-screw spot lands on the lower flank 5 mm in from the south end, right of
+# the length witness; its two rows sit between the bar and the length callout.
 SPOT_EDGE = (
     SHAFT_LEFT_X + 0.005,
     PROFILE_CENTER[1] - SHAFT_DIA * SHEET_SCALE[0] / 2000.0,
@@ -407,8 +383,7 @@ def build(adapter: Any) -> dict[str, str]:
     profile = place_view(adapter, str(SOURCE), "*Front", *PROFILE_CENTER, scale=(1, 1))
     donor = place_view(adapter, str(SOURCE), "*Top", *DONOR_CENTER, scale=(1, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # Rotate BEFORE dimension import so the Depth dim lands on the displayed
-    # (horizontal) geometry.
+    # Rotate before dimension import so Depth lands on the horizontal geometry.
     _rotate_view(adapter, profile, PROFILE_ROTATION, label="profile")
     for view in (profile, iso):
         set_hidden_lines_removed(adapter, view)
@@ -450,8 +425,8 @@ def build(adapter: Any) -> dict[str, str]:
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, profile_annotations, DRAWING_PRECISION_BY_NAME)
     # U34b: the arbor is cut to fit between the installed pedestals, so the
-    # modelled length prints as a REFERENCE value and the callout under it is
-    # the requirement. Keyed on the parametric name, like every other lookup.
+    # modelled length prints as a reference value and the callout under it
+    # states the requirement.
     length_annotations = [
         annotation
         for annotation in profile_annotations
@@ -474,10 +449,8 @@ def build(adapter: Any) -> dict[str, str]:
     if len(radius_annotations) != 1:
         raise RuntimeError("profile view does not carry exactly one dome radius")
     _set_spherical_reference(adapter, radius_annotations[0], label="arbor dome radius")
-    # Above the value: the Ø's dimension line runs down to the bar, so the
-    # below lane would sit on it.  The O.D. is bought ground stock, never cut:
-    # it prints as REFERENCE beside the stock it is (rule 4: the stock, not
-    # limits of size).
+    # Callout above the value so the Ø dimension line below stays clear. The
+    # O.D. is bought ground stock, printed as a reference with its stock line.
     shaft_annotations = [
         annotation
         for annotation in profile_annotations
@@ -521,9 +494,7 @@ def build(adapter: Any) -> dict[str, str]:
         entity_type="SILHOUETTE",
     )
 
-    # 0.020: a note is left-aligned on its anchor, so the ink starts here. The
-    # bound is the 12.7 mm zone margin (~0.0127), which the re-centred border
-    # rule now matches (~0.0126); 0.020 clears both, and the audit enforces it.
+    # Left-aligned anchor at x=0.020 clears the 12.7 mm zone margin.
     add_property_linked_note(adapter, "Manufacturing Notes", 0.020, 0.085)
     add_property_linked_note(adapter, "Isometric View Note", 0.298, 0.118)
 

@@ -198,13 +198,9 @@ SHEET_SCALES = {
     SHEET_NAMES[4]: WHEEL_REST_SCALE,
 }
 FRONT_CENTER = (0.070, 0.150)
-# Right sits 18 mm further right than r5's 0.150 so the fixture drop's
-# text block (left-justified at FIXTURE_DROP_RUN, ~42 mm wide) clears it:
-# r5's audit had "60.0" printing 4.0 mm over Drawing View2.
+# Spaced 98 mm right of front so FixtureDrop's ~42 mm left-justified text clears it.
 RIGHT_CENTER = (0.168, 0.150)
-# The isometric stands 8 mm right of r8's 0.225 so the right side view's
-# viewing arrows (C, D) and their letters have open paper on its right
-# (r8's outlines: Right 153-183 mm, Isometric from 194 mm).
+# Placed clear right of the right-side view to leave open room for viewing arrows C and D.
 ISO_CENTER = (0.233, 0.140)
 # The preserved MG BACK looks from the bar side, +z (mg_magnifying_wheel_geom:
 # the pen-side front view mirrors local x), and MG LEFT from +x, the right
@@ -226,37 +222,23 @@ TITLE_BLOCK = (
 )
 _PAD = 0.004
 
-# Sheet 1, back view: the lever settings' text, in sheet metres from the
-# projected chain points. The clamp station's line runs above the clamp's
-# thumb-screw head with its callout above it. The fixture drop's text stands
-# right of the vertical rod, clear of the fixture screw (toward the bracket,
-# left) and the wire (down-left to the wheel), and BELOW the fixture axis's
-# extension line: placed between the two extension lines (r3), its 3-line
-# block reached down through the lower one and its left end over the rod
-# (machinist review r1).
+# Sheet 1 back-view lever settings (sheet metres from projected chain points):
+# clamp station runs above its thumb-screw head; fixture drop sits right of the
+# vertical rod and below the fixture-axis extension line so its 3-line block
+# clears both extension lines, the rod, the fixture screw, and the wire.
 CLAMP_STATION_RISE = 0.012
 FIXTURE_DROP_RUN = 0.018
 FIXTURE_DROP_BELOW = 0.006
 LEVER_VIEW_LABEL = "lever settings (back)"
 
-# Sheet 2: the wheel group's exploded view in the field left of the BOM with
-# its caption under it (as the lever sheet's), the BOM in the top-right
-# corner, and under the BOM the collapsed whole-assembly view the BOM is
-# inserted on (the MHA-PD-00 BOM reference): the exploded views are isolated
-# afterwards, and view-only isolation must never touch the view that owns the
-# parts list. The reference is HIDDEN once the package is laid out: machinist
-# review r2 (run 20261016T105658863Z-132a077b63f840489c527e3ef02d296d) found
-# the whole assembly unreadable at the 1:16 its field allows, and a repeat of
-# sheet 4's 1:4 finished view, so it only carries the parts list.
+# Sheet 2: wheel group exploded left of the BOM, BOM top-right, and a hidden
+# collapsed whole-assembly view beneath the BOM to own the parts list (isolated
+# exploded views must not own the BOM). The reference view stays hidden because
+# it is unreadable at 1:16 and duplicates sheet 4's 1:4 finished view.
 BALLOON_MARGIN = 0.012
 BALLOON_RING_REACH = BALLOON_MARGIN + 0.005
-# Wide enough that no description wraps: r3 (run
-# 20261016T072448223Z-614c0a10f732427c87668fb67f9db447) wrapped the 0.072
-# column's "#4-40 X 7/16 KNURLED THUMB SCREW" to two lines, pushing the BOM's
-# last row onto the reference caption.
-# Reserve a separate 48 mm column for full parent-scoped MHA-MG-VN-xx
-# Numbers. The old 32 mm allocation predates those longer IDs; widening it
-# uses the spare gap to the wheel field, not smaller text or description space.
+# Column widths prevent description wrapping (which would push the BOM onto the
+# reference area) and reserve 48 mm for full parent-scoped MHA-MG-VN-xx numbers.
 BOM_COLUMN_WIDTHS = {
     "item": 0.012,
     "part": 0.048,
@@ -282,9 +264,7 @@ if WHEEL_FIELD[2] + _PAD > BOM_ANCHOR[0]:
 WHEEL_CAPTION_XY = (INNER_BORDER[0] + _PAD + 0.002, TITLE_BLOCK[3] - _PAD)
 WHEEL_GROUP = "WHEEL GROUP"
 WHEEL_LABEL = "wheel group exploded"
-# The heading's two-line titles ("ITEM NO.", "PART NUMBER") print 14.3 mm
-# tall (r4's read-back: 128.3 mm for 19 rows of 6.0), so the plan books three
-# rows; the reference view still fits its field at 1:16 (44.3 mm tall on r3).
+# Reserve 3 row heights for the two-line BOM headings ("ITEM NO.", "PART NUMBER").
 BOM_HEADING_ROWS = 3
 BOM_BOTTOM = BOM_ANCHOR[1] - (len(notes.BOM_ORDER) + BOM_HEADING_ROWS) * BOM_ROW_HEIGHT
 BOM_REFERENCE_FIELD = (
@@ -295,15 +275,9 @@ BOM_REFERENCE_FIELD = (
 )
 BOM_REFERENCE_SCALE_LADDER = ((1.0, 8.0), (1.0, 10.0), (1.0, 12.0), (1.0, 16.0))
 BOM_REFERENCE_LABEL = "BOM reference"
-# Sheet 3: the lever group's exploded view over the full width above the
-# title block, its caption centred under it (lever_caption_xy).
-# Machinist review r6 (run 20261016T150215480Z) found the group too small at
-# 1:3; r7 (run 20261016T162927333Z) took 1:2 left of the title block as
-# unbalanced, the right half empty and the caption far from the view. The
-# group's outline measured 82.6 x 116.1 mm at 1:3 and 118.3 x 168.6 at 1:2
-# (11.1 mm of it fixed padding), so its ring needs 202.6 mm at 1:2, more
-# than the 192.7 above the title block, and 171 at 1:2.5, which fits centred
-# with room for the caption under it.
+# Sheet 3: lever group exploded across the full width above the title block with
+# caption centered beneath it. At 1:2 its balloon ring needs 202.6 mm (exceeding
+# the 192.7 mm field height); 1:2.5 needs 171 mm and fits centered with caption.
 LEVER_FIELD = (
     INNER_BORDER[0] + _PAD,
     TITLE_BLOCK[3] + _PAD,
@@ -318,15 +292,11 @@ if any(
     raise AssertionError("a rescale on the lever ladder would switch configuration")
 LEVER_GROUP = "LEVER GROUP"
 LEVER_LABEL = "lever group exploded"
-# Sheet 4: the finished assembly centred in the field above the title block,
-# its caption centred over it. The lever wire's balloon stands right of the
-# view (FINISHED_WIRE_BALLOON_*).
-# Default-format note line pitch (the MHA-PD-00 stake note measured 0.0045).
+# Sheet 4: finished assembly centered above the title block with caption above
+# and wire balloon to the right (FINISHED_WIRE_BALLOON_*).
+# Default-format note line pitch.
 NOTE_LINE_PITCH = 0.0046
-# Machinist review r2: the caption at the field's left corner sat ~40 mm left
-# of the view it names, so it is centred over the view's outline once the view
-# has settled. Its width is the character count at the r6 PDF's measured
-# pitch ("FINISHED ASSEMBLY (SCALE 1:4)": 29 characters, 68.8 mm).
+# Center caption over the settled view outline (~2.37 mm per character width).
 CAPTION_CHAR_WIDTH = 0.00237
 CAPTION_GAP = 0.004
 FINISHED_FIELD = (
@@ -346,15 +316,10 @@ WHEEL_REST_FIELD = (
     INNER_BORDER[2] - _PAD,
     INNER_BORDER[3] - _PAD,
 )
-# Machinist review r4 (run 20261016T123712799Z-1710842d83c44076818f6a515121cce5):
-# the wire's only model edges were its two end circles, so balloon 19 landed
-# on the drum end inside the wheel and read as pointing at a spoke. MHA-SH-VN-56
-# now carries a shape-neutral split ring at BALLOON_RING_FRACTION of its run
-# (the LeverWire member's BalloonRingSplit), and the balloon is frozen to the
-# ring's point facing the preserved fitter isometric viewer (wire_facing_point). The balloon
-# then stands right of the view, its leader dropping this little from the
-# ring so it passes under the vertical rod's lower end, the one part right of
-# the run.
+# MHA-SH-VN-56 carries a shape-neutral split ring (BalloonRingSplit) at
+# BALLOON_RING_FRACTION so balloon 19 attaches mid-span instead of the drum end
+# inside the wheel. Pin it to the ring point facing the isometric viewer and
+# angle the leader slightly down so it clears the lower end of the vertical rod.
 FINISHED_WIRE_BALLOON_RISE_DEG = -10.0
 ISOMETRIC_VIEWER = (1.0, 1.0, 1.0)  # ISO MG BACK-TOP-LEFT looks from +X+Y+Z
 
@@ -440,52 +405,20 @@ BOM_SKUS = {
 }
 BOM_DESCRIPTIONS = {BOM_ROW_KEYS[stem]: text for stem, text in notes.BOM_DESCRIPTIONS.items()}
 BOM_IDENTITY_ALIASES = {number: stem for stem, number in BOM_PART_NUMBERS.items()}
-# One balloon per family (row); each walks its family's lowest-named shown
-# instance for a visible edge, except the two rods.
-#
-# MHA-MG-03 is a revolved capsule (a hemispherical dome at each end): no
-# flat face, no end circle. Its only model edges are the two dome-to-cylinder
-# tangent circles at x = R from each tip, which IView's visible-entity list
-# does not report (0 listed, tangent edges shown), and every body extreme
-# point sits on a dome silhouette, which no EDGE hit test picks (r1/r2, runs
-# 20261016T062016526Z-f9642112ccea4d2ab63c137a71a668ea and
-# 20261016T065610791Z-790156178d0b4378a1fd0680e77ece6b: the lever walked 12
-# extremes, no ink). MHA-MG-04's top is a #4-40 thread turned down to a
-# shoulder (#1559); the shoulder's Ø5 edge is its one full-diameter hard
-# circle, 45 below the clamp's bottom face once the explode drops the rod
-# (the bottom dome is tangent, like the lever's). Each is
-# pinned to the point of a circle that faces the fitter isometric viewer (+X+Y+Z,
-# mg_magnifier_explode_spec): its part normal is the view direction
-# projected square to the rod axis.
-#   lever, Ry(180) in the assembly (local y = +Y, z = -Z): the west junction
-#     (x = R, 50 clear of the clamp) at normal machine (0, 1, 1)/sqrt2;
-#   vertical rod (local x = -Y, y = -X, z = -Z): the shoulder's outer edge
-#     at x = SHOULDER_X, at normal machine (1, 0, 0), the point opposite the
-#     circle's seam. Each rod is revolved from a Front (z = 0) half-profile at
-#     y > 0, so its circles' seam vertex is (x, R, 0). The hit test's aperture
-#     is a few hundredths of a millimetre (_drawing_scan._HIT_ZOOM_HALF) and
-#     picks the drawn, tessellated circle: the rod's earlier front point
-#     (normal (1, 0, 1)/sqrt2, 135 deg from the seam) hit at 1:3 but drew no
-#     edge at 1:2 (r12, run 20261016T155038849Z-7389d03825f14ebd9df43bc29b661e3d),
-#     as a 30 deg tessellation's chord sag at 135 deg (0.085 mm on R2.5)
-#     would, sheet 0.028 at 1:3 and 0.043 at 1:2. The seam's opposite (180
-#     deg) is a tessellation vertex for any even segment count, so lies on the
-#     drawn edge.
+# One balloon per family on a visible edge; the two rods need explicit anchors:
+# - MHA-MG-03 (lever) is a revolved capsule whose only edges are tangent circles
+#   not returned by IView's visible-entity list; pin to the west junction (x = R)
+#   at normal (0, 1, 1)/sqrt2 facing the +X+Y+Z isometric viewer.
+# - MHA-MG-04 (vertical rod) has a hard Ø5 shoulder circle (#1559); pin to
+#   SHOULDER_X at normal (1, 0, 0), 180 deg opposite the revolve seam (z = 0,
+#   y > 0) so the pick lands on an exact tessellation vertex at every scale.
 _LEVER_R = LEVER_ROD_DIA / 2.0
 _VROD_R = VROD_DIA / 2.0
-# Machinist review r6 (run 20261016T150215480Z): on the wheel sheet the front
-# washer, nut and locknut explode in a row up and right along the axle, which
-# runs nearly along the rays from the view centre, so walked anchors (washer
-# rim, first nut) left 17's leader through both nuts onto 18's arrowhead.
-# Washer and nuts are Ry(180) in the assembly (local x = -X, y = +Y, z = -Z),
-# so their local z = 0 faces the fitter isometric viewer, and a local polar angle
-# phi draws at screen (-cos(phi)/sqrt2, (cos(phi) + 2 sin(phi))/sqrt6): the
-# major-axis ends square to the axle's 30 deg sheet direction are phi 45
-# (up-left) and 225 (down-right). 17 takes the washer rim's up-left end, so its
-# leader passes above the nuts; 18 the locknut's (instance 2, the outermost)
-# down-right flat, clear of everything (the nut's corners sit on its local
-# +-Y meridian, so phi 225 falls on the flat facing 240, at the apothem over
-# cos 15). Ring order then keeps 17 above 18.
+# On the wheel sheet, front washer, nut, and locknut explode nearly along the
+# view-center ray, so walked anchors cause crossing leaders. Washer and nuts are
+# Ry(180) (local z=0 faces the isometric viewer); pin balloon 17 to the washer's
+# up-left major-axis rim (phi 45 deg) so its leader passes above the nuts, and
+# balloon 18 to the outer locknut's down-right flat (phi 225 deg, apothem/cos 15).
 _WASHER_R = front_washer.OD / 2.0
 _NUT_FLAT_R = axle_nut.ACROSS_FLATS / 2.0 / math.cos(math.radians(15.0))
 FRONT_WASHER_BALLOON_POINT_MM = (
@@ -499,27 +432,17 @@ LOCKNUT_BALLOON_POINT_MM = (
     0.0,
 )
 LOCKNUT_INSTANCE = "mg-vn-wheel-axle-nut-2"
-# Machinist review r1 (run 20261124T092122388Z, 3/3): the walked axle anchor
-# landed on the plain end's rim, sunk in the bar's bore, so 12's arrow read as
-# item 1. 12 takes the shank's step edge instead, the end of the shank that
-# stands out of the bar. The axle is Rx(-90) in the assembly (local x = X,
-# y = -Z, z = +Y), so its step ring lies square to machine Z, and the fitter
-# isometric looks down (1, 1, 1): the ring point at 45 deg in the machine XY
-# plane faces it, on the shank's lit side.
+# Pin axle balloon 12 to the exposed shank step edge (instead of the plain end
+# sunk in the bar bore): axle is Rx(-90), so the step ring lies square to
+# machine Z and 45 deg in XY faces the (1, 1, 1) isometric viewer.
 AXLE_BALLOON_POINT_MM = (
     AXLE_PIN_DIA / 2.0 * math.cos(math.radians(45.0)),
     AXLE_STEP_STATION,
     AXLE_PIN_DIA / 2.0 * math.sin(math.radians(45.0)),
 )
-# Machinist review of run 20261101T025747277Z moved the wheel group's front
-# stack off the wheel (mg_magnifier_explode_spec) so 14's leader reaches the
-# back washer clear of the rim. The walked wheel anchor then landed on the
-# rim's right side, on the nuts' ray from the view centre, and 15's leader
-# crossed 18's (run 20261101T060719851Z). The wheel is IDENTITY in the
-# assembly, its back face (local +Z) toward the fitter isometric viewer: 15
-# takes that face's outer rim edge, a sharp edge (only the rim bore is
-# rounded), at part angle 120 deg, the top of its drawn ellipse, between the
-# front stack's leaders and the back washer's.
+# Pin wheel balloon 15 to the sharp outer rim edge of its back face (+Z, facing
+# the isometric viewer) at 120 deg (top of ellipse) so its leader stays between
+# the front-stack and back-washer leaders.
 WHEEL_BALLOON_POINT_MM = (
     RIM_OUTER_DIA / 2.0 * math.cos(math.radians(120.0)),
     RIM_OUTER_DIA / 2.0 * math.sin(math.radians(120.0)),
@@ -584,8 +507,7 @@ class StackDetail:
     radius_mm: float = 0.0
     fence_mm: tuple[float, float, float, float] | None = None
     orientation: str = stack.DRAWING_LEFT_VIEW
-    # The detail's letter stands outside its boundary on the right side view,
-    # toward this corner (x, y signs).
+    # Detail letter sits outside its boundary on the right view toward this corner (x, y signs).
     letter_corner: tuple[int, int] = (1, 1)
     # Cut BREAK_OUT_WINDOW_MM to the axle's mid-plane before dimensioning.
     break_out: bool = False
@@ -729,15 +651,11 @@ if not (
     and TIE1_LINE_END_MM < WHEEL_REST_CROP_MM
 ):
     raise AssertionError("VIEW D's angle picks must lie past the vertex, inside the crop")
-# The tie hole's label stands outside the crop, down and toward the clamp side
-# (left on the sheet), a row under the view's label, which is centred under
-# the crop. Rule 26: the hole by its plain name, as the steps name it.
+# Tie-hole label sits outside the crop on the clamp (left) side below the view label.
 TIE1_LABEL_OFFSET = (-0.060, -0.072)
 TIE1_LABEL = notes.WIRE_TIE_HOLE
-# The bar the angle is read from (machinist review fanout/mg-asm preview:
-# VIEW D's 30 deg read as off a spoke edge, item 1 unseen). A leader names it
-# on its top strip, between its top edge and the spoke lying along it; the
-# label stands outside the crop, up and to the left.
+# Label item 1 (wheel bar) on its top strip so the 30 deg angle reference is
+# unmistakable; text sits outside the crop upper-left.
 BAR_LABEL = f"ITEM {notes.ITEM_NUMBERS['mg-wheel-bar']}"
 BAR_LABEL_ATTACH_MM = (27.0, BAR_TOP_ABOVE_ROW - 0.9)
 BAR_LABEL_OFFSET = (-0.068, 0.034)
@@ -831,21 +749,11 @@ if (
     raise AssertionError(f"VIEW D {_rest_box!r} leaves its field {WHEEL_REST_FIELD!r}")
 
 
-# The free field right of the isometric, above the title block. The gauge
-# detail's boundary is a rectangle (issue #3658): a circle wide enough to
-# frame the bar's far face (the plain end's setting reads from it) and the
-# step took in the wheel stack, which the detail then left out. The
-# rectangle runs from past the bar's far face to past the axle's thread
-# end, so the whole stack on the axle is in it, and stands this high either
-# side of the axle: over the drum (the hub and its spokes run past it and
-# are cut by it), so its lowest printed edge is the crop's own cut through
-# the hub. Every part inside it is drawn, as the right side view shows them:
-# the wheel stack, the bar, the column clamp's front arc behind the bar's
-# far face and the two clamp screws' heads on its front face (the window
-# below breaks the heads away, as it does the arc's edge past the far face).
-# The endshake detail spans the spigot face to the axle's tip; the hub and
-# drum fill the circle up to the spigot face, so its lowest edge is the
-# circle's chord there.
+# Detail fields right of the isometric above the title block. DETAIL A uses a
+# rectangular boundary (#3658) spanning from past the bar's far face to past the
+# axle's thread end so the whole axle stack is shown while clipping the hub/spokes
+# vertically; all parts inside the boundary render as in the right-side view.
+# DETAIL B's circle spans from the spigot face to the axle tip.
 _PRESSED_D_MARGIN = 5.0
 _PRESSED_TIP_MARGIN = 2.0
 PRESSED_FENCE_RISE = 11.0
@@ -853,8 +761,7 @@ PRESSED = StackDetail(
     notes.PRESS_DETAIL_TITLE,
     (2, 1),
     (stack.BAR_FAR_D + stack.STEP_D) / 2.0,
-    # 12 mm right of the old 0.330, so the plain end's reference, left of the
-    # bar's far face, clear the isometric (its ink ends at x 0.255).
+    # Placed so the plain-end reference left of the bar far face clears the isometric.
     (0.342, 0.200),
     frozenset(
         {
@@ -879,26 +786,15 @@ PRESSED = StackDetail(
         stack.THREAD_END_D + _PRESSED_TIP_MARGIN,
         PRESSED_FENCE_RISE,
     ),
-    # Its label is the title and scale only, as DETAIL B's: the letter,
-    # boundary and break-out say what the view shows, and the bond lives in
-    # steps 9-9F and NOTE 1 (rule 9; machinist review, run
-    # 20261126T020952932Z: the parts prose under the title gated as clarity).
+    # Label carries title and scale only (matching DETAIL B); bond details live in steps/NOTE 1.
     letter_corner=(-1, 1),
     break_out=True,
 )
-# DETAIL A's broken-out window (rule 9, issues #3031 and #3658): the axle's
-# plain end sits BACK_END_SUNK inside the bar's bore and its shank step
-# inside the wheel hub, so a plain hidden-lines-removed view never draws the
-# edges BackEndSunk and PressGauge end on. The window, (d, rise) mm fit
-# points of a closed freehand boundary, spans the far face to past the
-# spigot face with room either end, and stays inside the bar's top and
-# bottom faces (BAR_TOP_ABOVE_ROW over, BORE_ROW_HEIGHT under the axle) and
-# the spigot. The plain end and the step stand about 2 mm in from its ends,
-# so it is a superellipse of this squareness, not an ellipse: it keeps most
-# of its height there (an ellipse this long pinched below the pin's radius
-# at both). It is cut from the bar's +x end, the nearest face to the MG
-# LEFT viewer (the wheel's rim, the clamp's arc and the screws' heads stand
-# nearer the axle), down to the axle's mid-plane.
+# DETAIL A broken-out section (#3031, #3658): cuts from the bar's +x face down
+# to the axle mid-plane so the recessed plain end (BackEndSunk) and shank step
+# (PressGauge) appear as visible edges. Uses a superellipse boundary (stays
+# inside bar top/bottom faces) so height does not pinch below the pin radius at
+# either end.
 _BREAK_OUT_D = (stack.BAR_FAR_D - 1.5, stack.HUB_FRONT_D + 0.9)
 _BREAK_OUT_CENTRE_D = sum(_BREAK_OUT_D) / 2.0
 _BREAK_OUT_HALF_D = (_BREAK_OUT_D[1] - _BREAK_OUT_D[0]) / 2.0
@@ -993,10 +889,7 @@ class ViewArrow:
 
 
 VIEW_ARROWS = (
-    # VIEW C: at the lever axis, clear of the clamp's front flat. The lever
-    # group lies in the drum's wire lane (build_mg_magnifier_assembly
-    # LEVER_ROD_Z); round 1 put this tip at z 0, behind the lever, so the
-    # arrow pointed away from it.
+    # VIEW C: at the lever axis in the drum wire lane (LEVER_ROD_Z), clear of clamp flat.
     ViewArrow(
         notes.LEVER_TIP_VIEW_LETTER,
         (
@@ -1035,20 +928,12 @@ def boundary_letter_xy(
     return x, y
 
 
-# The gauge's dimension line runs above DETAIL A's rectangle, clear of the
-# hub it cuts, its value and callout over it; the plain end's reference
-# stands left of the bar's far face, their line level with the gauge's. The
-# endshake's
-# text stands right of the stack, above the nuts and past the crop, with its
-# callout below; the drum recess's and the thread end's lines run below the
-# axle, under the nuts' corners and over DETAIL B's label, their texts left of
-# the drum and right of the nuts respectively, so no two of DETAIL B's three
-# dimension lines share a side of a face.
-# SOLIDWORKS centres a dimension's text block on the requested position and
-# runs the dimension line along the block's bottom: run
-# 20261117T130535982Z measured 2.55 mm of sheet per printed line (value lines
-# plus callout lines) from the position down to the line (its limit texts at
-# y 90 mm drew their lines at 77-80 mm, through DETAIL B's label).
+# DETAIL A: gauge dimension runs above the rectangle clear of the cut hub, with
+# the plain-end reference level to its left. DETAIL B: endshake sits upper-right
+# past the crop, while drum recess (left) and thread end (right) run below the
+# axle above DETAIL B's label so no two lines share a side. SolidWorks centers
+# dimension text on the requested point and places the dimension line ~2.55 mm
+# per printed line below it.
 DIM_TEXT_HALF_LINE = 0.00255
 GAUGE_LINE_CLEAR = 2.0
 GAUGE_RISE = PRESSED_FENCE_RISE + GAUGE_LINE_CLEAR + DIM_TEXT_HALF_LINE / PRESSED.mm
@@ -1331,8 +1216,7 @@ def _crop_box(
 ) -> tuple[float, float, float, float]:
     """Read the persisted native fence, not a nominal circle reconstructed in Python."""
     raw = tuple(float(value) for value in _early_bound(view, "IView").GetDetailCircleInfo2())
-    # SDK: count, layer, centre[3], start[3], end[3], line type, ...
-    # R24's retained native census independently matches these points to its PDF.
+    # SDK layout: count, layer, centre[3], start[3], end[3], line type, ...
     if len(raw) < 17 or not all(math.isfinite(value) for value in raw) or raw[0] != 1:
         raise RuntimeError(f"{detail.title}: invalid native crop fence {raw!r}")
     centre = raw[2:4]
@@ -1652,9 +1536,8 @@ def _wheel_rest_view(
     rebuild_drawing(adapter, label=angle_label)
     _assert_tie1_angle(display, label=angle_label)
     source_step(angle_label)
-    # TIE 1's label stands outside the crop on TIE 1's side of the axle; its
-    # leader ends on the rim of the hole's drum-side mouth (the #50 counter-
-    # drill, seen from the machine front), toward the label.
+    # TIE 1 label sits outside the crop on TIE 1's side of the axle, leadered to
+    # the drum-side counter-drill rim.
     side = math.copysign(1.0, tie[0] - axle[0])
     label_xy = (
         axle[0] + side * abs(TIE1_LABEL_OFFSET[0])

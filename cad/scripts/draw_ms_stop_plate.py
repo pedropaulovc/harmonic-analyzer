@@ -78,13 +78,10 @@ FRONT_KEEP = {
 }
 # Text left of the thin edge view, so neither witness line strikes it.
 RIGHT_KEEP = {"PlateThickness": (0.327, 0.225)}
-# Rule 4: the hole callout links note 1 (ms_stop_plate_notes.MATCHED_PAIR_NOTE),
-# which names the matched pair and its screws once and gives the trial on
-# MHA-MS-02. Rule 4 form 2: the holes are pair-drilled with the block, so the
-# three hole locations print as references, the note's screw trial the
-# requirement. Rule 4 (stock that is good enough stays stock): the thickness
-# is the .040 sheet as supplied (fit audit 2026-11-23,
-# MHA-MS-03.plate_thickness), a reference over its stock.
+# Hole callout links note 1 (MATCHED_PAIR_NOTE), which specifies the matched
+# pair and screw trial on MHA-MS-02. Hole locations print as references because
+# holes are pair-drilled with the block; thickness (.040) is a reference on
+# sheet stock as supplied (MHA-MS-03.plate_thickness).
 NOTE_LINK = f"SEE NOTE {NOTE_NUMBER}"
 THICKNESS_STOCK = "SHEET AS SUPPLIED"
 DIMENSION_CALLOUTS = {"PlateThickness": THICKNESS_STOCK}
@@ -103,20 +100,12 @@ LOCATING_END_XY = (0.228, 0.128)
 LOCATING_EDGE_XY = (0.150, 0.130)
 LOCATING_EDGE_X_MM = 7.0
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (ms_stop_plate_spec: X = 0 the
-# LOCATING END, Y = 0 the LOCATING EDGE, Z = 0 the face that seats on the
-# MHA-MS-02 mating face, the sheet's .040 thickness toward -Z). A band is the
-# title block's row for the places the sheet prints
-# (PLATE_DRAWING_PRECISION_BY_NAME) on the printed nominal; the clearance
-# holes take the DRILLED HOLES row (HOLE_CALLOUT_PRECISION). The references
-# (REFERENCE_DIMENSIONS) carry their analysis band: the receiving range of
-# the sheet (PLATE_THICKNESS_TOLERANCE_MM) and the pair drill's DRO places
-# (PLATE_HOLE_POSITION_TOLERANCE_MM), which every web proof in ms_stop_spec
-# uses. The holes are opened from the #49 pilot the pair drill puts through
-# the plate and into the block (MHA-MS-02's 2X Ø.073 to .30 from its mating
-# face), carried here as the pair's pilot. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (X = 0 LOCATING END, Y = 0 LOCATING EDGE, Z = 0 mating face on
+# MHA-MS-02, thickness toward -Z). Bands follow PLATE_DRAWING_PRECISION_BY_NAME,
+# clearance holes use the DRILLED HOLES row, and REFERENCE_DIMENSIONS carry
+# analysis bands (receiving sheet range and pair-drill DRO tolerance). Holes
+# open from the #49 pair pilot drilled through the plate into MHA-MS-02.
 _P = part.PLATE_DRAWING_PRECISION_BY_NAME
 _SPEC = "ms_stop_spec"
 _SELF = "draw_ms_stop_plate"
@@ -304,11 +293,9 @@ requirement(
     },
     precision={"size": _P["RoofChamferSize"], "angle_deg": _P["RoofChamferAngle"]},
 )
-# The two clearance holes, THRU from the outer face: one native callout (2X
-# Ø.094 THRU ALL, SEE NOTE 1), stations (.150) and (.690) from the locating
-# end and (.160) from the locating edge as references (rule 4 form 2: made
-# with MHA-MS-02 in the pair drill, note 1's screw trial the requirement);
-# each opened from the pair's #49 pilot.
+# Clearance holes (2X Ø.094 THRU ALL, SEE NOTE 1) opened from the #49 pair
+# pilot; stations (.150), (.690), and (.160) are references governed by the
+# matched-pair screw trial in note 1.
 _CLEARANCE = (
     drilled_limits(
         part.PLATE_CLEARANCE_DIA, part.HOLE_CALLOUT_PRECISION, unit=part.UNIT
@@ -499,8 +486,7 @@ def build(adapter: Any) -> dict[str, str]:
             (part.PLATE_HOLE_XS[1] + rim) / 1000.0,
             (part.PLATE_HOLE_Y - rim) / 1000.0, part.PLATE_Z_MIN / 1000.0,
         ), label="plate clearance mouth")
-    # *Back reverses X: this is the left-sheet hole. Rule 26: size first, so
-    # the native callout prints 2X Ø.094 THRU with no process word ahead of it.
+    # *Back reverses X so this picks the left-sheet hole; keep size first (no process prefix).
     clearance = add_native_hole_callout(adapter, front, edge_xy=edge, callout_xy=CLEARANCE_CALLOUT_XY,
                                         label="two cover clearance holes")
     _append_callout_lines(clearance, NOTE_LINK)

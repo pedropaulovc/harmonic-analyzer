@@ -103,7 +103,7 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # model mm -> sheet m
 # The *Top view turned -90 degrees: model +Z runs to paper-left.
 PROFILE_ANGLE = -math.pi / 2.0
 PROFILE_CENTER = (0.200, 0.170)
-# Third angle: the end view seen from the +Z end sits LEFT of the profile, on
+# Third angle: the end view seen from the +Z end sits left of the profile on
 # its axis.
 END_CENTER = (0.090, PROFILE_CENTER[1])
 ISO_CENTER = (0.340, 0.190)
@@ -113,11 +113,9 @@ _PROFILE_RING_X = PROFILE_CENTER[0] - LENGTH * _S / 2.0  # z LENGTH, left end
 _PROFILE_TOP = PROFILE_CENTER[1] + OD * _S / 2.0
 _PROFILE_BOTTOM = PROFILE_CENTER[1] - OD * _S / 2.0
 
-# The bore stays on the end view, where it is a circle: a reamed through
-# hole, fully defined by its callout (drawing-guidelines.md rule 12 (hole and slot callouts say what to do)), it needs no section, and the
-# profile is hidden-lines-removed (a dimension never lands on a hidden line).
-# The O.D. arrives there too and is moved onto the profile below.  The bore
-# callout's block stands clear above the centre mark's vertical arm.
+# Bore stays on the end view (its circle, clear above the centre mark); profile
+# uses HLR so no section is needed. OD imports here as a donor and moves to the
+# profile below.
 END_KEEP = {
     "BoreDia": (0.060, 0.228),
     "RingOd": (0.045, 0.120),  # donor: moved onto the profile
@@ -127,14 +125,10 @@ DIMENSION_CALLOUTS = {
     "RingLength": LENGTH_CALLOUT,
     "FrontChamferSize": CHAMFER_CALLOUT,
 }
-# The length under the profile.  Its three-line block is wider
-# than the 5.0 between its extension lines, so it stands off to the right,
-# under the O.D. dimension, where no extension line runs through it.  The
-# chamfer's leg sits above the chamfered (left) corner, its text right of
-# both extension lines so neither runs into it (machinist review: the lines
-# struck "X 45 DEG" when the text sat between them).  The O.D. stands right
-# of the part, its dimension line far enough out that the rear face's
-# labelled finish symbol sits between them.
+# Length below the profile, offset right under the OD since its 3-line block is
+# wider than the 5.0 span. Chamfer above the left corner with text right of
+# both extension lines so they do not strike "X 45 DEG". OD right of the part
+# with room for the rear-face finish symbol inside its extension lines.
 PROFILE_KEEP = {
     "RingLength": (_PROFILE_NOSE_X + 0.045, _PROFILE_BOTTOM - 0.022),
     "FrontChamferSize": (
@@ -144,14 +138,11 @@ PROFILE_KEEP = {
 }
 OD_ON_PROFILE = (_PROFILE_NOSE_X + 0.083, PROFILE_CENTER[1])
 
-# Each face's pick lies on its edge line between the bore and the chamfer's
-# inner edge, below the axis, where SolidWorks lands the leader at that
-# segment's middle.  Each symbol's labelled bar grows about 5 mm plus 1.8 mm a
-# character right of its point, the leader leaving from that point.  The
-# front (ring) face's symbol stands left of the part above the axis, between
-# the end view's O.D. and the profile, so its leader falls away from its own
-# label to the face; the rear (nose) face's stands right of the part inside
-# the O.D.'s extension-line band, short of the O.D. dimension line.
+# Face picks land on each edge between bore and chamfer below the axis, where
+# SolidWorks attaches the leader at segment midpoint. Each labelled symbol bar
+# extends ~5 mm + 1.8 mm/char right of its point: front (ring) face sits left
+# of the profile above the axis; rear (nose) face sits right of the profile
+# short of the OD dimension line.
 _FACE_PICK_DOWN = PROFILE_CENTER[1] - (BORE_DIA + OD) / 4.0 * _S
 FACE_FINISHES = {
     "ring_face": (
@@ -163,11 +154,9 @@ FACE_FINISHES = {
         (_PROFILE_NOSE_X + 0.006, _PROFILE_BOTTOM + 0.007),
     ),
 }
-# The bore runs on the pin (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)): its finish sits on the end view, where
-# the bore is a circle.  The leader lands on the bore circle at -135 deg,
-# away from the Ø callout's landing upper right; the symbol stands left of
-# the O.D. below the horizontal centre line, its ink growing up and right
-# short of the line and of the O.D. circle.  Every symbol keeps one height.
+# Bore finish on the end view (running surface on the pin): leader lands at
+# -135 deg opposite the Ø callout; symbol sits left of the OD below the
+# horizontal centreline at the same height as the face symbols.
 _BORE_SHEET_RADIUS = BORE_DIA * _S / 2.0
 BORE_FINISH_ATTACH = (
     END_CENTER[0] + _BORE_SHEET_RADIUS * math.cos(math.radians(-135.0)),
@@ -177,21 +166,12 @@ BORE_FINISH_SYMBOL = (END_CENTER[0] - OD * _S / 2.0 - 0.022, END_CENTER[1] - 0.0
 FINISH_CHAR_HEIGHT = 0.0025
 ISO_NOTE_XY = (0.315, 0.145)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_pd_transgear_front_bushing: one extrusion along model +Z).  The
-# chamfered ring face at z = LENGTH is the datum end the length runs from,
-# so the bar's faced end takes the chamfer; the nose face at z = 0 is the far
-# end.  The O.D. takes the title block's .XX row, the length its +/-.001
-# stack band and the chamfer its single .02 MAX limit (any break up to it:
-# the ring bears inside it at its largest).  The bore prints the reamer's
-# size, REAM and its acceptance by the MHA-PD-23 pin, no band: its ``dia``
-# field is the spec's ANALYSIS band (what the reamer is modelled to cut),
-# carried only because the traveler's adapter needs a band to bind; it is
-# not a requirement and no step quotes it as an acceptance.  Each
-# ``span`` is a feature's model-Z extent.  The declarations print nothing.
-# The sheet prints no manufacturing note: every requirement is a dimension,
-# its band or its native callout, so the feature manifest's notes are empty.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (extrusion along +Z; chamfered ring face at z = LENGTH is the
+# length datum, nose face at z = 0). OD uses .XX, length +/-.001, chamfer .02
+# MAX. Bore prints reamer size + REAM + MHA-PD-23 pin fit with no band; its
+# ``dia`` holds the spec's analysis band solely so prechips' traveler adapter
+# binds. Each ``span`` is a model-Z extent; sheet carries no manufacturing note.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_front_bushing"
@@ -248,10 +228,8 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    # ``dia`` stays a traveler requirement, as MHA-PD-18's pin bore keeps
-    # it: prechips' turned-bush adapter refuses a bore without one
-    # ("bore.dia: missing drawing requirement"; the fit stack had dropped
-    # it with the printed band, so the traveler no longer rendered).
+    # Keep ``dia`` in requirements: prechips' turned-bush adapter rejects a
+    # bore without it ("bore.dia: missing drawing requirement").
     requirements=("dia", "thru", "mate"),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),

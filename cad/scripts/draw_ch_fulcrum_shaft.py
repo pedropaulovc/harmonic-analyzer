@@ -186,22 +186,16 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# One side view at 3:2: the .012 flats and their stations read at that size.
-# At the .300 pitch (#1038) the 7.01 shaft no longer fits at 2:1 with the
-# .24 left of its left tip and the ~45 mm across-flat block right of its
-# right tip (356 + 10 + 51 mm against the 406 mm drawable width). No end
-# view: from the end the dome hides the flats, so it showed a bare circle
-# (machinist review r1).
+# Single side view at 3:2: at the .300 pitch (#1038) the 7.01 shaft plus end
+# callouts no longer fits at 2:1. No end view because the dome hides the
+# flats and leaves only a bare circle.
 SHEET_SCALE = (3.0, 2.0)
 VIEW_SCALE = SHEET_SCALE[0] / SHEET_SCALE[1]
 AXIS_Y = 0.212
-# Left of the sheet centre: the across-flat callout block starts at its
-# dimension line right of the right tip and runs ~45 mm right (r2 crossed
-# the border at 0.216); the left tip's .24 still clears the zone margin.
+# Shifted left so the ~45 mm across-flat callout clears the right border
+# while the .24 dimension still clears the left zone margin.
 RIGHT_CENTER = (0.198, AXIS_Y)
-# The isometric fills the free band over the title block at 1:1 (under the
-# sheet scale, hence its note): the shaft runs lower-left to upper-right
-# about 122 x 70 mm, so x 0.257-0.379, y 0.087-0.157.
+# Isometric at 1:1 over the title block (~122 x 70 mm); carries a scale note.
 ISO_CENTER = (0.318, 0.122)
 ISO_SCALE = (1, 1)
 
@@ -212,32 +206,24 @@ def _on_sheet(mm: float) -> float:
 
 
 # Both profile sketches lie on the Right plane, so every print dimension
-# lands in the side view.  The sketch +u axis is model -Z, which the *Right
-# view draws to sheet-RIGHT (the build_ch_pivot_shaft mapping): both flat
-# stations run from the sheet-LEFT dome tip, the flat length and the
-# across-flat witness ride the sheet-right flat, the dome radius the left
-# dome.
+# lands in the side view. The sketch +u axis is model -Z, drawn to sheet
+# right by *Right: flat stations run from the left dome tip, flat length and
+# across-flat sit on the right flat, and dome radius sits on the left dome.
 _LEFT_TIP_X = RIGHT_CENTER[0] - _on_sheet(SHAFT_LENGTH / 2.0)
 _RIGHT_TIP_X = RIGHT_CENTER[0] + _on_sheet(SHAFT_LENGTH / 2.0)
 _RIGHT_FLAT_INNER_X = _RIGHT_TIP_X - _on_sheet(FLAT_FROM_END + FLAT_LENGTH)
-# Rows above the shaft, nearest first; every text stands where no other
-# dimension's extension line runs: .24 outboard left of the left tip, the
-# flat length left of its flat's inner edge, and the overall length (the
-# only dimension off the right tip) on the top row.
+# Rows above the shaft, nearest first; each text sits clear of neighbouring
+# extension lines (.24 outboard left, flat length left of inner edge, overall
+# length on the top row).
 _ROW_1 = AXIS_Y + 0.014
 _ROW_2 = AXIS_Y + 0.026
 _ROW_3 = AXIS_Y + 0.038
 _SHAFT_BOTTOM_Y = AXIS_Y - _on_sheet(SHAFT_DIA / 2.0)
 _SHAFT_TOP_Y = AXIS_Y + _on_sheet(SHAFT_DIA / 2.0)
-# The Ø block hangs left of its own vertical dimension line and SOLIDWORKS
-# sets the widest row's last glyph against that line: the v46 re-render
-# struck the final E of "DIAMETRAL CLEARANCE" (machinist review, rule 14).
-# Two trailing spaces on every row stop the ink short of the line and its
-# shelf, as draw_dt_crank_drive_gear does for its chamfer block.
+# SolidWorks flushes the widest row right against the vertical dimension line;
+# two trailing spaces keep the text clear of the line and shelf.
 SHAFT_DIA_CALLOUT_ROWS = "\n".join(f"{row}  " for row in SHAFT_DIA_CALLOUT.splitlines())
-# The across-flat block hangs right of its dimension line, which drops to the
-# shelf at the block's left edge: the S of SETS touched it (machinist review,
-# rule 14). A leading space on every row holds the ink off that line.
+# Leading space on each row keeps the text clear of the left dimension line.
 ACROSS_FLAT_CALLOUT_ROWS = "\n".join(
     f" {row}" for row in ACROSS_FLAT_CALLOUT.splitlines()
 )
@@ -246,18 +232,12 @@ RIGHT_KEEP = {
     "FlatLength": (_RIGHT_FLAT_INNER_X - 0.0105, _ROW_1),
     "FlatBaseline": (RIGHT_CENTER[0] - 0.020, _ROW_2),
     "OverallLength": (RIGHT_CENTER[0], _ROW_3),
-    # Under the shaft: the stock Ø with its line under it at mid-length (the
-    # callout block hangs left of its dimension line; r1 had it over the
-    # dome radius). 0.022 keeps the text ~3 mm below the silhouette (r1
-    # printed it inside the outline). The dome's reference radius sits
-    # under the left dome.
+    # Stock Ø below mid-shaft (callout hangs left of its dimension line;
+    # 0.022 keeps text clear of the silhouette); dome radius under left dome.
     "ShaftDia": (RIGHT_CENTER[0], AXIS_Y - 0.022),
     "DomeRadius": (_LEFT_TIP_X + 0.030, AXIS_Y - 0.018),
-    # Below and right of the right tip, outside its extension lines, so the
-    # dimension line stops at the value instead of running through the
-    # callout under it (r1). The parent-vendor identity makes the block and
-    # shelf ~45 mm wide; move both 4 mm left from the border-touching layout,
-    # retaining 6 mm between the dimension line and the right dome tip.
+    # Below and right of the right tip, outside its extension lines so the
+    # dimension line stops at the value instead of crossing the callout.
     "AcrossFlat": (_RIGHT_TIP_X + 0.006, AXIS_Y - 0.022),
 }
 
@@ -361,13 +341,10 @@ def build(adapter: Any) -> dict[str, str]:
         callout=SHAFT_DIA_CALLOUT_ROWS,
     )
 
-    # 0.020: the note is left-aligned on its anchor, so the ink starts here. The
-    # left bound is the 12.7 mm zone margin (~0.0127), which the re-centred frame
-    # rule now matches (~0.0126); 0.020 clears both, and the audit enforces it.
+    # Left-aligned anchor at x=0.020 clears the 12.7 mm zone margin.
     add_property_linked_note(adapter, "Manufacturing Notes", 0.020, 0.115)
-    # The iso renders at 1:1 while the title block reads 2:1, so the pictorial
-    # needs its own scale callout; it stands in the empty lower-right corner
-    # of the iso's bounding box, clear of the title block.
+    # Isometric is 1:1 (different from the 3:2 sheet scale), so it needs its
+    # own scale note in the lower-right corner of the view, clear of the title block.
     add_property_linked_note(
         adapter, "Iso View Note", ISO_CENTER[0] + 0.015, ISO_CENTER[1] - 0.022
     )

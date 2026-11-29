@@ -107,22 +107,17 @@ PNG = OUTPUTS.png
 PIVOT_SHAFT_NUMBER = str(_config.parts("ch-pivot-shaft")["number"])
 HOLD_DOWN_SCREW_NUMBER = str(_config.parts("ch-vn-bracket-hold-down-screw")["number"])
 
-# 35 mm tall: 2:1 keeps the bore and the tap legible and lets the right view
-# stand at the sheet scale, level with the elevation, clear of the title block
-# (#1371 machinist review: a 2:1 right view under a 3:1 sheet broke the
-# projection).
+# 35 mm tall part: 2:1 keeps bore and tap legible while letting the right view
+# sit at sheet scale, aligned with the elevation and clear of the title block.
 SHEET_SCALE = (2.0, 1.0)
 _VIEW_SCALE = (2, 1)
 _S = SHEET_SCALE[0] / 1000.0  # sheet metres per model mm
 
-# The elevation spans model y 0 (seat) to EAR_TOP_Y (arch apex) and is centred
-# on that box; the plan above it spans the foot, z FOOT_Z0 (the ear's inboard
-# face, the plan's TOP edge: a *Top view projects +Z downward) to FOOT_Z1 (the
-# free end, its bottom edge). Sheet bands, bottom up: bore-lateral lane 0.070,
-# elevation 0.080..0.149, foot-width lane 0.161, hole-lateral lane 0.172,
-# plan 0.180..0.216, apex tap callout ~0.236..0.248 under the zone frame. The
-# views stand right of the sheet's left edge so the elevation's height lanes
-# have room; the plan's right lanes run out toward the isometric.
+# Elevation spans y=0 (seat) to EAR_TOP_Y (arch apex); plan spans the foot from
+# z=FOOT_Z0 (inboard face, plan top edge since *Top projects +Z downward) to
+# FOOT_Z1 (free end, bottom edge). Vertical sheet bands: bore-lateral 0.070,
+# elevation 0.080-0.149, foot-width 0.161, hole-lateral 0.172, plan 0.180-0.216,
+# apex tap callout 0.236-0.248. Shifted right for left-side elevation height lanes.
 _PART_MID_Y = EAR_TOP_Y / 2.0
 _FOOT_MID_Z = (FOOT_Z0 + FOOT_Z1) / 2.0
 _SEAT_SHEET_Y = 0.080
@@ -135,15 +130,10 @@ TOP_CENTER = (
 ISO_CENTER = (0.355, 0.160)
 _WEST_X = FRONT_CENTER[0] - FOOT_W / 2.0 * _S
 _EAST_X = FRONT_CENTER[0] + FOOT_W / 2.0 * _S
-# The right view (*Right: +Z runs LEFT, +Y up) shows the foot-to-ear inside
-# corner in profile, the one view where its radius is an arc, and the ear's
-# two faces as true vertical lines, so the ear thickness prints there,
-# over the ear's top (machinist review FIX: on the plan its column stood 77 mm
-# east of the view). Projected off the elevation at the sheet scale, it stands
-# level with it (the same seat and apex lines), right of the bore callout,
-# x 0.244..0.280: over the title block (top 0.066), under the foot length's
-# extension line (0.180) and left of the isometric. Being aligned at the
-# sheet scale it needs no caption.
+# Right view (*Right: +Z left, +Y up) shows the foot-to-ear inside corner arc
+# and true ear faces for ear thickness. Aligned with the elevation at sheet
+# scale (x 0.244-0.280, above title block top 0.066 and left of the isometric),
+# so it needs no view caption.
 RIGHT_CENTER = (0.262, FRONT_CENTER[1])
 
 
@@ -169,23 +159,16 @@ def _right_y(model_y: float) -> float:
     return RIGHT_CENTER[1] + (model_y - _PART_MID_Y) * _S
 
 
-# The inside corner (the foot top meets the ear's outboard face) and where the
-# R MAX text stands off it, in sheet metres along the view's +Z and +Y: up
-# into the open corner and out past the foot end, so the radial leader runs
-# diagonally down to the arc over nothing but the corner's own air. Placed
-# off the corner the build PROJECTS, so the view's real frame governs. The
-# text stands high and far enough out that its three callout lines (naming
-# the screw head the limit clears) end above the foot top and left of the
-# ear, right of the bore callout.
+# Foot-to-ear inside corner and its R MAX text offset (sheet m along view +Z/+Y)
+# projected from the real view frame. Offset places the three-line callout into
+# the open corner above the foot top, left of the ear and right of the bore callout.
 CORNER_MODEL_MM = (0.0, FOOT_H, EAR_T / 2.0)
 CORNER_TEXT_OFFSET = (0.030, 0.030)
 _CORNER_FRAME_TOL_M = 2.5e-4
 
-# The elevation carries every height off the seat -- the one face a machinist
-# clamps to -- in nested left lanes (rule 10, #1371 r1 review): the foot, the
-# bore axis, the overall height to the arch apex (both the apex tap's thread
-# is counted against); the bore's lateral location off the west side face
-# below the seat, and the arch radius up and right of the arch.
+# Elevation dimensions all heights from the seat clamping face in nested left
+# lanes (foot, bore axis, overall arch apex), bore lateral from the west face
+# below the seat, and arch radius up-right of the arch.
 FRONT_KEEP = {
     "FootHt": (_WEST_X - 0.012, _front_y(FOOT_H / 2.0)),
     "BoreCz": (_WEST_X - 0.028, _front_y(BORE_H / 2.0)),
@@ -196,17 +179,11 @@ FRONT_KEEP = {
     "ArchRadius": (FRONT_CENTER[0] + 0.030, _front_y(EAR_TOP_Y) + 0.004),
     "BoreLateral": (FRONT_CENTER[0] - FOOT_W / 4.0 * _S, _front_y(0.0) - 0.010),
 }
-# The arch's centre stands ARCH_LIFT over the bore axis, not on it (owner
-# ruling Q12, 2026-10-16: the gate review read the R8.00 crown as concentric
-# with the bore and counted 8.00 - 3.25 of metal over it). The bore axis to
-# the arch apex prints as a REFERENCE chained on the bore height: the overall
-# and the bore heights fix it, and it is the metal the apex tap's thread is
-# counted in (ch_pivot_bracket_spec.APEX_ABOVE_BORE). A sheet dimension
-# between the bore circle (its centre) and the arch arc (its far point), so
-# the part and its cache key stay as they are. Its text stands in the foot
-# height's lane, halfway up its span, between the bore and overall heights' extension
-# lines it shares; it prints at the two heights' places, which the drawing
-# document's default must already give (the sheet sets no precision).
+# The arch center sits ARCH_LIFT above the bore axis (owner ruling Q12,
+# 2026-10-16). Bore-axis-to-apex prints as a sheet reference dimension
+# (ch_pivot_bracket_spec.APEX_ABOVE_BORE) between bore center and arch max so
+# the part cache key is unchanged. Placed in the foot-height lane sharing the
+# bore and overall extension lines; inherits document default precision.
 APEX_REFERENCE_TEXT_XY = (
     FRONT_KEEP["FootHt"][0],
     _front_y((BORE_H + EAR_TOP_Y) / 2.0),
@@ -217,21 +194,11 @@ _ARC_END_MAX = 3  # swArcEndCondition_e.swArcEndConditionMax (furthest point)
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 FRONT_CENTER_MARKS = 1  # the cross-bore
 PLAN_CENTER_MARKS = 2  # the hold-down hole and the apex set-screw tap
-# Every plan length along the foot runs from the ear's INBOARD face (the plan's
-# top edge): the face fit-up sets and the fixtures hold Z0 on. Only the hole
-# station stands on the left; the tap station and the foot length step out on
-# the right, nested shortest first, each in its own column (the foot length's
-# extension lines leave the EAST corners, so on the left they would run the
-# whole top edge the tap's leader must cross). The tap station's text stands
-# ABOVE its short span: the shelf starts on its column 10 mm off the plan and
-# the ~55 mm block runs east from it, east of the tap callout. The foot
-# length's column stands just east of that block, so no other column's arrow
-# stands under it (5bca52e machinist review FIX: the 4.00 block over the 8.00
-# column's top arrow read as that pair's), and east of the hold-down hole's
-# DRILL THRU block; its text sits in the upper half of its span. The ear
-# thickness prints on the right view (RIGHT_CENTER). Both laterals start on
-# the west side face, below the plan, where the foot width nests outside them.
-# Above the plan's left half only the apex tap callout stands.
+# Plan Z lengths datum on the ear's inboard face (top edge, Z0). Hole station
+# sits on the left; tap station and foot length nest on the right (shortest
+# first) with foot length east of the tap-station text block and hole callout
+# so no arrows sit under another dimension's text. Laterals run from the west
+# face below the plan, nested inside foot width; apex tap callout sits top-left.
 TOP_KEEP = {
     "HoleStation": (_WEST_X - 0.010, _top_y(FOOT_Z0 + HOLE_STATION / 2.0)),
     "SetScrewLocation": (_EAST_X + 0.010, _top_y(FOOT_Z0) + 0.017),
@@ -240,34 +207,15 @@ TOP_KEEP = {
     "HoleLateral": (FRONT_CENTER[0] - FOOT_W / 4.0 * _S, _top_y(FOOT_Z1) - 0.008),
     "FootW": (FRONT_CENTER[0], _top_y(FOOT_Z1) - 0.019),
 }
-# The ear thickness's text centre on the right view, in sheet metres along the
-# view's +Z and +Y off the ear's outboard face at its top: out past that face
-# (over the foot, under the plan's bottom edge) and just over the apex, so the
-# dimension line runs out under the two-line block (value, then the shaft
-# flat it locates) and neither extension line rises into its letters (r1
-# machinist review FIX: centred over the 8 mm span, both struck the callout).
+# Ear thickness text offset (sheet m along right-view +Z/+Y from ear top
+# outboard face): placed outside the 8 mm span so extension lines do not strike text.
 EAR_THICK_TEXT_OFFSET = (0.042, 0.010)
-# The F-drilled cross-bore names its drill and the shaft it slides on, no
-# number (owner ruling 2026-11-24, fit audit question 1; drawing-guidelines.md
-# rule 4), its mate on a line of its own so the block's widest line keeps the
-# ~58 mm the placement was set for (machinist review r1, run
-# 20261124T095908844Z: one 30-character line ran into the ear's outline);
-# the drilled hold-down hole says drill and through. The ear thickness rides
-# the title block's .XXX, a three-place size given a function, so it states
-# the wall the third place holds (drawing-guidelines.md rules 3 and 4; same r1
-# review): at the .XX row the apex 4-40 tap's wall to the outboard face falls
-# to 2.007 mm, under the .080 wall (ch_pivot_bracket_spec.EAR_WALL_TEXT, the
-# worst case at .XXX floored to .001). Fit-up
-# sets the pivot shaft's tip off the ear's outboard face and the apex tap
-# stands off the inboard one (rocker_bank_layout.SET_SCREW_TO_FLAT_BAND;
-# #3114: nothing bears on an ear's face). The tap's station from the inboard
-# face is a location, so it carries its value and band only (rule 7); the
-# set screw it places on the pivot shaft's flat rides the tap's own callout
-# (SET_SCREW_MATE). The foot length and the hold-down station ride the title
-# block. The foot-to-ear corner's R MAX, tighter than the title block's
-# inside corners, names what it serves: the hold-down screw's head seats on
-# the foot top beside the ear's outboard face
-# (ch_pivot_bracket_drawing_spec.CORNER_R_MAX), so a larger round lifts it.
+# Cross-bore is drilled F and names its shaft mate on its own line (~58 mm max
+# width; owner ruling 2026-11-24, fit audit Q1). Ear thickness uses .XXX to
+# hold the apex 4-40 tap wall >= .080 (ch_pivot_bracket_spec.EAR_WALL_TEXT;
+# #3114: nothing bears on ear faces; rocker_bank_layout.SET_SCREW_TO_FLAT_BAND).
+# Tap station carries value only (mate rides SET_SCREW_MATE on the tap callout);
+# corner R MAX clears the hold-down screw head (CORNER_R_MAX).
 DIMENSION_CALLOUTS = {
     "ShaftBoreDia": (
         f"{drill_process(BORE_HOLE_SPEC)} THRU\nSLIDING CLEARANCE ON\n{PIVOT_SHAFT_NUMBER}"
@@ -278,13 +226,9 @@ DIMENSION_CALLOUTS = {
 }
 # The right view prints the corner radius and the ear thickness.
 RIGHT_KEEP_NAMES = ("CornerRadius", "EarThick")
-# The apex tap runs down into the bore and stops there. Both native extents
-# ("<hw-thru>", the drill's and the thread's) say so in words; the thread
-# class is the title block's. The thread size leads (rule 26: size first, so
-# no TAP prefix). The arch's lift gives the tap 1.5D of full thread
-# (ch_pivot_bracket_spec), so the callout states no shortfall; its last row
-# names the set screw it takes and the pivot-shaft flat that screw bears on
-# (rule 4), which the tap's station off the inboard face serves.
+# Apex tap breaks into the bore (both <hw-thru> extents read TO BORE); thread
+# class inherits the title block. Arch lift provides 1.5D full thread
+# (ch_pivot_bracket_spec), and SET_SCREW_MATE names the set screw and shaft flat.
 SET_SCREW_NUMBER = str(_config.parts("sh-vn-arbor-set-screw")["number"])
 SET_SCREW_MATE = f"FOR {SET_SCREW_NUMBER} ON\nFLAT OF {PIVOT_SHAFT_NUMBER}"
 # Hole Wizard callouts print three places on the inch sheet.
@@ -452,7 +396,7 @@ requirement(
 # off the seat (FRONT_KEEP "OverallHeight", the HeightReference line up the
 # tap's axis), the arc's centre plus its radius, so it carries no `_from`
 # (an arc's coordinate is its centre). The bore axis to the apex prints
-# (.39) as a REFERENCE (_add_apex_reference) at the heights' places.
+# (.39) as a reference (_add_apex_reference) at the heights' places.
 requirement(
     "arch",
     kind="arc",
@@ -1044,8 +988,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=_VIEW_SCALE)
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=_VIEW_SCALE)
-    # The plan shows the crown's tangent seams as grey lines over its outline
-    # (machinist review): hide them.
+    # Hide crown tangent seams on the plan view.
     top_view = _early_bound(top, "IView")
     top_view.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
     if int(top_view.GetDisplayTangentEdges2()) != 0:
@@ -1101,12 +1044,9 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, top_annotations, dimension="HoleDia", label="hold-down hole"
     )
     _add_apex_reference(adapter, front)
-    # The template may centre-mark the holes as each view is placed (the Q12
-    # r1 and r2 sheets arrived marked, and the explicit AutoInsertCenterMarks2
-    # printed every front and plan mark twice: #913's duplicate marks), and
-    # earlier sheets arrived unmarked. Add marks only to a bare view, then
-    # prove exactly one per hole: the cross-bore; the hold-down hole and the
-    # apex tap.
+    # The template may auto-mark holes on view placement (calling
+    # AutoInsertCenterMarks2 unconditionally caused duplicate marks, #913).
+    # Insert only on unmarked views, then verify exact counts per hole.
     for view, label, expected in (
         (front, "front", FRONT_CENTER_MARKS),
         (top, "plan", PLAN_CENTER_MARKS),
@@ -1137,8 +1077,8 @@ def build(adapter: Any) -> dict[str, str]:
     _show_arch_radius(adapter, front_annotations)
     adapter.currentModel.GraphicsRedraw2()
 
-    # Apex set-screw tap: the plan sees it end-on at the arch apex. Picked on
-    # its EAST rim so the leader leaves it eastward of the plan's centreline.
+    # Apex set-screw tap: plan sees it end-on at the arch apex; pick its east
+    # rim so the leader leaves eastward of the plan centerline.
     tap_r = blind_cut_dia_mm(SET_SCREW_HOLE_SPEC) / 2.0 * _S
     tap_callout = add_native_hole_callout(
         adapter,

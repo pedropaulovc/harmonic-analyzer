@@ -83,7 +83,7 @@ DIMENSION_CALLOUTS = {
 
 # The 13 x 1.6 pin reads at arm's length at 8:1: a 104 mm side view.
 SHEET_SCALE = (8.0, 1.0)
-# Third-angle: the end view projects to the RIGHT of the side view and shares
+# Third-angle: the end view projects to the right of the side view and shares
 # its Y station.
 FRONT_CENTER = (0.110, 0.175)
 RIGHT_CENTER = (0.235, FRONT_CENTER[1])
@@ -91,21 +91,16 @@ ISO_CENTER = (0.345, 0.195)
 
 # Printed half-diameter in sheet metres, which the diameter is placed clear of.
 HALF_DIA = PIN_DIA * SHEET_SCALE[0] / 2000.0
-# drawing-guidelines.md rule 11 (turned parts read like the lathe) (turned parts): both dimensions sit on the side view, the diameter
-# above it -- its dimension line off centre so the axis-centerline pick at
-# the view's middle lands on bare face -- and the cut length below.  The end
-# view is a bare circle with its center mark (machinist review of 7f7fc1717).
-# Each dimension's callout hangs below its value.  The diameter's dimension
-# line sits just right of centre: its shelf runs left from the line, so the
-# three short callout lines stay inside the border (r1 layout audit
-# outside-border, 43.9 mm past the left border at FRONT_CENTER - 0.030).
+# Side view carries both dimensions (diameter above, cut length below); end
+# view is a circle with its center mark only. Place the diameter line just
+# right of centre so the axis pick lands on bare face and the left-running
+# callout shelf stays inside the left border.
 FRONT_KEEP = {
     "PinDia": (FRONT_CENTER[0] + 0.012, FRONT_CENTER[1] + HALF_DIA + 0.032),
     "PinLen": (FRONT_CENTER[0], 0.140),
 }
-# The template centre-marks the end circle as the view is placed; an explicit
-# auto_center_marks printed a second, identical mark over it (r1 layout audit
-# duplicate-annotation DetailItem347/348; draw_ch_rocker_arm_tl_filing_button).
+# The template auto-marks the end circle on placement; only add a center mark
+# if missing so it is not duplicated.
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 
 # Feature-export declarations (export_features; cad/docs/pipeline/

@@ -138,14 +138,13 @@ SHEET_SCALE = SHEET_SCALES[GEAR_SHEET]
 # The pictorial at a third of the sheet's ratio sits in the top-right field.
 ISO_SCALE = (2.0, 1.0)
 
-# Both orthographic views stand on one axis height (projection-aligned):
+# Both orthographic views share one axis height (projection-aligned):
 # the gear axis lands on FRONT_CENTER, the model origin (the leaves' south
 # face on the axis) on SIDE_ORIGIN (``_place_origin``).
 AXIS_Y = 0.135
 FRONT_CENTER = (0.075, AXIS_Y)
-# x 0.2705: the .76 spigot (#1038) carries its centred bond callout 3.8 mm
-# further right than the .71 one did; at 0.2745 the callout's second line
-# ended on the inner border (farm run 20261111T234611671Z).
+# x = 0.2705 keeps the .76 spigot's (#1038) centred bond callout clear of the
+# inner border.
 SIDE_ORIGIN = (0.2705, AXIS_Y)
 ISO_CENTER = (0.385, 0.222)
 # Top-aligned: the numbered notes top-left, Gear Data right of them.
@@ -175,15 +174,10 @@ LEAVES_SOUTH_X = side_x(0.0)
 SPIGOT_END_X = side_x(SPIGOT_END_Z_MM)
 
 # --- Side view: diameters above, lengths below ---------------------------------
-# Each diameter's dimension line stands inside the feature it measures, its
-# text above the part, in two tiers.
-# The spigot's block and the tip's share a tier (they never overlap in x);
-# the pivot's two callout lines reach over the leaves, so it stands above,
-# under Gear Data.  The spigot's block hangs right of its dimension line and
-# its first line names the compound and the bond's clearance (46 characters,
-# ~119 mm; Codjiflo #3549-12 moved the clearance up from a third row), so
-# the line stands a fifth of the spigot from the leaves, which keeps the
-# block's end ~9 mm inside the border.
+# Diameter lines sit inside their features with text in two tiers above:
+# spigot and tip share the lower tier; pivot's two-row callout sits above
+# under Gear Data. Spigot's line sits 1/5 along the spigot from the leaves so
+# its 46-char bond callout (~119 mm) ends ~9 mm inside the right border.
 BLANK_DIA_TEXT_Y = AXIS_Y + HALF_OD + 0.016
 SPIGOT_DIA_TEXT_Y = BLANK_DIA_TEXT_Y
 PIVOT_DIA_TEXT_Y = AXIS_Y + HALF_OD + 0.040
@@ -201,7 +195,7 @@ SIDE_KEEP = {
     "SpigotLength": ((LEAVES_SOUTH_X + SPIGOT_END_X) / 2.0, LENGTH_TEXT_Y),
 }
 OVERALL_TEXT_XY = ((PIVOT_END_X + SPIGOT_END_X) / 2.0, OVERALL_TEXT_Y)
-# The pivot's roughness symbol stands up-left of its end, its leader on the
+# The pivot's roughness symbol sits up-left of its end, its leader on the
 # pivot's top flank PIVOT_FINISH_INSET in from the end (the running zone in
 # MHA-DT-39), clear of the pivot's callout block above.
 PIVOT_FINISH_XY = (PIVOT_END_X - 0.010, AXIS_Y + HALF_OD + 0.010)
@@ -227,7 +221,7 @@ STEM_ROOT_NOTE_XY = {
 STEM_ROOT_Z_MM = {"pivot": FACE_WIDTH, "spigot": 0.0}
 
 # --- Front view: the family's T006 inspection layout at this ratio --------------
-# The root-envelope stack stands right of the tip circle, above the thickness
+# The root-envelope stack sits right of the tip circle, above the thickness
 # witness and the thickness text's shelf (_cone_gear_sheet, the cone-gear
 # family's layout).
 CENTER_MARK_SINGLE = 2  # swCenterMarkStyle_e.swCenterMark_Single
@@ -327,7 +321,7 @@ FORM_PLOT_INVOLUTE_SAMPLES = 16
 FORM_PLOT_TITLE_POS = (0.205, 0.240)
 FORM_PLOT_STATION_LABEL_OFFSET = (-0.019, 0.002)
 # Each point tag's text top-left from its landing; neighbours alternate sides
-# (round 7 of the cone family's fan-out measured the overlaps).
+# to avoid overlap.
 FORM_TAG_TEXT_OFFSETS = {
     1: (0.004, -0.009),
     2: (0.002, -0.0037),
@@ -511,9 +505,8 @@ def form_sheet_notes() -> str:
     own, #2358)."""
     return "\n".join(
         (
-            # With no form band and no frame, every column is reference: the
-            # gear's over-pins and backlash (sheet 1 note 2) accept the form
-            # (machinist review of #2358's head).
+            # No form band or FCF: every column is REF, with over-pins and
+            # backlash (sheet 1 note 2) accepting the form.
             "R, X, Y (REF): R FROM GEAR AXIS; Y ALONG CL FROM P1; X EACH SIDE OF CL.",
             "ACCEPT THE FORM BY THE GEAR IT CUTS, SEE SHEET "
             f"{SHEET_NAMES.index(GEAR_SHEET) + 1} NOTE {TEETH_NOTE_NUMBER}.",
@@ -1056,7 +1049,7 @@ def build(adapter: Any) -> dict[str, str]:
     floor = [a for a in front_annotations if dimension_name(adapter, a) == "FloorDia"]
     if len(floor) != 1:
         raise RuntimeError(f"expected one FloorDia dimension, found {len(floor)}")
-    # The root envelope's leader stops on its near rim (ENFORCE round 4 of #971).
+    # Root envelope leader stops on its near rim.
     set_near_side_diameter(floor[0], "T006 FloorDia")
     rebuild_drawing(adapter, label="near-side root envelope")
     side_annotations = hidden_sketches.curate_view_dimensions(

@@ -159,16 +159,13 @@ FOOT_HOLE_EDGE_XY = (
 # The crown tap seen end-on in the plan, on the lug mid-plane (x = 0).
 TAP_X_SHEET = _front_x(0.0)
 TAP_R_SHEET = blind_cut_dia_mm(SET_SCREW_HOLE_SPEC) * SHEET_SCALE[0] / 2000.0
-# The foot-hole callout stands below-right of the plan, so its leader drops
-# from the text's left end to the hole's lower-right rim and leaves the plan
-# through its bottom edge ~6 mm in from the foot-tip corner, away from the
-# crown tap left of the hole. With the counterbore retired (#3744 Panel F),
-# the callout has two rows: "Ø .094 DRILL THRU" and "CENTERS MHA-FR-02 TAP".
+# Foot-hole callout sits below-right of the plan so its leader leaves through
+# the bottom edge ~6 mm from the foot-tip corner, clear of the crown tap.
+# Two rows (#3744 Panel F): "Ø .094 DRILL THRU" / "CENTERS MHA-FR-02 TAP".
 FOOT_HOLE_CALLOUT_XY = (0.157, 0.196)
-# The crown tap stops at the bore (MR-fleet r2, 0eca37c). The native sizes
-# lead and say where they stop (both "<hw-thru>" extents read TO BORE; the
-# thread class is the title block's), and the mate closes the thread's own
-# part (SET_SCREW_QUALIFIER, two rows; its staking is MHA-CH-00's step).
+# Crown tap stops at the bore: both "<hw-thru>" extents read TO BORE, general
+# thread class comes from the title block, and SET_SCREW_QUALIFIER names the
+# mating set screw (staking is done in MHA-CH-00).
 SET_SCREW_EXTENT = "TO BORE"
 SET_SCREW_CALLOUT_XY = (0.069, 0.196)
 _THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
@@ -194,14 +191,11 @@ RIGHT_DIMENSION_CALLOUTS = {
     "BoreFromSide": BORE_CENTRE_CALLOUT,
 }
 DIMENSION_CALLOUTS = {**FRONT_DIMENSION_CALLOUTS, **RIGHT_DIMENSION_CALLOUTS}
-# Per-view survivors of the marked-dimension import: parametric name ->
-# sheet position. The front view baselines its lengths off the inner lug face:
-# the lug thickness below the seat, its text out to the left of the inner lug
-# face, and under it the overall length. FootRise (.227) keeps its vertical
-# dimension line just right of the foot tip while offset_dimension_text parks
-# its three-row block in the clear paper below-right of the seat
-# (FOOT_RISE_TEXT_XY). CornerRadius (R.02 MAX) sits in the open L-corner above
-# the foot and right of the lug.
+# Per-view survivors of marked-dimension import: name -> sheet position.
+# Front view baselines lengths off the inner lug face (lug thickness below
+# seat, overall length under it). FootRise (.227) keeps its line right of the
+# foot tip while offset_dimension_text places its text at FOOT_RISE_TEXT_XY.
+# CornerRadius (R.02 MAX) sits in the open L-corner above the foot.
 FRONT_KEEP = {
     "LugThickness": (0.080, 0.086),
     "OverallLength": (FRONT_CENTER[0], 0.068),
@@ -210,8 +204,7 @@ FRONT_KEEP = {
     "OverallHeight": (0.080, FRONT_CENTER[1]),
 }
 FOOT_RISE_TEXT_XY = (0.167, 0.080)
-# The manufacturing notes' top-left corner's height (MR-fleet r4: 4 mm lower
-# to make room for the overall length above them).
+# Top-left height of manufacturing notes, clear of the overall length above.
 NOTES_TOP = 0.058
 TOP_KEEP = {
     "SetScrewLocation": (0.082, 0.2535),
@@ -227,10 +220,9 @@ RIGHT_KEEP = {
 }
 NEAR_SIDE_DIAMETERS = ("BoreDia",)
 _ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
-# The front view's reference sketches lay their construction lines ON the
-# outline (the heights up the inner lug face, the length along the seat) and
-# the curate leaves each sketch shown so its dimension prints; drawn in black
-# they match the outline edges.
+# Front-view reference sketches place construction lines on the outline;
+# curate leaves them shown so their dimensions print, so colour them black to
+# match the outline edges.
 REFERENCE_WITNESS_COLOR = 0  # COLORREF black, the outline's colour.
 FRONT_REFERENCE_WITNESSES = {
     "OverallHeightReference": CROWN_TOP_Y,

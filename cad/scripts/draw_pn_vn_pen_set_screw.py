@@ -32,13 +32,9 @@ MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SPEC = DRAWINGS_BY_NAME["pn_vn_pen_set_screw"]
 # The footer's ITEM row: the catalogue designation in plain text.
 ITEM = "#4-40 x 5/8 KNURLED-HEAD THUMB SCREW, FLARED COLLAR"
-# The thread and collar diameters share FRONT's right side, nested; centred on
-# the axis their texts overprinted and the collar's line crossed the thread's
-# text (dabcd16 review). Each text moves along its own dimension line, outside
-# the collar's witnesses: thread below, collar above. A start only places the
-# text (its height is start y + half the diameter); the model chords are the
-# catalogue's. 2.5 mm past the collar radius is 10 mm on the 4:1 sheet, room
-# for the two-line thread text clear of the collar's witnesses.
+# Thread and collar diameters share FRONT's right side; offset each text along
+# its dimension line outside the collar's witnesses (thread below, collar
+# above). 2.5 mm past TS_SH_R gives 10 mm at 4:1 for the two-line thread text.
 _TEXT_HEIGHT_MM = TS_SH_R + 2.5
 STARTS = {
     **SUPPLIER_REFERENCE_STARTS,
@@ -51,10 +47,8 @@ STARTS = {
         _TEXT_HEIGHT_MM - TS_SH_R,
     ),
 }
-# The .125 in head and collar heights print wider than their spans: shelve
-# them past their own witnesses, right, into free sheet. Centred on its line,
-# the head diameter's closing paren crowded the knurl outline (6988bc2
-# review): its text shelves left, away from the head, at its own height.
+# Head and collar heights exceed their spans, so shelve them right into open
+# sheet; shelve the head diameter left to clear the knurl outline.
 SHELVES = {
     "SupplierHeadHeight": (True, "right"),
     "SupplierCollarHeight": (True, "right"),
@@ -70,8 +64,7 @@ def _assert_diameter_texts_clear(adapter: Any, displays: dict[str, Any]) -> None
         )
         for name in ("SupplierThreadDiameter", "SupplierCollarDiameter")
     )
-    # Y order, not the tips' (x, y) sort: a vertical dimension's tips may
-    # differ slightly in X.
+    # Sort by Y only; a vertical dimension's tips can differ slightly in X.
     low, high = sorted(tip[1] for tip in collar["tips"])
     if (
         thread["text"].ymax > low - CLEAR_GAP_M

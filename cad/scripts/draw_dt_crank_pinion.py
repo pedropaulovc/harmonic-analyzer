@@ -197,64 +197,35 @@ def _position_section_caption(
 
 
 
-# The end view is pictorial and carries only its center mark. Every turned
-# diameter belongs beside the matching axial extent on the longitudinal section
-# (drawing-guidelines.md rule 11 (turned parts read like the lathe)); ``BossProfile`` supplies the tooth-tip and bore as construction-only
-# native model dimensions so they import without sheet-authored numbers.
+# End view is pictorial (center mark only). All turned diameters sit on the
+# longitudinal section beside their axial extents; BossProfile supplies the
+# tooth-tip and bore as construction-only model dimensions so they import natively.
 FRONT_KEEP: dict[str, tuple[float, float]] = {}
-# Longitudinal section. Above the view the three diameters stand on the
-# toothed face's side, stepped so no dimension line runs through another's
-# text: the bore lowest and the tip diameter next, both outside the faced
-# end with their text to the left, and the turned band's highest, its line
-# rising inside the band past both. Each diameter links the numbered note
-# that names its mate (machinist review r1 of #1652; drawing-guidelines.md
-# rule 4: a mate serving several features is named once). The lengths stand
-# on the LOWER outline's witnesses, baseline-stacked below the view from the
-# toothed south face, shortest innermost (drawing-guidelines.md rule 11
-# (turned parts read like the lathe): one origin per view, baseline not
-# chained); the banded two link note 1, so their text stands outside their
-# spans, where the callout lines clear every extension line: the shoulder's
-# left of the faced end, below the end view's lower A, the face width's right
-# of the boss end, so neither block's lines run through the other's limits
-# (r2: stacked on one side, the 8.5 line struck the 11.6's "0.0" and the A
-# touched the 8.5's callout). The pin's station reads from the boss's north
-# face on the first row. The boss
-# diameter reads on a vertical dimension line beyond the boss end, its text
-# on the axis between the extension lines: at +0.020 it sat on the upper
-# extension line (machinist review of 4d4e038e3), which
-# ``_boss_dia_text_crossings`` now rejects on the sheet. The pin hole's
-# reference diameter leads up and right through the boss's top wall to its
-# callout, clear of the boss diameter's extension lines and right of the
-# shoulder radius's callout.
+# Longitudinal section layout:
+# - Above: BoreDia, OutsideDia, and the turned band step upward on the toothed
+#   face side so dimension lines do not cross text; each links its mate note (#1652).
+# - Below: lengths stack baseline from the toothed south face (shortest innermost).
+#   ShoulderLength sits left of the faced end and FaceWidth right of the boss end
+#   so their multi-line callouts clear extension lines; PinFromBossEnd reads from
+#   the boss north face on row 1.
+# - Right: BossDia sits on a vertical line past the boss end (centered on axis,
+#   checked by _boss_dia_text_crossings); PinHoleDia leads up-right above the boss.
 _SIDE_BOTTOM = RIGHT_CENTER[1] - HALF_OD
 _SIDE_TOP = RIGHT_CENTER[1] + HALF_OD
 BOSS_DIA_TEXT_X = _side_x(OVERALL_LENGTH) + 0.049
 # Outside the faced end: centred clear of the end view's A arrow, with the
 # widest stack callout still left of the faced end's extension line.
 _LENGTH_TEXT_X = _side_x(0.0) - 0.0295
-# Its mirror right of the boss end's extension line (the overall length's
-# and pin station's), the last line the block's dimension line crosses (r3:
-# placed between the shoulder and the boss end, that line struck the text).
+# Right of the boss-end extension line so overall/pin-station lines do not cross text.
 _FACE_WIDTH_TEXT_X = _side_x(OVERALL_LENGTH) + 0.030
-# The turned diameter's and pin hole's callouts share the top row; the
-# turned diameter's block grows left from its leader, so it rises clear of
-# the gear data's long rows.
+# Turned diameter and pin-hole callouts share the top row; turned diameter grows
+# left from its leader, staying clear of the gear-data rows.
 _TOP_ROW_Y = _SIDE_TOP + 0.065
-# The tooth-face shoulder's R.016 MAX (machinist review of 88d48ad2a7b4, rules
-# 11 and 16), laid out like draw_mg_output_fixture's shoulder radius: the
-# arc's centre is up-right of the upper corner, the leader rises from the arc
-# nearly plumb, 3 mm right of that centre, to an elbow in the open air over
-# the turned band.  The limit is tighter than the title block's R.040 inside
-# corners because the MHA-DT-07 64T's tooth tips run over the corner at the
-# drive train's worst axial pose (dt_crank_pinion_spec.SHOULDER_RADIUS), so
-# its callout names that mate (machinist review of 2056e3344, rule 4): a
-# three-row block, R.016 MAX / MHA-DT-07 / TIP CLR, whose widest row (the part
-# number, 24.28 mm on that sheet) centres SHOULDER_RADIUS_RUN_IN right of the
-# elbow and whose middle stands RADIUS_SHOULDER_DROP, half the block's
-# 5.56 mm rows, over its shoulder.  The elbow stands 26 mm over the tooth
-# tips, so the wider block's shoulder still ends 3 mm left of the pin hole's
-# line, which the inch boss's shorter pin-to-end span steepens (#290).  The leader crosses only the turned diameter's upper extension line;
-# the turned diameter's line stands 9 mm left of the elbow.
+# Tooth-face shoulder radius (R.016 MAX), tighter than title-block inside corners
+# for MHA-DT-07 64T tooth-tip clearance (dt_crank_pinion_spec.SHOULDER_RADIUS).
+# Leader rises nearly plumb 3 mm right of the arc center to an elbow 26 mm above
+# the tooth tips, leaving the 3-row block (R.016 MAX / MHA-DT-07 / TIP CLR) clear
+# of both the turned-diameter line (left) and the pin-hole leader (right, #290).
 SHOULDER_ARC_CENTRE = (
     _side_x(FACE_WIDTH + SHOULDER_RADIUS),
     RIGHT_CENTER[1] + HALF_BOSS + SHOULDER_RADIUS * VIEW_SCALE[0] / 1000.0,
@@ -266,12 +237,9 @@ SHOULDER_RADIUS_TEXT_HALF_WIDTH = 0.02428 / 2.0
 SHOULDER_RADIUS_RUN_IN = SHOULDER_RADIUS_TEXT_HALF_WIDTH + 0.0035
 SHOULDER_RADIUS_OVERRUN = 0.00174
 RADIUS_SHOULDER_DROP = SHOULDER_RADIUS_ROWS * 0.0027781
-# The pin hole's reference diameter runs from the hole's centre to the left
-# end of its callout's underline, 55.4 mm left of the keep for a 43-character
-# widest row (88d48ad2a7b4 audit: keep x 0.275, line to x 0.2196 at y
-# 0.2322), under the block's last row: half its 5.56 mm rows under the keep
-# (the four-row block of that audit read 11.1 mm).  The centred row's
-# half-width scales with its characters.
+# PinHoleDia leader runs from hole center to the left end of its callout
+# underline (55.4 mm left of keep for a 43-char widest row, scaled by row width,
+# sitting half the 5.56 mm row stack below the keep point).
 PIN_HOLE_WIDEST_ROW = max(len(row) for row in PIN_HOLE_CALLOUT.splitlines())
 PIN_HOLE_LINE_RUN_IN = 0.0554 * PIN_HOLE_WIDEST_ROW / 43
 # The underline's left end stays where the 43-character callout put it
@@ -288,8 +256,7 @@ RIGHT_KEEP = {
     "BossDia": (BOSS_DIA_TEXT_X, RIGHT_CENTER[1]),
     "PinHoleDia": (PIN_HOLE_ATTACH_X + PIN_HOLE_LINE_RUN_IN, _TOP_ROW_Y),
     "ShoulderLength": (_LENGTH_TEXT_X, _SIDE_BOTTOM - 0.019),
-    # The banded text is wider than the hole-to-end span: it stands outside,
-    # right of the end face's extension line, so neither line strikes it.
+    # Banded text exceeds the hole-to-end span, so it sits right of the end witness.
     "PinFromBossEnd": (_side_x(OVERALL_LENGTH) + 0.016, _SIDE_BOTTOM - 0.006),
     "FaceWidth": (_FACE_WIDTH_TEXT_X, _SIDE_BOTTOM - 0.026),
     "OverallLength": (RIGHT_CENTER[0], _SIDE_BOTTOM - 0.043),
@@ -298,26 +265,20 @@ RIGHT_KEEP = {
         SHOULDER_RADIUS_ELBOW[1] + RADIUS_SHOULDER_DROP,
     ),
 }
-# The caption's top centre: under the section, its top 3 mm below the overall
-# length's extension-line ends (74.9 mm on run 7), its right edge (centre +
-# 22.6 mm) 3.4 mm left of the title block (x 216 mm). It reads SECTION A-A
-# alone (_position_section_caption).
+# Section caption top-center: below OverallLength's extension lines and left of
+# the title block (x 216 mm), reading SECTION A-A only (_position_section_caption).
 SECTION_CAPTION_XY = (0.190, 0.072)
 # The native caption's fields: name and letter only, no scale compartment.
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
 DIMENSION_TEXT_LINE_GAP = 0.0005
-# The boss diameter's text is centred on its dimension line; it read 13.1 mm
-# wide on the f0c105531 render. Its right edge plus a clearance bounds where
-# the isometric's outline may begin.
+# BossDia text is centered on its dimension line (~13.1 mm wide); its right edge
+# plus clearance sets the minimum X for the isometric outline.
 BOSS_DIA_TEXT_HALF_WIDTH = 0.0075
 ISO_TEXT_CLEARANCE = 0.003
 
-# Each band's mate and reason prints once, in a numbered note the dimension
-# links (dt_crank_pinion_notes.DRAWING_NOTES; drawing-guidelines.md rules 4 and
-# 7): the tip diameter, the turned band and the two banded lengths serve the
-# 64T mesh and the 120T cone gear's clearance (note 1), the reamed bore its
-# fit on the crankshaft (note 2) and the pin hole its pin's fit (note 3).
-# The turned band has no fit-up note any more (fit audit part 2, B9).
+# Each tight band links its mate note once (dt_crank_pinion_notes.DRAWING_NOTES):
+# note 1 for 64T mesh and 120T cone-gear clearance, note 2 for crankshaft bore fit,
+# and note 3 for pin fit.
 DIMENSION_CALLOUTS = {
     "BoreDia": f"{BORE_PROCESS_CALLOUT}\nSEE NOTE {BORE_FIT_NOTE_NUMBER}",
     "OutsideDia": f"SEE NOTE {MESH_NOTE_NUMBER}",
@@ -501,9 +462,8 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # The involute tooth ends printed as polygons with stepped flank edges in
-    # the 3:1 isometric (fan-out r3, rule 8: draft quality); the finest curve
-    # resolution, set before any view computes, draws them as curves.
+    # Set highest curve resolution before placing views so involute tooth ends
+    # render smoothly in the 3:1 isometric instead of faceted polygons.
     set_precise_curve_quality(adapter, label="crank-pinion")
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
@@ -522,10 +482,8 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
     _isometric_clears_boss_dia(iso)
-    # r8's machinist review read the 3:1 isometric's edge lines as facets
-    # (rule 8). Hiding tangent edges drops the tooth-band shoulder seam (farm
-    # r11); the lines along each flank are real sharp face boundaries of the
-    # stock form and stay, with the silhouettes and tip corners.
+    # Hide isometric tangent edges to remove the tooth-band shoulder seam while
+    # keeping sharp flank/tip boundaries and silhouettes.
     iso.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
     if int(iso.GetDisplayTangentEdges2()) != 0:
         raise RuntimeError("failed to hide isometric tangent edges")
@@ -560,10 +518,8 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("failed to add ASME center mark to pinion bore")
     if not auto_center_marks(adapter, right, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the pin cross-hole")
-    # The longitudinal section is the turned part's length view: its explicit
-    # sketch centerline says which pair of edges is the faced ends (drawing-guidelines.md rule 11 (turned parts read like the lathe)),
-    # while the cut exposes the bore so its native diameter never lands on
-    # hidden lines.
+    # Longitudinal section centerline marks the lathe axis; cutting the bore
+    # exposes visible edges so BoreDia never attaches to hidden lines.
     _create_section_axis_centerline(
         adapter,
         right,

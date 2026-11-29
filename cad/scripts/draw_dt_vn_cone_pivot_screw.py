@@ -32,21 +32,15 @@ MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 SPEC = DRAWINGS_BY_NAME["dt_vn_cone_pivot_screw"]
 # The footer's ITEM row: the catalogue designation in plain text.
 ITEM = "SHOULDER SCREW, Ø1/4 x 1/4 SHOULDER, #10-24 x 3/8 THREAD"
-# Both diameters lane below FRONT, Ø.190 on the inner lane. The shared lanes
-# are only ~6.9 mm apart, and while the shoulder printed stacked limits its
-# upper limit straddled Ø.190's dimension line (r11 review, run
-# 20261101T105537488Z). The untoleranced (Ø.250) REF keeps the one-drop lane,
-# which leaves ~4 mm of paper between Ø.190's line and Ø.250's text; the
-# pre-fit margin reserves it.
+# Both diameters lane below FRONT, with Ø.190 on the inner lane. Drop (Ø.250)
+# REF by 6 mm to keep ~4 mm clearance below Ø.190's dimension line; the pre-fit
+# margin reserves this drop.
 SHOULDER_DIAMETER_DROP_M = 0.006
-# Right lanes: (.188) at 6 mm, (.375) at 14 mm. Both texts shelve right of
-# their lanes with the arrows outside, and (.188)'s shelf reaches ~24 mm out,
-# so (.375)'s upper arrow line rose into it and its lower one ended on the
-# Ø.190 text (~18 mm out) (r13 review, run 20261101T142805608Z). At 28 mm the
-# (.375) lane clears both; the pre-fit margin reserves the shift.
+# Right lanes: (.188) at 6 mm, (.375) at 14 mm. Shift (.375) out to 28 mm so its
+# dimension line clears both (.188)'s right shelf (~24 mm) and Ø.190's text
+# (~18 mm); the pre-fit margin reserves the shift.
 THREAD_LENGTH_SHIFT_M = 0.014
-# name -> (dx, dy) sheet metres, applied to the whole dimension before the
-# purchased builder shelves struck text.
+# name -> (dx, dy) in sheet metres, applied before shelving struck text.
 LANE_MOVES = {
     "SupplierShoulderDiameter": (0.0, -SHOULDER_DIAMETER_DROP_M),
     "SupplierThreadLength": (THREAD_LENGTH_SHIFT_M, 0.0),

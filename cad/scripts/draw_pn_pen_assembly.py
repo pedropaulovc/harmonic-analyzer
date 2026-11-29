@@ -140,8 +140,7 @@ TITLE_BLOCK = (
     _TEMPLATE.width_m,
     _TEMPLATE.title_block_top_m,
 )
-# Default-format note text measured on the ms package (farm run
-# 20261015T235155114Z): 2.55 mm per character, 4.53 mm per line.
+# Default-format note text metrics: 2.55 mm/char, 4.53 mm/line.
 NOTE_GAP = 0.006
 VIEW_LABEL_GAP = 0.004
 
@@ -161,19 +160,14 @@ DETAIL_LETTER_GAP = 0.001
 # above): where C's arrow letter starts left of its tip before it is squared.
 DETAIL_LETTER_WIDTH = 0.00255
 BOUNDARY_COLOR = 0  # COLORREF black, the outline's colour.
-# Each circled detail's parent view, by the orientation the detail shares with
-# it. A and B are bounded on RIGHT, where the stud and the hanger screw both
-# show (on FRONT the strap hides the stud); D on FRONT, which it enlarges.
-# D's letter stands at its circle's upper left: the marker's grip block fills
-# the upper right on FRONT.
+# Circled detail parent views. A and B live on RIGHT (FRONT hides the stud);
+# D lives on FRONT with its letter at upper-left (grip block fills upper-right).
 BOUNDED_ON = {"stud": "*Right", "hanger": "*Right", "stirrup": "*Front"}
 LETTERED_LEFT = frozenset(("stirrup",))
-# C, the turned plan, is named by a viewing arrow on FRONT instead
-# (draw_sm_summing_lever's VIEW F arrow): the letter's top stands this far over
-# the tip, the leader leaving the letter's side squared over the tip.
+# C (turned plan) uses a viewing arrow on FRONT: letter top sits VIEW_ARROW_RISE
+# over the tip, leader squared from the letter side.
 VIEW_ARROW_RISE = 0.010
-# The arrow's tip stands at least this far off D's circle, so it reads as
-# pointing at the block, not at the circle.
+# Arrow tip clearance from D's circle so it points cleanly at the block.
 VIEW_ARROW_CIRCLE_CLEARANCE = 0.002
 TRAIL_LINE_STYLE = 2  # swLineStyles_e.swLinePHANTOM: the explode trail
 
@@ -372,48 +366,18 @@ BOM_SKUS = {
 }
 BOM_DESCRIPTIONS = {BOM_ROW_KEYS[stem]: text for stem, text in notes.BOM_DESCRIPTIONS.items()}
 BOM_IDENTITY_ALIASES = {number: stem for stem, number in BOM_PART_NUMBERS.items()}
-# Every family is one separated body on the exploded view: each balloon walks
-# its own part for a visible edge, except the families pinned below. Each pin
-# is a point on a drawn edge in part millimetres, derived from the view's own
-# axes (spec.EXPLODED_VIEW_AXES), so the side it takes follows the camera.
-#
-# * The stud's and the rod's, off the stack the stud, its jam nut and the
-#   rod's top make: there three walked attachments sat within 2 mm of one sheet
-#   bearing at different radii, so leaders 2/9 and 8/9 crossed (farm run
-#   20261016T061511876Z). The stud's takes the sheet-rightmost point of its
-#   head's top edge (revolved about +Y, placed unrotated).
-# * The rod's takes the sheet-right vertical corner of its square (part mm:
-#   square x, z +-S/2, y up from the shoulder; placed unrotated), a
-#   silhouette, ROD_ANCHOR_Y up. The rod stands just right of the view centre
-#   with the v-block under it, the stirrup down-right and the hanger right, so
-#   its radial leader clears all three only in a band of the square: low, it
-#   ran down across the v-block (machinist review, farm run
-#   20261023T222629630Z); at 55 it crosses the stirrup, at 70 the hanger's
-#   lower U guide. At 63 it runs down-right between them, ~6 mm off each.
-# * The wire's takes the sheet-leftmost point of its top end (extruded up +Y
-#   from the origin, unrotated): walked, it took the end by the strap's corner
-#   and its leader crossed the strap and the hanger screw (machinist review
-#   r3).
-# * The hanger's takes the strap's sheet-rightmost long edge at mid-length
-#   (part mm: Front-plane outline, top edge y 0, extruded from the bar seat z 0
-#   to -T; placed unrotated): walked, it took the strap's top corner, its
-#   leader ran along screw 11's shank and landed beside balloon 11's arrow
-#   (machinist gate 2026-10-17). With sheet-right running -x and +z, that edge
-#   is the strap's -x side on its bar-seat face: a silhouette, clear of the
-#   screw, nuts and U guides.
-# * The stirrup's and the thumb screw's: walked, both landed side by side on
-#   the stirrup's bottom rail, balloon 5's leader through the thumb screw's
-#   knob (machinist review, farm run 20261023T222629630Z). The stirrup's takes
-#   its sheet-right outer vertical edge, a silhouette, three quarters up; the
-#   thumb screw's the knob's top rim (the inner edge of the vendor model's
-#   HeadDia/16 head chamfer on the face the collar rises from,
-#   diagnostics/diag_build_99607A213), on the side facing the reader's lower
-#   right.
-# * The v-block's and the marker's: walked, the block took its far-end bottom
-#   corner and the marker its nib, both straight above the rod set screw in
-#   this view, so their leaders ran down past it. The block's takes its front
-#   face's bottom edge under the tap; the marker's the edge round its back end
-#   (its last taper station before the dome), nearest the reader.
+# Exploded-view balloon anchor overrides (part mm, derived from
+# spec.EXPLODED_VIEW_AXES so each anchor tracks camera orientation). Unlisted
+# families auto-walk a visible edge; pinned families avoid leader crossings:
+# * stud: sheet-rightmost point on head top edge (clear of jam-nut stack).
+# * rod: sheet-right square corner silhouette at ROD_ANCHOR_Y (63 mm), threading
+#   between v-block, stirrup, and hanger lower U guide.
+# * wire: sheet-leftmost point on top end (clear of strap and hanger screw).
+# * hanger: sheet-rightmost long edge at mid-length (-x on bar-seat face).
+# * stirrup: sheet-right outer vertical edge at 3/4 height; thumb screw: knob
+#   top chamfer rim (HeadDia/16 on collar face) facing lower-right.
+# * v-block: front-face bottom edge under tap; marker: back-end taper edge
+#   nearest the viewer (both clear of the rod set screw below).
 _RIGHT, _UP, _TOWARD = spec.EXPLODED_VIEW_AXES
 if abs(_RIGHT[1]) > 1e-12:
     raise AssertionError("the exploded view keeps model +Y up the sheet")
@@ -523,20 +487,14 @@ EXPLODED_VIEW_NAMES = {
 if explode.SOURCE_CONFIGURATION != ASSEMBLY_VIEW_CONFIGURATION:
     raise AssertionError("the pen explode is authored in Default")
 
-# --- sheet 3: the finished isometric, centred in the field between the title
-# block's top and the top border (the outline stands ~26 mm under the ink, so
-# the sheet's mid-height would crowd the title block); the fit-up steps and
-# checks print in the release's ASSEMBLY.md (#2889) -------------------------------
+# --- sheet 3: finished isometric centred between title block and top border
+# (outline extends ~26 mm below ink); fit-up steps live in ASSEMBLY.md (#2889) ----
 ASSEMBLY_ISO_CENTER = (
     (SHEET_INNER_BORDER[0] + SHEET_INNER_BORDER[2]) / 2.0,
     (TITLE_BLOCK[3] + SHEET_INNER_BORDER[3]) / 2.0,
 )
-# GetOutline frames the finished iso's projected bounding box, not its ink: on
-# the c03368c sheets 3 and 4 the pen's ink spanned x 0.0304..0.0950, y
-# 0.0955..0.1952 about ASSEMBLY_ISO_CENTER while the outline's bottom stood
-# ~26 mm lower, so a label under the outline hung ~30 mm under the pen
-# (machinist review c03368c).  The label stands VIEW_LABEL_GAP under the
-# measured ink, left-aligned with it.
+# GetOutline extends ~26 mm below the finished iso's actual ink, so anchor the
+# label VIEW_LABEL_GAP under the measured ink's lower-left corner instead.
 FINISHED_INK_LOWER_LEFT = (
     ASSEMBLY_ISO_CENTER[0] - 0.0316,
     ASSEMBLY_ISO_CENTER[1] - 0.0495,
@@ -967,8 +925,7 @@ def _mark_detail_boundary(
     circle = _sketch_view_circle(
         adapter, parent, requested, radius, label=label, exact=True
     )
-    # A view-sketch circle prints in the sketch's grey (farm run
-    # 20261016T092607223Z); colour the selected circle as the outline.
+    # View-sketch circles print sketch grey by default; colour black to match outline.
     selection = _early_bound(adapter.currentModel.SelectionManager, "ISelectionMgr")
     if int(selection.GetSelectedObjectCount2(-1)) != 1:
         raise RuntimeError(f"{label}: the sketched circle is not the one selection")
@@ -986,21 +943,14 @@ def _mark_detail_boundary(
         )
     radius = drawn
     letter = notes.DETAIL_LETTERS[detail.key]
-    # The letter's measured box is moved so its near corner (lower left at
-    # the upper right, lower right at the upper left) sits on the circle's
-    # 45 degree ray, DETAIL_LETTER_GAP outside the rim; the whole box then
-    # lies beyond that corner, clear of the circle. Placing it by an assumed
-    # glyph size left the corner 0.4 mm inside the gap once the glyph read
-    # 3.4 x 4.7 mm (rolling main 6d7f35476); anchoring the note itself on the
-    # ray left A and B struck by their circles (farm run 20261113T172037696Z).
+    # Position the letter from its measured box so its near corner sits on the
+    # 45 deg ray, DETAIL_LETTER_GAP outside the rim (keeping the whole box clear).
     left = detail.key in LETTERED_LEFT
     clear = (radius + DETAIL_LETTER_GAP) * math.sqrt(0.5)
     corner = (centre[0] - clear if left else centre[0] + clear, centre[1] + clear)
     note, box = _view_note(adapter, parent, letter, corner, label=label)
     near_x = 2 if left else 0
-    # A moved note can re-read its box a fraction of a millimetre off the
-    # translation (A on run 20261113T204545094Z: 0.31 mm low), so the move is
-    # corrected once from the re-read box.
+    # Re-read once: a moved note can drift by a fraction of a millimetre.
     for _ in range(2):
         delta = (corner[0] - box[near_x], corner[1] - box[1])
         if math.hypot(*delta) <= DETAIL_POSITION_TOL_M:

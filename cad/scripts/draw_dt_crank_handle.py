@@ -133,24 +133,16 @@ SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 _S = SHEET_SCALE[0] / 1000.0
 
-# The section lays the handle axis horizontal, tenon at the left and butt at
-# the right (the part's +X to the right, as MHA-DT-35's section shows), centred
-# on the oak's extent.  The end view stands on the same axis height.  The axis
-# sits low enough that the S-curve's concave centre (26.4 above it) falls
-# under the long station rows, so its radius line crosses none of them.
+# Section lays the handle axis horizontal (tenon left, butt right, matching
+# MHA-DT-35), centred on the oak extent; end view shares the axis height. The
+# axis sits low enough that the S-curve concave centre falls below the station
+# rows so its radius line crosses none of them.
 FRONT_BBOX_CX = (TENON_X0 + OAK_END_X) / 2.0
 FRONT_CENTER = (0.162, 0.130)
 RIGHT_CENTER = (0.362, FRONT_CENTER[1])
-# Detail B took the upper right, so the lower left holds, top down: the
-# fitted tenon's four-row callout (keep y 0.078, ~22 mm tall: y
-# ~0.067..0.089, x ~0.048..0.131), the numbered notes (top-left anchored at
-# y 0.062, three rows ~4.4 mm apart on round 2 d6ae2a44, ~117 mm wide), the
-# section's caption (top-centre anchored, one row now that the scale equals
-# the sheet's, top y 0.041) and the isometric's note (top y 0.026).  The 1:1
-# isometric (~49 x 35 mm, -0.020/+0.0152 about its centre in y) moves right,
-# x ~0.148..0.197, y ~0.016..0.051: 7 mm under the reamed bore's block (y
-# >= 0.058), 19 mm left of the title block (x 0.216), clear of the notes'
-# right end (x ~0.134).
+# Lower-left stack (under the tenon callout): numbered notes at y=0.062,
+# section caption at y=0.041, iso note at y=0.026. The 1:1 isometric sits
+# right of the notes, under the reamed-bore block and left of the title block.
 ISO_CENTER = (0.172, 0.036)
 ISO_NOTE_POS = (0.016, 0.026)
 CAPTION_XY = (0.045, 0.041)
@@ -185,16 +177,12 @@ def _on_radius(
 # concave centre, the three that run past it above it; the counterbore depth
 # from the oak end on the second row.
 _ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
-# A diameter's text hangs on a shelf off its dimension line, on the side the
-# text stands from the point it measures to (a line's END point; r2/r3 sheets):
-# each stands right of it, so every shelf runs right.
+# Offset diameter text right of its target endpoint so every shelf runs right.
 _SHELF = 0.0015
 _BELOW = 0.098
 _CALLOUT_ROW = 0.080
-# The fitted tenon's four-row block (~22 mm tall, centred on its keep) hangs
-# under the shoulder and waist shelves' shoulder lines (y 0.0951), over the
-# numbered notes.  MHA-DT-08 machinist review of 1bdd4e8d7: on the shared
-# callout row its "(Ø.299)" stood 1.2 mm into those shoulders.
+# Fitted tenon's four-row block sits below the shoulder/waist shelves
+# (y=0.0951) and above the numbered notes so "(Ø.299)" clears the shelves.
 _TENON_CALLOUT_ROW = 0.078
 FRONT_KEEP = {
     "TenonLength": (_front_x((TENON_X0 + SHOULDER_X) / 2.0), _ROW[0]),
@@ -203,40 +191,27 @@ FRONT_KEEP = {
     "PeakStation": (_front_x((TENON_X0 + PEAK_X) / 2.0), _ROW[3]),
     "OverallLength": (_front_x(FRONT_BBOX_CX), _ROW[4]),
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
-    # The radii stand between the station extension lines, below the rows:
-    # the convex ones outside their arcs (a short leader to the arc), the
-    # concave ones between centre and arc.  The convex arc's "(R2.29)" (15 x
-    # 4.6 mm) stands at 105 degrees, x 0.137..0.152, 15 mm right of the
-    # inflection station's extension line and 14 mm left of the counterbore
-    # floor's block.
+    # Radii sit between station extension lines below the rows: convex arcs
+    # outside, concave arcs between centre and arc. SConvexR at 105 deg clears
+    # the inflection extension line and the counterbore floor block.
     "FlareR": _on_radius(FLARE_CENTER, 5.3, 245.0),
     "SConcaveR": _on_radius(S_CONCAVE_CENTER, 15.5, 285.0),
     "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 5.0, 105.0),
-    # Ruling-B native audit: the R77.3 text is 14.2 mm wide.  Its former
-    # radial keep straddled the oak-end extension at x 0.274; this left-side
-    # keep leaves 5.4 mm of air and separates it from the end-round callout.
+    # Left-side keep keeps R77.3 clear of the oak-end extension line and the
+    # end-round callout.
     "DomeR": (_front_x(OAK_END_X) - 0.0125, 0.185),
     "EndRoundR": _on_radius(END_ROUND_CENTER, 8.1, 42.5),
-    # Diameters across their own cut.  The shoulder and waist shelves sit
-    # under the section; the fitted tenon's and the counterbore's callout
-    # blocks stand below them, above the title block, and the reamed bore's
-    # lower still between them, clear of the swell.  The counterbore's
-    # five-line block stands near its floor, clear of the end view.
+    # Diameters across their own cut: shoulder and waist shelves under the
+    # section; tenon and counterbore callouts below, above the title block;
+    # reamed bore lower still between them, clear of the swell.
     "ShoulderDia": (_front_x(SHOULDER_X) + _SHELF, _BELOW),
     "WaistDia": (_front_x(WAIST_X) + _SHELF, _BELOW),
-    # The S-curve's tangent point: its "( Ø12.6)" text (about 17 mm wide)
-    # runs right under the swell, where the outline drops to y ~0.0968 by
-    # its end (farm r1 of c1b463872 had the outline through the "6)" at the
-    # waist row), so its shelf hangs 7 mm lower, 8 mm right of the fitted
-    # tenon's block.
+    # InflectionDia "(Ø12.6)" sits 7 mm below the waist row so it clears the
+    # dropping swell outline and stays right of the tenon block.
     "InflectionDia": (_front_x(INFLECTION[0]) + _SHELF, _BELOW - 0.007),
     "TenonDia": (_front_x(TENON_X0) + 4.0 * _SHELF, _TENON_CALLOUT_ROW),
-    # The reamed bore's dimension line stands 22 mm right of the tangent
-    # point's, 5 mm clear of its text; the five-row block (24.3 mm tall, y
-    # 0.056..0.080: 8.7 mm under the tangent point's shelf, right of the
-    # isometric's x 0.138) and its leader shoulder end about 6 mm left of the
-    # title block (machinist review of 4cde83cb6: at 0.152 the shoulder
-    # touched the title block's edge).
+    # Reamed bore's five-row block sits below the tangent-point shelf, right of
+    # the isometric, with its leader shoulder ~6 mm left of the title block.
     "PivotBoreDia": (0.146, 0.068),
     "CounterboreDia": (
         _front_x(OAK_END_X - COUNTERBORE_DEPTH) + 0.0055,
@@ -245,39 +220,18 @@ FRONT_KEEP = {
     # The swell's diameter reads above the section, clear of the bore's
     # callout, beside the 40.0 station's extension line.
     "PeakDia": (_front_x(PEAK_X) + 2.0 * _SHELF, 0.225),
-    # Ruling-B's longer diameter tail ends at y 0.09325, beside the fitted
-    # bore's text (right edge x 0.295).  Put the crest line at x 0.299:
-    # 4 mm clear of that text, with another 4 mm from its own text to the
-    # end view's x 0.320 outline.
+    # Crest line at x=0.299 clears the fitted bore text on the left and the end
+    # view outline on the right.
     "CrestDia": (_front_x(OAK_END_X) + 0.025, 0.165),
-    # The counterbore floor corner's three-row block (R.012 max. / mate /
-    # SEAT), 25.4 x 14.5 mm centred on the keep, its leader leaving the
-    # shoulder line's end nearer the corner (farm r1 of 1bdd4e8d7).  The
-    # corner's arc spans its upper-left quarter, and the 8.64 depth's
-    # extension line rises from the corner itself, so a leader from above runs
-    # along that line (machinist review of 1bdd4e8d7: the block also touched
-    # the swell diameter's line at x 0.2128).  The block stands up-left
-    # instead, over the swell's left flank: x 0.166..0.191, y 0.180..0.195,
-    # 18 mm left of the peak station's extension line (x 0.2098) and 8.6 mm
-    # above the outline.  Its shoulder end (0.1914, 0.1800) sits 149 degrees
-    # from the arc's centre, inside the arc's span, so the leader lands on the
-    # arc; that 31-degree line runs through the oak under the swell's top,
-    # 3.2 mm below the peak (y 0.1690 at x 0.2098) where the swell diameter's
-    # arrow and the peak station's extension line start, and leaves the
-    # outline at x ~0.205, 25 mm left of the depth's extension line.
+    # Counterbore floor corner block sits up-left over the swell's left flank,
+    # clear of the swell-diameter line and the depth extension line. At 149 deg
+    # from the arc centre its leader lands directly on the upper-left arc.
     "CounterboreFloorRadius": (_front_x(COUNTERBORE_FLOOR_X) - 0.0605, 0.1877),
 }
 
-# DETAIL B (MHA-DT-08 machinist review of 3de09b959): at 4:1 the root relief
-# is a few millimetres of sheet, and its leg, its R0.3 MAX root and their two
-# blocks all met one tiny corner, so a reader could not tell the 45-degree
-# wall runs back into the shoulder.  An 8:1 native detail of section A-A
-# carries both, each on its own leader, cut and hatched like its parent.  The
-# leg's model dimension runs from the tenon end's corner (the dimension leaves
-# the part's left end), and a detail imports only a dimension whose
-# references it shows, so the fence takes in that corner as well as the
-# relief, its root round, the shoulder face up to the ferrule's OD corner and
-# the reamed bore under the tenon.
+# DETAIL B: 8:1 native detail of section A-A showing the tenon root relief leg
+# and R0.3 MAX root clearly separated. Fence includes the tenon-end corner (so
+# the leg dimension imports), relief, root round, shoulder face, and bore.
 DETAIL_LETTER = "B"
 DETAIL_SCALE = (8, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
@@ -304,17 +258,12 @@ if any(
         "detail B's fence must take in the tenon end's corner, the relief, its "
         "root round and the ferrule shoulder's OD corner"
     )
-# Upper right, where the isometric stood: the circle spans x 0.318..0.372, y
-# 0.201..0.255, 11.7 mm under the top border, 15 mm right of the 56.0 row's
-# end (x 0.274) and 13 mm over the end view's cutting-plane arrow (y ~0.182).
+# Upper right, clear of the top border, station rows, and end-view A arrow.
 DETAIL_CENTER = (0.345, 0.228)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
-# The label hangs from its top centre under the circle's lower left, left of
-# the end view's "A" arrow (x >= 0.363) and right of the 15.2's text (x
-# <= 0.315 at y ~0.165).
+# Label hangs under the circle's lower left, between the 15.2 text and A arrow.
 DETAIL_LABEL_XY = (0.333, 0.197)
-# The fence on section A-A spans x 0.048..0.075, y 0.134..0.162; its letter
-# stands up-left of it in the gutter the two blocks used to fill.
+# Detail-B fence letter sits up-left of the fence on section A-A.
 DETAIL_LETTER_XY = (0.036, 0.166)
 
 
@@ -327,21 +276,15 @@ def _detail_xy(model_x_mm: float, model_y_mm: float) -> tuple[float, float]:
 
 
 DETAIL_KEEP = {
-    # The relief's leg (owner ruling 2026-10-24, #1900): a vertical linear
-    # dimension, so its dimension line sits on the keep and its "0.9 ±0.1"
-    # plus four callout rows (23 mm wide on farm r3 of 8abe1a641) stand left
-    # of it on a shelf, centred on the keep's y, as they did on the section.
-    # The line stands 10 mm left of the tenon end's corner (x 0.3218), outside
-    # the circle; the block spans x 0.289..0.312, y 0.233..0.261 -- above the
-    # relief's upper extension line (y 0.2296), 6 mm under the top border and
-    # 15 mm right of the 56.0 row's end.
+    # Relief leg (owner ruling 2026-10-24, #1900): vertical linear dimension
+    # placed outside the detail circle's left side so its four-row shelf sits
+    # above the upper extension line, clear of the top border and station rows.
     "TenonRootRelief": (
         _detail_xy(*_TENON_END_CORNER)[0] - 0.010,
         _detail_xy(*_RELIEF_TOP)[1] + 0.0173,
     ),
-    # The root's R0.3 MAX block (22.0 x 14.6 mm, centred on the keep) right of
-    # the circle, x 0.383..0.405: its leader runs left, inside the round's
-    # span, onto the arc (x 0.3656), 14 mm inside the right border.
+    # Root R0.3 MAX block sits right of the detail circle, leader running left
+    # onto the arc and clear of the right border.
     "TenonRootRadius": (0.394, _detail_xy(*_ROOT_CENTER)[1]),
 }
 # Every band renders from its model dimension; the callouts carry the reamed
@@ -355,7 +298,7 @@ DIMENSION_CALLOUTS = {
     "TenonRootRelief": TENON_ROOT_RELIEF_CALLOUT,
     "CounterboreFloorRadius": COUNTERBORE_FLOOR_CALLOUT,
 }
-# Each inside corner's text stands inside its arc's span, so its leader lands
+# Each inside corner's text sits inside its arc's span, so its leader lands
 # on the arc itself: the tenon root's right of its centre in detail B (the
 # round turns from the tenon OD at -90 degrees to the relief at 45), the
 # counterbore floor's up-left of its centre (its upper-left quarter).
@@ -464,8 +407,8 @@ def _ferrule_seat_detail(adapter: Any, section: Any) -> Any:
         )
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
-    # Straight to the database: an inferred circle snaps onto nearby section
-    # edges (draw_dt_pinion_lever r2), so the fence is read back before use.
+    # Add directly to the sketch DB so SolidWorks does not snap the circle to
+    # nearby section edges; read the fence back before creating the detail.
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True
@@ -648,12 +591,10 @@ def build(adapter: Any) -> dict[str, str]:
             raise RuntimeError(f"failed to hide crank-handle {label} tangent edges")
         view.UpdateViewDisplayGeometry()
 
-    # Detail B is dimensioned FIRST: its two dimensions live in HandleProfile
-    # with the section's, a dimension already on the sheet is never imported
-    # again while a deleted one is, and a native detail imported nothing after
-    # its parent's import and deletions (draw_ch_amplitude_bar r743-6).  The
-    # detail keeps its two and deletes the rest; the section's import then
-    # takes those back and skips the two the detail holds.
+    # Dimension Detail B first: its two dimensions live in HandleProfile with
+    # the section's, and SolidWorks won't re-import dimensions already on the
+    # sheet (nor import deleted ones into a detail after parent deletion).
+    # Detail keeps its two and deletes the rest; the section then takes those.
     detail_annotations = curate_view_dimensions(
         adapter,
         detail,

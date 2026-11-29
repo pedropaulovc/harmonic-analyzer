@@ -89,13 +89,10 @@ ISO_CENTER = (0.335, 0.150)
 GEAR_DATA_XY = (0.225, 0.262)
 MANUFACTURING_NOTES_XY = (0.018, 0.060)
 
-# Each pin centre dimension runs from the bore axis to its hole; the two
-# stack into one vertical chain right of the teeth.  Each one's text sits
-# beyond its own hole, above the chain for +Y and below it for -Y: printed
-# inside the chain, each text was struck by the other's outside arrow tail.
-# The locations carry only value and band (rule 7); the 2X pin-hole callout
-# names the pins' parts, its widest row 23 characters, so it stands 10 mm
-# further right than the one-row DRILL THRU did, inside the left border.
+# Pin center dimensions run from the bore axis in one vertical chain right of
+# the teeth, with each text placed outside its hole (+Y above, -Y below) to
+# clear the other arrow tail. The 2X pin-hole callout sits further right to
+# keep its 23-char mate row inside the left border.
 _PIN_CHAIN_X = FRONT_CENTER[0] + 0.070
 FRONT_KEEP = {
     "BoreDiaDim": (FRONT_CENTER[0] + 0.070, FRONT_CENTER[1] - 0.060),
@@ -103,23 +100,18 @@ FRONT_KEEP = {
     "PinPosY": (_PIN_CHAIN_X, FRONT_CENTER[1] + 0.040),
     "PinNegY": (_PIN_CHAIN_X, FRONT_CENTER[1] - 0.021),
 }
-# The outside diameter stands above the edge view, between the tips'
-# extension lines; the thickness right of it.
+# Outside diameter sits above the edge view; thickness sits to its right.
 _TOP_EDGE_Y = TOP_CENTER[1] + PLATE * _S / 2000.0
 TOP_KEEP = {
     "BlankDia": (TOP_CENTER[0], _TOP_EDGE_Y + 0.010),
     "BlankWidth": (TOP_CENTER[0] + 0.065, _TOP_EDGE_Y),
 }
-# Every callout row (the drilled holes' DRILL THRU, the pin holes' 2X, each
-# pin location's mates and the plate band's reason) is authored on the source
-# dimension by the part build and imported verbatim: text set here would
-# write through to the built part.  The sheet only reads the rows back.
+# Callout rows (DRILL THRU, 2X, pin mates, plate band reason) are authored on
+# the part dimensions and imported verbatim; editing text here would write back
+# to the part file.
 
-# The face and edge views draw the saved T24; each is labelled with it.  The
-# face view's label stands under the view, flush with its left tip like the
-# configuration views; the edge view's stands left of its left tip, level
-# with it (round 1: under the edge view it sat on the 2X pin-hole callout's
-# size line and read as part of it).
+# Face and edge views show T24. Face label sits below, flush with its left tip;
+# edge label sits left of its left tip to stay clear of the 2X pin-hole callout.
 MAIN_VIEW_LABEL = DEFAULT_CONFIG
 _T24_TIP_X = FRONT_CENTER[0] - outside_dia(TEETH[DEFAULT_CONFIG]) * _S / 2000.0
 FRONT_LABEL_XY = (
@@ -483,8 +475,7 @@ def build(adapter: Any) -> dict[str, str]:
     add_property_linked_note(
         adapter, "Manufacturing Notes", *MANUFACTURING_NOTES_XY, char_height=0.0025
     )
-    # The callout rows and the labels are proved on the drawing the last
-    # settling rebuild leaves, not as each was placed.
+    # Verify callout rows and labels after the final settling rebuild.
     return finalize_drawing(
         adapter,
         OUTPUTS,

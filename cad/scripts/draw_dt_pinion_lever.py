@@ -109,20 +109,16 @@ FRONT_BBOX_CY = (ROD_LEN - HUB_OD / 2.0) / 2.0
 FRONT_CENTER = (0.070, 0.160)
 SECTION_CENTER = (0.135, FRONT_CENTER[1])
 TOP_CENTER = (FRONT_CENTER[0], 0.240)
-# ENFORCE r1 (#1011): the blind bore was never drawn (the side view showed only
-# the outside, its 8.0 FLAT BOTTOM ran to an undrawn floor).  Section A-A cuts
-# the front view down the grip axis, model x 0, from below the hub to past the
-# grip tip; its caption rides above the grip tip, where the sheet is empty
-# (below, the front view's bore callout and the isometric note crowd it).
+# Section A-A (#1011) cuts the front view down the grip axis (model x = 0) to
+# show the blind bore and floor; caption sits above the grip tip in open paper.
 SECTION_LINE_MODEL_MM = ((0.0, -HUB_OD / 2.0 - 3.0, 0.0), (0.0, ROD_LEN + 4.0, 0.0))
 SECTION_SCALE = (1, 1)
 SECTION_LABEL_XY = (SECTION_CENTER[0], 0.218)
 # Between section A-A (x <= 0.146) and the detail fence (x >= 0.222), so the
 # field right of the detail is free for the pin-hole callout.
 ISO_CENTER = (0.184, 0.142)
-# ENFORCE r2 (#1011): a 9 mm fence showed no grip rod above the hub, and the
-# GRIP AXIS witness stood in mid-air; 11 mm takes in the rod root (to y ~10.5
-# at its flanks) and the detail draws the rod's axis.
+# 11 mm detail fence (#1011) includes the rod root (~y = 10.5) so the grip
+# axis witness attaches to visible rod geometry.
 DETAIL_CENTER = (0.255, 0.170)
 DETAIL_SCALE = (3, 1)
 DETAIL_RADIUS_MM = 11.0
@@ -130,9 +126,8 @@ DETAIL_RADIUS_MM = 11.0
 # of the fence (x <= 0.281 at y 0.150).
 DETAIL_LABEL_XY = (0.322, 0.140)
 _DS = DETAIL_SCALE[0] / 1000.0
-# Section A-A's hub sits at (SECTION_CENTER[0], _front_y(0)); r2: the fence's
-# letter landed on the hatched rod, so it rides up-right of the 1:1 fence, on
-# clear paper short of the isometric.
+# Fence letter sits up-right of the 1:1 fence in clear paper short of the
+# isometric, away from the hatched rod.
 DETAIL_LETTER_XY = (0.153, 0.135)
 # The rod's axis in the detail: from inside the hub to just past the fence.
 ROD_AXIS_MODEL_Y_MM = (4.0, DETAIL_RADIUS_MM + 0.7)
@@ -146,33 +141,22 @@ ROD_DIA_TEXT_Y = 20.0  # model height of the rod-diameter text, clear of the hub
 
 
 FRONT_KEEP = {
-    # r4 (non-gating): from the lower left its leader ran through the section
-    # line's lower arrowhead; up-right of the hub the field is clear between
-    # the rod's Ø6.0 line and section A-A's fence letter.
+    # Up-right of the hub between the rod Ø6.0 line and section A-A's letter,
+    # keeping the leader clear of the section line's lower arrowhead.
     "HubOd": (0.100, _front_y(0.0) + 0.0095),
-    # Fan-out repeat (3/3): centred under the hub, the leader left the
-    # underline's left end and rose through the "B" of BORE.  The block now
-    # starts right of the bore's axis, so the leader climbs up-left, away
-    # from its own text, and sits lower, clear of DETAIL B's fence.
+    # Right of the bore axis so the leader climbs up-left away from its own
+    # text and stays below DETAIL B's fence.
     "HubBore": (0.1225, _front_y(-HUB_OD / 2.0) - 0.024),
     "RodTipY": (0.035, FRONT_CENTER[1] + 0.010),
     "RodDia": (0.105, _front_y(ROD_DIA_TEXT_Y)),
 }
 TOP_KEEP = {"CapR": (0.105, TOP_CENTER[1] + 0.012)}
 NEAR_SIDE_DIAMETERS = ("HubOd", "HubBore")
-# Section A-A keeps the old side view's frame (B, the mouth face at model
-# z +5, the LEFT end; the crown the right; the grip up), and its detail keeps
-# it at 3:1, so a model (z, y) lands at DETAIL_CENTER + (-z, y) * 3:1.
-# r7 eye-pass: the pin-hole callout sat across the hub outline.  Converged-r7
-# review: a leader dropping between the top stations read as the GRIP AXIS
-# extension line, so the callout sits right of the detail with its underline
-# at hole height and a short, near-horizontal leader (the isometric moved out
-# of that field).  ENFORCE r1 (#1011): every axial station is a baseline from
-# B, stacked below the hub with the overall length outermost, so no witness
-# line crosses another dimension.  ENFORCE r2: B's witness (z 5) struck the
-# FLAT BOTTOM and GRIP AXIS text and the pin hole's struck "4.0", so the grip,
-# pin and bore-depth texts all read left of B; the overall length reads
-# between its witness lines.
+# Section A-A and 3:1 detail map model (z, y) to DETAIL_CENTER + (-z, y) * 3:1
+# (mouth face B at z = +5 on the left, crown right, grip up). Pin-hole callout
+# sits right of the detail at hole height with a near-horizontal leader. Axial
+# stations baseline from B stacked below the hub (overall length outermost,
+# between its witnesses; grip, pin, and bore-depth texts left of B's witness).
 DETAIL_TEXT_MODEL_MM = {
     "GripFromB": (10.0, 13.5),
     "PinHoleFromB": (9.0, -13.0),
@@ -407,9 +391,8 @@ def _hub_detail(adapter: Any, section: Any) -> Any:
     center = model_point_in_view(adapter, section, (0.0, 0.0, 0.0), label="hub centre")
     radius = DETAIL_RADIUS_MM * _S
     points = _sketch_points(adapter, section, [center, (center[0] + radius, center[1])])
-    # r2: an inferred circle snapped onto the section's B face and crown apex
-    # (a 6 mm fence centred 1 mm toward the crown), so it goes straight to the
-    # database and is read back before the detail selects it.
+    # Add directly to DB: an inferred circle snaps onto section face B and the
+    # crown apex, so read back radius/center before creating the detail view.
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True
@@ -451,7 +434,7 @@ def _hub_detail(adapter: Any, section: Any) -> Any:
     position = tuple(float(value) for value in detail.Position)
     if len(outline) != 4 or len(position) != 2:
         raise RuntimeError("hub detail has invalid bounds")
-    # r2's snapped fence printed a 6 mm detail; a short box is that again.
+    # Catch a snapped fence circle shrinking the detail view bounding box.
     span = 2.0 * DETAIL_RADIUS_MM * _DS
     _telemetry.info(
         f"hub detail outline {outline[2] - outline[0]:.5f} x "
@@ -493,13 +476,9 @@ def _hub_detail(adapter: Any, section: Any) -> Any:
     return detail
 
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame (the hub's
-# axis on Z through the origin, mouth face B at +Z, the crown at -Z, the grip
-# rod standing along +Y from the hub axis, the pin hole along X). One piece
-# machined from solid. The declarations print nothing.
-# The sheet prints no general notes: every requirement rides its feature's
-# callout or the title block.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (hub axis Z through origin, mouth face B at +Z, crown at -Z, grip
+# rod along +Y, pin hole along X; machined from solid). No general notes.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_lever"
@@ -619,9 +598,9 @@ requirement(
     precision={"dia": _P["RodDia"], "length": _P["RodTipY"], "station": _P["GripFromB"]},
 )
 # The blind bore, Ø.257 (FRONT_KEEP "HubBore"), F DRILL with no band, the
-# MHA-DT-17 rod entering by hand its acceptance (fit audit F23; ``dia`` and
-# the clearance are the drill's ANALYSIS band); its flat floor .32 from B
-# (DETAIL_KEEP "BoreDepthFromB"; the callout repeats it as (.32) REF).
+# MHA-DT-17 rod entering by hand as acceptance (fit audit F23; ``dia`` and
+# clearance are the drill's analysis band); flat floor .32 from B
+# (DETAIL_KEEP "BoreDepthFromB"; repeated as (.32) REF on the callout).
 requirement(
     "bore",
     kind="hole",
@@ -739,10 +718,8 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(1, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
-    # drawing-guidelines.md rule 9 (internal shape in solid lines): the blind
-    # bore, its floor and the end wall print in section A-A and its detail,
-    # where the pin hole shows true on the far bore wall -- no feature needs a
-    # hidden line.
+    # Section A-A and its detail show the blind bore, floor, end wall, and far
+    # pin hole in solid lines, so orthographic and iso views use HLR.
     for view in (front, top, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -753,9 +730,8 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="lever front",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    # ENFORCE r3 (#1011): native, both hub diameters ran rim to rim through
-    # the centre and crossed there; one arrow on the rim nearest each text
-    # (draw_dt_crank_drive_gear's tip and bore).
+    # Single-arrow near-side leaders (#1011) so the two concentric hub diameter
+    # lines do not cross at the centre.
     for name in NEAR_SIDE_DIAMETERS:
         matches = [a for a in front_annotations if dimension_name(adapter, a) == name]
         if len(matches) != 1:
@@ -769,13 +745,10 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="lever top",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    # The axial stations live in reference sketches the part saves hidden
-    # (#880).  Section A-A and its detail are created, and the detail
-    # dimensioned, while the part shows them, and the front view the section
-    # is cut from shows them too, because the derived views' items select
-    # through it (draw_pd_platen's floor section): with only the part showing
-    # them, pc-p1r's import delivered neither station.  The front view sees
-    # every station line end-on, along the hub axis.
+    # Axial stations live in hidden reference sketches (#880). Show them on
+    # both the part and the front view while creating/dimensioning section A-A
+    # and its detail, because derived views select items through the parent
+    # view (the front view sees every station line end-on).
     with part_sketches_shown(
         adapter,
         source_model,

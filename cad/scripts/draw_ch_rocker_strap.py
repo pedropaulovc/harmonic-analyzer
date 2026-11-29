@@ -119,13 +119,9 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# The 292.5 mm strap at full size across the sheet's upper band, its 2.5 mm
-# end view to the right; the isometric at 1:2 (captioned, it differs from the
-# sheet scale) and the note sit left of the title block below. At 1:4 the
-# 2.5 mm plate rendered stair-stepped (r1 and r4 machinist reviews), so the
-# view is doubled: its diagonal runs ~(0.083, 0.115) to ~(0.187, 0.049),
-# under the foot offsets' line (y 0.125) and left of the title block (x
-# 0.215), the caption in the empty corner below its upper-left end.
+# 292.5 mm strap at 1:1 across the upper sheet, 2.5 mm end view on the right.
+# Captioned 1:2 isometric (avoids stair-stepping on the thin plate) and note
+# sit below left of the title block (x < 0.215), under the foot-offset line.
 SHEET_SCALE = (1.0, 1.0)
 VIEW_SCALE = (1, 1)
 ISO_SCALE = (1, 2)
@@ -145,24 +141,16 @@ def _front(x_mm: float, y_mm: float) -> tuple[float, float]:
 
 
 _HOLE = _front(0.0, PIVOT_MID_Y)
-# The tip corners' offsets on one dimension line above the strap, the taper
-# feet's on one below it, each pair meeting on the hole centre's extension
-# line. Between the strap and the lower line: the R31.5's text (far left,
-# below both arcs, so its leader stays outside its circle --
-# draw_ch_rocker_arm _dress_arc_radii), the bottom edge's depth under the
-# hole, the hole's callout (right, its leader short) and the R32.1's text
-# right of that callout, short of the end view's thickness block. The top
-# edge's height reads left of the hole, under the upper line. A vertical
-# dimension's text stands LEFT of its dimension line, ending at the requested
-# x (r3: the depth's ~55 mm rows ran x 0.093..0.147 over the R31.5 at x
-# 0.100), so the depth's line sits 12 mm left of the hole and the R31.5
-# moves to x 0.090, right of the left foot's extension line at x 0.052,
-# raised so its leader up to the top arc clears those rows.
+# Tip offsets share a dimension line above the strap; taper-foot offsets share
+# one below, meeting on the hole centre's extension line. Between the strap and
+# lower line: R31.5 far left (below both arcs so its leader stays outside its
+# circle), bottom depth left of the hole, hole callout right, and R32.1 right
+# of that. Top height sits left of the hole. Vertical dimension text extends
+# left of its line, so depth sits 12 mm left of the hole and R31.5 at x = 0.090.
 TIP_LINE_Y = 0.232
 FOOT_LINE_Y = 0.125
-# The overall length (ENFORCE r3: only the two 146.25 offsets gave it) on its
-# own row above the offsets' line, the longest outermost, under the border
-# (~0.267).
+# Overall length sits on the outermost row above the tip offsets, below the
+# top border (~0.267).
 OVERALL_LINE_Y = 0.249
 FRONT_KEEP = {
     "TailTipX": (FRONT_CENTER[0] - ROD_TIP_X / 2000.0, TIP_LINE_Y),
@@ -172,36 +160,26 @@ FRONT_KEEP = {
     "TopRadius": (FRONT_CENTER[0] - 0.095, 0.166),
     "BottomRadius": (FRONT_CENTER[0] + 0.115, 0.166),
     "BottomBelowPivot": (_HOLE[0] - 0.012, 0.160),
-    # The callout's rows stack UP from the requested y: with its sharp-edge
-    # row at 0.160 (strap-sharp-r1) the +0.018 limit sat on the strap's bottom
-    # edge. Dropped one row for that row (0.153, r2: clear), then 4 mm more
-    # for its reason row (r3), whose last row still clears the foot line.
+    # Callout rows stack upward from y; 0.149 clears the strap's bottom edge
+    # above and the foot-offset line below.
     "HoleDia": (_HOLE[0] + 0.060, 0.149),
     "TopAbovePivot": (_HOLE[0] - 0.035, 0.207),
-    # The land's two extension lines run ~5.6 mm apart, rising ~10 deg to the
-    # right (perpendicular to the radial land); the upper one passes y ~0.206
-    # at x 0.365. Between them (r1, r2) a line struck the text, so it stands
-    # above both, the dimension line carried up to it.
+    # Radial land extension lines run ~5.6 mm apart rising ~10 deg right; place
+    # text above both lines so neither strikes it.
     "RodTipLen": (_front(ROD_TIP_X, 0.0)[0] + 0.031, 0.226),
-    # The land's angle from vertical (r4: "RADIAL" named a centre the sheet
-    # does not show). Inside the 10.5 deg wedge (25 mm down its bisector, r5)
-    # the ~18 mm text was struck by its own arc and extension line, so it
-    # stands right of the land's extension line at the same 25 mm radius,
-    # 2 mm clear of it, the arc carried out (detail E on MHA-CH-06): above the
-    # thickness callout (y < 0.159), left of the end view.
+    # Land angle from vertical: placed 2 mm right of the land's extension line
+    # at 25 mm radius (clear of the narrow 10.5 deg wedge), above the thickness
+    # callout (y < 0.159) and left of the end view.
     "TipLandAngle": (
         _front(TOP_END_X, TOP_END_Y)[0] + 0.025 * math.sin(_ALPHA_TOP) + 0.002 + 0.009,
         _front(TOP_END_X, TOP_END_Y)[1] - 0.025 * math.cos(_ALPHA_TOP),
     ),
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, each beside the code that
-# prints it, in the part's model frame (ch_rocker_strap_spec: origin on the
-# mirror axis at the book bottom edge, +X the rod side, the hub hole
-# PIVOT_MID_Y up on that axis, the strap extruded mid-plane in Z). A band is
-# the dimension's own native band, else the title block's row for the places
-# it prints at (DRAWING_PRECISION); the declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# model frame (origin on mirror axis at book bottom edge, +X rod side, hub hole
+# at PIVOT_MID_Y on that axis, mid-plane extrusion in Z). Bands use the native
+# dimension band or title-block precision from DRAWING_PRECISION.
 _P = DRAWING_PRECISION_BY_NAME
 part_metadata(
     fields={
@@ -257,9 +235,8 @@ requirement(
     precision={"dia": _P["HoleDia"]},
 )
 
-# The 2.5 mm end view is narrower than its four-row callout: centred over it
-# (r1) both extension lines ran through the text, so the text stands below
-# the view, left of its left extension line, the dimension line carried out.
+# 2.5 mm end view is narrower than its four-row callout; place text below the
+# view and left of its left extension line so the lines do not strike it.
 RIGHT_KEEP = {"StrapThickness": (RIGHT_CENTER[0] - 0.027, 0.150)}
 
 # Both broad faces, finished to the end view's thickness (RIGHT_KEEP) and
@@ -297,12 +274,9 @@ for _name, _sign in (("broad_face_pos_z", 1), ("broad_face_neg_z", -1)):
     )
 
 ARC_RADIUS_NAMES = ("TopRadius", "BottomRadius")
-# The hub hole's template centre mark, its vertical arms extended past both
-# edges: the drawn centreline the edges' heights stand on, the part's
-# symmetry axis and so the line both arcs' centres lie on (rule 26: a
-# location is a dimension or a drawn line, never "CENTRE ABOVE HOLE").
-# Extended lengths run from the hole's rim, in sheet metres (the view is
-# 1:1); swCenterMarkHandle_e Up 0, Left 1, Down 2, Right 3.
+# Extend the hub hole's vertical template centre-mark arms past both edges to
+# form the symmetry axis and arc-centre datum line. Lengths run from the hole
+# rim in sheet metres (1:1); swCenterMarkHandle_e Up=0, Left=1, Down=2, Right=3.
 CENTRE_LINE_OVERRUN_MM = 3.0
 CENTRE_MARK_ARMS_MM = {
     0: TOP_EDGE_ABOVE_PIVOT - HOLE_DIA / 2.0 + CENTRE_LINE_OVERRUN_MM,
@@ -598,9 +572,8 @@ def _add_overall_length(adapter: Any, front: Any) -> None:
         edges.exact_vertex_at(point, label=f"strap tip corner {index}")
         for index, point in enumerate(tips)
     )
-    # The vertices are selected as entities and the dimension is forced
-    # horizontal, so add_edge_dimension never reads p0/p1: the 1:1 view's
-    # nominal sheet points stand in, no COM projection needed (codjiflo P3).
+    # Vertices are selected as entities and forced horizontal, so
+    # add_edge_dimension ignores p0/p1; nominal 1:1 sheet points suffice.
     dimension = add_edge_dimension(
         adapter,
         front,
@@ -732,8 +705,7 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # A flat plate: every edge reads on the face view; hidden lines off
-    # everywhere (drawing-guidelines.md rule 9).
+    # Flat plate: all edges show on the face view; hidden lines off everywhere.
     for view in (front, right, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -757,9 +729,8 @@ def build(adapter: Any) -> dict[str, str]:
     _dress_tip_land_angle(adapter, front_annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     _add_overall_length(adapter, front)
-    # The template centre-marks the hub hole as the view is placed
-    # (draw_mg_wheel_drum: a second AutoInsertCenterMarks2 printed a
-    # duplicate); its vertical arms become the drawn centreline.
+    # Template auto-places the hub-hole centre mark (AutoInsertCenterMarks2
+    # would duplicate it); extend its vertical arms into the symmetry line.
     _extend_hole_centreline(front)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_CAPTION_XY)
 

@@ -91,21 +91,16 @@ BOM_ITEMS = spec.BOM_ITEMS
 PLATE, PLUG, WASHER, CLAMP, SCREW = BOM_COMPONENTS
 
 # --- Sheet 1 (sheet metres) -----------------------------------------------------
-# The plan view's model origin (X0 end-stop face, Y0 fence face) top left,
-# the plate running 317.5 mm right of it (159 mm at 1:2) and 63.5 mm toward
-# the viewer's bottom (32 mm), far enough right that the balloon ring's left
-# end stays inside the border; the isometric under it; the fitting steps
-# top right, right of the plan view's outline (x 0.228); the parts list
-# (220 mm wide, so it starts no further right than 0.198) under the steps,
-# above the title block (y > 0.066). Every view is at 1:2, so the title
-# block's SCALE carries it and no view note does. The screw schedule is on
-# sheet 2, under the exploded view, left of the title block (x < 0.216 m).
+# Plan view top-left (origin at X0 end-stop, Y0 fence; 317.5 x 63.5 mm plate is
+# 159 x 32 mm at 1:2) with isometric below it. Fitting steps sit top-right
+# (x > 0.228); parts list sits below them above the title block (y > 0.066).
+# All views share sheet scale 1:2; the screw schedule sits on sheet 2.
 PLAN_ORIGIN = (0.064, 0.232)
 ISO_CENTER = (0.105, 0.135)
 ISO_POINT_MM = (spec.plate.HUB_X, spec.plate.HUB_Y, 0.0)
 STEPS_XY = (0.240, 0.264)
 BOM_ANCHOR = (0.198, 0.144)
-BOM_HEIGHT = 0.0665  # r6's native parts list: 195.7..262.0 mm
+BOM_HEIGHT = 0.0665  # measured native parts list height
 TABLE_XY = (0.017, 0.080)  # the schedule title's top left; the table under it
 TABLE_CHAR_WIDTH = 0.0028
 TABLE_CELL_PAD = 0.003
@@ -186,18 +181,11 @@ BLANK_TIP_MM: Point3 = (
 # (down right of the hub).
 BLANK_LABEL_OFFSET = (0.0, -0.045)
 
-# Balloon anchors, each part's own mm on an edge the plan view shows. The
-# ring (_drawing_balloons._spread_balloons) puts each balloon at its
-# attachment's angle from the view's centre, stretched onto a wide ellipse,
-# so an attachment near the centre swings far: each family is aimed at its
-# own quarter so no two leaders cross. Clamp 1 (left end) goes left; the
-# plate's front top edge between the hub and clamp 3 goes down and right;
-# the hub screw's head rim where its side meets the dome (its bearing rim
-# lies under the head's own side) goes up and right; the washer's top outer
-# rim, outside the screw head, goes straight up (r8: at 135 deg the shallow
-# leader clipped its own balloon's text box). The clamp's anchor is its
-# screw's head-top circle (inside the chamfer: the head's full radius is no
-# edge at the top face). Rim angles run from part +X toward +Y.
+# Balloon anchors in each part's mm on visible plan-view edges. Each item family
+# aims into its own quadrant so radial leaders never cross: clamp 1 left, plate
+# down-right, hub screw head rim up-right, washer outer rim straight up (avoids
+# shallow leader clipping its own balloon). Clamp anchor uses its screw's
+# head-top circle inside the chamfer. Rim angles run from part +X toward +Y.
 CLAMP_RIM_DEG = -45.0
 SCREW_RIM_DEG = 45.0
 WASHER_RIM_DEG = 90.0
@@ -246,17 +234,11 @@ BALLOON_ANCHORS: dict[str, BalloonAnchor] = {
     ),
 }
 
-# --- Sheet 2: the exploded front view (rule 22) ---------------------------------
-# One front view (SolidWorks *Bottom: looking along +Y, model X right, Z
-# up) per item family at 1:1, each isolated to its family, placed where its
-# explode offset lands in item 1's view. Every loose item goes straight up
-# along its own axis, in bands: the four item 4 up out of their pockets,
-# each screw's tip over the fence; then, over the clamps, item 2 out of the
-# counterbore, item 3 and item 5 above it, in fitting order. A view's
-# outline stands VIEW_PAD_MM (r3's native measure) beyond its ink, and the
-# layout audit counts any ink inside a view's outline as that view's, so
-# each band starts VIEW_PAD_MM + BAND_AIR_MM above the last one's ink.
-# Assembly mm.
+# --- Sheet 2: exploded front view -----------------------------------------------
+# One 1:1 front view (SolidWorks *Bottom: +X right, +Z up) per item family,
+# stacked vertically in fitting order: item 4 clamps clear of pockets, then
+# item 2 plug, item 3 washer, and item 5 screw above. Each band starts
+# VIEW_PAD_MM + BAND_AIR_MM above the previous ink so view outlines stay disjoint.
 EXPLODED_ORIGIN = (0.050, 0.112)  # item 1's X0, Z0, sheet m
 VIEW_PAD_MM = 5.6
 BAND_AIR_MM = 3.0

@@ -135,60 +135,26 @@ def _inch(value_mm: float) -> str:
     return f"{value_mm / 25.4:.4f}".lstrip("0")
 
 
-# Rule 4: each fit by its standard name; rule 7: a callout's words in two
-# rows at most, the rest in the numbered note it flags (SEE NOTE n).
-# The journals are made to fit (owner ruling 2026-11-24, fit audit question
-# 12): the size prints REF and note 1 the acceptance, turned last to the
-# 5/16 drilled MHA-DT-14 strap bores at .001-.003 clearance; the MHA-DT-14
-# sheet names this part as turned to its bore.  Owner ruling 2026-11-25
-# (pinion arbor, option A): the MHA-DT-01 drum slides over both journals,
-# its front end leading from the back crown over the back journal onto the
-# front one (dt_pinion_arbor_spec.DRUM_FRONT_END_ON_JOURNAL_MIN), so note 1
-# says BOTH; the traveler prints the remedy when no journal size fits both
-# bores.  The clearance is the fit's own (JOURNAL_FIT_CLEARANCE), not limits
-# on both members of the pair.
+# Journals are made to fit (owner ruling 2026-11-24, fit audit Q12; option A
+# ruling 2026-11-25): size prints REF and note 1 states acceptance (.001-.003
+# clearance in both MHA-DT-14 strap bores and the sliding MHA-DT-01 drum).
 JOURNAL_CLEARANCE = JOURNAL_FIT_CLEARANCE
 JOURNAL_CALLOUT = "SEE NOTE 1"
-# Every Ø5/16 span's size is on the view (round 3 of fan-out dt-fab-3).  The
-# drum's two bond lands either side of the relief (#2360; the drum, 2.40-8.04
-# from the head rear face, rests on both journals' inner ends:
-# dt_pinion_arbor_spec.DRUM_*_END_ON_JOURNAL_MIN) are made to fit the 5/16
-# drilled MHA-DT-01 bore (owner ruling 2026-11-24, fit audit question 13;
-# made to fit: drawing-guidelines rule 4, form 2): each prints its size
-# REF and note 3 the acceptance.  The two spans outside the journals (the
-# collar's, by the head, with its pin hole; the back stub) are made to fit
-# the MHA-DT-33 collar's 5/16 drilled bore: MHA-DT-33 slides over both from
-# the back crown to its pin station, so the size prints REF and note 2 the
-# acceptance by feel (machinist review r1, farm run 20261124T110807008Z: the
-# -.0004/-.0038 band was a form-4 band where the collar can be tried, and
-# note 2's clearance a second controlling value; drawing-guidelines
-# rule 4, form 2).  One 2X diameter on the back stub sizes both and
-# flags note 2 (round 5: the collar span's own block had no open space
-# between the front land's and the neck's witnesses, whichever side
-# SolidWorks put it).  COLLAR_CLEARANCE is ANALYSIS data, what the spans'
-# modelled band (SHAFT_DIA_BAND, the aim the traveler turns to) leaves in the
-# drilled collar bore; it prints nowhere.
+# Drum bond lands (#2360) are made to fit the 5/16 drilled MHA-DT-01 bore
+# (owner ruling 2026-11-24, fit audit Q13): size prints REF, note 3 states
+# acceptance. Collar span and back stub are made to fit MHA-DT-33 (size REF,
+# 2X on back stub, note 2). COLLAR_CLEARANCE is analysis data, not printed.
 COLLAR_CLEARANCE = (
     COLLAR_BORE + COLLAR_BORE_BAND[1] - (SHAFT_DIA + SHAFT_DIA_BAND[0]),
     COLLAR_BORE + COLLAR_BORE_BAND[0] - (SHAFT_DIA + SHAFT_DIA_BAND[1]),
 )
-# Both bond lands link one numbered note (rule 7: a note linked by SEE NOTE n
-# counts as being at the callout).  Rule 26's fit name is "bonded with its
-# LOCTITE grade", and the back land's pocket under the shaft holds no row as
-# wide as "BONDED IN MHA-DT-01," (#1038 r11 machinist review, all 3 runs:
-# its callout without the grade read as a different compound).
+# Both bond lands reference note 3 so the LOCTITE grade and clearance stay in
+# one place rather than crowding the back land's narrow pocket.
 BOND_CALLOUT = "SEE NOTE 3"
 SPAN_CALLOUT = "SEE NOTE 2"
-# Rule 23: a bonded joint prints its diametral clearance on the part sheet,
-# inside the grade's gap (farm run 20261117T130901535Z r2, two blockers):
-# the lands' in the drilled MHA-DT-01 bore on note 3, the fit's own range
-# (BOND_FIT_CLEARANCE: the lands are turned to the measured bore, not limits
-# on both members).  The head cross bore is reamed .2510 with no band, the
-# MHA-DT-15 rod entering by hand its acceptance (drawing-guidelines rule 4,
-# form 3; fit audit F14, its recommended form): the reamer and the bought rod hold
-# the bond gap, and the callout prints that gap (CROSSROD_MIN/MAX_CLEARANCE,
-# .0010-.0035, under Loctite 638's limit) as rule 23 asks (machinist review
-# r1, farm run 20261124T110807008Z, blocker in 2 of 3 runs).
+# Bonded joints state diametral clearance on the sheet (rule 23): bond lands
+# via note 3 (BOND_FIT_CLEARANCE), and head cross bore via callout (.2510
+# reamed with no band, fit audit F14, clearance .0010-.0035 for Loctite 638).
 BOND_CLEARANCE = BOND_FIT_CLEARANCE
 CROSSROD_CLEARANCE = (CROSSROD_MIN_CLEARANCE, CROSSROD_MAX_CLEARANCE)
 CROSS_HOLE_CALLOUT = (
@@ -196,12 +162,8 @@ CROSS_HOLE_CALLOUT = (
     f"BOND {RETAINING_COMPOUND}, CLEARANCE "
     f"{_inch(CROSSROD_CLEARANCE[0])}-{_inch(CROSSROD_CLEARANCE[1])}"
 )
-# Rule 7: the notes block stays at four short rows; the widest (70
-# characters, ~182 mm) ends ~14 mm left of the title block (x 0.216).
-# Each 2X's second span carries a leadered SEE NOTE tag (SPAN_TAGS), so the
-# note says what the spans are, not where (#1038 r9 machinist review, rules
-# 1 and 26: "PIN-HOLE SPAN AND BACK-END SPAN" named them in words only).
-# Each mate prints with its registry name (STRAP, DRUM), as note 2's COLLAR.
+# Four-row notes block ending ~14 mm left of the title block (x=0.216);
+# leadered SPAN_TAGS identify the second span of each 2X callout on the view.
 SHEET_NOTES = (
     f"1. JOURNALS (2X): TURN LAST TO THE MEASURED {STRAP_NUMBER} STRAP BORES,\n"
     f"   CLEARANCE {_inch(JOURNAL_CLEARANCE[0])}-{_inch(JOURNAL_CLEARANCE[1])}; "
@@ -213,12 +175,8 @@ SHEET_NOTES = (
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
 
-# Feature requirements (package:features; the drilled_block adapter's kinds),
-# in the model frame: the turning axis along +Z, the head toward -Z, every
-# station from the head rear face (z = HEAD_REAR_Z), both cross holes along
-# model Y.  The declarations print nothing; each band is the one the sheet
-# prints (DRAWING_PRECISION_BY_NAME places, the title block's rows, each
-# dimension's own band).
+# Feature-export declarations in model frame (+Z turning axis, head toward -Z,
+# stations from head rear face z = HEAD_REAR_Z, cross holes along model Y).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_arbor"
 _GEOM = "dt_pinion_arbor_geometry"
@@ -304,14 +262,9 @@ requirement(
     },
     precision={"dia": _P["NeckDia"], "length": _P["NeckLen"]},
 )
-# Every Ø5/16 span but the two journals and the two bond lands: the collar's
-# span and the back stub (note 2, made to fit MHA-DT-33: size REF, the
-# collar sliding on by hand the acceptance).  ``dia`` is the ANALYSIS band
-# (SHAFT_DIA_BAND, the aim the traveler turns to), kept as a traveler
-# requirement as the cross hole keeps its reamer's; COLLAR_CLEARANCE is its
-# analysis result.  The bond lands' made-to-fit clearance in MHA-DT-01
-# (note 3) rides here as data; their sizes print REF.  It runs from the neck
-# shoulder to the back crown's root.
+# Non-journal, non-bond-land Ø5/16 spans (collar span and back stub, note 2,
+# made to fit MHA-DT-33). ``dia`` holds the analysis band (SHAFT_DIA_BAND)
+# for the traveler; bond-land clearance data (note 3) is recorded here too.
 requirement(
     "shaft",
     kind="outside_cylinder",
@@ -340,9 +293,8 @@ requirement(
     },
     precision={"dia": _P["BondZoneDia"]},
 )
-# The two journals: note 1's made-to-fit acceptance in the MHA-DT-14 strap
-# bores (the clearance is the requirement; ``dia`` is the ANALYSIS band, the
-# REF size's modelled result); each end a .XX station from the head rear face.
+# Journals: made-to-fit acceptance in MHA-DT-14 strap bores (note 1); ``dia``
+# holds the modeled analysis band, ends at .XX stations from head rear face.
 requirement(
     "front_journal",
     kind="journal",
@@ -488,11 +440,9 @@ requirement(
     },
     precision={"radius": _P["BackCapR"], "rim_station": _P["BackRimFromHeadRear"]},
 )
-# The head's reamed crossrod hole along model Y, a .XX station from the head
-# rear face, bonded on MHA-DT-15: the .2510 reamer's size and no band (fit
-# audit F14), the bond's diametral clearance on the callout (rule 23).
-# ``dia`` (the reamer's ANALYSIS band) stays a traveler requirement, as
-# MHA-DT-14's pivot bore keeps it.
+# Reamed head crossrod bore along model Y (.2510 reamer, no band, fit audit
+# F14; bonded to MHA-DT-15 with clearance on callout). ``dia`` holds the
+# reamer's analysis band for the traveler.
 requirement(
     "cross_hole",
     kind="hole",
@@ -569,10 +519,8 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 SHEET_SCALE = (1.0, 1.0)
-# #1038 re-pitch: x 0.200 -> 0.19467.  The view centres on the part, so the
-# 10.668 longer shaft moved the head end 5.334 right; this holds the head end
-# and detail A's fence where they were, and only the back end runs 10.668
-# further left.
+# #1038 re-pitch: shifted left by 5.334 mm so the head end and detail A fence
+# stay fixed while the longer shaft extends further left.
 PRINCIPAL_CENTER = (0.19467, 0.170)
 ISO_CENTER = (0.365, 0.225)
 DETAIL_CENTER = (0.165, 0.235)
@@ -582,13 +530,9 @@ DETAIL_RATIO = DETAIL_SCALE[0] / DETAIL_SCALE[1]
 # Detail A's crop circle on the sheet: the 15 mm fence round the head centre,
 # enlarged 2:1.
 DETAIL_CROP_RADIUS = DETAIL_RATIO * DETAIL_RADIUS_MM / 1000.0
-# Detail A is a cropped 2:1 MODEL view, not a native detail view.  On this
-# arbor's native detail no dimension could be moved in under any variant
-# tried (drag from the profile or the end-on donor, move or copy, the
-# detail's own feature import, a hidden reference sketch: neckbisect-ecef,
-# neckref-84e5, 20260926T141154Z-1-b0f89771).  A cropped model view is the
-# MHA-DT-VN-61 pattern: a *Top view at 2:1, turned like the profile, moved so the
-# head centre lands on DETAIL_CENTER and cropped by a sketch circle.
+# Detail A is a cropped 2:1 *Top model view (not a native detail view, which
+# refused dimension moves and feature imports on this arbor), turned to match
+# the profile, centered on DETAIL_CENTER, and cropped by a sketch circle.
 DETAIL_LETTER = "A"
 # A model view has no native label the API can show, so the label is a note
 # the view owns, in the native detail label's words.
@@ -602,21 +546,14 @@ DETAIL_LABEL_XY = (
     DETAIL_CENTER[0],
     DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - DETAIL_LABEL_DROP,
 )
-# The native label measured 32 mm wide (pc-p1 render), and the neighbours'
-# clearances are pinned against this half-width.
+# Half-width of the 32 mm detail label used for neighbor clearance checks.
 DETAIL_LABEL_HALF_WIDTH = 0.017
-# The letter "A" that names the detail rides the profile's axis just right of
-# the fence circle, where the native detail put it (pc-p1 render: centred at
-# about (334, 170) mm).
+# "A" label sits on the profile axis just right of the detail fence circle.
 DETAIL_LETTER_OFFSET = (DETAIL_RADIUS_MM / 1000.0 + 0.006, 0.0)
 # swCropViewErrors_e.swCropViewErrors_NoError
 CROP_NO_ERROR = 1
-# The crop boundary where it cuts the neck.  Drawn plain, it was a smooth arc
-# with the same curvature sense as the SR10.9 crown, so the neck read as
-# domed (Main's F1 on pc-r6).  A thin full boundary circle would cross the
-# Ø10.5 dimension line and run through the (3.0) arrowhead, so the neck's
-# cut end is drawn as a freehand break instead: Crop2's jagged outline, at
-# this shape intensity (1 most .. 5 least).
+# Use Crop2 jagged break (intensity 3 of 1..5) at the neck cut so the crop
+# boundary does not read as a domed end or cross the Ø10.5 and (3.0) lines.
 DETAIL_BREAK_INTENSITY = 3
 # The head centre must land within 0.1 mm of DETAIL_CENTER after the move
 # (draw_post_mount_screw's tip-view tolerance).
@@ -633,16 +570,10 @@ NOTE_CENTRING_PASSES = 2
 DONOR_KEEP = {
     "HeadDia": (0.030, 0.215),
 }
-# Profile scale is 1:1 with the head to the right, so model z maps to sheet
-# x = 0.19467 - (z - 111.731) / 1000.  The lands are centred on their straps,
-# so their centres (x 0.2505 front, 0.0875 back) hold whatever the derived
-# land length; only their ends move.  Both lands' ends are stations from the
-# Ø15 head rear face, which stack below the shaft; one 2X diameter hangs
-# above the back land (see BACK_JOURNAL_TEXT_X) and each land's Ra symbol
-# hangs above its own land.
-# SolidWorks centres the view on the part's extent: the anchor sits 0.625
-# aft of the crown-to-crown mid-length (106.725 measured at the 11.5 head),
-# so it follows the head's growth forward at r5 of #1685.
+# 1:1 profile with head right: model z -> sheet x. Journal ends print as
+# stations from the head rear face below the shaft; 2X journal diameter and
+# both Ra symbols sit above. View anchor sits 0.625 mm aft of crown-to-crown
+# midpoint to match SolidWorks' extent centering (#1685).
 MODEL_Z_AT_SHEET_ORIGIN_X = HEAD_FRONT_Z - HEAD_CAP_SAG + OVERALL_LEN / 2.0 + 0.625
 
 
@@ -650,27 +581,14 @@ def _sheet_x(model_z: float) -> float:
     return PRINCIPAL_CENTER[0] - (model_z - MODEL_Z_AT_SHEET_ORIGIN_X) / 1000.0
 
 
-# The back land's Ra arrow lands RA_ARROW_FROM_HEAD_END in from the land's
-# head-side end, and its symbol hangs RA_SHOULDER further head side on a short
-# bent-leader shoulder.  At c6eb7f6f the back symbol hung below the shaft and
-# its shoulder ran through the 199.9 / 19.0 witness there (Main).  Nothing
-# rises from the back land above the shaft, so its symbol hangs there, over
-# the land's head-side end and under the raised back JOURNAL diameter
-# (BACK_JOURNAL_DIA_Y).
+# Back journal Ra symbol sits above the land's head-side end (under the raised
+# back journal diameter) so its leader clears the lower station witnesses.
 RA_ARROW_FROM_HEAD_END = 2.0
 RA_SYMBOL_OFFSET = 0.0033
 RA_SHOULDER = RA_SYMBOL_OFFSET + RA_ARROW_FROM_HEAD_END / 1000.0
-# #1038 delegated ruling (a) (review of 703211d): the front land's crown end prints as its
-# own 2.61 station, whose row runs below the shaft between the 1.82 and 4.20
-# rows, where the front symbol hung (y 0.124, x ~0.2529-0.270): its line
-# would cross the symbol and its leader.  Above the shaft the land is open
-# now that its .79 length is gone, so the front symbol hangs there as the
-# back one does, at the same height: the arrow 2 mm in from the land's
-# crown end, the symbol RA_SYMBOL_OFFSET head side of it over the land.  Its
-# right end (~0.2612) then stands ~3.8 mm left of the collar pin hole's
-# sloping leader at the symbol's top (r6 layout audit: the leader ran
-# (268.2, 170.8) -> (258.7, 215.4) mm) and its left end ~7.6 mm right of the
-# bond-zone diameter's line.
+# #1038 delegated ruling (a): front journal crown end prints as a 2.61 station
+# below the shaft, so the front Ra symbol sits above the land at the same
+# height as the back one, clear of the collar-pin leader and bond-zone line.
 FRONT_RA_ARROW_FROM_CROWN_END = 2.0
 FRONT_RA_ARROW_Z = FRONT_JOURNAL_Z + JOURNAL_LEN - FRONT_RA_ARROW_FROM_CROWN_END
 FRONT_RA_XY = (_sheet_x(FRONT_RA_ARROW_Z) + RA_SYMBOL_OFFSET, 0.179)
@@ -678,24 +596,12 @@ BACK_RA_XY = (
     _sheet_x(BACK_JOURNAL_Z + RA_ARROW_FROM_HEAD_END) + RA_SHOULDER,
     0.179,
 )
-# Rendered extent of an Ra 1.6 symbol about its insertion point (left, right,
-# top; the point is the shoulder's end under the triangle's vertex), measured
-# on the c6eb7f6f sheet.
+# Rendered extent of Ra 1.6 symbol about insertion point (left, right, top).
 RA_SYMBOL_EXTENT = (-0.0019, 0.0151, 0.0062)
 FLANK_SIGN = {"lower": -1.0, "upper": 1.0}
-# Each 2X diameter's dimension reaches one span; a leadered tag reaches the
-# other (#1038 r9 machinist review, rules 1 and 26: the front journal was
-# marked only by its Ra symbol and the collar span only by note 2's words;
-# a native dimension takes one leader, and neither span has room for a block
-# of its own).  Each tag hangs under the shaft in its span's open pocket,
-# two short rows starting SPAN_TAG_INSET right of the span's crown-side
-# witness, its leader rising to the span's lower flank just right of the
-# text, so it meets the block's right side beside the short SEE row (r12
-# review, rule 14: a landing over the block's middle ran the leader into its
-# left side, through the S).  The front journal's pocket lies between the
-# 2.61 and 1.82 witnesses (x ~0.2408 / ~0.2602, over the 2.61 row's line at
-# ~0.1278), the collar span's between the 1.82 witness and the neck's
-# (x 0.296), over the 1.82 row's text (~0.1372-0.141).
+# Leadered SEE NOTE tags identify the second span of each 2X diameter (front
+# journal and collar span) in their open pockets below the shaft; leader lands
+# just right of the text so it attaches cleanly on the right side.
 # key -> (landing z, text, top-left xy).
 SPAN_TAG_ROW_WIDTH = 0.0147  # "NOTE n", six capitals at ~2.45 mm
 SPAN_TAG_TOP_Y = 0.158
@@ -717,45 +623,26 @@ def _span_tag(crown_side_z: float, text: str) -> tuple[float, str, tuple[float, 
 
 SPAN_TAGS = {
     "front_journal": _span_tag(FRONT_JOURNAL_Z + JOURNAL_LEN, "SEE\nNOTE 1"),
-    # Head side of the collar pin station's witness (x ~0.2683, a stub under
-    # the shaft to ~0.1657): from the 1.82 witness the tag and its leader
-    # straddled it (r13 layout audit, text-on-line).
+    # Placed head side of the collar-pin station witness so tag and leader clear it.
     "collar_span": _span_tag(PIN_Z, "SEE\nNOTE 2"),
 }
 # The collar span's face: the shaft cylinder whose span holds the tag's
 # landing, head side of the pin hole.
 COLLAR_SPAN_FACE = CylinderFace(SHAFT_DIA, contains_z_mm=SPAN_TAGS["collar_span"][0])
-# The back land's 2X diameter (one size for both lands, a #1038 sheet decision) is
-# measured at a short witness JOURNAL_DIA_POINT_FROM_CROWN_END in from its
-# crown-side end (build_pinion_arbor, pinned equal by test), and its line
-# stands 1 mm from that point, so its extensions are ~1 mm rather than a run
-# along the flank (Main, 2026-09-24).  The text hangs away from the side its
-# extensions come from: right of the line.  Under the shaft the front land's
-# own block (r6 of #1038, 703211d) had no open space between its 2.61 and
-# 1.82 station witnesses, 20 mm apart, and above it the collar pin hole's
-# leader closes the land's head side, so the 2X carries both lands as the
-# back stub's carries both spans outside them.
+# Back journal's 2X diameter (#1038) is measured at a short witness inset from
+# the crown end, line 1 mm off so extensions stay short; text hangs right of
+# the line. Covers both journals since the front journal pocket is too tight.
 JOURNAL_DIA_POINT_FROM_CROWN_END = 2.0
 JOURNAL_DIA_LINE_OFFSET = 0.001
 BACK_JOURNAL_DIA_POINT_X = _sheet_x(
     BACK_JOURNAL_Z + JOURNAL_LEN - JOURNAL_DIA_POINT_FROM_CROWN_END
 )
-# The back land is boxed in below the shaft (the back-crown and overall
-# witnesses ~8 mm left of its crown end, the land's station witness and the
-# Ra leader on its head side), so its diameter hangs ABOVE the shaft, its
-# text right of the line over the land and clear of the back-crown sag
-# witnesses, and its crown-side end prints below as the 9.04 station.  The block rides high enough
-# that the back Ra symbol fits under it, over the land; at 0.1945 (r1 of
-# #1685) the one-line callout cleared the Ra text by 2.35 mm, and the
-# two-line one rose to 0.1981 to keep its shoulder 2.8 mm over it.  Back to
-# one line (SEE NOTE 1, r1 machinist review of #3175), the block drops the
-# same 2.8 mm so its shoulder keeps that gap.
+# Back journal diameter sits above the shaft (clear of lower witnesses and the
+# back-crown sag witnesses), high enough for the back Ra symbol beneath it.
 BACK_JOURNAL_TEXT_X = BACK_JOURNAL_DIA_POINT_X + JOURNAL_DIA_LINE_OFFSET
 BACK_JOURNAL_DIA_Y = 0.1953
-# Callout blocks, measured on the r1 sheet of #1685: lines 5.6 mm apart, a
-# capital ~2.75 mm wide (<MOD-DIAM> two of them), and a multi-line block
-# centred ~0.5 mm under its text position with its shoulder under the last
-# line, so every added line grows the block 2.8 mm each way.
+# Callout text metrics (m): 5.6 mm line pitch, ~2.75 mm char width; each added
+# line grows a centered block by 2.8 mm top and bottom.
 CALLOUT_LINE_PITCH = 0.0056
 CALLOUT_CHAR_ADVANCE = 0.00275
 
@@ -774,110 +661,50 @@ def _diameter_block_size(callout: str) -> tuple[float, float]:
     return (max(width, _callout_width(callout)), height + CALLOUT_LINE_PITCH * lines)
 
 
-# A diameter's text hung LEFT of its line overhangs the line by this much
-# (x-0.026 .. x+0.001, measured at 4e97c4d8).
+# Left-hung diameter text overhangs its dimension line by 1 mm.
 JOURNAL_DIA_TEXT_OVERHANG = 0.001
-# The bond-zone diameter (#1038 sheet layout: its witness now on the front bond
-# land, BOND_ZONE_DIA_FROM_HEAD_REAR) hangs ABOVE the shaft, its line 1 mm
-# crown side of its measuring point so its text hangs LEFT of the line: in
-# the open run between detail A's label and the front land, 5 mm over the
-# shaft and well under the collar pin hole's callout.  Below the shaft (r1
-# of #1685 to r3 of #1038) it sat over the back bond land, where the
-# relief's back-shoulder station must now drop.  Its arrows sit inside the
-# flanks (ARROWS_INSIDE): outside, its lower tail would hang into the
-# station rows under the shaft.
+# Front bond-land diameter (#1038) sits above the shaft, text hung left of its
+# line between detail A's label and the front journal, with arrows inside so
+# tails stay out of the lower station rows.
 BOND_ZONE_LINE_X = _sheet_x(BOND_ZONE_DIA_Z) - JOURNAL_DIA_LINE_OFFSET
 BOND_ZONE_TEXT_XY = (BOND_ZONE_LINE_X, 0.1865)
-# A four-place Ø value row runs 31.3 mm (r8 of #1038: the front land's
-# "2X Ø.3125 -.0038" ran 38.0 mm, 6.7 mm of it the 2X); the one-row SEE NOTE
-# 3 under it is narrower, so the block's left end is the value row's.
+# Width of a four-place Ø value row (m), wider than the SEE NOTE 3 row below.
 DIA_VALUE_ROW_WIDTH = 0.0313
 BOND_ZONE_BLOCK_LEFT_X = BOND_ZONE_LINE_X - DIA_VALUE_ROW_WIDTH
-# The back bond land's diameter hangs BELOW the shaft in the open pocket
-# between the relief's back-shoulder witness (6.80, x ~0.1343) and the back
-# land's (8.25, x ~0.0975), over the 8.25 row (line ~0.1059).  As the front
-# land's, its line stands 1 mm crown side of its measuring point so the text
-# hangs LEFT of it, its block (DIA_VALUE_ROW_WIDTH wide) top 5 mm under the
-# shaft.  Arrows inside, as the front land's.
+# Back bond-land diameter hangs below the shaft between the 6.80 and 8.25
+# witnesses, text hung left of its line, arrows inside.
 BACK_BOND_LINE_X = _sheet_x(BACK_BOND_DIA_Z) - JOURNAL_DIA_LINE_OFFSET
 BACK_BOND_TEXT_XY = (BACK_BOND_LINE_X, 0.1545)
-# The bond-zone reference sketch is part-hidden; the profile shows it for its
-# dimension's import, and it ends on a short construction witness lying ON
-# the lower Ø5/16 outline.  The view paints that witness construction grey over
-# the black silhouette, which at 1:1 read as a break in the outline, i.e. a
-# groove or relief to a machinist (Main, 5471a6ef), so it is re-coloured in
-# the view to the outline's black; the model sketch and its dimension are
-# untouched.  The drum station's sketch stays hidden: its dimension does not
-# print (UNPRINTED_DIMENSIONS).  The spans (model z, mm) are the builder's,
-# both read from dt_pinion_arbor_notes: the bond zone's and, round 3 of
-# fan-out dt-fab-3, the back stub's.
+# Reference sketches for the bond zone and back stub end on short construction
+# witnesses on the lower Ø5/16 outline. Recolor them black in the view so gray
+# construction ink does not read as a break in the silhouette. Drum station
+# sketch stays hidden (UNPRINTED_DIMENSIONS).
 REFERENCE_WITNESS_COLOR = 0  # COLORREF black, the outline's colour.
 REFERENCE_WITNESSES = {
     "BondZoneReference": (BOND_ZONE_DIA_Z, BOND_ZONE_DIA_Z + BOND_ZONE_WITNESS_LEN),
     "BackBondReference": (BACK_BOND_DIA_Z, BACK_BOND_DIA_Z + BOND_ZONE_WITNESS_LEN),
     "BackStubReference": (BACK_STUB_DIA_Z, BACK_STUB_DIA_Z + SPAN_WITNESS_LEN),
 }
-# The back stub's 2X diameter (line at x ~0.075, between the back crown's
-# rim witness at x ~0.069 and the back land's crown end at x 0.0775) rises
-# above the shaft, past the back land's diameter block (top y ~0.210), into
-# open sheet (round-3/6 PDFs: no line in x 0.040-0.133 over y 0.225-0.260).
-# SolidWorks ran it right of its line in rounds 4, 5 and 6 (x 86.1-124.2 mm,
-# y 228.7-244.7 mm in round 6, on the 226.162 shaft: 10.67 mm right of
-# where the #1038 re-pitch's longer shaft puts the back end).
+# Back stub 2X diameter rises above the back journal block into open sheet;
+# SolidWorks places its text right of its line.
 BACK_STUB_TEXT_XY = (_sheet_x(BACK_STUB_DIA_Z), 0.2360)
-# The (.05) back-crown sag REF sits over that block.  At y 0.220 (round 6)
-# its dimension line ran at y 217.2 mm and its right arrow tail, 6.4 mm past
-# the rim witness, ended on the 2X block's vertical leader (x 86.1, y
-# 174.0-228.7 mm), so the two read as one line (machinist review C1, rule
-# 14).  Any row under the block's shoulder meets that leader, so the row
-# rises over the block: the line ~2.8 mm under the text position runs at
-# ~250 mm, ~10 mm over the block's "2X" and 21 mm over the leader's top,
-# its text ~11 mm under the sheet's zone border.  It stands a fixed run left
-# of the back rim, so it follows the back end (#1038 re-pitch: x 0.055 ->
-# 0.0443).
+# Back-crown sag reference (.05) sits above the 2X back-stub block (text left
+# of back rim) so its right arrow tail clears the 2X vertical leader.
 BACK_RIM_X = _sheet_x(SHAFT_LEN)
 BACK_CAP_SAG_TEXT_XY = (BACK_RIM_X - 0.0253, 0.253)
 SW_SEL_EXT_SKETCH_SEGS = 24  # swSelectType_e.swSelEXTSKETCHSEGS
 REFERENCE_WITNESS_LEN_TOL = 0.01  # mm; the witnesses are fully defined sketch lengths
-# Exported-raster proof that the outline stays unbroken over each witness:
-# the grey witness core measured 107-128 and the black outline 0 (5471a6ef
-# PNG), so every raster column over a span needs at least two dark pixels
-# within a few rows of the flank.
+# Raster check threshold: verify the black silhouette stays unbroken over each
+# recolored witness (gray construction ink reads ~107-128 vs black 0).
 OUTLINE_DARK_MAX = 60
 OUTLINE_CORE_ROWS = 2
 OUTLINE_SEARCH_ROWS = 6
-# Rendered width and height of a two-place "Ø8.00 -0.01/-0.0x" callout block,
-# measured on the 63468ee9 sheet.
+# Rendered width and height of a two-place diameter callout block (m).
 DIAMETER_BLOCK_SIZE = (0.027, 0.014)
-# The collar pin hole's callout lines are centred on each other, and its
-# underline runs the widest line to the end nearer the arrow, where the
-# leader bends down to the hole.  The text's x comes from that width, so the
-# bend stands over the hole and the leader drops square to it, left of the
-# "COLLAR PIN" station text.  A wider callout moves left by itself.
-# Measured with the text set at x 0.250:
-# - pc-r9 ("1/16 DRILL THRU" widest) underlined 232.4-269.1 mm, so the text
-#   centres 0.75 mm right of its position;
-# - pc-r10 ("FOR MHA-145 SPRING PIN", 22 characters) bent at 280.1, a 58.7 mm
-#   underline, 2.67 mm per character;
-# - the leader meets the hole 0.4 mm left of its axis (pc-r10, 269.1 mm).
-# The font is proportional, so the per-character advance overstates a line
-# of narrow glyphs.  pc-r9's line reads 3 mm narrower than the estimate,
-# which stands the bend left of the hole, away from the station text.
-# Machinist review r1 of #1685: with the bend over the hole the leader ran
-# down the 38.0 row's hole-end witness.  The bend now stands
-# PIN_HOLE_LEADER_RUN left of the hole, so the leader slopes down-right to
-# it, crossing the 38.0 line 6 mm inside that witness.  (The front land's .79
-# length, whose head-end witness it once passed 5 mm right of, no longer
-# prints: each land end is its own station below the shaft.)  The underline still starts right of
-# detail A's view box (x 0.1928).
-# The hole prints the 1/16 drill under the title block's DRILLED HOLES
-# (.0625-.0665) and no band of its own: the drive trial is its acceptance
-# (machinist round 1, farm 20261125T180203935Z; rule 4, form 2).  Fit audit
-# F15: the callout is the shared one (dt_pinion_arbor_pin_spec.
-# PIN_HOLE_CALLOUT, "1/16 DRILL THRU; / MHA-DT-VN-63 MUST DRIVE, / NOT ENTER
-# BY HAND"): the pin is its own gauge, and the drive it must take answers
-# R5's reading of a band as a clearance fit (run 20261117T111407559Z)
-# without a printed interference.
+# Collar pin hole callout (1/16 DRILL THRU under title-block DRILLED HOLES, no
+# own band; drive fit per fit audit F15). Positioned from widest-line width so
+# the leader bend sits PIN_HOLE_LEADER_RUN left of the hole, sloping cleanly
+# clear of the 38.0 witness and detail A's view box.
 PIN_HOLE_CALLOUT = _PIN_HOLE_CALLOUT
 PIN_HOLE_CALLOUT_ADVANCE = 0.00267
 PIN_HOLE_CALLOUT_CENTRE_DX = 0.00075
@@ -894,42 +721,19 @@ PIN_HOLE_CALLOUT_X = (
     - PIN_HOLE_CALLOUT_WIDTH / 2.0
     - PIN_HOLE_CALLOUT_CENTRE_DX
 )
-# Dimensions whose arrows SolidWorks drew outside their witnesses (r1 of
-# #1685: the 38.0's head-end tail ran under the pin hole's leader); each is
-# set inside, where its span has room (the bond zone's 8 mm takes its two
-# 3.6 mm arrowheads).
+# Force arrows inside on spans where outside tails would crowd adjacent lines.
 ARROWS_INSIDE = (
     "PinStationFromHeadRear",
     "BondZoneDia",
     "BackBondDia",
-    # #2360 (r1 sheet 7454ba6d): outside, the relief's upper arrow tail rose
-    # through the 2.60 length then printed above the shaft (now its own 6.80
-    # station below), and outside the lower tail would hang into those station
-    # rows.  Inside, its two 3.6 mm arrowheads need 7.2 mm and the relief is
-    # 7.1: they meet nose to nose at the axis (run 20261119T193946802Z sheet,
-    # #2613), which still reads as one diameter.
+    # Keep BondReliefDia arrows inside (#2360, #2613) so tails stay clear of
+    # station rows; the two 3.6 mm arrowheads meet nose-to-nose across 7.1 mm.
     "BondReliefDia",
 )
-# #2360: the relief between the bond lands.  Its front shoulder's station
-# from the head rear face (machinist review of 7454ba6d: a chain off the
-# front land left the back shoulder four links from the datum) runs in the
-# stations' rows below the shaft, under the 1.82 and 2.61 rows and over the
-# 8.25's: the line ~2.8 mm under the text position runs at ~0.1185, 6 mm
-# over the 8.25's, its text left of the 2.61 witness in the open run under
-# the front bond land.  Its back
-# shoulder's station (#1038 delegated ruling (b): the 2.60 length chained off the 4.20,
-# machinist review of 057ffb6) runs in the next row down, where the 8.25
-# stood: above the shaft the collar pin hole's leader crossed it (review of
-# 7c26893, rule 14), so the bond-zone callout moved above instead.  Its
-# plain .XX diameter hangs below the shaft, over the station row, measured
-# from the axis to a 1 mm witness on the relief floor RELIEF_DIA_POINT_FROM_FRONT
-# aft of the front shoulder (build_dt_pinion_arbor, pinned equal by test), its
-# line 1 mm further aft as the journals' are (#2613: from the shoulder point
-# its extension ran 16 mm along the floor), in the run between the back
-# shoulder's witness and the front one's.  SolidWorks has
-# set its text 14.3 mm right of the line (r2, 755e192b) and spread over 25.3
-# mm about it (r5, b6a90da7: x-13.1..+12.2 mm); the line stands where either
-# extent clears both neighbours.
+# Bond relief (#2360): both shoulder stations run from the head rear face
+# below the shaft (#1038 delegated ruling (b)). BondReliefDia hangs below the
+# shaft from a 1 mm witness on the relief floor (#2613), clear of both
+# shoulder witnesses.
 RELIEF_BACK_STATION_TEXT_XY = (0.160, 0.115)
 RELIEF_STATION_TEXT_XY = (0.228, 0.1213)
 RELIEF_FRONT_X = _sheet_x(BOND_RELIEF_Z)
@@ -939,15 +743,9 @@ RELIEF_DIA_POINT_FROM_FRONT = 14.5
 RELIEF_DIA_LINE_OFFSET = RELIEF_DIA_POINT_FROM_FRONT / 1000.0 + JOURNAL_DIA_LINE_OFFSET
 RELIEF_DIA_XY = (RELIEF_FRONT_X - RELIEF_DIA_LINE_OFFSET, 0.127)
 PRINCIPAL_KEEP = {
-    # #1038 delegated ruling (a) (review of 703211d): the front land's crown-side end, its
-    # own station from the head rear face, in a row between the 1.82's and
-    # the 4.20's (lines ~0.1372 / ~0.1278 / ~0.1185), its text centred on its
-    # span right of the 1.82's head-end witness (x ~0.2602, which stops at
-    # ~0.1362) and left of the neck-end witness (x 0.296).
+    # #1038 delegated ruling (a): front journal crown-end station below shaft.
     "FrontJournalEndFromHeadRear": (0.273, 0.1306),
-    # #1038 delegated ruling (a): the back land's crown-side end, its own station from the
-    # head rear face, in the row under the 8.25 (its line ~0.0996, 2.8 mm
-    # over the 9.35 text), its text clear of every witness below the shaft.
+    # #1038 delegated ruling (a): back journal crown-end station below 8.25 row.
     "BackJournalEndFromHeadRear": (0.125, 0.1024),
     "BondZoneDia": BOND_ZONE_TEXT_XY,
     "BackBondDia": BACK_BOND_TEXT_XY,
@@ -968,42 +766,17 @@ PRINCIPAL_KEEP = {
     # Radial leader down-left from the back crown, below the shaft axis and
     # clear of the (1.2) sag reference above it and the overall witnesses.
     "BackCapR": (BACK_RIM_X - 0.0353, 0.140),
-    # R1a's collar pin hole (x 0.269) sits inside every head-rear station's
-    # span under the shaft, so both its dimensions stand ABOVE the shaft: the
-    # station from the head rear face in a row over the Ø15's, and the hole's
-    # leader rising left of that row's witness, right of the front Ra symbol.
-    # The hole's
-    # underline stands clear above detail A's (3.0): at y 0.222 (pc-r11) it
-    # ran 0.7 mm over that text's top and began 0.9 mm right of it, so the
-    # (3.0) read as the callout's first word.  At 0.2255 (r1 of #1685) the
-    # two-row callout split the air between that text and the three-line Ø6
-    # callout above; the R5 render measured the underline 10.0 mm under the
-    # position, its top 10.1 mm over it and a 5.5 mm row pitch.  The block
-    # centres on its position, so the third row (interference) adds half a
-    # row at each end: set at 0.2300 its top rose to 242.8, 0.2 mm under the
-    # Ø6's shoulder (layout audit, farm run 20261117T125119461Z); at 0.2272
-    # (run 20261117T135248809Z) it spanned 214.4-240.0, its underline only
-    # 2.6 mm over the (3.0)'s 211.8 top.  At 0.2277 it spans about
-    # 214.9-240.5: 3.1 mm over that text, 2.8 mm under the Ø6's shoulder.
+    # Collar pin station and hole callout sit above the shaft (clear of lower
+    # station spans); pin callout sits at y=0.2277 between detail A's (3.0)
+    # below and the cross-hole callout shoulder above.
     "PinStationFromHeadRear": (0.288, 0.207),
     "PinHoleDia": (PIN_HOLE_CALLOUT_X, 0.2277),
 }
-# In detail A the neck runs from the fence (x ~0.137 at its edges) to the
-# head rear face (x 0.1545), its Ø10.5 at y 0.2245-0.2455.  Its end-on
-# circle is on the Front plane (model z 0, x 0.152), where the witnesses
-# start, so a line at x 0.140 on the neck's fence side keeps both witnesses
-# on the neck.  The text runs on past the line, away from that circle (the
-# profile rendered it left of its line at a1a694a6), so it rides above-left
-# of the crop circle, clear of it like every other detail-A callout; the line
-# crosses the circle once, square, to reach it.
+# Detail A neck diameter: line at x=0.140 keeps both witnesses inside the crop
+# circle on the neck; text rides above-left of the circle.
 NECK_DIA_XY = (0.140, 0.2575)
-# The cross hole's 5.75 station in detail A (a (5.75) reference at r2,
-# toleranced since r3 of #1685).  Its witnesses drop from the axis at the
-# head rear face (shared with the head length's) and the hole centre; the
-# text sits left of the rear-face witness.  r2 boxed " (5.75) " at 7.5 mm
-# left to 12.8 mm right of its position, and at x 0.1425 the head length's
-# witness crossed it (text-on-line), so the position now follows from that
-# witness with 2.5 mm of air; the bare "5.75" only adds to it.
+# Cross-hole station in detail A (#1685): text sits left of the head rear-face
+# witness with 2.5 mm clearance.
 CROSS_HOLE_STATION_TEXT_RIGHT = 0.0128
 DETAIL_REAR_FACE_X = (
     DETAIL_CENTER[0] + DETAIL_RATIO * (HEAD_CENTER_Z - HEAD_REAR_Z) / 1000.0
@@ -1012,61 +785,29 @@ CROSS_HOLE_STATION_TEXT_XY = (
     DETAIL_REAR_FACE_X - 0.0025 - CROSS_HOLE_STATION_TEXT_RIGHT,
     0.2163,
 )
-# Every dimension detail A carries, imported by feature straight into the
-# cropped view (DRAWING_DIMENSIONS names the owners: Head, FrontCapProfile,
-# CrossHoleProfile, CrossHoleStationReference, NeckProfile) BEFORE any other
-# view imports, since a model dimension already on the sheet is not imported
-# again.
+# Dimensions imported directly into detail A before any other view imports,
+# since SolidWorks will not re-import a model dimension already on the sheet.
 DETAIL_KEEP = {
     "HeadLen": (0.165, 0.201),
-    # Right of and below its pc-r8 spot (0.195, 0.262), whose leader met the
-    # crown at its top corner: aimed lower, the arrow lands on the arc
-    # itself, still left of the cross-hole callout and above its leader.
+    # Aimed below the crown top corner so the arrow lands on the arc itself,
+    # clear of CrossHoleDia and its leader.
     "HeadCapR": (0.205, 0.257),
     "HeadCapSagDim": (0.205, 0.210),
-    # Above the hole's centre line, so the leader drops onto the hole edge.
-    # Two callout lines (r3 of #1685) under the value.  Since the second
-    # carries the bonded clearance again (rule 23; machinist review r1, farm
-    # run 20261124T110807008Z) the first row runs 41 characters, ~107 mm at
-    # the 2.61 mm a character r1's render measured (31 characters, 80.9 mm),
-    # so the block centres at 0.269: its left end ~0.2155, 5 mm right of
-    # SR.43's text (ends x 0.2105), its right end ~0.3225, 12 mm short of the
-    # isometric note (starts x 0.3349).  Height unchanged: its top 3.2 mm
-    # under the border, its shoulder 2.8 mm over the pin hole's callout.
+    # CrossHoleDia centered at x=0.269 above the hole, clear of SR.43 on the
+    # left, the isometric note on the right, top border, and pin callout below.
     "CrossHoleDia": (0.269, 0.2533),
     # The hole's station rides under the head, its text left of the
     # rear-face witness and clear of the neck above and the head length below.
     "CrossHoleFromHeadRear": CROSS_HOLE_STATION_TEXT_XY,
     "NeckDia": NECK_DIA_XY,
 }
-# The head sits inside detail A's fence at the right end of the profile (the
-# fence spans x 0.298-0.328 on the axis, y 0.170): the Ø15's dimension line
-# stands inside the fence and runs up to its text above it.  The line sits
-# between the crown apex (x 0.3223 since the 12.2 head) and the fence
-# (x 0.3259 at the head's top and bottom edges), so its witnesses stay
-# inside the circle: they used
-# to run out through it to x 0.340, reading as part of the detail callout
-# with the "A" label between them (Fable r-delta).
+# HeadDia sits inside detail A's fence between crown apex and fence circle so
+# its witnesses stay inside the circle, with text above.
 DIAMETER_POSITIONS = {
     "HeadDia": (0.32385, 0.192),
 }
-# The neck's Ø10.5 has no place on the 1:1 profile.  The layout audit boxes
-# its text from 15.6 mm left of the dimension line to 11.5 mm right of it,
-# 2.8 mm below the text position to 0.7 mm above (stacktop-dbe47ae3 read
-# [284.4,191.2]..[311.5,194.7] mm for text at (0.300, 0.194)).  Two gates
-# then leave no x for the line:
-# - the collar-pin station's head-rear-face witness rises through that row
-#   at x 0.3076, so the box must end left of it: line x < 0.2961
-#   (stacktop-dbe47ae3);
-# - the witnesses overshoot the line by 1 mm (c486b6e1: line 294.5, witness
-#   ends 293.5), and at the neck's edges (5.25 mm off the axis) they must
-#   stay inside detail A's 15 mm fence round the head centre (x 0.3132):
-#   line x >= 0.300 (c486b6e1 failed at 0.2945).
-# Above the station row the line would cross the station's own dimension
-# line into its "COLLAR PIN" text; below the shaft the head-rear-face
-# station witnesses and the neck-end witness drop through the row.  So the
-# neck is dimensioned inside detail A, which shows it from the fence to the
-# head rear face (Main's ruling).
+# NeckDia has no conflict-free lane on the 1:1 profile between the collar-pin
+# witness and detail A's fence, so it prints in detail A (Main's ruling).
 NECK_DIA_TEXT_BOX_FROM_POSITION = (-0.0156, 0.0115, -0.0028, 0.0007)
 
 
@@ -1095,11 +836,8 @@ REFERENCE_LENGTHS = {
     "BackCapSagDim": "back-crown descriptive reference",
     "OverallLen": "overall length reference",
 }
-# Marked in the model (dt_pinion_arbor_notes.DRAWING_DIMENSIONS) but not
-# imported: the drum station is MHA-DT-00's setting, not this part's.  Its
-# feature owns nothing else, so the targeted import never brings it in, and
-# its sketch stays as the part saved it, hidden.  The precision readback
-# covers only what prints (round 1 f08277cd: the seat raised on it).
+# DrumStationFromHeadRear is an assembly setting (MHA-DT-00), not imported on
+# this sheet; its sketch stays hidden and precision readback excludes it.
 UNPRINTED_DIMENSIONS = frozenset({"DrumStationFromHeadRear"})
 PRINTED_PRECISION_BY_NAME = {
     name: places
@@ -1732,10 +1470,8 @@ def _blacken_reference_witnesses(
         if kind != SW_SEL_EXT_SKETCH_SEGS:
             raise RuntimeError(f"{sketch_name} witness pick resolved to type {kind}")
         segment = _early_bound(selection.GetSelectedObject6(1, -1), "ISketchSegment")
-        # Re-check what the selection holds by its own length, not its
-        # sketch's name: an ISketch is not an IFeature dispatch, so rebinding
-        # it reads another member (7885c0d9 got a 16-double matrix back for
-        # ``Name``).
+        # Verify selected segment by length rather than sketch name: ISketch
+        # is not an IFeature dispatch, so reading Name on it returns garbage.
         name = str(segment.GetName())
         length = float(segment.GetLength()) * 1000.0
         construction = bool(segment.ConstructionGeometry)
@@ -1863,12 +1599,9 @@ def build(adapter: Any) -> dict[str, str]:
     detail = _cropped_head_view(adapter, principal)
     set_hidden_lines_removed(adapter, detail)
     _early_bound(detail, "IView").UpdateViewDisplayGeometry()
-    # Detail A imports FIRST, feature by feature: a model dimension already on
-    # the sheet is not imported again, so the donor's whole-model import below
-    # would otherwise take NeckDia and CrossHoleDia.  A missing dimension
-    # fails here, naming what did arrive (insert_feature_dimensions logs it).
-    # The hole's station reference sketch is part-hidden like the profile's,
-    # so detail A shows its owner too (_drawing_hidden_sketches).
+    # Import detail A first, feature by feature, so the donor's whole-model
+    # import does not steal NeckDia and CrossHoleDia. Show hidden reference
+    # sketch owners for the hole station.
     detail_annotations = curate_hidden_owner_dimensions(
         adapter,
         detail,
@@ -1971,9 +1704,8 @@ def build(adapter: Any) -> dict[str, str]:
         )
     tags = _span_tag_picks(adapter, principal, faces)
     for key, (face, landing, text, note_xy) in tags.items():
-        # The part's face is not IsSame to its drawing-view selection (r10
-        # leaf: "selection changed before landing"); the tag is held to the
-        # view's own face, as add_surface_finish holds its symbol.
+        # Part faces are not IsSame to drawing-view selections, so re-select
+        # the face directly in the view before attaching the tag.
         view_face = _select_view_entity(
             adapter, principal, "FACE", None, label=f"arbor {key} tag", entity=face
         )

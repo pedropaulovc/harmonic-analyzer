@@ -104,26 +104,14 @@ HALF_LENGTH = LENGTH * _S / 2.0
 # right and the north face (x = LENGTH) is the section's right edge.
 NORTH_FACE_X = SECTION_CENTER[0] + HALF_LENGTH
 
-# Measured on the farm sheet (layout audit, run 20261110T001845485Z): a block
-# placed inside its extension lines centres on the keep point; one placed
-# outside them hangs on a shelf that starts at the keep x, and its rows run
-# down from the value, one 3.5 mm text row each (the bore's callout rows).
+# Callouts placed outside extension lines hang from the keep point, stepping
+# down by _ROW (3.5 mm text pitch) per line.
 _ROW = 0.0056
-# The last row's baseline.
 _BORE_BLOCK_BELOW_KEEP = 0.0038 - len(BORE_CALLOUT.splitlines()) * _ROW
-# The OD's two-row block (value, wall) sits between its extension lines left
-# of the section.  The bore's block stands above and right of the north face,
-# wholly above its upper extension line (the bore edge at 5:1 leaves 7.8 mm
-# between them, under the block's ~25 mm), short of the isometric.  The
-# length's three-row block is wider than the 20 mm between its extension
-# lines, so it stands off to the right under the section, where no extension
-# line runs through it (draw_pd_transgear_front_bushing's RingLength).  Round
-# 2 (farm run 20261110T035403233Z): the "above" callout lane stored the
-# length's stack rows but never printed them, so every callout rides the
-# "below" lane that prints.  The chamfer's leg (#2697) stands above the
-# section's south corner, its text right of both extension lines so neither
-# runs through it (draw_pd_transgear_front_bushing's FrontChamferSize) and its
-# rows above the bore's block.
+# OuterDia sits left of the section between its extension lines. BoreDia,
+# Length, and EndChamferSize (#2697) sit outside their extension lines where
+# their multi-line callouts stay clear of geometry and one another. All
+# callouts use location="below" because SolidWorks drops stack rows on "above".
 SECTION_KEEP = {
     "OuterDia": (SECTION_CENTER[0] - HALF_LENGTH - 0.030, SECTION_CENTER[1]),
     "BoreDia": (
@@ -152,16 +140,10 @@ BORE_BREAK_NOTE_XY = (END_CENTER[0] - 0.050, END_CENTER[1] - 0.025)
 if BORE_DIA >= OUTER_DIA:
     raise AssertionError("MHA-DT-38 bore is not inside its OD")
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_cone_tip_bushing: one revolve about model +X; the south face at
-# x = 0 is the datum end the length runs from, the north face at x =
-# LENGTH). The O.D. and length take the title block's .XXX row, the bore its
-# reamed +.0005/.0000 band, each O.D. corner's 45 deg chamfer the .XX row
-# (one callout, BOTH ENDS). Each ``span`` is a diameter's model-X extent.
-# The declarations print nothing.
-# The sheet prints no manufacturing note: every requirement is a dimension,
-# its band or its native callout, so the feature manifest's notes are empty.
+# Feature-export declarations in model frame (revolve about +X, datum face at
+# x = 0, far face at x = LENGTH; spans are model-X extents). OD and length use
+# .XXX, bore uses +.0005/.0000, and 45 deg end chamfers use .XX (BOTH ENDS).
+# No manufacturing notes appear on the sheet, so DRAWING_NOTES is empty.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cone_tip_bushing"

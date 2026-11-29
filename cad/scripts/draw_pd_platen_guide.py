@@ -99,18 +99,15 @@ PNG = OUTPUTS.png
 FRONT_VIEW_X_M = 0.190
 FRONT_LEFT_X_M = FRONT_VIEW_X_M - GUIDE_LENGTH / 2000.0
 FRONT_VIEW_Y_M = 0.110
-# The view centres on the rail's outline: its bottom edge and the tap row
-# stand from that centre by the model's height and TAP_Y.
+# View centers on the rail outline; derive bottom edge and tap row from it.
 FRONT_BOTTOM_Y_M = FRONT_VIEW_Y_M - GUIDE_HEIGHT / 2000.0
 FRONT_HOLE_Y_M = FRONT_BOTTOM_Y_M + TAP_Y / 1000.0
 # Every tap runs through the rail, so the front view shows all nine and one
 # table locates them; no second (rear) face view.
 HOLE_STATIONS_MM = tuple(sorted(FRONT_X + REAR_X))
-# Each tag stands just under the bar, right of its hole, on a short leader to
-# the rim: off the outline and the centre marks. A tag's text runs ~5.7 mm
-# right of that, past the next hole of a 7.0 pitch pair, where the next tag's
-# leader ran through it (farm layout audit after B2: A7 through A6). So in a
-# close run every other tag stands above the bar instead.
+# Place hole tags just below the bar and right of each hole on a short leader.
+# Because a tag runs ~5.7 mm wide, closely spaced pairs (7.0 mm pitch) alternate
+# tags above the bar so adjacent leaders do not cross text.
 HOLE_TAG_DX_M = 0.0015
 HOLE_TAG_Y_M = FRONT_BOTTOM_Y_M - 0.0025
 HOLE_TAG_ABOVE_Y_M = FRONT_BOTTOM_Y_M + GUIDE_HEIGHT / 1000.0 + 0.0061
@@ -128,35 +125,19 @@ def _tags_above(stations: tuple[float, ...]) -> frozenset[float]:
 
 
 HOLE_TAGS_ABOVE = _tags_above(HOLE_STATIONS_MM)
-# The bar-slide finish lands on the bottom edge (model y 0, front face z 0)
-# midway between the A1 and A2 axes, clear of both centre marks. The landing
-# is projected from the model at draw time. The symbol is anchored at its
-# lower-left. At the default text height its long leg crossed its own leader,
-# which dropped from the landing past the symbol's right side (machinist
-# review round 3). At 2.5 mm text (the house finish height,
-# draw_ch_channel_lever) right of the landing, the leader reaches it from the
-# left, clear of the long leg. Its "SLIDES ON MHA-PD-07" line tops out ~10 mm
-# above the anchor: anchored at y 0.090 it ran under the A2/A4 tags (box
-# bottom ~99.6 mm) and they printed on "MHA" and "-07" (round 4). At y 0.075
-# it tops out ~85 mm, in the empty field under the front view.
+# Bar-slide surface finish lands on the bottom edge (y=0, front face z=0) midway
+# between A1 and A2, projected from the model. At 2.5 mm text height anchored
+# lower-left to the right of the landing (y=0.075), the leader approaches clear
+# of the long leg and the "SLIDES ON MHA-PD-07" line stays below the A2/A4 tags.
 BAR_SLIDE_STATION_MM = (FRONT_X[0] + REAR_X[0]) / 2.0
 BAR_SLIDE_FINISH_XY = (FRONT_LEFT_X_M + BAR_SLIDE_STATION_MM / 1000.0 + 0.003, 0.075)
 FINISH_CHAR_HEIGHT = 0.0025
-# Owner ruling 2026-11-08 (Pedro, #2144 item 2.3): the taps are noncritical,
-# so they print plain hole-table coordinates with no position frame, and the
-# LOC columns are not basic (rule 5: a basic only feeds a frame). The
-# stations take the title block's .XXX ±.005; the tap row prints its band
-# (TAP_Y_BAND_TEXT, the shop's ±.005 row) on every Y LOC value (rule 3: a
-# band goes on the dimension itself, never in a note; integration review
-# 20261109T062834910Z). The native LOC
-# cells are generated and cannot be edited (ITableAnnotation
-# IsCellTextEditable: only the header row and custom columns can), so a
-# custom Y LOC column after the native one prints each row's banded value
-# and the native column, still model-linked and checked against TAP_Y, is
-# hidden (as the oblique carrier hides its generated SIZE). That column's
-# header points to numbered note 1, the taps' finished wall to the edges, .001
-# under the floor (rule 7: a location's reason sits on a linked flag note;
-# rule 20; RV-01 in pd-platen-guide.yaml, pending owner confirmation).
+# Owner ruling 2026-11-08 (Pedro, #2144 item 2.3): taps are noncritical, so the
+# hole table uses plain coordinates (no position frame or basic dims). X LOC uses
+# title-block .XXX ±.005; Y LOC prints its ±.005 band on each row. Because
+# SolidWorks marks generated LOC cells read-only (ITableAnnotation.IsCellTextEditable),
+# a custom banded Y LOC column follows the hidden model-linked native column
+# (still checked against TAP_Y), with its header linking note 1 (RV-01 edge wall).
 HOLE_TAGS = tuple(f"A{index}" for index in range(1, len(HOLE_STATIONS_MM) + 1))
 PLATEN_NUMBER = _config.parts("pd-platen")["number"]
 LOCK_NUMBER = _config.parts("pd-guide-lock")["number"]
@@ -167,10 +148,8 @@ TAP_WALL_NOTE = (
 # The sheet's only numbered note, under the name export_features reads a
 # drawing's notes by (the manifest's construction and notes).
 DRAWING_NOTES = TAP_WALL_NOTE
-# Top-left anchored beside the table's top-right corner (the table ends
-# ~0.195 with its MATE column; the banded Y LOC column takes the native
-# one's width), level with its header; its ~91 mm line ends ~0.296, above
-# the isometric (top ~0.216) and inside the top zone margin (0.2667).
+# Top-left anchored beside the table's top-right corner, level with its header,
+# clear above the isometric and inside the top border.
 TAP_WALL_NOTE_XY = (0.205, 0.255)
 HOLE_TABLE_NATIVE_Y_COLUMN = 2
 HOLE_TABLE_BANDED_Y_COLUMN = 3
@@ -185,11 +164,8 @@ HOLE_TABLE_PHYSICAL_COLUMNS = (
     "SIZE",
     "MATE",
 )
-# Rule 10 / rule 4: the tagged table names each tap's mate in its own column,
-# the platen's holes for the platen-screw taps and the guide lock's for the
-# lock taps (round 2). The column follows the fr_harmonic_base NOTE column:
-# inserted after SIZE, its cells written per row bound to its station; the
-# table may widen right (it ends ~0.165, the isometric starts ~0.305).
+# Add a custom MATE column after SIZE (like fr_harmonic_base's NOTE column)
+# naming the mating part per tap (platen vs guide lock).
 HOLE_TABLE_MATE_COLUMN = "MATE"
 HOLE_TABLE_MATE_COLUMN_WIDTH = 0.030  # "MHA-PD-02" prints ~22 mm
 HOLE_TABLE_MATES: dict[float, str] = {
@@ -199,20 +175,15 @@ HOLE_TABLE_MATES: dict[float, str] = {
 _INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
 _INSERT_COLUMN_DEFAULT_WIDTH = 0  # swInsertColumn_DefaultWidth
 _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
-# The right view's depth: its text stack (keep = its centre) left of the
-# extension lines (x 0.365 and 0.375), its underline on its own dimension
-# line (~0.075), under the height's ".29" (bottom ~0.108). The four rows
-# span ~0.075..0.095 (round 6, shipped; a
-# six-row stack raised to 0.088 read as the .29's limits, round 7).
+# Depth text stack (keep = center) sits left of the right-view extension lines
+# (x 0.365..0.375) and below the height ".29" so the four-row stack clears both.
 DEPTH_TEXT_XY = (0.341, 0.085)
 # The table fits above the front view; 0.020 also clears the 12.7 mm zone
 # margin enforced by the sheet audit.
 HOLE_TABLE_X_M = 0.020
 HOLE_TABLE_Y_M = 0.258
-# The isometric at 1:2 (~100 x 60 mm) fills the empty field over the right
-# view, right of the hole table (ends x ~0.165) and inside the right border;
-# its note (left-anchored, ~61 mm) stands centred under it, over the right
-# view.
+# Isometric at 1:2 (~100 x 60 mm) fills the open field above the right view;
+# its left-anchored note sits centered beneath it.
 ISO_CENTER = (0.355, 0.185)
 ISO_SCALE = ISOMETRIC_VIEW_SCALE
 ISO_NOTE_XY = (0.3245, 0.150)
@@ -221,17 +192,11 @@ THREAD_MAJOR_DIA_MM = THREAD_MAJOR_MM[TAPPED_HOLE_SPEC.size]
 THREAD_PITCH_MM = 25.4 / int(TAPPED_HOLE_SPEC.size.rsplit("-", 1)[1])
 THREAD_TAP_DRILL_MM = blind_cut_dia_mm(TAPPED_HOLE_SPEC)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_pd_platen_guide: length +X
-# from the left end, height +Y from the bottom face, depth -Z from the
-# platen-mating front face). Bands are the title block's rows at the places
-# the part authors (DRAWING_PRECISION_BY_NAME), the depth its native one-sided
-# LIMITs, the taps' stations the hole table's .XXX row, their row its printed
-# TAP_Y_BAND and their drill the DRILLED HOLES row at the SIZE cell's three
-# places. Every tap is THRU: the five platen-screw taps from the front face,
-# the four lock taps from the rear face, one hole table (A1-A9 by station)
-# locating all nine. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (length +X from left end, height +Y from bottom face, depth -Z from
+# platen-mating front face). Bands follow DRAWING_PRECISION_BY_NAME, depth uses
+# native one-sided limits, and all nine THRU taps (5 front platen screws, 4 rear
+# lock screws) are located by one hole table (A1-A9) with DRILLED HOLES drill band.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_platen_guide"
 _BUILD = "build_pd_platen_guide"
@@ -780,21 +745,12 @@ def build(adapter: Any) -> dict[str, str]:
         "automatic callout note(s)"
     )
 
-    # Keep only the overall length and height; hole coordinates live in the
-    # native hole table.
-    # The bar's height sits off the front view's east end (the dimension
-    # measures the x=Length edge's endpoints, sheet x 0.3248), not beside the
-    # right view, where its extension lines would fence the section. At
-    # x 0.338 the text clears the front view's box (0.3304). y 0.110 centres
-    # the 3.5 mm text in the 7.4 mm gap between the
-    # extension lines (the rail's edges) so neither runs through it. Both
-    # dimensions live in the
-    # GuideProfile sketch (Front plane). Their places, and the depth's, are the
-    # part's (platen_guide_spec.DRAWING_PRECISION); the sheet proves the import
-    # kept them. The depth's value, limits and two-line reason stack above its
-    # dimension line; between its extension lines (10 mm apart) both lines
-    # struck the 44 mm stack (machinist review round 3), so the stack stands
-    # left of them, below the height's text.
+    # Keep only overall length, height, and depth (hole coords live in the table).
+    # Height sits right of the front view's east end (x=0.338, y=0.110) so its
+    # text centers between the rail-edge extension lines without fencing the right
+    # view. Depth's 4-row stack exceeds its 10 mm witness span, so it sits left of
+    # the right-view extension lines below Height. Precision is verified from the
+    # part's GuideProfile/Depth dimensions.
     annotations = [
         *curate_view_dimensions(
             adapter,
@@ -838,11 +794,8 @@ def build(adapter: Any) -> dict[str, str]:
         location_places=3,
         basic_locations=False,
     )
-    # The nine taps are one size: the table prints that size once, the SIZE
-    # cells of tag group A merged natively (rule 10: the size callout once per
-    # tag group), each hole keeping its own tag and X/Y LOC row.  The shared
-    # helper inserts the table uncombined; draw_fr_harmonic_base combines it
-    # the same way.
+    # All nine taps share one size, so merge group A SIZE cells natively while
+    # keeping one tag and X/Y LOC row per hole (matching draw_fr_harmonic_base).
     hole_feature = _early_bound(
         _early_bound(hole_table, "IHoleTableAnnotation").HoleTable, "IHoleTable"
     )

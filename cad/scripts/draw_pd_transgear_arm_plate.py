@@ -145,17 +145,13 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# The plate is 56 x 38 in plan and .197 thick, drawn at 2:1 on two B sheets
-# (the title block fills x > 0.216 below y 0.066).  Sheet 1: the plan on the
-# left with its callouts above and beside it, the isometric upper right.
-# Sheet 2: the face-A view on the left under its three rows of frames, its
-# side view to its right.  A view's centre is its outline's; K stands
-# (_TOP + _BOTTOM) / 2 below it in both face views.
+# Plate is 56 x 38 in plan and .197 thick at 2:1 across two B sheets (title
+# block fills x > 0.216, y < 0.066). Sheet 1: plan left, isometric upper-right.
+# Sheet 2: face-A view left under three FCF rows, side view right. Each view
+# centers on its outline, with K at (_TOP + _BOTTOM) / 2 below center.
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
-# 6 mm lower since #2034 (the plate 6.4 longer, 12.8 on the sheet): on the
-# old centre the locating-hole callout's top line crossed the upper border
-# (preview run 20261028T064655627Z).
+# Shifted 6 mm lower after #2034 lengthened the plate so the top callout clears the border.
 PLAN_CENTER = (0.105, 0.126)
 ISO_CENTER = (0.320, 0.200)
 ISO_NOTE_XY = (0.285, 0.252)
@@ -164,12 +160,8 @@ REAR_LABEL_XY = (0.093, 0.032)
 _TOP = TOP_LEFT[1]  # the plate's highest point (the top edge's -X corner)
 _TOP_AT_K = arm_upper_edge_y(0.0)  # the top edge over K, lower than the corner
 _BOTTOM = -END_R
-# The face-A view stays where its frame rows and datum tags were tuned (it
-# stood level with the old section A-A, centred 0.148 on the cut's height).
-# Its side view (``*Left``, third-angle to its right) spans the same
-# _BOTTOM.._TOP, so the same centre height keeps K level in both; it stands
-# right of the face-A view's -X heights and frames, its thickness block in
-# the open sheet beside it.
+# Face-A view and third-angle side view (*Left) share center height so K aligns
+# horizontally; side view sits right of the face-A heights and FCFs.
 BACK_CENTER = (
     0.135,
     0.148 + (_TOP - _TOP_AT_K) / 2.0 * SHEET_SCALE[0] / 1000.0,
@@ -178,31 +170,16 @@ SIDE_CENTER = (0.262, BACK_CENTER[1])
 _Z_PLAN = REAR_FACE_Z
 _SCREW_Y = SCREW_HOLES[0][1]
 
-# Per-view survivors of the marked-dimension import, each at the MODEL point
-# (mm) its text stands on.  Plan: the locator and +X hole positions stack
-# above the top edge, nearest first; the -X hole's stands above them all,
-# over the reamed-hole callout's leader start, so that leader runs from the
-# upper left to locator 1 with no dimension line or text in its way
-# (machinist review, run 20261027T152452686Z: in the rows the leader passes,
-# it struck the 10.875 text).  Rule 14 keeps it off the plate (codjiflo on
-# 9704957a3: inside, between locator 2 and the boss, it read on the part);
-# the leader then crosses only hole 1's witness line, which rule 14 calls
-# conventional.  The heights from K stand
-# outboard of each side, the hole height's wide toleranced text wholly
-# right of the edge.  Rows 4 apart (8 mm on the sheet: 4.4 mm air between
-# 3.6 mm texts) keep the locator's witness lines under the locator
-# diameter's shoulder (at 5 apart a top row rose through it: farm run
-# 20261009T224545531Z, shoulder-crosses-line).  The width stands under the
-# face-A view instead: across the top it was the one dimension line the
-# reamed-hole leader had to cross (machinist review of the r3 sheets).
+# Per-view survivors of marked-dimension import, keyed by model point (mm).
+# Plan: locator and +X hole positions stack above the top edge in 4 mm model
+# rows (8 mm on sheet); -X hole sits above the reamed-hole leader so that
+# leader runs unobstructed from upper-left to locator 1 (crossing only hole 1's
+# witness line). Heights from K sit outboard; width moves under the face-A view.
 PLAN_ROWS = tuple(_TOP_AT_K + 8.0 + 4.0 * row for row in range(3))
-# Three rows over the top one: 7 mm over the leader's start (r18 sheet, run
-# 20261027T192628995Z: its shelf ends 20.8 over the top edge at K).
+# Placed above the reamed-hole leader shoulder (~20.8 mm over top edge at K).
 _OVER_LEADER_ROW = _TOP_AT_K + 8.0 + 4.0 * 5
 PLAN_KEEP: dict[str, tuple[float, float, float]] = {
-    # Text outboard of hole 2's witness line: between it and K, the bore
-    # axis's witness line struck the 4.125 (machinist review, run
-    # 20261027T165127867Z).
+    # Placed outboard of hole 2's witness line to clear the bore axis witness.
     "ScrewHoleX2": (SCREW_HOLES[1][0] + 5.5, PLAN_ROWS[0], _Z_PLAN),
     "ScrewHoleX1": (SCREW_HOLES[0][0] / 2.0, _OVER_LEADER_ROW, _Z_PLAN),
     "KinkY": (EDGE_MINUS_X - 5.0, KINK[1] / 2.0, _Z_PLAN),
@@ -210,30 +187,18 @@ PLAN_KEEP: dict[str, tuple[float, float, float]] = {
     "KinkRightY": (EDGE_PLUS_X + 5.0, KINK_RIGHT[1] / 2.0, _Z_PLAN),
     "ScrewHoleY": (EDGE_PLUS_X + 9.5, _SCREW_Y / 2.0, _Z_PLAN),
     "EndR": (0.7071 * END_R + 6.0, -0.7071 * END_R - 6.0, _Z_PLAN),
-    # Low enough that its top line stands clear under the overall height's
-    # lower witness line, which runs left from the end round's extreme.
+    # Below the overall height's lower witness line from the end round.
     "PressHoleDia": (EDGE_MINUS_X - 4.0, _BOTTOM - 9.0, _Z_PLAN),
-    # Its three short lines end left of hole 1's witness line (the .4281's:
-    # at 24 characters a line from EDGE_MINUS_X - 6 that line ran through
-    # the 82° and the screw's number, fan-out round 2), its shelf above the
-    # overall height's upper witness line at the top corner.
+    # Text ends left of hole 1's witness line, shelf above the top-corner witness.
     "ScrewHoleDia": (EDGE_MINUS_X - 7.45, _TOP + 11.0, _Z_PLAN),
-    # Text right of K's witness line, which struck it between the two; the
-    # reamed-hole leader runs on the left.
+    # Placed right of K's witness line; the reamed-hole leader runs on the left.
     "LocatorX1": (4.5, PLAN_ROWS[2], _Z_PLAN),
-    # Under the border and high enough that its lines clear the screw-hole
-    # callout; far enough left that its leader runs down to locator 1 left
-    # of every location dimension line, with air to the left border (run
-    # 20261027T165127867Z: its shelf met the border).  Its shelf, under the
-    # whole block, ends left of hole 1's witness line (LOCATOR_SHELF_*
-    # below; round 1 layout audit on 41ad5cf: the 27-character fit line's
-    # shelf ran across that line, shoulder-crosses-line).
+    # Upper-left above the screw callout so the leader drops to locator 1 left
+    # of all location dimension lines and the shelf ends left of hole 1's witness.
     "LocatorDia1": (EDGE_MINUS_X - 9.3, _TOP + 31.0, _Z_PLAN),
 }
-# Face-A view: the locator heights outboard, the +X top corner's height
-# outside them, and both side edges from K below the end round.  The corner
-# height stands here, not on the plan: there its witness line ran through
-# section D-D's letter (run 20261027T130144223Z).
+# Face-A view: locator heights outboard, +X top corner height outside them,
+# and both side edges from K below the end round.
 BACK_KEEP: dict[str, tuple[float, float, float]] = {
     # Low on its line: mid-height it would sit beside the raised 18.078.
     "TopRightY": (EDGE_PLUS_X + 15.0, 5.0, 0.0),
@@ -242,27 +207,18 @@ BACK_KEEP: dict[str, tuple[float, float, float]] = {
     "LocatorY1": (EDGE_MINUS_X - 8.0, LOCATOR_SITES_MM[0][1] / 2.0, 0.0),
     "LocatorY2": (EDGE_PLUS_X + 8.0, LOCATOR_SITES_MM[1][1] / 2.0, 0.0),
 }
-# Side view (``*Left``: Z along the sheet, face A toward the face-A view):
-# the thickness across the plate's top end, its value and two-line callout
-# (16 characters, about 21 mm of model wide at 2:1) centred 16 mm right of
-# the rear face in the open sheet, as on the old section, clear of the
-# view; between the plate's own witness lines they would cross face A's.
+# Side view (*Left, face A facing the face-A view): thickness across top end,
+# centered 16 mm right of rear face clear of the plate's own witness lines.
 SIDE_KEEP: dict[str, tuple[float, float, float]] = {
     "ThicknessOverArm": (0.0, _TOP + 6.0, REAR_FACE_Z + 16.0),
 }
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the keeps that print
-# it, in the part frame (pd_transgear_arm_plate_geometry: origin on K on face
-# A, +Z to the rear face, the long axis along -Y from the screws to the end
-# round). Bands are the title block's rows at the places the part authors
-# (DRAWING_PRECISION_BY_NAME), the press hole and the locating holes their
-# set reamer's size with no printed band (their "dia" fields carry the
-# spec's ANALYSIS bands, what each reamer is modelled to cut), the
-# screw holes the DRILLED HOLES row, the hole positions BASIC with their
-# frames' zones (GEOMETRIC_TOLERANCES_MM). The locating holes are reamed at
-# assembly (note 1, MHA-PD-00 14A/14E: match-drilled with MHA-PD-18):
-# ``made_at = "assembly"``. The declarations print nothing.
+# features-travelers.md) in the part frame (origin on K on face A, +Z to rear
+# face, long axis along -Y). Bands use title-block rows (DRAWING_PRECISION_BY_NAME),
+# reamed holes carry spec analysis bands only (no printed band), screw holes use
+# DRILLED HOLES, and BASIC positions use GEOMETRIC_TOLERANCES_MM. Locating holes
+# are match-drilled and reamed at assembly (note 1, MHA-PD-00 14A/14E).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_arm_plate"
 _GEOM = "pd_transgear_arm_plate_geometry"
@@ -510,13 +466,9 @@ for _index, (_x, _y) in enumerate(LOCATOR_SITES_MM, 1):
 
 _DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 _DIM_ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
-# Outside, the -X hole's arrows ran 1.2 mm from the locator callout's line
-# ends (run 20261028T000816580Z, layout audit arrow-near-text); its 21.8 mm
-# span holds both arrows under its value.
+# Arrows inside keeps -X hole arrows clear of the locator callout text.
 PLAN_ARROW_SIDES = {"ScrewHoleX1": _DIM_ARROWS_INSIDE}
-# Inside, the 18.078's upper arrowhead struck its boxed text (machinist
-# review of 848ba5637, run 20261028T003904510Z, gating clarity); outside,
-# the arrows point in at both witness lines and none crosses the box.
+# Arrows outside keeps the 18.078 upper arrowhead clear of its boxed text.
 BACK_ARROW_SIDES = {"LocatorY2": _DIM_ARROWS_OUTSIDE}
 
 
@@ -631,28 +583,18 @@ PLAN_CALLOUTS_ABOVE = {
 SIDE_CALLOUTS = {"ThicknessOverArm": THICKNESS_CALLOUT}
 DIMENSION_CALLOUTS = {**PLAN_CALLOUTS, **SIDE_CALLOUTS}
 CALLOUTS_ABOVE = PLAN_CALLOUTS_ABOVE
-# Position frames, sheet metres, offsets from the face-A view's K. A frame's
-# xy is its top-left corner; a position frame is about 44 mm wide (59 mm it
-# was with the projected zone, which rule 26 bars), and its leader leaves
-# the end nearer the feature through a 6.3 mm shoulder (measured on run
-# 20261009T214031408Z). The hole and locator frames stand in three rows
-# above the view, which mirrors X, so its hole frames sit outboard of their
-# own holes (no crossing) and the two through-bore locator leaders drop
-# between the hole leaders; hole 2's frame keeps the row it took to pass
-# left of the old A-A cutting line's top letter (run 20261027T125555391Z).
-# The frames left of their features keep their right ends (and so their
-# leaders) where the wider projected-zone frames had them: 15 mm right.
-# K on the sheet: the view centres the outline, which spans _BOTTOM.._TOP
-# about K (a fixed 0.1286 put K 6 mm off once #2034 lengthened the plate).
+# Position frames (sheet m, top-left corner offsets from face-A K). Frames are
+# ~44 mm wide with a 6.3 mm leader shoulder, arranged in three rows above the
+# view (which mirrors X). Hole frames sit outboard of their holes so locator
+# leaders drop cleanly between them. K is derived from the centered outline
+# span (_BOTTOM.._TOP) so plate length changes (#2034) keep K aligned.
 _BACK_K = (
     BACK_CENTER[0],
     BACK_CENTER[1] - (_TOP + _BOTTOM) / 2.0 * SHEET_SCALE[0] / 1000.0,
 )
-# Each 2X group prints one frame (``frame_groups``): the shown locator frame
-# stands on the top row low enough that the count above it stays inside
-# the upper border, the shown hole frame on the bottom row with its count
-# under the locator frame.  The hidden frames keep their old rows: a
-# projected frame needs a placement, and hidden it prints nothing.
+# Each 2X group prints one frame (frame_groups): shown locator frame on the top
+# row inside the upper border, shown hole frame on the bottom row; hidden
+# frames keep placeholder rows.
 FRAME_ROWS = (0.256, 0.247, 0.238)
 _PROJECTED_CELL_WIDTH = 0.015
 FRAME_XY = {
@@ -661,12 +603,9 @@ FRAME_XY = {
     "plate_locator_1_position": (_BACK_K[0] + 0.01055, FRAME_ROWS[0]),
     "plate_locator_2_position": (_BACK_K[0] + 0.01905, FRAME_ROWS[1]),
 }
-# The overall references (pd_transgear_arm_plate_spec.OVERALL_*_MM).  The
-# width stands under the face-A view's side widths, one 12 mm row lower,
-# across the two side edges; the view's label under it.  The height stands
-# on the plan left of the top corner's height (1.67), from the -X top
-# corner to the end round's extreme below K, its text clear of the left
-# border; its lower witness line runs over the press-hole callout's block.
+# Overall references (pd_transgear_arm_plate_spec.OVERALL_*_MM): width sits
+# under the face-A side widths above the view label; height sits on the plan
+# left of TopLeftY, with its lower witness line above the press-hole callout.
 OVERALL_WIDTH_TEXT_XY = (
     _BACK_K[0], _BACK_K[1] + (_BOTTOM - 13.0) * SHEET_SCALE[0] / 1000.0,
 )
@@ -718,11 +657,9 @@ _ANNOTATION_VISIBLE = 1  # swAnnotationVisibilityState_e.swAnnotationVisible
 _ANNOTATION_HIDDEN = 3  # swAnnotationVisibilityState_e.swAnnotationHidden
 _GTOL_CALLOUT_ABOVE = 3  # swGTolTextParts_e.swGTolTextCalloutAbove
 DATUM_B_XY = (_BACK_K[0] + 0.058, _BACK_K[1] - 0.014)
-# C is the vertical +X side face (sheet left in the face-A view), square to
-# the X hole coordinates.  The tag stands well below the top corner so its
-# horizontal leader lands on that side face, not on the sloping top edge
-# (machinist review 2026-10-11 read the corner landing as the sloped face),
-# and above locator 2's height's witness line, level with the screw holes.
+# Datum C is the vertical +X side face (sheet left in face-A view); tag sits
+# level with the screw holes so its horizontal leader lands cleanly on the
+# vertical side face below the sloped top edge.
 DATUM_C_MODEL_Y = _SCREW_Y
 DATUM_C_XY = (_BACK_K[0] - 0.055, _BACK_K[1] + DATUM_C_MODEL_Y / 500.0)
 # Datum A tags face A edge-on in the side view, its tag left of the face,
@@ -897,8 +834,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # --- Sheet 1: the rear face and the isometric. ----------------------------
     _activate_sheet(adapter, SHEET_NAMES[0])
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Explicit per-view scale prevents auto-scaling that shifts coordinate picks.
     plan = place_view(adapter, str(SOURCE), "*Front", *PLAN_CENTER, scale=VIEW_SCALE)
     iso = place_view(
         adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_VIEW_SCALE
@@ -906,8 +842,7 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (plan, iso):
         set_hidden_lines_removed(adapter, view)
     plan_annotations = _curated(adapter, ((plan, PLAN_KEEP, "plan"),))
-    # Decimal places and the explicit bands are authored on the part; the
-    # sheet only proves the import kept them.
+    # Decimal places and bands are authored on the part; verify import preserved them.
     assert_imported_precision(
         adapter, plan_annotations,
         {name: DRAWING_PRECISION_BY_NAME[name] for name in PLAN_KEEP},

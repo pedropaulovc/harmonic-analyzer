@@ -116,12 +116,8 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# Rule 11: the nut lies as it sits in the lathe, axis horizontal.  The face
-# view (``*Top``, the dished rim face) stands left of section A-A on one
-# horizontal centreline: third angle, the left view shows the left end, so
-# the rim is A-A's left end and the seat face its right (machinist review
-# round 4 of run 20261107T201806645Z; the draw_pd_transgear_knob_cup
-# layout).  The isometric keeps its place right of them.
+# Lathe orientation: *Top (dished rim face) sits left of section A-A on one
+# horizontal axis (third-angle: rim left, seat face right); isometric right.
 FACE_CENTER = (0.066, 0.150)
 SECTION_CENTER = (0.209, FACE_CENTER[1])
 ISO_CENTER = (0.345, 0.165)
@@ -154,10 +150,8 @@ RIM_X = _section_x(OVERALL_LENGTH)
 HEAD_TOP = _section_y(HEAD_DIA / 2.0)
 HEAD_BOTTOM = _section_y(-HEAD_DIA / 2.0)
 
-# A horizontal dimension's line prints this far below its text anchor (run
-# 20261101T070124857Z: the then-horizontal Ø.43 and Ø.49 lines printed 3.0
-# and 2.8 mm under their anchors), so a length's anchor stands that much
-# above the lane its line should take.
+# SolidWorks places a horizontal dimension line ~2.9 mm below its text anchor,
+# so length anchors sit DIM_LINE_BELOW_TEXT above each target lane.
 DIM_LINE_BELOW_TEXT = 0.0029
 # The baseline lengths' lines above the knurl, from the seat face: flange
 # (inner), the head's rear face, the overall length (outer).
@@ -173,16 +167,10 @@ def _length_anchor(station_mm: float, lane: float) -> tuple[float, float]:
     )
 
 
-# The rim's diameters stand left of the rim, the knurl outermost, so each
-# one's extension lines stay inside the next one's; the knurl's two-row
-# text sits inside its own span, left of the dish's lines, and the dish's
-# two values stagger about the axis.  A vertical diameter's line runs
-# through its text's centre (the .63 on run 20261107T201806645Z).  The
-# flange and the waist are dimensioned across their own cut, each line at its
-# feature's middle and its text below the part: an extension line run past
-# the seat or the head would cross another feature's hatching.  The cone
-# diameter's line stands just right of the seat face, its text below the
-# waist's; the dish depth hangs under the rim.
+# HeadDia, DishDia, and DishFloorDia sit left of the rim (staggered vertically
+# with nested extension lines). FlangeDia and WaistDia sit centered on their
+# cuts with text below the part so extension lines do not cross adjacent
+# hatching. CountersinkDia sits right of the seat face; DishDepth below rim.
 HEAD_DIA_LINE_X = RIM_X - 0.054
 DISH_DIA_LINE_X = RIM_X - 0.018
 DISH_FLOOR_DIA_LINE_X = RIM_X - 0.008
@@ -214,11 +202,8 @@ SECTION_KEEP = {
     "WaistDia": _stem_dia_anchor(FLANGE_LENGTH, HEAD_REAR_Y, WAIST_TEXT_Y),
     "CountersinkDia": (CSK_LINE_X, CSK_TEXT_Y),
 }
-# The baseline lengths' spans hold their text and arrows: inside, so no
-# arrow hangs past the seat face (run 20261024T025840809Z).  The knurl
-# diameter's too: arrows outside, its line ran on past the extension line
-# under the wide knurl callout (machinist review round 3); the Ø.81 span
-# holds its arrows.
+# Keep arrows inside on wide spans so arrowheads do not extend past the seat
+# face or under the wide knurl callout.
 ARROWS_INSIDE = ("FlangeLength", "HeadRearY", "HeadDia")
 _DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 # The native caption's top centre, under the countersink callout.
@@ -256,24 +241,17 @@ def _printable_above_callouts(callouts: dict[str, str]) -> dict[str, str]:
     return callouts
 
 
-# Up and left of the face view, so its leader runs in diagonally to the hole
-# rather than along the vertical cutting line (machinist review round 2), and
-# its widest line stays inside the left border.
+# Up and left of the face view so the leader enters diagonally off the
+# vertical cutting line and stays inside the left border.
 THREAD_CALLOUT_XY = (FACE_CENTER[0] - 0.020, FACE_CENTER[1] + 0.062)
 # How far the section's axis centreline runs past the seat face and the rim
 # (model mm).
 AXIS_OVERSHOOT_MM = 1.0
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (pd_transgear_thumbnut_spec: axis local +Y; the seat face at y = 0 is the
-# datum end every length runs from, the rim at y = OVERALL_LENGTH).  Every
-# turned size takes the title block's .XX row, the tap drill its drilled-hole
-# row and the countersinks' half-angle its angular row; the countersinks'
-# Ø is a single MAX limit.  Each ``span`` is a feature's model-Y extent.  The
-# declarations print nothing.
-# The sheet prints no manufacturing note: every requirement is a dimension,
-# its band or its native callout, so the feature manifest's notes are empty.
+# Feature-export declarations in model frame (axis +Y, seat datum face at
+# y = 0, rim at y = OVERALL_LENGTH; spans are model-Y extents). Turned sizes
+# use .XX, tap drill uses DRILLED HOLES, countersink half-angle uses angular
+# tolerance, countersink OD is MAX. No manufacturing notes appear on sheet.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_thumbnut"
@@ -881,11 +859,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Transgear Thumbnut Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # SolidWorks pins its own tapped-hole note to the face view once the
-        # real native callout exists; it repeats the thread the callout
-        # states, and it sat on the tap drill, so the callout's radial leader
-        # crossed it (run 20261001T151531763Z).  finalize removes it before
-        # its layout audit.
+        # Remove SolidWorks' automatic "Tapped Hole" note on the face view,
+        # which duplicates the native hole callout and crosses its leader.
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=1,
     )

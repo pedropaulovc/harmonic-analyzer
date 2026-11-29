@@ -119,27 +119,20 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 _M = SHEET_SCALE[0] / 1000.0  # model mm -> sheet meters
 
-# Sheet layout (meters).  The model bbox runs 0..17.4 in X (split face, on
-# the bore axis, to bar face), +/-8 in Y (height) and +/-24 in Z (width); each
-# view centres on that bbox.  At 2:1 the top view is 34.8 x 96 mm with +X
-# right and +Z down, so the split face and the bore axis lie on its left edge,
-# level with the view centre.  The split-face view is the *Left view (looking
-# +X) turned a quarter turn clockwise: +Z runs down the sheet as in the top
-# view and the top face (+Y) faces the top view, a true left-side projection
-# of it; 32 x 96 mm.
+# Sheet layout (meters). Model bbox: X 0..17.4 (split face on bore axis to bar
+# face), Y +/-8 (height), Z +/-24 (width). At 2:1, top view is 34.8 x 96 mm (+X
+# right, +Z down, split face on left edge). Split-face view is *Left rotated 90°
+# CW (+Z down, +Y facing top view), giving a true left-side projection (32 x 96 mm).
 TOP_CENTER = (0.222, 0.175)
 FACE_CENTER = (0.095, 0.175)
 FACE_VIEW_ANGLE = -math.pi / 2.0
 ISO_CENTER = (0.355, 0.205)
 ISO_NOTE_XY = (0.330, 0.168)
-# The stated shortfalls (sh_column_clamp_front_spec.DRAWING_NOTES) stand in
-# the open lower-left field, under the split-face view's height callout
-# (0.090) and left of the title block (x 0.216, up to y 0.070), where the
-# fleet's notes stand.
+# Manufacturing notes sit in the open lower-left field below the split-face
+# height callout and left of the title block (x < 0.216, y <= 0.070).
 NOTES_XY = (0.020, 0.070)
-# Ear-height text centre off the face view's centre (sheet m): the bottom-face
-# witness stands ARC_HEIGHT / 2 at 2:1 = 0.016 off it, the widest callout
-# line is ~0.040 wide, so 0.040 leaves ~4 mm between text and witness.
+# Ear-height text X offset from face-view center (sheet m): bottom-face witness
+# is at 0.016 and the widest callout row is ~0.040, leaving ~4 mm clearance.
 EAR_HEIGHT_TEXT_OFFSET = 0.040
 
 
@@ -148,25 +141,13 @@ def _face_xy(y_mm: float, z_mm: float) -> tuple[float, float]:
     return (FACE_CENTER[0] + y_mm * _M, FACE_CENTER[1] - z_mm * _M)
 
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position.  Top view (the block and bore sketches lie on the Top plane): the
-# depth above the view (its three-line text block centres on the point, so the
-# dimension line lands ~8 mm under it and the value ~6 mm over it: round 4 put
-# the value on the border at 0.262),
-# the width right of it, the bore axis to the near (+Z)
-# side face on a dimension line left of the split face with its value on that
-# line, and the bore's reference Ø leadered in through the upper half of the
-# open mouth from above left, clear of that dimension.  Split-face view: the
-# ear-hole station from the bore centerline left of it; under the view, the
-# ears' shared height off the bottom face
-# (EarHoleHeight, from the part's hidden EarHeightReference sketch: its
-# witnesses leave the bottom face and ear 1's centre), and the height below
-# it.  The ears' height spans only 16 mm of sheet between its witnesses, far
-# short of its ~40 mm callout block, so that block stands OUTSIDE them, past
-# the bottom-face witness (which the height shares) and off the part, its
-# dimension line run out under it: no witness, ear centreline or part edge
-# crosses the text (farm round 20261015T1724 audit and machinist review,
-# rule 14).
+# Per-view marked dimensions (parametric name -> sheet position):
+# - Top view: Depth above (centered on its three-line block, clear of top border),
+#   Width right, AnchorZ left of the split face, and reference BoreDia leadered
+#   into the upper half of the open bore mouth from upper-left.
+# - Split-face view: EarHole1Z left of the bore centerline; Height and EarHoleHeight
+#   below. EarHoleHeight (~40 mm wide) exceeds its 16 mm witness span, so it sits
+#   outside the witnesses to the left with its dimension line extended out to it.
 TOP_KEEP = {
     "Depth": (TOP_CENTER[0], 0.248),
     "Width": (0.262, TOP_CENTER[1]),
@@ -179,22 +160,15 @@ FACE_KEEP = {
     "EarHoleHeight": (FACE_CENTER[0] - EAR_HEIGHT_TEXT_OFFSET, 0.113),
 }
 
-# Both ear holes stand on the one station and the one height the part prints
-# (EarHole1Z, EarHoleHeight).
+# Both ear holes share the printed station (EarHole1Z) and height (EarHoleHeight).
 DIMENSION_PREFIXES = {"EarHole1Z": "2X ", "EarHoleHeight": "2X "}
-# The bands tighter than the title block name their mate once
-# (drawing-guidelines.md rules 4 and 7): the bore is a sliding fit matched to
-# the purchased column, its clearance the acceptance (sh_column_clamp_fit);
-# the depth at three places sets the clamp screws' engagement in the back
-# arc's taps (sh_column_clamp_front_spec); the ear stations and height name
-# those taps once, on the hole callout (HOLE_CALLOUT_BELOW).  The bore axis on
-# the split face is drawn: the top view's centre mark.  All under the value:
-# SOLIDWORKS prints nothing of an above-callout holding a line break
-# (draw_dt_cone_gear_shaft._printable_above_callouts).
+# Tight-band dimensions name their mate once: BoreDia is a matched sliding fit
+# on the purchased column (sh_column_clamp_fit), Depth sets clamp-screw engagement
+# in MHA-SH-02 taps, and the ear stations/height reference those taps via
+# HOLE_CALLOUT_BELOW. Keep multi-line callouts below the value because SolidWorks
+# drops above-callouts containing line breaks (see draw_dt_cone_gear_shaft).
 COLUMN_NUMBER = _config.parts("fr-tube-frame")["number"]
-# A matched pair names its mate by number and name and says which clearance
-# (rule 4); the ~76 mm widest row stays between the split-face view (right
-# edge x 0.111) and the plan (left edge x 0.205).
+# Matched clearance callout (~76 mm wide) fits between the face view and plan.
 DIMENSION_CALLOUTS = {
     "BoreDia": (
         f"SLIDING FIT ON {COLUMN_NUMBER} COLUMN\n"
@@ -222,18 +196,12 @@ _PROJECTION_TOL = 0.0005
 # The top view's frame: the bbox centre in X (model mm), for the same proof.
 _X_MID = ARC_DEPTH / 2.0
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (_clamp_arc: the bore axis is model Y
-# through the origin, the split face is the X = 0 plane, the block runs +X to
-# the bar face and Y is the column axis, centred on the block's height; the
-# ears' screw line runs along X at Z = +/-EAR_HOLE_Z on the Y = 0 centre
-# plane, ear 1 at +Z; the near side face, AnchorZ's, is +Z). A band is the
-# title block's row for the places the sheet prints (DRAWING_PRECISION_BY_NAME)
-# on the printed nominal, or the explicit band the part authors (AnchorZ, the
-# ear stations and height, on the exact model nominal); the drilled ears take
-# the DRILLED HOLES row (HOLE_CALLOUT_PRECISION). Ear stations are signed
-# model Z. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (bore axis along Y through origin, split face at X = 0, block runs
+# +X to bar face, ear screw line along X at Z = +/-EAR_HOLE_Z on Y = 0 with ear 1
+# at +Z, AnchorZ near side face at +Z). Bands come from DRAWING_PRECISION_BY_NAME,
+# explicit part bands (AnchorZ, ear stations/height), or DRILLED HOLES for ears.
+# Ear stations are signed model Z. Declarations emit no sheet annotations.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_sh_column_clamp_front"
 _GEOM = "sh_column_clamp_front_geom"
@@ -334,11 +302,9 @@ requirement(
     },
     precision={"width": _P["Width"]},
 )
-# The half-bore relief, through the height and open to the split face: its
-# (Ø1.008) prints as a REFERENCE under the matched diametral clearance on the
-# column (DIMENSION_CALLOUTS "BoreDia"; sh_column_clamp_fit), so it carries
-# that acceptance, not a size band; AnchorZ .945 +/-.010 locates its axis from
-# the near side face.
+# Half-bore relief open to the split face: (Ø1.008) is a reference governed by
+# matched diametral clearance on the column (sh_column_clamp_fit); AnchorZ
+# .945 +/-.010 locates its axis from the near side face.
 requirement(
     "bore",
     kind="half_bore",
@@ -551,8 +517,7 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Set explicit per-view scales so SolidWorks cannot auto-scale and shift picks.
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(2, 1))
     face = place_view(adapter, str(SOURCE), "*Left", *FACE_CENTER, scale=(2, 1))
     _turn_face_view(adapter, drawing_model, face)

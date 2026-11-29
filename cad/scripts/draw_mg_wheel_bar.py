@@ -97,15 +97,12 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# The front view stands far enough right that the hanger row's drop, off the
-# bar's left end, clears the frame.
+# Far enough right so left-end annotations clear the border.
 FRONT_CENTER = (0.161, 0.175)
-# The end view stands far enough right that the height's callout runs
-# between it and the bar end.
+# Room between bar right end and end view for height and row-drop callouts.
 RIGHT_CENTER = (0.340, 0.175)
-# The isometric falls from its upper-left end toward the title block; that
-# end stands about 15 mm right of the front view's right-end extension line,
-# the lower-right end about 5 mm over the title block.
+# Isometric sits right of the front view's extension line and ~5 mm above the
+# title block.
 ISO_CENTER = (0.336, 0.098)
 
 _HALF_LEN = BAR_LENGTH * SHEET_SCALE[0] / 2000.0
@@ -134,25 +131,13 @@ FRONT_KEEP = {
     "ClampStation1": (LEFT_END + 0.082, _BAR_BOTTOM - 0.038),
     "ClampStation2": (LEFT_END + 0.152, _BAR_BOTTOM - 0.046),
     "Length": (FRONT_CENTER[0], _BAR_BOTTOM - 0.054),
-    # The bar height and the row's drop from the top face off the right end,
-    # in the open sheet between the bar and the end view: off the left end
-    # the height's text sat on the border's zone letter and frame line. Both
-    # share the top face's extension line: the shorter row nearer the bar,
-    # its value above the top face; the height's line outside it, its text
-    # under the bottom face. The one row height, measured at the outer clamp
-    # hole, locates all four holes on their shared centreline.
+    # Bar height and shared 4-hole row drop off the right end (between bar and
+    # end view), sharing the top-face extension line: shorter row drop nearer
+    # the bar above top face, overall height outboard below bottom face.
     "Side": (RIGHT_END + 0.040, _BAR_BOTTOM - 0.014),
     "ClampRowFromTop": (RIGHT_END + 0.021, _BAR_TOP + 0.015),
-    # The drilled Ø up and right of the bore, the bond lines standing clear
-    # of the bar. Machinist review r1 (run 20261124T092122388Z): at +.035,
-    # +.042 the bond line (about 114 mm wide) overprinted the hanger hole's
-    # callout, whose text ends about 6 mm left of the bore. 56 mm right puts
-    # the block's left end past that text and the shelf's near end over the
-    # bore. Machinist review (run 20261124T175053911Z): at 52 mm up the
-    # block's shelf, under its widest line out to x 218 mm, ran at y 216 mm
-    # through the clamp callout's first line (2X at x 213, y 212-219 mm).
-    # 59 mm up puts the shelf at y 223 mm, 4 mm over that line's top, and the
-    # block's top at y 246 mm, 21 mm under the frame.
+    # Up-right of the bore so the wide bond callout clears the hanger callout
+    # on the left and its shelf clears the clamp callout's top row below.
     "AxleBoreDia": (AXLE_BORE_SHEET_X + 0.056, FRONT_CENTER[1] + 0.059),
 }
 # The bar depth (the extrude's model dimension at the title block's .XXX, a
@@ -164,8 +149,8 @@ RIGHT_KEEP = {
         RIGHT_CENTER[1] - BAR_SIDE / 2000.0 - 0.014,
     ),
 }
-# The native Hole Wizard callouts stand above the bar, the hanger's left of
-# the drilled bore's Ø, the clamps' between that and the row's text.
+# Native Hole Wizard callouts above the bar: hanger left of the axle bore,
+# clamps between the bore and the row-drop text.
 HANGER_CALLOUT_XY = (_sheet_x(SCREW_HOLE_X) + 0.025, FRONT_CENTER[1] + 0.035)
 CLAMP_CALLOUT_XY = (_sheet_x(CLAMP_HOLE_X[0]) + 0.010, FRONT_CENTER[1] + 0.035)
 # Each clearance hole's native drill size prints .XXX.
@@ -197,15 +182,11 @@ DRAWING_PRECISION_BY_NAME = {
     for name, places in names.items()
 }
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_mg_wheel_bar, mg_wheel_bar_geom: the bar along X centred on the
-# origin, the left end at LEFT_END_X; Y up with the bore row at y = 0 and the
-# top face BAR_TOP_ABOVE_ROW above it; Z through the depth, the front face at
-# -BAR_DEPTH/2, every bore entering it along +Z). Stations run from the left
-# end and the row from the top face, as printed; bands are the title block's
-# rows at the printed places, the bore's and the depth's their native ones.
-# The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: bar along X centred on origin (left end at LEFT_END_X), +Y up
+# (bore row at y = 0, top face at BAR_TOP_ABOVE_ROW), +Z through depth (front
+# face at -BAR_DEPTH/2, bores entering along +Z). Stations run from left end,
+# row from top face; bands follow printed precision rows and native callouts.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_mg_wheel_bar"
 _GEOM = "mg_wheel_bar_geom"

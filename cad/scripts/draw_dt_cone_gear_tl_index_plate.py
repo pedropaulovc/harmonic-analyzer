@@ -85,33 +85,25 @@ ISO_NOTE_XY = (0.345, 0.150)
 # block (top y ~0.065), its two rows short of the right border.
 HEAD_NOTE_XY = (0.315, 0.090)
 
-# Dimension text positions (sheet metres, the text's centre). The plate's
-# rim stands 75 mm (sheet) from the centre: the outer index circles' sizes
-# and the one hole callout stand right of it, between the face and edge
-# views; the plate, bore and mounting sizes stand left and below.
+# Dimension text positions (sheet metres, text centre). The rim is 75 mm
+# from centre: index circle and hole callouts sit on the right between the
+# face and edge views; plate, bore, and mounting sizes sit left and below.
 _FX, _FY = FACE_CENTER
 FACE_KEEP = {
     "PlateDia": (_FX - 0.080, _FY + 0.093),
     part.PRINTED_HOLE: (_FX + 0.110, _FY + 0.098),
     "Ring57Pcd": (_FX + 0.115, _FY + 0.050),
     "Ring51Pcd": (_FX + 0.115, _FY + 0.008),
-    # Its near-side leader lands on the circle's right at -12.8 degrees,
-    # below the 51X's and clear of the 3X counterbore callout (round 2,
-    # rule 14).
+    # Near-side leader lands at -12.8 deg, clear of the 51X and 3X callouts.
     "Ring24Pcd": (_FX + 0.110, _FY - 0.025),
     "MountHoleDia": (_FX - 0.095, _FY + 0.030),
-    # Above the plate, right of the Ø3.94's leader and left of the vertical
-    # centreline, so its leader drops steeply onto the bore's upper left:
-    # from the lower left it crossed datum A's leader, which SolidWorks
-    # places on the bore's lower left (round 1, rule 14).
+    # Above the plate so the leader drops onto the bore's upper left, clear of
+    # datum A's leader on the lower left.
     "BoreDia": (_FX - 0.030, _FY + 0.100),
     "MountPcd": (_FX - 0.020, _FY - 0.100),
 }
-# Every diameter about the bore axis takes one arrow on its near rim
-# (set_near_side_diameter): native, the plate, the three index circles, the
-# bolt circle and the bore each drew a diametral line through the centre, a
-# star of crossings with each other and with the bore's and bolt circle's
-# leaders (fan-out round 3 repeat review, rule 14).
+# Use single-arrow near-side leaders on concentric diameters to avoid a star
+# of crossing diametral lines through the bore centre.
 NEAR_SIDE_DIAMETERS = (
     "PlateDia",
     "Ring57Pcd",
@@ -129,12 +121,10 @@ _CENTER_MARK_HANDLES = (0, 1, 2, 3)
 # Each arm runs past the plate's rim (model metres beyond the bore's mark).
 CENTRE_LINE_OVERRUN_MM = 3.0
 
-# Owner ruling RV-02 (machinist_exceptions) accepts this control: the BASIC
-# hole circles and the 132X position frame to datum A.
-# The index holes' position frame: its leader lands on hole 20 of the 57-hole
-# circle (lower right, clear of the circle callouts), at a rim point 45° off
-# the radial so no centre-mark arm sits under the pick; the frame and its
-# count stand below the 24-hole circle's callout, left of the title block.
+# Owner ruling RV-02 (machinist_exceptions) accepts the BASIC hole circles
+# and 132X position frame to datum A. Leader picks hole 20 on the 57-hole
+# circle (45 deg off radial so no centre-mark arm sits under the pick); the
+# frame sits below the 24-hole circle callout, left of the title block.
 _POSITION_HOLE_DEG = 90.0 - 20 * 360.0 / 57
 POSITION_FRAME_XY = (0.222, 0.088)
 

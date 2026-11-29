@@ -144,28 +144,17 @@ CAPTION_XY = (SECTION_CENTER[0], SECTION_BOTTOM - 0.026)
 
 SHAFT_NUMBER = _config.parts("pd-transgear-knob-shaft")["number"]
 BUSH_NUMBER = _config.parts("pd-transgear-knob-bush")["number"]
-# drawing-guidelines.md rule 23: a bonded fit is a fit -- the pilot
-# is made to fit its mate (rule 4, form 2): its size prints REF, the callout
-# says what it is bored to and links note 2, which names the fit and its
-# clearance (inside LOCTITE 641's gap fill; the spec asserts it); the method
-# is the assembly step's.  A made-to-fit seat is no tight band, so the
-# sheet has no necessity register (owner ruling 2026-11-24: no reason is
-# printed on the sheet either).  No
-# process row: the section draws the pilot's flat floor and R.005 MAX limits
-# its corner, so "FLAT BOTTOM END MILL" named a tool, not a requirement
-# (rule 7; machinist review r10, three runs).  Two lines of words, each
-# within the 24 characters that fit between the front face and the isometric.
+# Bonded pilot fit (rule 23) is made to fit MHA-PD-08: size prints REF,
+# callout points to note 2 for clearance (inside LOCTITE 641 gap fill; no
+# necessity register, owner ruling 2026-11-24). Flat floor and R.005 MAX
+# define the corner without naming a tool.
 FIT_NOTE = 2
 BORE_CALLOUT = f"BORE TO {SHAFT_NUMBER}\nSEE NOTE {FIT_NOTE}"
 FIT_NOTE_TEXT = (
     f"{FIT_NOTE}. BONDED FIT ON {SHAFT_NUMBER}: CLEARANCE {BORE_CLEARANCE_TEXT}."
 )
-# The block hangs right of its own vertical dimension line, which drops to
-# the shelf under the block's last row: the line struck the first row's text
-# (machinist review r1-r3, text on lines).
-# A leading space on every row holds the ink off the line
-# (draw_ch_fulcrum_shaft's across-flat block), and a closing no-break-space
-# row drops the shelf a row below the last.
+# Leading spaces keep BoreDia callout text off its vertical dimension line;
+# trailing no-break space drops the shelf below the last text row.
 BORE_CALLOUT_ROWS = "\n".join(f" {row}" for row in BORE_CALLOUT.splitlines()) + "\n\u00a0"
 # The supply sizes refer to NOTE 1 (rule 19); the web drill prints its
 # process where it shows round.
@@ -183,40 +172,18 @@ SECTION_CALLOUTS = {
 }
 FACE_CALLOUTS = {"HoleDia": HOLE_CALLOUT}
 
-# Half the height of the bore's value-and-callout block: 31 mm on the
-# eecbf88 render for the stacked band over four callout rows, 31.7 mm for
-# three and the shelf row (r10); two rows and the shelf row now.
+# Half-height of BoreDia value + two callout rows + shelf spacer row.
 BORE_BLOCK_HALF_HEIGHT = 0.0130
-# The O.D. outermost on the rear-face side, between the face view and the
-# section; the pocket's Ø inside it, its text dropped below the pocket so the
-# two stand apart.  The pilot right of the front face: its block (taller than
-# the 25 mm between the pilot's extension lines) stands below the lower one,
-# clear of the finish above, the corner radii and the caption to its left,
-# its dimension line right of the finish symbol's Ra text.
-# Above the section, the two depths on one row, the length a row higher
-# with its note reference under it.  Neither depth's text fits its span
-# with air to both extension lines, so each stands outside: the pocket
-# depth's ".108" over its function row (18 characters, at most 49.9 mm)
-# left of the rear face, where the length's extension line rising from that
-# face stood 1.39 mm from ".108" alone (r6 audit; 2.0 wanted); the row runs
-# over the O.D.'s upper extension line with 3 mm of air and ends 10 mm right
-# of the cutting line's upper letter; and the pilot depth's ".152 / SEE NOTE 1" (24 mm
-# over 15 mm) right of the front face, where the length's extension line
-# no longer strikes its NOTE row and the pocket depth's arrow no longer
-# runs into its "S" (r5 render).  Below the section, the two floor corners'
-# R.xxx MAX on one row, each over the mate it seats, the caption beneath.
-# Each block's near end stands under its own corner, where the r1 render of
-# 2026-11-23 began the leader (the pocket's corner 11 mm right of the rear
-# face, the pilot's 15 mm left of the front face), so the pocket's block
-# runs left from its corner and the pilot's right from its own, 12 mm
-# apart, the pilot's ending 20 mm left of the pilot Ø's dimension line.
-CORNER_TEXT_ADVANCE = 0.00277  # the callouts' width a character
+# Section layout: CupDia and CboreDia sit left of the rear face; BoreDia sits
+# right of the front face below its lower extension line (clear of the finish
+# symbol and isometric). CboreDepth and PilotDepth sit above the section
+# outside their narrow spans, with CupLength centered above them. Floor corner
+# radii sit below the section on one row, extending outward from each corner.
+CORNER_TEXT_ADVANCE = 0.00277  # callout character width (m)
 POCKET_CORNER_HALF_WIDTH = len(POCKET_CORNER_CALLOUT) * CORNER_TEXT_ADVANCE / 2.0
 PILOT_CORNER_HALF_WIDTH = len(PILOT_CORNER_CALLOUT) * CORNER_TEXT_ADVANCE / 2.0
 CORNER_ROW_Y = SECTION_BOTTOM - 0.013
-DEPTH_TEXT_HALF_WIDTH = 0.012  # "SEE NOTE 1", 23.9 mm on the r5 render
-# The pocket depth's block: its function row at the callouts' 2.77 mm a
-# character (".108" alone was 8.5 mm on the r6 render).
+DEPTH_TEXT_HALF_WIDTH = 0.012  # half-width of "SEE NOTE 1"
 CBORE_DEPTH_TEXT_HALF_WIDTH = len(CBORE_DEPTH_CALLOUT) * 0.00277 / 2.0
 SECTION_KEEP = {
     "CupDia": (REAR_FACE_X - 0.030, SECTION_CENTER[1]),
@@ -226,8 +193,7 @@ SECTION_KEEP = {
     ),
     "PilotDepth": (FRONT_FACE_X + 0.003 + DEPTH_TEXT_HALF_WIDTH, SECTION_TOP + 0.010),
     "CupLength": (SECTION_CENTER[0], SECTION_TOP + 0.026),
-    # 10 mm under the pilot's lower extension line: 4 mm under it the
-    # "BONDED FIT" row ran a hairline under the isometric's lower rim (r11).
+    # 10 mm below the pilot's lower extension line to clear the isometric rim.
     "BoreDia": (
         FRONT_FACE_X + 0.060,
         SECTION_CENTER[1] - HALF_BORE - BORE_BLOCK_HALF_HEIGHT - 0.010,
@@ -238,11 +204,8 @@ SECTION_KEEP = {
 # The web drill's Ø on the face view, up and left of it on a leader.
 FACE_KEEP = {"HoleDia": (FACE_CENTER[0] - 0.040, FACE_CENTER[1] + 0.037)}
 
-# The front face's pick lies on its cut edge, midway between the bore and
-# the O.D. on the upper half.  The symbol stands level with it, outboard
-# past the pilot depth's text, so its leader runs straight in under that
-# text and over the pilot's upper extension line (a leader rising to a
-# symbol over the face crossed the text's place).
+# Front-face finish pick sits midway between bore and OD; symbol sits level
+# and outboard of PilotDepth so the leader stays clear of PilotDepth text.
 _FRONT_PICK = (
     FRONT_FACE_X,
     SECTION_CENTER[1] + (BORE_DIA + OD) / 4.0 * _S / 1000.0,
@@ -258,33 +221,17 @@ NOTES = (
     f"{FIT_NOTE_TEXT}"
 )
 NOTES_XY = (0.020, 0.112)
-# The front face's finish caption names the face's function and its mate
-# (rule 6: a finish only on a face that runs, slides or locates; machinist
-# review: the face's function was stated nowhere).  On the symbol's own row,
-# right of its Ra text (which ends 13.7 mm right of the V): over the symbol
-# it stood on the pilot depth's ".152 / SEE NOTE 1" row and read as words on
-# that dimension (machinist review r10, two runs).  Two rows (rule 7; r11:
-# a third, "REAR FACE", was one too many and read as this part's rear), 32.7
-# mm wide and top-left anchored, end 2 mm short of the isometric's outline
-# and stand over the pilot Ø's upper arrow, which rises 3.5 mm off its
-# extension line.
+# Two-line finish caption (top-left anchored) sits right of the Ra value,
+# clear of PilotDepth above, BoreDia's upper arrow below, and the isometric.
 FRONT_FINISH_CAPTION = f"THRUST FACE\nON {BUSH_NUMBER}"
 FRONT_FINISH_CAPTION_SIZE_M = (0.0327, 0.0096)
 FRONT_FINISH_CAPTION_XY = (FRONT_FINISH[1][0] + 0.016, FRONT_FINISH[1][1] + 0.0105)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (pd_transgear_knob_cup_spec: axis +Y; the front face, the running face
-# on MHA-PD-28, at y = 0; the pilot's floor at y = PILOT_DEPTH; the pocket's
-# floor at y = LENGTH - CBORE_DEPTH; the rear face at y = LENGTH). The O.D.
-# and the length take the title block's .XX row, the pilot prints REF and is
-# bored to the MHA-PD-08 journal at note 2's clearance, bonded, its depth and the pocket's
-# depth the .XXX row, the pocket's Ø the .XX row, the web's #33 the DRILLED
-# HOLES row, each floor corner its R MAX. The length and the pilot depth are
-# supply sizes: MHA-PD-00 faces the front face to the fitted pilot depth
-# (note 1). A counterbore's ``at`` is its floor's centre, so its depth is
-# that floor's distance from the face it opens on. The declarations print
-# nothing.
+# Feature-export declarations in model frame (axis +Y, running front face at
+# y = 0, pilot floor at y = PILOT_DEPTH, pocket floor at y = LENGTH -
+# CBORE_DEPTH, rear face at y = LENGTH). OD/length/pocket-OD use .XX, depths
+# use .XXX, web hole uses DRILLED HOLES, pilot prints REF (bonded to
+# MHA-PD-08 per note 2). Length and pilot depth are supply sizes (note 1).
 DRAWING_NOTES = NOTES
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_knob_cup"

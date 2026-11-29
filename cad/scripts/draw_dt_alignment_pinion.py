@@ -72,14 +72,11 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# Both projected views print at the sheet scale, so neither carries a label
-# (rule 9: a view scale equal to the sheet's restates the title block; an
-# enlarged end view named only in prose read as unlabelled).
+# Both projected views use sheet scale (1:1), so neither carries a view-scale label.
 FRONT_SCALE = (1, 1)
 PROFILE_SCALE = (1, 1)
-# The actual 1:1 trial struck the border and tooth note. At 1:2 the complete
-# pictorial fits the upper-right field. Owner-approved fine model-edge ink
-# across all three views keeps the full-length teeth and brass shading readable.
+# 1:2 pictorial fits the upper-right field clear of the border and tooth note;
+# owner-approved thin model edges keep the full-length teeth and shading readable.
 ISO_SCALE = (1, 2)
 # The side view is the lathe view; the end view projects to its left (third
 # angle).
@@ -93,21 +90,17 @@ _SIDE_SCALE = PROFILE_SCALE[0] / PROFILE_SCALE[1]
 _SIDE_HALF_OD = OUTSIDE_DIA / 2000.0 * _SIDE_SCALE
 _SIDE_LEFT_X = RIGHT_CENTER[0] - FACE_WIDTH / 2000.0 * _SIDE_SCALE
 _SIDE_RIGHT_X = RIGHT_CENTER[0] + FACE_WIDTH / 2000.0 * _SIDE_SCALE
-# The do-not-cut note is flagged to the teeth it governs (rule 7).  The leader
-# tip lands on the tooth-tip outline past the note's right end, so the leader
-# leaves from the end of the text and crosses none of it (machinist review r4
-# of 7b8a6bebe: a tip under the note's left half struck the second line).
+# Flag the do-not-cut note to the teeth; land the leader past the note's right
+# end so it exits from the text end without crossing the second line.
 TOOTH_NOTE_POS = (0.190, 0.200)
 TOOTH_NOTE_ATTACH = (_SIDE_RIGHT_X - 0.005, RIGHT_CENTER[1] + _SIDE_HALF_OD)
 
 FRONT_KEEP = {
     "ArborBoreDia": (0.070, 0.192),
 }
-# Diameters on the side view beside the length (rule 11): the tip diameter's
-# dimension line stands just right of the back face with its text below the
-# part, clear of the face-width baseline under the view.  The tip band prints
-# no mate: the gear data block names the cylinder gears once (rule 4;
-# machinist review r1, farm run 20261124T110807008Z, 3 of 3 runs).
+# Side-view diameters sit beside length: tip diameter sits right of the back
+# face with text below the part, clear of the face-width baseline. The gear
+# data block names the mating cylinder gears once, so the tip band prints no mate.
 RIGHT_KEEP = {
     "FaceWidth": (RIGHT_CENTER[0], 0.122),
     "OutsideDia": (_SIDE_RIGHT_X + 0.015, 0.118),
@@ -291,8 +284,7 @@ def _set_drawing_model_edge_weight(adapter: Any, view: Any) -> float:
 def _assert_drawing_model_edge_weight(
     adapter: Any, view: Any, expected_width: float
 ) -> None:
-    # Reacquire after display regeneration/rebuild rather than retain a root
-    # wrapper from the authoring stage.
+    # Reacquire after display regeneration/rebuild instead of keeping an authoring wrapper.
     bound = _early_bound(view, "IView")
     raw_component = bound.RootDrawingComponent2(False)
     if raw_component is None:

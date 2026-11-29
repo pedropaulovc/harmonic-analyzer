@@ -111,10 +111,8 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # sheet metres per model mm
 # (threaded end -> head) to paper right.
 SIDE_CENTER = (0.150, 0.165)
 SIDE_VIEW_ANGLE = -math.pi / 2.0
-# 26 mm along model Y foreshortens to ~127 mm on the isometric; with the head
-# ellipses it spans ~145 mm, so its centre sits 5 mm under the old 0.190 to
-# keep ~10 mm from the top border (y 0.267) and clear of the title block
-# (top y 0.065).
+# Isometric foreshortens the 26 mm stud to ~145 mm including head ellipses;
+# y=0.185 keeps ~10 mm margin to the top border and clears the title block.
 ISO_CENTER = (0.335, 0.185)
 AXIS_Y = SIDE_CENTER[1]
 
@@ -135,43 +133,17 @@ HEAD_HALF = HEAD_DIA / 2.0 * _S
 EYE_HALF = EYE_DIA / 2.0 * _S
 PLAIN_MID_X = sheet_x(FULL_THREAD_LENGTH + PLAIN_SHANK / 2.0)
 
-# Lengths (rules 10/11), all below the profile except the eye's station, so
-# the profile's half-section dimensions (drawn on the sheet's lower half) send
-# their extension lines down off the part:
-# - row 1: the full thread from the faced threaded end to the thread-limit
-#   edge, and the head from its shoulder to its faced end; 18 mm of clear
-#   paper between the two runs' inner extension lines;
-# - row 2, 18 mm lower so the FULL THREAD callout under row 1's line has
-#   room: the overall, end to end. Its extension lines run collinear with row
-#   1's outer ones, so no extension line crosses a dimension line.
-# Above the head, the eye's station from the head's faced end: one extension
-# line rises from the eye's centre (through its center mark), the other along
-# the faced end. The thread's Ø line (printed as the thread designation)
-# stands below the thread, short of row 1; the head's Ø right of the faced
-# end, between its extension lines.
-# The plain shank's reference Ø, (Ø1.52), stands ABOVE the plain shank on its
-# mid-station: PlainDia hangs on the shoulder corner, so its extension lines
-# run back along the two flank silhouettes from the shoulder to the
-# dimension line, which rises from the flanks to the text. Below the shank
-# the FullThreadLength extension line drops from the split edge to row 1 and
-# would strike its text. 26 mm over the axis puts the text 8 mm above the
-# head's top silhouette (AXIS_Y + 18 mm), left of the head (shoulder at
-# PLAIN_MID_X + 9 mm) and 12 mm under the eye callout's text row; the eye
-# leader leaves that text at EYE_X - 20 mm, 13 mm right of this line.
+# Lengths sit below the profile (row 1: FullThreadLength and HeadHeight; row 2:
+# OverallLength with collinear outer extension lines), except EyeFromHeadEnd
+# above the head. ThreadDia sits below the thread; HeadDia sits right of the
+# head; PlainDia reference sits above the plain shank to clear the
+# FullThreadLength extension line below and the eye callout leader above.
 _ROW_1_Y = AXIS_Y - 0.032
 _ROW_2_Y = AXIS_Y - 0.050
 _ROW_ABOVE_Y = AXIS_Y + 0.035
-# The shoulder root's R.02 (rules 11 and 16). SolidWorks hangs the imported
-# fillet radius on one of the two arcs the turned corner draws (upper or lower
-# flank); which one is the seat's choice, so _dress_shoulder_radius reads the
-# arrow back and lays out for that side.  Each arc is the quarter of its
-# circle facing the corner; the text stands in the opposite quarter, so
-# SolidWorks ends the radial leader on the circle point facing the text and
-# the arc's extension line carries the arc out to it
-# (as the retired gooseneck spring-screw sheet dressed its under-head corner).  The leader
-# leaves the circle 10 degrees off the vertical, away from the head, and its
-# bend stands RADIAL_BEND_GAP right of the text's box and RADIAL_BEND_DROP
-# under its anchor (that sheet's rendered radial leaders).
+# SolidWorks may attach imported ShoulderRadius to either the upper or lower
+# turned corner arc; _dress_shoulder_radius reads back the arrow side and
+# places text in the opposite quadrant with leader 10 deg off vertical.
 RADIAL_BEND_GAP = 0.0016
 RADIAL_BEND_DROP = 0.0028
 _SHOULDER_R_SHEET = SHOULDER_FILLET_R * _S
@@ -200,15 +172,11 @@ SIDE_KEEP = {
     "ThreadDia": (sheet_x(6.0), AXIS_Y - 0.016),
     "PlainDia": (PLAIN_MID_X, AXIS_Y + 0.026),
     "HeadDia": (TOP_X + 0.021, AXIS_Y),
-    # Lower arc: under row 1, clear above the overall length's text; the
-    # leader climbs left of the head-height extension line and right of the
-    # full-thread dimension's line end.
+    # Lower arc: below row 1, above OverallLength, leader clear of extension lines.
     "ShoulderRadius": _shoulder_radius_text_xy("lower", AXIS_Y - 0.041),
 }
-# Upper arc: PlainDia's line (x PLAIN_MID_X, rising from the flanks to its
-# text) would cut that leader, so the two trade sides: the R text stands
-# up-left of the upper corner, 21 mm over the axis, and (Ø.060)'s line drops
-# between the two extension lines to its text in the band under row 1.
+# Upper arc: ShoulderRadius and PlainDia swap sides so PlainDia's dimension
+# line does not cross the radial leader.
 UPPER_ARC_KEEP = {
     "ShoulderRadius": _shoulder_radius_text_xy("upper", AXIS_Y + 0.021),
     "PlainDia": (PLAIN_MID_X, AXIS_Y - 0.045),
@@ -222,16 +190,10 @@ _ARROWS_INSIDE = 0  # swDimArrowsSide_e.swDimArrowsInside
 # The native Hole Wizard Ø variable of the #54 eye's drill callout.
 EYE_CALLOUT_PRECISION = {"hw-diam": 3}
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_pn_pen_adjust_screw: axis +Y through the origin, the faced threaded
-# end at y = 0, the datum end the overall and full thread run from; the head's
-# faced end at y = OVERALL_LENGTH, the end its height and the eye's station run
-# from). The thread blank is one diameter in two faces, ringed by the
-# thread-limit split; it carries the #0-80 UNF thread (die-cut, registry
-# process) and its acceptance is the title block's class 2A major
-# (THREAD_MAJOR_2A). The head, lengths and shoulder radius take the .XX row;
-# the eye the DRILLED HOLES row. The declarations print nothing.
+# Feature-export declarations in model frame (axis +Y, threaded datum end at
+# y = 0, head faced end at y = OVERALL_LENGTH). Thread blank carries #0-80 UNF
+# (die-cut, class 2A major). Head, lengths, and shoulder radius use .XX; cross
+# eye uses DRILLED HOLES.
 # ASME B1.1-2019 table 2A, #0-80 UNF-2A: major .0563-.0595 in.
 THREAD_MAJOR_2A = (0.0563 * 25.4, 0.0595 * 25.4)
 _P = DRAWING_PRECISION_BY_NAME
@@ -396,15 +358,9 @@ requirement(
         "station": _P["EyeFromHeadEnd"],
     },
 )
-# The eye callout stands up and LEFT of the eye, above the bare thread (the
-# old up-and-right place dropped its leader through the station dimension's
-# line, rule 14). SolidWorks hangs the leader off the text end nearer the
-# hole -- the right end, ~59 mm of "#54 DRILL Ø1.40 THRU ALL" (measured on the
-# 20261013T222120 sheet) right of a centred text box -- so that end stands
-# 20 mm left of the eye's center. The leader then runs down-right into the
-# rim on the eye's centre line from the text end: it crosses only the head's
-# top silhouette, left of the station dimension's extension line through the
-# eye's centre, and stays under the station dimension's row.
+# Eye callout sits up and left of the eye above the bare thread so its leader
+# does not cross EyeFromHeadEnd. SolidWorks attaches the leader to the text
+# box's right end (~59 mm wide), placed 20 mm left of the eye center.
 _EYE_CALLOUT_TEXT_WIDTH = 0.059
 EYE_CALLOUT_XY = (EYE_X - 0.020 - _EYE_CALLOUT_TEXT_WIDTH / 2.0, AXIS_Y + 0.038)
 _EYE_LEADER_DX = (EYE_CALLOUT_XY[0] + _EYE_CALLOUT_TEXT_WIDTH / 2.0) - EYE_X
@@ -627,9 +583,8 @@ def build(adapter: Any) -> dict[str, str]:
         eye_callout, EYE_CALLOUT_PRECISION, label="adjuster stud eye"
     )
 
-    # The shaded isometric shows the #0-80 the callout names; imported before
-    # finalize's note cleanup, so its label is counted rather than first
-    # appearing at the native save (draw_pn_pen_hanger).
+    # Import cosmetic thread on the isometric before finalize's note cleanup
+    # so finalize counts its label instead of SolidWorks adding it at save.
     thread_seeds, thread_instances = import_cosmetic_threads(adapter, iso)
     if (thread_seeds, thread_instances) != (1, 1):
         raise RuntimeError(

@@ -77,18 +77,11 @@ MOUNTING_KEEP = {"MountingX0": (0.045, 0.056), "MountingX1": (0.060, 0.046), "Mo
 TAP_KEEP = {"TapFromTip": (0.206, 0.226), "TapFromSide": (0.240, 0.240)}
 OVERALL_REFERENCE_XY = (0.174, 0.185)
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_mg_magnifying_bracket: origin
-# on the 1/4-20 tap axis at the nose centre, the tap along X through the .49
-# neck, the neck rising +Z to the seat at SIDE_PLATE_Z[1], the foot running -X
-# from the neck's +X face to its free end, the part .43 wide in Y about
-# Y = 0). The nose and tap locations run off the nose tip and the -Y side, the
-# foot holes off the free end and the -Y side, as the end and mounting-face
-# views print them. A band is the title block's row for the places the sheet
-# prints (DRAWING_PRECISION) on the printed nominal, the head's ±.002 on its
-# printed .217 (mg_lever_thread_joint's printed deviations), and the drilled
-# holes take the DRILLED HOLES row. The declarations print nothing.
+# Feature-export declarations in model frame (origin on 1/4-20 tap axis at
+# nose center, tap along X through neck, neck rising +Z to seat at
+# SIDE_PLATE_Z[1], foot along -X, width in Y about 0). Nose/tap locate from
+# nose tip and -Y side; foot holes from free end and -Y side. Nose radius
+# carries ±.002; drilled holes use DRILLED HOLES.
 _SELF = "draw_mg_magnifying_bracket"
 _JOINT = "magnifying_bracket_joint_layout"
 _THREAD_JOINT = "mg_lever_thread_joint"
@@ -112,11 +105,9 @@ _TAP_ENTRY = [NECK_HALF_X, 0.0, 0.0]
 # The sheet's .217 ±.002 on the head: the printed .217 with its own band.
 _HEAD_BAND = [round(NOSE_R + deviation, 12) for deviation in NOSE_R_DEVIATIONS]
 _TAP_LOCATION_BAND = [round(NOSE_R + deviation, 12) for deviation in HOLE_LOCATION_DEVIATIONS]
-# The sheet prints no numbered manufacturing note (drawing-guidelines.md rule
-# 7: every requirement is a dimension, its band, a native callout or the words
-# under one -- RETAINS TAP WALL, SCREW GRIP and the two MATES rows), so the
-# feature manifest's notes are empty. Kept here, not in the spec the part
-# build imports, so a notes change re-keys no part.
+# No numbered manufacturing notes on the sheet (all requirements live on
+# dimensions and callouts). Kept here instead of the spec to avoid re-keying
+# the part build when notes change.
 DRAWING_NOTES = ""
 
 
@@ -535,7 +526,7 @@ def _set_hole_process(display: Any, *, mate: str, tapped: bool) -> None:
     if drill_rows != 1 or tap_rows != int(tapped):
         raise RuntimeError("hole process requires one native drill row and its optional tap row")
     # The native drill is CalloutAbove (7), the thread is Prefix (5).
-    # Put mate/shape BELOW the prefix, never above the drill or in a suffix.
+    # Put mate/shape below the prefix, never above the drill or in a suffix.
     revised[5] = "\n".join(text for text in (revised[5], mate) if text)
     if re.findall(r"<hw-[^>]+>", "\n".join(revised.values())) != tokens:
         raise RuntimeError("hole process changed native quantity/size/extent variables")
@@ -651,9 +642,8 @@ def _layout_linear_annotations(
         display.CenterText = False
         if name in offset_names:
             display.OffsetText = True
-    # OffsetText creates a freely movable leader while its dimension and
-    # extension lines stay fixed (IDisplayDimension SDK). Rebuild that mode
-    # change BEFORE measuring the lines that bound the new text lane.
+    # OffsetText creates a freely movable leader while keeping dimension and
+    # extension lines fixed. Rebuild before measuring the settled lane bounds.
     rebuild_drawing(adapter, label="settle bracket linear text modes")
     for name in placed_names:
         display = _early_bound(_early_bound(by_name[name], "IAnnotation").GetSpecificAnnotation(), "IDisplayDimension")
@@ -697,14 +687,12 @@ def _layout_linear_annotations(
             left_foot - 0.004 - (before["MountingY0"].text[2] - before["MountingY0"].text[0]),
             max(max(line.y0, line.y1) for line in before["MountingY0"].leader) + 0.0022,
         ),
-        # R7's associative through-tap leader ran within 2 mm of the radius
-        # reason row. Use that retained leader's measured top, not a PDF nudge.
+        # Keep NoseR callout clear above the retained through-tap leader.
         "NoseR": (
             before["NoseR"].text[0],
             max(max(line.y0, line.y1) for line in before["LeverTapCallout"].leader) + 0.004,
         ),
-        # Its old below-value row crossed the outward arrow flank. Keep the
-        # complete offset text left of its witnesses and above its native ink.
+        # Place offset TapFromTip text left of its witnesses and above its line.
         "TapFromTip": (
             min(line.x0 for line in verticals("TapFromTip")) - 0.004 - (before["TapFromTip"].text[2] - before["TapFromTip"].text[0]),
             max(max(line.y0, line.y1) for line in before["TapFromTip"].leader) + 0.004,
@@ -726,8 +714,8 @@ def _layout_linear_annotations(
         if math.dist(ink.text[:2], target) > 0.00005:
             raise RuntimeError(f"{name}: native text placement did not settle")
     settled = [(item, _dimension_layout_ink(adapter, item, label=f"bracket dimension {index}")) for index, item in enumerate(annotations)]
-    # Emit every final box/line/arrow before the first guard can refuse. R2
-    # stopped at MountingY0 without preserving that dimension's final geometry.
+    # Capture all settled geometry before running clearance guards so failures
+    # still have full layout telemetry.
     capture("placed", [
         (next((name for name, known in by_name.items() if known is annotation), ink.label), annotation, ink)
         for annotation, ink in settled

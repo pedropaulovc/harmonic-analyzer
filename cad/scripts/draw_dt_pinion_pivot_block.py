@@ -111,8 +111,7 @@ SHEET_SCALE = (3.0, 1.0)
 FRONT_CENTER = (0.140, 0.128)
 TOP_CENTER = (0.140, 0.222)
 RIGHT_CENTER = (0.285, 0.128)
-# Lowered from 0.225: machinist review r1 (#1014) found its top vertex on the
-# inner border (rule 13 (stay inside the border)).
+# Keeps the isometric top vertex clear of the inner border (#1014).
 ISO_CENTER = (0.360, 0.212)
 ISO_NOTE_XY = (0.335, 0.167)
 
@@ -134,57 +133,33 @@ FRONT_TOP_Y = _front_y(BLOCK_HEIGHT - BORE_UP)
 PIVOT_SHEET_XY = (_front_x(0.0), _front_y(0.0))
 PIVOT_FINISH_XY = (0.208, FRONT_TOP_Y + 0.01125)
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position.  The front view has ONE datum, the pivot bore (the part origin and
-# the axis the swing rig turns on): every location in it runs from that bore
-# and carries the ASME dimension-origin circle there (PIVOT_ORIGIN_DIMENSIONS).
-# Machinist review r1 (#1014) read the lift bore's 18.50/2.16 as chained off a
-# bore that was itself located from the west end and the bottom (rule 10
-# (dimension from a real feature)); the origin circles say which end each
-# dimension starts from.  The lift bore stays on the pivot bore because that
-# spacing is the functional one: the eccentric collar on the lift rod clears
-# the strap's pivot end cap by 1.83 nominal, and edge baselines would double
-# the spacing's band.  The lift-bore spacing sits above the view, the
-# pivot-to-west-end station and overall width below it; the pivot height and
-# overall height stack on the east side next to the pivot; the lift-bore rise
-# stands outside the west end (rule 14 (keep text off the part): r1 found it
-# between the bores, inside the outline); the leadered diameters land in the
-# clear corners.
+# Per-view survivors of marked-dimension import: parametric name -> sheet xy.
+# Front view uses one datum (pivot bore, part origin) with ASME origin circles
+# (PIVOT_ORIGIN_DIMENSIONS, #1014): keeping lift-bore spacing directly off the
+# pivot bore preserves the 1.83 nominal cap clearance without doubling the band.
+# Lift-bore spacing sits above, west station and width below, pivot/overall
+# heights east, lift-bore rise outside the west end, and diameters in open corners.
 FRONT_KEEP = {
     "BlockWidth": (_front_x(FRONT_BBOX_CX), 0.074),
     "AnchorX": (_front_x(-BLOCK_WEST / 2.0), 0.084),
-    # The position anchors the text stack, and the one-line function callout
-    # above it pushes the dimension line down: at +0.00625 farm r3 drew the
-    # line ~1 mm over the block's top edge (review r3, #1014), so the stack
-    # rises until the line stands ~8 mm clear, like 26.00 below the view.
+    # Raised to compensate for the callout line above the value, keeping the
+    # dimension line ~8 mm above the block top edge (#1014).
     "LiftBoreX": (_front_x(-LIFT_BORE_SPACING / 2.0), FRONT_TOP_Y + 0.0135),
     "BlockHeight": (0.226, 0.123),
     "AnchorZ": (0.212, 0.113),
-    # Outside the west end: the pivot-centre witness runs west through the
-    # lift bore to the dimension line, a conventional extension-line crossing
-    # (rule 14's list of defects is complete and does not include it).  The
-    # value and its SETS PARK GAP line stand below the pivot witness and ~20
-    # mm west of the block (#2106 delta run 084519018Z: centred between the
-    # witnesses, both lines ran across them and into the outline), above the
-    # lift bore's Ra symbol.
+    # Outside the west end (~20 mm west, below the pivot witness and above the
+    # lift bore's Ra symbol) so the text clears the witness lines and outline
+    # (#2106).
     "LiftBoreCz": (
         _front_x(-BLOCK_WEST) - 0.0205,
         _front_y(0.0) - 0.008,
     ),
-    # Every horizontal/vertical witness from the pivot centre crosses its rim
-    # at 0/90/180/270 deg.  The leader runs to the NEAR end of the text's
-    # shoulder (the bottom line's), so the text sits up and right of the bore
-    # and the leader climbs at ~65 deg, clear of the Ra symbol's ~30 deg
-    # sector.  The four-line callout (size, REAM THRU and the shaft's
-    # acceptance) is centred here, so its bottom stays over the Ra symbol and
-    # its left edge right of the top view.
+    # Up-right of the bore so the leader climbs at ~65 deg clear of the 0/90
+    # witnesses and the ~30 deg Ra sector, with the 4-line callout above Ra and
+    # right of the top view.
     "PivotBoreDia": (0.224, 0.205),
-    # Up-left of the lift bore, in the clear band left of the top view and
-    # above the lift-bore rise.  Farm round 1 (f08277cd0ee5) centred the
-    # block at x 0.045: its widest row ran through the inner border (x
-    # ~0.0124) onto zone letter C.  At 0.055 the widest row ("MHA-DT-17
-    # TURNS FREELY", ~58 mm) stays inside the border and left of the .728
-    # extension line (x ~0.1025).
+    # Up-left of the lift bore, keeping the ~58 mm widest row inside the left
+    # border (x ~0.0124) and left of the .728 extension line (x ~0.1025).
     "LiftBoreDia": (0.055, 0.182),
 }
 RIGHT_KEEP = {"Depth": (RIGHT_CENTER[0], FRONT_TOP_Y + 0.00925)}
@@ -215,28 +190,13 @@ PIVOT_ORIGIN_DIMENSIONS = {"AnchorX": 0, "LiftBoreX": 0, "AnchorZ": 1, "LiftBore
 _ORIGIN_ARROWHEAD = 4  # swArrowStyle_e.swORIGIN_ARROWHEAD (no-fill circle)
 _CLOSED_ARROWHEAD = 1  # swArrowStyle_e.swCLOSED_ARROWHEAD
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_pinion_pivot_block; the
-# layout note at dt_pinion_pivot_block_geometry.BLOCK_EAST): the origin is the
-# pivot bore's axis on the back face (the Front sketch plane, z = 0), +X runs
-# from the west end (x = -BLOCK_WEST) to the east end (x = +BLOCK_EAST), +Y up
-# from the bottom (base seat, y = -BORE_UP) to the top (y = BLOCK_TOP_Y), and
-# the block is extruded +Z to the front face (z = BLOCK_DEPTH), the face the
-# front view looks at.  Both bores run along Z (entered here from the
-# front face); the two #8 hold-down holes run along Y (entered from the top
-# face the top view shows), at mid-depth.  A band is the title block's row for
-# the places the sheet prints (DRAWING_PRECISION) on the printed nominal, the
-# DRILLED HOLES row on a drilled diameter, or the reamer's ANALYSIS band on the
-# reamed pivot bore; the hold-down
-# drill takes the DRILLED HOLES row at its callout's .XXX.  The declarations
-# print nothing.
-#
-# The top view's hold-down stations (.69, 1.35 from the west end) and their
-# depth location (.22 from the front face) are sheet edge dimensions
-# (add_edge_dimension), which carry no per-dimension precision: they print at
-# the drawing's document places, the ``decimals`` that build leaves
-# new_project_drawing at its default.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame: origin at pivot bore axis on back face (z = 0), +X west to east,
+# +Y bottom to top, extruded +Z to front face (z = BLOCK_DEPTH). Both bores run
+# along Z from the front face; the two #8 hold-down holes run along Y from the
+# top face at mid-depth. Bands match the printed precision rows, DRILLED HOLES,
+# or the reamer's analysis band. Top-view hold-down edge dimensions carry no
+# per-dimension precision and print at document default places.
 EDGE_DIMENSION_PLACES = (
     inspect.signature(new_project_drawing).parameters["decimals"].default
 )
@@ -350,25 +310,19 @@ requirement(
     },
     precision={"depth": _DEPTH_P},
 )
-# The pivot bore at the .2510 reamer's size, REAM THRU, no band, the MHA-DT-19
-# shaft its gauge (owner ruling 2026-11-24, fit audit question 12, option B);
-# the lift bore drilled F THRU, the MHA-DT-17 rod turning freely in it (fit
-# audit F26).  Each callout carries its acceptance by the mate (or the note it
-# cites) under the size (DIMENSION_CALLOUTS), and Ra 63 (SURFACE_FINISHES:
-# each turns its shaft).  The pivot bore's ``dia`` is the spec's ANALYSIS band
-# (what the reamer is modelled to cut), not a requirement.  The pivot bore is
-# the front view's one datum: 1.02 from the west end ("AnchorX") and .66 up
-# from the bottom ("AnchorZ"); the lift bore stands .728 west of it
-# ("LiftBoreX") and .085 above it ("LiftBoreCz"), at .XXX.
+# Pivot bore: .2510 REAM THRU, no band, MHA-DT-19 shaft as gauge (owner ruling
+# 2026-11-24, fit audit Q12 option B; ``dia`` holds the reamer's analysis band).
+# Lift bore: F DRILL THRU, MHA-DT-17 turning freely (fit audit F26). Both carry
+# Ra 63. Pivot bore is the front-view datum (1.02 from west, .66 from bottom);
+# lift bore sits .728 west and .085 above it (.XXX).
 _CALLOUTS = ((_SELF, "DIMENSION_CALLOUTS"),)
 _FINISH = ("SURFACE_FINISHES", ("_surface_finish", "MACHINED_UM"))
 requirement(
     "pivot_bore",
     kind="hole",
     faces=(surface_finish_by_key(SURFACE_FINISHES, "pivot_bore").face,),
-    # ``dia`` (the reamer's ANALYSIS band) stays a traveler requirement, as
-    # #3492's MHA-PD-18 bore keeps it: prechips' drilled_block adapter refuses
-    # a hole without one. The sheet prints the reamer's size and no band.
+    # Keep ``dia`` (reamer analysis band) in requirements (#3492): prechips'
+    # drilled_block adapter rejects a hole without one. Sheet prints no band.
     requirements=(
         "dia",
         "thru",
@@ -629,8 +583,7 @@ def build(adapter: Any) -> dict[str, str]:
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(3, 1))
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=(3, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(2, 1))
-    # Every hole here is a standard drill or ream fully defined by its
-    # callout, so no view carries hidden lines (drawing-guidelines.md rule 9 (show internal shape in solid lines); Fable review r4).
+    # Standard drilled/reamed holes are fully defined by callouts, so use HLR.
     for view in (front, top, right, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -663,11 +616,8 @@ def build(adapter: Any) -> dict[str, str]:
         if not auto_center_marks(adapter, view, holes=True, size=0.0025):
             raise RuntimeError(f"failed to add ASME center marks to {label} view")
 
-    # Hold-down holes: ordinary coordinates baselined from the WEST end, the
-    # top view's one datum (the pivot bore does not show in this view).
-    # drawing-guidelines.md rule 5 (avoid excessive GD&T): a block carries no
-    # frames, datums or basic boxes.  Both drills sit at exact mid-depth, so
-    # one depth coordinate from the broad face locates the pair.
+    # Hold-down holes baselined from the west end (top-view datum; pivot bore
+    # is not visible here), plus one mid-depth coordinate from the broad face.
     west_end = (_front_x(-BLOCK_WEST), TOP_CENTER[1])
     for x_mm, text_y, label in (
         (-SCREW_HALF_SPACING, 0.248, "west hold-down station"),
@@ -693,8 +643,8 @@ def build(adapter: Any) -> dict[str, str]:
         text_xy=(0.062, 0.212),
         label="hold-down depth location",
     )
-    # The size callout rides the EAST hole, from the clear sheet right of the
-    # top view (render r1: led from the left margin it crossed the block).
+    # Callout on the east hole in clear paper right of the top view so the
+    # leader does not cross the block.
     east_screw_edge = (
         _front_x(SCREW_HALF_SPACING),
         TOP_CENTER[1] + SCREW_R_SHEET,
@@ -707,21 +657,15 @@ def build(adapter: Any) -> dict[str, str]:
         callout_xy=(0.245, 0.250),
         label="hold-down screw hole",
     )
-    # This render-time precision write is the declared exception RV-01 in
-    # cad/config/parts/dt-pinion-pivot-block.yaml (Owner ruling
-    # 2026-11-08 (Pedro), #2144 item 1.2): a part-authored precision does not
-    # reach the callout (run 20261102T230110877Z).
+    # Declared exception RV-01 in cad/config/parts/dt-pinion-pivot-block.yaml
+    # (owner ruling 2026-11-08, Pedro, #2144 item 1.2): part-authored precision
+    # does not propagate to native hole callouts.
     set_hole_callout_precision(
         screw_callout, {"hw-diam": SCREW_HOLE_CALLOUT_PRECISION}, label="hold-down screw hole"
     )
-    # Anchored on the bore rim at ~30 deg: the pivot centre's AnchorZ witness
-    # leaves the rim at 0 deg and LiftBoreX's at 90 deg, and the diameter
-    # leader climbs at ~70 deg, so 30 deg is the clear sector.  Fable review
-    # r4 read the full-size symbol, sitting on the top edge, as the top face's:
-    # at routine size and lifted 11 mm clear of that edge, its leader leaves
-    # the block through the top face (x ~0.193, inside the 0.200 corner, so
-    # it cannot cross BlockHeight's extension line) and the symbol stays
-    # under the PivotBoreDia callout.
+    # Bore Ra anchored at ~30 deg (clear of 0/90 witnesses and ~70 deg Ø
+    # leader), lifted 11 mm above the top edge so it reads as the bore finish
+    # rather than the top face and stays below PivotBoreDia.
     pivot_right_edge = (
         _front_x(0.0) + PIVOT_BORE_R_SHEET * 0.866,
         _front_y(0.0) + PIVOT_BORE_R_SHEET * 0.5,
@@ -735,14 +679,9 @@ def build(adapter: Any) -> dict[str, str]:
         label="pivot bore finish",
         char_height=0.0025,
     )
-    # The lift bore runs MHA-DT-17 (drawing-guidelines.md rule 6 (roughness
-    # symbols only where a surface runs, slides or locates)).  Its DRILL
-    # callout leaves the rim upper-left, its centre lines leave at 180 and
-    # 270 deg, and the lift-bore rise's pivot-centre witness cuts the rim at
-    # ~223 and ~317 deg, so the leader lands at 250 deg, under that witness
-    # and left of the 270 deg centre line; the symbol sits in the empty band
-    # left of the block, under the lift-bore rise and above the length
-    # dimensions.
+    # Lift-bore Ra (running surface for MHA-DT-17) anchored at 250 deg, clear
+    # of the 180/270 centrelines and the pivot-centre witness (~223 deg); symbol
+    # sits left of the block between the lift-bore rise and length rows.
     lift_lower_edge = (
         _front_x(-LIFT_BORE_SPACING) - LIFT_BORE_R_SHEET * 0.342,
         _front_y(LIFT_BORE_RISE) - LIFT_BORE_R_SHEET * 0.940,

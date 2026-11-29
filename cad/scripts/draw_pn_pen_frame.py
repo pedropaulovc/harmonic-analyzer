@@ -105,20 +105,14 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = SHEET_SCALE[0] / SHEET_SCALE[1]  # sheet-mm per model-mm
 
-# Sheet layout (meters).  Third angle: the bottom view projects straight
-# below the front view (model X shared); the isometric rides to the right.
-# Both orthographic views are bbox-centred: the front on the 25 x 40 ring face
-# (x 0.090..0.140, y 0.145..0.225), the bottom on the 25 x 8 underside
-# (x 0.090..0.140, y 0.097..0.113), whose centre IS the tapped hole's axis.
+# Sheet layout (meters), third angle: bottom view projects below front (shared
+# model X), isometric to the right. Views center on their bounding boxes: front
+# on the 25 x 40 ring face, bottom on the 25 x 8 underside (centered on the tap axis).
 FRONT_CENTER = (0.115, 0.185)
 BOTTOM_CENTER = (0.115, 0.105)
-# The pictorial runs 2:1 like the sheet: at 1:1 the 2.26 tap mouth and the
-# window fillets read as polygons and banded shading (machinist review r1).
-# A true isometric of the 25 x 40 x 8 ring spans (25 + 8) cos 45 = 23.5 wide
-# and 40 x 0.816 + (25 + 8) x 0.408 = 46.4 tall, so at 2:1 about 47 x 93 mm:
-# centred at (0.320, 0.180) it fills x 0.297..0.343, y 0.134..0.226, clear of
-# the front view's 40.0 dimension (x 0.173), its note (ends ~x 0.23), the top
-# border (0.267) and the title block (top 0.065).
+# Keep pictorial at 2:1 (matching sheet scale) so the 2.26 mm tap mouth and
+# window fillets render smoothly; centered at (0.320, 0.180) it stays clear of
+# front dimensions, notes, top border, and title block.
 ISO_SCALE = (2, 1)
 ISO_CENTER = (0.320, 0.180)
 ISO_HALF_EXTENT = (
@@ -154,23 +148,12 @@ BOTTOM_RIGHT_X, BOTTOM_HIGH_Y = _bottom_xy(OUTER_WIDTH, FRAME_DEPTH)
 HOLE_CENTER_MM = (OUTER_WIDTH / 2.0, 0.0, FRAME_DEPTH / 2.0)
 HOLE_SHEET_XY = _bottom_xy(HOLE_CENTER_MM[0], HOLE_CENTER_MM[2])
 HOLE_R_SHEET = blind_cut_dia_mm(SET_SCREW_TAP_SPEC) * VIEW_SCALE / 2000.0
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# text position.  Front view (ring x 0.090..0.140, y 0.145..0.225; window
-# x 0.096..0.134, y 0.157..0.213):
-# - The 28.0 width rides above, alone: no other dimension leaves the top.
-# - The window corner's two location dims and its two sizes all leave from
-#   the window's left and bottom edges (build_pn_pen_frame's chain order), so
-#   they stack left and below, each smaller one nearer the ring: the 28.0
-#   window height 10 mm left (its text 4.5 mm off the left face), the 6.00
-#   bottom wall 24 mm left with its text between its own extension lines; the
-#   20.00 window width 8 mm below, the 4.00 left wall 17 mm below with its
-#   text outboard left as before.  Each pair shares the extension line from
-#   the window's bottom-left corner, so neither crosses the other's
-#   dimension line.
-# - The 1.58 height stands 30 mm right of the ring.
-# - The window corners' 4X R.065 rides up-right of the ring, clear of the
-#   1.00 above and the 1.58's line, its leader to the top-right corner (the
-#   fillet's first edge, build_pn_pen_frame).
+# Front-view marked dimensions (parametric name -> sheet text position):
+# - OuterSpanX above the ring; OuterHeightDim 30 mm right of the ring.
+# - Window sizes and corner stations chain from the window's bottom-left corner
+#   (sharing its extension lines): height/bottom wall stack left, width/left wall
+#   stack below, smaller dimension nearer the ring.
+# - 4X R.065 sits upper-right with its leader on the top-right window fillet.
 FRONT_KEEP = {
     "OuterSpanX": (FRONT_CENTER[0], FRONT_TOP_Y + 0.014),
     "OuterHeightDim": (FRONT_RIGHT_X + 0.030, FRONT_CENTER[1]),
@@ -180,19 +163,15 @@ FRONT_KEEP = {
     "LeftWall": (FRONT_LEFT_X - 0.012, FRONT_BOTTOM_Y - 0.017),
     "WindowCornerR": (FRONT_RIGHT_X + 0.045, FRONT_TOP_Y + 0.020),
 }
-# Bottom view: the hole's X coordinate below, its Z coordinate left, the depth
-# right; the hole callout stands above-right, between the bottom view and the
-# front view's height dimension.
+# Bottom view: ScrewX below, ScrewZ left, Depth right; hole callout sits
+# above-right between the bottom view and front height dimension.
 BOTTOM_KEEP = {
     "ScrewX": (_bottom_xy(OUTER_WIDTH / 4.0, 0.0)[0], BOTTOM_LOW_Y - 0.010),
     "ScrewZ": (BOTTOM_LEFT_X - 0.010, _bottom_xy(0.0, FRAME_DEPTH / 4.0)[1]),
     "Depth": (BOTTOM_RIGHT_X + 0.016, BOTTOM_CENTER[1]),
 }
-# The .16's 8 mm run cannot hold its two rows (.16 over WALL .074 MIN, ~36 mm
-# wide): centred on its line the wall row would cross both extension lines.
-# Native OffsetText parks the text on a leader left of where the extension
-# lines end (line x - 0.001), its right edge ~5 mm clear of them; the anchor
-# is the value row's bottom centre.
+# ScrewZ's two-row text (.16 / WALL .074 MIN, ~36 mm wide) exceeds its 8 mm span;
+# OffsetText places it on a leader left of the extension lines (~5 mm clear).
 SCREW_Z_TEXT_XY = (BOTTOM_LEFT_X - 0.034, BOTTOM_KEEP["ScrewZ"][1])
 _TEXT_SETTLE_M = 0.0005
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
@@ -203,14 +182,11 @@ TAP_DRILL_PLACES = 3
 _TAP_DRILL_VARIABLES = ("hw-tapdrldia", "hw-thrutapdrldia")
 _CALLOUT_DEFINITION_PARTS = (5, 6, 7, 8)  # swDimensionTextParts_e definitions
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (pn_pen_frame_spec: the ring in XY,
-# origin the bottom-left outer corner of the sketch face, width +X, height +Y,
-# depth +Z; the window centred in X). Every size and station prints .XX
-# (DRAWING_PRECISION_BY_NAME), the tap drill the DRILLED HOLES row at
-# TAP_DRILL_PLACES; the window's corners print 4X R.065 at .XXX (owner
-# ruling 2026-11-23, tool audit Q9). The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (ring in XY, origin at bottom-left outer corner of sketch face,
+# width +X, height +Y, depth +Z, window centered in X). Sizes/stations print .XX,
+# tap drill uses DRILLED HOLES at TAP_DRILL_PLACES, and window corners print
+# 4X R.065 at .XXX (owner ruling 2026-11-23, tool audit Q9).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pn_pen_frame"
 _FRAME = "__frame__"
@@ -488,15 +464,12 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Set explicit per-view scales so SolidWorks cannot auto-scale and shift picks.
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(2, 1))
     bottom = place_view(adapter, str(SOURCE), "*Bottom", *BOTTOM_CENTER, scale=(2, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # The tapped hole is fully defined by its callout (drawing-guidelines.md
-    # rule 9): no view needs hidden lines.  finalize_drawing turns the
-    # pictorial into precise Shaded With Edges (rule 8); at 2:1 its tap mouth
-    # and window fillets read round rather than faceted.
+    # Tapped hole is fully defined by its callout, so no view needs hidden lines.
+    # finalize_drawing shades the 2:1 isometric with edges at high quality.
     for view in (front, bottom, iso):
         set_hidden_lines_removed(adapter, view)
 
@@ -521,10 +494,8 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     _offset_screw_z_text(adapter, annotations)
 
-    # The template may centre-mark the tap as the view is placed: every round's
-    # layout audit found two identical marks on it (duplicate-annotation, as
-    # draw_pn_pen_rod, fleet issue #913).  Mark only a bare view, then prove
-    # the tap carries exactly one.
+    # The template may auto-centermark the tap on view placement, producing
+    # duplicate marks (#913). Only add a center mark if none exists, then verify count.
     if _center_mark_count(bottom) == 0 and not auto_center_marks(
         adapter, bottom, holes=True, size=0.0025
     ):
@@ -546,9 +517,8 @@ def build(adapter: Any) -> dict[str, str]:
         callout_xy=HOLE_CALLOUT_XY,
         label="thumb-screw tapped hole",
     )
-    # Size first (drawing-guidelines.md rule 26): no process prefix, and the
-    # title block's THREADS row owns the 2B class (rule 2), so the callout
-    # reads 4-40 UNC THRU.
+    # Keep size first with no process prefix; the title block THREADS row owns
+    # the 2B class, so the callout reads 4-40 UNC THRU.
     omit_title_block_thread_class(tap_callout, label="thumb-screw tapped hole")
     native = _early_bound(tap_callout, "IDisplayDimension")
     drill_variable = _tap_drill_variable(
@@ -566,10 +536,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Pen Frame Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
-        # SolidWorks pins its own "#4-40 Tapped Hole" note to the bottom view
-        # once the tap carries a hole callout; the callout already states the
-        # thread, and the note sat under it with the callout's leader through
-        # it (farm c0b95549c: merged-blocks + leader-through-text).
+        # SolidWorks auto-adds a "#4-40 Tapped Hole" note to the bottom view once
+        # the hole callout is inserted; remove that duplicate note.
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=1,
     )

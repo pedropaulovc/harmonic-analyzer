@@ -100,11 +100,8 @@ ISO_CENTER = (0.270, 0.185)
 FRONT_KEEP = {
     CUT_LENGTH_DIMENSION: (FRONT_AXIS_MID[0], FRONT_AXIS_MID[1] - 0.024),
 }
-# Rule 7: the acceptance does not fit between the extension lines in two
-# word lines (round 1: the lines struck the text, rule 14), so it is a
-# numbered note the callout links to. The note gives the cut end's
-# acceptance against its mate, at the spec band's own places, and the
-# engagement minimum as a plain fact (rule 20, the spec's floored worst case).
+# Acceptance text does not fit between the extension lines, so the callout
+# points to note 1 (acceptance band against mate and floored minimum engagement).
 CUT_LENGTH_NOTE_NUMBER = 1
 CUT_LENGTH_CALLOUT = f"SEE NOTE {CUT_LENGTH_NOTE_NUMBER}"
 DIMENSION_CALLOUTS = {CUT_LENGTH_DIMENSION: CUT_LENGTH_CALLOUT}

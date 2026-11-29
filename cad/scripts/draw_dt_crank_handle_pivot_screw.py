@@ -177,39 +177,26 @@ RELIEF_MID_X = (SEAT_X + RELIEF_END_X) / 2.0
 # The relief floor runs from the foot of the 45-degree lead to the flank.
 RELIEF_FLOOR_MID_X = (_sheet_x(SEAT_STATION + RELIEF_LEAD) + RELIEF_END_X) / 2.0
 
-# Rows below the profile, 15 mm apart (text sits ~3 mm above its requested
-# point and the dimension line ~5 mm below it).  Row 0 carries the thread
-# length from the tip on the left and the head length from the under-head face
-# on the right; row 1 the fitted shoulder length from the seat face; row 2 the
-# reference overall.  Row 0 stands 34 mm below the axis so the relief Ø and
-# the thread callout can print between it and the profile.  No extension line
-# crosses a dimension line.
+# Dimension rows below the profile (15 mm pitch): row 0 holds ThreadLength (left)
+# and HeadLength (right), row 1 ShoulderLength, row 2 OverallLength. Row 0 sits
+# 34 mm below axis to leave room for ReliefDia and the thread callout above it.
 _ROW_Y = (SIDE_CENTER[1] - 0.034, SIDE_CENTER[1] - 0.049, SIDE_CENTER[1] - 0.064)
 SIDE_KEEP = {
     "ThreadLength": ((TIP_X + SEAT_X) / 2.0, _ROW_Y[0]),
-    # Right of the head face, outside its extension lines, so its callout
-    # stands clear of them and of the under-head and overall extension lines
-    # (farm r8 of f5256bf3d: at + 0.020 the 43-mm block's left end crossed
-    # the head face's extension line).
+    # Right of head face outside its extension lines so the 43-mm block clears
+    # the head-face, under-head, and overall extension lines.
     "HeadLength": (HEAD_FACE_X + 0.026, _ROW_Y[0]),
     # The fitted shoulder, seat face to under-head, its fit-up as its callout:
     # two 46-character rows (117 mm) between its 158-mm extension lines.
     "ShoulderLength": ((SEAT_X + UNDERHEAD_X) / 2.0, _ROW_Y[1]),
     "OverallLength": ((TIP_X + HEAD_FACE_X) / 2.0, _ROW_Y[2]),
-    # Diameters on the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe)).  The shoulder's dimension line
-    # crosses the shoulder right of the relief Ø's callout below it; the
-    # head's stands clear of the head face, left of the end view.  Fan-out
-    # r1 (57234c1d71): at + 0.075 the 59-mm RUNNING FIT callout ended 3.6 mm
-    # under the Ra 63 leader, so the line stands 3 mm right of the relief
-    # callout's 46-mm block and the callout wraps at its 21-character row.
+    # Diameters on the side view: ShoulderDia sits right of ReliefDia's 46-mm
+    # callout block and clear of the Ra 63 leader; HeadDia clears the head face.
     "ShoulderDia": (SEAT_X + 0.062, SIDE_CENTER[1] + 0.030),
-    # Above the head, so the callout under the value stands clear of its
-    # extension lines and of the slot depth's text left of it.
+    # Above the head so its callout clears extension lines and SlotDepth text.
     "HeadDia": (HEAD_FACE_X + 0.014, SIDE_CENTER[1] + 0.032),
-    # The thread-relief groove against the seat face.  Its width from the seat
-    # face reads above it alone; its Ø reads below it, the dimension line
-    # standing on the floor so nothing crosses.  The 45-degree lead's own
-    # dimension reads in detail A (DETAIL_KEEP).
+    # Thread-relief groove against the seat face: ReliefWidth above, ReliefDia
+    # below on the groove floor; the 45-degree lead is dimensioned in Detail A.
     "ReliefWidth": (RELIEF_MID_X, SIDE_CENTER[1] + 0.022),
     "ReliefDia": (RELIEF_FLOOR_MID_X, SIDE_CENTER[1] - 0.016),
     # The tip chamfer's axial leg reads below-left of the tip, clear of the
@@ -218,18 +205,11 @@ SIDE_KEEP = {
     # The slot shows as a notch in the head face; its depth reads above it.
     "SlotDepth": (HEAD_FACE_X - 0.0015, SIDE_CENTER[1] + 0.026),
 }
-# The relief Ø's dimension line stands on the floor (SIDE_KEEP); its text
-# goes on an OffsetText leader so the seat-face extension line (the thread
-# length's right side) cannot run through the callout.  With OffsetText the
-# anchor is the CENTRE of the Ø line's bottom edge and the callout is centred
-# under it (a dimension exposes no GetExtent), measured on farm run 69a2f961's
-# render: the underline, where the leader lands, sits 5.6 mm below the anchor.
-# Farm r8 of f5256bf3d rendered the inch callout at 2.5 mm a character, so
-# its 18-character rows span 46 mm.  The text's left edge stands 12 mm right
-# of the seat face (3.5 mm before the thread callout moved below the thread)
-# and 28 mm below the axis, so the leader, dropping to the Ø line under the
-# seat-face corner rather than through the shoulder, stays 5 mm clear of the
-# thread callout's right end.  The shoulder Ø's arrow is right of it.
+# ReliefDia text moves onto an OffsetText leader so the seat-face extension line
+# does not cross it. Under OffsetText, the anchor is the center of the Ø line's
+# bottom edge (underline ~5.6 mm below). Placing the 46-mm block 12 mm right of
+# the seat face and 28 mm below axis keeps the leader clear of the thread callout
+# (left) and ShoulderDia arrow (right).
 RELIEF_DIA_TEXT_WIDTH = 0.046
 RELIEF_DIA_TEXT_UNDERLINE_DROP = 0.0056
 RELIEF_DIA_TEXT_CLEARANCE = 0.012
@@ -237,28 +217,17 @@ RELIEF_DIA_TEXT_XY = (
     SEAT_X + RELIEF_DIA_TEXT_CLEARANCE + RELIEF_DIA_TEXT_WIDTH / 2.0,
     SIDE_CENTER[1] - 0.028,
 )
-# The 3-mm slot is narrower than the text, so the value stands above its
-# extension lines rather than between them.
+# The 3-mm slot is narrower than the text, so SlotWidth sits above its extension lines.
 END_KEEP = {
     "SlotWidth": (END_CENTER[0] + 0.022, END_CENTER[1] + 0.010),
 }
-# The thread callout lands on the full thread's lower silhouette just in from
-# the tip chamfer, from below: above the thread, its leader ran through where
-# the relief lead's note stood (#290 review of b28d38a16).  Its
-# 9-character text (23.5 mm on farm r10 of 4e4991e0a) stands 15 mm below the
-# axis between the chamfer's extension line and the seat face's, which it
-# crossed when it started 5.6 mm in from the thread start (r10).
+# Thread callout lands on the full thread's lower silhouette just inside the tip
+# chamfer, placed 15 mm below axis between the chamfer and seat-face extension lines.
 THREAD_PICK = (THREAD_START_X + 0.0015, THREAD_BOTTOM_Y)
 THREAD_NOTE_XY = (THREAD_START_X + 0.0021, SIDE_CENTER[1] - 0.015)
-# DETAIL A (#2172): the 45-degree relief lead is 0.9 mm of sheet at 3:1, and
-# the groove already carries the relief width above it and the Ø below it
-# (the #2102 review found it too crowded for a third dimension), so a 10:1
-# native detail carries the lead's model dimension and its words,
-# as MHA-DT-08's detail B carries its tenon-root relief.  A detail imports
-# only a dimension whose references it shows, so the fence takes in both ends
-# of the lead and the seat-face corner.  It stays above the axis (no ink of
-# the turning axis or the station reference line along it), and on the side
-# view its 2.7-mm circle stays right of the relief Ø's dimension line.
+# DETAIL A (#2172): 10:1 detail for the 45-degree relief lead (only 0.9 mm at 3:1
+# in a crowded groove). The fence captures both lead ends and the seat-face corner
+# while staying above the axis and right of ReliefDia's dimension line.
 DETAIL_LETTER = "A"
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
@@ -291,9 +260,7 @@ DETAIL_CENTER = (0.105, 0.050)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 # The label hangs from its top centre 5 mm under the circle.
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.005)
-# The circle's letter on the side view stands up-left of the fence, where the
-# lead's note stood: 3 mm over the thread, left of the relief width's left
-# extension line and under its dimension line.
+# Detail A letter sits upper-left of the fence, clear of ReliefWidth extension lines.
 DETAIL_LETTER_XY = (RELIEF_END_X - 0.005, SIDE_CENTER[1] + 0.0095)
 
 
@@ -305,13 +272,9 @@ def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
     )
 
 
-# The lead's horizontal dimension prints its value, then its three callout
-# rows, with the dimension line under the last row (the tip chamfer's block
-# on farm run 20261104T070839859Z: value 5.1 mm over its keep, the first row
-# on it, rows 5.5 mm apart, the line 2.5 mm under the last).  The block stands
-# up-left of the circle: its line 4 mm over the circle's top, its 16-character
-# rows (41 mm at 2.55 mm a character) ending 4 mm left of the lead foot's
-# extension line, so the line runs to the arrows over open sheet.
+# ReliefLead prints value over 3 callout rows with the dimension line below the
+# last row; placing the ~41 mm block upper-left keeps its line 4 mm above the
+# detail circle and clear of the lead-foot extension line.
 RELIEF_LEAD_TEXT_WIDTH = 0.041
 RELIEF_LEAD_LINE_DROP = 0.0135
 DETAIL_KEEP = {
@@ -320,11 +283,9 @@ DETAIL_KEEP = {
         DETAIL_CENTER[1] + DETAIL_CROP_RADIUS + 0.004 + RELIEF_LEAD_LINE_DROP,
     ),
 }
-# DETAIL B (#1757, #3743): the head seat on MHA-DT-35.  The under-head radius
-# (.004 MAX) and the head's break (.021 at .XXX) print in a 20:1 native detail
-# of the flat under-head face.  The fence centres on the diagonal between the
-# round's shoulder tangent and the break's OD corner so it takes in all four
-# corner points with margin and stays above the axis.
+# DETAIL B (#1757, #3743): 20:1 detail of the flat under-head seat on MHA-DT-35
+# carrying UnderHeadRadius (.004 MAX) and HeadChamfer (.021 at .XXX). Fence
+# centers on the diagonal between shoulder tangent and OD corner, above axis.
 DETAIL_B_LETTER = "B"
 DETAIL_B_SCALE = (20, 1)
 _DBS = DETAIL_B_SCALE[0] / DETAIL_B_SCALE[1] / 1000.0
@@ -358,8 +319,7 @@ DETAIL_B_LABEL_XY = (
     DETAIL_B_CENTER[0],
     DETAIL_B_CENTER[1] - DETAIL_B_CROP_RADIUS - 0.004,
 )
-# The circle's letter on the side view stands up-left of the under-head
-# corner, left of the head and right of the finish symbol's leader.
+# Detail B letter sits upper-left of the under-head corner, right of finish leader.
 DETAIL_B_LETTER_XY = (UNDERHEAD_X - 0.006, SIDE_CENTER[1] + 0.016)
 
 
@@ -371,13 +331,9 @@ def _detail_b_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
     )
 
 
-# The break's horizontal leg prints its .021 nominal, then its three callout
-# rows, with the dimension line under the last row: the line sits just above
-# the circle's top (6 mm over _BREAK_ON_OD) and the block stands right of both
-# extension lines so the line runs to the arrows over open sheet and tops out
-# clear below OverallLength's row.  The radius's block stands up-left of the
-# circle, on the round's centre side, where its leader reaches the arc through
-# air above the shoulder (its arc extension drawn).
+# HeadChamfer sits right of its extension lines just above the detail circle so
+# it clears OverallLength above; UnderHeadRadius sits upper-left on the arc center
+# side with its leader reaching the arc over open space.
 HEAD_CHAMFER_TEXT_WIDTH = 0.041
 DETAIL_B_KEEP = {
     "HeadChamfer": (
@@ -386,26 +342,17 @@ DETAIL_B_KEEP = {
     ),
     "UnderHeadRadius": (0.135, 0.077),
 }
-# The running shoulder's upper flank, right of the Ø dimension line and its
-# callout block (farm r1 of eb22a22f1: at x - 0.050 the leader ran through
-# the block's right end).
+# Running shoulder upper flank, right of ShoulderDia's dimension line and callout.
 FINISH_PICK = (UNDERHEAD_X - 0.040, SHOULDER_TOP_Y)
 FINISH_SYMBOL = (UNDERHEAD_X - 0.030, SIDE_CENTER[1] + 0.030)
 # A point on the shoulder face, clear of the Ø dimension line.
 CENTERLINE_PICK = (UNDERHEAD_X - 0.025, SIDE_CENTER[1] + 0.003)
-# The seat edge's break note lands on the shoulder's silhouette 2.5 mm right
-# of its seat-face corner (6 mm read as the shank, not the corner: #290 review
-# of d72bdd039), from up and right, above the relief width and the shoulder
-# Ø's callout blocks: landing on the seat face itself, its leader crossed the
-# relief width's dimension line (farm r8 of f5256bf3d).  The note stands 24 mm
-# right of the seat face so the leader passes right of that dimension line's
-# outside arrow, which ends 6.4 mm right of the seat face (farm r13: from
-# 20 mm and 2 mm the leader crossed it).
+# Seat-edge break note lands on the shoulder silhouette 2.5 mm right of the seat
+# corner; anchoring 24 mm right of the seat face routes the leader past
+# ReliefWidth's outside arrow and above the relief/shoulder callout blocks.
 SEAT_EDGE_PICK = (SEAT_X + 0.0025, SHOULDER_TOP_Y)
 SEAT_EDGE_NOTE_XY = (SEAT_X + 0.024, SIDE_CENTER[1] + 0.060)
-# The relief Ø's arrows stand inside the groove: outside, the upper arrow's
-# stub stood above the floor, where the old lead note's leader passed (#290
-# review of f166646c4), beside detail A's fence.
+# Keep ReliefDia arrows inside the groove so the upper arrow clears Detail A's fence.
 _ARROWS_INSIDE = 0  # swDimArrowsSide_e.swDimArrowsInside
 ISO_NOTE_XY = (0.352, 0.200)
 # Numbered note 1's upper-left corner: right of the head length's callout
@@ -416,16 +363,11 @@ NOTES_XY = (0.315, 0.145)
 # The sheet's numbered notes, as printed (export_features reads them).
 DRAWING_NOTES = SHOULDER_LENGTH_NOTE
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (build_dt_crank_handle_pivot_screw:
-# one revolve about model +Z, the slotted head face at Z = 0, the tip at
-# Z = OVERALL_LENGTH; the driver slot runs along X, its width across Y, cut
-# SLOT_DEPTH into the head from Z = 0).  Axial locations read from the tip
-# (the spec's DRAWING_DIMENSIONS note).  The 45-degree tip chamfer, relief
-# lead and head break and the under-head round are sizes of the features
-# they finish, so they ride on those features' declarations.  The
-# declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (revolve about +Z, slotted head face at Z = 0, tip at OVERALL_LENGTH;
+# driver slot runs along X, width across Y, depth from Z = 0). Axial stations read
+# from the tip; tip chamfer, relief lead, head break, and under-head round belong
+# to their parent feature declarations.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_crank_handle_pivot_screw"
 _SEAT = "dt_crank_handle_head_seat_spec"
@@ -811,9 +753,8 @@ def _side_detail(adapter: Any, side: Any, spec: SideDetail) -> Any:
         )
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
-    # Straight to the database: an inferred circle snaps onto nearby edges
-    # (draw_dt_pinion_lever r2), and each fence sits on a corner of the
-    # profile, so the fence is read back before use.
+    # Use AddToDB so the detail circle does not snap to nearby profile edges;
+    # read back the fence coordinates to verify placement.
     manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
     manager.AddToDB = True
@@ -953,12 +894,10 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (side, end, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Both details first (draw_dt_crank_handle, after draw_ch_amplitude_bar
-    # r743-6): a dimension already on the sheet is never imported again while
-    # a deleted one is, and a native detail imported nothing after its
-    # parent's import and deletions.  Each detail keeps its own and deletes
-    # whatever else its fence shows; the side view's import then takes those
-    # back and skips the ones the details hold.
+    # Import both details before the side view: SolidWorks skips dimensions already
+    # on the sheet, and a detail imports nothing after its parent has already
+    # imported and deleted those dims. Each detail keeps its own dim and deletes
+    # the rest so the side view reclaims everything else.
     detail, seat_detail = (_side_detail(adapter, side, spec) for spec in DETAILS)
     set_hidden_lines_removed(adapter, detail)
     set_hidden_lines_removed(adapter, seat_detail)

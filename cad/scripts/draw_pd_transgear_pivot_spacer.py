@@ -117,8 +117,7 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1] / 1000.0  # model mm -> sheet m
 # The *Top view turned -90 degrees: model +Z runs to paper-left.
 PROFILE_ANGLE = -math.pi / 2.0
 PROFILE_CENTER = (0.200, 0.165)
-# Third angle: the end view seen from the +Z end sits LEFT of the profile, on
-# its axis.
+# Third angle: end view from +Z sits left of the profile on its axis.
 END_CENTER = (0.090, PROFILE_CENTER[1])
 ISO_CENTER = (0.340, 0.185)
 
@@ -127,10 +126,8 @@ _PROFILE_REAR_X = PROFILE_CENTER[0] - LENGTH * _S / 2.0  # z LENGTH, left end
 _PROFILE_TOP = PROFILE_CENTER[1] + OD * _S / 2.0
 _PROFILE_BOTTOM = PROFILE_CENTER[1] - OD * _S / 2.0
 
-# The bore stays on the end view, where it is a circle: a drilled through
-# hole, fully defined by its callout (drawing-guidelines.md rule 12 (hole and slot callouts say what to do)), it needs no section, and the
-# profile is hidden-lines-removed (a dimension never lands on a hidden line).
-# The O.D. arrives there too and is moved onto the profile below.
+# Bore stays on the end view where it appears as a solid circle; the profile
+# is hidden-lines-removed, and RingOd moves onto the profile below.
 END_KEEP = {
     "BoreDia": (0.050, 0.222),
     "RingOd": (0.045, 0.120),  # donor: moved onto the profile
@@ -147,14 +144,13 @@ DIMENSION_CALLOUTS = {
 PROFILE_KEEP = {
     "RingLength": (PROFILE_CENTER[0], _PROFILE_BOTTOM - 0.022),
 }
-# The length's text stands offset right of the front face's extension
-# line, level with the dimension line and under the O.D.'s lower extension
-# line (clarity, review 2026-10-23: text struck by both extension lines).
+# Length text sits offset right of the front-face extension line, level with
+# the dimension line and under the O.D.'s lower extension line.
 LENGTH_TEXT_XY = (_PROFILE_FRONT_X + 0.032, PROFILE_KEEP["RingLength"][1])
 OD_ON_PROFILE = (_PROFILE_FRONT_X + 0.040, PROFILE_CENTER[1])
 
-# The rear face's pick lies on its edge line between the bore and O.D. radii;
-# its symbol stands above-left, clear of every dimension.
+# Rear-face pick on the edge between bore and O.D. radii; symbol sits
+# above-left, clear of dimensions.
 _FACE_PICK_UP = PROFILE_CENTER[1] + (BORE_DIA + OD) / 4.0 * _S
 FACE_FINISHES = {
     "rear_face": (
@@ -163,11 +159,8 @@ FACE_FINISHES = {
     ),
 }
 ISO_NOTE_XY = (0.315, 0.140)
-# Datum A's tag stands outside the O.D. on the end view's lower-left ray,
-# its leader crossing the annulus to the bore circle.  SolidWorks' native
-# drop landed it on the Ø11.0 outline (farm run 20261027T131303762Z-7567dd7c,
-# layout audit text-on-line), so the tag is placed: its centre this far off
-# the end view's centre.
+# Datum A tag placed explicitly outside the O.D. on the lower-left ray (native
+# drop lands on the Ø11.0 outline), with its leader crossing to the bore.
 DATUM_A_ANGLE = math.radians(225.0)
 DATUM_A_REACH = OD / 2.0 * _S + 0.0125
 DATUM_A_SYMBOL = (
@@ -177,8 +170,8 @@ DATUM_A_SYMBOL = (
 # The placed tag may not drift through the export's final rebuild by more
 # than the native helper's limit.
 DATUM_A_STABILITY_M = 0.0001
-# Settled: everything of datum A but its leader stands this far outside the
-# O.D., and the leader ends on the bore within this.
+# Settled check: datum A body sits this far outside the O.D., leader ends on
+# the bore within DATUM_A_LEADER_TOL.
 DATUM_A_AIR = 0.002
 DATUM_A_LEADER_TOL = 0.0005
 # The datum triangle (as lines or filled) lies within this of its tip.
@@ -186,18 +179,14 @@ DATUM_A_TRIANGLE_SPAN = 0.005
 # Two leader primitives join where their ends meet within this.
 _JOIN_TOL_M = 1e-5
 
-# Datum A is the bore's axis, put on the end view's bore circle by
-# SolidWorks' native placement, as the disc hub's is; only the O.D.'s runout
-# reads it.  The end faces carry no datum and no frame.
-# A frame's box as the hub's farm run drew its ⊥ 0.03 A (20261002T180658288Z):
-# 7.03 tall and 26.75 wide on the sheet, its position its top-left corner,
-# the leader leaving its side at mid-height.
+# Datum A is the bore axis on the end view (read only by O.D. runout). Native
+# Gtol frame footprint is 7.03 x 26.75 mm, anchored top-left with mid-height
+# side leader.
 FRAME_HEIGHT = 0.00703
 FRAME_WIDTH = 0.02675
-# The O.D.'s circular runout to A (coordinator ruling, #2014: it bounds the
-# offset the wall charges) lands on the profile's upper O.D. line at z 0.7 L,
-# its frame above the profile: right of the rear face's BEARING FACE symbol,
-# left of the O.D.'s dimension line, over its upper extension line.
+# O.D. circular runout to A (coordinator ruling, #2014) lands on the profile's
+# upper O.D. line at z = 0.7 L, with its frame between the BEARING FACE symbol
+# and the O.D. dimension line.
 OD_RUNOUT_LANDING_Z_MM = 0.7 * LENGTH
 OD_RUNOUT_FRAME = (_PROFILE_REAR_X + 0.0125, _PROFILE_TOP + 0.020)
 OD_RUNOUT_LABEL = "spacer O.D. circular runout to bore"
@@ -210,17 +199,11 @@ def _profile_x(z_mm: float) -> float:
     return PROFILE_CENTER[0] - (z_mm - LENGTH / 2.0) * _S
 
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (pd_transgear_pivot_spacer_spec: axis +Z; the front face, on the bar, at
-# z = 0 is the datum end the length runs from; the rear face, the arm's
-# bearing face, at z = LENGTH). The O.D. takes the title block's .XX row
-# and its circular runout to the bore (datum A); the length its printed
-# .197 ±.001 (the native band about the exact 5.0 mm model, read back as the
-# printed limits); the bore its #11 drill under the DRILLED HOLES row, a
-# bonded slip fit on MHA-PD-VN-57's shoulder (the clearance is the spec's
-# analysis range, printed as REF). Each ``span`` is a diameter's model-Z extent.
-# The sheet prints no manufacturing note. The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +Z; front face z = 0 is datum end, rear bearing face is
+# z = LENGTH). O.D. uses .XX with circular runout to datum A; length is
+# .197 ±.001; bore is #11 drill (DRILLED HOLES row, bonded slip fit on
+# MHA-PD-VN-57). Each ``span`` is a model-Z extent. No sheet notes are printed.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_pivot_spacer"

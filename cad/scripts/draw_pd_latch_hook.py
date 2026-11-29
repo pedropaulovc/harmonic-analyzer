@@ -230,27 +230,12 @@ def _on(point: tuple[float, float], u: float, n: float = 0.0) -> tuple[float, fl
     )
 
 
-# Per-view survivors of the marked-dimension import: name -> sheet position.
-# Front: the screw X pair stacked above the base, their texts right of the
-# ear's outer face (its extension line crossed them between the arrows,
-# review 4), their Y left of it; the roll start and the far face's
-# Y right of the arm, the roll start inside so its text clears the far
-# face's dimension line; the far face's X
-# and the tab end's X stacked below it; the straight's length on the arm's
-# -U side (its extension set clear of the far face's X, which drops from the
-# far face);
-# the inside roll radius in the roll's concave side, the tab radius outside
-# the tab, its leader radial through the middle of the tab's 35 deg arc
-# (147-182 deg about its centre), clear of the end face and its X.
-# The screws' size and its five-row callout stand far left and low, ~3 mm
-# over the roll radius's break: SolidWorks centres the block on this point
-# and runs the leader from the last row's underline, 1/16 in past the widest
-# row (FOR ... TAPS; LOCATE ... TAPS in that run), straight at the far
-# hole's centre.  From (-25, -8) that line climbed 25 deg off vertical
-# through the S of TAPS (farm run
-# 20261105T023327427Z, layout audit dim-line-through-own-text); here it
-# rises 7 deg off vertical, ~0.7 mm clear of TAPS, the block's left end
-# 3 mm inside the border and its 2X 18 mm under ScrewY's extension.
+# Per-view survivors of marked-dimension import (name -> sheet position).
+# Front: screw X pair stacked above base right of the ear face, screw Y left;
+# roll start and far-face Y right of the arm; far-face X and tab-end X below;
+# straight length on the arm's -U side; roll R concave, tab R radial on its
+# 35 deg arc. The 5-row screw callout sits low left (~3 mm over roll R break)
+# so the leader from its last underline rises 7 deg off vertical, clear of text.
 _TAB_LEADER_DEG = 165.0
 FRONT_KEEP = {
     "ScrewX2": _front(11.0, 12.5),
@@ -289,12 +274,9 @@ RIGHT_KEEP = {
     "DevRoundC": _flat(82.0, -50.0),
     "FlatTabC": _flat(82.0, -(DEV_TIP + 4.0)),
 }
-# Bottom view: the base length well under the base, the ear height right of
-# the ear, and the inside bend's text between the two, right of the ear: its
-# radial leader leaves the bend at 45 deg, through the corner gap between
-# the two dimensions' extension lines, and crosses no dimension line (review
-# 4: from below, it cut the base length's).  SolidWorks lands that leader on
-# an underline under the text.
+# Bottom view: base length below, ear height right, and inside bend radius
+# between them so its 45 deg radial leader passes through the corner gap
+# without crossing either dimension line.
 BOTTOM_KEEP = {
     "BaseLength": _bottom(-BASE_LENGTH / 2.0, -11.0),
     "EarHeight": _bottom(6.0, EAR_HEIGHT / 2.0),
@@ -336,13 +318,9 @@ FLAT_ROUND_MARK_ENDS = tuple(
     )
     for du, dv in ((CENTRE_MARK_ARM_MM, 0.0), (0.0, CENTRE_MARK_ARM_MM))
 )
-# The pin hole's callout (PIN_HOLE_NOTE, size first) on the side view, where
-# the hole shows its outline; the front view has it edge-on, in hidden lines
-# only, and draws hidden lines no more (round 2: the Ø.128 ran to them).
-# The leader lands on the far-face rim, the face toward the side view's +X
-# viewer (U leans +X), at its -Z point (screen right).  The note stands right
-# of the strip (edge x ~0.2117), left of the flat pattern (x ~0.2466), its
-# top level just over the hole (y ~0.1248), so the leader runs nearly level.
+# Pin-hole callout on the side view where its outline is visible (front view
+# has hidden lines off). Leader lands on the far-face rim at its -Z point;
+# note sits between strip and flat pattern so the leader runs nearly level.
 _PIN_RIM_RUN = (FAR_FACE_POINT[0] - PIN_HOLE_L[0]) * ARM_U[0] + (
     FAR_FACE_POINT[1] - PIN_HOLE_L[1]
 ) * ARM_U[1]
@@ -360,10 +338,8 @@ PIN_RIM_LANDING = (
 PIN_NOTE_XY = (0.2155, 0.1300)
 # The roll's centre sits ~80 mm left of the vertical: off the sheet at 3:2.
 SHORTENED_RADII = ("RollR",)
-# The formed overall height (drawing-guidelines.md rule 10 (dimension from a real feature)), a reference left of the side view: its
-# dimension line passes left of the width's text, its text below the front
-# view's far-face Y level and clear right of it; picked on the ear's top edge and
-# on the full round, re-anchored to the round's far extreme (its tip).
+# Formed overall height reference (rule 10) left of the side view, picked on
+# the ear top edge and full round (re-anchored to the round's far tip).
 _ROUND_PICK_DEG = -120.0  # on the round, clear of its tip and the RoundR leader
 OVERALL_PICKS = (
     _right(12.0, WIDTH),
@@ -887,10 +863,8 @@ def _view_centreline(
     draw.EditRebuild3()
 
 
-# A model sketch shown in a view draws thin and grey (review 3: the flat
-# pattern read unlike the views).  Its outline takes the visible edges'
-# black and weight; its bend centrelines (construction, the chain font)
-# black, thin.
+# Model sketches in drawing views draw thin and grey; restyle flat-pattern
+# outline to visible-edge black/thick and bend centrelines to black/thin.
 FLAT_LINE_COLOR = 0  # COLORREF black, the outline's colour
 _SW_LW_THICK = 2  # swLineWeights_e.swLW_THICK, the visible-edge weight
 _FLAT_SEGMENTS = {False: 9, True: 3}  # outline / bend centrelines

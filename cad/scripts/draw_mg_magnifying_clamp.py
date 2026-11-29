@@ -171,7 +171,7 @@ SECTION_CENTER = (0.250, 0.170)
 ISO_CENTER = (0.365, 0.190)
 # The iso remains illustrative; keep its scale caption above it.
 ISO_NOTE_XY = (0.335, 0.245)
-# R27's 146.5 mm seat row needs the full right-hand text lane inside the border.
+# Seat note (146.5 mm wide) needs the full right-hand lane inside the border.
 SEAT_NOTE_XY = (0.260, 0.116)
 
 _HALF_AF = HEX_AF / 2.0 * _S
@@ -197,17 +197,14 @@ RIGHT_KEEP = {
 # There is no independent envelope note.
 TOP_KEEP = {"HexAf": (0.152, 0.255)}
 RIGHT_LOCATION_KEEP = {
-    # Move R27's whole three-row label right, away from A and the height witness.
-    # Keep its vertical station: raising the flat witness crosses A (R21).
-    # All three values are imported/read back; only the verified group leader prints.
+    # Shift the three-row flat-location label right to clear section A and the
+    # height witness while keeping its vertical station below section A. All
+    # three values import and verify; only the grouped leader prints.
     name: (0.150, 0.1755) for name in Z_FLAT_DIMENSIONS
 }
-# Each end view's diagonal-flat location (model normal cos 30 X + sin 30 Z:
-# lower-left on the top view, upper-left on the bottom) stands on that flat's
-# normal through the tap centre: its dimension line runs from the centre
-# straight to the flat, perpendicular to it, text 7 mm outside the flat. Off
-# the normal, one extension line ran along the flat (printing it doubled) and
-# the other from the opposite corner through the centre (final2 review).
+# Place each end view's diagonal-flat location on the flat's normal through the
+# tap centre, 7 mm outside the flat, so extension lines do not double the flat
+# or cross through the centre.
 _FLAT_NORMAL_TEXT = _HALF_AF + 0.007
 _FLAT_NORMAL = (-0.5 * _FLAT_NORMAL_TEXT, math.sqrt(3.0) / 2.0 * _FLAT_NORMAL_TEXT)
 TOP_LOCATION_KEEP = {
@@ -222,47 +219,35 @@ BOTTOM_KEEP = {
         BOTTOM_CENTER[1] + _FLAT_NORMAL[1],
     )
 }
-# Each end view's .25 runs from the tap centre to one flat with a single
-# arrow, which reads as an unmarked radius (machinist review, fanout/mg r1).
-# Both stay imported and proved but print hidden: each tap's centre mark sits
-# on the hex axis, which the (1/2) HEX STOCK REF and the front view's .25
-# from the flat locate.
+# End-view .25 tap locations draw single-arrow lines that read like unmarked
+# radii, so keep them imported and verified but hidden; the front view's .25
+# from the flat and the (1/2) HEX STOCK REF locate the shared hex axis.
 END_VIEW_HIDDEN_LOCATIONS = frozenset(set(TOP_LOCATION_KEEP) | set(BOTTOM_KEEP))
 PRINTED_DIMENSIONS = VISIBLE_DIMENSIONS - END_VIEW_HIDDEN_LOCATIONS
 
-# Process and mate belong to the actual bore diameter; the common-flat .25
-# carries its value only (rule 7), its leader's line the hex axis the bore
-# and both taps share.
+# Process and mate sit on the bore diameter; the common-flat .25 prints plain.
 LEVER_BORE_CALLOUT = "DRILL THRU CORNERS\nSLIDING FIT ON MHA-MG-03 LEVER"
 DIMENSION_CALLOUTS = {
     "Height": "",
     "LeverBoreDiaDim": LEVER_BORE_CALLOUT,
 }
-# Under the thumb tap's native size rows (rule 26: size, then depth); the rod
-# tap's rows stand alone.
+# Mate line below the thumb tap's native size rows; rod tap carries size only.
 THUMB_TAP_MATE = "MATES MHA-SH-VN-55"
-# The MHA-MG-04 shoulder's face, flagged on Section A-A's bottom line.
+# MHA-MG-04 shoulder seat face, flagged on section A-A's bottom edge.
 SEAT_NOTE = "MHA-MG-04 SHOULDER SEAT: NO CHAMFER OR SPOTFACE AT TAP"
-# Section A-A is drawn at the sheet scale, so its caption states no scale
-# (rule 9; draw_dt_cone_pivot_post._show_section_scale_in_caption).
+# Section A-A uses sheet scale, so omit scale from its caption.
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
 
-# The tap callouts (their text centres) out to the right of each end view,
-# low enough that each leader crosses the right-hand flat, under the flat's
-# upper vertex and the HexAf witness standing on it.
+# Tap callout centres right of each end view, below the upper vertex and HexAf witness.
 THUMB_TAP_CALLOUT_XY = (0.165, TOP_CENTER[1] + 0.010)
 ROD_TAP_CALLOUT_XY = (0.150, BOTTOM_CENTER[1] + 0.008)
 # SolidWorks' own descriptive note for a Hole Wizard tap ("#4-40 Tapped Hole").
 TAPPED_HOLE_NOTE = "Tapped Hole"
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (mg_magnifying_clamp_geom: origin at
-# the bottom-face centre, hex axis +Y, corners on +/-X, the Z flats square to
-# +/-Z). A band is the title block's row for the places the sheet prints
-# (DRAWING_PRECISION_BY_NAME, TAP_CALLOUT_PRECISION) on the printed nominal;
-# the drilled holes take the DRILLED HOLES row. The declarations print
-# nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (origin at bottom-face centre, hex axis +Y, corners on +/-X,
+# Z flats normal to +/-Z). Bands come from title-block precision
+# (DRAWING_PRECISION_BY_NAME, TAP_CALLOUT_PRECISION) or DRILLED HOLES.
 _P = DRAWING_PRECISION_BY_NAME
 _CALLOUT_SOURCES = (
     ("mg_magnifying_clamp_spec", "TAP_CALLOUT_PRECISION"),
@@ -493,9 +478,8 @@ requirement(
 # The section's cutting line: vertical through the hex axis on the front view,
 # past the block top and bottom.
 _SECTION_OVERSHOOT = 0.006
-# The seat flag's pick stands a third of the half-width off the hex axis,
-# clear of the rod tap; the section is symmetric about the axis, so a
-# mirrored section lands it on the same face.
+# Seat flag pick sits 0.35 half-width off the hex axis, clear of the rod tap
+# and symmetric across section mirroring.
 _PICK_DX = 0.35 * _HALF_AC
 
 # Third-angle projection of the front (``*Right``: +Z to sheet left, +Y up):
@@ -512,17 +496,13 @@ PROJECTION_SLOP_M = 1e-5
 _COSMETIC_THREAD_ANNOTATION = 1
 _CENTER_MARK_ANNOTATION = 13
 _SECTION_THREAD_LAYER = "MG-CLAMP-SECTION-THREADS"
-# The front view shows LeverBoreLocationProfile only to import its common-flat
-# dimensions (_drawing_hidden_sketches); its construction segments duplicate
-# the outline and bore circle (machinist review of 2056e3344 read them as
-# hidden lines).  After the import the view blanks it again and restores the
-# dimensions' visibility, which the re-blank alone hides (r21).  Putting the
-# segments' view instances on a hidden layer was refused (Arc2, farm run
-# 20261024T122828167Z).
+# Temporarily show LeverBoreLocationProfile to import its common-flat
+# dimensions, then re-blank the sketch (its construction lines duplicate the
+# outline and bore) and restore dimension visibility. Moving view instances to
+# a hidden layer fails on Arc2.
 _FRONT_REFERENCE_SKETCH = "LeverBoreLocationProfile"
 
-# swDimensionTextParts_e definitions (5-8) and the writable part each is set
-# through (1-4) -- the draw_mg_output_fixture convention.
+# swDimensionTextParts_e definitions (5-8) mapped to writable parts (1-4).
 _CALLOUT_DEFINITION_PARTS = {5: 1, 6: 2, 7: 3, 8: 4}
 _THREAD_DEPTH_TOKEN = f"<{TAP_THREAD_DEPTH_VARIABLE}>"
 _DRILL_DEPTH_TOKEN = f"<{TAP_DRILL_DEPTH_VARIABLE}>"
@@ -1015,8 +995,8 @@ def _require_flat_import(adapter, requested_view, source_display, display, sourc
         audit["mapped_feature_type"] = mapped_feature.GetTypeName2()
         if type(audit["mapped_feature_name"]) is not str or audit["mapped_feature_name"] != source_point[0] or audit["mapped_feature_type"] not in ("ProfileFeature", "3DProfileFeature"):
             raise RuntimeError("mapped native dimension feature is not its expected sketch feature")
-        # This is DRAWING ownership only. R26 source-point owner vs the sketch
-        # obtained from GetFeatureOwner was 0; never use it as part authority.
+        # Drawing-context ownership only; GetFeatureOwner does not establish
+        # part-model authority.
         audit["step"] = "forward-dimension-feature.GetSpecificFeature2"
         feature_sketch = native("forward-dimension-feature-sketch", mapped_feature.GetSpecificFeature2(), "ISketch")
 
@@ -1061,8 +1041,8 @@ def _require_flat_import(adapter, requested_view, source_display, display, sourc
             row["feature_owner_match"] = app.IsSame(feature_sketch, owners["actual"])
             if any(type(row[key]) is not int or row[key] != 1 for key in ("owner_match", "feature_owner_match")):
                 raise RuntimeError(f"{role}: imported owning sketch differs from the requested view/source feature")
-            # Compare ONLY the two independently acquired DRAWING-context IDs.
-            # The model key above is never compared with either drawing ID.
+            # Compare only the two independently acquired drawing-context IDs;
+            # never compare them against the model key above.
             if row["contexts"]["actual"] != row["contexts"]["forward"]:
                 raise RuntimeError(f"{role}: imported native drawing identity differs from its forward-mapped source")
     except Exception as exc:
@@ -1073,8 +1053,8 @@ def _require_flat_import(adapter, requested_view, source_display, display, sourc
             operation_stage=stage, attachment_forward=repr(audit), attachment_readback_error=repr(error),
         )
     finally:
-        # Preserve 24c's exact original exception/frames even when logging or
-        # formatting fails. Diagnostics never supply an accepted attachment.
+        # Preserve the original exception and traceback even if logging or
+        # formatting fails; diagnostics never supply an accepted attachment.
         if error is not None:
             raise error.with_traceback(error_traceback)
 
@@ -1292,8 +1272,8 @@ def build(adapter: Any) -> dict[str, str]:
     supplier_reference_dimension(adapter, _stock_af_display(top_by_name["HexAf"]), **HEX_AF_REFERENCE)
     _assert_stock_af_import(adapter, top, top_by_name["HexAf"], stage="HexAf.imported")
 
-    # The template marks each end view's tap; a second, scripted mark doubled
-    # it (the r1 audit's duplicate-annotation), so the sheet only proves the one.
+    # Template auto-places each end view's tap centre mark; verify one exists
+    # and skip reinsertion to avoid duplicating it.
     for view, label in ((top, "top"), (bottom, "bottom")):
         _require_one_center_mark(view, label)
     # Each end view shows one visible tap-drill circle: its native callout
@@ -1323,17 +1303,14 @@ def build(adapter: Any) -> dict[str, str]:
     set_hole_callout_precision(
         rod_callout, TAP_CALLOUT_PRECISION, label="#4-40 vertical-rod tap depths"
     )
-    # SolidWorks pins its own "#4-40 Tapped Hole" note beside a tap's native
-    # callout; the callout already states the thread. Farm run r1
-    # (20261016T211740899Z) measured one on the bottom view, its leader
-    # crossing the rod tap callout's (leader-crosses-leader). How many the
-    # two taps bring is logged here, after both callouts; finalize_drawing's
-    # census then proves none reached the print.
+    # Remove SolidWorks' auto-inserted "#4-40 Tapped Hole" notes (redundant
+    # with the native callout and prone to leader crossings); finalize_drawing
+    # verifies none remain.
     removed = remove_notes_matching(adapter, TAPPED_HOLE_NOTE)
     _telemetry.info(f"removed {removed} automatic {TAPPED_HOLE_NOTE!r} note(s)")
 
-    # The bottom seat's "leave it flat" flag (rule 7), on section A-A's bottom
-    # line beside the rod tap, down and to the right clear of the caption.
+    # Bottom seat flatness callout on section A-A's bottom edge beside the rod
+    # tap, clear of the section caption.
     add_attached_note(
         adapter,
         section,

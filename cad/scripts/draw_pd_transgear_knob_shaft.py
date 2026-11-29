@@ -152,12 +152,11 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# 2 mm left of 0.183: the 3/8 arm's longer journal (#2019) adds 4.7 mm at
-# 3:1, split between the GEAR DATA block's margin (its backlash row wrapped
-# shorter) and the tip side's chamfer callout and notes.
+# Centred to balance the longer journal (#2019) between the GEAR DATA block
+# on the left and the tip chamfer callout and notes on the right.
 SIDE_CENTER = (0.181, 0.160)
-# Third-angle: the rear face is the side view's LEFT end, so the view from
-# the rear stands left of it, on the shaft axis.
+# Third-angle: rear face is the side view's left end, so the rear view sits
+# left of it on the shaft axis.
 END_CENTER = (0.045, SIDE_CENTER[1])
 FRONT_CENTER = (0.335, SIDE_CENTER[1])
 # Upper right, over the tooth-edge note.
@@ -195,10 +194,7 @@ HALF_OD = OUTSIDE_DIA * _S / 2000.0
 _ABOVE_Y = SIDE_CENTER[1] + HALF_OD + 0.016
 _ROW_PITCH = 0.010
 _ROW_Y = tuple(SIDE_CENTER[1] - HALF_OD - 0.016 - i * _ROW_PITCH for i in range(6))
-# The overall's text stands 1.5 mm over its row: on it, VIEW C's span text
-# (top 76.3 mm) stood 2.39 mm under it and read as one callout (the audit
-# wants 3.57; r4 and r6).  The face width's block above it ends right of the
-# pinion's witness line, so the lift meets nothing.
+# Raise overall text 1.5 mm above its row to clear VIEW C's span text below.
 _OVERALL_LIFT = 0.0015
 # Mates named once at their tight bands (drawing-guidelines rule 4), by the
 # config's part name (less the family's "TRANSGEAR") and number.
@@ -216,23 +212,16 @@ def _mate_name(part: dict) -> str:
 # The journal is made to fit (drawing-guidelines rule 4, form 2): turned
 # last to the MHA-PD-28 bush's reamed bore and tried
 # in it, so it prints REF and no limits.  JOURNAL_DIA_BAND stays the
-# ANALYSIS band (the modelled result of that fitting) and this the
+# analysis band (the modelled result of that fitting) and this the
 # clearance the stacks consume; neither prints.
 JOURNAL_CLEARANCE_MM = (
     BUSH.BORE_DIA + min(BUSH.BORE_DIA_LIMITS) - (JOURNAL_DIA + max(JOURNAL_DIA_BAND)),
     BUSH.BORE_DIA + max(BUSH.BORE_DIA_LIMITS) - (JOURNAL_DIA + min(JOURNAL_DIA_BAND)),
 )
-# The numbered notes the bands link by "SEE NOTE n": the journal's running
-# fit; the D-section's one sliding fit, which its Ø and its flat's distance
-# from the axis link; the D-flat seat the two .XXX tip stations locate and
-# the full thread the third bounds (round 2: printed .XXX with no stated
-# function), one reason each with no values in the text (machinist review
-# r1 of #2019, rule 7); and the neck's mate, which its Ø limits and the
-# flat's end limits link (round 2: the flat end's .005 band named no mate).
-# The journal's length is the controlled one at .XX and the overall a .XX
-# reference.  They stand in the open field right of the
-# overall's tip witness line, over the title block; at 2.2 mm a line runs
-# ~1.5 mm a character, so no line runs past 70 characters (~105 mm).
+# Numbered notes linked by "SEE NOTE n": journal running fit, D-section
+# sliding fit, D-flat seat and thread-end stations, and neck/flat-end mate.
+# Placed right of the overall's tip witness line above the title block (<=70
+# chars/line at 2.2 mm font height).
 JOURNAL_FIT_NOTE = 1
 D_SECTION_FIT_NOTE = 2
 STATIONS_NOTE = 3
@@ -246,15 +235,9 @@ NOTE_TEXTS = (
         f"RUNNING FIT IN {_mate_name(_config.parts('pd-transgear-knob-bush'))}: "
         "TURN TO ITS REAMED BORE, TURNS FREE WITH NO SHAKE.",
     ),
-    # Made to fit (owner ruling 2026-11-24, fit audit question 7): the
-    # collar's bore is drilled and its pin pressed first; the core's Ø and
-    # the flat's distance print as REF and link this note, whose two fits by
-    # feel are the requirement.  No reason prints (owner ruling 2026-11-24:
-    # a justification on the sheet is narration).  The acceptance prints
-    # here once, on the member made last; MHA-PD-22's bore callout names
-    # this core.  The pressed pin's crest stands inside the bore from the
-    # rear face to its floor, so the round core is tried from the pilot end,
-    # where the bore is clear of it (Codjiflo r2 on #3485).
+    # Made to fit (owner ruling 2026-11-24, fit audit Q7): collar bore is
+    # drilled and pin pressed first; core Ø and flat distance print REF and
+    # link this note. Core is tried from the pilot end clear of the pin crest.
     (
         D_SECTION_FIT_NOTE,
         f"MADE TO FIT {_COLLAR}: CORE ENTERS ITS BORE FROM THE PILOT END UP TO "
@@ -262,8 +245,8 @@ NOTE_TEXTS = (
         "HAND.",
     ),
     (STATIONS_NOTE, f"D-FLAT SEAT UNDER {_COLLAR}."),
-    # The flat's end prints .007 MAX from F with no lower limit, so the note
-    # says the tool stops short of F (Codjiflo r2 on #3485).
+    # Flat end prints .007 MAX from F with no lower limit; note states the
+    # tool stops short of F.
     (NECK_NOTE, f"NECK AND D-FLAT END UNDER {_COLLAR}; GEAR FACE UNCUT."),
     (THREAD_NOTE, f"FULL THREAD FOR {_mate_name(_config.parts('pd-transgear-thumbnut'))}."),
 )
@@ -286,25 +269,10 @@ STATIONS_LINK = f"SEE NOTE {STATIONS_NOTE}"
 NECK_LINK = f"SEE NOTE {NECK_NOTE}"
 THREAD_LINK = f"SEE NOTE {THREAD_NOTE}"
 
-# The gear's tip and span bands are set by the mesh with MHA-PD-06, which the
-# GEAR DATA block names (MATES WITH); their fit route is the block's last
-# row, as MHA-PD-06's block words it: the pair runs together with no tight
-# spot, tried at MHA-PD-00's trial mesh (the located step, 12K-12N), which
-# the row above it names.  The SPAN row says the limits are cut to and that
-# trial proves the pair (drawing-guidelines rule 4 form 4 and rule 7; fit
-# audit part 2, B7; ACCEPTED is a word the sheet may not print, rule 20); the
-# limits stay as printed (a wider band is unproven).  No backlash number
-# prints (owner ruling 2026-11-24, audit part 2 question C2: "Yes.", the feeler row
-# deleted: a leaf cannot be laid between 48DP flanks, #2417).  The span's
-# limits still print and control (the mesh check
-# derives its gates from SPAN_LIMITS), so the span is not a reference.
-# What a machinist needs to cut and check the teeth (Main ruling 2026-10-10):
-# the cutting rows, the mate and the acceptance that is the span
-# band's fit route (rule 4).  The span prints in VIEW C with its limits, not
-# again here.  The mate's number and the last two rows' tails wrap so the
-# block ends left of the overall's rear witness line (REAR_X): on the 3/8
-# arm's longer shaft (#2019) the one-line mate ran under it (machinist
-# review r1).
+# GEAR DATA block: cutting rows, mate (MHA-PD-06), and trial-mesh acceptance
+# at MHA-PD-00 (Main ruling 2026-10-10; no backlash number per owner ruling
+# 2026-11-24, #2417). Span limits print in VIEW C and still control. Wrap
+# long rows so the block ends left of REAR_X (#2019).
 TRIAL_MESH_STEP = step_ref("arm-plate-located")
 GEAR_DATA_ROWS = (
     ("NUMBER OF TEETH", f"{TEETH}"),
@@ -323,46 +291,30 @@ GEAR_DATA_ROWS = (
 GEAR_DATA_NOTE = "\n".join(
     ("GEAR DATA", *(f"{label}:  {value}" for label, value in GEAR_DATA_ROWS))
 )
-# An above callout prints only as ONE line (a line break there is stored but
-# never printed: farm run 20261031T205208603Z's four mate callouts went
-# unmatched), set as one run centred on its dimension's text: 40 characters
-# read 110.6 mm (draw_dt_cone_gear_shaft), and the shoulder under a Ø's text
-# spans that run (this sheet's journal: 38 characters, 104.3 mm). Each block
-# runs from 7.3 mm under its keep to 8.7 mm over it plus the callout row.
+# SolidWorks above-callouts print as one line only (newlines are ignored),
+# centred on the dimension text (~110.6 mm for 40 chars).
 ABOVE_CALLOUT_CHAR_WIDTH = 0.1106243 / 40
 _DIA_ROW_PITCH = 0.0205
 # The journal's row, 3 mm under the first row (its shoulder 10 mm over the
 # journal), so the staircase's top block stays 6 mm under the border.
 _DIA_ROW_Y = tuple(_ABOVE_Y - 0.003 + i * _DIA_ROW_PITCH for i in range(4))
-# The vertical Ø texts climb in a staircase, one row each: the journal's
-# hangs RIGHT of its line (left of the view's centre) and ends left of the
-# pinion's line; every other text hangs LEFT, so each line to the right
-# rises past the blocks on its left, and no shoulder runs over a line
-# (that run: the journal's shoulder at its row crossed the core's and the
-# relief's lines).
+# Vertical Ø texts climb in a staircase: journal hangs right of its line
+# (ending left of the pinion's line); all others hang left so lines to the
+# right rise clear of blocks to their left.
 SIDE_KEEP: dict[str, tuple[float, float]] = {
     "OutsideDia": (F_X - 0.0015, _DIA_ROW_Y[1]),
     "CoreDia": ((F_X + CORE_END_X) / 2.0, _DIA_ROW_Y[2]),
-    # Run 12: from the relief's mid the hung text's shoulder started left of
-    # F's witness line (214.4) and ran through the front-neck frame. Four
-    # fifths along the relief it started right of F, above that frame;
-    # #2425's shorter journal re-centred the view, so it now stands 19/20
-    # along, its text's left end right of detail B's core frame.
+    # Placed 19/20 along the relief (#2425) so its left-hanging text starts
+    # right of Detail B's core frame and F's witness line.
     "ReliefDia": ((CORE_END_X + 19.0 * THREAD_END_X) / 20.0, _DIA_ROW_Y[3]),
-    # A Ø's line stands at its point; right of the view's centre the text
-    # hangs LEFT of it (the pinion's and core's, run 20261001T085006647Z), and
-    # the blank's banded text and shoulder run 27.5 mm (19e33c6c2: from the
-    # blank's mid the shoulder crossed the relief's line).  9 mm in from the
-    # chamfer the line stays 9 mm off the thread callout's leader to the
-    # chamfer.
+    # Placed 9 mm in from the chamfer so its left-hanging shoulder clears the
+    # relief's line on the left and the thread callout leader on the right.
     "ThreadBlankDia": (CHAMFER_START_X - 0.009, _ABOVE_Y),
     # 1.5 mm left of mid-journal, right of detail B's crop: its one-line run
     # hangs right of the line, short of the pinion's line.
     "JournalDia": ((PINION_REAR_X + REAR_X) / 2.0 - 0.0015, _DIA_ROW_Y[0]),
-    # Its three-line block (~58 mm wide with "DISC CLUSTER STACK WITH") is
-    # wider than the 17.7 mm between its witness lines, so it stands outside
-    # right of F's (217.7): text ~218.6..277 mm, left of the tip's witness
-    # line (289.4), over the overall's line on the last row.
+    # Three-line block (~58 mm wide) sits outside right of F's witness line,
+    # left of the tip witness line and above the overall row.
     "FaceWidth": (F_X + 0.030, _ROW_Y[4]),
     # The stud chucking's stations run from the faced tip (rule 11): the
     # thread's end, the core's front and F stack outward on rows 0-2 from the
@@ -373,12 +325,8 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     "TipStation": ((F_X + TIP_X) / 2.0, _ROW_Y[2]),
     # The journal, pinion rear face to rear end: controlled, .XX.
     "JournalLength": ((PINION_REAR_X + REAR_X) / 2.0, _ROW_Y[0]),
-    # The reference overall, tip face to rear face, on the last row, its
-    # rear witness line right of the gear data block.  Its text centres
-    # between the rear witness line and the pinion's rear witness line
-    # (round 3: text left of F ran into the face width's left witness line
-    # and arrow, which drop to the overall text's height); OVERALL_TEXT_*
-    # below check both ends.
+    # Reference overall (.XX) on the last row, centred between the rear and
+    # pinion-rear witness lines; OVERALL_TEXT_* below checks both ends.
     "OverallLength": ((REAR_X + PINION_REAR_X) / 2.0, _ROW_Y[5] + _OVERALL_LIFT),
     # #2425: the rear chamfer's leg, under the rear end (REAR_CHAMFER_FUNCTION).
     "RearChamferSize": (REAR_X + 0.030, _sheet_y(-JOURNAL_DIA / 2.0) - 0.0065),
@@ -389,12 +337,9 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     "JournalCornerRadius": (PINION_REAR_X - 0.016, _sheet_y(JOURNAL_DIA / 2.0) + 0.012),
 }
 END_KEEP: dict[str, tuple[float, float]] = {
-    # The flat's distance from the axis, where the flat shows true (machinist
-    # review r7: in the side view its line ran over the #8-32 thread, level
-    # with the thread's lower edge, so it read as the thread's radius).  The
-    # line stands 5 mm right of the tooth tips; the limits and the note link
-    # hang right of it, their top under the flat's arrow and over the
-    # tooth-space note (y <= 112.4).
+    # Flat distance from axis shown where the flat is true. Dimension line
+    # sits 5 mm right of the tooth tips; limits and note link hang right of
+    # it, above the tooth-space note.
     "FlatToAxis": (FRONT_CENTER[0] + HALF_OD + 0.005, FRONT_CENTER[1] - 0.022),
 }
 # Callouts over the vertical Ø texts (a below-callout there would sit on
@@ -412,31 +357,12 @@ DIMENSION_CALLOUTS_ABOVE = {
 }
 if any("\n" in text for text in DIMENSION_CALLOUTS_ABOVE.values()):
     raise AssertionError("an above-callout with a line break does not print")
-# The face width's ±band names the disc cluster stack (rule 4); its one
-# line hangs into the empty sixth baseline row below it.  The flat's link
-# hangs under its text, past the end of its witness line.  The span's
-# limits still control: its callout names the matched fit and links the
-# GEAR DATA block's backlash acceptance, worded as MHA-PD-06's span callout
-# (two lines of words under "SPAN 2 TEETH" and its limits).  Lengths and
-# locations print their values alone.
-# #2425: the journal's .015 X 45° rear chamfer prints as its own sketch
-# dimension (JournalProfile RearChamferSize, the axial leg) under the rear
-# end, " X 45°" its suffix and the function of its third place on the row
-# under it (pd_transgear_knob_shaft_spec: the least leg clears the MHA-PD-16
-# pilot's floor corner).  Over the rear corner it sat on detail B's ".016
-# SEE NOTE 4" and ".007" (farm r6); as a "REAR END" row of the journal Ø's
-# callout nothing tied it to the chamfer and its third place stated no
-# function (machinist review r10, three runs); a native chamfer dimension
-# needs the chamfer's silhouette, and that sweep of the toothed side view
-# crashed SOLIDWORKS three times (farm r11).  Below the shaft its two
-# extension lines drop from the upper corner along the rear face's line and
-# the chamfer's own edge line (both drawn edge-on), then on under the lower
-# corner to the dimension line, where the journal's finish stood (that moved
-# right, JOURNAL_FINISH_PICK).  The value row (~26 mm) and the function row
-# (16 characters, at most 44.3 mm) centre 30 mm right of the rear end: right
-# of the rear witness line (77.3) and left of the journal Ø's lower arrow
-# (134.8), 4.5 mm under the outline (150.5) and over the journal length's
-# line (127.6).
+# Face width names the disc cluster stack (below row 5); flat links note 2;
+# span names matched fit and GEAR DATA.
+# #2425: rear .015 X 45° chamfer prints as its own JournalProfile sketch
+# dimension under the rear end (" X 45°" suffix, pilot-corner clearance below;
+# a native chamfer dimension on the toothed side view crashed SolidWorks).
+# Centred 30 mm right of the rear end between REAR_X and the journal Ø arrow.
 REAR_CHAMFER_SUFFIX = " X 45\u00b0"
 REAR_CHAMFER_FUNCTION = f"CLEARS {_config.parts('pd-transgear-knob-cup')['number']}"
 REAR_CHAMFER_BLOCK_HALF_WIDTH = (
@@ -450,18 +376,9 @@ DIMENSION_CALLOUTS_BELOW = {
     "RearChamferSize": REAR_CHAMFER_FUNCTION,
     "FlatEnd": NECK_LINK,
 }
-# The two D-flat stations link the seat note and the thread's end the thread
-# note, each on its value's line; detail
-# B's neck Ø (LIMITS) links the neck note on its value's line and the D-flat
-# end's single MAX on the row under it (".007 MAX SEE NOTE 4" on one line
-# would run from F's witness line out over the end view), which
-# names both features and MHA-PD-22 once.  The note names the D-flat end in
-# words (round-4 repeat read a bare link as locating the neck corner's
-# tangent; round 5
-# read a bare `FLAT END` label as coined and unlinked).  (A row under the
-# neck Ø would top out past the border, and the side rows stand 10 mm apart.)
-# The four single limits carry no native tolerance: SolidWorks prints its
-# own as "max." and "min." (rule 26), so the limit word is the suffix.
+# Suffixes: D-flat stations link note 3, thread end links note 4, Detail B's
+# neck Ø links note 4 inline (to clear top border), and single limits print
+# MAX/MIN as suffixes because SolidWorks native limits print lowercase.
 DIMENSION_SUFFIXES = {
     "RearChamferSize": REAR_CHAMFER_SUFFIX,
     "ThreadEndFromTip": f" {THREAD_LINK}",
@@ -473,19 +390,12 @@ DIMENSION_SUFFIXES = {
     "FrontCornerRadius": SINGLE_MAX_SUFFIX,
     "JournalCornerRadius": SINGLE_MAX_SUFFIX,
     "RootDia": SINGLE_MIN_SUFFIX,
-    # Round 7: the neck width keeps .XXX (at .XX its least, .006, falls
-    # under the flat end's .007) and links the neck note like its neighbours.
+    # Neck width keeps .XXX (at .XX its min .006 falls under flat end .007)
+    # and links note 4.
     "FrontReliefWidth": f" {NECK_LINK}",
 }
-# The overall prints as a .XX reference: the journal's length is the
-# controlled dimension (pd_transgear_knob_shaft_spec.JOURNAL_LENGTH_PLACES),
-# so no three-place overall needs a function the sheet may not state.
-# The overall's one-line text (~2.75 mm a character, centred on its keep;
-# the round-6 render's digits ran 2.32 mm) ends 5 mm short of the face
-# width's left witness line (the pinion's rear face, which drops to the
-# text's height with its arrow) and starts 5 mm right of the rear witness
-# line.  It sits over the overall's line; SPAN 2 TEETH and the GEAR DATA
-# block stand under that line and left of the rear witness line.
+# Overall prints .XX REF (journal length is the controlled dimension).
+# Text (~2.75 mm/char) clears both REAR_X and the face-width witness line.
 OVERALL_TEXT_CHARS = len(f"({inch_text(REAR_END_Z - TIP_Z, 2)})")
 _OVERALL_HALF = OVERALL_TEXT_CHARS * 0.00275 / 2.0
 OVERALL_TEXT_LEFT = SIDE_KEEP["OverallLength"][0] - _OVERALL_HALF
@@ -507,47 +417,26 @@ REFERENCE_DIMENSIONS = {
     "FlatToAxis": False,
 }
 
-# The thread callout lands on the edge where the thread blank meets the tip
-# chamfer and stands up and left, clear of the tooth-tip Ø over the pinion.
-# Its right end (~39.2 mm from the anchor) stops 0.5 mm short of the pick,
-# so the leader drops plumb from that end: centred over the blank, it ran
-# down and left through its own second line (farm run 20261101T095301211Z).
+# Thread callout lands where thread blank meets tip chamfer, positioned so
+# its right end stops 0.5 mm left of the pick and the leader drops plumb
+# without crossing its second line.
 THREAD_PICK = (CHAMFER_START_X, SIDE_CENTER[1] + 0.002)
 THREAD_NOTE_XY = (THREAD_PICK[0] - 0.0397, _ABOVE_Y + 0.020)
-# The tip chamfer's callout stands under the tip, its leader climbing to the
-# same blank/chamfer edge from below, right of the tip's witness lines.  On
-# one line it ran 64 mm, under the front view and through the tooth-space
-# note's leader (farm run 20261031T205208603Z); its two 2.78 mm-a-character
-# lines end ~39 mm right of the anchor, short of that leader (x 337..340 mm
-# at the callout's rows).
+# Tip chamfer callout sits under the tip, wrapped to two lines so it clears
+# the tooth-space note's leader to the right.
 TIP_CHAMFER_NOTE = TIP_CHAMFER_CALLOUT.replace(" TO ", "\nTO ")
 CHAMFER_PICK = (CHAMFER_START_X, SIDE_CENTER[1] - 0.002)
 CHAMFER_NOTE_XY = (TIP_X + 0.004, SIDE_CENTER[1] - HALF_OD - 0.002)
-# The running journal owns the one finish, in the side view where the
-# journal reads alone: in the rear end view its leader landed where the
-# journal circle meets the teeth and read as a finish on the teeth
-# (machinist review r5).  The native symbol's V tip stands at its position,
-# its leader runs 6.35 mm level toward the landing then to it, and its
-# "Ra" text tops out ~10.3 mm over the tip (run 20261101T004958072Z's end
-# view symbol).  Under the journal's right half the symbol stands 3 mm
-# below the outline, right of the journal Ø's lower arrow (134.8 mm) and the
-# journal length's "(1.55)" (to 144.8) and left of the pinion (195.4): the
-# rear chamfer's dimension took its place under the left half (r10).
-# The symbol attaches to the journal's controlled cylindrical model FACE,
-# resolved on the referenced part, its leader landing here on the lower
-# outline: a hit-tested SILHOUETTE re-solved onto another face after
-# insertion (farm r5 of #2425, same_entity=False), as on MHA-PD-23's shank
-# and MHA-DT-27's (draw_pd_transgear_pin, draw_dt_pinion_cam_pin).
+# Journal finish sits under the journal's right half (clear of the rear
+# chamfer dimension left, journal Ø arrow, and pinion). Attaches to the
+# journal's cylindrical model FACE on the referenced part rather than a
+# hit-tested silhouette, which can re-resolve onto another face (#2425).
 JOURNAL_FINISH_PICK = (REAR_X + 0.083, _sheet_y(-JOURNAL_DIA / 2.0))
 JOURNAL_FINISH_SYMBOL = (REAR_X + 0.088, JOURNAL_FINISH_PICK[1] - 0.0135)
 # A point on the journal's face for the turning axis.
 CENTERLINE_PICK = ((PINION_REAR_X + REAR_X) / 2.0, SIDE_CENTER[1] + 0.003)
-# Lower left, under the journal's 40.938 row (y 0.133), at MHA-PD-06's
-# block height.  A line of capitals runs ~0.68 of the height a character
-# (round-1 render: 39 characters at 2.5 mm ran 66 mm), so the block's
-# widest line ends left of the overall's and the journal's rear witness line
-# (REAR_X), which drops past the block to the last row (round 1: the
-# backlash row ran under it).
+# Lower-left GEAR DATA block under the journal length row; width (~0.68 x
+# char height) ends left of the rear witness line REAR_X.
 GEAR_DATA_XY = (0.016, 0.118)
 GEAR_DATA_CHAR_HEIGHT = 0.0022
 NOTE_CHAR_WIDTH_PER_HEIGHT = 0.68
@@ -564,27 +453,14 @@ if GEAR_DATA_RIGHT > REAR_X - 0.003:
 NOTES_XY = (0.300, 0.100)
 TITLE_BLOCK_TOP = 0.0663
 NOTES_CHAR_HEIGHT = GEAR_DATA_CHAR_HEIGHT
-# Datum A stands on the journal's own upper outline in the side view, where
-# only the journal can be meant: on the rear view's journal circle its
-# triangle read as resting on the tooth-root circle .005 outside it
-# (machinist review r2 of the fit batch).  A turned flank is a drawing
-# SILHOUETTE.  The tag stands between detail B's kept texts (right ends
-# ~0.100) and the journal Ø's line (0.1348), under the detail's crop.
+# Datum A attaches to the journal's upper silhouette in the side view
+# (unambiguous vs the tooth-root circle on the rear view), between Detail B
+# and the journal Ø line.
 DATUM_A_PICK = (REAR_X + 0.041, _sheet_y(JOURNAL_DIA / 2.0))
 DATUM_A_SYMBOL = (DATUM_A_PICK[0], DATUM_A_PICK[1] + 0.011)
-# The rear #2-56 tap's native callout, from the rear view's hole to the open
-# field under the journal.  Its leader lands on the lower corner of the
-# rows' underline, so rows that straddle the hole's x are struck by it
-# (r7 of #2425: centred under the rear view, the leader hid the "#" of
-# "#2-56" and the rows stood 1.6 mm over GEAR DATA), and the rear view has
-# no 47 mm clear of the border beside or above it (r6: 16 mm past the left
-# border).  Right of the rear witness line (77.3) the rows (~47 mm wide,
-# ~14.5 mm tall, centred on the point) run x 83.3-130.3 mm and y
-# 102.7-117.3 mm: under the journal's REF length line (y ~128), over the
-# overall's (y ~82) and right of the GEAR DATA block; the leader crosses
-# only the rear witness line, an extension line (rule 14).  The drill and
-# the full thread at their places (rule 12: the full thread and the deeper
-# drill each print), the screw it takes under the rows.
+# Rear #2-56 tap native callout: placed right of REAR_X under the journal
+# length and above overall length (and right of GEAR DATA) so its leader
+# lands cleanly without striking the text and stays inside the left border.
 REAR_TAP_CALLOUT_XY = (REAR_X + 0.0295, 0.110)
 REAR_TAP_CALLOUT_HALF_WIDTH = 0.0235
 REAR_TAP_CALLOUT_HALF_HEIGHT = 0.0073
@@ -599,24 +475,16 @@ REAR_TAP_CALLOUT_BELOW = (
 # SolidWorks pins its own "#2-56 Tapped Hole" note beside a tap's native
 # callout; the callout already states the thread.
 TAPPED_HOLE_NOTE = "Tapped Hole"
-# The edge-break note stands by the front end view, its leader on the
-# feature it names (machinist review r8).  That view is mirrored (sheet
-# angle = 180 deg - model angle).  The note lands on tooth 5's tip (teeth
-# centre on 2*pi*k/TEETH, model 120 deg, sheet 60 deg: ~(341.8, 171.7) mm)
-# and stands over it on one line, under the isometric (from 202.5).  The
-# title block's .010 edge break is a fifth of this fine tooth's whole depth,
-# so the teeth take this one exception.  Anchors are top-left.
+# Edge-break exception sits above the front end view (mirrored: sheet angle
+# = 180° - model angle), leader landing on tooth 5's tip (sheet 60°) under
+# the isometric. Protects the fine tooth from the title block's .010 break.
 TOOTH_EDGE_NOTE = "NO EDGE BREAK ON TEETH"
 TOOTH_EDGE_TOOTH = 5
 TOOTH_EDGE_NOTE_XY = (0.345, 0.200)
 
 # --- Detail B: the front neck at 10:1 -----------------------------------------
-# At 3:1 the 0.400 neck is 1.2 mm of sheet: its Ø, width, corner R and
-# runout frame crossed one another and the core's annotations (mr-stack6).
-# Detail B is a cropped 10:1 *Right MODEL view, draw_dt_pinion_spring's
-# detail-A recipe: native detail views imported no dimensions on the
-# amplitude bar (r743-6), dt_vn_post_mount_screw and the pinion spring
-# (pc-r13/14).
+# Cropped 10:1 *Right model view (native detail views failed to import model
+# dimensions) separating the 0.400 neck's Ø, width, corner R, and runout FCF.
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1]
 DETAIL_LETTER = "B"  # A is the journal datum.
@@ -632,11 +500,8 @@ DETAIL_FOCUS_MM = (-FRONT_RELIEF_WIDTH / 2.0, -0.1)
 _DETAIL_FOCUS_M = (0.0, DETAIL_FOCUS_MM[1] / 1000.0, DETAIL_FOCUS_MM[0] / 1000.0)
 DETAIL_RADIUS_MM = 2.7
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS / 1000.0
-# Upper left, over the journal: x 0.078-0.132 clears the end view (x <=
-# 0.064) and the journal Ø's witness line (x 0.1348);
-# y 0.1945-0.2485 stands over the journal Ø's text (top 0.193) and leaves the
-# frame row under the border (0.2667).  1.5 mm lower than run
-# 20261101T111116817Z, where the neck Ø's upper limit touched the border.
+# Upper left above the journal, clearing the end view, journal Ø witness,
+# journal Ø text below, and top border above the neck Ø limit.
 DETAIL_CENTER = (0.105, 0.2215)
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
 # The focus, and the neck landing that proves the view's scale and handing,
@@ -658,29 +523,18 @@ _CORNER_CENTER = _detail_xy(-FRONT_CORNER_RADIUS, _NECK_FLOOR_R + FRONT_CORNER_R
 _F_DETAIL_X = _detail_xy(0.0, 0.0)[0]
 _DETAIL_TOP = DETAIL_CENTER[1] + DETAIL_CROP_RADIUS
 _DETAIL_BOTTOM = DETAIL_CENTER[1] - DETAIL_CROP_RADIUS
-# The neck frame's leader lands on the straight floor 0.27 from F and climbs
-# plumb through the neck's air to a frame RIGHT of it (the neck Ø's block
-# took the lane left of it: LIMITS and its reason).  A frame
-# prints 31.3 mm wide and 7 mm tall with a 6.3 mm shoulder at mid-height
-# (stack PDF: box x 0.1884-0.2197, shoulder to 0.2260), so its left edge
-# stands one shoulder right of the landing.  Its row is the top one, 1.5 mm
-# under the border, over the core frame's.
+# Neck runout FCF sits right of its plumb leader from the straight neck
+# floor (0.27 from F), one shoulder right of the landing, above the core FCF
+# and 1.5 mm below the top border.
 _FRAME_WIDTH = 0.0313
 _FRAME_HEIGHT = 0.007
 _FRAME_SHOULDER = 0.0063
 NECK_LANDING_Z_MM = -0.27
 NECK_RUNOUT_LANDING = _detail_xy(NECK_LANDING_Z_MM, _NECK_FLOOR_R)
 NECK_RUNOUT_FRAME = (NECK_RUNOUT_LANDING[0] + _FRAME_SHOULDER, _DETAIL_TOP + 0.0152)
-# The core frame also stands in detail B: in the side view every route to
-# the core crossed a Ø line (main and run 20261031T233549214Z: its leader
-# from over the thread blank crossed the relief's line at x 238.6; from the
-# left it would cross the core's or the pinion's).  It lands on the core's
-# round top 0.8 behind F, inside the crop (2.60 from the focus), right of
-# the neck Ø's line, and stands right of the crop a row under the neck
-# frame's (1.2 mm between the boxes), its box left of the relief's mate
-# callout (x >= 166.5 mm since #2425's shorter journal re-centred the side
-# view) and its shoulder on the box's left, so the leader descends 5.25 mm
-# over 15.3 mm into the crop, under the neck frame's box.
+# Core runout FCF also sits in Detail B to avoid crossing Ø lines in the
+# side view. Lands on the core's round top 0.8 behind F inside the crop and
+# sits right of the crop below the neck FCF, left of the relief callout (#2425).
 CORE_LANDING_Z_MM = -0.8
 CORE_RUNOUT_LANDING = _detail_xy(CORE_LANDING_Z_MM, CORE_DIA / 2.0)
 CORE_RUNOUT_FRAME = (
@@ -688,45 +542,24 @@ CORE_RUNOUT_FRAME = (
     _DETAIL_TOP + 0.007,
 )
 DETAIL_KEEP: dict[str, tuple[float, float]] = {
-    # Its line rises through the neck's air 0.14 from F, 1.3 mm left of the
-    # neck frame's plumb leader, to its shoulder 1.5 mm over the crop's top;
-    # the text hangs LEFT of the line over the shoulder.  LIMITS stack two
-    # 4.5 mm rows, so the block runs from ~2.3 mm under its keep to ~5.7 mm
-    # over it (run 20261101T035809796Z).  A row under the value would top
-    # out past the border, so the one reason rides the value's line as a
-    # suffix, starting well inside the border.
+    # Rises 0.14 from F (left of the neck FCF leader) with left-hanging text;
+    # note link rides inline as a suffix so the stacked LIMITS clear the border.
     "FrontReliefDia": (_detail_xy(-0.14, 0.0)[0], _DETAIL_TOP + 0.0093),
-    # Under the crop, LEFT of F's witness line (round 7: with its note link
-    # the ~39 mm text no longer fits the 23 mm between the step's witness
-    # line and the journal Ø's column on the right), its line running out
-    # past F over the flat end's block, as the flat end's own text stands
-    # outside its witness lines.  DETAIL_TEXT_* below check it against the
-    # round-6 render's measures.
+    # Below the crop, left of F's witness line above FlatEnd (checked by
+    # DETAIL_TEXT_* below).
     "FrontReliefWidth": (_F_DETAIL_X - 0.0225, _DETAIL_BOTTOM - 0.0060),
-    # Left of the crop: the leader runs from the corner 12-24 deg below
-    # level, inside the corner's own quadrant, through the pinion's blank
-    # interior under its root and over the axis.  Its 23.5 mm text, centred
-    # on the keep, ends 2.5 mm short of the crop circle (at 32.5 mm in, run
-    # 20261031T233549214Z, the circle crossed its last letter).
+    # Left of the crop, leader entering the corner's quadrant 12-24 deg below
+    # level; text ends 2.5 mm clear of the crop circle.
     "FrontCornerRadius": (_CORNER_CENTER[0] - 0.0365, _CORNER_CENTER[1] - 0.006),
-    # The D-flat tool's end from F, under the crop: its single MAX on the
-    # value's line and the neck note's link on the row under it, left of F's
-    # witness line, on its own dimension line 9 mm under the neck width's
-    # (round 1: at 2.3 mm the two read as one line).  The line (~174) stays
-    # over the end view's teeth (top 0.1735) and the journal's outline
-    # (0.169); the ~26 mm block, centred on the keep, ends 12 mm left of F
-    # and right of the end view's tooth tips (x ~0.0585).
+    # D-flat tool end from F below the crop, 9 mm under FrontReliefWidth,
+    # clearing the end view's teeth and journal outline below.
     "FlatEnd": (_F_DETAIL_X - 0.025, _DETAIL_BOTTOM - 0.0160),
     # Left of the crop, just over the tool's end arc (centre ~0.105, 0.2003):
     # the leader enters the arc's own quadrant from the left, under the
     # detail label.
     "FlatToolRadius": (_F_DETAIL_X - 0.031, _DETAIL_BOTTOM + 0.0085),
 }
-# Round-6 render, detail B: a one-line value's text ran keep - 1.9 mm to
-# keep + 1.5 mm over its line at keep - 2.8 mm (.016 at keep y 185.8: text
-# 183.9-187.3, line 183.0); the flat end's stacked limits ran to keep +
-# 4.3 mm (182.8 at keep 178.5); ".007 SEE NOTE 4" ran 34.7 mm, so 2.6 mm a
-# character covers it.
+# Estimated character width (m) for Detail B dimension text clearance checks.
 DETAIL_CHAR_WIDTH = 0.0026
 _WIDTH_X, _WIDTH_Y = DETAIL_KEEP["FrontReliefWidth"]
 _WIDTH_HALF = (
@@ -746,21 +579,16 @@ if math.dist((_right, _top), DETAIL_CENTER) < DETAIL_CROP_RADIUS + 0.003:
     raise AssertionError("the neck width's text runs into detail B's crop")
 if _left < END_CENTER[0] + HALF_OD + 0.002:
     raise AssertionError("the neck width's text runs over the end view")
-# Top-left anchors.  The label stands left of the crop, 3 mm under the
-# corner R's text (its limits print to 5 mm under its point).
+# Top-left anchors. The label sits left of the crop, 3 mm under the corner R
+# text (whose limits extend 5 mm below its point).
 DETAIL_LABEL_XY = (0.042, _CORNER_CENTER[1] - 0.014)
-# The mark's "B" stands under the pinion, right of the face width's rear
-# witness line (x 199.7 mm) and 7 mm left of the tooth-tip Ø's lower arrow,
-# which now stands just behind F (run 20261031T233549214Z: at F - 5.7 mm
-# the "B" stood 1.4 mm from that arrow), clear of the mark circle.
+# Detail-B mark letter sits under the pinion, right of the face-width rear
+# witness line and clear of the tooth-tip Ø lower arrow and mark circle.
 PARENT_LETTER_XY = (PINION_REAR_X + 0.007, SIDE_CENTER[1] - HALF_OD - 0.0025)
 
-# Each frame's leader landing on its surface's upper outline, and the frame.
-# The neck's straight floor is 0.2 mm long between its two R0.10 corner tori,
-# so a silhouette hit-test there landed on a neighbour (run 10: a type-46
-# silhouette of another face). Like main's arbor finishes, each frame
-# attaches to the model FACE its spec control names, resolved on the
-# referenced part, at this landing, in the view CONTROL_VIEWS names.
+# Each FCF leader landing and frame position. Attaches to the spec control's
+# model FACE on the referenced part rather than a silhouette hit-test, which
+# can resolve onto an adjacent corner torus on the 0.2 mm neck floor.
 CONTROL_ATTACHMENTS = {
     "core_total_runout": (CORE_RUNOUT_LANDING, CORE_RUNOUT_FRAME),
     "front_neck_total_runout": (NECK_RUNOUT_LANDING, NECK_RUNOUT_FRAME),
@@ -774,17 +602,10 @@ TOOTH_SPACE_GAP_INDEX = 9
 TOOTHSPACE_NOTE_XY = (0.330, 0.115)
 
 # --- VIEW C: the gear end, enlarged 4:1 ---------------------------------------
-# The span over two teeth and the root envelope print as the part's native
-# dimensions (codjiflo P2 on cb74f3d8d: as gear-data text alone no feature
-# dimension carried them).  At 3:1 the span's dimension crossed the bores and
-# the flat (machinist review r8), so both print on an enlarged *Back view,
-# the front view's direction, in the empty lower-left field (x 13-215 mm, y
-# 13-75 mm: under the (70.74) row, left of the title block).  At 5:1 (run
-# 20261101T210436532Z) the span's limits stood 1.5 mm under the (70.74) text
-# and the root's 63 mm text, centred on its point, ran into the teeth; at 4:1
-# the tooth tips reach 17.96 mm round the axis, x 142-178 and y 18-54 mm.
-# Off its parent's projection line the view is a removed view: a letter and
-# a viewing arrow on the side view name it (drawing-guidelines.md rule 9).
+# Removed *Back view in the lower-left field (under the overall length, left
+# of the title block), named by a viewing arrow on the side view (rule 9).
+# Carries the native two-tooth span and root-envelope dimensions at 4:1 so
+# they stay clear of the bores, flat, and overall text.
 ENLARGED_SCALE = (4, 1)
 _ES = ENLARGED_SCALE[0] / ENLARGED_SCALE[1]
 ENLARGED_CENTER = (0.160, 0.036)
@@ -813,31 +634,20 @@ def _enlarged_sheet_angle(model_deg: float) -> float:
     return math.pi - math.radians(model_deg)
 
 
-# The span's anvils straddle SPAN_TEETH teeth about their gaps' bisector
-# (paper_drive_stock_native.author_span), model 36 deg, sheet 144 deg.  Its
-# dimension line stands 26 mm out along that bisector, 8 mm past the tips,
-# and its text 18.5 mm along the line up and right, over the teeth: the
-# block (then limits and a mate row) ran ~6.7 mm under to ~7.3 mm over its point
-# (run 20261101T210436532Z).  At 19.8 mm (run 20261101T214844567Z) it
-# topped out 3.22 mm under the (70.74) text (from 77.8 mm), close enough to
-# read as one callout (the audit wants 3.57); here it stands ~4.3 mm under
-# it and ~2.4 mm over the end of the bisector's construction line (35.9 mm
-# out), which struck the mate row at 5:1.
+# Span anvils straddle SPAN_TEETH teeth about their gap bisector (model 36°,
+# sheet 144°). Dimension line sits 26 mm out along the bisector, text 18.5 mm
+# along it so it clears both the overall length above and the construction line.
 SPAN_BISECTOR_SHEET_RAD = _enlarged_sheet_angle(
     GAP_AZIMUTH_DEG + 180.0 * SPAN_TEETH / TEETH
 )
 _SPAN_LINE_OUT = 0.026
 _SPAN_TEXT_ALONG = 0.0185
-# The root envelope's one-line text (63 mm) is centred on its point; its
-# leader runs from the shoulder under the text's right end (35 mm right of
-# and 3 mm under the point, run 20261101T214844567Z) toward the axis, so it
-# arrives along a gap bisector (sheet 216 deg, model 324) and its arrow lands
-# on a gap floor.  The point stands out along sheet 192 deg (model 348, also
-# a gap), far enough that the text ends 10 mm left of the teeth, under the
-# label.
+# Root envelope text sits along sheet 192° (10 mm left of the teeth, under
+# the VIEW C label); its leader runs from the text's right shoulder along
+# the sheet 216° gap bisector onto a gap floor.
 ROOT_LEADER_SHEET_RAD = _enlarged_sheet_angle(GAP_AZIMUTH_DEG + 14 * 360.0 / TEETH)
 _ROOT_TEXT_OUT = 0.0565
-# The root leader's shoulder end, from the root text's point (that run).
+# Root leader shoulder offset from the root text anchor.
 ROOT_SHOULDER_FROM_TEXT = (0.0350, -0.00305)
 ENLARGED_KEEP: dict[str, tuple[float, float]] = {
     "ToothSpan": (
@@ -1306,12 +1116,9 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (side, end, front, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Detail B is placed and dimensioned FIRST: its five dimensions live in
-    # StudProfile with the side view's, and in CoreFlatProfile, and a
-    # dimension already on the sheet is never imported again
-    # (draw_dt_pinion_spring's detail A), so the side view's targeted import
-    # skips the five the detail holds.  The detail is dimensioned uncropped
-    # and cropped after.
+    # Place and dimension Detail B first (uncropped, then cropped): its five
+    # dimensions share StudProfile/CoreFlatProfile with the side view, and
+    # SolidWorks skips dimensions already on the sheet on subsequent imports.
     detail = _placed_detail_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_detail(adapter, detail)
@@ -1382,7 +1189,8 @@ def build(adapter: Any) -> dict[str, str]:
         label="MHA-PD-08 tip chamfer callout",
     )
 
-    # The one running surface, authored on the part and read back (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).
+    # Journal is the one running surface, authored on the part and read back
+    # here (rule 6).
     part_model = _early_bound(
         _early_bound(side, "IView").ReferencedDocument, "IModelDoc2"
     )

@@ -350,13 +350,10 @@ SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 ISO_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# Left of the old 125 mm: the radius text now reads right of the spigot face,
-# so the two turned Ø stand further out, clear of the end view's AF. The
-# part has grown since r12's 18.0 (a 5.30 free end, a 12.70 face): the
-# centre moves left by half that growth at scale, so the spigot face and the
-# texts placed from it stay where r12's audit placed them.
+# Shift left by half of any length growth past 18 mm so the spigot face and
+# right-side turned diameters keep their horizontal clearance from END_CENTER.
 SIDE_CENTER = (0.115 - (SPIGOT_FACE_X - FREE_END_X - 18.0) * _S / 2000.0, 0.180)
-# 10 mm right of r12's 0.262: room for the flats' REF block left of the hex.
+# Leaves room for the hex AF stock reference left of the end view.
 END_CENTER = (0.272, SIDE_CENTER[1])
 # Low right, over the title block: the end view's tap callout runs out to
 # the right at the hole's height, above it.
@@ -379,11 +376,8 @@ def _side_y(sketch_v_mm: float) -> float:
 
 _SIDE_TOP = _side_y(_HALF_AF)
 _SIDE_BOTTOM = _side_y(-_HALF_AF)
-# Printed glyph pitch on the 2026-10-12 farm sheets (the layout audit's
-# boxes): retry09's turned Ø text ran 29.8 mm over its 13 glyphs
-# (20261012T124257186Z).  Text extents below are estimates at that pitch,
-# used to hold each text clear of the lines beside it; the layout audit's
-# text-on-line gate (_enforce_fixture_text_on_line) is the proof.
+# Measured glyph pitch (~2.29 mm/glyph) used to estimate text clearance
+# before _enforce_fixture_text_on_line checks the rendered ink.
 _GLYPH_PITCH = 0.0298 / 13
 
 
@@ -402,52 +396,25 @@ TURNED_DIA_GLYPHS = 3 + len(
     )
 )
 TURNED_DIA_TEXT_HALF_WIDTH = TURNED_DIA_GLYPHS * _GLYPH_PITCH / 2.0
-# Upper bounds from the larger banded, reamed callout (27.5 x 14.6 mm) this
-# bore printed before; the drilled Ø over its one process row is smaller.
+# Conservative bounds for the rod-bore callout (27.5 x 14.6 mm).
 BORE_CALLOUT_HALF_WIDTH = 0.0138
 BORE_CALLOUT_HALF_HEIGHT = 0.0073
-# The rod bore is the axial origin.  The bore's two stations (free end to
-# bore, bore to spigot face) hang under the view on one row, sharing the
-# bore's witness; the overall length, REF, runs outermost under them.  All
-# three are witnessed from axis points, so nothing under the view touches
-# the groove.  The spigot's length, from the faced end to the shoulder (r2
-# review: the lathe's own length), reads innermost under the spigot: the
-# turned profile's corners are on the lower silhouette, so its witnesses
-# drop from the shoulder's and the face's lower corners and end above the
-# stations' row.  The bore's Ø reads over the hex; the groove's station,
-# from the spigot face, over the spigot.  Its face-side witness starts above
-# the face's top corner, so it never runs down the face across the radius
-# leader.
-#
-# The two turned Ø stack right of the face, the smaller inside: the groove
-# root's extension lines run from the two roots across the face-side lip to
-# its dimension line, which stands root to root, and the spigot's stands a
-# pitch further out.  Each text breaks its own dimension line, the root's
-# below the axis and the spigot's above, so neither text crosses the other's
-# line and the two never read as one row.  Retry09 hung the root's text
-# under the view instead: SolidWorks ran its dimension line 20 mm down out of
-# the groove into a 30 mm horizontal shoulder beside the bore's station, and
-# the Ø read as an axial length (machinist review09).
+# Side-view layout: spigot length sits innermost below the spigot, then the
+# two rod-bore stations (sharing the bore witness), then overall length REF.
+# Rod-bore Ø sits above the hex; groove station sits above the spigot with
+# its face witness starting above the top corner, clear of the radius leader.
+# The two turned Ø stack right of the face (root Ø inside, spigot Ø outside),
+# breaking their lines on opposite sides of the axis so texts stay distinct.
 _FACE_SHEET_X = _side_x(SPIGOT_FACE_X)
 _HEX_MID_X = _side_x((FREE_END_X + SHOULDER_X) / 2.0)
-# The groove's radius reads in the open air right of the spigot face, over
-# the root Ø's text and under its upper extension line, inside the root Ø's
-# dimension line.  Its radial leader climbs from the elbow to the
-# face-side material arc (r1 review: the shelf at the OD ran along the
-# spigot Ø's extension and the arrow sat at the mouth).  The leader crosses
-# the face outline and the root Ø's extension line, never a dimension line
-# (drawing-guidelines.md rule 14).  Native15 measured the full shoulder
-# starting 15.2764 mm left of and 2.7781 mm below the keep for its eleven
-# radius glyphs: the run-in is the text's half width plus a lead, so the
-# stack's is estimated from the glyph pitch.  The proofs below need only the
-# arrow on the material arc, the leader radial and the ink clear of the
-# dimension lines, whatever run-in SolidWorks draws.
+# Groove radius sits right of the spigot face between the root Ø text and its
+# upper extension line, with its radial leader climbing to the face-side arc
+# clear of dimension lines (rule 14). Run-in is estimated from glyph pitch;
+# the geometry proofs verify the arc landing and clearance directly.
 RADIUS_INK_SLOP = 0.0004
 RADIUS_STATION_CLEARANCE = 0.002
-# The part's LIMIT band (owner ruling 2026-10-17, review r4) prints two rows,
-# R and the upper limit over the lower limit, at its places (the part owns
-# the text; this only sizes it).  Under them the dimension's own callout row
-# reads FULL R (owner ruling, review r5): the widest of the three rows.
+# Part LIMIT band (owner ruling 2026-10-17) prints upper over lower limit,
+# with FULL R below (owner ruling), the widest of the three rows.
 RADIUS_GLYPHS = 1 + max(
     len(printed_text(value, DRAWING_PRECISION_BY_NAME["GrooveRadius"]))
     for value in (GROOVE_RADIUS, GROOVE_RADIUS_MIN)
@@ -459,29 +426,16 @@ RADIUS_SHOULDER_LEAD = 0.0152764 - _NATIVE15_RADIUS_GLYPHS * _GLYPH_PITCH / 2.0
 RADIUS_SHOULDER_RUN_IN = RADIUS_TEXT_HALF_WIDTH + RADIUS_SHOULDER_LEAD
 RADIUS_SHOULDER_DROP = 0.0027781
 _CALLOUT_BELOW = 4  # swDimensionTextParts_e.swDimensionTextCalloutBelow
-# Row pitches from the layout audits' display data (same template): r12's
-# GrooveRadius (20261017T053834039Z) printed its upper limit on the keep and
-# the lower 4.5257 mm under it, the shoulder under the lower row; a callout
-# row prints 5.5563 mm under the last value row (pd-latch-hook's RoundR,
-# "FULL ROUND", 20261015T223846658Z), and SolidWorks re-centres the stack
-# on the keep, so a callout row under a LIMIT lifts the limits half a
-# callout pitch and drops the shoulder, under the callout, as far:
-# dt-cone-gear's FloorDia, a LIMIT over "ROOT ENVELOPE", hangs its shoulder
-# 7.3038 mm under its keep (20261015T201555493Z).
+# Measured template row pitches: LIMIT rows sit 4.5257 mm apart and a callout
+# row sits 5.5563 mm below. SolidWorks re-centres the stack on the keep,
+# dropping the shoulder under a LIMIT + callout to 7.3038 mm below the keep.
 LIMIT_ROW_PITCH = 0.0045257
 CALLOUT_ROW_PITCH = 0.0055563
 GROOVE_RADIUS_SHOULDER_DROP = LIMIT_ROW_PITCH + CALLOUT_ROW_PITCH / 2.0
 _GROOVE_CENTRE_XY = (_side_x(GROOVE_X), _side_y(GROOVE_CENTRE_R))
-# The three rows stand 14.5 mm from the shoulder to the upper limit's ink
-# (r12 printed ink from 0.99 mm over a row's position to 4.42 mm over it),
-# and the air over the root Ø's text (its ink tops out 2.03 mm under the
-# axis, r12) up to the root Ø's upper extension line (15.4 mm over the axis)
-# is 17.4 mm.  The shoulder 1 mm under the axis stands the callout row's
-# ink 2.0 mm over the root Ø's text, so the two never read as one row, and
-# the upper limit's 1.9 mm under the extension line.  On r12's keep the
-# callout row would have pushed the upper limit onto that line.  The text
-# runs 2 mm plus its run-in right of the face, as r1-r4's did; the run-in
-# is the callout row's, the widest.
+# The three-row stack spans 14.5 mm inside the 17.4 mm band between root Ø
+# ink and its upper extension line. Placing the shoulder 1 mm below the axis
+# keeps ~2 mm clearance at both top and bottom; text starts 2 mm right of face.
 RADIUS_TEXT_XY = (
     _FACE_SHEET_X + 0.002 + RADIUS_SHOULDER_RUN_IN,
     SIDE_CENTER[1] - 0.001 + GROOVE_RADIUS_SHOULDER_DROP,
@@ -496,9 +450,7 @@ RADIUS_PREDICTED_TIP_XY = tuple(
     centre + (elbow - centre) * GROOVE_RADIUS * _S / 1000.0 / _ELBOW_RUN
     for elbow, centre in zip(RADIUS_ELBOW_XY, _GROOVE_CENTRE_XY)
 )
-# The root Ø's dimension line stands where r1-r4 tuned it, 6 mm right of
-# their one-row limit's eight glyphs, centred 2 mm plus that text's run-in
-# right of the face.
+# Root Ø dimension line sits 6 mm right of an 8-glyph single-row radius block.
 _SINGLE_ROW_RADIUS_GLYPHS = 8
 _R4_RADIUS_TEXT_X = (
     _FACE_SHEET_X
@@ -535,24 +487,10 @@ SIDE_KEEP = {
     ),
     "GrooveRadius": RADIUS_TEXT_XY,
 }
-# The groove's root Ø is a doubled distance, the groove's axis to its root
-# point (build_mg_output_fixture._groove_profile: AddSpecificDimension
-# swDiametricLinearDimension, Diametric proven on the part), so the sheet
-# reads it as a diameter only while its dimension line stands across the
-# groove, root to root.  What the sheet's import reads back, by the SDK
-# (IDisplayDimension.Type2, swDimensionType_e; IDisplayDimension.Diametric
-# "toggles between radial and diameter" and "between radial linear and
-# diametric linear" display dimensions, True for "the diameter/doubled
-# distance"): retry10 read the imported GrooveRootDia as swDiameterDimension
-# (6) with Diametric True (farm 20261012T170144152Z), the diameter family's
-# type, the way the obsolete GetType folds radial and diametric into one.
-# The proof takes that or the authoring type itself, swDiametricLinearDimension
-# (15, "doubled distance linear dimension"), with Diametric set: a plain
-# linear (2, 11, 12), the groove's radius (5), a single-distance radial
-# linear (14) or any doubled type shown single (Diametric False) fails.
-# The type pair alone cannot tell the root Ø from a circle's Ø, which reads
-# the same, so the proof also reads the model dimension's value, the
-# doubled distance itself, then the ink root to root.
+# GrooveRootDia is authored as a doubled distance (swDiametricLinearDimension,
+# 15) but SolidWorks may report imported Type2 as swDiameterDimension (6)
+# with Diametric=True. Accept either with Diametric set, and also verify the
+# model system value and root-to-root rendered ink.
 _DOUBLED_DISTANCE_TYPES = {
     6: "swDiameterDimension",
     15: "swDiametricLinearDimension",
@@ -564,11 +502,9 @@ GROOVE_ROOT_SHEET_YS = (
     _side_y(-GROOVE_ROOT_DIA / 2.0),
     _side_y(GROOVE_ROOT_DIA / 2.0),
 )
-# GetDisplayData reads the window's rendering, up to ~1.1 mm off the print at
-# fit (the layout doc's COM traps); retry09's stray leg ran 20 mm.
+# GetDisplayData window readback can drift up to ~1.1 mm from the print.
 GROOVE_ROOT_INK_SLOP = 0.0015
-# SolidWorks starts an extension line 1 mm off its feature (retry09: the
-# spigot Ø's, 1.0 mm right of the face).
+# SolidWorks starts extension lines 1 mm off the feature.
 EXTENSION_START_GAP = 0.001
 # After the measured turn, the end view's flats are horizontal, corners
 # left/right: AF is its height, AC its width.  AF reads left of the hex as a
@@ -589,21 +525,10 @@ END_KEEP = {
         END_CENTER[1],
     ),
 }
-# The tap callout reads right of the end view at the hole's height.  Its
-# shoulder clears the corner and the small tap cross; AF witnesses run left.
-# ``callout_xy`` is the text block's centre both ways (the r3 sheet,
-# 20261017T032030239Z: two rows inked centred at (336.9, 189.35) mm for
-# (337.2, 189.6)), and the shoulder sits under the bottom row: 5.6 mm under a
-# two-row block's centre (the v1 and r3 sheets' ink).  The rows pitch 6.0 mm
-# (r3), so the extent row, FULL THREAD TO ROD BORE, grows the block a pitch
-# about its centre: the centre rises half a pitch more and the shoulder stays
-# 4 mm over the hole, its leader rising to it, not lying along the bore's
-# centreline.  Widths, in r3's 3.4 mm capitals: TAP INTO BORE 4-40 UNC - 2B
-# (depth) (10.1) printed 85.0 mm; less INTO BORE, the thread row is ~59.3 mm;
-# r3's general note FULL THREAD TO ROD BORE. printed 61.2 mm in the same
-# capitals, so the extent row is ~60.2 mm without its full stop.  This half
-# width holds ~63 mm, the widest row and the 1.5 mm a side the two-row half
-# width (87 mm over ~84) kept, so the text still starts ~6 mm off the corner.
+# Tap callout sits right of the end view (callout_xy is block centre; rows
+# pitch 6.0 mm and shoulder sits 5.6 mm below a 2-row centre, so lifting by
+# half a pitch for the 3rd row keeps the shoulder 4 mm above the hole).
+# Half-width 31.6 mm fits the ~60 mm widest row ~6 mm off the hex corner.
 _TAP_CALLOUT_HALF_WIDTH = 0.0316
 _TAP_CALLOUT_ROW_PITCH = 0.0060
 _TAP_CALLOUT_SHOULDER_DROP = 0.0056 + _TAP_CALLOUT_ROW_PITCH / 2.0
@@ -616,17 +541,8 @@ _TAP_THREAD_TEXT = f"{TAP_SPEC.size.lstrip('#')} UNC"
 # A band on either depth: the thread's is REF (bracketed), the drill's is the
 # title block's .X.
 _BAND_MARKS = ("<MOD-PM>", "±", "+/-")
-# SolidWorks' own descriptive "#4-40 Tapped Hole" note: the native callout
-# states the thread, so none may reach the print.  How many SolidWorks pins
-# is the tap's, measured, not derived: with the same three views, the same
-# sketch-only targeted imports (the tap is never imported) and the same
-# centre-mark recipe, the up-to-next tap (TAP TO BORE 4-40 UNC - 2B THRU)
-# brought one on swmaker000005 and on swmaker000009 (farm runs
-# 20261012T025810090Z, 20261012T064524082Z: "removed 1 redundant final
-# drawing notes"), and the blind tap that replaced it brings none (retry08,
-# 20261012T111849499Z on swmaker000005: "removed 0 ..., expected 1").
-# finalize_drawing still sweeps every sheet for the note, so one that comes
-# back fails the census instead of printing beside the callout.
+# SolidWorks can auto-pin a "#4-40 Tapped Hole" note (observed on up-to-next
+# taps, absent on blind taps); finalize_drawing sweeps sheets to reject it.
 TAPPED_HOLE_NOTE = "Tapped Hole"
 AUTO_TAPPED_HOLE_NOTES = 0
 
@@ -854,9 +770,7 @@ def _radius_leader_ink_problem(
     def on_ray(point: tuple[float, float]) -> bool:
         return abs((point[0] - centre[0]) * uy - (point[1] - centre[1]) * ux) <= slop
 
-    # A stroke on the radial line through the tip is leader, even when that
-    # line runs nearly level (r1's shelf at the OD); the shoulder is the one
-    # level stroke off it.
+    # Strokes on the tip ray are leader; the level stroke off it is the shoulder.
     radial = [stroke for stroke in ink if all(on_ray(point) for point in stroke)]
     if not radial:
         return "radius draws no radial leader"
@@ -880,9 +794,8 @@ def _radius_leader_ink_problem(
         return "radius shoulder does not run right from the leader's outer end"
     axis_y = centre[1] - GROOVE_CENTRE_R * _S / 1000.0
     root_y = centre[1] - radius
-    # The floor is the root Ø's text, whose ink tops out 2 mm under the axis
-    # (r12: 177.97 mm); the shoulder stands 1 mm under the axis so the three
-    # rows over it clear the extension line (RADIUS_TEXT_XY).
+    # Shoulder sits 1 mm below axis (above root Ø text, 2 mm below axis) so
+    # the three-row stack clears the upper extension line (RADIUS_TEXT_XY).
     if not (
         axis_y - RADIUS_STATION_CLEARANCE
         <= start[1]
@@ -943,8 +856,7 @@ def _prove_groove_radius(adapter: Any, view: Any, radius: Any, station: Any) -> 
         )
     ):
         raise RuntimeError("GrooveRadius lost the part's LIMIT band")
-    # The dimension's own callout row, read back: FULL R defines the groove's
-    # width (2R) and walls across the whole band (owner ruling, review r5).
+    # Read back FULL R callout (owner ruling): defines 2R groove width and walls.
     callout = str(display.GetText(_CALLOUT_BELOW) or "")
     if callout != GROOVE_RADIUS_CALLOUT:
         raise RuntimeError(
@@ -1037,11 +949,9 @@ def _tap_callout_resolved(resolved_parts: dict[int, str]) -> bool:
     )
 
 
-# swDimensionTextParts_e: a hole callout's definitions (5-8: prefix, suffix,
-# callout above, callout below) and the writable part each is set through
-# (1-4), as draw_fr_harmonic_base._set_cross_tap_callout_text writes 3 and
-# reads back 7.  The native thread row is the prefix's (retry09), so the
-# below definition prints the extent row directly under the thread.
+# swDimensionTextParts_e: readback definition parts (5-8: prefix, suffix,
+# callout above, callout below) mapped to writable parts (1-4). The native
+# thread row sits in prefix, so callout-below puts the extent row right under it.
 _CALLOUT_DEFINITION_PARTS = {5: 1, 6: 2, 7: 3, 8: 4}
 _CALLOUT_PREFIX_DEFINITION = 5
 _CALLOUT_BELOW_DEFINITION = 8
@@ -1250,11 +1160,8 @@ def _prove_groove_root_diameter(annotation: Any) -> None:
     )
 
 
-# The template centre-marks every hole as each view is placed (the knife
-# mount's convention, #913), so the end view arrives with its tap marked:
-# AutoInsertCenterMarks2 printed a second mark over it (DetailItem347/350,
-# 2026-10-12 farm sheet), and so did an explicit InsertCenterMark3 on the
-# drill circle (run05: found 2).  The sheet adds none; it proves the one.
+# Template auto-marks holes on view placement (#913), so the end view arrives
+# with the tap marked (adding another creates duplicates); prove the one mark.
 _CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
 # How far the mark's ink centre may sit from the tap's axis on the sheet.
 CENTER_MARK_AXIS_SLOP = 0.0005
@@ -1363,10 +1270,8 @@ def _rod_bore_face(adapter: Any, view: Any) -> Any:
     if feature is None:
         raise RuntimeError("rod bore axis source has no RodBore feature")
     source_face = _rod_bore_cylinder_face(feature, context="source part")
-    # Map the feature, then reacquire its face in this rotated view's topology.
-    # IView::GetCorresponding explicitly supports IFeature; IFeature::GetFaces
-    # returns its owned faces. Direct GetCorrespondingEntity(source_face) was
-    # null on retry13 despite the source cylinder passing the full census.
+    # Map the feature via IView::GetCorresponding then fetch its faces; direct
+    # GetCorrespondingEntity on the cylinder face returned null in the rotated view.
     in_view_feature = native.GetCorresponding(feature)
     if in_view_feature is None:
         raise RuntimeError("RodBore feature has no end-view correspondence")

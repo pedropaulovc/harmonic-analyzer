@@ -85,10 +85,9 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (3.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0  # model mm -> sheet m
 
-# Third angle: the profile turns *Top by -90 deg, so model +Z runs LEFT and
-# the end face the collar is dimensioned from (z 0) is the profile's right
-# end.  The end view looks along -Z from the +Z end, so it projects on the
-# LEFT of the profile, sharing its axis height.
+# Third angle: *Top rotated -90 deg sends model +Z left, placing the z = 0
+# datum face at the profile's right end. The end view looks along -Z from the
+# +Z end and sits left of the profile on the same axis height.
 PROFILE_CENTER = (0.205, 0.165)
 END_CENTER = (0.085, PROFILE_CENTER[1])
 ISO_CENTER = (0.345, 0.205)
@@ -97,17 +96,15 @@ _PROFILE_RIGHT = PROFILE_CENTER[0] + COLLAR_LEN * _S / 2.0  # z 0 face, 0.235
 _PROFILE_TOP = PROFILE_CENTER[1] + COLLAR_OD * _S / 2.0  # 0.1875
 _PROFILE_BOTTOM = PROFILE_CENTER[1] - COLLAR_OD * _S / 2.0  # 0.1425
 
-# The bore is a solid circle only end-on, so its callout stays there (a
-# standard drilled hole is defined by its callout, drawing-guidelines.md rule 12 (hole and slot callouts say what to do)); its leader runs
-# up-left, clear of the OD centre mark.
+# Bore stays on the end view (its only solid circle), leader running up-left
+# clear of the OD centre mark.
 END_KEEP = {
     "BoreDia": (0.040, 0.210),
     "CollarOd": (0.040, 0.120),  # moved onto the profile below
 }
-# Length and pin station under the profile, the shorter station nearer the
-# part, both from the right end face; the pin hole's leader runs up-left to
-# its circle (round 1 review: with the station above the profile the leader
-# crossed its dimension line); the OD right of the part.
+# Length and pin station below the profile from the right end face (shorter
+# station nearer the part), keeping the pin-hole leader up-left clear of the
+# station dimension line. OD sits right of the part.
 PROFILE_KEEP = {
     "Depth": (PROFILE_CENTER[0], _PROFILE_BOTTOM - 0.022),
     "PinHoleCz": (_PROFILE_RIGHT - 0.012, _PROFILE_BOTTOM - 0.010),
@@ -124,12 +121,10 @@ DIMENSION_CALLOUTS = {
     "PinHoleDia": PIN_HOLE_CALLOUT,
 }
 
-# Feature requirements (package:features; the drilled_block adapter's kinds):
-# the collar in its model frame, the bore axis along +Z from the z 0 end
-# face, the spring-pin hole along Y through both walls at the centred
-# station.  The declarations print nothing; each band is the one the sheet
-# prints (DRAWING_PRECISION_BY_NAME places, the title block's rows, the pin
-# hole's own +.0025/.0000).
+# Feature requirements (package:features; drilled_block adapter) in the model
+# frame: bore along +Z from z = 0, spring-pin hole along Y through both walls.
+# Bands match what the sheet prints (title block rows plus +.0025/.0000 on the
+# pin hole).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_arbor_collar"
 _GEOM = "dt_pinion_arbor_collar_geometry"
@@ -234,11 +229,9 @@ requirement(
     },
     precision={"dia": _P["PinHoleDia"], "station": _P["PinHoleCz"]},
 )
-# swAnnotationType_e.swCenterMarkSym.  The template centre-marks a view's
-# circles as it is placed; an unconditional auto_center_marks printed a second
-# identical mark over the end view's (layout audit duplicate-annotation,
-# DetailItem347/350 on r0 of #1697; the dt_pinion_cam_pin precedent), so each
-# view gets one only if the template did not, and proves exactly one.
+# swAnnotationType_e.swCenterMarkSym. The template auto-marks circles on view
+# placement; calling auto_center_marks unconditionally duplicates the end-view
+# mark (#1697), so add one only when absent and assert exactly one.
 _CENTER_MARK_ANNOTATION = 13
 
 

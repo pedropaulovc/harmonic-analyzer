@@ -69,9 +69,8 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 
-# A 3.64 x .90 U whose shallowest step is .045: at 3:1 the brass U's longer
-# slot ran it into the right border, so 2:1, the next standard scale, which
-# still shows every step and leaves the depths' words room on its left.
+# 2:1 fits the 3.64 x .90 U (shallowest step .045) inside the border with room
+# on the left for depth callouts.
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 RATIO = VIEW_SCALE[0] / VIEW_SCALE[1]
@@ -99,28 +98,20 @@ SHEET_BOX = (
     *front_xy(max(x for x, _ in _POINTS), max(y for _, y in _POINTS)),
 )
 
-# --- Measured text (layout audit) ----------------------------------------------
-# A vertical dimension whose text stands outside its extension lines prints
-# the text left of its dimension line, the line at the text's right edge (r10
-# render); text inside them is centred on the line. Widths (sheet m): a
-# three-place value 10 mm, a two-place value 7.6 mm; a capital 2.5 mm (r11
-# layout audit: 79.6 mm for 32 characters). A
-# line of dimension text stands 5 mm in a block (value, then each callout
-# line).
+# --- Measured text geometry (sheet m) -----------------------------------------
+# Outside vertical dimension text sits left of its dimension line (line at text
+# right edge); inside text centers on the line. Approximate sizes: 3-place value
+# 10 mm, 2-place 7.6 mm, capital letter 2.5 mm, line pitch 5 mm.
 DEPTH_TEXT_WIDTH = 0.010
 TWO_PLACE_TEXT_WIDTH = 0.0076
 CHAR_WIDTH = 0.0025
 LINE_HEIGHT = 0.005
 
 # --- Front view dimension text (sheet m) ---------------------------------------
-# Left of the U, from the seat line: the grip span nearest, its text under
-# the U left of its line; the spring arm's width further out, its text
-# centred on its line inside its span. Further out the depths, the deepest
-# nearest the U: each text stands left of its own line under its own
-# extension line and a row under the shallower one's, so every line further
-# out ends above it and every line nearer stands right of it. The U's height
-# stands right of the bridge. Over the U, every length from the south end in
-# rows, the shortest nearest, the U's length outermost.
+# Left of the U from the seat line: grip span nearest, spring-arm width next
+# (centered inside its span), then depths stepped outward (deepest nearest) with
+# each text below its extension line so outer lines clear it. Overall height sits
+# right of the bridge; lengths stack above the U from shortest to overall.
 GRIP_X = FRONT_ORIGIN[0] - 0.004
 SPRING_X = FRONT_ORIGIN[0] - 0.010
 DEPTH_X0 = FRONT_ORIGIN[0] - 0.011
@@ -151,7 +142,7 @@ def _block_height(name: str) -> float:
     return (1 + len(part.CALLOUTS_BELOW.get(name, "").splitlines())) * LINE_HEIGHT
 
 
-# Dimensions whose text stands outside, left of the line.
+# Dimensions with text outside, left of the dimension line.
 OUTSIDE_LEFT = frozenset(
     {"GripSpan", *(part.blade_depth_name(t) for t in part.BONDED_TEETH)}
 )
@@ -186,25 +177,19 @@ def front_keep() -> dict[str, tuple[float, float]]:
 FRONT_KEEP = front_keep()
 
 # --- Bottom view ---------------------------------------------------------------
-# The stock's thickness across the edge view, just left of the U's south end.
-# Its arrows stand 2 mm apart, too close to hold the text, so the text (value,
-# SHEET STOCK under it) stands off below and left on a leader, clear of both
-# extension lines (pd-platen-clip's SheetDepth).
+# Stock thickness across the edge view, left of the south end. The 2 mm arrow
+# gap is too narrow for text, so the value + SHEET STOCK sits below-left on a
+# leader clear of both extension lines.
 SHEET_THICK_X = SHEET_BOX[0] - 0.008
 BOTTOM_KEEP = {"SheetThick": (SHEET_THICK_X, BOTTOM_CENTER_Y)}
 OFFSET_TEXT = {"SheetThick": (SHEET_BOX[0] - 0.035, BOTTOM_CENTER_Y - 0.014)}
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, in the part frame
-# (build_dt_cone_gear_tl_phasing_comb: the U on the Front plane, x north from
-# the south end, y outward through the near arm from the seat line (the near
-# T030 blade's edge), the sheet extruded +Z from z = 0). Every step's start,
-# the T006 level's end, the slot's length and the U's length run from the
-# south end; every blade's depth and the grip span from the seat line; the
-# spring arm's width from its inner edge and the U's height from the far
-# edge. Lengths and widths take the title block's .XX row, the depths and the
-# grip span its .XXX row; the thickness is the stock's reference, the sheet
-# bought .020 +/-.002 (part.SHEET_LIMITS_MM). The declarations print nothing.
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (U on Front plane, +X north from south end, +Y outward from seat
+# line, +Z extruded from z = 0). Step starts, T006 end, slot length, and U
+# length run from the south end; depths and grip span from the seat line; spring
+# arm width from its inner edge; U height from the far edge. Lengths/widths use
+# .XX, depths/grip use .XXX, and thickness is stock ref (.020 +/-.002).
 _P = part.DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cone_gear_tl_phasing_comb"
 _FAR_MM = part.GRIP_SPAN + part.SPRING_WIDTH

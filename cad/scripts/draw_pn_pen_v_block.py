@@ -170,36 +170,18 @@ VIEW_SCALE = (4, 1)
 ISO_SCALE = ISOMETRIC_VIEW_SCALE
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0  # sheet metres per model mm
 
-# Sheet layout (meters).  At 4:1 the 27.3 x 18 block, 22.2 deep across its
-# body, is 109.2 x 72 mm in the front view, 109.2 x 88.8 in the bottom view
-# and 88.8 x 72 in the end view and the section.  The front (x 0.045..0.155,
-# y 0.156..0.228) stacks over the bottom view (y 0.039..0.128), both left of
-# the title block (x 0.216); the end view (x 0.188..0.276) and section A-A
-# (x 0.306..0.394) share the front's row, 33 mm and 30 mm apart.
-# The isometric runs 3:2 (pn_pen_v_block_spec).  At 1:1 an isometric projects
-# a model axis at 0.8165 of its length, so the block's ink is (27.3 + 22.2) x
-# 0.7071 = 35.0 wide and 18 x 0.8165 + 49.5 x 0.4082 = 34.9 tall (the old 36 x
-# 18 x 18 chamfered block computed 38.2 wide against the 38.3 farm
-# 20261014T005925878Z measured); at 3:2, 52.5 x 52.4.  Centred at (0.315,
-# 0.097), its ink centred 1.8 mm under it as measured, it fills x
-# 0.289..0.341, y 0.069..0.121: 78 mm right of the drilled diameter's callout
-# (to x ~0.213), 4 mm over the title block (top 0.0651), under the flank
-# angle's text (x ~0.2815..0.2955, from y ~0.134).
-# Its scale note (top-left anchor, ~58 mm wide) beside it at mid-height, from
-# x 0.350 (9 mm right of the ink) to ~0.408, 11 mm inside the border (0.4188),
-# under the caption and over the title block.
+# Sheet layout (m) at 4:1: front view top-left stacked above bottom view
+# (both left of the title block at x=0.216); right end view and section A-A
+# share the front row. The 3:2 isometric sits below the end view, clear of
+# PivotDia's callout and the title block, with its scale note to the right.
 FRONT_CENTER = (0.100, 0.192)
 BOTTOM_CENTER = (FRONT_CENTER[0], 0.0836)
 RIGHT_CENTER = (0.232, FRONT_CENTER[1])
 SECTION_CENTER = (0.350, FRONT_CENTER[1])
 ISO_CENTER = (0.315, 0.097)
 ISO_NOTE_XY = (0.350, 0.097)
-# The tap's callout rows centre on this point.  Ending "INTO PIVOT BORE" the
-# rows run at most 27 characters ("Ø .089 DRILL INTO PIVOT BORE"), ~71 mm:
-# x ~0.165..0.236 at y ~0.249 / 0.255, over the end view (top 0.228), right of
-# section line A's top end and label (x 0.105) and 66 mm left of the pivot
-# chamfer's line (from x ~0.302, SECTION_KEEP).  The leader runs from the
-# hole (x 0.105, y 0.204) up-right across the block's top edge.
+# Tap callout centered above the end view, right of section line A and clear
+# of the pivot chamfer line, with its leader running up-right from the tap.
 TAP_CALLOUT_XY = (0.200, 0.252)
 # Section A-A's cutting line: the pivot-bore axis (x = PIVOT_BORE_X), 1.5 mm
 # past the bottom and top faces, so the cut closes across the whole block.
@@ -250,23 +232,9 @@ def _sy(model_y_mm: float) -> float:
     return SECTION_CENTER[1] + (model_y_mm - _CY) * _S
 
 
-# Per-view survivors of the marked-dimension import: parametric name -> sheet
-# position.  Single-row text: its ink ~1.8 mm under to ~1.7 mm over the keep,
-# its dimension line ~3.3 mm under it (r9 / r11 sheets 20261014T011745149Z,
-# 20261014T023836943Z).
-# Front: the height left; the tap's coordinates from the paper-end/bottom
-# corner right of and below the view (the station at y 0.136, ink to ~0.138,
-# its extension lines at x 0.105 / 0.154 down to ~0.132, 4 mm over the bottom
-# view's NeckZ0 extension line at y 0.127).  Between it and the view, the
-# tap's wall to the step: its reference line runs from the thread's rim
-# toward the step at the tap's height (x ~0.110..0.117, y 0.204), its
-# extension lines straight down through the face, right of the section
-# line, to its line 11 mm under the bottom face, inside the station's
-# extension lines.  Over the view they would cross the tap callout's leader.
-# The keep is the line itself (farm 20261101T085904510Z: at 6 mm under, y
-# 0.150, the line's outside leg ran along section line A's arrow, drawn at
-# the cutting line's bottom end, 1.5 mm model under the face), so the line
-# stands 5 mm under that arrow and 7 mm over the station's text.
+# Front view: height left; tap coordinates right and below the view. TapWall
+# sits between the view and TapX (11 mm below bottom face, clear of section
+# line A's lower arrow and the tap callout leader above).
 _SECTION_ARROW_Y = _fy(SECTION_LINE_MODEL_MM[0][1])
 FRONT_KEEP = {
     "Height": (_fx(BLOCK_LENGTH) - 0.014, _fy(_CY)),
@@ -277,58 +245,21 @@ FRONT_KEEP = {
         _SECTION_ARROW_Y - 0.005,
     ),
 }
-# The wall's 6.5 mm run cannot hold its ~21 x 9 mm two-row text (the
-# frame's lesson): native OffsetText parks it on a leader right of the line,
-# ~6 mm clear of its extension lines, between the view's bottom face (~3.5 mm
-# over the text) and the station's text (~7 mm under), its leader dropping
-# to the line's right end; the anchor is the value row's bottom centre.
+# TapWall's 6.5 mm span cannot hold its two-row text, so OffsetText places
+# it on a leader right of the dimension line between the view and TapX.
 TAP_WALL_TEXT_XY = (0.134, _fy(0.0) - 0.007)
 _TEXT_SETTLE_M = 0.0005
-# Paper end: one baseline row under the view from the body's front face (the
-# view's left edge, x 0.188), nested shortest-innermost 7 mm apart so no
-# extension line crosses a dimension line it does not end on: the V's front
-# and back mouth edges (x 0.208, 0.256).  The back edge stands right of the
-# front, so its extension line passes right of the front's span; its line,
-# the lower, at ~0.140.  The neck's faces and the depth print in the bottom
-# view, where its step is an outline change (blind review final8: here,
-# edge-on beyond the neck's end face, they read as ribs; final9: the depth
-# closes their row there, so the back face's "20.10" no longer reads as the
-# overall).
-# * the flanks' angle to the bottom face, "2X 45°", measured at the back
-#   mouth corner (x 0.256, y 0.156) in the wedge vertically opposite the
-#   groove's: under the bottom face, between the flank's and the face's
-#   continuations past the corner, where the build's sketch measures it.  Its
-#   arc stands on that wedge's bisector 12 mm about the corner, out of the
-#   view (x ~0.264..0.268, y ~0.148..0.156), right of the back edge's
-#   extension line (x 0.256, straight down from the corner); its text,
-#   offset off the arc on a leader (draw_pd_transgear_thumbnut's countersink
-#   angle), stands right of the view under section A-A's dimension rows:
-#   ~14 mm at x ~0.2815..0.2955, y ~0.1335..0.1375, its shelf (~0.133) 5 mm
-#   under the far wall's line (~0.1377), 12 mm from the near wall's outside
-#   arrow (tail x ~0.299, y ~0.1445) and 10 mm left of section A-A (x
-#   0.306).  Release review 41bbeec: at y ~0.148 its shelf (~0.1453) ended
-#   1 mm short of that arrow's tail at its height and read as one line.
-#   Blind review final9: in the groove's wedge the arc, through the text,
-#   ran into its "4"; final8: placed outside the wedge it measures,
-#   SOLIDWORKS swept the arc 40 mm about the corner through the depth row's
-#   text.
-# * the apex flat's width under the flat, inside the V's opening (its text
-#   ~5 mm under the flat, its line ~10 mm under, model y ~2.5, where the
-#   opening is 28 mm wide), so its extension lines drop ~11 mm from the
-#   flat's ends (x 0.228 / 0.236) through air (round 3 review: over the view
-#   they ran across the whole end face).
-# * the flat's height, a reference "(.20)", right of the view (x
-#   ~0.283..0.292), 12 mm clear of section A-A (from x 0.306).
-# * the back neck edge's break, "2X .080" over "X 45°" with "CLEARS
-#   MHA-PN-01" above (owner seat ruling 2026-11-23): its run along the top
-#   (x 0.2594..0.2676, the view's top at y 0.228), its text centred at x
-#   0.270 (rows ~0.248..0.292 wide at most) 16 mm over the top: its line
-#   ~8 mm over the top face, the block to ~0.252, 10 mm right of the tap
-#   callout's rows (to x ~0.236), 12 mm left of section A-A's pivot
-#   station and chamfer rows (from x 0.302) and 15 mm under the border.
+# Paper-end view:
+# - V mouth edges nested below the view from the body's front face (neck faces
+#   and overall depth print in the bottom view).
+# - VFlankAngle ("2X 45°") arc sits in the vertically opposite wedge below the
+#   back mouth corner; text is offset right of the view, clear of section A-A.
+# - Apex flat width sits inside the V opening; its height reference sits right.
+# - Neck edge break ("2X .080 X 45°", CLEARS MHA-PN-01, owner ruling
+#   2026-11-23) sits above the view, clear of the tap callout and section A-A.
 _END_ROW = 0.007
 # The flank's continuation past the corner runs down-right at the flank's
-# angle under the bottom face's line; the arc stands on the bisector between.
+# angle under the bottom face's line; the arc sits on the bisector between.
 _FLANK_ARC_BEARING = -math.radians(90.0 - V_ANGLE_DEG / 2.0) / 2.0
 _FLANK_ARC_RUN = 0.012
 FLANK_ANGLE_TEXT_XY = (_rz(BODY_Z1) + 0.0125, _ry(0.0) - 0.0205)
@@ -344,53 +275,17 @@ RIGHT_KEEP = {
     "VFlatY": (_rz(BODY_Z1) + 0.012, _ry(V_FLAT_Y / 2.0)),
     "NeckBreak": (0.270, _ry(BLOCK_HEIGHT) + 0.016),
 }
-# Bottom (front faces at the top, y 0.128 for the body's, 0.1196 for the
-# neck's):
-# * the stations from the paper end under the view, one baseline row nested
-#   shortest-innermost 6.5 mm apart: the relief step, the pivot axis and the
-#   overall length (lines ~0.030, ~0.023, ~0.017, the last 4 mm over the
-#   border).  The length's extension lines drop from the paper end's and the
-#   free end's back corners; its text toward the free end (x ~0.065..0.076).
-#   Over the view, from the front corners, its line fenced off the air in
-#   front of the block.
-# * the neck's two faces and the body's back face right of the paper end,
-#   one baseline row from the body's front face at the step, nested
-#   shortest-innermost: the front face's "2.10" inside its 8.4 mm span (x
-#   ~0.156..0.165, its arrows outside; nothing rises from the paper end's
-#   front corner beside it now that the length prints under the view), the
-#   back face's "20.10" 7 mm right at mid-span (x ~0.161..0.173, y ~0.088)
-#   and the depth 8 mm further, its line 2 mm clear of "20.10"'s end, its
-#   "22.2" lower, halfway between the neck's back edge and the mid-depth (x
-#   ~0.171..0.179, y ~0.066).  The datum's extension line runs from the
-#   step's corner on the body's front edge (x 0.119) through the air in front
-#   of the neck; the depth's from the body's back corner at the step (y
-#   0.039) through the air behind it.
-# * the drilled diameter's callout below them, wholly right of the paper end,
-#   its single arrow on the near rim (set_near_side_diameter), so no leader
-#   crosses the bore.  Measured as the reamed callout's five rows (the drilled
-#   one prints three inside them), ~34 mm wide and ~32 mm tall about its keep:
-#   x ~0.178..0.212, y ~0.025..0.057, 2.5 mm right of the depth's line (x
-#   0.175) and 1 mm right of its extension line's end (~0.1765), 4 mm left of
-#   the title block (x 0.216) and 12 mm over the border.  Its leader, from
-#   the rim down-right to the block's lower left, leaves the view through the
-#   neck's back edge, passes the paper end's extension line ~4 mm under the
-#   neck's back corner (y 0.0476), then crosses the depth's extension line (y
-#   0.0392) and passes ~12 mm under the depth line's end, so it crosses no
-#   dimension line.
+# Bottom view (front faces at top):
+# - Stations from paper end nested below the view (relief step, pivot axis,
+#   overall length).
+# - Neck faces and body depth nested right of the paper end from body's front
+#   face at the step.
+# - PivotDia callout sits below them, right of the paper end and left of the
+#   title block, using set_near_side_diameter so no leader crosses the bore.
 _PAPER_ROW = 0.0065
 _NECK_ROW_X = _fx(0.0) + 0.0055
-# The step corners' 2X R.065, off the part (rule 14; fan-out 2b-final: inside
-# the slot it sat in the silhouette with the sheet beside the view empty), in
-# the free sheet right of the view over the title block.  Its three rows,
-# ~41 x 15 mm about the keep (measured on the 2b sheet), start 7.5 mm right of
-# the depth's line: x ~0.180..0.222, y ~0.112..0.130, 10 mm under the
-# paper-end view's rows and left of the iso.  Its leader leaves the shelf's
-# left end (~7.7 mm under the keep) on the radius of the near corner, rising
-# 3 degrees from its centre: it meets the arc at the step wall and runs out
-# through the neck over its first long edge (1 to 3 mm clear), under the
-# ".08"'s lower arrow (~2 mm) to the text, crossing the ".78" and ".86"
-# lines on the way.  Steeper, it would cross the ".08"; any other way out of
-# the slot corner crosses the view.
+# Step corner radius (2X R.065) sits off the part in the open field right of
+# the bottom view above the title block; leader exits near corner at ~3 deg.
 _CORNER_CENTRE = (_fx(RELIEF_X0 + RELIEF_CORNER_R), _bz(RELIEF_Z0 + RELIEF_CORNER_R))
 _CORNER_TEXT_HALF_W = 0.0207
 _CORNER_SHELF_DROP = 0.0077
@@ -415,34 +310,11 @@ BOTTOM_KEEP = {
         + _CORNER_SHELF_DROP,
     ),
 }
-# Section A-A looks the same way as the paper-end view beside it: the body's
-# front face at x 0.306 on the LEFT, the bottom face at y 0.156, the top at
-# 0.228.  Its two reference sketches show here (they lie in the cut), every
-# chord on a drawn edge: a stub up the front face from its foot, both relief
-# walls, stubs down the front face and the bore axis from the top face, and
-# the far chamfer face.
-# * the relief's two walls from the front face, a baseline pair under the
-#   bottom face 7 mm apart, their extension lines on the wall feet: the near
-#   wall's "3.1" centred in its 12.4 mm span (line ~0.144), the far wall's
-#   "19.1" left of the section's axis (line ~0.137), clear of the near wall's
-#   extension line (x 0.318) and its own (x 0.382).
-# * the relief height right of the cut, on the far wall (x 0.382) from its
-#   foot to the roof: "6.5" at x ~0.402..0.410, 9 mm inside the border.
-# * the pivot station 8 mm over the top face (y 0.236), from the front face's
-#   top corner (x 0.306) to the bore axis (x 0.350, a sketched centreline
-#   from y 0.179 to 0.231); its extension lines top out near y 0.2375.
-# * the chamfer size on the bore's far rim (x 0.358..0.359; its extension
-#   lines stand at x 0.356..0.361), its text LEFT of that rim so the
-#   dimension line runs left, away from the border (farm 20261014T005925878Z:
-#   text right put the line's end 1 mm off it).  The line runs under the
-#   whole text block, out to the far end of its widest row, the one-row
-#   "CLEARS ROD ... FILLET" above (~72 mm).  Centred 21 mm left of the rim
-#   (x 0.338) the "0.3 min." / "X 45°" rows (~24 mm) end 6 mm short of
-#   the extension lines and the line runs x ~0.302..0.364 at y ~0.2425, 4.8
-#   mm over PivotZ's "11.1" (top 0.2377) and 8 mm over both of its extension
-#   lines' tops (0.2345), crossing neither; the block (keep y 0.251, rows
-#   from the line up to ~0.2585) stays 8 mm under the top border (0.2667)
-#   and 66 mm right of the tap callout (to x ~0.236; TAP_CALLOUT_XY).
+# Section A-A (same orientation as end view: body front face on left):
+# - Relief walls nested below bottom face from front face; relief height right.
+# - PivotZ sits above top face from front face to bore centerline.
+# - PivotChamfer text sits left of the bore's far rim so its wide callout line
+#   runs left away from the sheet border and clears PivotZ below.
 SECTION_KEEP = {
     "ReliefZ0": (
         (_sz(BODY_Z0) + _sz(RELIEF_Z0)) / 2.0,
@@ -456,21 +328,12 @@ SECTION_KEEP = {
         _sy(BLOCK_HEIGHT) + 0.023,
     ),
 }
-# The native SECTION A-A caption's top centre, lowered 23 mm under the bottom
-# face (default ~17 mm) so it stands ~4 mm under the far wall's line (~0.137):
-# its one row ~0.127..0.133, over the iso's note (top 0.097) and clear of the
-# iso's sloping top at its left end.  The section is at the sheet's 4:1, so
-# the caption states no scale (rule 9): the title block does.
+# SECTION A-A caption lowered 23 mm below bottom face to clear ReliefZ1; no
+# scale printed because section matches the 4:1 sheet scale.
 SECTION_CAPTION_XY = (SECTION_CENTER[0], _sy(0.0) - 0.023)
 SECTION_CAPTION_TEXT = "<VLNAME> <VLLABEL>"
-# Section A-A cuts the set-screw tap on its axis: its cosmetic thread's major
-# diameter prints there as two lines 5.7 mm either side of the axis (y 0.204,
-# so 0.198 / 0.210) from the front face (x 0.306) to the bore wall (x 0.342),
-# inside the section's ink, clear of every dimension (PivotZ's extension lines
-# start at the top face, y 0.228; the bore axis's centreline at x 0.350).
-# SolidWorks prints a section's thread annotation dashed, as a hidden thread
-# (draw_sm_knife_mount, MHA review 2026-10-09), so it moves onto a visible
-# thin continuous layer of its own.
+# Section A-A cuts the set-screw tap on its axis. Move its cosmetic thread
+# onto a thin continuous layer so SolidWorks does not render it dashed.
 SECTION_THREAD_LAYER = "TAP-THREAD-SECTION"
 TAPPED_HOLE_NOTE = f"{SET_SCREW_TAP_SPEC.size} Tapped Hole"
 _COSMETIC_THREAD_ANNOTATION = 1  # swAnnotationType_e.swCosmeticThread
@@ -581,10 +444,8 @@ def _section_thread_on_visible_layer(adapter: Any, section: Any) -> None:
     if moved < 1:
         raise RuntimeError("section A-A lists no cosmetic-thread annotation to layer")
     rebuild_drawing(adapter, label=f"cosmetic threads to {SECTION_THREAD_LAYER}")
-    # SolidWorks' own "#4-40 Tapped Hole" note (the tap's hole callout states
-    # the tap, rule 7) is swept once by finalize_drawing: farm r16 (no section
-    # import) and r17 (section import, then a sweep here) each found exactly
-    # one on the sheet, so the import adds none and the final sweep owns it.
+    # SolidWorks' automatic "#4-40 Tapped Hole" note is swept once by
+    # finalize_drawing; the section import adds none.
     _telemetry.info(
         f"section A-A cosmetic threads: seeds/instances={threads!r}, {moved} on "
         f"{SECTION_THREAD_LAYER}"
@@ -634,8 +495,7 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Explicit per-view scale: a view placed without one can silently
-    # auto-scale, which shifts every coordinate-based pick on it.
+    # Pass explicit scale so SolidWorks does not auto-scale and shift picks.
     front = place_view(adapter, str(SOURCE), "*Back", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Left", *RIGHT_CENTER, scale=VIEW_SCALE)
     bottom = place_view(
@@ -708,11 +568,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _section_thread_on_visible_layer(adapter, section)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
-    # The iso too: a new view already reads Shaded With Edges, so
-    # finalize_drawing's SetDisplayMode4 is a no-op that leaves its cosmetic
-    # threads at draft quality (farm c0b95549c readback cosmetic_threads=False
-    # on the hanger and rod). From HLR the shading call really changes the mode
-    # and takes precision.
+    # Toggle to HLR first because a new view defaults to Shaded With Edges,
+    # making finalize_drawing's SetDisplayMode4 a no-op that leaves cosmetic
+    # threads at draft quality.
     set_hidden_lines_removed(adapter, iso)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     set_dimension_callouts(
@@ -779,15 +637,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
 
 
-# The tap runs from the front face into the pivot bore (Hole Wizard "up to
-# next"), which the native callout prints as THRU on both its drill row
-# ("Ø2.26 THRU", callout-above) and its thread row ("4-40 UNC THRU").  The
-# block is not drilled through, so both rows name where the hole ends instead
-# (draw_dt_cone_tip_block's pinch-thread "TO SLOT" recipe): only the extent
-# variable is replaced, the size and thread variables stay live.  r13: "Ø
-# 2.26 INTO PIVOT BORE" carried no process word, so the drill row says DRILL,
-# after its size (fan-out screen 20261107T081227004Z, rule 26: size first,
-# then process, then depth).
+# The tap runs "up to next" into the pivot bore; Hole Wizard prints THRU on
+# both rows, so replace only the extent token with _TAP_END (keeping size and
+# thread variables live) and insert DRILL after the drill size.
 _TAP_END = "INTO PIVOT BORE"
 # The tap's drill diameter prints .XXX, under whichever drill-size variable
 # the native callout carries (_tap_drill_variable).
@@ -798,17 +650,10 @@ _DRILL_WORD = "DRILL"
 # swDimensionTextParts_e: each definition part and the part SetText writes.
 _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
 
-# Feature-export declarations (export_features; cad/docs/pipeline/
-# features-travelers.md): what this sheet prints, beside the constants of the
-# code that prints it, in the part frame (pn_pen_v_block_spec: length +X from
-# the paper end, height +Y from the bottom face, depth Z with z 0 the neck's
-# front face; every depth station prints from the body's front face, z
-# BODY_Z0, the print's one depth datum). Bands are the title block's rows at
-# the places the sheet prints (DRAWING_PRECISION_BY_NAME), the two
-# single-limit dimensions their native bands, the drilled pivot bore and the
-# tap drill the DRILLED HOLES row (the tap drill at TAP_DRILL_PLACES). Inside
-# corners print nothing (the
-# title block's R.040 MAX). The declarations print nothing.
+# Feature-export declarations in model frame (+X length from paper end, +Y
+# height from bottom, Z depth with neck front at 0 and body front at BODY_Z0
+# as the depth datum). Single-limit dims use their native bands; pivot bore
+# and tap drill use DRILLED HOLES; inside corners follow title-block R.040 MAX.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pn_pen_v_block"
 _FRAME = "__frame__"

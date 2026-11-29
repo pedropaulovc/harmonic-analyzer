@@ -106,9 +106,8 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.50 x 1.02 plug at 4:1: the end view and the side view share one row
-# midway between the top border and the title block; the isometric, at 2:1,
-# stands right of the side view.
+# Ø.50 x 1.02 plug at 4:1: end and side views share one row midway between the
+# top border and title block; 2:1 isometric sits right of the side view.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 ISO_SCALE = (2, 1)
@@ -149,13 +148,9 @@ FRONT_KEEP = {
 if set(FRONT_KEEP) != {name for names in DRAWING_DIMENSIONS.values() for name in names}:
     raise AssertionError("the end plug sheet does not place every marked dimension")
 
-# The end view (*Left) looks at the end face along +X.  The tap's native
-# callout stands over the end view, clear of the side view's stacked lengths,
-# its top inside the border.  The callout text is centred on the anchor, and
-# its widest line (ENGAGEMENT .220 MIN (1.16D)) is about 0.066 wide, so an
-# anchor at 0.030 clipped it at the left border (machinist review, farm run
-# 20261109T035321681Z, rule 13); 0.072 keeps it inside the border and left of
-# the side view's 1.02 dimension.
+# End view (*Left) looks at the end face along +X. Tap callout (~66 mm wide,
+# centered on anchor) sits over the end view at x=0.072 so it clears the left
+# border and stays left of the side view's 1.02 dimension.
 TAP_CALLOUT_XY = (0.072, 0.240)
 
 # The two note lines sit in the bottom left, under the views and left of

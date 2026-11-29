@@ -102,19 +102,16 @@ HALF_WIRE = WIRE_DIA / 2.0 * _S  # 0.0025
 TOP_KEEP = {
     "RingID": (TOP_CENTER[0] - HALF_OD - 0.012, TOP_CENTER[1] + HALF_OD + 0.008),
 }
-# The wire's callout block (18-character rows) stands up and left, clear of
+# The wire's callout block (18-character rows) sits up and left, clear of
 # the edge view's left end.
 FRONT_KEEP = {
     "WireDia": (FRONT_CENTER[0] - HALF_OD - 0.032, FRONT_CENTER[1] + 0.018),
 }
 
-# Note 1 governs the butt joint, so it is flagged at the joint (rule 7; v49
-# machinist review: the note sat unlinked in the note block). The gap is cut
-# on the ring's +Z side, the bottom of the top view, square across the wire at
-# the ring's centre x. The leader tip lands on the corner of the gap's +X cut
-# face with the outer rim and arrives from down-right, outside the ring, so it
-# crosses no outline. The flag's top-left corner stands below the top view,
-# right of the gap and clear of the front view.
+# Flag note 1 at the butt joint (+Z side, bottom of top view, square across
+# the wire at centre x). Leader lands on the +X cut-face outer corner from
+# down-right without crossing outlines; flag sits below the top view and clear
+# of the front view.
 JOINT_NOTE_NUMBER = 1
 JOINT_FLAG = f"SEE NOTE {JOINT_NOTE_NUMBER}"
 JOINT_TIP = (TOP_CENTER[0] + BUTT_GAP / 2.0 * _S, TOP_CENTER[1] - HALF_OD)
@@ -223,8 +220,7 @@ def build(adapter: Any) -> dict[str, str]:
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=VIEW_SCALE)
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
-    # Solid wire has nothing inside: hidden lines off everywhere
-    # (drawing-guidelines.md rule 9 (show internal shape in solid lines)).
+    # Solid wire has no internal features: hidden lines off everywhere.
     for view in (top, front, iso):
         set_hidden_lines_removed(adapter, view)
 

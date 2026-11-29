@@ -89,13 +89,9 @@ def top_xy(x_mm: float, z_mm: float) -> tuple[float, float]:
     return TOP_P1[0] + x_mm * _S, TOP_P1[1] - z_mm * _S
 
 
-# --- Front view: the rod's length under it; its Ø far enough left of the
-# shank end that the three-line callout stays clear of the outline; the flat's
-# length with its text left of both extension lines (between them the lines
-# ran up through its old callout, farm run 20261113T012650242Z); the flat's
-# depth right of the tip, between the flat and the rod's far side, left of the
-# end view; the front clearance low and right of the plumb line, under the
-# end view's side clearance arc, whose extension line crossed it at 3.5 mm.
+# Front view: BitLength below the rod, BitDia left of the shank, FlatLength
+# left of both extension lines, FlatDepth right of the tip, and FrontClearance
+# low and right of the tip to clear the end view's side-clearance extension.
 FLAT_DEPTH_TEXT_X_MM = 2.0
 FRONT_KEEP = {
     "BitLength": front_xy(-part.BIT_LENGTH / 2.0, -_R - 1.2),
@@ -104,13 +100,9 @@ FRONT_KEEP = {
     "FlatDepth": front_xy(FLAT_DEPTH_TEXT_X_MM, -part.FLAT_DEPTH / 2.0),
     "FrontClearance": front_xy(3.0, -_R - 4.5),
 }
-# --- Face view: the three widths right of the tip, one column each a
-# reference's text width apart (at 1 mm pitch the same run printed them over
-# one another).  The tip width's text hangs below the form's widest extension
-# line (between its own lines, 2.9 mm apart on the sheet, they struck it).
-# The two stations from P1 stand above the view, one row each, their texts
-# right of P1 outside every extension line (the longer one's lines cross the
-# shorter one's row left of P1).
+# Face view: widths staggered right of the tip (TipWidth below the widest
+# extension line because its 2.9 mm span is narrower than the text). Depth
+# stations from P1 sit in two rows above the view, text right of P1.
 WIDTH_PITCH_MM = 2.5
 _DEPTH_TEXT_X = 1.2
 TOP_KEEP = {
@@ -120,8 +112,7 @@ TOP_KEEP = {
     "JunctionDepth": top_xy(_DEPTH_TEXT_X, -_R - 0.9),
     "FormDepth": top_xy(_DEPTH_TEXT_X, -_R - 2.0),
 }
-# --- End view: the side clearance right of and below the rod, its text clear
-# of the circle (the run printed SIDE touching it).
+# End view: SideClearance sits below and right of the rod, clear of the OD.
 RIGHT_KEEP = {
     "SideClearance": (
         RIGHT_AXIS[0] + (_R + 1.6) * _S,

@@ -62,13 +62,8 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
-# Machinist review of 7f7fc1717: the group sat low and right, leaving a large
-# empty field above and to the left.  The profile, its two dimensions and the
-# isometric now centre on the field between the inner border's top and the
-# title block's (FIELD_Y), and span it left to right.  ENFORCE r1 (#1010):
-# the 65.0 OAL stood 50 mm under the profile on long extension lines; it now
-# sits about 12 mm under the rod, the Ø and the isometric note close in to
-# match, and the whole group drops so it still centres on the field.
+# Centre the profile, its two dimensions (~12 mm off the rod), and the
+# isometric view within FIELD_Y, spanning the field left to right.
 FIELD_Y = (0.065, 0.266)  # title-block top, inner-border top
 PRINCIPAL_CENTER = (0.160, 0.1565)
 ISO_CENTER = (0.330, 0.1565)
