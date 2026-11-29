@@ -108,6 +108,7 @@ CAM_TOOLS = (
     "drill-v",
     "drill-43",
     "tap-guide",
+    "em-slot",
 )
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
@@ -213,7 +214,15 @@ def _setting(
         return _cut(plan, cut, "rpm"), _cut(plan, cut, "feed_mm_min")
     record = shop["settings"][op["settings"]]
     rpm = float(record["rpm"])
-    feed = record["chip_load_mm_per_tooth"] * record["flutes"] * rpm
+    if "chip_load_mm_per_tooth" in record:
+        feed = record["chip_load_mm_per_tooth"] * record["flutes"] * rpm
+    else:
+        value, unit = record["feed"].split()
+        if unit != "in/min":
+            raise ValueError(
+                f"settings.{op['settings']}: feed {record['feed']!r} is not in/min"
+            )
+        feed = float(value) * IN
     for key, expected in (("rpm", rpm), ("feed_mm_min", feed)):
         if key in record_cut and not math.isclose(
             _cut(plan, cut, key), expected, abs_tol=1e-3
@@ -538,17 +547,25 @@ def context(
 
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     r = em / 2
+    # dt-arbor-pedestal-07-pad slots 6061: the 1/2 in HSS end mill at the
+    # shop's 6061 slot setting (each level opens with a full-width pass),
+    # the same diameter as T1.
+    if not math.isclose(_shop_tool(plan, shop, "em-slot")["diameter_mm"], em, abs_tol=1e-6):
+        raise ValueError("the pad's slot end mill is not T1's diameter")
     step_max = p["face_stepover_max_mm"]
     far_step_max = p["far_face_stepover_max_mm"]
     level_max = p["face_step_max_mm"]
-    # Three settings: the faces (dt-arbor-pedestal-01-width to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore), and the
-    # far face with the outline (dt-arbor-pedestal-08-outline, one Job, one speed).
+    # Four settings: the faces (dt-arbor-pedestal-01-width to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore),
+    # the pad (dt-arbor-pedestal-07-pad) and the far face with the outline
+    # (dt-arbor-pedestal-08-outline, one Job, one speed).
     face_rpm, face_feed = _setting(plan, shop, "width")
     step_rpm, step_feed = _setting(plan, shop, "step")
+    pad_rpm, pad_feed = _setting(plan, shop, "pad")
     outline_rpm, outline_feed = _setting(plan, shop, "far face")
     groups = (
-        ("width", ("width", "depth", "seat", "top", "pad")),
+        ("width", ("width", "depth", "seat", "top")),
         ("step", ("step",)),
+        ("pad", ("pad",)),
         ("far face", ("far face", "outline rough", "outline finish")),
     )
     for lead, names in groups:
@@ -1102,6 +1119,10 @@ def context(
                 ],
             }
         )
+    # dt-arbor-pedestal-07-pad: the 1/2 in HSS 2-flute at the 6061 slot setting.
+    next(job for job in jobs if job["label"] == "pad").update(
+        tool="em-slot", flutes=2, rpm=pad_rpm, feed=pad_feed, plunge=pad_feed
+    )
     # dt-arbor-pedestal-08-outline is one Job: the far face, then the outline, same tool and speed.
     outline_job = jobs[-1]
     outline_job["label"] = "far face and outline"
@@ -1358,19 +1379,19 @@ def context(
             ["keep_out", {"radius": radius, "boxes": boxes}],
         ]
 
-    for name, key in (
-        ("dt-arbor-pedestal-01-width", "width"),
-        ("dt-arbor-pedestal-02-depth", "depth"),
-        ("dt-arbor-pedestal-07-pad", "pad"),
+    for name, key, tool, rpm in (
+        ("dt-arbor-pedestal-01-width", "width", "em-half", face_rpm),
+        ("dt-arbor-pedestal-02-depth", "depth", "em-half", face_rpm),
+        ("dt-arbor-pedestal-07-pad", "pad", "em-slot", pad_rpm),
     ):
         face_top = faces[key][2]
         expect += [
             [
                 name,
                 "tool_changes",
-                {"z_top": face_top, "tools": [tn["em-half"]], "loads_first": True},
+                {"z_top": face_top, "tools": [tn[tool]], "loads_first": True},
             ],
-            [name, "spindle", {"rpm": [[face_rpm]]}],
+            [name, "spindle", {"rpm": [[rpm]]}],
             [name, "pauses", {"z_top": face_top, "count": 0}],
             [name, "depth", {"z_min": _r(faces[key][1][-1])}],
             *[[name, check, kwargs] for check, kwargs in face_checks(key, keep[key])],

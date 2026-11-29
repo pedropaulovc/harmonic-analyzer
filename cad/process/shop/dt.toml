@@ -292,6 +292,19 @@ material = "lathe-1018-cold-finished"
 rpm = 560
 feed_mm_rev = 0.0254
 
+# --- MHA-DT-02 arbor pedestal's strap pad (cad/process/dt_arbor_pedestal/plan.toml) ---
+# dt-arbor-pedestal-07-pad faces the 6061 pad blank between its gripped ends,
+# so each level opens with a full-width pass. The owned 1/2 in HSS 2-flute
+# (tools.basebar-em-half) at the figures of settings.basebar-slot-rough-6061-t6511
+# (the shop's 6061 slot setting, common.toml), under the plan's material key
+# because a plan has one (as ms.toml's settings.ms-stick-em-half-brass faces
+# 6061 under the brass key).
+[settings.dt-arbor-pedestal-pad-slot]
+tool = "basebar-em-half"
+material = "rocker-1018-cold-finished"
+rpm = 1250
+feed = "5 in/min"
+
 # --- MHA-DT-20 cone swing platform (cad/process/dt_cone_swing_platform/plan.toml) ---
 # The platform's assembly shims (owner ruling 2026-11-22, issue #3363):
 # description only; the record is fixtures.shim-washers-1-4-id-arbor-19.

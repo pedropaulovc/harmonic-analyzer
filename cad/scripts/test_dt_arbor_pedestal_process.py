@@ -100,6 +100,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "drill-v": 4,
         "drill-43": 5,
         "tap-guide": 6,
+        "em-slot": 7,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
     # The tap stop stands over the hole dt-arbor-pedestal-05-top-apex drilled, in the same frame.

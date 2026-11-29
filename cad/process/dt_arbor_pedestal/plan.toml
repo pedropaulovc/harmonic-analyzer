@@ -293,9 +293,10 @@ vise_foot_inset_mm = -67.3989
 # extruded bar's tolerance is not on record: over, stop). The longest pad on
 # the widest bar, centred, stays inside the outline (cam.py's keep-out);
 # the shortest leaves the crown's apex pad_reach_mm past it (.78 in).
-# Faced at the face setting (a plan has one material key, as ms_stick faces
-# its 6061 fixture bar at its brass setting): the steel setting is the
-# lighter cut in 6061.
+# Faced with the shop's 1/2 in HSS end mill at its 6061 slot figures
+# (cad/process/shop/dt.toml settings.dt-arbor-pedestal-pad-slot, T7): each
+# level opens with a full-width pass between the gripped ends, wider than
+# T1's measured face envelope (cad/config/shop-equipment/measured-cuts.toml).
 strap_gap_mm = 4.5847
 pad_thickness_min_mm = 4.191
 pad_thickness_max_mm = 4.953
@@ -369,6 +370,12 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+# dt-arbor-pedestal-07-pad's cutter (T7): the shop's 1/2 in HSS 2-flute at
+# its 6061 slot setting, since each pad level opens with a full-width pass.
+[[tools]]
+id = "em-slot"
+name = "1/2 in HSS end mill"
+ref = "basebar-em-half"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -831,7 +838,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Before the blank goes in, G54 Z0: T above the stacks' top, the end mill touched on the fixed-jaw stack, the jaws open."
-instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z(0.051 − T × 25.4), T in inches. Raise Z."
+instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: console M6 T7 (1/2 in HSS end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z(0.051 − T × 25.4), T in inches. Raise Z."
 feed = "hand"
 
 [[setups.operations]]
@@ -841,15 +848,15 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "em-half"
+tool = "em-slot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-07-pad (M6 T1; set 2450): face the middle down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, stopping .08 short of each jaw: each level opens with a full-width pass by the fixed jaw, then passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the faced middle's thickness near each end."
-settings = "em-half-carbide-1018-3439-face"
+instruction = "Run dt-arbor-pedestal-07-pad (M6 T7, 1/2 in HSS end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 1250): face the middle down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, stopping .08 short of each jaw: each level opens with a full-width pass by the fixed jaw, then passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the faced middle's thickness near each end."
+settings = "dt-arbor-pedestal-pad-slot"
 inspection = "Thickness T to T less .001 near each end of the faced middle, micrometers."
 gauge_checks = "other"
 milling_cuts = [
-  { name = "pad", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.pad_bar_width_max_mm}}"] },
+  { name = "pad", kind = "end", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", flutes = 2, rpm = 1250, feed_mm_min = 127.0, axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.pad_bar_width_max_mm}}"] },
 ]
 
 [[setups.operations]]
