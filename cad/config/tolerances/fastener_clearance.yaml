@@ -9,7 +9,7 @@ fastener_clearance:
   # not the native nominal. A row the index cannot land in that band, or with
   # no wizard row, carries a note (test_hole_spec pins both).
   # The drilled-hole DRAWING tolerance (+.004/.000 in) is a title-block general
-  # tolerance, not a fit class -- it lives in title_block.yaml (drilled_hole)
+  # tolerance, not a fit class; it lives in title_block.yaml (drilled_hole)
   # with the other $PRPSHEET-stamped tolerances, so a display edit re-stamps
   # parts without a geometry FULL rebuild.
   units: in

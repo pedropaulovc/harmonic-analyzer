@@ -29,7 +29,7 @@ mate-flip state, DOF recording, shared health/save gates and refresh stay in
 `_assembly.py`. New modules import the core; the core must not import them back.
 
 Refresh implementation is intentionally part of every assembly build recipe.
-Verification uses explicitly enrolled dependencies rather than the whole
+Verification uses explicitly enrolled dependencies instead of the whole
 `verify.py` import closure. Moving those helpers into an unregistered provider
 would lose freshness coverage. This split leaves that contract unchanged.
 
@@ -124,7 +124,7 @@ graph cases, 22 watchdog tests and 18 health-telemetry tests. Ruff and diff chec
 passed. No shared scheduler, graph implementation, cache, config or adapter file
 changed.
 
-Native acceptance ran 2026-09-07 **03:45:47.1568879–04:27:59.3982461 UTC**,
+Native acceptance ran 2026-09-07 **03:45:47.1568879-04:27:59.3982461 UTC**,
 exit 0, **2532.2338795 s** process wall time. Every one of the 108 parts remained
 current. All eight assemblies performed full construction, all eight saved
 soundness suites passed, and kinematics passed. This is the one-time migration
@@ -192,7 +192,7 @@ both task totals. Three deep-rebuild-containing scopes account for 194.881700 s
 | final deep rebuild | 36.213131 | 99.850899 |
 | mass-property read, including hidden deep rebuild | 39.461823 | 103.387513 |
 
-Scalar mate authoring stayed near 142–143 s, the gear bank near 44.7 s and
+Scalar mate authoring stayed near 142-143 s, the gear bank near 44.7 s and
 replication near 75 s. This localizes the slowdown without establishing that
 extraction caused it. Both traces contain 207 spans and zero ERROR spans.
 Do not infer the fraction spent in native rebuild versus subsequent reads from
@@ -208,7 +208,7 @@ transform reads in pattern matching; this PR leaves those function bodies intact
 ## Delivery boundary
 
 PR #677 is stacked above #676. CodeRabbit approved `840b0a42`; its performance
-nitpick is retained above rather than mixed into this behavior-preserving split.
+nitpick is retained above instead of mixed into this behavior-preserving split.
 Codex's explicit review request returned the account/GitHub connection blocker
 again, so there is no clean Codex review. The primary agent still owns that gate
 and the full drawing-inclusive build at the integrated stack head. No PR was

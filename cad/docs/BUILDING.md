@@ -1,12 +1,12 @@
 # Building the model
 
-Canonical stems and drawing numbers come from the frozen [subsystem identity registries](subsystem-identities.md): `cad/config/parts/<prefixed-stem>.yaml` for parts and `cad/config/assemblies/<prefixed-stem>.yaml` for assemblies. Task stems use underscores; output basenames use dashes. Assembly drawings use number 00 and retain the `-assembly` artifact suffix; fabricated parts start at 01 within each subsystem; a vendor part unique to one assembly starts at VN-50 within that direct parent; a supplier-qualified SKU used by several assemblies (or by several differing members) is one shared `sh_vn_*` part numbered MHA-SH-VN-50 onward, with heterogeneous members as named configurations, so `part:sh_vn_chain_link` builds both the `InnerLink` and `OuterLink` members and every consuming assembly or drawing selects its member configuration explicitly rather than building a parent-scoped copy.
+Canonical stems and drawing numbers come from the frozen [subsystem identity registries](subsystem-identities.md): `cad/config/parts/<prefixed-stem>.yaml` for parts and `cad/config/assemblies/<prefixed-stem>.yaml` for assemblies. Task stems use underscores; output basenames use dashes. Assembly drawings use number 00 and retain the `-assembly` artifact suffix; fabricated parts start at 01 within each subsystem; a vendor part unique to one assembly starts at VN-50 within that direct parent; a supplier-qualified SKU used by several assemblies (or by several differing members) is one shared `sh_vn_*` part numbered MHA-SH-VN-50 onward, with heterogeneous members as named configurations, so `part:sh_vn_chain_link` builds both the `InnerLink` and `OuterLink` members and every consuming assembly or drawing selects its member configuration explicitly instead of building a parent-scoped copy.
 
 The CAD model is generated headlessly from a clean checkout. Every task that
 drives COM needs a SolidWorks seat, and there are two ways to have one:
 
 - **A local licensed seat.** SolidWorks installed and running on this machine,
-  launched via the 3DEXPERIENCE desktop shortcut rather than `sldworks.exe`
+  launched via the 3DEXPERIENCE desktop shortcut instead of `sldworks.exe`
   directly. This is what the `uv run python -m doit` examples below assume.
 - **A seatless submitter.** No SolidWorks here at all: `farm_build.py run`
   dispatches each cache-missing COM task as a farm leaf and restores what the
@@ -35,17 +35,17 @@ change.
 
 ## The pipeline is one doit graph
 
-The **entire** pipeline — build → verify → export → release — is one
+The entire pipeline (build, verify, export, release) is one
 [`doit`](https://pydoit.org) graph (`dodo.py` at the repo root). doit hashes
 script + config content (immune to git/worktree mtime churn) to decide what is
 stale, and propagates a part → assembly dependency DAG. When only a part
-changed, the dependent assembly is **refreshed** (reopen + per-config
-`ForceRebuild3` + health/DOF/interference gates + in-place save — seconds)
-instead of rebuilt from scratch (re-insert + re-mate ~122 components — ~500 s).
-A refresh that hits a dangling mate, free DOF, or interference **fails loud**
-(non-zero exit, the `.SLDASM` left untouched).
+changed, the dependent assembly is refreshed (reopen + per-config
+`ForceRebuild3` + health/DOF/interference gates + in-place save, in seconds)
+instead of rebuilt from scratch (re-insert + re-mate ~122 components, ~500 s).
+A refresh that hits a dangling mate, free DOF, or interference fails loud
+(non-zero exit, leaving the `.SLDASM` untouched).
 
-Tasks are grouped by whether they need SolidWorks — the prefix tells you at a
+Tasks are grouped by whether they need SolidWorks; the prefix tells you at a
 glance:
 
 | group | needs SW? | where it runs | what it does |
@@ -58,13 +58,13 @@ glance:
 | `check:machinist_review:<stem>` | **no** | submitter only | cached three-run blind review + sheet-grounded judge, only for draw scripts that opt in (default OFF: no task); warns in LEARN mode, blocks FIX/ERROR in ENFORCE |
 | `gallery` | **no** (Blender + GPU) | local only | refresh the photo-vs-CAD comparison gallery; no farm worker has Blender |
 | `release` | meta | local (publishes) | stages, diffs, tags and publishes; its COM half is the separate `package:release` leaf |
-| **`build`** | yes | either executor | **every** part + assembly + **every** gate — the one fully-safe entry |
-| `build_bare` | yes | either executor | parts + assemblies only — a quick rebuild |
+| **`build`** | yes | either executor | **every** part + assembly + **every** gate (the one fully-safe entry) |
+| `build_bare` | yes | either executor | parts + assemblies only (a quick rebuild) |
 
-These examples run on a **local seat**. For the farm, replace
+These examples run on a local seat. For the farm, replace
 `uv run python -m doit <tasks>` with
 `uv run python farm_build.py run <tasks> --display-name "Owner/session - Reason" --leaf-timeout 90`
-(see [farm builds](../../DEVELOPING.md#farm-builds-farm_buildpy)) —
+(see [farm builds](../../DEVELOPING.md#farm-builds-farm_buildpy));
 the same task names select the same closure.
 
 Cylinder-bank retention is proved analytically only, over all phases and
@@ -173,7 +173,7 @@ rewrites a part output or its own cache-key inputs. Missing or stale member
 outputs fail closed and require an
 explicit refresh of their owning part task. The release manifest records the
 explicit member-to-format mapping and requires all seven configured scene STLs
-rather than silently dropping a member.
+instead of silently dropping a member.
 
 Native qualification of these member STEP/PNG outputs needs only the changed
 shared-part targets; it does **not** require submitting the aggregate `export`
@@ -243,11 +243,11 @@ publish in the owning checkout and avoids local COM redispatch; see
 
 ## Parallelism
 
-There is one SolidWorks STA seat per machine, so COM work must stay serial on it
-— but the SolidWorks-*free* `check:*` gates need not. Serialization is enforced
-at runtime by a cross-process **file lock** (the COM seat lock): every COM
+There is one SolidWorks STA seat per machine, so COM work must stay serial on it,
+while the SolidWorks-*free* `check:*` gates need not. Serialization is enforced
+at runtime by a cross-process file lock (the COM seat lock): every COM
 subprocess grabs it before driving SolidWorks, so at most one COM task touches
-the seat **even under `-n N`**, while `check:*` tasks (which never take the
+the seat even under `-n N`, while `check:*` tasks (which never take the
 lock) fan out in parallel. The lock is machine-global
 (`%PROGRAMDATA%/harmonic-analyzer/com-seat.lock`, override `HARMONIC_COM_LOCK`),
 so it also serializes COM across worktrees on the seat. Outputs land in
@@ -260,7 +260,7 @@ flight: `farm_build.py` runs doit with `-n 8` (`HARMONIC_FARM_PARALLELISM`).
 
 ## Forcing a full rebuild of one assembly
 
-Bypass the cheap refresh by deleting its target — a missing target makes doit
+Bypass the cheap refresh by deleting its target; a missing target makes doit
 take the FULL branch (hooks included):
 
 ```powershell
@@ -297,7 +297,7 @@ dodo.py            doit build graph (part→assembly DAG; refresh vs full rebuil
 A book supplement must reproduce for years, so the toolchain is pinned like a
 compiler:
 
-- **SolidWorks**: 3DEXPERIENCE for Makers, **R2026x** — the COM API surface and
-  file format change yearly; readers need a compatible release.
+- **SolidWorks**: 3DEXPERIENCE for Makers, **R2026x** (the COM API surface and
+  file format change yearly; readers need a compatible release).
 - **Python**: managed by `uv` from `pyproject.toml` + `uv.lock` (always `uv` +
   venv, never `--system`).

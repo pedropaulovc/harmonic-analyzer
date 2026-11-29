@@ -1,8 +1,8 @@
-# Machining DFM — per-part manufacturability pass (Tier-1)
+# Machining DFM: per-part manufacturability pass (Tier-1)
 
 > Companion to [`tolerance-gdt-assessment.md`](./tolerance-gdt-assessment.md). That doc's §6 tiers
 > the parts by **tolerance/fit/GD&T** effort; this one is the **machinability** layer for the same
-> Tier-1 parts — *can the machinist actually cut this, in what stock, in how many setups, and where
+> Tier-1 parts: *can the machinist actually cut this, in what stock, in how many setups, and where
 > will it fight back.* Generic DFM checklists ("radius internal corners", "minimize setups") are
 > useless as bare bullets; every row below is attached to a **named feature with a real number** from
 > the build script. Audience + toolchain per §1/§11: period **brass + steel**. The shop's machines
@@ -16,7 +16,7 @@
 > the lathe rows stay manual.
 
 All numbers are from the `cad/scripts/build_*.py` sources (mm). Where a part is modeled as a
-**casting** but you intend to cut it from bar, that is a *substitution* — flagged, because the
+**casting** but you intend to cut it from bar, that is a *substitution*, flagged because the
 geometry is casting-shaped, not milling-shaped.
 
 The `dt-arbor-pedestal` and `dt-cone-pivot-post` inside corners take the
@@ -29,7 +29,7 @@ its first-root position; no second general note restates that location.
 ## The headlines (read these first)
 
 - **Three parts carry the whole risk. Everything else is generous.**
-  1. **`dt-cone-tip-gear` (T006, MHA-DT-37)** — six leaves on a **Ø4.31 mm OD** solid, with an integral
+  1. **`dt-cone-tip-gear` (T006, MHA-DT-37):** six leaves on a **Ø4.31 mm OD** solid, with an integral
      Ø.0615 in spigot (.76 in long, L/D about 12.6) to the south and an integral Ø.0615 in pivot (.25 in) to the north
      (owner decision C1 keyed, 2026-11-09, PR #1992). The single hardest part in the machine. Its
      turning route is **not selected**: the part's process text and sheet note 3 (`CENTRES OK.`) name
@@ -41,12 +41,12 @@ its first-root position; no second general note restates that location.
      (.0679 in MIN, owner-accepted RV-03) over its reamed Ø.0615 in bore on the spigot; the T018 and T024
      webs meet the target.
      Period mitigation: the tip gears were a harder yellow metal.
-  2. **`sm-summing-lever` knife edge** — the sharp top-vertex ridge of a hex trunnion that protrudes
+  2. **`sm-summing-lever` knife edge:** the sharp top-vertex ridge of a hex trunnion that protrudes
      **21.717 mm unsupported** past each end of a casting-shaped organic lever. Delicate (nicks/rounds)
      *and* fixturing-hostile from bar. Per §6 the edge should be a **separate hardened tool-steel
-     insert**, not this parent — which also removes it from this part's machining hazard.
-  3. **The bonded cone tip** (owner decision C1 keyed, 2026-11-09, PR #1992) — T024 bonded with LOCTITE 638
-     on round land 2 one .019 feeler setting off T030 (0.37–0.52 mm stack float); T018 and T012 bonded on the
+     insert**, not this parent, which also removes it from this part's machining hazard.
+  3. **The bonded cone tip** (owner decision C1 keyed, 2026-11-09, PR #1992): T024 bonded with LOCTITE 638
+     on round land 2 one .019 feeler setting off T030 (0.37 to 0.52 mm stack float); T018 and T012 bonded on the
      MHA-DT-37 spigot, whose end is bonded in the reamed Ø.0615 × .20 in socket in MHA-DT-04's end; land 2
      ends .030 in inside T024's bore so T018 always butts T024. Degrease, phase each bonded gear to the keyed
      stack within the compound's fixture time with the MHA-DT-03-TL-02 phasing comb (owner rulings
@@ -66,7 +66,7 @@ its first-root position; no second general note restates that location.
      The MHA-DT-39 end screw (stock 91794A559, 1/4-28 × 3/4, owner ruling 2026-11-20, #2726, with a
      1/16 drilled × .12 in pivot hole, wall to the 2A
      thread root .065 in MIN, RV-01) threads into MHA-DT-21: run it in until the shaft stops shuttling, back
-     off 1/8 turn for 0.05–0.25 mm end play, then tighten the pinch screw. Drill the end-screw hole held on
+     off 1/8 turn for 0.05 to 0.25 mm end play, then tighten the pinch screw. Drill the end-screw hole held on
      its thread so it runs true. MHA-DT-21's axis height is made to the measured MHA-DT-05 journal-axis
      height above MHA-DT-20 (matched fit, ±.003 in) so the pivot enters the end screw; tighten the block's
      hold-down with the pivot running free in MHA-DT-39. At the print-worst stack the 3/4 end screw keeps
@@ -90,8 +90,8 @@ its first-root position; no second general note restates that location.
 - **The repeat families (make N identical: a CNC program repeats a milled part once it is enrolled; on the manual lathe and for milled work not yet on a program, fixtures, stops and indexing carry the repeatability):**
   | family | qty | repeat risk and route |
   |---|---|---|
-  | `dt-cylinder-gear` (+ integral cam) | 20 | 120 teeth + eccentric cam + 0.4 mm index notch, all co-phased +Y — hand-repeating 20× scatters the phase. Bore and OD first, then teeth and notch together on an arbor with the stock #2 cutter on the BS-0, then the cam on the lathe fixture MHA-DT-12-TL-01 (fitting sheet MHA-DT-12-TL-00): the throw is set on its stub by indicator and its clock pin, in the notched tooth space, clocks the phase, once for all 20 (see [Cylinder-gear cam](#cylinder-gear-cam)). The notch needs a .014 in screw-slotting saw that is not yet owned (`cad/config/shop-equipment/tools-cutting.toml` `tools.cylinder-notch-saw`, [#2364](https://github.com/pedropaulovc/harmonic-analyzer/issues/2364)) |
-  | `dt-cone-gear` | 19 | involute teeth cut with stock 48DP PA20 range cutters indexed on the BS-0 dividing head; T006 (`dt-cone-tip-gear`) alone needs a special cutter (see [Cutter plan](#cutter-plan)); wire-EDM = outsource alt. T030–T120 are bored and broached first, then cut on the keyed arbor MHA-DT-03-TL-03 (fitting sheet MHA-DT-03-TL-05), which clocks each blank by its keyway; T024 is reamed round first, then cut on the round arbor MHA-DT-03-TL-07 (see [T024 on the round arbor](#t024-on-the-round-arbor)). The cutters, cutter arbors and broach are recorded to buy, not owned (`cad/config/shop-equipment/tools-gear-cutting.toml`, "gear cutting kit"; owner ruling 2026-11-14 on [#2356](https://github.com/pedropaulovc/harmonic-analyzer/issues/2356): route A, make every gear as designed, so the kit is to buy) |
+  | `dt-cylinder-gear` (+ integral cam) | 20 | 120 teeth + eccentric cam + 0.4 mm index notch, all co-phased +Y (hand-repeating 20× scatters the phase). Bore and OD first, then teeth and notch together on an arbor with the stock #2 cutter on the BS-0, then the cam on the lathe fixture MHA-DT-12-TL-01 (fitting sheet MHA-DT-12-TL-00): the throw is set on its stub by indicator and its clock pin, in the notched tooth space, clocks the phase, once for all 20 (see [Cylinder-gear cam](#cylinder-gear-cam)). The notch needs a .014 in screw-slotting saw that is not yet owned (`cad/config/shop-equipment/tools-cutting.toml` `tools.cylinder-notch-saw`, [#2364](https://github.com/pedropaulovc/harmonic-analyzer/issues/2364)) |
+  | `dt-cone-gear` | 19 | involute teeth cut with stock 48DP PA20 range cutters indexed on the BS-0 dividing head; T006 (`dt-cone-tip-gear`) alone needs a special cutter (see [Cutter plan](#cutter-plan)); wire-EDM = outsource alt. T030 to T120 are bored and broached first, then cut on the keyed arbor MHA-DT-03-TL-03 (fitting sheet MHA-DT-03-TL-05), which clocks each blank by its keyway; T024 is reamed round first, then cut on the round arbor MHA-DT-03-TL-07 (see [T024 on the round arbor](#t024-on-the-round-arbor)). The cutters, cutter arbors and broach are recorded to buy, not owned (`cad/config/shop-equipment/tools-gear-cutting.toml`, "gear cutting kit"; owner ruling 2026-11-14 on [#2356](https://github.com/pedropaulovc/harmonic-analyzer/issues/2356): route A, make every gear as designed, so the kit is to buy) |
   | `ch-rocker-arm` / `ch-channel-lever` hubs | 20 each | the `ch-channel-lever` hubs stack face to face and set the 7.62 (.300) channel pitch; the `ch-rocker-arm` hubs are .278 ±.002, shorter than the pitch, so each arm floats on the pivot shaft and is located along the bank by its own connecting rod (owner ruling 2026-11-18, [#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); the 19 `pivot-bushing` and 19 `lever-bushing` spacers are retired. Hub width consistency across each set is the point ([#2344](https://github.com/pedropaulovc/harmonic-analyzer/issues/2344)) |
   | `ch-rocker-arm` | 20 | strap with a pressed hub; the R800/R816 arcs are the strap's outline, cut by the strap's CNC programs (`cad/process/ch_rocker_strap/`), the first part routed for the CNC mill; the oblique jig MHA-CH-06-TL-00 and its manual route were deleted (2026-11-17) |
   | `ch-connecting-rod` | 20 | flat outline from the bought 1/4 x 2 1018 CF flat, slotted fork; the ring and shank come off both faces equally inside the blank's uncut edges, released and reseated before the finish passes and set straight by hand to their bands (registry `process:`, [#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); CNC route `cam:ch_connecting_rod` (ch-connecting-rod-01-rough-2 to ch-connecting-rod-09-outline): two blanks a load in the vise on a 6061 support plate, bore, slot and pin hole in the frame, outline last on seven tabs (vise route provisional, the owner has not chosen it) |
@@ -119,7 +119,7 @@ its first-root position; no second general note restates that location.
   clearance; there is no blind drill depth or tap-lead reserve at these seats.
   Other receivers are threaded too; the `sm-knife-mount` #10-24 bottoming hanger-bolt tap is one
   example. The 20 `dt-cone-gear`s and the 64T `dt-crank-drive-gear` transmit torque
-  through a 1/16 square key on land 1 (the 64T and T030–T120, owner decision C1
+  through a 1/16 square key on land 1 (the 64T and T030 to T120, owner decision C1
   keyed, 2026-11-09, PR #1992); T024 is bonded with LOCTITE 638 on round land 2,
   and T018 and T012 on the integral spigot of `dt-cone-tip-gear` (T006), itself
   bonded in the shaft's end socket; the cylinder gears ride free on their
@@ -127,7 +127,7 @@ its first-root position; no second general note restates that location.
   collar-supported 64T to T030 and from T024 to T006, one feeler-set float between.
 
 - **`fr-harmonic-base` cross-screw seats:** the green-top height and the
-  cross-screw axis are dimensioned from the same faced underside, rather than
+  cross-screw axis are dimensioned from the same faced underside instead of
   deriving the land through the flange, pad and deck-rise chain. With ordinary
   `.X` ±0.8 mm bands, the minimum ligament above the Ø9.0 spotface is
   `(47.8 − 0.8) − (38.1 + 0.8) − (9.0 + 0.8)/2 = 3.2 mm`.
@@ -253,7 +253,7 @@ the retained lug/socket/wall union, with the socket bore and spotface entrance
 treated as intended openings. No fillet credit or new depth band is assumed.
 
 The per-station material map includes retained ribs, socket bosses, lugs,
-walls and pocket fillets rather than assuming every hole crosses only the
+walls and pocket fillets instead of assuming every hole crosses only the
 deck skin. A maximum-radius fillet may contribute material to the nominal
 model, but that optional material cannot be counted as guaranteed full thread
 when the print permits a smaller radius. Native readbacks must prove the
@@ -292,8 +292,8 @@ it subtracts three `(0.8+0.05)` location/rounding allowances and the 0.25 mm
 edge break from the 8.569206 mm nominal gap, giving **5.769206 mm** at these
 block seats, still above their 2.0 mm exit-clearance requirement.
 Existing R6 MAX vertical root/end fillets are retained:
-cross/long-rib patches lie at |Z|5–11, and cross-rib/end-wall patches at
-|Z|119.25–125.25, far from these block stations at about Z−85.589/+87.311.
+cross/long-rib patches lie at |Z| 5 to 11, and cross-rib/end-wall patches at
+|Z| 119.25 to 125.25, far from these block stations at about Z−85.589/+87.311.
 The material/clearance contracts cover every seat and pedestal transfer
 envelope against the actual finite fillet patches, not an infinite rib line.
 No unrequested horizontal root fillet is introduced.
@@ -301,14 +301,14 @@ These bounds describe the authored geometry, not the size or clearance of an
 unmodelled foundry root; no such root allowance is qualified by this proof.
 
 All eighteen receivers use the conservative full-form interval
-**0.25–10.35 mm** below the deck at the printed limits. The current lock is
+**0.25 to 10.35 mm** below the deck at the printed limits. The current lock is
 13.53 mm inside the pocket wall, and the stop is about 5.43 mm beyond the long
 rib's edge; neither is backed by those structures. No current hole footprint
 reaches an R6 patch, socket boss or cross-tap lug.
 
 Receiver capacity is distinct from unchanged stock-screw limitations.
 The base and assemblies share one insertion window per support/pedestal
-joint rather than independently choosing stock or title-block limits.
+joint instead of independently choosing stock or title-block limits.
 The support window charges the ASME B18.2.1 pointed hex-cap-screw
 [+0/−0.03 in length limit](https://www.portlandbolt.com/technical/faqs/bolt-length-tolerance/)
 exactly as 0.762 mm, the support foot's ±0.51 mm band, and the actual
@@ -341,12 +341,12 @@ not close either audit or authorize a new shortfall.
 ### Blind-thread DFM rule
 
 Applied from the [thread-depth DFM walkthrough](https://www.youtube.com/watch?v=c1o3ZQY25jI)
-(12:30–21:30):
+(12:30-21:30):
 
 - Specify the **installed engagement**, **usable full-thread depth**, and
   deeper **tap-drill depth** separately. Screw projection through a clearance
   part is not engagement, and a modeled tap-minor cylinder is not full thread.
-- Ordinary steel/iron joints rarely need more than 2–3 diameters of engagement;
+- Ordinary steel/iron joints rarely need more than 2-3 diameters of engagement;
   1.5D is adequate here. More thread adds tapping risk without adding useful
   clamp capacity.
 - A machine plug tap needs four chamfered lead threads plus one pitch of
@@ -371,7 +371,7 @@ blind **2-56 UNC 2B** taps fastening **MHA-MG-01**. The native callout prints
 **2X Ø.070 DRILL .26** and **.195 MIN** full thread, with the concise
 **FASTENS MHA-MG-01** caption. The drill diameter inherits the **+.004/0 in**
 drilled-hole row and the routine two-place depth the **.XX ±.01 in** title-block
-band (6.350–6.858 mm about the 6.604 mm model depth);
+band (6.350 to 6.858 mm about the 6.604 mm model depth);
 the native cylindrical depth is explicitly symmetric. Native usable
 full-thread metadata remains **4.95 ±0.0508 mm** (±.002 in) for the screw stack.
 The printed minimum is not a cutting-depth maximum. There is no additional
@@ -456,7 +456,7 @@ with projected +Y checked before annotation and attachment/value rechecked
 after settling. The **19.05 mm** boss length remains; the counter web is
 **7.00 mm** thick and shares both coefficient-plate faces at **Y=±3.50 mm**.
 The boss, web and coefficient plate all share Y=0, but the drawing retains
-the real-face location rather than dimensioning from an intangible midplane.
+the real-face location instead of dimensioning from an intangible midplane.
 VIEW F's theoretical knife vertex-to-top location is
 **HEX_H/2 − COEFFICIENT_TOP_Y = 1.634 mm**, printed **.06**;
 both locations remain associative native dimensions, not typed values.
@@ -513,7 +513,7 @@ tangent propagation:
 - **KnifeShoulderFillets**: each stub's six lateral faces and ridge round
   into the body end face, under the same title-block **R.040 MAX**; the two
   lower flanks' roots meet mitred at the sharp bottom vertex. They occupy
-  |Z| 76.20–77.22 mm; the worst-case knife-mount face is at |Z| 79.95 mm, so
+  |Z| 76.20 to 77.22 mm; the worst-case knife-mount face is at |Z| 79.95 mm, so
   the seat and rock are unaffected (2.73 mm clear). Delegated ruling
   (coordinator, 2026-11-09), no precedent, prompted by the owner's question
   "why not leave default radius": knife-stub roots take the title-block
@@ -557,7 +557,7 @@ precedent: owner ruling 2026-11-10, #2334 B1).
 
 The screw/grip, engagement, tip-gap and bottoming-tap-lead guards are retained.
 The bounded **.26 ±.01 in** drill (6.604 mm model depth) now runs into the connected coefficient
-plate rather than relying on a special deep rib. Native **4.95 ±0.0508 mm**
+plate instead of relying on a special deep rib. Native **4.95 ±0.0508 mm**
 full-thread metadata remains a screw-stack input, not a maximum imposed by the
 printed **.195 MIN**. An unbounded MIN drill remains unacceptable.
 `magnifying_bracket_joint_layout` owns those stacks and the independent
@@ -587,7 +587,7 @@ owned theoretical-sharp centreline now uses that same stub for the anchor-X
 and spring-row BASIC dimensions. The two stubs share one nominal axis, so
 this does not correct the **39.85** nominal or change any numerical control;
 it removes the opposite-stub association. Native acceptance must inspect
-the longer dimension witnesses rather than suppressing them.
+the longer dimension witnesses instead of suppressing them.
 
 Native nominal dimension readbacks use a fixed absolute allowance of
 **1e-9 m (1e-6 mm)** with no relative component, matching the builder's
@@ -613,7 +613,7 @@ drawing has passed.
 Native layout iteration moved VIEW F and its annotations clear of Detail D
 while preserving the receiver coordinates, source-detail circle and owned
 receiver centreline. Receiver-callout and caption placements live in the
-drawing recipe rather than a second set of coordinates here.
+drawing recipe instead of a second set of coordinates here.
 
 Detail D retains the complete 10:1 knife envelope, native exterior angle arc,
 outboard flank text, ridge round and datum A. The flank-text shelf sits below
@@ -652,8 +652,8 @@ extension with the old ribs plus **+0.961 cm³** for the shared-rib reprofile:
 **(22.744, −3.517, −0.0777) mm**, not the final part CG or the centroid of
 only the added material; some old upper-flank material is removed.
 The source first moment is **∫X dV ≈153,950 mm⁴**. With explicitly
-illustrative density **7.2–7.85 g/cm³**, that is about **49–53 g** and
-**10.87–11.85 N·mm** of additional level-pose gravity moment. The estimate
+illustrative density **7.2 to 7.85 g/cm³**, that is about **49 to 53 g** and
+**10.87 to 11.85 N·mm** of additional level-pose gravity moment. The estimate
 includes the R1 in-plane rib transitions and overlap subtraction but
 **excludes out-of-plane root-blend changes**. Unchanged cuts cancel only
 under the retained containment/seat contracts. These are ideal-profile
@@ -673,7 +673,7 @@ probe, not evidence that it has been run for option A.
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
 | **`sm-summing-lever`** | machined-from-solid organic first-class lever; coefficient slab and counter web both 7.00 thick, centered Y±3.50 | solid pivot cylinder Ø25.4×158.75 (**no bore**; Z −82.55..+76.2 about the spring datum, #1038); 2× unchanged hex knife trunnions protruding 21.717 each end; 20× #6-32 through-taps in the 7.00 slab @ 7.62 (.300 in) pitch (Ø2.705 tap drill), anchors threaded straight in (no jam nuts, #2326); one #10-24 tap through the Ø19.05×19.05 summation-anchor boss, its anchor threaded straight in; shared R15.24 tangent positive ribs; bounded R.040 MAX side roots, profile blends, longitudinal plate/web, boss, crease and knife-stub root blends at every inside corner | delicate knife ridge; slender trunnions and cantilevered faces complicate workholding; small through-taps require controlled tapping; independent pilot wall guards retain the .080 in (2.032 mm) pilot floor | multiple setups; native/CAM route not yet qualified | **machined from solid**, per registry; spring seats and matched bracket rows follow the centered plate; mounts stay fixed; evaluate hardened knife insert separately (§6) |
-| **`sm-knife-mount`** | rectangular block 25.4 ±0.8 wide ×29.6×14.0 (bar/plate), 4140/4142 HT pre-hardened bar, 28-32 HRC as supplied and not heat treated, the bore reamed once to its printed band and B drilled #30 (owner ruling 2026-11-10 (Pedro), #2334 option B1; supersedes the 2026-11-08 harden-less O1 ruling; B drilled: owner ruling 2026-11-24, fit audit OQ19); **2 identical** | Ø.4985 +.0015/0 (12.662 +0.038/0) reamed through bore, cut by the .4990 reamer (owner ruling 2026-11-23, tool audit Q13: "dia .4985 +.0015/0 (owner chose against the agent's recommendation to keep .4720); no 12 mm reamer"; the book's close bore, ch18 p.42, was Ø.472: this bore is 5.6 % larger), centre .824 (20.9296) BASIC below the top face (`BORE_CY` −6.0636 from the knife-edge origin, the crown .57475 under the top face, block top +14.866, clamped to the casting underside); #10-24 UNC-2B bottoming tap on the bore axis: #25 Ø3.7973 under the title-block DRILLED HOLES +0.10/0 row, cylindrical drill depth .438 ±.002 (11.1252 ±0.0508), full thread .375 ±.005 (9.525 ±0.127); fully charged drill-point crown web 2.0997 (≥2.032), no break-in (conservative proof envelope Ø3.924, above accepted MAX Ø3.8989; point MIN 117°); one MHA-SM-VN-53 slip hole cut from the top seat, full diameter 9.398 deep over a 118° drill point (owner ruling 2026-10-24, T+H3; owner decision 2026-11-19, #3124 item 4): datum B, a #30 Ø.1285 (3.2639) blind drilled round hole under the title-block DRILLED HOLES +.004/0 row, 7.62 (.300) +X of the tap axis, ⊥Ø.001 to A. Owner ruling 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1) deletes the −X slot (datum C) and its notch: the bore carries ⌖Ø.008 to A and B (datum C) plus a separate ∥.002 to A, and the tap is cut on the part at ⌖Ø.005 | A | B | C▷ (owner ruling 2026-11-10 (Pedro), #2334, S1 and margin option 1a; formerly spotted through MHA-FR-02's #10 hole); the bore's yaw about B is set at MHA-SM-00 by a (Ø.49) × 8.0 in gauge bar through both mounts' bores, turned until it slides through both mounts, DIA .496 MIN (#2334, S2; owner ruling 2026-11-24, fit audit S6, replacing the .0026-.0041 matched fit of owner ruling 2026-11-20 (Pedro), #2499; a straight bar through two conforming bores pitched within ∥.002 and at opposite heights in ⌖Ø.008 needs .00255, so the floor stands .00005 over that corner pair's largest bar, under the shop's .001 reading unit, and the trial governs): knife rock 8.53° worst against the 5.0° floor (7.12° in the former Ø.4720), the far-end offset 0.1103 being the bar's .0040 diametral clearance in the largest bore plus the lever ridge's yaw from that clearance over its 166.25 minimum mouth span (#1038: the front mount stands .25 in farther out); the block keeps its 1.17 height, so the bore's bottom wall is 2.083 (.0820) at worst against the .080 target | hold the explicit tap/drill depth bands and accepted pilot diameter/point-angle bounds to preserve ≥2.0 crown web; all joint webs ≥2.0 at printed worst cases | 1–2 (square block, bore one axis) | manual (×2). Modified #10-24 hex-head Bolt MHA-SM-VN-52 (92314A253, cut under head at MHA-SM-00 step 4 to its hole's measured crossbar-underside-to-washer-top stack plus .351 ±.005 in (8.9154 ±0.127); 46.70 nominal, printed (1.84) as a reference) and new 18-8 SAE washer MHA-SM-VN-54 (96659A104) clamp the block to the top-frame's integral crossbar through a letter E drill Ø6.350 (.250) #10 clearance on D within ⌖ .010 | D (owner ruling 2026-11-24, fit audit OQ19; the letter C of the owner ruling 2026-11-06 before). Crossbar width 25.0 ±0.8, symmetric about X=−15; washer seat on the whole faced top (no SPOTFACE), 36.50 (title-block .XXX ±0.13) above faced underside. Nominal reach 8.9173, range 8.7884–9.0424; full-form engagement MIN 7.730067 ≥7.239, tip air MIN 0.3556. The bolt goes in plain, without threadlocker (coordinator ruling 2026-10-16: a doweled static clamp needs no lock). One MHA-SM-VN-53 dowel per mount (98381A473, 1/8 ×3/4) presses 11.94 into a Ø3.150 +0.013/0 blind ream, full diameter 12.70 MIN over a 118° drill point, in the crossbar's faced underside, until it stands .28 ±.01 proud (set at MHA-SM-00, owner decision 2026-11-19, #3124 item 3) (0.015–0.033 interference), .300 ±.005 (7.62 ±0.127) +X of its bolt axis at the same Z and ⊥Ø0.025 (.001) to A (owner ruling 2026-11-06), pierced by a #51 (Ø1.70) knockout drilled up from its drill point on the ream's axis; its proud end slips .0032–.0074 into the block's drilled B, so the block fits one way round only (owner ruling 2026-11-08 (Pedro), #2144 item 11.3: the −X reams and their ⌖ frames are deleted). The #10 holes' ⌖ .010 | D to the bar's two-face width median datum D limits their X shift to ±0.127, retaining the Z socket station and ≥2.0 webs. The former #6 socket-head counterbore route is obsolete |
+| **`sm-knife-mount`** | rectangular block 25.4 ±0.8 wide ×29.6×14.0 (bar/plate), 4140/4142 HT pre-hardened bar, 28-32 HRC as supplied and not heat treated, the bore reamed once to its printed band and B drilled #30 (owner ruling 2026-11-10 (Pedro), #2334 option B1; supersedes the 2026-11-08 harden-less O1 ruling; B drilled: owner ruling 2026-11-24, fit audit OQ19); **2 identical** | Ø.4985 +.0015/0 (12.662 +0.038/0) reamed through bore, cut by the .4990 reamer (owner ruling 2026-11-23, tool audit Q13: "dia .4985 +.0015/0 (owner chose against the agent's recommendation to keep .4720); no 12 mm reamer"; the book's close bore, ch18 p.42, was Ø.472: this bore is 5.6 % larger), centre .824 (20.9296) BASIC below the top face (`BORE_CY` −6.0636 from the knife-edge origin, the crown .57475 under the top face, block top +14.866, clamped to the casting underside); #10-24 UNC-2B bottoming tap on the bore axis: #25 Ø3.7973 under the title-block DRILLED HOLES +0.10/0 row, cylindrical drill depth .438 ±.002 (11.1252 ±0.0508), full thread .375 ±.005 (9.525 ±0.127); fully charged drill-point crown web 2.0997 (≥2.032), no break-in (conservative proof envelope Ø3.924, above accepted MAX Ø3.8989; point MIN 117°); one MHA-SM-VN-53 slip hole cut from the top seat, full diameter 9.398 deep over a 118° drill point (owner ruling 2026-10-24, T+H3; owner decision 2026-11-19, #3124 item 4): datum B, a #30 Ø.1285 (3.2639) blind drilled round hole under the title-block DRILLED HOLES +.004/0 row, 7.62 (.300) +X of the tap axis, ⊥Ø.001 to A. Owner ruling 2026-11-08 (Pedro), #2144 item 11.3 (scheme S1) deletes the −X slot (datum C) and its notch: the bore carries ⌖Ø.008 to A and B (datum C) plus a separate ∥.002 to A, and the tap is cut on the part at ⌖Ø.005 | A | B | C▷ (owner ruling 2026-11-10 (Pedro), #2334, S1 and margin option 1a; formerly spotted through MHA-FR-02's #10 hole); the bore's yaw about B is set at MHA-SM-00 by a (Ø.49) × 8.0 in gauge bar through both mounts' bores, turned until it slides through both mounts, DIA .496 MIN (#2334, S2; owner ruling 2026-11-24, fit audit S6, replacing the .0026-.0041 matched fit of owner ruling 2026-11-20 (Pedro), #2499; a straight bar through two conforming bores pitched within ∥.002 and at opposite heights in ⌖Ø.008 needs .00255, so the floor stands .00005 over that corner pair's largest bar, under the shop's .001 reading unit, and the trial governs): knife rock 8.53° worst against the 5.0° floor (7.12° in the former Ø.4720), the far-end offset 0.1103 being the bar's .0040 diametral clearance in the largest bore plus the lever ridge's yaw from that clearance over its 166.25 minimum mouth span (#1038: the front mount stands .25 in farther out); the block keeps its 1.17 height, so the bore's bottom wall is 2.083 (.0820) at worst against the .080 target | hold the explicit tap/drill depth bands and accepted pilot diameter/point-angle bounds to preserve ≥2.0 crown web; all joint webs ≥2.0 at printed worst cases | 1-2 (square block, bore one axis) | manual (×2). Modified #10-24 hex-head Bolt MHA-SM-VN-52 (92314A253, cut under head at MHA-SM-00 step 4 to its hole's measured crossbar-underside-to-washer-top stack plus .351 ±.005 in (8.9154 ±0.127); 46.70 nominal, printed (1.84) as a reference) and new 18-8 SAE washer MHA-SM-VN-54 (96659A104) clamp the block to the top-frame's integral crossbar through a letter E drill Ø6.350 (.250) #10 clearance on D within ⌖ .010 | D (owner ruling 2026-11-24, fit audit OQ19; the letter C of the owner ruling 2026-11-06 before). Crossbar width 25.0 ±0.8, symmetric about X=−15; washer seat on the whole faced top (no SPOTFACE), 36.50 (title-block .XXX ±0.13) above faced underside. Nominal reach 8.9173, range 8.7884 to 9.0424; full-form engagement MIN 7.730067 ≥7.239, tip air MIN 0.3556. The bolt goes in plain, without threadlocker (coordinator ruling 2026-10-16: a doweled static clamp needs no lock). One MHA-SM-VN-53 dowel per mount (98381A473, 1/8 ×3/4) presses 11.94 into a Ø3.150 +0.013/0 blind ream, full diameter 12.70 MIN over a 118° drill point, in the crossbar's faced underside, until it stands .28 ±.01 proud (set at MHA-SM-00, owner decision 2026-11-19, #3124 item 3) (0.015 to 0.033 interference), .300 ±.005 (7.62 ±0.127) +X of its bolt axis at the same Z and ⊥Ø0.025 (.001) to A (owner ruling 2026-11-06), pierced by a #51 (Ø1.70) knockout drilled up from its drill point on the ream's axis; its proud end slips .0032 to .0074 into the block's drilled B, so the block fits one way round only (owner ruling 2026-11-08 (Pedro), #2144 item 11.3: the −X reams and their ⌖ frames are deleted). The #10 holes' ⌖ .010 | D to the bar's two-face width median datum D limits their X shift to ±0.127, retaining the Z socket station and ≥2.0 webs. The former #6 socket-head counterbore route is obsolete |
 
 The hanger clearance hole is a **letter E drill, Ø6.35 (.250)**, under the
 title block's DRILLED HOLES +0.10/0 row (Ø6.452 at most; owner ruling
@@ -766,7 +766,7 @@ and C and the ▷ modifier, and owner ruling 2026-11-08 (Pedro), #2144 item
 (.004) | A | D, SEP REQT pair frame with them). Datum D and A-A/E-E/F-F/VIEW G
 are unchanged. Owner rulings 2026-11-10 (#2333) add datum B, the 4X socket
 pattern (no relation to the retired ream datum B), on HOLES-SOCKETS, and
-sheet 7, CAST-DATUMS, with the cast datum targets E1–E3, F1–F2 and G1 and
+sheet 7, CAST-DATUMS, with the cast datum targets E1-E3, F1-F2 and G1 and
 datum D's as-cast width and station. Section stations, endpoints,
 profiles, orientations and scales retain the historical B/E/D placement
 calibration; old B/D glyph bounds do not establish H/K glyph clearance.
@@ -910,7 +910,7 @@ finished-bolt acceptance change, not new material, a bore change or a pose
 change. The native Hole Wizard pilot row uses the **#25 drill designation**
 instead of a three-place diameter, without repeating the title block's
 **DRILLED HOLES +0.10/0** band. The indexed row (`STUD_TAP_DIA_BAND`)
-accepts **Ø3.7973–3.8973 mm** (`STUD_TAP_DIA_ACCEPTED`), from the true
+accepts **Ø3.7973 to 3.8973 mm** (`STUD_TAP_DIA_ACCEPTED`), from the true
 0.1495 in #25 size; native callout
 variables clear the duplicate band and verify the readback. The crown proof
 charges the conservative envelope **MAX Ø3.927 mm** (`STUD_TAP_DIA_MAX`),
@@ -927,7 +927,7 @@ row prints **#10-24 UNC ▽ .375** under the title block's .XXX ±.005. The nati
 acceptance limits are unchanged. The final native layout audit remains
 active and must prove the rebuilt sheet.
 The now-dimensioned point takes the title block's **angular ±1°**, giving
-117°–119°; the proof charges **MIN 117°**. This is not a claim that an
+117° to 119°; the proof charges **MIN 117°**. This is not a claim that an
 undimensioned tool point was already governed by the general angular grade.
 The resulting point height is 1.2023 mm. With drill depth MAX
 11.176 mm (.438 +.002), the built top at 14.866
@@ -960,21 +960,21 @@ bearing-circle bound. The ordinary hex-head-on-SAE-washer joint is accepted
 practice, not a guaranteed stress or material allowable; no head-minimum,
 neck or radial-play inspection is required. Assemble with washer 96659A104
 seated on the whole faced top, not on as-cast skin.
-The washer's actual ASME B18.21.1 bounds are ID 5.4356–5.7658,
-OD 12.573–13.081 and thickness 0.9144–1.651 mm; use the full conservative
+The washer's actual ASME B18.21.1 bounds are ID 5.4356 to 5.7658,
+OD 12.573 to 13.081 and thickness 0.9144 to 1.651 mm; use the full conservative
 0.3302 mm radial OD-to-ID runout in the support/clearance stack.
 The top-seat support proof charges full washer float over the sourced
-#10-24 class 2A external-thread major-diameter limits **4.61772–4.8006 mm**
-(0.1818–0.1890 in; [thread chart](https://www.engineersedge.com/screw_threads_chart.htm)).
-Washer-to-thread radial float is 0.57404 mm. The frame builder additionally
+#10-24 class 2A external-thread major-diameter limits **4.61772 to 4.8006 mm**
+(0.1818 to 0.1890 in; [thread chart](https://www.engineersedge.com/screw_threads_chart.htm)).
+Washer-to-thread radial float is 0.57404 mm. The frame builder also
 charges hanger-pattern mismatch, through-hole drift and washer eccentricity
 against the actual top-face edge: each washer bears wholly on the faced top,
 inside the crossbar's 1/16 in × 45° top-rim break (printed 1.6 X 45 DEG),
 charged at its print-worst leg of 2.4 mm. No neck or radial-play inspection is added.
-Over the printed grip (36.373–36.627 mm) and washer (0.9144–1.651 mm) the cut
-ranges 46.0756–47.3202 mm, leaving at least 3.4798 mm of the 50.8 mm stock to
+Over the printed grip (36.373 to 36.627 mm) and washer (0.9144 to 1.651 mm) the cut
+ranges 46.0756 to 47.3202 mm, leaving at least 3.4798 mm of the 50.8 mm stock to
 remove with its factory end; inspect the cut bolt's threaded tail and thread
-gauge acceptance rather than treating these as new SKU dimensions or vendor
+gauge acceptance instead of treating these as new SKU dimensions or vendor
 tolerances. Useful-tail coverage beyond maximum reach is
 9.558867 − 9.0424 = 0.516467 mm.
 See [live vendor evidence](../references/mcmaster/README.md).
@@ -983,29 +983,29 @@ This route is shop documentation, not a generated traveler. The part has no
 `cad/process/` plan and is not enrolled (`_process_plans.TRAVELER_STEMS`). No COM or
 farm validation of the route is claimed here.
 
-### Cylinder gear + cam, connecting rod (T1 — the 20 function generators)
+### Cylinder gear + cam, connecting rod (T1: the 20 function generators)
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
-| **`dt-cylinder-gear`** ×20 | round brass bar ~65; toothed disc OD64.41×3 + integral eccentric cam OD30.6×4.6228 (throw 8.64, lobe on the tooth space 1.5° clockwise of the +Y crest, 3.0° from the notch, #749); total H 7.62 (.3000, the channel pitch) | Ø9.550 (.3760 +.0005/0) reamed through bore on the Ø9.525 (3/8") arbor — **rides free on arbor, no keyway**; 120T involute 48DP PA20 (2.5D through-cut, patterned → **DXF/2.5D-machinable**); cam = plain eccentric circle (2.5D); **0.4 mm alignment notch** = the +Y co-phased timing datum | cam thin-side wall **1.80 mm** (.071 MIN, RV-01); notch kerf **0.4 mm** (.014 in screw-slotting saw on a 1 in saw arbor, fragile crests; the saw is to buy, `tools.cylinder-notch-saw`, [#2364](https://github.com/pedropaulovc/harmonic-analyzer/issues/2364)); 3 mm slender disc; **double-sided** (teeth+notch front / cam boss far face) | **≥2** (flip for cam boss) | **manual** — lathe bore+OD, teeth with a stock 48DP PA20 #2 cutter indexed on the BS-0 (see [Cutter plan](#cutter-plan); wire-EDM = outsource); the cam turned last on the lathe fixture MHA-DT-12-TL-01 (fitting sheet MHA-DT-12-TL-00), its throw set on the fixture's stub by indicator and its phase clocked by the pin in the notched tooth space (see [Cylinder-gear cam](#cylinder-gear-cam); .68° worst inside the print's ±.7°, [#2361](https://github.com/pedropaulovc/harmonic-analyzer/issues/2361)); **hold the +Y phasing identical on all 20** |
-| **`ch-connecting-rod`** ×20 | 1/4 x 2 1018 CF flat, faced to .240; 2D outline ~7.4×1.61; ring .170 ±.002 with its near face .035 ±.002 from the fork's datum face, shank .13 with its near face .05 from the same face (both at the title block's .XX), fork .240; ring and fork on one mid-plane, the shank's .005 off it toward the datum face (the original's proportions, owner ruling 2026-11-18, [#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); black finish | Ø1.213 +.005/0 strap bore (rides the Ø30.6 mm MHA-DT-12 cam, clearance .008-.015; owner ruling 2026-11-21); the ring slides between the two tooth discs of its cam slot (.179 MIN) with .007 MIN total clearance, which locates the rod and, through the fork, its floating rocker arm; fork .390 wide, full R.195 crown on the pin, .710 long from the crown; tine .067 ±.002 from the datum face, slot .106 ±.002, .580 deep from the crown (#982); Ø.0775 pin hole reamed through both tines with no band, inside a Ø.014 position zone (owner ruling 2026-11-24, fit audit question 3; bought pin MHA-SH-VN-58 pressed in at assembly, ends dressed flush; user ruling 2026-10-09, PR #1292) | tines **.067** (.065 MIN, owner-accepted RV-02) beside a .106 slot — slitting saw or a 3/32 end mill in two passes, hold the 3-place band; both faces stepped (.13 shank ~6 long faced from the 1/4 flat — chatter/curl); the pin itself is the ream's gauge (sheet note 1: it does not enter by hand); a hole it enters by hand rejects the rod (owner ruling 2026-11-28: note 1's press fit holds, no bond); MHA-CH-01's top-pin ream is the same hole and takes the same controls | **2** (flip to face the second side; slot, drill and ream in the second) | **manual** (no CNC program yet); the outline (ring, shank, fork) is **route not selected** ([#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); face both sides to the two levels, slit the fork, drill + ream |
+| **`dt-cylinder-gear`** ×20 | round brass bar ~65; toothed disc OD64.41×3 + integral eccentric cam OD30.6×4.6228 (throw 8.64, lobe on the tooth space 1.5° clockwise of the +Y crest, 3.0° from the notch, #749); total H 7.62 (.3000, the channel pitch) | Ø9.550 (.3760 +.0005/0) reamed through bore on the Ø9.525 (3/8") arbor (**rides free on arbor, no keyway**); 120T involute 48DP PA20 (2.5D through-cut, patterned → **DXF/2.5D-machinable**); cam = plain eccentric circle (2.5D); **0.4 mm alignment notch** = the +Y co-phased timing datum | cam thin-side wall **1.80 mm** (.071 MIN, RV-01); notch kerf **0.4 mm** (.014 in screw-slotting saw on a 1 in saw arbor, fragile crests; the saw is to buy, `tools.cylinder-notch-saw`, [#2364](https://github.com/pedropaulovc/harmonic-analyzer/issues/2364)); 3 mm slender disc; **double-sided** (teeth+notch front / cam boss far face) | **≥2** (flip for cam boss) | **manual:** lathe bore+OD, teeth with a stock 48DP PA20 #2 cutter indexed on the BS-0 (see [Cutter plan](#cutter-plan); wire-EDM = outsource); the cam turned last on the lathe fixture MHA-DT-12-TL-01 (fitting sheet MHA-DT-12-TL-00), its throw set on the fixture's stub by indicator and its phase clocked by the pin in the notched tooth space (see [Cylinder-gear cam](#cylinder-gear-cam); .68° worst inside the print's ±.7°, [#2361](https://github.com/pedropaulovc/harmonic-analyzer/issues/2361)); **hold the +Y phasing identical on all 20** |
+| **`ch-connecting-rod`** ×20 | 1/4 x 2 1018 CF flat, faced to .240; 2D outline ~7.4×1.61; ring .170 ±.002 with its near face .035 ±.002 from the fork's datum face, shank .13 with its near face .05 from the same face (both at the title block's .XX), fork .240; ring and fork on one mid-plane, the shank's .005 off it toward the datum face (the original's proportions, owner ruling 2026-11-18, [#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); black finish | Ø1.213 +.005/0 strap bore (rides the Ø30.6 mm MHA-DT-12 cam, clearance .008-.015; owner ruling 2026-11-21); the ring slides between the two tooth discs of its cam slot (.179 MIN) with .007 MIN total clearance, which locates the rod and, through the fork, its floating rocker arm; fork .390 wide, full R.195 crown on the pin, .710 long from the crown; tine .067 ±.002 from the datum face, slot .106 ±.002, .580 deep from the crown (#982); Ø.0775 pin hole reamed through both tines with no band, inside a Ø.014 position zone (owner ruling 2026-11-24, fit audit question 3; bought pin MHA-SH-VN-58 pressed in at assembly, ends dressed flush; user ruling 2026-10-09, PR #1292) | tines **.067** (.065 MIN, owner-accepted RV-02) beside a .106 slot (slitting saw or a 3/32 end mill in two passes, hold the 3-place band); both faces stepped (.13 shank ~6 long faced from the 1/4 flat: chatter/curl); the pin itself is the ream's gauge (sheet note 1: it does not enter by hand); a hole it enters by hand rejects the rod (owner ruling 2026-11-28: note 1's press fit holds, no bond); MHA-CH-01's top-pin ream is the same hole and takes the same controls | **2** (flip to face the second side; slot, drill and ream in the second) | **manual** (no CNC program yet); the outline (ring, shank, fork) is **route not selected** ([#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); face both sides to the two levels, slit the fork, drill + ream |
 
-### Cone gears + shaft (T1 — the 48DP PA20 train, tip gears fragile)
+### Cone gears + shaft (T1: the 48DP PA20 train, tip gears fragile)
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
-| **`dt-cone-gear`** ×19 (T012→T120) | round brass bar, extruded disc, face **7.4528 ±0.051** each, OD printed per gear at the AGMA (N + 2)/DP blank, +0/−0.05, capped by the cutter's form (`dt_cone_gear_spec.py`); tip gears T012–T024 harder yellow metal (`material_tip_specification`; the title block still prints `Brass`, [#1080](https://github.com/pedropaulovc/harmonic-analyzer/issues/1080)) | T030+ round Ø9.525 bore broached for the land-1 1/16 key (1/16 A broach, 3/8 A bushing; keyway on +X, clocked to the phase-0 tooth); T024 reamed round Ø6.350 (+.0018/+.0010 in) and T012/T018 reamed Ø1.5621 (.0615 in, +.0005/−0 in), bonded slip fits (owner decision C1 keyed, 2026-11-09, PR #1992); 12–120 involute teeth PA20, tooth thickness ±0.075 (T012/T018/T024 +0.075/−0, which keeps their standard (N + 2)/DP blank: owner ruling 2026-11-22, [#2473](https://github.com/pedropaulovc/harmonic-analyzer/issues/2473) option G), 2.5D through-cut | **T012 web 1.725 mm (.0679 in) minimum** over its reamed bore (RV-03); T030 keyway-corner web .0631 in (RV-07); whole gear tiny → difficult workholding | ≥2 (turn/bore, indexed teeth) | stock 48DP PA20 range cutter per gear, **indexed**; T024–T120 set up within 0.05 TIR of the finished bore (see [Cutter plan](#cutter-plan)). T012/T018: turn the OD and ream the bore in one chucking on the bar, then cut the teeth on the bar and part off; the sheet accepts them on tooth-space runout to the bore, .0015 TIR with the Ø.040 pin in every space (owner ruling 2026-11-21, [#3219](https://github.com/pedropaulovc/harmonic-analyzer/issues/3219) option D). Measure the keyed faces 64T–T030 as one stack and T024–T006 as the bonded tip | 
+| **`dt-cone-gear`** ×19 (T012→T120) | round brass bar, extruded disc, face **7.4528 ±0.051** each, OD printed per gear at the AGMA (N + 2)/DP blank, +0/−0.05, capped by the cutter's form (`dt_cone_gear_spec.py`); tip gears T012 to T024 harder yellow metal (`material_tip_specification`; the title block still prints `Brass`, [#1080](https://github.com/pedropaulovc/harmonic-analyzer/issues/1080)) | T030+ round Ø9.525 bore broached for the land-1 1/16 key (1/16 A broach, 3/8 A bushing; keyway on +X, clocked to the phase-0 tooth); T024 reamed round Ø6.350 (+.0018/+.0010 in) and T012/T018 reamed Ø1.5621 (.0615 in, +.0005/−0 in), bonded slip fits (owner decision C1 keyed, 2026-11-09, PR #1992); 12 to 120 involute teeth PA20, tooth thickness ±0.075 (T012/T018/T024 +0.075/−0, which keeps their standard (N + 2)/DP blank: owner ruling 2026-11-22, [#2473](https://github.com/pedropaulovc/harmonic-analyzer/issues/2473) option G), 2.5D through-cut | **T012 web 1.725 mm (.0679 in) minimum** over its reamed bore (RV-03); T030 keyway-corner web .0631 in (RV-07); whole gear tiny → difficult workholding | ≥2 (turn/bore, indexed teeth) | stock 48DP PA20 range cutter per gear, **indexed**; T024 to T120 set up within 0.05 TIR of the finished bore (see [Cutter plan](#cutter-plan)). T012/T018: turn the OD and ream the bore in one chucking on the bar, then cut the teeth on the bar and part off; the sheet accepts them on tooth-space runout to the bore, .0015 TIR with the Ø.040 pin in every space (owner ruling 2026-11-21, [#3219](https://github.com/pedropaulovc/harmonic-analyzer/issues/3219) option D). Measure the keyed faces 64T to T030 as one stack and T024 to T006 as the bonded tip | 
 | **`dt-cone-tip-gear`** ×1 (T006, MHA-DT-37) | C67500 bar; six leaves Ø4.31 +0/−0.02 OD, face 7.4528 ±0.051, integral Ø.0615 in spigot × .76 south and Ø.0615 in pivot × .25 north, both −.0003/−.0013 in | DT6-FORM1 leaves, tooth thickness +0/−0.04; spigot bonded in MHA-DT-04's socket and through T012/T018; pivot carries the bonded MHA-DT-38 bushing and runs in MHA-DT-39 | spigot L/D about 12.6 whips; ~4 mm gear hard to grip; the cutter must run off over both stems | ≥2 (turn, indexed leaves) | turning **route not selected**: no listed centre or steady fits the Ø.0615 stems ([#2468](https://github.com/pedropaulovc/harmonic-analyzer/issues/2468)); leaves with the custom ground tool DT6-FORM1, indexed ([#2358](https://github.com/pedropaulovc/harmonic-analyzer/issues/2358)) | 
 | **`dt-cone-gear-shaft`** ×1 | stepped steel bar; integral Ø12.2555 post journal, thrust collar then Ø9.525 keyed land 1 and Ø6.35 round land 2 | turned steps plus **a 1/16 square keyseat milled along the Ø9.525 land on +X** (S .335 +0/−.004 in, width .0625 +.0020/−0 in; carries the MHA-DT-VN-71 key); land 2 ends .030 in inside the bonded T024's bore with a reamed Ø.0615 × .20 in socket for the MHA-DT-37 spigot. Finish the post journal for its printed running clearance | the keyseat is 4.53 in long and one 1/16 end mill wide: a cutter broken in the slot scraps the shaft, and a long slot down one side can bow the Ø.375 land. The slender terminal land, its D-flats and the tailstock note are gone (C1 keyed) | lathe + 1 milling setup (keyseat) | manual lathe, drill and ream the end socket, then mill the keyseat before the post journal is finished to size: the land on V-blocks or on parallels in the vise, supported along its length, the 1/16 two-flute end mill (`cad/config/shop-equipment/tools-gear-cutting.toml` `tools.keyseat-endmill-1-16`; measure it first) at the mill's top speed, full depth in two passes. The recorded cutter is ground 0/+.002, so one pass lands inside the width band; an undersize cutter needs a second pass a few tenths to one side by the DRO ([#2467](https://github.com/pedropaulovc/harmonic-analyzer/issues/2467)). Try the key, and check the land for bow afterwards | 
 | **`dt-cone-tip-bushing`** ×1 (MHA-DT-38) | C36000 brass bar; Ø.228 × .160 in, both O.D. corners broken .04 × 45° (the corner toward T006 is the cone tip's nearest point to G19, #2697) | Ø.0615 in reamed bore, LOCTITE 638 bonded slip fit on the MHA-DT-37 pivot (#2469); north face bears on MHA-DT-39 | wall .0805 in minimum | 1 (turn, ream, part) | manual lathe | 
 | **`dt-cone-tip-end-screw`** ×1 (MHA-DT-39) | McMaster-Carr 91794A559 18-8 slotted fillister 1/4-28 × 3/4 (#2726) | 1/16 drilled × .12 in pivot hole concentric in the threaded end (running fit on the MHA-DT-37 pivot) | wall to the 2A thread root **.065 in MIN** (RV-01, rule 17 minor) | 1 (hold on the thread in a split bush in the 4-jaw) | manual lathe, centre drill, drill | 
 
-### Pivot and fulcrum shafts (T1 — the 20-channel stacks)
+### Pivot and fulcrum shafts (T1: the 20-channel stacks)
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
 | **`ch-pivot-shaft`** ×1 | 1018 CF bar per its registry, or 1/4 ground stock as the print allows (stock allocation: [#2346](https://github.com/pedropaulovc/harmonic-analyzer/issues/2346)); Ø.2500 +0/−.0008 × 6.85 tip to tip | domed both ends; two set-screw flats in line, one side, one at each end | **L/D about 27:1** → whip; follow rest | 2 (turn, face and dome both ends; mill both flats in one setup) | manual lathe, chuck and tailstock centre with a follow rest, then mill |
-| **`ch-fulcrum-shaft`** ×1 | plain steel bar Ø6.35×178.05 (7.01) | domed R3.175 ends; two 0.3-deep set-screw flats on one side at ±80.772 | **L/D 28:1** → whip; **same stock as pivot-shaft — don't mix** | 2 (turn domes; mill both flats in one setup) | manual lathe + steady, mill |
+| **`ch-fulcrum-shaft`** ×1 | plain steel bar Ø6.35×178.05 (7.01) | domed R3.175 ends; two 0.3-deep set-screw flats on one side at ±80.772 | **L/D 28:1** → whip; **same stock as pivot-shaft; don't mix** | 2 (turn domes; mill both flats in one setup) | manual lathe + steady, mill |
 
 The 19 `pivot-bushing` and 19 `lever-bushing` spacers are retired. The 20 channel levers ride the
 fulcrum shaft on their own integral hubs, which stack face to face and set the 7.62 (.300) channel
@@ -1016,20 +1016,20 @@ ear, and the ears stand 6.094 ±.005 apart on their inner faces, the title block
 (`rocker_bank_layout`, owner ruling 2026-11-18,
 [#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114); D20).
 
-### Rocker arms + support (T1 — built-up profile arm + cast bracket)
+### Rocker arms + support (T1: built-up profile arm + cast bracket)
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
-| **`ch-rocker-arm`** ×20 | one piece from solid per its registry, or (sheet note 2, RV-06, owner route v3 2026-10-16) built up: strap MHA-CH-13 from 1018 CF 1/8 × 1-1/2 flat faced to .098 ±.001, about 292 long (11.494 REF), with hub MHA-CH-12 turned from 1018 round and pressed into the strap's reamed hole | **top edge = R800 concave arc** (BASIC R31.486 under a .020 profile, RV-02; the amplitude-bar rides ON it) — it is the **2D OUTLINE of the strap, NOT a concave pocket/face**; bottom edge R816 concentric; integral hub .278 ±.002 long, shorter than the 7.62 (.300) channel pitch, so the arm floats on the pivot shaft and follows its rod ([#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); reamed pivot bore through the hub, #47 rod-pin hole through the strap | thin strap faced from 1/8 bar ([#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); hub wall .064 MIN (RV-03); the CNC mill interpolates the arcs, so they need no jig | strap per its CNC process plan; hub turned; bore and length finished on the joined arm | **CNC** (strap): the first part routed for the CNC mill, from `cad/process/ch_rocker_strap/` (`cam:ch_rocker_strap`); hub on the manual lathe. The oblique jig MHA-CH-06-TL-00 and its held manual route were deleted (2026-11-17) |
+| **`ch-rocker-arm`** ×20 | one piece from solid per its registry, or (sheet note 2, RV-06, owner route v3 2026-10-16) built up: strap MHA-CH-13 from 1018 CF 1/8 × 1-1/2 flat faced to .098 ±.001, about 292 long (11.494 REF), with hub MHA-CH-12 turned from 1018 round and pressed into the strap's reamed hole | **top edge = R800 concave arc** (BASIC R31.486 under a .020 profile, RV-02; the amplitude-bar rides ON it): it is the **2D OUTLINE of the strap, NOT a concave pocket/face**; bottom edge R816 concentric; integral hub .278 ±.002 long, shorter than the 7.62 (.300) channel pitch, so the arm floats on the pivot shaft and follows its rod ([#3114](https://github.com/pedropaulovc/harmonic-analyzer/issues/3114)); reamed pivot bore through the hub, #47 rod-pin hole through the strap | thin strap faced from 1/8 bar ([#2340](https://github.com/pedropaulovc/harmonic-analyzer/issues/2340)); hub wall .064 MIN (RV-03); the CNC mill interpolates the arcs, so they need no jig | strap per its CNC process plan; hub turned; bore and length finished on the joined arm | **CNC** (strap): the first part routed for the CNC mill, from `cad/process/ch_rocker_strap/` (`cam:ch_rocker_strap`); hub on the manual lathe. The oblique jig MHA-CH-06-TL-00 and its held manual route were deleted (2026-11-17) |
 | **`fr-rocker-arm-support`** | made from 1018 bar, 3 × 8 × 8 in (`stock.1018-flat-3x8`; owner ruling 2026-11-20 (Pedro), [#635](https://github.com/pedropaulovc/harmonic-analyzer/issues/635)), modeled and printed as low-carbon steel; trapezoidal wedge, 6.35 mm shell/web | opposed 165.1 mm pockets with **R6.35** internal corners; through cavity with **R12.7** corners; **4× 5/16 through clearance drills** in the 6.35 mm foot for top-down 1/4-20 hex-head screws; .06 × 45° rim chamfer; 2× #8-32 bottoming-tapped seats in the top face, transferred from the MHA-CH-08 brackets at assembly | 6.35 mm web/shell; from solid stock, each pocket reaches about 28.6 mm at the wide foot. R6.35 is ordinary contour geometry on the PM-30MV and does not need square-corner EDM; a 1/8″ end mill can finish the radius, but its long reach in 1018 favors roughing with a stiffer cutter first | solid-stock route: **2 opposed pocket setups** + foot drilling | rough both pockets from 1018 with a larger cutter and finish the R6.35 corners with a 1/8″ end mill; drill the clearance pattern from the seat face |
 
-### Frame (T1 — cast top frame)
+### Frame (T1: cast top frame)
 
 Owner ruling 2026-11-10
 ([#2333](https://github.com/pedropaulovc/harmonic-analyzer/issues/2333),
 option a): `fr-top-frame` is a bought one-off gray-iron sand casting (ASTM A48
 class 25B) poured from a 3D-printed pattern, parted on the faced top plane
-and machined on its seats only. Owner rulings B1–B6 and D1–D6 of the same
+and machined on its seats only. Owner rulings B1-B6 and D1-D6 of the same
 date (#2333) are in the model and on the print:
 
 - **B1 draft.** 2° added on the rail webs, the crossbar web and side walls,
@@ -1054,7 +1054,7 @@ date (#2333) are in the model and on the print:
   the spot face stays .83.
 - **B5 datum D.** Stays the median plane of the as-cast crossbar sides,
   .99 ±.03 wide on the faced underside.
-- **B6 cast datum targets.** E1–E3 on three boss bottoms, F1–F2 on the two
+- **B6 cast datum targets.** E1-E3 on three boss bottoms, F1-F2 on the two
   rear boss barrels and G1 on the rear-west boss barrel.
 - **D2 table origin.** The socket table's origin is the F|G (west, rear)
   corner and its coordinates are BASIC; the hanger holes leave the table,
@@ -1085,7 +1085,7 @@ keeps D5's floor and the residual is the owner's
 
 | part | stock / form | key features | machinability hazards | setups | route |
 |---|---|---|---|---|---|
-| **`fr-top-frame`** | gray-iron casting, ASTM A48 class 25B, about 24.2 lb as cast (18.0 lb finished; 17.35 × 10.59 × 1.93 in finished, 2.09 high as cast), poured by an outside foundry from a shop-printed pattern: the casting row `stock.gray-iron-a48-25b-casting` in `cad/config/shop-equipment/stock-to-order.toml` | T-section rails (.32 flange on the faced top, .51 web on the underside, R.12 roots), the .99 crossbar with its 1.117 pockets and four Ø1.77 bosses (on the faced top) .18 proud, as cast with 2° draft and ±.03; **machined:** the faced top (64.5 in²) and faced underside (23.5 in², datum A and both knife seats), the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (the proud .18 removed inboard of a step .67 ±.01 from each socket axis, its floor one plane with the faced top because each foot's outboard end rests on it, root R.02 max so no root radius lies under a foot tip; owner ruling 2026-11-11, #1038, K5), the edge breaks bordering those faced planes, 4 Ø1.004 sockets bored from solid bosses, 4 Ø1.083 cap recesses and their mouth chamfers, the 33/64 (Ø.5156) gooseneck bore and its mouth chamfer, the 1/4-20 set-screw tap and its Ø.39 spot face, the 4 cross-screw Ø.35 counterbores with their Ø.206 clearance holes and 10-32 far-wall taps, the 2 letter E hanger holes (owner ruling 2026-11-24, fit audit OQ19) with their Ø.1240 dowel reams and #51 knockouts, and the 2 keeper 2-56 taps transferred from MHA-CH-07 at assembly | flat parting on the faced top plane with no undercut along the pull (mesh audit of the farm-built model: 0.0 in² facing the wrong way, every plane wall and barrel at 2.00°), so the pattern needs no core or loose piece; at the as-cast limits the binding walls are the keeper 2-56 tap drill wall .0807 (target .080, floor .060), the counterbore-to-cap-recess ligament .088, the dowel ream to the crossbar side .105 (.098 at its mouth) and the socket to its barrel .247; the fillister head keeps .0009 under the counterbore mouth at the 3° barrel on its socket's axis and can stand .029 proud with the barrel also the boss position's .03 off its socket (owner question #2516); the set-screw spot face keeps .031 of stock; solid bosses are the heaviest sections, so feed them from the boss tops | the spindle stands 7.5 in from the column cover (`ch_rocker_arm_tl_oblique_trammel_spec.THROAT_TO_COVER`) and the frame is 10.59 deep, so each face takes two setups: with the rear boss barrels at the cover, both knife seats (print-worst hulls end 9.17 in from that edge) and both keeper feet (8.98 in) lie inside one pass of a facing cutter 3.35 in or wider, which the shop records do not yet list; the front hanger station (8.85) and the front socket row (9.705) are past the spindle, so the part is turned 180° and each station and socket row there is picked up from the rear row: the two rows are 8.820 apart, past the 8.75 Y travel, so a test indicator in the spindle reads the near side of an MHA-FR-03 tube offcut in each bored rear socket, 8.32 from the front row's axis and inside the travel (#2386); the cross-screw paths are drilled with the part on edge as the base's (#2387) | stress-relieved casting from the foundry; stand it on the three E boss bottoms against F1–F2 and G1 and face the top and the boss tops, turn it over onto the faced top and face the underside to the 1.437 grip (datum A), bore the socket pattern within Ø.06 of E, F and G, then with the top up carry the faced top into the two west bosses to the step .67 from each bored socket axis (square-corner cutter, root R.02 max; pick the floor up on the faced top, so one plane lies under each keeper foot), and transfer-bore the base from it (#2386) |
+| **`fr-top-frame`** | gray-iron casting, ASTM A48 class 25B, about 24.2 lb as cast (18.0 lb finished; 17.35 × 10.59 × 1.93 in finished, 2.09 high as cast), poured by an outside foundry from a shop-printed pattern: the casting row `stock.gray-iron-a48-25b-casting` in `cad/config/shop-equipment/stock-to-order.toml` | T-section rails (.32 flange on the faced top, .51 web on the underside, R.12 roots), the .99 crossbar with its 1.117 pockets and four Ø1.77 bosses (on the faced top) .18 proud, as cast with 2° draft and ±.03; **machined:** the faced top (64.5 in²) and faced underside (23.5 in², datum A and both knife seats), the four boss tops, the faced top carried into the two west bosses under the MHA-CH-07 keeper feet (the proud .18 removed inboard of a step .67 ±.01 from each socket axis, its floor one plane with the faced top because each foot's outboard end rests on it, root R.02 max so no root radius lies under a foot tip; owner ruling 2026-11-11, #1038, K5), the edge breaks bordering those faced planes, 4 Ø1.004 sockets bored from solid bosses, 4 Ø1.083 cap recesses and their mouth chamfers, the 33/64 (Ø.5156) gooseneck bore and its mouth chamfer, the 1/4-20 set-screw tap and its Ø.39 spot face, the 4 cross-screw Ø.35 counterbores with their Ø.206 clearance holes and 10-32 far-wall taps, the 2 letter E hanger holes (owner ruling 2026-11-24, fit audit OQ19) with their Ø.1240 dowel reams and #51 knockouts, and the 2 keeper 2-56 taps transferred from MHA-CH-07 at assembly | flat parting on the faced top plane with no undercut along the pull (mesh audit of the farm-built model: 0.0 in² facing the wrong way, every plane wall and barrel at 2.00°), so the pattern needs no core or loose piece; at the as-cast limits the binding walls are the keeper 2-56 tap drill wall .0807 (target .080, floor .060), the counterbore-to-cap-recess ligament .088, the dowel ream to the crossbar side .105 (.098 at its mouth) and the socket to its barrel .247; the fillister head keeps .0009 under the counterbore mouth at the 3° barrel on its socket's axis and can stand .029 proud with the barrel also the boss position's .03 off its socket (owner question #2516); the set-screw spot face keeps .031 of stock; solid bosses are the heaviest sections, so feed them from the boss tops | the spindle stands 7.5 in from the column cover (`ch_rocker_arm_tl_oblique_trammel_spec.THROAT_TO_COVER`) and the frame is 10.59 deep, so each face takes two setups: with the rear boss barrels at the cover, both knife seats (print-worst hulls end 9.17 in from that edge) and both keeper feet (8.98 in) lie inside one pass of a facing cutter 3.35 in or wider, which the shop records do not yet list; the front hanger station (8.85) and the front socket row (9.705) are past the spindle, so the part is turned 180° and each station and socket row there is picked up from the rear row: the two rows are 8.820 apart, past the 8.75 Y travel, so a test indicator in the spindle reads the near side of an MHA-FR-03 tube offcut in each bored rear socket, 8.32 from the front row's axis and inside the travel (#2386); the cross-screw paths are drilled with the part on edge as the base's (#2387) | stress-relieved casting from the foundry; stand it on the three E boss bottoms against F1-F2 and G1 and face the top and the boss tops, turn it over onto the faced top and face the underside to the 1.437 grip (datum A), bore the socket pattern within Ø.06 of E, F and G, then with the top up carry the faced top into the two west bosses to the step .67 from each bored socket axis (square-corner cutter, root R.02 max; pick the floor up on the faced top, so one plane lies under each keeper foot), and transfer-bore the base from it (#2386) |
 
 ---
 
@@ -1102,52 +1102,52 @@ keeps D5's floor and the residual is the owner's
    knife roots/edge.** Option A removes the pad step and rib ledge, not the
    multi-setup workholding, cutter-access or hardened-insert debt. Native/CAM
    clearance, mass/CG, swept fit and measured installed balance remain open.
-3. ~~**Model the `sm-knife-mount` mounting holes**~~ — RESOLVED (top-frame rederive, 2026-08-02; #10-24 hex-head cutover, 2026-10-13): the
+3. ~~**Model the `sm-knife-mount` mounting holes**~~ (RESOLVED; top-frame rederive, 2026-08-02; #10-24 hex-head cutover, 2026-10-13): the
    block is clamped to the top-frame casting's integral crossbar by the cut-to-length 18-8 hex-head Bolt
    and new #10 SAE washer on the whole faced top, into a #10-24 bottoming tap and located by one dowel pressed into the crossbar's blind underside ream and slipped into the block's round hole (owner ruling 2026-10-24, T+H3; one dowel per mount and a gauge bar through both bores setting their yaw at MHA-SM-00, owner ruling 2026-11-08 (Pedro), #2144 item 11.3; #10-24 tap cut on the part, 4140 HT as supplied, owner ruling 2026-11-10 (Pedro), #2334); the current route is documented above. Its revised native wizard and dimension import require the scoped farm proof; offline tests alone are not native evidence.
-4. ~~**Reconcile the `ch-rocker-arm` R800 vs book 812.8 mm**~~ — RESOLVED: the arm keeps the book's
+4. ~~**Reconcile the `ch-rocker-arm` R800 vs book 812.8 mm**~~ (RESOLVED): the arm keeps the book's
    R800 arc (`_rocker_interface.BOOK_TOP_RADIUS`), set to the middle of its profile zone (owner ruling
    2026-11-08 (Pedro), #2144 item 10.3); the sheet prints it BASIC R31.486 under a .020 profile (RV-02).
-5. **Consider enlarging the tip cone gears** (T006 `dt-cone-tip-gear` and T012) — the model already flags them marginal and a
+5. **Consider enlarging the tip cone gears** (T006 `dt-cone-tip-gear` and T012): the model already flags them marginal and a
    period build used harder metal. **DP caveat:** enlarging OD at a *fixed tooth count* changes the
-   DP/module and **breaks the shared 48DP mesh** — tooth *counts* preserve the ratio, but DP/pitch
+   DP/module and **breaks the shared 48DP mesh**. Tooth *counts* preserve the ratio, while DP/pitch
    diameter preserves the *mesh* (`dt_cone_gear_spec.py` and `dt_cylinder_gear_spec.py` both read `diametral_pitch` from `gear_train.yaml`; §4
    treats the shared DP/PA as the meshing-domain constraint). So a real enlargement must either re-cut
    the mating **cylinder gear + centre distance** to the same new DP for that pair, or keep DP and accept
-   the small size. Not the free change it first looks — the cheaper de-risk is the **harder tip metal**
+   the small size. That makes it harder than it first looks; the cheaper de-risk is the **harder tip metal**
    the original used.
-6. ~~**Reconcile the `sm-knife-mount` material**~~ — RESOLVED: 4140/4142 HT as supplied (owner ruling
+6. ~~**Reconcile the `sm-knife-mount` material**~~ (RESOLVED): 4140/4142 HT as supplied (owner ruling
    2026-11-10 (Pedro), #2334); the registry stamps the BOM/drawing, the builder's library material is density only.
 
-> These are machinability flags, not tolerance rules — the fits/finish/GD&T for the same parts live in
+> These are machinability flags, not tolerance rules. The fits/finish/GD&T for the same parts live in
 > [`tolerance-gdt-assessment.md`](./tolerance-gdt-assessment.md) §6, and the drawing/CAM outputs that
 > carry them to the bench in §11. Those drawings now carry the **full** GD&T vocabulary (runout,
-> position, profile, perpendicularity — ASME Y14.5-2018), not a runout-only "lite" subset. The DFM
-> consequence: **each geometric callout is itself a machinability + inspection cost** — a tight
+> position, profile, perpendicularity per ASME Y14.5-2018), not a runout-only "lite" subset. The DFM
+> consequence: **each geometric callout is itself a machinability + inspection cost**. A tight
 > runout or profile constrains the process (form-cut, single-setup, mandrel) and adds an inspection
-> step — so a frame is spent only where the error model rewards it (the knife edge, the 20 cams,
+> step, so a frame is spent only where the error model rewards it (the knife edge, the 20 cams,
 > channel consistency), exactly the parts flagged T1 above. Over-calling GD&T is the same trap as
 > over-tolerancing: it limits the process and inflates inspection for no functional gain.
 
-## How to get this reviewed (strategy — for future reference)
+## How to get this reviewed (strategy, for future reference)
 
-Nobody reviews a 100+-part reproduction for free, and none should. **Don't review the machine —
-review the risk:** the ~10 T1 parts above plus a few go/no-go questions, spread across cheap targeted
+Nobody reviews a 100+-part reproduction for free, and none should. **Review the risk, not the whole
+machine:** the ~10 T1 parts above plus a few go/no-go questions, spread across cheap targeted
 steps instead of one big engagement.
 
-**The automated-DFM ladder — necessary, not sufficient, and each tool is blind in a different place:**
+**The automated-DFM ladder (necessary, not sufficient, and each tool is blind in a different place):**
 
-- **DFMPro (SW add-in) and Xometry auto-DFM — false-green here (observed).** Both passed *every* SLDPRT
-  — yet the model is full of sharp internal corners (every gear-tooth root, the cam notch) a round tool
+- **DFMPro (SW add-in) and Xometry auto-DFM: false-green here (observed).** Both passed *every* SLDPRT,
+  yet the model is full of sharp internal corners (every gear-tooth root, the cam notch) a round tool
   cannot cut, plus the thin T006 **root-to-bore web** (0.621 mm in the model they checked). Their rule sets are tuned for
   moulding / sheet / generic 3-axis and don't flag manual-machining hazards. **A green from these
-  means little — trust it for nothing on the corners or walls.**
-- **Fusion 360 CAM verify/simulate — a desk check only, with a known edge.** The PM-30MV's
+  means little; trust it for nothing on the corners or walls.**
+- **Fusion 360 CAM verify/simulate: a desk check only, with a known edge.** The PM-30MV's
   programs are posted from FreeCAD (`cad/process/README.md`), so no Fusion program runs on it; but because it
   simulates the *actual tool against the actual solid*, it **surfaces the class DFMPro missed**: an
   internal corner smaller than the smallest endmill shows up as **un-cut stock** (you can't program a
   sharp internal corner), and tool-reach / gouge / holder-collision are caught. Banking on Fusion for
-  the **majority of tool-access & gouge issues is reasonable** — it's a real simulation, not a
+  the **majority of tool-access & gouge issues is reasonable**; it's a real simulation, not a
   rule-of-thumb checker.
   - **But its blind spot is exactly where the worst risk lives.** Fusion treats geometry as **rigid**
   and stock as **held**, so it will *not* warn that the **T012 web (1.64 mm minimum)** breaks in
@@ -1156,24 +1156,24 @@ steps instead of one big engagement.
   by CAM sim. **A clean Fusion sim is not a substitute for a first cut on the fragile parts.**
 
 **Order that actually de-risks the build:**
-1. **Fusion CAM verify** (desk check) — cheap; catches the tool-access/gouge/reach majority, incl. the sharp corners
+1. **Fusion CAM verify** (desk check): cheap; catches the tool-access/gouge/reach majority, incl. the sharp corners
    (as uncut stock).
-2. **First-article cut** — cut **one** of each fragile/hard part (a T006 gear, a cam-gear, a rocker arm,
+2. **First-article cut:** cut **one** of each fragile/hard part (a T006 gear, a cam-gear, a rocker arm,
    the thin shaft) and inspect **before** committing to 20×. The only check that catches
-   thin-wall/workholding — precisely Fusion's blind spot.
-3. Narrow paid consults / outsource-quotes only for whatever 1–2 leave open.
+   thin-wall/workholding, which is precisely Fusion's blind spot.
+3. Narrow paid consults / outsource-quotes only for whatever 1-2 leave open.
 
 **Inspecting the geometric callouts (what the first-article cut actually measures).** The full-GD&T
-frames map to concrete shop checks — this is part of the per-part inspection cost above, not free:
+frames map to concrete shop checks (this is part of the per-part inspection cost above, not free):
 **runout** (gears, cams, journals, wheel) → mandrel + dial gauge rotated per cross-section (a
 workflow the audience already knows as "indicating"); **flatness / straightness** (mount seats,
 shaft axes) → dial-indicator sweep on jacks / Vee-blocks; **position** of the hole patterns (support
 feet, the 20 spring holes) and **profile** (the R800 rocker, cam eccentric, gear-tooth flanks) →
 CMM against the basic-dimension grid / nominal curve, since a hand gauge can't hold a profile; any
 **angularity** → sine bar. The profile and position checks on the fragile T1 parts are where a CMM
-(or an outsourced inspection) earns its keep — budget for it rather than assuming calipers suffice.
+(or an outsourced inspection) earns its keep; budget for it instead of assuming calipers suffice.
 
-**Go/no-go — gear cutters: RESOLVED (stock cutters, one special).** The train moved from the
+**Go/no-go on gear cutters: RESOLVED (stock cutters, one special).** The train moved from the
 measured-photo pitch DP 49.82 to standard 48DP PA20 so that stock involute cutters cover every gear
 except the T006 cone ([`gear-standard.md`](./gear-standard.md)). The per-part plan is below;
 wire-EDM and hobbing stay outsource alternates.
@@ -1184,8 +1184,8 @@ Every cut gear uses a stock involute form cutter from the eight-cutter set for i
 indexed on the dividing head, except the T006 cone. Three sets cover the machine: 48DP (cones,
 cylinder gears, alignment drum and paper reducer), 24DP (crank pair) and 32DP (feed pinion); the
 rack is bought. The cutter numbers follow the Brown & Sharpe
-ranges (#1 135 teeth to a rack, #2 55–134, #3 35–54, #4 26–34, #5 21–25, #6 17–20, #7 14–16,
-#8 12–13), which date to the period catalogues
+ranges (#1 135 teeth to a rack, #2 55-134, #3 35-54, #4 26-34, #5 21-25, #6 17-20, #7 14-16,
+#8 12-13), which date to the period catalogues
 ([Brown & Sharpe 1904](https://archive.org/details/BrownAndSharpeMachineryAndTools1904Catalogue))
 and are still sold today ([C.R.Tools](https://crtoolsuk.com/product/diametrical-pitch-involute-gear-cutters/),
 [Newman Tools chart](https://www.newmantools.com/cutters/gear.htm)). Module cutters number the
@@ -1304,7 +1304,7 @@ compliance.
 The cam is turned last, on the fixture MHA-DT-12-TL-01. The body is gripped in the four-jaw chuck
 with the stub in line with one pair of jaws, its Ø3.25 OD (the register) indicated to .001 TIR
 with a dial test indicator (MHA-DT-12-TL-00 step 8), and left there for all 20 gears. The throw
-is then set, not cut to a number, and read as a gap near a dial test indicator's zero rather than
+is then set, not cut to a number, and read as a gap near a dial test indicator's zero instead of
 as .68 of travel on a dial indicator (whose error over that travel the shop does not know, and
 which the orbiting stub would leave). The test indicator is set on the side of the stub (step 9)
 and zeroed where the stub stands nearest it, found by rocking the chuck until the reading turns

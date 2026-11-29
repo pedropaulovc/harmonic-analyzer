@@ -9,7 +9,7 @@ involute cutter instead of making cutters for an odd pitch.
 
 | Meshing domain | Parts | Tooth system |
 |---|---|---|
-| Cone and cylinder train | `dt-cone-tip-gear` T006, `dt-cone-gear` T012–T120, `dt-cylinder-gear` ×20 (120T), `dt-alignment-pinion` (32T) | 48DP, PA20, spur |
+| Cone and cylinder train | `dt-cone-tip-gear` T006, `dt-cone-gear` T012-T120, `dt-cylinder-gear` ×20 (120T), `dt-alignment-pinion` (32T) | 48DP, PA20, spur |
 | Crossed crank pair | `dt-crank-pinion` (16T, straight), `dt-crank-drive-gear` (64T, straight teeth inclined 12.0247° right hand) | normal 24DP, normal PA20 |
 | Paper-drive reducer | `pd-rack-pinion` (150T disc), `pd-transgear-knob-shaft` (integral 15T) | 48DP, PA20 (#1 and #7, added to the cone set) |
 | Paper feed | `pd-transgear-feed-pinion` (12T), `pd-feed-rack` | 32DP, PA20 |
@@ -42,10 +42,10 @@ involute rack with lines of pressure at 75½° to the radius, which is a 14½°
 pressure angle ([archive.org scan](https://archive.org/details/treatisegear00browrich)).
 Brown & Sharpe's 1904 catalogue sold involute cutters by whole-number diametral
 pitch, eight cutters to a pitch (No. 1 for 135 teeth to a rack down to No. 8 for
-12–13 teeth). Its list for the No. 3 gear-cutting machine runs through 36, 40
+12-13 teeth). Its list for the No. 3 gear-cutting machine runs through 36, 40
 and 48 DP, the finer pitches made to order
 ([archive.org text](https://archive.org/stream/BrownAndSharpeMachineryAndTools1904Catalogue/Brown+and+Sharpe+Machinery+and+Tools+1904+Catalogue_djvu.txt),
-catalogue pp. 262–265). A shop of the period would have cut a listed pitch, so
+catalogue pp. 262-265). A shop of the period would have cut a listed pitch, so
 49.82 is best read as a measurement artefact; 48DP is itself a pitch Brown &
 Sharpe offered at the time.
 
@@ -75,7 +75,7 @@ shop. At 48DP PA20 the ordinary eight-cutter ranges cover every cone from 12T to
 ### Cutter-native teeth
 
 A range cutter is ground to the tooth of the lowest count in its range: #8 for
-12–13 teeth, #7 14–16, #6 17–20, #5 21–25, #4 26–34, #3 35–54, #2 55–134, #1
+12-13 teeth, #7 14-16, #6 17-20, #5 21-25, #4 26-34, #3 35-54, #2 55-134, #1
 135 to a rack. The model draws every form-cut gear as the gap its stock cutter
 makes, not as an ideal involute for its own tooth count. The 120T cylinder
 gears carry the #2
@@ -121,7 +121,7 @@ a feel set leaves (`cone_set_stack`, `dt_mesh_checks`,
   run. No pair runs tighter than its own first bind, so at the tightest gear
   the backlash is at least zero (`cone_check` reports it; it is not a separate
   gate).
-- Against coming loose, cones T012–T120 must reach a contact ratio of at least
+- Against coming loose, cones T012-T120 must reach a contact ratio of at least
   1.0 at the loosest centre a feel set leaves them: the highest first bind of
   any pair, opened by both gears' running runout. That loosest centre takes
   every pair to lie between the two pairs that hold the line; the holds are
@@ -178,7 +178,7 @@ opened by both tooth-space runouts). These are
 `paper_drive_mesh_check.CONTACT_RATIO_FLOOR` and `RUNOUT_CONTACT_RATIO_FLOOR`
 (user decision 2026-10-11); the centre comes from
 `pd_rack_pinion_spec.CENTRE_DISTANCE`. The gates alone would allow
-43.737–43.851, and 43.794 is that window's midpoint. The arm and plate are
+43.737-43.851, and 43.794 is that window's midpoint. The arm and plate are
 match-drilled with that centre set to the standard fine-pitch band, nominal
 to +.002 in (+0.0508/-0, `CENTRE_DISTANCE_WINDOW`; catalogue practice is
 +0.002 in / -0), aimed mid-band. +0.050 is the radius of K's drawn setting
@@ -272,7 +272,7 @@ the bottom rail per step 3B, and the mesh is set again by feel on a new
 hook. Easing
 past the bind is not booked: the remedy stops where the teeth just turn free,
 and the no-skip check only guards against the mesh coming loose. The builder's
-0.12–0.14 datum band remains the design proof of the modelled mesh
+0.12-0.14 datum band remains the design proof of the modelled mesh
 (`paper_drive_rack_setup`).
 
 ### Setting the cone mesh
@@ -302,7 +302,7 @@ until every notch is back: 80 crank turns turn every MHA-DT-12 a whole number
 of times, so the zero returns. The set
 absorbs the pivot's play and the gears' seat floats, which take the mesh
 load the same way when set as when running; the platform pivot is still
-reamed Ø6.350 H7 (6.350–6.365 mm) on the stock 91829A560 shoulder. The
+reamed Ø6.350 H7 (6.350-6.365 mm) on the stock 91829A560 shoulder. The
 base's pivot seat is transfer-punched through that bore with the set at this
 same feel pose (MHA-DT-00 step 23), so it is never located from the pedestal
 seats; `cone_set_stack.PIVOT_SEAT_TRANSFER_MM` books the punch's play in the
@@ -420,8 +420,8 @@ The pitch change from 49.82 to 48 scales every standard diameter by +3.79%.
   close.
 - Tooth form: a 20° tooth has a smaller base circle (0.940 of pitch diameter,
   against 0.968 at 14.5°), so its flanks are more curved and its tip narrower.
-  At 48DP the whole tooth is about 1.2 mm deep, so the difference shows under a
-  loupe rather than across the room.
+  At 48DP the whole tooth is about 1.2 mm deep, so the difference shows only under a
+  loupe, not across the room.
 
 ## What it costs
 

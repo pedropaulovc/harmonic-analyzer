@@ -2,15 +2,15 @@
 
 ## Simulation fidelity
 
-- The 21-spring **static force balance is computed, not simulated** — see
-  [motion-policy.md](./motion-policy.md). No force/torque, friction, or stress results.
+- The 21-spring static force balance is computed analytically, not simulated (see
+  [motion-policy.md](./motion-policy.md)). No force/torque, friction, or stress results.
 - No dynamics are simulated: kinematics are mate-driven (`verify:kinematics`), with no Motion study.
-- Gear meshing uses **gear mates + simplified pitch geometry**, not full tooth-contact, in the
-  top assembly (full-tooth contact across 20 channels is unstable/slow and not relied upon).
+- Gear meshing uses gear mates and simplified pitch geometry in the top assembly, not full
+  tooth-contact (full-tooth contact across 20 channels is unstable/slow and not relied upon).
 
 ## Mechanism states not yet fully resolved
 
-- **Pinion / cone-pin engage–disengage** is modeled as rest-state geometry; the live
+- **Pinion / cone-pin engage-disengage** is modeled as rest-state geometry; the live
   engaged-mesh kinematics (a rigid arm can't reach the engaged center distance) is an open
   riddle captured as a rest state only.
 - The **roller chain** is placed explicitly link-by-link (the SolidWorks Connected-Linkage
@@ -39,10 +39,10 @@ fillister slots are below render resolution and currently omitted.
 
 - Measuring-stick stop (`ms-stop-block`, 2026-10-09): on the original stop's thumbscrew
   face, beside the thread, sit a small round pin and a small square stub (ch16
-  `page001_img04.png`). Function unknown — possibly a pressure-pad guide or an
+  `page001_img04.png`). Function unknown: possibly a pressure-pad guide or an
   anti-rotation key. Not modelled; the block carries the bare #4-40 tapped hole.
 
 ## Manufacturing outputs
 
-No 2D drawings, DXF, or CAM outputs yet — the build path is manual milling/turning and the
+No 2D drawings, DXF, or CAM outputs yet. The build path is manual milling/turning, and the
 model is currently a digital/visual artifact.

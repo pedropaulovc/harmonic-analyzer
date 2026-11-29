@@ -9,7 +9,7 @@ units: mm
 
 palette:                              # name: [r, g, b]
   casting_green:  [0.03, 0.45, 0.38]  # cast-iron frame parts (studio green;
-  # re-sampled 2026-07-08 from ch30 p002/p009 + ch17/ch18 medians — the old
+  # re-sampled 2026-07-08 from ch30 p002/p009 + ch17/ch18 medians; the old
   # 0.13 red channel washed the paint into pastel teal; the plates read
   # R≈0.05·G, B≈0.85·G)
   polished_steel: [0.65, 0.64, 0.63]  # frame columns
@@ -20,13 +20,13 @@ palette:                              # name: [r, g, b]
   bar_steel:      [0.42, 0.41, 0.39]  # amplitude-bar curtain
   brass_bright:   [0.76, 0.60, 0.32]  # bright turned brass hardware (transgear stud collar + cap, ch23 p.59)
   muntz_yellow:   [0.72, 0.56, 0.18]  # the 4 hard yellow cone tip gears (T006-T024);
-  # ESTIMATE (golder + more saturated than the brass default) -- NOT yet ch30-sampled,
+  # ESTIMATE (golder + more saturated than the brass default); NOT yet ch30-sampled,
   # refine against the p.21 macro during the Phase 3 rebuild
 
-# The four smallest cone gears (T006, T012, T018, T024 — the cone tip) read
+# The four smallest cone gears (T006, T012, T018, T024: the cone tip) read
 # "slightly more yellow … a different, perhaps harder metal" (book ch.12 p.21).
 # Period-accurate reading: a harder high-zinc yellow metal (Muntz metal 60/40
-# Cu-Zn / manganese bronze — both more golden and markedly harder than the
+# Cu-Zn / manganese bronze, both more golden and markedly harder than the
 # ~70/30 alpha brass of the larger gears), cut from drawn rod on a wheel-cutting
 # engine and soldered to the shaft. Modeled as the muntz_yellow appearance over
 # the brass material on those four gears (applied in the Phase 3 rebuild). Since

@@ -55,8 +55,7 @@ fair comparison.
 
 First-party, taken 2025-08-28 at the University of Illinois, where the machine
 lives in a glass case in a corridor outside room 241, stood on its end so it
-fits. No third-party rights attach to it, which is the point of using it rather
-than a plate from the 2014 book.
+fits. No third-party rights attach to it, unlike a plate from the 2014 book.
 
 ```powershell
 uv run python cad/scripts/prepare_display_photo.py --source <original.jpg>
@@ -66,8 +65,7 @@ The source is `references/photogrammetry/raw/20250828_202633247_iOS.jpg`, and
 the script does two things to it: crops to the machine, dropping the wooden
 stand and the person who was standing beside the case for scale, and undoes the
 display glass, which is green and costs about a stop. Both are recorded as
-constants at the top of the script, and both are decisions about one specific
-photograph rather than anything reusable.
+constants at the top of the script, and both apply only to this one photograph.
 
 The tone work is white balance off the blank half of the sheet on the platen,
 then a luma-percentile stretch, gamma 0.82, and a little saturation. It is a
@@ -95,7 +93,7 @@ uv run meshprobe -s ha open "$releaseRoot/gltf/ha-harmonic-analyzer.glb"
 ```
 
 The glTF hierarchy is flattened and component names can repeat across
-subassemblies, so frame the whole model rather than relying on a single root or
+subassemblies, so frame the whole model instead of relying on a single root or
 name. `view-frame --all` selects every component, equivalent to collecting the
 stable IDs from a snapshot. The camera and render values are the pose match
 against the photograph; don't change them casually:
@@ -136,9 +134,9 @@ image: a controlled comparison at one camera and one sample count
 ([meshprobe#179](https://github.com/pedropaulovc/meshprobe/issues/179)) had
 `shaded_edges` brighter, wider in tonal range, and clearly better at separating
 the chain, the gear teeth and the crank rig. Use it if this figure ever needs to
-show the base mechanism rather than the machine's overall shape.
+show the base mechanism instead of the machine's overall shape.
 
-Finally, confirm the pose still matches rather than assuming it does:
+Finally, confirm the pose still matches:
 
 ```powershell
 uv run python cad/scripts/compare_display_pose.py

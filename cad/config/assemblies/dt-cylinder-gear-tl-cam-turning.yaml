@@ -1,5 +1,5 @@
 number: MHA-DT-12-TL-00
-# Cylinder gears' cam turning fixture kit contract -- per-assembly build data
+# Cylinder gears' cam turning fixture kit contract: per-assembly build data
 # read through cad/scripts/_assembly_contract.py. A shop fixture (TL-00,
 # issue #2361): it never enters a machine assembly or BOM. Its components are
 # the fixture body dt-cylinder-gear-tl-cam-fixture (MHA-DT-12-TL-01) and its

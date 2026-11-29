@@ -1,5 +1,5 @@
 number: MHA-MS-00
-# measuring-stick assembly contract -- per-assembly build data read through
+# measuring-stick assembly contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. Editing this file re-keys ONLY the
 # measuring-stick closure (its assembly leaf, its verify_soundness leaf, and
 # whatever consumes its saved .SLDASM), never a sibling assembly.

@@ -1,10 +1,10 @@
-# Per-channel harmonic parametrics — SINGLE SOURCE OF TRUTH for the 20 channels.
+# Per-channel harmonic parametrics: SINGLE SOURCE OF TRUTH for the 20 channels.
 #
 # The build loop (build_channel_assembly.py / build_drive_train_assembly.py)
 # reads this file; change a number here and `doit assembly:channel`
 # (or drive_train) regenerates a valid machine. Derived geometry (centre
 # distances, cam grids, z-stations) is COMPUTED in code from machine.yaml +
-# these tooth counts — it is not duplicated here.
+# these tooth counts; it is not duplicated here.
 #
 # index        0-based channel, matches the z-station build order (j)
 # cone_teeth   cone gear k tooth count = 120 - 6*index  (range 120..6)
@@ -20,7 +20,7 @@
 # FIRST machine.yaml channels.active_count channels get a physical cylinder gear,
 # cam follower, rocker, amplitude bar, top lever and spring built.
 #
-# TEMPORARY (2026-06-19): every amplitude_mm has been RESET TO NEUTRAL (0.0) —
+# TEMPORARY (2026-06-19): every amplitude_mm has been RESET TO NEUTRAL (0.0);
 # all amplitude bars sit at their neutral position, so the synthesised pen trace
 # is flat. This pairs with the temporary channels.active_count reduction and was
 # done ONLY to speed the build while the remaining parts are certified. RECOVER by

@@ -1,5 +1,5 @@
 number: MHA-DT-37-TL-00
-# Cone tip gear fly cutter contract -- per-assembly build data read through
+# Cone tip gear fly cutter contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. A shop fixture (TL-00, issue #2358): it
 # never enters a machine assembly or BOM. Its components are the DT6-FORM1
 # bit dt-cone-tip-gear-tl-form-cutter (MHA-DT-37-TL-01), the bar

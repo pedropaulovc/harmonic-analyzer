@@ -64,7 +64,7 @@ diagnostic result, not evidence that these APIs are unavailable.
 
 Other consulted bundled methods: `IComponent2.Transform2`, `GetParent`,
 `IFace2.FaceInSurfaceSense`, `GetClosestPointOn`, and `ISurface.PlaneParams`.
-The closest-point query uses the trimmed face rather than its infinite surface.
+The closest-point query uses the trimmed face, not its infinite surface.
 
 Offline tests cover gap/penetration, disjoint trimmed faces, wrong configuration,
 parent/face ownership, replaced instances, malformed native returns and error

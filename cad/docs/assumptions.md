@@ -1,7 +1,7 @@
 # Reverse-engineering assumptions
 
 This is a reconstruction of a historical device from incomplete evidence. Where the record is
-incomplete, the assumption is encoded **explicitly in the config with a source note** — *how we
+incomplete, the assumption is encoded explicitly in the config with a source note, because *how we
 reasoned from incomplete evidence is itself book content.*
 
 ## Dimension provenance & confidence
@@ -10,15 +10,15 @@ Every dimension carries a source method and confidence, tracked in
 [`cad/DIMENSIONS.md`](../cad/DIMENSIONS.md) (generated from the `cad/config/*.yaml` `source` /
 `confidence` fields). Authority order, highest first:
 
-1. **annotated** — callouts printed on the book's photographs (authoritative);
-2. **stated** — dimensions in the chapter text (authoritative);
-3. **scaled** — proportionally measured off photos (medium confidence);
-4. **legacy** — values from old KCL/C# code (tiebreaker only);
-5. **derived** — computed from a formula (flagged with the formula).
+1. **annotated**: callouts printed on the book's photographs (authoritative);
+2. **stated**: dimensions in the chapter text (authoritative);
+3. **scaled**: proportionally measured off photos (medium confidence);
+4. **legacy**: values from old KCL/C# code (tiebreaker only);
+5. **derived**: computed from a formula (flagged with the formula).
 
 On conflict, the book wins over any derivative file.
 
-## Key reasoned assumptions
+## Reasoned assumptions
 
 - **Cylinder gear tooth count = 120**, derived: the 1/4 input reduction and the per-channel
   ratio `[120 − 6j : 120]` force `T = 120` for a unit-fundamental channel.

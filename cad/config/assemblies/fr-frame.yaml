@@ -1,5 +1,5 @@
 number: MHA-FR-00
-# frame assembly contract -- per-assembly build data read through
+# frame assembly contract: per-assembly build data read through
 # cad/scripts/_assembly_contract.py. Editing this file re-keys ONLY the frame
 # closure (its assembly leaf, its verify_soundness leaf, and whatever consumes
 # its saved .SLDASM), never a sibling assembly.
