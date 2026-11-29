@@ -219,7 +219,7 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "thru"),
+    requirements=("dia", "thru", "edge_break"),
     fields={
         "axis": ([1.0, 0.0, 0.0], ("BORE_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),

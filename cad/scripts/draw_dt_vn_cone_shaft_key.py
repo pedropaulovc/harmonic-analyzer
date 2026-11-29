@@ -105,13 +105,14 @@ RIGHT_KEEP = {
 NOTES_XY = (0.016, 0.165)
 # The bottom chamfers' leader note: its tip on the chamfer face of the bottom
 # edge that projects lowest on the end view (then leftmost), the note's
-# upper-left corner down and left of the square, between the inner border,
-# the width's (1/16") text right of it and the stock note under it.
+# upper-left corner under the square, 3 mm in from the inner border, its top
+# below the width's (1/16") text and its foot over the stock note (Codjiflo
+# review of #3841: at x 13 mm, y 192 mm it touched the border and the width).
 BOTTOM_CHAMFER_POINTS_M = tuple(
     (BOTTOM_CHAMFER / 2000.0, side * (SIZE - BOTTOM_CHAMFER) / 2000.0, LENGTH / 2000.0)
     for side in (-1.0, 1.0)
 )
-BOTTOM_CHAMFER_NOTE_XY = (0.013, 0.192)
+BOTTOM_CHAMFER_NOTE_XY = (0.016, 0.185)
 
 
 def _add_bottom_chamfer_note(adapter: Any, front: Any) -> Any:

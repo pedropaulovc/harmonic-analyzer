@@ -88,7 +88,6 @@ from cone_shaft_land_bands import SECTION_DIA_BANDS
 from dt_cone_gear_notes import (
     DRAWING_DIMENSIONS,
     ROOT_SEAT_BREAK_TEXT,
-    ROOT_SEAT_ROOT_TEXT,
     ROOT_SEAT_TEETH,
     TOOTH_EDGE_NOTE,
 )
@@ -357,8 +356,9 @@ def _land_text(teeth: int) -> str:
 # T012's bore edges' break (dt_cone_gear_notes.ROOT_SEAT_BREAK_TEXT) rides
 # note 1, which the bore's callout flags (rule 7): a per-configuration text
 # cannot ride the shared bore dimension's callout, which prints the last
-# sheet's on every sheet.
-ROOT_SEAT_BREAK_LINE = f"   {ROOT_SEAT_BREAK_TEXT} ({TIP_GEAR_MATE} {ROOT_SEAT_ROOT_TEXT})."
+# sheet's on every sheet.  It states T012's own limit only; the spigot
+# root's R MAX it clears is MHA-DT-37's (rule 7, Codjiflo review of #3841).
+ROOT_SEAT_BREAK_LINE = f"   {ROOT_SEAT_BREAK_TEXT}."
 
 
 def bonded_fit_note(teeth: int) -> str:

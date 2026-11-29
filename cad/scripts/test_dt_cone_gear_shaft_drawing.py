@@ -134,7 +134,22 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
     # Owner ruling 2026-11-29 (keyseat option A): A-A carries the keyseat's
     # floor-corner limit once, as a leader note.
     assert [label for _view, label, _sign in corner_notes] == [drawing.D_SECTIONS[0].label]
-    assert dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE == "FLOOR CORNERS R.004 MAX"
+    assert dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE == "FLOOR CORNERS\nR.004 MAX"
+    # Codjiflo review of #3841: its rows end inside the right border's 2 mm
+    # clearance at the drawing's measured callout glyph width (the native
+    # proof boxes the note's extent too).
+    (a_section,) = drawing.D_SECTIONS
+    tip_x = (
+        a_section.centre[0]
+        + cone_land_key.KEYSEAT_FLOOR_OFFSET_MM / 1000.0 * a_section.scale[0] / a_section.scale[1]
+    )
+    rows = dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE.splitlines()
+    right = (
+        tip_x
+        + drawing.KEYSEAT_CORNER_NOTE_OFFSET[0]
+        + max(map(len, rows)) * drawing.CALLOUT_CHAR_WIDTH
+    )
+    assert right <= 0.4191 - 0.002
     flag = f"NOTE {dt_cone_gear_shaft_spec.LAND_NOTE}"
     # The width prints (.0625) REF and closes its parenthesis before the flag
     # (machinist review r1, farm run 20261124T110807008Z).

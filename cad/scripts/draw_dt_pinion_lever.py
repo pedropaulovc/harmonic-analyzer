@@ -80,6 +80,7 @@ from dt_pinion_lever_spec import (
 )
 from dt_pinion_lift_rod_spec import ROD_DIA, ROD_DIA_BAND
 from dt_pinion_lever_spec import BORE_FLOOR_CORNER_R_MAX, BORE_FLOOR_CORNER_TEXT
+import dt_pinion_lever_seat_spec  # noqa: F401  (the floor corner's seat check runs with the sheet)
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -628,7 +629,7 @@ requirement(
         CylinderFace(BORE, contains_z_mm=0.0),
         PlanarFace((0.0, 0.0, 1.0), _MOUTH_Z - BORE_DEPTH),
     ),
-    requirements=("dia", "depth", "flat_bottom", "process", "mate"),
+    requirements=("dia", "depth", "flat_bottom", "process", "mate", "floor_corner_r_max"),
     fields={
         "at": ([0.0, 0.0, _MOUTH_Z], (_FRAME, (_GEOM, "HUB_LEN"))),
         "axis": ((0.0, 0.0, -1.0), (_FRAME,)),

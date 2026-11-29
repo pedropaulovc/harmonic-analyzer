@@ -684,8 +684,8 @@ HOLDDOWN_CROP_MARGIN_MM = 0.25
 # blocking audit's 1.5 mm.
 HOLDDOWN_STRIP_LOWER_LEFT = (0.1395, 0.0352)
 # The hold-down callout, above and right of the hole: DRILL Ø3.05 THRU ALL,
-# the Ø5.56 counterbore row and its 3.50 depth, then FROM UNDERSIDE and the
-# mate (HOLDDOWN_CALLOUT_BELOW).  SolidWorks centres each row on the
+# the Ø5.56 counterbore row and its 3.50 depth, then the counterbore's
+# corner limit and the mate (HOLDDOWN_CALLOUT_BELOW).  SolidWorks centres each row on the
 # requested point, the second row's baseline on its y; the leader leaves
 # the last row's underline at its left end, 1.6 mm before the widest row
 # (r8: rows 0.0696..0.0528 for y 0.064, underline from 0.1371 for x
@@ -698,14 +698,10 @@ HOLDDOWN_STRIP_LOWER_LEFT = (0.1395, 0.0352)
 # #1992) widens the strip's east piece 0.28 mm, so the callout stands 0.4 mm
 # right of r8's, mid-way in the 0.4 mm of x that keeps every row width's
 # leader 0.5 mm clear of both walls.  The block's right end (~0.210) stands
-# 6 mm off the title block.  The counterbore's corner row (owner audit
-# 2026-11-29, HOLDDOWN_CALLOUT_BELOW) adds a fifth row under the
-# counterbore's, narrower than the THRU row, so the underline and the
-# leader's start drop one row (0.0056, the v53 render's row pitch).  The
-# block rises 4.1 mm, its top ~0.0799 under the plan captions' 0.0805, and
-# steps 0.9 mm right, so the steeper leader still drops through the Ø3.05
-# hole clear of both walls.
-HOLDDOWN_CALLOUT_XY = (0.1843, 0.0698)
+# 6 mm off the title block, its top row (~0.0748) 5.7 mm under the plan
+# captions (0.0805).  The corner row (owner audit 2026-11-29) took the
+# former FROM UNDERSIDE row's place: four rows, the same block.
+HOLDDOWN_CALLOUT_XY = (0.1834, 0.0657)
 # Face labels on both sections (machinist review r3 blocker): both sections
 # look south (sheet-up arrows), so each draws the top face at its head and
 # the underside at its foot (machinist review of e04fd60: A-A looking north
@@ -2821,7 +2817,7 @@ requirement(
         PlanarFace((1.0, 0.0, 0.0), -_RELIEF_HALF),
         PlanarFace((-1.0, 0.0, 0.0), -_RELIEF_HALF),
     ),
-    requirements=("width", "end_radius", "depth_ref", "depth_fit"),
+    requirements=("width", "end_radius", "depth_ref", "depth_fit", "floor_corner_r_max"),
     fields={
         "width": (
             limits(_sp.PIVOT_BEARING_RELIEF_DIAMETER, _P["PivotBearingReliefDia"], unit=UNIT),
@@ -2905,7 +2901,7 @@ for _name, _xz, _x_dim, _z_dim, _xz_name in (
         precision={"dia": 3, "x_from_pivot": _P[_x_dim], "z_from_pivot": _P[_z_dim]},
     )
 # The tip-block hold-down: Ø.120 DRILL THRU, Ø.210 counterbore .138 deep
-# FROM UNDERSIDE (HOLDDOWN_CALLOUT_PRECISION, three places), located from
+# from the underside section C-C names (HOLDDOWN_CALLOUT_PRECISION, three places), located from
 # the pivot along (.XXX) and .04 across, both at the title block
 # (HOLDDOWN_STATION_TOL_MM, HOLDDOWN_LATERAL_TOL_MM, detail B).
 requirement(
@@ -2924,10 +2920,11 @@ requirement(
         "cbore_depth",
         "x_from_pivot",
         "z_from_pivot",
+        "cbore_corner_r_max",
     ),
     fields={
         "at": ([HOLDDOWN_LOCAL_X, 0.0, HOLDDOWN_LOCAL_Z], ("HOLDDOWN_LOCAL_X", "HOLDDOWN_LOCAL_Z")),
-        "axis": (_Y, ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "axis": (_Y, ((_DSPEC, "UNDERSIDE_LABEL"),)),
         "dia": (
             drilled_limits(HOLDDOWN_CLEARANCE_DIA, 3, unit=UNIT),
             ("HOLDDOWN_CLEARANCE_DIA", _UNIT, (_SELF, "HOLDDOWN_CALLOUT_PRECISION")),
@@ -2955,7 +2952,7 @@ requirement(
             ),
         ),
         "cbore_depth_nominal": (_sp.HOLDDOWN_CBORE_DEPTH, ("HOLDDOWN_CBORE_DEPTH",)),
-        "cbore_depth_from": ("underside", ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "cbore_depth_from": ("underside", ((_DSPEC, "UNDERSIDE_LABEL"),)),
         "x_from_pivot": (
             limits(-HOLDDOWN_LOCAL_X, _P["HoldDownX"], unit=UNIT),
             ("HOLDDOWN_LOCAL_X", "HOLDDOWN_LATERAL_TOL_MM", _UNIT, (_SELF, "DETAIL_KEEP")),

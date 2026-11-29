@@ -14,7 +14,6 @@ from __future__ import annotations
 from _fit_deviations import deviations
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import printed_deviations
-from dt_pinion_lift_rod_spec import FRONT_CHAMFER_MIN as LIFT_ROD_FRONT_CHAMFER_MIN
 from dt_pinion_lever_geometry import (
     BORE as BORE,
     BORE_DEPTH as BORE_DEPTH,
@@ -141,14 +140,7 @@ ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"
 # MHA-DT-17's front end bottoms on that floor and the rod lies anywhere in
 # the drilled bore, so one side stands on the corner (g = 0).  The 1/4 end
 # mill that flattens the F drill's point leaves its own square corner, and
-# the floor's row prints R.008 MAX.  MHA-DT-17's front chamfer, at its least
-# leg on the title block's .XXX, clears it by at least the shop's .001
-# reading (tolerance-policy.md).  The check lives here, in the lever's
-# print-only spec, so the drive train's recipe never reads the lever's print.
+# the floor's row prints R.008 MAX.  MHA-DT-17's front chamfer clears it
+# (dt_pinion_lever_seat_spec, kept out of the lever's model recipe).
 BORE_FLOOR_CORNER_R_MAX = 0.2032  # .008
 BORE_FLOOR_CORNER_TEXT = f"CORNER R.{round(BORE_FLOOR_CORNER_R_MAX / 0.0254):03d} MAX"
-LEVER_SEAT_CORNER_MARGIN = LIFT_ROD_FRONT_CHAMFER_MIN - BORE_FLOOR_CORNER_R_MAX
-if LEVER_SEAT_CORNER_MARGIN < 0.0254 - 1e-9:
-    raise AssertionError(
-        "MHA-DT-16's bore floor corner is not .001 under MHA-DT-17's least front chamfer"
-    )

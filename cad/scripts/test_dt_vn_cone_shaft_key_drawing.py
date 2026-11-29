@@ -209,3 +209,13 @@ def test_end_view_ref_dimensions_stand_clear_inside_the_border() -> None:
         assert _inside(box), box
     assert width_text[2] + _CLEAR < drawing.RIGHT_CENTER[0] - drawing.HALF_LENGTH
     assert width_text[1] > drawing.NOTES_XY[1] + 0.005
+    # The bottom chamfers' leader note (owner ruling 2026-11-29): two rows
+    # hanging from its upper-left corner at ~2.6 mm a glyph and ~5 mm a row,
+    # inside the border, under the width's text and over the stock note
+    # (Codjiflo review of #3841).
+    nx, ny = drawing.BOTTOM_CHAMFER_NOTE_XY
+    rows = drawing.BOTTOM_CHAMFER_NOTE.splitlines()
+    note = (nx, ny - 0.005 * len(rows), nx + 0.0026 * max(map(len, rows)), ny)
+    assert _inside(note), note
+    assert note[3] + _CLEAR <= width_text[1]
+    assert note[1] >= drawing.NOTES_XY[1] + _CLEAR

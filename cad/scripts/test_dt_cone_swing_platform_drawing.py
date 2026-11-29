@@ -1647,7 +1647,7 @@ def test_holddown_callout_drills_in_its_thru_row_and_names_face_and_mate() -> No
     updated = drawing.holddown_callout_definitions(dict(_CBORE_PARTS))
     assert updated[5] == _CBORE_PARTS[5]
     assert updated[7] == "<MOD-DIAM><hw-diam> DRILL THRU ALL"
-    assert updated[8] == "CORNER R.005 MAX\nFROM UNDERSIDE\nLOCATES MHA-DT-21"
+    assert updated[8] == "CORNER R.005 MAX\nLOCATES MHA-DT-21"
     counted = drawing.holddown_callout_definitions(
         {**_CBORE_PARTS, 7: "<NUM_INST>X <MOD-DIAM><hw-diam> THRU ALL"}
     )
@@ -1850,12 +1850,13 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
 def test_both_sections_name_their_faces() -> None:
     """Machinist review r3 blocker: neither section named a face.  Both look
     south, top face at the head (machinist review of e04fd60).  A-A names
-    its top face, over its strip; C-C its underside, the face its callout's
-    FROM UNDERSIDE names (enlarged, no field right of its strip holds a TOP
-    FACE label short of the title block)."""
+    its top face, over its strip; C-C its underside, the face its hold-down
+    counterbore opens on (enlarged, no field right of its strip holds a TOP
+    FACE label short of the title block).  The callout keeps one row of
+    words (rule 7, Codjiflo review of #3841): the label names the face."""
     labels = {(key, text) for key, text, *_ in drawing.FACE_LABELS}
     assert labels == {("A-A", "TOP FACE"), ("C-C", "UNDERSIDE")}
-    assert "FROM UNDERSIDE" in drawing.HOLDDOWN_CALLOUT_BELOW
+    assert drawing.HOLDDOWN_CALLOUT_BELOW == ("CORNER R.005 MAX", "LOCATES MHA-DT-21")
     for _key, text, _xs, model_y, pick, _offset in drawing.FACE_LABELS:
         assert model_y == (spec.PLATE_THICKNESS if text == "TOP FACE" else 0.0)
         assert pick in {"max", "min"}

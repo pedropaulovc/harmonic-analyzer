@@ -268,7 +268,8 @@ KEYSEAT_WIDTH = cone_land_key.KEYSEAT_WIDTH_MM
 KEYSEAT_WIDTH_BAND = cone_land_key.KEYSEAT_WIDTH_BAND
 KEYSEAT_S = cone_land_key.KEYSEAT_S_MM
 KEYSEAT_S_BAND = cone_land_key.KEYSEAT_S_BAND
-KEYSEAT_PLACES = cone_land_key.KEYSEAT_PLACES
+KEYSEAT_PLACES = cone_land_key.KEYSEAT_PLACES  # the width's
+KEYSEAT_S_PLACES = cone_land_key.KEYSEAT_S_PLACES  # S on the .001 grid
 # The end mill closes the keyseat at the shoulder end, its radius centred this
 # far from the shoulder (the shaft's collar-end set, the same reason: clear of
 # the face at the band's low limit).
@@ -630,7 +631,7 @@ _PLACES_BY_NAME: dict[str, int] = {
     "HeadCentreDia": 2,
     "TailCentreDia": 3,
     "KeyseatWidth": KEYSEAT_PLACES,
-    "KeyseatS": KEYSEAT_PLACES,
+    "KeyseatS": KEYSEAT_S_PLACES,
     "KeyseatEndSet": KEY_END_SET_PLACES,
     "ShoulderR": 3,
 }

@@ -141,9 +141,9 @@ def test_hub_bore_names_its_fit_route_and_depth() -> None:
         "F DRILL <HOLE-DEPTH> (.32) FLAT BOTTOM, CORNER R.008 MAX;",
         "MHA-DT-17 ROD ENTERS BY HAND",
     ]
-    import dt_pinion_lever_spec as lever
+    import dt_pinion_lever_seat_spec as seat
 
-    assert lever.LEVER_SEAT_CORNER_MARGIN >= 0.0254 - 1e-9
+    assert seat.LEVER_SEAT_CORNER_MARGIN >= 0.0254 - 1e-9
     assert "CLEARANCE" not in callout
     # Location and length dimensions carry no words (rule 7).
     assert set(drawing.DIMENSION_CALLOUTS) == {"HubBore", "PinHoleDia"}

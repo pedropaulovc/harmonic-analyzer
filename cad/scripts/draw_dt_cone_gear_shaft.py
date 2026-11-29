@@ -805,6 +805,8 @@ class PlacedSection(NamedTuple):
     face: Box
     dimensions: tuple[Any, ...]
     caption: Box
+    # Leader notes the section owns (A-A's keyseat corner note), by name.
+    notes: Mapping[str, Box]
 
 
 def _axis_sign(adapter: Any, side: Any) -> int:
@@ -1008,6 +1010,7 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
                 if name in names
             },
         )
+        notes: dict[str, Box] = {}
         if section.land == KEYED_LAND:
             set_dimension_callouts(
                 adapter,
@@ -1017,14 +1020,18 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
             )
             _set_arrows_inside(kept[0], f"section {section.label} {names[0]}")
             rebuild_drawing(adapter, label=f"section {section.label} arrows inside")
-            _add_keyseat_corner_note(adapter, view, section, sign)
-        placed.append(PlacedSection(section, view, face, kept, caption))
+            notes[f"section {section.label} keyseat corner note"] = _add_keyseat_corner_note(
+                adapter, view, section, sign
+            )
+        placed.append(PlacedSection(section, view, face, kept, caption, notes))
     return placed
 
 
-def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: int) -> Any:
+def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: int) -> Box:
     """The keyseat's floor corners on A-A: a leader note, owned by the
-    section, its tip on the floor corner that projects lower on the sheet."""
+    section, its tip on the floor corner that projects lower on the sheet.
+    Returns the note's extent, which the section layout proof holds inside
+    the frame and clear of its neighbours."""
     floor = cone_land_key.KEYSEAT_FLOOR_OFFSET_MM / 1000.0
     half = cone_land_key.KEYSEAT_WIDTH_MM / 2000.0
     corners = model_points_in_view(
@@ -1035,16 +1042,21 @@ def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: i
     )
     tip = min(corners, key=lambda xy: xy[1])
     text_xy = (tip[0] + KEYSEAT_CORNER_NOTE_OFFSET[0], tip[1] + KEYSEAT_CORNER_NOTE_OFFSET[1])
+    label = f"section {section.label} keyseat floor corner note"
     note = add_leader_note(
         adapter,
         KEYSEAT_FLOOR_CORNER_NOTE,
         text_xy=text_xy,
         attach_xy=(tip[0], tip[1]),
         view=view,
-        label=f"section {section.label} keyseat floor corner note",
+        label=label,
     )
-    _telemetry.info(f"keyseat corner note: corners={corners!r} tip={tip!r} text={text_xy!r}")
-    return note
+    values = tuple(float(value) for value in (note.GetExtent() or ()))
+    if len(values) != 6 or not all(map(math.isfinite, values)):
+        raise RuntimeError(f"{label}: invalid note extent {values!r}")
+    box = (values[0], values[1], values[3], values[4])
+    _telemetry.info(f"keyseat corner note: tip={tip!r} text={text_xy!r} box={box!r}")
+    return box
 
 
 def _set_arrows_inside(raw: Any, label: str) -> None:
@@ -1248,6 +1260,16 @@ def _prove_section_layout(
         riders = {
             name: box for name, box in texts_in_section.items() if name not in cell
         }
+        # The section's own leader notes (A-A's keyseat corner note) ride the
+        # same way: inside the frame, off the face, its dimensions, caption
+        # and every other group (Codjiflo review of #3841).
+        for name, box in placed.notes.items():
+            require_clear(
+                name,
+                box,
+                {f"{label} face": placed.face, f"{label} caption": placed.caption, **riders},
+            )
+        riders.update(placed.notes)
         if placed.section.land == KEYED_LAND:
             s_name = f"{label} dimension 1"
             require_clear(

@@ -31,9 +31,6 @@ _BREAK_LOW, _BREAK_HIGH = cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM
 ROOT_SEAT_BREAK_TEXT = (
     f"BREAK BOTH BORE EDGES {spec.inch_text(_BREAK_LOW, 3)}-{spec.inch_text(_BREAK_HIGH, 3)}"
 )
-ROOT_SEAT_ROOT_TEXT = (
-    f"SPIGOT ROOT IS R{spec.inch_text(cone_tip_cluster.STEM_ROOT_R_MAX_MM, 3)} MAX"
-)
 
 # The tip diameter prints across the side view, beside the face width (rule
 # 11, turned parts read like the lathe; repeat review of 218c85b6). Its owner

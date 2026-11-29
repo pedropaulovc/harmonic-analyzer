@@ -275,9 +275,11 @@ KEYSEAT_REFERENCES = ("Sec1KeyseatWidth",)
 # The keyseat's floor corners (owner ruling 2026-11-29, keyseat option A):
 # the 1/16 square end mill's own corner holds R.004 MAX, which MHA-DT-VN-71's
 # filed bottom chamfers clear (cone_land_key).  It prints at the corner, a
-# leader note on section A-A (rule 7: a short requirement at its leader).
+# leader note on section A-A (rule 7: a short requirement at its leader),
+# two rows so it ends well inside the right border (Codjiflo review of
+# #3841: one row ran past it).
 KEYSEAT_FLOOR_CORNER_NOTE = (
-    f"FLOOR CORNERS R{inch_text(cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM, 3)} MAX"
+    f"FLOOR CORNERS\nR{inch_text(cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM, 3)} MAX"
 )
 
 # Station layout.  Every cone gear station was laid out on a 6.5 reference

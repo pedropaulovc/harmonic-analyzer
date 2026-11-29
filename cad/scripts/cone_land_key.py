@@ -156,14 +156,25 @@ KEY_BOTTOM_CHAMFER_PLACES = 3
 
 
 def seat_lift_mm(corner_r_max_mm: float, edge_min_mm: float, gap_mm: float) -> float:
-    """How far a mate's edge stands off the floor beside a root of radius
+    """How far a mate stands off the floor beside a root of radius
     ``corner_r_max_mm`` when its 45-degree edge break of leg ``edge_min_mm``
-    sits ``gap_mm`` from the wall: none once break and gap reach the radius,
-    the whole radius off a sharp edge against the wall."""
-    reach = corner_r_max_mm - edge_min_mm - gap_mm
-    if reach <= 0.0:
-        return 0.0
-    return corner_r_max_mm - math.sqrt(corner_r_max_mm**2 - reach**2)
+    sits ``gap_mm`` from the wall.  The break's face runs from its wall-side
+    end (gap, lift + leg) to its floor-side end (gap + leg, lift); the root's
+    arc is convex, so the face clears the arc once both ends do (Codjiflo
+    review of #3841: the wall-side end governs for a leg under the radius).
+    None once break and gap reach the radius, the whole radius off a sharp
+    edge against the wall."""
+    radius = corner_r_max_mm
+
+    def arc_height(x: float) -> float:
+        """The root's height above the floor at ``x`` from the wall."""
+        if x >= radius:
+            return 0.0
+        return radius - math.sqrt(radius**2 - (radius - x) ** 2)
+
+    wall_end = arc_height(gap_mm) - edge_min_mm
+    floor_end = arc_height(gap_mm + edge_min_mm)
+    return max(0.0, wall_end, floor_end)
 
 
 _KEY_BOTTOM_CHAMFER_MIN_MM, _KEY_BOTTOM_CHAMFER_MAX_MM = limits(
