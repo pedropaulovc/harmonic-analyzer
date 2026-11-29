@@ -63,6 +63,12 @@ from _part_properties import part_drawing_unit
 from _printed_limits import limits
 from _printed_tolerance import angular_band_deg
 from _session import run_build
+from ch_rocker_arm_notes import (
+    TOP_EDGE_CHAMFER,
+    TOP_EDGE_CHAMFER_CALLOUT,
+    TOP_EDGE_CHAMFER_MAX,
+    TOP_EDGE_CHAMFER_MIN,
+)
 from ch_rocker_arm_spec import _ALPHA_TOP
 from ch_rocker_hub_fit import STRAP_HOLE_BAND
 from ch_rocker_strap_notes import (
@@ -380,6 +386,18 @@ _BOTTOM_EDGE = (
     ("ch_rocker_arm_spec", "BOTTOM_EDGE_BELOW_PIVOT"),
     ("ch_rocker_arm_spec", "BOTTOM_EDGE_BAND"),
 )
+# Both broad-face edges of the top arc carry the seat chamfer the amplitude
+# bar's foot-notch roots clear (owner audit 2026-11-29, inside-corner seats).
+_TOP_EDGE_CHAMFER_FIELDS = {
+    "edge_chamfer_leg": (
+        [TOP_EDGE_CHAMFER_MIN, TOP_EDGE_CHAMFER_MAX],
+        (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_MIN"), ("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_MAX")),
+    ),
+    "edge_chamfer_leg_nominal": (TOP_EDGE_CHAMFER, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER"),)),
+    "edge_chamfer_angle_deg": (45.0, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
+    "edge_chamfer_on": ("both broad-face edges", (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
+    "edge_chamfer_callout": (TOP_EDGE_CHAMFER_CALLOUT, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
+}
 requirement(
     "top_arc",
     kind="profile",
@@ -406,6 +424,7 @@ requirement(
             [[-TOP_END_X, TOP_END_Y, 0.0], [TOP_END_X, TOP_END_Y, 0.0]],
             (("ch_rocker_arm_spec", "TOP_END_X"), ("ch_rocker_arm_spec", "TOP_END_Y")),
         ),
+        **_TOP_EDGE_CHAMFER_FIELDS,
     },
     precision={"height_above_pivot": _P["TopAbovePivot"], "radius": _P["TopRadius"]},
 )

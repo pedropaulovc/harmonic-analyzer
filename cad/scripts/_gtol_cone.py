@@ -16,15 +16,18 @@ from _gtol_face import SURFACE_CONE, FaceGeometry
 class ConeFace:
     """The unique conical face with the specified half-angle.
 
-    ``contains_x_mm`` optionally requires the face bounding box to cross a
-    part-coordinate X station. This distinguishes coaxial conical patches
-    without depending on volatile face enumeration order.
+    ``contains_x_mm`` and ``contains_z_mm`` optionally require the face
+    bounding box to cross a part-coordinate X or Z station. This
+    distinguishes coaxial conical patches without depending on volatile face
+    enumeration order: an X station for an axis along X, a Z station for two
+    chamfers at the ends of a part turned along Z, whose boxes nest in X.
     """
 
     half_angle_degrees: float
     contains_x_mm: float | None = None
     tolerance_degrees: float = 0.01
     tolerance_mm: float = 0.05
+    contains_z_mm: float | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 < self.half_angle_degrees < 90.0:
@@ -46,9 +49,18 @@ class ConeFace:
             self.tolerance_degrees
         ):
             return False
-        if self.contains_x_mm is None:
-            return True
-        if len(geometry.box) != 6:
-            return False
-        x = self.contains_x_mm / 1000.0
-        return geometry.box[0] - tolerance_m <= x <= geometry.box[3] + tolerance_m
+        stations = (
+            (axis, station / 1000.0)
+            for axis, station in ((0, self.contains_x_mm), (2, self.contains_z_mm))
+            if station is not None
+        )
+        for axis, station in stations:
+            if len(geometry.box) != 6:
+                return False
+            if not (
+                geometry.box[axis] - tolerance_m
+                <= station
+                <= geometry.box[axis + 3] + tolerance_m
+            ):
+                return False
+        return True

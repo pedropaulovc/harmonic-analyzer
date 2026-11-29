@@ -12,6 +12,7 @@ import pytest
 import _config
 import cam_plane
 import ch_amplitude_bar_spec as bar
+import ch_amplitude_bar_notes as bar_notes
 import channel_frame_geom as frame
 import channel_kinematics as ck
 import error_budget
@@ -576,3 +577,38 @@ def test_pivot_parts_read_only_the_rocker_bank_config() -> None:
     }
     bracket_cfg = config_files_of(SCRIPTS / "build_ch_pivot_bracket.py")
     assert {t for t in bracket_cfg if t.startswith("machine/")} == machine_cfg
+
+
+def test_the_foot_notch_roof_seats_flat_on_the_chamfered_top_edge() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the MHA-CH-01 foot
+    notch's roof rests on the strap's top edge (MHA-CH-06, MHA-CH-13) and the
+    bar floats in the notch, so the strap can lie against either notch wall
+    (no radial air counted). The top edge's .02 X 45° chamfers, at their
+    least leg, clear the notch's R.005 MAX roots, and at their largest leave
+    the thinnest strap a flat top land for the roof to bear on."""
+    reading = 0.001 * 25.4  # tolerance-policy.md: a margin is read to .001
+    assert arm_notes.TOP_EDGE_CHAMFER_MIN - bar_notes.FOOT_ROOT_R_MAX >= reading, (
+        "foot-notch root lifts the bar off the strap's top edge"
+    )
+    thinnest_strap = arm.ARM_THICKNESS + arm.ARM_THICKNESS_BAND[1]
+    assert thinnest_strap - 2.0 * arm_notes.TOP_EDGE_CHAMFER_MAX >= reading, (
+        "top-edge chamfers leave the strap no flat top land"
+    )
+
+
+def test_the_strap_traveler_files_the_drawings_top_arc_chamfers() -> None:
+    """The strap traveler's top-arc chamfer band and the foot-notch root limit
+    it names are the drawings' exported requirements (owner audit 2026-11-29)."""
+    import tomllib
+
+    import export_features
+
+    plan = tomllib.loads(
+        (SCRIPTS.parent / "process" / "ch_rocker_strap" / "plan.toml").read_text(encoding="utf-8")
+    )["parameters"]
+    top_arc = export_features.requirement_manifest("ch_rocker_strap")["features"]["top_arc"]
+    foot = export_features.requirement_manifest("ch_amplitude_bar")["features"]["foot_notch"]
+    assert [plan["top_arc_chamfer_min_in"], plan["top_arc_chamfer_max_in"]] == pytest.approx(
+        [leg / 25.4 for leg in top_arc["edge_chamfer_leg"]]
+    )
+    assert plan["foot_notch_root_r_max_in"] == pytest.approx(foot["root_radius_max"] / 25.4)

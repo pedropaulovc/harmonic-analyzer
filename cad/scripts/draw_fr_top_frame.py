@@ -163,6 +163,7 @@ from build_fr_top_frame import (
 )
 from fr_top_frame_callouts import ADDED_DRAFT_WALL_CALLOUT
 from fr_top_frame_spec import (
+    COUNTERBORE_FLOOR_CORNER_CALLOUT,
     DATUM_TARGET_BARREL_HEIGHT,
     DATUM_TARGET_BOTTOM_RADIUS,
     DRAFT_DEG,
@@ -1605,7 +1606,10 @@ def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
 # narration, and a callout carries two lines of words at most, rule 7).  The
 # faces therefore share one row, 149.3 mm of glyphs by farm run
 # 20261111T043554104Z's two (79.5 + 68.5 and a space), its right end 7.6 mm
-# short of the wedge.
+# short of the wedge. The set-screw boss is named in full, as sheet 5 names
+# it (machinist review, farm run 20261129T174037813Z: "SET-BOSS" was a
+# coined label): each row grows about 15 mm, so each block moves 8 mm away
+# from its wedge to keep its end where it stood.
 DATUM_DRAFT_WEDGES = {
     "WebRingDraft": (WEB_OUT_X, 1.0, 0.012),
     "BossesUpperDraft": (PLAN_HALF_X, -1.0, 0.018),
@@ -1619,14 +1623,14 @@ DATUM_FRONT_KEEP = {
 }
 DATUM_FRONT_CALLOUTS = {
     "WebRingDraft": (
-        "DRAFT, WEBS, CROSSBAR, POCKETS, GUSSETS, PADS, SET-BOSS SIDES\n"
+        "DRAFT, WEBS, CROSSBAR, POCKETS, GUSSETS, PADS, SET-SCREW BOSS SIDES\n"
         + ADDED_DRAFT_WALL_CALLOUT
     ),
-    "BossesUpperDraft": "DRAFT, FLANGE RIMS, SET-BOSS FACE,\n4X BOSS AND HUB BARRELS",
+    "BossesUpperDraft": "DRAFT, FLANGE RIMS, SET-SCREW BOSS FACE,\n4X BOSS AND HUB BARRELS",
 }
 DATUM_FRONT_TEXT_OFFSETS = {
-    "WebRingDraft": (0.172, 0.2506),
-    "BossesUpperDraft": (0.3091, 0.2533),
+    "WebRingDraft": (0.164, 0.2506),
+    "BossesUpperDraft": (0.3171, 0.2533),
 }
 
 
@@ -1791,7 +1795,9 @@ DETAIL_CALLOUTS = {
 # drafted barrel's crest on the tap axis prints as a reference, at the two
 # places an as-cast surface is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (HALF_H - SCREW_AXIS_Y) * DRAFT_T - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
-FRONT_CALLOUTS = {"CB1Dia": ""}
+# The floor corner's limit rides under the counterbore it lets the
+# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
+FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
 # The recess's limits are functional both ways: its low limits clear the
 # MHA-FR-VN-54 skirt, its high limits keep the cross-screw counterbore's 2.0
 # ligament (build_fr_top_frame.COUNTERBORE_PRINTED_CAP_LIGAMENT, 2.04 at

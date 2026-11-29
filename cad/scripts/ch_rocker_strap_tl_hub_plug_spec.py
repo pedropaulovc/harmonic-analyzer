@@ -34,6 +34,12 @@ precedent; owner review #2144 (D55)).
   reversing 2026-11-17's "Use a 1/4-20 hub screw."). The wall under the
   pilot is over rule 17's .080 target at the worst case, so the bore states
   no wall.
+- Body's bottom edge: .06 X 45° at the title block's .XX (owner audit
+  2026-11-29, inside-corner seats). The bottom face seats on the counterbore
+  floor, whose corner prints no radius, so it may be the title block's
+  INSIDE CORNERS R.040 MAX, and the floating body can lie against the
+  counterbore's wall; the chamfer's least leg (.05) clears that corner, so
+  the plug seats flat and the shoulder height below holds.
 
 Frame: axis +Z, centred; z = 0 the body's bottom face (on the counterbore
 floor, the Front Plane), the pilot's top at z = OVERALL_LENGTH.
@@ -57,7 +63,12 @@ import math
 import _config
 from _package_units import drawing_unit
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
-from _printed_tolerance import drilled_oversize_mm, printed_band_mm
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    inside_corner_radius_mm,
+    printed_band_mm,
+)
 from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 from ch_rocker_hub_fit import STRAP_HOLE_BAND
 
@@ -113,6 +124,7 @@ OVERALL_LENGTH = 6.9088  # .272
 PILOT_DIA = 9.9822  # .393
 BORE_DIA = 5.1054  # .201, #7 drill
 CHAMFER = 0.508  # .02 x 45 deg on the pilot's top edge
+BODY_CHAMFER = 1.524  # .06 x 45 deg on the body's bottom (seating) edge
 PILOT_LENGTH = OVERALL_LENGTH - BODY_LENGTH
 
 LENGTH_PLACES = 3
@@ -120,6 +132,7 @@ BODY_DIA_PLACES = 2
 BORE_PLACES = 3
 PILOT_PLACES = 3
 CHAMFER_PLACES = 2
+BODY_CHAMFER_PLACES = 2
 
 for _value, _places in (
     (BODY_DIA, BODY_DIA_PLACES),
@@ -127,6 +140,7 @@ for _value, _places in (
     (OVERALL_LENGTH, LENGTH_PLACES),
     (BORE_DIA, BORE_PLACES),
     (CHAMFER, CHAMFER_PLACES),
+    (BODY_CHAMFER, BODY_CHAMFER_PLACES),
     (PILOT_DIA, PILOT_PLACES),
     (COUNTERBORE_DIA, 3),
     (COUNTERBORE_DEPTH, 3),
@@ -179,6 +193,23 @@ if not PLUG_FLOAT_MIN - HUB_OFFSET_MAX > READING:
         f"mm against an offset of {HUB_OFFSET_MAX:.4f} mm"
     )
 
+# Owner audit 2026-11-29 (inside-corner seats): the body seats flat on the
+# counterbore floor only if its bottom edge clears the floor's corner. That
+# corner prints no radius (the title block's INSIDE CORNERS R.040 MAX, the
+# same row on both sheets), and the floating body may lie against the
+# counterbore's wall, so no radial air is counted: the chamfer's least leg
+# clears the largest corner by a reading. Its largest leg still leaves the
+# bottom face a ring to bear on outside the bore's largest broken mouth.
+COUNTERBORE_FLOOR_CORNER_R_MAX = inside_corner_radius_mm(unit=UNIT)
+BODY_CHAMFER_MIN = BODY_CHAMFER - XX
+if not BODY_CHAMFER_MIN - COUNTERBORE_FLOOR_CORNER_R_MAX >= READING:
+    raise AssertionError("the counterbore's floor corner can hold the plug off the floor")
+BODY_SEAT_LAND_MIN = (BODY_LIMITS[0] / 2.0 - (BODY_CHAMFER + XX)) - (
+    (BORE_DIA + DRILLED_PLUS) / 2.0 + edge_break_chamfer_mm(unit=UNIT)
+)
+if not BODY_SEAT_LAND_MIN > READING:
+    raise AssertionError("the body's bottom chamfer leaves it no seat on the floor")
+
 # Seated on the counterbore floor (plate frame: Z0 the floor the tape lies
 # on, +Z up), at the worst case of the printed bands.
 SEAT_Z = -COUNTERBORE_DEPTH  # nominal
@@ -228,6 +259,7 @@ BODY = "Body"
 PILOT_PROFILE = "PilotProfile"
 PILOT = "Pilot"
 PILOT_CHAMFER = "PilotChamfer"
+BODY_CHAMFER_FEATURE = "BodyChamfer"
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     BODY_PROFILE: {"BodyDia", "BoreDia"},
     BODY: {"BodyLength"},
@@ -266,6 +298,12 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PILOT: {"OverallLength": f"PILOT TOP BELOW\n{STRAP_NUMBER} TOP FACE"},
     PILOT_CHAMFER: {"ChamferSize": "X 45\u00b0"},
 }
+# The body's seating chamfer prints as a leadered note: no targeted import
+# delivers BodyChamfer's size into the *Right side view (farm run
+# 20261129T174037813Z: features Body, BodyChamfer, Pilot, PilotChamfer gave
+# BodyLength, ChamferSize and OverallLength only; draw_dt_crank_drive_gear's
+# probe found a chamfer's size imports only into some views holding it).
+BODY_CHAMFER_NOTE = f"{inch_text(BODY_CHAMFER, BODY_CHAMFER_PLACES)} X 45\u00b0"
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     name: text
     for callouts in DIMENSION_CALLOUTS.values()
@@ -274,12 +312,14 @@ DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
 if set(DIMENSION_CALLOUTS_BY_NAME) != set(DRAWING_PRECISION_BY_NAME):
     raise AssertionError("every marked hub plug dimension carries its callout")
 
-# Analytic volume (mm^3): two annuli and the 45 deg ring off the pilot's top
-# outside edge (a triangle of leg c revolved at radius R - c/3).
+# Analytic volume (mm^3): two annuli and the 45 deg rings off the pilot's top
+# and the body's bottom outside edges (a triangle of leg c revolved at
+# radius R - c/3).
 V_BODY = math.pi / 4.0 * (BODY_DIA**2 - BORE_DIA**2) * BODY_LENGTH
 V_PILOT = math.pi / 4.0 * (PILOT_DIA**2 - BORE_DIA**2) * PILOT_LENGTH
 V_CHAMFER = math.pi * CHAMFER**2 * (PILOT_DIA / 2.0 - CHAMFER / 3.0)
-V_PLUG = V_BODY + V_PILOT - V_CHAMFER
+V_BODY_CHAMFER = math.pi * BODY_CHAMFER**2 * (BODY_DIA / 2.0 - BODY_CHAMFER / 3.0)
+V_PLUG = V_BODY + V_PILOT - V_CHAMFER - V_BODY_CHAMFER
 
 ISOMETRIC_VIEW_SCALE = (2, 1)
 ISOMETRIC_VIEW_NOTE = (

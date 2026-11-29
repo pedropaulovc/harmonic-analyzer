@@ -35,10 +35,10 @@ class RefusingAdapter:
 def test_only_the_features_owning_the_kept_names_are_imported() -> None:
     features = _drawing_dimension_import._features_owning(
         fr_tube_frame_spec.DRAWING_DIMENSIONS,
-        {"Length", "TopChamfer"},
+        {"Length", "EndChamfer"},
         view_label="length",
     )
-    assert features == ("Column", "TopEndBreak")
+    assert features == ("Column", "EndBreaks")
 
 
 def test_one_feature_is_selected_once_for_all_of_its_kept_names() -> None:
@@ -69,7 +69,7 @@ def test_a_kept_name_no_feature_declares_fails_before_com() -> None:
     assert "end view keeps dimensions no feature declares: ['Bogus']" in str(
         error.value
     )
-    assert "declared=['CrossHoleDia', 'Length'" in str(error.value)
+    assert "declared=['CrossHoleDia', 'EndChamfer', 'Length'" in str(error.value)
 
 
 def test_a_dimension_two_features_claim_is_a_spec_bug() -> None:

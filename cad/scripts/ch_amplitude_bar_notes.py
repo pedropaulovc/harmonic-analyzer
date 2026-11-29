@@ -168,8 +168,17 @@ if PIN_HOLE_WALL_MIN < WALL_FLOOR_MM:
 
 # "ROOTS R.015 MAX" is a Main-ruled exception (2026-09-27, R0.40 on the metric
 # sheet, rounded down): it limits the cutter's corner at an unmodelled root,
-# so it rides each notch's depth.
-ROOT_CALLOUT = "ROOTS R.015 MAX"
+# so it rides each notch's depth. The foot notch's roof seats on the rocker
+# strap's top edge with the strap pushed against either wall (the bar floats
+# in the notch), so its roots print R.005 MAX: the slitting saw's sharp tooth
+# corners make it, and MHA-CH-06's and MHA-CH-13's .02 X 45° top-edge
+# chamfers, at their least leg, clear it with the strap on a wall (owner
+# audit 2026-11-29, inside-corner seats; test_rocker_bank_layout).
+TOP_ROOT_R_MAX = 0.015 * 25.4
+FOOT_ROOT_R_MAX = 0.005 * 25.4
+ROOT_R_PLACES = 3
+TOP_ROOT_CALLOUT = f"ROOTS R{inch_text(TOP_ROOT_R_MAX, ROOT_R_PLACES)} MAX"
+FOOT_ROOT_CALLOUT = f"ROOTS R{inch_text(FOOT_ROOT_R_MAX, ROOT_R_PLACES)} MAX"
 # Owner ruling 2026-11-24, fit audit question 3: the hole is reamed .0775
 # and prints the reamer's size with no band (drawing-guidelines.md rule 4,
 # form 3: reamed to the bought mate); the pin itself is the gauge, stated
@@ -198,9 +207,9 @@ DIMENSION_CALLOUTS: dict[str, str] = {
         f"RUNNING FIT {ROCKER_ARM_NUMBER}\n"
         f"CHEEK WALL {inch_text(BOTTOM_CHEEK_WALL_MIN, WALL_PLACES)} MIN"
     ),
-    "TopNotchHeight": ROOT_CALLOUT,
+    "TopNotchHeight": TOP_ROOT_CALLOUT,
     # One line over its value (a two-line callout above printed nothing, r1).
-    "BottomNotchHeight": ROOT_CALLOUT,
+    "BottomNotchHeight": FOOT_ROOT_CALLOUT,
     "TopPinDia": (
         f"REAM THRU\nSEE NOTE {PIN_FIT_NOTE_NUMBER}"
     ),

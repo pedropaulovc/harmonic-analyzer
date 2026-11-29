@@ -220,6 +220,7 @@ from fr_top_frame_spec import (
     BOSS_DIA,
     CAP_RECESS_FLOOR_Y,
     COLUMN_X,
+    COUNTERBORE_FLOOR_CORNER_R_MAX,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_NOTES_B,
@@ -307,10 +308,12 @@ from _cone_axis_constants import (
     SUMMING_Z,
 )
 from fr_frame_attachment_spec import (
+    CAP_MOUTH_Y,
     CAP_RECESS_DEPTH,
     CAP_RECESS_DIAMETER,
     CASTING_FULL_THREAD_DEPTH,
     TOP_CASTING_TAP_DRILL_DEPTH,
+    TOP_FRAME_MID_Y,
     TOP_SCREW_COUNTERBORE_DIAMETER,
     TOP_SCREW_SEAT_Z,
 )
@@ -331,6 +334,7 @@ from _printed_tolerance import (
     angular_band_deg,
     edge_break_chamfer_mm,
     edge_break_radius_mm,
+    inside_corner_radius_mm,
     printed_deviations,
 )
 from ch_vn_frame_side_screw_spec import SHANK_DIA as KEEPER_SCREW_MAJOR_DIA
@@ -395,6 +399,28 @@ CAP_RECESS_DEPTH_BAND = (0.254, 0.0)  # +.010/0
 CAP_RECESS_DIAMETRAL_CLEARANCE = CAP_RECESS_DIAMETER_MIN - CAP_MAX_OUTER_DIAMETER
 if CAP_RECESS_DIAMETRAL_CLEARANCE <= 0.0:
     raise AssertionError("purchased cap does not clear the top-frame recess")
+# Owner audit 2026-11-29 (inside-corner seats): the machined recess's floor
+# corner prints no radius, so it takes the title block's INSIDE CORNERS
+# R.040 MAX (note 2 limits only the cast corners). Its round, read at the
+# largest cap skirt in the smallest recess, must stay under the cap's mouth,
+# which stands off the shallowest floor (the depth's band only deepens it):
+# a taller round would hold the cap off its tube end.
+CAP_RECESS_FLOOR_CORNER_R_MAX = inside_corner_radius_mm(unit=UNIT)
+_CAP_SKIRT_RADIAL_AIR = CAP_RECESS_DIAMETRAL_CLEARANCE / 2.0  # .0062
+CAP_RECESS_CORNER_HEIGHT_AT_SKIRT = (
+    CAP_RECESS_FLOOR_CORNER_R_MAX
+    - math.sqrt(
+        CAP_RECESS_FLOOR_CORNER_R_MAX**2
+        - (CAP_RECESS_FLOOR_CORNER_R_MAX - _CAP_SKIRT_RADIAL_AIR) ** 2
+    )
+    if _CAP_SKIRT_RADIAL_AIR < CAP_RECESS_FLOOR_CORNER_R_MAX
+    else 0.0
+)  # .019
+CAP_MOUTH_FLOOR_STANDOFF = CAP_MOUTH_Y - (
+    TOP_FRAME_MID_Y + CAP_RECESS_FLOOR_Y
+)  # .057
+if CAP_MOUTH_FLOOR_STANDOFF - CAP_RECESS_CORNER_HEIGHT_AT_SKIRT < 0.0254:  # .001 reading
+    raise AssertionError("cap recess floor corner holds the cap off its tube end")
 
 OUTER_X = COLUMN_X + RAIL_W_SIDE / 2.0  # 214.1474
 INNER_X = COLUMN_X - RAIL_W_SIDE / 2.0  # 179.8574
@@ -1403,6 +1429,11 @@ if (
         "top cross-screw head stands proud of its counterbore at the printed bands"
         " with the barrel on its socket's axis"
     )
+# Owner audit 2026-11-29 (inside-corner seats): the counterbore's floor
+# corner (FLOOR CORNER R.010 MAX on the sheet) stays inside the head's radial
+# air in the smallest counterbore, so the head seats flat on the floor.
+if COUNTERBORE_PRINTED_HEAD_CLEARANCE - COUNTERBORE_FLOOR_CORNER_R_MAX < 0.0254:  # .001
+    raise AssertionError("counterbore floor corner lifts the MHA-FR-VN-53 head")
 # The near casting wall between the counterbore floor and the socket bore,
 # which the #10 clearance crosses: the most-inboard printed floor against
 # the largest printed bore.

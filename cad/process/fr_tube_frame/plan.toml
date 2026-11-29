@@ -25,6 +25,16 @@ id = "transfer-punches"
 name = "Transfer punches, fractional set"
 ref = "transfer-punches"
 
+# Owner audit 2026-11-29 (inside-corner seats): both ends' OD take the
+# sheet's .02 X 45° break (.010-.030), the bottom end after the rough cut, the
+# top at MHA-FR-00's cut-to-mark, each filed at 45° all round. The bottom
+# end's least .010 clears MHA-FR-01's R.008 MAX socket floor corner, so the
+# tube seats flat on the socket floor.
+[[tools]]
+id = "file-nicholson-10-second-cut"
+name = "10 in mill file, second cut (both end chamfers)"
+ref = "file-nicholson-10-second-cut"
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

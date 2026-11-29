@@ -54,6 +54,20 @@ def test_counterbore_is_the_plans_hub_relief() -> None:
     assert spec.PLAN_RELIEF_FLOOR_CLEARANCE == PLAN["relief_floor_clearance_mm"]
 
 
+def test_blank_chamfer_mirrors_are_the_plans() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the blank's chamfer and
+    the deepest face cut that shortens it are the strap plan's."""
+    assert spec.PLAN_BLANK_EDGE_CHAMFER_MIN == pytest.approx(
+        PLAN["blank_edge_chamfer_min_in"] * 25.4
+    )
+    assert spec.PLAN_FACE_CUT_MAX == pytest.approx(
+        PLAN["face_rough_doc_mm"] + PLAN["face_finish_doc_mm"]
+    )
+    assert spec.BLANK_EDGE_CHAMFER_LEFT_MIN - spec.FENCE_ROOT_R_MAX == pytest.approx(
+        0.0105 * 25.4
+    )
+
+
 def test_shop_record_names_this_plate_and_its_clamps_pocket() -> None:
     fixtures = SHOP["fixtures"]
     plate = fixtures["strap-sub-plate"]

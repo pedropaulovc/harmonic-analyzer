@@ -42,3 +42,8 @@ necessity:
     kind: bought_seat
     reason: "MHA-CH-13-TL-VN-50 .0075 throw takes up wall band and blank"
     source: "MHA-CH-13-TL-VN-50 (ch_rocker_strap_tl_vn_edge_clamp_spec) catalogue C (.375) and the Pitbull 26000's .0075 total throw: a .004 band at +/-.002, .010 at the title block's +/-.005"
+  - id: N-03
+    feature: "sheet 1, SECTION A-A FENCE ROOT R.005 MAX and top view STOP ROOT R.005 MAX notes"
+    kind: gap
+    reason: "a larger corner radius lifts the MHA-CH-13 blank"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ch_rocker_strap_tl_sub_plate_spec.FENCE_ROOT_R_MAX against BLANK_EDGE_CHAMFER_LEFT_MIN"

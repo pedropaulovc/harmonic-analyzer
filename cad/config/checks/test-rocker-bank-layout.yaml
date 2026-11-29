@@ -1,0 +1,15 @@
+# What fails past each numeric check test_rocker_bank_layout asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "foot-notch root lifts the bar off the strap's top edge"
+    kind: gap
+    reason: "a foot-notch root rides the strap edge; bar lifts"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): ch_rocker_arm_notes.TOP_EDGE_CHAMFER_MIN .010 (.02 at the title block's .XX) against ch_amplitude_bar_notes.FOOT_ROOT_R_MAX .005, strap on a notch wall (no air counted); margin .005"
+    basis: worst_case
+  - id: C-02
+    check: "top-edge chamfers leave the strap no flat top land"
+    kind: gap
+    reason: "chamfers meet; the bar roof bears on a ridge"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): thinnest strap .097 (ch_rocker_arm_spec.ARM_THICKNESS .098 ±.001) less two ch_rocker_arm_notes.TOP_EDGE_CHAMFER_MAX .030 legs leaves .037"
+    basis: worst_case

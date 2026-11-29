@@ -62,7 +62,7 @@ TARGET_VIEW = sys.argv[2] if len(sys.argv) > 2 else None
 MASK = 0x8000 | 0x20000  # marked-for-drawing | hole-wizard location
 # The sketch that owns OuterDia, the one dimension tube-frame's end view lost.
 FEATURE = "AnnulusProfile"
-FEATURES = ("AnnulusProfile", "CrossHoleProfile", "Column", "TopEndBreak")
+FEATURES = ("AnnulusProfile", "CrossHoleProfile", "Column", "EndBreaks")
 TYPES = ("SKETCH", "BODYFEATURE", "")
 
 

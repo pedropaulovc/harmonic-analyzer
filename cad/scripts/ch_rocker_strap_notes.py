@@ -10,7 +10,7 @@ offline test. The fork fit's wording is the finished part's
 
 from __future__ import annotations
 
-from ch_rocker_arm_notes import STRAP_FIT_CALLOUT
+from ch_rocker_arm_notes import STRAP_FIT_CALLOUT, TOP_EDGE_CHAMFER_CALLOUT
 from ch_rocker_strap_spec import HUB_NUMBER
 
 __all__ = [
@@ -22,6 +22,7 @@ __all__ = [
     "HOLE_CALLOUT",
     "ISOMETRIC_VIEW_NOTE",
     "STRAP_FIT_CALLOUT",
+    "TOP_EDGE_CHAMFER_CALLOUT",
     "TIP_LAND_ANGLE_PREFIX",
     "TIP_LAND_PREFIX",
 ]
@@ -108,9 +109,14 @@ HOLE_CALLOUT = f"REAM THRU\n{HUB_NUMBER} IS TURNED TO THIS HOLE\n{HOLE_EDGE_CALL
 # A location dimension carries its value and band only (rule 7), and each
 # arc prints its own radius (rule 26: no "concentric" or "centre above"
 # sentence), so only the sizes carry words.
+# The top arc's two edges take MHA-CH-06's .02 X 45° chamfers
+# (ch_rocker_arm_notes.TOP_EDGE_CHAMFER, owner audit 2026-11-29): the
+# MHA-CH-01 foot notch's roof seats on that edge, clear of its R.005 MAX
+# roots. The size rides under the arc's radius.
 DIMENSION_CALLOUTS: dict[str, str] = {
     "HoleDia": HOLE_CALLOUT,
     "StrapThickness": STRAP_FIT_CALLOUT,
+    "TopRadius": TOP_EDGE_CHAMFER_CALLOUT,
 }
 
 # The sheet prints no manufacturing note (drawing-guidelines.md rule 7: every

@@ -13,3 +13,15 @@ checks:
     reason: "keeper's 2-56 tap breaks into the rail web's side"
     source: "delegated ruling 2026-11-24 (Main), precedent: owner ruling 2026-11-01 (thin walls accepted as minor); no owner number changed, #2144 (rulings.md D15): .0767 at the printed lug centre .114, accepted under the .080 target (MHA-FR-02 RV-14); computed in build_fr_top_frame"
     basis: worst_case
+  - id: C-03
+    check: "cap recess floor corner holds the cap off its tube end"
+    kind: gap
+    reason: "recess floor round lifts the cap off its tube"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): title block INSIDE CORNERS R.040 MAX (note 2 now names cast corners only) rises .019 at the largest MHA-FR-VN-54 skirt's .0062 radial air in the smallest recess, under the cap mouth's .057 stand-off off the floor (fr_frame_attachment_spec.CAP_MOUTH_Y); computed in build_fr_top_frame"
+    basis: after_setting
+  - id: C-04
+    check: "counterbore floor corner lifts the MHA-FR-VN-53 head"
+    kind: gap
+    reason: "counterbore floor corner lifts the cross-screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): fr_top_frame_spec.COUNTERBORE_FLOOR_CORNER_R_MAX .010 against COUNTERBORE_PRINTED_HEAD_CLEARANCE .0135 (Ø.35 -.01 less the .313 head, halved); computed in build_fr_top_frame"
+    basis: worst_case

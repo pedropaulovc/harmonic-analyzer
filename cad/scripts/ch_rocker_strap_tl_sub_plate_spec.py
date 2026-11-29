@@ -179,6 +179,12 @@ PLAN_RELIEF_FLOOR_CLEARANCE = 0.5
 # The finished strap's thinnest top (ch_rocker_arm_spec ARM_THICKNESS less its
 # band, .097): the face cutter's lowest pass in Setups 2-3 (no tape under).
 STRAP_THICKNESS_MIN = 2.4638
+# The saw setup's chamfer on the blank's fence edge and both ends
+# (blank_edge_chamfer_min_in) and the most the face cuts take off one face
+# (face_rough_doc_mm + face_finish_doc_mm): each face cut shortens the
+# chamfer's leg on that face by its depth.
+PLAN_BLANK_EDGE_CHAMFER_MIN = 0.762  # .030
+PLAN_FACE_CUT_MAX = 0.2413 + 0.127
 
 # --- Functional checks -------------------------------------------------------------
 # Fence and stop: their tallest stays under the strap's thinnest finished top,
@@ -187,6 +193,22 @@ FENCE_HEIGHT_MAX = FENCE_HEIGHT + XXX
 FACE_CUT_CLEARANCE_MIN = STRAP_THICKNESS_MIN - FENCE_HEIGHT_MAX
 if FACE_CUT_CLEARANCE_MIN <= 0.0:
     raise AssertionError("the fence or stop reaches the strap's face cut")
+# Owner audit 2026-11-29 (inside-corner seats): the blank seats on Z0 with
+# its fence edge on the fence and an end on the end stop, at every flip, so
+# the fence's and the stop's roots print R.005 MAX (the 1/2 end mill's
+# square corner forms them) and the blank's chamfer there, at its least and
+# with a face's cuts taken off its leg, clears them by a reading.
+FENCE_ROOT_R_MAX = 0.005 * INCH
+BLANK_EDGE_CHAMFER_LEFT_MIN = PLAN_BLANK_EDGE_CHAMFER_MIN - PLAN_FACE_CUT_MAX
+if BLANK_EDGE_CHAMFER_LEFT_MIN - FENCE_ROOT_R_MAX < 0.001 * INCH:
+    raise AssertionError("a fence or stop root lifts the strap blank off Z0")
+# Each root's limit is its own leadered note on a view that shows the
+# corner (machinist review, farm run 20261129T174037813Z: a third row on
+# the fence height named no corner): the fence's in section A-A, where its
+# root is a corner, the stop's on the top view's stop face.
+FENCE_ROOT_LIMIT = f"R{inch_text(FENCE_ROOT_R_MAX, 3)} MAX"
+FENCE_ROOT_NOTE = f"FENCE ROOT {FENCE_ROOT_LIMIT}"
+STOP_ROOT_NOTE = f"STOP ROOT\n{FENCE_ROOT_LIMIT}"
 
 
 def _in_rounded_notch(

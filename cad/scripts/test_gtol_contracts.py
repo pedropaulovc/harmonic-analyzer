@@ -252,6 +252,14 @@ def test_cone_face_matches_live_coneparams2_contract() -> None:
 
     assert ConeFace(0.596809, contains_x_mm=22.5, tolerance_degrees=0.001).matches(geometry)
     assert not ConeFace(1.0).matches(geometry)
+    # A Z station inside the box (|z| <= 3 mm) keeps the match; one outside
+    # it, past the tolerance, drops it.
+    angle = 0.596809
+    assert ConeFace(angle, contains_z_mm=2.0, tolerance_degrees=0.001).matches(geometry)
+    assert not ConeFace(angle, contains_z_mm=3.2, tolerance_degrees=0.001).matches(geometry)
+    assert not ConeFace(
+        angle, contains_x_mm=22.5, contains_z_mm=3.2, tolerance_degrees=0.001
+    ).matches(geometry)
 
 
 def test_planar_face_can_disambiguate_coplanar_trunnions_by_z_station() -> None:

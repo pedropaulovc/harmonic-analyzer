@@ -18,3 +18,8 @@ necessity:
     kind: gap
     reason: "less draft thins the keeper 2-56 tap wall under .060"
     source: "owner ruling 2026-11-10 (#2333, D4); machinist exceptions RV-12 and RV-14: wall .0767 at 2°, .0596 at 1°, under the .060 floor"
+  - id: N-03
+    feature: "sheet 4, front view, 4X counterbore FLOOR CORNER R.010 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-FR-VN-53"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); fr_top_frame_spec.COUNTERBORE_FLOOR_CORNER_R_MAX"
