@@ -211,10 +211,13 @@ AXIS_OVERRUN = 0.003
 # Each stem's root limit (STEM_ROOT_NOTE): a leader note owned by the side
 # view, its tip on the root's lower corner at the leaves, its one row in the
 # open field under that stem, between the length's extension lines and over
-# its value (LENGTH_TEXT_Y).  The row stands 6 mm under the stem's lower
-# flank, clear of the stem diameter's arrow there, and its leader rises to
-# the corner (the text's upper-left corner, sheet metres).
-STEM_ROOT_NOTE_DROP = 0.006
+# its value (LENGTH_TEXT_Y).  Each stem's diameter draws its lower arrow from
+# outside, its tail down to 6.4 mm under the flank (y 0.1236 on farm run
+# 20261129T183935745Z's render), so the row's top stands 9.5 mm under the
+# flank, 2.8 mm under that tail and over the length's value (its top 0.1148
+# with two callout rows under it, which no longer print); its leader rises
+# to the corner (the text's upper-left corner, sheet metres).
+STEM_ROOT_NOTE_DROP = 0.0095
 STEM_ROOT_NOTE_XY = {
     "pivot": (PIVOT_END_X + 0.004, AXIS_Y - STEM_HALF - STEM_ROOT_NOTE_DROP),
     "spigot": (LEAVES_SOUTH_X + 0.010, AXIS_Y - STEM_HALF - STEM_ROOT_NOTE_DROP),

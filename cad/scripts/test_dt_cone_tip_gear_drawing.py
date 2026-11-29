@@ -514,9 +514,9 @@ def test_each_stem_root_prints_its_limit_on_its_corner() -> None:
     assert all("ROOT\n" not in text for text in notes.DIMENSION_CALLOUTS.values())
     assert drawing.STEM_ROOT_Z_MM == {"pivot": spec.FACE_WIDTH, "spigot": 0.0}
     flank = drawing.AXIS_Y - drawing.STEM_HALF
-    # Each stem's field: between its length's extension lines, under the
-    # stem's lower flank (2 mm clear of its diameter's arrow there) and over
-    # its length's value.
+    # Each stem's field: between its length's extension lines, 2 mm under
+    # the tail of the stem diameter's lower arrow (6.4 mm under the flank on
+    # farm run 20261129T183935745Z's render) and over its length's value.
     fields = {
         "pivot": (drawing.PIVOT_END_X, drawing.LEAVES_NORTH_X, "PivotLength"),
         "spigot": (drawing.LEAVES_SOUTH_X, drawing.SPIGOT_END_X, "SpigotLength"),
@@ -527,7 +527,7 @@ def test_each_stem_root_prints_its_limit_on_its_corner() -> None:
         corner = drawing.side_x(drawing.STEM_ROOT_Z_MM[stem])
         assert corner in (left, right), stem
         assert left + 0.002 < text.xmin and text.xmax < right - 0.002, stem
-        assert text.ymax <= flank - 0.005, stem
+        assert text.ymax <= flank - 0.0064 - 0.002, stem
         value = _dimension_box(length, drawing.SIDE_KEEP[length])
         assert not _overlaps(text, value), stem
         # The text stands beside the leaves, never under them.
