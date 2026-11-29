@@ -50,12 +50,10 @@
 # FLAGGED: the .0775 reamer is to buy (tools.reamer-0775). Owner ruling
 # 2026-11-24, fit audit question 3: the hole prints the reamer's size with
 # no band and the MHA-SH-VN-58 pin itself is its gauge (it does not enter by
-# hand); no special Class ZZ pins. A hole the pin enters by hand is not a
-# scrapped bar: tagged SLIP, MHA-CH-00 bonds its pin, if the .079 pin of the
-# .061-.500 set (gauges.pin-gauges, on order) does not enter it (the largest
-# hole bonded: rule 4's single limit read with one pin of the set,
-# sh_vn_pivot_pin_spec.BOND_HOLE_MAX). The set's .077 pin
-# stands in the hole for the drop and place readings.
+# hand); no special Class ZZ pins. Owner ruling 2026-11-28: a hole the pin
+# enters by hand is a rejected bar (note 1's press fit holds), renewed from
+# a new blank; the earlier SLIP-and-bond route is withdrawn. The set's .077
+# pin stands in the hole for the drop and place readings.
 #
 # Length: owner ruling 2026-11-23 (tool audit Q3), verbatim: "B. Buy only the
 # Insize rule; make the 20 bars equal by comparison (stop on the surface
@@ -554,9 +552,9 @@ name = "Files"
 ref = "jig-files"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .077 and .079 from the .061-.500 set"
+name = "Pin gauge .077 from the .061-.500 set"
 ref = "pin-gauges"
-description = "Two pins of the .001-step minus set on order: the .077 stands in the reamed hole for the drop and place readings; the .079 is tried only in a hole the MHA-SH-VN-58 pin entered by hand"
+description = "One pin of the .001-step minus set on order: the .077 stands in the reamed hole for the drop and place readings"
 status = "to_order"
 
 [[setups]]
@@ -689,7 +687,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser (made in Setups 1 and 2, then kept): its two blocks end to end on the bed of the PM 6 in vise (jaws 6.247 long: the two 3 in blocks fit inside both jaw sides), TOP up, a sawn face of each against the fixed jaw, centred along the jaws, neither past a jaw side, never clamped: the jaws close on the bars above it. Four blanks of any numbers side by side across the jaws on the riser, in positions P1 (against the fixed jaw) to P4 (against the moving jaw). Each on its L face, its F face toward the fixed jaw, foot ends to the LEFT. Before closing the vise, hold a 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends against it so they are flush; then slide the four together until the foot ends stand {{process.end_protrusion_mm:in.2dot}} past the left jaw side (the calipers' depth rod). Tap each blank down onto the riser while closing the vise. The rest of each blank, about 25 in, hangs past the right jaw side."
 datum = "Programs CA01_foot_end (end mill) and CA02_foot_notch (saw). G54: X0 the faced foot end, Y0 the fixed jaw's face, Z0 the bars' down face (on the riser). +X toward the jaws, +Y toward the fixed jaw."
-diagram = { file = "diagrams/foot.svg", alt = "From the front: the four bars on the riser, L face down, foot ends past the left jaw side; the 1/2 in end mill, to scale, beside the ends, its side on X0 and its tip just under L. From above: the end mill at the ends of the four bars, fed along +Y; the 1-2-3 block that set the ends flush is taken away." }
+diagram = { file = "diagrams/foot.svg", alt = "From the front: the four bars on the riser, L face down, foot ends past the left jaw side; the 1/2 in end mill, to scale, beside the ends, its side on X0 and its tip just under L. From above: the end mill at the ends of the four bars, fed along −Y; the 1-2-3 block that set the ends flush is taken away." }
 # The saw arbor is now the shortest tool: its saw's lower face is at least
 # the saw's own thickness below the nose (the shoulder's height below the
 # nose is not on record: at most .90, the record's 1.4 less the cap).
@@ -893,7 +891,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The riser as left in Setup 3 (two blocks end to end on the vise bed against the fixed jaw, neither past a jaw side, unclamped; brushed clean). The four bars of one load (sorted by x in Setup 4, any blank numbers) side by side across the jaws on the riser in positions P1 (against the fixed jaw) to P4 (against the moving jaw), each on its R face, its B face toward the fixed jaw, top ends to the RIGHT: each bar as in Setup 3, rolled over about its length (L face up) and slid left along the jaws. At the far (foot) ends, beyond the table, hold the 1-2-3 block's 2 in face across the four foot ends and its 1 in face along the P4 bar, and push the ends flush against it; slide the four together until the top ends stand {{process.end_protrusion_mm:in.2dot}} past the right jaw side. Tap each down onto the riser while closing the vise."
 datum = "Programs CA03_top_end (end mill), CA04_top_notch (saw), CA05_pin_hole (centre drill, drill, reamer). G54: X0 the top end at the length, Y0 the fixed jaw's face, Z0 the bars' down face (R, on the riser). +X toward the top ends, +Y toward the fixed jaw."
-diagram = { file = "diagrams/top.svg", alt = "From the front: the four bars on the riser, R face down, top ends past the right jaw side; the 1/2 in end mill, to scale, on its last pass, its side on X0 (the length) and its tip just under R. From above: the end mill at the four top ends, fed along −Y." }
+diagram = { file = "diagrams/top.svg", alt = "From the front: the four bars on the riser, R face down, top ends past the right jaw side; the 1/2 in end mill, to scale, on its last pass, its side on X0 (the length) and its tip just under R. From above: the end mill at the four top ends, fed along +Y." }
 envelope = { x_span_mm = ["{{process.saw_dia_mm}}", "{{process.top_notch_depth_mm}}", 5.0], y_span_mm = ["{{process.saw_dia_mm}}", "{{process.load_width_mm}}", 4.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_max_mm}}", "{{cad.envelope_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_min_mm}}", "{{process.drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = "{{process.saw_thickness_mm}}" }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.load_width_mm}}", along_jaws_mm = "{{cad.envelope_length_mm}}", part_height_mm = "{{cad.envelope_thickness_mm}}", parallel_height_mm = "{{process.riser_height_min_mm}}", overhang_mm = ["rest", "{{process.end_protrusion_mm}}"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = ["{{process.top_extent_start_mm}}", 0], clamp_mm = ["{{process.top_clamp_start_mm}}", "{{process.top_clamp_end_mm}}"], section_mm = { y = "{{process.bar_section_min_mm}}", z = "{{process.bar_section_min_mm}}" }, vise_left = "start" }
@@ -1070,7 +1068,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (sheet note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: try the set's .079 pin in that hole. The .079 does not enter: do not scrap the bar; write SLIP on its tag (MHA-CH-00 bonds its pin). The .079 enters: stop and tell the owner."
+inspection = "The pin does not enter past its chamfer by hand (sheet note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the bar is rejected: mark REJECT on it, set it aside once the load is unclamped and tell the owner; a new bar from a new blank replaces it."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1103,7 +1101,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Inspect first, the edges still sharp."
-inspection = "Pin hole: tried with the MHA-SH-VN-58 pin in Setup 5 (every load); a bar tagged SLIP goes on as it is (MHA-CH-00 bonds its pin). Foot notch's floor finish: Ra {{cad.foot_notch_finish_ra_uin:d}} µin, a smooth saw cut with no torn marks; torn: tell the owner."
+inspection = "Pin hole: tried with the MHA-SH-VN-58 pin in Setup 5 (every load); a bar marked REJECT goes no further. Foot notch's floor finish: Ra {{cad.foot_notch_finish_ra_uin:d}} µin, a smooth saw cut with no torn marks; torn: tell the owner."
 gauge_checks = "other"
 
 [[setups.operations]]
