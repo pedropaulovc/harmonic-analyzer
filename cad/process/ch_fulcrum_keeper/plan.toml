@@ -23,13 +23,13 @@
 # upright on the seat: spot and drill 1/16 through the crown into the bore
 # (FK06), tap #1-72 by hand under the spring tap guide in the spindle (FK07);
 # bench deburr (the F drill by hand through the bore) and inspect. Finish:
-# black oxide, in the shop. Owner (Pedro), answered in person 2026-11-21:
-# "Black oxide: cold blackening in the shop with Presto Black PC9 is acceptable
-# as the drawing's black oxide." The last setup blackens the keeper with
-# Birchwood Presto Black Steel PC9 by the maker's instructions (Presto Black
-# Steel PC9 Instructions, steps 1 prepare, 2b brush-on, 3 stop, 4 dry, 6 seal;
-# cad/config/shop-equipment/ consumables.presto-black-steel-pc9, which cites
-# them); the PC9 and the gloves and glasses are to buy (to_order).
+# black oxide, in the shop. Owner (Pedro) ruling 2026-11-28: Brownells
+# Oxpho-Blue (on hand) is acceptable as the drawing's black oxide, replacing
+# the 2026-11-21 Presto Black PC9 ruling. The last setup blackens the keeper
+# with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
+# (cad/config/shop-equipment/ consumables.oxpho-blue, which cites them), then
+# oils it; the gloves and glasses are on hand; the #0 steel wool, alcohol and
+# cotton swabs are to buy (none on record).
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -72,7 +72,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
-  ["To order", "The black-oxide solution with gloves and glasses (the last setup waits for them): the PC9, chemical-resistant gloves and safety glasses."],
+  ["To order", "The blackening's supplies (the last setup waits for them): #0 steel wool, alcohol and cotton swabs."],
 ]
 
 [cad]
@@ -803,7 +803,7 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken with Presto Black Steel PC9 (the drawing's black oxide)"
+title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished keeper, every surface to be blackened: the faces, the crown, the bore, the foot hole and the crown hole." }
@@ -812,29 +812,33 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the keeper with soap and water to take off the oil; rinse and dry it. Hold it by its edges from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the keeper clean with alcohol to take off the oil. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Scuff the outside faces lightly with the 220 sanding roll to fresh metal (the maker: Scotch-Brite or blasting), keeping I and O flat. Not in the bore or the holes. Wash again and dry."
+instruction = "Brighten the outside faces lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), keeping I and O flat. Not in the bore or the holes. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every surface with even, light strokes, into the bore and the foot and crown holes; re-wet the brush and go over the edges, the holes and any light spot until the keeper is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore and the foot and crown holes. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse thoroughly with clean water to stop the reaction (left acid keeps working and rusts the part); dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the keeper nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil; the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the keeper is an even blue-black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "Even black all over, no bare spot and no wiping-off coating. Fits after blackening: the 1/4 in ground bar offcut still slides through the bore and a #1-72 screw still runs into the crown hole by hand."
+
+[[setups.operations]]
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+feed = "hand"
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: the 1/4 in ground bar offcut still slides through the bore and a #1-72 screw still runs into the crown hole by hand."
 gauge_checks = "other"
 
 [[setups.operations]]

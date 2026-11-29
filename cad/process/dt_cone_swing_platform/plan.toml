@@ -27,7 +27,7 @@
 # screw's length pick the relief's floor and PL09 cuts the top relief
 # (drawing note 1); a fitted relief is swing-tested on the wedge seat, the
 # flat face its shoulder was measured on.
-# Setup 5, bench: deburr, inspect. Setup 6: black oxide (Presto Black PC9).
+# Setup 5, bench: deburr, inspect. Setup 6: black oxide (Brownells Oxpho-Blue).
 #
 # Not made here: the #52 tip-dowel hole (#52 DRILL THRU, note 3; owner
 # ruling 2026-11-24, fit audit question 11) is made at assembly (MHA-DT-00
@@ -70,18 +70,17 @@
 # bought part). For the REF branch's assembly: the steel shim washer
 # assortment, 1/4 ID x 3/8 OD, .001 steps (fixtures.shim-washers-1-4-id-
 # arbor-19, Precision Brand 25100, to_order; #3363). Before Setup 1: the
-# 48 in steel rule (tools.steel-rule-48, to_order). Before Setup 6: the PC9
-# and the gloves and glasses (consumables.presto-black-steel-pc9,
-# consumables.chemical-gloves-eye-protection, to_order).
+# 48 in steel rule (tools.steel-rule-48, to_order). Before Setup 6: the #0
+# steel wool, alcohol and cotton swabs (none on record).
 #
 # Black oxide: the drawing's finish, matte black oxide, oil sealed (the
-# #52 hole bare, oiled: made after it). Owner (Pedro), answered in person
-# 2026-11-21: "Black oxide: cold blackening in the shop with Presto Black
-# PC9 is acceptable as the drawing's black oxide." Setup 6 blackens the
-# platform with Birchwood Presto Black Steel PC9 by the maker's instructions
-# (Presto Black Steel PC9 Instructions, steps 1 prepare, 2b brush-on, 3
-# stop, 4 dry, 6 seal; cad/config/shop-equipment/
-# consumables.presto-black-steel-pc9, which cites them).
+# #52 hole bare, oiled: made after it). Owner (Pedro) ruling 2026-11-28:
+# Brownells Oxpho-Blue (on hand) is acceptable as the drawing's black oxide,
+# replacing the 2026-11-21 Presto Black PC9 ruling. Setup 6 blackens the
+# platform with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun",
+# steps 1-7 (cad/config/shop-equipment/ consumables.oxpho-blue, which cites
+# them), then oils it; the gloves and glasses are on hand
+# (consumables.chemical-gloves-eye-protection).
 #
 # Spoil plate: the freed 1/2 x 6 x 18 in 6061 bar (stock.6061-flat-1-2x6-
 # 18in, on hand), whole, its top the Z0 of Setups 3-4; it keeps its holes
@@ -848,7 +847,7 @@ gauge_checks = [
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide: blacken with Presto Black Steel PC9"
+title = "Black oxide: blacken with Oxpho-Blue"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform, as inspected, to be blackened all over: faces, edges, the bore, the holes and the relief." }
@@ -857,27 +856,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below. To buy before this setup: the PC9, chemical-resistant gloves and safety glasses."
+instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup: #0 steel wool, alcohol and cotton swabs."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the platform with soap and water to take off the oil and the marker; rinse and dry it. Hold it by its edges from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No sanding: the machined edges are fresh metal already (the maker's step 1), and the faces are the bar's as supplied. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the underside. Wash again and dry."
+instruction = "No sanding: the machined edges are bright metal already (the maker's step 1: brighten with abrasive), and the faces are the bar's as supplied. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the underside. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every surface with even, light strokes, into the bore, the counterbore, the tapped holes and the relief; re-wet the brush and go over the edges, the holes and any light spot until the platform is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore, the counterbore, the tapped holes and the relief. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse the platform thoroughly with clean water to stop the reaction (left acid keeps working and rusts the part); dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the platform nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil; the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess; oil the tapped holes."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the platform is an even blue-black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "Even black all over, no bare spot and no wiping-off coating. Fit after blackening: the MHA-DT-VN-52 shoulder still enters the bore by hand. Tight: stop and tell the owner; do not re-ream."
+
+[[setups.operations]]
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess; oil the tapped holes."
+feed = "hand"
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the MHA-DT-VN-52 shoulder still enters the bore by hand. Tight: stop and tell the owner; do not re-ream."
 gauge_checks = "other"

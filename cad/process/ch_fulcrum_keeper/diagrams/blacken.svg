@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
   <!-- Setup 9: the finished keeper, every surface blackened. 1 in = 177.8 px. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="20">Setup 9: blacken every surface with the Presto Black Steel PC9</text>
+  <text class="title" x="20" y="20">Setup 9: blacken every surface with the Oxpho-Blue</text>
   <path class="part-kept" d="M121.1 340 V163.6 A48.9 48.9 0 0 1 218.9 163.6 V340 Z"/>
   <path class="active-face" fill="none" d="M121.1 340 V163.6 A48.9 48.9 0 0 1 218.9 163.6 V340 Z"/>
   <circle class="holes" cx="170" cy="163.6" r="22.67"/>
@@ -9,7 +9,7 @@
   <text class="label" x="20" y="50">Front:</text>
   <line class="leader" x1="170" y1="163.6" x2="262" y2="163.6"/>
   <circle class="leader-dot" cx="170" cy="163.6" r="2"/>
-  <text class="label" x="266.9" y="167.6">the bore: brushed too</text>
+  <text class="label" x="266.9" y="167.6">the bore: swabbed too</text>
   <line class="leader" x1="170" y1="120.7" x2="262" y2="108.7"/>
   <circle class="leader-dot" cx="170" cy="120.7" r="2"/>
   <text class="label" x="266.9" y="112.7">the #1-72 hole's mouth</text>
@@ -20,5 +20,5 @@
   <line class="leader" x1="563.6" y1="312" x2="611" y2="275"/>
   <circle class="leader-dot" cx="563.6" cy="312" r="2"/>
   <text class="label" x="615.57" y="279">the foot hole</text>
-  <text class="label" x="20" y="385">Every face, edge and hole: washed, scuffed (not the bore or the holes), brushed, rinsed, dried, oiled.</text>
+  <text class="label" x="20" y="385">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished, oiled.</text>
 </svg>

@@ -32,7 +32,8 @@
 # machined with the part tagged awaiting brass black." The last setup
 # blackens it with Birchwood Casey Brass Black, by the maker's directions
 # (cad/config/shop-equipment/ consumables.brass-black-birchwood-casey),
-# and is gated on that solution and its named degreaser, oil and PPE.
+# and is gated on that solution and its named degreaser and oil (the PPE is
+# on hand, owner ruling 2026-11-28).
 #
 # NC (cam:mg_magnifying_clamp, cad/process/mg_magnifying_clamp/cam.py):
 # MC01_bottom, MC02_rod_tap, MC03_cross_bore, MC04_top, MC05_thumb_tap.
@@ -512,7 +513,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil, chemical-resistant gloves and safety glasses in hand: all to buy, none on record. Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record (the chemical-resistant gloves and safety glasses are on hand). Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]

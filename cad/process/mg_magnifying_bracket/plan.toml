@@ -29,9 +29,10 @@
 # (cad/config/shop-equipment/ consumables.oxpho-blue: owner 2026-11-17, "i
 # have oxpho blue"), applied by its maker's instruction sheet 076-200-546
 # ("To Re-Blue Entire Gun", steps 1-7); decision relayed by CncBlockD for
-# slug block-d. Gloves and glasses are to buy
-# (consumables.chemical-gloves-eye-protection, to_order), as are the #0
-# steel wool, alcohol and cotton swabs the sheet names (none on record).
+# slug block-d. Gloves and glasses are on hand
+# (consumables.chemical-gloves-eye-protection, owner ruling 2026-11-28); the
+# #0 steel wool, alcohol and cotton swabs the sheet names are to buy (none on
+# record).
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner,
@@ -812,7 +813,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue (on hand) by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\". To buy before this setup: chemical-resistant gloves and safety glasses (on order record), #0 steel wool, denatured alcohol and cotton swabs (none on record)."
+instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue (on hand) by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\". To buy before this setup: #0 steel wool, denatured alcohol and cotton swabs (none on record)."
 feed = "hand"
 
 [[setups.operations]]

@@ -22,7 +22,7 @@
 # measured MHA-DT-05 axis height H (DT08), tap it (DT09); S up: countersink
 # its other end (DT10); on edge, E down, TOP .75 past the right jaw side:
 # saw the slit into the adjuster (DT11); deburr, inspect; black oxide + oil,
-# Presto Black Steel PC9 (owner ruling 2026-11-21).
+# Brownells Oxpho-Blue (owner ruling 2026-11-28).
 #
 # The adjuster's height (drawing NOTE 2): its axis is made to the measured
 # MHA-DT-05 journal axis height above MHA-DT-20, H, within ±.003 (and inside
@@ -84,9 +84,12 @@
 # .002 feeler leaf, as the column clamp and platen guide plans do.
 #
 # Flagged, not owned: the #4-40 bottoming tap (tools.tap-4-40-bottoming, to
-# order); the PC9 and its gloves and glasses
-# (consumables.presto-black-steel-pc9 and chemical-gloves-eye-protection, to
-# order). The 1/16 dowel hole (drawing NOTE 1) is drilled up through MHA-DT-20
+# order); the blackening's #0 steel wool, alcohol and cotton swabs (none on
+# record). Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
+# the drawing's black oxide, replacing the 2026-11-21 Presto Black PC9 ruling;
+# Setup 12 follows its maker's sheet 076-200-546 (cad/config/shop-equipment/
+# consumables.oxpho-blue), then the oil; the gloves and glasses are on hand.
+# The 1/16 dowel hole (drawing NOTE 1) is drilled up through MHA-DT-20
 # at MHA-DT-00 step 3, not here. For Setup 10: the owner's torque wrench covering 15 ft·lb
 # (tools.torque-wrench, to be identified: "tbd tomorrow", owner 2026-11-24)
 # with a 5 mm hex bit or socket (tools.hex-bit-5mm, to be confirmed), and the
@@ -124,7 +127,7 @@ rows = [
   ["Halves", "The slit (Setup 10) splits the TOP end into the E half and the W half; the pinch hole runs through both."],
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
-  ["To buy", "To buy: the 4-40 bottoming tap, the PC9."],
+  ["To buy", "To buy: the 4-40 bottoming tap; #0 steel wool, alcohol and cotton swabs."],
 ]
 
 [cad]
@@ -1321,36 +1324,40 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide + oil: blacken with Presto Black Steel PC9"
+title = "Black oxide + oil: blacken with Oxpho-Blue"
 machine = "Bench, ventilated"
 indexing = "none"
-diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes brushed black with the Presto Black Steel PC9, then sealed with oil." }
+diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with oil." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below. To buy before this setup (none on record): the PC9, chemical-resistant gloves and safety glasses."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the block with soap and water, into the slit and the holes, to take off the oil; rinse and dry it. Hold it by its ends from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the block clean with alcohol, into the slit and the holes, to take off the oil. Hold it by its ends from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Scuff every face except SEAT lightly with the 220 sanding roll to fresh metal (the maker: Scotch-Brite or blasting), keeping the faces flat; SEAT only wiped clean. Not in the holes or the slit. Wash again and dry."
+instruction = "Brighten every face except SEAT lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), keeping the faces flat; SEAT only wiped clean. Not in the holes or the slit. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every face, into the slit and the holes with even, light strokes; go over the edges and any light spot until the block is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every face, dipping at each pass, into the slit and the holes. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse thoroughly with clean water to stop the reaction; dry with compressed air, blowing out the slit and the holes, or a lint-free cloth. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the block nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the slit and the holes (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal (the oil): wipe the stone lubricant (a light oil) over every face, into the slit and the holes (the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the block is an even blue-black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "An even black on every face, no bare or rusty patch (else wash, brush again, rinse, dry and seal); the three screws still run in by hand."
+
+[[setups.operations]]
+instruction = "Seal (the oil): wipe the stone lubricant (a light oil) over every face, into the slit and the holes, leave it a few minutes, wipe off the excess."
+feed = "hand"
+inspection = "An even blue-black on every face, no bare or rusty patch (else steel-wool it, swab, wipe, burnish and seal again); the three screws still run in by hand."
 gauge_checks = "other"
