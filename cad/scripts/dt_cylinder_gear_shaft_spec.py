@@ -21,7 +21,7 @@ SHAFT_DIA = 0.375 * MM_PER_IN  # ch13: = cam bore (legacy parameters.kcl)
 SHAFT_RADIUS = SHAFT_DIA / 2.0
 # #743 (supersedes U34b's "span less 6.0"): the arbor runs the FULL depth of
 # both pedestal straps, where the MHA-DT-VN-64 apex set screws bear on it, and each
-# end stands a dome proud of its strap's outer face -- the bright dome the
+# end stands a dome proud of its strap's outer face; the bright dome the
 # photographs show on each pedestal (ch13 p.23/25, ch25 p.67). So the
 # cylindrical length IS the span over both installed MHA-DT-02 straps, which the
 # fitter measures; the stock is cut two domes longer and both ends are domed
@@ -50,7 +50,7 @@ ARBOR_BEARING_PROBE_Y_MM = 10.0
 # NOT mid-plane), domed past both ends, so the bearing face resolves by
 # diameter alone. The 20 cylinder gears, south disc and north spring run on
 # that single O.D., which also
-# journals in the two arbor pedestals -- one running surface, one roughness
+# journals in the two arbor pedestals; one running surface, one roughness
 # control (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).  No datums and no feature control
 # frames: drawing-guidelines.md rule 5 (avoid excessive GD&T) keeps GD&T for the cast frame members and the gear blanks, and
 # a plain rod's size limits plus the title-block general grade already state
@@ -66,8 +66,8 @@ SURFACE_FINISHES = (
 )
 
 # The dome height is a manufacturing dimension no feature dimension states,
-# so -- like the pedestal's locations (dt_arbor_pedestal_spec.REFERENCE_SKETCHES)
-# -- a hidden construction line along the axis over the north dome owns it,
+# so (like the pedestal's locations (dt_arbor_pedestal_spec.REFERENCE_SKETCHES))
+# a hidden construction line along the axis over the north dome owns it,
 # equation-bound to the same global the domes are built from. A construction
 # arc over the same dome's silhouette carries its spherical radius, which the
 # sheet prints as a reference: the height on the toleranced diameter already
@@ -85,7 +85,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # the sheet only asserts what it imported.  Four places on the O.D.: its
 # SHAFT_H band is 0/-.0008, and an inch nominal prints at its tolerance's
 # places (.3750).  The overall
-# length is a free dimension -- one place puts it on the title block's .X row
+# length is a free dimension; one place puts it on the title block's .X row
 # instead of claiming the .XX band, and the sheet parenthesizes it: the
 # cut-to-fit callout, not the nominal, sets it.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
@@ -112,7 +112,7 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 # Three part-specific facts a machinist cannot read off the views (policy
 # drawing-guidelines.md rule 7 (notes: few, flagged, never a method)). The O.D. IS a catalog stock size, so the .0008 in running band is a
 # stock buy rather than a grind between centres, and a 7:.375 slender bar is
-# turned between centres -- saying the centre holes may stay saves a phone
+# turned between centres; saying the centre holes may stay saves a phone
 # call (each dome is turned on its centre, which may stay).
 # The length is cut at assembly, so the shop supplies the bar long (7-1/2 in
 # stock covers the nominal span plus both domes and facing stock) and the

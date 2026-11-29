@@ -1,4 +1,4 @@
-r"""McMaster 92443A077 -- brass slotted binding head screw, #2-56 x 1/4".
+r"""McMaster 92443A077: brass slotted binding head screw, #2-56 x 1/4".
 
 Catalogue (``_mcmaster_92443a077``): #2-56 UNC, 1/4 in (6.35) under the head,
 binding head Ø0.181 in (4.5974) x 0.05 in (1.27) high, brass, ASME B18.6.3;

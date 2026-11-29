@@ -199,7 +199,7 @@ SHEET_SCALE = (1.0, 1.0)
 # One orthographic view: a plain rod is fully defined by its side view plus a
 # diameter, and drawing-guidelines.md rule 11 (turned parts read like the lathe) puts that diameter ON the side view.  The arbor is
 # modelled axis-along-+Y (its assembly pose), so the side view is "*Front"
-# rotated -90 deg (IView.Angle) -- axis horizontal, as the bar sits in the
+# rotated -90 deg (IView.Angle); axis horizontal, as the bar sits in the
 # lathe.  An end view would carry nothing but the diameter it is not allowed to
 # keep, so this sheet has none.
 PROFILE_CENTER = (0.140, 0.190)
@@ -210,7 +210,7 @@ SHAFT_FLANK_Y = PROFILE_CENTER[1] + SHAFT_DIA * SHEET_SCALE[0] / 2000.0
 SHAFT_LEFT_X = PROFILE_CENTER[0] - ARBOR_LENGTH * SHEET_SCALE[0] / 2000.0
 SHAFT_RIGHT_X = PROFILE_CENTER[0] + ARBOR_LENGTH * SHEET_SCALE[0] / 2000.0
 # The 168 shaft's isometric silhouette is a mostly-VERTICAL slender bar (~0.153
-# m long at 1:1 -- taller than the drawable band), so the pictorial renders at
+# m long at 1:1; taller than the drawable band), so the pictorial renders at
 # 1:2 and says so in its own note.
 ISO_CENTER = (0.330, 0.175)
 ISO_SCALE = (1, 2)

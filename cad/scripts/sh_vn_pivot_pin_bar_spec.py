@@ -24,7 +24,7 @@ are reamed .0775 with no band and the pin is their gauge; owner ruling
 2026-11-28: a pin that enters by hand rejects the bar (no bond).
 
 Frame (part): pin axis = part Z, axial mid-plane = Front Plane (z = 0); the
-member is the INSTALLED pin -- a Ø PIN_DIA cylinder PIN_INSTALLED_LENGTH
+member is the INSTALLED pin; a Ø PIN_DIA cylinder PIN_INSTALLED_LENGTH
 (BAR_WIDTH) long, flush with both bar faces. The channel assembly turns it so
 the axis runs across the bar.
 """
@@ -180,7 +180,7 @@ def joint_budget() -> dict[str, float]:
         ),
         # The cheek the pin presses into. The printed ledge is the near-side
         # cheek; the far cheek is what the widest notch leaves of the
-        # narrowest stock beside the widest ledge -- the owner-approved #1038
+        # narrowest stock beside the widest ledge; the owner-approved #1038
         # exception (1.17 MIN or better) the pin does not change.
         "tine_min_printed": _bar.TOP_NOTCH_OFFSET - _bar.NOTCH_OFFSET_TOLERANCE_MM,
         "tine_min_derived": w_min

@@ -1,4 +1,4 @@
-r"""Column-clamp-back nominal geometry -- the drawing-FREE constant block shared
+r"""Column-clamp-back nominal geometry: the drawing-FREE constant block shared
 by the part build, its ``_spec`` (drawing contract) and the paper-drive
 assembly's clamp-screw stack checks.
 

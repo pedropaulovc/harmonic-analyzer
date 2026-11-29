@@ -3,7 +3,7 @@ r"""Reproduction script: pinion engage lever (book ch. 25).
 The grip rod that turns the lift rod (build_dt_pinion_lift_rod.py) to
 swing the pinion into mesh: a cylindrical HUB at the root seats over
 the lift rod's front end (p.69 ``page002_img07``: a short fat cylinder
-with a slightly domed south cap -- NOT a ball, PR7 review item), and a
+with a slightly domed south cap, NOT a ball, PR7 review item), and a
 STRAIGHT Ø6 rod reaches up-and-out.  img07 annotates the rod "6 mm"
 beside the hub, and equal-scale crops of its root and tip read the same
 width, so there is no taper (user ruling 2026-09-24; the earlier Ø4-root
@@ -14,16 +14,16 @@ rest pose.
 
 Layout: hub axis Z centred at the origin (z -HUB_LEN/2..+HUB_LEN/2), BLIND
 bore Ø6.35 from the +Z face down to WALL_T short of the -Z face, domed cap
-(sagitta CAP_SAG) proud of the -Z face -- the lift rod's front end hides
+(sagitta CAP_SAG) proud of the -Z face; the lift rod's front end hides
 inside. Rod: a ROD_DIA cylinder revolved about +Y from y RodY0 (buried in the
-hub) to ROD_LEN. Revolve LAST (nothing later crosses its axis -- the on-axis-revolve
+hub) to ROD_LEN. Revolve LAST (nothing later crosses its axis: the on-axis-revolve
 pitfall's safe case).
 
 Volume gate (mm^3): annulus + wall disc + cap (spherical-cap formula)
 + rod cylinder - rod/hub-OD overlap (Simpson over circular segments).
 
-U36 (MHA-DT-30): a pin hole crosses the hub along local X -- 3 o'clock
-to the grip -- at mid-engagement (half the bore depth from the mouth face B).  It is
+U36 (MHA-DT-30): a pin hole crosses the hub along local X (3 o'clock
+to the grip) at mid-engagement (half the bore depth from the mouth face B).  It is
 match-drilled at assembly through the hub and the lift rod; the part carries
 it so the print can call it out and the assembly can seat the pin.
 
@@ -299,7 +299,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "wall", expected, 0.005 * V_WALL)
 
     # Domed south cap (sagitta CAP_SAG proud of z -5): Top-plane rim->apex
-    # arc revolved about Z -- the pivot-shaft front-cap idiom (apex at the
+    # arc revolved about Z; the pivot-shaft front-cap idiom (apex at the
     # more-positive sketch v, rim -> apex is the minor CCW lobe).
     v_base = HUB_LEN / 2.0  # sketch v = -z: the -Z face
     v_apex = HUB_LEN / 2.0 + CAP_SAG
@@ -445,8 +445,8 @@ def build(adapter) -> dict[str, str]:
     # mid-plane twice the hub OD deep, so it crosses both hub walls and the
     # empty bore.  (ThroughAll + both_directions cut ONE side on the farm:
     # the adapter falls back to single-sided ThroughAll when the install has
-    # no swEndCondThroughAllBoth -- r7, the lift rod lost half its hole.)  It stays clear of the +Y grip, whose root starts at
-    # y ROD_Y0 -- well above the hole's radius.
+    # no swEndCondThroughAllBoth; r7, the lift rod lost half its hole.)  It stays clear of the +Y grip, whose root starts at
+    # y ROD_Y0; well above the hole's radius.
     v_hole = _pin_hole_removed()
     mass = (adapter.get_mass_properties()).data
     before, com_before_z = mass.volume, float(mass.center_of_mass[2])
@@ -527,7 +527,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Named hub-bore axis (Axis1): the assembly clamps the lever coaxial on
-    # the lift rod (PR8 -- it spins with the rod to drive the cams).
+    # the lift rod (PR8; it spins with the rod to drive the cams).
     name_bore_axis(adapter, "Right Plane", 0.0, "Top Plane", 0.0, "hub bore")
     # Named pin-hole axis (along X at the pin station): the MHA-DT-30 pin's
     # reference in the assembly.

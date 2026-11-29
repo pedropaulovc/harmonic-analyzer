@@ -79,5 +79,5 @@ if not THICKNESS < WORKING_HEIGHT <= MODEL_HEIGHT < FREE_HEIGHT:
 def spring_volume() -> float:
     """The modelled solid, mm^3.  Pappus: the cone section's parallelogram,
     area THICKNESS x (OD - ID) / 2, swept round its centroid radius
-    (ID + OD) / 4 -- the same as a flat washer of the spring's thickness."""
+    (ID + OD) / 4; the same as a flat washer of the spring's thickness."""
     return math.pi / 4.0 * (OD**2 - ID**2) * THICKNESS

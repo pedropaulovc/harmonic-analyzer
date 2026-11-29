@@ -134,8 +134,8 @@ SHOULDER_DIA_BAND = (0.0635, -0.0635)  # .1535-.1585
 SEAT_EDGE_BREAK_MAX = 0.1016  # .004
 # Arm face to the head's underside, which bears on the MHA-DT-35 cup floor.
 # User ruling 2026-09-29 (after the machinist reviews): the shoulder is
-# turned to suit the bonded handle -- its measured length from the ferrule's
-# arm face to the cup floor, plus the end play -- so no part in the handle
+# turned to suit the bonded handle (its measured length from the ferrule's
+# arm face to the cup floor, plus the end play), so no part in the handle
 # stack carries a band for it.  The model carries the nominal stack plus the
 # nominal end play, printed as a reference under the to-suit callout.
 END_PLAY_RANGE = (0.254, 1.016)  # .010-.040

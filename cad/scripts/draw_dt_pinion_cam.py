@@ -123,7 +123,7 @@ _SQRT_HALF = 0.5**0.5
 # profile view's width, the tapped hole on its end view, and the bore on the
 # circular view where it is the only diagonal (its and the OD's diagonals both
 # pass through nearly the same centre, so the two cannot share a view without
-# crossing -- machinist round 2).
+# crossing; machinist round 2).
 # RV-01's accepted thin-side wall (rule 20): the part's native ".0797 MIN"
 # reference up the wall over the bore, its text above the OD's top between
 # the bore and eccentricity callouts.
@@ -447,15 +447,15 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(3, 1))
     side = place_view(adapter, str(SOURCE), "*Right", *SIDE_CENTER, scale=(3, 1))
     bottom = place_view(adapter, str(SOURCE), "*Bottom", *BOTTOM_CENTER, scale=(3, 1))
-    # The built-in isometric looks from +Y, which hides the set-screw hole --
-    # the part's one additional feature -- behind the collar, because the hole
+    # The built-in isometric looks from +Y, which hides the set-screw hole
+    # (the part's one additional feature) behind the collar, because the hole
     # opens at -Y.  The FRONT-BOTTOM-RIGHT octant the PART names shows the
     # tapped opening (machinist round 2).
     iso = place_view(
         adapter, str(SOURCE), octant_view_name(1, -1, 1), *ISO_CENTER, scale=(2, 1)
     )
     # The front view keeps its hidden lines: they are the only place the tap
-    # drill shows WHICH side of the eccentric it enters -- the heavy side,
+    # drill shows WHICH side of the eccentric it enters; the heavy side,
     # opposite the bore offset (drawing-guidelines.md rule 9 (show internal shape in solid lines)'s cross-hole-through-a-wall case;
     # Fable review r4 blocker).
     set_hidden_lines_visible(adapter, front)

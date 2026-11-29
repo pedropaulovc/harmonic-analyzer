@@ -3,8 +3,8 @@ r"""Reproduction script: cone swing platform (book ch. 12, p. 18 "pivot").
 The wedge-shaped plate the whole cone-gear set rides on. The book's
 top-down photo (p. 18) labels the TIP end "pivot": the merged green
 column (big-end journal + crank pedestal, ONE casting), the cone shaft
-and the tip adjuster-carrier block all stand ON this plate, and the whole unit --
-crank, 16T pinion, chain wheel included -- swings horizontally about a
+and the tip adjuster-carrier block all stand ON this plate, and the whole unit
+(crank, 16T pinion, chain wheel included) swings horizontally about a
 vertical axis near the shaft's thin tip to dis/engage the cone set from
 the cylinder set (video 4/4, engage/disengage stills). Swing separation
 grows with distance from the pivot, so pivoting at the TIP gives the
@@ -35,12 +35,12 @@ crank-gear pocket is cut into the platform.
 
 The asymmetric flare keeps the part CHIRAL; the assembly places it at
 Ry(+INCLINE), under which part-local +x tips machine WEST at the engaged
-pose -- the west flare and notch are authored at +x (constants note below).
+pose; the west flare and notch are authored at +x (constants note below).
 
 Named refs for the assembly: "swing pivot" (Axis1, vertical through the
-origin), the CRANK AXIS (Axis2 -- the machine-z crank line the
+origin), the CRANK AXIS (Axis2, the machine-z crank line the
 crankshaft mates to, built from an angled plane so it swings WITH the
-plate), "PlateTop" (datum plane on the top face -- the riders'
+plate), "PlateTop" (datum plane on the top face, the riders'
 seat mate), and "tip dowel axis" (vertical through the MHA-DT-VN-69
 locating dowel's ream; rule-23 retention, owner ruling 2026-11-07
 (MHA-DT-00 rubric sample, PR #2248)).
@@ -447,7 +447,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 214 = 214 in).
     set_global(adapter, "PlateT", f"{PLATE_T}mm")
@@ -780,7 +780,7 @@ def build(adapter) -> dict[str, str]:
         adapter, "lock notch", volume - v_slot, max(0.01 * v_slot, 0.5)
     )
 
-    # Closed-end cap at the engaged seat (the mouth end is open -- no W cap).
+    # Closed-end cap at the engaged seat (the mouth end is open; no W cap).
     v_cap = math.pi * (SLOT_W / 2.0) ** 2 / 2.0 * PLATE_T
     cap = SketchDims()
     check("create_sketch notch cap E", adapter.create_sketch("Top"))
@@ -807,7 +807,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "LockNotchCapE")
     volume = volume_check(adapter, "notch cap E", volume - v_cap, 0.02 * v_cap)
 
-    # Vertical swing axis through the pivot hole -- Axis1 ("swing pivot").
+    # Vertical swing axis through the pivot hole: Axis1 ("swing pivot").
     swing_axis = name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", 0.0, "swing pivot"
     )

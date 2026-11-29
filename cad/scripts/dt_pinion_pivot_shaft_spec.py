@@ -2,7 +2,7 @@ r"""Pure-data dimensional contract shared by the pinion strap torque shaft
 (MHA-DT-19) and its manufacturing drawing.
 
 PURE DATA, no SolidWorks/COM imports.  A plain Ø6.35 steel shaft with a
-shallow spherical crown at each end -- the pivot the two swing straps rock on.
+shallow spherical crown at each end; the pivot the two swing straps rock on.
 
 Part frame: axis along Z, origin on the axis at the FRONT end of the cylinder,
 the body running toward +Z.  It is modelled as one Right-plane half-profile
@@ -48,7 +48,7 @@ SHAFT_DIA_BAND = SHAFT_H
 # still bearing the shallowest one's floor past its flush setting
 # (pinion_rig_layout.torque_shaft_back_bearing_stack).
 # Nothing stands on the shaft's axis past either block: the nearest body, the
-# MHA-DT-16 lever, rides the lift rod 18.63 off it -- hub 8.95 radial clear,
+# MHA-DT-16 lever, rides the lift rod 18.63 off it; hub 8.95 radial clear,
 # arm >= 12.42 clear over the -82 degree throw (test_dt_drive_train_support_layout::
 # test_torque_shaft_length_band_clears_both_ends).
 # Decimal places are the tolerance (drawing-guidelines.md rule 3).  The body
@@ -65,8 +65,8 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 # Option E-a set pins (dt_vn_pinion_strap_pin_spec): one cross hole under each
 # MHA-DT-14 strap, match-drilled together with the strap's cross hole (owner
 # ruling 2026-11-21: the strap arrives undrilled) with the
-# shaft back-flush and the cluster at the back stop -- the fit-up stack the
-# assembly shows (pinion_rig_layout) -- so they sit at its strap mid-planes,
+# shaft back-flush and the cluster at the back stop (the fit-up stack the
+# assembly shows (pinion_rig_layout)), so they sit at its strap mid-planes,
 # from the front end (local z 0).  The print
 # carries no station: the strap sets it at assembly, so a printed one would be
 # a second, conflicting specification on a shaft whose length floats +/-.01.

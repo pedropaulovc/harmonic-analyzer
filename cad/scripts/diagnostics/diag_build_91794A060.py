@@ -1,4 +1,4 @@
-r"""McMaster 91794A060 -- #0-80 x 1/2 18-8 stainless fillister screw.
+r"""McMaster 91794A060: #0-80 x 1/2 18-8 stainless fillister screw.
 
 Owner ruling 2026-11-26 (#3738): four stock #0-80 x 1/2 slotted fillisters
 (MHA-PD-VN-72) screw the MHA-PD-26 feed rack to the MHA-PD-27 bottom guide

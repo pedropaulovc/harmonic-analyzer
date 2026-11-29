@@ -1,13 +1,13 @@
 r"""Reproduction script: MHA-PD-09 removable ANSI #25 sprocket (book ch. 23, p. 56-61).
 
-Three purchased steel sprockets -- McMaster 6793K4 / 6793K11 / 6793K17,
-12 / 18 / 24 teeth -- with the supplied hub turned off flush with the plate.
+Three purchased steel sprockets (McMaster 6793K4 / 6793K11 / 6793K17,
+12 / 18 / 24 teeth) with the supplied hub turned off flush with the plate.
 Two are mounted at a time to set the platen speed: one on the crank's seat
 collar, one on the knob shaft's, both in the ONE chain plane (the third is the
 loose spare). One part, three configurations (T12/T18/T24). Every number is
 ``pd_transgear_removable_spec``'s; this script only turns them into features.
 
-Tooth form (spec docstring): the ANSI B29.1 (ACA) #25 standard form -- the
+Tooth form (spec docstring): the ANSI B29.1 (ACA) #25 standard form; the
 ``SEAT_CURVE_R`` seating arc centred on the pitch circle, the
 ``WORKING_CURVE_R`` working arc, the straight yz and the topping arc out to
 the supplied outside diameter. One tooth gap is one sketch of native arcs and
@@ -224,7 +224,7 @@ def log_gap_state(
     origin (from the seat's x points out to the apex at ``RClear`` = 2 Ra, so
     a sketch left at another configuration's gap shows there), and each gap
     feature's ``GetErrorCode2`` (swFeatureError_e, 0 = clean). Read-only: an
-    unreadable state is logged, never raised -- the volume check stays the
+    unreadable state is logged, never raised; the volume check stays the
     gate.
     """
     fields: dict[str, str] = {}
@@ -264,7 +264,7 @@ def gap_globals(teeth: int) -> list[tuple[str, str, float]]:
 
     Lengths are INCHES (the part template is IPS) and the manager's trig
     takes DEGREES. ``value`` is the expected evaluation at ``teeth`` from
-    ``spec.gap_geometry`` -- the round trip is the dialect test.
+    ``spec.gap_geometry``; the round trip is the dialect test.
     ``ToothCount`` is the only configuration-specific one; :data:`GAP_DIMENSIONS`
     drive the gap sketch from the rest.
     """
@@ -692,7 +692,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # ------------------------------------------------------------------
-    # Equation-manager globals (trig dialect probe first -- see build_dt_cone_gear).
+    # Equation-manager globals (trig dialect probe first, see build_dt_cone_gear).
     # ------------------------------------------------------------------
     set_global(adapter, "TrigProbe", "cos(60)", 0.5)
     for name, expression, expected in gap_globals(DEFAULT_TEETH):
@@ -701,7 +701,7 @@ def build(adapter) -> dict[str, str]:
         set_global(adapter, name, expression, expected)
 
     # Plain length knobs for the config-independent geometry (plate + the
-    # mounting interface). mm suffix is load-bearing -- this is an INCH
+    # mounting interface). mm suffix is load-bearing; this is an INCH
     # document, so a bare number would be read as inches and blow the part up
     # 25.4x. The blank's outside diameter is NOT a knob here: it is
     # config-driven by the "Ra" equation link below.
@@ -795,7 +795,7 @@ def build(adapter) -> dict[str, str]:
     _telemetry.success(f"blank volume {blank_volume:.1f} mm^3 (com z {com_z:.2f})")
 
     # The diameter was renamed D1 -> BlankDia by blank.apply above, so the
-    # captured auto-name "D1@..." would be stale -- reference the new name.
+    # captured auto-name "D1@..." would be stale; reference the new name.
     od_dim = f"BlankDia@{blank_sketch}"
     od_default_in = 2.0 * ra_default_mm / IN
     before = read_dimension(adapter, od_dim)
@@ -921,7 +921,7 @@ def build(adapter) -> dict[str, str]:
     bore_pins = SketchDims()
     check("create_sketch bore+pins", adapter.create_sketch("Front"))
     # Direct-to-DB: creation-time inference must not snap the circles to the
-    # blank's edges on this face -- the auto-relation then makes every driving
+    # blank's edges on this face; the auto-relation then makes every driving
     # point-pair dim fail (diag_onaxis_pin.py scenarios G/H vs I).
     set_sketch_direct_db(adapter, True)
     # Emission order per circle = its non-zero centre coords THEN diameter.

@@ -6,7 +6,7 @@ the deeper top-end notch straddles the channel lever and hangs from the
 MHA-SH-VN-58 bar pivot pin pressed through the top pin hole (M6.3 layout: bars
 run UP the spine from the rocker bank to the top-lever bank).
 
-Dimensions: cad/DIMENSIONS.md "Chapter 15" — width 1/4 in is book-annotated,
+Dimensions: cad/DIMENSIONS.md "Chapter 15"; width 1/4 in is book-annotated,
 length legacy 32" = 812.8 mm SHORTENED at the top by the fulcrum keepers' drop
 from the legacy frame top (2026-08-02 top-frame rederive: 4.5, to 808.3; #290
 plane snap: 808.2932, ch_amplitude_bar_spec); foot/arc contact unchanged,
@@ -18,8 +18,8 @@ in``).
 
 Profile (on the Front plane, bar length along +Y, origin at bottom-left
 corner) is a single 12-segment chain; both notches are centred slots in the
-end faces. Extruded by the bar depth (+Z, 0..6.35). The top pin hole -- a
-Ø.0779/.0775 (limits) reamed press hole for the 5/64 pin -- runs along global X
+end faces. Extruded by the bar depth (+Z, 0..6.35). The top pin hole (a
+Ø.0779/.0775 (limits) reamed press hole for the 5/64 pin) runs along global X
 through the top-slot cheeks at .25 below the bar top, mid-depth
 (Z = 3.175): a Right-plane sketch maps local +X -> global -Z, so the circle
 centre sits at sketch_x = -BarDepth/2 to land inside the body, and the
@@ -113,7 +113,7 @@ def build(adapter) -> dict[str, str]:
 
     # Editable knobs (Tools > Equations): the bar envelope, both notch sizes,
     # the top pin hole, and its drop below the bar top. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
+    # load-bearing: this is an INCH document and the equation manager reads
     # BARE numbers in document units (an unsuffixed 812.8 = 812.8 in, 25.4x
     # too big). Each end's NotchOffset is derived (the notches are centred on
     # the width), so it tracks BarWidth and its own notch width.
@@ -204,7 +204,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch profile", adapter.exit_sketch())
     # Name + record-rename the profile BEFORE the extrude absorbs it (an
     # absorbed sketch drops off the top-level tree the namer walks). The anchor
-    # is a coincident RELATION, not a display dim, so it is not recorded -- the
+    # is a coincident RELATION, not a display dim, so it is not recorded; the
     # ten linear dims above are the full count apply() asserts against.
     name_last_feature(adapter, "BarProfile")
     drive_jobs += profile.apply(adapter, "BarProfile")
@@ -215,7 +215,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Bar")
     # Drive the bar's extrude depth from BarDepth too (D1 is the blind-extrude
     # depth dim). The top-pin cut is driven to BarDepth/2 and the mate axes below
-    # track BarDepth, so the BODY depth must move with them -- otherwise a GUI
+    # track BarDepth, so the BODY depth must move with them; otherwise a GUI
     # edit of BarDepth leaves the hole/axes referencing a thickness the bar no
     # longer has. Evaluates to the as-built BAR_DEPTH, so it stays neutral.
     drive_jobs.append(("D1@Bar", '"BarDepth"'))
@@ -232,8 +232,8 @@ def build(adapter) -> dict[str, str]:
     # The hole's sketch on the Right plane (the bar's x = 0 face; sketch x =
     # model -Z, y = model Y). A construction line runs along the bar's top
     # edge from the back face (z = 0) to the front: the hole is located from
-    # its back end -- across the depth and down from the top, both inside the
-    # top end's 4:1 right side view -- and its length is the square section.
+    # its back end (across the depth and down from the top, both inside the
+    # top end's 4:1 right side view), and its length is the square section.
     # Both entities go in direct to the sketch DB (no inference relation onto
     # the bar's own edges); every relation below is explicit.
     pin_hole = SketchDims()
@@ -306,7 +306,7 @@ def build(adapter) -> dict[str, str]:
     vol_final = res.data.volume
 
     # Named axes (parallel to the top-pin bore, view-independent selection):
-    # Axis1 = top-pin bore at (y = pin_y, z = mid-depth) -- the hole runs along
+    # Axis1 = top-pin bore at (y = pin_y, z = mid-depth); the hole runs along
     # local X, so the axis is (Top + pin_y) ∩ (Front + depth/2); Axis2 = a foot
     # reference axis at the bar bottom (y = 0), an ~802 mm lever arm from the
     # top pin that the assembly spin driver uses to pin the bar's swing.
@@ -327,12 +327,12 @@ def build(adapter) -> dict[str, str]:
 
     # Mid-width reference plane (local x = BarWidth/2, parallel to the Right
     # plane). The bar straddles the rocker arm and channel lever symmetrically,
-    # so in the assembly -- placed Ry(90) at z_mid + BarWidth/2 -- THIS plane
+    # so in the assembly (placed Ry(90) at z_mid + BarWidth/2) THIS plane
     # lands exactly on the channel mid-plane (z_mid). Naming it lets the channel
     # assembly seat the bar by a COINCIDENT mate to the rocker/lever mid-plane (a
     # semantic "same channel slice" contact) instead of a bare distance to the
     # assembly datum. Driven by "BarWidth"/2 so a GUI width edit moves the plane
-    # -- and the assembly mate to it -- in lockstep.
+    # (and the assembly mate to it) in lockstep.
     from solidworks_mcp.adapters.base import (
         CreatePlaneParameters,
         RenameFeatureParameters,
@@ -355,7 +355,7 @@ def build(adapter) -> dict[str, str]:
     drive_jobs.append(('D1@MidWidth', '"BarWidth" / 2'))
     blank_reference_geometry(adapter, (("MidWidth", "PLANE"),))
 
-    # Apply the deferred drive equations now -- after the whole model + a
+    # Apply the deferred drive equations now, after the whole model + a
     # rebuild exists, so every target (BarProfile + TopPinProfile) resolves.
     # Each equation evaluates to the value just built, so the geometry must not
     # move; the volume re-check is the neutrality proof (vol_final is the

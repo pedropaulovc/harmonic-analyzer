@@ -124,7 +124,7 @@ from ch_connecting_rod_spec import (
 
 PART_NAME = "ch-connecting-rod"
 # AISI 1018 CF flat, 1/4 x 2 (the registry row's material_specification);
-# SOLIDWORKS's library carries it as Plain Carbon Steel -- see
+# SOLIDWORKS's library carries it as Plain Carbon Steel, see
 # _appearance.apply_material.
 MATERIAL = "Plain Carbon Steel"
 
@@ -134,7 +134,7 @@ MATERIAL = "Plain Carbon Steel"
 # tooth space so it stands UP at the cos-mode home (#749; shared drive height
 # plus the eccentricity; the Ry180 axial flip preserves local +Y;
 # ch30 photos + GT rocker-corner triangulation put the arm's rod-side end over
-# the drum). Solved so the rocker rests LEVEL (arm tilt 0 -- the ch14 end views
+# the drum). Solved so the rocker rests LEVEL (arm tilt 0: the ch14 end views
 # show the 0-crank tip row flat at the TOP of the stroke); the rod leans
 # channel_kinematics.ROD_LEAN_DEG (0.082). Supersedes 144.75, the same closure at the
 # pre-ROM-fit lobe-down phase and -7.82 deg tilt. build_ch_channel_assembly
@@ -308,7 +308,7 @@ def build(adapter) -> dict[str, str]:
     # (ring outer radius, the shank's foot and root heights, the two near-face
     # ordinates) are equations of those primitives, so a knob edit keeps the
     # strap-to-pin geometry consistent. The
-    # mm suffix is load-bearing -- this is an INCH document and the equation
+    # mm suffix is load-bearing: this is an INCH document and the equation
     # manager reads BARE numbers in document units (an unsuffixed 127 = 127 in,
     # blowing the part up 25.4x).
     set_global(adapter, "CenterDistance", f"{CENTER_DISTANCE}mm")
@@ -436,9 +436,9 @@ def build(adapter) -> dict[str, str]:
     v_expected = ring_volume() + shank_volume()
     volume_check(adapter, "ring and shank bosses", v_expected, 0.002 * v_expected)
 
-    # Fork boss: a tombstone outline -- the root step at FORK_BASE_Y, two
+    # Fork boss: a tombstone outline; the root step at FORK_BASE_Y, two
     # vertical sides, and a semicircular crown centred on the pin (R =
-    # ForkWidth/2, tangent to the sides -- add_arc runs CCW start->end, so
+    # ForkWidth/2, tangent to the sides; add_arc runs CCW start->end, so
     # right-side-top -> left-side-top bows over the TOP). Because the crown
     # centre sits on the sketch axis with radius = the side half-width, each
     # side-top lands on the crown's equator by construction. Extruded mid-plane

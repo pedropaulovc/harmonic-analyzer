@@ -1,4 +1,4 @@
-r"""McMaster 9714K392 -- steel wave disc spring, ID 0.385 x OD 0.5 in.
+r"""McMaster 9714K392: steel wave disc spring, ID 0.385 x OD 0.5 in.
 
 Used as dt-vn-cylinder-bank-spring (MHA-DT-VN-68).  The catalogue facts and the
 part frame are ``dt_vn_cylinder_bank_spring_spec``'s.  The model is the
@@ -96,6 +96,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

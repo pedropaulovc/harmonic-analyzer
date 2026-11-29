@@ -1,4 +1,4 @@
-r"""Guide-lock dimensional contract -- the single source of truth shared by the
+r"""Guide-lock dimensional contract: the single source of truth shared by the
 part build (``build_pd_guide_lock.py``) and its manufacturing drawing
 (``draw_pd_guide_lock.py``).
 
@@ -11,7 +11,7 @@ maps cannot silently drift apart (see ``dt_crank_arm_spec.py`` for the pattern's
 build-graph rationale).
 
 The offline lockstep test (``test_pd_guide_lock_drawing.py``) asserts the part
-marks and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS`` -- the drift alarm,
+marks and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS``; the drift alarm,
 run without SolidWorks in ~1 s.
 """
 

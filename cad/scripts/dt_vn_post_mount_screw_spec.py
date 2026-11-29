@@ -296,7 +296,7 @@ if not 0.0 <= CUT_SHORT_NOMINAL_MM <= POST_SCREW_CUT_TO_FIT_SHORT:
 
 # The owner-accepted shortfall (RV-01), cut to fit: unlike the fixed-length
 # corner above, the floor drops out (each screw is cut to its own hole), so
-# the plate limits it -- the thinnest stock, the full fit-to-hole allowance,
+# the plate limits it; the thinnest stock, the full fit-to-hole allowance,
 # and both breaks at their maximum. The platform's tap-exit deburr and this
 # screw's cut-end break spend the same maximum in their respective stacks.
 POST_MOUNT_ENGAGEMENT_WORST = round(
@@ -322,7 +322,7 @@ if POST_MOUNT_ENGAGEMENT_PRINTED < MIN_ENGAGEMENT_DIAMETERS:
 # The callout states the acceptance AND the shortfall it leaves: the
 # policy's named-exceptions section wants every affected sheet to state the
 # exception (Codex P2 on #857, PRRT_kwDOPHDy386mOxdw).  Main's fleet ruling:
-# the sheet states the FACT -- the worst-case engagement, floored above --
+# the sheet states the FACT (the worst-case engagement, floored above)
 # never its label (no rule number, ruling id, EXCEPTION or ACCEPTED).
 # Provenance stays here: the User's U37c/U41 ruling admits short engagement
 # under the 1.5D rule; the owner rulings of 2026-11-01 (RV-01) and 2026-11-24
@@ -372,7 +372,7 @@ _ROOT_RADIUS_MM = MAJOR_RADIUS_MM - 0.75 * (_PITCH * math.sqrt(3.0) / 2.0)
 
 def _groove_per_mm_mm3(section_radius_mm: float) -> float:
     """Metal the groove removes per mm of height inside a section of this
-    radius -- exact: a screw motion preserves volume, so at every radius the
+    radius; exact: a screw motion preserves volume, so at every radius the
     groove takes a width/pitch share of the circumference, whatever the
     phase (stock_anchor_geom.thread_groove_volume_per_mm_mm3's argument)."""
     if section_radius_mm <= _ROOT_RADIUS_MM:

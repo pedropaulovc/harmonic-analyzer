@@ -301,7 +301,7 @@ BOSS_BOTTOM_EDGE_R = (
 
 
 # Sheet 1: two octant pictorials, opposite corners, so every face is seen
-# once.  Drawn at 1:4 -- two 1:3 isometrics of a 428 x 262 plan would not
+# once.  Drawn at 1:4; two 1:3 isometrics of a 428 x 262 plan would not
 # fit side by side inside the B-sheet border.  Each is named in words under
 # it (owner 2026-11-07, rule 26: several isometric views are labelled
 # ISOMETRIC VIEW FROM TOP / FROM BOTTOM, not with arrows to face names),
@@ -497,7 +497,7 @@ BOSS_ABOVE_RAIL_LINE_XY = (
     DETAIL_SECTION_CENTER[0] + DETAIL_PLAN_HALF_D + 0.00745,
     DETAIL_SECTION_CENTER[1] + 0.0073,
 )
-# Above the dimension's own upper arrow, not 51 mm below it -- see the
+# Above the dimension's own upper arrow, not 51 mm below it, see the
 # boss-height comment in the A-A recipe for what the long leader crossed.
 # Its 36.5 mm row ends 2.2 mm short of the recess depth's "+.010" (farm
 # inspect-3: 1.43 at +0.0135).
@@ -1298,7 +1298,7 @@ GEOMETRY_TOP_KEEP = {
     "Depth": (0.046, 0.1335),
     "SideFlangeWidth": (0.250, 0.12278),
 }
-# The front view carries the rail's web depth -- the web ring's own driving
+# The front view carries the rail's web depth: the web ring's own driving
 # extrude depth, the same finished top-to-underside thickness F-F prints as
 # HangerGrip, so it prints as a reference with no band of its own
 # (_reference_model_rail_height).  The draft angles print on sheet 7's
@@ -1367,8 +1367,8 @@ SIDE_WEB_POSITION_FRAME_XY = (0.2608, 0.0923)
 # The boss/socket diameters leave the socket they qualify in opposite
 # directions so neither leader crosses the other's text.  The hole STATIONS
 # are not imported: the model's Hole Wizard placement dims measure from the
-# origin -- mid-air on the print, a centre the shop would first have to
-# derive from the socket pattern -- so sheet 3 dimensions every hole from
+# origin (mid-air on the print, a centre the shop would first have to
+# derive from the socket pattern), so sheet 3 dimensions every hole from
 # the socket bore axes instead (``HOLE_STATIONS``, drawing-guidelines.md rule 10 (dimension from a real feature)).
 DETAIL_TOP_KEEP = {
     # The boss diameter, as cast on the faced top's plane, under the socket
@@ -1384,9 +1384,9 @@ DETAIL_TOP_KEEP = {
 }
 # Sheet 3's tagged hole table: the four tube sockets, BASIC from the
 # casting's own datum frame (owner rulings B6 and D2, #2333).  Its origin is
-# the corner of the F and G planes -- the rear barrels' and the rear-west
+# the corner of the F and G planes (the rear barrels' and the rear-west
 # barrel's datum-target tangents (build_fr_top_frame.CAST_DATUM_ORIGIN_XZ),
-# the plan's lower right -- so X counts left from it and Y up, and the
+# the plan's lower right), so X counts left from it and Y up, and the
 # two position frames on the sockets (SOCKET_POSITION_*) hold the pattern to
 # E|F|G.  Both planes print as thin phantom lines (TABLE_TANGENT_*): F under
 # the two rear bosses, G up the rear-west boss.  The table's native origin
@@ -1466,8 +1466,8 @@ HANGER_Z_TEXT_XY = {
 }
 # The sockets' two position frames (owner rulings D2 and D6): Ø.06 to
 # E|F|G over Ø.010 to A, on a leader to the front-right socket's rim from
-# the free margin right of it, its 4X under it and datum B -- the pattern
-# the rail webs are held to (D3) -- hung under that.  They are two
+# the free margin right of it, its 4X under it and datum B (the pattern
+# the rail webs are held to (D3)) hung under that.  They are two
 # single-segment frames, each with its own symbol: A is not one of the
 # upper tier's datums, so the pair is no Y14.5 composite, and
 # drawing-guidelines.md prints none.  A tag on a two-row frame block hangs
@@ -1588,7 +1588,7 @@ def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
 # ring's on the web's outer face, opening outward, and the upper barrels'
 # on the barrel's crest 5.3 mm of paper west of it, closing inward.  A 2°
 # wedge is 0.4 mm of arc, so each arc stands its own rise over its vertex
-# -- the web's 12 mm, 4 over the boss top, the barrel's 18 -- (model x of
+# (the web's 12 mm, 4 over the boss top, the barrel's 18) (model x of
 # the vertex, lean, rise in sheet m), and each value parks off its arc on a
 # leader with the faces it governs: the added draft's rows left over the
 # view, the taken-out draft's right of it, 7 mm inside the border (y 266.7).
@@ -1741,9 +1741,9 @@ HUB_LEFT_CALLOUTS = {
     "HubBossDrop": "",
 }
 # The spot face reads in the Y14.5 form, its depth a reference off the
-# cast boss face on the tap's axis -- .95 on the faced top (sheet 6's
+# cast boss face on the tap's axis (.95 on the faced top (sheet 6's
 # DETAIL J), leaning in under it with the draft taken out (owner ruling D1,
-# #2333) -- the spot's own .83 from the bore axis the control
+# #2333)) the spot's own .83 from the bore axis the control
 # (drawing-guidelines.md rule 26).
 SET_SPOT_DEPTH_TEXT = f"({render_number(round((HUB_SET_BOSS_FROM_AXIS - SCREW_AXIS_BELOW_RAIL_TOP * DRAFT_T - HUB_SET_SPOT_FROM_AXIS) / IN, HUB_SET_SPOT_PLACES), UNIT, HUB_SET_SPOT_PLACES)})"
 # The bore sits on the left sockets' drawn centreline (rule 26: holes in
@@ -2334,7 +2334,7 @@ def _set_derived_precision(display: Any, *, label: str) -> int:
     places = DRAWING_REFERENCE_PRECISION[label]
     display = _early_bound(display, "IDisplayDimension")
     # -1: swDimensionPrecisionSettings_e do-not-change, for the dual and both
-    # tolerance places -- the part owns those too.
+    # tolerance places; the part owns those too.
     display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
     applied = int(display.GetPrimaryPrecision2())
     if applied != places:
@@ -2477,7 +2477,7 @@ def _checked_dimension(
         # text between the arrows, and text parked past them leaves
         # SolidWorks drawing the dimension line straight through the value.
         # OffsetText buys a leader, so ``offset_text`` parks the text beside
-        # the dimension line at ``text_xy`` -- never above or below it, which
+        # the dimension line at ``text_xy``, never above or below it, which
         # would only move the same line into the qualifier.
         offset_dimension_text(
             adapter, [annotation], {dimension_name(adapter, annotation): offset_text}
@@ -2827,7 +2827,7 @@ def _hub_boss_section(adapter: Any, parent_view: Any) -> Any:
         ),
     )
     # The cut plane runs through the tap axis, so the spot face and the bore
-    # wall each appear in it as two lines the tap interrupts -- picked as
+    # wall each appear in it as two lines the tap interrupts; picked as
     # faces, the upper by ``near``, since their Y extents depend on the spot.
     # The thread length and the .83 stand over the rail top, so they take the
     # upper lines.  The cast boss face's .95 is DETAIL J's (HUB_BOTTOM_KEEP).
@@ -3609,13 +3609,13 @@ def _add_pictorial_captions(adapter: Any) -> None:
 
 # SolidWorks attaches one of its own automatic "Tapped Hole" notes to a view
 # that imports a tapped feature's marked dimensions.  ``finalize_drawing``
-# deletes every one of them before export -- the sheet states each thread in
+# deletes every one of them before export; the sheet states each thread in
 # its own associative feature callout, which carries the process too.
 #
 # Neither the COUNT nor the SET of views is specification, and both have been
 # tried as the gate.  The count was the bare literal 7, explained by a comment
 # claiming the seven came from "five sheets with two of them drawn
-# hidden-lines-removed"; both were wrong -- a note arrives once per VIEW that
+# hidden-lines-removed"; both were wrong; a note arrives once per VIEW that
 # imports a tapped feature, and this package has printed 7, then 8, then 5
 # across three builds of the same geometry.  The view set replaced it and
 # lasted exactly one build: the next run, whose only change was three
@@ -3627,7 +3627,7 @@ def _add_pictorial_captions(adapter: Any) -> None:
 # So the inventory is evidence, not a gate: it is logged by view so a build
 # that changes which views import a tapped feature says so, and it hands
 # ``finalize_drawing`` the count this run actually found.  The invariant that
-# reaches the print is the deletion -- exactly the inventoried notes must go,
+# reaches the print is the deletion: exactly the inventoried notes must go,
 # so a note arriving after the inventory or a deletion pass that misses one
 # still fails the build.
 
@@ -4663,7 +4663,7 @@ def build(adapter: Any) -> dict[str, str]:
     # them, so they are two removed sections (owner 2026-11-07, rule 9: a
     # plane that leaves pieces floating becomes separate sections): E-E
     # across the left side rail only, M-M across the crossbar only, each
-    # cutting plane a short whole line across its own piece -- not the right
+    # cutting plane a short whole line across its own piece, not the right
     # rail's identical, unannotated twin.
     _pin_sheet_scale(adapter)
     side_cut = [
@@ -5031,8 +5031,8 @@ def build(adapter: Any) -> dict[str, str]:
         label="hanger axes on crossbar median plane",
     )
     # D's trace: the native centreline between the crossbar's two sides, on
-    # their outline -- the faced top's break, where the added draft stands
-    # the bar widest -- so it follows the faces.  D's width, its tag and its
+    # their outline (the faced top's break, where the added draft stands
+    # the bar widest), so it follows the faces.  D's width, its tag and its
     # station from G stand on sheet 7 (owner rulings B5 and D2, #2333).
     side_out = RIM_RECEDE - TOP_BREAK_RECEDE
 
@@ -5210,15 +5210,15 @@ def build(adapter: Any) -> dict[str, str]:
     # and the 10-32 callout, its native drill/thread depths and the
     # 22.7 tap-axis-below-boss-top dimension keep their attachments without
     # them.  What the dashed lines added was the far end's sockets, cap
-    # recesses and hanger holes -- none of them dimensioned here, all of
-    # them cut open by A-A or specified by their own callouts -- crossing the
+    # recesses and hanger holes (none of them dimensioned here, all of
+    # them cut open by A-A or specified by their own callouts) crossing the
     # leaders that reach the taps.
     set_hidden_lines_removed(adapter, detail_front)
     set_hidden_lines_removed(adapter, detail_section)
     detail_front_edges = scan_view_edges(detail_front, label="holes/sockets front")
     detail_section_edges = scan_view_edges(detail_section, label="A-A socket section")
     # A-A's owned axes: the screw axis the section cuts along, and the two
-    # socket bore axes it crosses -- the datum the counterbore floors are
+    # socket bore axes it crosses; the datum the counterbore floors are
     # located from.
     _screw_axis, *bore_axes = _add_view_centerlines(
         adapter, detail_section,
@@ -5294,7 +5294,7 @@ def build(adapter: Any) -> dict[str, str]:
     # recess depth all measure FROM the boss top face, so their upper
     # extension lines are collinear at y=146.8 and each runs right to its own
     # dimension line (x=366.5, 377, 387).  The 4.5's leader leaves its line
-    # mid-band at y=145.7 -- below that shared face -- so any text it can
+    # mid-band at y=145.7 (below that shared face), so any text it can
     # reach costs one crossing of a line collinear with its own, 0.3 mm from
     # where its own extension line ends.  The layout audit reports it as
     # leader-crosses-leader at (366.2,146.8); the alternatives measured worse
@@ -5431,7 +5431,7 @@ def build(adapter: Any) -> dict[str, str]:
         opposed_floors.append(max(candidates, key=lambda item: item[1][1]))
     # The counterbore floors are located from the socket bore AXIS the shop
     # indicates, not from the frame midplane (a centre it would first have
-    # to derive from the socket pattern -- codex round 5, drawing-guidelines.md rule 10 (dimension from a real feature)):
+    # to derive from the socket pattern; codex round 5, drawing-guidelines.md rule 10 (dimension from a real feature)):
     # the rear floor from the rear bore axis, the front pair being its
     # mirror at the 224.00 pitch sheet 3 states.  The floor-to-floor span
     # stays as a parenthesised reference.

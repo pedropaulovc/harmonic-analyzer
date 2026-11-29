@@ -254,8 +254,8 @@ KEYSEAT_REFERENCES = ("Sec1KeyseatWidth",)
 # the drive-train assembly owns both, and test_dt_cone_gear_shaft_drawing pins
 # the duplicates to it.  The gears are a solid stack (user ruling
 # 2026-09-28): each is dt_cone_gear_spec.FACE_WIDTH thick, grown SOUTH from the
-# reference north face (centre + 3.25), so every north face -- T006's
-# included -- stays where it was, and each gear bears on the one before it.
+# reference north face (centre + 3.25), so every north face (T006's
+# included) stays where it was, and each gear bears on the one before it.
 T006_CENTER_STATION = cone_line.T006_CENTER_STATION
 CONE_FACE_STATION_REFERENCE = cone_line.CONE_FACE_STATION_REFERENCE
 T006_NORTH_FACE_STATION = cone_line.T006_NORTH_FACE
@@ -312,7 +312,7 @@ SOCKET_DEPTH = cone_tip_cluster.SOCKET_DEPTH_MM
 SOCKET_FLOOR_STATION = TIP_END_STATION - SOCKET_DEPTH
 # A standard blind ream is fully defined by its callout (drawing-guidelines.md
 # rules 9 and 12): the imported SocketDia over "REAM <depth> .20", the depth
-# at the title block's .XX, its flag after it -- dt_cone_tip_block's dowel
+# at the title block's .XX, its flag after it; dt_cone_tip_block's dowel
 # hole recipe.  The depth is not a marked dimension: it would dimension to a
 # hidden line on the side view.
 SOCKET_DEPTH_PLACES = 2
@@ -412,7 +412,7 @@ SECTION_KNOBS = tuple(
 
 # Step root radius.  The step sits inside T030's bore, one SEAT_STEP_SETBACK
 # behind T024's south face, so the root's radius must not reach T024: the
-# fillet stands .004 proud of land 2 -- more than T024's radial clearance --
+# fillet stands .004 proud of land 2 (more than T024's radial clearance),
 # so its axial run is booked in the setback (the proof below).  R.004 is the
 # standard tool nose radius.  Modelled as geometry and dimensioned once, not
 # written as a process note.
@@ -426,8 +426,8 @@ FILLET_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.004 MAX"
 
 # Surface texture, on the one land that runs: the .4375 journal turns in
 # the pivot post bore.  The gear lands and the socket only carry parts fixed
-# to the shaft -- the land-1 gears are driven by the key, T024 and T006's
-# spigot are bonded -- so they are left to the title-block process row
+# to the shaft (the land-1 gears are driven by the key, T024 and T006's
+# spigot are bonded), so they are left to the title-block process row
 # (drawing-guidelines.md rule 6).
 SURFACE_FINISHES = (
     SurfaceFinishControl(
@@ -607,7 +607,7 @@ if JOURNAL_SUPPORT_SPAN_MIN_MM <= 0.0:
 
 
 # The setback proof (user ruling 2026-09-28).  The step and its root fillet
-# must stay south of T024's south face -- T030's north face -- with the stack
+# must stay south of T024's south face (T030's north face) with the stack
 # pushed onto the collar at its shortest: the step at the north end of its
 # printed limits, the fillet's R.004 +.000 run along land 2, the stack's own
 # shortfall up to that face (dt_cone_gear_stack.face_band) and the fleet's
@@ -746,7 +746,7 @@ if KEY_NORTH_MARGIN_MM <= 0.0:
 # proved too: at nominal the key's north end lies on land 1, and at
 # print-worst it still drives T030, the last keyed gear, over at least half
 # its face.  Worst case: the keyseat end's .XX location and the key's .XX
-# length at their low limits, T030 as far north as it goes -- floated
+# length at their low limits, T030 as far north as it goes; floated
 # against T024, T024's south face at the north end of its stack and feeler
 # band (dt_cone_gear_stack.face_band), T030 at its thinnest.
 _KEY_SOUTH_END_STATION = COLLAR_END_STATION + cone_land_key.KEY_END_SET_MM

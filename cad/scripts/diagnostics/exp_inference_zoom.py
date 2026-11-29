@@ -4,7 +4,7 @@ result for an identical hex?
 Hypothesis: sketch inference snapping tolerance is partly SCREEN-space, so the
 same sketch coordinates collapse (or not) depending on the current view scale.
 That would make inference deterministic-per-view but context-sensitive across
-sessions -- explaining why earlier full builds did not hit the collapse.
+sessions; explaining why earlier full builds did not hit the collapse.
 
 For each zoom box (model-space extents the view is fitted to), build the
 hex-bolt head through the INFERENCE path (AddToDB=False) and measure the head

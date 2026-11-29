@@ -10,7 +10,7 @@ from __future__ import annotations
 import _config
 from _package_units import drawing_unit
 from dt_crank_hub_geometry import AXIAL_PIN_DIA as PIN_DIA
-from dt_crank_hub_geometry import AXIAL_PIN_LENGTH as PIN_LEN  # noqa: F401 -- re-exported to the build
+from dt_crank_hub_geometry import AXIAL_PIN_LENGTH as PIN_LEN  # noqa: F401  # re-exported to the build
 
 UNIT = drawing_unit("parts/dt-vn-crank-hub-pin", _config.parts("dt-vn-crank-hub-pin"))
 SKU = "98381A487"

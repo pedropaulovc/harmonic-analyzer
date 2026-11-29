@@ -401,7 +401,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 156.6 = 156.6 in).
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")

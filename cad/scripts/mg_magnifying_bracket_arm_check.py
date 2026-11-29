@@ -297,8 +297,8 @@ if JOINT_PRELOAD_MARGIN <= 1.0:
 # torque never reverses, asserted above), until both shanks bear on opposite
 # sides of their holes. The SM-03 taps are spotted through these holes, so each
 # shank starts centred and the whole diametral play of both holes is taken
-# across the screw pitch. The assembly step pre-settles it -- "ROTATE MHA-MG-01
-# NOSE DOWN UNTIL BOTH SCREWS BEAR, THEN TIGHTEN" -- before the fixture drop
+# across the screw pitch. The assembly step pre-settles it ("ROTATE MHA-MG-01
+# NOSE DOWN UNTIL BOTH SCREWS BEAR, THEN TIGHTEN") before the fixture drop
 # and the pen zero, which then take up the resulting hook offset once.
 FRICTION_COEFFICIENT = 0.15
 JOINT_FRICTION_MOMENT = 2.0 * FRICTION_COEFFICIENT * SCREW_PRELOAD_N * SCREW_PITCH_X / 2.0

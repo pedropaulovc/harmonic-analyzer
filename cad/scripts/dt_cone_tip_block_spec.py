@@ -211,7 +211,7 @@ PINCH_CLEARANCE_SPEC = HoleSpec(
 )
 PINCH_CLEARANCE_DIA = blind_cut_dia_mm(PINCH_CLEARANCE_SPEC)
 
-# Prove every web against what the PRINT permits, not just nominal CAD (the
+# Prove every web against what the PRINT permits instead of nominal CAD (the
 # wall target at the worst case of the printed bands).
 _DRILLED_HOLE_PLUS_MM = _printed_tolerance.drilled_oversize_mm(unit=UNIT)
 
@@ -363,8 +363,8 @@ if (
 # where the drill point ends in the slit, so the solid is the same.
 #
 # The near wall's worst station from the +X (drilling) face, taking the
-# deeper of the two datums PassageCenter could print from -- the width's band
-# on that side under the -X datum the print uses -- less half the narrowest
+# deeper of the two datums PassageCenter could print from (the width's band
+# on that side under the -X datum the print uses) less half the narrowest
 # slit.  Drilled full diameter PINCH_BREAKTHROUGH_MARGIN_MM past it, the
 # 118-degree point must meet the far jaw (the narrowest slit's width on)
 # inside the tap drill already through it.

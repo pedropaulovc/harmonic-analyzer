@@ -1,5 +1,5 @@
 r"""Diagnostic: list every feature with Visible == 2 (shown) in the
-round-2 rebuilt parts, with type names -- shown sketches/curves render in
+round-2 rebuilt parts, with type names, shown sketches/curves render in
 every assembly instance (see fix_shown_sketches.py for the M6.8 round-1
 occurrence: floating tick rows above the top frame).
 

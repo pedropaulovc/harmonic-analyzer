@@ -3,7 +3,7 @@
 Read-only: opens the built frame assembly, places the exploded isometric in a
 scratch drawing, and times, for the nameplate component, the native count, a raw
 ``InvokeTypes`` fetch (no per-element pywin32 wrapping), per-element wrap/bind
-costs, the wrapped makepy call, and finally RELEASING the fetched proxies -- one
+costs, the wrapped makepy call, and finally RELEASING the fetched proxies; one
 cross-process ``Release`` each, which no fetch strategy avoids. Nothing is saved.
 Must run under ``dodo._com_seat`` (``HARMONIC_COM_SEAT``).
 """

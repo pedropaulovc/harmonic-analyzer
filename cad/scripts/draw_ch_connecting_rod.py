@@ -889,8 +889,8 @@ def build(adapter: Any) -> dict[str, str]:
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
     # The 1:1 left view (third angle: placed LEFT of the front) shows the
-    # stepped thicknesses -- the .170 ring, the .13 shank inside both its
-    # faces, and the .240 fork split by its slot into two tines -- and carries
+    # stepped thicknesses (the .170 ring, the .13 shank inside both its
+    # faces, and the .240 fork split by its slot into two tines), and carries
     # DETAIL C's circle. The right-hand column belongs to the title block, so
     # the side view lives on the left.
     left = place_view(adapter, str(SOURCE), "*Left", *LEFT_CENTER, scale=(1, 1))
@@ -1015,7 +1015,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # Centre distance: ring bore edge to the rocker-pin bore edge (SolidWorks
     # dimensions circle edges centre-to-centre); box it BASIC.  Pick each bore's
-    # LEFT rim -- the pin bore is tiny and sits inside the fork crown, so a TOP
+    # LEFT rim: the pin bore is tiny and sits inside the fork crown, so a TOP
     # pick snapped to the crown arc (read 145.07); the left rim is on the pin
     # circle, clear of the wider crown.
     ring_rim = _sheet_xy(-RING_BORE_DIA / 2.0, 0.0)

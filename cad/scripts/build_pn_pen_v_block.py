@@ -233,7 +233,7 @@ def _outline(adapter, dims: SketchDims) -> None:
     (Depth), one row printed in the bottom view right of the paper end, where
     the neck's step is an outline change on both long edges and the overall
     depth closes the row (blind review final9: without it the neck's back face
-    read as the overall) -- 16 point DOF less 2 + 8 relations + 6 dims = 0.
+    read as the overall); 16 point DOF less 2 + 8 relations + 6 dims = 0.
     """
     step, side = RELIEF_X0, BODY_SIDE_STEP
     points = [
@@ -407,7 +407,7 @@ def _v_groove(adapter, dims: SketchDims) -> None:
     (real edges on the bottom face, baselines from the face the print locates
     everything from, so neither is chained from the other and the V is not
     placed by the depth's symmetry), the flat's width and each flank's angle
-    to LC (the bottom face), so each flank is fixed on its own -- 1 x 4 + 8
+    to LC (the bottom face), so each flank is fixed on its own; 1 x 4 + 8
     DOF less 5 relations + 7 dims = 0.  The flat's height is what they leave:
     a DRIVEN dimension the print shows as a reference.  It is made driven
     before the angles exist, so the sketch is never over-defined.  The stub
@@ -643,8 +643,8 @@ def _break_runout(
     adapter, label: str, u: float, inward: float, suffix: str
 ) -> list[tuple[str, str]]:
     """One break's run-out: the chamfer mill's cone where it is fed up, a
-    right triangle on NECK_BREAK_PLANE (sketch (u, v) = model (-Z, Y)) --
-    point, top on its axis, top toward the neck -- revolved whole about a
+    right triangle on NECK_BREAK_PLANE (sketch (u, v) = model (-Z, Y))
+    (point, top on its axis, top toward the neck) revolved whole about a
     centreline on its axis side.  Relations: the top horizontal, the axis
     side vertical, the centreline's ends on the point and the top; dims: the
     point's station and height (the front's station is the origin's) and the
@@ -1058,7 +1058,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 36 = 36 in).
     for name, value in (
@@ -1386,9 +1386,9 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += _pivot_reference(adapter)
     _tap_wall_reference(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move -- the re-check below is the proof.
+    # built, so the geometry must not move; the re-check below is the proof.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

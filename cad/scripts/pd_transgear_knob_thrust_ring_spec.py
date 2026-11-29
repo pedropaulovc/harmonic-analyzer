@@ -86,8 +86,8 @@ if WALL_WORST < WALL_FLOOR - 1e-9:
 # The sheet: the bore's process under its size.
 BORE_CALLOUT = "DRILL THRU"
 # drawing-guidelines.md rule 4: the length's ± band names the stack it
-# serves -- the ring spaces the knob shaft's pinion from the bush's hub face,
-# a term of the disc cluster's printed stack -- in at most two lines of
+# serves (the ring spaces the knob shaft's pinion from the bush's hub face,
+# a term of the disc cluster's printed stack) in at most two lines of
 # words (rule 7).
 LENGTH_CALLOUT = (
     f"SPACES {_config.parts('pd-transgear-knob-shaft')['number']} FROM "

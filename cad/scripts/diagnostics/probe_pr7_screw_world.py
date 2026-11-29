@@ -1,6 +1,6 @@
 r"""Throwaway (PR7): where do the base-engaging screws sit in the saved
 dt-drive-train.SLDASM, world frame? The top-level gate reports all 8 fully
-buried in the base -- compare each screw's world (x, z) against the base's
+buried in the base; compare each screw's world (x, z) against the base's
 authored hole stations to see the misalignment's shape (x-flip? z-flip?).
 """
 

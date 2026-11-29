@@ -1,4 +1,4 @@
-r"""McMaster 97431A240 -- side-mount (E-style) external retaining ring for a
+r"""McMaster 97431A240: side-mount (E-style) external retaining ring for a
 1/8 in shaft, phosphate-coated carbon steel (MHA-PD-VN-61, R9-68).
 
 Catalogue-only: the live page (https://www.mcmaster.com/97431A240/, read

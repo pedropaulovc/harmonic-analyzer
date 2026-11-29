@@ -54,7 +54,7 @@ POST_CONE_BORE_HEIGHT = dt_cone_pivot_post_spec.BORE_HEIGHT
 
 PLATE_THICKNESS = cone_axis.PLATFORM_THICKNESS_MM
 # User ruling U41 (2026-09-23): the thickness is the stock's, printed as a
-# reference "(.25)" with "1/4 PLATE AS SUPPLIED" -- no machined thickness
+# reference "(.25)" with "1/4 PLATE AS SUPPLIED"; no machined thickness
 # band.  drawing-guidelines.md rule 19 (absorb stacks at fit-up, not with tighter bands) stacks through the plate use the stock's mill tolerance.
 PLATE_STOCK_BAND = 0.127  # +/-.005
 # Two lines: on one, the text hung 49.5 mm left of section A-A into the

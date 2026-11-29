@@ -5,7 +5,7 @@ approved photo-derived reconstruction choice, not proof of the historical
 joint detail.  The exact released external envelope is preserved while the
 former socket and unsupported radial retention pin are removed.
 
-The geometry -- envelope, drum station and journal-land stack -- lives in
+The geometry (envelope, drum station and journal-land stack) lives in
 ``dt_pinion_arbor_geometry`` and is re-exported here; this module adds the
 drawing contract (marks, precision, finishes, notes).
 """
@@ -293,7 +293,7 @@ if DRUM_FRONT_END_ON_JOURNAL_MIN < DRUM_FRONT_SEAT_FLOOR - 1e-9:
 # Notes never carry dimensions (Codex P1 on #814): the drum station is the
 # model's DrumStationFromHeadRear, printed on the profile.  Machinist review
 # r1 of #1685 (clarity): it ended on no feature of this part, so its callout
-# names what it locates -- the MHA-DT-01 drum's front end (drawing-guidelines.md
+# names what it locates; the MHA-DT-01 drum's front end (drawing-guidelines.md
 # rule 19).  Farm run 20261103T022858451Z (clarity, 2 of 3): at .XX it still
 # read as a size to cut or check, so it prints as a reference and its callout
 # names the assembly drawing whose setting dimension carries the band.

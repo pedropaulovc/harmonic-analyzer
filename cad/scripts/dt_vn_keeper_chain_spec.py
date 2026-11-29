@@ -149,7 +149,7 @@ if SHANK_AIR_MIN < EYE_PASS_AIR:
 
 def head_cover(eye_id: float) -> float:
     """How far the least head reaches past the eye wire's centreline: >= 0
-    clamps the wire, not just its inner edge."""
+    clamps the wire instead of only its inner edge."""
     return screw.HEAD_DIA_MIN / 2.0 - (eye_id + WIRE_DIA) / 2.0
 
 

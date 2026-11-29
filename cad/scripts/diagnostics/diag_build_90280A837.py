@@ -1,4 +1,4 @@
-r"""McMaster 90280A837 -- #10-32 x 1-3/4 steel narrow fillister screw.
+r"""McMaster 90280A837: #10-32 x 1-3/4 steel narrow fillister screw.
 
 Catalog dimensions come from the supplied 90280A837.pdf. Reuses the existing
 90280A* parametric family laws unchanged; the slot, dome, thread/runout and

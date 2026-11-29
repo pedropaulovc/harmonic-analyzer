@@ -1,11 +1,11 @@
 r"""Probe: SW Belt/Chain assembly feature via comtypes (pywin32 CreateFeature nulls).
 
 pywin32 late binding returns null from ``IFeatureManager.CreateFeature`` for the
-belt/chain feature-data object -- confirmed across enum 119, early_bound(data),
+belt/chain feature-data object; confirmed across enum 119, early_bound(data),
 early_bound(fm), raw/typed arg, and pre-selection (probe_belt_feature.py). The
 feature is documented to work only early-bound (C#/VBA). comtypes generates real
-early-bound wrappers from the typelib -- the same trick that fixed GetPackAndGo
-(probe_packandgo_comtypes.py) -- so ``CreateFeature`` should return the feature.
+early-bound wrappers from the typelib (the same trick that fixed GetPackAndGo
+(probe_packandgo_comtypes.py)), so ``CreateFeature`` should return the feature.
 
 This proves the FULL path end-to-end: attach to the running SW, open paper-drive,
 find the T12/T24 sprocket components + Front Plane, CreateDefinition(swFmBeltAndChain)
@@ -49,7 +49,7 @@ def main() -> int:
     try:
         return _probe(mod, sw, doc)
     finally:
-        # Discard the probe's doc BY TITLE -- never CloseAllDocuments, which would
+        # Discard the probe's doc BY TITLE, never CloseAllDocuments, which would
         # nuke any OTHER model open on this interactive seat. CloseDoc drops the
         # unsaved belt edit silently, so the shipped .SLDASM is untouched and a
         # headless run never hangs on a save modal, even if the probe raises
@@ -63,7 +63,7 @@ def main() -> int:
 def _probe(mod: Any, sw: Any, doc: Any) -> int:
     # comtypes chokes on GetComponents' SAFEARRAY(VT_DISPATCH) return
     # (KeyError 9). Sidestep it: select each sprocket by name (names known from
-    # the pywin32 dump -- transgear-removable-1=T24 knob, -2=T12 crank) and pull
+    # the pywin32 dump; transgear-removable-1=T24 knob, -2=T12 crank) and pull
     # the single IComponent2 from the SelectionManager (no array marshaling).
     ext = doc.Extension
     selmgr = doc.SelectionManager
@@ -83,7 +83,7 @@ def _probe(mod: Any, sw: Any, doc: Any) -> int:
 
     # FeatureByName lives on IAssemblyDoc (not the IModelDoc2 comtypes typed
     # `doc` as); QI to it, then GetSpecificFeature2 yields the IRefPlane the belt
-    # setter expects -- the exact route the pywin32 probe used to set
+    # setter expects; the exact route the pywin32 probe used to set
     # BeltLocationPlane. (GetSelectedObject6 on a "PLANE" pick returns a plane
     # object that does NOT support IRefPlane and the setter rejects it.)
     asm = doc.QueryInterface(mod.IAssemblyDoc)

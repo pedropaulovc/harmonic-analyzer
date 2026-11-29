@@ -6,7 +6,7 @@ Distinguishes three hypotheses for the dirty-on-open the user observed:
   (B) Pack-and-Go / GetPackAndGo dirties the doc  -> cut_release side effect
   (C) a config switch or rebuild dirties it        -> per-config save-state
 
-Sequence (all via comtypes -- correct method dispatch, no late-binding ambiguity):
+Sequence (all via comtypes; correct method dispatch, no late-binding ambiguity):
   1. CloseAllDocuments, OpenDoc6 (silent) -> read GetSaveFlag IMMEDIATELY  [A]
   2. GetPackAndGo (no save)               -> read GetSaveFlag again        [B]
   3. switch each config, back to Default  -> read GetSaveFlag after each   [C]

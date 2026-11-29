@@ -2,13 +2,13 @@ r"""SEAT SPIKE: what actually drives the Belt1 coupling ratio?
 
 Every definition-level route commits but leaves the EngageBelt coupling at the
 tip-face 0.5385: PulleyDiameters (forced ModifyDefinition), EngageBelt
-re-author, and the documented per-member ModifyMemberParameters (returns True!)
--- all measured live 2026-07-06. So the ratio must live somewhere else. This
+re-author, and the documented per-member ModifyMemberParameters (returns True!);
+all measured live 2026-07-06. So the ratio must live somewhere else. This
 spike DUMPS the candidates on the built model, read-only, never saving:
 
   * BeltMate1 (type MateBeltDim): its parameters D1..D6 and display dimensions.
   * Belt1's sub-feature chain (the generated belt-path sketch): names, types,
-    and each sketch's display dimensions -- the path's pulley circles may carry
+    and each sketch's display dimensions; the path's pulley circles may carry
     the diameters as writable dims.
 
 Run (SolidWorks already open, pd-paper-drive.SLDASM built)::

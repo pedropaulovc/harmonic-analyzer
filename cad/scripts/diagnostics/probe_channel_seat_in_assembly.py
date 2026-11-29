@@ -94,7 +94,7 @@ def _probe(adapter, asm_name: str, *, channel_count: int) -> None:
                     adapter, first, second, label=label
                 )
             )
-        except Exception as exc:  # noqa: BLE001 -- diagnostic: record, do not decide
+        except Exception as exc:  # noqa: BLE001  # diagnostic: record, do not decide
             evidence = {"error": repr(exc)}
         report[f"{label}_native"] = evidence
         report[f"{label}_distance_mm"] = _distance(adapter, first, second)

@@ -13,7 +13,7 @@ and flags blocks that contain an add_line_chain but NO anchoring signal:
   - a merge into a pre-anchored arc/circle in the SAME block whose centre is
     constrained to the origin.
 
-A flagged block is a SUSPECT to inspect -- not all are bugs (some chains close
+A flagged block is a SUSPECT to inspect, not all are bugs (some chains close
 onto an already-pinned arc via exact-coordinate merge, which the regex can't
 prove), but every genuine under_defined regression shows up here.
 """
@@ -64,7 +64,7 @@ def main() -> int:
             if any(tok in block for tok in ANCHOR_TOKENS):
                 continue
             # merge-into-anchored-arc heuristic: an add_arc whose .center is
-            # later made coincident -- already covered by "origin" token above,
+            # later made coincident; already covered by "origin" token above,
             # so reaching here means no origin reference at all.
             label = re.search(r'create_sketch\([^)]*\)', block)
             suspects.append((f.name, ln, label.group(0) if label else ""))

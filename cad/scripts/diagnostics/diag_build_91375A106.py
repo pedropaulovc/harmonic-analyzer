@@ -1,4 +1,4 @@
-r"""McMaster 91375A106 -- alloy steel cup-tip set screw, #4-40 x 1/4 (MHA-CH-VN-53).
+r"""McMaster 91375A106: alloy steel cup-tip set screw, #4-40 x 1/4 (MHA-CH-VN-53).
 
 Catalog: #4-40 UNC-3A, 1/4 in (6.35) long, black-oxide alloy steel, Rockwell
 C45, 0.050 in hex drive, cup point.  Class 3A is not modelled (nominal UN
@@ -17,7 +17,7 @@ vendor's own dimension or solved sketch geometry, in mm:
   Size Decimal Equivalent"), L 6.35.  Socket end: a flat face out to
   Ø1.8923, then a 45 deg x 0.75P (0.47625) chamfer to the major.  Cup end: a
   45 deg x P (0.635) chamfer (their Chamfer1, D1 = Pitch) down to Ø1.5748,
-  a flat rim annulus, and the cup -- a 59 deg cone (their D5) from Ø1.495426
+  a flat rim annulus, and the cup; a 59 deg cone (their D5) from Ø1.495426
   at the end face to its apex 0.449271 inside.
 - drive (their Cut-Extrude1/3/2): the 0.050 in hex, up to their Sketch1
   "Drive Depth" point 1.778 below the socket face; below its flat floor a
@@ -31,7 +31,7 @@ vendor's own dimension or solved sketch geometry, in mm:
   running out past the socket face (the replica starts at 90 deg: see the
   helix step); the symmetric UN cutter centred 7P/16
   past the cup end (root flat P/8 at the root radius 1.009955, top 15P/16 at
-  major + H/16) -- the 91255A148 cutter.
+  major + H/16); the 91255A148 cutter.
 
 Frame: axis +Y, origin mid-length, socket face at y = +L/2 and cup end at
 y = -L/2.  The vendor's axis is z (socket +z), so replica (x, y, z) is vendor
@@ -41,7 +41,7 @@ Run standalone (SolidWorks open, vendor file and dump local)::
 
     uv run python cad\scripts\diagnostics\diag_build_91375A106.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -172,9 +172,9 @@ if ROOT_R <= hex_corner_r():
 
 @stock_recipe("91375A106", threaded=True)
 def build_91375A106(adapter, truth=None):
-    from _com import _early_bound, _read_member  # noqa: E402 -- diagnostic path bootstrap
-    from _feature_tree import _feature_by_name  # noqa: E402 -- diagnostic path bootstrap
-    from _sketch import add_line_chain  # noqa: E402 -- diagnostic path bootstrap
+    from _com import _early_bound, _read_member  # noqa: E402  # diagnostic path bootstrap
+    from _feature_tree import _feature_by_name  # noqa: E402  # diagnostic path bootstrap
+    from _sketch import add_line_chain  # noqa: E402  # diagnostic path bootstrap
     from solidworks_mcp.adapters.base import RevolveParameters
 
     _check_truth(truth)
@@ -335,7 +335,7 @@ def build_91375A106(adapter, truth=None):
     # replica's pi/2 start lands; the sweep path must start on the profile's
     # plane, and a 0 start (copied verbatim) put it at +-z, off the Front plane:
     # CreateFeature returned None (amet gate, 2026-09-26 08:29Z). The pi/2
-    # start turns the thread 90 deg about the axis -- volume, area and faces
+    # start turns the thread 90 deg about the axis: volume, area and faces
     # are unchanged, and the COM's ~0.002 radial offset only rotates, inside
     # the gate's +-0.02.
     offset_plane(adapter, "CupEndPlane", -HALF)

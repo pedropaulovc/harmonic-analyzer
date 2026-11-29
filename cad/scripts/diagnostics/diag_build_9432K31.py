@@ -1,8 +1,8 @@
-r"""McMaster 9432K31 -- music-wire steel extension spring, machine hook ends.
+r"""McMaster 9432K31: music-wire steel extension spring, machine hook ends.
 
 Native rebuild of the vendor part (1/4" OD x 0.026" wire, 55.5 coils,
 49.4792 mm / 1.948" free length, hook ends), authored feature-for-feature the
-way McMaster authored it -- no imported body, no dump replay, no rate formula.
+way McMaster authored it; no imported body, no dump replay, no rate formula.
 
 Vendor tree (harvest ``cad/out/reports/mcmaster-9432K31-dump.json``)::
 
@@ -20,7 +20,7 @@ Vendor tree (harvest ``cad/out/reports/mcmaster-9432K31-dump.json``)::
 Result: one body, seven faces (coil tube, 2 x hook torus, 2 x transition
 tube, 2 x flat wire-end caps).
 
-Frame (vendor's own, kept as-is -- the replica needs no COM remap): coil axis
+Frame (vendor's own, kept as-is; the replica needs no COM remap): coil axis
 +X, origin at the spring centre, both hook eyes lie in the model XY plane
 with their bores parallel to Z and their openings facing -Y.
 
@@ -28,7 +28,7 @@ Geometry taken from the vendor model, not re-derived:
 
 * the transition spline is read back natively as ONE clamped cubic Bezier
   (order 4, four control points, knots [0,0,0,0,1,1,1,1]) and those four
-  points are used verbatim -- the ``OD*3/4`` handle magnitude is exactly 3x
+  points are used verbatim; the ``OD*3/4`` handle magnitude is exactly 3x
   the control-point offset, so nothing is fitted;
 * the hook is rigid: its arc, its loop-end handle and both handle magnitudes
   are the vendor's, and the whole hook translates by (L - free)/2 when the
@@ -45,7 +45,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_9432K31.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -108,11 +108,11 @@ _POLY_SEGMENTS = 4000  # analytic-Bezier polyline used to measure deviation
 
 
 # --------------------------------------------------------------------------
-# pure geometry (mm) -- the vendor's transition curve
+# pure geometry (mm): the vendor's transition curve
 # --------------------------------------------------------------------------
 # Native read-back of the vendor's 3DSketch1/Spline1 (ISplineParamData off
 # ISketchSegment::GetCurve): Dimension 3, Order 4, 4 control points, knots
-# [0,0,0,0,1,1,1,1] -- one clamped cubic Bezier, exactly as its two tangent-
+# [0,0,0,0,1,1,1,1]; one clamped cubic Bezier, exactly as its two tangent-
 # driving handles of magnitude OD*3/4 imply.  These are the vendor's own
 # doubles, not a reconstruction.
 VENDOR_TRANSITION_CP_MM = (
@@ -138,8 +138,8 @@ def transition_bezier_mm(length_mm: float | None = None) -> list[tuple[float, ..
     """Control points of the -X coil->hook transition (mm), free or stretched.
 
     At the free length these are the vendor's own control points, untouched.
-    Stretching translates the rigid hook -- arc, loop-end handle and both
-    handle magnitudes are the vendor's -- by ``-(L - free)/2``, and turns the
+    Stretching translates the rigid hook (arc, loop-end handle and both
+    handle magnitudes are the vendor's) by ``-(L - free)/2``, and turns the
     coil-end handle to the stretched pitch's helix tangent.  That last turn is
     what the vendor's own tangency relation would do: the hook end of the
     spline is rigid, the coil end has to stay tangent to the helix or the two
@@ -297,7 +297,7 @@ def _sketch_segment(adapter, feature_name: str):
 
 def _spline_params(segment) -> tuple[int, int, list[float]]:
     """(order, control-point count, knot vector) of a sketch spline, read
-    unconverted -- the caller has already refused rational splines."""
+    unconverted; the caller has already refused rational splines."""
     curve = _early_bound(segment.GetCurve(), "ICurve")
     data = _early_bound(
         curve.GetBCurveParams5(False, False, False, False), "ISplineParamData"
@@ -421,7 +421,7 @@ def _hook_sketch(adapter, length_mm: float | None, feature_name: str) -> None:
 
     The centreline is construction geometry, so ``InsertCompositeCurve`` skips
     it and it survives as the pattern axis (found again by name at pattern
-    time -- a segment pointer taken here would predate three rebuilds).
+    time; a segment pointer taken here would predate three rebuilds).
     """
     a = COIL_MEAN_RADIUS_MM
     x_eye = end_centers_mm(length_mm)[0][0]
@@ -453,8 +453,8 @@ def _transition_sketch(
 ) -> None:
     """Vendor 3DSketch1: the coil->hook transition, as the vendor's own cubic.
 
-    The vendor's spline IS a single clamped cubic Bezier -- order 4, four
-    control points, knots [0,0,0,0,1,1,1,1] -- so it is handed to SolidWorks
+    The vendor's spline IS a single clamped cubic Bezier (order 4, four
+    control points, knots [0,0,0,0,1,1,1,1]), so it is handed to SolidWorks
     as exactly that B-curve (``ISketchManager::CreateSplineParamData`` filled
     in and passed to ``ISketchManager::CreateSplinesByEqnParams2``, the
     documented route for authoring a spline from B-spline parameters).  No
@@ -594,7 +594,7 @@ def _sweep_wire(adapter, path: str, feature_name: str) -> None:
     "swept cut using a circular profile" example writes them.  Two are not in
     the harvest and are pinned by the vendor's RESULT instead: ``Merge`` (the
     part ends as one body, so the coil sweep must absorb both hook bodies) and
-    the feature scope's body list -- the vendor stored ``AutoSelect = False``,
+    the feature scope's body list; the vendor stored ``AutoSelect = False``,
     i.e. an explicit list the harvest does not carry, and auto-select over a
     part whose every body must merge is the same scope.
     """
@@ -665,21 +665,21 @@ def _hook_pattern(adapter, sketch_name: str, feature_name: str) -> None:
     false.  So this is a bodies-to-pattern feature, not a features-to-pattern
     one, and the two modes take different inputs: bodies come in under mark
     256 and are read through ``PatternBodyArray``, which ``BodyPattern``
-    gates.  ``IFeatureManager::FeatureCircularPattern5`` cannot express it --
-    its documented marks cover features (4) and components only -- so the
+    gates.  ``IFeatureManager::FeatureCircularPattern5`` cannot express it
+    (its documented marks cover features (4) and components only), so the
     feature goes in the way the pattern feature-data page prescribes:
     pre-select, ``CreateDefinition(swFmCirPattern)``, set the vendor's
     fields, ``CreateFeature``.
 
     The axis is a SKETCH LINE (the vendor's GetAxisType reads 3), looked up
-    live rather than kept from sketch time -- the sketch has been closed,
-    absorbed by the composite curve and rebuilt since -- and selected by name
+    live rather than kept from sketch time (the sketch has been closed,
+    absorbed by the composite curve and rebuilt since), and selected by name
     as an EXTSKETCHSEGMENT under mark 1, first.  Both selections are read
     back and asserted, because a selection that does not stick produces no
     error, only a feature that never appears.
 
     Two instances over 360 deg is a 180 deg turn about model Y, which maps
-    (x, y, z) to (-x, y, -z) -- the far hook, coplanar with the near one and
+    (x, y, z) to (-x, y, -z); the far hook, coplanar with the near one and
     opening the same way.
     """
     from solidworks_mcp.adapters.com_variant import null_callout

@@ -2008,7 +2008,7 @@ def build(adapter: Any) -> dict[str, str]:
         label="integral-arbor axis direction",
     )
     arrows = _dimension_arrows(adapter, principal)
-    # The tips ride the message text, not only an attribute: a farm leaf's
+    # The tips ride the message text as well as an attribute: a farm leaf's
     # task.log and the fleet workspace carry the text alone.
     directions = ", ".join(
         f"{name} tip ({tx * 1000:.1f}, {ty * 1000:.1f}) mm dir ({dx:.3f}, {dy:.3f})"

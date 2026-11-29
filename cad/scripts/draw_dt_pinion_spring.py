@@ -131,7 +131,7 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (2.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0
 
-# Front view (XY): the profile -- the foot along the bottom running right to
+# Front view (XY): the profile; the foot along the bottom running right to
 # its free end, the blade rising at the left and leaning back over the bend.
 # Views centre on their bounding boxes; the profile spans the crest's outer
 # face to the foot's free end and the foot's underside to the free tip.
@@ -1473,8 +1473,8 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(2, 1))
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(2, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
-    # drawing-guidelines.md rule 9 (show internal shape in solid lines): nothing on this part is communicated by a hidden line -- the
-    # hole is defined by its callout -- so every view is hidden-lines-removed.
+    # drawing-guidelines.md rule 9 (show internal shape in solid lines): nothing on this part is communicated by a hidden line (the
+    # hole is defined by its callout), so every view is hidden-lines-removed.
     for view in (front, top, iso):
         set_hidden_lines_removed(adapter, view)
 

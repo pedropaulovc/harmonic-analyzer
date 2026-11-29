@@ -365,7 +365,7 @@ def through_seat_pocket_clearances_mm(
     smaller patches inside them and never licenses a new horizontal root.
     A positive result proves open air, not a material-wall policy waiver.
     Structural walls/fillets keep their independent existing minimum checks;
-    the moved block-seat interface additionally requires .080 of clear air.
+    the moved block-seat interface also requires .080 of clear air.
     """
     if len(xz) != 2 or len(envelope_xz) != 2 or not all(
         math.isfinite(v) for v in (*xz, *envelope_xz)

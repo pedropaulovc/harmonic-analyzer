@@ -1,4 +1,4 @@
-r"""Pen v-block dimensional contract -- the single source of truth shared by the
+r"""Pen v-block dimensional contract: the single source of truth shared by the
 part build (``build_pn_pen_v_block.py``), its drawing (``draw_pn_pen_v_block.py``)
 and the carriage layout/balance (``pn_pen_carriage_geom``).
 

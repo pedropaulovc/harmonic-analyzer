@@ -144,7 +144,7 @@ CAPTION_XY = (SECTION_CENTER[0], SECTION_BOTTOM - 0.026)
 
 SHAFT_NUMBER = _config.parts("pd-transgear-knob-shaft")["number"]
 BUSH_NUMBER = _config.parts("pd-transgear-knob-bush")["number"]
-# drawing-guidelines.md rule 23: a bonded fit is a fit -- the pilot
+# drawing-guidelines.md rule 23: a bonded fit is a fit; the pilot
 # is made to fit its mate (rule 4, form 2): its size prints REF, the callout
 # says what it is bored to and links note 2, which names the fit and its
 # clearance (inside LOCTITE 641's gap fill; the spec asserts it); the method

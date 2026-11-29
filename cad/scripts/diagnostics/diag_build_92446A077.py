@@ -1,4 +1,4 @@
-r"""McMaster 92446A077 -- brass slotted pan head screw, #2-56 x 1/4".
+r"""McMaster 92446A077: brass slotted pan head screw, #2-56 x 1/4".
 
 Catalogue (``_mcmaster_92446a077``): #2-56 UNC, 1/4 in (6.35) under the head,
 pan head Ø0.167 in (4.2418) x 0.053 in (1.3462) high, brass, ASME B18.6.3;

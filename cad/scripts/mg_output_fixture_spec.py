@@ -125,8 +125,8 @@ ROD_BORE_DIA_PLACES = 3
 # radius named no mate, and nothing seats on the shoulder).  The model's
 # SHOULDER_FILLET_R is one tool-nose radius inside that row.
 # The tap's drill and thread depths (native Hole Wizard variables): two
-# places, the general .XX.  The drill depth governs; the thread depth is REF
-# -- the callout prints it in parentheses, and the callout's own FULL THREAD
+# places, the general .XX.  The drill depth governs; the thread depth is REF:
+# the callout prints it in parentheses, and the callout's own FULL THREAD
 # TO ROD BORE row governs the thread's extent, not a band.  The tap drill's
 # Ø prints three places (an inch drill size).
 TAP_DEPTH_PLACES = 2

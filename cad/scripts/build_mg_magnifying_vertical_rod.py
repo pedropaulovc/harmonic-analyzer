@@ -159,7 +159,7 @@ def build(adapter) -> dict[str, str]:
     # The registry row's IPS document units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units. Each profile dim below is driven from these via the
     # deferred drive batch.

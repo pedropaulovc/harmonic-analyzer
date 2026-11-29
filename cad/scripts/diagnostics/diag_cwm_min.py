@@ -1,23 +1,23 @@
 r"""Diagnostic: CopyWithMates2 does not carry a copied component's FREE-DOF pose
-into the copy. This is EXPECTED SolidWorks behavior, NOT a bug -- it is kept as a
+into the copy. This is EXPECTED SolidWorks behavior, NOT a bug: it is kept as a
 documented gotcha and a control experiment.
 
 CONCLUSION (investigated 2026-07-09/10, SW 2024 SP3 + SW 2026 SP2 via a raw
 pywin32 run and an early-bound C# Interop port): when a copied component is
 UNDER-CONSTRAINED, the value of its free DOF is not defined by mates, so
-CopyWithMates2 has nothing to preserve there -- it re-solves and the free DOF
+CopyWithMates2 has nothing to preserve there; it re-solves and the free DOF
 lands wherever the solver puts it (deterministically, but NOT at the seed's
 value). Fully-constrain the copy and it lands exactly on pose. So there is no
 defect: an unconstrained position was never defined, and moving it is within
 spec. The practical lesson for the build: a component copied with a free DOF will
-NOT inherit the seed's pose along that DOF -- fully-mate it, or place it
+NOT inherit the seed's pose along that DOF; fully-mate it, or place it
 explicitly with a Transform2 put (which is what the pipeline does).
 
-The smallest slice that shows it: ONE part with ZERO features (an empty part --
+The smallest slice that shows it: ONE part with ZERO features (an empty part;
 just its default planes), TWO mates to the assembly root planes (coincident Top
-+ distance Front, which remove 5 of 6 DOF and leave exactly ONE free DOF -- the
++ distance Front, which remove 5 of 6 DOF and leave exactly ONE free DOF, the
 in-plane slide along the two planes' intersection line; all rotations, including
-spin about the axis, are constrained -- confirmed by --pin, where a single
+spin about the axis, are constrained, confirmed by --pin, where a single
 translational Right-plane mate fully defines the part), ONE CopyWithMates2 call
 with the distance slot re-valued one step over. The floating copy lands at the
 right distance but ~8.5-9.5 mm off along the FREE in-plane direction, where the
@@ -29,7 +29,7 @@ pose then survives EditRebuild3.
     copy post-put+rebuild      org=(   0.000,   0.000, -45.000)  ON-POSE (explicit put)
 
 IT IS THE FREE DOF, not API usage. The copy's distance mate IS re-valued the
-documented way -- Repeat=false + NewEntityToMateTo set to the assembly's own root
+documented way; Repeat=false + NewEntityToMateTo set to the assembly's own root
 planes (the same planes the seed mates to). Its mates come out correct
 (coincident + distance, referencing the root, err=0). The off-pose landing is NOT
 a mate-authoring failure; CopyWithMates2 simply resolves the copy's UNCONSTRAINED
@@ -39,9 +39,9 @@ in-plane slide to a station of its own choosing instead of the seed's.
     that removes the free slide, so the copy is FULLY defined. The very same
     CopyWithMates2 call then lands the copy EXACTLY on pose. So the off-pose
     landing is specific to an under-constrained copy; a fully-mated copy is placed
-    correctly -- the evidence it is expected behavior, not breakage.
+    correctly; the evidence it is expected behavior, not breakage.
 
-Do NOT read into the bool return. CopyWithMates2 returns False on this call --
+Do NOT read into the bool return. CopyWithMates2 returns False on this call,
 but it ALSO returns False on the --pin copy that lands perfectly on pose, and on
 SolidWorks' OWN documented profile-center example (Copy_Component_With_Profile_
 Center_Mate) recreated on SW 2026 SP2. So on this build its return value is not a
@@ -50,7 +50,7 @@ reliable success/failure signal; only the resulting Transform2 / DOF status is.
 The auto-fixed first component is a SEPARATE confound, off by default. The first
 component added to an assembly is AUTO-FIXED; a distance mate on a fixed
 component conflicts with the fix (the part can't move to satisfy it), so
-SolidWorks flags that mate over-defined -- spurious "mates over-defined /
+SolidWorks flags that mate over-defined; spurious "mates over-defined /
 corrupted" errors unrelated to CopyWithMates2. This repro FLOATS the seed by
 default (UnfixComponent) to remove that noise; --fixed-seed keeps the auto-fix to
 demonstrate the artifact (seed reads fully-defined-because-pinned, its Distance
@@ -60,10 +60,10 @@ so the copy's distance also resolves on the other side, z -45 vs -50).
 NOT reproduced here (separate open question): the original symptom that started
 this investigation was a Transform2 put REVERTING after rebuild on a large
 multi-loop assembly. This minimal case shows the opposite (the put holds), so it
-does NOT capture that behavior -- if anything is still worth chasing, it is the
+does NOT capture that behavior, if anything is still worth chasing, it is the
 revert at scale, not this expected free-DOF placement.
 
-pywin32 only -- NO repo imports. SolidWorks must already be open; the script
+pywin32 only: NO repo imports. SolidWorks must already be open; the script
 creates its own throwaway documents, closes only those, and saves nothing except
 the tiny part in %TEMP%.
 
@@ -76,34 +76,34 @@ be seen (and screenshotted) in the viewport.
 
 Reproduce by hand in the SolidWorks UI
 --------------------------------------
-The script mirrors these exact steps -- do them by hand to see it live (menu
+The script mirrors these exact steps; do them by hand to see it live (menu
 paths are SW 2024-2026; they may vary slightly by version):
 
 1. New part. For a VISIBLE copy, sketch a circle (R 5 mm) on the Front plane and
-   extrude it ~10 mm into a small cylinder. (An empty part -- default planes only,
-   zero features -- reproduces it too, just nothing to look at.) Save it, e.g.
+   extrude it ~10 mm into a small cylinder. (An empty part, default planes only,
+   zero features, reproduces it too, just nothing to look at.) Save it, e.g.
    %TEMP%\cwm_min.SLDPRT.
 2. New assembly. Insert > Component, and drop that part in ONCE (position doesn't
    matter).
 3. FLOAT it: right-click the component in the tree > Float. The first component is
    FIXED by default, and a distance mate on a fixed part throws a spurious
-   "over-defined" error on that mate -- the confound this repro isolates. (Skip
+   "over-defined" error on that mate; the confound this repro isolates. (Skip
    this step to SEE that artifact: the distance mate goes red and the component
    reads fully-defined because it is pinned, not mate-constrained.)
 4. Add two mates to the ASSEMBLY's own reference planes, leaving the in-plane
    slide free:
      a. Coincident: part Top plane  <-> assembly Top plane.
      b. Distance:   part Front plane <-> assembly Front plane, value 20 mm.
-   The component is now UNDER-DEFINED -- a free slide along the plane
+   The component is now UNDER-DEFINED: a free slide along the plane
    intersection (it shows a "(-)" prefix in the tree).
 5. Copy with Mates: select the component, then Insert > Component > Copy with
    Mates. Step through each mate. For the DISTANCE mate you must RE-SELECT its
-   reference (the assembly Front plane -- the same plane the seed uses; picking it
+   reference (the assembly Front plane, the same plane the seed uses; picking it
    again is required, editing the value alone is not enough) and set the NEW value
    one step over, e.g. 45 mm. Keep the other mate's reference as-is. Place one
    copy, then close the PropertyManager.
 6. RESULT: the copy sits at the right DISTANCE but is ~8-9 mm off to the SIDE of
-   the seed along the free direction -- because that direction is unconstrained.
+   the seed along the free direction, because that direction is unconstrained.
    Switch to a Front view (look straight down the cylinder axis): seed and copy
    show as two offset circles instead of one concentric circle.
 7. NEGATIVE CONTROL: redo it but first add a third mate pinning the slide
@@ -117,7 +117,7 @@ LATE-BOUND PROBE: this script drives SolidWorks through its own
 wrapper, so its ``[out]`` params land in the ``VT_BYREF`` VARIANTs passed in
 rather than in the return tuple. That is the OPPOSITE of the build path, where
 ``_com._early_bound`` guarantees an early-bound object and the outs ride the
-return tuple. Both are correct for their binding -- mixing them is the trap that
+return tuple. Both are correct for their binding: mixing them is the trap that
 reads as "no data" instead of failing. See memory/sw-assembly-mate-diagnostics-api.md.
 """
 
@@ -162,7 +162,7 @@ def new_part(sw, path: str, visible: bool) -> str:
         part.ClearSelection2(True)
     # SaveAs3's return is NOT a success flag (0 on a successful write);
     # delete-then-check-exists is the real gate. A prior run's doc may still
-    # hold the file lock -- close it first (the title is the basename).
+    # hold the file lock: close it first (the title is the basename).
     if os.path.exists(path):
         sw.CloseDoc(os.path.splitext(os.path.basename(path))[0])
         sw.CloseDoc(os.path.basename(path))
@@ -214,7 +214,7 @@ def whats_wrong(ext) -> list[str]:
     warns = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_VARIANT, None)
     try:
         ext.GetWhatsWrong(feats, codes, warns)
-    except Exception as exc:  # noqa: BLE001 -- diagnostic, never fatal
+    except Exception as exc:  # noqa: BLE001  # diagnostic, never fatal
         return [f"<GetWhatsWrong n/a: {exc}>"]
     fs = feats.value or []
     cs = codes.value or []
@@ -261,7 +261,7 @@ def main() -> int:
         comp = flag(asm.AddComponent5(path, 0, "", False, "", 0.0, 0.0, -Z0),
                     "IsFixed", "GetConstrainedStatus", "Select2")
         # The first component is auto-fixed. Float it (default) so its distance
-        # mate does not conflict with the fix -- see the module docstring.
+        # mate does not conflict with the fix, see the module docstring.
         if not fixed_seed:
             comp.Select2(False, 0)
             asm.UnfixComponent()
@@ -299,7 +299,7 @@ def main() -> int:
             VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_I4, [0] * n),
         )
         # NOTE: `ok` is False here even in the --pin case that lands the copy
-        # perfectly on pose -- the bool return is NOT a reliable signal.
+        # perfectly on pose; the bool return is NOT a reliable signal.
         print(f"  CopyWithMates2 returned {ok}"
               " (unreliable -- False even on a successful --pin copy)")
         comps = {c.Name2: c for c in asm.GetComponents(True)}

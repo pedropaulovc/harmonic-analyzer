@@ -1,4 +1,4 @@
-r"""MHA-DT-35 butt-cup drawing prose -- its feature callouts and isometric label.
+r"""MHA-DT-35 butt-cup drawing prose: its feature callouts and isometric label.
 
 Split OUT of ``dt_crank_handle_butt_cup_spec`` (MHA-DT-35 machinist ENFORCE,
 #1375): the MHA-DT-08 handle and MHA-DT-32 pivot-screw specs import

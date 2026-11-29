@@ -1,10 +1,10 @@
-r"""McMaster 90760A009 -- zinc-plated steel small-pattern hex nut, #8-32.
+r"""McMaster 90760A009: zinc-plated steel small-pattern hex nut, #8-32.
 
 Used as pn-vn-pen-hanger-jam-nut (MHA-PN-VN-55), the thin nut jammed against the
 MHA-PN-VN-54 nut on the pen-hanger screw.  The catalogue facts are
 ``_mcmaster_90760a009``'s.  The model is the 92671A115 recipe at this size:
-one Top-plane profile -- the hexagon (flats normal to the sketch X) with the
-bore circle inside it -- extruded blind THICKNESS along +Y from the y = 0
+one Top-plane profile (the hexagon (flats normal to the sketch X) with the
+bore circle inside it) extruded blind THICKNESS along +Y from the y = 0
 face.  The thread is not modelled: the bore is the #8-32 basic major
 diameter.  The production build turns the body so the recipe's +Y is the
 part frame's +Z.
@@ -108,6 +108,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

@@ -2,7 +2,7 @@ r"""Reproduction script: magnifying-wheel bar (book ch. 21, pp. 50-51).
 
 The short bar carrying the magnifying-wheel axle and the pen-hanger
 strap. M6.8 ch30 8-view pass (user-confirmed): unlike the two full-width
-platen rails, this bar spans only ~HALF the frame width -- every plate
+platen rails, this bar spans only ~HALF the frame width; every plate
 shows it clamped at ONE column (the machine +x / west one) with a
 free end just past the pen hanger; there is no second clamp on the far
 column at this height.
@@ -13,7 +13,7 @@ read): the pen-hanger strap's top is flush with the top face, the rest of the
 section below the row; the depth is the support-bar stock's (the front faces of both bars share the machine z -138.9
 plane; the 9.5 depth puts the back face on the front clamp arc's face at
 -129.4, the same two-piece clamp seat as build_pd_support_bar.py). 234 long:
-the clamped end runs 29 past the west column line (the support-bar idiom --
+the clamped end runs 29 past the west column line (the support-bar idiom;
 the clamp-screw stack bar -> front arc -> back arc needs bar over BOTH ear
 holes), the free end just past the hanger. Placed IDENTITY in
 build_mg_magnifier_assembly at centre x +109 (machine = local + 109): span
@@ -27,7 +27,7 @@ Holes (all along local Z, the machine front-back axis):
   x 70.5 / 105.5 (the column line crosses the bar at local +88 =
   column +197 - centre +109; ears at +-17.5,
   _clamp_arc.EAR_HOLE_Z): heads on the bar's front face, threading into
-  the back arc -- exactly the support-bar stack.
+  the back arc; exactly the support-bar stack.
 * 1x #8 close-clearance pen-hanger screw hole at local (-112, 0)
   (machine (-3, 575.7) = local + 109), taking the screw from behind
   the bar. The centre is 5.0 from the fixed free end; the standard #8 close
@@ -283,7 +283,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the section, the bar length, and the
-    # screw holes (diameters + X stations). The mm suffix is load-bearing --
+    # screw holes (diameters + X stations). The mm suffix is load-bearing:
     # this is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 200 = 200 in). BarDepth drives the bar
     # extrude's depth, a named feature dimension the drawing prints.

@@ -141,7 +141,7 @@ MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
 # wire radius) at the lever-wire's tangency azimuth, in the wheel mid-plane. The
 # magnifier assembly holds it COINCIDENT to the lever-wire's Top plane, tying the
 # wheel's spin to the lever group's travel along the wire (the linearized
-# inextensible-wire constraint -- see sh_vn_music_wire_lever_geom's docstring). The azimuth
+# inextensible-wire constraint, see sh_vn_music_wire_lever_geom's docstring). The azimuth
 # is layout-derived, so it is imported from sh_vn_music_wire_lever_geom: a layout move
 # re-tangents the wire AND re-stamps this point in one rebuild.
 from sh_vn_music_wire_lever_geom import (  # noqa: E402
@@ -151,7 +151,7 @@ from sh_vn_music_wire_lever_geom import (  # noqa: E402
 
 # The wheel is placed at IDENTITY, so the yoke point's local offset IS the
 # machine offset from the wheel centre. (Pre-#151 this was authored x-NEGATED
-# to survive the chirality mirror's double flip -- the imported tangency
+# to survive the chirality mirror's double flip; the imported tangency
 # azimuth was itself in the mirrored frame, so the two negations cancelled to
 # the same +10.1225 the machine-handed layout gives directly.)
 YOKE_LOCAL_X = _YOKE_POINT[0] - _YOKE_WHEEL_X
@@ -639,7 +639,7 @@ _TIE1_PLANE = "Tie1Plane"
 def _tie1_counter_drill(adapter) -> list[tuple[str, str]]:
     """TIE 1's #50 counter-drill from the boss front (drum) face (owner ruling
     2026-11-20 on #2406: "A"), revolve-cut on _TIE1_PLANE: a half profile
-    beside TIE 1's axis -- the mouth on the front face, the #50's wall to
+    beside TIE 1's axis; the mouth on the front face, the #50's wall to
     its shoulder, the 118 deg point back to the axis.  The plane stands off
     the Top plane by "Tie1Y"; the mouth runs from the origin by "Tie1X" and
     by the front face's station ("HubFrontZ" - "SpigotLength"), so the
@@ -758,7 +758,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 100 = 100 in). SPOKE_COUNT is a pattern
     # instance count, not a sketch length, so it stays a Python constant.
@@ -1226,7 +1226,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     # TIE 2: the pen-wire tie hole, radial from the groove bottom to the rim
-    # bore at TIE2_CLOCK_DEG -- a half rectangle beside its radial axis,
+    # bore at TIE2_CLOCK_DEG; a half rectangle beside its radial axis,
     # revolve-cut. build_pd_latch_hook's pin-hole recipe, relation for
     # relation: both axis ends anchored by x/y distances, the profile's axis
     # edge coincident with the axis ENDS, the far side square/parallel to it.
@@ -1316,7 +1316,7 @@ def build(adapter) -> dict[str, str]:
     # promoted to a named REFERENCE POINT feature the assembly's coupling mate
     # selects. The carrier sketch is blanked (unabsorbed sketches render SHOWN
     # in every assembly instance); the point's coords are re-read and asserted
-    # after the final rebuild -- it is undimensioned, so drift must fail loud.
+    # after the final rebuild; it is undimensioned, so drift must fail loud.
     check("create_sketch yoke", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     model = adapter.currentModel
@@ -1384,7 +1384,7 @@ def build(adapter) -> dict[str, str]:
 def _yoke_sketch_points(adapter):
     """The ISketchPoint list of WireYokeSketch (exactly one expected).
 
-    COM members read via ``_read_member`` -- pywin32 late binding exposes
+    COM members read via ``_read_member``: pywin32 late binding exposes
     FirstFeature/Name/GetNextFeature as methods on some builds and properties
     on others (the fix_shown_sketches walk idiom)."""
     model = adapter.currentModel
@@ -1401,7 +1401,7 @@ def _yoke_sketch_points(adapter):
 
 def _make_yoke_ref_point(adapter) -> None:
     """Promote the yoke sketch point to a named reference-point FEATURE
-    (``WireYokePoint``) via raw COM -- the adapter's reference-point modes are
+    (``WireYokePoint``) via raw COM; the adapter's reference-point modes are
     edge/face-based only; ``InsertReferencePoint(swRefPointSketchPoint=7)``
     works from a selected sketch point (the adapter has no writer, same
     raw-COM precedent as the Part D custom properties)."""
@@ -1410,7 +1410,7 @@ def _make_yoke_ref_point(adapter) -> None:
     if len(pts) != 1:
         raise RuntimeError(f"WireYokeSketch: expected 1 point, found {len(pts)}")
     model.ClearSelection2(True)
-    # Select2(Append, Mark): the late-binding-safe select -- Select4's
+    # Select2(Append, Mark): the late-binding-safe select; Select4's
     # ISelectData arg raises "Type mismatch" under the adapter's forced late
     # binding (the _assembly batch-fix comment documents the same trap).
     if not pts[0].Select2(False, 0):
@@ -1431,7 +1431,7 @@ def _make_yoke_ref_point(adapter) -> None:
 
 def _assert_yoke_point(adapter) -> None:
     """Fail loud if the (undimensioned, hidden) yoke sketch point drifted from
-    its authored coords across the rebuilds -- the coupling mate's geometry
+    its authored coords across the rebuilds; the coupling mate's geometry
     must stay exact."""
     pts = _yoke_sketch_points(adapter)
     x_mm = float(_read_member(pts[0], "X")) * 1000.0

@@ -3,14 +3,14 @@
 Backs the get-only claim in ``_part_properties.apply_block_tolerances``: on this seat
 (3DEXPERIENCE R2026x) the tolerance METHOD (637) and the linear Tolerance 1/2
 VALUES (123/124, meters) set fine, while the decimals prefs (405/406) and the
-angular value (126, radians) reject every write — ``SetUserPreference*``
+angular value (126, radians) reject every write (``SetUserPreference*``
 returns False under both int encodings, options 0-3, before/after
-ForceRebuild3, and on a saved document — despite the API help
+ForceRebuild3, and on a saved document) despite the API help
 (help.solidworks.com .../swconst/DP_DimXpert.htm) documenting them settable.
 If a future SolidWorks version fixes them, this probe shows it and the
 template-carried defaults in apply_block_tolerances can move into code.
 
-Creates ONE scratch part and closes only it — safe next to open documents.
+Creates ONE scratch part and closes only it: safe next to open documents.
 
     uv run python cad/scripts/diagnostics/probe_block_tolerance.py
 """

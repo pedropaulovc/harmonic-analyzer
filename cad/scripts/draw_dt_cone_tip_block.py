@@ -356,7 +356,7 @@ DIMENSION_CALLOUTS = {
     # The matched axis height (AXIS_MATCH_NOTE).
     "AxisHeight": AXIS_HEIGHT_CALLOUT,
     # Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
-    # #2248): the locating dowel's drilled hole -- its drill and depth, its
+    # #2248): the locating dowel's drilled hole; its drill and depth, its
     # web, and the flag to the bonded-fit note.
     "DowelHoleDia": DOWEL_HOLE_CALLOUT,
 }
@@ -477,7 +477,7 @@ RIGHT_KEEP = {
 }
 LEFT_KEEP: dict[str, tuple[float, float]] = {}
 # The bottom view: the hold-down tap's two stations, each from the face the
-# model locates it from -- across from the -X face (the PassageCenter datum)
+# model locates it from, across from the -X face (the PassageCenter datum)
 # above the view, along the axis from the north face (the view's upper edge)
 # left of it.  Both witnesses leave the tap's centre.
 _BOTTOM_LEFT = BOTTOM_CENTER[0] - BLOCK_X * _S / 2.0
@@ -801,7 +801,7 @@ _VALUE_EXTENTS = {
 # the width's value and row (round-1 farm review, dt-fab-4) stand under the
 # hold-down tap's callout, leaving 15 mm between them, too little for the
 # callout's block.  So the block stands right of the tap's callout, a text
-# clearance past it, and its leader -- from the underline's left end --
+# clearance past it, and its leader (from the underline's left end)
 # runs midway between the width's row and the tap callout's shoulder, under
 # the view's +X face, to the rim right of the station's dowel witness: it
 # crosses no text and no dimension line.  Placed once the texts it clears
@@ -2557,7 +2557,7 @@ def build(adapter: Any) -> dict[str, str]:
         if add_note(adapter, text, x, y) is None:
             raise RuntimeError(f"failed to add the {text.lower()!r} note")
     # C1 verdict (2026-09-23): the native projected-view arrow is not
-    # switchable through the documented API -- IProjectionArrow.Visible is
+    # switchable through the documented API; IProjectionArrow.Visible is
     # get-only and no document preference or IView member sets it; only the
     # PropertyManager "Arrow" box does.  Untested: an IProjectionArrow.SetLabel
     # side effect, a PropertyManager RunCommand route.  So the removed view

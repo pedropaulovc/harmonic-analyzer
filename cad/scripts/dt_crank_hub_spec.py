@@ -32,8 +32,8 @@ if HUB_SEAT_LENGTH != ARM_THICKNESS:
     raise AssertionError("through hub cannot finish flush with both arm faces")
 if AXIAL_PIN_RADIUS_FROM_AXIS != HUB_SEAT_DIA / 2.0:
     raise AssertionError("MHA-DT-VN-59 axis is not on the arm/hub seam")
-# The printed chain -- seat from the front face, the overall to the rear
-# face, the relief back from it -- leaves the barrel between the arm shoulder
+# The printed chain (seat from the front face, the overall to the rear
+# face, the relief back from it) leaves the barrel between the arm shoulder
 # and the relief shoulder unprinted (its length is the remainder).
 if abs(HUB_SEAT_LENGTH + HUB_BARREL_LENGTH - RELIEF_STATION) > 1e-9:
     raise AssertionError("barrel does not end at the relief shoulder")

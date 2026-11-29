@@ -128,9 +128,9 @@ SURFACE_FINISHES = (
 )
 
 # --- Column sockets: the frame interface this casting owns -----------------
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the four sockets LOCATE the frame on the base --
-# each column tube is matched to its own bore for a close hand-slip fit, and
-# the deck's Ra 125 uin stops at the deck plane -- so every bore is a seat that
+# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the four sockets LOCATE the frame on the base
+# (each column tube is matched to its own bore for a close hand-slip fit, and
+# the deck's Ra 125 uin stops at the deck plane), so every bore is a seat that
 # MUST be cut on a casting the title block otherwise leaves as CAST/MACHINED.
 # These controls belong to the part SPEC rather than to the build recipe: a
 # sheet may only take a surface-finish control from a ``*_spec`` module, so a
@@ -378,7 +378,7 @@ HOLE_TABLE_PRECISION = 3
 # REFERENCE dimensions: read-only sums/differences of model-owned heights,
 # parenthesised, with no tolerance or model dimension of their own.
 # Their places are therefore
-# not a tolerance statement -- but they are still specification, so the PART
+# not a tolerance statement, but they are still specification, so the PART
 # owns the digit and the sheet passes it through instead of writing a literal.
 DRAWING_REFERENCE_PRECISION = 2
 

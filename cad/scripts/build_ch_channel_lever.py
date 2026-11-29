@@ -122,7 +122,7 @@ from ch_channel_lever_spec import (
 PART_NAME = "ch-channel-lever"
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
-# Every nominal above comes from ch_channel_lever_spec -- the ONE source the
+# Every nominal above comes from ch_channel_lever_spec: the ONE source the
 # drawing reads too (DIMENSIONS.md ch17; the reach is set by the plumb spring
 # axis, see the spec's comment).  Standard native drill holes for the
 # amplitude-bar pin and spring eye are part-owned by the spec as well.
@@ -256,7 +256,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the lever's design constants. A GUI
-    # fine-tune edits THESE globals -- never an auto "D1@Sketch1". The mm suffix
+    # fine-tune edits THESE globals, never an auto "D1@Sketch1". The mm suffix
     # is load-bearing: this is an INCH document and the equation manager reads
     # BARE numbers in document units (an unsuffixed 175.05 = 175.05 in, blowing
     # the part up 25.4x). The tip centre is driven by "LeverSpringX" itself, so
@@ -501,9 +501,9 @@ def build(adapter) -> dict[str, str]:
         drive_jobs=drive_jobs,
     )
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move -- the re-check below is the proof.
+    # built, so the geometry must not move; the re-check below is the proof.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

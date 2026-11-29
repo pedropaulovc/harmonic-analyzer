@@ -1,4 +1,4 @@
-r"""Wheel-bar dimensional contract -- the single source of truth shared by the
+r"""Wheel-bar dimensional contract: the single source of truth shared by the
 part build (``build_mg_wheel_bar.py``) and its manufacturing drawing
 (``draw_mg_wheel_bar.py``).
 

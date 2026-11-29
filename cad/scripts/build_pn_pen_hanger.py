@@ -14,7 +14,7 @@ hole near the strap top passes the hanger screw coming through the bar FROM
 BEHIND (the magnifying wheel's rim passes in front of the strap, so no
 front-side head fits) into a hex nut and jam nut on the strap front.
 
-Layout: origin at the strap's top-right BACK corner -- on the bar's front
+Layout: origin at the strap's top-right BACK corner; on the bar's front
 face, level with the bar top, on the rod line's x (machine ``HANGER_POS``;
 all of the geometry lives in ``pn_pen_hanger_spec``).  The part is authored
 MACHINE-handed and placed IDENTITY, so local axes are machine axes: the strap

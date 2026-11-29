@@ -81,7 +81,7 @@ if DRAWING_PRECISION.keys() != DRAWING_DIMENSIONS.keys() or any(
     raise AssertionError("every marked nameplate dimension needs authored places")
 
 # Section A-A's one depth below the decorated face: the etched field. Owner
-# ruling 2026-11-20 (Pedro), #2313: "A" -- etch the field ~.010 (.008-.012),
+# ruling 2026-11-20 (Pedro), #2313: "A"; etch the field ~.010 (.008-.012),
 # letters and border proud and polished. One time-set depth printed as its
 # limits replaces the former .016 sunk field and .028 engraving floor. The
 # floor it leaves, the thinnest printed plate less the deepest etch, is under

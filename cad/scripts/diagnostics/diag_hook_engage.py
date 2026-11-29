@@ -4,7 +4,7 @@ Inserts ch-channel.SLDASM + sm-summing.SLDASM at identity (so the plate, springs
 hooks share the world frame), hides everything except the summing-lever plate,
 the channel springs and the spring-hooks, and renders tight views. The RIGHT
 view (looking along world X) shows each spring bottom eye as a ring and the hook
-arm (which runs along X) as a short stub at the ring centre -- if the stub is
+arm (which runs along X) as a short stub at the ring centre, if the stub is
 inside the ring, they thread; if offset, they don't.
 
 Run (SolidWorks already open)::

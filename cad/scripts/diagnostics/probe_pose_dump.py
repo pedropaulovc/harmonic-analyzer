@@ -56,7 +56,7 @@ def dump(out_dir: Path) -> None:
     from solidworks_mcp.adapters.pywin32_adapter import PyWin32Adapter
 
     # COM-touching entry point: one span per assembly (open + component walk),
-    # NOT per component -- the per-item floods drown the trace (AGENTS.md).
+    # NOT per component; the per-item floods drown the trace (AGENTS.md).
     with _telemetry.span("pose.dump", out_dir=str(out_dir), fleet=len(ASSEMBLIES)):
         adapter = PyWin32Adapter({})
         adapter.connect()

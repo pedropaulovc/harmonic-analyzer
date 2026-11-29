@@ -3,7 +3,7 @@ manufacturing drawing.
 
 PURE DATA, no SolidWorks/COM imports.  An eccentric steel collar set-screwed to the
 lift rod: the bore is offset ECC from the collar OD axis, so the two are NOT
-concentric -- the drawing MUST dimension that offset (the cam-note precedent).
+concentric; the drawing MUST dimension that offset (the cam-note precedent).
 The nominals drive the part's named equation globals AND the drawing's
 coordinate math; the marked-dimension map keeps the part marks and drawing keeps
 in lockstep (``test_dt_pinion_cam_drawing.py``).
@@ -86,7 +86,7 @@ FOLLOWER_PIN_NUMBER = "MHA-DT-25"
 
 # #290: the OD, eccentricity, length and station keep their millimetre
 # nominals (the drive train's park/engage/rig geometry) and print rounded in
-# inches -- .575, .079, .35, .16 -- so every wall below is judged at the
+# inches (.575, .079, .35, .16), so every wall below is judged at the
 # PRINTED limits.  The OD and eccentricity print at three places (the title
 # block's +/-.005); the length and station feed the end-face walls and the
 # rig stack, so they print at .XX, never .X.
@@ -186,7 +186,7 @@ if SET_SCREW_FULL_THREAD_MARGIN_MM < 0.0:
 
 # A screw seated against the near bore tangent is the shallowest seated case;
 # any travel across the rod/bore clearance only sinks it further. Its outer
-# rim must clear the curved OD, not merely the axial centre's tangent plane.
+# rim must clear the curved OD instead of only the axial centre's tangent plane.
 _OD_RADIUS_MIN_MM = (CAM_OD + _OD_LOWER) / 2.0
 _SCREW_RIM_SAG_MM = _OD_RADIUS_MIN_MM - math.sqrt(
     _OD_RADIUS_MIN_MM**2 - (SET_SCREW_MAJOR_MAX_MM / 2.0) ** 2

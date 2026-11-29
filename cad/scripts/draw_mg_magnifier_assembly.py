@@ -2901,7 +2901,7 @@ def _place_assembled_sheet(
     _mark_right_side_view(adapter, placed[stack.DRAWING_LEFT_VIEW], source_step)
     captions = []
     # Only sheet 1 has model views at this point. Include the two existing
-    # axle crops and their native labels, not only the three principal views.
+    # axle crops and their native labels along with the three principal views.
     neighbours = tuple(
         _early_bound(view, "IView")
         for sheet_views in _early_bound(adapter.currentModel, "IDrawingDoc").GetViews()

@@ -244,7 +244,7 @@ DETAIL_B = CroppedView(
     letter="B",
 )
 # DETAIL B's right side, on its row at its scale: the reamed pin hole,
-# located from the back end of the bar's top edge, and that edge's length --
+# located from the back end of the bar's top edge, and that edge's length;
 # the square stock. Machinist round 1 (#1293): the hole was a note. A view of
 # a detail is not a projected principal view, so it is VIEW C, named by a
 # viewing arrow on DETAIL B (rule 9; fan-out screen 2026-11-07 named the

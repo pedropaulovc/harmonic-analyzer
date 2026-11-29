@@ -1,4 +1,4 @@
-r"""McMaster 91410A540 -- square-head cup-point set screw, 1/4"-20 x 3/4".
+r"""McMaster 91410A540: square-head cup-point set screw, 1/4"-20 x 3/4".
 
 MHA-FR-VN-52, the gooseneck set screw in the top frame's hub boss since the
 2026-10-12 Q5 ruling. McMaster's family row (read live 2026-10-12) lists
@@ -12,7 +12,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_91410A540.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations

@@ -4,12 +4,12 @@ cap screws.
 Each size's catalogue facts live in its pure ``_mcmaster_91251a*.py`` module
 as a ``SocketHeadScrew``.  No size of this family has a vendor model
 downloaded or committed, so none has a replica gate: each standalone run is
-catalog-only (``build_socket_head_catalog``) -- it builds the recipe, checks
+catalog-only (``build_socket_head_catalog``); it builds the recipe, checks
 the solid is sane and saves it under cad/out/reference for inspection.
 
 Geometry: the 91255A148 socket-screw laws (once replica-gated against its
 vendor model by ``diag_build_91255A148.py``, deleted in #2896; the laws are
-frozen and catalogue-only, owner ruling 2026-11-20, #2926) with a cylindrical head -- revolved
+frozen and catalogue-only, owner ruling 2026-11-20, #2926) with a cylindrical head; revolved
 head and chamfered shank at the major, a flat-floored hex socket cut blind
 down from the head top, the body split at the thread top so the thread sweep
 scopes to the threaded body, a tip-seeded right-hand helix (threaded length +

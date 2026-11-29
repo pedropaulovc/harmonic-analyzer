@@ -4,7 +4,7 @@ Draws the IDENTICAL hex-bolt head polygon many times in fresh part docs within
 one session and extrudes + measures the head volume each time. Independent
 variable: ``SketchManager.AddToDB`` (False = inference engine ON, the legacy
 add_line_chain path; True = inference suppressed, the fix). Same inputs every
-iteration -- the only question is whether the OUTPUT (head volume) varies.
+iteration: the only question is whether the OUTPUT (head volume) varies.
 
 Analytic head volume = sqrt(3)/2 * AF^2 * H = 768.2 mm^3. The full-build failure
 was 512.2 mm^3 (exactly 2/3 -> two hex vertices collapsed). If the inference

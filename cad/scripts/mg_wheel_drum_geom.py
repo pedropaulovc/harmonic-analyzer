@@ -1,4 +1,4 @@
-r"""Wheel drum (MHA-MG-10) nominal geometry -- the drawing-FREE constant block.
+r"""Wheel drum (MHA-MG-10) nominal geometry: the drawing-FREE constant block.
 
 The brass drum is the book's "inner hub" of the 5:1 wheel-and-axle: a plain
 ring bonded on the magnifying wheel's spigot up to the boss, its front face

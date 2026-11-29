@@ -6,7 +6,7 @@ shaft. Turning it by the engage lever (build_dt_pinion_lever.py, clamped
 on its front end) spins the two eccentric cam collars pinned to it
 (build_dt_pinion_cam.py, PR8); their rising ODs lift the straps' follower
 pins resting on them from above and swing the drum east into mesh
-(page001_img01). PR5's integral radial cam pins are RETIRED -- the
+(page001_img01). PR5's integral radial cam pins are RETIRED: the
 photo shows plain rod + separate set-pinned collars, and the collar
 mechanism replaced the crossed-pin lift.
 
@@ -14,7 +14,7 @@ Layout: rod axis Z, z 0..ROD_LEN, one revolved half-profile crowned at its
 back end. U36: the MHA-DT-30 pin hole crosses it along local X, 4.0 in from
 the flat front end (the lever hub's mid-engagement), match-drilled at assembly.
 Two set-screw flats, one under each MHA-DT-23 cam's #2-56 screw, share one
-plane through the axis whose outward normal is FLAT_NORMAL_LOCAL --
+plane through the axis whose outward normal is FLAT_NORMAL_LOCAL;
 rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample, PR
 #2248); a named view looks square at them for the drawing.
 
@@ -255,7 +255,7 @@ def _as_construction(adapter: Any, entity_id: str) -> None:
 def _flats(adapter: Any, rod_axis: str) -> list[tuple[str, str]]:
     """The two set-screw flats: one mid-plane cut from two rectangles on
     FLAT_PLANE, each from the flat (FLAT_HEIGHT along the normal) out past the
-    O.D. -- build_ch_fulcrum_shaft's ``_flats`` on a plane turned
+    O.D. build_ch_fulcrum_shaft's ``_flats`` on a plane turned
     ROD_PHASE_DEG about the rod axis from the Right Plane, so it holds the
     cams' screw axis (dt_pinion_lift_rod_spec.FLAT_NORMAL_LOCAL).
 
@@ -495,8 +495,8 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the rod diameter, body length and
-    # crown sagitta -- RodDia/RodLen drive the marked drawing dims, CapSag the
-    # crown and the overall. The mm suffix is load-bearing -- this is an INCH
+    # crown sagitta; RodDia/RodLen drive the marked drawing dims, CapSag the
+    # crown and the overall. The mm suffix is load-bearing: this is an INCH
     # document and the equation manager reads BARE numbers in document units
     # (an unsuffixed 6.35 = 6.35 in).
     set_global(adapter, "RodDia", f"{ROD_DIA}mm")
@@ -514,7 +514,7 @@ def build(adapter) -> dict[str, str]:
     # lathe (drawing-guidelines.md rule 11 (turned parts read like the lathe);
     # machinist review r1 of the ENFORCE gate, #1013): the diameter, the body
     # length, the crown's SR and the overall all import into the side view.
-    # It is sketched on the Right Plane (sketch u = -z, v along y) -- the
+    # It is sketched on the Right Plane (sketch u = -z, v along y); the
     # plane the side view looks at: the flat front end face on the origin, the
     # OD to the crown rim at the body length, the rim -> apex crown arc (the
     # minor CCW lobe: rim at ~139 deg, apex at 180 deg about its on-axis
@@ -591,8 +591,8 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "rod with crown", expected, 0.03 * V_CAP)
 
     # U36 pin hole: a diametral cross-hole along X at the lever's
-    # mid-engagement, sketched on the Right Plane (normal X; sketch u = -z) --
-    # the plane the side view looks at, with the crown -- and cut mid-plane
+    # mid-engagement, sketched on the Right Plane (normal X; sketch u = -z)
+    # (the plane the side view looks at, with the crown), and cut mid-plane
     # twice the rod diameter deep.  (ThroughAll + both_directions cut only ONE
     # side on the farm, r7: the adapter falls back to single-sided ThroughAll
     # when the install has no swEndCondThroughAllBoth.)  The origin sits on

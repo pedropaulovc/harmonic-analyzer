@@ -78,7 +78,7 @@ UNIT = drawing_unit("parts/ch-rocker-strap", _config.parts("ch-rocker-strap"))
 # The hub hole: the finished hub O.D.'s nominal, reamed (ch_rocker_hub_fit).
 HOLE_DIA = HUB_DIA
 
-# The bottom edge's depth under the hole, on the mirror axis -- the
+# The bottom edge's depth under the hole, on the mirror axis; the
 # finished part's lower profile (draw_ch_rocker_arm: the arc-system zone,
 # equal-bilateral about the mid-zone nominal) said as a +/- from the hole the
 # hub fills, as the top edge's height is: the arcs' radial width is held from

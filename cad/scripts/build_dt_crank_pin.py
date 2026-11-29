@@ -95,7 +95,7 @@ def build(adapter) -> dict[str, str]:
     # 8-DOF profile: the centerline merged into the (0, 0) /
     # (PIN_LENGTH, 0) chain ends, so horizontal + a length dim on it keep
     # the small end on the axis; the taper line rides its pinned
-    # neighbours (no h/v on it -- that is the whole point of the frustum).
+    # neighbours (no h/v on it, that is the whole point of the frustum).
     check(
         "anchor big end",
         adapter.add_sketch_constraint(f"{big_end}.start", "origin", "coincident"),
@@ -105,7 +105,7 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_constraint(centerline, None, "horizontal"),
     )
     # Record each manual dim into SketchDims as it is added (creation order):
-    # length, then big-end radius, then small-end radius -- three display dims.
+    # length, then big-end radius, then small-end radius; three display dims.
     check(
         "pin length",
         adapter.add_sketch_dimension(centerline, None, "linear", PIN_LENGTH),

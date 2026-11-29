@@ -147,7 +147,7 @@ HOLE_LATERAL_XY = (TOP_CENTER[0] - FOOT_WIDTH / 4.0 * _S, _top_y(FOOT_NEAR_Z) + 
 # The elevation carries the height chain off the foot seat plus the fitted
 # bore; the plan carries the foot rectangle, the strap band and the hold-down
 # hole. Nested left lanes work outward from the shorter span (journal axis,
-# then overall reference) off the one datum a machinist actually clamps to --
+# then overall reference) off the one datum a machinist actually clamps to,
 # the seat; the foot height sits east of the elevation, off the same seat.
 FRONT_KEEP = {
     # Right of the elevation: the model dimension's upper witness leaves the
@@ -171,9 +171,9 @@ FRONT_KEEP = {
 }
 TOP_KEEP = {
     # ABOVE the plan, outside the hole lateral lane. Below it (0.183) the
-    # apex tap callout's leader -- which can only leave the plan downward,
+    # apex tap callout's leader (which can only leave the plan downward,
     # because the hold-down, set-screw, strap and depth lines all span the tap's
-    # station -- crossed this dimension line (2026-10-18 ENFORCE r1, rule 14
+    # station) crossed this dimension line (2026-10-18 ENFORCE r1, rule 14
     # (keep text off the part)). Up here its witnesses run the plan's full
     # height along the side edges; the hold-down callout's leader crosses the
     # west one, which rule 14 calls conventional.
@@ -182,7 +182,7 @@ TOP_KEEP = {
     # nested inside it. On the left (0.067) its far-face witness was the
     # line the apex tap callout's leader had to cross.
     "Depth": (TOP_CENTER[0] + 0.065, TOP_CENTER[1]),
-    # Both plan depths work off the foot's far face -- the one face the strap
+    # Both plan depths work off the foot's far face: the one face the strap
     # is flush with, so a shop can set the whole Z chain from a single edge.
     "HoldDownLocation": (
         TOP_CENTER[0] - 0.036,
@@ -296,7 +296,7 @@ SET_SCREW_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _CROWN_APEX_Y + 0.0114)
 _HOLD_DOWN_RIM = SCREW_HOLE_DIA / 2.0 * _S * sqrt(0.5)
 HOLD_DOWN_EDGE_XY = (TOP_CENTER[0] - _HOLD_DOWN_RIM, _top_y(SCREW_Z) + _HOLD_DOWN_RIM)
 HOLD_DOWN_CALLOUT_XY = (TOP_CENTER[0] - 0.055, _top_y(FOOT_NEAR_Z) - 0.004)
-# The plan's two holes -- the Ø.180 hold-down and the apex 4-40 tap -- both
+# The plan's two holes (the Ø.180 hold-down and the apex 4-40 tap) both
 # sit on the foot's mid-width, and the .47 lateral runs to the hold-down's
 # centre alone. Their own centre marks stop short of each other, so nothing
 # tied the tap to that .47 (v49 ENFORCE r2, 2 of 2 runs, rule 26: holes in
@@ -322,8 +322,8 @@ PLAN_HOLE_CENTRELINE_MM = (
 # features-travelers.md): what this sheet prints, beside the constants of the
 # code that prints it, in the part frame (build_dt_arbor_pedestal: origin on
 # the foot seat, X centred on the foot's .94 width, +Y up the strap to the
-# crown, Z along the arbor; the strap inner face -- the foot's far face, flush
-# with it -- at Z = STRAP_INNER_Z and the hold-down ledge running -Z to
+# crown, Z along the arbor; the strap inner face, the foot's far face, flush
+# with it, at Z = STRAP_INNER_Z and the hold-down ledge running -Z to
 # FOOT_NEAR_Z). The arbor bore and the crown run along Z at BORE_HEIGHT; the
 # hold-down hole and the apex tap run along Y on the X = 0 centreline. A band
 # is the title block's row for the places the sheet prints
@@ -757,7 +757,7 @@ def _set_reference_precision(display: Any, label: str) -> None:
     places = DRAWING_REFERENCE_PRECISION[label]
     display = _early_bound(display, "IDisplayDimension")
     # -1: swDimensionPrecisionSettings_e do-not-change for the dual and both
-    # tolerance places -- the part owns those too. The subscript is written
+    # tolerance places; the part owns those too. The subscript is written
     # out again because _drawing_contract only accepts a spec lookup here.
     display.SetPrecision3(DRAWING_REFERENCE_PRECISION[label], -1, -1, -1)
     applied = int(display.GetPrimaryPrecision2())
@@ -846,7 +846,7 @@ def _show_crown_radius(adapter: Any, annotations: list[Any]) -> None:
         # the .20 foot top up to tangency with this radius, whose centre is
         # the bore's (the shared centre mark says so). The words say the
         # flanks are tangent; the reference flank angle (_add_flank_angle)
-        # prints their lean. Words only -- every digit on this sheet is a
+        # prints their lean. Words only: every digit on this sheet is a
         # dimension.
         display.SetText(4, CROWN_CALLOUT)
         # The leader runs from the text toward the crown centre; with the
@@ -1292,7 +1292,7 @@ def build(adapter: Any) -> dict[str, str]:
         set_hidden_lines_removed(adapter, view)
     # The part authored every imported dimension's decimal places; prove the
     # import kept them instead of falling back to the sheet's two-place
-    # default (drawing-simplicity-policy.md `How the repository implements the guidelines` -- the sheet may not rewrite them).
+    # default (drawing-simplicity-policy.md `How the repository implements the guidelines`; the sheet may not rewrite them).
     assert_imported_precision(adapter, imported_annotations, DRAWING_PRECISION_BY_NAME)
     return finalize_drawing(
         adapter,

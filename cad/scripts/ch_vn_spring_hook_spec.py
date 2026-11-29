@@ -4,11 +4,11 @@ The anchor threads down through the summing lever's coefficient plate and
 stays there bare: nothing torques it, so no jam nut (owner, #2326).
 
 Two facts set the finished length.  The anchor's Ø3.175 unthreaded neck
-cannot enter a #6-32 tap, so the neck shoulders on the plate's TOP face --
+cannot enter a #6-32 tap, so the neck shoulders on the plate's TOP face;
 the hard down-stop, where the installed thread starts.  Per-channel
 calibration then backs the anchor out up to ``ADJUSTMENT_TURNS`` counted
-turns (``ADJUSTMENT_TRAVEL_MM``) to trim the spring preload -- one turn
-changes the load by the spring rate times the thread pitch -- which lifts
+turns (``ADJUSTMENT_TRAVEL_MM``) to trim the spring preload (one turn
+changes the load by the spring rate times the thread pitch) which lifts
 the cut end. So the shank's full-form thread must still span the whole plate
 at the worst case: the shortest in-band anchor through the thickest in-band
 plate, its deburr at the adverse corner of its band, backed out the whole
@@ -45,7 +45,7 @@ _PITCH = ANCHOR_9489T111.thread_pitch_mm
 THREAD_ENGAGEMENT_MM = sm_summing_lever_spec.COEFFICIENT_T
 # The lever's 7.00 prints .28 under the title block's .XX band, and the
 # printed nominal is authoritative (rule 3), so the plate underside moves over
-# the limits .28 admits -- the lever's COEFFICIENT_T_DEVIATIONS (code review
+# the limits .28 admits; the lever's COEFFICIENT_T_DEVIATIONS (code review
 # C10). The trim is sized at the thickest plate; the cut end hangs deepest
 # under the thinnest.
 _SEAT_T_LOWER, _SEAT_T_UPPER = sm_summing_lever_spec.COEFFICIENT_T_DEVIATIONS

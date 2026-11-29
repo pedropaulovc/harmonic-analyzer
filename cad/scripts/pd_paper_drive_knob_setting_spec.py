@@ -112,7 +112,7 @@ if K_FROM_S_ALONG_MM <= 0.0 or K_FROM_S_ACROSS_MM <= 0.0:
 # Owner ruling 2026-11-24, audit part 2 question C1: "Yes, the trial may move
 # the plate within those limits." (.001 away from S for a tight spot, .001
 # toward S if the shake reads over .008; never above +.002 nor below -.001 of
-# DETAIL K). "Within those limits" holds for N itself, not only for the
+# DETAIL K). "Within those limits" holds for N itself as well as for the
 # table's aim: every setting the step reaches is indicated TRUE again, and
 # that indication's radial error is charged against the limits (Codjiflo r2
 # on #3539: aimed at the old .001 away move, N could stand at about +.0027).

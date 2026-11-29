@@ -1,4 +1,4 @@
-r"""McMaster 91794A055 -- 18-8 stainless slotted fillister screw, #0-80 x 1/4
+r"""McMaster 91794A055; 18-8 stainless slotted fillister screw, #0-80 x 1/4
 (MHA-SH-VN-59: the transgear disc screws and the feed-rack screws).
 
 Every number is imported from ``pd_transgear_disc_screw_spec`` (catalogue and
@@ -24,7 +24,7 @@ the vendor tree is reproduced feature for feature.
 6.  Cut-Sweep1: the 60 deg V truncated to a P/8 root flat at major - 0.75 H,
     its 7P/8 top ON the major, placed past the tip in air; unscoped on the
     one body.  Its last turn runs above the under-head face, inside the
-    head, as a closed void -- the vendor model carries that void (faces 20
+    head, as a closed void; the vendor model carries that void (faces 20
     to 25 of the harvest), so the replica does too.
 7.  Boss-Extrude1: the runout, a Ø(major + 0.1016) cylinder from the neck's
     step up to the under-head face, drafted 60 deg from the axis toward the

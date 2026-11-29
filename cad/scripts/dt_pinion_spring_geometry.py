@@ -11,7 +11,7 @@ strap, bearing on the east flank about 5 below the arbor (img04).
 
 Part-local frame: +x is machine EAST (the assembly places the part with a
 Ry(180)), +y is up, y 0 is the base top.  The sketch path is the INSIDE
-surface of the formed strip -- the foot's top face and the blade's east face --
+surface of the formed strip (the foot's top face and the blade's east face),
 and the wall lies outside it: under the foot, west of the blade.  The blade's
 west face is the contact face.
 """
@@ -68,7 +68,7 @@ PARKED_AIR = 0.15
 
 # Screw-down pad: #4 clearance, its end and side webs >= the .080 target at the
 # printed .XX worst case (test_dt_pinion_spring_drawing).  O5 (Main,
-# 2026-09-24, option c): the screw stands 20.0 east of the pivot axis -- 12.5
+# 2026-09-24, option c): the screw stands 20.0 east of the pivot axis; 12.5
 # east of the flank.  FOOT_FLAT is the straight between the pad and the bend:
 # ruling 4 sets it to zero (the bend starts at the pad's edge). With the raised
 # pivot the blade remains inside O5's unchanged 9-13 degree flank-angle band.
@@ -102,7 +102,7 @@ PAD_Z = (PAD_WIDTH - WIDTH) / 2.0
 # modelled in its installed, parked shape (O2); the maker forms the FREE shape,
 # the blade turned PRESET_DEG further toward the strap about the bend centre,
 # so the free crest stands PRESET into the parked flank.
-# E: 200 GPa (29.0e3 ksi), the aged-condition modulus -- Cleveland-Cliffs 17-7
+# E: 200 GPa (29.0e3 ksi), the aged-condition modulus; Cleveland-Cliffs 17-7
 # PH bulletin (07/2024) Table 7 lists it for TH 1050 / RH 950 and the Armco
 # 17-7 PH bulletin (10/2022) gives 200 GPa static for CH 900; neither lists
 # Condition C, so the aged value stands in.
@@ -114,7 +114,7 @@ FORMED_BAND_MM = 0.508  # +/-.020
 # The pad's hole location prints .XX (sheet dimensions on the blank's edges).
 HOLE_PLACES = 2
 # The print baselines the bend, the free kink and the wing from the hole's
-# axis -- the screw, which fixes the foot -- so the .XX location of the hole
+# axis (the screw, which fixes the foot), so the .XX location of the hole
 # itself (from the free end) moves none of them.
 FOOT_FROM_HOLE = FOOT_LEN - HOLE_FROM_END  # the hole axis to the bend tangent
 _WING_CLEAR_OF_BEND = (
@@ -136,7 +136,7 @@ def pad_hole_webs() -> dict[str, float]:
     """The hole's webs at the printed worst case: to the pad's sides and free
     end, and to the wing's inside corner at the relief's limits (sharp, or the
     MAX round) with the wing short of the hole's axis and the hole nearest the
-    strip's forward edge -- the strip narrow, the pad wide and the hole short
+    strip's forward edge; the strip narrow, the pad wide and the hole short
     of its lower (forward) edge, all measured from the aft edge."""
     xx = printed_band_mm(HOLE_PLACES, unit=UNIT)
     pad_band = printed_band_mm(PAD_WIDTH_PLACES, unit=UNIT)
@@ -277,7 +277,7 @@ FREE_FLAT_TIP = _free(FLAT_TIP)
 # places the dimension's text down the bisector of the acute wedge below
 # that crossing (KINK_ANGLE_BISECTOR, where those leaves read 155); the
 # print shows the arc in the included wedge on the convex side, west of the
-# crest -- the blade's line carried up, the flat's carried down -- about
+# crest (the blade's line carried up, the flat's carried down) about
 # KINK_INCLUDED_BISECTOR, the crest's mid-normal.  Shape-invariant, so the
 # free form's is the installed one turned PRESET_DEG about the bend centre.
 KINK_INCLUDED_DEG = 180.0 - KINK_DEG

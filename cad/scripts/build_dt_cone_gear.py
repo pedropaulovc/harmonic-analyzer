@@ -152,7 +152,7 @@ from involute_gear import (
 PART_NAME = "dt-cone-gear"
 MATERIAL = "Brass"  # ch. 13 text: polished brass gear stock; cone set matches
 # The three smallest family gears read "more yellow ... a harder metal" (ch.12
-# p.21) -- a high-zinc yellow metal (Muntz/manganese bronze). That muntz_yellow
+# p.21); a high-zinc yellow metal (Muntz/manganese bronze). That muntz_yellow
 # tint is applied at the ASSEMBLY-COMPONENT level on the tip-gear instances
 # (see build_dt_drive_train_assembly.py): a per-config PART colour loses to the
 # brass material appearance and a body colour bleeds across all 19 configs,
@@ -606,7 +606,7 @@ def build(adapter) -> dict[str, str]:
     # ``define_*``/``SketchDims.record`` queues a ``(dim@feature, expr)`` here,
     # applied in one batch after the base model + a rebuild exist (every
     # equation target must resolve against the finished part). The tooth-gap
-    # profile contributes NOTHING here -- it must mesh with the mating gear, so
+    # profile contributes NOTHING here: it must mesh with the mating gear, so
     # its flanks are never pinned to a recorded dim.
     drive_jobs: list[tuple[str, str]] = []
     require_complete_stock_family()
@@ -640,11 +640,11 @@ def build(adapter) -> dict[str, str]:
         set_global(adapter, global_name, f"{value:.17g}", value)
 
     # ------------------------------------------------------------------
-    # Blank: disc at tip radius Ra -- a circle made coincident with the origin,
+    # Blank: disc at tip radius Ra; a circle made coincident with the origin,
     # with a DRIVING diameter dimension, extruded. NOT a revolve: a dimension-
     # driven cut through a revolved body freezes at its creation-time
-    # profile size on SW 2026 (any later change of the cut's dimension --
-    # equation, configured value or plain SystemValue -- makes the cut
+    # profile size on SW 2026 (any later change of the cut's dimension,
+    # equation, configured value or plain SystemValue, makes the cut
     # solve to NOTHING; minimal repro probe_bore11, extrude counterpart
     # passes in probe_bore12). The bore cut below needs an extruded blank.
     # ------------------------------------------------------------------
@@ -736,7 +736,7 @@ def build(adapter) -> dict[str, str]:
     # BoreDia differs from the creation-time value (live SW 2026 finding,
     # probe_bore5/6; the minimal disc+pattern+bore+configs model does NOT
     # reproduce it, so it is specific to this part's downstream-of-pattern
-    # chain -- pre-pattern placement regenerates correctly).
+    # chain; pre-pattern placement regenerates correctly).
     # ------------------------------------------------------------------
     bore_default_in = bore_dia_in(DEFAULT_TEETH)
     set_global(adapter, "BoreDia", f"{bore_default_in:g}", bore_default_in)
@@ -974,7 +974,7 @@ def build(adapter) -> dict[str, str]:
             )
         # Config switches regenerate LAZILY: get_mass_properties can otherwise
         # sample a half-regenerated solid. Seen once in a from-empty build_all run
-        # (T006 read 182.7 vs 108.3 -- a partially re-patterned state -- while
+        # (T006 read 182.7 vs 108.3, a partially re-patterned state, while
         # standalone it reads 108.2 deterministically). Force a full rebuild so the
         # gap pattern is fully applied for THIS config before any measurement.
         model = _early_bound(adapter.currentModel, "IModelDoc2")
@@ -1003,7 +1003,7 @@ def build(adapter) -> dict[str, str]:
 
         # OD check via the equation-driven diameter dimension (selection-free;
         # the measure tool's point selection proved unreliable on the
-        # patterned gear -- it kept grabbing gap-wall faces).
+        # patterned gear; it kept grabbing gap-wall faces).
         od = read_dimension(adapter, od_dim)
         expected_od = 2.0 * profile.blank_radius_mm / MM_PER_IN * dim_unit
         if abs(od - expected_od) > 1e-4 * expected_od:

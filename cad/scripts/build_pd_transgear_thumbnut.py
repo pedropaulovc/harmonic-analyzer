@@ -138,7 +138,7 @@ def _countersink_max_limit(adapter, name: str) -> None:
 def knurl_seed_points() -> list[tuple[float, float]]:
     """The one flute cutter (Top-plane sketch): root, then both flanks run
     out past their crests.  The crests sit at angles 0 and 2π/N, so the
-    pattern puts a crest on every multiple of 2π/N -- including the Front
+    pattern puts a crest on every multiple of 2π/N, including the Front
     Plane on both sides of the axis."""
     root = (
         ROOT_R * math.cos(_FLUTE_HALF_ANGLE),
@@ -200,7 +200,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units.
     for name, value in (

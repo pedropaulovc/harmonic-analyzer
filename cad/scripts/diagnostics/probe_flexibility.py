@@ -26,7 +26,7 @@ from _session import run_build
 
 IDENTITY = [0.0, 0.0, 0.0]
 RIGID, FLEXIBLE = 0, 1
-FULLY_RESOLVED = 2  # swComponentFullyResolved (NOT 3 — that was the bug)
+FULLY_RESOLVED = 2  # swComponentFullyResolved (NOT 3: that was the bug)
 
 
 def _sub_path(name: str) -> str:

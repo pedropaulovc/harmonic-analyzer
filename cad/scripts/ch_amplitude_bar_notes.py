@@ -32,7 +32,7 @@ HOLE_ACCEPTED_MAX = 0.078325 * 25.4
 # BarProfile (the Front-plane outline): the overall length prints on the 1:4
 # front view; each notch's centring ledge, width and depth in the 4:1 detail
 # of its end. TopPinProfile (the Right-plane cut sketch): the pin hole, located
-# from the bar's top edge, and that edge's length -- the 1/4 in square stock --
+# from the bar's top edge, and that edge's length (the 1/4 in square stock)
 # print in the 4:1 right side view of the top end.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BarProfile": {

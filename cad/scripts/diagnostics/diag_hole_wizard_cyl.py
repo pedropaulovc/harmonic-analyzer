@@ -1,6 +1,6 @@
 """Live probe: Hole Wizard on a CYLINDRICAL face (radial cross-hole).
 
-The crankshaft's Ø5 taper-pin cross-hole is radial through a plain cylinder --
+The crankshaft's Ø5 taper-pin cross-hole is radial through a plain cylinder;
 no planar face carries the drill axis, so ``_holes.wizard_holes`` (planar-face
 placement) cannot author it. The UI supports wizard holes on cylindrical faces
 via a 3D-sketch position; this probe asks whether the COM path does too:
@@ -41,7 +41,7 @@ import _telemetry  # noqa: E402
 R_SHAFT = 6.0  # Ø12 shaft
 H_SHAFT = 40.0
 HOLE_Y = 20.0  # cross-hole station (mid-height)
-DIA = NUMBER_DRILL_MM["#9"]  # 4.978 -- the crankshaft pin drill
+DIA = NUMBER_DRILL_MM["#9"]  # 4.978: the crankshaft pin drill
 
 
 def _cross_hole_volume(r_hole: float, r_shaft: float, n: int = 20001) -> float:
@@ -151,7 +151,7 @@ def build(adapter) -> dict[str, str]:
         raise RuntimeError(f"cannot select placement sketch {sub.Name}")
     model.EditSketch()
     if is3d:
-        # 3D sketch: point coords ARE model coords -- pin the station directly
+        # 3D sketch: point coords ARE model coords; pin the station directly
         # on the face at (0, HOLE_Y, R).
         pt.SetCoords(0.0, HOLE_Y / 1000.0, R_SHAFT / 1000.0)
     else:

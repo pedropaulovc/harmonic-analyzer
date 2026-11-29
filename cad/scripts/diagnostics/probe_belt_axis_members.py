@@ -1,9 +1,9 @@
-r"""SEAT SPIKE E: belt with AXIS pulley members -- do typed diameters become
+r"""SEAT SPIKE E: belt with AXIS pulley members; do typed diameters become
 authoritative when there is no face to derive from?
 
 Every route into the FACE-member belt's ratio is inert (measured live, all
 read-backs green): PulleyDiameters commit, ModifyMemberParameters, EngageBelt
-re-author, and writing the MateBeltDim's own D1/D2 dimensions -- the coupling
+re-author, and writing the MateBeltDim's own D1/D2 dimensions; the coupling
 stays at the picked faces' 28:52 = 0.5385. Hypothesis: the coupling is enforced
 by the generated belt-path sketch (born from the face diameters), and nothing
 downstream re-derives it.
@@ -14,7 +14,7 @@ Two probes in one session on the built paper-drive (never saved):
      do they move after a PulleyDiameters commit?).
   2. DELETE Belt1 and re-create it with each sprocket's ``Axis1`` DATUM AXIS as
      the pulley member + explicit PulleyDiameters 24/48. If SW accepts axis
-     members it cannot derive a diameter -- the typed values may finally drive.
+     members it cannot derive a diameter; the typed values may finally drive.
      Then measure the true coupling ratio by driving the crank.
 
 Run (SolidWorks already open, pd-paper-drive.SLDASM built)::

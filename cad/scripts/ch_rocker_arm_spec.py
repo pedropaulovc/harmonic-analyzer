@@ -1,4 +1,4 @@
-r"""Rocker-arm dimensional contract -- the single source of truth shared by the
+r"""Rocker-arm dimensional contract: the single source of truth shared by the
 part build (``build_ch_rocker_arm.py``) and its manufacturing drawing
 (``draw_ch_rocker_arm.py``).
 
@@ -6,7 +6,7 @@ PURE DATA, no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the pattern)
 Holds the nominal geometry (book ch. 14), the derived spans the drawing needs
 for its view math, and the marked-dimension -> kept-dimension NAME map. The
 part build marks EXACTLY ``DRAWING_DIMENSIONS``; the drawing keeps exactly their
-union across its per-view ``keep`` maps -- the offline test
+union across its per-view ``keep`` maps; the offline test
 (``test_ch_rocker_arm_drawing.py``) fails loud if the two drift.
 
 Issue #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay
@@ -156,19 +156,19 @@ ROD_TIP_X = TOP_END_X + TIP_FACE * _RAD_X  # widest half-span (~145.98)
 # 0.5 above: test_rocker_bank_layout pins the slack and the channel effect
 # (error_budget.hook_displacement) at those limits.
 # drawing-simplicity-policy.md `How the repository implements the guidelines` (Codex #936 PRRT_kwDOPHDy386mV3AO): the band is the part's,
-# on a model dimension -- build_ch_rocker_arm's hidden TopEdgeReference sketch,
+# on a model dimension; build_ch_rocker_arm's hidden TopEdgeReference sketch,
 # whose one printed dimension IS this height and drives the arcs' centre.
 TOP_EDGE_ABOVE_PIVOT = _rocker_interface.CENTER_Y - _rocker_interface.PIVOT_MID_Y - R_TOP  # 8.254, .325
 # The lower arc's midpoint under the pivot axis, ArmDepth below the top edge.
 BOTTOM_EDGE_BELOW_PIVOT = _rocker_interface.ARM_DEPTH - TOP_EDGE_ABOVE_PIVOT  # 7.746, .305
 
 # Drawing prose (DRAWING_NOTES / ISOMETRIC_VIEW_NOTE) lives in
-# ch_rocker_arm_notes.py -- see ch_connecting_rod_notes for the rationale.
+# ch_rocker_arm_notes.py, see ch_connecting_rod_notes for the rationale.
 
 
 # Integral pivot hub (2026-09-02 photo re-derive, ch14 p.28 page002_img02 +
 # ch17 p.40): every arm carries its own round boss on both faces at the
-# pivot -- there are no loose spacer bushings (the 19 `pivot-bushing` parts
+# pivot; there are no loose spacer bushings (the 19 `pivot-bushing` parts
 # are retired). The hubs do not space the bank (#3114, HUB_LENGTH below).
 #
 # The OD's floor includes both the largest reamed bore and the bore-to-OD

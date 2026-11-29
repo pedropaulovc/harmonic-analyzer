@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import _config
 from _mcmaster_98381a433 import (
-    DIA_BAND_IN,  # noqa: F401 -- re-exported: catalogue diameter tolerance (in)
+    DIA_BAND_IN,  # noqa: F401  # re-exported: catalogue diameter tolerance (in)
     DOWEL_SIZE,
-    MM_PER_IN,  # noqa: F401 -- re-exported with the inch band
+    MM_PER_IN,  # noqa: F401  # re-exported with the inch band
 )
 from _package_units import drawing_unit
 from _sprocket_seat_geometry import DRIVE_PIN_DIA, DRIVE_PIN_PROUD, PLATE, PLATE_BAND

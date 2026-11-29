@@ -9,13 +9,13 @@ assembly that reopens NeedsRebuild2=1) and NEVER writes it:
   - "save3" trials byte-copy the source to a unique temp name in the same folder,
     open the COPY, apply the verb, Save3(Silent) in place, reopen the copy.
 
-Each trial asserts the source/copy opened with NeedsRebuild2==1 — a trial whose
+Each trial asserts the source/copy opened with NeedsRebuild2==1; a trial whose
 source opened clean is marked INVALID (this is the confound that poisoned the
 earlier probes: some of them saved the source in place, cleaning it for later
 trials). The source md5 is checked at start and end.
 
 Trial ordering doubles as the session-stickiness test: EditRebuild3 runs BEFORE any
-ForceRebuild3 in the session, and again AFTER — if "Force poisons the session", the
+ForceRebuild3 in the session, and again AFTER, if "Force poisons the session", the
 second Edit trial would go dirty.
 
     HARMONIC_COM_SEAT=1 uv run python cad/scripts/diagnostics/probe_rebuild_matrix.py \

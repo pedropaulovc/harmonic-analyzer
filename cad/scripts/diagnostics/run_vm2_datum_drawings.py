@@ -41,7 +41,7 @@ def main():
     adapter = subprocess.check_output(["git", "-C", "SolidworksMCP-python", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     recipes = [spec.script for spec in SPECS]
     # Match the project implementation closure of each normal drawing recipe,
-    # not just the former shared owner of datum/finish/callout helpers.
+    # beyond the former shared owner of datum/finish/callout helpers.
     scripts = [Path(path) for path in sorted({
         path
         for recipe in recipes

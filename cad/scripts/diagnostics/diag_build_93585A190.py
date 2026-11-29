@@ -1,4 +1,4 @@
-r"""McMaster 93585A190 -- 18-8 stainless high-profile knurled-head thumb screw,
+r"""McMaster 93585A190: 18-8 stainless high-profile knurled-head thumb screw,
 1/4"-20 x 3/4".
 
 The official 93585A190.SLDPRT recipe was read-only harvested on 2026-09-29
@@ -26,12 +26,12 @@ Pitch 1.27.  Vendor tree, in order:
 * Sketch37: 0.79375 x 0.79375 triangle revolve-cut off the head-top rim
   (Cut-Revolve4; its cone coincides with Chamfer4's and trims the ridge
   tops) -> Mirror1 across Plane3 (z = HH/2) for the bottom rim.
-* Boss-Extrude7: Sketch38 dia 6.35 circle at z 0, both directions -- dir1
+* Boss-Extrude7: Sketch38 dia 6.35 circle at z 0, both directions; dir1
   blind 2.54 with a 45-deg inward draft (the thread's run-out cone into the
   head), dir2 up to the head-top face (re-fills the thread groove the sweep
   cut into the head underside).
 
-Frame: the replica is authored in the ``diag_mcmaster_thumb`` convention --
+Frame: the replica is authored in the ``diag_mcmaster_thumb`` convention;
 axis = model Y, head underside (bearing face) at y = 0, head up to +12.7,
 stud down to -19.05.  The vendor axis is Z, so the COM map is
 ``(x, y, z)_vendor -> (y, z, x)_replica``.
@@ -45,7 +45,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_93585A190.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations

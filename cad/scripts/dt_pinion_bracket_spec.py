@@ -1,4 +1,4 @@
-r"""Pinion-swing-bracket dimensional contract -- the single source of truth shared
+r"""Pinion-swing-bracket dimensional contract: the single source of truth shared
 by the part build (``build_dt_pinion_bracket.py``) and its manufacturing drawing
 (``draw_dt_pinion_bracket.py``).
 
@@ -171,7 +171,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     },
     "Strap": {"Depth"},
     # drawing-guidelines.md rule 17 (walls and webs) (audit W23) and user ruling (a): the seat's station from broad
-    # face A prints as the model's own PinSeatCz -- see PIN_SEAT_WEB_WORST.
+    # face A prints as the model's own PinSeatCz, see PIN_SEAT_WEB_WORST.
     "PinSeatProfile": {"PinSeatDia", "PinSeatCy", "PinSeatCz"},
     "PinSeat": {"PinSeatDepth"},
     # Option E-a: the set-pin cross hole.  Its size; through the thickness it

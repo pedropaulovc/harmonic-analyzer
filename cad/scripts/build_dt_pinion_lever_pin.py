@@ -2,7 +2,7 @@ r"""Reproduction script: pinion lever retention pin (book ch. 25; MHA-DT-30).
 
 U8 ruled a match-drilled cross-pin between the engage lever's hub and the lift
 rod ("retention pin shown at 3 o'clock", ch25 p.68 ``page002_img08``: a small
-flush dot on the domed hub); U36 sized it -- a plain 1/16 in drill-rod pin cut
+flush dot on the domed hub); U36 sized it; a plain 1/16 in drill-rod pin cut
 overlength (PIN_LEN), inserted through the hole match-drilled at assembly at
 mid-engagement, then trimmed and peened flush at both ends.  Webs at the worst case: rod
 2.38 each side, hub wall 3.32.
@@ -98,7 +98,7 @@ def build(adapter) -> dict[str, str]:
 
     # Half-profile on the Front Plane (sketch x -> model X, y -> model Y): the
     # axis centerline along X through the origin and the rectangle above it,
-    # centred on the origin -- the lift rod's axis in the assembly.  Its two
+    # centred on the origin; the lift rod's axis in the assembly.  Its two
     # dimensions are the print's two: the length along the outline and the
     # diameter as a doubled centerline-to-outline dim.
     half = PIN_LEN / 2.0
@@ -163,8 +163,8 @@ def build(adapter) -> dict[str, str]:
     force_rebuild(adapter)
     volume_check(adapter, "driven pin (equations neutral)", volume, 0.005 * V_PIN)
 
-    # Every edit to the model -- the drawing support (the marked set, the
-    # model-owned decimal places), the material and the appearance --
+    # Every edit to the model (the drawing support (the marked set, the
+    # model-owned decimal places), the material and the appearance)
     # precedes the INSTALLED split.  Each one made after it touched only the
     # active configuration and left INSTALLED stale
     # (IConfiguration.NeedsRebuild) in the saved part, so drive-train opened

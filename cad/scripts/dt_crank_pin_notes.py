@@ -1,4 +1,4 @@
-r"""Crank pin drawing prose -- the fit callout and the numbered notes.
+r"""Crank pin drawing prose: the fit callout and the numbered notes.
 
 Imported ONLY by ``draw_dt_crank_pin`` and its offline test (the
 ``dt_crankshaft_notes`` pattern), so a wording edit re-keys the drawing, never

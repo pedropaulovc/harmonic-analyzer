@@ -1,4 +1,4 @@
-r"""McMaster 91790A199 -- 18-8 stainless steel slotted 82 deg oval head screw,
+r"""McMaster 91790A199: 18-8 stainless steel slotted 82 deg oval head screw,
 8-32 x 1 in from the top of the bevel, fully threaded.
 
 The chosen SKU was read live at https://www.mcmaster.com/91790A199/ on

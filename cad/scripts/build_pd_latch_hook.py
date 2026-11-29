@@ -16,9 +16,9 @@ the part by translation to ``PART_ORIGIN_MACHINE``):
 * ``BaseEarProfile``: the L section on the Top Plane (sketch y = model -Z),
   extruded +Y by the width (``BaseEar``); ``InsideBend`` / ``OutsideBend``
   the concentric bend radii;
-* ``ArmProfile``: the arm's Front-plane outline -- the ear-high top, the
+* ``ArmProfile``: the arm's Front-plane outline (the ear-high top, the
   vertical, the roll, the straight (split at the far face where the pin
-  crosses it), the tab and its radial end -- extruded over the arm's z
+  crosses it), the tab and its radial end) extruded over the arm's z
   band from a start offset (``Arm``);
 * ``TaperProfile`` / ``Taper``: the front edge's taper out to the low band,
   through on the Right Plane (sketch x = model -Z);
@@ -187,7 +187,7 @@ _ROUND_BOTTOM = min(OUTER_TAB_END[1], INNER_TAB_END[1]) - _ROUND_OVERRUN
 
 # The pin hole's revolve profile, on the plane at the pin's height (sketch
 # (x, y) = (X, Y)): the axis along U through the hole centre, the profile a
-# rectangle from the axis to the hole radius along +N, 2 each way along U --
+# rectangle from the axis to the hole radius along +N, 2 each way along U;
 # well past the strip it crosses square.
 _PIN_HALF_RUN = 2.0
 _PIN_AXIS = (
@@ -261,7 +261,7 @@ def _arm_profile(adapter) -> SketchDims:
     DOF): 11 joins (22); the top horizontal, both verticals (3); six
     tangencies (6); the outer straight's two halves collinear (1); both arc
     pairs concentric (4); the inner straight parallel to the outer (1); the
-    end radial through the tab's centre (1); and ten dimensions -- the
+    end radial through the tab's centre (1); and ten dimensions; the
     thickness, the top's height, the roll start, the inside roll radius, the
     far face's X and Y, the straight's length, the inside tab radius and the
     tab end's X.  ``add_arc`` runs counter-clockwise from start to end.
@@ -635,7 +635,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- the
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: the
     # equation manager reads BARE numbers in document units (inch here).
     for name, value in (
         ("SheetT", SHEET_T),

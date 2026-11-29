@@ -104,7 +104,7 @@ if set(BOM_DESCRIPTIONS) != set(QUANTITIES):
 
 LEVEL_CRITERION = f"LEVEL WITHIN ±{LEVEL_TOLERANCE_DEG:g}°"
 # The cut length prints bare: the title block's three-place band holds it
-# (Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144 --
+# (Delegated ruling 2026-11-07 (Main), no precedent; owner review #2144;
 # the MHA-MG-08 clamp precedent: a converted band goes to the title block).
 HANGER_FIT_CUT = _length(HANGER_FIT_REACH, HANGER_FIT_REACH_PLACES)
 ROCK_TRAVEL_MIN = f"{_length(BOSS_ROCK_TRAVEL, ROCK_PRECISION)} MIN"

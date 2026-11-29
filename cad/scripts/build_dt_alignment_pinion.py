@@ -4,11 +4,11 @@ The long brass pinion used to set the machine to sines or cosines: with
 the cone set swung clear, a lever engages this drum with the cylinder
 train so turning it "moves all the cylinder gears as one" (p. 66). The
 user-authoritative 32 teeth are cut at the SAME diametral pitch as the
-cylinder gears they must mesh with -- the configured 48DP PA20 train. The
+cylinder gears they must mesh with; the configured 48DP PA20 train. The
 finite stock #4 gap is the radially translated 26T reference with its actual
 off-centre root arc, patterned at 32 physical teeth, not an ideal N32 form.
 The drum spans all 20 stations at once.
-PR7 (review item 14): ONLY the drum is brass -- the integral
+PR7 (review item 14): ONLY the drum is brass; the integral
 Ø6.35 stubs are retired for a separate thicker STEEL arbor
 (build_dt_pinion_arbor.py, Ø5/16) bonded in the drum's slip-fit through-bore;
 the arbor rides the swing brackets' top bores and carries its integral turned
@@ -163,7 +163,7 @@ def build(adapter) -> dict[str, str]:
     _add_outside_dia_reference(adapter, drive_jobs)
     # The stock-form gear's central reference axis (Axis1@alignment-pinion,
     # Top∩Right) is the pinion spin/lock axis used by the p2 swing group in
-    # build_dt_drive_train_assembly -- same convention as the cone gears.
+    # build_dt_drive_train_assembly; same convention as the cone gears.
 
     # Deferred drive equations, then re-check neutrality
     # (each evaluates to the as-built value, so the geometry must not move).

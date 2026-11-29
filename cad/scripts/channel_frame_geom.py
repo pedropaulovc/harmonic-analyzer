@@ -1,4 +1,4 @@
-"""Machine-frame stations of the channel mechanism -- SolidWorks-free.
+"""Machine-frame stations of the channel mechanism: SolidWorks-free.
 
 The rocker-pivot and lever-fulcrum shaft axes (machine x, y) are OWNED by
 ``cad/config/machine/channels.yaml`` (``channels.rocker_pivot_xy_mm`` /

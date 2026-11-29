@@ -7,7 +7,7 @@ measurement anchored on the 394 x 224 column pitch), the GT bundle solve
 rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
 
 * Rail band y 999.6932..1036.193 (39.358..40.795, H 36.4998 = 1.437; the old
-  41-tall band top 1040.7 was the BOSS top -- the rail top face is 4.572
+  41-tall band top 1040.7 was the BOSS top; the rail top face is 4.572
   lower). Assembly inserts the part at ring mid-plane TOP_FRAME_MID_Y = 1017.9431.
 * Side rails (along Z at x +/-197.0024) 34.29 (1.35) wide -> outer faces
   x +/-214.1474, window x +/-179.8574. Front/rear rails (along X at
@@ -26,8 +26,8 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   2026-11-05) and both tube walls, and thread into the far casting wall/web
   through #10-32 taps on TOP_SCREW_Y, .72 below the rail top (.90 below the
   boss top).
-* The whole TOP plane between the four corner bosses -- rail flange tops,
-  crossbar and gussets -- is faced at the Ra 125 µin locating-seat finish (user
+* The whole TOP plane between the four corner bosses (rail flange tops,
+  crossbar and gussets) is faced at the Ra 125 µin locating-seat finish (user
   rulings 2026-10-11 and 2026-10-14, one linked manufacturing note), the
   keeper rail flat within the keeper-owned 0.04 zone so both keeper feet
   land on one face wherever fit-up puts them. The nominal rail-top plane
@@ -50,9 +50,9 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
   rails: the .99-wide, .32-tall top flange over a .51 web centred on the
   knife line through the
   underside, with R.12 roots.
-* Every face on the underside plane 999.6932 between the bosses -- rail web
+* Every face on the underside plane 999.6932 between the bosses (rail web
   bottoms, junction lands, plan gussets and the crossbar's full-depth ends
-  under both knife mounts -- is faced at the Ra 125 µin seat finish (user
+  under both knife mounts) is faced at the Ra 125 µin seat finish (user
   ruling 2026-10-12, one linked manufacturing note); the corner-boss
   bottoms .253 below it and the hub boss and V-gussets .31 below stay off
   it. 999.6932 is the FINISHED plane: the cut comes out of casting allowance,
@@ -100,8 +100,8 @@ rescaled onto the model column grid, and ch19 close-ups (webbing, hub, screw):
 * Finishing (chamfer external, fillet internal): R.12 cast fillets along
   the internal web/flange T-roots (both shelves of every rail and the
   crossbar web, ch19 img04's panel blends), .06 x 45 breaks (the base's
-  1/16 in, printed .06 at .XX) on the top-face rims --
-  outer rail rim and both window rims -- then on every other external
+  1/16 in, printed .06 at .XX) on the top-face rims
+  (outer rail rim and both window rims) then on every other external
   convex edge (flange undersides, web bottoms, lands, crossbar, hub rib,
   boss rims), and .02 x 45 lead-ins on the bore TOP ends
   only. The R.885 bosses bulge 5.4 beyond the side rails and 3.4 beyond
@@ -121,8 +121,8 @@ Layout: plan profile in XZ about the ring mid-plane (rails y
 -18.2499..+18.2499 local). Sketches on the Top plane use the
 (x, y) -> (X, -Z) handedness; sketches on Right-plane offsets map
 (x, y) -> (Z, Y) (build_fr_rocker_arm_support precedent; NEGATIVE-offset
-planes mirror sketch x -- see the gusset/boss sites). Build order
-(ADDITIVE T-section -- the web/flange rings are extruded, not pocketed;
+planes mirror sketch x, see the gusset/boss sites). Build order
+(ADDITIVE T-section; the web/flange rings are extruded, not pocketed;
 every cast wall a drafted blind extrude from the faced plane its nominal
 stands on, _drafted_extrude):
 web ring (up from the underside) -> top-flange ring (down from the faced
@@ -662,7 +662,7 @@ SET_BOSS_PROUD = -SET_BOSS_FACE_X - OUTER_X  # 6.985 past the rail face, constan
 
 # Flange corner crops (user ruling 2026-10-14): the R22.479 corner bosses stop
 # short of the rectangular flange's plan corners, 25.60 from each boss axis,
-# which left a flange nib outside every barrel -- bounded by the two outer
+# which left a flange nib outside every barrel; bounded by the two outer
 # faces from their barrel intersections to the corner and by the barrel arc
 # between them. Each corner is cropped by one triangle cut through the band
 # before the bosses. The print, not the nominal barrel, places its chord: a
@@ -1220,7 +1220,7 @@ for _label, _value in BAR_POCKET_HOLE_WALLS.items():
 
 # Knife-mount top seats (drawing-guidelines.md rule 17 (walls and webs), print-worst): each block's footprint on
 # the faced crossbar underside, (x, z), is the convex hull of its corners over
-# every printed extreme -- its round dowel hole at datum D's x and the
+# every printed extreme; its round dowel hole at datum D's x and the
 # hanger's z stations from the sockets (owner ruling D2: D itself stands
 # D_STATION from the G plane, sheet 7), the #10 axis off D by its ⌖.010|D
 # centring, the round-hole pin off that axis by its .XXX station along the
@@ -1306,7 +1306,7 @@ if HUB_GUSSET_T / 2.0 > WEB_T / 2.0:
 # so each rib-side bottom and its web bottom meet at one clean vertex that a
 # single edge-break feature blends, with no boss-top sliver between their ends (at
 # 27 wide the boss poked 0.038 past the web there).  NOMINAL, on purpose:
-# this is a native-modelling guard on the CAD's topology, not a fit -- on a
+# this is a native-modelling guard on the CAD's topology, not a fit; on a
 # real casting the printed bands only move where the hand-broken edges blend.
 HUB_BOSS_RIB_CHORD_MIN_MARGIN = 0.5
 HUB_BOSS_RIB_CHORD_MARGIN = WEB_T / 2.0 - math.sqrt(
@@ -1431,9 +1431,9 @@ if min(COUNTERBORE_PRINTED_NEAR_WALL, COUNTERBORE_PRINTED_CAP_LIGAMENT) < WALL_T
         "top cross-screw counterbore leaves under .080 to the bore or cap recess"
     )
 # The machined socket and cap recess inside the as-cast barrel (owner rulings
-# B1/B2): the smallest barrel at its narrowest -- the lower barrel's
+# B1/B2): the smallest barrel at its narrowest (the lower barrel's
 # bottom, the cap recess's mouth on the upper barrel's top, each at the
-# steepest taken-out draft -- against the largest printed bore, its axis off
+# steepest taken-out draft) against the largest printed bore, its axis off
 # the barrel's by the bosses' position to the socket pattern
 # (_SOCKET_BARREL_OFFSET above).
 SOCKET_BOSS_WALL = (
@@ -1520,7 +1520,7 @@ if not (
 # KEEPER_BOSS_RELIEF_FROM_SOCKET from each socket axis, so the faced rail
 # top runs on under the outward keeper feet to that step and each foot's
 # outboard end rests on it inside the barrel's cast footprint.  Both complete
-# 14-wide feet clear the step, not just the tap centres: the cut crosses the
+# 14-wide feet clear the step (beyond the tap centres): the cut crosses the
 # whole barrel square to the rail, so the foot's X station does not enter.
 # The bank is centred at -0.504: front is the tighter end.
 KEEPER_FOOT_TIP_Z_FRONT = FULCRUM_KEEPER_CENTRE_Z - KEEPER_Z_OFF - FOOT_TIP_X
@@ -1730,7 +1730,7 @@ KEEPER_MAX_TAP_DRILL_DEPTH = _printed_limit(
     KEEPER_TAP_SPEC.depth_mm, KEEPER_TAP_CALLOUT_PRECISION["hw-tapdrldepth"], 1.0
 )
 # drawing-guidelines.md rule 17 (walls and webs): budget realistic deep-drill wander over the FULL allowed
-# cylindrical depth, not only the shorter threaded region. Its displacement
+# cylindrical depth instead of only the shorter threaded region. Its displacement
 # disk conservatively covers every pilot/thread section and every direction;
 # subtracting its radius from the normal wall distance handles the T-root
 # without an optimistic horizontal projection or a claimed guide operation.
@@ -2244,7 +2244,7 @@ def _t_root_add() -> float:
     front/rear WINDOW runs, each as wide as it stands at the flange
     underside.  The crossbar web adds its two roots between the pocket ends.
     The fillet ends dying into boss barrels / rib / land / pocket-end walls
-    and the small vertical junction coves at those walls are not modeled --
+    and the small vertical junction coves at those walls are not modeled,
     the check tolerance absorbs the ends; the vertical coves stay sharp.
     """
     area = _fillet_section_area(ROOT_FILLET_R, BOTTOM_EDGE_DEG)
@@ -2287,7 +2287,7 @@ def _casting_occupies(x: float, y: float, z: float) -> bool:
     The drafted rail T-ring with its flange corners cropped to the barrels,
     hub rib with its full-height set-screw boss (spot face out), the crossbar
     polygon (bar, plan gussets, junction lands) with its T pockets, the
-    taken-out corner barrels and hub barrel and the V-gussets -- exact around
+    taken-out corner barrels and hub barrel and the V-gussets; exact around
     every edge-break pick (bores, holes and the earlier top breaks lie clear
     of them).
     """
@@ -2813,7 +2813,7 @@ def _external_edge_breaks() -> tuple[
         )
         along_x(z_side, y_bottom, SET_BOSS_FACE_X0, -RIB_OUT_X0, under)
     along_z(SET_BOSS_FACE_X0, y_bottom, boss_lo, boss_hi, under)
-    # Boss rims: the four corner bosses top and bottom, and the hub boss --
+    # Boss rims: the four corner bosses top and bottom, and the hub boss;
     # closed circles that meet no other break.
     start("BossRimBreaks")
     rims: list[tuple[tuple[float, float, float], float]] = []
@@ -2837,8 +2837,8 @@ def _external_edge_breaks() -> tuple[
         HUB_BOSS_DIA / 2.0 - HUB_BOSS_DROP * DRAFT_T,
         -1.0,
     )
-    # Any two breaks either share a vertex -- then one feature must cut both,
-    # so SolidWorks blends that corner -- or stay 2 EDGE_BREAK_PRINTED_MAX +
+    # Any two breaks either share a vertex (then one feature must cut both,
+    # so SolidWorks blends that corner), or stay 2 EDGE_BREAK_PRINTED_MAX +
     # EDGE_BREAK_SLIVER_MIN apart, so no two breaks at their printed worst
     # legs leave a sliver between them. Each group's shared vertices size
     # its volume tolerance.
@@ -3218,8 +3218,8 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs: named equation-manager globals (mm) drive the primary
-    # envelope sketches. A GUI fine-tune edits THESE -- e.g. RailWSide or
-    # BossDia -- never an auto "D7@Sketch3". Explicit `mm`: inch document,
+    # envelope sketches. A GUI fine-tune edits THESE (e.g. RailWSide or
+    # BossDia) never an auto "D7@Sketch3". Explicit `mm`: inch document,
     # bare equation numbers evaluate in document units.
     set_global(adapter, "ColumnX", f"{COLUMN_X}mm")
     set_global(adapter, "ColumnZ", f"{abs(FRONT_COLUMN_Z)}mm")
@@ -3318,7 +3318,7 @@ def build(adapter) -> dict[str, str]:
         sketch_dims.record(name, drive)
 
     # 1. Web ring: the full-height THIN section (T-rail web) as one annular
-    #    extrude -- two nested origin-centred rectangles, the WEB_T-wide web
+    #    extrude; two nested origin-centred rectangles, the WEB_T-wide web
     #    centred on each rail's centreline (per-face setback: side rails
     #    10.6, front/rear 12.5), drafted out from the underside.  The inner
     #    rectangle is sized by the two printed web thicknesses, each on a
@@ -3612,7 +3612,7 @@ def build(adapter) -> dict[str, str]:
 
     # 4. Integral crossbar, its four plan gussets and both junction lands:
     #    ONE 16-vertex polygon drafted out from the underside, so the printed
-    #    widths are its own vertices' -- the bar across its sides (datum D),
+    #    widths are its own vertices'; the bar across its sides (datum D),
     #    a gusset's run and a land's end off the bar.  Each land's window face
     #    continues its rim's plane down (LAND_FACE_Z0) and its back is buried
     #    LAND_WEB_BURY in the web.  Sketch z flipped: (x, y) -> (X, -Z).
@@ -4052,7 +4052,7 @@ def build(adapter) -> dict[str, str]:
     )
     # The ramp cuts' sketch stands on a Right-plane offset just east of the
     # plate: a negative offset, so sketch x = -(model Z) (negative-offset
-    # plane mirror -- see the module docstring) and the reversed cut runs
+    # plane mirror, see the module docstring) and the reversed cut runs
     # toward +X through the plate.  Each polygon starts on its ramp's feather
     # point on the underside, runs down the ramp past the bottom flat, out
     # past the plate's end and back up to the underside.
@@ -4669,7 +4669,7 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "keeper taps", volume - v_keeper, 10.0)
 
     # 16. Internal T-root fillets: R3 along the reentrant junction where
-    #     each recessed web face meets the flange underside (y +10.12) --
+    #     each recessed web face meets the flange underside (y +10.12);
     #     the cast root blend ch19 img04 shows on every panel. One edge
     #     per uninterrupted run: the hub rib splits both east-rail runs,
     #     the junction lands split both front/rear window runs; the crossbar
@@ -4735,7 +4735,7 @@ def build(adapter) -> dict[str, str]:
     # 17. External top-face rim breaks: EDGE_CHAMFER x 45 on the outer rail rim and
     #     both windows' rims. The Ø1.77 bosses no longer reach the rail plan
     #     corners: window rims meet at real square corners, and the corner
-    #     crops leave each outer face one run from barrel to barrel -- the
+    #     crops leave each outer face one run from barrel to barrel; the
     #     east one two runs, either side of the set-screw boss's flush top.
     #     The rims stand at their nominal on the faced top; the crossbar's
     #     sides and gussets stand RIM_RECEDE out of their underside stations.
@@ -4968,7 +4968,7 @@ def build(adapter) -> dict[str, str]:
     )
     _assert_flange_corners_cropped(adapter)
 
-    # Hide the construction offset planes -- shown reference geometry renders
+    # Hide the construction offset planes, shown reference geometry renders
     # in the part PNG and every assembly instance (fix_shown_sketches idiom).
     blank_reference_geometry(adapter, tuple((name, "PLANE") for name in ref_planes))
 

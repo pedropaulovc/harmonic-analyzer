@@ -1,10 +1,10 @@
 r"""Diagnostic: find the exact constraint scheme for the chain centreline loop.
 
 One tangent-continuous loop (knob wrap arc, slack arc, crank wrap arc, taut
-line — the _chain.py centreline), constraints added stepwise with a
+line; the _chain.py centreline), constraints added stepwise with a
 definition-state probe after each step. Outcome (proven live): the single
 loop is fully defined by the two centre anchors, the three radial dims and
-ALL FOUR explicit junction tangents — the band's over-definition came from
+ALL FOUR explicit junction tangents; the band's over-definition came from
 its two offset loops' concentric arc centres merging at creation and being
 double-anchored, not from SW auto-tangents.
 

@@ -1,4 +1,4 @@
-r"""McMaster 90145A414 -- 18-8 stainless steel dowel pin, 1/16" diameter, 3/16" long.
+r"""McMaster 90145A414: 18-8 stainless steel dowel pin, 1/16" diameter, 3/16" long.
 
 Built by the shared 98381A* dowel recipe in ``diag_mcmaster_dowel.py`` (the
 geometry is a plain cylinder either way); this SKU's own diameter band is

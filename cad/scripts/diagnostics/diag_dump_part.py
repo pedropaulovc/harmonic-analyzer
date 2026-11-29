@@ -1,4 +1,4 @@
-r"""Diagnostic: dump a ``.SLDPRT``'s complete recipe to JSON -- the harvest half
+r"""Diagnostic: dump a ``.SLDPRT``'s complete recipe to JSON; the harvest half
 of "edit in the GUI, re-author in the script".
 
 :func:`_dimensions.dump_dimensions` answers "which named dims drive THIS feature".
@@ -7,9 +7,9 @@ script have to call, in what order, with which numbers, to produce this file?
 Three passes, all READ-ONLY (the document is never saved):
 
 ``tree``
-    Every top-level feature in order -- name, ``GetTypeName2``, suppression,
+    Every top-level feature in order: name, ``GetTypeName2``, suppression,
     its display dimensions (value in mm *or* degrees, chosen from the
-    dimension's own param type -- an angular dim read as mm silently becomes a
+    dimension's own param type; an angular dim read as mm silently becomes a
     plausible-looking length), and for a sketch every segment with its
     endpoints/centre/radius plus the sketch's ``ModelToSketchTransform`` (the
     only way to map sketch coordinates back to model space). Extrude / revolve
@@ -17,7 +17,7 @@ Three passes, all READ-ONLY (the document is never saved):
 
 ``refs``
     The reference topology the tree pass cannot see: each feature's direct
-    parents, and -- via ``AccessSelections`` -- the entities behind a plane's
+    parents, and (via ``AccessSelections``) the entities behind a plane's
     constraints and an extrude's from/up-to end conditions, each identified by
     its owning feature and surface parameters. ``AccessSelections`` rolls the
     model back, so every access is released in a ``finally``; pass
@@ -26,7 +26,7 @@ Three passes, all READ-ONLY (the document is never saved):
     A plane's own constraint references DO read back (named: ``Front Plane`` +
     ``YAxis`` for an angled plane, the tangent cylinder face for a tangent
     plane). An extrude's ``GetEndConditionReference`` /  ``GetFromEntity`` do
-    NOT -- both returned an empty entity with ``ReferenceType`` -1/0 on 2026
+    NOT; both returned an empty entity with ``ReferenceType`` -1/0 on 2026
     SP2.0 even for a feature whose end condition is demonstrably
     up-to-surface. Identify those from ``parents`` (an up-to plane appears
     there and nowhere else) cross-checked against the ``faces`` pass, which
@@ -43,7 +43,7 @@ Run (SolidWorks already open; the part may be open or closed)::
         cad\out\sldprt\cone-pivot-post-v2.SLDPRT dump.json [--no-refs] [--no-faces]
 
 Cross-check the result against what the FeatureManager actually shows with
-``diag_ui_feature_tree.py`` -- the tree is custom-drawn, so a screenshot is the
+``diag_ui_feature_tree.py``; the tree is custom-drawn, so a screenshot is the
 independent witness that no feature was missed.
 """
 
@@ -75,7 +75,7 @@ WANT_FACES = "--no-faces" not in FLAGS
 
 # swSketchSegments_e
 SEG_TYPES = {0: "line", 1: "arc", 2: "ellipse", 3: "spline", 4: "text", 5: "parabola"}
-# swDimensionParamType_e -- 1 is angular, so its SystemValue is RADIANS
+# swDimensionParamType_e: 1 is angular, so its SystemValue is RADIANS
 DIM_ANGULAR = 1
 # swSelectType_e values seen as feature references
 SELECT_TYPES = {1: "edge", 2: "face", 3: "vertex", 4: "datum-plane", 5: "datum-axis"}
@@ -101,15 +101,15 @@ def _g(obj, name, default=None):
 
     NEVER re-invoke the result: a pywin32 ``CDispatch`` is itself callable (its
     default DISPID), so calling a returned COM object as if it were an
-    unresolved method raises and the value vanishes into the default -- the
+    unresolved method raises and the value vanishes into the default; the
     reason an earlier version of this probe reported every sketch as absent.
 
     Rejecting via bare ``callable(v)`` over-corrected: a *valid* ``CDispatch``
     result (``GetSpecificFeature2`` -> the sketch, ``GetSurface`` -> the
     surface) is itself callable and was discarded along with the failed
     accessors, which nulled every sketch/surface in the dump. Only a plain
-    Python method/function -- what ``_read_member`` hands back when the
-    zero-argument invocation was rejected -- is a failed accessor; a COM
+    Python method/function (what ``_read_member`` hands back when the
+    zero-argument invocation was rejected) is a failed accessor; a COM
     dispatch is harvested data.
     """
     try:
@@ -144,7 +144,7 @@ def _pt(p):
 
 
 # --------------------------------------------------------------------------
-# pass 1 -- the feature tree
+# pass 1: the feature tree
 # --------------------------------------------------------------------------
 def _dimensions(feat):
     """Every display dimension of ``feat``, valued in its OWN unit.
@@ -339,7 +339,7 @@ def _feature_data(feat, type_name):
                 else (_deg(v) if key.endswith("_deg") else v)
             )
         # The constraint data says HOW the plane is defined; the resolved
-        # transform says WHERE it landed -- the number a replica script needs
+        # transform says WHERE it landed; the number a replica script needs
         # (this is how the vendor Split plane was located at the undercut
         # land bottom).
         rp = _g(feat, "GetSpecificFeature2")
@@ -373,7 +373,7 @@ def _feature_data(feat, type_name):
     elif type_name in ("SweepCut", "Sweep", "SweepSurface"):
         d = _early_bound(raw, "ISweepFeatureData")
         # The options a re-authored InsertCutSwept5/CreateFeature call must
-        # pass -- reading these live off the vendor's Cut-Sweep1 is what
+        # pass; reading these live off the vendor's Cut-Sweep1 is what
         # cracked the 91829A560 thread (AlignWithEndFaces + swMinimumTwist).
         for prop in (
             "AlignWithEndFaces",
@@ -565,14 +565,14 @@ def _tree(model):
 
 
 # --------------------------------------------------------------------------
-# pass 2 -- reference topology (rolls the model back; always released)
+# pass 2, reference topology (rolls the model back; always released)
 # --------------------------------------------------------------------------
 def _entity(ent):
     """Identify a face/plane/axis used as a feature reference.
 
     ``GetEndConditionReference(Forward, out ReferenceType)`` and
     ``GetFromEntity(out FromEntity, out Type)`` both carry OUT parameters, so a
-    generated early-bound wrapper returns a TUPLE, not the entity -- unpack it
+    generated early-bound wrapper returns a TUPLE, not the entity; unpack it
     or every reference silently reads as absent.
     """
     if isinstance(ent, (tuple, list)):
@@ -745,7 +745,7 @@ def _plane_refs(feat, model, name):
 
 
 # --------------------------------------------------------------------------
-# pass 3 -- the as-built B-rep
+# pass 3: the as-built B-rep
 # --------------------------------------------------------------------------
 def _faces(adapter):
     part = _early_bound(adapter.currentModel, "IPartDoc")

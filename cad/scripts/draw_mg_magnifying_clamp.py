@@ -522,7 +522,7 @@ _SECTION_THREAD_LAYER = "MG-CLAMP-SECTION-THREADS"
 _FRONT_REFERENCE_SKETCH = "LeverBoreLocationProfile"
 
 # swDimensionTextParts_e definitions (5-8) and the writable part each is set
-# through (1-4) -- the draw_mg_output_fixture convention.
+# through (1-4); the draw_mg_output_fixture convention.
 _CALLOUT_DEFINITION_PARTS = {5: 1, 6: 2, 7: 3, 8: 4}
 _THREAD_DEPTH_TOKEN = f"<{TAP_THREAD_DEPTH_VARIABLE}>"
 _DRILL_DEPTH_TOKEN = f"<{TAP_DRILL_DEPTH_VARIABLE}>"

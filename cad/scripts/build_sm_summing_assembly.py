@@ -8,18 +8,18 @@ top-frame casting's integral crossbar by one knife-hanger screw and located
 by one pressed dowel, and counter-balanced from above by the
 boss-hook / counter-spring / gooseneck chain.
 
-* knife-mount x2 -- the bearing supports, one per hex trunnion, at
+* knife-mount x2: the bearing supports, one per hex trunnion, at
   ``KNIFE_MOUNT_Z_PLUS`` and ``KNIFE_MOUNT_Z_MINUS`` (the trunnions'
   mid-lengths); each top seat is clamped to the crossbar underside
   (``MOUNT_GAP`` 0).
-* knife-hanger-stud x2 -- McMaster 92314A253 #10-24 plain hex bolts from
+* knife-hanger-stud x2: McMaster 92314A253 #10-24 plain hex bolts from
   2 in stock, each cut at this assembly to the stack measured at its hole
   plus the .351 +/-.005 in fit-up reach (46.70 mm nominal under the head);
   each passes the crossbar's #10 clearance hole (E drill) and threads into the
   knife-mount tap.
-* knife-hanger-washer x2 -- new McMaster 96659A104 18-8 SAE washers,
+* knife-hanger-washer x2: new McMaster 96659A104 18-8 SAE washers,
   one beneath each hex head, seated on the crossbar's faced top.
-* knife-mount-dowel x2 -- McMaster 98381A473 1/8 x 3/4 dowels, one per
+* knife-mount-dowel x2: McMaster 98381A473 1/8 x 3/4 dowels, one per
   knife mount +X of its screw, each pressed into a blind ream in the
   crossbar's faced underside until it stands its set proud (owner decision
   2026-11-19, #3124 item 3; knocked out from its faced top; owner ruling
@@ -28,21 +28,21 @@ boss-hook / counter-spring / gooseneck chain.
   mounts' bores sets the front mount's yaw at MHA-SM-00 before its screw is
   tightened (step 5); the rock gauge sets the rear mount's (6G) before its
   screw is tightened (6H).
-* summing-lever -- rocks on the knife edge (Axis3 coincident to the support
+* summing-lever: rocks on the knife edge (Axis3 coincident to the support
   contact ridge); the part the channel + counter springs drive in the M6
   Motion study. The rock is the sub's single FREED operational DOF: its
   drive spec is recorded into the DOF manifest, never authored, so the
   saved model rocks on the knife edge.
 * boss-hook (keyed to the lever's anchor eye, threaded straight into the boss)
-  + counter-spring + gooseneck -- the counter-balance hung from
+  + counter-spring + gooseneck; the counter-balance hung from
   the east column; the gooseneck's bare Ø12.70 leg is the post the top-frame
   rail hub's set screw grips (no sleeve and no separate clamp part: owner
   rulings 2026-11-08 (Pedro), #2315, MHA-FR-02's hub bored to the tube).
-* sm-gooseneck-end-plug -- MHA-SM-05, bonded flush into the gooseneck's arm
+* sm-gooseneck-end-plug: MHA-SM-05, bonded flush into the gooseneck's arm
   end with LOCTITE 638 (owner rulings 2026-11-08 (Pedro), #2315); its outer
   face is the end face and it carries the plain blind #10-24 tap.  Fixed,
   like the gooseneck it is bonded to.
-* sm-vn-gooseneck-shoulder-screw -- purchased MHA-SM-VN-56 slotted shoulder
+* sm-vn-gooseneck-shoulder-screw: purchased MHA-SM-VN-56 slotted shoulder
   screw, head outboard, its shoulder seated on the end plug's face and its
   10-24 thread in the plug's plain blind tap.  Owner ruling 2026-11-08
   (Pedro), #2144 item 11.4, superseding #1951's clamped eye: the supplier
@@ -51,7 +51,7 @@ boss-hook / counter-spring / gooseneck chain.
   pose, with no additional operational DOF.
 
 Cross-subassembly fits (checked at the top level): the channel springs
-(ch-channel.SLDASM) thread the summing-lever plate's O4.5 holes -- gated
+(ch-channel.SLDASM) thread the summing-lever plate's O4.5 holes; gated
 analytically by build_ch_channel_assembly._assert_plate_threading; the knife-
 hanger bolts pass the top-frame crossbar's O6.35 clearance holes and clamp
 through their washers on its faced top; the knife-mount dowels press into
@@ -163,7 +163,7 @@ HANGER_WASHER_Y = CASTING_UNDERSIDE_Y + top_frame.HANGER_GRIP  # 1036.193, local
 HANGER_UNDERHEAD_Y = HANGER_WASHER_Y + hanger_washer.THICKNESS  # 1037.4759
 HANGER_STUD_Y = HANGER_UNDERHEAD_Y - hanger_screw.LENGTH  # 990.7759 (cut tip)
 HANGER_REACH = KNIFE_MOUNT_TOP_Y - HANGER_STUD_Y  # 8.9173, the modelled nominal
-# Worst-case stack (drawing-guidelines.md rules 18–19): MHA-SM-00 step 4
+# Worst-case stack (drawing-guidelines.md rules 18-19): MHA-SM-00 step 4
 # cuts each bolt to the crossbar-underside-to-washer-top height measured at
 # its own hole plus the fit-up reach, so the printed grip band and the
 # washer's catalogue thickness spread are measured out and only the cut's
@@ -290,8 +290,8 @@ HANGER_SCREW_FLOAT_SPARE = top_frame.HANGER_SCREW_FLOAT - (
     HANGER_SCREW_MISMATCH + HANGER_SCREW_DRIFT
 )
 # The rear mount's adjust range about its dowel: the largest turn before the
-# bolt's shank meets its clearance hole with every other term at its limit
-# -- the across-line room left inside the float circle, less the drift and
+# bolt's shank meets its clearance hole with every other term at its limit;
+# the across-line room left inside the float circle, less the drift and
 # the along-line mismatch, over the tap's reach from B.  It must cover the
 # turn the rock gauge can ask for (KNIFE_TAP_YAW_DEG).
 _KNIFE_FLOAT_LEFT = top_frame.HANGER_SCREW_FLOAT - HANGER_SCREW_DRIFT
@@ -364,7 +364,7 @@ KNIFE_BAR_FIT_NEED = (
 # KNIFE_BAR_CLEARANCE every stack below charges, and each stack guards its own
 # failure.  The corner: a straight bar
 # through the smallest conforming pair is at most .4985 - .00255 = .49595,
-# .00005 under the floor -- below the shop's .001 reading unit (policy
+# .00005 under the floor, below the shop's .001 reading unit (policy
 # #3518: such a margin is evidence neither way; the .4990 reamer's own
 # .4991 least bore leaves +.00055), so the trial governs.  The guard keeps
 # that corner under the reading unit.
@@ -913,7 +913,7 @@ def build(adapter) -> dict[str, str]:
                 )
             )
 
-    # Count the live top-level instances, not just the placement requests:
+    # Count the live top-level instances instead of the placement requests:
     # Exactly two cut bolts, two new washers and two dowels must survive.
     live_names = component_names(adapter)
     for stem, inserted, count in (
@@ -970,7 +970,7 @@ def build(adapter) -> dict[str, str]:
                 )
     # Summing lever: knife-edge revolute = coincident axis-to-axis on the knife
     # line (the bore-bottom rocking edge) + a Front-plane axial distance,
-    # leaving the rock DOF -- the sub's freed operational DOF (its drive spec
+    # leaving the rock DOF; the sub's freed operational DOF (its drive spec
     # recorded into the DOF manifest, never authored). This is the part the
     # counter spring + channel springs drive in the M6 Motion study.
     sl = place_component(
@@ -997,7 +997,7 @@ def build(adapter) -> dict[str, str]:
     )
     # Axial Z-slide pinned by a Front-plane distance (value 0: the lever sits on
     # the assembly Front plane). Then the rock (Rz about the knife line) is the
-    # suppressible snapshot driver -- an ANGLE between Right planes, NOT the
+    # suppressible snapshot driver; an ANGLE between Right planes, NOT the
     # off-axis spin_driver: the boss "spin ref" sits directly -X of the pivot
     # (Δy=0), so its distance-to-Top is degenerate and over-defines, whereas the
     # angle is well-conditioned and (inserted on-solution) holds without a flip.
@@ -1010,9 +1010,9 @@ def build(adapter) -> dict[str, str]:
         verify=(sl, sl_o),
     )
     # The rock about the knife line is the sub's FREED operational DOF: its
-    # drive spec (an ANGLE between Right planes -- the boss "spin ref"
+    # drive spec (an ANGLE between Right planes; the boss "spin ref"
     # distance-to-Top is degenerate here, see above) is recorded into the DOF
-    # manifest, never authored -- drag the lever and it rocks on the knife
+    # manifest, never authored; drag the lever and it rocks on the knife
     # edge, per the magnifier lever_rock idiom.
     angle_driver(
         adapter,
@@ -1090,7 +1090,7 @@ def build(adapter) -> dict[str, str]:
     # Certify the AS-BUILT model.  The lever rock remains the sole intended
     # freed DOF; the exact allowed-stem set rejects any free screw, dowel, or
     # other structural component.  The lock-mated boss-hook MUST read
-    # under-constrained WITH the lever -- a grounded/fixed regression would
+    # under-constrained WITH the lever; a grounded/fixed regression would
     # freeze the counter-spring anchor while the lever still swings.
     lever_riders = ("sm-summing-lever", "sm-vn-boss-hook")
     assert_free_dof_necessity(

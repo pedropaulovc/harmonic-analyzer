@@ -68,7 +68,7 @@ _MIN_SPAN_SUPPORT_PROFILE = StockFormProfile(
 MIN_SPAN_SUPPORT_OUTSIDE_DIA_MM = (
     2.0 * _MIN_SPAN_SUPPORT_PROFILE.support_radius_max_mm
 )
-# Turn down for the deepest accepted STOCK cutter, not only the native
+# Turn down for the deepest accepted STOCK cutter, beyond the native
 # standard-depth nominal.  The explicit OD upper deviation must fit too.
 # Floored to the .001-in grid the tip prints at (.694).
 OUTSIDE_DIA_PLACES = 3

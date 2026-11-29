@@ -1,9 +1,9 @@
-r"""McMaster 92671A115 -- brass hex nut, #0-80, 5/32 in across flats x 3/64 in.
+r"""McMaster 92671A115: brass hex nut, #0-80, 5/32 in across flats x 3/64 in.
 
 Used as pn-vn-pen-adjust-nut (MHA-PN-VN-53), the jam nut on the pen rod's top
 adjuster stud.  The catalogue facts are ``_mcmaster_92671a115``'s.  The
-model is the 92671A005 recipe at this size: one Top-plane profile -- the
-hexagon (flats normal to the sketch X) with the bore circle inside it --
+model is the 92671A005 recipe at this size: one Top-plane profile (the
+hexagon (flats normal to the sketch X) with the bore circle inside it)
 extruded blind THICKNESS along +Y from the y = 0 bearing face.  The thread is
 not modelled: the bore is the #0-80 basic major diameter.  The production
 build turns the body so the recipe's +Y is the part frame's +Z.
@@ -107,6 +107,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

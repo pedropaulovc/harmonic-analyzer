@@ -5,7 +5,7 @@ and the foot thickness they leave. The part build authors the casting from
 these, the drawing spec pins the foot-seat finish control to ``HALF_Y``,
 ``fr_harmonic_base_fasteners`` sizes the hold-down engagement from
 ``FOOT_THICKNESS``, and the frame, the drive train and the rocker-bracket seat
-layout read the foot and wall -- all without importing the builder, whose
+layout read the foot and wall; all without importing the builder, whose
 sketch, drawing-mark and PMI recipe would otherwise ride their cache keys
 (#880, #743). Kept apart from ``fr_rocker_arm_support_spec`` (the world-placement
 contract, which reads the machine anchors) so a placement edit does not re-key

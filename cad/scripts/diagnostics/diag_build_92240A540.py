@@ -1,4 +1,4 @@
-r"""McMaster 92240A540 -- 18-8 stainless hex head screw, 1/4"-20 x 3/4".
+r"""McMaster 92240A540: 18-8 stainless hex head screw, 1/4"-20 x 3/4".
 
 The specified rocker-support hold-down after the 2026-09-25 machinist review:
 its 19.05-mm under-head length engages the base 1.956D where 92240A539's 5/8

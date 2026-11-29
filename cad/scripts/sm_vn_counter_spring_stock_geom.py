@@ -1,9 +1,9 @@
-r"""McMaster-Carr 1330K524 -- stock double-loop extension spring, pure geometry.
+r"""McMaster-Carr 1330K524: stock double-loop extension spring, pure geometry.
 
 Every constant here is a dimension the vendor's own SolidWorks tree carries
 (feature dump ``cad/out/reports/mcmaster-1330K524-dump.json``) or an exact
 consequence of two of them.  Nothing is taken from a spring-rate formula, and
-nothing here touches COM -- import it from a spec, a builder, an assembly
+nothing here touches COM; import it from a spec, a builder, an assembly
 placement or a test without a live SolidWorks session.
 
 Vendor frame (reproduced verbatim by ``diag_build_1330K524.py``):
@@ -14,7 +14,7 @@ Vendor frame (reproduced verbatim by ``diag_build_1330K524.py``):
   loops centred on ``z = 0``, so each end occupies :data:`END_OCCUPIED_WIDTH_MM`
   of Z (not one wire diameter),
 * the two end LOOPS are exact images of each other under the C2 rotation
-  ``(x, y, z) -> (-x, y, -z)`` -- endpoint for endpoint: the ``-X`` loop's
+  ``(x, y, z) -> (-x, y, -z)``; endpoint for endpoint: the ``-X`` loop's
   wire tip ``(-116.7003, 0, -1.640205)`` maps onto the ``+X`` tip, and its
   far end onto the ``+X`` loop's start.  The two END ASSEMBLIES are **not**
   C2 images: the ``+X`` end carries an extra reversed half-turn onto the
@@ -45,7 +45,7 @@ untouched) and translates each end assembly rigidly by
    and coil diameter, and a close-wound free body of this length would hold
    ~145 turns, so the vendor part is a *display* model: never derive force,
    rate or solid height from this module's turn count.  This module derives
-   none -- both length bounds are catalogue figures.
+   none: both length bounds are catalogue figures.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ COIL_SEGMENT_TURNS = 32.0  # vendor Helix/Spiral1 revolutions
 LOOP_TURNS = 1.75  # vendor Helix/Spiral3 & 4 revolutions
 LOOP_RISE_MM = 3.28041  # their axial (Z) rise
 LOOP_PITCH_MM = 1.87452  # LOOP_RISE_MM / LOOP_TURNS
-LOOP_HALF_RISE_MM = 1.640205  # LOOP_RISE_MM / 2 -- the loop is Z-centred
+LOOP_HALF_RISE_MM = 1.640205  # LOOP_RISE_MM / 2: the loop is Z-centred
 END_OCCUPIED_WIDTH_MM = 4.88061  # LOOP_RISE_MM + WIRE_DIA_MM (Z envelope)
 EYE_AXIS = (0.0, 0.0, 1.0)
 EYE_ID_MM = 9.4996  # = the coil bore: 2 * R_mean - wire

@@ -2,8 +2,8 @@ r"""SEAT SPIKE D: drive the Belt1 coupling ratio via the MATE's own dimensions.
 
 The dump (probe_belt_mate_dims.py) found where the ratio actually lives: the
 EngageBelt coupling mate ``BeltMate1`` (type ``MateBeltDim``) carries two plain
-dimensions -- ``D1`` = 0.052 / ``D2`` = 0.028, the tip diameters of the two
-picked faces, ratio 28:52 = 0.5385 -- baked at creation and NEVER re-derived
+dimensions (``D1`` = 0.052 / ``D2`` = 0.028, the tip diameters of the two
+picked faces, ratio 28:52 = 0.5385) baked at creation and NEVER re-derived
 from the definition (PulleyDiameters / ModifyMemberParameters / EngageBelt
 re-author all commit without touching them; measured live).
 

@@ -880,7 +880,7 @@ FIDUCIAL_NOTE_XY = (0.022, 0.097)
 # callout's text (which spans ~30 mm right of its centre) and left of the
 # isometric; it is placed from its own measured box.
 # Its leader must end on the hole, which the side view shows straddling the
-# axis -- below the field's floor -- so the leader is held to the hole's
+# axis (below the field's floor), so the leader is held to the hole's
 # window instead (run1b-e7fd1a2ec: the leader tip, not the text, read 0.3 mm
 # under the floor).
 PINION_PIN_X = _sheet_x(PINION_PIN_STATION_Y)

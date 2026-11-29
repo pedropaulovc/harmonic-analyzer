@@ -1,4 +1,4 @@
-r"""Connecting-rod drawing-only data -- the marked-dimension and precision
+r"""Connecting-rod drawing-only data: the marked-dimension and precision
 contract, the numbered fit notes and the isometric-view label the part build
 stamps into the SLDPRT.
 
@@ -6,7 +6,7 @@ Split OUT of ``ch_connecting_rod_spec`` (codex #354): assemblies import
 geometry from the spec, so drawing-only prose living there made every notes
 edit full-rebuild ``assembly:ch_channel``.  This module is imported ONLY by
 ``build_ch_connecting_rod`` (which stamps the properties), the drawing and the
-offline drawing test -- never by an assembly -- so a notes edit rebuilds the
+offline drawing test (never by an assembly), so a notes edit rebuilds the
 part + drawing and leaves the assembly to its cheap token refresh.
 """
 

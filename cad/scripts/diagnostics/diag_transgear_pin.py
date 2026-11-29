@@ -4,7 +4,7 @@ Replays the full build with ``_sketch.dimension_between`` patched to dump
 sketch state, over-defining relations, and fallback attempts the moment a
 bore+pins centre dim fails (the ``vertical_distance pin hole PinPos`` /
 ``PinNeg`` dims of the drive-pin holes on local +/-Y; minimal repro attempts
-on a bare/disc part all PASS — the failure needs the real toothed context).
+on a bare/disc part all PASS; the failure needs the real toothed context).
 
 Run (SolidWorks already open)::
 

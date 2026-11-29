@@ -97,7 +97,7 @@ ISO_CENTER = (0.310, 0.209)
 # centred at 0.209 its top is 0.2633 and its bottom 0.1547.
 # Deburr texts, settled on the 30.734 mm part with its .018 leg (FRONT_CENTER
 # keeps its cut end where runs fa43a1a5, ae121732 read it, above), whose 45
-# deg vertex -- where the chamfer meets the cut end -- stood at (106.5, 103.2)
+# deg vertex (where the chamfer meets the cut end) stood at (106.5, 103.2)
 # mm; SolidWorks runs the angle's arc through its text
 # and breaks it at the text box. Parked at radius 22.3 next to the 45 deg ray
 # it sat on its own chamfer extension line and arc arrowhead (machinist

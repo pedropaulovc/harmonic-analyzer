@@ -112,7 +112,7 @@ def collar_strap_gaps() -> tuple[float, float]:
     outer face sits DRUM_STATION less the drum's front air and the strap
     thickness; the collar's inboard face sits one pin-to-face distance past
     the pin, and that distance runs over the length AND pin-station bands
-    (pin_to_face_distances), not just half the length.  The straps are
+    (pin_to_face_distances), instead of half the length.  The straps are
     pinned at the drum plus the drilling shim (#858), so the drum's front
     air runs from nothing (drum hard forward) to the whole of its end play
     (drum hard aft, the drilling pose).

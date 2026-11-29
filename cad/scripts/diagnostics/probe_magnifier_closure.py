@@ -2,7 +2,7 @@ r"""Throwaway diagnostic: WHY does the magnifier drive replay read status=6?
 
 Replays the recorded DOF manifest on a fresh mg-magnifier.SLDASM (exactly what
 verify:kinematics does), then dumps GetWhatsWrong (feature + swFeatureError_e
-code + warning flag) and every component's GetConstrainedStatus -- ground truth
+code + warning flag) and every component's GetConstrainedStatus; ground truth
 for which replayed driver conflicts (code 46/47) instead of theorizing.
 
     uv run python cad\scripts\diagnostics\probe_magnifier_closure.py
@@ -96,7 +96,7 @@ def main():
 
     # Measure the ACTUAL pose values the drivers demand, from the live wire
     # transform: hub-end |z| (the swing distance) and angle(Front@hw, Right
-    # plane) (the spin angle) -- compare against the recorded spec scalars.
+    # plane) (the spin angle); compare against the recorded spec scalars.
     import math
     from _assembly import component_transform
     wire = bind_component_selectors(model, ("@LeverWire:1",))["@LeverWire:1"]

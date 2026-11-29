@@ -5,8 +5,8 @@ PITCH diameters (12:24 = 0.500), or is it stuck on the wrapped tip faces
 Codex #189 round-5 rejected the belt feature claiming ``EngageBelt`` "silently
 ignores PulleyDiameters". The official API example
 (``Create_Belt_Chain_Feature_Example``) shows diameters being CHANGED after
-creation -- ``GetDefinition`` -> ``AccessSelections`` -> set ``PulleyDiameters``
--> ``ModifyDefinition`` -- where the getters are reliable, so the claim is
+creation (``GetDefinition`` -> ``AccessSelections`` -> set ``PulleyDiameters``
+-> ``ModifyDefinition``) where the getters are reliable, so the claim is
 testable. This spike proves it either way on a SCRATCH two-sprocket assembly
 (fast; nothing saved):
 
@@ -18,7 +18,7 @@ testable. This spike proves it either way on a SCRATCH two-sprocket assembly
 5. Re-drive and re-measure the ratio + sense.
 
 A chain couples both sprockets the SAME direction (a gear mate would reverse),
-so the SENSE is asserted too, not just the magnitude.
+so both the SENSE and the magnitude are asserted.
 
 The scratch assembly is DISCARDED unsaved.
 
@@ -61,13 +61,13 @@ from _session import discard_open_documents as _discard_open_documents  # noqa: 
 # Scratch layout: T12 at x -60, T24 at x +60 (free tangent span), both spinning
 # about Z. OFF the global Right Plane on purpose: a component whose Right Plane
 # is COPLANAR with the assembly's makes the temp angle driver degenerate (hard
-# error 1 in place, both flips -- seen live at x = 0). Pitch diameters
+# error 1 in place, both flips; seen live at x = 0). Pitch diameters
 # (module 2): 24 / 48 mm; tip 28 / 52.
 T12_POS = -60.0
 T24_POS = 60.0
 PITCH_DIAMS_MM = [24.0, 48.0]
-TIP_RATIO = 28.0 / 52.0  # 0.538 -- what the wrapped tip faces would couple at
-PITCH_RATIO = 0.5  # 12:24 -- what a roller chain enforces
+TIP_RATIO = 28.0 / 52.0  # 0.538: what the wrapped tip faces would couple at
+PITCH_RATIO = 0.5  # 12:24; what a roller chain enforces
 DRIVE_DEG = 30.0
 
 
@@ -185,7 +185,7 @@ def build(adapter: Any) -> dict[str, str]:
         # Seed T12 at Rz(15): a plane-plane ANGLE mate has NO first-order
         # authority at the 0/180 apex (park-driver-singularities class 1), so a
         # temp driver authored FROM an exactly-parallel rest pose fails in place
-        # with hard error 1, both flips -- seen live twice. 15 deg puts the rest
+        # with hard error 1, both flips; seen live twice. 15 deg puts the rest
         # dihedral safely off the apex (a spur sprocket's spin pose is cosmetic).
         t12 = place_component(adapter, "pd-transgear-removable", [T12_POS, 0.0, 0.0],
                                     [0.0, 0.0, 15.0], rot_z_rows(15.0),

@@ -64,7 +64,7 @@ SCREW_SPOTFACE_DIAMETER = 8.89  # .35
 # Tube walls are clearance-drilled separately after matching their positions.
 CASTING_FULL_THREAD_DEPTH = 45.974  # 1.81
 # 1.93 MIN: the tap drill keeps two bottoming-tap pitches past the deepest
-# printed thread (1.81 + .01 .XX band), not just past its nominal.
+# printed thread (1.81 + .01 .XX band), beyond its nominal.
 CASTING_TAP_DRILL_DEPTH = 49.022  # 1.93
 # Upper and lower screws share the same stock 1-3/4 in SKU and full thread.
 # The upper drill runs .13 past the full thread: two bottoming-tap pitches

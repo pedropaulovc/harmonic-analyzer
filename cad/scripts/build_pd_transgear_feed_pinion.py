@@ -537,7 +537,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): every length carries the load-bearing
-    # mm suffix (INCH document). TEETH/DP stay module constants -- the tooth
+    # mm suffix (INCH document). TEETH/DP stay module constants: the tooth
     # finite stock profile and integer pattern are authored from the spec.
     for name, value in (
         ("FaceWidth", FACE_WIDTH),

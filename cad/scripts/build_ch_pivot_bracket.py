@@ -2,7 +2,7 @@ r"""Reproduction script: rocker pivot bracket (MHA-CH-08; book ch. 14 pp. 26-27;
 
 The black steel bracket that carries each end of the rocker pivot shaft on
 the green rocker-arm support (ch14 page002_img01/img02, page002_img07
-"pivot"). 2026-09-02 photo re-derive: it is an L, not a T -- the ear stands
+"pivot"). 2026-09-02 photo re-derive: it is an L, not a T; the ear stands
 at one END of the foot, and the foot is only as wide as the support's apex.
 #743 PR2 (Reading 1, user Q4): the bright dome on the ear is the pivot
 shaft's own domed end, not a brazed-on ball, so the ear is a plain plate
@@ -153,7 +153,7 @@ if not 0.0 < ARCH_LIFT < BORE_DIA / 2.0:
 
 # The drawing-reference lines (ch_pivot_bracket_drawing_spec.REFERENCE_SKETCHES):
 # (sketch, plane, dimension, start, end, orientation, value, drives). Points
-# are sketch coordinates -- the Top plane's sketch y is model -Z, the Front
+# are sketch coordinates: the Top plane's sketch y is model -Z, the Front
 # plane's is model +Y. The lateral and station lines lie on the part outline,
 # so the view that shows their sketch prints no extra line, and each starts
 # on a FEATURE (drawing-guidelines.md rule 10): the west side face for the
@@ -216,7 +216,7 @@ def _as_construction(adapter, entity_id: str) -> None:
     """Flag a registered sketch line as construction geometry.
 
     ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set.
+    derived ISketchLine the entity registry binds; rebind before the set.
     """
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
@@ -333,7 +333,7 @@ def build(adapter) -> dict[str, str]:
     # Foot: Top-plane rectangle (sketch y = model -Z) x +-W/2, z FOOT_Z0..
     # FootZ1, extruded +Y by FOOT_H. Emission: seg0 width, seg1 length, then
     # the (-W/2, -FootZ1) corner anchor (x then z; the anchor z lands at the
-    # magnitude FootZ1 -- the magnifying-bracket Top-sketch idiom).
+    # magnitude FootZ1; the magnifying-bracket Top-sketch idiom).
     half_w = FOOT_W / 2.0
     foot_z1 = FOOT_Z1
     foot = SketchDims()
@@ -365,7 +365,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "foot", expected, 0.005 * expected)
 
     # Ear block: Front-plane rectangle x +-EAR_W/2, y FOOT_H..the arch centre
-    # (ARCH_LIFT over the bore), extruded both ways (EAR_T total) -- its Z
+    # (ARCH_LIFT over the bore), extruded both ways (EAR_T total), its Z
     # band is the bore's; its sides lie in the foot's, so the merge leaves one
     # body. Emission: seg0 width, seg1 rise, then the (-EAR_W/2, FOOT_H)
     # corner anchor (x, z).
@@ -408,7 +408,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "ear block", expected, 0.005 * V_BLOCK)
 
     # Ear arch: a full O EAR_W boss on the block's top edge (ARCH_LIFT over
-    # the bore), the block's own width, merged over it -- its lower half lies
+    # the bore), the block's own width, merged over it; its lower half lies
     # inside the block, its upper half is the arch (the arbor-pedestal crown
     # idiom). On-axis in X, so define_circle records the rise + size. The size
     # is the RADIUS the print gives the arch (a sheet must never flip a model
@@ -459,7 +459,7 @@ def build(adapter) -> dict[str, str]:
 
     # Apex set-screw tap (user, 2026-10-10): ONE native #4-40 tapped hole
     # drilled radially down through the arch apex on the ear's mid-plane and
-    # stopped at the next surface -- the shaft bore -- so it never runs on
+    # stopped at the next surface (the shaft bore), so it never runs on
     # into the ear below (build_dt_arbor_pedestal's apex-tap idiom). The arch is the
     # cylinder the wizard drills: its normal at the apex is -Y, through the
     # arch's axis and on down through the bore's, ARCH_LIFT below it. Front

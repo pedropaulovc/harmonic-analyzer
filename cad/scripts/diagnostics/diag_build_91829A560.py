@@ -1,11 +1,11 @@
-r"""Diagnostic: rebuild McMaster-Carr 91829A560 from scratch -- the re-author
+r"""Diagnostic: rebuild McMaster-Carr 91829A560 from scratch; the re-author
 half of "edit in the GUI, re-author in the script" for a part nobody scripted.
 
 A PURE reverse-engineering of ``cad/references/mcmaster/91829A560.SLDPRT``
 (slotted 18-8 SS precision shoulder screw): every number below was harvested
-from the vendor model itself -- the dims/faces via ``diag_dump_part.py``
+from the vendor model itself (the dims/faces via ``diag_dump_part.py``
 (``cad/out/reports/mcmaster-91829A560-dump2.json``) and the sketch geometry /
-sweep options read live off the open vendor document -- nothing is imported
+sweep options read live off the open vendor document) nothing is imported
 from the repo's part specs, and the vendor thread is cut FOR REAL (helical
 sweep cut at the UN form), not simplified to a tap-drill envelope like the
 shipped ``cone-pivot-screw``.
@@ -17,16 +17,16 @@ Vendor recipe, reproduced feature-for-feature (tree order):
     as one revolve; stacked extrudes are the same solid).
 2.  Thread-relief undercut (their Cut-Revolve1, Sketch5 read live): land
     DIA 3.3528 x 0.8636; the UPPER boundary is a R0.7366 QUARTER-FILLET
-    (tangent to the land, radial at the shoulder end) -- not a 45-deg cone --
+    (tangent to the land, radial at the shoulder end) (not a 45-deg cone),
     and the lower boundary is the 45-deg flank rising to the thread major.
 3.  Driver slot 1.524 wide x 1.905 deep across the full head.
 4.  Helix (their Helix/Spiral2): seeded on the TIP plane, ascending, pitch
     1.058333 x 9 revs.
-5.  Chamfers: head rim 0.309563 x 45 (the slot already split the rim -- two
+5.  Chamfers: head rim 0.309563 x 45 (the slot already split the rim; two
     edges), thread start 0.43434 x 45.
 6.  Split (their Split2 at Plane1): a transverse plane at the undercut land
     BOTTOM (junction - 1.6002) splits the body so the thread cut is scoped to
-    the tail -- this is what keeps the sweep off the shoulder annulus and the
+    the tail; this is what keeps the sweep off the shoulder annulus and the
     undercut fillet, and it is load-bearing, not bookkeeping.
 7.  Thread groove (their Cut-Sweep1, options read live: AlignWithEndFaces,
     FollowPath, PathAlignmentType=swMinimumTwist, Direction=-1): their
@@ -36,7 +36,7 @@ Vendor recipe, reproduced feature-for-feature (tree order):
     path-start azimuth, scoped to the tail body.
 8.  Combine (their Combine1) unions the bodies back.
 
-Gates: per-step analytic volumes, then the vendor's own numbers -- volume
+Gates: per-step analytic volumes, then the vendor's own numbers; volume
 633.4188 mm^3, surface 630.1218 mm^2, COM, and the sorted 20-face area
 multiset.  Output goes to ``cad/out/reference/`` (gitignored): the McMaster
 file itself is (c) McMaster-Carr, reference-only; this replica exists to prove
@@ -292,7 +292,7 @@ def build_91829A560(adapter, truth=None):
     # where True left a mirror thread reading +0.0575 mm^3 at every phase).
     model.InsertHelix(
         False,  # Reversed
-        False,  # Clockwised (inverted frame -- see note above)
+        False,  # Clockwised (inverted frame, see note above)
         False, False,  # Tapered / Outward
         0,  # swHelixDefinedByPitchAndRevolution
         0.0,  # Height (derived)
@@ -474,7 +474,7 @@ def build(adapter) -> dict[str, str]:
         f"(vendor {VENDOR_VOLUME}), 20-face multiset max delta "
         f"{max(abs(d) for d in deltas):.4f} mm^2")
 
-    # Vendor renders beside the replica's -- the handedness witness pair.
+    # Vendor renders beside the replica's: the handedness witness pair.
     closed = adapter._attempt(
         lambda: adapter.swApp.CloseAllDocuments(True), default=False)
     if not closed:

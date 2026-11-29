@@ -336,7 +336,7 @@ def contact(owner, report):
     )
     near((distance,), (0.0,), CONTACT_M, "trimmed native face contact")
     owner.assert_active()
-    # Re-resolve from the same top, retaining same-instance proof, not only names.
+    # Re-resolve from the same top, retaining same-instance proof as well as names.
     final_top = assembly.GetComponents(True)
     final_paper, final_paper_row = component(
         owner, final_top, "pd-paper-drive.SLDASM", None

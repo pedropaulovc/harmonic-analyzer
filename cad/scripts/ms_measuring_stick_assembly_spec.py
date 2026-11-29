@@ -139,7 +139,7 @@ assert 0.0 < PLATE_SCREW_ENGAGED < stop.PLATE_TAP_THREAD_DEPTH, PLATE_SCREW_ENGA
 
 
 def assert_thumbscrew_up(axis: tuple[float, ...], *, label: str) -> None:
-    """The live screw's head-to-tip axis must point down, not just look upright."""
+    """The live screw's head-to-tip axis must point down (an upright pose alone is insufficient)."""
     if len(axis) != 3 or not all(
         abs(actual - expected) < 1e-6
         for actual, expected in zip(axis, (0.0, -1.0, 0.0), strict=True)

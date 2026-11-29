@@ -196,10 +196,10 @@ if PRESS_POINT_CLEARANCE_MIN <= 0.0:
 # slip must do: its minimum lets the pin enter the hole (> 0) and is the
 # tilt proof's angular room (``build_sm_summing_assembly``
 # KNIFE_DOWEL_TILT_ALLOWED_DEG); its maximum is the block's shift on the
-# pin, charged where it binds -- the hanger bolt's float and the rear
+# pin, charged where it binds (the hanger bolt's float and the rear
 # mount's yaw range (``build_sm_summing_assembly`` HANGER_SCREW_FLOAT_SPARE,
 # KNIFE_REAR_YAW_RANGE_DEG) and the washer's bearing width
-# (``build_fr_top_frame``) -- each with its own guard.
+# (``build_fr_top_frame``)) each with its own guard.
 SLIP_HOLE_DRILL = "#30"
 SLIP_HOLE_DIA = 3.2639  # .1285
 SLIP_HOLE_DIA_BAND = (drilled_oversize_mm(unit=_MOUNT_UNIT), 0.0)  # title block

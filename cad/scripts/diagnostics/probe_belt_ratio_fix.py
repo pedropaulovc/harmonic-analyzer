@@ -1,7 +1,7 @@
 r"""SEAT SPIKE: make the built Belt1 coupling ratio follow the PITCH diameters.
 
 The fresh paper-drive build measured the crank->T24 coupling at 0.538 (tip
-faces) even though the definition's ``PulleyDiameters`` READ BACK 24/48 -- the
+faces) even though the definition's ``PulleyDiameters`` READ BACK 24/48; the
 pre-create property put STORES values on the definition object without SW ever
 using them (so the adapter's "already right" short-circuit skipped
 ModifyDefinition, and the belt mates kept the face-derived ratio).
@@ -79,7 +79,7 @@ def _belt_commit(adapter: Any, *, diameters: list[float] | None,
     ``member_params=True`` routes the diameters through the DOCUMENTED
     per-pulley setter ``ModifyMemberParameters(PulleyCompObject, Diameter,
     Flip)`` instead of the ``PulleyDiameters`` array property (which commits
-    but does NOT re-derive the EngageBelt coupling ratio -- measured live:
+    but does NOT re-derive the EngageBelt coupling ratio, measured live:
     0.5385 after both a forced ModifyDefinition and an EngageBelt re-author).
     Each member face is identified by its cylinder radius (T12 tip 0.014 ->
     pitch 0.024; T24 tip 0.026 -> pitch 0.048)."""

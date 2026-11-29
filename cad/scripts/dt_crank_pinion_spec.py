@@ -9,8 +9,8 @@ inside the boss; owner ruling D1 leaves it proud of the north face). The pin
 is what keeps the "removable" pinion on the shaft.
 
 Recreated under ``cad/docs/drawing-guidelines.md``. The sizes a
-machinist turns, bores and drills -- outside diameter, face width, bore, boss
-diameter, overall length, pin station -- are NATIVE model dimensions carrying
+machinist turns, bores and drills (outside diameter, face width, bore, boss
+diameter, overall length, pin station) are NATIVE model dimensions carrying
 their own decimal places and bands (drawing-guidelines.md rule 2 (the title block is the general specification), drawing-guidelines.md rule 3 (decimal places carry the tolerance) and drawing-guidelines.md rule 5 (avoid excessive GD&T)); the tooth system that a
 cut-gear print cannot express as dimensions stays in the gear-data block drawing-guidelines.md rule 7 (notes: few, flagged, never a method)
 allows, with cutter inputs and actual root/depth data marked REF. Exact stock
@@ -119,8 +119,8 @@ BASE_TANGENT_SPAN_MM = _PITCH_PROBE.tangent_span_mm(
 )
 # Both ends rounded UP onto the inch grid the sheet prints them at: the
 # lower end inward (an accepted part keeps the source's thinnest tooth), the
-# upper end outward so the modelled nominal -- the source's thickest tooth,
-# zero upper deviation -- stays inside the printed acceptance.
+# upper end outward so the modelled nominal (the source's thickest tooth,
+# zero upper deviation) stays inside the printed acceptance.
 BASE_TANGENT_SPAN_LIMITS_MM = tuple(
     math.ceil(round(span / MM_PER_IN * _SPAN_SCALE, 6)) / _SPAN_SCALE * MM_PER_IN
     for span in (min(_RAW_SPANS), max(_RAW_SPANS))
@@ -306,8 +306,8 @@ def print_step(places: int, unit: str = UNIT) -> float:
 # root, where a form cutter runs out onto it untouched and the photo reads it;
 # a boss proud of the root is scalloped by the cutter's arc up to the pin hole.
 # #290: the root floored to the .01 in grid it prints at, so the boss sits
-# just under the root.  Over the .3125 bore its worst wall -- the printed
-# diameter at its .XX row over the bore's upper limit -- meets the .080 in
+# just under the root.  Over the .3125 bore its worst wall (the printed
+# diameter at its .XX row over the bore's upper limit) meets the .080 in
 # rule-17 target (the #1374 shortfall is gone); an OD, tooth or bore change
 # that eats into it fails loud.
 BOSS_DIA_PLACES = 2
@@ -560,9 +560,9 @@ MESH_GEAR_NUMBER = "MHA-DT-07"
 CONE_GEAR_NUMBER = "MHA-DT-03"
 BORE_PROCESS_CALLOUT = "REAM THRU"
 # One matched-fit note, printed on BOTH sheets (machinist review of 4d4e038e3):
-# a sheet stands alone, so each carries all four facts --
-# match drill at assembly, ream to fit the named pin, the fit's acceptance,
-# flush -- with the other part and where on this one the hole runs.
+# a sheet stands alone, so each carries all four facts
+# (match drill at assembly, ream to fit the named pin, the fit's acceptance,
+# flush) with the other part and where on this one the hole runs.
 # Four lines, no dimensions (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)); MHA-DT-00 step 4 reads the shaft's.
 PIN_FIT_LINES = (
     f"REAM TO FIT PIN {PIN_NUMBER}, LIGHT HAMMER FIT",

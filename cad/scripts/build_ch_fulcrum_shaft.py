@@ -2,8 +2,8 @@ r"""Reproduction script: lever fulcrum shaft (MHA-CH-04; book ch. 17; 1 used).
 
 Plain Ø.250 (1/4") steel shaft: the top levers' common fulcrum at machine
 (x, y) = (+199.9, 1061.4) (2026-08-02 top-frame rederive: rail top 1036.2 +
-keeper axis rise 25.2). One diameter full length -- no journals, shoulders or
-steps -- through the reamed bores of the two end keepers (MHA-CH-07). Each
+keeper axis rise 25.2). One diameter full length (no journals, shoulders or
+steps) through the reamed bores of the two end keepers (MHA-CH-07). Each
 end stands .040 past its keeper lug's outer face and finishes in a full
 hemisphere (the bright dome of the ch. 17 p. 40 closeup): 7.01 in tip to tip.
 One set-screw flat per end, both on +Y, sits under the keeper's crown tap;
@@ -402,7 +402,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 166.4 = 166.4 in).
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")

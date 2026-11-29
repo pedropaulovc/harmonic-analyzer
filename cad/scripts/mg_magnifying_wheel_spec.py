@@ -1,4 +1,4 @@
-r"""Magnifying-wheel dimensional contract -- the single source of truth shared by
+r"""Magnifying-wheel dimensional contract: the single source of truth shared by
 the part build (``build_mg_magnifying_wheel.py``) and its manufacturing drawing
 (``draw_mg_magnifying_wheel.py``).
 
@@ -9,8 +9,8 @@ offline lockstep test, which asserts the part marks and the drawing keeps
 EXACTLY ``DRAWING_DIMENSIONS``.
 
 The walls and the groove seat are proved here, not in the geom: each term
-takes the band its dimension PRINTS -- its explicit model band, or the title
-block's row for the places ``DRAWING_PRECISION`` gives it -- so the proof and
+takes the band its dimension PRINTS (its explicit model band, or the title
+block's row for the places ``DRAWING_PRECISION`` gives it), so the proof and
 the sheet have one source.
 """
 

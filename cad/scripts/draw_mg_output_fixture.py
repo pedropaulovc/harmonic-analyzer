@@ -611,7 +611,7 @@ TAP_CALLOUT_XY = (
     END_CENTER[0] + _END_HALF_WIDTH + 0.006 + _TAP_CALLOUT_HALF_WIDTH,
     END_CENTER[1] + 0.004 + _TAP_CALLOUT_SHOULDER_DROP,
 )
-# What the native callout must print: the thread itself, not just the drill.
+# What the native callout must print: the thread itself, beyond the drill.
 _TAP_THREAD_TEXT = f"{TAP_SPEC.size.lstrip('#')} UNC"
 # A band on either depth: the thread's is REF (bracketed), the drill's is the
 # title block's .X.

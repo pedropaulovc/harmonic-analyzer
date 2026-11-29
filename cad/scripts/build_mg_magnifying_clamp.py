@@ -335,7 +335,7 @@ def _native_select(adapter: Any, entity: Any, interface: str, *, append: bool) -
 
 
 def _has_conversion_source(adapter: Any, segment: Any, source: Any) -> bool:
-    """Require a native external reference, not just equal coordinates."""
+    """Require a native external reference instead of equal coordinates."""
     native = _early_bound(segment, "ISketchSegment")
     application = _early_bound(adapter.swApp, "ISldWorks")
     for raw_relation in native.GetRelations() or ():
@@ -856,8 +856,8 @@ def _create_tap_projection(adapter: Any, point: Any, circle: Any, name: str) -> 
         raise RuntimeError(f"{name}: native witness endpoints do not match the provisional seed")
     relations = _early_bound(sketch.RelationManager, "ISketchRelationManager")
     for kind, points, segment in ((4, (), line), (26, (start, point), None), (25, (end, center), None), (9, (end,), circle)):
-        # Prove a new constraint on its actual owning entity, not merely a
-        # non-null AddRelation return. R12 returned a USEEDGE handle for a
+        # Prove a new constraint on its actual owning entity instead of a
+        # non-null AddRelation return alone. R12 returned a USEEDGE handle for a
         # VERTPOINTS request without ever observing the endpoint's post-state.
         constraint_owner = line if kind == 4 else points[0]
         owner_interface = "ISketchSegment" if kind == 4 else "ISketchPoint"
@@ -1142,7 +1142,7 @@ def build(adapter) -> dict[str, str]:
     # The registry row's IPS document units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units.
     for name, value in (
@@ -1171,7 +1171,7 @@ def build(adapter) -> dict[str, str]:
 
     # --- Lever bore along X through both corners ---------------------------------
     # On the hex axis (sketch x = 0 is model Z = 0), so define_circle emits the
-    # height then the diameter -- the x slot is ignored.
+    # height then the diameter; the x slot is ignored.
     lever = SketchDims()
     check("create_sketch lever bore", adapter.create_sketch("Right"))
     define_circle(

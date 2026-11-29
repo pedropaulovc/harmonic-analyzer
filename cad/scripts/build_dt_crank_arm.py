@@ -92,7 +92,7 @@ def _as_construction(adapter, entity_id: str) -> None:
     """Flag a registered sketch line as construction geometry.
 
     ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set.
+    derived ISketchLine the entity registry binds; rebind before the set.
     """
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
     segment.ConstructionGeometry = True
@@ -107,7 +107,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): every module constant above as a named
-    # global that drives the dimensions below. The mm suffix is load-bearing --
+    # global that drives the dimensions below. The mm suffix is load-bearing:
     # this is an INCH document and the equation manager reads BARE numbers in
     # document units, so an unsuffixed 66 would be read as 66 inches and blow the
     # part up 25.4x. Both end radii are half the width, so the handle end stays
@@ -133,8 +133,8 @@ def build(adapter) -> dict[str, str]:
     # end (every equation target must resolve against the finished model).
     drive_jobs: list[tuple[str, str]] = []
 
-    # Arm outline: two full-radius end caps -- the boss about the origin, the
-    # handle end about the pivot (ch11 p.14) -- joined by the two long edges.
+    # Arm outline: two full-radius end caps (the boss about the origin, the
+    # handle end about the pivot (ch11 p.14)) joined by the two long edges.
     # Direct-to-DB so no inferred relation lands on the caps; the edges'
     # endpoints merge with the cap endpoints at creation (build_dt_pinion_bracket).
     outline = SketchDims()
@@ -357,7 +357,7 @@ def build(adapter) -> dict[str, str]:
 
     # REFERENCE sketches (drawing-simplicity-policy.md `How the repository implements the guidelines`): the sheet prints the pivot and anchor
     # stations from the hub-seat axis, the anchor's offset from the top long
-    # edge and the stock width, yet no feature dimension carries any of them --
+    # edge and the stock width, yet no feature dimension carries any of them;
     # the Hole Wizard placement sketches measure from the origin and the
     # outline is driven by its half-width and tangent constraints.
     # Each reference's driving dimension is the displayed value.  They remain
@@ -533,7 +533,7 @@ def build(adapter) -> dict[str, str]:
         f"handle pivot -> {pivot_axis} (Axis2); axial seam -> {seam_axis} (Axis3)"
     )
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
     # built, so the geometry must not move; the as-built volume captured above is
     # the neutrality reference for the re-check below.
@@ -563,7 +563,7 @@ def build(adapter) -> dict[str, str]:
 
     # HandleSeat datum: the plate face OPPOSITE the origin plane (z =
     # ARM_THICKNESS). The chirality-mirrored drive-train maps part +z to
-    # machine -z, so this is the arm's SOUTH face -- the crank handle's brass
+    # machine -z, so this is the arm's SOUTH face; the crank handle's brass
     # collar butts flush against it (its Right/origin plane mates COINCIDENT
     # here, the flip-free seat idiom; seating on Front@arm instead buried the
     # collar inside the plate, 502 mm^3, 2026-07-05).

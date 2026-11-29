@@ -129,7 +129,7 @@ CONE_AXIS_SOURCE = ("dt-cone-pivot-post", "journal axis")
 @dataclass(frozen=True)
 class ExplodeStep:
     """One native explode step: every instance of ``stems`` meeting ALL
-    ``picks`` -- and, when ``roles`` is set, carrying one of them -- moves
+    ``picks`` (and, when ``roles`` is set, carrying one of them) moves
     ``distance_mm`` along ``axis`` (sign = direction): a world axis, or
     ``"cone"``, the post journal's axis, positive toward the cone's tip."""
 

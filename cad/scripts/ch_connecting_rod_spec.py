@@ -1,4 +1,4 @@
-r"""Connecting-rod dimensional contract -- the single source of truth shared by
+r"""Connecting-rod dimensional contract: the single source of truth shared by
 the part build (``build_ch_connecting_rod.py``) and its manufacturing drawing
 (``draw_ch_connecting_rod.py``).
 
@@ -156,9 +156,9 @@ PIN_HOLE_LIMITS = (1.9685, 1.97866)  # .0775-.0779 in, the reamer's cut
 PIN_HOLE_DIA = 1.9685  # .0775 in, the reamer
 if PIN_HOLE_DIA != PIN_HOLE_LIMITS[0]:
     raise AssertionError("the pin hole's model must be its reamer's size")
-# Every other inside corner a radius this size can seat in -- the slot
+# Every other inside corner a radius this size can seat in (the slot
 # floor's two and the two ledges where the shank's faces meet the fork's root
-# step -- is one modelled fillet, inside the title block's INSIDE CORNERS
+# step) is one modelled fillet, inside the title block's INSIDE CORNERS
 # R.040 MAX, which governs them on the print (machinist review: a tighter
 # all-corners MAX named no function). The shank's four corners onto the
 # ring's OD and the fork's step keep the 1/8 in end mill's radius and print

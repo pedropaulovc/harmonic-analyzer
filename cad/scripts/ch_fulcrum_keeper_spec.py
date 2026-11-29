@@ -1,4 +1,4 @@
-r"""Fulcrum-keeper dimensional contract -- the single source of truth shared by
+r"""Fulcrum-keeper dimensional contract: the single source of truth shared by
 the part build (``build_ch_fulcrum_keeper.py``), its manufacturing drawing
 (``draw_ch_fulcrum_keeper.py``), the channel assembly that places it and the
 top frame that carries its foot-screw taps.
@@ -166,9 +166,9 @@ KEEPER_FITUP_PLACES = 3
 # kinematics; draw_ch_channel_assembly checks it against both.
 KEEPER_FITUP_X_FROM_WEB_MM = 2.8976  # fulcrum 199.9 - column 197.0024
 # The lug centre's own band (owner ruling X-A, 2026-10-18, on the 5d5245a48
-# machinist review): no mate needs the lateral X held tight -- the pair is
+# machinist review): no mate needs the lateral X held tight (the pair is
 # set with the shaft through both bores, the fulcrum's gain
-# sensitivity is ~0.04 %/mm and common to every channel -- so it carries
+# sensitivity is ~0.04 %/mm and common to every channel), so it carries
 # ±.004. build_fr_top_frame reads it for its X-side stacks.
 KEEPER_FITUP_X_BAND_MM = 0.1016  # ±.004 in
 KEEPER_INNER_FACE_FROM_FRONT_SOCKET_MM = tuple(
@@ -209,7 +209,7 @@ KEEPER_TAP_SPEC = HoleSpec(
 )
 
 # --- Set-screw tap: #1-72 down through the crown top on the lug mid-plane
-# (x = 0, z = 0), stopped at the next surface -- the shaft bore -- so it
+# (x = 0, z = 0), stopped at the next surface (the shaft bore), so it
 # never runs on through the lug (the dt_arbor_pedestal apex-tap idiom). ---
 SET_SCREW_THREAD = "#1-72"
 SET_SCREW_HOLE_SPEC = HoleSpec("tapped", SET_SCREW_THREAD, end="through_next")
@@ -233,7 +233,7 @@ def _sag(radius: float) -> float:
 # on the half round read as a boss or hole). A full round tangent to both
 # side faces carries no band of its own (Main ruling B+, 2026-10-15): it
 # prints as the radial reference "(R.275)" and follows the width's .XX band,
-# so it runs CROWN_LEAST_R..CROWN_MOST_R (.270-.280) -- not what an
+# so it runs CROWN_LEAST_R..CROWN_MOST_R (.270-.280), not what an
 # independent radius could drop to, under this tap's 1.5D.
 KEEPER_WIDTH_PLACES = 2
 _CROWN_R_HALF_BAND = _BAND_BY_PLACES[KEEPER_WIDTH_PLACES] / 2.0

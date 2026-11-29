@@ -21,7 +21,7 @@ tine holes are reamed .0775 with no band and the pin is their gauge; owner
 ruling 2026-11-28: a pin that enters by hand rejects the rod (no bond).
 
 Frame (part): pin axis = part Z, axial mid-plane = Front Plane (z = 0); the
-member is the INSTALLED pin -- a Ø PIN_DIA cylinder FORK_THICKNESS long, flush
+member is the INSTALLED pin; a Ø PIN_DIA cylinder FORK_THICKNESS long, flush
 with both tines.
 """
 

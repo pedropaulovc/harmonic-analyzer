@@ -280,7 +280,7 @@ _OIL_HOLE_SHOULDER = (_KEY_PIN_X - 0.008, AXIS_Y - _FLANGE_R - 0.033)
 SIDE_KEEP = {
     "HubDia": (HUB_FRONT_X - 0.004 - HUB_DIA_TEXT_BLOCK[0] / 2.0, AXIS_Y),
     "SpigotDia": (SPIGOT_END_X + 0.040, AXIS_Y - 0.003),
-    # Clear the spigot's whole fit-callout box, not just its dimension line.
+    # Clear the spigot's whole fit-callout box, beyond its dimension line.
     "FlangeDia": (SPIGOT_END_X + 0.083, AXIS_Y),
     "FlangeThick": (
         _side_x(0.0) + 0.004 + FLANGE_THICK_TEXT_BLOCK[0] / 2.0,
@@ -390,7 +390,7 @@ def section_letter_box(tail: tuple[float, float]) -> Box:
 # .068-.124 (the isometric's shaded ink reaches down to y .147 from x .335).
 # Seen along +Z with model +X up, model +Y runs right: the oil hole on the
 # right, the key pin's chord hole on the left, the ream entering from the
-# top -- the face view's frame.  _orient_section reads that frame back.
+# top; the face view's frame.  _orient_section reads that frame back.
 SECTION_CENTER = (0.3735, 0.105)  # where the hub axis lands
 SECTION_POSITION_TOL_M = 1e-4
 # A projected 1 mm step reads off the sheet's axes by less than this.

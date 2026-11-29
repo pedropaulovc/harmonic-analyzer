@@ -1,4 +1,4 @@
-"""Dump the Hole Wizard database tables (ANSI Inch) -- the DEFINITIVE size
+"""Dump the Hole Wizard database tables (ANSI Inch); the DEFINITIVE size
 tokens + hole diameters for the Hole Wizard conversion.
 
 The first geometry probe (diag_hole_wizard.py) showed size tokens like
@@ -51,7 +51,7 @@ def _early(obj, iface: str):
     ``CastTo`` fails here ('Invalid index': the raw dispatch's GetTypeInfo is
     not resolvable), so the wrapper class is taken straight from the already-
     loaded sldworks gen_py module. Early binding makes the interface's [out]
-    params come back as result tuples -- the late-bound byref VARIANTs
+    params come back as result tuples; the late-bound byref VARIANTs
     mis-marshal on GetFastenerTable.
     """
     from solidworks_mcp.adapters import sw_type_info

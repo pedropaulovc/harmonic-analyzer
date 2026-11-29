@@ -29,11 +29,11 @@ else:
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import place_view, save_drawing
 
-from _check import check  # noqa: E402 -- diagnostic path bootstrap
-from _com import _early_bound  # noqa: E402 -- diagnostic path bootstrap
-from _drawing_common import new_project_drawing, render_pdf_png  # noqa: E402 -- diagnostic path bootstrap
+from _check import check  # noqa: E402  # diagnostic path bootstrap
+from _com import _early_bound  # noqa: E402  # diagnostic path bootstrap
+from _drawing_common import new_project_drawing, render_pdf_png  # noqa: E402  # diagnostic path bootstrap
 from _drawing_hole_callout import (
-    add_native_hole_callout,  # noqa: E402 -- diagnostic path bootstrap
+    add_native_hole_callout,  # noqa: E402  # diagnostic path bootstrap
 )
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout  # noqa: E402

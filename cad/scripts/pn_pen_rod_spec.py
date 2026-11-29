@@ -5,8 +5,8 @@ geometry and applies the bands and places below to its model dimensions;
 ``draw_pn_pen_rod`` keeps exactly ``DRAWING_DIMENSIONS`` across its per-view
 keep maps.
 
-Part frame: the origin is the SHOULDER -- the square bar's bottom face, where
-it rests on the v-block top -- on the rod axis. The .197 square runs +Y to the
+Part frame: the origin is the SHOULDER (the square bar's bottom face, where
+it rests on the v-block top) on the rod axis. The .197 square runs +Y to the
 top face (tapped for the adjuster stud); the turned pivot end runs -Y into the
 v-block's pivot bore, so the carriage hangs from the shoulder and can be
 turned (yawed) on the rod and then locked by the v-block set screw.
@@ -42,7 +42,7 @@ PEN_V_BLOCK_NUMBER = _config.parts("pn-pen-v-block")["number"]
 # 90457A730, 360 brass machine key stock, 5 x 5 mm, DIN 6880 undersized
 # (height and width -0.030 to 0.000 mm), 305 mm long (-1.000 to +1.000 mm),
 # $13.23, read live 2026-11-12 (https://www.mcmaster.com/90457A730/).  Its
-# section lies inside SECTION_BAND, so the square stays as supplied -- flats
+# section lies inside SECTION_BAND, so the square stays as supplied; flats
 # and the long edges' factory break (DIN 6880 key stock; the page states no
 # edge form), which the title-block FINISH covers: only the ends are faced,
 # the pivot turned and the stud tap cut.  A size bought and never cut prints
@@ -65,8 +65,8 @@ if not (
     raise AssertionError(f"{STOCK_SKU} key stock is not inside the square's band")
 # Square length: the shoulder sits on the v-block top and the top face carries
 # the jam nut + adjuster stud under the wheel rim. 112 puts the top at the
-# engineerguy 4/4 (9:15-10:34) photo ratio -- rod top ~1.6 rod-lengths of
-# block-top-to-guide spacing above the lower U guide -- and keeps the square
+# engineerguy 4/4 (9:15-10:34) photo ratio (rod top ~1.6 rod-lengths of
+# block-top-to-guide spacing above the lower U guide), and keeps the square
 # engaged in both hanger U guides over the full pen travel
 # (pn_pen_carriage_geom asserts the engagement).
 SQUARE_LENGTH = 112.0  # closure (module docstring); prints 4.41

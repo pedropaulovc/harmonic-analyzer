@@ -75,7 +75,7 @@ HEAD_BASE_Y = BLOCK_HEIGHT - HEAD_HEIGHT
 # v36 geometry (user ruling 2026-09-28): the crankshaft MHA-DT-11 runs directly
 # in the Ø.4385 crank bore (owner ruling 2026-11-23, tool audit Q11; it was
 # Ø.4500), whose height follows the crossed-crank config
-# above the unchanged foot -- no eccentric bushing, no drop, fixed centres.
+# above the unchanged foot; no eccentric bushing, no drop, fixed centres.
 # The boss starts .842 north of the post axis, the harvested head's tangent
 # plane (the Ø42.7506 head, radius 21.3753) on the .XXX grid its station
 # prints at, and runs the harvested 2.8360 in from there.  That station seats
@@ -354,7 +354,7 @@ CRANK_BORE_WEBS_WORST = {
     "top face": _BLOCK_TOP_MIN - _CRANK_AXIS_Y_MAX - _CRANK_BORE_R_MAX,
     "crank boss OD": _printed_limits(CRANK_BOSS_DIA, 2)[0] / 2.0 - _CRANK_BORE_R_MAX,
 }
-# The cast boss itself, not just its bore, must also remain below the top at
+# Both the cast boss and its bore must remain below the top at
 # the closing printed corner.  Its lower edge may blend into the lower body;
 # the nominal boss/head containment above is what the volume oracle requires.
 CRANK_BOSS_TOP_MARGIN_WORST_MM = (
@@ -399,7 +399,7 @@ for _name, _web in MOUNT_OTHER_WEBS_WORST.items():
 
 # Journal-plan reference sketch (Top plane, all construction).  The configured
 # plan angle between the crank axis and the cone-journal axis is REAL model
-# geometry -- ConeShaftNormal's angle -- but no face carries it into a view.
+# geometry (ConeShaftNormal's angle), but no face carries it into a view.
 # Two construction rays and a driving angular dimension use the same
 # ConeIncline owner as the actual plane.
 JOURNAL_REFERENCE_LENGTH = 40.0
@@ -538,10 +538,10 @@ DRAWING_NOTES = ""
 
 # One frame, on the drawing-simplicity-policy.md `GD&T allowlist (rule 5)` allowlist since #906 (USER RULING 2026-09-26,
 # option ii): the crank bore's orientation to the cone journal.  The 16T:64T
-# crossed mesh loses backlash to yaw and tilt of the crank axis -- the #906
+# crossed mesh loses backlash to yaw and tilt of the crank axis (the #906
 # pose study (dt-logs/crankhub/crank-mesh-angle-20260926.jsonl) measured
 # -0.100 at 1 deg of yaw and -0.041 at 1 deg of tilt, toward binding on fixed
-# centres -- and a +/- on a dimension cannot hold an axis's
+# centres), and a +/- on a dimension cannot hold an axis's
 # direction in two planes at once.  A diametral zone of .004 in over the boss
 # holds both to about 0.08 deg; the basic angle is the plan angle the print
 # already carries.  The running fits stay size limits.

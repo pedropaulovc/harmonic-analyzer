@@ -5,8 +5,8 @@ inclined to its axis, carry the crossed-axis accommodation for its straight
 16T crank pinion mate (4:1 crank-to-cone reduction).
 
 Recreated under ``cad/docs/drawing-guidelines.md``. The six blank,
-bore and entry sizes -- outside diameter, face width, round bore, keyway
-width and T, and south bore chamfer -- are NATIVE model dimensions carrying
+bore and entry sizes (outside diameter, face width, round bore, keyway
+width and T, and south bore chamfer) are NATIVE model dimensions carrying
 their own decimal places and, where a mate needs one, their own bands; the
 tooth system a cut-gear print cannot express as dimensions stays in the
 gear-data block drawing-guidelines.md rule 7 (notes: few, flagged, never a
@@ -69,8 +69,8 @@ TEETH = 64
 TOOTH_INCLINATION_DEG = cone_line.INCLINE_DEG
 
 # Face width.  The v36 MHA-DT-05 casting is restored: its crank boss's north
-# face is the collar's tangent plane again, so the 64T's SOUTH face -- seated
-# on MHA-DT-04's thrust collar -- stays where the #1126 ruling put it, 1.5 north
+# face is the collar's tangent plane again, so the 64T's SOUTH face (seated
+# on MHA-DT-04's thrust collar) stays where the #1126 ruling put it, 1.5 north
 # of the 8.0 face the 19.9 station was laid out on (crank_boss_rim holds every
 # MHA-DT-05 north feature off it).  The cone set is a solid stack (user ruling
 # 2026-09-28, dt_cone_gear_stack): the 64T grows NORTH until it bears on T120's
@@ -230,7 +230,7 @@ BASE_TANGENT_SPAN_MM = _PITCH_PROBE.tangent_span_mm(
 )
 # Both ends rounded UP onto the inch grid the sheet prints them at: the
 # lower end inward (an accepted part keeps the source's thinnest tooth), the
-# upper end outward so the modelled nominal -- the source's thickest tooth --
+# upper end outward so the modelled nominal (the source's thickest tooth)
 # stays inside the printed acceptance.
 BASE_TANGENT_SPAN_LIMITS_MM = tuple(
     math.ceil(round(span / MM_PER_IN * _SPAN_SCALE, 6)) / _SPAN_SCALE * MM_PER_IN

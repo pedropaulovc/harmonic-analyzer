@@ -5,8 +5,8 @@ the crank arm and the ebonized grip is a separate brass ferrule, epoxied on
 the MHA-DT-08 tenon and seated on its shoulder; its outer end face runs against
 the arm.  Dimensions live in ``dt_crank_handle_ferrule_spec``.
 
-Layout: one revolve about local +X, in the handle's own frame -- the
-arm-bearing face at x=0, the seat face at x=LENGTH -- so the drive train
+Layout: one revolve about local +X, in the handle's own frame (the
+arm-bearing face at x=0, the seat face at x=LENGTH), so the drive train
 places it with the handle's transform.  Both bore mouths take only the title
 block's edge break (owner ruling 2026-10-24, #1900: MHA-DT-08's relieved tenon
 root no longer needs the seat mouth chamfered), so the profile is a plain

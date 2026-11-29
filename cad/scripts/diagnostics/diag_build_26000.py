@@ -1,4 +1,4 @@
-r"""Mitee-Bite 26000 -- Pitbull edge clamp, tool steel, knife edge, with its #4-40 x 3/8 SHCS.
+r"""Mitee-Bite 26000: Pitbull edge clamp, tool steel, knife edge, with its #4-40 x 3/8 SHCS.
 
 Used as ch-rocker-strap-tl-vn-edge-clamp (MHA-CH-13-TL-VN-50), the four
 clamps that hold the strap blank's edge on the sub-plate (owner,
@@ -291,6 +291,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

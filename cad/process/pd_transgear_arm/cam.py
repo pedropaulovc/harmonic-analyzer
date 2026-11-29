@@ -114,7 +114,7 @@ HEAD_10_MM = (0.312 * IN, 0.190 * IN)
 HEAD_4_MM = (0.183 * IN, 0.112 * IN)
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
-# A reamer's stock on the diameter after its drill: .004–.016 in, the
+# A reamer's stock on the diameter after its drill: .004-.016 in, the
 # chucking-reamer allowance for these sizes.
 REAM_STOCK_MM = (0.004 * IN, 0.016 * IN)
 

@@ -35,7 +35,7 @@ FOOT_HEIGHT = 5.08  # .20, low flange height under the strap
 STRAP_T = 10.16  # .40, strap depth; far face is coplanar with the foot far face
 # Local Z stations. The part origin sits in the strap band, and the band never
 # moved when U34c grew the foot outboard, so every station hangs off the
-# strap's INNER face -- the one the end disc runs against and the foot's far
+# strap's INNER face; the one the end disc runs against and the foot's far
 # face is flush with. The drive train anchors each pedestal on that face.
 STRAP_INNER_Z = 8.0  # strap inner face = foot far face (local +Z)
 STRAP_ROOT_Z = STRAP_INNER_Z - STRAP_T  # strap outer face / ledge root, -2
@@ -169,7 +169,7 @@ SURFACE_FINISHES = (
 # Hidden reference sketches (#810 Codex l4afp, drawing-simplicity-policy.md `How the repository implements the guidelines`): the strap band,
 # the hold-down hole's station off the foot's far face and both lateral
 # locations off the west side face are manufacturing dimensions under the
-# general bands, yet no feature dimension measures them -- the strap band is an
+# general bands, yet no feature dimension measures them; the strap band is an
 # offset extrude, the hole is placed from the origin in the strap band and the
 # profiles are X-centred. Each therefore gets a one-line construction sketch,
 # lying on the part outline so it prints no line of its own, whose single

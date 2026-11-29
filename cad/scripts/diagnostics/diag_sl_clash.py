@@ -2,8 +2,8 @@ r"""Localize the summing-lever <-> neutral-spring top-level clash.
 
 Inserts ONLY ch-channel.SLDASM + output.SLDASM (the clashing pair) at identity,
 runs interference detection, and for every interference dumps the two
-components' assembly-space bounding boxes (mm) plus their AABB overlap region
--- the overlap box is where the 3.99 mm^3 sits, so it names the offending
+components' assembly-space bounding boxes (mm) plus their AABB overlap region;
+the overlap box is where the 3.99 mm^3 sits, so it names the offending
 summing-lever feature by location.
 
 Run (SolidWorks already open)::

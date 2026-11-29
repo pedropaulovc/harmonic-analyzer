@@ -23,8 +23,8 @@ UNIT = drawing_unit("parts/dt-pinion-bracket", _config.parts("dt-pinion-bracket"
 # the origin, the arbor bore at (0, C2C), and the blind follower-pin seat enters
 # the -X edge (machine EAST after the assembly's Ry(180)), ABOVE the pivot.
 # 2026-09 photo re-derive (ch25 page002_img01 at ~10 px/mm on the O22.4 drum,
-# page001_img02): the strap is SHORT and near-vertical -- ~28 pivot-to-arbor,
-# ~15 wide, the pivot block sitting right under the drum -- not the 43 x 18
+# page001_img02): the strap is SHORT and near-vertical (~28 pivot-to-arbor,
+# ~15 wide, the pivot block sitting right under the drum) not the 43 x 18
 # 50-deg-leaning link of the first pass. The follower stud sits ~6 above the
 # pivot on the lift-rod side, resting on the cam collar (the p.68 arrow).
 # #290: WIDTH, C2C and PIN_DROP are kinematic closures (the strap's swing into

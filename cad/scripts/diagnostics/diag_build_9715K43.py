@@ -1,4 +1,4 @@
-r"""McMaster 9715K43 -- high-carbon steel curved disc spring for a 0.190" shaft.
+r"""McMaster 9715K43: high-carbon steel curved disc spring for a 0.190" shaft.
 
 Used as transgear-pivot-spring (MHA-PD-VN-63).  The catalogue facts and the part
 frame are ``transgear_pivot_spring_spec``'s.  One Front-plane half-section
@@ -118,6 +118,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

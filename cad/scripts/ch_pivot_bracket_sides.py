@@ -11,15 +11,15 @@ turn their feet OUTBOARD, away from the rocker bank (user-approved sketch,
 2026-10-09): the south bracket is placed Ry180 (part +Z -> machine -Z), the
 north one IDENTITY. The ears sit 0.7 apart from mid-support, so the two
 support end faces lie at different distances from them; one part serves both
-sides (#1341, option A): its foot ``FOOT_Z1`` ends at the nearer end face --
-the south one -- its length taken down to the printed .XX grid, and short of
+sides (#1341, option A): its foot ``FOOT_Z1`` ends at the nearer end face
+(the south one) its length taken down to the printed .XX grid, and short of
 the north one. The bracket has one MHA-CH-VN-57 hold-down hole in its foot's
 free run from the ear's outboard face to the foot end, its station
 ``HOLE_Z`` given at the title block's .XX from the ear's inboard face, the
 face fit-up sets (``ch_pivot_bracket_spec`` holds the bands). The hole lies in
-both sides' windows between two worst-case limits -- the screw head clear of
+both sides' windows between two worst-case limits (the screw head clear of
 the ear's outboard face, and the support's transferred seat keeping its wall
-to the support's end face -- mid-window, its station rounded to the printed
+to the support's end face) mid-window, its station rounded to the printed
 .XX grid. The support's length is the fr part's own; this module proves the
 foot fits it.
 """

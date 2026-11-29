@@ -1,4 +1,4 @@
-r"""McMaster 90280A203 -- #8-32 x 1-1/2 steel fillister head slotted screw.
+r"""McMaster 90280A203: #8-32 x 1-1/2 steel fillister head slotted screw.
 
 Live catalogue dimensions verified 2026-10-08; the shared fillister recipe
 retains its existing family head/slot/thread modelling conventions.

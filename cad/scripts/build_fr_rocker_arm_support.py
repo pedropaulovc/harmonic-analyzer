@@ -33,46 +33,46 @@ Geometry (mm), source casting with the corrected top-down hold-down interface
 (model frame: X = extrude/width, Y = height with the wide foot at Y=-88.9,
 Z = wall thickness):
 
-* **Wall** -- trapezoid, wide foot ``Z ±31.75`` at ``Y=-88.9`` tapering to
+* **Wall**; trapezoid, wide foot ``Z ±31.75`` at ``Y=-88.9`` tapering to
   ``Z ±8.382`` (.330) at ``Y=+88.9``; mid-plane extrude 192.024 (7.56,
   ``X ±96.012``): the source's 177.8, widened .28 an end for the pivot
   brackets' feet at the .300 pitch (#1038;
   ``fr_rocker_arm_support_spec.SUPPORT_HALF_MACHINE_Z``).
-* **CavityCut** -- 127 mm cavity square (``±63.5``), Through-All-Both -> the
+* **CavityCut**: 127 mm cavity square (``±63.5``), Through-All-Both -> the
   central cavity, leaving 6.35 mm shell walls (whole ``CavityProfile``).
-* **WindowCut1 / WindowCut2** -- ONE shared 165.1 mm window square
+* **WindowCut1 / WindowCut2**: ONE shared 165.1 mm window square
   (``WindowProfile``, ``±82.55``), so the top rail is the source's 6.35, as
   deep as the side posts and the foot. Each cut is a Through-All that STARTS
   ``WEB`` (6.35) off the sketch plane in the opposite direction (forward /
   reverse, the second re-selecting ``WindowProfile`` -> a shared-sketch
-  reference), so the 2*WEB band between them survives as the central web --
+  reference), so the 2*WEB band between them survives as the central web;
   the source's ``FromOffsetDistance`` / ``ReverseDirection`` pair, reproducing
   the two-sketches-feed-three-cuts tree. The web is 12.70 (1/2 in), uniform
   along the length and symmetric about the centre plane, up from the source's
   6.35, to carry the bracket seats (owner Q13c, 2026-10-16).
-* **CornerFillet** -- R12.7 on the four cavity corner edges.
-* **PocketCornerFillet** -- R6.35 on the four corners of each opposed pocket.
-* **PocketFloorFillet** -- R0.8 around each pocket's floor-to-wall corner,
+* **CornerFillet**: R12.7 on the four cavity corner edges.
+* **PocketCornerFillet**: R6.35 on the four corners of each opposed pocket.
+* **PocketFloorFillet**: R0.8 around each pocket's floor-to-wall corner,
   inside the title block's ``INSIDE CORNERS R.040 MAX`` (no local callout).
-* **FootClearanceHoles** -- a single Hole Wizard (``HoleWzd``) feature, 4x
+* **FootClearanceHoles**: a single Hole Wizard (``HoleWzd``) feature, 4x
   5/16 in clearance drills through the 6.35 mm foot from its top seat
   (Y=-82.55) at ``(X ±60.325, Z ±17.4498)`` (2.375, .687). One feature carries all four
   placement points; the visible 1/4-20 hex-head screws install from the top
   into through-tapped seats in the harmonic base.
-* **RimChamfer** -- .06 / 45° on the 12 inner-frame opening edges, both end
+* **RimChamfer** (.06 / 45° on the 12 inner-frame opening edges, both end
   faces' foot edges, the two slant faces and one fillet face, with tangent
-  propagation -- i.e. the whole window rim and ten of the twelve outside
+  propagation) i.e. the whole window rim and ten of the twelve outside
   edges; the end faces' top edges, under the MHA-CH-08 feet, keep the title
   block's break so the bracket seats keep their end wall (#1038).
-* **BracketSeats** -- one Hole Wizard feature, 2x #8-32 bottoming-tapped seats
+* **BracketSeats**: one Hole Wizard feature, 2x #8-32 bottoming-tapped seats
   down from the top face on the centreline, under the MHA-CH-08 pivot
   brackets' hold-down holes, each wholly in an end post, outboard of the
   cavity (``rocker_bracket_seat_layout`` owns their stack; the print
   transfers them from the set brackets at assembly).
-* **SeatStationReference** -- a blanked Top-plane sketch of two construction
+* **SeatStationReference**: a blanked Top-plane sketch of two construction
   lines, each end face to its seat's centre, whose dimensions VIEW B prints as
   REF (the transfer stays the method; the REF says where the seats land).
-* **CavityLocationReference** / **WebLocationReference** -- blanked Front- and
+* **CavityLocationReference** / **WebLocationReference**: blanked Front- and
   Right-plane sketches of construction chords on drawn edges, whose dimensions
   locate the cavity and the pockets from the -X end face and the top face (the
   front view), and the web from the base's edge and each top-flat edge from
@@ -162,7 +162,7 @@ PART_NAME = "fr-rocker-arm-support"
 # painted the frame's RAL 6005 green (#2394), so it renders green.
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
-# Trapezoid (Sketch1) -- wide foot / narrow top: WIDE / NARROW / HALF_Y, the
+# Trapezoid (Sketch1); wide foot / narrow top: WIDE / NARROW / HALF_Y, the
 # window half BIG and the FOOT_THICKNESS they leave are
 # fr_rocker_arm_support_section_spec's (pure data, so the base, frame, drive
 # train and drawing spec read them without importing this COM script). On the
@@ -1006,7 +1006,7 @@ def _cut_through_all(
     ``start_offset_mm`` reproduces the windows: each window cut shares one
     centered window square but STARTS ``start_offset_mm`` off the sketch plane
     (forward / reverse, opposite ``flip_start``), so the 2*offset band between
-    them survives as the central web -- exactly the source's
+    them survives as the central web; exactly the source's
     ``FromOffsetDistance``/``ReverseDirection`` pair.
     """
     model = adapter.currentModel
@@ -1070,7 +1070,7 @@ def build(adapter) -> dict[str, str]:
     # Editable knobs: named equation-manager globals (mm) that drive every
     # profile sketch's dimensions, so a GUI edit to a global reshapes the part
     # and round-trips into the script (same self-naming treatment as the 71
-    # tracked parts -- see build_fr_top_frame.py). Lengths carry an explicit `mm`:
+    # tracked parts, see build_fr_top_frame.py). Lengths carry an explicit `mm`:
     # the part is modelled inch, and the equation manager evaluates bare numbers
     # in DOCUMENT units, so an unsuffixed global would be read as inches.
     set_global(adapter, "FootHalf", f"{WIDE}mm")  # trapezoid foot half-width (Z)
@@ -1145,14 +1145,14 @@ def build(adapter) -> dict[str, str]:
     # window/cavity sketches are SINGLE origin-centred squares on the Front plane,
     # drawn center-rectangle style (four real sides + two construction diagonals),
     # matching the source's segment set:
-    #   * WindowProfile -- the 165.1 mm window square. WindowCut1 and WindowCut2
+    #   * WindowProfile: the 165.1 mm window square. WindowCut1 and WindowCut2
     #     BOTH consume this ONE sketch (the second re-selects it -> a shared-sketch
     #     reference), each a Through-All cut that STARTS WEB (6.35) off the
     #     sketch plane in the opposite direction, so the 2*WEB band between them
-    #     survives as the central web -- the source's FromOffsetDistance/
+    #     survives as the central web; the source's FromOffsetDistance/
     #     ReverseDirection pair, not a sketch gap. The square drives off
     #     WindowOuter.
-    #   * CavityProfile -- the 127 mm cavity square; CavityCut consumes it whole
+    #   * CavityProfile: the 127 mm cavity square; CavityCut consumes it whole
     #     (Through-All-Both). Drives off CavHalf.
     # Built in the source's creation order (window profile, then cavity) and cut
     # in the source's order (cavity, then the two windows).
@@ -1192,12 +1192,12 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "CavityProfile")
     drive_jobs += cavity.apply(adapter, "CavityProfile")
 
-    # CavityCut: cavity -- whole CavityProfile, Through-All-Both.
+    # CavityCut: cavity; whole CavityProfile, Through-All-Both.
     _cut_through_all(adapter, "CavityProfile", both=True, reverse_dir=False)
     name_last_feature(adapter, "CavityCut")
     volume_check(adapter, "CavityCut", CAVITY_CUT_VOLUME, 200)
 
-    # WindowCut1: one window -- Through-All forward, started WEB off-plane.
+    # WindowCut1: one window, Through-All forward, started WEB off-plane.
     _cut_through_all(
         adapter,
         "WindowProfile",
@@ -1209,7 +1209,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "WindowCut1")
     volume_check(adapter, "WindowCut1", WINDOW_CUT1_VOLUME, 200)
 
-    # WindowCut2: the other window -- the SAME WindowProfile, Through-All reverse,
+    # WindowCut2: the other window; the SAME WindowProfile, Through-All reverse,
     # started WEB off-plane the other way (leaves the 2*WEB central web).
     _cut_through_all(
         adapter,
@@ -1261,7 +1261,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "FootClearanceHoles", FOOT_HOLED_VOLUME, 200)
 
     # 8. RimChamfer: 1.524 mm (.06) / 45° around the whole window rim and ten
-    #    of the twelve outside edges -- the +X end face's foot edge first (it
+    #    of the twelve outside edges; the +X end face's foot edge first (it
     #    carries the size), the -X end face's foot edge, the 12 inner-frame
     #    opening edges, plus the slant/fillet faces, tangent-propagated; the
     #    end faces' top edges keep the title block's break.
@@ -1299,7 +1299,7 @@ def build(adapter) -> dict[str, str]:
 
     # Apply the deferred drive equations now that the whole model + a rebuild
     # exist, so every named-dim target resolves. Each equation evaluates to the
-    # value just built, so the geometry must not move -- the re-check below is
+    # value just built, so the geometry must not move; the re-check below is
     # the proof.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:

@@ -2,7 +2,7 @@ r"""Pure-data dimensional contract shared by the pinion engage lever and its
 manufacturing drawing.
 
 PURE DATA, no SolidWorks/COM imports.  A hub slipped over the lift rod's front
-end, with a straight Ø6 grip rod rising out of it -- turned steel.  The MHA-DT-30 pin
+end, with a straight Ø6 grip rod rising out of it, turned steel.  The MHA-DT-30 pin
 (U36) match-drilled through hub and rod at assembly carries the drive torque, so
 the bore is a plain slip fit.  The nominals drive the part's named equation
 globals AND the drawing's coordinate math; the marked-dimension map keeps the
@@ -53,7 +53,7 @@ LIFT_ROD_NUMBER = "MHA-DT-17"
 BORE_BAND = (0.1016, 0.0)  # ANALYSIS (upper, lower) deviations
 # drawing-guidelines.md rule 17 (walls .080 target / .060 floor at the worst
 # printed bands): the end wall behind the blind bore is what the two .XX
-# baselines from face B leave -- the overall length to the crown apex less
+# baselines from face B leave; the overall length to the crown apex less
 # the bore depth.  ENFORCE r1 (#1011) struck its former own band (a tight
 # band rescuing a wall, naming no mate); the deeper crown carries it.
 END_WALL_ON_AXIS_WORST = (
@@ -67,7 +67,7 @@ _FLOOR_CORNER_R = BORE / 2.0 + deviations(BORE_BAND)[1]
 END_WALL_AT_FLOOR_CORNER_WORST = END_WALL_ON_AXIS_WORST - (
     _CAP_R_MIN - (_CAP_R_MIN**2 - _FLOOR_CORNER_R**2) ** 0.5
 )
-# Rule 17's target, not only its floor, at both stations.
+# Rule 17's target (beyond its floor) at both stations.
 if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
     raise AssertionError(
         f"end wall {END_WALL_ON_AXIS_WORST:.2f} on the axis, "
@@ -125,8 +125,8 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked dimension must state its decimal places")
 
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): nothing on the lever runs or slides any more -- the pinned hub is a
-# static slip fit -- so no surface carries a roughness symbol.
+# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): nothing on the lever runs or slides any more (the pinned hub is a
+# static slip fit), so no surface carries a roughness symbol.
 SURFACE_FINISHES = ()
 
 # The match-drill requirement rides the pin hole's own callout (drawing-guidelines.md

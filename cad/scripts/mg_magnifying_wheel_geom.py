@@ -1,4 +1,4 @@
-r"""Magnifying-wheel nominal geometry -- the drawing-FREE constant block shared
+r"""Magnifying-wheel nominal geometry: the drawing-FREE constant block shared
 by the part build, its ``_spec`` (drawing contract), the wire solvers and
 ``build_mg_magnifier_assembly``.
 

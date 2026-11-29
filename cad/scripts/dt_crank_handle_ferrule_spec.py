@@ -21,7 +21,7 @@ Issue #290: the sheet prints decimal inch (``drawing_unit: in``); lengths
 stay physical millimetres, each the exact decimal of its printed inch value.
 
 Local frame: the axis is local +X, the part's origin plane is the arm-bearing
-end face (x=0), and the seat face against the oak shoulder is at x=LENGTH --
+end face (x=0), and the seat face against the oak shoulder is at x=LENGTH;
 the handle's own frame, so the drive train places both with one transform.
 
 PURE DATA, no SolidWorks/COM imports.

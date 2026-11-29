@@ -1,4 +1,4 @@
-r"""Amplitude-bar dimensional contract -- the single source of truth shared by
+r"""Amplitude-bar dimensional contract: the single source of truth shared by
 the part build (``build_ch_amplitude_bar.py``) and its manufacturing drawing
 (``draw_ch_amplitude_bar.py``).
 
@@ -60,8 +60,8 @@ BAR_DEPTH = 0.25 * MM_PER_IN  # 6.35
 BAR_STOCK_UNDERSIZE = 0.002 * MM_PER_IN  # 0.051
 # Notch widths: one-sided bands (user ruling 2026-09-27, #1038). The legacy
 # 1/8" (3.175) width left the top notch under the lever's max material. Each
-# width's modelled nominal is its minimum -- the straddled plate at max
-# material plus the running floor -- and the band sits all on the plus side,
+# width's modelled nominal is its minimum (the straddled plate at max
+# material plus the running floor), and the band sits all on the plus side,
 # so a notch is never narrower than its plate. The 0.25 novice spare
 # (rocker_bank_layout.MARGIN_SPARE) is deliberately left out.
 # The top notch (owner ruling 2026-10-15, #1038 option 2): the lever plate

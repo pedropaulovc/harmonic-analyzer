@@ -165,7 +165,7 @@ SHEET_SCALES = {name: SHEET_SCALE for name in SHEET_NAMES}
 # The plans and every annotation laid out on them stand PLAN_DROP lower than
 # at r1 (run 20261018T193840449Z): the post-mount taps' callout above the
 # hole-location plan grew from two rows (10.3 mm, centred on its requested y)
-# to four -- the break override and the mate under the thread -- and the
+# to four (the break override and the mate under the thread), and the
 # plate's top edge (248.0 mm at r1) would have run through them.
 PLAN_DROP = 0.009
 
@@ -698,8 +698,8 @@ HOLDDOWN_CALLOUT_XY = (0.1834, 0.0657)
 # drew the plate the other way up from C-C).  With no face named a reader
 # cannot tell the relief (top) from the counterbore (underside).  Each label
 # is a pointer note on its face: (view key, text, model x candidates in mm, model
-# y in mm, which candidate -- the one furthest "max" right or "min" left on
-# the sheet -- and the note's upper-left corner relative to the tip).  A
+# y in mm, which candidate, the one furthest "max" right or "min" left on
+# the sheet, and the note's upper-left corner relative to the tip).  A
 # label's text is 22.1 (TOP FACE) / 24.7 (UNDERSIDE) x 3.6 mm (r8).  Each
 # tip stands ~2 mm beyond one end of its text, so the leader leaves that end
 # without running back through the letters (r6: two leader-through-own-text
@@ -1000,7 +1000,7 @@ def _position_section_label(adapter: Any, section: Any) -> None:
 # INote.GetExtent is read off the drawing as displayed, to the pixel: every
 # maximised 1280x752 seat (2.1 px/mm) read detail B's box at the same point,
 # 0.22/-0.16 mm off its request, and a 1024x640 one (0.95 px/mm) left it
-# 0.70/-0.39 mm off after both corrections -- each residual under one pixel.
+# 0.70/-0.39 mm off after both corrections; each residual under one pixel.
 # The label is moved and read zoomed onto its own box, plus this margin, so
 # a pixel is about a tenth of a millimetre whatever the seat's window.
 VIEW_LABEL_ZOOM_MARGIN = 0.005
@@ -1250,7 +1250,7 @@ def _look_section_south(
 PIVOT_SECTION_BORE_XY = (0.372, SECTION_SHIFT[1] + 0.09865)
 # Looking south, A-A's outline is the whole plate south of the cut, 131 mm
 # across at 2:1 (run 20261023T182942818Z: 28.2 mm past the border), as C-C's
-# was (r9), so it is cropped to its strip the same way -- but only once its
+# was (r9), so it is cropped to its strip the same way, but only once its
 # model dimensions are imported and curated: cropped first, the PlateThk
 # import found nothing to attach to (run 20261023T185029293Z), its native
 # witnesses standing at the plate's far south-west extent.  The carrier
@@ -2013,7 +2013,7 @@ def _assert_corner_radius_attachment(
             center = model_point_in_view(adapter, view, circle[:3], label=f"{name} owned circle")
             candidates.append((edge, circle, center))
     # W18 (5db29554, run d9711228): the open pivot relief crosses the NW
-    # fillet, so its plan arc is two physical edges on one circle -- one on
+    # fillet, so its plan arc is two physical edges on one circle; one on
     # the 6.35 top, one on the 6.10 relief floor.  Every owned visible arc
     # must share the plan centre and radius; the arrow must land on one.
     plan = [(circle[0], circle[2], circle[6]) for _edge, circle, _center in candidates]

@@ -284,7 +284,7 @@ FLAT_NORMAL_FROM_PIN_AXIS_DEG = math.degrees(
 FLAT_PLANE = "FlatPlane"
 FLATS_VIEW = "SET SCREW FLATS"
 
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the rod turns in the pivot blocks' west bores -- the one running
+# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the rod turns in the pivot blocks' west bores; the one running
 # surface on the part.
 SURFACE_FINISHES = (
     SurfaceFinishControl(
@@ -297,14 +297,14 @@ SURFACE_FINISHES = (
 # (drawing-guidelines.md rule 11 (turned parts read like the lathe)).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RodProfile": {"RodDia", "RodBody", "CapR", "RodOverall"},
-    # U36: the MHA-DT-30 pin hole, located from the flat front end face -- the
+    # U36: the MHA-DT-30 pin hole, located from the flat front end face; the
     # part origin sits on that face, so the circle's own anchor IS the
     # front-end baseline (drawing-guidelines.md rule 10 (dimension from a real feature)).
     "PinHoleProfile": {"PinHoleDia", "PinHoleZ"},
     # The set-screw flats' sketch (FLAT_PLANE) carries both lengths, both
-    # rim-side edges off the crown rim -- the datum the rig sets flush with
+    # rim-side edges off the crown rim (the datum the rig sets flush with
     # the back block, so the stations read straight against the cams'
-    # feeler-set screws -- and the one across-flat size both flats share.
+    # feeler-set screws), and the one across-flat size both flats share.
     "FlatProfile": {
         "FrontFlatLen",
         "BackFlatLen",

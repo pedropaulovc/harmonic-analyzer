@@ -1,23 +1,23 @@
 r"""Minimal isolated repro: a CopyWithMates2 copy CARRYING a GEAR mate parks
-SPUN off the seed -- the stored-phase wander that disqualified copying the
+SPUN off the seed; the stored-phase wander that disqualified copying the
 mesh in the drive-train cylinder ladder (diag_cwm_cylinder.py measured it at
 9.1229 deg on the production assembly, both copies, rebuild-stable).
 
 This is the GEAR-mate flavor of the free-DOF landing documented in
 diag_cwm_min.py: a gear mate couples rotation INCREMENTS, it never defines
 absolute phase, so the copy's spin is positionally unconstrained and the
-solver parks it at a station of its own choosing -- NOT at the seed's phase,
+solver parks it at a station of its own choosing, NOT at the seed's phase,
 even though the copy inherits the seed's transform and its mates come out
 value-identical. Measured here (SW 2026 SP2), and what makes the gear case
 nastier than the plain free-DOF case:
 
-* The park angle is a CONSTANT: 9.1229 deg -- the EXACT angle the production
+* The park angle is a CONSTANT: 9.1229 deg; the EXACT angle the production
   drive-train probe measured (diag_cwm_cylinder.py, 122-component assembly,
   different ratios 120:6 vs 1:2, different geometry, both copies). The
   wander is a solver constant, not context. (Curiously close to the
-  8.5-9.5 mm translation park of diag_cwm_min -- same family.)
+  8.5-9.5 mm translation park of diag_cwm_min; same family.)
 * GetConstrainedStatus is NO GUARD: geared to a FIXED partner, the seed here
-  reads FULLY-DEFINED -- and its copy still parks 9.1229 deg off. The folk
+  reads FULLY-DEFINED, and its copy still parks 9.1229 deg off. The folk
   rule "only copy fully-constrained seeds" (every vendor demo) does not
   protect a gear mate's phase, because no mate ever defines it.
 * The park is REBUILD-STABLE (a rebuild never moves a free DOF), so nothing
@@ -28,12 +28,12 @@ nastier than the plain free-DOF case:
   put cannot do is fix the RELATIONSHIP the copied mate recorded at copy
   time, and in production the correction paths that re-solve the coupling
   (drag, transient drivers, the kinematics sweep) turn the partner TRAIN
-  through the mesh -- with per-station ratios, cranking every
+  through the mesh; with per-station ratios, cranking every
   already-placed gear differentially.
 
 The remedy this script demonstrates (the production recipe shipped in
 build_dt_drive_train_assembly.py): DELETE the copied gear mate (nothing then
-stores any spin state), PUT the copy at the design phase (holds -- exactly
+stores any spin state), PUT the copy at the design phase (holds; exactly
 the diag_cwm_min case), and author a FRESH gear mate, which records the
 correct phase from the CURRENT pose and carries its ratio natively.
 
@@ -47,7 +47,7 @@ Measured trace (default variant)::
 
 Smallest slice that shows it (found by stripping the cylinder-ladder probe):
 ONE part document with ZERO solid bodies and a single reference axis
-(Top-plane x Right-plane intersection -- 1 feature), inserted THREE times:
+(Top-plane x Right-plane intersection; 1 feature), inserted THREE times:
 
     A  fixed at the origin      the seed's arbor + mesh partner (no mates)
     C  fixed one step over      the COPY's mesh partner (no mates)
@@ -56,16 +56,16 @@ ONE part document with ZERO solid bodies and a single reference axis
                                 DOF) + a 1:2 GEAR mate to A's axis
 
 One CopyWithMates2 call copies B with the distance slot re-valued one step
-and the GEAR slot re-pointed at C's axis (Repeat=false + NewEntityToMateTo
--- each production station meshes a DIFFERENT partner; same wizard path).
+and the GEAR slot re-pointed at C's axis (Repeat=false + NewEntityToMateTo;
+each production station meshes a DIFFERENT partner; same wizard path).
 The copy lands translation-exact and SPUN off the seed; the spin survives a
 rebuild; a raw phase put lands and holds through a plain rebuild but cannot
 rewrite the mesh relationship the copied mate recorded; delete-put-remesh
 heals it for real and HOLDS.
 
-pywin32 only -- NO repo imports, deliberately (the diag_cwm_min.py
-convention): the script must run unmodified on any machine with pywin32 --
-a vendor ticket, a clean seat -- so it cannot import ``_telemetry``, and
+pywin32 only (NO repo imports, deliberately (the diag_cwm_min.py
+convention): the script must run unmodified on any machine with pywin32)
+a vendor ticket, a clean seat, so it cannot import ``_telemetry``, and
 its printed measurement trace IS its machine-readable output (the exemption
 AGENTS.md's log-don't-print rule reserves for stdout a caller consumes).
 SolidWorks must already be open; the script creates its own throwaway
@@ -84,7 +84,7 @@ Use --visible geometry so the phase can be seen. Menu paths are SW 2024-2026.
 
 1. New part. Sketch a circle (R 5 mm) on the Front plane, extrude 10 mm.
    Sketch a small circle (R 1 mm) at (x=+3 mm, y=0) on the cylinder's front
-   face, extrude 2 mm -- the phase MARKER. (The script's default variant
+   face, extrude 2 mm; the phase MARKER. (The script's default variant
    shows the same numbers with zero solids and just a reference axis; the
    marker only makes it visible.) Save as %TEMP%\cwm_gear_min.SLDPRT.
 2. New assembly. Insert the part THREE times: A at the origin, C ~40 mm to
@@ -95,31 +95,31 @@ Use --visible geometry so the phase can be seen. Menu paths are SW 2024-2026.
      b. Distance: B's Front plane <-> the ASSEMBLY's Front plane, 20 mm.
      c. Gear mate (Mate > Mechanical > Gear): B's axis <-> A's axis,
         ratio 1:2. NOTE: because A is fixed, B now reads FULLY DEFINED in
-        the tree (no "(-)") -- yet its phase was never positionally
+        the tree (no "(-)"), yet its phase was never positionally
         defined. Its marker points +X.
 4. Copy with Mates: select B, Insert > Component > Copy with Mates. Step
    through the mates: keep the coaxial reference (A's axis), set the
    DISTANCE to 45 mm (re-select the assembly Front plane), and for the GEAR
    mate RE-SELECT the partner as C's axis. Place one copy.
-5. RESULT: the copy sits at the right distance, coaxial as asked -- but its
+5. RESULT: the copy sits at the right distance, coaxial as asked, but its
    MARKER is rotated ~9.1 deg away from the seed's (+X). Ctrl-Q: it stays
    rotated. The mesh phase recorded against C is wrong by that angle, and
    the fully-defined-looking seed did not prevent it.
 6. The trap: there is no in-place fix. Dragging the copy to phase (Move
-   Component with rotate) is refused -- the gear mate couples it to the
+   Component with rotate) is refused; the gear mate couples it to the
    fixed C; on a free train the drag turns every coupled gear instead. And
    editing the gear mate re-records nothing.
 7. The remedy (what the production build does): DELETE the copy's gear
-   mate, rotate the copy so its marker matches the seed (Move Component --
+   mate, rotate the copy so its marker matches the seed (Move Component;
    now free, it stays), then add a FRESH gear mate to C's axis. Ctrl-Q:
-   the phase holds -- a fresh mate records the CURRENT pose as its phase.
+   the phase holds; a fresh mate records the CURRENT pose as its phase.
 
 LATE-BOUND PROBE: this script drives SolidWorks through its own
 ``GetObject``/``Dispatch`` (or a raw ``adapter.currentModel``), NOT the makepy
 wrapper, so its ``[out]`` params land in the ``VT_BYREF`` VARIANTs passed in
 rather than in the return tuple. That is the OPPOSITE of the build path, where
 ``_com._early_bound`` guarantees an early-bound object and the outs ride the
-return tuple. Both are correct for their binding -- mixing them is the trap that
+return tuple. Both are correct for their binding: mixing them is the trap that
 reads as "no data" instead of failing. See memory/sw-assembly-mate-diagnostics-api.md.
 """
 
@@ -152,7 +152,7 @@ def flag(obj, *names):
 
 def new_part(sw, path: str, visible: bool) -> str:
     """A throwaway part in %TEMP%: ONE reference axis (Top x Right = the
-    Z axis), zero solids -- or, with --visible, plus a cylinder and an
+    Z axis), zero solids, or, with --visible, plus a cylinder and an
     off-centre phase marker."""
     part = flag(sw.NewPart(), "SaveAs3", "GetTitle", "ClearSelection2",
                 "InsertAxis2")
@@ -294,7 +294,7 @@ def main() -> int:
 
         before = {x.Name2 for x in asm.GetComponents(True)}
         # Copy B: distance slot re-valued one step, GEAR slot re-pointed at
-        # C's axis (every production station meshes a DIFFERENT partner) --
+        # C's axis (every production station meshes a DIFFERENT partner);
         # Repeat=false + NewEntityToMateTo, the documented wizard path.
         ents = [entity(asm, f"Axis1@{na}@{title}", "AXIS")._oleobj_,
                 entity(asm, "Front Plane", "PLANE")._oleobj_,
@@ -326,7 +326,7 @@ def main() -> int:
 
         # Measurement: a raw put of the PHASE with the copied mesh still
         # present. Measured: it lands AND holds through a plain EditRebuild3
-        # (nothing re-solves a free DOF) -- but it cannot rewrite the
+        # (nothing re-solves a free DOF), but it cannot rewrite the
         # relationship the copied mate recorded, and production correction
         # paths that re-solve the coupling (drag/drivers/kinematics) turn
         # the partner train instead. Hence the fresh-mesh remedy below.
@@ -339,8 +339,8 @@ def main() -> int:
         asm.EditRebuild3()
         _, spin3 = report("copy post-put+rebuild", copy, want, seed_rot)
 
-        # The remedy (the production recipe): delete the copied gear mate --
-        # nothing then stores spin state -- put the phase (holds), author a
+        # The remedy (the production recipe): delete the copied gear mate
+        # (nothing then stores spin state) put the phase (holds), author a
         # FRESH gear mate to C, which records the phase from the CURRENT
         # pose. GearMate1 = the authored seed mesh, GearMate2 = the copy's.
         delete_mate(asm, "GearMate2")

@@ -53,7 +53,7 @@ OUTBOARD_SCALE = 1.3
 # The arm is 1 x 5/16-in cold-finished flat bar with its width left as rolled.
 # On cold-finished flats the width sets the mill tolerance, and a 1-in bar is
 # held to 0.004 in (OnlineMetals cold-roll steel tolerances, "over 0.75 to 1.5
-# incl., +/-0.004"; Speedy Metals 1018, "-0.004"; both 2026-09-25) -- far
+# incl., +/-0.004"; Speedy Metals 1018, "-0.004"; both 2026-09-25); far
 # inside the .X band.  The minus side is what the U29 cheek reads.
 ARM_WIDTH = 1.0 * MM_PER_IN
 ARM_STOCK_MILL_MINUS_IN = Fraction(4, 1000)
@@ -247,8 +247,8 @@ FIDUCIAL_MODEL_DEPTH = 0.2
 ARM_FIDUCIAL_RADIUS = (ARM_WIDTH + HUB_SEAT_DIA) / 4.0
 SHAFT_FIDUCIAL_RADIUS = 2.5
 
-# U27: the two thin walls of the matched arm/hub/pin set -- the hub web between
-# the seam pin and the bore, and the arm cheek around the hub seat -- are judged
+# U27: the two thin walls of the matched arm/hub/pin set (the hub web between
+# the seam pin and the bore, and the arm cheek around the hub seat) are judged
 # at the worst case of the printed bands after both edge breaks.  The seat's
 # printed band is MHA-DT-06's .XX bore; MHA-DT-31's seat is turned to it less
 # the slip clearance, so at worst it is the bore's minimum less the widest

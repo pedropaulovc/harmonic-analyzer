@@ -9,7 +9,7 @@ artwork with the former 100 x 55 plate. The #290 inch rebake scales it to
 3.95 x 1.79 (``fr_nameplate_spec``). The nearby stamped '2' is a separate
 base feature, not modelled here.
 
-Acid-etched (owner ruling 2026-11-20 (Pedro), #2313: "A" -- etch the field
+Acid-etched (owner ruling 2026-11-20 (Pedro), #2313: "A", etch the field
 ~.010 (.008-.012); letters and border proud and polished). The field is
 etched to one time-set depth (``fr_nameplate_drawing_spec.FIELD_DEPTH``,
 printed as its limits); the border and the filled letters and ornament stand
@@ -169,7 +169,7 @@ LETTERS_AREA_MM2 = 616.9850497085362
 
 # Four corner mounting screws (the shared stock #4-40 brass fillister-screw,
 # Ø2.8448 major diameter) at SCREW_XY in the border band: #4 CLOSE clearance
-# (Ø3.048 -- the same HoleSpec build_pd_guide_lock cuts for the same screw;
+# (Ø3.048; the same HoleSpec build_pd_guide_lock cuts for the same screw;
 # memory/fastener-policy-us-customary). History: the holes were #2-56 normal
 # fit Ø2.591 from a "#2 screw" guess; the 2026-09-02 p.71 re-read sized the
 # heads (~Ø5.5 on the 100 plate) to the catalog #4-40 fillister, whose Ø2.9
@@ -535,7 +535,7 @@ def build(adapter) -> dict[str, str]:
         "extrude plate",
         # Extrude the body in -Z so the decorated z=0 face (where the field is
         # etched) is the EXPOSED FRONT face (normal +Z), not buried behind the
-        # body -- the traced lettering then reads correctly with no mirror.
+        # body; the traced lettering then reads correctly with no mirror.
         adapter.create_extrusion(
             ExtrusionParameters(depth=PLATE_THICKNESS, reverse_direction=True)
         ),
@@ -550,11 +550,11 @@ def build(adapter) -> dict[str, str]:
 
     # Four corner screw through-holes: ONE native Hole Wizard clearance
     # feature (4 placement points) for the #4-40 brass fillister mounting
-    # screws -- #4 CLOSE fit Ø3.048 (SCREW_HOLE_SPEC; memory/fastener-policy-
+    # screws, #4 CLOSE fit Ø3.048 (SCREW_HOLE_SPEC; memory/fastener-policy-
     # us-customary). Cut BEFORE the etched field: wizard_holes locates its
     # face by enumerating every face of the body (COM roundtrips per face),
-    # and the traced artwork explodes the body into thousands of wall faces
-    # -- placing this feature after the former engraving measured >20 min of
+    # and the traced artwork explodes the body into thousands of wall faces;
+    # placing this feature after the former engraving measured >20 min of
     # face-walk (both runs hung here, front and back face alike). On the bare
     # slab the pristine back face at z=-PLATE_THICKNESS carries all four
     # stations and through-all is geometrically identical from either side.
@@ -627,7 +627,7 @@ def build(adapter) -> dict[str, str]:
     _section_plane(adapter)
     _section_reference(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
     # built, so geometry must not move. This part has no single analytic-total
     # volume_check (its incremental cuts are asserted in place above), so the

@@ -3,36 +3,36 @@ r"""Reproduction script: pen subassembly (book ch. 24; engineerguy 4/4, 9:15-10:
 The machine's output transducer: the pen carriage that writes the Fourier sum
 onto the recording paper, in machine coordinates (assembly origin = base
 origin; the output side is -Z). The square pen rod slides vertically through
-the hanger's two U guides; the magnifying wheel's wire (pen-wire, WIRE 2 --
+the hanger's two U guides; the magnifying wheel's wire (pen-wire, WIRE 2;
 modeled as its straight rest-pose run only) raises and lowers it to trace
 the curve. Everything below the guides rides the rod:
 
-* pn-pen-hanger (ground) on the wheel bar -- the fixed U guides.
-* pn-pen-rod -- a Y-prismatic; its travel is the sub's single FREED operational
+* pn-pen-hanger (ground) on the wheel bar: the fixed U guides.
+* pn-pen-rod, a Y-prismatic; its travel is the sub's single FREED operational
   DOF: its drive spec is recorded into the DOF manifest, never authored, so
   the saved model slides freely and carries NO pen-driver equation.
   verify:kinematics replays the recorded spec and installs the F5
   chained-Fourier driver transiently (reproduces truth_model.pen_y from a
   CrankDeg global, no force solver).
-* pn-pen-v-block -- the brass block HANGING on the rod: the rod's turned pivot
+* pn-pen-v-block; the brass block HANGING on the rod: the rod's turned pivot
   end drops into the block's pivot bore and its square shoulder rests on the
   block top; sh-vn-arbor-set-screw (front face) locks the pen's yaw, which is
   PEN_BLOCK_YAW_DEG to the paper.
-* pn-vn-pen-marker -- the purchased Sharpie Fine Point, its grip in the block's V-groove,
+* pn-vn-pen-marker: the purchased Sharpie Fine Point, its grip in the block's V-groove,
   nib on the paper, body running out forward and east.
-* pn-pen-frame -- the stirrup on the block's PAPER end, flush as modelled (its
+* pn-pen-frame; the stirrup on the block's PAPER end, flush as modelled (its
   setting: the rear face .310 to .325 from that end, the paper face not
   proud of it); pn-vn-pen-set-screw (the thumb screw) threads up through its
   bottom rail and presses the grip into the V.
-* pn-pen-adjust-screw + pn-vn-pen-adjust-nut -- the height adjuster on the rod
+* pn-pen-adjust-screw + pn-vn-pen-adjust-nut; the height adjuster on the rod
   top: the stud threads into the rod's #0-80 tap, the jam nut locks it, and
   the pen wire ties through its eye.
-* sh-vn-music-wire (PenWire) -- WIRE 2's straight rest-pose run hanging PLUMB from the wheel
+* sh-vn-music-wire (PenWire): WIRE 2's straight rest-pose run hanging PLUMB from the wheel
   rim's 3 o'clock tangent onto the stud's eye head (the rod line is the rim's
   mid-plane), locked to the rod so it rides the pen travel. The rim wrap and
   tie-off are not modeled; the kinematic coupling stays a Motion-study mate
   (cad/docs/motion-policy.md).
-* pn-vn-hanger-screw + pn-vn-pen-hanger-nut + pn-vn-pen-hanger-jam-nut -- fasten the
+* pn-vn-hanger-screw + pn-vn-pen-hanger-nut + pn-vn-pen-hanger-jam-nut; fasten the
   pen-hanger: the screw from behind the wheel bar through the strap's
   clearance hole, the nut on the strap front and the thin jam nut jammed
   against it, locking it; all three fixed at their authored poses.
@@ -53,9 +53,9 @@ the DOF manifest, never authored); the carriage parts placed on-solution and
 lock-mated to the rod; transforms asserted by read-back; zero interference
 beyond the thread-envelope allowances in ``_pn_pen_interference``.
 
-Fitter package (draw_pn_pen_assembly.py, MHA-PN-00): the five settings --
-stud height, pen yaw, nib preset, the stirrup's setting and rod
-travel -- are blanked construction sketches (``StudSetting`` and
+Fitter package (draw_pn_pen_assembly.py, MHA-PN-00): the five settings
+(stud height, pen yaw, nib preset, the stirrup's setting and rod
+travel) are blanked construction sketches (``StudSetting`` and
 ``TravelSetting`` on the Right plane,
 ``CarriageSetting`` on the Top plane) whose driving, toleranced dimensions
 the drawing imports, and the
@@ -202,7 +202,7 @@ HANGER_NUT_RIM_RADIAL = (
 # Every part that rides the rod: (stem, position, rows). Each is placed at its
 # exact pose and LOCKED to the rod (a Lock mate freezes the full relative
 # transform, so one mate per rider). Threaded riders (thumb screw, rod set
-# screw, stud, nut) sit on their tapped-hole axes by construction -- the same
+# screw, stud, nut) sit on their tapped-hole axes by construction; the same
 # block/rod stations the parts' hole features resolve to; an extra coaxial mate
 # on top of the Lock would only over-constrain the solve.
 RIDERS = (
@@ -428,13 +428,13 @@ def build(adapter) -> dict[str, str]:
     )
 
     # The pen carriage slides vertically through the hanger's U guides: the
-    # magnifying wheel's wire (flexible, not modeled as geometry --
+    # magnifying wheel's wire (flexible, not modeled as geometry;
     # dimensions.yaml ch24) raises/lowers it to trace the curve. The rod runs
-    # as a Y-prismatic -- its local slide axis held parallel to the Front +
+    # as a Y-prismatic: its local slide axis held parallel to the Front +
     # Right planes (axis-to-plane distance, no rotational overlap), an
     # angle(Front) snapshot killing spin, and the Y-travel drive spec (the
     # compliant-chain snapshot the wire would set) recorded into the DOF
-    # manifest -- the travel stays live in the saved model. The carriage
+    # manifest; the travel stays live in the saved model. The carriage
     # rides the rod via Lock mates. The hanger is FIRST so the auto-fixed
     # seed is structure, not the rod.
     place_component(
@@ -475,7 +475,7 @@ def build(adapter) -> dict[str, str]:
     )
     # The Y-travel is the sub's FREED operational DOF (the pen up/down the
     # magnifying wheel's wire drives in the real device): its drive spec is
-    # recorded into the DOF manifest, never authored -- drag the rod and the
+    # recorded into the DOF manifest, never authored; drag the rod and the
     # whole carriage + pen-wire slide with it.
     distance_driver(
         adapter,
@@ -509,8 +509,8 @@ def build(adapter) -> dict[str, str]:
     # Kinematic pen driver (plan F5): re-drives the Y-travel mate from a
     # CrankDeg global through the chained Fourier sum, so the pose reproduces
     # truth_model.pen_y with no force solver (the 21-spring summation is
-    # computed, not simulated -- cad/docs/motion-policy.md). The build never
-    # authors this mate or its equation -- verify:kinematics replays the
+    # computed, not simulated; cad/docs/motion-policy.md). The build never
+    # authors this mate or its equation; verify:kinematics replays the
     # recorded DOF-manifest spec and installs the equation transiently on the
     # replayed mate (renamed DRIVE_pen_travel), then discards the model
     # unsaved.
@@ -533,7 +533,7 @@ def build(adapter) -> dict[str, str]:
 
     # Certify the AS-BUILT model. Necessity only: the freed pen travel is
     # genuinely free; the lock-mated riders MUST read under-constrained WITH
-    # the rod -- with the neutral preset the motion sweep reads got == want == 0
+    # the rod; with the neutral preset the motion sweep reads got == want == 0
     # even if a rider were disconnected.
     assert_free_dof_necessity(
         adapter,

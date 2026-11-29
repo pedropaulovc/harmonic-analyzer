@@ -59,7 +59,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # places: it follows the cap stack on the .001 grid (40.109), and rounding it
 # to .XX would move it by up to .005. The cross hole is a .197 drill (title
 # block +.004/0). The top break is a .02 deburr. OuterDia stays at the document
-# default -- it is purchased stock.
+# default: it is purchased stock.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "Column": {"Length": 3},
     "CrossHoleProfile": {"CrossHoleDia": 3},

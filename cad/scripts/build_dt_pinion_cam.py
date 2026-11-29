@@ -8,12 +8,12 @@ one) raises the surface under the pin and swings the drum into mesh.
 U28 (user, 2026-09-23): Ø14.6 OD, eccentricity 2.0 (4.0 full lift), so the
 thin side keeps 2.11 of wall over the Ø.2510 bore (#290; .07975 in at the
 printed worst case, owner minor RV-01 under the .080 target).  The former
-raised set-pin dome is gone -- a pad proud of a turned OD cannot be turned --
+raised set-pin dome is gone (a pad proud of a turned OD cannot be turned),
 and a #2-56 set screw sits sub-flush in the 6.1-thick heavy side, which never
 meets the follower.
 
 Layout: bore axis Z through the ORIGIN (rides the rod), authored in the
-PARK pose -- collar centre at (0, -ECC), heavy side and the set-screw
+PARK pose; collar centre at (0, -ECC), heavy side and the set-screw
 hole straight DOWN, so the OD top is at its lowest (disengaged rest).
 Collar z 0..9; native radial tap enters at -Y, z SET_SCREW_Z = 4.1.
 
@@ -326,7 +326,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Manufacturing drawing support: the bands and decimal places live on the
-    # model dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines` -- the places are the tolerance, so the
+    # model dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines`; the places are the tolerance, so the
     # sheet reads them back instead of rewriting them); mark exactly the
     # print's dimensions and stamp the make-critical title-block properties.
     # The bands are millimetres; UNIT prints them in inches.  The reamed

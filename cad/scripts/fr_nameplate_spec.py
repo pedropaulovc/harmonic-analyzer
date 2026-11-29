@@ -3,14 +3,14 @@ r"""Pure-data contract shared by the nameplate, its base seats and the frame.
 PURE DATA, no SolidWorks/COM imports. Three scripts read it and none may import the
 others:
 
-* ``build_fr_nameplate`` -- the plate envelope and its four corner screw stations
+* ``build_fr_nameplate``: the plate envelope and its four corner screw stations
   (``SCREW_XY``, plate-local mm);
-* ``build_fr_harmonic_base`` -- the SAME stations transformed into the machine
+* ``build_fr_harmonic_base``: the SAME stations transformed into the machine
   frame (``MOUNT_HOLE_XZ``), where it through-taps four #4-40 seats the
   plate's screws thread into. It must NOT import ``build_fr_nameplate``:
   ``_buildgraph.module_deps_of`` follows sibling ``build_*.py`` imports, so
   the base (the root of every assembly) would rebuild on each engraving edit;
-* ``build_fr_frame_assembly`` -- the mount transform (``MOUNT_POS`` /
+* ``build_fr_frame_assembly``: the mount transform (``MOUNT_POS`` /
   ``MOUNT_EULER`` / ``MOUNT_ROWS``, formerly its own ``NAMEPLATE_*``) and the
   screw stations it drops the four ``sh-vn-brass-fillister-screw`` components onto.
 
@@ -136,11 +136,11 @@ def mount_point(local_xyz: tuple[float, float, float]) -> tuple[float, float, fl
 # +Y (face up). The BACK face therefore looks -Y onto the deck.
 MOUNT_NORMAL = tuple(MOUNT_ROWS[2])
 # Machine y of the decorated front face (the screw heads seat on it) and of the
-# back face (the deck it rests on) -- both faces are flat at one y because the
+# back face (the deck it rests on); both faces are flat at one y because the
 # plate lies horizontal (MOUNT_NORMAL is +Y).
 MOUNT_FRONT_Y = MOUNT_POS[1]
 MOUNT_BACK_Y = mount_point((0.0, 0.0, -PLATE_THICKNESS))[1]  # 50.8
-# The four screw axes in the machine frame -- the plate-local stations mapped
+# The four screw axes in the machine frame: the plate-local stations mapped
 # through the mount rows (x = MOUNT_POS[0] - y_local, z = MOUNT_POS[2] - x_local).
 # These are the base's tapped-seat stations; each axis runs along -Y into the deck.
 MOUNT_HOLE_XZ = tuple(

@@ -1,4 +1,4 @@
-r"""McMaster 91251A337 -- black-oxide alloy steel socket head screw, 10-32 x 5/16".
+r"""McMaster 91251A337: black-oxide alloy steel socket head screw, 10-32 x 5/16".
 
 Used as dt-cylinder-gear-tl-vn-cam-clamp-screw (MHA-DT-12-TL-VN-52).
 Catalogue: ``_mcmaster_91251a337`` (its docstring carries the live catalogue
@@ -47,6 +47,6 @@ if __name__ == "__main__":
         from . import _script_paths  # noqa: F401
     else:
         import _script_paths  # noqa: F401
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

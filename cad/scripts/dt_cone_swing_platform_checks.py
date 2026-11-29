@@ -85,7 +85,7 @@ POST_MOUNT_WEST_XZ = (POST_MOUNT_X, POST_LOCAL_Z + POST_MOUNT_DZ)
 POST_MOUNT_EAST_XZ = (-POST_MOUNT_X, POST_LOCAL_Z - POST_MOUNT_DZ)
 
 # Fail before COM if the v2 foot ever drifts off the tapered plate.  Distance
-# is normal to each straight boundary, not merely an axis-aligned half-width.
+# is normal to each straight boundary instead of an axis-aligned half-width.
 _POST_R = POST_MAIN_DIA / 2.0
 _POST_SOUTH_CLEAR = POST_LOCAL_Z - (NORTH_OVERHANG - PLATE_LEN)
 _POST_FRAC = (NORTH_OVERHANG - POST_LOCAL_Z) / PLATE_LEN

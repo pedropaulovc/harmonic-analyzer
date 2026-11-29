@@ -2,16 +2,16 @@ r"""Isolated repro: can an assembly OPENED from disk be saved in place silently,
 with no UIAutomation watchdog?
 
 Background: build_engagement_configs first tried ``adapter.save_file(PATH)`` and
-it destroyed dt-drive-train.SLDASM. The conclusion drawn at the time -- "this Makers
+it destroyed dt-drive-train.SLDASM. The conclusion drawn at the time ("this Makers
 seat refuses every silent save, only the blocking Save() + a Save-All dialog
-watchdog persists" -- is suspect: every NORMAL build saves fine through the SAME
+watchdog persists") is suspect: every NORMAL build saves fine through the SAME
 ``save_file`` (via save_assembly_and_images). The difference is only that a normal
 build CREATES the assembly (active doc title != target path) while the engagement
 build OPENS it (active doc title == target path), so ``save_file``'s SaveAs branch
 does ``CloseDoc(PATH)`` + ``os.remove(PATH)`` on the very doc it is saving.
 
 This repro tests the hypothesis that the right in-place save is simply
-``ModelDoc2.Save3(swSaveAsOptions_Silent, &err, &warn)`` -- with the two [out]
+``ModelDoc2.Save3(swSaveAsOptions_Silent, &err, &warn)``; with the two [out]
 params passed as proper pywin32 BYREF VARIANTs (the adapter's no-path branch
 passes ``None, None``, which fails the COM call and falls through to the blocking
 ``Save()``).
@@ -26,7 +26,7 @@ LATE-BOUND PROBE: this script drives SolidWorks through its own
 wrapper, so its ``[out]`` params land in the ``VT_BYREF`` VARIANTs passed in
 rather than in the return tuple. That is the OPPOSITE of the build path, where
 ``_com._early_bound`` guarantees an early-bound object and the outs ride the
-return tuple. Both are correct for their binding -- mixing them is the trap that
+return tuple. Both are correct for their binding: mixing them is the trap that
 reads as "no data" instead of failing. See memory/sw-assembly-mate-diagnostics-api.md.
 """
 
@@ -40,7 +40,7 @@ from typing import Any
 
 # This probe used to live in cad/scripts/, where the CAD helpers were siblings. Moved
 # into diagnostics/, sys.path[0] is this directory, so the import below fails
-# with ModuleNotFoundError before reaching SolidWorks -- same insert every other
+# with ModuleNotFoundError before reaching SolidWorks; same insert every other
 # relocated diagnostic carries.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -60,7 +60,7 @@ SILENT = 1           # swSaveAsOptions_Silent
 # swSaveAsOptions_SaveReferenced is 4; 8 is AvoidRebuildOnSave (checked against
 # the swSaveAsOptions_e reference, not inferred). This constant said 8, so the
 # retry below silently asked for AvoidRebuildOnSave and never actually saved
-# references -- a false failure on the very path it was written to exercise.
+# references; a false failure on the very path it was written to exercise.
 SAVE_REFERENCED = 4
 SRC = OUT_SLDASM / "dt-drive-train.SLDASM"
 COPY = OUT_SLDASM / "_repro_inplace.SLDASM"
@@ -90,7 +90,7 @@ def _try_save3(model: Any, options: int, label: str, path: str) -> bool:
     err, warn = _byref_i4(), _byref_i4()
     try:
         ret = model.Save3(options, err, warn)
-    except Exception as exc:  # noqa: BLE001 -- this is the diagnostic
+    except Exception as exc:  # noqa: BLE001  # this is the diagnostic
         log(f"  {label}: Save3 raised {type(exc).__name__}: {exc}")
         return False
     after = os.path.getmtime(path)

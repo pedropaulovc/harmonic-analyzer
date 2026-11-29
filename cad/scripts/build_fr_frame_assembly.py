@@ -9,7 +9,7 @@ unchanged.
 
 Layout (from the ch. 6 dimension photo and the ch. 30 eight views; assembly
 axes follow the harmonic-base part: X = 46 cm length, Y = up, Z = 28.7 cm
-flange depth -- the 27.45 cm pad is set by the column stations, not the ch. 6
+flange depth; the 27.45 cm pad is set by the column stations, not the ch. 6
 "28 cm" callout; see ``fr_harmonic_base_spec.TOP_WIDTH``):
 
 * harmonic-base fixed at the origin, deck at Y=50.8, with four 22.4-deep
@@ -23,20 +23,20 @@ flange depth -- the 27.45 cm pad is set by the column stations, not the ch. 6
   mount (ch-channel.SLDASM, at machine z +116.915) and the rocker-pivot SHAFT runs
   along Z. This REPLACES the rocker-arm-portal casting (north + south unified
   portal frame) with the faithful reproduction of the original hand-built
-  support -- the NORTH upright ONLY; the south upright and the top/foot rails
+  support, the NORTH upright ONLY; the south upright and the top/foot rails
   are not part of this casting.
 
   The part is authored with its big windowed faces normal to its LOCAL Z (the
   thin 63.5 axis) and its 177.8 width along local X. In the machine the window
-  must face +/-X -- it reads face-on in the ch. 30 p008 +X side view, exactly
-  like the portal it replaces -- so the casting is turned +90 deg about Y
+  must face +/-X (it reads face-on in the ch. 30 p008 +X side view, exactly
+  like the portal it replaces), so the casting is turned +90 deg about Y
   (ROT_Y_POS90): local Z (window normal) -> machine +X, local X (177.8 width)
   -> machine Z, local Y (height) -> machine Y. The part origin is at the casting
   centre (bbox +/-88.9 in X and Y), so the turned wall spans machine
   Y 50.8..228.6 (foot on the base top, apex at the pivot height) and machine
   Z -88.9..88.9 at its original location. The north pivot ball
   mount (ch-channel.SLDASM) is recentered to z +84.588, so its narrowed
-  O13 footprint remains fully seated inside the wall's rear edge -- no cantilever.
+  O13 footprint remains fully seated inside the wall's rear edge; no cantilever.
   Seat Y = base-top 50.8 + 88.9 (half-height) = 139.7. The pivot x = 72.9, the
   rocker seesaw's mid-span (ch30 GT arm-end triangulation midpoint +72.5; the
   reclosed rod-pin hole 125.890 out reaches the cam centre at -52.990, rods plumb; the old
@@ -60,7 +60,7 @@ flange depth -- the 27.45 cm pad is set by the column stations, not the ch. 6
 * fillister-screw x4 (2026-09-02 ch26 p.71 re-derive): the brass slotted
   round-head screws at the plate's four corners, heads seated on the
   decorated face, shanks down through the plate's #4 clearance holes into the
-  base's through #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ -- the same
+  base's through #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ; the same
   fr_nameplate_spec derivation). Fixed like every rigid frame member.
 
 Hold-down: four stock 1/4-20 UNC-2A hex-head screws install from the top,
@@ -338,7 +338,7 @@ if not math.isclose(CAP_MOUTH_Y + CAP_TOTAL_HEIGHT, CAP_TOP_Y, abs_tol=1e-9):
 #
 # gooseneck-set-screw: 1x McMaster 91410A540 1/4-20 x 3/4 square-head cup-point
 # set screw gripping the gooseneck's bare leg through the casting's east-hub boss,
-# axis along X at (y TOP_SCREW_Y, z 3.088 -- the hub/post centreline).
+# axis along X at (y TOP_SCREW_Y, z 3.088; the hub/post centreline).
 # Entered through the boss's spot face x -218.08 (21.08 from the bore axis):
 # local +Y -> -X (rot_z_rows(90), euler [0,0,90]) points the exact stock shank
 # inboard while retaining its cup tip at x -203.56, 0.21 clear (outboard) of
@@ -358,8 +358,8 @@ if not SET_SCREW_UNDER_HEAD_X < TOP_SET_SPOT_FACE_X < SET_SCREW_TIP_X:
 # Maker's nameplate (ch.26 p.71; user ruling 2026-10-09): its traced outer edge
 # defines the brass plate, flat on the black deck's WEST (+X) end, decorated up.
 # The transform (NAMEPLATE_POS / _EULER / _ROWS, formerly authored here) now lives
-# in fr_nameplate_spec -- the pure-data contract build_fr_harmonic_base reads to
-# derive the tapped seats under the plate's corner screws -- so the plate, the
+# in fr_nameplate_spec (the pure-data contract build_fr_harmonic_base reads to
+# derive the tapped seats under the plate's corner screws), so the plate, the
 # base taps and the screws below derive from ONE source; the provenance and
 # the axis mapping are documented there. The literal rows are re-proved
 # against the euler at import (rows_from_euler is what assert_component_placed
@@ -375,7 +375,7 @@ if any(
 #
 # nameplate screws (2026-09-02 ch26 p.71 re-derive): 4x #4-40 brass
 # fillister-screw, one per plate corner, screwed DOWN into the base's through
-# #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ -- the plate's own
+# #4-40 taps (fr_harmonic_base_fasteners NAMEPLATE_SCREW_XZ; the plate's own
 # DXF-mark holes carried through the shared mount transform). The part is
 # authored axis along local +Z with the origin at the UNDER-HEAD bearing plane,
 # head at -Z. The stock wrapper preserves that frame, so the placement point is

@@ -3,7 +3,7 @@ r"""Throwaway diagnostic: WHAT is erroring on drive-train (the red X)?
 drive-train<1> shows a rebuild error (red circle-X) when inserted + flexible in
 a parent. Is the error LATENT on disk (dt-drive-train.SLDASM itself) or only
 triggered by FLEXIBLE solving in a parent? GetWhatsWrong names the culprit
-feature(s) + error code either way -- this is also the fail-fast gate to add to
+feature(s) + error code either way; this is also the fail-fast gate to add to
 the build scripts.
 
     C:\src\SolidworksMCP-python\.venv\Scripts\python.exe cad\scripts\probe_drivetrain_error.py

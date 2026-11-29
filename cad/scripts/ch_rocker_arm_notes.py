@@ -1,4 +1,4 @@
-r"""Rocker-arm drawing prose -- the manufacturing notes the part build stamps
+r"""Rocker-arm drawing prose: the manufacturing notes the part build stamps
 into the SLDPRT and the isometric-view label.
 
 Split OUT of ``rocker_arm_spec`` (codex #354, same treatment as
@@ -119,8 +119,8 @@ HUB_WALL_NOTE = f"HUB WALL {inch_text(HUB_WALL_MIN, _WALL_PLACES)} MIN"
 # text in DRAWING_NOTES. None/absence means one_piece, never inferred permission.
 # Route v3 (user ruling, 2026-10-16): the part may be the turned hub
 # MHA-CH-12 joined to the flat strap MHA-CH-13. Permission only; the joint
-# (its fit) is on those two details (ch_rocker_hub_fit), never a method here
-# -- the note points at them so the joint is defined, not left open (r1
+# (its fit) is on those two details (ch_rocker_hub_fit), never a method here;
+# the note points at them so the joint is defined, not left open (r1
 # machinist review of "MAY BE BUILT UP FROM ...").
 BUILT_UP_PERMISSION_NOTE = (
     "2. MAY BE HUB MHA-CH-12 JOINED TO STRAP MHA-CH-13 PER THEIR DWGS."

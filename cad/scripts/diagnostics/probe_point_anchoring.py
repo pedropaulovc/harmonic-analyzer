@@ -1,7 +1,7 @@
 r"""Live probe: sketch-point addressability on SW 2026 (Phase A0).
 
 Gates the fix-relation retirement plan. Exercises raw COM on handles pulled
-from ``adapter._sketch_entities`` — no adapter changes required yet:
+from ``adapter._sketch_entities``; no adapter changes required yet:
 
 1.  GetCenterPoint2 / GetStartPoint2 / GetEndPoint2: method-call vs bare
     attribute resolution after ``sw_type_info.flag_methods``.
@@ -27,7 +27,7 @@ Results (2026-06-12, SW 2026 / 3DEXPERIENCE, 11/11 PASS):
 * Point accessors resolve as METHOD CALLS after ``flag_methods`` (the
   bare-attribute pattern is not needed).
 * Origin: ``SelectByID2("Point1@Origin", "EXTSKETCHPOINT", ...)`` works,
-  but ONLY with the typed ``com_variant.null_callout()`` — a bare ``None``
+  but ONLY with the typed ``com_variant.null_callout()``; a bare ``None``
   callout makes SelectByID2 return False for every name.
 * Explicit coincident centre->origin is safe even when creation-time
   inference already anchored the point (no over-definition).
@@ -35,10 +35,10 @@ Results (2026-06-12, SW 2026 / 3DEXPERIENCE, 11/11 PASS):
   negative side through ForceRebuild3; sketch fully defined. No
   construction-line fallback needed.
 * Diameter dims on non-fixed circles land DRIVING (DrivenState=2).
-* Plain ``horizontal`` (enum 4) works directly between two points —
+* Plain ``horizontal`` (enum 4) works directly between two points:
   HORIZPOINTS(25) not required.
 * MERGEPOINTS(42) works but destroys the absorbed point's COM handle
-  ("disconnected from its clients") — point refs must be re-resolved after
+  ("disconnected from its clients"); point refs must be re-resolved after
   a merge, which the lazy suffix-resolution adapter design does naturally.
 * ATMIDDLE(12) works (point onto line).
 """
@@ -111,7 +111,7 @@ def _origin_feature_names(adapter: Any) -> list[str]:
 def _resolve_origin(adapter: Any) -> tuple[Any, str]:
     """Try SelectByID2 name candidates; recover the dispatch from the selmgr.
 
-    Callout must be the typed null from ``com_variant.null_callout`` — a bare
+    Callout must be the typed null from ``com_variant.null_callout``; a bare
     ``None`` makes SelectByID2 fail outright on this build.
     """
     from solidworks_mcp.adapters.com_variant import null_callout
@@ -354,7 +354,7 @@ def build(adapter) -> dict[str, str]:
 
     if l1_end is not None and l2_start is not None:
         rel42 = _add_relation_raw(adapter, [l1_end, l2_start], 42)
-        # Merging destroys one of the point objects — the old handle throws
+        # Merging destroys one of the point objects: the old handle throws
         # "disconnected from its clients". Re-resolve freshly (the lazy-ref
         # lesson the adapter design relies on).
         l2_start_fresh, _ = _get_point(

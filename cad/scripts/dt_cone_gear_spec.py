@@ -462,8 +462,8 @@ def material_specification(teeth: int) -> str:
 # ruled at .0646; .0674 since #2473's thick-only thickness band raised the
 # root envelope MIN; .0679 since owner direction 2026-11-28 moved the bore to
 # the .0615 reamer: .0121 in under the target, above the .060 floor).  Every
-# other round bore keeps the ordinary .080 in target, not merely the hard
-# floor.  These are acceptance inputs; the factory checks every actual cutter
+# other round bore keeps the ordinary .080 in target instead of the hard
+# floor alone.  These are acceptance inputs; the factory checks every actual cutter
 # corner.
 MACHINED_WEB_FLOOR_MM = WALL_FLOOR_MM
 MACHINED_WEB_TARGET_MM = WALL_TARGET_MM

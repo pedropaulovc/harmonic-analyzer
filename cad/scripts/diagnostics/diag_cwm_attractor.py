@@ -9,33 +9,33 @@ compares three landing strategies side by side, one fresh copy each (so no
 strategy pollutes the next):
 
   copy A  put-only            Transform2 put to the design pose, then
-                              EditRebuild3 -- the BUG demo (put lands
+                              EditRebuild3; the BUG demo (put lands
                               exactly, the rebuild reverts it).
   copy B  put + drivers       put, author transient drive mates pinning the
                               free DOF at the design pose, delete them, then
-                              rebuild -- the fix build_channel_assembly
+                              rebuild; the fix build_channel_assembly
                               ships (a driven solve rewrites stored state).
   copy C  IDragOperator drag  absolute-transform Drag() to the design pose
                               (the UI's own Move Components solver path,
                               docs: "reuses the solver ... more efficient
                               than multiple SetTransformAndSolve"), then
-                              rebuild -- the candidate cheaper fix.
+                              rebuild; the candidate cheaper fix.
 
 Three phases, escalating topology (each a fresh throwaway assembly):
 
-  single  rocker on the pivot shaft (concentric + axial dim; spin FREE) --
-          2 mates, 1 free DOF, open chain.
+  single  rocker on the pivot shaft (concentric + axial dim; spin FREE)
+          (2 mates, 1 free DOF, open chain.
   chain   + connecting-rod on the rocker pin (coax + axial dim; swing
-          FREE) -- 4 mates, 2 free DOF, still an OPEN serial chain.
+          FREE)) 4 mates, 2 free DOF, still an OPEN serial chain.
   loop    chain + a root-plane distance holding the rod's ring bore at
-          fixed X (the production J3/J5 loop-closer idiom) -- 5 mates,
+          fixed X (the production J3/J5 loop-closer idiom); 5 mates,
           CLOSED kinematic loop ground-rocker-rod-ground, 1 net free DOF.
           The production attractor lives in the closed-loop channel slice;
           this is its smallest analogue.
 
 Measured 2026-07-09 (all three phases, three runs): the parked-pose wander
-reproduces EVERYWHERE -- every copy of a free-DOF slice parks spun ~9 deg
-off the seed, deterministically -- but the put-reversion attractor does
+reproduces EVERYWHERE (every copy of a free-DOF slice parks spun ~9 deg
+off the seed, deterministically), but the put-reversion attractor does
 NOT: a bare Transform2 put survived EditRebuild3 in all nine cells,
 including the closed loop. The attractor is an emergent property of the
 production channel slice (mirrored/rotated seed transforms, coincident
@@ -44,7 +44,7 @@ component assembly context) that this minimal scale cannot summon; the
 production build keeps its put+driver landing on measured evidence
 (build_channel_assembly, runs 3-4 of the 2026-07-09 hunt). Positive
 finding: IDragOperator lands copies in ~0.2 s/part vs ~0.8 s per authored
-driver mate, and survives the rebuild here -- the candidate cheap landing
+driver mate, and survives the rebuild here; the candidate cheap landing
 for future ladders, pending validation on the real slice. Each stage
 prints the pose readback and a HOLD/WANDER verdict; nothing is ever saved.
 
@@ -101,7 +101,7 @@ from build_ch_connecting_rod import CENTER_DISTANCE as ROD_C2C  # noqa: E402
 
 IDENTITY = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 SHAFT_R = 6.35 / 2.0
-PIVOT_Y = PIVOT_MID_Y  # 8.0 -- rocker pivot bore at local (0, 8)
+PIVOT_Y = PIVOT_MID_Y  # 8.0: rocker pivot bore at local (0, 8)
 # Dim VALUES stay positive; the flip rule's natural side for these distance
 # refs is -Z (measured: seeding at +Z0 raised flip-seed MISS off by 2*Z0), so
 # the design frame marches -Z. Don't touch the channel flip seeds for a diagnostic.
@@ -132,7 +132,7 @@ def _report(adapter, tag: str, name: str, target: list[float]) -> bool:
 
 def _rebuild(adapter) -> None:
     """EditRebuild3, raising on a False return: the verdicts below are only
-    meaningful against a rebuild that actually solved -- a silent failure
+    meaningful against a rebuild that actually solved; a silent failure
     would leave the pre-rebuild pose in place and fake a HOLD."""
     model = adapter.currentModel
     if not adapter._attempt(lambda: model.EditRebuild3(), default=False):
@@ -141,7 +141,7 @@ def _rebuild(adapter) -> None:
 
 
 def _drag_to(adapter, name: str, array16: list[float]) -> bool:
-    """Absolute-transform IDragOperator drag -- the UI Move Components path."""
+    """Absolute-transform IDragOperator drag: the UI Move Components path."""
     model = adapter.currentModel
     _flag_only(model, "GetDragOperator")
     op = adapter._attempt(lambda: model.GetDragOperator(), default=None)
@@ -207,7 +207,7 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
         comps["ch-connecting-rod"] = rod
         if mode == "loop":
             # Loop closer: the ring bore held at its as-solved X off the root
-            # Right Plane (production J3 idiom) -- closes ground-rocker-rod-
+            # Right Plane (production J3 idiom); closes ground-rocker-rod-
             # ground, leaving 1 net free DOF.
             distance_driver(
                 adapter, named_ref(f"Axis1@{rod}", "AXIS"),
@@ -220,7 +220,7 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
 def _slice_slots(adapter, seed: dict[str, str]) -> tuple[int, list[float], int]:
     """(mate count, per-slot seed values in metres, the Z-ladder slot index).
 
-    Live dim slots must carry their seed value -- a 0.0 there re-values the
+    Live dim slots must carry their seed value: a 0.0 there re-values the
     copy's dim to zero (the pinned contract). The ladder slot (the J1 axial,
     the one dim the copies re-value) is found by its seed value Z0."""
     instances = set(seed.values())
@@ -252,8 +252,8 @@ def _copy(adapter, seed: dict[str, str], n: int, values_m: list[float],
 
 def _targets(seed_arrays: dict[str, list[float]],
              station: int) -> dict[str, list[float]]:
-    """Station targets off the SNAPSHOT of the seed's as-authored transforms
-    -- never a live read: the seed is under-constrained, so a prior copy or
+    """Station targets off the SNAPSHOT of the seed's as-authored transforms,
+    never a live read: the seed is under-constrained, so a prior copy or
     rebuild could drift it, and live-derived targets would normalize that
     drift away and fake a HOLD."""
     out = {}
@@ -312,7 +312,7 @@ _PHASE_LABELS = {
 
 def _phase(adapter, mode: str) -> dict[str, bool]:
     log(f"=== phase: {_PHASE_LABELS[mode]} ===")
-    # Repo idiom for dropping a dirty transient model -- CloseAllDocuments
+    # Repo idiom for dropping a dirty transient model: CloseAllDocuments
     # on an unsaved assembly can raise the Save Modified Documents modal
     # and hang a headless run.
     discard_open_documents(adapter)
@@ -347,7 +347,7 @@ def _phase(adapter, mode: str) -> dict[str, bool]:
         hold = all(
             _report(adapter, "post-EditRebuild3", name, targets[part])
             for part, name in comps.items())
-        # The copy must also CARRY the seed's constraints -- a copy that
+        # The copy must also CARRY the seed's constraints: a copy that
         # silently dropped mates could sit at target and fake a HOLD.
         for part, name in comps.items():
             mates = component_mate_count(adapter, name)

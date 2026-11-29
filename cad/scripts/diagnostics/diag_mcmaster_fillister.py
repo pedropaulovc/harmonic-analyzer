@@ -9,13 +9,13 @@ native comparison:
 
 - slot width = HeadDia*0.135, slot depth = width*1.5 (from the dome apex)
 - head cylinder band = HeadHeight*0.8; dome = spherical cap (centre on
-  the axis) through the apex and the head rim -- fully derived
+  the axis) through the apex and the head rim; fully derived
 - tip chamfer = 45 deg x 0.7P (tip face radius = major_r - 0.7P)
 - helix = under-head junction to P past the tip (revs = L/P + 1)
 - cutter (fractions of P, from their solved Sketch6): root flat at
   r = major - 0.75H spanning y 3P/8..P/2; left flank tops out at
   y 15P/16, right flank at y -P/32; 30-deg flanks.  The cutter
-  overlaps the HEAD region in air -- hence the vendor's Split before
+  overlaps the HEAD region in air; hence the vendor's Split before
   the sweep, scoping the cut to the shank body.
 - runout boss: r = major circle at the junction, 30-deg draft, P/2 deep
   (re-merges the split bodies); junction fillet r = P/10.
@@ -54,7 +54,7 @@ from diagnostics.diag_mcmaster_lib import (  # noqa: E402
 
 
 def build_fillister(adapter, part_no: str, size: tuple[float, ...]):
-    from _sketch import add_line_chain  # noqa: E402 -- diagnostic path bootstrap
+    from _sketch import add_line_chain  # noqa: E402  # diagnostic path bootstrap
     from solidworks_mcp.adapters.base import ExtrusionParameters, RevolveParameters
     from diagnostics.diag_mcmaster_lib import no_sketch_inference, split_at_plane
 
@@ -228,7 +228,7 @@ def build_fillister(adapter, part_no: str, size: tuple[float, ...]):
 
     # Taper as a revolved frustum: the adapter's extrusion path hardcodes
     # Dchk1=False, so its draft_angle never applies.  The frustum's bottom
-    # disc sits at the thread root radius, fully submerged -- no face.
+    # disc sits at the thread root radius, fully submerged; no face.
     taper_h = (major_r - root_r) * math.sqrt(3.0)  # 30 deg from the axis
     check("create_sketch runout taper", adapter.create_sketch("Front"))
     sk2 = adapter.currentSketchManager
@@ -264,6 +264,6 @@ def build_fillister(adapter, part_no: str, size: tuple[float, ...]):
 
     # Vendor frame: axis z with the head at +z (COM sits toward the heavy
     # head), origin mid-span, so their under-head junction is at
-    # z = (L - HH)/2 -- exactly where their helix seed plane resolved
+    # z = (L - HH)/2; exactly where their helix seed plane resolved
     # (z = +3.4036 on A108).  My junction is y = 0.
     adapter._mcm_com_map = lambda v: [v[1], v[2] - (length - hh) / 2.0, v[0]]

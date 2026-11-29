@@ -78,7 +78,7 @@ ROUNDED_CORNERS = tuple(corner for corner in PLATE_CORNERS if corner[3] > 0.0)
 # 247.305 - 12.751 (socket radius) - 2.0 (running clearance) = 232.55 from
 # the pivot, while the post foot's rim already stands 231.85 out.  At the
 # end of the certified swing the column is 2 deg off the plate's axis, so the
-# south EDGE passes it, not only the corner: a larger corner radius cannot
+# entire south EDGE passes it, beyond the corner: a larger corner radius cannot
 # clear it without undercutting the post foot.  The cut is stated by its two
 # legs from the sharp corner: the run along the south edge and the rise
 # square to it up the east edge.  build_dt_drive_train_assembly sweeps the
@@ -113,7 +113,7 @@ PLATE_OUTLINE = (
 #
 # LOCAL-FRAME CONVENTION: the assembly places this part at Ry(+INCLINE)
 # (train._plate_local_to_machine), under which local +x maps to machine WEST
-# at the engaged pose -- every west-side feature below (the flare, the lock
+# at the engaged pose; every west-side feature below (the flare, the lock
 # notch) is authored at local +x, east-side features at local -x.
 SLOT_W = 7.874  # .31: Ø6.35 stud clearance plus chord-vs-arc slack
 # The notch seat was placed for the former stock O25.4-head knob (91882A425):
@@ -145,7 +145,7 @@ SLOT_E_Z = round(
 SLOT_R = math.hypot(SLOT_E_X, SLOT_E_Z)
 # The plate swings toward disengage (big end away from the drum), so in PLATE
 # coords the fixed stud sweeps the INVERSE rotation: unit direction (-z, x)/R
-# at E -- outward toward the west edge (+x), slightly north (+z).
+# at E; outward toward the west edge (+x), slightly north (+z).
 SLOT_TX, SLOT_TZ = -SLOT_E_Z / SLOT_R, SLOT_E_X / SLOT_R
 
 

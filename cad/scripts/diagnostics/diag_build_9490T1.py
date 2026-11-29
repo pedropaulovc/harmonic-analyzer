@@ -1,4 +1,4 @@
-r"""McMaster 9490T1 -- #10-24 routing eyebolt (counter-spring lower anchor).
+r"""McMaster 9490T1: #10-24 routing eyebolt (counter-spring lower anchor).
 Native rebuild: no imported body, no dump replay.
 
 Vendor tree (harvest ``cad/out/reports/mcmaster-9490T1-dump.json``)::
@@ -19,7 +19,7 @@ Vendor tree (harvest ``cad/out/reports/mcmaster-9490T1-dump.json``)::
     Sweep1          the wire, as a SECOND body
     Combine1        add (2 bodies -> 1)
     Dome1           wire tip, height "Thread OD / 2" = 2.413
-    SketchX         cosmetic thread callout -- no solid geometry
+    SketchX         cosmetic thread callout; no solid geometry
 
 Every dimension comes from :mod:`stock_anchor_geom` (vendor equations and
 read-backs, no COM).  Both sketched profiles land on the vendor's own
@@ -28,7 +28,7 @@ coordinates: the cutter chain reproduces Sketch4's four corners
 (2.470284, -68.491365) exactly, and the wire path reproduces Sketch7's two
 arcs, endpoints and centres included.
 
-Frame: the vendor's own, kept as-is (``_mcm_com_map = None``) -- eye centred
+Frame: the vendor's own, kept as-is (``_mcm_com_map = None``); eye centred
 on the origin in the model XY plane (the Front plane, where Sketch7's
 coordinates ARE model x/y), shank down the -Y axis, wire tip at +X.
 
@@ -37,7 +37,7 @@ the same solid:
 
 1. The deburr is a Chamfer feature, and it is cut BEFORE the groove instead
    of after.  Both removals are pure subtractions of the same two solids from
-   the same cylinder, so the order cannot change the result -- but it does
+   the same cylinder, so the order cannot change the result, but it does
    change what there is to select: before the groove the shank's end edge is
    one full circle, after it three arcs.  The rails allow for it: the two
    removals overlap by 2.601966 mm^3, which
@@ -45,8 +45,8 @@ the same solid:
    form.
 2. Sweep1 is authored with a circular profile and ``Merge = True`` rather
    than the vendor's sketched circle (Sketch6) + separate body + Combine1
-   "add".  A circular profile IS the vendor's Sketch6 -- same diameter, same
-   plane normal to the path -- and merging two touching bodies at creation is
+   "add".  A circular profile IS the vendor's Sketch6 (same diameter, same
+   plane normal to the path), and merging two touching bodies at creation is
    Combine1's own result, so Combine1 has nothing left to do.
 3. Boss-Extrude1 is authored between the vendor's own two stations
    (``swStartOffset`` + blind depth) instead of their layout-driven end
@@ -75,7 +75,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad/scripts/diagnostics/diag_build_9490T1.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -129,12 +129,12 @@ SW_PATH_ALIGN_NONE = 0  # 9490T1's OWN PathAlignmentType read-back (not 10)
 
 PART_FACES = 10  # thread land, root, 2 flanks, chamfer cone, end disc,
 # shank-top seam (the groove's bite at y=-8.79475), eye torus, bend torus,
-# and the wire's tip cap -- which the dome replaces in kind, so the count is
+# and the wire's tip cap, which the dome replaces in kind, so the count is
 # the same before and after Dome1 and matches the vendor's own ten faces.
 
 
 # --------------------------------------------------------------------------
-# COM helpers -- this part's own read-back option sets
+# COM helpers: this part's own read-back option sets
 # --------------------------------------------------------------------------
 def _sweep_wire(adapter, path: str, feature_name: str) -> None:
     """Vendor Sweep1 + Combine1: circular profile of the wire along ``path``.
@@ -243,7 +243,7 @@ def _select_face_mark1(adapter, point_mm: list[float], tol_mm: float = 0.05) -> 
     ``IFace2.GetClosestPointOn``, exactly as the shared helper does it: the
     wire's tip cap contains its own centre, so its distance is 0, while the
     nearest rival (the eye torus the cap is cut from) is a full wire radius
-    away -- a 0.05 mm window cannot pick the wrong one.
+    away; a 0.05 mm window cannot pick the wrong one.
     """
     import _com
     from solidworks_mcp.adapters.solidworks.features import _all_body_faces
@@ -284,9 +284,9 @@ def _wire_path(adapter, feature_name: str) -> None:
     centres go in unchanged.  The vendor drew the pair shank-end first; a
     circular profile sweeps the same tube either way round, and tip-first is
     the order :func:`stock_anchor_geom.eye_path_mm` publishes for both
-    anchors.  ``CreateArc`` takes TEN arguments -- centre, start and end
+    anchors.  ``CreateArc`` takes TEN arguments (centre, start and end
     points in metres, each with its own z, then the direction flag (+1 CCW,
-    -1 CW) -- and needs ``AddToDB`` while the arcs are drawn.
+    -1 CW)), and needs ``AddToDB`` while the arcs are drawn.
     """
     check("create_sketch wire path", adapter.create_sketch("Front"))
     sk = _sketch_manager(adapter)
@@ -436,7 +436,7 @@ def build_9490T1(adapter, truth=None, *, shank_length_mm: float | None = None):
     # Weyl: a tube of radius r about an embedded curve is exactly pi r^2 L.
     # Both arcs curve well inside the tube's own radius (1/R = 0.157 and 0.348
     # against 1/r = 0.414), so nothing folds over itself, and the tube meets
-    # the shank on a flat cap at y=-8.79475 -- the wire ADDS its whole volume,
+    # the shank on a flat cap at y=-8.79475; the wire ADDS its whole volume,
     # the shank's top face surviving only as the groove's bite (4.6559 mm^2 of
     # the dump's ten faces).
     path_len = sum(
@@ -460,8 +460,8 @@ def build_9490T1(adapter, truth=None, *, shank_length_mm: float | None = None):
     with _telemetry.span("feature.dome", label="Dome1"):
         adapter.currentModel.InsertDome(
             A.dome_height_mm / 1000.0,  # metres
-            False,  # ReverseDir -- the cap's normal already points off the wire
-            False,  # DoEllipticSurface -- vendor read-back
+            False,  # ReverseDir: the cap's normal already points off the wire
+            False,  # DoEllipticSurface: vendor read-back
         )
     adapter.currentModel.ClearSelection2(True)
     name_last_feature(adapter, "Dome1")

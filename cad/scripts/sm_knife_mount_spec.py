@@ -1,4 +1,4 @@
-r"""Knife-mount dimensional contract -- the single source of truth shared by the
+r"""Knife-mount dimensional contract: the single source of truth shared by the
 part build (``build_sm_knife_mount.py``) and its manufacturing drawing
 (``draw_sm_knife_mount.py``).
 
@@ -14,11 +14,11 @@ NOTE on the "knife edge": this heat-treated steel BEARING BLOCK (ch18 p.42,
 circular bore round the mating hex trunnion (the book's CLOSE bore, Ø.472;
 Ø.4985 since owner ruling 2026-11-23, tool audit Q13, 5.6 % larger, over the
 8.080 x 10.268 hex), so only the trunnion's TOP VERTEX LINE nears the bore's
-upper inner wall -- the true knife-edge line contact.  The sharp ridge is on the
+upper inner wall; the true knife-edge line contact.  The sharp ridge is on the
 LEVER trunnion (``build_sm_summing_lever``), NOT on this part; this part's
 critical surface is the bore's upper inner wall, the knife SEAT: it carries
 ``MACHINED_UM`` (63 µin, policy drawing-guidelines.md rule 6 (roughness
-symbols only where a surface runs, slides or locates) -- ``GROUND_UM`` 32 µin
+symbols only where a surface runs, slides or locates); ``GROUND_UM`` 32 µin
 is reserved for knife edges and pivot-screw shoulders).
 
 Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths
@@ -152,7 +152,7 @@ BORE_R_MAX = R_BORE + max(BORE_DIA_BAND) / 2.0  # 6.35
 # (machinist review of farm build 20261110T204245.238203Z: a bare band
 # names no fit route) at a diametral clearance under each bore
 # (shop-equipment gauges.gauge-bar-0472x8).  Owner ruling 2026-11-20
-# (Pedro), #2499: "Follow recommendations unless noted otherwise" -- widen
+# (Pedro), #2499: "Follow recommendations unless noted otherwise"; widen
 # the printed fit to cover the bores' pitch and height and charge its
 # maximum in the stack (.0026-.0041 then).  Owner ruling 2026-11-24, fit
 # audit S6 (approved): the matched fit gives way to a trial and a floor,
@@ -164,7 +164,7 @@ BORE_R_MAX = R_BORE + max(BORE_DIA_BAND) / 2.0  # 6.35
 # .0041 the stacks were proven at.  Recorded corner: a straight bar through
 # the smallest conforming pair pitched within ∥.002 and at opposite heights
 # in ⌖Ø.008 needs .00255 (``build_sm_summing_assembly.KNIFE_BAR_FIT_NEED``),
-# so at most .49595, .00005 under the floor -- below the shop's .001
+# so at most .49595, .00005 under the floor, below the shop's .001
 # reading unit (policy #3518: such a margin is evidence neither way), and
 # the .4990 reamer's own .4991 least bore leaves +.00055; the trial
 # governs.  The floor lives here, beside the bore the bar
@@ -287,11 +287,11 @@ def free_rock_deg(
 # Ø.4985 against the far-end offset t across the deep bore: t 0 -> 10.22 deg
 # (8.90 in the former Ø.472),
 # falling about 1 deg each 0.1 of t.  The drawing-guidelines.md rule 17
-# (walls and webs) budget -- the trunnion's ridge-to-side and flank-to-side
+# (walls and webs) budget; the trunnion's ridge-to-side and flank-to-side
 # limits and the bore's size at its band limit, t the MHA-SM-00 gauge bar's
 # diametral clearance in the largest bore plus the ridge's yaw that
 # clearance allows between the two bores (Owner ruling 2026-11-08 (Pedro),
-# #2144 item 11.3) -- is ``build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG``
+# #2144 item 11.3); is ``build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG``
 # (>= 5.0).  The bore's ∥.002|A sets its pitch, which the lateral rock model
 # does not read.  The top seat clamps to the frame's faced Ra 125 µin
 # underside plane (MHA-FR-02, user ruling 2026-10-12), so no bedding term
@@ -356,8 +356,8 @@ STUD_TAP_DIA_ACCEPTED = (
     STUD_TAP_DRILL_DIA + max(STUD_TAP_DIA_BAND),
 )  # (3.7973, 3.8989)
 # CHARGED, NOT ACCEPTED: the crown web below charges a wider pilot than the
-# sheet accepts, Ø3.924 -- the wizard's Ø3.797 plus the larger of the
-# DRILLED HOLES plus and the general .XXX (+/-.005) -- a conservative
+# sheet accepts, Ø3.924 (the wizard's Ø3.797 plus the larger of the
+# DRILLED HOLES plus and the general .XXX (+/-.005)) a conservative
 # envelope 0.025 over the accepted Ø3.8989.  No pilot is drilled, inspected
 # or passed to it.
 STUD_TAP_DIA_MAX = STUD_TAP_DIA + max(max(STUD_TAP_DIA_BAND), _XXX)  # 3.924
@@ -370,8 +370,8 @@ STUD_TAP_DIA_OVERSIZE = STUD_TAP_DIA_MAX - STUD_TAP_DIA  # 0.127, charged
 # The drill's point.  The Hole Wizard cuts a 118 deg point (``_holes``' blind
 # drill angle, 2.0594885 rad), but a ground twist-drill point is not exact
 # and an undimensioned point takes no band from the title block.  So the
-# callout's drill row states the point natively -- SolidWorks' drill-angle
-# variable reading the feature, ``X 118°`` -- with no band of its own: the
+# callout's drill row states the point natively (SolidWorks' drill-angle
+# variable reading the feature, ``X 118°``) with no band of its own: the
 # title block's general angular +/-1 deg governs that printed angle.  The
 # crown web charges the sharpest accepted point, 117 deg, whose cone over the
 # charged pilot stands tallest.
@@ -477,8 +477,8 @@ if STUD_TAP_THREAD_DEPTH_MIN < STUD_TAP_ENGAGEMENT_MIN_D * STUD_THREAD_MAJOR:
 # position frame (STUD_TAP_POSITION_TOL above), not a callout row.  The
 # callout names no tap tool (rule 7: the thread row's depth is its full
 # thread, ASME Y14.6, and the shop picks the tap that reaches it).  The drill
-# row names the #25 drill in the native size token's place.  Three rows --
-# drill, thread, reason -- stay inside the layout audit's four-row limit
+# row names the #25 drill in the native size token's place.  Three rows
+# (drill, thread, reason) stay inside the layout audit's four-row limit
 # (tall-block, farm build 20261013T225639.450330Z: five rows failed it).
 BOLT_NUMBER = "MHA-SM-VN-52"
 TAP_DRILL_CALLOUT = f"{STUD_TAP_DRILL} DRILL"
@@ -640,7 +640,7 @@ for _label, _web in (
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BlockProfile": {"BlockWidth", "BlockHeight"},
     # BoreCz was dropped from the print: the sketch dim measures the centre
-    # from the invisible part origin, which sits 0.261 above the bore top -- on
+    # from the invisible part origin, which sits 0.261 above the bore top; on
     # the sheet it read as a (wrong) 12.45 bore radius (blind review round 2).
     # The centre height is a sheet-added BASIC from the datum-A top seat.
     "BoreProfile": {"BoreDia"},

@@ -1,4 +1,4 @@
-"""Paper-feed law of the transgear train -- SolidWorks-free.
+"""Paper-feed law of the transgear train: SolidWorks-free.
 
 Net platen feed per CRANK revolution with the selected crank / knob removables
 mounted: chain (tooth ratio, ``pd_transgear_removable_spec``) x

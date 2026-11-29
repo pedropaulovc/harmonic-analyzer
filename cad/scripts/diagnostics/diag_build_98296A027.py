@@ -1,4 +1,4 @@
-r"""McMaster 98296A027 -- 1050-1095 spring steel slotted spring pin, 1/16 x 1/2.
+r"""McMaster 98296A027: 1050-1095 spring steel slotted spring pin, 1/16 x 1/2.
 
 One of the 98296A* sizes built by the shared recipe in
 ``diag_mcmaster_spring_pin.py`` (see its docstring for the catalogue facts).

@@ -3,7 +3,7 @@
 The single open routing eyebolt that hangs the master (counter) spring from the
 summing lever's summation-anchor boss. It threads DIRECTLY into the #10-24 tap
 through that boss (``sm_summing_lever_spec.COUNTER_HOLE_SPEC``, sourced from this
-same anchor record) and stays bare there, nothing torquing it (#2326) -- no
+same anchor record) and stays bare there, nothing torquing it (#2326); no
 separate link ring.
 
 The one supplier option this production part takes is LENGTH: the vendor's
@@ -13,7 +13,7 @@ lever's ``ANCHOR_H``) plus the eye's stand-off above the boss
 new end, so the factory thread phase is preserved.
 
 The tracked diagnostic recipe is an exact geometric replay of the supplied
-vendor SLDPRT and stays in the vendor's own frame -- eye centre at the origin,
+vendor SLDPRT and stays in the vendor's own frame; eye centre at the origin,
 eye plane in XY, shank axis along -Y, thread starting at y -8.79475.
 ``build_sm_summing_assembly`` positions it; nothing here moves it.
 

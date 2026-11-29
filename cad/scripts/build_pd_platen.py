@@ -192,12 +192,12 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the plate envelope. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
+    # load-bearing; this is an INCH document and the equation manager reads
     # BARE numbers in document units (an unsuffixed 269.64 = 269.64 in, blowing the
     # part up 25.4x). (The old Socket/GuideHole/Cbore dia+depth knobs are gone:
     # the fastener holes are now native Hole Wizard features whose dimensions
     # come from the #2-56 / #4 standards + explicit artefact overrides, not
-    # equation-driven sketch dims -- same as harmonic_base's FastenerHoles.)
+    # equation-driven sketch dims; same as harmonic_base's FastenerHoles.)
     set_global(adapter, "PlateWidth", f"{PLATE_WIDTH}mm")
     set_global(adapter, "PlateHeight", f"{PLATE_HEIGHT}mm")
     set_global(adapter, "PlateThickness", f"{PLATE_THICKNESS}mm")

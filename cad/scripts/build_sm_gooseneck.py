@@ -88,8 +88,8 @@ from sm_gooseneck_spec import (
     TUBE_OD_REF_Y,
 )
 
-# The form nominals live in sm_gooseneck_geom -- the prose-free module the
-# summing assembly imports for its hang proof -- so this build and that proof
+# The form nominals live in sm_gooseneck_geom (the prose-free module the
+# summing assembly imports for its hang proof), so this build and that proof
 # can never drift apart.
 from sm_gooseneck_geom import (
     ARM_Y,
@@ -404,7 +404,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable form globals drive the sketches below. The ``mm`` suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
+    # load-bearing: this is an INCH document and the equation manager reads
     # BARE numbers in document units. Signed coordinates keep their sign in
     # the global; the UNSIGNED distance dims they drive negate them so the
     # equation evaluates positive. LegBottom is a feature parameter
@@ -428,8 +428,8 @@ def build(adapter) -> dict[str, str]:
     drive_jobs: list[tuple[str, str]] = []
 
     # 1. Vertical leg (start-offset extrude from the Top plane: the leg is
-    # asymmetric -- foot at LEG_BOTTOM, top at LEG_TOP into the bend). TWO
-    # concentric on-axis circles -- the OD and the tube bore -- extrude as the
+    # asymmetric; foot at LEG_BOTTOM, top at LEG_TOP into the bend). TWO
+    # concentric on-axis circles (the OD and the tube bore) extrude as the
     # annular wall. Only the diameters are dims; the centre slots are ignored.
     leg = SketchDims()
     check("create_sketch leg", adapter.create_sketch("Top"))
@@ -495,7 +495,7 @@ def build(adapter) -> dict[str, str]:
     # Manual-dim sketch: record each display dim as it is created, in
     # creation order. The centre anchor at (-BEND_R, LEG_TOP) emits TWO
     # unsigned distance dims (horizontal then vertical), THEN the arc radius,
-    # THEN the tube's straight arm -- four dims total.
+    # THEN the tube's straight arm; four dims total.
     anchor_point_to_origin(
         adapter, f"{arc}.center", -BEND_R, LEG_TOP, "bend centre"
     )
@@ -552,7 +552,7 @@ def build(adapter) -> dict[str, str]:
         adapter.create_sketch(profile_planes[-1]),
     )
     # Annular (OD + bore) like the leg, so the swept bend + arm stay hollow
-    # tube -- and driven by the SAME TubeDia/WallT knobs as the leg. The drive
+    # tube, and driven by the SAME TubeDia/WallT knobs as the leg. The drive
     # jobs are collected but only applied for whichever profile the sweep
     # actually consumed.
     bend_prof = SketchDims()
@@ -696,7 +696,7 @@ def build(adapter) -> dict[str, str]:
     drive_jobs += _tube_od_reference(adapter)
     drive_jobs += _overall_reference(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a
+    # Apply the deferred drive equations now, after the whole model + a
     # rebuild exists, so every target resolves. Each equation evaluates to the
     # value just built, so the geometry must not move; the re-check below is
     # the proof.

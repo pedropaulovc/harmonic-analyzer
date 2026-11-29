@@ -10,7 +10,7 @@ Sized by the ch30-p002 Pose Studio fit to sit between the resized platen
 clips with an 18.2007 mm side margin and 3.0 mm top margin. The front
 face sits 0.5 mm proud of the platen front
 face; the sheet is 0.25 thick so its BACK face keeps the standard 0.25 clear
-of the platen instead of landing coplanar on it — two coincident faces
+of the platen instead of landing coplanar on it; two coincident faces
 z-fight in the offline renders (the ch30 gallery views read as torn white
 shards where the black board and white sheet alternate per pixel).
 
@@ -54,8 +54,8 @@ def build(adapter) -> dict[str, str]:
     keep_equation_places_exact(adapter, label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the sheet width, height, and the proud
-    # thickness (an extrude depth -- a knob, but a feature parameter, so nothing
-    # drives it). The mm suffix is load-bearing -- this is an INCH document and
+    # thickness (an extrude depth; a knob, but a feature parameter, so nothing
+    # drives it). The mm suffix is load-bearing: this is an INCH document and
     # the equation manager reads BARE numbers in document units (an unsuffixed
     # 233.2386 = 233.2386 in).
     set_global(adapter, "PaperWidth", f"{RECORDING_PAPER_WIDTH_MM}mm")
@@ -64,10 +64,10 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Origin-CORNER rectangle (corner at (0,0)), so define_rectilinear_chain --
+    # Origin-CORNER rectangle (corner at (0,0)), so define_rectilinear_chain,
     # not define_centered_rectangle. Emission order: the per-segment distance dims
-    # in line order skipping one redundant span per direction -- width (segment 0,
-    # bottom edge) then height (segment 1, right edge) -- then the anchor dims,
+    # in line order skipping one redundant span per direction (width (segment 0,
+    # bottom edge) then height (segment 1, right edge)) then the anchor dims,
     # of which there are none (the anchor vertex is the origin).
     paper = SketchDims()
     check("create_sketch outline", adapter.create_sketch("Front"))

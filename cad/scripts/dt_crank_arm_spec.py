@@ -1,4 +1,4 @@
-r"""Crank-arm dimensional contract -- the single source of truth shared by the
+r"""Crank-arm dimensional contract: the single source of truth shared by the
 part build (``build_dt_crank_arm.py``) and its manufacturing drawing
 (``draw_dt_crank_arm.py``).
 
@@ -11,15 +11,15 @@ drawing-side ``keep`` maps cannot silently drift apart.
 
 Build-graph consequence (intended): both ``build_dt_crank_arm`` and ``draw_dt_crank_arm``
 ``from dt_crank_arm_spec import ...``, so ``module_deps_of`` folds THIS file into BOTH
-recipe digests -- an edit here rebuilds the part AND the drawing (the coupling you
+recipe digests; an edit here rebuilds the part AND the drawing (the coupling you
 want). But the drawing no longer imports ``build_dt_crank_arm``, so a pure build-logic
 edit that leaves this spec (and the .SLDPRT geometry) untouched does NOT force a
 drawing rebuild; a geometry change still re-renders the drawing via its .SLDPRT
-``file_dep``. The correct asymmetry -- part change => drawing rebuilds; drawing
-change =/> part rebuilds -- falls straight out of the DAG.
+``file_dep``. The correct asymmetry (part change => drawing rebuilds; drawing
+change =/> part rebuilds) falls straight out of the DAG.
 
 The offline lockstep test (``test_dt_crank_arm_drawing.py``) asserts the part marks
-and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS`` -- the drift alarm, run
+and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS``; the drift alarm, run
 without SolidWorks in ~1 s.
 """
 
@@ -40,12 +40,12 @@ from dt_crank_hub_geometry import (
     ARM_THICKNESS,
     ARM_WIDTH,
     ARM_WIDTH_STOCK_MINUS,
-    AXIAL_PIN_DIA,  # noqa: F401 -- re-exported to the build and drawing
+    AXIAL_PIN_DIA,  # noqa: F401  # re-exported to the build and drawing
     AXIAL_PIN_RADIUS_FROM_AXIS,
-    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 -- re-exported to the build
-    FIDUCIAL_MODEL_DIA,  # noqa: F401 -- re-exported to the build and drawing
+    FIDUCIAL_MODEL_DEPTH,  # noqa: F401  # re-exported to the build
+    FIDUCIAL_MODEL_DIA,  # noqa: F401  # re-exported to the build and drawing
     HUB_SEAT_DIA,
-    SEAM_DEPTH,  # noqa: F401 -- re-exported to the build
+    SEAM_DEPTH,  # noqa: F401  # re-exported to the build
 )
 
 # Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths

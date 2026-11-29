@@ -1,4 +1,4 @@
-r"""McMaster 94773A606 -- 18-8 stainless shim, ID 1/8 x OD 1/4 x .005 in.
+r"""McMaster 94773A606: 18-8 stainless shim, ID 1/8 x OD 1/4 x .005 in.
 
 Used as pd-vn-transgear-cluster-shim (MHA-PD-VN-68).  The catalogue facts and
 the part frame are ``pd_vn_transgear_cluster_shim_spec``'s.  The model is one
@@ -94,6 +94,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

@@ -124,7 +124,7 @@ IN = 25.4
 #
 # The stations and diameters the cut surfaces sit at. They live in the spec (not
 # in ``build_fr_top_frame``) because a surface-finish symbol on the sheet has to be
-# provenance-checked against the very face spec the casting authors -- see
+# provenance-checked against the very face spec the casting authors, see
 # ``_drawing_contract``'s drawing-surface-finish-provenance rule. Everything
 # else about the plan geometry stays in the build script.
 FRONT_COLUMN_Z = FRAME_FRONT_COLUMN_Z  # -112.014
@@ -233,9 +233,9 @@ DRAFT_DEG_MAX = DRAFT_DEG + DRAFT_TAKEN_OUT_DEVIATIONS_DEG[0]  # 3°
 DRAFT_ADDED_DEG_MIN = DRAFT_DEG - DRAFT_ADDED_DEVIATIONS_DEG[1]  # 2°
 DRAFT_TAN = tan(radians(DRAFT_DEG))
 DRAFT_ANGLE_PLACES = 0
-# Owner ruling 2026-11-10 (#2333, D1): the faces B1 leaves unnamed -- the .32
+# Owner ruling 2026-11-10 (#2333, D1): the faces B1 leaves unnamed (the .32
 # flange's outer and window rims with the hub-rib and junction-land strips
-# flush with them, the hub boss barrel and the set-screw boss face -- take
+# flush with them, the hub boss barrel and the set-screw boss face) take
 # their draft TAKEN OUT: each keeps its nominal on the faced plane it meets
 # (the hub barrel's Ø1.18 on the underside).  ``build_fr_top_frame`` models
 # and proves this sense only, and refuses the other.
@@ -757,7 +757,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "TRootFillets": {"RootR"},
     # The hanger-hole and keeper-tap placement dims (StudFrontX ...,
     # KeeperFrontX ...) are NOT marked: a Hole Wizard placement sketch
-    # measures from the origin -- mid-air on the print -- so sheet 3
+    # measures from the origin (mid-air on the print), so sheet 3
     # dimensions those stations from the socket bore axes with sheet-derived
     # dimensions (DRAWING_REFERENCE_PRECISION below, drawing-guidelines.md rule 10 (dimension from a real feature)).  The
     # dowel reams' stations (each ream from its screw axis) are
@@ -896,8 +896,8 @@ for _feature, _dimensions in DRAWING_PRECISION.items():
 # model faces that no single model dimension expresses: a web thickness that is
 # the difference of two profile offsets, a flange thickness between two extrude
 # extents, a boss stack that sums three, a chamfer leg, a counterbore-floor
-# separation, a ramp angle.  Their VALUE is still the model's -- every one is
-# measured in the view and the build fails if the geometry moved -- but there is
+# separation, a ramp angle.  Their VALUE is still the model's (every one is
+# measured in the view and the build fails if the geometry moved), but there is
 # no model dimension to carry the places, so the places live here, in the part's
 # own contract, instead of as a literal in the drawing script.  Keyed by the
 # recipe's own dimension label.
@@ -1070,7 +1070,7 @@ DRAWING_NOTES = (
 # the shaft slides freely through both bores.
 DRAWING_NOTES_B = f"WHOLE TOP EXCEPT 4 BOSSES:\nRa {ra(SEAT_UM, unit=UNIT)}."
 # User ruling 2026-10-12 (reading (i)): every face on the underside
-# plane between the bosses is faced at the seat finish -- the rail web
+# plane between the bosses is faced at the seat finish; the rail web
 # bottoms, the junction lands and plan gussets, and the crossbar's full-depth
 # ends that seat both MHA-SM-02 knife mounts.  The 4X corner-boss bottoms
 # (.25 below the plane) and the hub boss and its V-gussets (.31 below) stay

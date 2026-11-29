@@ -21,7 +21,7 @@ import _watchdog
 
 
 def require_owned_diagnostic_environment():
-    """Call before the parent seat/preflight wrapper, not just in its worker."""
+    """Call before the parent seat/preflight wrapper as well as in its worker."""
     if os.environ.get("HARMONIC_SW_AUTOSTART") != "0":
         raise RuntimeError("owned diagnostic requires HARMONIC_SW_AUTOSTART=0")
 

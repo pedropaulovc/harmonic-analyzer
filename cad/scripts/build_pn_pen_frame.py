@@ -98,7 +98,7 @@ def build(adapter) -> dict[str, str]:
 
     # Editable knobs (Tools > Equations): the outer envelope, the two rail
     # widths, the window corner radius and the depth. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
+    # load-bearing: this is an INCH document and the equation manager reads
     # BARE numbers in document units (an unsuffixed 28 = 28 in, blowing the
     # part up 25.4x in-plane).
     set_global(adapter, "OuterWidth", f"{OUTER_WIDTH}mm")
@@ -112,11 +112,11 @@ def build(adapter) -> dict[str, str]:
 
     # Outer + inner rectangles in one sketch -> ring on extrude. One SketchDims
     # spans BOTH chains in emission order: outer first (width span, height; its
-    # anchor vertex IS the origin, so no anchor dims -- 2 dims), then inner. The
+    # anchor vertex IS the origin, so no anchor dims; 2 dims), then inner. The
     # inner chain starts at the window's top-left corner and runs down, so its
     # two span dims sit on the window's LEFT edge (height) and BOTTOM edge
-    # (width) -- the sheet prints them left of and below the ring, their
-    # extension lines crossing only the rail they measure past -- and it is
+    # (width) (the sheet prints them left of and below the ring, their
+    # extension lines crossing only the rail they measure past), and it is
     # anchored at its bottom-left corner (vertex 1): the left wall and the
     # bottom wall, each from a real outer face (drawing-guidelines.md rule 10).
     # Six dims fully define both rectangles; the right and top walls follow.

@@ -1,9 +1,9 @@
 r"""Plain (non-DimXpert) model gtols/datum tag: the COM-controllable quadrant?
 
 DimXpert PMI placement is UI-drag-only (see memory/dimxpert-pmi-placement).
-This probe tests whether ORDINARY model annotations — IModelDoc2::InsertGtol
+This probe tests whether ORDINARY model annotations (IModelDoc2::InsertGtol
 and ::InsertDatumTag2, attached to the same spec faces, filled with the same
-frame XML — are fully COM-controllable end to end:
+frame XML) are fully COM-controllable end to end:
 
 1. PART: exercise the datum tags A (cone journal bore) + B (foot seat) and
    the gtol already authored on a COPY of the built cone pivot post;

@@ -4,7 +4,7 @@ PURE DATA, no SolidWorks/COM and no drawing imports.  Shop tooling
 (cad/docs/subsystem-identities.md): the single-point form tool that cuts the
 six tooth spaces of the cone tip gear MHA-DT-37, held in the fly-cutter bar
 MHA-DT-37-TL-02 (fixture MHA-DT-37-TL-00).  Issue #2358: the tool is drawn as
-a tool -- blank, rake, clearance, holder, hardening -- and accepted by the gear
+a tool (blank, rake, clearance, holder, hardening), and accepted by the gear
 it cuts.
 
 The cutting edge IS the T006 tooth space (MHA-DT-37 is a spur gear cut on

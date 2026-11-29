@@ -37,19 +37,19 @@ Features, in order:
    MEASURED from the ch14 end-view ROM fit (tip half-amplitude 9.458 mm x
    127.37/139.5); the real machine drives the rod with a CUT TEMPLATE cam (the
    p.25 teardrop outline; Michelson 1898 closing note), modeled here as the
-   kinematically-equivalent circular eccentric-and-strap -- the ring centre
+   kinematically-equivalent circular eccentric-and-strap; the ring centre
    follows the same simple-harmonic orbit the template was cut to produce.
    (This is the former standalone ``build_eccentric_cam.py`` / ``eccentric-cam``
-   part, MHA-029, now folded into the gear -- the cam was always integral.)
+   part, MHA-029, now folded into the gear; the cam was always integral.)
 4. Alignment notch: .12 in deep saw KERF cut between two teeth (the p.23
-   "notch" photo shows a thin kerf -- the real gears keep all 120 teeth, NOT
+   "notch" photo shows a thin kerf; the real gears keep all 120 teeth, NOT
    a missing tooth). +Y (90 deg = 30*gamma) is a tooth crest at 120 T, so the
    kerf is seated in the adjacent root valley (90 deg + gamma/2); the flanking
    crests stay intact. "Notches aligned to top = cosine mode" (pp. 66-67).
    Gear face only, after the pattern so it is not replicated.
 5. Plain reamed shaft bore .3760 in through gear + cam, on the gear axis. No keyway:
    gear k turns k/80 rev per crank turn (ch. 29 gear law), so the 20 gears
-   all spin at DIFFERENT speeds and cannot be keyed to a common shaft --
+   all spin at DIFFERENT speeds and cannot be keyed to a common shaft;
    they run free on a stationary arbor (DIMENSIONS.md ch. 13, "M6.2 keyway
    refutation"). The legacy keyway was fiction and was removed in M6.2.
 
@@ -326,7 +326,7 @@ def _name_lobe_axis(adapter) -> str:
     (Axis1@connecting-rod) coaxial with its drive-train cylinder-gear lobe. A
     face-based concentric on this geared part is catastrophic (walking ~thousands
     of tooth faces) and the lobe face will not select through the nested,
-    flexible sub. A *named* axis is fast, mirror-agnostic and selects by name --
+    flexible sub. A *named* axis is fast, mirror-agnostic and selects by name;
     the same pattern the bore axis already uses. The offset-plane signs for
     "Right Plane + x" and "Top Plane + y" are verified against
     GetRefAxisParams (the axis must land on the cam centre, clockwise of +Y),
@@ -403,7 +403,7 @@ def build(adapter) -> dict[str, str]:
     # Integral cam on the far gear face (z = 3..OVERALL), its lobe on the
     # tooth space half a pitch clockwise of the +Y crest (#749).
     # It is extruded from the Front plane THROUGH the blank so its one depth
-    # dimension is the overall thickness -- the station pitch the solid bank
+    # dimension is the overall thickness; the station pitch the solid bank
     # stacks on (#743), carrying the print band.  The cam lies wholly inside
     # the core's actual minimum root web, proved before creating its profile.
     # Its material inside z = 0..FACE_WIDTH merges into the uncut web.
@@ -476,7 +476,7 @@ def build(adapter) -> dict[str, str]:
 
     # ------------------------------------------------------------------
     # Alignment notch at +Y (top = cosine mode): a thin saw KERF seated in
-    # the tooth valley nearest +Y (between two teeth, no tooth removed --
+    # the tooth valley nearest +Y (between two teeth, no tooth removed;
     # p.23 "notch" photo), gear face only. The slot is axis-aligned at
     # x = NOTCH_X (the valley centreline projected onto X).
     # ------------------------------------------------------------------
@@ -629,7 +629,7 @@ def build(adapter) -> dict[str, str]:
     )
     # Text point INSIDE the lobe-to-notch sector (SolidWorks picks which of
     # the four angles the text sits in; 0.4 deg counter-clockwise of +Y, well
-    # clear of the lobe axis and the radial 1.5 deg either side of it) -- a
+    # clear of the lobe axis and the radial 1.5 deg either side of it); a
     # point outside it reads the supplement.
     add_angular_reference_dimension(
         adapter,
@@ -721,7 +721,7 @@ def build(adapter) -> dict[str, str]:
     # Axis3: the eccentric cam-lobe centre axis (motion-study cam->rod coupling).
     _name_lobe_axis(adapter)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
     # built, so the geometry must not move; the re-check is the proof. The
     # blank-width and auxiliary cam/notch/bore dimensions are driven; the tooth

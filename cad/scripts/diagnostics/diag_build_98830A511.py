@@ -1,4 +1,4 @@
-r"""McMaster 98830A511 -- 1008-1045 carbon steel key stock, 1/16 x 1/16 x 12 in.
+r"""McMaster 98830A511: 1008-1045 carbon steel key stock, 1/16 x 1/16 x 12 in.
 
 Used as cone-shaft-key (MHA-DT-VN-71), cut to length by its builder.  The
 catalogue facts are ``_mcmaster_98830a511``'s (read live 2026-11-09).  The
@@ -126,6 +126,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

@@ -2,7 +2,7 @@ r"""Validate package_native._discard_open_documents closes a dirty session silen
 
 Reproduces the exact condition that popped the "Save Modified Documents" modal:
 an open top assembly whose flexible drive-train child is dirty (from activating
-the operating/pinion_engaged config). The guard must close it WITHOUT a prompt --
+the operating/pinion_engaged config). The guard must close it WITHOUT a prompt,
 proven by the script running to completion (a modal would hang it).
 
 Tests twice: (1) whatever dirty session is currently open (the last probe left
@@ -34,7 +34,7 @@ def main() -> int:
     sw = comtypes.client.GetActiveObject("SldWorks.Application", interface=mod.ISldWorks)
     _telemetry.info(f"attached to SW revision {sw.RevisionNumber()}")
 
-    # (1) Whatever is currently open -- the prior probe left a dirty child session.
+    # (1) Whatever is currently open: the prior probe left a dirty child session.
     cur = sw.IActiveDoc2
     _telemetry.info(f"[1] currently active doc: "
                     f"{cur.GetTitle() if cur is not None else None}")

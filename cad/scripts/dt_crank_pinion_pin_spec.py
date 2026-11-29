@@ -2,8 +2,8 @@ r"""Crank pinion retention pin: the print's numbers, in one place.
 
 A plain straight pin (ch12 p.19) driven through the crank pinion's hub boss
 and the crankshaft, match-drilled at assembly (``dt_crank_pinion_spec`` owns the
-hole: size, station, clocking). The pin is the hole's own drill size -- stock
-1/8 in drill rod, cut to the boss diameter and the ends faced -- so nothing
+hole: size, station, clocking). The pin is the hole's own drill size (stock
+1/8 in drill rod, cut to the boss diameter and the ends faced), so nothing
 here is a fit class: the match-drilled hole IS the fit, and the pinion's print
 says how the pin goes in. Two dimensions, general grade, no band, no symbol.
 """
@@ -25,7 +25,7 @@ PIN_LEN = PIN_LENGTH  # .56 in
 # half-profile so both import into the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe): a turned part's
 # diameter sits beside its length). The diameter is the as-bought 1/8 in
 # rod's, so the sheet prints it as a fraction reference (#290: the supplier's
-# tolerance governs; the match-drilled hole sets the fit -- a drill-size pin
+# tolerance governs; the match-drilled hole sets the fit; a drill-size pin
 # in its own drill's hole is a light drive fit). The length is flush with
 # the boss's .XX diameter, so it prints at the same .XX grade.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {

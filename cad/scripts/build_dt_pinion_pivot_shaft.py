@@ -3,11 +3,11 @@ r"""Reproduction script: pinion strap torque shaft (book ch. 25).
 The plain Ø6.35 rod the two pinion swing brackets pivot on, running
 parallel under the alignment-pinion drum through both pivot blocks'
 east bores (p. 68 close-ups; the engage lever and its cam pins live on
-the SEPARATE lift rod in the west bores -- build_dt_pinion_lift_rod.py).
+the SEPARATE lift rod in the west bores; build_dt_pinion_lift_rod.py).
 
 Layout: shaft axis Z, z 0..SHAFT_LEN (PR7: ends FLUSH with the pivot blocks'
-outer faces -- pinion_rig_layout -- instead of 2 proud), each end crowned by
-a shallow spherical cap (sagitta 1.2 -- the p.69 close-up's domed end
+outer faces, pinion_rig_layout, instead of 2 proud), each end crowned by
+a shallow spherical cap (sagitta 1.2; the p.69 close-up's domed end
 visible inside the strap bore).  Every sketch is on the Right plane (sketch
 u = -z), the MHA-CH-05 idiom, so the diameter, the body length, the crown
 and the overall length all import into the drawing's side view.
@@ -91,7 +91,7 @@ V_SHAFT = math.pi * SHAFT_R**2 * SHAFT_LEN
 def _pin_hole_removed() -> float:
     """Volume one diametral X hole of PIN_HOLE_DIA takes out of the solid
     shaft: the hole's chord width times the shaft's full chord at each height
-    (Simpson over the hole's y extent) -- the MHA-DT-17 pin-hole integral."""
+    (Simpson over the hole's y extent); the MHA-DT-17 pin-hole integral."""
     r = PIN_HOLE_DIA / 2.0
     n = 2000
     h = 2.0 * r / n
@@ -265,7 +265,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the shaft diameter and length. The mm
-    # suffix is load-bearing -- this is an INCH document and the equation manager
+    # suffix is load-bearing: this is an INCH document and the equation manager
     # reads BARE numbers in document units (an unsuffixed 6.35 = 6.35 in).
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLen", f"{SHAFT_LEN}mm")
@@ -288,7 +288,7 @@ def build(adapter) -> dict[str, str]:
     # strap's mid-plane in the physical back-stop stack, where the match-drill
     # puts it (dt_pinion_pivot_shaft_spec.PIN_HOLE_Z), sketched on the
     # Right Plane (normal X; sketch u = -z) and cut mid-plane twice the shaft
-    # diameter deep -- the MHA-DT-17 pin-hole idiom.  The origin sits on the
+    # diameter deep; the MHA-DT-17 pin-hole idiom.  The origin sits on the
     # front end face, so each circle's axial anchor is its station from that
     # end.  A mirror station (z < 0) lies outside the shaft and cuts nothing,
     # and the removed volume is gated at 5% of the two holes, so a missing or

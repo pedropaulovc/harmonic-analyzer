@@ -1,9 +1,9 @@
-r"""Reproduction script: cone gear shaft (book ch. 12, pp. 16-21) -- stepped.
+r"""Reproduction script: cone gear shaft (book ch. 12, pp. 16-21); stepped.
 
 Steel shaft carrying the 20-gear cone set (all gears fixed to and
 rotating with the shaft), with its large-end bearing journal in the green
 pivot post and its tip held through T006's pivot, the brass bushing and the
-end screw in the tip block -- the post and tip block both stand on the swing
+end screw in the tip block; the post and tip block both stand on the swing
 platform, so the whole set pivots out of engagement as one unit (ch. 25;
 p. 18 "pivot").  The book never shows how the gears attach; here (owner
 decision C1 keyed, 2026-11-09, PR #1992; cone_tip_cluster) the 64T and
@@ -26,18 +26,18 @@ configured cone face/seat pitch and the tip cluster (cone_tip_cluster):
 
 The land step is SEAT_STEP_SETBACK south of T030's north face.
 
-Dimensions: cad/DIMENSIONS.md "Chapter 12" -- the journal comes from the
+Dimensions: cad/DIMENSIONS.md "Chapter 12"; the journal comes from the
 manually rederived v2 post bore and its 42.011 axial body; the gear-seat
 stations and diameters remain the legacy/derived stack (Appendix C #7).
 
 Build: coaxial circles extruded along +Z to each section's end station with
-``merge_result`` -- each smaller cylinder is contained in its larger
+``merge_result``; each smaller cylinder is contained in its larger
 neighbour over the shared length, so the union is exactly the stepped shaft
 (volume check is exact per section).  The keyseat is then cut back from
 land 1's end plane over the land's length, the socket from land 2's end
 plane, and the step root is filleted.
 
-Layout: shaft axis along +Z, large (pivot) end at the origin -- along
+Layout: shaft axis along +Z, large (pivot) end at the origin, along
 the assembly depth like the gears (`build_dt_cone_gear.py` axis = Z), so
 the drive-train assembly inclines the whole cone set by the configured
 cone-line angle (DIMENSIONS.md ch. 13 drive-train layout).
@@ -154,7 +154,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): one diameter + one end station per
-    # section. The mm suffix is load-bearing -- this is an INCH document and the
+    # section. The mm suffix is load-bearing: this is an INCH document and the
     # equation manager reads BARE numbers in document units. The section diameters
     # come from SECTIONS in inches (the first is the metric v2 journal converted
     # to inches by the pure-data spec). The end stations are extrude DEPTHS
@@ -180,8 +180,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # The collar's south face -- the thrust face the post bears on, the
-    # journal-side origin -- as a named plane, placed from the front face by
+    # The collar's south face (the thrust face the post bears on, the
+    # journal-side origin) as a named plane, placed from the front face by
     # the journal and owned like the journal by SecEnd0.  The drive train
     # seats on it by name: a point pick there is ambiguous (the post face lies
     # under it).
@@ -317,7 +317,7 @@ def build(adapter) -> dict[str, str]:
     # 2 lies inside the keyseat floor), picked once at -X, opposite the
     # keyseat.  The collar's two roots stay sharp: the post boss and the 64T
     # bear flat against its faces, and a root radius would stand on the post
-    # bore's and the 64T bore's edges -- the title block's edge break on those
+    # bore's and the 64T bore's edges; the title block's edge break on those
     # parts is what clears the tool's nose radius.  (The old journal step
     # edge is buried under the collar.)
     check(
@@ -757,7 +757,7 @@ def _cut_socket(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
     """Cut the reamed socket for T006's spigot and return the volume removed.
 
     An on-axis ``SocketDia`` circle on Sec2EndPlane (the shaft's end), cut
-    back into land 2 by ``SocketDepth`` -- the lands' own recipe, so its
+    back into land 2 by ``SocketDepth``; the lands' own recipe, so its
     diameter reads on an end-on view and its depth along the shaft.
     """
     from solidworks_mcp.adapters.base import ExtrusionParameters

@@ -142,7 +142,7 @@ _HOLE = _front(0.0, PIVOT_MID_Y)
 # The tip corners' offsets on one dimension line above the strap, the taper
 # feet's on one below it, each pair meeting on the hole centre's extension
 # line. Between the strap and the lower line: the R31.5's text (far left,
-# below both arcs, so its leader stays outside its circle --
+# below both arcs, so its leader stays outside its circle;
 # draw_ch_rocker_arm _dress_arc_radii), the bottom edge's depth under the
 # hole, the hole's callout (right, its leader short) and the R32.1's text
 # right of that callout, short of the end view's thickness block. The top

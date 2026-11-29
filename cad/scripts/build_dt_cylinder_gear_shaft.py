@@ -5,11 +5,11 @@ gears with their integral eccentric cams (~134 mm stack at 7.06 mm
 Z-pitch, alternating with the black connecting rods that ride the cams).
 No keyseat: gear k turns k/80 rev per crank turn (ch. 29 gear law), so
 the 20 gears all spin at DIFFERENT speeds and cannot be keyed to a
-common shaft -- they run free on this fixed arbor (DIMENSIONS.md ch. 13,
+common shaft; they run free on this fixed arbor (DIMENSIONS.md ch. 13,
 "M6.2 keyway refutation"; the legacy keyseat was fiction, removed in
 M6.2). The arbor fills both pedestal strap bores and is held by one cup-point
 set screw in each pedestal's crown apex (#743, MHA-DT-VN-64); each end is domed
-proud of its strap -- the bright dome the photographs show on each pedestal.
+proud of its strap; the bright dome the photographs show on each pedestal.
 
 Dimensions: cad/DIMENSIONS.md "Chapter 13" - dia legacy (med), length
 derived from the stack + eight-views 8/8 pedestals (low).
@@ -230,7 +230,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the arbor diameter and length. The mm
-    # suffix is load-bearing -- this is an INCH document and the equation manager
+    # suffix is load-bearing: this is an INCH document and the equation manager
     # reads BARE numbers in document units (an unsuffixed 176 would be 176 in).
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLength", f"{SHAFT_LENGTH}mm")

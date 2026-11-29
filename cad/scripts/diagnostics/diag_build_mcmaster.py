@@ -1,4 +1,4 @@
-r"""Diagnostic: rebuild the McMaster-Carr reference fasteners from scratch --
+r"""Diagnostic: rebuild the McMaster-Carr reference fasteners from scratch;
 the fleet-wide successor of ``diag_build_91829A560.py`` (which stays as the
 validated single-part original).
 

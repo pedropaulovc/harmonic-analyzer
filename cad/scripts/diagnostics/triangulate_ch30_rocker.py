@@ -7,7 +7,7 @@ seesaw strap). Findings that drove the 2026-07-02 vertical-rod re-anchor
 (`ROD_HOLE_X` 25.4 -> 127.49 -> 127.37, `ROD_C2C` 180.83 -> 144.75 -> 147.67;
 the last step is the same-day ch14 ROM re-derive that levelled the rest pose):
 
-* rod-side end (butt_right/tip_right) lands at machine (-60, 253) -- directly
+* rod-side end (butt_right/tip_right) lands at machine (-60, 253): directly
   OVER the cam drum (-54.7); the arm's bottom-arc end at the LEVEL rest pose
   predicts -59.9;
 * far end (butt_left) lands at (+216, 247);

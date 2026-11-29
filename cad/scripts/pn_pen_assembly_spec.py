@@ -16,22 +16,22 @@ here restates a dimension. No SolidWorks imports.
 Settings (drawing-guidelines.md rule 22 (an assembly package is complete),
 setup and adjustment):
 
-* STUD HEIGHT -- the #0-80 eye stud's head top above the rod's top face,
+* STUD HEIGHT: the #0-80 eye stud's head top above the rod's top face,
   ``StudHeadAboveRodTop@StudSetting`` on the Right plane, set from the
   stud's measured length so the engagement in the rod's tap stays at least
   1.5 D and short of its guaranteed thread depth; DETAIL A prints the
   nominal stud's value as a reference.
-* PEN YAW -- the marker axis to the rod flats (the paper face),
+* PEN YAW: the marker axis to the rod flats (the paper face),
   ``PenYaw@CarriageSetting`` on the Top plane.
-* NIB PRESET -- the nib tip beyond the v-block/stirrup paper-end face along
+* NIB PRESET: the nib tip beyond the v-block/stirrup paper-end face along
   the marker axis, ``NibProtrusion@CarriageSetting``. The nib-to-paper
   clearance is set at MHA-HA-00, where the paper exists.
-* STIRRUP SETTING -- the stirrup's rear (rod-side) face from the v-block's
+* STIRRUP SETTING; the stirrup's rear (rod-side) face from the v-block's
   paper-end face along the marker axis, ``StirrupRearFace@CarriageSetting``,
   .310 +.015/-.000 (``pn_pen_carriage_geom.STIRRUP_REAR_FACE_LIMITS``), its
   paper face not proud of that face (step 5D's square): at its far limit the
   stirrup's far window corners stay off the neck breaks' run-out (#3467).
-* ROD TRAVEL -- the block top (the rod's shoulder) below the hanger's upper
+* ROD TRAVEL; the block top (the rod's shoulder) below the hanger's upper
   U-guide top in the rest pose, ``BlockTopBelowUpperGuide@TravelSetting`` on
   the Right plane, its band the pen's travel each way: the rod slides free
   over that range (rule 22: an acceptance prints on a view); the RIGHT view

@@ -1,4 +1,4 @@
-r"""McMaster 91251A108 -- black-oxide alloy steel socket head screw, #4-40 x 3/8".
+r"""McMaster 91251A108: black-oxide alloy steel socket head screw, #4-40 x 3/8".
 
 Catalogue: the McMaster product page https://www.mcmaster.com/91251A108/
 (read in a headless browser on 2026-09-29 for the MHA-DT-VN-60 hold-down): #4-40

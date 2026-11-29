@@ -400,8 +400,8 @@ PIN_DATUM_B_XY = (
 # and the drill depth .438 with an explicit +/-.002, the
 # band the crown web and the tap's runout leave between them
 # (sm_knife_mount_spec.STUD_TAP_DRILL_DEPTH_BAND).  The drill row also
-# dimensions the drill's point -- SolidWorks' drill-angle variable after the
-# drill depth, ``X 118°`` -- so the title block's angular band governs the
+# dimensions the drill's point (SolidWorks' drill-angle variable after the
+# drill depth, ``X 118°``), so the title block's angular band governs the
 # point the crown web charges (sm_knife_mount_spec.STUD_TAP_POINT_ANGLE_MIN_DEG).
 # Three printed rows: the drill row, the thread, and under it the reason the
 # thread's band is there, naming the bolt
@@ -496,7 +496,7 @@ TAP_FRAME_XY = (0.038, 0.214)
 TAP_FRAME_RIM_SIDE = -1.0
 TAP_CALLOUT_RIM_SIDE = 1.0
 # The bore's frames (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3):
-# ⌖Ø.008|A|B and ∥.002|A -- two frames, each with its own leader to the
+# ⌖Ø.008|A|B and ∥.002|A; two frames, each with its own leader to the
 # bore's crown, because a stacked lower frame takes its upper's Ø
 # (_drawing_gdt.add_feature_control_frame) and an axis held parallel to a
 # datum plane takes a two-plane zone, not a Ø.  The ⌖ frame stands above

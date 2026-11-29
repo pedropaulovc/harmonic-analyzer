@@ -13,11 +13,11 @@ OD, flares down to a slim waist, swells in an S-curve to the maximum at
 0.72 of the length, and domes down to an end round on a flat oak end round
 the bonded cup.  Five tangent arcs, in turn:
 
-* flare      -- concave, from the ferrule OD at the shoulder to the waist;
-* S concave  -- from the waist (horizontal tangent) to the inflection;
-* S convex   -- from the inflection to the swell (horizontal tangent);
-* dome       -- convex, from the swell towards the butt;
-* end round  -- convex, tangent to the dome, cresting on the flat oak end.
+* flare: concave, from the ferrule OD at the shoulder to the waist;
+* S concave: from the waist (horizontal tangent) to the inflection;
+* S convex: from the inflection to the swell (horizontal tangent);
+* dome: convex, from the swell towards the butt;
+* end round: convex, tangent to the dome, cresting on the flat oak end.
 
 The sheet prints what the turner sets out and calipers: the stations from the
 tenon end face, the waist, swell and crest diameters and the end round, at the
@@ -151,7 +151,7 @@ COUNTERBORE_R = COUNTERBORE_DIA / 2.0
 # absorbed at fit-up instead.
 BORE_ECCENTRICITY = 0.1016  # .004
 # The MHA-DT-35 cup can sit off the bore axis by this eccentricity plus half its
-# widest glue line -- more than the screw's head and floor-hole clearances plus
+# widest glue line; more than the screw's head and floor-hole clearances plus
 # its float in the bore take up (local review of 4b46c8b53).  So the cup is
 # epoxied in centred on the waxed MHA-DT-32 screw through it and the bore
 # (user ruling 2026-09-30, MHA-DT-00 step 7): it cures where the screw fits,

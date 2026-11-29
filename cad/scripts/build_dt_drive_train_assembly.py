@@ -4,14 +4,14 @@ The complete drive train in machine coordinates (assembly origin = base
 origin). The raised post journal and swing-plate seat define the common
 drive plane; crank height is re-solved against the unrelieved platform:
 
-* cone set: a TRUE CONE -- all 20 gears AND the 64T crank-drive gear
+* cone set: a TRUE CONE; all 20 gears AND the 64T crank-drive gear
   seated perpendicular to the stepped shaft (p.18/p.20 photos), the
   shaft inclined in PLAN and carried at BOTH ends ON the cone swing
   platform (p.18: the wedge plate labelled "pivot" at its tip): big end
   journaled in the green pivot post, the tip's end play set by the
   MHA-DT-39 end screw in the tip block against MHA-DT-38 on T006's
   pivot. The source-owned tip stack fixes the vertical pivot at the TIP end,
-  so the whole set swings horizontally out of mesh as one unit -- the p1
+  so the whole set swings horizontally out of mesh as one unit, the p1
   disengage DOF; pivoting at the tip gives the big gears (which need
   the most working-depth separation) the largest throw.
 * cylinder drum: 20 identical 120T gears spinning freely on the stationary
@@ -22,12 +22,12 @@ drive plane; crank height is re-solved against the unrelieved platform:
 * crankshaft along Z in the merged green column (cone-pivot-post: big-end
   journal + crank pedestal, ONE casting riding the swing plate), ABOVE the
   64T (ch30 GT:
-  the crank axle triangulates to y 144.8 -- a near-vertical 16T:64T mesh):
+  the crank axle triangulates to y 144.8, a near-vertical 16T:64T mesh):
   crank arm, separate through hub, handle and 16T pinion inboard. (The T12
-  removable crank chain wheel -- ch. 23, the roller chain rides its m2 teeth
-  -- is NOT placed here: paper-drive now owns the whole crank->paper chain
+  removable crank chain wheel, ch. 23, the roller chain rides its m2 teeth,
+  is NOT placed here: paper-drive now owns the whole crank->paper chain
   drive, so the single crank wheel lives there, avoiding a duplicate at the
-  top level -- codex #189 :605.  Removable MHA-DT-09 crosses hub MHA-DT-31 and
+  top level, codex #189 :605.  Removable MHA-DT-09 crosses hub MHA-DT-31 and
   shaft MHA-DT-11 behind the arm; axial MHA-DT-VN-59 keys only the arm/hub seam at
   six o'clock.)
 * alignment pinion (ch. 25): the 32T zeroing drum + its swing rig, parked
@@ -35,7 +35,7 @@ drive plane; crank height is re-solved against the unrelieved platform:
 
 TRUE-CONE MESH GEOMETRY (M6.7; supersedes the M6.6 canted-vertical
 seats, which satisfied the interference checker but visibly deformed
-the cone -- user-flagged against the p.18 photo). A gear seated
+the cone; user-flagged against the p.18 photo). A gear seated
 perpendicular to a shaft inclined i in plan reaches a parallel-axis
 drum only with the tooth at the azimuth facing the drum; that contact
 tooth sits r*sin(i) SOUTH (along the shaft) of the gear centre and
@@ -48,7 +48,7 @@ channel pitch and shaft seat pitch from that one configuration; no retired
 DP-30 or DP-49.82 worked example defines the current layout.
 
 * a centre-x grid stepping by RADIUS_STEP*cos(i),
-* each centre z at z_drum_j + r_j*sin(i) -- NORTH of its drum plane,
+* each centre z at z_drum_j + r_j*sin(i): NORTH of its drum plane,
   so the contact tooth lands exactly in that plane.
 
 Those centres lie on ONE straight shaft iff sin(i) = RADIUS_STEP/Z_PITCH,
@@ -56,11 +56,11 @@ with seat pitch Z_PITCH*cos(i) along the shaft (cone_line.SEAT_PITCH).
 CONE_FACE is that pitch floored to four places, so the gears
 stack solid, face to face (user ruling 2026-09-28): the book's
 annotated cone figures (face 7, pitch 7.5, stack 150) are mutually
-inconsistent with the photo-measured drum grid -- the drum grid wins
+inconsistent with the photo-measured drum grid; the drum grid wins
 (it anchors the gates and all channel machinery).
 Self-consistency: tan(cone half-angle) = RADIUS_STEP/SEAT_PITCH =
 tan(i), so the cone's drum-side generator runs PARALLEL to the drum
-axis -- the p.18 seam.
+axis; the p.18 seam.
 
 The engagement is intentionally PARTIAL ("oblique angle ... partial
 engagement, distinct wear", ch. 12): the contact tooth crosses the
@@ -91,12 +91,12 @@ supports". Tooth phasing: every gear script seeds a TOOTH centred on
 local +X; the cone gears keep phase 0 (even tooth counts put a tooth
 at azimuth 180, the contact azimuth) and the drum gears are
 pre-rotated +1.5 deg (half a 3 deg pitch) to receive it tooth-in-gap;
-the crank pinion seeds PINION_SEED_DEG -- the generalization of the old
+the crank pinion seeds PINION_SEED_DEG; the generalization of the old
 +11.25 half-pitch to the tilted line of centres (it reduces to 11.25 at
 the horizontal mesh; see the derivation at the constant).
 
-Mated-DOF strategy (M6 operation simulation): the structure -- the
-stationary arbor and the pedestals -- is grounded; the swing platform
+Mated-DOF strategy (M6 operation simulation): the structure (the
+stationary arbor and the pedestals) is grounded; the swing platform
 is floated (its riders seat on it and follow the p1 swing); the crank
 chain, the cone cluster and the 20 cylinder gears are inserted on their
 exact machine transforms, so mate flip-recovery has a clean reference and
@@ -108,11 +108,11 @@ from the crank, and each cylinder gear meshes its cone gear k at ratio
 [120-6k : 120]. The
 gear mate is each cylinder gear's sole rotational constraint, so it
 holds the cosine-setup phase without nudging the gear. The whole train
-is left with exactly ONE operational DOF -- the crank angle.
+is left with exactly ONE operational DOF; the crank angle.
 
 The saved model is a WORKING kinematic model: the operational DOF (crank
 spin, cone-platform swing, pinion engage swing, lift-rod/cam spin) are left
-genuinely FREE -- no driver mates exist for them; each freed DOF's drive
+genuinely FREE, no driver mates exist for them; each freed DOF's drive
 spec (entities + rest value + mate side) is recorded into the assembly's
 DOF manifest (``.drive-train.dof.json``) for the transient verify:kinematics
 replays. Every part is inserted on its exact solved transform, so the saved
@@ -121,7 +121,7 @@ pose is deterministic without full definition.
 The model is certified AS BUILT: ``assert_free_dof_necessity`` proves each
 freed DOF's component family genuinely reads under-constrained;
 ``check_no_interference`` runs on the as-built pose. Zero interferences
-(tangent/coincident contact allowed -- bores ride their shafts). Gear-ratio
+(tangent/coincident contact allowed: bores ride their shafts). Gear-ratio
 sign is verified kinematically by a motion script. The verify ``soundness``
 suite re-runs this same DOF gate plus every other gate on the as-built model.
 
@@ -236,7 +236,7 @@ from dt_drive_train_assembly_spec import (
 )
 
 # CopyWithMates2 helpers for the cone-gear ladder (#228). NB importing _cwm
-# folds it into THIS assembly's recipe/cache key -- intended.
+# folds it into THIS assembly's recipe/cache key; intended.
 from _cwm import (  # noqa: E402
     component_constrained_status,
     component_mate_count,
@@ -266,7 +266,7 @@ from dt_crank_drive_gear_spec import (  # noqa: E402
 MUNTZ_YELLOW = _config.palette("muntz_yellow")
 TIP_TEETH = {int(c[1:]) for c in _config.materials().get("cone_tip_gear_configs", [])}
 
-# True-cone incline (M6.7, exact tracking -- see module docstring): SIN_I,
+# True-cone incline (M6.7, exact tracking, see module docstring): SIN_I,
 # COS_I, TAN_I, SEC_I, INCLINE_DEG and SEAT_PITCH come from cone_line.
 
 from dt_cone_gear_spec import blank_dia_band as cone_gear_blank_dia_band  # noqa: E402
@@ -317,17 +317,17 @@ from dt_crank_pinion_spec import UNIT as PINION_UNIT  # noqa: E402
 # Slack 0.55 is checker-arbitrated: the oblique crossing distorts the
 # flank match beyond plain backlash math, worst at the smallest gears
 # (their engagement arc spans a large azimuth, where the off-centre
-# teeth barely drift out of the drum band) -- 0.15 left <=0.06 mm^3
+# teeth barely drift out of the drum band); 0.15 left <=0.06 mm^3
 # flank slivers at the five smallest stations, 0.35 still skinned the
 # last four.
 # DRUM_TIP_X, PEN_EDGE_SLACK, PEN_MID and X_PITCH (the mesh anchor above)
 # come from cone_line, with cone_seat(j).
 
 # Cone shaft: pivot end at seat station -28.25 from the T120 centre
-# (25 journal + half of the first 6.5 face -- build_dt_cone_gear_shaft.py).
+# (25 journal + half of the first 6.5 face; build_dt_cone_gear_shaft.py).
 # CONE_ORIGIN (cone_line) stays the PIVOT END (station 0, the station datum);
 # the physical shaft now runs FRONT_STUB further south (ch30 GT), so the part
-# -- authored from its front stub end -- is PLACED at SHAFT_FRONT_STATION
+# (authored from its front stub end) is PLACED at SHAFT_FRONT_STATION
 # instead.  The post/carrier axis remains at its ch30-fitted world placement;
 # the gear family is translated GEAR_AXIS_SHIFT along that same infinite line.
 from dt_cone_gear_shaft_spec import FRONT_STUB as SHAFT_FRONT_STUB  # noqa: E402
@@ -383,7 +383,7 @@ from cone_stack_end_play import CONE_FLOAT_NORTH  # noqa: E402
 # the 16T plane is a plain machine-Z section.
 ALPHA64 = math.degrees(math.atan2(_DY16, _DX16))
 ALPHA16 = math.degrees(math.atan2(_DY16, GEAR64_SEAT[0] - X_CRANK))
-# (both horizontal legs run TOWARD the other axis and read positive -- the
+# (both horizontal legs run TOWARD the other axis and read positive; the
 # chirality-free plane-local convention; the CW spin sense is applied at the
 # rot_z(-PINION_SEED_DEG) callsite)
 # The 16T seats directly off the restored boss north face. Derive its
@@ -404,7 +404,7 @@ PINION_TOOTH_Z = _POST_BOSS_NORTH + PINION_SEAT_FEELER + PINION_FACE / 2.0
 # (dt_crank_pinion_spec.pitch_point_azimuths), not the line of centres
 # ALPHA64/ALPHA16 above, which sat 1.68 pinion degrees off it and interfered
 # at 8e991c4ac. The 64T is keyed at its authored phase (a tooth centred at
-# azimuth 0 -- for the inclined teeth that is the MID-FACE azimuth), so its
+# azimuth 0; for the inclined teeth that is the MID-FACE azimuth), so its
 # nearest tooth leads the pitch point; the pinion's gap sits that same arc
 # (64/16 pinion degrees per 64T degree) past it on ITS side
 # (dt_crank_pinion_spec.tooth_in_gap_seed_deg).
@@ -583,7 +583,7 @@ END_DISC_SOUTH_Z0 = _bank.SOUTH_DISC_Z[0]
 BANK_SPRING_Z0 = _bank.BANK_SPRING_Z[0]
 
 # Arbor pedestals (U34c, dt-bank-pedestal-layout-20260923 rev 3): the SAME
-# casting twice -- south as built, north rotated 180 about Y so its strap looks
+# casting twice; south as built, north rotated 180 about Y so its strap looks
 # south at the drum (PR8, ch12 img09). Each is anchored on its strap INNER face
 # (#743 stations); the foot grows 28 outboard of that face and carries one
 # MHA-DT-VN-62 hold-down in a base seat transferred from the pedestal.
@@ -633,7 +633,7 @@ from fr_rocker_arm_support_spec import (  # noqa: E402
 )
 
 # The crankshaft's named seat datums (the flip-free coincident seats for the
-# keyed chain -- see _seat_on_crank) must sit exactly at this module's
+# keyed chain, see _seat_on_crank) must sit exactly at this module's
 # authored stations.  Hub and arm seat to one another at the shaft origin.
 from _hole_spec import THREAD_MAJOR_MM, blind_cut_dia_mm  # noqa: E402
 from build_dt_crankshaft import (  # noqa: E402
@@ -736,8 +736,8 @@ _SHAFT_NORTH_END = CRANKSHAFT_Z0 + CS_SHAFT_LENGTH
 # plate labelled "pivot" at its tip end). The green pivot post (big-end
 # journal) and the black tip block (end-screw carrier) stand ON the plate;
 # the plate pivots about a vertical axis at cone station PIVOT_STATION, just
-# north of the shaft's rear end, so on disengage the BIG end -- where the
-# gears need the most working-depth separation -- swings the farthest
+# north of the shaft's rear end, so on disengage the BIG end (where the
+# gears need the most working-depth separation) swings the farthest
 # (throw ~ distance from pivot).
 # T006 (MHA-DT-37) is the reference gear for the tip-end stack: its bushing
 # bears on the end screw that sets the shaft's end play (cone_stack_end_play,
@@ -757,7 +757,7 @@ from dt_cone_swing_platform_crank_axis import (  # noqa: E402
 from dt_cone_swing_platform_geometry import (  # noqa: E402
     WEST_HALF_N as PLAT_WEST_N,  # WEST line's north endpoint (the trim;
     # feeds ONLY the west-edge sweep. Aliasing it into the east math shifted
-    # the derived stop point -- Codex catch, 2026-07-05)
+    # the derived stop point; Codex catch, 2026-07-05)
     NORTH_OVERHANG as PLAT_OVERHANG,
     PLATE_OUTLINE as PLAT_OUTLINE,
     PLATE_LEN as PLAT_LEN,
@@ -1110,7 +1110,7 @@ def _plat_side_half_widths(s: float) -> dict[str, float]:
 def _plat_half_width(s: float) -> float:
     """Platform MIN half-width at cone station s: the narrower of the east
     taper and the west flare (the WEST side is the narrow one near the north
-    end -- WEST_HALF_N vs HALF_WIDTH_N); negative if s is off the
+    end, WEST_HALF_N vs HALF_WIDTH_N); negative if s is off the
     plate. Riders are centred on the shaft plan line (local x 0), so the
     narrower side at each station bounds their containment."""
     return min(_plat_side_half_widths(s).values())
@@ -1169,9 +1169,9 @@ PLATFORM_RIDER_SPANS: dict[str, tuple[float, float, float]] = {
 
 
 # r3 (Main, 2026-09-25): the tip block also stands on the plate at its PRINT's
-# worst case.  Its two side faces sit asymmetrically there -- PassageCenter
+# worst case.  Its two side faces sit asymmetrically there (PassageCenter
 # and FootTapX locate the end-screw axis and the hold-down tap from the -X
-# face and the width's band lands on the other -- so each face is held
+# face and the width's band lands on the other), so each face is held
 # against its own plate edge, the block's +X (pinch-head) face against the
 # trimmed west edge and its -X face against the east one, with the nominal
 # contract's PLATFORM_CONTAINMENT_FLOOR_MM plus TIP_PRINT_WORST_MARGIN_MM,
@@ -1297,7 +1297,7 @@ _PLATFORM_VERTICES = tuple((_x, _z) for _label, _x, _z in PLAT_OUTLINE)
 # Axial closure around the v2 boss after the casting's exact Ry(180).  The turn
 # reverses local Z, so the harvested asymmetric boss now runs from
 # post.z - (start + length) to post.z - start.  Owner ruling D1 (2026-10-15):
-# no crank-seat washer -- the crankshaft's integral collar is pulled hard onto
+# no crank-seat washer; the crankshaft's integral collar is pulled hard onto
 # the cast south face, the 16T is set on its feeler off the north face and
 # only then is its pin match-drilled (MHA-DT-00 step 4), so the shaft's end
 # play is the 16T's gap to the north face.
@@ -1321,7 +1321,7 @@ GEAR64_POST_CLEARANCES = crank_boss_rim.clearances(gear_offset=GEAR64_POST_OFFSE
 
 # Every length term below is what an ACCEPTED part may be: the sheet's printed
 # nominal (the model rounded to its printed places) under the band that sheet
-# prints for it -- the title block's metric row, or the dimension's own band --
+# prints for it (the title block's metric row, or the dimension's own band)
 # never the inch grade behind the row (Codex P2 on #892).
 
 
@@ -1346,8 +1346,8 @@ CRANK_SHAFT_END_PROUD_NOMINAL_MODEL = _SHAFT_NORTH_END - _PINION_NORTH
 # down so it passes under the T120 rim: full OD for the printed shoulder,
 # the turned diameter beyond it (dt_crank_pinion_spec). Every check is the worst
 # over the corners of every printed band that moves the parts, at both crank
-# end-play extremes -- the pinion as set on its feeler, and run south onto the
-# boss -- with the cone stack anywhere in its north float.
+# end-play extremes (the pinion as set on its feeler, and run south onto the
+# boss) with the cone stack anywhere in its north float.
 import itertools  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -2256,7 +2256,7 @@ def _plan_gap_to_plate(point: Plan, swing_deg: float) -> float:
 
 
 # I31 (Main, 2026-09-25): sweep the plate's north-west edge over the whole
-# seated manufacturing enclosure, not just the nominal DISENGAGE_DEG:
+# seated manufacturing enclosure, beyond the nominal DISENGAGE_DEG:
 # - the straight west edge against both arbor-pedestal blocks (their floors
 #   above: 2.0 south, 0.25 north);
 # - every sharp plate vertex over the base pad (user ruling 2026-10-09 took
@@ -2292,11 +2292,11 @@ for _k, _swing in enumerate(SWING_ANGLES):
 # The 32T drum shares the train's configured pitch and pressure angle.
 # Its standard 1.25m roots leave the 120T tips clear: the engaged stop is
 # the pitch-circle sum plus the configured positive running extension, not
-# a tip seated on a shallow base-chord floor. The parked placement -- drum,
-# strap pivot, lean, lift axis and follower-pin line -- remains the pure
+# a tip seated on a shallow base-chord floor. The parked placement (drum,
+# strap pivot, lean, lift axis and follower-pin line) remains the pure
 # pinion_rig_park_geometry, which the A03 fit-up text reads too (#880).
 from pinion_rig_park_geometry import (  # noqa: E402
-    APINION_GAP,  # noqa: F401 -- the placement's input, read as drive.APINION_GAP
+    APINION_GAP,  # noqa: F401  # the placement's input, read as drive.APINION_GAP
     APINION_X,
     APINION_Y,
     ENGAGED_SWING_RAD as _PHI_ENG,
@@ -2315,7 +2315,7 @@ from pinion_rig_park_geometry import pin_line_dist as _pin_line_dist  # noqa: E4
 import dt_alignment_pinion_spec as _ALIGNMENT_PINION  # noqa: E402
 
 ENGAGED_C2C = _ALIGNMENT_PINION.ENGAGED_CENTER_DISTANCE_MM
-# Ruling (c) (user, 2026-09-24): the blocks locate the swing cluster -- every
+# Ruling (c) (user, 2026-09-24): the blocks locate the swing cluster; every
 # rig z station is pinion_rig_layout's fit-up stack (the cluster hard on the
 # back block, the drum hard on the back strap and one shim off the front one:
 # MHA-DT-00's SHAFT DRILL SET), shared with the base's transferred seats.
@@ -2326,7 +2326,7 @@ APINION_Z_BACK = RIG.DRUM_BACK_Z
 # lift rod sits in the blocks' WEST bores: it moved there from the
 # east since the DP40 cram (issue #7 dodged the cone-pivot-post column);
 # the p.68-69 photos put the lever WEST of the grip head and the cam pins lift
-# the strap tails' follower pins from the WEST -- an east lift would
+# the strap tails' follower pins from the WEST; an east lift would
 # swing the drum OUT of mesh. The column (x ~-47) is far east of the new spot,
 # and the M6.9 portal south upright that once blocked the west band was
 # replaced by the lone NORTH rocker-arm-support. The recentered p2 rig clears
@@ -2339,7 +2339,7 @@ PIVOT_SHAFT_Z0 = RIG.TORQUE_SHAFT_Z0
 # Ø6.35 torque shaft, set back-flush; its front end stands the worst-stack
 # allowance proud of the front block (pinion_rig_layout).
 LIFT_ROD_Z0 = RIG.LIFT_ROD_Z0
-# front end LEVER_SEAT_PROUD (15.60) south of the front block -- the lever
+# front end LEVER_SEAT_PROUD (15.60) south of the front block; the lever
 # hub's seat, sized so the hub never stops the rod (pinion_rig_layout)
 BLOCK_X = PIVOT_X  # block local origin ON the pivot bore (datum B, U28)
 BLOCK_FRONT_Z0 = RIG.FRONT_BLOCK_Z0  # one .010-.020 feeler leaf off the front strap
@@ -2359,7 +2359,7 @@ LEVER_TILT_DEG = 10.0  # parked, from vertical toward machine -X
 # The arbor-clearance gate below proves the photo-derived +10-degree rest
 # pose, and the cam-contact solve proves its full swing to about -72 degrees.
 LEVER_LEN = LEVER_ROD_LEN  # 86: hub centre -> tip (img07 @9.37 px/mm,
-# PR7 -- the PR6 98 was img08's perspective-inflated read)
+# PR7: the PR6 98 was img08's perspective-inflated read)
 LEVER_Z = LIFT_ROD_Z0 + LEVER_HUB_LEN / 2.0 - LEVER_WALL_T
 # seats on the translated lift-rod front end; north face stays 2 off the block.
 HANDLE_TILT_DEG = 65.0  # grip crossrod from vertical
@@ -2422,8 +2422,8 @@ else:
     _LEV_STUB_D = math.hypot(
         _LEV_REL[0] - _end * _LEV_U[0], _LEV_REL[1] - _end * _LEV_U[1]
     )
-# Where the rod plane shares the collar's z band, the Ø15 collar -- not the
-# Ø5/16 shaft -- is what the lever passes.
+# Where the rod plane shares the collar's z band, the Ø15 collar (not the
+# Ø5/16 shaft) is what the lever passes.
 _LEV_ROD_Z = (LEVER_Z - LEVER_ROD_DIA / 2.0, LEVER_Z + LEVER_ROD_DIA / 2.0)
 _ARBOR_DIA_AT_LEVER = (
     ARBOR_COLLAR_OD
@@ -2434,7 +2434,7 @@ _ARBOR_DIA_AT_LEVER = (
 # --- pinion return spring (ch. 25, p.68-69): keeps the drum disengaged -------
 # Phosphor-bronze leaf EAST of the BACK strap only (t00393 shows the front
 # strap clean).  Re-derived 2026-09-24 (handoff dt-pinion-spring-rederive-
-# 20260924): the foot is screwed to the base OUTBOARD, east of the strap --
+# 20260924): the foot is screwed to the base OUTBOARD, east of the strap,
 # img01's far-left black head; that side of img01 is the drum side (cylinder
 # gear top-left, lift rod and follower bottom-right), not west as the old
 # block read it.  The blade rises leaning IN toward the strap and its crest
@@ -2447,7 +2447,7 @@ _ARBOR_DIA_AT_LEVER = (
 # the swing's contact locus, preload and root stress are proven analytically
 # below the cam block (they need _PHI_ENG).
 # Geometry is imported from dt_pinion_spring_geometry: machine = (SPRING_X -
-# local x, Y_BASE_TOP + local y) -- the part is placed Ry(180), its local +x
+# local x, Y_BASE_TOP + local y); the part is placed Ry(180), its local +x
 # running machine -x (east).  The part's inside-surface path puts the wall
 # west of the blade and under the foot (the build's west-extreme and pad-merge
 # gates prove it), so SPR_CREST_L is already the contact face.
@@ -2511,7 +2511,7 @@ _S_CAM = (_FPIN_C[0] - LIFT_X) / _SPR_N[0]  # 14.9: where the pin crosses the
 # U28 deleted the set-pin boss; MHA-DT-23 now has a sub-flush #2-56 set screw at
 # its geometry-owned SET_SCREW_Z, so the collar is a bare cylinder throughout
 # free cam spin.  Ruling (c): the FRONT collar is set against the front
-# block's inner face (one .010-.020 leaf) -- flush with the strap's outer face, so
+# block's inner face (one .010-.020 leaf); flush with the strap's outer face, so
 # the pin rides mid-collar (T/2) and the collar and lever hub capture the lift
 # rod on the block.  The BACK collar is set the same way, its back face
 # BACK_COLLAR_LEAF_F off the back block (user ruling P1-1), so the pin rides
@@ -2526,7 +2526,7 @@ CAM_Z0 = tuple(z - s for z, s in zip(_STRAP_MID_Z, CAM_PIN_STATION, strict=True)
 
 # PARK: collar (ecc down) under the pin, by design 0.10..0.25 of air. The
 # binding quantity is the SKEW-perpendicular distance from the collar axis's
-# in-plane point to the LEANING pin line, minus the radii sum -- NOT the
+# in-plane point to the LEANING pin line, minus the radii sum, NOT the
 # vertical gap at the crossing x (that mistake put the first build 0.009
 # into the collar: the pin's closest approach is downhill-west of the
 # crossing). The collar axis pierces the pin's z-plane at (LIFT_X, LIFT_Y -
@@ -2591,8 +2591,8 @@ LEVER_ENGAGED_TILT_DEG = LEVER_TILT_DEG + CAM_ENGAGE_ROTATION_DEG
 # screwed down east of the strap, 2026-09-24.)
 _CAM_SWEEP_R = CAM_ECC + CAM_OD / 2.0  # 9.3: U28 boss deleted, bare collar
 # The return spring stands east of the strap and the lift rod west of it,
-# the collar's sweep spanning the blade's height.  The whole leaf -- foot,
-# bend, blade and crest -- keeps 0.25 off the rod's envelope (the collar
+# the collar's sweep spanning the blade's height.  The whole leaf (foot,
+# bend, blade and crest) keeps 0.25 off the rod's envelope (the collar
 # sweeps about the rod's own axis, so it contains the rod) where the leaf
 # sits furthest west.  The base seat is spotted through the pad hole, so
 # the screw's float in that hole and the formed profile's band move it.
@@ -2869,8 +2869,8 @@ _LEV_Z = _LEV_ROD_Z  # rod plane through the throw
 
 # Worst-case travel of the parts whose clearances RIG_MARGINS reads (Main,
 # restricted review of #858, P2-3: the table claims worst case, so no row
-# may read the nominal pose).  The pose is the drilling set-up -- cluster and
-# drum hard back, both collars set -- so from it the arbor can only move
+# may read the nominal pose).  The pose is the drilling set-up (cluster and
+# drum hard back, both collars set), so from it the arbor can only move
 # south by the drum's advance or north by its retreat (it is bonded at the
 # drum's front end), the lift rod floats between its two collar stops, and
 # the pinned torque shaft runs forward with the cluster.  Each part adds the
@@ -2959,9 +2959,9 @@ def _worst(nominal: float, *stacks: dict[str, float]) -> float:
 
 
 # RIG_MARGIN_SPARE (pinion_rig_layout) is a coordinator's planning margin
-# (Main, restricted review of #858): every rig-scope margin -- the fit-up
+# (Main, restricted review of #858): every rig-scope margin (the fit-up
 # stacks, the drum's gears and end play, and each clearance the rig's axial
-# stations set against its neighbours -- stood at least that much over its
+# stations set against its neighbours) stood at least that much over its
 # floor.  The owner's fit-up ranges (2026-11-24, audit part 2 C7) override it
 # for the rows they size (owner ruling 2026-11-24 (C7): "Yes: ranges, longer
 # flats, no leaf miking."): those keep their
@@ -3109,8 +3109,8 @@ _BLOCK_SCREW_XZ = tuple(
 )
 # I31 swing sweep, the base-fixed occupants (Main, reviews of 0c1e615c0 and
 # 7240ae0de).  Whatever stands on a base seat keeps
-# SWING_SEAT_RUNNING_CLEARANCE -- the drive train's 2.0 design margin, as the
-# south arbor pedestal and the swing stop keep -- off the swinging plate's
+# SWING_SEAT_RUNNING_CLEARANCE (the drive train's 2.0 design margin, as the
+# south arbor pedestal and the swing stop keep) off the swinging plate's
 # plan outline at every SWING_ANGLES sample.  The part standing on a seat,
 # not the screw holding it, is what the plate could hit, so each is checked
 # by its plan footprint; only the column tube, round in its socket, keeps a
@@ -3215,7 +3215,7 @@ def swing_occupant_clearances(
     _SWING_REACH mm per radian and the gap between samples a and b cannot
     dip below (g(a) + g(b) - reach * (b - a)) / 2.  Every SWING_COARSE-th
     sample is evaluated first; an interval is filled in only while that
-    bound could still undercut the least gap found -- the same minimum as
+    bound could still undercut the least gap found; the same minimum as
     evaluating every sample, at a fraction of the import time."""
 
     def gap_at(name: str, k: int) -> float:
@@ -3551,7 +3551,7 @@ COLLAR_PIN_ROWS = rot_z_rows(HANDLE_TILT_DEG + 90.0)
 COLLAR_PIN_Z = ARBOR_COLLAR_Z0 + ARBOR_COLLAR_PIN_Z
 PINION_CAM_ROWS = IDENTITY
 # Rod Top-plane normal (local +Y) against the assembly Right normal (+X): the
-# freed pinion_cam spin's rest dihedral -- 90 + LEVER_TILT_DEG.
+# freed pinion_cam spin's rest dihedral; 90 + LEVER_TILT_DEG.
 LIFT_ROD_PARK_DEG = math.degrees(math.acos(LIFT_ROD_ROWS[1][0]))
 # Cam Right-plane normal against the rod's: the set-pin phase.
 CAM_ROD_PHASE_DEG = math.degrees(
@@ -3594,7 +3594,7 @@ def _key_to_shaft(
     """Key a gear rigidly onto a shaft via SEMANTIC mates, replacing a lock:
     coaxial (collinear axes) + an axial seat + a parallel anti-spin. The gear
     and shaft share the inclined orientation (ROT_Y_INCLINE), so their Right
-    planes are parallel at the keyed phase -- the parallel pins the spin with
+    planes are parallel at the keyed phase; the parallel pins the spin with
     no tuned angle (the lag-screw idiom). Removes the same 6 DOF the lock did;
     no fix/lock.  On the cone shaft the parallel states the physical joint,
     since every drive feature faces outward on its part's local +X, the
@@ -3632,7 +3632,7 @@ def _axial_seat(
     adapter, part, shaft, shaft_o, axis_dir, p_o, label, seat_plane
 ) -> None:
     """A gear's axial seat on its shaft: contact with a named shaft plane (a
-    gear located by a shoulder -- the 64T on the thrust collar, #914), else the
+    gear located by a shoulder; the 64T on the thrust collar, #914), else the
     Front-plane distance at its as-placed station."""
     if seat_plane:
         coincident_mate(
@@ -3939,8 +3939,8 @@ def build(adapter) -> dict[str, str]:
     # floated so the whole cone set can swing horizontally out of mesh about
     # its tip-end vertical pivot (p1). Pinned at the engaged rest pose by a
     # suppressible angle driver in the joints section. The pivot post and tip
-    # block are seated ON its PlateTop below, so they -- and the shaft they
-    # journal -- ride the swing as one unit.
+    # block are seated ON its PlateTop below, so they (and the shaft they
+    # journal) ride the swing as one unit.
     ppivot = cone_station(PIVOT_STATION)
     platform = place_component(
         adapter,
@@ -4101,7 +4101,7 @@ def build(adapter) -> dict[str, str]:
     # section. The pivot blocks are base-bolted statics (fixed at their
     # authored transforms); the lift rod is a REVOLUTE in
     # the blocks' raised west bores carrying the two eccentric cams and the
-    # lever (PR8 -- all semantically mated, spinning as one family on the
+    # lever (PR8; all semantically mated, spinning as one family on the
     # freed pinion_cam DOF). The separate MHA-DT-15 grip crossrod is LOCKED to
     # MHA-DT-22's integral head in the joints section, so the freed p2 swing
     # carries it with the rig instead of leaving it base-fixed in space
@@ -4159,7 +4159,7 @@ def build(adapter) -> dict[str, str]:
         )
         pinion_blocks.append(blk)
     # Option E-a: the shaft is pinned to both straps through their cross
-    # holes, so it is inserted phased to them -- its local X (the pin-hole
+    # holes, so it is inserted phased to them; its local X (the pin-hole
     # axis) lies along the straps' local X at the park lean.
     pivot_shaft = place_component(
         adapter,
@@ -4341,11 +4341,11 @@ def build(adapter) -> dict[str, str]:
     )
     # The full 20-gear cone stack is ALWAYS built (it is one rigid keyed cluster
     # derived from the full channel table); only the cylinder drum + its cam
-    # followers downstream follow active_count -- the build-speed knob (see
+    # followers downstream follow active_count; the build-speed knob (see
     # machine.yaml channels.active_count / _config.active_count; 20 = full).
     # Only the T120 SEED is inserted here; stations 1..18 (T114..T012) are
     # REPLICATED from it with CopyWithMates2 in the keying section below
-    # (#228) -- the slice is fully defined (the vendor-blessed copy case, no
+    # (#228); the slice is fully defined (the vendor-blessed copy case, no
     # free-DOF attractor), and each copy is re-pointed at its own
     # T-configuration post-copy.  T006 is its own part, MHA-DT-37 (owner
     # decision C1 keyed, 2026-11-09, PR #1992), inserted on its model station
@@ -4380,7 +4380,7 @@ def build(adapter) -> dict[str, str]:
 
     # =================== cylinder drum (driven, free on the arbor) =============
     # Only the first active_count cylinder gears (and, via the channel assembly,
-    # their cam followers) are built -- active_count is the build-speed knob for
+    # their cam followers) are built; active_count is the build-speed knob for
     # debugging iterations (20 = the full machine, the default). Cone gears
     # 0..19 above stay; cone gears active_count..19 simply mesh nothing (they
     # remain keyed to the cone shaft, fully defined, harmless).
@@ -4388,7 +4388,7 @@ def build(adapter) -> dict[str, str]:
     # from it in the mate section below with 2-mate CopyWithMates2 (the
     # fresh-mesh ladder, diagnostics/diag_cwm_cylinder.py): a copy CARRYING
     # the gear-mesh mate parks 9.12 deg off in the mesh's stored phase
-    # (measured, stable across rebuilds, and uncorrectable -- through the
+    # (measured, stable across rebuilds, and uncorrectable, through the
     # coupling any post-copy spin fix would crank the whole free train), so
     # the mesh is never copied; each station's is authored fresh instead.
     # Flip the asymmetric gear/cam sandwich about its local Y diameter (a
@@ -4470,7 +4470,7 @@ def build(adapter) -> dict[str, str]:
     # subassemblies are inserted at the top level -> interference. Drive-train
     # keeps the shaft, its drive pins, hub, arm, handle, both
     # crank pins and 16T pinion; the crank spin DOF remains keyed through the arm.
-    # Crank rest pose: the arm hangs straight DOWN (ch30 eight-views -- the
+    # Crank rest pose: the arm hangs straight DOWN (ch30 eight-views; the
     # handle reads "down" in all eight roll angles, which only a -Y arm does,
     # since a downward vector lies on the views' vertical rotation axis). The
     # arm's local +x maps to machine -Y, while local +z maps toward machine -Z;
@@ -4589,8 +4589,8 @@ def build(adapter) -> dict[str, str]:
     )
     # User ruling 2026-09-29 (ch11 p.14/p.15): the brass ferrule MHA-DT-34 and the
     # steel butt cup MHA-DT-35 are bonded to the oak, each authored in the
-    # handle's own frame -- the ferrule from the arm face at x=0, the cup from
-    # its face at the basic overall length -- so both take the handle's
+    # handle's own frame (the ferrule from the arm face at x=0, the cup from
+    # its face at the basic overall length), so both take the handle's
     # transform and lock to it.
     handle_ferrule = place_component(
         adapter,
@@ -4630,7 +4630,7 @@ def build(adapter) -> dict[str, str]:
 
     # =================== joints ================================================
     # Crankshaft revolute on the PLATFORM's "crank axis" (the machine-z crank
-    # line the plate carries -- the merged column's bore is geometry only):
+    # line the plate carries; the merged column's bore is geometry only):
     # coincident axis-to-axis (4 DOF) + an axial plane distance (1 DOF),
     # BOTH relative to the swinging plate so the whole crank rig follows the
     # p1 swing. The crankshaft axis is local +Y -> assembly Z (ROT_X_POS90),
@@ -4645,7 +4645,7 @@ def build(adapter) -> dict[str, str]:
         verify=(crankshaft, cs_o),
     )
     # Axial seat vs the plate's CrankAxisSeat plane (perpendicular to the
-    # crank axis, anchored at the plate's crank-anchor point -- ON the crank
+    # crank axis, anchored at the plate's crank-anchor point; ON the crank
     # axis, so its machine x is X_CRANK, checked offline): distance =
     # |Delta z| at the engaged rest pose (both are machine-z-normal planes
     # there).
@@ -4795,9 +4795,9 @@ def build(adapter) -> dict[str, str]:
             verify=(seat_pin, seat_pin_o),
         )
 
-    # Crank handle: rides the arm's PIVOT pin (Axis2@arm), NOT the crankshaft --
+    # Crank handle: rides the arm's PIVOT pin (Axis2@arm), NOT the crankshaft;
     # a real pin joint. Coaxial to the arm pivot bore + an axial seat (its
-    # Z-normal Right/origin plane -- the brass collar face -- COINCIDENT to
+    # Z-normal Right/origin plane, the brass collar face, COINCIDENT to
     # the arm's HandleSeat datum, the plate's SOUTH face at CRANK_ARM_Z0, so
     # the collar butts flush where it physically rides) + a parallel holding
     # the grip's rest orientation (the grip spin is immaterial, like a lag
@@ -4806,7 +4806,7 @@ def build(adapter) -> dict[str, str]:
     # to the far branch, and the flip recovery re-solved by wrenching the
     # FREE-swinging plate +8 in z, dragging the whole crank family off pose
     # (caught live 2026-07-05; the pose ledger would have refused the save).
-    # Coincident has one branch -- and referencing the ARM keeps the seat
+    # Coincident has one branch, and referencing the ARM keeps the seat
     # internal to the swinging rig.
     hd_o = _org(adapter, handle)
     coincident_mate(
@@ -4874,14 +4874,14 @@ def build(adapter) -> dict[str, str]:
     )
 
     # =============== cone platform swing (p1 disengage DOF) ==============
-    # The platform is the swing bracket: the whole cone set -- post, shaft,
-    # gears, tip block -- swings horizontally out of mesh about the plate's
+    # The platform is the swing bracket: the whole cone set (post, shaft,
+    # gears, tip block) swings horizontally out of mesh about the plate's
     # tip-end vertical pivot (ch.12, p.18). Pin the floated plate with three
     # locating drivers that leave ONLY the rotation about the pivot axis
     # ("swing pivot", Axis1): a Top-plane distance (upright + height) and the
     # pivot axis's distance to the Right/Front planes (plan X/Z). The swing
-    # angle itself stays FREE (its ANGLE drive spec -- today's ENGAGED incline
-    # dihedral -- is recorded into the DOF manifest). The riders seat on the
+    # angle itself stays FREE (its ANGLE drive spec, today's ENGAGED incline
+    # dihedral, is recorded into the DOF manifest). The riders seat on the
     # plate below and follow the swing, so the validated 20-gear mesh is
     # untouched in `rest`; drag the plate to articulate the disengage.
     plat_o = _org(adapter, platform)
@@ -4910,7 +4910,7 @@ def build(adapter) -> dict[str, str]:
         verify=(platform, plat_o),
     )
     # The swing is a FREED operational DOF (user item 1): its drive spec is
-    # recorded, not authored -- the plate swings freely between the gear mesh
+    # recorded, not authored; the plate swings freely between the gear mesh
     # and the stop screw. Same mechanism as the crank spin below.
     angle_driver(
         adapter,
@@ -4960,7 +4960,7 @@ def build(adapter) -> dict[str, str]:
         )
 
     # Cone shaft revolute in the black pivot post: coincident axes + the
-    # thrust collar ON the post's north boss face (#914) -- the contact that
+    # thrust collar ON the post's north boss face (#914); the contact that
     # reacts the end screw's load.  Its spin is driven by the 16T -> 64T
     # mesh, not pinned here.
     a_s = component_transform(adapter, cone_shaft)
@@ -5143,7 +5143,7 @@ def build(adapter) -> dict[str, str]:
             f"floor at its collar end {_key_want}"
         )
     # The 64T crank-drive gear and the 20 cone gears are one rigid stepped
-    # cluster KEYED to the cone shaft -- each via coaxial + axial seat + parallel
+    # cluster KEYED to the cone shaft; each via coaxial + axial seat + parallel
     # anti-spin (see _key_to_shaft), replacing its lock with no fix/lock/tuned
     # angle. The 64T uses its named BoreAxis (build_dt_crank_drive_gear: its
     # tooth cut makes reference axes first), the cone gears their Axis1.
@@ -5167,7 +5167,7 @@ def build(adapter) -> dict[str, str]:
     # CopyWithMates2 per station with the axial-seat slot laddered by
     # SEAT_PITCH, then re-point the copy at its own T-configuration. The
     # slice is fully defined (3 mates, all external to the shared shaft), so
-    # copies land ON the mates -- no landing recipe needed (contrast the
+    # copies land ON the mates; no landing recipe needed (contrast the
     # channel's free-DOF put+driver dance). Measured ~0.7 s/copy vs ~8.7 s
     # authored (memory/v018-perf-review.md, cone-gear ladder GO).
     _key_to_shaft(
@@ -5217,7 +5217,7 @@ def build(adapter) -> dict[str, str]:
     # path RESETS a re-valued dim to flip=False, but the CORRECT idiom re-points
     # the axial-seat slot with Repeat=false + NewEntityToMateTo (the shared
     # shaft's Front plane, the same reference the seed's seat uses) and honours
-    # FlipDimension=seed_flip on that slot directly -- so each copy lands on the
+    # FlipDimension=seed_flip on that slot directly, so each copy lands on the
     # seed's side in the copy call itself, no post-copy ModifyDefinition heal
     # (measured 2026-07-10, MIXED Repeat array; _cwm.py module doc).
     seed_flip = bool(seed_dim["flipped"])
@@ -5226,7 +5226,7 @@ def build(adapter) -> dict[str, str]:
     )
     seed_mates = component_mate_count(adapter, seed_cg)
     # The status REFERENCE is the seed's own reading, NOT fully-defined: the
-    # cone cluster deliberately rides freed DOF (crank spin, platform swing --
+    # cone cluster deliberately rides freed DOF (crank spin, platform swing;
     # cone-gear is in verify's drive-train allowed-under-constrained set), so
     # at this build point a correctly keyed gear reads whatever the seed
     # reads. A copy must merely MATCH it (an unsolvable copied mate flips a
@@ -5250,7 +5250,7 @@ def build(adapter) -> dict[str, str]:
             # Re-point ONLY the axial-seat slot to the shared shaft's Front
             # plane (Repeat=false) so FlipDimension=seed_flip is honoured on it;
             # the coaxial + anti-spin slots keep the seed's shaft references
-            # (Repeat=true) untouched -- the measured mixed-array idiom.
+            # (Repeat=true) untouched; the measured mixed-array idiom.
             repeat = [True] * 3
             repeat[dim_slot] = False
             new_ents: list = [None] * 3
@@ -5406,7 +5406,7 @@ def build(adapter) -> dict[str, str]:
     )
     # MHA-DT-39 threads into the block's tap: coaxial on the block's end-screw
     # axis, its reamed end the model end play off the bushing, and its slot
-    # held upright (the pinch screw locks its turn in reality).
+    # held upright (the pinch screw locks its rotation on the built machine).
     end_o = _org(adapter, end_screw)
     coincident_mate(
         adapter,
@@ -5435,7 +5435,7 @@ def build(adapter) -> dict[str, str]:
     # copy's solve can WANDER the free cone train's spin off its inserted
     # phase (the cylinder ladder below documents the same parked-pose
     # wander). The gear mate authored NEXT records the CURRENT relative
-    # phase forever -- and through the 64:16 ratio a 0.5 deg cone wander
+    # phase forever, and through the 64:16 ratio a 0.5 deg cone wander
     # misregisters the mesh by 2 deg of pinion seed (2026-07-14
     # interference-gate catch: 1.1 mm^3, an effective +1.9 deg seed error).
     # Measure both spins against design and rotate the cone train back so
@@ -5550,21 +5550,21 @@ def build(adapter) -> dict[str, str]:
     # Those rods/cams live in the channel subassembly, so on the bare arbor each
     # gear sits one stack PITCH from its neighbour (gear face 3 mm + cam to 6.5 ->
     # Z_PITCH ~= 7.06). The axial locators ladder each station j * Z_PITCH off
-    # the SEED's Front Plane -- one anchored reference + one meaningful pitch
+    # the SEED's Front Plane; one anchored reference + one meaningful pitch
     # constant; only gear 0 anchors the stack's reference end to the world
     # datum. Radially each runs free (coincident, leaving its spin) and meshes
-    # its cone gear k at ratio [120-6k : 120] -- the gear mate is the sole
+    # its cone gear k at ratio [120-6k : 120]; the gear mate is the sole
     # rotational constraint, so it holds the tuned tooth phase without nudging
     # the gear (validated keystone, M6).
     # Station 0 (the seed) gets its two authored locators; stations 1..19 are
     # 2-mate COPIES of it laddered off its anchor plane via Repeat=False +
-    # NewEntityToMateTo, then their spin PUT at design -- the copy parks
+    # NewEntityToMateTo, then their spin PUT at design; the copy parks
     # ~9.12 deg off (parked-pose wander), and with no spin-referencing mate
     # copied a plain Transform2 put holds through rebuilds. Every station's
     # gear mesh (the seed's included) is authored FRESH afterwards: it records
     # the tuned tooth phase from the current pose and carries its per-station
-    # ratio natively -- no tree walk, no ratio edit. (Measured: copy ~1.2 s +
-    # put ~0.1 s + fresh mesh ~2.5 s vs ~7.8 s per authored station --
+    # ratio natively; no tree walk, no ratio edit. (Measured: copy ~1.2 s +
+    # put ~0.1 s + fresh mesh ~2.5 s vs ~7.8 s per authored station;
     # diagnostics/diag_cwm_cylinder.py + the 2026-07-10 validation build.)
     seed_cyl = cyl_gears[0]
     seed_cyl_o = _org(adapter, seed_cyl)
@@ -5583,14 +5583,14 @@ def build(adapter) -> dict[str, str]:
         label=f"cylinder-gear 0 axial anchor d={abs(seed_cyl_o[2]):.2f}",
         verify=(seed_cyl, seed_cyl_o),
     )
-    # Slot audit, two layers (codex #240; a MateGroup tree walk here -- the
-    # cone path's external_mate_rows -- would cost ~100 s, more than the
+    # Slot audit, two layers (codex #240; a MateGroup tree walk here, the
+    # cone path's external_mate_rows, would cost ~100 s, more than the
     # ladder saves). Layer 1, SHAPE (cheap, one IComponent2::GetMates): the
     # seed slice must be exactly the two mates above with the dim second.
     # GetMates order is not the CopyWithMates2 slot contract (that is
     # MateGroup tree order), so layer 2 validates the ACTUAL slot source at
-    # runtime: every copy's pre-put translation is checked in the loop below
-    # -- a mis-slotted Values array re-values the live dim to 0.0 (the _cwm
+    # runtime: every copy's pre-put translation is checked in the loop below;
+    # a mis-slotted Values array re-values the live dim to 0.0 (the _cwm
     # contract) and the copy lands on station 0, failing copy 1 immediately.
     dump = component_mate_dump(adapter, seed_cyl)
     if len(dump) != 2 or dump[0]["mm"] is not None or dump[1]["mm"] is None:
@@ -5619,7 +5619,7 @@ def build(adapter) -> dict[str, str]:
         cylinder_dim_slot = dim_slots[0]
     seed_cyl_arr = list(component_transform(adapter, seed_cyl))
     # Every copy's axial slot re-points at the SEED's Front Plane, laddered
-    # j * Z_PITCH -- ONE resolve_entity for the whole drum (re-resolving the
+    # j * Z_PITCH; ONE resolve_entity for the whole drum (re-resolving the
     # previous station per copy measured ~1.5 s x 19, half the ladder's win)
     # The face-centred Ry180 changes the distance side: with alignment repaired,
     # FlipDimension=True lands copy 1 at seed-Z - pitch instead of + pitch, so
@@ -5667,7 +5667,7 @@ def build(adapter) -> dict[str, str]:
             # translation until the closing solve snapped it back): the copy
             # must land translation-exact on its station off the re-valued
             # axial dim alone. A wrong slot/side lands it on station 0 or
-            # 2 * the dim off -- fail on copy 1, naming the cause.
+            # 2 * the dim off; fail on copy 1, naming the cause.
             got = list(component_transform(adapter, new_name))
             want = [
                 seed_cyl_arr[9] * 1000.0,
@@ -5727,12 +5727,12 @@ def build(adapter) -> dict[str, str]:
     )
     # Validate the production way and re-anchor the pose ledger (copies were
     # never place_component'd): pose on the seed's transform one stack pitch
-    # per station -- rotation included, the put-held tooth phase -- full mate
+    # per station (rotation included, the put-held tooth phase) full mate
     # set, and the seed's own constrained reading (the drum rides the freed
     # crank train, so a correctly mated copy reads whatever the seed reads).
     # Mate-count expectation follows the STAR topology: every copy carries
     # its own 3 mates (radial + axial + mesh), each copy's axial references
-    # the SEED's anchor plane -- so the seed reads 3 + one per copy.
+    # the SEED's anchor plane, so the seed reads 3 + one per copy.
     want_seed = 3 + (len(cyl_gears) - 1)
     seed_cyl_mates = component_mate_count(adapter, seed_cyl)
     if seed_cyl_mates != want_seed:
@@ -5849,7 +5849,7 @@ def build(adapter) -> dict[str, str]:
         "arbor pedestal hold-down pattern",
     )
     # Front strap: revolute on the torque shaft (coincident pivot bore + axial
-    # seat) -- the swing DOF. The parked-lean ANGLE driver is a FREED
+    # seat); the swing DOF. The parked-lean ANGLE driver is a FREED
     # operational DOF (PR8 item 3, ``free_dof_key``): its spec is recorded
     # into the DOF manifest instead of authored, so the saved model swings
     # the drum in/out of mesh by hand.
@@ -5885,15 +5885,15 @@ def build(adapter) -> dict[str, str]:
         # The DIHEDRAL is 180 - |lean|, NOT |lean|: the strap is inserted
         # machine-handed as Ry(180) . Rz(lean) (`_strap_rows` above), so its
         # Right-plane normal is flipped to -X and its angle to the assembly Right
-        # plane is the SUPPLEMENT of the physical lean -- the same 180 - tilt rule
+        # plane is the SUPPLEMENT of the physical lean; the same 180 - tilt rule
         # spin_driver documents for parts whose normals flip. Targeting |lean|
         # solved the far branch, 180 - 2*|lean| ~ 155 deg off (an 84 mm witness
-        # drift the deferred replay caught at release preflight -- #211 regression).
+        # drift the deferred replay caught at release preflight; #211 regression).
         witness_local=[0.0, STRAP_C2C, 0.0],
     )
     # Back strap: the same revolute on the shaft + a parallel anti-spin to the
     # front strap (both inserted at the same lean, so their Right planes are
-    # parallel) -- the rigid-group tie, semantic (no lock).
+    # parallel); the rigid-group tie, semantic (no lock).
     bb_o = _org(adapter, bb)
     coincident_mate(
         adapter,
@@ -5924,7 +5924,7 @@ def build(adapter) -> dict[str, str]:
     # run along the same direction (their local X), and each pair shares an
     # axis: the shaft's holes sit at the fit-up stack's strap stations, which
     # this pose is (dt_pinion_pivot_shaft_spec).  The pin tie is the back strap's
-    # own rigid-group idiom -- the shaft's Right plane parallel to the front
+    # own rigid-group idiom: the shaft's Right plane parallel to the front
     # strap's.  The front strap's swing is the freed DOF, so the shaft now
     # turns with the group in the block bores.  Its origin is on the swing
     # axis (#154 blindness), so a point on the pin-hole axis at the shaft's
@@ -5944,7 +5944,7 @@ def build(adapter) -> dict[str, str]:
         witness_local=[STRAP_PIVOT_BORE / 2.0, 0.0, 0.0],
     )
     # Cam-follower pins (PR8): pressed in each strap's blind WEST-EDGE seat
-    # (Axis3), so they RIDE the swing group -- coaxial + the seat-bottom axial
+    # (Axis3), so they RIDE the swing group; coaxial + the seat-bottom axial
     # split off the strap's Right plane (which contains the seat bottom's
     # station along the pin axis) + a spin pin at the inserted dihedral (the
     # pin is axisymmetric, so the angle is cosmetic, but the DOF must close
@@ -5970,7 +5970,7 @@ def build(adapter) -> dict[str, str]:
         )
         # Anti-spin plane pair: pin TOP (normal = pin local Y, rotates with the
         # spin) vs bracket FRONT (normal = machine z). Pin RIGHT vs bracket
-        # RIGHT is DEGENERATE here -- the bracket's Right normal lies ALONG the
+        # RIGHT is DEGENERATE here: the bracket's Right normal lies ALONG the
         # pin axis, so that dihedral reads 90 for every spin angle; SolidWorks
         # flags the no-op mate as redundant on BOTH parties (caught by the
         # over-constrained gate). This pair reads 90 at insert (mid-range, no
@@ -5991,7 +5991,7 @@ def build(adapter) -> dict[str, str]:
             verify=(cpin, cp_o),
         )
     # Option E-a set pins (MHA-DT-VN-63): each is inserted on its strap's cross
-    # hole -- coaxial with its shaft hole -- and locked to that strap, so it
+    # hole (coaxial with its shaft hole), and locked to that strap, so it
     # rides the freed swing.
     for tag in ("front", "back"):
         lock_mate(
@@ -6001,7 +6001,7 @@ def build(adapter) -> dict[str, str]:
             label=f"strap pin {tag} locked to its strap",
         )
     # Lift rod REVOLUTE (PR8): coaxial in the front block's raised west bore
-    # + an axial seat; its spin -- the lever/cam input -- is a FREED
+    # + an axial seat; its spin (the lever/cam input) is a FREED
     # operational DOF (``free_dof_key``), recorded into the DOF manifest, not
     # authored. Top@rod vs the assembly RIGHT plane reads 90 at insert
     # (mid-range, no flip singularity).
@@ -6036,7 +6036,7 @@ def build(adapter) -> dict[str, str]:
         # branch (a +/-LEVER_TILT_DEG mirror would re-phase the cams).
         witness_local=[0.0, 5.0, 0.0],
     )
-    # Eccentric cams: clamped to the rod by set screws -- coaxial on its axis
+    # Eccentric cams: clamped to the rod by set screws; coaxial on its axis
     # + an axial seat + an angle anti-spin at CAM_ROD_PHASE_DEG to the rod (the
     # rod is phased to the lever's pin hole, the cams stay ecc-down in the
     # world), so the set spins as one with the rod.
@@ -6068,9 +6068,9 @@ def build(adapter) -> dict[str, str]:
             verify=(cam, cam_o),
             witness_local=[0.0, 5.0, 0.0],
         )
-    # Lever: clamped on the rod's front end -- coaxial + axial + a parallel
+    # Lever: clamped on the rod's front end (coaxial + axial + a parallel
     # tie to the ROD (the rod carries the photographed 10-degree parked phase,
-    # so the match-drilled MHA-DT-30 holes stay coaxial) -- so it spins WITH the
+    # so the match-drilled MHA-DT-30 holes stay coaxial)), so it spins WITH the
     # rod: dragging the lever in the saved free model turns the cams.
     lev_o = _org(adapter, lever)
     coincident_mate(
@@ -6097,7 +6097,7 @@ def build(adapter) -> dict[str, str]:
         witness_local=[0.0, LEVER_LEN, 0.0],
     )
     # MHA-DT-30 locked to the rod: on the rod's pin-hole axis (Axis2), centred
-    # across it (Right planes coincident -- both contain the rod axis), and
+    # across it (Right planes coincident; both contain the rod axis), and
     # anti-spun about its own axis by a Top-plane parallel.  Rigid with the
     # rod, it turns with the freed lift-rod spin.
     lp_o = _org(adapter, lever_pin)
@@ -6123,7 +6123,7 @@ def build(adapter) -> dict[str, str]:
         verify=(lever_pin, lp_o),
         witness_local=[0.0, 0.0, 1.0],
     )
-    # Pinion drum: journaled in the straps' top bores -- coaxial on the front
+    # Pinion drum: journaled in the straps' top bores; coaxial on the front
     # strap's Axis2 + an axial seat. Its free spin (real: the zeroing input) is
     # pinned by an angle anti-spin at the inserted dihedral vs the leaning strap
     # (the tilted analogue of the 16T's tooth-in-gap anti-spin); riding the
@@ -6158,7 +6158,7 @@ def build(adapter) -> dict[str, str]:
         verify=(align_pinion, ap_o),
     )
     # Steel arbor (PR7 item 14): pressed through the drum on the same strap
-    # bore axis -- coaxial + an axial seat (Front-plane distance, invariant
+    # bore axis; coaxial + an axial seat (Front-plane distance, invariant
     # under the z-parallel engage swing) + a fixed 65-degree anti-spin phase
     # to the drum.  The phase clocks its local-Y cross-hole onto the grip rod;
     # an off-axis head witness distinguishes the two angle-mate branches.
@@ -6215,7 +6215,7 @@ def build(adapter) -> dict[str, str]:
 
     # DRIVER #1 (the single machine input): the crank angle. The arm hangs at
     # bottom-dead-centre (straight down, ch30), which is a kinematic SINGULARITY
-    # for a single-coordinate distance driver -- the two distance solutions
+    # for a single-coordinate distance driver; the two distance solutions
     # merge there, so SW reports the pin as over-defining (rank-deficient
     # against the lock+axial mates) even though a free spin DOF remains, and the
     # build hard-fails. An ANGLE mate's Jacobian is non-degenerate at every
@@ -6231,8 +6231,8 @@ def build(adapter) -> dict[str, str]:
     a_arm = component_transform(adapter, arm)
     crank_angle = math.degrees(math.acos(max(-1.0, min(1.0, a_arm[0]))))
     # The crank angle is a FREED operational DOF (``free_dof_key``): NOT
-    # authored -- its resolved spec is recorded into the DOF manifest for the
-    # transient kinematics replays -- leaving the crank (and the whole
+    # authored (its resolved spec is recorded into the DOF manifest for the
+    # transient kinematics replays) leaving the crank (and the whole
     # keyed/geared train it pins) free to spin: the working kinematic model.
     # The BDC dihedral + handle verify target feed the recorded spec.
     angle_driver(
@@ -6246,7 +6246,7 @@ def build(adapter) -> dict[str, str]:
         free_dof_key="crank_angle",
     )
 
-    # Certify the AS-BUILT model: FOUR freed operational DOF -- the crank
+    # Certify the AS-BUILT model: FOUR freed operational DOF; the crank
     # spin, the platform swing, the pinion engage swing and the lift-rod/cam
     # spin (all recorded above). Each names its family: the aggregate count
     # alone passes on the crank chain even with the others pinned (codex
@@ -6259,7 +6259,7 @@ def build(adapter) -> dict[str, str]:
     # state is the same as-built model: the explode adds no mates (only
     # exploded-view steps), and create_drive_train_explode proves the
     # collapse restores every component's presentation AND operational
-    # transform to 1e-9 -- so the constrained statuses, the interference set
+    # transform to 1e-9, so the constrained statuses, the interference set
     # and the 64T clearance are read on the identical mate system and poses,
     # which is also exactly the state being saved. Soundness reads the same
     # gate on the saved (exploded-and-collapsed) model after one shared

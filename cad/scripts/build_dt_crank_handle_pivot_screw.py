@@ -488,8 +488,8 @@ def build(adapter) -> dict[str, str]:
         tol_type=UNDER_HEAD_RADIUS_TOL_TYPE,
     )
 
-    # Every model edit -- the material, the appearance, the drawing marks, the
-    # PMI and the hidden reference sketch -- precedes the INSTALLED split, so
+    # Every model edit (the material, the appearance, the drawing marks, the
+    # PMI and the hidden reference sketch) precedes the INSTALLED split, so
     # the split copies a finished default (the MHA-DT-30 lesson: an edit after
     # it touches the active configuration only and leaves the other stale).
     apply_material(adapter, MATERIAL)

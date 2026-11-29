@@ -3,18 +3,18 @@ r"""Empirical revalidation of the LocalLinearPattern retirement claims (#8 era).
 History under test (build_ch_channel_assembly.py:1030 comment + the #8 memory):
 
   H1  the pattern direction sense, taken from the pivot shaft's cylindrical
-      face, resolves unreliably at 20 channels (clean at 3) -- flips are real
+      face, resolves unreliably at 20 channels (clean at 3) (flips are real
       and scale-dependent;
   H2  the sense is NONDETERMINISTIC (varies across identical trials);
-  H3  "the API exposes no sense override" -- contradicted on paper by BOTH
+  H3  "the API exposes no sense override") contradicted on paper by BOTH
       ``FeatureLinearPattern5``'s ``FlipDir1`` argument (the adapter hard-codes
       it ``False``) and ``ILocalLinearPatternFeatureData.D1ReverseDirection``.
 
 Method: one fresh throwaway assembly per trial (NEVER saved): grounded
 pivot-shaft, one pivot-bushing seed at the top inter-channel gap, then the
-retired production call verbatim -- ``pattern_components_linear`` with
+retired production call verbatim; ``pattern_components_linear`` with
 ``direction_point`` on the shaft OD (the historic face pick). The judge is the
-instances' origin Z read back via ``component_transform`` -- NEVER a property
+instances' origin Z read back via ``component_transform``, NEVER a property
 read-back (belt/chain lesson: definition getters lie). Trials: R reps for each
 N in {3, 20}; then the ``FlipDir1=True`` raw-COM variant; then the
 ``D1ReverseDirection`` definition rewrite on a live pattern.
@@ -102,7 +102,7 @@ def _classify(zs: list[float], n: int) -> str:
 def _fresh_rig(adapter) -> str:
     """New throwaway assembly: grounded shaft + one bushing seed. Never saved.
 
-    Closes every open document first -- ~15 trials would otherwise pile up
+    Closes every open document first: ~15 trials would otherwise pile up
     ~15 abandoned scratch assemblies in the session."""
     adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
     check("create_assembly", adapter.create_assembly())
@@ -128,7 +128,7 @@ def _pattern_adapter(adapter, seed: str, n: int):
 
 def _pattern_axis(adapter, seed: str, n: int, flip: bool):
     """The REVIVED production shape: explicit reference-axis direction
-    (BankZ = Top ∩ Right) + the plumbed flip_direction -- what
+    (BankZ = Top ∩ Right) + the plumbed flip_direction; what
     build_ch_channel_assembly._pattern_bank now ships. Measures whether the
     axis pick is sense-deterministic and which flip value lands 'down'."""
     axis = (adapter.create_axis(
@@ -143,7 +143,7 @@ def _pattern_axis(adapter, seed: str, n: int, flip: bool):
 
 
 def _pattern_raw_flip(adapter, seed: str, n: int):
-    """FeatureLinearPattern5 with FlipDir1=True -- the creation-time override
+    """FeatureLinearPattern5 with FlipDir1=True: the creation-time override
     the adapter never exposed. Mirrors _pattern_components_linear_impl."""
     model = adapter.currentModel
     _sw_asm._select_pattern_components(adapter, [seed])
@@ -169,7 +169,7 @@ def _try_reverse_direction(adapter, pattern_name: str) -> str:
     """Attempt the post-create D1ReverseDirection rewrite; judge by TRANSFORMS.
 
     Returns 'moved', 'inert' or 'failed(<why>)'. Property read-backs are not
-    trusted -- only a real instance-Z change counts (belt/chain lesson)."""
+    trusted: only a real instance-Z change counts (belt/chain lesson)."""
     model = adapter.currentModel
     before = _bushing_zs(adapter)
     feat = adapter._attempt(lambda: model.FeatureByName(pattern_name), default=None)
@@ -182,7 +182,7 @@ def _try_reverse_direction(adapter, pattern_name: str) -> str:
     log(f"    AccessSelections -> {ok!r}")
     try:
         defn.D1ReverseDirection = True
-    except Exception as exc:  # noqa: BLE001 -- probe reports, never hides
+    except Exception as exc:  # noqa: BLE001  # probe reports, never hides
         adapter._attempt(lambda: defn.ReleaseSelectionAccess(), default=None)
         return f"failed(set: {exc})"
     done = adapter._attempt(lambda: feat.ModifyDefinition(defn, model, None), default=None)

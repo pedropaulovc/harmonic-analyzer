@@ -68,7 +68,7 @@ PIVOT_BORE_DIA = 6.3754  # .2510 reamer
 LIFT_BORE_DIA = 6.5278  # F drill, .257
 LIFT_BORE_SPACING = 18.5  # pivot -> lift bore, horizontal (photo ~16-17): the
 # eccentric collar (Ø14.6, ecc 2.0) orbits the lift axis and must clear the
-# strap's R7.5 pivot end cap over the whole engage throw -- 1.83 of air
+# strap's R7.5 pivot end cap over the whole engage throw; 1.83 of air
 # nominal, 0.38 at the printed worst case (build_dt_drive_train_assembly)
 LIFT_BORE_RISE = 2.16  # lift bore above the pivot bore: the ecc-down collar
 # hovers 0.153 under the follower stud 7 above the pivot (re-proven at import

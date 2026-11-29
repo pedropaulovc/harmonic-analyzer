@@ -1,4 +1,4 @@
-r"""Lever-wire endpoint/yoke solver -- the DRAWING-FREE nominal module.
+r"""Lever-wire endpoint/yoke solver: the DRAWING-FREE nominal module.
 
 PURE DATA + math, no SolidWorks/COM imports and no drawing-contract imports.
 ``build_sh_vn_music_wire`` consumes these to build its LeverWire member;
@@ -59,8 +59,8 @@ TOGGLE_LENGTH = 3.175  # 1/8
 # --- endpoint anchors (magnifier frame; asserted by build_mg_magnifier_assembly)
 #
 # DEPTH RE-ANCHOR (option A1, #1559, ch30 p.4): the side view shows the whole
-# output line -- the lever, its thumb screw, the vertical rod, this wire, the
-# wheel, the rim wire, the pen rod -- as ONE plumb plane at the machine front.
+# output line (the lever, its thumb screw, the vertical rod, this wire, the
+# wheel, the rim wire, the pen rod) as ONE plumb plane at the machine front.
 # The magnifying group sits in the drum's wire lane (DRUM_END_Z), so the hook
 # and the drum end share one depth and the wire runs straight down that plane,
 # clearing the rim, spokes and boss only in XY (``run_gaps``).
@@ -156,7 +156,7 @@ for _key, _gap in RUN_GAPS.items():
 
 # --- WIRE-1 yoke (the coupling mate's geometry) -------------------------------
 # The wheel-side yoke point: on the drum PITCH circle (drum radius + wire
-# radius -- where the wire centreline rides) at the SAME tangency azimuth, in
+# radius, where the wire centreline rides) at the SAME tangency azimuth, in
 # the wheel's mid-plane (the wheel part's Front plane).
 YOKE_PITCH_R = DRUM_WIRE_R  # 9.85: wire-centreline pitch
 YOKE_POINT = (
@@ -167,7 +167,7 @@ YOKE_POINT = (
 # The coupling plane is the wire part's own Top plane (through the drum end,
 # perpendicular to the wire axis). Option A1 makes the run coplanar with the
 # drum lane, so the yoke point has no z step from the wire end, and its XY
-# offset is radial -- perpendicular to the wire by tangency. Its signed distance
+# offset is radial, perpendicular to the wire by tangency. Its signed distance
 # along the wire axis is therefore zero: the yoke point lies ON Top.
 _Y_LOCAL = [(s - e) / WIRE_LEN for s, e in zip(WIRE_START, WIRE_END, strict=True)]
 _YOKE_AXIAL = sum(

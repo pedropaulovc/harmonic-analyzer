@@ -1,4 +1,4 @@
-r"""Channel-lever dimensional contract -- the single source of truth shared by
+r"""Channel-lever dimensional contract: the single source of truth shared by
 the part build (``build_ch_channel_lever.py``) and its manufacturing drawing
 (``draw_ch_channel_lever.py``).
 
@@ -37,7 +37,7 @@ UNIT = drawing_unit("parts/ch-channel-lever", _config.parts("ch-channel-lever"))
 # 199.9 (channel_frame_geom.LEVER_FULCRUM_XY) - anchor 24.85
 # (spring_mount_geom.CHANNEL_ANCHOR_XY = knife -15 + sm_summing_lever_spec.HOLE_X
 # 39.85) = 175.05.  The neutral lever tilt is -0.00223 deg, so the exact
-# projection correction 175.05 / cos(phi) - 175.05 is 1.3e-7 mm -- six orders
+# projection correction 175.05 / cos(phi) - 175.05 is 1.3e-7 mm; six orders
 # below the +/-0.127 hook-arm allocation (error_budget.yaml), hence the flat
 # nominal.  Was 177.8 (7"), which left the spring leaning 2.75 mm off plumb.
 LEVER_SPRING_X = 175.05  # fulcrum -> spring-hole c2c, plumb over the anchor

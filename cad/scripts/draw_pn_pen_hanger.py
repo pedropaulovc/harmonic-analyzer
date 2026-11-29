@@ -212,7 +212,7 @@ ISO_NOTE_XY = (ISO_CENTER[0] - len(ISOMETRIC_VIEW_NOTE) * 0.0025 / 2.0, 0.080)
 NOTES_XY = (0.110, 0.094)
 # Text centre: the leader leaves the hole's rim on the sheet-right side and
 # drops gently right, crossing only the strap's tapered edge and the
-# StrapTaperDx extension line beside it -- no dimension line lies there.
+# StrapTaperDx extension line beside it; no dimension line lies there.
 CALLOUT_XY = (0.137, 0.215)
 # The native Hole Wizard Ø variable of the #8 close clearance callout.
 SCREW_HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
@@ -283,7 +283,7 @@ FRONT_KEEP = {
 # (drawing-guidelines.md rule 14): the slot nearest,
 # the arm next (its value left of the U), the plate width outermost with its
 # value centred between the plate's extension lines, which no other line
-# reaches -- the slot's extension lines stop at the slot row, the arm's at
+# reaches; the slot's extension lines stop at the slot row, the arm's at
 # the arm row.  The plate edges' extension lines run past the inner rows
 # OUTSIDE their spans, so no extension line crosses a dimension line.  The
 # slot width's 10 mm span cannot hold its REF value and fit callout, so
@@ -341,8 +341,8 @@ SECTION_KEEP = {
     # plate's -x edge.
     "SlotCornerR": (_ax(-_HALF_PLATE) + 0.019, _az(SLOT_BOTTOM_Z) + 0.012),
 }
-# The slot width's offset text block (REF value and two callout rows -- the
-# clearance on its mate, then the mate and SEE NOTE 2 -- kept at the 75 x
+# The slot width's offset text block (REF value and two callout rows, the
+# clearance on its mate, then the mate and SEE NOTE 2, kept at the 75 x
 # 16 mm the old 27-character fit row set, ~2.76 mm a character as the
 # 17-character rows measured 47 mm on run 20261113T084036645Z's sheet; the
 # longest row now 24 characters; positioned by its centre): its left end

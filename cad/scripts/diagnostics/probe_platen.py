@@ -104,7 +104,7 @@ def build(adapter):
     corner1 = world_point(adapter, pl, [269.64, 134.82, 4.0])
     log(f"far corner AFTER = {corner1}  (flip if jumped from {corner0})")
 
-    # Lock a ride-along (platen-rack) to the platen via Front planes -- a Lock
+    # Lock a ride-along (platen-rack) to the platen via Front planes; a Lock
     # mate freezes relative pose regardless of the selected entities.
     from _assembly import lock_mate
     rot_z180 = [[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0]]

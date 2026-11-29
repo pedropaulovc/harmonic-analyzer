@@ -1,10 +1,10 @@
 r"""Gating experiment for the drive-train cone-gear CopyWithMates2 ladder:
 can a copy switch ReferencedConfiguration and stay healthy?
 
-The 20 cone gears are the ideal CopyWithMates2 slice -- FULLY DEFINED
+The 20 cone gears are the ideal CopyWithMates2 slice (FULLY DEFINED
 (coaxial + axial-seat distance + parallel anti-spin, all referencing the
 shared shaft; the vendor-blessed copy case, no free-DOF attractor risk,
-measured 174.5 s of the 1076 s drive-train build) -- EXCEPT that each
+measured 174.5 s of the 1076 s drive-train build)) EXCEPT that each
 station is a different part configuration (T120..T006). CopyWithMates2
 clones the seed's referenced configuration, so the ladder only works if
 the copy can be re-pointed at its own configuration afterwards.
@@ -77,7 +77,7 @@ def _org_mm(adapter, name: str) -> list[float]:
 
 
 def _box_dia_mm(adapter, name: str) -> float:
-    """XY extent of the component's bounding box -- tracks the tooth-ring
+    """XY extent of the component's bounding box: tracks the tooth-ring
     diameter, so a real configuration switch must SHRINK it."""
     model = adapter.currentModel
     comp = model.GetComponentByName(name)

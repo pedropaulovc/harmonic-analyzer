@@ -46,7 +46,7 @@ BLOCK_T = 10.0
 
 # (label, spec, points, expected cut dia mm, expected removed depth mm)
 # Cut diameters PINNED from this seat's wizard tables (_holes.TAP_DRILL_MM /
-# CLEARANCE_MM / NUMBER_DRILL_MM -- diag_hole_wizard_tables.py dump). Round-5
+# CLEARANCE_MM / NUMBER_DRILL_MM; diag_hole_wizard_tables.py dump). Round-5
 # measurements: taps + number drills exact; clearance "#8" normal = 4.978.
 CASES = [
     (
@@ -84,7 +84,7 @@ CASES = [
         BLOCK_T,
     ),
     # A NON-normal fit: HoleFit is a no-op on a plain hole (API: cbore/csink
-    # only), so wizard_holes forces the pinned CLOSE dia -- regressed to 7.137
+    # only), so wizard_holes forces the pinned CLOSE dia; regressed to 7.137
     # (normal) before the 2026-07-11 HoleDiameter fix.
     (
         "clearance 1/4 close",
@@ -199,7 +199,7 @@ def build(adapter) -> dict[str, str]:
                 f"{res.cbore_dia_mm:.2f}x{res.cbore_depth_mm:.2f}"
             )
             # blind wizard holes end in a 118-degree drill point (a cone the
-            # cylinder formula misses, ~0.3*d tall) -- widen just that gate
+            # cylinder formula misses, ~0.3*d tall); widen just that gate
             tol = 0.10 * expect if spec.end == "blind" else max(0.03 * expect, 0.5)
             if abs(removed - expect) > tol:
                 failures.append(f"{label}: removed {removed:.1f} != {expect:.1f}")

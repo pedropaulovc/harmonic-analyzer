@@ -391,7 +391,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): shaft and seat dimensions. The
-    # mm suffix is load-bearing -- this is an
+    # mm suffix is load-bearing: this is an
     # INCH document and the equation manager reads BARE numbers in document units
     # (an unsuffixed 120 = 120 in, blowing the part up 25.4x). SHAFT_DIA is
     # already mm (0.375 * IN), so it serialises as its mm value.
@@ -425,7 +425,7 @@ def build(adapter) -> dict[str, str]:
     drive_jobs: list[tuple[str, str]] = []
 
     # Shaft: on-axis circle (centre at the origin), so define_circle emits only
-    # the diameter dim -- the two centre slots are ignored.
+    # the diameter dim; the two centre slots are ignored.
     shaft = SketchDims()
     check("create_sketch shaft", adapter.create_sketch("Top"))
     define_circle(
@@ -694,7 +694,7 @@ def build(adapter) -> dict[str, str]:
 
     # Pinion retention-pin cross-hole (ch12 p.19; dt_crank_pinion_spec owns the
     # pin): the 1/8 in drill through the pinion seat at the pinion's boss
-    # mid-length, match-drilled at assembly with the pinion on its seat -- so
+    # mid-length, match-drilled at assembly with the pinion on its seat, so
     # this print's callout says MATCH DRILL WITH THE PINION and the hole is
     # modelled here only so the assembly is the truth and the shaft's drawing
     # can show it. Its entry point is turned by the qualified retention clock from -X toward
@@ -767,7 +767,7 @@ def build(adapter) -> dict[str, str]:
     # Two blind, flat-bottomed holes reamed into the seat face for the pressed
     # MHA-DT-VN-67 dowels, on the wheel's pin circle at local +Z (#1) and -Z (#2);
     # the Top-parallel sketch reads (u, v) = (x, -z).  A cut from a mid-body
-    # plane runs back toward Top by default -- into air in front of the seat --
+    # plane runs back toward Top by default (into air in front of the seat),
     # so it takes reverse_direction, and the volume gate fails loud on the
     # wrong side.  The pin holes' rim to the spigot is logged below.
     pins = SketchDims()
@@ -882,7 +882,7 @@ def build(adapter) -> dict[str, str]:
     # (drawing-simplicity-policy.md `How the repository implements the guidelines`), driven by the same globals as the features, so no
     # geometry moves.  The sketch sits on the Right plane because the *Right
     # side view prints it (every reference sketch that imports natively sits
-    # on the plane of its view -- build_dt_crank_hub's
+    # on the plane of its view; build_dt_crank_hub's
     # ServicePinStationReference), on the shaft axis under the view's
     # centreline so the construction lines add no visible ink.  A
     # construction arc over the dome silhouette carries its spherical radius.

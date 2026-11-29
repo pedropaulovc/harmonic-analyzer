@@ -15,13 +15,13 @@ trunnion overhangs the lever body into one of these supports.
 
 DESIGN (user direction, 2026-06-17, refs: ch30-p003, bore.png, ch18 p.43 photo):
 a **circular bore around the hex trunnion**, so that *only the top knife edge
-of the trunnion* nears the bore -- the upper inner wall of the bore comes down
+of the trunnion* nears the bore; the upper inner wall of the bore comes down
 to the hex's top vertex line while every other facet clears. This is the true
 knife-edge suspension: line contact at the ridge, free to rock, replacing the
 M6.4 "diamond knife-bar in the lever tube bore" (which clashed with the lever's
 solid pivot cylinder once the bore was removed). 2026-09-02 user re-read of
 ch18 p.42: the block is an UNPAINTED HEAT-TREATED STEEL block (not brass) with
-a CLOSE bore around the trunnion -- the book's Ø.472 (#290: Ø12 on the inch
+a CLOSE bore around the trunnion; the book's Ø.472 (#290: Ø12 on the inch
 grid) over the 8.080 x 10.268 hex. Owner ruling 2026-11-23, tool audit Q13:
 "dia .4985 +.0015/0 (owner chose against the agent's recommendation to keep
 .4720); no 12 mm reamer": the bore is Ø.4985, 5.6 % larger than the book's,
@@ -371,7 +371,7 @@ def build(adapter) -> dict[str, str]:
     # the block half-width / wall / axial thickness, and the local block top. The
     # derived globals (BoreCy / BlkBot) are equations of the primitives so the
     # bore centre and block bottom track when a primitive changes. The mm suffix
-    # is load-bearing -- this is an INCH document and the equation manager reads
+    # is load-bearing: this is an INCH document and the equation manager reads
     # BARE numbers in document units (an unsuffixed 12.7 = 12.7 in, 25.4x too big).
     set_global(adapter, "RBore", f"{R_BORE}mm")
     set_global(adapter, "TopClear", f"{TOP_CLEAR}mm")
@@ -591,7 +591,7 @@ def build(adapter) -> dict[str, str]:
 
     # Apply the deferred drive equations after the whole model + a rebuild
     # exists, then re-check: each equation evaluates to the value just built, so
-    # the geometry must not move -- the re-check below is the proof.
+    # the geometry must not move; the re-check below is the proof.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -603,7 +603,7 @@ def build(adapter) -> dict[str, str]:
     blank_reference_sketches(adapter, (HOLE_ROW_SKETCH,))
 
     apply_material(adapter, MATERIAL)
-    # ch18 p.42: heat-treated and left unpainted -- a dark grey, not the
+    # ch18 p.42: heat-treated and left unpainted; a dark grey, not the
     # database steel's bright render nor the frame's green.
     apply_color(adapter, HARDENED_STEEL)
     report_mass_properties(adapter)

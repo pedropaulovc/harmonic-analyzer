@@ -1,4 +1,4 @@
-r"""Column-clamp pair fit budget -- the limits the two arc sheets share.
+r"""Column-clamp pair fit budget: the limits the two arc sheets share.
 
 PURE DATA over the two arcs' drawing-free geometry; no SolidWorks/COM and no
 drawing imports.  The FRONT arc (MHA-SH-01) and the BACK arc (MHA-SH-02)
@@ -156,8 +156,8 @@ if EAR_STATION_MISMATCH_MAX >= SCREW_FLOAT:
         f"{SCREW_FLOAT:.3f} screw float"
     )
 
-# Across the bar's height the arcs' bottom faces need not meet -- each slides
-# on the column -- but both screws share that one sliding offset, so a screw
+# Across the bar's height the arcs' bottom faces need not meet (each slides
+# on the column), but both screws share that one sliding offset, so a screw
 # sees at worst half the two arcs' ear-to-ear height spreads (2 bands each)
 # set against each other.  The station and height mismatches are square to
 # each other, so a screw spends their resultant of the float.
@@ -204,8 +204,8 @@ BACK_EAR_WANDER = EAR_DRILL_DRIFT_PER_MM * (
 # bands (+/-.004 on the ear stations and heights, the front Depth at .XXX and
 # the back's at .XX) it is 0.2874 + 0.0918 + 0.0798 = 0.4590 against 0.4064,
 # i.e. 0.0525 mm; the front sheet states it as .003 at its three places
-# (rounded up).  The floor still holds -- the printed bands alone never bind
-# the screw (EAR_SCREW_MISMATCH_MAX < SCREW_FLOAT above) -- and the shortfall
+# (rounded up).  The floor still holds (the printed bands alone never bind
+# the screw (EAR_SCREW_MISMATCH_MAX < SCREW_FLOAT above)), and the shortfall
 # may not grow past the ruled value.
 SCREW_LINE_DEMAND = EAR_SCREW_MISMATCH_MAX + FRONT_EAR_WANDER + BACK_EAR_WANDER
 SCREW_LINE_SHORTFALL = SCREW_LINE_DEMAND - SCREW_FLOAT  # 0.0525

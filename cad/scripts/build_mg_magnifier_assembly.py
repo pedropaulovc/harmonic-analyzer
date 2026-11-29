@@ -4,19 +4,19 @@ The amplification stage: the magnifying lever takes the summing lever's tiny
 motion and the magnifying wheel multiplies it again (via the wire to the pen),
 in machine coordinates (assembly origin = base origin; the output side is -Z).
 
-* magnifying-bracket -- the fitting that AFFIXES the lever rod to the pivoted
+* magnifying-bracket: the fitting that AFFIXES the lever rod to the pivoted
   summing bar, so it RIDES the lever (locked, like the clamp chain), its
   1/4-20 thread carrying the rod at every rock angle without an added lock.
   lever EXTENDS FROM the pivoted summing bar and pivots WITH it about the
   knife-edge ridge line (engineerguy video 2/4 + 4/4; tip arc ~6 mm), so its
   one DOF is the rock about that Z line; the clamp + thumb screw + vertical rod
   + output-fixture ride the lever as one rigid body at the set magnification
-  radius -- the radius from the KNIFE EDGE is what the sliding clamp adjusts
-  (<=4x) -- and the output fixture is where WIRE 1 to the wheel's drum hooks.
+  radius (the radius from the KNIFE EDGE is what the sliding clamp adjusts
+  (<=4x)), and the output fixture is where WIRE 1 to the wheel's drum hooks.
 * wheel-bar (HALF-width, clamped at ONE column with a free end past the pen
-  hanger) + its two-piece column clamp (front/back arcs + two clamp screws --
+  hanger) + its two-piece column clamp (front/back arcs + two clamp screws;
   the platen support bar's clamp, ch30 p005).
-* wheel-axle -- a plain pin pressed in the bar's reamed bore (structure) --
+* wheel-axle (a plain pin pressed in the bar's reamed bore (structure))
   carrying the stack back washer, magnifying-wheel (spins on the pin,
   revolute), front washer, nut and locknut (stations: mg_wheel_group). The
   brass wheel-drum is pressed on the wheel's front spigot and rides it. The
@@ -29,7 +29,7 @@ in machine coordinates (assembly origin = base origin; the output side is -Z).
   group's clamp station and fixture drop. The named explode the MHA-MG-00
   exploded sheets show (MG_MAGNIFIER_EXPLODED) is authored here too
   (_mg_magnifier_explode).
-* lever-wire -- WIRE 1's straight rest-pose run from the output fixture's
+* lever-wire: WIRE 1's straight rest-pose run from the output fixture's
   spigot groove (in the rod's plane) down to the drum tangent. It ARTICULATES like the real wire: a
   ball joint at the hook (HookPoint on the wire coincident to the fixture's
   HookAnchorPoint) plus a 0.25 stand-off tangency to the drum,
@@ -153,10 +153,10 @@ BRACKET_SCREW_ROWS = ROT_X_NEG90
 
 # --- machine anchors ---------------------------------------------------------
 # ch30 p002 front-view re-anchor (2026-07-17): the wheel
-# + bar + column clamps sit 10.7 higher than the old 565.0 -- the photo shows
+# + bar + column clamps sit 10.7 higher than the old 565.0: the photo shows
 # the rim clearing the platen box top, which 565.0 left overlapped
 COLUMN_Z = FRAME_FRONT_COLUMN_Z
-# Depth chain -- the SAME two-piece clamp seat as the platen support bar
+# Depth chain; the SAME two-piece clamp seat as the platen support bar
 # (paper-drive PR #196 E2): the front arc's front face (-129.4) carries the
 # bar's back face; the bar's front face lands on the shared -138.9 plane, so
 # the wheel/axle/wire/pen line is untouched by the clamp swap.
@@ -180,7 +180,7 @@ BAR_Z = (BAR_FRONT_Z + BAR_BACK_Z) / 2.0  # -134.15 bar centre
 # with it (CLAMP_POS and VROD_TOP_Y derive from LEVER_ROD_Y). It stays a
 # literal for the AST reader (below), asserted against the knife-edge ridge.
 LEVER_ROD_Y = 979.6932
-# DEPTH (option A1, #1559): the ch30 p.4 side view is a TRUE PLUMB PLANE -- the
+# DEPTH (option A1, #1559): the ch30 p.4 side view is a TRUE PLUMB PLANE; the
 # lever rod, the clamp's thumb screw, the vertical rod, the fixture's wire hook
 # and the drum's wire lane all lie in one plane, so WIRE 1 runs straight down
 # it with no depth lean. LEVER_ROD_Z is therefore the drum lane
@@ -189,7 +189,7 @@ LEVER_ROD_Y = 979.6932
 # LEVER_ROD_Z and VROD_TOP_Y from this file by AST. The one-piece top-frame
 # casting's front rail imposes no depth bound (the exact-stock thumb-screw
 # reach, checked offline, keeps its head under the rail), and the quarter-inch lever's
-# clearance to the front column surface (-124.7) is now ~45.8 -- trivially
+# clearance to the front column surface (-124.7) is now ~45.8; trivially
 # large. The drum route's rim/spoke/boss clearance is proved in XY by
 # sh_vn_music_wire_lever_geom.RUN_GAPS; the bracket arm reaches back to the unchanged
 # plate flange (magnifying_bracket_joint_layout).
@@ -200,7 +200,7 @@ LEVER_X0 = 200.0  # lever part origin (free dome tip; rod spans +32.5..+200,
 
 # Knife-edge pivot (engineerguy video 2/4 + 4/4): the lever rod EXTENDS FROM
 # the pivoted summing bar and pivots WITH it about the knife-edge ridge line
-# (along Z) -- it does NOT spin about its 1/4-20 bracket thread axis.
+# (along Z); it does NOT spin about its 1/4-20 bracket thread axis.
 # The ridge is the summing sub's knife line; assert the lever part's local
 # KnifeAxis lands exactly on it, so a knife move fails loud here.
 from mg_lever_thread_joint import ROD_DIA as LEVER_ROD_DIA  # noqa: E402
@@ -225,7 +225,7 @@ THUMB_SCREW_OUTER_FACE_Y = THUMB_SCREW_TIP_Y + THUMB_SHANK_LEN + THUMB_HEAD_STAC
 THUMB_SCREW_RAIL_CLEARANCE = TOP_FRAME_RAIL_UNDERSIDE_Y - THUMB_SCREW_OUTER_FACE_Y
 # In this horizontal-lever pose, allow the finite tip and head-radius vertical
 # excursions at the conservative manufactured clamp/screw angle. Dropping the
-# axial cos(angle) shortening makes this a lower bound, not just nominal CAD.
+# axial cos(angle) shortening makes this a lower bound instead of nominal CAD.
 THUMB_SCREW_RAIL_CLEARANCE_WORST = THUMB_SCREW_RAIL_CLEARANCE - (THUMB_TIP_FLAT_R + THUMB_HEAD_DIA / 2.0) * math.sin(THUMB_CONTACT_ANGLE_MAX)
 # Sliding clamp default position (p.46/48 insets) and the threaded bracket, both
 # derived from the lever-local stations error_budget.py reads for the
@@ -272,7 +272,7 @@ FIXTURE_SCREW_POSITION = tuple(
 WHEEL_X = 53.0
 # Clamp screws flank the column line, closing the stack bar -> front arc ->
 # back arc with heads on the bar's front face (ch30 p002 / support-bar idiom).
-# (west screw first -- keeps the component instance order of the mirrored-era
+# (west screw first; keeps the component instance order of the mirrored-era
 # build, so the pose-equivalence diff matches instances by name)
 CLAMP_SCREW_X = (COLUMN_X + CLAMP_EAR_DX, COLUMN_X - CLAMP_EAR_DX)
 # The axial stack on the pin (bar front face -> spacer -> back washer -> wheel
@@ -318,7 +318,7 @@ _HOOK_EXPECTED = tuple(
 
 def _lever_wire_rows() -> list[list[float]]:
     """Rotation rows turning the part's +Y (wire axis) onto the HUB->HOOK
-    direction (the part origin is the hub end -- its Top plane sits at the
+    direction (the part origin is the hub end, its Top plane sits at the
     tangency); X' is the horizontal perpendicular, Z' = X' x Y' (proper)."""
     delta = [s - e for s, e in zip(HUB_WIRE_START, HUB_WIRE_END, strict=True)]
     length = math.hypot(*delta)
@@ -334,7 +334,7 @@ def _lever_wire_rows() -> list[list[float]]:
 
 
 def _assert_fixture_hook_anchor(adapter, fixture: str) -> None:
-    """Prove the saved part's named point, not just a copied nominal, meets the wire."""
+    """Prove the saved part's named point (instead of a copied nominal) meets the wire."""
     assembly = _early_bound(adapter.currentModel, "IAssemblyDoc")
     component = assembly.GetComponentByName(fixture)
     if component is None:
@@ -368,18 +368,18 @@ def _assert_fixture_hook_anchor(adapter, fixture: str) -> None:
 # Wire articulation geometry (ball joint + hub stand-off, see build()). The
 # stand-off is an AXIS-AXIS distance (wire centreline Axis1 <-> wheel Axis1 at
 # the offset-tangency radius): skew lines have ONE minimal distance, so there
-# is no far-side flip, and name selection survives solver motion -- a
+# is no far-side flip, and name selection survives solver motion; a
 # point-picked FACE self-destructs the moment flip-recovery moves the wire
 # (caught live: "Failed to select mate entity 1 (FACE at ...)" on re-add).
 # Free-DOF drive formulations, re-derived after BOTH original plane-plane
 # angle drivers turned out Jacobian-singular (closure-replay catch, 2026-07-05):
-# the SWING angle sat at 0.74 deg -- an angle to a fixed plane is a CONE
-# of orientations, and that close to the apex it pins nothing -- and the SPIN
+# the SWING angle sat at 0.74 deg (an angle to a fixed plane is a CONE
+# of orientations, and that close to the apex it pins nothing), and the SPIN
 # angle (Right@wire vs Right, 13.4 deg) had its gradient PERPENDICULAR to the
 # spin DOF: the wire's Right normal is built horizontal, so spinning about
 # the near-vertical wire axis tips it out-of-plane first-order and the
 # in-plane angle is stationary. Both authored satisfied; neither pinned.
-# Now: SWING pins the hub-end point's depth (distance -- lever arm = the
+# Now: SWING pins the hub-end point's depth (distance, lever arm = the
 # whole wire); SPIN pins angle(Front@wire, RIGHT plane): that normal is
 # ~vertical, so the spin gradient is ~parallel to the wire axis
 # (sensitivity ~0.97, exactly the direction the other rows leave free) and
@@ -739,9 +739,9 @@ def build(adapter) -> dict[str, str]:
 
     # --- wheel bar + clamp ---------------------------------------------------
     # FIRST so the auto-fixed assembly seed is structure, not the mated lever
-    # (the bracket -- the old first insert -- now RIDES the lever, see below).
+    # (the bracket, the old first insert, now RIDES the lever, see below).
     # Magnifying-wheel bar: HALF-width (every ch30 plate shows it clamped
-    # at ONE column with a free end just past the pen hanger -- M6.8
+    # at ONE column with a free end just past the pen hanger; M6.8
     # 8-view pass). Span -8..+192 covers the axle (+53) and the hanger
     # strap top (+3..+19).
     place_component(
@@ -751,7 +751,7 @@ def build(adapter) -> dict[str, str]:
         [0.0, 0.0, 0.0],
         IDENTITY,
     )
-    # Two-piece clamp at the west column -- the SAME black arcs as the platen
+    # Two-piece clamp at the west column; the SAME black arcs as the platen
     # support bar (ch30 p005 / paper-drive PR #196 E2): the front arc's face
     # carries the bar's back face, the back arc closes on the column, and two
     # clamp screws (heads on the bar's front face, ch30 p002) close the stack
@@ -810,11 +810,11 @@ def build(adapter) -> dict[str, str]:
     ml_o = component_origin(adapter, ml)
     # Knife-edge pivot: the lever's KnifeAxis (Axis2, local Z through the
     # summing knife-edge ridge) held by two axis-to-plane distances (the
-    # pen-rod idiom -- parallelism + position, no rotational overlap), depth
-    # pinned on the Front plane. The one remaining DOF -- the rock about the
-    # knife line, the ~6 mm tip arc of video 2/4|4/4 -- is the sub's FREED
+    # pen-rod idiom; parallelism + position, no rotational overlap), depth
+    # pinned on the Front plane. The one remaining DOF (the rock about the
+    # knife line, the ~6 mm tip arc of video 2/4|4/4) is the sub's FREED
     # operational DOF: its drive spec is recorded into the DOF manifest, never
-    # authored -- the lever and everything clamped to it swings about the
+    # authored; the lever and everything clamped to it swings about the
     # knife line, and the WIRE-1 yoke below turns the wheel with it. Same
     # mechanism as drive-train's crank spin. The threaded bracket follows
     # the same knife rock; it is not a loose guide or a second pivot.
@@ -892,7 +892,7 @@ def build(adapter) -> dict[str, str]:
     # lever at the set magnification radius (the thumb screw pinches the lever
     # in the clamp; the rod is screwed home on its shoulder): they ride the
     # lever as one rigid body. The output fixture is where WIRE 1 to the wheel
-    # drum hooks -- its (mostly vertical) travel as the lever rotates is what
+    # drum hooks; its (mostly vertical) travel as the lever rotates is what
     # drives the magnifying wheel in the Motion study, so these must move WITH
     # the lever, not stay fixed. Lock each to the lever.
     # Unrotated: the clamp's hex axis is already machine +Y and its lever bore
@@ -912,7 +912,7 @@ def build(adapter) -> dict[str, str]:
         label="mag-clamp locked to lever",
     )
     # Backed-out thumb screw: the shank tip stays tangent to the lever top (a
-    # seated screw would overlap the lever it pinches -- see module docstring).
+    # seated screw would overlap the lever it pinches, see module docstring).
     # Exact 91882A221 reach comes from the wrapper's stock shank and head-stack
     # constants. The wrapper preserves its outer-head-face local origin, so the
     # target below is that face after placing the tip at THUMB_SCREW_TIP_Y.
@@ -1025,7 +1025,7 @@ def build(adapter) -> dict[str, str]:
     )
     wh_o = component_origin(adapter, wh)
     # Revolute: radial coincident (wheel axis Z || axle stud Z) + axial
-    # distance(Front, |z|); the spin -- the old angle(Right, 0) rock snapshot --
+    # distance(Front, |z|); the spin (the old angle(Right, 0) rock snapshot)
     # is now pinned by the WIRE-1 yoke below, coupling it to the lever.
     coincident_mate(
         adapter,
@@ -1079,13 +1079,13 @@ def build(adapter) -> dict[str, str]:
     hw_o = component_origin(adapter, hw)
     # The wire ARTICULATES instead of riding the lever group rigidly (a locked
     # wire's hub tip would sweep a ~10 mm lateral arc off the hub even over
-    # the real ~1.6 deg knife rock -- user-flagged): a BALL JOINT at the hook
+    # the real ~1.6 deg knife rock; user-flagged): a BALL JOINT at the hook
     # (the wire's HookPoint coincident to the fixture's HookAnchorPoint) plus
     # the 0.25 axis-axis stand-off to the drum (the offset tangency the
     # rest geometry is built at), so the hook end follows the lever while the
     # drum end hugs the drum; the tip only creeps along its own axis (the
-    # unmodeled wrap's pay-in/pay-out). Ref POINTs select via GetCorresponding
-    # -- they do not resolve through name@comp strings.
+    # unmodeled wrap's pay-in/pay-out). Ref POINTs select via GetCorresponding:
+    # they do not resolve through name@comp strings.
     coincident_mate(
         adapter,
         component_named_ref(hw, "HookPoint", "POINT"),
@@ -1107,7 +1107,7 @@ def build(adapter) -> dict[str, str]:
     # recorded into the DOF manifest, never authored. SWING pins the HUB-end
     # point's depth (the swing sweeps the hub end front-back on the tangency
     # family; the lever arm is the whole wire, so the driver has first-order
-    # authority everywhere -- unlike the rest plane-plane angle, 0.74 deg = a
+    # authority everywhere; unlike the rest plane-plane angle, 0.74 deg = a
     # Jacobian extremum that authored satisfied but pinned NOTHING;
     # closure-replay catch 2026-07-05).
     distance_driver(
@@ -1135,16 +1135,16 @@ def build(adapter) -> dict[str, str]:
     # WIRE-1 coupling (replaces the old wheel rock snapshot): the wheel's
     # WireYokePoint (drum pitch circle @ the wire tangency) held coincident to
     # the lever-wire's Top plane (perpendicular to the wire axis, through the
-    # drum end; the coplanar A1 route puts the yoke point on it -- asserted in
+    # drum end; the coplanar A1 route puts the yoke point on it, asserted in
     # sh_vn_music_wire_lever_geom). The wheel's
-    # spin -- its one remaining DOF -- is thereby tied to the lever group's
+    # spin (its one remaining DOF) is thereby tied to the lever group's
     # travel along the wire: the linearized inextensible-wire constraint, sign
     # and ratio from geometry (sh_vn_music_wire_lever_geom). With every freed
     # DOF genuinely free, dragging the lever turns the wheel. The mate is
     # residual-free at the rest pose, so the wheel must NOT move when it
-    # solves -- asserted right after.
+    # solves (asserted right after.
     # component_named_ref, not a name@comp string: a reference POINT does not
-    # resolve through SelectByID2 string selection -- the GetCorresponding path
+    # resolve through SelectByID2 string selection) the GetCorresponding path
     # is how the Motion study selects its rim RefPoint too.
     coincident_mate(
         adapter,
@@ -1159,7 +1159,7 @@ def build(adapter) -> dict[str, str]:
     # Certify the AS-BUILT model. THREE freed operational DOF: the lever's
     # knife rock + the wire's swing/spin (all recorded into the DOF manifest
     # above, never authored); the yoke-coupled wheel must also read
-    # under-constrained WITH them, else the coupling died -- and so must the
+    # under-constrained WITH them, else the coupling died, and so must the
     # lock-mated bracket (a regression to grounded would re-create the collar
     # clipping this rework fixed).
     assert_free_dof_necessity(

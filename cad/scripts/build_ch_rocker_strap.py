@@ -2,9 +2,9 @@ r"""Reproduction script: rocker strap (MHA-CH-13; 20 used, one per rocker arm).
 
 The flat 1018 strap of the built-up rocker arm MHA-CH-06
 (``ch_rocker_arm_notes.BUILT_UP_PERMISSION_NOTE``): the finished part's outline
--- the top edge on the R31.5 arc, the concentric bottom edge, the tip lands
+(the top edge on the R31.5 arc, the concentric bottom edge, the tip lands
 radial to their shared centre and the tapered end faces
-(``build_ch_rocker_arm``'s strap profile) -- at the finished thickness, with
+(``build_ch_rocker_arm``'s strap profile)) at the finished thickness, with
 the Ø.400 reamed hole the
 MHA-CH-12 hub is bonded into (``ch_rocker_hub_fit``). The #47 rod-pin hole is
 drilled after joining, so it is not here (``ch_rocker_strap_spec``).

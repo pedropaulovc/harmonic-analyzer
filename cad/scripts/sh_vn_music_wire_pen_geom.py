@@ -1,4 +1,4 @@
-r"""Pen-wire geometry nominals -- the prose-free import surface for assemblies.
+r"""Pen-wire geometry nominals: the prose-free import surface for assemblies.
 
 ``build_pn_pen_assembly`` imports these endpoint anchors and run length
 directly, while ``build_sh_vn_music_wire`` consumes the same geometry for its

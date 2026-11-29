@@ -1,9 +1,9 @@
-r"""McMaster 92671A005 -- brass hex nut, #4-40, 1/4 in across flats x 3/32 in.
+r"""McMaster 92671A005: brass hex nut, #4-40, 1/4 in across flats x 3/32 in.
 
 Used as mg-vn-wheel-axle-nut (MHA-MG-VN-52, two per wheel: nut and locknut).  The
 catalogue facts and the part frame are ``mg_vn_wheel_axle_nut_spec``'s.  The
-model is one Top-plane profile -- the hexagon (flats normal to the sketch X,
-as ``build_9489T111``'s nut) with the bore circle inside it -- extruded blind
+model is one Top-plane profile (the hexagon (flats normal to the sketch X,
+as ``build_9489T111``'s nut) with the bore circle inside it) extruded blind
 THICKNESS along +Y from the y = 0 bearing face.  The thread is not modelled:
 the bore is the #4-40 basic major diameter.  The production build turns the
 body so the recipe's +Y is the part frame's +Z.
@@ -107,6 +107,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

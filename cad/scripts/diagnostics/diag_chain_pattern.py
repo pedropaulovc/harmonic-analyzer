@@ -1,6 +1,6 @@
 r"""Diagnostic: build ONLY the roller chain in a fresh assembly and render it.
 
-Fast iteration harness for the roller chain -- reuses
+Fast iteration harness for the roller chain: reuses
 build_pd_paper_drive_assembly._insert_roller_chain (explicit placement of the 64
 alternating inner/outer links along the _chain.py loop + gates) without the
 rest of the paper-drive assembly. Renders a few views to cad/out/png/diag-chain/.

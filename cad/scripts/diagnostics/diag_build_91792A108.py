@@ -1,4 +1,4 @@
-r"""McMaster 91792A108 -- 18-8 stainless slotted pan head screw, #4-40 x 3/8".
+r"""McMaster 91792A108: 18-8 stainless slotted pan head screw, #4-40 x 3/8".
 
 Catalogue: the McMaster "Stainless Steel Pan Head Slotted Screws" family
 table, read live in a headless browser on 2026-10-11 (``_mcmaster_91792a108``):

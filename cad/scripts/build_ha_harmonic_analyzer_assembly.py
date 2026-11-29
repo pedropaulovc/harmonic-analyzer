@@ -4,7 +4,7 @@ The complete machine: the seven machine subassemblies plus the parked
 measuring stick, mated to the frame. Every machine subassembly is authored in
 MACHINE coordinates (assembly origin = base origin, Y up, base top y 50.8,
 channels along Z, output side -Z), so each one is inserted at the identity
-transform and fixed -- the fix-all strategy of M6.2-M6.4 lifted one level.
+transform and fixed; the fix-all strategy of M6.2-M6.4 lifted one level.
 The measuring stick (ms-measuring-stick.SLDASM) is authored in its stop's own
 frame, so it is inserted at the explicit park transform derived below and
 fixed. The output is split by function into the signal-flow chain summing ->
@@ -15,7 +15,7 @@ Cross-subassembly fits proven by the top-level interference check:
 * channel spring anchors (ch-channel.SLDASM) thread DOWN into the 20 #6-32 taps
   through the summing-lever plate (sm-summing.SLDASM), each eye standing above
   the plate where the spring's lower eye links on and each trimmed shank
-  stopping 1/16 in above the plate's underside -- gated analytically by
+  stopping 1/16 in above the plate's underside; gated analytically by
   build_ch_channel_assembly._assert_spring_mount;
 * cut #10-24 plain hex bolts (sm-summing.SLDASM) pass the top-frame crossbar's
   O6.350 (letter E drill) clearance holes (fr-frame.SLDASM); each under-head
@@ -38,7 +38,7 @@ Cross-subassembly fits proven by the top-level interference check:
   mark) is parked on the base's green land (y 47.8) east of the deck, the
   block just above the land and the thumbscrew above the stick. The spare T18
   transgear-removable, a swap part for the platen drive, rides inside
-  paper-drive (a flat sibling of its mounted T24) rather than floating here --
+  paper-drive (a flat sibling of its mounted T24) rather than floating here;
   at the top level its leaf name would collide with the T12/T24 instances
   nested in drive-train / paper-drive.
 
@@ -371,7 +371,7 @@ def export_gallery_and_bom(adapter) -> dict[str, str]:
     """Export the top-level parts-only BOM CSV.
 
     Factored out of :func:`build` so the cheap REFRESH path (refresh_assembly.py)
-    regenerates them after a subassembly change -- otherwise the generic refresh
+    regenerates them after a subassembly change; otherwise the generic refresh
     saves only the .SLDASM + three default views and these top-level deliverables
     go stale (codex review #6). The standard-view remap is already baked into the
     saved .SLDASM, so the gallery's ShowNamedView2 views are correct on reopen; the

@@ -2,8 +2,8 @@
 
 Reads NeedsRebuild2 on a fresh open, runs the production reconcile helper,
 then INDEPENDENTLY reopens the file and re-reads NeedsRebuild2 to prove the
-clean mark PERSISTED to disk (not just to the in-memory doc the helper left
-open). Touches only the assembly file -- part md5s are printed before/after
+clean mark PERSISTED to disk (beyond the in-memory doc the helper left
+open). Touches only the assembly file: part md5s are printed before/after
 to prove no part was rewritten.
 
     HARMONIC_COM_SEAT=1 uv run python cad/scripts/diagnostics/probe_reconcile.py frame

@@ -1,4 +1,4 @@
-r"""McMaster 93075A199 -- low-strength zinc-plated steel hex head screw, #8-32 x 1".
+r"""McMaster 93075A199: low-strength zinc-plated steel hex head screw, #8-32 x 1".
 
 Used as pn-vn-hanger-screw (MHA-PN-VN-50): from behind the wheel bar through the
 pen-hanger strap's clearance hole into the MHA-PN-VN-54 nut and MHA-PN-VN-55 jam nut.
@@ -12,7 +12,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_93075A199.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations

@@ -18,8 +18,8 @@ HUB_LEN = 10.16  # .40
 BORE = 6.5278  # F drill, .257 (fit audit F23: drawing-guidelines rule 4, form 1); dt_pinion_lever_spec.BORE_BAND analyses it
 WALL_T = 2.032  # .08
 # ENFORCE r1 of MHA-DT-16 (#1011): the end wall behind the blind bore now
-# reads from two baselines on face B -- the bore depth and the overall
-# length to the crown apex -- instead of a tight band of its own (rule 17:
+# reads from two baselines on face B (the bore depth and the overall
+# length to the crown apex) instead of a tight band of its own (rule 17:
 # fix the wall with geometry, never a tighter band).  A .09 sagitta keeps the
 # crown "slightly domed" and leaves the wall on the axis and at the floor's
 # corner over the .080 target at the worst of both .XX bands
@@ -34,7 +34,7 @@ OVERALL_FROM_B_PLACES = 2  # OverallFromB: mouth face B to the crown apex
 GRIP_FROM_B_PLACES = 2  # GripFromB: the grip axis from face B
 ROD_DIA_PLACES = 2  # RodDia
 
-# U36 (MHA-DT-30): the retention pin crosses the hub at mid-engagement -- half the
+# U36 (MHA-DT-30): the retention pin crosses the hub at mid-engagement; half the
 # bore depth in from the mouth face, which also puts it half the rod's
 # engagement in from the rod's front end (the rod seats on the bore floor).
 # The pin runs along the hub's local X, 3 o'clock to the +Y grip.

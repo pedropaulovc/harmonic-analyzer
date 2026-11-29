@@ -1673,7 +1673,7 @@ CONE_CRANK_STEPS = _note_text(
         # #2416; owner reviews it after the fact on #2144): 4J's full turn by
         # hand is the mesh's acceptance, and 4K-4L its tooth remedy.
         # CONTRACT-crank: MHA-DT-VN-67 press to the blind-hole floor.  Owner
-        # ruling D1 (2026-10-15): no crank-seat washer -- the collar is held
+        # ruling D1 (2026-10-15): no crank-seat washer; the collar is held
         # hard on the boss's front face, the 16T set on its feeler off the
         # back face, and only then is its pin match-drilled (4E-4P).
         # User ruling 2026-09-30 (#1154): the 16T's shoulder and turned band
@@ -1810,7 +1810,7 @@ CONE_CRANK_STEPS = _note_text(
         # bond's bench acceptance.  Round 10 (rule 22): the cure is one action;
         # the centring requirement it carried had no check.  D54 (#3646): the
         # sheet names no epoxy product, so no maker's data sheet gives its
-        # cure; 24 h stands as the floor and defers to the product's own.
+        # cure; 24 h is the floor and defers to the product's own.
         "7C. LEAVE MHA-DT-32 IN BOTH BORES THROUGH THE EPOXY'S CURE, 24 H MIN.",
         "7D. CHECK BY HAND THAT NEITHER MHA-DT-34 NOR MHA-DT-35 MOVES.",
         # D54 (#3646): a part that moves is not held, so it pulls off; heat
@@ -2296,7 +2296,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
 # v47: no mm in the steps).  Owner ruling C7 (2026-11-24): "no leaf miking".
 FEELER_TABLE_NOTE = _note_text(
     (
-        # Round 16 (#0): package-wide, not only the rig's.
+        # Round 16 (#0): package-wide, covering more than the rig.
         f"ALL SET FEELERS AND SHIMS: {FITUP.FEELER_GAGE_NAME} LEAVES, SHEET "
         f"{SETTING_SHEET} TABLE.",
     ),
@@ -2522,7 +2522,7 @@ INTERFACE_NOTES = _note_text(
 CONSUMABLES_NOTES = _note_text(
     (
         "GENERAL ASSEMBLY NOTES",
-        # Every running fit, not only the bank's journals (machinist review of
+        # Every running fit, beyond the bank's journals (machinist review of
         # 15cf1dcbc): the crank, cone shaft and rig journals run oiled too.
         "OIL ALL RUNNING JOURNALS AND PIVOTS WITH ISO VG 32",
         "MACHINE OIL. NO THREADLOCKER ON ANY THREAD. RUN EVERY SCREW IN SNUG",

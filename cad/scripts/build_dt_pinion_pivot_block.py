@@ -2,18 +2,18 @@ r"""Reproduction script: pinion pivot block (book ch. 25; 2 used).
 
 The black base block that anchors one end of the pinion swing rig
 (p. 68 close-ups): a plain rectangular block screwed to the base,
-cross-bored TWICE for the two parallel Ø6.35 rods -- the strap torque
+cross-bored TWICE for the two parallel Ø6.35 rods; the strap torque
 shaft (east bore) and the lever lift rod (west bore). The slotted screw
 heads on the plates are simplified away.
 
 Layout (U28, 2026-09-23): the PIVOT bore is the part origin; the
 lift bore sits LIFT_BORE_SPACING toward local -X and LIFT_BORE_RISE above it;
-the two hold-down holes straddle the pivot bore at +-SCREW_HALF_SPACING -- the
+the two hold-down holes straddle the pivot bore at +-SCREW_HALF_SPACING; the
 photographed lift | screw | pivot | screw order.  Both bores run along Z,
 z 0..BLOCK_DEPTH.
 
 Dimensions: cad/DIMENSIONS.md "Chapter 25". The nominal geometry lives in
-``dt_pinion_pivot_block_spec`` -- the pure-data contract shared with the
+``dt_pinion_pivot_block_spec``; the pure-data contract shared with the
 manufacturing drawing (``draw_dt_pinion_pivot_block.py``).
 
 Run (SolidWorks already open)::
@@ -91,7 +91,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the block envelope, the two bores and
-    # their spacing. The mm suffix is load-bearing -- this is an INCH document and
+    # their spacing. The mm suffix is load-bearing: this is an INCH document and
     # the equation manager reads BARE numbers in document units (an unsuffixed 33
     # = 33 in).
     set_global(adapter, "BlockWidth", f"{BLOCK_WIDTH}mm")
@@ -205,7 +205,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "screw holes", expected, 0.02 * v_holes)
 
     # Named lift-bore axis (Axis1): the lift rod's revolute mates coaxial to
-    # this in the assembly (PR8 -- the rod spins to drive the cams).
+    # this in the assembly (PR8; the rod spins to drive the cams).
     lift_axis = name_bore_axis(
         adapter,
         "Right Plane",

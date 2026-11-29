@@ -1,4 +1,4 @@
-r"""Pinion-pivot-block dimensional contract -- the single source of truth shared
+r"""Pinion-pivot-block dimensional contract: the single source of truth shared
 by the part build (``build_dt_pinion_pivot_block.py``) and its manufacturing
 drawing (``draw_dt_pinion_pivot_block.py``).
 
@@ -11,7 +11,7 @@ maps cannot silently drift apart.
 
 Build-graph consequence (intended): both ``build_dt_pinion_pivot_block`` and
 ``draw_dt_pinion_pivot_block`` import THIS file, so ``module_deps_of`` folds it
-into BOTH recipe digests -- an edit here rebuilds the part AND the drawing.
+into BOTH recipe digests; an edit here rebuilds the part AND the drawing.
 The drawing does not import the build script, so a pure build-logic edit that
 leaves this spec (and the .SLDPRT geometry) untouched does NOT force a drawing
 rebuild; a geometry change still re-renders the drawing via its .SLDPRT

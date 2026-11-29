@@ -1,4 +1,4 @@
-r"""MHA-DT-34 ferrule drawing prose -- its feature callouts and isometric label.
+r"""MHA-DT-34 ferrule drawing prose: its feature callouts and isometric label.
 
 Split OUT of ``dt_crank_handle_ferrule_spec`` (MHA-DT-34 machinist ENFORCE),
 as ``dt_crank_handle_butt_cup_notes`` was for the cup: the MHA-DT-08 handle

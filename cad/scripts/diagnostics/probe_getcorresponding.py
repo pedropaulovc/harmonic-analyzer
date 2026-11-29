@@ -1,13 +1,13 @@
 r"""Throwaway probe: select a named reference axis inside a part nested in a
-subassembly (depth 2) via IComponent2.GetCorresponding(baseFeature).Select2 --
+subassembly (depth 2) via IComponent2.GetCorresponding(baseFeature).Select2;
 the depth-agnostic path (per SW docs: GetCorresponding maps ANY persistent-ID
 object incl. IFeature; GetCorrespondingEntity is entity-only).
 
-Proves the cam coupling can use named axes after all (no face walk -- the
+Proves the cam coupling can use named axes after all (no face walk; the
 cylinder-gear lobe-face walk measured 612 s/part, untenable x20).
 
   - rod Axis1 (channel-1/connecting-rod-N), rigid then flexible;
-  - gear Axis3 (drive-train-1/cylinder-gear-N) -- the cam lobe axis, FAST.
+  - gear Axis3 (drive-train-1/cylinder-gear-N): the cam lobe axis, FAST.
 
     C:\src\SolidworksMCP-python\.venv\Scripts\python.exe cad\scripts\probe_getcorresponding.py
 """

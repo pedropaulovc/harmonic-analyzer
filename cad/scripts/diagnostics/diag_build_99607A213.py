@@ -1,27 +1,27 @@
-r"""McMaster 99607A213 -- #4-40 x 5/8" knurled-head thumb screw, flared shoulder.
+r"""McMaster 99607A213: #4-40 x 5/8" knurled-head thumb screw, flared shoulder.
 
 Vendor tree: shank extrude + tip chamfer P*.75 -> shoulder boss (dia
 5.953125 x 3.175) -> head boss (dia 7.540625 x 3.175) -> Cut-Revolve1
 flare (a chord+arc lens revolved: arc centred over the chord midpoint,
-raised D2 = 0.47625 above the shoulder OD, spanning z 0.635..3.175 --
+raised D2 = 0.47625 above the shoulder OD, spanning z 0.635..3.175;
 vendor equations D1 = ShoulderLen*.2, D2 = D1*.75) -> Chamfer2 =
 HeadDia/16 on BOTH head rims -> split at the shoulder underside ->
 tip-seeded helix (L+P, 26 revs) with the vendor's 6-gon cutter (60-deg
 flanks crossing the major radius exactly at the tip and tip+7P/8, root
 flat P/8 at tip+7P/16, top flat at major+0.254) -> runout boss from the
 split plane, UpToNext with 20-deg draft, Merge re-unites the bodies ->
-knurl: NOT helical -- a diagonal parallelogram stripe (width 0.127)
+knurl: NOT helical; a diagonal parallelogram stripe (width 0.127)
 sketched on a side plane outside the head, extruded-cut to the head OD
 face OFFSET-FROM-SURFACE 0.127 with TranslateSurface (the groove floor
 is the OD cylinder translated 0.127 along the cut direction), mirrored
 across the x=0 plane, both feature-patterned x36 (10 deg, re-solved,
-not a geometry pattern -- matching the vendor flags).
+not a geometry pattern; matching the vendor flags).
 
 Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_99607A213.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def flare_profile() -> tuple[Segment, ...]:
     expressions in both, so they are bit-identical doubles and pair exactly.
 
     The arc is authored by CENTRE, not through a rounded mid-point.  The old
-    three-point form passed ``(2.096452, 1.905)`` as its mid-point -- the
+    three-point form passed ``(2.096452, 1.905)`` as its mid-point; the
     true minimum-radius point is ``2.0964519054308415``, so the arc SolidWorks
     fitted was 9.5e-8 mm off the intended circle and its realised endpoints
     were re-solved rather than taken verbatim.  Centre + endpoints puts the
@@ -184,7 +184,7 @@ def build_99607A213(adapter, truth=None):
     # pixel-snapping MOVED the lower one (0.635 became 0.5, observed as a
     # 1.5 mm^2 torus-area drift).  What this block used to do about the
     # resulting open profile was merge the endpoints through
-    # ``IModelDoc2.SketchAddConstraints("sgMERGEPOINTS")`` -- which SILENTLY
+    # ``IModelDoc2.SketchAddConstraints("sgMERGEPOINTS")``, which SILENTLY
     # NO-OPS on SW 2026/3DEXPERIENCE (see the note on
     # ``_add_sketch_constraint_impl`` in the MCP sketch adapter).  So the
     # nearest-endpoint search, the selection dance and the constraint call
@@ -207,7 +207,7 @@ def build_99607A213(adapter, truth=None):
     check("exit_sketch flare", adapter.exit_sketch())
     name_last_feature(adapter, "FlareProfile")
     # The revolve axis is construction geometry in this same sketch, which is
-    # exactly why the contour COUNT is not allowed to fail a build here -- see
+    # exactly why the contour COUNT is not allowed to fail a build here, see
     # assert_profile_closed.  Zero contours still does.
     assert_profile_closed(
         adapter, "flare lens", loops=1, feature="FlareProfile"
@@ -376,7 +376,7 @@ def build_99607A213(adapter, truth=None):
     _telemetry.info(f"one-groove volume: {v_knurl1} "
                     f"(removed {v_after_thread - v_knurl1:.4f})")
 
-    # Mirror across FRONT -- the plane PERPENDICULAR to the cut direction --
+    # Mirror across FRONT (the plane PERPENDICULAR to the cut direction)
     # not Right.  Both land the mirrored stripe on the 10-deg pattern grid,
     # but Right keeps the floor's translation direction (-z), so at the
     # on-grid crossing the two grooves' translated-OD floors COINCIDE and

@@ -4,7 +4,7 @@ The bright stud pressed into each swing strap's WEST EDGE just below the
 pivot bore (PR8; ``page001_img01`` back-tail close-up), protruding west
 over the lift rod where it RESTS ON the eccentric cam collar
 (build_dt_pinion_cam.py) from above. Turning the lever spins the rod +
-cams; the rising OD lifts this pin -- 15 west of the pivot at pivot-ish
+cams; the rising OD lifts this pin; 15 west of the pivot at pivot-ish
 height, so the lift rotates the strap east into mesh. The return spring
 (build_dt_pinion_spring.py) parks it back disengaged. PR5's Ø3 through-pin
 in a tail cross-bore is retired: the photo reads a fatter (~Ø4-5) stud
@@ -98,8 +98,8 @@ def build(adapter) -> dict[str, str]:
     # Shank half-profile on the Right plane (sketch u -> model -Z, v -> model
     # Y; the crank-pinion-pin idiom): the axis centerline from the seated end
     # at the origin to the crown root, and the rectangle above it.  Its two
-    # dimensions are the print's two -- the length along the outline, the
-    # diameter as a doubled centerline-to-outline dim -- so both import into
+    # dimensions are the print's two (the length along the outline, the
+    # diameter as a doubled centerline-to-outline dim), so both import into
     # the *Right side view.
     pin = SketchDims()
     check("create_sketch pin", adapter.create_sketch("Right"))

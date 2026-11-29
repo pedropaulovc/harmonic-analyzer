@@ -7,12 +7,12 @@ saved (the insertions die with ``CloseDoc``).
 Selection (settled, printed by the ``names`` pass):
 
 * ``IModelDocExtension::SelectByID2`` reaches a model feature inside a drawing
-  view as ``"<feature>@<drawing component>@<view>"`` -- the form the "Reset
+  view as ``"<feature>@<drawing component>@<view>"``; the form the "Reset
   Visibility of Sketches in Drawing View" example uses
   (``"Sketch1@model-7@Drawing View1"``). The middle name is
   ``IView::RootDrawingComponent2::Name`` (``tube-frame-2`` for the second view),
   so nothing is guessed; the Type argument must be the real kind (``"SKETCH"``
-  or ``"BODYFEATURE"``) -- an empty Type resolves none of these names.
+  or ``"BODYFEATURE"``); an empty Type resolves none of these names.
 * ``IFeature::Select2`` on the feature reached through
   ``IView::ReferencedDocument`` selects it in the PART and leaves the drawing's
   selection list empty, so it cannot drive a drawing-side import.
@@ -21,9 +21,9 @@ Import: ``IDrawingDoc::InsertModelAnnotations3``'s remarks publish two
 conflicting Option tables (pre-2008-SP3: 1 = selected component, 2 = selected
 feature; corrected enum names: ``swImportModelItemsFromSelectedFeature`` = 1),
 and ``IDrawingDoc::InsertModelDimensions`` still documents the old numbering, so
-the probe runs every plausible combination -- both Options, both methods,
+the probe runs every plausible combination (both Options, both methods,
 ``InsertModelAnnotations4``, feature-only vs view+feature selections, a
-selection mark, and DuplicateDims off -- and reports which one moves ink.
+selection mark, and DuplicateDims off), and reports which one moves ink.
 
 Every import is judged by an ``IView::GetAnnotations`` census of ALL views
 before and after, never by the return value.
@@ -99,7 +99,7 @@ def views(document):
 
 
 def component_name(view):
-    """``IView::RootDrawingComponent2::Name`` -- the middle name qualifier."""
+    """``IView::RootDrawingComponent2::Name``; the middle name qualifier."""
     # RootDrawingComponent2(InChildContext): False = this view's own component.
     root = view.RootDrawingComponent2(False)
     return _early_bound(root, "IDrawingComponent").Name if root else None

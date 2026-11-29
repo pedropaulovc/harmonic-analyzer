@@ -261,8 +261,8 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
 
     ``build_pd_transgear_thumbnut``'s countersink layout on the Right Plane
     (model Y, Z): a centreline on the axis from the grip end to the thread end,
-    and per end a triangle -- the cone line, the end-face line from the mouth to
-    the axis, the axis line back to the apex -- sized by its mouth diameter
+    and per end a triangle (the cone line, the end-face line from the mouth to
+    the axis, the axis line back to the apex) sized by its mouth diameter
     (diametric from the centreline) and its cone depth along the axis, driven
     as mouth/2 / tan(30°). The grip end's axis point is the origin; the thread
     end's stands the arbor's length along the axis. Model points map to the

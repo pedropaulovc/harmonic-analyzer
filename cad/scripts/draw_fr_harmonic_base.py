@@ -169,7 +169,7 @@ CROSS_TAP_VIEW_LABEL = "FRONT VIEW"
 # carries exactly one "SECTION B-B" and it is the one under the view.
 # The custom-scale compartment PREFIXES the scale SolidWorks formats itself
 # (label renders "<this text> 1 : 2"), so spelling the ratio here too printed
-# it twice -- state the rotation and let the native value follow. The text is
+# it twice; state the rotation and let the native value follow. The text is
 # a document preference, so it would label every scaled section; A-A is a
 # direct projection of its vertical cutting line at its sheet's own 1:4, so it
 # is cut with that sheet pinned at 1:4 and its caption carries no scale
@@ -338,8 +338,8 @@ SOCKET_FINISH_SHOULDER = 0.004
 # Sheet 3 owns the underside pocket.
 # Every manufacturing value on the sheets is imported here: the part marks
 # and precises them (harmonic_base_spec.DRAWING_DIMENSIONS / DRAWING_PRECISION)
-# and these tables only say WHICH view shows each one and WHERE its text sits
-# -- the placement-only division drawing-guidelines.md rule 3 (decimal places carry the tolerance) draws. The keeps partition
+# and these tables only say WHICH view shows each one and WHERE its text sits;
+# the placement-only division drawing-guidelines.md rule 3 (decimal places carry the tolerance) draws. The keeps partition
 # SHOWN_PRECISION_BY_NAME exactly, which assert_imported_precision proves at
 # the end of the build.
 GEOMETRY_TOP_KEEP = {
@@ -417,7 +417,7 @@ HOLE_ORIGIN_NOTE_XY = (0.165, 0.1775)
 # model-linked values. The column takes its width from the TAG and LOC
 # columns' slack, so the table keeps its native extent beside the notes lane.
 # Review b2: the other .XXX-located taps name the part whose pattern they
-# match -- the four MHA-FR-05 hold-downs and MHA-DT-20's lock and stop.
+# match; the four MHA-FR-05 hold-downs and MHA-DT-20's lock and stop.
 # The A1-A4 sockets cite numbered note 2, which names both the tube they fit
 # and MHA-FR-02, whose four column sockets their pattern matches.
 HOLE_TABLE_NOTE_COLUMN = "NOTE"
@@ -438,15 +438,15 @@ HOLE_TABLE_MIN_LOCATION_WIDTH = 0.018  # 425.60 / Y LOC print ~14 mm
 _INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
 _INSERT_COLUMN_DEFAULT_WIDTH = 0  # swInsertColumn_DefaultWidth
 _TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
-# Section A-A lays machine +Y across the sheet, so the spotface depth -- a
-# machine-Z value, which the rotation lays UP the sheet -- sits off the rear
+# Section A-A lays machine +Y across the sheet, so the spotface depth (a
+# machine-Z value, which the rotation lays UP the sheet) sits off the rear
 # end it cuts.
 # Both edge breaks land on the view's top-left corner, so their text stacks in
 # the strip between the view (right edge 387.3 mm) and the sheet's right inner
 # border (419.1 mm). The native layout audit measured what that strip costs:
 # the underside break's text parked 67 mm below its own feature ran its
 # dimension line straight through the socket-bore Ra symbol, and both chamfer
-# captions ran off the sheet edge -- 433.6 mm on a 431.8 mm sheet. Both texts
+# captions ran off the sheet edge; 433.6 mm on a 431.8 mm sheet. Both texts
 # now sit beside the corner they dimension, captions inside the border.
 SECTION_KEEP = {
     "TopRimChamfer": (0.400, 0.189),
@@ -1412,7 +1412,7 @@ UNDERSIDE_SECTION_TEXT_MM = {
 # review: the cross rib's level was in no view); the four lug bottoms share
 # LugBottom the same way. The counts ride as prefixes (DIMENSION_AFFIXES).
 
-# Sheet 4: retained lug and rib locations from the table's X0 Y0 -- the
+# Sheet 4: retained lug and rib locations from the table's X0 Y0; the
 # flange's rear-west theoretical corner. One *Bottom view at 1:2 carries
 # ordinary baselines, shortest innermost, without locating transferred seats.
 LUGS_SCALE = (1.0, 2.0)
@@ -1986,10 +1986,10 @@ def build(adapter: Any) -> dict[str, str]:
     side = place_view(adapter, str(SOURCE), "*Front", *SIDE_CENTER, scale=SHEET_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
     # drawing-guidelines.md rule 9 (show internal shape in solid lines): hidden lines only where they inform. Nothing on this sheet is
-    # communicated by a dashed edge -- the envelope, the corner radii, the
+    # communicated by a dashed edge (the envelope, the corner radii, the
     # heights and the stamped ID all read off the outline, and every internal
-    # feature is defined by sheet 2's hole table, its callouts and section A-A
-    # -- so both orthographic views stay hidden-lines-REMOVED and their
+    # feature is defined by sheet 2's hole table, its callouts and section A-A),
+    # so both orthographic views stay hidden-lines-REMOVED and their
     # dimensions sit on clean geometry. The dashed B1-H4 tap haystack the front
     # elevation used to carry was the 2026-09 review's clarity finding: the
     # hole table already states every size and depth it drew.
@@ -2122,7 +2122,7 @@ def build(adapter: Any) -> dict[str, str]:
     # drawing-guidelines.md rule 12 (hole and slot callouts say what to do) again: the hole table plus the spotface depth
     # define every hole on this sheet, and section A-A shows the socket, its
     # depth and the cross tap through it in SOLID lines, so no view here needs
-    # dashed edges -- plan and section are both hidden-lines-removed, as is
+    # dashed edges; plan and section are both hidden-lines-removed, as is
     # sheet 3's front cross-tap elevation. Every pick below therefore runs
     # against the same visible-entity set the sheet exports.
     for view in (hole_top, section):
@@ -2219,7 +2219,7 @@ def build(adapter: Any) -> dict[str, str]:
     add_note(adapter, socket_note(socket_tags), *SOCKET_NOTE_XY)
     # The transferred seats: each group is its own native Hole Wizard
     # feature, so one associative callout per group carries its size and
-    # count -- 4X for the block seats, 2X for the pedestal seats, and the lone
+    # count; 4X for the block seats, 2X for the pedestal seats, and the lone
     # spring-foot seat (U34c moved the pedestals off its #4-40 feature, so it
     # no longer needs a note pointing at a table row). The block and pedestal
     # callouts share the clear band above the plan, the pedestal one left of
@@ -2268,7 +2268,7 @@ def build(adapter: Any) -> dict[str, str]:
     ):
         _omit_base_callout_thread_class(display, label=label)
     # The four sockets locate the frame columns, so their bores carry the seat
-    # grade (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)) -- the deck symbol stops at the deck plane and the hole
+    # grade (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)); the deck symbol stops at the deck plane and the hole
     # table's bore diameters are reference-only match-fit sizes. Section A-A is
     # the one view that draws a controlled bore wall in SOLID lines, so the
     # single sheet symbol lives here and its target names all four tags; the
@@ -2325,8 +2325,8 @@ def build(adapter: Any) -> dict[str, str]:
     # be inferred from A1-A4 symmetry. The note reads from the open field left
     # of the plan view: against the corner itself it ran into the E1/F3 hole
     # tags and the table's own X0/Y0 axis labels (2026-09 review clarity item).
-    # That field is only 60 mm wide -- the hole table ends at x 0.163 and the
-    # X0/Y0 arrows start at x 0.207 -- so the note is reflowed to three short
+    # That field is only 60 mm wide (the hole table ends at x 0.163 and the
+    # X0/Y0 arrows start at x 0.207), so the note is reflowed to three short
     # lines and sits BESIDE the arrows it explains, clear of the table border
     # and of the spotface callout below it.
     add_note(
@@ -2338,7 +2338,7 @@ def build(adapter: Any) -> dict[str, str]:
     _telemetry.info(f"section A-A native cosmetic threads: seeds/instances={section_threads!r}")
 
     # Sheet 3, the underside: the pocket in plan from below, and section B-B
-    # through it for the heights. drawing-guidelines.md rule 9 (show internal shape in solid lines): both views hidden-lines-removed --
+    # through it for the heights. drawing-guidelines.md rule 9 (show internal shape in solid lines): both views hidden-lines-removed;
     # the pocket opens downward, so every rib, boss and fillet the bottom view
     # dimensions is a visible edge, and the section draws its cut solid.
     if not ddoc.ActivateSheet(SHEET_NAMES[2]):

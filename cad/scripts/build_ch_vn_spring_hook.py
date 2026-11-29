@@ -7,14 +7,14 @@ the channel spring's lower eye links onto its eye. The SUPPLIED HEX NUT IS
 OMITTED: nothing torques the anchor, so it stays bare in its tap (#2326), and
 the production part is the bolt body alone.
 
-Two supplier options this production part takes -- the nut above and LENGTH:
+Two supplier options this production part takes; the nut above and LENGTH:
 the vendor's 19.05 mm shank is cut to ``ch_vn_spring_hook_spec.SHANK_LENGTH_MM``
 with the 45 deg deburr restored at the new end (its leg driven to the sheet's
 .03 nominal), so the shank's full thread still spans the plate after the
-calibration back-out -- and the factory thread phase survives.
+calibration back-out, and the factory thread phase survives.
 
 The tracked diagnostic recipe is an exact geometric replay of the supplied
-vendor SLDPRT and stays in the vendor's own frame -- eye centre at the origin,
+vendor SLDPRT and stays in the vendor's own frame; eye centre at the origin,
 eye plane in XY, shank axis along -Y, threads starting at y -9.525.
 ``build_ch_channel_assembly`` positions it; nothing here moves it.
 
@@ -98,7 +98,7 @@ FINISHED_FEATURES = (
 )
 
 # The vendor ships 9489T111 with a captive hex nut; it is discarded (the
-# anchor stays bare in its tap), so no nut geometry belongs in the SLDPRT --
+# anchor stays bare in its tap), so no nut geometry belongs in the SLDPRT,
 # and the trim below would cut through its seat.
 NUT = "omitted"
 

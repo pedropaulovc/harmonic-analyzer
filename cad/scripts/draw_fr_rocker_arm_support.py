@@ -1163,7 +1163,7 @@ def _crop_view_b_to_rail(adapter: Any, view: Any) -> None:
     sketch_manager = _early_bound(draw.SketchManager, "ISketchManager")
     # Direct to the database, past sketch inference: the fence's east corner
     # stands 1 mm of sheet off the rail's end, and r7 printed VIEW B with no
-    # east end line (its west end, drawn first, kept it) -- the signature of
+    # east end line (its west end, drawn first, kept it); the signature of
     # a corner snapped onto the end edge, which the crop then trims away.
     previous_add_to_db = bool(sketch_manager.AddToDB)
     sketch_manager.AddToDB = True
@@ -1600,7 +1600,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     # No position frame on this part (drawing-guidelines.md rule 5 (avoid excessive GD&T)), so the hole
     # coordinates are ordinary .XXX dimensions under the title block's
-    # ±.005, the base's matching pattern named beside the table — NOT basic:
+    # ±.005, the base's matching pattern named beside the table, NOT basic:
     # a basic dimension is toleranced only by the frame it feeds, and
     # without one it has no tolerance at all.
     _drop_hole_table_leading_zeros(adapter)

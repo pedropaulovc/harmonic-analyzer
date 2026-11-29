@@ -64,8 +64,8 @@ QUANTITIES = {
 
 # --- Knife-hanger bolt fit-up ---------------------------------------------------
 # Each MHA-SM-VN-52 is cut at this assembly to the stack measured at its own
-# crossbar hole -- crossbar underside to the top of the MHA-SM-VN-54 washer
-# seated on the faced top -- plus this reach into its knife mount's tap. The
+# crossbar hole (crossbar underside to the top of the MHA-SM-VN-54 washer
+# seated on the faced top) plus this reach into its knife mount's tap. The
 # frame's printed grip band and the washer's catalogue thickness spread are
 # measured out of the reach; only this cut band reaches the tap. Three
 # decimal-inch places, so the sheet prints it as ".351" under the title
@@ -164,7 +164,7 @@ def _boss_face_rise(angle: float) -> float:
 # one gauge is read each way from level, so it carries the larger of the two
 # directional travels: a fitter who sees it both ways has the floor both ways.
 # BOSS_ROCK_TRAVEL is how far the boss face rises when the lever rocks the
-# free-rock floor about the knife edge -- the free-rock acceptance in a
+# free-rock floor about the knife edge; the free-rock acceptance in a
 # distance a fitter reads at the boss. It is a travel, not a model dimension,
 # so it prints in the drawing's setting table (machinist review of farm run
 # 20261117T143446475Z-fdea6028: as a DETAIL A dimension its upper end landed

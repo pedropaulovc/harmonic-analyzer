@@ -1,4 +1,4 @@
-r"""McMaster 91882A221 -- knurled-head thumb screw.
+r"""McMaster 91882A221: knurled-head thumb screw.
 
 One of the two 91882A* sizes built by the shared parametric recipe in
 ``diag_mcmaster_thumb.py`` (see its docstring for the vendor laws).

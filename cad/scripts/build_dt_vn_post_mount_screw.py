@@ -137,7 +137,7 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 def _cut_end_y_mm(adapter) -> float:
     """The solid's lowest point along the screw axis (IBody2.GetExtremePoint,
-    exact -- see _part_checks.bbox_extent_check), in mm."""
+    exact, see _part_checks.bbox_extent_check), in mm."""
     part = _early_bound(adapter.currentModel, "IPartDoc")
     bodies = part.GetBodies2(0, False) or ()  # swSolidBody
     if not bodies:

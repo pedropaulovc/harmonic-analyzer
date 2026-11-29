@@ -8,7 +8,7 @@ hole centred on its length.  It is a northward walk-out backstop behind the
 drum's bond; the gap stack lives in ``dt_pinion_arbor_collar_spec``.
 
 Layout: bore axis Z through the origin, collar z 0..COLLAR_LEN; the pin hole
-runs along local Y at z PIN_HOLE_Z -- the arbor's crossrod axis, so the
+runs along local Y at z PIN_HOLE_Z; the arbor's crossrod axis, so the
 assembly places both parts in one frame.
 
 Run (SolidWorks already open)::

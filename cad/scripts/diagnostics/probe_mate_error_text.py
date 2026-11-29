@@ -1,8 +1,8 @@
-r"""Read SolidWorks' own mate-error PROSE -- the string the tree tooltip shows.
+r"""Read SolidWorks' own mate-error PROSE: the string the tree tooltip shows.
 
 Neither `IModelDocExtension::GetWhatsWrong` nor `IFeature::GetErrorCode2`
 returns a description: both hand back only a numeric `swFeatureError_e`. And the
-code is COARSER than the UI text -- 47's enum blurb is the generic "This mate
+code is COARSER than the UI text: 47's enum blurb is the generic "This mate
 cannot be solved. Consider: deleting this mate / dragging / adding more mates",
 while the live message names the actual cause:
 
@@ -23,12 +23,12 @@ cylinder `CopyWithMates2` alignment repro (`Distance32`, code 47).
 Traps this probe encodes:
 
 * `GetWhatsWrong` / `GetErrorCode2` / `GetErrorMessages` all take `out` params.
-  Call them BARE through the generated wrapper and consume the return tuple --
+  Call them BARE through the generated wrapper and consume the return tuple;
   makepy defaults every `[out]` to `pythoncom.Missing`. The byref
   `VT_BYREF|VT_VARIANT` form is correct ONLY on a raw late-bound dispatch; pass
   byrefs to an early-bound object and they stay unwritten, which silently reads
   as "no errors found".
-* `GetErrorMessages` CLEARS the stack and keeps only the last 20 messages --
+* `GetErrorMessages` CLEARS the stack and keeps only the last 20 messages:
   drain BEFORE the rebuild or you parse stale text.
 * Every mate problem arrives concatenated into ONE string with no separator
   (``...red error icons.Coincident37: This mate is over...Distance32: The
@@ -78,7 +78,7 @@ ALIGN = {0: "ALIGNED", 1: "ANTI_ALIGNED", 2: "CLOSEST"}
 def whats_wrong(doc) -> list[tuple[str, int, bool]]:
     """``[(feature_name, swFeatureError_e, is_warning)]`` for the document.
 
-    Bare call, outs consumed from the return tuple -- the generated wrapper
+    Bare call, outs consumed from the return tuple: the generated wrapper
     defaults each ``[out]`` to ``pythoncom.Missing``. (This used to demand the
     RAW late-bound dispatch and pass byref VARIANTs; that form is correct only
     off the makepy path, and mixing them reads as "no errors".)

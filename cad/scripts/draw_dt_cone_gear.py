@@ -679,8 +679,8 @@ FACE_WIDTH_DROP = 0.017
 # repeat review of 218c85b6: a leader on the end view). Its extension lines
 # leave the front face at the tip radius; the text stands right of the view
 # at mid-height, between the arrows, the dimension line through it. The
-# block -- SEE NOTE 2 over the value and its band, 31 mm wide on the round-2
-# T120 ink -- clears the face by the gap and the iso view by 20 mm or more.
+# block (SEE NOTE 2 over the value and its band, 31 mm wide on the round-2
+# T120 ink) clears the face by the gap and the iso view by 20 mm or more.
 BLANK_DIA_TEXT_HALF_WIDTH = 0.016
 BLANK_DIA_TEXT_GAP = 0.004
 

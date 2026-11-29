@@ -1,4 +1,4 @@
-r"""Magnifying vertical-rod dimensional contract -- the single source of truth
+r"""Magnifying vertical-rod dimensional contract: the single source of truth
 shared by the part build (``build_mg_magnifying_vertical_rod.py``) and its
 manufacturing drawing (``draw_mg_magnifying_vertical_rod.py``).
 

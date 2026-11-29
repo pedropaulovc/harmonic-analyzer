@@ -10,7 +10,7 @@ drawing reads, so a wording edit does not rebuild the assembly.
 Settings: two construction sketches on the Right plane (sketch x is machine
 -z, sketch y machine y), one per bank view, so each 1:1 view shows only the
 chain on its own axis (the other lies 808 mm off it, off the sheet).
-``PIVOT_FEATURE`` is a chain along the pivot axis -- south ear inner face,
+``PIVOT_FEATURE`` is a chain along the pivot axis; south ear inner face,
 north ear inner face, north ear outer face, the shaft's north tip;
 ``FULCRUM_FEATURE`` one leg on the fulcrum axis between the keeper lugs'
 inner faces. The ears' inner-face span and the shaft's tip set proud of the
@@ -20,9 +20,9 @@ shown as a reference, the
 pair being set off the top frame. ``KEEPER_PLAN_FEATURE``, on the Top plane
 (sketch x is machine x, sketch y machine -z), is that setting: the
 MHA-FR-02 features it is set from, in phantom (the frame is not in this
-assembly) -- its west front upper socket (bore, boss and the boss's keeper
+assembly) (its west front upper socket (bore, boss and the boss's keeper
 relief step), the line of the upper socket centres through it, and the west
-rail's inner web face leaving the boss with the web centre line beside it --
+rail's inner web face leaving the boss with the web centre line beside it),
 and the lug centre line, dimensioned to the lug centre (X, within
 KEEPER_FITUP_X_BAND_MM), the front lug inner face (Z, the title block's
 band) and the rear lug inner face as a reference: the rear keeper is set to

@@ -82,7 +82,7 @@ HOLE_DIA = blind_cut_dia_mm(HOLD_DOWN_HOLE_SPEC)
 
 # One hold-down hole per bracket, on x = 0 in the foot's free run (from the
 # ear's outboard face to the foot end), its station given from the ear's
-# INBOARD face -- the face fit-up sets (the north one by DRO, the south one
+# INBOARD face; the face fit-up sets (the north one by DRO, the south one
 # to the ears' span), so the hole lands on the support's transferred seat without the foot
 # length's band (user, 2026-10-10, option ii). Worst case is each term at its
 # OWN band (Codex #936 PRRT_kwDOPHDy386mV3AN). The foot length and the hole
@@ -93,7 +93,7 @@ HOLE_DIA = blind_cut_dia_mm(HOLD_DOWN_HOLE_SPEC)
 # own band went the same way; ``ch_pivot_bracket_sides`` checks the support,
 # and so the foot, for it). The ear thickness rides the title block's .XXX
 # (+/-.005; fit audit census, MHA-CH-08 ear thickness: the +/-.004 it
-# printed held nothing the row does not -- the tap's walls and the pivot
+# printed held nothing the row does not; the tap's walls and the pivot
 # shaft's flat under the tap still clear at the row; the shaft is set off the
 # outboard face, the tap stands off the inboard one). Across the foot its sides stay at .XX (the band
 # rocker_bracket_seat_layout carries this foot at) and the hole's centring on
@@ -176,7 +176,7 @@ SET_SCREW_POINT_DIA = SET_SCREW_MAJOR_DIA - 2.0 * SET_SCREW_PITCH  # 1.575
 # rocker bank's cup-on-flat reach still pass at .XX. That face's mid-plane is
 # itself half the thickness band off, so the tap may stand this far off
 # nominal along the shaft. Delegated ruling 2026-11-07 (Main, Q2-A, then L2
-# to the row), no precedent; owner review #2144 -- pending owner
+# to the row), no precedent; owner review #2144; pending owner
 # confirmation.
 SET_SCREW_STATION_BAND = printed_band_mm(2, unit=UNIT)  # +/-.01
 SET_SCREW_OFF_MID_MAX = SET_SCREW_STATION_BAND + EAR_T_BAND / 2.0

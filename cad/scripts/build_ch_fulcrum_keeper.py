@@ -142,8 +142,8 @@ V_CORNER = (1.0 - math.pi / 4.0) * CORNER_R_MAX**2 * KEEPER_WIDTH
 # dt_arbor_pedestal pattern. Each line starts on the feature it is measured
 # from (drawing-guidelines.md rule 10 (dimension from a real feature)): the
 # set-screw tap's runs on the seat (Top plane: sketch u = model X, v = -model
-# Z) along the lug mid-width from the inner lug face -- the face the fit-up
-# sets -- to the tap axis, so the plan dimensions it from the inner face's
+# Z) along the lug mid-width from the inner lug face (the face the fit-up
+# sets) to the tap axis, so the plan dimensions it from the inner face's
 # edge; the foot screw's two run on the seat from the foot-tip/-Z
 # side corner along the side face to the screw station and down the tip
 # face to the screw axis, so their extension lines leave the plan's outline
@@ -478,8 +478,8 @@ def build(adapter) -> dict[str, str]:
 
     # --- Crown set-screw tap: #1-72 down through the crown top ------------
     # ONE native tapped hole drilled radially into the crown cylinder at its
-    # apex on the lug mid-plane and stopped at the next surface -- the shaft
-    # bore -- so it never runs on through the lug (the dt_arbor_pedestal
+    # apex on the lug mid-plane and stopped at the next surface (the shaft
+    # bore), so it never runs on through the lug (the dt_arbor_pedestal
     # apex-tap idiom). Right Plane (x = 0) and Front Plane (z = 0) pin the
     # 3D placement point onto the apex.
     wizard_hole_on_cylinder(

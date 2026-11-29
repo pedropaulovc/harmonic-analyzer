@@ -1,4 +1,4 @@
-r"""Crank-hub drawing prose -- the feature callouts only its sheet prints.
+r"""Crank-hub drawing prose: the feature callouts only its sheet prints.
 
 Split OUT of ``crank_hub_geometry`` / ``crank_hub_spec`` (codex #361): every
 crank part recipe and the drive train's table (``_dt_drive_train_interference``)
@@ -113,7 +113,7 @@ SEAT_LENGTH_NOTE = (
 # The cross-hole is drilled, then taper-reamed through hub and shaft together
 # at assembly.  Its callout carries SEE NOTE 1 and the numbered note states
 # the matched ream: the mate by name and number, the pin it takes, and the
-# acceptance -- the driven pin's keeper ring MHA-DT-27 still clear of the hub
+# acceptance; the driven pin's keeper ring MHA-DT-27 still clear of the hub
 # (rule 4: a matched fit states its acceptance; dt_crank_pin_ring_spec.
 # PIN_PROUD books that clearance, and the MHA-DT-00 hub step reads the same
 # condition).  No number: no hub dimension carries the pin's position, and a
@@ -150,7 +150,7 @@ HUB_LENGTH_CALLOUT = "SETS CLEARANCE TO\nSPROCKET MHA-PD-09"
 # drive train asserts both from the same names (build_drive_train_assembly).
 # The hub is placed by the fitter (front face flush with the shaft's dome
 # root, the crank face z -183, before the match-ream), so its printed
-# overall length -- not the arm's stock thickness -- places its rear face.
+# overall length (not the arm's stock thickness) places its rear face.
 #   Links:
 #     crank face                    CRANK_FACE_Z                     -183
 #     hub overall, front to rear    HUB_LENGTH + HUB_LENGTH_BAND     25.146 +0.1016/-0.254

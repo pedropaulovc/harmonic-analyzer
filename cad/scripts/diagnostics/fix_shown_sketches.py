@@ -1,7 +1,7 @@
 r"""One-off: blank/hide any SHOWN unabsorbed feature in the listed parts.
 
 Shown (Visible == 2) sketches, helix curves and ref planes render in
-every assembly instance — caught twice in the ch30 renders as floating
+every assembly instance, caught twice in the ch30 renders as floating
 tick rows above the top frame (M6.8 round 1: 20 helix seed circles + 20
 orphan pin-hole circles; round 2: amplitude-bar orphan pin sketch back
 after the mirror rebuild, plus never-hidden Helix/Spiral curves and

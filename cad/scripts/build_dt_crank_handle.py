@@ -1,14 +1,14 @@
 r"""Reproduction script: crank handle (book ch. 11, pp. 12-15).
 
 The pear-shaped wooden handle (stained black) that rotates on the crank-arm
-pivot -- the book calls it "a smooth piece of wood ... well-suited for a firm
+pivot; the book calls it "a smooth piece of wood ... well-suited for a firm
 grip" (p.12).  User ruling 2026-09-29 (the ch11 p.14/p.15 photographs): the
 bright ring at the crank end is a separate brass ferrule MHA-DT-34 and the
 bright disc at the butt a steel cup MHA-DT-35, so this oak body ends in a turned
 tenon (the ferrule's seat) and a counterbore (the cup's seat).
 
 User rulings 2026-09-30 (ch30 eight-views-4 side view, approved CadQuery
-concept v4): five tangent arcs span the wood -- a concave flare from the
+concept v4): five tangent arcs span the wood; a concave flare from the
 ferrule's OD down to a slim waist, an S-curve (concave then convex) up to the
 Ø21 swell, a dome, and an end round cresting on the flat oak end round the
 cup.  Circumferentially smooth after the revolve.
@@ -19,8 +19,8 @@ revolve carries the tenon, its 45-degree root relief into the shoulder (owner
 ruling 2026-10-24, #1900), the reamed bore, the grip and the counterbore, the
 tenon root and the counterbore's floor corner rounded in the profile to their
 single-limit R.012 MAX (owner ruling A on #1661).  The profile is defined by
-what the sheet prints -- stations from the tenon end face, the shoulder,
-waist, swell and crest diameters and the end round -- with the waist and
+what the sheet prints (stations from the tenon end face, the shoulder,
+waist, swell and crest diameters and the end round) with the waist and
 swell centres on their stations; the tangencies fix the other four radii,
 which are driven references.
 
@@ -183,7 +183,7 @@ def _nominal_volume() -> float:
     # The relief turns a right triangle of legs c out of the shoulder at the
     # tenon OD, its centroid c/3 above it: pi c^2 (r + c/3).
     relief = math.pi * TENON_ROOT_RELIEF**2 * (TENON_R + TENON_ROOT_RELIEF / 3.0)
-    # Pappus: each inside corner's fillet adds its spandrel -- the tenon root
+    # Pappus: each inside corner's fillet adds its spandrel; the tenon root
     # in the relief's 45-degree corner, the counterbore's floor corner square.
     diagonal = 1.0 / math.sqrt(2.0)
     corners = 0.0
@@ -287,7 +287,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units.
     for name, value in (

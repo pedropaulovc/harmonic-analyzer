@@ -13,8 +13,8 @@ side of the engagement (tip station, tip chamfer, cut-to-fit) is MHA-PD-08's;
 this module owns only the nut's side of it.
 
 Part frame: axis local +Y through the origin (``Axis1``, Front Plane ∩ Right
-Plane).  The seat face -- the flange's rear face, the one that bears on the
-collar's pilot -- is the Top Plane, y = 0; the rim of the dished front face
+Plane).  The seat face (the flange's rear face, the one that bears on the
+collar's pilot) is the Top Plane, y = 0; the rim of the dished front face
 is the ``RimFace`` plane, y = OVERALL_LENGTH; the dish's flat floor is the
 ``DishFloor`` plane, y = OVERALL_LENGTH - DISH_DEPTH.  The paper-drive
 assembly maps local +Y to machine -Z (the nut's rim faces the machine

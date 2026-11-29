@@ -8,7 +8,7 @@ benchmark/ground_truth/`. Solves, jointly:
   group: the 4 tall views vs the 4 three-quarter views);
 * the top-frame casting outer silhouette extents (TX, TY_top, TZ) as free global
   parameters. NOTE (2026-08-02 rederive): the GT corner clicks land on the
-  corner-BOSS extremes, not the rail faces — the old rail nominal 208/1040.7/123
+  corner-BOSS extremes, not the rail faces; the old rail nominal 208/1040.7/123
   looked too small against the pixels precisely because of that, and the solve
   fed the rederive. The revised 2026-10-10 user ruling reduces all four bosses
   from the photo-read Ø52.2 to Ø45 to clear the outward keeper feet. Current
@@ -18,14 +18,14 @@ benchmark/ground_truth/`. Solves, jointly:
 * the 3D machine positions of the drive-train features (crank sprocket, cone
   big-end, alignment-pinion ends, cylinder-drum ends).
 
-Anchors: the 4 base-slab bottom corners at (±228.6, 0, ±139.7) — base 457.2 ×
-279.4 from the ch6 p.3 callouts (annotated, HIGH) — are the only fixed-scale
+Anchors: the 4 base-slab bottom corners at (±228.6, 0, ±139.7) (base 457.2 ×
+279.4 from the ch6 p.3 callouts (annotated, HIGH)) are the only fixed-scale
 landmarks; everything else floats.
 
 MACHINE WORLD FRAME (the SLDASM frame): +y up from the base bottom, front at
 -z, and +x on the viewer's LEFT when facing the front (so the drive train lives
 at world x < 0; the "dimensions frame" used in dimensions.yaml prose is this
-frame with x negated — see _transforms.py mirror rationale).
+frame with x negated, see _transforms.py mirror rationale).
 
 SolidWorks-free. Run:
 
@@ -116,7 +116,7 @@ FEATURE_INIT = {  # world frame (x<0 = drive side)
     "cyl_front": [-54.0, 126.8, -98.0],
     "cyl_back": [-54.0, 126.8, 78.0],
 }
-TOP_INIT = [208.0, 1040.7, 123.0]  # init only — the solved TX/TY/TZ follow the
+TOP_INIT = [208.0, 1040.7, 123.0]  # init only: the solved TX/TY/TZ follow the
 # GT clicks, i.e. the historical BOSS-extreme convention (photo x ±223.2,
 # Ø52.2 rederive); the current Ø45 / x ±219.5 / z ±134.5 model intentionally
 # departs from that photo read under the outward-keeper user ruling.
@@ -161,9 +161,9 @@ MODEL_NOW = {
     ),  # live crank axis / photo-anchored T12 plane
     "cone_front": (-116.05, 90.518, -60.47),  # T120 big-end centre
     "cone_back": (-80.99, 90.518, 97.44),  # shaft tip (station 190; GT wants
-    # z ~101.8 -- deferred to the portal/back-frame re-layout)
+    # z ~101.8: deferred to the portal/back-frame re-layout)
     "cyl_front": (-54.7, 90.518, -90.0),  # arbor south end (ARBOR_SOUTH_Z)
-    "cyl_back": (-54.7, 90.518, 78.0),  # arbor north end (GT wants ~91.5 --
+    "cyl_back": (-54.7, 90.518, 78.0),  # arbor north end (GT wants ~91.5
     # deferred with the north bearing / helical end gears)
     "pinion_front": (-10.38, 90.518, -144.0),  # tee-handle hub (HANDLE_Z)
     "pinion_back": (-10.38, 90.518, 91.25),  # back stub free end

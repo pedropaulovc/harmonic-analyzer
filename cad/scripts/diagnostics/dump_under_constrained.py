@@ -12,7 +12,7 @@ Run (SolidWorks already open)::
     uv run python cad\scripts\diagnostics\dump_under_constrained.py [name ...]
 
 ``--dir <path>`` points at an alternate ``sldasm`` directory (e.g. another
-checkout's built artefacts -- valid whenever that build's mate graph matches
+checkout's built artefacts; valid whenever that build's mate graph matches
 the code under review).
 """
 

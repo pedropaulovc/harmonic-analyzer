@@ -80,9 +80,9 @@ def build(adapter: Any) -> dict[str, str]:
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     check("create_part", adapter.create_part())
-    # A: exact repro — bore first, inference ON, relation then dim.
+    # A: exact repro; bore first, inference ON, relation then dim.
     _scenario(adapter, "A", with_bore=True, direct_db=False, dim_first=False)
-    # B: no bore — is the origin-occluding point the trigger?
+    # B: no bore; is the origin-occluding point the trigger?
     _scenario(adapter, "B", with_bore=False, direct_db=False, dim_first=False)
     # C: bore, but circles created direct-to-DB (no inference).
     _scenario(adapter, "C", with_bore=True, direct_db=True, dim_first=False)
@@ -91,7 +91,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # E: same as A but with a solid disc behind the sketch plane (the real
     # bore+pins sketch sits on the Front plane against the gear blank's
-    # z=0 face — inference can see model geometry there).
+    # z=0 face; inference can see model geometry there).
     check("create_sketch disc", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     disc = check("add disc", adapter.add_circle(0.0, 0.0, 26.0))
@@ -115,9 +115,9 @@ def build(adapter: Any) -> dict[str, str]:
     set_global(adapter, "Ra", '("ToothCount" + 2) / "DP" / 2', (24 + 2) / 12.7 / 2)
     _scenario(adapter, "F", with_bore=True, direct_db=False, dim_first=False)
 
-    # G: fresh part, disc made the gear-blank way — a Top-plane rectangle
+    # G: fresh part, disc made the gear-blank way (a Top-plane rectangle
     # REVOLVED about an on-axis centerline through the origin (the known
-    # degenerate-topology pattern) — then the repro sequence on Front.
+    # degenerate-topology pattern)) then the repro sequence on Front.
     from solidworks_mcp.adapters.base import RevolveParameters
 
     check("create_part G", adapter.create_part())
@@ -158,7 +158,7 @@ def build(adapter: Any) -> dict[str, str]:
     check("H: exit_sketch", adapter.exit_sketch())
 
     # I: same on-axis-revolve part, geometry created direct-to-DB (no
-    # inference — the pin sits ON the revolve's seam edge along +X).
+    # inference; the pin sits ON the revolve's seam edge along +X).
     _scenario(adapter, "I", with_bore=True, direct_db=True, dim_first=False)
     _telemetry.info("=== summary ===")
     for label, ok, err in RESULTS:

@@ -238,7 +238,7 @@ DETAIL_STYLE = {"D": 2, "E": 2}  # swDetViewLEADER
 FCF_XY = (0.262, 0.1001)
 # Datum C's symbol hangs under the rod-pin frame at the middle of its width
 # (Y14.5 puts a feature of size's datum feature symbol on its frame; a tag on
-# the hole callout attaches to nothing -- _drawing_gdt.add_frame_datum_feature).
+# the hole callout attaches to nothing; _drawing_gdt.add_frame_datum_feature).
 # v43 printed ⌖|Ø0.20|A|B|C as 7.0+16.3+6.2+5.6+6.6 mm cells, one 7.0 mm row:
 # without C the frame is ~35.1 mm wide. The helper holds x to the frame and
 # fails the sheet past 3 mm; 5 mm of stem stand above the 7 mm letter box,
@@ -340,7 +340,7 @@ NOTES_SEAT_SETTLE = 0.00005
 NOTES_MIN_LINE_PITCH = 0.0025
 
 # Tip-face midpoint (model mm): the top-arc endpoint pushed half the tip face
-# outward along the end radius -- on the +Z land edge detail E's 5.59 measures.
+# outward along the end radius; on the +Z land edge detail E's 5.59 measures.
 _TIP_FACE_MID_X = TOP_END_X + (TIP_FACE / 2.0) * (TOP_END_X / R_TOP)
 _TIP_FACE_MID_Y = TOP_END_Y - (TIP_FACE / 2.0) * math.cos(TOP_ARC_LEN / 2.0 / R_TOP)
 _ROD_TIP_Y = TOP_END_Y - TIP_FACE * math.cos(_ALPHA_TOP)
@@ -3749,7 +3749,7 @@ def _require_arc_profile_clearance(
             if record.get("owner_type") == 2 or record.get("visible") in (2, 3):
                 continue
             # Construction marks carry no callout text; every other annotation
-            # must be measurable, rather than quietly dropping a foreign box.
+            # must be measurable instead of silently dropping a foreign box.
             if record.get("type") in (1, 13, 15):
                 continue
             try:
@@ -3952,7 +3952,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # Explicit per-view scale (an auto-scaled view shifts every coordinate pick).
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 2))
-    # View F, the 3:1 removed right end view: the 2.50 x ~29 strap section --
+    # View F, the 3:1 removed right end view: the 2.50 x ~29 strap section;
     # prints the strap thickness, the hub width, datum G on the hub's -Z end
     # face with its BASIC to the strap's centre plane, and the hub-root
     # fillets, gives the through direction, and carries datum B (the broad
@@ -4127,7 +4127,7 @@ def build(adapter: Any) -> dict[str, str]:
         raise
     # Then a position FCF tying the rod-pin hole to A|B: B (broad face, on the
     # end view) orients the hole axes, and the BASIC X/Y above hold its 133.34
-    # from A. Rotation about A is free -- the hole itself is datum C, which
+    # from A. Rotation about A is free: the hole itself is datum C, which
     # clocks the profile frames (Pedro, option 4).
     # Datum B on the strap's broad face in view F, picked ABOVE the hub band
     # (the O10 hub hides the flank over y 3..13 since 2026-09-02) and above the

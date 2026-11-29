@@ -34,14 +34,14 @@ from dt_crank_drive_gear_spec import inch_text
 import dt_vn_crank_seat_drive_pin_spec
 import _sprocket_seat_geometry as seat_geometry
 from dt_crank_hub_geometry import (
-    FIDUCIAL_MODEL_DEPTH,  # noqa: F401 -- re-exported to the drawing contract
-    FIDUCIAL_MODEL_DIA,  # noqa: F401 -- re-exported to the drawing contract
+    FIDUCIAL_MODEL_DEPTH,  # noqa: F401  # re-exported to the drawing contract
+    FIDUCIAL_MODEL_DIA,  # noqa: F401  # re-exported to the drawing contract
     HUB_LENGTH,
     HUB_LENGTH_BAND,
     SERVICE_PIN_STATION,
     SHAFT_DIA,
     SHAFT_DIA_BAND,
-    SHAFT_FIDUCIAL_RADIUS,  # noqa: F401 -- re-exported to the drawing contract
+    SHAFT_FIDUCIAL_RADIUS,  # noqa: F401  # re-exported to the drawing contract
 )
 
 # The dome is a non-functional end form: .08 at the title block's .XX (the

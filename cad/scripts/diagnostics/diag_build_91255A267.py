@@ -1,4 +1,4 @@
-r"""McMaster 91255A267 -- black-oxide alloy steel button head hex drive screw, 10-32 x 5/8.
+r"""McMaster 91255A267: black-oxide alloy steel button head hex drive screw, 10-32 x 5/8.
 
 Used as ch-rocker-strap-tl-vn-hub-screw (MHA-CH-13-TL-VN-51), the screw that
 snugs the strap blank's hub on the sub-plate through the hub washer (owner
@@ -163,6 +163,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

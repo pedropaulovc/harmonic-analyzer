@@ -1,7 +1,7 @@
 """Pure contract shared by the measuring-stick builder's explode and its drawing.
 
 Names the MS_EXPLODED presentation and the ordered native steps that open it:
-the disassembly order, MHA-MS-00's assembly sequence read back to front --
+the disassembly order, MHA-MS-00's assembly sequence read back to front;
 the cover and its screws off the open side, the screws clear of the cover, the
 bar out of the opened window, then the thumbscrew up its axis. Each step is
 (label, families, axis, signed distance mm) along the assembly's global axes.

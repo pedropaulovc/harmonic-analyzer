@@ -44,8 +44,8 @@ from diagnostics.diag_mcmaster_lib import (  # noqa: E402
 
 
 def build_thumb_screw(adapter, s: dict[str, float]):
-    from _com import _early_bound, _read_member  # noqa: E402 -- diagnostic path bootstrap
-    from _sketch import add_line_chain  # noqa: E402 -- diagnostic path bootstrap
+    from _com import _early_bound, _read_member  # noqa: E402  # diagnostic path bootstrap
+    from _sketch import add_line_chain  # noqa: E402  # diagnostic path bootstrap
     from diagnostics.diag_mcmaster_lib import (combine_union, mass_properties,
                                    no_sketch_inference, split_at_plane)
     from solidworks_mcp.adapters.base import (CircularPatternParameters,

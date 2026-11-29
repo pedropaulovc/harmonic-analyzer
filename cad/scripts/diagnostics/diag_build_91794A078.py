@@ -1,4 +1,4 @@
-r"""McMaster 91794A078 -- #2-56 x 5/16 18-8 stainless fillister screw.
+r"""McMaster 91794A078: #2-56 x 5/16 18-8 stainless fillister screw.
 
 Catalog dimensions were read live on 2026-10-16 from the product page.
 Reuses the native fillister family laws; derived slot, dome, thread/runout

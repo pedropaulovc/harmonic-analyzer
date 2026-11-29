@@ -10,8 +10,8 @@ cone set swing as one unit about the platform's pivot axis.
 
 Dimensions estimated from the p.18 top-down and the v4_t00393 still
 (low). The adjuster axis above the block base is ADJUSTER_AXIS_HEIGHT, and
-ADJUSTER_AXIS_HEIGHT + PLATE_T must equal the drive height above the base top
--- asserted module-level in build_dt_drive_train_assembly.
+ADJUSTER_AXIS_HEIGHT + PLATE_T must equal the drive height above the base top,
+asserted module-level in build_dt_drive_train_assembly.
 
 User ruling (2026-09-29, eight-views-4.png lower right): a straight prism
 standing directly on the swing platform, with no flange, heel relief, slot or
@@ -121,8 +121,8 @@ REFERENCE_SKETCHES = (
     "DowelXReference",
 )
 
-# Geometry envelope comes from dt_cone_tip_block_spec — the drawing's single
-# source of the marked dimensions — so a spec correction rebuilds the SLDPRT
+# Geometry envelope comes from dt_cone_tip_block_spec (the drawing's single
+# source of the marked dimensions), so a spec correction rebuilds the SLDPRT
 # from the same values the print annotates (BLOCK_X/BLOCK_Z/BLOCK_HEIGHT,
 # threads, pinch height, slit width).
 # --- adjuster + pinch lock (item 5, v4_t00471 / 7:49) ------------------------
@@ -271,7 +271,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units (an unsuffixed 14 = 14 in).
     set_global(adapter, "BlockX", f"{BLOCK_X}mm")
@@ -497,7 +497,7 @@ def build(adapter) -> dict[str, str]:
         "adjuster axis", drive_a='"AdjusterAxisHeight"', drive_jobs=drive_jobs,
     )
     # Second named axis (Axis2): the pinch-screw cross-bore, along local X at
-    # the slit -- the assembly locates the pinch screw on it.
+    # the slit; the assembly locates the pinch screw on it.
     name_bore_axis(
         adapter, "Top Plane", PINCH_BORE_Y, "Front Plane", PINCH_Z, "pinch axis",
         drive_a='"PinchBoreY"', drive_b='"PinchDepthCenter" - "BlockZ" / 2',
@@ -505,7 +505,7 @@ def build(adapter) -> dict[str, str]:
     )
     # Third axis, NAMED "dowel axis" (the platform's post-mount axes'
     # pattern): the locating dowel's ream, vertical (Front Plane at the tap's
-    # mid-depth, Right Plane at its station) -- the assembly mates
+    # mid-depth, Right Plane at its station); the assembly mates
     # MHA-DT-VN-69 on it.
     name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", FOOT_TAP_OFFSET_X + DOWEL_FROM_TAP,

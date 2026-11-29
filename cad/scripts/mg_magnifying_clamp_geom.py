@@ -1,11 +1,11 @@
-r"""Magnifying-clamp nominal geometry -- the drawing-FREE constant block shared
+r"""Magnifying-clamp nominal geometry: the drawing-FREE constant block shared
 by the part build, its ``_spec`` (drawing contract) and ``build_magnifier_assembly``
 (which imports the block's extent along the lever and the lever-bore height
 to place the clamp on the lever rod).
 
 PURE DATA, no SolidWorks/COM and no drawing imports (the
-``column_clamp_front_geom`` precedent): the assembly depends -- via
-``_buildgraph.module_deps_of`` -- on whatever module it imports a constant from,
+``column_clamp_front_geom`` precedent): the assembly depends (via
+``_buildgraph.module_deps_of``) on whatever module it imports a constant from,
 so the drawing contract must NOT live here.  ``_spec`` re-exports these and adds
 the drawing data.
 
@@ -84,7 +84,7 @@ BLOCK_DEPTH = HEX_AC
 LEVER_BORE_DIA = 6.5278  # .257, letter F drill
 _LEVER_BORE_R_MAX = (LEVER_BORE_DIA + _DRILL_OVERSIZE) / 2.0
 # Ordinary finished-entrance locations include the drill's starting error.
-# Spend angular run-off additionally from the actual entrance to the target.
+# Also spend angular run-off from the actual entrance to the target.
 LOCATION_PLACES = 2
 LOCATION_BAND = printed_band_mm(LOCATION_PLACES, unit=UNIT)
 LOCATION_FROM_FLAT = HEX_AF / 2.0  # .25
@@ -132,8 +132,8 @@ ROD_TAP_FLOOR_WALL_WORST = (
 
 # --- thumb-screw tap: #4-40 from the top face, on the hex axis, into the bore
 # Height alone grows; the bore/bottom seat and installed hook do not move.
-# FULL engagement is the intersection of the actual male and female intervals,
-# not just female wall length. The stock screw's finite flat tip and 0.75P
+# FULL engagement is the intersection of the actual male and female intervals
+# instead of female wall length alone. The stock screw's finite flat tip and 0.75P
 # chamfer consume thread above its contact with the rod.
 TOP_TO_BORE = BLOCK_HEIGHT - LEVER_BORE_Y
 TOP_TO_BORE_MAX = BLOCK_HEIGHT + _HEIGHT_BAND - _BORE_Y_MIN
@@ -164,7 +164,7 @@ THUMB_ENGAGEMENT_WORST = min(_FEMALE_END_MIN, _MALE_END_MIN) - max(_FEMALE_START
 # The stock collar is tilted too: its lowest point, not its centre, must clear.
 THUMB_COLLAR_CLEARANCE_MIN = _MALE_END_MIN - (BLOCK_HEIGHT + _HEIGHT_BAND) - COLLAR_DIA / 2.0 * math.sin(THUMB_CONTACT_ANGLE_MAX)
 # The fixture's precedent: the drill runs on to the bore axis (its point stops
-# in the bore, short of the far wall), the thread ends at the bore -- its
+# in the bore, short of the far wall), the thread ends at the bore; its
 # depth a REF on the sheet.
 THUMB_TAP_DRILL_DEPTH = TOP_TO_BORE
 THUMB_TAP_LENGTH = TOP_TO_BORE - LEVER_BORE_DIA / 2.0

@@ -740,7 +740,7 @@ def context(
         raise ValueError("the two middle rows do not clear the shank's kerf")
     outer_rows = [dy for dy in dys if dy not in shank_rows]
     x_zone = rx + math.sqrt(edge**2 - (min(abs(dy) for dy in outer_rows) - r) ** 2)
-    # Where the middle rows meet the ring when it stands as an island.
+    # Where the middle rows meet the ring while it remains an island.
     shank_x = rx + math.sqrt(ring_re**2 - shank_rows[0] ** 2)
 
     # The fork slot: its floor, the end zone's left side, and the saw.

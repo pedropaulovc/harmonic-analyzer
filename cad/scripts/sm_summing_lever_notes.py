@@ -1,4 +1,4 @@
-r"""Summing-lever drawing prose -- the view labels the part build stamps into
+r"""Summing-lever drawing prose: the view labels the part build stamps into
 the SLDPRT, the mate-naming dimension callouts, the marked-dimension contract
 and the joint proofs that let the print state no shortfall.
 

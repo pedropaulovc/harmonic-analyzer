@@ -19,7 +19,7 @@ split line (ThreadLimitSplit, from the Right-plane sketch
 ThreadLimitReference) rings the shank at the thread limit: the side view
 draws a real edge where the full thread stops. The profile sits on the Right
 plane (sketch u -> model -Z, v -> model Y) rather than the Front, so the
-*Right side view -- the one that sees the X cross hole end-on as a circle --
+*Right side view (the one that sees the X cross hole end-on as a circle)
 imports every marked dimension
 (pn_pen_adjust_screw_spec.DRAWING_DIMENSIONS). The #54 eye is a native Hole
 Wizard drill (EyeHole) radially through the head, placed on EyeStationPlane;
@@ -264,7 +264,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units. Each profile dim below is driven from these via the
     # deferred drive batch.
@@ -337,7 +337,7 @@ def build(adapter) -> dict[str, str]:
     # The plain shank's Ø (the thread blank, printed as a reference): the
     # ThreadDia recipe on the same axis, picked at the plain segment's
     # mid-height, but to the segment's top end (the shoulder corner) rather
-    # than the line -- the point form build_mg_magnifying_lever's RodDia and
+    # than the line; the point form build_mg_magnifying_lever's RodDia and
     # PressZoneDia use. The segment's start is the thread's end, so a
     # line-to-axis diameter would restate ThreadDia (over-defined); to the
     # free end it replaces the segment's vertical relation instead, and

@@ -106,7 +106,7 @@ if CUTTER_RUNOFF_MM <= 0.0:
     raise AssertionError(
         f"a stem reaches the T006 root envelope: {CUTTER_RUNOFF_MM:.4f} mm radial"
     )
-# The actual cutter corners (not only the printed MIN) clear the stems too.
+# The actual cutter corners (beyond the printed MIN) clear the stems too.
 _ACTUAL_ROOT_MIN_MM = min(
     corner.root_radius_min_mm for corner in family.manufacturing_corner_profiles(TEETH)
 )

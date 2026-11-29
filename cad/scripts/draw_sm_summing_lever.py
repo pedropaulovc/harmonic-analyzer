@@ -1818,8 +1818,8 @@ TOP_KEEP = {
     # its own line, so it hangs above the span. Each of these vertical
     # dimensions draws its line at its text's right end (farm r1 2026-10-16:
     # the 19X pitch text 0.275..0.2958 with its line there), so the start-Z
-    # text starts 4 mm right of that line -- at 0.292 its shoulder crossed it
-    # -- and stays left of the body-span line (0.396).  Both texts ride with
+    # text starts 4 mm right of that line (at 0.292 its shoulder crossed it),
+    # and stays left of the body-span line (0.396).  Both texts ride with
     # the hole column (seed centre at sheet y 0.0961 at the 0.8 arm offset).
     "SpringStartZ": (0.300, _top_xy(HOLE_X, -HOLE_Z_LAST)[1] + 0.0099),
     "SpringPitch": (0.275, _top_xy(HOLE_X, -HOLE_Z_LAST)[1] + 0.0054),
@@ -2080,7 +2080,7 @@ def build(adapter: Any) -> dict[str, str]:
     # Counter-anchor tap native callout (thread + depth) in the top plan.  Pick
     # a point on the hole rim (not its centre) so SolidWorks catches the
     # circular edge: its left quadrant, the leader then running up-left to
-    # text between the boss and the Ø19.05's text -- up-left over the mid
+    # text between the boss and the Ø19.05's text; up-left over the mid
     # rib it ran through that rib's two-line callout (farm r1 2026-10-16,
     # leader-through-text), and down-left its text took the room the boss's
     # Z location needs (machinist review r4 B3).
@@ -2187,7 +2187,7 @@ def build(adapter: Any) -> dict[str, str]:
     # Anchor-tap pattern control: datum B on the plate end the seed hole is
     # located from, BASIC row-X / start-Z / pitch coordinates off A|B, datum C
     # (VIEW G) clocking the pattern about A, a native thread callout, and a
-    # 20X position frame -- the inspectable
+    # 20X position frame; the inspectable
     # pattern definition (the notes no longer carry these numbers as prose).
     # The plan prints model +Z DOWN the sheet, so the end at the bottom of the
     # view is the +Z end: the seed hole (HOLE_Z_LAST, HOLE_END_OFFSET_LAST off
@@ -2200,7 +2200,7 @@ def build(adapter: Any) -> dict[str, str]:
     # farm r16).
     # Every datum and dimension here names its entities: a coordinate
     # hit-test on the plate corner resolved to the rib flange 5.08 mm inboard
-    # (datum B on the flange, start Z reading 3.35 for 8.43 -- #1105), and a
+    # (datum B on the flange, start Z reading 3.35 for 8.43; #1105), and a
     # value check alone cannot tell the seed rim from the nineteen others at
     # the same X or any equal-pitch pair. The picks below are the rims'
     # model positions (the hole wizard's seed at HOLE_Z_LAST, the pattern

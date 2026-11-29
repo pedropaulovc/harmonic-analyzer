@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-# U27 (Main, 2026-09-23): a slip fit bonded with LOCTITE 638, not a press --
+# U27 (Main, 2026-09-23): a slip fit bonded with LOCTITE 638, not a press;
 # the stud is cut from stock drill rod (U6 drum-to-arbor precedent).  #290
 # (owner ruling, 2026-10-30): 5/32 O1 drill rod, McMaster-Carr 8893K162, whose
 # page states .1563 +/-.0005 in (read live 2026-10-31), so the model carries

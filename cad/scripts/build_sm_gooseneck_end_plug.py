@@ -189,7 +189,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable globals drive the profile below; the native tap's thread
-    # identity comes from TAP_SPEC.  The ``mm`` suffix is load-bearing -- this
+    # identity comes from TAP_SPEC.  The ``mm`` suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units.
     for name, value in (
@@ -315,7 +315,7 @@ def build(adapter) -> dict[str, str]:
     )
     name_last_feature(adapter, "SpringScrewAxis")
 
-    # Apply the deferred drive equations now -- after the whole model + a
+    # Apply the deferred drive equations now, after the whole model + a
     # rebuild exists, so every target resolves.  Each equation evaluates to
     # the value just built, so the geometry must not move; the re-check below
     # is the proof.

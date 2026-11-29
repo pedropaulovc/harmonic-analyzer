@@ -10,17 +10,17 @@ parked cam, and the lever engages against it.
 
 Re-derived 2026-09-24 (handoff dt-pinion-spring-rederive-20260924): the old
 foot ran 35 WEST under the strap and the lift rod, read off img01's far-left
-screw as west -- that side of img01 is the drum side, east.
+screw as west; that side of img01 is the drum side, east.
 
 Layout (sketch on the Front plane; the assembly seats the part at its machine
 anchor, base top 50.8, with a composed Ry(180), so part-local +x reads machine
-EAST -- direction words below are MACHINE directions; the part is an exact
+EAST; direction words below are MACHINE directions; the part is an exact
 mid-plane z-extrude, so the Ry(180)'s z-flip is immaterial): the strip's
 INSIDE-surface path, drawn from the free tip down = a 2.0 flat, an R_KINK x 25
 deg crest turning back west, the straight blade leaning BLADE_LEAN_DEG west of
 vertical, an R_BEND bend, and the FOOT_LEN foot heading EAST to its free end.
-Traced that way the one-sided thin wall lands right of travel -- west of the
-blade, under the foot -- so the blade's west face is the contact face.  The
+Traced that way the one-sided thin wall lands right of travel (west of the
+blade, under the foot), so the blade's west face is the contact face.  The
 pad-merge volume gate proves the foot side and a west-extreme probe the
 blade side.  Thin mid-plane extrude, WIDTH symmetric about z 0, plus a square
 screw pad (PAD_WIDTH x PAD_LEN) at the foot's free end, its wing stopped short
@@ -135,10 +135,10 @@ MATERIAL = "AISI 304"
 
 # Primitive nominals come from the drawing spec (single source of truth shared
 # with the manufacturing print). Design rationale:
-#   FOOT_LEN -- the pad plus a short straight to the bend: the foot heads EAST,
+#   FOOT_LEN; the pad plus a short straight to the bend: the foot heads EAST,
 #               outboard, away from the strap and the lift rod.  The print
 #               locates the bend from the hole's axis (FOOT_FROM_HOLE).
-#   FLAT_LEN -- short on purpose: the flick turns back east, clear of the strap.
+#   FLAT_LEN; short on purpose: the flick turns back east, clear of the strap.
 
 _SAVED_DRAWING_PROPERTIES = (
     "Number",
@@ -439,11 +439,11 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing --
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing:
     # INCH document, the equation manager reads bare numbers in doc units.
     # StripThickness/StripWidth are the thin-extrude feature parameters
     # (built with the literals); declared so a GUI edit sees the knobs.
-    # Blade-tilt-dependent endpoint dims stay literal (no trig equations --
+    # Blade-tilt-dependent endpoint dims stay literal (no trig equations;
     # the equation manager rejects several dim bindings, probed 2026-07-02).
     set_global(adapter, "HoleFromEnd", f"{HOLE_FROM_END}mm")
     set_global(adapter, "BendFromHole", f"{FOOT_FROM_HOLE}mm")
@@ -501,10 +501,10 @@ def build(adapter) -> dict[str, str]:
     # the pad widens toward -v.  Extruded the strip thickness up from the foot's underside
     # (y 0, the gated side of the one-sided thin wall) so it merges with the
     # foot. The volume gate proves the merge: a pad on the wrong side would add
-    # its whole footprint, not just the wing beside the strip.  PadLen runs
+    # its whole footprint instead of only the wing beside the strip.  PadLen runs
     # along the wing's forward edge, the edge the print can witness (the aft
     # edge runs on into the strip), from a construction stub on that edge at
-    # the hole's axis -- the wing is located from the screw, as the bend is,
+    # the hole's axis; the wing is located from the screw, as the bend is,
     # so the hole's own location band does not narrow the web between them.
     pad = SketchDims()
     check("create_sketch pad", adapter.create_sketch("Top"))
@@ -628,8 +628,8 @@ def build(adapter) -> dict[str, str]:
 
     # O2 (Main, 2026-09-24): the part is the INSTALLED shape; the maker forms
     # the FREE shape.  A hidden construction-only reference sketch carries the
-    # whole free profile -- the blade turned PRESET_DEG further toward the
-    # strap about the bend centre -- and owns the printed free locations; the
+    # whole free profile (the blade turned PRESET_DEG further toward the
+    # strap about the bend centre), and owns the printed free locations; the
     # drawing shows it as the phantom (_drawing_hidden_sketches).
     check("create_sketch free form", adapter.create_sketch("Front"))
     free = _formed_path(adapter, FREE_PATH, prefix="Free", construction=True)

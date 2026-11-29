@@ -1,4 +1,4 @@
-r"""McMaster 91794A559 -- 1/4-28 x 3/4 18-8 stainless fillister screw.
+r"""McMaster 91794A559: 1/4-28 x 3/4 18-8 stainless fillister screw.
 
 Catalog dimensions come from the McMaster product table (head 0.414 x 0.237
 on a 19.05 fully threaded 1/4-28 shank, ``_mcmaster_91794a559``). Reuses the

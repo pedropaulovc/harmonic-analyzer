@@ -210,7 +210,7 @@ def build(adapter) -> dict[str, str]:
     # The shared stock-form helper leaves the blank under adapter default names.
     # Name the blank extrude and its absorbed
     # profile sketch here: the two sizes the turner sets before a cutter
-    # touches the part -- face width and outside diameter -- print as NATIVE
+    # touches the part (face width and outside diameter) print as NATIVE
     # model dimensions (drawing-simplicity-policy.md `How the repository implements the guidelines`), which means they
     # must be named, driven, toleranced and marked like any other. Driving both
     # is also the guard on these default names: a rename that resolved the
@@ -243,7 +243,7 @@ def build(adapter) -> dict[str, str]:
     # half-profile on the Right plane (local x -> model -Z, local y -> model Y)
     # rather than an extruded circle: a turned part prints its diameter beside
     # its length on the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe)), and only a dimension whose sketch
-    # plane is parallel to that view imports there natively -- the boss
+    # plane is parallel to that view imports there natively; the boss
     # diameter as a doubled centerline-to-outline dim, the overall length
     # along the outline.
     boss = SketchDims()
@@ -500,8 +500,8 @@ def build(adapter) -> dict[str, str]:
     # the Right plane (local x -> model -Z), like the boss: the shoulder
     # length prints from the same faced end as the face and overall length,
     # the turned diameter beside it on the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe)). The rectangle
-    # runs on to the part's far end and out past the tip -- above the boss,
-    # so it cuts tooth material alone -- and both of those extents are driven
+    # runs on to the part's far end and out past the tip (above the boss,
+    # so it cuts tooth material alone), and both of those extents are driven
     # definition-only dimensions that follow the knobs.
     band = SketchDims()
     check("create_sketch turned band", adapter.create_sketch("Right"))
@@ -589,7 +589,7 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "turned band", volume - v_band, 0.01 * v_band)
 
     # On-axis bore (centre 0,0) through teeth and boss: define_circle emits
-    # only the diameter dim, so only the "Dia" slot is recorded -- the X/Z
+    # only the diameter dim, so only the "Dia" slot is recorded; the X/Z
     # names are ignored.
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
@@ -670,7 +670,7 @@ def build(adapter) -> dict[str, str]:
     # is turned to it (fit audit 2026-11-23, MHA-DT-10.bore); the tip
     # diameter and the turned band take the title block's .XXX row (fit
     # audit 2026-11-23, MHA-DT-10.outside_dia and .turned_band).  None on the
-    # boss -- nothing runs on it.
+    # boss: nothing runs on it.
     # The face prints at the title block's .XX row, no band of its own
     # (machinist review r1, farm run 20261124T110807008Z; dt_crank_pinion_spec
     # FACE_WIDTH_BAND): the drive train still proves the 64T row engagement at
@@ -700,7 +700,7 @@ def build(adapter) -> dict[str, str]:
 
     # Mark this part's manufacturing dimensions, author the decimal
     # places they print with (drawing-simplicity-policy.md `How the repository implements the guidelines`: the model owns both the band and
-    # its spelling -- the drawing only reads them back), and stamp the
+    # its spelling; the drawing only reads them back), and stamp the
     # title-block + gear-data properties the curated drawing reads.
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

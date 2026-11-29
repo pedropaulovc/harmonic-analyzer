@@ -1,6 +1,6 @@
 r"""Minimal-pair probe of the 16T x 64T crank mesh: place ONLY the two built
 parts at the assembly's exact design transforms in a throwaway assembly, run
-interference detection, and read each patch's LOCATION (temp-body bbox) --
+interference detection, and read each patch's LOCATION (temp-body bbox);
 the discriminator for tip-vs-root / slice-ridge / flank contact. Also saves
 mesh close-up screenshots. (~1 min of seat time vs an 8 min assembly build;
 NB ``sw.connect`` closes all open documents.)
@@ -99,7 +99,7 @@ def build(adapter) -> dict[str, str]:
     mgr.TreatCoincidenceAsInterference = False
     mgr.TreatSubAssembliesAsComponents = True
     mgr.IncludeMultibodyPartInterferences = True
-    # Transparent parts leave the interference volumes visible in red --
+    # Transparent parts leave the interference volumes visible in red;
     # the screenshots below ARE the SW interference picture.
     mgr.MakeInterferingPartsTransparent = True
     mgr.CreateFastenersFolder = False

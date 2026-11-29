@@ -1,7 +1,7 @@
 r"""Probe: SolidWorks Pack-and-Go via comtypes (pywin32 can't retrieve IPackAndGo).
 
 pywin32/win32com mishandles GetPackAndGo's [out,retval] IPackAndGo** param
-(returns null across every invocation style -- pywin32 issues #1303/#622).
+(returns null across every invocation style; pywin32 issues #1303/#622).
 comtypes generates real [out,retval] handling from the typelib, so
 ext.GetPackAndGo() should just return the object. This proves the FULL path
 end-to-end: attach to the running SW, open the assembly, GetPackAndGo, set

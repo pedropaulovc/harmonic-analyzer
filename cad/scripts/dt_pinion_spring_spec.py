@@ -2,7 +2,7 @@ r"""Pure-data dimensional contract shared by the pinion return leaf spring and
 its manufacturing drawing.
 
 PURE DATA, no SolidWorks/COM imports.  The pinion return spring is NOT a coil
-spring: it is a bent 17-7 PH STAINLESS LEAF -- a 0.015 in (0.381) strip formed
+spring: it is a bent 17-7 PH STAINLESS LEAF; a 0.015 in (0.381) strip formed
 as a flat screw-down foot with a square screw pad at its free end, an R3.3 bend
 up to a blade leaning BLADE_LEAN_DEG west of vertical (in toward the strap),
 then an R3.3 crest turning 25 deg back east to a short free flat.  The nominals drive the part's named equation globals AND the
@@ -46,10 +46,10 @@ from dt_pinion_spring_geometry import (
 
 # U27 + Main's r6 ruling (c): the profile is hand-formed.  The five that set
 # the crest's preload on the MHA-DT-14 strap flank
-# (dt_pinion_spring_geometry.FORMED_CONTACT_BANDS) carry a +/-.020 band --
-# looser than a formed leaf could ever be held to +/-.004, tighter than a
-# general row the drive train's preload and stress corner walk would not pass
-# -- and their callouts name the mate (rule 4).  #290: they print at .XXX,
+# (dt_pinion_spring_geometry.FORMED_CONTACT_BANDS) carry a +/-.020 band
+# (looser than a formed leaf could ever be held to +/-.004, tighter than a
+# general row the drive train's preload and stress corner walk would not pass),
+# and their callouts name the mate (rule 4).  #290: they print at .XXX,
 # because their nominals are the formed spring's millimetre design, kept.
 # FlatLen shapes the flick past the contact, so it rides the title-block .XX
 # row, and the kink's angle the angular row (machinist review, PR #1675).

@@ -1,4 +1,4 @@
-r"""McMaster 97175A344 -- 4140 pull-out dowel, 3/8 x 3/4 in, tapped 10-32.
+r"""McMaster 97175A344: 4140 pull-out dowel, 3/8 x 3/4 in, tapped 10-32.
 
 Used as dt-cylinder-gear-tl-vn-cam-stub (MHA-DT-12-TL-VN-50). The catalogue
 facts are ``_mcmaster_97175a344``'s. The model is one revolved section: the
@@ -120,6 +120,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

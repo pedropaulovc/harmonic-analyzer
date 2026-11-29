@@ -122,7 +122,7 @@ VIEW_A_ARROW = (
 # callouts stay within two lines of words. Note 1 is the OD's matched fit
 # (rule 4: both mates by name and number, and the acceptance); note 2 the
 # cut length's fit-up at assembly (rule 19): the end the MHA-FR-00 cut-to-mark
-# step trims -- the top -- and the cap condition it is marked to, as the
+# step trims (the top), and the cap condition it is marked to, as the
 # acceptance (run 20261107T121814924Z, 3/3: 'TO FIT ... STACK' named no
 # setting; the chamfer is the front view's callout, not a note step). No step
 # number: #2275 renumbers MHA-FR-00 into single-action steps.

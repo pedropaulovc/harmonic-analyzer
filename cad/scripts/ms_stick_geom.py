@@ -1,4 +1,4 @@
-"""Measuring-stick engraved-scale geometry -- SolidWorks-free, drawing-free.
+"""Measuring-stick engraved-scale geometry: SolidWorks-free, drawing-free.
 
 The scale is OWNED by ``cad/config/machine/amplitude.yaml``
 (``amplitude.stick_division_spacing_mm`` / ``stick_division_count`` /

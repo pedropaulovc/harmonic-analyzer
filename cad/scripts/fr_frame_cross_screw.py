@@ -1,7 +1,7 @@
 """Frame cross-screw joint: near-wall clearance and far-wall engagement.
 
 Owner ruling 2026-11-05: every MHA-FR-VN-53 (McMaster 90280A837) cross-screw
-path -- four in MHA-FR-01, four in MHA-FR-02 -- clears the near casting wall
+path (four in MHA-FR-01, four in MHA-FR-02) clears the near casting wall
 with a #10 close clearance (#5 drill, .206) and is threaded in the far casting
 wall only, so a standard-shank 10-32 tap reaches the far wall through the
 clearance and no long-reach reduced-shank tap is needed. Each casting owns its
@@ -55,8 +55,8 @@ if not (
 # qualified supplier bound: as there, the installed joint is accepted by
 # inspection. MHA-FR-00 check 2 (CROSS_SCREW_ENGAGEMENT_CHECK) asks for
 # full-form far-wall engagement of at least 1.5 screw diameters with the head
-# fully seated -- a ratio of the purchased screw, so no dimension lives in the
-# note -- and so catches a short-tipped screw.
+# fully seated (a ratio of the purchased screw, so no dimension lives in the
+# note), and so catches a short-tipped screw.
 CROSS_SCREW_LENGTH_SHORT_ALLOWANCE_MM = 0.06 * IN
 CROSS_SCREW_TIP_LOSS_MM = 0.7 * CROSS_SCREW_PITCH
 CROSS_SCREW_ENGAGEMENT_DIAMETERS = 1.5

@@ -1,4 +1,4 @@
-r"""Column-clamp-back dimensional contract -- the single source of truth shared
+r"""Column-clamp-back dimensional contract: the single source of truth shared
 by the part build (``build_sh_column_clamp_back.py``) and its manufacturing
 drawing (``draw_sh_column_clamp_back.py``).
 

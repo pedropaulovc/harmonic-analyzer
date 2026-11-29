@@ -732,7 +732,7 @@ def build(adapter: Any) -> dict[str, str]:
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
     # drawing-guidelines.md rule 9 (internal shape in solid lines): the blind
     # bore, its floor and the end wall print in section A-A and its detail,
-    # where the pin hole shows true on the far bore wall -- no feature needs a
+    # where the pin hole shows true on the far bore wall; no feature needs a
     # hidden line.
     for view in (front, top, iso):
         set_hidden_lines_removed(adapter, view)

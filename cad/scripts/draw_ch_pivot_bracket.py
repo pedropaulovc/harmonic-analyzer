@@ -181,8 +181,8 @@ CORNER_MODEL_MM = (0.0, FOOT_H, EAR_T / 2.0)
 CORNER_TEXT_OFFSET = (0.030, 0.030)
 _CORNER_FRAME_TOL_M = 2.5e-4
 
-# The elevation carries every height off the seat -- the one face a machinist
-# clamps to -- in nested left lanes (rule 10, #1371 r1 review): the foot, the
+# The elevation carries every height off the seat (the one face a machinist
+# clamps to) in nested left lanes (rule 10, #1371 r1 review): the foot, the
 # bore axis, the overall height to the arch apex (both the apex tap's thread
 # is counted against); the bore's lateral location off the west side face
 # below the seat, and the arch radius up and right of the arch.

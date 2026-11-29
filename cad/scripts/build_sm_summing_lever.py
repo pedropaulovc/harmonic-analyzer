@@ -1,7 +1,7 @@
 r"""Reproduction script: summing lever (book ch. 18, pp. 42-43).
 
 The cast-iron lever that sums the pull of the 20 channel springs and balances
-them against the master (counter) spring -- a FIRST-CLASS LEVER hung in
+them against the master (counter) spring; a FIRST-CLASS LEVER hung in
 suspension on a knife edge.
 
 PROVENANCE: the 2026-06-16 reconstruction superseded the M6.4 "knife-edge
@@ -9,7 +9,7 @@ tube + Ø14 bore" model. Historical .cs/KCL geometry records that reconstruction
 not the current design authority: the shared spec and owner decisions govern.
 Two corrections established the solid pivot and knife-edge trunnions:
 
-* The real lever has **NO bore** -- the M6.4 bored tube was wrong. The .cs
+* The real lever has **NO bore**: the M6.4 bored tube was wrong. The .cs
   solid pivot cylinder is correct.
 * The .cs was **missing the two hexagonal protrusions at the pivot** that form
   the **knife edge** the lever hangs/rocks on. They are added here (``_hex_knife_
@@ -19,25 +19,25 @@ Two corrections established the solid pivot and knife-edge trunnions:
 
 Seven principal features:
 
-1. Coefficients plate  -- uniform 7 mm positive-X slab centred at local Y0,
+1. Coefficients plate: uniform 7 mm positive-X slab centred at local Y0,
    with faces Y±3.50, matching the centred 7 mm negative-X counter web
    (owner decision #2129). The knife-edge trunnions remain unchanged. The
    body runs from local Z -82.55 to +76.20: the -Z end is extended .25 in
    (owner ruling 4, #1038); the origin, boss and middle rib stay.
-2. Pivot cylinder      -- Front-plane solid circle at the origin, extruded
+2. Pivot cylinder: Front-plane solid circle at the origin, extruded
    between the body ends along the long edge (the pivot/rock axis = local Z).
-3. Hex knife edges     -- ONE vertex-up hexagonal prism through the pivot,
+3. Hex knife edges; ONE vertex-up hexagonal prism through the pivot,
    extruded out past both body ends: the two trunnion stubs it
    leaves PROTRUDE beyond the body (one per side), so each knife edge rests
    on a bearing support on the top plate (ch30-p003), and the stubs share
    every side face's plane by construction (code review C09).
-4. Edge ribs (x2)      -- common tangent R15.24 wrap/flank/R.040 profile at the
+4. Edge ribs (x2): common tangent R15.24 wrap/flank/R.040 profile at the
    plate ends, each 5.08 mm thick; the middle rib shares that thickness.
-5. Summation plate     -- Top-plane leaf on the -X (counter-spring) arm: vertical
+5. Summation plate; Top-plane leaf on the -X (counter-spring) arm: vertical
    base edge, two curved sides, short tip edge.
-6. Summation anchor    -- Top-plane concentric ring (outer + bore) at the -X tip,
+6. Summation anchor: Top-plane concentric ring (outer + bore) at the -X tip,
    the eye the counter-spring hangs from.
-7. Middle rib          -- Front-plane elongated diamond spanning the lever, two
+7. Middle rib: Front-plane elongated diamond spanning the lever, two
    tangent lines per side meeting two coradial arcs that wrap the cylinder.
 
 Part-local frame: origin = the knife-edge line, placed IDENTITY at machine
@@ -203,7 +203,7 @@ SUM_H = 3.0 * IN  # summation plate height (tip reach)             76.20
 SUM_CURV = 0.3 * IN  # summation plate side curvature                7.62
 ANCHOR_R = 0.375 * IN  # summation anchor outer radius               9.525
 # ANCHOR_H (19.05, the boss height and the counter anchor's engagement) is the
-# pure spec's -- build_sm_vn_boss_hook trims the purchased shank to it.
+# pure spec's; build_sm_vn_boss_hook trims the purchased shank to it.
 
 # --- hex knife-edge protrusions (NEW; LOW confidence -- tune vs ch30) -------
 # TWO trunnion stubs, one PROTRUDING BEYOND each body end (not flush inside):
@@ -218,7 +218,7 @@ ANCHOR_R = 0.375 * IN  # summation anchor outer radius               9.525
 # the solid pivot cylinder (circumradius HEX_H/2 < CYL_R), so between the body
 # ends the prism merges into it and the solid is the two stubs' alone.
 HEX_W = 8.080  # across-flats width (X); = sm_summing_lever_spec.HEX_W
-HEX_H = 10.268  # vertex-to-vertex height (Y) -- vertex-up
+HEX_H = 10.268  # vertex-to-vertex height (Y): vertex-up
 HEX_DEPTH = 21.717  # axial length each stub protrudes past the body end
 if not HEX_H / 2.0 < CYL_R:
     raise AssertionError("the knife prism must lie inside the pivot cylinder")
@@ -466,8 +466,8 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     The HOLE_COUNT spring holes are ONE seed cut at station j=HOLE_COUNT-1
     plus a native FeatureLinearPattern5 marching at CHANNEL_PITCH down -Z.
     (An early pattern attempt marched along an AUTO-selected plate edge whose
-    natural sense silently reversed the field off the -Z plate edge -- only
-    j=0 stayed cut -- and was replaced by cutting all 20 stations outright in
+    natural sense silently reversed the field off the -Z plate edge, only
+    j=0 stayed cut, and was replaced by cutting all 20 stations outright in
     one sketch. The pattern is back with the sense guarded, not
     inference-trusted: a deliberate direction-edge pick whose -Z natural sense
     is MEASURED, the seed at the +Z end of the span so a reversal marches off
@@ -528,7 +528,7 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     # view nor the edge's own sense decides it; the seed sits at the +Z END of
     # the station span so the -Z march covers the field and a reversal runs
     # off the plate, and the analytic volume gate below resolves a single
-    # missing hole -- a flip cannot pass silently.
+    # missing hole; a flip cannot pass silently.
     # Native number-drill seed for the patterned spring-hook seats.
     seed_dia = blind_cut_dia_mm(HOLE_SPEC)
     seed_result = wizard_holes(
@@ -578,7 +578,7 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 def _pivot_cylinder(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     """Feature 2: Front-plane solid circle at origin, extruded between the body
-    ends along the long edge -- the pivot/rock axis (local Z). NO bore."""
+    ends along the long edge; the pivot/rock axis (local Z). NO bore."""
 
     # Origin circle: only the diameter is a dim (the centre is a coincident
     # relation), so define_circle records just that one slot.
@@ -1133,7 +1133,7 @@ def _edge_rib(
 
 
 def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 5: Top-plane leaf on the -X arm -- vertical base edge (x=0)
+    """Feature 5: Top-plane leaf on the -X arm; vertical base edge (x=0)
     between the body ends, two curved sides of one radius, short tip edge at
     the anchor (x=TIP_X).  The Top-plane sketch maps world Z to -sketchY."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
@@ -1197,8 +1197,8 @@ def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     )
     sd.record("SumTipHeight", '2 * "AnchorR"')
     # The base/tip lines pin all four corners.  The top side is controlled by
-    # its own radius -- the size the pattern maker lays out and the drawing
-    # prints (2X R) -- with its endpoints already fixed; the mirrored lower
+    # its own radius (the size the pattern maker lays out and the drawing
+    # prints (2X R)) with its endpoints already fixed; the mirrored lower
     # side keeps its circumcentre anchor (two dims, no clean global knob,
     # left auto-named).  Both values are the as-sketched geometry, so the
     # profile does not move.
@@ -1228,7 +1228,7 @@ def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 
 def _summation_anchor(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 6: Top-plane disc (ANCHOR_R) at the -X tip, extruded ANCHOR_H --
+    """Feature 6: Top-plane disc (ANCHOR_R) at the -X tip, extruded ANCHOR_H;
     the SOLID boss the counter-spring anchor is tapped into. The seat itself is
     a native tap (``_counter_anchor_tap``), authored after the ribs, so nothing
     is sketched here but the outside of the boss."""
@@ -1838,7 +1838,7 @@ def _rib_radius_max_limits(adapter) -> None:
 
 
 def _counter_anchor_tap(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 8: the native through tap down the summation-anchor boss -- the
+    """Feature 8: the native through tap down the summation-anchor boss; the
     seat the purchased sm-vn-counter-spring anchor (McMaster 9490T1, ``sm-vn-boss-hook``)
     threads straight into. NO NUT: this tap is the nut, so its size is the
     anchor's own thread (``COUNTER_HOLE_SPEC``) and the anchor's trimmed shank
@@ -1846,7 +1846,7 @@ def _counter_anchor_tap(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
     Authored LAST, after every rib: the middle rib's -X vertex lands on this
     station, and a rib extruded after the cut would refill it (the same trap
-    the +X hole column hit -- see RIB_REACH). Ordering it here also
+    the +X hole column hit, see RIB_REACH). Ordering it here also
     makes the gate below exact: inside the boss footprint the plate and rib
     material sits WITHIN the boss's own +-ANCHOR_H/2 Y span, so the cut removes
     boss height and nothing else.
@@ -2666,7 +2666,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs: named globals in the equation manager that drive every
-    # sketch dim below (a GUI fine-tune edits THESE -- Tools > Equations -- never
+    # sketch dim below (a GUI fine-tune edits THESE, Tools > Equations, never
     # an auto "D3@Sketch5"). Every length carries an explicit ``mm`` unit: this is
     # an INCH document and the equation manager evaluates BARE numbers in document
     # units, so an unsuffixed "152.4" would read as 152.4 inches and blow the part
@@ -2687,10 +2687,10 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "AnchorR", f"{ANCHOR_R}mm")
     set_global(adapter, "AnchorH", f"{ANCHOR_H}mm")
     # (The old HoleDia/AnchorBoreR knobs are gone: both anchor seats are native
-    # Hole Wizard taps -- a #6-32 seed + linear pattern on the plate and one
-    # #10-24 through the boss -- sized by the tap standard from the purchased
+    # Hole Wizard taps, a #6-32 seed + linear pattern on the plate and one
+    # #10-24 through the boss, sized by the tap standard from the purchased
     # anchors' own threads, so a diameter knob would be a second, lying source.
-    # HoleX stays -- it places the seed -- and the three station globals
+    # HoleX stays, it places the seed, and the three station globals
     # drive the seed while ChannelPitch also drives the pattern spacing.)
     set_global(adapter, "HoleX", f"{HOLE_X}mm")
     set_global(adapter, "ChannelZ0", f"{CHANNEL_Z0}mm")
@@ -2744,7 +2744,7 @@ def build(adapter) -> dict[str, str]:
     _cylinder_reference(adapter, drive_jobs)
     _knife_stub_reference(adapter, drive_jobs)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
     # built, so the geometry must not move; the neutrality re-check is the proof.
     # Component increments have analytic gates; the complete organic solid
@@ -2766,10 +2766,10 @@ def build(adapter) -> dict[str, str]:
     for stem in ("EdgeRibFront", "EdgeRibBack", "MiddleRib"):
         _assert_native_rib_profile(adapter, stem, equation_bound=True)
 
-    # pivot axis (Axis1) = cylinder centreline along Z -- the static mate
+    # pivot axis (Axis1) = cylinder centreline along Z (the static mate
     # reference to the knife-mount (keeps the lever at the knife line with no
     # drop until the ridge bearing supports exist).
-    # anchor axis (Axis2) = Z line at the summation anchor -- counter-spring rock
+    # anchor axis (Axis2) = Z line at the summation anchor) counter-spring rock
     # reference (the anchor's tapped seat itself is vertical, along Y).
     # knife axis (Axis3) = the hex top-vertex ridge (local y +HEX_H/2) = the true
     # rock/suspension line the lever hangs from; the pivot revolute moves here

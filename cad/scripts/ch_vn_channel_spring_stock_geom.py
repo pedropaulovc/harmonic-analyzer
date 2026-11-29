@@ -1,4 +1,4 @@
-r"""Stock channel spring -- McMaster 9432K31 native geometry (pure math).
+r"""Stock channel spring: McMaster 9432K31 native geometry (pure math).
 
 Music-wire steel extension spring, machine hook ends, 1/4" OD x 0.026" wire,
 55.5 coils, 1.948" free length. Geometry comes from the supplier model
@@ -24,7 +24,7 @@ equation::
 so only the *coil* stretches: the helix height is ``L - 2*ID`` and the pitch is
 that height over a fixed 55.5 revolutions.  Wire diameter, coil diameter, hook
 radius and hook arc angle are rigid, and the whole hook assembly translates by
-+-(L - free)/2 as the spring extends -- which is why ``end_centers_mm`` is
++-(L - free)/2 as the spring extends, which is why ``end_centers_mm`` is
 exact for any catalog length and not an approximation.  Only the short
 coil<->hook transition spline is elastic, and only at its coil end: its
 tangent there follows the stretched pitch so the swept wire stays tangent
@@ -87,7 +87,7 @@ def helix_pitch_mm(length_mm: float | None = None) -> float:
 
 
 def coil_ends_mm(length_mm: float | None = None) -> tuple[float, float]:
-    """Axial x of the coil (helix) start and end -- free: -+19.7104."""
+    """Axial x of the coil (helix) start and end; free: -+19.7104."""
     half = helix_height_mm(length_mm) / 2.0
     return (-half, half)
 

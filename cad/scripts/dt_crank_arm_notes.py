@@ -1,4 +1,4 @@
-r"""Crank-arm drawing prose -- the hub-seat, seam and pivot callouts on its sheet.
+r"""Crank-arm drawing prose: the hub-seat, seam and pivot callouts on its sheet.
 
 Imported ONLY by ``draw_crank_arm`` and its offline test (codex #361; see
 ``crank_hub_notes``), so a wording edit re-keys the drawing, never the part.

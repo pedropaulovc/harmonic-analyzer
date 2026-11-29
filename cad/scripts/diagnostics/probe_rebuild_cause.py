@@ -2,7 +2,7 @@
 
 Opens fresh, dumps config count, equations, and each top-level feature's
 name/type, and re-checks NeedsRebuild2 after EditRebuild3 (not Force) + a plain
-in-place save + reopen — to see whether a normal rebuild+save persists clean.
+in-place save + reopen; to see whether a normal rebuild+save persists clean.
 
     uv run python cad/scripts/diagnostics/probe_rebuild_cause.py <abs.SLDASM|stem>
 """

@@ -153,7 +153,7 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units. The complete axial disc's finite tooth geometry is
     # authored by StockFormProfile through the shared native stock helper.
@@ -173,7 +173,7 @@ def build(adapter) -> dict[str, str]:
     expected = disc.volume
 
     # Shaft bore (on-axis circle at the origin: only the diameter is a dim, so
-    # define_circle records just that -- the centre X/Z slots are ignored).
+    # define_circle records just that; the centre X/Z slots are ignored).
     bore = SketchDims()
     check("create_sketch bore", adapter.create_sketch("Front"))
     define_circle(
@@ -243,7 +243,7 @@ def build(adapter) -> dict[str, str]:
 
     # Construction axis (Top x Right = the Z gear axis through the origin): the
     # paper-drive assembly gear-mates the disc to the third gear and revolute-
-    # mates it on the stud. A reference feature -- no volume, geometry unchanged.
+    # mates it on the stud. A reference feature: no volume, geometry unchanged.
     gear_axis = check(
         "create_axis Z (Top x Right)",
         adapter.create_axis(

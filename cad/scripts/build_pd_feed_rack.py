@@ -161,7 +161,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Tooth pitch and flank geometry remain literal-numeric, from the shared
-    # pure-data spec. mm suffix is load-bearing -- this is an INCH document and
+    # pure-data spec. mm suffix is load-bearing; this is an INCH document and
     # the equation manager reads BARE numbers in document units (an unsuffixed
     # 269.64 is inches, blowing the part up 25.4x).
     set_global(adapter, "BarLength", f"{BAR_LENGTH}mm")
@@ -171,7 +171,7 @@ def build(adapter) -> dict[str, str]:
     drive_jobs: list[tuple[str, str]] = []
 
     # Catalog-sized square strip: origin-cornered rectangle, the flat top on
-    # Y=0 (the ORDINARY sketch -- fully driven).
+    # Y=0 (the ORDINARY sketch; fully driven).
     bar = SketchDims()
     check("create_sketch bar", adapter.create_sketch("Front"))
     bar_rect = [
@@ -205,7 +205,7 @@ def build(adapter) -> dict[str, str]:
     volume = volume_check(adapter, "rack stock", v_bar, 0.005 * v_bar)
 
     # Seed tooth gap at the left end (AddToDB: corners sit near the top edge,
-    # where inferencing would snap them onto model vertices -- see the
+    # where inferencing would snap them onto model vertices, see the
     # cylinder-gear notch finding).
     check("create_sketch gap", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -284,7 +284,7 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
 
     # Named pitch-line axis (local X at y = pitch line, mid-thickness) so the
-    # assembly's rack-pinion mate references the RACK's own engagement line --
+    # assembly's rack-pinion mate references the RACK's own engagement line,
     # not the platen it happens to be locked to (2026-07-07 field report).
     name_bore_axis(
         adapter, "Front Plane", RACK_THICKNESS / 2.0,

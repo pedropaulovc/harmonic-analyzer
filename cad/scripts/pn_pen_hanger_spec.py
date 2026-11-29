@@ -6,7 +6,7 @@ geometry and applies the bands and places below to its model dimensions;
 per-view keep maps; ``build_pn_pen_assembly`` places the part at
 ``HANGER_POS`` and checks the rod's travel against ``GUIDE_SPAN_Y``.
 
-Frame: origin at the strap's top-right BACK corner -- on the wheel bar's front
+Frame: origin at the strap's top-right BACK corner; on the wheel bar's front
 face, level with the bar top, on the rod line's x.  The part is authored
 MACHINE-handed and placed IDENTITY, so local axes are machine axes: the strap
 occupies y -170..0, z -3..0; the rod axis is local (0, ., ``ROD_AXIS_Z``).
@@ -283,7 +283,7 @@ if NUT_ACROSS_FLATS / 2.0 >= SCREW_HOLE_EDGE_DISTANCE:
 # outline (the slot depth and the reach both from the plate's free end), the
 # plate's overhang past the strap's edge (its bond station across the
 # strap), the slot-corner radius and the strap stock thickness (the lower
-# plate is identical and flush with the strap bottom end -- notes). ---
+# plate is identical and flush with the strap bottom end; notes). ---
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "StrapProfile": {"StrapTopRun", "StrapTaperDx", "StrapRise", "StrapBotWidth"},
     "Strap": {"StrapThick"},

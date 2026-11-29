@@ -295,7 +295,7 @@ expect(
     IDENTITY,
     "mg-magnifying-wheel",
 )
-# lever-wire: ACCEPTED delta vs golden -- the old mirror realized this pose
+# lever-wire: ACCEPTED delta vs golden; the old mirror realized this pose
 # through the part's bbox-z-centre plane (2c artifact, 0.015 mm / 4e-5 rows);
 # the new values are the exact authored intent. Documented; will show once in
 # the post-rebuild pose diff.
@@ -1162,7 +1162,7 @@ expect(
 # oriented along the forward chord (inner = even stations, outer = odd).
 # The pattern's own fill drifts up to ~0.51 mm along-path from this ideal
 # chord model (the build itself gates links at <= 2.0 mm off the centreline),
-# so the tolerance here is coarse -- it still catches any chirality error,
+# so the tolerance here is coarse; it still catches any chirality error,
 # which would be a ~250 mm x flip.
 from _chain import LINK_PITCH, loop_point_tangent
 

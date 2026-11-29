@@ -1,11 +1,11 @@
-r"""McMaster 90114A511 -- brass fillister head slotted screw, #4-40 x 1/4".
+r"""McMaster 90114A511: brass fillister head slotted screw, #4-40 x 1/4".
 
 Same idiom family as 90280A* with its own laws (all from the vendor
 equations + solved sketches): FULL spherical dome (apex ON the axis,
 cap through apex + head rim), head band = HH*0.75, slot 0.9906 x 1.2192
 from the apex, junction fillet HH*0.05 BEFORE the slot, tip chamfer
 45 deg x 0.75P, helix seeded at the TIP ascending L+P (11 revs,
-overrunning the JUNCTION by P -- harmless: the sweep is scoped to the
+overrunning the JUNCTION by P; harmless: the sweep is scoped to the
 shank body), SYMMETRIC cutter at tip+7P/16 in air (root flat P/8 at
 root_r, top 15P/16 at major+H/16), 45-deg runout cone at the junction.
 Frame: head UP, junction y=0 (vendor origin is the junction too).
@@ -14,7 +14,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_90114A511.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def build_90114A511(adapter, truth=None):
     volume_check(adapter, "revolved body", v, 0.005 * v)
 
     # Vendor Fillet1 (before the slot) rounds TWO edges: the head-OD
-    # bottom rim (underside plane <-> band cylinder -- their 3.0508 torus
+    # bottom rim (underside plane <-> band cylinder; their 3.0508 torus
     # spans z 0..0.14 at r~2.32, and their underside annulus reads
     # pi*(2.188^2 - 1.4224^2), outer radius trimmed by the fillet while
     # the shank corner stays SHARP) AND the dome-to-band rim (the
@@ -175,7 +175,7 @@ def build_90114A511(adapter, truth=None):
                      "ThreadGroove")
 
     # 45-deg runout cone at the junction (their Boss-Extrude1, draft 45,
-    # single direction, no offset -- a plain revolved frustum, merging
+    # single direction, no offset; a plain revolved frustum, merging
     # the split bodies back).
     taper_h = major_r - root_r  # 45 deg
     check("create_sketch runout", adapter.create_sketch("Front"))

@@ -1,4 +1,4 @@
-r"""McMaster 90280A108 -- steel narrow fillister head slotted screw.
+r"""McMaster 90280A108: steel narrow fillister head slotted screw.
 
 One of the supported 90280A* sizes built by the shared parametric recipe in
 ``diag_mcmaster_fillister.py`` (see its docstring for the vendor laws).

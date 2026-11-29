@@ -31,7 +31,7 @@ __all__ = [
 # ``StrapProfile``, carries the outline and the hub hole, and every printed
 # location runs from the hub hole's centre (rule 10: from a real feature):
 # the top edge's height over it and the bottom edge's depth under it, each
-# +/- the arc-system zone's half -- the finished part's bands -- both on the
+# +/- the arc-system zone's half (the finished part's bands) both on the
 # hole's vertical centreline, the symmetry axis both arcs' centres lie on;
 # both tip lands' and both taper feet's offsets, each arc's radius, the
 # tip land and its angle from the hole's vertical centreline (the lands are

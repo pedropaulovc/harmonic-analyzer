@@ -531,7 +531,7 @@ JOURNAL_TEXT_OFFSETS = {
 # Ø21.9 is the crank boss OD, given across the boss where the plan sees it
 # side-on, and Ø42.8 the head's, given across the head where View C sees it
 # side-on (rule 11: turned diameters on the side view, not the end view; r8
-# machinist review) -- and the plan's station locates the boss's north face
+# machinist review), and the plan's station locates the boss's north face
 # from the post axis; that face stands on the head's tangent plane, so no
 # depth is taken against the curved head.  Main's rim-8339 ruling labelled
 # that station in words; the novice rubric's rule 7 prints a location bare
@@ -1463,7 +1463,7 @@ def _set_dimension_prefixes(adapter: Any, annotations: list[Any]) -> None:
 # The mounting holes' process, written into the native through row after the
 # size and ahead of THRU: "2X Ø.295 DRILL THRU ALL" (rule 12: "2X Ø7.14 THRU
 # ALL" left drill against ream unsaid, r5 machinist review; rule 26: size,
-# then process, then depth -- R5 fix attempt 3 read DRILL on its own row
+# then process, then depth; R5 fix attempt 3 read DRILL on its own row
 # above the size as process first).
 MOUNT_HOLE_PROCESS = "DRILL"
 _HOLE_THRU_TOKEN = "<hw-thru>"
@@ -1999,7 +1999,7 @@ def build(adapter: Any) -> dict[str, str]:
     # The seat is the elevation's bottom line: the Ø40.64 foot rim seen
     # edge-on.  A coordinate pick on that line failed on the farm (the two
     # mounting-hole exit rims project onto the same line, so the hit-test has
-    # nothing unambiguous to return), so the rim is found by its geometry --
+    # nothing unambiguous to return), so the rim is found by its geometry;
     # the ONE circular edge of body radius centred at y=0.  Its leader lands
     # on the seat's left quarter while the symbol sits clear of the body at
     # right, its mate (SEATS ON MHA-DT-20) printed over the Ra.

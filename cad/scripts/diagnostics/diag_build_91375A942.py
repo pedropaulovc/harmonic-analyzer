@@ -1,4 +1,4 @@
-r"""McMaster 91375A942 -- alloy steel cup-tip set screw, #1-72 x 5/32 (MHA-CH-VN-55).
+r"""McMaster 91375A942: alloy steel cup-tip set screw, #1-72 x 5/32 (MHA-CH-VN-55).
 
 Catalogue-only: no vendor model has been harvested, so there is no pinned
 VENDOR_* truth and no replica gate. Read live on 2026-10-09 (the public

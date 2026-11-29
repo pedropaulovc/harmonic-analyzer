@@ -184,7 +184,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the registry row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
+    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
     # is an INCH document and the equation manager reads BARE numbers in
     # document units.
     for name, value in (
@@ -628,7 +628,7 @@ def _make_hook_point(adapter: Any) -> None:
 
     No adapter writer exists for a free-XYZ reference point, so: a hidden
     Top-plane sketch point (sketch (x, y) is model (X, -Z)) promoted by
-    ``InsertReferencePoint(swRefPointSketchPoint = 7)`` and renamed -- the
+    ``InsertReferencePoint(swRefPointSketchPoint = 7)`` and renamed; the
     build_mg_magnifying_wheel WireYokePoint recipe."""
     x, y = _hook_sketch_xy()
     check("create_sketch hook anchor", adapter.create_sketch("Top"))
@@ -669,7 +669,7 @@ def _hook_sketch_points(adapter: Any) -> list[Any]:
 
 def _make_hook_ref_point(adapter: Any) -> None:
     """Promote the anchor sketch point to the named ``HookAnchorPoint``
-    reference-point feature (raw COM -- see ``_make_hook_point``)."""
+    reference-point feature (raw COM, see ``_make_hook_point``)."""
     model = adapter.currentModel
     pts = _hook_sketch_points(adapter)
     if len(pts) != 1:
@@ -693,7 +693,7 @@ def _make_hook_ref_point(adapter: Any) -> None:
 
 def _assert_hook_point(adapter: Any) -> None:
     """Fail loud if the (undimensioned, hidden) anchor point drifted from its
-    authored sketch coords -- the ball joint's geometry must stay exact."""
+    authored sketch coords; the ball joint's geometry must stay exact."""
     pts = _hook_sketch_points(adapter)
     x_mm = float(_read_member(pts[0], "X")) * 1000.0
     y_mm = float(_read_member(pts[0], "Y")) * 1000.0

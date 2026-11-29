@@ -79,9 +79,9 @@ def build(adapter) -> dict[str, str]:
 
     # Half-profile on the Right plane (local x -> model -Z, local y -> model
     # Y): the axis centerline on y = 0 from the origin to the far end, and the
-    # rectangle above it. Its two dimensions are the print's two dimensions --
-    # the length along the outline line, the diameter as a doubled
-    # centerline-to-outline dim -- so both import into the side view.
+    # rectangle above it. Its two dimensions are the print's two dimensions
+    # (the length along the outline line, the diameter as a doubled
+    # centerline-to-outline dim), so both import into the side view.
     pin = SketchDims()
     check("create_sketch pin", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)

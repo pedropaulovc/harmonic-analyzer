@@ -1,4 +1,4 @@
-r"""MHA-MG-04 rod to MHA-MG-02 clamp threaded joint (#1559) -- PURE DATA.
+r"""MHA-MG-04 rod to MHA-MG-02 clamp threaded joint (#1559); PURE DATA.
 
 The vertical rod's top end is a #4-40 UNC-2A thread turned down from the 1/4
 bar; it screws into a blind #4-40 UNC-2B tap in the clamp's bottom face, on
@@ -48,7 +48,7 @@ THREAD_BASIC_MINOR = THREAD_MAJOR - 1.082532 * THREAD_PITCH
 # drawing-guidelines.md rule 18 (thread engagement): 1.5D of FULL thread.
 ENGAGEMENT_MIN = 1.5 * THREAD_MAJOR  # 4.2675
 # #4-40 UNC-2A ASME B1.1 limits as tabled by Engineers Edge (2026-10-16):
-# https://www.engineersedge.com/screw_threads_chart.htm -- major
+# https://www.engineersedge.com/screw_threads_chart.htm; major
 # 0.1061..0.1112 in, pitch diameter minimum 0.0925 in.
 THREAD_MAJOR_2A = (0.1061 * MM_PER_IN, 0.1112 * MM_PER_IN)
 THREAD_PD_2A_MIN_IN = 0.0925

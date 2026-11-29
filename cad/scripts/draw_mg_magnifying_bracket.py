@@ -114,7 +114,7 @@ _HEAD_BAND = [round(NOSE_R + deviation, 12) for deviation in NOSE_R_DEVIATIONS]
 _TAP_LOCATION_BAND = [round(NOSE_R + deviation, 12) for deviation in HOLE_LOCATION_DEVIATIONS]
 # The sheet prints no numbered manufacturing note (drawing-guidelines.md rule
 # 7: every requirement is a dimension, its band, a native callout or the words
-# under one -- RETAINS TAP WALL, SCREW GRIP and the two MATES rows), so the
+# under one; RETAINS TAP WALL, SCREW GRIP and the two MATES rows), so the
 # feature manifest's notes are empty. Kept here, not in the spec the part
 # build imports, so a notes change re-keys no part.
 DRAWING_NOTES = ""

@@ -14,7 +14,7 @@ on face A.  Two matched stock dowels locate; screws clamp.
 Local frame (same axes as the arm, so the assembly places both with one
 rotation about Z):
 
-* origin on the press-hole axis K, on face A -- the plate's front face
+* origin on the press-hole axis K, on face A: the plate's front face
   that seats on the arm's rear face (machine z -114.888);
 * +X and +Y are the arm's +X (toward its square end) and +Y (toward its upper
   tangent edge); the plate's long axis runs along -Y;
@@ -182,8 +182,8 @@ REDUCER_POSITION_DIAMETER = reducer_k_setting_diameter_mm()
 REDUCER_POSITION_RADIUS = REDUCER_POSITION_DIAMETER / 2.0
 # The plate's slip-hole mouths take the title block's edge break (its
 # axial and radial legs): the slip fit only locates, and every stack the
-# mouths touch -- the full cylinder the frame holds, the mouth's position
-# radius and the walls below -- still holds at it, so the sheet prints no
+# mouths touch (the full cylinder the frame holds, the mouth's position
+# radius and the walls below) still holds at it, so the sheet prints no
 # tighter break (fan-out L2, delegated ruling 2026-11-07 (Main)).  The
 # arm's press holes keep the interface's tighter break for dowel grip.
 LOCATOR_MOUTH_BREAK_MAX_MM = ARM.OUTLINE_EDGE_BREAK_MAX_MM

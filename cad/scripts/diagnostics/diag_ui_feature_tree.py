@@ -3,19 +3,19 @@ to a COM dump.
 
 ``diag_dump_part.py`` walks the tree through COM. If that walk silently drops a
 feature (a wrong early-bound flag, a swallowed exception), nothing in the JSON
-says so -- the dump just looks complete. This is the second source: the tree the
+says so; the dump just looks complete. This is the second source: the tree the
 user is actually looking at.
 
 SolidWorks' FeatureManager is CUSTOM-DRAWN. It exposes panes but no
 ``TreeControl`` / ``TreeItemControl`` and no item text to UI Automation (probed
 2026-07-24 on 2026 SP2.0: the tree lives under ``Tree Container Wnd`` ->
 ``AfxMDIFrame140u`` with empty ``Name`` at every depth), so there is nothing to
-read programmatically -- hence a screenshot, read visually, rather than a text
+read programmatically; hence a screenshot, read visually, rather than a text
 dump. Icons are a bonus the COM walk cannot give: error/rebuild overlays,
 suppression greying, and the rollback-bar position.
 
 Read-only: it activates the window and captures bitmaps. No clicks, no
-keystrokes -- nothing that can raise a modal dialog and wedge the COM seat.
+keystrokes: nothing that can raise a modal dialog and wedge the COM seat.
 
 ``uiautomation`` is NOT a project dependency (this is the only thing that wants
 it), so run it with an ephemeral one::

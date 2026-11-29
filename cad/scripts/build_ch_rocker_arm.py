@@ -10,11 +10,11 @@ sketch:
   * Bottom edge = concentric arc, book R = 816 mm (top + 16 mm depth), arc
     length 10.5" (266.7 mm).
   * Because the two arcs subtend DIFFERENT angles on their radii, the end faces
-    are NOT radial -- they slant inward, so the strap TAPERS toward each tip
+    are NOT radial; they slant inward, so the strap TAPERS toward each tip
     (the "square ends" of the sketch are approximate; a shorter lower edge below
     a longer upper edge is only possible with inward-tapering ends).
   * Each tip has a 0.22" (5.588 mm) face PERPENDICULAR to the top edge (a radial
-    segment, the sketch's 90deg right-angle mark), cut into the front profile --
+    segment, the sketch's 90deg right-angle mark), cut into the front profile,
     not a 3D chamfer feature.
   * The model is that book outline with every edge at the middle of its print
     zone (owner ruling 2026-11-08, #2144 item 10.3): R799.746 / R815.746 about
@@ -29,7 +29,7 @@ manually from the ch.30 back view (supersedes the p.29 broadside photo-scaled
 4.5"/9" read and the indirect M6.3 "80 mm bar travel + 8 mm margin" = 88); the
 10.5" bottom arc + 0.22" perpendicular tip face come from the same ch.30 sketch.
 The connecting rod pins at +127.37 on the +X side, just inboard of the rod-side
-tip and LOW in the strap (5.3 above the bottom edge, ch14 fan photo) -- solved
+tip and LOW in the strap (5.3 above the bottom edge, ch14 fan photo); solved
 plumb above the cam lobe at the drive train's 1.5 deg lock, with the arm LEVEL (ch30
 photos + GT rocker-corner triangulation + the ch14 end views' flat 0-crank tip
 row; supersedes M6.3's "1 inch from the pivot", which was tied to the pre-ch30
@@ -136,7 +136,7 @@ BOTTOM_EDGE_BELOW_PIVOT = ARM_DEPTH - TOP_EDGE_ABOVE_PIVOT  # 7.746, .305
 # (machine X is DRUM_X + ECC*sin(1.5 deg); the lobe has since been cut on
 # the tooth space so it stands up, and the rod leans 0.082 deg instead, #749)
 # with the pivot at the seesaw mid-span (+72.9) and the arm
-# LEVEL -- the ch30 photos show every connecting rod hanging PLUMB from the arm
+# LEVEL; the ch30 photos show every connecting rod hanging PLUMB from the arm
 # tip onto its cam, the ch14 end views show the 0-crank tip row dead level, and
 # the GT rocker-corner triangulation puts the rod-side arm end at machine x -60
 # (bottom-arc end predicts -59.9 at the level pose). Supersedes 127.49, the
@@ -178,7 +178,7 @@ def _as_construction(adapter, entity_id: str) -> None:
     """Flag a registered sketch line as construction geometry.
 
     ``ConstructionGeometry`` is declared on the base ISketchSegment, not the
-    derived ISketchLine the entity registry binds -- rebind before the set
+    derived ISketchLine the entity registry binds; rebind before the set
     (build_dt_crank_arm's helper).
     """
     segment = _early_bound(adapter._sketch_entities[entity_id], "ISketchSegment")
@@ -279,7 +279,7 @@ def _hub_root_radius_max_limit(adapter) -> None:
 
 def _strap_area() -> float:
     """Cross-section area of the tapered strap (two arcs + two perpendicular tip
-    faces + two tapered end faces) by shoelace over a densely-sampled boundary --
+    faces + two tapered end faces) by shoelace over a densely-sampled boundary;
     exact enough for the volume gate, and correct for the non-annular shape the
     differing arc lengths + tip faces produce.
 
@@ -312,8 +312,8 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs: named globals in the equation manager that drive every
-    # sketch dimension below. A GUI fine-tune edits THESE (Tools > Equations) --
-    # e.g. TopEndX or CurveRadius -- never an auto "D3@Sketch1". The mm suffix is
+    # sketch dimension below. A GUI fine-tune edits THESE (Tools > Equations)
+    # (e.g. TopEndX or CurveRadius) never an auto "D3@Sketch1". The mm suffix is
     # load-bearing: this is an INCH document and the equation manager evaluates
     # BARE numbers in document units, so an unsuffixed "800" would read as 800
     # inches and blow the part up 25.4x. The derived globals RTop/RBottom/CenterY
@@ -322,7 +322,7 @@ def build(adapter) -> dict[str, str]:
     #
     # TopEndX/BottomEndX are each arc's endpoint x = R*sin(arclen / 2 / R),
     # computed HERE in Python (not as an SW equation): the tip x IS the editable
-    # knob. Trig lives in the equation manager unreliably -- a live
+    # knob. Trig lives in the equation manager unreliably: a live
     # sin("arclen"/2/"R") re-evaluates on rebuild to a geometry-breaking value
     # (radians-vs-degrees + length/length dimensionality), so the arc length is a
     # Python constant (TOP_ARC_LEN / BOT_ARC_LEN, = 11.5" / 10.5") folded into the
@@ -396,7 +396,7 @@ def build(adapter) -> dict[str, str]:
     # Dim EMISSION ORDER (record each as its display dim is created): the centre's
     # vertical_distance (x on-axis, so anchor_point_to_origin emits ONE dim =
     # CenterY), bottom radius, top radius, bottom-tail x, bottom-rod x, top-tail x,
-    # top-rod x, rod-tip length, tail-tip length -- NINE outline display dims.
+    # top-rod x, rod-tip length, tail-tip length; NINE outline display dims.
     # The vertical construction ray and its driven angle follow those dims.
     # The ``coincident`` concentric + the two radial relations are not dims.
     anchor_point_to_origin(
@@ -552,7 +552,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Pivot pin hole on the axis (x 0), mid-depth. On-axis centre: define_circle
-    # records only the centre-Z dim (the X is a relation) + the diameter -- TWO
+    # records only the centre-Z dim (the X is a relation) + the diameter; TWO
     # dims, so the "X" name/drive slot is ignored. The centre sits at
     # PIVOT_MID_Y = ArmDepth/2 (positive), so its unsigned dim drives positive.
     pivot = SketchDims()
@@ -575,7 +575,7 @@ def build(adapter) -> dict[str, str]:
     )
     name_last_feature(adapter, "PivotHole")
     # Named axis through the pivot bore (Axis1): assembly mates select it by
-    # NAME (Right ∩ Top+8), view-independent -- an internal bore wall never
+    # NAME (Right ∩ Top+8), view-independent; an internal bore wall never
     # selects by screen-projected point. See _bore_axis.name_bore_axis.
     name_bore_axis(
         adapter, "Right Plane", 0.0, "Top Plane", PIVOT_MID_Y, "pivot bore"
@@ -704,9 +704,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "bored strap + hub", v_strap + v_hub - v_pivot - v_rod, 0.01 * v_strap
     )
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
+    # Apply the deferred drive equations now, after the whole model + a rebuild
     # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move -- the re-check below (tight, vs the
+    # built, so the geometry must not move; the re-check below (tight, vs the
     # MEASURED pre-drive volume) is the proof.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:

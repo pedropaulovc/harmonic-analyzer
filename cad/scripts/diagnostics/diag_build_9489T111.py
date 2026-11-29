@@ -1,4 +1,4 @@
-r"""McMaster 9489T111 -- #6-32 routing eyebolt with hex nut (channel-spring
+r"""McMaster 9489T111: #6-32 routing eyebolt with hex nut (channel-spring
 lower anchor).  Native rebuild: no imported body, no dump replay.
 
 Vendor tree (harvest ``cad/out/reports/mcmaster-9489T111-dump.json``)::
@@ -20,7 +20,7 @@ Vendor tree (harvest ``cad/out/reports/mcmaster-9489T111-dump.json``)::
                     "Pitch + Thread Lg." = 16.66875)
     Sketch4         UN cutter: 60 deg V, P/8 root flat, 15P/16 cap
     Cut-Sweep1      the thread groove, scoped to the bolt body
-    SketchX         cosmetic thread callout -- no solid geometry
+    SketchX         cosmetic thread callout; no solid geometry
 
 Every dimension comes from :mod:`stock_anchor_geom` (vendor equations and
 read-backs, no COM), and both sketched profiles land on the vendor's own
@@ -29,7 +29,7 @@ coordinates: this script's cutter chain reproduces Sketch4's four corners
 (1.795563, -26.119336) exactly, and the nut chamfer contour reproduces
 Sketch10's six corners including its 0.234804 mm cone depth.
 
-Frame: the vendor's own, kept as-is (``_mcm_com_map = None``) -- eye centred
+Frame: the vendor's own, kept as-is (``_mcm_com_map = None``); eye centred
 on the origin in the model XY plane, shank down the -Y axis, wire tip at +X.
 
 Two deliberate deviations from the vendor's feature ORDER, both of which leave
@@ -44,14 +44,14 @@ multi-body part the way the vendor scoped theirs.
    unscoped with the nut already present, it would shave ~1.3 mm^3 of helical
    slivers out of the nut's bore.  With the nut built afterwards, the bolt is
    the only body while the groove is cut, and the nut's bore then meets the
-   already-threaded shank exactly as the vendor's does -- along the crest
+   already-threaded shank exactly as the vendor's does, along the crest
    land, not a full cylinder.
 2. The nut's two bore chamfers are a Chamfer feature instead of the second
    contour of Cut-Revolve1.  That contour's inner edge runs 0.0992 mm INSIDE
    the bore (air, for a cut scoped to the nut); unscoped it would cut two
    rings into the shank.  A 45 deg x 0.099219 chamfer on the bore's end edges
    is the identical cone, and it cannot reach another body.  The corner
-   chamfers keep the vendor contour verbatim -- that loop lives at radius
+   chamfers keep the vendor contour verbatim: that loop lives at radius
    >= 2.6289, where no part of the bolt exists.
 
 Analytic closure of the recipe (pure geometry, no COM): shank 153.1896 + wire
@@ -70,7 +70,7 @@ cones 0.315560 - bore chamfers 0.110450 = 43.405397 against the vendor's
 configuration: the anchor threads straight into the summing lever, so the
 shipped nut is never installed and the free end is cut back to a stop INSIDE
 the plate it threads into (``spring_hook_spec``).  Both gates above still run
-on the COMPLETE stock solid -- the bolt BODY (365.7780 mm^3, 13 faces) -- and
+on the COMPLETE stock solid (the bolt BODY (365.7780 mm^3, 13 faces)), and
 the trim is applied afterwards, by
 :func:`diag_mcmaster_lib.trim_factory_shank`, so the vendor's ``Shank Lg.``
 (and the bend radius it drives) keeps its stock value.
@@ -83,7 +83,7 @@ Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_9489T111.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet, see ``diag_build_mcmaster.py``.
 """
 
 from __future__ import annotations
@@ -145,7 +145,7 @@ NUT_FACES = 23  # 6 flats, 2 end rings, 12 corner cones, bore, 2 bore cones
 
 
 # --------------------------------------------------------------------------
-# COM helpers -- this part's own read-back option sets
+# COM helpers: this part's own read-back option sets
 # --------------------------------------------------------------------------
 def _sweep_wire(adapter, path: str, feature_name: str) -> None:
     """Vendor Sweep1: circular profile of the wire diameter along ``path``.
@@ -200,7 +200,7 @@ def _thread_sweep_cut(adapter, profile: str, path: str, feature_name: str) -> No
     written here.  The obsolete ``InsertCutSwept5`` path is not used: it
     under-removes ~0.4 % of the groove (measured on 91829A560 and 94025A150),
     which this part's 0.02 % volume gate would not survive.  Feature scope is
-    ``AutoSelect`` over a single body -- see the module docstring.
+    ``AutoSelect`` over a single body, see the module docstring.
     """
     from solidworks_mcp.adapters.solidworks.features import _select_named_feature
 
@@ -252,9 +252,9 @@ def _wire_path(adapter, feature_name: str) -> None:
     """Vendor Sketch8: eye arc -> bend arc -> straight neck, on Front.
 
     Front-plane sketch coordinates ARE model (x, y) here, so the vendor's
-    published endpoints go in unchanged.  ``CreateArc`` takes TEN arguments --
-    centre, start and end points in metres, each with its own z, then the
-    direction flag (+1 CCW, -1 CW) -- and needs ``AddToDB`` while the arcs are
+    published endpoints go in unchanged.  ``CreateArc`` takes TEN arguments
+    (centre, start and end points in metres, each with its own z, then the
+    direction flag (+1 CCW, -1 CW)), and needs ``AddToDB`` while the arcs are
     drawn, exactly like the other McMaster profile sketches.
     """
     check("create_sketch wire path", adapter.create_sketch("Front"))
@@ -421,7 +421,7 @@ def build_9489T111(
     ``shank_length_mm=None`` keeps the full factory shank (19.05 mm).  A
     shorter length physically trims the complete stock solid and restores its
     end deburr; it never re-seeds or rotates the factory thread, and the
-    vendor's own ``Shank Lg.`` -- which drives the bend radius -- keeps its
+    vendor's own ``Shank Lg.`` (which drives the bend radius) keeps its
     stock value.  The cut lands past the captive nut's seat, so trimming
     requires ``nut='omitted'``.
     """
@@ -522,7 +522,7 @@ def build_9489T111(
     # major, above it by the thinner wire.  The end chamfer, already cut, took
     # 0.6939 of it.  What is left over is the runout, where the cutter climbs
     # out of the neck gradually and the per-mm law over-removes by ~1 % of the
-    # groove -- the vendor's own numbers below are the gate, this is the shape
+    # groove; the vendor's own numbers below are the gate, this is the shape
     # rail.
     groove_v = (
         A.thread_length_mm * thread_groove_volume_per_mm_mm3(A)
@@ -575,7 +575,7 @@ def build_9489T111(
 
     # Production modification, applied only once the stock solid is proven.
     # trim_factory_shank gates it: one solid body whose extreme -Y point IS the
-    # cut plane. The face count is deliberately NOT re-asserted -- the cut
+    # cut plane. The face count is deliberately NOT re-asserted: the cut
     # replaces the end disc and chamfer cone but also removes whatever the
     # vendor helix leaves at its free end, so the stock 13-face topology is not
     # a contract of the trimmed part (9490T1's trim asserts nothing either).

@@ -332,7 +332,7 @@ DETAIL_KEEP = {
     # plus four callout rows (23 mm wide on farm r3 of 8abe1a641) stand left
     # of it on a shelf, centred on the keep's y, as they did on the section.
     # The line stands 10 mm left of the tenon end's corner (x 0.3218), outside
-    # the circle; the block spans x 0.289..0.312, y 0.233..0.261 -- above the
+    # the circle; the block spans x 0.289..0.312, y 0.233..0.261, above the
     # relief's upper extension line (y 0.2296), 6 mm under the top border and
     # 15 mm right of the 56.0 row's end.
     "TenonRootRelief": (

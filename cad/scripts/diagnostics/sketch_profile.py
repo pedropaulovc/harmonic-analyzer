@@ -7,7 +7,7 @@ A profile drawn as a bare sequence of ``ISketchManager.CreateLine`` /
 SolidWorks' sketch INFERENCE engine merges the coincident endpoints while they
 are being drawn.  Inference and automatic relations are per-seat USER
 PREFERENCES (``swSketchInference`` / ``swSketchAutomaticRelations``), and farm
-worker seats are not settings-normalized -- so such a profile extrudes on one
+worker seats are not settings-normalized, so such a profile extrudes on one
 seat and returns ``None`` on the next.  Observed 2026-09-17 on
 ``swmaker000005`` as ``RuntimeError: logo ring extrude failed`` from
 ``diag_build_91247A720.py`` (since deleted, #2896), on a part that had published successfully twice
@@ -22,7 +22,7 @@ So closure here is always AUTHORED, by writing exact coordinates straight to
 the sketch database under ``ISketchManager.AddToDB = True``.  A DB write is
 not drawing: the inference engine never sees it, and two segment ends written
 at bit-identical coordinates are coalesced into ONE sketch point at creation.
-That is the mechanism ``_sketch.add_line_chain`` has always relied on -- it
+That is the mechanism ``_sketch.add_line_chain`` has always relied on; it
 authors zero closure relations and its loops close on every seat.  Arcs are
 authored centre-based (:func:`minor_arc`) so the only quantity SolidWorks may
 re-fit is an endpoint, and the endpoint each segment passes is the same double
@@ -31,11 +31,11 @@ its neighbour passes.
 No ``swConstraintType_MERGEPOINTS`` relation is authored, deliberately: that
 relation merges two DISTINCT points, and applied to a pair the DB has already
 coalesced, ``ISketchRelationManager.AddRelation`` returns ``None`` without
-raising -- indistinguishable from a refusal, which is how it surfaced as
+raising; indistinguishable from a refusal, which is how it surfaced as
 "SolidWorks rejected 'merge' relation" on three workers (2026-09-18,
 ``part:pn_vn_pen_set_screw`` / ``part:sm_vn_knife_hanger_stud``).
 
-Nothing in this module touches COM, so it is importable -- and testable --
+Nothing in this module touches COM, so it is importable (and testable)
 without a SolidWorks seat.  :func:`endpoint_merges` is the offline invariant
 that makes the weld provable: it pairs endpoints on EXACT float equality and
 raises when a vertex is not shared by exactly two segment ends, which is the
@@ -84,7 +84,7 @@ class Arc:
 
     A centre-based arc is preferred over a three-point arc: the centre and the
     radius are exactly what was authored, so the only quantity SolidWorks may
-    re-fit is the endpoint -- and the endpoint is the double the neighbouring
+    re-fit is the endpoint, and the endpoint is the double the neighbouring
     segment passes too, which is what lets the sketch DB weld the pair.
     """
 
@@ -109,8 +109,8 @@ def minor_arc(center: Vertex, first: Vertex, second: Vertex) -> Arc:
     The endpoints are returned in counter-clockwise order, so the caller may
     author a loop in whichever direction reads best (the replica corner arcs
     run clockwise) without having to reason about ``CreateArc``'s direction
-    flag.  The endpoint COORDINATES are passed through untouched -- reordering
-    them cannot perturb a double -- which is what keeps the merge pairing in
+    flag.  The endpoint COORDINATES are passed through untouched (reordering
+    them cannot perturb a double) which is what keeps the merge pairing in
     :func:`endpoint_merges` exact.
 
     This is one of the two OFFLINE gates that catch the failure mode the
@@ -157,7 +157,7 @@ def arc_radii_mm(arc: Arc) -> tuple[float, float]:
     rounded decimal literals, so the two radii routinely differ by an ULP.
     ``CreateArc`` takes the centre and the start radius and projects the end
     point onto that circle, so the realised end point is SolidWorks' to
-    choose -- which is why closure is proved by reading the sketch back
+    choose, which is why closure is proved by reading the sketch back
     (:func:`endpoint_merges` over what the DB welded) instead of by trusting
     the arithmetic that went in.
     """
@@ -178,7 +178,7 @@ def endpoint_merges(segments: tuple[Segment, ...]) -> tuple[Merge, ...]:
 
     Raises:
         OpenProfileError: when a segment's two ends are the SAME vertex, or
-            when any vertex is not shared by exactly two segment ends -- a
+            when any vertex is not shared by exactly two segment ends; a
             dangling end, or three segments meeting at a point.
     """
     groups: dict[Vertex, list[EndpointRef]] = {}
@@ -186,7 +186,7 @@ def endpoint_merges(segments: tuple[Segment, ...]) -> tuple[Merge, ...]:
         ends = tuple(getattr(segment, end) for end in ENDS)
         # A zero-length segment contributes BOTH of its ends to one vertex, so
         # it satisfies the degree-two test below by pairing with ITSELF, and
-        # closed_loops then counts it as a loop of its own -- a "closed"
+        # closed_loops then counts it as a loop of its own; a "closed"
         # profile with no area, authored straight into add_line/add_arc.  It is
         # the one shape that passes the pairing while being unextrudable, and
         # it is exactly what a snap that collapses a segment produces, so it is

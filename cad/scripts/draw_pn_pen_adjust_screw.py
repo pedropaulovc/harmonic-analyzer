@@ -399,8 +399,8 @@ requirement(
 # The eye callout stands up and LEFT of the eye, above the bare thread (the
 # old up-and-right place dropped its leader through the station dimension's
 # line, rule 14). SolidWorks hangs the leader off the text end nearer the
-# hole -- the right end, ~59 mm of "#54 DRILL Ø1.40 THRU ALL" (measured on the
-# 20261013T222120 sheet) right of a centred text box -- so that end stands
+# hole (the right end, ~59 mm of "#54 DRILL Ø1.40 THRU ALL" (measured on the
+# 20261013T222120 sheet) right of a centred text box), so that end stands
 # 20 mm left of the eye's center. The leader then runs down-right into the
 # rim on the eye's centre line from the text end: it crosses only the head's
 # top silhouette, left of the station dimension's extension line through the

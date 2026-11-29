@@ -986,7 +986,7 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs (Tools > Equations): the section and the length. The
-    # mm suffix is load-bearing -- this is an INCH document and the equation
+    # mm suffix is load-bearing; this is an INCH document and the equation
     # manager reads BARE numbers in document units (an unsuffixed 452 = 452 in).
     # (The old ClampHoleDia/BracketHoleDia knobs are gone: the screw holes are
     # now native Hole Wizard features whose diameters come from the ANSI-inch
@@ -1023,7 +1023,7 @@ def build(adapter) -> dict[str, str]:
 
     # Clamp-screw holes, through along Z on the clamp line (CLAMP_TAP_Y), drilled
     # from the bar FRONT face (local z = -BAR_DEPTH/2, where the clamp-screw heads
-    # sit -- ch30 p002), while the bar is still a plain prism: one native Hole
+    # sit; ch30 p002), while the bar is still a plain prism: one native Hole
     # Wizard feature, the east column's 2 clamp-screw #8 COUNTERBORES, which
     # locate the bar (the west pair are slots, below).
     front_z = -BAR_DEPTH / 2.0

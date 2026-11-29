@@ -364,7 +364,7 @@ CARRIAGE_TURN_CW_DEG = round(
 
 # DETAIL D, from the front at 1:1: the stirrup on the block's paper end, its
 # window round the marker grip, and the thumb screw up through the bottom
-# rail's tap to the grip -- what step 3 assembles and the exploded view, with
+# rail's tap to the grip; what step 3 assembles and the exploded view, with
 # the stirrup and screw slid apart, cannot show in place. Its crop runs from
 # the thumb screw's head up to the block top, centred on the stirrup's depth.
 _THUMB_SCREW_HEAD_LOCAL_Y = carriage.MARKER_BOTTOM_LOCAL_Y - carriage.THUMB_SCREW_REACH

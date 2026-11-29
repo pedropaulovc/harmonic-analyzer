@@ -1,4 +1,4 @@
-r"""Channel-lever drawing data -- the marked-dimension contract, the decimal
+r"""Channel-lever drawing data: the marked-dimension contract, the decimal
 places the part authors on each printed dimension, the isometric label and
 the two bar-to-hub root corners' printed limit.
 

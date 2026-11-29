@@ -1,4 +1,4 @@
-r"""Crankshaft drawing prose -- the callouts and the numbered sheet notes.
+r"""Crankshaft drawing prose: the callouts and the numbered sheet notes.
 
 Imported ONLY by ``draw_crankshaft`` and its offline test (codex #361; see
 ``crank_hub_notes``), so a wording edit re-keys the drawing, never the part.
@@ -173,9 +173,9 @@ DRIVE_PIN_RIM_NOTE = f"DRIVE-PIN HOLE TO SPIGOT RIM {inch_text(DRIVE_PIN_SPIGOT_
 # Under the native REAM callout on the seat spigot's two blind holes (the
 # .0930 reamer's, no band; the pin is the gauge), two lines of words (rule
 # 7): the purchased dowel's acceptance by feel and the sprocket the pins
-# drive -- the mate the holes' tight locations serve, named once here and
+# drive (the mate the holes' tight locations serve, named once here and
 # not on the location dimensions (rule 7: a location carries its value and
-# band only) -- then their rim (fit audit 2026-11-23,
+# band only)) then their rim (fit audit 2026-11-23,
 # MHA-DT-11.drive_pin_holes).  How far the dowel goes in is the MHA-DT-00
 # step 4 press, not this sheet's (rule 7: an assembly instruction on a part
 # sheet is narration).
@@ -240,7 +240,7 @@ PINION_PIN_CALLOUT = "\n".join(
 # Where the shop may drill a lathe centre hole (drawing-guidelines.md rule
 # 11): the plain far end, flagged here, and the dome end only as numbered
 # note 4 allows (owner ruling 2026-11-20, #2369: in extra stock past the
-# dome, none in the finished dome).  Note 4 names the dome itself, so it stands as a general
+# dome, none in the finished dome).  Note 4 names the dome itself, so it is a general
 # numbered note; this leadered row names only its own end (rule 7: flag it
 # where it applies; Codjiflo on #3158: a "SEE NOTE 4" here pointed from the
 # plain end at the dome).  The leader to the plain end's rim is what names

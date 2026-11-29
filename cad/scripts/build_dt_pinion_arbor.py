@@ -311,7 +311,7 @@ def _add_journal_land(
     One Top-plane sketch owns the land: two real cross lines at its ends
     (projected both ways they cut the cylinder into its own face), a
     construction witness on the flank between them, and the native
-    dimensions the sheet prints -- both ends as stations from the head
+    dimensions the sheet prints; both ends as stations from the head
     shoulder (#1038 delegated ruling (a): baseline axial lengths from one faced end) and,
     with ``diameter``, the diameter that carries the journal band
     (drawing-simplicity-policy.md `How the repository implements the guidelines`).

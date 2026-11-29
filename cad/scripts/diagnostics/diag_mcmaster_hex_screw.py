@@ -28,9 +28,9 @@ def build_hex_screw(adapter, *, sku: str, size: tuple[float, ...]) -> None:
     length, and every law below scales with that length alone (the helix
     spans ``L+P``).
     """
-    from _com import _early_bound, _read_member  # noqa: E402 -- diagnostic path bootstrap
-    from _feature_tree import _feature_by_name  # noqa: E402 -- diagnostic path bootstrap
-    from _sketch import add_line_chain  # noqa: E402 -- diagnostic path bootstrap
+    from _com import _early_bound, _read_member  # noqa: E402  # diagnostic path bootstrap
+    from _feature_tree import _feature_by_name  # noqa: E402  # diagnostic path bootstrap
+    from _sketch import add_line_chain  # noqa: E402  # diagnostic path bootstrap
     from diagnostics.diag_mcmaster_lib import no_sketch_inference, split_at_plane
     from solidworks_mcp.adapters.base import ExtrusionParameters, RevolveParameters
 

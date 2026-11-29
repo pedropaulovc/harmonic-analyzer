@@ -1,4 +1,4 @@
-r"""Summing-lever dimensional contract -- the single source of truth shared by
+r"""Summing-lever dimensional contract: the single source of truth shared by
 the part build (``build_sm_summing_lever.py``) and its manufacturing drawing
 (``draw_sm_summing_lever.py``).
 
@@ -7,7 +7,7 @@ A large green-iron casting: a coefficients plate carrying the 20 channel-spring
 anchor taps on the +X arm, a solid pivot cylinder with hex knife-edge
 trunnions, and a curved summation arm ending in the tapped counter-spring
 anchor boss on the -X arm.  Both anchors are purchased eyebolts that thread
-straight into those taps -- the lever IS their nut -- so this module owns the
+straight into those taps (the lever IS their nut), so this module owns the
 two thread identities and the boss height, and no plain anchor bore exists.
 Values MUST match build_sm_summing_lever.py.
 
@@ -183,8 +183,8 @@ SURFACE_FINISHES = (
 )
 
 # The 20 channel-spring lower anchors (McMaster 9489T111, part ``ch-vn-spring-hook``)
-# thread DIRECTLY into the coefficient plate -- the supplied nut is discarded
-# and each stays bare, nothing torquing it (#2326) -- so each station is a
+# thread DIRECTLY into the coefficient plate (the supplied nut is discarded
+# and each stays bare, nothing torquing it (#2326)), so each station is a
 # through tap, not a bore:
 # one native seed + a linear pattern. The size is the anchor's own thread, so a
 # supplier change can never leave the lever tapped for the wrong screw.
@@ -287,7 +287,7 @@ RIB_REACH_DEVIATIONS = _deviations(RIB_REACH, "EdgeRibFrontProfile", "RibReach")
 
 
 # Drawing prose + marked-dimension contract (DRAWING_DIMENSIONS /
-# ISOMETRIC_VIEW_NOTE) live in ``sm_summing_lever_notes`` --
+# ISOMETRIC_VIEW_NOTE) live in ``sm_summing_lever_notes``;
 # ``build_sm_summing_assembly`` / ``build_sm_knife_mount`` import this module, so
 # drawing-only data here would put every notes edit in their rebuild
 # closures (codex #354).
@@ -312,7 +312,7 @@ GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
 # the plate ends are this part's own, so a station or pitch change can walk an
 # end tap out of the plate with every other check green (#1038: at the .300
 # pitch the front tap stood 0.22 from the 6.00 plate's end).  Each end tap's
-# thread major -- the purchased hook's shank and neck are no larger -- keeps
+# thread major (the purchased hook's shank and neck are no larger) keeps
 # the rule-17 wall target to its plate end at the worst printed case: the
 # pattern's position zone at both ends and, at the -Z end, the plate length's
 # printed band too (the +Z end face is datum B, which the row's start Z is

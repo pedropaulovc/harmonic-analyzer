@@ -99,7 +99,7 @@ from dt_cone_pivot_post_spec import (
 PART_NAME = "dt-cone-pivot-post"
 # The dimension-carrying reference sketches, saved hidden (#880): they render
 # in no part or assembly view, and the drawing shows each one only in the view
-# that dimensions it (_drawing_hidden_sketches) -- and, for the one Section A-A
+# that dimensions it (_drawing_hidden_sketches), and, for the one Section A-A
 # dimensions, in the elevation that section is cut from.
 REFERENCE_SKETCHES = (
     "JournalPlanReference",
@@ -188,7 +188,7 @@ HEAD_SHELL_MM3 = math.pi * (HEAD_RADIUS**2 - BODY_RADIUS**2) * HEAD_HEIGHT
 #
 # Crank boss: a CRANK_BOSS_DIA cylinder from the head's tangent plane
 # (z = -CRANK_BOSS_NORTH_FACE) to CRANK_BOSS_END_Z minus the part of it already inside
-# the head -- at each x the head spans |z| <= s(x), and the boss starts at the
+# the head; at each x the head spans |z| <= s(x), and the boss starts at the
 # station, so the overlap column is s + min(station, s).
 CRANK_BOSS_OUTSIDE_HEAD_MM3 = (
     math.pi * CRANK_BOSS_RADIUS** 2 * CRANK_BOSS_LENGTH
@@ -204,7 +204,7 @@ CRANK_BORE_MM3 = math.pi * CRANK_BORE_RADIUS**2 * CRANK_BOSS_LENGTH
 # Cone pads: a CONE_BOSS_DIA mid-plane cylinder of total length CONE_BOSS_LENGTH whose axis is
 # yawed about Y and passes through the post axis, so a point at axial t and
 # radial p (in the yaw plane) sits at post radius sqrt(t² + p²) whatever the
-# yaw -- the body clips each column to |t| <= sqrt(R² - p²).
+# yaw; the body clips each column to |t| <= sqrt(R² - p²).
 CONE_PADS_OUTSIDE_BODY_MM3 = (
     math.pi * CONE_BOSS_RADIUS** 2 * CONE_BOSS_LENGTH
     - _disc_column_integral(
@@ -687,7 +687,7 @@ def build(adapter: Any) -> dict[str, str]:
     # that is how the shop stations these faces, and it is also the only
     # construction an angular dimension reads unambiguously.  Two rays that
     # share a vertex enclose one wedge; two lines that merely cross enclose
-    # two, and SOLIDWORKS then reports whichever it likes -- for this pair it
+    # two, and SOLIDWORKS then reports whichever it likes; for this pair it
     # reported the 167.48 deg supplement regardless of where the text sat
     # (``AddSpecificDimension`` places text in MODEL space, so a Top-plane
     # sketch cannot steer the quadrant through it at all).
@@ -950,8 +950,8 @@ def build(adapter: Any) -> dict[str, str]:
     # bores print the .4385 reamer's size with no band: the journals of
     # MHA-DT-11 and MHA-DT-04 are turned last to them (fit audit 2026-11-23
     # F02).  The collar face's station takes the title block (owner ruling
-    # 2026-11-24, audit part 2 C9).  Everything else -- cast body and head
-    # diameters, boss diameters, boss extents, mounting-hole stations -- runs
+    # 2026-11-24, audit part 2 C9).  Everything else (cast body and head
+    # diameters, boss diameters, boss extents, mounting-hole stations) runs
     # at the title block's general grade.
     # The mesh band on the bore-to-bore spacing (derivation in
     # dt_cone_pivot_post_spec.CRANK_ABOVE_CONE_BAND).

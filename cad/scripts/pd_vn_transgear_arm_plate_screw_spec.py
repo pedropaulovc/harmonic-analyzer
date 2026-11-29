@@ -49,7 +49,7 @@ HEAD_H = 0.152 * IN  # total, crown included
 CROWN_H = 0.052 * IN
 BEVEL_H = HEAD_H - CROWN_H
 HEAD_ANGLE_DEG = 82.0
-# ASME B18.6.3-2013 Table 7 (printed p. 19), §§2.1.5, 2.1.6, 3.2–3.7:
+# ASME B18.6.3-2013 Table 7 (printed p. 19), §§2.1.5, 2.1.6, 3.2-3.7:
 # https://www.finesz.com/pic/ASMEB18.6.3-2013.pdf
 # H=.100, C=.052 and total O=.152 are REF, not dimensional maxima.
 # The mandatory protrusion F above standard gaging diameter G IS limited.

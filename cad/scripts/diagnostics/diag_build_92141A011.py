@@ -1,4 +1,4 @@
-r"""McMaster 92141A011 -- 18-8 stainless steel washer, No. 10, ID 0.203 x OD 0.438 in.
+r"""McMaster 92141A011: 18-8 stainless steel washer, No. 10, ID 0.203 x OD 0.438 in.
 
 Used as dt-cylinder-gear-tl-vn-cam-clamp-washer (MHA-DT-12-TL-VN-53). The
 catalogue facts are ``_mcmaster_92141a011``'s. The model is one Top-plane
@@ -91,6 +91,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

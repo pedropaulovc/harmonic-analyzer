@@ -1,4 +1,4 @@
-r"""McMaster 92916A480 -- brass washer for #10 screw, ID 0.200 x OD 0.438 in.
+r"""McMaster 92916A480: brass washer for #10 screw, ID 0.200 x OD 0.438 in.
 
 Used as mg-vn-wheel-axle-back-washer (MHA-MG-VN-54).  The catalogue facts and the part frame
 are ``mg_vn_wheel_axle_back_washer_spec``'s.  The model is one Top-plane ID x OD annulus
@@ -94,6 +94,6 @@ def build_catalog(adapter) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    from _session import run_build  # noqa: E402 -- diagnostic path bootstrap
+    from _session import run_build  # noqa: E402  # diagnostic path bootstrap
 
     sys.exit(run_build(build_catalog))

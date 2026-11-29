@@ -12,7 +12,7 @@ Claims under test (adapter ``_add_mate_impl`` ends every mate with a full
       flip/witness read-backs would still see the solved pose without the
       full rebuild);
   H4  skipping the per-mate rebuild and running ONE ``EditRebuild3`` after a
-      mate batch yields the same final poses and constraint statuses -- i.e.
+      mate batch yields the same final poses and constraint statuses, i.e.
       the per-mate rebuild is a COST, not a correctness requirement.
 
 Method (fresh throwaway assembly, NEVER saved): grounded pivot-shaft; ladder
@@ -76,7 +76,7 @@ Z_FAR = 400.0         # keep fillers clear of the probe stations
 def _probe_params(comp: str, z_mm: float) -> AddMateParameters:
     """A distance axial mate: probe component's Front Plane at its Z station.
 
-    A DISTANCE mate so each probe bushing solves to its OWN station -- a
+    A DISTANCE mate so each probe bushing solves to its OWN station; a
     coincident to the assembly Front Plane pulled every probe to z=0 and
     made the per-station/deferral checks vacuous (codex #219). The probe
     bushing stays otherwise unmated (never saved); one plane mate is enough
@@ -86,7 +86,7 @@ def _probe_params(comp: str, z_mm: float) -> AddMateParameters:
     probe models (`_seat_bushing_on_shaft`'s axial distance, same
     bushing-Front-Plane <-> assembly-Front-Plane references) goes through
     `distance_driver`, whose signature "pivot bushing axial z" was in the
-    channel flip seeds (now cad/config/assemblies/ch-channel.yaml) -- so a negative station seeds flip=False (codex #219
+    channel flip seeds (now cad/config/assemblies/ch-channel.yaml), so a negative station seeds flip=False (codex #219
     round 2). Reusing `_seed_flip` over the same label keeps the probe in
     lockstep with the polarity table instead of shadowing it.
     """
@@ -125,7 +125,7 @@ def _timed_mate(adapter, params: AddMateParameters, comp: str,
     t["create"] = time.perf_counter() - t0
 
     # H3: does CreateMate alone snap the component? Read the pose BEFORE any
-    # rebuild -- if z already moved to the target, the solve happened in-create.
+    # rebuild, if z already moved to the target, the solve happened in-create.
     t0 = time.perf_counter()
     t["z_after_create"] = component_transform(adapter, comp)[11] * 1000.0
     t["readback"] = time.perf_counter() - t0
@@ -226,7 +226,7 @@ def build(adapter) -> dict[str, str]:
             f"z_after_create={row['z_after_create']:.3f} z_final={z_final:.3f} "
             f"(final delta {delta:+.3f})")
     # H4 is only evidence if the closing rebuild actually left every probe on
-    # its plane -- a best-effort log would let an off-target run pass silently
+    # its plane; a best-effort log would let an off-target run pass silently
     # (codex #219 round 2).
     check(
         f"deferral final poses on target (worst |delta| {worst:.3f}mm <= 0.05)",

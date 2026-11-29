@@ -1,11 +1,11 @@
 r"""Diagnose the output-assembly interference clashes (issue #8).
 
 Attaches to the ALREADY-OPEN output assembly (the from-empty build leaves it
-open-but-unsaved when the interference gate raises -- fail-loud) and, for every
+open-but-unsaved when the interference gate raises; fail-loud) and, for every
 interfering pair, prints the component names, the overlap volume, and the
 bounding box of the *interference body* in machine millimetres. The overlap
 box localises exactly which feature of summing-lever the knife-mount /
-magnifying-bracket actually touch -- the datum the static analysis was missing.
+magnifying-bracket actually touch; the datum the static analysis was missing.
 
 Read-only: never closes/saves any document.
 

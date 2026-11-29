@@ -1,4 +1,4 @@
-r"""MSC 40923906 -- 1/4-20 x 4 in zinc-plated steel slotted fillister screw.
+r"""MSC 40923906: 1/4-20 x 4 in zinc-plated steel slotted fillister screw.
 
 Value Collection, MSC Industrial Supply: SAE J82 steel, zinc, ASME B18.6.3.
 The selected catalog identity and 4 in under-head length come from MSC's
@@ -13,8 +13,8 @@ MHA-DT-VN-61's builder alone cuts it to fit.  The 90280A* family laws for the
 head shape, slot, tip, runout and full-shank helical thread are retained as
 modeling conventions, not verified dimensions of the supplied screw.
 
-There is no vendor-model replica gate: the standalone run is catalog-only
--- it builds the recipe, checks its mass properties are sane and saves it
+There is no vendor-model replica gate: the standalone run is catalog-only;
+it builds the recipe, checks its mass properties are sane and saves it
 under cad/out/reference for inspection.
 
 Run standalone (SolidWorks open)::

@@ -1,7 +1,7 @@
 r"""Shared machinery for the McMaster reverse-engineering replicas.
 
 Extracted from ``diag_build_91829A560.py`` (the validated shoulder-screw
-replica) so every subsequent part replica -- see ``diag_build_mcmaster.py`` --
+replica) so every subsequent part replica (see ``diag_build_mcmaster.py``)
 reuses the same session helpers, vendor gates and report/render flow instead
 of re-proving them per part.
 
@@ -10,7 +10,7 @@ Ground truth comes straight from each part's harvest JSON
 ``diag_dump_part.py``): mass properties, COM and the per-face area multiset.
 Nothing vendor-derived is hardcoded here.
 
-Gate policy (relative, with absolute floors -- the fleet spans 65 mm^3 to
+Gate policy (relative, with absolute floors; the fleet spans 65 mm^3 to
 9628 mm^3, so the 91829A560 script's absolute tolerances don't transfer):
 
 - volume:   |delta| <= max(0.02 mm^3, 0.02 %)
@@ -76,7 +76,7 @@ def _spherical_cap_volume(r_rim: float, h: float) -> float:
 
 
 def vendor_truth(part_no: str) -> dict:
-    """Load the harvest JSON for one part -- the gate's ground truth."""
+    """Load the harvest JSON for one part: the gate's ground truth."""
     path = REPORTS_DIR / f"mcmaster-{part_no}-dump.json"
     if not path.exists():
         raise FileNotFoundError(
@@ -156,9 +156,9 @@ _SW_SKETCH_INFERENCE = 249
 # it has silently re-solved a scripted arc by snapping its centre to a
 # centreline midpoint and an endpoint to a horizontal alignment, at distances
 # that depend on the current zoom; it has flattened a 0.6-degree taper line
-# into a cylinder by inferring ``horizontal``; and -- this is what
+# into a cylinder by inferring ``horizontal``; and (this is what
 # ``swSketchInferFromModel`` adds over the two toggles this file used to
-# suppress -- it has snapped a scripted circle authored 0.0508 from the shank
+# suppress) it has snapped a scripted circle authored 0.0508 from the shank
 # silhouette out to the silhouette's own radius (seen live, recorded at
 # ``diag_build_93075A194.py``'s runout circle).  That last one is inference
 # FROM MODEL GEOMETRY, which id 249 alone does not govern.
@@ -202,8 +202,8 @@ SEAT_SKETCH_BASELINE: dict[str, tuple[int, bool]] = {
 #
 # These are not asserted, for two reasons.  They are ON by default, so "on" is
 # not drift; and :data:`SKETCH_DRAWING_STATE` turns off ``swSketchInference``,
-# which SOLIDWORKS documents as "Enable snapping" -- the master switch for the
-# whole family -- so a recipe that draws under the guard is already immune to
+# which SOLIDWORKS documents as "Enable snapping" (the master switch for the
+# whole family), so a recipe that draws under the guard is already immune to
 # every one of them.  Authoring straight to the sketch database
 # (:func:`draw_closed_profile`) has no snap stage at all.
 #
@@ -214,7 +214,7 @@ SEAT_SKETCH_BASELINE: dict[str, tuple[int, bool]] = {
 # outer arc endpoint has a snap competitor at exactly 0.400 mm) and
 # ``swSketchSnapsNearest``, documented as "your pointer does not need to be in
 # the immediate vicinity of another sketch entity to show inference or snap to
-# that point" -- i.e. an effectively unbounded screen-space snap radius.  One
+# that point", i.e. an effectively unbounded screen-space snap radius.  One
 # line per leaf costs nothing and makes the next failure diagnosable.
 SKETCH_SNAP_AUDIT: dict[str, int] = {
     "swSketchSnapsPoints": 266,
@@ -235,7 +235,7 @@ SKETCH_SNAP_AUDIT: dict[str, int] = {
 
 
 def audit_sketch_snaps(adapter, label: str) -> dict[str, bool | None]:
-    """Record the seat's snap family.  Reads only -- never writes, never raises.
+    """Record the seat's snap family.  Reads only, never writes, never raises.
 
     ``None`` for a member this build does not expose.  The return is the
     evidence the 2026-09-17 leaf did not have.
@@ -259,7 +259,7 @@ def apply_sketch_preferences(
 ) -> list[str]:
     """Force the sketch preferences in ``state``; report the names changed.
 
-    Idempotent, and it never reads a value in order to put it back later --
+    Idempotent, and it never reads a value in order to put it back later;
     save-and-restore-observed is what made the poisoning permanent, because the
     first run on a poisoned seat records the poisoned value as "the original"
     and faithfully writes it back forever.  Every write target here is a
@@ -270,8 +270,8 @@ def apply_sketch_preferences(
     (dispid 45, retval ``(24, 0)`` in this install's makepy module), so
     pywin32 hands back ``None`` on SUCCESS and ``if not app.Set...()`` would
     reject every write that worked.  The ``VT_BOOL`` form of this method
-    belongs to other interfaces -- ``IModelDoc``/``IModelDoc2`` (dispid 65844)
-    and ``IModelDocExtension`` (dispid 159) -- and ``adapter.swApp`` is none of
+    belongs to other interfaces (``IModelDoc``/``IModelDoc2`` (dispid 65844)
+    and ``IModelDocExtension`` (dispid 159)), and ``adapter.swApp`` is none of
     them.  This is the repo's standing COM rule (truth-test only a real
     ``VARIANT_BOOL``; verify a void mutator by authoritative read-back) and the
     same shape that once produced a false dimension-prefix failure from
@@ -331,8 +331,8 @@ def assert_seat_sketch_baseline(adapter, label: str) -> list[str]:
 def no_sketch_inference(adapter):
     """Force :data:`SKETCH_DRAWING_STATE` for a block of raw sketch drawing.
 
-    On exit the seat goes to :data:`SEAT_SKETCH_BASELINE` -- a declared
-    constant, never the observed previous value -- so the block cannot latch a
+    On exit the seat goes to :data:`SEAT_SKETCH_BASELINE` (a declared
+    constant, never the observed previous value), so the block cannot latch a
     poisoned state and cannot leave the seat looking crash-damaged to the
     pool's leaf-admission audit.
 
@@ -344,23 +344,23 @@ def no_sketch_inference(adapter):
     outermost exit restores.  No nesting exists in the fleet today (checked
     across all 15 files that use this contextmanager, lexically and through
     calls), so this is a guard against the next caller, not a fix for a live
-    bug -- but it is cheap and the failure it prevents is silent.
+    bug, but it is cheap and the failure it prevents is silent.
 
     Correctness does not depend on this contextmanager: every recipe asserts
     the seat baseline at its start, and profiles are closed by the sketch
     database welding bit-identical endpoint coordinates, which has no
-    inference term at all.  It is scoping -- it makes a recipe
+    inference term at all.  It is scoping: it makes a recipe
     self-describing at the point it draws, and it narrows the window in which
     a crash can leak the suppressed state at all.
 
     The counter is raised only AFTER the suppression write succeeds.  Raising
-    it first would pin it forever if ``apply_sketch_preferences`` threw --
-    ``SetUserPreferenceToggle`` is a COM call on a seat that may be dying, and
+    it first would pin it forever if ``apply_sketch_preferences`` threw
+    (``SetUserPreferenceToggle`` is a COM call on a seat that may be dying, and
     a seat that silently declines the write fails its read-back, which
-    ``apply_sketch_preferences`` turns into a raise -- because the ``finally``
+    ``apply_sketch_preferences`` turns into a raise) because the ``finally``
     that lowers it would never have been entered.
     Every later block on that adapter would then see a nonzero depth and
-    quietly become a no-op: suppression never applied, baseline never
+    silently become a no-op: suppression never applied, baseline never
     restored, for the life of the process.  That is the silent-disable this
     contextmanager exists to prevent, so it must not be reachable through its
     own error path.
@@ -392,7 +392,7 @@ def assert_profile_closed(
     Call immediately after ``exit_sketch``, and pass the ``feature`` name the
     sketch was just given by ``name_last_feature``.  The read itself belongs to
     ``_sketch_closure.record_sketch_closure``, which logs one uniform line, emits a
-    ``sketch.closure`` span event and returns the verdict -- so the seat is
+    ``sketch.closure`` span event and returns the verdict, so the seat is
     interrogated ONCE and both the forensics record and this decision come from
     the same numbers.  This function only decides the raise.
 
@@ -400,17 +400,17 @@ def assert_profile_closed(
     resolves a sketch when it is not told which one: caller dispatch, then a
     named feature, then the LAST ``ProfileFeature``, then
     ``GetActiveSketch2``.  After ``exit_sketch`` there is no active sketch, so
-    the last-profile-feature branch answers -- correct for a recipe that
+    the last-profile-feature branch answers; correct for a recipe that
     authored one sketch, silently WRONG for a recipe that authored two before
     checking.  A verdict on the wrong sketch is worse than no verdict, and the
     caller always knows the name it just assigned.
 
     The decision turns on the verdict's TRI-STATE ``closure``:
 
-    * ``"closed"`` -- contours exist.  Accepted.
-    * ``"open"`` -- the seat reported zero contours.  That is a MEASUREMENT of
+    * ``"closed"``: contours exist.  Accepted.
+    * ``"open"``: the seat reported zero contours.  That is a MEASUREMENT of
       the exact failure mode this module exists to prevent, so it raises.
-    * ``"unknown"`` -- the read failed.  The ABSENCE of a measurement, not a
+    * ``"unknown"``: the read failed.  The ABSENCE of a measurement, not a
       measurement of absence, so it must NOT raise: an RPC hiccup becoming a
       geometry failure would be a guard that fails closed on healthy geometry,
       which is worse than no guard.
@@ -423,7 +423,7 @@ def assert_profile_closed(
     The offline gates have already run by the time this is called:
     :func:`endpoint_merges` refuses any vertex not shared by exactly two
     segment ends, and :func:`minor_arc` refuses an endpoint that has arrived
-    at its arc's centre -- which is the realised shape of an inference snap,
+    at its arc's centre, which is the realised shape of an inference snap,
     since an outer arc's nearest wrong target is its own centre.  Those bound
     the authored INTENT.  This read-back is what bounds the seat's OUTCOME,
     and it is a gate in its own right, because nothing between the two is
@@ -439,13 +439,13 @@ def assert_profile_closed(
     closed N-segment chain whose endpoints welded keeps N points at N
     distinct places, while the same chain unwelded keeps 2N points sitting in
     N coincident pairs.  ``_point_census`` fills it in whenever the seat
-    returned point coordinates it could read -- it is gated on ``places``
+    returned point coordinates it could read; it is gated on ``places``
     being non-empty, so an unreadable census degrades it to absent, which is
     honest: the number was not measured, and an absent number must not raise
     for the same reason ``"unknown"`` closure does not.  That is the opposite
     of ``unmerged_points``, which ``_sketch_state`` derives only when it is
     given ``expected_points`` and which this path therefore could NEVER
-    populate -- a permanently absent number in the one message that has to be
+    populate; a permanently absent number in the one message that has to be
     readable off a dead leaf's log.  ``expected_points`` is not plumbed
     through to supply it, because it would be wrong here: it is compared
     against the sketch's TOTAL point count, and 99607A213 draws a revolve
@@ -489,19 +489,19 @@ def draw_closed_profile(
 
     Inference cannot participate, by two independent mechanisms.  The segments
     go straight to the sketch database (``AddToDB = True``), which bypasses the
-    inference stage entirely -- that is the same switch
+    inference stage entirely, that is the same switch
     ``diagnostics/exp_inference_zoom.py`` flips to MEASURE inference, so it is
     the one control this repo has already characterised.  And the seat's
     sketch-inference / automatic-relations user preferences are forced off for
     the duration (:func:`no_sketch_inference`), so a future change of drawing
-    path cannot quietly re-admit it.
+    path cannot silently re-admit it.
 
     That matters because inference snapping is SCREEN-space: its tolerance is
     pixels, and nothing on the authoring path fits, orients or even reads the
     view (the only ``ViewZoomtofit2``/``ShowNamedView2`` calls in the adapter
     are inside ``export_image``, i.e. after the geometry exists).  A profile
     authored through inference therefore depends on the seat's window size and
-    the template's zoom -- unasserted, unrecorded, and different per worker.
+    the template's zoom; unasserted, unrecorded, and different per worker.
     Writing direct to the database has no pixel term at all, which is why this
     path produces identical geometry at any view scale.
 
@@ -510,7 +510,7 @@ def draw_closed_profile(
     an exact-coordinate endpoint written straight to the sketch DB is
     coalesced there at creation: the loop closes with no relation at all.
     That is not an assumption, it is the behaviour ``_sketch.add_line_chain``
-    has always relied on -- it authors ZERO closure relations and its loops
+    has always relied on; it authors ZERO closure relations and its loops
     close, on every worker, for every rectilinear part in the fleet.
 
     So this function does NOT ask for a ``merge`` relation, and asking would
@@ -520,7 +520,7 @@ def draw_closed_profile(
     into one point it has nothing to merge, and
     ``ISketchRelationManager.AddRelation`` answers ``None`` without raising.
     The adapter cannot tell that apart from a refusal, so it reports
-    "SolidWorks rejected 'merge' relation" -- which is exactly what failed
+    "SolidWorks rejected 'merge' relation", which is exactly what failed
     both profiles on 2026-09-18, on three different workers, always on the
     FIRST pair, because every pair is in that state.
 
@@ -531,7 +531,7 @@ def draw_closed_profile(
     :func:`assert_profile_closed` measures that it did: an unwelded pair
     survives the sketch as two points at one place and raises there.
 
-    ``loops`` is the number of closed loops the profile must form -- 2 for a
+    ``loops`` is the number of closed loops the profile must form; 2 for a
     ring (outer boundary plus the hole), 1 for a plain region.  It is ASSERTED
     offline, against the coordinates, before any COM call: that assertion plus
     the measured weld ARE the closure guarantee, and together with
@@ -543,7 +543,7 @@ def draw_closed_profile(
     ``exit_sketch`` by :func:`assert_profile_closed`, which the CALLER invokes
     because the read resolves the last profile feature's sketch and so needs
     the sketch closed.  The pair is what makes a success comparable with a
-    failure -- the leaf that failed on 2026-09-17 recorded neither.
+    failure; the leaf that failed on 2026-09-17 recorded neither.
 
     Returns the created entity IDs, in ``segments`` order.
     """
@@ -664,7 +664,7 @@ def thread_sweep_cut(
 ):
     """The decoded vendor Cut-Sweep: obsolete ``InsertCutSwept5`` with the
     profile at mark 1, the helix at mark 4 and (optionally) an explicit
-    SOLIDBODY scope -- the modern CreateDefinition path fails body-scoped
+    SOLIDBODY scope; the modern CreateDefinition path fails body-scoped
     cuts (see the 91829A560 postmortem)."""
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
     from solidworks_mcp.adapters.solidworks.features import (
@@ -724,7 +724,7 @@ def thread_sweep_cut_modern(adapter, profile: str, path: str, feature_name: str)
     obsolete InsertCutSwept5 under-removes ~0.4% of the groove volume vs
     the vendor's feature (measured on 91829A560 AND 94025A150); this path
     reproduces the vendor's authoring route.  (It failed on 91829A560 only
-    for the BODY-SCOPED case -- single-body parts can use it.)"""
+    for the BODY-SCOPED case; single-body parts can use it.)"""
     from solidworks_mcp.adapters.solidworks.features import (
         _select_named_feature,
     )
@@ -1149,7 +1149,7 @@ def gate_and_save(adapter, part_no: str, truth: dict) -> dict:
 
         rep_stl = OUT_DIR / f"{part_no}-replica.stl"
         ven_stl = OUT_DIR / f"{part_no}-vendor.stl"
-        # export each from a FRESH open -- exporting the live session doc
+        # export each from a FRESH open: exporting the live session doc
         # produced a truncated mesh (stale selection state)
         close_all(adapter)
         for src, dst in (

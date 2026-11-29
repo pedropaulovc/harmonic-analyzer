@@ -1,4 +1,4 @@
-r"""McMaster 98381A216 -- alloy steel dowel pin, 1/8" diameter, 5/16" long.
+r"""McMaster 98381A216: alloy steel dowel pin, 1/8" diameter, 5/16" long.
 
 One of the 98381A* sizes built by the shared recipe in
 ``diag_mcmaster_dowel.py`` (see its docstring for the catalogue facts).

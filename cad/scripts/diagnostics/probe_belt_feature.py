@@ -2,13 +2,13 @@ r"""SEAT SPIKE: validate the SW Belt/Chain assembly feature on paper-drive.
 
 Two things in one seat run, so I do not burn multiple COM sessions:
 
-1. **Topology dump** -- open the built ``pd-paper-drive.SLDASM`` and log every
+1. **Topology dump**: open the built ``pd-paper-drive.SLDASM`` and log every
    top-level component (name + referenced configuration) and every mate. This
    is how the crank -> chain -> knob -> rack-pinion -> platen feed path is read
    (per [[verify-assumptions-live-sw]]: probe the live model, do not trust
    stale comments).
 
-2. **Belt/Chain feasibility** -- attempt to create a Belt/Chain assembly feature
+2. **Belt/Chain feasibility**: attempt to create a Belt/Chain assembly feature
    coupling the T12 crank sprocket <-> T24 knob sprocket via
    ``IFeatureManager.CreateDefinition(swFmBeltAndChain)`` ->
    ``sw_type_info.early_bound(data, "IBeltChainFeatureData")`` (the null-fix
@@ -48,7 +48,7 @@ from solidworks_mcp.adapters.solidworks.features import _flag_feature_methods  #
 
 # swFeatureNameID_e.swFmBeltAndChain = 119. Verified via .NET reflection on
 # SolidWorks.Interop.swconst.dll (swFmLocalChainPattern=112 cross-checked against
-# memory). NOT 92 -- a wrong value makes CreateDefinition return null.
+# memory). NOT 92: a wrong value makes CreateDefinition return null.
 SW_FM_BELT_AND_CHAIN = 119
 
 
@@ -74,7 +74,7 @@ def build(adapter) -> dict[str, str]:
         return _explore(adapter)
     finally:
         # Close the driven (possibly belt-dirtied) model WITHOUT a save prompt, even
-        # on an exception -- a headless run must not hang on the save modal or leave
+        # on an exception; a headless run must not hang on the save modal or leave
         # the modified session resident (codex #189). _discard closes the active
         # title first, then CloseAllDocuments as a backstop with nothing left dirty.
         from _session import discard_open_documents as _discard_open_documents  # noqa: E402

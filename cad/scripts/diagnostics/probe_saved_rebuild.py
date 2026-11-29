@@ -2,7 +2,7 @@
 
 Opens the saved .SLDASM fresh (CloseAllDocuments first), confirms
 NeedsRebuild2=1, then enumerates top-level components and their child docs to
-find which one carries the dirty flag / What's Wrong entry — pointing at the
+find which one carries the dirty flag / What's Wrong entry; pointing at the
 specific build step the migration changed.
 
     uv run python cad/scripts/diagnostics/probe_saved_rebuild.py frame

@@ -4,20 +4,20 @@ The polished-steel strap that carries one end of the alignment-pinion
 drum (p. 68 close-ups, shot from the BACK side): a short rounded-end
 flat bar with a O6.35 pivot bore below (the torque shaft,
 build_dt_pinion_pivot_shaft.py) and a O8 arbor bore above (the steel
-arbor, build_dt_pinion_arbor.py) -- plus a BLIND O4 bore in the WEST EDGE
+arbor, build_dt_pinion_arbor.py), plus a BLIND O4 bore in the WEST EDGE
 just above the pivot (PR8, page001_img01): it seats the cam-follower
 pin (build_dt_pinion_cam_pin.py) that rests ON the lift rod's eccentric
 cam collar (build_dt_pinion_cam.py) from above, so turning the lever
 raises the collar under the pin and swings the drum east into mesh.
 (PR5's O3 tail CROSS-bore at drop 6.25 is retired: the photo puts the
 fatter pin near pivot height, and only a blind edge seat clears the
-pivot bore there -- a through bore at drop 2 would cut into it.)
+pivot bore there; a through bore at drop 2 would cut into it.)
 
 Layout: pivot bore at the origin, arbor bore at (0, C2C), strap up +Y,
 thickness z 0..THICKNESS; the blind follower seat runs along X into the
 -X edge at (y -PIN_DROP, z mid), PIN_SEAT deep from the flat flank face
 at x -R_END.  PIN_DROP is negative, so the seat sits ABOVE the pivot on the
-STRAIGHT flank -- clear of both cap arcs.  The solid flank preserves the
+STRAIGHT flank, clear of both cap arcs.  The solid flank preserves the
 complete follower-seat mouth around its axis.
 The assembly composes a Ry(180) into the strap's lean pose, so local -x (the
 seat edge) reads machine WEST and the origin lands at the strap's NORTH
@@ -243,7 +243,7 @@ def build(adapter) -> dict[str, str]:
 
     # Editable knobs (Tools > Equations): the strap width (= cap radius x 2), the
     # bore-to-bore centre distance and the bore diameters. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads BARE
+    # load-bearing: this is an INCH document and the equation manager reads BARE
     # numbers in document units (an unsuffixed 22 = 22 in). Thickness is the
     # extrude feature parameter (built with the literal); StrapThickness is
     # declared so a GUI edit sees the knob.
@@ -298,7 +298,7 @@ def build(adapter) -> dict[str, str]:
     )
     set_sketch_direct_db(adapter, False)
     # Cap arcs: centre + radius + endpoint alignment (one angle constraint
-    # per endpoint -- centre + radius + both endpoints fully located would
+    # per endpoint; centre + radius + both endpoints fully located would
     # over-define an arc's 5 DOF). The side edges carry no relations of
     # their own: their endpoints merged with the cap endpoints at creation,
     # so the four h-aligned cap ends pin them too.
@@ -313,11 +313,11 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(bottom_cap, None, "radial", R_END),
     )
     strap.record("BottomCapRadius", '"StrapWidth" / 2')
-    # The top cap is CONCENTRIC with the arbor bore -- that is the design intent,
+    # The top cap is CONCENTRIC with the arbor bore, that is the design intent,
     # so say it as a constraint instead of re-dimensioning the rise. (The obvious
     # alternative, anchor_point_to_origin + an ArborCentreRise = "C2C" equation,
     # fails live: SolidWorks rejects ANY equation binding on that point-to-origin
-    # distance dim -- even a literal 43mm -- erroring the Equations folder on
+    # distance dim, even a literal 43mm, erroring the Equations folder on
     # rebuild, while the identical dim on the bore circle takes "C2C" fine.
     # Probed 2026-07-02; same bug class as the magnifying-lever dome radius.)
     check(
@@ -489,7 +489,7 @@ def build(adapter) -> dict[str, str]:
 
     # Named bore axes for the assembly: the pivot bore (Axis1) rides the torque
     # shaft, the arbor bore (Axis2) journals the pinion. The p2 swing group keys
-    # off these (concentric to the shaft + lock the pinion in -- build_drive_train).
+    # off these (concentric to the shaft + lock the pinion in; build_drive_train).
     pivot_axis = name_bore_axis(
         adapter, "Right Plane", 0.0, "Top Plane", 0.0, "pivot bore"
     )

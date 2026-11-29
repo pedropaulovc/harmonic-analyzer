@@ -1,4 +1,4 @@
-r"""McMaster 91794A112 -- #4-40 x 5/8 18-8 stainless fillister screw.
+r"""McMaster 91794A112: #4-40 x 5/8 18-8 stainless fillister screw.
 
 Catalog dimensions come from the McMaster product table (head 0.183 x 0.107,
 the 90280A108's head on a 15.875 fully threaded shank). Reuses the existing
