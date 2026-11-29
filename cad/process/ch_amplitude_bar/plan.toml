@@ -511,7 +511,7 @@ name = "Torque wrench covering 20 N·m (15 ft·lb)"
 ref = "torque-wrench"
 [[tools]]
 id = "hex-bit-5mm"
-name = "5 mm hex bit or socket for the torque wrench (owner to confirm)"
+name = "5 mm hex bit for the torque wrench"
 ref = "hex-bit-5mm"
 [[tools]]
 id = "square"
