@@ -163,6 +163,22 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "oil"
+name = "Barricade oil"
+ref = "barricade-birchwood-casey"
+status = "to_order"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank from the sheet"
@@ -218,7 +234,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Blue the blank. Scribe the far end {{cad.far_end_length_in:.3dot}} from the locating end and the roof edge {{cad.roof_edge_height_in:.3dot}} from the locating edge with the height gauge, the blank stood on that edge (then on the locating end) against a 1-2-3 block on the surface plate. File each down to its line, square to the locating edge and end."
 feed = "hand"
-inspection = "Length {{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} (locating end to far end) and height {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} (locating edge to roof edge), calipers at both ends of each. Over: file to the line again and recheck; under: stop and tell the owner."
+inspection = "Length {{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} (locating end to far end) and height {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} (locating edge to roof edge), calipers at both ends of each. Over: file to the line again and recheck; under: scrap it and saw another blank (Setup 1)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.roof_edge_height_band_mm}}" },
@@ -231,7 +247,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Scribe {{cad.roof_chamfers_size_in:.3dot}} from each roof corner along the roof edge and down each end. File each of the two roof corners off at 45° to its two marks (the locating-edge corners stay sharp, edge break only)."
 feed = "hand"
-inspection = "Each roof chamfer {{cad.roof_chamfers_size_min_in:.2f}}–{{cad.roof_chamfers_size_max_in:.2f}} along the roof and down the end, calipers; 45° ±1°: no light under the combination square's 45° face. Small or off angle: file again and recheck; over {{cad.roof_chamfers_size_max_in:.2f}}: stop and tell the owner."
+inspection = "Each roof chamfer {{cad.roof_chamfers_size_min_in:.2f}}–{{cad.roof_chamfers_size_max_in:.2f}} along the roof and down the end, calipers; 45° ±1°: no light under the combination square's 45° face. Small or off angle: file again and recheck; over {{cad.roof_chamfers_size_max_in:.2f}}: scrap it and saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfers_size_band_mm}}" }]
 
 [[setups.operations]]
@@ -303,7 +319,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Pilot depth in the block: drop the #49 drill into each pilot shank end first, so it bottoms where the point begins; the calipers' depth rod from the block face to the drill's end, subtracted from the drill's miked length."
-inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30, the title block's .XX row). Short: the next op. Deep: stop and tell the owner (the block's back wall)."
+inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30, the title block's .XX row). Short: the next op. Deep: the block is out of its drawing: note the depth in the logbook, scrap the block and make another by its traveler, then pair it with a new plate from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
@@ -369,12 +385,12 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Each hole's size: the #40 drill's shank must not enter. The lower limit rests on the #41 drill that cut the hole (.096, miked before Setup 4)."
-inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the #40 shank (.098, miked) does not enter either hole; the #41 (miked .094–.098) cut it. The #40 enters: stop and tell the owner."
+inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the #40 shank (.098, miked) does not enter either hole; the #41 (miked .094–.098) cut it. The #40 enters: scrap the plate and make another from Setup 1."
 gauge_checks = [{ gauge = "ms-plate-hole-drill-shanks", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Each hole's place: the #41 shank in the hole; the calipers from the locating end and from the locating edge to the shank's far side, less half its miked Ø."
-inspection = "Record: holes {{cad.clearance_hole_1_station_min_in:.3dot}}–{{cad.clearance_hole_1_station_max_in:.3dot}} and {{cad.clearance_hole_2_station_min_in:.3dot}}–{{cad.clearance_hole_2_station_max_in:.3dot}} from the locating end, {{cad.clearance_hole_1_height_min_in:.3dot}}–{{cad.clearance_hole_1_height_max_in:.3dot}} from the locating edge (the drawing's references; note 1's screw trial, the fit after blackening, is the requirement). Outside: the pair still fits (the holes came from the block's pilots); record it and tell the owner (the webs)."
+inspection = "Record: holes {{cad.clearance_hole_1_station_min_in:.3dot}}–{{cad.clearance_hole_1_station_max_in:.3dot}} and {{cad.clearance_hole_2_station_min_in:.3dot}}–{{cad.clearance_hole_2_station_max_in:.3dot}} from the locating end, {{cad.clearance_hole_1_height_min_in:.3dot}}–{{cad.clearance_hole_1_height_max_in:.3dot}} from the locating edge (the drawing's references; note 1's screw trial, the fit after blackening, is the requirement). Outside: the pair still fits (the holes came from the block's pilots): note the readings in the logbook and carry on."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.clearance_hole_1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.clearance_hole_2_station_band_mm}}" },
@@ -396,22 +412,22 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy (the chemical-resistant gloves, apron and goggles are on hand). Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the label: severe skin burns and eye damage; P280: protective gloves, protective clothing, eye and face protection). Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
+instruction = "Gloves, apron and goggles on. Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Swab or brush the Brass Black on both faces, the edges and into both holes; let it act about one minute (the maker's time). Rinse in cold water; pat dry. Solution and rinse waste to local rules, not down the drain (label: very toxic to aquatic life)."
+instruction = "Swab or brush the Brass Black on both faces, the edges and into both holes; let it act about one minute. Rinse in cold water; pat dry."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess (the maker's step)."
+instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Fit after blackening, once MHA-MS-02 is tapped: the plate on the block, pair marks together; both MHA-MS-VN-51 screws enter freely through the plate and their heads seat on it."
-inspection = "Both screws enter by hand and seat; the plate lies flat on the block. Tight: stop and tell the owner; do not open the holes."
+inspection = "Both screws enter by hand and seat; the plate lies flat on the block. Tight: do not open the holes; wash them with the Cleaner-Degreaser and try again. Still tight: scrap the plate and make another from Setup 1."
 gauge_checks = "other"

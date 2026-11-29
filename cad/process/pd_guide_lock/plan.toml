@@ -109,7 +109,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Before sawing, mike the strip's thickness at three places along the first 6 in (the drawing's thickness is the strip as supplied)."
-inspection = "Thickness {{cad.front_face_thickness_min_in:.4dot}}–{{cad.front_face_thickness_max_in:.4dot}} at all three (micrometers). Outside: stop and tell the owner; do not use the strip."
+inspection = "Thickness {{cad.front_face_thickness_min_in:.4dot}}–{{cad.front_face_thickness_max_in:.4dot}} at all three (micrometers). Outside: do not use the strip; get another."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.front_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
@@ -168,7 +168,7 @@ tool = "radius"
 drilling = "none"
 sizing = "other"
 feed = "hand"
-instruction = "Only if Op 50's screen failed. The 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again. The 5/64 leaf showing light at its middle (rounder than R.0781, which may still be inside R{{cad.corners_radius_max_in:.2dot}}): set the plate aside for the owner to judge; make the spare meanwhile."
+instruction = "Only if Op 50's screen failed. The 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again. The 5/64 leaf showing light at its middle (rounder than R.0781; the leaves cannot prove it inside R{{cad.corners_radius_max_in:.2dot}}): set the plate aside, note it in the logbook and make the spare in its place."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -195,23 +195,23 @@ instruction = "To buy before this setup (none on record): #0 steel wool, alcohol
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and oiled (its holes are drilled at assembly and left bare and oiled there). Brownells Oxpho-Blue (on hand) is the drawing's black oxide (owner ruling 2026-11-28); follow its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and oiled (its holes are drilled at assembly and left bare and oiled there). Blacken it with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already (the maker's step 1: brighten with abrasive)."
+instruction = "Gloves, apron and goggles on. Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]

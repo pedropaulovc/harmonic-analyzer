@@ -217,6 +217,11 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 
+[[tools]]
+id = "square"
+name = "Combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Turn both cams and part them off"
@@ -370,7 +375,7 @@ feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "bore ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{cad.bore_eccentricity_mm}}" },
 ]
-inspection = "Before unclamping, chips blown out and the bore oiled: an MHA-DT-17 rod (or a length of its 1/4 ground stock) slides into the bore by hand and through it (fit audit F19: .2510 REAM THRU, the rod is the gauge)."
+inspection = "Before unclamping, chips blown out and the bore oiled: an MHA-DT-17 rod (or a length of its 1/4 ground stock) slides into the bore by hand and through it (.2510 REAM THRU, the rod is the gauge)."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -498,7 +503,7 @@ inspection = "Eccentricity {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_e
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.bore_eccentricity_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Thin wall from that eccentricity: O.D./2 − eccentricity − {{cad.bore_dia_max_in:.4dot}}/2 (the reamed bore's largest, fit audit F19: no pins)."
+instruction = "Thin wall from that eccentricity: O.D./2 − eccentricity − {{cad.bore_dia_max_in:.4dot}}/2 (the reamed bore's largest, no pins)."
 feed = "hand"
 inspection = "Thin wall at least {{cad.bore_thin_wall_min_mm:in.4dot}}."
 gauge_checks = "other"

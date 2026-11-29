@@ -222,6 +222,11 @@ name = "Pin gauge .040 minus (the minus set on order)"
 ref = "pin-gauges"
 status = "not_received"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"

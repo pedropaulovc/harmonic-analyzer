@@ -53,7 +53,7 @@
   <circle class="part-removed" cx="880" cy="150" r="29.97"/>
   <circle class="centre-line" cx="880" cy="150" r="14.22"/>
   <circle class="cutter" cx="887.11" cy="150" r="15.75"/>
-  <path class="arrow" d="M895.47 122.53 A34.1 34.1 0 0 1 914.1 156"/>
+  <path class="arrow" fill="none" d="M895.47 122.53 A34.1 34.1 0 0 1 914.1 156"/>
   <text class="label" x="970" y="90">1/16 in end mill (Ø.062), the file's</text>
   <text class="label" x="970" y="106">first plunge, at a quarter feed,</text>
   <text class="label" x="970" y="122">near clip 1's left hole's centre;</text>

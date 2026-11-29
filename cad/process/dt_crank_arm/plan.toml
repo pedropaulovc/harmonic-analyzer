@@ -83,7 +83,7 @@ rows = [
   ["As supplied", "Width and thickness are the bar's, as supplied (drawing note 1): no face or edge is machined."],
   ["Not made here", "The seam (5/32 drill .17 deep, drawing note 3) is drilled at assembly, not here."],
   ["To buy", "Setup 1: the 48 in steel rule; Setup 4: the air chamfer tool's steel inserts."],
-  ["Bought, not received", "Setups 2 and 3: the spring tap guide; Setup 4: the .118 minus pin gauge and the air chamfer tool."],
+  ["Bought, not received", "Setups 2 and 3: the spring tap guide; Setup 4: the .118 minus pin gauge."],
 ]
 
 [cad]
@@ -287,7 +287,6 @@ status = "not_received"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
@@ -298,6 +297,10 @@ id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"
 status = "to_order"
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
 
 [[setups]]
 machine_kind = "other"
@@ -321,7 +324,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_mi
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at both ends and the middle, and its width at the middle. Pick the better wide face as the OUTBOARD face and the straighter edge as the TOP edge; mark O on the outboard face and T on the top edge with marking fluid at the blank's left end (the hub end): O up, T away from you."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied (drawing note 1), this traveler's incoming-stock gate. Outside either: set the blank aside and tell the owner."
+inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied (drawing note 1), this traveler's incoming-stock gate. Outside either: mike again; still outside, the bar is not the drawing's: make no arm from it and note the readings in the logbook."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = [25.2984, 25.5016] },
@@ -333,7 +336,7 @@ title = "Hub end: seat, round, anchor hole and mark spot"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw, their left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left end faces (steel rule), so the seat and the anchor hole break through into air: they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the blank's right end and short of the spacer. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) to the LEFT, overhanging the jaws' left ends by {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} (steel rule from the jaws' left end face to the blank's end): the anchor hole between the jaws, the seat's axis .25–.35 past them and the R.50 round's tip .75–.85. The spacer lying on the vise bed, NOT on the parallels, at the jaws' RIGHT ends, its right end level with the jaws' right end faces, same way up, so the jaws close square on it and on the blank. Tap the blank down on both parallels with a soft hammer and tighten: the parallels must not slide. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
+holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw, their left ends a little right of the jaws' left end faces, so the seat and the anchor hole break through into air; they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the blank's right end and short of the spacer. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) overhanging the jaws' left ends. The spacer on the vise bed, NOT on the parallels, at the jaws' RIGHT ends, same way up, so the jaws close square on it and on the blank. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
 datum = "Programs dt-crank-arm-01-hub-end (T1, T2, T3) and dt-crank-arm-02-anchor-tap (T6). G54: X0 the blank's left end, +X toward the jaws; Y0 the fixed jaw's face (the T edge), the blank at −Y; Z0 the O face. Every move between cuts runs above the jaw tops."
 diagram = { file = "diagrams/hub-end.svg", alt = "dt-crank-arm-01-hub-end T1, to scale: plan from above, the T edge on the fixed jaw at the top, the hub end overhanging the jaws' left ends {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}}, the anchor between the jaws; the 3/8 end mill on the seat's G2 helix; the parallels dashed under it from {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left ends, {{process.parallel_length_mm:in.2f}} long, and the spacer on the vise bed at the jaws' right ends. Below, a section through the seat from the front: its end at Z{{process.through_bottom_mm:in.4dot}}, through into air left of the parallels. Dashed: the seat and the R.50 round." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", -1.0342], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
@@ -341,8 +344,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
+instruction = "Load: the parallels' left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left end faces (steel rule). The blank's hub end {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} past the jaws' left ends (steel rule from the jaws' left end face to the blank's end): the anchor hole between the jaws, the seat's axis .25–.35 past them and the R.50 round's tip .75–.85. The spacer's right end level with the jaws' right end faces. Tap the blank down on both parallels with a soft hammer and tighten: the parallels must not slide."
+feed = "hand"
+
+[[setups.operations]]
 instruction = "Check the hold, the vise tightened: the .0015 leaf of the feeler set tried between each jaw face and the spacer, at the spacer's right end; then each parallel pushed by hand at its right end."
-inspection = "The .0015 leaf enters at the spacer on neither jaw, and neither parallel slides (the blank is down on both). A leaf enters (the jaw plates do not reach the spacer on the bed) or a parallel slides: stop and tell the owner."
+inspection = "The .0015 leaf enters at the spacer on neither jaw, and neither parallel slides (the blank is down on both). A leaf enters: the jaw plates do not reach the spacer; set it on the bed fully between them. A parallel slides: tap the blank down onto both again. Tighten and check again."
 # A fit-up, not a measured band: the leaf is the NO-GO for the jaw plates
 # bearing on the spacer (D49), the parallels' hold a hand check.
 gauge_checks = "other"
@@ -398,7 +405,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Blow out the chips. Seat: telescoping gauge and micrometer across it at two places 90° apart, mid-thickness. Write both readings on a tag wired to the arm (the pivot-station check uses them); MHA-DT-31's seat is later turned to this arm by trial (drawing note 2), so the arm goes with it to the lathe."
 feed = "hand"
-inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Out: stop and tell the owner; do not re-cut."
+inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Out: measure again; still out, scrap the blank and make another from Setup 1 (do not re-cut)."
 gauge_checks = [
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
@@ -447,7 +454,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [-104.14, 0], clamp_mm = [
 
 [[setups.operations]]
 instruction = "Check the hold as in Setup 2: the .0015 feeler leaf between each jaw face and the spacer at its right end; each parallel pushed by hand at its right end."
-inspection = "The .0015 leaf enters at the spacer on neither jaw, and neither parallel slides. A leaf enters or a parallel slides: stop and tell the owner."
+inspection = "The .0015 leaf enters at the spacer on neither jaw, and neither parallel slides. A leaf enters or a parallel slides: reseat the spacer or the arm as in Setup 2, tighten and check again."
 gauge_checks = "other"
 feed = "hand"
 
@@ -556,7 +563,11 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every edge of both rounds with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the two sawn-edge corners where the rounds meet the edges, the seat's outboard (O face) mouth, the anchor hole's two mouths and the pivot hole's underside mouth (not the countersink) with the deburring tool and smooth file. Run the taps through again by hand to clear the burrs. Wash off the oil and chips."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every edge of both rounds with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "With the deburring tool and smooth file, to the same break: the two sawn-edge corners where the rounds meet the edges, the seat's outboard (O face) mouth, the anchor hole's two mouths and the pivot hole's underside mouth (not the countersink). Run the taps through again by hand to clear the burrs. Wash off the oil and chips."
 feed = "hand"
 
 [[setups.operations]]
@@ -566,25 +577,25 @@ drilling = "none"
 sizing = "other"
 instruction = "Seat's inboard mouth (the face down until now, the one that bears on MHA-DT-31's shoulder): turn the arm over and scrape a 45° chamfer round the mouth with the deburring tool's blade, even all round, leg {{cad.hub_seat_mouth_chamfer_nominal_in:.3dot}}. It clears the hub's R{{cad.hub_seat_mouth_chamfer_clears_in:.3dot}} MAX shoulder root so the arm lands flat. Read the mouth's diameter with the calipers' inside jaws at the face: the leg is half of (mouth − the seat's tagged reading)."
 feed = "hand"
-inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: stop and tell the owner."
+inspection = "Leg {{cad.hub_seat_mouth_chamfer_min_in:.3dot}}–{{cad.hub_seat_mouth_chamfer_max_in:.3dot}}, even all round. Short: scrape on. Over: scrap the arm and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Anchor edge offset: a #50 shank in the anchor hole; calipers from the T edge to the shank's far side, less half the shank's miked diameter."
 feed = "hand"
-inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: stop and tell the owner."
+inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: measure again; still out, scrap the arm and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Anchor station along the arm: the #50 shank still in; calipers from the hub end's tip (on the seat's axis line, R.50 from the axis, cut with the seat) to the shank's far side, less .500 and half the shank."
 feed = "hand"
-inspection = "Anchor {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} along the arm from the seat's axis. Out: stop and tell the owner."
+inspection = "Anchor {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} along the arm from the seat's axis. Out: measure again; still out, scrap the arm and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Countersink: the arm on the surface plate, O face up. Zero the height gauge on the O face beside the pivot hole. Stand the .118 minus pin end-down in the countersink and read its top; less the pin's miked length, that is where the pin's end sits (90° cone: (rim − pin)/2 below the face)."
 feed = "hand"
-inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: reject (the drawing's MAX)."
+inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: read again; still lower, scrap the arm (the drawing's MAX) and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
   { gauge = "height-gauge", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
@@ -593,7 +604,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Pivot station: a #43 shank in the pivot hole; outside jaws from the seat's near wall to the shank's far side, plus half the seat's tagged diameter, less half the shank."
 feed = "hand"
-inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: stop and tell the owner."
+inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: measure again; still out, scrap the arm and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pivot_tap_station_band_mm}}" }]
 
 [[setups.operations]]

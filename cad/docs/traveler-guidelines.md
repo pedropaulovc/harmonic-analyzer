@@ -449,7 +449,14 @@ paperwork and **not** a second engineering drawing:
   - fixtures wildly disproportionate to a loose band;
   - multi-sentence design-history or physics essays inside an op row;
   - production QA paperwork (FAI / AS9102 forms, operator sign-off blocks, lot
-    traceability, SPC/Cpk, calibration logs, PPE boilerplate).
+    traceability, SPC/Cpk, calibration logs, PPE boilerplate);
+  - printed provenance (owner 2026-11-29): who ruled or measured what and
+    when, an issue number, a listing or maker's-sheet citation, or that an
+    item is "on hand" (provenance stays in plan comments);
+  - sending the reader to the owner (owner 2026-11-29: "the machinist IS the
+    owner"): "stop and tell the owner", "ask the owner", "owner decides". A
+    failed check names the action (measure again, recut, scrap and remake,
+    note it in the logbook, work it out from the drawing).
 
 ### Rule T16 — Manual lathe setups
 
@@ -495,7 +502,8 @@ reading in inches, the controller never switched to mm), speeds and belts,
 homing and when to home again, the
 re-check of a zero after homing, Feed Hold / Reset, tool changes at an `M6`,
 proving a file in air, burrs off before a face seats, the work stop and its rod
-before a touch-off, what "stop and tell the owner" means, the picture colours
+before a touch-off, what to do on a failed check, the finishing chemicals'
+hazards (owner 2026-11-29: once per product, not in every op), the picture colours
 and the disclaimer that a traveler is not approval to machine. On the rendered
 sheet:
 

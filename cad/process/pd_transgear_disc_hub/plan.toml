@@ -106,7 +106,7 @@ title = "Transgear Disc Hub"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass, 360-H02 half-hard, 1-1/8 in round (drawing: {{cad.material_name}})"
-stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar, on hand (one 3 in piece); Setup 1 takes about {{process.bar_use_in:.2dot}} in of it. Chuck it with at least 1.5 in in the jaws."
+stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar (one 3 in piece); Setup 1 takes about {{process.bar_use_in:.2dot}} in of it. Chuck it with at least 1.5 in in the jaws."
 shop = "../shop"
 stock_refs = ["c360-round-1-1-8"]
 material_key = "lathe-c360"
@@ -363,6 +363,11 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: turn the flange and the hub body, part off long"
@@ -474,7 +479,7 @@ speed_kind = "other"
 tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} with the micrometer over two opposite blades, each setting on the set's piece whose range covers it. Its centre on the tailstock centre, a tap wrench on its square: turn it clockwise seen from the tailstock (its cutting direction) only, winding the tailstock in to keep the centre seated, through the trial hole until the blades' back ends reach the face; draw it out still turning clockwise. Open it to {{process.ream_second_set_in:.4dot}} and ream again the same way."
+instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}}, the micrometer over two opposite blades (the set's piece whose range covers it). Its centre on the tailstock centre, a tap wrench on its square: turn it clockwise only, seen from the tailstock, winding the tailstock in to keep the centre seated, until the blades' back ends reach the face; draw it out still turning clockwise. Open it to {{process.ream_second_set_in:.4dot}}; ream again the same way."
 inspection = "Trial hole: the GO passes through, the NO-GO does not enter. Write the reamer's setting, miked over its blades, here as R."
 gauge_checks = "other"
 feed = "hand"
@@ -522,7 +527,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Write F = T (Op 120) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check. S under {{cad.spigot_diametral_clearance_min_in:.3dot}}: take the last cut at half of ({{process.spigot_aim_shake_in:.3dot}} less S), then a spring pass. Then face the flange's rear face out to the rim at Z-F on the .001 in/rev cross feed, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
+instruction = "Write F = T (Op 120) less {{cad.flange_front_face_thickness_mm:in.3dot}}, the flange's thickness. Sharp-nose tool, on centre: turn the spigot from Z0 to Z-F at the .0025 in/rev power feed to Ø{{process.spigot_first_dia_in:.3dot}}, miked. Spindle stopped, try the reamed MHA-PD-06 disc on it and read its shake S as in the Check (too tight or loose: the next op). Then face the flange's rear face out to the rim at Z-F on the .001 in/rev cross feed, the root left sharp (R{{cad.spigot_root_radius_max_mm:in.3dot}} MAX)."
 settings = "lathe-sharp-nose-c360"
 cut_diameter_mm = "{{cad.spigot_dia_ref_mm}}"
 inspection = "The spigot is accepted by its mate: spindle stopped, slip the reamed MHA-PD-06 disc over the spigot up to the flange, the DTI on the carriage with its tip on the top of one of the disc's teeth; push the disc toward the DTI and pull it away, the hub not moving: the reading changes by {{cad.spigot_diametral_clearance_min_in:.3dot}}–{{cad.spigot_diametral_clearance_max_in:.3dot}}. The flange's face at Z-{{cad.spigot_length_min_in:.3dot}} to Z-{{cad.spigot_length_max_in:.3dot}}, the tool's point touched on it; the flange {{cad.flange_front_face_thickness_min_in:.3dot}}–{{cad.flange_front_face_thickness_max_in:.3dot}} thick at the rim, micrometer."
@@ -568,7 +573,7 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The GO refused in Op 190: open the reamer {{process.ream_open_step_in:.4dot}}, ream the trial piece with it at the bench (the bench vise's aluminium soft jaws; the tap wrench, clockwise only) and try both pins there. The NO-GO entering the trial piece: stop and tell the owner. The NO-GO still refused there: ream the bore again at that setting as Op 190 and try both pins. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
+instruction = "The GO refused in Op 190: open the reamer {{process.ream_open_step_in:.4dot}}, ream the trial piece with it at the bench (the bench vise's aluminium soft jaws; the tap wrench, clockwise only) and try both pins there. The NO-GO entering the trial piece: no setting fits the bore; scrap it, note both settings in the logbook and make another from Setup 1. The NO-GO still refused there: ream the bore again at that setting as Op 190 and try both pins. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -590,7 +595,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 1/2 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The hub upright, the flange's front face down on both stacks' tops, the body hanging in the {{process.flange_parallel_gap_mm:in.3dot}} gap between them, the spigot up; gripped on the flange's rim, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand {{process.flange_jaw_top_mm:in.3dot}} above the flange's rear face."
-datum = "Program pd-transgear-disc-hub-01-flange-holes (cam:pd_transgear_disc_hub). G54: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 230–240."
+datum = "Program pd-transgear-disc-hub-01-flange-holes (cam:pd_transgear_disc_hub). G54: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240). The hub disturbed before any cut: seat it again and repeat Ops 230–240; once a hole is spotted: scrap it and make another from Setup 1."
 diagram = { file = "diagrams/flange.svg", alt = "The hub upright, the flange's front face on two stacked parallels in the vise, the body hanging between them, gripped on the flange's rim; the three #51 holes drilled through the flange on the Ø.75 circle into the gap." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.flange_dia_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_length_mm}}", parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
@@ -644,7 +649,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Before clamping, mike the hub body .15 from the hub front face (where the hole goes) and write it on this sheet as D. A 1 in parallel, 1/8 thick, against the fixed jaw only. The hub lying across the jaws, gripped end to end: the hub front face flat on the fixed jaw, the spigot's end on the moving jaw, the body's underside on the parallel, centred along the jaws. Wipe both jaws and both ends clean first; close the vise firmly by hand, no hammer, tapping the body down onto the parallel as it closes. The flange's top then stands {{process.pin_flange_top_mm:in.3dot}} above the hub's axis, the jaw tops {{process.pin_jaw_top_mm:in.3dot}}."
-datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:in.4dot}} Y−{{cad.pin_ream_station_mm:in.4dot}} (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): one off, or the hub disturbed once cutting has begun: stop and tell the owner. The hub disturbed before any cut: seat it again and repeat Ops 280–300."
+datum = "Programs pd-transgear-disc-hub-02-pin-hole and pd-transgear-disc-hub-03-pin-ream (cam:pd_transgear_disc_hub). G54: X0 the hub's axis, +X to the right; Y0 the fixed jaw's face (the hub front face), the hub toward −Y; Z0 the hub's axis. The hole at X{{cad.pin_ream_chord_mm:in.4dot}} Y−{{cad.pin_ream_station_mm:in.4dot}} (.174 right of the axis, .15 from the hub front face), vertical. After homing again (the standing page says when): a zero off, set it again (Ops 280–300). The hub disturbed before any cut: seat it again and repeat Ops 280–300; once cutting has begun: scrap it and make another from Setup 1."
 diagram = { file = "diagrams/chord.svg", alt = "The hub lying in the vise, gripped end to end between the jaws, its body on a parallel against the fixed jaw; the chord hole drilled down through the body .174 off its axis, .15 from the hub front face, the ream stopping .160 below the axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.flange_dia_mm}}", part_height_mm = "{{cad.flange_dia_mm}}", parallel_height_mm = "{{process.pin_parallel_height_mm}}", overhang_mm = [-66.0019, -66.0019], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }

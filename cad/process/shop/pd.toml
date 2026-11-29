@@ -287,7 +287,7 @@ feed = "2.8 in/min"
 # drill's feed, an end mill plunged off square): .0005 / 4 = .000125 in/tooth,
 # well under the table's figure; 2800 × .0005 = 1.4 in/min.
 [tools.endmill-kyocera-1800-1-16]
-description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank (Kyocera 1800.0625.200), on hand"
+description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank (Kyocera 1800.0625.200)"
 diameter_mm = 1.5875
 flute_length_mm = 5.08
 helix_deg = 30

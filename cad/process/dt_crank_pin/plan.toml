@@ -48,7 +48,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 90)."],
+  ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 100)."],
   ["To buy", "Setup 3: the pin gauges; Setup 3, if the pin needs the vise: the bench vise's aluminium soft jaws."],
 ]
 
@@ -162,6 +162,16 @@ name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "gauge-blocks-mitutoyo"
+name = "Gauge blocks"
+ref = "gauge-blocks-mitutoyo"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: receive the pin"
@@ -187,12 +197,16 @@ title = "Mill: the #45 ring hole"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise, a strip of paper folded over each jaw. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The pin on its top edge along the jaws, the big end to the LEFT, set {{process.big_end_overhang_mm:in.2dot}} in out past the jaws' left face with the calipers' depth rod, .24–.26 (never under .24, never over .26: past it the spacer outgrows the gripped section); the spacer S (Setup 1) standing on the parallel's right end, its 1.375 length along the jaws, so the moving jaw closes square on the pin. Tap the pin down onto the parallel while closing the vise; it must not turn by hand. Under the hole nothing but air."
+holding = "The PM 6 in vise, a strip of paper folded over each jaw. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The pin on its top edge along the jaws, the big end to the LEFT, {{process.big_end_overhang_mm:in.2dot}} in out past the jaws' left face; the spacer S (Setup 1) on the parallel's right end, so the moving jaw closes square on the pin. Under the hole nothing but air."
 datum = "Program dt-crank-pin-01-ring-hole (cam:dt_crank_pin). G54: X0 the big end's rim plane, +X along the pin; Y0 the pin's axis at the hole, +Y toward the fixed jaw; Z0 the pin's top at the hole. The file starts with an M6 for the centre drill."
 diagram = { file = "diagrams/hole.svg", alt = "dt-crank-pin-01-ring-hole T2, to scale, from the front: the pin on the 1 in x 4 in parallel on edge, its big end out past the jaws' left face, the gauge-block spacer on the parallel's right end; the #45 drill through the overhang {{cad.ring_hole_station_in:.2dot}} from the big end's rim, into air." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", 3.175], y_span_mm = ["{{cad.envelope_y_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_z_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.hole_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_45_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_y_mm}}", along_jaws_mm = "{{cad.envelope_x_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.big_end_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_x_mm}}"], clamp_mm = ["{{process.big_end_overhang_mm}}", "{{cad.envelope_x_mm}}"], section_mm = { diameter = "{{cad.taper_small_dia_ref}}" }, vise_left = "start" }
+
+[[setups.operations]]
+instruction = "Load the pin: set the big end out past the jaws' left face with the calipers' depth rod, .24–.26 (never under .24, never over .26: past it the spacer outgrows the gripped section). Stand the spacer S on the parallel's right end, its 1.375 length along the jaws. Tap the pin down onto the parallel while closing the vise; it must not turn by hand."
+feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the big end's rim: edge finder (900 rpm)."
@@ -201,7 +215,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Y0 the pin's axis: edge finder on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the finder above the pin's top; MDI G0 X{{process.y_pickup_x_mm:in.4dot}} (its edge then stops at X .2000, clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower its tip to the pin's axis height (half the miked big end under the top noted in Op 30). Touch that side and note the machine Y. Raise it, cross over to the fixed-jaw side, lower it again and touch; note that Y. Raise it, MDI G0 to the midpoint of the two: G10 L20 P1 Y0."
+instruction_detailed = "Raise the finder above the pin's top; MDI G0 X{{process.y_pickup_x_mm:in.4dot}} (its edge then stops at X .2000, clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower its tip to the pin's axis height (half the miked big end under the top noted in Op 40). Touch that side and note the machine Y. Raise it, cross over to the fixed-jaw side, lower it again and touch; note that Y. Raise it, MDI G0 to the midpoint of the two: G10 L20 P1 Y0."
 feed = "hand"
 
 [[setups.operations]]
@@ -262,7 +276,7 @@ inspection = "Hole Ø{{cad.ring_hole_dia_min_in:.3dot}}–{{cad.ring_hole_dia_ma
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.ring_hole_dia_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "The {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 90 and gauge again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."
+instruction = "The {{cad.ring_hole_dia_min_in:.3dot}} pin gauge does not enter: look for a burr at the mouths, deburr as Op 100 and gauge again. Still does not enter, or the {{cad.ring_hole_dia_max_in:.3dot}} pin gauge enters: scrap the pin and take another from the pack (Setup 1)."
 
 [[setups.operations]]
 instruction = "Find the largest pin gauge D that enters the hole (.001 steps). With D through it, read with the calipers from the big end's rim to D's far side, the jaw tips overlapping the rim's edge .005 at most. The station is the reading less D/2; write both on this sheet."

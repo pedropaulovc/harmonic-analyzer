@@ -66,7 +66,7 @@ title = "Integral Pinion Arbor and Grip Head"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 5/8 in round (drawing: {{cad.material_spec}})"
-stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round bar on hand: one blank {{process.blank_length_in:.2f}} in long."
+stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round bar: one blank {{process.blank_length_in:.2f}} in long."
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
 material_key = "lathe-1018-cold-finished"
@@ -353,6 +353,11 @@ id = "lathe-file"
 name = "Smooth file (in the lathe, spindle at the low range)"
 ref = "jig-files"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -504,11 +509,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "dt-pinion-arbor-01-cross-hole has ended: its last lines lift T3 to Z.3413 (.34 in over the bar's top) and stop the spindle (M5). Confirm the spindle is stopped; jog Z up clear, X and Y untouched. Blow the chips out: an MHA-DT-15 rod (or an offcut of its 1/4 bar) enters the cross hole by hand and passes through the bar."
-inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand (fit audit F14: .2510 REAM THRU, the rod is the gauge)."
+inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand (.2510 REAM THRU, the rod is the gauge)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The rod does not enter: T3 still in, MDI G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394, M3 S400, G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}, G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}, G0 Z.3937, M5; try the rod again. Still tight: stop and tell the owner."
+instruction = "The rod does not enter: T3 still in, MDI G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394, M3 S400, G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}, G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}, G0 Z.3937, M5; try the rod again. Still tight: try another offcut of the 1/4 bar; still tight, the arbor is scrap: make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -575,7 +580,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "dt-pinion-arbor-02-pin-hole has ended: its last lines lift T4 to Z.3413 (.34 in over the bar's top) and stop the spindle (M5). Confirm the spindle is stopped; jog Z up clear, X and Y untouched. Before unclamping: an MHA-DT-VN-63 pin, tried by hand, does not enter the pin hole."
-inspection = "MHA-DT-VN-63 must drive, not enter by hand (fit audit F15); the 1/16 drill cuts the hole."
+inspection = "MHA-DT-VN-63 must drive, not enter by hand; the 1/16 drill cuts the hole."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -625,11 +630,16 @@ cut_diameter_mm = "{{cad.neck_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "Sharp-nose tool. Spindle stopped: touch its left side on the faced head end, set DRO Z0 there (the AR tool's zero does not carry over), and mike its tip's width."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool. First, spindle stopped: touch its left side on the faced head end, set DRO Z0 there (the AR tool's zero does not carry over), and mike its tip's width. Then turn off the .17 step the AR passes left beside the head's rear face, .010 per side per pass down to Ø.420, each fed toward the head and stopped at −({{process.head_rear_z_in:.4dot}} + the tip's width)."
+instruction = "Turn off the .17 step the AR passes left beside the head's rear face, .010 per side per pass down to Ø.420, each fed toward the head and stopped at −({{process.head_rear_z_in:.4dot}} + the tip's width)."
 diagram = { file = "diagrams/head-sharp.svg", alt = "To scale: the neck roughed; the sharp-nose tool finishes the neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}, its right side squaring the head's rear face. The sharp-nose tool is schematic." }
 rpm = 400
 feed = "hand, light"
@@ -662,11 +672,16 @@ cut_diameter_mm = "{{cad.head_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "AR tool back. Spindle stopped: touch its point on the faced head end, DRO Z0 again."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back. Spindle stopped: touch its point on the faced head end, DRO Z0 again. Step the SR.43 crown: at each line, carriage at the Z, face from the Ø out to the head's O.D.: Z-.0007 from Ø.050; Z-.0029 Ø.100; Z-.0066 Ø.150; Z-.0118 Ø.200; Z-.0186 Ø.250; Z-.0270 Ø.300; Z-.0372 Ø.350; Z-.0493 Ø.400; Z-.0636 Ø.450; Z-.0801 Ø.500; Z-.0994 Ø.550. The crown meets the head's O.D. at Z-{{process.crown_height_in:.4dot}}."
+instruction = "Step the SR.43 crown: at each line, carriage at the Z, face from the Ø out to the head's O.D.: Z-.0007 from Ø.050; Z-.0029 Ø.100; Z-.0066 Ø.150; Z-.0118 Ø.200; Z-.0186 Ø.250; Z-.0270 Ø.300; Z-.0372 Ø.350; Z-.0493 Ø.400; Z-.0636 Ø.450; Z-.0801 Ø.500; Z-.0994 Ø.550. The crown meets the head's O.D. at Z-{{process.crown_height_in:.4dot}}."
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{cad.head_dia_mm}}"
 
@@ -738,9 +753,24 @@ cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Measure each MHA-DT-14 strap's arbor bore (the journals' mates) with the telescoping gauge and the 0–1 in micrometer (reads .0001), at each end: write the smaller reading of the front strap SF and of the back strap SB. Then the MHA-DT-01 drum's bore the same way at each end (the journals pass into it, the bond lands bond in it): the end with the larger reading goes on first, toward the head; mark it with the felt pen and write its reading DF, and D, the smaller of the two ends. The drum slides over both journals (owner ruling 2026-11-25): the front journal's aim AF is the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}}; the back journal's AB the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}} (the drum's whole bore passes over it). Write AF, AB and A, the larger of the two: the whole shaft is finished to A."
-inspection = "SF and SB each at most {{process.strap_bore_max_fit_in:.4dot}}. Over it (with the aim held at the {{process.journal_aim_in:.4dot}} limit, a journal .0004 under it would run more than .003 loose): stop and tell the owner; the journals are not finished. D at least {{process.drum_bore_min_fit_in:.4dot}}: under it, stop and tell the owner. Each aim at least its strap's reading less .0026, so the journal, the aim to .0004 under it, runs .001–.003 in its strap. AB under that (SB more than {{process.strap_over_drum_max_in:.4dot}} over D): stop and tell the owner. AF under that (SF more than {{process.strap_over_drum_max_in:.4dot}} over DF): write AF again as the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and {{process.journal_aim_in:.4dot}}, and open the drum's front end at the end of this setup."
+instruction = "Measure each MHA-DT-14 strap's arbor bore (the journals' mates) with the telescoping gauge and the 0–1 in micrometer (reads .0001), at each end: write the smaller reading of the front strap SF and of the back strap SB."
+inspection = "SF and SB each at most {{process.strap_bore_max_fit_in:.4dot}}. Over it (a journal at the {{process.journal_aim_in:.4dot}} cap, .0004 under it, would run more than .003 loose): measure again; still over, leave the journals unfinished, note the readings in the logbook and make that strap again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Measure the MHA-DT-01 drum's bore the same way at each end (the journals pass into it, the bond lands bond in it): the end with the larger reading goes on first, toward the head; mark it with the felt pen and write its reading DF, and D, the smaller of the two ends."
+inspection = "D at least {{process.drum_bore_min_fit_in:.4dot}}: under it, measure again; still under, note the readings in the logbook and make the drum again."
+feed = "hand"
+
+# The drum slides over both journals (owner ruling 2026-11-25): each journal's
+# aim stays under the drum bore it enters as well as under its strap.
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Write the aims. Front journal AF: the smallest of SF − {{process.journal_clearance_aim_in:.3dot}}, DF − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}}. Back journal AB: the smallest of SB − {{process.journal_clearance_aim_in:.3dot}}, D − {{process.journal_drum_clearance_in:.4dot}} and {{process.journal_aim_in:.4dot}} (the drum's whole bore passes over it). A: the larger of the two; the whole shaft is finished to A."
+inspection = "Each aim at least its strap's reading less .0026, so the journal (the aim to .0004 under it) runs .001–.003 in its strap. AB under that (SB more than {{process.strap_over_drum_max_in:.4dot}} over D): note the readings in the logbook and make the back strap again. AF under that (SF more than {{process.strap_over_drum_max_in:.4dot}} over DF): write AF again as the smaller of SF − {{process.journal_clearance_aim_in:.3dot}} and {{process.journal_aim_in:.4dot}}; open the drum's front end at the end of this setup."
+feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -795,7 +825,17 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish from the back end to Z+{{process.rest_joint_in:.2f}} in one pass at the settings column's power feed, aiming A, the follow rest's jaws, ahead of the tool, set on the roughed Ø{{process.rough_dia_in:.3dot}}. First, spindle running, skim .25 in at the back end at the written finish reading, stop, mike it, and move the cross slide by half the difference from A (the AR holder may have moved since); then the pass. Stop at Z+{{process.rest_joint_in:.2f}}, where it meets the head-end stretch."
+instruction = "Trial cut, the follow rest's jaws, ahead of the tool, set on the roughed Ø{{process.rough_dia_in:.3dot}}: spindle running, skim .25 in at the back end at the written finish reading; stop, mike it, and move the cross slide by half the difference from A (the AR holder may have moved since)."
+settings = "lathe-ar-1018"
+cut_diameter_mm = "{{cad.shaft_dia_mm}}"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Finish from the back end to Z+{{process.rest_joint_in:.2f}} in one pass at the settings column's power feed, aiming A, the jaws as for the trial cut. Stop at Z+{{process.rest_joint_in:.2f}}, where it meets the head-end stretch."
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
@@ -834,13 +874,23 @@ cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "Only if AF was written again from SF alone (no journal size fits both bores): open the drum's front end to the front journal + {{process.drum_front_ream_over_in:.3dot}}. Mike the front journal at Z+2.2. Set the piece of the adjustable reamer set that spans that reading + {{process.drum_front_ream_over_in:.3dot}}, read with the micrometer over its blades."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Only if AF was written again from SF alone (owner ruling 2026-11-25: no journal size fits both bores): open the drum's front end to the front journal + {{process.drum_front_ream_over_in:.3dot}}. Mike the front journal at Z+2.2. Set the piece of the adjustable reamer set that spans that reading + {{process.drum_front_ream_over_in:.3dot}}, read with the micrometer over its blades. The drum in the bench vise's aluminium soft jaws, its marked front end up: turn the reamer in by hand in the tap wrench, with cutting oil, until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way. Measure the front end with the telescoping gauge: that is DF now."
+instruction = "The drum in the bench vise's aluminium soft jaws, its marked front end up: turn the reamer in by hand in the tap wrench, with cutting oil, until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
 diagram = { file = "diagrams/drum-ream.svg", alt = "Schematic: the MHA-DT-01 drum in the bench vise's soft jaws, front end up; the adjustable reamer in a tap wrench, turned in by hand to about {{process.drum_front_ream_depth_in:.1f}} deep." }
-inspection = "DF at least the front journal + {{process.drum_front_ream_over_in:.3dot}} and at most .3165 (the drilled top, which note 3's .008 reads over the front land); reamed {{process.drum_front_ream_depth_in:.2dot}} deep or more. Over .3165: stop and tell the owner."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Measure the drum's front end with the telescoping gauge: that is DF now."
+inspection = "DF at least the front journal + {{process.drum_front_ream_over_in:.3dot}} and at most .3165 (the drilled top, which note 3's .008 reads over the front land); reamed {{process.drum_front_ream_depth_in:.2dot}} deep or more. Under or short: set the reamer a little larger and ream again. Over .3165: the drum is scrap; make another."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 feed = "hand"
 
@@ -907,11 +957,16 @@ cut_diameter_mm = "{{cad.bond_relief_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "AR tool back. Spindle stopped, the follow rest lifted off: touch its left edge on the head's rear face, DRO Z0 again; the rest bolted back, its jaws on the finished A."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "AR tool back. Spindle stopped, the follow rest lifted off: touch its left edge on the head's rear face, DRO Z0 again; the rest bolted back, its jaws on the finished A. Step the SR.28 back crown from the rim at Z+{{cad.back_crown_rim_station_in:.2dot}}: at each line, carriage at the Z, face from the Ø out to the shaft's O.D.: Z+9.3602 from Ø.280; Z+9.3707 Ø.240; Z+9.3792 Ø.200; Z+9.3860 Ø.160; Z+9.3912 Ø.120. The dead centre's hole stays inside Ø.12."
+instruction = "Step the SR.28 back crown from the rim at Z+{{cad.back_crown_rim_station_in:.2dot}}: at each line, carriage at the Z, face from the Ø out to the shaft's O.D.: Z+9.3602 from Ø.280; Z+9.3707 Ø.240; Z+9.3792 Ø.200; Z+9.3860 Ø.160; Z+9.3912 Ø.120. The dead centre's hole stays inside Ø.12."
 settings = "lathe-ar-1018"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
@@ -976,12 +1031,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Cross hole: an MHA-DT-15 rod (or an offcut of its 1/4 bar) enters by hand through it; mike the rod. With it in the hole, the calipers' depth end of the beam on the head's rear face beside the neck, the depth rod along the head's O.D. onto the rod's near side: that reading plus half the miked rod is the station."
-inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand (fit audit F14); the cross hole {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head's rear face."
+inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand; the cross hole {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly; fit audit F15). Mike the 1/16 drill's shank; with the shank in the hole, the calipers' step faces (both faces point to the back end): the beam's end on the head's rear face, the slider's step on the shank's far side, {{process.pin_far_side_min_in:.4dot}}–{{process.pin_far_side_max_in:.4dot}} for a {{process.pin_shank_in:.4dot}} shank (a smaller shank reads half its shortfall less)."
+instruction = "Pin hole: an MHA-DT-VN-63 pin, tried by hand at each end, does not enter (it must be driven at assembly). Mike the 1/16 drill's shank; with the shank in the hole, the calipers' step faces (both faces point to the back end): the beam's end on the head's rear face, the slider's step on the shank's far side, {{process.pin_far_side_min_in:.4dot}}–{{process.pin_far_side_max_in:.4dot}} for a {{process.pin_shank_in:.4dot}} shank (a smaller shank reads half its shortfall less)."
 inspection = "MHA-DT-VN-63 does not enter the pin hole by hand; the pin hole {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the head's rear face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pin_hole_station_band_mm}}" }]
 feed = "hand"
@@ -994,7 +1049,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Drum: slide the MHA-DT-01 drum on from the back crown by hand, its marked front end leading, over the back journal and on until its front end stands 2.40 or less from the head's rear face (the calipers' depth rod from the head's rear face to the drum's front end); slide it off again."
-inspection = "MHA-DT-01 slides on by hand over both journals (note 1). A stop on a bond land: chuck the arbor again as in Setup 7 and skim that land to D − {{process.land_clearance_aim_in:.3dot}}. A stop on the front journal: open the drum's front end as in Setup 7 (owner ruling 2026-11-25). A stop on the back journal: stop and tell the owner."
+inspection = "MHA-DT-01 slides on by hand over both journals (note 1). A stop on a bond land: chuck the arbor again as in Setup 7 and skim that land to D − {{process.land_clearance_aim_in:.3dot}}. A stop on the front journal: open the drum's front end as in Setup 7. A stop on the back journal: mike it; over AB, chuck again as in Setup 7 and skim it to AB; within AB, measure the drum's bore again and work AB out again as in Setup 7."
 gauge_checks = "other"
 feed = "hand"
 

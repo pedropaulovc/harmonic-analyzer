@@ -345,6 +345,16 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the piece"
@@ -358,7 +368,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Mike the rack's height (flat top to the tooth crests) and its face width, 1 in from the end."
-inspection = "Both {{process.section_min_mm:in.4dot}}–{{process.section_max_mm:in.4dot}}. Outside: stop; the holds and the tap line assume it."
+inspection = "Both {{process.section_min_mm:in.4dot}}–{{process.section_max_mm:in.4dot}}. Outside: do not cut this rack; the holds and the tap line assume it."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.section_min_mm}}", "{{process.section_max_mm}}"] }]
 
 [[setups.operations]]
@@ -434,7 +444,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Still clamped, the edge finder in: the length L on the work X DRO."
 instruction_detailed = "Edge finder (900 rpm) on the RIGHT end from the right: the work X DRO reads L + .1000 (X0 is the milled left end). Write L = that reading − .1000 here."
-inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Outside: stop and tell the owner."
+inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: set X0 on the LEFT end again as two ops back and run pd-feed-rack-02-right again. Under: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 table = { columns = ["DRO reading", "L = reading − .1000"], rows = [["____", "L = ____"]] }
 
@@ -448,7 +458,7 @@ tool = "rod"
 drilling = "none"
 sizing = "other"
 instruction = "Taps 1 and 2 from the LEFT end, into the table: edge finder on the LEFT end, then the #49 drill's shank in the space on each tap tooth's left, the finder touching both sides of it."
-instruction_detailed = "Edge finder (900 rpm) on the LEFT end from the left: G10 L20 P1 X-.1000. Lay the #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. Finder tip .008 over the crests (lower it onto a .008 feeler leaf there, take the leaf out): touch the rod from the left and write the X; lift, cross over, touch from the right and write that X. t outside the aim's window: move the rod one space toward the aim and read it again."
+instruction_detailed = "Edge finder (900 rpm) on the LEFT end from the left: G10 L20 P1 X-.1000. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. Finder tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
 diagram = { file = "diagrams/measure-left.svg", alt = "To scale, from the front: hold A, the piece teeth up with its LEFT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank seated in the space on tap 1's tooth's left, the edge finder touching it from the left, its tip .008 over the crests; X0 the LEFT end." }
 feed = "hand"
 table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "Middle = (left + right) ÷ 2", "t = middle + {{process.half_pitch_mm:in.4dot}}"], rows = [
@@ -458,7 +468,7 @@ table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "M
 
 [[setups.operations]]
 instruction = "Read taps 1 and 2 again from a fresh touch: the edge finder on the LEFT end again (G10 L20 P1 X-.1000), the rod lifted and laid back in each space, both sides touched, a second t for each."
-inspection = "Each tap's two t agree within .004: write their mean as t used. Over: a third reading; two of the three within .004: their mean; else stop and tell the owner."
+inspection = "Each tap's two t agree within .004: write their mean as t used. Over: a third reading; two of the three within .004: their mean; else seat the rod down in its space, touch the end again and read all three again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_1_window_min_mm}}", "{{process.tap_1_window_max_mm}}"] }]
 table = { columns = ["Tap", "Again: t", "Third, if needed", "t used"], rows = [
   ["1", "____", "____", "t1 = ____"],
@@ -487,7 +497,7 @@ table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "t
 
 [[setups.operations]]
 instruction = "Each tap's station d from the LEFT end, and its spacing from tap 1, into the table."
-inspection = "Every row inside its band. Outside: stop and tell the owner."
+inspection = "Every row inside its band. Outside: the teeth do not fall right on this piece: saw another (Setup 1) and start again at Setup 2."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.tap_1_station_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.tap_2_station_band_mm}}" },
@@ -515,7 +525,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.section_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = ["{{process.hole_overhang_mm}}", "{{process.hole_clamp_end_mm}}"], section_mm = { y = "{{process.section_min_mm}}", z = "{{process.section_min_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: of the two #0-80 taps on hand, the bottoming tap has 1–2 chamfered threads at its point, the plug 3–5 (the record does not say which is which). Tag them. Both with 3–5: stop and tell the owner; the full thread needs a bottoming tap."
+instruction = "Before clamping: of the two #0-80 taps, the bottoming tap has 1–2 chamfered threads at its point, the plug 3–5. Tag them. Both with 3–5: do not tap; get a #0-80 bottoming tap first: the full thread needs one."
 feed = "hand"
 
 [[setups.operations]]
@@ -599,7 +609,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}–{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
 feed = "hand"
-inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister on hand) runs in by hand to the bottom of the thread. Binds: run the bottoming tap again; still binds: stop and tell the owner."
+inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the bottom of the thread. Binds: run the bottoming tap again; still binds: scrap it and saw another piece (Setup 1)."
 gauge_checks = "other"
 
 [[setups]]
@@ -635,5 +645,5 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole 1's inset: the #0-80 screw run into it; the calipers from the front face over its thread, less half the screw's miked thread."
-inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. The other holes are on the same Y0, not gauged. Outside: stop and tell the owner."
+inspection = "{{cad.tap_1_inset_min_in:.3dot}}–{{cad.tap_1_inset_max_in:.3dot}} from the front face. The other holes are on the same Y0, not gauged. Outside: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_1_inset_band_mm}}" }]
