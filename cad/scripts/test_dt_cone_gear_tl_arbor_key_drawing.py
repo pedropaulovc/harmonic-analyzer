@@ -86,7 +86,7 @@ def test_the_bottom_chamfers_clear_the_keyseats_floor_corners() -> None:
     assert spec.KEY_WALL_BEARING_MIN >= 0.001 * INCH
     assert spec.DRAWING_PRECISION_BY_NAME["KeyChamfer"] == 3
     assert (spec.BOTTOM_CHAMFER_COUNT, spec.BOTTOM_CHAMFER_SUFFIX) == ("2X", " X 45°")
-    assert "BOTTOM CHAMFERS CLEAR THE TL-03 KEYSEAT'S FLOOR CORNERS" in spec.DRAWING_NOTES
+    assert spec.BOTTOM_CHAMFER_CLEARS == "CLEARS TL-03\nKEYSEAT CORNERS"
     assert part.__doc__ and "chamfer" in part.__doc__
 
 

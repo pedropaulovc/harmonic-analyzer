@@ -73,8 +73,8 @@ COLLAR_SHEETS: dict[str, int] = {
 }
 if collar.SHEET_NAMES != tuple(f"COLLAR {name}" for name in collar.CONFIGURATIONS):
     raise AssertionError("TL-04's sheets no longer run in member order")
-# The key's cut length as its sheet prints it (.XX, no leading zero).
-_KEY_LENGTH_TEXT = f"{key.LENGTH / arbor.INCH:.{key.LENGTH_PLACES}f}".lstrip("0")
+# The key's cut length as its sheet prints it.
+_KEY_LENGTH_TEXT = arbor.inch_text(key.LENGTH, key.LENGTH_PLACES)
 BOM_DESCRIPTIONS: dict[str, str] = {
     ARBOR: "KEYED CUTTING ARBOR",
     **{

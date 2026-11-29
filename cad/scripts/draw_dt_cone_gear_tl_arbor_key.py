@@ -41,6 +41,7 @@ from _supplier_dimensions import supplier_reference_dimension
 import _telemetry
 from dt_cone_gear_tl_arbor_key_spec import (
     BOTTOM_CHAMFER,
+    BOTTOM_CHAMFER_CLEARS,
     BOTTOM_CHAMFER_COUNT,
     BOTTOM_CHAMFER_SUFFIX,
     DRAWING_DIMENSIONS,
@@ -83,11 +84,13 @@ HALF_LENGTH = LENGTH * VIEW_SCALE[0] / 2000.0
 # vertical) right of it with its value below the square (MHA-DT-VN-71's sheet,
 # machinist review of PR #2331); the side view's length under it. The bottom
 # face (model x = 0) is the square's left side: the chamfer's leg on its
-# lower corner, its "2X / .010 X 45°" down-left of the square, clear of the
-# width's text right of it.
+# lower corner, its "2X / .010 X 45° / CLEARS TL-03 / KEYSEAT CORNERS"
+# down-left of the square, clear of the width's text right of it. Its longest
+# line (about .041 wide) ends left of the leg's extension lines: nearer, they
+# struck its text (machinist review of farm 20261129T184049144Z, rule 14).
 WIDTH_TEXT_DROP = 0.012
 WIDTH_LINE_OFFSET = 0.014
-CHAMFER_RUN = 0.012
+CHAMFER_RUN = 0.024
 CHAMFER_DROP = 0.010
 FRONT_KEEP = {
     "KeyHeight": (FRONT_CENTER[0], FRONT_CENTER[1] + HALF_SIZE + 0.012),
@@ -261,6 +264,7 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(
         adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_COUNT}, location="above"
     )
+    set_dimension_callouts(adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_CLEARS})
     # The part authors the chamfer's " X 45°"; the sheet must carry it.
     (chamfer,) = [a for a in section if dimension_name(adapter, a) == "KeyChamfer"]
     chamfer_display = _early_bound(
