@@ -60,12 +60,6 @@ turning_material = "brass"
 # bar as bought") is Op 20's own words.
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 2, 3 and 5: the AR's TCGT-21.51 HAL inserts; Setups 4 and 6: the .055 and .059 pin gauges; Setup 6: the bench vise's aluminium soft jaws."],
-]
-
 [cad]
 file = "../../out/features/pn_pen_adjust_screw/features.toml"
 adapter = "turned_shaft"
@@ -164,7 +158,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "spot"
@@ -185,7 +178,6 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "die"
@@ -200,7 +192,6 @@ ref = "die-stock-13-16"
 id = "pin-gauges"
 name = "Pin gauges .055 and .059"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -305,6 +296,7 @@ instruction = "Under {{cad.length_min_in:.2dot}}: scrap the blank and saw anothe
 [[setups]]
 machine_kind = "other"
 title = "Mill: the #54 eye"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -413,6 +405,7 @@ instruction = "Over {{cad.step_dia_max_in:.4dot}} or under {{cad.step_dia_min_in
 [[setups]]
 machine_kind = "other"
 title = "Bench: die-cut the thread, check, bag"
+uses = ["soft-jaws", "die-stock"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the head, the spigot up and square to the jaws."
 indexing = "none"

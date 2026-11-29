@@ -76,8 +76,6 @@ title = "This job"
 rows = [
   ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
   ["Vise", "Pick G54 up again after any vise move."],
-  ["To buy", "Setups 2, 3 and 5: the pin-gauge set (its .126, .127, .196 and .200 pins)."],
-  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .1260 reamer; Setup 3: the spring tap guide; Setup 4: the .1240 reamer."],
 ]
 
 [cad]
@@ -206,7 +204,6 @@ ref = "drill-32"
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "drill-9"
 name = "#9 drill"
@@ -215,7 +212,6 @@ ref = "riser-drill-9"
 id = "reamer-1260"
 name = ".1260 reamer"
 ref = "reamer-1260"
-status = "not_received"
 [[tools]]
 id = "chamfer"
 name = "1/4 in 90° carbide chamfer mill"
@@ -232,7 +228,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "em-quarter"
 name = "1/4 in carbide end mill"
@@ -241,7 +236,6 @@ ref = "endmill-carbide-3fl-1-4"
 id = "reamer-1240"
 name = ".1240 reamer"
 ref = "reamer-1240"
-status = "not_received"
 [[tools]]
 id = "tap-10-32"
 name = "#10-32 plug tap"
@@ -270,7 +264,6 @@ ref = "sharpening-stone-two-grit"
 id = "pin-gauges"
 name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
 ref = "pin-gauges"
-status = "to_order"
 [[tools]]
 id = "feelers"
 name = "Feeler gauges"
@@ -319,6 +312,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Holes: pivot bore, spot face, pin bore"
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -456,6 +450,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
+uses = ["stone", "feelers", "square", "tap-10-32", "tap-4-40"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -636,6 +631,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["stone", "deburr", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the pivot round with its drilled bore and rear spot face, the tapering flanks, the pin bore with its rear break, the square end with the latch-pin hole." }

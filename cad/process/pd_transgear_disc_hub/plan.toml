@@ -119,8 +119,6 @@ standing = true
 title = "This job"
 rows = [
   ["Gauge", "The MHA-PD-VN-69 dowel tries the chord ream."],
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 2: the sharp-nose HSS tool (LMS 1965); Setup 2's trial ream if the GO is refused, and Setup 5: the bench vise's aluminium soft jaws; Setup 4: the .0615 reamer."],
-  ["Pins to buy", "Setup 2: the Class ZZ .3135 plus GO pin and the .314 minus pin gauge; Setup 3: the .067 and .071 minus pin gauges; Setups 4 and 5: the .061 minus pin gauge."],
 ]
 
 [cad]
@@ -276,7 +274,6 @@ ream_feed_per_min_mm = 35.56
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "cutoff"
@@ -287,7 +284,6 @@ ref = "cutoff-blade-p1"
 id = "sharp"
 name = "Sharp-nose turning tool, nose R.003–.004"
 ref = "lathe-tool-sharp-nose"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -333,19 +329,16 @@ ref = "drill-53"
 id = "reamer-0615"
 name = ".0615 chucking reamer"
 ref = "reamer-0615"
-status = "to_order"
 
 [[tools]]
 id = "pins"
 name = "Pin gauges .061, .067, .071 and .314, Class ZZ minus"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "zz-3135"
 name = "Class ZZ .3135 plus pin, the bore's GO (MSC 88931357)"
 ref = "zz-pins-3135-3140"
-status = "to_order"
 
 [[tools]]
 id = "files"
@@ -361,7 +354,6 @@ ref = "deburring-set"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -431,6 +423,7 @@ cut_diameter_mm = "{{cad.flange_dia_mm}}"
 [[setups]]
 machine_kind = "lathe"
 title = "Turned round: face to length, turn the spigot, face the flange, ream the bore"
+uses = ["soft-jaws"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -591,6 +584,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill the three flange holes"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -645,6 +639,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Drill and ream the key pin's chord hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -744,6 +739,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, clear the bore, try the pin's ream, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"

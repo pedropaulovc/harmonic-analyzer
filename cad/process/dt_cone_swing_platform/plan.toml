@@ -139,8 +139,6 @@ rows = [
   # The shim washers: owner ruling 2026-11-22; GitHub issue 3363 adds them
   # to the assembly's hardware.
   ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar thinner than the VN-52 shoulder, the steel shim washers under its head."],
-  ["To buy", "Setup 1: the 48 in steel rule; Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs; At assembly (MHA-DT-00): the 1/4 ID steel shim washers."],
-  ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setup 4: the .2510 reamer."],
 ]
 
 [cad]
@@ -393,7 +391,6 @@ ref = "drill-b"
 id = "reamer"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "not_received"
 [[tools]]
 id = "drill-7"
 name = "#7 drill"
@@ -414,7 +411,6 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -447,7 +443,6 @@ ref = "gauge-blocks-mitutoyo"
 id = "shims"
 name = "Steel shim washers 1/4 ID x 3/8 OD, .001 steps (for assembly)"
 ref = "shim-washers-1-4-id-arbor-19"
-status = "to_order"
 
 [[tools]]
 id = "air-chamfer"
@@ -457,21 +452,35 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"
-status = "to_order"
 
 [[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "Plan, 2.6 px/mm: the 1/4 x 2-1/2 in bar, a {{process.blank_length_mm:in.2f}} in blank marked off its end, the saw blade (schematic) on the waste side of the line; the straighter long edge marked E and the better face U (underside) at the marked end." }
@@ -502,6 +511,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Underside up: ends, holes, counterbore, post taps"
+uses = ["deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -650,6 +660,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Spoil plate on the table: post screw holes"
+uses = ["deburr"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -701,6 +712,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top up on the plate: seats, taps, outline, relief"
+uses = ["tap-10-24"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / spoil plate on the table"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -892,6 +904,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["deburr", "air-chamfer-steel", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform top up: the pivot bore and the top relief at the pivot end, the counterbored hold-down beside them, the two post taps near the marked end, the lock notch in the far edge, the chamfered corner." }
@@ -930,6 +943,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/bench.svg", alt = "The finished platform, as inspected, to be blackened all over: faces, edges, the bore, the holes and the relief." }
@@ -938,7 +952,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup: #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #52 hole is made after, at assembly). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. Have #0 steel wool, alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

@@ -47,7 +47,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}} × {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} long, the Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}} drilled bore through, the 1/16 pin hole through both walls {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the faced (datum) end."],
-  ["To buy", "Setup 2: the AR's TCMT-21.51 HFP inserts; Setup 5: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -166,7 +165,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre-3"
@@ -202,7 +200,6 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 [[tools]]
 id = "lathe-file"
@@ -310,6 +307,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Mill: the 1/16 pin hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -390,6 +388,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "Bench vise with aluminium soft jaws on the collar's O.D."
 indexing = "none"

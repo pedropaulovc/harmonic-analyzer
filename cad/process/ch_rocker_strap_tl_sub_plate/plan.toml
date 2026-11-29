@@ -86,7 +86,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.length_in:.1f}} × {{cad.width_in:.2f}} × {{cad.thickness_in:.2dot}}, a fixture for MHA-CH-13."],
-  ["Bought, not received", "Setup 3: the spring tap guide."],
 ]
 
 [cad]
@@ -265,7 +264,6 @@ ref = "drill-21"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 tap"
@@ -324,6 +322,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Split the plate off; mill both long edges"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -407,6 +406,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top: faces, plate top, walls, counterbore, notches, pockets, holes"
+uses = ["feelers", "telescoping-gauges-starrett-s579gz"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

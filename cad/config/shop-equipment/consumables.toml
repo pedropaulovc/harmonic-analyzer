@@ -90,15 +90,16 @@ status = "to_order"
 note = "Not owned: to buy. Under the alkyd enamels of MHA-FR-01 and MHA-FR-02 (their FINISH: ALKYD PRIME)."
 
 # Owner (Pedro), answered in person 2026-11-21 (cnc rulings record, second
-# ask), naming the black enamel: "rust-oleum Flat Black376855". Whether a can
-# is on hand was not stated, so the record carries no status (stock_bom reads
-# it as unrecorded): FLAGGED, check the shelf before buying.
+# ask), naming the black enamel: "rust-oleum Flat Black376855"; to buy (owner
+# 2026-11-29).
 [consumables.black-alkyd-enamel]
 name = "Rust-Oleum Stops Rust Custom Spray 5-in-1 Flat Black 376855, 12 oz aerosol (oil-modified alkyd enamel)"
 kind = "paint"
-note = "Ownership not stated by the owner: to check. MHA-FR-01 deck and underside (BLACK DECK/UNDERSIDE), the MHA-SH-01/MHA-SH-02 column clamps and the MHA-DT-02 arbor pedestal (black enamel); MHA-MS-01 stick: wiped into the graduations and numerals (black-fill)."
+status = "to_order"
+note = "Not owned: to buy. MHA-FR-01 deck and underside (BLACK DECK/UNDERSIDE), the MHA-SH-01/MHA-SH-02 column clamps and the MHA-DT-02 arbor pedestal (black enamel); MHA-MS-01 stick: wiped into the graduations and numerals (black-fill)."
 cite = [
   "Owner (Pedro) 2026-11-21, answered in person: \"rust-oleum Flat Black376855\".",
+  "Owner (Pedro) 2026-11-29, relayed by the coordinator: Rust-Oleum Flat Black 376855 is to buy.",
   "The Home Depot, Rust-Oleum Stops Rust 12 oz. Custom Spray 5-in-1 Flat Black Spray Paint 376855 (https://www.homedepot.com/p/Rust-Oleum-Stops-Rust-12-oz-Custom-Spray-5-in-1-Flat-Black-Spray-Paint-376855/323255175), read 2026-11-21.",
   "Rust-Oleum Technical Data SRT-01, Stops Rust Enamel Sprays (Form GDH-678 Rev. 121919, https://www.rustoleum.com/-/media/DigitalEncyclopedia/Documents/RustoleumUSA/TDS/English/CBG/Stops%20Rust/SRT-01_Stops_Rust_Enamel_Sprays_TDS.ashx), read 2026-11-21: surface preparation 'Remove all dirt, grease, oil ... by washing the surface with a commercial detergent ... Rinse with fresh water and allow to thoroughly dry'; priming 'Use of a Stops Rust Primer ... is especially recommended for bare wood and metal', 7780830 Clean Metal Primer; application 'Hold can upright 10-16\" from surface ... Apply 2 or more light coats a few minutes apart'; 'Dries tack free in 2-4 hours, to handle in 5-9 hours and fully dry in 24 hours. Primers may be top coated immediately. Apply a second coat or clear coat within 1 hour or after 48 hours'; use at 50-90 F, humidity below 70%, outdoors or well ventilated; resin oil-modified alkyd.",
 ]
@@ -336,7 +337,7 @@ cite = [
 # maker's sheet below ("To Re-Blue Entire Gun"), with
 # consumables.chemical-gloves-eye-protection (on hand), then oiled where the
 # drawing's finish says so. The sheet's #0 steel wool, alcohol and cotton
-# swabs are not on record (to buy).
+# swabs are the three records after Oxpho-Blue.
 [consumables.oxpho-blue]
 name = "Brownells Oxpho-Blue liquid gun blue (cold blue)"
 kind = "cold_blue"
@@ -350,6 +351,30 @@ cite = [
   "Brownells instruction sheet 076-200-546, read 2026-11-28, Directions for Use, To Re-Blue Entire Gun: '1. Brighten gun with abrasive and clean with alcohol. 2. Saturate thumb-sized cotton swab with solution and cover entire gun, dipping in solution with each pass. Areas not darkening should be #0 steel-wooled and solution re-applied. 3. Allow to work without drying 60 seconds and wipe nearly dry in one pass with a clean cloth. 4. When completely dry, burnish with #0 steel wool, or finer. 5. Apply thin darkening coat with small, dampened cotton pad. 6. Wipe dry and burnish with #0 steel wool. 7. For darker color repeat Steps 5 and 6.' Warning: 'Avoid vapors: Use with adequate ventilation.' 'Wear rubber gloves, apron and goggles. Store in acid resistant container.' The sheet names no rinse, heat or oil.",
   "Brownells Bluing Supplies booklet 076-200-040, read 2026-11-17: 'The chemical goes through the oil on the gun, removes thin rust and blues the steel underneath.' Oxpho-Blue Creme: 'use Oxpho Creme anywhere you need to give steel a quick, uniform, blue/black finish'.",
 ]
+
+# The maker's sheet for Oxpho-Blue (076-200-546, "To Re-Blue Entire Gun"):
+# brighten with abrasive (#0 steel wool), clean with alcohol, apply with a
+# thumb-sized cotton swab. None was on record; to buy.
+[consumables.steel-wool-0000]
+name = "#0 steel wool"
+kind = "abrasive"
+status = "to_order"
+note = "Not owned: to buy. The Oxpho-Blue blackening setups: a spot that will not darken is rubbed with it, then blued again."
+cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
+
+[consumables.denatured-alcohol]
+name = "Denatured alcohol"
+kind = "solvent"
+status = "to_order"
+note = "Not owned: to buy. The Oxpho-Blue blackening setups: the part wiped clean of oil before bluing."
+cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
+
+[consumables.cotton-swabs]
+name = "Cotton swabs"
+kind = "applicator"
+status = "to_order"
+note = "Not owned: to buy. The Oxpho-Blue blackening setups: a thumb-sized swab soaked in the solution."
+cite = ["Brownells instruction sheet 076-200-546 (see consumables.oxpho-blue)"]
 
 # --- MHA-MS-01 stick: final polish (cad/process/ms_stick) --------------------
 

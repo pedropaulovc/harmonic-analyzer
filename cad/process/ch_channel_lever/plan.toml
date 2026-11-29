@@ -92,8 +92,6 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
   ["Zeros", "G54 Z0 (the spoil plate's top) stays for every load and both sides while the vise, parallels and plate stay put; Y0 is the fixed jaw's face, shifted in Setup 3 by each load's width; X0 is picked up on every load. If the plate or a parallel moved: set Z0 and Y0 again (Ops 170 and 180)."],
-  ["To buy", "Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill."],
 ]
 
 [cad]
@@ -323,7 +321,6 @@ drill_f_oal_mm = 104.775
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -369,7 +366,6 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "feeler"
 name = "Feeler gauges"
@@ -382,6 +378,21 @@ ref = "sharpening-stone-two-grit"
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
 
 [[setups]]
 machine_kind = "other"
@@ -422,6 +433,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Side B: face, pocket, bore and holes"
+uses = ["stone", "feeler"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -687,6 +699,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Side A: pocket"
+uses = ["stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -758,6 +771,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 [[setups]]
 machine_kind = "other"
 title = "Side A: outline on tabs"
+uses = ["stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -806,6 +820,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
+uses = ["hacksaw", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "A finished lever: the hub with its drilled bore, the thin web along the bar with the pin hole and the spring hole at the tip, the web offset from the hub's near face." }
@@ -849,6 +864,7 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished lever, as inspected, to be blackened all over: the hub, the bar, the bore and the holes." }

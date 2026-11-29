@@ -20,7 +20,7 @@ title = "Wheel Axle Spacer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass round bar, 7/16 in"
-stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.4dot}} bar, a {{process.bar_length_in:g}} in piece (to order, not on hand); the spacer takes {{cad.pitch_in:.2dot}} in of it."
+stock = "Lot: {{process.quantity:d}} spacer. Ø{{process.stock_dia_in:.4dot}} bar, a {{process.bar_length_in:g}} in piece; the spacer takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["c360-round-7-16"]
 material_key = "lathe-c360"
@@ -29,12 +29,6 @@ turning_material = "brass"
 # The shop's standing page carries what every traveler shares (units, lathe
 # speeds, coolant); nothing else in the old note was only this spacer's.
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 3: the pin gauges."],
-]
 
 [cad]
 file = "../../out/features/mg_wheel_axle_spacer/features.toml"
@@ -70,7 +64,6 @@ regrip_grip_in = 0.4
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-status = "to_order"
 
 [[tools]]
 id = "centre"
@@ -95,7 +88,6 @@ ref = "jig-files"
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"

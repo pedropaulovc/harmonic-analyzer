@@ -22,7 +22,7 @@ title = "Keyed Cutting Arbor Key"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "Carbon steel key stock, 1/16 in square, undersized"
-stock = "Qty {{process.quantity:g}}. 1/16 in square undersized carbon-steel key stock, the 12 in bar (to order, not on hand; the MHA-DT-VN-71 bar's offcut serves); the key takes {{process.blank_length_in:.2dot}} in of it."
+stock = "Qty {{process.quantity:g}}. 1/16 in square undersized carbon-steel key stock, the 12 in bar (the MHA-DT-VN-71 bar's offcut serves); the key takes {{process.blank_length_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["key-stock-1-16-undersized"]
 
@@ -34,7 +34,6 @@ standing = true
 title = "This job"
 rows = [
   ["Dry", "Hand tools on the key stock, dry."],
-  ["To buy", "Setup 1: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -68,7 +67,6 @@ ref = "junior-hacksaw"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 
 # Owned two-grit stone in place of the India stone (tool audit 2026-11-23,
 # level 0, india-stone-ib8: an India stone is aluminium oxide, as is the
@@ -81,6 +79,7 @@ ref = "sharpening-stone-two-grit"
 [[setups]]
 machine_kind = "other"
 title = "Bench vise: square the bar end, saw the piece, file it to length"
+uses = ["soft-jaws"]
 machine = "Bench vise with aluminium soft jaws"
 holding = "The 1/16 square bar, then the sawn piece, upright in the bench vise's aluminium soft jaws, gripped on two opposite flats, clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/32 in above the jaw tops (the short piece tips under the file)."
 envelope = "other"
@@ -124,6 +123,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: break the cut ends, check the length, chamfer the bottom edges"
+uses = ["soft-jaws"]
 machine = "Bench"
 envelope = "other"
 indexing = "none"

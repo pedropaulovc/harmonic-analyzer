@@ -73,8 +73,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.outer_face_length_min_in:.2dot}}–{{cad.outer_face_length_max_in:.2dot}} long (F to O), {{cad.high_side_width_min_in:.2dot}}–{{cad.high_side_width_max_in:.2dot}} wide (L to H); the neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}} thick, the foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}}."],
-  ["To buy", "Setups 8–10: the pin gauges; Setup 9: the air chamfer tool's steel inserts; Setup 10: #0 steel wool, denatured alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–5, 7 and 8: the 1/2 in carbide end mill; Setup 8: the spring tap guide."],
 ]
 
 [cad]
@@ -298,7 +296,6 @@ tap_wrench_reach_max_mm = 167.89
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -315,7 +312,6 @@ ref = "jig-drill-7"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -337,12 +333,10 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "deburr"
@@ -359,9 +353,25 @@ id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "steel-wool"
+name = "#0 steel wool"
+ref = "steel-wool-0000"
+
+[[tools]]
+id = "alcohol"
+name = "Denatured alcohol"
+ref = "denatured-alcohol"
+
+[[tools]]
+id = "swabs"
+name = "Cotton swabs"
+ref = "cotton-swabs"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/2 × 2-1/4 in flat bar flat in the saw's vise, its long end in the jaws, with one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long marked off its end, the saw kerf beside it." }
@@ -401,6 +411,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Free end F: the foot's length"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -441,6 +452,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Seat; the two mounting holes from the seat"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -508,6 +520,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "High side H and the notch"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -563,6 +576,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Low side L to the width; the notch through"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -608,6 +622,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Saw off the nose waste"
+uses = ["files"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/cutoff.svg", alt = "The part flat in the saw's vise, the waste block beyond the nose; a saw line {{process.nose_cut_in:.2f}} in from the seat across the neck, the kerf on the waste side." }
@@ -632,6 +647,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Neck to thickness; the inside corner under the foot"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -680,6 +696,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Nose R.217 and the tap drill; tap 1/4-20"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -802,6 +819,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
+uses = ["deburr", "files", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the side and from below: the seat, the foot with its two mounting holes, the neck, the nose with the lever tap, and where each is measured from." }
@@ -847,6 +865,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blue with Oxpho-Blue (the drawing's blued)"
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blue.svg", alt = "The finished bracket, every surface to be blued: the faces, the nose, the mounting holes and the lever tap." }
@@ -855,7 +874,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue, as below. To buy before this setup: #0 steel wool, denatured alcohol and cotton swabs (none on record)."
+instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-Blue, as below. Have #0 steel wool, denatured alcohol and cotton swabs at hand."
 feed = "hand"
 
 [[setups.operations]]

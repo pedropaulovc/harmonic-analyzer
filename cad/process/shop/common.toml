@@ -85,6 +85,11 @@ resolution_mm = 0.00254
 [gauges.pin-gauges]
 range_mm = [0.2794, 12.7]
 resolution_mm = 0.0254
+# The minus half alone (cad/config/shop-equipment/ gauges.pin-gauges-minus),
+# owned apart from the plus half: a plan reading minus pins only names it.
+[gauges.pin-gauges-minus]
+range_mm = [0.2794, 12.7]
+resolution_mm = 0.0254
 
 # The owned Starrett S579GZ telescoping gauge set (cad/config/shop-equipment/
 # gauges.telescoping-gauges-starrett-s579gz; tools record below): 5/16 to
@@ -731,6 +736,8 @@ description = "48DP 20PA involute gear cutters #1 to #8"
 description = "Depth micrometer, inch"
 [tools.pin-gauges]  # A1-pin-set-011-060, A1-pin-set-061-250, A1-pin-set-251-500; ownership: inventory gauges.pin-gauges (minus half: gauges.pin-gauges-minus)
 description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500) and plus"
+[tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500; ownership: inventory gauges.pin-gauges-minus
+description = "Pin gauge sets .011-.500 in by .001, class ZZ minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500)"
 [tools.protractor]  # F-protractor
 description = "Protractor"
 [tools.arbor-press]  # F-arbor-press
@@ -854,6 +861,29 @@ description = "ScotchBlue 2090 blue painter's tape, 1.41 in wide"
 description = "GH1200 CA glue, the 1500 cps thick bottle"
 [tools.ca-accelerator-starbond]
 description = "Starbond CA accelerator spray"
+# Finishing supplies the blackening, paint and fill setups name; ownership:
+# cad/config/shop-equipment/consumables.toml, same keys.
+[tools.steel-wool-0000]
+description = "#0 steel wool"
+[tools.denatured-alcohol]
+description = "Denatured alcohol"
+[tools.cotton-swabs]
+description = "Cotton swabs"
+[tools.rust-oleum-clean-metal-primer]
+description = "Rust-Oleum Stops Rust Clean Metal Primer 7780830, 12 oz aerosol"
+[tools.black-alkyd-enamel]
+description = "Rust-Oleum Stops Rust Flat Black 376855 enamel, 12 oz aerosol"
+[tools.brass-black-birchwood-casey]
+description = "Birchwood Casey Brass Black, 3 fl oz"
+[tools.cleaner-degreaser-birchwood-casey]
+description = "Birchwood Casey Cleaner-Degreaser"
+[tools.wetordry-paper-600]
+description = "3M Wetordry paper, 600 grit, 9 x 11 in sheets"
+# Ownership: cad/config/shop-equipment/fixtures.toml, same keys.
+[tools.mandrel-bolt-set-3-8-16]
+description = "3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
+[tools.pn-pen-rod-try-rod]
+description = "Pen rod MHA-PN-04 (its own traveler)"
 # The sheet blanks are snipped off their sheet or strip (the comb's .020
 # sheet, moved here from dt.toml; the MHA-PD-03 clip's .032 strip).
 # Ownership: cad/config/shop-equipment/tools-hand.toml

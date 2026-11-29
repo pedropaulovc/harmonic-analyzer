@@ -54,7 +54,6 @@ standing = true
 title = "This job"
 rows = [
   ["After joining", "Bore and length are finished after joining to MHA-CH-13 (drawing note 1, MHA-CH-06)."],
-  ["To buy", "Setup 2: the AR's TCMT-21.51 HFP inserts."],
 ]
 
 [cad]
@@ -110,7 +109,6 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
-status = "to_order"
 
 [[tools]]
 id = "centre"

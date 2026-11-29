@@ -23,6 +23,7 @@ import _gcode
 import _process_plans
 import cam_nc
 import export_features
+import stock_bom
 import pd_transgear_drive_collar_spec as SPEC
 
 STEM = "pd_transgear_drive_collar"
@@ -30,6 +31,17 @@ PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
 SHOP = _process_plans.load_shop()
 RECIPE = _cam_programs.load_recipe(STEM)
 FEATURES = export_features.requirement_manifest(STEM)
+
+
+def _statuses() -> dict[str, str]:
+    """Inventory key -> status of each item the plan's setups use, as the
+    sheet's availability rows (prechips) and the stock list read them."""
+    return stock_bom.plan_availability(
+        PLAN,
+        _process_plans.load_shop(),
+        stock_bom._shop_equipment.load(),
+        stock_bom.load_stock(),
+    )
 
 
 def _context(plan: dict = PLAN, shop: dict = SHOP) -> dict:
@@ -99,14 +111,13 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     # three Class ZZ pin pairs are gone; the .001-step set reads the flat
     # pin's centre. The bench vise's aluminium soft jaws are to buy (owner
     # ruling 2026-11-29: none owned), and so are the AR's brass inserts (owner
-    # ruling 2026-11-29: Haas TCGT-21.51 HAL).
-    tools = {t["id"]: t.get("status") for t in PLAN["tools"]}
-    assert {k for k, status in tools.items() if status == "to_order"} == {
-        "ar",
-        "reamer-0930",
-        "reamer-0615",
-        "pin-gauges",
-        "soft-jaws",
+    # ruling 2026-11-29: Haas TCGT-21.51 HAL), the insert alone: the AR's
+    # Warner holder is owned. The inventory holds each status.
+    tools = {t["id"]: t for t in PLAN["tools"]}
+    to_order = {key for key, status in _statuses().items() if status == "to_order"}
+    assert to_order - set(PLAN.get("stock_refs", ())) == {
+        "insert-tcgt-21-51-hal",
+        *(tools[i]["ref"] for i in ("reamer-0930", "reamer-0615", "pin-gauges", "soft-jaws")),
     }
     assert "drill-11" in tools and not {"reamer-1920", "drill-14"} & set(tools)
     assert not any(k.startswith("zz-") for k in tools)

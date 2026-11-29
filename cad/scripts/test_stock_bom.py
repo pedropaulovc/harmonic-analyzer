@@ -371,3 +371,58 @@ def test_every_made_part_has_a_process_plan_or_a_reason() -> None:
     planned = set(stock_bom.load_plans())
     assert made - planned <= set(PLANLESS_MADE_PARTS)
     assert set(PLANLESS_MADE_PARTS) <= made
+
+
+def test_plan_availability_reads_each_used_item_as_prechips_derives_it() -> None:
+    # prechips availability lists each item a plan's setups use; the stock list
+    # reads the same plan the same way, and every prechips:<stem> render
+    # refuses a disagreement (prechips_traveler.availability_mismatch). An
+    # indexable tool is its holder and its insert; a tool only ``uses`` names
+    # counts; a gauge a check reads is the plan tool of that ref, else its own
+    # item; a tool no setup uses is no item.
+    shop = {
+        "tools": {
+            "ar": {"holder": "ar-holder", "insert": "ar-insert"},
+            "jaws": {},
+            "spare": {},
+            "pins": {},
+        }
+    }
+    inventory = {
+        "tools": {
+            "ar-holder": {"status": "on_hand"},
+            "ar-insert": {"status": "to_order"},
+            "jaws": {"status": "to_order"},
+            "spare": {"status": "on_hand"},
+        },
+        "gauges": {"pins": {"status": "not_received"}, "calipers": {"status": "on_hand"}},
+    }
+    stock = {"bar": stock_bom.StockRow("bar", "1/4 bar", TO_ORDER)}
+    plan = {
+        "stock_refs": ["bar"],
+        "tools": [
+            {"id": "ar", "ref": "ar"},
+            {"id": "jaws", "ref": "jaws"},
+            {"id": "spare", "ref": "spare"},
+            {"id": "pins", "ref": "pins"},
+            {"id": "own"},
+        ],
+        "setups": [
+            {"operations": [{"tool": "ar"}, {"tool": "own"}]},
+            {
+                "uses": ["jaws"],
+                "operations": [
+                    {"gauge_checks": [{"gauge": "pins"}, {"gauge": "calipers"}]}
+                ],
+            },
+        ],
+    }
+    assert stock_bom.plan_availability(plan, shop, inventory, stock) == {
+        "ar-holder": "on_hand",
+        "ar-insert": "to_order",
+        "own": "unrecorded",
+        "jaws": "to_order",
+        "pins": "not_received",
+        "calipers": "on_hand",
+        "bar": "to_order",
+    }

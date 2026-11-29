@@ -30,7 +30,7 @@ title = "Crank Pin"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Qty {{process.quantity:g}}. A bought {{cad.taper_stock}} ({{cad.taper_standard}}; to order, not on hand: pack of 25)."
+stock = "Qty {{process.quantity:g}}. A bought {{cad.taper_stock}} ({{cad.taper_standard}}; pack of 25)."
 shop = "../shop"
 # A bought taper pin, cross-drilled only (owner ruling 2026-11-20, #2368).
 # prechips needs a stock row for the traveler's receiving step, so the pack
@@ -49,7 +49,6 @@ standing = true
 title = "This job"
 rows = [
   ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 100)."],
-  ["To buy", "Setup 3: the pin gauges; Setup 3, if the pin needs the vise: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -155,12 +154,10 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
-status = "to_order"
 
 [[tools]]
 id = "feelers"
@@ -175,6 +172,7 @@ ref = "gauge-blocks-mitutoyo"
 [[setups]]
 machine_kind = "other"
 title = "Bench: receive the pin"
+uses = ["gauge-blocks-mitutoyo"]
 machine = "Bench"
 holding = "In the hand."
 indexing = "none"
@@ -194,6 +192,7 @@ instruction = "A big end outside {{process.big_end_min_in:.4dot}}–{{process.bi
 [[setups]]
 machine_kind = "other"
 title = "Mill: the #45 ring hole"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -254,6 +253,7 @@ instruction = "Raise the spindle clear and unclamp the pin and the spacer."
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
+uses = ["soft-jaws"]
 machine = "Bench"
 holding = "In the hand; the bench vise with aluminium soft jaws, the pin gripped lightly at its small end, if needed."
 indexing = "none"

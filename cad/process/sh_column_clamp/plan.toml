@@ -108,8 +108,6 @@ rows = [
   ["Order", "Every blank goes through a setup before the next setup starts. From the pair bore (Setup 9) on, each back stays with its own front."],
   ["Programs", "A CC file cuts any blank, a CF file a front, a CB file a back or the pair. One T number is one tool in every file (Tools, below)."],
   ["Finished sizes", "Setup 1's table."],
-  ["To buy", "Setup 11: the air chamfer tool's steel inserts; Setup 11's paint: Rust-Oleum Stops Rust Clean Metal Primer 7780830 and, if none is on the shelf, Flat Black 376855 enamel."],
-  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setups 7, 8 and 11: the minus pin gauges; Setup 8: the spring tap guide."],
 ]
 
 
@@ -354,7 +352,6 @@ id = "em-half"
 number = 1
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
-status = "not_received"
 [[tools]]
 id = "spot"
 number = 2
@@ -375,7 +372,6 @@ id = "tap-guide"
 number = 5
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
-status = "not_received"
 [[tools]]
 id = "tap-8-32"
 name = "8-32 plug tap"
@@ -401,12 +397,10 @@ ref = "air-chamfer-tool"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
-status = "to_order"
 [[tools]]
 id = "pin-gauges"
-name = "Minus pin gauges (the minus set on order)"
-ref = "pin-gauges"
-status = "not_received"
+name = "Minus pin gauges"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "deburr"
@@ -427,6 +421,16 @@ ref = "combination-square-starrett-c11h-12"
 id = "stone"
 name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "primer"
+name = "Rust-Oleum Clean Metal Primer 7780830"
+ref = "rust-oleum-clean-metal-primer"
+
+[[tools]]
+id = "enamel"
+name = "Rust-Oleum Flat Black 376855 enamel"
+ref = "black-alkyd-enamel"
 
 [[setups]]
 machine_kind = "other"
@@ -474,6 +478,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "First end"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -519,6 +524,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Other end to the width"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -570,6 +576,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bottom face B"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -619,6 +626,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -664,6 +672,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Mating face skim: a blank becomes a front or a back"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -720,6 +729,7 @@ feed = "hand"
 machine_kind = "other"
 part = "front"
 title = "Fronts: outside face to the depth; drill both ear holes"
+uses = ["feelers", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -812,6 +822,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}"
 machine_kind = "other"
 part = "back"
 title = "Backs: outside face to the pre-face depth; drill and tap both ears"
+uses = ["feelers", "square", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -952,6 +963,7 @@ feed = "hand"
 machine_kind = "other"
 part = "back"
 title = "Seat check, then the pair bore: each back bolted to its front"
+uses = ["stone", "deburr", "feelers", "work-stop"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1072,6 +1084,7 @@ feed = "hand"
 machine_kind = "other"
 part = "back"
 title = "Backs: face the grip offset off the mating face"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1126,6 +1139,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Inspect, deburr, black enamel"
+uses = ["primer", "enamel", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished front, then the finished back below it, each looking down the bore and at its outside face: the front's ear holes either side, the web between each and the bore, the bore's place from the N end; the back's half bore, its tapped ear holes and the bore's place from N, the half bore's axis behind the mating face." }
