@@ -79,12 +79,14 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     """Every file a posted set depends on, by the name ``manifest.json``
     records its SHA-256 under: the scoped feature bundle (``features``,
     ``step``; a family's, one pair per part, ``features/<part stem>`` and
-    ``step/<part stem>``), the ``plan``, each shop file
-    (``shop/<name>.toml``), the shop inventory's ``shop-equipment/cnc.toml``
-    (``cam_nc.verify``'s jaw-clearance floor lives there; no other inventory
-    file is an input, so an unrelated record edit leaves every posted set
-    fresh), the ``recipe``, the FreeCAD ``runtime`` and the ``gcode`` module
-    it writes the recipe's own sections in inches with."""
+    ``step/<part stem>``), the ``plan`` and its pictures
+    (``diagrams/<name>.svg``: ``cam_nc`` holds the coordinates they print to
+    the posted ones), each shop file (``shop/<name>.toml``), the shop
+    inventory's ``shop-equipment/cnc.toml`` (``cam_nc.verify``'s
+    jaw-clearance floor lives there; no other inventory file is an input, so
+    an unrelated record edit leaves every posted set fresh), the ``recipe``,
+    the FreeCAD ``runtime`` and the ``gcode`` module it writes the recipe's
+    own sections in inches with."""
     family = _process_plans.family_parts(stem, PROCESS_ROOT)
     bundles: dict[str, Path] = {}
     for part in family.values():
@@ -94,6 +96,7 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     return {
         **bundles,
         "plan": _process_plans.plan_path(stem),
+        **{f"diagrams/{path.name}": path for path in sorted(_process_plans.plan_path(stem).parent.glob("diagrams/*.svg"))},
         **{f"shop/{path.name}": path for path in _process_plans.shop_files()},
         "shop-equipment/cnc.toml": CNC_EQUIPMENT_PATH,
         "recipe": recipe_path(stem),

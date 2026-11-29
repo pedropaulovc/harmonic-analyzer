@@ -301,9 +301,12 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
 
 
 # An axis word a plan prints from a millimetre parameter in inches: "MDI G0
-# X{{process.cross_x_mm:in.4dot}}", "its point at Z{{process.tip_mm:in.4dot}}".
-_PRINTED_AXIS = re.compile(r"(?<![\w.{-])([XYZ])\s?([−-]?)\{\{process\.([a-z0-9_]+_mm):in\.4dot\}\}")
+# X{{process.cross_x_mm:in.4dot}}", "its point at Z{{process.tip_mm:in.4f}}".
+_PRINTED_AXIS = re.compile(r"(?<![\w.{-])([XYZ])\s?([+−-]?)\{\{process\.([a-z0-9_]+_mm):in\.4(?:dot|f)\}\}")
 _POSTED_AXIS = re.compile(r"([XYZ])(-?\d*\.\d+)")
+# A posted line whose coordinates are not the part's: a CNCjs %msg, or a
+# move in machine coordinates.
+_NOT_PART_COORDINATES = re.compile(r"^\s*%|\bG(?:28|30|53)\b(?!\.)")
 # Two values this close on one axis name the same move: a printed value this
 # near a posted one, and not equal to it at four places, is the same
 # coordinate rounded from another source.
@@ -320,37 +323,43 @@ def _printed_strings(value: Any) -> list[str]:
     return []
 
 
-def printed_coordinate_findings(plan_path: Path, directory: Path) -> list[_gcode.Finding]:
-    """Every coordinate the plan (and its pictures) prints from a process
-    parameter in inches agrees, at the posted file's four places, with the
-    posted coordinate on the same axis it names: one within .001 in of it
-    must be equal to it. A coordinate bound to the CAD (``{{cad.…}}``) is
-    the exact value the recipe posts from; a hand-typed one is not checked."""
+def printed_coordinate_findings(plan_path: Path, diagrams: list[Path], directory: Path) -> list[_gcode.Finding]:
+    """Every coordinate the plan and its pictures (``diagrams``) print from a
+    process parameter in inches agrees, at the posted file's four places,
+    with the posted coordinate on the same axis it names: one within .001 in
+    of it must be equal to it. A family plan is read once per part, its
+    parameters as that part binds them. A coordinate bound to the CAD
+    (``{{cad.…}}``) is the exact value the recipe posts from; a hand-typed
+    one is not checked."""
     plan = _load_toml(plan_path)
-    parameters = plan.get("parameters", {})
-    texts = _printed_strings(plan)
-    for svg in sorted(plan_path.parent.glob("diagrams/*.svg")):
-        texts += re.findall(r"<text\b[^>]*>(.*?)</text>", svg.read_text(encoding="utf-8"), re.S)
+    views = [_process_plans.part_view(plan, part["id"]) for part in plan["parts"]] if plan.get("parts") else [plan]
+    pictures = [
+        text for svg in diagrams
+        for text in re.findall(r"<text\b[^>]*>(.*?)</text>", svg.read_text(encoding="utf-8"), re.S)
+    ]
     posted: dict[str, set[float]] = {"X": set(), "Y": set(), "Z": set()}
     for nc in sorted(directory.glob("*.nc")):
         for line in nc.read_text(encoding="utf-8").splitlines():
-            for axis, value in _POSTED_AXIS.findall(re.sub(r"\(.*?\)|;.*", "", line)):
-                posted[axis].add(float(value))
-    findings = []
-    for text in texts:
-        for match in _PRINTED_AXIS.finditer(text):
-            axis, sign, key = match.groups()
-            value = parameters.get(key)
-            if not isinstance(value, (int, float)):
+            line = re.sub(r"\(.*?\)|;.*", "", line)
+            if _NOT_PART_COORDINATES.search(line):
                 continue
-            printed = float(f"{value / _gcode.MM_PER_INCH:.4f}") * (-1 if sign else 1)
-            near = sorted(v for v in posted[axis] if abs(v - printed) <= _SAME_MOVE_IN)
-            if near and not any(abs(v - printed) < 0.00005 for v in near):
-                findings.append(_gcode.Finding(
-                    plan_path.parent.name, "printed",
-                    f"{match[0]} prints {axis}{printed:.4f}; the posted files have {axis}{near[0]:.4f}",
-                ))
-    return findings
+            for axis, value in _POSTED_AXIS.findall(line):
+                posted[axis].add(float(value))
+    findings: dict[str, _gcode.Finding] = {}
+    for view in views:
+        parameters = view.get("parameters", {})
+        for text in _printed_strings(view) + pictures:
+            for match in _PRINTED_AXIS.finditer(text):
+                axis, sign, key = match.groups()
+                value = parameters.get(key)
+                if not isinstance(value, (int, float)):
+                    continue
+                printed = float(f"{value / _gcode.MM_PER_INCH:.4f}") * (-1 if sign in ("−", "-") else 1)
+                near = min(posted[axis], key=lambda v: abs(v - printed), default=None)
+                if near is not None and 0.00005 <= abs(near - printed) <= _SAME_MOVE_IN:
+                    detail = f"{match[0]} prints {axis}{printed:.4f}; the posted files have {axis}{near:.4f}"
+                    findings[detail] = _gcode.Finding(plan_path.parent.name, "printed", detail)
+    return list(findings.values())
 
 
 def cycle_times(expectations, directory: Path, rapid_mm_min: float = _gcode.RAPID_MM_MIN) -> dict[str, _gcode.CycleTime]:
@@ -472,7 +481,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise RuntimeError(f"FreeCAD posted {sorted(map(str, posted))}, expected {sorted(map(str, expected))}")
             with _telemetry.span("cam.verify", stem=stem) as span:
                 checks = recipe.expectations(ctx)
-                findings = verify(checks, staging) + printed_coordinate_findings(plan_path, staging)
+                diagrams = [path for name, path in inputs.items() if name.startswith("diagrams/")]
+                findings = verify(checks, staging) + printed_coordinate_findings(plan_path, diagrams, staging)
                 span.set_attribute("cam.checks", len(checks))
                 span.set_attribute("cam.findings", len(findings))
             if findings:
