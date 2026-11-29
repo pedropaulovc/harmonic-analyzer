@@ -1113,11 +1113,15 @@ def build(adapter: Any) -> dict[str, str]:
     datum_b_offset = add_edge_dimension(
         adapter,
         front,
-        p0=DATUM_B_EDGE,
-        p1=ring_rim,
+        # The bore's edge first: picked second, after the flank's coordinate
+        # hit (where datum B's tag stands), it read back as the selection's
+        # third object (farm run 20261129T175635552Z); first, as the centre
+        # distance takes it, it is the only one.
+        p0=ring_rim,
+        p1=DATUM_B_EDGE,
         text_xy=DATUM_B_FROM_A_TEXT_XY,
         label="datum B from datum A",
-        entities=(None, bore_edge),
+        entities=(bore_edge, None),
         orientation="horizontal",
     )
     set_arc_endpoints_to_center(adapter, datum_b_offset, label="datum B from datum A")
