@@ -1470,8 +1470,13 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     if was == "running":
         # Every member at once: the supervisor cannot react to its child dying
         # by writing a `failed` record, and nothing is left to dispatch.
-        # Recorded before anything waits, so a retry waits for the same tree.
-        write_json(run_dir / "terminated.json", terminate_job(record["job"]))
+        # Recorded before anything waits, so a retry waits for the same tree,
+        # the supervisor included: one still starting has not joined its job.
+        members = terminate_job(record["job"])
+        identity = (supervisor["pid"], supervisor["created"])
+        if all((member["pid"], member["created"]) != identity for member in members):
+            members.append(supervisor)
+        write_json(run_dir / "terminated.json", members)
         if not _stop_process(supervisor):
             print(
                 f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
