@@ -9,18 +9,23 @@
 # to the hub traveler's aim, which holds the drawing's .0005-.0030 clearance
 # in every hole the .4000 reamer cuts, and tried in a strap's reamed hole),
 # its letter-D pilot bore and length left with stock, and one lathe-faced
-# end (the other is parted); the strap arrives finished. Setup 1 pairs them,
+# end (the other is parted); the strap arrives finished. Setup 2 pairs them,
 # hub n into strap n, and its dry fit is the acceptance of the pair that is
 # bonded.
 #
-# Setup 1 bonds each hub into its own strap with LOCTITE 638 on the surface plate
-# (moved here from the hub traveler's Setup 4): the hub stands on its
-# lathe-faced end, the strap lies on two gauge blocks of the owned Mitutoyo
-# set so it is parallel to the plate at the hub's middle; no fixture is made
-# (the cure jig is the plate and the blocks). 24 h cure before anything loads
-# the joint.
+# Setup 1, once for the lot, makes six bond saddles from the owned 1/2 x 1 in
+# 6061 bar: a 3-1/4 in length each, a 1-1/2 in slot milled across its middle,
+# the slot's floor .114, .119 or .124 below the top (two of each), miked.
+# Owner ruling 2026-11-29: no gauge blocks as workholding supports; the
+# saddles are the shop-made aluminium pads milled to the gap (the remedy the
+# owner chose for MHA-DT-02's Setup 7). Setup 2 bonds each hub into its own
+# strap with LOCTITE 638 on the surface plate (moved here from the hub
+# traveler's Setup 4): the saddle on the plate, the hub standing on its
+# lathe-faced end on the slot's floor, the strap across the saddle's two
+# shoulders, so it is parallel to the floor at the hub's middle. 24 h cure
+# before anything loads the joint.
 #
-# Setups 2-3 run on the PM-30MV with the vise off (the arm is 11.5 in long
+# Setups 3-4 run on the PM-30MV with the vise off (the arm is 11.5 in long
 # and .098 thick: no vise grip holds it; the strap sub-plate MHA-CH-13-TL-01
 # cannot locate a finished strap and has no relief under the #47 hole). The
 # arm lies on the two owned Taytools 1-2-3 blocks, 2 in up, .500 apart, the
@@ -29,8 +34,8 @@
 # strap's top face at every load, and the program faces the top end to
 # Z +.090 (prechips cad.hub_end_height_in: (.278 - .098)/2), so the strap is
 # centred on the hub whatever the strap's thickness and the hub length is
-# .090 + t + .090, .277-.279 over the strap's .097-.099. Setup 2 faces the
-# first end (datum G's, the hub's -Z end, up). Setup 3, turned over, faces
+# .090 + t + .090, .277-.279 over the strap's .097-.099. Setup 3 faces the
+# first end (datum G's, the hub's -Z end, up). Setup 4, turned over, faces
 # the other end and, still in that load, drills F through the hub (the D
 # bore was drilled on the land's own axis in the hub traveler, so the F
 # follows it: the hub OD's Ø.004 position to the bore is held by that) and
@@ -45,9 +50,9 @@
 # fixturing on the strap sub-plate, needs a second fixture plate and adds a
 # tape-and-CA bond per load.
 #
-# Bench (Setup 4): deburr; the hub length by micrometer and the bore by trial
+# Bench (Setup 5): deburr; the hub length by micrometer and the bore by trial
 # on the 1/4 in ground bar offcut every arm; first article: each hub end's
-# height over its strap face and the #47's distance from the bore. Setup 5
+# height over its strap face and the #47's distance from the bore. Setup 6
 # blackens the arm with Brownells Oxpho-Blue (owner ruling 2026-11-28: the
 # drawing's black oxide, replacing the 2026-11-21 Presto Black PC9 ruling) by
 # its maker's sheet 076-200-546; the strap and hub sheets call black oxide
@@ -62,7 +67,8 @@ title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13 (the drawing's note 2)"
-stock = "Per arm: one finished hub MHA-CH-12 (its land slides by hand into a strap's reamed hole; the Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore drilled with the letter-D drill; {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long) and one finished strap MHA-CH-13; {{process.quantity:d}} arms."
+stock = "Per arm: one finished hub MHA-CH-12 ({{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long, its Ø{{process.hub_pilot_bore_in:.3dot}} letter-D pilot bore drilled, its land a hand slide in a strap's reamed hole) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Bond saddles: 20 in of the 1/2 × 1 in 6061 bar."
+stock_refs = ["6061-flat-1-2x1-24in"]
 shop = "../shop"
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
@@ -83,30 +89,61 @@ quantity = 20
 # both), inside the arm's Ø.40 ±.01 (prechips refuses otherwise: the land is
 # not cut again); its length, the .32 MIN supply length (ch_rocker_hub_spec
 # SUPPLY_LENGTH_MIN) to .35, the .34 the hub traveler parts at plus .01 for
-# the blade's wander; Setup 1 sets a longer hub aside.
+# the blade's wander; Setup 2 sets a longer hub aside.
 hub_land_min_in = 0.3975
 hub_land_max_in = 0.3995
 hub_supply_length_min_in = 0.32
 hub_supply_length_max_in = 0.35
-# How far off the hub's middle the bond may leave the strap: the gauge
-# blocks within .005 of H, plus the paper under the hub, .004 (plain copy
-# paper, the author's figure). With the lengths above prechips binds each
-# end's facing depth, cad.face_depth_min_in .0115 to cad.face_depth_max_in
-# .0455 (1.16 mm, under the measured face setting's 1.27).
+# How far off the hub's middle the bond may leave the strap: the saddle's
+# depth within saddle_pick_in (.005) of H, plus the paper under the hub,
+# bond_paper_in (.004, plain copy paper, the author's figure). With the
+# lengths above prechips binds each end's facing depth, cad.face_depth_min_in
+# .0115 to cad.face_depth_max_in .0455 (1.16 mm, under the measured face
+# setting's 1.27).
 bond_offset_max_in = 0.009
+bond_paper_in = 0.004
 # The drawing's diametral clearance of the hub in the strap's hole, the dry
 # fit's (ch_rocker_hub_fit.BOND_CLEARANCE; test_ch_rocker_arm_process binds
 # both).
 bond_clearance_min_in = 0.0005
 bond_clearance_max_in = 0.003
-# Gauge blocks for the bond (shop-equipment gauges.gauge-blocks-mitutoyo:
-# the .101-.149 by .001 series), the strap's nominal taken off the hub.
-gauge_block_min_in = 0.101
-gauge_block_max_in = 0.149
+# --- Bond saddles, Setup 1 (shop-equipment fixtures.ch-rocker-arm-bond-saddles) ---
+# H = (L - .098)/2 runs .111-.126 over the supply lengths above. Three
+# depths .005 apart, each made within saddle_depth_tol_in, leave every H
+# within saddle_pick_in of one saddle (test_ch_rocker_arm_process checks the
+# worst case).
+saddle_depth_1_mm = 2.8956
+saddle_depth_2_mm = 3.0226
+saddle_depth_3_mm = 3.1496
+saddle_depth_tol_in = 0.001
+saddle_pick_in = 0.005
+# A blank: 3-1/4 in of the 1/2 x 1 in bar, a 1 in face down. The slot,
+# 1-1/2 in wide, is three full-width passes of the 1/2 in HSS end mill
+# (tools.basebar-em-half) along Y at X -12.7, 0 and +12.7, at
+# settings.basebar-slot-rough-6061-t6511's 5 in/min (127 mm/min) and 1292
+# rpm, the stop nearest its 1250 (stop 12; .0019 in/tooth, under its
+# .0020). One rough level, .010 over the shallowest floor, then each
+# saddle's floor: the finish takes at most saddle_finish_max_mm.
+saddle_rough_mm = 2.6416
+saddle_finish_max_mm = 0.508
+saddle_length_mm = 82.55
+saddle_width_mm = 25.4
+saddle_height_mm = 12.7
+saddle_floor_min_mm = 9.5504
+# In the PM 6 in vise (workholding.vise-pm-6, its bed 73.3044 above the
+# table, its jaws 44.9453 high): the 1 in and 1/2 in parallel pairs stacked,
+# 38.1, so the jaws grip 6.85 (.27 in) and the cutter at the deepest floor
+# passes 2.7 (.10 in) over the jaw tops; centred on the 158.67 jaws.
+vise_bed_height_mm = 73.3044
+saddle_parallel_height_mm = 38.1
+saddle_jaw_inset_mm = -38.0619
+# The 1/2 in HSS end mill's stick-out, as the dechatter v11 cut it
+# (settings.em-half-hss-6061-v11-wide).
+hss_half_projection_mm = 48.8
 # The hub's pilot bore: the hub traveler's letter-D drill (shop tools.drill-d,
 # test_ch_rocker_arm_process binds it).
 hub_pilot_bore_in = 0.246
-# First arm, Setup 3: the bore's centre read with the .200 edge finder
+# First arm, Setup 4: the bore's centre read with the .200 edge finder
 # (tools.edge-finder, 5.08 mm) from X0 Y0, the hub's outside, on the G54 DRO
 # in mm (G21). Its offset sqrt(dX^2 + dY^2) at most half the drawing's Ø.004
 # position of the hub's Ø.40 to A (the bore), 0.05 mm (.002 rounded down to
@@ -117,11 +154,11 @@ bore_offset_max_mm = 0.05
 # inches only; test_ch_rocker_arm_process binds these to the manifest).
 bore_dro_min_mm = 6.528
 bore_dro_max_mm = 6.6296
-# First arm, Setup 4: the strap's mid-plane from end G, the drawing's .139
+# First arm, Setup 5: the strap's mid-plane from end G, the drawing's .139
 # BASIC (the hub length's half) within its .004 position zone.
 strap_mid_min_in = 0.137
 strap_mid_max_in = 0.141
-# --- Table hold, Setups 2-3 (shop-equipment fixtures.blocks-123, the owned
+# --- Table hold, Setups 3-4 (shop-equipment fixtures.blocks-123, the owned
 # Taytools pair; fixtures.clamping-kit-lms-1268) ---
 # Each block stands on its 1 x 3 face, 2 in up, its 3 in along X: on 1 in
 # blocks the 1/2 in end mill's spindle nose would come under the mill's
@@ -169,7 +206,7 @@ face_pass_x_mm = 14.0
 # its most off-centre, faced to the nominal end height; .0455 in, under the
 # setting's 1.27 mm (cam.py recomputes it from the export).
 face_depth_max_mm = 1.1557
-# --- Holes, Setup 3. Speeds: LittleMachineShop "Cutting Speeds", plain
+# --- Holes, Setup 4. Speeds: LittleMachineShop "Cutting Speeds", plain
 # carbon steels 1006-1026, drilling 60-100 ft/min; feeds: AutoDrill
 # "Suggested drilling feed rates", Stl, Carbon, 1/16 in .001, 1/4 in .003
 # in/rev (as cad/process/ch_pivot_bracket). Each on a spindle stop
@@ -191,6 +228,21 @@ rod_feed_per_min_mm = 71.12
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm (as the strap plan).
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 drill_oal_mm = 101.6             # F jobber drill, 4 in overall: bounded by its whole length.
+
+[[tools]]
+id = "saw"
+name = "Evolution miter saw"
+ref = "saw-evolution-14"
+
+[[tools]]
+id = "em-half-hss"
+name = "1/2 in HSS end mill"
+ref = "basebar-em-half"
+
+[[tools]]
+id = "saddles"
+name = "Bond saddles"
+ref = "ch-rocker-arm-bond-saddles"
 
 [[tools]]
 id = "gauge-blocks"
@@ -232,30 +284,113 @@ id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
 
-# Setup 1: the bond (owner ruling 2026-11-24, fit audit question 2), moved
-# from the hub traveler. Held with owned equipment only, no fixture made: the
-# hub stands on its lathe-faced end (Op 20 or Op 90 of the hub traveler; the
-# other end is parted and would tilt it) on the surface plate
-# (gauges.surface-plate), so its axis is square to the plate, and the strap
-# lies on two gauge blocks of the owned Mitutoyo set
-# (gauges.gauge-blocks-mitutoyo, the .101-.149 by .001 series), so it is
-# parallel to the plate at the hub's middle. The bond's squareness does not
-# make the strap's .004 position zone to datum G (ch_rocker_arm_spec
-# STRAP_HUB_SYMMETRY): Setups 2-3 face both hub ends from the strap (Z0 the
-# strap's top face at each load, the strap flat on the 1-2-3 blocks), so end
-# G is faced parallel to the strap and at its height from it whatever the
-# hub's tilt in the hole, and Setup 4's first-arm reading (strap_mid_*) holds
-# the zone. The tilt reaches only the hub's Ø.004 OD position to the bore
-# (the F is drilled square to the strap at the hub's top end): two blocks
-# .001 different, about 2 in apart, tilt it .0005 rad, .00014 over the .278
-# hub.
+# Setup 1: the bond saddles, once for the lot, before the first bond. Each
+# is a 3-1/4 in length of the 1/2 x 1 in 6061 bar, a 1 in face down, a
+# 1-1/2 in slot across its middle by MDI (no program: three passes and two
+# levels). The slot's floor is milled parallel to the bar's underside on the
+# parallels; the shoulders either side are the bar's top as supplied. Its
+# depth is read as two micrometer readings, over a shoulder and over the
+# floor (the depth micrometer is not owned), and written on the saddle.
+[[setups]]
+machine_kind = "other"
+title = "Bond saddles, once for the lot: six, a slot across each"
+machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter), 6 in vise"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "PM 6 in vise. The 1 in parallel pair stacked on the 1/2 in pair (1-1/2 in) against the jaws; the blank on them, a 1 in face down, its 3-1/4 in along X, centred on the jaws, gripped on its two 1/2 in faces: .27 in the jaws, its top .23 above them."
+datum = "No program: the slot by MDI (Ops 50–60). G54 per blank: X0 the blank's middle (edge finder on both ends); Y0 its front face; Z0 its top (T5 on the .200 gauge block)."
+diagram = { file = "diagrams/saddle.svg", alt = "Plan: the blank in the vise, its slot hatched across the middle, the 1/2 in end mill on the first pass at X −.50 fed +Y over both jaws. Section across the jaws: the stacked parallels, the blank gripped .27, the end mill, to scale, on the rough level, .10 over the jaw tops at the deepest floor." }
+envelope = { x_span_mm = ["{{process.saddle_length_mm}}", 5.08], y_span_mm = [45.4, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.saddle_parallel_height_mm}}", "{{process.saddle_floor_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.hss_half_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.saddle_width_mm}}", along_jaws_mm = "{{process.saddle_length_mm}}", part_height_mm = "{{process.saddle_height_mm}}", parallel_height_mm = "{{process.saddle_parallel_height_mm}}", overhang_mm = ["{{process.saddle_jaw_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# Signed spans are written out (a template cannot negate): extent and clamp
+# ±saddle_length_mm/2, the jaws gripping its whole length; the section is
+# the floor's at the deepest step.
+beam = { axis = "x", hold = "cantilever", extent_mm = [-41.275, 41.275], clamp_mm = [-41.275, 41.275], section_mm = { y = "{{process.saddle_width_mm}}", z = "{{process.saddle_floor_min_mm}}" }, vise_left = "start" }
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Once for the lot, before the first bond: six 3-1/4 in lengths off the 1/2 × 1 in 6061 bar (stock 6061-flat-1-2x1-24in), the bar flat on the saw's bed, a 1 in face down, in its vise. File the sawn ends' burrs off. Mark the blanks 1 to 6 on an end."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Each blank: vise on, parallels as in Holding; the blank on them, centred on the jaws; tighten, then tap it down until neither parallel moves."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The edge finder at 969 (a spindle stop): on the blank's left end, G10 L20 P1 X0; on its right end, read X and enter G10 L20 P1 X(half that reading). On its front face, from the front: G10 L20 P1 Y-2.540."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Console M6 T5 (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet). T5, spindle off, just dragging on the .200 gauge block laid on the blank's top near its left end: G10 L20 P1 Z5.080. Jog Z up 10 mm, pull the block out and keep it clear of the vise."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half-hss"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle on, set 1292 (a stop). MDI, line by line: G0 Z10.000; G0 X-12.700 Y-10.000; G0 Z2.000; G1 Z-{{process.saddle_rough_mm:.3f}} F50 (in the air, in front of the blank); G1 Y35.400 F127; G1 X0; G1 Y-10.000; G1 X12.700; G1 Y35.400; G0 Z10.000. Three full-width passes along Y, each running out over both jaws."
+rpm = 1292
+feed = "5 in/min"
+milling_cuts = [
+  { name = "saddle slot", kind = "slot", phase = "rough", material = "aluminum_6061", cutter_dia_mm = 12.7, flutes = 2, axial_doc_mm = "{{process.saddle_rough_mm}}", radial_woc_mm = 12.7, rpm = 1292, feed_mm_min = 127.0, stations_mm = [-12.7, 0.0, 12.7] },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half-hss"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle still on: the same lines again with the blank's floor in place of Z-{{process.saddle_rough_mm:.3f}}: blanks 1–2 Z-{{process.saddle_depth_1_mm:.3f}} ({{process.saddle_depth_1_mm:in.3dot}} deep), 3–4 Z-{{process.saddle_depth_2_mm:.3f}} ({{process.saddle_depth_2_mm:in.3dot}}), 5–6 Z-{{process.saddle_depth_3_mm:.3f}} ({{process.saddle_depth_3_mm:in.3dot}}). Spindle off."
+rpm = 1292
+feed = "5 in/min"
+milling_cuts = [
+  { name = "saddle floor", kind = "slot", phase = "finish", material = "aluminum_6061", cutter_dia_mm = 12.7, flutes = 2, axial_doc_mm = "{{process.saddle_finish_max_mm}}", radial_woc_mm = 12.7, rpm = 1292, feed_mm_min = 127.0, stations_mm = [-12.7, 0.0, 12.7] },
+]
+
+[[setups.operations]]
+instruction = "Unclamp. File the burrs off the slot's edges, where the passes ran out: none may stand on a shoulder or on the floor."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Micrometer, the frame in from the side: the blank's thickness over each shoulder beside the slot, then over the floor at its middle (anvil under the blank). Depth = shoulder less floor. Write the depth on both shoulders with a marker."
+inspection = "The two shoulder readings within .001 of each other; the depth within {{process.saddle_depth_tol_in:.3dot}} of its blank's: {{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}."
+gauge_checks = "other"
+feed = "hand"
+
+[[setups.operations]]
+steps = [
+  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). T5, spindle off, on the .200 block laid on the slot's floor: G10 L20 P1 Z5.080 (Z0 now the floor); jog Z up 10 mm, pull the block. Spindle on, set 1292; Op 50's lines with Z −(shortfall × 25.4) in place of Z-{{process.saddle_rough_mm:.3f}} (.002 short: Z-0.051). Spindle off; Ops 70–80 again." },
+  { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: set the blank aside and tell the owner." },
+  { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
+]
+feed = "hand"
+
+# Setup 2: the bond (owner ruling 2026-11-24, fit audit question 2), moved
+# from the hub traveler. The hub stands on its lathe-faced end (Op 20 or Op
+# 90 of the hub traveler; the other end is parted and would tilt it) on the
+# saddle's floor, so its axis is square to it, and the strap lies across the
+# saddle's two shoulders, so it is parallel to the floor at the hub's middle
+# when the saddle's depth is within saddle_pick_in of H. The bond's
+# squareness does not make the strap's .004 position zone to datum G
+# (ch_rocker_arm_spec STRAP_HUB_SYMMETRY): Setups 3-4 face both hub ends from
+# the strap (Z0 the strap's top face at each load, the strap flat on the
+# 1-2-3 blocks), so end G is faced parallel to the strap and at its height
+# from it whatever the hub's tilt in the hole, and Setup 5's first-arm
+# reading (strap_mid_*) holds the zone. The tilt reaches only the hub's Ø.004
+# OD position to the bore (the F is drilled square to the strap at the hub's
+# top end): the shoulders .001 apart, their middles about 2.4 in apart, tilt
+# it .0004 rad, .00012 over the .278 hub.
 # The offset of the strap from the hub's middle (bond_offset_max_in) is taken
 # by the hub's face stock each end (ch_rocker_hub_spec.FACE_STOCK).
 # LOCTITE 638 (consumables.loctite-638, on hand): fixture about 4 min on
 # steel, full cure 24 h (Henkel, LOCTITE 638 product page, read 2026-11-24:
 # https://next.henkel-adhesives.com/us/en/products/industrial-adhesives/central-pdp.html/loctite-638/BP000000450822.html);
-# 30 min on the blocks is the shop's margin for the .0030 widest gap, which
-# cures slower. The joint is loaded first by Setup 2, after the 24 h.
+# 30 min on the saddle is the shop's margin for the .0030 widest gap, which
+# cures slower. The joint is loaded first by Setup 3, after the 24 h.
 # Degrease with isopropyl alcohol, as the strap traveler's bond does. The F
 # bore is drilled through the hub after the cure, so the compound is kept
 # off the hub's ends and out of its bore, which that drill and the facing
@@ -263,12 +398,12 @@ ref = "sanding-roll-220"
 # 4, form 2: made to fit): the hub traveler tried each land in any one strap.
 [[setups]]
 machine_kind = "other"
-title = "Bond each hub into its own strap (LOCTITE 638), 24 h cure"
+title = "Bond each hub into its own strap (LOCTITE 638) on a saddle, 24 h cure"
 machine = "Surface plate (bench)"
 indexing = "none"
-holding = "On the surface plate, one joint at a time per pair of blocks: a square of plain paper under the hub's place (it keeps the 638 off the plate); strap n lying flat across two gauge blocks, one under each arm about 1 in either side of the hub hole; hub n through its hub hole, standing on its lathe-faced end (not the parted one) on the paper."
-datum = "None. The plate squares the hub (it stands on its lathe-faced end); the two blocks hold the strap parallel to the plate at the hub's middle."
-diagram = { file = "diagrams/bond.svg", alt = "Section through the hub: the surface plate, a paper square under the hub, the hub standing on its end through the strap's hub hole, the strap resting on a gauge block under each arm, the 638 film in the land's middle." }
+holding = "On the surface plate, one joint per saddle (up to six at once): the saddle on its uncut face; a square of plain paper on its slot's floor under the hub's place (it keeps the 638 off the saddle); strap n lying flat across the saddle's two shoulders, the slot under its hub hole; hub n through its hub hole, standing on its lathe-faced end (not the parted one) on the paper."
+datum = "None. The saddle's floor squares the hub (it stands on its lathe-faced end); the two shoulders hold the strap parallel to the floor at the hub's middle."
+diagram = { file = "diagrams/bond.svg", alt = "Section through the hub along the strap: the surface plate, a bond saddle on it, a paper square on its slot's floor, the hub standing on its end through the strap's hub hole, the strap (broken off both ends) across the saddle's two shoulders, the 638 film in the land's middle." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -282,16 +417,16 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "gauge-blocks"
+tool = "saddles"
 drilling = "none"
 sizing = "other"
-instruction = "Each hub: H = (L − {{cad.strap_thickness_in:.3dot}})/2. Pick two blocks of the {{process.gauge_block_min_in:.3dot}}–{{process.gauge_block_max_in:.3dot}} series within .005 of H and within .001 of each other (for example .120 and .121 when H is .121); up to five joints go at once on different pairs."
+instruction = "Each hub: H = (L − {{cad.strap_thickness_in:.3dot}})/2. Take a saddle whose depth, written on it, is within {{process.saddle_pick_in:.3dot}} of H (for example the .119 when H is .121); up to six joints go at once, one per saddle."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Pair each hub with a strap and number both with a marker, hub n and strap n, on the strap's arm and the hub's outside; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap on both blocks."
+instruction = "Pair each hub with a strap and number both with a marker, hub n and strap n, on the strap's arm and the hub's outside; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap across both shoulders."
 feed = "hand"
-inspection = "Dry fit, the acceptance of the pair that is bonded (the drawing's {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both blocks (no light under either); the hub stands upright on the paper without being held."
+inspection = "Dry fit, the acceptance of the pair that is bonded (the drawing's {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both shoulders (no light under either); the hub stands upright on the paper without being held."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -313,7 +448,7 @@ instruction = "At once wipe any squeeze-out off both strap faces and the hub's o
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Leave the joint untouched on its blocks for 30 min. Then lift it off by the strap, peel the paper off the hub's lathe-faced end and set it aside untouched until 24 h from the bond, the shop at room temperature (a cold shop cures far slower: LOCTITE 638 TDS). Wipe the blocks with isopropyl alcohol and oil them. Nothing loads the joint (Setups 2–3) before the 24 h."
+instruction = "Leave the joint untouched on its saddle for 30 min. Then lift it off by the strap, peel the paper off the hub's lathe-faced end and set it aside untouched until 24 h from the bond, the shop at room temperature (a cold shop cures far slower: LOCTITE 638 TDS). Wipe the saddle with isopropyl alcohol. Nothing loads the joint (Setups 3–4) before the 24 h."
 feed = "hand"
 inspection = "At 24 h: the hub does not turn or shift in the strap when twisted hard by hand; no 638 on the hub's ends or in its bore."
 gauge_checks = "other"
@@ -328,7 +463,7 @@ steps = [
 ]
 feed = "hand"
 
-# Setup 2: the first hub end. Strap face 1 (the face toward datum G's end,
+# Setup 3: the first hub end. Strap face 1 (the face toward datum G's end,
 # the hub's -Z end) up. Model to work: X = -x, Y = y - pivot, Z = -z - t/2
 # (turned over about the model's Y axis); the facing is symmetric, so the
 # arm may lie either end to the right. The blocks only push up; the clamps
@@ -390,11 +525,11 @@ gauge_checks = "other"
 [[setups.operations]]
 steps = [
   { kind = "stop", text = "An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; stop and tell the owner, do not face deeper." },
-  { kind = "action", text = "Unclamp and set the arm aside for Setup 3. The next arm in, from Op 110; Setup 3 starts when every arm of the lot has its first end faced." },
+  { kind = "action", text = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 200; Setup 4 starts when every arm of the lot has its first end faced." },
 ]
 feed = "hand"
 
-# Setup 3: the second end and both holes, strap face 2 (the hub's +Z end)
+# Setup 4: the second end and both holes, strap face 2 (the hub's +Z end)
 # up. Model to work: X = x, Y = y - pivot, Z = z - t/2 (the model frame,
 # offset): the #47 lies at prechips cad.rod_hole_from_bore_x/_y_in from the
 # hub's axis, the strap's top edge toward +Y (the back). The strap's tip
@@ -406,7 +541,7 @@ title = "Second hub end; F bore and #47 rod-pin hole"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter), vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 2, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
+holding = "As Setup 3, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
 datum = "Program ch-rocker-arm-02-second-end-holes. G54 per arm: X0 Y0 the hub's axis, +X toward the tip block, the top edge trammed along X; Z0 the strap's top face (T1 on the .200 gauge block)."
 diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −3.94 and +3.94." }
 envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_supply_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.bore_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -414,7 +549,7 @@ vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-6.35, 6.35], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
 
 [[setups.operations]]
-instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. Edge finder on the hub's top end, X0 Y0 as in Setup 2 (for the tram's stations)."
+instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. Edge finder on the hub's top end, X0 Y0 as in Setup 3 (for the tram's stations)."
 feed = "hand"
 
 [[setups.operations]]
@@ -426,7 +561,7 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Clamp both clamps snug. The strap's right tip lies on the tip block, no light under it. Then the edge finder on the hub's top end again and X0 Y0 set again, as in Setup 2: this X0 Y0 places the F bore. Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet); T1 on the .200 block over the left block: G10 L20 P1 Z5.080."
+instruction = "Clamp both clamps snug. The strap's right tip lies on the tip block, no light under it. Then the edge finder on the hub's top end again and X0 Y0 set again, as in Setup 3: this X0 Y0 places the F bore. Console M6 T1 (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet); T1 on the .200 block over the left block: G10 L20 P1 Z5.080."
 feed = "hand"
 
 [[setups.operations]]
@@ -529,13 +664,13 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of Setup 2, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h."
-inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 270's hub length and this mid-plane hold it."
+instruction = "First arm only: the strap's thickness t beside the hub, micrometer. Then strap face 2 down across the two 1-2-3 blocks of Setup 3, each on its 2 × 3 face (1 in up) on the surface plate, the hub between them, end G up; dial height gauge zeroed on face 1 beside the hub, read end G's height h."
+inspection = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: Op 360's hub length and this mid-plane hold it."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, once with the two pressed apart in their holes and once pressed together; the mean of the two readings takes out their slack. Not gauged to its frame: the program's coordinates from the hub's axis place the hole; this reading proves its radius from the bore (X0, Y0 and the program). The tram readings (Op 180) hold its angle."
+instruction = "First arm only: the offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, once with the two pressed apart in their holes and once pressed together; the mean of the two readings takes out their slack. Not gauged to its frame: the program's coordinates from the hub's axis place the hole; this reading proves its radius from the bore (X0, Y0 and the program). The tram readings (Op 270) hold its angle."
 inspection = "The mean less .164 (half of .250 plus .0785): {{cad.rod_hole_from_bore_in:.4dot}} within half the drawing's Ø{{cad.rod_hole_position_dia_in:.3dot}} position, along the radius."
 gauge_checks = "other"
 feed = "hand"

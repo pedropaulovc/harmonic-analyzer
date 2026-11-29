@@ -145,6 +145,10 @@ AIR_PROOF_RAISE_MM = 25.4
 # runout limit to this.
 PLAN_TOL_MM = 0.01
 RUNOUT_TOL_MM = 0.0005
+# The shop's rigidity screen (cad/docs/traveler-guidelines.md rule T9, owner
+# ruling 2026-11-28): no cut station more than about 1 in past the work's
+# jaws, parallels, blocks or clamp points with nothing under or on it.
+RIGID_REACH_MAX_MM = IN
 # Machinery's Handbook milling power for the saw's passes, the figures
 # prechips' milling screen takes for milling_material steel_1018: unit power
 # (hp per in³/min, plain carbon steel 160-180 HB), the feed factor at .001
@@ -613,21 +617,50 @@ def context(
         raise ValueError(
             "the support plate misses the moving parallel on the widest load"
         )
-    # The width op stands the sawn plate on edge on the set's shim pair: the
-    # jaws grip at least the shop's fraction of its width, and its top edge
-    # stands the jaw-clearance floor over them.
+    # The width op (rigidity, owner ruling 2026-11-29): the plate on its edge
+    # on the vise bed between two 1-2-3 blocks a side, on end on a parallel
+    # pair each (the fixed jaw's the lower), the jaws closed on the blocks.
+    # They and the plate fit the vise's opening; the jaws grip the blocks the
+    # shop's minimum and fraction over the higher pair; the blocks clamp the
+    # shop's fraction of the plate's width; the end mill's tip, at the milled
+    # edge, passes the jaw-clearance floor over the higher blocks; and the
+    # widest sawn edge and the plate's ends stand no more than the rigidity
+    # screen past the lower blocks.
     import cam_nc
 
-    edge_grip = p["vise_jaw_height_mm"] - p["edge_shim_height_mm"]
-    if (
-        edge_grip
-        < shop["limits"]["vise_grip_fraction_min"] * p["support_plate_width_max_mm"]
+    fraction = shop["limits"]["vise_grip_fraction_min"]
+    block_h = p["edge_block_height_mm"]
+    low, high = p["edge_parallel_low_mm"], p["edge_parallel_high_mm"]
+    opening = shop["workholding"]["vise-pm-6"]["opening_mm"]
+    if 2 * p["edge_block_across_mm"] + p["support_plate_thickness_mm"] > opening:
+        raise ValueError(
+            "the edge blocks and the support plate do not fit the vise's opening"
+        )
+    if p["vise_jaw_height_mm"] - high < max(
+        shop["limits"]["vise_grip_min_mm"], fraction * block_h
     ):
         raise ValueError(
-            "the jaws grip the support plate on edge less than the shop's fraction"
+            "the jaws grip the edge blocks less than the shop's minimum or fraction"
         )
-    if p["support_plate_width_min_mm"] - edge_grip < cam_nc.jaw_clearance_min_mm():
-        raise ValueError("the support plate's edge does not stand clear over the jaws")
+    if block_h < fraction * p["support_plate_sawn_max_mm"]:
+        raise ValueError(
+            "the edge blocks clamp less than the shop's fraction of the support plate"
+        )
+    if (
+        p["support_plate_width_min_mm"] - high - block_h
+        < cam_nc.jaw_clearance_min_mm()
+    ):
+        raise ValueError("the end mill's tip does not pass clear over the edge blocks")
+    if p["support_plate_sawn_max_mm"] - low - block_h > RIGID_REACH_MAX_MM + 1e-6:
+        raise ValueError(
+            "the support plate's edge stands more than 1 in over the edge blocks"
+        )
+    if (
+        p["support_plate_length_mm"] - 2 * p["edge_block_along_mm"]
+    ) / 2 > RIGID_REACH_MAX_MM + 1e-6:
+        raise ValueError(
+            "the support plate's ends stand more than 1 in past the edge blocks"
+        )
     # Setup 2 faces the plate alone on the 1 in pair stacked on the 1/2 in
     # pair (#3732, D58): the jaws grip it at least the shop's minimum and its
     # faced top stands the jaw-clearance floor over them, so the cutter runs

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="sans-serif" font-size="12">
-  <!-- Setup 2. Plan (top): 1 in = 55 px, X0 Y0 the hub's axis at (380, 130),
+  <!-- Setup 3. Plan (top): 1 in = 55 px, X0 Y0 the hub's axis at (380, 130),
        +Y up the page (the back). Section (bottom): through the hub's axis,
        seen from the front, 1 in = 200 px, Z0 the strap's top at y 330.
        ch-rocker-arm-01-first-end's first pass, drawn in both views: the 1/2 in end mill to scale
@@ -11,7 +11,7 @@
        (half_mill_projection_mm 28.45; the collet is not drawn, its size is
        not on record). The second pass (Y -5.080, +X) is not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="18">Setup 2: face the hub's top end (datum G's) to {{cad.hub_end_height_in:.3dot}} over the strap (plan 1 in = 55 px; section 1 in = 200 px)</text>
+  <text class="title" x="20" y="18">Setup 3: face the hub's top end (datum G's) to {{cad.hub_end_height_in:.3dot}} over the strap (plan 1 in = 55 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="38">Plan</text>
   <!-- Gap blocks (2 in up, 3 in along X, inner ends .500 apart) and the tip block. -->
   <rect class="fixture-support" x="201.3" y="102.5" width="164.95" height="55"/>

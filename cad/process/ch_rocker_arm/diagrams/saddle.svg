@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" font-family="sans-serif" font-size="12">
+  <!-- Setup 1. Plan (top): 1 in = 80 px, X0 (the blank's middle) at x 380,
+       Y0 (its front face) at y 170, +Y up the page (the back). The PM 6 in
+       vise's jaws 6.247 in long (500 px); the blank 3-1/4 x 1 in (260 x 80 px);
+       its slot 1-1/2 in wide (120 px), hatched. The 1/2 in HSS end mill to
+       scale (Ø.500 = 40 px) on the first pass, X -12.700 (-.50 in), fed +Y.
+       Section (bottom): across the jaws through the slot, seen from the right
+       end, the front at the left, 1 in = 200 px; Z0 the blank's top at y 330.
+       The parallels (1/8 in thick, 1-1/2 in stacked) and the jaws broken; the
+       jaw tops .2695 above the parallels (44.9453 - 38.1 mm): y 376.1. The
+       floor drawn at the deepest step, .124 (y 354.8). The end mill (100 px)
+       on the rough level, Z -2.642 (y 350.8 at its end's apex), its square end
+       drawn as a 12 % arc, drawn short to a break line (about 1.92 in out of
+       the collet; the collet is not drawn). -->
+  <rect class="paper" x="0" y="0" width="760" height="530"/>
+  <text class="title" x="20" y="20">Setup 1: a saddle's slot by MDI, 1/2 in HSS end mill (plan 1 in = 80 px; section 1 in = 200 px)</text>
+  <text class="label" x="20" y="40">Plan: the blank centred on the jaws; the slot, 1-1/2 in wide, hatched</text>
+  <!-- Vise jaws. -->
+  <rect class="fixture-vise" x="130" y="52" width="500" height="38"/>
+  <rect class="fixture-vise" x="130" y="170" width="500" height="38"/>
+  <text class="label" x="640" y="75">fixed jaw</text>
+  <text class="label" x="640" y="193">moving jaw</text>
+  <!-- The blank, a 1 in face down, and its slot. -->
+  <rect class="part-kept" x="250" y="90" width="260" height="80"/>
+  <rect class="part-removed" x="320" y="90" width="120" height="80"/>
+  <!-- First pass: X -.50, fed +Y, out over the fixed jaw. -->
+  <circle class="cutter" cx="340" cy="130" r="20"/>
+  <line class="arrow" x1="340" y1="106" x2="340" y2="64"/>
+  <text class="label" x="20" y="232">Three passes along Y at X −.50, 0 and +.50: +Y, −Y, +Y, each from in front of the blank to behind it,</text>
+  <text class="label" x="20" y="248">over both jaw tops. X0 the blank's middle, Y0 its front face, Z0 its top.</text>
+  <text class="label" x="20" y="276">Section across the jaws at the slot (from the right end; the front at the left)</text>
+  <!-- Jaws (broken). -->
+  <path class="fixture-vise" d="M180 376.1L280 376.1L280 500L270 503L260 500L250 503L240 500L230 503L220 500L210 503L200 500L190 503L180 500Z"/>
+  <path class="fixture-vise" d="M480 376.1L580 376.1L580 500L570 503L560 500L550 503L540 500L530 503L520 500L510 503L500 500L490 503L480 500Z"/>
+  <text class="label" x="108" y="400">moving jaw</text>
+  <text class="label" x="590" y="440">fixed jaw</text>
+  <!-- Parallels, 1 in on 1/2 in (broken). -->
+  <path class="fixture-support" d="M280 430L305 430L305 500L300 503L295 500L290 503L285 500L280 503Z"/>
+  <path class="fixture-support" d="M455 430L480 430L480 503L475 500L470 503L465 500L460 503L455 500Z"/>
+  <text class="label" x="300" y="522">1 in on 1/2 in parallels, 1-1/2 in (broken)</text>
+  <!-- The blank at the slot: the floor left, the slot's stock hatched. -->
+  <rect class="part-removed" x="280" y="330" width="200" height="24.8"/>
+  <rect class="part-kept" x="280" y="354.8" width="200" height="75.2"/>
+  <!-- The 1/2 in end mill on the rough level, fed +Y. -->
+  <path class="cutter" d="M430 338.8L430 288L425.83 291L421.67 288L417.5 291L413.33 288L409.17 291L405 288L400.83 291L396.67 288L392.5 291L388.33 288L384.17 291L380 288L375.83 291L371.67 288L367.5 291L363.33 288L359.17 291L355 288L350.83 291L346.67 288L342.5 291L338.33 288L334.17 291L330 288L330 338.8A50 12 0 0 0 430 338.8Z"/>
+  <line class="arrow" x1="440" y1="300" x2="476" y2="300"/>
+  <text class="label" x="486" y="296">1/2 in HSS end mill, to scale (drawn short),</text>
+  <text class="label" x="486" y="312">rough level Z −{{process.saddle_rough_mm:.3f}}, fed +Y</text>
+  <line class="datum" x1="236" y1="330" x2="280" y2="330"/>
+  <text class="datum-label" x="20" y="334">Z0: the blank's top</text>
+  <text class="label" x="20" y="358">floor {{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}} below it</text>
+  <line class="leader" x1="226" y1="354.8" x2="282" y2="354.8"/>
+  <text class="label" x="590" y="344">jaw tops .10 below</text>
+  <text class="label" x="590" y="360">the deepest floor</text>
+  <line class="leader" x1="588" y1="364" x2="560" y2="376.1"/>
+  <circle class="leader-dot" cx="560" cy="376.1" r="2"/>
+  <text class="label" x="590" y="396">gripped .27, its top</text>
+  <text class="label" x="590" y="412">.23 above the jaws</text>
+</svg>

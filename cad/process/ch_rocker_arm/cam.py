@@ -351,12 +351,14 @@ def context(
     if not p["block_outer_x_mm"] < rod[0] < tip_block < g["tip"]:
         raise ValueError("the #47 is not between the right block and the tip block")
     # The facing and the holes are on beams this recipe states: the plan's
-    # spans must be the same numbers.
+    # spans must be the same numbers. The bond saddles' slot (Setup 1) is
+    # cut on its own vise hold, not on the arm.
+    arm_cuts = {"first end", "second end", "bore", "rod spot", "rod drill"}
     beams = [
         (op.get("beam") or setup.get("beam"), op)
         for setup in plan["setups"]
         for op in setup.get("operations", ())
-        if op.get("milling_cuts")
+        if op.get("milling_cuts") and op["milling_cuts"][0]["name"] in arm_cuts
     ]
     for beam, op in beams:
         if [_resolve(plan, v, "beam") for v in beam["extent_mm"]] != [

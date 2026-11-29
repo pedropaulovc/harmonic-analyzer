@@ -15,6 +15,7 @@ supply length are theirs, and the bond moved here from the hub traveler.
 from __future__ import annotations
 
 import copy
+import itertools
 import tomllib
 from pathlib import Path
 
@@ -139,16 +140,26 @@ def test_the_bonded_pair_is_accepted_at_its_dry_fit_before_any_cut() -> None:
     p = PLAN["parameters"]
     clearance = (p["bond_clearance_min_in"] * IN, p["bond_clearance_max_in"] * IN)
     assert clearance == pytest.approx(ch_rocker_hub_fit.BOND_CLEARANCE, abs=1e-6)
-    # The bond is this traveler's, on the gauge blocks, before the mill loads
+    # The bond is this traveler's, on the bond saddles, before the mill loads
     # the joint; the hub traveler holds no bond.
-    assert "gauge-blocks" not in {t["id"] for t in HUB_PLAN["tools"]}
+    assert "saddles" not in {t["id"] for t in HUB_PLAN["tools"]}
     setups = PLAN["setups"]
     bond = next(
         i
         for i, setup in enumerate(setups)
-        if any(op.get("tool") == "gauge-blocks" for op in setup["operations"])
+        if any(op.get("tool") == "saddles" for op in setup["operations"])
     )
-    assert bond < min(i for i, setup in enumerate(setups) if "machine_ref" in setup)
+    # The saddles are made first (Setup 1, the only spindle work before the
+    # bond), and no arm setup on the mill comes before the bond.
+    makes = next(
+        i
+        for i, setup in enumerate(setups)
+        if any(op.get("tool") == "em-half-hss" for op in setup["operations"])
+    )
+    assert makes < bond
+    assert bond < min(
+        i for i, setup in enumerate(setups) if "machine_ref" in setup and i != makes
+    )
     # The dry fit reads the drawing's clearance and is followed by its stop.
     ops = setups[bond]["operations"]
     dry = next(
@@ -158,6 +169,47 @@ def test_the_bonded_pair_is_accepted_at_its_dry_fit_before_any_cut() -> None:
         and "{{process.bond_clearance_max_in" in op["inspection"]
     )
     assert any(step["kind"] == "stop" for step in ops[dry + 1].get("steps", []))
+
+
+def test_a_bond_saddle_holds_every_hub_within_the_bonds_offset() -> None:
+    p = PLAN["parameters"]
+    t = ch_rocker_arm_spec.ARM_THICKNESS / IN
+    low = (p["hub_supply_length_min_in"] - t) / 2
+    high = (p["hub_supply_length_max_in"] - t) / 2
+    depths = [p[f"saddle_depth_{k}_mm"] / IN for k in (1, 2, 3)]
+    tol, pick = p["saddle_depth_tol_in"], p["saddle_pick_in"]
+    # Every H in the supply band has a saddle within the pick, whatever
+    # depth in its band each saddle was made to.
+    worst = max(
+        min(abs(depth - (low + (high - low) * i / 1000)) for depth in made)
+        for made in itertools.product(*((d - tol, d + tol) for d in depths))
+        for i in range(1001)
+    )
+    assert worst <= pick + 1e-9
+    # The pick and the paper under the hub stay inside the offset the facing
+    # depth (cam.py's face_depth_max_mm) is sized for.
+    assert pick + p["bond_paper_in"] <= p["bond_offset_max_in"] + 1e-9
+    # One rough level over the shallowest floor, then each floor: the slot
+    # cuts state the rough level and the deepest finish.
+    assert 0 < p["saddle_rough_mm"] < min(depths) * IN
+    assert p["saddle_finish_max_mm"] == pytest.approx(
+        max(depths) * IN - p["saddle_rough_mm"]
+    )
+    assert p["saddle_floor_min_mm"] == pytest.approx(
+        p["saddle_height_mm"] - max(depths) * IN
+    )
+    cuts = {
+        cut["name"]: cut
+        for setup in PLAN["setups"]
+        for op in setup["operations"]
+        for cut in op.get("milling_cuts", ())
+    }
+    assert cuts["saddle slot"]["axial_doc_mm"] == "{{process.saddle_rough_mm}}"
+    assert cuts["saddle floor"]["axial_doc_mm"] == "{{process.saddle_finish_max_mm}}"
+    # The cutter at the deepest floor clears the vise's jaw tops.
+    jaw = SHOP["workholding"]["vise-pm-6"]["jaw_height_mm"]
+    jaw_top_below_top = p["saddle_parallel_height_mm"] + p["saddle_height_mm"] - jaw
+    assert jaw_top_below_top - max(depths) * IN >= 2.0
 
 
 def test_every_spindle_speed_rests_on_a_stop_or_the_measured_face_setting() -> None:
@@ -226,7 +278,7 @@ def test_a_cut_diameter_off_its_shop_tool_is_refused() -> None:
 
 def test_a_beam_span_off_the_hold_is_refused() -> None:
     plan = copy.deepcopy(PLAN)
-    plan["setups"][2]["beam"]["supports_mm"] = [-12.7, 12.7]
+    plan["setups"][3]["beam"]["supports_mm"] = [-12.7, 12.7]
     with pytest.raises(ValueError, match="beam supports"):
         _context(plan)
 

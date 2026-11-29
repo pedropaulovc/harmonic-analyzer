@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" font-family="sans-serif" font-size="12">
-  <!-- Setup 3. Plan (top): 1 in = 55 px, X0 Y0 the hub's axis at (380, 130),
+  <!-- Setup 4. Plan (top): 1 in = 55 px, X0 Y0 the hub's axis at (380, 130),
        +Y up the page (the back, the strap's concave edge). Section (bottom):
        through the hub's axis from the front, 1 in = 200 px, Z0 the strap's
        top at y 330. ch-rocker-arm-02-second-end-holes's first cut: the 1/2 in end mill to scale
@@ -11,7 +11,7 @@
        is not drawn). The edge finder that trams the strap is not drawn (a
        touch-off tool); the F drill and the #47 have their own pictures. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
-  <text class="title" x="20" y="18">Setup 3: strap face 2 up; face the second end (plan 1 in = 55 px; section 1 in = 200 px)</text>
+  <text class="title" x="20" y="18">Setup 4: strap face 2 up; face the second end (plan 1 in = 55 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="38">Plan</text>
   <rect class="fixture-support" x="201.3" y="102.5" width="164.95" height="55"/>
   <rect class="fixture-support" x="393.75" y="102.5" width="164.95" height="55"/>
@@ -34,14 +34,14 @@
   <text class="label" x="690" y="150">tip block</text>
   <line class="leader" x1="380" y1="137" x2="340" y2="180"/>
   <text class="label" x="200" y="194">the hub's Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore (hidden); the F drill opens it later</text>
-  <text class="label" x="20" y="214">1/2 in end mill on the first pass along −X, then Y −{{process.face_pass_y_mm:in.3dot}} along +X, as in Setup 2.</text>
+  <text class="label" x="20" y="214">1/2 in end mill on the first pass along −X, then Y −{{process.face_pass_y_mm:in.3dot}} along +X, as in Setup 3.</text>
   <text class="label" x="20" y="240">Section through the hub</text>
   <rect class="fixture-support" x="150" y="349.6" width="180" height="70"/>
   <rect class="fixture-support" x="430" y="349.6" width="180" height="70"/>
   <text class="label" x="160" y="440">gap blocks, 2 in up (broken)</text>
   <rect class="part-kept" x="120" y="330" width="220" height="19.6"/>
   <rect class="part-kept" x="420" y="330" width="220" height="19.6"/>
-  <!-- Hub: the lower end (G) faced in Setup 2, the top end now. -->
+  <!-- Hub: the lower end (G) faced in Setup 3, the top end now. -->
   <rect class="part-kept" x="340" y="312" width="80" height="55.6"/>
   <rect class="part-removed" x="340" y="302.9" width="80" height="9.1"/>
   <line class="hidden" x1="355.4" y1="302.9" x2="355.4" y2="367.6"/>
@@ -57,5 +57,5 @@
   <line class="dims" x1="455" y1="349.6" x2="455" y2="367.6"/>
   <line class="leader" x1="420" y1="367.6" x2="616" y2="367.6"/>
   <text class="label" x="620" y="364">end G, faced</text>
-  <text class="label" x="620" y="379">in Setup 2</text>
+  <text class="label" x="620" y="379">in Setup 3</text>
 </svg>

@@ -191,9 +191,19 @@ def test_a_root_band_the_1_8_end_mill_cannot_leave_is_refused() -> None:
         ({"facing_stack_mm": 39.6875}, "on its stack less than the shop's minimum"),
         ({"facing_stack_mm": 30.0}, "stand clear over the jaws"),
         ({"spoil_plate_bought_mm": 14.9}, "nothing to face"),
-        # The width op on edge: the 1/2 in pair leaves the jaws under a
-        # third of the plate's width.
-        ({"edge_shim_height_mm": 12.7}, "less than the shop's fraction"),
+        # The width op (rigidity, owner ruling 2026-11-29): the plate on edge
+        # between 1-2-3 blocks on end on the 1/2 and 9/16 in pairs. Blocks 3
+        # in across overfill the vise's opening; on the 15/16 pair the jaws
+        # grip under a third of a block; 3.5 in blocks reach the end mill's
+        # tip; 1.2 in blocks clamp under a third of the plate; blocks on their
+        # 2 in side leave the edge 1.5 in over them; 1.5 in blocks along X
+        # leave the plate's ends 1.5 in past them.
+        ({"edge_block_across_mm": 76.2}, "fit the vise's opening"),
+        ({"edge_parallel_high_mm": 23.8125}, "grip the edge blocks less"),
+        ({"edge_block_height_mm": 88.9}, "pass clear over the edge blocks"),
+        ({"edge_block_height_mm": 30.0}, "clamp less than the shop's fraction"),
+        ({"edge_block_height_mm": 50.8}, "more than 1 in over the edge blocks"),
+        ({"edge_block_along_mm": 38.1}, "more than 1 in past the edge blocks"),
         # The milled width: under the narrowest load, onto the moving parallel
         # on the widest.
         (
@@ -220,6 +230,50 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None
     plan["parameters"].update(changes)
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def _inches(mm: float) -> str:
+    """``mm`` as the sheet prints inches to .01: .39, not 0.39."""
+    return f"{round(mm / 25.4 + 1e-9, 2):.2f}".removeprefix("0")
+
+
+def test_the_spoil_plate_edge_is_milled_between_blocks_on_parallels() -> None:
+    """Rigidity (owner ruling 2026-11-29, rule T9): the width op stands the
+    plate on edge on the vise bed between two 1-2-3 blocks a side, on end,
+    the fixed jaw's on the set's 1/2 in pair and the moving jaw's on its 9/16
+    in pair, so its milled edge stands .39-.45 over their tops (on the shim
+    pair it was milled 2.39 in over the jaws' grip). The op prints the hold
+    and those heights; its picture draws every block and parallel in the
+    supports' fill."""
+    p = PLAN["parameters"]
+    (op,) = [
+        op
+        for op in PLAN["setups"][1]["operations"]
+        if "Mill one long edge" in op["instruction"]
+    ]
+    text = op["instruction_detailed"]
+    assert "shim" not in text
+    assert p["edge_parallel_low_mm"] == pytest.approx(0.5 * 25.4)
+    assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
+    assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)
+    assert (
+        "the set's 1/2 in pair at the fixed jaw and its 9/16 in pair at the"
+        " moving jaw; on each pair two 1-2-3 blocks on end (3 in up, 1 in"
+        " across the jaws, 2 in along X)"
+    ) in text
+    assert "on the vise bed between the blocks" in text
+    assert "its ends 1 in past the blocks" in text
+    over = [
+        _inches(p["spoil_plate_width_mm"] - p[pair] - p["edge_block_height_mm"])
+        for pair in ("edge_parallel_high_mm", "edge_parallel_low_mm")
+    ]
+    assert f"its top {over[0]}–{over[1]} over the blocks' tops" in text
+    svg = (_process_plans.plan_path(STEM).parent / op["diagram"]["file"]).read_text(
+        encoding="utf-8"
+    )
+    # The section: a block on two parallels at each jaw; the front view: the
+    # two front blocks on their parallel.
+    assert svg.count('class="fixture-support"') == 9
 
 
 def _seed(ctx: dict, key: str, pick, change) -> dict:
