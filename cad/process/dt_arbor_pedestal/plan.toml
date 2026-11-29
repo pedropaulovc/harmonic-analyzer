@@ -860,7 +860,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − T) × 25.4); run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
+instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the edge finder (as op 480; Y0, the fixed jaw, stands); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − T) × 25.4); run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
 feed = "hand"
 
 [[setups.operations]]
@@ -953,7 +953,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up again from the bore (as the setup's first op) and touch F again, Z set to the new F-to-N reading (as its Z0 op); run dt-arbor-pedestal-08-outline again (F faces down to the depth; the outline's passes recut on line). Depth under its band, or the strap outside its band: stop and tell the owner with the reading."
+instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up again from the bore (as op 540) and touch F again, Z set to the new F-to-N reading (as op 570); run dt-arbor-pedestal-08-outline again (F faces down to the depth; the outline's passes recut on line). Depth under its band, or the strap outside its band: stop and tell the owner with the reading."
 feed = "hand"
 
 [[setups]]
