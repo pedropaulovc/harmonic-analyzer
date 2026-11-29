@@ -27,7 +27,7 @@ ref = "centre-punch-starrett-18a"  # F-centre-punch-starrett-18A
 [[tools]]
 id = "endmill-hss-2fl-1-4"
 name = "1/4 HSS end mill"
-ref = "endmill-hss-2fl-1-4"  # drawing cross-check 2026-11-19: flatten the blind (.32) floor after the F drill
+ref = "endmill-hss-2fl-1-4"  # drawing cross-check 2026-11-19: flatten the blind (.32) floor after the F drill; square end: its own corner holds the FLOOR CORNER R.008 MAX MHA-DT-17's .015 X 45 end seats on (owner audit 2026-11-29), and the F drill's point ring outside its .250 (at most .0055 wide, .0033 high in a .261 bore) lies inside that R.008
 
 [[setups]]
 machine_kind = "other"

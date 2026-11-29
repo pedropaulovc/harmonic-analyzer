@@ -1,0 +1,8 @@
+# Why each limit tighter than the title block stays on MHA-DT-16
+# (drawing-guidelines rule 4). Read by the machinist review only.
+necessity:
+  - id: N-01
+    feature: "hub bore, F DRILL FLAT BOTTOM, CORNER R.008 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-17 off the floor"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_pinion_lever_spec.BORE_FLOOR_CORNER_R_MAX against MHA-DT-17's .015 X 45 front chamfer (dt_pinion_lever_spec.LEVER_SEAT_CORNER_MARGIN)"

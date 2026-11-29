@@ -17,7 +17,8 @@
 # out), then turned round in the same bush: end B faced to the faced length
 # (the root station plus the crown's height, the apex staying on the faced
 # plane) and crowned with the LittleMachineShop 2569 ball turner swept to
-# R.125, inside the drawing's R.11-.13 band. Bench: break end A's edge, look
+# R.125, inside the drawing's R.11-.13 band. Bench: chamfer end A's edge
+# .010-.020 X 45 (it seats on MHA-DT-14's R.008 MAX floor corner), look
 # for marks (the O.D. is accepted at Op 10 and never cut), oil.
 #
 # The bush goes back into the 3-jaw by its nick after it is slit, so its bore
@@ -423,7 +424,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Break end A's edge, and the edge where the crown meets the O.D., R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file; leave the O.D. and the crown's face uncut."
+instruction = "Chamfer end A's edge 45°, {{cad.chamfer_end_a_leg_min_in:.3dot}}–{{cad.chamfer_end_a_leg_max_in:.3dot}} along the face, with the smooth file, turning the pin as you stroke (no less: end A seats in MHA-DT-14's follower seat, whose floor corners are R.008 max). Break the edge where the crown meets the O.D. R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face uncut."
 feed = "hand"
 
 [[setups.operations]]

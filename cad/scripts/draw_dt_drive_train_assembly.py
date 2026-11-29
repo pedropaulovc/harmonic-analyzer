@@ -1404,7 +1404,9 @@ CONE_CRANK_STEPS = _note_text(
         # review of PR 2: the tip's stations come only from closed faces (T018
         # on T024, T012 on T018, MHA-DT-37's leaves on T012; the spigot never
         # bottoms), so 1E and 2A push MHA-DT-37 through that chain to T024.
-        "1. SEAT MHA-DT-VN-71 IN THE MHA-DT-04 KEYSEAT, TO ITS COLLAR END.",
+        # Owner ruling 2026-11-29 (keyseat option A): the key's filed bottom
+        # edges go down, over the keyseat's R.004 MAX floor corners.
+        "1. SEAT MHA-DT-VN-71 IN THE MHA-DT-04 KEYSEAT, FILED EDGES DOWN, TO ITS COLLAR END.",
         "1A. SLIDE MHA-DT-07 ON MHA-DT-VN-71 AGAINST THE MHA-DT-04 COLLAR.",
         "1B. SLIDE T120 TO T030 ({keyed_gears}X MHA-DT-03) ON, T120 FIRST.",
         "1C. SLIDE T024 ON MHA-DT-04 AGAINST T030, DRY, NO FEELER.",
@@ -1476,7 +1478,9 @@ CONE_CRANK_STEPS = _note_text(
         # nothing (C5), and add no remedy.  Step 1 has one letter left for
         # the clean, which names the redo it prepares.
         f"1W. RECORD ONLY, NO ACCEPTANCE: T024 TOOTH RUNOUT ({acceptance_ref('t024-runout')}).",
-        f"1X. CHECK THAT {PHASING_COMB} CLIPS OVER T030 AND T024, BOTH ARMS ON T036.",
+        # One line (owner audit 2026-11-29): step 1's key orientation takes
+        # the row "THAT" gave back, so sheet 7's left field keeps its rows.
+        f"1X. CHECK {PHASING_COMB} CLIPS OVER T030 AND T024, BOTH ARMS ON T036.",
         "1Y. IF IT FAILS, TAKE T024 OFF AT 250 DEG C.",
         "1Z. CLEAN THE CURED 638 OFF ITS BORE AND LAND FOR A REDO FROM 1P.",
         # Step 1 has no letter left for the spigot's round, so it opens step 2,

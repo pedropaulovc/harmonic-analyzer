@@ -434,6 +434,15 @@ def test_numbered_notes_state_the_bore_fit_from_both_parts_limits() -> None:
             # and method are MHA-DT-00's bonding step's.
             assert "LOCTITE" not in text
             notes_from = 1
+            if teeth == notes.ROOT_SEAT_TEETH:
+                # Owner audit 2026-11-29 (inside-corner seats): T012's bore
+                # edges clear MHA-DT-37's spigot root by .001.
+                assert lines[1] == (
+                    "   BREAK BOTH BORE EDGES .005-.008 (MHA-DT-37 SPIGOT ROOT IS R.004 MAX)."
+                )
+                low_break, _high_break = cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM
+                assert low_break - cone_tip_cluster.STEM_ROOT_R_MAX_MM >= 0.0254 - 1e-9
+                notes_from = 2
         assert "ACROSS FLAT" not in text
         assert lines[notes_from].startswith(f"2. TEETH MESH WITH {notes.CYLINDER_MATE_NUMBER}")
         # The teeth's do-not-cut rides the note flagged to them (rule 7).

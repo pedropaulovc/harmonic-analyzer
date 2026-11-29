@@ -134,11 +134,16 @@ def test_hub_bore_names_its_fit_route_and_depth() -> None:
     assert "<HOLE-DEPTH>" in callout.split("\n")[0]
     assert _config.parts("dt-pinion-lift-rod")["number"] in callout
     # Fit audit F23 (drawing-guidelines rule 4, form 1): the F drill, the rod as
-    # the gauge, no clearance row (rule 4 v2).
+    # the gauge, no clearance row (rule 4 v2).  Owner audit 2026-11-29
+    # (inside-corner seats): the floor's row states its corner limit, which
+    # MHA-DT-17's least front chamfer clears by .001.
     assert callout.splitlines() == [
-        "F DRILL <HOLE-DEPTH> (.32) FLAT BOTTOM;",
+        "F DRILL <HOLE-DEPTH> (.32) FLAT BOTTOM, CORNER R.008 MAX;",
         "MHA-DT-17 ROD ENTERS BY HAND",
     ]
+    import dt_pinion_lever_spec as lever
+
+    assert lever.LEVER_SEAT_CORNER_MARGIN >= 0.0254 - 1e-9
     assert "CLEARANCE" not in callout
     # Location and length dimensions carry no words (rule 7).
     assert set(drawing.DIMENSION_CALLOUTS) == {"HubBore", "PinHoleDia"}

@@ -72,6 +72,7 @@ from _drawing_leaders import (
     leader_segments,
     set_near_side_diameter,
 )
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -87,6 +88,7 @@ from _session import run_build
 from _supplier_dimensions import supplier_reference_dimension
 from _surface_finish import surface_finish_by_key
 import _telemetry
+import cone_land_key
 from dt_cone_gear_shaft_spec import (
     COLLAR_DIA,
     COLLAR_DIA_FRACTION_DENOMINATOR,
@@ -96,6 +98,7 @@ from dt_cone_gear_shaft_spec import (
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     KEYED_LAND,
+    KEYSEAT_FLOOR_CORNER_NOTE,
     KEYSEAT_MATE_SUFFIXES,
     KEYSEAT_REFERENCES,
     LAND_NOTE,
@@ -426,6 +429,12 @@ KEYSEAT_WIDTH_RISE = 0.0283
 # at y 0.1888).  One line: a line break in the above compartment never
 # prints.
 SECTION_ABOVE_CALLOUTS = {"Sec1KeyseatS": f"NOTE {LAND_NOTE}"}
+# The keyseat's floor-corner limit (KEYSEAT_FLOOR_CORNER_NOTE): a one-row
+# leader note whose tip is the keyseat's lower floor corner on A-A, its text
+# right of the section at the corner's height, over the SECTION A-A caption
+# (top ~0.153) and under the keyseat width's shelf (y 0.1888), inside the
+# frame.
+KEYSEAT_CORNER_NOTE_OFFSET = (0.008, 0.004)
 
 
 def _set_dimension_suffixes(
@@ -1008,8 +1017,34 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
             )
             _set_arrows_inside(kept[0], f"section {section.label} {names[0]}")
             rebuild_drawing(adapter, label=f"section {section.label} arrows inside")
+            _add_keyseat_corner_note(adapter, view, section, sign)
         placed.append(PlacedSection(section, view, face, kept, caption))
     return placed
+
+
+def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: int) -> Any:
+    """The keyseat's floor corners on A-A: a leader note, owned by the
+    section, its tip on the floor corner that projects lower on the sheet."""
+    floor = cone_land_key.KEYSEAT_FLOOR_OFFSET_MM / 1000.0
+    half = cone_land_key.KEYSEAT_WIDTH_MM / 2000.0
+    corners = model_points_in_view(
+        adapter,
+        view,
+        tuple((floor, side * half, sign * section.station_mm / 1000.0) for side in (-1.0, 1.0)),
+        label=f"section {section.label} keyseat floor corners",
+    )
+    tip = min(corners, key=lambda xy: xy[1])
+    text_xy = (tip[0] + KEYSEAT_CORNER_NOTE_OFFSET[0], tip[1] + KEYSEAT_CORNER_NOTE_OFFSET[1])
+    note = add_leader_note(
+        adapter,
+        KEYSEAT_FLOOR_CORNER_NOTE,
+        text_xy=text_xy,
+        attach_xy=(tip[0], tip[1]),
+        view=view,
+        label=f"section {section.label} keyseat floor corner note",
+    )
+    _telemetry.info(f"keyseat corner note: corners={corners!r} tip={tip!r} text={text_xy!r}")
+    return note
 
 
 def _set_arrows_inside(raw: Any, label: str) -> None:

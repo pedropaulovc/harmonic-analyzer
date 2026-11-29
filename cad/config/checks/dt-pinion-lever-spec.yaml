@@ -1,0 +1,9 @@
+# The pinion lever's numeric checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "LEVER_SEAT_CORNER_MARGIN"
+    kind: gap
+    reason: "the bore-floor corner lifts MHA-DT-17 off the floor"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): MHA-DT-17's .015 X 45 front chamfer at the .XXX row's least leg (.010) against MHA-DT-16's CORNER R.008 MAX, no radial gap; at least the shop's .001 reading (tolerance-policy.md)"
+    basis: worst_case

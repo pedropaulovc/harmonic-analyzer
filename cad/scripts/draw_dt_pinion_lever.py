@@ -79,6 +79,7 @@ from dt_pinion_lever_spec import (
     UNIT,
 )
 from dt_pinion_lift_rod_spec import ROD_DIA, ROD_DIA_BAND
+from dt_pinion_lever_spec import BORE_FLOOR_CORNER_R_MAX, BORE_FLOOR_CORNER_TEXT
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -195,8 +196,11 @@ BORE_CLEARANCE_IN = (
     round((BORE + BORE_BAND[0] - (ROD_DIA + ROD_DIA_BAND[1])) / _MM_PER_IN, 6),
 )
 _BORE_DEPTH_TEXT = f"{BORE_DEPTH / _MM_PER_IN:.{BORE_DEPTH_PLACES}f}".removeprefix("0")
+# The floor's corner (owner audit 2026-11-29, inside-corner seats): MHA-DT-17's
+# front end bottoms on the floor, so the corner prints its R MAX on the
+# floor's own row (rule 7: two lines of words).
 HUB_BORE_CALLOUT = (
-    f"F DRILL <HOLE-DEPTH> ({_BORE_DEPTH_TEXT}) FLAT BOTTOM;\n"
+    f"F DRILL <HOLE-DEPTH> ({_BORE_DEPTH_TEXT}) FLAT BOTTOM, {BORE_FLOOR_CORNER_TEXT};\n"
     f"{LIFT_ROD_NUMBER} ROD ENTERS BY HAND"
 )
 # Location and length dimensions carry their value only (rule 7).
@@ -641,6 +645,10 @@ requirement(
         "depth_from": ("mouth_face_b", _DETAIL),
         "depth_callout": (f"({_BORE_DEPTH_TEXT})", ((_SELF, "HUB_BORE_CALLOUT"),)),
         "flat_bottom": (True, ((_SELF, "HUB_BORE_CALLOUT"),)),
+        "floor_corner_r_max": (
+            BORE_FLOOR_CORNER_R_MAX,
+            ("BORE_FLOOR_CORNER_R_MAX", "BORE_FLOOR_CORNER_TEXT", (_SELF, "HUB_BORE_CALLOUT")),
+        ),
         "process": ("drill", ((_SELF, "HUB_BORE_CALLOUT"),)),
         "drill": ("F", ((_SELF, "HUB_BORE_CALLOUT"),)),
         "mate": (LIFT_ROD_NUMBER, ("LIFT_ROD_NUMBER", (_SELF, "HUB_BORE_CALLOUT"))),

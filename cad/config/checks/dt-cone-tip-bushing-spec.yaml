@@ -1,0 +1,9 @@
+# The cone tip bushing's numeric checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "FACE_FLAT_MIN"
+    kind: gap
+    reason: "the chamfers leave no flat on the leaves or screw"
+    source: "#2697 (both .04 X 45 O.D. chamfers) and owner audit 2026-11-29 (inside-corner seats, R040SeatAudit: both bore edges broken .005-.008): the flat between the largest breaks on the smallest O.D. and largest bore keeps 0.5 mm"
+    basis: worst_case

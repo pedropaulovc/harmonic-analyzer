@@ -82,6 +82,14 @@ PIVOT_RUNNING_CLEARANCE_TEXT = _clearance_text(cone_tip_cluster.PIVOT_RUNNING_CL
 # A .293 face would break the stack's one-seat-pitch lockstep
 # (dt_cone_gear_stack.PITCH_LOCKSTEP_TOLERANCE).
 FACE_STACK_CALLOUT = f"CONE SEAT PITCH\nON {SHAFT_MATE_NUMBER}"
+# Each stem's root at the leaves (owner audit 2026-11-29, inside-corner
+# seats): the bore edges of T012 and MHA-DT-38 seat over it
+# (cone_tip_cluster.STEM_ROOT_R_MAX_MM).  It prints under the stem's length,
+# which ends at that root, in two short rows: one row (~39 mm at 6:1) under
+# the .25 pivot would reach the face width's callout.
+STEM_ROOT_CALLOUT = (
+    f"ROOT\nR{spec.inch_text(cone_tip_cluster.STEM_ROOT_R_MAX_MM, 3)} MAX"
+)
 
 
 def sheet_notes() -> str:
@@ -131,6 +139,8 @@ DIMENSION_CALLOUTS = {
     # the width's own extension lines, which the pivot's and spigot's lengths
     # share (rule 14).
     "FaceWidth": FACE_STACK_CALLOUT,
+    "PivotLength": STEM_ROOT_CALLOUT,
+    "SpigotLength": STEM_ROOT_CALLOUT,
 }
 # Text over the value, one line each (a multi-line callout above a value
 # drops from the print, draw_dt_cone_gear).

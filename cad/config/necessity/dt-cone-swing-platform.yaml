@@ -36,3 +36,13 @@ necessity:
     kind: gap
     reason: "looser, the plate and MHA-DT-21 dowel webs fall short"
     source: "owner ruling 2026-11-24, fit audit question 11; owner ruling 2026-11-25 (Ø.210 counterbore)"
+  - id: N-03
+    feature: "sheet 1, note 1, top relief FLOOR CORNERS R.015 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-VN-52's head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_swing_platform_spec.PIVOT_RELIEF_FLOOR_CORNER_R_MAX"
+  - id: N-04
+    feature: "sheet 1, section C-C, hold-down counterbore CORNER R.005 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts the hold-down screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_swing_platform_spec.HOLDDOWN_CBORE_CORNER_R_MAX"

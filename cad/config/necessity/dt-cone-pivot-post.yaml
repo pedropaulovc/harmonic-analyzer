@@ -21,3 +21,13 @@ necessity:
     kind: mesh
     reason: "closing the spacing binds the 16T:64T crossed mesh"
     source: "U31 2026-09-23 option 3a; user ruling 2026-09-28 (no backlash window): crank_mesh_stack.standard_check() backlash > 0 at the band's low end"
+  - id: N-04
+    feature: "journal bore, leader note BREAK .003-.004 BOTH BORE RIMS"
+    kind: gap
+    reason: "a smaller rim break lifts the collar's root R"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN against MHA-DT-04's ROOTS R.002 MAX (dt_cone_gear_shaft_spec.COLLAR_SEAT_RIM_MARGIN_MM)"
+  - id: N-05
+    feature: "2X mounting counterbores, FLOOR CORNERS R.005 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts the mounting screw heads"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.MOUNT_CBORE_CORNER_R_MAX (the square end mill's own corner; the screw head's under-head edge is unstated)"

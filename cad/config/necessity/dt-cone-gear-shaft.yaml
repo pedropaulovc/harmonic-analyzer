@@ -23,3 +23,8 @@ necessity:
     kind: gap
     reason: "keeps the key's top clear of the gears' keyways"
     source: "cone_land_key KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM (.0015) and its key-edge depth"
+  - id: N-04
+    feature: "sheet 1, section A-A, keyseat FLOOR CORNERS R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-VN-71 into the keyways"
+    source: "owner ruling 2026-11-29 (Pedro), keyseat option A (inside-corner seats, R040SeatAudit); cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM against MHA-DT-VN-71's .010 X 45 bottom edges"

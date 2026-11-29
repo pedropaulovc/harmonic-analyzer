@@ -111,6 +111,7 @@ from dt_cone_swing_platform_drawing_spec import (
     PIVOT_PROCESS,
     PIVOT_SHOULDER_NUMBER,
     POST_MOUNT_LOCATING_CALLOUT,
+    RELIEF_CORNER_TEXT,
     TOP_FACE_LABEL,
     UNDERSIDE_LABEL,
 )
@@ -607,14 +608,22 @@ RELIEF_FLAG = f"SEE NOTE {RELIEF_NOTE_NUMBER}"
 NOTE_CHAR_HEIGHT = 0.0025
 NOTE_ROW_HEIGHT = 0.0044
 NOTE_WIDTH = 58
+# The relief's floor corners (owner audit 2026-11-29, inside-corner seats):
+# MHA-DT-VN-52's head seats on that floor, so the note the floor's leader
+# flags states their limit after the fit (RELIEF_CORNER_TEXT); the note
+# keeps its two rows.
+RELIEF_FIT_TEXT = (
+    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE, NO AXIAL SHAKE."
+)
 RELIEF_NOTE = textwrap.fill(
-    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: "
-    "SWINGS FREE, NO AXIAL SHAKE.",
+    f"{RELIEF_FIT_TEXT} {RELIEF_CORNER_TEXT}",
     width=NOTE_WIDTH,
     initial_indent=f"{RELIEF_NOTE_NUMBER}. ",
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
+if len(RELIEF_NOTE.splitlines()) != 2:
+    raise AssertionError("note 1 outgrew its two rows over the title block")
 # The relief's round end, dimensioned in detail B on its arc (the .42 width
 # alone left its radius and centre unstated, and a sentence in note 1 that
 # located them read as a location in words: proof runs 20261109T134133430Z
@@ -689,9 +698,14 @@ HOLDDOWN_STRIP_LOWER_LEFT = (0.1395, 0.0352)
 # #1992) widens the strip's east piece 0.28 mm, so the callout stands 0.4 mm
 # right of r8's, mid-way in the 0.4 mm of x that keeps every row width's
 # leader 0.5 mm clear of both walls.  The block's right end (~0.210) stands
-# 6 mm off the title block, its top row (~0.0748) 5.7 mm under the plan
-# captions (0.0805).
-HOLDDOWN_CALLOUT_XY = (0.1834, 0.0657)
+# 6 mm off the title block.  The counterbore's corner row (owner audit
+# 2026-11-29, HOLDDOWN_CALLOUT_BELOW) adds a fifth row under the
+# counterbore's, narrower than the THRU row, so the underline and the
+# leader's start drop one row (0.0056, the v53 render's row pitch).  The
+# block rises 4.1 mm, its top ~0.0799 under the plan captions' 0.0805, and
+# steps 0.9 mm right, so the steeper leader still drops through the Ø3.05
+# hole clear of both walls.
+HOLDDOWN_CALLOUT_XY = (0.1843, 0.0698)
 # Face labels on both sections (machinist review r3 blocker): both sections
 # look south (sheet-up arrows), so each draws the top face at its head and
 # the underside at its foot (machinist review of e04fd60: A-A looking north
@@ -2829,8 +2843,12 @@ requirement(
         ),
         "depth_from": ("top_face", ((_SELF, "SECTION_KEEP"),)),
         "depth_fit": (
-            " ".join(RELIEF_NOTE.split()[1:]),
+            RELIEF_FIT_TEXT,
             ((_SELF, "RELIEF_NOTE"), "PIVOT_RELIEF_FIT_REQUIREMENT"),
+        ),
+        "floor_corner_r_max": (
+            _sp.PIVOT_RELIEF_FLOOR_CORNER_R_MAX,
+            ("PIVOT_RELIEF_FLOOR_CORNER_R_MAX", (_DSPEC, "RELIEF_CORNER_TEXT"), (_SELF, "RELIEF_NOTE")),
         ),
         "open_to": ("north_edge", ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
         "callout": (" ".join(RELIEF_WIDTH_CALLOUT.split()), ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
@@ -2951,6 +2969,10 @@ requirement(
         "z_from_pivot_nominal": (-HOLDDOWN_LOCAL_Z, ("HOLDDOWN_LOCAL_Z",)),
         "z_from_pivot_from": ("pivot_bore", ((_SELF, "DETAIL_KEEP"),)),
         "callout_below": (list(HOLDDOWN_CALLOUT_BELOW), ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "cbore_corner_r_max": (
+            _sp.HOLDDOWN_CBORE_CORNER_R_MAX,
+            ("HOLDDOWN_CBORE_CORNER_R_MAX", (_DSPEC, "HOLDDOWN_CALLOUT_BELOW")),
+        ),
     },
     precision={
         "dia": 3,

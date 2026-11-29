@@ -551,7 +551,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T2 (1/8 in end mill, at least {{process.eighth_projection_min_mm:in.2f}} out of its collet; set 2800): counterbore the hold-down from the underside, a G2 helix of {{process.cbore_path_radius_mm:in.4dot}} radius about its axis, {{process.cbore_helix_pitch_mm:in.3dot}} a turn to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep, one level turn there: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}."
+instruction = "Same file, M6 T2 (1/8 in end mill, at least {{process.eighth_projection_min_mm:in.2f}} out of its collet; set 2800): counterbore the hold-down from the underside, a G2 helix of {{process.cbore_path_radius_mm:in.4dot}} radius about its axis, {{process.cbore_helix_pitch_mm:in.3dot}} a turn to {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep, one level turn there: Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}}, its floor corner the end mill's own square corner (R{{cad.holddown_cbore_corner_r_max_in:.3dot}} max: the screw head seats there)."
 diagram = { file = "diagrams/holes-cbore.svg", alt = "As Op 70's picture: the 1/8 in end mill at the last turn of its G2 helix, the counterbore Ø{{cad.holddown_cbore_dia_nominal_in:.3dot}} and {{cad.holddown_cbore_depth_nominal_in:.3dot}} deep from the underside." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 rpm = 2800
@@ -838,7 +838,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-swing-platform-09-relief (M6 T1; set 2800): one level at Z0 (the branch's floor), in from beside the pivot-end edge along E's side, round the pivot (G2) and out along the far side: the relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge."
+instruction = "Run dt-cone-swing-platform-09-relief (M6 T1; set 2800): one level at Z0 (the branch's floor), in from beside the pivot-end edge along E's side, round the pivot (G2) and out along the far side: the relief {{cad.top_relief_width_nominal_in:.2dot}} wide, R{{cad.top_relief_end_radius_nominal_in:.2dot}} about the pivot, open to the pivot-end edge, its floor corners the end mill's own square corner (R{{cad.top_relief_floor_corner_r_max_in:.3dot}} max: VN-52's head seats on the floor)."
 diagram = { file = "diagrams/outline-relief.svg", alt = "Plan of the pivot end, 8 px/mm: the 1/4 in end mill on the relief's floor, in from the pivot-end edge along E's side, round the pivot and out along the far side." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800

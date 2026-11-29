@@ -14,3 +14,8 @@ dt-vn-cone-shaft-key:
   # Modified purchased part (owner decision C1 keyed, 2026-11-09, PR #1992):
   # 12 in key stock cut to cone_land_key.KEY_LENGTH_MM; the section is as
   # supplied. SKU read live 2026-11-09 (https://www.mcmaster.com/98830A511/).
+  # Owner ruling 2026-11-29 (keyseat option A, owner audit of inside-corner
+  # seats): its two bottom long edges are filed .010 X 45 (.005 MIN), so they
+  # clear MHA-DT-04's keyseat floor corners (R.004 MAX); a hand break on the
+  # bought section, like the cut, keeps it a vendor part
+  # (subsystem-identities.md: cut-to-length modifications).

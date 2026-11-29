@@ -120,13 +120,23 @@ BORE_DIA = 11.1379  # .4385 in
 # imports this spec, so the value is restated here and the post's sheet
 # asserts the two agree.  The model breaks both rims AT the maximum, a
 # 45-degree chamfer, and the sheet prints it as a leader note on the far rim
-# in Section A-A, BREAK .004 MAX / BOTH BORE RIMS (the title block's .010
+# in Section A-A, BREAK .003-.004 / BOTH BORE RIMS (the title block's .010
 # would take the ring under its floor; machinist review r1, farm run
 # 20261124T110807008Z: a 20:1 detail for one break was over-specification).
+# The break has a minimum too (owner audit 2026-11-29, inside-corner seats):
+# the shaft's collar root, R.002 MAX (dt_cone_gear_shaft_spec.
+# COLLAR_ROOT_RADIUS_MAX), seats on the north rim with the journal against
+# the bore wall, so no radial clearance helps it.  A break of at least .003,
+# chamfer or radius, clears every root up to R.002 by the shop's .001
+# reading (tolerance-policy.md); the title block's break has no minimum, and
+# a sharp rim would ride the root and lift the collar by its whole radius.
+# The shaft spec checks the pair.
 JOURNAL_RIM_BREAK = 0.1016  # .004 MAX
-# The sheet's leader note on that rim: the single limit and which rims.
+JOURNAL_RIM_BREAK_MIN = 0.0762  # .003 MIN
+# The sheet's leader note on that rim: the two limits and which rims.
 JOURNAL_RIM_BREAK_NOTE = (
-    f"BREAK .{round(JOURNAL_RIM_BREAK / 25.4 * 1000.0):03d} MAX\nBOTH BORE RIMS"
+    f"BREAK .{round(JOURNAL_RIM_BREAK_MIN / 25.4 * 1000.0):03d}"
+    f"-.{round(JOURNAL_RIM_BREAK / 25.4 * 1000.0):03d}\nBOTH BORE RIMS"
 )
 # The harvested 1.654 face-to-face: MHA-DT-04's bearing length, which the
 # cone shaft's stations and the gear stack close on.  It is its own value, not
@@ -176,6 +186,18 @@ ATTACHMENT_CBORE_DEPTH = POST_MOUNT_COUNTERBORE_DEPTH_MM
 MOUNT_HOLE_CALLOUT_PLACES = 3
 MOUNT_CBORE_DEPTH_PLACES = 2
 WEB_FLOOR_MM = WALL_FLOOR_MM
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats): MHA-DT-VN-61's fillister head seats on each floor, and the post
+# turns on its screws in the letter-M holes, so a head can lie against the
+# counterbore wall.  The title block's INSIDE CORNERS R.040 MAX would let the
+# floor corner hold the head's edge off the floor (the vendor's head states
+# no edge break).  The 1/4 square end mill that interpolates the counterbore
+# leaves its own sharp corner, so the corner prints R.005 MAX under the
+# native hole callout.
+MOUNT_CBORE_CORNER_R_MAX = 0.127  # .005
+MOUNT_CBORE_CORNER_NOTE = (
+    f"FLOOR CORNERS R.{round(MOUNT_CBORE_CORNER_R_MAX / 25.4 * 1000.0):03d} MAX"
+)
 
 
 # R2: a nominal v36 hole centre at 13.44 left only 1.04 mm to the restored

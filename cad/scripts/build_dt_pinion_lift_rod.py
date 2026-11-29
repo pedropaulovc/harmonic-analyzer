@@ -77,6 +77,7 @@ from dt_pinion_lift_rod_spec import (
     FLATS_VIEW,
     FRONT_FLAT_EDGE_FROM_RIM,
     FRONT_FLAT_LEN,
+    FRONT_CHAMFER,
     ISOMETRIC_VIEW_NOTE,
     ROD_DIA,
     ROD_LEN,
@@ -99,6 +100,9 @@ ROD_R = ROD_DIA / 2.0
 V_CAP = math.pi * CAP_SAG**2 * (3.0 * CAP_R - CAP_SAG) / 3.0  # 19.7
 
 V_ROD = math.pi * ROD_R**2 * ROD_LEN
+# The front end's 45 deg chamfer (owner audit 2026-11-29): a triangle of legs
+# FRONT_CHAMFER revolved about the axis at its centroid's radius.
+V_FRONT_CHAMFER = math.pi * FRONT_CHAMFER**2 * (ROD_R - FRONT_CHAMFER / 3.0)
 # Each set-screw flat removes a circular segment FLAT_DEPTH deep along its
 # length of the straight O.D. (both lie on the body, clear of the crown and
 # the pin hole: the spec pins their stations).
@@ -589,6 +593,17 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Rod")
     expected = V_ROD + V_CAP
     volume_check(adapter, "rod with crown", expected, 0.03 * V_CAP)
+
+    # The front end's edge, chamfered FRONT_CHAMFER x 45 (the end bottoms on
+    # MHA-DT-16's bore floor, whose corner prints R.008 MAX): picked on the
+    # end face's rim, at the top of the O.D.
+    check(
+        "chamfer the rod's front edge",
+        adapter.add_chamfer(FRONT_CHAMFER, [[0.0, ROD_R, 0.0]]),
+    )
+    name_last_feature(adapter, "FrontChamfer")
+    expected -= V_FRONT_CHAMFER
+    volume_check(adapter, "front chamfer", expected, 0.03 * V_CAP)
 
     # U36 pin hole: a diametral cross-hole along X at the lever's
     # mid-engagement, sketched on the Right Plane (normal X; sketch u = -z) --

@@ -130,13 +130,70 @@ def hub_keyway_corner_radius_max_mm(bore_dia_min_mm: float) -> float:
     return math.hypot(top, half)
 
 
+# The keyseat's floor corners and the key's bottom edges (owner ruling
+# 2026-11-29 (Pedro), keyseat option A, on the inside-corner seat audit):
+# the key bottoms on the keyseat floor and either side can lie against its
+# wall, so a floor corner larger than the key's bottom-edge break lifts the
+# key, and the lift comes straight off the key's top clearance below.  The
+# key stock states no edge form (_mcmaster_98830a511), so MHA-DT-VN-71's two
+# bottom long edges are filed .010 X 45 at the title block's .XXX (+/-.005),
+# as ruled: its largest leg leaves the key a flat bottom and a flat side on
+# the keyseat wall.  The 1/16 square end mill leaves its own sharp corners;
+# the keyseat prints FLOOR CORNERS R.004 MAX, so the chamfer's least leg
+# (.005) clears the corner by the shop's .001 reading (tolerance-policy.md;
+# the ruling applied, not a new one).  McMaster's 2802A81 listing (read live
+# 2026-11-29) states a square cut style and no corner radius or chamfer, so
+# the traveler inspects the cutter's corners before the keyseat is cut.
+KEYSEAT_FLOOR_CORNER_R_MAX_MM = 0.1016  # .004
+KEY_BOTTOM_CHAMFER_MM = 0.254  # .010 X 45
+KEY_BOTTOM_CHAMFER_BAND = (0.127, -0.127)  # the title block's .XXX
+KEY_BOTTOM_CHAMFER_PLACES = 3
+
+
+def seat_lift_mm(corner_r_max_mm: float, edge_min_mm: float, gap_mm: float) -> float:
+    """How far a mate's edge stands off the floor beside a root of radius
+    ``corner_r_max_mm`` when its 45-degree edge break of leg ``edge_min_mm``
+    sits ``gap_mm`` from the wall: none once break and gap reach the radius,
+    the whole radius off a sharp edge against the wall."""
+    reach = corner_r_max_mm - edge_min_mm - gap_mm
+    if reach <= 0.0:
+        return 0.0
+    return corner_r_max_mm - math.sqrt(corner_r_max_mm**2 - reach**2)
+
+
+_KEY_BOTTOM_CHAMFER_MIN_MM, _KEY_BOTTOM_CHAMFER_MAX_MM = limits(
+    KEY_BOTTOM_CHAMFER_MM, KEY_BOTTOM_CHAMFER_BAND
+)
+# The key against one keyseat wall: no gap on that side.
+KEY_SEAT_LIFT_MAX_MM = seat_lift_mm(
+    KEYSEAT_FLOOR_CORNER_R_MAX_MM, _KEY_BOTTOM_CHAMFER_MIN_MM, 0.0
+)
+KEY_BOTTOM_CORNER_MARGIN_MM = _KEY_BOTTOM_CHAMFER_MIN_MM - KEYSEAT_FLOOR_CORNER_R_MAX_MM
+if KEY_BOTTOM_CORNER_MARGIN_MM < 0.0254 - 1e-9:
+    raise AssertionError(
+        f"the key's least bottom chamfer {_KEY_BOTTOM_CHAMFER_MIN_MM:.4f} mm is not .001 "
+        f"over the keyseat floor corner R {KEYSEAT_FLOOR_CORNER_R_MAX_MM:.4f} mm: "
+        "the key may ride it"
+    )
+# Both chamfers at their largest leave the key a flat bottom on the floor
+# and a flat side on the keyseat wall, below the land's edge.
+KEY_BOTTOM_FLAT_MIN_MM = (
+    limits(KEY_SIZE_MM, KEY_STOCK_BAND)[0] - 2.0 * _KEY_BOTTOM_CHAMFER_MAX_MM
+)
+if KEY_BOTTOM_FLAT_MIN_MM <= 0.0:
+    raise AssertionError("the key's bottom chamfers leave it no flat on the keyseat floor")
+
 # The key's top under a keyway's top, worst case: T at its minimum, S and the
-# key at their maximum.  At least .0015: a gear always slides over the key.
+# key at their maximum, and the key lifted off the floor by the keyseat's
+# floor corner (KEY_SEAT_LIFT_MAX_MM, none while the key's least bottom
+# chamfer meets the corner).  At least .0015: a gear always slides over the
+# key.
 KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM = 0.0381  # .0015
 KEY_TOP_RADIAL_CLEARANCE_MIN_MM = (
     limits(KEYWAY_T_MM, KEYWAY_T_BAND)[0]
     - limits(KEYSEAT_S_MM, KEYSEAT_S_BAND)[1]
     - limits(KEY_SIZE_MM, KEY_STOCK_BAND)[1]
+    - KEY_SEAT_LIFT_MAX_MM
 )
 if KEY_TOP_RADIAL_CLEARANCE_MIN_MM < KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM - 1e-9:
     raise AssertionError(
@@ -175,6 +232,13 @@ if KEYSEAT_EDGE_DEPTH_MIN_MM < limits(KEY_SIZE_MM, KEY_STOCK_BAND)[1] / 2.0:
     raise AssertionError(
         f"the key's seat is {KEYSEAT_EDGE_DEPTH_MIN_MM:.4f} deep at its edge, "
         "under half the key"
+    )
+# The key drives on its flat sides: with the bottom chamfer at its largest,
+# the flat still stands on the keyseat wall below the land's edge.
+KEY_SIDE_FLAT_IN_KEYSEAT_MIN_MM = KEYSEAT_EDGE_DEPTH_MIN_MM - _KEY_BOTTOM_CHAMFER_MAX_MM
+if KEY_SIDE_FLAT_IN_KEYSEAT_MIN_MM <= 0.0:
+    raise AssertionError(
+        "the key's bottom chamfer reaches the keyseat's edge: no flat side drives"
     )
 
 # The key's length.  The keyseat runs from near the 64T seat (the collar's

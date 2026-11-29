@@ -36,6 +36,11 @@ id = "steady-rest-pm-1127"
 name = "Lathe steady rest"
 ref = "steady-rest-pm-1127"  # drawing cross-check 2026-11-19: .0615 x .76 spigot, L/D 12.6 at .0602
 
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Sharp-nose HSS turning tool, nose R.004 or less"
+ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): both stem roots ROOT R.004 MAX, where T012's and MHA-DT-38's bore edges (BREAK .005-.008) seat; an R1/64 insert leaves .0156
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

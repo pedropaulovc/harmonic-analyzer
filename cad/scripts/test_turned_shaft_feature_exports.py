@@ -8,6 +8,8 @@ feature owns it, and that the bands are the printed ones.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 import ch_fulcrum_shaft_spec as fulcrum
@@ -20,7 +22,13 @@ import dt_pinion_lift_rod_spec as lift
 import dt_pinion_pivot_shaft_spec as pivot
 import export_features
 import mg_wheel_axle_spec as axle
-from _gtol_face import SURFACE_CYLINDER, SURFACE_PLANE, SURFACE_SPHERE, FaceGeometry
+from _gtol_face import (
+    SURFACE_CONE,
+    SURFACE_CYLINDER,
+    SURFACE_PLANE,
+    SURFACE_SPHERE,
+    FaceGeometry,
+)
 
 IN = 25.4
 _X = (1.0, 0.0, 0.0)
@@ -55,6 +63,17 @@ def _cylinder(
 def _sphere(dia_mm: float, centre_mm: tuple[float, float, float]) -> FaceGeometry:
     centre = tuple(value / 1000 for value in centre_mm)
     return FaceGeometry(None, SURFACE_SPHERE, (*centre, dia_mm / 2000), None, ())
+
+
+def _cone(z0_mm: float, z1_mm: float) -> FaceGeometry:
+    """A 45 deg chamfer cone on Z whose box runs z0..z1 mm."""
+    return FaceGeometry(
+        None,
+        SURFACE_CONE,
+        (0.0,) * 7 + (math.radians(45.0),),
+        None,
+        (-1.0, -1.0, z0_mm / 1000, 1.0, 1.0, z1_mm / 1000),
+    )
 
 
 def _cap_radius(radius: float, height: float) -> float:
@@ -152,6 +171,7 @@ _FACES: dict[str, dict[str, FaceGeometry]] = {
             2 * lift.CAP_R, (0.0, 0.0, lift.ROD_LEN + lift.CAP_SAG - lift.CAP_R)
         ),
         "outer": _cylinder(lift.ROD_DIA, _Z),
+        "chamfer_front": _cone(0.0, lift.FRONT_CHAMFER),
         **{
             name: _plane(
                 lift.FLAT_NORMAL_LOCAL, lift.FLAT_HEIGHT, _box(_Z, z - 1, z + 1)
@@ -259,6 +279,8 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(rod["flat_front"]["length"]) == [0.29, 0.31]
     assert rod["flat_back"]["station_from"] == "far_root"
     assert _inch(rod["cross_hole"]["dia"]) == [0.064, 0.068]
+    # Owner audit 2026-11-29 (inside-corner seats): the front end's .015 X 45.
+    assert _inch(rod["chamfer_front"]["leg"]) == [0.01, 0.02]
     assert _inch(rod["cross_hole"]["station"]) == [0.15, 0.17]
 
     pin = manifest("mg_wheel_axle")["features"]

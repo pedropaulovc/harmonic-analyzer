@@ -46,11 +46,13 @@ from _drawing_dimensions import (
 )
 from _drawing_edge_dimensions import add_edge_dimension
 from _drawing_finish import add_surface_finish
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
+from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
 from _gtol_planar import PlanarFace
@@ -68,6 +70,9 @@ from dt_pinion_cam_pin_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
+    END_A_CHAMFER,
+    END_A_CHAMFER_NOTE,
+    END_A_CHAMFER_PLACES,
     PIN_DIA as PIN_DIA,
     PIN_DIA_BAND,
     PIN_DIA_CALLOUT,
@@ -147,6 +152,11 @@ DIMENSION_CALLOUTS = {
 # surface (test_the_cam_rides_the_shank_short_of_the_crown).
 CAM_CONTACT_FROM_SEATED_END_MM = 15.0
 SHANK_FINISH_SYMBOL_XY = (0.168, RIGHT_CENTER[1] + HALF_DIA + 0.006)
+# End A's chamfer (END_A_CHAMFER_NOTE): a leader note on the side view, its
+# tip on the chamfer's lower face at the seated end (the view's right end),
+# its one row down and right of it, over the diameter's callout block and
+# under the isometric's note.
+END_A_CHAMFER_NOTE_OFFSET = (0.008, -0.006)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
@@ -231,6 +241,53 @@ requirement(
     },
     precision={"dia": _P["PinDia"]},
 )
+# End A's chamfer (owner audit 2026-11-29, inside-corner seats): the one cone
+# on the pin, its leg at the title block's .XXX; its least leg meets
+# MHA-DT-14's seat-floor corner (dt_pinion_bracket_spec).
+requirement(
+    "chamfer_end_a",
+    kind="chamfer",
+    faces=(ConeFace(45.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            limits(END_A_CHAMFER, END_A_CHAMFER_PLACES, unit=UNIT),
+            ("END_A_CHAMFER", "END_A_CHAMFER_PLACES", "UNIT", (_SELF, "END_A_CHAMFER_NOTE_OFFSET")),
+        ),
+        "leg_nominal": (END_A_CHAMFER, ("END_A_CHAMFER",)),
+        "angle_deg": (45.0, ("END_A_CHAMFER_NOTE",)),
+        "edge_of": ("outer", ("END_A_CHAMFER_NOTE",)),
+        "at_end": ("datum_end", ("END_A_CHAMFER_NOTE",)),
+        "callout": (END_A_CHAMFER_NOTE, ("END_A_CHAMFER_NOTE",)),
+    },
+    precision={"leg": END_A_CHAMFER_PLACES},
+)
+
+
+def _end_a_chamfer_note(adapter: Any, right: Any) -> Any:
+    """End A's chamfer size: a leader note owned by the side view."""
+    middle = PIN_DIA / 2.0 - END_A_CHAMFER / 2.0
+    tips = [
+        model_point_in_view(
+            adapter,
+            right,
+            (0.0, side * middle / 1000.0, END_A_CHAMFER / 2000.0),
+            label=f"end A chamfer {side:+.0f}",
+        )
+        for side in (-1.0, 1.0)
+    ]
+    tip = min(tips, key=lambda xy: xy[1])
+    text_xy = (tip[0] + END_A_CHAMFER_NOTE_OFFSET[0], tip[1] + END_A_CHAMFER_NOTE_OFFSET[1])
+    note = add_leader_note(
+        adapter,
+        END_A_CHAMFER_NOTE,
+        text_xy=text_xy,
+        attach_xy=(tip[0], tip[1]),
+        view=right,
+        label="cam pin end A chamfer note",
+    )
+    _telemetry.info(f"cam pin end A chamfer note: tips={tips!r} text={text_xy!r}")
+    return note
 
 
 def _shank_point() -> tuple[float, float, float]:
@@ -394,6 +451,7 @@ def build(adapter: Any) -> dict[str, str]:
         entity_type="FACE",
         char_height=0.0025,  # the pivot-block size; the default read oversized at 8:1
     )
+    _end_a_chamfer_note(adapter, right)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
 
     return finalize_drawing(

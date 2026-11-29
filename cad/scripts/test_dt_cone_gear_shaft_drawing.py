@@ -122,9 +122,19 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
         "set_reference_dimension",
         lambda _a, dimension, *, label: references.append(dimension),
     )
+    corner_notes = []
+    monkeypatch.setattr(
+        drawing,
+        "_add_keyseat_corner_note",
+        lambda _a, view, section, sign: corner_notes.append((view, section.label, sign)),
+    )
     placed = drawing._add_d_sections(object(), object(), 1)
     assert len(placed) == len(drawing.D_SECTIONS) == 1
     assert placed[0].dimensions == ("Sec1KeyseatS", "Sec1KeyseatWidth")
+    # Owner ruling 2026-11-29 (keyseat option A): A-A carries the keyseat's
+    # floor-corner limit once, as a leader note.
+    assert [label for _view, label, _sign in corner_notes] == [drawing.D_SECTIONS[0].label]
+    assert dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE == "FLOOR CORNERS R.004 MAX"
     flag = f"NOTE {dt_cone_gear_shaft_spec.LAND_NOTE}"
     # The width prints (.0625) REF and closes its parenthesis before the flag
     # (machinist review r1, farm run 20261124T110807008Z).

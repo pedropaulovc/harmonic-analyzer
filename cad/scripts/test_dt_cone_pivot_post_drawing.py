@@ -510,7 +510,10 @@ def test_journal_rims_print_the_thrust_ring_break() -> None:
     # that then carried it: the sheet prints it as a leader note on Section
     # A-A's far rim, saying which rims; no numbered note carries it.
     assert "JournalRimBreak" not in set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .004 MAX\nBOTH BORE RIMS"
+    # Owner audit 2026-11-29 (inside-corner seats): the break's least leg
+    # clears MHA-DT-04's collar ROOTS R.002 MAX by .001, so the collar seats flat.
+    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .003-.004\nBOTH BORE RIMS"
+    assert spec.JOURNAL_RIM_BREAK_MIN - shaft.COLLAR_ROOT_RADIUS_MAX >= 0.0254 - 1e-9
     assert drawing.DIMENSION_CALLOUTS["JournalBoreDia"] == "REAM THRU, SEE NOTE 2"
     assert "BREAK" not in drawing.SHEET_NOTES
     assert shaft.inch_text(break_max, 3) not in drawing.SHEET_NOTES
@@ -815,7 +818,13 @@ def test_mounting_hole_callout_says_drill_after_its_size() -> None:
         8: "",
     }
     updated = drawing.mount_hole_callout_definitions(native)
-    assert updated == {**native, 7: "<NUM_INST>X <MOD-DIAM><hw-diam> DRILL <hw-thru>"}
+    # Owner audit 2026-11-29 (inside-corner seats): the counterbore's floor
+    # corner limit rides in the callout, under its THRU row.
+    assert updated == {
+        **native,
+        7: "<NUM_INST>X <MOD-DIAM><hw-diam> DRILL <hw-thru>",
+        8: "FLOOR CORNERS R.005 MAX",
+    }
     assert "\n" not in updated[7]
     with pytest.raises(RuntimeError, match="THRU row"):
         drawing.mount_hole_callout_definitions({**native, 5: native[7]})

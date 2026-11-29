@@ -169,18 +169,36 @@ if THRUST_RING_MIN - 2.0 * THRUST_EDGE_BREAK_MAX < THRUST_RING_FLOOR - 1e-9:
     )
 # The collar's two roots stay sharp in the model (#914): its south face seats
 # on the MHA-DT-05 boss round the journal rim, its north face carries the
-# 64T.  The 64T clears any root under its 1.0 bore chamfer; the post's rim
-# break has no minimum, so the root's limit is the one a sharp rim still
-# seats against: an R.002 root stands a sharp rim off the face by under
-# .0004 at the journal's mean clearance.  A hand-ground tool nose holds it.
+# 64T.  The 64T clears any root under its bore chamfer (dt_crank_drive_gear_
+# spec checks it).  On the south face the journal can run against the bore
+# wall, so the root seats flat on the post's rim only if the rim's break is
+# at least the root's radius: a 45-degree break of leg c (or a round of
+# radius c) clears a root of radius R once c >= R, and with c < R the collar
+# rides the root, up to R off the face with a sharp rim (owner audit
+# 2026-11-29, inside-corner seats; the former justification here read the
+# lift at the journal's mean clearance, which the contact side does not
+# have).  The post prints its rims' break with a minimum for it
+# (dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN); the check below holds the
+# pair at least the shop's .001 reading apart (tolerance-policy.md).  A
+# hand-ground tool nose holds the root.
 COLLAR_ROOT_RADIUS_MAX = 0.0508  # .002
+COLLAR_SEAT_RIM_MARGIN_MM = (
+    dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN - COLLAR_ROOT_RADIUS_MAX
+)
+if COLLAR_SEAT_RIM_MARGIN_MM < 0.0254 - 1e-9:
+    raise AssertionError(
+        f"the post's rim break minimum {dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN} mm "
+        f"is not .001 over the collar root's R {COLLAR_ROOT_RADIUS_MAX} mm: "
+        "the collar may ride the root"
+    )
 # The callout under the collar's reference diameter: the stock statement in
 # the U41 plate's form ("1/4 PLATE AS SUPPLIED"), so the bar size stays out
 # of the MATERIAL cell, with the collar's two limits tighter than the title
 # block at the feature they govern (rule 3: never in a note) and their one
 # reason: the collar's two faces are thrust faces, and the first line names
 # their mates once by drawing number.  The OD edge break keeps the MHA-DT-05
-# thrust ring above its floor (above); the sharp roots let both faces seat.
+# thrust ring above its floor (above); the roots' limit is what the post's
+# rim break clears (above).
 # The limits follow the words THRUST FACES so neither reads as a bare
 # tightening of the title block's break (machinist review, farm run
 # 20261112T024253735Z).  Two lines of words (rule 7).
@@ -192,8 +210,14 @@ COLLAR_STOCK_CALLOUT = "\n".join(
     )
 )
 # The same break on the post's journal rims, the ring's other bounding edge,
-# as text for the post sheet's journal-bore requirement record.
-POST_JOURNAL_RIM_BREAK = f"RIMS BREAK {inch_text(THRUST_EDGE_BREAK_MAX, 3)} MAX"
+# with the minimum the collar root needs, as text for the post sheet's
+# journal-bore requirement record.
+POST_JOURNAL_RIM_BREAK = (
+    f"RIMS BREAK {inch_text(dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN, 3)}"
+    f"-{inch_text(THRUST_EDGE_BREAK_MAX, 3)}"
+)
+
+
 def _gear(teeth: int) -> str:
     return f"T{teeth:03d}"
 
@@ -248,6 +272,13 @@ SEAT_MATE_SUFFIXES = {"Sec2Dia": f") {BOND_FLAG}"}
 # before the bare flag.
 KEYSEAT_MATE_SUFFIXES = {"Sec1KeyseatWidth": f") NOTE {LAND_NOTE}"}
 KEYSEAT_REFERENCES = ("Sec1KeyseatWidth",)
+# The keyseat's floor corners (owner ruling 2026-11-29, keyseat option A):
+# the 1/16 square end mill's own corner holds R.004 MAX, which MHA-DT-VN-71's
+# filed bottom chamfers clear (cone_land_key).  It prints at the corner, a
+# leader note on section A-A (rule 7: a short requirement at its leader).
+KEYSEAT_FLOOR_CORNER_NOTE = (
+    f"FLOOR CORNERS R{inch_text(cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM, 3)} MAX"
+)
 
 # Station layout.  Every cone gear station was laid out on a 6.5 reference
 # face one exact-tracking seat pitch (dt_cone_gear_spec.SEAT_PITCH) from the next;

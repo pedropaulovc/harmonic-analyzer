@@ -40,6 +40,8 @@ import dt_cone_gear_shaft_spec as cone_shaft
 import dt_cone_pivot_post_spec
 import dt_crank_drive_gear_spec as gear64
 import dt_post_mount_stack as post_mount
+import dt_cone_swing_platform_pivot_spec as _pivot
+import dt_vn_cone_pivot_screw_spec as _pivot_screw
 from cone_stack_end_play import CONE_FLOAT_NORTH
 from gear_seat_fit import GEAR_SEAT_CLEARANCE
 
@@ -94,6 +96,31 @@ PIVOT_RELIEF_FIT_REQUIREMENT = (
 
 _DRILL_OVERSIZE = drilled_oversize_mm(unit=UNIT)
 _XXX = printed_band_mm(3, unit=UNIT)
+
+# The top relief's floor corners (owner audit 2026-11-29, inside-corner
+# seats): MHA-DT-VN-52's head seats on the relief's floor, its unknown
+# under-head edge taken sharp (c = 0), so the corner seats it flat while its
+# radius stays inside the head's least radial gap to the relief's wall: the
+# smallest .XX width, the head's nominal (the supplier states no band), the
+# shoulder's float in the reamed bore spent toward that wall.  The 1/4 end
+# mill's own square corner makes it; it prints R.015 MAX in note 1, at least
+# the shop's .001 reading inside that gap (tolerance-policy.md).
+PIVOT_RELIEF_FLOOR_CORNER_R_MAX = 0.381  # .015
+PIVOT_RELIEF_HEAD_GAP_MIN = (
+    (PIVOT_BEARING_RELIEF_DIAMETER - printed_band_mm(2, unit=UNIT) - _pivot_screw.HEAD_DIA)
+    / 2.0
+    - (
+        _pivot.PIVOT_HOLE_DIA
+        + max(_pivot.PIVOT_HOLE_BAND)
+        - (_pivot_screw.SHOULDER_DIA + min(_pivot_screw.SHOULDER_DIA_BAND))
+    )
+    / 2.0
+)
+if PIVOT_RELIEF_HEAD_GAP_MIN - PIVOT_RELIEF_FLOOR_CORNER_R_MAX < 0.0254 - 1e-9:
+    raise AssertionError(
+        f"the top relief's floor corner R{PIVOT_RELIEF_FLOOR_CORNER_R_MAX / 25.4:.3f} "
+        f"is not .001 inside MHA-DT-VN-52's head gap ({PIVOT_RELIEF_HEAD_GAP_MIN / 25.4:.4f} in)"
+    )
 
 def crank_gear_platform_budget() -> dict[str, float]:
     """Full rotating 64T envelope above the unrelieved platform, in mm.
@@ -334,6 +361,14 @@ if HOLDDOWN_HEAD_BEARING < 0.5:
     raise AssertionError("hold-down screw head bears on under 0.5 mm per side")
 if HOLDDOWN_LEDGE_RANGE[0] < WALL_TARGET_MM:
     raise AssertionError("hold-down counterbore ledge is below the .080 in wall target")
+# The counterbore's floor corner (owner audit 2026-11-29, inside-corner
+# seats), where the 91251A108 head seats: R.005 MAX, the 1/8 end mill's own
+# square corner, in place of the title block's R.040.  The head's under-head
+# edge is unstated (taken sharp) and the shank's float in the drilled #4
+# hole can spend the head's .0085 side gap, so the corner may still lift
+# one side of the head by under .003 (R.040 lifted it .026); no numeric
+# check is booked on a vendor edge the supplier does not state.
+HOLDDOWN_CBORE_CORNER_R_MAX = 0.127  # .005
 # The webs from this hole to the pivot bore/relief, the post taps and the plate
 # outline are asserted in dt_cone_swing_platform_geometry, which owns the outline.
 
