@@ -218,19 +218,27 @@ GROOVE_DIA_BAND = RING.GROOVE_DIA_BAND
 GROOVE_WIDTH = RING.GROOVE_WIDTH
 GROOVE_WIDTH_BAND = RING.GROOVE_WIDTH_BAND
 GROOVE_REAR_STATION = round(GROOVE_STATION - GROOVE_WIDTH, 6)
-# The groove's floor corners: the ring's maker gives the groove's largest
-# bottom radius, .005 for sizes SE9 thru 25 (Rotor Clip E-12, the
-# 97431A240 interchange, https://www.rotorclip.com/product/e-12/, read
-# 2026-11-29); the title block's R.040 would let the ring, pushed to the
-# load wall, ride the corner (owner audit 2026-11-29, inside-corner seats).
-# Both corners print that limit in note 2 with the groove's Ø and width, and
-# the .020 grooving tool's corners make it.  Modelled at the limit (a fillet
-# on both floor edges, the seat root's way); a flat floor stays between them
-# and neither reaches past the groove's depth.
+# The groove's floor corners: R.005 MAX is the ring maker's own stated
+# limit, the groove's largest bottom radius for sizes SE9 thru 25 (Rotor
+# Clip E-12, the 97431A240 interchange,
+# https://www.rotorclip.com/product/e-12/, read 2026-11-29): a bought seat,
+# whose maker guarantees the ring seats at it, not a chamfer-over-radius
+# margin of this pin's own (the ring's edge is the maker's).  The title
+# block's R.040 would let the ring, pushed to the load wall, ride the corner
+# (owner audit 2026-11-29, inside-corner seats).  Both corners print that
+# limit in note 2 with the groove's Ø and width, and the .020 grooving
+# tool's corners make it.  Modelled at the limit (a fillet on both floor
+# edges, the seat root's way).  The guard below is geometry only: at the
+# narrowest groove a flat floor stays between the two corners, and at the
+# shallowest each corner stays inside the groove's wall.
 GROOVE_CORNER_R_MAX = 0.127  # .005 MAX
 GROOVE_CORNER_R_PLACES = 3
 GROOVE_FLOOR_FLAT_MIN = GROOVE_WIDTH + min(GROOVE_WIDTH_BAND) - 2.0 * GROOVE_CORNER_R_MAX
-if GROOVE_FLOOR_FLAT_MIN <= 0.0 or GROOVE_CORNER_R_MAX >= (DIA - GROOVE_DIA) / 2.0:
+GROOVE_WALL_DEPTH_MIN = (DIA_MIN - (GROOVE_DIA + max(GROOVE_DIA_BAND))) / 2.0
+if (
+    GROOVE_FLOOR_FLAT_MIN < 0.0254 - 1e-9
+    or GROOVE_WALL_DEPTH_MIN - GROOVE_CORNER_R_MAX < 0.0254 - 1e-9
+):
     raise AssertionError("MHA-PD-23's groove corners leave no flat floor or wall")
 
 # --- Front end: the tip apex from the head seat, the land and the dome -------

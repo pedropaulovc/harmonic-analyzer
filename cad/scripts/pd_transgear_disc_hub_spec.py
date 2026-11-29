@@ -204,7 +204,10 @@ BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT
 BORE_MOUTH_CHAMFER_TEXT = (
     f"2X {inch_text(BORE_MOUTH_CHAMFER, BORE_MOUTH_CHAMFER_PLACES)} MIN X 45\u00b0"
 )
-if BORE_MOUTH_CHAMFER_LIMITS[0] < SLEEVE.BOSS_ROOT_RADIUS_MAX - 1e-9:
+# The least chamfer covers the largest root by at least the shop's .001
+# size reading (tolerance-policy.md: a margin under it is no evidence).
+BOSS_ROOT_MOUTH_MARGIN = BORE_MOUTH_CHAMFER_LIMITS[0] - SLEEVE.BOSS_ROOT_RADIUS_MAX
+if BOSS_ROOT_MOUTH_MARGIN < 0.0254 - 1e-9:
     raise AssertionError("the hub's bore mouth rides MHA-PD-10's boss root")
 
 # (least, greatest) diametral clearance of the round bore on the sleeve's

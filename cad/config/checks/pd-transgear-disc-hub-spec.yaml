@@ -6,5 +6,5 @@ checks:
     check: "the hub's bore mouth rides MHA-PD-10's boss root"
     kind: gap
     reason: "the spigot's bore edge rides the root and tilts"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a 45° chamfer of leg c clears a root fillet of radius r once c >= r, the hub sliding on the boss with no radial clearance to spare (BOSS_CLEARANCE_LIMITS from .0000); BORE_MOUTH_CHAMFER_LIMITS' .006 MIN against pd_transgear_feed_pinion_spec.BOSS_ROOT_RADIUS_MAX, R.004, the sharp-nose tool's corner (cad/config/shop-equipment tools.lathe-tool-sharp-nose)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a 45° chamfer of leg c clears a root fillet of radius r once c >= r, the hub sliding on the boss with no radial clearance to spare (BOSS_CLEARANCE_LIMITS from .0000); BORE_MOUTH_CHAMFER_LIMITS' .006 MIN against pd_transgear_feed_pinion_spec.BOSS_ROOT_RADIUS_MAX, R.004, the sharp-nose tool's corner (cad/config/shop-equipment tools.lathe-tool-sharp-nose); BOSS_ROOT_MOUTH_MARGIN, .002, at least the shop's .001 size reading (tolerance-policy.md)"
     basis: worst_case

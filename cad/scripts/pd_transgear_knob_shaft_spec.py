@@ -569,7 +569,10 @@ JOURNAL_DIA_MIN = JOURNAL_DIA + min(JOURNAL_DIA_BAND)
 JOURNAL_CORNER_RADIUS_MAX = 0.1016  # .004
 JOURNAL_CORNER_RADIUS_PLACES = 3
 JOURNAL_CORNER_RADIUS_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE
-if min(RING_MOUTH_CHAMFER_LIMITS) < JOURNAL_CORNER_RADIUS_MAX - 1e-9:
+# The least chamfer covers the largest root by at least the shop's .001
+# size reading (tolerance-policy.md: a margin under it is no evidence).
+JOURNAL_ROOT_MOUTH_MARGIN = min(RING_MOUTH_CHAMFER_LIMITS) - JOURNAL_CORNER_RADIUS_MAX
+if JOURNAL_ROOT_MOUTH_MARGIN < 0.0254 - 1e-9:
     raise AssertionError("MHA-PD-15's bore mouth rides MHA-PD-08's journal root")
 
 # --- Rear tap: the MHA-PD-VN-71 #2-56 on the axis -----------------------------

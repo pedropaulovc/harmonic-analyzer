@@ -6,5 +6,5 @@ checks:
     check: "MHA-PD-23's groove corners leave no flat floor or wall"
     kind: bought_seat
     reason: "the ring finds no flat floor or wall"
-    source: "Rotor Clip E-12 groove data (https://www.rotorclip.com/product/e-12/, read 2026-11-29): bottom radii .005 MAX for sizes SE9 thru 25, at the catalogue groove's least width (.020) and depth (.015, pd_vn_transgear_retaining_ring_spec); the module computes the flat floor GROOVE_FLOOR_FLAT_MIN (.010)"
+    source: "Rotor Clip E-12 groove data (https://www.rotorclip.com/product/e-12/, read 2026-11-29): bottom radii .005 MAX for sizes SE9 thru 25, the maker's own stated groove limit for the ring (a bought seat: the maker guarantees the ring seats at it; not a chamfer-over-radius margin of this pin's). The guard is geometry only, each margin at least the shop's .001 reading: at the catalogue groove's least width (.020) the floor keeps GROOVE_FLOOR_FLAT_MIN (.010) flat between the corners, and at the largest groove Ø (.097) on the smallest shank (.1245) the wall GROOVE_WALL_DEPTH_MIN (.0138) stays over the corner's .005"
     basis: worst_case
