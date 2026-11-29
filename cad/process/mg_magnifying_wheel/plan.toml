@@ -36,6 +36,11 @@ id = "form-tool-r024"
 name = "R.024 grooving form tool"
 ref = "form-tool-r024"  # drawing cross-check 2026-11-19: R.024 rim wire groove
 
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Sharp-nose turning tool"
+ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): spigot root R.004 MAX, where MHA-MG-10 seats on the boss face
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

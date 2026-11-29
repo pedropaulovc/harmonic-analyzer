@@ -57,10 +57,12 @@ BACK_WALL_THICKNESS = BLOCK_DEPTH - WINDOW_Z_MAX
 # Owner ruling 2026-11-26 (#3739, Option A): delete the plunge-milled corner
 # relief and cut the rebate's roof-to-back corner directly with the square
 # 1/8 in carbide end mill (88815A18) to R.003 MAX (matching MHA-DT-35's
-# square-end-mill corner convention). The stick's .315 +-.005 width in the
-# .330 +.010/0 rebate leaves at least .010 total side clearance (.005 per side
-# centred; .0075 per side in the nominal assembly) plus the stick's ruled-edge
-# break, so an R.003 MAX corner clears the stick without a separate relief slot.
+# square-end-mill corner convention). Side clearance does not keep the stick
+# off that corner: the thumbscrew seats its ruled face on the roof and it may
+# lie against the back wall. The stick's chamfered ruled-face edges clear the
+# corner instead (owner audit 2026-11-29, inside-corner seats): the fit is
+# checked where both parts meet, ms_measuring_stick_assembly_spec, so neither
+# stop part's closure takes the stick's contract.
 REBATE_CORNER_R_MAX = 0.0762  # .003 MAX
 REBATE_CORNER_R_BAND = (0.0, -REBATE_CORNER_R_MAX)  # (upper, lower) mm
 REBATE_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX

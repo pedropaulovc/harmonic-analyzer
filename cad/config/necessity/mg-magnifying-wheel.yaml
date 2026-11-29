@@ -14,3 +14,8 @@ necessity:
     kind: trace
     reason: "bore play and roundness reach the pen trace magnified"
     source: "mg_wheel_group.HUB_RUNNING; fit audit 2026-11-23 MHA-MG-05.running_bore"
+  - id: N-02
+    feature: "section A-A, spigot root R.004 MAX at the boss face"
+    kind: gap
+    reason: "a larger corner radius lifts the MHA-MG-10 drum"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); mg_magnifying_wheel_geom.SPIGOT_ROOT_R_MAX"

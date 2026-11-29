@@ -10,7 +10,15 @@
 # wrap, the parted end out; nothing seats it axially, so the length is set
 # from the micrometer, not a stop (the MHA-MG-11 spacer's regrip): mike the
 # length, touch the AR on the parted end, preset the DRO to the miked length
-# less the .344 nominal, face to Z0. Bench: deburr.
+# less the .344 nominal, face to Z0. Bench: chamfer both bore mouths by hand
+# with the deburring set's RD16.5 RotoDrive 90° countersink, deburr.
+#
+# Owner audit 2026-11-29 (inside-corner seats): both bore mouths are
+# chamfered .005 MIN × 45° so the drum, bonded hard against MHA-MG-05's boss,
+# clears that spigot's R.004 MAX root and seats flat; the title block's .010
+# chamfer caps them. The countersink (Noga SP1007's RD16.5, 1-16.5 mm, 90°:
+# MHA-PD-19's K-mouth precedent) spans the .500-.504 bore and its .510-.524
+# rim; it needs no chucking, so both mouths are cut on the bench.
 #
 # Owner ruling 2026-11-24, fit audit question 17 (approved as recommended):
 # the bore is a 1/2 drill at the DRILLED HOLES row (the owned 115-piece
@@ -103,6 +111,11 @@ ref = "cutoff-blade-p1"
 id = "file"
 name = "Smooth file"
 ref = "jig-files"
+
+[[tools]]
+id = "hand-countersink"
+name = "RD16.5 RotoDrive 90° countersink, deburring set (Noga SP1007)"
+ref = "deburring-set"
 
 [[setups]]
 machine_kind = "lathe"
@@ -222,20 +235,36 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: deburr"
+title = "Bench: chamfer the bore mouths, deburr"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished drum: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside and the drilled bore through." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished drum: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside and the drilled bore through, both mouths chamfered." }
 vise_hold = "other"
 beam = "other"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "hand-countersink"
+drilling = "none"
+sizing = "other"
+instruction = "Chamfer both bore mouths by hand, {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45° (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN: it clears MHA-MG-05's spigot root; the title block's chamfer {{cad.chamfer_bore_leg_max_in:.3dot}} max caps it): the drum on a face on the bench, the RD16.5 RotoDrive countersink (deburring set) square in the bore, a few light turns clockwise with even pressure; blow out and check. Repeat in light turns until in band, then turn the drum over and chamfer the other mouth the same way."
+feed = "hand"
+inspection = "Each mouth {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the calipers' inside jaws read the bore just inside the mouth, then the mouth's rim at the face; the rim reads twice the leg over the bore."
+gauge_checks = "other"
+
+[[setups.operations]]
+steps = [
+  { kind = "stop", text = "A rim under twice the least leg over the bore: more light turns, then check again. Over twice the greatest: stop and tell the owner." },
+]
+feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the outside edges and both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the faces' flats or the bore's wall."
+instruction = "Deburr: break the outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and take any burr off the two bore-mouth chamfers without deepening them, touching neither the faces' flats nor the bore's wall."
 feed = "hand"
 
 [[setups.operations]]

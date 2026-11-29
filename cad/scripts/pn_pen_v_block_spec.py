@@ -318,13 +318,20 @@ if not (
     and V_MOUTH_Z1 < RELIEF_Z1 - RELIEF_CORNER_R_MAX
 ):
     raise AssertionError("a relief corner arc reaches the V's mouth")
-# The rod's shoulder fillet (R MAX) is a quarter round on the pivot; with the
-# pivot against the bore wall its arc stands at most R * (2 - sqrt 2) proud of
-# a 45 deg chamfer's leg at the bore edge, so the chamfer's MIN leg must reach
-# that with 0.1 to spare; the chamfered mouth must stay inside the square's
-# seat flats.
-if PIVOT_BORE_TOP_CHAMFER < rod.SHOULDER_FILLET_R * (2.0 - math.sqrt(2.0)) + 0.1:
-    raise AssertionError("pivot-bore chamfer does not clear the rod shoulder fillet")
+# The rod's shoulder fillet (R MAX) is a quarter round on the pivot, its
+# tangent point on the square's seat face R out from the pivot; the set screw
+# clamps the pivot against the bore wall, so on that side nothing holds the
+# fillet off the bore edge (contact gap 0).  The square seats flat only when
+# the chamfer's least leg reaches the tangent point: c_min + gap >= R_max,
+# by at least the .001 in the shop reads a size to (tolerance-policy.md
+# "Checks in spec modules and tests"; owner audit 2026-11-29, inside-corner
+# seats; the R * (2 - sqrt 2) form tested only the fillet's 45 deg point).
+# The chamfered mouth must stay inside the square's seat flats.
+PIVOT_SEAT_CONTACT_GAP = 0.0
+SEAT_MARGIN_MIN = 0.0254  # .001 in
+PIVOT_CHAMFER_LEG_MIN = PIVOT_BORE_TOP_CHAMFER + PIVOT_CHAMFER_BAND[1]
+if PIVOT_CHAMFER_LEG_MIN + PIVOT_SEAT_CONTACT_GAP - rod.SHOULDER_FILLET_R < SEAT_MARGIN_MIN - 1e-9:
+    raise AssertionError("pivot-bore chamfer does not clear the rod shoulder fillet by .001 in")
 if (
     PIVOT_BORE_DIA + PIVOT_BORE_BAND[0]
 ) / 2.0 + PIVOT_BORE_TOP_CHAMFER + PIVOT_CHAMFER_BAND[0] >= (

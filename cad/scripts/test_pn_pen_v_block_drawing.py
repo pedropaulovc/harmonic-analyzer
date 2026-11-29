@@ -194,8 +194,13 @@ def test_pivot_chamfer_clears_the_rod_fillet_as_a_min_limit() -> None:
     import _config
     import pn_pen_rod_spec as rod
 
-    fillet_reach = rod.SHOULDER_FILLET_R * (2.0 - math.sqrt(2.0))
-    assert spec.PIVOT_BORE_TOP_CHAMFER - fillet_reach >= 0.1
+    # The least leg reaches the fillet's tangent point on the seat face
+    # (contact gap 0: the set screw clamps the pivot to the bore wall) by at
+    # least the .001 in the shop reads (owner audit 2026-11-29).
+    least_leg = spec.PIVOT_BORE_TOP_CHAMFER + spec.PIVOT_CHAMFER_BAND[1]
+    assert least_leg == spec.PIVOT_CHAMFER_LEG_MIN
+    assert spec.PIVOT_SEAT_CONTACT_GAP == 0.0
+    assert least_leg + spec.PIVOT_SEAT_CONTACT_GAP - rod.SHOULDER_FILLET_R >= 0.001 * 25.4 - 1e-9
     mouth_r = (spec.PIVOT_BORE_DIA + spec.PIVOT_BORE_BAND[0]) / 2.0
     largest = spec.PIVOT_BORE_TOP_CHAMFER + spec.PIVOT_CHAMFER_BAND[0]
     assert mouth_r + largest < (rod.ROD_SECTION + rod.SECTION_BAND[1]) / 2.0

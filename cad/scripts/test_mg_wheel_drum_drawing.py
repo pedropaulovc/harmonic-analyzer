@@ -23,16 +23,16 @@ def test_required_drawing_paths() -> None:
     assert DRAWINGS_BY_NAME["mg_wheel_drum"].script == Path(drawing.__file__).resolve()
 
 
-def test_dimension_transfer_uses_shared_helper() -> None:
-    from _drawing_dimensions import move_model_dimension
-
-    assert drawing.move_model_dimension is move_model_dimension
+def test_every_turned_size_prints_on_the_section() -> None:
+    # drawing-guidelines.md rule 11: the diameters on the side view, here
+    # section A-A, from the half-section sketch it cuts.
+    assert spec.DRAWING_DIMENSIONS["DrumProfile"] == {"DrumOd", "DrumBore", "DrumLen"}
+    assert not hasattr(drawing, "FRONT_KEEP")
 
 
 def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert set(drawing.FRONT_KEEP) | set(drawing.RIGHT_KEEP) == marked
-    assert not set(drawing.FRONT_KEEP) & set(drawing.RIGHT_KEEP)
+    assert set(drawing.SECTION_KEEP) == marked
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
     assert {
         (feature, name)
@@ -82,11 +82,33 @@ def test_drum_bonds_on_the_wheel_spigot_never_proud() -> None:
     assert spec.DRUM_LEN < wheel_geom.SPIGOT_LEN
     assert wheel_geom.DRUM_RECESS == pytest.approx((0.0, 0.020 * 25.4))
     assert (
-        part.V_DRUM
+        part.V_RING
         == math.pi
         * ((spec.DRUM_OD / 2.0) ** 2 - (spec.DRUM_BORE / 2.0) ** 2)
         * spec.DRUM_LEN
     )
+
+
+def test_bore_mouths_clear_the_spigot_root() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): both mouths .005 MIN x 45,
+    # the title block's .010 chamfer above; the least leg covers the wheel
+    # spigot's R.004 MAX root with the drum hard on the boss (gap 0).
+    assert spec.DRUM_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * 25.4, 0.010 * 25.4))
+    assert spec.DRUM_BORE_CHAMFER == spec.DRUM_BORE_CHAMFER_LIMITS[0]
+    assert wheel_geom.SPIGOT_ROOT_R_MAX == pytest.approx(0.004 * 25.4)
+    assert (
+        spec.DRUM_BORE_CHAMFER_LIMITS[0] + wheel_geom.DRUM_SEAT_CONTACT_GAP
+        - wheel_geom.SPIGOT_ROOT_R_MAX
+        == pytest.approx(wheel_geom.DRUM_SEAT_MARGIN)
+    )
+    # The margin is the .001 in the shop reads a size to, no less.
+    assert wheel_geom.DRUM_SEAT_MARGIN >= 0.001 * 25.4 - 1e-9
+    assert wheel_geom.DRUM_SEAT_LAND_MIN >= 0.001 * 25.4
+    assert spec.DRAWING_DIMENSIONS["BoreChamfer"] == {"BoreChamferSize"}
+    assert "BoreChamferSize" in drawing.SECTION_KEEP
+    assert drawing.DIMENSION_CALLOUTS["BoreChamferSize"].startswith("X 45° BOTH ENDS")
+    c, r_b = spec.DRUM_BORE_CHAMFER, spec.DRUM_BORE / 2.0
+    assert part.V_CHAMFERS == pytest.approx(2.0 * math.pi * c**2 / 2.0 * (r_b + c / 3.0) * 2.0)
 
 
 def test_registry_row() -> None:

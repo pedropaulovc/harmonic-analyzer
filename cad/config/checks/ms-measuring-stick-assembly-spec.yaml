@@ -1,0 +1,9 @@
+# What fails past each numeric check ms_measuring_stick_assembly_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "the stick's ruled-edge chamfer does not clear the rebate's roof corner"
+    kind: gap
+    reason: "the roof corner lifts the ruled face off the roof"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); c_min + gap >= R_max: ms_stick_spec.RULED_EDGE_CHAMFER_LIMITS (.005 MIN) against ms_stop_spec.REBATE_CORNER_R_MAX (R.003 MAX), gap 0 with the thumbscrew seating the ruled face on the roof and the stick against the back wall; margin .002, at least the .001 in the shop reads (tolerance-policy.md)"
+    basis: worst_case

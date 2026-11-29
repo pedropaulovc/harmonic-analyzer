@@ -60,7 +60,7 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_precision import apply_drawing_precision
+from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_prefix import set_dimension_prefix
 from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _part_pmi import author_part_pmi
@@ -87,6 +87,7 @@ from mg_magnifying_wheel_geom import (
     RIM_FILLET_R,
     SPIGOT_DIA,
     SPIGOT_LEN,
+    SPIGOT_ROOT_R_MAX,
     SPOKE_AXIAL,
     SPOKE_COUNT,
     SPOKE_OVERLAP,
@@ -125,6 +126,8 @@ from mg_magnifying_wheel_spec import (
     SPOKE_REFERENCE,
     SPOKE_FACE_OFFSET,
     SPOKE_STUB_R,
+    SPIGOT_ROOT_SUFFIX,
+    SPIGOT_ROOT_TOL_TYPE,
     SURFACE_FINISHES,
     TIE2_CLOCK_SPOKE,
     TIE2_FROM_SPOKE_DEG,
@@ -168,6 +171,18 @@ _GROOVE_CENTRE_R = GROOVE_BOTTOM_DIA / 2.0 + GROOVE_R  # 49.708
 # The groove walls run past the rim OD so the cut opens cleanly.
 _GROOVE_TOP_R = _RIM_R + 0.5
 _BOSS_LEN = HUB_LEN - SPIGOT_LEN  # 10.6, back face to the step
+# The spigot's root radius on the boss face (R.004 MAX, modelled at the
+# limit): it fills the square outside a quarter disk beside the spigot,
+# section r^2(1 - pi/4), its first moment about the spigot line
+# r^3(5/6 - pi/4) (Pappus, build_pd_transgear_knob_bush's shoulder root).
+V_SPIGOT_ROOT = (
+    2.0
+    * math.pi
+    * (
+        _SPIGOT_R * SPIGOT_ROOT_R_MAX**2 * (1.0 - math.pi / 4.0)
+        + SPIGOT_ROOT_R_MAX**3 * (5.0 / 6.0 - math.pi / 4.0)
+    )
+)
 
 
 def _spoke_area(r_in: float, r_out: float, steps: int = 20000) -> float:
@@ -204,7 +219,9 @@ def _tie2_volume(steps: int = 400) -> float:
 V_RIM = math.pi * (_RIM_R**2 - _RIM_IN_R**2) * RIM_AXIAL
 V_SPOKE_FREE = SPOKE_AXIAL * _spoke_area(0.0, _RIM_IN_R)  # before the hub exists
 V_SPOKE_WEB = SPOKE_AXIAL * _spoke_area(_HUB_R, _RIM_IN_R)  # outside the hub
-V_HUB = math.pi * (_HUB_R**2 * _BOSS_LEN + _SPIGOT_R**2 * SPIGOT_LEN)
+V_HUB = (
+    math.pi * (_HUB_R**2 * _BOSS_LEN + _SPIGOT_R**2 * SPIGOT_LEN) + V_SPIGOT_ROOT
+)
 V_BORE = math.pi * _BORE_R**2 * HUB_LEN
 V_HUB_FILLETS = 2 * SPOKE_COUNT * SPOKE_AXIAL * fillet_area(_HUB_R, HUB_FILLET_R, True)
 V_RIM_FILLETS = (
@@ -281,6 +298,23 @@ def _tie2_profile() -> list[tuple[float, float]]:
     if math.hypot(*q_in) > _RIM_IN_R - 0.5:
         raise AssertionError("TIE 2's inner end must stay inside the rim bore")
     return [p_in, p_out, q_out, q_in]
+
+
+@_telemetry.traced("part.magnifying_wheel.spigot_root_max")
+def _spigot_root_max_limit(adapter) -> None:
+    """SpigotRootR as the single limit "R.004 MAX": no native tolerance,
+    " MAX" its suffix (build_pd_transgear_knob_bush._shoulder_root_max_limit),
+    since swTolMAX prints a lowercase "max."."""
+    display, dimension = _named_dimension(adapter, "HubProfile", "SpigotRootR")
+    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
+    tolerance.Type = SPIGOT_ROOT_TOL_TYPE
+    display = _early_bound(display, "IDisplayDimension")
+    display.SetText(2, SPIGOT_ROOT_SUFFIX)  # swDimensionTextSuffix
+    if (
+        int(tolerance.Type) != SPIGOT_ROOT_TOL_TYPE
+        or str(display.GetText(2) or "") != SPIGOT_ROOT_SUFFIX
+    ):
+        raise RuntimeError("SpigotRootR: the MAX single limit did not persist")
 
 
 def _relate(adapter, rows) -> None:
@@ -770,6 +804,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HubFrontZ", f"{-HUB_FRONT_Z}mm")
     set_global(adapter, "SpigotDia", f"{SPIGOT_DIA}mm")
     set_global(adapter, "SpigotLength", f"{SPIGOT_LEN}mm")
+    set_global(adapter, "SpigotRootR", f"{SPIGOT_ROOT_R_MAX}mm")
     set_global(adapter, "BoreDia", f"{BORE_DIA}mm")
     set_global(adapter, "SpokeAxial", f"{SPOKE_AXIAL}mm")
     set_global(adapter, "SpokeOverlap", f"{SPOKE_OVERLAP}mm")
@@ -903,27 +938,52 @@ def build(adapter) -> dict[str, str]:
     )
 
     # Hub: ONE stepped half-profile in A-A's plane (_profile_mapper: axial
-    # a = -z, radius on +X): the Ø30 boss from its back face to the step, then
-    # the Ø.499 spigot to its front face, revolved about the axis line.
+    # a = -z, radius on +X): the Ø30 boss from its back face to the step, the
+    # spigot's root radius (R.004 MAX, a tangent arc so it prints in A-A with
+    # the hub's sizes), then the Ø.499 spigot to its front face, revolved
+    # about the axis line.
     hub_sd = SketchDims()
     back_x, step_x, front_x = -HUB_BACK_Z, -HUB_STEP_Z, -HUB_FRONT_Z
+    root_r = SPIGOT_ROOT_R_MAX
     check("create_sketch hub", adapter.create_sketch("Top"))
-    hub_point, _ = _profile_mapper(adapter, label="hub sketch")
+    hub_point, mirrored = _profile_mapper(adapter, label="hub sketch")
+    root_centre = hub_point(step_x + root_r, _SPIGOT_R + root_r)
+    root_on_step = hub_point(step_x, _SPIGOT_R + root_r)
+    root_on_spigot = hub_point(step_x + root_r, _SPIGOT_R)
     set_sketch_direct_db(adapter, True)
     hub_axis = check(
         "hub axis centerline",
         adapter.add_centerline(*hub_point(back_x, 0.0), *hub_point(front_x, 0.0)),
     )
-    back, boss, step, spigot, front, axis_line = add_line_chain(
+    back, boss, step = add_line_chain(
         adapter,
         [
             hub_point(back_x, 0.0),
             hub_point(back_x, _HUB_R),
             hub_point(step_x, _HUB_R),
-            hub_point(step_x, _SPIGOT_R),
+            root_on_step,
+        ],
+        close=False,
+    )
+    # add_arc is CCW: in the (a, r) frame the quarter from the step face (180
+    # deg about the centre) to the spigot (270 deg) faces the corner; a
+    # mirrored sketch frame draws it from its far end (the groove's arcs).
+    root_ends = (
+        (root_on_spigot, root_on_step) if mirrored else (root_on_step, root_on_spigot)
+    )
+    root_arc = check(
+        "spigot root arc",
+        adapter.add_arc(*root_centre, *root_ends[0], *root_ends[1]),
+    )
+    spigot, front, axis_line = add_line_chain(
+        adapter,
+        [
+            root_on_spigot,
             hub_point(front_x, _SPIGOT_R),
             hub_point(front_x, 0.0),
+            hub_point(back_x, 0.0),
         ],
+        close=False,
     )
     set_sketch_direct_db(adapter, False)
     for line, direction in (
@@ -975,6 +1035,19 @@ def build(adapter) -> dict[str, str]:
         "SpigotDia",
     )
     hub_sd.record("SpigotDia", '"SpigotDia"')
+    check(
+        "spigot root radius",
+        adapter.add_sketch_dimension(root_arc, None, "radial", root_r),
+    )
+    hub_sd.record("SpigotRootR", '"SpigotRootR"')
+    for first, second, label in (
+        (step, root_arc, "boss face"),
+        (root_arc, spigot, "spigot"),
+    ):
+        check(
+            f"spigot root tangent to the {label}",
+            adapter.add_sketch_constraint(first, second, "tangent"),
+        )
     ensure_fully_defined(adapter, "hub sketch")
     check("exit_sketch hub", adapter.exit_sketch())
     name_last_feature(adapter, "HubProfile")
@@ -1360,6 +1433,7 @@ def build(adapter) -> dict[str, str]:
     # The tie holes are drilled: the title block's DRILLED HOLES row governs
     # their size, and TIE 1's radius rides the title block's .XX.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    _spigot_root_max_limit(adapter)
     # A diametric linear dimension prints no Ø of its own: the native symbol
     # token supplies it (build_dt_pinion_arbor's journal references).
     for name in REFERENCE_DIAMETERS:

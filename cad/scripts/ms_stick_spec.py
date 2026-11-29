@@ -47,7 +47,7 @@ from pathlib import Path
 import _config
 from _package_units import drawing_unit
 from _inch_wall_limits import WALL_TARGET_MM
-from _printed_tolerance import printed_band_mm
+from _printed_tolerance import edge_break_chamfer_mm, printed_band_mm
 from ms_stick_geom import (
     DIVISION_COUNT as DIVISION_COUNT,
     DIVISION_SPACING,
@@ -89,6 +89,14 @@ MINOR_TICK_LENGTH = 1.778  # .07
 HALF_TICK_LENGTH = 4.064  # .16
 TICK_DEPTH = 0.508  # .020 MIN
 TICK_OVERHANG = 1.0
+# Owner audit 2026-11-29 (inside-corner seats): the thumbscrew seats the
+# ruled face on the MHA-MS-02 rebate's roof and the stick may lie against
+# the back wall, whose corner with the roof is ms_stop_spec's R.003 MAX. Both
+# long edges of the ruled face are chamfered .005 MIN x 45 deg (the stick
+# goes in either way round), so that corner never lifts the face off the
+# roof; the title block's .010 chamfer caps them. Cut before the ticks.
+RULED_EDGE_CHAMFER = 0.127  # .005 MIN
+RULED_EDGE_CHAMFER_LIMITS = (RULED_EDGE_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
 _REFERENCES = Path(__file__).resolve().parents[1] / "references"
 # One DXF per stroke layer (gen_ms_stick_numerals_dxf colours overlapping
 # strokes apart; a drafted cut needs disjoint profiles). Literal names keep
@@ -123,13 +131,29 @@ def tick_v_volume_mm3(length_mm: float) -> float:
     return w * length_mm * d - (w + 2.0 * length_mm) * s * d**2 / 2.0 + 2.0 * s**2 * d**3 / 3.0
 
 
+def tick_chamfer_overlap_mm3(chamfer_mm: float) -> float:
+    """Volume (mm^3) of one V tick the ruled-edge chamfer has already removed
+    where the tick runs off that edge: over the chamfer's run u (0 to c), the
+    V's drafted width w - 2zs integrated from the face to depth u."""
+    w, s, c = TICK_WIDTH, _V_HALF_SLOPE, chamfer_mm
+    return w * c**2 / 2.0 - s * c**3 / 3.0
+
+
+# Every graduation runs off the ruled edge: the full ticks and every minor
+# tick (the half-division tick takes one minor tick's place there).
+RULED_EDGE_TICK_COUNT = DIVISION_COUNT + (DIVISION_COUNT - 1) * (MINOR_PER_DIVISION - 1)
+TICK_CHAMFER_OVERLAP_MM3 = tick_chamfer_overlap_mm3(RULED_EDGE_CHAMFER)
+
+
 # Every tick cut: eleven full ticks, the minor ticks of ten divisions and the
-# half-division tick, which covers the minor tick it overcuts.
+# half-division tick, which covers the minor tick it overcuts; the ruled-edge
+# chamfer, cut first, has already taken each tick's corner at that edge.
 TICK_VOLUME_MM3 = (
     DIVISION_COUNT * tick_v_volume_mm3(TICK_LENGTH)
     + (DIVISION_COUNT - 1) * (MINOR_PER_DIVISION - 1) * tick_v_volume_mm3(MINOR_TICK_LENGTH)
     - tick_v_volume_mm3(MINOR_TICK_LENGTH)
     + tick_v_volume_mm3(HALF_TICK_LENGTH)
+    - RULED_EDGE_TICK_COUNT * TICK_CHAMFER_OVERLAP_MM3
 )
 # Each stroke's ends are the V bit's footprint, a half-round inscribed in this
 # many facets (gen_ms_stick_numerals_dxf), so joints reach the full depth.
@@ -186,6 +210,7 @@ MIN_LIMIT_DEVIATIONS_MM = {
     "Tick0Width": (0.0, TICK_WIDTH),
     "TickDepth": (0.0, TICK_DEPTH),
     "NumeralDepth": (0.0, NUMERAL_DEPTH),
+    "RuledEdgeChamferSize": (0.0, RULED_EDGE_CHAMFER),
 }
 
 # Construction chords use the actual finished edge and actual groove/glyph
@@ -212,6 +237,7 @@ DRAWING_DIMENSIONS = {
     "Tick0Profile": {"Tick0Width"},
     "Tick0Cut": {"TickDepth"},
     "Numerals": {"NumeralDepth"},
+    "RuledEdgeChamfer": {"RuledEdgeChamferSize"},
     **{feature: {row[0]} for feature, row in REFERENCE_DIMENSIONS.items()},
 }
 # Decimal-inch places, authored on the part: the overall length, tick
@@ -246,6 +272,7 @@ DRAWING_VALUES_BY_NAME = {
     "Tick0Width": TICK_WIDTH,
     "TickDepth": TICK_DEPTH,
     "NumeralDepth": NUMERAL_DEPTH,
+    "RuledEdgeChamferSize": RULED_EDGE_CHAMFER,
     **{
         row[0]: abs(row[2][0] - row[1][0]) + abs(row[2][1] - row[1][1])
         for row in REFERENCE_DIMENSIONS.values()

@@ -104,12 +104,14 @@ from ms_stick_spec import (
     ENGRAVING_V_INCLUDED_ANGLE_DEG,
     NUMERAL_VOLUME_MM3,
     REFERENCE_DIMENSIONS,
+    RULED_EDGE_CHAMFER,
     SCALE_END_MARGIN,
     SCALE_START_X,
     TICK_WIDTH,
     TICK_LENGTH,
     TICK_DEPTH,
     TICK_OVERHANG,
+    TICK_CHAMFER_OVERLAP_MM3,
     TICK_VOLUME_MM3,
     tick_v_volume_mm3,
     UNIT,
@@ -573,7 +575,8 @@ def _cut_tick(
             raise ValueError(f"{label}: the seed tick needs the bar's volume before it")
         cut_args = _first_v_cut(
             adapter, sketch, seed_pre, depth_mm=TICK_DEPTH,
-            expected=tick_v_volume_mm3(length), allowance=TICK_SEED_ALLOWANCE_MM3,
+            expected=tick_v_volume_mm3(length) - TICK_CHAMFER_OVERLAP_MM3,
+            allowance=TICK_SEED_ALLOWANCE_MM3,
         )
     else:
         try:
@@ -695,6 +698,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BodyLength", f"{BODY_LENGTH}mm")
     set_global(adapter, "BodyWidth", f"{BODY_WIDTH}mm")
     set_global(adapter, "BodyThickness", f"{BODY_THICKNESS}mm")
+    set_global(adapter, "RuledEdgeChamferSize", f"{RULED_EDGE_CHAMFER}mm")
     set_global(adapter, "DivisionSpacing", f"{DIVISION_SPACING}mm")
     set_global(adapter, "ScaleEndMargin", f"{SCALE_END_MARGIN}mm")
     set_global(adapter, "TickWidth", f"{TICK_WIDTH}mm")
@@ -763,6 +767,29 @@ def build(adapter) -> dict[str, str]:
     # neutral.
     name_dimensions(adapter, "Body", ["BodyThickness"])
     drive_jobs.append(("BodyThickness@Body", '"BodyThickness"'))
+
+    # Both long edges of the ruled face (z = 0) in one native 45 deg chamfer,
+    # before any tick breaks them up: they seat the stick flat on the stop
+    # rebate's roof past its R.003 MAX corner (ms_stick_spec).
+    # One pick on each edge mid-length.
+    chamfer_pre = _volume_mm3(adapter)
+    check(
+        "chamfer the ruled face's long edges",
+        adapter.add_chamfer(
+            RULED_EDGE_CHAMFER,
+            [[BODY_LENGTH / 2.0, 0.0, 0.0], [BODY_LENGTH / 2.0, BODY_WIDTH, 0.0]],
+        ),
+    )
+    name_last_feature(adapter, "RuledEdgeChamfer")
+    chamfer_dim = name_dimensions(adapter, "RuledEdgeChamfer", ["RuledEdgeChamferSize"])
+    drive_jobs.append((chamfer_dim[0], '"RuledEdgeChamferSize"'))
+    chamfer_removed = chamfer_pre - _volume_mm3(adapter)
+    chamfer_expected = RULED_EDGE_CHAMFER**2 * BODY_LENGTH  # two c^2/2 prisms
+    if not math.isfinite(chamfer_removed) or abs(chamfer_removed - chamfer_expected) > 0.05 * chamfer_expected:
+        raise RuntimeError(
+            f"ruled-edge chamfer removed {chamfer_removed:.4f} mm^3, expected "
+            f"{chamfer_expected:.4f} -- check both long edges of the z = 0 face took it"
+        )
 
     # Tick 0 (seed) + linear pattern for ticks 1..10. The seed cut is RENAMED
     # ("Tick0Cut"), so the pattern must seed off the NEW name -- a captured

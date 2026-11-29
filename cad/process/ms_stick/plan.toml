@@ -633,8 +633,10 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The four edges round the BACK with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), its base on the BACK: neither its base nor its bearing touches the RULED FACE. The edges round the RULED FACE and the ends' corners with the scraper and a smooth file, never on the RULED FACE itself; along the RULED EDGE one light stroke only: the ticks' open ends stay crisp. No burr may stand in a groove: pick it out with a brass or wood point."
+instruction = "Chamfer the RULED FACE's two long edges {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45° full length (drawing section G-G: they clear the MHA-MS-02 rebate's roof corner), then break the other edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The air chamfer tool (its included inserts, depth 0.2 mm, .008, tried on a scrap edge first and read there as below): the RULED FACE's two long edges first, its base flat on the RULED FACE and its bearing on the edge, one steady pass end to end along each (Setup 6's polish takes off any mark the base leaves); then the four edges round the BACK, its base on the BACK. The ends' corners with the scraper and a smooth file, never on the RULED FACE itself. No burr may stand in a groove: pick it out with a brass or wood point."
 feed = "hand"
+inspection = "Ruled-face chamfers {{cad.ruled_edge_chamfers_leg_min_in:.3dot}}–{{cad.ruled_edge_chamfers_leg_max_in:.3dot}} × 45°: lay the calipers' jaws flat on the RULED FACE and close them across it onto the two chamfers; the flat reads the width miked in this setup less twice the leg. Under: another pass with the depth set .002 deeper. Over: stop and tell the owner."
+gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
