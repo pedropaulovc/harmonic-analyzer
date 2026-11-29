@@ -17,6 +17,8 @@ from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 from pd_transgear_pin_spec import (
     ARM_NUMBER,
     BOND_CLEARANCE_PRINTED,
+    GROOVE_CORNER_R_MAX,
+    GROOVE_CORNER_R_PLACES,
     RETAINING_COMPOUND,
     RING_NUMBER,
     RUNNING_CLEARANCE,
@@ -44,7 +46,9 @@ from pd_transgear_pin_spec import (
 # reamer and the shank model to the most the arm traveler's .127 set pin
 # accepts (pd_transgear_pin_spec.BOND_CLEARANCE_PRINTED), inside the
 # compound's gap.  The ring groove's Ø and width
-# name their ring once, in note 2 (rule 4).  Kept here, not in the widely
+# name their ring once, in note 2 (rule 4), with the floor corners' one
+# limit, the ring maker's largest bottom radius (pd_transgear_pin_spec
+# .GROOVE_CORNER_R_MAX).  Kept here, not in the widely
 # imported spec, so the wording re-keys only this part.
 SHANK_FIT_NOTE = 1
 RING_GROOVE_NOTE = 2
@@ -60,8 +64,9 @@ DRAWING_NOTES = "\n".join((
     f"    {SHANK_ACCEPTANCE}; SHIM {SHIM_NUMBER} SLIDES ON.",
     f"    BONDED IN {ARM_NUMBER}, {RETAINING_COMPOUND}, CLEARANCE {BOND_CLEARANCE_TEXT}:",
     f"    {BOND_ACCEPTANCE}.",
-    f"{RING_GROOVE_NOTE}. RING GROOVE Ø AND WIDTH: FOR RING {RING_NUMBER}",
-    f"    (McMASTER {RING.SKU}).",
+    f"{RING_GROOVE_NOTE}. RING GROOVE Ø, WIDTH AND CORNERS "
+    f"R{inch_text(GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_PLACES)} MAX: FOR RING",
+    f"    {RING_NUMBER} (McMASTER {RING.SKU}).",
     "1/4 IN BAR STOCK OK.",
 ))
 

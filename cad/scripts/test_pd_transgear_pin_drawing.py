@@ -436,3 +436,19 @@ def _calls(path: str) -> dict[str, ast.Call]:
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
+
+
+def test_groove_corners_print_a_maximum_the_ring_seats_past() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): the MHA-PD-VN-61 ring
+    # seats on the groove's floor and wall, so both floor corners print
+    # R.005 MAX in note 2 (the grooving tool's ground corners), leaving a
+    # flat floor at the narrowest groove.
+    assert spec.GROOVE_CORNER_R_MAX == pytest.approx(0.005 * 25.4)
+    assert spec.GROOVE_FLOOR_FLAT_MIN > 0.0
+    assert "CORNERS R.005 MAX" in callouts.DRAWING_NOTES
+    r, c = spec.GROOVE_DIA / 2.0, spec.GROOVE_CORNER_R_MAX
+    spandrel = c * c * (1.0 - math.pi / 4.0)
+    centroid = c * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+    assert part.V_GROOVE_FILLETS == pytest.approx(
+        2.0 * 2.0 * math.pi * (r + centroid) * spandrel
+    )

@@ -1,0 +1,10 @@
+# MHA-PD-23's checks (tolerance-policy.md, "Checks in spec modules and
+# tests"; cad/scripts/check_register.py). Entered for the ring groove's
+# floor corners (owner audit 2026-11-29, inside-corner seats).
+checks:
+  - id: C-01
+    check: "MHA-PD-23's groove corners leave no flat floor or wall"
+    kind: bought_seat
+    reason: "the ring finds no flat floor or wall"
+    source: "Rotor Clip E-12 groove data (https://www.rotorclip.com/product/e-12/, read 2026-11-29): bottom radii .005 MAX for sizes SE9 thru 25, at the catalogue groove's least width (.020) and depth (.015, pd_vn_transgear_retaining_ring_spec); the module computes the flat floor GROOVE_FLOOR_FLAT_MIN (.010)"
+    basis: worst_case

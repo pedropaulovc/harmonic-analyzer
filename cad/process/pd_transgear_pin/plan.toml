@@ -410,7 +410,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "Grooving tool, its width miked: with its tip clear of the journal, spindle stopped, bring its chuck-side edge onto the seat face until it just traps a cigarette paper (.001); set DRO Z there to its width + .001. The DRO then reads its tailstock-side edge: move that edge to Z+{{cad.groove_station_in:.3dot}}, the load wall. Zero the cross-slide on the journal and plunge (the miked Ø − .096)/2 on the radius."
+instruction = "Grooving tool, its width miked: with its tip clear of the journal, spindle stopped, bring its chuck-side edge onto the seat face until it just traps a cigarette paper (.001); set DRO Z there to its width + .001. The DRO then reads its tailstock-side edge: move that edge to Z+{{cad.groove_station_in:.3dot}}, the load wall. Zero the cross-slide on the journal and plunge (the miked Ø − .096)/2 on the radius. The tool's ground corners, no rounder than R.005, leave the root's two corners: the sheet's note 2, R.005 MAX."
 diagram = { file = "diagrams/bar-groove.svg", alt = "To scale: the .020 grooving tool, its tailstock-side edge on the load wall {{cad.groove_station_in:.3dot}} from the seat, plunged to Ø.096; the dead centre in the stub." }
 settings = "lathe-groove-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

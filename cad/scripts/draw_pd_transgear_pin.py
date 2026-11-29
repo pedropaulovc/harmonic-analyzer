@@ -75,6 +75,8 @@ from pd_transgear_pin_spec import (
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     FRONT_LAND,
+    GROOVE_CORNER_R_MAX,
+    GROOVE_CORNER_R_PLACES,
     GROOVE_DIA,
     GROOVE_DIA_BAND,
     GROOVE_REAR_STATION,
@@ -445,6 +447,23 @@ requirement(
         "between": (["shoulder", "outer"], ("SEAT_FILLET_R",)),
     },
     precision={"radius_max": _P["SeatRadius"]},
+)
+# The ring groove's two floor corners: the ring maker's largest bottom
+# radius, R.005 MAX, printed in note 2 with the groove's Ø and width.
+requirement(
+    "groove_corners",
+    kind="fillet",
+    faces=(TorusFace(GROOVE_DIA / 2.0 + GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_MAX),),
+    requirements=("radius_max",),
+    fields={
+        "radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _NOTES)),
+        "radius_nominal": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX",)),
+        "axis": ([0.0, 0.0, 1.0], ("GROOVE_CORNER_R_MAX",)),
+        "at": ([0.0, 0.0, 0.0], ("GROOVE_CORNER_R_MAX",)),
+        "between": (["groove"], ("GROOVE_CORNER_R_MAX",)),
+        "bought_seat": (RING_NUMBER, ("RING_NUMBER", _NOTES)),
+    },
+    precision={"radius_max": GROOVE_CORNER_R_PLACES},
 )
 
 
