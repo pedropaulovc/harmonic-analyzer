@@ -125,9 +125,9 @@ def test_the_assembly_holes_are_left_to_md_pd_00(ctx) -> None:
         "14A",
         "14D",
         "8-32",
-        "14L",
-        "14N",
-        "14P",
+        "14R",
+        "14T",
+        "14U",
         "MHA-PD-23",
         "11A",
     ):

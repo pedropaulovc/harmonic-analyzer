@@ -19,7 +19,7 @@ necessity:
     reason: "sets the reducer mesh's centre distance"
     source: "pd_rack_pinion_spec.CENTRE_DISTANCE_SET_BAND_IN, CENTRE_DISTANCE_TRIAL_BAND_IN; owner ruling 2026-11-08, #2144 item 5.3; owner ruling 2026-11-24, fit audit part 2 C1 (the trial may move the plate within +.002/-.001)"
   - id: N-05
-    feature: "setting table row 10 (12N, 14W, 29J), disc shake (THE NEEDLE MOVES), .008 MAX at the tooth in mesh"
+    feature: "setting table row 10 (12P, 15B, 29J), disc shake (THE NEEDLE MOVES), .008 MAX at the tooth in mesh"
     kind: mesh
     reason: "sets the reducer mesh's backlash"
     source: "draw_pd_paper_drive_assembly.REDUCER_SHAKE_MAX_MM; owner ruling 2026-11-24, fit audit part 2 C2 (the .0005 floor retired)"
@@ -54,7 +54,7 @@ necessity:
     reason: "keeps the lock's hole walls inside their judged band"
     source: "draw_pd_paper_drive_assembly.GUIDE_LOCK_MARK_BAND_MM: the holes' printed .XXX location band less the transfer's own .001 (GUIDE_LOCK_TRANSFER_MM); pd_guide_lock_spec.HOLE_LIGAMENTS_FINISHED judges the hole walls at that printed band (HOLE_PLACEMENT_BAND) and asserts them over WALL_FLOOR_MM (rule 17)"
   - id: N-12
-    feature: "step 15B and setting table row 12, MHA-PD-VN-56 tips FLUSH TO .008 proud of the arm front"
+    feature: "step 15G and setting table row 12, MHA-PD-VN-56 tips FLUSH TO .008 proud of the arm front"
     kind: gap
     reason: "a prouder tip closes the latched hanger's sweep clearance"
     source: "transgear_hanger_joints.PLATE_SCREW_CUT_PROUD_MAX; build_pd_paper_drive_assembly lock sweep, plate-screw tip"
@@ -74,7 +74,7 @@ necessity:
     reason: "journal play opens the reducer mesh's centre distance"
     source: "pd_transgear_knob_bush_geometry.BORE_DIA; the journal is turned to the reamed bore (rule 4 form 2)"
   - id: N-17
-    feature: "step 12T and setting table row 11, table moved toward S from DETAIL K's setting (sheet 7) .0006 ALONG AND .0006 ACROSS, DRO"
+    feature: "step 12U and setting table row 11, table moved toward S from DETAIL K's setting (sheet 7) .0006 ALONG AND .0006 ACROSS, DRO"
     kind: mesh
     reason: "a larger move binds the reducer mesh"
     source: "pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM (_trial_move): whole counts of the installed DRO (.0002 in inch mode, DRO_COUNT_MM), the pair nearest the ruled .001 along S-K whose setting, TRUE's .00078 error charged (TRUE_RADIAL_ERROR_MM), keeps N inside DETAIL K's -.001 and passes the no-bind gate (binds(): the two running fits pressed shut leave backlash; it fails below N -.00079) and every reducer mesh gate at the lowest N (TRIAL_LOWEST_MESH.require(): contact ratio 1.32 over its 1.2 floor, root clearance, interference). .0006 and .0006 are three counts each, .00085 along S-K, N no lower than -.00069. A plain .0005 is not a count the DRO shows (2.5 counts). Owner ruling 2026-11-24, fit audit part 2 C1: \"Yes, the trial may move the plate within those limits.\""
