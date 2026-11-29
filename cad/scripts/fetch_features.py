@@ -326,7 +326,9 @@ def main(argv: list[str] | None = None) -> int:
                     release=tag,
                 )
             if stale:
-                _telemetry.error("fetch-features: nothing written")
+                _telemetry.error(
+                    f"fetch-features: nothing written; STALE: {', '.join(stale)}"
+                )
                 return 2
             for stem in stems:
                 source = staging / "features" / stem
@@ -355,16 +357,26 @@ def check(stems: list[str], out: Path, *, rebind_current: bool = False) -> int:
     ``--rebind`` also rebinds each current one's ``features.toml`` from this
     checkout's declarations (after a ``requirement(...)`` edit), keeping its
     geometry inputs: in a scratch copy, the bundle's manifest replaced only
-    once the copy binds and validates. A stale one is left as it is."""
-    stale = 0
+    once the copy binds and validates. A stale one is left as it is. A
+    missing bundle is named MISSING; the last line names every part that is
+    not current."""
+    stale: list[str] = []
+    missing: list[str] = []
     for stem in stems:
+        if not export_features.bundle_paths(stem, out)[0].is_file():
+            missing.append(stem)
+            _telemetry.warn(
+                f"fetch-features: MISSING {stem}: no bundle under {out / 'features' / stem}",
+                stem=stem,
+            )
+            continue
         try:
             check_binding(stem, out)
             findings = _features_provenance.features_current(stem, out)
         except FetchError as exc:
             findings = [str(exc)]
         if findings:
-            stale += 1
+            stale.append(stem)
             _telemetry.warn(
                 f"fetch-features: STALE {stem} ({out / 'features' / stem})\n"
                 + "\n".join(f"  {finding}" for finding in findings),
@@ -376,14 +388,27 @@ def check(stems: list[str], out: Path, *, rebind_current: bool = False) -> int:
             try:
                 _rebind_staged(stem, out)
             except (FetchError, FeaturesBoundError) as exc:
-                stale += 1
+                stale.append(stem)
                 _telemetry.warn(f"fetch-features: {stem}: {exc}", stem=stem)
                 continue
             how = ", features.toml rebound from this checkout"
         _telemetry.info(
             f"fetch-features: {stem}: current for this checkout{how}", stem=stem
         )
-    return 2 if stale else 0
+    if not (stale or missing):
+        return 0
+    # One closing line naming every part that is not usable, so the verdict
+    # is the last thing printed whatever came before it.
+    verdict = "; ".join(
+        f"{label}: {', '.join(names)}"
+        for label, names in (("MISSING", missing), ("STALE", stale))
+        if names
+    )
+    _telemetry.error(
+        f"fetch-features: {len(stale) + len(missing)} of {len(stems)} bundles "
+        f"not current for this checkout; {verdict}"
+    )
+    return 2
 
 
 def _rebind_staged(stem: str, out: Path) -> None:

@@ -1162,9 +1162,45 @@ def _configure(*, console: bool) -> None:
         stream.setLevel(console_level)
         pylog.addHandler(stream)
         _log_utc_anchor(pylog, stream)
+    _route_otel_diagnostics(want_console and console_level <= logging.DEBUG)
     _use_utc_in_loguru()
     for warning in pending_otlp_warnings:
         pylog.warning("%s", warning)
+
+
+class _OtelDiagnosticFormatter(logging.Formatter):
+    """One line per OTel SDK diagnostic, its exception folded into the line."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        message = record.getMessage()
+        exc = record.exc_info[1] if record.exc_info else None
+        if exc is not None:
+            message = f"{message} ({type(exc).__name__}: {exc})"
+        return f"  ..  telemetry ({record.name}): {message}"
+
+
+def _route_otel_diagnostics(show: bool) -> None:
+    """Keep the OTel SDK's own diagnostics out of the tool's output.
+
+    The SDK and its exporters log through the ``opentelemetry`` logger
+    hierarchy, which has no handler of its own, so Python's last-resort handler
+    printed them to stderr with a full traceback. An OTLP export that timed out
+    against a slow collector therefore printed ~60 lines of ``ReadTimeout``
+    from the batch worker, at exit, AFTER the tool's verdict: a reader of the
+    output tail saw a crash, not the verdict (a STALE ``fetch_features``
+    bundle taken for a fresh one). Export is best-effort and never changes a
+    verdict, so these records are dropped, or shown as one line each, without
+    traceback, at debug verbosity. They never reach ``pylog``: that would
+    re-export them and poke the watchdog heartbeat."""
+    otel = logging.getLogger("opentelemetry")
+    otel.handlers.clear()
+    otel.propagate = False
+    if show:
+        handler: logging.Handler = logging.StreamHandler(stream=_LiveStderr())
+        handler.setFormatter(_OtelDiagnosticFormatter())
+    else:
+        handler = logging.NullHandler()
+    otel.addHandler(handler)
 
 
 _anchor_printed = False

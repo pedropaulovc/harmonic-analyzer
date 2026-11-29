@@ -822,6 +822,60 @@ def test_otlp_export_timeout_fallback_and_global_precedence(monkeypatch):
     assert _telemetry._otlp_export_timeout("traces") == 30.0
 
 
+@pytest.fixture
+def mute_collector():
+    """A local OTLP endpoint that accepts connections and never answers, so every
+    export ends in a read timeout (a collector too slow for the export deadline)."""
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(16)
+        yield f"http://127.0.0.1:{listener.getsockname()[1]}"
+
+
+@pytest.mark.parametrize("verbosity", ("warning", "debug"))
+def test_a_failed_otlp_export_never_follows_the_verdict(
+    tmp_path, mute_collector, verbosity
+):
+    """An export that times out at exit used to print the SDK's ``ReadTimeout``
+    traceback through Python's last-resort handler AFTER the tool's last line, so
+    the output's tail read as a crash and the verdict above it went unseen. The
+    process's exit code and output are the tool's alone: nothing at production
+    verbosity, one traceback-free line per failure at debug."""
+    child = (
+        "import _telemetry as t, sys\n"
+        "t.configure()\n"
+        "with t.span('work'):\n"
+        "    t.warn('VERDICT: STALE')\n"
+        "sys.exit(2)\n"
+    )
+    env = {name: value for name, value in os.environ.items() if name not in _OTLP_ENV_NAMES}
+    env |= {
+        "OTEL_EXPORTER_OTLP_ENDPOINT": mute_collector,
+        "OTEL_EXPORTER_OTLP_TIMEOUT": "200",
+        "HARMONIC_TELEMETRY_DIR": str(tmp_path),
+        "HARMONIC_VERBOSITY": verbosity,
+    }
+    out = subprocess.run(
+        [sys.executable, "-c", child],
+        env=env,
+        cwd=str(Path(__file__).resolve().parent),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert out.returncode == 2, out.stderr
+    assert "Traceback" not in out.stderr
+    lines = out.stderr.splitlines()
+    verdict = next(i for i, line in enumerate(lines) if "VERDICT: STALE" in line)
+    if verbosity == "warning":
+        assert lines[verdict + 1 :] == []
+    else:
+        exports = [line for line in lines if "telemetry (opentelemetry" in line]
+        assert exports, "debug verbosity shows the failed exports, one line each"
+        assert any("Timeout" in line for line in exports)
+
+
 @pytest.mark.parametrize("invalid_timeout", ("-1", "0", "1.5", "invalid"))
 def test_invalid_otlp_export_timeout_warns_and_falls_back(
     monkeypatch, capsys, invalid_timeout

@@ -1854,7 +1854,12 @@ scripts that `from _check import log, check` are instrumented unchanged.
   global `OTEL_EXPORTER_OTLP_TIMEOUT`. Empty values fall through; malformed,
   non-positive, or oversized values warn and fall through. If neither setting
   supplies a positive 32-bit millisecond value, each OTel Python export call gets
-  a one-second deadline. Shutdown can make one call per queued batch.
+  a one-second deadline. Shutdown can make one call per queued batch. An export
+  that fails (a collector too slow for that deadline, or gone) never touches a
+  tool's output or exit code: the SDK's own `opentelemetry` diagnostics are
+  dropped, or shown one traceback-free `telemetry (...)` line each at
+  `HARMONIC_VERBOSITY=debug`, never Python's last-resort traceback after the
+  tool's verdict.
 - **Where it goes.** Console (stderr) by default; full span/log JSON is also
   captured (best-effort, never fatal) under `cad/out/reports/telemetry/`
   (`traces.jsonl` / `logs.jsonl`, gitignored), or under `HARMONIC_TELEMETRY_DIR`

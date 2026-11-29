@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import io
+import os
+import socket
+import subprocess
+import sys
 import tomllib
 import zipfile
 from pathlib import Path
@@ -199,6 +203,7 @@ def test_a_geometry_change_is_reported_stale_and_not_written(
     err = capsys.readouterr().err
     assert f"STALE {UNDECLARED}" in err
     assert f"geometry input changed since v99: cad/scripts/build_{UNDECLARED}.py" in err
+    assert f"nothing written; STALE: {UNDECLARED}" in err.splitlines()[-1]
     assert not (out / "features").exists()
     # No override: the old flag is gone.
     with pytest.raises(SystemExit):
@@ -236,7 +241,59 @@ def test_check_reports_a_copied_bundle_against_this_checkout(
     assert fetch_features.main(["--check", UNDECLARED, "--out", str(published)]) == 2
     assert "records no geometry_inputs" in capsys.readouterr().err
     assert fetch_features.main(["--check", DECLARED, "--out", str(out)]) == 2
-    assert "unreadable bundle" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert f"MISSING {DECLARED}: no bundle under" in err
+    # The last line is the verdict for every part named, current ones aside.
+    assert (
+        fetch_features.main(["--check", DECLARED, UNDECLARED, "--out", str(published)])
+        == 2
+    )
+    last = capsys.readouterr().err.splitlines()[-1]
+    assert (
+        f"2 of 2 bundles not current for this checkout; MISSING: {DECLARED}; "
+        f"STALE: {UNDECLARED}"
+    ) in last
+
+
+def test_check_verdict_is_the_last_line_and_exit_code_despite_a_dead_collector(
+    tmp_path: Path,
+) -> None:
+    """A collector that accepts and never answers times out every OTLP export
+    at exit; that once printed a ``ReadTimeout`` traceback after the verdict,
+    so ``| tail`` showed a crash and hid a missing bundle. The verdict and
+    exit code are fetch_features' alone."""
+    with socket.socket() as collector:
+        collector.bind(("127.0.0.1", 0))
+        collector.listen(16)
+        env = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("OTEL_EXPORTER_OTLP_")
+        }
+        env |= {
+            "OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{collector.getsockname()[1]}",
+            "OTEL_EXPORTER_OTLP_TIMEOUT": "200",
+            "HARMONIC_TELEMETRY_DIR": str(tmp_path / "telemetry"),
+            "HARMONIC_VERBOSITY": "warning",
+        }
+        done = subprocess.run(
+            [
+                sys.executable,
+                str(Path(fetch_features.__file__)),
+                "--check",
+                DECLARED,
+                "--out",
+                str(tmp_path / "out"),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+    assert done.returncode == 2, done.stderr
+    assert "Traceback" not in done.stderr
+    assert f"MISSING: {DECLARED}" in done.stderr.splitlines()[-1]
 
 
 def test_trust_step_stamps_a_bundle_restored_from_a_farm_run(
