@@ -49,9 +49,10 @@ What it does, in order:
      CAM manifest posted by its ``cam:<stem>`` task; a missing one fails the cut.
      (Build logs ship as a SEPARATE logs asset, not in this zip.)
   4. diff: render the changed-parts highlight (this staged bundle vs the previous
-     release, fetched from GitHub) into ``stage/diff`` so it ships in the zip.
-     Separately compare all drawing PDF pages with the previous published compact
-     release and write ``harmonic-analyzer-<version>-drawing-diff.zip`` beside the
+     published compact release, fetched from GitHub; a draft, prerelease or
+     orphan tag is never a baseline) into ``stage/diff`` so it ships in the zip.
+     Separately compare all drawing PDF pages with that same release and write
+     ``harmonic-analyzer-<version>-drawing-diff.zip`` beside the
      CAD bundle, including a browsable index and machine-readable summary even
      when no drawing changes remain after BUILD/REV stamp normalization.
   5. Before publication, regenerate every README-generated picture from the
@@ -336,17 +337,6 @@ def advance_configured_revision(version: str) -> str:
         return prepared.commit()
     finally:
         prepared.discard()
-
-
-def previous_tag(version: str) -> str | None:
-    """Highest existing compact tag strictly below ``version`` (or None)."""
-    m = _VERSION_RE.match(version)
-    assert m is not None, f"previous_tag: version must match vNN, got {version!r}"
-    cur = int(m[1])
-    prior = [t for t in _existing_tags() if t < cur]
-    if not prior:
-        return None
-    return f"v{prior[-1]}"
 
 
 def _repo_slug() -> str:
@@ -910,19 +900,20 @@ def stage_nc_programs(stage: Path) -> list[str]:
     return staged
 
 
-def drawing_diff(stage: Path, version: str) -> dict[str, Any]:
+def drawing_diff(
+    stage: Path, version: str, baseline: dict[str, Any] | None
+) -> dict[str, Any]:
     """Create the required separate drawing asset before any tag or publication.
 
-    Its baseline is published GitHub releases, independently of the local-tag
-    history used by the existing 3D renderer. Nothing is written under ``stage``:
-    the CAD bundle and its provenance/integrity inventory stay unchanged.
+    ``baseline`` is the previous published GitHub release, the same one the 3D
+    renderer diffs against. Nothing is written under ``stage``: the CAD bundle
+    and its provenance/integrity inventory stay unchanged.
     """
     from _drawing_diff import create_drawing_diff
 
     if not stage.is_dir():
         raise FileNotFoundError(f"release stage does not exist: {stage}")
 
-    baseline = previous_published_release(version, _repo_slug(), _gh)
     previous = baseline["tag_name"] if baseline is not None else None
     asset = RELEASE_DIR / f"{PROJECT_SLUG}-{version}-drawing-diff.zip"
     log(f"drawing diff baseline: {previous or '(none -- first published release)'}")
@@ -1212,7 +1203,7 @@ def stage_readout_procedure(stage: Path, tag: str) -> list[str]:
 
 
 def bundle(
-    version: str, prev_tag: str | None = None
+    version: str, baseline: dict[str, Any] | None = None
 ) -> tuple[Path, dict[str, Any]]:
     """Assemble the single release zip: prepared native tree + cached neutral set.
 
@@ -1275,9 +1266,9 @@ def bundle(
         raise RuntimeError(f"certified release scene missing: {staged_scene}")
     facts["scene_json"] = SCENE_JSON.name
 
-    # 4. Changed-parts diff render vs the previous release (into stage/diff, so
-    #    it ships inside the bundle). Optional: skipped for the first release or
-    #    a previous release that predates the neutral bundle.
+    # 4. Changed-parts diff render vs the previous published release (into
+    #    stage/diff, so it ships inside the bundle). Skipped for the first release.
+    prev_tag = baseline["tag_name"] if baseline is not None else None
     facts["diff"] = render_diff(stage, prev_tag) if prev_tag else None
 
     # 4b. Comparison gallery: ship the gallery the `gallery` task produced (offline
@@ -1294,7 +1285,7 @@ def bundle(
 
     # The independently downloadable drawing comparison is deliberately outside
     # the CAD stage, so it cannot change the existing bundle/provenance contract.
-    facts["drawing_diff"] = drawing_diff(stage, version)
+    facts["drawing_diff"] = drawing_diff(stage, version, baseline)
 
     # 5. Provenance manifest LAST -- it hashes everything staged above, so it must
     #    run after the diff is written and before the zip is sealed. (Build logs
@@ -1682,12 +1673,16 @@ def main() -> int:
             _telemetry.info(f"cutting release {version}")
             preflight(version, opts.allow_dirty)
 
-            prev = previous_tag(version)
-            log(f"previous release for diff: {prev or '(none -- first bundle)'}")
+            # Both diffs compare with the previous PUBLISHED release: a draft's
+            # assets are not downloadable anonymously, so a local tag whose
+            # release is still a draft must not become the baseline.
+            baseline = previous_published_release(version, _repo_slug(), _gh)
+            prev = baseline["tag_name"] if baseline is not None else None
+            log(f"previous published release for diffs: {prev or '(none -- first bundle)'}")
 
             started = time.perf_counter()
             try:
-                zip_path, facts = bundle(version, prev)
+                zip_path, facts = bundle(version, baseline)
             except Exception as exc:
                 # Mark the span ERROR before the early return, else the caught
                 # failure would exit the span cleanly and trace as success.

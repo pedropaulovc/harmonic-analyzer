@@ -226,17 +226,6 @@ def test_invalid_explicit_versions_are_rejected(version: str) -> None:
         cut_release.resolve_version(version)
 
 
-def test_previous_tag_uses_compact_release_history(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _tags(monkeypatch, "v0.20.0", "v9", "v21", "v25")
-
-    assert cut_release.previous_tag("v22") == "v21"
-    assert cut_release.previous_tag("v9") is None
-
-
-
-
 @pytest.fixture
 def readout_report(
     monkeypatch: pytest.MonkeyPatch,
@@ -1013,6 +1002,7 @@ def prepared_readme_release(
     monkeypatch.setattr(cut_release._config, "release_revision", lambda: "v22")
     monkeypatch.setattr(trim_renders, "DOCS_IMAGES", images)
     monkeypatch.setattr(cut_release, "bundle", lambda *_args: (zip_path, facts))
+    monkeypatch.setattr(cut_release, "previous_published_release", lambda *_args: None)
     monkeypatch.setattr(cut_release, "_git", lambda *_args, **_kwargs: "")
     return release_root, images, revision
 
@@ -1073,6 +1063,35 @@ def test_release_installs_images_and_revision_only_after_successful_publication(
             assert (images / name).read_bytes() == b"previous release image"
     assert not tuple(release_root.parent.glob(".v22-readme-images-*"))
     assert not tuple(revision.parent.glob(".release.yaml.*.tmp"))
+
+
+def test_release_diffs_against_previous_published_release_not_local_tag(
+    prepared_readme_release: tuple[Path, Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A local tag whose release is still a draft (v52 before v53) has no
+    anonymously downloadable bundle, so both diffs take the published baseline."""
+    baseline = {"tag_name": "v20", "draft": False}
+    lookups: list[tuple[object, ...]] = []
+    bundled: list[tuple[object, ...]] = []
+    bundle = cut_release.bundle
+
+    def published(*args: object) -> dict[str, object]:
+        lookups.append(args)
+        return baseline
+
+    def capture(*args: object) -> object:
+        bundled.append(args)
+        return bundle(*args)
+
+    monkeypatch.setattr(cut_release, "previous_published_release", published)
+    monkeypatch.setattr(cut_release, "bundle", capture)
+    monkeypatch.setattr(sys, "argv", ["cut_release.py", "v22", "--no-publish"])
+
+    assert cut_release.main() == 0
+
+    assert lookups == [("v22", "pedropaulovc/harmonic-analyzer", cut_release._gh)]
+    assert bundled == [("v22", baseline)]
 
 
 def test_missing_readme_artifact_fails_before_tag_or_publish(
@@ -1163,32 +1182,27 @@ def test_postpublish_partial_revision_install_names_all_recovery_paths(
     assert revision.read_bytes() == b"next_revision: v22\n"
 
 
-def test_drawing_baseline_failure_blocks_bundle_before_publication(
-    feature_release: Path, monkeypatch: pytest.MonkeyPatch,
+def test_baseline_lookup_failure_blocks_bundle_before_publication(
+    prepared_readme_release: tuple[Path, Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    failure = RuntimeError("drawing baseline lookup refused by fixture")
-    calls = []
+    """A failed release-API read is never an empty (first-release) baseline."""
+    _release_root, _images, revision = prepared_readme_release
+    failure = RuntimeError("baseline lookup refused by fixture")
 
-    def unavailable(*args: str) -> str:
-        assert args == (
-            "api", "repos/example/offline-fixture/releases?per_page=100&page=1",
-        )
-        calls.append(args)
-        stage = feature_release / "release" / "harmonic-analyzer-v38"
-        assert (stage / "step" / "ch-rocker-arm.STEP").is_file()
-        assert (stage / "features" / "ch_rocker_arm" / "features.toml").is_file()
+    def unavailable(*_args: object) -> None:
         raise failure
 
-    monkeypatch.setattr(cut_release, "_gh", unavailable)
+    monkeypatch.setattr(cut_release, "previous_published_release", unavailable)
+    monkeypatch.setattr(cut_release, "bundle", _refuse_release_host_action)
+    monkeypatch.setattr(cut_release, "_gh", _refuse_release_host_action)
+    monkeypatch.setattr(sys, "argv", ["cut_release.py", "v22"])
+
     with pytest.raises(RuntimeError) as caught:
-        cut_release.bundle("v38")
+        cut_release.main()
+
     assert caught.value is failure
-    assert len(calls) == 1
-    stage = feature_release / "release" / "harmonic-analyzer-v38"
-    assert not (stage / "PROVENANCE.json").exists()
-    assert not (stage / "SHA256SUMS.txt").exists()
-    assert not stage.with_name("harmonic-analyzer-v38-drawing-diff.zip").exists()
-    assert not (feature_release / "release" / "harmonic-analyzer-v38.zip").exists()
+    assert revision.read_text(encoding="utf-8") == "next_revision: v22\n"
 
 
 def test_missing_drawing_asset_blocks_tag_and_publish(
@@ -1207,14 +1221,18 @@ def test_missing_drawing_asset_blocks_tag_and_publish(
 def test_dry_run_reports_drawing_zip(
     prepared_readme_release: tuple[Path, Path, Path],
     capsys: pytest.CaptureFixture[str],
-    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     root, _images, _revision = prepared_readme_release
     zip_path, facts = cut_release.bundle("v22")
+    # Record the progress lines directly: whether a DEBUG record reaches caplog
+    # depends on handlers an earlier test's _telemetry.configure() installed.
+    said: list[str] = []
+    monkeypatch.setattr(cut_release, "log", said.append)
     cut_release.report_no_publish("v22", zip_path, facts)
     output = capsys.readouterr().out
     asset = root.with_name("harmonic-analyzer-v22-drawing-diff.zip")
-    assert f"asset: {asset}" in caplog.text
+    assert f"    asset: {asset}" in said
     assert "/releases/download/v22/harmonic-analyzer-v22-drawing-diff.zip" in output
 
 
