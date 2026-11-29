@@ -4027,6 +4027,7 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
                 (REPO_ROOT / "tests" / "_child_guard" / "harmonic_solidworks_guard.py")
                 .resolve()
             ),
+            str((REPO_ROOT / "tests" / "_child_guard" / "harmonic_cloud_guard.py").resolve()),
             *recipe_test_deps,
             *_CONFIG_YAMLS,
             *sorted(
