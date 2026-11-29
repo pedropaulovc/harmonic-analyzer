@@ -87,7 +87,7 @@ dev = [
 
 [tool.pytest.ini_options]
 # The first nine entries are pytest's defaults, which a custom list replaces;
-# `.*` also skips .git, .venv and the nested checkouts under .claude/worktrees.
+# `.*` also skips .git, .venv and nested dot-prefixed worktrees.
 testpaths = ["cad/scripts", "cad/comparisons/tools", "tests", "tools/machinist-review-evals"]
 norecursedirs = [
     "*.egg",

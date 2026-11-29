@@ -21,8 +21,9 @@ This repository preserves the full record of building the project with AI agents
   reasoning attached.
 - Hundreds of PRs with automated review comments, so the failures stay on the
   public record instead of getting softened in memory.
-- `memory/`, which is 130+ files of hard-won findings, most of them a bug that
-  cost real time.
+- The Hindsight memory bank `omp-harmonic-analyzer` (`pedropaulovc/hindsight`),
+  which replaced the retired in-repo findings archive (130+ files of hard-won
+  findings in git history, most of them a bug that cost real time).
 - `AGENTS.md` sections that read as postmortems: mechanisms built, used, then
   deleted, with the reason recorded.
 
@@ -33,12 +34,14 @@ commits, logs, and review threads to back up claims with primary sources.
 
 The value here depends on credibility, so:
 
-- Every claim gets a citation: a commit, a PR, a `memory/` file, a telemetry
+- Every claim gets a citation: a commit, a PR, a Hindsight memory entry (or
+  historical finding in git history), a telemetry
   number. If it can't be cited, it doesn't go in.
 - Failures get at least as much space as successes; successes are common and
   easy to claim.
-- No token counts, hours or costs unless they were measured. `memory/usage.jsonl`
-  and `cad/out/reports/telemetry/` have real numbers, so use those.
+- No token counts, hours or costs unless they were measured.
+  `cad/out/reports/telemetry/` and pre-migration usage logs in git history
+  have real numbers, so use those.
 - No "AI wrote 90% of this" style claims. Say what it actually did, at what
   granularity, under what supervision.
 

@@ -29,7 +29,7 @@ general guidance here; read it before working in that area.
 | [`kickstarter/`](kickstarter/README.md) | campaign planning | no | [`kickstarter/AGENTS.md`](kickstarter/AGENTS.md) |
 | [`web/`](web/README.md) | interactive simulator (Vite + three.js, driven by the exported GLB) | no | [`web/AGENTS.md`](web/AGENTS.md) |
 | [`ai-story/`](ai-story/README.md) | the write-up of building this with AI agents | no | [`ai-story/AGENTS.md`](ai-story/AGENTS.md) |
-| `research/`, `cad/docs/`, `memory/` | notes, design policies, findings | no | — |
+| `research/`, `cad/docs/` | notes, design policies, findings (agent memory lives in Hindsight bank `omp-harmonic-analyzer` via `pedropaulovc/hindsight`) | no | — |
 
 The portfolio has seven first-class workstreams: CAD, book, machining learning,
 physical manufacture, Kickstarter, website and AI story. Learning and
@@ -821,7 +821,7 @@ so the DAG reads true and a COM failure
 no longer skips *unrelated* downstream COM tasks. (History: this replaced the
 old `task_dep` **spine** (`_COM_TAIL`/`_spine_dep`/`_assert_spine_complete`, a
 topological linearization of every COM task), which distorted the DAG and
-coupled ordering to serialization. See `memory/com-seat-lock.md`.) The one
+coupled ordering to serialization.) The one
 COM-to-COM `task_dep` left is the `verify:soundness` aggregator over its own
 `verify_soundness:<stem>` leaves: it drives no SolidWorks itself, and that edge is
 what puts the leaves inside the graph the farm packages.
@@ -1560,8 +1560,7 @@ runs on `dt-drive-train` (crank + channel meshes) and `pd-paper-drive` (15T:150T
 feed mesh), the only assemblies carrying rotational gear mates (~6.5 s each).
 (History: `subsystems` used to re-open all 8 and repeat the whole battery, about
 95% duplicate COM work, then was trimmed to only `channel`-independence, and is
-now folded into soundness entirely; see `memory/release-perf-incremental.md` and
-`memory/checks-perf-value-audit.md`.)
+now folded into soundness entirely.)
 
 ## Default-free DOF (operational kinematics)
 
@@ -1626,8 +1625,7 @@ model.
 `PARK_*` mates, a `locked` build mode in `build_lock.yaml`, and a release
 0-DOF closure proof, `assert_park_closure`). Killed 2026-07-09: placement
 already made the build deterministic, the closure re-proved what insertion
-fixed, and the replay path was a recurring bug source. See
-`memory/default-free-dof-park-drivers.md`.)
+fixed, and the replay path was a recurring bug source.)
 
 There is **no scalar DOF API** in SolidWorks COM. `soundness` proves the free
 set from both directions with one status walk (`assert_free_dof_necessity`):
@@ -1966,7 +1964,7 @@ directly (`uv run cad/comparisons/tools/render_offline.py`, then `gallery.py`).
   resolved-geometry fingerprint (`cut_release._png_key`), so a geometry-unchanged
   release re-renders nothing. (STEP/STL are still SaveAs3-exported per document;
   `cad/out` is the manifest-driven render cache instead of the full per-document
-  neutral set, so it cannot be copied wholesale.) See `memory/release-perf-incremental.md`.
+  neutral set, so it cannot be copied wholesale.)
 - **`diff:<stem>` per-part doit fan-out (not a fit).** `render_diff` renders the
   *whole* assembly in 4 views instead of per-part images; the expensive, parallelizable
   work is the Hausdorff loop, which is now parallelized inside the script (above)

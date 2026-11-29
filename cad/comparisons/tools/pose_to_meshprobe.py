@@ -24,7 +24,7 @@ Under that rotation the orbit angles fall out exactly:
     target_mm(world) = (tx, -tz, ty)   from the model-space framing centre
     distance_mm      = blender_worker's fitted cam_dist (reproduced below)
 
-Units: SolidWorks exports the GLB in METRES (glTF spec; see memory/sw-gltf-export).
+Units: SolidWorks exports the GLB in METRES (glTF spec).
 meshprobe auto-detects that (open receipt: units=meter, unit_scale=1.0) and reports
 AND accepts every distance in millimetres, so the default --unit-scale of 1.0 is
 correct and --target/--distance line up 1:1 with the model mm here. Confirmed against

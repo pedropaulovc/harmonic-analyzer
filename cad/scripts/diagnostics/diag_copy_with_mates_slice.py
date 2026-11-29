@@ -7,7 +7,7 @@ internal mates re-bound between copies, external mates repeated). Tests
 whether channels 2..19 can each be copied in one call instead of authoring
 ~12 mates per channel one ``CreateMate`` + ``EditRebuild3`` at a time.
 
-Contracts under test (see memory/v018-perf-review.md):
+Contracts under test:
   C1  Arrays are sized to the distinct mates of the slice (4 comps / 12 mates).
       Slot order for a multi-component slice does not follow plain tree order
       (measured 2026-07-09: 5 of 6 dims followed tree order, while foot-X used

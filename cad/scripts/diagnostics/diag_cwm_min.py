@@ -82,8 +82,7 @@ Manual UI reproduction (SW 2024-2026 menu paths):
 Late-bound probe note: this script uses ``dynamic.Dispatch`` rather than a
 makepy wrapper, so ``[out]`` parameters return in ``VT_BYREF`` VARIANTs. The
 build path uses ``_com._early_bound``, where outs come back in the return tuple.
-Mixing the two conventions silently returns empty data. See
-memory/sw-assembly-mate-diagnostics-api.md.
+Mixing the two conventions silently returns empty data.
 """
 
 from __future__ import annotations

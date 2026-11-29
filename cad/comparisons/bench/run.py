@@ -174,7 +174,7 @@ def sandbox_id(cell, model: str) -> str:
 
     Cells running concurrently cannot share a directory or stimulus filename.
     Keying T3 on the delta pair (not dclass, since three `az` and two `ty` pairs
-    share a dclass, #257; see memory/bench-opus-run-setup.md) and including the
+    share a dclass, #257) and including the
     model (`opus-5` vs `opus-5-tools`) avoids collisions; hashing keeps the cwd
     opaque. `check_sandbox_ids` enforces uniqueness at run start.
     """

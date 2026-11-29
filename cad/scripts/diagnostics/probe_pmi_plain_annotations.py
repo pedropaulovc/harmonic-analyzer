@@ -1,6 +1,6 @@
 r"""Plain (non-DimXpert) model gtols/datum tag: the COM-controllable quadrant?
 
-DimXpert PMI placement is UI-drag-only (see memory/dimxpert-pmi-placement).
+DimXpert PMI placement is UI-drag-only.
 This probe tests whether ORDINARY model annotations — IModelDoc2::InsertGtol
 and ::InsertDatumTag2, attached to the same spec faces, filled with the same
 frame XML — are fully COM-controllable end to end:

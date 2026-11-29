@@ -32,8 +32,7 @@ to change geometry.
    inches (issue #290); only metric-only purchased lines keep millimetre
    sheets. The build scripts still hold their constants in millimetres, so
    quote the inch value the drawing prints. The original machine is a mix (the
-   fastener policy is US customary, see
-   `memory/fastener-policy-us-customary.md`, and drill/tap sizes are imperial).
+   fastener policy is US customary, and drill/tap sizes are imperial).
    Give inches first with the metric equivalent in parentheses where a reader
    will buy a metric tool: `Ø.375 in (9.525 mm)`.
 6. **Write specific safety warnings.** Where an operation can grab, throw or

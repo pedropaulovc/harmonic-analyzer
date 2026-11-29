@@ -7,7 +7,7 @@ moves the auto point to station 0, transforms remaining stations via
 metadata via ``AccessSelections`` / ``ModifyDefinition`` (pre-create thread
 settings do not persist).
 
-All wizard taps are ANSI inch (UNC/UNF, ``memory/fastener-policy-us-customary.md``).
+All wizard taps are ANSI inch (UNC/UNF).
 Callers receive actual cut dimensions in :class:`WizardHoleResult` and pin
 expectations via ``expect_dia_mm``.
 """

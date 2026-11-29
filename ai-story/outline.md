@@ -24,12 +24,12 @@ The most expensive failure mode in this project was confident, well-written,
 reviewed code built on an assumption nobody checked: the code was correct given
 the premise, and the premise was wrong.
 
-Material: the "load-bearing claims need a repro" rule
-(`memory/load-bearing-claims-need-repro.md`,
-`memory/no-untested-failure-assumptions.md`,
-`memory/negative-result-positive-control.md`) and the incidents that produced
-them, plus the rule in `AGENTS.md` that code review verifies written code and
-never unstated architectural premises (*"It was reviewed" ≠ "the premise was
+Material: the "load-bearing claims need a repro" rule (recorded in the Hindsight
+bank `omp-harmonic-analyzer` and pre-migration git history:
+`load-bearing-claims-need-repro`, `no-untested-failure-assumptions`,
+`negative-result-positive-control`) and the incidents that produced them, plus
+the rule in `AGENTS.md` that code review verifies written code and never
+unstated architectural premises (*"It was reviewed" ≠ "the premise was
 checked"*).
 
 ### 2. Feedback loops are the whole game
@@ -52,12 +52,12 @@ Material:
 - The park drivers: two-sided deferred mates, a `locked` build mode, and a
   release-time 0-DOF closure proof, removed because placement already made the
   build deterministic and the replay path was a recurring bug source
-  (`memory/default-free-dof-park-drivers.md`).
+  (historical note `default-free-dof-park-drivers` in `omp-harmonic-analyzer` / git history).
 - The COM `task_dep` spine: a topological linearization of every COM task,
   replaced by a file lock, because the fake edges made the dependency graph lie
-  (`memory/com-seat-lock.md`).
+  (historical note `com-seat-lock` in `omp-harmonic-analyzer` / git history).
 - The `subsystems` verify suite: ~95 % duplicate COM work, folded away
-  (`memory/checks-perf-value-audit.md`).
+  (historical note `checks-perf-value-audit` in `omp-harmonic-analyzer` / git history).
 
 Each design survived review and turned out to be wrong at a level code review
 does not reach.
@@ -69,9 +69,10 @@ returns instead of exceptions, and thin training coverage. Making an agent
 productive against it required offline docs as a bundled skill, a learnings
 log, and a rule that a clean build proves nothing until you run it.
 
-Material: the `developing-solidworks` skill, and the SolidWorks entries in
-`memory/` (`sw-zombie-doc-lock`, `mate-flip-determinism`,
-`solidworks-center-rectangle-determinism`, `hole-wizard-com-recipe`, …).
+Material: the `developing-solidworks` skill, and the SolidWorks entries in the
+Hindsight bank `omp-harmonic-analyzer` / git history (`sw-zombie-doc-lock`,
+`mate-flip-determinism`, `solidworks-center-rectangle-determinism`,
+`hole-wizard-com-recipe`, …).
 
 ### 5. The memory problem
 
@@ -79,7 +80,9 @@ Material: the `developing-solidworks` skill, and the SolidWorks entries in
 makes a memory worth writing, what makes it rot, and what happens when a stale
 memory sends you the wrong way.
 
-Material: `memory/`, `memory/MEMORY.md`, `memory/never-final.md`.
+Material: the retired in-repo findings archive in git history and its
+replacement Hindsight bank `omp-harmonic-analyzer` (`pedropaulovc/hindsight`,
+including `never-final`).
 
 ### 6. Performance work nobody asked for
 
@@ -89,15 +92,16 @@ resolved `localhost` to IPv6 first; a 274-second no-op assembly refresh doing
 gates that re-proved a previous save; a cross-machine cache that missed
 everywhere because the digest embedded absolute paths.
 
-Material: `AGENTS.md` telemetry section, `memory/release-perf-incremental.md`,
-`memory/v018-perf-review.md`, `cad/out/reports/telemetry/`.
+Material: `AGENTS.md` telemetry section, historical notes
+`release-perf-incremental` and `v018-perf-review` in `omp-harmonic-analyzer` /
+git history, `cad/out/reports/telemetry/`.
 
 ### 7. Review at scale
 
 Hundreds of PRs with automated review: what automated review caught that I
 didn't, what it missed, and what it flagged that was noise. The
-diminishing-returns finding (`memory/codex-review-diminishing-returns.md`)
-deserves a real count from the PR record.
+diminishing-returns finding (`codex-review-diminishing-returns` in
+`omp-harmonic-analyzer` / git history) deserves a real count from the PR record.
 
 ### 8. What I'd do differently
 
@@ -111,7 +115,8 @@ Written last, after checking the rest of the essays against the repo.
   succeeding silently when it should have errored.
 - A shape can pass every check and still be visibly wrong, which is both the
   literal merge-gate rule and a recurring pattern across the build.
-- Cost claims require real numbers from `memory/usage.jsonl`, or they stay out.
+- Cost claims require real numbers from telemetry or the pre-migration usage log
+  in git history, or they stay out.
 
 ## Open questions
 

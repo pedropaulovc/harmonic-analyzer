@@ -1,10 +1,9 @@
 r"""Reproduction script: paper-drive subassembly (book ch. 22-23, 25).
 
 Plotter time-base subassembly in machine coordinates (assembly origin = base
-origin; base top y = 50.8; output side -Z). Rebuilt against
-memory/paper-drive-rework.md: one support bar, two-piece column clamps, hanging
-platen with guides and locks, swinging transgear hanger behind the bar, and the
-coupled power train:
+origin; base top y = 50.8; output side -Z). Rebuilt layout: one support bar,
+two-piece column clamps, hanging platen with guides and locks, swinging
+transgear hanger behind the bar, and the coupled power train:
 
     selected crank wheel -> (belt/chain, tooth ratio) -> selected knob wheel
       -> (drive collar: 2 drive pins + flat pin on D-flat, Lock) -> knob shaft
@@ -51,7 +50,7 @@ platen group and gear train left free and mated; transforms checked by readback;
 zero interference. Engaged travel is bounded by the source-qualified finite rack
 domain (operating limits, not modelled hardware stops).
 
-Dimensions: memory/paper-drive-rework.md; cad/DIMENSIONS.md ch. 22-23, 25.
+Dimensions: cad/DIMENSIONS.md ch. 22-23, 25.
 
 Run (SolidWorks already open)::
 
@@ -2473,7 +2472,7 @@ def _insert_roller_chain(adapter) -> None:
     MakeSketchChain), places inner/outer seed links at stations 0 and 1, and
     runs ``FeatureChainPattern`` via ``adapter.pattern_components_chain`` (using
     the one-call API because CreateDefinition/CreateFeature returns null under
-    pywin32 late binding; see memory/chain-pattern-not-createable-late-bound.md).
+    pywin32 late binding).
 
     The pattern stops one pair short because it cannot skip an instance; the
     closing inner link and MHA-PD-VN-66 connecting link fill the final two
@@ -3661,9 +3660,9 @@ def build(adapter) -> dict[str, str]:
     # rotation sense using effective diameters N * p / pi (not physical pitch
     # diameters p / sin(pi/N), which are nonlinear in tooth count). Members are
     # Axis1 datum axes rather than faces because face members bake the face OD
-    # into EngageBelt and ignore typed diameters (probed live 2026-07-06;
-    # memory/belt-chain-feature-com-binding.md). CreateBeltPart stays off since
-    # the chain component pattern above provides the visual.
+    # into EngageBelt and ignore typed diameters (probed live 2026-07-06).
+    # CreateBeltPart stays off since the chain component pattern above provides
+    # the visual.
     from solidworks_mcp.adapters.base import BeltChainParameters
 
     shown = _shown_planes(adapter)

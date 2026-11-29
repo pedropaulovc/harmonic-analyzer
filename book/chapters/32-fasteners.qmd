@@ -46,7 +46,7 @@ The screws, and the small parts that do not belong anywhere else.
 
 ## What will fight you
 
-Fastener policy is US customary throughout (see `memory/fastener-policy-us-customary.md`). Period-appropriate heads (fillister, slotted) are a fidelity choice with a real availability cost.
+Fastener policy is US customary throughout. Period-appropriate heads (fillister, slotted) are a fidelity choice with a real availability cost.
 
 ## Making each part
 
