@@ -466,6 +466,51 @@ def test_a_cancel_out_waited_by_its_tree_is_retried_until_the_tree_is_out(
     assert status["cancel"]["supervisor"] == "running"
 
 
+def test_a_cancel_before_the_supervisor_joined_its_job_still_waits_for_it(
+    tmp_path, monkeypatch
+):
+    """#3824: a supervisor still starting is in no job, so the job lists nothing."""
+    run_dir = tmp_path / "run"
+    supervisor = {"pid": 4242, "created": 1234}
+    farm_build.write_json(run_dir / "run.json", {"run_id": "r", "job": "no-such-job"})
+    farm_build.write_json(run_dir / "supervisor.json", supervisor)
+    states = iter(["running", "launcher-died"])
+    monkeypatch.setattr(
+        farm_build, "_run_state", lambda run_dir: (None, False, next(states))
+    )
+    monkeypatch.setattr(farm_build, "terminate_job", lambda name: [])
+    monkeypatch.setattr(farm_build, "_stop_process", lambda identity: False)
+    awaited = []
+    monkeypatch.setattr(
+        farm_build,
+        "await_exit",
+        lambda identity, timeout_s: awaited.append(identity) or False,
+    )
+    # The stop times out; the operator's retry must wait for the supervisor.
+    assert farm_build.cancel(run_dir, "test", 0) == 1
+    assert farm_build.read_json(run_dir / "terminated.json") == [supervisor]
+    assert farm_build.cancel(run_dir, "test", 0) == 1
+    assert awaited == [supervisor]
+
+
+def test_a_retry_while_still_running_keeps_what_the_first_attempt_terminated(
+    tmp_path, monkeypatch
+):
+    """The job drops a terminated child at once; the retry must still wait for it."""
+    run_dir = tmp_path / "run"
+    supervisor = {"pid": 4242, "created": 1234}
+    child = {"pid": 4343, "created": 1235}
+    farm_build.write_json(run_dir / "run.json", {"run_id": "r", "job": "job"})
+    farm_build.write_json(run_dir / "supervisor.json", supervisor)
+    monkeypatch.setattr(farm_build, "_run_state", lambda run_dir: (None, True, "running"))
+    listings = iter([[supervisor, child], []])
+    monkeypatch.setattr(farm_build, "terminate_job", lambda name: next(listings))
+    monkeypatch.setattr(farm_build, "_stop_process", lambda identity: False)
+    for _attempt in range(2):
+        assert farm_build.cancel(run_dir, "test", 0) == 1
+        assert farm_build.read_json(run_dir / "terminated.json") == [supervisor, child]
+
+
 @windows_only
 def test_a_dead_supervisor_takes_its_tree_and_is_never_called_cancelled(
     launch, monkeypatch

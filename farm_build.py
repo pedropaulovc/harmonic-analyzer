@@ -1465,13 +1465,24 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     if not why.strip():
         raise LaunchError("cancel --why must say why")
     record = read_json(run_dir / "run.json")
-    supervisor = read_json(run_dir / "supervisor.json")
     _finished, _alive, was = _run_state(run_dir)
+    # Read after the state: a run whose supervisor.json was still being
+    # written reads as launcher-died above, never as running without one.
+    supervisor = read_json(run_dir / "supervisor.json")
     if was == "running":
         # Every member at once: the supervisor cannot react to its child dying
         # by writing a `failed` record, and nothing is left to dispatch.
-        # Recorded before anything waits, so a retry waits for the same tree.
-        write_json(run_dir / "terminated.json", terminate_job(record["job"]))
+        # Recorded before anything waits, so a retry waits for the same tree:
+        # the supervisor (one still starting has not joined its job) and what
+        # an earlier attempt terminated, which the job no longer lists.
+        listed = {}
+        for member in [
+            *(read_json(run_dir / "terminated.json") or []),
+            *terminate_job(record["job"]),
+            supervisor,
+        ]:
+            listed.setdefault((member["pid"], member["created"]), member)
+        write_json(run_dir / "terminated.json", list(listed.values()))
         if not _stop_process(supervisor):
             print(
                 f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
