@@ -251,7 +251,7 @@ description = "MT3 dead centre in the lathe tailstock"
 description = "HHIP 3900-2125 universal work stop, 3/8 x 10 in rod, bolted to the mill table beside the vise"
 
 [tools.tap-guide-fisher]
-description = "Fisher spring tap guide (LittleMachineShop 1963), 1/2 in shank in the 1/2 in R8 collet; its point seats in the tap wrench's centre hole"
+description = "Fisher spring tap guide No. 20 MTG (Shars 313-0073), 1/2 in shank in the 1/2 in R8 collet; its point seats in the tap wrench's centre hole"
 
 # Source: end-bracket.toml and feed-lever.toml; the 2026-11-02 interim
 # routes (MHA-CH-06-TL-28/TL-26 v47), the v48 manifest notes (#29 tap
@@ -812,8 +812,8 @@ description = "Lathe turning tool, nose radius .004 in or less, tip under .016 w
 [tools.reamer-0930]  # MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band
 description = ".0930 in HSS chucking reamer"
 diameter_mm = 2.3622
-[tools.radius-gauges]  # inventory gauges.radius-gauges (to buy); MHA-PD-12 4X R.07 filed corners
-description = "Starrett S167AZ radius gauge set, 1/32-17/64 in by 64ths, convex and concave leaves"
+[tools.radius-gauges]  # inventory gauges.radius-gauges (ordered 2026-11-28, not received); MHA-PD-12 4X R.07 filed corners
+description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 [tools.combination-square-starrett-c11h-12]  # inventory tools.combination-square-starrett-c11h-12; MHA-PD-12 filed edges and ends square
 description = "Starrett C11H-12-4R 12 in combination square"
 [tools.telescoping-gauges-starrett-s579gz]  # inventory gauges.telescoping-gauges-starrett-s579gz

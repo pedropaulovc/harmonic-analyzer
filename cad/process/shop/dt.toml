@@ -65,7 +65,7 @@ diameter_mm = 6.3754
 # journal bores .4385 +.0005/0 and the MHA-DT-11 drive-pin jig's bore (owner
 # ruling 2026-11-23, tool audit Q11: "Both bores dia .4385 +.0005/0 (7/16 over
 # reamer of the Shars set)"). Inventory record cad/config/shop-equipment/
-# tools.reamer-4385 (to order).
+# tools.reamer-4385 (ordered 2026-11-28, not received).
 [tools.reamer-4385]
 description = ".4385 in HSS chucking reamer (7/16 over, Shars 404-7303 set)"
 diameter_mm = 11.1379
