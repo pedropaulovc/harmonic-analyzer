@@ -98,6 +98,9 @@ from pd_transgear_drive_collar_spec import (
     PIN_HOLE_DIA,
     PIN_REAR_INSET_WORST,
     REAR_BREAK,
+    UNDERCUT_CORNER_R_MAX,
+    UNDERCUT_DIA,
+    UNDERCUT_WIDTH,
     UNIT,
     circle_overlap_area,
     cone_cylinder_volume,
@@ -111,12 +114,20 @@ PILOT_R = PILOT_DIA / 2.0
 BORE_R = BORE_DIA / 2.0
 PIN_HOLE_R = PIN_HOLE_DIA / 2.0
 FLAT_PIN_HOLE_R = FLAT_PIN_HOLE_DIA / 2.0
+UNDERCUT_R = UNDERCUT_DIA / 2.0
 # How far the through cuts run past the part into air.
 _OVERRUN = 1.0
 
 
 V_COLLAR = math.pi * OD_R**2 * LENGTH
 V_PILOT = math.pi * PILOT_R**2 * PILOT_LENGTH
+# The pilot-root undercut's ring, less its seat-face corner's quarter-torus
+# (pi * integral of [(r+R-sqrt(R^2-u^2))^2 - r^2] du, u=0..R, on the floor's
+# radius), which stays metal.
+V_UNDERCUT = math.pi * (PILOT_R**2 - UNDERCUT_R**2) * UNDERCUT_WIDTH - 2.0 * math.pi * (
+    (1.0 - math.pi / 4.0) * UNDERCUT_R * UNDERCUT_CORNER_R_MAX**2
+    + (5.0 / 6.0 - math.pi / 4.0) * UNDERCUT_CORNER_R_MAX**3
+)
 V_BORE = math.pi * BORE_R**2 * (LENGTH + PILOT_LENGTH)
 V_PIN_HOLES = 2.0 * math.pi * PIN_HOLE_R**2 * PIN_HOLE_DEPTH
 # The flat-pin hole breaks into the bore: only its part outside the bore,
@@ -133,7 +144,9 @@ V_REAR_BREAK = (
     - cone_cylinder_volume(_BREAK_FACE_R, REAR_BREAK, FLAT_PIN_HOLE_R, FLAT_PIN_CENTRE)
     + circle_overlap_area(BORE_R, FLAT_PIN_HOLE_R, FLAT_PIN_CENTRE) * REAR_BREAK
 )
-V_TOTAL = V_COLLAR + V_PILOT - V_BORE - V_PIN_HOLES - V_FLAT_PIN_HOLE - V_REAR_BREAK
+V_TOTAL = (
+    V_COLLAR + V_PILOT - V_UNDERCUT - V_BORE - V_PIN_HOLES - V_FLAT_PIN_HOLE - V_REAR_BREAK
+)
 
 
 def _round_bore(adapter) -> list[tuple[str, str]]:
@@ -320,6 +333,9 @@ def build(adapter) -> dict[str, str]:
         ("CollarLength", LENGTH),
         ("PilotDia", PILOT_DIA),
         ("PilotLength", PILOT_LENGTH),
+        ("UndercutDia", UNDERCUT_DIA),
+        ("UndercutWidth", UNDERCUT_WIDTH),
+        ("UndercutCornerR", UNDERCUT_CORNER_R_MAX),
         ("BoreDia", BORE_DIA),
         ("PinCircleRadius", PIN_CIRCLE_RADIUS),
         ("PinHoleDia", PIN_HOLE_DIA),
@@ -346,6 +362,9 @@ def build(adapter) -> dict[str, str]:
     # u = -LENGTH, the pilot to its front face at u = +PILOT_LENGTH.  Both
     # lengths run from the seat face, the datum the T24 seats on.  A profile
     # turned the wrong way fails the volume gate and the planes' rebuild.
+    # The pilot's root is undercut from the seat face to u = UNDERCUT_WIDTH,
+    # its floor's corner at the seat face a tangent arc at R.005 MAX (the
+    # MHA-PD-09 wheel's seat), its step back up to the pilot sharp.
     body = SketchDims()
     check("create_sketch body profile", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -353,24 +372,51 @@ def build(adapter) -> dict[str, str]:
         "body axis centerline",
         adapter.add_centerline(-LENGTH, 0.0, PILOT_LENGTH, 0.0),
     )
-    points = [
-        (-LENGTH, 0.0),
-        (-LENGTH, OD_R),
-        (0.0, OD_R),
-        (0.0, PILOT_R),
-        (PILOT_LENGTH, PILOT_R),
-        (PILOT_LENGTH, 0.0),
-    ]
-    lines = add_line_chain(adapter, points)
+    corner = UNDERCUT_CORNER_R_MAX
+    rear_face, collar, seat_face = add_line_chain(
+        adapter,
+        [(-LENGTH, 0.0), (-LENGTH, OD_R), (0.0, OD_R), (0.0, UNDERCUT_R + corner)],
+        close=False,
+    )
+    # CCW from the seat face (180 deg) to the undercut's floor (270 deg).
+    root = check(
+        "undercut root corner arc",
+        adapter.add_arc(
+            corner, UNDERCUT_R + corner, 0.0, UNDERCUT_R + corner, corner, UNDERCUT_R
+        ),
+    )
+    floor, step, pilot, pilot_front, axis_edge = add_line_chain(
+        adapter,
+        [
+            (corner, UNDERCUT_R),
+            (UNDERCUT_WIDTH, UNDERCUT_R),
+            (UNDERCUT_WIDTH, PILOT_R),
+            (PILOT_LENGTH, PILOT_R),
+            (PILOT_LENGTH, 0.0),
+            (-LENGTH, 0.0),
+        ],
+        close=False,
+    )
     set_sketch_direct_db(adapter, False)
-    for index, line in enumerate(lines):
-        (_, v0), (_, v1) = points[index], points[(index + 1) % len(lines)]
-        relation = "horizontal" if v0 == v1 else "vertical"
+    for line, relation in (
+        (rear_face, "vertical"),
+        (collar, "horizontal"),
+        (seat_face, "vertical"),
+        (floor, "horizontal"),
+        (step, "vertical"),
+        (pilot, "horizontal"),
+        (pilot_front, "vertical"),
+        (axis_edge, "horizontal"),
+    ):
         check(
             f"body profile {relation} {line}",
             adapter.add_sketch_constraint(line, None, relation),
         )
-    rear_face, collar, seat_face, pilot, pilot_front, axis_edge = lines
+    for first, second in ((seat_face, root), (root, floor)):
+        check(
+            "tangent undercut root corner",
+            adapter.add_sketch_constraint(first, second, "tangent"),
+        )
     check(
         "body axis on the origin",
         adapter.add_sketch_constraint(
@@ -385,7 +431,8 @@ def build(adapter) -> dict[str, str]:
     )
     for name, line, u_mid, radius in (
         ("CollarDia", collar, -LENGTH / 2.0, OD_R),
-        ("PilotDia", pilot, PILOT_LENGTH / 2.0, PILOT_R),
+        ("PilotDia", pilot, (UNDERCUT_WIDTH + PILOT_LENGTH) / 2.0, PILOT_R),
+        ("UndercutDia", floor, UNDERCUT_WIDTH / 2.0, UNDERCUT_R),
     ):
         add_diametric_linear_dimension(
             adapter, axis, line, (u_mid, radius + 4.0), name
@@ -393,12 +440,18 @@ def build(adapter) -> dict[str, str]:
         body.record(name, f'"{name}"')
     for name, start, end, value in (
         ("CollarLength", f"{seat_face}.start", f"{rear_face}.end", LENGTH),
-        ("PilotLength", f"{seat_face}.end", f"{pilot_front}.start", PILOT_LENGTH),
+        ("PilotLength", f"{seat_face}.start", f"{pilot_front}.start", PILOT_LENGTH),
+        ("UndercutWidth", f"{seat_face}.start", f"{step}.start", UNDERCUT_WIDTH),
     ):
         dimension_between(
             adapter, start, end, "horizontal_distance", value, f"body {name}"
         )
         body.record(name, f'"{name}"')
+    check(
+        "dimension undercut root corner",
+        adapter.add_sketch_dimension(root, None, "radial", corner),
+    )
+    body.record("UndercutCornerR", '"UndercutCornerR"')
     ensure_fully_defined(adapter, "body profile sketch")
     check("exit_sketch body profile", adapter.exit_sketch())
     name_last_feature(adapter, "BodyProfile")
@@ -406,7 +459,8 @@ def build(adapter) -> dict[str, str]:
     check("revolve body", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "Body")
     volume = volume_check(
-        adapter, "collar body and pilot", V_COLLAR + V_PILOT, 0.005 * V_COLLAR
+        adapter, "collar body and undercut pilot", V_COLLAR + V_PILOT - V_UNDERCUT,
+        0.005 * V_COLLAR,
     )
 
     # --- Round bore through pilot and body ------------------------------------
@@ -540,7 +594,7 @@ def build(adapter) -> dict[str, str]:
         f"drive collar walls (worst case): pin hole to rim "
         f"{DRIVE_PIN_COLLAR_RIM_WORST:.2f}, pilot {PILOT_WALL_WORST:.2f}, "
         f"bore to pin hole {BORE_PIN_WALL_WORST:.3f}, flat-pin hole to drive-pin "
-        f"hole {FLAT_PIN_WEB_WORST:.3f}, flat-pin floor to pilot shoulder "
+        f"hole {FLAT_PIN_WEB_WORST:.3f}, flat-pin floor to pilot undercut "
         f"{FLAT_PIN_SHOULDER_WALL_WORST:.3f}; pressed pin end "
         f"{PIN_REAR_INSET_WORST:.4f} min inside the rear face"
     )

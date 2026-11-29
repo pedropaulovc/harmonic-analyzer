@@ -183,6 +183,36 @@ if PILOT_BLANK_LENGTH_MIN < PILOT_LENGTH_FITTED_MAX + FACING_ALLOWANCE - 1e-9:
 if not PILOT_LENGTH_FITTED_MIN <= PILOT_LENGTH <= PILOT_LENGTH_FITTED_MAX:
     raise AssertionError("MHA-PD-22's modelled pilot lies outside its fitted band")
 
+# --- Pilot-root undercut: the MHA-PD-09 wheel's seat (owner audit 2026-11-29)
+# The wheel's rear face seats on the collar's front (seat) face round the
+# pilot, its drilled bore riding the pilot with no float to spare (the pin
+# float centres it, so the bore's edge may stand at the pilot's own
+# radius).  The title block's R.040 root corner would lift it.  Owner ruling
+# (Pedro, 2026-11-29), option A: the pilot's root is undercut Ø.360 X .06
+# with the P1 1/16 blade, its floor corner at the seat face R.005 MAX (the
+# blade's corner; MHA-PD-28's shoulder-root precedent), so the corner ends
+# inside the pilot's least radius, under any wheel bore edge.  Ø.360 at
+# three places (title block ±.005): at the .XX row's ±.01 the pilot wall over
+# the bore falls under the .080 target and the corner reaches the pilot's
+# least radius.  The width at two places (±.01) leaves the wheel's bore a
+# full pilot behind it.  The undercut's other corner, at the pilot step,
+# seats nothing: the blade leaves it sharp, the title block's R.040 its cap.
+# The flat-pin hole's wall now runs to this corner (RV-06, re-declared).
+UNDERCUT_DIA = 9.144  # .360
+UNDERCUT_DIA_PLACES = 3
+_UNDERCUT_LO, _UNDERCUT_HI = printed_deviations(
+    UNDERCUT_DIA, UNDERCUT_DIA_PLACES, unit=UNIT
+)
+UNDERCUT_R_LIMITS = (
+    (UNDERCUT_DIA + _UNDERCUT_LO) / 2.0,
+    (UNDERCUT_DIA + _UNDERCUT_HI) / 2.0,
+)
+UNDERCUT_WIDTH = 1.524  # .06 from the seat face
+UNDERCUT_WIDTH_PLACES = 2
+UNDERCUT_WIDTH_MAX = UNDERCUT_WIDTH + printed_band_mm(UNDERCUT_WIDTH_PLACES, unit=UNIT)
+UNDERCUT_CORNER_R_MAX = 0.127  # .005 MAX
+UNDERCUT_CORNER_R_PLACES = 3
+
 # --- Round bore over the D-core (#2409) --------------------------------------
 # Drilled, and its mate made to it (owner ruling 2026-11-24, fit audit
 # question 7; owner, 2026-11-23: "can the holes not be reamed in the first
@@ -366,7 +396,8 @@ FLAT_PIN_HOLE_PLACES = 4
 # lowest crest leaves the #8-32 stud .0001 of air, the pin drives on the
 # flat's edge (margin -.0010) and the hole's wall to the pilot shoulder
 # falls to .0743; at ±.002 with the bias charged (D6) they are .0019, .0060
-# and .0752.  The callout prints the first as its one reason
+# and .0752 (that wall taken to the pilot's own shoulder, before the
+# 2026-11-29 undercut brought it to .0687).  The callout prints the first as its one reason
 # (FLAT_PIN_HOLE_CALLOUT).
 FLAT_PIN_CENTRE = 2.9972  # .118 from the bore axis, along local -Y
 FLAT_PIN_CENTRE_TOL = 0.0508  # ±.002
@@ -627,12 +658,13 @@ FLAT_PIN_WEB_WORST = floor_inch(
 # Flat-pin hole to the body O.D.
 FLAT_PIN_OD_WALL_WORST = _OD_R_MIN - _FLAT_PIN_HOLE_OUTER_R_MAX
 # The hole lies inside the pilot's footprint, so the metal between its
-# deepest end and the pilot shoulder (pilot O.D. on the front face) is a
-# wall across the corner, not a depth.  In the plane through both axes, at
-# the smallest pilot and the farthest centre, it runs from the shoulder's
-# corner to the nearest point of the hole's end: the drill's full-diameter
-# corner at FLAT_PIN_DRILL_STATION_MIN or its 118-degree point beyond.  The
-# hole breaking into the bore is the intended crest, not a wall.
+# deepest end and the pilot undercut's root (its floor on the front face)
+# is a wall across the corner, not a depth.  In the plane through both
+# axes, at the smallest undercut floor and the farthest centre, it runs
+# from that corner to the nearest point of the hole's end: the drill's
+# full-diameter corner at FLAT_PIN_DRILL_STATION_MIN or its 118-degree
+# point beyond.  The hole breaking into the bore is the intended crest,
+# not a wall.
 _PILOT_R_MIN = (PILOT_DIA + min(PILOT_DIA_BAND)) / 2.0
 
 
@@ -648,28 +680,41 @@ def _distance_to_segment(
     return math.dist(point, (start[0] + t * along[0], start[1] + t * along[1]))
 
 
-# (radius from the hole's axis, depth behind the front face)
-_SHOULDER_CORNER = (_PILOT_R_MIN - max(_FLAT_PIN_CENTRE_LIMITS), 0.0)
+# (radius from the hole's axis, depth behind the front face): the
+# undercut's root at the seat face, its smallest floor (the corner's round
+# only adds metal).
+_SHOULDER_CORNER = (min(UNDERCUT_R_LIMITS) - max(_FLAT_PIN_CENTRE_LIMITS), 0.0)
 FLAT_PIN_SHOULDER_WALL_WORST = _distance_to_segment(
     _SHOULDER_CORNER,
     (_FLAT_PIN_HOLE_R_MAX, FLAT_PIN_DRILL_STATION_MIN),
     (0.0, FLAT_PIN_DRILL_TIP_MIN),
-)  # .0752
+)  # .0687
 # Under the .080 target, over the .060 floor: printed as note SHOULDER_NOTE
-# (rule 20) and declared as registry exception RV-06, accepted at .075 MIN by
-# delegated ruling 2026-11-25 (Main), precedent: the owner's 2026-11-01
-# ruling accepting this collar's pin-hole-to-rim wall under the target (owner
-# review on #2144,
-# https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225).
-# It supersedes D6's .0796, which was taken at the reamed floor's edge: the
-# #53 pilot runs full diameter .005 past the floor (the drill is not stopped
-# short), and no geometry escape exists without moving the pin.  The printed
-# MIN never falls under what RV-06 declares.
-FLAT_PIN_SHOULDER_WALL_ACCEPTED = 1.905  # .075
+# (rule 20) and declared as registry exception RV-06, accepted at .068 MIN
+# by owner ruling (Pedro, 2026-11-29, option A: the pilot-root undercut
+# for the MHA-PD-09 wheel's seat).  It supersedes delegated ruling
+# 2026-11-25 (Main)'s .075, taken to the pilot's own shoulder before the
+# undercut; that ruling had superseded D6's .0796, taken at the reamed
+# floor's edge (the #53 pilot runs full diameter .005 past the floor).  No
+# deeper floor escapes it: the pin's rear end would leave the supplied body
+# (FLAT_PIN_BLANK_INSET_MIN).  The printed MIN never falls under what RV-06
+# declares.
+FLAT_PIN_SHOULDER_WALL_ACCEPTED = 1.7272  # .068
 FLAT_PIN_SHOULDER_WALL_PRINTED = floor_inch(FLAT_PIN_SHOULDER_WALL_WORST)
 # The holes run through the body beside the pilot, never into it.
 PIN_HOLE_INNER_R_MIN = PIN_CIRCLE_RADIUS - PIN_CENTRE_SHIFT_MAX - _PIN_HOLE_R_MAX
 PILOT_R_MAX = (PILOT_DIA + max(PILOT_DIA_BAND)) / 2.0
+# The undercut's floor over the bore: the smallest floor, the largest bore.
+# It reads the .080 target itself at that worst case (.3550 less .1950,
+# halved), so it prints no MIN (rule 20); its check is the floor's, .020 of
+# margin, since a check at the target would pass by nothing.
+UNDERCUT_WALL_WORST = min(UNDERCUT_R_LIMITS) - _BORE_R_MAX
+# The undercut's root corner, at its largest floor and largest radius, ends
+# inside the pilot's least radius, where the wheel's bore edge stands at
+# worst, by at least the shop's .001 size reading: no wheel bore edge
+# reaches it.
+UNDERCUT_CORNER_REACH_MAX = max(UNDERCUT_R_LIMITS) + UNDERCUT_CORNER_R_MAX
+UNDERCUT_CORNER_MARGIN = _PILOT_R_MIN - UNDERCUT_CORNER_REACH_MAX  # .0025
 
 # --- Fits ------------------------------------------------------------------------
 # Diametral sliding clearance of the round bore on the core: the core is
@@ -743,6 +788,15 @@ for _ok, _what in (
     ),
     (DRIVE_PIN_COLLAR_RIM_WORST > 0.0, "the drive-pin holes break out of the rim"),
     (PILOT_WALL_WORST >= WALL_FLOOR, "pilot wall under the floor"),
+    (UNDERCUT_WALL_WORST >= WALL_FLOOR, "the undercut's floor wall under the floor"),
+    (
+        UNDERCUT_CORNER_MARGIN >= 0.0254 - 1e-9,
+        "MHA-PD-09's bore edge lands on the undercut's root corner",
+    ),
+    (
+        UNDERCUT_WIDTH_MAX < THINNEST_PLATE,
+        "the undercut leaves MHA-PD-09's bore no pilot to ride",
+    ),
     (STUD_FLAT_PIN_AIR > 0.0, "the round stud cannot pass the flat pin's crest"),
     (FLAT_PIN_RETAINED_MARGIN > 0.0, "the bore releases the flat pin"),
     (FLAT_PIN_BLANK_INSET_MIN >= 0.0, "the flat pin stands out of the supplied body"),
@@ -754,7 +808,7 @@ for _ok, _what in (
     (
         FLAT_PIN_SHOULDER_WALL_PRINTED >= FLAT_PIN_SHOULDER_WALL_ACCEPTED - 1e-9
         and FLAT_PIN_SHOULDER_WALL_WORST >= WALL_FLOOR,
-        "the flat-pin hole's wall to the pilot shoulder under RV-06's declared value",
+        "the flat-pin hole's wall to the pilot undercut under RV-06's declared value",
     ),
     (FRONT_BEARING_AREA_MIN > 0.0, "the collar rear face has no actual gear support"),
     (ROOT_CORNER_BORE_AIR_MIN > 0.0, "the rear bore mouth does not clear the root corner"),
@@ -1029,7 +1083,8 @@ FIT_UP_NOTE = "\n".join(
 # the drive-pin holes are located to the wheels' holes, the trial of the
 # three wheels their acceptance (MHA-PD-00 tries them on).  Note 5: the
 # wall from the flat-pin hole's end (its pilot drill's point) across to the
-# pilot shoulder, under the target: exception RV-06 (Main, 2026-11-25), advisory under
+# pilot undercut's root, under the target: exception RV-06 (owner ruling
+# (Pedro), 2026-11-29), advisory under
 # rule 20; worded as a WALL so it is not read as the floor's depth.  The
 # drawing appends the two fitted lengths as the next two notes with their
 # assembly steps (draw_pd_transgear_drive_collar.FIT_NOTES).
@@ -1044,8 +1099,16 @@ DRAWING_NOTES = (
     # print could bound).
     f"{REAM_NOTE}. PRESS FIT: THE PIN IS THE GAUGE; NONE ENTERS ITS HOLE BY HAND.\n"
     f"{TRIAL_NOTE}. LOCATE BY TRIAL: ALL 3 {SPROCKET_NUMBER} WHEELS DROP ON FREELY.\n"
-    f"{SHOULDER_NOTE}. WALL FROM PIN {FLAT_PIN_NUMBER} HOLE TO PILOT SHOULDER "
+    f"{SHOULDER_NOTE}. WALL FROM PIN {FLAT_PIN_NUMBER} HOLE TO PILOT UNDERCUT "
     f"{inch_text(FLAT_PIN_SHOULDER_WALL_PRINTED, 3)} MIN."
 )
 if max(map(len, DRAWING_NOTES.splitlines())) > FIT_UP_NOTE_WIDTH:
     raise AssertionError("a MHA-PD-22 sheet note runs past the notes block")
+# The pilot-root undercut prints on one leader note in detail B, its tip on
+# the floor at the seat face's corner: the size, then the seat corner's
+# single limit (rule 16: a corner limit on a leader to the corner).
+UNDERCUT_CALLOUT = (
+    f"UNDERCUT \u00d8{inch_text(UNDERCUT_DIA, UNDERCUT_DIA_PLACES)} X "
+    f"{inch_text(UNDERCUT_WIDTH, UNDERCUT_WIDTH_PLACES)}\n"
+    f"R{inch_text(UNDERCUT_CORNER_R_MAX, UNDERCUT_CORNER_R_PLACES)} MAX AT SEAT FACE"
+)
