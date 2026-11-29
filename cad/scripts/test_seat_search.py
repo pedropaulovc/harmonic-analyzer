@@ -158,7 +158,7 @@ def test_seated_pose_within_guard_is_certified_without_a_move(fake) -> None:
 
 class _GuardShortDistance(_FakeContact):
     """ClosestDistance reading up to its 1e-5 mm guard short, so it reads zero
-    on poses that are still clear -- the gooseneck screw against the counter
+    on poses that are still clear, such as the gooseneck screw against the counter
     eye (farm 2026-09-23: 23 native trials, 17 of them bisection)."""
 
     def evaluate(self, offset_mm: float):
@@ -271,8 +271,8 @@ def test_write_refuses_presets_that_leave_any_counter_unmeasured(
     """A partial --write keeps the omitted presets' counter records, which
     counter_seat() rejects as stale at build; in ALL mode it would also DELETE
     the channel-seat rows only they need (channel_seat() matches exactly). The
-    driver must refuse before native work -- with no adapter, reaching a build
-    is the bug -- and leave no report behind."""
+    driver must refuse before native work (with no adapter, reaching a build
+    is the bug) and leave no report behind."""
 
     from diagnostics import calibrate_spring_seats as driver
 

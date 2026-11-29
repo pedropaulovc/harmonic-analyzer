@@ -500,8 +500,8 @@ def _tree(path: Path) -> ast.Module:
 
 
 def test_clamp_reference_names_drive_actual_sources(monkeypatch) -> None:
-    """Changing the declaration must rename the actual source-map owners,
-    rather than leave a dead parallel list for the routing scan."""
+    """Changing the declaration must rename the actual source-map owners
+    instead of leaving a dead parallel list for the routing scan."""
     import build_mg_magnifying_clamp as clamp
 
     names = ("ThumbWitness", "RodWitness", "BoreWitness")

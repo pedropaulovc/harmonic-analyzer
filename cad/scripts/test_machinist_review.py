@@ -1193,7 +1193,7 @@ def test_sdk_typed_quota_rotates_then_omp_only_when_pool_unavailable(
     assert len(sdk_transport.clients) == 3 and routes == ["omp"]
     assert len({client.options.session_id for client in sdk_transport.clients}) == 3
     assert not review.passed  # A verdict without images is not inspection.
-    # Billing includes all three rotated API routes, not just final OMP.
+    # Billing includes all three rotated API routes as well as final OMP.
     assert review.extra["usage"]["input_tokens"] == 9
     assert review.extra["usage"]["output_tokens"] == 3
     assert review.extra["usage"]["total_cost_usd"] == pytest.approx(0.06)
@@ -5600,7 +5600,7 @@ def test_harness_shares_the_server_lock_and_source_lifecycle(
     )
     # The barrier is a rendezvous, not a stopwatch: both threads must be inside
     # the lock's reach at once. The deadline only stops a real deadlock from
-    # hanging the suite, so it is generous -- a 5 s budget failed this gate when
+    # hanging the suite, so it is generous; a 5 s budget failed this gate when
     # the machine was busy with a parallel `doit -n 4` and a review subprocess.
     barrier = threading.Barrier(2, timeout=120)
     source = tmp_path / "assembly.pdf"

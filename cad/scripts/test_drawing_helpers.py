@@ -803,7 +803,7 @@ def test_zone_region_is_derived_from_the_sheet_margins():
 
 
 def test_zone_margins_that_swallow_the_sheet_raise():
-    # A nonsense template must fail loud rather than silently audit nothing.
+    # A nonsense template must fail loud instead of silently auditing nothing.
     try:
         DrawableRegion.from_margins(
             SHEET_W, SHEET_H, left=0.3, right=0.3, bottom=0.0, top=0.0
@@ -862,7 +862,7 @@ def test_surface_finish_box_matches_the_measured_symbol_anatomy():
     """An Ra symbol's anchor is its BOTTOM VERTEX and its body draws UP-RIGHT.
 
     Measured on the shipped sheets by three agents independently. A symmetric box
-    is the wrong SHAPE here, not merely the wrong size.
+    has the wrong SHAPE here, in addition to the wrong size.
     """
     ax, ay = 0.100, 0.200
     element = _gdt(ax, ay, _drawing_annotation_extent._ANNOT_SFSYM, "Ra")
@@ -1207,13 +1207,13 @@ def test_two_leaders_crossing_each_other_are_flagged():
     # x=0.102 but the shoulder runs left to an elbow at (0.0956, 0.1044) before
     # the diagonal drops to the rod. Modelling it as one straight run from the
     # box moves the reported crossing 1.5 mm (0.0805 -> 0.0820), so the DIAGONAL
-    # is what gets asserted -- the segment the sheet actually draws.
+    # is what gets asserted (the segment the sheet actually draws).
     ra = LeaderSegment("Ra 1.6", "gdt", 0.170, 0.068, 0.0675, 0.100, owner="Front")
     fcf = LeaderSegment("perp", "gdt", 0.0956, 0.1044, 0.070, 0.090, owner="Front")
     (crossing,) = find_leader_leader_crossings([ra, fcf])
     assert {crossing.a.label, crossing.b.label} == {"Ra 1.6", "perp"}
-    # The real intersection, independently read off the render at (0.080, 0.096)
-    # -- not merely "something was reported".
+    # Assert the real intersection read off the render at (0.080, 0.096),
+    # checking the exact coordinates instead of only that something was reported.
     assert crossing.x == pytest.approx(0.0805, abs=5e-4)
     assert crossing.y == pytest.approx(0.0959, abs=5e-4)
     assert "cross their leaders" in crossing.describe()
@@ -1262,7 +1262,7 @@ def test_leaders_whose_extensions_would_meet_off_segment_do_not_cross():
 def test_leaders_converging_on_one_point_are_stacked_not_crossed():
     # platen-guide's REAL segments (2026-07-16). Datum A arrives horizontally and
     # a second frame's leader arrives diagonally; both terminate at x=0.3650,
-    # 0.2 mm apart in y. Their last 0.2 mm technically crosses -- underneath
+    # 0.2 mm apart in y. Their last 0.2 mm technically crosses underneath
     # ~2.4 mm arrowheads, so no reader can see it. The gate's first sweep DID
     # report this; it was the only false positive in 23 sheets.
     datum = LeaderSegment("datum A", "gdt", 0.3650, 0.1100, 0.3520, 0.1100, owner="Iso")
@@ -1272,7 +1272,7 @@ def test_leaders_converging_on_one_point_are_stacked_not_crossed():
 
 def test_a_shared_terminus_does_not_mask_a_real_crossing_elsewhere():
     # Positive control for the exemption: pen-assembly's B4xB6 balloons end
-    # 4.7 mm apart -- the tightest TRUE positive on the fleet, and it must still
+    # 4.7 mm apart (the tightest TRUE positive on the fleet), and it must still
     # report. Without this, widening _SHARED_TERMINUS_M would silently swallow
     # real findings and every test above would still pass.
     b4 = LeaderSegment("B4", "note", 0.2380, 0.1882, 0.2280, 0.1121, owner="Iso")
@@ -1291,12 +1291,12 @@ def test_a_shared_terminus_does_not_mask_a_real_crossing_elsewhere():
 def test_a_shared_terminus_does_not_excuse_a_crossing_ELSEWHERE():
     """Codex #3601319580's counterexample, pinned.
 
-    Two segments whose starts are 0.9 mm apart -- INSIDE _SHARED_TERMINUS_M --
+    Two segments whose starts are 0.9 mm apart (INSIDE _SHARED_TERMINUS_M)
     still cross once, and here that crossing is at (5, 0): 5 mm from the shared
     end, mid-span, plainly visible in ink. The old endpoint-only test skipped the
     pair outright and threw it away. The exemption is for crossings buried under
-    a shared arrowhead, so it must key on where the CROSSING is, not merely on
-    whether two ends are near each other.
+    a shared arrowhead, so it must key on where the CROSSING is instead of only
+    checking whether two ends are near each other.
     """
     a = LeaderSegment("A", "gdt", 0.0, 0.0, 0.010, 0.0, owner="Front")
     b = LeaderSegment("B", "gdt", 0.0, 0.0009, 0.010, -0.0009, owner="Front")
@@ -1326,8 +1326,8 @@ def test_push_apart_never_reorders_the_balloons():
 
     Balloons placed about a shared centre IN their attachments' angular order
     cannot have crossing leaders. So a separation pass that reorders silently
-    destroys the guarantee. The predecessor -- an iterative pairwise relaxation
-    -- did exactly that: it measured gaps modulo 2*pi, so an inverted pair read
+    destroys the guarantee. The predecessor (an iterative pairwise relaxation)
+    did exactly that: it measured gaps modulo 2*pi, so an inverted pair read
     as a ~6 rad gap and was never repaired. These are the REAL pen-assembly
     attachment angles it was probed with, and it returned them reordered.
     """
@@ -1350,7 +1350,7 @@ def _cyclic_order_preserved(inp, out):
     """``out`` traces the same cyclic order round the ring as ``inp``.
 
     Balloons cannot cross iff their ring order is a rotation of their
-    attachments' angular order, so this -- not strict linear monotonicity -- is
+    attachments' angular order, so this (not strict linear monotonicity) is
     the property to check across the +-pi seam.
     """
     n = len(inp)
@@ -1365,7 +1365,7 @@ def test_push_apart_keeps_a_seam_straddling_cluster_at_the_seam():
 
     ``[-3.10, 3.10]`` are 0.083 rad apart THROUGH the seam (both left of the
     view), not 6.20 apart. The buggy predecessor solved them in raw-sorted
-    linear space -- under-separated, then re-centred on the ORDINARY average of
+    linear space: under-separated, then re-centred on the ORDINARY average of
     the endpoints (~0), flipping both to ``[-0.4, 0.0]`` on the RIGHT of the
     view and hauling their leaders across the model. The unwrap-around-the-
     largest-gap frame must instead separate them to the gap AT the seam.
@@ -1387,7 +1387,7 @@ def test_push_apart_never_reorders_across_the_seam():
     """The no-crossing property, checked cyclically for a left-clustered view.
 
     A run whose attachments sit on the left (values near +-pi with the empty gap
-    on the RIGHT) must come back in the same cyclic order -- the unwrap frame
+    on the RIGHT) must come back in the same cyclic order; the unwrap frame
     must not shuffle indices when it rotates the run off the seam.
     """
     angles = sorted([-3.0, -2.8, -2.6, 2.7, 2.9, 3.05])
@@ -1430,7 +1430,7 @@ def test_min_angular_gap_clears_the_audits_SQUARE_not_just_the_circle():
 # reproducible. It was not: drive-train built clean on one fleet pass and failed
 # with "1 leader crossing(s)" between items 5 and 27 on the next, same commit,
 # same cached assembly. Every pick below sits upstream of the ring order, and
-# each one used to resolve ties by COM enumeration position -- an order neither
+# each one used to resolve ties by COM enumeration position, an order neither
 # GetVisibleEntities2 nor the drawing-component tree documents.
 
 
@@ -1635,7 +1635,7 @@ def test_balloons_attached_at_one_angle_ring_in_a_fixed_order():
     Both attachments sit on the +45 deg ray from the view centre, so atan2
     returns the same theta for each. Sorting on theta alone left whatever
     relative order AutoBalloon5 happened to hand over, and that order decides
-    which balloon gets which ring slot -- i.e. whether the leaders cross.
+    which balloon gets which ring slot (whether the leaders cross).
     """
     near, far = _FakeNote(0.1600, 0.1600), _FakeNote(0.1800, 0.1800)
     forward = dict(zip(("near", "far"), _ring_positions([near, far])))
@@ -1661,7 +1661,7 @@ def test_spread_balloons_land_their_circles_on_the_ring_not_their_anchors():
 def test_ring_order_survives_any_arrival_order():
     """Shuffling the input must not move a single balloon."""
     # (0.16, 0.16) and (0.18, 0.18) are collinear with the view centre, so the
-    # set carries a theta tie -- without one a rotation test passes on the
+    # set carries a theta tie; without one a rotation test passes on the
     # theta-only sort it is meant to guard against.
     attachments = [
         (0.1153, 0.1370),
@@ -2880,10 +2880,10 @@ def test_coincident_attachments_break_on_the_bom_item_not_arrival_order():
     """The last geometric tie-break can itself tie.
 
     Overlapping or coaxial components project to ONE attachment point, so
-    theta, x and y are all equal and the stable sort quietly re-emits
-    AutoBalloon5's arrival order -- the same nondeterminism the sort exists to
-    remove, one level down (Codex P2). The BOM item number is the only field
-    tied to the component's row rather than to when its balloon was created.
+    theta, x and y are all equal and the stable sort silently re-emits
+    AutoBalloon5's arrival order, reintroducing the nondeterminism the sort
+    exists to remove (Codex P2). The BOM item number is the only field tied
+    to the component's row instead of when its balloon was created.
     """
     same = (0.1700, 0.1700)
     two, ten = _FakeNote(*same, item="2"), _FakeNote(*same, item="10")
@@ -2895,7 +2895,7 @@ def test_coincident_attachments_break_on_the_bom_item_not_arrival_order():
 
 
 def test_bom_items_order_numerically_not_lexically():
-    """ "10" must not sort between "1" and "2" -- a lexical key would reorder a
+    """ "10" must not sort between "1" and "2"; a lexical key would reorder a
     ring whose items ran into double digits, which every assembly sheet does."""
     keys = [
         _drawing_balloons._balloon_item_key(_FakeAdapter(None), _FakeNote(0, 0, item=t))

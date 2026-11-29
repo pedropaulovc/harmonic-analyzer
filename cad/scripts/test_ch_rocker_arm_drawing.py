@@ -819,8 +819,8 @@ class _FakeNote:
 
 
 # r743-3 (4ca562169, w4): the 21-line block rendered 16.06..110.76 mm, i.e.
-# 94.70 mm tall, 0.76 over NOTES_CEILING -- ~4.51 mm a line of rendered
-# extent (box margins included), well above the 4.14 line pitch B2 measured.
+# 94.70 mm tall, 0.76 over NOTES_CEILING (~4.51 mm a line of rendered
+# extent, box margins included), well above the 4.14 line pitch B2 measured.
 R743_3_RENDERED_PITCH = 0.09470 / 21
 
 

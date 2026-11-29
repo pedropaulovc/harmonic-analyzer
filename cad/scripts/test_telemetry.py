@@ -195,7 +195,7 @@ def test_span_records_exception_and_sets_error_status(capture):
 
     (sp,) = [s for s in spans.get_finished_spans() if s.name == "risky"]
     assert sp.status.status_code.name == "ERROR"
-    # exactly one exception event -- not double-recorded
+    # exactly one exception event, not double-recorded
     assert [e.name for e in sp.events] == ["exception"]
     assert sp.attributes["part"] == "cone_gear"
     # the cause rides the span itself: the exported exception event arrives in
@@ -292,7 +292,7 @@ def _record_named(logs, body: str):
 
 def test_log_records_name_the_code_that_logged_them(capture, tmp_path):
     """App Insights maps a dark stretch of a build span to code through the
-    ``code.*`` attributes of the record that ends it -- so they must name the
+    ``code.*`` attributes of the record that ends it, so they must name the
     caller, not the helper that happened to hold the logging call, nor
     ``_check``'s pass-through ``log`` / ``check`` aliases, nor the span context
     manager that logs a failure on the caller's behalf."""
@@ -347,12 +347,12 @@ def test_clean_span_is_ok(capture):
 
 def test_explicit_error_status_survives_clean_exit(capture):
     """run_build sets ERROR on the root span then returns (a clean exit) when a
-    build fails; span() must NOT overwrite that with OK -- it only fills OK when
+    build fails; span() must NOT overwrite that with OK; it only fills OK when
     the status is still UNSET."""
     spans, _ = capture
     with _telemetry.span("failed_build") as sp:
         sp.set_status(_telemetry.Status(_telemetry.StatusCode.ERROR, "build failed"))
-        # no exception raised -- the with-block exits normally, as run_build does
+        # no exception raised: the with-block exits normally, as run_build does
     (done,) = [s for s in spans.get_finished_spans() if s.name == "failed_build"]
     assert done.status.status_code.name == "ERROR"
     # no exception was recorded, so the status description is the only cause
@@ -429,8 +429,8 @@ def test_attribute_names_the_log_farm_selects_on_are_pinned_here(capture):
     that query matches nothing: every farm leaf becomes unattributable, its
     lines arrive with no leaf name, and the command can only fall back to
     guessing from the worker. No test in the pool repo can red on a rename in
-    this file -- it builds the attribute names by hand, because it has no
-    other choice -- so the pin belongs here, on the producing side.
+    this file (it builds the attribute names by hand because it has no
+    other choice), so the pin belongs here on the producing side.
 
     ``harmonic.depth`` is per-PROCESS, not per-trace: a leaf's trace holds
     depth-0 spans from the doit parent (``task <label>``) AND from the build
@@ -541,7 +541,7 @@ def test_build_session_continues_injected_parent_without_duplicate(
     # `harmonic.depth` is per-PROCESS, not per-trace: a span opened at the top
     # level of a continued session reads 0 even though the trace already has a
     # depth-0 span (the doit task) in the parent process. That is what the pool
-    # query relies on -- it selects depth == 0 AND a non-empty `label`, and
+    # query relies on: it selects depth == 0 AND a non-empty `label`, and
     # resolves a leaf only when the trace holds exactly ONE distinct label. So
     # a subprocess top-level span must never carry `label`; this assertion is
     # here so the depth half of that rule cannot change unnoticed.
@@ -550,7 +550,7 @@ def test_build_session_continues_injected_parent_without_duplicate(
 
 def test_cross_process_trace_propagation(tmp_path):
     """A child process started with :func:`inject_env` continues the parent's
-    trace -- the doit-spine -> build-subprocess boundary is gapless."""
+    trace across the doit-spine -> build-subprocess boundary without a gap."""
     child = (
         "import _telemetry as t, sys\n"
         "with t.run_pipeline_span('child'):\n"
@@ -632,7 +632,7 @@ def test_logs_take_the_resource_of_the_span_they_are_written_under(capture):
 
 def test_every_resource_identifies_the_machine(capture):
     """Azure Monitor derives ``cloud_RoleInstance`` from ``service.instance.id``, so
-    a resource without it makes a multi-worker build farm unattributable -- every
+    a resource without it makes a multi-worker build farm unattributable, as every
     worker's spans land in one anonymous bucket. Both resources a process can emit
     under (its stage and ``build-infra``) must carry it."""
     spans, _ = capture
@@ -691,10 +691,10 @@ def test_instance_id_yields_only_to_an_exact_resource_attribute_key(monkeypatch)
 
 def test_process_startup_is_billed_to_the_parent_trace(capture, monkeypatch):
     """The spawn + interpreter + import region between a parent launching a process
-    and that process's first span is DARK -- ~2-5 s per COM task. ``inject_env``
+    and that process's first span is DARK (~2-5 s per COM task). ``inject_env``
     stamps the launch instant and the child draws it as ``proc.startup``
     (``proc.launch`` + ``proc.import``), back-dated via OTel's creation-time
-    ``start_time`` -- the sanctioned way to record an interval already past."""
+    ``start_time`` (the sanctioned way to record an interval already past)."""
     spans, _ = capture
     now = time.time_ns()
     monkeypatch.setattr(_telemetry, "_startup_recorded", False)
@@ -738,7 +738,7 @@ def test_otlp_export_is_batched_off_the_critical_path():
     """OTLP export runs on a background thread, so a build subprocess never pays an
     export on the COM seat; console + file capture stay SIMPLE (live console, and a
     .jsonl that cannot lose a record to a queue). Flushing is what makes the batch
-    trade safe -- ``shutdown()`` covers both signals and runs on both exit paths."""
+    trade safe: ``shutdown()`` covers both signals and runs on both exit paths."""
     span_proc, log_proc = (
         _telemetry._otlp_span_processor(),
         _telemetry._otlp_log_processor(),
@@ -1115,7 +1115,7 @@ def test_annotate_without_active_span_is_noop():
 
 def test_sequential_root_spans_do_not_nest(capture):
     """Two spans opened one after the other are SIBLINGS, each timing only its own
-    stretch -- the shape dodo relies on to split a COM task's queueing
+    stretch, which is how dodo splits a COM task's queueing
     (``com.seat.wait <label>``) from its work (``task <label>``): neither duration
     contains the other, and no timestamp surgery is involved."""
     spans, _ = capture
@@ -1134,7 +1134,7 @@ def test_sequential_root_spans_do_not_nest(capture):
     )
     assert (wait.end_time - wait.start_time) / 1e9 >= 0.2
     # The ordering is the real invariant, and it is deterministic. An upper bound on
-    # the task span's own duration would only measure how busy the host is -- a
+    # the task span's own duration would only measure how busy the host is; a
     # descheduled process would fail it while the topology was perfectly correct
     # (codex #424).
     assert task.start_time >= wait.end_time, "the task must start once the seat is held"
@@ -1267,8 +1267,8 @@ def test_export_save_as_is_visible_during_long_com_call(capture, tmp_path):
 
 def test_set_service_relabels_resource_fallback_only():
     """``set_service`` swaps this process's resource ``service.name`` (the Aspire
-    "resource" column) for its spans AND log records -- fallback-only by default
-    (won't clobber a non-default label), overridable with force -- and stamps the
+    "resource" column) for its spans AND log records (fallback-only by default
+    so it won't clobber a non-default label, overridable with force) and stamps the
     shared namespace. The relabelled records still ride the batched exporters that
     ``shutdown()`` flushes."""
     original = _telemetry._service_name
@@ -1322,7 +1322,7 @@ def test_set_service_relabels_resource_fallback_only():
 
 # --------------------------------------------------------------------------- #
 # Atomic JSONL appends. Every COM subprocess appends to the SAME traces.jsonl /
-# logs.jsonl, so a record must cross the process boundary whole -- a spliced line
+# logs.jsonl, so a record must cross the process boundary whole; a spliced line
 # breaks the rg/jq debugging workflow AGENTS.md relies on.
 # --------------------------------------------------------------------------- #
 
@@ -1374,7 +1374,7 @@ def test_concurrent_appends_never_splice_a_record(tmp_path):
     # should be explicable from the message alone: splicing (unparseable /
     # wrong-length pad) is a real defect in _AtomicJsonlWriter; whole records
     # simply MISSING points instead at a short write, which `write` accepts as a
-    # lost record by design rather than retrying into someone else's append.
+    # lost record by design instead of retrying into someone else's append.
     lines = target.read_text(encoding="utf-8").splitlines()
     seen: set[tuple[int, int]] = set()
     unparseable, wrong_pad = 0, 0
@@ -1411,8 +1411,8 @@ def test_concurrent_appends_never_splice_a_record(tmp_path):
     # than raising (capture is best-effort and never fatal), so demanding all
     # 2,000 survive would let an explicitly accepted loss fail this mandatory
     # gate (Codex P1). Instead require the accounting to balance: every attempted
-    # record is either on disk or counted in `dropped`. A writer bug -- records
-    # vanishing with nothing admitted -- still fails, which is the case worth
+    # record is either on disk or counted in `dropped`. A writer bug (records
+    # vanishing with nothing admitted) still fails, which is the case worth
     # catching.
     assert len(missing) == dropped, diagnosis
 
@@ -1450,8 +1450,8 @@ def test_buffered_appends_do_corrupt_under_the_same_stress(tmp_path):
     nothing forces the workers to overlap, so a lucky scheduler or a fast enough
     filesystem can let all 2,000 records through intact and fail this assertion
     even though ``_AtomicJsonlWriter`` is perfectly correct (Codex P2). A
-    mandatory gate must never be able to go red that way -- the repo's rule is
-    that there are no flaky tests, only broken ones -- so it is gated behind
+    mandatory gate must never be able to go red that way (the repo's rule is
+    that there are no flaky tests, only broken ones), so it is gated behind
     ``HARMONIC_TELEMETRY_RACE_REPRO=1`` and kept as executable documentation of
     the measurement, not as a check.
 
@@ -1465,7 +1465,7 @@ def test_buffered_appends_do_corrupt_under_the_same_stress(tmp_path):
     8 x 250 x 20 KB records: 1516 of 2000 lines survived, 18 structurally
     malformed.
 
-    So the bug -- and the value of ``_AtomicJsonlWriter`` -- is Windows-specific.
+    So the bug (and the value of ``_AtomicJsonlWriter``) is Windows-specific.
     The POSIX branch of the writer is an explicit spelling of what CPython
     already does, kept so the class does not depend on that implementation
     detail. Without this control, "the buffered path is broken" would be a claim
@@ -1515,7 +1515,7 @@ def test_short_append_is_never_retried_with_a_second_append(tmp_path, monkeypatc
     ``prefix + their record + suffix`` and destroying two records instead of
     truncating one (Codex P2). So the record itself gets exactly one append
     attempt, and no exception either way. The lone newline that follows is not
-    a retry -- it carries no record bytes; see the orphan-termination test.
+    a retry; it carries no record bytes (see the orphan-termination test).
     """
     record = '{"hello": "world"}\n'
     writer = _telemetry._AtomicJsonlWriter(tmp_path / "traces.jsonl")
@@ -1528,7 +1528,7 @@ def test_short_append_is_never_retried_with_a_second_append(tmp_path, monkeypatc
 
         monkeypatch.setattr(writer, "_raw_write", short)
         assert writer.write(record) == len(record)  # must not raise
-        # The loss must be COUNTED -- the stress test's accounting assertion
+        # The loss must be COUNTED; the stress test's accounting assertion
         # silently degrades back to a strict count if this stops incrementing.
         assert writer.dropped == 1
     finally:
@@ -1556,8 +1556,8 @@ def test_a_failing_append_never_propagates_into_pipeline_work(tmp_path, monkeypa
 def test_a_partial_write_retires_the_writer_instead_of_corrupting_the_next(tmp_path):
     """A short append leaves an unterminated prefix that the NEXT append lands on.
 
-    The record itself is unrecoverable -- retrying the suffix is the splice this
-    class exists to prevent -- so the writer goes quiet. One trailing line is
+    The record itself is unrecoverable (retrying the suffix is the splice this
+    class exists to prevent), so the writer goes quiet. One trailing line is
     damaged instead of every record after it.
     """
     target = tmp_path / "traces.jsonl"
@@ -1570,7 +1570,7 @@ def test_a_partial_write_retires_the_writer_instead_of_corrupting_the_next(tmp_p
 
     writer._raw_write = short_once
     writer.write('{"name":"a"}\n')
-    # The record is NOT finished with a second append -- the only follow-up is
+    # The record is NOT finished with a second append; the only follow-up is
     # the lone newline that closes the line it orphaned.
     assert calls == [b'{"name":"a"}\n', b"\n"]
 
@@ -1586,7 +1586,7 @@ def test_a_partial_write_closes_the_line_it_orphaned(tmp_path):
     Not a contradiction of "never retry": a suffix landing after a peer's record
     splices prefix+their-record+suffix and destroys two records, but peers'
     records already end in a newline, so a lone newline can only ever add a
-    blank line -- which every reader skips. Win the race and the peer's record
+    blank line, which every reader skips. Win the race and the peer's record
     survives intact; lose it and the damage is what it would have been anyway.
     """
     writer = _telemetry._AtomicJsonlWriter(tmp_path / "traces.jsonl")
@@ -1602,7 +1602,7 @@ def test_a_partial_write_closes_the_line_it_orphaned(tmp_path):
 
 
 def test_a_zero_length_write_orphans_nothing_so_adds_no_newline(tmp_path):
-    """No bytes landed, so no line is open -- a newline there would be litter."""
+    """No bytes landed, so no line is open; a newline there would be litter."""
     writer = _telemetry._AtomicJsonlWriter(tmp_path / "traces.jsonl")
     appends = []
 
@@ -1648,7 +1648,7 @@ def test_shutdown_reports_dropped_records_to_stderr(tmp_path, capsys):
 
     Without this the counter would be test-only instrumentation and a short
     .jsonl would be indistinguishable from a writer bug. It goes straight to
-    stderr rather than through this module's logging, which would re-enter the
+    stderr instead of through this module's logging, which would re-enter the
     exporter being shut down.
     """
     writer = _telemetry._AtomicJsonlWriter(tmp_path / "traces.jsonl")

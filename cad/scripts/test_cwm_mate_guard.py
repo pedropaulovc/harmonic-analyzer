@@ -4,7 +4,7 @@ The guard exists because `CopyWithMates2` bypasses `_assembly._mate`'s
 hard-error check, so a copied mate SolidWorks refuses to solve would otherwise
 surface only as a misleading downstream pose assert. A safeguard is only worth
 having if it fails CLOSED, so these tests pin exactly that: every ambiguous COM
-read must raise or re-scan, never quietly report "clean".
+read must raise or re-scan, never silently report "clean".
 
 Run: ``uv run python -m pytest cad/scripts/test_cwm_mate_guard.py -q``
 """
@@ -37,8 +37,8 @@ class FakeFeature:
 class FakeExtension:
     """`GetWhatsWrong` in its EARLY-BOUND form: outs ride the return tuple.
 
-    ``mode="unusable"`` returns None, the case that must fall back to the walk
-    rather than read as "clean".
+    ``mode="unusable"`` returns None, which must fall back to the walk instead
+    of reading as "clean".
     """
 
     def __init__(self, feats, mode="ok"):
@@ -81,7 +81,7 @@ def _read_member_like_the_real_one(obj, name):
     """Mirror `solidworks_mcp...assembly._read_member` exactly.
 
     It calls the member and FALLS BACK TO THE BOUND MEMBER ITSELF when the call
-    raises -- that fallback is precisely what made the guard fail open, so the
+    raises; that fallback is what made the guard fail open, so the
     fake must reproduce it or these tests prove nothing.
     """
     member = getattr(obj, name, None)
@@ -176,7 +176,7 @@ def test_clean_baseline_then_clean_scan_stays_quiet():
 # --- the guard is actually WIRED INTO copy_with_mates ----------------------
 # On a healthy build the guard emits nothing, so "silent" is indistinguishable
 # from "never ran" in a build log. These two drive the real `copy_with_mates`
-# body -- with the COM call stubbed -- so the wiring itself is proven, not
+# body (with the COM call stubbed) so the wiring itself is proven, not
 # inferred from a green build.
 
 
@@ -187,7 +187,7 @@ class FakeComponent:
 class FakeAssemblyDoc:
     """Stands in for the IAssemblyDoc wrapper `copy_with_mates` binds.
 
-    ``creates`` are the mate features the copy APPENDS -- staged inside
+    ``creates`` are the mate features the copy APPENDS, staged inside
     CopyWithMates2, not before it, because the guard deliberately ignores
     faults that already existed when the copy started.
     """
@@ -258,7 +258,7 @@ def test_the_raised_message_names_the_remedy_and_the_slots(_stub_com):
 
 
 def test_copy_with_mates_stays_quiet_when_the_copy_is_clean(_stub_com):
-    """The negative control -- silence here means healthy, not un-wired."""
+    """The negative control: silence here means healthy, not un-wired."""
     adapter = _wire_adapter(
         _chain(("Coincident1", (0, False))),
         creates=[FakeFeature("Distance32", (0, False))])

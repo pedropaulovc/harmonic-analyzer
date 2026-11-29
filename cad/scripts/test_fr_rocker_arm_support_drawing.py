@@ -237,7 +237,7 @@ class _FakeSketchManager:
     which a fake hard-wired to ``False`` cannot tell apart from a restore that
     always writes ``False``. ``snap_at`` picks which endpoint inference moves,
     and ``raises`` makes ``CreateLine`` fail so the restore can be proved on
-    the exception path -- a leaked ``AddToDB = True`` poisons every later
+    the exception path; a leaked ``AddToDB = True`` poisons every later
     sketch on the shared seat, which is the whole reason for the guard.
     """
 
@@ -365,7 +365,7 @@ def test_section_cut_uses_parent_sketch_coordinates(
 
     ``seat_add_to_db`` is the mode the seat arrives in. Restoring the value we
     found is not the same as writing ``False``, and only the ``True`` case can
-    tell them apart -- a seat an earlier leaf left in direct-to-DB mode must
+    tell them apart, since a seat an earlier leaf left in direct-to-DB mode must
     not be silently reset by a drawing recipe.
     """
     doubles = _section_doubles(monkeypatch, scale, add_to_db=seat_add_to_db)
@@ -400,7 +400,7 @@ def test_section_cut_restores_the_seat_when_the_line_fails(
 
     This is the failure the guard exists for: ``AddToDB`` is a session-global
     sketch mode, so a helper that sets it and dies leaves every later sketch on
-    that seat -- in this leaf and the next one -- authoring direct to the
+    that seat (in this leaf and the next one) authoring direct to the
     database with no inference at all. The restore therefore belongs in a
     ``finally``; dropping it back to the success path passes every other test
     in this file.
@@ -431,7 +431,7 @@ def test_section_cut_refuses_a_cutting_line_inference_moved(monkeypatch, moved) 
     station at the rail face), and the tilt only surfaced much later, as a
     missing cut-face line in a different recipe's dimension pick. Inference
     snaps whichever end lands near a witness entity, so both endpoints are
-    read back -- checking only the end point is a tilt of the same magnitude
+    read back; checking only the end point is a tilt of the same magnitude
     about the other pivot.
     """
     doubles = _section_doubles(

@@ -388,7 +388,7 @@ def test_chain_slack_run_clears_the_chain_plane_parts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # R9-30: the solved integer-link sag must clear every placed part in
-    # the chain plane -- in plane, or axially by the band the chain sweeps.
+    # the chain plane: in plane, or axially by the band the chain sweeps.
     assembly._assert_chain_slack_clearance()
     run = assembly._slack_run_points()
     assert math.isclose(

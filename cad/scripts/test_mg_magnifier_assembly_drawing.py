@@ -1449,7 +1449,7 @@ def test_a_stock_screw_length_change_reprints_its_bom_fraction(
 
 def test_a_screw_length_off_the_sixty_fourths_refuses_the_bom(monkeypatch) -> None:
     # A metric 8 mm stock (0.31496 in, 0.0625 mm off 5/16) has no catalogue
-    # fraction: the BOM refuses rather than print a rounded one.
+    # fraction: the BOM refuses instead of printing a rounded one.
     import importlib
 
     import mg_vn_magnifying_bracket_screw_spec as bracket_screw

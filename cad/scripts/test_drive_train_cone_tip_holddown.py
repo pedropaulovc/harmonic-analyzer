@@ -21,7 +21,7 @@ import pytest
 
 def test_post_fillisters_engage_the_plate_tap_at_least_084d() -> None:
     """I22: each MHA-DT-VN-61 seats on the post's counterbore floor and runs into
-    the MHA-DT-20 tap by its cut length past the post's grip -- never proud of
+    the MHA-DT-20 tap by its cut length past the post's grip, never proud of
     the plate underside, and 0.84D of thread after the tap's edge break (owner
     ruling 2026-11-24, fit audit part 2 S2)."""
     import build_dt_drive_train_assembly as bdt
@@ -60,7 +60,7 @@ def test_tip_block_stands_on_the_plate_at_its_print_worst() -> None:
 
 def test_block_plus_x_face_is_held_against_the_plates_west_edge() -> None:
     """Both riders take the plate's frame (ROT_Y_INCLINE), whose local +x is
-    machine west, so the block's +X face -- where the width's band lands --
+    machine west, so the block's +X face (where the width's band lands)
     must be checked against the plate's authored +x (west) edge."""
     import build_dt_drive_train_assembly as bdt
     import dt_cone_swing_platform_geometry as geometry
@@ -324,7 +324,7 @@ def test_west_edge_is_proven_over_the_whole_swing() -> None:
     assert gap == min(clear for clear, _swing in bdt.SWING_OCCUPANT_CLEARANCE.values())
     assert gap >= bdt.SWING_SEAT_RUNNING_CLEARANCE
     assert bdt.SWING_OCCUPANT_CLEARANCE[occupant][0] == gap
-    # The north pedestal gap is checked over the whole swing, not only at the
+    # Check the north pedestal gap over the whole swing as well as the
     # engaged pose; the sweep's minimum is never above the engaged gap.
     engaged = bdt.west_edge_arbor_gaps(0.0)[1]
     assert sweep["north arbor pedestal"] <= engaged
@@ -332,8 +332,8 @@ def test_west_edge_is_proven_over_the_whole_swing() -> None:
 
 def test_swing_occupants_are_the_parts_standing_on_the_seats() -> None:
     """Main (review of 7240ae0de): the thing the swinging plate can hit is the
-    part standing on a base seat -- the rocker-arm support, the pivot blocks,
-    the pinion spring, the nameplate -- not the screw holding it, so those are
+    part standing on a base seat (the rocker-arm support, the pivot blocks,
+    the pinion spring, the nameplate), not the screw holding it, so those are
     checked by plan footprint; only the column tube, round in its socket, keeps
     a radius.  Every occupant clears the plate by SWING_SEAT_RUNNING_CLEARANCE
     over the whole swing, and each footprint covers the seats that hold it."""
@@ -425,8 +425,8 @@ def test_south_east_chamfer_is_what_clears_column_socket_0(monkeypatch) -> None:
     gap, swing = bdt.SWING_OCCUPANT_CLEARANCE["column socket 0"]
     assert gap >= bdt.SWING_SEAT_RUNNING_CLEARANCE
     # The nearest pass is at the end of the certified swing, where the column
-    # stands almost on the plate's axis: the south edge passes it, not only
-    # the corner.
+    # stands almost on the plate's axis and the south edge passes it in addition
+    # to the corner.
     assert swing == pytest.approx(bdt.P1_SWEEP_DEG[1])
     pivot = (bdt._PPIVOT[0], bdt._PPIVOT[2])
     socket, radius = bdt.SWING_ROUND_OCCUPANTS["column socket 0"]

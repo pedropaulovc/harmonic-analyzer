@@ -40,7 +40,7 @@ def test_deburr_band_clears_receiver_and_retains_full_threads():
     )
     # The long leg still leaves an end flat: the deburr cannot reach the axis.
     assert anchor.thread_major_radius_mm - maximum > 0.2
-    # Include the adverse angular corner, not only the nominal 45-degree leg.
+    # Include the adverse angular corner in addition to the nominal 45-degree leg.
     maximum_axial = maximum / math.tan(
         math.radians(spec.CHAMFER_ANGLE_DEG - spec.CHAMFER_ANGLE_TOLERANCE_DEG)
     )

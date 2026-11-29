@@ -192,7 +192,7 @@ def test_the_dish_ends_on_its_floor_at_every_printed_size() -> None:
 def test_the_dish_dimensions_stack_clear_of_each_other_and_the_rim() -> None:
     """The rim's diameters nest left of the rim (each one's extension lines
     inside the next one's dimension line), and the dish depth's text stands
-    clear of its rim extension line rather than on it, as the 6de7230aa 1.2
+    clear of its rim extension line instead of on it, as the 6de7230aa 1.2
     did."""
     from _layout_geometry import estimate_text_box
 

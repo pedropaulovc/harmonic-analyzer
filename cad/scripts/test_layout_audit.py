@@ -430,7 +430,7 @@ def _mha_092_pre_287c_sheet():
     """MHA-DT-21's three collisions as Main's I31 eye pass measured them, rebuilt
     as display data (the calibration run's own dump replaces this once logged):
 
-    * plan "20.8" 0.68 mm left of "8.42" -- same view, no overlap;
+    * plan "20.8" 0.68 mm left of "8.42" (same view, no overlap);
     * the pinch-clearance callout (front view) over the right view's "6.0",
       overlapping it 1.3 x 4.8 mm;
     * the ADJUSTER callout (front view) printed INSIDE the right view's face,
@@ -498,7 +498,7 @@ I31_RIGHT_BODY_MM = (141.31, 93.81, 159.43, 164.17)
 
 def test_mha_092_i31_ink_fails_on_every_collision_the_eye_pass_found():
     """Positive control on the I31 render's own ink: Main's text collisions
-    gate -- "20.8"/"8.42" 0.68 mm apart, the pinch callout on the 6.0, and the
+    gate: "20.8"/"8.42" 0.68 mm apart, the pinch callout on the 6.0, and the
     adjuster callout over the right view's body."""
     by_view = {"plan": [], "front": [], "right": []}
     for name, (view, text, box) in I31_TEXT_MM.items():
@@ -884,7 +884,7 @@ def test_hb_render_5_fixed_cross_tap_passes_the_block_rules():
 
 def test_every_drawing_task_targets_and_caches_its_layout_report():
     """Main's rider: the report rides the remote cache, so a leaf restored
-    from cache still carries its findings -- it is a declared target of every
+    from cache still carries its findings; it is a declared target of every
     drawing task and one of the outputs the cache stores and restores. It is
     not a release output (cut_release stages ``spec.outputs`` only)."""
     import importlib.util
@@ -1082,8 +1082,8 @@ def _weight_contrast_pdf(path, edge_width, annotation_width, *, extra_paths=""):
     return path
 
 
-# cone-tip-block section A-A: GetLineInfo answers (0, -8)..(0, 8) mm -- the
-# view's model space -- for a cutting line printed at x 72 mm.
+# cone-tip-block section A-A: GetLineInfo answers (0, -8)..(0, 8) mm (the
+# view's model space) for a cutting line printed at x 72 mm.
 CTB_SECTION_A = {
     "label": "A",
     "line": [0.0, -0.008, 0.0, 0.0, 0.008, 0.0],
@@ -1328,7 +1328,7 @@ CSP_DETAIL_B = [1.0, -1.0, 0.1768134, 0.1406615, 0.0, 0.1828134, 0.1406615, 0.0,
                 3.0, 0.1849758, 0.1445509, -0.0, 0.00635, 0.0]
 CSP_DETAIL_B_SPAN = ["B", 0.1860114, 0.1383209, 0.1896602, 0.1444931]
 # Detail View B: the C'BORE SLOT note's leader crosses 11.00's dimension line
-# mid-span -- the one true leader crossing on the sheet.  Recorded ink from
+# mid-span, the one true leader crossing on the sheet.  Recorded ink from
 # the retired slot layout (user ruling 2026-09-29 replaced the slot with the
 # HoldDownZ counterbored hole, whose callout prints on section C-C, not in
 # detail B); it stays verbatim as the audit's leader-crossing control.
@@ -1554,7 +1554,7 @@ def test_a_crop_profile_printing_neither_arc_nor_label_is_no_annotation(
 
 def test_a_real_detail_circle_still_gates_its_unprinted_label():
     """The negative control: DETAIL D's ring prints, so its label is held to
-    the printed "D" -- matched when it prints, unmatched when it does not."""
+    the printed "D": matched when it prints, unmatched when it does not."""
     view = _view("Drawing View1", LEVER_VIEW1, [], detail_circles_info=LEVER_DETAIL_D)
     ring = [*ELSEWHERE_INK, *_printed_ring(0.2353187, 0.235, 0.00375)]
     label = ["D", 0.2322, 0.2173, 0.2362, 0.2229]
@@ -1569,8 +1569,8 @@ def test_a_real_detail_circle_still_gates_its_unprinted_label():
 
 def test_arrow_clearance_to_a_balloon_is_measured_to_its_ring():
     """Codex P2 on f81d7ff3a: a 5 mm balloon's bounding square put an arrow
-    7.5 mm out along the diagonal 0.4 mm from "text" -- 2.5 mm from the ring,
-    past the 2 mm rule. Square-side arrows keep gating as before."""
+    7.5 mm out along the diagonal 0.4 mm from "text" (2.5 mm from the ring,
+    past the 2 mm rule). Square-side arrows keep gating as before."""
     from _layout_audit import find_arrows_near_text, find_extensions_near_text
     from _layout_geometry import AnnotationGeometry, SheetGeometry
 
@@ -1594,7 +1594,7 @@ def test_arrow_clearance_to_a_balloon_is_measured_to_its_ring():
 
 
 def test_a_leader_across_a_section_cutting_line_gates():
-    """Main's ruling: gating -- the MHA-DT-10 finish leader was moved off its
+    """Main's ruling: gating; the MHA-DT-10 finish leader was moved off its
     A-A line for exactly this."""
     callout = _hole_callout(
         "C", [(0.160, 0.120, 0.190, 0.150), (0.190, 0.150, 0.230, 0.150)], [("THRU", 0.190, 0.1502)]
@@ -2312,8 +2312,8 @@ def test_split_runs_are_matched_as_a_complete_assignment():
 
 def test_whole_and_split_matches_are_assigned_together():
     """Codex P2 on 7e08a6b17: the plain "A" took its nearest "A" (P) before
-    split runs were considered, and "A <MOD-DIAM> B" -- whose "B" only P
-    can precede -- went text-unmatched although the plain "A" had another
+    split runs were considered, and "A <MOD-DIAM> B" (whose "B" only P
+    can precede) went text-unmatched although the plain "A" had another
     "A" (Q) in reach."""
     plain = TextItem("A", 0.1020, 0.100, 0.0035)
     split = TextItem("A <MOD-DIAM> B", 0.1000, 0.100, 0.0035)
@@ -2574,7 +2574,7 @@ def test_an_overload_fallback_is_not_a_read_error():
 
 
 def test_a_required_read_answering_none_is_a_read_error(monkeypatch):
-    """SolidWorks often fails a getter by answering None rather than raising:
+    """SolidWorks often fails a getter by answering None instead of raising:
     an annotation whose display data is None loses all its ink, so it counts."""
     import _drawing_layout_audit as collector
 
@@ -2989,7 +2989,7 @@ def test_a_page_the_size_of_another_sheet_fails_loud(monkeypatch):
 
 def test_a_collector_fault_carries_what_was_collected(monkeypatch):
     """Main's ruling: fail loud, no report on a fault, but the error and a
-    warn say how far the collector got -- the sheets dumped with their
+    warn say how far the collector got: the sheets dumped with their
     refused reads, and the refusals on the sheet it died in."""
     from pathlib import Path
 
@@ -3620,7 +3620,7 @@ def test_a_dimensions_own_extension_line_through_its_text_gates():
 
 def test_a_dimensions_own_dimension_line_through_its_text_gates():
     """Main's gate-gap sweep (2): a dimension line struck through its own
-    text had no finder -- text-on-line skips an annotation's own ink and the
+    text had no finder, since text-on-line skips an annotation's own ink and the
     own-text finders covered only witness lines and leaders. The line the
     text sits on (along the row's baseline) is not a strike, and nor is a
     line clear of the row."""

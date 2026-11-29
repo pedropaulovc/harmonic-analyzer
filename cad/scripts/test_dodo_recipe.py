@@ -1,7 +1,7 @@
 """Regression test for the recipe-change detector in ``dodo.py`` (D2 fix).
 
 ``_RecipeTracker`` must decide FULL-vs-REFRESH from the recipe *content* digest
-compared against the value saved on the last SUCCESSFUL run -- never from doit's
+compared against the value saved on the last SUCCESSFUL run, never from doit's
 injected ``changed`` arg, which is corrupted after an intervening failed task.
 """
 
@@ -100,7 +100,7 @@ def test_recipe_tracker_full_vs_refresh(tmp_path):
 
 
 def test_recipe_tracker_detects_any_recipe_member(tmp_path):
-    """Editing a shared helper (not just the assembly script) must trigger FULL."""
+    """Editing a shared helper must trigger FULL, just like editing the assembly script."""
     dodo = _load_dodo()
     recipe = tmp_path / "build_x_assembly.py"
     helper = tmp_path / "_session.py"
@@ -1831,7 +1831,7 @@ def test_cached_drawing_lock_first_seen_under_seat_still_recovers(
     tmp_path, monkeypatch
 ):
     """Outside probe: miss. A peer publishes while we queue; the under-seat
-    probe is the first to hit the lock -- it still gets the release + one
+    probe is the first to hit the lock; it still gets the release + one
     re-probe instead of failing (CodeRabbit, #754)."""
     dodo = _load_dodo()
     output = tmp_path / "pd-platen-guide.SLDDRW"
@@ -2032,7 +2032,7 @@ def test_content_checker_yaml_non_yaml_load_error_propagates(tmp_path):
 def test_content_checker_digest_is_checkout_eol_independent(tmp_path):
     """Issue #255: Git-equivalent text content must produce one digest whether a
     Windows checkout materialises LF, CRLF, or mixed line endings. Binary inputs
-    remain byte-sensitive -- newline bytes can be meaningful inside a binary."""
+    remain byte-sensitive, since newline bytes can be meaningful inside a binary."""
     dodo = _load_dodo()
     digest = dodo.ContentChecker._digest
 
@@ -2055,7 +2055,7 @@ def test_content_checker_digest_is_checkout_eol_independent(tmp_path):
 
 
 def test_part_cache_key_is_checkout_eol_independent(tmp_path):
-    """Exercise #255 through the real cache-key boundary, not only its digest
+    """Exercise #255 through the real cache-key boundary in addition to its digest
     helper: changing one Python dep's checkout representation must leave the final
     task key unchanged while a semantic source edit must move it."""
     dodo = _load_dodo()
@@ -2070,7 +2070,7 @@ def test_part_cache_key_is_checkout_eol_independent(tmp_path):
 
 def test_content_checker_check_modified_ignores_comment(tmp_path):
     """The full check_modified path (mtime + size differ for a comment edit) must
-    still report NOT-modified -- the stock MD5Checker would short-circuit to
+    still report NOT-modified; the stock MD5Checker would short-circuit to
     modified on the size delta before ever comparing content."""
     dodo = _load_dodo()
     checker = dodo.ContentChecker()
@@ -2136,7 +2136,7 @@ class _FakeStat:
 
 def test_artefact_digest_is_recipe_not_bytes():
     """A .SLDPRT/.SLDASM digest is its producing task's build-input recipe, NOT the
-    artefact bytes -- so it is computed WITHOUT ever reading the (possibly absent /
+    artefact bytes, so it is computed WITHOUT ever reading the (possibly absent /
     byte-churned) artefact, and equals the part task's file_dep recipe digest."""
     dodo = _load_dodo()
     stem = dodo.part_stems()[0]
@@ -2189,7 +2189,7 @@ def test_shop_file_readers_stay_outside_every_com_leaf():
 def test_verify_gate_logic_off_build_closure_is_a_file_dep():
     """A verify gate whose LOGIC lives in a module on NO assembly's build
     closure (so it rides no .SLDASM digest) MUST list that module as a direct
-    file_dep -- else a change to the gate logic leaves the verify-*.ok stamp
+    file_dep, or a change to the gate logic leaves the verify-*.ok stamp
     stale-fresh and SKIPS the gate (codex PR #193: the transient-drive replay
     lives in _assembly_postbuild.py, off every build closure). Derive each leaf's
     helpers from the Python entry points it actually executes, not from a shared
@@ -2253,7 +2253,7 @@ def test_verify_gate_logic_off_build_closure_is_a_file_dep():
 def test_artefact_digest_immune_to_byte_churn():
     """THE idempotency fix: a SolidWorks save rewrites a part's bytes (new mtime +
     size) without changing its geometry inputs. check_modified must report
-    NOT-modified -- the stored recipe digest still matches -- so the dependent
+    NOT-modified (the stored recipe digest still matches) so the dependent
     assembly is not refreshed for nothing. A stored BYTE md5 (the one-time migration
     off the old checker, or a genuine recipe change) still reports modified."""
     dodo = _load_dodo()
@@ -2278,7 +2278,7 @@ def test_artefact_digest_immune_to_byte_churn():
 
 
 def test_seat_part_order_is_a_permutation(monkeypatch):
-    """_seat_part_order reorders but never drops/duplicates a part -- the spine must
+    """_seat_part_order reorders but never drops/duplicates a part; the spine must
     still cover exactly part_stems(), or a part would silently never build."""
     dodo = _load_dodo()
     monkeypatch.setenv("HARMONIC_BUILD_ORDER_SEED", "seat-A")
@@ -2335,7 +2335,7 @@ def test_com_seat_acquires_sets_env_and_releases(tmp_path, monkeypatch):
 def test_com_seat_wait_gets_its_own_top_level_span(tmp_path, monkeypatch):
     """A busy-seat poll is BOTH a log per poll and its own ``com.seat.wait <label>``
     span. That span is top-level and ends at acquisition, so the caller's ``task``
-    span is its SIBLING, timing the work alone -- the wait can never inflate it."""
+    span is its SIBLING, timing the work alone so the wait can never inflate it."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
     dodo = _load_dodo()
     acquire = dodo._COM_LOCK.acquire
@@ -2586,8 +2586,8 @@ def test_vendor_part_warning_only_at_actual_build(
 def test_cached_part_miss_emits_four_sibling_phase_spans(tmp_path, monkeypatch):
     """A cached COM task is FOUR top-level spans, never nested: the cache probe (the
     Azure restore attempt), the seat wait, the task itself (starting once the seat is
-    held), and the publish. Each phase is then timed for what it is -- crucially the
-    ``task`` span cannot absorb the queueing or the network transfers."""
+    held), and the publish. Each phase is timed separately, so the ``task`` span
+    cannot absorb queueing or network transfers."""
     dodo = _load_dodo()
     script = tmp_path / "build_pn_pen_rod.py"
     script.write_text("", encoding="utf-8")
@@ -2642,7 +2642,7 @@ def test_autostart_ensures_sw_as_a_top_level_sibling_before_the_task(
 ):
     """With autostart ON, the first COM build brings SolidWorks up via a TOP-LEVEL
     ``sw.ensure_ready`` span positioned AFTER the under-seat re-probe and BEFORE the
-    ``task`` span -- never nested inside it, so the task span stays pure build-work
+    ``task`` span, never nested inside it, so the task span stays pure build-work
     timing (regression guard: an earlier cut called ensure_ready inside _exec_com,
     nesting it under the task span)."""
     dodo = _load_dodo()
@@ -2853,8 +2853,8 @@ def test_farm_restore_span_names_its_cache_key(monkeypatch):
 
 
 def test_com_seat_is_reentrant_within_a_process(tmp_path, monkeypatch):
-    """filelock counts same-process acquisitions, so a nested ``_com_seat`` (defensive
-    -- no COM action nests today) neither deadlocks nor releases the seat early: the
+    """filelock counts same-process acquisitions, so a nested ``_com_seat`` (defensive,
+    as no COM action nests today) neither deadlocks nor releases the seat early: the
     lock stays held until the OUTERMOST exit."""
     monkeypatch.setenv("HARMONIC_COM_LOCK", str(tmp_path / "seat.lock"))
     dodo = _load_dodo()
@@ -2867,9 +2867,9 @@ def test_com_seat_is_reentrant_within_a_process(tmp_path, monkeypatch):
 
 def test_com_tasks_carry_no_inter_com_task_dep():
     """DAG accuracy: with the spine gone, part/assembly/verify tasks must
-    carry NO ``task_dep`` on another COM task -- ordering comes from their real
+    carry NO ``task_dep`` on another COM task; ordering comes from their real
     file_dep on built artefacts, serialization from the seat lock. (export/release
-    DO carry real gate edges -- asserted separately below.)
+    DO carry real gate edges, asserted separately below.)
 
     ``verify:soundness`` and ``package:features`` are seat-free aggregators over
     their own COM leaves. Their explicit edges include those leaves in the
@@ -2897,7 +2897,7 @@ def test_com_tasks_carry_no_inter_com_task_dep():
 
 def test_export_is_gated_on_the_sw_verify_suites():
     """export writes neutral formats + refreshes the comparison gallery into cad/out,
-    so it must run only AFTER the SW verify gates pass -- a real edge that used to be
+    so it must run only AFTER the SW verify gates pass, a real edge that used to be
     implicit in the spine (fable review)."""
     dodo = _load_dodo()
     deps = set(dodo.task_export()["task_dep"])
@@ -2919,7 +2919,7 @@ def test_release_is_gated_on_every_gate_and_staged_drawing():
 
 
 def test_part_tasks_cover_every_stem_once(monkeypatch):
-    """The per-seat yield order must still emit EXACTLY every part stem once -- a
+    """The per-seat yield order must still emit EXACTLY every part stem once; a
     dropped/duplicated stem would silently never build (the old
     _assert_spine_complete coverage check, reframed for the yield order)."""
     monkeypatch.setenv("HARMONIC_BUILD_ORDER_SEED", "seat-A")
@@ -2931,7 +2931,7 @@ def test_part_tasks_cover_every_stem_once(monkeypatch):
 
 def test_assembly_artefact_digest_folds_in_refs():
     """An assembly's stable digest folds its own recipe together with each referenced
-    artefact's digest, recursively -- so a leaf-part input change propagates up to
+    artefact's digest recursively, so a leaf-part input change propagates up to
     every ancestor (correct invalidation) while pure save-churn of an unchanged part
     does not (idempotency)."""
     dodo = _load_dodo()
@@ -2946,14 +2946,14 @@ def test_assembly_artefact_digest_folds_in_refs():
         rp = dodo._sldasm(ref) if ref in dodo.ASSEMBLY_ORDER else dodo._sldprt(ref)
         h.update((dodo._stable_artefact_digest(rp) or "").encode())
     assert got == h.hexdigest()
-    # The refs genuinely contribute -- it is not merely the own-recipe digest.
+    # The refs contribute to the digest; it differs from the own-recipe digest.
     assert got != dodo._digest_files(dodo._recipe_files(asm))
 
 
 def test_unknown_artefact_falls_back_to_byte_md5(tmp_path):
     """A .SLDPRT that is not a declared part/assembly target (e.g. a native
     seat-calibration fixture spring) has no recipe in the graph, so the digest
-    falls back to the stock byte md5 rather than crashing or fabricating one."""
+    falls back to the stock byte md5 instead of crashing or fabricating one."""
     from doit.dependency import get_file_md5
 
     dodo = _load_dodo()
@@ -2998,7 +2998,7 @@ def test_digest_files_is_location_independent(tmp_path):
     """P2 #1 (PR #103 review): the recipe digest must be IDENTICAL across checkout
     roots, because it now feeds the cross-machine remote-cache key via
     ``_stable_artefact_digest``. ``_digest_files`` tags each member by its
-    REPO-RELATIVE path (``_rel_tag``), not its absolute path -- an absolute tag would
+    REPO-RELATIVE path (``_rel_tag``), not its absolute path; an absolute tag would
     shift every assembly's key per seat and silently kill cross-machine cache hits."""
     dodo = _load_dodo()
 
@@ -3221,8 +3221,8 @@ def test_shared_post_mount_interference_depth_matches_the_part():
 def test_recipe_digest_ignores_yaml_comments(tmp_path):
     """Option A reaches the ASSEMBLY recipe digest too: _digest_files folds YAML
     members in by parsed content, so a comment/reflow edit to a recipe YAML leaves
-    the digest unchanged (no spurious FULL rebuild), while a real value change --
-    or any non-YAML recipe member edit -- still flips it."""
+    the digest unchanged (no spurious FULL rebuild), while a real value change
+    (or any non-YAML recipe member edit) still flips it."""
     dodo = _load_dodo()
     yaml_cfg = tmp_path / "channels.yaml"
     script = tmp_path / "build_x_assembly.py"
@@ -3256,12 +3256,12 @@ def test_kinematics_verify_depends_on_pen_driver_and_truth_model():
     TRANSIENTLY by verify:kinematics instead, so the guard for "an edit to
     pen_driver/truth_model must invalidate the stamp" moved from the pen build
     recipe to dodo.task_verify's kinematics file_dep (see the comment block there).
-    Pin that it's actually still wired up -- a dropped file_dep would leave a fresh
+    Pin that it is still wired up: a dropped file_dep would leave a fresh
     verify-kinematics.ok stamp valid after a pen_driver/truth_model edit and SKIP
     the re-authored equation entirely. Ditto the config VALUES those modules read
     (machine/output.yaml + channels.yaml): post-#221 they ride no pen .SLDASM
     recipe either, so they must be direct file_deps too (codex #224). (_config.py
-    itself needs no direct dep -- it stays on pen's build closure, so it rides
+    itself needs no direct dep because it stays on pen's build closure and rides
     the pn-pen.SLDASM recipe digest.)"""
     dodo = _load_dodo()
     kinematics = next(t for t in dodo.task_verify() if t["name"] == "kinematics")
@@ -3336,7 +3336,7 @@ def test_retry_waits_out_a_cold_start_instead_of_spending_an_attempt(monkeypatch
 
     Measured on the seat: force_recover ran its full budget, ended
     final_state=starting, and the retry it released died inside the adapter's
-    60 s COM-attach window -- a slot burned on a SolidWorks that could not have
+    60 s COM-attach window, burning a slot on a SolidWorks that could not have
     answered. The retry has to wait for the cold start first.
     """
     dodo = _load_dodo()
@@ -3406,7 +3406,7 @@ def test_post_recovery_grace_is_bounded_not_a_second_full_budget(monkeypatch):
 
     force_recover already waits the whole budget; if wait_until_ready waited
     another, a genuinely dead SolidWorks would burn ~30 min per retry and ~90 min
-    before the build failed -- worse than the wasted retry the wait prevents.
+    before the build failed, worse than the wasted retry the wait prevents.
     """
     dodo = _load_dodo()
     lifecycle = dodo._sw_lifecycle
@@ -3465,7 +3465,7 @@ def test_abandoning_the_grace_is_recorded_on_the_span(monkeypatch):
     """Giving up on the wait is a decision inside sw.wait_ready.
 
     The retry that follows an abandoned grace will probably fail, so the trace
-    has to show WHEN the wait was given up on -- a span that merely ran its
+    has to show WHEN the wait was given up on; a span that merely ran its
     full length looks identical to one that waited successfully.
     """
     dodo = _load_dodo()
@@ -3565,7 +3565,7 @@ def test_export_cache_ships_every_file_it_certifies():
     `release-neutral.json` records a sha256 + byte count per bundle file and
     `cut_release` refuses to stage a file whose bytes moved, so any inventory
     member missing from the cache payload means a farm-run export certifies bytes
-    the submitter never receives -- it keeps its own older, recipe-equivalent copy,
+    the submitter never receives: it keeps its own older, recipe-equivalent copy,
     and the release dies at staging (v36: `alignment-pinion_isometric.png`).
     Renders are the sharp case: they are not reproducible across seats.
     """
@@ -3622,7 +3622,7 @@ def test_check_gates_depend_on_everything_they_execute():
     conservative whole-config on any unclassified use) must all be declared
     ``file_dep``s. ``check:math`` missed ``build_sm_summing_assembly.py`` and
     ``sm_gooseneck_geom.py``: a gooseneck edit left the stamp green (2026-09-23),
-    and only an unrelated config change later re-ran it -- red.
+    and only an unrelated config change later re-ran it, failing red.
 
     Not covered by this derivation, so still hand-listed where a gate needs
     them: modules ``module_deps_of`` excludes by design (``_buildgraph``,
@@ -3903,8 +3903,8 @@ def test_every_python_action_passes_doits_argument_rules():
     default.  ``gallery`` passed ``_run`` straight through after ``_run`` gained a
     keyword-only ``task=None``, and the break surfaced only inside ``release``,
     the one command that runs ``gallery`` (v37, 2026-09-27).  Prepare every
-    action's arguments through doit's own code so the whole graph is checked
-    offline, not just the tasks a build happens to execute."""
+    action's arguments through doit's own code to check the whole graph offline,
+    covering tasks a normal build skips."""
     from doit.action import PythonAction
     from doit.loader import load_tasks
 

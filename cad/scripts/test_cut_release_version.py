@@ -24,7 +24,7 @@ import trim_renders
 def test_release_refuses_an_incomplete_or_stale_comparison_gallery(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The `gallery` task owns the showcase and fails loud, so staging must too:
+    """The `gallery` task owns the release gallery and fails loud, so staging must too:
     a missing overlay, or a gallery older than the geometry it claims to show,
     would publish a dishonest release."""
     comparisons = tmp_path / "comparisons"
@@ -281,8 +281,8 @@ def test_staged_readout_procedure_references_resolve_inside_the_bundle(
     tmp_path, readout_report
 ):
     """READOUT.md sends the reader to the operating explanation; a release
-    consumer has only the bundle, so that page -- and the pages IT cross-links
-    with ./ -- must be staged beside it, every ./ link among them must resolve
+    consumer has only the bundle, so that page (and the pages IT cross-links
+    with ./) must be staged beside it, every ./ link among them must resolve
     within the stage, and every link that points OUT of the bundle must be
     rewritten to something the reader can follow: a blob URL at the release
     tag for a tracked repo file, plain text naming the path for the

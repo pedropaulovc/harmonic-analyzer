@@ -64,7 +64,7 @@ def test_tap_depths_follow_the_blind_seat_law_at_the_xx_band() -> None:
     drill = joint.ROD_TAP_SPEC.depth_mm
     longest_rod_thread = 0.30 * _IN + band
     # The rod's longest thread stops a reserve short of the shallowest full
-    # thread, so the shoulder -- not the tip -- seats.
+    # thread, so the shoulder (not the tip) seats.
     assert (thread - band) - longest_rod_thread >= joint.SEAT_TIP_RESERVE - 1e-9
     # A plug tap's five-pitch lead fits under the deepest thread.
     assert (drill - band) - (thread + band) >= 5.0 * _P - 1e-9

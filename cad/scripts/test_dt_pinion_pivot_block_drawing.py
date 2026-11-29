@@ -267,7 +267,7 @@ def test_views_carry_no_hidden_lines() -> None:
 
 def test_rig_layout_sets_the_front_block_by_feeler_off_the_back_stop() -> None:
     # User ruling (c): the blocks locate the swing cluster.  Codex #854/#858
-    # P1 (Main): the pose IS the fit-up stack -- back strap hard on the back
+    # P1 (Main): the pose IS the fit-up stack: back strap hard on the back
     # block, the drum hard on it, the front strap one shim off the drum's front
     # end (the shaft's drilling set-up, ruling 3), and the front block one
     # feeler off the front strap.
@@ -431,7 +431,7 @@ def test_front_block_feeler_setting_is_the_ruled_range() -> None:
 def test_manufactured_block_span_is_the_solid_stack_plus_one_feeler() -> None:
     # Codex #854 P1: the span between the blocks is the solid stack (strap,
     # drum, strap) plus the one feeler end play.  Codex #854/#858 P1 (Main):
-    # the saved pose carries exactly that span -- no extra pose air -- so the
+    # the saved pose carries exactly that span (no extra pose air), so the
     # base seats cut from it fit the single-feeler fit-up.  Ruling 3 adds the
     # drum shim the pinned straps were drilled on.
     import pinion_rig_layout as rig
@@ -512,7 +512,7 @@ def test_torque_shaft_bears_the_front_block_at_the_worst_fitted_stack() -> None:
     # floor): .01 shorter falls under it.
     assert bearing - xx_in < required
     # Other extreme: the longest shaft in the shortest stack stands proud of
-    # the front block, and nothing sits on its axis there -- the MHA-DT-16 lever
+    # the front block, and nothing sits on its axis there; the MHA-DT-16 lever
     # hub rides the lift rod, which the blocks carry off the shaft axis.
     longest_shaft = rig.TORQUE_SHAFT_LEN + xx_in
     shortest_outer = 2.0 * (depth - xx_in) + rig.INNER_SPAN - shrink

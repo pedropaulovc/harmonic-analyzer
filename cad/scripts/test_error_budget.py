@@ -1,6 +1,6 @@
-"""check:budget -- the coefficient-error budget closes and stays tied to the CAD.
+"""check:budget: the coefficient-error budget closes and stays tied to the CAD.
 
-Pins the CONTRACT of cad/config/error_budget.yaml + error_budget.py rather than
+Pins the CONTRACT of cad/config/error_budget.yaml + error_budget.py instead of
 its arithmetic: the linear sensitivities agree with the exact kinematics, the
 readout procedure really cancels common-mode error, the second-harmonic
 correction really removes the nominal-design residual, every toleranced nominal
@@ -84,7 +84,7 @@ def _resolve(dotted: str) -> float:
 
 
 def test_every_toleranced_nominal_is_the_cad_constant(budget, nom):
-    """A feature's `nominal` must be the spec symbol the build reads -- the
+    """A feature's `nominal` must be the spec symbol the build reads, so the
     budget cannot silently drift from the geometry it tolerances."""
     for key, feat in budget["critical_features"].items():
         if feat["nominal"] is None:
@@ -252,7 +252,7 @@ def test_loaded_anchor_geometry_sets_pen_gain_and_hole_sensitivity(nom):
 def test_second_harmonic_correction_removes_the_nominal_residual(report):
     """The slider-crank distortion is the largest nominal term (>1 % of a
     channel's amplitude) and the readout correction takes the broad-input
-    residual below 0.05 % MAE -- the claim tolerance-policy.md rests on."""
+    residual below 0.05 % MAE (the claim tolerance-policy.md rests on)."""
     h = report["harmonics"]["+88"]
     assert 0.010 < h["c2"] / h["c1"] < 0.020
     nde = report["nominal_design_errors"]
@@ -310,8 +310,8 @@ def test_sparse_pair_is_gated_on_the_jointly_drawn_worst_coefficient(budget, rep
     """The two-channel trial's 2 % criterion is a worst COEFFICIENT of one
     machine, so the model draws every source JOINTLY (scatter, both reads of
     each coefficient, the stall at each read, the crank index) on top of the
-    machine's residual and gates the EXPECTED max over k -- the statistic the
-    benchmark actually is. The quantiles and the fraction of machines over the
+    machine's residual and gates the EXPECTED max over k (the statistic the
+    benchmark actually is). The quantiles and the fraction of machines over the
     benchmark are reported, and the RSS of each source's own worst coefficient
     is kept beside it as the conservative (double-counting) envelope."""
     cl = report["closure"]
@@ -700,7 +700,7 @@ def test_knife_load_cases_include_configured_and_scaled_reference_vectors(
 
 def test_lift_vector_is_what_the_procedure_subtracts():
     """A common lift l reads 20*l at k=0 and -l at every ODD k under the machine's
-    own 20-element rule -- the vector the policy tells the operator to subtract.
+    own 20-element rule, the vector the policy tells the operator to subtract.
     A k=0-only correction would leave l at every odd coefficient."""
     lift = 0.041
     lv = eb.ideal_coefficients(np.full(eb.N_ELEMENTS, lift))
@@ -927,7 +927,7 @@ def test_cam_shaft_axis_is_fixed_by_the_frame_not_the_part(nom):
 
 def test_ungated_minimum_pose_fails_unless_waived(budget, report, nom):
     """Every broad input is scored at or just above the conservative component
-    minimum, which build_mg_magnifier_assembly never builds -- only the built
+    minimum, which build_mg_magnifier_assembly never builds; only the built
     station is gated: the report names those
     inputs with their stations, the gate fails on them unless the yaml records
     the waiver (#748), and the offline wire estimate that rides the waiver
@@ -1064,7 +1064,7 @@ def test_pen_gain_runs_on_the_wire_moment_arm_not_the_clamp_station(nom):
 
 def test_rod_drive_is_on_the_crank_side(nom):
     """Machine hand: the rod pin sits at -X of the pivot (crank side) while the
-    bars ride +X -- build_ch_channel_assembly._arc_geometry's -X branch. A +X bar
+    bars ride +X (build_ch_channel_assembly._arc_geometry's -X branch). A +X bar
     therefore reads NEGATIVE at the top of stroke (the lobe lifts the crank
     side), which the procedure absorbs as a sign convention."""
     h = eb.harmonic_content(nom.d_max, nom, null=eb.null_station(nom))
@@ -1087,7 +1087,7 @@ def test_normalisation_uses_only_observable_units():
     """Step 3 of READOUT.md must be executable from what the operator has:
     pen readings in mm and the two ordinate-unit sums S and C2. A synthetic
     trial with a known pen scale, second harmonics and a lift must come back
-    as the set ordinates exactly -- no internal trace unit enters."""
+    as the set ordinates exactly, with no internal trace unit entering."""
     rng = np.random.default_rng(7)
     x = rng.uniform(0.0, 1.0, eb.N_ELEMENTS)
     lift = 0.03
@@ -1110,7 +1110,7 @@ def test_scaled_trial_needs_the_division_to_keep_step_4_a_small_known_vector(
     READOUT.md says: divide each by f and use the quotient everywhere. Executed
     literally on each scaled broad trial that matches the model and recovers
     the unscaled coefficients. The raw table ordinates ALSO recover them on a
-    perfect machine -- the read-vs-set vector absorbs (f - 1) x -- but that
+    perfect machine (the read-vs-set vector absorbs (f - 1) x), but that
     vector is then (1 - f) of the answer, computed from the answer (circular),
     and a real channel-gain error comes out understated by f. With the
     division the vector is the lift-sized known deviation the budget scores."""
@@ -1160,9 +1160,9 @@ def test_scaled_trial_needs_the_division_to_keep_step_4_a_small_known_vector(
 def test_timebase_is_scored_on_the_physical_trace(report, nom):
     """Reading off the crank index samples the REAL trace (calibrated
     ordinates, live idle bars, the CAD's 2nd/3rd harmonics) while the
-    corrections stay at theta_k. On the broad inputs -- now run at the reduced
+    corrections stay at theta_k. On the broad inputs (now run at the reduced
     ordinate scale the pen forces, where the hook motion's 2nd/3rd harmonics
-    are a larger share of the fundamental -- the physical term sits a little
+    are a larger share of the fundamental), the physical term sits a little
     ABOVE the ideal-vector proxy; on the sparse pair the proxy fails outright
     (the 18 idle bars' harmonics), so the gate must score the physical one."""
     tb = report["closed_form"]["timebase"]
@@ -1190,7 +1190,7 @@ def test_monte_carlo_perturbs_the_physical_waveform_not_a_cosine(nom):
     remove that: delta * kappa_i * x_i * cos(2 i theta_k) must survive in the
     scatter (Codex round 21). Decompose the model's response to +1.25 % on
     channel 1 into the fundamental term, the normaliser share and that
-    residual -- the three reproduce it to 1e-4 % FS, and without the residual
+    residual; the three reproduce it to 1e-4 % FS, and without the residual
     the fit is 10x worse. A zero deviation scores exactly zero (the nominal
     residual is the closure's own term, not scatter)."""
     x = eb.reference_inputs()["all_ones"]
@@ -1327,7 +1327,7 @@ def test_position_zones_draw_both_axes_through_the_kinematics(budget, nom):
 def test_cycle_table_always_ends_at_the_travel_stop(nom):
     """A full scale off the 0.25 mm grid gets the stop APPENDED (a short last
     interval), never overwritten onto the last grid row, and the lookup
-    brackets stations from the array -- so a bar at the stop reads the exact
+    brackets stations from the array, so a bar at the stop reads the exact
     full-scale cycle and one inside the short interval interpolates it."""
     odd = dataclasses.replace(nom, d_max=88.1)
     t = eb.cycle_table(odd)
@@ -1550,11 +1550,11 @@ def test_read_draws_rejects_derivative_tables_on_a_different_grid(different_grid
 
 def test_idle_bars_are_physically_live_in_the_monte_carlo(nom):
     """A bar at the stick zero still moves (~0.028 of a full-scale bar), so a
-    gain deviation on an IDLE channel must move the reading -- the nominal lift
+    gain deviation on an IDLE channel must move the reading, since the nominal lift
     the operator subtracts does not know about that channel's own spring. On
     the two-channel input the 18 idle bars sum to ~0.5 of the 2.5 the machine
     reports at k=0, so a coherent +1.25 % on them rescales the two live bars
-    through the normaliser by ~0.25 % FS -- as large as the same deviation on
+    through the normaliser by ~0.25 % FS, as large as the same deviation on
     the live bars themselves; a model that idles them at zero scores 0."""
     x = eb.reference_inputs()["pair_1_20"]
     sens = eb.gain_sensitivities(nom)
@@ -1575,7 +1575,7 @@ def test_readout_term_counts_the_normalising_read(report):
     term nearly equals its k=0 (the lifted square; the second harmonic riding
     r_0 keeps the ratio just under 1) pays for it, all-ones (r_k/r_0 <= 0.05)
     barely. The reported worst single coefficient is the ABSOLUTE bound
-    delta(1 + |a_k|) -- both reads extreme and opposing -- since an RSS of the
+    delta(1 + |a_k|) (both reads extreme and opposing), since an RSS of the
     two half-widths is neither a bound nor a quantile of their difference."""
     ro = report["closed_form"]["readout"]
     one = ro["one_reading_pct_fs_per_input"]
@@ -1623,8 +1623,8 @@ def test_reserved_terms_are_scored_on_the_worst_broad_input(report):
     """The gated readout and knife values must be the worst BROAD input, not
     the all-ones one nor the sparse pair (reported, not gated). The readout
     term converts one reading through s = r_0/(S + C_2): its per-input value
-    is proportional to (S + C_2)/sum x, so the pair -- whose 18 idle bars lift
-    S well above sum x -- reads highest and is excluded."""
+    is proportional to (S + C_2)/sum x, so the pair (whose 18 idle bars lift
+    S well above sum x) reads highest and is excluded."""
     cf = report["closed_form"]
     knife, ro = cf["knife"], cf["readout"]
     assert knife["pct_fs"] == pytest.approx(
@@ -1848,11 +1848,11 @@ def test_unsupported_distribution_fails_loud(budget, nom):
 
 
 def test_setup_class_deviations_are_redrawn_per_trial(budget, nom, monkeypatch):
-    """`class: channel` is the machine's deviation -- one draw shared by every
-    trial; `class: setup` (station setting) is re-introduced each time the
+    """`class: channel` is the machine's deviation (one draw shared by every
+    trial); `class: setup` (station setting) is re-introduced each time the
     operator resets the bars. Two trials of the SAME input must therefore see
     identical channel-class errors draw for draw, and different setup-class
-    ones -- otherwise the pooled worst coefficient models one setting pattern
+    ones; otherwise the pooled worst coefficient models one setting pattern
     reused across trials."""
     base = eb.reference_inputs()
     monkeypatch.setattr(

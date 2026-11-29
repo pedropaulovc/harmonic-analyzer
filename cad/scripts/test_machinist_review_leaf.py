@@ -522,7 +522,7 @@ def test_review_keys_exclude_the_shared_recipe_skip_set(inputs, monkeypatch):
     assert {Path(path).name for path in deps}.isdisjoint(RECIPE_SKIP_MODULES)
     initial = _review_key(dodo)
     # An inert import entering the explicit manifest must still follow the
-    # recipe policy, rather than accidentally charging for another review.
+    # recipe policy instead of accidentally charging for another review.
     monkeypatch.setattr(
         dodo,
         "_MACHINIST_REVIEW_MODULES",

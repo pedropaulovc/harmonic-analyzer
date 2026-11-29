@@ -7,8 +7,8 @@ standard radius up to R.23 (the boss-to-wall fillets' radius, the largest .XX
 inch radius within the former R6) that keeps rule 17 (walls and webs) at the
 worst case.
 
-Scope: the VERTICAL concave edges -- rib to wall, rib to rib, and retained
-cross-tap lug to wall or socket boss. The pocket's own four plan corners lie
+Scope: the VERTICAL concave edges (rib to wall, rib to rib, and retained
+cross-tap lug to wall or socket boss). The pocket's own four plan corners lie
 inside socket bosses; PocketFillets rounds their eight wall junctions.
 Horizontal root edges remain process geometry, not extra plan fillets.
 All eleven round deck-seat islands and five rectangular pads are removed;
@@ -659,7 +659,7 @@ def radius_margins(r: float) -> dict[str, Margin]:
     - "ligament": hole wall to a new fillet's section, against the 1.5 floor;
     - "face run": face left past a tangent point before the face ends (a
       convex corner) or another feature takes it, against the relative cast
-      shift -- a fillet must not run off a retained rib or lug face;
+      shift, so a fillet cannot run off a retained rib or lug face;
     - "feature gap": air between a new fillet and any third feature;
     - "fillet gap": air between two fillets (new or existing R6) that share
       height, so no fillet bridges into another at the worst case.

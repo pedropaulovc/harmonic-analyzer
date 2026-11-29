@@ -191,8 +191,8 @@ def test_u33_running_fit_end_play_and_engagement() -> None:
 def test_thread_relief_sits_below_the_minor_with_a_45_degree_lead() -> None:
     # At the title block's .XXX band, the largest relief stays under the root.
     assert spec.RELIEF_DIA_MAX == pytest.approx(spec.RELIEF_DIA + 0.005 * 25.4)
-    # Under the deepest die-cut root, not just the basic one (local reviews
-    # of 747487c71 and 21bb244c5): 2A PD min 0.0925 in less 0.649519 P.
+    # Check under the deepest die-cut root in addition to the basic one (local
+    # reviews of 747487c71 and 21bb244c5): 2A PD min 0.0925 in less 0.649519 P.
     assert spec.THREAD_MINOR_2A_MIN_EST == pytest.approx(
         (0.0925 - 0.649519 / 40.0) * 25.4, abs=1e-6
     )
@@ -691,7 +691,7 @@ def test_quarter_inch_arm_stock_fails_the_1_5d_rule(monkeypatch) -> None:
 
 
 def test_arm_interference_allowance_follows_the_thread_size() -> None:
-    # _dt_drive_train_interference names the size rather than importing this
+    # _dt_drive_train_interference names the size instead of importing this
     # spec (its table stays off the handle specs); the allowance must still be
     # this thread's.
     import _dt_drive_train_interference as contracts

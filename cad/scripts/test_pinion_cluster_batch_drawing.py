@@ -892,7 +892,7 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
         )
     # U27 (Main, 2026-09-23): the follower studs slip line-to-line into
     # their H7 seats and are bonded, so the drive train allows them NO
-    # overlap -- the former press allowance is gone.
+    # overlap; the former press allowance is gone.
     cam_pairs = {
         frozenset(("dt-pinion-bracket-1", "dt-pinion-cam-pin-1")),
         frozenset(("dt-pinion-bracket-2", "dt-pinion-cam-pin-2")),

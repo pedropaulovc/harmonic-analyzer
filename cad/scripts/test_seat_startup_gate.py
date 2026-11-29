@@ -12,7 +12,7 @@ Pinned here:
 * the seat is held until ``ISldWorks.StartupProcessCompleted`` says True,
   whatever its age or origin, bounded; a seat that says False (or rejects the
   call as busy) for the whole bound ends the leaf with exit 89, which
-  ``dodo._exec_com`` recovers and retries like a crash -- not an exit 1 that
+  ``dodo._exec_com`` recovers and retries like a crash, instead of an exit 1 that
   reads as a drawing defect; on a farm leaf (autostart off, the keeper's seat)
   it re-runs once on the untouched seat instead;
 * once seen not ready, a seat stays held until True or the bound: a later
@@ -23,7 +23,7 @@ Pinned here:
   exit cannot strand it, and a gate whose timer fired but stalls exits 89
   itself after a grace;
 * a seat without the member, or whose first answer is unintelligible, is
-  released at once rather than polled for a minute.
+  released at once instead of polled for a minute.
 
 The seat line, the watchdog hand-off and the per-poll heartbeat are pinned in
 ``test_failure_forensics.py``, next to the missing-property capture.
@@ -515,7 +515,7 @@ def test_a_deadline_whose_exit_raises_still_releases_the_gate(
     monkeypatch, manual_timer, gate_threads
 ):
     """The timer marks its exit done whatever ``_hard_exit`` does, so the gate
-    ends at once rather than sitting out the grace."""
+    ends at once instead of sitting out the grace."""
     monkeypatch.setattr(_watchdog, "_FIRED_EXIT_GRACE_S", 5.0)
     exits: list[int] = []
 
@@ -582,9 +582,9 @@ def test_a_deadline_exits_even_when_its_telemetry_raises(
 
 def test_exit_89_flushes_its_telemetry_and_names_itself(monkeypatch):
     """``run_build`` flushes only after an ordinary return; exit 89 is a
-    ``SystemExit`` that skips it, and OTLP export is batched -- so the session
-    itself must flush on the way out, or the one leaf that needs its trace
-    loses it. The exit is also named on the console, not just its status."""
+    ``SystemExit`` that skips it, and OTLP export is batched, so the session
+    itself must flush on the way out or the one leaf that needs its trace
+    loses it. The console also prints the exit name along with its status."""
     _seat_age(monkeypatch, 20)
     monkeypatch.setattr(_seat_forensics, "_STARTUP_WAIT_S", 0.05)
     seat = _Seat(False)
@@ -643,8 +643,8 @@ class _LoggerThatFailsOnceArmed:
 
 
 def test_exit_89_survives_telemetry_that_fails_on_the_way_out(monkeypatch, spans):
-    """Codex on #1108: the records that name exit 89 -- the gate span's
-    failure, the seat line and the session's exit line -- are best-effort. One
+    """Codex on #1108: the records that name exit 89 (the gate span's
+    failure, the seat line and the session's exit line) are best-effort. One
     that raised would replace the pending SeatNotReady with an ordinary
     exception, which ``run_build`` turns into exit 1 and ``_exec_com`` never
     retries."""

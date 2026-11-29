@@ -5,7 +5,7 @@ gooseneck's arm end (``gooseneck_geom.ARM_END_X``) are not free styling numbers:
 each is dimensioned so its spring's upper attachment lands on the machine X of
 the summing-lever anchor underneath it. A lean feeds a horizontal component into
 the knife load that no tension setting removes, so a reach/arm-end edit (or a
-summing-lever hole move) that drifts off plumb must fail here rather than in a
+summing-lever hole move) that drifts off plumb must fail here instead of in a
 native interference run.
 """
 

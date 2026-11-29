@@ -1,21 +1,20 @@
-r"""The ``[out]``-param convention is enforced, not just documented.
+r"""Enforce the ``[out]``-param convention automatically.
 
 542 of SolidWorks' methods declare at least one ``[out]`` param, and which
-marshalling convention applies depends entirely on the binding of the object at
-the call site:
+marshalling convention applies depends on the binding of the object at the call
+site:
 
-* through the **makepy wrapper** the outs ride the RETURN TUPLE (the generated
+* through the makepy wrapper, the outs ride the RETURN TUPLE (the generated
   method defaults each one to ``pythoncom.Missing``);
-* on a **raw late-bound dispatch** they must be ``VT_BYREF`` VARIANTs read back
+* on a raw late-bound dispatch, they must be ``VT_BYREF`` VARIANTs read back
   via ``.value``.
 
 Mixing them does not raise. An unwritten byref reads as "no data", which for a
-diagnostic API is indistinguishable from "no errors found" -- a WRONG ANSWER
-that looks like a clean result. That is what makes this trap expensive: it cost
-a full session chasing a "GetWhatsWrong is blind mid-build" defect that did not
-exist.
+diagnostic API is indistinguishable from "no errors found": a WRONG ANSWER
+that looks like a clean result. That trap cost a full session chasing a
+"GetWhatsWrong is blind mid-build" defect that did not exist.
 
-The fix is structural rather than advisory: ``_com._early_bound`` now raises
+The fix is structural instead of advisory: ``_com._early_bound`` now raises
 instead of silently returning a raw dispatch, so on the build path every object
 IS early-bound and the byref form is never correct. These tests keep it that
 way, because a comment saying "consume the tuple" is exactly the kind of
@@ -40,17 +39,17 @@ DIAGNOSTICS = SCRIPTS / "diagnostics"
 
 # A standalone probe that connects with its own GetObject/Dispatch really is
 # late-bound, so byrefs there are CORRECT, not a slip. Such a file must say so
-# out loud -- the marker is what keeps the divergence visible instead of it
-# looking like two contradictory idioms for the same call.
+# out loud: the marker keeps the divergence visible instead of letting it
+# look like two contradictory idioms for the same call.
 LATE_BOUND_MARKER = "LATE-BOUND PROBE"
 
 _BYREF = re.compile(r"VT_BYREF")
 
 
 def _code_lines(path: Path) -> list[tuple[int, str]]:
-    """(lineno, text) for real CODE only -- comments and strings dropped.
+    """(lineno, text) for real CODE only, with comments and strings dropped.
 
-    Tokenized rather than grepped: this file, ``_com._early_bound`` and the
+    Tokenized instead of grepped: this file, ``_com._early_bound`` and the
     memory notes all legitimately DISCUSS ``VT_BYREF`` in prose, and a plain
     text search cannot tell an explanation from a call.
     """
@@ -87,8 +86,8 @@ def _function_body(source: str, name: str) -> str:
 def _early_bound_arity_offenders(source: str) -> list[str]:
     """``lineno (why)`` for every ``_early_bound`` call that is not (obj, interface).
 
-    Handles the call shapes a naive check misses -- attribute-style callees,
-    keyword args, and splats -- because the point of this gate is to be
+    Handles the call shapes a naive check misses (attribute-style callees,
+    keyword args, and splats) because the point of this gate is to be
     un-dodgeable. Kept at module level so a known-bad source can be fed to it.
     """
     try:
@@ -107,7 +106,7 @@ def _early_bound_arity_offenders(source: str) -> list[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or callee(node.func) != "_early_bound":
             continue
-        # The signature is _early_bound(obj, interface) -- those two names are
+        # The signature is _early_bound(obj, interface); those two names are
         # the ONLY legal keywords; anything else is a leftover method name. A
         # splat is flagged unconditionally: len(args) cannot see through it.
         stray = [kw.arg for kw in node.keywords if kw.arg not in ("obj", "interface")]
@@ -166,7 +165,7 @@ def test_late_bound_probes_declare_themselves(path: Path) -> None:
 
     Without this the two idioms look interchangeable, which is precisely how a
     probe that "works standalone" and the same call coming back EMPTY in-build
-    were treated as one mystery rather than two bindings.
+    were treated as one mystery instead of two bindings.
     """
     # Tokenized like the build-path check: a probe that merely DISCUSSES the
     # trap in prose is not using it, and demanding the marker for a comment
@@ -184,12 +183,12 @@ def test_late_bound_probes_declare_themselves(path: Path) -> None:
 
 
 def test_no_caller_passes_the_removed_method_names() -> None:
-    """``_early_bound`` takes exactly (obj, interface) -- a third arg is fatal.
+    """``_early_bound`` takes exactly (obj, interface); a third arg is fatal.
 
     AST, not regex. The regex sweep that first removed these reported a clean
     sweep while 14 callers survived: it required the closing paren straight
     after the last string, so every MULTI-LINE call with a trailing comma was
-    invisible to it --
+    invisible to it:
 
         _early_bound(
             adapter.currentModel,
@@ -201,7 +200,7 @@ def test_no_caller_passes_the_removed_method_names() -> None:
     ``TypeError`` before binding, so a full build would die at the interference
     gate (codex #418). Parsing the call is the only check that cannot lie.
 
-    Four call SHAPES are checked, not just the bare positional one. A gate that
+    All four call SHAPES are checked beyond the bare positional one. A gate that
     only understands ``_early_bound(a, b, c)`` is dodgeable, and a dodgeable
     gate is the folklore this branch exists to delete:
 
@@ -215,8 +214,8 @@ def test_no_caller_passes_the_removed_method_names() -> None:
     ==================================  ==================================
 
     All four are currently absent from the tree; this keeps them absent, and
-    ``test_the_arity_gate_actually_fires`` proves the detector is not merely
-    passing on an empty search.
+    ``test_the_arity_gate_actually_fires`` proves the detector fires on real
+    matches instead of passing on an empty search.
     """
     offenders = [
         f"{path.name}:{hit}"
@@ -267,11 +266,11 @@ def test_the_arity_gate_passes_legal_calls(  # noqa: D103 - paired with the abov
 
 
 def test_every_scanned_source_is_a_check_recipe_dependency() -> None:
-    """This gate must re-run when a file it SCANS changes, not just this file.
+    """This gate must re-run when any scanned file changes, in addition to this file.
 
-    The two tests above open sources rather than importing them, so
-    ``module_deps_of`` cannot discover them -- an import graph does not cover a
-    file a test merely reads. If they are not ``file_dep``s, the first green
+    The two tests above open sources instead of importing them, so
+    ``module_deps_of`` cannot discover them (an import graph does not cover a
+    file a test merely reads). If they are not ``file_dep``s, the first green
     stamp freezes the gate: adding a ``VT_BYREF`` to a build script leaves
     ``check:recipe`` up to date and the enforcement silently stops enforcing.
     """
@@ -302,8 +301,8 @@ def test_every_scanned_source_is_a_check_recipe_dependency() -> None:
 def test_early_bound_refuses_to_return_a_raw_dispatch() -> None:
     """The root-cause fix itself: no silent fallback to late binding.
 
-    Pinned by reading the source rather than by calling it, so this runs with no
-    SolidWorks and no pywin32 -- the historic ``except Exception: return obj``
+    Pinned by reading the source instead of calling it, so this runs with no
+    SolidWorks and no pywin32; the historic ``except Exception: return obj``
     is the single line that made binding invisible at 313 call sites.
     """
     source = (SCRIPTS / "_com.py").read_text(encoding="utf-8")

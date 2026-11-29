@@ -705,7 +705,7 @@ def test_one_cone_boss_diameter_counts_both_bosses() -> None:
 
 def test_plan_angle_is_basic_and_prints_the_model_angle() -> None:
     """#906: the basic nominal feeds the retained angularity frame; its
-    places spell the configured angle rather than tightening the zone."""
+    places spell the configured angle instead of tightening the zone."""
     assert spec.BASIC_DIMENSIONS == frozenset({"InclineAngle"})
     places = spec.DRAWING_PRECISION_BY_NAME["InclineAngle"]
     assert places == 4

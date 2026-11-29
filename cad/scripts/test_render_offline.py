@@ -210,13 +210,13 @@ def test_stale_gate_holds_in_the_renderer_isolated_env(tmp_path: Path) -> None:
     """The renderer's freshness gate must work in the env uv ACTUALLY gives it.
 
     `render_offline.py` carries PEP 723 metadata (`dependencies = ["pillow"]`), so
-    `export_models` launching it with `uv run` gets an ephemeral pillow-only env --
-    no `dodo`, no `export_models`. A gate that silently degrades there (to mtimes,
+    `export_models` launching it with `uv run` gets an ephemeral pillow-only env
+    (no `dodo`, no `export_models`). A gate that silently degrades there (to mtimes,
     which remote-cache RESTORE order makes meaningless) rejected current STLs and
     failed two v36 release attempts, while passing every in-venv test.
 
     So drive `_stale` through `uv run --no-project --with pillow`, reproducing that
-    isolation, on an output written BEFORE its source -- exactly what a restore
+    isolation, on an output written BEFORE its source, matching what a restore
     leaves behind.
     """
     stl = tmp_path / "cone-gear--t102.STL"

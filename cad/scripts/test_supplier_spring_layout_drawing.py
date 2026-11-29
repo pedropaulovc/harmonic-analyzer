@@ -1494,7 +1494,7 @@ def test_supplier_builder_enables_dirty_allowance_only_at_annotation_callback(
             for view, cell in members:
                 read_bounds(view, cell[0])
         # No exception here: the final pre-presentation clean assertion must
-        # catch this rather than entering a native failure-diagnostic path.
+        # catch this instead of entering a native failure-diagnostic path.
         if dirty_stage == "fit":
             harness.model.dirty = True
         return (1, 1)

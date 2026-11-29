@@ -88,7 +88,7 @@ def test_end_wall_holds_rule_17_from_the_two_x_baselines() -> None:
 
 def test_grip_rod_is_a_straight_six() -> None:
     # User ruling 2026-09-24 (ch25 page002_img07): the photo's "6 mm" sits
-    # beside the hub and root and tip read the same width -- no taper.
+    # beside the hub and root and tip read the same width, with no taper.
     assert dt_pinion_lever_geometry.ROD_DIA == pytest.approx(0.24 * 25.4)  # #290 .XX
     assert not hasattr(dt_pinion_lever_geometry, "ROD_ROOT_DIA")
     assert not hasattr(dt_pinion_lever_geometry, "ROD_TIP_DIA")

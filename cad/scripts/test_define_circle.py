@@ -2,7 +2,7 @@
 
 v37 arbor-pedestal: the crown's DIAMETER dimension, driven by
 ``"TopRadius" * 2``, was flipped radial on the sheet and the drawing's rebuild
-drove a radius of 22 -- an R22 crown on an R11 part. A circle that prints as a
+drove a radius of 22 (an R22 crown on an R11 part). A circle that prints as a
 radius is dimensioned as one in the part, and its drive then means a radius.
 """
 

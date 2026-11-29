@@ -92,8 +92,8 @@ def test_preload_setting_formed_features_carry_the_formed_band() -> None:
 
 def test_profile_and_wing_are_baselined_from_the_hole_axis() -> None:
     # drawing-guidelines.md rule 10 (dimension from a real feature): the bend
-    # tangent, the kink start and the wing locate from the pad hole's axis --
-    # the screw that fixes the foot -- never from the model origin, so the
+    # tangent, the kink start and the wing locate from the pad hole's axis
+    # (the screw that fixes the foot), never from the model origin, so the
     # hole's own .XX location from the free end moves none of them (Codex P1
     # and machinist review r13, PR #1675).
     assert geometry.FOOT_FROM_HOLE == geometry.FOOT_LEN - geometry.HOLE_FROM_END
@@ -160,7 +160,7 @@ def test_owner_exception_matches_only_the_stated_hole_web() -> None:
 def test_pad_wing_and_its_round_clear_the_bend_at_the_printed_worst_case() -> None:
     # Codex P1 (PR #1675): the wing at its longest, the round at its MAX and the
     # bend tangent at FootLen's low limit still leave the round's end short of
-    # the bend -- both from the hole's axis, at the title-block .XX row (r13:
+    # the bend, both from the hole's axis at the title-block .XX row (r13:
     # a tight .XXX band rescuing the web is not allowed, rules 4 and 17).
     assert geometry.PAD_LEN_PLACES == 2
     longest = geometry.PAD_WING_FROM_HOLE + _XX_BAND

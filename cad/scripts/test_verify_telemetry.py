@@ -14,11 +14,11 @@ have no calibrated timing in the historical logs and add no mock delay.
 
 This pins the two span-shape fixes this module exists to prove:
 
-  * **De-noised** -- the per-component ``dof.check`` span and the per-target
+  * De-noised: the per-component ``dof.check`` span and the per-target
     ``health.whats_wrong`` span (the "multiple whats_wrong calls in sequence"
     flood: 335 + 343 near-instant leaf spans across one soundness pass) are gone;
     each collapses into its parent gate span carrying aggregate attributes.
-  * **Detailed** -- the three gates that used to be a single opaque 80-90 s span
+  * Detailed: the three gates that used to be a single opaque 80-90 s span
     (``no-over-constrained`` / ``gear-ratios`` / ``component-count``) plus the
     per-assembly open/activate now open child spans, so no gate hides a large
     unspanned gap.
@@ -53,12 +53,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # `.adapters.solidworks.assembly`, plus hand-written fakes for the few symbols #
 # the verify import graph reached. A bare ModuleType has no `__path__`, so     #
 # every submodule the enumeration did NOT fake died on import with            #
-# "solidworks_mcp.adapters is not a package" -- and the graph kept growing     #
+# "solidworks_mcp.adapters is not a package", and the graph kept growing       #
 # past the list (`_part_pmi` -> `...pywin32_adapter.null_callout`,             #
 # `_native_spring_contact` -> `...com_variant.dispatch_array`), which is how   #
 # collection of this file broke. Faking submodules one at a time is a race     #
 # against the import graph, so the fakes are GONE: the REAL package is         #
-# imported instead. It is import-safe and seat-free -- importing it binds      #
+# imported instead. It is import-safe and seat-free: importing it binds        #
 # pywin32 but never dispatches SolidWorks (no `sw.connect`, ~0.6 s), and the   #
 # COM behaviour under test still comes from the mock adapter below, which      #
 # `_verify_static_one` is handed explicitly. `_gear_mate_links` is             #
@@ -72,15 +72,15 @@ def _com_method_flagging_neutralized():
     """Keep `sw_type_info.flag_methods` a no-op against the mock, and PUT IT BACK.
 
     Flagging exists so pywin32 dispatches zero-arg SolidWorks methods as
-    methods rather than properties; the mock objects are plain Python with no
+    methods instead of properties; the mock objects are plain Python with no
     `_oleobj_`, so there is nothing to flag. On the real module the call would
     import the vendored makepy wrapper (6 MB of generated classes) just to
     attempt `_FlagAsMethod` on objects that have none.
 
     Measured today the gate never reaches it (0 calls across the 14 tests):
     `_com._early_bound` passes a test double straight through before it
-    touches `sw_type_info`, and `_com._flag` -- the caller the removed stub
-    was written for -- no longer has call sites. This stays as the standing
+    touches `sw_type_info`, and `_com._flag` (the caller the removed stub
+    was written for) no longer has call sites. This stays as the standing
     isolation invariant the stub module used to provide, so a gate that starts
     flagging methods cannot pull real COM type info into a seatless gate.
 
@@ -110,7 +110,7 @@ import verify  # noqa: E402
 from _buildgraph import ASSEMBLY_ORDER  # noqa: E402
 
 # --------------------------------------------------------------------------- #
-# Timing model -- base seconds per COM call, lifted from verify-soundness.log   #
+# Timing model: base seconds per COM call, lifted from verify-soundness.log     #
 # (v0.10.0), scaled by HARMONIC_MOCK_SCALE so a full pass runs in seconds while #
 # preserving the REAL relative shape (rebuild dominates; per-component ~0.6 s;  #
 # the gear-mate walk ~80 s; open ~8 s; activate ~17 s).                         #
@@ -199,7 +199,7 @@ class MockComponent:
 
     def GetModelDoc2(self) -> "MockModel":
         # A distinct per-component sub-document, so assert_model_healthy's deep
-        # sweep builds N+1 What's Wrong targets -- the pre-fix flood source.
+        # sweep builds N+1 What's Wrong targets (the pre-fix flood source).
         _sleep(T_GET_MODELDOC2)
         return MockModel(f"{self._name}#doc", 0)
 
@@ -231,7 +231,7 @@ class MockModel:
         self._comps = [MockComponent(f"{name}-{i + 1}", self) for i in range(n_components)]
         # The real free-DOF gate names required families (necessity) AND
         # rejects any under-constrained component outside the allowed coupled
-        # families (exact-set) -- both taken from the SAME maps verify passes,
+        # families (exact-set), both taken from the SAME maps verify passes,
         # so the mock can't drift. Rename every non-seed component into the
         # allowed set (cycling), which also covers the required stems (they
         # are a subset); index 0 stays the grounded "-1" seed (IsFixed).
@@ -354,9 +354,9 @@ def _patch_com_seam(monkeypatch, gear_owner: str = "dt-drive-train") -> None:
     """Replace win32-only readers and isolate native metrology; keep the
     telemetry gates and their production span structure."""
     # whats_wrong() calls the early-bound GetWhatsWrong and consumes its return
-    # tuple (win32 only; it does NOT pass byref VARIANTs -- that idiom belongs to
-    # late-bound probes, see test_out_param_binding). Patch the reader, NOT
-    # assert_model_healthy -- the health.whats_wrong span we are testing lives in
+    # tuple (win32 only; it does NOT pass byref VARIANTs, which belongs to
+    # late-bound probes; see test_out_param_binding). Patch the reader, NOT
+    # assert_model_healthy: the health.whats_wrong span we are testing lives in
     # the (real) assert_model_healthy loop.
     def clean_whats_wrong(_adapter: Any, _model: Any) -> list:
         _sleep(T_WHATS_WRONG)
@@ -438,7 +438,7 @@ def test_no_per_component_dof_check_spans(monkeypatch, tmp_path):
     assert frame_gate.attributes["not_fully_defined"] == 0
     assert frame_gate.status.status_code.name == "OK"
     # drive-train keeps its operational DOF free (no driver mates), so its DOF
-    # gate is the NECESSITY gate -- one span carrying the free-DOF aggregate,
+    # gate is the NECESSITY gate: one span carrying the free-DOF aggregate,
     # still no per-component flood.
     nec = _by_name(spans, "gate.dof_free_necessity")
     assert len(nec) == 1
@@ -450,7 +450,7 @@ def test_no_per_component_dof_check_spans(monkeypatch, tmp_path):
 
 def test_whats_wrong_collapses_to_one_span_per_health_gate(monkeypatch, tmp_path):
     """The per-target What's Wrong flood collapses to ONE span carrying the count
-    -- the literal "multiple whats_wrong calls in sequence" the task flags."""
+    (the literal "multiple whats_wrong calls in sequence" the task flags)."""
     spans, _ = _run_soundness(["fr-frame", "dt-drive-train"], monkeypatch, tmp_path)
     ww = _by_name(spans, "health.whats_wrong")
     # one per health gate (frame + drive-train), NOT one per target (each target
@@ -593,7 +593,7 @@ def test_health_preserves_shared_rebuild_result(monkeypatch, rebuild_source):
 
 
 # NOTE: test_slow_gates_have_child_spans_no_unspanned_gap was removed. It asserted
-# each slow gate's child spans cover >=85% of the gate's wall-clock -- a wall-clock
+# each slow gate's child spans cover >=85% of the gate's wall-clock, a wall-clock
 # ratio that is inherently jitter-sensitive (a one-off scheduler/GC pause in the
 # smallest gate's thin unspanned sliver could tip it under threshold). The slow-gate
 # span structure (named child spans, no large unspanned gap) is evaluated from real
@@ -622,11 +622,11 @@ def test_trace_is_one_tree_with_far_fewer_spans(monkeypatch, tmp_path):
 
 
 def test_free_dof_gate_is_single_necessity_span_not_park_phases(monkeypatch, tmp_path):
-    """The drive-train soundness DOF gate is the lightweight NECESSITY gate -- a
+    """The drive-train soundness DOF gate is the lightweight NECESSITY gate: a
     single ``gate.dof_free_necessity`` span with no per-item flood. The retired
     park machinery's spans (``gate.dof_expected_free`` with ``park.*`` phase
-    children, the release ``gate.park_closure``) must not appear anywhere --
-    this pins the park-driver removal."""
+    children, the release ``gate.park_closure``) must not appear anywhere,
+    pinning the park-driver removal."""
     spans, report = _run_soundness(["dt-drive-train"], monkeypatch, tmp_path)
     assert report.failed == [], report.failed
     # The shared-identity gate must run its real inventory walk, not bypass it
@@ -652,7 +652,7 @@ def test_free_dof_gate_is_single_necessity_span_not_park_phases(monkeypatch, tmp
     # crank spin + cone-platform swing + pinion swing + lift-rod/cam spin (PR8)
     assert gate.attributes["expected_free_dof"] == 4
     assert gate.attributes["free_under_constrained"] >= 4
-    # the park machinery is gone -- none of its spans may reappear.
+    # the park machinery is gone; none of its spans may reappear.
     assert _by_name(spans, "gate.dof_expected_free") == []
     assert _by_name(spans, "gate.park_closure") == []
     for phase in ("park.discover", "park.necessity", "park.engage", "park.restore"):
@@ -663,8 +663,8 @@ def test_free_dof_gate_is_single_necessity_span_not_park_phases(monkeypatch, tmp
 
 def test_soundness_shares_one_rebuild_across_dof_over_health(monkeypatch, tmp_path):
     """The dof / over-constrained / model-healthy gates share ONE ForceRebuild3 (the
-    perf fix): a fully-defined assembly's model is re-solved exactly once -- the
-    single ``verify.rebuild`` -- not three times (was ~50 s x3 on the top assembly).
+    perf fix): a fully-defined assembly's model is re-solved exactly once (the
+    single ``verify.rebuild``), not three times (was ~50 s x3 on the top assembly).
     """
     spans, report = _run_soundness(["fr-frame"], monkeypatch, tmp_path)  # frame => fully-defined
     assert report.failed == [], report.failed

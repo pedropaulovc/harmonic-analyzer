@@ -3,8 +3,8 @@
 An assembly's cache key is its builder's import closure
 (``_buildgraph.module_deps_of``). BOM text, captions, assembly-sequence steps
 and sheet precision reach no saved .SLDASM, so they live in drawing-only
-modules -- ``draw_*.py``, ``*_assembly_sheet.py`` and the ``*_steps.py``
-assembly sequences -- that no builder may import, or a wording edit re-keys
+modules (``draw_*.py``, ``*_assembly_sheet.py`` and the ``*_steps.py``
+assembly sequences) that no builder may import, or a wording edit re-keys
 and rebuilds the assembly (and every gate behind it). Explode data the builder
 authors lives in a pure ``*_explode_spec.py`` beside the builder's placement
 spec. A ``<stem>_assembly_*`` module only the drawing reaches must carry one

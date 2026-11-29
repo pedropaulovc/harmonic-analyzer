@@ -1075,8 +1075,8 @@ def gear_profile_adapter(monkeypatch):
 
 
 def _curve_point(curve, t):
-    # Evaluate the actual numeric radian expressions handed to the adapter,
-    # rather than inspecting source strings or rebuilding a second profile.
+    # Evaluate the actual numeric radian expressions handed to the adapter
+    # instead of inspecting source strings or rebuilding a second profile.
     scope = {"__builtins__": {}, "cos": math.cos, "sin": math.sin, "t": t}
     return (
         eval(curve.x_expression, scope),

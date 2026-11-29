@@ -100,16 +100,16 @@ CASES = (
             ),
         ),
     ),
-    # channel_lever: no finish controls -- its F-drilled fulcrum bore only
+    # channel_lever: no finish controls; its F-drilled fulcrum bore only
     # rocks against one side under the spring (drawing-guidelines.md rule 6;
     # owner ruling 2026-11-24, fit audit question 1); its empty tuple is
     # pinned by test_ch_channel_lever_drawing.
-    # crank_arm: no finish controls -- the arm is pinned to its shaft, nothing
+    # crank_arm: no finish controls; the arm is pinned to its shaft, nothing
     # runs on the bore (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)); its empty tuple is
     # pinned by test_crank_arm_drawing.
-    # crank_drive_gear: none either -- its D-bore is a gear seat that does not
+    # crank_drive_gear: none either; its D-bore is a gear seat that does not
     # run (rule 6); test_dt_crank_drive_gear_drawing pins the empty tuple.
-    # crank_pinion: no finish controls -- the pinion is pinned to its shaft,
+    # crank_pinion: no finish controls; the pinion is pinned to its shaft,
     # nothing runs on the bore (drawing-guidelines.md rule 6); its empty
     # tuple is pinned by test_dt_crank_pinion_drawing.
     (

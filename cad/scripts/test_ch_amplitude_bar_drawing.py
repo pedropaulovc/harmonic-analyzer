@@ -299,7 +299,7 @@ def test_bottom_notch_depth_band_is_native_on_its_dimension() -> None:
     hub one for one, so the depth may only come out shallow. Codex #936
     PRRT_kwDOPHDy386mWF0L, drawing-simplicity-policy.md `How the repository implements the guidelines`: that band is the part's, native on
     BottomNotchHeight from the one constant the cheek-over-hub test reads,
-    printed in DETAIL A -- and no note carries it or any notch size."""
+    printed in DETAIL A, with no note carrying it or any notch size."""
     from _drawing_contract import model_toleranced_dimensions
 
     upper, lower = ch_amplitude_bar_spec.BOTTOM_NOTCH_DEPTH_BAND
@@ -671,7 +671,7 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
 
 def test_each_notch_minimum_clears_its_plate_at_max_material() -> None:
     """User ruling 2026-09-27 (#1038): a notch is never narrower than the
-    plate it straddles. Its minimum -- the modelled nominal -- is the plate at
+    plate it straddles. Its minimum (the modelled nominal) is the plate at
     max material plus RUNNING_FLOOR, rounded up to an even thousandth so the
     centred ledge prints at three places; the band is one-sided, native on the
     width."""

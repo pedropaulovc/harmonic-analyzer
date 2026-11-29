@@ -95,7 +95,7 @@ def test_nominal_corner_bores_and_cap_recesses_clear_the_installed_stack() -> No
         CAP_RECESS_DIAMETER - MAX_OUTER_DIAMETER, 0.444432, abs_tol=1e-6
     )
     # CAD reference clearance is unchanged; actual sockets are matched to
-    # their assigned tubes rather than accepted against a fixed bore band.
+    # their assigned tubes instead of accepted against a fixed bore band.
     assert math.isclose(
         part.BORE_DIA - fr_tube_frame_spec.OUTER_DIA,
         0.1016,
@@ -802,8 +802,8 @@ def _flange_left_outside_barrel(
 def test_flange_corner_crop_chord_holds_at_every_printed_limit() -> None:
     # Owner rulings B1/B2 (#2333): a conforming casting may pair the smallest
     # or largest Ø1.77 ±.03 barrel with each outer face anywhere in its
-    # as-cast band on the faced top -- half the flange extent less half the
-    # socket pitch, one pattern's -- and, on the flange underside, either
+    # as-cast band on the faced top (half the flange extent less half the
+    # socket pitch, one pattern's) and, on the flange underside, either
     # taken-out draft limit on the barrel and on the faces.  At all four
     # corners the crop leaves no flange outside the barrel and stays clear
     # of the printed web.
@@ -1566,8 +1566,8 @@ def _cast_web_half_width(y: float) -> float:
 
 def _worst_thread_wall(half_width, root_radius, flange_depth, corner_x, depth, wander):
     """Shortest normal distance from the full-thread corner to the T-root
-    boundary -- the quarter-circle root and, below its centre, the bare web
-    face -- less the full-depth wander, which may move the corner straight
+    boundary (the quarter-circle root and, below its centre, the bare web
+    face) less the full-depth wander, which may move the corner straight
     toward the nearest boundary point."""
     centre_x = half_width + root_radius
     centre_depth = flange_depth + root_radius
@@ -1973,7 +1973,7 @@ def _letter_ink(name, *, boss_dia, live=False):
     """(what, gap function, clearance) for the ink round one letter: the
     plan's own edges, projected from the model, and the dimension ink b49e1
     printed beside it.  ``live`` reads E's inner letter at its live station
-    (beside the front-left boss) rather than b49e1's (by the crossbar)."""
+    (beside the front-left boss) instead of b49e1's (by the crossbar)."""
     ink = drawing.INK_CLEARANCE
     name = _LIVE_AS_BASELINE.get(name[0], name[0]) + name[1:]
     if name == "B-outer":
@@ -2107,9 +2107,9 @@ def test_section_cuts_cross_the_same_stock() -> None:
     """The preserved ends keep what each removed section shows: H cuts the
     rail's plain T between the junction land and the corner boss; E runs
     from outside the left rail into the window past its inner face, M across
-    the crossbar T between the window's gusset legs -- each a short whole
-    plane across its own piece (owner 2026-11-07: a plane that leaves pieces
-    floating becomes separate sections) -- and K from outside the set-screw
+    the crossbar T between the window's gusset legs (each a short whole
+    plane across its own piece; owner 2026-11-07: a plane that leaves pieces
+    floating becomes separate sections), and K from outside the set-screw
     boss past the hub rail's inner face, each at its own station."""
     ends = drawing.section_cut_ends()
     (hx, h_outer), (hx_inner, h_inner) = ends["H"]
@@ -2261,8 +2261,8 @@ def test_set_screw_boss_carries_the_spot_face_proud_of_the_rail() -> None:
     """Owner ruling B4 (#2333): the full-height boss's cast face stands .95
     from the bore axis on the faced top (±.03) and recedes below it at its
     taken-out draft; the machined spot face prints .83.  At the print's
-    worst -- the nearest face at the steepest 3°, the axis low in its band
-    under the widest spot, the farthest spot face -- .031 of stock is left
+    worst (the nearest face at the steepest 3°, the axis low in its band
+    under the widest spot, the farthest spot face), .031 of stock is left
     over the spot's floor.  The spot clears the 1/4 square head's diagonal
     (91410A540, Head Wd 1/4 in) at its minimum, and keeps a land inside the
     boss face's edge breaks across the narrowest boss and from the faced
@@ -2493,7 +2493,7 @@ def _layout_box(box):
 
 def test_hub_side_boss_width_and_spot_face_stand_clear_of_their_ink() -> None:
     """Q5: the 1:2 side view sees the boss face on.  The width's rows stand
-    straight over it -- the model's own .71 ±.03 with SET-SCREW BOSS and,
+    straight over it: the model's own .71 ±.03 with SET-SCREW BOSS and,
     the side walls being drafted from there, AT UNDERSIDE; the tap callout's
     leader leaves under the right extension line's foot and the Ø10.0 spot
     face's under the left one, each an ink clearance off, and the spot
@@ -2645,7 +2645,7 @@ def test_hanger_x_locates_datum_d_not_a_hole() -> None:
     20261107T105312645Z: a 7.165 from a socket axis read as a second
     origin).  Sheet 3 keeps D's trace only, the native centreline between
     the two side faces; D's width, its tag and its 9.18 ±.03 station from
-    datum G -- the model's own DStation -- stand on sheet 7."""
+    datum G (the model's own DStation) stand on sheet 7."""
     tree = _drawing_tree()
     for owner, view in (("build", "detail_top"), ("_cast_datum_sheet", "bottom")):
         function = _function(tree, owner)
@@ -2705,9 +2705,9 @@ def test_hanger_x_locates_datum_d_not_a_hole() -> None:
 
 def test_datum_plane_traces_make_the_table_corner() -> None:
     """Owner rulings B6 and D2 (#2333): the hole-table origin is the corner
-    of the cast datum planes F and G -- F through the two rear barrels' rear
+    of the cast datum planes F and G (F through the two rear barrels' rear
     generators at the datum targets' height, G through the rear-west
-    barrel's west generator -- drawn on the plan as thin phantom traces from
+    barrel's west generator), drawn on the plan as thin phantom traces from
     that corner: F under both rear bosses to the rear-east one's tangent
     point, G up the rear-west boss past G1's."""
     x0, z0 = drawing.TABLE_ORIGIN_XZ
@@ -2975,7 +2975,7 @@ def test_web_position_frames_stand_under_their_width_rows() -> None:
 
 
 def test_boss_position_frame_stands_under_the_boss_and_socket_callouts() -> None:
-    """The bosses' frame block -- the ⌖|Ø.06|A|B box and its 4X row -- stands
+    """The bosses' frame block (the ⌖|Ø.06|A|B box and its 4X row) stands
     in the left margin under the Ø1.77 callout's rows, on a level leader to
     the front-east barrel's outboard rim, under that callout's own leader.
     The socket callout stands over the boss callout (#2628 (d): under it,
@@ -3033,8 +3033,8 @@ def test_boss_position_frame_stands_under_the_boss_and_socket_callouts() -> None
 
 def test_one_draft_angle_prints_for_each_band_on_sheet_sevens_elevation() -> None:
     """Owner ruling D4 (#2333): the print states each band once, as the
-    model's own angle with the faces it governs -- the web ring's for the
-    added draft, the upper boss barrels' for the taken-out draft -- on the
+    model's own angle with the faces it governs (the web ring's for the
+    added draft, the upper boss barrels' for the taken-out draft) on the
     cast-datum elevation's west end.  Each 2° wedge stands on the Top
     plane's trace, its arc raised over the boss tops, its rows parked on its
     own side of the view inside the frame."""
@@ -3366,8 +3366,8 @@ def test_gusset_run_and_d_station_stand_under_the_underside_view() -> None:
 def test_geometry_front_prints_the_models_rail_height_as_a_reference() -> None:
     """fd0350a85 dropped the geometry front view's only dimension, leaving
     the rail web's depth undefined on sheet 2.  It is back as the model's own
-    RingHeight -- the web ring's driving extrude depth, the same finished
-    thickness F-F prints as the grip -- printed as a reference at the grip's
+    RingHeight (the web ring's driving extrude depth, the same finished
+    thickness F-F prints as the grip), printed as a reference at the grip's
     places, so the grip alone carries the .XX band."""
     import ast
 
@@ -5015,8 +5015,8 @@ def test_sheet_three_tabulates_its_sockets_basic_from_the_cast_datum_corner() ->
     no station dimension survives on the sheet.  Owner 2026-11-07: the origin
     is a corner the shop picks up, never a hole centre.  Owner ruling D2
     (#2333): on the casting that corner is its own datum frame's F|G corner
-    -- the rear barrels' datum-target tangent and the rear-west barrel's, the
-    plan's lower right -- the coordinates BASIC under the sockets' position
+    (the rear barrels' datum-target tangent and the rear-west barrel's, at the
+    plan's lower right); the coordinates are BASIC under the sockets' position
     frames and every one positive; the hanger holes leave the table for
     datum D's frame and their .XXX stations from the front sockets' axis."""
     x0, z0 = drawing.TABLE_ORIGIN_XZ
@@ -5303,8 +5303,8 @@ def test_side_rail_web_text_stands_beside_its_own_section() -> None:
     off both extension lines, under the plan's 1.35 SIDE FLANGE rows and
     right of the front view's RAIL HEIGHT.  Farm run 20261111T023438415Z's
     native rows: a three-row block's value line 2.78 mm over its text
-    point, glyphs 4.5 over a line, the last row's line -- the dimension
-    line -- 8.33 under the point; ".51 ±.03" 16.79 mm wide, "AT UNDERSIDE"
+    point, glyphs 4.5 over a line, the last row's line (the dimension
+    line) 8.33 under the point; ".51 ±.03" 16.79 mm wide, "AT UNDERSIDE"
     31.40, "RAIL HEIGHT" 26.78."""
     x, y = drawing.SIDE_WEB_TEXT_XY
     assert drawing.SIDE_SECTION_KEEP == {"SideWebT": drawing.SIDE_WEB_TEXT_XY}

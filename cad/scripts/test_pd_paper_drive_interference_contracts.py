@@ -59,7 +59,7 @@ def _pair(first: str, second: str) -> frozenset[str]:
 
 def _collar():
     # MHA-PD-22's spec (KnobShaftRound10); imported here so a missing or
-    # renamed collar fails this test rather than the whole module.
+    # renamed collar fails this test instead of the whole module.
     return importlib.import_module("pd_transgear_drive_collar_spec")
 
 

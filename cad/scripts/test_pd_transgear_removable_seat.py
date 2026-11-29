@@ -251,7 +251,7 @@ def test_wheel_seat_floats_charge_what_each_sheet_prints() -> None:
 
     # MHA-DT-11: a native symmetric band on both DrivePinOffset dimensions.
     crank_bands = {
-        eval(ast.unparse(call.args[3]), vars(crank_part))  # noqa: S307 -- module constant
+        eval(ast.unparse(call.args[3]), vars(crank_part))  # noqa: S307 (module constant)
         for call in _module_calls(crank_part, "set_dimension_symmetric_tolerance")
         if "DrivePinOffset" in ast.unparse(call.args[2])
     }

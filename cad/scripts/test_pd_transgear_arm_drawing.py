@@ -337,7 +337,7 @@ def test_the_latch_pin_full_diameter_passes_the_hook_at_the_printed_tip_band() -
     assert printed >= _band(spec.DRAWING_PRECISION_BY_NAME["TipStation"])
     margin = _worst_far_face_margin(printed)
     assert margin == pytest.approx(_PINNED_FAR_FACE_MARGIN, abs=1e-3)
-    # The spec leans the face by a tangent rather than this test's exact
+    # The spec leans the face by a tangent instead of this test's exact
     # turn, so it agrees within 0.01.
     assert 0.0 < joints.LATCH_PIN_FAR_FACE_MARGIN_WORST
     assert joints.LATCH_PIN_FAR_FACE_MARGIN_WORST == pytest.approx(margin, abs=0.01)
@@ -1055,7 +1055,7 @@ def test_the_plate_taps_are_transferred_from_the_plate_with_no_frame() -> None:
     """Q2-A: the 2X 8-32 taps are spotted and drilled through MHA-PD-19's
     screw holes at assembly with the plate doweled on, so PD-19's holes are
     the master: no frame, the transfer named on the tap callout, and their
-    stations printed as references rather than BASIC."""
+    stations printed as references instead of BASIC."""
     assert not any("tap" in control.key for control in spec.GEOMETRIC_CONTROLS)
     stations = set(drawing.TAP_STATION_REFERENCES)
     assert stations == {f"PlateTapStation{index}" for index in range(1, len(geometry.PLATE_TAP_STATIONS) + 1)}

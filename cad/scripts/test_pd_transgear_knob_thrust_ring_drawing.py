@@ -101,7 +101,7 @@ def test_the_length_text_stands_clear_of_its_extension_lines() -> None:
 
 def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     # Owner ruling 2026-11-20 (Pedro), #2425: the ring's O.D. is the bush
-    # hub's, read from the bush geometry rather than retyped.
+    # hub's, read from the bush geometry instead of retyped.
     import pd_transgear_knob_bush_geometry as bush
 
     assert spec.OD == bush.HUB_DIA == pytest.approx(13.208)  # .52

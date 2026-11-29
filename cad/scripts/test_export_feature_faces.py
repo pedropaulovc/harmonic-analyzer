@@ -445,7 +445,7 @@ def _exporter(tmp_path: Path, monkeypatch, doc=lambda _native: _ExportDoc()):
         }
 
     # Patch the shared module, not sys.modules: features_bound must see exactly
-    # the inventory the producer supplies, rather than the complete recipe.
+    # the inventory the producer supplies instead of the complete recipe.
     monkeypatch.setattr(export_features, "SUPPORTED_PARTS", ("ch_rocker_arm",))
     monkeypatch.setattr(export_features, "DECLARED_PARTS", ("ch_rocker_arm",))
     monkeypatch.setattr(export_features, "feature_selectors", lambda _stem, _configuration=None: _SELECTORS)
@@ -594,8 +594,8 @@ def test_full_and_scoped_exports_keep_their_paths_disjoint_and_native_unsaved(
     assert seen["rc"] == 0
     scoped_step = tmp_path / "features" / "ch_rocker_arm" / "ch-rocker-arm.STEP"
     records = json.loads(inventory_path(scoped_step).read_text(encoding="utf-8"))["faces"]
-    # ANSI metadata and CRLFs make this an exact raw-byte copy proof, not just
-    # equivalent face labels from an independent SaveAs.
+    # ANSI metadata and CRLFs prove an exact raw-byte copy, beyond matching
+    # face labels from an independent SaveAs.
     content = scoped_step.read_bytes().replace(
         b"HEADER;\n", b"HEADER;\nFILE_DESCRIPTION(('M\xe9tal \x80 metadata'),'2;1');\n",
     ).replace(b"\n", b"\r\n")

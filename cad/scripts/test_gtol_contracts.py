@@ -287,7 +287,7 @@ def test_planar_face_pins_one_of_four_coplanar_cap_seats_by_x_and_z() -> None:
     """The top frame's four cap-recess floors share one plane and one area.
 
     Only both plan stations together name one of them, so a control that
-    pins just the plane -- or pins the wrong corner -- must not match.
+    pins just the plane (or pins the wrong corner) must not match.
     """
     geometry = FaceGeometry(
         face=SimpleNamespace(),

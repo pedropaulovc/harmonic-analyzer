@@ -2916,7 +2916,7 @@ def test_the_rack_is_screwed_to_its_guide_before_the_guide_is_set_by_its_crests(
 def test_no_step_solders_and_the_rack_rework_resets_its_guide() -> None:
     """Owner rulings 2026-11-13 (#2410): no solder, no backer. A loaded-rack
     check that finds every part inside its sheet sets the bottom guide again
-    by the crests, rather than reworking a joint."""
+    by the crests instead of reworking a joint."""
     for text in drawing.sheet_texts(_unit_step_notes()):
         assert "SOLDER" not in text and "BACKER" not in text
     rework = _step_body("loaded-rack-geometry-checked")

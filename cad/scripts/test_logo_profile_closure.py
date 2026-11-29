@@ -3,24 +3,24 @@ r"""Offline invariants for the profiles whose closure the sketch DB welds.
 These tests pin the production profile rewritten after the 2026-09-17
 ``logo ring extrude failed`` leaf on ``swmaker000005@5``: the 99607A213 flare
 lens.  They run without SolidWorks, against the
-real production geometry functions -- not a reimplementation of them -- so a
-coordinate edit that opens a profile fails here, in seconds, instead of on a
+real production geometry functions (not a reimplementation of them), so a
+coordinate edit that opens a profile fails here in seconds instead of on a
 farm worker twenty minutes into a release build.
 
-What they pin is one property: **each shared vertex must be written as the
-same expression in both segments**, so the two doubles are bit-identical.
-That is what closes the profile.  An exact-coordinate endpoint written
-straight to the sketch database (``AddToDB``) is coalesced there at creation
--- the behaviour ``_sketch.add_line_chain`` has always relied on, since it
-authors no closure relation at all and its loops close -- so a vertex spelled
-two different ways is two vertices, and the loop stays open.
+They pin one property: each shared vertex must be written as the same
+expression in both segments so the two doubles are bit-identical, which closes
+the profile.  An exact-coordinate endpoint written straight to the sketch
+database (``AddToDB``) is coalesced at creation (the behaviour
+``_sketch.add_line_chain`` has always relied on, since it authors no closure
+relation at all and its loops close), so a vertex spelled two different ways
+becomes two vertices and leaves the loop open.
 
-The 2026-09-18 correction to that account is worth keeping in view.  These
-profiles used to ASK for a ``merge`` relation per pair as well, on the
-strength of the learning ``sketch-inference-endpoint-merging.md``
-("coincidence is an inference-time behavior, not a geometry-time one").  That
-is true of the inference path and false of the direct-to-DB path, and the
-relation was not merely redundant: ``swConstraintType_MERGEPOINTS`` merges two
+Note the 2026-09-18 correction to that account.  These profiles used to ASK
+for a ``merge`` relation per pair as well, based on
+``sketch-inference-endpoint-merging.md`` ("coincidence is an inference-time
+behavior, not a geometry-time one").  That holds on the inference path and is
+false on the direct-to-DB path; the relation actually broke builds because
+``swConstraintType_MERGEPOINTS`` merges two
 DISTINCT points, so on an already-welded pair ``AddRelation`` returns ``None``
 and the recipe dies.  ``test_diag_mcmaster_lib`` holds that regression; what
 lives here is the bit-identity the weld depends on.
@@ -129,7 +129,7 @@ def test_three_segments_meeting_at_a_point_is_rejected() -> None:
 
 
 def test_a_semicircular_span_has_no_unique_minor_arc() -> None:
-    """Refused rather than silently picking one of two equal arcs."""
+    """Refused instead of silently picking one of two equal arcs."""
     with pytest.raises(OpenProfileError):
         minor_arc((0.0, 0.0), (1.0, 0.0), (-1.0, 0.0))
 
@@ -138,8 +138,8 @@ def test_an_endpoint_that_reached_the_arc_centre_is_refused() -> None:
     """The exact shape an inference snap to an arc centre produces.
 
     This is one of the two OFFLINE gates, and it is where a collapsed corner is
-    actually caught -- NOT at the closure read-back, which raises only on a
-    measured zero-contour sketch.  For a corner arc the nearest wrong snap
+    actually caught, NOT at the closure read-back (which raises only on a
+    measured zero-contour sketch).  For a corner arc the nearest wrong snap
     target for an endpoint is that arc's own centre, so "endpoint == centre"
     is the realised failure and it must be named, not inferred from a zero
     sweep.

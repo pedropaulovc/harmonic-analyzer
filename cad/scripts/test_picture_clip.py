@@ -12,7 +12,7 @@ import picture_clip as clip
 _NS = 'xmlns="http://www.w3.org/2000/svg"'
 # dt_cone_tip_block's front view (prechips 0.11.52, main 2240826699), cut to
 # the label and its leader: the leader starts on the baseline under "vise" and
-# runs down through the word. Seen in the rendered picture, not only measured.
+# runs down through the word. Visible in the rendered picture as well as measured.
 _TIP_BLOCK = (
     f'<svg {_NS} viewBox="0 0 760 420" font-family="Arial, Helvetica, sans-serif" font-size="13">'
     '<text class="label" x="20" y="180">spacer strip on end</text>'

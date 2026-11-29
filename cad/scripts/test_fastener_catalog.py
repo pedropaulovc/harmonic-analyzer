@@ -201,7 +201,7 @@ def test_shared_vendor_material_finish_and_fit_are_preserved() -> None:
 
 def test_fastener_refuses_rows_outside_the_builds_cache_key(monkeypatch):
     """Under doit, HARMONIC_FASTENER_ROWS names the rows the task's cache key
-    folds; any other row read must fail rather than reuse a stale artefact."""
+    folds; any other row read must fail instead of reusing a stale artefact."""
     import pytest
 
     from _fastener_catalog import fastener

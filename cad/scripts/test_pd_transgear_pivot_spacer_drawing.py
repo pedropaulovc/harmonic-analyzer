@@ -160,7 +160,7 @@ def test_wall_holds_the_target_at_the_full_worst_case() -> None:
 def test_a_larger_permitted_radius_break_charges_the_wall(monkeypatch) -> None:
     """The wall charges whichever permitted break sets back further: an R.020
     break with the .010 chamfer kept leaves 2.2987 - 2 x 0.254 < 2.032, so
-    the spec refuses rather than missing the radius."""
+    the spec refuses instead of missing the radius."""
     import importlib.util
 
     real = _config.title_block

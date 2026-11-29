@@ -494,7 +494,7 @@ def _profile_crotch_clearance(
     """Independent normal limits, plus all fork width/depth band corners.
 
     The largest bottom-limit circle encloses arbitrary, independently varying
-    normal deviations, not only circular manufactured surfaces. The top and
+    normal deviations in addition to circular manufactured surfaces. The top and
     land also lie inside it (triangle inequality), hence so does every straight
     taper joining them to the bottom arc. Its continued lower arc is a proven
     conservative bound, NOT an assertion that the taper carries profile.
@@ -607,7 +607,7 @@ def test_outside_fault_fit_predicate_rejects_a_raised_source_floor(
     sensitivity = 0.05
     original_floor = rod.FORK_CROTCH_Y
 
-    # Raise the actual source floor, rather than subtracting a shift from the
+    # Raise the actual source floor instead of subtracting a shift from the
     # previously computed result. Both calls must reread slot depth and sweep
     # all profile/fork corners with the modified geometry.
     monkeypatch.setattr(rod, "FORK_CROTCH_Y", original_floor + excess - sensitivity)

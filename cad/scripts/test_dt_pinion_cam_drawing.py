@@ -257,7 +257,7 @@ def test_set_screw_sits_below_the_od_in_the_heavy_side() -> None:
     spec = dt_pinion_cam_spec
     assert "3/16" in spec.DRAWING_NOTES
     # The OD/bore/eccentricity limits are not tightened to rescue screw
-    # seating. The rim sees the OD's sag, not just its centre tangent. Rod
+    # seating. The rim sees the OD's sag in addition to its centre tangent. Rod
     # clearance can only deepen the seated screw.  Fit audit S3: the OD and
     # eccentricity at the title block's +/-.005.
     clearances = []

@@ -192,8 +192,8 @@ def test_reference_lines_restate_the_geometry_their_equations_drive() -> None:
         assert end[1 - axis] == start[1 - axis]
         anchors = [abs(c) for c in start if abs(c) > 1e-9]
         assert [evaluate(d) for d in drives] == [value, *anchors], sketch
-        # drawing-guidelines.md rule 10 (dimension from a real feature): every line starts on a feature -- the west side face for a
-        # lateral location, the far face or strap root for a plan depth.
+        # drawing-guidelines.md rule 10 (dimension from a real feature): every line starts on a feature (the west side face for a
+        # lateral location, the far face or strap root for a plan depth).
         if name in ("HoleLateral", "BoreLateral", "HoldDownLocation"):
             assert start[0] == -spec.FOOT_WIDTH / 2.0
         assert plane == ("Front" if name == "BoreLateral" else "Top")
@@ -264,12 +264,12 @@ def test_hold_down_hole_webs_hold_u27_at_the_printed_worst_case() -> None:
     float_r = (spec.SCREW_HOLE_DIA - 4.1656) / 2.0
     assert spec.STRAP_ROOT_Z - spec.SCREW_Z - head_r - 2 * band - float_r >= WALL_TARGET_MM
     # Dimensioned from the strap inner face, the printed value is the strap
-    # plus half the ledge -- one datum for every Z on the plan.
+    # plus half the ledge: one datum for every Z on the plan.
     assert spec.STRAP_INNER_Z - spec.SCREW_Z == pytest.approx(0.75 * 25.4)
 
 
 def test_feature_callouts_do_not_repeat_dimension_values() -> None:
-    """Feature callouts qualify the model dimensions rather than restating them."""
+    """Feature callouts qualify the model dimensions instead of restating them."""
     source = _drawing_source()
     # The only free text left is digit-free and tied to the dimension it
     # qualifies (a reaming instruction, a concentricity/tangency statement),
@@ -318,7 +318,7 @@ def test_projected_views_stay_aligned_and_ordered() -> None:
 
 def test_every_annotation_anchor_prints_inside_the_sheet() -> None:
     """A mistyped lane coordinate is a dimension off the sheet edge or buried
-    in the title block -- neither survives a machinist review, and neither is
+    in the title block; neither survives a machinist review, and neither is
     visible until the farm renders the PDF."""
     template = DRAWING_TEMPLATES[DRAWINGS_BY_NAME["dt_arbor_pedestal"].layout]
     margin = 0.0127

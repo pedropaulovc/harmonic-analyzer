@@ -2,7 +2,7 @@ r"""Tests for the targeted ``_flag_only`` COM-method flag helper (no SolidWorks)
 
 ``_flag_only`` replaces whole-interface ``_flag(comp, "IComponent2")`` (165
 ``_FlagAsMethod`` round-trips) in per-component loops with a flag of just the
-one or two zero-arg methods actually called -- the fix for issue #87. The
+one or two zero-arg methods actually called (the fix for issue #87). The
 helper is pure dispatch glue, so it runs in plain CI:
 
     python cad/scripts/test_flag_only.py        # or: pytest cad/scripts/test_flag_only.py
@@ -26,12 +26,12 @@ class _Flaggable:
     def __init__(self) -> None:
         self.flagged: list[str] = []
 
-    def _FlagAsMethod(self, name: str) -> None:  # noqa: N802 — COM casing
+    def _FlagAsMethod(self, name: str) -> None:  # noqa: N802 (COM casing)
         self.flagged.append(name)
 
 
 def test_flags_only_the_named_methods() -> None:
-    """Only the given names are flagged -- not a whole interface (issue #87)."""
+    """Only the given names are flagged, not a whole interface (issue #87)."""
     obj = _Flaggable()
     _flag_only(obj, "GetConstrainedStatus", "IsPatternInstance")
     assert obj.flagged == ["GetConstrainedStatus", "IsPatternInstance"]
@@ -49,7 +49,7 @@ def test_unknown_names_are_skipped() -> None:
         def __init__(self) -> None:
             self.flagged: list[str] = []
 
-        def _FlagAsMethod(self, name: str) -> None:  # noqa: N802 — COM casing
+        def _FlagAsMethod(self, name: str) -> None:  # noqa: N802 (COM casing)
             if name == "Unknown":
                 raise Exception("Unknown name.")
             self.flagged.append(name)
@@ -88,9 +88,9 @@ def test_early_bound_RAISES_rather_than_returning_a_raw_dispatch(monkeypatch)\
     This replaced ``test_early_bound_delegates_with_selective_fallback_names``,
     which pinned the OPPOSITE contract: delegate to ``early_bound_or_flag``,
     which hands back a flagged LATE-BOUND object when no generated class
-    resolves. That silent downgrade is the bug -- it flips where a method's
+    resolves. That silent downgrade is the bug: it flips where a method's
     ``[out]`` params land (return tuple vs byref VARIANT) with nothing visible
-    at the call site, and the wrong choice reads as "no data" rather than
+    at the call site, and the wrong choice reads as "no data" instead of
     failing. The old contract was deliberate, so this is a deliberate reversal,
     not an assertion loosened to make a test pass.
     """

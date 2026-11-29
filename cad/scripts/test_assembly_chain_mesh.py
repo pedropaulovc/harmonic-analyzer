@@ -530,8 +530,8 @@ def test_simultaneous_role_readback_windows_are_ambiguous(
     monkeypatch, observations, equal_configs
 ) -> None:
     crank = _chain.CRANK_CENTRE
-    # Bounded synthetic source perturbation, rather than invoking the solver
-    # at degenerate coincident centres: both role windows contain this mount.
+    # Use a bounded synthetic source perturbation instead of invoking the
+    # solver at degenerate coincident centres: both role windows contain this mount.
     monkeypatch.setattr(
         _chain,
         "KNOB_CENTRE",

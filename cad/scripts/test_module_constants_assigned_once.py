@@ -1,7 +1,7 @@
 """No cad/scripts module assigns the same UPPERCASE module-level name twice.
 
 A merge that keeps both sides of a rewritten section leaves the old block's
-constants silently shadowing -- or shadowed by -- the new ones, and every
+constants silently shadowing (or shadowed by) the new ones, and every
 import-time gate between the two copies proves the wrong numbers (the
 cascade -> integ merge kept integ's pre-#859 return-spring block after the
 cascade's, redefining seven of its names; Main's restricted review).  A

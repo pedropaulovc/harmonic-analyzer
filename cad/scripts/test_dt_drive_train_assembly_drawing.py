@@ -671,7 +671,7 @@ def test_cone_swing_check_stops_disengaged_at_the_swing_stop() -> None:
     the set held at a stated pose (swung in to a bind, #2587), each pedestal
     tapped either way to a bind at its end and tightened, then the swing
     brought in to the first bind, eased out to an observable stop (#2585),
-    and locked with MHA-DT-VN-51 -- never the stop, and nothing gauged."""
+    and locked with MHA-DT-VN-51 (never against the stop, and nothing gauged)."""
     check = _cone_checks()
     (hold,) = re.findall(r"4D\. [^.]*\.", check)
     (taps,) = re.findall(r"4E\. [^.]*\.", check)
@@ -1826,7 +1826,7 @@ def test_bom_reference_view_and_metadata_fit_below_the_first_piece() -> None:
     half = drawing.REFERENCE_ISO_HALF_OUTLINE
     cx, cy = drawing.BOM_REFERENCE_ISO_CENTER
     # GetOutline can extend farther below the requested centre than above it.
-    # Exercise that asymmetric consumer boundary, not just a centred square.
+    # Exercise that asymmetric consumer boundary in addition to a centred square.
     outline = (cx - half, cy - half - 0.001, cx + half, cy + half)
     assert drawing.bom_reference_iso_violations(outline) == []
     assert outline[3] < first_bottom
@@ -2658,7 +2658,7 @@ def test_the_cone_gears_slide_off_the_64t_gear_short_of_the_end_screw() -> None:
 
 
 def test_the_collar_pin_explodes_with_the_arbor_and_the_strap_pins_stay() -> None:
-    """Main's MHA-DT-VN-63 ruling: one family serves as the two strap set pins and
+    """Main's MHA-DT-VN-63 ruling: one family supplies the two strap set pins and
     the MHA-DT-33 collar pin.  The builder tags the collar pin by what it pins,
     and only that instance leaves, with the arbor; the strap pins stay with
     the stationary strap group."""

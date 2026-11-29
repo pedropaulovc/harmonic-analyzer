@@ -18,7 +18,7 @@ MANIFEST_PATH = REPO_ROOT / "cad" / "comparisons" / "manifest.json"
 # a second time, so the render never sits at the plate's scale. Pose Studio has
 # written a concrete target_mm since it landed; the last two holdouts
 # (ch30-p008/p009) were re-fitted in #409. Adding an id here is a deliberate
-# regression — re-fit the pair in Pose Studio instead.
+# regression; re-fit the pair in Pose Studio instead.
 LEGACY_CONTENT_FIT_PAIRS: frozenset[str] = frozenset()
 
 
@@ -97,9 +97,9 @@ def test_every_shipped_pair_registers_as_camera_frame() -> None:
 
     ``composite.blender_registration`` picks the framing from pose completeness,
     not from a per-pair setting: a null ``target_mm`` means content-fit plus the
-    manifest's 2D align. That is invisible in the manifest itself — it shows up
-    only as a render sitting at the wrong scale against its reference plate — so
-    pin it here rather than waiting for someone to eyeball the gallery.
+    manifest's 2D align. That is invisible in the manifest itself (it shows up
+    only as a render sitting at the wrong scale against its reference plate), so
+    pin it here instead of waiting for someone to eyeball the gallery.
     """
     composite = _load(COMPOSITE_PATH, "composite_tested")
     legacy = {
@@ -113,7 +113,7 @@ def test_every_shipped_pair_registers_as_camera_frame() -> None:
 
 
 def test_camera_frame_pairs_carry_a_neutral_align() -> None:
-    """A camera_frame pair's 2D align is DEAD config — it must not look live.
+    """A camera_frame pair's 2D align is DEAD config; it must not look live.
 
     ``_fitted_render`` returns before reading align on the camera_frame path, so
     a leftover ``scale``/``dx_px``/``dy_px`` changes nothing while reading like a

@@ -253,7 +253,7 @@ def test_configurations_still_stale_after_the_rebuild_raise_naming_part_and_all(
 
 def test_a_refused_rebuild_raises_even_when_the_flags_read_clean(seat) -> None:
     # Codex P1 on #928: a feature that fails to rebuild can leave NeedsRebuild
-    # false, so the rebuild's own verdict is enforced, not just recorded.
+    # false, so the rebuild's own verdict is enforced as well as recorded.
     adapter, _part = seat({"Default": True, "INSTALLED": False}, rebuild_result=False)
     with pytest.raises(RuntimeError, match=r"pinion-lever-pin: EditRebuildAll refused"):
         _rebuild.rebuild_stale_configurations(adapter, "dt-pinion-lever-pin")

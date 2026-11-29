@@ -1,9 +1,9 @@
 """Offline contracts for the crank-pin keeper ring (MHA-DT-27) part and drawing.
 
 A ``visual_noncritical`` formed-wire ring under ``cad/docs/drawing-guidelines.md``
-(#1076): two native model dimensions whose places the PART owns -- the
+(#1076): two native model dimensions whose places the PART owns (the
 inside diameter from a blanked reference sketch in the ring's plane, and the
-wire as REFERENCE -- no GD&T, no roughness symbol, and at most four note
+wire as REFERENCE), no GD&T, no roughness symbol, and at most four note
 lines. Owner ruling 2026-11-08 (D6): the ring closes with pliers, leaving a
 butt gap, not a solder bead.
 """

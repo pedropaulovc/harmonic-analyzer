@@ -173,7 +173,7 @@ def test_arrowhead_outline_has_both_size_readings_tipped_at_the_shaft_end() -> N
 
 def test_a_leader_through_a_section_arrow_wing_crosses_the_section_line() -> None:
     # Codex P2 on 81651bb85: only the arrow shafts came back, so a leader
-    # through a wing -- clear of the shaft -- read clear.
+    # through a wing (clear of the shaft) read clear.
     chain = [4, 0.1, 0.1, 0.0, 0.1, 0.3, 0.0]
     arrow1 = [0.1, 0.1, 0.0, 0.12, 0.1, 0.0, 0.003, 0.003, 1]
     arrow2 = [0.1, 0.3, 0.0, 0.12, 0.3, 0.0, 0.003, 0.003, 1]

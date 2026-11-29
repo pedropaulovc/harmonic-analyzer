@@ -145,7 +145,7 @@ def test_alignment_pinion_record_matches_the_cad_constants() -> None:
 def test_current_drive_train_record_matches_the_selected_production_specs() -> None:
     """Check current cells; history must not satisfy a stale selected dimension.
 
-    Deliberately reader-only quantities keep their named authority, rather than
+    Deliberately reader-only quantities keep their named authority instead of
     duplicating a pending contact, installed-fit or physical-air result.
     """
     record = gen_dimensions.load_doc()
