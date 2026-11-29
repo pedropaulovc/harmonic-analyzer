@@ -62,7 +62,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} long (locating end to far end), {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} high (locating edge to roof edge), {{cad.outer_face_thickness_min_in:.3dot}}–{{cad.outer_face_thickness_max_in:.3dot}} thick as the sheet comes."],
   ["Pair", "A matched pair with MHA-MS-02: Setups 3 and 4 need that block finished by its own traveler through its Setup 11 (all but its two 2-56 taps, which its Setup 13 cuts after Setup 4 here)."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 2 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 2 waits for them."],
 ]
 
 [cad]
@@ -206,7 +206,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "In the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), the blank no more than 1/8 in above them: file one long edge straight, the LOCATING EDGE, then one short end square to it, the LOCATING END, checked with the combination square's blade (no light under it). Scribe an L on the seating face at that corner: every later step counts from these two."
+instruction = "In the bench vise's aluminium soft jaws, the blank no more than 1/8 in above them: file one long edge straight, the LOCATING EDGE, then one short end square to it, the LOCATING END, checked with the combination square's blade (no light under it). Scribe an L on the seating face at that corner: every later step counts from these two."
 feed = "hand"
 inspection = "Locating end square to the locating edge: no light under the square's blade along either. Light: file again and recheck."
 gauge_checks = "other"

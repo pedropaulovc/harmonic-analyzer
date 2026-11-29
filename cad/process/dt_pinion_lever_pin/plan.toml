@@ -28,7 +28,7 @@ standing = true
 title = "This job"
 rows = [
   ["Dry", "Hand tools on the drill rod, dry."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 1 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -79,7 +79,7 @@ ref = "sharpening-stone-two-grit"
 machine_kind = "other"
 title = "Bench vise: square the rod end, saw the piece, file it to length"
 machine = "Bench vise with aluminium soft jaws"
-holding = "The 1/16 rod, then the sawn piece, upright in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), on their flat faces clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/16 in above the jaw tops (the thin rod bends under the file)."
+holding = "The 1/16 rod, then the sawn piece, upright in the bench vise's aluminium soft jaws, on their flat faces clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/16 in above the jaw tops (the thin rod bends under the file)."
 envelope = "other"
 indexing = "none"
 diagram = { file = "diagrams/vise.svg", alt = "Op 20, to scale: the rod's end 1/16 above the bench vise's soft jaws, the smooth file flat across it, filing it square." }

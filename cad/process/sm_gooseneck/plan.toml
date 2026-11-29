@@ -74,7 +74,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 7 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 7 waits for them."],
 ]
 
 [cad]
@@ -598,7 +598,7 @@ machine_kind = "other"
 title = "Saw and file the ends; finish"
 machine = "Bench / mill table"
 indexing = "none"
-holding = "Bench vise, aluminium soft jaws (tools.soft-jaws-aluminium-5) on their flat faces, for sawing and filing; the mill table as the flat for the height gauge."
+holding = "Bench vise, aluminium soft jaws on their flat faces, for sawing and filing; the mill table as the flat for the height gauge."
 datum = "The leg's outer side (the side away from the arm) for the reach; the arm's top for the overall height."
 diagram = { file = "diagrams/ends.svg", alt = "To scale, from the front with the moving jaw taken away: the arm in the bench vise's soft jaws at their right end, turned so the bend lies in the jaws' plane and sweeps out past that end, clear of the screw and slide; a .500 packing of the trial tube at the jaws' left end; the jaw tops just below the scribed line; the junior hacksaw's blade square to the arm just outside the line, the 2 in tail coming off. A small view across the jaws: the .500 tube between them." }
 envelope = "other"

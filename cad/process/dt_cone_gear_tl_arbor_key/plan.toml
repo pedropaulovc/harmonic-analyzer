@@ -32,7 +32,7 @@ standing = true
 title = "This job"
 rows = [
   ["Dry", "Hand tools on the key stock, dry."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 1 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -80,7 +80,7 @@ ref = "sharpening-stone-two-grit"
 machine_kind = "other"
 title = "Bench vise: square the bar end, saw the piece, file it to length"
 machine = "Bench vise with aluminium soft jaws"
-holding = "The 1/16 square bar, then the sawn piece, upright in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), gripped on two opposite flats, clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/32 in above the jaw tops (the short piece tips under the file)."
+holding = "The 1/16 square bar, then the sawn piece, upright in the bench vise's aluminium soft jaws, gripped on two opposite flats, clear of the V-grooves. Each op says how far it stands out: to file, no more than 1/32 in above the jaw tops (the short piece tips under the file)."
 envelope = "other"
 indexing = "none"
 diagram = { file = "diagrams/vise.svg", alt = "Op 20, from the front: the 1/16 square bar upright in the bench vise's soft jaws, gripped on two opposite flats, its end 1/32 above the jaw tops; the smooth file flat across the end files it square, the datum end. Drawn 1 in = 800 px; the jaws and the file's section are schematic." }

@@ -63,7 +63,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 6 waits for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3 and 5 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 6 waits for them. The AR's TCGT-21.51 HAL inserts are to buy: Setups 2, 3 and 5 wait for them."],
 ]
 
 [cad]
@@ -404,7 +404,7 @@ instruction = "Over {{cad.step_dia_max_in:.4dot}} or under {{cad.step_dia_min_in
 machine_kind = "other"
 title = "Bench: die-cut the thread, check, bag"
 machine = "Bench"
-holding = "Bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5) on the head, the spigot up and square to the jaws."
+holding = "Bench vise with aluminium soft jaws on the head, the spigot up and square to the jaws."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

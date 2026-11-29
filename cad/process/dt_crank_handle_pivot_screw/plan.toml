@@ -65,7 +65,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setup 3 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 4 waits for them. The AR's TCMT-21.51 HFP inserts are to buy: Setup 3 waits for them."],
 ]
 
 [cad]
@@ -493,7 +493,7 @@ cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
 machine = "Bench"
-holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
+holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

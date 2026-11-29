@@ -563,7 +563,7 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The GO refused in Op 190: open the reamer {{process.ream_open_step_in:.4dot}}, ream the trial piece with it at the bench (the bench vise's aluminium soft jaws, tools.soft-jaws-aluminium-5; the tap wrench, clockwise only) and try both pins there. The NO-GO entering the trial piece: stop and tell the owner. The NO-GO still refused there: ream the bore again at that setting as Op 190 and try both pins. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
+instruction = "The GO refused in Op 190: open the reamer {{process.ream_open_step_in:.4dot}}, ream the trial piece with it at the bench (the bench vise's aluminium soft jaws; the tap wrench, clockwise only) and try both pins there. The NO-GO entering the trial piece: stop and tell the owner. The NO-GO still refused there: ream the bore again at that setting as Op 190 and try both pins. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -754,7 +754,7 @@ speed_kind = "other"
 tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
-instruction = "Clear the chord hole's breakthrough slivers inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the chord hole."
+instruction = "Clear the chord hole's breakthrough slivers inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the chord hole."
 feed = "hand"
 
 [[setups.operations]]

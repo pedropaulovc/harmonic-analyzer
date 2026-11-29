@@ -1,0 +1,56 @@
+"""No traveler prints a shop-record key as if it were a shop item.
+
+A plan's tools reach the shop through ``ref``; prechips prints the record's
+name and description, never its key. A key typed into printed text
+("aluminium soft jaws (tools.soft-jaws-aluminium-5)") reads to the machinist
+as a part number nobody can buy (#3814's traveler review). Every string in an
+enrolled plan is printed or is an identifier field that holds a bare key
+(``ref``, ``tool``, ``settings``, ``gauge``), so any ``<section>.<key>`` of
+the shop and inventory sections is printed text. Setup and operation pictures
+print their SVG ``<text>`` the same way. TOML comments are not printed and may
+cite keys.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+
+import pytest
+
+import _process_plans
+
+REGISTRY_ID = re.compile(
+    r"\b(?:tools|fixtures|consumables|stock|gauges|workholding|holders|machines)"
+    r"\.[a-z0-9][a-z0-9-]*"
+)
+SVG_TEXT = "{http://www.w3.org/2000/svg}text"
+
+
+def strings(value: object, where: str) -> Iterator[tuple[str, str]]:
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from strings(item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            yield from strings(item, f"{where}[{i}]")
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_printed_text_names_a_shop_record_key(stem: str) -> None:
+    path = _process_plans.plan_path(stem)
+    plan = tomllib.loads(path.read_text(encoding="utf-8"))
+    found = [
+        f"{where}: {match.group(0)}"
+        for where, text in strings(plan, stem)
+        for match in REGISTRY_ID.finditer(text)
+    ]
+    for svg in sorted((path.parent / "diagrams").glob("*.svg")):
+        for element in ET.parse(svg).getroot().iter(SVG_TEXT):
+            text = "".join(element.itertext())
+            found += [f"{svg.name}: {m.group(0)}" for m in REGISTRY_ID.finditer(text)]
+    assert not found, "printed shop-record keys (print the item's name):\n" + "\n".join(found)

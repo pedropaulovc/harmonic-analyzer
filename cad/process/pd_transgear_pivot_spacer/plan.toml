@@ -47,7 +47,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
