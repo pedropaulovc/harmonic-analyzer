@@ -699,10 +699,13 @@ def _exec(
 # is not "exit 0" belongs to a run that failed or was cut off with its parent.
 _LOG_TRAILER = "<<  {label}: exit {rc}\n"
 # pytest's terminal summary, e.g. "17566 passed, 3 skipped in 1252.02s" (``-q``)
-# or the same line between "=" rules; "no tests ran in 0.01s" when empty.
+# or the same line between "=" rules; "no tests ran in 0.01s" when empty. Labels
+# can be two words ("2 subtests passed"); colour codes are stripped first.
 _PYTEST_SUMMARY = re.compile(
-    r"^=*\s*(?:no tests ran|\d+ \w+(?:, \d+ \w+)*) in \d+(?:\.\d+)?s\b", re.MULTILINE
+    r"^=*\s*(?:no tests ran|\d+ \w+(?: \w+)*(?:, \d+ \w+(?: \w+)*)*) in \d+(?:\.\d+)?s\b",
+    re.MULTILINE,
 )
+_ANSI_SGR = re.compile(r"\x1b\[[0-9;]*m")
 _PYTEST_CUT_SHORT = "killed externally / no pytest summary"
 
 
@@ -722,7 +725,7 @@ def _pytest_cut_short(cmd: list[str], log: Path, rc: int) -> bool:
     try:
         with log.open("rb") as fh:
             fh.seek(max(0, fh.seek(0, os.SEEK_END) - (256 << 10)))
-            tail = fh.read().decode("utf-8", errors="replace")
+            tail = _ANSI_SGR.sub("", fh.read().decode("utf-8", errors="replace"))
     except OSError:
         return False
     return "INTERNALERROR>" not in tail and not _PYTEST_SUMMARY.search(tail)
@@ -749,23 +752,39 @@ def _keep_failed_log(log: Path) -> None:
         return
     if lines and lines[-1].startswith("<<  ") and lines[-1].endswith(": exit 0"):
         return
-    failed = log.parent / "failed"
-    failed.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.datetime.fromtimestamp(mtime, datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
-    target = failed / f"{log.stem}-{stamp}.log"
-    suffix = 1
-    while target.exists():
-        target = failed / f"{log.stem}-{stamp}-{suffix}.log"
-        suffix += 1
-    log.replace(target)
-    _telemetry.warn(f"[forensics] kept the previous failed run's log as {target}")
-    kept = sorted(
-        failed.glob(f"{log.stem}-[0-9]*Z*.log"),
-        key=lambda path: path.stat().st_mtime,
-        reverse=True,
-    )
-    for old in kept[_FAILED_LOGS_KEPT:]:
-        old.unlink(missing_ok=True)
+    # Keeping evidence must never stop the check from running: any I/O error
+    # here, such as a concurrent run's rotation or pruning, degrades to a warning.
+    try:
+        failed = log.parent / "failed"
+        failed.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.datetime.fromtimestamp(mtime, datetime.UTC).strftime(
+            "%Y%m%dT%H%M%SZ"
+        )
+        target = failed / f"{log.stem}-{stamp}.log"
+        suffix = 1
+        while target.exists():
+            target = failed / f"{log.stem}-{stamp}-{suffix}.log"
+            suffix += 1
+        try:
+            log.replace(target)
+        except PermissionError:
+            # Windows refuses to move a file another process holds open.
+            shutil.copy2(log, target)
+        _telemetry.warn(f"[forensics] kept the previous failed run's log as {target}")
+
+        def age(path: Path) -> tuple[float, int]:
+            # Same-second logs share a stamp; the collision suffix orders them.
+            match = re.search(r"Z-(\d+)\.log$", path.name)
+            try:
+                return path.stat().st_mtime, int(match[1]) if match else 0
+            except OSError:
+                return 0.0, 0
+
+        kept = sorted(failed.glob(f"{log.stem}-[0-9]*Z*.log"), key=age, reverse=True)
+        for old in kept[_FAILED_LOGS_KEPT:]:
+            old.unlink(missing_ok=True)
+    except OSError as exc:
+        _telemetry.warn(f"[forensics] could not keep the failed run's log {log}: {exc}")
 
 
 _EXTERNAL_LOG_LEVELS = {
@@ -839,13 +858,16 @@ def _run_subprocess(
             bufsize=1,
         )
         assert proc.stdout is not None
+        newline = True
         for line in proc.stdout:
             sys.stdout.write(line)
             sys.stdout.flush()
             fh.write(line)
             fh.flush()
+            newline = line.endswith("\n")
         rc = proc.wait()
-        fh.write(_LOG_TRAILER.format(label=label, rc=rc))
+        # On its own line even after output with no final newline.
+        fh.write(("" if newline else "\n") + _LOG_TRAILER.format(label=label, rc=rc))
         return rc
 
 
