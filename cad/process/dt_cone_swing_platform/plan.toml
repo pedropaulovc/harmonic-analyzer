@@ -79,7 +79,7 @@
 # replacing the 2026-11-21 Presto Black PC9 ruling. Setup 6 blackens the
 # platform with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun",
 # steps 1-7 (cad/config/shop-equipment/ consumables.oxpho-blue, which cites
-# them), then oils it; the gloves and glasses are on hand
+# them), then oils it; the gloves, apron and goggles are on hand
 # (consumables.chemical-gloves-eye-protection).
 #
 # Spoil plate: the freed 1/2 x 6 x 18 in 6061 bar (stock.6061-flat-1-2x6-
@@ -872,7 +872,7 @@ instruction = "The drawing's finish: {{cad.finish}}: all over, no masking (the #
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the platform clean with alcohol to take off the oil and the marker. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]

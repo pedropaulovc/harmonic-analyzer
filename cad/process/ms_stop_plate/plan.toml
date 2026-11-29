@@ -32,7 +32,7 @@
 # cad/config/shop-equipment/stock-*.toml: to buy, any brass sheet or strip
 # .035-.045 thick as rolled, at least .62 x .90). Birchwood Casey Brass Black,
 # its Cleaner-Degreaser and Barricade oil are recorded consumables, to_order
-# (the chemical gloves and glasses are on hand): the traveler ends bare,
+# (the chemical gloves, apron and goggles are on hand): the traveler ends bare,
 # tagged, until they arrive, as MHA-MG-02's does.
 #
 # Zeroing: X/Y by the .200 in edge finder at 900 rpm (the touch probe has no
@@ -389,11 +389,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy (the chemical-resistant gloves and safety glasses are on hand). Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy (the chemical-resistant gloves, apron and goggles are on hand). Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the label: severe skin burns and eye damage). Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the label: severe skin burns and eye damage; P280: protective gloves, protective clothing, eye and face protection). Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]

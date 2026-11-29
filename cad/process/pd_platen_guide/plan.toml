@@ -56,7 +56,7 @@
 # black oxide, replacing the 2026-11-21 Presto Black PC9 ruling. Setup 9
 # follows its maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
 # (shop-equipment consumables.oxpho-blue), then the oil, the drawing's
-# "+ oil"; the gloves and glasses are on hand
+# "+ oil"; the gloves, apron and goggles are on hand
 # (consumables.chemical-gloves-eye-protection).
 #
 # Zeroing: the touch probe has no holder (its 6 mm R8 collet is off the buy
@@ -739,7 +739,7 @@ instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brown
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the rail clean with alcohol, into the nine taps, to take off the oil. Hold it by its ends from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the rail clean with alcohol, into the nine taps, to take off the oil. Hold it by its ends from here on."
 feed = "hand"
 
 [[setups.operations]]

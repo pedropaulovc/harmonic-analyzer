@@ -513,11 +513,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record (the chemical-resistant gloves and safety glasses are on hand). Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all to buy, none on record (the chemical-resistant gloves, apron and goggles are on hand). Until then the clamp stays bare, tagged AWAITING BRASS BLACK."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the label: severe skin burns and eye damage). Clean the clamp with the Cleaner-Degreaser."
+instruction = "Chemical-resistant gloves, apron and goggles on (the label: severe skin burns and eye damage; P280: protective gloves, protective clothing, eye and face protection). Clean the clamp with the Cleaner-Degreaser."
 feed = "hand"
 
 [[setups.operations]]
