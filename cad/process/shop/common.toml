@@ -947,7 +947,8 @@ description = "Hacksaw, 12 in blade, 24 TPI bi-metal"
 # The bench vise's soft jaws (owner ruling 2026-11-29: none owned; to buy).
 # One magnetic aluminium pair serves every traveler's bench-vise grip.
 # Ownership and the purchase read: cad/config/shop-equipment/tools-hand.toml,
-# same key; the vise: fixtures.bench-vise-irwin-4-5 there.
+# same key; the vise: cad/config/shop-equipment/fixtures.toml
+# fixtures.bench-vise-irwin-4-5.
 [tools.soft-jaws-aluminium-5]
 description = "Magnetic aluminium soft jaws for the 4.5 in bench vise, 5 x 1-1/8 in prism face (a horizontal and a vertical V-groove), pair"
 
