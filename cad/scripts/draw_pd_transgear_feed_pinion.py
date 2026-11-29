@@ -246,6 +246,11 @@ RIGHT_KEEP: dict[str, tuple[float, float]] = {
     "FaceWidth": (_left_of(_REAR_X, _FACE_WIDTH_TEXT_WIDTH), _SIDE_BOTTOM - 0.0099),
     "FlatEnd": (_left_of(_REAR_X, _FLAT_END_TEXT_WIDTH), _SIDE_BOTTOM - 0.0278),
     "OverallLength": (RIGHT_CENTER[0], _SIDE_BOTTOM - 0.0452),
+    # The boss's root at the step (the hub spigot's seat), R.004 max.: above
+    # the section over the step, right of the step's frame and left of the
+    # oil hole note's leader, its leader dropping steeply to the corner past
+    # the frame's right end.
+    "BossRootRadius": (_side_x(FACE_WIDTH) + 0.009, _SIDE_TOP + 0.020),
 }
 
 # VIEW C: the *Left view looks along +X, the section's direction of sight,
@@ -560,12 +565,14 @@ FINISH_CHAR_HEIGHT = 0.0025
 # The step face (the disc hub's seat) shows edge-on in the section where the
 # cut passes through the tooth on +Y: the pick lands mid-face between the
 # boss and the tip.  The frame stands above the section, left of the step
-# and of the oil-hole note's leader, clear of the bore's shelf.
+# and of the oil-hole note's leader, clear of the bore's shelf; its right
+# end stops short of the step so the boss root's R.004 max. leader drops
+# past it to the corner.
 STEP_FACE_EDGE = (
     _side_x(FACE_WIDTH),
     RIGHT_CENTER[1] + (BOSS_DIA + OUTSIDE_DIA) / 4.0 * VIEW_SCALE[0] / 1000.0,
 )
-STEP_FRAME = (_side_x(FACE_WIDTH) - 0.020, _SIDE_TOP + 0.012)
+STEP_FRAME = (_side_x(FACE_WIDTH) - 0.030, _SIDE_TOP + 0.012)
 
 
 @_telemetry.traced("drawing.planar_centerline", label_param="label")

@@ -353,6 +353,11 @@ name = "Files"
 ref = "jig-files"
 
 [[tools]]
+id = "deburr"
+name = "Deburring countersink"
+ref = "deburring-set"
+
+[[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
@@ -556,7 +561,7 @@ speed_kind = "other"
 tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
-instruction = "In this chucking (the bore, the flange's rear face and the spigot's end cut in one: datum A), ream the bore by hand as Op 90: spindle stopped, the reamer set to {{process.ream_first_set_in:.3dot}}, through until the blades' back ends reach the spigot's end. Set it back to R, the Op 90 setting, by the micrometer and ream again. Leave it set: Op 400 uses it."
+instruction = "In this chucking (the bore, the flange's rear face and the spigot's end cut in one: datum A), ream the bore by hand as Op 90: spindle stopped, the reamer set to {{process.ream_first_set_in:.3dot}}, through until the blades' back ends reach the spigot's end. Set it back to R, the Op 90 setting, by the micrometer and ream again. Leave it set: Op 410 uses it."
 inspection = "From the spigot's end: the GO passes through, the NO-GO does not enter: bore Ø{{cad.bore_dia_min_in:.4dot}} to under {{cad.bore_dia_max_in:.4dot}} (under it the spigot keeps its WALL {{cad.bore_wall_min_mm:in.3dot}} MIN; at the GO the MHA-PD-10 boss, turned last to the bore, keeps its wall)."
 gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm}}" }]
 feed = "hand"
@@ -722,7 +727,7 @@ instruction_detailed = "S above Z{{process.stop_shallow_mm:.3f}} in Op 350: spin
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The pin still in the ream: edge finder (900 rpm) on its left side from the left, then on its right side from the right, its tip about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 420.)"
+instruction = "The pin still in the ream: edge finder (900 rpm) on its left side from the left, then on its right side from the right, its tip about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 430.)"
 inspection = "Hole centre X {{cad.pin_ream_chord_min_in:.3dot}}–{{cad.pin_ream_chord_max_in:.3dot}} from the axis, the DRO."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.pin_ream_chord_band_mm}}" }]
 feed = "hand"
@@ -746,7 +751,15 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the outside edges, the bore's mouths, the flange holes' mouths and the chord hole's mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the spigot's root corner as turned (sharp) and the flange's rear face and the spigot's end flat."
+instruction = "Deburr: break the outside edges, the flange holes' mouths and the chord hole's mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the spigot's root corner as turned (sharp) and the flange's rear face and the spigot's end flat."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "deburr"
+drilling = "none"
+sizing = "other"
+instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's 2X .006 MIN X 45°, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. The spigot's end stays flat out to the mouth: no burr standing on it."
 feed = "hand"
 
 [[setups.operations]]
@@ -770,7 +783,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pin_ream_station_band_mm}
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Station outside its band in Op 420, or the dowel entering the ream past the flat's floor by hand in Op 410: scrapped (the hole is reamed and cannot move or close); make another from Setup 1."
+instruction = "Station outside its band in Op 430, or the dowel entering the ream past the flat's floor by hand in Op 420: scrapped (the hole is reamed and cannot move or close); make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

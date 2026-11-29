@@ -87,6 +87,10 @@ from paper_drive_stock_native import (
 from pd_transgear_feed_pinion_spec import (
     BORE_DIA,
     BOSS_DIA,
+    BOSS_ROOT_RADIUS_DEVIATIONS,
+    BOSS_ROOT_RADIUS_MAX,
+    BOSS_ROOT_RADIUS_PLACES,
+    BOSS_ROOT_RADIUS_TOL_TYPE,
     CUTTER_DIA_MAX,
     CUTTER_RUNOUT_DEVIATIONS,
     CUTTER_RUNOUT_MAX,
@@ -146,7 +150,15 @@ MATERIAL = "Plain Carbon Steel"  # contract §2.3: steel, made
 DP = DIAMETRAL_PITCH
 
 # Solid volumes the gates expect (mm^3).
-V_BOSS = math.pi * (BOSS_DIA / 2.0) ** 2 * (OVERALL_LENGTH - FACE_WIDTH)
+# The boss with its root's quarter-torus at the step (R.004 MAX, the hub
+# spigot's seat): pi * integral of [(r+R-sqrt(R^2-u^2))^2 - r^2] du, u=0..R.
+V_BOSS_ROOT = 2.0 * math.pi * (
+    (1.0 - math.pi / 4.0) * (BOSS_DIA / 2.0) * BOSS_ROOT_RADIUS_MAX**2
+    + (5.0 / 6.0 - math.pi / 4.0) * BOSS_ROOT_RADIUS_MAX**3
+)
+V_BOSS = (
+    math.pi * (BOSS_DIA / 2.0) ** 2 * (OVERALL_LENGTH - FACE_WIDTH) + V_BOSS_ROOT
+)
 V_BORE = math.pi * (BORE_DIA / 2.0) ** 2 * OVERALL_LENGTH
 # One wall only (+Y): half the through cross-drill of the boss less the bore's.
 V_OIL_HOLE = (
@@ -545,6 +557,7 @@ def build(adapter) -> dict[str, str]:
         ("RootDia", ROOT_DIA_MIN),
         ("BoreDia", BORE_DIA),
         ("BossDia", BOSS_DIA),
+        ("BossRootRadius", BOSS_ROOT_RADIUS_MAX),
         ("FlatToAxis", FLAT_TO_AXIS),
         ("FlatEnd", FLAT_END_STATION),
         ("OverallLength", OVERALL_LENGTH),
@@ -582,7 +595,8 @@ def build(adapter) -> dict[str, str]:
     # The boss: a revolve of a half-profile on the Right plane (local x ->
     # model -Z, local y -> model Y), so its diameter prints beside its length
     # on the section (drawing-guidelines.md rule 11 (turned parts read like the lathe)). The profile starts AT the tooth face, clear of
-    # the relieved gap floors (crank pinion #906): the one step.
+    # the relieved gap floors (crank pinion #906): the one step, its root a
+    # tangent arc at R.004 MAX where the hub's spigot seats.
     # Construction witnesses carry the tip and bore diameters.
     profile = SketchDims()
     check("create_sketch sleeve", adapter.create_sketch("Right"))
@@ -592,13 +606,33 @@ def build(adapter) -> dict[str, str]:
         "sleeve axis centerline",
         adapter.add_centerline(-FACE_WIDTH, 0.0, -OVERALL_LENGTH, 0.0),
     )
-    points = [
-        (-FACE_WIDTH, 0.0),
-        (-FACE_WIDTH, BOSS_DIA / 2.0),
-        (-OVERALL_LENGTH, BOSS_DIA / 2.0),
-        (-OVERALL_LENGTH, 0.0),
-    ]
-    lines = add_line_chain(adapter, points)
+    corner = BOSS_ROOT_RADIUS_MAX
+    step_top = (-FACE_WIDTH, BOSS_DIA / 2.0 + corner)
+    boss_start = (-(FACE_WIDTH + corner), BOSS_DIA / 2.0)
+    (step,) = add_line_chain(adapter, [(-FACE_WIDTH, 0.0), step_top], close=False)
+    # CCW from the boss (270 deg) to the step face (360 deg).
+    root = check(
+        "boss root corner arc",
+        adapter.add_arc(
+            -(FACE_WIDTH + corner),
+            BOSS_DIA / 2.0 + corner,
+            boss_start[0],
+            boss_start[1],
+            step_top[0],
+            step_top[1],
+        ),
+    )
+    boss, nose, axis_edge = add_line_chain(
+        adapter,
+        [
+            boss_start,
+            (-OVERALL_LENGTH, BOSS_DIA / 2.0),
+            (-OVERALL_LENGTH, 0.0),
+            (-FACE_WIDTH, 0.0),
+        ],
+        close=False,
+    )
+    lines = [step, boss, nose, axis_edge]
     outside_ref = check(
         "outside-diameter witness",
         adapter.add_line(0.0, OUTSIDE_DIA / 2.0, -FACE_WIDTH, OUTSIDE_DIA / 2.0),
@@ -623,12 +657,20 @@ def build(adapter) -> dict[str, str]:
     set_sketch_direct_db(adapter, False)
     for line in (outside_ref, bore_ref, runout_ref, full_depth_ref):
         _as_construction(adapter, line)
-    for i, line in enumerate(lines):
-        (_, y1), (_, y2) = points[i], points[(i + 1) % len(lines)]
-        direction = "horizontal" if y1 == y2 else "vertical"
+    for line, direction in (
+        (step, "vertical"),
+        (boss, "horizontal"),
+        (nose, "vertical"),
+        (axis_edge, "horizontal"),
+    ):
         check(
             f"sleeve {direction} {line}",
             adapter.add_sketch_constraint(line, None, direction),
+        )
+    for first, second in ((step, root), (root, boss)):
+        check(
+            "tangent boss root corner",
+            adapter.add_sketch_constraint(first, second, "tangent"),
         )
     for label, line, end_point in (
         ("outside-diameter witness", outside_ref, f"{lines[0]}.start"),
@@ -663,6 +705,11 @@ def build(adapter) -> dict[str, str]:
         "OverallLength",
     )
     profile.record("OverallLength", '"OverallLength"')
+    check(
+        "dimension boss root corner",
+        adapter.add_sketch_dimension(root, None, "radial", corner),
+    )
+    profile.record("BossRootRadius", '"BossRootRadius"')
     for name, target, xy in (
         (
             "BossDia",
@@ -890,6 +937,15 @@ def build(adapter) -> dict[str, str]:
         CUTTER_RUNOUT_DEVIATIONS,
         CUTTER_RUNOUT_TOL_TYPE,
         f"{inch_text(CUTTER_RUNOUT_MAX, CUTTER_RUNOUT_PLACES)} MAX",
+    )
+    _single_limit(
+        adapter,
+        "SleeveProfile",
+        "BossRootRadius",
+        BOSS_ROOT_RADIUS_MAX,
+        BOSS_ROOT_RADIUS_DEVIATIONS,
+        BOSS_ROOT_RADIUS_TOL_TYPE,
+        f"R{inch_text(BOSS_ROOT_RADIUS_MAX, BOSS_ROOT_RADIUS_PLACES)} MAX",
     )
     _single_limit(
         adapter,

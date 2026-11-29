@@ -36,3 +36,8 @@ necessity:
     kind: mesh
     reason: "cutter setting window the MHA-PD-26 rack mesh is proved over"
     source: "pd_transgear_feed_pinion_spec.SPAN_LIMITS; machinist exception RV-06"
+  - id: N-06
+    feature: "sheet 1, section B-B, boss root at the step R.004 max."
+    kind: gap
+    reason: "a larger corner holds MHA-PD-17's spigot off the step"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_feed_pinion_spec.BOSS_ROOT_RADIUS_MAX against MHA-PD-17's .006 MIN bore mouths (pd_transgear_disc_hub_spec checks the pair)"

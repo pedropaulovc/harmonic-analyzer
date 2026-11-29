@@ -247,7 +247,18 @@ def test_the_round_bore_is_reamed_and_the_sleeve_boss_made_to_it() -> None:
     assert round_fit == pytest.approx((0.0, 0.0010 * IN), abs=1e-6)
     assert spec.BOSS_CLEARANCE == spec.BOSS_CLEARANCE_LIMITS[1]
     callout = drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].splitlines()
-    assert callout == ["REAM THRU", f"SEE NOTE {spec.BORE_NOTE}", spec.BORE_WALL_TEXT]
+    assert callout == [
+        "REAM THRU",
+        spec.BORE_MOUTH_CHAMFER_TEXT,
+        f"SEE NOTE {spec.BORE_NOTE}",
+        spec.BORE_WALL_TEXT,
+    ]
+    # Owner audit 2026-11-29 (inside-corner seats): both mouths' least
+    # chamfer covers the MHA-PD-10 boss's root, the hub sliding on with no
+    # radial clearance to spare.
+    assert spec.BORE_MOUTH_CHAMFER_TEXT == "2X .006 MIN X 45\u00b0"
+    assert min(spec.BORE_MOUTH_CHAMFER_LIMITS) >= sleeve.BOSS_ROOT_RADIUS_MAX
+    assert max(spec.BORE_MOUTH_CHAMFER_LIMITS) == pytest.approx(spec.EDGE_BREAK_MAX)
     # Owner ruling 2026-11-24: the reason is the registry's, not the sheet's.
     assert spec.BORE_NOTE_TEXT == f"{spec.SLEEVE_NUMBER} IS TURNED TO THIS BORE."
     assert not re.search(r"\.\d", spec.BORE_NOTE_TEXT)
@@ -1531,6 +1542,7 @@ def test_the_hub_declares_one_owner_per_face() -> None:
         "spigot",
         "hub_body",
         "bore",
+        "bore_mouths",
         "flange_hole_1",
         "flange_hole_2",
         "flange_hole_3",
@@ -1590,6 +1602,23 @@ def test_the_hub_declares_one_owner_per_face() -> None:
         )
     stop_shoulder = _plane_face((1.0, 0.0, 0.0), -spec.KEY_PIN_STOP)
     selectors = export_features.feature_selectors("pd_transgear_disc_hub")
+    from _gtol_face import FaceGeometry
+
+    # Both bore mouths' 45° chamfer cones (half-angle at ConeParams2's [7]).
+    for z in (spec.SPIGOT_LENGTH, spec.HUB_FRONT_Z):
+        cone = FaceGeometry(
+            None,
+            4003,
+            (0.0, 0.0, z / 1000, 0.0, 0.0, 1.0, spec.BORE_DIA / 2000, math.radians(45.0)),
+            None,
+            (),
+        )
+        owners = [
+            owner
+            for owner, specs in selectors.items()
+            if any(selector.matches(cone) for selector in specs)
+        ]
+        assert owners == ["bore_mouths"], z
     for name, face in faces.items():
         owners = [
             owner

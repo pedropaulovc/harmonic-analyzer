@@ -187,6 +187,25 @@ CORNER_RADIUS_MAX = 0.1016  # .004
 if DISC.BORE_FRONT_CHAMFER_LIMITS[0] < CORNER_RADIUS_MAX:
     raise AssertionError("the disc's bore chamfer rides the spigot's corner")
 INSIDE_CORNER_RADIUS_MAX = inside_corner_radius_mm(unit=UNIT)
+# Both bore mouths: a 45° chamfer whose least leg clears the MHA-PD-10
+# boss's root at its step (R.004 MAX), so the spigot's end, not its bore
+# edge, seats on the step (owner audit 2026-11-29, inside-corner seats).
+# The hub slides on with no radial clearance to spare (BOSS_CLEARANCE_LIMITS
+# from .0000), so the leg alone must cover the radius.  Both ends take it,
+# so the bore reads the same from either end; the front mouth's break was
+# already the title block's.  The sheet prints that one limit, `.006 MIN`
+# (MHA-PD-18's pin-bore mouth precedent), as a row of the bore's callout;
+# the upper limit is the title block's chamfer break, which the seat
+# annulus and the round engagement below already charge.  The model cuts
+# the minimum.
+BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN
+BORE_MOUTH_CHAMFER_PLACES = 3
+BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
+BORE_MOUTH_CHAMFER_TEXT = (
+    f"2X {inch_text(BORE_MOUTH_CHAMFER, BORE_MOUTH_CHAMFER_PLACES)} MIN X 45\u00b0"
+)
+if BORE_MOUTH_CHAMFER_LIMITS[0] < SLEEVE.BOSS_ROOT_RADIUS_MAX - 1e-9:
+    raise AssertionError("the hub's bore mouth rides MHA-PD-10's boss root")
 
 # (least, greatest) diametral clearance of the round bore on the sleeve's
 # boss: the MODELLED result of the fit by feel (the boss's analysis band
@@ -245,7 +264,7 @@ ROUND_ENGAGEMENT_MIN = min(
 # circle (the tooth edges are never broken, TOOTH_EDGE_NOTE).
 EDGE_BREAK_MAX = edge_break_chamfer_mm(unit=UNIT)  # .010
 _BORE_MAX = BORE_DIA + BORE_BAND[0]
-SEAT_INNER_R = _BORE_MAX / 2.0 + EDGE_BREAK_MAX
+SEAT_INNER_R = _BORE_MAX / 2.0 + max(BORE_MOUTH_CHAMFER_LIMITS)
 SEAT_CONTACT_R = (SLEEVE.OUTSIDE_DIA + SLEEVE.OUTSIDE_DIA_BAND[1]) / 2.0
 
 
@@ -665,6 +684,7 @@ HUB_DIA_CALLOUT_BELOW = "\n".join(
 BORE_CALLOUT_BELOW = "\n".join(
     (
         "REAM THRU",
+        BORE_MOUTH_CHAMFER_TEXT,
         f"SEE NOTE {BORE_NOTE}",
         BORE_WALL_TEXT,
     )

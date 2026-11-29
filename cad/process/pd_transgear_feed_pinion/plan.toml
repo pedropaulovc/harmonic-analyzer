@@ -44,6 +44,11 @@ id = "gauge-pin-0625"
 name = ".0625 gauge pin"
 ref = "gauge-pin-0625"  # drawing cross-check 2026-11-19: .002 TIR TO A Ø.0625 PIN
 
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Sharp-nose turning tool"
+ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29: faces the step and turns the boss, leaving the boss's root at the step R.004 max. (MHA-PD-17's spigot seat)
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

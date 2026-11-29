@@ -270,6 +270,18 @@ OVERALL_LENGTH_BAND = FIT_LENGTH_BAND_IN
 BOSS_DIA = 7.9502  # .313 REF
 BOSS_DIA_BAND = (0.0127, 0.0)  # analysis (upper, lower) deviations: +.0005/.0000
 BOSS_DIA_PLACES = 3
+# The boss's root at the step face, where the MHA-PD-17 hub's spigot seats
+# on the tooth ends: R.004 MAX (owner audit 2026-11-29, inside-corner seats:
+# the title block's R.040 would hold the spigot off the step).  The
+# sharp-nose tool makes it as it faces the step and turns the boss; the
+# hub's bore mouths carry the 45° chamfer that clears it
+# (pd_transgear_disc_hub_spec checks the pair).  Modelled at the limit, a
+# tangent arc in the sleeve's profile; it prints as the sheet's other single
+# limits do (the run-out's swTolMAX), its lower deviation down to sharp.
+BOSS_ROOT_RADIUS_MAX = 0.1016  # .004
+BOSS_ROOT_RADIUS_PLACES = 3
+BOSS_ROOT_RADIUS_TOL_TYPE = 6  # swTolType_e.swTolMAX
+BOSS_ROOT_RADIUS_DEVIATIONS = (-BOSS_ROOT_RADIUS_MAX, 0.0)
 
 # --- the step face: the hub's seat ----------------------------------------------
 # The hub's spigot bears on the step face's tooth ends, so the face is held
@@ -604,6 +616,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "OutsideDia",
         "BoreDia",
         "BossDia",
+        "BossRootRadius",
         "OverallLength",
         "FullDepth",
         "CutterRunout",
@@ -620,6 +633,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "OutsideDia": OUTSIDE_DIA_PLACES,
         "BoreDia": BORE_PLACES,
         "BossDia": BOSS_DIA_PLACES,
+        "BossRootRadius": BOSS_ROOT_RADIUS_PLACES,
         "OverallLength": STATION_PLACES,
         "FullDepth": FULL_DEPTH_PLACES,
         "CutterRunout": CUTTER_RUNOUT_PLACES,
