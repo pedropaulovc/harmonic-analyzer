@@ -122,12 +122,12 @@ def test_the_assembly_holes_are_left_to_md_pd_00(ctx) -> None:
     final = PLAN["setups"][-1]["operations"][-1]["instruction"]
     for words in (
         "Ø.1240",
-        "13A",
-        "13D",
+        "14A",
+        "14D",
         "8-32",
-        "13L",
-        "13N",
-        "13P",
+        "14L",
+        "14N",
+        "14P",
         "MHA-PD-23",
         "11A",
     ):

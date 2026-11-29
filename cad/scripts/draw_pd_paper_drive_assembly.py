@@ -279,7 +279,7 @@ TRANSGEAR_CAPTION_XY = (0.222, 0.082)
 # Its balloon circles still clear the drawing border and caption fields.
 SHEET_TWO_RING_LIMITS = (0.185, 0.090, 0.415, 0.262)
 BALLOON_RING_REACH = BALLOON_MARGIN + 0.005
-# The hanger pivot (step 13, rules 9 and 22) in sheet 2's empty left field,
+# The hanger pivot (step 16, rules 9 and 22) in sheet 2's empty left field,
 # clear of the isometric's field (SHEET_TWO_RING_LIMITS[0]). A 1:1 *Top
 # locator, cropped to a circle on the MHA-PD-VN-57 axis and showing only the
 # pivot stack, carries cutting line A-A along that axis. SECTION A-A at 2:1
@@ -564,7 +564,7 @@ FITUP_CHAIN_KEY = "loaded-rack-geometry-checked"
 # legend left of the circle (same run): S the pin bore, K the knob bore, and T
 # the arm's plate-screw tap that lies between them.
 KNOB_SETTING_VIEW_NAME = steps.KNOB_SETTING_VIEW_NAME
-# On the sheet the arm-plate-located step opens (STEP_START_SHEETS): #2417's
+# On the sheet the arm-plate-located step prints (STEP_SHEETS): #2417's
 # cluster and pin steps ahead of it no longer leave it room on sheet 5, nor
 # #2425's bush press on sheet 6.
 KNOB_SETTING_SHEET = "ASSEMBLY AND FIT-UP (CONT. 2)"
@@ -2052,7 +2052,7 @@ def sub_step(key: str, index: int) -> str:
 # LOCTITE 638 bonds the MHA-PD-23 pin and the pivot spacer and, by DETAIL
 # H's bond note, a plate dowel that slides in by hand (a latch dowel that
 # slides in renews the arm, step 10; a collar dowel or pin, the collar,
-# step 20);
+# step 22);
 # LOCTITE 641 bonds the knob cup.
 LOCK_TRANSFER_SCREWS = 4 * 2
 # The sub-steps that send a hand-slid dowel or pin to DETAIL H's bond note.
@@ -2203,7 +2203,7 @@ DISC_TIR_TEXT = steps.inch_text(
 # control's, so the two sheets read the same spaces.
 DISC_TIR_SAMPLE_SPACES = disc.TOOTH_SPACE_SAMPLE_SPACES
 DISC_TIR_SAMPLE_STRIDES = disc.TOOTH_SPACE_SAMPLE_STRIDES
-# Step 16 dresses the disc screw tips flush and the setting table accepts
+# Step 18 dresses the disc screw tips flush and the setting table accepts
 # them by a straightedge lying flat on the disc rear face (drawing-guidelines
 # rule 4: the trial on the mate, not a feeler reading; fit audit part 2, B3):
 # that is the cut window's shallow end, .000, so the sheet prints FLUSH.
@@ -2290,7 +2290,7 @@ def _step_text(
     crank_short = sprocket_name(sprocket.CRANK_CONFIG, numbered=False)
     # The knob wheel floats collar.KNOB_FLOAT_RANGE forward of its seat (the
     # collar's front face) under the thumbnut; the setting and its acceptance
-    # read it held back on that seat (27E; 29A refits as 27D-27F), the pose
+    # read it held back on that seat (29E; 31A refits as 29D-29F), the pose
     # ACCEPTED_CHAIN_OFFSET_IN_SERVICE assumes.
     float_sheet = SHEET_NAMES.index(CLUSTER_FLOAT_SHEET) + 1
     pose = steps.step_number("fitup-pose-set")
@@ -2328,8 +2328,8 @@ def _step_text(
     # Each a pair of sub-steps, one action each (machinist review, #2417).
     # The cured LOCTITE 641 lets go only hot (rule 23: about 250 °C); the bush
     # runs in oil, so the heat is kept off it (codjiflo review, #2425).  The
-    # screw's removal is its own sub-step, and the strips at 28 and 33 cite
-    # the pair in step 22 (machinist review r10 of #2425: one action each).
+    # screw's removal is its own sub-step, and the strips at 30 and 35 cite
+    # the pair in step 24 (machinist review r10 of #2425: one action each).
     knob_cup_off = (
         f"UNSCREW THE {n['pd-vn-transgear-knob-cup-screw']} SCREW.",
         f"PULL THE {n['pd-transgear-knob-cup']} CUP OFF THE JOURNAL HOT, ABOUT "
@@ -2347,11 +2347,11 @@ def _step_text(
         f"UNSCREW THE {n['pd-vn-transgear-pivot-screw']} SCREW.",
         "LIFT IT OUT, THE ARM AND THE SPACER ON IT.",
     )
-    # The pivot's reseat (15R-15U: unscrew, lift off, flush, clean; then
-    # 15L-15P: reseat, re-check) is written once and done from 33 (the
+    # The pivot's reseat (16R-16U: unscrew, lift off, flush, clean; then
+    # 16L-16P: reseat, re-check) is written once and done from 35 (the
     # step-line budget); a repeat failure there rebuilds the arm as
-    # 28R-28V, whose step 15 carries the full renewal and inspection. 28's
-    # rebuild takes only 15R-15S.
+    # 30T-30X, whose step 17 carries the full renewal and inspection. 30's
+    # rebuild takes only 16R-16S.
     pivot_remedied = (
         f"{s('hanger-pivoted', 15)}-{s('hanger-pivoted', 18)} AND "
         f"{s('hanger-pivoted', 10)}-{s('hanger-pivoted', 13)}"
@@ -2367,21 +2367,21 @@ def _step_text(
         f"THE {hub_pin} PIN RIDING THE FLAT."
     )
     # #3106: a feed sleeve found outside after the cluster is hung is renewed
-    # as 12X renews it, from the stripped cluster: the collar slid on at
-    # 22 comes off first, the hub's oil hole is drilled on into the new
-    # sleeve (step 17) and the collar goes back on (22X; the bonded cup
-    # stays, #2425). Written once at 24 and pointed to from 26 (the
-    # step-line budget), one action per sub-step (machinist review of
-    # 592b20079f).
+    # as the trial's remedy renews it, from the stripped cluster: the collar
+    # slid on at the knob stack comes off first, the hub's oil hole is
+    # drilled on into the new sleeve and the collar goes back on (the bonded
+    # cup stays, #2425). Written once at hanger-meshed and pointed to from
+    # loaded-rack-geometry-checked (the step-line budget), one action per
+    # sub-step (machinist reviews of 592b20079f and 061b70f50d).
     sleeve_renewed = (
         f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE COLLAR OFF.",
         f"FOR IT, STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
         f"{s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
-        f"FOR IT, DO THE SLIDE-OFF AND THE REPEATS IN {s('arm-plate-located', 21)} "
-        "ON A NEW ONE.",
+        f"FOR IT, DO {s('trial-mesh-parts-renewed', 2)}-"
+        f"{s('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
-        f"{steps.step_number('disc-cluster-shimmed')} AND {s('knob-stack-fitted', 21)}, "
-        f"THEN FROM {s('hanger-meshed', 0)}.",
+        f"{steps.step_number('disc-cluster-shimmed')} AND {s('knob-stack-fitted', 21)}.",
+        f"FOR IT, REPEAT FROM {s('hanger-meshed', 0)}.",
     )
 
     return {
@@ -2453,7 +2453,7 @@ def _step_text(
             f"\u00d8{steps.inch_text(platen.GUIDE_HOLE_DIA, 3)} PLATEN HOLES.",
             # The first set also holds the two ends level, read on the test
             # indicator the height gauge carries (the gauge's own scale reads
-            # only the .100 band); before, that was only 26P's rework
+            # only the .100 band); before, that was only 28P's rework
             # (steps.LEVEL_RACK_CREST_DRIFT). Delegated ruling 2026-11-26
             # (Main), no precedent; owner review #2144 (D48, fit audit part 2,
             # B4).
@@ -2647,24 +2647,18 @@ def _step_text(
             f"THE ARM'S PIVOT BORE AND THE {n['pd-transgear-pin']} PIN'S "
             "SHANK IN ITS PIN BORE S, AT THE HEIGHT THE DISC WILL RUN, TRUE ON ONE DRO "
             f"AXIS {row_cite('true-sweep')}.",
-            # 12D and 12E can print on the sheet after DETAIL K's key: they
-            # point to the key's sheet (review of run
-            # 20261117T152142787Z-3d98e09383ba4ebea17fbf039b2b0697).
-            f"ZERO THE DRO ON S (SHEET {SHEET_NAMES.index(KNOB_SETTING_SHEET) + 1}).",
-            f"SET THE TABLE TO {KNOB_SETTING_VIEW_NAME}'S "
-            f"(SHEET {SHEET_NAMES.index(KNOB_SETTING_SHEET) + 1}) ALONG AND ACROSS "
-            "FROM S.",
+            # The whole step prints on DETAIL K's sheet (STEP_SHEETS), so its
+            # pointers to the view and to 12C name no sheet (machinist review
+            # of 061b70f50d: a sheet's steps citing their own sheet).
+            "ZERO THE DRO ON S.",
+            f"SET THE TABLE TO {KNOB_SETTING_VIEW_NAME}'S ALONG AND ACROSS FROM S.",
             # The clamps are slackened here, so every return to 12F (12H's
             # re-tap, the trial move, a part's retrial) frees the plate first.
             f"SLACKEN THE CLAMPS AND TAP THE PLATE UNTIL KNOB BORE {KNOB_BORE_LETTER} "
-            f"READS TRUE PER {s('arm-plate-located', 2)} "
-            f"(SHEET {SHEET_NAMES.index(KNOB_SETTING_SHEET) + 1}).",
+            f"READS TRUE PER {s('arm-plate-located', 2)}.",
             "TIGHTEN THE CLAMPS.",
-            # Named in full: the continued column on the next sheet has no
-            # DETAIL K key (integration review, run 20261109T062834910Z).
             f"CHECK: RE-INDICATED, {bush} KNOB BORE "
-            f"{KNOB_BORE_LETTER} IS STILL TRUE PER {s('arm-plate-located', 2)} "
-            f"(SHEET {SHEET_NAMES.index(KNOB_SETTING_SHEET) + 1}).",
+            f"{KNOB_BORE_LETTER} IS STILL TRUE PER {s('arm-plate-located', 2)}.",
             f"IF NOT, REPEAT {s('arm-plate-located', 5)}-{s('arm-plate-located', 7)}.",
             # #2629 (machinist rule 22): the pass exit takes its own letter
             # within the step's 24-letter budget, so the trial stack goes on
@@ -2683,13 +2677,8 @@ def _step_text(
             # DRO's zero and N still true at the table's setting, DETAIL K's
             # or as the trial move left it (codjiflo r2 on #3539: read
             # against DETAIL K alone, a moved plate failed here and undid the
-            # move).  Pointed
-            # back like 12H, with both bores named: the step can pack onto a
-            # sheet without the DETAIL K key (machinist review on 0a4408f590).
-            # The arm's number is left to 12C so the steps fit their sheets
-            # (C1 restack).
-            f"CHECK: RE-INDICATED PER {s('arm-plate-located', 2)} "
-            f"(SHEET {SHEET_NAMES.index(KNOB_SETTING_SHEET) + 1}), "
+            # move). Both bores named (machinist review on 0a4408f590).
+            f"CHECK: RE-INDICATED PER {s('arm-plate-located', 2)}, "
             "PIN BORE S READS TRUE AT THE DRO'S ZERO AND "
             f"KNOB BORE {KNOB_BORE_LETTER} AT THE TABLE'S SETTING.",
             f"IF NOT, REPEAT FROM {s('arm-plate-located', 2)}.",
@@ -2736,6 +2725,14 @@ def _step_text(
             f"{n['pd-rack-pinion']} DISC, {n['pd-transgear-knob-shaft']} JOURNAL AND "
             f"{bush} AND {n['pd-transgear-feed-pinion']} "
             "BORES TO THEIR SHEETS.",
+        ),
+        # The renewal of a part the located step's inspection finds outside
+        # (machinist review of
+        # 061b70f50d, rule 22: the sleeve's renewal took one sub-step for
+        # three actions; owner ruling 2026-11-28, #3558). Every branch
+        # returns into the located step or rebuilds, so none reads on into
+        # the fitted step.
+        "trial-mesh-parts-renewed": (
             # The bush is pressed for good, so a bore found outside renews it
             # with its plate, made again as before (#2425).
             f"REPLACE A {bush} BUSH FOUND OUTSIDE WITH A NEW BUSH AND "
@@ -2748,17 +2745,16 @@ def _step_text(
             f"SAME HUB, ITS {hub_pin} PIN RIDING THE FLAT, AND REPEAT FROM "
             f"{s('arm-plate-located', 4)}.",
             # The disc is screwed to the hub by then, so it is slackened before
-            # it is centred again (codjiflo P3 on 593f4ee). One sub-step, as
-            # the disc's (C1's move took the letter the slide-off had).
-            f"REPLACE A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE: SLIDE THE HUB "
-            "AND DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS "
-            "SLACKENED, REPEAT "
+            # it is centred again (codjiflo P3 on 593f4ee).
+            f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE HUB AND "
+            "DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS SLACKENED.",
+            "FOR IT, REPEAT "
             f"{s('disc-cluster-assembled', 3)}-{s('disc-cluster-assembled', 4)}, "
             f"{s('disc-taps-transferred', 0)}-"
             f"{s('disc-taps-transferred', 2)}, {s('disc-taps-transferred', 9)} AND "
             f"{s('disc-taps-transferred', 12)}-{s('disc-taps-transferred', 17)} ON A NEW "
-            "ONE, THEN FROM "
-            f"{s('arm-plate-located', 4)}.",
+            "ONE.",
+            f"FOR IT, REPEAT FROM {s('arm-plate-located', 4)}.",
             f"REPLACE A {n['pd-transgear-knob-shaft']} FOUND OUTSIDE AND REPEAT FROM "
             f"{s('arm-plate-located', 4)}.",
             "IF ALL ARE INSIDE, UNCLAMP AND REPEAT FROM STEP "
@@ -2767,9 +2763,9 @@ def _step_text(
             f"{n['pd-vn-transgear-latch-pin']} DOWEL, THE BUSHED PLATE KEPT, SKIPPING "
             f"{bush_made}.",
         ),
-        # The located step uses all 24 sub-step letters, so the match-drill,
-        # the parting, the final reams and the dowel press open the fitted
-        # step.
+        # The located step's trial and its remedies are steps of their own, so
+        # the match-drill, the parting, the final reams and the dowel press
+        # open the fitted step.
         "arm-plate-fitted": (
             # Front up, the drill enters the arm, at its own pattern from S
             # (pd_transgear_arm_plate_geometry: the matched pilots go through
@@ -2793,16 +2789,16 @@ def _step_text(
             # collar's pins (20); the MHA-PD-23 pin and the MHA-PD-20 spacer
             # are bonded slip fits.
             # The cured dowel is read again before the plate goes on;
-            # a bond that fails renews the arm's set as 13Y does. The plate
+            # a bond that fails renews the arm's set as 14Y does. The plate
             # refit and its match mark share a sub-step (24-letter budget).
             # The bond's prep and application (machinist review of
-            # 592b20079f) are DETAIL H's bond note, so 13G stays one action
+            # 592b20079f) are DETAIL H's bond note, so 14G stays one action
             # within the step's 24 letters (review of 70917f0316).
             "IF A DOWEL SLIDES IN BY HAND, BOND IT PER THE BOND NOTE AT "
             f"{detail_cite('arm-plate-fitted')[1:-1]}.",
             # Delegated ruling 2026-11-26 (Main), no precedent; owner review
             # #2144 (D54; #3646): the check names the cure it waits for,
-            # since 13K refits the plate straight after.
+            # since 14K refits the plate straight after.
             f"CHECK, CURED {PIN_BOND_CURE_H} H: A BONDED DOWEL, PUSHED, STILL READS AS "
             f"{s('arm-plate-fitted', 5)}.",
             f"IF IT MOVES OR READS OUTSIDE, RENEW AS {s('arm-plate-fitted', 22)}.",
@@ -2844,13 +2840,14 @@ def _step_text(
             # before it is scrapped (codjiflo P2 on ab2fdaf, as 28A/28B).
             "IF A CHECK FAILS, CLEAN THE TEETH AND SEATS AND REPEAT "
             f"{s('arm-plate-fitted', 19)}-{s('arm-plate-fitted', 20)}.",
-            "IF A CHECK STILL FAILS, THE DOWELS HAVE NOT HELD: "
-            f"REPEAT FROM STEP {steps.step_number('latch-pin-pressed')} WITH A NEW "
-            f"{n['pd-transgear-arm']} ARM, {n['pd-transgear-arm-plate']} PLATE, {bush} "
+            # Failing again after the clean, the dowels have not held.
+            "IF A CHECK STILL FAILS, "
+            f"REPEAT FROM STEP {steps.step_number('latch-pin-pressed')}, THE SCREWS "
+            f"REUSED, WITH A NEW {n['pd-transgear-arm']} ARM, "
+            f"{n['pd-transgear-arm-plate']} PLATE, {bush} "
             f"BUSH, {n['pd-transgear-pin']} PIN, {n['pd-vn-transgear-latch-pin']} DOWEL "
             f"AND {TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-locating-pin']} "
-            f"{n['pd-vn-transgear-arm-plate-locating-pin']} DOWELS, THE SCREWS "
-            "REUSED.",
+            f"{n['pd-vn-transgear-arm-plate-locating-pin']} DOWELS.",
             "LIFT OFF THE SHAFT, THE RING, THE CLUSTER AND THE BUSHING.",
         ),
         "arm-plate-screws-cut": (
@@ -2873,7 +2870,7 @@ def _step_text(
             # the spring, the arm and the bonded spacer make it captive; it
             # seats the same bare as finished (the spacer stands flush with
             # the shoulder's end, both on the bar's back face). It is this
-            # step's last cut tip so step 15 keeps a letter for lifting the
+            # step's last cut tip so step 16 keeps a letter for lifting the
             # dry-trial spacer off (Codjiflo r1 on #3487).
             f"FACE THE {n['pd-vn-transgear-pivot-screw']} SCREW'S TIP UNTIL, SEATED "
             f"BARE IN THE {n['pd-support-bar']} BAR'S TAP, IT STANDS "
@@ -2919,8 +2916,8 @@ def _step_text(
             # spacer face out of square from the screw's shoulder end, so the
             # renewal takes both; nothing is bonded yet, so no press (#3558).
             "LIFT THE SPACER OFF THE SHOULDER.",
-            f"IF {s('hanger-pivoted', 2)} FAILED, DO {s('hanger-pivoted', 20)}-"
-            f"{s('hanger-pivoted', 23)}.",
+            f"IF {s('hanger-pivoted', 2)} FAILED, GO TO STEP "
+            f"{steps.step_number('hanger-pivot-renewed')}.",
             # One action per sub-step (machinist review
             # 20261124T013305458Z, rule 22): coat, push on, wipe and clamp
             # each stand alone, and the cure is the wait before the screw is
@@ -2942,8 +2939,8 @@ def _step_text(
             # on 93879abc87): a hand-torque acceptance that locks nothing.
             "CHECK: A HEX KEY BY HAND DOES NOT LOOSEN THE SCREW.",
             "CHECK: RAISED AND RELEASED, THE ARM FALLS FREELY.",
-            f"IF ALL THREE CHECKS PASS, SKIP {s('hanger-pivoted', 15)}-"
-            f"{s('hanger-pivoted', 23)}.",
+            "IF ALL THREE CHECKS PASS, GO TO STEP "
+            f"{steps.step_number('disc-screws-cut')}.",
             # The arm is captured on the shoulder between the head and the
             # bonded spacer, so the remedy takes the screw out first
             # (Codjiflo P3 on 93879abc87).
@@ -2957,9 +2954,13 @@ def _step_text(
             # (machinist review of 17c29c2192, rule 22).  One repeat of the
             # reseat, its checks, their skip and the strip: checks that now
             # pass leave the step there, and checks that fail again leave
-            # the screw out and the arm off for the renewal (the 24-letter
-            # budget).
+            # the screw out and the arm off for the renewal, the next step.
             f"REPEAT {s('hanger-pivoted', 10)}-{s('hanger-pivoted', 16)} ONCE.",
+        ),
+        # The pivot's renewal, its own step: the press-off and the repeat are
+        # one action each (machinist review of 061b70f50d, rule 22; owner
+        # ruling 2026-11-28, #3558). Every branch rebuilds, so none reads on.
+        "hanger-pivot-renewed": (
             # The arm is captive between the screw's head and the spacer
             # bonded on its shoulder: the renewal frees it on the owned arbor
             # press, the screw pushed out of the spacer (the LOCTITE 638 bond
@@ -2972,12 +2973,12 @@ def _step_text(
             # (Codjiflo r1 on #3569; #3558). The screw's head, proud
             # of the arm's rear face, goes down in a slot of the press's
             # rotating plate (Central Machinery 59766 manual: the plate's
-            # width settings); naming it would add a line past STEP_SLOTS.
-            # In this sub-step, not a new one: the steps fill STEP_SLOTS.
+            # width settings).
+            "IF NOT YET RENEWED, PRESS ANY BONDED SPACER OFF THE SCREW ON THE "
+            "ARBOR PRESS, ARM REAR FACE DOWN.",
             f"IF NOT YET RENEWED, REPEAT FROM {s('arm-plate-screws-cut', 6)} WITH A NEW "
             f"{n['pd-vn-transgear-pivot-screw']} SCREW AND "
-            f"{n['pd-transgear-pivot-spacer']} SPACER, FIRST PRESSING ANY BONDED SPACER "
-            "OFF ON THE ARBOR PRESS, ARM REAR FACE DOWN.",
+            f"{n['pd-transgear-pivot-spacer']} SPACER.",
             f"IF ALREADY RENEWED, INSPECT THE {n['pd-support-bar']} BAR'S "
             f"TAP AND BACK FACE AND THE {n['pd-transgear-arm']} ARM'S BORE "
             "TO THEIR SHEETS.",
@@ -2986,14 +2987,13 @@ def _step_text(
             # an arm found outside with it is renewed in that rebuild.
             f"FOR A BAR FOUND OUTSIDE, MAKE A NEW {n['pd-support-bar']} BAR AND "
             f"REBUILD FROM STEP {steps.step_number('bar-clamped')}, WITH "
-            f"{s('hanger-pivoted', 23)}'S PARTS IF THE ARM IS ALSO OUTSIDE.",
-            "FOR AN ARM FOUND OUTSIDE, OR IF ALL ARE INSIDE, REPEAT FROM STEP "
-            f"{steps.step_number('latch-pin-pressed')} WITH A NEW "
-            f"{n['pd-transgear-arm']} ARM, {n['pd-transgear-arm-plate']} PLATE, {bush} BUSH, "
-            f"{n['pd-transgear-pin']} PIN, {n['pd-transgear-pivot-spacer']} SPACER, "
-            f"{n['pd-vn-transgear-latch-pin']} DOWEL, "
-            f"{TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-locating-pin']} "
-            f"{n['pd-vn-transgear-arm-plate-locating-pin']} DOWELS, "
+            f"{s('hanger-pivot-renewed', 4)}'S PARTS IF THE ARM IS ALSO OUTSIDE.",
+            # The dowels' rebuild set (arm-plate-fitted's last check) plus the
+            # pivot's own parts, cited by letter (the step-line budget).
+            "FOR AN ARM FOUND OUTSIDE OR ALL INSIDE, REPEAT FROM STEP "
+            f"{steps.step_number('latch-pin-pressed')} WITH "
+            f"{s('arm-plate-fitted', 22)}'S NEW PARTS AND A NEW "
+            f"{n['pd-transgear-pivot-spacer']} SPACER, "
             f"{TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-screw']} "
             f"{n['pd-vn-transgear-arm-plate-screw']} SCREWS AND "
             f"{n['pd-vn-transgear-pivot-screw']} SCREW.",
@@ -3217,7 +3217,7 @@ def _step_text(
             f"{row_cite('cup-set')}.",
             "IF THE PILOT ENDS SHALLOWER THAN THAT, MAKE A NEW "
             f"{n['pd-transgear-knob-cup']} CUP AND REPEAT {s('knob-stack-fitted', 3)}.",
-            # A dry trial before the bond, as the pivot spacer's (step 15),
+            # A dry trial before the bond, as the pivot spacer's (step 16),
             # catches a mis-faced cup before the LOCTITE goes on rather than
             # after the cure and a hot pull-off. Delegated ruling 2026-11-26
             # (Main), no precedent; owner review #2144 (D48, fit audit part 2,
@@ -3451,14 +3451,15 @@ def _step_text(
             f"FOR A DISC TOOTH, {hub_slid_off}",
             # A new disc's thickness is its own, so the old screws' cut tips
             # no longer sit in their window under its rear face: new screws,
-            # cut again (codjiflo P2 on 27438d7).
+            # cut again (codjiflo P2 on 27438d7). The repeats and the return
+            # are one action each (machinist review of 061b70f50d, rule 22).
             f"FOR A DISC TOOTH, REPEAT {s('disc-cluster-assembled', 2)}-"
             f"{s('disc-taps-transferred', 17)} WITH A NEW "
             f"{n['pd-rack-pinion']} DISC AND NEW {n[explode.DISC_SCREW]} "
-            f"SCREWS ON THE SAME HUB, ITS PIN LEFT IN AND RIDING THE FLAT, THEN STEPS "
-            f"{steps.step_number('disc-screws-cut')}, "
+            "SCREWS ON THE SAME HUB, ITS PIN LEFT IN AND RIDING THE FLAT.",
+            f"FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} AND "
             f"{steps.step_number('disc-cluster-hung')}-"
-            f"{steps.step_number('disc-cluster-shimmed')} AND FROM STEP {pose}.",
+            f"{steps.step_number('disc-cluster-shimmed')}.",
             f"FOR A LOOSE PLATE OR A FAULT EVERY KNOB TURN (A {KNOB_PINION} TOOTH), "
             f"{knob_cup_off_cited}",
             f"FOR EITHER, {knob_shaft_out}",
@@ -3469,25 +3470,23 @@ def _step_text(
             # renewed whenever the cup comes off (#2425).
             f"FOR EITHER, REPEAT STEP {steps.step_number('knob-stack-fitted')} WITH A NEW "
             f"{n['pd-transgear-knob-cup']} CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW, THEN FROM STEP {pose}.",
+            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
+            # One return for the three faults above (the step-line budget):
+            # each branch's sub-steps open with its own fault.
+            f"FOR ANY OF THE THREE, REPEAT FROM STEP {pose}.",
             f"FOR A FAULT ALL ROUND (ARM SETTING), REMOVE THE {n['pd-latch-hook']} "
             "HOOK.",
             f"FOR THE ARM SETTING, STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} "
             f"BACK TO {s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
             f"FOR THE ARM SETTING, DO {s('hanger-pivoted', 15)}-"
             f"{s('hanger-pivoted', 16)}.",
-            "FOR THE ARM SETTING, REBUILD FROM STEP "
-            f"{steps.step_number('latch-pin-pressed')} WITH A NEW "
-            f"{n['pd-transgear-arm']} ARM, {n['pd-transgear-arm-plate']} PLATE, {bush} BUSH, "
-            f"{n['pd-transgear-pin']} PIN, {n['pd-transgear-pivot-spacer']} SPACER, "
+            # The pivot renewal's rebuild set plus the knob stack's and the
+            # latch's own parts, cited by letter (the step-line budget).
+            "FOR IT, REBUILD FROM STEP "
+            f"{steps.step_number('latch-pin-pressed')} WITH "
+            f"{s('hanger-pivot-renewed', 4)}'S PARTS, A NEW "
             f"{n['pd-transgear-knob-shaft']} SHAFT, {n['pd-transgear-knob-cup']} CUP, "
-            f"{n['pd-latch-hook']} HOOK, {n['pd-vn-transgear-latch-pin']} DOWEL, "
-            f"{TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-locating-pin']} "
-            f"{n['pd-vn-transgear-arm-plate-locating-pin']} DOWELS, "
-            f"{TRANSGEAR_QUANTITIES['pd-vn-transgear-arm-plate-screw']} "
-            f"{n['pd-vn-transgear-arm-plate-screw']} SCREWS, "
-            f"{n['pd-vn-transgear-pivot-screw']} SCREW AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
+            f"{n['pd-latch-hook']} HOOK AND {n['pd-vn-transgear-knob-cup-screw']} SCREW.",
             # The cluster, the collar and the bar's hook taps are reused.
             f"SKIP STEPS {steps.step_number('disc-screws-cut')}-"
             f"{steps.step_number('oil-hole-drilled')}, "
@@ -3496,7 +3495,7 @@ def _step_text(
             f"{s('latch-hook-fitted', 1)}-{s('latch-hook-fitted', 4)} IN THE REBUILD.",
         ),
         "collar-rear-faced-to-fit": (
-            # #3106: step 29 is entered from 28 with the knob stack on (27D-27F)
+            # #3106: step 31 is entered from 30 with the knob stack on (29D-29F)
             # and from 33 and 35 with it off, so it starts by putting it on and
             # takes all three off to face the collar.
             f"IN STEP {pose}'S POSE, REFIT ANY OF THE COLLAR, {knob_short} AND "
@@ -3513,7 +3512,7 @@ def _step_text(
             f"{n['pd-transgear-drive-collar']}'S FITTED LIMITS.",
             # The shaft is in its bush here, its cup bonded on: a new collar
             # that does not fit it takes the cup off and the shaft out
-            # before the shaft is cut or renewed to it (step 20's block).
+            # before the shaft is cut or renewed to it (step 22's block).
             f"IF NOT, OR IF THE {s('collar-rear-faced-to-fit', 1)} READING WAS "
             f"ALREADY BEHIND {s('collar-rear-faced-to-fit', 3)}'S WINDOW, MAKE A NEW "
             f"{n['pd-transgear-drive-collar']} COLLAR.",
@@ -3523,10 +3522,14 @@ def _step_text(
             f"IF IT BINDS OR SHAKES, {knob_shaft_out}",
             f"IF IT BINDS OR SHAKES, DO {s('collar-pins-pressed', 9)}-"
             f"{s('collar-pins-pressed', 10)}.",
-            f"REPEAT FROM STEP {steps.step_number('collar-pins-pressed')} WITH THE "
-            f"NEW COLLAR, STEP {steps.step_number('knob-stack-fitted')} WITH A NEW "
+            # The cup's renewal is the repeat's condition, read before the
+            # repeat reaches it (machinist review of 061b70f50d, rule 22).
+            "IF THE CUP CAME OFF, TAKE A NEW "
             f"{n['pd-transgear-knob-cup']} CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW IF THE CUP CAME OFF.",
+            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW FOR STEP "
+            f"{steps.step_number('knob-stack-fitted')}.",
+            f"REPEAT FROM STEP {steps.step_number('collar-pins-pressed')} WITH THE "
+            "NEW COLLAR.",
         ),
         "collar-shoulder-seated": (
             f"SEAT THE {n['pd-transgear-drive-collar']} COLLAR ON THE SHAFT, ITS PIN ON "
@@ -3635,7 +3638,7 @@ def _step_text(
             # follow-on sub-steps carry its check.
             "IF EVERY CHECK PASSES, GO TO STEP "
             f"{steps.step_number('chain-closed')}.",
-            # A collar refaced at step 29 comes off with the thumbnut and the
+            # A collar refaced at step 31 comes off with the thumbnut and the
             # knob first, and every step it sets is then redone (machinist
             # review of ab77adcbac).
             f"IF {s('fitup-accepted', 0)} OR {s('fitup-accepted', 1)} FAILS, "
@@ -3655,8 +3658,8 @@ def _step_text(
             f"{steps.step_number('collar-shoulder-seated')}.",
             f"IF {s('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO {pivot_remedied}.",
             f"IF A {s('hanger-pivoted', 11)}-{s('hanger-pivoted', 13)} CHECK THEN FAILS, DO "
-            f"{s('fitup-mesh-remedied', 6)} AND {s('fitup-mesh-remedied', 15)}-"
-            f"{s('fitup-mesh-remedied', 19)}.",
+            f"{s('fitup-mesh-remedied', 6)} AND {s('fitup-mesh-remedied', 17)}-"
+            f"{s('fitup-mesh-remedied', 21)}.",
             f"FOR {s('fitup-accepted', 5)}, REPEAT {s('hook-pin-hole-match-drilled', 8)}-"
             f"{s('hook-pin-hole-match-drilled', 10)}, THEN FROM STEP {pose}.",
             f"IF {s('fitup-accepted', 7)} OR {s('fitup-accepted', 8)} FAILS, REPEAT "
@@ -3856,7 +3859,7 @@ def setting_table_rows(
             engaged_feed_window(operating_domain),
             "STEEL RULE",
         ),
-        # Checked at the first set and again in 26P's rework (fit audit part
+        # Checked at the first set and again in 28P's rework (fit audit part
         # 2, B4); the row stays where it was so the rows after it keep theirs.
         "crest-level": (
             f"{s('guides-screwed', 1)}, {s('loaded-rack-geometry-checked', 13)}",
@@ -3965,9 +3968,11 @@ if {slot.sheet for slot in STEP_SLOTS} != set(
     SHEET_NAMES[3 : SHEET_NAMES.index(SETTING_DETAIL_SHEET)]
 ):
     raise AssertionError("every steps sheet takes step columns")
-# A step that works from a lettered view opens on that view's sheet: the
-# packing closes the column before it when it would start a sheet earlier.
-STEP_START_SHEETS: dict[str, str] = {"arm-plate-located": KNOB_SETTING_SHEET}
+# A step that works from a lettered view prints wholly on that view's sheet:
+# the packing closes the column before it when it would start a sheet
+# earlier, and refuses a cap that spills it past the sheet, so the step's
+# pointers to the view name no sheet.
+STEP_SHEETS: dict[str, str] = {"arm-plate-located": KNOB_SETTING_SHEET}
 # Each section's first step: (title for continued columns, heading).
 STEP_SECTIONS: dict[str, tuple[str, str]] = {
     steps.SEQUENCE[0]: ("PLATEN AND SUPPORT", "PLATEN AND SUPPORT"),
@@ -4001,8 +4006,8 @@ def pack_step_columns(text: dict[str, tuple[str, ...]]) -> tuple[StepColumn, ...
     steps; a column breaks only between sub-steps, never inside one.
 
     A section's heading leads its first step; a column that opens mid-section
-    leads with the section's title and "(CONT.)". A step in STEP_START_SHEETS
-    opens on its view's sheet, closing the column before it early. Every slot
+    leads with the section's title and "(CONT.)". A step in STEP_SHEETS
+    prints wholly on its view's sheet, closing the column before it early. Every slot
     must take steps, so no sheet is left without them. The columns are
     balanced: each holds at most the smallest line count that still fits
     every step into the slots, so no sheet ends as a short block beside an
@@ -4031,7 +4036,7 @@ def _packed_columns(
         section = STEP_SECTIONS.get(key)
         if section is not None:
             title = section[0]
-        start_sheet = STEP_START_SHEETS.get(key)
+        start_sheet = STEP_SHEETS.get(key)
         if start_sheet is not None and slot.sheet != start_sheet:
             if not lines:
                 return None
@@ -4062,8 +4067,8 @@ def _packed_columns(
                 added = lead(lines) + unit
             if len(added) > min(slot.capacity, cap):
                 return None
-            # Its first sub-step spilling past the view's sheet opens it elsewhere.
-            if starts_step and start_sheet is not None and slot.sheet != start_sheet:
+            # A sub-step spilling past the view's sheet prints it elsewhere.
+            if start_sheet is not None and slot.sheet != start_sheet:
                 return None
             lines += added
     columns.append(StepColumn(slot.sheet, slot.xy, "\n".join(lines)))
@@ -4227,11 +4232,11 @@ def _steps_label(keys: tuple[str, ...]) -> str:
 # 20261117T144118108Z-771678f99db440ccbcec03874c9b1aca found one-line titles
 # printing over the next caption and through the border.
 SETTING_CAPTION_WIDTH = 26
-# DETAIL H carries the bond 13G points to (owner ruling 2026-11-20 (Pedro),
+# DETAIL H carries the bond 14G points to (owner ruling 2026-11-20 (Pedro),
 # #2497: retaining compound only on the arm, which already carries DETAIL K's
 # jig-boring); a latch dowel that slides in at 10B, before that jig-boring,
 # renews the arm (Codjiflo r2 on #3486). Its prep and where the compound
-# goes are the machinist review's (592b20079f); as a note, 13G stays one
+# goes are the machinist review's (592b20079f); as a note, 14G stays one
 # action (review of 70917f0316). The column under H's caption is empty down
 # to the title block, clear of DETAIL L left and DETAIL J right.
 BOND_NOTE = (

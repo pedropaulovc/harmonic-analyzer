@@ -227,7 +227,7 @@ references.
 The paper feed mesh (12T feed pinion on the purchased rack) is set by feel at
 assembly, not on a number (owner direction on #2416, 2026-11-11: the mesh must
 not bind, must not come loose, and must feed steadily; backlash is not a
-function). As on the original, MHA-PD-00 step 24 swings the arm up until the
+function). As on the original, MHA-PD-00 step 26 swings the arm up until the
 teeth are fully engaged without binding and clamps it there; the latch is then
 match-drilled at that mesh. No feeler, gauge or stop is used. A tight spot is
 cleared by easing the arm off at it only until the teeth just turn free there,
@@ -238,12 +238,12 @@ The latched mesh is then accepted on function: no tight spot over the whole
 engaged feed, no skipped tooth, a steady advance.
 
 No binding is what the feel set itself guarantees, at the pinion/rack phase
-felt in step 24: the arm sits at the first bind. A later re-latch enters at
+felt in step 26: the arm sits at the first bind. A later re-latch enters at
 another tooth offset, and the pinion's toothspace runout can then bring its
 high tooth to the tightest station, up to one TIR (0.051 mm) radial past the
 felt bind, about 0.037 mm of backlash. That residual is accepted under the
 ruling below: a bind there is felt in service and cured by re-setting the arm
-(step 25's remedy), as on the original. At some printed corners a rack crest
+(step 27's remedy), as on the original. At some printed corners a rack crest
 reaches the pinion's flank below its
 base circle before the flanks wedge, at 0.069 mm of tooth-centred backlash, so
 the stack starts from that later bind, where every corner keeps the 0.25 mm

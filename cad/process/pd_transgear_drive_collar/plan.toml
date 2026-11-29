@@ -25,10 +25,10 @@
 #   pressed (MHA-PD-08 note 2), and that shaft is needed finished before the
 #   collar's own assembly step (Codjiflo P2 on #3485). Collar and pin leave
 #   this traveler as one permanent pair.
-# Left to MHA-PD-00 (final op): the MHA-PD-VN-54 dowel presses (step 20A),
-# the pressed flat pin checked (20C), the three MHA-PD-09 wheels tried on
-# the dowels (20E), the pilot faced to fit (21A), the rear faced to fit (29D)
-# and the rear bore mouth's .008 X 45° break through the pin (29E).
+# Left to MHA-PD-00 (final op): the MHA-PD-VN-54 dowel presses (step 22A),
+# the pressed flat pin checked (22C), the three MHA-PD-09 wheels tried on
+# the dowels (22E), the pilot faced to fit (23A), the rear faced to fit (31D)
+# and the rear bore mouth's .008 X 45° break through the pin (31E).
 #
 # Owner ruling 2026-11-24, fit audit questions 7 (the bore drilled, the
 # D-core turned to it) and 8 (the dowel centres by trial); the reams to the
@@ -45,7 +45,7 @@
 #   be stated for it: the collar is scrap (the sheet's note 3; Codjiflo P2
 #   on #3485 removed the bond salvage).
 # - The dowel centres are the program's targets: their acceptance is the
-#   three MHA-PD-09 wheels dropping on at MHA-PD-00 (20E), never a reading
+#   three MHA-PD-09 wheels dropping on at MHA-PD-00 (22E), never a reading
 #   over pins here. The flat pin's centre keeps its printed ±.002 and is
 #   read over set pins (Setup 3), accepted as read: the spec charges the
 #   reading's bias in its worst cases (D6).
@@ -530,5 +530,5 @@ instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean a
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Left to MHA-PD-00, not done here: the two MHA-PD-VN-54 dowels pressed (step 20A); the three MHA-PD-09 wheels tried on the dowels (20E); the pilot faced to fit (21A, note 6); the rear face faced to fit (29D, note 7) and the rear bore mouth broken .008 X 45° (29E)."
+instruction = "Left to MHA-PD-00, not done here: the two MHA-PD-VN-54 dowels pressed (step 22A); the three MHA-PD-09 wheels tried on the dowels (22E); the pilot faced to fit (23A, note 6); the rear face faced to fit (31D, note 7) and the rear bore mouth broken .008 X 45° (31E)."
 feed = "hand"

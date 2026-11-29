@@ -69,7 +69,7 @@ def test_standard_press_slip_and_length_family_fit_the_custom_arm_and_plate() ->
     assert spec.SLIP_DIAMETRAL_CLEARANCE_MM == pytest.approx(
         (0.0007 * inch, 0.0014 * inch)
     )
-    # A dowel that slides into the arm by hand is bonded (MHA-PD-00 13G):
+    # A dowel that slides into the arm by hand is bonded (MHA-PD-00 14G):
     # even an arm hole cut as large as the plate's stays inside LOCTITE 638's
     # gap.
     assert spec.BOND_GAP_MAX_MM == pytest.approx(0.0014 * inch)

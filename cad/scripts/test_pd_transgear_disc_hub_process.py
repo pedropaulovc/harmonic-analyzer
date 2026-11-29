@@ -183,7 +183,7 @@ def test_the_flange_face_is_set_from_the_miked_length_not_the_spigot_nominal() -
 def test_the_traveler_leaves_the_assembly_work_to_pd_00() -> None:
     last = PLAN["setups"][-1]["operations"][-1]
     assert "tool" not in last
-    for step in ("MHA-PD-VN-69", "8A", "9G", "MHA-PD-10", "(17)"):
+    for step in ("MHA-PD-VN-69", "8A", "9G", "MHA-PD-10", "(19)"):
         assert step in last["instruction"]
 
 

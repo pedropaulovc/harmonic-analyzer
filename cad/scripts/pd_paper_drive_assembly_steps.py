@@ -94,9 +94,17 @@ SEQUENCE: tuple[str, ...] = (
     # found only at the chain fit-up and rebuilt twelve parts). The doweled
     # plate is read again before anything irreversible is done on the arm.
     "arm-plate-located",
+    # The trial mesh's part remedies, one action each, take more sub-steps
+    # than the located step's letters (machinist review of 061b70f50d, rule
+    # 22; owner ruling 2026-11-28, #3558).
+    "trial-mesh-parts-renewed",
     "arm-plate-fitted",
     "arm-plate-screws-cut",
     "hanger-pivoted",
+    # The pivot's renewal, one action each, past the pivoted step's letters
+    # (machinist review of 061b70f50d, rule 22; owner ruling 2026-11-28,
+    # #3558).
+    "hanger-pivot-renewed",
     # R9-47: tips flush to 0.20 below the disc's rear face, cut ends broken
     # (pd_transgear_disc_screw_spec.TIP_BELOW_REAR_FACE, CUT_END_BREAK_MAX).
     "disc-screws-cut",
@@ -310,11 +318,11 @@ FEED_WORST_CASE_BACKLASH_MM = FEED_FIRST_BIND_BACKLASH_MM + math.fsum(
 # loose extreme (the reducer's runout extreme, 2026-10-11, and option C's 1.1
 # for the removed .003 leaf fallback), which only a gauged set could hold here.
 # Residual accepted under the same ruling: the floor holds at the pinion/rack
-# phase felt in step 24. A later re-latch enters at another tooth offset, and
+# phase felt in step 26. A later re-latch enters at another tooth offset, and
 # the pinion's toothspace runout can bring its high tooth to the tightest
 # station, up to one TIR (0.051 mm) radial past the felt bind, about 0.037 mm
 # of backlash. A bind there is felt in service and cured by re-setting the arm
-# (step 25's remedy), as on the original.
+# (step 27's remedy), as on the original.
 FEED_CONTACT_RATIO_FLOOR = 1.0
 FEED_LOOSEST_MESH = mesh_check.feed_rack_mesh(
     (FEED_FIRST_BIND_BACKLASH_MM, FEED_LOOSEST_BACKLASH_MM)

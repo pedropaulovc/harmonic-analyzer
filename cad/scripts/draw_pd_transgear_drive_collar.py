@@ -319,7 +319,7 @@ NOTES_TEXT = f"{property_link('Manufacturing Notes')}\n{FIT_NOTES}"
 # the flat pin's ream is blind from the rear face, its floor stationed from
 # the seat face (.08, the controlling dimension; the (.163) depth is its
 # REF from the nominal fitted rear face).  The rear bore mouth's break is cut
-# at assembly through the pressed pin (MHA-PD-00 step 29), never by the
+# at assembly through the pressed pin (MHA-PD-00 step 31), never by the
 # part's traveler; the front mouth takes the title block's edge break.  The
 # declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME

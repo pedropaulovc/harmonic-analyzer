@@ -8,7 +8,7 @@
   <rect class="holes" x="301" y="130" width="43" height="100"/>
   <line class="centre-line" x1="170" y1="180" x2="380" y2="180"/>
   <line class="datum" x1="200" y1="80" x2="200" y2="280"/>
-  <text class="datum-label" x="40" y="300">front face: faced at MHA-PD-00 step 22</text>
+  <text class="datum-label" x="40" y="300">front face: faced at MHA-PD-00 step 24</text>
   <line class="leader" x1="240" y1="135" x2="420" y2="60"/>
   <text class="label" x="424" y="56">pilot Ø{{process.pilot_cutter_dia_mm:in.3dot}} REF, {{cad.pilot_depth_min_in:.3dot}}–{{cad.pilot_depth_max_in:.3dot}} deep (supply)</text>
   <line class="leader" x1="280" y1="180" x2="420" y2="176"/>
