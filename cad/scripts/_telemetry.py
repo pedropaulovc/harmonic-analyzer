@@ -1195,15 +1195,16 @@ def _route_otel_diagnostics(show: bool) -> None:
     verdict, so these records are dropped, or shown as one line each, without
     traceback, at debug verbosity. They never reach ``pylog``: that would
     re-export them and poke the watchdog heartbeat."""
-    otel = logging.getLogger("opentelemetry")
-    otel.handlers.clear()
-    otel.propagate = False
     if show:
         handler: logging.Handler = logging.StreamHandler(stream=_LiveStderr())
         handler.setFormatter(_OtelDiagnosticFormatter())
     else:
         handler = logging.NullHandler()
-    otel.addHandler(handler)
+    otel = logging.getLogger("opentelemetry")
+    # One assignment: a previous configuration's export thread, still live
+    # until shutdown() joins it, never sees an empty handler list.
+    otel.handlers = [handler]
+    otel.propagate = False
 
 
 _anchor_printed = False
