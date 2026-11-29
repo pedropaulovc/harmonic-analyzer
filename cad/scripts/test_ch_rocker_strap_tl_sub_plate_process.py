@@ -175,3 +175,41 @@ def test_programs_cut_through_and_stop_for_each_tap(ctx) -> None:
     assert ctx["numbers"] == {
         t: n for n, t in enumerate(_cam_programs.load_recipe(STEM).CAM_TOOLS, 1)
     }
+
+
+def _walk(lines: list[str]) -> list[tuple[str, tuple[float, ...], tuple[float, ...]]]:
+    """(G word, start, end) of each move in a recipe's custom lines."""
+    at = [math.nan, math.nan, math.nan]
+    moves = []
+    for line in lines:
+        words = dict(re.findall(r"([GXYZ])(-?\d+(?:\.\d+)?)", line))
+        start = tuple(at)
+        for k, axis in enumerate("XYZ"):
+            if axis in words:
+                at[k] = float(words[axis])
+        moves.append((line.split()[0], start, tuple(at)))
+    return moves
+
+
+def test_slot_leaves_two_tabs_behind_the_plates_straps(ctx) -> None:
+    # Rigidity (owner, 2026-11-28): the slot's last level leaves a tab behind
+    # each of the plate's step clamps, slot_tab_height_mm over the underside,
+    # plunging once beyond the near tab at the plan's station; the back
+    # edge's lower level steps out over them. Nothing below the tabs' top
+    # crosses a tab.
+    lines = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
+    z_tab = spec.UNDERSIDE_Z + P["slot_tab_height_mm"]
+    reach = P["slot_tab_mm"] / 2 + P["half_cutter_dia_mm"] / 2
+    tabs = [
+        (spec.LEFT_END_X + s - reach, spec.LEFT_END_X + s + reach)
+        for s in (P["strap_inset_mm"], P["strap_right_x_mm"])
+    ]
+    for key in ("slot", "back_edge"):
+        for _g, start, end in _walk(lines[key]):
+            if max(start[2], end[2]) < z_tab - 1e-3:
+                lo, hi = sorted((start[0], end[0]))
+                assert not any(lo < b - 1e-3 and hi > a + 1e-3 for a, b in tabs), (key, start, end)
+    plunges = [line for line in lines["slot"] if line.endswith("F{plunge}")]
+    assert len(plunges) == 1
+    x_at = [end[0] for _g, _s, end in _walk(lines["slot"][: lines["slot"].index(plunges[0])])][-1]
+    assert x_at + STATION_OFFSET == pytest.approx(_cut("slot tab plunge")["stations_mm"], abs=1e-3)
