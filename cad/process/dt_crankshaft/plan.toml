@@ -100,7 +100,8 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
-  ["To buy", "Setups 2–6: the AR's TCMT-21.51 HFP inserts; Setups 3 and 5: the sharp-nose HSS tool (LMS 1965); Setup 7: the 1/2 in drill chuck on its straight arbor, the 1/8 carbide spot drill, the .0930 reamer, the #54 taper-length drill and the Class ZZ .0930 plus pin; Setup 9: the bench vise's aluminium soft jaws."],
+  ["To buy", "Setups 2–6: the AR's TCMT-21.51 HFP inserts; Setups 3–5: the sharp-nose HSS tool (LMS 1965); Setup 7: the 1/2 in drill chuck on its straight arbor, the 1/8 carbide spot drill, the .0930 reamer and the #54 taper-length drill; Setup 9: the bench vise's aluminium soft jaws."],
+  ["Pins to buy", "Setups 3, 7 and 8: the Class ZZ .0930 plus pin; Setups 8 and 9: the cross hole's GO and NO-GO pin gauges."],
   ["Bought, not received", "Setup 7: the .4385 reamer."],
   ["To make", "Setup 7: the drive-pin jig (shop-made)."],
 ]
@@ -376,6 +377,12 @@ status = "to_order"
 id = "pin-plugs"
 name = "Class ZZ pin .0930 plus: the offset and depth reading rod (the pair's .0935 minus is not used here)"
 ref = "zz-pins-0930-0935"
+status = "to_order"
+
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges: the cross hole's GO and NO-GO"
+ref = "pin-gauges"
 status = "to_order"
 
 [[tools]]

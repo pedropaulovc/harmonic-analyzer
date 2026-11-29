@@ -119,7 +119,8 @@ standing = true
 title = "This job"
 rows = [
   ["Gauge", "The MHA-PD-VN-69 dowel tries the chord ream."],
-  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 2: the sharp-nose HSS tool (LMS 1965) and the Class ZZ .3135 plus GO pin; Setup 2's trial ream if the GO is refused, and Setup 5: the bench vise's aluminium soft jaws; Setup 3: the .061, .067, .071 and .314 minus pin gauges; Setup 4: the .0615 reamer."],
+  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 2: the sharp-nose HSS tool (LMS 1965); Setup 2's trial ream if the GO is refused, and Setup 5: the bench vise's aluminium soft jaws; Setup 4: the .0615 reamer."],
+  ["Pins to buy", "Setup 2: the Class ZZ .3135 plus GO pin and the .314 minus pin gauge; Setup 3: the .067 and .071 minus pin gauges; Setups 4 and 5: the .061 minus pin gauge."],
 ]
 
 [cad]

@@ -76,7 +76,7 @@ title = "This job"
 rows = [
   ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
   ["Vise", "Pick G54 up again after any vise move."],
-  ["To buy", "Setups 2 and 5: the .196 and .200 pin gauges."],
+  ["To buy", "Setups 2, 3 and 5: the pin-gauge set (its .126, .127, .196 and .200 pins)."],
   ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .1260 reamer; Setup 3: the spring tap guide; Setup 4: the .1240 reamer."],
 ]
 

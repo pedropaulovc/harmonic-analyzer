@@ -80,7 +80,7 @@ title = "This job"
 rows = [
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["To buy", "Setups 2, 3, 6 and 7: the AR's TCMT-21.51 HFP inserts; Setups 6 and 7: the sharp-nose HSS tool (LMS 1965); Setup 7's drum ream (if it is needed) and Setup 8: the bench vise's aluminium soft jaws."],
-  ["Bought, not received", "Setup 4: the .2510 reamer."],
+  ["Bought, not received", "Setups 4 and 8: the .2510 reamer."],
 ]
 
 [cad]
@@ -449,7 +449,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.cross_jaw_left_mm}}", "{{process.cross_clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Start only with the .2510 reamer in hand (to order). G54 Y0 the bar's axis: edge finder (900 rpm)."
+instruction = "Start only with the .2510 reamer in hand (bought, not received). G54 Y0 the bar's axis: edge finder (900 rpm)."
 instruction_detailed = "Edge finder (900 rpm, Ø.200), its tip level with the bar's axis, on the bar between the head end and the jaws: from the −Y side, G10 L20 P1 Y0; jog Z up clear of the blank, then from the +Y side G10 L20 P1 Y(half the DRO's work Y reading)."
 feed = "hand"
 
