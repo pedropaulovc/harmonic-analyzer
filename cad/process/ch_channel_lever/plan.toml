@@ -541,7 +541,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "First load only, still clamped: slide the 1/4 in ground bar offcut (stock 1018-ground-round-1-4, the MHA-CH-04 bar) through each of the four bores by hand. The program drills every bore the same way, D then F; every lever is tried again after blackening (Op 560)."
+instruction = "First load only, still clamped: slide the 1/4 in ground bar offcut (stock 1018-ground-round-1-4, the MHA-CH-04 bar) through each of the four bores by hand. The program drills every bore the same way, D then F; every lever is tried again after blackening (Op 570)."
 inspection = "The offcut slides through each of the four bores. Tight in one: stop and tell the owner."
 gauge_checks = "other"
 
