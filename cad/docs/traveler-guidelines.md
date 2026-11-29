@@ -1,9 +1,9 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 3
+major_version: 4
 ---
-# Traveler guidelines (machinist review v3)
+# Traveler guidelines (machinist review v4)
 
 The standard every process traveler (CNC setup sheet, manual-lathe traveler and
 saw/bench sheet) in this project is written to and reviewed against. Authors
@@ -99,7 +99,11 @@ report any step the sheet prints that contradicts itself, the drawing or a
 safe stop (for example a hands-in step at an `M0` the sheet does not say is
 retracted with the spindle off), and show arithmetic from printed numbers
 whenever claiming two printed values collide or fail to clean up. Adhesive
-and tape bond strength is not gated; judge it under rule T3.
+and tape bond strength is not gated; judge it under rule T3. Rigidity is not
+gated either: `vise_holding`, `lathe_holding`, `milling_deflection` and
+`turning_deflection` screen the grip and the plan's declared beam or cuts
+statically, and never judge whether the work is supported and held where it
+is cut; rule T9 (Rigidity) asks that of every setup.
 
 ---
 
@@ -273,11 +277,24 @@ and tape bond strength is not gated; judge it under rule T3.
 
 ### Rule T9 — Sequence and handling traps that code gates do not model
 
-Parametric depth, clamp clearance, deflection and holding belong to
-`prechips` and `cam:<stem>` as listed above, not to manual re-calculation
-here. Focus sequence review on qualitative shop-floor traps in the written
-steps:
+Parametric depth, clamp clearance, the static deflection screen and holding
+force belong to `prechips` and `cam:<stem>` as listed above, not to manual
+re-calculation here. Focus sequence review on qualitative shop-floor traps in
+the written steps:
 
+- **Rigidity (every machining setup):** the work is supported under each cut
+  and held against its side push (owner ruling 2026-11-28: rigidity gates).
+  The shop's screening limits, each a defect whatever a static deflection
+  estimate says: a cut, drilled or tapped station more than about 1 in past
+  the work's jaws, parallels, blocks or clamp points with nothing under or on
+  it there; a side, slot or face cut along a span over about 4 in between
+  clamp points with no support under it; a part freed by a cut while the
+  cutter is still in it and held then only by strap or toe-clamp friction
+  (no tabs, bond, fixture or vise grip); turned work more than about 3
+  diameters out of the chuck with no tailstock or steady under a turning,
+  boring or parting cut. Good practice: a block and clamp mid-span, tabs that
+  hold the part until the last pass, a jack or parallel under the overhang, a
+  short overhang, a re-clamp.
 - **Thin-bar distortion and stress release:** hogging one side of cold-finished
   bar bows thin parts; roughing both faces, releasing clamps to let stress
   relax, reseating, and taking light finish passes is good practice, whereas

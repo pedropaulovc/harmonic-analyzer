@@ -80,6 +80,39 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      sparing `SHARP` edges, or printed text contradictions (such as leaving a
      plug in a relief bore while drilling through into it, or a hands-in step
      at an `M0` the sheet does not say is retracted with the spindle off).
+   - **Rigidity — mandatory, every machining setup (rule T9, Rigidity):**
+     the build gates screen the grip and the plan's declared beam
+     statically; they do not judge rigidity, so you must, from the printed
+     Holding, op text and pictures, for every mill, drill and lathe setup.
+     Ask of each: (a) what supports the work under each cut and what resists
+     its side push (jaws, parallels, blocks, jacks, straps, tape, tabs, a
+     tailstock); (b) how far each cut, drilled or tapped station stands past
+     the jaws, parallels, blocks or clamp points, and the longest
+     unsupported span between clamp points; (c) whether any piece is held
+     only by the friction of one or two clamps against a side, slot or
+     full-width cut; (d) whether a cut frees a part or piece while the
+     cutter is still in it, and what holds that piece then; (e) whether any
+     drilling, tapping or plunging pushes on an overhang or span with nothing
+     under it. Apply the shop's rigidity standard (rigidity gates by owner
+     ruling 2026-11-28; the figures are the shop's screening limits); each
+     is a blocker (`unbuildable`) whatever a static deflection estimate
+     says, because rigidity here means chatter, spring, slip and scrap, not
+     static bending (that number is the gates', and never clears this
+     question):
+     - a cut, drilled or tapped station more than about 1 in past the
+       work's jaws, parallels, blocks or clamp points with nothing (jack,
+       parallel, block, clamp) under or on it there;
+     - a side, slot or face cut along a span longer than about 4 in between
+       clamp points with no support under it;
+     - a part (not waste) that a cut frees while the cutter is still in it,
+       held then only by the friction of straps or toe clamps: no tabs,
+       bond, fixture or vise grip locates it;
+     - turned work out of the chuck more than about 3 diameters with no
+       tailstock or steady under a turning, boring or parting cut.
+     State the printed span, overhang, grip and clamp count and the fix (a
+     block and clamp mid-span, tabs that hold the part until the last pass,
+     a jack or parallel under the overhang, a shorter overhang, a re-clamp).
+     A cut inside the jaws on work seated on its parallels is no finding.
    - **Checks, measurability & over-inspection (rules T10, T11, T15):** Flag
      **over-inspection** (this is a hobby shop, not aerospace QA: per-piece
      gauging across a multi-piece lot on CNC-repeated `.X`/`.XX` features that
@@ -142,7 +175,8 @@ DO NOT ASK FOR
   machine axis travel, pecking, declared gauge resolution against a band, or
   posted depths and retract heights (`prechips` and `cam:<stem>` check these,
   traveler guidelines "Division of labour"). Still report any printed step
-  that contradicts itself, the drawing or a safe stop.
+  that contradicts itself, the drawing or a safe stop, and always answer the
+  Rigidity question: the gates' holding and deflection numbers do not.
 - **Posted G-code internals:** do not ask for raw G-code listings, line
   numbers, lead-in/ramp coordinates, zigzag pass counts, safe-Z numbers or CAM
   simulations on the sheet.
