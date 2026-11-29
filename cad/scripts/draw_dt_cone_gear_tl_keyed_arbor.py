@@ -117,9 +117,11 @@ DIA_TEXT: dict[str, tuple[float, float, float]] = {
     "GripDia": (0.0, TOWARD_TAIL, 0.014),
     "HeadCentreDia": (0.0, TOWARD_HEAD, 0.014),
 }
-# The keyseat end's set: its short text toward the tail of the key's end,
-# clear of the seat's step, just over the grip's top.
-KEYSEAT_END_SET_RUN = 0.0066
+# The keyseat end's set: its short text toward the head, past the shoulder's
+# extension line and over the standoff, so its dimension line runs away from
+# the seat's Ø leader (on the tail side it crossed that leader: machinist
+# review of farm 20261129T171344244Z), just over the grip's top.
+KEYSEAT_END_SET_RUN = 0.0075
 KEYSEAT_END_SET_RISE = 0.006
 # Below the arbor: every length a baseline from the grip's end face, the
 # shortest nearest, each text at its span's middle (a longer span's
@@ -202,7 +204,7 @@ def _side_keep(adapter: Any, side: Any) -> dict[str, tuple[float, float]]:
             bottom_y - LENGTH_BASE - (tier - 1) * LENGTH_TIER,
         )
     keep["KeyseatEndSet"] = (
-        sheet["keyend"][0] - outward * KEYSEAT_END_SET_RUN,
+        sheet["shoulder"][0] + outward * KEYSEAT_END_SET_RUN,
         top_y + KEYSEAT_END_SET_RISE,
     )
     if set(keep) & set(DETAIL_NAMES):
