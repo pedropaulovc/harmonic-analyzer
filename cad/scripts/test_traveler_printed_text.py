@@ -243,20 +243,27 @@ def filled_open_shapes(root: ET.Element) -> list[str]:
         tag = element.tag.removeprefix(SVG)
         if tag in NOT_DRAWN:
             return
-        own = element.get("fill") or (re.search(r"fill:\s*([^;]+)", element.get("style", "")) or [None, None])[1]
+        style_fill = re.search(r"fill:\s*([^;]+)", element.get("style", ""))
+        own = element.get("fill") or (style_fill[1].strip() if style_fill else None)
         classes = frozenset((element.get("class") or "").split())
         fill = own or ("none" if classes & STROKE_ONLY_ROLES else fill)
         if tag in {"path", "polyline"} and fill != "none":
-            shape = element.get("d") or element.get("points") or ""
-            closed = tag == "path" and CLOSED.search(shape)
-            # One straight segment (M x y H x, M x y L x y, two points)
-            # encloses nothing; a bend or an arc does.
-            numbers = len(NUMBER.findall(shape))
             if tag == "polyline":
-                straight = numbers <= 4
+                # One straight segment (two points) encloses nothing.
+                shape = element.get("points") or ""
+                open_parts = [] if len(NUMBER.findall(shape)) <= 4 else [shape]
             else:
-                straight = STRAIGHT.get(tuple(COMMAND.findall(shape)), -1) == numbers
-            if not closed and not straight:
+                # Each subpath fills on its own: one left open with a bend or
+                # an arc prints black even when a later subpath closes.
+                shape = element.get("d") or ""
+                open_parts = [
+                    part
+                    for part in re.split(r"(?=[Mm])", shape)
+                    if part.strip()
+                    and not CLOSED.search(part)
+                    and STRAIGHT.get(tuple(COMMAND.findall(part)), -1) != len(NUMBER.findall(part))
+                ]
+            if open_parts:
                 found.append(f"<{tag} class={element.get('class')!r} {shape[:40]!r}>")
         for child in element:
             walk(child, fill)
@@ -279,6 +286,11 @@ def test_a_bent_leader_drawn_as_an_arrow_is_caught() -> None:
     root = ET.fromstring(
         f'<svg xmlns="{SVG[1:-1]}"><path class="arrow" d="M110 172 H50 V152"/>'
         '<path class="leader" d="M10 10 H5 V2"/><g class="leader"><polyline points="1 1 2 2 3 1"/></g>'
-        '<path class="arrow" fill="none" d="M0 0 A3 3 0 0 1 3 3"/><path class="part" d="M0 0 H5 V5 Z"/></svg>'
+        '<path class="arrow" fill="none" d="M0 0 A3 3 0 0 1 3 3"/><path class="part" d="M0 0 H5 V5 Z"/>'
+        '<path class="part" style="fill: none ;" d="M0 0 H5 V5"/>'
+        '<path class="part" d="M0 0 L10 0 L10 10 M20 20 H30 V30 Z"/></svg>'
     )
-    assert filled_open_shapes(root) == ["<path class='arrow' 'M110 172 H50 V152'>"]
+    assert filled_open_shapes(root) == [
+        "<path class='arrow' 'M110 172 H50 V152'>",
+        "<path class='part' 'M0 0 L10 0 L10 10 M20 20 H30 V30 Z'>",
+    ]

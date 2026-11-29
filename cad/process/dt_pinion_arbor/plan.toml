@@ -883,13 +883,13 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "The drum in the bench vise's aluminium soft jaws, its marked front end up: turn the reamer in by hand in the tap wrench, with cutting oil, until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
+instruction = "Only if the reamer was set in the op before: the drum in the bench vise's aluminium soft jaws, its marked front end up; turn the reamer in by hand in the tap wrench, with cutting oil, until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
 diagram = { file = "diagrams/drum-ream.svg", alt = "Schematic: the MHA-DT-01 drum in the bench vise's soft jaws, front end up; the adjustable reamer in a tap wrench, turned in by hand to about {{process.drum_front_ream_depth_in:.1f}} deep." }
 feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Measure the drum's front end with the telescoping gauge: that is DF now."
+instruction = "Only after that ream: measure the drum's front end with the telescoping gauge: that is DF now."
 inspection = "DF at least the front journal + {{process.drum_front_ream_over_in:.3dot}} and at most .3165 (the drilled top, which note 3's .008 reads over the front land); reamed {{process.drum_front_ream_depth_in:.2dot}} deep or more. Under or short: set the reamer a little larger and ream again. Over .3165: the drum is scrap; make another."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 feed = "hand"

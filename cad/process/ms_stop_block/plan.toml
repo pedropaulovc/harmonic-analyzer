@@ -650,7 +650,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mic the length."
-inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}}, locating end to far end, miked at the locating edge and at the top face. Over: clamp it again as this setup's first op does and run ms-stop-block-07-far-end again. Under: scrap it and saw another slice (Setup 1)."
+inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}}, locating end to far end, miked at the locating edge and at the top face. Over: wipe the locating end and the parallels, clamp it again as this setup's first op does; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}})) lowers Z0 by the excess; run ms-stop-block-07-far-end again. Under: scrap it and saw another slice (Setup 1)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 
 [[setups]]

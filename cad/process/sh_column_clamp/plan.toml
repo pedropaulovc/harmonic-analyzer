@@ -982,7 +982,7 @@ feed = "hand"
 part = "back"
 instruction = "Each back: mic the pre-face depth, mating face to outside face, at the N end and at the far end; write both readings, labelled N and far, on this traveler with the back's number (this setup's Y0 and Setup 10 use them)."
 feed = "hand"
-inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends. Over: face it again in Setup 8's clamping, as Setup 8's depth-over op says. Under: scrap it and make another from Setup 1."
+inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends. Over or under: the threads are cut and Setup 8's clamping is gone, so the back is scrap; make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pre_face_depth_band_mm}}" }]
 
 [[setups.operations]]
