@@ -444,7 +444,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Still clamped, the edge finder in: the length L on the work X DRO."
 instruction_detailed = "Edge finder (900 rpm) on the RIGHT end from the right: the work X DRO reads L + .1000 (X0 is the milled left end). Write L = that reading − .1000 here."
-inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: with the axes stopped, G10 L20 P1 X(the DRO X + (L − {{process.length_target_mm:in.4dot}})) moves X0 toward −X by the excess; run pd-feed-rack-02-right again and check again. Under: scrap it and saw another piece (Setup 1)."
+inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, L − {{process.length_target_mm:in.4dot}}; with the axes stopped, G10 L20 P1 X(the DRO X + the excess) moves X0 toward −X by it; run pd-feed-rack-02-right again; after it ends, G10 L20 P1 X(the DRO X − the excess) moves X0 toward +X, back to the left end; check again. Under: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 table = { columns = ["DRO reading", "L = reading − .1000"], rows = [["____", "L = ____"]] }
 
