@@ -135,17 +135,25 @@ cite = [
 # MHA-DT-12-TL-01 (cam turning fixture, #2361) press reams, both REAM_H7's
 # +.0005/0: the stub hole for the 97175A344 pull-out dowel (+.0001/+.0003 over
 # 3/8, so .0006-.0013 interference) and the clock pin's blind hole for the
-# .0375 minus gauge pin. To purchase: not owned; SKU and price read live on
-# each vendor page 2026-11-14 (McMaster's .0365 is not listed; KBC's is).
+# .0375 minus gauge pin. The stub hole is cut with the .3740 (3/8 under)
+# member of the Shars 404-7303 over/under set, the set that also supplies
+# tools.reamer-4385 (owner direction 2026-11-28, Pedro: no separate .3740
+# reamer purchase); the set is ordered, not received. The .0365 is to
+# purchase: not owned; its SKU and price were read live on KBC's page
+# 2026-11-14 (McMaster's .0365 is not listed; KBC's is).
 [tools.reamer-3740]
-name = "Alvord-Polk .3740 in (3/8 undersized) HSS straight-flute chucking reamer"
+name = ".3740 in (3/8 under) HSS chucking reamer, member of the Shars 404-7303 set"
 kind = "reamer"
-make = "Alvord-Polk Tool"
-sku = "3087A55"
-source = "https://www.mcmaster.com/3087A55/"
-status = "to_order"
-purchase = "McMaster-Carr 3087A55, $40.24 (listing read live 2026-11-14); catalogue cutting band 0 to +.0002, .3740-.3742, inside the hole's .3740-.3745 band."
-note = "Not owned: to buy. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50."
+make = "Shars"
+sku = "404-7303"
+source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
+status = "not_received"
+purchase = "Ordered 2026-11-28, Shars Order #200093600 (6:36 PM, FedEx Express Saver): Shars 404-7303, .124-.501 over and under HSS chucking reamer set, $77.88 (the Black Friday code did not apply to it); the same set as tools.reamer-4385. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's .3740-.3745 band. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the set's member is missing or worn. Read the set's label on receipt."
+cite = [
+  "Owner (Pedro) 2026-11-28: no separate .3740 reamer purchase; the stub hole is cut with the 404-7303 set's .3740 member.",
+  "Shars Order #200093600 (2026-11-28, 6:36 PM): 404-7303 over/under reamer set, $77.88 (Black Friday code did not apply to it), FedEx Express Saver. Owner (Pedro) 2026-11-28.",
+]
+note = "Ordered, not received: the .3740 member of the 404-7303 set. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50."
 dia_in = [0.3740, 0.3742]
 
 [tools.reamer-0365]

@@ -132,7 +132,7 @@ material = "lathe-1018-cold-finished"
 sfm = 350
 feed = "carriage by hand, light passes to the floor, cutting oil"
 [tools.reamer-3740]  # inventory tools.reamer-3740
-description = ".3740 in HSS straight-flute chucking reamer (McMaster 3087A55)"
+description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
 [tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948
 description = "Adjustable reamer set, .250-.375 in, 4 pieces (LMS 5948)"
