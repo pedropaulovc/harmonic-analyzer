@@ -426,9 +426,43 @@ def test_cancel_stops_the_whole_tree_and_settles_remote_work(
     # snapshot it ran in.
     assert sorted(released) == sorted(member["pid"] for member in members)
     assert all(farm_build.await_exit(member, 0) for member in members)
+    supervisor = json.loads((run_dir / "supervisor.json").read_text(encoding="utf-8"))
+    terminated = json.loads((run_dir / "terminated.json").read_text(encoding="utf-8"))
+    assert sorted(map(json.dumps, terminated)) == sorted(
+        map(json.dumps, [supervisor, *members])
+    )
     assert settled == [("fake-build", f"test (farm_build.py cancel {run_dir.name})")]
     assert _watch(root, run_dir) == 22
     status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["cancel"]["supervisor"] == "running"
+
+
+@windows_only
+def test_a_cancel_out_waited_by_its_tree_is_retried_until_the_tree_is_out(
+    launch, monkeypatch
+):
+    root, start = launch
+
+    async def settled(build_id, leaves, reason, binding_wait_s):
+        return [], []
+
+    monkeypatch.setattr(farm_build, "reconcile_remote", settled)
+    code, run_dir = start("hang")
+    assert code == 0
+    _grandchild(run_dir)
+    members, released = _slow_to_exit(run_dir, 4)
+    cancel = ["cancel", run_dir.name, "--why", "test", "--runs-dir", str(root)]
+    monkeypatch.setattr(farm_build, "_STOP_WAIT_S", 1)
+    assert farm_build.main(cancel) == 1
+    assert not (run_dir / "status.json").exists()
+    # The stopped supervisor no longer reads as running; the retry still waits
+    # for the tree the first attempt terminated.
+    monkeypatch.setattr(farm_build, "_STOP_WAIT_S", 60)
+    assert farm_build.main(cancel) == 0
+    assert sorted(released) == sorted(member["pid"] for member in members)
+    status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "cancelled"
+    assert status["snapshot_removed"] is True
     assert status["cancel"]["supervisor"] == "running"
 
 

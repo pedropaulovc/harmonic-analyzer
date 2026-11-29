@@ -26,8 +26,10 @@ Records under ``<runs>/<run-id>/``, each written by the code that knows it:
 ``run.json`` (launch), ``supervisor.json`` (process identity), ``build.json``
 (FIFO build id, written before registration), ``leaves/*.json`` (one per farm
 workflow, written by the Temporal client: requested -> bound -> result),
-``task-errors.json`` (doit's reporter), ``status.json`` (terminal outcome) and
-``build.log``. ``status``/``watch`` derive the run's state from them: the terminal
+``task-errors.json`` (doit's reporter), ``terminated.json`` (the processes
+``cancel`` terminated, each awaited before the snapshot is removed),
+``status.json`` (terminal outcome) and ``build.log``. ``status``/``watch``
+derive the run's state from them: the terminal
 record when it exists, else ``running`` while the supervisor lives, else
 ``launcher-died`` (the local outcome is unknown and remote leaves may still be
 running; never read it as cancelled). ``watch`` exits 0 succeeded, 20 failed,
@@ -233,10 +235,12 @@ _STILL_ACTIVE = 259
 _ERROR_FILE_NOT_FOUND = 2
 _ERROR_INVALID_PARAMETER = 87
 _ERROR_MORE_DATA = 234
+_JOB_OBJECT_SET_ATTRIBUTES = 0x0002
 _JOB_OBJECT_QUERY = 0x0004
 _JOB_OBJECT_TERMINATE = 0x0008
 _JOB_OBJECT_BASIC_PROCESS_ID_LIST = 3
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
+_JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x0008
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 # CREATE_NO_WINDOW, not DETACHED_PROCESS: a console-less process makes Windows
 # open a visible console for every console child it starts (git, uv, python).
@@ -325,6 +329,7 @@ def await_exit(identity: dict, timeout_s: float) -> bool:
     mapped image) are released. A terminated process reports an exit code, so
     :func:`process_alive` calls it dead, while it still holds them.
     """
+    _require_windows()
     handle = _open_process(
         int(identity["pid"]), _PROCESS_QUERY_LIMITED_INFORMATION | _SYNCHRONIZE
     )
@@ -333,7 +338,8 @@ def await_exit(identity: dict, timeout_s: float) -> bool:
     try:
         if _creation_time(handle) != int(identity["created"]):
             return True  # the PID now names another process
-        return _kernel32.WaitForSingleObject(handle, int(timeout_s * 1000)) == 0
+        wait_ms = int(min(max(timeout_s, 0.0) * 1000, 0xFFFFFFFE))  # never INFINITE
+        return _kernel32.WaitForSingleObject(handle, wait_ms) == 0
     finally:
         _kernel32.CloseHandle(handle)
 
@@ -429,27 +435,43 @@ def job_members(name: str) -> list[dict]:
         _kernel32.CloseHandle(job)
 
 
-def terminate_job(name: str) -> bool:
-    """Terminate every member of the named job and wait until each has finished
-    exiting (:func:`await_exit`): until then a member still holds the snapshot
-    it ran in. False if one has not within ``_STOP_WAIT_S``; a job already gone
-    has no members left.
+def terminate_job(name: str) -> list[dict]:
+    """Terminate every member of the named job; the members it terminated.
+
+    Termination drops a member from the job's listing at once, long before it
+    has finished exiting (:func:`await_exit`), so the members are listed first,
+    with the job closed to new ones: a process started between the listing and
+    the termination would be terminated unlisted. ``[]`` once the job is gone.
     """
-    job = _open_job(name, _JOB_OBJECT_TERMINATE | _JOB_OBJECT_QUERY)
+    job = _open_job(
+        name, _JOB_OBJECT_SET_ATTRIBUTES | _JOB_OBJECT_TERMINATE | _JOB_OBJECT_QUERY
+    )
     if job is None:
-        return True
+        return []
     try:
-        deadline = time.monotonic() + _STOP_WAIT_S
-        # Termination drops a member from the job's listing at once, long
-        # before it has finished exiting: list first, then wait for each. A
-        # member started after the termination is listed by the next pass.
-        while members := _members(job):
-            if not _kernel32.TerminateJobObject(job, 1):
-                raise ctypes.WinError(ctypes.get_last_error())
-            for member in members:
-                if not await_exit(member, max(0.0, deadline - time.monotonic())):
-                    return False
-        return True
+        limits = _ExtendedLimits()
+        if not _kernel32.QueryInformationJobObject(
+            job,
+            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+            ctypes.byref(limits),
+            ctypes.sizeof(limits),
+            None,
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+        # A limit below the job's count stops no member; it refuses every new one.
+        limits.BasicLimitInformation.LimitFlags |= _JOB_OBJECT_LIMIT_ACTIVE_PROCESS
+        limits.BasicLimitInformation.ActiveProcessLimit = 1
+        if not _kernel32.SetInformationJobObject(
+            job,
+            _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+            ctypes.byref(limits),
+            ctypes.sizeof(limits),
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+        members = _members(job)
+        if not _kernel32.TerminateJobObject(job, 1):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return members
     finally:
         _kernel32.CloseHandle(job)
 
@@ -1447,17 +1469,31 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     _finished, _alive, was = _run_state(run_dir)
     if was == "running":
         # Every member at once: the supervisor cannot react to its child dying
-        # by writing a `failed` record, and nothing is left to dispatch. Each
-        # member also finishes exiting first: until then the snapshot is in use.
-        # (A supervisor already dead closed its job: its tree cannot be listed.)
-        if not terminate_job(record["job"]) or not _stop_process(supervisor):
+        # by writing a `failed` record, and nothing is left to dispatch.
+        # Recorded before anything waits, so a retry waits for the same tree.
+        write_json(run_dir / "terminated.json", terminate_job(record["job"]))
+        if not _stop_process(supervisor):
             print(
-                f"farm-run cancel: supervisor {supervisor['pid']} or a process of "
-                "its job did not exit; retry",
+                f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
                 file=sys.stderr,
             )
             return 1
         _event(record["run_id"], f"stopped supervisor {supervisor['pid']} and its job")
+    terminated = read_json(run_dir / "terminated.json")
+    if terminated is not None:
+        # A retry finds the supervisor this cancel stopped no longer running.
+        was = "running"
+        # Until each terminated process has finished exiting, the snapshot is
+        # in use. (A supervisor that died closed its job: no tree is listed.)
+        deadline = time.monotonic() + _STOP_WAIT_S
+        for member in terminated:
+            if not await_exit(member, deadline - time.monotonic()):
+                print(
+                    f"farm-run cancel: process {member['pid']} of the run has not "
+                    "finished exiting; retry",
+                    file=sys.stderr,
+                )
+                return 1
     finished = read_json(run_dir / "status.json")
     build_id = (read_json(run_dir / "build.json") or {}).get("build_id")
     unsettled = [
