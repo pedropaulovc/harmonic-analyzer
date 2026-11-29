@@ -50,8 +50,8 @@
 # acceptable as the drawing's black oxide, replacing the 2026-11-21 Presto
 # Black PC9 ruling. Setup 6 blackens the levers with it by the maker's sheet
 # 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
-# consumables.oxpho-blue, which cites them), then oils them; the gloves and
-# glasses are on hand (consumables.chemical-gloves-eye-protection); the #0
+# consumables.oxpho-blue, which cites them), then oils them; the gloves, apron and
+# goggles are on hand (consumables.chemical-gloves-eye-protection); the #0
 # steel wool, alcohol and cotton swabs are to buy (none on record).
 #
 # Zeroing: Z0 the spoil plate's bare top before the blanks go on, touched
@@ -788,7 +788,7 @@ instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the levers clean with alcohol to take off the oil and the marker numbers. Hold each by its edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the levers clean with alcohol to take off the oil and the marker numbers. Hold each by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]

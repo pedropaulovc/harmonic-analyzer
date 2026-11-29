@@ -308,12 +308,13 @@ note = "Not owned: to buy. MHA-MG-02 blackening: preserve the blackened surface,
 cite = ["Birchwood Casey Deutschland, Brass Black directions step 8 (see consumables.brass-black-birchwood-casey)"]
 
 [consumables.chemical-gloves-eye-protection]
-name = "Chemical-resistant gloves and safety glasses"
+name = "Chemical-resistant gloves, chemical-resistant apron, goggles and safety glasses"
 kind = "ppe"
 status = "on_hand"
-note = "On hand (owner ruling 2026-11-28: already owned). Handling Brass Black (H314: severe skin burns and eye damage) and Oxpho-Blue (phosphoric acid, cupric sulfate and selenious acid)."
+note = "On hand (owner rulings 2026-11-28: gloves and safety glasses already owned; 2026-11-29: apron and goggles owned). Every Oxpho-Blue and Brass Black blackening setup wears the gloves, the apron and the goggles (Oxpho-Blue's sheet names all three; Brass Black's label asks protective clothing and eye and face protection on a corrosive); the safety glasses stay for chips and the air gun. Handling Brass Black (H314: severe skin burns and eye damage) and Oxpho-Blue (phosphoric acid, cupric sulfate and selenious acid)."
 cite = [
   "Owner (Pedro) ruling 2026-11-28, relayed by Main: chemical-resistant gloves and safety glasses are already owned.",
+  "Owner (Pedro) ruling 2026-11-29, relayed by Main: a chemical-resistant apron and goggles are owned.",
   "Birchwood Casey Deutschland, Brass Black hazard labelling: P280 wear protective gloves, protective clothing, eye protection, face protection",
   "Brownells Oxpho-Blue instruction sheet 076-200-546 (see consumables.oxpho-blue): 'Avoid contact with eyes and skin.' 'Wear rubber gloves, apron and goggles.'",
 ]

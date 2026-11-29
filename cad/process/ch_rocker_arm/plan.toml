@@ -561,7 +561,7 @@ instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brown
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
 feed = "hand"
 
 [[setups.operations]]

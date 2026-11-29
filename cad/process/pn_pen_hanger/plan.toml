@@ -47,7 +47,7 @@
 #
 # FLAGGED: to buy: the Birchwood Casey Cleaner-Degreaser
 # (consumables.cleaner-degreaser-birchwood-casey, to_order), needed from
-# Setup 5 (the gloves and glasses are on hand,
+# Setup 5 (the gloves, apron and goggles are on hand,
 # consumables.chemical-gloves-eye-protection); the blackening's #0 steel
 # wool, alcohol and cotton swabs (none on record). The slots are made to
 # the pen rod MHA-PN-04 (owner ruling 2026-11-24, fit audit,
@@ -673,7 +673,7 @@ instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
 feed = "hand"
 
 [[setups.operations]]

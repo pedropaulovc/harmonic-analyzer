@@ -190,7 +190,7 @@ instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is bla
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already (the maker's step 1: brighten with abrasive)."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already (the maker's step 1: brighten with abrasive)."
 feed = "hand"
 
 [[setups.operations]]

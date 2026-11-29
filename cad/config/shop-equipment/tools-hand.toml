@@ -465,8 +465,8 @@ kind = "chamfer_insert"
 make = "AMTOVL"
 status = "not_received"
 pieces = 10
-note = "Included with tools.air-chamfer-tool. For aluminium (owner 2026-11-28), and taken for brass too: the listing's Q&A puts copper with aluminium. The listing's Q&A says the standard inserts are the steel ones; the owner's statement takes precedence. Steel: tools.air-chamfer-inserts-steel."
-cite = ["Owner (Pedro) 2026-11-28: the included inserts are for aluminium; inserts for steel must be bought", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: \"10 * C-type blades (2 pre-installed)\"; Q&A: \"For soft metals such as aluminum and copper, use aluminum cutting inserts\""]
+note = "Included with tools.air-chamfer-tool. For aluminium (owner 2026-11-28) and brass (owner 2026-11-29: brass parts chamfer with these included blades; the listing's Q&A also puts copper with aluminium). The listing's Q&A says the standard inserts are the steel ones; the owner's statements take precedence. Steel: tools.air-chamfer-inserts-steel."
+cite = ["Owner (Pedro) 2026-11-28: the included inserts are for aluminium; inserts for steel must be bought", "Owner (Pedro) ruling 2026-11-29, relayed by Main: brass parts chamfer with the included (aluminium) blades", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: \"10 * C-type blades (2 pre-installed)\"; Q&A: \"For soft metals such as aluminum and copper, use aluminum cutting inserts\""]
 
 [tools.air-chamfer-blades-r]
 name = "R-type (1.5 mm round edge) blades for the mini air chamfer tool, 10, included with it"

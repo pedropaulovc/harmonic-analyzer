@@ -29,8 +29,8 @@
 # (cad/config/shop-equipment/ consumables.oxpho-blue: owner 2026-11-17, "i
 # have oxpho blue"), applied by its maker's instruction sheet 076-200-546
 # ("To Re-Blue Entire Gun", steps 1-7); decision relayed by CncBlockD for
-# slug block-d. Gloves and glasses are on hand
-# (consumables.chemical-gloves-eye-protection, owner ruling 2026-11-28); the
+# slug block-d. Gloves, apron and goggles are on hand
+# (consumables.chemical-gloves-eye-protection, owner rulings 2026-11-28 and 2026-11-29); the
 # #0 steel wool, alcohol and cotton swabs the sheet names are to buy (none on
 # record).
 #
@@ -829,7 +829,7 @@ instruction = "The drawing's finish: {{cad.finish}}, done with Brownells Oxpho-B
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and glasses on (the maker: phosphoric acid, cupric sulfate, selenious acid; ventilate). Brighten the faces with the 220 sanding roll, keeping the seat flat; then wipe the bracket clean with alcohol. Hold it by its edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Brighten the faces with the 220 sanding roll, keeping the seat flat; then wipe the bracket clean with alcohol. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]

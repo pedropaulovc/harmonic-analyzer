@@ -788,7 +788,7 @@ description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMas
 # B0DN47YV56, read 2026-11-28), so the title block's R.010 or .010 chamfer
 # MAX edge break (cad/config/title_block.yaml in.edge_break) is a 0.2 mm
 # (.008) setting. Its included C inserts are for aluminium (owner 2026-11-28);
-# brass takes them too (the listing puts copper with aluminium), steel the
+# brass takes them too (owner 2026-11-29), steel the
 # steel inserts (inventory tools.air-chamfer-inserts-steel, to buy). The
 # listing gives no smallest hole, so the plans keep hole mouths on the
 # deburring set.

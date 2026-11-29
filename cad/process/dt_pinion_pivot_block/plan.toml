@@ -26,7 +26,7 @@
 # the 2026-11-21 Presto Black PC9 ruling. The last setup blackens the block
 # with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
 # (cad/config/shop-equipment/ consumables.oxpho-blue, which cites them), then
-# oils it; the gloves and glasses are on hand
+# oils it; the gloves, apron and goggles are on hand
 # (consumables.chemical-gloves-eye-protection); the #0 steel wool, alcohol and
 # cotton swabs are to buy (none on record).
 #
@@ -692,7 +692,7 @@ instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brown
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the block clean with alcohol to take off the oil. Hold it by its edges from here on."
+instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the block clean with alcohol to take off the oil. Hold it by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
