@@ -4,11 +4,13 @@ The loose brass ring clears the Ø.249 rear journal between the pinion's rear
 face and the MHA-PD-28 bush's hub face. Its source-owned length and
 both actual running faces retain the existing opposing axial stack.
 
-Layout: Top-plane annulus at the origin (O.D., bore) extruded +Y by the
-length, so the front face (on the pinion) is the Top Plane (y = 0) and the rear
-face (on the bush hub) is y = LENGTH.  ``Axis1`` is the ring axis (Front
-Plane ∩ Right Plane); the paper-drive assembly mates it to the knob shaft's
-axis and the Top Plane to the pinion's rear face.
+Layout: one Right-plane half section (O.D., bore, length) revolved about
+the model Y axis (build_dt_cone_tip_bushing's pattern), so the front face (on
+the pinion) is the Top Plane (y = 0) and the rear face (on the bush hub) is
+y = LENGTH, and every profile dimension lies in section A-A's cutting plane.
+``Axis1`` is the ring axis (Front Plane ∩ Right Plane); the paper-drive
+assembly mates it to the knob shaft's axis and the Top Plane to the pinion's
+rear face.
 
 Run (SolidWorks already open)::
 
@@ -25,23 +27,28 @@ from _appearance import apply_material
 from _bore_axis import name_bore_axis
 from _check import check
 from _dimensions import drive_dimension, name_dimensions, set_global
-from _feature_tree import name_last_feature
-from _part_checks import bbox_extent_check, report_mass_properties, volume_check
-from _part_save import save_part_and_images
-from _rebuild import force_rebuild
-from _session import run_build
-from _sketch import SketchDims, ensure_fully_defined
-from _sketch_circle import define_circle
-from _drawing_precision import _named_dimension, apply_drawing_precision
+from _document_units import apply_package_model_units
+from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_marks import (
     apply_drawing_properties,
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _document_units import apply_package_model_units
+from _drawing_precision import _named_dimension, apply_drawing_precision
 from _drawing_tolerances import set_dimension_symmetric_tolerance
+from _feature_tree import name_last_feature
+from _part_checks import bbox_extent_check, report_mass_properties, volume_check
 from _part_pmi import author_part_pmi
 from _part_properties import part_drawing_unit
+from _part_save import save_part_and_images
+from _rebuild import force_rebuild
+from _session import run_build
+from _sketch import (
+    SketchDims,
+    add_line_chain,
+    ensure_fully_defined,
+    set_sketch_direct_db,
+)
 from pd_transgear_knob_thrust_ring_spec import (
     BORE_MOUTH_CHAMFER,
     DIMENSION_CALLOUTS,
@@ -79,9 +86,68 @@ def _author_dimension_callouts(adapter) -> None:
                 raise RuntimeError(f"{name}@{feature}: callout did not persist")
 
 
-def build(adapter) -> dict[str, str]:
-    from solidworks_mcp.adapters.base import ExtrusionParameters
+def _profile(adapter) -> list[tuple[str, str]]:
+    """Right-plane half section revolved about the Y axis: front face -> O.D.
+    -> rear face -> bore.  Right sketch (u, v) maps to model (-Z, Y): the
+    section's cutting plane, so the O.D., the bore and the length import into
+    section A-A.  Returns the deferred drive equations."""
+    from solidworks_mcp.adapters.base import RevolveParameters
 
+    od_r = OD / 2.0
+    bore_r = ID / 2.0
+    profile = SketchDims()
+    check("create_sketch ring profile", adapter.create_sketch("Right"))
+    set_sketch_direct_db(adapter, True)
+    axis = check("ring axis centerline", adapter.add_centerline(0.0, 0.0, 0.0, LENGTH))
+    front_face, outer, rear_face, bore = add_line_chain(
+        adapter,
+        [(bore_r, 0.0), (od_r, 0.0), (od_r, LENGTH), (bore_r, LENGTH)],
+    )
+    set_sketch_direct_db(adapter, False)
+    check("axis vertical", adapter.add_sketch_constraint(axis, None, "vertical"))
+    for label, entity, relation in (
+        ("front face", front_face, "horizontal"),
+        ("O.D.", outer, "vertical"),
+        ("rear face", rear_face, "horizontal"),
+        ("bore", bore, "vertical"),
+    ):
+        check(
+            f"ring {label} {relation}",
+            adapter.add_sketch_constraint(entity, None, relation),
+        )
+    check(
+        "axis starts at the origin",
+        adapter.add_sketch_constraint(f"{axis}.start", "origin", "coincident"),
+    )
+    check(
+        "front face on the Top Plane",
+        adapter.add_sketch_constraint(
+            f"{front_face}.start", "origin", "horizontal_points"
+        ),
+    )
+    # Dimensions in creation order.
+    check("axis length", adapter.add_sketch_dimension(axis, None, "linear", LENGTH))
+    profile.record("AxisLength", '"RingLength"')
+    check("ring length", adapter.add_sketch_dimension(outer, None, "linear", LENGTH))
+    profile.record("RingLength", '"RingLength"')
+    add_diametric_linear_dimension(
+        adapter, axis, outer, (od_r + 2.0, LENGTH / 2.0), "RingOd"
+    )
+    profile.record("RingOd", '"RingOd"')
+    add_diametric_linear_dimension(
+        adapter, axis, bore, (bore_r - 0.5, LENGTH / 2.0), "BoreDia"
+    )
+    profile.record("BoreDia", '"BoreDia"')
+    ensure_fully_defined(adapter, "ring profile sketch")
+    check("exit_sketch ring profile", adapter.exit_sketch())
+    name_last_feature(adapter, "RingProfile")
+    drive_jobs = profile.apply(adapter, "RingProfile")
+    check("revolve ring", adapter.create_revolve(RevolveParameters(angle=360.0)))
+    name_last_feature(adapter, "Ring")
+    return drive_jobs
+
+
+def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
@@ -94,43 +160,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BoreDia", f"{ID}mm")
     set_global(adapter, "BoreMouthChamfer", f"{BORE_MOUTH_CHAMFER}mm")
 
-    drive_jobs: list[tuple[str, str]] = []
-
-    # Annulus: O.D. + bore in ONE Top-plane sketch (both on-axis circles ->
-    # only the two diameter dims emit), extruded once along the plane's +Y.
-    ring = SketchDims()
-    check("create_sketch ring", adapter.create_sketch("Top"))
-    define_circle(
-        adapter,
-        0.0,
-        0.0,
-        OD / 2.0,
-        "ring OD",
-        dims=ring,
-        names=("OdCx", "OdCz", "RingOd"),
-        drives=(None, None, '"RingOd"'),
-    )
-    define_circle(
-        adapter,
-        0.0,
-        0.0,
-        ID / 2.0,
-        "journal bore",
-        dims=ring,
-        names=("BoreCx", "BoreCz", "BoreDia"),
-        drives=(None, None, '"BoreDia"'),
-    )
-    ensure_fully_defined(adapter, "ring sketch")
-    check("exit_sketch ring", adapter.exit_sketch())
-    name_last_feature(adapter, "RingProfile")
-    drive_jobs += ring.apply(adapter, "RingProfile")
-    check(
-        "extrude ring",
-        adapter.create_extrusion(ExtrusionParameters(depth=LENGTH)),
-    )
-    name_last_feature(adapter, "Ring")
-    ring_depth = name_dimensions(adapter, "Ring", ["RingLength"])
-    drive_jobs.append((ring_depth[0], '"RingLength"'))
+    drive_jobs = _profile(adapter)
     volume_check(adapter, "ring", V_RING, 0.005 * V_RING)
     bbox_extent_check(adapter, "ring length", "y", LENGTH)
     bbox_extent_check(adapter, "ring O.D.", "x", OD)
@@ -171,7 +201,7 @@ def build(adapter) -> dict[str, str]:
     # title block's DRILLED HOLES row (spec ID_BAND).
     # The forward stop of the knob's end float: its explicit band.
     set_dimension_symmetric_tolerance(
-        adapter, "Ring", "RingLength", LENGTH_TOL, display_unit=UNIT
+        adapter, "RingProfile", "RingLength", LENGTH_TOL, display_unit=UNIT
     )
     _author_dimension_callouts(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)

@@ -118,8 +118,7 @@ LENGTH_CALLOUT = (
 # imports and reads it back (text set from the drawing writes through to the
 # built part, fleet issue #1942).
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
-    "RingProfile": {"BoreDia": BORE_CALLOUT},
-    "Ring": {"RingLength": LENGTH_CALLOUT},
+    "RingProfile": {"BoreDia": BORE_CALLOUT, "RingLength": LENGTH_CALLOUT},
     "BoreMouths": {"BoreMouthChamfer": BORE_MOUTH_CHAMFER_CALLOUT},
 }
 
@@ -137,13 +136,15 @@ SURFACE_FINISHES = (
 # Marked model dimensions and the places the model authors on them
 # (drawing-simplicity-policy.md `How the repository implements the guidelines`).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "RingProfile": {"RingOd", "BoreDia"},
-    "Ring": {"RingLength"},
+    "RingProfile": {"RingOd", "BoreDia", "RingLength"},
     "BoreMouths": {"BoreMouthChamfer"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "RingProfile": {"RingOd": OD_PLACES, "BoreDia": ID_PLACES},
-    "Ring": {"RingLength": LENGTH_PLACES},
+    "RingProfile": {
+        "RingOd": OD_PLACES,
+        "BoreDia": ID_PLACES,
+        "RingLength": LENGTH_PLACES,
+    },
     "BoreMouths": {"BoreMouthChamfer": BORE_MOUTH_CHAMFER_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {

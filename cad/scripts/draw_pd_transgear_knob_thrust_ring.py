@@ -1,13 +1,13 @@
 r"""Create the manufacturing drawing for the transgear knob thrust ring (MHA-PD-15).
 
-The edge view is the ``*Right`` orientation rotated a quarter turn in the
-sheet so the ring's axis lies horizontal, as it sits in the lathe: the front
-face (on the pinion) on the left, the rear face (on the bush hub) on the
-right, each with its running finish, the length between them under its
-explicit band and the O.D. beside it; the length's callout names the stack
-its band serves.  The face view is the ``*Bottom`` orientation -- exactly the
-third-angle LEFT view of that rotated profile -- so it sits on the profile's
-axis to its left and carries the drilled bore under the DRILLED HOLES row.
+Section A-A, cut on the face view's vertical centreline, lies the ring's
+axis horizontal, as it sits in the lathe: the front face (on the pinion) on
+the left, the rear face (on the bush hub) on the right, each with its
+running finish, the length between them under its explicit band (its
+callout names the stack the band serves), the O.D., the drilled bore under
+the DRILLED HOLES row and the bore mouths' chamfer leg.  The face view is
+the ``*Bottom`` orientation -- the third-angle LEFT view of the section --
+and carries only the cut and the bore's centre mark.
 """
 
 from __future__ import annotations
@@ -18,12 +18,10 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
     place_view,
-    view_name,
 )
 
 from _check import check
@@ -98,19 +96,14 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1]
 # prints on the chamfer feature's own dimension (owner audit 2026-11-29).
 SIDE_CENTER = (0.180, 0.170)
 SECTION_CAPTION_XY = (SIDE_CENTER[0], SIDE_CENTER[1] - OD * _S / 2000.0 - 0.025)
-# Third-angle left view of the front face, on the profile's axis.
-END_CENTER = (0.090, SIDE_CENTER[1])
+# Third-angle left view of the front face, on the profile's axis, far
+# enough left that the section's O.D. line clears its centre mark.
+END_CENTER = (0.070, SIDE_CENTER[1])
 ISO_CENTER = (0.300, SIDE_CENTER[1])
 
-# The bore's callout stays on the end view (a drilled hole is defined by its
-# callout, and the side view is hidden-lines-removed); the O.D. arrives there
-# too and is moved onto the side view, so no two diameter lines cross the
-# end view's centre.
-END_KEEP = {
-    "RingOd": (0.040, 0.120),  # donor: moved onto the side view
-    "BoreDia": (0.130, 0.225),
-}
-MOVED_TO_SIDE = frozenset({"RingOd"})
+# The ring is one revolve whose profile lies in section A-A's cutting plane
+# (build_pd_transgear_knob_thrust_ring), so every dimension prints on the
+# section, the lathe's view (rule 11): the end view only carries the cut.
 # The length's text and its callout stand outside the right extension line:
 # the 20.8 mm span between the faces is narrower than "5.200 ±0.02", so text
 # centred between them is struck by both extension lines.  Far enough right
@@ -119,11 +112,23 @@ MOVED_TO_SIDE = frozenset({"RingOd"})
 # stack) clear the O.D.'s upper extension line.
 SIDE_KEEP = {
     "RingLength": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.032, 0.229),
+    # The bore's Ø over its DRILL THRU row right of the rear face, its
+    # witnesses running right off the face's bore corners, the text 11 mm
+    # clear of the face.
+    "BoreDia": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.0245, SIDE_CENTER[1]),
+    # The O.D. left of the front face, its dimension line far enough out that
+    # the front face's finish symbol and the mouths' leg sit between the part
+    # and it, and 14 mm right of the end view's centre mark.
+    "RingOd": (SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.045, SIDE_CENTER[1]),
     # The mouths' leg, ".006" over "MIN X 45°" and "BOTH ENDS", left of the
-    # front face beside the upper mouth: its witnesses run left off the face,
-    # clear of the length's front witness on the face line above, its rows
-    # ending over the front face's finish symbol (top y ~0.160).
-    "BoreMouthChamfer": (SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.030, SIDE_CENTER[1] + ID / 2.0 * _S / 1000.0),
+    # front face beside the upper mouth (the chamfer feature's dimension
+    # lands on that mouth), inside the O.D.'s witness band: its rows 10 mm
+    # off the face, 5 mm right of the O.D.'s text and over the front face's
+    # finish symbol.
+    "BoreMouthChamfer": (
+        SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.022,
+        SIDE_CENTER[1] + ID / 2.0 * _S / 1000.0,
+    ),
 }
 
 
@@ -132,21 +137,18 @@ def _sheet_x(model_y_mm: float) -> float:
     return SIDE_CENTER[0] + (model_y_mm - LENGTH / 2.0) * _S / 1000.0
 
 
-# The O.D. right of the rear face, its dimension line far enough out that the
-# rear face's finish symbol sits between the part and it.
-OD_ON_SIDE = (_sheet_x(LENGTH) + 0.045, SIDE_CENTER[1])
-
 # Each face's pick lies on its edge line, between the bore and the O.D.
 # radii, below the axis and clear of the length dimension above.  The front
-# face's symbol stands left of the part, its leader running down to it; the
-# rear face's stands right of the part inside the O.D.'s extension-line band,
-# below the axis, short of the O.D. dimension line.
+# face's symbol stands left of the part inside the O.D.'s extension-line
+# band, below the axis, short of the O.D. dimension line; the rear face's
+# stands right of and below the part, under the bore's lower witness, its
+# leader running up to the face.
 _FACE_PICK_Y = SIDE_CENTER[1] - (ID + OD) / 4.0 * _S / 1000.0
 FACE_FINISHES = {
     "front_face": ((_sheet_x(0.0), _FACE_PICK_Y), (_sheet_x(0.0) - 0.025, 0.155)),
     "rear_face": (
         (_sheet_x(LENGTH), _FACE_PICK_Y),
-        (_sheet_x(LENGTH) + 0.014, SIDE_CENTER[1] - 0.008),
+        (_sheet_x(LENGTH) + 0.014, 0.130),
     ),
 }
 
@@ -205,7 +207,7 @@ requirement(
         "span": ([0.0, LENGTH], ("LENGTH",)),
         "dia": (
             limits(OD, _P["RingOd"], unit=UNIT),
-            ("OD", "UNIT", (_SELF, "OD_ON_SIDE")),
+            ("OD", "UNIT", (_SELF, "SIDE_KEEP")),
         ),
         "dia_nominal": (OD, ("OD",)),
     },
@@ -222,7 +224,7 @@ requirement(
         "span": ([0.0, LENGTH], ("LENGTH",)),
         "dia": (
             drilled_limits(ID, _P["BoreDia"], unit=UNIT),
-            ("ID", "ID_BAND", "UNIT", (_SELF, "END_KEEP")),
+            ("ID", "ID_BAND", "UNIT", (_SELF, "SIDE_KEEP")),
         ),
         "nominal_dia": (ID, ("ID",)),
         "thru": (True, ("BORE_CALLOUT",)),
@@ -290,52 +292,6 @@ def _assert_dimension_callouts(adapter: Any, annotations: list[Any]) -> None:
             )
             if str(display.GetText(4) or "").replace("\r\n", "\n") != text:
                 raise RuntimeError(f"{name}: imported callout differs from the part's")
-
-
-def _move_dimension(
-    adapter: Any,
-    annotation: Any,
-    target: Any,
-    text_xy: tuple[float, float],
-    *,
-    source_view: Any,
-) -> Any:
-    """Move a model dimension to the projection that shows its extension lines."""
-    name = dimension_name(adapter, annotation)
-    draw = adapter.currentModel
-    drawing = _early_bound(draw, "IDrawingDoc")
-    if not drawing.ActivateView(view_name(adapter, source_view)):
-        raise RuntimeError(f"{name}: failed to activate source dimension view")
-    draw.ClearSelection2(True)
-    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    selection_name = str(display.GetNameForSelection() or "")
-    if not selection_name or not draw.Extension.SelectByID2(
-        selection_name,
-        "DIMENSION",
-        0.0,
-        0.0,
-        0.0,
-        False,
-        0,
-        null_callout(),
-        0,
-    ):
-        raise RuntimeError(
-            f"failed to select model dimension {name}: {selection_name!r}"
-        )
-    drawing.DragModelDimension(
-        view_name(adapter, target), 2, text_xy[0], text_xy[1], 0.0
-    )
-    draw.ClearSelection2(True)
-    draw.EditRebuild3()
-    matches = [
-        _early_bound(item, "IAnnotation")
-        for item in (_early_bound(target, "IView").GetAnnotations() or ())
-        if dimension_name(adapter, _early_bound(item, "IAnnotation")) == name
-    ]
-    if len(matches) != 1:
-        raise RuntimeError(f"{name}: native dimension did not move into target view")
-    return matches[0]
 
 
 def _section_faces(adapter: Any, section: Any) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -477,37 +433,13 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (end, side, iso):
         set_hidden_lines_removed(adapter, view)
 
-    end_annotations = curate_view_dimensions(
-        adapter,
-        end,
-        keep=END_KEEP,
-        view_label="face",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    side_annotations = curate_view_dimensions(
+    annotations = curate_view_dimensions(
         adapter,
         side,
         keep=SIDE_KEEP,
-        view_label="edge",
+        view_label="section",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    donors = [
-        annotation
-        for annotation in end_annotations
-        if dimension_name(adapter, annotation) in MOVED_TO_SIDE
-    ]
-    if len(donors) != len(MOVED_TO_SIDE):
-        raise RuntimeError("expected one ring O.D. donor dimension on the end view")
-    moved = [
-        _move_dimension(adapter, donor, side, OD_ON_SIDE, source_view=end)
-        for donor in donors
-    ]
-    end_annotations = [
-        annotation
-        for annotation in end_annotations
-        if dimension_name(adapter, annotation) not in MOVED_TO_SIDE
-    ]
-    annotations = [*end_annotations, *side_annotations, *moved]
     # Decimal places (and so the general-tolerance row each dimension claims),
     # the length's band and both callout rows are authored on the part; the
     # sheet only proves the import kept them.

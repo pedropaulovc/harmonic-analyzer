@@ -254,12 +254,15 @@ DETAIL_LETTER = "B"
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
 # (model station z, radius): mid-undercut, 0.2 mm over its floor.  The
-# fence takes in the seat face's corner, the floor and the step to the pilot.
+# fence takes in the seat face's corner, the floor, the step to the pilot
+# and the seat face's foot (the root arc's tangent point), so both of the
+# width's points and the corner's arc lie inside and import into the detail.
 DETAIL_FOCUS_MM = (-UNDERCUT_WIDTH / 2.0, UNDERCUT_DIA / 2.0 + 0.2)
 DETAIL_RADIUS_MM = 1.5
 _FENCE_MARGIN_MM = 0.3
 _UNDERCUT_CORNERS_MM = (
     (0.0, UNDERCUT_DIA / 2.0),
+    (0.0, UNDERCUT_DIA / 2.0 + UNDERCUT_CORNER_R_MAX),
     (-UNDERCUT_WIDTH, UNDERCUT_DIA / 2.0),
     (-UNDERCUT_WIDTH, PILOT_DIA / 2.0),
 )

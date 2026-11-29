@@ -438,10 +438,14 @@ def build(adapter) -> dict[str, str]:
             adapter, axis, line, (u_mid, radius + 4.0), name
         )
         body.record(name, f'"{name}"')
+    # The undercut's width runs from the seat face's foot (its root arc's
+    # tangent point), not its top at the O.D., so both its points lie inside
+    # detail B's fence and SolidWorks imports it there (farm run
+    # 20261129T182321553Z: from the seat face's top it would not).
     for name, start, end, value in (
         ("CollarLength", f"{seat_face}.start", f"{rear_face}.end", LENGTH),
         ("PilotLength", f"{seat_face}.start", f"{pilot_front}.start", PILOT_LENGTH),
-        ("UndercutWidth", f"{seat_face}.start", f"{step}.start", UNDERCUT_WIDTH),
+        ("UndercutWidth", f"{seat_face}.end", f"{step}.start", UNDERCUT_WIDTH),
     ):
         dimension_between(
             adapter, start, end, "horizontal_distance", value, f"body {name}"
