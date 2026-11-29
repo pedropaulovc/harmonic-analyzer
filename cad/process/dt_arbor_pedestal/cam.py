@@ -356,7 +356,13 @@ def _between_stations(
     both edges: from the high edge, the cutter's edge on each, equal steps of
     at most ``max_step`` between."""
     first, last = y[1] - radius, y[0] + radius
+    if first < last:
+        raise ValueError(
+            f"the face Y[{y[0]:.3f},{y[1]:.3f}] is narrower than the cutter"
+        )
     n = math.ceil((first - last) / max_step - 1e-9)
+    if n == 0:
+        return [_r(first)]
     return [_r(first - k * (first - last) / n) for k in range(n + 1)]
 
 

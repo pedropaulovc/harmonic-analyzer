@@ -336,3 +336,9 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_a_bounded_face_narrower_than_the_cutter_is_refused() -> None:
+    assert RECIPE._between_stations((-12.7, 0.0), 6.35, 6.35) == [-6.35]
+    with pytest.raises(ValueError, match="narrower than the cutter"):
+        RECIPE._between_stations((-10.0, 0.0), 6.35, 6.35)
