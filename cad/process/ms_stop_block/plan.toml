@@ -154,7 +154,7 @@ slot_cut_min_mm = 3.048
 slot_cut_max_mm = 3.302
 slot_go_pin_in = 0.121
 slot_nogo_pin_in = 0.130
-slot_test_feed_mm_min = 106.68
+slot_test_feed_per_min_mm = 106.68
 # The test hole: at test_y_mm from the fixed jaw's face in the waste end
 # ms-stop-block-06-locating-end/ms-stop-block-07-far-end face off, a retest as far from the moving jaw's (test_far_y_mm,
 # recomputed); cam.py holds it, at the largest cut the pins pass, .75 mm
@@ -503,7 +503,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): spindle stopped, set 2800; plunge it .050 into the waste end by the fixed jaw, which ms-stop-block-06-locating-end or ms-stop-block-07-far-end faces off. MDI: M3 S2800, G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_y_mm:in.4dot}} Z.0394, G1 Z-.0500 F4.2, G0 Z.1969, M5."
+instruction = "Gauge the 1/8 in end mill by what it cuts (three flutes cannot be miked across): spindle stopped, set 2800; plunge it .050 into the waste end by the fixed jaw, which ms-stop-block-06-locating-end or ms-stop-block-07-far-end faces off. MDI: M3 S2800, G0 X{{process.slot_test_x_mm:in.4dot}} Y-{{process.test_y_mm:in.4dot}} Z.0394, G1 Z-.0500 F{{process.slot_test_feed_per_min_mm:in.1f}}, G0 Z.1969, M5."
 settings = "stop-em-eighth-c360"
 milling_cuts = [
   { name = "slot test plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{process.slot_test_x_mm}}" },

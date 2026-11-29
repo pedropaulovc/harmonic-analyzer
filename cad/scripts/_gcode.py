@@ -32,7 +32,9 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 _COMMENT = re.compile(r"\(.*?\)|;.*")
-_WORD = re.compile(r"([A-Z])\s*(-?\d*\.?\d+)")
+_WORD = re.compile(r"([A-Z])\s*([+-]?\d*\.?\d+)")
+# The same words as written, in either case (the controller reads both).
+_ANY_CASE_WORD = re.compile(_WORD.pattern, re.IGNORECASE)
 # Two posted inch values each round within 0.00127 mm (INCH_PLACES), so a
 # step between two posted positions is off its true value by up to 0.00254 mm.
 _TOL_MM = 0.003
@@ -172,6 +174,9 @@ class Program:
     section: int | None = None
     # Every G20 (inch) and G21 (mm) word in file order, as (line, 20 or 21).
     units: tuple[tuple[int, int], ...] = ()
+    # Every line naming an X, Y or Z word (a part move with any of its axes,
+    # a machine-coordinate or probing move, a G10 setting).
+    axis_lines: tuple[int, ...] = ()
 
     @property
     def name(self) -> str:
@@ -214,6 +219,7 @@ class Program:
                 tuple(p for p in self.probes if first <= p.line < last),
                 index,
                 tuple(u for u in self.units if first <= u[0] < last),
+                tuple(n for n in self.axis_lines if first <= n < last),
             ))
         return sections
 
@@ -252,6 +258,7 @@ def read_program(path: Path) -> Program:
     machine_moves: list[int] = []
     probes: list[Probe] = []
     units: list[tuple[int, int]] = []
+    axis_lines: list[int] = []
     scale = 1.0
     previous = ""
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -299,6 +306,8 @@ def read_program(path: Path) -> Program:
             elif letter == "F":
                 feed = value
         axes = {letter: value for letter, value in words if letter in "XYZ"}
+        if axes:
+            axis_lines.append(number)
         if codes & {28, 30, 53}:
             machine_moves.append(number)
             # A bare G28/G30 homes every axis; otherwise only the named axes move.
@@ -342,7 +351,7 @@ def read_program(path: Path) -> Program:
             ))
         position = target
     return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes),
-                   units=tuple(units))
+                   units=tuple(units), axis_lines=tuple(axis_lines))
 
 
 def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, float]]:
@@ -351,7 +360,7 @@ def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, floa
 
 
 def _inch_word(match: re.Match) -> str:
-    letter, value = match[1], float(match[2])
+    letter, value = match[1].upper(), float(match[2])
     if letter not in _LENGTH_LETTERS:
         return match[0]
     text = f"{value / MM_PER_INCH:.{INCH_PLACES}f}"
@@ -368,17 +377,18 @@ def to_inches(line: str) -> str:
         return line
     out, end = [], 0
     for comment in _COMMENT.finditer(line):
-        out += [_WORD.sub(_inch_word, line[end:comment.start()]), comment[0]]
+        out += [_ANY_CASE_WORD.sub(_inch_word, line[end:comment.start()]), comment[0]]
         end = comment.end()
-    return "".join(out) + _WORD.sub(_inch_word, line[end:])
+    return "".join(out) + _ANY_CASE_WORD.sub(_inch_word, line[end:])
 
 
 def check_inches(program: Program) -> list[Finding]:
-    """The program runs in inches: a ``G20`` before its first move, probe or
-    machine-coordinate move, and no ``G21`` anywhere (the controller is never
-    switched to millimetres)."""
+    """The program runs in inches: a ``G20`` before the first line naming an
+    axis (any move, even of one axis, a probe or a G10 setting) and before
+    any machine-coordinate move, and no ``G21`` anywhere (the controller is
+    never switched to millimetres)."""
     findings = [Finding(program.name, "inches", f"line {line}: G21 (millimetres)") for line, code in program.units if code == 21]
-    first = min([m.line for m in program.moves] + [p.line for p in program.probes] + list(program.machine_moves), default=math.inf)
+    first = min([*program.axis_lines, *program.machine_moves], default=math.inf)
     inch = [line for line, code in program.units if code == 20]
     if not inch or inch[0] > first:
         findings.append(Finding(program.name, "inches", f"no G20 before the first motion (line {first})"))
@@ -1343,10 +1353,11 @@ def check_outline(
             step = (point[0] - previous[0], point[1] - previous[1])
             if tangent is not None:
                 # Backward: the step runs back along its element by more than
-                # a posted position's rounding. A step square to its element
-                # (a lead out from a bore's centre, along the normal) runs
-                # neither way, though rounding tilts it by a few microns.
-                if step[0] * tangent[0] + step[1] * tangent[1] < -_TOL_MM:
+                # a posted position's rounding (the tangent is not unit length:
+                # an edge's span or an arc's radius). A step square to its
+                # element (a lead out from a bore's centre, along the normal)
+                # runs neither way, though rounding tilts it by a few microns.
+                if step[0] * tangent[0] + step[1] * tangent[1] < -_TOL_MM * math.hypot(*tangent):
                     backward.append(_where(point))
             previous = point
             level = next((z for z in levels if _close(point[2], z)), None)

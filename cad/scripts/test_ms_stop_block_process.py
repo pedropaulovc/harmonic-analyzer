@@ -136,7 +136,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("slot_cut_max_mm", 3.175, "slot_cut_max_mm"),
         ("slot_go_pin_in", 0.123, "slot_go_pin_in"),
         ("slot_nogo_pin_in", 0.131, "slot_nogo_pin_in"),
-        ("slot_test_feed_mm_min", 213.36, "slot_test_feed_mm_min"),
+        ("slot_test_feed_per_min_mm", 213.36, "slot_test_feed_per_min_mm"),
         ("slot_test_x_mm", 13.0, "inside the waste end"),
         ("test_far_y_mm", 29.0, "test_far_y_mm"),
         ("chamfer_tip_depth_mm", 1.9, "chamfer_tip_depth_mm"),

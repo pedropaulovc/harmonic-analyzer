@@ -68,7 +68,7 @@ rows = [
 title = "PM-30MV CNC mill (FluidNC, CNCjs)"
 rows = [
   ["Speeds", "Low belt, 100–2800 rpm: no belt change. Set the rpm by hand when the step or the M6 stop names it."],
-  ["Switching on", "CNCjs units at G20 (inches). Home the mill (`$H`) once. Every M6's trip to the tool setter and any file's G53 retract count from home."],
+  ["Switching on", "CNCjs units at G20 (inches), again after any reset (it wakes in G21). Home the mill (`$H`) once. Every M6's trip to the tool setter and any file's G53 retract count from home."],
   ["Home again only after", "A power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored G54 back."],
   # Correction after the owner's approval (Main, 2026-11-25; HomeOnce, from
   # Codjiflo on #3521): a zero swept with an indicator in a bore cannot be

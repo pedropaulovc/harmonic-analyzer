@@ -172,7 +172,7 @@ def test_every_cut_runs_at_a_cited_4140_ht_setting() -> None:
         ("bore_from_a_max_mm", 20.701, "bore_from_a_max_mm"),
         ("bore_err_b_mm", 0.0369, "bore_err_b_mm"),
         ("tap_ref_x_mm", 6.35, "reference station"),
-        ("bore_ream_feed_mm_min", 30.0, "bore_ream_feed_mm_min"),
+        ("bore_ream_feed_per_min_mm", 30.0, "bore_ream_feed_per_min_mm"),
         ("tap_from_b_min_mm", 7.5, "tap_from_b_min_mm"),
         ("tap_chamfer_max_mm", 2.0, "tap_chamfer_max_mm"),
         ("bore_parallelism_mm", 0.1, "bore_parallelism_mm"),

@@ -132,7 +132,7 @@ bore_drill_tip_height_mm = -4.696      # 1.0 + the 31/64 drill's point (3.696); 
 bore_ream_tip_height_mm = -2.0
 bore_ream_r_plane_mm = 14.97           # The depth plus 1.0 (cam.py SAFE_MM); cam.py checks it.
 bore_ream_clear_mm = 18.97             # The depth plus 5.0 (cam.py CLEAR_MM); cam.py checks it.
-bore_ream_feed_mm_min = 19.304        # The .4990 reamer's setting (190 × 2 × .0508); cam.py checks it.
+bore_ream_feed_per_min_mm = 19.304    # The .4990 reamer's setting (190 × 2 × .0508); cam.py checks it.
 # sm-knife-mount-06-top-holes stations from S (X) and F (Y): datum B at the drawing's side and row;
 # the tap .300 BASIC from B toward N (cad.stud_tap_basic_from_b). cam.py
 # checks them.
@@ -744,7 +744,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in; 1/8 in thick: the bore falls between them). The block lying on them, K DOWN, gripped across its two finished ends: S against the FIXED jaw, A at the LEFT. Centred on the jaws; tap it down onto both stacks while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws. The coupon T first, the same way: K down, gripped across its two sawn ends, its A edge at the LEFT."
-datum = "Program sm-knife-mount-08-bore. G54: X0 the top seat A (the left), Y0 the fixed jaw's face (S) shifted by B's measured station less .200, Z0 the stacks' top (K); +Y toward the fixed jaw. The bore at X .8240 (.824 BASIC from A), Y −{{process.bore_y_mm:in.4dot}} (datum B's .200 station plus its .300 BASIC, so with the shift .300 from B as measured); the front face at Z {{cad.back_face_depth_mm:in.4dot}}."
+datum = "Program sm-knife-mount-08-bore. G54: X0 the top seat A (the left), Y0 the fixed jaw's face (S) shifted by B's measured station less .200, Z0 the stacks' top (K); +Y toward the fixed jaw. The bore at X {{cad.knife_bore_y_from_max_mm:in.4dot}} (.824 BASIC from A), Y −{{process.bore_y_mm:in.4dot}} (datum B's .200 station plus its .300 BASIC, so with the shift .300 from B as measured); the front face at Z {{cad.back_face_depth_mm:in.4dot}}."
 diagram = { file = "diagrams/bore.svg", alt = "The block lying K down on two 1.5 in stacks, gripped on its two ends, S at the fixed jaw, A at the left; the centre drill, the #25 pilot, the 31/64 drill and the .4990 reamer make the knife bore through between the stacks." }
 envelope = { x_span_mm = ["{{cad.bottom_face_height_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.minus_x_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.back_face_depth_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bore_drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_31_64_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.minus_x_side_width_mm}}", along_jaws_mm = "{{cad.bottom_face_height_mm}}", part_height_mm = "{{cad.back_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bore_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -832,7 +832,7 @@ instruction = "The coupon T: GO enters and NO-GO does not: unclamp it; blanks 1 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "T6, the .4990 reamer, still in the 7/16 collet, its tool length active; set 190 by hand; cutting oil. Then MDI:\n1. M3 S190, G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}\n2. G0 X.8240 Y-{{process.bore_y_mm:in.4dot}}\n3. G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F.76, G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}\n4. G0 Z{{process.bore_ream_clear_mm:in.4dot}}, G0 X-.3150 Y-.2697 (off the block, left of A), M5"
+instruction = "T6, the .4990 reamer, still in the 7/16 collet, its tool length active; set 190 by hand; cutting oil. Then MDI:\n1. M3 S190, G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}\n2. G0 X{{cad.knife_bore_y_from_max_mm:in.4dot}} Y-{{process.bore_y_mm:in.4dot}}\n3. G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F{{process.bore_ream_feed_per_min_mm:in.2dot}}, G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}\n4. G0 Z{{process.bore_ream_clear_mm:in.4dot}}, G0 X-.3150 Y-.2697 (off the block, left of A), M5"
 feed = "hand"
 
 [[setups.operations]]

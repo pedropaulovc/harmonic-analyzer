@@ -61,6 +61,8 @@ def test_a_recipes_millimetre_line_is_written_in_inches():
     assert _gcode.to_inches("M6 T6 S2450") == "M6 T6 S2450"
     # Comments and a CNCjs %msg line are text, written as they are.
     assert _gcode.to_inches("G53 G0 Z0.000 (Z 25.4 X10)") == "G53 G0 Z0.0000 (Z 25.4 X10)"
+    # The controller reads a lower-case or signed word as the same word.
+    assert _gcode.to_inches("g1 z+25.4 f254") == "g1 Z1.0000 F10.0000"
     assert _gcode.to_inches("%msg PAUSE: X 25.4") == "%msg PAUSE: X 25.4"
 
 
@@ -72,6 +74,9 @@ def test_every_program_runs_in_inches(tmp_path):
     assert [f.detail for f in _gcode.check_inches(switched)] == ["line 3: G21 (millimetres)"]
     late = _program(tmp_path, "G53 G0 Z0\nG20\nG0 X0 Y0 Z1\n")
     assert [f.detail for f in _gcode.check_inches(late)] == ["no G20 before the first motion (line 1)"]
+    # A move naming one axis runs before G20 just the same.
+    one_axis = _program(tmp_path, "G0 Z1.0000\nG20\nG0 X1.0000 Y1.0000\n")
+    assert [f.detail for f in _gcode.check_inches(one_axis)] == ["no G20 before the first motion (line 1)"]
     # verify holds every file its expectations name to it.
     (tmp_path / "A1.nc").write_text("G21\nG0 X0 Y0 Z12\nG1 Z1 F100\n", encoding="utf-8")
     found = cam_nc.verify([("A1", "depth", {"z_min": 1.0})], tmp_path, known={})
@@ -518,6 +523,16 @@ def test_outline_passes_hold_their_offset_direction_levels_and_coverage(tmp_path
     stray = _outline(tmp_path, "G0 X5 Y-1 Z5\n" + _loop(-1.0) + _loop(-1.5) + "G0 Z5\n")
     assert any("off the levels" in d for d in stray)
     assert any("uncut at Z-2.000" in d for d in stray)
+
+
+def test_a_step_back_along_an_outline_counts_past_a_posted_rounding_whatever_the_elements_length(tmp_path):
+    # The bottom run's tangent spans its 10 mm edge: a step back 0.002 mm, under
+    # two inch roundings, is no backward cut; 0.010 is.
+    first = "G1 X5 Y-1 Z-1.0 F100\nG1 X10 Y-1"
+    good = "G0 X5 Y-1 Z5\n" + _loop(-1.0) + _loop(-2.0) + "G0 Z5\n"
+    assert _outline(tmp_path, good.replace(first, "G1 X5 Y-1 Z-1.0 F100\nG1 X4.998 Y-1\nG1 X10 Y-1")) == []
+    back = _outline(tmp_path, good.replace(first, "G1 X5 Y-1 Z-1.0 F100\nG1 X4.99 Y-1\nG1 X10 Y-1"))
+    assert len(back) == 1 and "against the outline's way" in back[0]
 
 
 def test_a_declared_outline_cut_is_judged_from_the_path_and_the_part_side(tmp_path):

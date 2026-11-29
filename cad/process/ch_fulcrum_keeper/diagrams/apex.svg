@@ -18,6 +18,6 @@
   <text class="datum-label" x="338" y="374">Z0 the parallels' top (the seat)</text>
   <rect class="cutter" x="296.25" y="94.7" width="10.6" height="55"/>
   <text class="label" x="396" y="118.64">spot Ø{{process.apex_spot_dia_mm:in.3dot}} on the crown, 1/16 down into the bore</text>
-  <text class="label" x="396" y="138.64">apex at Z 1.2671, the hole {{cad.crown_tap_station_in:.3dot}} from I</text>
+  <text class="label" x="396" y="138.64">apex at Z {{cad.crown_tap_y_from_min_mm:in.4dot}}, the hole {{cad.crown_tap_station_in:.3dot}} from I</text>
   <text class="label" x="20" y="40">Looking at the moving jaw; F at the fixed jaw behind.</text>
 </svg>

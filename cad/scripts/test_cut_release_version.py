@@ -541,6 +541,8 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     (process / "shop" / "common.toml").write_bytes(b"[tools]\n")
     runtime = tmp_path / "_freecad_cam_runtime.py"
     runtime.write_bytes(b"# runtime\n")
+    gcode = tmp_path / "_gcode.py"
+    gcode.write_bytes(b"# gcode\n")
     cnc = tmp_path / "shop-equipment" / "cnc.toml"
     cnc.parent.mkdir()
     cnc.write_bytes(b"[cnc.jaw-clearance]\njaw_clearance_min_mm = 1.0\n")
@@ -548,6 +550,7 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     monkeypatch.setattr(_cam_programs, "CAM_STEMS", (stem,))
     monkeypatch.setattr(_cam_programs, "PROCESS_ROOT", process)
     monkeypatch.setattr(_cam_programs, "RUNTIME_PATH", runtime)
+    monkeypatch.setattr(_cam_programs, "GCODE_PATH", gcode)
     monkeypatch.setattr(_cam_programs, "CNC_EQUIPMENT_PATH", cnc)
     monkeypatch.setattr(_process_plans, "PROCESS_ROOT", process)
     monkeypatch.setattr(_process_plans, "SHOP_DIR", process / "shop")
@@ -568,7 +571,7 @@ def test_release_stages_every_cam_output_under_nc_and_refuses_missing_or_stale_o
     inputs = {
         "features": features, "step": step, "plan": process / stem / "plan.toml",
         "shop/common.toml": process / "shop" / "common.toml",
-        "shop-equipment/cnc.toml": cnc, "recipe": recipe, "runtime": runtime,
+        "shop-equipment/cnc.toml": cnc, "recipe": recipe, "runtime": runtime, "gcode": gcode,
     }
 
     def sha(path: Path) -> str:

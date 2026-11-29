@@ -46,9 +46,10 @@ OFFSET_READ = re.compile(r"\$#|\bG10 L2 ")
 SHIFT = re.compile(r"G10 L20 P1 ([XYZ])\(the DRO \1 ([+−-]) ")
 SHIFT_EFFECT = re.compile(r"\b(lowers|raises) Z0\b|\b[XY]0 (?:\S+ )?toward ([+−-])[XY]\b")
 # A binding of a millimetre key (a length, or a feed per minute) printed
-# without the ``in`` prefix. A ``*_count_mm`` key is a count (the feature
-# flattener suffixes every feature value _mm), not a length.
-MM_BINDING = re.compile(r"\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?[a-z0-9_]*(?<!_count)_mm(?:_min)?(?::(?!in\b|in\.)[^}]*)?\}\}")
+# without the ``in`` prefix. A ``*_count_mm`` key is a count and a
+# ``*_deg_mm`` key an angle (the feature flattener suffixes every feature
+# value _mm), not a length.
+MM_BINDING = re.compile(r"\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?[a-z0-9_]*(?<!_count)(?<!_deg)_mm(?:_min)?(?::(?!in\b|in\.)[^}]*)?\}\}")
 # An axis or feed word whose value is a binding: it must print inches, from a
 # ``*_in`` key or through the ``in`` prefix (a key named without its unit,
 # ``cad.bore_from_a``, holds millimetres).
