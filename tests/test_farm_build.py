@@ -295,13 +295,78 @@ def _grandchild(run_dir):
     return identity
 
 
-def _died(identity):
-    deadline = time.monotonic() + 30
-    while farm_build.process_alive(identity):
-        if time.monotonic() > deadline:
-            return False
-        time.sleep(0.1)
-    return True
+if sys.platform == "win32":
+    import ctypes
+    import threading
+    from ctypes import wintypes
+
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _kernel32.DebugActiveProcess.argtypes = (wintypes.DWORD,)
+    _kernel32.DebugSetProcessKillOnExit.argtypes = (wintypes.BOOL,)
+    _kernel32.WaitForDebugEvent.argtypes = (wintypes.LPVOID, wintypes.DWORD)
+    _kernel32.ContinueDebugEvent.argtypes = (wintypes.DWORD,) * 3
+    _kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+
+    class _DebugEvent(ctypes.Structure):
+        # DEBUG_EVENT; ``first`` is the union's first member: the image or DLL
+        # file handle, or the exception code in its low 32 bits.
+        _fields_ = [
+            ("code", wintypes.DWORD),
+            ("pid", wintypes.DWORD),
+            ("tid", wintypes.DWORD),
+            ("first", ctypes.c_void_p),
+            ("rest", ctypes.c_byte * 152),
+        ]
+
+
+def _slow_to_exit(run_dir, seconds):
+    """Hold every process of the run but its supervisor ``seconds`` at its exit.
+
+    A debugger sees a terminated process's exit before the process releases its
+    handles, and the process waits for it: its exit code is set, so
+    ``process_alive`` calls it dead, yet it still holds the snapshot -- what a
+    loaded box does to a terminated tree for longer than an unloaded one.
+    Returns the members and the list each holder appends its pid to as it lets go.
+    """
+    record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    supervisor = json.loads((run_dir / "supervisor.json").read_text(encoding="utf-8"))
+    members = [
+        member
+        for member in farm_build.job_members(record["job"])
+        if member["pid"] != supervisor["pid"]
+    ]
+    released = []
+
+    def hold(pid, attached):
+        if not _kernel32.DebugActiveProcess(pid):
+            attached.append(ctypes.WinError(ctypes.get_last_error()))
+            return
+        _kernel32.DebugSetProcessKillOnExit(False)
+        attached.append(None)
+        event = _DebugEvent()
+        while _kernel32.WaitForDebugEvent(ctypes.byref(event), 120_000):
+            status = 0x00010002  # DBG_CONTINUE
+            if event.code in (3, 6) and event.first:  # process, DLL: its file
+                _kernel32.CloseHandle(event.first)
+            elif event.code == 1 and (event.first or 0) & 0xFFFFFFFF != 0x80000003:
+                status = 0x80010001  # an exception but the attach breakpoint
+            elif event.code == 5:  # EXIT_PROCESS_DEBUG_EVENT
+                time.sleep(seconds)
+                released.append(pid)
+                _kernel32.ContinueDebugEvent(event.pid, event.tid, status)
+                return
+            _kernel32.ContinueDebugEvent(event.pid, event.tid, status)
+
+    for member in members:
+        attached = []
+        threading.Thread(
+            target=hold, args=(member["pid"], attached), daemon=True
+        ).start()
+        deadline = time.monotonic() + 10
+        while not attached and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert attached == [None]
+    return members, released
 
 
 @windows_only
@@ -342,6 +407,8 @@ def test_cancel_stops_the_whole_tree_and_settles_remote_work(
     code, run_dir = start("hang")
     assert code == 0
     grandchild = _grandchild(run_dir)
+    members, released = _slow_to_exit(run_dir, 2)
+    assert grandchild in members
     assert (
         farm_build.main(
             [
@@ -355,10 +422,47 @@ def test_cancel_stops_the_whole_tree_and_settles_remote_work(
         )
         == 0
     )
-    assert _died(grandchild)
+    # Every process of the run had finished exiting before cancel removed the
+    # snapshot it ran in.
+    assert sorted(released) == sorted(member["pid"] for member in members)
+    assert all(farm_build.await_exit(member, 0) for member in members)
+    supervisor = json.loads((run_dir / "supervisor.json").read_text(encoding="utf-8"))
+    terminated = json.loads((run_dir / "terminated.json").read_text(encoding="utf-8"))
+    assert sorted(map(json.dumps, terminated)) == sorted(
+        map(json.dumps, [supervisor, *members])
+    )
     assert settled == [("fake-build", f"test (farm_build.py cancel {run_dir.name})")]
     assert _watch(root, run_dir) == 22
     status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["cancel"]["supervisor"] == "running"
+
+
+@windows_only
+def test_a_cancel_out_waited_by_its_tree_is_retried_until_the_tree_is_out(
+    launch, monkeypatch
+):
+    root, start = launch
+
+    async def settled(build_id, leaves, reason, binding_wait_s):
+        return [], []
+
+    monkeypatch.setattr(farm_build, "reconcile_remote", settled)
+    code, run_dir = start("hang")
+    assert code == 0
+    _grandchild(run_dir)
+    members, released = _slow_to_exit(run_dir, 4)
+    cancel = ["cancel", run_dir.name, "--why", "test", "--runs-dir", str(root)]
+    monkeypatch.setattr(farm_build, "_STOP_WAIT_S", 1)
+    assert farm_build.main(cancel) == 1
+    assert not (run_dir / "status.json").exists()
+    # The stopped supervisor no longer reads as running; the retry still waits
+    # for the tree the first attempt terminated.
+    monkeypatch.setattr(farm_build, "_STOP_WAIT_S", 60)
+    assert farm_build.main(cancel) == 0
+    assert sorted(released) == sorted(member["pid"] for member in members)
+    status = json.loads((run_dir / "status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "cancelled"
+    assert status["snapshot_removed"] is True
     assert status["cancel"]["supervisor"] == "running"
 
 
@@ -370,9 +474,15 @@ def test_a_dead_supervisor_takes_its_tree_and_is_never_called_cancelled(
     code, run_dir = start("hang")
     assert code == 0
     grandchild = _grandchild(run_dir)
+    members, released = _slow_to_exit(run_dir, 2)
+    assert grandchild in members
     supervisor = json.loads((run_dir / "supervisor.json").read_text(encoding="utf-8"))
     assert farm_build._stop_process(supervisor)
-    assert _died(grandchild)
+    # Its death closed the job, and Windows terminated the tree. A run is
+    # cancelled after its tree has finished exiting: until then the snapshot is
+    # in use, and the job that could have listed the tree is already gone.
+    assert all(farm_build.await_exit(member, 30) for member in members)
+    assert sorted(released) == sorted(member["pid"] for member in members)
     assert _watch(root, run_dir) == 21
 
     async def unresolved(build_id, leaves, reason, binding_wait_s):

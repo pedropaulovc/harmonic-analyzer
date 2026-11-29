@@ -1278,7 +1278,11 @@ leaves may still run.
 - **`list`** prints one JSON line per run, newest first.
 - **`cancel --why`** terminates the run's job (every process at once, so the
   supervisor cannot record a `failed` outcome for its killed child) and the
-  supervisor. If the build registered, it then closes producer ownership
+  supervisor. It records the processes it terminated in `terminated.json`, then
+  waits up to 60 s for each to finish exiting: a terminated process holds the
+  snapshot until then. If one has not, `cancel` exits 1 and changes nothing
+  else; retry the same command, and it waits for them again. If the build
+  registered, it then closes producer ownership
   (`close_build … cancelled`: no new admissions; accepted reservations stay) and
   reconciles every `requested`/`bound` leaf through the coordinator: a recorded
   exact run is used directly, otherwise `leaf_status` is polled for at most
@@ -1308,6 +1312,7 @@ each file written atomically by the code that knows its contents:
 | `build.json` | the producer, before FIFO registration | `build_id`, `farm_run` |
 | `leaves/<hash>.json` | `_farm._dispatch` | `task`, `workflow_id`, `build_id`, `farm_run`, `refresh_reason`, `state` (`requested` before submission — a failed write fails the leaf — then `bound` with `run_id`, then the result with `worker_id`, `attempt`, `exit_code`, `failure_category`, `failure_message`, `log_blob`) |
 | `task-errors.json` | doit's reporter | each failed task and its last error line |
+| `terminated.json` | `cancel` | `pid` and `created` of each process it terminated |
 | `status.json` | supervisor or `cancel` | `state`, `exit_code`, `finished_at`, `elapsed_s`, `outputs`, `outputs_preserved`, `snapshot_removed`, `cleanup_errors`, `cancel` |
 | `out/` | supervisor or `cancel` | the snapshot's `cad/out` |
 
