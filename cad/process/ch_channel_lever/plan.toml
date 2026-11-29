@@ -788,11 +788,11 @@ instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surf
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the lever nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the lever nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the bore and the holes (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each lever is an even black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until each lever is an even blue-black (the maker's steps 5 to 7)."
 feed = "hand"
 
 [[setups.operations]]
