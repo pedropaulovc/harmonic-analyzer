@@ -10,9 +10,11 @@ store is a scratch directory.
 import asyncio
 import base64
 import os
+import shutil
 import socket
 import subprocess
 import sys
+from pathlib import Path
 
 import harmonic_cloud_guard as guard
 import pytest
@@ -25,6 +27,7 @@ from harmonic_cloud_guard import (
 )
 
 UNROUTED = ("192.0.2.1", 443)
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _expect_refused(refusals, route, call):
@@ -107,6 +110,33 @@ def test_the_real_az_through_a_shell_is_refused(cloud_access_refusals, stand_in_
     )
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        'cmd /c "az storage blob list"',
+        "sh -c 'az account get-access-token'",
+        'cmd /c "python -m azure.cli account show"',
+    ],
+)
+def test_a_quoted_shell_command_counts(stand_in_az, command):
+    assert guard.runs_the_cloud(command)
+
+
+def test_an_extensionless_path_to_the_real_az_counts(stand_in_az):
+    assert guard.runs_the_cloud([str(stand_in_az.with_suffix("")), "account", "show"])
+
+
+def test_a_fake_az_first_on_a_childs_path_runs(stand_in_az, tmp_path):
+    """The child's own PATH decides what a shell's ``az`` is."""
+    fake = tmp_path / "fake"
+    fake.mkdir()
+    (fake / stand_in_az.name).write_bytes(stand_in_az.read_bytes())
+    name = "Path" if sys.platform == "win32" else "PATH"
+    env = {name: str(fake)}
+    assert not guard.runs_the_cloud(["sh", "-c", "az account show"], env=env)
+    assert guard.runs_the_cloud(["sh", "-c", "az account show"])
+
+
 def test_the_azure_cli_credential_is_refused(cloud_access_refusals, stand_in_az):
     from azure.identity import AzureCliCredential
 
@@ -184,6 +214,39 @@ def test_local_addresses(address, local):
     assert is_local_address(address) is local
 
 
+@pytest.mark.parametrize(
+    "target,host",
+    [
+        ("10.0.0.4:7233", "10.0.0.4"),
+        ("temporal.example:7233", "temporal.example"),
+        ("[::1]:7233", "::1"),
+        ("::1", "::1"),
+        ("localhost", "localhost"),
+    ],
+)
+def test_temporal_targets(target, host):
+    assert guard._target_host(target) == host
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the proactor is Windows-only")
+def test_a_proactor_datagram_is_refused(cloud_access_refusals):
+    async def send():
+        transport, _ = await asyncio.get_running_loop().create_datagram_endpoint(
+            asyncio.DatagramProtocol, local_addr=("0.0.0.0", 0)
+        )
+        try:
+            transport.sendto(b"x", UNROUTED)
+            await asyncio.sleep(0.2)
+        finally:
+            transport.close()
+
+    try:
+        asyncio.run(send())
+    except BaseException:
+        pass
+    assert "via asyncio.IocpProactor.sendto" in "".join(cloud_access_refusals())
+
+
 def test_a_credential_store_is_refused(cloud_access_refusals, tmp_path, monkeypatch):
     store = tmp_path / ".azure"
     store.mkdir()
@@ -229,6 +292,7 @@ def test_a_farm_connection_is_refused(cloud_access_refusals):
 
 def test_the_remote_cache_in_rw_mode_is_refused(cloud_access_refusals, monkeypatch):
     """#3822's shape: rw without a fake backend, on a machine that may be logged in."""
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "cad" / "scripts"))
     import _artifact_cache as cache
 
     monkeypatch.setenv("HARMONIC_REMOTE_CACHE_MODE", "rw")
@@ -256,3 +320,53 @@ def test_a_python_child_reaching_the_cloud_is_refused(cloud_access_refusals):
     assert result.returncode == REFUSED_EXIT, result.stderr
     assert MARKER in os.environ
     assert "child process of" in "".join(cloud_access_refusals())
+
+
+@pytest.mark.parametrize(
+    "mode", ["test", "collection", "xdist", "xdist-maxfail", "consumed", "xdist-consumed"]
+)
+def test_nested_pytest_forwards_only_unconsumed_refusals(
+    tmp_path, cloud_access_refusals, mode
+):
+    # A private pytest project uses the real hooks without collecting this suite.
+    shutil.copy2(REPO_ROOT / "conftest.py", tmp_path / "conftest.py")
+    guard_dir = tmp_path / "tests" / "_child_guard"
+    guard_dir.mkdir(parents=True)
+    for name in (
+        "sitecustomize.py", "harmonic_solidworks_guard.py", "harmonic_cloud_guard.py"
+    ):
+        shutil.copy2(REPO_ROOT / "tests" / "_child_guard" / name, guard_dir / name)
+    probe = (
+        "try:\n"
+        "    socket.create_connection(('192.0.2.1', 443), timeout=0.5)\n"
+        "except BaseException:\n"
+        "    pass\n"
+    )
+    if mode == "collection":
+        source = "import socket\n" + probe
+    else:
+        source = "import socket\n\ndef test_probe(cloud_access_refusals):\n"
+        source += "".join("    " + line + "\n" for line in probe.splitlines())
+        if mode in {"consumed", "xdist-consumed"}:
+            source += "    assert cloud_access_refusals()\n"
+    (tmp_path / "test_probe.py").write_text(source, encoding="utf-8")
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    if mode.startswith("xdist"):
+        command.extend(["-n", "2", "--dist", "loadfile"])
+        if mode == "xdist-maxfail":
+            command.append("--maxfail=1")
+    else:
+        command.extend(["-p", "no:xdist"])
+    result = subprocess.run(
+        command, cwd=tmp_path, capture_output=True, text=True, check=False, timeout=300
+    )
+    assert "INTERNALERROR" not in result.stdout + result.stderr
+    # Ignoring the nested status must not hide a refusal from the caller.
+    recorded = "".join(cloud_access_refusals())
+    if mode in {"consumed", "xdist-consumed"}:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert recorded == ""
+    else:
+        assert "via socket.connect" in recorded, result.stdout + result.stderr
+        assert "test_probe.py" in recorded or mode == "collection"
+        assert result.returncode != 0

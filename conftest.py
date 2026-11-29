@@ -55,6 +55,8 @@ for _name in (
     "AZURE_STORAGE_CONNECTION_STRING",
     "AZURE_STORAGE_KEY",
     "AZURE_STORAGE_SAS_TOKEN",
+    # A host's narrowing of DefaultAzureCredential's chain.
+    "AZURE_TOKEN_CREDENTIALS",
 ):
     os.environ.pop(_name, None)
 # Export no telemetry (an empty endpoint disables its signal), and capture the
@@ -225,26 +227,38 @@ def _install_cloud_guard(config):
     """Refuse the remote cache, Azure and the farm here and in every Python child.
 
     On every platform and whatever ``NOSW_GUARD`` says: see
-    ``tests/_child_guard/harmonic_cloud_guard.py``. A worker gets its own log
-    (siblings must not fail each other's tests); a nested session shares its
-    parent's, so the outer test fails too.
+    ``tests/_child_guard/harmonic_cloud_guard.py``. Each session records in a
+    log of its own, so sibling workers never fail each other's tests and a
+    refusal a guard test consumes stays consumed. What a session did not
+    consume goes up: an xdist worker's through ``workeroutput`` to its
+    controller, a nested session's into the log of the session that started
+    it, so the outer test fails too.
     """
     global _cloud_log, _cloud_log_read, _cloud_parent_log
-    inherited = os.environ.get(_cloud.MARKER)
-    if hasattr(config, "workerinput") or not inherited:
-        _cloud_parent_log = inherited if hasattr(config, "workerinput") else None
-        handle, path = tempfile.mkstemp(
-            prefix="cloud-refusals-", suffix=".log", dir=_SCRATCH.name
-        )
-        os.close(handle)
-        os.environ[_cloud.MARKER] = path
-    _cloud_log = os.environ[_cloud.MARKER]
-    _cloud_log_read = os.path.getsize(_cloud_log)
+    if not hasattr(config, "workerinput"):
+        _cloud_parent_log = os.environ.get(_cloud.MARKER)
+    handle, _cloud_log = tempfile.mkstemp(
+        prefix="cloud-refusals-", suffix=".log", dir=_SCRATCH.name
+    )
+    os.close(handle)
+    _cloud_log_read = 0
+    os.environ[_cloud.MARKER] = _cloud_log
     _put_child_guards_on_pythonpath()
     # Inherited hooks must raise/record in this pytest host, not end the worker.
     _cloud._pytest_refuse = _refuse_cloud
     _cloud.snapshot_identity()
     _cloud.install(_refuse_cloud)
+
+
+def _publish_cloud_refusals(refusals, config):
+    """Hand refusals this session did not consume to the session above it."""
+    if not refusals:
+        return
+    if hasattr(config, "workerinput"):
+        _cloud_published.extend(refusals)
+    elif _cloud_parent_log is not None:
+        with open(_cloud_parent_log, "a", encoding="utf-8") as log:
+            log.write("".join(refusals))
 
 
 def _take_cloud_refusals():
@@ -260,6 +274,12 @@ def _take_cloud_refusals():
     except OSError:
         return []
     return [text] if text else []
+
+
+# A worker's unconsumed refusals, for its controller; a controller's workers'
+# refusals that no test failed on.
+_cloud_published: list[str] = []
+_cloud_unattributed: list[str] = []
 
 
 def _child_refusals():
@@ -462,24 +482,26 @@ def _publish_nested_refusals(refusals, config):
 def pytest_testnodedown(node, error):
     # A crashed worker has no workeroutput. Publish completed workers' evidence
     # immediately: maxfail can finish the session before the final node exits.
-    _publish_nested_refusals(
-        getattr(node, "workeroutput", {}).get("solidworks_refusals", []), node.config
-    )
+    output = getattr(node, "workeroutput", {})
+    _publish_nested_refusals(output.get("solidworks_refusals", []), node.config)
+    _publish_cloud_refusals(output.get("cloud_refusals", []), node.config)
+    _cloud_unattributed.extend(output.get("cloud_unattributed", []))
 
 
 def pytest_sessionfinish(session, exitstatus):
     # Collection can abort before any autouse fixture gets to enforce the guard.
     _publish_nested_refusals(_take_refusals(), session.config)
     leftover = _take_cloud_refusals()
-    if not leftover:
+    _publish_cloud_refusals(leftover, session.config)
+    workeroutput = getattr(session.config, "workeroutput", None)
+    if workeroutput is not None:
+        workeroutput["cloud_refusals"] = list(_cloud_published)
+        workeroutput["cloud_unattributed"] = leftover
         return
-    if _cloud_parent_log is not None:
-        # An xdist worker: its controller fails the session.
-        with open(_cloud_parent_log, "a", encoding="utf-8") as log:
-            log.write("".join(leftover))
-        return
-    sys.stderr.write("Cloud access refused outside any test:\n" + "".join(leftover))
-    session.exitstatus = pytest.ExitCode.TESTS_FAILED
+    unattributed = [*_cloud_unattributed, *leftover]
+    if unattributed:
+        sys.stderr.write("Cloud access refused outside any test:\n" + "".join(unattributed))
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 @pytest.fixture
@@ -498,6 +520,7 @@ def _no_cloud_access(request):
     """
     earlier = _take_cloud_refusals()
     if earlier:
+        _publish_cloud_refusals(earlier, request.config)
         pytest.fail(
             "Cloud access refused before this test:\n" + "\n".join(earlier),
             pytrace=False,
@@ -505,6 +528,7 @@ def _no_cloud_access(request):
     yield
     refused = _take_cloud_refusals()
     if refused:
+        _publish_cloud_refusals(refused, request.config)
         pytest.fail("Cloud access refused:\n" + "\n".join(refused), pytrace=False)
 
 

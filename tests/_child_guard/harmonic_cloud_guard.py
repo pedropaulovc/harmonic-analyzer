@@ -36,6 +36,7 @@ the exception or the child's exit code hid it. Real builds never set it.
 
 import base64
 import binascii
+import collections.abc
 import ipaddress
 import json
 import ntpath
@@ -56,6 +57,9 @@ BLOCKED = "Cloud access blocked"
 # rather than ending the process (an xdist worker loads sitecustomize first).
 _pytest_refuse = None
 _installed = False
+# This process's refusal log, pinned when the guard is installed: a test may
+# change or drop MARKER in os.environ.
+_log = None
 
 CLI_NAMES = frozenset({"az", "azd", "azcopy"})
 _CLI_SUFFIXES = ("", ".cmd", ".exe", ".bat", ".ps1")
@@ -81,26 +85,33 @@ def _real(path):
     return os.path.normcase(os.path.realpath(path))
 
 
+def _forms(path):
+    """``path`` as written and with links, junctions and 8.3 names resolved."""
+    return {os.path.normcase(os.path.abspath(path)), _real(path)}
+
+
 def snapshot_identity():
     """Resolve the real CLIs and stores, unless an outer session already did."""
-    if os.environ.get(IDENTITY):
-        return
-    clis = set()
-    for name in CLI_NAMES:
-        for suffix in _CLI_SUFFIXES:
-            found = shutil.which(name + suffix)
-            if found:
-                clis.add(_real(found))
-    home = os.path.expanduser("~")
-    stores = {
-        os.environ.get("AZURE_CONFIG_DIR") or os.path.join(home, ".azure"),
-        os.path.join(home, ".azd"),
-    }
-    if os.environ.get("LOCALAPPDATA"):
-        stores.add(os.path.join(os.environ["LOCALAPPDATA"], ".IdentityService"))
-    os.environ[IDENTITY] = json.dumps(
-        {"clis": sorted(clis), "stores": sorted(_real(store) for store in stores)}
-    )
+    if not os.environ.get(IDENTITY):
+        clis = set()
+        for name in CLI_NAMES:
+            for suffix in _CLI_SUFFIXES:
+                found = shutil.which(name + suffix)
+                if found:
+                    clis.add(_real(found))
+        home = os.path.expanduser("~")
+        stores = [os.path.join(home, ".azure"), os.path.join(home, ".azd")]
+        if os.environ.get("AZURE_CONFIG_DIR"):
+            stores.append(os.environ["AZURE_CONFIG_DIR"])
+        if os.environ.get("LOCALAPPDATA"):
+            stores.append(os.path.join(os.environ["LOCALAPPDATA"], ".IdentityService"))
+        os.environ[IDENTITY] = json.dumps(
+            {
+                "clis": sorted(clis),
+                "stores": sorted({form for store in stores for form in _forms(store)}),
+            }
+        )
+    _load_identity()
 
 
 def _load_identity():
@@ -110,16 +121,32 @@ def _load_identity():
     CREDENTIAL_STORES = tuple(identity.get("stores", ()))
 
 
-def _words(args, executable=None):
-    parts = args if isinstance(args, (list, tuple)) else [args]
-    for part in [executable, *parts]:
-        if part is None:
+def _tokens(text, depth=0):
+    """Shell words of ``text``; a quoted word is also split, as a shell would."""
+    for match in _TOKEN.finditer(text):
+        quoted = match.group(1) if match.group(1) is not None else match.group(2)
+        if quoted is None:
+            yield match.group(3)
             continue
-        text = os.fsdecode(part) if isinstance(part, (str, bytes, os.PathLike)) else str(part)
+        yield quoted
+        if depth < 3:
+            yield from _tokens(quoted, depth + 1)
+
+
+def _argv(args, executable=None):
+    """Every word of a command line; a list argv's program comes first."""
+    parts = args if isinstance(args, (list, tuple)) else [args]
+    texts = [
+        os.fsdecode(part) if isinstance(part, (str, bytes, os.PathLike)) else str(part)
+        for part in [executable, *parts]
+        if part is not None
+    ]
+    words = []
+    for text in texts:
         # An argv element is one word, however many spaces its path holds.
-        yield text.strip()
-        for match in _TOKEN.finditer(text):
-            yield next(group for group in match.groups() if group is not None)
+        words.append(text.strip())
+        words.extend(_tokens(text))
+    return words
 
 
 def _is_real_cli(word, path):
@@ -131,7 +158,8 @@ def _is_real_cli(word, path):
     if stem not in CLI_NAMES:
         return False
     if "/" in word or "\\" in word:
-        found = word
+        # A qualified path still takes PATHEXT: ``...\wbin\az`` runs az.cmd.
+        found = shutil.which(word) or word
     else:
         found = shutil.which(word, path=path)
     return bool(found) and _real(found) in REAL_CLIS
@@ -139,7 +167,6 @@ def _is_real_cli(word, path):
 
 def _encoded_commands(words):
     """The text of a PowerShell ``-EncodedCommand`` (any accepted prefix)."""
-    words = list(words)
     for flag, value in zip(words, words[1:]):
         if flag.lower().startswith("-e") and "-encodedcommand".startswith(flag.lower()):
             try:
@@ -148,18 +175,39 @@ def _encoded_commands(words):
                 continue
 
 
+def _env_path(env):
+    if env is None:
+        return None
+    if sys.platform == "win32":
+        return next((value for key, value in env.items() if key.upper() == "PATH"), None)
+    return env.get("PATH")
+
+
 def runs_the_cloud(args, executable=None, env=None):
-    """Does this command line run a real Azure CLI or an Az PowerShell cmdlet?"""
-    path = env.get("PATH") if env is not None else None
-    words = list(_words(args, executable))
-    texts = [*words, *_encoded_commands(words)]
-    for text in texts:
+    """Does this command line run a real Azure CLI or an Az PowerShell cmdlet?
+
+    A bare name resolves as the child would find it: through ``env``'s PATH
+    (a shell's words; a POSIX argv program), except that Windows looks up an
+    argv program on this process's PATH whatever ``env`` says.
+    """
+    child_path = _env_path(env)
+    words = _argv(args, executable)
+    has_program = isinstance(args, (list, tuple)) and bool(words)
+    encoded = list(_encoded_commands(words))
+    for text in [*words, *encoded]:
         if _AZ_CMDLET_STRICT.search(text) or _AZ_CMDLET_LOWER.search(text.lower()):
             return True
-    for word in words:
-        if word.lower() == "azure.cli" or _is_real_cli(word, None):
+    for text in encoded:
+        if runs_the_cloud(text, env=env):
             return True
-        if path is not None and _is_real_cli(word, path):
+    for index, word in enumerate(words):
+        if word.lower() == "azure.cli":
+            return True
+        if index == 0 and has_program and sys.platform == "win32":
+            path = None
+        else:
+            path = child_path
+        if _is_real_cli(word, path):
             return True
     return False
 
@@ -171,6 +219,15 @@ def opens_a_credential_store(path):
         target = os.path.normcase(os.path.abspath(os.fsdecode(path)))
     except (TypeError, ValueError):
         return False
+    if _in_a_store(target):
+        return True
+    # The stores are listed as written and resolved; an 8.3 short name
+    # (``RUNNER~1``) is a third spelling. Resolving every open would cost a
+    # handle each, so only those.
+    return "~" in target and _in_a_store(_real(target))
+
+
+def _in_a_store(target):
     return any(
         target == store or target.startswith(store + os.sep) for store in CREDENTIAL_STORES
     )
@@ -201,10 +258,14 @@ def is_local_address(address):
 
 
 def _target_host(target):
-    host, separator, port = str(target).rpartition(":")
-    if not separator or not port.isdigit():
-        host = str(target)
-    return host
+    """The host of ``host:port``, ``[v6]:port``, or a bare host or v6 literal."""
+    target = str(target)
+    if target.startswith("["):
+        return target[1 : target.find("]")] if "]" in target else target
+    host, separator, port = target.rpartition(":")
+    if separator and port.isdigit() and ":" not in host:
+        return host
+    return target
 
 
 def make_audit_hook(refuse):
@@ -219,15 +280,17 @@ def make_audit_hook(refuse):
             if runs_the_cloud(args[0]):
                 refuse(event, args[0])
         elif event in ("os.spawn", "os.exec", "subprocess.Popen"):
-            env = None
             if event == "os.spawn":
-                executable, argv = args[1], args[2]
+                executable, argv, env = args[1], args[2], args[3]
+            elif event == "os.exec":
+                executable, argv, env = args[0], args[1], args[2]
             else:
-                executable, argv = args[0], args[1]
-                env = args[3] if event == "subprocess.Popen" else args[2]
+                executable, argv, env = args[0], args[1], args[3]
             if not isinstance(argv, (str, bytes, os.PathLike)):
                 argv = list(argv)
-            if runs_the_cloud(argv, executable, env if isinstance(env, dict) else None):
+            if not isinstance(env, collections.abc.Mapping):
+                env = None
+            if runs_the_cloud(argv, executable, env):
                 refuse(event, argv)
         elif event == "_winapi.CreateProcess":
             if runs_the_cloud(args[1], args[0]):
@@ -253,7 +316,8 @@ def guard_temporal(module, refuse):
 
 
 def guard_proactor(module, refuse):
-    """``asyncio``'s Windows proactor connects through ``ConnectEx``, unaudited."""
+    """``asyncio``'s Windows proactor connects and sends through ``ConnectEx``
+    and ``WSASendTo``, which raise no audit event."""
     proactor = getattr(module, "IocpProactor", None)
     original = getattr(proactor, "connect", None)
     if original is None or getattr(original, "_harmonic_cloud_guard", False):
@@ -264,8 +328,16 @@ def guard_proactor(module, refuse):
             refuse("asyncio.IocpProactor.connect", address)
         return original(self, conn, address)
 
+    original_sendto = proactor.sendto
+
+    def sendto(self, conn, buf, flags=0, addr=None):
+        if addr is not None and not is_local_address(addr):
+            refuse("asyncio.IocpProactor.sendto", addr)
+        return original_sendto(self, conn, buf, flags, addr)
+
     connect._harmonic_cloud_guard = True
     proactor.connect = connect
+    proactor.sendto = sendto
 
 
 _MODULE_GUARDS = {
@@ -276,11 +348,14 @@ _MODULE_GUARDS = {
 
 def install(refuse):
     """Install every refusal in this process, once; later loads are guarded too."""
-    global _installed
+    global _installed, _log
+    # A worker's sitecustomize installed first, possibly before the identity
+    # was known; the session's own install refreshes what it refuses.
+    _log = os.environ.get(MARKER)
+    _load_identity()
     if _installed:
         return
     _installed = True
-    _load_identity()
     from importlib.machinery import ExtensionFileLoader, SourceFileLoader
 
     def guard_loaded(module):
@@ -314,7 +389,7 @@ def message(route, detail, where):
 
 def record(text):
     try:
-        with open(os.environ.get(MARKER, ""), "a", encoding="utf-8") as log:
+        with open(_log or "", "a", encoding="utf-8") as log:
             log.write(text)
     except OSError:
         pass
