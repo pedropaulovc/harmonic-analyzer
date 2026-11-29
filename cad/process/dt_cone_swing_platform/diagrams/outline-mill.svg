@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, 2.5 px/mm, as Setup 4's picture. The 1/4 in end mill (6.35 = 15.9 px) on dt-cone-swing-platform-08-outline's first posted pass (L28-L29): plunged in air beside E at X-240.672 Y6.794, Z5.604 (level 1 of 8, 0.746 below the blank's top), running to X-232.509 Y-20.900 (+X, -Y) along the chamfer, taking the blank's SE corner. Then the rough pass round the outline 0.254 outside the line, anticlockwise (G3, conventional), 8 levels to Z-0.508, and the finish pass on the line. -->
+  <!-- Plan from above, 2.5 px/mm, as Setup 4's picture. The 1/4 in end mill (6.35 = 15.9 px) on dt-cone-swing-platform-08-outline's first posted pass (L28-L29): plunged in air beside E at X-240.672 Y6.794, Z5.604 (level 1 of 8, 0.746 below the blank's top), running to X-232.509 Y-20.900 (+X, -Y) along the chamfer, taking the blank's SE corner. Then the rough pass round the outline 0.254 outside the line, anticlockwise (G3, conventional), 8 levels to Z-0.508, and the finish pass on the line. Setup 3's two screw jacks under the plate, as Setup 4's picture: at X-208.928, Y-25.75 and Y40.925 (heads drawn at jack_head_dia_mm 19.05, schematic: not on record), in the support fill under the part and dashed over it; the front one cut at the drawn plate's front edge. -->
   <rect class="paper" x="0" y="0" width="760" height="340"/>
   <text class="title" x="20" y="22">Op 350 (dt-cone-swing-platform-08-outline, T1): the 1/4 in end mill's first pass, round the chamfer corner, Z5.604 (2.5 px/mm)</text>
   <rect class="fixture-plate" x="35" y="50" width="650" height="205"/>
+  <clipPath id="plate-drawn"><rect x="35" y="50" width="650" height="205"/></clipPath>
+  <g clip-path="url(#plate-drawn)">
+    <circle class="fixture-support" cx="117.68" cy="254.38" r="23.81"/>
+    <circle class="fixture-support" cx="117.68" cy="87.69" r="23.81"/>
+  </g>
   <rect class="part-removed" x="50.01" y="71.81" width="611.6" height="158.75"/>
   <path class="part-kept" d="M632.5 230.56A24.77 24.77 0 0 0 657.25 206.6L657.84 188.35A19.68 19.68 0 0 0 641.16 168.25L92.59 83.97L91.32 91.01A9.84 9.84 0 0 1 79.89 98.95A9.84 9.84 0 0 1 71.95 87.52L73.13 80.98L69.47 80.42A12.7 12.7 0 0 0 54.85 92.56L52.51 164.56L71.96 230.56Z"/>
   <circle class="holes" cx="120.83" cy="141.44" r="6.38"/>
@@ -10,6 +15,10 @@
   <circle class="holes" cx="640" cy="190" r="7.56"/>
   <circle class="holes" cx="598.41" cy="191.19" r="3.81"/>
   <circle class="holes" cx="606.47" cy="118.06" r="6.38"/>
+  <g clip-path="url(#plate-drawn)">
+    <circle class="hidden" cx="117.68" cy="254.38" r="23.81"/>
+    <circle class="hidden" cx="117.68" cy="87.69" r="23.81"/>
+  </g>
   <circle class="cutter" cx="48.52" cy="207.62" r="7.94"/>
   <line class="arrow" x1="52.32" y1="167.01" x2="74.73" y2="246.25"/>
   <text class="label" x="30" y="300">1/4 in end mill, first pass at Z5.604 along the chamfer; then {{process.outline_levels:d}} levels of</text>
@@ -22,4 +31,9 @@
   <text class="label" x="380" y="64">(head sizes schematic)</text>
   <line class="leader" x1="500" y1="70" x2="602.47" y2="110.06"/>
   <circle class="leader-dot" cx="602.47" cy="110.06" r="2"/>
+  <text class="label" x="150" y="278">Setup 3's screw jacks (2) under the plate, untouched (dashed)</text>
+  <line class="leader" x1="146" y1="270" x2="128" y2="247"/>
+  <circle class="leader-dot" cx="128" cy="247" r="2"/>
+  <line class="leader" x1="150" y1="266" x2="130" y2="108"/>
+  <circle class="leader-dot" cx="130" cy="108" r="2"/>
 </svg>

@@ -809,7 +809,7 @@ tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 instruction = "E is cut only at the pivot-end corner's round. Run dt-cone-swing-platform-08-outline (M6 T1, 1/4 in end mill; set 2800, brush oil): one running file, three stages: a clearing pass along the chamfer takes the blank's corner there; the rough pass round the outline {{process.finish_stock_mm:in.3dot}} outside the line, {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}; the finish pass on the line, {{process.finish_levels:d}} levels of {{process.finish_level_mm:in.3dot}}. Each level plunged in air beside E; all conventional (G3), {{process.outline_through_mm:in.3dot}} into the plate."
-diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z5.604, taking the blank's corner; then round the outline anticlockwise." }
+diagram = { file = "diagrams/outline-mill.svg", alt = "Plan, 2.5 px/mm: the 1/4 in end mill on dt-cone-swing-platform-08-outline's first pass, along the chamfer at Z5.604, taking the blank's corner; then round the outline anticlockwise. Setup 3's two screw jacks under the plate at the marked end." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 rpm = 2800
 feed = "{{process.em_quarter_feed_per_min_mm:in.1f}} in/min"
