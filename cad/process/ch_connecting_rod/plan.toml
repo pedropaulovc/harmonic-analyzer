@@ -1132,7 +1132,7 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Break each rod out of its frame: bend the frame at each tab until it snaps, or cut the tab with a hacksaw. File each tab's stub flush with the edge. Deburr the edges, the bore's, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper; clear the slot's burrs inside the pin hole with the reamer by hand. Wash off the oil."

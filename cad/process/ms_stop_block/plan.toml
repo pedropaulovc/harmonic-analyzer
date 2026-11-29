@@ -767,7 +767,7 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the rebate: its ends where the end facing broke through, its edges along the mating face and the roof's underside (a scraper from the deburring set, lightly: the rebate's height is a sliding fit, NOTE 1; leave the roof-to-back inside corner as cut, R{{cad.rebate_corner_radius_max_in:.3dot}} max, and do not file or scrape a radius into it), the thumb hole's exit in the rebate and its mouth on the locating edge. Break every other edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the smooth file."

@@ -1119,10 +1119,18 @@ gauge_checks = [
 
 [[setups.operations]]
 speed_kind = "other"
+tool = "air-chamfer-steel"
+drilling = "none"
+sizing = "other"
+instruction = "Fit the steel inserts in the air chamfer tool in place of its aluminium ones; set its depth to 0.2 mm and try it on a scrap edge of the bar: the chamfer no wider than {{cad.chamfer_max_in:.3dot}}."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Every half, the one edge break: every edge, the bore's at the top and bottom faces and along the mating face included, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the bore's edges with the scraper and smooth file; no burr may stand proud of the mating face. Keep N and B readable. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
+instruction = "Every half, the one edge break: every edge, the bore's at the top and bottom faces and along the mating face included, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool, the bore's edges with the scraper and smooth file; no burr may stand proud of the mating face. Keep N and B readable. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
 feed = "hand"
 
 [[setups.operations]]

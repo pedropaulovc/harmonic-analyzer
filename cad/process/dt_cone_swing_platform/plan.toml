@@ -838,7 +838,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every milled outside edge top and bottom with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim with the deburring tool and smooth file. Break E's two long corners with the file, lightly: E stays straight. Never stone the underside's face."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the milled outside edges round the top face with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), its base on the top face; the milled edges round the underside (the as-supplied sliding face), the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim with the deburring tool and smooth file, the file stroked along the underside's edges only. Break E's two long corners with the file, lightly: E stays straight. Never stone the underside's face."
 feed = "hand"
 
 [[setups.operations]]
