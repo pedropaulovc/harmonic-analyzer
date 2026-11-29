@@ -61,13 +61,14 @@ if KEY_WALL_BEARING_MIN < 0.001 * arbor.INCH:
     raise AssertionError("the key's chamfers leave its sides no keyseat wall to bear on")
 BOTTOM_CHAMFER_SUFFIX = " X 45°"
 BOTTOM_CHAMFER_COUNT = "2X"
-# Rule 3: a clearance size names what it clears. The key shares the
-# keyed arbor's MHA-DT-03 parent, so its short form (rule 4).
+# Rule 3: a clearance size names what it clears, here in the sheet's note
+# (on the callout its extra lines stood in the chamfer's extension lines).
+# The key shares the keyed arbor's MHA-DT-03 parent, so its short form
+# (rule 4).
 _CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 _ARBOR_SHORT = arbor.PART_NUMBER.removeprefix(f"{_CONE_NUMBER}-")
 if _ARBOR_SHORT == arbor.PART_NUMBER:
     raise AssertionError("the keyed arbor no longer shares the key's parent number")
-BOTTOM_CHAMFER_CLEARS = f"CLEARS {_ARBOR_SHORT}\nKEYSEAT CORNERS"
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "KeyProfile": {"KeyWidth", "KeyHeight", "KeyChamfer"},
@@ -100,7 +101,9 @@ if (
 
 # One note line names the stock (rule 7); the arbor's keyseat and the blanks'
 # keyways print the key's fit. The stock's width and height stay as
-# supplied; the chamfers are the sheet's own dimension.
+# supplied; the chamfers are the sheet's own dimension, and the note names
+# the corners they clear.
 DRAWING_NOTES = (
-    "CUT FROM 1/16 SQUARE UNDERSIZED KEY STOCK; WIDTH AND HEIGHT AS SUPPLIED."
+    "CUT FROM 1/16 SQUARE UNDERSIZED KEY STOCK; WIDTH AND HEIGHT AS SUPPLIED;\n"
+    f"BOTTOM CHAMFERS CLEAR THE {_ARBOR_SHORT} KEYSEAT'S FLOOR CORNERS."
 )

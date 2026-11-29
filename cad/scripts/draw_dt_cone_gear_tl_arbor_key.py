@@ -41,7 +41,6 @@ from _supplier_dimensions import supplier_reference_dimension
 import _telemetry
 from dt_cone_gear_tl_arbor_key_spec import (
     BOTTOM_CHAMFER,
-    BOTTOM_CHAMFER_CLEARS,
     BOTTOM_CHAMFER_COUNT,
     BOTTOM_CHAMFER_SUFFIX,
     DRAWING_DIMENSIONS,
@@ -174,7 +173,7 @@ requirement(
 _S2 = 1.0 / 2.0**0.5
 requirement(
     "bottom_chamfers",
-    kind="chamfer",
+    kind="profile",  # the flat_bar traveler adapter's kind for edge faces
     faces=(
         PlanarFace((-_S2, -_S2, 0.0), (SIZE / 2.0 - BOTTOM_CHAMFER) * _S2),
         PlanarFace((-_S2, _S2, 0.0), (SIZE / 2.0 - BOTTOM_CHAMFER) * _S2),
@@ -262,7 +261,6 @@ def build(adapter: Any) -> dict[str, str]:
     set_dimension_callouts(
         adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_COUNT}, location="above"
     )
-    set_dimension_callouts(adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_CLEARS})
     # The part authors the chamfer's " X 45°"; the sheet must carry it.
     (chamfer,) = [a for a in section if dimension_name(adapter, a) == "KeyChamfer"]
     chamfer_display = _early_bound(
