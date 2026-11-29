@@ -681,13 +681,18 @@ def test_stock_precision_and_worst_case_walls_use_each_printed_band() -> None:
         ("BlockLength", "BlockHeight", "RoofThickness", "BackWall"),
         pytest.approx(_inch(0.01)),
     )
-    # R.003 MAX clears the tightest half-clearance (.005 in) of the stick in the
-    # .330 +.010/0 rebate without needing a relief notch in the back wall.
-    half_side_clearance_min = (
-        spec.WINDOW_WIDTH + spec.WINDOW_SIZE_TOLERANCE_MM[0]
-        - (stick.BODY_WIDTH + stick.BODY_FIT_TOLERANCE_MM)
-    ) / 2.0
-    assert spec.REBATE_CORNER_R_MAX < half_side_clearance_min
+    # No relief notch in the back wall: the thumbscrew seats the ruled face
+    # on the roof and the stick may lie against the back wall (zero side
+    # clearance there), so the stick's chamfered ruled-face edges clear the
+    # R.003 MAX corner by at least .001 in (owner audit 2026-11-29,
+    # inside-corner seats; the check lives in the assembly spec).
+    import ms_measuring_stick_assembly_spec as fit
+
+    assert fit.STICK_SEAT_CONTACT_GAP == 0.0
+    assert fit.STICK_SEAT_MARGIN == pytest.approx(
+        stick.RULED_EDGE_CHAMFER_LIMITS[0] - spec.REBATE_CORNER_R_MAX
+    )
+    assert fit.STICK_SEAT_MARGIN >= _inch(0.001) - 1e-9
     assert spec.PLATE_PRINTED_BANDS_MM == dict.fromkeys(("PlateLength", "PlateHeight"), pytest.approx(_inch(0.01)))
     assert spec.WINDOW_FLOOR_MIN == pytest.approx(
         spec.BLOCK_HEIGHT - spec.BLOCK_PRINTED_BANDS_MM["BlockHeight"]

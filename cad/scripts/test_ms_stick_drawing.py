@@ -680,14 +680,14 @@ def test_ruled_face_edges_clear_the_rebate_roof_corner() -> None:
     """Owner audit 2026-11-29 (inside-corner seats): the ruled face seats on
     the MHA-MS-02 rebate's roof with the stick against the back wall, so both
     of its long edges are chamfered past the roof corner's R.003 MAX."""
+    import ms_measuring_stick_assembly_spec as fit
     import ms_stop_spec as stop
 
     inch = 25.4
     assert spec.RULED_EDGE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.010 * inch))
     assert spec.RULED_EDGE_CHAMFER == spec.RULED_EDGE_CHAMFER_LIMITS[0]
-    assert stop.STICK_RULED_EDGE_CHAMFER_LIMITS is spec.RULED_EDGE_CHAMFER_LIMITS
     # Clear by at least the .001 in the shop reads a size to (.002 here).
-    assert (spec.RULED_EDGE_CHAMFER_LIMITS[0] + stop.STICK_SEAT_CONTACT_GAP
+    assert (spec.RULED_EDGE_CHAMFER_LIMITS[0] + fit.STICK_SEAT_CONTACT_GAP
             - stop.REBATE_CORNER_R_MAX) >= 0.001 * 25.4 - 1e-9
     assert spec.DRAWING_DIMENSIONS["RuledEdgeChamfer"] == {"RuledEdgeChamferSize"}
     assert "RuledEdgeChamferSize" in drawing.SECTION_KEEP

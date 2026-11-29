@@ -68,6 +68,19 @@ STICK_X_MIN = STICK_ORIGIN[0]
 STICK_X_MAX = STICK_X_MIN + stick.BODY_LENGTH
 # From the clamped bar's plain face to the tapped wall above it.
 STICK_TAPPED_WALL_GAP = -stop.WINDOW_Y_MIN - STICK_TOP_Y
+# The graduated face bears on the fixed wall (the stop's rebate roof) and the
+# stick may lie against the rebate's back wall, whose corner with the roof is
+# stop.REBATE_CORNER_R_MAX: the stick's chamfered ruled-face edges must reach
+# past that radius with the contact gap zero, by at least the .001 in the
+# shop reads a size to (owner audit 2026-11-29, inside-corner seats;
+# tolerance-policy.md "Checks in spec modules and tests").
+STICK_SEAT_CONTACT_GAP = 0.0
+SEAT_MARGIN_MIN = 0.0254  # .001 in
+STICK_SEAT_MARGIN = (
+    stick.RULED_EDGE_CHAMFER_LIMITS[0] + STICK_SEAT_CONTACT_GAP - stop.REBATE_CORNER_R_MAX
+)
+if STICK_SEAT_MARGIN < SEAT_MARGIN_MIN - 1e-9:
+    raise AssertionError("the stick's ruled-edge chamfer does not clear the rebate's roof corner")
 
 # --- Block and cover plate --------------------------------------------------
 BLOCK_ORIGIN = (0.0, 0.0, 0.0)

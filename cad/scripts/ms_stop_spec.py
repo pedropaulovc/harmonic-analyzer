@@ -32,7 +32,6 @@ from _mcmaster_90114a124 import (
     PITCH as PLATE_SCREW_PITCH,
     THREAD as PLATE_SCREW_THREAD,
 )
-from ms_stick_spec import RULED_EDGE_CHAMFER_LIMITS as STICK_RULED_EDGE_CHAMFER_LIMITS
 from sh_vn_thumb_screw_spec import SHANK_DIA as THUMB_MAJOR_DIA
 
 # Both sheets print the block row's unit; the matched pair shares one.
@@ -58,24 +57,15 @@ BACK_WALL_THICKNESS = BLOCK_DEPTH - WINDOW_Z_MAX
 # Owner ruling 2026-11-26 (#3739, Option A): delete the plunge-milled corner
 # relief and cut the rebate's roof-to-back corner directly with the square
 # 1/8 in carbide end mill (88815A18) to R.003 MAX (matching MHA-DT-35's
-# square-end-mill corner convention). Side clearance is not guaranteed at
-# that corner: the thumbscrew seats the stick's ruled face on the roof and
-# the stick may lie against the back wall. Owner audit 2026-11-29
-# (inside-corner seats): the stick chamfers both long edges of that face
-# .005 MIN x 45 deg, so the corner clears it with no relief slot: the
-# chamfer's least leg plus the contact gap (zero, face on roof, edge on wall)
-# covers the corner's greatest radius by at least the .001 in the shop reads
-# a size to (tolerance-policy.md "Checks in spec modules and tests").
+# square-end-mill corner convention). Side clearance does not keep the stick
+# off that corner: the thumbscrew seats its ruled face on the roof and it may
+# lie against the back wall. The stick's chamfered ruled-face edges clear the
+# corner instead (owner audit 2026-11-29, inside-corner seats): the fit is
+# checked where both parts meet, ms_measuring_stick_assembly_spec, so neither
+# stop part's closure takes the stick's contract.
 REBATE_CORNER_R_MAX = 0.0762  # .003 MAX
 REBATE_CORNER_R_BAND = (0.0, -REBATE_CORNER_R_MAX)  # (upper, lower) mm
 REBATE_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
-STICK_SEAT_CONTACT_GAP = 0.0
-SEAT_MARGIN_MIN = 0.0254  # .001 in
-if (
-    STICK_RULED_EDGE_CHAMFER_LIMITS[0] + STICK_SEAT_CONTACT_GAP - REBATE_CORNER_R_MAX
-    < SEAT_MARGIN_MIN - 1e-9
-):
-    raise AssertionError("the stick's ruled-edge chamfer does not clear the rebate's roof corner")
 ROOF_END_CHAMFER = 1.016  # .04
 ROOF_CHAMFER_ANGLE = 45.0
 CUT_OVERHANG = 1.0

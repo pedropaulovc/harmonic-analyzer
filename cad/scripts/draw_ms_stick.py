@@ -208,10 +208,12 @@ NUMERAL_KEEP = {
 DEPTH_KEEP = {"TickDepth": (0.330, 0.188)}
 # Text centre: the block ends left of G-G, its underside dimension line at the V.
 NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
-# G-G also shows the ruled face's two chamfered long edges (its left side):
-# the text below the numeral depth's block, left of the bar, clear of the
-# section's caption.
-SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.238, 0.100)}
+# G-G also shows the ruled face's two chamfered long edges (its left side).
+# The dimension lands on the upper chamfer: its text stands left of that
+# corner, between the numeral depth's block and detail F's NUMERAL HEIGHT
+# (run 20261129T170322150Z: placed below, its line crossed the numeral
+# depth's block).
+SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.252, 0.168)}
 
 # The sheet's notes (ms_stick_callouts), for the feature export: declared on
 # the drawing, so the part's recipe does not re-key on them.
