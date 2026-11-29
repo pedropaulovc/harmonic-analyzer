@@ -1,0 +1,9 @@
+# What fails past each numeric check dt_cylinder_gear_cam_root_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "CAM_ROOT_R_MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-CH-03 off the web"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): ch_connecting_rod_ring_seat_spec.CAM_ROOT_AIR_MIN = .005 + 0 - .004 = .001; the round lies inside the least root web (CAM_ROOT_WEB_MIN_MM) and the cam's length"
+    basis: worst_case

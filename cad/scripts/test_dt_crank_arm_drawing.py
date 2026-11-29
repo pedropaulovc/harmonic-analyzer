@@ -37,7 +37,11 @@ def test_arm_is_a_matched_receiver_for_the_separate_hub() -> None:
     # 21), .0005-.003 in diametral; the arm's note names the bond.
     assert geometry.SEAT_SLIP_CLEARANCE == pytest.approx((0.0127, 0.0762))
     assert "LOCTITE 638" in spec.SEAT_PRESS_NOTE and "INTERFERENCE" not in spec.SEAT_PRESS_NOTE
-    assert notes.HUB_SEAT_CALLOUT.startswith("BONDED ON CRANK HUB")
+    # Its inboard mouth carries the chamfer that clears the hub's shoulder
+    # root (owner audit 2026-11-29), then the bond, by number.
+    assert notes.HUB_SEAT_CALLOUT.splitlines()[0] == ".010 X 45\u00b0 FAR SIDE"
+    assert "BONDED" in notes.HUB_SEAT_CALLOUT and "MHA-DT-31" in notes.HUB_SEAT_CALLOUT
+    assert len(notes.HUB_SEAT_CALLOUT.splitlines()) == 3
     assert "5/32 DRILL" in notes.SEAM_CALLOUT and "REAM" not in notes.SEAM_CALLOUT
     assert not hasattr(spec, "SHAFT_BORE_DIA")
     assert not hasattr(spec, "PIN_HOLE_SPEC")

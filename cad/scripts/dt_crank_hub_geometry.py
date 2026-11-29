@@ -340,7 +340,10 @@ for _wall, _label in (
 # barrel's broken corner, and the seat is turned to the bore it meets, so at
 # worst the largest bore (.XX) less the tightest slip stands inside the
 # smallest barrel.  The land must stay one title-block edge break wide: a
-# flat a fitter can see, not a knife edge left between two chamfers.
+# flat a fitter can see, not a knife edge left between two chamfers.  The
+# shoulder's root corner (R.004 MAX) and the arm's printed mouth chamfer
+# that clears it are booked in dt_crank_arm_hub_seat_spec, which re-checks
+# this land with that chamfer in place of the edge break.
 SHOULDER_LAND_WORST_MIN = EDGE_BREAK_MAX_MM
 HUB_SEAT_DIA_MAX_MATCHED = HUB_SEAT_DIA_MAX_GENERAL - SEAT_SLIP_CLEARANCE[0]
 
@@ -358,7 +361,7 @@ def shoulder_land(barrel_dia_min: float, seat_dia_max: float) -> float:
 
 HUB_SHOULDER_LAND_WORST_MM = shoulder_land(
     HUB_BARREL_DIA_MIN, HUB_SEAT_DIA_MAX_MATCHED
-)  # 0.255
+)  # 0.768
 if not HUB_BORE_DIA < RELIEF_DIA < HUB_BARREL_DIA:
     raise AssertionError("MHA-DT-31 relief is not a step between the bore and barrel")
 if SERVICE_PIN_STATION >= RELIEF_STATION:

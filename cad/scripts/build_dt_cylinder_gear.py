@@ -41,6 +41,8 @@ Features, in order:
    follows the same simple-harmonic orbit the template was cut to produce.
    (This is the former standalone ``build_eccentric_cam.py`` / ``eccentric-cam``
    part, MHA-029, now folded into the gear -- the cam was always integral.)
+   Its root into the web face is modelled at R.004 MAX, which the MHA-CH-03
+   ring's strap-bore chamfers clear (dt_cylinder_gear_cam_root_spec).
 4. Alignment notch: .12 in deep saw KERF cut between two teeth (the p.23
    "notch" photo shows a thin kerf -- the real gears keep all 120 teeth, NOT
    a missing tooth). +Y (90 deg = 30*gamma) is a tooth crest at 120 T, so the
@@ -110,6 +112,7 @@ from _simplified_part import save_simplified_part
 from _fit_deviations import deviations
 from _gear import build_stock_form_gear, volume_check
 from _part_pmi import author_part_pmi
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX, CAM_ROOT_VOLUME_MM3
 from dt_cylinder_gear_notes import GEAR_DATA
 from dt_cylinder_gear_phase_band import (
     CAM_CENTER_XY,
@@ -369,6 +372,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "NotchDepth", f"{NOTCH_DEPTH}mm")
     set_global(adapter, "NotchWidth", f"{NOTCH_WIDTH}mm")
     set_global(adapter, "NotchClearance", f"{NOTCH_CLEARANCE}mm")
+    set_global(adapter, "CamRootR", f"{CAM_ROOT_R_MAX}mm")
 
     # Drive equations for the auxiliary sketches are collected here and applied in
     # one deferred batch at the end (every target must resolve against the
@@ -472,6 +476,31 @@ def build(adapter) -> dict[str, str]:
             "-- extrude direction flipped"
         )
     _telemetry.success(f"cam placement: COM y {com[1]:.3f} z {com[2]:.3f}")
+
+    # The cam's root into the web face (z = FACE_WIDTH): the cam circle's
+    # whole edge there (the cam lies wholly inside the root web, so the edge
+    # is one closed circle), picked at the cam's -Y side, under the bore.
+    # The radius is not marked for the drawing: the side view's import put its
+    # radial on the upper silhouette arc whichever corner was picked (farm run
+    # 20261129T171200512Z), where no text lane reaches it, and a native detail
+    # of that corner imported nothing (20261129T184548856Z).  The sheet prints
+    # it as the note R.004 MAX at the lower corner (dt_cylinder_gear_notes).
+    check(
+        "fillet cam root",
+        adapter.add_fillet(
+            CAM_ROOT_R_MAX,
+            [[cam_x, cam_y - CAM_DIAMETER / 2.0, FACE_WIDTH]],
+            propagate=False,
+        ),
+    )
+    name_last_feature(adapter, "CamRootFillet")
+    root_dimension = name_dimensions(adapter, "CamRootFillet", ["CamRootR"])
+    drive_jobs += [(root_dimension[0], '"CamRootR"')]
+    # A fraction of a mm^3, under the toothed body's mass-property noise:
+    # this checks that the round ate nothing, not that it moved the number.
+    volume = volume_check(
+        adapter, "cam root fillet", volume + CAM_ROOT_VOLUME_MM3, 0.005 * v_cam
+    )
     before_state = _body_state(adapter)
 
     # ------------------------------------------------------------------

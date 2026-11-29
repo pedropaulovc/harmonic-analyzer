@@ -64,6 +64,7 @@ from _drawing_gdt import add_datum_feature, add_feature_control_frame
 from _drawing_leaders import set_near_side_diameter
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
+from _gear_drawing_entities import visible_circle_edge
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
@@ -77,6 +78,12 @@ from _printed_tolerance import inside_corner_radius_mm
 from _session import run_build
 from _surface_finish import MACHINED_UM, surface_finish_by_key
 import _telemetry
+from ch_connecting_rod_ring_seat_spec import (
+    RING_BORE_CHAMFER,
+    RING_BORE_CHAMFER_LIMITS,
+    RING_BORE_CHAMFER_PLACES,
+)
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX
 from ch_connecting_rod_notes import (
     CAM_SLOT_NOTE_NUMBER,
     DRAWING_DIMENSIONS,
@@ -188,7 +195,11 @@ FRONT_KEEP = {
     # meeting the rims (inside the ring the texts sat on the ring's ink). The
     # outer's text stands clear right of the centre distance's line (r1).
     "RingOuterDia": (0.145, 0.100),
-    "StrapBoreDia": (0.130, 0.040),
+    # Right of the overall (7.23)'s dimension line (x OVERALL_TEXT_XY): the
+    # chamfer's longer first row put the block's left end on its lower arrow
+    # and the left view's ring-bottom extension line at x 0.130 (machinist
+    # review, farm run 20261129T171200512Z).
+    "StrapBoreDia": (0.137, 0.040),
     # Right of the shank, so the flanks never strike the value.
     "ShankWidthDim": (0.198, 0.150),
     "ForkWidthDim": _sheet_xy(0.0, FORK_TOP_Y + 8.0),
@@ -209,7 +220,11 @@ NEAR_SIDE_DIAMETERS = ("RingOuterDia", "StrapBoreDia")
 # fork's crown, a full round on the pin tangent to its sides; the reamed
 # press hole, size then process (rules 12 and 26) and the flag of the note
 # that names its pin and the matched fit once (rule 4, fan-out round 4: named
-# at the callout too, the mate printed twice).
+# at the callout too, the mate printed twice).  The bore's two mouths carry
+# .010 X 45° at .XXX, typed from ch_connecting_rod_ring_seat_spec on the
+# process line (pd_transgear_arm_plate_notes.PRESS_HOLE_CALLOUT's form); what
+# they clear (MHA-DT-12's cam root, R.004 MAX, owner audit 2026-11-29) is the
+# necessity register's, not a third line of words (rule 7).
 _CLEARANCE_LEAST, _CLEARANCE_MOST = STRAP_DIAMETRAL_CLEARANCE
 
 
@@ -220,7 +235,8 @@ def _inch(value_mm: float, places: int) -> str:
 
 FRONT_CALLOUTS = {
     "StrapBoreDia": (
-        f"BORE\nRUNNING FIT ON {CAM_NUMBER}\n"
+        f"BORE, {_inch(RING_BORE_CHAMFER, RING_BORE_CHAMFER_PLACES)} X 45\u00b0 BOTH ENDS\n"
+        f"RUNNING FIT ON {CAM_NUMBER}\n"
         f"(CLEARANCE {_inch(_CLEARANCE_LEAST, 3)}-{_inch(_CLEARANCE_MOST, 3)})"
     ),
     "ForkWidthDim": "FULL R",
@@ -404,6 +420,8 @@ _P = {name: places for by in DRAWING_PRECISION.values() for name, places in by.i
 _SELF = "draw_ch_connecting_rod"
 _SPEC = "ch_connecting_rod_spec"
 _NOTES = "ch_connecting_rod_notes"
+_SEAT = "ch_connecting_rod_ring_seat_spec"
+_ROOT = "dt_cylinder_gear_cam_root_spec"
 _FRAME = ((_SELF, "_sheet_xy"), (_SELF, "_detail_xy"))
 _Z = (0.0, 0.0, 1.0)
 _DATUM_Z = -FORK_THICKNESS / 2.0
@@ -426,7 +444,7 @@ part_metadata(
         (_SPEC, "FORK_THICKNESS"),
         (_SPEC, "RING_OUTER_DIA"),
     ),
-    precision_sources=((_NOTES, "DRAWING_PRECISION"),),
+    precision_sources=((_NOTES, "DRAWING_PRECISION"), (_SEAT, "RING_BORE_CHAMFER_PLACES")),
 )
 # The fork's datum face (model -Z, the near tine's outer face): the near
 # tine, the slot, the ring's near face and the shank's near face all run from
@@ -652,7 +670,7 @@ requirement(
     "strap_bore",
     kind="hole",
     faces=(surface_finish_by_key(SURFACE_FINISHES, "strap_bore").face,),
-    requirements=("dia", "thru", "finish_ra", "process"),
+    requirements=("dia", "thru", "finish_ra", "process", "mouth_chamfer"),
     fields={
         "at": ([0.0, 0.0, 0.0], _FRAME),
         "axis": (_Z, _FRAME),
@@ -666,8 +684,19 @@ requirement(
         "finish_ra": (MACHINED_UM, ((_SPEC, "SURFACE_FINISHES"),)),
         "datum": ("A", ((_SELF, "DATUM_A_EDGE"),)),
         "callout": (FRONT_CALLOUTS["StrapBoreDia"], ((_SELF, "FRONT_CALLOUTS"),)),
+        "mouth_chamfer": (
+            list(RING_BORE_CHAMFER_LIMITS),
+            ((_SEAT, "RING_BORE_CHAMFER_LIMITS"), (_SELF, "FRONT_CALLOUTS")),
+        ),
+        "mouth_chamfer_nominal": (RING_BORE_CHAMFER, ((_SEAT, "RING_BORE_CHAMFER"),)),
+        "mouth_chamfer_ends": ("both", ((_SELF, "FRONT_CALLOUTS"),)),
+        "mouth_chamfer_clears": (CAM_ROOT_R_MAX, ((_ROOT, "CAM_ROOT_R_MAX"),)),
     },
-    precision={"dia": _P["StrapBoreDia"], "finish_ra": 1},
+    precision={
+        "dia": _P["StrapBoreDia"],
+        "finish_ra": 1,
+        "mouth_chamfer": RING_BORE_CHAMFER_PLACES,
+    },
 )
 # The reamed press hole through both tines on the rod axis: the .0775
 # reamer's size, no band, and REAM THRU / SEE NOTE 1 (owner ruling
@@ -1019,6 +1048,12 @@ def build(adapter: Any) -> dict[str, str]:
     # pick snapped to the crown arc (read 145.07); the left rim is on the pin
     # circle, clear of the wider crown.
     ring_rim = _sheet_xy(-RING_BORE_DIA / 2.0, 0.0)
+    # The strap bore's own rim, by its radius: the mouth chamfers ring it with
+    # a second circle .010 out on this 1:1 view, .25 mm from every pick on
+    # the bore (ch_connecting_rod_ring_seat_spec), so the centre distance,
+    # datum A, datum B's offset and the bore's finish take the edge itself
+    # and keep their sheet points only as landings.
+    bore_edge = visible_circle_edge(adapter, front, RING_BORE_DIA)
     pin_rim = _sheet_xy(-_PIN_HOLE_DIA / 2.0, CENTER_DISTANCE)
     centre_distance = add_edge_dimension(
         adapter,
@@ -1027,6 +1062,7 @@ def build(adapter: Any) -> dict[str, str]:
         p1=pin_rim,
         text_xy=(0.125, FRONT_CENTER[1]),
         label="rod centre distance",
+        entities=(bore_edge, None),
     )
     assert_dimension_measures(
         adapter,
@@ -1052,7 +1088,8 @@ def build(adapter: Any) -> dict[str, str]:
     add_datum_feature(
         adapter,
         front,
-        edge_xy=DATUM_A_EDGE,
+        entity=bore_edge,
+        leader_attach_xy=DATUM_A_EDGE,
         symbol_xy=DATUM_A_SYMBOL,
         datum="A",
         label="strap bore axis",
@@ -1076,10 +1113,15 @@ def build(adapter: Any) -> dict[str, str]:
     datum_b_offset = add_edge_dimension(
         adapter,
         front,
-        p0=DATUM_B_EDGE,
-        p1=ring_rim,
+        # The bore's edge first: picked second, after the flank's coordinate
+        # hit (where datum B's tag stands), it read back as the selection's
+        # third object (farm run 20261129T175635552Z); first, as the centre
+        # distance takes it, it is the only one.
+        p0=ring_rim,
+        p1=DATUM_B_EDGE,
         text_xy=DATUM_B_FROM_A_TEXT_XY,
         label="datum B from datum A",
+        entities=(bore_edge, None),
         orientation="horizontal",
     )
     set_arc_endpoints_to_center(adapter, datum_b_offset, label="datum B from datum A")
@@ -1110,7 +1152,8 @@ def build(adapter: Any) -> dict[str, str]:
     add_surface_finish(
         adapter,
         front,
-        edge_xy=BORE_FINISH_EDGE,
+        entity=bore_edge,
+        leader_attach_xy=BORE_FINISH_EDGE,
         symbol_xy=BORE_FINISH_SYMBOL,
         control=surface_finish_by_key(SURFACE_FINISHES, "strap_bore"),
         label="strap bore finish",

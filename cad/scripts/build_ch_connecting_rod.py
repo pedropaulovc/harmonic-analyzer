@@ -91,6 +91,10 @@ from _visibility import blank_reference_geometry
 from ch_connecting_rod_notes import ISOMETRIC_VIEW_NOTE
 from ch_connecting_rod_notes import DIMENSION_PREFIXES, SHANK_CORNER_R
 from ch_connecting_rod_notes import DRAWING_DIMENSIONS, DRAWING_NOTES, DRAWING_PRECISION
+from ch_connecting_rod_ring_seat_spec import (
+    RING_BORE_CHAMFER,
+    RING_BORE_CHAMFER_VOLUME_MM3,
+)
 from ch_connecting_rod_spec import (
     CENTER_DISTANCE,
     FORK_BASE_BELOW_PIN,
@@ -294,6 +298,7 @@ def finished_volume() -> float:
         + step_corner_volume()
         - strap_bore_volume()
         - pin_hole_volume()
+        - 2.0 * RING_BORE_CHAMFER_VOLUME_MM3
     )
 
 
@@ -315,6 +320,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "RingBoreDia", f"{RING_BORE_DIA}mm")
     set_global(adapter, "RingWall", f"{RING_WALL}mm")
     set_global(adapter, "RingThickness", f"{RING_THICKNESS}mm")
+    set_global(adapter, "StrapBoreChamfer", f"{RING_BORE_CHAMFER}mm")
     set_global(adapter, "ShankWidth", f"{SHANK_WIDTH}mm")
     set_global(adapter, "ShankThickness", f"{SHANK_THICKNESS}mm")
     set_global(adapter, "ForkWidth", f"{FORK_WIDTH}mm")
@@ -818,6 +824,30 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "StrapBore")
     v_expected -= strap_bore_volume()
     volume_check(adapter, "strap bore", v_expected, 0.002 * v_expected)
+    # Both mouths .010 X 45°, clearing MHA-DT-12's R.004 MAX cam root where
+    # the ring bears on the web (ch_connecting_rod_ring_seat_spec; the ring
+    # goes on either way round). The ring faces stand at +/-RING_THICKNESS/2,
+    # the shank's foot clear of the bore; picked at -X, away from the shank.
+    check(
+        "chamfer strap bore mouths",
+        adapter.add_chamfer(
+            RING_BORE_CHAMFER,
+            [
+                [-RING_BORE_DIA / 2.0, 0.0, RING_THICKNESS / 2.0],
+                [-RING_BORE_DIA / 2.0, 0.0, -RING_THICKNESS / 2.0],
+            ],
+        ),
+    )
+    name_last_feature(adapter, "StrapBoreChamfer")
+    chamfer_dim = name_dimensions(adapter, "StrapBoreChamfer", ["StrapBoreChamferSize"])
+    drive_jobs += [(chamfer_dim[0], '"StrapBoreChamfer"')]
+    v_expected -= 2.0 * RING_BORE_CHAMFER_VOLUME_MM3
+    volume_check(
+        adapter,
+        "strap bore mouth chamfers",
+        v_expected,
+        0.1 * RING_BORE_CHAMFER_VOLUME_MM3,
+    )
 
     # Pivot pin hole on the rod axis, reamed through both tines (the slot
     # between them is air). The pin RUNS in the arm's #47 hole and is PRESSED

@@ -69,6 +69,11 @@ id = "gauge-blocks-mitutoyo"
 name = "Gauge blocks"
 ref = "gauge-blocks-mitutoyo"  # drawing cross-check 2026-11-19: sets the cam throw on the fixture
 
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Lathe turning tool, nose radius .004 in or less (the sharp-nose tool)"
+ref = "lathe-tool-sharp-nose"  # drawing cross-check 2026-11-29: cam root R.004 MAX into the web face, finished on MHA-DT-12-TL-01 (owner audit, inside-corner seats)
+
 [[setups]]
 machine_kind = "other"
 machine = "To be written"

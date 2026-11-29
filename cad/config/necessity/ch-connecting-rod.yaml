@@ -34,3 +34,8 @@ necessity:
     kind: trace
     reason: "bore play is lost motion in the channel's stroke"
     source: "owner ruling 2026-11-21 (+.003 -> +.005 with the next MHA-CH-03 change); error_budget lost_motion: .015 most = 4.4 % of the 8.64 mm throw at a load sign change, .017 (4.9 %) at +.007"
+  - id: N-07
+    feature: "sheet 1, front view, strap bore BORE, .010 X 45° BOTH ENDS"
+    kind: gap
+    reason: "a smaller chamfer lets MHA-DT-12's cam root lift the ring"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ch_connecting_rod_ring_seat_spec.RING_BORE_CHAMFER_LIMITS"

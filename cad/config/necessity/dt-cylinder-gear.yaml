@@ -37,3 +37,8 @@ necessity:
     kind: trace
     reason: "notch to lobe angle is the channel's phase"
     source: "dt_cylinder_gear_phase_band.NOTCH_PHASE_TOLERANCE_DEG; delegated ruling 2026-11-17, #2361"
+  - id: N-07
+    feature: "sheet 1, side view, cam root R.004 MAX into the web face"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-CH-03 off the web"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cylinder_gear_cam_root_spec.CAM_ROOT_R_MAX"

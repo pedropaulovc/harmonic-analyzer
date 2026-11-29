@@ -11,6 +11,7 @@ import _config
 import _sprocket_seat_geometry as seat_geometry
 import dt_crank_hub_geometry as geometry
 import dt_crank_hub_notes
+import dt_crank_arm_hub_seat_spec as arm_seat
 import dt_crank_hub_spec
 import dt_crankshaft_spec
 import draw_dt_crank_hub as drawing
@@ -71,6 +72,48 @@ def test_arm_shoulder_keeps_its_land_over_the_largest_matched_seat() -> None:
     # A barrel at the seat's own size leaves no land.
     with pytest.raises(AssertionError, match="shoulder land"):
         geometry.shoulder_land(geometry.HUB_SEAT_DIA + two_place, seat_max)
+
+
+def test_arm_lands_flat_past_the_shoulder_root_at_the_worst_case() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the root prints R.004
+    MAX, the arm's inboard mouth .010 X 45° at .XXX; with the arm pushed
+    against the seat (no radial gap) the least chamfer leg still clears the
+    largest root, and the land the arm bears on stays one edge break wide
+    with the largest chamfer in place of the bore's edge break."""
+    inch = 25.4
+    assert arm_seat.SHOULDER_ROOT_R_MAX == pytest.approx(0.004 * inch)
+    assert arm_seat.SHOULDER_ROOT_R_BAND == (0.0, -arm_seat.SHOULDER_ROOT_R_MAX)
+    assert arm_seat.ARM_SEAT_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.015 * inch))
+    assert arm_seat.SEAT_CONTACT_GAP_MIN == 0.0
+    assert arm_seat.SHOULDER_ROOT_AIR_MIN == pytest.approx(0.001 * inch)
+    # The title block's R.040 inside corner would stand the arm off.
+    from _printed_tolerance import inside_corner_radius_mm
+
+    assert arm_seat.ARM_SEAT_CHAMFER_LIMITS[0] < inside_corner_radius_mm(unit=geometry.UNIT)
+    land = (
+        (geometry.HUB_BARREL_DIA_MIN - geometry.HUB_SEAT_DIA_MAX_GENERAL) / 2.0
+        - geometry.EDGE_BREAK_MAX_MM
+        - arm_seat.ARM_SEAT_CHAMFER_LIMITS[1]
+    )
+    assert arm_seat.ARM_SEAT_LAND_WORST_MM == pytest.approx(land)
+    assert land >= geometry.SHOULDER_LAND_WORST_MIN
+    assert arm_seat.ARM_SEAT_LAND_WORST_MM == pytest.approx(0.025 * inch)
+    # The root is marked, printed at three places and in the side view.
+    assert arm_seat.HUB_DRAWING_DIMENSIONS["ShoulderRoot"] == {"ShoulderR"}
+    assert arm_seat.HUB_DRAWING_PRECISION_BY_NAME["ShoulderR"] == 3
+    assert "ShoulderR" in drawing.SIDE_KEEP
+    assert drawing.DIMENSION_CALLOUTS["ShoulderR"] == dt_crank_hub_notes.SHOULDER_ROOT_CALLOUT
+    assert "MHA-DT-06" in dt_crank_hub_notes.SHOULDER_ROOT_CALLOUT
+
+
+def test_a_root_larger_than_the_least_chamfer_is_refused() -> None:
+    source = Path(arm_seat.__file__).read_text(encoding="utf-8")
+    seeded = source.replace(
+        "SHOULDER_ROOT_R_MAX = 0.1016  # .004", "SHOULDER_ROOT_R_MAX = 0.1524  # .006"
+    )
+    assert seeded != source
+    with pytest.raises(AssertionError, match="shoulder root lifts the MHA-DT-06 arm"):
+        exec(compile(seeded, arm_seat.__file__, "exec"), {"__name__": "seeded"})
 
 
 def test_mha024_ream_ligaments_meet_rule_12_at_the_printed_bands() -> None:
@@ -257,9 +300,11 @@ def test_hub_shoulder_and_pin_stations_preserve_removal_topology() -> None:
 def test_drawing_registry_and_marks_are_complete() -> None:
     assert DRAWINGS_BY_NAME["dt_crank_hub"].script == Path(drawing.__file__).resolve()
     assert drawing.SLDDRW.as_posix().endswith("/slddrw/dt-crank-hub.SLDDRW")
-    marked = set().union(*dt_crank_hub_spec.DRAWING_DIMENSIONS.values())
+    marked = set().union(*arm_seat.HUB_DRAWING_DIMENSIONS.values())
     assert set(drawing.END_KEEP) | set(drawing.SIDE_KEEP) == marked
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
+    for feature, names in dt_crank_hub_spec.DRAWING_DIMENSIONS.items():
+        assert arm_seat.HUB_DRAWING_DIMENSIONS[feature] == names
 
 
 def test_seam_depth_prints_natively_as_a_reference_clear_of_its_span() -> None:
@@ -343,6 +388,9 @@ def test_matched_fits_and_distinct_pins_live_on_their_feature_callouts() -> None
         "SeatDia": seat,
         "SeatLength": "SEE NOTE 2",
         "HubLength": "SETS CLEARANCE TO\nSPROCKET MHA-PD-09",
+        # The shoulder root names the arm chamfer that clears it (owner audit
+        # 2026-11-29, inside-corner seats).
+        "ShoulderR": "CLEARS MHA-DT-06\nBORE CHAMFER",
     }
     assert geometry.HUB_LENGTH_BAND[0] < geometry.GENERAL_2PL_TOL_MM / 2.0
     # Note 2's acceptance is one-sided, +.000/-.010 to the arm's measured
@@ -498,6 +546,17 @@ def test_callouts_stand_clear_of_views_and_each_other() -> None:
     seat_lines = 1 + len(dt_crank_hub_notes.SEAT_CALLOUT.splitlines())
     assert seat_y - seat_lines * 0.006 > drawing.BARREL_TOP
     assert hole_y - 5 * 0.006 > drawing.BARREL_TOP
+    # The shoulder root's R.004 MAX and its two lines stand above the seat,
+    # right of the cross-hole leader and the shoulder, left of the seat
+    # diameter's dimension line, every line above the barrel.
+    root_x, root_y = drawing.SIDE_KEEP["ShoulderR"]
+    root_half = half(f"R.004 MAX\n{dt_crank_hub_notes.SHOULDER_ROOT_CALLOUT}")
+    root_lines = 1 + len(dt_crank_hub_notes.SHOULDER_ROOT_CALLOUT.splitlines())
+    assert drawing.SERVICE_PIN_TOP_RIM[0] < root_x - root_half
+    assert root_x + root_half < seat_x
+    assert drawing.SHOULDER_X < root_x
+    assert root_y - root_lines * 0.006 > drawing.BARREL_TOP + 0.003
+    assert root_y - root_lines * 0.006 > drawing.SEAT_TOP + 0.003
     end_left = drawing.END_CENTER[0] - geometry.HUB_BARREL_DIA / 2.0 * drawing._S
     end_right = drawing.END_CENTER[0] + geometry.HUB_BARREL_DIA / 2.0 * drawing._S
     bore_x, bore_y = drawing.END_KEEP["BoreDia"]
@@ -599,6 +658,7 @@ CALLOUT_LINE_CAP = 4
         ("SEAM_CALLOUT", dt_crank_hub_notes.SEAM_CALLOUT),
         ("BORE_CALLOUT", dt_crank_hub_notes.BORE_CALLOUT),
         ("CROSS_HOLE_CALLOUT", dt_crank_hub_notes.CROSS_HOLE_CALLOUT),
+        ("SHOULDER_ROOT_CALLOUT", dt_crank_hub_notes.SHOULDER_ROOT_CALLOUT),
     ],
 )
 def test_every_generated_callout_stays_within_four_lines(name: str, text: str) -> None:

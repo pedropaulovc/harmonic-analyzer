@@ -53,7 +53,8 @@ from _paths import CAD_ROOT
 from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
-from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_WALL_NOTE
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX
+from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_ROOT_NOTE, CAM_WALL_NOTE
 from dt_cylinder_gear_phase_band import CAM_CENTER_XY
 from dt_cylinder_gear_spec import (
     BORE_DIA,
@@ -185,6 +186,19 @@ DIMENSION_CALLOUTS = {
 # tooth outline struck BORE), above the notch width's rows.
 CAM_WALL_PICK_DEG = -80.0
 CAM_WALL_NOTE_XY = (0.020, 0.216)
+# The cam root's R.004 MAX (owner audit 2026-11-29, inside-corner seats) as
+# a note on the side view's lower corner (sheet ~(206, 260)), its arrow on
+# the round's arc at 45 degrees.  The round's radius is no marked dimension:
+# imported, its radial took the upper arc whichever corner the part named
+# (farm run 20261129T171200512Z), where the (.182) and (90°) lines leave no
+# text lane, and a native detail of that corner imported nothing (runs
+# 20261129T175635552Z, 20261129T184548856Z).  The note's upper-left corner
+# stands down-left of the corner in the free lane between the front view's
+# teeth (x ~143 at this height) and the web (x ~206), under the
+# eccentricity's text (x ~159..186, y ~255..259) and over the cam
+# diameter's block (top y ~229), so its leader rises through the air under
+# the cam to the corner.
+CAM_ROOT_NOTE_XY = (0.176, 0.249)
 # Decimal places are the part's (cylinder_gear_spec.DRAWING_PRECISION,
 # applied by build_cylinder_gear); the sheet only reads them back.
 
@@ -375,12 +389,16 @@ _SEL_EDGES = 1  # swSelectType_e.swSelEDGES
 
 
 def _cam_thickness_rims(view: Any) -> dict[float, Any]:
-    """The two circular boundaries of the exposed cam cylinder, by station.
+    """The two circular boundaries of the exposed cam, by station.
 
-    The cam boss merges into the gear blank at z=FACE_WIDTH and ends at
-    z=OVERALL_THICKNESS; both rims are edges of the one controlled cam face
-    (``SURFACE_FINISHES["cam_follower"]``), each a circle of the cam's radius
-    about the eccentric axis.  Exactly one rim must match at each station.
+    The cam boss ends at z=OVERALL_THICKNESS in a circle of the cam's radius
+    about the eccentric axis, an edge of the one controlled cam face
+    (``SURFACE_FINISHES["cam_follower"]``).  At the web it ends in the root
+    round (dt_cylinder_gear_cam_root_spec): the cam face meets the round at
+    z=FACE_WIDTH+R, and the round meets the web face at z=FACE_WIDTH in a
+    circle of the cam's radius plus R.  That circle is the face-width
+    station the reference measures from; it is read off the round's own
+    edges.  Exactly one rim must match at each station.
     """
     control = surface_finish_by_key(SURFACE_FINISHES, "cam_follower")
     faces = []
@@ -396,26 +414,54 @@ def _cam_thickness_rims(view: Any) -> dict[float, Any]:
         FACE_WIDTH: [],
         OVERALL_THICKNESS: [],
     }
+    rim_radius = {
+        FACE_WIDTH: CAM_DIA / 2.0 + CAM_ROOT_R_MAX,
+        OVERALL_THICKNESS: CAM_DIA / 2.0,
+    }
+    cam_face = _early_bound(faces[0], "IFace2")
+    root_faces = []
     circles = []
-    for edge in _early_bound(faces[0], "IFace2").GetEdges() or ():
+
+    def _circle(edge: Any) -> tuple[float, ...] | None:
         curve = _early_bound(edge, "IEdge").GetCurve()
         if curve is None:
-            continue
+            return None
         curve = _early_bound(curve, "ICurve")
         if not curve.IsCircle():
-            continue
+            return None
         # ICurve.CircleParams: centre xyz, axis xyz, radius (metres).
-        params = tuple(float(value) for value in curve.CircleParams)
+        return tuple(float(value) for value in curve.CircleParams)
+
+    def _match(edge: Any, params: tuple[float, ...]) -> None:
         circles.append(params)
         for station, edges in matches.items():
             centre = (CAM_X / 1000.0, CAM_Y / 1000.0, station / 1000.0)
             if (
                 math.dist(params[:3], centre) <= 1e-7
-                and abs(params[6] - CAM_DIA / 2000.0) <= 1e-7
+                and abs(params[6] - rim_radius[station] / 1000.0) <= 1e-7
                 and abs(abs(params[5]) - 1.0) <= 1e-6
                 and math.hypot(params[3], params[4]) <= 1e-6
             ):
                 edges.append((edge, params))
+
+    for edge in cam_face.GetEdges() or ():
+        params = _circle(edge)
+        if params is None:
+            continue
+        _match(edge, params)
+        # The cam's edge at the root round: its other face is the round.
+        if abs(params[2] - (FACE_WIDTH + CAM_ROOT_R_MAX) / 1000.0) <= 1e-7:
+            for face in _early_bound(edge, "IEdge").GetTwoAdjacentFaces2() or ():
+                if face is not None and not _early_bound(face, "IFace2").IsSame(cam_face):
+                    root_faces.append(_early_bound(face, "IFace2"))
+    if len(root_faces) != 1:
+        raise RuntimeError(
+            f"cam thickness reference: expected one cam root round, got {len(root_faces)}"
+        )
+    for edge in root_faces[0].GetEdges() or ():
+        params = _circle(edge)
+        if params is not None and abs(params[2] - FACE_WIDTH / 1000.0) <= 1e-7:
+            _match(edge, params)
     for station, edges in matches.items():
         if len(edges) != 1:
             raise RuntimeError(
@@ -470,7 +516,11 @@ def _cam_thickness_reference(adapter: Any, view: Any) -> Any:
         landing = _project_mm(
             adapter,
             view,
-            (CAM_X, CAM_Y - CAM_DIA / 2.0, station),
+            (
+                CAM_X,
+                CAM_Y - CAM_DIA / 2.0 - (CAM_ROOT_R_MAX if station == FACE_WIDTH else 0.0),
+                station,
+            ),
             label=f"{label} rim landing",
         )
         point_set = manager.SetSelectionPoint2(index, -1, landing[0], landing[1], 0.0)
@@ -621,6 +671,14 @@ def build(adapter: Any) -> dict[str, str]:
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=VIEW_SCALE)
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=VIEW_SCALE)
+    # The cam root round's tangent edges would ring the cam in the cam-side
+    # view with a second circle .004 out (draw_dt_crank_handle_pivot_screw);
+    # seen end-on there, the teeth's tangent edges are points.
+    native_front = _early_bound(front, "IView")
+    native_front.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
+    if int(native_front.GetDisplayTangentEdges2()) != 0:
+        raise RuntimeError("failed to hide the cylinder gear front view's tangent edges")
+    native_front.UpdateViewDisplayGeometry()
 
     detail = _notch_detail(adapter, front)
     set_hidden_lines_visible(adapter, detail)
@@ -743,6 +801,23 @@ def build(adapter: Any) -> dict[str, str]:
         ),
         note_xy=CAM_WALL_NOTE_XY,
         label="cam wall shortfall note",
+    )
+    # The cam root's single limit, its arrow on the round's arc at the side
+    # view's lower corner (the arc's 45-degree point, R(1 - 1/sqrt 2) off
+    # both the cam and the web face).
+    root_inset = CAM_ROOT_R_MAX * (1.0 - 1.0 / math.sqrt(2.0))
+    add_attached_note(
+        adapter,
+        right,
+        text=CAM_ROOT_NOTE,
+        entity_xy=_project_mm(
+            adapter,
+            right,
+            (CAM_X, CAM_Y - CAM_DIA / 2.0 - root_inset, FACE_WIDTH + root_inset),
+            label="cam root round",
+        ),
+        note_xy=CAM_ROOT_NOTE_XY,
+        label="cam root note",
     )
 
     add_property_linked_note(adapter, "Gear Data", *GEAR_DATA_POS, char_height=0.0025)

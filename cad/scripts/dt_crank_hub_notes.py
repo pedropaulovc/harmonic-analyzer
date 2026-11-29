@@ -144,6 +144,12 @@ SHEET_NOTES = f"{CROSS_HOLE_NOTE}\n{SEAT_LENGTH_NOTE}"
 # of 3 runs); v47's "REAR FACE CLEARS SPROCKET MHA-PD-09" read as a reason
 # on an overall size (rule 7, 3 of 3 runs).  No AIR (rule 26).
 HUB_LENGTH_CALLOUT = "SETS CLEARANCE TO\nSPROCKET MHA-PD-09"
+# The shoulder root's R.004 MAX is the corner the arm bonds against (owner
+# audit 2026-11-29, inside-corner seats): the title block's R.040 would
+# stand the arm off the shoulder, so the root names the mouth chamfer that
+# clears it, by number (rule 3: a tight value states its function; rule 7:
+# two lines of words).  dt_crank_arm_hub_seat_spec books the two.
+SHOULDER_ROOT_CALLOUT = "CLEARS MHA-DT-06\nBORE CHAMFER"
 
 # Axial stack at the printed worst case (Main, 2026-09-30), machine z, -Z =
 # FRONT, with a bought ANSI #25 chain on the crank T12.  Not printed: the

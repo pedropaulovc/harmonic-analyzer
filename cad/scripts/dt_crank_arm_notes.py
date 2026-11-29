@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+from dt_crank_arm_hub_seat_spec import ARM_SEAT_CHAMFER, ARM_SEAT_CHAMFER_PLACES
 from dt_crank_arm_spec import ANCHOR_TAP_WALL_MIN
 from dt_crank_handle_pivot_screw_spec import TAPPED_MOUTH_DIA_MAX
 from dt_crank_hub_geometry import AXIAL_PIN_DIA, FIDUCIAL_MODEL_DIA, SEAM_DEPTH
@@ -17,10 +18,20 @@ from dt_crank_hub_notes import inch_text as _inch
 # The bore is made first and keeps its printed band; the hub is turned to it
 # and the joint bonded (owner ruling 2026-11-24, fit audit question 21),
 # flagged to note 2 (rule 4: the fit, its mate by name and number).  The
-# faces-flush stop is the MHA-DT-00 bond step's (rule 7).
+# faces-flush stop is the MHA-DT-00 bond step's (rule 7).  Its inboard
+# mouth, the far side from the front view's outboard face, is chamfered
+# .010 X 45° at .XXX (.005-.015) so the arm lands flat on the MHA-DT-31
+# shoulder past that shoulder's R.004 MAX root (owner audit 2026-11-29,
+# inside-corner seats; dt_crank_arm_hub_seat_spec): the size line, then two
+# lines of words naming what it clears and the bond (rules 3 and 7).
 # Rows <= 24 characters: the block is centred under the diameter, so its
 # widest row sets how close to the left border the hub-end dimension stands.
-HUB_SEAT_CALLOUT = "BONDED ON CRANK HUB\nMHA-DT-31, SEE NOTE 2"
+HUB_SEAT_CHAMFER_TEXT = (
+    f"{_inch(ARM_SEAT_CHAMFER, ARM_SEAT_CHAMFER_PLACES)} X 45\u00b0 FAR SIDE"
+)
+HUB_SEAT_CALLOUT = (
+    f"{HUB_SEAT_CHAMFER_TEXT}\nCLEARS HUB ROOT; BONDED\nON MHA-DT-31, SEE NOTE 2"
+)
 # The MHA-DT-VN-59 seam: size, process and depth (rule 26: a depth is never
 # deferred), then the flag to note 3, which carries the assembly-made hole,
 # its mate, pin and bond and the permanent pair (rules 4 and 7).  Drilled

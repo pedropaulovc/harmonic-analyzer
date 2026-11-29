@@ -5,6 +5,8 @@ longer mounts directly on the crankshaft and no longer carries the MHA-DT-09
 cross-hole.  A blind axial seam groove enters the outboard face at six o'clock,
 parallel to the shaft, and accepts MHA-DT-VN-59 for half the arm thickness.  The
 outboard witness is a small punched representation, not a machined dimple.
+The seat's inboard mouth carries the .010 X 45° chamfer that clears the
+MHA-DT-31 shoulder root (dt_crank_arm_hub_seat_spec).
 
 Layout: arm length +X, width +/-Y, thickness +Z.  In the drive train
 local +X hangs down and local +Z faces outboard.
@@ -49,6 +51,7 @@ from _drawing_precision import apply_drawing_precision
 from _drawing_marks import apply_drawing_properties, clear_dimensions_for_drawing, mark_dimensions_for_drawing
 from _part_pmi import author_part_pmi
 from _visibility import blank_reference_geometry
+from dt_crank_arm_hub_seat_spec import ARM_SEAT_CHAMFER
 from dt_crank_arm_spec import (
     ANCHOR_SCREW_X,
     ANCHOR_SCREW_Y,
@@ -119,6 +122,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "AxialPinDia", f"{AXIAL_PIN_DIA}mm")
     set_global(adapter, "SeamDepth", f"{SEAM_DEPTH}mm")
     set_global(adapter, "FiducialDia", f"{FIDUCIAL_MODEL_DIA}mm")
+    set_global(adapter, "HubSeatChamfer", f"{ARM_SEAT_CHAMFER}mm")
     set_global(adapter, "FiducialDepth", f"{FIDUCIAL_MODEL_DEPTH}mm")
     # Sketch distance dimensions are unsigned magnitudes; the negative seeded
     # X coordinate below retains the witness's intended quadrant.
@@ -232,6 +236,27 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "HubSeat")
+    # The inboard mouth (z = 0, the face that bears on the MHA-DT-31
+    # shoulder): a 45-degree chamfer whose least leg clears the shoulder's
+    # root.  The outboard mouth stands flush with the hub's front face and
+    # seats nothing, so it keeps the title block's edge break.  The seam
+    # groove enters from the outboard face and stops short of z = 0.
+    vol = _volume(adapter)
+    check(
+        "chamfer hub seat inboard mouth",
+        adapter.add_chamfer(ARM_SEAT_CHAMFER, [[-HUB_SEAT_DIA / 2.0, 0.0, 0.0]]),
+    )
+    name_last_feature(adapter, "HubSeatChamfer")
+    chamfer_dim = name_dimensions(adapter, "HubSeatChamfer", ["HubSeatChamferSize"])
+    drive_jobs += [(chamfer_dim[0], '"HubSeatChamfer"')]
+    # A ring of right-triangle section, legs c, its centroid c/3 out from the
+    # bore wall (Pappus).
+    v_chamfer = (
+        math.pi * ARM_SEAT_CHAMFER**2 * (HUB_SEAT_DIA / 2.0 + ARM_SEAT_CHAMFER / 3.0)
+    )
+    volume_check(
+        adapter, "hub seat mouth chamfer", vol - v_chamfer, 0.05 * v_chamfer
+    )
 
     # Handle-pivot native fractional-drill hole at the handle-pivot centre,
     # drilled +Z through the plate while the body is still prismatic.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import _config
 import dt_cylinder_gear_spec as spec
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_PLACES, CAM_ROOT_R_MAX
 from stock_form_cutter import TOOTH_FORM_NOTE
 
 # The cone mesh stack (cone_set_stack) books this runout on every cone and
@@ -28,6 +29,11 @@ BORE_FIT_CALLOUT = "REAM THRU\nMHA-DT-13 ENTERS,\nNO SHAKE"
 # The worst-case crescent wall to the cam OD is under the .080 in target, so
 # it is stated as a plain fact (rule 20), at its own leader on the thin side.
 CAM_WALL_NOTE = f"WALL {inch_text(spec.CAM_WALL_MIN_MM, 3)} MIN TO BORE"
+# The cam root into the web face, the single limit the MHA-CH-03 ring's
+# strap-bore chamfers clear (owner audit 2026-11-29, inside-corner seats):
+# value alone, a single-limit corner radius being no tight band (rule 4);
+# why it is .004 is in the necessity register.
+CAM_ROOT_NOTE = f"R{inch_text(CAM_ROOT_R_MAX, CAM_ROOT_PLACES)} MAX"
 # The stacking thickness's band has no mate to try: it prints value and band
 # only, and the register says what it protects (rule 4).
 GEAR_DATA = "\n".join(

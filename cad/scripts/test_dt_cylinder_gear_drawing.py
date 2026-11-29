@@ -295,6 +295,43 @@ def test_every_marked_dimension_has_exactly_one_view_owner() -> None:
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
 
 
+def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the cam's root into the
+    web face prints R.004 MAX, not the title block's R.040, as a note at the
+    side view's lower corner, and the MHA-CH-03 ring's least mouth chamfer
+    clears it with the ring loaded against the cam."""
+    import ch_connecting_rod_ring_seat_spec as ring
+    import dt_cylinder_gear_cam_root_spec as cam_root
+    from _printed_tolerance import inside_corner_radius_mm
+
+    inch = 25.4
+    assert cam_root.CAM_ROOT_R_MAX == pytest.approx(0.004 * inch)
+    assert notes.CAM_ROOT_NOTE == "R.004 MAX"
+    # Printed as a note, never imported: the radius is no marked dimension.
+    assert "CamRootFillet" not in spec.DRAWING_DIMENSIONS
+    assert ring.RING_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.015 * inch))
+    assert ring.RING_CAM_CONTACT_GAP_MIN == 0.0
+    assert ring.CAM_ROOT_AIR_MIN == pytest.approx(0.001 * inch)
+    assert ring.RING_BORE_CHAMFER_LIMITS[0] < inside_corner_radius_mm(unit=spec.UNIT)
+    # The round's volume oracle: the square outside a quarter disk swept
+    # round the cam (Pappus), a fraction of a mm^3.
+    r, big_r = spec.CAM_DIA / 2.0, cam_root.CAM_ROOT_R_MAX
+    swept = 2.0 * math.pi * (r * big_r**2 * (1 - math.pi / 4) + big_r**3 * (10 - 3 * math.pi) / 12)
+    assert cam_root.CAM_ROOT_VOLUME_MM3 == pytest.approx(swept)
+    assert 0.0 < cam_root.CAM_ROOT_VOLUME_MM3 < 1.0
+    # The note (upper-left anchored, ~2.6 mm a character) stands left of the
+    # side view's web and under the eccentricity's text, its top below the
+    # cam's lower silhouette so the leader rises through air to the corner.
+    x, y = drawing.CAM_ROOT_NOTE_XY
+    scale = drawing.VIEW_SCALE[0] / drawing.VIEW_SCALE[1] / 1000.0
+    web_x = drawing.RIGHT_CENTER[0] - (spec.FACE_WIDTH - spec.OVERALL_THICKNESS / 2.0) * scale
+    cam_bottom = drawing.RIGHT_CENTER[1] + (drawing.CAM_Y - spec.CAM_DIA / 2.0) * scale
+    assert x + len(notes.CAM_ROOT_NOTE) * 0.0026 < web_x - 0.003
+    assert y < cam_bottom - 0.008
+    assert y < drawing.FRONT_KEEP["CamCy"][1] - 0.006
+    assert drawing.FRONT_KEEP["CamDia"][1] + 0.010 < y - 0.004
+
+
 def test_the_part_owns_every_printed_decimal_place() -> None:
     """drawing-simplicity-policy.md `How the repository implements the guidelines`: places are the tolerance, so the .SLDPRT carries them.
 
