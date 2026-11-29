@@ -86,7 +86,7 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      Holding, op text and pictures, for every mill, drill and lathe setup.
      Ask of each: (a) what supports the work under each cut and what resists
      its side push (jaws, parallels, blocks, jacks, straps, tape, tabs, a
-     tailstock); (b) how far the work, or the feature being cut, stands past
+     tailstock); (b) how far each cut, drilled or tapped station stands past
      the jaws, parallels, blocks or clamp points, and the longest
      unsupported span between clamp points; (c) whether any piece is held
      only by the friction of one or two clamps against a side, slot or
@@ -99,9 +99,9 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      says, because rigidity here means chatter, spring, slip and scrap, not
      static bending (that number is the gates', and never clears this
      question):
-     - a cut, drilled or tapped station on work that stands more than about
-       1 in past its jaws, parallels, blocks or clamp points with nothing
-       (jack, parallel, block, clamp) under or on it there;
+     - a cut, drilled or tapped station more than about 1 in past the
+       work's jaws, parallels, blocks or clamp points with nothing (jack,
+       parallel, block, clamp) under or on it there;
      - a side, slot or face cut along a span longer than about 4 in between
        clamp points with no support under it;
      - a part (not waste) that a cut frees while the cutter is still in it,

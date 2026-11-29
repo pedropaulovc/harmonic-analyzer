@@ -100,10 +100,10 @@ safe stop (for example a hands-in step at an `M0` the sheet does not say is
 retracted with the spindle off), and show arithmetic from printed numbers
 whenever claiming two printed values collide or fail to clean up. Adhesive
 and tape bond strength is not gated; judge it under rule T3. Rigidity is not
-gated either: `vise_holding` and `milling_deflection` screen the grip and the
-plan's declared beam statically, and never judge whether the work is
-supported and held where it is cut; rule T9 (Rigidity) asks that of every
-setup.
+gated either: `vise_holding`, `lathe_holding`, `milling_deflection` and
+`turning_deflection` screen the grip and the plan's declared beam or cuts
+statically, and never judge whether the work is supported and held where it
+is cut; rule T9 (Rigidity) asks that of every setup.
 
 ---
 

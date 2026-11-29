@@ -39,14 +39,18 @@ TRAVELER ADJUDICATION RULES (FOR BOTH REVIEWER AND JUDGE)
    cannot both be obeyed, or a hands-in step at a stop the sheet does not say
    is retracted with the spindle off) is never covered by this rule. Adhesive
    and tape bond strength is not gated: judge it under rule T3. **Rigidity
-   is not gated either:** `vise_holding` and `milling_deflection` are static
-   screens on the grip and the beam the plan declares, not a judgement of
-   whether the work is supported and held where it is cut. Never reject a
-   rigidity finding (rule T9, Rigidity) as `misread` because those gates own
-   holding or deflection, nor because a static deflection estimate is
-   small; reject it only when the printed holding already puts a jaw,
-   parallel, block, jack, clamp or tab at the cited station, span, overhang
-   or breakthrough, or the cited figures are inside the shop's limits.
+   is not gated either:** `vise_holding`, `lathe_holding`,
+   `milling_deflection` and `turning_deflection` are static screens on the
+   grip and the beam or cut the plan declares, not a judgement of whether the
+   work is supported and held where it is cut. Never reject a rigidity
+   finding (rule T9, Rigidity) as `misread` because those gates own holding
+   or deflection, nor because a static deflection estimate is small. Reject
+   it only when the cited figures are inside the shop's limits, or the
+   printed holding already gives the support that trap names: a jaw,
+   parallel, block, jack or clamp under or on an overhanging station or a
+   long span; tabs, a bond, a fixture or a vise grip holding a freed part
+   (strap or toe-clamp friction is the defect there, never its answer); a
+   tailstock or steady under turned work over 3 diameters out.
 3. **Arithmetic for physical & measurement claims:** Confirm a collision,
    clearance, breakthrough, drill-point or caliper-slant/measurability blocker
    only after working the arithmetic yourself from printed numbers and showing
