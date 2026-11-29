@@ -61,6 +61,14 @@ edge, text over text, a leader across text). A finding that
 ``cad/config/picture-clip-baseline.toml`` does not list, or a listed one that
 no longer occurs, refuses the plan's pictures: exit 2, every output removed,
 each named.
+
+The sheet's availability rows ("To buy", "Bought, not received", "To make")
+are prechips' own, derived from the inventory the shop's ``[sheet]
+inventory`` names (cad/config/shop-equipment). After the renders, ``prechips
+availability <plan>`` lists each item the plan's setups use with its status;
+it must equal ``stock_bom.plan_availability`` for the same plan, the stock
+list's reading of the same inventory, or the render exits 2, every output
+removed, naming each item they disagree on.
 """
 
 from __future__ import annotations
@@ -68,12 +76,14 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterator
 from contextlib import contextmanager
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from pathlib import Path
 
 from filelock import FileLock, Timeout
@@ -81,6 +91,8 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 import _features_provenance
+import _shop_equipment
+import stock_bom
 import _telemetry
 import _process_plans
 import picture_clip
@@ -282,6 +294,32 @@ def placeholder_command(
     ]
 
 
+def availability_command(uv: str, version: str, plan: Path) -> list[str]:
+    return [
+        uv, "tool", "run", "--from", f"{PACKAGE}=={version}", PACKAGE, "availability",
+        str(plan),
+    ]
+
+
+def availability_mismatch(stem: str, listed: dict) -> list[str]:
+    """Each item on which prechips' availability (``listed``, its JSON) and
+    the stock list's reading of the same plan disagree, as ``key: prechips
+    status vs stock_bom status``."""
+    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    ours = stock_bom.plan_availability(
+        plan,
+        _process_plans.load_shop(_process_plans.SHOP_DIR),
+        _shop_equipment.load(),
+        stock_bom.load_stock(),
+    )
+    theirs = {item["key"]: item["status"] or "unrecorded" for item in listed["items"]}
+    return [
+        f"{key}: prechips {theirs.get(key, 'not used')} vs stock_bom {ours.get(key, 'not used')}"
+        for key in sorted(theirs.keys() | ours.keys())
+        if theirs.get(key) != ours.get(key)
+    ]
+
+
 def standing_command(uv: str, version: str, shop: Path, html: Path) -> list[str]:
     return [
         uv, "tool", "run", "--from", f"{PACKAGE}=={version}", PACKAGE, "standing",
@@ -439,6 +477,24 @@ def main(argv: list[str] | None = None) -> int:
             if code != 0:
                 exc, code = _render_failure(version, f"traveler {what}", code, stderr)
                 return _fail(root, args.stem, exc, code, outputs)
+        with _telemetry.span("prechips.availability", stem=args.stem):
+            result = subprocess.run(
+                availability_command(uv, version, plan), env=_telemetry.inject_env(),
+                capture_output=True, encoding="utf-8", errors="replace", check=False,
+            )
+        if result.returncode != 0:
+            sys.stderr.write(result.stderr or "")
+            exc, code = _render_failure(
+                version, "availability", result.returncode, result.stderr or ""
+            )
+            return _fail(root, args.stem, exc, code, outputs)
+        disagree = availability_mismatch(args.stem, json.loads(result.stdout))
+        if disagree:
+            exc = RuntimeError(
+                "prechips availability and stock_bom.plan_availability disagree:\n  "
+                + "\n  ".join(disagree)
+            )
+            return _fail(root, args.stem, exc, 2, outputs)
         sheets = dict(zip(_process_plans.TRAVELER_PROFILES.values(), paths, strict=True))
         try:
             with _telemetry.span("picture_clip", stem=args.stem):

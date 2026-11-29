@@ -1378,8 +1378,12 @@ come from the model/spec, not separate text renderers.
 `cad/process/shop/*.toml` are in no COM leaf's cache key, so no part, assembly or
 drawing closure may read them. Both directories are read only through
 `_shop_equipment.load()` and `_process_plans.load_shop()` (each merges its
-files by section and refuses a record key found in two files). The readers (`_shop_equipment.py`,
-`ha_assembly_package.py`, `_process_plans.py`, `cam_nc.py`) run outside every
+files by section and refuses a record key found in two files), and by
+prechips itself: the shop's `[sheet] inventory` (`shop/standing.toml`) points
+it at `cad/config/shop-equipment`, which it merges with the same section and
+duplicate-key rules for every status its sheets print. The readers (`_shop_equipment.py`,
+`ha_assembly_package.py`, `_process_plans.py`, `cam_nc.py`, and the
+`prechips:<stem>` leaves) run outside every
 COM leaf, and `check:recipe` fails if one joins a part, assembly, drawing,
 soundness, feature or export closure
 (`test_shop_file_readers_stay_outside_every_com_leaf`). A read by path from any

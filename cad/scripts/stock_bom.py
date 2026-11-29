@@ -253,6 +253,49 @@ def _gauge_refs(plan: dict) -> list[str]:
     return list(dict.fromkeys(refs))
 
 
+def _used_tool_ids(plan: dict) -> set[str]:
+    """The plan tools its setups use, as prechips' availability derives them:
+    an operation's ``tool``, a setup's or operation's ``uses``, and the tool
+    whose ``ref`` is a gauge a ``gauge_checks`` reads."""
+    by_ref = {tool.get("ref"): tool["id"] for tool in plan.get("tools", ()) if "ref" in tool}
+    used = set()
+    for setup in plan.get("setups", ()):
+        for table in (setup, *setup.get("operations", ())):
+            if "tool" in table:
+                used.add(table["tool"])
+            used.update(table.get("uses", ()))
+    used.update(by_ref[ref] for ref in _gauge_refs(plan) if ref in by_ref)
+    return used
+
+
+def plan_availability(
+    plan: dict, shop: dict, inventory: dict, stock: dict[str, StockRow]
+) -> dict[str, str]:
+    """Inventory key -> status of every item an enrolled plan's setups use,
+    the items ``prechips availability`` lists for the same plan: each used
+    tool's ref (an indexable tool's holder and insert instead), each gauge no
+    plan tool names, and the stock. ``unrecorded`` where the inventory has no
+    status; a tool without a ``ref`` is keyed by its plan id."""
+    used = _used_tool_ids(plan)
+    keys: list[str] = []
+    for tool in plan.get("tools", ()):
+        if tool["id"] not in used:
+            continue
+        record = shop.get("tools", {}).get(tool.get("ref", ""), {})
+        if "holder" in record and "insert" in record:
+            keys += [record["holder"], record["insert"]]
+        else:
+            keys.append(tool.get("ref", tool["id"]))
+    refs = {tool.get("ref") for tool in plan.get("tools", ())}
+    keys += [ref for ref in _gauge_refs(plan) if ref not in refs]
+    items = {
+        key: _tool_status(_owned_record(inventory, key)).value for key in keys
+    }
+    for key in plan.get("stock_refs", ()):
+        items[key] = stock[key].status.value if key in stock else ToolStatus.UNRECORDED.value
+    return items
+
+
 def plan_stems() -> tuple[str, ...]:
     """Every ``cad/process/<stem>/plan.toml``, enrolled or placeholder."""
     root = _process_plans.PROCESS_ROOT
@@ -315,12 +358,7 @@ def load_plans(
             for part_id, part in family.items()
         } or {stem: whole}
         for part, plan in views.items():
-            used = {
-                operation["tool"]
-                for setup in plan.get("setups", ())
-                for operation in setup.get("operations", ())
-                if "tool" in operation
-            }
+            used = _used_tool_ids(plan)
             tools = [
                 line(name, "tools", tool.get("ref", ""), tool["name"])
                 for tool in plan.get("tools", ())

@@ -46,6 +46,7 @@
 # Analyzer / A Project For Hobby Machinists").
 [sheet]
 project = "Albert Michelson's Harmonic Analyzer · A Project For Hobby Machinists"
+inventory = "../../config/shop-equipment"
 
 [standing]
 title = "Shop standing instructions"

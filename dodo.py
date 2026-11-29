@@ -4624,6 +4624,7 @@ def task_check():
 
 def _prechips_task(stem: str) -> dict[str, Any]:
     import _process_plans
+    import _shop_equipment
     from export_features import SUPPORTED_PARTS, bundle_paths
 
     # The parts whose manifests the plan binds: its own, or a family's.
@@ -4652,6 +4653,9 @@ def _prechips_task(stem: str) -> dict[str, Any]:
                 and "__pycache__" not in path.relative_to(plan.parent).parts
             ),
             *(str(path.resolve()) for path in _process_plans.shop_files()),
+            # The inventory the shop's [sheet] inventory names: every status
+            # the sheet's marks and availability rows print.
+            *(str(path.resolve()) for path in _shop_equipment.files()),
             *(str(manifest.resolve()) for manifest in manifests),
             # The render refuses a picture finding this ratchet does not list
             # (picture_clip.check).
