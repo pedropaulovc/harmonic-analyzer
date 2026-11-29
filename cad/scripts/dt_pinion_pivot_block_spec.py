@@ -92,7 +92,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 #   park-gap closure).
 # - 2 places: BlockWidth, BlockHeight, AnchorX, Depth (BLOCK_DEPTH_PLACES),
 #   and AnchorZ (.66; lifts the whole rig together, .010 moves engaged mesh
-#   center by ~1%).
+#   center by ~1% of that, ~0.0001 in).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BlockProfile": {
         "BlockWidth": 2,

@@ -125,7 +125,8 @@ KEEPER_SEAT_LENGTH_MM = LUG_HALF_T + FOOT_TIP_X  # 16.5: seat along the shaft
 # 2026-11-24, fit audit part 2, C10; ch_keeper_fitup), then transfer frame
 # taps from foot holes. MHA-CH-00 prints KeeperLugX (.114 ±.004) at
 # KEEPER_FITUP_PLACES; build_fr_top_frame charges that in foot-to-boss stacks
-# (delegated ruling 2026-11-24 Main, #2144 rulings.md D15).
+# (delegated ruling 2026-11-24 Main, precedent: owner ruling 2026-11-01
+# (thin walls accepted as minor); no owner number changed; #2144 rulings.md D15).
 KEEPER_FITUP_PLACES = 3
 # Each lug centre stands this far west (+x) of the top-frame rail web centre
 # (column socket axis; Main ruling: local X datum on receiving web). Kept as a

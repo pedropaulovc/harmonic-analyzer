@@ -154,9 +154,10 @@ DIMENSION_CALLOUTS = {
 
 # Sheet 1 setting table (rule 22; machinist review farm run
 # 20261117T143446475Z-fdea6028; Delegated ruling 2026-11-17 (MainBuild),
-# #2144): carries settings and acceptances that have no single visible model
-# dimension (bracket transfer band, cut-to-fit hanger bolt length, top-seat
-# feeler checked at 6H once both mounts are tight, boss free-rock travel).
+# no precedent; owner review #2144): carries settings and acceptances that have
+# no single visible model dimension (bracket transfer band, cut-to-fit hanger
+# bolt length, top-seat feeler checked at 6H once both mounts are tight, boss
+# free-rock travel).
 SETTING_TABLE_TITLE = f"SETTING TABLE - {INSTRUCTIONS} STEPS CITE EACH ROW"
 SETTING_TABLE_HEADER = (
     "ROW",
@@ -277,19 +278,22 @@ BOND_NOTE_B = (
 # numbers cited elsewhere (4, 6, 8B, 10). Steps 1-8 run on the top frame;
 # 9-10 run at final assembly (MHA-HA-00).
 # Key rulings:
-# - 1-1N: press dowels to DETAIL A proud before hanging mounts (2026-10-24
-#   T+H3; 2026-11-19 #3124 item 3); seat washers here (20261110T204245.238203Z).
+# - 1-1N: press dowels to DETAIL A proud before hanging mounts (Owner ruling
+#   2026-10-24 T+H3; Owner ruling 2026-11-19 #3124 item 3); seat washers here
+#   (20261110T204245.238203Z).
 # - 3-3C: transfer bracket taps through MHA-MG-01 (Delegated ruling 2026-11-07
-#   Main, #2144, sm Q7).
-# - 5-6H: MHA-SM-02 arrives finished/tapped (2026-11-10 #2334 S1). One dowel
-#   per mount; gauge bar sets front mount yaw (2026-11-08 #2144 item 11.3,
-#   scheme S1). Rear bolt stays finger-tight through step 5 (Delegated ruling
-#   2026-11-11 SmGauge2400, #2400) since step 6 removes the rear mount to load
-#   the lever stubs and swings it to the rock check (6G).
-# - 8-8G: bond MHA-SM-05 into MHA-SM-01 with LOCTITE 638 (BOND NOTE B;
-#   2026-11-08 #2315); upper eye rides free on shoulder screw at 8B (2026-11-08
-#   #2144 item 11.4, replacing #1951).
-# - 10A: hub set screw tightens on bare leg to torque limit (2026-11-08 #2315).
+#   Main, no precedent; owner review #2144, sm Q7).
+# - 5-6H: MHA-SM-02 arrives finished/tapped (Owner ruling 2026-11-10 #2334 S1).
+#   One dowel per mount; gauge bar sets front mount yaw (Owner ruling
+#   2026-11-08 #2144 item 11.3, scheme S1). Rear bolt stays finger-tight through
+#   step 5 (Delegated ruling 2026-11-11 SmGauge2400, no precedent; owner review
+#   #2144, #2400) since step 6 removes the rear mount to load the lever stubs
+#   and swings it to the rock check (6G).
+# - 8-8G: bond MHA-SM-05 into MHA-SM-01 with LOCTITE 638 (BOND NOTE B; Owner
+#   ruling 2026-11-08 #2315); upper eye rides free on shoulder screw at 8B
+#   (Owner ruling 2026-11-08 #2144 item 11.4, replacing #1951).
+# - 10A: hub set screw tightens on bare leg to torque limit (Owner ruling
+#   2026-11-08 #2315).
 ASSEMBLY_STEPS = (
     "1. ON THE TOP FRAME MHA-FR-02, AT EACH HANGER HOLE PRESS ONE MHA-SM-VN-53 "
     "DOWEL (TWO IN ALL), CHAMFER END FIRST, UP INTO THE BLIND HOLE BESIDE IT "

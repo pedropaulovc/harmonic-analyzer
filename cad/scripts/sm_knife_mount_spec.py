@@ -124,8 +124,9 @@ BORE_R_MAX = R_BORE + max(BORE_DIA_BAND) / 2.0  # 6.35
 # shop-equipment gauges.gauge-bar-0472x8). The front bolt is tightened and the
 # bar must slide back out (step 5); the rear mount stays finger-tight until it
 # is removed, slid onto the lever stub, re-hung, and aligned with the rock
-# gauge (6G) before tightening (6H) (delegated ruling 2026-11-11 SmGauge2400;
-# #2144, #2400; budgeted in build_sm_summing_assembly).
+# gauge (6G) before tightening (6H) (delegated ruling 2026-11-11 SmGauge2400,
+# no precedent; owner review #2144, #2400; budgeted in
+# build_sm_summing_assembly).
 # Fit history: farm build 20261110T204245.238203Z required a fit route; owner
 # ruling 2026-11-20 (#2499) widened the fit to .0026-.0041; owner ruling
 # 2026-11-24 (fit audit S6, #3203) replaced the matched fit with a trial and

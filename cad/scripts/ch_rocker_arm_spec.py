@@ -163,7 +163,8 @@ BOTTOM_EDGE_BELOW_PIVOT = _rocker_interface.ARM_DEPTH - TOP_EDGE_ABOVE_PIVOT  # 
 # Manufacturing GD&T zones in decimal inch (GEOMETRIC_TOLERANCES_MM derives mm).
 # #47 rod-pin hole uses the shop's drilled-hole location row (+/-.005 -> Ø.014;
 # error_budget.yaml rocker_rod_pin_radius books half; delegated ruling
-# 2026-11-07 Main, #2144 Q3-A; confirmed 2026-11-20 #2351).
+# 2026-11-07 Main, no precedent, #2144 Q3-A; confirmed by owner ruling
+# 2026-11-20 (#2351)).
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
     "rod-pin hole position": ".014",
     "strap position to hub": ".004",

@@ -638,7 +638,7 @@ RADIAL_SETTING_DEVIATIONS = deviations(RADIAL_SETTING_BAND)
 TOOTH_EDGE_NOTE = "DO NOT BREAK OR CHAMFER EDGES ON TOOTH FLANKS, TIPS OR ROOTS."
 # Emits approved declaration pd-transgear-feed-pinion RV-03 (owner ruling
 # 2026-10-27, #1378; re-ruled at .072 MIN by delegated ruling 2026-11-11 Main,
-# owner review #2144). Shop note states the requirement only (Main ruling
-# 2026-10-10); run-out length is dimensioned on the view.
+# no precedent; owner review #2144). Shop note states the requirement only
+# (Main ruling 2026-10-10); run-out length is dimensioned on the view.
 FLAT_WALL_NOTE = f"D-FLAT WALL TO BORE {inch_text(FLAT_WALL_PRINTED, 3)} MIN."
 DRAWING_NOTES = FLAT_WALL_NOTE
