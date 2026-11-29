@@ -1,38 +1,27 @@
 r"""Reproduction script: magnifying-wheel bar (book ch. 21, pp. 50-51).
 
-The short bar carrying the magnifying-wheel axle and the pen-hanger
-strap. M6.8 ch30 8-view pass (user-confirmed): unlike the two full-width
-platen rails, this bar spans only ~HALF the frame width -- every plate
-shows it clamped at ONE column (the machine +x / west one) with a
-free end just past the pen hanger; there is no second clamp on the far
-column at this height.
+Short bar carrying the magnifying-wheel axle and pen-hanger strap. Per the
+M6.8 ch30 8-view pass, it spans roughly half the frame width, clamped at the
+west (+x) column only with a free end just past the pen hanger.
 
-Section .43 tall x .374 deep (decimal-inch sheet, #290; the stations and the
-top face's 5.0 mm over the bore row keep the millimetre values other parts
-read): the pen-hanger strap's top is flush with the top face, the rest of the
-section below the row; the depth is the support-bar stock's (the front faces of both bars share the machine z -138.9
-plane; the 9.5 depth puts the back face on the front clamp arc's face at
--129.4, the same two-piece clamp seat as build_pd_support_bar.py). 234 long:
-the clamped end runs 29 past the west column line (the support-bar idiom --
-the clamp-screw stack bar -> front arc -> back arc needs bar over BOTH ear
-holes), the free end just past the hanger. Placed IDENTITY in
-build_mg_magnifier_assembly at centre x +109 (machine = local + 109): span
--8..+226, covering the wheel axle (+53) and the pen-hanger strap top with
-margin.
+Section: .43 in tall x .374 in deep (decimal-inch sheet, #290; hole stations
+and the 5.0 mm top margin above the bore row keep the mm values shared with
+mating parts). The pen-hanger strap sits flush with the top face; the 9.5 mm
+depth matches ``build_pd_support_bar.py`` (front face at z=-138.9, back face
+on the front clamp arc at z=-129.4). Total length 234 mm: the clamped end
+extends 29 mm past the west column to cover both ear holes. Placed IDENTITY
+in ``build_mg_magnifier_assembly`` at centre x=+109 (machine span -8..+226).
 
-Holes (all along local Z, the machine front-back axis):
-* 1x 3/16 drilled axle bore at local (AXLE_BORE_X, 0) = machine x WHEEL_X, the
-  mg-wheel-axle bonded in it (mg_wheel_axle_spec).
+Holes (through along local Z, machine front-back axis):
+* 1x 3/16 drilled axle bore at local (AXLE_BORE_X, 0) = machine WHEEL_X,
+  bonding ``mg-wheel-axle`` (``mg_wheel_axle_spec``).
 * 2x #8 clearance clamp-screw through-holes flanking the column at local
-  x 70.5 / 105.5 (the column line crosses the bar at local +88 =
-  column +197 - centre +109; ears at +-17.5,
-  _clamp_arc.EAR_HOLE_Z): heads on the bar's front face, threading into
-  the back arc -- exactly the support-bar stack.
-* 1x #8 close-clearance pen-hanger screw hole at local (-112, 0)
-  (machine (-3, 575.7) = local + 109), taking the screw from behind
-  the bar. The centre is 5.0 from the fixed free end; the standard #8 close
-  clearance leaves the end wall above the .080 target after the hole-size
-  and end-referenced station tolerances.
+  x=70.5 / 105.5 (column at +88 = +197 - 109; ears at +/-17.5,
+  ``_clamp_arc.EAR_HOLE_Z``): heads on the front face, threading into the
+  back arc.
+* 1x #8 close-clearance pen-hanger screw hole at local (-112, 0) (machine
+  (-3, 575.7)), taking the screw from behind the bar. Centred 5.0 mm from the
+  free end, keeping the end wall above the .080 in target under tolerance.
 
 Run (SolidWorks already open)::
 
@@ -145,19 +134,16 @@ def author_dimension_callouts(adapter) -> None:
 
 
 def _author_bore_row(adapter) -> list[tuple[str, str]]:
-    """The bore row as model dimensions (the dt_cone_tip_block reference-sketch
-    pattern): a Hole Wizard placement sketch cannot dimension from the bar's end
-    or top face, so construction chains on the row carry the printed stations
-    from the left end, and a drop at a hole carries a row's distance from the
-    top face. The row is two chains: the hanger hole and the axle bore from
-    the left end (title-block band), the clamp pair (the MHA-SH-02 taps'
-    band). Each drop rises from a hole centre (the hanger hole's, the outer
-    clamp hole's) to the top face, so the sheet shows it as that hole's
-    centreline carried to the face, never as a line along an end face (final
-    machinist review, run 20261101T025747277Z). The row lies on the sketch's
-    y = 0, the bar profile's bore row. The stations drive from the same
-    globals as the Hole Wizard placement points, so each print dimension moves
-    with its hole."""
+    """Hidden Front-plane construction chains on y=0 owning printed hole
+    stations from the left end and distances from the top face
+    (``dt_cone_tip_block`` pattern, since Hole Wizard placement sketches cannot
+    dimension from bar faces).
+
+    Two chains: hanger hole + axle bore (title-block band) and clamp pair
+    (MHA-SH-02 taps band). Vertical drops rise from hole centres rather than
+    end faces (machinist review run 20261101T025747277Z). Driven from the same
+    globals as the Hole Wizard placement points.
+    """
     top_y = BAR_TOP_ABOVE_ROW
     left_xs = (LEFT_END_X, SCREW_HOLE_X, AXLE_BORE_X)
     right_xs = CLAMP_HOLE_X
@@ -282,14 +268,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the section, the bar length, and the
-    # screw holes (diameters + X stations). The mm suffix is load-bearing --
-    # this is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 200 = 200 in). BarDepth drives the bar
-    # extrude's depth, a named feature dimension the drawing prints.
-    # (The old ScrewHoleDia/ScrewHoleX/ClampHoleDia knobs are gone: the holes are
-    # now native Hole Wizard features whose diameters come from the clearance
-    # tables and whose points are driven from the stations below.)
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in
+    # inches. BarDepth drives the printed bar extrude depth.
     set_global(adapter, "BarSide", f"{BAR_SIDE}mm")
     set_global(adapter, "BarTop", f"{BAR_TOP_ABOVE_ROW}mm")
     set_global(adapter, "BarDepth", f"{BAR_DEPTH}mm")
@@ -364,12 +345,9 @@ def build(adapter) -> dict[str, str]:
     expected = BAR_LENGTH * BAR_SIDE * BAR_DEPTH
     volume_check(adapter, "bar", expected, 0.005 * expected)
 
-    # All bores drilled through along Z from the bar FRONT face (local
-    # z = -BAR_DEPTH/2, the heads' side), while the bar is a plain prism:
-    # ONE pen-hanger #8 close-clearance hole + ONE 2-instance #8 normal-clearance
-    # clamp feature (the support-bar stack: heads on the bar front face, shanks
-    # through the bar + front arc, threading into the back arc). Positions are
-    # the photo layout; each point drives from its station off the left end.
+    # Through-bores drilled along Z from the bar front face (z = -BAR_DEPTH/2):
+    # one #8 close-clearance pen-hanger hole and one 2-instance #8 normal
+    # clearance clamp feature, each driven from its station off the left end.
     front_z = -BAR_DEPTH / 2.0
     screw_dia = blind_cut_dia_mm(PEN_HANGER_HOLE_SPEC)
     clamp_dia = blind_cut_dia_mm(CLAMP_HOLE_SPEC)
@@ -406,10 +384,8 @@ def build(adapter) -> dict[str, str]:
     expected -= 2.0 * math.pi * (clamp_dia / 2.0) ** 2 * BAR_DEPTH
     volume_check(adapter, "bar with clamp holes", expected, 1.0)
 
-    # Reamed axle bore, through along Z. Its centre is located from the bar's
-    # LEFT END (where every hole station reads from) by one construction line
-    # on the bore row, whose length is the printed station; the line's
-    # left end is anchored at the end face (x = -BarLength/2).
+    # Reamed axle bore, through along Z. Located from the bar left end
+    # (x = -BarLength/2) by a horizontal construction line on the bore row.
     bore = SketchDims()
     check("create_sketch axle bore", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)

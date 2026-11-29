@@ -1,140 +1,68 @@
 r"""Reproduction script: channel subassembly (book ch. 13-17; 20 channels).
 
-The complete 20-channel motion chain between the drive train and the
-output: connecting rods riding the integral cams, the rocker-arm seesaw
-bank on its pivot shaft, the amplitude bars running UP the spine, and the
-top-lever bank on its fulcrum shaft with the channel springs hanging from
-the lever tips, each retained by a stock eyebolt threaded into the plate.
-174 components (8 * CHANNELS + 14):
+Complete 20-channel motion chain between the drive train and output: connecting
+rods on integral cams, rocker-arm seesaw bank on its pivot shaft, amplitude
+bars rising along the spine, and top-lever bank on its fulcrum shaft with
+channel springs anchored by stock eyebolts threaded into the summing plate.
+174 components (8 * CHANNELS + 14), in machine frame (#151: crank at -X,
+output side at -Z):
 
-Coordinates are machine frame (#151: crank at machine -X, output side -Z;
-the M6.8 mirror layer is gone).
+* pivot-shaft x1 at (72.9, 253.8) along Z (plain domed rod held by two ear set
+  screws on flats, ``rocker_bank_layout``; arms float on it, each located by
+  its connecting rod, #3114) and fulcrum-shaft x1 at (199.9, 1061.3932), plain
+  Ø6.35 x 166.4 domed 1.025 proud of each keeper lug with +Y set-screw flats.
+* pivot-bracket x2 (MHA-CH-08; 2026-09 photo re-derive, ch14 page002_img01/img07;
+  feet outboard per 2026-10-09 sketch, one part serves both sides, #1341),
+  bracket-hold-down-screw x2 (MHA-CH-VN-57, ``rocker_bracket_seat_layout``),
+  and sh-vn-arbor-set-screw x2 (MHA-SH-VN-54).
+* fulcrum-keeper x2 (MHA-CH-07; ch17 p.40 / ch30 p008; 2026-08-02; lug
+  mid-planes at (199.9, STACK_MID_Z ± 75.0)), frame-side-screw x2
+  (MHA-CH-VN-52, #2-56 taps at STACK_MID_Z ± 83.0, lever-bank mid-plane z
+  -0.504), and fulcrum-set-screw x2 (MHA-CH-VN-55, #1-72).
+* rocker-arm x20, connecting-rod x20, amplitude-bar x20, channel-lever x20
+  (2026-09-02 integral hubs; lever hubs touch face-to-face at station pitch,
+  shorter rocker hubs stand clear on their stations, #3114), sh-vn-pivot-pin
+  x40 (MHA-SH-VN-58, McMaster 90145A299 5/64 dowels: RodPin lock-mated to rod,
+  BarPin lock-mated to bar), channel-spring-installed x20 (McMaster 9432K31,
+  one part with per-length configurations, #1610), and spring-hook x20
+  (McMaster 9489T111 eyebolts threaded directly into summing plate without nuts).
 
-* pivot-shaft x1 (rocker bank at (72.9, 253.8), along Z; a plain rod whose
-  cylinder spans both ears' outer faces, each end domed, held axially and in
-  rotation by two set screws on flats milled at the ears -- rocker_bank_layout;
-  the arms float on it between the ears, each located by its rod, with no
-  spring or thrust washers, #3114) +
-  fulcrum-shaft x1 (lever bank at (199.9, 1061.3932); plain Ø6.35 x 166.4,
-  domed 1.025 proud of each keeper lug, set-screw flats up)
-* pivot-bracket x2 (2026-09 photo re-derive, ch14 page002_img01/img07: the
-  black foot-and-ear brackets on the rocker-arm-support's top, at the
-  fit-up-located S/N stations (the old chrome pivot-ball-mount pair is retired
-  -- photo-refuted, and its south pillar stood 19 mm past the support's end
-  in mid-air); since the 2026-10-09 sketch both feet run OUTBOARD, and one
-  MHA-CH-08 serves both sides, flush with the south support end face and
-  short of the north one, #1341) +
-  bracket-hold-down-screw x2 (MHA-CH-VN-57, one down through each foot into
-  the support's transferred #8-32 seat -- rocker_bracket_seat_layout) +
-  sh-vn-arbor-set-screw x2 (MHA-SH-VN-54, one down through each MHA-CH-08 ear's
-  apex onto the shaft's flat)
-* fulcrum-keeper x2 + frame-side-screw x2 + fulcrum-set-screw x2 (the black
-  shaft-END brackets on the top-frame west rail top face -- ch17 p.40
-  bottom-left / ch30 p008; lug mid-planes at (199.9, STACK_MID_Z +- 75.0), the
-  shaft through their reamed bores; one #1-72 cup-point set screw down
-  through each crown onto the shaft's flat (its only axial and rotational
-  location); feet outboard, screwed down into the rail's tapped #2-56 holes
-  at STACK_MID_Z +- 83.0 (the lever-bank mid-plane, z -0.504); replaces
-  the photo-refuted chrome baluster lever pair, 2026-08-02)
-* rocker-arm x20, connecting-rod x20, amplitude-bar x20, channel-lever
-  x20 (2026-09-02: the arms and levers carry INTEGRAL hubs -- the 19 + 19
-  spacer bushings are retired; the lever hubs set the station pitch face on
-  face, the shorter rocker hubs stand apart on their stations, #3114),
-  sh-vn-pivot-pin x40 (MHA-SH-VN-58, McMaster 90145A299 5/64 dowels; per
-  channel one RodPin pressed through the rod's fork tines and running in its
-  arm's #47 rod hole, lock-mated to the rod, then one BarPin pressed through
-  the bar's top-notch cheeks and running in its lever's #47 bar-pin hole,
-  lock-mated to the bar),
-  channel-spring-installed x20 (McMaster 9432K31, one part whose
-  configurations are its fixed measured installed lengths, #1610),
-  spring-hook x20 (McMaster 9489T111 eyebolts, supplied nuts omitted;
-  their shanks thread directly into the summing plate)
+At crank home the integral cam lobes stand vertical (+1.5 deg tooth-in-gap
+lock, #749). ``channel_kinematics`` solves rod, rocker, bar, and lever poses
+(neutral lever tilt -0.002 deg). ``settled_spring_seats`` supplies the fixed
+measured spring placements per amplitude; eye centres are not pin-contact
+points, and lower-anchor engagement and clearances are gated at the top level.
 
-At crank home the integral cam lobes stand vertical: each gear's lobe is cut
-half a tooth pitch clockwise of its crest, so the drive train's +1.5 degree
-tooth-in-gap lock turns it up (#749). ``channel_kinematics``
-solves the rod, rocker, bar and lever poses from that configured geometry.
-The bar rests its foot-notch roof on the tilted arm's top-edge arc
-(contact at the bar's +X edge, machine frame); the bar's top pin height
-leaves the levers essentially level (-0.002 deg at neutral, the ch14 ROM
-re-derive rest pose). Purchased 9432K31 hooks seat in the existing lever
-holes and in 9489T111 lower eyes. The lower anchors thread directly into
-the summing plate, without nuts. ``settled_spring_seats`` loads the fixed
-measured placement table for each supported amplitude; the build performs
-no native fitting or trial motion. Eye centres are not pin-contact points. The
-lower anchors' threaded engagement and clearances are checked at the top level.
+Orientation: each amplitude bar rotates Ry(-90) in machine frame so its end
+slots and Ø2 top pin hole run along Z; spring end-hooks sit perpendicular to
+the lever face. Channel stations are z_j = -69.0839 + 7.62 j (.300 in pitch,
+#1038). Flat connecting rods place cam, rod, arm, bar, lever, and spring
+mid-planes at z_j + ARM_MID_DZ (-3.81, #743).
 
-Orientation notes: the amplitude bar is rotated 90 deg about its long
-axis (Ry(-90), machine frame) so its end slots and O2 top pin hole run
-across Z, straddling the 2.5 arm / 3.0 lever; the spring's end-hook ring
-lies perpendicular to the lever face. Channel
-stations: z_j = -69.0839 + 7.62 j (.300 in pitch, #1038). The connecting rod
-is flat -- ring, shank and fork share one mid-plane -- so the cam, the rod,
-the arm/bar/lever mid-planes and the spring stations all sit at z_j +
-ARM_MID_DZ (= the cam plane, -3.81: half the cylinder gear's 7.62 stacking
-thickness, the ring
-centred in its closed slot, #743). Each rod's U-shaped fork straddles its
-arm in that plane.
+Mate scheme:
+  * Radial joints use axis-to-axis coincident mates; rocker is each channel's
+    Z anchor (ch 0 on Front datum, j >= 1 at j * PITCH off ch 0 rocker, #3114),
+    and rod, lever, and bar (MidWidth plane) sit coincident to their rocker's
+    mid-plane.
+  * Fulcrum shaft, brackets, keepers, screws, springs, and hooks are fixed at
+    their authored or measured transforms.
+  * Each channel keeps 3 free operational DOF (rocker swing, rod follow, bar
+    amplitude), recorded to ``.channel.dof.json`` for verify:kinematics. The
+    lever is coupled to the rocker via the J5 foot-on-arc distance mate.
+  * Allowed overlaps are limited to pressed pins and ear set-screw threads
+    (``_ch_channel_interference``).
 
-Operational DOF use semantic contact mates; fixed hardware and the static
-spring bank retain their measured transforms. Radial joints are concentric
-or coincident, and parts within a channel slice share an axial reference:
-  * rocker/lever concentric on the shaft OD; rod/bar coincident axis-to-
-    axis on the named bore axes (the revolute radials);
-  * the rocker is each channel's Z ANCHOR: channel 0 sits on the Front
-    datum; every other rocker is j * PITCH off channel 0's rocker
-    mid-plane (its station; the hubs do not touch, #3114);
-    the rod, the lever and the amplitude bar are seated COINCIDENT to the
-    rocker's mid-plane (rod/lever Front plane / bar MidWidth plane), so a
-    channel's parts share ONE Z reference;
-  * the fulcrum shaft and the static bank hardware are fixed at their
-    authored transforms;
-  * springs and lower anchors are grounded at fixed measured / threaded
-    installation transforms; their actual final contacts are statically gated.
-Each of the rocker/rod/bar joints keeps its operational DOF genuinely
-FREE (rocker swing + rod follow + bar amplitude -- 3 live DOF per
-channel); each freed DOF's drive spec is recorded into the assembly's
-DOF manifest (`.channel.dof.json`) for the transient verify:kinematics
-replays, never authored. The channel LEVER carries no pin of its own:
-the J5 foot-on-arc coupling (the bar's foot axis held at its as-solved
-radius from the rocker's arc-centre axis) closes the rocker -> bar ->
-lever chain, so dragging the rocker articulates the whole channel and
-the lever reads under-constrained WITH it (coupled, magnifier-wheel
-style, not separately freed). Far-side mate flips are caught by
-reading back the origin and re-adding flipped. Saved state: every
-component fixed, fully defined or coupled-free, zero interference
-(face-flush and tangent contacts allowed; the rod and bar pivot pins'
-modelled press in their reamed holes and the apex set screws' threads in
-the ears' taps are the volume-bounded exceptions, _ch_channel_interference).
+Only seed channels (ch 0 plus the first channel >= 1 of each distinct
+amplitude) are authored mate-by-mate; remaining channels use ``CopyWithMates2``
+on the 4-part, 9-mate slice (see ``_cwm.py``), re-pointing J1a to channel 0's
+rocker at j * PITCH (Repeat=false + NewEntityToMateTo). Copies are driven to
+their design poses with transient drivers, freed, verified from the model, and
+re-ledgered. Pivot pins stay outside the slice and lock-mate after all chains
+are solved.
 
-Only the SEED channels are authored mate-by-mate: channel 0 (the global
-Z anchor) plus the first channel >= 1 of each distinct amplitude value.
-Every other channel is ONE CopyWithMates2 of its seed's 4-part slice
-(rocker + rod + bar + lever, 9 mates -- see _cwm.py for the pinned
-native-call contract). The J1a axial dim is re-pointed to channel 0's
-rocker (Repeat=false + NewEntityToMateTo) at j * PITCH -- the SAME seat the
-authored channels use -- so a copy is topologically identical to an
-authored channel. The copied mates pin a copy only up
-to its 3 free operational DOF, so its design pose is PUT (no solve)
-right after the copy and one closing rebuild solves everything from
-that consistent state. The call's return value lies, so each copy is
-then proven from the model -- pose = seed pose translated down-spine,
-per-part mate count = the seed's, constrained status under-constrained
--- and its 3 freed-DOF drive specs are recorded exactly like an
-authored channel's, its pose re-anchored into the ledger. Both pin
-families stay OUTSIDE the slice: once every chain is landed, each rod-pivot
-pin is inserted on its rod's actual pin axis and lock-mated to that rod (it
-is retained in the fork), and each bar pivot pin is inserted on its bar's
-actual top pin bore and lock-mated to that bar (it is pressed in the bar and
-runs in the lever); neither adds a DOF, so the pinned slice contract never
-sees them.
-
-The cams themselves live in dt-drive-train.SLDASM (integral with the
-cylinder gears); the frame, supports and top-frame ring in fr-frame.SLDASM.
-Cross-subassembly fits are checked at the top level (M6.5).
-
-Dimensions: cad/DIMENSIONS.md ch. 14 layout + "Channel & top-frame
-layout" tables.
+Cams live in ``dt-drive-train.SLDASM``; frame, supports, and top-frame ring in
+``fr-frame.SLDASM``. Cross-subassembly fits are checked at the top level (M6.5).
+Dimensions: cad/DIMENSIONS.md ch. 14 layout and "Channel & top-frame layout".
 
 Run (SolidWorks already open)::
 
@@ -238,39 +166,19 @@ from ch_fulcrum_shaft_spec import (
 )
 from dt_cylinder_gear_spec import CAM_THICKNESS as CYL_CAM_THICKNESS
 from dt_cylinder_gear_spec import FACE_WIDTH as CYL_FACE_WIDTH
-from dt_cylinder_gear_spec import ECCENTRICITY as CAM_ECC  # cam lobe throw (mm):
-
-# imported, NOT copied, so the rod ring stays concentric with the cam when the
-# throw is rescaled. A stale 5.08 hardcode (the pre-re-anchor throw) survived the
-# OD-62.2 re-anchor that moved ECCENTRICITY to 3.06, mislocating the ring 2.02 mm
-# south of the lobe -> the Ø30.8 bore dug into the Ø30.6 cam (20 x 171.67 mm^3).
-from ch_connecting_rod_spec import CENTER_DISTANCE as ROD_C2C  # ring centre ->
-
-# rocker pin (imported, NOT copied -- the part and the assembly must agree on
-# the link length or the J2 revolute drags the ring off the cam). Solved for
-# the LEVEL rest pose: the rod from the level arm's pin down to the lobe-up
-# cam centre.  Imported from the PURE-DATA spec, not the part builder:
-# the builder's closure carries drawing prose, and pulling it here made every
-# notes edit full-rebuild this assembly (codex #354).
+from dt_cylinder_gear_spec import ECCENTRICITY as CAM_ECC  # cam lobe throw (mm)
+# Imported from pure-data specs (never the part builders, which pull drawing
+# notes into this assembly's cache key, codex #354) so link lengths stay synced.
+from ch_connecting_rod_spec import CENTER_DISTANCE as ROD_C2C
 from ch_connecting_rod_spec import FORK_THICKNESS as ROD_FORK_THICKNESS
 import sh_vn_pivot_pin_bar_spec as _bar_pin
 import sh_vn_pivot_pin_rod_spec as _rod_pin
-from _rocker_interface import ROD_HOLE_X as ARM_ROD_HOLE_X  # rod pin x in the arm
-from _rocker_interface import ROD_HOLE_Y as ARM_ROD_PIN_LOCAL_Y  # rod pin y: LOW
-
-# in the strap (bottom-arc y + 5.3, ch14 fan photo), NOT mid-depth like the pivot
-from _rocker_interface import PIVOT_MID_Y as ARM_PIVOT_LOCAL_Y  # 8.0: strap mid-depth
-
-# at the pivot. Same imported-not-copied rule as CAM_ECC, and for the same
-# reason: the rocker's rod-pin bore is NOT level with the pivot bore
-# (ROD_HOLE_Y = 15.30 vs 8.0). ``channel_kinematics.arc_geometry`` must model
-# the intrinsic 3.28 deg lever angle or the placed pin lands 7 mm off and the J2
-# revolute drags the ring off the cam (the 0.9 deg/0.4 mm version of this slip
-# already cost 20 x 20.27 mm^3 of cylinder-gear interference at the top level).
-from _rocker_interface import CENTER_Y as ARM_ARC_CENTER_LOCAL_Y  # 816: arm-local arc
-
-# centre above the frame origin (the book bottom edge, BOOK_TOP_RADIUS + BOOK_DEPTH), shared with the
-# offline error budget so the slide-arc height is never copied.
+from _rocker_interface import ROD_HOLE_X as ARM_ROD_HOLE_X
+from _rocker_interface import ROD_HOLE_Y as ARM_ROD_PIN_LOCAL_Y  # bottom-arc y + 5.3 (ch14 fan photo)
+from _rocker_interface import PIVOT_MID_Y as ARM_PIVOT_LOCAL_Y  # 8.0: strap mid-depth at pivot
+# ROD_HOLE_Y (15.30) sits above pivot (8.0); channel_kinematics.arc_geometry
+# accounts for the 3.28 deg intrinsic lever angle so J2 stays on the cam.
+from _rocker_interface import CENTER_Y as ARM_ARC_CENTER_LOCAL_Y  # 816: arc centre above origin
 from channel_frame_geom import (  # machine-frame shaft axes + cam home, shared with error_budget
     CAM_HOME_PHASE_DEG,
     CAM_SHAFT_XY,
@@ -283,9 +191,8 @@ ASM_NAME = "ch-channel"
 # --- machine stations -------------------------------------------------------
 import os  # noqa: E402
 
-# Channels physically built. Default = machine.yaml channels.active_count, the
-# BUILD-SPEED KNOB: drop it below 20 for debugging iterations, 20 = the full
-# machine (see _config.active_count). CHANNEL_COUNT env still overrides for tests.
+# Channels built: defaults to machine.yaml channels.active_count (20 for full
+# machine; lower for fast debug iterations). CHANNEL_COUNT env overrides for tests.
 CHANNELS = int(os.environ.get("CHANNEL_COUNT", str(_config.active_count())))
 
 Z0 = _config.machine("channels", "station_z0_mm")  # channel 0 gear plane (machine.yaml)
@@ -296,21 +203,16 @@ if abs(Z0 - CHANNEL_Z0) > 1e-9:
     )
 from rocker_bank_layout import ARM_MID_DZ  # noqa: E402  (cam/rod/arm/bar/lever mid-plane at z_j + ARM_MID_DZ)
 
-# End-for-end cylinder gear: the cam / rod-ring mid-plane sits half the gear's
-# overall (stacking) thickness south of z_j, centred in the closed rod slot
-# between gear j's web and gear j-1's back face (#743 solid stack).
+# Cam/rod-ring mid-plane sits half the cylinder gear's stacking thickness south
+# of z_j, centred in the closed slot between gear j and gear j-1 (#743).
 CAM_DZ = -(CYL_FACE_WIDTH + CYL_CAM_THICKNESS) / 2.0
-# The rod is flat (ring, shank and fork share one mid-plane) and its fork
-# straddles the arm, so the cam plane IS the arm plane: the rocker bank sits on
-# cam_plane.CAM_MID_DZ. The J2 axial mate is a coincident mid-plane
-# mate only because of this.
+# Flat connecting rod puts cam, rod, and arm on one mid-plane (required for
+# the J2 coincident mid-plane mate).
 if abs(CAM_DZ - ARM_MID_DZ) > 1e-9:
     raise AssertionError(
         f"cam / rod mid-plane z_j{CAM_DZ:+.5f} != arm mid-plane z_j{ARM_MID_DZ:+.5f}"
     )
-# The rod pivot pin is modelled installed: flush with both fork faces, its
-# axial mid-plane on its Front Plane, lock-mated to the rod's Front Plane -- the
-# rod mid-plane, which the J2 coincident mate puts on the arm mid-plane.
+# Rod pivot pin sits flush with both fork faces, lock-mated to the rod Front plane.
 if abs(_rod_pin.PIN_INSTALLED_LENGTH - ROD_FORK_THICKNESS) > 1e-9:
     raise AssertionError(
         f"rod pivot pin length {_rod_pin.PIN_INSTALLED_LENGTH:g} != fork thickness"
@@ -318,51 +220,32 @@ if abs(_rod_pin.PIN_INSTALLED_LENGTH - ROD_FORK_THICKNESS) > 1e-9:
     )
 
 # --- rocker bank ------------------------------------------------------------
-# PIVOT (72.9, 253.8): the rocker pivot shaft axis -- imported from channel_frame_geom.
-# True pivot->rod-pin lever: 127.37 along the arm (near the rod-side tip) PLUS
-# the low pin's rise above the pivot bore (ROD_HOLE_Y 15.30 - 8.0 = 7.30).
-# Length 127.583; the intrinsic lever angle beta (3.2813 deg above the arm's
-# +X) must come OFF the solved pin azimuth to get the arm tilt (see
-# ``channel_kinematics.arc_geometry``) -- at this lever the rise is 7.30 mm, so
-# ignoring beta is no longer a 0.4 mm nudge but a 7 mm catastrophe.
+# PIVOT (72.9, 253.8) from channel_frame_geom. Pivot-to-rod-pin lever is
+# (127.37, 15.30 - 8.0 = 7.30), length 127.583, intrinsic angle beta = 3.2813
+# deg (subtracted in channel_kinematics.arc_geometry to recover arm tilt).
 
 # --- drive interface (default state) ----------------------------------------
-# CAM_HOME_PHASE_DEG, X_DRUM, Y_DRIVE: imported from channel_frame_geom (the
-# cam lobe's direction off vertical at crank home -- nil: MHA-DT-12 cuts its
-# lobe half a pitch clockwise of the crest, so the drive train's tooth-in-gap
-# lock leaves it up, #749 -- and the drum shaft axis) -- NOT copied, so the
-# offline error budget and both assemblies read one source. The integral cam
-# (lobe UP at notch-up, the cos-mode top of stroke per the ch14 end views)
-# swings with the gear, so the rod ring rides the cam centre CAM_HOME_PHASE_DEG
-# off the arbor's vertical. The end-for-end gear flip reverses local Z only;
-# the lobe and therefore this XY centre stay put. CAM_ECC is imported above.
+# CAM_HOME_PHASE_DEG, X_DRUM, Y_DRIVE come from channel_frame_geom (shared with
+# error_budget). MHA-DT-12 cuts its lobe half a pitch clockwise of the crest so
+# the drive train's +1.5 deg lock leaves the lobe vertical at home (#749).
 X_DRUM, Y_DRIVE = CAM_SHAFT_XY
 RING_CENTER = (
     X_DRUM + CAM_ECC * math.sin(math.radians(CAM_HOME_PHASE_DEG)),
     Y_DRIVE + CAM_ECC * math.cos(math.radians(CAM_HOME_PHASE_DEG)),
-)  # Shared cone-line height; the rod length follows this cam centre.
-# ROD_C2C is imported from ch_connecting_rod_spec.CENTER_DISTANCE:
-# VERTICAL rod (ch30): every rod hangs from the arm's rod-side tip onto its
-# cam -- the pin (ROD_HOLE_X out from the mid-seesaw pivot) sits above the cam
-# centre WITH THE ARM LEVEL, the rod leaning channel_kinematics.ROD_LEAN_DEG
-# (0.082 deg: the pin was solved plumb over the 1.5 deg-phased centre, #749;
-# delegated ruling 2026-11-20, no precedent, owner review #2144)
-# (arm tilt 0: the ch14
-# end views show the 0-crank tip row flat, and the GT rocker-corner
-# triangulation lands the arm's rod-side end at machine x -60 -- the level-pose
-# bottom-arc end predicts -59.9). Supersedes the 144.75 lobe-down closure at
-# rest tilt -7.8158 deg, and the oblique 163.18/180.83 era before it.
+)  # Shared cone-line height; rod length tracks this cam centre.
+# ROD_C2C (ch_connecting_rod_spec.CENTER_DISTANCE) closes the link with the
+# rocker level (ch14 0-crank end views; GT triangulation -59.9 vs -60) and the
+# rod leaning channel_kinematics.ROD_LEAN_DEG (0.082 deg, #749; delegated
+# ruling 2026-11-20, owner review #2144).
 
 # --- amplitude bars ---------------------------------------------------------
-# Imported, NOT copied (same rule as CAM_ECC): the offline error budget reads
-# ch_amplitude_bar_spec for the bar's rigid-link length and notch-roof contact,
-# so a copy here could drift from what check:budget certifies.
+# Imported from ch_amplitude_bar_spec (shared with offline error_budget).
 from ch_amplitude_bar_spec import (  # noqa: E402
     BAR_WIDTH,  # 6.35 square section
     TOP_PIN_Y as BAR_TOP_PIN_Y,  # 801.9432
 )
-# The bar pivot pin is placed in its BarPin member: flush with both bar faces,
-# centred on the bar's top pin bore at mid-width, lock-mated to the bar.
+# Bar pivot pin sits flush with both bar faces, centred on the top pin bore and
+# lock-mated to the bar.
 if abs(_bar_pin.PIN_INSTALLED_LENGTH - BAR_WIDTH) > 1e-9:
     raise AssertionError(
         f"bar pivot pin length {_bar_pin.PIN_INSTALLED_LENGTH:g} != bar width"
@@ -370,9 +253,8 @@ if abs(_bar_pin.PIN_INSTALLED_LENGTH - BAR_WIDTH) > 1e-9:
     )
 
 # --- lever bank -------------------------------------------------------------
-# FULCRUM (199.9, 1061.3932): the lever fulcrum shaft axis -- imported from channel_frame_geom.
-# The lever's two transfer arms -- imported, NOT copied, for the budget's sake
-# (ch_channel_lever_spec is what error_budget.nominal() reads).
+# FULCRUM (199.9, 1061.3932) from channel_frame_geom; lever dims from
+# ch_channel_lever_spec (shared with error_budget.nominal()).
 from ch_channel_lever_spec import (  # noqa: E402
     BAR_PIN_X as LEVER_BAR_PIN_X,  # 127.0, fulcrum -> bar-pin c2c, 5"
     LEVER_THICKNESS,  # .118
@@ -382,13 +264,10 @@ from ch_channel_lever_spec import (  # noqa: E402
 # --- supports / mounts ------------------------------------------------------
 SUPPORT_APEX_Y = 228.6
 CHANNEL_BANK_REAR_SHIFT = MECHANISM_Z_SHIFT
-# Rocker pivot brackets, shaft and set screws (#948, PR #1292; user,
-# 2026-10-10; #3114): the rocker bank's ends, from rocker_bank_layout. The
-# arms float on the shaft, each located along the bank by its own rod, so
-# nothing bears on an ear: each end hub stands clear of its ear's inner face
-# (END_FLOAT). The plain shaft is held by one MHA-SH-VN-54 set screw per ear
-# on a flat. Feet outboard to the rocker-arm-support's +-90.25 end faces (it
-# is the only stand; the old south "A-frame" is gone).
+# Rocker pivot brackets, shaft, and set screws (#948, PR #1292; user
+# 2026-10-10; #3114; rocker_bank_layout). Arms float clear of both ears
+# (END_FLOAT); one MHA-SH-VN-54 set screw per ear holds the shaft on its flat.
+# Feet run outboard toward the rocker-arm-support's +-90.25 end faces.
 from rocker_bank_layout import (  # noqa: E402
     NORTH_EAR_INNER_Z,
     PIVOT_BRACKET_Z,
@@ -404,7 +283,7 @@ from ch_pivot_shaft_spec import FLAT_DEPTH as _PIVOT_FLAT_DEPTH  # noqa: E402
 from ch_pivot_shaft_spec import SHAFT_DIA as _PIVOT_SHAFT_DIA  # noqa: E402
 import ch_pivot_bracket_spec as _bracket_spec  # noqa: E402
 
-# The pivot shaft's origin is its NORTH cylinder end (its body runs -Z).
+# Pivot shaft origin is its north cylinder end (body runs toward -Z).
 PIVOT_SHAFT_Z = PIVOT_SHAFT_NORTH_Z
 if abs(_STACK_MID_Z - (Z0 + ARM_MID_DZ + 19 * PITCH / 2.0)) > 1e-9:
     raise AssertionError(
@@ -443,13 +322,9 @@ if (
     < _ROCKER_RUNNING_FLOOR
 ):
     raise AssertionError("an end rocker hub does not clear its bracket ear")
-# Apex set screws (MHA-SH-VN-54, user 2026-10-10): the part's cup end is its
-# origin and its axis +Y (build_sh_vn_arbor_set_screw, the drive train's IDENTITY
-# placement), so IDENTITY at the flat's height drops each one down through its
-# ear's apex tap onto the flat. The shaft is the concentric seed, so the cup
-# sits on the MODELLED flat, as the arbor's screws sit on the modelled arbor
-# top (build_dt_drive_train_assembly SET_SCREW_TIP_Y). IDENTITY keeps the
-# shaft's part +Y, its flats, on machine +Y.
+# Apex set screws (MHA-SH-VN-54, user 2026-10-10): cup end at part origin,
+# axis along +Y (build_sh_vn_arbor_set_screw). Placed at identity at the
+# modelled flat height (matching build_dt_drive_train_assembly SET_SCREW_TIP_Y).
 from sh_vn_arbor_set_screw_spec import LENGTH as _SET_SCREW_LEN  # noqa: E402
 from sh_vn_arbor_set_screw_spec import THREAD as _SET_SCREW_THREAD  # noqa: E402
 
@@ -535,12 +410,9 @@ if abs(FULCRUM_SHAFT_Z - _STACK_MID_Z) > 1e-9:
 # Part +X (outboard) -> machine +Z for the rear keeper; ROT_Y_POS90 maps
 # +X -> machine -Z for the flipped front keeper.
 ROT_Y_NEG90 = [[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]
-# Fulcrum end keepers (MHA-CH-07) replace the baluster lever pair (the ch17
-# p.40 / ch30 p008 black shaft-END brackets). Each lug's inner face must float
-# clear of the end lever hub: the levers sit at hub_mid_z(j) (= z_j +
-# ARM_MID_DZ, asserted above) with their integral hubs one pitch long, so the
-# bank ends half a hub past the end levers (-76.704 / +75.696; floats 0.508
-# with KEEPER_Z_OFF 3.180 in, #1038 re-pitch).
+# Fulcrum end keepers (MHA-CH-07; ch17 p.40 / ch30 p008). Each lug inner face
+# floats clear of the lever-hub bank (-76.704 / +75.696; 0.508 float with
+# KEEPER_Z_OFF = 3.180 in, #1038 re-pitch).
 from ch_channel_lever_spec import HUB_LENGTH as LEVER_HUB_LENGTH  # noqa: E402
 
 KEEPER_HUB_FLOAT_MIN = 0.25
@@ -585,9 +457,8 @@ import ch_vn_spring_hook_spec  # noqa: E402
 import sm_summing_lever_spec  # noqa: E402
 from stock_anchor_geom import ANCHOR_9489T111  # noqa: E402
 
-# Bushing OD radii (for the concentric "rides the shaft" seat): the bushing OD
-# face is the unambiguous concentric reference -- it is the only geometry at this
-# radius in the inter-channel gap (the shaft is Ø6.35, the OD Ø10/Ø12).
+# Bushing OD faces (Ø10/Ø12 vs Ø6.35 shaft) are the unambiguous concentric
+# references in the inter-channel gap.
 from _hole_spec import blind_cut_dia_mm  # noqa: E402
 from ch_channel_lever_spec import HUB_LENGTH as LEVER_HUB_LENGTH  # noqa: E402
 from ch_pivot_bracket_spec import FOOT_H as PIVOT_BRACKET_FOOT_H  # noqa: E402
@@ -625,14 +496,12 @@ BAR_FOOT_LOCAL = [
     BAR_WIDTH / 2.0,
 ]  # bar Axis2 (foot, ~802 mm arm)
 
-# --- CopyWithMates2 slice replication (PR #220 probes -> production) ---------
-# A channel's 4 moving parts + their 9 mates are one repeatable SLICE: author
-# it once per amplitude value (the seed), then replicate every same-amplitude
-# channel with ONE native CopyWithMates2 call (~1-2 s) instead of re-authoring
-# (~12-20 s of per-mate solves). Contract + pinned rules live in _cwm.py.
+# --- CopyWithMates2 slice replication (PR #220) -----------------------------
+# Each channel's 4 moving parts and 9 mates form one repeatable slice: author
+# once per distinct amplitude (seed), then replicate remaining channels with
+# CopyWithMates2 (~1-2 s vs ~12-20 s per channel). Contract lives in _cwm.py.
 CHAIN_PARTS = ("ch-rocker-arm", "ch-connecting-rod", "ch-amplitude-bar", "ch-channel-lever")
-# Every part a slice mate can reference, for owner classification (anything
-# else -- root planes -- maps to "ROOT" in mates_with_owners).
+# Part prefixes a slice mate can reference; root planes map to "ROOT".
 _CWM_PREFIXES = set(CHAIN_PARTS) | {
     "ch-pivot-shaft",
     "ch-fulcrum-shaft",
@@ -640,31 +509,12 @@ _CWM_PREFIXES = set(CHAIN_PARTS) | {
 
 
 def _copied_chain_instances(adapter: Any, j: int) -> dict[str, str]:
-    """The chain instances channel ``j``'s CopyWithMates2 created.
+    """Return the chain instances created by CopyWithMates2 for channel ``j``.
 
-    Named DETERMINISTICALLY rather than discovered by diffing the component
-    list. Every channel -- authored seed or copy -- contributes exactly one
-    instance of each chain part, in channel order, so channel ``j`` owns
-    ``f"{part}-{j + 1}"``. Verified against the built assembly (all four parts,
-    20 instances, contiguous 1..20) and the same idiom the drive-train cylinder
-    ladder already relies on (``f"cylinder-gear-{j + 1}"``).
-
-    This replaced a before/after ``component_names`` diff that cost ~3.0 s PER
-    COPY -- ~100 s over the 18 copies, 12% of the channel build. The diff could
-    not be made cheaper: of its ~1.5 s per scan, ``GetComponents(True)`` alone
-    measured ~1.0 s, so the scan had to go rather than shrink. Targeted lookups
-    measured ~10 ms each.
-
-    Fails loud in BOTH directions, which is what the diff's
-    "unexpected new component" check bought: the expected instance must EXIST
-    (else the copy dropped a part), and the NEXT one must NOT (else the copy
-    created extra instances, or the numbering rule this rests on has broken --
-    either way the caller must not silently mate the wrong components).
-
-    ONE span around the whole loop, not one per lookup: eight near-instant
-    ``GetComponentByName`` leaves per copy would be 144 over the 18 copies,
-    the per-item trace flood AGENTS.md rules out. The aggregate lands as
-    attributes, and a failure names its own component in the raised error.
+    Each channel owns ``f"{part}-{j + 1}"`` in channel order (same numbering as
+    ``cylinder-gear-{j + 1}``). Direct ``GetComponentByName`` lookups (~10 ms)
+    avoid ``GetComponents(True)`` scans (~1.0 s each, ~100 s across 18 copies),
+    verifying that ``j + 1`` exists and ``j + 2`` does not under one span.
     """
     with _telemetry.span("cwm.copied_instances", channel=j) as csp:
         asm = _early_bound(adapter.currentModel, "IAssemblyDoc")
@@ -690,20 +540,18 @@ def _copied_chain_instances(adapter: Any, j: int) -> dict[str, str]:
     return comps
 
 
-# The free-build slice: J1 radial+axial, J2 coaxial+axial, J4 radial+axial,
-# J3 radial+axial, J5 = 9 mates, of which 3 are EXTERNAL (J1 radial on the
-# pivot-shaft, J1a axial dim to the previous rocker -- the ONLY external dim --
-# and J4 radial on the fulcrum-shaft). A mate-scheme change moves these:
-# update them consciously, the slot audit below fails loud.
+# Free-build slice: 9 mates (J1, J2, J4, J3 radial+axial, plus J5), with 3
+# external mates (J1 radial on pivot-shaft, J1a axial dim, J4 radial on
+# fulcrum-shaft). Verified by the slot audit below.
 SLICE_MATES = 9
 SLICE_EXTERNAL = 3
-# Debug instrumentation for the copy path: per-part pose readbacks around the
-# pose landing + PNG snapshots of the model state (screenshot-first debugging).
+# Debug instrumentation for the copy path: per-part pose readbacks and PNG
+# snapshots (HARMONIC_CWM_DEBUG=1).
 _CWM_DEBUG = bool(os.environ.get("HARMONIC_CWM_DEBUG"))
 
 
 def _debug_png(adapter: Any, tag: str) -> None:
-    """Export front + isometric PNGs of the CURRENT model state under
+    """Export front and isometric PNGs of the current model state under
     ``cad/out/png/cwm-debug/`` (``HARMONIC_CWM_DEBUG=1`` only)."""
     if not _CWM_DEBUG:
         return
@@ -745,37 +593,27 @@ def _revolute(
     free_spin: str | None = None,
     pin_spin: bool = True,
 ) -> Any:
-    """Build one revolute joint pinned to its on-solution pose.
+    """Build one revolute joint at its on-solution pose.
 
-    The radial mate is the shaft's named axis *coincident* with the part's bore
-    axis (collinear lines = coaxial; AddMate5 rejects concentric on two axes,
-    and a point on the shaft's O.D. is a view-dependent pick, #916). Then the
-    axial (Z) seat, and a ``spin_driver`` on an off-pivot bore pins the
-    residual spin -> fully defined, on-target.
+    Radial mate uses axis-to-axis coincident (AddMate5 rejects concentric on
+    two axes, and shaft O.D. picks are view-dependent, #916), followed by the
+    axial Z seat and optional ``spin_driver`` on an off-pivot bore.
 
-    ``axial`` chooses the Z seat (the #110 "chain off a physical neighbor, not the
-    global datum" idiom):
+    ``axial`` modes (#110 neighbour-chaining idiom):
+    * ``("datum",)``: distance from part Front plane to assembly Front datum
+      (channel 0's rocker).
+    * ``("coincident", sibling)``: coincident mid-plane to a sibling in the
+      same channel slice.
+    * ``("distance", neighbor, d)``: distance ``d`` to a neighbour's Front plane.
 
-    * ``("datum",)`` -- distance from the part's mid-plane to the assembly Front
-      datum (= ``|tgt[2]|``). The single global Z anchor (channel 0's rocker).
-    * ``("coincident", sibling)`` -- coincident mid-plane to an already-placed
-      sibling sharing this channel's plane (the lever onto the rocker).
-    * ``("distance", neighbor, d)`` -- distance ``d`` from the part's mid-plane to
-      a NEIGHBOR part's Front plane (each rocker j>=1 onto the pivot-bushing in
-      the gap below it), so Z chains part->part instead of part->global datum.
-
-    ``free_spin`` (a key) makes the spin a freed operational DOF (the rocker
-    swing): recorded into the DOF manifest, not authored. ``None`` keeps it a
-    hard pin. ``pin_spin=False`` skips the spin driver entirely -- the caller
-    couples the residual spin through another mate (the channel lever's spin is
-    closed by the J5 foot-on-arc coupling, not a pin). Returns the spin mate
-    dict, or ``None`` when the spin was skipped.
+    ``free_spin`` records the spin in the DOF manifest without authoring it;
+    ``pin_spin=False`` skips the spin driver when another mate closes the DOF
+    (e.g. J5 foot-on-arc coupling for the lever). Returns the spin mate dict or
+    ``None``.
     """
     tgt = _org(adapter, comp)
-    # Capture the off-axis (spin) target at the PLACED design pose, BEFORE the
-    # radial/axial mates run. Measuring it afterwards freezes whatever sub-mm
-    # pose the mate solve drifted to. Each part is inserted on its exact mirrored
-    # transform, so the design pose IS the on-solution target.
+    # Capture spin target at the placed design pose before mating so sub-mm
+    # solver drift is not baked into the target.
     off_design = world_point(adapter, comp, off_axis_local)
     coincident_mate(
         adapter, axis_a, axis_b, label=f"{label} radial", verify=(comp, tgt)
@@ -812,8 +650,8 @@ def _revolute(
         raise RuntimeError(f"_revolute: unknown axial spec {axial!r}")
     if not pin_spin:
         return None
-    # ``free_spin`` (a key) records the spin into the DOF manifest instead of
-    # authoring it -- the rocker swing stays free. ``None`` keeps it a hard pin.
+    # ``free_spin`` records the spin in the DOF manifest instead of authoring
+    # it, keeping rocker swing free; ``None`` pins it.
     spin = spin_driver(
         adapter,
         named_ref(f"{off_axis_name}@{comp}", "AXIS"),
@@ -871,8 +709,8 @@ def _assert_spring_mount(
         raise RuntimeError(
             f"channel anchor neck stands {thread_top - top:.3f} mm off the plate top"
         )
-    # The production anchor is CUT to length, so its thread ends at the trimmed
-    # end, not at the vendor's 19.05 mm shank end.
+    # Production anchor is cut to length, so its thread ends at the trimmed end
+    # rather than the vendor's 19.05 mm shank end.
     thread_bottom = anchor_y + ch_vn_spring_hook_spec.TRIM.shank_end_y_mm
     engagement = min(top, thread_top) - max(bottom, thread_bottom)
     if abs(engagement - ch_vn_spring_hook_spec.THREAD_ENGAGEMENT_MM) > 1e-6:
@@ -949,20 +787,13 @@ def _finish_settings_feature(adapter, feature: str, dims: SketchDims) -> list:
 
 
 def _author_settings_reference(adapter) -> None:
-    """The fit-up's settings as model dimensions: no solid or pose edits, one
-    construction sketch per bank view (ch_channel_assembly_spec) -- a chain on
-    the pivot axis from the south ear's inner face through the north ear to
-    the shaft's north tip, and one leg on the fulcrum axis between the keeper
-    lugs' inner faces -- and one
-    for the keeper plan view (the MHA-FR-02 socket bore and boss, the boss's
-    keeper relief step, socket line, web centre line, the lug centre line
-    and the two inner-face stations, plus the inner web face as its only
-    non-construction line), each
-    dimensioned from
-    globals, banded, marked for the drawing and blanked (the mg
-    AxleStackReference pattern). On the Right plane, sketch x is machine -z
-    and sketch y is machine y; on the Top plane, sketch x is machine x and
-    sketch y is machine -z."""
+    """Author fit-up setting dimensions as blanked construction sketches
+    (``ch_channel_assembly_spec``, ``mg AxleStackReference`` pattern): pivot
+    axis chain (south ear inner face -> north ear -> shaft north tip), fulcrum
+    axis keeper-lug span, and keeper plan view (MHA-FR-02 socket bore/boss,
+    relief step, socket/web/lug centrelines, inner-face stations, and visible
+    inner web face). Right plane maps (x, y) to (-z, y); Top maps (x, y) to
+    (x, -z)."""
     spec = settings_spec
     pivot_xs = [-z for z in spec.PIVOT_CHAIN_Z]
     lug_xs = [-z for z in spec.LUG_INNER_FACE_Z]
@@ -1301,11 +1132,9 @@ def _prepare_native_spring_specs(amplitudes: list[float]) -> list[dict]:
 def build(adapter) -> dict[str, str]:
     # Flip seeds + free-DOF contract: cad/config/assemblies/<ASM_NAME>.yaml.
     activate_assembly_contract(ASM_NAME)
-    # The amplitude-bar station per channel IS the Fourier coefficient a_j
-    # (channels.yaml amplitude_mm, the square-wave preset). solve_state(a_j)
-    # repositions that channel's bar + lever; a_j = 0 is the neutral pose. The
-    # neutral state still anchors the amplitude-independent rocker/rod; the
-    # springs take their installed configurations of one part.
+    # Per-channel amplitude stations a_j (channels.yaml amplitude_mm).
+    # solve_state(a_j) positions each bar and lever; a_j = 0 anchors the
+    # amplitude-independent rocker/rod poses.
     amplitudes = _config.amplitudes()
     if any(a < 0.0 for a in amplitudes):
         raise RuntimeError(
@@ -1348,12 +1177,8 @@ def build(adapter) -> dict[str, str]:
     check("create_assembly", adapter.create_assembly())
     apply_package_model_units(adapter, assembly_contract(ASM_NAME).drawing_unit, label=ASM_NAME)
 
-    # Shafts. The pivot-shaft is inserted FIRST, so SolidWorks auto-fixes it as
-    # the assembly seed. The fulcrum-shaft and the rest of the static channel
-    # structure below (brackets, keepers and their
-    # screws) carry no operational DOF and have no contact partner inside this
-    # subassembly, so each is fixed at its exact authored transform. The shaft
-    # axes (machine frame, crank at -X) anchor the rocker/lever concentrics.
+    # Shafts. Insert pivot-shaft first so SolidWorks auto-fixes it as the seed;
+    # fulcrum-shaft and static bank hardware are fixed at their authored poses.
     pivot_shaft = place_component(
         adapter,
         "ch-pivot-shaft",
@@ -1380,13 +1205,9 @@ def build(adapter) -> dict[str, str]:
     pivot_axis = named_ref(f"shaft axis@{pivot_shaft}", "AXIS")
     fulcrum_axis = named_ref(f"shaft axis@{fulcrum}", "AXIS")
 
-    # Pivot brackets, fixed. Both seat on the rocker-arm-
-    # support's top (y 228.6). The part is an L (2026-09-02, ch14 p.27/28):
-    # its foot runs from the ear toward local +Z, OUTBOARD toward the support's
-    # end face (2026-10-09 sketch), so the north bracket (outboard = +Z) is
-    # IDENTITY and the south one is turned Ry180 about its own origin -- the
-    # bore stays on the pivot axis at (PIVOT[0], 253.8, mount_z) exactly, the
-    # foot flips to -Z. One part serves both sides.
+    # Pivot brackets on the rocker-arm-support top (y = 228.6; 2026-09-02 ch14
+    # p.27/28, 2026-10-09 sketch). Foot runs local +Z (outboard), so north is
+    # identity and south flips Ry180 about its origin (keeping bore on axis).
     for name in _bracket_sides.SIDES:
         mount_z = _bracket_sides.MOUNT_Z[name]
         foot_pos_z = _bracket_sides.OUTBOARD_SIGN[name] > 0.0
@@ -1423,14 +1244,9 @@ def build(adapter) -> dict[str, str]:
             IDENTITY,
             label=f"pivot-bracket hold-down z{screw_z:+.1f}",
         )
-    # Fulcrum end keepers (MHA-CH-07): the black shaft-END brackets of the
-    # ch17 p.40 closeup -- an upright lug carries the shaft in its reamed bore,
-    # the outboard foot screwed down to the rail top face. Part +X points
-    # outboard along the shaft: the rear (+Z) keeper maps part X -> machine +Z
-    # (Ry -90), the front keeper is the same part flipped (Ry +90). The
-    # keepers and their screws are fixed at their computed transforms: the
-    # foot screw head-flush in its counterbore, the set screw cup-down on the
-    # shaft flat under the crown tap (its part +Y runs cup -> socket, machine +Y).
+    # Fulcrum end keepers (MHA-CH-07; ch17 p.40 closeup): part +X points
+    # outboard, so rear (+Z) rotates Ry(-90) and front rotates Ry(+90). Keepers,
+    # flush foot screws, and set screws (part +Y cup -> socket) are fixed.
     for sign, euler, rows in (
         (1.0, [0.0, -90.0, 0.0], ROT_Y_NEG90),
         (-1.0, [0.0, 90.0, 0.0], ROT_Y_POS90),
@@ -1464,15 +1280,9 @@ def build(adapter) -> dict[str, str]:
             label=f"keeper set screw z{sign * KEEPER_Z_OFF:+.0f}",
         )
 
-    # No spacer bushings (2026-09-02): the rocker arms and channel levers
-    # carry integral hubs, so each channel's rocker takes its axial (Z) seat
-    # as a distance off channel 0's rocker mid-plane (the #110 neighbour
-    # idiom), and the lever rides coincident to its own rocker. The lever
-    # hubs are one PITCH long, face on face; the rocker hubs are shorter and
-    # stand HUB_GAP apart on their stations, each arm floating on the shaft
-    # with its rod (#3114). rocker_by_channel[j] is the rocker instance every
-    # later neighbour seat refers to; rod_by_channel[j] is the rod each
-    # rod-pivot pin is locked into.
+    # Integral hubs (2026-09-02): lever hubs touch at one station pitch; shorter
+    # rocker hubs stand HUB_GAP apart on their stations (#3114). Each rocker
+    # locates off channel 0's rocker (#110), with its lever coincident.
     rocker_by_channel: dict[int, str] = {}
     # The bar and lever each channel's BarPin joins (inserted once
     # every chain is landed, outside the CopyWithMates slice).
@@ -1491,50 +1301,29 @@ def build(adapter) -> dict[str, str]:
             f" feet (top {_foot_top:.2f})"
         )
 
-    # Per-channel chain: the four moving parts are inserted on-solution
-    # (ground=False) and joined by revolutes whose spin/axial dims are the
-    # per-channel suppressible drivers (see _revolute).
-    # Rocker + rod are amplitude-independent (same tilt every channel); the bar
-    # and lever are placed per channel from solve_state(a_j).
-    # The rocker/rod/lever parts are modeled crank-side (+X); the machine puts
-    # the crank at -X, so each picks up a fixed Ry(180) on top of its in-plane
-    # Rz tilt -- the proper-rotation realisation of the pre-#151 z-plane mirror
-    # (mirror_placement is gone). compose_rows(Rz(tilt), Ry180) IS that pose; the
-    # matching Euler comes back via euler_from_rows for insert_component.
+    # Rocker and rod are amplitude-independent; bar and lever follow
+    # solve_state(a_j). Parts modelled crank-side (+X) pick up Ry(180) under
+    # Rz(tilt) to match machine crank at -X (#151).
     arm_rows = compose_rows(rot_z_rows(state["arm_tilt"]), ROT_Y_180)
     rod_rows = compose_rows(rot_z_rows(state["rod_tilt"]), ROT_Y_180)
     t = math.radians(state["arm_tilt"])
     arm_origin_dx = ARM_PIVOT_LOCAL_Y * math.sin(t)  # -(0,8)*Rz offset
     arm_origin_dy = ARM_PIVOT_LOCAL_Y * math.cos(t)
 
-    # The springs and the two bushing banks are grounded repeated structure, but
-    # they are placed EXPLICITLY per channel (springs in the loop, bushings in
-    # each inter-channel gap) rather than seeded once and replicated by a
-    # LocalLinearPattern. The bushing banks are seed+pattern off the BankZ
-    # reference axis (see the block above the loop); the springs and spring-hooks
-    # are per-channel GROUNDED static parts with complete measured insert poses.
-    # They have no operational DOF, while their actual final lower/upper contacts
-    # are checked against the threaded hook and actual lever instances. The old
-    # 7-mates-per-channel locate battery bought nothing but about 140 late-
-    # assembly mate solves. Their specs are collected per channel and inserted
-    # in one AddComponents3 + one FixComponent after the chain loops
-    # (place_components_batch). The moving parts stay individual mated instances
-    # so each channel articulates independently for the Motion study, but they
-    # are not all authored one by one: only the seeds are. Same-amplitude channels
-    # are replicated from their seed's slice by CopyWithMates2, with each copy
-    # validated against the seed pose from the model.
+    # Static spring and hook instances are collected and inserted in one
+    # place_components_batch call (AddComponents3 + FixComponent); final
+    # contacts are verified statically. Moving chains stay mated instances,
+    # authored for seeds and replicated via CopyWithMates2.
     grounded_specs: list[dict[str, Any]] = []
     free_dof_keys: list[str] = []  # freed operational DOF recorded in the manifest
 
     def _author_channel(j: int, st: dict[str, float]) -> dict[str, str]:
-        """Author one channel's chain from scratch: place the 4 moving parts
-        on-solution and join them with the 9-mate slice (J1/J2/J4/J3/J5).
+        """Author one channel's 4-part, 9-mate chain from scratch (J1-J5).
 
-        The SEED path: run for channel 0 (the single global Z anchor) and once
-        per distinct amplitude value; every other channel is replicated from
-        its amplitude group's seed by one CopyWithMates2 call (the dispatch
-        loop below). Appends the channel's freed-DOF keys and returns the
-        part -> instance map (the copyable slice)."""
+        Run for channel 0 (global Z anchor) and the first channel >= 1 of each
+        distinct amplitude; remaining channels replicate from these seeds via
+        CopyWithMates2. Records freed-DOF keys and returns the part -> instance
+        map."""
         zj = z_station(j)
         z_mid = zj + ARM_MID_DZ
         # Bar rotated Ry(-90) (machine frame: local X slot -> +Z, local Z depth ->
@@ -1582,16 +1371,10 @@ def build(adapter) -> dict[str, str]:
             label=f"channel-lever ch{j:02d}",
         )
 
-        # J1 rocker revolute (shaft OD ↔ pivot bore). Axial Z: each arm stands
-        # on its station (rocker_bank_layout.hub_mid_z; it floats there with
-        # its rod, #3114), so
-        # rocker j sits j * PITCH off CHANNEL 0's rocker mid-plane -- always the
-        # authored anchor, never a copied slice's own rocker: CopyWithMates2
-        # re-binds any reference to a copied component onto the copy, so a
-        # 'previous rocker' reference collapsed the first copy's seat onto
-        # itself (swFeatureErrorMateIlldefine, 2026-09-02). Channel 0 is the
-        # single global Z anchor. The spin is a freed DOF: recorded, not
-        # authored, so the rocker swings about its pivot.
+        # J1 rocker revolute. Channel 0 anchors to the Front datum; rocker j >= 1
+        # sits j * PITCH off channel 0's rocker (#3114). Referencing channel 0
+        # avoids CopyWithMates2 rebinding a copied component onto itself
+        # (swFeatureErrorMateIlldefine, 2026-09-02). Spin stays free.
         axial = ("distance", rocker_by_channel[0], j * PITCH) if j >= 1 else ("datum",)
         _revolute(
             adapter,
@@ -1606,19 +1389,10 @@ def build(adapter) -> dict[str, str]:
             free_spin=f"rocker_angle_{j:02d}",
         )
         free_dof_keys.append(f"rocker_angle_{j:02d}")
-        # J2 connecting-rod: a REAL revolute on the rocker's rod pin (request #2),
-        # replacing the old design-pose pin to the global datums. The rod's pin
-        # bore (Axis2@rod) is made coaxial with the rocker's rod bore (Axis2@rocker)
-        # -- a coincident of two named axes (AddMate5 rejects concentric on axes);
-        # the rod is flat and its fork straddles the arm, so Z is a COINCIDENT
-        # mid-plane mate to the rocker's Front plane (CAM_DZ == ARM_MID_DZ,
-        # asserted at import); and the swing about the
-        # pin is a freed DOF (recorded on the rod's cam-ring bore Axis1@rod, not
-        # authored) so the rod follows the rocker. NB the cam ring's external
-        # journal (the cylinder-gear lobe) lives at the TOP level only; this
-        # channel-level revolute lets the ring float there -- validated channel-only
-        # for now (the ~0.39 mm lobe slack the old _pin_design_pose guarded is a
-        # top-level concern, deferred).
+        # J2 connecting-rod revolute on the rocker's rod pin: axis-to-axis
+        # coincident (AddMate5 rejects concentric on axes), coincident Front
+        # mid-planes (CAM_DZ == ARM_MID_DZ), and free swing recorded on the cam
+        # ring Axis1@rod (cam journal lives at top level).
         rod_tgt = _org(adapter, rod)
         rod_ring = world_point(adapter, rod, ROD_STRAP_BORE_LOCAL)
         rod_pin = world_point(adapter, rod, ROD_PIN_BORE_LOCAL)
@@ -1646,13 +1420,8 @@ def build(adapter) -> dict[str, str]:
             free_dof_key=f"rod_swing_{j:02d}",
         )
         free_dof_keys.append(f"rod_swing_{j:02d}")
-        # J4 lever revolute (fulcrum OD ↔ fulcrum bore). The lever shares the
-        # channel mid-plane with the rocker (both mid-plane extruded, both at
-        # z_mid), so its axial seat is a COINCIDENT mid-plane mate to the
-        # rocker's Front plane -- not a bare distance to the datum. NO spin pin
-        # (pin_spin=False): the lever's rotation is CLOSED by the J5 foot-on-arc
-        # coupling below (like the magnifier wheel's yoke -- coupled, not
-        # separately freed): swing the rocker and the bar + lever follow.
+        # J4 lever revolute: coincident mid-plane to its rocker, with no spin
+        # pin (pin_spin=False) because J5 foot-on-arc coupling drives lever tilt.
         _revolute(
             adapter,
             lever,
@@ -1665,17 +1434,10 @@ def build(adapter) -> dict[str, str]:
             axial=("coincident", rocker),
             pin_spin=False,
         )
-        # J3 bar — the amplitude-setting joint (p0). A real revolute hinges the
-        # bar at its top pin (Axis1@bar) coaxial with the lever's bar pin
-        # (Axis2@lever). The bar length equals the rocker's R800 arc radius, so
-        # the top pin rides the arc CENTRE while the foot rides the R800 arc
-        # itself (build_ch_rocker_arm docstring): swinging the bar about the top pin
-        # slides the foot ALONG the arc, and that swing IS the amplitude DOF
-        # (±88 mm seesaw, ch.15). The swing is a freed DOF whose drive spec —
-        # a distance from the foot axis (Axis2@bar) to the assembly Right
-        # Plane, i.e. the foot's X = the amplitude position — is recorded into
-        # the DOF manifest at today's solved contact. This is the explicit
-        # form of the generic foot-X spin_driver the other revolutes use.
+        # J3 amplitude-bar revolute: top pin (Axis1@bar) coaxial with lever bar
+        # pin (Axis2@lever). Swinging the R800 bar about its top pin slides the
+        # foot along the rocker's R800 arc (±88 mm seesaw, ch. 15); foot-X to
+        # assembly Right Plane is recorded as the free amplitude DOF.
         bar_tgt = _org(adapter, bar)
         foot = world_point(adapter, bar, BAR_FOOT_LOCAL)
         amplitude = foot[0] - pivot_w[0]  # foot X relative to the rocker pivot
@@ -1686,10 +1448,8 @@ def build(adapter) -> dict[str, str]:
             label=f"J3 bar ch{j:02d} radial (top-pin hinge)",
             verify=(bar, bar_tgt),
         )
-        # Axial seat: the bar straddles the rocker symmetrically, so its named
-        # MidWidth plane (local x = BarWidth/2) lands on the channel mid-plane.
-        # Seat it COINCIDENT to the rocker's Front (mid-)plane -- the semantic
-        # "bar mid-plane on the rocker mid-plane" contact -- not a bare distance.
+        # Seat the bar's MidWidth plane (local x = BarWidth/2) coincident to
+        # the rocker Front plane.
         coincident_mate(
             adapter,
             named_ref(f"MidWidth@{bar}", "PLANE"),
@@ -1697,38 +1457,21 @@ def build(adapter) -> dict[str, str]:
             label=f"J3 bar ch{j:02d} axial coincident mid-plane <- {rocker}",
             verify=(bar, bar_tgt),
         )
-        # The foot-X driver is a freed operational DOF (``free_dof_key``): the
-        # bar swings about its top pin = slides the foot along the rocker arc,
-        # the amplitude DOF (request #1), recorded as a part<->root-plane
-        # distance.
+        # Freed amplitude DOF recorded as foot-axis to assembly Right Plane distance.
         distance_driver(
             adapter,
             named_ref(f"Axis2@{bar}", "AXIS"),
             named_ref("Right Plane", "PLANE"),
-            foot[0],  # SIGNED: distance_driver abs()es the mate value but needs
-            # the sign to seed the seat side (which side of Right Plane the foot
-            # is on) so the recorded spec carries the correct flip for replay
+            foot[0],  # signed so distance_driver seeds the seat side for replay
             label=f"J3 bar ch{j:02d} AMPLITUDE drive foot-X={foot[0]:.2f} (amp {amplitude:+.1f})",
             verify=(bar, bar_tgt),
             free_dof_key=f"bar_amplitude_{j:02d}",
         )
         free_dof_keys.append(f"bar_amplitude_{j:02d}")
-        # J5 foot-on-arc COUPLING: the bar's foot axis (Axis2@bar) is held at
-        # its as-solved radius from the rocker's R800 arc-centre axis
-        # (Axis3@rocker) -- two Z-parallel axes, ONE unambiguous distance (the
-        # lever-wire stand-off idiom, no far-side flip). This is the slot
-        # contact that closes the rocker -> bar -> lever chain: swinging the
-        # rocker moves the arc centre, the foot follows at its radius, and the
-        # top-pin hinge turns the lever -- so the lever is COUPLED (magnifier-
-        # wheel style), not separately freed, and the free count stays 3 per
-        # channel. The radius is the design pose's own measure (per channel:
-        # the foot-notch contact offset rotates with the amplitude tilt), so
-        # the mate authors residual-free; it tracks the true roof-on-arc
-        # contact to first order (offset ~5 mm over R800 -- sub-visible).
-        # Analytic radius, all in the machine frame: the foot X is the +X-side
-        # station PIVOT[0] + a_j (matching solve_state's fx), the arc centre and
-        # bar_bottom come straight from the machine-frame solver (#151: was a
-        # pre-mirror PIVOT[0] - a_j mixed against the post-mirror foot readback).
+        # J5 foot-on-arc coupling: distance from bar foot (Axis2@bar) to rocker
+        # R800 arc centre (Axis3@rocker). Closes the rocker -> bar -> lever
+        # chain so lever tilt couples to rocker swing (keeping 3 free DOF per
+        # channel) and tracks roof-on-arc contact to first order (~5 mm over R800).
         arc_c = world_point(adapter, rocker, [0.0, ARM_ARC_CENTER_LOCAL_Y, 0.0])
         foot_r = math.hypot(foot[0] - arc_c[0], foot[1] - arc_c[1])
         want_r = math.hypot(
@@ -1756,16 +1499,11 @@ def build(adapter) -> dict[str, str]:
         }
 
     def _slice_slots(seed_comps: dict[str, str], seed_j: int) -> dict[str, Any]:
-        """Measure the seed slice's CopyWithMates2 slot layout: the array
-        length, the J1a dim's Values slot index, the seed parts' as-authored
-        transform arrays (the pose targets every copy is landed on) and their
-        per-part mate counts (the copy-completeness reference).
+        """Inspect the seed slice's CopyWithMates2 layout: mate count, J1a
+        dimension slot index, seed transforms, and per-part mate counts.
 
-        One mates_with_owners read serves both the slice-mate count tripwire
-        and the external slot mapping. Every expectation is asserted LOUD: a
-        mate-scheme change that silently mis-slots the ladder value would
-        re-value a live copied dim to 0.0 (the _cwm contract), so drift here
-        must fail the build, not mis-place a channel."""
+        Asserts SLICE_MATES, SLICE_EXTERNAL, and J1a slot identity so a
+        mate-scheme change fails rather than zeroing a live copied dimension."""
         slice_instances = set(seed_comps.values())
         rows = [
             r
@@ -1801,10 +1539,8 @@ def build(adapter) -> dict[str, str]:
                 f"J1a seed value {dim['mm']:.3f} mm != {seed_j} x PITCH"
                 f" {seed_j * PITCH:.3f} -- the axial anchor moved"
             )
-        # The seed's J1a side is CARRIED to each copy (flips[dim_slot]) via the
-        # Repeat=false + own-bushing idiom, so any seed side is honoured; the
-        # authored neighbour idiom (#110) produces flip=False. No always-positive
-        # ladder is needed anymore (see the copy site + _cwm.py module doc).
+        # Propagate the seed's J1a flip side via flips[dim_slot] (#110 idiom
+        # yields flip=False; see _cwm.py).
         arrays = {
             p: list(component_transform(adapter, n)) for p, n in seed_comps.items()
         }
@@ -1831,16 +1567,10 @@ def build(adapter) -> dict[str, str]:
             "foot": world_point(adapter, seed_comps["ch-amplitude-bar"], BAR_FOOT_LOCAL),
         }
 
-    # Per-channel chain, seed-and-replicate (PR #220 -> production). Channel 0
-    # is always authored (it is the single global Z anchor -- its J1a is a
-    # ROOT-datum distance at a negative station, so it is never a copy seed).
-    # The first channel >= 1 of each amplitude value is authored as that group's
-    # SEED (its J1a anchors PITCH off the previous channel's rocker); every later
-    # same-amplitude channel is ONE CopyWithMates2 of the seed's 4-part slice
-    # with the J1a slot re-pointed (Repeat=false) to ITS previous rocker at the
-    # same local PITCH. With the current all-neutral preset that is 2 authored
-    # + (CHANNELS-2) copies; a restored square preset degrades gracefully (each
-    # distinct a_j authors once).
+    # Seed-and-replicate loop (PR #220): author channel 0 (global Z anchor) and
+    # the first channel >= 1 of each distinct amplitude, then replicate
+    # remaining same-amplitude channels via CopyWithMates2 with J1a re-pointed
+    # to channel 0's rocker at j * PITCH.
     seed_by_amp: dict[float, tuple[int, dict[str, str]]] = {}
     slots_by_seed: dict[int, tuple[int, int, dict[str, list[float]]]] = {}
     copied: list[dict[str, Any]] = []
@@ -1865,13 +1595,9 @@ def build(adapter) -> dict[str, str]:
         slice_info = slots_by_seed[seed_j]
         n_slice, dim_slot = slice_info["n"], slice_info["dim_slot"]
         seed_arrays = slice_info["arrays"]
-        # Re-point ONLY the J1a slot to channel 0's rocker (the bank's Z anchor;
-        # Repeat=false + NewEntityToMateTo) at j * PITCH -- exactly
-        # the authored #110 neighbour idiom -- honouring the seed's side via
-        # flips[dim_slot]. The other two external slots (J1 radial on the shared
-        # pivot-shaft) keep the seed's references (Repeat=true), the measured
-        # mixed-array idiom. This drops the old cumulative always-positive ladder
-        # off the seed's bushing (see _cwm.py module doc).
+        # Re-point J1a to channel 0's rocker at j * PITCH (Repeat=false +
+        # NewEntityToMateTo, #110 idiom) while keeping the two shaft radials on
+        # the seed references (Repeat=true).
         prev_rocker = rocker_by_channel[0]  # the bank's Z anchor (authored channel 0)
         values = [0.0] * n_slice
         values[dim_slot] = (j * PITCH) / 1000.0
@@ -1897,20 +1623,12 @@ def build(adapter) -> dict[str, str]:
         bar_by_channel[j] = comps["ch-amplitude-bar"]
         lever_by_channel[j] = comps["ch-channel-lever"]
         rod_by_channel[j] = comps["ch-connecting-rod"]
-        # Land the copy on its DESIGN pose by pinning its 3 operational DOF
-        # with TRANSIENT drivers, then deleting them. The chain's DOF are
-        # genuinely free, so the copied mates pin the copy only up to the
-        # free manifold -- and the copy carries a solver-state ATTRACTOR: a
-        # deterministic wrong pose (first run: rocker ~17 deg swung; every
-        # rebuild: ~97 deg) that the solver returns to from ANY start.
-        # Measured dead ends (2026-07-09): raw Transform2 puts land every
-        # part exactly on target but the next solve reverts them, and
-        # SetTransformAndSolve3 with the whole chain already consistent at
-        # target STILL reverts -- only a real DRIVEN solve rewrites the
-        # copied mates' stored state. So drive the copy exactly like an
-        # authored channel (same helpers, same labels/flip seeding, readback-
-        # verified), which anchors the stored state at the design pose, then
-        # delete the drivers -- the DOF end up free, later rebuilds hold.
+        # Record target poses for the post-copy transient driver phase. Copied
+        # free chains carry a wrong solver-state attractor (rocker ~17 deg on
+        # first run, ~97 deg on rebuild) that raw Transform2 and
+        # SetTransformAndSolve3 fail to clear (measured 2026-07-09); only a
+        # driven solve rewrites the copied mates' stored state before deleting
+        # the temporary drivers.
         targets: dict[str, list[float]] = {}
         dz_m = (j - seed_j) * PITCH / 1000.0
         for part in CHAIN_PARTS:
@@ -1928,20 +1646,11 @@ def build(adapter) -> dict[str, str]:
             }
         )
 
-    # Copy every free chain first, then settle their solver-state attractors in
-    # one post-copy phase. Driving each copy immediately made every later
-    # CopyWithMates2 addition re-wander already-settled free siblings; the v0.20.0
-    # trace spent 173 s across those repeated pose-drive spans. Re-putting the
-    # complete copied bank before each transient driver keeps every still-free
-    # chain on its design branch while the current channel is committed.
-    #
-    # Each re-put puts all 18 copies x 4 chain parts, three times per copied
-    # channel. Resolving each put's component (GetComponentByName) and target
-    # transform (GetMathUtility + CreateTransform) on every put cost ~5.1 s per
-    # re-put, 15.4 s of each ~25 s cwm.pose_drive (2026-09-27 trace). The
-    # component set does not change during this phase (only driver MATES are
-    # added and deleted), so resolve both once; each re-put is then the same
-    # Transform2 puts, same order, same values.
+    # Settle all copied chains in one post-copy phase after every CopyWithMates2
+    # completes (driving inline caused later copies to disturb settled siblings:
+    # 173 s in v0.20.0). Cache component handles and math transforms once
+    # because the component set does not change during driver add/delete
+    # (re-resolving cost 5.1 s per re-put, 15.4 s of 25 s in 2026-09-27 trace).
     from solidworks_mcp.adapters.solidworks.assembly import _create_math_transform
 
     bank_puts: list[tuple[Any, Any]] = []
@@ -2059,18 +1768,11 @@ def build(adapter) -> dict[str, str]:
             f" {rec['prev_rocker']}, driven to pose + freed)"
         )
 
-    # End-state validation of the replicated channels: ONE closing solve, then
-    # prove each copy from the model (the CopyWithMates2 return value LIES):
-    # pose = the seed's pose translated down-spine; per-part mate count = the
-    # seed's (a native-typing slip silently DROPS mates); per-part
-    # constrained status = under-constrained like the seed's (an unsolvable
-    # copied mate drives its components to over/no-solution WITHOUT moving
-    # anything, so a pose read alone misses it). All three read the model via
-    # per-component calls -- never the MateGroup tree walk, which measured
-    # ~20 s per pass here. Then record each copy's freed-DOF drive specs and
-    # re-anchor the pose ledger to the validated solved poses (the copies
-    # were never place_component'd, so the ledger must learn them for the
-    # final assert_pose_ledger sweep in save_assembly_and_images).
+    # Verify replicated channels after a closing rebuild (CopyWithMates2 return
+    # values are unreliable): check translated pose, per-part mate count, and
+    # under-constrained status via per-component calls (avoiding the ~20 s
+    # MateGroup tree walk). Then re-ledger poses for assert_pose_ledger and
+    # record freed-DOF drive specs.
     if copied:
         model = adapter.currentModel
         if not bool(adapter._attempt(lambda: model.EditRebuild3(), default=False)):
@@ -2120,10 +1822,8 @@ def build(adapter) -> dict[str, str]:
             bar = rec["comps"]["ch-amplitude-bar"]
             for name in rec["comps"].values():
                 reledger_to_solved(adapter, name)
-            # Record the copy's 3 freed-DOF drive specs -- pure recording
-            # (free_dof_key never authors) + cheap COM transform reads on the
-            # validated copies. Labels mirror the authored path VERBATIM so
-            # the flip ledger (_flip_sig) resolves the same signatures.
+            # Record the copy's 3 freed-DOF specs with labels matching the
+            # authored path so _flip_sig resolves the same signatures.
             tgt = _org(adapter, rocker)
             off = world_point(adapter, rocker, ROCKER_ROD_BORE_LOCAL)
             spin_driver(
@@ -2166,17 +1866,12 @@ def build(adapter) -> dict[str, str]:
             )
             free_dof_keys.append(f"bar_amplitude_{j:02d}")
 
-    # Pivot pins (MHA-SH-VN-58, one purchased part, two members): per channel
-    # a RodPin then a BarPin, OUTSIDE the CopyWithMates slice, so the pinned
-    # slice contract (SLICE_MATES / SLICE_EXTERNAL / the per-part mate counts
-    # above) never sees them. Each is modelled installed, its member's length
-    # flush with both faces it is pressed through (user ruling 2026-10-09, PR
-    # #1292 review F1), inserted at its host's SOLVED pose and lock-mated to
-    # it: it rides the host's DOF and adds none, so it reads under-constrained
-    # with its free rod or bar (ch-channel.yaml allowed_free_stems). Channel
-    # j's RodPin is instance 2j + 1 and its BarPin 2j + 2 at any built channel
-    # count, so _ch_channel_interference can name each modelled press pair
-    # exactly.
+    # Pivot pins (MHA-SH-VN-58: RodPin + BarPin per channel) stay outside the
+    # CopyWithMates slice so SLICE_MATES / SLICE_EXTERNAL remain unchanged.
+    # Modelled installed flush (user ruling 2026-10-09, PR #1292 review F1),
+    # placed at each host's solved pose and lock-mated (ch-channel.yaml
+    # allowed_free_stems). Instances 2j+1 (RodPin) and 2j+2 (BarPin) match
+    # _ch_channel_interference.
     for j in range(CHANNELS):
         # The RodPin: pressed through the fork's reamed tines, running in the
         # arm's #47 hole; its axis the rod's pin axis (Axis2@rod, rod Z), its
@@ -2311,13 +2006,8 @@ def build(adapter) -> dict[str, str]:
         adapter, grounded_specs, label="fixed measured spring bank (grounded)"
     )
 
-    # Free kinematic model: the per-channel operational DOF (rocker swing +
-    # rod follow + bar amplitude) are FREE -- their drivers were recorded into
-    # the DOF manifest, never authored. Necessity gate: the freed DOF are
-    # genuinely free, one family per DOF (the aggregate count alone cannot
-    # tell a pinned family from a free one, codex 2026-07-04); the channel
-    # lever must read under-constrained WITH the chain (the J5 coupling closes
-    # it off the rocker; a frozen lever means the coupling died).
+    # Verify all per-channel operational DOF remain free (one required stem per
+    # family, codex 2026-07-04, plus the J5-coupled channel lever).
     n_recorded = len(collected_dof_specs())
     if n_recorded != len(free_dof_keys):
         raise RuntimeError(

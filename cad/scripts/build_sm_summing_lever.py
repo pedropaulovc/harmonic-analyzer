@@ -1,60 +1,45 @@
 r"""Reproduction script: summing lever (book ch. 18, pp. 42-43).
 
-The cast-iron lever that sums the pull of the 20 channel springs and balances
-them against the master (counter) spring -- a FIRST-CLASS LEVER hung in
-suspension on a knife edge.
+Cast-iron first-class lever suspended on a knife edge, summing the pull of the
+20 channel springs against the master counter spring.
 
-PROVENANCE: the 2026-06-16 reconstruction superseded the M6.4 "knife-edge
-tube + Ø14 bore" model. Historical .cs/KCL geometry records that reconstruction,
-not the current design authority: the shared spec and owner decisions govern.
-Two corrections established the solid pivot and knife-edge trunnions:
-
-* The real lever has **NO bore** -- the M6.4 bored tube was wrong. The .cs
-  solid pivot cylinder is correct.
-* The .cs was **missing the two hexagonal protrusions at the pivot** that form
-  the **knife edge** the lever hangs/rocks on. They are added here (``_hex_knife_
-  edges``); exact size/clocking is LOW confidence (museum-glass photos:
-  references/.../ch18_images/page001_img0{1,3}, photogrammetry 194637152 /
-  194651412) and is tuned against the knife-mount fit + ch30 parity.
+Provenance: the 2026-06-16 reconstruction established the solid pivot cylinder
+(no bore) and the two hexagonal knife-edge trunnion stubs (``_hex_knife``).
+Trunnion size/clocking is low confidence (museum photos
+references/.../ch18_images/page001_img0{1,3}, photogrammetry 194637152 /
+194651412) and is tuned against the knife-mount fit and ch30 parity. The shared
+spec and owner rulings govern over historical .cs/KCL geometry.
 
 Seven principal features:
 
-1. Coefficients plate  -- uniform 7 mm positive-X slab centred at local Y0,
-   with faces Y±3.50, matching the centred 7 mm negative-X counter web
-   (owner decision #2129). The knife-edge trunnions remain unchanged. The
-   body runs from local Z -82.55 to +76.20: the -Z end is extended .25 in
-   (owner ruling 4, #1038); the origin, boss and middle rib stay.
-2. Pivot cylinder      -- Front-plane solid circle at the origin, extruded
-   between the body ends along the long edge (the pivot/rock axis = local Z).
-3. Hex knife edges     -- ONE vertex-up hexagonal prism through the pivot,
-   extruded out past both body ends: the two trunnion stubs it
-   leaves PROTRUDE beyond the body (one per side), so each knife edge rests
-   on a bearing support on the top plate (ch30-p003), and the stubs share
-   every side face's plane by construction (code review C09).
-4. Edge ribs (x2)      -- common tangent R15.24 wrap/flank/R.040 profile at the
-   plate ends, each 5.08 mm thick; the middle rib shares that thickness.
-5. Summation plate     -- Top-plane leaf on the -X (counter-spring) arm: vertical
-   base edge, two curved sides, short tip edge.
-6. Summation anchor    -- Top-plane concentric ring (outer + bore) at the -X tip,
-   the eye the counter-spring hangs from.
-7. Middle rib          -- Front-plane elongated diamond spanning the lever, two
-   tangent lines per side meeting two coradial arcs that wrap the cylinder.
+1. Coefficients plate: uniform 7 mm +X slab centred at Y0 (Y±3.50), matching
+   the centred 7 mm -X counter web (owner decision #2129). Body runs Z -82.55
+   to +76.20 (-Z end extended .25 in, owner ruling 4, #1038); origin, boss, and
+   middle rib stay fixed.
+2. Pivot cylinder: Front-plane solid circle at the origin, extruded along the
+   pivot/rock axis (local Z) between the body ends.
+3. Hex knife edges: single vertex-up hexagonal prism through the pivot,
+   extruded past both body ends so each protruding trunnion rests on a bearing
+   support (ch30-p003) with coplanar twin faces across both stubs (code review C09).
+4. Edge ribs (x2): tangent R15.24 wrap/flank/R.040 profile at the plate ends,
+   5.08 mm thick (shared with middle rib).
+5. Summation plate: Top-plane leaf on the -X arm (vertical base, two equal-radius
+   curved sides, short tip).
+6. Summation anchor: Top-plane solid boss at the -X tip, later through-tapped
+   for the counter-spring boss-hook.
+7. Middle rib: Front-plane diamond spanning the lever with tangent lines meeting
+   coradial arcs wrapping the pivot cylinder.
 
-Part-local frame: origin = the knife-edge line, placed IDENTITY at machine
-(-15, 979.6932, 0), so local axes ARE machine axes: +X = the channel-spring
-(coefficients-plate) arm (machine west), -X = the counter-spring
-(summation-anchor) arm (machine east), +Y up, +Z along the knife edge
-(channel direction). The spring-hole X/Z stations remain registered; their
-entry face follows the centred coefficient top. The summation anchor lands
-where the counter-spring boss-hook attaches (local x -76 -> machine -91).
+Part-local frame: origin on the knife-edge line, placed identity at machine
+(-15, 979.6932, 0), so local axes match machine axes (+X channel-spring arm /
+west, -X counter-spring arm / east, +Y up, +Z channel direction). Summation
+anchor lands at local x -76 (machine -91).
 
-Sketches follow the repo fully-defined convention (cad/scripts/_sketch.py).
-The common rib profile has native tangent constraints, defining dimensions,
-face/profile readback and exact incremental-volume gates. Bounded internal
-root fillets are selected explicitly and cannot grow into the spring-anchor lane.
+Sketches are fully defined (cad/scripts/_sketch.py); rib profiles use native
+tangent constraints with face/profile readback and incremental-volume checks.
+Root fillets are explicitly selected so they cannot grow into the spring-hole lane.
 
-Dimensions: cad/DIMENSIONS.md ch. 18 (legacy KCL values + M6.4 registration;
-low/med confidence).
+Dimensions: cad/DIMENSIONS.md ch. 18 (legacy KCL + M6.4 registration; low/med confidence).
 
 Run (SolidWorks already open)::
 
@@ -202,24 +187,17 @@ RIB_PAD = 0.1 * IN  # rib arc padding over the cylinder              2.54
 SUM_H = 3.0 * IN  # summation plate height (tip reach)             76.20
 SUM_CURV = 0.3 * IN  # summation plate side curvature                7.62
 ANCHOR_R = 0.375 * IN  # summation anchor outer radius               9.525
-# ANCHOR_H (19.05, the boss height and the counter anchor's engagement) is the
-# pure spec's -- build_sm_vn_boss_hook trims the purchased shank to it.
+# ANCHOR_H (19.05, boss height and counter-anchor engagement) lives in the spec;
+# build_sm_vn_boss_hook trims the purchased shank to match.
 
-# --- hex knife-edge protrusions (NEW; LOW confidence -- tune vs ch30) -------
-# TWO trunnion stubs, one PROTRUDING BEYOND each body end (not flush inside):
-# the lever's pivot overhangs the body so the knife edges rest on bearing
-# supports standing on the top plate (ch30-p003). Each stub's top vertex line
-# is the knife edge the lever is suspended/rocks on.
-# Knife-edge trunnion cross-section: vertex-up hex, 8.080 wide (X) x 10.268 tall
-# (Y, vertex to vertex) x 21.717 deep (Z protrusion). The top vertex ridge is
-# the knife edge (= the rock axis, above the cylinder centreline).
-# Both stubs are one prism (``_hex_knife``): one sketch extruded through the
-# body from HEX_Z_OUTER_MINUS to HEX_Z_OUTER_PLUS.  Every vertex lies inside
-# the solid pivot cylinder (circumradius HEX_H/2 < CYL_R), so between the body
-# ends the prism merges into it and the solid is the two stubs' alone.
+# --- hex knife-edge trunnions (low confidence; tune vs ch30) ----------------
+# Vertex-up hex prism (8.080 X x 10.268 Y) extruded through the pivot cylinder
+# from HEX_Z_OUTER_MINUS to HEX_Z_OUTER_PLUS (protruding 21.717 past each body
+# end for the top-plate bearing supports, ch30-p003). Circumradius HEX_H/2 < CYL_R,
+# so the interior merges into the cylinder and only the two stubs protrude.
 HEX_W = 8.080  # across-flats width (X); = sm_summing_lever_spec.HEX_W
-HEX_H = 10.268  # vertex-to-vertex height (Y) -- vertex-up
-HEX_DEPTH = 21.717  # axial length each stub protrudes past the body end
+HEX_H = 10.268  # vertex-to-vertex height (Y), vertex-up
+HEX_DEPTH = 21.717  # axial protrusion past each body end
 if not HEX_H / 2.0 < CYL_R:
     raise AssertionError("the knife prism must lie inside the pivot cylinder")
 # The readback (``_assert_knife_sides_coplanar``) holds each lateral face of
@@ -249,10 +227,9 @@ def _circumcenter(
 def _summation_side_points() -> dict[float, tuple[tuple[float, float], ...]]:
     """Each counter-web side arc as world (x, z): base end, interior, boss end.
 
-    The +Z arc is the retained reconstruction's (through its historical
-    interior point).  The -Z arc runs from the extended front body end
-    (#1038) to the boss's other quadrant at the SAME radius, bowed towards the
-    counter axis like its twin, so the print's one "2X R" sizes both.
+    The +Z arc passes through its historical interior point; the -Z arc runs
+    from the extended front body end (#1038) to the opposite boss quadrant at
+    the same radius so one "2X R" callout sizes both.
     """
     plus = (
         (0.0, PLATE_Z_PLUS),
@@ -461,21 +438,9 @@ def _assert_boss_face_graph(adapter) -> None:
 
 
 def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 1: uniform coefficient slab centred on Y0, with faces Y±3.50.
-
-    The HOLE_COUNT spring holes are ONE seed cut at station j=HOLE_COUNT-1
-    plus a native FeatureLinearPattern5 marching at CHANNEL_PITCH down -Z.
-    (An early pattern attempt marched along an AUTO-selected plate edge whose
-    natural sense silently reversed the field off the -Z plate edge -- only
-    j=0 stayed cut -- and was replaced by cutting all 20 stations outright in
-    one sketch. The pattern is back with the sense guarded, not
-    inference-trusted: a deliberate direction-edge pick whose -Z natural sense
-    is MEASURED, the seed at the +Z end of the span so a reversal marches off
-    the plate, and an analytic volume gate that resolves a single missing
-    hole.)
-
-    Assembly placement retains the knife registration; the spring entry Y
-    follows COEFFICIENT_TOP_Y, not a historical fixed-top convention."""
+    """Feature 1: uniform coefficient slab centred on Y0 (faces Y±3.50) with
+    HOLE_COUNT spring holes (seed at j=HOLE_COUNT-1 + linear pattern down -Z).
+    Spring entry Y follows COEFFICIENT_TOP_Y."""
     from solidworks_mcp.adapters.base import LinearPatternParameters
 
     plate = SketchDims()
@@ -517,19 +482,10 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     v_plate = PLATE_W * PLATE_L * COEFFICIENT_T
     volume_check(adapter, "coefficients plate", v_plate, 1e-3 * v_plate)
 
-    # Spring-hole field: ONE seed hole at station j=HOLE_COUNT-1 + a native
-    # linear pattern marching the remaining stations down world -Z at
-    # CHANNEL_PITCH. History: an earlier FeatureLinearPattern5 marched along an
-    # AUTO-selected edge whose natural sense reversed the field off the -Z
-    # plate edge (all but j=0 solid), and was replaced by cutting all 20
-    # stations outright in one sketch. The pattern returns with the sense RISK
-    # managed, not inference-trusted: the direction is the plate's +X top edge
-    # (along Z) with an explicit -Z direction_vector, so neither the active
-    # view nor the edge's own sense decides it; the seed sits at the +Z END of
-    # the station span so the -Z march covers the field and a reversal runs
-    # off the plate, and the analytic volume gate below resolves a single
-    # missing hole -- a flip cannot pass silently.
-    # Native number-drill seed for the patterned spring-hook seats.
+    # Spring-hole field: seed at j=HOLE_COUNT-1 (+Z end) + linear pattern down
+    # world -Z along the +X top edge with explicit -Z direction_vector (avoids
+    # SolidWorks auto-edge sense reversal). Analytic volume gate below catches
+    # any single missing hole.
     seed_dia = blind_cut_dia_mm(HOLE_SPEC)
     seed_result = wizard_holes(
         adapter,
@@ -563,10 +519,8 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
         ),
     )
     name_last_feature(adapter, "SpringHolePattern")
-    # Drive the pattern's spacing dim from ChannelPitch so the pitch knob is
-    # live, not inert (the measuring-stick TickPattern Codex P2). The spacing
-    # is D3 (D1 is the pattern's direction-reference length, NOT the pitch);
-    # D3 == as-built CHANNEL_PITCH, so it stays neutral.
+    # Drive pattern spacing from ChannelPitch (TickPattern Codex P2). D3 is the
+    # spacing (D1 is the direction-reference length).
     drive_jobs.append(("D3@SpringHolePattern", SPRING_PITCH_EXPR))
     volume_check(
         adapter,
@@ -577,8 +531,8 @@ def _coefficients_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 
 def _pivot_cylinder(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 2: Front-plane solid circle at origin, extruded between the body
-    ends along the long edge -- the pivot/rock axis (local Z). NO bore."""
+    """Feature 2: Front-plane solid circle at origin, extruded along the
+    pivot/rock axis (local Z) between the body ends (no bore)."""
 
     # Origin circle: only the diameter is a dim (the centre is a coincident
     # relation), so define_circle records just that one slot.
@@ -606,18 +560,12 @@ def _pivot_cylinder(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 
 def _hex_knife(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Both hexagonal knife-edge trunnion stubs as ONE prism: a Front-plane
-    vertex-up hexagon (HEX_W x HEX_H bounding box) centred on the pivot axis,
-    a vertex at the top (the knife edge runs along Z at that top vertex
-    line), extruded from HEX_Z_OUTER_MINUS to HEX_Z_OUTER_PLUS.  Inside the body
-    it merges into the solid pivot cylinder; past each body end it is a stub,
-    the overhang the knife edge rests on a bearing support with.
-
-    One sketch and one extrude, so each side face, flank and lower face of
-    the +Z stub lies in the same plane as its -Z twin by construction (code
-    review C09): the symmetry Detail D prints for each stub then holds the two
-    ridges to each other (``sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX``).
-    ``_assert_knife_sides_coplanar`` reads that back."""
+    """Both hexagonal knife-edge trunnion stubs as one Front-plane prism
+    (HEX_W x HEX_H, vertex-up on pivot axis), extruded from HEX_Z_OUTER_MINUS
+    to HEX_Z_OUTER_PLUS. Merges into the pivot cylinder between body ends;
+    single sketch/extrude guarantees coplanar twin faces across both stubs
+    (code review C09; ``sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX``,
+    verified by ``_assert_knife_sides_coplanar``)."""
     hexd = SketchDims()
     check("create_sketch hex knife", adapter.create_sketch("Front"))
     # Vertex-up hexagon fit to the measured box: top/bottom vertices on the
@@ -634,10 +582,9 @@ def _hex_knife(adapter, drive_jobs: list[tuple[str, str]]) -> None:
     set_sketch_direct_db(adapter, True)
     lines = add_line_chain(adapter, verts)
     set_sketch_direct_db(adapter, False)
-    # Emission order (polygon, anchor=v0 at (0, +h2)): anchor dims first (x=0
-    # drops, y=h2 is one) THEN each kept segment's offsets in line order; the
-    # segment closing onto v0 (line5) is skipped. All offsets are halves/quarters
-    # of HexW/HexH, so drive every dim off those two globals.
+    # Emission order (anchor v0 at (0, +h2)): anchor y=h2 (x=0 drops), then
+    # segment offsets in line order (closing segment line5 skipped). All offsets
+    # are halves/quarters of HexW and HexH.
     _hw = '"HexW" / 2'
     _hh2 = '"HexH" / 2'
     _hh4 = '"HexH" / 4'
@@ -677,13 +624,10 @@ def _hex_knife(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 def knife_side_plane_mismatch(
     faces: list[tuple[tuple[float, ...], float, float]],
 ) -> str | None:
-    """Why the knife prism's lateral faces are NOT one plane per side, or None.
-
-    ``faces`` holds each planar lateral face as (unit normal, plane offset
-    in metres along it, face mid z in mm).  Each stub (the sign of z) must
-    carry KNIFE_LATERAL_FACES distinct planes, every plane of one stub must
-    be a plane of the other within KNIFE_SIDE_PLANE_TOL, and the side pair
-    must stand HEX_W/2 either side of the pivot axis."""
+    """Return mismatch reason if the knife stubs' lateral faces are not coplanar,
+    else None. ``faces`` holds (unit normal, plane offset in metres, mid-Z mm).
+    Each stub must have KNIFE_LATERAL_FACES matching planes within
+    KNIFE_SIDE_PLANE_TOL, with side faces at ±HEX_W/2."""
     tol = KNIFE_SIDE_PLANE_TOL
 
     def same(
@@ -1061,8 +1005,7 @@ def _assert_native_rib_profile(adapter, stem: str, *, equation_bound: bool = Fal
                     aligned = abs(sum(a * b for a, b in zip(normal, expected, strict=True)))
                     offset = sum(a * b for a, b in zip(expected, point, strict=True)) * 1000.0
                     if aligned > 1.0 - 1e-8 and abs(offset - ARC_R) < 1e-5:
-                        # Plane intersection with y=0, in MILLIMETRES. A
-                        # rounded 11.537-degree driver must fail this gate.
+                        # Plane intersection with y=0 (mm); rejects a rounded 11.537° driver.
                         apex_x = (point[0] + normal[1] * point[1] / normal[0]) * 1000.0
                         if not math.isfinite(apex_x) or abs(apex_x - TIP_X) > 1e-6:
                             raise RuntimeError(f"{stem}: counter apex {apex_x:.9f} mm, expected {TIP_X}")
@@ -1133,9 +1076,9 @@ def _edge_rib(
 
 
 def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 5: Top-plane leaf on the -X arm -- vertical base edge (x=0)
-    between the body ends, two curved sides of one radius, short tip edge at
-    the anchor (x=TIP_X).  The Top-plane sketch maps world Z to -sketchY."""
+    """Feature 5: Top-plane leaf on the -X arm (vertical base at x=0 between
+    body ends, two equal-radius curved sides, short tip at x=TIP_X). Top-plane
+    sketch maps world Z to -sketchY."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     sd = SketchDims()
@@ -1196,12 +1139,8 @@ def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
         "summation tip",
     )
     sd.record("SumTipHeight", '2 * "AnchorR"')
-    # The base/tip lines pin all four corners.  The top side is controlled by
-    # its own radius -- the size the pattern maker lays out and the drawing
-    # prints (2X R) -- with its endpoints already fixed; the mirrored lower
-    # side keeps its circumcentre anchor (two dims, no clean global knob,
-    # left auto-named).  Both values are the as-sketched geometry, so the
-    # profile does not move.
+    # Base/tip lines pin all four corners. Top arc is sized by its radius
+    # (printed as "2X R"); bottom arc uses its circumcentre anchor (auto-named).
     check(
         "summation side profile radius",
         adapter.add_sketch_dimension(top_arc, None, "radial", top_r),
@@ -1228,10 +1167,8 @@ def _summation_plate(adapter, drive_jobs: list[tuple[str, str]]) -> None:
 
 
 def _summation_anchor(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 6: Top-plane disc (ANCHOR_R) at the -X tip, extruded ANCHOR_H --
-    the SOLID boss the counter-spring anchor is tapped into. The seat itself is
-    a native tap (``_counter_anchor_tap``), authored after the ribs, so nothing
-    is sketched here but the outside of the boss."""
+    """Feature 6: Top-plane solid boss (radius ANCHOR_R, height ANCHOR_H) at
+    x=TIP_X. Tapped later in ``_counter_anchor_tap`` after the ribs."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     # Centre (TIP_X, 0): centre-X is a dim (driven to "SumH", |TIP_X|),
@@ -1512,9 +1449,8 @@ def counter_flank_crease_x() -> float:
 def rib_root_edge_families() -> tuple[tuple[str, list[list[float]], float], ...]:
     """Explicit reentrant roots only; never the outside receiver/knife caps.
 
-    The bound is a conservative r² prism around the selected edge lengths,
-    including cylindrical curvature and end-corner interactions. It bounds
-    actual ADDED native material, not the unfilleted body's bounding box.
+    Bounds added native fillet material via a conservative r² prism around the
+    selected edge lengths (accounting for cylindrical curvature and corners).
     """
     end_caps = (RIB_INNER_Z_MINUS, RIB_INNER_Z_PLUS)
     middle_caps = (-RIB_T / 2.0, RIB_T / 2.0)
@@ -1838,18 +1774,14 @@ def _rib_radius_max_limits(adapter) -> None:
 
 
 def _counter_anchor_tap(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Feature 8: the native through tap down the summation-anchor boss -- the
-    seat the purchased sm-vn-counter-spring anchor (McMaster 9490T1, ``sm-vn-boss-hook``)
-    threads straight into. NO NUT: this tap is the nut, so its size is the
-    anchor's own thread (``COUNTER_HOLE_SPEC``) and the anchor's trimmed shank
-    equals the boss height it engages (``ANCHOR_H``, one spec constant).
+    """Feature 8: native through tap down the summation-anchor boss for the
+    McMaster 9490T1 counter-spring anchor (``sm-vn-boss-hook``). No nut; the
+    trimmed shank engages the full ``ANCHOR_H`` boss height.
 
-    Authored LAST, after every rib: the middle rib's -X vertex lands on this
-    station, and a rib extruded after the cut would refill it (the same trap
-    the +X hole column hit -- see RIB_REACH). Ordering it here also
-    makes the gate below exact: inside the boss footprint the plate and rib
-    material sits WITHIN the boss's own +-ANCHOR_H/2 Y span, so the cut removes
-    boss height and nothing else.
+    Authored after all ribs because the middle rib's -X vertex lands on this
+    station and would refill the tap if extruded later. Within the boss
+    footprint all plate/rib metal lies inside ±ANCHOR_H/2, making the volume
+    gate exact.
     """
     mass = adapter.get_mass_properties()
     if not mass.is_success:
@@ -1925,9 +1857,8 @@ def _receiver_model_bands(adapter) -> None:
             for name, (nominal, _band, _places) in required.items():
                 if abs(value_mm - nominal) < 1e-5:
                     matches[name].append((owner, parts[0], display, dimension))
-    # Native shape (farm, 2026-10-09): Hole Wizard owns the tap drill depth on
-    # one sketch subfeature, but adds one cosmetic-thread subfeature PER HOLE,
-    # each owning its own full-thread depth.
+    # Native shape (farm, 2026-10-09): Hole Wizard stores tap-drill depth on one
+    # sketch subfeature, plus one cosmetic-thread subfeature per hole.
     expected = {"FullThreadDepth": len(LEVER_HOLE_POINTS), "TapDrillDepth": 1}
     for name, (_nominal, limits, places) in required.items():
         owners = {match[0] for match in matches[name]}
@@ -2037,18 +1968,9 @@ def _driven_hex_width(adapter, width: str) -> None:
 
 
 def _knife_envelope_reference(adapter, drive_jobs: list[tuple[str, str]]) -> None:
-    """Hidden Front-plane reference: the trunnion's knife-edge controls.
-
-    The hexagon sketch is driven by halves and quarters of HexW/HexH, so no
-    single dimension of the solid IS the ridge's distance from a side face,
-    a flank's angle to its side face, or the vertex height the knife-edge
-    seat needs.  Construction lines carry them off the same globals: the
-    vertex line (HexHeight), the shoulder line between the upper shoulders
-    (the ridge sharp from each end, RidgeFromLeft/Right; HexWidth a driven
-    reference), the +X upper flank and side face (FlankToSide, driven), and
-    the +X lower flank and side face (LowerFlankToSide, driven, at the title
-    block's angular tolerance).  The part saves the sketch hidden and the drawing shows it only in
-    Detail D (code review C09, owner ruling T1)."""
+    """Hidden Front-plane reference carrying Detail D's trunnion controls
+    (code review C09, owner ruling T1): HexHeight, RidgeFromLeft/Right, driven
+    HexWidth, and driven FlankToSide / LowerFlankToSide angles."""
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
     knife = SketchDims()
@@ -2665,14 +2587,9 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs: named globals in the equation manager that drive every
-    # sketch dim below (a GUI fine-tune edits THESE -- Tools > Equations -- never
-    # an auto "D3@Sketch5"). Every length carries an explicit ``mm`` unit: this is
-    # an INCH document and the equation manager evaluates BARE numbers in document
-    # units, so an unsuffixed "152.4" would read as 152.4 inches and blow the part
-    # up 25.4x. Derived globals reference defining dimensions so a primitive
-    # edit propagates through tangent constraints and feature depth equations.
-    # HexDepth drives the knife prism's length and the stub reference.
+    # Editable globals (``mm`` suffix required: inch document parses bare
+    # numbers in inches). Derived globals tie to primitives so edits propagate.
+    # HexDepth drives the knife prism length and stub reference.
     set_global(adapter, "PlateW", f"{PLATE_W}mm")
     set_global(adapter, "PlateL", f"{PLATE_L}mm")
     set_global(adapter, "PlateZPlus", f"{PLATE_Z_PLUS}mm")
@@ -2686,12 +2603,8 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "SumH", f"{SUM_H}mm")
     set_global(adapter, "AnchorR", f"{ANCHOR_R}mm")
     set_global(adapter, "AnchorH", f"{ANCHOR_H}mm")
-    # (The old HoleDia/AnchorBoreR knobs are gone: both anchor seats are native
-    # Hole Wizard taps -- a #6-32 seed + linear pattern on the plate and one
-    # #10-24 through the boss -- sized by the tap standard from the purchased
-    # anchors' own threads, so a diameter knob would be a second, lying source.
-    # HoleX stays -- it places the seed -- and the three station globals
-    # drive the seed while ChannelPitch also drives the pattern spacing.)
+    # Anchor taps are sized by Hole Wizard from thread standards; these globals
+    # locate the spring-hole seed and drive the linear pattern pitch.
     set_global(adapter, "HoleX", f"{HOLE_X}mm")
     set_global(adapter, "ChannelZ0", f"{CHANNEL_Z0}mm")
     set_global(adapter, "ChannelPitch", f"{CHANNEL_PITCH}mm")
@@ -2744,11 +2657,8 @@ def build(adapter) -> dict[str, str]:
     _cylinder_reference(adapter, drive_jobs)
     _knife_stub_reference(adapter, drive_jobs)
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
-    # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move; the neutrality re-check is the proof.
-    # Component increments have analytic gates; the complete organic solid
-    # including native corner patches uses measured as-built neutrality.
+    # Apply deferred drive equations after full rebuild, then verify measured
+    # as-built volume stays unchanged.
     force_rebuild(adapter)
     _mass = adapter.get_mass_properties()
     if not _mass.is_success:
@@ -2766,14 +2676,9 @@ def build(adapter) -> dict[str, str]:
     for stem in ("EdgeRibFront", "EdgeRibBack", "MiddleRib"):
         _assert_native_rib_profile(adapter, stem, equation_bound=True)
 
-    # pivot axis (Axis1) = cylinder centreline along Z -- the static mate
-    # reference to the knife-mount (keeps the lever at the knife line with no
-    # drop until the ridge bearing supports exist).
-    # anchor axis (Axis2) = Z line at the summation anchor -- counter-spring rock
-    # reference (the anchor's tapped seat itself is vertical, along Y).
-    # knife axis (Axis3) = the hex top-vertex ridge (local y +HEX_H/2) = the true
-    # rock/suspension line the lever hangs from; the pivot revolute moves here
-    # once the top-plate bearing supports are modeled.
+    # Reference axes along Z: Axis1 = pivot cylinder centreline, Axis2 = anchor
+    # boss station (counter-spring rock ref), Axis3 = hex top-vertex knife ridge
+    # (local y = +HEX_H/2, assembly revolute axis).
     name_bore_axis(adapter, "Top Plane", 0.0, "Right Plane", 0.0, "pivot axis")
     name_bore_axis(adapter, "Top Plane", 0.0, "Right Plane", TIP_X, "anchor axis")
     name_bore_axis(
@@ -2781,8 +2686,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     apply_material(adapter, MATERIAL)
-    # Green-painted casting on the machine (ch17/ch18 macros show the same
-    # paint as the frame), not bare cast iron.
+    # Painted frame green (ch17/ch18 macros).
     apply_color(adapter, CASTING_GREEN)
     report_mass_properties(adapter)
 

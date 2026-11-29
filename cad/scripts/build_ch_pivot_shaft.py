@@ -1,23 +1,20 @@
 r"""Reproduction script: rocker pivot shaft (MHA-CH-05; book ch. 14 / ch. 17; 1 used).
 
-The Ø.250 steel shaft that carries the 20 rocker arms at machine
-(x, y) = (72.9, 253.8), held by the two pivot brackets. It is a PLAIN rod:
-the arms float on it, each located along the bank by its own connecting rod
-(#3114), so no hub bears on an ear and nothing preloads the bank
-(``rocker_bank_layout``). The
-cylinder spans both ears' outer faces and each end is domed .06 proud, like
-the cylinder arbor's ends (ch14 page002_img07 shows the near-flush domed end
-on the ear). One MHA-CH-VN-53 #4-40 cup-point set screw drops through each
-ear's apex onto a flat milled under it; both flats face +Y, in line.
+Plain Ø.250 steel rod carrying the 20 rocker arms at machine (x, y) = (72.9,
+253.8), held by the two pivot brackets. The arms float on the shaft, each
+located along the bank by its connecting rod (#3114), so no hub bears on an ear
+and nothing preloads the bank (``rocker_bank_layout``). The cylinder spans both
+ears' outer faces with .06 proud domed ends (ch14 page002_img07). An
+MHA-CH-VN-53 #4-40 cup-point set screw drops through each ear apex onto an
+in-line +Y milled flat.
 
-Layout: axis along Z with the origin on the axis at the NORTH end of the
-cylinder; the body runs toward -Z. The body is ONE Right-plane half-profile
-(a plain rectangle) revolved (sketch +u -> model -Z, +v -> model Y), so the
-diameter imports into the side view (drawing-guidelines.md rule 11 (turned parts read like the lathe), the
-pinion-pivot-shaft crown idiom), sketched on the same plane. Both flats are
-ONE Right-plane cut (``FlatProfile``, the cone-gear-shaft flat idiom turned
-into the side view), so their length, across-flat and stations import there
-too, with the overall length on a construction axis drawn tip to tip.
+Layout: axis along Z, origin on the axis at the north cylinder end, body
+running toward -Z. A Right-plane half-profile (sketch +u -> model -Z, +v ->
+model Y) revolves the body so diameter imports into the side view
+(drawing-guidelines.md rule 11, pinion-pivot-shaft crown idiom). One
+Right-plane cut (``FlatProfile``, cone-gear-shaft flat idiom) produces both
+flats and carries their length, across-flat, end stations, and a tip-to-tip
+construction axis for overall length.
 
 Run (SolidWorks already open)::
 
@@ -82,8 +79,8 @@ MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 SHAFT_R = SHAFT_DIA / 2.0
 SHAFT_LENGTH = PIVOT_SHAFT_LENGTH  # the cylinder: the overall length less both domes
 V_BODY = math.pi * SHAFT_R**2 * SHAFT_LENGTH
-# Each flat's centre from the north cylinder end (the sketch's u), which must
-# be the layout's station; each is DIMENSIONED from its own end's tip.
+# Flat centres from the north cylinder end (sketch u), checked against the
+# layout; each flat is dimensioned from its nearest tip.
 FLAT_STATIONS = (SHAFT_LENGTH - NORTH_FLAT_STATION, NORTH_FLAT_STATION)
 if any(
     abs(built - laid) > 1e-6
@@ -156,16 +153,12 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 
 def _flats(adapter) -> list[tuple[str, str]]:
-    """Both set-screw flats: ONE cut from two rectangles on the Right plane
-    (the build_dt_cone_gear_shaft flat idiom, sketched in the side view so
-    every flat dimension imports there). Each rectangle's inner edge is its
-    flat, at v = SHAFT_R - FLAT_DEPTH (model +Y), its other three edges 1 mm
-    clear of the rod; a construction line from the rod's far side (v =
-    -SHAFT_R) to the flat's midpoint has the across-flat ``FlatAF`` as its
-    length. A construction axis runs from the north dome's tip to the south
-    one's: its length is the overall length, and each flat's station runs
-    from its own end's tip, as the shop measures it. A mid-plane cut 1 mm
-    past the rod each side of the Right plane takes the whole segment."""
+    """Cut both set-screw flats in one Right-plane mid-plane cut
+    (``build_dt_cone_gear_shaft`` idiom, sketched in the side view so flat dims
+    import there). Each rectangle's inner edge sits at v = SHAFT_R - FLAT_DEPTH
+    (model +Y) with 1 mm overrun on the other three edges. Construction lines
+    carry across-flat ``FlatAF`` (from v = -SHAFT_R to flat midpoint) and
+    overall tip-to-tip length (anchoring each flat station to its own tip)."""
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     offset = SHAFT_R - FLAT_DEPTH
@@ -301,15 +294,10 @@ def _flats(adapter) -> list[tuple[str, str]]:
 
 
 def _dome(adapter, tag: str, u_end: float, sign: float) -> list[tuple[str, str]]:
-    """One spherical crown DOME_HEIGHT proud of the end face at sketch
-    ``u_end`` (``sign`` -1 north, the crown toward -u; +1 south): radial base
-    line on the end face, arc from the rim to the on-axis apex, on-axis close
-    line doubling as the revolve axis edge. Constraint accounting as in
-    build_dt_pinion_pivot_shaft's caps, on this plane's axes: base vertical +
-    close horizontal (directions), rim reach (radius), height (apex), one
-    station anchor (origin-coincident at the north end, a driven distance at
-    the south end), arc radius (the outward lobe as drawn; the volume gate
-    arbitrates it)."""
+    """Revolve one spherical crown DOME_HEIGHT proud of the end face at
+    ``u_end`` (``sign`` -1 north toward -u; +1 south), following
+    ``build_dt_pinion_pivot_shaft``'s cap idiom: radial base, rim-to-apex arc,
+    and on-axis close line (revolve axis)."""
     from solidworks_mcp.adapters.base import RevolveParameters
 
     u_apex = u_end + sign * DOME_HEIGHT
@@ -401,9 +389,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 156.6 = 156.6 in).
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches.
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLength", f"{SHAFT_LENGTH}mm")
     set_global(adapter, "DomeHeight", f"{DOME_HEIGHT}mm")
@@ -441,9 +428,9 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     apply_color(adapter, POLISHED_STEEL)
     report_mass_properties(adapter)
-    # ShaftDia carries no band: the bought ground rod prints as its stock
+    # ShaftDia carries no band: bought ground rod prints as stock
     # (draw_ch_pivot_shaft, drawing-guidelines.md rule 4).
-    # Decimal places belong to the model dimension, not to the sheet.
+    # Decimal places are owned by the model dimensions.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

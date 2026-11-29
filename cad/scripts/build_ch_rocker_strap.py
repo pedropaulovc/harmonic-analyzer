@@ -1,23 +1,19 @@
 r"""Reproduction script: rocker strap (MHA-CH-13; 20 used, one per rocker arm).
 
-The flat 1018 strap of the built-up rocker arm MHA-CH-06
-(``ch_rocker_arm_notes.BUILT_UP_PERMISSION_NOTE``): the finished part's outline
--- the top edge on the R31.5 arc, the concentric bottom edge, the tip lands
-radial to their shared centre and the tapered end faces
-(``build_ch_rocker_arm``'s strap profile) -- at the finished thickness, with
-the Ø.400 reamed hole the
-MHA-CH-12 hub is bonded into (``ch_rocker_hub_fit``). The #47 rod-pin hole is
-drilled after joining, so it is not here (``ch_rocker_strap_spec``).
+Flat 1018 strap for the built-up rocker arm MHA-CH-06
+(``ch_rocker_arm_notes.BUILT_UP_PERMISSION_NOTE``). Shares ``build_ch_rocker_arm``'s
+outline (R31.5 top arc, concentric bottom arc, radial tip lands, tapered end
+faces) at finished thickness, with the Ø.400 reamed hole for the bonded
+MHA-CH-12 hub (``ch_rocker_hub_fit``). The #47 rod-pin hole is drilled after
+joining (``ch_rocker_strap_spec``).
 
-Layout: the MHA-CH-06 frame (origin on the bottom arc's midpoint, +X the rod
-side, the hub hole PIVOT_MID_Y up), extruded mid-plane in Z. ONE sketch,
-``StrapProfile``, holds the outline and the hole, so every printed location
-runs from the hole's centre: a construction line on the mirror axis, from the
-bottom edge through the hole's centre to the top edge, carries both edges'
-heights from the hole and puts both arcs' centres on that axis; each arc then
-prints its own radius (the bottom one an equation of the top radius and the
-two heights, so the arcs stay concentric); the tip lands' outer corners and
-the taper feet are dimensioned across from the hole's centre.
+Layout: MHA-CH-06 frame (origin at bottom-arc midpoint, +X rod side, hub hole
+at PIVOT_MID_Y), extruded mid-plane in Z. A single ``StrapProfile`` sketch
+holds both the outline and hole so every printed dimension originates from the
+hole centre: a mirror-axis construction line carries top/bottom edge heights
+and arc centres, each arc carries its own radius (bottom driven from top plus
+heights), and tip-land corners and taper feet are dimensioned from the hole
+centre.
 
 Run (SolidWorks already open)::
 
@@ -124,12 +120,11 @@ def _as_construction(adapter, entity_id: str) -> None:
 
 
 def _tip_land_angle_reference(adapter, rod_tip_line: str, dims: SketchDims) -> None:
-    """Measure the real +X radial land from vertical (build_ch_rocker_arm's
-    construction): "RADIAL" alone named a centre the sheet does not show (r4
-    machinist review), so the end faces print their angle from the hole's
-    vertical centreline. A construction ray rooted at the land's top end,
-    vertical with its length driven, and a DRIVEN angle: the outline gains no
-    driving constraint."""
+    """Measure the +X radial land angle from vertical (``build_ch_rocker_arm``
+    construction). Because "RADIAL" alone named an off-sheet centre (r4
+    machinist review), a vertical construction ray at the land's top end carries
+    a driven angular dimension without adding a driving constraint to the
+    outline."""
     set_sketch_direct_db(adapter, True)
     vertical = check(
         "tip land vertical reference",
@@ -178,10 +173,9 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations); the mm suffix is load-bearing (INCH
-    # document). The tip and taper offsets are the trig-derived vertices of
-    # ch_rocker_arm_spec, folded in here as numbers (build_ch_rocker_arm: a
-    # live sin() in the equation manager re-evaluates to a broken value).
+    # Editable globals (Tools > Equations); mm suffix required in an inch
+    # document. Tip and taper offsets are precomputed from ch_rocker_arm_spec
+    # because live sin() calls in the equation manager mis-evaluate on rebuild.
     set_global(adapter, "CurveRadius", f"{CURVE_RADIUS}mm")
     set_global(adapter, "ArmDepth", f"{ARM_DEPTH}mm")
     set_global(adapter, "ArmThickness", f"{ARM_THICKNESS}mm")
@@ -207,12 +201,10 @@ def build(adapter) -> dict[str, str]:
     check("create_sketch strap", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     entities = [
-        # Seeded with its centre 2 mm below the top arc's: two centres drawn
-        # on one point merge into a single sketch point (as the lines' ends
-        # merge with the arcs' here), which made the arcs concentric by
-        # construction and BottomRadius a driven dimension (r1 farm: the
-        # Equations feature refused it). The bottom-edge depth and the
-        # radius then solve it back onto the shared centre.
+        # Seed the centre 2 mm below the top arc's: coincident centres merge
+        # into one sketch point, making BottomRadius driven so Equations rejects
+        # it (r1 farm). BottomBelowPivot and BottomRadius solve it back onto the
+        # shared centre.
         check(
             "strap bottom arc",
             adapter.add_arc(0.0, CENTER_Y - 2.0, *tail_b, *rod_b),
@@ -240,11 +232,9 @@ def build(adapter) -> dict[str, str]:
     bottom_arc, top_arc, rod_tip_line, _rod_end, tail_tip_line, _tail_end, axis = (
         entities
     )
-    # Dimension EMISSION ORDER (SketchDims renames by it): the hole's centre
-    # height (on-axis: one dim) and Ø, the top edge's height over the hole,
-    # the bottom edge's depth under it, the top radius, the taper feet's and
-    # the tip corners' offsets from the hole's centre, then the two land
-    # lengths. Every other tie is a relation.
+    # Dimension emission order (for SketchDims): hole Y and Ø, top/bottom edge
+    # offsets, top/bottom radii, taper-foot and tip-corner X offsets, then both
+    # land lengths.
     hole = define_circle(
         adapter,
         0.0,
@@ -308,8 +298,8 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(bottom_arc, None, "radial", R_BOTTOM),
     )
     strap.record("BottomRadius", '"RTop" + "TopAbovePivot" + "BottomBelowPivot"')
-    # Offsets across from the hole's centre: horizontal_distance shows the
-    # magnitude, so each drives POSITIVE against its shared global.
+    # Horizontal offsets from the hole centre are unsigned magnitudes, so each
+    # drives positive against its shared global.
     for ref, name, value, expr in (
         (f"{bottom_arc}.start", "BottomTailX", BOT_END_X, '"BottomEndX"'),
         (f"{bottom_arc}.end", "BottomRodX", BOT_END_X, '"BottomEndX"'),

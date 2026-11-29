@@ -11,11 +11,9 @@ seat face on the Top Plane (y = 0), rim at y = OVERALL_LENGTH.
   about +Y.  Its driving dimensions are the knurl diameter and, from the
   seat face, the head's rear face and the overall length.
 * ``Knurl``: one straight flute cut from a Top-plane seed, circular-patterned
-  ``KNURL_TEETH`` times about ``Axis1``.  It comes BEFORE the stem: circular
-  patterns of cuts fail on stepped revolved bodies but pattern fine on a
-  plain revolved cylinder (``_features.add_reeded_head_and_thread``).  The
-  seed puts two crests on the Front Plane, so the axial section shows the
-  knurl diameter.
+  ``KNURL_TEETH`` times about ``Axis1``. Cut before the stem because circular
+  cut patterns fail on stepped revolved bodies (``_features.add_reeded_head_and_thread``).
+  Seed puts two crests on the Front Plane so the axial section shows knurl OD.
 * ``StemProfile``: the waist and flange as a stepped profile revolved onto
   the head's rear face.  Its dimensions are both diameters and the flange
   length from the seat face; the waist length is the remainder.
@@ -136,10 +134,8 @@ def _countersink_max_limit(adapter, name: str) -> None:
 
 
 def knurl_seed_points() -> list[tuple[float, float]]:
-    """The one flute cutter (Top-plane sketch): root, then both flanks run
-    out past their crests.  The crests sit at angles 0 and 2π/N, so the
-    pattern puts a crest on every multiple of 2π/N -- including the Front
-    Plane on both sides of the axis."""
+    """Top-plane flute cutter triangle: root plus both flanks extended past the
+    crests at angles 0 and 2π/N so the pattern places crests on the Front Plane."""
     root = (
         ROOT_R * math.cos(_FLUTE_HALF_ANGLE),
         ROOT_R * math.sin(_FLUTE_HALF_ANGLE),
@@ -200,9 +196,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units.
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     for name, value in (
         ("OverallLength", OVERALL_LENGTH),
         ("HeadDia", HEAD_DIA),
@@ -559,7 +554,7 @@ def build(adapter) -> dict[str, str]:
         plane_offset = name_dimensions(adapter, plane, [f"{plane}Offset"])
         drive_jobs.append((plane_offset[0], drive))
 
-    # Deferred drive equations, then re-check neutrality.
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -570,9 +565,8 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # Model-owned MAX on both actual cone diameters; the title block governs
-    # their half-angle and the remaining turned sizes. The seat is a clamp,
-    # not a running face.
+    # Model-owned MAX on both cone diameters; title block governs half-angle
+    # and remaining turned sizes.
     for name in ("CountersinkDia", "FrontCountersinkDia"):
         _countersink_max_limit(adapter, name)
     apply_drawing_precision(adapter, DRAWING_PRECISION)

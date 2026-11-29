@@ -1,20 +1,16 @@
-r"""Reproduce the v2 cone pivot post and integrated crank pedestal.
+r"""Build the v2 cone pivot post and integrated crank pedestal.
 
-The v2 casting supplies the retained diameters, cone-axis, foot and mounting
-datums.  Its original 86 mm height came from the ch30 eight-view; this
-normal-24DP crank variant grows the actual body to ``BLOCK_HEIGHT``
-(dt_cone_pivot_post_spec, from dt_post_mount_stack) and keeps the head height
-so the raised crank boss remains inside the host outline.  The body, head and
-boss proportions otherwise retain the harvested feature geometry, snapped to
-the inch sheet's printed grid (#290).
+Retains the harvested v2 diameters, cone-axis, foot, and mounting datums
+(snapped to the inch print grid, #290), while growing the body from the
+original 86 mm ch30 eight-view height to ``BLOCK_HEIGHT``
+(``dt_cone_pivot_post_spec`` / ``dt_post_mount_stack``) so the raised 24DP
+crank boss stays inside the host outline.
 
-The v2 coordinate frame is also authoritative: the body stands on Top at y=0,
-the crank bore runs straight along +Z, and the cone journal itself is yawed
-by the configured cone-line incline about the vertical body axis. That is the PART feature frame;
-installation turns the casting exactly Ry(180), mapping its long +Z crank boss
-to machine -Z as shown by ch30 p004.  Stable semantic references are emitted
-for downstream mates: ``ConeShaftNormal``, ``journal axis``, ``swing pivot``,
-``mount east`` and ``mount west``.
+Part frame: body stands on Top at y=0, crank bore runs along +Z, and the cone
+journal is yawed by the cone-line incline about Y. Installation rotates the
+casting Ry(180) so the +Z crank boss faces machine -Z (ch30 p004). Emits
+named mate references: ``ConeShaftNormal``, ``journal axis``, ``swing pivot``,
+``mount east``, and ``mount west``.
 
 Run only with SolidWorks already open::
 
@@ -97,18 +93,16 @@ from dt_cone_pivot_post_spec import (
 )
 
 PART_NAME = "dt-cone-pivot-post"
-# The dimension-carrying reference sketches, saved hidden (#880): they render
-# in no part or assembly view, and the drawing shows each one only in the view
-# that dimensions it (_drawing_hidden_sketches) -- and, for the one Section A-A
-# dimensions, in the elevation that section is cut from.
+# Dimension-carrying reference sketches, saved hidden (#880); each drawing view
+# unhides only the sketch it dimensions (_drawing_hidden_sketches), plus the
+# parent elevation for Section A-A.
 REFERENCE_SKETCHES = (
     "JournalPlanReference",
     "CrankBossStationReference",
     "ConeBossStationReference",
     "BoreSpacingReference",
 )
-# The short north-pointing ray ConeBossStationReference measures its incline
-# from: it stays inside the cone bore's gap in Section A-A.
+# Short north ray for ConeBossStationReference incline; stays inside the cone bore gap in Section A-A.
 CONE_STATION_REFERENCE_LENGTH = 2.0
 MATERIAL = "Gray Cast Iron"
 
@@ -122,11 +116,10 @@ ATTACHMENT_HOLE_SPEC = HoleSpec(
     },
 )
 
-# The north boss end, the face the cone shaft's thrust collar bears on (#914),
-# in the PART frame: the journal axis runs through (0, BORE_HEIGHT, 0) along
-# (sin I, 0, cos I), and the mid-plane pads end CONE_BOSS_LENGTH/2 either side
-# of ConeShaftNormal, so the north end faces -(sin I, 0, cos I).  The whole
-# face is the annulus between the pad and the journal rim's break.
+# North boss end (thrust-collar bearing face, #914) in the part frame: journal
+# axis runs through (0, BORE_HEIGHT, 0) along (sin I, 0, cos I) with mid-plane
+# pads spanning +/-CONE_BOSS_LENGTH/2 from ConeShaftNormal, so the north annulus
+# faces -(sin I, 0, cos I) between the pad OD and journal rim chamfer.
 _INCLINE_RAD = math.radians(INCLINE_DEG)
 BOSS_NORTH_NORMAL = (-math.sin(_INCLINE_RAD), 0.0, -math.cos(_INCLINE_RAD))
 BOSS_NORTH_CENTRE = tuple(
@@ -136,11 +129,8 @@ BOSS_NORTH_CENTRE = tuple(
 BOSS_NORTH_AREA = (
     math.pi / 4.0 * (CONE_BOSS_DIA**2 - (BORE_DIA + 2.0 * JOURNAL_RIM_BREAK) ** 2)
 )
-# The found face must be this square to the axis and this close to the end
-# station: float noise through the angle plane sits far below both, and the
-# nearest other planar face (the crank boss's north face, normal to z) is
-# 0.024 off square.  The area band is float noise on a whole annulus; any cut
-# into it costs square millimetres.
+# Match tolerances for the north annulus; the nearest other planar face (crank
+# boss north face, normal to z) is 0.024 off square.
 _FACE_SQUARE_TOL = 1e-9
 _FACE_PLANE_TOL_MM = 1e-3
 _FACE_AREA_TOL_MM2 = 0.01
@@ -179,17 +169,12 @@ def _head_surface_z(x: float) -> float:
     return math.sqrt(HEAD_RADIUS**2 - x * x)
 
 
-# Per-feature analytic volumes (mm³) the build checks natively one feature at
-# a time, so a cut that ran the wrong way is caught at THAT feature instead of
-# as an unexplained final gap.  Their sum is HARVESTED_VOLUME_MM3 (asserted at
-# import below).
+# Per-feature analytic volumes (mm³) checked after each feature to localize
+# wrong-way cuts immediately. Their sum matches HARVESTED_VOLUME_MM3 below.
 MAIN_BODY_MM3 = math.pi * BODY_RADIUS**2 * BLOCK_HEIGHT
 HEAD_SHELL_MM3 = math.pi * (HEAD_RADIUS**2 - BODY_RADIUS**2) * HEAD_HEIGHT
-#
-# Crank boss: a CRANK_BOSS_DIA cylinder from the head's tangent plane
-# (z = -CRANK_BOSS_NORTH_FACE) to CRANK_BOSS_END_Z minus the part of it already inside
-# the head -- at each x the head spans |z| <= s(x), and the boss starts at the
-# station, so the overlap column is s + min(station, s).
+# Crank boss: CRANK_BOSS_DIA cylinder from z = CRANK_BOSS_START_Z to
+# CRANK_BOSS_END_Z minus overlap inside the head (at each x, head spans |z| <= s(x)).
 CRANK_BOSS_OUTSIDE_HEAD_MM3 = (
     math.pi * CRANK_BOSS_RADIUS** 2 * CRANK_BOSS_LENGTH
     - _disc_column_integral(
@@ -197,14 +182,10 @@ CRANK_BOSS_OUTSIDE_HEAD_MM3 = (
         lambda x: _head_surface_z(x) + min(-CRANK_BOSS_START_Z, _head_surface_z(x)),
     )
 )
-# Crank bore: the full CRANK_BORE_DIA cylinder from the station through the boss
-# end; nothing stands proud of the tangent plane inside the boss disc, so
-# everything on that path is solid.
+# Crank bore: full cylinder through solid material from station to boss end.
 CRANK_BORE_MM3 = math.pi * CRANK_BORE_RADIUS**2 * CRANK_BOSS_LENGTH
-# Cone pads: a CONE_BOSS_DIA mid-plane cylinder of total length CONE_BOSS_LENGTH whose axis is
-# yawed about Y and passes through the post axis, so a point at axial t and
-# radial p (in the yaw plane) sits at post radius sqrt(t² + p²) whatever the
-# yaw -- the body clips each column to |t| <= sqrt(R² - p²).
+# Cone pads: mid-plane cylinder of length CONE_BOSS_LENGTH yawed about Y through
+# the post axis; body clips each column to |t| <= sqrt(R² - p²) regardless of yaw.
 CONE_PADS_OUTSIDE_BODY_MM3 = (
     math.pi * CONE_BOSS_RADIUS** 2 * CONE_BOSS_LENGTH
     - _disc_column_integral(
@@ -336,8 +317,7 @@ def build(adapter: Any) -> dict[str, str]:
     # IPS before any global, sketch or feature (#290).
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Retain the harvested reference topology, but give the vertical axis the
-    # semantic name the assembly consumes instead of relying on Axis<N> order.
+    # Name the vertical axis directly so assembly mates do not depend on Axis<N> order.
     name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", 0.0, "swing pivot"
     )
@@ -348,9 +328,7 @@ def build(adapter: Any) -> dict[str, str]:
             CreatePlaneParameters(
                 mode="angle",
                 base_plane="Front Plane",
-                # The harvested v2 plane reports ReverseDirection=true.  The
-                # signed helper maps the negative angle to that alternate
-                # solution while retaining the configured positive magnitude.
+                # Harvested v2 plane has ReverseDirection=true; negative angle selects it.
                 angle=-INCLINE_DEG,
                 pivot_axis="swing pivot",
             )
@@ -358,8 +336,7 @@ def build(adapter: Any) -> dict[str, str]:
     )
     name_last_feature(adapter, "ConeShaftNormal")
 
-    # GUI-editable dimensional contract.  Explicit mm is load-bearing because
-    # the project part template uses inch document units.
+    # Explicit mm suffixes are required because this document uses inch units.
     globals_mm = {
         "MainBodyDia": BODY_DIA,
         "MainBodyHeight": BLOCK_HEIGHT,
@@ -375,23 +352,18 @@ def build(adapter: Any) -> dict[str, str]:
         "MountThruDia": ATTACHMENT_THRU_DIA,
         "MountCboreDia": ATTACHMENT_CBORE_DIA,
         "MountCboreDepth": ATTACHMENT_CBORE_DEPTH,
-        # The crank boss's north-face station: one global drives both the
-        # interface plane the boss grows from and the plan ray the print
-        # dimensions it on.
+        # Drives both CrankInterfacePlane and the print's plan-station ray.
         "CrankBossNearZ": CRANK_BOSS_NEAR_Z,
-        # The cone boss face-to-face: one global drives the boss extrusion
-        # and the north-face station ray (half of it) Section A-A prints.
+        # Drives both the cone-boss extrude and Section A-A's half-length station ray.
         "ConeBossLength": CONE_BOSS_LENGTH,
-        # The journal rims' break: one global drives the chamfer on both
-        # rims; the sheet prints it as a leader note on Section A-A.
+        # Drives both journal rim chamfers (printed as a Section A-A leader note).
         "JournalRimBreak": JOURNAL_RIM_BREAK,
     }
     for name, value in globals_mm.items():
         set_global(adapter, name, f"{value}mm")
     set_global(adapter, "ConeIncline", f"{INCLINE_DEG}deg")
-    # The crank axis is located FROM THE CONE AXIS (U31): the 16T:64T mesh
-    # closes on that spacing, so it is the independent value and the height
-    # above the foot only follows it.
+    # Locate the crank axis from the cone axis (U31) so the 16T:64T mesh spacing
+    # is the independent parameter.
     set_global(adapter, "CrankAxisY", '"JournalAxisY" + "CrankAboveCone"')
 
     drive_jobs: list[tuple[str, str]] = []
@@ -462,9 +434,7 @@ def build(adapter: Any) -> dict[str, str]:
     head_volume = body_volume + HEAD_SHELL_MM3
     volume_check(adapter, "v2 head", head_volume, 0.001 * head_volume)
 
-    # 3. Straight crank boss along +Z from the head's tangent plane (the
-    # north-face station), then the bore.  The boss sketch sits ON the
-    # station plane and the blind extrude runs along the plane normal (+Z).
+    # 3. Straight crank boss along +Z from CrankInterfacePlane, then the bore.
     check(
         "create CrankInterfacePlane",
         adapter.create_plane(
@@ -476,9 +446,9 @@ def build(adapter: Any) -> dict[str, str]:
         ),
     )
     name_last_feature(adapter, "CrankInterfacePlane")
-    # The offset is authored toward -Z; SOLIDWORKS stores that as a positive
-    # distance with the plane reversed, so the positive station drives it.  A
-    # sign slip would move the boss 42.75 mm and fail the final volume gate.
+    # SolidWorks stores a -Z offset as a positive distance with the plane
+    # reversed, so drive it with the positive CrankBossNearZ global (a sign
+    # slip shifts the boss by 42.75 mm).
     drive_jobs.append(("D1@CrankInterfacePlane", '"CrankBossNearZ"'))
     crank_boss = SketchDims()
     check(
@@ -508,11 +478,9 @@ def build(adapter: Any) -> dict[str, str]:
     volume = head_volume + CRANK_BOSS_OUTSIDE_HEAD_MM3
     volume_check(adapter, "v2 crank boss", volume, 0.001 * volume)
 
-    # The bore runs INTO the boss (+Z), i.e. against the cut default, so it is
-    # reversed explicitly (build_fr_top_frame's SetScrewPocket precedent).  Do
-    # not rely on SolidWorks flipping an empty cut toward material: that is
-    # exactly what stopped working once the Ø44 collar (since withdrawn) gave
-    # the default direction something to bite.
+    # Explicitly reverse the cut into the boss (+Z) instead of relying on
+    # SolidWorks auto-flipping an empty cut toward material (same pattern as
+    # build_fr_top_frame's SetScrewPocket).
     crank_bore = SketchDims()
     check(
         "create sketch CrankBoreProfile",
@@ -542,11 +510,9 @@ def build(adapter: Any) -> dict[str, str]:
     volume -= CRANK_BORE_MM3
     volume_check(adapter, "v2 crank bore", volume, 0.001 * volume)
 
-    # 4. O17.2 pads and O12.2808 journal on the inclined v2 axis.  Both
-    # are mid-plane extrusions from the harvested ConeShaftNormal reference
-    # (material on both sides of the plane, so no cut-direction question).
-    # Do not substitute an on-axis revolve here: that SolidWorks topology is
-    # known to make later Boolean features fail on this class of casting.
+    # 4. O17.2 pads and O12.2808 journal on the inclined v2 axis, mid-plane
+    # extruded from ConeShaftNormal (avoid an on-axis revolve here, which causes
+    # downstream Boolean failures on this casting geometry).
     cone_boss = SketchDims()
     check(
         "create sketch ConeBossProfile",
@@ -615,11 +581,8 @@ def build(adapter: Any) -> dict[str, str]:
     volume -= CONE_BORE_MM3
     volume_check(adapter, "v2 cone bore", volume, 0.001 * volume)
 
-    # 4b. Both journal rims broken at the cone shaft's maximum (each rim
-    # bounds MHA-DT-04's bearing: the north one its collar's thrust ring, both
-    # the journal's supported length; dt_cone_pivot_post_spec.
-    # JOURNAL_RIM_BREAK).  The chamfer's leg follows the global the printed
-    # reference leg (6d) follows.
+    # 4b. Journal rim chamfers (dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK),
+    # bounding MHA-DT-04's bearing length and north collar thrust ring.
     check(
         "chamfer journal rims",
         adapter.add_chamfer(
@@ -634,14 +597,10 @@ def build(adapter: Any) -> dict[str, str]:
     volume -= JOURNAL_RIM_BREAKS_MM3
     volume_check(adapter, "v2 journal rim breaks", volume, 0.001 * volume)
 
-    # 5. Two vertical ANSI-inch 1/4 Fillister Head Screw counterbores in the
-    # top face, ONE native Hole Wizard feature with two driven placement
-    # points.  Drilled LAST, as the real casting is: the crank boss is cast
-    # integral and its Ø21.93 cylinder overlaps both Ø7.14 thru holes; a boss
-    # extruded after the holes would re-fill a crescent of each and no 1/4
-    # screw would pass.  All transverse booleans stop below the top face (the
-    # spec guards boss containment), so it remains one +Y planar face for the
-    # normal-based placement-face walk.
+    # 5. Two ANSI-inch 1/4 fillister counterbores in the top face (single Hole
+    # Wizard feature). Must be drilled last because the Ø21.93 crank boss
+    # overlaps both Ø7.14 thru holes; all transverse bosses stop below the top
+    # face so it stays one +Y planar face.
     attachment_cut = wizard_holes(
         adapter,
         ATTACHMENT_HOLE_SPEC,
@@ -664,33 +623,20 @@ def build(adapter: Any) -> dict[str, str]:
     volume -= ATTACHMENT_HOLES_MM3
     volume_check(adapter, "v2 mounting holes", volume, 0.001 * volume)
 
-    # 6. Journal-plan reference sketch.  The configured plan angle between
-    # the crank axis and the cone-journal axis is the casting's defining
-    # relationship, but it lives in ConeShaftNormal's plane angle and no FACE
-    # projects it into a view.  Two Top-plane construction centrelines carry
-    # the two axis directions and a driving angular dimension reports the
-    # angle, so the plan value the shop needs is model-owned, not sheet text
-    # (drawing-simplicity-policy.md `How the repository implements the guidelines`); the crank boss's station has its
-    # own sketch (6b).  All geometry is construction, and the part saves the
-    # sketch hidden (REFERENCE_SKETCHES): the drawing's plan shows it, and
-    # imports its angle, through the hidden-owner import.
+    # 6. Journal-plan reference sketch (Top plane, saved hidden and unhidden
+    # in the drawing plan view): two construction centrelines carry the crank
+    # and cone-journal axis directions so the plan incline is model-owned
+    # (drawing-simplicity-policy.md).
     plan = SketchDims()
     check(
         "create sketch JournalPlanReference",
         adapter.create_sketch("Top"),
     )
     set_sketch_direct_db(adapter, True)
-    # Top-plane sketch X is model +X; sketch Y is model -Z, so the crank boss
-    # (model -21.3868..+50.6476 along +Z) runs from sketch +Y down to -Y.
-    #
-    # Every line here is a RAY ROOTED AT THE ORIGIN, which is the post axis:
-    # that is how the shop stations these faces, and it is also the only
-    # construction an angular dimension reads unambiguously.  Two rays that
-    # share a vertex enclose one wedge; two lines that merely cross enclose
-    # two, and SOLIDWORKS then reports whichever it likes -- for this pair it
-    # reported the 167.48 deg supplement regardless of where the text sat
-    # (``AddSpecificDimension`` places text in MODEL space, so a Top-plane
-    # sketch cannot steer the quadrant through it at all).
+    # Top-plane sketch X = model +X, sketch Y = model -Z. Both rays start at
+    # the origin so they enclose a single wedge; crossing lines caused
+    # SolidWorks to report the 167.48 deg supplement regardless of text point
+    # (AddSpecificDimension interprets text coordinates in model space).
     crank_axis_line = check(
         "crank axis reference ray",
         adapter.add_centerline(0.0, 0.0, 0.0, -CRANK_BOSS_END_Z),
@@ -730,18 +676,9 @@ def build(adapter: Any) -> dict[str, str]:
         ),
     )
     plan.record("JournalRefLen")
-    # The plan incline is a DRIVING sketch dimension, driven in turn by the
-    # same ``ConeIncline`` global that builds ConeShaftNormal, so the value the
-    # print carries and the value the geometry is built from cannot drift.
-    #
-    # It is authored between the journal ray and the DOWNWARD crank ray.  Two
-    # lines admit four angle regions and ``AddSpecificDimension`` picks the one
-    # containing its text point, so the text goes on the bisector INSIDE the
-    # acute wedge, expressed as a full model-space point (Top-plane sketch y
-    # is model -Z): a point with z=0 lands on the sketch x-axis, outside the
-    # wedge, which is why the driven-reference route only ever read the
-    # 167.48 deg supplement.  A driving dimension then fixes that quadrant at
-    # authoring time, so nothing downstream can flip it.
+    # Driving angular dimension linked to ConeIncline, with text placed on the
+    # acute-wedge bisector in model coordinates (Top sketch y = model -Z; z=0
+    # lands outside the wedge and yields the 167.48 deg supplement).
     _add_driving_plan_incline(
         adapter,
         journal_axis_line,
@@ -755,13 +692,10 @@ def build(adapter: Any) -> dict[str, str]:
     name_last_feature(adapter, "JournalPlanReference")
     drive_jobs += plan.apply(adapter, "JournalPlanReference")
 
-    # 6b. Crank-boss station reference sketch: one Top-plane ray from the post
-    # axis to the crank boss's north face, carrying the station the print
-    # locates that face by.  It is its own sketch because a drawing view that
-    # dimensions only the station must not print the plan-angle rays beside it
-    # undimensioned (MHA-DT-05 sheet 2), and hiding a sketch in a view hides the
-    # dimensions imported from it (_drawing_hidden_sketches, r21).  The part
-    # saves it hidden; the drawing shows it per view.
+    # 6b. Crank-boss north-face station sketch (Top plane, saved hidden):
+    # kept separate from JournalPlanReference so views importing only the
+    # station do not expose undimensioned plan rays (MHA-DT-05 sheet 2;
+    # _drawing_hidden_sketches, r21).
     station = SketchDims()
     check(
         "create sketch CrankBossStationReference",
@@ -800,14 +734,9 @@ def build(adapter: Any) -> dict[str, str]:
     name_last_feature(adapter, "CrankBossStationReference")
     drive_jobs += station.apply(adapter, "CrankBossStationReference")
 
-    # 6c. Cone-boss north-face station reference sketch.  The shaft collar
-    # (MHA-DT-04) bears on that face, so the print locates it FROM THE POST
-    # AXIS along the cone axis, in Section A-A.  The sketch lies in A-A's
-    # cutting plane (an offset of Top at the cone-axis height, driven by the
-    # same global), so the section shows it as the cone axis from the post
-    # axis to the face.  A short north ray is the incline's other leg; both are
-    # rooted on the post axis, as the plan rays are (the angle then reads one
-    # wedge).  The part saves it hidden; the drawing shows it per view.
+    # 6c. Cone-boss north-face station sketch on ConeAxisPlane (Section A-A
+    # cutting plane, saved hidden): carries the post-axis-to-collar-face
+    # station (MHA-DT-04) and incline angle using two origin-rooted rays.
     check(
         "create ConeAxisPlane",
         adapter.create_plane(
@@ -883,13 +812,9 @@ def build(adapter: Any) -> dict[str, str]:
     name_last_feature(adapter, "ConeBossStationReference")
     drive_jobs += cone_station.apply(adapter, "ConeBossStationReference")
 
-    # 7. Bore-spacing reference sketch.  Both bore axes cross the post axis,
-    # which is ConeShaftNormal's local X axis (pointing down model -Y), so one
-    # construction centreline on it runs from the cone-bore centre to the
-    # crank-bore centre.  Its length is the driving crank-above-cone spacing
-    # the print locates the crank bore by, and the one dimension that carries
-    # the mesh band; in the cone-axis view it reads as the centreline joining
-    # the two bores.
+    # 7. Bore-spacing reference sketch on ConeShaftNormal (local X = model -Y):
+    # construction centreline from cone-bore centre to crank-bore centre carrying
+    # the CrankAboveCone mesh band for the cone-axis view.
     spacing = SketchDims()
     check(
         "create sketch BoreSpacingReference",
@@ -944,17 +869,12 @@ def build(adapter: Any) -> dict[str, str]:
         HARVESTED_VOLUME_MM3,
         0.001 * HARVESTED_VOLUME_MM3,
     )
-    # Two accuracy features on this casting: the spacing between the running
-    # bores carries the 16T:64T mesh band, and the cone axis above the foot
-    # the band that keeps the tip's stub inside the adjuster's cup.  Both
-    # bores print the .4385 reamer's size with no band: the journals of
-    # MHA-DT-11 and MHA-DT-04 are turned last to them (fit audit 2026-11-23
-    # F02).  The collar face's station takes the title block (owner ruling
-    # 2026-11-24, audit part 2 C9).  Everything else -- cast body and head
-    # diameters, boss diameters, boss extents, mounting-hole stations -- runs
-    # at the title block's general grade.
-    # The mesh band on the bore-to-bore spacing (derivation in
-    # dt_cone_pivot_post_spec.CRANK_ABOVE_CONE_BAND).
+    # Explicit tolerance bands: CrankAboveCone carries the 16T:64T mesh band
+    # (dt_cone_pivot_post_spec.CRANK_ABOVE_CONE_BAND). Both bores print the
+    # .4385 reamer size with no band since MHA-DT-11 and MHA-DT-04 journals are
+    # turned to fit (fit audit 2026-11-23 F02). Collar face station (owner
+    # ruling 2026-11-24, audit part 2 C9) and all other cast/mount dimensions
+    # use title-block general tolerances.
     set_dimension_bilateral_tolerance(
         adapter,
         "BoreSpacingReference",
@@ -962,9 +882,8 @@ def build(adapter: Any) -> dict[str, str]:
         *deviations(CRANK_ABOVE_CONE_BAND),
         display_unit=UNIT,
     )
-    # Semantic, name-selected assembly references.  The journal axis is taken
-    # from its actual cylindrical wall; the three vertical axes are plane
-    # intersections and therefore independent of screen projection.
+    # Name-selected assembly references: journal axis from its cylindrical face,
+    # vertical axes from plane intersections (screen-projection independent).
     _create_feature_cylinder_axis(
         adapter,
         "ConeShaftBoss",
@@ -991,8 +910,7 @@ def build(adapter: Any) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # Decimal places select the title-block general band, so they are product
-    # definition the PART owns; the sheet only reads them back.
+    # Decimal places select the title-block general band and are owned by the part.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(
         adapter,
@@ -1011,9 +929,9 @@ def build(adapter: Any) -> dict[str, str]:
             ("ConeShaftNormal", "PLANE"),
             ("HeadBasePlane", "PLANE"),
             ("CrankInterfacePlane", "PLANE"),
-            # name_bore_axis's auto-named planes for the mount axes: SOLIDWORKS
-            # numbers them after the four planes above (ConeAxisPlane is the
-            # fourth), and a rename does not return a number to the counter.
+            # Auto-named planes from name_bore_axis for the mount axes;
+            # SolidWorks numbers them after the four planes above (ConeAxisPlane
+            # is the fourth) regardless of renames.
             ("Plane5", "PLANE"),
             ("Plane6", "PLANE"),
             ("BossNorth", "PLANE"),
@@ -1038,20 +956,14 @@ def _add_driving_plan_incline(
     expected_degrees: float,
     toward_north: bool = False,
 ) -> None:
-    """Author the acute plan angle between two origin-rooted rays as DRIVING.
+    """Create a driving acute angular dimension between two origin-rooted rays.
 
-    Both rays are selected as segments (Smart Dimension on one segment plus
-    its vertex, the adapter's angular route, never yields an angular control:
-    see ``diag_mcmaster_lib``).  The rays are the journal direction
-    ``(sin i, -cos i)`` and the downward crank axis ``(0, -1)`` in Top-plane
-    sketch axes (``toward_north``: their opposites, ``(-sin i, cos i)`` and
-    ``(0, 1)``), so the text point sits on their bisector, ``TEXT_RADIUS``
-    from the origin, inside the acute wedge.  It is passed with sketch y in
-    BOTH the y and the -z slots so it lands in that wedge whether SOLIDWORKS
-    reads the point in sketch or in model space (the off-plane component
-    projects away).  The value is verified acute BEFORE the dimension is
-    made driving: a supplement here would swing the journal ray, not print
-    it wrong.
+    Selects both rays as segments (selecting one segment plus its vertex never
+    yields an angular control; see ``diag_mcmaster_lib``). Places the text point
+    on the acute bisector at 20 mm from the origin, passing sketch y in both the
+    y and -z slots so it lands inside the wedge whether SolidWorks reads sketch
+    or model space. Verifies the acute value before switching to driving so a
+    supplement cannot swing the ray.
     """
     from solidworks_mcp.adapters import sw_type_info as _sw_type_info
     from solidworks_mcp.adapters.solidworks.sketch import _select_sketch_entities

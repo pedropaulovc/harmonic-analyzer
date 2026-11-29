@@ -1,26 +1,22 @@
 r"""Reproduction script: one-piece platen paper holder (book ch. 22, pp. 54-55).
 
-One of the two bright brass holders hugging the platen front's extreme
-left/right edges, running from the TOP edge down 3.29 in.  The reference
-photos (ch22 img02 front, img03 close-up) show one slotted sheet: a flat screw
-rail along the platen edge and a spring rail toward the paper, separated by
-two narrow open-ended slits that stop either side of one intact middle bridge.
-Each free half of the spring rail lifts off the platen in a smooth shallow bow
-and comes back down to lie flat at its rounded paper-contact end.
+Bright brass paper holder hugging each extreme left/right edge of the platen
+front, running 3.29 in down from the top edge. Reference photos (ch22 img02
+front, img03 close-up) show a single slotted sheet: a flat screw rail along the
+platen edge and a spring rail toward the paper, separated by two open-ended
+slits flanking a central bridge. Each free half of the spring rail bows out
+from the platen and returns flat at its rounded paper-contact tip.
 
-The model is one merged brass body with no added end flange and no faceted
-creases: the spring rail is a mid-plane thin extrusion of one tangent
-line/arc path, so every bend is a smooth cylindrical band.  In plan, the
-spring ends are full half-rounds, the screw rail's corners are rounded
-(large on the outer edge, small at the slit), and each slit ends in a full
-half-round at the bridge, as img03 shows.  The two slotted pan heads sit
-directly on the flat .032 sheet (img03: no raised seats); the platen's
-through taps take the shank as thread and its tip stands proud of the
-platen's back face (#2411, CLIP_SCREW_TIP_PROUD).
+Modelled as one merged brass body: the spring rail is a mid-plane thin extrusion
+along a tangent line/arc path. In plan, spring ends are full half-rounds, screw
+rail corners are rounded, and each slit ends in a full half-round at the bridge
+(img03). Two slotted pan-head screws seat directly on the .032 sheet and thread
+through the platen with their tips proud of the back face (#2411,
+CLIP_SCREW_TIP_PROUD).
 
-Used twice in pd-paper-drive.SLDASM.  Length is local +X, total width is local +Y,
-and the flat rail's outward face is local z = 0.  The assembly turns the holder
--90 degrees about Z and places local z = SHEET_T against the platen.
+Used twice in pd-paper-drive.SLDASM. Length along +X, width along +Y, flat rail
+outward face at z = 0; assembly rotates -90 deg about Z and seats z = SHEET_T
+against the platen.
 
 Run (SolidWorks already open)::
 
@@ -114,31 +110,21 @@ CLIP_THICKNESS = SHEET_T  # assembly stand-off: one sheet, not a face stack
 # and the slit beside it 4 px, of the photographed width.
 PHOTO_SLIT_WIDTH = PHOTO_CLIP_WIDTH * 4.0 / 68.0
 PHOTO_SPRING_RAIL_WIDTH = PHOTO_CLIP_WIDTH * 32.0 / 68.0
-# The photographed 32-px (4.23) screw rail cannot hold a #2 clearance hole
-# with its rule-17 ligament on both sides (user ruling 2026-10-14, option A:
-# widen the screw rail; Main 2026-10-31, option B for the inch print: the
-# .080 target on both sides).  The hole row stays .XXX for pattern float (the
-# hole floats over the shank by both patterns' zones only at .XXX, below) and
-# the clip is held on the plate; the rail width prints .XX
-# (RAIL_WIDTH_PLACES).  With the row at .XXX and the rail at .XX, the slit
-# side binds: W - .01 - (HOLE_Y + .005) - r_max >= .080, so W >= .300 for the
-# #2 loose hole drilled at its printed Ø.116.
+# Photographed 32-px (4.23 mm) screw rail cannot hold a #2 clearance hole with
+# rule-17 ligaments on both sides (user ruling 2026-10-14, option A; Main
+# 2026-10-31, option B: .080 target both sides). With .XXX hole row and .XX rail
+# width, the slit side governs: W - .01 - (HOLE_Y + .005) - r_max >= .080 -> W >= .300
+# for a #2 loose hole drilled at Ø.116.
 SCREW_RAIL_WIDTH = 7.62  # .30
 RAIL_WIDTH_PLACES = 2
-# The overall width keeps the clip's inboard edge over 1.0 mm off the recording
-# paper with the platen's clip sockets (pd_platen_spec.SOCKET_X;
-# test_pd_platen_refit asserts both the nominal gap and the worst-case sweep
-# clearance inboard_edge_max < paper_inset_min): #3740 widened the slit from
-# .04 to .08 for a 1/16 in downcut end mill and grew CLIP_WIDTH from .47 to .51
-# inward over the paper margin so SCREW_RAIL_WIDTH (.30) and SPRING_RAIL_WIDTH
-# (.130, the photograph's 4.23 short of the widened screw rail) stay unchanged.
+# Overall width keeps the inboard edge >1.0 mm off the recording paper
+# (pd_platen_spec.SOCKET_X; checked in test_pd_platen_refit). #3740 widened the
+# slit .04 -> .08 for a 1/16 downcut end mill and grew CLIP_WIDTH .47 -> .51
+# inward, keeping SCREW_RAIL_WIDTH (.30) and SPRING_RAIL_WIDTH (.130) unchanged.
 CLIP_WIDTH = 12.954  # .51
-# The slit frees the spring rail to flex out of the sheet on its own while the
-# screw rail stays clamped; the book's clip does that through the photographed
-# 0.53 slit, so the print's narrowest slit keeps at least that open.  It
-# prints .XX (the title block's general band, +/-.01): widened from .04 to .08
-# (#3740) so a 1/16 in (.0620) downcut end mill cuts down one side and back up
-# the other with its R.0310 inside the full R.040 end.
+# Slit frees the spring rail to flex (book clip shows 0.53 mm, kept as floor).
+# Prints .XX (+/-.01); .08 width (#3740) fits a 1/16 (.0620) downcut end mill
+# (R.0310 inside full R.040 end).
 SLIT_PLACES = 2
 SLIT_GAP_FLOOR = PHOTO_SLIT_WIDTH
 NOTCH_WIDTH = 2.032  # .08
@@ -169,9 +155,8 @@ ARCH_RISE = 1.524  # .06: shallow outward bow; editable as ArchRise in Tools > E
 HOLE_INSET = 7.1882  # .283: ch30-p002 Pose Studio, 8 * 0.8988 from each end
 HOLE_Y = 3.683  # .145
 CLEARANCE_SIZE = THREAD.split("-")[0]  # "#2"
-# #2 LOOSE (user ruling 2026-10-14): the screws are fixed in the platen's
-# taps, so the hole's float over the shank must hold both patterns' printed
-# positions (HOLE_FLOAT_MIN below).
+# #2 loose (user ruling 2026-10-14): clearance must absorb both hole patterns'
+# printed position zones (HOLE_FLOAT_MIN below).
 HOLE_FIT = "loose"
 HOLE_SPEC = HoleSpec("clearance", CLEARANCE_SIZE, fit=HOLE_FIT)
 HOLE_DIA = CLEARANCE_MM[(CLEARANCE_SIZE, HOLE_FIT)]  # 2.946 (.116)
@@ -179,9 +164,8 @@ HEAD_TO_SPRING_RAIL = SPRING_RAIL_Y0 - (HOLE_Y + HEAD_DIA / 2.0)
 # The head stands nearer the rail's outer edge than its slit edge.
 HEAD_RAIL_MARGIN = min(HOLE_Y, SCREW_RAIL_WIDTH - HOLE_Y) - HEAD_DIA / 2.0
 
-# Worst case of the printed sheet (drawing-guidelines.md rule 17): the hole
-# stations and the hole row print at .XXX, the screw-rail width at .XX, the
-# holes are DRILLED at the size their callout prints (HOLE_CALLOUT_PRECISION).
+# Printed worst case (drawing-guidelines.md rule 17): .XXX hole stations and
+# row, .XX screw-rail width, holes drilled to HOLE_CALLOUT_PRECISION.
 POSITION_PLACES = 3  # pd-platen-clip RV-01
 _POSITION_BAND = printed_band_mm(POSITION_PLACES, unit=UNIT)
 HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
@@ -234,26 +218,20 @@ CLIP_SCREW_TIP_PROUD_MIN = (
     SHANK_LEN - SCREW_LENGTH_MINUS - SHEET_T_MAX - PLATE_THICKNESS_MAX
 )
 CLIP_SCREW_TIP_PROUD_MAX = SHANK_LEN - SHEET_T_MIN - PLATE_THICKNESS_MIN
-# Engagement (drawing-guidelines.md rule 18): the screw's incomplete thread
-# at its tip (up to 1.5 pitches, rule 18) stands beyond the back face even at
-# the least protrusion, and the one under its head (B18.6.3: within one pitch
-# of the head for No. 5 and smaller up to 3D long) stays inside the thinnest
-# sheet, so the screw is full thread through the whole plate and the
-# platen's receiver sets the engagement: its thinnest printed plate less both
-# tap mouths' title-block breaks (pd_platen_spec.SOCKET_THREAD_ENGAGEMENT_MIN,
-# 1.47D, pd-platen RV-03).
+# Thread engagement (drawing-guidelines.md rule 18): tip incomplete thread
+# (<= 1.5 pitches) clears the back face at min protrusion and under-head
+# incomplete thread (ASME B18.6.3: <= 1 pitch for No. 5 and smaller up to 3D)
+# stays inside the thinnest sheet, so platen thickness less tap mouth breaks
+# sets engagement (pd_platen_spec.SOCKET_THREAD_ENGAGEMENT_MIN, 1.47D, RV-03).
 TIP_INCOMPLETE_THREAD_MAX = 1.5 * PITCH
 HEAD_INCOMPLETE_THREAD_MAX = PITCH
-# The overall width prints .XX from the outer edge, as the slit (SLIT_PLACES)
-# does: the spring rail is what they leave beside the screw rail (a reference).
+# Overall width prints .XX from the outer edge; spring rail width is a reference.
 WIDTH_PLACES = 2
-# Spring rail section (local X, Z) as its sheet MID-SURFACE: the free tip lies
-# flat from its end-round centre out to the screw station, then each free half
-# lifts in one smooth bow of three tangent arcs of equal radius (concave,
-# convex crown, concave) and lies flat again over the middle bridge.  For a
-# bow of run L and rise h, R = L^2 / (16 h) + h / 4 and each concave arc turns
-# asin(L / 4R); the crown turns twice that.  Offsetting the mid-surface by
-# SHEET_T / 2 keeps the same run and rise on both faces.
+# Spring rail mid-surface section in local (X, Z): flat tips out to the screw
+# stations, then three equal-radius tangent arcs per bow (concave, convex crown,
+# concave) meeting the flat middle bridge. For run L and rise h,
+# R = L^2 / (16 h) + h / 4, concave angle = asin(L / 4R), crown = 2 * angle.
+# Offsetting by SHEET_T / 2 preserves run and rise on both faces.
 BOW_RUN = BRIDGE_X0 - HOLE_INSET
 BEND_RADIUS = BOW_RUN**2 / (16.0 * ARCH_RISE) + ARCH_RISE / 4.0
 BEND_ANGLE = math.asin(BOW_RUN / (4.0 * BEND_RADIUS))
@@ -320,19 +298,13 @@ _CORNER_LOSS = (
     (1.0 - math.pi / 4.0) * 2.0 * (SCREW_RAIL_END_RADIUS**2 + SCREW_RAIL_SLIT_RADIUS**2)
 )
 
-# --- Drawing contract: feature -> the parametric dimension NAMES the print
-# shows.  The build marks exactly these and authors their places;
-# ``draw_pd_platen_clip`` keeps exactly their union across its views.  The plan
-# shows the formed clip square to its screw rail: the overall (FORMED) length,
-# the bridge's two ends (the slits' rounded ends) from the near end, the hole
-# row, the screw rail's width and the overall width from the outer edge, the
-# slit, the corner radii and the hole stations; the spring rail's width is
-# what they leave, a reference.  The
-# formed profile carries the bows' rise and, as references, the four stations
-# where the bows leave and rejoin the flat, their radius, the developed finger
-# and the sheet stock.  Hidden reference sketches own the overall width, the
-# rise, the stations and the developed finger.  The hole size ships as a
-# native Hole Wizard callout. ---
+# Drawing contract: feature -> parametric dimension names shown on the sheet
+# (marked and precision-authored here; draw_pd_platen_clip keeps their union).
+# Plan shows formed length, bridge ends, hole row/stations, screw-rail and
+# overall widths, slit, and corner radii (spring rail width is reference).
+# Profile shows bow rise plus reference stations, bend radius, developed finger,
+# and sheet stock; hidden reference sketches own overall width, rise, stations,
+# and developed finger. Hole size comes from the Hole Wizard callout.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "FlatSheetProfile": {
         "Length",
@@ -354,13 +326,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "FlatFinger",
     },
 }
-# Places.  The hole stations and the hole row's height (their pattern matches
-# the platen's taps: the holes float over the shanks by both patterns' zones
-# only at .XXX) print .XXX (POSITION_PLACES); the bow tangent stations on the
-# hole stations are references spelled as those are, the rest as the bridge
-# ends they meet.  Everything else prints .XX: on a part this small the .X
-# band (+/-.1) would swallow the rail, the slit and the bow; the stock sheet
-# and the spring rail are three-place references.
+# Decimal places: hole stations, hole row, and matching bow tangent stations
+# print .XXX (POSITION_PLACES) to hold pattern float against platen taps.
+# Sheet stock and spring rail are 3-place references; remaining dimensions
+# print .XX (.X's +/-.1 band exceeds rail, slit, and bow sizes).
 _TANGENT_PLACES = {"TangentX1": POSITION_PLACES, "TangentX8": POSITION_PLACES}
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "FlatSheetProfile": {
@@ -701,12 +670,11 @@ def _flat_sheet_outline(adapter) -> SketchDims:
 
 
 def _spring_mid_surface(adapter) -> SketchDims:
-    """The spring rail's mid-surface path in the open Top sketch, fully defined.
+    """Spring rail mid-surface path in the open Top sketch, fully defined.
 
-    Top-plane sketch (x, s) is part (X, -Z): the flats lie at s = -SHEET_T/2
-    and the bows rise toward +s, away from the platen.  Drawn left to right,
-    endpoints merged at creation (inference OFF); the convex crown arcs run
-    counter-clockwise against the travel, so they are entered end-first.
+    Top-plane sketch (x, s) maps to part (X, -Z): flats lie at s = -SHEET_T/2
+    and bows rise toward +s away from the platen. Drawn left to right with
+    inference off; convex crown arcs are entered end-first to keep CCW order.
     """
     dims = SketchDims()
     s0 = -SHEET_T / 2.0
@@ -846,18 +814,11 @@ def _plan_reference(adapter) -> SketchDims:
 
 
 def _profile_reference(adapter) -> SketchDims:
-    """Drawing-only bow references in the open Top sketch, fully defined.
+    """Drawing-only bow references in the open Top sketch (x, s = -Z), fully defined.
 
-    Top-plane (x, s) is part (X, -Z), as in ``_spring_mid_surface``: the flat
-    sheet spans s = -SHEET_T..0 and the bows rise toward +s, so the face the
-    bows rise from is s = 0 and their crest on it s = ARCH_RISE.  All
-    construction: a chain along the sheet's back face (s = -SHEET_T) whose
-    joins stand at the drawn stations (DRAWN_TANGENT_STATIONS), each
-    dimensioned from the near end; a riser up from the far end's face, whose
-    span is the rise, and a
-    level from its top back to the far bow's crest (outside the part, as the
-    rise's extension lines would run); and a line along the near finger's face
-    from the bridge end, as long as the finger's developed (flat) length.
+    All construction: back-face chain at s = -SHEET_T with joins at
+    DRAWN_TANGENT_STATIONS, a riser and level line at the far end measuring
+    ARCH_RISE to the crest, and a developed-length line from the bridge end.
     """
     dims = SketchDims()
     t = SHEET_T
@@ -951,11 +912,10 @@ def _thin_extrude_at_offset(
 ) -> str:
     """Mid-plane thin boss of the last exited open sketch, offset from its plane.
 
-    The adapter's thin extrusion only starts at the sketch plane, and
-    ``_extrude.extrude_at_offset`` makes solid bosses only, so this is the
-    same raw ``FeatureExtrusion3``-style call on ``FeatureExtrusionThin2``
-    with T0 = swStartOffset and the wall split evenly about the path
-    (RevThinDir 2, mid-plane).  Millimetre arguments; returns the feature name.
+    Calls ``FeatureExtrusionThin2`` with T0 = swStartOffset and RevThinDir = 2
+    (mid-plane) because the adapter's thin extrude starts only on the sketch
+    plane and ``_extrude.extrude_at_offset`` creates solid bosses only.
+    Arguments in mm; returns the feature name.
     """
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
@@ -1042,11 +1002,11 @@ def _check_z_span(adapter, label: str, sheet_t: float) -> None:
 
 
 def _name_spring_rail_dimensions(adapter) -> list[tuple[str, str]]:
-    """Name the thin extrusion's width, start offset and wall; drive jobs.
+    """Name the thin extrusion's width, start offset, and wall; return drive jobs.
 
-    Each SPRING_RAIL_DRIVES value must match exactly one of the feature's own
-    display dimensions, so a parameter SolidWorks does not expose fails the
-    build with the full dimension list instead of staying silently literal.
+    Each SPRING_RAIL_DRIVES value must match a unique display dimension so an
+    unexposed SolidWorks parameter fails the build with the full dimension list
+    instead of staying literal.
     """
     feature = _feature_by_name(adapter, "SpringRail")
     dims = list(_display_dimensions(feature, "SpringRail"))
@@ -1072,8 +1032,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations).  The mm suffix is load-bearing because
-    # the template is IPS and bare equation-manager numbers are document units.
+    # Global variables (Tools > Equations); explicit mm suffix required in an
+    # IPS document because bare numbers parse in document units.
     set_global(adapter, "ClipLength", f"{CLIP_LENGTH}mm")
     set_global(adapter, "ClipWidth", f"{CLIP_WIDTH}mm")
     set_global(adapter, "SheetT", f"{SHEET_T}mm")
@@ -1177,8 +1137,7 @@ def build(adapter) -> dict[str, str]:
     volume += V_ROUNDED_ENDS
     volume_check(adapter, "rounded spring ends", volume, 0.005 * volume)
 
-    # End screw holes: ONE native Hole Wizard #2 clearance feature (2 points)
-    # from the screw rail's outer face at local z = 0, where the heads seat.
+    # Single Hole Wizard #2 clearance feature (2 points) from outer face (z = 0).
     hole_cut = wizard_holes(
         adapter,
         HOLE_SPEC,
@@ -1238,10 +1197,8 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
 
-    # Manufacturing drawing support: every printed dimension's places live on
-    # the model (drawing-simplicity-policy.md `How the repository implements
-    # the guidelines`), then mark exactly the print's dimensions (the drawing
-    # imports the marked set and must find every one) and stamp the view note.
+    # Author drawing precision and marked dimensions on the model
+    # (drawing-simplicity-policy.md).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

@@ -1,16 +1,14 @@
 r"""Reproduction script: platen guide lock plate (book ch. 22, pp. 54-55; 4 used).
 
-One of the four small black plates screwed to the backs of the two platen
-guide rails (2 per rail), bridging BEHIND the support bar so the hanging
-platen cannot fall off it: the plate overlaps the guide on one long edge
-(the 2 screw holes) and cantilevers past the bar's back face on the other.
+Screwed to the backs of the two platen guide rails (2 per rail), each plate
+bridges behind the support bar to retain the hanging platen: one long edge
+carries the 2 screw holes on the guide rail, and the other cantilevers behind
+the bar.
 
-Layout: width along +X, height along +Y from the origin corner, thickness
-extruded +Z; the y = 0 edge is the guide-side edge (screw holes .155 above
-it), and its four plan corners are rounded. Bottom-rail copies mount as
-authored and bridge UP across the running clearance onto the bar;
-top-rail copies are flipped Rz180 by the assembly and hang DOWN over the bar
-the top rail rides on.
+Layout: width along +X, height along +Y from the origin corner, thickness along
++Z; y = 0 is the guide-side edge (screw holes .155 above it), with rounded plan
+corners. Bottom-rail plates mount as authored and reach up onto the bar;
+top-rail plates rotate Rz180 in the assembly and hang down over the bar.
 
 Run (SolidWorks already open)::
 
@@ -58,23 +56,13 @@ from pd_vn_guide_lock_screw_spec import SHANK_DIA as LOCK_SCREW_SHANK_DIA
 PART_NAME = "pd-guide-lock"
 MATERIAL = "Plain Carbon Steel"
 
-# LOCK_WIDTH/LOCK_HEIGHT/LOCK_THICK/HOLE_XY live in pd_guide_lock_spec.py (the
-# dimensional contract shared with draw_pd_guide_lock.py; re-exported here for
-# build_pd_paper_drive_assembly). One plate serves both rails (user ruling
-# 2026-10-11): R9-59's lip past the rail's outer edge (the screw holes'
-# edge wall) + the .29 rail + the overlap behind the bar. The bar
-# (pd_support_bar_spec) closes the channel to a running clearance over the
-# bottom rail and carries the top rail on its top edge, so the .45 plate
-# overlaps the bar ~2.4 at the bottom stations and ~3.9 at the top
-# (2026-07-07 field report: a 12-tall plate across the old 7 channel topped
-# out AT the bar's bottom edge and retained nothing at the bottom stations;
-# its 15.65 successor stood 9.65 over the bar at the top, toward the latch
-# hook).
-# Stock 91792A108 slotted pan head shanks (MHA-PD-VN-60, rulings R9-31, R9-48)
-# pass through the 1/16 sheet plates before threading into the guide's
-# rear-face #4-40 through taps. The part-owned 1/8 drill (R9-49), transferred
-# from those taps at assembly, carries the transfer's error over the screw
-# majors (pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET).
+# Shared dimensions live in pd_guide_lock_spec.py (re-exported for
+# build_pd_paper_drive_assembly). One .45 plate fits both rails (user ruling
+# 2026-10-11): R9-59 lip + .29 rail + overlap behind the bar (~2.4 mm bottom,
+# ~3.9 mm top; 2026-07-07 field report noted earlier 12 mm / 15.65 mm heights
+# under- or over-lapped). Stock 91792A108 pan-head screws (MHA-PD-VN-60, R9-31,
+# R9-48) pass through the 1/16 plates via 1/8 transfer-drilled holes (R9-49;
+# pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET) into the guide's #4-40 taps.
 HOLE_DIA = blind_cut_dia_mm(HOLE_SPEC)
 if HOLE_DIA < LOCK_SCREW_SHANK_DIA:
     raise AssertionError("stock guide-lock screw shank does not clear the guide lock")
@@ -87,10 +75,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing (INCH document;
-    # the equation manager reads bare numbers in document units). (The old
-    # HoleDia knob is gone: the screw holes are now a native Hole Wizard feature
-    # whose diameter comes from the fractional drill table, not a driven dim.)
+    # Global variables (Tools > Equations); explicit mm suffix required in an
+    # inch document because bare numbers parse as inches.
     set_global(adapter, "LockWidth", f"{LOCK_WIDTH}mm")
     set_global(adapter, "LockHeight", f"{LOCK_HEIGHT}mm")
     set_global(adapter, "LockThick", f"{LOCK_THICK}mm")
@@ -133,11 +119,8 @@ def build(adapter) -> dict[str, str]:
     v_plate = LOCK_WIDTH * LOCK_HEIGHT * LOCK_THICK
     volume_check(adapter, "lock plate", v_plate, 0.005 * v_plate)
 
-    # Screw holes on the guide-side band: ONE native Hole Wizard 1/8 drill
-    # feature (2 through-all instances) drilled from the front face (z=0), while
-    # the plate is still a plain prismatic slab. Positions are the guide layout,
-    # dimensioned from the plate's corner (the outline's origin); the second
-    # hole's Y repeats the first's and stays off the print.
+    # Single Hole Wizard 1/8 through-drill feature (2 holes) from front face (z=0),
+    # dimensioned from the origin corner; second hole's Y is omitted on the sheet.
     hole_dia = HOLE_DIA
     if HOLE_XY[0][1] != HOLE_XY[1][1]:
         raise AssertionError("the guide-lock screw holes must share one Y station")
@@ -158,14 +141,10 @@ def build(adapter) -> dict[str, str]:
     v_final = v_plate - v_holes
     volume_check(adapter, "lock with holes", v_final, 0.005 * v_plate)
 
-    # Rounded plan corners LAST (the photo's plates, pd_guide_lock_spec
-    # .CORNER_R), each giving up the square R x R less its quarter disc. The
-    # printed 4X radius belongs to "Corners", a fillet on the TOP-RIGHT edge
-    # alone: an imported fillet dimension attaches to its feature's first edge
-    # (farm run 20261012T061737079Z: one four-edge fillet put the radius on
-    # the bottom-left arc, its leader across hole 1 to text off the top-right),
-    # so the drawing's leader lands on the arc beside its text. The other three
-    # corners are one unprinted fillet driven by the same LockCornerR.
+    # Corner fillets last (pd_guide_lock_spec.CORNER_R). Split the top-right
+    # edge into "Corners" so the imported 4X radius leader attaches there instead
+    # of the bottom-left arc crossing hole 1 (farm run 20261012T061737079Z).
+    # "OtherCorners" fillets the remaining three edges from the same LockCornerR.
     corner_features = (
         ("Corners", "CornerR", ((LOCK_WIDTH, LOCK_HEIGHT),)),
         (
@@ -186,8 +165,7 @@ def build(adapter) -> dict[str, str]:
         v_final -= v_corners
         volume_check(adapter, f"lock with {feature}", v_final, 0.1 * v_corners)
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and confirm volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -196,15 +174,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven lock (equations neutral)", v_final, 0.005 * v_plate
     )
 
-    # Manufacturing drawing support: every printed dimension's places live on
-    # the model (drawing-simplicity-policy.md `How the repository implements
-    # the guidelines`); the hole coordinates carry no band of their own, they
-    # print at the title block's .XXX (the holes are transferred from the
-    # guide's taps: pd_guide_lock_spec.HOLE_PLACEMENT_BAND). Then mark exactly
-    # the print's dimensions (the drawing recipe imports the marked set and
-    # must find every one of these), and stamp the make-critical title-block
-    # properties. The sheet thickness carries no band: it prints as its stock
-    # fraction, REF (#290).
+    # Drawing precision and marks (drawing-simplicity-policy.md). Hole
+    # coordinates use title-block .XXX (transferred from guide taps,
+    # pd_guide_lock_spec.HOLE_PLACEMENT_BAND); sheet thickness prints as stock REF (#290).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

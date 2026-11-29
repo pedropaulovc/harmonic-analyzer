@@ -1,9 +1,7 @@
-r"""Build the integral MHA-DT-22 pinion arbor and turned grip head.
+r"""Build integral MHA-DT-22 pinion arbor and turned grip head.
 
-The head, neck, and long shaft are one turned steel part.  Their absolute
-released envelope and assembly origin are unchanged; only the unsupported
-socket/retention-pin construction is removed.  MHA-DT-15 is the separate grip
-crossrod bonded into the head's reamed hole.
+Head, neck, and long shaft are turned from one steel bar. Separate grip
+crossrod MHA-DT-15 bonds into the head's reamed cross-hole.
 """
 
 from __future__ import annotations
@@ -123,34 +121,23 @@ V_BACK_CAP = math.pi * BACK_CAP_SAG**2 * (3.0 * BACK_CAP_R - BACK_CAP_SAG) / 3.0
 # #2360: the turned relief between the MHA-DT-01 bond lands.
 BOND_RELIEF_R = BOND_RELIEF_DIA / 2.0
 V_BOND_RELIEF = math.pi * (SHAFT_R**2 - BOND_RELIEF_R**2) * BOND_RELIEF_LEN
-# The relief's diameter is measured, as each journal's, at a 1 mm
-# construction witness on its floor, this far aft of the front shoulder, so
-# the sheet's line (1 mm further aft, where the drawing has always stood it)
-# has a ~1 mm extension, not a 15 mm run along the floor (#2613).
+# Relief diameter witness sits 14.5 mm aft of the front shoulder so the
+# drawing dimension has a ~1 mm extension instead of running along the floor (#2613).
 RELIEF_DIA_POINT_FROM_FRONT = 14.5
-# Split lines reach this far past the shaft flank so the projection crosses
-# the whole Ø5/16 face on both sides of the Top plane.
+# Split lines overhang the shaft flank so projection splits both sides of the Top plane.
 SPLIT_OVERHANG = 2.0
 JOURNAL_AREA = math.pi * SHAFT_DIA * JOURNAL_LEN
-# The back land's 2X diameter (one size for both lands) is measured at a
-# short construction witness this far in from the land's crown-side end, so
-# the sheet's diameter line stands 1 mm from it and its extensions are ~1 mm,
-# not a run along the flank from the land's head-side end (Main,
-# 2026-09-24).  Just inside the end rather than on it: the text hangs away
-# from the side its extensions come from.
+# Journal 2X diameter witness sits 2 mm inside the crown-side end so extensions
+# stay ~1 mm and text hangs away from the land end (Main, 2026-09-24).
 JOURNAL_DIA_POINT_FROM_CROWN_END = 2.0
 JOURNAL_DIA_POINT_LEN = 1.0
-# The drum station has no feature on the shaft, so its far end is a short
-# construction witness ON THE Ø5/16 FLANK (sketch +x, the sheet's lower flank
-# under the -90 deg *Top profile), not a point on the axis: from the axis its
-# sheet witness drew a 4 mm stub inside the silhouette that read as a step a
-# machinist might cut (Main, c3419623).
+# Drum-station far witness sits on the Ø5/16 flank (sketch +x, lower flank in
+# -90 deg Top view) so the drawing does not show an interior stub off the axis
+# that looks like a step (Main, c3419623).
 DRUM_STATION_POINT_X = SHAFT_R
 DRUM_STATION_POINT_LEN = 1.0
-# Each dimensioned plain Ø5/16 span (both bond lands and, fan-out dt-fab-3
-# round 3, the back stub, whose 2X also sizes the collar's span) is
-# dimensioned on a short construction witness run along its flank
-# (dt_pinion_arbor_notes.SPAN_REFERENCES).
+# Plain Ø5/16 spans (both bond lands and back stub, fan-out dt-fab-3 round 3)
+# use flank construction witnesses (dt_pinion_arbor_notes.SPAN_REFERENCES).
 
 
 def _perpendicular_cylinder_intersection(hole_radius: float, body_radius: float) -> float:
@@ -308,14 +295,10 @@ def _add_journal_land(
 ) -> list[tuple[str, str]]:
     """Split one MHA-DT-14 journal land off the Ø5/16 shaft and dimension it.
 
-    One Top-plane sketch owns the land: two real cross lines at its ends
-    (projected both ways they cut the cylinder into its own face), a
-    construction witness on the flank between them, and the native
-    dimensions the sheet prints -- both ends as stations from the head
-    shoulder (#1038 delegated ruling (a): baseline axial lengths from one faced end) and,
-    with ``diameter``, the diameter that carries the journal band
-    (drawing-simplicity-policy.md `How the repository implements the guidelines`).
-    One 2X diameter sizes both lands, so only one land carries it.
+    Top-plane sketch with two cross lines projected both ways to split the
+    cylinder face, a flank construction witness, and baseline end stations from
+    the head shoulder (#1038 delegated ruling (a)). When ``diameter`` is True,
+    also adds the shared 2X journal diameter (drawing-simplicity-policy.md).
     """
     feature_name = f"{prefix}Reference"
     start_v = -journal_z
@@ -573,15 +556,10 @@ def _add_span_reference(
 def _add_bond_relief(adapter) -> list[tuple[str, str]]:
     """Turn the relief between the MHA-DT-01 bond lands (#2360).
 
-    One Top-plane profile, revolved as a cut about its own axis line: a
-    rectangle from the relief's diameter out past the shaft flank, on the
-    sketch's -x side (the sheet's upper flank).  The axis starts at the head
-    rear face, the sheet's station datum, so both relief shoulders are
-    printed from it like every other station (#1038 delegated ruling (b)),
-    on the construction witness below the shaft.  The diameter is measured
-    to a short construction witness on that floor RELIEF_DIA_POINT_FROM_FRONT
-    aft of the front shoulder, as each journal's is (#2613), so its
-    extension is ~1 mm, not a run along the floor.
+    Top-plane revolve cut on sketch -x (upper flank on the drawing). Both
+    shoulder stations dimension from the head rear face (#1038 delegated ruling
+    (b)) on a +x flank witness; diameter measures to a short floor witness at
+    ``RELIEF_DIA_POINT_FROM_FRONT`` (#2613) for ~1 mm extensions.
     """
     from solidworks_mcp.adapters.base import RevolveParameters
 
@@ -1155,29 +1133,19 @@ def build(adapter) -> dict[str, str]:
     )
     _require_one_solid_body(adapter, label="driven integral pinion arbor")
 
-    # The bands are millimetres; UNIT prints them in inches.  The drum
-    # station's .XX band is the title block's, so it rides no dimension.
-    # Spelled out per span: _drawing_contract reads each call's literal names.
-    # The two MHA-DT-01 bond lands carry no band: they are made to fit the
-    # drilled drum bore (owner ruling 2026-11-24, fit audit question 13;
-    # drawing-guidelines rule 4, form 2), REF sizes below.  Nor do the
-    # two spans outside the journals: they are made to fit the MHA-DT-33
-    # collar's drilled bore (machinist review r1, farm run 20261124T110807008Z;
-    # drawing-guidelines rule 4, form 2), REF size below.  The crossrod
-    # hole prints the .2510 reamer's size and no band (fit audit F14), and
-    # the collar pin hole the 1/16 drill under the title block's DRILLED
-    # HOLES, its acceptance the MHA-DT-VN-63 drive trial (machinist round 1,
-    # farm 20261125T180203935Z).
-    # One size for both journal lands, a REFERENCE: they are made to fit the
-    # MHA-DT-14 bores, so the size carries no band (dt_pinion_arbor_notes).
+    # Explicit prefixes/suffixes (literal names kept per _drawing_contract).
+    # Made-to-fit REF spans with no numeric band (drawing-guidelines rule 4,
+    # form 2): journal lands (to MHA-DT-14 bores), MHA-DT-01 bond lands (owner
+    # ruling 2026-11-24, fit audit Q13), and outer spans (to MHA-DT-33 collar
+    # bore; machinist review r1, farm run 20261124T110807008Z). Crossrod hole
+    # prints .2510 reamer size (fit audit F14); collar pin hole uses title-block
+    # DRILLED HOLES (MHA-DT-VN-63 drive trial, farm 20261125T180203935Z).
     set_dimension_prefix(
         adapter, "BackJournalReference", "BackJournalDia", JOURNAL_DIA_PREFIX
     )
     _set_dimension_suffix(
         adapter, "BackJournalReference", "BackJournalDia", JOURNAL_DIA_SUFFIX
     )
-    # Each MHA-DT-01 bond land carries its own size (dt_pinion_arbor_notes),
-    # a REFERENCE: the lands are turned to the drilled drum bore (note 3).
     set_dimension_prefix(
         adapter, "BondZoneReference", "BondZoneDia", BOND_LAND_DIA_PREFIX
     )
@@ -1191,8 +1159,6 @@ def build(adapter) -> dict[str, str]:
         adapter, "BackBondReference", "BackBondDia", BOND_LAND_DIA_SUFFIX
     )
     set_dimension_prefix(adapter, "BondReliefProfile", "BondReliefDia", "<MOD-DIAM>")
-    # One size for both spans outside the journals (dt_pinion_arbor_notes),
-    # a REFERENCE: they are turned to the MHA-DT-33 collar's bore (note 2).
     set_dimension_prefix(adapter, "BackStubReference", "BackStubDia", BACK_STUB_DIA_PREFIX)
     _set_dimension_suffix(
         adapter, "BackStubReference", "BackStubDia", BACK_STUB_DIA_SUFFIX

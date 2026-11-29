@@ -13,14 +13,13 @@ thread at the basic major to RELIEF_START_X, relief to the shoulder at
 SHOULDER_X (both its internal corners filleted R.008 MAX, ReliefRoots), the
 body to the dome's tip at ROD_LENGTH.
 
-Built as ONE Front-plane revolve (RodProfile -> Rod): every printed diameter
-and length is a named dimension in that sketch, the thread length and the
-body length both from the shoulder, so the drawing inserts them as model
-items (mg_magnifying_vertical_rod_spec.DRAWING_DIMENSIONS). The overall is a
-driven reference dimension shown in parentheses. The part is an IPS document
-(the sheet prints decimal inch, #290). The #4-40 end carries a cosmetic
-thread so the pictorial matches the callout. The body is as-bought 1/4 in
-brass rod: the sheet prints its Ø as a supplier REF fraction.
+Built as one Front-plane revolve (``RodProfile`` -> ``Rod``): every printed
+diameter and length is named in that sketch (thread length and body length
+both from the shoulder) for model-item import
+(``mg_magnifying_vertical_rod_spec.DRAWING_DIMENSIONS``). Overall length is a
+driven reference dimension in parentheses. IPS document (#290) with a cosmetic
+#4-40 thread; the body is as-bought 1/4 in brass rod (printed as a supplier
+REF fraction).
 
 Run (SolidWorks already open)::
 
@@ -102,8 +101,8 @@ V_TOTAL = V_PROFILE + V_RELIEF_ROOTS
 
 
 def _make_driven(adapter, dimension_id: str, label: str) -> None:
-    """Turn a just-made sketch dimension into a DRIVEN (reference) one
-    (build_pn_pen_v_block._make_driven)."""
+    """Convert a newly created sketch dimension to driven (reference)
+    (``build_pn_pen_v_block._make_driven``)."""
     display = _early_bound(adapter._sketch_entities[dimension_id], "IDisplayDimension")
     dimension = _early_bound(display.GetDimension2(0), "IDimension")
     dimension.DrivenState = 1  # swDimensionDrivenState_e.swDimensionDriven
@@ -159,10 +158,8 @@ def build(adapter) -> dict[str, str]:
     # The registry row's IPS document units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units. Each profile dim below is driven from these via the
-    # deferred drive batch.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("RodDia", ROD_DIA),
         ("BodyLength", BODY_LENGTH),
@@ -308,14 +305,11 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Rod")
     volume_check(adapter, "rod", V_PROFILE, 0.005 * V_PROFILE)
 
-    # The relief's two internal corners (rules 11 and 16), ONE fillet over
-    # both circular edges, each picked on the floor's radius at its corner:
-    # the shoulder's at SHOULDER_X (the shoulder's outer edge 1.86 mm away),
-    # the thread end's at RELIEF_START_X (the step's outer edge 0.51 mm away).
-    # The shoulder's comes FIRST: the drawing's inserted radius lands on the
-    # first pick's edge (draw_mg_magnifying_vertical_rod's detail A lays its
-    # leader out for that root). The two add ~0.1 mm^3 to ~3050 mm^3: the
-    # gate checks no step was eaten.
+    # Relief internal corners (rules 11 and 16): one fillet over both circular
+    # edges at the floor radius. Shoulder edge (SHOULDER_X, 1.86 mm from outer
+    # edge) comes first so draw_mg_magnifying_vertical_rod detail A attaches
+    # its radius leader there; thread end is at RELIEF_START_X (0.51 mm from
+    # outer edge). Adds ~0.1 mm^3 on ~3050 mm^3; gate verifies no step was eaten.
     check(
         "fillet relief roots",
         adapter.add_fillet(

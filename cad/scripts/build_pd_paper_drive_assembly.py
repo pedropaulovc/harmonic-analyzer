@@ -1,75 +1,55 @@
 r"""Reproduction script: paper-drive subassembly (book ch. 22-23, 25).
 
-The orthogonal time-base of the plotter: the platen carries the recording paper
-across the pen as the operator turns the crank, driven through the translational
-gearing, in machine coordinates (assembly origin = base origin; base top
-y = 50.8; the output side is -Z). Rebuilt against the primary references
-(memory/paper-drive-rework.md) and the paper-drive geometry contract: ONE
-support bar, two-piece column clamps, the hanging platen (guides + locks), the
-swinging transgear hanger behind the bar, and the REAL power train:
+Plotter time-base subassembly in machine coordinates (assembly origin = base
+origin; base top y = 50.8; output side -Z). Rebuilt against
+memory/paper-drive-rework.md: one support bar, two-piece column clamps, hanging
+platen with guides and locks, swinging transgear hanger behind the bar, and the
+coupled power train:
 
-    selected crank wheel --(belt/chain, tooth ratio)--> selected knob wheel
-      --(drive collar: two pressed drive pins + pressed flat pin on the D-flat, LOCK)--> knob shaft
-      with its source-selected stock-form 15T 48DP PA20 reducer pinion
-      --(GEAR mate 15:150)--> 150T 48DP PA20 disc
-      --(LOCK: brass hub, pressed key pin on the flat + feed sleeve)--> stock-form 12T 32DP PA20 feed pinion
-      --(RACK-PINION mate, reference pitch circumference)--> rack --(LOCK)--> platen
+    selected crank wheel -> (belt/chain, tooth ratio) -> selected knob wheel
+      -> (drive collar: 2 drive pins + flat pin on D-flat, Lock) -> knob shaft
+         with integral 15T 48DP PA20 reducer pinion
+      -> (GEAR mate 15:150) -> 150T 48DP PA20 disc
+      -> (Lock: brass hub, chord key pin + feed sleeve) -> 12T 32DP PA20 feed pinion
+      -> (RACK-PINION mate, reference pitch circumference) -> rack -> (Lock) -> platen
 
-Operational kinematics: the crank-end sprocket spin is the ONE free
-operational DOF -- drag it and the whole feed train follows the feed law in
-``paper_drive_geom``, using the mounted selections in ``pd_transgear_removable_spec``.
-Every stage is a real SolidWorks mate on geometrically meshed gears. The hanger arm
-pivots on the bar and carries the stud, so the 15T:150T mesh is permanent. The drive spec
-is recorded into the DOF manifest for the transient verify:kinematics replay,
-never authored.
-The source-bound frozen rack qualifier is conditional on the entire PRINTED
-admitted manufactured family and an isolated feed datum, not whole-unit SHAKE
-or I+B. Native builds read its verified cache; they never run the diagnostic
-proof. Native geometry/model compatibility is not actual shop admission;
-real receiving and loaded-inspection data remain separately required.
+Kinematics: the crank-end sprocket spin is the sole free operational DOF. Every
+stage is a SolidWorks mate following ``paper_drive_geom`` and
+``pd_transgear_removable_spec``; the drive spec is written to the DOF manifest
+for ``verify:kinematics`` without being authored into the saved assembly.
+The frozen rack qualifier covers the printed admitted family on an isolated
+feed datum (not whole-unit SHAKE or I+B); native builds read its cached result,
+and shop receiving/loaded inspection remain separately required.
 
-* ONE support bar (28 x 9 x 452, book p.62 "the bar that the platen rides on"),
-  front face on the platen back, clamped to each column by a FRONT + BACK
-  semi-arc pair closed by two long screws whose heads show on the bar front
-  (ch30 p002).
-* Platen group (HANGS on the bar): platen + two full-width back guide rails
-  (above/below the bar band) + 4 1/16-sheet lock plates bridging behind the
-  bar (held by low slotted pan-head guide-lock screws) + the teeth-down rack
-  at the bottom edge (crest drop derived from the shifted feed mesh) + two
-  bright-brass edge clips + the paper sheet + ALL its screws -- everything
-  lock-mated to the platen so the whole group feeds together.
-* Transgear hanger (behind the bar): the arm stands on the pivot spacer and
-  swings on the shoulder pivot screw in the bar's tap; the stepped stud in the
-  arm carries the feed sleeve (12T 32DP PA20), the 150T disc and its brass hub,
-  whose plain bore slides on the sleeve's boss and whose pressed MHA-PD-VN-69
-  chord key pin lies over the sleeve's flat, closed by the hub cap. The arm plate, screwed to
-  the arm, carries the pressed MHA-PD-28 bush that bores the knob shaft, whose integral 15T
-  meshes the disc; the thrust ring and the knob cup (its front faced at fit-up to the
-  float, bonded on the journal and held by the MHA-PD-VN-71 screw into the journal's tap)
-  set its end float. On the shaft's front D-core the drive collar (pressed drive pins; a
-  plain bore whose pressed MHA-PD-VN-70 pin bears on the D-flat) carries
-  selected knob removable CHAIN-WRAPPED at the z -155.7 chain plane, and the
-  knurled thumbnut on the shaft's front thread, seated on the collar's pilot,
-  retains it free (ch23 p.58/59; R9-70).
-* Latch hook: one formed brass piece screwed to the bar's back face;
-  the arm's latch pin rides in the round hole in its strip.
-* The ANSI #25 roller chain loops both removables (native connected-linkage
-  chain component pattern); the 2.8 sprocket plate fits BETWEEN the chain's
-  inner plates, so only the roller<->tooth seating is intended contact.
-* Spare transgear-removable (T18 chain wheel) stored loose on the base top,
-  the fit-up's spare MHA-PD-VN-68 shims stacked on the deck in its bore.
+Subassembly groups:
+* Support bar (28 x 9 x 452, book p. 62), clamped to each front column by
+  front/back semi-arc pairs with sub-flush heads on the bar front (ch30 p002).
+* Platen group (hangs on bar): platen, top/bottom back guide rails, four 1/16
+  lock plates bridging behind the bar (low pan-head screws), teeth-down bottom
+  rack, two brass edge clips, paper sheet, and fasteners, all lock-mated to the
+  platen.
+* Transgear hanger (behind bar): arm on pivot spacer and shoulder pivot screw;
+  stepped stud carrying the 12T 32DP PA20 feed sleeve, 150T disc, and brass hub
+  (MHA-PD-VN-69 chord key pin on sleeve flat) closed by the hub cap. The arm
+  plate carries pressed MHA-PD-28 bush boring the knob shaft (thrust ring +
+  faced knob cup + MHA-PD-VN-71 screw set end float). On the shaft's front
+  D-core, the drive collar (drive pins + MHA-PD-VN-70 flat pin) carries the
+  knob removable in the z = -155.7 chain plane, retained free by the knurled
+  thumbnut on the collar pilot (ch23 p. 58/59; R9-70).
+* Latch hook: formed brass strip screwed to bar back; arm latch pin rides in
+  its hole.
+* ANSI #25 roller chain (native connected-linkage chain pattern) looping both
+  removables; the 2.8 sprocket plate fits between inner plates.
+* Spare T18 removable and spare MHA-PD-VN-68 shims stored loose on the base deck.
 
-Cross-subassembly fits (checked at the top level): the column-clamp arcs ride
-the O25.4 columns (fr-frame.SLDASM); the roller chain spans this sub's knob shaft
-and the drive-train crankshaft -- both share the z -155.7 chain plane.
+Cross-subassembly fits (checked at top level): column clamps ride O25.4 columns
+(fr-frame.SLDASM); roller chain spans knob shaft and drive-train crankshaft on
+z = -155.7.
 
-Fix-all strategy (M6.2): every structural component inserted at its exact final
-transform and fixed; the platen group and the gear train are left free and
-constrained by mates; transforms asserted by read-back; zero interference.
-Engaged travel is limited by the source-qualified finite rack domain, including
-the complete located recording-paper sweep. The final native guard observes
-the actual cut-end/stud-axis datums and pays the whole loaded axis family;
-these are operating limits, not newly modelled hardware stops.
+Fix-all strategy (M6.2): structural parts placed and fixed at exact transforms;
+platen group and gear train left free and mated; transforms checked by readback;
+zero interference. Engaged travel is bounded by the source-qualified finite rack
+domain (operating limits, not modelled hardware stops).
 
 Dimensions: memory/paper-drive-rework.md; cad/DIMENSIONS.md ch. 22-23, 25.
 
@@ -379,9 +359,7 @@ CLAMP_Y = BAR_CY + BAR.CLAMP_TAP_Y  # 303.734
 # the 1.00 bar, owner ruling 2026-11-20, #2421): the bar hangs from the top
 # rail's underside and MHA-PD-27 sits at its own y, so the gap is what is left.
 BOTTOM_RAIL_CLEARANCE = BAR_TOP_Y - BAR_HEIGHT - (GUIDE_Y[0] + GUIDE_HEIGHTS[0])
-LOCK_Z0 = BAR_FRONT_Z + GUIDE_DEPTH  # -128.7: lock plates on the guide backs,
-# 0.7 behind the bar's back face -- they bridge the bar so the platen cannot
-# fall off it.
+LOCK_Z0 = BAR_FRONT_Z + GUIDE_DEPTH  # -128.7: lock plates on guide backs, 0.7 behind bar back face
 
 # --- transgear (the real six-gear train) -------------------------------------
 from pd_rack_pinion_spec import (  # noqa: E402
@@ -468,11 +446,10 @@ PLATE_Z0 = ARM_Z0 + ARM.THICKNESS  # -114.888
 PLATE_SCREW_XY = tuple(_on_arm(station) for station in ARM.PLATE_TAP_STATIONS)
 PLATE_SCREW_Z0 = PLATE_Z0 + ARM_PLATE.REAR_FACE_Z  # -109.884: oval heads flush
 LOCATING_PIN_XY = tuple(_on_arm(x, y) for x, y in ARM.LOCATOR_SITES_MM)
-# Dowels MHA-PD-VN-64 (Rx-90 rows: local +Y to -Z, into the arm). The origin
-# end is the PROUD end, 1.70 into the plate, so the 6.0 body runs 4.30 into
-# the arm's through ream, short of its front face (the punch-out side). Run 9
-# put the origin at the buried end: the body then ran out of the arm's front
-# face (9.86 mm^3 of solid arm per dowel).
+# Dowels MHA-PD-VN-64 (Rx-90: local +Y to -Z, into the arm). Origin is the
+# proud end (1.70 into the plate), so the 6.0 body enters 4.30 into the arm
+# without breaking out of the front face (Run 9 had origin at buried end,
+# causing 9.86 mm^3 interference per dowel).
 LOCATING_PIN_Z0 = PLATE_Z0 + LOCATING_INTERFACE.PROUD_MM
 # Latch pin MHA-PD-VN-58 pressed along U to its proud height (set at
 # assembly, #3124), its pressed end PRESS_DEPTH inside the arm's tip face,
@@ -492,16 +469,12 @@ def _latch_pin_placed_proud() -> float:
     return station + LATCH_PIN.LENGTH - ARM.TIP_STATION
 
 
-# Disc cluster on the pin MHA-PD-23 at S (R9-68).  The pin is pressed into the
-# arm, its head on the arm's rear face (Ry180: its stations run to machine
-# -Z).  On it, rear to front: the MHA-PD-VN-68 shims on the arm's front face,
-# the MHA-PD-24 rear bushing on them, the MHA-PD-10 feed sleeve (the disc on
-# its round boss, its front face at the flat's end wall, the hub's plain
-# bore on the boss and its key pin over the flat, screwed together), the MHA-PD-25 front bushing on the sleeve's
-# nose and the MHA-PD-VN-61 ring in the pin's groove.  The end float is shimmed
-# at assembly (owner ruling 2026-11-01, #2124): the model carries every
-# printed length at its nominal and the nominal cluster's shim count
-# (transgear_cluster_fit), the cluster rearward with its float open at the ring.
+# Disc cluster on pin MHA-PD-23 at S (R9-68), pressed into arm with head on
+# rear face (Ry180, stations along -Z). Stack rear-to-front: MHA-PD-VN-68 shims,
+# MHA-PD-24 rear bushing, MHA-PD-10 feed sleeve (carrying disc, hub, and chord
+# key pin), MHA-PD-25 front bushing, MHA-PD-VN-61 retaining ring. End float is
+# shimmed at assembly (owner ruling 2026-11-01, #2124); model uses nominal
+# lengths and SHIM_COUNT_MODEL (transgear_cluster_fit), float open at ring.
 PIN_Z0 = PIN.HEAD_SEAT_MACHINE_Z  # -114.888: the head's underside (Ry180)
 # Rx-90 puts each shim's local +Y forward (-Z): shim i's arm-side face at z0.
 CLUSTER_SHIM_Z0S = tuple(
@@ -559,33 +532,25 @@ THIRD_DP = KNOB_SPEC.DIAMETRAL_PITCH
 THIRD_FACE = KNOB_SPEC.FACE_WIDTH
 
 
-# Both mounted removables (knob and crank) share ONE band: front face
-# BAND_FRONT_Z, rear face on the seat face SEAT_FACE_Z (the knob's drive collar,
-# the crankshaft's seat collar), and the chain mid-plane between
-# (_sprocket_seat_geometry). Each is placed on its FRONT face (the part's
-# Front Plane), identity: holes on machine +/-Y.
+# Both mounted removables (knob and crank) share one axial band: front face
+# BAND_FRONT_Z, rear face SEAT_FACE_Z, chain mid-plane CHAIN_MID_Z
+# (_sprocket_seat_geometry). Placed on their front face (identity: pin holes on +/-Y).
 REMOVABLE_Z0 = seat_geometry.BAND_FRONT_Z  # -157.1
 CHAIN_MID_Z = seat_geometry.CHAIN_MID_Z  # both selected wheels coplanar
 REMOVABLE_TIP_R = {
     name: REMOVABLE.outside_dia(teeth) / 2.0 for name, teeth in REMOVABLE.CONFIGS
 }
-# Belt/chain coupling diameters: the per-tooth effective N * p / pi, so the
-# typed ratio is the EXACT tooth ratio a roller chain transmits.
+# Effective belt/chain diameters N * p / pi so the coupling ratio equals the exact tooth ratio.
 CHAIN_PULLEY_DIA = {
     name: teeth * REMOVABLE.CHAIN_PITCH / math.pi for name, teeth in REMOVABLE.CONFIGS
 }
 
-# Knob stack on K (front -> back): thumbnut | knob wheel | drive collar | the
-# shaft's 15T | thrust ring | bush hub | plate (bush press) | bush stub | knob
-# cup | cup screw.
-# The front collar seat is the wheel's rear; the knob train stands on the
-# arm chain's F (transgear_cluster_fit.F_Z), and the collar's rear is faced
-# at fit-up to meet it (step collar-rear-faced-to-fit). The model collar is
-# its REF nominal seated on F, so its rear carries the thumbnut's clamp into
-# the gear shoulder (step collar-shoulder-seated); the facing's remainder
-# shows as air between the wheel's rear and the collar's front, inside the
-# wheel's float under the nut, never an overlap, and the fitted body stays
-# in its window.
+# Knob stack on K (front -> back): thumbnut | knob wheel | drive collar | 15T |
+# thrust ring | bush hub | plate (bush press) | bush stub | knob cup | cup screw.
+# Collar rear is faced at fit-up to meet F (transgear_cluster_fit.F_Z, step
+# collar-rear-faced-to-fit). The REF nominal model seats on F (step
+# collar-shoulder-seated), leaving the facing allowance as air behind the wheel
+# inside the wheel's float under the nut.
 KNOB_SHAFT_Z0 = CLUSTER.F_Z  # F
 KNOB_COLLAR_SEAT_Z = seat_geometry.SEAT_FACE_Z  # -154.3, the wheel's rear
 KNOB_COLLAR_FITTED_LENGTH = KNOB_SHAFT_Z0 - KNOB_COLLAR_SEAT_Z
@@ -615,22 +580,13 @@ KNOB_CUP_SCREW_TIP_Z = KNOB_CUP_SCREW_Z0 - CUP_SCREW.LENGTH
 # The fully threaded shank's length inside the journal's tap.
 KNOB_CUP_SCREW_ENGAGED = KNOB_SHAFT_REAR_Z - KNOB_CUP_SCREW_TIP_Z
 
-# The 150T disc's rear face (the MHA-SH-VN-59 DiscScrew tips sit inside it) to the platen's
-# front face, cluster rearward on the rear bushing: an air stack in the
-# repository's statistical style (pd_cluster_air).  From the model's nominal
-# air it closes by the clearances -- the platen forward by its fitted float,
-# magnified by its yaw about the bar's end at the near lock; the cluster's
-# tilt on the pin's bore clearance (pivot on the rear bushing's smallest Ø9,
-# over the shortest sleeve) at the disc rim; the hub's rock on the boss at
-# the rim -- and by the printed tolerances: the spacer's length (the arm held
-# on the longest spacer by the MHA-PD-VN-63 spring), the bar's depth, the
-# platen's thickness, the thickest disc, the shimmed step's sources and the
-# spigot length (the disc's chain from the arm's front face: the shims close
-# the float off the ring's load wall, transgear_cluster_fit.SHIMMED_STEP_TERMS),
-# the spacer's rear face's parallelism tilting the hanger about P (Codex P1 on
-# 6c385465d) at the rim's farthest point from P, the step, spigot-end and
-# flange squareness and the disc's rear-face parallelism at the rim, and the
-# pin's S projected axis zone at the rim.
+# Statistical air stack between 150T disc rear face (MHA-SH-VN-59 DiscScrew tips
+# sit inside it) and platen front face (pd_cluster_air), cluster rearward on the
+# rear bushing. Closures: clearances (platen float with yaw lever, sleeve cock on
+# pin over smallest Ø9 rear bushing, hub rock on boss) and printed tolerances
+# (spacer length/parallelism tilting about P per Codex P1 on 6c385465d, bar depth,
+# platen/disc thickness, SHIMMED_STEP_TERMS + spigot length, step/spigot/flange
+# squareness, disc parallelism, and pin S projected axis zone).
 PLATEN_YAW_LEVER = (BAR_LENGTH / 2.0) / (BAR_LENGTH / 2.0 - LOCK_STATION_X[0])
 # The platen prints its thickness (pd_platen_spec DRAWING_PRECISION); the band
 # is the larger printed deviation from the model (the printed value rounds
@@ -729,16 +685,10 @@ CLUSTER_AIRS = CLUSTER_AIR.require_air(PLATEN_AIR)
 DISC_PLATEN_AIR = CLUSTER_AIRS["platen_air"]
 # The platen stack at the arithmetic worst case: the rack reach below reads it.
 DISC_PLATEN_AIR_WORST = PLATEN_AIR.arithmetic_mm
-# R9-67/R9-68: the feed sleeve's 12T cuts full depth from its rear face over
-# the rack's whole width.  The rack's front face stands its set distance
-# behind the platen's back face (MHA-PD-00, #2410), so
-# the stack above sets how far forward of the sleeve's rear face it reaches,
-# less the terms that do not lie between the sleeve and the platen's back
-# (the platen's own band, the disc's mount wobble, the rim's tilts, which
-# come back as the tilts at the 12T tips).  The disc's front face is the hub
-# flange's rear face, a spigot length ahead of the sleeve's step; the stack's
-# thickest disc reaches rearward from it.  The platen air is the stack's
-# arithmetic worst case, not its governing statistical one: conservative.
+# R9-67/R9-68: worst-case reach of the rack front face ahead of the feed
+# sleeve's rear face (MHA-PD-00, #2410), derived from the arithmetic worst-case
+# platen air (conservative) after removing terms outside the sleeve-to-platen-back
+# path and substituting tilts at the 12T tips.
 CLUSTER_TILT_AT_FEED_TIPS = (
     (
         FEED.OUTSIDE_DIA
@@ -763,27 +713,20 @@ RACK_FRONT_FROM_SLEEVE_REAR_WORST = (
     - (RACK_FRONT_BEHIND_PLATEN - RACK_FRONT_SET_BAND)
 )
 
-# Stack D: a bought #25 chain floated REARMOST on the thinnest knob-wheel plate
-# reaches chain_reach_rear() behind the seat face; it must keep air to the
-# reducer disc's front face.
+# Stack D: a bought #25 chain floated rearmost on the thinnest knob-wheel plate
+# reaches CHAIN_REACH_REAR_WORST behind the seat face and must clear the disc.
 CHAIN_REACH_REAR_WORST = seat_geometry.CHAIN_REACH_REAR_WORST  # 3.587
-# Radially, the only knob-stack feature between the seat face and the disc is
-# the drive collar (the pins sit inside it); at its print-worst (largest)
-# radius it must stand inside the knob-wheel plates' inner edge, CAD link and ANSI,
-# with the wheel floated off-centre on its pins by KNOB_WHEEL_SEAT_FLOAT.
+# Print-worst drive collar radius must clear the knob-wheel chain plates' inner
+# edge (CAD and ANSI) with the wheel floated by KNOB_WHEEL_SEAT_FLOAT.
 KNOB_CHAIN_INNER_R = min(
     REMOVABLE.chain_plate_inner_radius(REMOVABLE.KNOB_TEETH, h)
     for h in (2.0 * CHAIN_PLATE_HALF_H, REMOVABLE.ANSI_PLATE_HEIGHT)
 )
 KNOB_COLLAR_R_WORST = (COLLAR.OD + max(COLLAR.OD_BAND)) / 2.0  # 8.75
-# The knob wheel on MHA-PD-22's pins, as dt_crankshaft_spec.WHEEL_SEAT_FLOAT
-# on the crank's: one hole's slip (drilled to its largest over the smallest
-# MHA-PD-VN-54 dowel) plus a pin centre and its hole centre at their limits,
-# opposite ways along the pins' line, capped by the bore's loosest air round
-# the collar's pilot.  Each centre term is what its sheet prints: MHA-PD-22's
-# offsets are REF targets (fit audit question 8), so its pins are charged the
-# shop's reamed-hole location row COLLAR.PIN_CENTRE_SHIFT_MAX (+/-.002), and
-# MHA-PD-09's holes their printed band REMOVABLE.PIN_LOCATION_TOL (+/-.0009).
+# Knob-wheel float on MHA-PD-22's pins (mirrors dt_crankshaft_spec.WHEEL_SEAT_FLOAT):
+# half hole-to-pin clearance plus pin-centre shift (COLLAR.PIN_CENTRE_SHIFT_MAX,
+# +/-.002 for REF targets per fit audit Q8) and hole-centre band (+/-.0009),
+# capped by pilot bore clearance.
 KNOB_SEAT_PIN_CENTRE_TOL = COLLAR.PIN_CENTRE_SHIFT_MAX
 KNOB_SEAT_HOLE_CENTRE_TOL = REMOVABLE.PIN_LOCATION_TOL
 KNOB_WHEEL_SEAT_FLOAT = min(
@@ -797,47 +740,34 @@ KNOB_WHEEL_SEAT_FLOAT = min(
     max(COLLAR.PILOT_BORE_CLEARANCE),
 )  # 0.177
 
-# Thumbnut MHA-PD-13 (ch23 p.58/59 + video 4/4 "unscrew the nut that holds the
-# other gear in place"): the knurled brass nut OUTERMOST on the knob shaft,
-# tapped for the shaft's front thread, its flange's seat face ON the drive
-# collar's pilot, faced to stand THUMBNUT_AIR proud of the mounted wheel's front
-# face, so the wheel floats free under the flange (R9-70, N-A). Rx(-90): local
-# +Y -> -Z, so the nut spans THUMBNUT_Z0 .. THUMBNUT_Z0 - THUMBNUT_LEN (the
-# knurled head at the front).
-THUMBNUT_Z0 = KNOB_COLLAR_Z0 - COLLAR.PILOT_LENGTH  # -157.1847 (the flange's seat face)
-# The nominal proud, less the faced remainder at the collar's front.
+# Thumbnut MHA-PD-13 (ch23 p. 58/59 + video 4/4 "unscrew the nut that holds the
+# other gear in place"): outermost on the knob shaft, flange seated on the
+# collar pilot THUMBNUT_AIR proud of the wheel so the wheel floats free (R9-70,
+# N-A). Rx(-90): local +Y -> -Z, spanning THUMBNUT_Z0 .. THUMBNUT_Z0 - THUMBNUT_LEN.
+THUMBNUT_Z0 = KNOB_COLLAR_Z0 - COLLAR.PILOT_LENGTH  # -157.1847 (flange seat face)
+# Nominal proud less the faced remainder at the collar front.
 THUMBNUT_AIR = REMOVABLE_Z0 - THUMBNUT_Z0  # 0.0847
-THUMBNUT_FRONT_Z = THUMBNUT_Z0 - THUMBNUT_LEN  # -173.3 (the rim)
-KNOB_SHAFT_FRONT_Z = KNOB_SHAFT_Z0 - KNOB_SPEC.TIP_STATION  # -172.0, the stud tip
+THUMBNUT_FRONT_Z = THUMBNUT_Z0 - THUMBNUT_LEN  # -173.3 (rim)
+KNOB_SHAFT_FRONT_Z = KNOB_SHAFT_Z0 - KNOB_SPEC.TIP_STATION  # -172.0 (stud tip)
 THUMBNUT_ENGAGEMENT = THUMBNUT_Z0 - KNOB_SHAFT_FRONT_Z  # 14.8
-# Front furniture: nothing in this sub sits in front of the knob wheel but the
-# chain, whose plates straddle the wheel (z CHAIN_MID_Z +- pin reach) and
-# wrap it at the pitch radius -- the nut's head must clear that wrap radially.
+# Thumbnut head must radially clear the chain wrap ahead of the knob wheel.
 _chain_inner_wrap_r = KNOB_PITCH_R - CHAIN_PLATE_HALF_H
-# The bought chain floated FRONTMOST reaches CHAIN_REACH_FRONT ahead of the
-# seat face (-160.59). The whole nut (and the shaft) lies radially inside the
-# ANSI plates' inner edge, so no axial stack exists there; assert the radial
-# one.
+# Bought chain floated frontmost reaches CHAIN_REACH_FRONT ahead of seat (-160.59);
+# nut and shaft stay radially inside the ANSI plates' inner edge.
 CHAIN_FRONT_Z_WORST = seat_geometry.SEAT_FACE_Z - seat_geometry.CHAIN_REACH_FRONT  # -160.5865
 
-# Latch hook MHA-PD-14 (contract §4.4): one formed 0.8 brass piece,
-# its base on the bar's back face under two MHA-PD-VN-59 screws, its ear bent
-# rearward at the base's +X end and its arm hanging from the ear to the pin.
-# The part frame's axes are the machine's (pd_latch_hook_geometry's
-# LOCAL_TO_MACHINE): the assembly places it by translation only.
+# Latch hook MHA-PD-14 (contract §4.4): formed 0.8 brass, base on bar back
+# under two MHA-PD-VN-59 screws; part axes match machine axes (LOCAL_TO_MACHINE).
 LATCH_HOOK_POS = list(HOOK.PART_ORIGIN_MACHINE)
 
-# The hook's two MHA-PD-VN-59 #4-40 screws (Rx+90: shanks to -Z) bear on the
-# base's top face and run into the bar's through taps.
+# Hook's two MHA-PD-VN-59 #4-40 screws (Rx+90: shanks to -Z) into bar taps.
 HOOK_BRACKET_SCREW_POS = tuple(
     (x, HOOK.SCREW_Y, BAR_BACK_Z + HOOK.SHEET_T) for x in HOOK.SCREW_X
 )  # (65.0 / 72.0, 303.234, -129.1)
 
-# Mesh phasing. build_fixed_gear seeds the disc with a TOOTH centred on local
-# +X, and its teeth repeat every 2.4 deg: MESH_ANGLE is a multiple of that, so
-# the disc keeps identity spin with a tooth along the S -> K line. The knob
-# shaft's integral 15T has a GAP at GAP_AZIMUTH_DEG (a tooth on local +X); the
-# spec's FRONT_STACK_PHASE_DEG spins it so a gap faces back along that line.
+# Mesh phasing: build_fixed_gear puts a disc tooth on +X (2.4 deg pitch;
+# MESH_ANGLE is a multiple, so identity spin points a tooth along S -> K).
+# FRONT_STACK_PHASE_DEG clocks the knob shaft's 15T gap to face it.
 THIRD_GAMMA = 360.0 / THIRD_TEETH  # 24
 _MESH_AZ = 180.0 + MESH_ANGLE_DEG  # 12: from the knob axis toward the stud
 THIRD_PHASE_DEG = KNOB_SPEC.FRONT_STACK_PHASE_DEG  # 0: nearest representative
@@ -867,31 +797,20 @@ KNOB_FLAT_PIN_Z0 = KNOB_COLLAR_Z0 + COLLAR.FLAT_PIN_FLOOR
 KNOB_FLAT_PIN_CREST_AIR = (
     COLLAR.FLAT_PIN_CENTRE - FLAT_PIN.DIA / 2.0 - KNOB_SPEC.CORE_FLAT_FROM_AXIS
 )
-# The feed sleeve (Ry180) keeps a tooth on machine +90 deg (90 = 3 * 30), so a
-# rack GAP centre must sit exactly on the stud's x. The strip is screwed with
-# its ends flush with the platen's (MHA-PD-00, #2410), so its gaps
-# march +X from FIRST_GAP_X in from the platen's -X end: the photo pose moves
-# by the smallest shift that lands a gap on the stud (no more than half a
-# pitch, far inside the photo fit). Machine-handed: the rack is teeth-down
-# (Rx180), its tooth pattern marching +X from RACK_X0.
+# Feed sleeve (Ry180) has a tooth at +90 deg (3 * 30), so a rack gap centre
+# must land on the stud's X. Rack ends sit flush with the platen (MHA-PD-00,
+# #2410); shift PLATE_X0_PHOTO by <= half a pitch to align a gap (Rx180 teeth-down).
 PLATE_X0_PHASING = math.remainder(
     STUD_XY[0] - RACK_FIRST_GAP_X - PLATE_X0_PHOTO, RACK_PITCH
 )  # -0.0355
 PLATE_X0 = PLATE_X0_PHOTO + PLATE_X0_PHASING  # -33.2485
 RACK_X0 = PLATE_X0  # ends flush
 
-# Spare T18 removable: the swap chain wheel, stored flat on the base top
-# (local z=0 underside at the deck). Rx(-90) maps local +Z to machine +Y,
-# so the face thickness extends UP from the deck, not down to it.
-# A spare for this subsystem, so it rides here as a flat sibling of
-# the mounted knob wheel; placing it loose at the TOP level would clash on leaf
-# name with the mounted crank/knob instances nested in this sub.
-# Keep the loose T18 on the deck, ahead of the nameplate. At the previous
-# Z=-15 storage station, lowering onto the deck intersected the nameplate;
-# Z=-75.1 leaves 5 mm between the T18 tip envelope and the plate's Z=-50.165 edge.
-# X=140 (was 160): the black deck now ends at X=167 (user ruling 2026-10-09),
-# and at X=160 the tip envelope (to X=180) straddled its 3.0 step; from 140 it
-# spans X 120..160, flat on the deck and west of the rocker-support foot.
+# Spare T18 removable stored flat on the base deck (Rx(-90) maps local +Z to
+# +Y so thickness rises off the deck). Kept inside this subassembly as a sibling
+# of the mounted removables to avoid leaf-name clashes at top level. Positioned
+# at X=140 (black deck ends at X=167 per user ruling 2026-10-09; spans 120..160
+# west of the rocker-support foot) and Z=-75.1 (5 mm clear of nameplate Z=-50.165).
 SPARE_GEAR_POS = (140.0, BASE_DECK_Y, -75.1)
 # The fit-up takes 0 to SHIM_COUNT_MAX shims and the model stacks
 # SHIM_COUNT_MODEL (VIEW E), so the kit's balance is stored with the spare
@@ -1382,24 +1301,13 @@ def _latch_hook_sections() -> list[tuple[str, tuple[float, float, float, float]]
     return sections
 
 
-# The lock-station sweep judges every section at the printed worst case
-# (drawing-guidelines.md rule 17 (walls and webs)): each section is the envelope its printed bands allow,
-# grown toward its neighbours, and each pair must keep LOCK_SWEEP_FLOOR of
-# running clearance. The bar's back face is the datum the hanger stands on and
-# the platen rides its front face, so the thinnest bar carries the whole lock
-# stack rearward toward the hanger, and the deepest rail and thickest sheet
-# stand the pan heads further back again. The arm sits on the shortest
-# spacer, its flat plate's face A on the thinnest arm stock, and the pressed
-# bush's hub face that far forward again by its longest hub and the press's
-# shoulder seat gap. Deviations are (lower, upper) from the model, read from
-# the specs the parts author on their model dimensions, so the sheets and the
-# sweep agree.
-# Unmodelled contributor (R9-61): the platen's y against the top rail (which
-# hangs on the bar's top edge), set by the platen's upper guide-screw row and
-# the #4 screws' float in its Ø3.0 holes. The platen has no sheet and so no
-# printed bands, so the sweep holds the top rail at GUIDE_Y. The bottom rail
-# MHA-PD-27 follows the strip and the crest set (BOTTOM_GUIDE_Y_BAND), which
-# the sweep carries.
+# Worst-case lock-station sweep (drawing-guidelines.md rule 17): every section
+# expands by its printed tolerances toward neighbors and must keep
+# LOCK_SWEEP_FLOOR running clearance. Bar back face is the hanger datum and
+# front face carries the platen, so thin bar + deep rail + thick lock push pan
+# heads rearward while short spacer + thin arm + long bush hub + shoulder seat
+# gap push hanger parts forward. Unmodelled (R9-61): top-rail Y float from
+# platen #4 holes; bottom rail MHA-PD-27 includes BOTTOM_GUIDE_Y_BAND.
 LOCK_SWEEP_FLOOR = 0.10
 _BAR_DEPTH_DEV = BAR.BAR_DEPTH_LIMITS
 _GUIDE_DEPTH_DEV = printed_deviations(
@@ -1718,18 +1626,14 @@ LOCK_RETENTION_FLOOR = 0.5
 
 
 def _assert_lock_retention() -> None:
-    """The bar fills the channel between the rails to BOTTOM_RAIL_CLEARANCE
-    and one lock plate size serves both rails (user ruling 2026-10-11), so
-    the bottom rail must run clear of the bar's bottom edge and each set
-    plate must still overlap the bar, at the printed worst case: the bar at
-    its .XXX height band (it hangs the platen by its top edge), the rails at
-    their printed height band (their taps locate from the bottom face), the
-    bottom rail MHA-PD-27 also anywhere in its y band on the platen (the
-    strip's height and the crest set), the plate at its least height, set
-    away from the bar by its whole guide-side reach
-    (pd_vn_guide_lock_screw_spec.LOCK_SET_EDGE_REACH, its hole bands
-    included). The bottom plates retain the hanging platen; the top plates
-    retain it lifted until its bottom rail meets the bar."""
+    """Verify worst-case bottom-rail running clearance under the bar and minimum
+    bar overlap for both top and bottom lock plates (one plate size for both
+    rails, user ruling 2026-10-11).
+
+    Accounts for bar height band, rail height bands, MHA-PD-27 Y band
+    (rack height + crest set), min lock height, and guide-side set reach
+    (pd_vn_guide_lock_screw_spec.LOCK_SET_EDGE_REACH). Bottom plates retain the
+    hanging platen; top plates retain it when lifted against the bar."""
     bar_bottom = BAR_TOP_Y - BAR_HEIGHT
     rail_top = GUIDE_Y[0] + GUIDE_HEIGHTS[0]
     height_dev = _RAIL_HEIGHT_DEVS[0]
@@ -1778,9 +1682,8 @@ def _assert_rack_mesh() -> RackOperatingDomain:
     ext = RACK_PITCH_Y - (STUD_XY[1] + FEED_PD / 2.0)
     if abs(ext - RACK_MESH_EXT) > 1e-9:
         raise RuntimeError(f"rack mesh extension {ext:.3f} != {RACK_MESH_EXT}")
-    # A rack GAP centre must sit exactly over the stud (the pinion's +90-deg
-    # tooth): teeth-down Rx180, gap centres march +X at RACK_X0 + FIRST_GAP_X
-    # + k*PITCH (machine frame).
+    # A rack gap centre must sit over the stud (matching the pinion's +90-deg
+    # tooth): Rx180 teeth-down gaps sit at RACK_X0 + FIRST_GAP_X + k*PITCH.
     phase = math.remainder(STUD_XY[0] - RACK_X0 - RACK_FIRST_GAP_X, RACK_PITCH)
     if abs(phase) > 1e-9:
         raise RuntimeError(f"rack gap phase {phase:.4f} != 0 over the stud")
@@ -1961,7 +1864,7 @@ def _assert_knob_shaft_clearance() -> None:
     )
     if bushing_air < 1.0:
         raise RuntimeError(f"front bushing to knob stack air {bushing_air:.2f} < 1.0")
-    # The knob wheel overlaps the disc rim in XY -- they must stay z-separated.
+    # Knob wheel overlaps the disc rim in XY; require axial Z separation.
     z_gap = DISC_Z0 - seat_geometry.SEAT_FACE_Z  # 6.9
     if z_gap < 2.0:
         raise RuntimeError(f"knob wheel/disc z gap {z_gap:.2f} < 2.0")
@@ -1999,9 +1902,8 @@ def _assert_knob_shaft_clearance() -> None:
 
 
 def _assert_chain_layout() -> None:
-    """_chain.py holds the loop in the PRE-MIRROR frame (its KNOB/CRANK centres
-    sit at machine +X); pin it to the reflection of OUR machine anchors so the
-    mirror_x=True loop lands on the machine (-X) chain wheels."""
+    """Verify _chain.py's pre-mirror (+X) knob and crank anchors match the
+    reflection of our machine (-X) anchors so mirror_x=True lands on both wheels."""
     knob_pre = (-KNOB_SHAFT_XY[0], KNOB_SHAFT_XY[1])
     knob_err = max(abs(a - b) for a, b in zip(CHAIN_KNOB_CENTRE, knob_pre))
     if knob_err > 1e-3:
@@ -2048,10 +1950,9 @@ def _slack_run_points(step: float = 0.1) -> list[tuple[float, float]]:
 
 
 def _assert_chain_slack_clearance() -> None:
-    """Inherited VISUAL guide air (R9-30), not a discrete seating certificate.
+    """Check visual chain guide clearance against chain-plane obstacles (R9-30).
 
-    Preserve the chain-plane obstacle gate and purchased envelope; exact-pitch
-    physical closure is checked separately by paper_drive_chain_fit.
+    Exact-pitch physical closure is checked separately by paper_drive_chain_fit.
     """
     z_front = CHAIN_FRONT_Z_WORST
     z_back = seat_geometry.SEAT_FACE_Z + CHAIN_REACH_REAR_WORST
@@ -2187,15 +2088,12 @@ def _assign_chain_references(adapter) -> dict[str, str]:
 def _place_chain_seed(
     adapter, part: str, station: int, *, configuration: str
 ) -> str:
-    """Seat ONE chain link at path ``station``, oriented along the forward CHORD
-    (pin0->pin1) so both pin axes sit ~on the loop: the two pattern seeds, and
-    the two closing links the connected-linkage chain pattern does not fill.
-    ``_chain`` holds the loop in the PRE-MIRROR frame (anchor
-    ``CHAIN_KNOB_CENTRE`` at machine +X), so
-    ``mirror_x=True`` reflects each point to the machine (-X) chain plane -- the
-    exact machine pose place_component now inserts directly (no mirror layer). The
-    achiral link's local-z symmetry keeps that a pure-Z rotation, so the plates
-    stay flat in the chain plane. Returns the instance name."""
+    """Place one chain link at path ``station`` aligned along the forward chord
+    (pin0 -> pin1) for pattern seeds and closing links.
+
+    Uses ``mirror_x=True`` to reflect ``_chain``'s pre-mirror (+X) loop into
+    machine (-X) coordinates directly; local-z symmetry keeps rotation pure-Z.
+    Returns the instance name."""
     if part == CHAIN_LINK_STEM and configuration not in (
         INNER_LINK_CONFIGURATION, OUTER_LINK_CONFIGURATION
     ):
@@ -2567,42 +2465,21 @@ def _author_setting_details(adapter) -> None:
 
 
 def _insert_roller_chain(adapter) -> None:
-    """The drive chain: a native CHAIN COMPONENT PATTERN (connected linkage) of
-    alternating inner/outer links along the _chain.py loop, closed by the
-    purchased chain's connecting link.
+    """Insert the ANSI #25 roller chain via native connected-linkage chain
+    pattern along ``_chain.py``'s loop, closed by connecting link MHA-PD-VN-66.
 
-    Ch. 23: the chain rides the two selected mounted removables' teeth (knob and
-    crank shafts). The loop centreline is authored as a single CLOSED SPLINE
-    (one sketch segment) on an offset plane at the chain plane (z = CHAIN_MID_Z);
-    two seed links (chain-inner-link @ station 0, chain-outer-link @ station 1)
-    are placed tangent; SolidWorks' native ``FeatureChainPattern`` (connected
-    linkage, via ``adapter.pattern_components_chain``) fills all but the last
-    two stations with the alternating INNER (plates + bushings) / OUTER (plates
-    + pins) links. Each link's two pin axes (Axis1/Axis2) are the group's
-    path-links, so the pattern keeps every plate flat in the chain plane and
-    tangent to the loop.
+    Ch. 23: authors the loop centreline as one closed spline on z = CHAIN_MID_Z
+    (must be a single segment because uncoincident arcs/lines yield 0 paths in
+    MakeSketchChain), places inner/outer seed links at stations 0 and 1, and
+    runs ``FeatureChainPattern`` via ``adapter.pattern_components_chain`` (using
+    the one-call API because CreateDefinition/CreateFeature returns null under
+    pywin32 late binding; see memory/chain-pattern-not-createable-late-bound.md).
 
-    The bought chain is cut with an inner link at each end and closed by one
-    connecting link (MHA-PD-VN-66), so the loop holds one outer link fewer than
-    inner links. The pattern takes one count per inner/outer PAIR and cannot
-    skip an instance, so it stops one pair short; the cut chain's last inner
-    link and the connecting link are seated at the two closing stations, the
-    same way as the seeds. The connecting link's forward pin is the seed's
-    pin 0 on the T24, so it meshes there like the outer link it replaces; the
-    gate bounds that one pair in _pd_paper_drive_interference.
-
-    The path MUST be one connected segment: SolidWorks never treats the 3-arc +
-    taut-line contour as connected (the segments share coordinates but carry no
-    coincidence relations, so MakeSketchChain forms 0 paths), hence the spline
-    through dense loop samples. The dedicated ``FeatureChainPattern`` one-call API
-    is used because the documented CreateDefinition/CreateFeature route returns
-    null under pywin32 late binding. See memory/chain-pattern-not-createable-
-    late-bound.md.
-
-    Visual gates: exactly the selected LINK_COUNT instances, on the chain
-    plane, with pin0 on the inherited continuous guide. These observations
-    are not discrete-pitch closure or seating acceptance; the independent
-    paper_drive_chain_fit math checks the purchased chain.
+    The pattern stops one pair short because it cannot skip an instance; the
+    closing inner link and MHA-PD-VN-66 connecting link fill the final two
+    stations (connecting-link overlap bounded in _pd_paper_drive_interference).
+    Checks count, chain plane, and guide distance; discrete-pitch seating is
+    verified independently in paper_drive_chain_fit.
     """
     from solidworks_mcp.adapters.base import (
         ComponentChainPatternParameters,
@@ -2610,7 +2487,7 @@ def _insert_roller_chain(adapter) -> None:
         RenameFeatureParameters,
     )
 
-    # 1. Path: a single CLOSED SPLINE on an offset plane at the chain plane.
+    # 1. Path: single closed spline on an offset plane at z = CHAIN_MID_Z.
     plane = check(
         f"chain path plane @ z={CHAIN_MID_Z}",
         adapter.create_plane(
@@ -2689,11 +2566,8 @@ def _insert_roller_chain(adapter) -> None:
             ),
         )
 
-    # The pattern OWNS the seed links' tangent alignment: it re-solves each off
-    # the provisional authored chord angle (chord < arc on the wrap, so the two
-    # pin axes pull the seed straight -- a fraction of a degree on the tight
-    # pitch-circle wrap). Re-anchor the two seeds' pose-ledger entries to that
-    # solved pose so the save-time gate checks the intended persistent pose.
+    # The chain pattern overrides seed tangent angles (chord < arc on tight
+    # wraps); re-anchor seed pose-ledger entries to their solved transforms.
     reledger_to_solved(adapter, inner)
     reledger_to_solved(adapter, outer)
 
@@ -2782,14 +2656,11 @@ def hide_generated_planes(adapter, shown_before: set[str], step: str) -> list[st
 
 
 def _sprocket_revolute(adapter, name: str, label: str) -> None:
-    """Constrain a free-spinning wheel to a fixed Z spin-axis, leaving the
-    spin free (the operational/coupled DOF).
+    """Constrain a wheel to a fixed Z spin axis, leaving rotation free.
 
-    Two axis-to-plane distances pin the central Axis1 (a Z line) in XY -- height
-    (Top plane = y) and lateral (Right plane = x) -- and keep it parallel to Z;
-    a Front-plane distance pins the axial z. The wheel is a symmetric spur
-    gear, so its origin is spin-invariant and the origin ``verify`` passes at
-    any spin angle (the spin is pinned separately, or left free + coupled)."""
+    Axis-to-plane distances to Top (y) and Right (x) pin Axis1 in XY and keep
+    it parallel to Z; a Front-plane distance pins axial z. Origin ``verify``
+    is spin-invariant for symmetric spur gears."""
     o = component_origin(adapter, name)
     distance_driver(
         adapter,
@@ -2877,11 +2748,10 @@ def _assert_knob_collar_capture(adapter, collar: str, shaft: str, wheel: str) ->
 
 
 def _assert_arm_plate_registered(adapter, arm: str, plate: str) -> None:
-    """Read real seat planes/cylinder axes, then compare BOTH world sockets.
+    """Read native seat planes and cylinder axes and compare both world sockets.
 
-    Nominal points transformed through a component are not metal readback.
-    The canonical face reader supplies actual surface parameters; these
-    post-build numerical bounds are not manufacturing acceptance grades.
+    Uses actual surface parameters from the face reader rather than transforming
+    nominal coordinates; numerical bounds are model checks, not shop grades.
     """
     from _gtol_cylinder import CylinderFace
     from _gtol_planar import PlanarFace
@@ -2975,9 +2845,8 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, assembly_contract(ASM_NAME).drawing_unit, label=ASM_NAME)
 
     # --- support bar + two-piece clamps ---------------------------------------
-    # The bar is FIRST so the auto-fixed seed is structure, not the mated platen.
-    # Its body is symmetric about machine x=0; the hanger's pivot tap and the
-    # latch hook's screw taps are not (see pd_support_bar_spec.py).
+    # Place bar first so the auto-fixed seed is structural, not the moving platen.
+    # Symmetric body about x=0; hanger and latch taps are asymmetric (pd_support_bar_spec.py).
     place_component(
         adapter,
         "pd-support-bar",
@@ -3027,13 +2896,10 @@ def build(adapter) -> dict[str, str]:
     )
 
     # --- platen group (hangs on the bar) ---------------------------------------
-    # The platen runs as a prismatic slider along X (the paper feed): its local
-    # slide axis is held parallel to the Top + Front planes at the slide-line
-    # offsets (axis-to-plane distance, no rotational redundancy) and an angle
-    # snapshot kills the residual spin. The rack, guides, locks, clips, paper
-    # and EVERY platen-riding screw ride it via Lock mates (the old grounded
-    # clip screws floated in space while the platen fed -- rework E5). The feed
-    # position is COUPLED to the crank through the real gear train below.
+    # Prismatic X slider: axis-to-plane distances to Top and Front pin the slide
+    # line without rotational redundancy, and an angle mate locks residual spin.
+    # Rack, guides, locks, clips, paper, and platen fasteners lock-mate to the
+    # platen (rework E5); X feed is coupled to the crank via the gear train below.
     platen = place_component(
         adapter,
         "pd-platen",
@@ -3088,9 +2954,8 @@ def build(adapter) -> dict[str, str]:
         ground=False,
     )
     _lock_to_platen(rack, "pd-feed-rack")
-    # Guide rails on the platen back, above/below the bar band -- the platen
-    # HANGS by the top rail's (MHA-PD-11) underside on the bar's top edge; the
-    # bottom rail (MHA-PD-27) seats the strip's flat top on its underside.
+    # Guide rails on platen back: top rail (MHA-PD-11) hangs on bar top edge;
+    # bottom rail (MHA-PD-27) seats the rack's flat top on its underside.
     guides = []
     for stem, gy in (
         ("pd-platen-bottom-guide", GUIDE_Y[0]),
@@ -3131,11 +2996,9 @@ def build(adapter) -> dict[str, str]:
                 f"rack screw {index} is {rack_screw!r}: expected pd-vn-feed-rack-screw-{index}"
             )
         _lock_to_platen(rack_screw, f"feed-rack screw x{RACK_X0 + x:+.1f}")
-    # Lock plates on the guide backs, bridging BEHIND the bar (clear of its
-    # back face): top-rail locks lap LOCK_LIP past its top face and hang DOWN
-    # over the bar (Rz180), bottom-rail locks lie on MHA-PD-27's back face and
-    # bridge UP across the running clearance onto the bar (identity;
-    # _assert_lock_retention).
+    # Lock plates on guide backs bridging behind the bar: top locks (Rz180) hang
+    # down over the bar; bottom locks (identity) reach up across the clearance
+    # onto the bar (_assert_lock_retention).
     for x_c in LOCK_STATION_X:
         # Machine: the station is measured from the platen's +X edge (the mirror
         # of the pre-mirror left-edge station PLATE_X0 + x_c). The plate's hole
@@ -3471,9 +3334,8 @@ def build(adapter) -> dict[str, str]:
         [0.0, 180.0, 0.0],
         ROT_Y_180,
     )
-    # 150T 48DP PA20 reducer disc on the feed sleeve's seat, FREE (revolute below) --
-    # gear-mated to the knob shaft's 15T. Identity spin: a tooth points along
-    # the S -> K line (MESH_ANGLE is a multiple of its 2.4-deg pitch).
+    # 150T 48DP PA20 reducer disc (free revolute, gear-mated to knob shaft 15T).
+    # Identity spin places a tooth along S -> K (MESH_ANGLE is a multiple of 2.4 deg).
     disc = place_component(
         adapter,
         "pd-rack-pinion",
@@ -3484,11 +3346,8 @@ def build(adapter) -> dict[str, str]:
         label=f"rack-pinion ({DISC_TEETH}T reducer disc)",
     )
     _sprocket_revolute(adapter, disc, "reducer disc")
-    # The shifted 12T 32DP PA20 feed sleeve runs on the pin, rear face on the rear
-    # bushing (Ry180, teeth forward to the disc seat) and meshes the teeth-down
-    # rack; the hub (its key pin over the sleeve's flat) and the three disc
-    # screws make one cluster with the disc, so each is LOCKED to it (net DOF
-    # unchanged).
+    # Shifted 12T 32DP PA20 feed sleeve (Ry180, teeth forward, meshes teeth-down
+    # rack), hub, chord key pin, and three disc screws lock-mate to the disc.
     feed = place_component(
         adapter,
         "pd-transgear-feed-pinion",
@@ -3619,8 +3478,8 @@ def build(adapter) -> dict[str, str]:
         label="drive collar coaxial with the mounted knob wheel",
         verify=(collar, collar_o),
     )
-    # The nominal collar seats on F (below), so the fit-up facing's remainder
-    # stands as air between the wheel's rear and the collar's front.
+    # Nominal collar seats on F (below), leaving the fit-up facing allowance as
+    # air between the wheel rear and collar front.
     if KNOB_COLLAR_FRONT_GAP > 1e-9:
         distance_driver(
             adapter,
@@ -3638,8 +3497,8 @@ def build(adapter) -> dict[str, str]:
             label="drive collar front face on the knob wheel rear face",
             verify=(collar, collar_o),
         )
-    # The collar origin sits ON the spin axis, so only an off-axis witness (a
-    # drive-pin station) separates the two parallel solutions.
+    # Collar origin lies on the spin axis, so use a drive-pin witness to
+    # disambiguate the two parallel solutions.
     parallel_mate(
         adapter,
         named_ref(f"Right Plane@{collar}", "PLANE"),
@@ -3723,9 +3582,8 @@ def build(adapter) -> dict[str, str]:
             label=f"knob stack: {label} locked to the knob shaft",
         )
 
-    # Knurled thumbnut OUTERMOST on the shaft's front thread, its flange's
-    # seat on the collar's pilot, the wheel free under it (ch23 p.58/59; R9-70).
-    # Rx(-90): local +Y -> -Z, the knurled head at the machine front.
+    # Knurled thumbnut outermost on the front thread, seated on collar pilot so
+    # knob wheel floats free (ch23 p. 58/59; R9-70). Rx(-90): local +Y -> -Z.
     thumbnut = place_component(
         adapter,
         "pd-transgear-thumbnut",
@@ -3777,14 +3635,10 @@ def build(adapter) -> dict[str, str]:
         label=f"MHA-PD-VN-71 cup screw ({KNOB_CUP_SCREW_ENGAGED:.3f} in the tap)",
     )
     _lock_to_shaft(cup_screw, "cup screw")
-    # Crank-end removable = the crank-shaft chain wheel, brought over from
-    # drive-train so the chain seats on BOTH sprockets locally. Placed at the
-    # MACHINE crank centre = -CHAIN_CRANK_CENTRE (the pre-mirror _chain anchor,
-    # == canonical lower crank axis at CHAIN_MID_Z; _assert_chain_layout pins it).
-    # On the same band as the knob wheel (front face BAND_FRONT_Z, identity: its pin
-    # holes on machine +/-Y over the crankshaft's drive pins, which
-    # drive-train places). FREE to spin -- this is the crank input, the
-    # single operational DOF.
+    # Crank-end removable (from drive-train crankshaft, hosted here so the chain
+    # wraps both sprockets locally). Placed at machine crank centre
+    # -CHAIN_CRANK_CENTRE (canonical lower crank axis at CHAIN_MID_Z, pinned by
+    # _assert_chain_layout), pin holes on +/-Y; free to spin as the sole input DOF.
     crank_wheel = place_component(
         adapter,
         "pd-transgear-removable",
@@ -3803,21 +3657,13 @@ def build(adapter) -> dict[str, str]:
     hide_generated_planes(adapter, shown, "roller chain pattern")
 
     # --- operational coupling (every stage a real mate) ------------------------
-    # (1) The native Belt/Chain assembly feature couples the selected crank and
-    # knob wheels in the SAME rotation sense (an external gear mate reverses).
-    # Each link engages one tooth: crank revs * CRANK_TEETH == knob revs *
-    # KNOB_TEETH. Typed diameters use N * p / pi, not the physical pitch
-    # diameters p / sin(pi/N), whose ratio is nonlinear in the tooth counts.
-    # Pulley members are Axis1 DATUM AXES, not faces: a face member bakes the
-    # picked face's diameter into the EngageBelt coupling, ignoring typed values.
-    # An axis has no diameter to steal, so the typed diameters drive the exact
-    # tooth ratio (probed live 2026-07-06;
-    # memory/belt-chain-feature-com-binding.md). The adapter reads the mate's
-    # own D1/D2 back and fails loud on a mismatch. EngageBelt authors the
-    # coupling mates; CreateBeltPart stays off -- the roller-chain component
-    # pattern above is the visual. Both sprockets stay FREE (Axis1 pinned,
-    # spin-only via _sprocket_revolute), so the belt constrains only their
-    # relative rotation -- 0 net free DOF added.
+    # (1) Belt/Chain assembly feature couples crank and knob wheels in the same
+    # rotation sense using effective diameters N * p / pi (not physical pitch
+    # diameters p / sin(pi/N), which are nonlinear in tooth count). Members are
+    # Axis1 datum axes rather than faces because face members bake the face OD
+    # into EngageBelt and ignore typed diameters (probed live 2026-07-06;
+    # memory/belt-chain-feature-com-binding.md). CreateBeltPart stays off since
+    # the chain component pattern above provides the visual.
     from solidworks_mcp.adapters.base import BeltChainParameters
 
     shown = _shown_planes(adapter)
@@ -3840,7 +3686,7 @@ def build(adapter) -> dict[str, str]:
         ),
     )
     hide_generated_planes(adapter, shown, "belt/chain coupling")
-    # (2) GEAR mate: the integral knob pinion drives the reducer disc.
+    # (2) GEAR mate: integral knob pinion drives the reducer disc.
     gear_mate(
         adapter,
         named_ref(f"Axis1@{knob_shaft}", "AXIS"),
@@ -3848,21 +3694,12 @@ def build(adapter) -> dict[str, str]:
         [THIRD_TEETH, DISC_TEETH],
         label=f"knob shaft {THIRD_TEETH}T : disc {DISC_TEETH}T ({DISC_DP:g}DP)",
     )
-    # (3) RACK-PINION mate: the feed pinion (locked to the disc) feeds the
-    # platen at its reference pitch circumference (profile shift does not alter it).
-    # linear reference is the RACK's own pitch-line Axis1 (the physical
-    # engagement line; the platen follows through its lock mate), the pinion
-    # reference is the stud axis. The engagement SENSE is calibrated from the
-    # verify:kinematics signed feed assert (2026-07-07 field report: the
-    # platen-axis-referenced default fed the paper backward vs the tooth
-    # contact; the pitch-axis re-reference still solved reversed at flip=False
-    # -- the live gate measured +0.133 mm for feed Z -1.50 deg). flip=True
-    # landed the physical sense while the feed pinion was inserted identity.
-    # The round-10 sleeve is inserted Ry180, which reverses Axis1@feed (its
-    # Top x Right axis, local +Z), so the same flag fed the paper backward
-    # again (run 20261001T062924323Z: +0.133 mm for feed Z -1.50 deg);
-    # flip=False restores it. Recalibrate HERE (never the probe's FEED_SIGN)
-    # if the gate ever fails on sign again.
+    # (3) RACK-PINION mate: feed pinion drives rack along rack's pitch-line Axis1
+    # at pi * FEED_PD per rev (unaffected by profile shift). Sense calibrated
+    # against verify:kinematics (2026-07-07 field report): Ry180 insertion of
+    # the round-10 feed sleeve reverses Axis1@feed, so flip=False yields the
+    # physical feed direction (run 20261001T062924323Z). Adjust flip here if
+    # kinematics ever fails on sign; do not alter FEED_SIGN in the probe.
     rack_pinion_mate(
         adapter,
         named_ref(f"Axis1@{rack}", "AXIS"),
@@ -3871,11 +3708,9 @@ def build(adapter) -> dict[str, str]:
         flip=False,
         label="platen feed (feed pinion on the rack)",
     )
-    # (4) The crank spin is a FREED operational DOF: its drive spec is
-    # recorded into the DOF manifest, never authored -- the crank wheel spins free and
-    # drives the whole gear+rack train. A spur sprocket is symmetric so the
-    # spin pose is cosmetic; pin the local Right-plane dihedral (read live)
-    # like drive-train's crank_angle.
+    # (4) Crank spin is the freed operational DOF: recorded to the DOF manifest
+    # without authoring a mate, pinning the live Right-plane dihedral like
+    # drive-train's crank_angle.
     crank_wheel_o = component_origin(adapter, crank_wheel)
     crank_wheel_transform = component_transform(adapter, crank_wheel)
     crank_dihedral = math.degrees(
@@ -3913,12 +3748,9 @@ def build(adapter) -> dict[str, str]:
             label="transgear-cluster-shim (spare, in the spare T18's bore)",
         )
 
-    # Certify the AS-BUILT model. ONE freed operational DOF: the crank spin
-    # (its drive spec recorded above, never authored), which drives the
-    # chain-coupled knob cluster, the gear-mated disc + feed pinion, and the
-    # rack-fed platen. Target the SPECIFIC crank-wheel instance, not the shared
-    # ``pd-transgear-removable`` stem: knob and spare wheels share it, so a stem
-    # check could pass with the crank pinned and another wheel free (codex #189).
+    # Verify one free operational DOF on the specific crank_wheel instance
+    # (not the shared pd-transgear-removable stem, which knob and spare wheels
+    # also use; codex #189).
     assert_free_dof_necessity(adapter, 1, required_instances=(crank_wheel,))
     write_dof_manifest(ASM_NAME)
     _assert_native_rack_operating_pose(adapter, rack_operating_domain, rack, running_pin)
@@ -3933,10 +3765,9 @@ def build(adapter) -> dict[str, str]:
     _author_cluster_float_reference(adapter)
     # MHA-PD-00's setting details F-L (hidden sketches only).
     _author_setting_details(adapter)
-    # Machine coords put the output/paper side at -Z, so SolidWorks' native Front
-    # renders the machine BACK (chain and transgear cluster mirrored). Re-base the
-    # standard views (same as the top assembly) so the saved doc and the _front
-    # render show the true machine front. Geometry untouched.
+    # Machine coords put the output/paper side at -Z, so native Front renders
+    # the machine back. Re-base standard views (matching the top assembly) so
+    # saved docs and _front renders show the machine front; geometry untouched.
     remap_front_to_machine_front(adapter)
     # Title-block identity for the assembly drawing (draw_pd_paper_drive_assembly.py):
     # assembly_title_properties supplies the Title/Generator and TOL_* cells

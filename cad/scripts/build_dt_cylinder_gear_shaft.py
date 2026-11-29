@@ -1,22 +1,18 @@
-r"""Reproduction script: cylinder gear arbor (book ch. 13, pp. 22-25).
+r"""Build MHA-DT-11 cylinder gear arbor (book ch. 13, pp. 22-25).
 
-Plain Ø3/8 in steel STATIONARY arbor carrying the 20 identical cylinder
-gears with their integral eccentric cams (~134 mm stack at 7.06 mm
-Z-pitch, alternating with the black connecting rods that ride the cams).
-No keyseat: gear k turns k/80 rev per crank turn (ch. 29 gear law), so
-the 20 gears all spin at DIFFERENT speeds and cannot be keyed to a
-common shaft -- they run free on this fixed arbor (DIMENSIONS.md ch. 13,
-"M6.2 keyway refutation"; the legacy keyseat was fiction, removed in
-M6.2). The arbor fills both pedestal strap bores and is held by one cup-point
-set screw in each pedestal's crown apex (#743, MHA-DT-VN-64); each end is domed
-proud of its strap -- the bright dome the photographs show on each pedestal.
+Plain Ø3/8 in stationary steel arbor carrying the 20 cylinder gears and their
+integral eccentric cams (~134 mm stack at 7.06 mm Z-pitch, alternating with
+connecting rods). Gear k turns k/80 rev per crank turn (ch. 29 gear law), so
+all 20 gears run free on this unkeyed arbor (``DIMENSIONS.md`` ch. 13 "M6.2
+keyway refutation"). Clamped in both pedestal strap bores by crown set screws
+(#743, MHA-DT-VN-64) with domed ends proud of the straps.
 
-Dimensions: cad/DIMENSIONS.md "Chapter 13" - dia legacy (med), length
-derived from the stack + eight-views 8/8 pedestals (low).
+Dimensions: ``cad/DIMENSIONS.md`` "Chapter 13" (dia med; length from stack +
+eight-views 8/8 pedestals, low).
 
-Layout: arbor axis along +Y from the origin, plain cylinder y 0..ARBOR_LENGTH
-(a REFERENCE length: the span over both pedestal straps, cut to fit at
-assembly), plus a spherical dome ARBOR_DOME_HEIGHT high past each end.
+Layout: axis along +Y from origin, cylinder y = 0..ARBOR_LENGTH (REF span over
+both pedestal straps, cut to fit at assembly), plus spherical domes of height
+ARBOR_DOME_HEIGHT on both ends.
 
 Run (SolidWorks already open)::
 
@@ -121,23 +117,19 @@ def _dome_end(adapter, y_mm: float, name: str) -> None:
 
 
 def _dome_reference(adapter) -> list[tuple[str, str]]:
-    """The hidden DomeReference sketch (dt_cylinder_gear_shaft_spec): one
-    construction line along the axis over the north dome whose driving
-    dimension IS the dome height, and one construction arc over that dome's
-    silhouette whose radial dimension IS its sphere radius, both
-    equation-bound to the globals the domes are built from."""
+    """Build blanked ``DomeReference`` sketch (``dt_cylinder_gear_shaft_spec``):
+    an axial construction line carrying dome height and a silhouette arc
+    carrying sphere radius, both equation-linked to the part globals."""
     sketch = "DomeReference"
     check(f"create_sketch {sketch}", adapter.create_sketch("Front"))
-    # Direct-to-DB: the line runs along the sketch's own axis, so creation
-    # inference would snap in relations that over-define it.
+    # Direct-to-DB prevents inference from over-defining the on-axis line.
     set_sketch_direct_db(adapter, True)
     line = check(
         f"{sketch} line",
         adapter.add_line(0.0, SHAFT_LENGTH, 0.0, SHAFT_LENGTH + DOME_HEIGHT),
     )
-    # Counter-clockwise from the dome's rim on the +X flank (the side the
-    # rotated profile prints DOWN) to its apex on the axis, centred on the axis
-    # as build_dt_crankshaft's StationReference dome arc.
+    # CCW from rim on +X flank (lower side in rotated profile) to apex on axis,
+    # matching build_dt_crankshaft StationReference.
     arc = check(
         f"{sketch} arc",
         adapter.add_arc(
@@ -229,17 +221,15 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the arbor diameter and length. The mm
-    # suffix is load-bearing -- this is an INCH document and the equation manager
-    # reads BARE numbers in document units (an unsuffixed 176 would be 176 in).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     set_global(adapter, "ShaftDia", f"{SHAFT_DIA}mm")
     set_global(adapter, "ShaftLength", f"{SHAFT_LENGTH}mm")
     set_global(adapter, "DomeHeight", f"{DOME_HEIGHT}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # On-axis circle (centre at the origin): define_circle records ONLY the
-    # diameter dim (the X/Z centre slots are relations, not display dims).
+    # Origin-centered circle: define_circle records only the diameter dimension.
     shaft = SketchDims()
     check("create_sketch shaft", adapter.create_sketch("Top"))
     define_circle(
@@ -272,8 +262,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "shaft + domes", v_shaft, 0.005 * v_shaft)
     drive_jobs += _dome_reference(adapter)
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -283,23 +272,18 @@ def build(adapter) -> dict[str, str]:
     )
     _hide_reference_sketches(adapter)
 
-    # Named central axis (arbor axis along +Y through the origin) so the
-    # cylinder gears ride it coincident axis-to-axis in the assembly.
+    # Central arbor axis (+Y through origin) for assembly mates.
     name_bore_axis(adapter, "Front Plane", 0.0, "Right Plane", 0.0, "shaft axis")
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The O.D. is 3/8 ground stock as supplied, never cut: it prints the
-    # stock, not limits of size (drawing-guidelines rule 4).  SHAFT_DIA_BAND
-    # stays the stock's catalogue band for the stacks.
-    # Decimal places belong to the model dimension, not to the sheet: the
-    # drawing imports these and only asserts they survived.
+    # OD is supplied 3/8 ground stock (drawing-guidelines rule 4; SHAFT_DIA_BAND
+    # is the catalog band for stack calculations). Author decimal places and
+    # surface-finish PMI on the part for the drawing to import.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # The one running surface's roughness lives on the MODEL as a plain
-    # annotation; the drawing imports the control and places the symbol.
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(
         adapter,

@@ -93,8 +93,8 @@ CUT_OVERRUN = 2.54
 # the four clamp taps, about 110) still fails if it is missing or cut into air.
 _V_TOL = 2.0
 
-# Editable knobs (Tools > Equations); the mm suffix is load-bearing (inch
-# document). Distances behind or in front of the origin are magnitudes.
+# Editable globals (Tools > Equations); mm suffix required in an inch document.
+# Offsets from the origin are stored as positive magnitudes.
 GLOBALS: dict[str, float] = {
     "LeftEnd": -spec.LEFT_END_X,
     "PlateLength": spec.PLATE_LENGTH,
@@ -684,25 +684,19 @@ def _length(
 
 
 def _section_references(adapter: Any, drive_jobs: list[tuple[str, str]]) -> None:
-    """The sizes the sections print, in hidden construction-only sketches on
-    each cutting plane (a section imports no sketch or extrusion size): every
-    chord runs along Z, so the top view sees it end-on, and each is held on
-    one of the origin's axes by a relation plus one distance from the origin
-    (or on the origin itself); its length is the other size.
+    """Author hidden construction sketches on each section's cutting plane for
+    section-view dimensions (sections do not import solid sketch/extrude dims).
+    Each chord runs along Z (end-on in the top view) and is anchored to the
+    origin axes.
 
-    Farm runs r13 and r14 (20261118T012253828Z and its successor): B-B
-    imported FenceHeight and the counterbore's depth but never FenceWidth,
-    PlateThickness or PlateWidth from chords on the back and front faces,
-    anchored off the axes (r13) or on them (r14). So the widths print on the
-    top view from PlateProfile, and the thickness runs down the fence face's
-    line in A-A, where the fence face's own chord imported in B-B.
+    Farm runs r13/r14 (20261118T012253828Z): B-B imported FenceHeight and
+    counterbore depth, but never FenceWidth, PlateThickness, or PlateWidth from
+    back/front-face chords. Widths therefore print in the top view from
+    PlateProfile, and PlateThickness runs on Y0 in A-A.
 
-    A-A (pocket 3): a chord down each pocket wall from Z0, its foot from Y0
-    (PocketNearWallY, PocketBackWallY), the back wall's long PocketDepth; a
-    chord on Y0 from the fence's top (its height from the origin) through the
-    material to the underside, long PlateThickness. B-B (the hub, on its
-    axis): the fence face up from the origin (FenceHeight); the hub hole's
-    sizes are its wizard callout's."""
+    A-A (pocket 3): PocketNearWallY, PocketBackWallY, PocketDepth, and
+    PlateThickness. B-B (hub axis): FenceHeight (hub sizes come from its wizard
+    callout)."""
     _section_plane(adapter, spec.SECTION_A_PLANE, spec.SECTION_A_X)
     dims = SketchDims()
     check(

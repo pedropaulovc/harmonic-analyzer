@@ -1,32 +1,22 @@
-r"""Reproduction script: alignment pinion drum (book ch. 25).
+r"""Build MHA-DT-01 alignment pinion drum (book ch. 25).
 
-The long brass pinion used to set the machine to sines or cosines: with
-the cone set swung clear, a lever engages this drum with the cylinder
-train so turning it "moves all the cylinder gears as one" (p. 66). The
-user-authoritative 32 teeth are cut at the SAME diametral pitch as the
-cylinder gears they must mesh with -- the configured 48DP PA20 train. The
-finite stock #4 gap is the radially translated 26T reference with its actual
-off-centre root arc, patterned at 32 physical teeth, not an ideal N32 form.
-The drum spans all 20 stations at once.
-PR7 (review item 14): ONLY the drum is brass -- the integral
-Ø6.35 stubs are retired for a separate thicker STEEL arbor
-(build_dt_pinion_arbor.py, Ø5/16) bonded in the drum's slip-fit through-bore;
-the arbor rides the swing brackets' top bores and carries its integral turned
-grip head plus the separate MHA-DT-15 crossrod. The knurled end collars are simplified
-away.
+Long brass pinion spanning all 20 cylinder-gear stations to set sines/cosines
+(p. 66). 32 teeth at 48DP PA20 (matching the cylinder train), cut with the
+radially translated 26T stock #4 gap form. Separate Ø5/16 steel arbor
+(``build_dt_pinion_arbor.py``, PR7 review item 14) bonds into the slip-fit
+through-bore, riding the swing brackets with its integral grip head and
+MHA-DT-15 crossrod.
 
-Layout: axis Z, drum z 0..6.06 in, Ø5/16 through-bore on the axis.
-The ch30/M6.8 model carries it in the DISENGAGED rest state (p. 68
-"gap"). The native gap's half-pitch rotation keeps +X at a tooth crest.
+Layout: Z axis, z = 0..6.06 in, Ø5/16 through-bore, built in the disengaged
+rest state (ch. 30 / M6.8, p. 68). Half-pitch gap rotation puts a tooth crest
+on +X.
 
-``OutsideDiaReference`` (blanked, on the Right plane, on the drum axis): a
-construction witness along the tooth tips whose one diametric dimension is the
-printed, banded tip diameter, so the side view prints it beside the length
-(drawing-guidelines.md rule 11 (turned parts read like the lathe)). A
-Right-plane sketch maps local +x -> model -Z.
+``OutsideDiaReference`` (blanked Right-plane sketch, local +x = model -Z)
+carries the banded tip diameter for the side view (``drawing-guidelines.md``
+rule 11).
 
-Dimensions: cad/DIMENSIONS.md "Chapter 25"; tooth count from
-cad/config/machine/alignment_pinion.yaml.
+Dimensions: ``cad/DIMENSIONS.md`` "Chapter 25"; tooth count in
+``cad/config/machine/alignment_pinion.yaml``.
 
 Run (SolidWorks already open)::
 
@@ -84,12 +74,9 @@ from dt_alignment_pinion_spec import (
 PART_NAME = "dt-alignment-pinion"
 MATERIAL = "Brass"  # p.67: brass drum, same finish as the cylinder train
 
-# The back face (machine z +68.75 before the mechanism shift) covers the whole
-# j = 19 gear face (ends +68.47) with 0.28 to spare: ruling (c) bonded the
-# drum 0.3 aft and the fit-up stack (#854) put it 0.25 further aft.  The
-# released +68.2 shaved that face (Appendix C). The retired cone-knob
-# post no longer caps the free back reach. The brass drum's bore matches the
-# separate MHA-DT-22 steel arbor.
+# Back face (machine z +68.75 before mechanism shift) clears the j = 19 gear
+# face (+68.47) by 0.28 mm (ruling (c), #854, Appendix C). Bore matches
+# separate steel arbor MHA-DT-22.
 
 BORE_R = BORE_DIA / 2.0
 # Sketch-only length of the tip-diameter witness stub (OutsideDiaReference).
@@ -101,8 +88,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing: this
-    # is an INCH document and the equation manager reads bare values in inches.
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     set_global(adapter, "FaceWidth", f"{FACE_WIDTH}mm")
     set_global(adapter, "OutsideDia", f"{OUTSIDE_DIA}mm")
     set_global(adapter, "BoreDia", f"{BORE_DIA}mm")
@@ -161,12 +148,10 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "arbor bore", expected, 0.02 * v_bore)
 
     _add_outside_dia_reference(adapter, drive_jobs)
-    # The stock-form gear's central reference axis (Axis1@alignment-pinion,
-    # Top∩Right) is the pinion spin/lock axis used by the p2 swing group in
-    # build_dt_drive_train_assembly -- same convention as the cone gears.
+    # Axis1 (Top x Right, created by build_stock_form_gear) is the pinion spin
+    # axis for the p2 swing group in build_dt_drive_train_assembly.
 
-    # Deferred drive equations, then re-check neutrality
-    # (each evaluates to the as-built value, so the geometry must not move).
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -174,12 +159,9 @@ def build(adapter) -> dict[str, str]:
     volume_check(
         adapter, "driven alignment pinion (equations neutral)", expected, 0.02 * v_bore
     )
-    # The printed tip band rides the side-view witness, not the Front-plane
-    # blank circle that only drives the solid.  It prints at its nominal's
-    # places (+.000/-.004), authored here so the .SLDPRT is the one source
-    # the drawing imports (Codex P1 on #1647).  The bore prints the 5/16
-    # drill's size bare (owner ruling 2026-11-24, fit audit question 13: no
-    # band on a drilled hole; MHA-DT-22's bond lands are turned to it).
+    # Author tip-OD bilateral tolerance (+.000/-.004) on the side-view witness
+    # (Codex P1 on #1647). Bore prints 5/16 drill bare (owner ruling 2026-11-24,
+    # fit audit Q13; MHA-DT-22 bond lands are turned to fit).
     set_dimension_bilateral_tolerance(
         adapter,
         "OutsideDiaReference",
@@ -276,9 +258,8 @@ def _add_outside_dia_reference(
         "outside-dia witness stub length",
     )
     ref.record(None, None)
-    # Centerline to the witness's start POINT, as build_dt_crank_pinion: a
-    # centerline-to-construction-line pick made a plain linear dimension
-    # (farm r3 4e0aa5d74: "OutsideDia: new dimension is not diametric").
+    # Dimension centerline to witness start point (per build_dt_crank_pinion);
+    # picking the construction line produced a plain linear dim (farm r3 4e0aa5d74).
     add_diametric_linear_dimension(
         adapter,
         axis,

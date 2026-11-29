@@ -1,33 +1,23 @@
-r"""Reproduction script: pinion engage lever (book ch. 25).
+r"""Build MHA-DT-25 pinion engage lever (book ch. 25).
 
-The grip rod that turns the lift rod (build_dt_pinion_lift_rod.py) to
-swing the pinion into mesh: a cylindrical HUB at the root seats over
-the lift rod's front end (p.69 ``page002_img07``: a short fat cylinder
-with a slightly domed south cap -- NOT a ball, PR7 review item), and a
-STRAIGHT Ø6 rod reaches up-and-out.  img07 annotates the rod "6 mm"
-beside the hub, and equal-scale crops of its root and tip read the same
-width, so there is no taper (user ruling 2026-09-24; the earlier Ø4-root
-taper put the thinnest section where the grip load bends it hardest).
-The 86 length is re-derived from img07 against that 6 mm.  Standing up =
-disengaged, folded flat = engaged; the model carries the DISENGAGED
-rest pose.
+Grip rod that turns the lift rod (``build_dt_pinion_lift_rod.py``) to swing the
+pinion into mesh: a cylindrical hub with a slightly domed south cap (p. 69
+``page002_img07``, PR7 review) seats over the lift rod's front end, and a
+straight Ø6 rod extends up-and-out (user ruling 2026-09-24; 86 mm length
+re-derived from img07). Model uses the upright disengaged rest pose.
 
-Layout: hub axis Z centred at the origin (z -HUB_LEN/2..+HUB_LEN/2), BLIND
-bore Ø6.35 from the +Z face down to WALL_T short of the -Z face, domed cap
-(sagitta CAP_SAG) proud of the -Z face -- the lift rod's front end hides
-inside. Rod: a ROD_DIA cylinder revolved about +Y from y RodY0 (buried in the
-hub) to ROD_LEN. Revolve LAST (nothing later crosses its axis -- the on-axis-revolve
-pitfall's safe case).
+Layout: hub axis Z centered at origin (z = -HUB_LEN/2..+HUB_LEN/2), blind Ø6.35
+bore from +Z face stopping WALL_T short of -Z face, domed cap (sagitta CAP_SAG)
+proud of -Z face. Rod cylinder (ROD_DIA) revolves last about +Y from y = RodY0
+to ROD_LEN so no later feature crosses its axis.
 
-Volume gate (mm^3): annulus + wall disc + cap (spherical-cap formula)
-+ rod cylinder - rod/hub-OD overlap (Simpson over circular segments).
+Volume check (mm^3): annulus + wall disc + spherical cap + rod cylinder -
+rod/hub overlap (Simpson quadrature).
 
-U36 (MHA-DT-30): a pin hole crosses the hub along local X -- 3 o'clock
-to the grip -- at mid-engagement (half the bore depth from the mouth face B).  It is
-match-drilled at assembly through the hub and the lift rod; the part carries
-it so the print can call it out and the assembly can seat the pin.
+U36 (MHA-DT-30): through pin hole along local X (3 o'clock to grip) at
+mid-engagement, match-drilled at assembly through hub and lift rod.
 
-Dimensions: cad/config/dimensions.yaml "Chapter 25".
+Dimensions: ``cad/config/dimensions.yaml`` "Chapter 25".
 
 Run (SolidWorks already open)::
 
@@ -185,14 +175,10 @@ def _station_reference(
     v: float,
     drive: str,
 ) -> list[tuple[str, str]]:
-    """Two points on the Right Plane whose ONE driving dimension is a
-    station measured from face B (drawing-simplicity-policy.md `How the
-    repository implements the guidelines`: a printed value no feature
-    carries is modelled, never typed on the sheet).  Right-plane sketch u is
-    model -z, v is model y.  Points, not a construction line: section A-A's
-    detail keeps the sketches the part showed while it was dimensioned, and
-    ENFORCE r3 (#1011) read those lines as hidden edges across the cut face
-    (the TL-22 nut bracket's points-only precedent)."""
+    """Add a two-point Right-plane sketch (u = -z, v = y) owning one station
+    dimension from face B (drawing-simplicity-policy.md). Uses points rather
+    than construction lines because section A-A showed construction lines as
+    hidden edges across the cut face (ENFORCE r3 #1011, TL-22 precedent)."""
     check(f"create_sketch {feature}", adapter.create_sketch("Right"))
     start = _add_reference_point(adapter, (u_start, v), f"{feature} start")
     end = _add_reference_point(adapter, (u_end, v), f"{feature} end")
@@ -222,8 +208,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing (INCH
-    # document). HubLen/WallT feed extrude DEPTHS (feature parameters).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches. HubLen and WallT drive extrude depths.
     set_global(adapter, "RodDia", f"{ROD_DIA}mm")
     set_global(adapter, "RodLen", f"{ROD_LEN}mm")
     set_global(adapter, "RodY0", f"{ROD_Y0}mm")
@@ -298,9 +284,8 @@ def build(adapter) -> dict[str, str]:
     expected += V_WALL
     volume_check(adapter, "wall", expected, 0.005 * V_WALL)
 
-    # Domed south cap (sagitta CAP_SAG proud of z -5): Top-plane rim->apex
-    # arc revolved about Z -- the pivot-shaft front-cap idiom (apex at the
-    # more-positive sketch v, rim -> apex is the minor CCW lobe).
+    # Domed south cap (sagitta CAP_SAG proud of z = -5): Top-plane rim-to-apex
+    # minor CCW arc revolved about Z (pivot-shaft front-cap pattern).
     v_base = HUB_LEN / 2.0  # sketch v = -z: the -Z face
     v_apex = HUB_LEN / 2.0 + CAP_SAG
     v_centre = HUB_LEN / 2.0 + CAP_SAG - CAP_R
@@ -367,10 +352,8 @@ def build(adapter) -> dict[str, str]:
     expected += V_CAP
     volume_check(adapter, "cap", expected, 0.03 * V_CAP)
 
-    # Straight grip rod LAST: rectangle profile on the Front plane revolved
-    # about +Y (centerline on the axis; nothing later crosses it).  The
-    # centerline merges into the on-axis corners at creation (the usual
-    # turned-part revolve idiom), and the diameter is a doubled centerline dim.
+    # Straight grip rod revolved last about +Y so no later feature crosses its
+    # axis. Centerline merges into the on-axis corners for the diametric dim.
     rod = SketchDims()
     check("create_sketch rod", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -440,13 +423,9 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Rod")
     volume_check(adapter, "lever", V_TOTAL, 0.01 * V_ROD)
 
-    # U36 pin hole: a through cross-hole along X at the mid-engagement
-    # station, sketched on the Right Plane (normal X; sketch u = -z) and cut
-    # mid-plane twice the hub OD deep, so it crosses both hub walls and the
-    # empty bore.  (ThroughAll + both_directions cut ONE side on the farm:
-    # the adapter falls back to single-sided ThroughAll when the install has
-    # no swEndCondThroughAllBoth -- r7, the lift rod lost half its hole.)  It stays clear of the +Y grip, whose root starts at
-    # y ROD_Y0 -- well above the hole's radius.
+    # U36 pin hole along X at mid-engagement on Right plane (u = -z), cut
+    # mid-plane 2 * HUB_OD deep (ThroughAll + both_directions only cut one side
+    # on farm installs lacking swEndCondThroughAllBoth, r7). Clears the +Y grip.
     v_hole = _pin_hole_removed()
     mass = (adapter.get_mass_properties()).data
     before, com_before_z = mass.volume, float(mass.center_of_mass[2])
@@ -526,17 +505,14 @@ def build(adapter) -> dict[str, str]:
         drive='"HubLen" + "CapSag"',
     )
 
-    # Named hub-bore axis (Axis1): the assembly clamps the lever coaxial on
-    # the lift rod (PR8 -- it spins with the rod to drive the cams).
+    # Named hub-bore axis (Axis1) for clamping coaxial on the lift rod (PR8).
     name_bore_axis(adapter, "Right Plane", 0.0, "Top Plane", 0.0, "hub bore")
-    # Named pin-hole axis (along X at the pin station): the MHA-DT-30 pin's
-    # reference in the assembly.
+    # Pin-hole axis along X at PIN_HOLE_Z for MHA-DT-30 assembly mate.
     name_bore_axis(
         adapter, "Top Plane", 0.0, "Front Plane", PIN_HOLE_Z, "lever pin"
     )
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)

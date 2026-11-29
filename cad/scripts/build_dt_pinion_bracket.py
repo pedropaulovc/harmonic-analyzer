@@ -1,29 +1,19 @@
-r"""Reproduction script: pinion swing bracket (book ch. 25; 2 used).
+r"""Build the pinion swing bracket (book ch. 25; 2 used).
 
-The polished-steel strap that carries one end of the alignment-pinion
-drum (p. 68 close-ups, shot from the BACK side): a short rounded-end
-flat bar with a O6.35 pivot bore below (the torque shaft,
-build_dt_pinion_pivot_shaft.py) and a O8 arbor bore above (the steel
-arbor, build_dt_pinion_arbor.py) -- plus a BLIND O4 bore in the WEST EDGE
-just above the pivot (PR8, page001_img01): it seats the cam-follower
-pin (build_dt_pinion_cam_pin.py) that rests ON the lift rod's eccentric
-cam collar (build_dt_pinion_cam.py) from above, so turning the lever
-raises the collar under the pin and swings the drum east into mesh.
-(PR5's O3 tail CROSS-bore at drop 6.25 is retired: the photo puts the
-fatter pin near pivot height, and only a blind edge seat clears the
-pivot bore there -- a through bore at drop 2 would cut into it.)
+Polished-steel strap carrying one end of the alignment-pinion drum (p. 68
+close-ups): rounded-end flat bar with a Ø6.35 pivot bore
+(``build_dt_pinion_pivot_shaft.py``), a Ø8 arbor bore
+(``build_dt_pinion_arbor.py``), and a blind Ø4 follower-pin seat in the west
+edge just above the pivot (PR8, page001_img01; ``build_dt_pinion_cam_pin.py``,
+``build_dt_pinion_cam.py``).
 
-Layout: pivot bore at the origin, arbor bore at (0, C2C), strap up +Y,
-thickness z 0..THICKNESS; the blind follower seat runs along X into the
--X edge at (y -PIN_DROP, z mid), PIN_SEAT deep from the flat flank face
-at x -R_END.  PIN_DROP is negative, so the seat sits ABOVE the pivot on the
-STRAIGHT flank -- clear of both cap arcs.  The solid flank preserves the
-complete follower-seat mouth around its axis.
-The assembly composes a Ry(180) into the strap's lean pose, so local -x (the
-seat edge) reads machine WEST and the origin lands at the strap's NORTH
-face.
+Layout: pivot bore at origin, arbor bore at (0, C2C), thickness z = 0..THICKNESS.
+The blind follower seat enters the -X straight flank at (y = -PIN_DROP,
+z = THICKNESS/2) to depth PIN_SEAT (PIN_DROP is negative, placing the seat
+above the pivot clear of both cap arcs). In the assembly, Ry(180) maps local
+-x to machine west and puts the origin on the north face.
 
-Dimensions: cad/config/dimensions.yaml "Chapter 25".
+Dimensions: ``cad/config/dimensions.yaml`` "Chapter 25".
 
 Run (SolidWorks already open)::
 
@@ -107,19 +97,13 @@ def _flank_face(model: Any, point_mm: tuple[float, float, float]) -> Any:
 def _open_flank_sketch(
     adapter: Any, point_mm: tuple[float, float, float]
 ) -> tuple[float, float, bool]:
-    """Open a sketch ON the flank face; map ``point_mm`` into it.
+    """Open a sketch on the -X flank face and map ``point_mm`` into it.
 
-    Returns the sketch ``(u, v)`` of the point and whether the sketch normal
-    points OUT of the flank (-X). A cut runs opposite the sketch normal by
-    default (IFeatureManager.FeatureCut4 remarks), so the caller reverses the
-    cut only when the normal points into the strap.
-
-    The seat depth must dimension from the face the drill enters. A sketch on a
-    reference plane coincident with that face displays its blind depth from
-    the (blanked) plane, and Section B-B drew it outward into air; a face
-    sketch anchors the imported depth on the real flank edge. The face's
-    sketch axes are SolidWorks' choice, so the caller maps through
-    ``ModelToSketchTransform`` instead of assuming an orientation.
+    Returns ``(u, v, normal_out)`` where ``normal_out`` is True when the sketch
+    normal points along -X (``IFeatureManager.FeatureCut4`` cuts opposite the
+    sketch normal by default). Sketching on the real flank face anchors the
+    blind depth dimension to the entry edge in Section B-B; axes are read via
+    ``ModelToSketchTransform``.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -241,12 +225,7 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the strap width (= cap radius x 2), the
-    # bore-to-bore centre distance and the bore diameters. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads BARE
-    # numbers in document units (an unsuffixed 22 = 22 in). Thickness is the
-    # extrude feature parameter (built with the literal); StrapThickness is
-    # declared so a GUI edit sees the knob.
+    # Editable globals (mm suffixes required in this inch document).
     set_global(adapter, "StrapWidth", f"{WIDTH}mm")
     set_global(adapter, "C2C", f"{C2C}mm")
     set_global(adapter, "StrapThickness", f"{THICKNESS}mm")
@@ -259,8 +238,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Outer rounded-bar loop + both bores in ONE sketch -> single extrude.
-    # Inference OFF: the bottom cap arc endpoints sit near the origin.
+    # Outer rounded-bar profile and both bores in one sketch (direct-to-DB so
+    # bottom cap endpoints do not snap to origin).
     strap = SketchDims()
     check("create_sketch strap", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -297,11 +276,8 @@ def build(adapter) -> dict[str, str]:
         drives=(None, '"C2C"', '"ArborBore"'),
     )
     set_sketch_direct_db(adapter, False)
-    # Cap arcs: centre + radius + endpoint alignment (one angle constraint
-    # per endpoint -- centre + radius + both endpoints fully located would
-    # over-define an arc's 5 DOF). The side edges carry no relations of
-    # their own: their endpoints merged with the cap endpoints at creation,
-    # so the four h-aligned cap ends pin them too.
+    # Cap arcs need 5 constraints (centre, radius, and horizontal alignment of
+    # both endpoints); side edges inherit endpoints merged at creation.
     check(
         "anchor bottom cap centre",
         adapter.add_sketch_constraint(
@@ -313,13 +289,9 @@ def build(adapter) -> dict[str, str]:
         adapter.add_sketch_dimension(bottom_cap, None, "radial", R_END),
     )
     strap.record("BottomCapRadius", '"StrapWidth" / 2')
-    # The top cap is CONCENTRIC with the arbor bore -- that is the design intent,
-    # so say it as a constraint instead of re-dimensioning the rise. (The obvious
-    # alternative, anchor_point_to_origin + an ArborCentreRise = "C2C" equation,
-    # fails live: SolidWorks rejects ANY equation binding on that point-to-origin
-    # distance dim -- even a literal 43mm -- erroring the Equations folder on
-    # rebuild, while the identical dim on the bore circle takes "C2C" fine.
-    # Probed 2026-07-02; same bug class as the magnifying-lever dome radius.)
+    # Constrain top cap concentric with arbor_bore: SolidWorks rejects equation
+    # bindings on a point-to-origin distance dim for the arc centre (probed
+    # 2026-07-02), whereas the bore circle accepts "C2C".
     check(
         "top cap centre concentric with arbor bore",
         adapter.add_sketch_constraint(
@@ -364,16 +336,10 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "strap", expected, 0.005 * expected)
 
 
-    # Blind cam-pin seat (PR8): O4 along X into the -X edge at (y -PIN_DROP,
-    # z mid), PIN_SEAT deep from the flat flank face at x -R_END. The sketch
-    # sits ON that face, so the cut's depth dimension anchors on the entry
-    # edge a drawing section shows. Its sketch axes are mapped, never assumed
-    # (_open_flank_sketch), and the centre offsets are UNSIGNED distances from
-    # the projected origin, so their drives stay positive whichever way the
-    # face sketch is oriented. Two assertions keep a mislocated circle LOUD:
-    # the removed volume vs analytic (the strap is x-symmetric BEFORE this cut,
-    # so a volumetric pass alone cannot tell the -x seat from its +x mirror)
-    # and the centre-of-mass x sign (material removed at -x pushes the COM to +x).
+    # Blind cam-pin seat (PR8): Ø4 into the -X flank face at (y = -PIN_DROP,
+    # z = THICKNESS/2) to depth PIN_SEAT. Sketch sits on the face so the depth
+    # anchors on the entry edge; both removed volume and +X COM shift are
+    # verified because the strap is x-symmetric before this cut.
     v_bore = _pin_bore_removed()
     res = adapter.get_mass_properties()
     vol_before = res.data.volume
@@ -404,8 +370,7 @@ def build(adapter) -> dict[str, str]:
         "pin seat",
         dims=seat,
         names=names,
-        # PinSeatCy is an UNSIGNED distance; PinDrop is signed (negative = the
-        # seat above the pivot), so drive the magnitude.
+        # PinSeatCy is unsigned; PinDrop is negative (above pivot), so drive abs().
         drives=drives,
     )
     ensure_fully_defined(adapter, "pin seat sketch")
@@ -441,15 +406,9 @@ def build(adapter) -> dict[str, str]:
     expected -= v_bore
     volume_check(adapter, "strap with pin seat", expected, 0.005 * expected)
 
-    # Option E-a set-pin cross hole (dt_vn_pinion_strap_pin_spec): along X through
-    # the pivot-bore axis, centred on the thickness.  Sketched on the Right
-    # Plane (normal X; sketch u = -z) like the MHA-DT-17 pin hole: the centre's
-    # zero height drops out of define_circle as an on-axis relation (the hole
-    # is ON the bore axis), so only its through-thickness station and diameter
-    # are dimensions.  Cut mid-plane well past both edges.  The mirror station
-    # (z -4.5) lies outside the bar, so a wrong side cuts nothing; the removed
-    # volume is gated against the analytic two-wall integral at 5% of the
-    # hole (a whole-part tolerance would pass a missing cut).
+    # Option E-a set-pin cross hole (dt_vn_pinion_strap_pin_spec) along X
+    # through the pivot-bore axis at mid-thickness, sketched on Right (u = -z)
+    # and cut mid-plane. Gated at 5% of the hole's two-wall analytic volume.
     v_cross = _cross_hole_removed()
     res = adapter.get_mass_properties()
     vol_before = res.data.volume
@@ -487,9 +446,8 @@ def build(adapter) -> dict[str, str]:
     )
     expected -= v_cross
 
-    # Named bore axes for the assembly: the pivot bore (Axis1) rides the torque
-    # shaft, the arbor bore (Axis2) journals the pinion. The p2 swing group keys
-    # off these (concentric to the shaft + lock the pinion in -- build_drive_train).
+    # Named bore axes for drive-train mates: pivot bore (Axis1) on the torque
+    # shaft, arbor bore (Axis2) journaling the pinion.
     pivot_axis = name_bore_axis(
         adapter, "Right Plane", 0.0, "Top Plane", 0.0, "pivot bore"
     )
@@ -512,15 +470,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven strap (equations neutral)", expected, 0.005 * expected
     )
 
-    # Manufacturing drawing support: mark exactly the print's dimensions (the
-    # drawing recipe imports the marked set and must find every one of these),
-    # author their decimal places ON THE MODEL, and stamp the make-critical
-    # title-block properties.  Only the follower seat and the cross hole
-    # carry a band; the two bores print the reamer's and the drill's size
-    # bare (fit audit F16 and question 12: no band on a reamed or drilled
-    # hole); every other feature is governed by its decimal places against
-    # the title block's general grades.  The bands are millimetres; UNIT
-    # prints them.
+    # Explicit bands (mm, printed in inches via UNIT): follower seat and cross
+    # hole only; pivot/arbor bores print reamer/drill size bare (fit audit F16
+    # and question 12). Remaining features use title-block decimal grades.
     set_dimension_bilateral_tolerance(
         adapter,
         "PinSeatProfile",
@@ -538,8 +490,7 @@ def build(adapter) -> dict[str, str]:
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    # Decimal places are the tolerance statement, so the part authors them and
-    # the drawing only reads them back (drawing-simplicity-policy.md `How the repository implements the guidelines`).
+    # Part owns decimal places (drawing-simplicity-policy.md).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
 

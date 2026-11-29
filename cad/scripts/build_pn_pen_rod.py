@@ -8,12 +8,12 @@ internal root carries a modelled tool radius, banded as a single MAX limit,
 and the pivot a .010-deep relief groove under the v-block's set screw
 (``pn_pen_rod_groove_spec``, #2439).
 
-Frame (``pn_pen_rod_spec`` docstring; the assembly places the part by it):
-origin on the rod axis at the SHOULDER. The square runs +Y from the shoulder to
-the top face and is centred on the Y axis in both X and Z (Front-plane sketch,
-mid-plane extrusion); the pivot runs -Y from the shoulder (Top-plane circle,
-reversed boss). Top Plane is the shoulder face; Front and Right Planes contain
-the rod axis; ``Axis1`` (the part's only reference axis) is the rod axis.
+Frame (``pn_pen_rod_spec`` docstring; assembly placement contract): origin on
+the rod axis at the shoulder. Square runs +Y from the shoulder to top face,
+centred on Y in X and Z (Front-plane sketch, mid-plane extrusion); pivot runs
+-Y from the shoulder (Top-plane circle, reversed boss). Top Plane is the
+shoulder face; Front and Right Planes contain the rod axis; ``Axis1`` (the
+part's only reference axis) is the rod axis.
 
 Run (SolidWorks already open)::
 
@@ -247,9 +247,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units (an unsuffixed 112 = 112 in, blowing the part up 25.4x).
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     set_global(adapter, "RodSection", f"{ROD_SECTION}mm")
     set_global(adapter, "SquareLength", f"{SQUARE_LENGTH}mm")
     set_global(adapter, "PivotDia", f"{PIVOT_DIA}mm")
@@ -261,12 +260,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # 1. Square: Front-plane outline x -S/2..S/2, y 0..SQUARE_LENGTH (shoulder
-    #    to top face; not origin-centred in Y, so keep the rectilinear chain).
-    #    Emission order: the kept per-segment distance dims (one horizontal
-    #    width, one vertical length; the closing horizontal/vertical are
-    #    redundant), THEN the anchor dims at the bottom-left corner (-S/2, 0):
-    #    only X is non-zero, so one anchor dim.
+    # 1. Square: Front-plane outline x -S/2..S/2, y 0..SQUARE_LENGTH (rectilinear
+    #    chain emits width, length, then the single non-zero X anchor at (-S/2, 0)).
     section = SketchDims()
     check("create_sketch section", adapter.create_sketch("Front"))
     section_rect = [
@@ -289,8 +284,7 @@ def build(adapter) -> dict[str, str]:
     check("exit_sketch section", adapter.exit_sketch())
     name_last_feature(adapter, "RodProfile")
     drive_jobs += section.apply(adapter, "RodProfile")
-    # Mid-plane: Depth is the TOTAL depth, S/2 each side of the Front Plane, so
-    # the square is centred on the rod axis in Z as well as X.
+    # Mid-plane extrusion: total depth ROD_SECTION (S/2 each side of Front Plane).
     check(
         "extrude rod",
         adapter.create_extrusion(
@@ -303,9 +297,8 @@ def build(adapter) -> dict[str, str]:
     v_square = ROD_SECTION * ROD_SECTION * SQUARE_LENGTH
     volume = volume_check(adapter, "rod square", v_square, 0.005 * v_square)
 
-    # 2. Pivot: Top-plane circle on the axis, boss extruded REVERSED (-Y) from
-    #    the shoulder. A Top-plane boss runs +Y by default (into the square);
-    #    reverse_direction=True drops it below, as fr_top_frame's HubBoss.
+    # 2. Pivot: Top-plane circle on the axis, boss extruded reversed (-Y) below
+    #    the shoulder (default Top-plane boss runs +Y into the square).
     pivot = SketchDims()
     check("create_sketch pivot", adapter.create_sketch("Top"))
     define_circle(

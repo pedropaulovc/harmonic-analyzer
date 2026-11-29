@@ -1,26 +1,19 @@
 r"""Reproduction script: pen hanger (book ch. 24, pp. 60-63; engineerguy 4/4
 9:15-10:34).
 
-The black tapered strap bolted to the wheel support bar that guides the pen
-rod: a 1/8 flat strap tapering .63 -> .48 wide, lying on the bar's front
-face and running 6.38 down from the bar top to above the platen, with two
-open U guide plates of the same bar bonded across its front face, both slots
-cut after bonding.  Each plate's
-slot opens forward (-Z), so the square pen rod hangs on its wire inside both
-slots and lifts straight out of them; the slot sides are the rod's only
-lateral guide, and the slot's two milled bottom corners carry a radius.  The
-lower plate is flush with the strap's bottom end.  A #8 close-clearance
-hole near the strap top passes the hanger screw coming through the bar FROM
-BEHIND (the magnifying wheel's rim passes in front of the strap, so no
-front-side head fits) into a hex nut and jam nut on the strap front.
+Black tapered strap bolted to the wheel support bar to guide the pen rod:
+1/8 in flat strap tapering .63 -> .48 in wide along the bar front face,
+running 6.38 in down from the bar top, with two bonded U guide plates whose
+slots open forward (-Z) for the square pen rod. The lower plate sits flush
+with the strap bottom. A #8 close-clearance hole near the strap top takes the
+hanger screw entering from behind the bar (the wheel rim passes in front of
+the strap) into a hex nut and jam nut on the strap front.
 
-Layout: origin at the strap's top-right BACK corner -- on the bar's front
-face, level with the bar top, on the rod line's x (machine ``HANGER_POS``;
-all of the geometry lives in ``pn_pen_hanger_spec``).  The part is authored
-MACHINE-handed and placed IDENTITY, so local axes are machine axes: the strap
-occupies y -162.052..0, z -3.175..0 (mm), its top edge leaning toward machine
-east (-x); the rod axis is local (0, ., ROD_AXIS_Z).
-Dimensions: cad/DIMENSIONS.md ch. 24.
+Layout: origin at the strap's top-right back corner on the bar front face,
+level with the bar top, at the rod line's x (machine ``HANGER_POS``; geometry
+in ``pn_pen_hanger_spec``). Authored machine-handed and placed IDENTITY:
+strap spans y -162.052..0, z -3.175..0 (mm); rod axis is local (0, ., ROD_AXIS_Z).
+Dimensions: ``cad/DIMENSIONS.md`` ch. 24.
 
 Run (SolidWorks already open)::
 
@@ -207,10 +200,10 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing: this is an INCH
-    # document and the equation manager reads BARE numbers in document units.
-    # The strap-edge and screw-hole knobs hold SIGNED local coordinates; the dims
-    # they drive are UNSIGNED distances, so the drives negate them positive.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in
+    # inches. Strap-edge and screw-hole globals are signed local coords; their
+    # drives negate them for unsigned sketch distances.
     set_global(adapter, "StrapTopLeftX", f"{STRAP_TOP_X[0]}mm")
     set_global(adapter, "StrapBotHalf", f"{STRAP_BOT_X[1]}mm")
     set_global(adapter, "StrapRise", f"{STRAP_RISE}mm")
@@ -277,14 +270,10 @@ def build(adapter) -> dict[str, str]:
             adapter, f"{prefix.lower()} guide plate", vol + v_plate, 0.01 * v_plate
         )
 
-    # 2b. The slot's milled bottom corners (drawing-guidelines.md rule 16),
-    # each adding the square R x R less its quarter disc back to the plate.
-    # The vertical corner edges run through each plate's thickness at the slot
-    # bottom.  The printed 2X radius belongs to "UpperSlotCorner", a fillet on
-    # the upper plate's -x corner ALONE: an imported fillet dimension attaches
-    # to its feature's first edge (build_pd_guide_lock), and section A-A cuts
-    # the upper plate and carries the radius off that corner.  The other three
-    # corners are one unprinted fillet driven by the same SlotCornerR.
+    # 2b. Milled slot bottom corners (drawing-guidelines.md rule 16).
+    # "UpperSlotCorner" fillets the upper plate's -x corner alone so section
+    # A-A attaches the imported 2X radius there (build_pd_guide_lock); the
+    # other three corners share one unprinted fillet driven by SlotCornerR.
     lower_mid = GUIDE_PLATE_YS[0] + GUIDE_PLATE_T / 2.0
     upper_mid = GUIDE_PLATE_YS[1] + GUIDE_PLATE_T / 2.0
     half_slot = SLOT_WIDTH / 2.0
@@ -354,10 +343,8 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "driven pen hanger (equations neutral)", vol, 1.0)
 
     apply_material(adapter, MATERIAL)
-    # ch21 p.52 (img03) / ch30 plates: the hanger is BLACK-oxide steel, but
-    # PANEL_BLACK shaded its 1:1 iso solid black with the black edges lost
-    # (r12 review, rule 8).  BAR_STEEL, the darkest named tone light enough
-    # for black edges to read.
+    # ch21 p.52 (img03) / ch30 plates: black-oxide steel. PANEL_BLACK hid the
+    # black edges on the 1:1 iso (r12 review, rule 8); BAR_STEEL stays readable.
     apply_color(adapter, BAR_STEEL)
     report_mass_properties(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)

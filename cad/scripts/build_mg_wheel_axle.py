@@ -8,20 +8,17 @@ magnifying wheel runs on the shank; the front end is a #4-40 thread for the
 nut and locknut, with a thread relief at the step, finished with a domed tip.
 ``mg_wheel_group`` sizes the lengths against the whole stack.
 
-Layout: pin axis local +Y, origin on the bar's FRONT face (the assembly's
-d = 0); back end y = BACK_Y (-9), shank to STEP_Y (the step station), relief to
-STEP_Y + RELIEF_WIDTH, thread to THREAD_END_Y, dome to TIP_Y. The assembly
-mates Axis1 and the Front Plane.
+Layout: pin axis local +Y, origin on the bar's front face (assembly d = 0);
+back end y = BACK_Y (-9), shank to STEP_Y, relief to STEP_Y + RELIEF_WIDTH,
+thread to THREAD_END_Y, dome to TIP_Y. Assembly mates Axis1 and Front Plane.
 
-Built as ONE Front-plane revolve (PinProfile -> Pin) plus the relief's two
-root rounds (ReliefRoots): every printed diameter and length is a named
-dimension, the shank from the back end and the thread from the gauged step,
-so the drawing inserts them as model items
-(mg_wheel_axle_spec.DRAWING_DIMENSIONS). The relief's width is a LIMIT pair
-and its root radius a single MAX limit, and every callout the sheet
-prints is authored here on its source dimension (mg_wheel_axle_callouts; the
-drawing only reads them back, #1942).
-The #4-40 end carries a cosmetic thread so the pictorial matches the callout.
+Built as one Front-plane revolve (``PinProfile`` -> ``Pin``) plus the relief's
+two root rounds (``ReliefRoots``). Every printed diameter and length is a named
+dimension (shank from back end, thread from gauged step) inserted as model
+items (``mg_wheel_axle_spec.DRAWING_DIMENSIONS``). Relief width is a LIMIT pair
+and root radius a single MAX limit; all callouts are authored on their source
+dimensions (``mg_wheel_axle_callouts``, #1942). The #4-40 end carries a
+cosmetic thread.
 
 Run (SolidWorks already open)::
 
@@ -206,10 +203,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). The mm suffix is load-bearing -- this
-    # is an INCH document and the equation manager reads BARE numbers in
-    # document units. Each profile dim below is driven from these via the
-    # deferred drive batch.
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     for name, value in (
         ("PinDia", PIN_DIA),
         ("ShankLength", SHANK_LEN),
@@ -340,10 +335,9 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Pin")
     pin_volume = volume_check(adapter, "pin", V_PROFILE, PIN_VOLUME_TOL)
 
-    # The relief's two internal corners (drawing-guidelines.md rule 16), ONE fillet over both
-    # circular edges, each picked on the floor's radius at its corner: the
-    # step's FIRST (the drawing's inserted radius lands on the first pick's
-    # edge), then the thread flank's.
+    # Relief internal corners (drawing-guidelines.md rule 16): one fillet over
+    # both circular edges, step edge first so the drawing's imported radius
+    # attaches there.
     check(
         "fillet relief roots",
         adapter.add_fillet(

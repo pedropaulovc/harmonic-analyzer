@@ -1,25 +1,22 @@
 r"""Reproduction script: fulcrum-shaft end keeper (book ch. 17 p. 40; 2 used).
 
-The black bracket at each end of the top-lever fulcrum shaft (ch. 17 p. 40
-bottom-left closeup and p. 2 img08; ch. 30 top view corners + eight-views
-p008): a stubby straight L. The upright round-topped lug sits against the
-outermost lever hub and carries the plain Ø6.35 fulcrum shaft in an F-drilled
-bore, the shaft's domed end proud of its outer face; a #1-72 cup-point set
-screw (MHA-CH-VN-55) in the crown tap bears on the shaft's flat and fixes it.
-The short straight foot points OUTBOARD, stepped down to .227 (#3744 Panel F)
-so one slotted #2-56 fillister frame-side screw (MHA-CH-VN-52) seats on the
-open step with its head flush at .310; the foot-to-lug inside corner is
-filleted at R.02 MAX (``CornerFillet``) so the screw head clears the root.
+Black L-bracket at each end of the top-lever fulcrum shaft (ch. 17 p. 40
+bottom-left closeup, p. 2 img08, ch. 30 top view corners, eight-views p008).
+The round-topped lug sits against the outermost lever hub and carries the plain
+Ø6.35 fulcrum shaft in an F-drilled bore, with the shaft's domed end proud of
+the outer face. A #1-72 cup-point set screw (MHA-CH-VN-55) in the crown tap
+bears on the shaft flat to lock it. The foot extends outboard and steps down to
+.227 (#3744 Panel F) so a slotted #2-56 fillister frame-side screw
+(MHA-CH-VN-52) sits flush at .310; the inside corner is filleted at R.02 MAX
+(``CornerFillet``) for head clearance.
 
-Layout (part frame): +X along the shaft, OUTBOARD (away from the lever
-bank; the lug mid-plane / set-screw axis is x = 0); +Y up from the seat
-(y = 0 lands on the rail top face, machine 1036.2); +Z across the 14 width.
-The lug spans x -4..+4 from the seat up; the foot runs outboard from the
-lug's outer face to x = +12.5, and the whole underside x -4..+12.5 is the
-flat seat.
+Layout (part frame): +X outboard along the shaft (lug mid-plane and set-screw
+axis at x = 0), +Y up from the flat seat (y = 0 lands on rail top, machine
+1036.2), +Z across the 14 width. The lug spans x = -4..+4; the foot runs
+outboard to x = +12.5, sharing the underside seat across x = -4..+12.5.
 
-One part serves both ends: the assembly places the +Z (rear) end keeper
-part-X -> machine +Z and the front keeper flipped Ry180.
+One part serves both ends: the assembly places the +Z (rear) keeper with part
++X along machine +Z and flips the front keeper Ry180.
 
 Run (SolidWorks already open)::
 
@@ -137,22 +134,13 @@ if blind_cut_dia_mm(SET_SCREW_HOLE_SPEC) >= LUG_T:
 # along the keeper's width.
 V_CORNER = (1.0 - math.pi / 4.0) * CORNER_R_MAX**2 * KEEPER_WIDTH
 
-# The drawing-reference lines (ch_fulcrum_keeper_spec.REFERENCE_SKETCHES):
-# (sketch, plane, dimension, start, end, orientation, value, drives), the
-# dt_arbor_pedestal pattern. Each line starts on the feature it is measured
-# from (drawing-guidelines.md rule 10 (dimension from a real feature)): the
-# set-screw tap's runs on the seat (Top plane: sketch u = model X, v = -model
-# Z) along the lug mid-width from the inner lug face -- the face the fit-up
-# sets -- to the tap axis, so the plan dimensions it from the inner face's
-# edge; the foot screw's two run on the seat from the foot-tip/-Z
-# side corner along the side face to the screw station and down the tip
-# face to the screw axis, so their extension lines leave the plan's outline
-# without crossing; the bore's runs on the Right plane
-# (the end view's frame) from a side face to the bore axis; the finished
-# height's runs up the lug's inner face from the seat to the crown top; the
-# overall length's along the seat from the inner lug face to the foot tip.
-# ``drives`` binds the value dimension, then the start point's origin
-# anchors, to the part's globals.
+# Drawing-reference lines (ch_fulcrum_keeper_spec.REFERENCE_SKETCHES;
+# dt_arbor_pedestal pattern): (sketch, plane, dimension, start, end,
+# orientation, value, drives). Each starts on a real feature
+# (drawing-guidelines.md rule 10): Top plane (u = X, v = -Z) for the set-screw
+# tap off the inner lug face and foot screw off the foot-tip/-Z corner; Right
+# plane for bore-from-side; Front plane for overall height and length. ``drives``
+# binds the value dimension and start-point origin anchors to part globals.
 REFERENCE_LINES = (
     (
         "SetScrewReference",
@@ -231,8 +219,8 @@ def _as_construction(adapter, entity_id: str) -> None:
 def _reference_line(
     adapter, sketch, plane, dimension, start, end, orientation, value, drives
 ) -> list[tuple[str, str]]:
-    """One hidden-reference sketch: a construction line whose driving
-    dimension IS ``value``; returns its deferred drive jobs."""
+    """Create a hidden reference sketch with a construction line of length
+    ``value`` and return its deferred drive jobs."""
     check(f"create_sketch {sketch}", adapter.create_sketch(plane))
     # Direct-to-DB: the line lies on an outline station along a sketch axis
     # direction, so creation-time inference would over-define the sketch.
@@ -294,8 +282,8 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations). mm suffix load-bearing (INCH
-    # document; the equation manager reads bare numbers in document units).
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches.
     set_global(adapter, "FootL", f"{FOOT_L}mm")
     set_global(adapter, "FootH", f"{FOOT_H}mm")
     set_global(adapter, "KeeperWidth", f"{KEEPER_WIDTH}mm")
@@ -426,9 +414,8 @@ def build(adapter) -> dict[str, str]:
     crown_depth = name_dimensions(adapter, "LugCrown", ["Depth"])
     drive_jobs += [(crown_depth[0], '"LugT"')]
     r_c = CROWN_R
-    # The crown circle's lower half merges into the lug rectangle (its centre
-    # sits ON the lug top edge and its bottom, y 18.2, is inside the lug), so
-    # only the upper half adds metal.
+    # Only the upper half of the crown adds volume; its lower half merges into
+    # the lug (centre sits on the lug top edge, bottom at y = 18.2).
     v_crown = 0.5 * math.pi * r_c * r_c * LUG_T
     volume = volume_check(adapter, "lug crown", volume + v_crown, 0.01 * v_crown)
 
@@ -477,11 +464,9 @@ def build(adapter) -> dict[str, str]:
     )
 
     # --- Crown set-screw tap: #1-72 down through the crown top ------------
-    # ONE native tapped hole drilled radially into the crown cylinder at its
-    # apex on the lug mid-plane and stopped at the next surface -- the shaft
-    # bore -- so it never runs on through the lug (the dt_arbor_pedestal
-    # apex-tap idiom). Right Plane (x = 0) and Front Plane (z = 0) pin the
-    # 3D placement point onto the apex.
+    # Native tapped hole drilled radially into the crown apex on the lug
+    # mid-plane, stopped at the shaft bore (dt_arbor_pedestal apex-tap idiom).
+    # Right Plane (x = 0) and Front Plane (z = 0) pin the 3D placement point.
     wizard_hole_on_cylinder(
         adapter,
         SET_SCREW_HOLE_SPEC,
@@ -517,9 +502,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven keeper (equations neutral)", volume, 0.005 * volume
     )
     _hide_reference_sketches(adapter)
-    # Decimal places are the tolerance statement, so the PART carries them;
-    # the F-drilled bore takes the DRILLED HOLES row (owner ruling
-    # 2026-11-24, fit audit question 1): no native band.
+    # Decimal places carry the tolerance statement on the part; the F-drilled
+    # bore uses the DRILLED HOLES row (owner ruling 2026-11-24, fit audit
+    # question 1) with no native band.
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     set_single_limit(
         adapter,

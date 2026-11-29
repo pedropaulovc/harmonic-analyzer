@@ -1,46 +1,33 @@
-r"""Kinematic probe: prove the crank drives the paper feed (codex #189 kinematic test).
+r"""Kinematic probe: verify the crank drives the paper feed (codex #189).
 
-Turning the selected crank sprocket must propagate through the WHOLE feed
-train (paper-drive rework E8 -- every stage a real mate):
+Turning the crank sprocket must propagate through every mated stage of the feed
+train (paper-drive rework E8):
 
-    selected crank wheel --Belt/Chain tooth ratio--> selected knob wheel
-      --mated--> drive collar --Lock--> knob shaft (its integral 15T gear)
-      --GEAR 15:150--> 150T reducer disc --Lock--> 12T feed pinion
-      --rack-pinion (pi * 10.16 / rev)--> platen (the paper feed)
+    selected crank wheel -> (Belt/Chain tooth ratio) -> selected knob wheel
+      -> (mated) -> drive collar -> (Lock) -> knob shaft (integral 15T gear)
+      -> (GEAR 15:150) -> 150T reducer disc -> (Lock) -> 12T feed pinion
+      -> (rack-pinion, pi * 10.16 / rev) -> platen
 
-and the roller chain rides both sprockets. This probe opens the saved default-`free`
-paper-drive model, DRIVES the crank by a known angle (authors a temporary angle mate
-on the crank wheel's Right-plane dihedral, then ForceRebuild3), and asserts each downstream
-component moved by the coupled amount. Every rotating part of the train -- both
-sprockets, the drive collar, the knob shaft, the disc and the feed pinion -- spins
-about the global Z axis, so their SIGNED Z rotations are compared -- ratio AND sense:
+Opens the saved default-`free` paper-drive assembly, adds a temporary angle mate
+on the crank wheel's Right-plane dihedral, rebuilds, and checks each downstream
+stage. All rotating parts spin about global Z, so every check compares signed Z
+rotations (ratio and direction):
 
-  * the Belt/Chain feature (EngageBelt, PulleyDiameters forced to the per-tooth
-    values N * pitch / pi, not the picked tip faces' outside diameters) drives
-    the knob wheel at the exact selected tooth ratio, asserted tightly,
-  * the knob wheel turns the SAME direction as the crank (signed Z angles) --
-    a chain couples both
-    sprockets the same way; an external gear mate would REVERSE,
-  * the drive collar and the knob shaft (with its integral 15T) turn by the SAME
-    signed Z angle as the knob wheel (collar mated to wheel, shaft Lock-mated to
-    collar -- the whole feed train follows; codex #189 :592),
-  * the GEAR mate turns the disc at 15:150 of the knob shaft spin, reversed (external
-    mesh; ``GEAR_SENSE`` pins the authored alignment),
-  * the feed pinion turns WITH the disc (Lock, same axis -- signed compare),
-  * the platen translates by ``pi * FEED_PD * (dTheta_feed / 360)``, checked
-    SIGNED against the MEASURED feed-pinion rotation (``FEED_SIGN`` states the
-    physical tooth-contact sense -- flip the MATE, not the constant), and
-    end-to-end the feed must equal ``NET_RACK_TRAVEL_PER_CRANK_REV`` per crank
-    revolution, SIGNED through the whole train.
+  * Belt/Chain (`EngageBelt`, `PulleyDiameters` set to `N * pitch / pi` rather
+    than tip-face ODs) turns the knob wheel at the exact tooth ratio in the
+    same direction as the crank (an external gear mate would reverse).
+  * Drive collar and knob shaft (integral 15T) match the knob wheel's signed Z
+    angle (codex #189 :592).
+  * GEAR mate turns the 150T disc at 15:150 reversed (`GEAR_SENSE`).
+  * Feed pinion turns with the disc (Lock mate, same axis).
+  * Platen translates by ``pi * FEED_PD * (dTheta_feed / 360)``, checked signed
+    against the measured pinion angle (`FEED_SIGN` encodes physical tooth
+    contact; flip the mate, not the constant) and end-to-end against
+    ``NET_RACK_TRAVEL_PER_CRANK_REV``.
 
-The roller-chain COMPONENT PATTERN has NO native coupling to sprocket rotation --
-SolidWorks chain-pattern instances cannot be mated to other components. So link
-travel is not automatic; the probe ATTEMPTS it by advancing the Dynamic pattern's
-seed link along the loop by the matching arc and reports whether the links moved --
-a best-effort demonstration, not a hard gate.
-
-The doc is NEVER saved (this probe only drives + reads), so the on-disk free model is
-untouched.
+SolidWorks chain-pattern instances cannot be mated to sprockets, so link travel
+is best-effort: the probe drags the Dynamic pattern's seed link along the loop
+and logs whether a downstream link moved. The document is discarded unsaved.
 
 Run (SolidWorks already open)::
 
@@ -83,40 +70,27 @@ from build_pd_paper_drive_assembly import (
 from paper_drive_geom import NET_RACK_TRAVEL_PER_CRANK_REV
 
 DRIVE_DEG = 30.0    # crank test rotation
-CRANK_TOL = 2.0     # deg: the temporary driver must hit DRIVE_DEG on BOTH sides
-# The crank -> knob Belt/Chain tie uses per-tooth values N * pitch / pi,
-# not the picked tooth-tip faces' outside diameters. Assert the selected tooth
-# ratio tightly and the same-sense rotation a chain enforces.
+CRANK_TOL = 2.0     # deg: two-sided bound on the temporary driver
+# Belt/Chain uses N * pitch / pi (not tip-face ODs); assert exact tooth ratio
+# and same-sense rotation.
 from paper_drive_geom import CHAIN_RATIO  # noqa: E402
 
-GEAR_RATIO = THIRD_TEETH / DISC_TEETH  # 15:150 = 0.1 (the reduction gear mate)
-# Chain-stage ratio tolerance, derived from what the probe measures. The ratio
-# is d_knob / d_crank, two axis-angle magnitudes from Transform2 after ONE solve
-# of a LINEAR belt coupling. Live T12/T24 read +30.00 -> +15.00 deg
-# (memory/belt-chain-feature-com-binding.md), each within +/-0.005 deg.
-# Budget 4x that per reading, READ_SLACK_DEG; at the smallest admitted crank
-# the ratio error is bounded by READ_SLACK_DEG * (1 + CHAIN_RATIO) /
-# (DRIVE_DEG - CRANK_TOL). Diameter-coupling separation follows the selected
-# counts; the offline contracts compare this band to the mounted wrong ratios.
-READ_SLACK_DEG = 0.02  # deg per sprocket angle reading (4x the live 2-dp bound)
+GEAR_RATIO = THIRD_TEETH / DISC_TEETH  # 15:150 = 0.1 reduction gear mate
+# Ratio error bound for d_knob / d_crank from one solve of the linear belt
+# coupling. Live T12/T24 read +30.00 -> +15.00 deg within +/-0.005 deg
+# (memory/belt-chain-feature-com-binding.md); budget 4x that per reading
+# (READ_SLACK_DEG). Offline contracts check this band separates wrong ratios.
+READ_SLACK_DEG = 0.02  # deg per sprocket angle reading (4x live 2-dp bound)
 CHAIN_RATIO_TOL = READ_SLACK_DEG * (1.0 + CHAIN_RATIO) / (DRIVE_DEG - CRANK_TOL)
-ANG_TOL = 1.2  # deg: the collar and knob shaft turn with the knob wheel
-LIN_TOL = 0.05      # mm: the 30-deg drive feeds only ~0.133 mm through the 1:20
-# net reduction, so the linear tolerance is tight enough that a dropped rack
-# mate (0 feed) or a wrong-stage ratio cannot hide inside it
-# SIGNED senses (codex #189: magnitude-only checks would pass a mate that
-# solved to the reversed alignment and fed the paper BACKWARD). The gear and
-# rack-pinion mates store their alignment in the authored model, so the sense
-# is deterministic per build script; these constants pin it (precedent:
-# 29f1282). They live HERE (not in the build script) so a calibration flip
-# re-runs only verify:kinematics, not the assembly build.
+ANG_TOL = 1.2  # deg: collar and knob shaft tracking knob wheel
+LIN_TOL = 0.05      # mm: 30-deg crank feeds ~0.133 mm (1:20 net); catches dropped or mis-ratioed rack mate
+# Signed rotation senses (codex #189: magnitude-only checks miss reversed mates
+# that feed backward). Kept here rather than in the build script (precedent:
+# 29f1282) so flipping a calibration only reruns verify:kinematics.
 GEAR_SENSE = -1.0  # sign of (disc Z) / (knob shaft Z): external 15:150 mesh
-# FEED_SIGN is PINNED by the physical tooth contact observed in live SW
-# (2026-07-07 drag test: the original platen-axis-referenced mate fed the
-# paper BACKWARD at this constant's old -1 value, every magnitude passing).
-# Do NOT re-calibrate this constant to whatever the model does -- it states
-# the physics; flip the MATE (build_pd_paper_drive_assembly, rack_pinion_mate
-# flip=) until this assert holds.
+# Physical tooth-contact sense from live SW drag test (2026-07-07: old -1 value
+# masked a backward-feeding platen-axis mate). Do not edit this constant to
+# match a broken model; flip rack_pinion_mate(flip=...) in build_pd_paper_drive_assembly.
 FEED_SIGN = +1.0    # sign of (platen dX) / (feed-pinion signed-Z deg)
 
 
@@ -126,12 +100,10 @@ def measured_chain_ratio(d_knob: float, d_crank: float) -> float:
 
 
 def check_chain_ratio(d_knob: float, d_crank: float) -> None:
-    """Raise unless ``d_knob / d_crank`` is the selected tooth ratio within
-    ``CHAIN_RATIO_TOL``.
+    """Raise unless ``d_knob / d_crank`` matches ``CHAIN_RATIO`` within ``CHAIN_RATIO_TOL``.
 
-    A roller chain enforces one link per tooth, so any other ratio -- the OD/tip
-    coupling a face-member belt bakes in, the #25 pitch-circle ratio, or a
-    dropped mate (knob wheel still) -- is a broken coupling (codex #189 round-5).
+    Catches tip/OD coupling, #25 pitch-circle coupling, or a dropped belt mate
+    (codex #189 round-5).
     """
     chain_ratio = measured_chain_ratio(d_knob, d_crank)
     if abs(chain_ratio - CHAIN_RATIO) > CHAIN_RATIO_TOL:
@@ -151,12 +123,10 @@ def _rot(adapter: Any, name: str) -> list[float]:
 
 
 def _rot_angle_deg(after: list[float], before: list[float]) -> float:
-    """Magnitude (deg) of the relative rotation ``after @ before^T`` -- the angle of
-    its axis-angle form, via ``acos((trace - 1) / 2)`` (valid 0..180 deg).
+    """Magnitude (deg) of relative rotation ``after @ before^T`` via ``acos((trace - 1) / 2)`` (0..180 deg).
 
-    Axis-AGNOSTIC on purpose: it reads the crank's driven spin without assuming
-    which axis the temporary driver turned it about, so an off-axis or runaway
-    solve still reads its true magnitude against DRIVE_DEG and the chain ratio."""
+    Axis-agnostic so an off-axis or runaway solve still reports its full angle
+    against DRIVE_DEG and the chain ratio."""
     bt = [before[0], before[3], before[6],
           before[1], before[4], before[7],
           before[2], before[5], before[8]]          # before^T
@@ -167,23 +137,16 @@ def _rot_angle_deg(after: list[float], before: list[float]) -> float:
 
 
 def _rel_z_angle_deg(after: list[float], before: list[float]) -> float:
-    """SIGNED rotation about Z (deg) between two ``Transform2`` rotations.
+    """Signed global-Z rotation (deg) between two ``Transform2`` matrices.
 
-    Every rotating part of the feed train (sprockets, drive collar, knob shaft,
-    disc, feed pinion) spins about global Z, so the sign is meaningful.
-    ``Transform2.ArrayData`` stores the rotation with the part's axes as its
-    ROWS (R = M^T for the column-vector matrix M), so the global spin
-    ``M_after @ M_before^T`` is ``after^T @ before``.  The old
-    ``after @ before^T`` read ``M_after^T @ M_before``, the spin in the
-    part's OWN frame: the global spin's transpose for a part inserted with
-    its Z along +Z, its reverse for one inserted Ry180 -- the Ry180 feed
-    sleeve Lock-mated to the identity disc read +1.50 against the disc's
-    -1.50 (run 20261001T051043622Z).  This returns ``before^T @ after``, the
-    global spin's transpose for EVERY insertion frame, so a part with its Z
-    along +Z reads exactly what it did before (the sign GEAR_SENSE and
-    FEED_SIGN were calibrated against).
+    ``Transform2.ArrayData`` stores part axes as rows (``R = M^T``), so global
+    spin ``M_after @ M_before^T`` equals ``after^T @ before``. Using
+    ``after @ before^T`` gives spin in the part's local frame, flipping sign on
+    Ry180 parts such as the feed sleeve (run 20261001T051043622Z). Returning
+    ``before^T @ after`` gives the global spin's transpose uniformly for every
+    insertion frame, keeping the sign convention GEAR_SENSE and FEED_SIGN use.
 
-    Z-rotation by theta has ``m = [[c,-s,.],[s,c,.],...]``, hence
+    For a Z rotation by theta, ``m = [[c,-s,.],[s,c,.],...]``, so
     ``atan2(m[1][0] - m[0][1], m[0][0] + m[1][1]) = theta``."""
     bt = [before[0], before[3], before[6],
           before[1], before[4], before[7],
@@ -240,7 +203,7 @@ def _drive_and_measure(adapter: Any) -> dict[str, str]:
     knob_shaft = _one(adapter, "pd-transgear-knob-shaft")
     feed_pinion = _one(adapter, "pd-transgear-feed-pinion")
     disc = _one(adapter, "pd-rack-pinion")
-    # The pd-platen BODY exactly (pd-platen-<n>), not a "pd-platen-guide"/"pd-platen-clip" sibling.
+    # Match the platen body (pd-platen-<n>), excluding pd-platen-guide/clip siblings.
     platen = next((n for n in component_names(adapter)
                    if n.rsplit("-", 1)[0] == "pd-platen"), "")
     if not platen:
@@ -257,14 +220,12 @@ def _drive_and_measure(adapter: Any) -> dict[str, str]:
     base_platen_x = component_origin(adapter, platen)[0]
 
     # --- drive the crank ----------------------------------------------------
-    # Author a temporary angle mate on the crank Right-plane at rest + DRIVE_DEG
-    # (the freed crank_spin driver is deferred/absent in the free model, so this is the
-    # sole spin constraint); the gear + rack relations propagate it to the whole train.
+    # Temporary angle mate on crank Right-plane (crank_spin is free in the saved
+    # assembly) propagates through the belt, gear, and rack-pinion mates.
     a = component_transform(adapter, crank_wheel)
     rest_dihedral = math.degrees(math.acos(max(-1.0, min(1.0, a[0]))))
     target = rest_dihedral + DRIVE_DEG
-    # angle_driver returns a mate-result dict (raises on hard failure); do NOT wrap
-    # it in check() -- that expects an AdapterResult with .is_success.
+    # angle_driver returns a dict (raises on failure), not an AdapterResult, so do not wrap in check().
     angle_driver(adapter, named_ref(f"Right Plane@{crank_wheel}", "PLANE"),
                        named_ref("Right Plane", "PLANE"), target,
                        label=f"KINEMATIC drive crank +{DRIVE_DEG:.0f}",
@@ -273,18 +234,12 @@ def _drive_and_measure(adapter: Any) -> dict[str, str]:
     adapter._attempt(lambda: adapter.currentModel.ForceRebuild3(False), default=None)
 
     # --- read the driven state ---------------------------------------------
-    # Rotation MAGNITUDE of the crank and knob wheels (axis-agnostic -- see
-    # _rot_angle_deg) for the driver gate and the chain ratio; the gear mate
-    # reduces into the disc; the platen translates in X.
+    # Axis-agnostic magnitudes for driver gate and chain ratio; signed global-Z
+    # angles for rotation senses across all spinning stages.
     d_crank = _rot_angle_deg(_rot(adapter, crank_wheel), base_R[crank_wheel])
     d_knob = _rot_angle_deg(_rot(adapter, knob_wheel), base_R[knob_wheel])
-    # Signed Z rotations of the two sprockets (both spin about global Z): the
-    # SENSE of the coupling, invisible to the magnitude compares.
     z_crank = _rel_z_angle_deg(_rot(adapter, crank_wheel), base_R[crank_wheel])
     z_knob = _rel_z_angle_deg(_rot(adapter, knob_wheel), base_R[knob_wheel])
-    # The collar, the knob shaft (integral 15T), the disc and the feed pinion
-    # also spin about global Z -> their SIGNED rotations are meaningful (the
-    # senses the collar, gear and rack-pinion mates enforce), like the sprockets'.
     z_collar = _rel_z_angle_deg(_rot(adapter, collar), base_R[collar])
     z_shaft = _rel_z_angle_deg(_rot(adapter, knob_shaft), base_R[knob_shaft])
     z_disc = _rel_z_angle_deg(_rot(adapter, disc), base_R[disc])
@@ -298,38 +253,28 @@ def _drive_and_measure(adapter: Any) -> dict[str, str]:
         f"feed Z {z_feed:+.2f} deg; platen {d_platen:+.3f} mm"
     )
 
-    # --- assert the coupled motion (magnitudes) ----------------------------
-    # (0) The temporary driver must actually hit DRIVE_DEG -- bound it on BOTH
-    # sides, so an OVER-driven crank (a runaway/mis-solved mate) fails too, not
-    # just an under-driven one (codex #189 round-5).
+    # --- assert the coupled motion ------------------------------------------
+    # (0) Two-sided crank bound catches both under- and over-driven solves (codex #189 round-5).
     if abs(d_crank - DRIVE_DEG) > CRANK_TOL:
         raise RuntimeError(
             f"crank moved {d_crank:.2f} deg, expected {DRIVE_DEG:.0f} "
             f"(+/-{CRANK_TOL:.0f}) -- drive did not seat at the target angle")
-    # (1) The Belt/Chain feature couples crank -> knob at the selected exact
-    # tooth ratio (one link per tooth), asserted to CHAIN_RATIO_TOL.
+    # (1) Belt/Chain tooth ratio.
     check_chain_ratio(d_knob, d_crank)
-    # (1b) SENSE: a chain turns both sprockets the SAME direction. An external
-    # gear mate (or a flipped belt side) REVERSES -- the failure mode the
-    # magnitude-only compares cannot see (codex #189 round-5 left it unasserted).
+    # (1b) Same-sense chain coupling (catches external-gear or flipped-belt reversal; codex #189 round-5).
     if z_crank * z_knob <= 0.0:
         raise RuntimeError(
             f"coupling sense REVERSED: crank Z {z_crank:+.2f} deg vs knob Z "
             f"{z_knob:+.2f} deg -- a roller chain turns both sprockets the same "
             "way (gear-mate-style external mesh, or FlipSides on the belt?)")
-    # (2) CORE :592 check -- the drive collar (mated to the knob wheel) and shaft
-    # (Lock-mated to the collar) turn by the SAME signed Z angle as the wheel:
-    # the whole knob stack follows in the same sense.
+    # (2) Drive collar and knob shaft track the knob wheel's signed Z angle (codex #189 :592).
     for nm, zv in (("drive collar", z_collar), ("knob shaft", z_shaft)):
         if abs(zv - z_knob) > ANG_TOL:
             raise RuntimeError(
                 f"{nm} turned Z {zv:+.2f} deg, expected {z_knob:+.2f} (knob wheel) "
                 "-- the knob stack did not follow the feed (codex #189 :592)"
             )
-    # (3) The GEAR mate reduces the cluster spin 15:150 into the disc, SIGNED
-    # (an external mesh reverses; GEAR_SENSE pins the authored alignment). The
-    # expected disc angle is small (1.5 deg for a 30-deg crank), so the
-    # tolerance is proportionally tight -- a dropped/mis-ratioed mate fails.
+    # (3) 15:150 external gear mate into disc (small angle ~1.5 deg for 30-deg crank).
     exp_disc = GEAR_SENSE * GEAR_RATIO * z_shaft
     if abs(z_disc - exp_disc) > 0.25:
         raise RuntimeError(
@@ -337,29 +282,20 @@ def _drive_and_measure(adapter: Any) -> dict[str, str]:
             f"(GEAR_SENSE {GEAR_SENSE:+.0f} x {THIRD_TEETH}:{DISC_TEETH} x knob "
             f"shaft Z {z_shaft:+.2f}) -- gear mate broken, mis-ratioed or flipped"
         )
-    # (4) The feed pinion is Lock-mated coaxially to the disc: identical SIGNED
-    # spin (both on the stud's Z axis).
+    # (4) Feed pinion locked coaxially to disc.
     if abs(z_feed - z_disc) > 0.2:
         raise RuntimeError(
             f"feed pinion turned Z {z_feed:+.2f} deg, disc {z_disc:+.2f} "
             "-- the disc/feed-pinion Lock did not hold")
-    # (5) The rack-pinion mate feeds the platen at the feed pinion's own pitch
-    # circumference, SIGNED against the MEASURED pinion rotation (exact
-    # downstream). A reversed mate alignment feeds the paper BACKWARD at the
-    # right magnitude -- abs() would pass it (codex #189).
+    # (5) Rack-pinion linear travel signed against measured feed-pinion rotation (codex #189).
     exp_platen = FEED_SIGN * math.pi * FEED_PD * z_feed / 360.0
     if abs(d_platen - exp_platen) > LIN_TOL:
         raise RuntimeError(
             f"platen fed {d_platen:+.3f} mm, expected {exp_platen:+.3f} "
             f"(FEED_SIGN {FEED_SIGN:+.0f} x pi*{FEED_PD:.2f} x feed Z "
             f"{z_feed:+.2f}/360) -- rack broken or feed direction REVERSED")
-    # (6) End-to-end cross-check: the whole train must feed at the documented
-    # NET law from the selected mounted train, SIGNED through the
-    # full chain (same-sense chain -> reversing 15:150 mesh -> pinned rack
-    # sense): d_platen = FEED_SIGN * GEAR_SENSE * NET * z_crank / 360. Any
-    # single reversal anywhere in the train flips the sign and fails HERE even
-    # if a pairwise constant above were miscalibrated to match it (2026-07-07
-    # field report: the rack mate fed backward while every magnitude passed).
+    # (6) End-to-end signed cross-check against NET_RACK_TRAVEL_PER_CRANK_REV
+    # (2026-07-07 field report: catches any single sign flip in the train).
     exp_net = (FEED_SIGN * GEAR_SENSE
                * NET_RACK_TRAVEL_PER_CRANK_REV * z_crank / 360.0)
     if abs(d_platen - exp_net) > LIN_TOL:
@@ -398,10 +334,8 @@ def build(adapter: Any) -> dict[str, str]:
           adapter.open_model(str(OUT_SLDASM / "pd-paper-drive.SLDASM")))
     try:
         result = _drive_and_measure(adapter)
-        # Standalone-only (the verify:kinematics gate calls _drive_and_measure
-        # directly): render the DRIVEN pose for a visual proof of the moved
-        # train -- crank +30 deg, everything downstream displaced. The model
-        # still discards unsaved below; only PNGs are written.
+        # Standalone-only (verify:kinematics calls _drive_and_measure directly):
+        # render the driven pose to PNG before discarding the unsaved model.
         from _paths import OUT_PNG
         png_dir = OUT_PNG / "pd-paper-drive"
         png_dir.mkdir(parents=True, exist_ok=True)
@@ -413,23 +347,20 @@ def build(adapter: Any) -> dict[str, str]:
             result[f"driven_{view}"] = str(img)
         return result
     finally:
-        # Discard the driven (dirty) model WITHOUT a save prompt, even if a motion
-        # assertion raised -- a failed probe must not leave pd-paper-drive.SLDASM open,
-        # dirty, or hang the COM session on a save modal (codex #189). Never saves.
+        # Discard without prompting so a failed assertion never leaves the
+        # assembly dirty or hangs COM on a save modal (codex #189).
         _discard_open_documents(adapter)
 
 
 def _attempt_chain_advance(adapter: Any, d_crank_deg: float) -> bool:
-    """Best-effort: advance the Dynamic chain pattern by dragging its seed link one
-    arc-step along the loop (the crank's ``dTheta_rad * CRANK_PITCH_R``) via
-    ``move_component``, ForceRebuild3, and report whether a DIFFERENT link moved (the
-    Dynamic linkage flowing the loop). SolidWorks has no sprocket->chain coupling
-    (researched), so this is a scripted demonstration of the Dynamic pattern's own
-    mobility -- mechanical drive failure is reported, not raised. Missing or
-    incorrect native member references remain hard identity failures."""
+    """Best-effort: drag the Dynamic chain pattern's seed link by ``dTheta_rad * CRANK_PITCH_R``
+    and report whether a downstream link moved.
+
+    SolidWorks has no sprocket-to-chain coupling, so motion errors are logged
+    and return False. Missing or invalid native member references still raise.
+    """
     from solidworks_mcp.adapters.base import MoveComponentParameters
-    # Resolve before the best-effort motion block: bad native identity is not
-    # evidence of SolidWorks' lack of sprocket-to-chain coupling.
+    # Resolve identities before the best-effort motion try block.
     names = bind_component_selectors(
         adapter.currentModel, ("@InnerLink:1", "@InnerLink:18")
     )
@@ -437,8 +368,7 @@ def _attempt_chain_advance(adapter: Any, d_crank_deg: float) -> bool:
     probe = names["@InnerLink:18"]
     try:
         before = component_origin(adapter, probe)
-        # Chain surface travel on the selected crank pitch circle (_chain reads the
-        # #25 pitch radius from pd_transgear_removable_spec).
+        # Chain arc travel on the selected crank pitch circle.
         arc = math.radians(abs(d_crank_deg)) * CRANK_PITCH_R
         # Delta along the loop tangent at the seed's station (0 -> arc).
         x0, y0, _ = loop_point_tangent(0.0, dx=KNOB_SHAFT_XY[0], dy=KNOB_SHAFT_XY[1],
@@ -453,7 +383,7 @@ def _attempt_chain_advance(adapter: Any, d_crank_deg: float) -> bool:
         log(f"chain advance: dragged seed +{arc:.1f} mm arc -> a link {arc:.0f}mm away "
             f"moved {moved:.2f} mm")
         return moved > 0.5
-    except Exception as exc:  # noqa: BLE001 -- best-effort, never fail the probe
+    except Exception as exc:  # noqa: BLE001 (best-effort, never fail the probe)
         log(f"chain advance attempt failed (SW chain-coupling limitation): {exc}")
         return False
 

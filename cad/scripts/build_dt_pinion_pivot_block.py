@@ -1,20 +1,16 @@
-r"""Reproduction script: pinion pivot block (book ch. 25; 2 used).
+r"""Build MHA-DT-18 pinion pivot block (book ch. 25; qty 2).
 
-The black base block that anchors one end of the pinion swing rig
-(p. 68 close-ups): a plain rectangular block screwed to the base,
-cross-bored TWICE for the two parallel Ø6.35 rods -- the strap torque
-shaft (east bore) and the lever lift rod (west bore). The slotted screw
-heads on the plates are simplified away.
+Black-finished rectangular steel base block anchoring one end of the pinion
+swing rig (p. 68), cross-bored for the two parallel Ø6.35 rods: strap torque
+shaft (east bore) and lever lift rod (west bore).
 
-Layout (U28, 2026-09-23): the PIVOT bore is the part origin; the
-lift bore sits LIFT_BORE_SPACING toward local -X and LIFT_BORE_RISE above it;
-the two hold-down holes straddle the pivot bore at +-SCREW_HALF_SPACING -- the
-photographed lift | screw | pivot | screw order.  Both bores run along Z,
-z 0..BLOCK_DEPTH.
+Layout (U28, 2026-09-23): pivot bore at origin; lift bore at
+(-LIFT_BORE_SPACING, +LIFT_BORE_RISE); two hold-down holes straddle the pivot
+bore at +-SCREW_HALF_SPACING (lift | screw | pivot | screw). Both bores run
+along Z, z = 0..BLOCK_DEPTH.
 
-Dimensions: cad/DIMENSIONS.md "Chapter 25". The nominal geometry lives in
-``dt_pinion_pivot_block_spec`` -- the pure-data contract shared with the
-manufacturing drawing (``draw_dt_pinion_pivot_block.py``).
+Dimensions: ``cad/DIMENSIONS.md`` "Chapter 25". Nominal geometry comes from
+``dt_pinion_pivot_block_spec`` (shared with ``draw_dt_pinion_pivot_block.py``).
 
 Run (SolidWorks already open)::
 
@@ -90,10 +86,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the block envelope, the two bores and
-    # their spacing. The mm suffix is load-bearing -- this is an INCH document and
-    # the equation manager reads BARE numbers in document units (an unsuffixed 33
-    # = 33 in).
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches.
     set_global(adapter, "BlockWidth", f"{BLOCK_WIDTH}mm")
     set_global(adapter, "BlockHeight", f"{BLOCK_HEIGHT}mm")
     set_global(adapter, "BlockDepth", f"{BLOCK_DEPTH}mm")
@@ -109,9 +103,8 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Block outline + both bores in ONE sketch -> single extrude. add_line_chain
-    # and define_circle both suppress sketch inference internally (the bores sit
-    # on the sketch x axis, so an auto-relation would mis-snap them).
+    # Block outline and both bores in one sketch for a single extrude;
+    # add_line_chain and define_circle suppress sketch inference internally.
     block = SketchDims()
     check("create_sketch block", adapter.create_sketch("Front"))
     block_rect = [
@@ -121,8 +114,7 @@ def build(adapter) -> dict[str, str]:
         (-BLOCK_WEST, BLOCK_HEIGHT - BORE_UP),
     ]
     entities = add_line_chain(adapter, block_rect)
-    # Pivot bore ON the origin: only its diameter is recorded.  The
-    # lift bore's two unsigned centre dims are its spacing and rise from it.
+    # Pivot bore at origin (diameter only); lift bore carries spacing and rise dims.
     define_circle(
         adapter,
         0.0,
@@ -179,10 +171,9 @@ def build(adapter) -> dict[str, str]:
     expected = area * BLOCK_DEPTH
     volume_check(adapter, "block", expected, 0.005 * expected)
 
-    # Two vertical slotted-screw hold-down holes: ONE native normal-fit #8
-    # clearance feature (2 through-all instances), drilled from the block
-    # bottom while the block is still prismatic. Top-sketch (u,v)->(X,-Z), so
-    # sketch v -BLOCK_DEPTH/2 is model z = +BLOCK_DEPTH/2.
+    # Two vertical hold-down holes: one native #8 normal-clearance Hole Wizard
+    # feature (2 through-all instances) from the flat bottom face. Top sketch
+    # maps (u, v) -> (X, -Z), so v = -BLOCK_DEPTH/2 is model z = +BLOCK_DEPTH/2.
     screw_dia = blind_cut_dia_mm(SCREW_HOLE_SPEC)
     screw_cut = wizard_holes(
         adapter,
@@ -204,8 +195,7 @@ def build(adapter) -> dict[str, str]:
     expected -= v_holes
     volume_check(adapter, "screw holes", expected, 0.02 * v_holes)
 
-    # Named lift-bore axis (Axis1): the lift rod's revolute mates coaxial to
-    # this in the assembly (PR8 -- the rod spins to drive the cams).
+    # Named lift-bore axis (Axis1) for the assembly lift-rod revolute (PR8).
     lift_axis = name_bore_axis(
         adapter,
         "Right Plane",
@@ -218,8 +208,7 @@ def build(adapter) -> dict[str, str]:
     _blank_ref_geometry(adapter, "Plane2", "PLANE")
     _blank_ref_geometry(adapter, lift_axis, "AXIS")
 
-    # Deferred drive equations, then re-check neutrality (each evaluates to the
-    # as-built value, so the geometry must not move).
+    # Apply deferred equations and verify volume is unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -228,11 +217,8 @@ def build(adapter) -> dict[str, str]:
         adapter, "driven block (equations neutral)", expected, 0.005 * expected
     )
 
-    # Manufacturing drawing support: mark exactly the print's dimensions (the
-    # drawing recipe imports the marked set and must find every one of these),
-    # and stamp the make-critical title-block properties.  Neither bore carries
-    # a band: the pivot bore prints the .2510 reamer's size, the lift bore the
-    # F drill's (fit audit question 12 and F26).
+    # Mark drawing dimensions and precision. Neither bore carries a band:
+    # pivot bore prints .2510 reamer size, lift bore prints F drill (fit audit Q12, F26).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

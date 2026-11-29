@@ -1,41 +1,28 @@
 r"""Reproduction script: channel (top) lever (book ch. 17, pp. 38-41).
 
-One of the 20 third-class levers at the top of the machine: fulcrum
-pivot at one end (Ø6.5 hole riding the common Ø6.35 fulcrum shaft - the
-p.40 ball clevis is the shaft's END mount, mirroring the rocker-pivot
-design), channel-spring pull from its rounded end (Ø4 hook hole at
-175.05), driven in between by its amplitude bar pinned Ø2 at 127
-(5"). Section 9.4 tall x 3.0 thick: 20 levers at the 7.62 (.300) channel
-pitch cap the thickness (the M2 12.5 "width" violated the pitch), and
-3.0 lets the bar's 3.15 top slot straddle the lever at the pin. The
-owner's 2026-10-15 gray-iron ruling deepened the arm to 10.9; the
-2026-11-03 ruling made it 1018 steel from 5/16 x 1 in flat, and the
-2026-11-18 ruling (#3113) returns it to the original's 9.5 photo read
-(.37) with the original's taper toward the spring tip, from a 5.50 station.
+One of 20 third-class levers at the top of the machine: fulcrum pivot at one
+end (Ø6.5 hole on the common Ø6.35 fulcrum shaft; the p. 40 ball clevis is the
+shaft's end mount), channel-spring pull from the rounded tip (Ø4 hook hole at
+175.05), driven in between by the amplitude bar pinned Ø2 at 127 (5"). Section
+is 9.4 tall x 3.0 thick: 20 levers at the 7.62 (.300) channel pitch cap the
+thickness, and 3.0 lets the bar's 3.15 top slot straddle the lever. Owner
+rulings: 2026-10-15 (gray iron, 10.9 tall), 2026-11-03 (1018 steel from 5/16 x
+1 in flat), and 2026-11-18 (#3113, returned to the original 9.5 / .37 photo
+read with taper toward the spring tip starting at 5.50).
 
-The earlier 254 (10", "clean 2:1") length is REFUTED by the calibrated
-ch. 30 front view: the lever bank ends at x ~ -30 (not +54), the
-summing-lever plate (44.45 wide, pivot bolt read at x ~ +13..17) sits
-directly under the tab line, and the 32 mm channel springs can only
-bridge lever tab -> plate if the tab holes are at x ~ -22. The reach is
-now pinned EXACTLY by that bridge: the hook hole must sit plumb over the
-summing-lever anchor, |x| 24.85 (spring_mount_geom.CHANNEL_ANCHOR_XY, the
-solver frame's mirror of this paragraph's photo signs), so c2c = 175.05
-from the |x| 199.9 fulcrum (motion ratio 175.05/127 = 1.378). The
-photo-read 7" (177.8) left the spring 2.75 mm off plumb at neutral.
-The p.39 close-up also shows the bar pin only ~4-5 bar-heights from the
-tip (50.8/9.5 = 5.3 fits; 127/9.5 = 13 does not). The p.39 close-up also
-shows the bar running to a rounded end with the hook hole in it: the end
-is a full round about the spring hole (the former 6.0 stepped tab left 0.98
-of wall beside the hole), reached by straight edges tapering from the 5.50
-taper start, outboard of the bar pin (#3113).
+Reach is fixed by the ch. 30 front view and the summing-lever spring bridge:
+the hook hole sits plumb over the summing-lever anchor at |x| = 24.85
+(``spring_mount_geom.CHANNEL_ANCHOR_XY``, solver-frame mirror of photo signs),
+giving c2c = 175.05 from the |x| = 199.9 fulcrum (motion ratio 175.05/127 =
+1.378). Per the p. 39 close-up, straight edges taper from 5.50 (outboard of the
+bar pin) into a full round concentric with the spring hole (#3113).
 
-Dimensions: cad/DIMENSIONS.md "Chapter 17" - lengths/section derived in
-M6.3/M6.4 (med), hole diameters low.
+Dimensions: cad/DIMENSIONS.md "Chapter 17" (lengths/section derived in
+M6.3/M6.4, med; hole diameters low).
 
-Layout: lever length along +X from the pivot axis at the origin, bar
-height in Y, thickness extruded mid-plane in Z. Through-holes use
-mid-plane blind cuts (MCP issue #38 workaround).
+Layout: length along +X from pivot axis at origin, height in Y, thickness
+extruded mid-plane in Z. Through-holes use mid-plane blind cuts (MCP issue #38
+workaround).
 
 Run (SolidWorks already open)::
 
@@ -122,10 +109,8 @@ from ch_channel_lever_spec import (
 PART_NAME = "ch-channel-lever"
 MATERIAL = "Plain Carbon Steel"  # see _appearance.apply_material docstring
 
-# Every nominal above comes from ch_channel_lever_spec -- the ONE source the
-# drawing reads too (DIMENSIONS.md ch17; the reach is set by the plumb spring
-# axis, see the spec's comment).  Standard native drill holes for the
-# amplitude-bar pin and spring eye are part-owned by the spec as well.
+# Nominals and native drill specs come from ch_channel_lever_spec, shared with
+# the drawing (DIMENSIONS.md ch17).
 if abs(HUB_LENGTH - _config.machine("channels", "station_pitch_mm")) > 1e-6:
     raise AssertionError("ch_channel_lever_spec.HUB_LENGTH must equal the channel station pitch")
 if abs(PLATE_OFFSET - (HUB_LENGTH - LEVER_THICKNESS) / 2.0) > 1e-9:
@@ -154,12 +139,9 @@ def outline_area() -> float:
     )
 
 
-# The plate's location from one hub face prints from a hidden reference line
-# (the ch_fulcrum_keeper pattern; no metal): on the Top plane (sketch u = model
-# X, v = -model Z) at the hub's +X silhouette, from the hub's -Z face, which
-# the top view shows uppermost (v = HUB_LENGTH/2), to the plate's -Z face
-# (v = LEVER_THICKNESS/2). The plate and hub stay mid-plane extrudes, so its
-# value is driven from their own globals.
+# Hidden reference line for the hub-to-plate offset dimension (ch_fulcrum_keeper
+# pattern): on Top plane (sketch u = X, v = -Z) at the hub +X silhouette, from
+# the hub -Z face (v = HUB_LENGTH/2) to the plate -Z face (v = LEVER_THICKNESS/2).
 PLATE_OFFSET_SKETCH = "PlateOffsetReference"
 _PLATE_OFFSET_START = (HUB_DIA / 2.0, HUB_LENGTH / 2.0)
 _PLATE_OFFSET_END = (HUB_DIA / 2.0, LEVER_THICKNESS / 2.0)
@@ -255,12 +237,9 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the lever's design constants. A GUI
-    # fine-tune edits THESE globals -- never an auto "D1@Sketch1". The mm suffix
-    # is load-bearing: this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 175.05 = 175.05 in, blowing
-    # the part up 25.4x). The tip centre is driven by "LeverSpringX" itself, so
-    # the full-round end stays concentric with the spring hole.
+    # Editable globals (Tools > Equations). The mm suffix is required because
+    # this is an inch document and bare numbers evaluate in inches. Tip centre
+    # shares LeverSpringX so the rounded end stays concentric with the spring hole.
     set_global(adapter, "LeverSpringX", f"{LEVER_SPRING_X}mm")
     set_global(adapter, "BarTall", f"{BAR_TALL}mm")
     set_global(adapter, "TipRadius", f"{TIP_RADIUS}mm")
@@ -268,21 +247,14 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "LeverThickness", f"{LEVER_THICKNESS}mm")
     set_global(adapter, "PivotHoleDia", f"{PIVOT_HOLE_DIA}mm")
     set_global(adapter, "BarPinX", f"{BAR_PIN_X}mm")
-    # (The old BarPinHoleDia/SpringHoleDia/BarPinX knobs are gone: the bar-pin and
-    # spring holes are now native Hole Wizard features whose diameters come from
-    # the #47/#21 drill standard, not equation-driven sketch dims.)
+    # Bar-pin (#47) and spring-eye (#21) hole diameters come from Hole Wizard.
 
-    # Each sketch records its dim names + drive equations into a per-sketch
-    # SketchDims as the dims are created; the drives are collected here and
-    # applied in one deferred batch at the end (every equation target must
-    # resolve against the finished model + a rebuild).
+    # Deferred dimension equations, applied in one batch after the model is
+    # complete so every target resolves.
     drive_jobs: list[tuple[str, str]] = []
 
-    # Side profile: round fulcrum nose, full-depth bar to the taper start, straight
-    # taper edges tangent to a full-round tip about the spring hole (two arcs
-    # + four lines). The manual constraints/dims below define the sketch; each
-    # driving dim is record()ed into ``outline`` in the exact order it is
-    # added so naming/driving land structurally.
+    # Side profile: round fulcrum nose, full-depth bar to TaperStartX, and
+    # straight taper edges tangent to a full-round tip about the spring hole.
     tangent_x, tangent_y = taper_tangent_point()
     outline = SketchDims()
     check("create_sketch outline", adapter.create_sketch("Front"))
@@ -308,11 +280,9 @@ def build(adapter) -> dict[str, str]:
         close=False,
     )
     set_sketch_direct_db(adapter, False)
-    # Semantic scheme: the nose semicircle is pinned by its centre at the
-    # origin and both ends on the Y axis, so the two horizontal bar edges sit
-    # symmetric about the X axis. The taper starts are plumb with each other;
-    # each taper edge is tangent to the tip arc, whose centre sits on the X
-    # axis at TIP_ARC_CX. The bar height spans the two taper starts.
+    # Nose centre on origin with both ends on the Y axis keeps the horizontal
+    # bar edges symmetric about X; taper starts are vertical-aligned and taper
+    # edges are tangent to the tip arc at (TIP_ARC_CX, 0).
     for line in (lower_bar, upper_bar):
         check(f"horizontal {line}", adapter.add_sketch_constraint(line, None, "horizontal"))
     check(
@@ -372,12 +342,10 @@ def build(adapter) -> dict[str, str]:
     expected = outline_area() * LEVER_THICKNESS
     volume_check(adapter, "lever outline", expected, 0.005 * expected)
 
-    # Integral fulcrum hub (2026-09-02, ch17 p.40): O12 boss on the origin,
-    # HUB_LENGTH long mid-plane (= the station pitch). r 6 > the 5.50 half-bar,
-    # so the boss also stands proud of the bar's edges in-plane: the added
-    # volume is the full cylinder minus its overlap with the body (the r 5.50
-    # nose half-disc on x < 0, the strip |y| < 5.50 clipped by the circle on
-    # x >= 0).
+    # Integral fulcrum hub (2026-09-02, ch17 p.40): Ø12 boss at origin,
+    # HUB_LENGTH mid-plane (station pitch). Because r = 6 exceeds the 5.50
+    # half-bar, added volume is the full cylinder minus its overlap with the
+    # nose half-disc (x < 0) and bar strip (|y| < 5.50, x >= 0).
     set_global(adapter, "HubDia", f"{HUB_DIA}mm")
     set_global(adapter, "HubLength", f"{HUB_LENGTH}mm")
     hub = SketchDims()
@@ -407,12 +375,10 @@ def build(adapter) -> dict[str, str]:
     expected += v_hub
     v_lever_hub = volume_check(adapter, "lever + hub", expected, 0.005 * expected)
 
-    # The two roots where the bar's edges run into the hub, over the plate's
-    # thickness: the outline cutter's own radius, printed 2X R.065
-    # (ch_channel_lever_notes.ROOT_CORNER_R; owner ruling 2026-11-23, tool
-    # audit Q9). The bottom corner's edge first: the sheet's radius lands
-    # there. Under 0.01 % of the part, so its own volume is checked as the
-    # change it makes.
+    # Bar-to-hub root fillets: 2X R.065 (ch_channel_lever_notes.ROOT_CORNER_R;
+    # owner ruling 2026-11-23, tool audit Q9). Select the bottom corner first so
+    # the drawing leader attaches there; check the volume delta directly (<0.01%
+    # of part volume).
     set_global(adapter, "RootCornerR", f"{ROOT_CORNER_R}mm")
     check(
         "fillet root corners",
@@ -501,23 +467,19 @@ def build(adapter) -> dict[str, str]:
         drive_jobs=drive_jobs,
     )
 
-    # Apply the deferred drive equations now -- after the whole model + a rebuild
-    # exists, so every target resolves. Each equation evaluates to the value just
-    # built, so the geometry must not move -- the re-check below is the proof.
+    # Apply deferred equations after a full rebuild and verify volume stays
+    # unchanged.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
     volume_check(adapter, "driven channel lever (equations neutral)", expected, 0.005 * expected)
-    # Saved shown, the reference line would print in every assembly render.
+    # Hide reference sketch so it does not appear in assembly renders.
     blank_reference_sketches(adapter, ("PlateOffsetReference",))
 
-    # Bands ride natively on the model dimensions the print imports
-    # (drawing-simplicity-policy.md): the plate the bar's top notch
-    # straddles, the hub faces that set the station pitch, and the two gain
-    # arms from the fulcrum bore. The bands are millimetres; UNIT prints them
-    # in inches. The F-drilled fulcrum bore carries no band of its own: its
-    # DRILL THRU callout takes the title block's DRILLED HOLES row.
+    # Model-owned tolerance bands (drawing-simplicity-policy.md; mm values
+    # displayed in UNIT/inches). The F-drilled fulcrum bore takes the title
+    # block's DRILLED HOLES row with no native band.
     set_dimension_bilateral_tolerance(
         adapter, "Hub", "HubLength", *deviations(HUB_LENGTH_BAND), display_unit=UNIT
     )

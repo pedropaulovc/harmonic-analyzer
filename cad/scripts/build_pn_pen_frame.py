@@ -78,10 +78,9 @@ _SAVED_DRAWING_PROPERTIES = (
     "Isometric View Note",
 )
 
-# Analytic volumes (mm^3): the ring is the outer rectangle less the window,
-# extruded FRAME_DEPTH; each concave window-corner fillet ADDS back its R x R
-# square less the quarter disc; the tapped hole pierces only the bottom rail
-# (y 0..RAIL_END) at the tap-drill diameter.
+# Analytic volumes (mm^3): outer rectangle minus window extruded FRAME_DEPTH;
+# each concave window-corner fillet adds back its R x R square minus a quarter
+# disc; the tapped hole pierces only the bottom rail (y 0..RAIL_END).
 V_RING = (OUTER_WIDTH * OUTER_HEIGHT - WINDOW_WIDTH * WINDOW_HEIGHT) * FRAME_DEPTH
 V_WINDOW_CORNER = (
     WINDOW_CORNER_R**2 - math.pi * WINDOW_CORNER_R**2 / 4.0
@@ -96,11 +95,8 @@ def build(adapter) -> dict[str, str]:
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations): the outer envelope, the two rail
-    # widths, the window corner radius and the depth. The mm suffix is
-    # load-bearing -- this is an INCH document and the equation manager reads
-    # BARE numbers in document units (an unsuffixed 28 = 28 in, blowing the
-    # part up 25.4x in-plane).
+    # Editable globals (Tools > Equations). Explicit mm suffix is required
+    # because this is an inch document and unsuffixed numbers evaluate in inches.
     set_global(adapter, "OuterWidth", f"{OUTER_WIDTH}mm")
     set_global(adapter, "OuterHeight", f"{OUTER_HEIGHT}mm")
     set_global(adapter, "RailSide", f"{RAIL_SIDE}mm")
@@ -110,16 +106,11 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Outer + inner rectangles in one sketch -> ring on extrude. One SketchDims
-    # spans BOTH chains in emission order: outer first (width span, height; its
-    # anchor vertex IS the origin, so no anchor dims -- 2 dims), then inner. The
-    # inner chain starts at the window's top-left corner and runs down, so its
-    # two span dims sit on the window's LEFT edge (height) and BOTTOM edge
-    # (width) -- the sheet prints them left of and below the ring, their
-    # extension lines crossing only the rail they measure past -- and it is
-    # anchored at its bottom-left corner (vertex 1): the left wall and the
-    # bottom wall, each from a real outer face (drawing-guidelines.md rule 10).
-    # Six dims fully define both rectangles; the right and top walls follow.
+    # Nested outer and inner rectangles in one sketch, sharing one SketchDims
+    # in emission order: outer (width, height; anchored at origin) then inner.
+    # Starting the inner chain at top-left puts its span dims on the left and
+    # bottom window edges (clean extension lines on the sheet) and anchors
+    # vertex 1 (bottom-left) to real outer faces (drawing-guidelines.md rule 10).
     ring = SketchDims()
     check("create_sketch ring", adapter.create_sketch("Front"))
     outer_rect = [
@@ -190,11 +181,9 @@ def build(adapter) -> dict[str, str]:
         adapter, "ring with WindowCorners", V_RING + v_corners, 0.1 * v_corners
     )
 
-    # Thumb-screw hole: ONE native Hole Wizard #4-40 tapped feature drilled up
-    # from the bottom face (y = 0, outward normal -Y). THROUGH_NEXT stops at
-    # the window cavity so only the bottom rail is pierced (the top rail is
-    # spared). The hole sits at the rail mid-span in X and the depth mid-plane
-    # in Z, each located from the origin corner's faces.
+    # Thumb-screw hole: native Hole Wizard #4-40 tap drilled up from the bottom
+    # face (y = 0, normal -Y). THROUGH_NEXT stops at the window cavity, sparing
+    # the top rail. Centred at rail mid-span (X) and mid-depth (Z).
     screw_cut = wizard_holes(
         adapter,
         SET_SCREW_TAP_SPEC,

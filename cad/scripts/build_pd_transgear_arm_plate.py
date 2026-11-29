@@ -154,12 +154,10 @@ def _mass(adapter: Any) -> tuple[float, list[float]]:
 def _sketch_mapper(
     adapter: Any, *, u_axis: int, v_axis: int, label: str
 ) -> Callable[[tuple[float, float, float]], tuple[float, float]]:
-    """Map model points (mm) into the ACTIVE sketch, requiring model axis
-    ``u_axis`` along the sketch's u and ``v_axis`` along its v (either sign).
+    """Map model points (mm) into the active sketch via ``ModelToSketchTransform``.
 
-    An offset plane's sketch axes are SolidWorks' choice; the profile points
-    go through ``ModelToSketchTransform`` so only the orientation (which
-    relations read horizontal/vertical) is assumed, and it is checked here.
+    Verifies model ``u_axis`` maps along sketch u and ``v_axis`` along sketch v
+    (either sign) since SolidWorks chooses offset-plane sketch axes.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -311,9 +309,8 @@ def build(adapter: Any) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable knobs (Tools > Equations).  The mm suffix is load-bearing: this
-    # is an INCH document and the equation manager reads bare numbers in
-    # document units.  Stations are magnitudes; each side is the model's.
+    # Global variables (Tools > Equations). Keep the mm suffix because the
+    # document is in inches; stations are unsigned magnitudes.
     for name, value in (
         ("EndR", END_R),
         ("Width", WIDTH),
@@ -578,12 +575,9 @@ def build(adapter: Any) -> dict[str, str]:
             f"Csk{index}Dia",
         )
         csk.record(f"Csk{index}Dia", '"CskDia"')
-        # The cone's apex depth below the rim fixes the 82-deg seat, not an
-        # angular dimension: one between the cone and the axis side may read
-        # the 139-deg supplement, and driving that to 41 would carry the apex
-        # past the rim into a self-crossing profile.  The revolve failed right
-        # after the angular form (run 20261001T011714683Z, countersink 1).  The
-        # drive keeps the angle when CskDia moves.
+        # Dimension apex depth rather than angle: an angular dim can pick the
+        # 139-deg supplement and invert the apex when driven to 41 deg
+        # (run 20261001T011714683Z, countersink 1). Equation tracks CskDia.
         dimension_between(
             adapter,
             f"{csk_lines[0]}.start",
@@ -616,7 +610,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, f"countersink {index}", expected, 0.03 * V_CSK + 0.05
         )
 
-    # --- REFERENCE sketch: the printed countersink Ø on the rear face --------
+    # --- Reference sketch: printable countersink Ø on the rear face ----------
     csk_ref = SketchDims()
     check(
         "create_sketch countersink reference", adapter.create_sketch("RearFace")
@@ -667,8 +661,8 @@ def build(adapter: Any) -> dict[str, str]:
             raise RuntimeError(f"{label} came back {named!r}, not {want}")
 
 
-    # The female sockets are THROUGH: separately finished while the datum
-    # carriers retain the common pilot setup; never slip-ream the arm.
+    # Female locating sockets are through holes, finished independently from
+    # the arm using the common pilot setup.
     locators = SketchDims()
     check("create_sketch locating bores", adapter.create_sketch("Front"))
     for index, (x, y) in enumerate(LOCATOR_SITES_MM, 1):
@@ -708,10 +702,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     bbox_extent_check(adapter, "bar width", "x", WIDTH)
 
-    # The press hole and the locating holes print their set reamer's size
-    # and no band (fit audit 2026-11-23): each is accepted with its mate
-    # (pd_transgear_arm_plate_notes).  The locating holes' coordinates are
-    # BASIC under circular position controls, never +/- substitutes.
+    # Press and locating holes print reamer sizes without bands (fit audit
+    # 2026-11-23; accepted with mates per pd_transgear_arm_plate_notes).
+    # Locating coordinates are BASIC under circular position controls.
     for feature_name, dimension_name in BASIC_REDUCER_DIMENSIONS:
         set_dimension_basic_tolerance(adapter, feature_name, dimension_name)
     apply_drawing_precision(adapter, DRAWING_PRECISION)

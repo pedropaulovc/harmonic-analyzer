@@ -1,40 +1,35 @@
-r"""MHA-PD-26 feed rack: the purchased SDP/SI brass strip, cut and tapped.
+r"""MHA-PD-26 feed rack: purchased SDP/SI brass strip, cut and tapped.
 
-The pure-data ``pd_feed_rack_spec`` owns the purchased stock identity, the
-cut length and the four #0-80 rack-screw taps. Cut the strip to the native
-length, keep its teeth as supplied, drill and tap the four holes in its flat
-top on tooth centres, then screw it to the MHA-PD-27 rail's underside and
-set the actual mesh at assembly (owner rulings 2026-11-13, #2410: no backer,
-no solder). No tooth manufacture or end-cut indexing is required; the CAD
-retains nominal rack teeth.
+``pd_feed_rack_spec`` defines the stock part, cut length, and four #0-80 taps.
+Cut the strip to length, leave the commercial teeth unmodified, drill and tap
+the four top-face holes on tooth centres, then screw it to the MHA-PD-27 rail's
+underside and set the mesh at assembly (owner rulings 2026-11-13, #2410: no
+backer, no solder). CAD models nominal rack teeth.
 
-Local frame: the flat top at Y=0, the teeth toward +Y, the front face at
-Z=0. The part's +Y teeth become teeth-down under the assembly's Rx180 pose.
-Purchased PA20 rack flanks match the shifted 12T feed sleeve, not the
-reducer's tooth form. Profile shift changes axis distance, not rack geometry.
+Local frame: flat top at Y=0, teeth toward +Y, front face at Z=0. The assembly
+rotates the part Rx180 so the teeth face downward. Standard PA20 rack flanks
+mesh with the shifted 12T feed sleeve (profile shift alters centre distance,
+leaving rack tooth form standard).
 
-Commercial stock identity is NOT a pitch/form accuracy certificate. Incoming
-height/width and every-usable-gap index are distinct from complete form
-admission and the ASSEMBLED rigid face/running-axis lead requirement.
-The station manifest is physical, not ``FIRST_GAP_X``/``GAP_COUNT``. Verify
-actual one-millimetre gauge pins seat on
-both full flanks clear of the root; correct each certified diameter using
-``rack_over_pins_span_mm`` and measure parallel to rack X, not between unequal
-pin heights. The assembly receiving procedure owns all stations, adjacent
-and 20-pitch spans, paid calibration uncertainty and separate loaded-travel
-height/service-cock acceptance. Reject excess; never infer a vendor grade.
-The stock-section receiving helper pays each dimension's OWN calibrated
-uncertainty; angular/index measurement uncertainty is not a dimension gage.
-Position-only over-pin spans are NOT both-flank or material-envelope admission.
-``require_rack_form_admission_mm`` requires complete working-flank, crest and
-whole-root POINT envelopes, ONE independent physical datum and total method
-uncertainties at least the canonical source compound instrument-only floors.
-The source independently maps mic X/actual wire diameter and indicator Y/root
-readings. Qualified extrusion or actual functional
-roll evidence must justify all material over every feature and actual face;
-a roll scalar, finite pins or filtered cloud cannot supply that envelope.
-No rack-normal/C1/derivative control is inferred. The receiving allocation
-remains PROVISIONAL / NOT SHOP-RELEASED until canonical status changes.
+Receiving and form admission (provisional, not shop-released):
+* Commercial stock identity carries no pitch or form certificate; reject
+  out-of-spec stock instead of inferring a vendor grade.
+* Incoming height/width checks and usable-gap indexing are separate from full
+  form admission and the assembled rigid face/running-axis lead requirement.
+* Measure over physical stations (ignoring ``FIRST_GAP_X``/``GAP_COUNT``) using
+  1 mm gauge pins seated on both full flanks clear of the root, corrected by
+  ``rack_over_pins_span_mm`` and measured parallel to rack X (not across
+  unequal pin heights).
+* The assembly receiving procedure owns all stations, adjacent and 20-pitch
+  spans, calibrated dimension uncertainties (distinct from angular/index
+  uncertainty), and loaded-travel height/service-cock acceptance.
+* ``require_rack_form_admission_mm`` checks full working-flank, crest, and
+  whole-root point envelopes against an independent physical datum with method
+  uncertainties at or above the canonical instrument floors (micrometer X / wire
+  diameter and indicator Y / root readings mapped separately). Extrusion or
+  functional roll evidence must cover all material across every feature and
+  face; a single roll scalar, finite pins, or a filtered cloud is insufficient,
+  and no rack-normal/C1 derivative control is inferred.
 
 Run (SolidWorks already open)::
 
@@ -160,18 +155,15 @@ def build(adapter) -> dict[str, str]:
     # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Tooth pitch and flank geometry remain literal-numeric, from the shared
-    # pure-data spec. mm suffix is load-bearing -- this is an INCH document and
-    # the equation manager reads BARE numbers in document units (an unsuffixed
-    # 269.64 is inches, blowing the part up 25.4x).
+    # Tooth pitch and flank geometry stay numeric from pd_feed_rack_spec.
+    # Explicit mm suffix required in an inch document (bare numbers parse as inches).
     set_global(adapter, "BarLength", f"{BAR_LENGTH}mm")
     set_global(adapter, "RackHeight", f"{RACK_HEIGHT}mm")
     set_global(adapter, "RackThickness", f"{RACK_THICKNESS}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Catalog-sized square strip: origin-cornered rectangle, the flat top on
-    # Y=0 (the ORDINARY sketch -- fully driven).
+    # Stock square strip: origin-cornered rectangle, flat top at Y=0.
     bar = SketchDims()
     check("create_sketch bar", adapter.create_sketch("Front"))
     bar_rect = [
@@ -204,9 +196,8 @@ def build(adapter) -> dict[str, str]:
     v_bar = BAR_LENGTH * RACK_HEIGHT * RACK_THICKNESS
     volume = volume_check(adapter, "rack stock", v_bar, 0.005 * v_bar)
 
-    # Seed tooth gap at the left end (AddToDB: corners sit near the top edge,
-    # where inferencing would snap them onto model vertices -- see the
-    # cylinder-gear notch finding).
+    # Seed tooth gap at left end (AddToDB prevents inferencing from snapping
+    # near-edge corners onto model vertices, per cylinder-gear notch finding).
     check("create_sketch gap", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
     gap_pts = [
@@ -217,8 +208,7 @@ def build(adapter) -> dict[str, str]:
     ]
     gap = add_line_chain(adapter, gap_pts)
     set_sketch_direct_db(adapter, False)
-    # Nominal representation of the purchased rack's standard straight flanks,
-    # not a tooth-cutting operation or a separate shop-editable form.
+    # Nominal straight-flank geometry for the purchased rack (undriven).
     define_polygon_chain(adapter, gap, gap_pts, label="gap")
     ensure_fully_defined(adapter, "gap sketch")
     check("exit_sketch gap", adapter.exit_sketch())
@@ -231,13 +221,9 @@ def build(adapter) -> dict[str, str]:
     v_gap = GAP_AREA * RACK_THICKNESS
     volume = volume_check(adapter, "seed gap", volume - v_gap, 0.02 * v_gap)
 
-    # Pattern along +X from the seed at the left end. The direction edge is
-    # resolved geometrically (the straight bar edge along +X nearest the
-    # point) and FlipDir1 follows from direction_vector, so the active view no
-    # longer decides the sense: a top view once picked the -X top edge and an
-    # isometric one the back face, sending every gap off the bar. A pattern
-    # whose instances all miss now fails loudly in the adapter; the volume
-    # check below still catches a partial miss.
+    # Pattern along +X from the seed gap. Passing direction_vector resolves the
+    # edge and FlipDir1 geometrically so top/isometric views cannot pick the
+    # wrong edge and send gaps off the bar; volume_check catches partial misses.
     res = adapter.linear_pattern_feature(
         LinearPatternParameters(
             direction_point=[BAR_LENGTH / 2.0, 0.0, 0.0],
@@ -252,9 +238,8 @@ def build(adapter) -> dict[str, str]:
     v_rack = v_bar - GAP_COUNT * v_gap
     volume_check(adapter, "toothed rack", v_rack, 0.01 * GAP_COUNT * v_gap)
 
-    # Rack-screw taps: ONE native Hole Wizard #0-80 bottoming-tap feature
-    # (4 points) into the flat top (local y=0, outward normal -Y), each on a
-    # tooth centre; the rail's holes are struck from them at MHA-PD-00.
+    # Single Hole Wizard #0-80 bottoming-tap feature (4 points on tooth centres)
+    # into the flat top (y=0, normal -Y); rail holes transfer from these at MHA-PD-00.
     taps = wizard_holes(
         adapter,
         TAP_SPEC,
@@ -269,10 +254,7 @@ def build(adapter) -> dict[str, str]:
     volume_check(adapter, "tapped rack", v_rack, 0.05 * v_taps)
     drive_jobs += _tap_station_witness(adapter)
 
-    # Apply the deferred drive equations after the whole model + a rebuild
-    # exists, then re-check: each equation evaluates to the value just built, so
-    # the geometry (including the patterned mesh) must not move. The drawing
-    # witnesses are neutral too; the gap is intentionally undriven.
+    # Apply deferred equations and confirm volume is unchanged (tooth gap is undriven).
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -284,15 +266,15 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
 
     # Named pitch-line axis (local X at y = pitch line, mid-thickness) so the
-    # assembly's rack-pinion mate references the RACK's own engagement line --
-    # not the platen it happens to be locked to (2026-07-07 field report).
+    # assembly's rack-pinion mate references the rack's own engagement line
+    # instead of the platen (2026-07-07 field report).
     name_bore_axis(
         adapter, "Front Plane", RACK_THICKNESS / 2.0,
         "Top Plane", PITCH_LINE_Y, "pitch axis",
     )
     apply_drawing_precision(adapter, DRAWING_PRECISION)
-    # The taps open on the flat top (-Y), which the built-in isometric hides;
-    # the print places the FRONT-BOTTOM-RIGHT octant named here.
+    # Taps enter the flat top (-Y), hidden in standard isometric; name octants
+    # so the drawing can place the front-bottom-right view.
     name_octant_views(adapter, label=PART_NAME)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         for dimension_name in sorted(dimension_names & DRAWING_REFERENCE_DIMENSIONS):
