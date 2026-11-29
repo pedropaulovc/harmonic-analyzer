@@ -9,3 +9,21 @@ checks:
     reason: "a clamp-screw head fouls its counterbore wall"
     source: "owner ruling 2026-11-20 (Pedro), #2422: the 5/16 plunge Ø.3125 +.010/0; head Ø.270 (sh_vn_clamp_screw_spec.HEAD_DIA, McMaster 90280A201) on a .164 shank in the #8 Ø.196 at DRILLED HOLES +.004/0 (float .018); computed in build_pd_support_bar.clamp_round_head_clearance: +.0032 at .3125, -.0015 at the .XX row's .303"
     basis: worst_case
+  - id: C-02
+    check: "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
+    kind: gap
+    reason: "a clamp-screw head rides its floor corner and stands proud"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-53 (90280A201) head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX (R.003) must not exceed clamp_round_head_clearance (.00325)"
+    basis: worst_case
+  - id: C-03
+    check: "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
+    kind: gap
+    reason: "a clamp-screw head rides its slot floor corner"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-53 head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX (R.005) must not exceed clamp_slot_head_clearance (.0070)"
+    basis: worst_case
+  - id: C-04
+    check: "no flat counterbore floor is left under an MHA-SH-VN-53 head"
+    kind: gap
+    reason: "no flat floor is left for the clamp-screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): each narrowest counterbore (Ø.3125 round, .330 slot) less its corner limit, against the widest .200 hole or slot plus the title block's .010 break; leaves .043 and .050; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    basis: worst_case

@@ -153,6 +153,9 @@ from pd_support_bar_drawing_spec import (
     CLAMP_SLOT_CBORE_WIDTH_LIMITS,
     CLAMP_EAST_HEIGHT_NAME,
     CLAMP_CBORE_CALLOUT,
+    CLAMP_CBORE_CORNER_CALLOUT,
+    CLAMP_CBORE_CORNER_R_MAX,
+    CLAMP_SLOT_CBORE_CORNER_R_MAX,
     CLAMP_HOLE_PROCESS,
     DIMENSION_CALLOUTS,
     DIMENSION_CALLOUTS_ABOVE,
@@ -454,7 +457,9 @@ for _index, (_x, _station, _name) in enumerate(
                 CylinderFace(CLAMP_HOLE_DIA, contains_x_mm=_x),
                 CylinderFace(CLAMP_CBORE_DIA, contains_x_mm=_x),
             ),
-            requirements=("dia", "thru", "cbore_dia", "cbore_depth", "station", "height"),
+            requirements=(
+                "dia", "thru", "cbore_dia", "cbore_depth", "floor_corner_r_max", "station", "height",
+            ),
             fields={
                 **_common,
                 "dia": (
@@ -469,6 +474,11 @@ for _index, (_x, _station, _name) in enumerate(
                 ),
                 "cbore_dia_nominal": (CLAMP_CBORE_DIA, ((_BUILD, "CLAMP_CBORE_DIA"),)),
                 "callout": (CLAMP_CBORE_CALLOUT, ((_DSPEC, "CLAMP_CBORE_CALLOUT"),)),
+                "floor_corner_r_max": (
+                    CLAMP_CBORE_CORNER_R_MAX,
+                    ((_DSPEC, "CLAMP_CBORE_CORNER_R_MAX"), (_DSPEC, "CLAMP_CBORE_CORNER_CALLOUT"),
+                     (_SELF, "CLAMP_CBORE_BELOW")),
+                ),
             },
             precision={
                 "dia": CLAMP_CALLOUT_PRECISION["hw-thruholedia"],
@@ -489,7 +499,9 @@ for _index, (_x, _station, _name) in enumerate(
             PlanarFace((0.0, 1.0, 0.0), CLAMP_TAP_Y - _cw, contains_x_mm=_x),
             PlanarFace((0.0, -1.0, 0.0), -(CLAMP_TAP_Y + _cw), contains_x_mm=_x),
         ),
-        requirements=("width", "run", "cbore_width", "cbore_depth", "station", "height"),
+        requirements=(
+            "width", "run", "cbore_width", "cbore_depth", "floor_corner_r_max", "station", "height",
+        ),
         fields={
             **_common,
             "along": ([1.0, 0.0, 0.0], ((_BUILD, "CLAMP_SLOT_RUN"),)),
@@ -510,6 +522,11 @@ for _index, (_x, _station, _name) in enumerate(
             "cbore_width_nominal": (CLAMP_SLOT_CBORE_WIDTH, ((_BUILD, "CLAMP_SLOT_CBORE_WIDTH"),)),
             "width_callout": (DIMENSION_CALLOUTS["ClampSlotWidth"], ((_DSPEC, "DIMENSION_CALLOUTS"),)),
             "cbore_width_callout": (DIMENSION_CALLOUTS["ClampSlotCboreWidth"], ((_DSPEC, "DIMENSION_CALLOUTS"),)),
+            "floor_corner_r_max": (
+                CLAMP_SLOT_CBORE_CORNER_R_MAX,
+                ((_DSPEC, "CLAMP_SLOT_CBORE_CORNER_R_MAX"), (_DSPEC, "CLAMP_SLOT_CBORE_CORNER_CALLOUT"),
+                 (_DSPEC, "DIMENSION_CALLOUTS")),
+            ),
         },
         precision={
             "width": _P["ClampSlotWidth"],
@@ -546,7 +563,7 @@ def _back_x(model_x: float) -> float:
 
 
 # The hanger stations are baselines from the left end, stacked under the bar
-# shortest first (13 mm rows), the length outermost; their texts step right
+# shortest first (12 mm rows), the length outermost; their texts step right
 # so none crosses a longer row's extension line, and stand clear of the
 # pivot station's. Each row draws its own centreline, only where its holes
 # are (build_pd_support_bar.ROW_CENTRELINES; round 4 machinist review: one
@@ -578,7 +595,7 @@ def _back_x(model_x: float) -> float:
 # and passes ~2 mm under the pivot block, whose right end its block starts
 # ~5 mm past (widest rows ~53 mm, and ~82 mm for the pair's spotting route,
 # at 2.64 mm a character); it ends ~30 mm short of section A-A's .374.
-ROW_STEP = 0.013
+ROW_STEP = 0.012
 CSK_CALLOUT_RISE = 0.022
 HANGER_ROW_LINE_SIDE = 0.003
 HANGER_ROW_TEXT_RISE = 0.0055
@@ -630,11 +647,16 @@ BACK_KEEP = {
 }
 # The round counterbores' callout stands over the east pair, its leader
 # dropping to the inner one, between the front finish's reason and the bar
-# height's text. Its text block centres 2.8 mm under this point, so its four
-# lines (the mate's under the size) run from ~156 down to ~136 mm: under the
-# principal view's length line (160.2 mm, r7 audit text-on-line at +0.0216)
+# height's text. Its text block centres 2.8 mm under this point, so its five
+# lines (the floor corners' and the mate's under the size) run from ~160 down
+# to ~134 mm: under the principal view's length line (164.9 mm; the 12 mm
+# rows above lift it 4 mm off the r7 audit's 160.2, text-on-line at +0.0216)
 # and over the bar.
-CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.005, BACK_TOP + 0.017)
+CLAMP_CALLOUT_XY = (_back_x(max(CLAMP_ROUND_X)) - 0.005, BACK_TOP + 0.0188)
+# Under the round counterbores' row: the floor corners' largest radius, a
+# size line (owner audit 2026-11-29, inside-corner seats), then the mate's
+# two lines of words (pd_support_bar_drawing_spec).
+CLAMP_CBORE_BELOW = f"{CLAMP_CBORE_CORNER_CALLOUT}\n{CLAMP_CBORE_CALLOUT}"
 # The front face's slide roughness, seen face-on: a leader to a point clear
 # of the holes, the symbol above the view where the old loose reason stood,
 # its ~35 mm reason line ending well left of the counterbores' callout
@@ -1710,10 +1732,10 @@ def clamp_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """The round counterbores' native callout parts (definitions 5..8) with
     CLAMP_HOLE_PROCESS written into the one part holding the through row,
     after the drilled size and before its THRU (rule 26: size, process,
-    depth; the counterbore reads by its own symbol), and the mate rows
-    (CLAMP_CBORE_CALLOUT) below. Every Hole Wizard variable stays, so the
-    sizes and depth stay associative (draw_dt_cone_swing_platform's
-    holddown_callout_definitions)."""
+    depth; the counterbore reads by its own symbol), and below it the floor
+    corners' size line and the mate rows (CLAMP_CBORE_BELOW). Every Hole
+    Wizard variable stays, so the sizes and depth stay associative
+    (draw_dt_cone_swing_platform's holddown_callout_definitions)."""
     if set(definitions) != {5, 6, 7, 8}:
         raise RuntimeError(f"unexpected clamp callout parts: {definitions!r}")
     if definitions[8].strip():
@@ -1733,7 +1755,7 @@ def clamp_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
     return {
         **definitions,
         part: f"{head}{CLAMP_HOLE_PROCESS} {text[index:]}",
-        8: CLAMP_CBORE_CALLOUT,
+        8: CLAMP_CBORE_BELOW,
     }
 
 

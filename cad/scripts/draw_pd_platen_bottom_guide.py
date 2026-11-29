@@ -69,6 +69,8 @@ from pd_platen_bottom_guide_spec import (
     PLATEN_TAP_SPEC,
     PLATEN_TAP_X,
     PLATEN_TAP_Y,
+    SCREW_CBORE_CORNER_CALLOUT,
+    SCREW_CBORE_CORNER_R_MAX,
     SCREW_CBORE_DEPTH,
     SCREW_CBORE_DEPTH_BAND,
     SCREW_CBORE_DIA,
@@ -150,6 +152,7 @@ LOCK_NUMBER = _config.parts("pd-guide-lock")["number"]
 LOCK_CALLOUT_BELOW = f"FOR {LOCK_NUMBER} LOCKS"
 PLATEN_CALLOUT_BELOW = f"TRANSFER FROM {PLATEN_NUMBER} AT ASSEMBLY"
 SCREW_CALLOUT_BELOW = (
+    f"{SCREW_CBORE_CORNER_CALLOUT}\n"
     f"TRANSFER FROM {RACK_NUMBER} AT ASSEMBLY\n{SCREW_CBORE_FRONT_WALL_TEXT}"
 )
 # The counterbore prints its own bands (owner ruling 2026-11-26, #3738:
@@ -157,9 +160,12 @@ SCREW_CALLOUT_BELOW = (
 # on the Hole Wizard feature, _print_counterbore_bands their places). It names
 # no function: a dimension with its own band needs none (rule 3), the floor's
 # reason is already the height's (HEIGHT_CALLOUT: the floor is the height less
-# this depth), and one reason on two dimensions is narration (rule 7). Its two
-# word lines are the transfer and the stated wall (rule 7: at most two).
-# The callout's three places print the bands' deviations too.
+# this depth), and one reason on two dimensions is narration (rule 7). Under
+# it, first, its floor corners' largest radius, a size line (owner audit
+# 2026-11-29, inside-corner seats: pd_platen_bottom_guide_spec.
+# SCREW_CBORE_CORNER_R_MAX, as MHA-DT-14's seat callout prints its floor
+# corners); then its two word lines, the transfer and the stated wall
+# (rule 7: at most two).
 SCREW_CBORE_PLACES = {"hw-cbdia": 3, "hw-cbdepth": 3}
 TAPPED_HOLE_NOTE = "Tapped Hole"
 _TAP_DRILL = blind_cut_dia_mm(LOCK_TAP_SPEC)
@@ -351,7 +357,7 @@ for _index, _x in enumerate(SCREW_HOLE_X, 1):
             CylinderFace(SCREW_HOLE_DIA, contains_x_mm=_x),
             CylinderFace(SCREW_CBORE_DIA, contains_x_mm=_x),
         ),
-        requirements=("dia", "thru", "cbore_dia", "cbore_depth"),
+        requirements=("dia", "thru", "cbore_dia", "cbore_depth", "floor_corner_r_max"),
         fields={
             "at": (
                 [_x, GUIDE_HEIGHT, -SCREW_HOLE_Z],
@@ -373,6 +379,10 @@ for _index, _x in enumerate(SCREW_HOLE_X, 1):
                 limits(SCREW_CBORE_DEPTH, SCREW_CBORE_PLACES["hw-cbdepth"], SCREW_CBORE_DEPTH_BAND, unit=UNIT),
                 ("SCREW_CBORE_DEPTH", "SCREW_CBORE_DEPTH_BAND", "UNIT", (_SELF, "SCREW_CBORE_PLACES"),
                  (_SELF, "_print_counterbore_bands"), *_CALLOUT),
+            ),
+            "floor_corner_r_max": (
+                SCREW_CBORE_CORNER_R_MAX,
+                ("SCREW_CBORE_CORNER_R_MAX", "SCREW_CBORE_CORNER_CALLOUT", (_SELF, "SCREW_CALLOUT_BELOW")),
             ),
             "made_at": ("assembly", ((_SELF, "SCREW_CALLOUT_BELOW"),)),
             "transfer": (SCREW_CALLOUT_BELOW, ((_SELF, "SCREW_CALLOUT_BELOW"),)),

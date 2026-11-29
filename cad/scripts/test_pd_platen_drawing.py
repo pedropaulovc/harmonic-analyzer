@@ -235,6 +235,30 @@ def test_shallowest_printed_counterbore_still_sinks_the_head():
     assert spec.HEAD_RADIAL_CLEARANCE_MIN == pytest.approx(0.0155 * inch, abs=0.0001 * inch)
 
 
+def test_guide_screw_heads_seat_flat_clear_of_the_floor_corners():
+    # Owner audit 2026-11-29 (inside-corner seats): the stock MHA-SH-VN-51
+    # head has no catalogue edge break, so it seats flat only when the
+    # counterbore's floor corner ends short of its rim with the shank pushed
+    # its full float toward the narrowest pocket's wall (edge break 0 + gap
+    # >= R). The title block's R.040 would lift it .008, .005 proud of the paper.
+    inch = 25.4
+    assert spec.CBORE_CORNER_R_MAX == pytest.approx(0.010 * inch)
+    assert spec.HEAD_RADIAL_CLEARANCE_MIN - spec.CBORE_CORNER_R_MAX == pytest.approx(
+        0.0055 * inch, abs=0.0001 * inch
+    )
+    # A flat floor stays between the loose hole's mouth break and the corner.
+    assert spec.CBORE_FLOOR_LAND_MIN == pytest.approx(
+        (0.125 - 0.010 - (0.148 / 2.0 + 0.010)) * inch, abs=0.0001 * inch
+    )
+    # The callout prints the limit on its own line under the counterbore's,
+    # above the function the depth band and the corner hold.
+    assert draw.GUIDE_CBORE_SUFFIX.splitlines() == [
+        f"FAR SIDE FOR {draw.GUIDE_SCREW_NUMBER}",
+        "FLOOR CORNERS R.010 MAX",
+        draw.GUIDE_CBORE_FUNCTION,
+    ]
+
+
 def _overlap(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 

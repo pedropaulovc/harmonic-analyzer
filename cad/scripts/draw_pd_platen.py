@@ -92,6 +92,8 @@ import _telemetry
 from _title_block_units import LENGTH_UNITS
 from pd_platen_callouts import SOCKET_ENGAGEMENT_LINE
 from pd_platen_spec import (
+    CBORE_CORNER_CALLOUT,
+    CBORE_CORNER_R_MAX,
     CBORE_DEPTH,
     CBORE_DEPTH_BAND,
     CBORE_DIA,
@@ -339,16 +341,21 @@ GUIDE_EDGE_XY = (
 # ~5 mm clear of the guide's right end.
 GUIDE_CALLOUT_HALF_WIDTH = 0.057
 GUIDE_CALLOUT_XY = (0.144, 0.248)
-# Four rows: the size, the pattern's mate, the counterbore by its symbol with
+# Five rows: the size, the pattern's mate, the counterbore by its symbol with
 # its side and the screw whose heads it sinks after its depth (round 4, rule
 # 26: "DRILL, C'BORE FAR SIDE FOR ..." wrote the counterbore in words over its
-# own symbol row), and under it the function the depth's own band holds, rule
-# 3's exception form: owner ruling 2026-11-25 (#3619), "b: depth .115 ±.005,
-# HOLDS HEAD BELOW FACE". The side, screw and function join the definition
+# own symbol row), under it its floor corners' largest radius (owner audit
+# 2026-11-29, inside-corner seats: pd_platen_spec.CBORE_CORNER_R_MAX, a size
+# line, as MHA-DT-14's seat callout prints its floor corners), and last the
+# function the depth's own band and that corner hold, rule 3's exception
+# form: owner ruling 2026-11-25 (#3619), "b: depth .115 ±.005, HOLDS HEAD
+# BELOW FACE". The side, screw, corner and function join the definition
 # part that ends on the counterbore's depth (_name_counterbore_side).
 GUIDE_CALLOUT_PROCESS = f"PATTERN MATCHES {GUIDE_NUMBER}\n"
 GUIDE_CBORE_FUNCTION = "HOLDS HEAD BELOW FACE"
-GUIDE_CBORE_SUFFIX = f"FAR SIDE FOR {GUIDE_SCREW_NUMBER}\n{GUIDE_CBORE_FUNCTION}"
+GUIDE_CBORE_SUFFIX = (
+    f"FAR SIDE FOR {GUIDE_SCREW_NUMBER}\n{CBORE_CORNER_CALLOUT}\n{GUIDE_CBORE_FUNCTION}"
+)
 # A hole callout's format parts (prefix, suffix, callout above, callout below)
 # read back at their definitions 5-8 and are written at 1-4.
 _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
@@ -527,7 +534,9 @@ for _index, (_x, _y) in enumerate(_GUIDE_TABLE, 1):
             CylinderFace(GUIDE_HOLE_DIA, contains_x_mm=_x, contains_y_mm=_y),
             CylinderFace(CBORE_DIA, contains_x_mm=_x, contains_y_mm=_y),
         ),
-        requirements=("dia", "thru", "cbore_dia", "cbore_depth", "station", "height"),
+        requirements=(
+            "dia", "thru", "cbore_dia", "cbore_depth", "floor_corner_r_max", "station", "height",
+        ),
         fields={
             **_location(_x, _y, ("GUIDE_HOLE_X", "GUIDE_HOLE_Y")),
             "dia": (
@@ -548,6 +557,10 @@ for _index, (_x, _y) in enumerate(_GUIDE_TABLE, 1):
             "cbore_depth_nominal": (CBORE_DEPTH, ("CBORE_DEPTH",)),
             "cbore_depth_from": ("paper_face", ((_SELF, "GUIDE_CBORE_SUFFIX"),)),
             "cbore_floor_ref": (CBORE_FLOOR, ("CBORE_FLOOR", "CBORE_FLOOR_CALLOUT")),
+            "floor_corner_r_max": (
+                CBORE_CORNER_R_MAX,
+                ("CBORE_CORNER_R_MAX", "CBORE_CORNER_CALLOUT", (_SELF, "GUIDE_CBORE_SUFFIX")),
+            ),
             "callout": (
                 GUIDE_CALLOUT_PROCESS + GUIDE_CBORE_SUFFIX,
                 ((_SELF, "GUIDE_CALLOUT_PROCESS"), (_SELF, "GUIDE_CBORE_SUFFIX")),

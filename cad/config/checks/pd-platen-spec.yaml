@@ -22,3 +22,15 @@ checks:
     reason: "the floor under a guide-screw head tears out"
     source: "owner-ruled shortfall pd-platen RV-02 (2026-10-14, restated in inch 2026-10-31): .027 MIN under each head; met with no margin by the thinnest .147 plate under the deepest pocket at the depth's own ±.005 (owner ruling 2026-11-25, #3619); at the wizard's ±.01 it was .022"
     basis: worst_case
+  - id: C-04
+    check: "CBORE_CORNER_R_MAX"
+    kind: gap
+    reason: "a guide-screw head rides its floor corner; paper lifts"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock MHA-SH-VN-51 (90114A511) head has no catalogue edge break (0), so R.010 MAX must not exceed HEAD_RADIAL_CLEARANCE_MIN (.0155); leaves .0055"
+    basis: worst_case
+  - id: C-05
+    check: "CBORE_FLOOR_LAND_MIN"
+    kind: gap
+    reason: "no flat floor is left for the guide-screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the narrowest Ø.25 pocket less the R.010 MAX corner, against the Ø.148 largest drilled hole plus the title block's .010 break; leaves .031; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    basis: worst_case

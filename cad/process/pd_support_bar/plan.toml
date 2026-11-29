@@ -166,7 +166,10 @@ end_axial_doc_mm = 10.033
 # 2.8 at most), its full diameter 1.0 mm past the thickest bar's back face
 # into the air between the stacks; its 118° point below that (cam.py checks
 # the tips). The clamp holes' counterbores: the 5/16 in end mill plunged to
-# the drawing's depth.
+# the drawing's depth; its end flat on the floor, its square corner is the
+# floor's corner, inside the drawing's R.003 MAX (owner audit 2026-11-29,
+# inside-corner seats: a larger corner lifts the MHA-SH-VN-53 head). Use a
+# sharp-cornered one: a worn or honed corner leaves more.
 spot_dia_mm = 3.175
 drill_past_mm = 1.0
 drill_9_tip_mm = -12.0207
@@ -185,7 +188,9 @@ csk_tip_mm = -2.0066
 # racetrack clockwise, slot_step_max_mm (.006) deeper each lap, to
 # slot_past_mm under the thickest bar's back face (slot_bottom_mm); each
 # counterbore the same way, slot_cbore_step_max_mm (.010) a lap, then one
-# level lap on its floor. Its path takes .070 (1.772 mm) off the slot's
+# level lap on its floor, so the floor's corners are the end mill's own,
+# inside the drawing's R.005 MAX (owner audit 2026-11-29, inside-corner
+# seats). Its path takes .070 (1.772 mm) off the slot's
 # wall along the straights and, round the half circles, where the cutter
 # wraps the wall, as much as a straight cut slot_cbore_radial_mm (.088)
 # wide: the cut the deflection screen is given. The slots' farthest cuts
@@ -540,7 +545,7 @@ speed_kind = "spindle"
 tool = "cbore"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_cbore_dia_band_mm}}" }
-instruction = "Same file, M6 T4 (5/16 in 2-flute end mill, in the 3/8 collet: its shank is 3/8): counterbore clamp holes 1 and 2, fed straight down the #9 holes to {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F; set 750. Cutting oil."
+instruction = "Same file, M6 T4 (5/16 in 2-flute end mill, in the 3/8 collet: its shank is 3/8; its corners sharp, not worn or rounded): counterbore clamp holes 1 and 2, fed straight down the #9 holes to {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F, its square corner leaving the floor's corners R{{cad.clamp_hole_1_floor_corner_r_max_mm:in.3dot}} MAX; set 750. Cutting oil."
 diagram = { file = "diagrams/cbore.svg", alt = "To scale, a section across the jaws at clamp hole 1: the 5/16 in end mill down the #9 hole, its end at the counterbore's floor {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F." }
 rpm = 750
 feed = "{{process.cbore_feed_per_min_mm:in.1f}} in/min"
@@ -640,7 +645,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = { kind = "band", band_mm = ["{{process.slot_cbore_cutter_min_mm}}", "{{process.slot_cbore_cutter_max_mm}}"] }
-instruction = "Same file, no stop, the same cutter: each slot's counterbore, {{process.slot_cbore_width_mm:in.4dot}} wide, the same way round, {{process.slot_cbore_step_max_mm:in.3dot}} deeper each lap, to {{cad.clamp_slot_3_cbore_depth_mm:in.3dot}} below F, then one level lap on its floor."
+instruction = "Same file, no stop, the same cutter: each slot's counterbore, {{process.slot_cbore_width_mm:in.4dot}} wide, the same way round, {{process.slot_cbore_step_max_mm:in.3dot}} deeper each lap, to {{cad.clamp_slot_3_cbore_depth_mm:in.3dot}} below F, then one level lap on its floor: its square corner leaves the floor's corners R{{cad.clamp_slot_3_floor_corner_r_max_mm:in.3dot}} MAX."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slot counterbore", kind = "side", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_cbore_step_max_mm}}", radial_woc_mm = "{{process.slot_cbore_radial_mm}}", stations_mm = ["{{cad.clamp_slot_3_station_mm}}", "{{process.slot_cbore_far_station_mm}}"] },
@@ -742,7 +747,7 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the clamp holes' and the slots' mouths on F and the back face and the counterbores' rims flush with a scraper from the deburring set (no countersink), the scraper kept off F's flat. The pivot hole's two countersunk mouths: scrape only a burr the tap raised; they stay under Ø{{cad.pivot_tap_csk_dia_max_in:.3dot}}."
+instruction = "Deburr the clamp holes' and the slots' mouths on F and the back face and the counterbores' rims flush with a scraper from the deburring set (no countersink), the scraper kept off F's flat; leave the counterbores' floor corners as cut. The pivot hole's two countersunk mouths: scrape only a burr the tap raised; they stay under Ø{{cad.pivot_tap_csk_dia_max_in:.3dot}}."
 feed = "hand"
 inspection = "No burr stands proud of F or the back face at a hole or slot. One does: scrape it again."
 gauge_checks = "other"

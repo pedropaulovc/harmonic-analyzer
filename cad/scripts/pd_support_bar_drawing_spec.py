@@ -85,6 +85,26 @@ CLAMP_SLOT_WIDTH_PLACES = 3
 CLAMP_SLOT_PLACES = 3
 CLAMP_SLOT_CBORE_WIDTH_PLACES = 3
 CLAMP_SLOT_CBORE_WIDTH_LIMITS = (-0.127, 0.254)  # -.005/+.010
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats). Left to the title block's INSIDE CORNERS R.040 MAX, the fillet
+# reaches under the stock MHA-SH-VN-53 head's rim, which has no catalogue
+# edge break (worst case 0): the head would ride it and stand up to the
+# front face the platen slides across. A head pushed its full float toward
+# the narrowest counterbore's wall still stands its least gap off it
+# (build_pd_support_bar.clamp_round_head_clearance, .00325;
+# clamp_slot_head_clearance, .0070), so a corner no larger ends on the
+# floor short of the rim. The round pair's is the 5/16 end mill's plunge
+# corner, the slots' the 1/8 end mill's (cad/process/pd_support_bar).
+CLAMP_CBORE_CORNER_R_MAX = 0.0762  # .003
+CLAMP_SLOT_CBORE_CORNER_R_MAX = 0.127  # .005
+# Each prints as a size line under its counterbore's callout, in MHA-DT-14's
+# seat callout form.
+CLAMP_CBORE_CORNER_CALLOUT = (
+    f"FLOOR CORNERS R{CLAMP_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
+)
+CLAMP_SLOT_CBORE_CORNER_CALLOUT = (
+    f"FLOOR CORNERS R{CLAMP_SLOT_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
+)
 HANGER_STATION_NAMES = ("PivotTapStation", "BracketTapStation1", "BracketTapStation2")
 # The hook taps' stations print as REF, "(11.459)": the MHA-PD-14 hook is the
 # master, and SPOT THRU MHA-PD-14 AT ASSEMBLY on their callout sets their
@@ -218,7 +238,11 @@ DIMENSION_CALLOUTS = {
     # machinist review: .118 had no stated function; then "THE HEAD" named no
     # mate). The block grows left from its shoulder at the leader; its widest
     # row (~49 mm) clears section B-B (draw_pd_support_bar.SLOT_SECTION_CENTER).
-    "ClampSlotCboreWidth": "ON .118 CENTRES FOR\nMHA-SH-VN-53 HEAD",
+    # Last, the floor corners' size line (CLAMP_SLOT_CBORE_CORNER_R_MAX): its
+    # two lines of words stay two.
+    "ClampSlotCboreWidth": (
+        f"ON .118 CENTRES FOR\nMHA-SH-VN-53 HEAD\n{CLAMP_SLOT_CBORE_CORNER_CALLOUT}"
+    ),
 }
 # Above the countersinks' Ø: the tap each callout carries (DIMENSION_CALLOUTS).
 DIMENSION_CALLOUTS_ABOVE = {

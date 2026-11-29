@@ -82,7 +82,13 @@ from _holes import wizard_holes
 from _visibility import blank_reference_geometry
 from _drawing_prefix import set_dimension_prefix
 import _telemetry
-from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    edge_break_radius_mm,
+    printed_band_mm,
+    printed_deviations,
+)
 from sh_column_clamp_fit import BACK_EAR_WANDER, BORE_DIAMETRAL_CLEARANCE
 from sh_column_clamp_fit import EAR_DRILL_WANDER_DEG
 from sh_column_clamp_fit import EAR_HEIGHT_BAND as BACK_ARC_TAP_HEIGHT_BAND
@@ -112,10 +118,12 @@ from pd_support_bar_spec import (
 from pd_support_bar_drawing_spec import (
     CLAMP_CENTRELINE_OVERRUN,
     CLAMP_EAST_HEIGHT_NAME,
+    CLAMP_CBORE_CORNER_R_MAX,
     CLAMP_CBORE_DIA_LIMITS,
     CLAMP_CBORE_DIA_PLACES,
     CLAMP_HOLE_CALLOUT_PLACES,
     CLAMP_POSITION_PLACES,
+    CLAMP_SLOT_CBORE_CORNER_R_MAX,
     CLAMP_SLOT_CBORE_WIDTH_LIMITS,
     CLAMP_SLOT_CBORE_WIDTH_PLACES,
     CLAMP_SLOT_PLACES,
@@ -411,6 +419,47 @@ if clamp_round_head_clearance() < 0.0:
         "MHA-SH-VN-53 heads reach past the round counterbores' walls by "
         f"{-clamp_round_head_clearance():.3f}"
     )
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats): the stock head has no catalogue edge break (worst case 0), so it
+# seats flat only when the corner's fillet ends on the floor short of its
+# rim with the shank pushed its full float toward the narrowest wall (edge
+# break + least gap >= corner radius; pd_support_bar_drawing_spec prints
+# each limit).
+if CLAMP_CBORE_CORNER_R_MAX > clamp_round_head_clearance() + 1e-9:
+    raise AssertionError(
+        "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
+        f"R{CLAMP_CBORE_CORNER_R_MAX} over {clamp_round_head_clearance():.4f}"
+    )
+if CLAMP_SLOT_CBORE_CORNER_R_MAX > clamp_slot_head_clearance() + 1e-9:
+    raise AssertionError(
+        "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
+        f"R{CLAMP_SLOT_CBORE_CORNER_R_MAX} over {clamp_slot_head_clearance():.4f}"
+    )
+
+
+def clamp_floor_land(narrowest_cbore: float, widest_hole: float, corner_r: float) -> float:
+    """Flat counterbore floor left across a hole (or slot) for the head to
+    bear on: from the hole's mouth at its widest with the title block's
+    break out to where the largest floor corner leaves the narrowest
+    counterbore's floor."""
+    mouth_break = max(edge_break_chamfer_mm(unit=UNIT), edge_break_radius_mm(unit=UNIT))
+    return narrowest_cbore / 2.0 - corner_r - (widest_hole / 2.0 + mouth_break)
+
+
+CLAMP_ROUND_FLOOR_LAND_MIN = clamp_floor_land(
+    _printed_limits(CLAMP_CBORE_DIA, CLAMP_CBORE_DIA_PLACES, CLAMP_CBORE_DIA_LIMITS)[0],
+    _printed_limits(CLAMP_HOLE_DIA, CLAMP_HOLE_CALLOUT_PLACES, DRILLED_HOLE_LIMITS)[1],
+    CLAMP_CBORE_CORNER_R_MAX,
+)
+CLAMP_SLOT_FLOOR_LAND_MIN = clamp_floor_land(
+    _printed_limits(
+        CLAMP_SLOT_CBORE_WIDTH, CLAMP_SLOT_CBORE_WIDTH_PLACES, CLAMP_SLOT_CBORE_WIDTH_LIMITS
+    )[0],
+    _printed_limits(CLAMP_SLOT_WIDTH, CLAMP_SLOT_WIDTH_PLACES, CLAMP_SLOT_WIDTH_LIMITS)[1],
+    CLAMP_SLOT_CBORE_CORNER_R_MAX,
+)
+if min(CLAMP_ROUND_FLOOR_LAND_MIN, CLAMP_SLOT_FLOOR_LAND_MIN) < 0.0254 - 1e-9:
+    raise AssertionError("no flat counterbore floor is left under an MHA-SH-VN-53 head")
 
 
 def _band_round_counterbores(adapter) -> None:

@@ -195,8 +195,10 @@ def test_the_counterbore_prints_the_owners_bands_in_two_word_lines() -> None:
     # the callout's three places.
     assert drawing.SCREW_CBORE_PLACES == {"hw-cbdia": 3, "hw-cbdepth": 3}
     # Rule 7: at most two word lines on a callout, and one reason once: the
-    # engagement the floor sets is named by the height alone.
+    # engagement the floor sets is named by the height alone. The floor
+    # corners' limit is a size line, first under the counterbore's row.
     assert drawing.SCREW_CALLOUT_BELOW.splitlines() == [
+        "FLOOR CORNERS R.008 MAX",
         "TRANSFER FROM MHA-PD-26 AT ASSEMBLY",
         "WALL .044 MIN TO FRONT FACE",
     ]
@@ -334,4 +336,23 @@ def test_rail_feature_bands_are_the_printed_ones() -> None:
     )
     assert features["rack_screw_hole_1"]["cbore_dia"] == pytest.approx(
         [_in(0.125), _in(0.130)], abs=1e-3
+    )
+    assert features["rack_screw_hole_1"]["floor_corner_r_max"] == pytest.approx(_in(0.008))
+
+
+def test_rack_screw_heads_seat_flat_clear_of_the_floor_corners() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): the stock 91794A060 head
+    # has no catalogue edge break, so it seats flat only when the corner's
+    # fillet ends short of its rim with the shank pushed its full float
+    # toward the narrowest counterbore's wall (edge break 0 + gap >= R).
+    gap = (
+        spec.SCREW_CBORE_DIA + spec.SCREW_CBORE_DIA_BAND[1] - spec.SCREW_HOLE_DIA
+        + SHANK_DIA - HEAD_DIA
+    ) / 2.0
+    assert gap == pytest.approx(spec.SCREW_HEAD_ENTRY_MIN / 2.0)
+    assert spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.008))
+    assert gap - spec.SCREW_CBORE_CORNER_R_MAX == pytest.approx(_in(0.003), abs=_in(1e-4))
+    # A flat floor stays between the #51 mouth's break and the corner.
+    assert spec.SCREW_CBORE_FLOOR_LAND_MIN == pytest.approx(
+        _in(0.0625 - 0.008 - (0.071 / 2.0 + 0.010)), abs=_in(1e-4)
     )
