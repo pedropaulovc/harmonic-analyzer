@@ -549,7 +549,7 @@ milling_cuts = [
 speed_kind = "spindle"
 tool = "cbore"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.clamp_hole_1_cbore_dia_band_mm}}" }
+sizing = "other"
 instruction = "Same file, M6 T4 (5/16 in 2-flute end mill, in the 3/8 collet: its shank is 3/8; its corners sharp, not worn or rounded): counterbore clamp holes 1 and 2, fed straight down the #9 holes to {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F, then at each floor one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opening it to Ø{{cad.clamp_hole_1_cbore_dia_min_in:.3dot}}–{{cad.clamp_hole_1_cbore_dia_max_in:.3dot}}; its square corner leaves the floor's corners R{{cad.clamp_hole_1_floor_corner_r_max_mm:in.3dot}} MAX; set 750. Cutting oil."
 diagram = { file = "diagrams/cbore.svg", alt = "To scale, a section across the jaws at clamp hole 1: the 5/16 in end mill down the #9 hole, its end at the counterbore's floor {{cad.clamp_hole_1_cbore_depth_mm:in.3dot}} below F." }
 rpm = 750
