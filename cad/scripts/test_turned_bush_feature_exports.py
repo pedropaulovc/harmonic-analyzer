@@ -138,8 +138,8 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
         "outer": _cylinder(thrust_ring.OD, _Y),
         "bore": _cylinder(thrust_ring.ID, _Y),
         # Both mouths' 45° chamfers (owner audit 2026-11-29): one cone face
-        # selector owns either.
-        "bore_mouths": FaceGeometry(
+        # selector owns either, exported as turned_bush's countersink.
+        "countersink_bore_mouths": FaceGeometry(
             None, SURFACE_CONE, (0.0,) * 7 + (math.radians(45.0),), None, ()
         ),
     },

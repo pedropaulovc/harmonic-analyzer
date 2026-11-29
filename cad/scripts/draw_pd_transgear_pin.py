@@ -388,6 +388,11 @@ requirement(
     },
     precision={"dia": _ANALYSIS_PLACES},
 )
+# The ring groove, with its two floor corners: the ring maker's largest
+# bottom radius, R.005 MAX, on its own model dimension (SIDE_KEEP
+# "GrooveCornerR"), linked to note 2, which names the ring.  The corners are
+# the groove's ``corner_radius_max`` (prechips' turned_shaft reads every
+# ``groove*`` feature as a groove, so they cannot stand alone).
 requirement(
     "groove",
     kind="groove",
@@ -395,8 +400,9 @@ requirement(
         CylinderFace(GROOVE_DIA),
         PlanarFace((0.0, 0.0, -1.0), -GROOVE_STATION),
         PlanarFace((0.0, 0.0, 1.0), GROOVE_REAR_STATION),
+        TorusFace(GROOVE_DIA / 2.0 + GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_MAX),
     ),
-    requirements=("dia", "width", "station"),
+    requirements=("dia", "width", "station", "corner_radius_max"),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("GROOVE_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("GROOVE_DIA",)),
@@ -427,6 +433,7 @@ requirement(
         "station_from": ("shoulder", (_KEEP,)),
         "station_to": ("far_wall", (_KEEP,)),
         "ring": (RING_NUMBER, ("RING_NUMBER", _NOTES)),
+        "corner_radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _KEEP)),
         "callout": (
             callouts.GROOVE_CALLOUT,
             (("pd_transgear_pin_callouts", "GROOVE_CALLOUT"), _NOTES),
@@ -436,6 +443,7 @@ requirement(
         "dia": _P["GrooveDia"],
         "width": _P["GrooveWidth"],
         "station": _P["GrooveStation"],
+        "corner_radius_max": _P["GrooveCornerR"],
     },
 )
 requirement(
@@ -451,24 +459,6 @@ requirement(
         "between": (["shoulder", "outer"], ("SEAT_FILLET_R",)),
     },
     precision={"radius_max": _P["SeatRadius"]},
-)
-# The ring groove's two floor corners: the ring maker's largest bottom
-# radius, R.005 MAX, on its own model dimension (SIDE_KEEP
-# "GrooveCornerR"), linked to note 2, which names the ring.
-requirement(
-    "groove_corners",
-    kind="fillet",
-    faces=(TorusFace(GROOVE_DIA / 2.0 + GROOVE_CORNER_R_MAX, GROOVE_CORNER_R_MAX),),
-    requirements=("radius_max",),
-    fields={
-        "radius_max": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX", _KEEP)),
-        "radius_nominal": (GROOVE_CORNER_R_MAX, ("GROOVE_CORNER_R_MAX",)),
-        "axis": ([0.0, 0.0, 1.0], ("GROOVE_CORNER_R_MAX",)),
-        "at": ([0.0, 0.0, 0.0], ("GROOVE_CORNER_R_MAX",)),
-        "between": (["groove"], ("GROOVE_CORNER_R_MAX",)),
-        "bought_seat": (RING_NUMBER, ("RING_NUMBER", _NOTES)),
-    },
-    precision={"radius_max": _P["GrooveCornerR"]},
 )
 
 

@@ -62,6 +62,7 @@ from pd_transgear_knob_thrust_ring_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     ID,
+    ID_BAND,
     LENGTH,
     LENGTH_CALLOUT,
     LENGTH_TOL,
@@ -234,13 +235,25 @@ requirement(
 )
 # Both bore mouths: .006 MIN X 45° on the chamfer feature's own dimension
 # (section A-A, SIDE_KEEP "BoreMouthChamfer"), clearing the MHA-PD-08
-# journal root; the title block's chamfer break caps them.
+# journal root; the title block's chamfer break caps them.  Exported as the
+# turned_bush adapter's ``countersink`` (one 90° countersink on the bore at
+# both ends, prechips' only one-feature form for a hole's mouths at either
+# end): its ``dia_max`` is the mouth at the largest bore and the title
+# block's break, its half angle the title block's ±1° angle row.
+_MOUTH_DIA_MAX = ID + ID_BAND[0] + 2.0 * BORE_MOUTH_CHAMFER_LIMITS[1]
 requirement(
-    "bore_mouths",
-    kind="chamfer",
+    "countersink_bore_mouths",
+    kind="countersink",
     faces=(ConeFace(45.0),),
-    requirements=("leg",),
+    requirements=("leg", "dia_max", "half_angle"),
     fields={
+        "dia_max": (
+            _MOUTH_DIA_MAX,
+            ("ID", "ID_BAND", "BORE_MOUTH_CHAMFER_LIMITS"),
+        ),
+        "half_angle": ([44.0, 46.0], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "half_angle_nominal": (45.0, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
+        "at_ends": (["datum_end", "far_end"], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "leg": (
             list(BORE_MOUTH_CHAMFER_LIMITS),
             ("BORE_MOUTH_CHAMFER_LIMITS", (_SELF, "SIDE_KEEP")),
@@ -248,10 +261,9 @@ requirement(
         "leg_nominal": (BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
         "angle_deg": (45.0, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "edge_of": ("bore", ("BORE_MOUTH_CHAMFER_CALLOUT",)),
-        "at_face": (["datum_end", "far_end"], ("BORE_MOUTH_CHAMFER_CALLOUT",)),
         "callout": (BORE_MOUTH_CHAMFER_CALLOUT, ("BORE_MOUTH_CHAMFER_CALLOUT",)),
     },
-    precision={"leg": _P["BoreMouthChamfer"]},
+    precision={"leg": _P["BoreMouthChamfer"], "dia_max": _P["BoreMouthChamfer"]},
 )
 
 # swAnnotationType_e.swCenterMarkSym.  The template centre-marks the face
