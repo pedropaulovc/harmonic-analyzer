@@ -686,8 +686,9 @@ def test_ruled_face_edges_clear_the_rebate_roof_corner() -> None:
     assert spec.RULED_EDGE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.010 * inch))
     assert spec.RULED_EDGE_CHAMFER == spec.RULED_EDGE_CHAMFER_LIMITS[0]
     assert stop.STICK_RULED_EDGE_CHAMFER_LIMITS is spec.RULED_EDGE_CHAMFER_LIMITS
+    # Clear by at least the .001 in the shop reads a size to (.002 here).
     assert (spec.RULED_EDGE_CHAMFER_LIMITS[0] + stop.STICK_SEAT_CONTACT_GAP
-            >= stop.REBATE_CORNER_R_MAX)
+            - stop.REBATE_CORNER_R_MAX) >= 0.001 * 25.4 - 1e-9
     assert spec.DRAWING_DIMENSIONS["RuledEdgeChamfer"] == {"RuledEdgeChamferSize"}
     assert "RuledEdgeChamferSize" in drawing.SECTION_KEEP
     assert callouts.PREFIXES["RuledEdgeChamferSize"] == "2X "

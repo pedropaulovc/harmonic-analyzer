@@ -114,19 +114,23 @@ if DRUM_RECESS[0] < -1e-9:
 # past the recess).  The drum's chamfered bore mouth (.005 MIN) must reach
 # the radius's tangent point on the boss face with the drum against the
 # spigot on that side: the bond's clearance is centred on an indicator while
-# wet, which sets no limit, so the contact gap is 0.  Its widest mouth must
-# leave the drum's smallest face a flat land on the boss.
+# wet, which sets no limit, so the contact gap is 0.  The least chamfer must
+# clear the largest root by the .001 in the shop reads a size to
+# (tolerance-policy.md "Checks in spec modules and tests"), and its widest
+# mouth must leave the drum's smallest face a flat land on the boss.
 SPIGOT_ROOT_R_MAX = 0.1016  # .004
 DRUM_SEAT_CONTACT_GAP = 0.0
-if DRUM_BORE_CHAMFER_LIMITS[0] + DRUM_SEAT_CONTACT_GAP < SPIGOT_ROOT_R_MAX:
+SEAT_MARGIN_MIN = 0.0254  # .001 in
+DRUM_SEAT_MARGIN = DRUM_BORE_CHAMFER_LIMITS[0] + DRUM_SEAT_CONTACT_GAP - SPIGOT_ROOT_R_MAX
+if DRUM_SEAT_MARGIN < SEAT_MARGIN_MIN - 1e-9:
     raise AssertionError(
-        f"the drum's bore chamfer {DRUM_BORE_CHAMFER_LIMITS[0]:.4f} rides the "
-        f"spigot root R{SPIGOT_ROOT_R_MAX:.4f}"
+        f"the drum's bore chamfer {DRUM_BORE_CHAMFER_LIMITS[0]:.4f} clears the "
+        f"spigot root R{SPIGOT_ROOT_R_MAX:.4f} by {DRUM_SEAT_MARGIN:.4f}, under .001 in"
     )
 DRUM_SEAT_LAND_MIN = (DRUM_OD + DRUM_OD_DEVIATIONS[0]) / 2.0 - (
     (DRUM_BORE + DRUM_BORE_BAND[0]) / 2.0 + DRUM_BORE_CHAMFER_LIMITS[1]
 )  # 3.0: (.76 / 2) - (.504 / 2 + .010) in
-if DRUM_SEAT_LAND_MIN <= 0.0:
+if DRUM_SEAT_LAND_MIN < SEAT_MARGIN_MIN - 1e-9:
     raise AssertionError(f"the drum's bore chamfer leaves no seat: {DRUM_SEAT_LAND_MIN}")
 # Made to fit (drawing-guidelines.md rule 4, form 2; owner ruling 2026-11-24,
 # fit audit question 17): the drum's 1/2 bore is drilled first and the

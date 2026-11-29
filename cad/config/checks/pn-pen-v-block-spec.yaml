@@ -5,5 +5,5 @@ checks:
     check: "PIVOT_CHAMFER_LEG_MIN"
     kind: gap
     reason: "the rod's shoulder fillet lifts its square off the block"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); c_min + gap >= R_max against pn_pen_rod_spec.SHOULDER_FILLET_R (R.008 MAX), gap 0 with the set screw clamping the pivot"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); c_min + gap >= R_max against pn_pen_rod_spec.SHOULDER_FILLET_R (R.008 MAX), gap 0 with the set screw clamping the pivot; margin .004, at least the .001 in the shop reads (tolerance-policy.md)"
     basis: worst_case

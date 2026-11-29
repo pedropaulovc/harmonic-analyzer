@@ -98,9 +98,12 @@ def test_bore_mouths_clear_the_spigot_root() -> None:
     assert wheel_geom.SPIGOT_ROOT_R_MAX == pytest.approx(0.004 * 25.4)
     assert (
         spec.DRUM_BORE_CHAMFER_LIMITS[0] + wheel_geom.DRUM_SEAT_CONTACT_GAP
-        >= wheel_geom.SPIGOT_ROOT_R_MAX
+        - wheel_geom.SPIGOT_ROOT_R_MAX
+        == pytest.approx(wheel_geom.DRUM_SEAT_MARGIN)
     )
-    assert wheel_geom.DRUM_SEAT_LAND_MIN > 0.0
+    # The margin is the .001 in the shop reads a size to, no less.
+    assert wheel_geom.DRUM_SEAT_MARGIN >= 0.001 * 25.4 - 1e-9
+    assert wheel_geom.DRUM_SEAT_LAND_MIN >= 0.001 * 25.4
     assert spec.DRAWING_DIMENSIONS["BoreChamfer"] == {"BoreChamferSize"}
     assert "BoreChamferSize" in drawing.SECTION_KEEP
     assert drawing.DIMENSION_CALLOUTS["BoreChamferSize"].startswith("X 45° BOTH ENDS")

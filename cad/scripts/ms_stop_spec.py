@@ -64,12 +64,17 @@ BACK_WALL_THICKNESS = BLOCK_DEPTH - WINDOW_Z_MAX
 # (inside-corner seats): the stick chamfers both long edges of that face
 # .005 MIN x 45 deg, so the corner clears it with no relief slot: the
 # chamfer's least leg plus the contact gap (zero, face on roof, edge on wall)
-# covers the corner's greatest radius.
+# covers the corner's greatest radius by at least the .001 in the shop reads
+# a size to (tolerance-policy.md "Checks in spec modules and tests").
 REBATE_CORNER_R_MAX = 0.0762  # .003 MAX
 REBATE_CORNER_R_BAND = (0.0, -REBATE_CORNER_R_MAX)  # (upper, lower) mm
 REBATE_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
 STICK_SEAT_CONTACT_GAP = 0.0
-if STICK_RULED_EDGE_CHAMFER_LIMITS[0] + STICK_SEAT_CONTACT_GAP < REBATE_CORNER_R_MAX:
+SEAT_MARGIN_MIN = 0.0254  # .001 in
+if (
+    STICK_RULED_EDGE_CHAMFER_LIMITS[0] + STICK_SEAT_CONTACT_GAP - REBATE_CORNER_R_MAX
+    < SEAT_MARGIN_MIN - 1e-9
+):
     raise AssertionError("the stick's ruled-edge chamfer does not clear the rebate's roof corner")
 ROOF_END_CHAMFER = 1.016  # .04
 ROOF_CHAMFER_ANGLE = 45.0

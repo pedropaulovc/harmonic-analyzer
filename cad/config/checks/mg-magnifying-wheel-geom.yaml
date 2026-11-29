@@ -17,7 +17,7 @@ checks:
     check: "SPIGOT_ROOT_R_MAX"
     kind: gap
     reason: "a larger root radius lifts the drum off the boss"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); R.004 MAX, the sharp-nose tool's nose, under mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS (.005 MIN)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); R.004 MAX, the sharp-nose tool's nose, under mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS (.005 MIN) by the .001 in the shop reads (tolerance-policy.md)"
     basis: worst_case
   - id: C-04
     check: "DRUM_SEAT_LAND_MIN"
