@@ -1606,7 +1606,10 @@ def _datum_elevation_xy(x: float, y: float) -> tuple[float, float]:
 # narration, and a callout carries two lines of words at most, rule 7).  The
 # faces therefore share one row, 149.3 mm of glyphs by farm run
 # 20261111T043554104Z's two (79.5 + 68.5 and a space), its right end 7.6 mm
-# short of the wedge.
+# short of the wedge. The set-screw boss is named in full, as sheet 5 names
+# it (machinist review, farm run 20261129T174037813Z: "SET-BOSS" was a
+# coined label): each row grows about 15 mm, so each block moves 8 mm away
+# from its wedge to keep its end where it stood.
 DATUM_DRAFT_WEDGES = {
     "WebRingDraft": (WEB_OUT_X, 1.0, 0.012),
     "BossesUpperDraft": (PLAN_HALF_X, -1.0, 0.018),
@@ -1620,14 +1623,14 @@ DATUM_FRONT_KEEP = {
 }
 DATUM_FRONT_CALLOUTS = {
     "WebRingDraft": (
-        "DRAFT, WEBS, CROSSBAR, POCKETS, GUSSETS, PADS, SET-BOSS SIDES\n"
+        "DRAFT, WEBS, CROSSBAR, POCKETS, GUSSETS, PADS, SET-SCREW BOSS SIDES\n"
         + ADDED_DRAFT_WALL_CALLOUT
     ),
-    "BossesUpperDraft": "DRAFT, FLANGE RIMS, SET-BOSS FACE,\n4X BOSS AND HUB BARRELS",
+    "BossesUpperDraft": "DRAFT, FLANGE RIMS, SET-SCREW BOSS FACE,\n4X BOSS AND HUB BARRELS",
 }
 DATUM_FRONT_TEXT_OFFSETS = {
-    "WebRingDraft": (0.172, 0.2506),
-    "BossesUpperDraft": (0.3091, 0.2533),
+    "WebRingDraft": (0.164, 0.2506),
+    "BossesUpperDraft": (0.3171, 0.2533),
 }
 
 

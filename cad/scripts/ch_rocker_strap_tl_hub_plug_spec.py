@@ -266,7 +266,6 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     PILOT_PROFILE: {"PilotDia"},
     PILOT: {"OverallLength"},
     PILOT_CHAMFER: {"ChamferSize"},
-    BODY_CHAMFER_FEATURE: {"BodyChamferSize"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     BODY_PROFILE: {"BodyDia": BODY_DIA_PLACES, "BoreDia": BORE_PLACES},
@@ -274,7 +273,6 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     PILOT_PROFILE: {"PilotDia": PILOT_PLACES},
     PILOT: {"OverallLength": LENGTH_PLACES},
     PILOT_CHAMFER: {"ChamferSize": CHAMFER_PLACES},
-    BODY_CHAMFER_FEATURE: {"BodyChamferSize": BODY_CHAMFER_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: places for dims in DRAWING_PRECISION.values() for name, places in dims.items()
@@ -299,8 +297,13 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PILOT_PROFILE: {"PilotDia": f"CLEARS {STRAP_NUMBER} HUB HOLE"},
     PILOT: {"OverallLength": f"PILOT TOP BELOW\n{STRAP_NUMBER} TOP FACE"},
     PILOT_CHAMFER: {"ChamferSize": "X 45\u00b0"},
-    BODY_CHAMFER_FEATURE: {"BodyChamferSize": "X 45\u00b0"},
 }
+# The body's seating chamfer prints as a leadered note: no targeted import
+# delivers BodyChamfer's size into the *Right side view (farm run
+# 20261129T174037813Z: features Body, BodyChamfer, Pilot, PilotChamfer gave
+# BodyLength, ChamferSize and OverallLength only; draw_dt_crank_drive_gear's
+# probe found a chamfer's size imports only into some views holding it).
+BODY_CHAMFER_NOTE = f"{inch_text(BODY_CHAMFER, BODY_CHAMFER_PLACES)} X 45\u00b0"
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     name: text
     for callouts in DIMENSION_CALLOUTS.values()

@@ -454,7 +454,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file: the stop face (X0, cutter moving +Y) and on round the corner the fence face (Y0, cutter moving +X), {{process.wall_finish_mm:in.3dot}}, the full {{cad.fence_height_in:.3dot}} in one level. The end mill's square corner leaves both roots inside the sheet's FENCE AND STOP ROOTS R.005 MAX, which the strap blank's chamfered edges clear."
+instruction = "Same file: the stop face (X0, cutter moving +Y) and on round the corner the fence face (Y0, cutter moving +X), {{process.wall_finish_mm:in.3dot}}, the full {{cad.fence_height_in:.3dot}} in one level. The end mill's square corner leaves both roots inside the sheet's FENCE ROOT and STOP ROOT R.005 MAX, which the strap blank's chamfered edges clear."
 settings = "em-half-hss-6061-v11-narrow"
 inspection = "At the M6 T2 stop: fence and stop tops {{cad.fence_height_min_in:.3dot}}–{{cad.fence_height_max_in:.3dot}} above the plate top (calipers' depth rod), at both ends of the fence and on the stop. Out of band: stop."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.fence_height_band_mm}}" }]

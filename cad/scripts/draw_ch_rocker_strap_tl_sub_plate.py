@@ -49,6 +49,7 @@ from _drawing_dimensions import assert_imported_precision, set_dimension_callout
 from _drawing_edges import visible_view_entities
 from _drawing_hidden_sketches import curate_view_dimensions, part_sketches_shown
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
@@ -235,15 +236,30 @@ SECTION_A_KEEP: dict[str, tuple[float, float]] = {
         section_a_xy(0.0, (spec.FENCE_HEIGHT + spec.UNDERSIDE_Z) / 2.0)[1],
     ),
 }
-# Section B-B: the fence height's three rows over the fence's top (its
-# value, its reason and the roots' limit, owner audit 2026-11-29), beside its
+# Section B-B: the fence height's two rows over the fence's top, beside its
 # line right of the fence face, over the counterbore's mouth (the hub hole's
 # sizes are its callout's: drawing-guidelines, "a depth is never deferred to
-# a view"). The third row raises the block one row, so its lowest row stays
-# over its own extension line from the fence's top.
+# a view").
 SECTION_B_KEEP: dict[str, tuple[float, float]] = {
-    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0113),
+    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0066),
 }
+# The roots' limits (owner audit 2026-11-29, inside-corner seats), each its
+# own note with its leader's tip on the corner. The fence's in section A-A,
+# where the fence face meets Z0 in a corner and nothing else is dimensioned
+# off the fence's top to the right of it: one row over Z0 under the pocket
+# walls' 4X 1.50 line, its leader down-left into the corner from the air
+# side. The stop's on the top view, where the stop face is a line from the
+# notch to the front edge: two rows left of the plate between the front
+# edge's and the clamp taps' extension lines (the one free lane there; one
+# row is wider than it), its leader level onto the stop face across the
+# stop's top. Note positions are the text's upper-left corner.
+FENCE_ROOT_TIP = section_a_xy(0.0, spec.PLATE_TOP_Z)
+FENCE_ROOT_NOTE_XY = (FENCE_ROOT_TIP[0] + 0.010, FENCE_ROOT_TIP[1] + 0.0085)
+_STOP_ROOT_LANE_Y = (
+    top_xy(0.0, spec.FRONT_EDGE_Y)[1] + top_xy(0.0, spec.CLAMP_SCREW_Y)[1]
+) / 2.0
+STOP_ROOT_TIP = (top_xy(0.0, 0.0)[0], _STOP_ROOT_LANE_Y)
+STOP_ROOT_NOTE_XY = (_LEFT_X - 0.0285, _STOP_ROOT_LANE_Y + 0.0045)
 # Both holes' callouts on the top view. The clamp taps' on clamp 4's drill,
 # its text below right of the plate. The hub hole's on its counterbore's rim,
 # its text left of B-B's cutting line's end (clear of its arrow and letter)
@@ -467,7 +483,7 @@ requirement(
     fields={
         "plane": (_plane("y", 0.0), ("__frame__",)),
         "root_radius_max": (spec.FENCE_ROOT_R_MAX, ("FENCE_ROOT_R_MAX",)),
-        "root_callout": (spec.FENCE_ROOT_CALLOUT, ("FENCE_ROOT_CALLOUT",)),
+        "root_callout": (spec.FENCE_ROOT_NOTE, ("FENCE_ROOT_NOTE", (_SELF, "FENCE_ROOT_NOTE_XY"))),
     },
 )
 requirement(
@@ -478,7 +494,7 @@ requirement(
     fields={
         "plane": (_plane("x", 0.0), ("__frame__",)),
         "root_radius_max": (spec.FENCE_ROOT_R_MAX, ("FENCE_ROOT_R_MAX",)),
-        "root_callout": (spec.FENCE_ROOT_CALLOUT, ("FENCE_ROOT_CALLOUT",)),
+        "root_callout": (spec.STOP_ROOT_NOTE, ("STOP_ROOT_NOTE", (_SELF, "STOP_ROOT_NOTE_XY"))),
     },
 )
 requirement(
@@ -1146,6 +1162,14 @@ def build(adapter: Any) -> dict[str, str]:
     adapter.currentModel.GraphicsRedraw2()
     _clamp_tap_callout(adapter, top)
     _hub_hole_callout(adapter, top)
+    add_leader_note(
+        adapter, spec.FENCE_ROOT_NOTE, text_xy=FENCE_ROOT_NOTE_XY,
+        attach_xy=FENCE_ROOT_TIP, view=section_a, label="fence root limit",
+    )
+    add_leader_note(
+        adapter, spec.STOP_ROOT_NOTE, text_xy=STOP_ROOT_NOTE_XY,
+        attach_xy=STOP_ROOT_TIP, view=top, label="stop root limit",
+    )
     for view in (top, section_a, section_b):
         set_hidden_lines_removed(adapter, view)
     _show_section_cosmetic_threads(adapter, section_b, label="section B-B")

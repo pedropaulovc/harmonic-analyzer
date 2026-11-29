@@ -199,7 +199,8 @@ def test_callouts_name_what_each_size_clears() -> None:
     assert callouts["BodyLength"] == "SHOULDER BELOW\nMHA-CH-13-TL-01 FLOOR"
     assert callouts["OverallLength"] == "PILOT TOP BELOW\nMHA-CH-13 TOP FACE"
     assert callouts["ChamferSize"] == "X 45\u00b0"
-    assert callouts["BodyChamferSize"] == "X 45\u00b0"
+    assert "BodyChamferSize" not in callouts
+    assert spec.BODY_CHAMFER_NOTE == ".06 X 45\u00b0"
     assert _config.parts("ch-rocker-strap-tl-sub-plate")["number"] == spec.PLATE_NUMBER
     assert _config.parts("ch-rocker-strap")["number"] == spec.STRAP_NUMBER
 
@@ -212,8 +213,8 @@ def test_places_and_bands_are_the_parts() -> None:
         "OverallLength": 3,
         "PilotDia": 3,
         "ChamferSize": 2,
-        "BodyChamferSize": 2,
     }
+    assert spec.BODY_CHAMFER_PLACES == 2
     # Every size takes its title-block row: no explicit band, no reference.
     assert model_toleranced_dimensions(part) == {}
     tree = _tree(Path(part.__file__))
@@ -338,13 +339,33 @@ def _sheet_boxes() -> dict[str, Box]:
             keep["ChamferSize"][0] - 0.008,
             keep["ChamferSize"][0] + 0.008,
         ),
-        # .06 / X 45°, the same width.
-        "seat chamfer": _block(
-            keep["BodyChamferSize"],
-            keep["BodyChamferSize"][0] - 0.008,
-            keep["BodyChamferSize"][0] + 0.008,
+        # The seat chamfer's note, one row ~22 mm wide from its upper-left.
+        "seat chamfer": (
+            drawing.BODY_CHAMFER_NOTE_XY[0],
+            drawing.BODY_CHAMFER_NOTE_XY[0] + 0.022,
+            drawing.BODY_CHAMFER_NOTE_XY[1] - 0.0036,
+            drawing.BODY_CHAMFER_NOTE_XY[1],
         ),
     }
+
+
+def test_the_seat_chamfer_note_leads_onto_its_chamfer_under_the_body_extension_line() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats). The tip is the upper
+    seating chamfer's middle; the leader runs from the note right of the
+    body's bottom face under 45 degrees, so it crosses that face's line over
+    its end (in the air over the chamfer) and stays under the body Ø's
+    upper extension line."""
+    leg = spec.BODY_CHAMFER * drawing._S
+    top = drawing.SIDE_CENTER[1] + spec.BODY_DIA / 2.0 * drawing._S
+    tip_x, tip_y = drawing.BODY_CHAMFER_TIP
+    assert (tip_x, tip_y) == pytest.approx((drawing.BOTTOM_X - leg / 2.0, top - leg / 2.0))
+    text_x, text_top = drawing.BODY_CHAMFER_NOTE_XY
+    row_mid = text_top - 0.0018
+    assert text_x > drawing.BOTTOM_X and text_top < top
+    slope = (tip_y - row_mid) / (tip_x - text_x)
+    assert abs(slope) < 1.0
+    y_at_face = tip_y + slope * (drawing.BOTTOM_X - tip_x)
+    assert top - leg < y_at_face < top
 
 
 def test_the_end_view_projects_level_with_the_side_view() -> None:

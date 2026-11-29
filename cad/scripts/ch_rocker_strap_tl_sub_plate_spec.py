@@ -202,7 +202,13 @@ FENCE_ROOT_R_MAX = 0.005 * INCH
 BLANK_EDGE_CHAMFER_LEFT_MIN = PLAN_BLANK_EDGE_CHAMFER_MIN - PLAN_FACE_CUT_MAX
 if BLANK_EDGE_CHAMFER_LEFT_MIN - FENCE_ROOT_R_MAX < 0.001 * INCH:
     raise AssertionError("a fence or stop root lifts the strap blank off Z0")
-FENCE_ROOT_CALLOUT = f"FENCE AND STOP ROOTS R{inch_text(FENCE_ROOT_R_MAX, 3)} MAX"
+# Each root's limit is its own leadered note on a view that shows the
+# corner (machinist review, farm run 20261129T174037813Z: a third row on
+# the fence height named no corner): the fence's in section A-A, where its
+# root is a corner, the stop's on the top view's stop face.
+FENCE_ROOT_LIMIT = f"R{inch_text(FENCE_ROOT_R_MAX, 3)} MAX"
+FENCE_ROOT_NOTE = f"FENCE ROOT {FENCE_ROOT_LIMIT}"
+STOP_ROOT_NOTE = f"STOP ROOT\n{FENCE_ROOT_LIMIT}"
 
 
 def _in_rounded_notch(
@@ -564,7 +570,7 @@ POCKET_SEAT_FLAG = f"SEE NOTE {POCKET_SEAT_NOTE_NUMBER}"
 DIMENSION_CALLOUTS: dict[str, str] = {
     "PocketBackWallY": POCKET_SEAT_FLAG,
     "PocketDepth": POCKET_SEAT_FLAG,
-    "FenceHeight": f"CLEARS {STRAP_NUMBER} STRAP TOP FACE\n{FENCE_ROOT_CALLOUT}",
+    "FenceHeight": f"CLEARS {STRAP_NUMBER} STRAP TOP FACE",
 }
 # The taps' native callouts: DRILL after the drill's Ø, the clamp taps'
 # count. The hub hole's, four rows (the audit's limit): its drill, its

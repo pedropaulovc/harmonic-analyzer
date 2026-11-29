@@ -3071,8 +3071,8 @@ def test_one_draft_angle_prints_for_each_band_on_sheet_sevens_elevation() -> Non
     callouts = drawing.DATUM_FRONT_CALLOUTS
     assert set(callouts) == set(drawing.DATUM_FRONT_TEXT_OFFSETS) == set(keep)
     faces = {
-        "WebRingDraft": ("WEBS", "CROSSBAR", "POCKETS", "GUSSETS", "PADS", "SET-BOSS SIDES"),
-        "BossesUpperDraft": ("FLANGE RIMS", "SET-BOSS FACE", "4X BOSS", "HUB BARRELS"),
+        "WebRingDraft": ("WEBS", "CROSSBAR", "POCKETS", "GUSSETS", "PADS", "SET-SCREW BOSS SIDES"),
+        "BossesUpperDraft": ("FLANGE RIMS", "SET-SCREW BOSS FACE", "4X BOSS", "HUB BARRELS"),
     }
     # The added draft's band is the tighter one (the title block's angle row
     # is ±1°), so rule 4 has its callout say what the 2° minimum holds, and

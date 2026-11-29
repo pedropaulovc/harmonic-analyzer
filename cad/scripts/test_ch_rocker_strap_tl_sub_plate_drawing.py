@@ -1141,15 +1141,34 @@ def test_each_three_place_section_size_names_the_strap_feature_it_serves() -> No
     checks: .XX's band would break it). mr6: one line of six words or fewer
     besides the drawing number, in rule 3's "CLEARS ..." form."""
     for name, feature in (("FenceHeight", "TOP FACE"),):
-        # Owner audit 2026-11-29 (inside-corner seats): the roots' limit is a
-        # requirement row under the reason, not a second reason.
-        words, roots = spec.DIMENSION_CALLOUTS[name].split("\n")
-        assert roots == spec.FENCE_ROOT_CALLOUT == "FENCE AND STOP ROOTS R.005 MAX"
+        words = spec.DIMENSION_CALLOUTS[name]
         assert spec.STRAP_NUMBER in words and feature in words, name
         assert words.startswith("CLEARS ") and "\n" not in words, name
         assert len(words.replace(spec.STRAP_NUMBER, "").split()) <= 6, name
         assert "FACE CUT" not in words and spec.DRAWING_PRECISION_BY_NAME[name] == 3
     assert spec.FENCE_HEIGHT + spec.XX > spec.FENCE_TOP_LIMIT
+
+
+def test_each_root_limit_is_its_own_note_led_to_its_corner() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats); machinist review, farm
+    run 20261129T174037813Z: the roots' limit as a third row of the fence
+    height named no corner. The fence's root note leads into section A-A's
+    fence corner from the air side, under the pocket walls' rows; the stop's
+    leads level onto the top view's stop face, in the lane between the front
+    edge's and the clamp taps' extension lines."""
+    assert spec.FENCE_ROOT_NOTE == "FENCE ROOT R.005 MAX"
+    assert spec.STOP_ROOT_NOTE == "STOP ROOT\nR.005 MAX"
+    assert "ROOT" not in spec.DIMENSION_CALLOUTS["FenceHeight"]
+    assert drawing.FENCE_ROOT_TIP == drawing.section_a_xy(0.0, 0.0)
+    text_x, text_top = drawing.FENCE_ROOT_NOTE_XY
+    assert text_x > drawing.FENCE_ROOT_TIP[0] and text_top > drawing.FENCE_ROOT_TIP[1]
+    assert text_top < drawing.SECTION_A_KEEP["PocketNearWallY"][1] - 0.003
+    stop_x, stop_y = drawing.STOP_ROOT_TIP
+    assert stop_x == drawing.top_xy(0.0, 0.0)[0]
+    front = drawing.top_xy(0.0, spec.FRONT_EDGE_Y)[1]
+    clamps = drawing.top_xy(0.0, spec.CLAMP_SCREW_Y)[1]
+    assert front < stop_y < clamps
+    assert drawing.STOP_ROOT_NOTE_XY[1] < clamps and drawing.STOP_ROOT_NOTE_XY[0] < drawing._LEFT_X
 
 
 def test_the_pocket_s_tight_sizes_flag_one_note_naming_the_clamp() -> None:

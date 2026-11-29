@@ -44,6 +44,7 @@ from _drawing_common import (
 )
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision, move_model_dimension
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -125,9 +126,6 @@ END_KEEP = {
 # right of the body's bottom face, under the body Ø's lower extension line;
 # the overall length further down, left of the pilot's top. The chamfer's
 # leg stays below-left of the pilot's top corner, above the overall block;
-# the body's seating chamfer (owner audit 2026-11-29) over the body's
-# bottom corner, above the body's top edge and left of the body Ø's block,
-# so no row sits on that Ø's upper extension line.
 SIDE_KEEP = {
     "BodyLength": (
         BOTTOM_X + LENGTH_BLOCK_HALF_WIDTH + 0.007,
@@ -138,8 +136,19 @@ SIDE_KEEP = {
         SIDE_CENTER[1] - BODY_HALF - 0.034,
     ),
     "ChamferSize": (TOP_X - 0.018, SIDE_CENTER[1] - PILOT_HALF - 0.010),
-    "BodyChamferSize": (BOTTOM_X - 0.010, SIDE_CENTER[1] + BODY_HALF + 0.012),
 }
+# The body's seating chamfer (owner audit 2026-11-29; spec.BODY_CHAMFER_NOTE),
+# a leadered note: its text right of the body's bottom face, inside the
+# body Ø's extension lines and short of its dimension line, its leader
+# level enough (under 45 deg) to reach the upper chamfer's middle across
+# the air over the face's end, under the Ø's upper extension line. The note
+# position is the text's upper-left corner.
+_BODY_CHAMFER_LEG = spec.BODY_CHAMFER * _S
+BODY_CHAMFER_TIP = (
+    BOTTOM_X - _BODY_CHAMFER_LEG / 2.0,
+    SIDE_CENTER[1] + BODY_HALF - _BODY_CHAMFER_LEG / 2.0,
+)
+BODY_CHAMFER_NOTE_XY = (BOTTOM_X + 0.010, SIDE_CENTER[1] + BODY_HALF - 0.0044)
 # The moved diameters (r1: the body's block sat on the side view's outline;
 # the pilot's stacked on the bore's). The pilot's dimension line runs just
 # left of the pilot, up to its block in the top-left corner, which hangs left
@@ -309,20 +318,20 @@ requirement(
     requirements=("leg",),
     fields={
         "leg": (
-            limits(spec.BODY_CHAMFER, _P["BodyChamferSize"], unit=spec.UNIT),
-            ("BODY_CHAMFER", "UNIT", (_SELF, "SIDE_KEEP")),
+            limits(spec.BODY_CHAMFER, spec.BODY_CHAMFER_PLACES, unit=spec.UNIT),
+            ("BODY_CHAMFER", "BODY_CHAMFER_PLACES", "UNIT", (_SELF, "BODY_CHAMFER_NOTE_XY")),
         ),
         "leg_nominal": (spec.BODY_CHAMFER, ("BODY_CHAMFER",)),
         "leg_min_for": (
             "counterbore floor corner",
             ("BODY_CHAMFER_MIN", "COUNTERBORE_FLOOR_CORNER_R_MAX"),
         ),
-        "angle_deg": (45.0, ("DIMENSION_CALLOUTS",)),
+        "angle_deg": (45.0, ("BODY_CHAMFER_NOTE",)),
         "edge_of": ("outer", ("BODY_CHAMFER_FEATURE",)),
         "at_end": ("datum_end", ("BODY_CHAMFER_FEATURE",)),
-        "callout": (_C["BodyChamferSize"], ("DIMENSION_CALLOUTS",)),
+        "callout": (spec.BODY_CHAMFER_NOTE, ("BODY_CHAMFER_NOTE",)),
     },
-    precision={"leg": _P["BodyChamferSize"]},
+    precision={"leg": spec.BODY_CHAMFER_PLACES},
 )
 
 
@@ -416,6 +425,10 @@ def build(adapter: Any) -> dict[str, str]:
     # sheet only proves the import kept them, and its text.
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     _assert_part_text(adapter, annotations)
+    add_leader_note(
+        adapter, spec.BODY_CHAMFER_NOTE, text_xy=BODY_CHAMFER_NOTE_XY,
+        attach_xy=BODY_CHAMFER_TIP, view=side, label="body seating chamfer",
+    )
     # The side view's axis (the template centre-marks the end view's circles
     # as the view is placed, draw_mg_wheel_drum).
     add_view_centerline(
