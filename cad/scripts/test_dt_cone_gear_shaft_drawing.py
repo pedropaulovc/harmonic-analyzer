@@ -137,7 +137,7 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
     assert dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE == "FLOOR CORNERS\nR.004 MAX"
     # Codjiflo review of #3841: its rows end inside the right border's 2 mm
     # clearance at the drawing's measured callout glyph width (the native
-    # proof boxes the note's extent too).
+    # proof boxes the note's text too, without its leader).
     (a_section,) = drawing.D_SECTIONS
     tip_x = (
         a_section.centre[0]
@@ -178,6 +178,76 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
         }
     ]
     assert inside == ["Sec1KeyseatS"]
+
+
+def test_the_keyseat_corner_note_is_measured_without_its_leader(monkeypatch):
+    """Codjiflo review of #3841, round 2: ``INote.GetExtent`` boxes the
+    leader, whose tip lies inside A-A's face by design, so the layout proof
+    takes the note's text block from its display data and its leader apart."""
+    (section,) = drawing.D_SECTIONS
+    tip = (0.30, 0.17)
+    rows = dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE.splitlines()
+    height = 0.0025
+    text_left = tip[0] + drawing.KEYSEAT_CORNER_NOTE_OFFSET[0]
+    text_top = tip[1] + drawing.KEYSEAT_CORNER_NOTE_OFFSET[1]
+    leader = (text_left, text_top - height, 0.0, tip[0], tip[1], 0.0)
+
+    class Data:
+        def GetTextCount(self):  # noqa: N802
+            return len(rows)
+
+        def GetTextAtIndex(self, index):  # noqa: N802
+            return rows[index]
+
+        def GetTextPositionAtIndex(self, index):  # noqa: N802
+            return (text_left, text_top - (index + 1) * 1.5 * height, 0.0)
+
+        def GetTextRefPositionAtIndex(self, _index):  # noqa: N802
+            return 1  # swLOWER_LEFT
+
+        def GetTextHeightAtIndex(self, _index):  # noqa: N802
+            return height
+
+        def GetTextAngleAtIndex(self, _index):  # noqa: N802
+            return 0.0
+
+    class Annotation:
+        def GetDisplayData(self):  # noqa: N802
+            return Data()
+
+        def GetLeaderCount(self):  # noqa: N802
+            return 1
+
+        def GetLeaderPointsAtIndex(self, _index):  # noqa: N802
+            return leader
+
+    class Note:
+        def GetAnnotation(self):  # noqa: N802
+            return Annotation()
+
+        def GetExtent(self):  # noqa: N802
+            return (tip[0], tip[1], 0.0, text_left + 0.03, text_top, 0.0)
+
+    placed = []
+    monkeypatch.setattr(drawing, "_early_bound", lambda raw, _name: raw)
+    monkeypatch.setattr(
+        drawing, "model_points_in_view", lambda _a, _v, points, *, label: (tip, (tip[0], 0.18))
+    )
+    monkeypatch.setattr(
+        drawing,
+        "add_leader_note",
+        lambda _a, text, **kwargs: placed.append((text, kwargs)) or Note(),
+    )
+    ink = drawing._add_keyseat_corner_note(object(), object(), section, 1)
+    assert placed[0][0] == dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE
+    assert placed[0][1]["attach_xy"] == tip
+    # The text block starts right of the tip and holds both rows; the leader
+    # runs from the text to the tip, which the box does not reach.
+    assert ink.text[0] == pytest.approx(text_left)
+    assert ink.text[1] == pytest.approx(text_top - 2 * 1.5 * height)
+    assert ink.text[3] == pytest.approx(text_top - 1.5 * height + height)
+    assert not (ink.text[0] <= tip[0] <= ink.text[2] and ink.text[1] <= tip[1] <= ink.text[3])
+    assert ink.leader == (((text_left, text_top - height), tip),)
 
 
 def test_every_tight_band_names_its_mate_and_fit_route():

@@ -678,13 +678,12 @@ def _collar_callout_dy(text: Box, finish: Box, finish_leader: Sequence[Segment])
     return max([0.0] + [top + CLEAR_GAP_M + PLACE_SETTLE_M - text[1] for top in under])
 
 
-def _dimension_text_box(annotation: Any, label: str) -> Box:
-    """A dimension's rendered text block: every text item it draws (value,
-    stacked band, callout lines), boxed by the layout audit's estimator, since
-    no API returns a text's width."""
-    annotation = _early_bound(annotation, "IAnnotation")
-    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    data = _early_bound(display.GetDisplayData(), "IDisplayData")
+def _display_text_box(display_data: Any, label: str) -> Box:
+    """An annotation's rendered text block: every text item its display data
+    draws (a dimension's value, stacked band and callout lines; a note's
+    rows), boxed by the layout audit's estimator, since no API returns a
+    text's width.  Lines (a leader, a dimension line) are not text."""
+    data = _early_bound(display_data, "IDisplayData")
     boxes = []
     for index in range(int(data.GetTextCount())):
         anchor = [float(value) for value in data.GetTextPositionAtIndex(index)]
@@ -706,6 +705,13 @@ def _dimension_text_box(annotation: Any, label: str) -> Box:
         max(box.xmax for box in boxes),
         max(box.ymax for box in boxes),
     )
+
+
+def _dimension_text_box(annotation: Any, label: str) -> Box:
+    """A dimension's rendered text block (``_display_text_box``)."""
+    annotation = _early_bound(annotation, "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    return _display_text_box(display.GetDisplayData(), label)
 
 
 def _collar_text(adapter: Any, collar: Any, label: str) -> tuple[Any, Box]:
@@ -797,6 +803,13 @@ def _prepare_d_section(adapter: Any, view: Any, section: DSection) -> None:
         raise RuntimeError(f"section {section.label} is a partial section")
 
 
+class NoteInk(NamedTuple):
+    """A leader note's text block (no leader) and its leader's runs."""
+
+    text: Box
+    leader: tuple[Segment, ...]
+
+
 class PlacedSection(NamedTuple):
     """The built section and the ink its layout proof measures."""
 
@@ -806,7 +819,7 @@ class PlacedSection(NamedTuple):
     dimensions: tuple[Any, ...]
     caption: Box
     # Leader notes the section owns (A-A's keyseat corner note), by name.
-    notes: Mapping[str, Box]
+    notes: Mapping[str, NoteInk]
 
 
 def _axis_sign(adapter: Any, side: Any) -> int:
@@ -1010,7 +1023,7 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
                 if name in names
             },
         )
-        notes: dict[str, Box] = {}
+        notes: dict[str, NoteInk] = {}
         if section.land == KEYED_LAND:
             set_dimension_callouts(
                 adapter,
@@ -1027,11 +1040,15 @@ def _add_d_sections(adapter: Any, side: Any, sign: int) -> list[PlacedSection]:
     return placed
 
 
-def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: int) -> Box:
+def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: int) -> NoteInk:
     """The keyseat's floor corners on A-A: a leader note, owned by the
     section, its tip on the floor corner that projects lower on the sheet.
-    Returns the note's extent, which the section layout proof holds inside
-    the frame and clear of its neighbours."""
+
+    Returns the note's text block and its leader, apart: ``INote.GetExtent``
+    boxes the leader too, and its tip lies inside the face by design, so the
+    extent could never clear the face (Codjiflo review of #3841, round 2).
+    The section layout proof holds the text inside the frame and clear of its
+    neighbours, and the leader off every neighbour but the face it points at."""
     floor = cone_land_key.KEYSEAT_FLOOR_OFFSET_MM / 1000.0
     half = cone_land_key.KEYSEAT_WIDTH_MM / 2000.0
     corners = model_points_in_view(
@@ -1051,12 +1068,16 @@ def _add_keyseat_corner_note(adapter: Any, view: Any, section: DSection, sign: i
         view=view,
         label=label,
     )
-    values = tuple(float(value) for value in (note.GetExtent() or ()))
-    if len(values) != 6 or not all(map(math.isfinite, values)):
-        raise RuntimeError(f"{label}: invalid note extent {values!r}")
-    box = (values[0], values[1], values[3], values[4])
-    _telemetry.info(f"keyseat corner note: tip={tip!r} text={text_xy!r} box={box!r}")
-    return box
+    annotation = _early_bound(_early_bound(note, "INote").GetAnnotation(), "IAnnotation")
+    text = _display_text_box(annotation.GetDisplayData(), label)
+    leader = tuple(leader_segments(annotation))
+    if not leader:
+        raise RuntimeError(f"{label}: the note's leader is unreadable")
+    _telemetry.info(
+        f"keyseat corner note: tip={tip!r} text_xy={text_xy!r} text={text!r} "
+        f"leader={leader!r} extent={tuple(note.GetExtent() or ())!r}"
+    )
+    return NoteInk(text, leader)
 
 
 def _set_arrows_inside(raw: Any, label: str) -> None:
@@ -1231,6 +1252,9 @@ def _prove_section_layout(
             f"cutting lines: side view {sorted(side_lines)}; expected {expected}"
         )
     groups: dict[str, dict[str, Box]] = {}
+    # Each section leader note's leader and the boxes of its own section it
+    # must stay off (all but the face its tip lands on and its own text).
+    leaders: dict[str, tuple[tuple[Segment, ...], dict[str, Box]]] = {}
     for placed in sections:
         label = f"section {placed.section.label}"
         if _early_bound(placed.view, "IView").GetAnnotationsByType(
@@ -1261,15 +1285,17 @@ def _prove_section_layout(
             name: box for name, box in texts_in_section.items() if name not in cell
         }
         # The section's own leader notes (A-A's keyseat corner note) ride the
-        # same way: inside the frame, off the face, its dimensions, caption
-        # and every other group (Codjiflo review of #3841).
-        for name, box in placed.notes.items():
+        # same way: their text inside the frame, off the face, its dimensions,
+        # caption and every other group (Codjiflo review of #3841).  The
+        # leader ends on the face by design, so only the text box rides; the
+        # leader is held off everything else below.
+        for name, ink in placed.notes.items():
             require_clear(
                 name,
-                box,
+                ink.text,
                 {f"{label} face": placed.face, f"{label} caption": placed.caption, **riders},
             )
-        riders.update(placed.notes)
+        riders.update({name: ink.text for name, ink in placed.notes.items()})
         if placed.section.land == KEYED_LAND:
             s_name = f"{label} dimension 1"
             require_clear(
@@ -1290,6 +1316,18 @@ def _prove_section_layout(
             },
         )
         groups[label] = {label: _union(cell.values()), **riders}
+        leaders.update(
+            {
+                name: (
+                    ink.leader,
+                    {
+                        f"{label} caption": placed.caption,
+                        **{other: box for other, box in riders.items() if other != name},
+                    },
+                )
+                for name, ink in placed.notes.items()
+            }
+        )
     lands = _land_boxes(adapter, side, sign, label="side view")
     for name, boxes in side_lines.items():
         for box_name, box in boxes.items():
@@ -1304,6 +1342,20 @@ def _prove_section_layout(
             require_inside(name, box, region)
             require_clear(name, box, keep_out)
     _require_apart(groups)
+    for name, (leader, own) in leaders.items():
+        others = {
+            box_name: box
+            for group in groups.values()
+            if name not in group
+            for box_name, box in group.items()
+        }
+        hits = [
+            box_name
+            for box_name, box in {**own, **others}.items()
+            if any(distance_to_box(segment, box) < CLEAR_GAP_M for segment in leader)
+        ]
+        if hits:
+            raise RuntimeError(f"{name} leader {leader} runs by {hits}")
     _telemetry.success(
         f"section layout proved: {len(sections)} sections, "
         f"{len(side_lines)} cutting lines, {len(texts)} dimension texts"
