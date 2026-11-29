@@ -43,6 +43,9 @@ if _attributes is not None:
         if entry.partition("=")[0].strip() != "farm.execution"
     )
 os.environ["HARMONIC_SW_AUTOSTART"] = "0"
+# A farm leaf's seat-verdict target: a test watchdog that aborts must never
+# write the pool's file and make it condemn the leaf's live seat.
+os.environ.pop("HARMONIC_SEAT_VERDICT", None)
 # No credentials for the cache or any other Azure resource.
 for _name in (
     "HARMONIC_CACHE_SAS",

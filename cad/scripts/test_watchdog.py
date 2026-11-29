@@ -308,6 +308,9 @@ def test_a_fatal_exit_records_the_seat_verdict_a_pool_asked_for(
         _watchdog, "_seat_fields", {"seat_pid": 9376, "seat_started_epoch_s": 1.5}
     )
     _quiet_abort(monkeypatch)
+    monkeypatch.setattr(
+        _telemetry, "last_activity_op", lambda: "span-start adapter.open_doc"
+    )
     dog, exits = _make(idle=913.0, timeout=900.0)
 
     with pytest.raises(_Exit):
@@ -321,10 +324,9 @@ def test_a_fatal_exit_records_the_seat_verdict_a_pool_asked_for(
         "reason": "op-timeout",
         "seat_pid": 9376,
         "seat_started_epoch_s": 1.5,
-        "last_op": verdict["last_op"],
+        "last_op": "span-start adapter.open_doc",
         "idle_s": 913,
     }
-    assert verdict["last_op"] is None or isinstance(verdict["last_op"], str)
     assert not (tmp_path / f"{target.name}.partial").exists()
 
 

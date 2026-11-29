@@ -260,6 +260,12 @@ def set_seat_provenance(fields: dict[str, object]) -> None:
     }
 
 
+# One writer at a time: an abort can race ``start()``'s clear (a re-run after
+# 89) or a second abort from another monitor thread, and the shared
+# ``.partial`` sibling must not be interleaved.
+_verdict_lock = threading.Lock()
+
+
 def _record_seat_verdict(reason: str, code: int, **fields: object) -> None:
     """Write the seat verdict to ``HARMONIC_SEAT_VERDICT``, if a pool asked.
 
@@ -270,7 +276,8 @@ def _record_seat_verdict(reason: str, code: int, **fields: object) -> None:
     target = os.environ.get(SEAT_VERDICT_ENV)
     if not target:
         return
-    pid = _seat_fields.get("seat_pid")
+    seat = _seat_fields  # one snapshot: set_seat_provenance rebinds it
+    pid = seat.get("seat_pid")
     last_op = fields.get("last_op")
     idle = fields.get("idle_s")
     verdict = {
@@ -278,11 +285,11 @@ def _record_seat_verdict(reason: str, code: int, **fields: object) -> None:
         "exit_code": code,
         "reason": reason,
         "seat_pid": pid if type(pid) is int else None,
-        "seat_started_epoch_s": _seat_fields.get("seat_started_epoch_s"),
+        "seat_started_epoch_s": seat.get("seat_started_epoch_s"),
         "last_op": last_op if isinstance(last_op, str) else None,
         "idle_s": idle if type(idle) is int else None,
     }
-    with contextlib.suppress(Exception):
+    with _verdict_lock, contextlib.suppress(Exception):
         partial = f"{target}.partial"
         with open(partial, "w", encoding="utf-8") as handle:
             json.dump(verdict, handle)
@@ -293,7 +300,7 @@ def _clear_seat_verdict() -> None:
     """Drop a verdict an earlier COM session of this leaf recorded."""
     target = os.environ.get(SEAT_VERDICT_ENV)
     if target:
-        with contextlib.suppress(OSError):
+        with _verdict_lock, contextlib.suppress(OSError):
             os.remove(target)
 
 
