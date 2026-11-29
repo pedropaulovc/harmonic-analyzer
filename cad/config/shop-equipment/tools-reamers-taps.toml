@@ -148,12 +148,10 @@ make = "Shars"
 sku = "404-7303"
 source = "https://www.shars.com/0-124-0-501-over-under-hss-chucking-reamer-set"
 status = "not_received"
-purchase = "Ordered 2026-11-28, Shars Order #200093600 (6:36 PM, FedEx Express Saver): Shars 404-7303, .124-.501 over and under HSS chucking reamer set, $77.88 (the Black Friday code did not apply to it); the same set as tools.reamer-4385. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's .3740-.3745 band. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the set's member is missing or worn. Read the set's label on receipt."
 cite = [
   "Owner (Pedro) 2026-11-28: no separate .3740 reamer purchase; the stub hole is cut with the 404-7303 set's .3740 member.",
-  "Shars Order #200093600 (2026-11-28, 6:36 PM): 404-7303 over/under reamer set, $77.88 (Black Friday code did not apply to it), FedEx Express Saver. Owner (Pedro) 2026-11-28.",
 ]
-note = "Ordered, not received: the .3740 member of the 404-7303 set. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50."
+note = "Ordered 2026-11-28 (not yet received) as a member of the Shars 404-7303 set (tools.reamer-4385 carries its purchase and cite), in place of the McMaster-Carr 3087A55 single. MHA-DT-12-TL-01 stub hole, Ø.3740 +.0005/0 REAM THRU, press fit on TL-VN-50. Shars catalogue p.27: economy reamer band +.0002/-.0000 for sizes thru 1/2 in, so .3740-.3742, inside the hole's .3740-.3745 band. The owner's photo of the set shows a .374 member: mike it on receipt. The set's .3740 is also sold singly as Shars 404-7569, the fallback if the member is missing or worn."
 dia_in = [0.3740, 0.3742]
 
 [tools.reamer-0365]

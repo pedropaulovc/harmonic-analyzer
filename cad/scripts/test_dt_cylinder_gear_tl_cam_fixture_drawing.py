@@ -25,25 +25,29 @@ KIT = "dt_cylinder_gear_tl_cam_turning"
 
 def test_each_press_ream_has_a_reamer_that_cuts_inside_its_band() -> None:
     tools = _shop_equipment.load()["tools"]
-    for key, (dia, (lower, upper)), status, evidence in (
+    for key, (dia, (lower, upper)), status, purchase_key, evidence in (
         # Owner direction 2026-11-28: cut with the Shars 404-7303 set's .3740;
-        # the set was ordered the same day (Shars Order #200093600).
+        # the set was ordered the same day and tools.reamer-4385 carries the
+        # set's purchase for every member.
         (
             "reamer-3740",
             (spec.STUB_HOLE_DIA, spec.STUB_HOLE_DEVIATIONS),
             "not_received",
-            "Shars catalogue p.27",
+            "reamer-4385",
+            "Shars Order #200093600",
         ),
         (
             "reamer-0365",
             (spec.PIN_HOLE_DIA, spec.PIN_HOLE_DEVIATIONS),
             "to_order",
+            "reamer-0365",
             "read live 2026-11-14",
         ),
     ):
         record = tools[key]
         assert record["status"] == status
-        assert evidence in record["purchase"]
+        assert tools[purchase_key]["sku"] == record["sku"]
+        assert evidence in tools[purchase_key]["purchase"]
         low, high = record["dia_in"]
         assert (dia + lower) / INCH - 1e-9 <= low < high <= (dia + upper) / INCH + 1e-9
 
