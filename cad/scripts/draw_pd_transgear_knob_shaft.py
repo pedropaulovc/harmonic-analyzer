@@ -376,7 +376,7 @@ DIMENSION_CALLOUTS_BELOW = {
     "RearChamferSize": REAR_CHAMFER_FUNCTION,
     "FlatEnd": NECK_LINK,
 }
-# Suffixes: D-flat stations link note 3, thread end links note 4, Detail B's
+# Suffixes: D-flat stations link note 3, thread end links note 5, Detail B's
 # neck Ø links note 4 inline (to clear top border), and single limits print
 # MAX/MIN as suffixes because SolidWorks native limits print lowercase.
 DIMENSION_SUFFIXES = {

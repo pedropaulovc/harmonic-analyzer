@@ -105,7 +105,7 @@ HALF_LENGTH = LENGTH * _S / 2.0
 NORTH_FACE_X = SECTION_CENTER[0] + HALF_LENGTH
 
 # Callouts placed outside extension lines hang from the keep point, stepping
-# down by _ROW (3.5 mm text pitch) per line.
+# down by _ROW (5.6 mm pitch for 3.5 mm text) per line.
 _ROW = 0.0056
 _BORE_BLOCK_BELOW_KEEP = 0.0038 - len(BORE_CALLOUT.splitlines()) * _ROW
 # OuterDia sits left of the section between its extension lines. BoreDia,

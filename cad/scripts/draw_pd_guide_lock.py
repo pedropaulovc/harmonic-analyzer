@@ -152,9 +152,9 @@ HOLE_CALLOUT_XY = (0.230, 0.185)
 HOLE_EXTENT_TEXT = "DRILL THRU"
 # Hole coordinates print at title-block .XXX; the pattern callout names the
 # assembly transfer from the platen guide's #4-40 taps (MHA-PD-00; delegated
-# ruling 2026-11-07, owner review #2144) and states the finished edge wall
-# (pd-guide-lock.yaml RV-01). Kept to two lines (<= 23 chars each) to fit
-# between the front and right views.
+# ruling 2026-11-07, no precedent; owner review #2144) and states the finished
+# edge wall (pd-guide-lock.yaml RV-01). Kept to two lines (<= 23 chars each) to
+# fit between the front and right views.
 GUIDE_NUMBER = _config.parts("pd-platen-guide")["number"]
 HOLE_CALLOUT_BELOW = "\n".join((f"TRANSFER FROM {GUIDE_NUMBER}", HOLE_WALL_TEXT))
 
