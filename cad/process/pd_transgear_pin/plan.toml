@@ -97,6 +97,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "One pin, fitted to the reamed MHA-PD-18 arm and to MHA-PD-10, MHA-PD-24 and MHA-PD-25: make and ream them first."],
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2, 3 and 4 wait for them."],
 ]
 
 [cad]
@@ -221,7 +222,8 @@ ref = "feeler-gauges"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "centre-drill"

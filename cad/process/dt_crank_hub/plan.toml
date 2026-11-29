@@ -47,6 +47,7 @@ stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar, on
 shop = "../shop"
 stock_refs = ["1018-round-1"]
 material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
 milling_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units,
@@ -58,7 +59,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "Crank arm MHA-DT-06 is finished before Setup 1"],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4's bore clearing waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4's bore clearing waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -136,7 +137,8 @@ seat_trial_step_in = 0.0002
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "cutoff"

@@ -60,6 +60,7 @@ title = "This job"
 rows = [
   ["Make first", "Make MHA-PD-08 first: Op 70 accepts the pilot on its finished journal. That journal is turned last to the MHA-PD-28 bush's bore, which MHA-PD-00 step 11 reams in the MHA-PD-19 plate, so this cup is made after that ream."],
   ["To order", "To order (not on hand): the .113, .117 and .250–.254 pins (pin-gauge sets)."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -115,7 +116,8 @@ touch_leaf_in = 0.002
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "centre"

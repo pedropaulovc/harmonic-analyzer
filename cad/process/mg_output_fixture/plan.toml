@@ -53,6 +53,7 @@ stock = "{{process.blank_af_in:fraction}} in hex bar, the {{process.blank_x_in:g
 shop = "../shop"
 stock_refs = ["c360-hex-7-16"]
 material_key = "lathe-c360"
+turning_material = "brass"
 milling_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, speeds,
@@ -64,6 +65,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finish", "As machined."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -147,7 +149,8 @@ drill_f_feed_per_min_mm = 243.84
 [[tools]]
 id = "turn"
 name = "AR carbide turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 [[tools]]
 id = "form"
 name = "R.024 full-radius groover (about .048 wide)"

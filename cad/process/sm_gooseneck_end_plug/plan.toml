@@ -29,6 +29,12 @@ turning_material = "steel_1018"
 # lathe's speed ranges, cutting oil); this plug needs nothing more at its head.
 standing = true
 
+[[notes]]
+title = "This job"
+rows = [
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2 and 3 wait for them."],
+]
+
 [cad]
 file = "../../out/features/sm_gooseneck_end_plug/features.toml"
 adapter = "turned_bush"
@@ -75,7 +81,8 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "centre"

@@ -38,6 +38,7 @@ stock = "Qty {{process.quantity:g}}. {{process.bar_dia_in:fraction}} in round ba
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
 material_key = "lathe-1018-cold-finished"
+turning_material = "steel_1018"
 milling_material = "steel_1018"
 
 standing = true
@@ -46,7 +47,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}} × {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} long, the Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}} drilled bore through, the 1/16 pin hole through both walls {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the faced (datum) end."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 5 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 5 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setup 2 waits for them."],
 ]
 
 [cad]
@@ -164,7 +165,8 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 
 [[tools]]
 id = "centre-3"

@@ -250,6 +250,13 @@ height). The opening is the owner-reported fit with the stock hard jaws
 3/8 and 1/2 in 3-flute uncoated carbide end mills (`tools.endmill-carbide-3fl-*`)
 carry cutting settings on 1018 within the PM-30MV's 2800 rpm ceiling
 (`settings.endmill-carbide-3fl-*-1018-cf`), each number cited beside it.
+The lathe's indexable turning tools are prechips holder and insert records
+in `lathe.toml` (owner ruling 2026-11-29): the A R Warner AR holder
+(`tools.lathe-ar`, right-hand, toward the chuck) with one insert per material,
+`tools.lathe-ar-tcgt-hal` for brass, 6061 and 18-8 and
+`tools.lathe-ar-tcmt-hfp` for 1018 and O1. A plan names the one for its
+`turning_material`, which prechips' `turning_inserts` check holds to the
+insert's materials, and its operations print the hand, holder and insert.
 
 `standing.toml` is the shop's **standing instructions** page (owner
 2026-11-25): what is common sense on every traveler (units, speeds, homing
@@ -400,7 +407,9 @@ they need from their process plans. They hold:
   with the part columns empty. A tool's or gauge's ownership is the `status`
   of the inventory record under its shop key in whichever of `tools`,
   `fixtures`, `consumables`, `gauges` and `holders` holds it, or `unrecorded` with no
-  record, no status or (a tool) no `ref`. The md summary line counts the parts
+  record, no status or (a tool) no `ref`; an indexable turning tool (a shop
+  record naming `holder` and `insert`) has no inventory record of its own and
+  reads the less ready of its holder's and insert's. The md summary line counts the parts
   `ready`, `missing` and `no_traveler`. `--format xlsx --out PATH` adds a
   Readiness sheet first: per part, its missing stock rows (`not_received`,
   `to_order`, `no_stock_record`), missing tools and missing gauges (every

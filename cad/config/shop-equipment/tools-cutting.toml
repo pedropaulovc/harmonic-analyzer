@@ -832,36 +832,81 @@ coating = "TiAlN"
 note = "Not owned: buy as needed. Breakage spares (shop holds 1 piece of 88815A18) for shallow steel plates (MHA-CH-13), R.065 corners (MHA-CH-02, MHA-CH-03), MHA-DT-14 seat, MHA-PN-02 .201 slots (#3741), and MHA-PD-27 .219 deep Ø.125 rack-screw counterbores (#3738)."
 
 
-# Lathe inserts, insert code CCMT-32.51, one each. No holder for them is on
-# the packing list; their fit to tools.boring-bar-s10r-sclcr3 is not asserted.
+# Lathe inserts, insert code CCMT-32.51 (ISO CCMT09T304), one each. On hand
+# and unused: no holder on hand takes the 3/8 in IC C (80°) insert (the
+# 10 mm tools.boring-bar-s10r-sclcr3 takes the 1/4 in IC), and the owner
+# bought no SCLC holder for them (ruling 2026-11-29
+# (Pedro): triangle inserts for the owned Warner holders instead, tools.lathe-ar;
+# owning these inserts is no reason to buy holders). McMaster-Carr product
+# pages, read live 2026-11-29, for every member: 3/8 in IC, 5/32 in thick,
+# .173 in hole, R1/64 corner, 7° relief, holder code SCLC.
 [tools.lathe-inserts-ccmt-32-51]
 name = "CCMT-32.51 carbide lathe tool inserts, seven grades"
 kind = "lathe_insert_set"
 status = "on_hand"
 pieces = 7
-cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), lines 2-8, 1 each (descriptions in members)", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
+cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), lines 2-8, 1 each (descriptions in members)", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr product pages 3867N133, 3867N136, 1691N15, 1691N16, 6110N142, 3244A574 and 6110N147, read live 2026-11-29 (specs in members)", "Owner (Pedro) 2026-11-29, via the coordinator: no SCLC holders; buy TCGT-21.51 HAL and TCMT-21.51 HFP packs for the owned Warner holders"]
+note = "Owned, unused: no holder on hand seats them and none is to be bought (owner 2026-11-29)."
 
 [tools.lathe-inserts-ccmt-32-51.members]
-3867N133 = { note = "multiple materials, semi-interrupted cutting, finishing" }
-3867N136 = { note = "multiple materials, semi-interrupted cutting, medium" }
-1691N15 = { note = "economy carbide, aluminum, brass and bronze" }
-1691N16 = { note = "economy carbide, steel and stainless steel" }
-6110N142 = { note = "carbide, steel, semi-interrupted cutting, finishing" }
-3244A574 = { note = "carbide, steel, semi-interrupted cutting, medium" }
-6110N147 = { note = "carbide, steel, semi-interrupted cutting, roughing" }
+3867N133 = { note = "Sandvik, TiAlN PVD, multiple materials, semi-interrupted, finishing, 2 edges; 210 ft/min, .002-.006 in/rev, .004-.055 DOC; $22.64" }
+3867N136 = { note = "Sandvik, TiAlN PVD, multiple materials, semi-interrupted, medium; 520-750 ft/min, .008-.087 DOC; $18.85" }
+1691N15 = { note = "Republic Drill economy carbide, grade C2, uncoated, aluminum, brass and bronze, finishing, 4 edges; $8.90" }
+1691N16 = { note = "Republic Drill economy carbide, grade C6, TiN PVD, steel and stainless steel; $10.90" }
+6110N142 = { note = "Sandvik, TiN CVD, steel, semi-interrupted, finishing; 1200-1500 ft/min, .004-.079 DOC; $23.27" }
+3244A574 = { note = "Sandvik, TiN CVD, steel, semi-interrupted, medium; 1200-1450 ft/min, .003-.009 in/rev, .012-.126 DOC; $23.68" }
+6110N147 = { note = "Sandvik, TiN CVD, steel, semi-interrupted, roughing; 1100-1300 ft/min, .006-.012 in/rev, .039-.157 DOC; $23.27" }
 
-# The A R Warner turning-tool set, LittleMachineShop 4132 (AR, E and AL
-# holders, TCMT-21.51 inserts), recorded owned by photo and LMS package in
-# the 45952b66bc inventory (cad/process/shop/inventory.toml
+# The A R Warner turning-tool set, LittleMachineShop 4132, 3/8 in shanks:
+# the AR (right-hand, toward the chuck) and AL (left-hand, toward the
+# tailstock) holders, each shipped with a TCMT21.52 insert, and the E (60°
+# neutral threading holder) with a TCMT21.51, plus one spare TCMT21.52, a
+# Torx screw and a Torx wrench (LittleMachineShop listing, read live
+# 2026-11-29). Recorded owned by photo and LMS package in the 45952b66bc
+# inventory (cad/process/shop/inventory.toml
 # tools.turning-tools-warner-lms-4132). Keyed by the AR holder the lathe
-# travelers name (cad/process/shop/lathe.toml tools.lathe-ar).
+# travelers name (cad/process/shop/lathe.toml tools.lathe-ar). The shipped
+# inserts are on hand and unused: no plan names them; the plans name the
+# Haas packs below, one per material (owner ruling 2026-11-29).
 [tools.lathe-ar]
-name = "A R Warner carbide turning-tool set (AR, E, AL holders), TCMT-21.51 inserts, R0.4 nose"
+name = "A R Warner carbide turning-tool set (AR, AL, E holders), 3/8 in shanks, TCMT inserts as shipped"
 kind = "insert_holders"
 sku = "4132"
 status = "on_hand"
 pieces = 3
-cite = ["Inventory at 45952b66bc, cad/process/shop/inventory.toml tools.turning-tools-warner-lms-4132: make A R Warner, styles AR/E/AL, insert TCMT-21.51, source LittleMachineShop SKU 4132, by photo + LMS package"]
+cite = ["Inventory at 45952b66bc, cad/process/shop/inventory.toml tools.turning-tools-warner-lms-4132: make A R Warner, styles AR/E/AL, insert TCMT-21.51, source LittleMachineShop SKU 4132, by photo + LMS package", "LittleMachineShop 4132 listing (https://littlemachineshop.com/products/turning-tools-3-8-inch-tcmt-carbide-inserts-a-r-warner), read live 2026-11-29: \"AR and AL tool holders with TCMT21.52 inserts\", \"E threading tool holder with TCMT21.51 insert\", \"1 extra TCMT21.52 carbide insert\", $89.95", "LittleMachineShop indexable-inserts page: TCMT-21.52 is LMS 3417 (ISO TCMT110208, R1/32), TCMT-21.51 LMS 1670"]
+
+[tools.lathe-ar.members]
+AR = { note = "Right-hand: turns toward the chuck. Shipped with a TCMT21.52 (R1/32, uncoated carbide, LMS 3417); the plans fit the Haas inserts below." }
+AL = { note = "Left-hand: turns toward the tailstock. Shipped with a TCMT21.52. No plan names it: no operation turns toward the tailstock." }
+E = { note = "Neutral 60° threading holder. Shipped with a TCMT21.51. No plan names it: the threads are cut with tools.threading-bits-lms-6685 and dies." }
+spare-insert = { note = "The set's spare TCMT21.52 insert. Unused: the plans name the Haas R1/64 inserts." }
+
+# The AR's inserts (owner ruling 2026-11-29 (Pedro): buy both packs; the Haas
+# Winner's Circle price the site shows is the price paid). Their prechips
+# fields (ISO, grade, coating, materials) are cad/process/shop/lathe.toml's,
+# same keys.
+[tools.insert-tcgt-21-51-hal]
+name = "Haas Tooling 02-0737 TCGT2151-HAL / TCGT110204-HAL carbide turning inserts, HTSU10, pack of 5"
+kind = "lathe_insert"
+make = "Haas Tooling"
+sku = "02-0737"
+source = "https://www.haastooling.com/p/02-0737"
+purchase = "One pack of 5, $27.87 with Winner's Circle, the price paid (owner 2026-11-29); list $34.95, sale $30.97; 92 in stock; free delivery from $99 (page read live 2026-11-29)"
+status = "to_order"
+pieces = 5
+note = "For C36000 brass, 6061 and 18-8 in the Warner AR holder (tools.lathe-ar)."
+
+[tools.insert-tcmt-21-51-hfp]
+name = "Haas Tooling 02-0677 TCMT2151-HFP / TCMT110204-HFP carbide turning inserts, HTP15, pack of 5"
+kind = "lathe_insert"
+make = "Haas Tooling"
+sku = "02-0677"
+source = "https://www.haastooling.com/p/02-0677"
+purchase = "One pack of 5, $23.37 with Winner's Circle, the price paid (owner 2026-11-29); list $26.95, sale $25.97; 29 in stock; free delivery from $99 (page read live 2026-11-29)"
+status = "to_order"
+pieces = 5
+note = "For 1018 and annealed O1 in the Warner AR holder (tools.lathe-ar)."
 
 # The cutoff tools. The turned plans part off with the P1 HSS blade on every
 # material (owner 2026-11-21: "p1 hss and 0.252\""). The carbide inserts are
@@ -878,7 +923,7 @@ length_in = 4.3125
 width_in = 0.125
 insert_thickness_in = 0.161
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 41: \"Blade-Style Holder, 4-5/16\" Long x 1/8\" Wide for Cutoff and Grooving Carbide Lathe Tool Insert\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr 3212A119 product page, read 2026-11-21: Width 1/8\", Height 1 1/32\", For Insert Thickness 0.161\", Maximum Depth of Cut 3\", Dorian Tool"]
-note = "Takes .161 in inserts, not the .252 in cutoff-inserts on hand: no on-hand insert fits it (flagged 2026-11-21)."
+note = "Takes .161 in inserts, not the .252 in cutoff-inserts on hand: no on-hand insert fits it (flagged 2026-11-21). Owned, unused: the plans part off with the P1 HSS blade (owner 2026-11-21), and no .161 insert is to be bought."
 
 [tools.cutoff-inserts]
 name = "Cutoff and grooving carbide lathe inserts, neutral, .252 in thick, uncoated C2 and C5"
@@ -888,7 +933,7 @@ pieces = 2
 groove_width_in = 0.252
 length_in = 0.525
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), lines 42 and 40: \"Cutoff and Grooving Carbide Lathe Tool Insert, Neutral, 0.252\" Thick, Uncoated C2 Carbide\" and \"... Uncoated C5 Carbide\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "Owner (Pedro) 2026-11-21: \"p1 hss and 0.252\\\" https://www.mcmaster.com/3212A75/\"", "McMaster-Carr 3212A75 and 3212A76 product pages, read 2026-11-21: Thickness 0.252\", Groove Width 0.252\", Length 0.525\", Radius 0.008\", Dorian Tool; C2 for aluminum, brass, bronze; C5 for steel"]
-note = "A .252 in kerf, and no on-hand holder takes them (cutoff-blade-holder is for .161 in inserts): no plan uses them (flagged 2026-11-21)."
+note = "A .252 in kerf, and no on-hand holder takes them (cutoff-blade-holder is for .161 in inserts): no plan uses them (flagged 2026-11-21). Owned, unused: the plans part off with the P1 HSS blade (owner 2026-11-21), whose 1/16 kerf is a quarter of theirs."
 
 [tools.cutoff-inserts.members]
 C2 = { sku = "3212A75" }

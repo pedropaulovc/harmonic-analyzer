@@ -52,6 +52,7 @@ stock = "{{process.bar_dia_in:fraction}} in round bar: saw one piece {{process.b
 shop = "../shop"
 stock_refs = ["1018-round-5-8"]
 material_key = "rocker-1018-cold-finished"
+turning_material = "steel_1018"
 milling_material = "steel_1018"
 
 standing = true
@@ -60,6 +61,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}} × {{cad.cam_od_length_min_in:.3dot}}–{{cad.cam_od_length_max_in:.3dot}} long; the bore Ø{{cad.bore_dia_min_in:.4dot}}–{{cad.bore_dia_max_in:.4dot}} {{cad.bore_eccentricity_min_in:.3dot}}–{{cad.bore_eccentricity_max_in:.3dot}} off the O.D. axis (thin wall {{cad.bore_thin_wall_min_mm:in.4dot}} min); the #2-56 set-screw hole opposite the thin side, {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_screw_tap_station_max_in:.3dot}} from the front face."],
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -173,7 +175,8 @@ tap_wrench_reach_max_mm = 208.78
 [[tools]]
 id = "turn"
 name = "AR carbide turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
 [[tools]]
 id = "cutoff"
 name = "P1 HSS cutoff blade"

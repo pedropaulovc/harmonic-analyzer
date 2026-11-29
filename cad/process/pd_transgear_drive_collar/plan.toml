@@ -85,7 +85,7 @@ rows = [
   ["Left long", "The body and the pilot leave this traveler long (supply {{cad.rear_face_supply_length_min_mm:in.3dot}} and {{cad.pilot_face_supply_length_min_mm:in.3dot}} MIN): MHA-PD-00 faces both to fit."],
   ["Gauges", "The reamed holes' gauges are their own pins (2 MHA-PD-VN-54 dowels, 1 MHA-PD-VN-70 pin): have them at the mill."],
   ["To order", "To order (not on hand): the .0930 and .0615 reamers and the .001-step pin gauge set."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3's bore clearing waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3's bore clearing waits for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
 ]
 
 [cad]
@@ -199,7 +199,8 @@ ream_feed_per_min_mm = 35.56
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "centre"

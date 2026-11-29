@@ -36,6 +36,7 @@ standing = true
 title = "This job"
 rows = [
   ["To order", "To order (not on hand): the .257 and .261 pin gauges (pin-gauge set) for the bore check."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -79,7 +80,8 @@ touch_leaf_in = 0.002
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar"
+ref = "lathe-ar-tcgt-hal"
+status = "to_order"
 
 [[tools]]
 id = "centre"

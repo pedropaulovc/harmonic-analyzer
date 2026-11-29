@@ -150,7 +150,7 @@ feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle 
 # (the plan's rough_radial_doc_mm and finish_radial_doc_mm); every speed
 # clamps to the lathe's 2000 rpm top speed at these diameters.
 [settings.lathe-ar-light-1018]
-tool = "lathe-ar"
+tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.0508

@@ -28,13 +28,79 @@
 # settings take the 300 rpm start for every material; brass is parted dry,
 # as it is drilled.
 
-# Moved from ch.toml: the rocker hub (ch), washer (ch), collar (dt), ferrule
-# (dt), pinion cam (dt) and spacer (mg) plans read it, and it faces the
-# MHA-CH-06 kit nut. The AR holder is the A R Warner LMS
-# 4132 set's (TCMT insert, R0.4 nose); ownership: cad/config/shop-equipment/
-# tools-cutting.toml tools.lathe-ar, same key.
+# The AR turning tool. Moved from ch.toml: the rocker hub (ch), washer (ch),
+# collar (dt), ferrule (dt), pinion cam (dt) and spacer (mg) plans read it,
+# and it faces the MHA-CH-06 kit nut. The AR holder is the A R Warner LMS
+# 4132 set's; ownership: cad/config/shop-equipment/tools-cutting.toml
+# tools.lathe-ar, same key. Right-hand: it turns toward the chuck, the way
+# every turned plan's AR operation cuts. Its screw-on seat takes the 1/4 in IC
+# triangle, 7° relief: TCMT and TCGT 21.5x, ISO TC_T 1102 (LittleMachineShop
+# 4132 listing, read live 2026-11-29: "Turning Tools, 3/8" Indexable, 3 Piece
+# Set"; the AR and AL ship with TCMT21.52 inserts, the E with TCMT21.51).
+# The set's AL (left-hand, toward the tailstock) and E holders are on hand
+# too; no operation turns toward the tailstock or profiles with them, so no
+# plan names them and they carry no record here.
 [tools.lathe-ar]
-description = "A R Warner AR carbide turning holder, TCMT insert, R0.4 nose (LMS 4132)"
+name = "Warner AR"
+description = "A R Warner AR right-hand turning holder, 3/8 in shank, TCMT/TCGT 21.5x (ISO 1102) screw-on seat (LMS 4132)"
+hand = "right"
+inserts = ["TCMT1102", "TCGT1102"]
+
+# The AR's inserts, one per material (owner ruling 2026-11-29 (Pedro): two
+# Haas packs for the owned Warner holders; ownership, source and price:
+# tools-cutting.toml, same keys). Haas Tooling product pages 02-0737 and
+# 02-0677 (read live 2026-11-29): both 1/4 in IC, .094 thick, R.0157 (0.4 mm)
+# corner, screw-on, .11 hole. 02-0737: grade HTSU10 ("Uninterrupted"), HAL
+# "Aluminum High Positive" chipbreaker, primary material N (aluminium); the
+# page names no coating, and the HAL ground-and-polished aluminium inserts
+# are sold uncoated. 02-0677: grade HTP15 ("Light Interrupted"), HFP "Finishing
+# Positive" chipbreaker, primary P (steel), secondary K (cast iron); the Haas
+# tooling catalogue (2025 US, grades page) gives HTP15 as "Coated Carbide.
+# MT-CVD/CVD - TiN-TiCN-Al2O3-ZrCN ... For steels".
+# Materials: the Haas "Turning Inserts Speeds and Feeds" chart
+# (haastooling.com .../Turning-Inserts-Speeds-and-Feeds_v2.pdf, read live
+# 2026-11-29) lists HTP15 for low-carbon and free-machining steels (P0/P1,
+# 1295 ft/min) and for alloy and tool steels under 330 HB (P3, 625 ft/min:
+# the O1 rod is bought annealed), but not for austenitic stainless (M1); it
+# lists HTSU10 for wrought aluminium (N1, 1605 ft/min), copper, brass and
+# zinc alloys (N4, 850 ft/min) and austenitic stainless (M1, 460 ft/min).
+# So 18-8 (302/304, the turning config's stainless_304) takes the HTSU10
+# insert, not the steel one. The plans' speeds stay the LittleMachineShop
+# carbide rows below; on these diameters most clamp to the lathe's 2000 rpm.
+# The R.0157 nose is the "R0.4 mm" and "R.016" the plans' text reads. The
+# corners printed R.004 to R.010 MAX are finished with the sharp-nose HSS
+# tool (common.toml lathe-tool-sharp-nose), not the AR.
+[tools.insert-tcgt-21-51-hal]
+name = "Haas 02-0737"
+description = "TCGT2151-HAL / TCGT110204-HAL carbide turning insert, HTSU10, polished high-positive aluminium chipbreaker, R1/64 corner"
+iso = "TCGT110204-HAL"
+ansi = "TCGT-21.51"
+grade = "HTSU10"
+coating = "uncoated"
+materials = ["brass", "aluminum_6061", "stainless_304"]
+
+[tools.insert-tcmt-21-51-hfp]
+name = "Haas 02-0677"
+description = "TCMT2151-HFP / TCMT110204-HFP carbide turning insert, HTP15, finishing positive chipbreaker, R1/64 corner"
+iso = "TCMT110204-HFP"
+ansi = "TCMT-21.51"
+grade = "HTP15"
+coating = "MT-CVD coated"
+materials = ["steel_1018", "steel_o1"]
+
+# The AR with each insert: the brass, aluminium and 18-8 plans name the
+# first, the 1018 and O1 plans the second. A steel plan's AR also skims the
+# brass split bush it holds its part in: the steel insert faces brass well,
+# and one insert stays in the holder for the whole plan.
+[tools.lathe-ar-tcgt-hal]
+description = "AR turning tool, Warner AR holder, Haas TCGT-21.51 HAL HTSU10 insert (brass, aluminium, 18-8)"
+holder = "lathe-ar"
+insert = "insert-tcgt-21-51-hal"
+
+[tools.lathe-ar-tcmt-hfp]
+description = "AR turning tool, Warner AR holder, Haas TCMT-21.51 HFP HTP15 insert (1018, O1)"
+holder = "lathe-ar"
+insert = "insert-tcmt-21-51-hfp"
 
 # Every turned plan parts off with the P1 HSS T-type blade, on every material
 # (owner 2026-11-21: "p1 hss and 0.252\""). Ownership: cad/config/
@@ -54,13 +120,13 @@ description = "P1 HSS T-type cutoff blade, 1/16 in wide x 1/2 in high, in the AX
 description = "AXA (series 100) wedge-type quick-change tool post set, LMS 2280: holders No. 1 turning and facing, No. 2 boring, turning and facing, No. 4 heavy-duty boring (5/8 or 3/4 in round shanks), No. 7 parting blade, No. 10 knurling, facing and turning"
 
 [settings.lathe-ar-1018]
-tool = "lathe-ar"
+tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
 feed_mm_rev = 0.1016
 
 [settings.lathe-ar-c360]
-tool = "lathe-ar"
+tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.1016
@@ -184,7 +250,7 @@ feed = "tailstock quill by hand, light and steady, under .005 in/rev, backing ou
 # MHA-CH-13-TL-02 hub plug (6061-T6511 round, to order); its H hole is
 # shallow, drilled without pecking.
 [settings.lathe-ar-6061]
-tool = "lathe-ar"
+tool = "lathe-ar-tcgt-hal"
 material = "lathe-6061"
 sfm = 2820
 feed_mm_rev = 0.1016
@@ -231,7 +297,7 @@ flutes = 3
 feed_unit = "in/min"
 
 [settings.lathe-ar-o1]
-tool = "lathe-ar"
+tool = "lathe-ar-tcmt-hfp"
 material = "lathe-o1-drill-rod"
 sfm = 590
 feed_mm_rev = 0.1016

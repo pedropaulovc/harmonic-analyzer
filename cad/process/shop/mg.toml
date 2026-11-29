@@ -77,7 +77,7 @@ diameter_mm = 6.6294
 # 6.6 in rod on a plain centre): authored, at the low range's 300 rpm so the
 # oiled dead centre does not gall and the slender rod does not whip.
 [settings.mg-lathe-ar-c360-centre]
-tool = "lathe-ar"
+tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 rpm = 300
 feed_mm_rev = 0.0508
