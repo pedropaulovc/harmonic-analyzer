@@ -1,16 +1,17 @@
 r"""Probe: SW Belt/Chain assembly feature via comtypes (pywin32 CreateFeature nulls).
 
 pywin32 late binding returns null from ``IFeatureManager.CreateFeature`` for the
-belt/chain feature-data object -- confirmed across enum 119, early_bound(data),
-early_bound(fm), raw/typed arg, and pre-selection (probe_belt_feature.py). The
-feature is documented to work only early-bound (C#/VBA). comtypes generates real
-early-bound wrappers from the typelib -- the same trick that fixed GetPackAndGo
-(probe_packandgo_comtypes.py) -- so ``CreateFeature`` should return the feature.
+belt/chain feature-data object (confirmed across enum 119, early_bound(data),
+early_bound(fm), raw/typed args, and pre-selection in ``probe_belt_feature.py``).
+The API requires early binding (C#/VBA). comtypes generates early-bound typelib
+wrappers (the approach that fixed ``GetPackAndGo`` in
+``probe_packandgo_comtypes.py``), so ``CreateFeature`` should succeed here.
 
-This proves the FULL path end-to-end: attach to the running SW, open paper-drive,
-find the T12/T24 sprocket components + Front Plane, CreateDefinition(swFmBeltAndChain)
--> set pulley members/diameters/plane -> EngageBelt=True, CreateBeltPart=False ->
-CreateFeature. Reports whether the feature is created, then DISCARDS (no save).
+End-to-end path: attach to running SW, open paper-drive, select the T12/T24
+sprocket components and Front Plane, call ``CreateDefinition(swFmBeltAndChain)``,
+set pulley members/diameters/plane with ``EngageBelt=True`` and
+``CreateBeltPart=False``, call ``CreateFeature``, report result, and discard
+without saving::
 
     uv run python cad/scripts/diagnostics/probe_belt_comtypes.py
 """
@@ -49,11 +50,10 @@ def main() -> int:
     try:
         return _probe(mod, sw, doc)
     finally:
-        # Discard the probe's doc BY TITLE -- never CloseAllDocuments, which would
-        # nuke any OTHER model open on this interactive seat. CloseDoc drops the
-        # unsaved belt edit silently, so the shipped .SLDASM is untouched and a
-        # headless run never hangs on a save modal, even if the probe raises
-        # mid-way (codex #189 round-5, matching the pywin32 probe's finally).
+        # Close only this probe's doc by title (never CloseAllDocuments, which
+        # would close unrelated models open on an interactive seat). CloseDoc
+        # drops unsaved edits without a save modal, even on exception (codex
+        # #189 round-5).
         try:
             sw.CloseDoc(title)
         except Exception as exc:  # noqa: BLE001
@@ -61,10 +61,9 @@ def main() -> int:
 
 
 def _probe(mod: Any, sw: Any, doc: Any) -> int:
-    # comtypes chokes on GetComponents' SAFEARRAY(VT_DISPATCH) return
-    # (KeyError 9). Sidestep it: select each sprocket by name (names known from
-    # the pywin32 dump -- transgear-removable-1=T24 knob, -2=T12 crank) and pull
-    # the single IComponent2 from the SelectionManager (no array marshaling).
+    # comtypes fails on GetComponents' SAFEARRAY(VT_DISPATCH) return (KeyError 9).
+    # Select each sprocket by name (transgear-removable-1=T24 knob, -2=T12 crank)
+    # and pull the IComponent2 from SelectionManager to avoid array marshaling.
     ext = doc.Extension
     selmgr = doc.SelectionManager
     sprockets: dict[str, object] = {}
@@ -81,11 +80,9 @@ def _probe(mod: Any, sw: Any, doc: Any) -> int:
         _telemetry.error(f"could not select both sprockets (got {sorted(sprockets)})")
         return 2
 
-    # FeatureByName lives on IAssemblyDoc (not the IModelDoc2 comtypes typed
-    # `doc` as); QI to it, then GetSpecificFeature2 yields the IRefPlane the belt
-    # setter expects -- the exact route the pywin32 probe used to set
-    # BeltLocationPlane. (GetSelectedObject6 on a "PLANE" pick returns a plane
-    # object that does NOT support IRefPlane and the setter rejects it.)
+    # FeatureByName is on IAssemblyDoc (not IModelDoc2); QI to IAssemblyDoc, then
+    # GetSpecificFeature2 yields the IRefPlane required by BeltLocationPlane
+    # (GetSelectedObject6 on a "PLANE" pick does not support IRefPlane).
     asm = doc.QueryInterface(mod.IAssemblyDoc)
     raw_pf = asm.FeatureByName("Front Plane")
     plane_feat = raw_pf.QueryInterface(mod.IFeature) if raw_pf is not None else None

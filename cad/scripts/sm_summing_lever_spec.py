@@ -1,23 +1,19 @@
-r"""Summing-lever dimensional contract -- the single source of truth shared by
-the part build (``build_sm_summing_lever.py``) and its manufacturing drawing
-(``draw_sm_summing_lever.py``).
+r"""Dimensional contract shared by ``build_sm_summing_lever.py`` and
+``draw_sm_summing_lever.py``.
 
-PURE DATA, no SolidWorks/COM imports (``stock_anchor_geom`` is pure geometry).
-A large green-iron casting: a coefficients plate carrying the 20 channel-spring
-anchor taps on the +X arm, a solid pivot cylinder with hex knife-edge
-trunnions, and a curved summation arm ending in the tapped counter-spring
-anchor boss on the -X arm.  Both anchors are purchased eyebolts that thread
-straight into those taps -- the lever IS their nut -- so this module owns the
-two thread identities and the boss height, and no plain anchor bore exists.
-Values MUST match build_sm_summing_lever.py.
+Pure data with no SolidWorks/COM imports (``stock_anchor_geom`` is pure
+geometry). Models a green-iron casting: a +X coefficients plate carrying 20
+channel-spring anchor taps, a solid pivot cylinder with hex knife-edge
+trunnions, and a curved -X summation arm ending in the tapped counter-spring
+anchor boss. Both purchased eyebolts thread directly into these taps (no
+plain anchor bore). Values must match ``build_sm_summing_lever.py``.
 
-Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths
-stay physical millimetres.  The lever's nominals are kinematic closures
-(knife ridge, spring stations and pitch), spring seats or values other
-subsystems read, so they keep their values and print at the places that
-hold them; every check below takes the printed limits.  Only the R MAX
-limits (knife-ridge round, rib blends) and the knife-edge side band move to
-exact inch values.
+Issue #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay
+in physical millimetres. Kinematic closures (knife ridge, spring stations and
+pitch), spring seats, and cross-subsystem values keep their millimetre values
+and print rounded; checks below use printed limits. Only R MAX limits
+(knife-ridge round, rib blends) and the knife-edge side band use exact inch
+values.
 """
 
 from __future__ import annotations
@@ -43,14 +39,12 @@ from _surface_finish import MACHINED_UM, SurfaceFinishControl
 MM_PER_IN = 25.4
 UNIT = drawing_unit("parts/sm-summing-lever", _config.parts("sm-summing-lever"))
 
-# --- Nominal geometry (mm); plate/web centring per owner issue #2129. ---
+# Nominal geometry (mm); plate/web centring per owner issue #2129.
 PLATE_W = 1.75 * MM_PER_IN  # 44.45 coefficients-plate width (X)
-# Owner ruling 4 (#1038, 2026-11-11): the .300 station pitch lengthens the tap
-# row 134.07 -> 144.78, so the plate's front (-Z) end is extended .25 in. The
-# rear (+Z) end, datum B, the local origin (the installed SUMMING_Z station),
-# the counter boss and the middle rib stay: the body is no longer symmetric
-# about the origin, and every Z station is one of these two ends, never a
-# half length.
+# Owner ruling 4 (#1038, 2026-11-11): .300 pitch lengthens the tap row
+# 134.07 -> 144.78 mm, extending the front (-Z) end .25 in while keeping rear
+# (+Z, datum B), origin (installed SUMMING_Z), counter boss, and mid rib fixed.
+# Every Z station references PLATE_Z_PLUS or PLATE_Z_MINUS, never a half length.
 PLATE_Z_PLUS = 3.0 * MM_PER_IN  # +76.20 rear body end, datum B
 PLATE_Z_MINUS = -3.25 * MM_PER_IN  # -82.55 front body end
 PLATE_L = PLATE_Z_PLUS - PLATE_Z_MINUS  # 158.75 plate / pivot length (Z), 6.25
@@ -63,15 +57,12 @@ SUM_H = 3.0 * MM_PER_IN  # 76.20 summation reach (-X)
 ANCHOR_R = 0.375 * MM_PER_IN  # 9.525 summation-anchor outer radius
 ANCHOR_H = 0.75 * MM_PER_IN  # 19.05 summation-anchor boss height (Y)
 
-# hex knife-edge trunnion (vertex-up).  HEX_W was 8.653 (118.6 deg ridge);
-# narrowed to 8.080 (115.1 deg ridge) so the trunnion still rocks >= 5.0 deg
-# inside the sm-knife-mount bore (the book's Ø12 close bore; Ø.4985 since
-# owner ruling 2026-11-23, tool audit Q13) at the worst case of BOTH parts'
-# bands (``build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG``).  The print
-# holds the ridge to each side face and each upper flank to its side face
-# (below); the width prints as a reference, the vertex height .XXX at HEX_BAND.
-# The hexagon is the knife edge: its mm values stay (#290) and the envelope
-# prints at KNIFE_ENVELOPE_PLACES (.318 / .404 / .159).
+# Hex knife-edge trunnion (vertex-up). Narrowed from 8.653 (118.6 deg) to 8.080
+# (115.1 deg) so worst-case rock stays >= 5.0 deg inside the sm-knife-mount
+# Ø.4985 bore (owner ruling 2026-11-23, tool audit Q13;
+# build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG). Width prints REF;
+# vertex height prints .XXX at HEX_BAND. Keeps mm nominals (#290), printed at
+# KNIFE_ENVELOPE_PLACES (.318 / .404 / .159).
 HEX_W = 8.080
 HEX_H = 10.268
 KNIFE_ENVELOPE_PLACES = 3
@@ -96,23 +87,15 @@ KNIFE_RIDGE_TANGENT_XY = (
     _RIDGE_SETBACK * math.sin(_RIDGE_HALF),
     HEX_H / 2.0 - _RIDGE_SETBACK * math.cos(_RIDGE_HALF),
 )
-# Code review C09 (owner ruling T1, 2026-10-17): the included angle with
-# HexWidth and HexHeight left the ridge's position between the sides and each
-# flank's own angle free; one flank could take the whole angle band.  Detail D
-# instead holds, on both stubs, the ridge sharp RIDGE_FROM_SIDE from EACH side
-# face and each upper flank KNIFE_FLANK_TO_SIDE_DEG to its side face; HexWidth
-# becomes a reference.  The ridge offset carries its own band; the flank angle
-# prints at the title block's ±1° (delegated ruling 2026-11-25 (Main),
-# precedent: the fit-necessity rule of the owner-approved fit policy
-# (drawing-simplicity-policy.md; owner ruling 2026-11-24): a band stays
-# tighter than the title block only when a named check fails at the looser
-# size, and none fails at ±1°; changes the owner's 2026-10-17 T1 number,
-# #2144 (rulings.md D24)): at ±1° the worst
-# knife rock is 8.16° against the 5.0° floor (8.53° at T1's ±.5°), so no check
-# earns the tighter band.  The worst shoulder is
-# the farthest from the ridge with the flattest flank: KNIFE_SHOULDER_X_MAX
-# out and KNIFE_SHOULDER_DROP_MIN down, on a flank KNIFE_FLANK_HALF_MAX_DEG
-# off the vertical.  The edge is gray iron as machined, not hardened (#1611).
+# Code review C09 (owner ruling T1, 2026-10-17): Detail D holds RIDGE_FROM_SIDE
+# from each side face and KNIFE_FLANK_TO_SIDE_DEG on each upper flank (both
+# stubs) so neither ridge position nor individual flank angle can drift;
+# HexWidth prints as reference. Flank angle uses title-block ±1° (delegated
+# ruling 2026-11-25 (Main), precedent: owner-approved fit policy 2026-11-24,
+# drawing-simplicity-policy.md; updates T1 ±.5°, #2144 rulings.md D24): worst
+# knife rock is 8.16° vs 5.0° floor (8.53° at ±.5°). Worst shoulder sits at
+# KNIFE_SHOULDER_X_MAX and KNIFE_SHOULDER_DROP_MIN (flank KNIFE_FLANK_HALF_MAX_DEG
+# off vertical). Edge is gray iron as machined, unhardened (#1611).
 KNIFE_FLANK_TO_SIDE_DEG = round(180.0 - RIDGE_ANGLE_DEG / 2.0, 1)  # 122.4 printed
 KNIFE_FLANK_TO_SIDE_TOL_DEG = angular_band_deg(unit=UNIT)  # the title block's ±1°
 RIDGE_FROM_SIDE = HEX_W / 2.0  # 4.040 from each side face, printed .159
@@ -133,18 +116,13 @@ KNIFE_FLANK_HALF_MAX_DEG = 180.0 - (
 KNIFE_SHOULDER_DROP_MIN = KNIFE_SHOULDER_X_MAX / math.tan(
     math.radians(KNIFE_FLANK_HALF_MAX_DEG)
 )
-# Between the stubs: both are one prism through the body
-# (``build_sm_summing_lever._hex_knife``, read back by
-# ``_assert_knife_sides_coplanar``), so each side face of one stub lies in the
-# same plane as the other's. The print retains the C09 symmetry-to-sides
-# wording for both stubs, not a separate coplanarity requirement.
-# Each ridge stands RIDGE_FROM_SIDE +/-RIDGE_FROM_SIDE_TOL from the SAME
-# side plane, putting the ridges within KNIFE_STUB_RIDGE_OFFSET_MAX of each
-# other. This bound rests on the shared model planes: with independent
-# stub sides, symmetry alone would not tie the +Z ridge to datum A on -Z.
-# The ridges rest on the knife mounts at the stubs' mid-lengths,
-# KNIFE_RIDGE_CONTACT_SPAN apart; their relative offset skews the knife axis
-# and spreads the spring hook arms by up to KNIFE_HOOK_ARM_SPREAD_MAX.
+# Both stubs are one prism through the body (build_sm_summing_lever._hex_knife,
+# verified by _assert_knife_sides_coplanar), so their side faces share planes.
+# Each ridge sits RIDGE_FROM_SIDE +/-RIDGE_FROM_SIDE_TOL from the same side
+# plane, bounding inter-ridge offset to KNIFE_STUB_RIDGE_OFFSET_MAX over
+# KNIFE_RIDGE_CONTACT_SPAN and capping hook-arm spread at
+# KNIFE_HOOK_ARM_SPREAD_MAX. Print keeps C09 symmetry wording without a
+# separate coplanarity frame.
 KNIFE_STUB_RIDGE_OFFSET_MAX = 2.0 * RIDGE_FROM_SIDE_TOL  # 0.1016
 KNIFE_RIDGE_CONTACT_SPAN = PLATE_L + HEX_DEPTH  # 180.467 stub mid to stub mid
 
@@ -182,28 +160,24 @@ SURFACE_FINISHES = (
     ),
 )
 
-# The 20 channel-spring lower anchors (McMaster 9489T111, part ``ch-vn-spring-hook``)
-# thread DIRECTLY into the coefficient plate -- the supplied nut is discarded
-# and each stays bare, nothing torquing it (#2326) -- so each station is a
-# through tap, not a bore:
-# one native seed + a linear pattern. The size is the anchor's own thread, so a
-# supplier change can never leave the lever tapped for the wrong screw.
+# 20 channel-spring lower anchors (McMaster 9489T111, ch-vn-spring-hook) thread
+# directly into the coefficient plate without their supplied nut (#2326): one
+# native through-tap seed + linear pattern, sized from ANCHOR_9489T111.
 HOLE_SPEC = HoleSpec("tapped", ANCHOR_9489T111.thread_size)
 HOLE_X = 39.85
 HOLE_COUNT = 20
 CHANNEL_Z0 = -72.1715  # _cone_axis_constants.FORMER_CHANNEL_Z0 (#1038 re-pitch)
 CHANNEL_PITCH = 7.62  # machine channels.station_pitch_mm, .300
-# The spring stations sit on the channel arm plane, the cam plane
-# (rocker_bank_layout.ARM_MID_DZ = cam_plane.CAM_MID_DZ). Restated,
-# like CHANNEL_Z0/CHANNEL_PITCH, not imported: this spec is read by
-# _interference_contracts, so an import would put the gear-train and channel
-# config into every assembly's closure. test_sm_summing_lever_drawing and
-# test_station_pitch_lockstep pin it (-CHANNEL_PITCH / 2).
+# Spring stations sit on the channel arm / cam plane
+# (rocker_bank_layout.ARM_MID_DZ = cam_plane.CAM_MID_DZ). Kept as a literal
+# because _interference_contracts reads this module, so importing channel
+# config would pull gear-train and channel config into every assembly's
+# closure. test_sm_summing_lever_drawing and test_station_pitch_lockstep pin
+# it (-CHANNEL_PITCH / 2).
 HOLE_Z_OFFSET = -3.81
-# The whole coefficient plate now supplies the spring tap's 1.5D engagement
-# at its printed .XX band. Its top remains the existing spring-eye seat;
-# there is no separate pad or step.
-# All three positive-X rib branches use one tangent wrap/flank/root profile.
+# Full coefficient plate supplies the spring tap's 1.5D engagement at .XX, with
+# its top as the spring-eye seat (no separate pad or step). All three +X ribs
+# share one tangent wrap/flank/root profile.
 RIB_T = 5.08  # every edge/middle rib extrusion, .20 on the ordinary .XX band
 RIB_WRAP_R = 0.6 * MM_PER_IN  # R15.24 around the unchanged R12.70 pivot
 # 1.41 on the .XX grid; at its printed MAX (36.068) clear of the worst
@@ -215,12 +189,12 @@ RIB_BLEND_R_PLACES = 3
 RIB_BLEND_R_BAND = (0.0, -RIB_BLEND_R)  # (upper, lower), R.040 MAX
 RIB_BLEND_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
 
-# The sm-vn-counter-spring lower anchor (McMaster 9490T1, part ``sm-vn-boss-hook``) threads
-# DIRECTLY through the summation-anchor boss on the same no-nut rule, authored
-# natively AFTER the structural ribs so none of them can refill it.
+# Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
+# directly through the summation-anchor boss without a nut, cut after the
+# structural ribs so none can refill it.
 COUNTER_HOLE_SPEC = HoleSpec("tapped", ANCHOR_9490T1.thread_size)
 
-# --- Derived. ---
+# Derived dimensions.
 CYL_DIA = 2.0 * CYL_R  # 25.4
 TIP_X = -SUM_H  # -76.20 summation tip / anchor X
 # Preserve the nominal tangent apex exactly; rounding is drawing-only.
@@ -244,11 +218,10 @@ KNIFE_HOOK_ARM_SPREAD_MAX = (
     / KNIFE_RIDGE_CONTACT_SPAN
 )
 
-# The MODEL owns every printed decimal place (build_sm_summing_lever applies
-# this map; the drawing imports it unchanged).  Inch sheet: .XX on the plain
-# body sizes, every one of which but the stub length (.86) some wall or
-# clearance check reads (none takes the .X row), the plate thickness (.28)
-# among them; the knife envelope and R MAX limits at their own places below.
+# Model-owned decimal places (applied by build_sm_summing_lever, imported
+# unchanged by the drawing). Plain body sizes print .XX (all except stub length
+# .86 feed wall or clearance checks); knife envelope and R MAX limits use their
+# own places below.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PlateProfile": {"PlateWidth": 2, "PlateThickness": 2},
     "CoefficientsPlate": {"PlateLength": 2},
@@ -286,15 +259,14 @@ RIB_WRAP_R_DEVIATIONS = _deviations(
 RIB_REACH_DEVIATIONS = _deviations(RIB_REACH, "EdgeRibFrontProfile", "RibReach")
 
 
-# Drawing prose + marked-dimension contract (DRAWING_DIMENSIONS /
-# ISOMETRIC_VIEW_NOTE) live in ``sm_summing_lever_notes`` --
-# ``build_sm_summing_assembly`` / ``build_sm_knife_mount`` import this module, so
-# drawing-only data here would put every notes edit in their rebuild
-# closures (codex #354).
+# Drawing prose and marked-dimension contract (DRAWING_DIMENSIONS /
+# ISOMETRIC_VIEW_NOTE) live in ``sm_summing_lever_notes`` so notes edits never
+# trigger rebuilds of ``build_sm_summing_assembly`` or ``build_sm_knife_mount``
+# (codex #354).
 
 
-# Manufacturing GD&T limits consumed by the part's drawing projection.  The
-# inch zones are the source; the drawing prints them, the mm table is derived.
+# Manufacturing GD&T limits for the drawing projection (inch zones are
+# authoritative; mm table is derived).
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
     # Ø.010: a THRU tap with no REAM, dowel or register word carries no
     # position tighter (drawing-guidelines.md "Necessity, then the shop
@@ -307,16 +279,12 @@ GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
     key: float(value) * MM_PER_IN for key, value in GEOMETRIC_TOLERANCES_IN.items()
 }
 
-# --- Spring-tap end walls (drawing-guidelines rule 17), at the printed limits. ---
-# The tap row follows the channel stations (CHANNEL_Z0, CHANNEL_PITCH) while
-# the plate ends are this part's own, so a station or pitch change can walk an
-# end tap out of the plate with every other check green (#1038: at the .300
-# pitch the front tap stood 0.22 from the 6.00 plate's end).  Each end tap's
-# thread major -- the purchased hook's shank and neck are no larger -- keeps
-# the rule-17 wall target to its plate end at the worst printed case: the
-# pattern's position zone at both ends and, at the -Z end, the plate length's
-# printed band too (the +Z end face is datum B, which the row's start Z is
-# BASIC from).
+# Spring-tap end walls (drawing-guidelines rule 17) at printed limits.
+# Tap row follows channel stations (CHANNEL_Z0, CHANNEL_PITCH), so check both
+# ends against the plate (#1038: .300 pitch left 0.22 mm at the front of the
+# 6.00 plate). Each end tap's major (purchased hook shank/neck are no larger)
+# keeps the rule-17 wall target at worst case: pattern position zone at both
+# ends plus plate-length band at -Z (+Z end is datum B, BASIC start Z).
 SPRING_TAP_WALL_RADIUS = (
     max(
         THREAD_MAJOR_MM[HOLE_SPEC.size],

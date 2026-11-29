@@ -1,42 +1,37 @@
-r"""Pure-data contract shared by the nameplate, its base seats and the frame.
+r"""Shared geometry contract for the nameplate, its base seats, and the frame.
 
-PURE DATA, no SolidWorks/COM imports. Three scripts read it and none may import the
-others:
+Pure data with no SolidWorks/COM imports. Read by three scripts that stay
+decoupled from one another:
 
-* ``build_fr_nameplate`` -- the plate envelope and its four corner screw stations
-  (``SCREW_XY``, plate-local mm);
-* ``build_fr_harmonic_base`` -- the SAME stations transformed into the machine
-  frame (``MOUNT_HOLE_XZ``), where it through-taps four #4-40 seats the
-  plate's screws thread into. It must NOT import ``build_fr_nameplate``:
-  ``_buildgraph.module_deps_of`` follows sibling ``build_*.py`` imports, so
-  the base (the root of every assembly) would rebuild on each engraving edit;
-* ``build_fr_frame_assembly`` -- the mount transform (``MOUNT_POS`` /
-  ``MOUNT_EULER`` / ``MOUNT_ROWS``, formerly its own ``NAMEPLATE_*``) and the
-  screw stations it drops the four ``sh-vn-brass-fillister-screw`` components onto.
+* ``build_fr_nameplate``: plate envelope and four corner screw stations
+  (``SCREW_XY``, plate-local mm).
+* ``build_fr_harmonic_base``: the same stations in the machine frame
+  (``MOUNT_HOLE_XZ``) for the four #4-40 through-taps. Importing
+  ``build_fr_nameplate`` would cause ``_buildgraph.module_deps_of`` to rebuild
+  the base (root of every assembly) on every engraving edit.
+* ``build_fr_frame_assembly``: mount transform (``MOUNT_POS``, ``MOUNT_EULER``,
+  ``MOUNT_ROWS``) and screw stations for the four
+  ``sh-vn-brass-fillister-screw`` components.
 
 Mount transform (user ruling 2026-10-09; ch. 26 p.71 and ch. 30 p002/p003/p006):
-the brass plate's outline IS the traced DXF outer edge, scaled to the
-3.95 x 1.79 in envelope (the #290 inch rebake). It lies FLAT on the WEST
-(+X) end of the black base deck, decorated side up, read by an operator
-standing west of it.
+the traced DXF outer outline scales to 3.95 x 1.79 in (#290 inch rebake) and
+lies flat on the west (+X) end of the black base deck, engraved side up,
+oriented for an operator standing west of the machine.
 
-The part's decorated face is its FRONT face (+Z local; ``build_fr_nameplate``
-extrudes the body in -Z so the engraving is frontmost and reads with no
-mirror). ``MOUNT_ROWS`` (euler [-90, 90, 0]) lays it flat on the WEST end:
-local +Z (decorated front) -> +Y so the engraving faces up; local +Y (text
-height) -> -X so the text top faces the machine interior and reads upright to
-a west operator; local +X (text length, 3.95) -> -Z so the line runs
-front-back; the .063 body (local -Z) drops onto the deck. The placed point is
-the part origin CORNER (decorated face, x=0/y=0): Y 2.063 lays the decorated
-face on top with the .063 body resting on the deck (2.000); Z 1.975 centres
-the 3.95 line at z 0; X 6.42 sets the plate's west edge .16 inside the black
-deck's west edge at x 6.58. The plate spans x 4.63..6.42, clear of the
-rocker-arm-support foot.
+The decorated face is local +Z (``build_fr_nameplate`` extrudes in -Z so
+engraving reads unmirrored). ``MOUNT_ROWS`` (euler [-90, 90, 0]) maps local +Z
+-> +Y (engraving up), local +Y -> -X (text top toward interior), local +X
+(3.95 length) -> -Z (front-to-back), and the .063 body (local -Z) onto the
+deck. ``MOUNT_POS`` places the decorated-face origin corner (x=0, y=0): Y 2.063
+seats the .063 body on the 2.000 deck, Z 1.975 centres the 3.95 span at z = 0,
+and X 6.42 sets the west edge .16 inside the deck edge at x = 6.58 (spanning
+x 4.63..6.42, clear of the rocker-arm-support foot).
 
 Row convention (``_transforms.rows_from_euler`` / ``assert_component_placed``):
-``MOUNT_ROWS[i]`` is the machine image of local axis ``i``, so a plate-local
-point ``p`` lands at ``MOUNT_POS + sum(p[i] * MOUNT_ROWS[i])``. ``build_fr_frame_assembly``
-asserts the literal rows against ``rows_from_euler(MOUNT_EULER)`` at import.
+``MOUNT_ROWS[i]`` is the machine image of local axis ``i``, so local point
+``p`` maps to ``MOUNT_POS + sum(p[i] * MOUNT_ROWS[i])``.
+``build_fr_frame_assembly`` verifies the literal rows against
+``rows_from_euler(MOUNT_EULER)`` at import.
 """
 
 from __future__ import annotations
@@ -49,9 +44,9 @@ from _printed_tolerance import printed_deviations
 # The sheet prints decimal inch (issue #290, ``drawing_unit: in``).
 UNIT = drawing_unit("parts/fr-nameplate", _config.parts("fr-nameplate"))
 
-# --- Photo-traced DXF measurements BEFORE the 2026-10-09 rebake (mm). ---
-# The brief's 39.892 was rounded; preserve the measured outer-loop height.
-# These data need no DXF/CAD dependency at import.
+# Photo-traced DXF measurements prior to the 2026-10-09 rebake (mm).
+# Keep full measured outer-loop height (the brief rounded to 39.892); stored as
+# literals to avoid DXF/CAD dependencies at import.
 DXF_OUTER_ORIGIN = (5.999999999999993, 7.5538435420827525)
 DXF_OUTER_WIDTH = 88.0
 DXF_OUTER_HEIGHT = 39.8923129158345
@@ -62,11 +57,10 @@ DXF_SCREW_XY = (
     (90.43340909641734, 43.879661102671),
 )
 
-# --- Plate envelope (build_fr_nameplate owns the rest of the plate geometry). ---
-# The #290 rebake scales the traced artwork to an envelope on the .01 grid:
-# the outline DXF defines the profile, so its overall sizes print .XX (no fit
-# or stack reads them). 3.95 x 1.79 is the .01 pair nearest the traced aspect;
-# each axis takes its own scale, 0.035 % apart, invisible in the traced art.
+# Plate envelope (build_fr_nameplate owns the remaining plate geometry).
+# #290 rebake scales traced artwork to the nearest .01 grid pair (3.95 x 1.79;
+# X and Y scale factors differ by 0.035%). Outline DXF defines the profile, so
+# overall sizes print .XX.
 PLATE_WIDTH = 100.33  # 3.95
 PLATE_HEIGHT = 45.466  # 1.79
 DXF_SCALE_X = PLATE_WIDTH / DXF_OUTER_WIDTH
@@ -74,10 +68,9 @@ DXF_SCALE_Y = PLATE_HEIGHT / DXF_OUTER_HEIGHT
 PLATE_THICKNESS = 1.6002  # .063 C260 sheet (OnlineMetals 23624)
 PLATE_THICKNESS_PRECISION = 3
 
-# Shared mechanical installation limits, formerly drawing-only. RV-03 in the
-# nameplate registry preserves the original cosmetic-joint shortfall: these
-# bounds describe the stock screw projecting through the plate, not a newly
-# qualified supplier profile or a new 1.5D claim for the through-tap conversion.
+# Shared mechanical installation limits. RV-03 in the nameplate registry keeps
+# the cosmetic-joint shortfall: these bounds model the stock screw projecting
+# through the plate.
 SCREW_LENGTH_SHORT_ALLOWANCE = 0.02 * 25.4
 SCREW_TIP_INCOMPLETE = 0.75 * _screw.BF_PITCH
 SCREW_ENGAGEMENT_TARGET = 1.5 * _screw.SHANK_DIA
@@ -118,7 +111,7 @@ SCREW_XY = (
     (PLATE_WIDTH - SCREW_STATION, PLATE_HEIGHT - SCREW_STATION),
 )
 
-# --- Mount transform in the machine frame (see the module docstring). ---
+# Mount transform in the machine frame (see module docstring).
 MOUNT_POS = [163.068, 52.4002, 50.165]  # 6.42, 2.063, 1.975
 MOUNT_EULER = [-90.0, 90.0, 0.0]
 MOUNT_ROWS = [[0.0, 0.0, -1.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
@@ -132,17 +125,15 @@ def mount_point(local_xyz: tuple[float, float, float]) -> tuple[float, float, fl
     )
 
 
-# The decorated (front) face's outward normal, local +Z, in the machine frame:
-# +Y (face up). The BACK face therefore looks -Y onto the deck.
+# Decorated (front) face outward normal (local +Z) in machine frame is +Y
+# (face up); back face faces -Y onto the deck.
 MOUNT_NORMAL = tuple(MOUNT_ROWS[2])
-# Machine y of the decorated front face (the screw heads seat on it) and of the
-# back face (the deck it rests on) -- both faces are flat at one y because the
-# plate lies horizontal (MOUNT_NORMAL is +Y).
+# Machine y of decorated front face (screw-head seat) and back face (deck
+# seat); both lie horizontal since MOUNT_NORMAL is +Y.
 MOUNT_FRONT_Y = MOUNT_POS[1]
 MOUNT_BACK_Y = mount_point((0.0, 0.0, -PLATE_THICKNESS))[1]  # 50.8
-# The four screw axes in the machine frame -- the plate-local stations mapped
-# through the mount rows (x = MOUNT_POS[0] - y_local, z = MOUNT_POS[2] - x_local).
-# These are the base's tapped-seat stations; each axis runs along -Y into the deck.
+# Machine-frame screw axes mapped through MOUNT_ROWS (x = MOUNT_POS[0] - y_local,
+# z = MOUNT_POS[2] - x_local); tapped into the base deck along -Y.
 MOUNT_HOLE_XZ = tuple(
     (pt[0], pt[2]) for pt in (mount_point((x, y, 0.0)) for x, y in SCREW_XY)
 )

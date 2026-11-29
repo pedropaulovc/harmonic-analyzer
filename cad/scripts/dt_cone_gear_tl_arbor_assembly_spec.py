@@ -88,7 +88,7 @@ BOM_DESCRIPTIONS: dict[str, str] = {
     NUT: f"HEX NUT {nut.THREAD}, McMASTER-CARR {nut.SKU}",
 }
 
-# --- Poses (kit frame, mm; rows are each part's X/Y/Z images) ---------------------
+# Poses (kit frame, mm; rows are each part's X/Y/Z images)
 IDENTITY_ROWS = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 KIT_COLLAR = collar.CONFIGURATIONS[0]
 if arbor.COLLAR_BY_GEAR[f"{arbor.crank.TEETH}T"] != len(arbor.COLLAR_DIAS) - 1:
@@ -114,49 +114,25 @@ if COLLAR_FAR_Z + nut.THICKNESS > arbor.ARBOR_END_Z:
 if key.END_Z_MM + key.LENGTH >= BLANK_FACE_Z:
     raise AssertionError("the kit's key reaches the collar")
 
-# --- The first cut's index ---------------------------------------------------------
-# Both gear families centre a TOOTH, not a gap, on the keyway's centreline
-# (+X): the cone gears cut each gap half a pitch either side of it (the core
-# gap rotated by pi/N, _cone_gear_native.native_gap_segments; the keyway
-# clock in dt_cone_gear_spec), so a cone blank is indexed half a pitch,
-# either way, from the key on the cutter's radius before the first cut
-# (Codjiflo review of #2664: none would cut the first space on the keyway).
+# First-cut indexing.
+# Both gear families center a tooth on the +X keyway centerline: cone blanks
+# index half a pitch either way from the key before the first cut
+# (_cone_gear_native.native_gap_segments, dt_cone_gear_spec; Codjiflo #2664).
 #
-# The 64T (MHA-DT-07) is indexed 2.27°, not half a pitch, and rightly. Its
-# teeth are straight and inclined beta = 12.02° right hand: each space is a
-# prism the cutter makes in one straight pass (straight_gash). The cutter's plane
-# crosses the gear axis at one station, TOOTH_SPACE_CROSSING (.07) from the
-# chamfered bore face (z = 0; the gear data's row), a quarter face short of
-# mid-face, and there the space it cuts is centred on the radius pointing at
-# the cutter. Along its straight tooth line a space's centre slides round the
-# pitch circle, counter-clockwise about +z as z grows (right hand), by
-# asin((F/2 - crossing) tan(beta) / R) = CRANK_MIDFACE_DRIFT_DEG (.54°) from
-# that station to mid-face. The model (dt_crank_drive_gear_spec.TOOTH_SPACE,
-# straight_gash.midface_gap_azimuth_rad) centres a TOOTH on the keyway at
-# mid-face on the pitch circle, the phase the 16T meshes against, so its
-# spaces' mid-face centres stand half a pitch (2.81°) either side of the key
-# and the seed space's centre at the crossing stands 2.81 - .54 = 2.27°
-# counter-clockwise about +z from it. With the key on the cutter's radius,
-# turning the blank -2.27° about +z (counter-clockwise seen from the
-# chamfered face, which looks along +z) carries that space under the cutter.
-# So the model's index puts a tooth on the key at the blank's mid-face, where
-# the 64T's tooth is centred on it; at the cutter's station it is .54° off.
-# Half a pitch on the 64T would leave its mid-face tooth .54° off the key,
-# over the arbor's setting allowance (KEY_SETTING_ALLOWANCE_DEG): the model's
-# phase, not a function.
+# For the 64T (MHA-DT-07), straight teeth inclined beta = 12.02 deg RH drift
+# CCW about +z as z increases. The cutter plane crosses the gear axis at
+# TOOTH_SPACE_CROSSING (.07 from the chamfered face z = 0), so from crossing to
+# mid-face the gap center shifts by asin((F/2 - crossing) * tan(beta) / R) =
+# CRANK_MIDFACE_DRIFT_DEG (.54 deg). Centering a tooth on +X at mid-face places
+# the seed space 2.81 - .54 = 2.27 deg CCW about +z at the crossing (turn the
+# blank -2.27 deg about +z, CCW viewed from the chamfered face).
 #
-# Nothing in the machine reads the 64T's tooth-to-key clock (fit audit part 2,
-# B13; drawing-guidelines rule 4: a setting nothing needs takes no
-# requirement). The 16T it meshes is match-drilled to MHA-DT-11 wherever it
-# meshes (MHA-DT-00 step 4M; dt_crank_pinion_spec's retention pin), so any
-# 64T phase on the key is taken up there, and error_budget's crank index
-# (timebase.crank_index_deg) is the crank arm's stop repeatability, not this
-# clock. So the 64T row prints no index (NONE, NOT CLOCKED: restoration
-# round 1, 2026-11-25; the machinist review read "2.27° REF" beside "ANY
-# INDEX SERVES" as two instructions); the cone rows keep theirs (a keyed
-# cone gear's clock reaches the pen). CRANK_FIRST_INDEX_DEG and
-# CRANK_FIRST_INDEX_SENSE stay as the model's phase (the test checks the cut
-# against them).
+# Because the mating 16T is match-drilled to MHA-DT-11 at assembly (MHA-DT-00
+# step 4M) and timebase.crank_index_deg tracks crank-arm stop repeatability,
+# nothing reads the 64T tooth-to-key clock (fit audit part 2 B13, rule 4;
+# restoration round 1, 2026-11-25). The setup table prints NONE / NOT CLOCKED
+# for 64T while cone blanks keep their first index. CRANK_FIRST_INDEX_DEG and
+# CRANK_FIRST_INDEX_SENSE remain for cut-model tests.
 CONE_FIRST_INDEX_PITCHES = 0.5
 CRANK_MIDFACE_DRIFT_DEG = math.degrees(
     math.asin(
@@ -199,72 +175,44 @@ def blank_collar(tag: str) -> str:
     return name
 
 
-# --- The machine the kit is set on ------------------------------------------------
-# machining-dfm.md (cutter plan; crossed crank pair): the involute cutter runs
-# on a stub arbor in the PM-30MV's VERTICAL spindle, so its plane is
-# horizontal; the BS-0's axis lies along the table (raised 12° in the
-# vertical plane through it for the 64T); the cutter cuts on the operator's
-# side of the blank, its plane through the head's axis (for the 64T, at the
-# crossing station). The space it cuts is centred on the horizontal radius
-# from the axis toward the operator: the steps name that direction AT THE
-# CUTTER (machinist review of farm 20261114T203106731Z: "toward you" is tied
-# to nothing on the sheet). Directions here are angles about the head's axis
-# in its transverse plane: 0 at the cutter, 90 straight up.
+# Machine setup (machining-dfm.md): involute cutter runs on a stub arbor in the
+# PM-30MV vertical spindle (horizontal cutter plane); BS-0 axis lies along the
+# table (tilted 12 deg vertically for 64T). Cutter enters on the operator side
+# (AT THE CUTTER; machinist review farm 20261114T203106731Z). Angles below are
+# in the head's transverse plane: 0 at the cutter, 90 straight up.
 CUTTER_SIDE_DEG = 0.0
 POINTING_DEG: dict[str, float] = {
     "AT THE CUTTER": CUTTER_SIDE_DEG,
     "AWAY FROM THE CUTTER": CUTTER_SIDE_DEG + 180.0,
 }
 
-# --- The hold ------------------------------------------------------------------------
-# The BS-0's 3-jaw grips item 1's Ø.62 grip, its jaw faces on the grip's
-# step, for the clock and for the whole mount (Codjiflo P2 on #2664: an arbor
-# set between centres would ride the head centre and its dog alone while the
-# tailstock is backed off for the blank, and the clock just set could
-# shift). The chuck holds it while the blank, its collar and item 6 go on, so
-# the clock set on the bare key survives. A cone blank then takes the
-# tailstock centre in item 1's threaded-end centre hole, brought in after
-# item 6 is tight; the 64T's raised head leaves no room for one.
+# Workholding: BS-0 3-jaw grips item 1's Ø.62 end against its step throughout
+# clocking and blank mounting (Codjiflo P2 #2664: mounting between centers
+# risks losing clock when retracting the tailstock). Cone blanks add the
+# tailstock center in item 1's threaded end after tightening item 6; the raised
+# 64T head leaves no tailstock clearance.
 CONE_NUMBER = str(_config.parts("dt-cone-gear")["number"])
 
-# --- The key's clock on the cutter -------------------------------------------------
-# Set before the blank goes on: the key lies wholly under every blank
-# (dt_cone_gear_tl_keyed_arbor_spec), so nothing touches it once one is on
-# (Codjiflo P1 on #2664). Its side faces lie w/2 either side of its centre
-# plane, which holds the axis. With the key pointed away from the cutter,
-# roughly level, a test indicator in the spindle is zeroed on its upper side
-# face at radius r from the axis; the head turns exactly 180° (20 crank
-# turns), bringing the other side face up and the key toward the cutter;
-# the indicator crosses over item 1 by the cross feed and comes back down to
-# the same Z DRO reading on that face, at the mirrored radius. With the
-# centre plane e off level, the first touch stood r sin(e) above a level
-# face's height and the second stands r sin(e) below it, so the reading is
-# 2 r sin(e), whatever w is: equal readings put the centre plane level
-# through the axis, the key straight at the cutter, on its radius, or
-# straight away from it. A level key is never a quarter turn from the
-# cutter (Codjiflo P1 on #2664): the head turns half a turn only if the key
-# points away. Turning the head until the indicator reads half
-# its reading levels that face (the remedy). Only Y and Z move between the
-# touches, so on the 64T's raised head both touches share their axial term
-# at one table X and the reading is 2 r sin(e) / cos(12°), only finer. The
-# least radius a side face shows is the keyseat's edge. The .001 band at the
-# shop's indicator row holds the key's clock well inside the arbor's setting
-# allowance, which the index then shares. The head's spindle is then locked
-# while the blank, its collar and item 6 go on, and unlocked to index.
+# Key clocking (before mounting the blank, since every blank covers the key;
+# Codjiflo P1 #2664). With the key roughly level away from the cutter, zero a
+# spindle test indicator on its upper side face at radius r, rotate the dividing
+# head 180 deg (20 crank turns), cross over in Y and return to the same Z DRO
+# reading on the opposite side face. An angular error e gives 2*r*sin(e)
+# independent of key width (or 2*r*sin(e)/cos(12 deg) on the raised 64T head
+# since X is fixed). Halving the reading levels the key; if pointing away, a
+# 180-deg turn brings it toward the cutter (Codjiflo P1 #2664). Lock the head
+# spindle while mounting blank, collar, and nut, then unlock to index.
 KEY_SIDE_READING = 0.001 * INCH
 KEY_SIDE_LEVER_MIN = arbor.KEYSEAT_EDGE_DEPTH_MIN + arbor.KEYSEAT_FLOOR_MAX
 KEY_CLOCK_FROM_READING_DEG = math.degrees(KEY_SIDE_READING / (2.0 * KEY_SIDE_LEVER_MIN))
 if KEY_CLOCK_FROM_READING_DEG >= arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0:
     raise AssertionError("the key's side-face reading spends half the clock allowance")
 
-# --- The blank the views show -------------------------------------------------------
-# No blank is in the kit, but the views show the 64T's (this sheet's setup) in
-# phantom where it goes (rule 22: order and facing): seated on item 1's
-# shoulder under item 2, as MHA-DT-03-TL-00's sheets show the dividing head
-# they fit. Its chamfered bore face goes toward item 2: that chamfer's mouth
-# can reach past the Ø.50 shoulder at their limits, leaving that face nothing
-# to bear on there; the plain face bears flat on the shoulder, and item 2's
-# face covers the mouth.
+# Phantom blank shown in views (rule 22): 64T blank seated on item 1's shoulder
+# under item 2 (matching MHA-DT-03-TL-00). Chamfered bore face goes toward
+# item 2 because its mouth can exceed the Ø.50 shoulder at worst-case limits,
+# leaving the plain face to bear flat on the shoulder while item 2 covers the
+# chamfer mouth.
 SHOWN_BLANK = arbor.KEYED_GEARS[-1]
 SHOWN_BLANK_OD = crank.OUTSIDE_DIA
 SHOWN_BLANK_FACE = arbor.KIT_BLANK_FACE
@@ -286,20 +234,11 @@ _SEAT_TEXT = "Ø" + arbor.inch_text(
     arbor.SEAT_DIA, arbor.DRAWING_PRECISION_BY_NAME["SeatDia"]
 )
 
-# --- Sheet words ------------------------------------------------------------------
-# The setup table (sheet 1, under the parts list): a ruled table, a row per
-# blank by drawing number and tooth count, the collar item that backs it and
-# its first index's angle and direction (rule 22's setting table; machinist
-# review of farm 20261113T204539922Z: prose lines are not a table). The
-# index's acceptance is the title block's angle, set on the dividing head's
-# own dial (the last fitting step). The title names the station every
-# printed index centres a tooth on the key at: each cone blank's mid-face.
-# The 64T row reads NONE under FIRST INDEX and NOT CLOCKED under DIRECTION
-# (fit audit part 2, B13; restoration round 1, 2026-11-25): its clock is read
-# by nothing, so it takes no index, and step 23's "TURN THE DIVIDING HEAD BY
-# THE BLANK'S FIRST INDEX" turns it by none. CRANK_FIRST_INDEX_DEG and
-# CRANK_FIRST_INDEX_SENSE stay the model's phase (the test checks the cut
-# against them).
+# Sheet text.
+# Ruled setup table on sheet 1 under the parts list (rule 22; machinist review
+# farm 20261113T204539922Z): blank number, teeth, backing collar, first index
+# angle/direction (title-block angle on dividing head dial). The 64T prints
+# NONE / NOT CLOCKED (fit audit part 2 B13; restoration round 1, 2026-11-25).
 SETUP_TABLE_TITLE = "\n".join(
     (
         "SETUP TABLE: EACH BLANK'S COLLAR AND FIRST INDEX",
@@ -307,8 +246,7 @@ SETUP_TABLE_TITLE = "\n".join(
         "AT MID-FACE)",
     )
 )
-# Collar cells read "ITEM n" under COLLAR, and the 64T's cells read NONE and
-# NOT CLOCKED, so every cell prints on one line.
+# One-line cell formatting: "ITEM n" under COLLAR, NONE / NOT CLOCKED for 64T.
 SETUP_TABLE_HEADER = ("BLANK", "TEETH", "COLLAR", "FIRST INDEX", "DIRECTION")
 
 
@@ -329,26 +267,20 @@ SETUP_TABLE_ROWS: tuple[tuple[str, ...], ...] = tuple(
     for _blank in arbor.KEYED_GEARS
 )
 
-# Fitting steps (sheet 2, beside the exploded view): one action each, each
-# retention or setting followed by its check (rules 22, 23). LOCTITE 638 is
-# a consumable: degrease, coat the key (never the keyseat), keep it off the
-# seat the blanks slide on, cure before the first cut. Ends and surfaces are
-# named by the features the views show, not by a view the package does not
-# label (machinist review of farm 20261113T171903293Z).
+# Fitting steps on sheet 2 beside the exploded view (rules 22, 23): one action
+# per step, each retention/setting followed by a check. Loctite 638 is applied to
+# the key only, wiped off the blank seat, and cured 24 h. Surfaces are named by
+# features shown on the views (machinist review farm 20261113T171903293Z).
 _K, _A, _N = (BOM_ITEMS[s] for s in (KEY, ARBOR, NUT))
 _READING = arbor.inch_text(KEY_SIDE_READING, 3)
 _AWAY = "AWAY FROM THE CUTTER"
 if _AWAY not in POINTING_DEG:
     raise AssertionError("the steps' pointing words are not a declared direction")
-# The key's clock (above): set on its own two side faces before the blank
-# goes on, touched in turn by one test indicator at one height, the dividing
-# head turned half a turn between them (the cutter's centre plane is nothing a
-# builder can touch; machinist review of farm 20261113T204539922Z); then a
-# half turn, only if it points away, brings it to the cutter. Rule 26's
-# private phrases (BY EYE among them) appear in no step. The work holder is
-# the shop's BS-0 dividing head (shop-equipment machines.toml), named so in
-# every step, and the indicator rides the MILL SPINDLE (machinist round 1,
-# farm 20261125T180203935Z: "THE HEAD" and "THE SPINDLE" read either way).
+# Indicator tramming touches the key's two side faces directly because the
+# cutter center plane cannot be probed (machinist review farm
+# 20261113T204539922Z). Steps name DIVIDING HEAD (BS-0, machines.toml) and MILL
+# SPINDLE explicitly to avoid ambiguity (rule 26; machinist review round 1 farm
+# 20261125T180203935Z).
 _FITTING: tuple[str, ...] = (
     f"DEGREASE ITEM {_K} AND ITEM {_A}'S KEYSEAT.",
     f"COAT ITEM {_K} WITH {arbor.KEY_BOND}.",

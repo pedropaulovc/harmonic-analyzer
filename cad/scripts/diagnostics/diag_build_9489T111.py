@@ -1,89 +1,67 @@
-r"""McMaster 9489T111 -- #6-32 routing eyebolt with hex nut (channel-spring
-lower anchor).  Native rebuild: no imported body, no dump replay.
+r"""McMaster 9489T111: #6-32 routing eyebolt with hex nut (channel-spring anchor).
 
-Vendor tree (harvest ``cad/out/reports/mcmaster-9489T111-dump.json``)::
+Native rebuild from ``cad/out/reports/mcmaster-9489T111-dump.json`` without
+importing vendor CAD.
+
+Vendor feature tree::
 
     Sketch1         master layout (Wire OD 3.175, Eye Dia 6.35, OD 12.7,
                     Shank Lg. 19.05, Thread OD 3.5052, Thread Lg. 15.875)
-    Boss-Extrude1   shank OD 3.5052, the threaded length (-25.4 .. -9.525)
-    Sketch8         wire centreline: eye arc R4.7625 -> bend arc R3.81
+    Boss-Extrude1   shank OD 3.5052, threaded length (-25.4 .. -9.525)
+    Sketch8         wire centerline: eye arc R4.7625 -> bend arc R3.81
                     ("D1@Sketch8" = Shank Lg. * 0.2) -> straight neck
     Sweep1          circular profile 3.175 along Sketch8, merged
     Fillet1         wire tip round, "Thread OD / 4" = 0.8763
     Chamfer1        shank end 45 deg x "Thread OD * 0.13" = 0.455676
     Sketch9 ->      hex nut: across flats "Thread OD * 1.5" = 5.2578,
     Boss-Extrude2   height "Thread OD * 0.875" = 3.06705, seated
-                    "Thread Lg. * 0.44" = 6.985 above the shank end
-    Sketch10 ->     nut corner chamfers (60 deg from the axis) and bore
+                    "Thread Lg. * 0.44" = 6.985 above shank end
+    Sketch10 ->     nut corner chamfers (60 deg from axis) and bore
     Cut-Revolve1    chamfers ("Pitch / 8" = 0.099219 x 45 deg)
     Helix/Spiral1   pitch 0.79375, 21 revs, start 90 deg (height
                     "Pitch + Thread Lg." = 16.66875)
     Sketch4         UN cutter: 60 deg V, P/8 root flat, 15P/16 cap
-    Cut-Sweep1      the thread groove, scoped to the bolt body
-    SketchX         cosmetic thread callout -- no solid geometry
+    Cut-Sweep1      thread groove, scoped to bolt body
+    SketchX         cosmetic thread callout (no solid geometry)
 
-Every dimension comes from :mod:`stock_anchor_geom` (vendor equations and
-read-backs, no COM), and both sketched profiles land on the vendor's own
-coordinates: this script's cutter chain reproduces Sketch4's four corners
-(1.795563, -25.375195) (1.237044, -25.697656) (1.237044, -25.796875)
-(1.795563, -26.119336) exactly, and the nut chamfer contour reproduces
-Sketch10's six corners including its 0.234804 mm cone depth.
+Dimensions come from :mod:`stock_anchor_geom`, reproducing Sketch4's four
+corners ((1.795563, -25.375195), (1.237044, -25.697656),
+(1.237044, -25.796875), (1.795563, -26.119336)) and Sketch10's six corners
+(0.234804 mm cone depth). Authored in the vendor frame (``_mcm_com_map = None``):
+eye centered on the origin in model XY, shank along -Y, wire tip at +X.
 
-Frame: the vendor's own, kept as-is (``_mcm_com_map = None``) -- eye centred
-on the origin in the model XY plane, shank down the -Y axis, wire tip at +X.
+Two feature-order deviations from the vendor tree (identical final solids,
+required because adapter sweep/revolve cuts use ``AutoSelect = True`` and
+cannot scope to a single body):
 
-Two deliberate deviations from the vendor's feature ORDER, both of which leave
-the same solid (proven analytically below), and both forced by one fact: this
-adapter's sweep cut and revolve cut are authored with ``UseFeatScope = False``
-/ ``AutoSelect = True``, i.e. they cannot be scoped to one body of a
-multi-body part the way the vendor scoped theirs.
+1. Build the hex nut last, after cutting the thread groove. The cutter's top
+   radius (1.795563) exceeds the nut's 1.7526 bore by 0.043 mm and would cut
+   ~1.3 mm^3 of helical slivers into the nut if unscoped.
+2. Cut the nut's two bore chamfers with a Chamfer feature (45 deg x 0.099219)
+   instead of Cut-Revolve1's inner contour, which extends 0.0992 mm inside the
+   bore and would ring-cut the shank unscoped. Corner chamfers keep Sketch10's
+   outer contour (radius >= 2.6289, clear of the bolt).
 
-1. The nut is built LAST, after the thread groove.  The vendor's Cut-Sweep1
-   carries ``FeatureScope = True, AutoSelect = False`` because their cutter
-   (top radius 1.795563) oversails the nut's 1.7526 bore by 0.043 mm: cut
-   unscoped with the nut already present, it would shave ~1.3 mm^3 of helical
-   slivers out of the nut's bore.  With the nut built afterwards, the bolt is
-   the only body while the groove is cut, and the nut's bore then meets the
-   already-threaded shank exactly as the vendor's does -- along the crest
-   land, not a full cylinder.
-2. The nut's two bore chamfers are a Chamfer feature instead of the second
-   contour of Cut-Revolve1.  That contour's inner edge runs 0.0992 mm INSIDE
-   the bore (air, for a cut scoped to the nut); unscoped it would cut two
-   rings into the shank.  A 45 deg x 0.099219 chamfer on the bore's end edges
-   is the identical cone, and it cannot reach another body.  The corner
-   chamfers keep the vendor contour verbatim -- that loop lives at radius
-   >= 2.6289, where no part of the bolt exists.
+Analytic volume cross-check: shank 153.1896 + wire tube 255.0248 (Weyl, path
+32.211063) - tip fillet 1.4411 (Pappus) - end chamfer 1.0442 - groove
+(41.0861 - 0.6939 overlap via :func:`stock_anchor_geom.end_chamfer_groove_overlap_mm3`)
+= 365.3369 vs vendor 365.7780 mm^3 (-0.12 %, from runout into the 3.175 neck and
+~0.12 mm^3 tip/bend overlap; 24M-sample Monte-Carlo wire union reads 254.90 vs
+Weyl's 255.02). Nut: 43.83141 - 0.315560 - 0.110450 = 43.405397 vs vendor
+43.405400 mm^3 (5e-8 relative).
 
-Analytic closure of the recipe (pure geometry, no COM): shank 153.1896 + wire
-tube 255.0248 (Weyl, path 32.211063) - tip fillet 1.4411 (Pappus) - end
-chamfer 1.0442 - groove (41.0861 - 0.6939 the chamfer already took, see
-:func:`stock_anchor_geom.end_chamfer_groove_overlap_mm3`) = 365.3369 mm^3
-against the vendor bolt's 365.7780, i.e. -0.12 %.  The residue is the groove's
-runout into the Dia 3.175 neck, where the cutter leaves the shank gradually
-and the per-mm law over-removes, plus ~0.12 mm^3 where the tip and bend tubes
-overlap (a 24M-sample Monte-Carlo union of the swept wire reads 254.90
-against Weyl's 255.02).  The nut closes exactly: hex ring 43.83141 - corner
-cones 0.315560 - bore chamfers 0.110450 = 43.405397 against the vendor's
-43.405400 (5e-8 relative).
-
-``nut='omitted'`` plus a shorter ``shank_length_mm`` is the production
-configuration: the anchor threads straight into the summing lever, so the
-shipped nut is never installed and the free end is cut back to a stop INSIDE
-the plate it threads into (``spring_hook_spec``).  Both gates above still run
-on the COMPLETE stock solid -- the bolt BODY (365.7780 mm^3, 13 faces) -- and
-the trim is applied afterwards, by
-:func:`diag_mcmaster_lib.trim_factory_shank`, so the vendor's ``Shank Lg.``
-(and the bend radius it drives) keeps its stock value.
-The cut plane lies past the captive nut's seat, so a trim with the nut built
-is rejected.  ``truth`` is accepted for
-:func:`diag_mcmaster_lib.run_replica` (which gates the finished part) and is
-deliberately not read while building.
+Production installs use ``nut='omitted'`` and a shorter ``shank_length_mm``
+(``spring_hook_spec``). Stock gates run on the complete bolt (365.7780 mm^3,
+13 faces) before :func:`diag_mcmaster_lib.trim_factory_shank` trims the free
+end so ``Shank Lg.`` and the bend radius stay stock; trimming with the nut
+included is rejected. ``truth`` is accepted for
+:func:`diag_mcmaster_lib.run_replica` and unused during building.
 
 Run standalone (SolidWorks open)::
 
     uv run python cad\scripts\diagnostics\diag_build_9489T111.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet (see ``diag_build_mcmaster.py``).
 """
 
 from __future__ import annotations
@@ -135,7 +113,7 @@ SW_FM_SWEEP = 17  # swFeatureNameID_e.swFmSweep
 SW_FM_SWEEP_CUT = 18  # swFeatureNameID_e.swFmSweepCut
 SW_TWIST_FOLLOW_PATH = 0  # swTwistControlType_e.swTwistControlFollowPath
 SW_TANGENCY_NONE = 0  # swTangencyType_e.swTangencyNone
-SW_PATH_ALIGN_NONE = 0  # 9489T111's OWN PathAlignmentType read-back (not 10)
+SW_PATH_ALIGN_NONE = 0  # 9489T111 PathAlignmentType read-back (not 10)
 
 NUT_CHOICES = ("included", "omitted")
 
@@ -145,19 +123,13 @@ NUT_FACES = 23  # 6 flats, 2 end rings, 12 corner cones, bore, 2 bore cones
 
 
 # --------------------------------------------------------------------------
-# COM helpers -- this part's own read-back option sets
+# COM helpers (part-specific read-back option sets)
 # --------------------------------------------------------------------------
 def _sweep_wire(adapter, path: str, feature_name: str) -> None:
-    """Vendor Sweep1: circular profile of the wire diameter along ``path``.
+    """Vendor Sweep1: circular wire sweep along ``path``.
 
-    Read-back set of THIS part's Sweep1: AlignWithEndFaces False,
-    TwistControlType 0, PathAlignmentType 0, Direction -1, MergeSmoothFaces
-    True, MaintainTangency False, AdvancedSmoothing False, Start/EndTangency
-    0/0, FeatureScope True, AutoSelect False, CircularProfile False.  Two
-    values are pinned by the RESULT rather than the harvest: the profile is
-    authored as a circular profile (identical tube, and it spares a reference
-    plane normal to the path), and ``Merge`` is True because the vendor ships
-    the wire and shank as one body.
+    Matches 9489T111 Sweep1 read-back options, using ``CircularProfile=True``
+    (avoids a normal plane) and ``Merge=True`` (vendor ships one merged bolt).
     """
     from solidworks_mcp.adapters.solidworks.features import _select_named_feature
 
@@ -192,15 +164,12 @@ def _sweep_wire(adapter, path: str, feature_name: str) -> None:
 
 
 def _thread_sweep_cut(adapter, profile: str, path: str, feature_name: str) -> None:
-    """Vendor Cut-Sweep1, with 9489T111's read-back option values.
+    """Vendor Cut-Sweep1 with 9489T111 options (PathAlignmentType 0, tangency 0/0).
 
-    ``diag_mcmaster_lib.thread_sweep_cut_modern`` is the same authoring route
-    but hardcodes 94025A150's set (PathAlignmentType 10, tangency 1/1); this
-    part stores PathAlignmentType 0 and tangency 0/0, so its own values are
-    written here.  The obsolete ``InsertCutSwept5`` path is not used: it
-    under-removes ~0.4 % of the groove (measured on 91829A560 and 94025A150),
-    which this part's 0.02 % volume gate would not survive.  Feature scope is
-    ``AutoSelect`` over a single body -- see the module docstring.
+    Uses ``CreateDefinition(swFmSweepCut)`` instead of ``InsertCutSwept5``
+    (which under-removes ~0.4% groove volume, failing the 0.02% gate) and
+    cannot reuse ``thread_sweep_cut_modern`` (which hardcodes 94025A150's
+    PathAlignmentType 10 / tangency 1/1).
     """
     from solidworks_mcp.adapters.solidworks.features import _select_named_feature
 
@@ -249,13 +218,11 @@ def _sketch_manager(adapter):
 # features
 # --------------------------------------------------------------------------
 def _wire_path(adapter, feature_name: str) -> None:
-    """Vendor Sketch8: eye arc -> bend arc -> straight neck, on Front.
+    """Vendor Sketch8: eye arc, bend arc, and straight neck on Front.
 
-    Front-plane sketch coordinates ARE model (x, y) here, so the vendor's
-    published endpoints go in unchanged.  ``CreateArc`` takes TEN arguments --
-    centre, start and end points in metres, each with its own z, then the
-    direction flag (+1 CCW, -1 CW) -- and needs ``AddToDB`` while the arcs are
-    drawn, exactly like the other McMaster profile sketches.
+    Front-plane sketch coordinates match model (x, y). ``CreateArc`` takes ten
+    arguments (center, start, end in meters, plus +1 CCW / -1 CW) and runs
+    under ``AddToDB = True``.
     """
     check("create_sketch wire path", adapter.create_sketch("Front"))
     sk = _sketch_manager(adapter)
@@ -301,11 +268,10 @@ def _thread(adapter) -> None:
         )
         if seed is None:
             raise RuntimeError("helix seed circle failed")
-    # InsertHelix consumes the ACTIVE sketch.  The datum plane is a negative
-    # Top offset, so it carries the flipped normal: clockwise=False is the
-    # vendor's right-hand thread in that frame and start angle pi/2 puts the
-    # helix start on +X, the meridian the cutter is drawn on (proven on
-    # 91829A560 / 93075A194, where the other flag left a mirrored thread).
+    # InsertHelix consumes the active sketch. Because ThreadDatum is a negative
+    # Top offset, its normal is flipped: clockwise=False produces a right-hand
+    # thread and start_angle_rad=pi/2 starts on +X (verified on 91829A560 and
+    # 93075A194).
     insert_helix(
         adapter,
         A.thread_pitch_mm,
@@ -332,13 +298,11 @@ def _face_counts(adapter) -> list[int]:
 
 
 def _hex_nut(adapter, bolt_volume: float) -> float:
-    """Vendor Sketch9 + Boss-Extrude2 + Sketch10 + Cut-Revolve1.
+    """Vendor Sketch9 + Boss-Extrude2 + Sketch10 + Cut-Revolve1 (built last, unmerged).
 
-    Built last and unmerged (see the module docstring): the ring's bore is
-    coincident with the shank's thread major, so ``merge_result=False`` keeps
-    the captive nut the separate body the vendor ships.  ``bolt_volume`` is
-    the measured part volume before the nut, so the finished nut is gated on
-    its OWN delta and the bolt's tolerance does not leak in.
+    ``merge_result=False`` keeps the captive nut a separate body where its bore
+    meets the thread crest. ``bolt_volume`` isolates the nut's volume delta for
+    checking.
     """
     from solidworks_mcp.adapters.base import RevolveParameters
 
@@ -412,18 +376,13 @@ def build_9489T111(
     nut: str = "included",
     shank_length_mm: float | None = None,
 ):
-    """Build 9489T111 into the current (empty) part.  Never opens or saves.
+    """Build 9489T111 into the current empty part without opening or saving.
 
-    ``nut='included'`` reproduces the vendor part (bolt + captive hex nut);
-    ``nut='omitted'`` builds the bolt alone, which is how the anchor installs
-    (threaded straight into the summing lever).
-
-    ``shank_length_mm=None`` keeps the full factory shank (19.05 mm).  A
-    shorter length physically trims the complete stock solid and restores its
-    end deburr; it never re-seeds or rotates the factory thread, and the
-    vendor's own ``Shank Lg.`` -- which drives the bend radius -- keeps its
-    stock value.  The cut lands past the captive nut's seat, so trimming
-    requires ``nut='omitted'``.
+    ``nut='included'`` builds bolt + captive hex nut; ``nut='omitted'`` builds
+    the bolt only (as installed in the summing lever). ``shank_length_mm=None``
+    keeps the 19.05 mm stock shank; a shorter length trims the stock solid and
+    restores the end deburr without changing ``Shank Lg.`` or bend radius
+    (requires ``nut='omitted'`` because the cut passes the nut seat).
     """
     if nut not in NUT_CHOICES:
         raise ValueError(f"nut must be one of {NUT_CHOICES}, got {nut!r}")
@@ -462,8 +421,7 @@ def build_9489T111(
         raise RuntimeError(
             f"wire sweep left {len(bodies(adapter))} bodies, expected 1 merged bolt"
         )
-    # Weyl: a tube of radius r about an embedded curve is exactly pi r^2 L,
-    # and the wire only ABUTS the shank's top face (no overlap to subtract).
+    # Weyl: tube volume = pi*r^2*L; wire abuts the shank top with no overlap.
     path_len = sum(
         segment.radius_mm * math.radians(segment.sweep_deg)
         if isinstance(segment, PathArc)
@@ -518,12 +476,9 @@ def build_9489T111(
     # --- thread (vendor Helix/Spiral1 + Sketch4 + Cut-Sweep1) --------------
     with no_sketch_inference(adapter):
         _thread(adapter)
-    # The groove crosses the neck: below y=-9.525 it is bounded by the thread
-    # major, above it by the thinner wire.  The end chamfer, already cut, took
-    # 0.6939 of it.  What is left over is the runout, where the cutter climbs
-    # out of the neck gradually and the per-mm law over-removes by ~1 % of the
-    # groove -- the vendor's own numbers below are the gate, this is the shape
-    # rail.
+    # Groove spans the threaded shank (y < -9.525) and runs out into the thinner
+    # neck; subtract 0.6939 mm^3 already removed by the end chamfer. Per-mm
+    # approximation over-removes ~1% at the runout; exact check follows below.
     groove_v = (
         A.thread_length_mm * thread_groove_volume_per_mm_mm3(A)
         + (A.thread_runout_y_mm - A.thread_start_y_mm)
@@ -573,12 +528,9 @@ def build_9489T111(
             "mm^3, 13 faces)"
         )
 
-    # Production modification, applied only once the stock solid is proven.
-    # trim_factory_shank gates it: one solid body whose extreme -Y point IS the
-    # cut plane. The face count is deliberately NOT re-asserted -- the cut
-    # replaces the end disc and chamfer cone but also removes whatever the
-    # vendor helix leaves at its free end, so the stock 13-face topology is not
-    # a contract of the trimmed part (9490T1's trim asserts nothing either).
+    # Apply production trim after stock checks pass. trim_factory_shank checks
+    # single-body status and extreme -Y; stock 13-face count does not apply
+    # after trimming (same as 9490T1).
     if requested_cut.removed_length_mm:
         trim_factory_shank(adapter, A, requested_cut)
 

@@ -1,12 +1,11 @@
-r"""Pure-data dimensional contract shared by the pinion engage lever and its
-manufacturing drawing.
+r"""Pure-data dimensional contract for the pinion engage lever and its drawing.
 
-PURE DATA, no SolidWorks/COM imports.  A hub slipped over the lift rod's front
-end, with a straight Ø6 grip rod rising out of it -- turned steel.  The MHA-DT-30 pin
-(U36) match-drilled through hub and rod at assembly carries the drive torque, so
-the bore is a plain slip fit.  The nominals drive the part's named equation
-globals AND the drawing's coordinate math; the marked-dimension map keeps the
-part marks and drawing keeps in lockstep (``test_dt_pinion_lever_drawing.py``).
+No SolidWorks/COM imports. The part is a turned steel hub slipped over the
+front end of the lift rod with a straight Ø6 grip rod rising from it. The
+MHA-DT-30 pin (U36), match-drilled through hub and rod at assembly, carries
+the drive torque, so the bore is a plain slip fit. Nominals drive the part's
+named equation globals and the drawing's coordinate math; ``DRAWING_DIMENSIONS``
+matches the part marks and drawing keeps (``test_dt_pinion_lever_drawing.py``).
 """
 
 from __future__ import annotations
@@ -38,36 +37,32 @@ from dt_pinion_lever_geometry import (
 
 LIFT_ROD_NUMBER = "MHA-DT-17"
 
-# U36: the pin carries the torque, so the hub only has to slide onto the h-band
-# 1/4 in lift rod.  Fit audit F23 (drawing-guidelines rule 4, form 1
-# (drilled; pinned at assembly); batch-dt/rig/derive_f23.py): the bore is F DRILL
-# (.257, form 1), no band, the MHA-DT-17 rod entering by hand its
-# acceptance.  No checked stack needs more: with the F drill the throw plane
-# keeps 1.78 mm of air to MHA-DT-19's front end against the 0.50 required,
-# and the hub can tilt 2.1 deg on the rod over the .32 bore before it is
-# pinned (fit-audit batch-dt/rig/derive_f23.py); MHA-DT-00's lever-pin step
-# holds the lever square to the rod while the Ø.064 is match-drilled, so the
-# pin fixes it square.  BORE_BAND is the F drill's ANALYSIS band, the title
-# block's DRILLED HOLES row (.257-.261: .0070-.0118 on the rod), not a
-# printed limit.
-BORE_BAND = (0.1016, 0.0)  # ANALYSIS (upper, lower) deviations
-# drawing-guidelines.md rule 17 (walls .080 target / .060 floor at the worst
-# printed bands): the end wall behind the blind bore is what the two .XX
-# baselines from face B leave -- the overall length to the crown apex less
-# the bore depth.  ENFORCE r1 (#1011) struck its former own band (a tight
-# band rescuing a wall, naming no mate); the deeper crown carries it.
+# U36: the pin carries the torque, so the hub only slides onto the h-band
+# 1/4 in lift rod. Fit audit F23 (drawing-guidelines rule 4, form 1; drilled,
+# pinned at assembly; batch-dt/rig/derive_f23.py): F drill (.257), no printed
+# band, accepted when the MHA-DT-17 rod enters by hand. With the F drill, the
+# throw plane keeps 1.78 mm clearance to MHA-DT-19's front end (0.50 required)
+# and tilts up to 2.1 deg over the .32 bore before pinning; MHA-DT-00's
+# lever-pin step holds the lever square during the Ø.064 match-drill.
+# BORE_BAND is the analysis band from the title block's DRILLED HOLES row
+# (.257-.261: .0070-.0118 clearance on the rod).
+BORE_BAND = (0.1016, 0.0)  # Analysis (upper, lower) deviations
+# drawing-guidelines.md rule 17 (.080 target / .060 floor at worst printed
+# bands): the end wall behind the blind bore is the overall length to the crown
+# apex minus the bore depth, both .XX baselines from face B. The deeper crown
+# holds this wall without a tight band (ENFORCE r1, #1011).
 END_WALL_ON_AXIS_WORST = (
     OVERALL_FROM_B
     + printed_deviations(OVERALL_FROM_B, OVERALL_FROM_B_PLACES, unit=UNIT)[0]
 ) - (BORE_DEPTH + printed_deviations(BORE_DEPTH, BORE_DEPTH_PLACES, unit=UNIT)[1])
-# Off the axis the dome falls away: at the floor's corner (the largest bore)
-# it drops most on the smallest printed SR.
+# Off axis the dome drops away; the worst corner is the largest bore under the
+# smallest printed SR.
 _CAP_R_MIN = CAP_RADIUS + printed_deviations(CAP_RADIUS, 2, unit=UNIT)[0]
 _FLOOR_CORNER_R = BORE / 2.0 + deviations(BORE_BAND)[1]
 END_WALL_AT_FLOOR_CORNER_WORST = END_WALL_ON_AXIS_WORST - (
     _CAP_R_MIN - (_CAP_R_MIN**2 - _FLOOR_CORNER_R**2) ** 0.5
 )
-# Rule 17's target, not only its floor, at both stations.
+# Must meet rule 17's target at both stations.
 if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
     raise AssertionError(
         f"end wall {END_WALL_ON_AXIS_WORST:.2f} on the axis, "
@@ -80,10 +75,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RodProfile": {"RodTipY", "RodDia"},
     "CapProfile": {"CapR"},
     "PinHoleProfile": {"PinHoleDia"},
-    # drawing-simplicity-policy.md `How the repository implements the guidelines` reference sketches: every axial station is
-    # printed from face B (the flat mouth face, rule 10's one baseline), but
-    # none is any feature's own dimension, so each gets a two-point
-    # reference sketch whose single driving dimension IS the value.
+    # Reference sketches (drawing-simplicity-policy.md): every axial station
+    # prints from face B (the flat mouth face, rule 10's single baseline).
+    # None is a feature's own dimension, so each gets a two-point reference
+    # sketch with one driving dimension.
     "GripStationReference": {"GripFromB"},
     "PinHoleStationReference": {"PinHoleFromB"},
     "BoreDepthReference": {"BoreDepthFromB"},
@@ -98,12 +93,11 @@ REFERENCE_SKETCHES = (
     "OverallLengthReference",
 )
 
-# Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`); the part authors
-# them and the drawing reads them back.  Three on the F drilled bore (.257,
-# fit audit F23) and on the drilled pin hole, which take the title
-# block's DRILLED HOLES row (Ø.064, +.004/0); two, the inch .XX row,
-# everywhere else: the rig's stacks read the grip stations, and no feature on
-# the lever is routine enough for .X.
+# Decimal places state the tolerance (drawing-simplicity-policy.md); the part
+# authors them and the drawing reads them back. Three places on the F drilled
+# bore (.257, fit audit F23) and the drilled pin hole (Ø.064, +.004/0 under the
+# title block's DRILLED HOLES row). Two places (.XX) everywhere else: rig
+# stacks read the grip stations, and no feature is routine enough for .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BarrelProfile": {"HubOd": 2, "HubBore": 3},
     "RodProfile": {"RodTipY": 2, "RodDia": ROD_DIA_PLACES},
@@ -125,8 +119,8 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked dimension must state its decimal places")
 
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): nothing on the lever runs or slides any more -- the pinned hub is a
-# static slip fit -- so no surface carries a roughness symbol.
+# drawing-guidelines.md rule 6 (roughness only on running, sliding, or locating
+# surfaces): the pinned hub is a static slip fit, so no surface gets a symbol.
 SURFACE_FINISHES = ()
 
 # The match-drill requirement rides the pin hole's own callout (drawing-guidelines.md

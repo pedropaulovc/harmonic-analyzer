@@ -1,37 +1,29 @@
-r"""Empirical probe: can ONE ``CopyWithMates2`` call replicate a channel's
-whole 4-part moving chain (rocker + connecting-rod + amplitude-bar +
-channel-lever, 12 mates) to the next Z station?
+r"""Probe: replicate a channel's 4-part moving chain in one ``CopyWithMates2`` call.
 
-Follow-up to ``diag_copy_with_mates.py`` (single-part ladder, PASS
+Follow-up to ``diag_copy_with_mates.py`` (single-part ladder, passed
 2026-07-09: native-typed arrays, positional per-mate ``Values``, ~0.65s/copy
-vs ~4.4s production seat) and the prior session's F2 slice probe on toy
-geometry (2 parts / 4 mates: internal mates re-bound between the copies,
-external mates repeated). This is the production-shaped question: the
-channel build authors ~12 mates per channel x 20 channels one
-CreateMate+EditRebuild3 at a time; if a slice copy carries the whole chain,
-channels 2..19 collapse to one call each.
+vs ~4.4s production seat) and the toy F2 slice probe (2 parts / 4 mates:
+internal mates re-bound between copies, external mates repeated). Tests
+whether channels 2..19 can each be copied in one call instead of authoring
+~12 mates per channel one ``CreateMate`` + ``EditRebuild3`` at a time.
 
-Contracts under test (all previously measured, see memory/v018-perf-review.md):
-  C1  arrays are sized to the DISTINCT mates of the slice (F2: 2 comps /
-      4 mates); here 4 comps / 12 mates. The per-slot ORDER for a
-      multi-component slice is NOT plain tree order (measured 2026-07-09:
-      5 of 6 dims followed it, but foot-X consumed the J2-spin slot) and
-      no armchair rule fits all six -- so the probe DISCOVERS the mapping
-      with a sentinel-valued calibration copy, then deletes it.
-  C2  ``Values`` entries map positionally per slot; entries under
-      dimension-less mates are dead; every dimension mate must carry its
-      REAL value (a 0.0 re-values it to zero -- the Z=0 landing of the
-      first ladder run and the rod-ring-on-Right-Plane landing of the
-      first slice run).
-  C3  the ONE substituted entry is the rocker's axial distance to the
-      anchor bushing's Front plane: PITCH/2 + k*PITCH, always positive =
-      always the seed's side (Q5: FlipDimension is a NO-OP under
-      Repeat=True; a copy inherits the seed's side, so the anchor must
-      keep every station on one side -- which the bushing anchor does,
-      unlike the Front-datum anchor whose stations cross zero).
+Contracts under test (see memory/v018-perf-review.md):
+  C1  Arrays are sized to the distinct mates of the slice (4 comps / 12 mates).
+      Slot order for a multi-component slice does not follow plain tree order
+      (measured 2026-07-09: 5 of 6 dims followed tree order, while foot-X used
+      the J2-spin slot), so ``--calibrate`` can verify the rule-based mapping
+      with a sentinel copy.
+  C2  ``Values`` entries map positionally per slot; entries for dimension-less
+      mates are ignored, and every dimension mate must carry its real value
+      (passing 0.0 zeroes the dimension, which landed parts at Z=0 on the first
+      ladder run and the rod ring on Right Plane on the first slice run).
+  C3  Only the rocker's axial distance to the anchor bushing's Front plane
+      changes per station: ``PITCH/2 + k*PITCH`` (always positive, keeping
+      every station on the seed's side because ``FlipDimension`` is ignored
+      under ``Repeat=True``; anchoring on Front datum would cross zero).
 
-Judged from the model (transforms + mate count), never from the lying
-return value. Fresh throwaway assembly, NEVER saved.
+Evaluated from model transforms and mate count rather than the bool return
+value. Runs in a fresh throwaway assembly and never saves.
 
 Run (SolidWorks open, seat free; ~2-4 min)::
 
@@ -139,19 +131,15 @@ _KNOWN_PART_PREFIXES = set(CHAIN_PARTS) | {
 }
 # Position of each semantic dim in _seed_chain's creation-order dims list.
 _DIMS_IDX_BY_SEM = {"J1a": 1, "J1s": 2, "J2a": 4, "J2s": 5, "footX": 10, "J5": 11}
-# The dims whose slots MUST calibrate: the EXTERNAL ones (referencing an
-# entity outside the copied set). The 2026-07-09 calibration measured that
-# ONLY external mates get Values slots (tree-ordered among themselves:
-# J1c=0, J1a=1, J1s=2, J2s=3, J4c=4, footX=5) -- INTERNAL mates (J2a, J5)
-# are re-bound between the copies and INHERIT their dims (sentinels never
-# touched them), so they need no slot and no value.
+# External dims (referencing an entity outside the copied slice) are the only
+# mates that receive Values slots, in tree order among themselves (measured
+# 2026-07-09: J1c=0, J1a=1, J1s=2, J2s=3, J4c=4, footX=5). Internal mates
+# (J2a, J5) re-bind between copies and inherit their seed dimensions.
 _EXTERNAL_SEMS = {"J1a", "J1s", "J2s", "footX"}
 
 
 def _mates_with_owners(adapter) -> list[dict]:
-    """EVERY mate in tree order: name, type, owner prefixes, instance
-    names; for distance dims also D1 (mm) and the mate's own FlipDimension
-    state (its side of the reference)."""
+    """Return every mate in tree order with owners, instances, D1 (mm), and FlipDimension."""
     model = adapter.currentModel
     out: list[dict] = []
     for feat in _mate_group_subfeatures(adapter):
@@ -210,13 +198,10 @@ def _spin_dim_value(
 def _seed_chain(
     adapter, j: int, bushing: str
 ) -> tuple[dict[str, str], list[float], float]:
-    """Author channel ``j``'s 4-part chain the production way, HARD-PINNED
-    (no free-DOF recording: every spin/amplitude driver authored, so the slice
-    is fully defined and the copies replicate the full 12-mate battery).
+    """Author channel ``j``'s 4-part chain fully constrained (all 12 mates).
 
-    Returns (component names by part, per-mate dimension values in creation
-    order, wall seconds). The values list is the probe's ground truth for
-    the ``Values`` array (C2): dimension-less mates carry 0.0 (dead entries).
+    Returns ``(component names by part, per-mate dimension values in creation
+    order, wall seconds)``. Dimension-less mates carry 0.0 in the values list.
     """
     t0 = time.perf_counter()
     st = channel_kinematics.solve_state(0.0)  # neutral amplitude for every station
@@ -271,8 +256,8 @@ def _seed_chain(
     fulc_w = (FULCRUM[0], FULCRUM[1])
     dims: list[float] = []
 
-    # J1 rocker revolute: concentric(dead) + axial distance(SUBSTITUTED) +
-    # spin pin. Same call as production but free_spin=None -> hard pin.
+    # J1 rocker revolute: concentric + axial distance (substituted per copy) +
+    # spin pin (free_spin=None hard-pins the spin).
     rocker_rod_pin = world_point(adapter, rocker, ROCKER_ROD_BORE_LOCAL)
     _revolute(
         adapter,
@@ -313,17 +298,11 @@ def _seed_chain(
         label=f"J2 rod ch{j:02d} axial d={abs(rod_tgt[2] - z_mid):.2f} <- {rocker}",
         verify=(rod, rod_tgt),
     )
-    # The rod-swing pin is authored so the UPRIGHT branch is the FALSE
-    # side: a copy RESETS a re-valued dim's FlipDimension to False (the
-    # array is ignored on the Repeat path -- measured, module docstring),
-    # so False-means-upright is the only way a copied rod lands upright
-    # FROM THE START (Pedro 2026-07-09: the mirrored branch is the old
-    # drive-train side and must never appear, even transiently). Which
-    # flip state the upright solve stores depends on the mate's
-    # formulation, so try candidates (entity order x reference plane) and
-    # keep the first whose authored state reads False; distance_driver
-    # verifies the POSE upright either way, so a True candidate is
-    # deleted and the next tried.
+    # Author the rod-swing pin so the upright branch uses FlipDimension=False:
+    # CopyWithMates2 resets re-valued dims to False under Repeat=True, and the
+    # mirrored branch must never appear even transiently (Pedro 2026-07-09).
+    # Try candidate (entity order x reference plane) formulations and keep the
+    # first whose upright solve stores FlipDimension=False.
     axis_ref = named_ref(f"Axis1@{rod}", "AXIS")
     spin_val = None
     for tag, ra, rb, target in (
@@ -355,9 +334,8 @@ def _seed_chain(
             adapter.delete_mate(MateRefParameters(name=row["name"])),
         )
     if spin_val is None:
-        # No False-side formulation exists -- re-author the production form
-        # and let copies lean on the FlipDimension repair (the documented
-        # fallback).
+        # No False-side formulation found; fall back to spin_driver and let
+        # copies use the FlipDimension repair pass below.
         spin_driver(
             adapter,
             axis_ref,
@@ -451,14 +429,11 @@ def _copy_slice(
     values_m: list[float],
     flip_dim: list[bool] | None = None,
 ) -> None:
-    """One native-typed CopyWithMates2 of the whole 4-part slice.
+    """Run one native-typed ``CopyWithMates2`` call for the 4-part slice.
 
-    ``flip_dim`` carries the per-slot dimension SIDE. The UI doc ties the
-    flip controls to the mate list and the API doc says FlipDimension
-    "maps to the Values array" -- i.e. when a slot re-values a dim, the
-    side must ride along; all-False hands every re-valued dim the False
-    side regardless of what the seed authored (measured: the rod spin,
-    authored flip=True, copied mirrored under all-False).
+    ``flip_dim`` passes each slot's ``FlipDimension`` alongside ``values_m``
+    (passing all-False mirrored the rod spin when the seed authored
+    ``FlipDimension=True``).
     """
     model = adapter.currentModel
     raw = []
@@ -481,10 +456,8 @@ def _copy_slice(
         VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_BOOL, [False] * n),
         VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_I4, [0] * n),
     )
-    # Return value lies (False on success) -- caller judges from the model.
-    # Span per the COM-operation invariant (AGENTS.md): the multi-second
-    # copy+solve must not read as an unsegmented gap in the trace
-    # (codex #220).
+    # CopyWithMates2 returns False even on success; caller checks the model.
+    # Wrap in a span so the multi-second copy+solve shows up in traces (codex #220).
     with _telemetry.span("assembly.copy_with_mates", components=len(raw), mates=n):
         adapter._attempt(lambda: model.CopyWithMates2(*args), default=None)
 
@@ -493,7 +466,7 @@ def _slice_transforms(
     adapter,
     exclude: set[str],
 ) -> dict[str, list[tuple[str, list[float]]]]:
-    """(name, transform) of every chain-part instance NOT in ``exclude``."""
+    """Return ``(name, transform)`` for every chain-part instance outside ``exclude``."""
     out: dict[str, list[tuple[str, list[float]]]] = {p: [] for p in CHAIN_PARTS}
     for name in component_names(adapter):
         part = name.rsplit("-", 1)[0]
@@ -556,10 +529,8 @@ def build(adapter) -> dict[str, str]:
     seed_names = set(comps.values())
 
     seed_dim_rows = _dim_mates_with_owners(adapter)
-    # The seed's authored FlipDimension per semantic dim. Documented as
-    # IGNORED on the Repeat path (copies reset to False) -- still passed in
-    # the arrays as evidence, and logged so a formulation that authored
-    # True is visible.
+    # Record each seed dim's FlipDimension (logged and passed even though
+    # Repeat=True resets copies to False).
     seed_flip_by_sem = {
         _SEM_BY_OWNERS[d["owners"]]: bool(d["flip"])
         for d in seed_dim_rows
@@ -567,15 +538,11 @@ def build(adapter) -> dict[str, str]:
     }
     log(f"seed FlipDimension by dim: {seed_flip_by_sem}")
 
-    # Values-slot mapping, RULE-BASED (the 2026-07-09 sentinel calibration
-    # discovered the rule): slots enumerate the slice's EXTERNAL mates --
-    # those referencing an entity outside the copied set -- in tree order
-    # among themselves; internal mates are re-bound between the copies and
-    # inherit their dims. Computed here from the seed's own mate list, so
-    # the normal path needs NO calibration copy (the sentinel copy solves
-    # at absurd 1000+mm dims -- a deliberate No-Solution flash in the UI,
-    # Pedro flagged it -- so it is now the OPT-IN cross-check: pass
-    # --calibrate to run it and assert it agrees with the rule).
+    # Rule-based Values-slot mapping (found by 2026-07-09 calibration): slots
+    # follow the slice's external mates in tree order; internal mates re-bind
+    # between copies and inherit their dims. Pass --calibrate to run an
+    # opt-in sentinel copy (1000+ mm dims, which briefly flashes No-Solution
+    # in the UI) and assert it matches.
     slice_instances = set(comps.values())
     external_rows = [
         r
@@ -603,10 +570,8 @@ def build(adapter) -> dict[str, str]:
         )
 
     if "--calibrate" in sys.argv:
-        # Empirical cross-check of the rule: one copy with a DISTINCT
-        # sentinel per slot, each copied dim identified by its mated
-        # components, the sentinel it holds -> its slot; then delete the
-        # calibration copy and assert the discovered map equals the rule.
+        # Cross-check the rule with a temporary copy using distinct sentinel
+        # values per slot, then delete the copy and verify the mapping matches.
         sentinels = [1000.0 + 10.0 * k for k in range(SLICE_MATES)]
         dims_before = {d["name"] for d in seed_dim_rows}
         comps_before = set(component_names(adapter))
@@ -638,12 +603,9 @@ def build(adapter) -> dict[str, str]:
 
     pre_copy_mates = {r["name"] for r in _mates_with_owners(adapter)}
 
-    # Real copies: station k = SEED_J + i; every dim gets its SEED value at
-    # its DISCOVERED slot, with only the rocker axial substituted to
-    # PITCH/2 + i*PITCH (always positive = the seed's side; C3). Each slot
-    # also carries the seed's authored FlipDimension -- value and side ride
-    # together (all-False mirrored the rod; if this lands clean, the
-    # ModifyDefinition repair below becomes a no-op fallback).
+    # Copy stations k = SEED_J + i: keep seed dims at their mapped slots,
+    # stepping only the rocker axial dim to PITCH/2 + i*PITCH (C3), and pass
+    # each slot's seed FlipDimension.
     flips = [False] * SLICE_MATES
     for sem, k in slot_by_sem.items():
         flips[k] = seed_flip_by_sem.get(sem, False)
@@ -665,8 +627,7 @@ def build(adapter) -> dict[str, str]:
 
     want_mates = mates_before + SLICE_MATES * N_COPY_STATIONS
 
-    # Evidence dump: every distance mate's ACTUAL dimension value + owners,
-    # in tree order -- the direct record of what each copied dim holds.
+    # Dump every distance mate's realized dimension and owners in tree order.
     dist_dump = [
         f"{d['name']}[{'+'.join(sorted(d['owners']))}]={d['mm']:.3f}mm"
         for d in _dim_mates_with_owners(adapter)
@@ -678,9 +639,7 @@ def build(adapter) -> dict[str, str]:
     )
 
     def _measure(tag: str) -> tuple[list[str], set[str]]:
-        """Judge poses: every copy must hold the seed's rotation + XY and
-        sit at seed Z + i*PITCH, for ALL FOUR parts. Returns (failure
-        descriptions, failing instance names)."""
+        """Check that every copy matches seed rotation/XY and sits at seed Z + i*PITCH."""
         tfs = _slice_transforms(adapter, seed_names)
         fails: list[str] = []
         bad: set[str] = set()
@@ -703,10 +662,8 @@ def build(adapter) -> dict[str, str]:
                 worst_rot = max(worst_rot, rot_d)
                 worst_xy = max(worst_xy, xy_d)
                 worst_z = max(worst_z, z_d)
-                # Copies re-run the mate SOLVE, so sub-visible solver
-                # residual vs the seed pose is expected; only real drift (a
-                # wrong branch, a mis-valued dim) fails. rot elements are
-                # unitless direction cosines: 1e-4 ~ 0.006 deg.
+                # Allow minor solver residual; fail on branch flips or bad dims
+                # (1e-4 direction cosine ~ 0.006 deg).
                 if rot_d > 1e-4 or xy_d > 0.05 or z_d > 0.05:
                     bad.add(name)
                     fails.append(
@@ -721,16 +678,11 @@ def build(adapter) -> dict[str, str]:
 
     pose_fail, bad_instances = _measure("raw")
 
-    # FLIP-REPAIR PASS. A copied distance dim can solve on the OTHER side
-    # of its reference (measured: the rod's spin dim landed the ring at
-    # +54.474 instead of -54.474 -- drift exactly 2x the dim, the same
-    # 108.95 mm flip the deferred rod_swing replays hit). The mate carries
-    # that side as ITS OWN FlipDimension state, which is why a
-    # SetTransformAndSolve3 to the correct pose just snaps back (measured
-    # twice). The fix edits the mate itself: IFeature::GetDefinition ->
-    # IDistanceMateFeatureData.FlipDimension = not current ->
-    # ModifyDefinition (the documented edit path). For each drifted copy,
-    # toggle its external dims one at a time and keep what heals.
+    # Flip-repair pass: a copied distance dim can solve on the mirrored side of
+    # its reference (e.g. rod ring at +54.474 instead of -54.474, a 108.95 mm
+    # flip). SetTransformAndSolve3 snaps back because the mate stores
+    # FlipDimension itself, so toggle IDistanceMateFeatureData.FlipDimension
+    # via ModifyDefinition on each drifted copy's external dims until healed.
     t_fix = 0.0
     model = adapter.currentModel
     if pose_fail:
@@ -782,12 +734,8 @@ def build(adapter) -> dict[str, str]:
                 adapter._attempt(lambda: model.EditRebuild3(), default=None)
                 m = component_transform(adapter, inst)
                 p = inst.rsplit("-", 1)[0]
-                # Healed = rotation + XY back at the seed's AND Z on one of
-                # the expected stations: an axial-only drift keeps rot/XY
-                # matching, so without the Z term the loop would accept the
-                # first (wrong) candidate and never try the axial mate
-                # (codex #220 round 3). Which station this instance owns is
-                # settled by the aggregate re-measure after the loop.
+                # Require rotation/XY match and Z on a valid station so an
+                # axial-only drift doesn't stop on the first candidate (codex #220 r3).
                 want_zs_inst = [
                     seed_tf[p][11] * 1000.0 + i * PITCH
                     for i in range(1, N_COPY_STATIONS + 1)
@@ -818,27 +766,16 @@ def build(adapter) -> dict[str, str]:
         t_fix = time.perf_counter() - t0
         pose_fail, bad_instances = _measure("repaired")
 
-    # END-STATE VALIDATION (codex #220 rounds 2-5 converged here): every
-    # mutation -- the copies and any flip repair -- is done, ONE closing
-    # rebuild (asserted) solves the final assembly, and every invariant is
-    # proven on that post-rebuild end state. The absolute pose measure
-    # subsumes the earlier pre/post "stability" comparison (a snap-back or
-    # dropped mate lands the copy off its seed pose or station), and
-    # nothing mutates after these checks, so no invariant can be silently
-    # invalidated by a later step.
+    # Post-rebuild end-state validation (codex #220 r2-r5): run one closing
+    # rebuild after all mutations, then check mate count, poses, seed
+    # immutability, and copied-mate health.
     if not bool(adapter._attempt(lambda: model.EditRebuild3(), default=False)):
         raise RuntimeError("closing EditRebuild3 failed -- end state unproven")
-    # (1) Mate count, re-read POST-rebuild: a copied mate that the closing
-    # solve dropped would keep the pre-rebuild count and evade the health
-    # scan (which only sees mates that still exist).
+    # 1. Mate count post-rebuild (catches mates dropped during solve).
     mates_final = _mate_count(adapter)
-    # (2) Absolute poses post-rebuild: seed rotation/XY + exact station Z
-    # for every copy of all four parts.
+    # 2. Absolute copy poses post-rebuild.
     pose_fail, _ = _measure("final")
-    # (3) Seed immutability: the production rework copies FROM a source
-    # channel, so nothing in the copy/repair/rebuild workflow may perturb
-    # the seed slice itself -- every other check excludes seed_names, so
-    # drift of the SOURCE would otherwise pass silently.
+    # 3. Seed slice immutability (other checks exclude seed_names).
     seed_drift = []
     for part, name in comps.items():
         m = component_transform(adapter, name)
@@ -849,9 +786,7 @@ def build(adapter) -> dict[str, str]:
     log(
         f"seed slice: {'unmoved' if not seed_drift else 'MOVED -- ' + '; '.join(seed_drift)}"
     )
-    # (4) Copied-mate HEALTH: count and poses can hold while a copied mate
-    # sits suppressed or in a hard error state (the park-replay corpse mode
-    # _mate_hard_error documents). Scan every mate the real copies added.
+    # 4. Copied-mate health (suppressed or hard-error mates can coexist with valid poses).
     res = adapter.list_mates()
     unhealthy = []
     for m in res.data or []:
@@ -887,9 +822,7 @@ def build(adapter) -> dict[str, str]:
         and not seed_drift
     )
     if not ok:
-        # Raise so the process exits non-zero -- a logged FAIL with exit 0
-        # would let automation treat a failed validation as passing
-        # (codex #220).
+        # Raise so the process exits non-zero (codex #220).
         raise RuntimeError(
             f"slice validation FAILED: mates {mates_final}/{want_mates}, "
             f"{len(pose_fail)} pose failures, "

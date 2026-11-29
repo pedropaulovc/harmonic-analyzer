@@ -1,48 +1,42 @@
-r"""Diagnostic: rebuild McMaster-Carr 91829A560 from scratch -- the re-author
-half of "edit in the GUI, re-author in the script" for a part nobody scripted.
+r"""Diagnostic: rebuild McMaster-Carr 91829A560 from scratch.
 
-A PURE reverse-engineering of ``cad/references/mcmaster/91829A560.SLDPRT``
-(slotted 18-8 SS precision shoulder screw): every number below was harvested
-from the vendor model itself -- the dims/faces via ``diag_dump_part.py``
-(``cad/out/reports/mcmaster-91829A560-dump2.json``) and the sketch geometry /
-sweep options read live off the open vendor document -- nothing is imported
-from the repo's part specs, and the vendor thread is cut FOR REAL (helical
-sweep cut at the UN form), not simplified to a tap-drill envelope like the
-shipped ``cone-pivot-screw``.
+Reverse-engineering of ``cad/references/mcmaster/91829A560.SLDPRT`` (slotted
+18-8 SS precision shoulder screw). Every dimension comes from the vendor model
+via ``diag_dump_part.py`` (``cad/out/reports/mcmaster-91829A560-dump2.json``)
+and live sketch/sweep reads, with nothing imported from repo part specs. The
+thread is cut as an actual UN helical sweep (unlike the simplified tap-drill
+envelope on ``cone-pivot-screw``).
 
-Vendor recipe, reproduced feature-for-feature (tree order):
+Vendor recipe in tree order:
 
 1.  Base solid: head 9.525 x 4.7625 up from the under-head datum; shoulder
     6.35 x 6.35 and thread shank 4.826 x 9.525 down (the vendor models these
-    as one revolve; stacked extrudes are the same solid).
-2.  Thread-relief undercut (their Cut-Revolve1, Sketch5 read live): land
-    DIA 3.3528 x 0.8636; the UPPER boundary is a R0.7366 QUARTER-FILLET
-    (tangent to the land, radial at the shoulder end) -- not a 45-deg cone --
-    and the lower boundary is the 45-deg flank rising to the thread major.
+    as one revolve; stacked extrudes produce the same solid).
+2.  Thread-relief undercut (Cut-Revolve1, Sketch5): land DIA 3.3528 x 0.8636.
+    The upper boundary is a R0.7366 quarter-fillet tangent to the land and
+    radial at the shoulder end (not a 45-deg cone); the lower boundary is a
+    45-deg flank rising to the thread major.
 3.  Driver slot 1.524 wide x 1.905 deep across the full head.
-4.  Helix (their Helix/Spiral2): seeded on the TIP plane, ascending, pitch
+4.  Helix (Helix/Spiral2): seeded on the tip plane, ascending, pitch
     1.058333 x 9 revs.
-5.  Chamfers: head rim 0.309563 x 45 (the slot already split the rim -- two
-    edges), thread start 0.43434 x 45.
-6.  Split (their Split2 at Plane1): a transverse plane at the undercut land
-    BOTTOM (junction - 1.6002) splits the body so the thread cut is scoped to
-    the tail -- this is what keeps the sweep off the shoulder annulus and the
-    undercut fillet, and it is load-bearing, not bookkeeping.
-7.  Thread groove (their Cut-Sweep1, options read live: AlignWithEndFaces,
-    FollowPath, PathAlignmentType=swMinimumTwist, Direction=-1): their
-    Sketch10 cutter is the UN 60-deg V truncated to a P/8 root flat at
-    r 1.7256 and capped at 15P/16 top width (their D1 = P dims only the
-    construction sharp-V), positioned 7P/16 BELOW the tip in air at the
-    path-start azimuth, scoped to the tail body.
-8.  Combine (their Combine1) unions the bodies back.
+5.  Chamfers: head rim 0.309563 x 45 (two edges split by the slot), thread
+    start 0.43434 x 45.
+6.  Split (Split2 at Plane1): a transverse plane at the undercut land bottom
+    (junction - 1.6002) splits the body so the thread cut is scoped to the tail,
+    keeping the sweep off the shoulder annulus and undercut fillet.
+7.  Thread groove (Cut-Sweep1: AlignWithEndFaces, FollowPath,
+    PathAlignmentType=swMinimumTwist, Direction=-1): Sketch10 cutter is the UN
+    60-deg V truncated to a P/8 root flat at r 1.7256 and capped at 15P/16 top
+    width (D1 = P dims only the construction sharp-V), positioned 7P/16 below
+    the tip in air at the path-start azimuth, scoped to the tail body.
+8.  Combine (Combine1) unions the bodies back.
 
-Gates: per-step analytic volumes, then the vendor's own numbers -- volume
-633.4188 mm^3, surface 630.1218 mm^2, COM, and the sorted 20-face area
-multiset.  Output goes to ``cad/out/reference/`` (gitignored): the McMaster
-file itself is (c) McMaster-Carr, reference-only; this replica exists to prove
-the recipe was decoded, not to ship.
+Gates: per-step analytic volumes, then vendor mass properties (volume
+633.4188 mm^3, surface 630.1218 mm^2, COM) and the sorted 20-face area
+multiset. Output goes to ``cad/out/reference/`` (gitignored); the McMaster file
+is (c) McMaster-Carr, reference-only, and this replica verifies the recipe.
 
-Run (SolidWorks already open)::
+Run with SolidWorks open::
 
     uv run python cad\scripts\diagnostics\diag_build_91829A560.py
 """
@@ -283,16 +277,16 @@ def build_91829A560(adapter, truth=None):
             0.0, 0.0, 0.0, major_r / 1000.0)
         if seed is None:
             raise RuntimeError("helix seed circle failed")
-    # InsertHelix consumes the ACTIVE sketch.  Ascending from the tip toward
-    # the head; start azimuth +X so the start lies on the Front plane where
-    # the cutter is drawn (the flipped offset plane maps ang pi/2 -> +X).
-    # Clockwised=False IS the vendor's right-hand thread in this frame:
-    # their tip plane carries normal -z with reverse=True, ours +y with
-    # reverse=False, so the clockwise flag inverts (proven on 93075A194,
-    # where True left a mirror thread reading +0.0575 mm^3 at every phase).
+    # InsertHelix consumes the active sketch, ascending from the tip toward the
+    # head with start azimuth +X on the Front plane where the cutter is drawn
+    # (the flipped offset plane maps angle pi/2 to +X). Clockwised=False gives
+    # the vendor's right-hand thread in this frame: their tip plane has normal
+    # -z with reverse=True, ours has +y with reverse=False, inverting the flag
+    # (confirmed on 93075A194, where True gave a mirror thread reading
+    # +0.0575 mm^3 at every phase).
     model.InsertHelix(
         False,  # Reversed
-        False,  # Clockwised (inverted frame -- see note above)
+        False,  # Clockwised (inverted frame; see note above)
         False, False,  # Tapered / Outward
         0,  # swHelixDefinedByPitchAndRevolution
         0.0,  # Height (derived)
@@ -462,7 +456,7 @@ def build(adapter) -> dict[str, str]:
                 or abs(com[1] - VENDOR_COM_Y) > 0.02):
         problems.append(f"COM {com} != (0, {VENDOR_COM_Y:.6f}, 0)")
 
-    # Save FIRST so a gate failure still leaves the model on disk to inspect.
+    # Save first so a gate failure still leaves the model on disk for inspection.
     check(f"save -> {REPLICA}", adapter.save_file(str(REPLICA.resolve())))
     artefacts = {"part": str(REPLICA), "report": str(REPORT)}
     artefacts.update(_export_views(adapter, "91829A560-replica"))
@@ -474,7 +468,7 @@ def build(adapter) -> dict[str, str]:
         f"(vendor {VENDOR_VOLUME}), 20-face multiset max delta "
         f"{max(abs(d) for d in deltas):.4f} mm^2")
 
-    # Vendor renders beside the replica's -- the handedness witness pair.
+    # Render the vendor part beside the replica to compare thread handedness.
     closed = adapter._attempt(
         lambda: adapter.swApp.CloseAllDocuments(True), default=False)
     if not closed:

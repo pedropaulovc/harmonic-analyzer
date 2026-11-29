@@ -1,13 +1,10 @@
-r"""Summing-lever drawing prose -- the view labels the part build stamps into
-the SLDPRT, the mate-naming dimension callouts, the marked-dimension contract
-and the joint proofs that let the print state no shortfall.
+r"""Summing-lever drawing prose: view labels stamped into the SLDPRT, mate
+callouts, marked-dimension contract, and joint proofs.
 
-Split OUT of ``summing_lever_spec`` (codex #354, same treatment as
-``connecting_rod_notes``): ``build_summing_assembly`` and ``build_knife_mount``
-import the lever's geometry constants, so drawing prose living in that import
-closure made every notes edit full-rebuild the summing assembly and knife
-mount.  Imported ONLY by ``build_sm_summing_lever``, its drawing and the
-offline drawing test.
+Split from ``summing_lever_spec`` (codex #354, matching
+``connecting_rod_notes``) so notes edits never trigger full rebuilds of
+``build_sm_summing_assembly`` or ``build_sm_knife_mount``. Imported only by
+``build_sm_summing_lever``, its drawing, and the offline drawing test.
 """
 
 from __future__ import annotations
@@ -20,11 +17,11 @@ import math
 from magnifying_bracket_joint_layout import LINEAR_BAND as LINEAR_BAND
 from sm_summing_lever_spec import COEFFICIENT_T, COEFFICIENT_T_DEVIATIONS, HOLE_SPEC
 
-# --- Marked-dimension contract.  build_sm_summing_lever marks exactly these. ---
-# Every cast contour is sized on the views: the uniform coefficient plate,
-# the counter web's side radius, the common positive rib profile, the boss,
-# and the trunnion envelope, length and knife-edge radius. The title block
-# controls inside-corner R.040 MAX; modeled rib blends remain native controls.
+# Marked-dimension contract. build_sm_summing_lever marks these.
+# Sizes every cast contour: coefficient plate, counter-web side radius,
+# positive rib profile, boss, and trunnion envelope/length/knife-edge radius.
+# The title block governs inside-corner R.040 MAX; modelled rib blends remain
+# native controls.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PlateProfile": {"PlateWidth", "PlateThickness"},
     "CoefficientsPlate": {"PlateLength"},
@@ -89,27 +86,18 @@ CYLINDER_REFERENCE_Z = 45.6
 KNIFE_MOUNT_NUMBER = "MHA-SM-02"  # sm-knife-mount: the knife-edge seat
 BRACKET_NUMBER = "MHA-MG-01"  # mg-magnifying-bracket
 
-# Drawing-side callout text keyed on the parametric dimension name.  Novice
-# rubric (fan-out of #2223, rules 4, 7 and 26): a location or size carries
-# its value and band only, counts replace "ALL RIBS" words (the 3X prefixes
-# above), and project labels (COEFFICIENT TOP, POSITIVE RIBS, MID RIB) do
-# not print.  Every callout hangs below its value.  Each summation-web side
-# arc rises from the boss's
-# quadrant and meets axis A at the plate end inside the cylinder; the
-# radius's text has room only for its value (inside the arc, clear of the
-# trunnion stub), so the boss's diameter names both ends (owner RV-03).  The
-# three receiver coordinates are one bracket hole pattern whose mate the tap
-# callout names once (rule 7: a location carries no words).  The
-# ridge-to-side pair, the flank-to-side angle and the vertex height hold the
-# knife edge for the trunnion's worst-case free rock in the knife mount's
-# bore (``build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG``, code review
-# C09): one feature, so each links one numbered note naming its seat once
-# (rule 4).  Detail D carries the whole knife envelope, its ridge round and
-# datum A together at 10:1.  Both stubs are one prism, so their side faces
-# share two planes (``build_sm_summing_lever._hex_knife``), which ties the +Z
-# ridge to datum A on the -Z ridge within
-# ``sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX``; the 2X counts say
-# both stubs, and the two ridge-to-side limits state the symmetry.
+# Drawing-side callout text keyed on parametric dimension name (fan-out #2223,
+# rules 4, 7, 26): locations/sizes carry value and band only, 3X prefixes
+# replace prose labels, and every callout sits below its value.
+# AnchorOuterDia notes where the summation-web side arcs run (boss quadrants
+# to axis A at plate ends, owner RV-03) since the arc radius has no room for
+# text. Receiver coordinates share the bracket tap callout's mate (rule 7).
+# RidgeFromLeft/RidgeFromRight, FlankToSide, and HexHeight hold the knife edge
+# for worst-case free rock (build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG,
+# code review C09) and link note 1 once (rule 4). Detail D shows the knife
+# envelope, ridge round, and datum A at 10:1; both stubs share side planes
+# (build_sm_summing_lever._hex_knife), tying the +Z ridge to datum A within
+# sm_summing_lever_spec.KNIFE_STUB_RIDGE_OFFSET_MAX.
 KNIFE_SEAT_NOTE = 1
 KNIFE_SEAT_NOTE_LINK = f"SEE NOTE {KNIFE_SEAT_NOTE}"
 DRAWING_NOTES = f"{KNIFE_SEAT_NOTE}. KNIFE-EDGE SEAT IN {KNIFE_MOUNT_NUMBER}"
@@ -121,43 +109,37 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     "AnchorOuterDia": "WEB ARCS RUN\nFROM QUADRANTS\nTO AXIS A AT ENDS",
 }
 
-# The two blind taps fasten the magnifying bracket and are spotted through
-# its holes at assembly (owner ruling 2026-11-08 (#2144 item 11.1), Pedro;
-# formerly delegated ruling sm Q7; MHA-SM-00 carries the step): their stations
-# print REF (build_sm_summing_lever._receiver_coordinate_dimensions).  Their
-# native callout owns the pilot and full-thread depths; no additional cavity
-# or wall limit prints.
+# Blind taps for the magnifying bracket, spotted through its holes at assembly
+# (owner ruling 2026-11-08, #2144 item 11.1, Pedro; MHA-SM-00): stations print
+# REF (build_sm_summing_lever._receiver_coordinate_dimensions) and the native
+# callout owns pilot and full-thread depths.
 BRACKET_TAP_CALLOUT_PROCESS = f"SPOT THRU {BRACKET_NUMBER} AT ASSEMBLY\n"
 
-# --- Decimal places, #290. ---
-# The spring pattern's BASIC row X, start Z and pitch are calibrated stations
-# (1.5689 / .2914 / .3000): four places hold them to under .00005 in.  They
-# are native model dimensions of the part's hidden SpringRowCoordinates
-# sketch, which owns their BASIC type, places and 19X count.  The drawing's
-# own boss-top (.24) and knife-ridge (.06) locations of the coefficient top
-# follow the document's .XX, as do the 3.00 anchor X/Z: their printed limits
-# stay inside every check (sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
+# Decimal places (#290).
+# Spring pattern BASIC row X, start Z, and pitch (1.5689 / .2914 / .3000) print
+# at 4 places (< .00005 in) from the hidden SpringRowCoordinates sketch (which
+# owns BASIC type, places, and 19X count). Boss-top (.24), knife-ridge (.06),
+# and 3.00 anchor X/Z use document .XX (inside sm_summing_lever_profile.PLATE_TOP_Y_ALLOWANCE).
 BASIC_PLACES = 4
 SPRING_ROW_LOCATORS = ("SpringRowX", "SpringStartZ", "SpringPitch")
-# Every Hole Wizard drill diameter prints .XXX, the #36 and #25 tap drills
-# too (.107, .150).  Both are THRU ALL taps, whose native drill variable is
-# <hw-thrutapdrldia>; only the blind bracket taps carry <hw-tapdrldia> and
-# the two depth lengths.  A callout does not inherit the part's places, so the
-# drawing writes these: declared exception RV-04 in sm-summing-lever.yaml.
+# Hole Wizard drill diameters print .XXX (#36 = .107, #25 = .150). THRU ALL
+# taps use <hw-thrutapdrldia>; blind bracket taps use <hw-tapdrldia> and both
+# depth variables. Written explicitly by the drawing since callouts do not
+# inherit part precision (declared exception RV-04 in sm-summing-lever.yaml).
 SPRING_TAP_PRECISION = {"hw-thrutapdrldia": 3}
 COUNTER_TAP_PRECISION = {"hw-thrutapdrldia": 3}
-# The blind bracket taps' routine drill depth prints .XX (rule 3); its
-# diameter and the full-thread MIN keep three places.
+# Blind bracket tap drill depth prints .XX (rule 3); drill Ø and full-thread
+# MIN keep 3 places.
 BRACKET_TAP_PRECISION = {
     "hw-tapdrldia": 3,
     "hw-tapdrldepth": 2,
     "hw-threaddepth": 3,
 }
-# The receiver stations (1.120 / .581 / .128, REF) sit on the .001 grid; the
-# lever's taps are modelled there (magnifying_bracket_joint_layout).
+# Receiver stations (1.120 / .581 / .128, REF) sit on the .001 grid
+# (magnifying_bracket_joint_layout).
 RECEIVER_COORDINATE_PLACES = 3
 
-# --- Joint proofs the print relies on (drawing-guidelines rules 18 and 20). ---
+# Joint proofs (drawing-guidelines rules 18 and 20).
 # The plate's worst-case thickness at its printed .XX limit, less 1.5
 # incomplete threads, must retain at least 1.5D of full #6-32 thread.
 if HOLE_SPEC.size != "#6-32":

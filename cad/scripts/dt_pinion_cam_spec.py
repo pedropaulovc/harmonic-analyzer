@@ -1,27 +1,22 @@
-r"""Pure-data dimensional contract shared by the pinion lift cam and its
-manufacturing drawing.
+r"""Dimensional contract shared by the pinion lift cam build and drawing.
 
-PURE DATA, no SolidWorks/COM imports.  An eccentric steel collar set-screwed to the
-lift rod: the bore is offset ECC from the collar OD axis, so the two are NOT
-concentric -- the drawing MUST dimension that offset (the cam-note precedent).
-The nominals drive the part's named equation globals AND the drawing's
-coordinate math; the marked-dimension map keeps the part marks and drawing keeps
-in lockstep (``test_dt_pinion_cam_drawing.py``).
+Pure data with no SolidWorks/COM imports. Eccentric steel collar set-screwed to
+the lift rod: the bore is offset by ECC from the collar OD axis, so the drawing
+must dimension that offset explicitly. Nominals drive the part's equation
+globals and the drawing's coordinate math, and ``test_dt_pinion_cam_drawing.py``
+verifies that marked and kept dimensions match.
 
-Loose screw source (read 2026-10-19): ASME B18.3-2012, Table 14,
-https://www.finesz.com/pic/ASME%20B18.3.pdf . Notes 6, 7 and 11 define
-overall length, the .13/.16/.19-in standard lengths for sizes 0..3, and
-the +/- .01-in length tolerance below .63 in. The supplied 3/16-in nominal
-has a .19-in basic length under note 6, so its limits are .18..20 in.
-The #2 row gives .086-in basic diameter, .035-in hex socket and
-.039..047-in flat point, corroborated by
-https://fullerfasteners.com/tech/ansi-asme-b18-3-specifications-hex-socket-set-screws-flat-point/ .
-Note 2 specifies the point's 45 +5/-0-deg angle below the thread root;
-note 1 specifies the socket-end chamfer at 30..45 deg, slightly below the
-root. The full-thread budget below subtracts the maximum point taper plus
-an explicit 1.5-pitch socket-end incomplete-thread allowance. That allowance
-is an owner-accepted design assumption, NOT a chamfer-depth limit supplied
-by ASME. The through tap must provide full receiver thread over that span.
+Loose set-screw source (read 2026-10-19): ASME B18.3-2012, Table 14
+(https://www.finesz.com/pic/ASME%20B18.3.pdf). Notes 6, 7, and 11 define overall
+length, .13/.16/.19-in standard lengths for sizes 0..3, and +/-.01-in length
+tolerance below .63 in (3/16-in nominal -> .19-in basic, limits .18..20 in).
+Size #2 gives .086-in basic diameter, .035-in hex socket, and .039..047-in flat
+point (corroborated by
+https://fullerfasteners.com/tech/ansi-asme-b18-3-specifications-hex-socket-set-screws-flat-point/).
+Note 2 sets the point angle at 45 +5/-0 deg below root; note 1 sets the socket-
+end chamfer at 30..45 deg slightly below root. The full-thread budget below
+deducts max point taper plus a 1.5-pitch socket-end incomplete-thread allowance
+(owner-accepted design assumption, as ASME gives no chamfer-depth max).
 """
 
 from __future__ import annotations
@@ -51,18 +46,14 @@ from dt_pinion_cam_geometry import (
 # places and roughness below are authored for it.
 UNIT = drawing_unit("parts/dt-pinion-cam", _config.parts("dt-pinion-cam"))
 
-# U27 (Main, 2026-09-23): the cam is set-screwed to the lift rod (MHA-DT-17), so
-# the bore only has to slip over it: 0.02-0.10 diametral clearance against the
-# rod's h band is enough to slide on at assembly, small enough that the set
-# screw's shift is noise under the feeler-set rig location.  #290 (owner
-# ruling): the owned .2510 reamer cuts it; fit audit F19: it prints .2510
-# (four places) with no band, the MHA-DT-17 rod sliding in by hand its
-# acceptance.  BORE_BAND is the ANALYSIS band (what the reamer is modelled
-# to cut, .2510-.2515), not a printed limit: the slip clearance and the
-# thin wall read it.
+# U27 (Main, 2026-09-23): slip fit on MHA-DT-17 lift rod (0.02-0.10 mm
+# clearance against rod h band). Reamed .2510 with owned reamer (#290); per fit
+# audit F19, prints .2510 with no band and accepts by hand slip on MHA-DT-17.
+# BORE_BAND is an unprinted analysis band (.2510-.2515) used by slip clearance
+# and thin-wall checks.
 LIFT_ROD_NUMBER = "MHA-DT-17"
 BORE_PLACES = 4
-BORE_BAND = (0.0127, 0.0)  # ANALYSIS (upper, lower) deviations
+BORE_BAND = (0.0127, 0.0)  # analysis (upper, lower) deviations
 _BORE_LOWER, _BORE_UPPER = deviations(BORE_BAND)
 SLIP_CLEARANCE_MIN = round(
     BORE + _BORE_LOWER - (LIFT_ROD_DIA + LIFT_ROD_DIA_BAND[0]), 6
@@ -74,22 +65,15 @@ if SLIP_CLEARANCE_MIN < 0.02 or SLIP_CLEARANCE_MAX > 0.10:
     raise AssertionError(
         f"cam slip clearance {SLIP_CLEARANCE_MIN}-{SLIP_CLEARANCE_MAX} is outside 0.02-0.10"
     )
-# The cam OD is the working surface the follower rides, and the bore-to-OD
-# offset IS the lift.  Fit audit S3 (owner ruling 2026-11-24: "S1, S2, S3,
-# S4, S5, S6 all approved (ticked)"): both go from +/-.002 to +/-.005, the
-# title block's three-place row, so neither carries a band of its own and
-# the sheet prints no note on them: the rig is located with the MHA-DT-25
-# pins on the cams (MHA-DT-00 "rig-located"), which absorbs the parked
-# offset, and the engage reach keeps far more than its 0.25 at the limits
-# (batch-dt/rig/derive_f19_s3.py).
+# Cam OD and eccentricity use title-block .XXX (+/-.005; fit audit S3, owner
+# ruling 2026-11-24). Rig-located assembly absorbs parked offset on MHA-DT-25
+# pins, and engage reach stays well over 0.25 mm (batch-dt/rig/derive_f19_s3.py).
 FOLLOWER_PIN_NUMBER = "MHA-DT-25"
 
-# #290: the OD, eccentricity, length and station keep their millimetre
-# nominals (the drive train's park/engage/rig geometry) and print rounded in
-# inches -- .575, .079, .35, .16 -- so every wall below is judged at the
-# PRINTED limits.  The OD and eccentricity print at three places (the title
-# block's +/-.005); the length and station feed the end-face walls and the
-# rig stack, so they print at .XX, never .X.
+# Nominals stay in mm from the rig layout and print rounded in inches (#290:
+# .575, .079, .35, .16). All walls below are evaluated at printed limits: .XXX
+# on OD and eccentricity, .XX on length and tap station (feeds end-face walls
+# and rig stack).
 COLLAR_OD_PLACES = 3
 ECC_PLACES = 3
 LENGTH_PLACES = 2
@@ -184,9 +168,8 @@ SET_SCREW_FULL_THREAD_MARGIN_MM = (
 if SET_SCREW_FULL_THREAD_MARGIN_MM < 0.0:
     raise AssertionError("cam screw's assumed full-thread budget is below 1.5D")
 
-# A screw seated against the near bore tangent is the shallowest seated case;
-# any travel across the rod/bore clearance only sinks it further. Its outer
-# rim must clear the curved OD, not merely the axial centre's tangent plane.
+# Shallowest seated case: screw against the near bore tangent; outer rim must
+# clear the curved OD (sagitta deducted below).
 _OD_RADIUS_MIN_MM = (CAM_OD + _OD_LOWER) / 2.0
 _SCREW_RIM_SAG_MM = _OD_RADIUS_MIN_MM - math.sqrt(
     _OD_RADIUS_MIN_MM**2 - (SET_SCREW_MAJOR_MAX_MM / 2.0) ** 2
@@ -197,33 +180,22 @@ SET_SCREW_SUBFLUSH_MIN_MM = (
 if SET_SCREW_SUBFLUSH_MIN_MM <= 0.0:
     raise AssertionError("the longest supplied screw can stand proud of the cam OD")
 
-# Fit audit F19 (drawing-guidelines rule 4, form 3; necessity N-01; its recommended form ".2510 REAM
-# THRU; MHA-DT-17 ROD SLIDES IN BY HAND"): the reamed bore prints the
-# reamer's size, no band and no clearance row; the rod is its gauge.  Two
-# rows (rule 7).  Keeping the reamer rather than an F drill is the
-# necessity register's N-01 (the thin wall).
+# Fit audit F19 (rule 4 form 3, necessity N-01 for thin wall): reamed .2510
+# with no printed band; MHA-DT-17 rod is the gauge (two lines, rule 7).
 BORE_CALLOUT = f"REAM THRU; {LIFT_ROD_NUMBER} ROD\nSLIDES IN BY HAND"
-# The tap mouth stays 45 deg or more off the pin's track
-# (test_cam_set_screw_hole_stays_clear_of_the_follower); saying so on the
-# sheet was design rationale (fan-out screen 20261107T081227004Z).  Fit audit
-# S3 took the OD and eccentricity to the title block, so the note naming the
-# lift they set (old note 1) went with their bands: the sheet prints no
-# reason (owner ruling 2026-11-24, rule 4 v2).
+# Tap mouth clears the follower track by >= 45 deg
+# (test_cam_set_screw_hole_stays_clear_of_the_follower; omitted from sheet per
+# fan-out screen 20261107T081227004Z). OD/eccentricity notes dropped under S3
+# (owner ruling 2026-11-24, rule 4 v2).
 SCREW_NOTE_NUMBER = 1
-# The stake over the set screw is MHA-DT-00's cam-collars-set step (rule 23:
-# the assembly step gives the method); the part sheet gives only the tap.
-# The thick-side wall is deeper than the longest screw
-# (SET_SCREW_SUBFLUSH_MIN_MM), so the tightened screw sits wholly inside the
-# tap.  One reviewer of three (r3 of review 908ab60c50d2, first seen in farm
-# run 20261117T111407559Z) read that as a screw too short to reach the bore;
-# the owner's ruling that it is intended is this part's machinist exception
-# RV-02.  A third callout line saying so ("SET SCREW SEATS BELOW OD") was
-# confirmed as an assembly-state statement by all three reviewers of farm
-# run 20261117T202838704Z (rule 7), so the sheet does not say it.
+# Staking belongs to MHA-DT-00 cam-collars-set (rule 23); this sheet specifies
+# only the tap. Thick-side wall exceeds the longest screw
+# (SET_SCREW_SUBFLUSH_MIN_MM), so the seated screw sits subflush (machinist
+# exception RV-02, review 908ab60c50d2 / farm run 20261117T111407559Z; omitted
+# from callout as assembly-state text per rule 7, farm run 20261117T202838704Z).
 TAP_DRILL_CALLOUT = "TAP DRILL THRU TO BORE\n#2-56 UNC"
 
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the roughness goes on the surface that runs.  The follower pin rides
-# the cam OD; the set-screwed bore never moves on the rod, so it carries none.
+# Roughness symbol only on the cam OD where the follower pin rides (rule 6).
 SURFACE_FINISHES = (
     SurfaceFinishControl(
         "cam_od",
@@ -242,12 +214,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ThinWallReference": {"ThinWallMin"},
 }
 
-# The MODEL owns every printed decimal place: build_dt_pinion_cam applies this
-# map to the .SLDPRT and draw_dt_pinion_cam only reads it back.  Inch places:
-# four on the reamed bore (the reamer's .2510) and the RV-01 wall minimum,
-# three on the cam OD and eccentricity (the title block's +/-.005) and on
-# the #2-56 tap drill (an inch drill size), two on the collar length and tap
-# station.
+# Model-owned decimal places (build_dt_pinion_cam stamps them; drawing reads
+# them back): 4 places on BoreDia (.2510 reamer) and ThinWallMin (RV-01), 3 on
+# CollarOd/CollarCy (+/-.005) and #2-56 tap drill, 2 on Depth and TapCz.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "CollarProfile": {"CollarOd": COLLAR_OD_PLACES, "CollarCy": ECC_PLACES},
     "BoreProfile": {"BoreDia": BORE_PLACES},
@@ -276,10 +245,7 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
-# The tapped-hole requirement is attached to its tap-drill dimension.  Note 2
-# carries only loose hardware; the ASME source and stack above account for
-# the supplier's overall-length limits, not an invented SKU: the screw has
-# no registry number of its own.  Where the tightened screw sits is not
-# printed here (rule 7; see TAP_DRILL_CALLOUT).
+# Loose hardware note (the screw has no separate registry number; governed by
+# the ASME B18.3 source above). Seated screw depth is omitted here (rule 7).
 DRAWING_NOTES = f"{SCREW_NOTE_NUMBER}. SUPPLY ASME B18.3 #2-56 UNC X 3/16 FLAT-POINT SOCKET SET SCREW LOOSE."
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 2:1"

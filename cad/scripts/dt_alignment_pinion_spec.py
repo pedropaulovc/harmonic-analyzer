@@ -45,9 +45,9 @@ SUPPORT_OUTSIDE_DIA_MM = 2.0 * _SUPPORT_PROFILE.support_radius_max_mm
 # translation.  W = 2*Rb*(beta-k) + 2*T*sin(beta), beta = 3*pi/N.
 BASE_TANGENT_SPAN_TEETH = 3
 BASE_TANGENT_SPAN = _SUPPORT_PROFILE.tangent_span_mm(BASE_TANGENT_SPAN_TEETH)
-# The gear-data block prints the span in inches at four places, rounded UP so
-# the exact standard-depth model stays under its printed +0 cap (.163033...
-# would round down to .1630 and reject the native nominal).
+# Gear-data block prints span in inches to 4 places, rounded up so the exact
+# standard-depth nominal stays under its printed +0 cap (.163033... would round
+# down to .1630 and reject the nominal).
 BASE_TANGENT_SPAN_PLACES = 4
 BASE_TANGENT_SPAN_PRINTED_MM = (
     math.ceil(BASE_TANGENT_SPAN / MM_PER_IN * 10**BASE_TANGENT_SPAN_PLACES - 1e-9)
@@ -68,9 +68,8 @@ _MIN_SPAN_SUPPORT_PROFILE = StockFormProfile(
 MIN_SPAN_SUPPORT_OUTSIDE_DIA_MM = (
     2.0 * _MIN_SPAN_SUPPORT_PROFILE.support_radius_max_mm
 )
-# Turn down for the deepest accepted STOCK cutter, not only the native
-# standard-depth nominal.  The explicit OD upper deviation must fit too.
-# Floored to the .001-in grid the tip prints at (.694).
+# Size OD for the deepest accepted stock cutter plus explicit upper OD limit,
+# floored to the .001-in printing grid (.694).
 OUTSIDE_DIA_PLACES = 3
 OUTSIDE_DIA = round(
     math.floor(
@@ -107,39 +106,25 @@ ENGAGED_CENTER_RADIAL_STACK_MM = float(
 TOOTH_FORM = TOOTH_FORM_NOTE
 
 BORE_DIA = 7.9375  # 5/16 drill, through (build_dt_pinion_arbor.py)
-# Slip fit bonded with Loctite 638, not a press: a press over the full drum
-# bore is a seizing risk for a novice (U27, U6 precedent).  The bore is
-# drilled 5/16 from both ends (owner ruling 2026-11-24, fit audit question
-# 13), and MHA-DT-22's two bond lands are turned last to it, so the drum
-# slides on by hand (drawing-guidelines rule 4: the lands are
-# made to fit, form 2; MHA-DT-22's note 3 prints the acceptance and the
-# clearance, this sheet names the arbor as turned to the bore).
-# ARBOR_BORE_BAND is NOT a printed limit: it is the ANALYSIS band, what the
-# drill is modelled to cut (the DRILLED HOLES row's +.004/0, .3125-.3165),
-# which MHA-DT-22's bond-gap stack reads.
-ARBOR_BORE_BAND = (0.1016, 0.0)  # ANALYSIS (upper, lower) deviations
+# Bonded slip fit with Loctite 638 (U27, U6 precedent; avoids seizing on a
+# full-length press). Drilled 5/16 from both ends (owner ruling 2026-11-24, fit
+# audit Q13); MHA-DT-22 bond lands are turned last to fit (rule 4 form 2;
+# MHA-DT-22 note 3 prints acceptance and clearance). ARBOR_BORE_BAND is an
+# unprinted analysis band (DRILLED HOLES +.004/0, .3125-.3165) for MHA-DT-22's
+# bond-gap stack.
+ARBOR_BORE_BAND = (0.1016, 0.0)  # analysis (upper, lower) deviations
 RETAINING_COMPOUND = "LOCTITE 638"
 RETAINING_COMPOUND_MAX_GAP_MM = 0.25
-# Prints .XX (6.06): the pinion-rig end-play budget reads its band
-# (pinion_rig_layout.DRUM_LEN, which records the #1038 re-pitch sizing), so it
-# cannot take the .X row.
+# Prints .XX (6.06): pinion-rig end-play budget reads this band
+# (pinion_rig_layout.DRUM_LEN, #1038 re-pitch sizing).
 FACE_WIDTH = 153.924  # 6.06 in; located from the back end (drawing note)
-# Tips are functional gear surfaces, not routine exterior profiles.  Actual
-# stock-form support, coverage/no-gap, backlash, air and TE must pay both
-# printed tip corners and the retained tangent-span/fit bands independently.
+# Functional gear tips: stock-form support, coverage, backlash, clearance, and
+# transmission error are checked across printed tip and tangent-span corners.
 
-# No face carries a roughness symbol (drawing-guidelines.md rule 6).  The
-# bore is a bonded seat: MHA-DT-22 is bonded in it with Loctite 638 (its
-# ASSEMBLY_STEP), so nothing turns or slides in it; the arbor's journals run
-# in the MHA-DT-14 straps.  Machinist review r1 (farm run
-# 20261124T110807008Z, r1 and r3): the Ra 63 on a drilled bonded seat was
-# over-specification (drawing-guidelines rule 6).  The two end
-# faces bear on the MHA-DT-14 straps' inner faces when the drum floats hard
-# forward or hard aft, but no friction or end-play budget derives a grade
-# from that slow, hand-cranked contact.  So they take the title-block finish,
-# the loosest band (novice rule), rather than a 1.6 no function asks for
-# (machinist review of the pc-r7 sheet: over-specification; Main ruling (a),
-# 2026-09-26).
+# No roughness symbols (rule 6): bore is a drilled bonded seat for MHA-DT-22
+# (machinist review r1 farm run 20261124T110807008Z), and end faces take the
+# title-block finish (no friction/end-play budget requires 1.6 um; pc-r7 review,
+# Main ruling (a) 2026-09-26).
 SURFACE_FINISHES = ()
 
 # The tip diameter prints on the side view beside the length it runs
@@ -205,29 +190,25 @@ def manufacturing_corner_profiles() -> tuple[StockFormProfile, ...]:
     )
 
 
-# Diagnostic only: the chosen +platen-X operating sense is crank world +Z,
-# cone -U and cylinder world +Z. Finishing zeroing in that direction loads
-# the lower/reverse alignment edge. The drum has NO index feature: notches
-# are set by eye and the drum is then parked, so this is not a readout datum.
+# Diagnostic only: +platen-X operating sense is crank world +Z, cone -U, and
+# cylinder world +Z; finishing zeroing in that direction loads the lower/reverse
+# alignment edge. The drum has no index feature (notches are set by eye, then
+# the drum is parked), so this is not a readout datum.
 ENGAGED_HOME_LOADED_EDGE = "lower"
 
 
 def engaged_home_clocking_rad(
     engaged_swing_rad: float, line_of_centres_rad: float
 ) -> tuple[float, float]:
-    """Diagnostic authored-home clockings, NOT a cam/readout zero datum.
+    """Diagnostic authored-home clockings (not a cam/readout zero datum).
 
-    The caller supplies the PURE park owner's engaged swing and driver-to-
-    cylinder line heading; importing that owner here would create a cycle.
-    The drum is identity-placed at rest and anti-spun to the strap, so its
-    native tooth0 advances by the engagement swing.  Its canonical gap is
-    another pi/32 ahead.  The cylinder's row-vector placement is Ry(180)
-    THEN Rz(-lock): its native gap angle pi/120 maps to pi-pi/120-lock.
-    The engine's driven datum already includes pi-pi/120, leaving -lock-L.
-    Return absolute physical angles, not modulo/tared tooth phases.
-
-    Zeroing sets cylinder notches by eye, independently of this arbitrary
-    drum input clock, then parks the drum. No budget term uses this gauge.
+    Caller supplies engaged swing and driver-to-cylinder line heading to avoid
+    an import cycle with the park owner. The drum is identity-placed at rest
+    and anti-spun to the strap, so native tooth0 advances by engaged_swing_rad
+    and its canonical gap is pi/32 ahead. Cylinder row-vector placement is
+    Ry(180) then Rz(-lock), mapping native gap pi/120 to pi - pi/120 - lock;
+    the driven datum already includes pi - pi/120, leaving -lock - L. Returns
+    absolute physical angles.
     """
     if not math.isfinite(engaged_swing_rad) or not math.isfinite(line_of_centres_rad):
         raise ValueError("alignment home swing and line heading must be finite")
@@ -295,26 +276,18 @@ GEAR_DATA = gear_data_note(
     ]
 )
 
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method): notes never carry a dimension.  The drilled
-# bore names its drill, its mate by number and name, and the fit (rule 4,
-# form 2): MHA-DT-22's bond lands are turned last to this bore, so the
-# acceptance (the drum slides on by hand) and the bond clearance print once,
-# on MHA-DT-22's sheet (its note 3), and this sheet only says the arbor is
-# turned to the bore (owner ruling 2026-11-24, fit audit question 13; the
-# made-to-fit lands are drawing-guidelines rule 4, form 2).  The mate's
-# name and the fit kind (bonded) were added for machinist review r1 (farm run
-# 20261124T110807008Z, r1 and r2): drawing-guidelines rule 4, "Every fit
-# names its mate".
+# Drilled bore names its drill, mate, and bonded fit (rule 4 form 2; owner
+# ruling 2026-11-24 fit audit Q13; machinist review r1 farm run
+# 20261124T110807008Z). Hand-slide acceptance and bond clearance print once on
+# MHA-DT-22 note 3.
 _ARBOR = _config.parts("dt-pinion-arbor")
 ARBOR_BORE_CALLOUT = (
     f"5/16 DRILL THRU\n{_ARBOR['number']} PINION ARBOR IS TURNED\n"
     "TO THIS BORE, BONDED FIT"
 )
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method): the bond to MHA-DT-22 is an assembly step (dt_pinion_arbor_spec
-# ASSEMBLY_STEP owns the drum joint), not a part note.  The one note is a
-# do-not-cut requirement, so it is leadered to the teeth on the side view and
-# says what the tooth ends at both end faces get instead of the title-block
-# edge break (machinist review r1: the free note left them ambiguous).
+# Rule 7: assembly bonding lives in dt_pinion_arbor_spec.ASSEMBLY_STEP. This
+# leadered note overrides the title-block edge break on teeth and tooth ends
+# (machinist review r1).
 DRAWING_NOTES = (
     "TEETH, INCLUDING TOOTH ENDS AT BOTH FACES:\n"
     "REMOVE BURRS ONLY; DO NOT CHAMFER OR BLEND."

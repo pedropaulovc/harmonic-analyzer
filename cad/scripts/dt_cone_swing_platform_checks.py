@@ -84,8 +84,8 @@ POST_MOUNT_DZ = POST_MOUNT_HALF_PITCH * _SIN_I
 POST_MOUNT_WEST_XZ = (POST_MOUNT_X, POST_LOCAL_Z + POST_MOUNT_DZ)
 POST_MOUNT_EAST_XZ = (-POST_MOUNT_X, POST_LOCAL_Z - POST_MOUNT_DZ)
 
-# Fail before COM if the v2 foot ever drifts off the tapered plate.  Distance
-# is normal to each straight boundary, not merely an axis-aligned half-width.
+# Fail before COM if the v2 foot drifts off the tapered plate; clearance is
+# measured normal to each straight boundary.
 _POST_R = POST_MAIN_DIA / 2.0
 _POST_SOUTH_CLEAR = POST_LOCAL_Z - (NORTH_OVERHANG - PLATE_LEN)
 _POST_FRAC = (NORTH_OVERHANG - POST_LOCAL_Z) / PLATE_LEN
@@ -125,11 +125,10 @@ if POST_MOUNT_HALF_PITCH + POST_MOUNT_TAP_DIA / 2.0 > _POST_R:
 # callout's .XX grade (rule 3), drilled holes at the DRILLED HOLES row, the
 # hole's two stations at the title block (HoldDownX .XX, HoldDownZ .XXX); the post taps at
 # their explicit bands, judged at the thread major.
-# The relief is on the TOP face only (there the hole is the drilled
-# clearance), the counterbore on the UNDERSIDE only (there the pivot is the
-# bare drilled bore); each web is judged on the face both share.  The plan
-# corner rounds sweep toward their own corners, away from this hole, so the
-# straight edges bound the outline web.
+# The relief is on the top face only (drilled clearance hole) and the
+# counterbore on the underside only (bare drilled pivot bore); each web is
+# judged on the face both features share. Plan corner rounds sweep away from
+# this hole, so straight edges bound the outline web.
 _XX_MM = printed_band_mm(2, unit=UNIT)
 # MHA-FR-01 locates the stop and pivot taps on its own sheet.
 _BASE_XX_MM = printed_band_mm(
@@ -239,7 +238,7 @@ if min(TIP_DOWEL_WEBS.values()) < WALL_TARGET_MM:
     )
 
 
-# ASME B1.1 class-2B receiver limits, not a title-row coordinate tolerance.
+# ASME B1.1 class-2B receiver limits (independent of title-block bands).
 # https://itpbolt.com/wp-content/uploads/2015/08/Class-2B-Internal-Threads.pdf
 RECEIVER_THREAD_LIMITS_SOURCE = (
     "https://itpbolt.com/wp-content/uploads/2015/08/Class-2B-Internal-Threads.pdf"
@@ -251,15 +250,14 @@ STOP_INTERNAL_PITCH_MAX_MM = 0.0991 * 25.4  # #4-40 UNC-2B
 def seated_pivot_axis_offset_terms_mm() -> dict[str, float]:
     """Shoulder centre relative to the printed base tap.
 
-    Full-form engagement bounds thread cock; use the whole supplied tail
-    as an extrapolation lever rather than presuming runout at the shoulder.
-    No supplier coaxiality grade is used (the 91829A560 page lists none).
-    The thread-to-shoulder offset is bounded by containment instead: the
-    screw is run in THRU MHA-DT-20 (MHA-DT-00 step 23), so when the shoulder
-    enters the pivot bore the full-form thread below its neck still fills
-    the rest of that bore.  Both lie inside the one bore at once, so their
-    axes are at most the two radial plays apart, the thread's crest envelope
-    taken at its pitch diameter MIN (smaller than any crest).  #2616.
+    Full-form engagement bounds thread cock, using the whole supplied tail as
+    an extrapolation lever without assuming shoulder runout. No supplier
+    coaxiality grade is used (91829A560 lists none). Thread-to-shoulder offset
+    is bounded by containment: the screw runs through MHA-DT-20 (MHA-DT-00 step
+    23), so when the shoulder enters the pivot bore the full-form thread below
+    its neck still occupies the rest of that bore. Both lie in the same bore,
+    bounding axis separation by the sum of both radial plays with thread crest
+    taken at pitch diameter MIN. #2616.
     """
     clearance = PIVOT_INTERNAL_PITCH_MAX_MM - pivot_stock.EXTERNAL_PITCH_DIA_MIN_MM
     from dt_cone_swing_platform_spec import PLATE_STOCK_BAND
@@ -303,16 +301,16 @@ STOP_HEAD_POSITION_SOURCE = "ASME B18.6.3-2013 para. 2.1.5(a)"
 def manufactured_p1_stop_enclosure() -> dict:
     """Finite seated P1 fence, conditional on the installed-joint inspections.
 
-    At the returned angle a positive unslotted head disk lies strictly inside
-    guaranteed, unbroken plate material for EVERY booked source corner.
-    A continuously rotated, base-seated plate cannot reach that overlapping
-    pose: its first physical stop occurs earlier. This is an upper enclosure,
-    not the nominal mating angle or a claim that stock was inspected.
+    At the returned angle, a positive unslotted head disk lies inside
+    guaranteed unbroken plate material for every booked source corner. A
+    continuously rotated, base-seated plate stops physically before reaching
+    that pose. This returns an upper enclosure (distinct from the nominal
+    mating angle and without claiming stock was inspected).
 
-    Coaxiality enters as sourced or contained bounds only: the stop head at
-    its standard's true-position zone, the pivot shoulder against its thread
-    by both lying in the pivot bore at once. Full seating supplies the
-    bearing plane. Lifting the plate is expressly outside this functional state.
+    Coaxiality enters as sourced or contained bounds only: stop head at its
+    standard's true-position zone, pivot shoulder against its thread by shared
+    containment in the pivot bore. Full seating supplies the bearing plane;
+    lifting the plate is outside this state.
     """
     from dt_cone_swing_platform_spec import PLATE_STOCK_BAND
 
@@ -450,9 +448,8 @@ def manufactured_p1_stop_enclosure() -> dict:
         )
         return margins
 
-    # Finding ANY strict, source-enclosed collision barrier suffices. The
-    # 0.01-degree lattice is rounded outward, not a sampled clearance proof:
-    # each tested pose itself encloses ALL manufacturing corners.
+    # Any source-enclosed collision barrier suffices. Each 0.01-deg step is
+    # rounded outward and encloses all manufacturing corners.
     for hundredths in range(math.ceil(hardware.disengage_deg * 100.0), 9000):
         upper = hundredths / 100.0
         margins = fence_margins(upper)

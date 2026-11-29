@@ -1,31 +1,29 @@
-r"""Empirical attribution of per-mate cost growth + the rebuild-deferral test.
+r"""Empirical attribution of per-mate cost growth and rebuild-deferral test.
 
-Claims under test (adapter ``_add_mate_impl`` ends every mate with a full
-``EditRebuild3``; the v0.18.0 channel log shows identical mate families going
-1.7 s -> 4.4 s across 20 channels):
+Adapter ``_add_mate_impl`` ends every mate with a full ``EditRebuild3``; the
+v0.18.0 channel log shows identical mate families growing from 1.7 s to 4.4 s
+across 20 channels. Claims tested:
 
-  H1  per-mate wall time grows with assembly population (reproduce in
-      isolation, out of the channel build's noise);
-  H2  the growth lives in the per-mate ``EditRebuild3`` (the whole-assembly
-      re-solve), NOT in selection or ``CreateMate`` itself;
-  H3  ``CreateMate`` alone already snaps the component onto the mate (so the
-      flip/witness read-backs would still see the solved pose without the
-      full rebuild);
-  H4  skipping the per-mate rebuild and running ONE ``EditRebuild3`` after a
-      mate batch yields the same final poses and constraint statuses -- i.e.
-      the per-mate rebuild is a COST, not a correctness requirement.
+  H1  Per-mate wall time grows with assembly population (reproduced in
+      isolation outside the channel build).
+  H2  The growth is in the per-mate ``EditRebuild3`` whole-assembly re-solve
+      (selection and ``CreateMate`` stay flat).
+  H3  ``CreateMate`` alone snaps the component onto the mate, so flip/witness
+      read-backs see the solved pose before a full rebuild.
+  H4  Skipping the per-mate rebuild and running one ``EditRebuild3`` after a
+      mate batch produces the same final poses and constraint statuses.
 
-Method (fresh throwaway assembly, NEVER saved): grounded pivot-shaft; ladder
-rungs grow the population with grounded filler bushings (components without
-mates) and separately with SEATED bushings (3 mates each, the production
-``_seat_bushing_on_shaft`` path). At each rung, N_PROBE instrumented probe
-mates are added by replaying the adapter's exact CreateMate sequence with a
-``time.perf_counter`` split around each phase: select / CreateMate /
-name-read / EditRebuild3, plus a component-transform read BETWEEN CreateMate
-and the rebuild (H3). The deferral batch (H4) then re-runs the same mates
-rebuild-free with one closing rebuild and diffs final Z stations + statuses.
+Method (fresh throwaway assembly, never saved): grounded pivot-shaft, then
+ladder rungs that grow the population with grounded filler bushings (no mates)
+and separately with seated bushings (3 mates each via
+``_seat_bushing_on_shaft``). Each rung adds ``N_PROBE`` instrumented mates
+replaying the adapter's ``CreateMate`` sequence with ``time.perf_counter``
+splits around select, CreateMate, name-read, and EditRebuild3, plus a
+component-transform read between CreateMate and rebuild (H3). The deferral
+batch (H4) replays the same mates without per-mate rebuilds, runs one closing
+rebuild, and diffs final Z stations and statuses.
 
-Run (SolidWorks open, seat free; ~15-30 min)::
+Run with SolidWorks open (~15-30 min)::
 
     uv run python cad\scripts\diagnostics\diag_mate_rebuild_cost.py
 """
@@ -74,21 +72,18 @@ Z_FAR = 400.0         # keep fillers clear of the probe stations
 
 
 def _probe_params(comp: str, z_mm: float) -> AddMateParameters:
-    """A distance axial mate: probe component's Front Plane at its Z station.
+    """Distance axial mate placing the probe component's Front Plane at z_mm.
 
-    A DISTANCE mate so each probe bushing solves to its OWN station -- a
-    coincident to the assembly Front Plane pulled every probe to z=0 and
-    made the per-station/deferral checks vacuous (codex #219). The probe
-    bushing stays otherwise unmated (never saved); one plane mate is enough
-    to time the solve.
+    Uses a distance mate so each probe bushing solves to its own station (a
+    coincident mate to the assembly Front Plane pulled every probe to z=0 and
+    made the per-station/deferral checks vacuous, codex #219). The probe
+    bushing stays otherwise unmated (never saved); one plane mate suffices to
+    time the solve.
 
-    The flip seed is the PRODUCTION polarity, not the raw sign: the seat this
-    probe models (`_seat_bushing_on_shaft`'s axial distance, same
-    bushing-Front-Plane <-> assembly-Front-Plane references) goes through
-    `distance_driver`, whose signature "pivot bushing axial z" was in the
-    channel flip seeds (now cad/config/assemblies/ch-channel.yaml) -- so a negative station seeds flip=False (codex #219
-    round 2). Reusing `_seed_flip` over the same label keeps the probe in
-    lockstep with the polarity table instead of shadowing it.
+    Uses the production flip polarity via ``_seed_flip`` (matching
+    ``_seat_bushing_on_shaft`` through ``distance_driver`` and
+    ``cad/config/assemblies/ch-channel.yaml``, where "pivot bushing axial z"
+    seeds flip=False for negative stations, codex #219 round 2).
     """
     return AddMateParameters(
         mate_type="distance",
@@ -124,8 +119,7 @@ def _timed_mate(adapter, params: AddMateParameters, comp: str,
     mate = _sw_asm._create_standard_mate(adapter, model, params, mate_type)
     t["create"] = time.perf_counter() - t0
 
-    # H3: does CreateMate alone snap the component? Read the pose BEFORE any
-    # rebuild -- if z already moved to the target, the solve happened in-create.
+    # H3: read the pose before any rebuild to check if CreateMate solved in place.
     t0 = time.perf_counter()
     t["z_after_create"] = component_transform(adapter, comp)[11] * 1000.0
     t["readback"] = time.perf_counter() - t0
@@ -201,20 +195,19 @@ def build(adapter) -> dict[str, str]:
     log("== rung 1: baseline (shaft only) ==")
     r1 = _probe_batch(adapter, "base", rebuild_each=True)
 
-    # Rung 2: + grounded fillers (components, no mates). If per-mate cost
-    # jumps here, COMPONENT count drives it; if flat, mates do.
+    # Rung 2: grounded fillers (components, no mates). A jump here implicates
+    # component count; a flat curve points to mates.
     log(f"== rung 2: +{FILLER_GROUNDED} grounded fillers ==")
     _grow_grounded(adapter, FILLER_GROUNDED)
     r2 = _probe_batch(adapter, "grounded", rebuild_each=True)
 
-    # Rung 3: + seated fillers (grows the MATE system).
+    # Rung 3: seated fillers (grows the mate system).
     log(f"== rung 3: +{FILLER_SEATED} seated fillers ({FILLER_SEATED * 3} mates) ==")
     _grow_seated(adapter, FILLER_SEATED)
     r3 = _probe_batch(adapter, "seated", rebuild_each=True)
 
-    # H4: deferral batch on the now-heavy assembly, then verify equivalence:
-    # the mated bushings must land on their planes and read fully-defined
-    # exactly as the rebuild-each batch did.
+    # H4: deferral batch on the heavy assembly, verifying that mated bushings
+    # land on their target planes as in the rebuild-each batch.
     log("== deferral: same mates, NO per-mate rebuild, ONE closing rebuild ==")
     r4 = _probe_batch(adapter, "defer", rebuild_each=False)
     worst = 0.0
@@ -225,9 +218,7 @@ def build(adapter) -> dict[str, str]:
         log(f"  defer {row['comp']}: target={row['z_target']:.3f} "
             f"z_after_create={row['z_after_create']:.3f} z_final={z_final:.3f} "
             f"(final delta {delta:+.3f})")
-    # H4 is only evidence if the closing rebuild actually left every probe on
-    # its plane -- a best-effort log would let an off-target run pass silently
-    # (codex #219 round 2).
+    # Assert every probe landed on its plane so an off-target run fails (codex #219 round 2).
     check(
         f"deferral final poses on target (worst |delta| {worst:.3f}mm <= 0.05)",
         worst <= 0.05,

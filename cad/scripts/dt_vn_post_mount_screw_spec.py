@@ -1,24 +1,17 @@
-r"""Pure-data contract shared by the MHA-DT-VN-61 post mount screw part and drawing.
+r"""Dimensional contract shared by the MHA-DT-VN-61 post mount screw part and drawing.
 
-MHA-DT-VN-61 is MSC 40923906 (1/4-20 x 4 in slotted fillister) cut to
-length: a MODIFIED purchased part.  Its head seats on the MHA-DT-05
-counterbore floor and the shank threads through the MHA-DT-20 plate, which
-swings over the base, so the cut end must never stand proud of the plate's
-underside.  The cut length is therefore a real, model-owned dimension on the
-sheet (drawing-simplicity-policy.md `How the repository implements the guidelines`), not a number in an installation note (drawing-guidelines.md rule 7 (notes: few, flagged, never a method), Main's
-eye pass of warm-c486).  Across the printed post and plate bands no single
-length both stays flush and keeps the engagement minimum (U27 check below),
-so the length prints as a REFERENCE and each screw is cut to its own hole at
-assembly.
+Modified purchased part: MSC 40923906 (1/4-20 x 4 in slotted fillister) cut to
+length. The head seats on the MHA-DT-05 counterbore floor and the shank threads
+through the swinging MHA-DT-20 plate, so the cut end must stay flush or subflush
+with the plate underside. CutLength is a model-owned reference dimension
+(drawing-simplicity-policy.md; rule 7; Main's eye pass of warm-c486) because no
+single fixed length clears both printed post and plate bands (U27 check below);
+each screw is cut to fit its own hole at assembly.
 
-The engagement this leaves falls short of drawing guideline rule 18; the owner
-accepted 0.87D MIN (0.88D after #2107) as a minor exception on 2026-11-01
-(RV-01), and 0.84D MIN with the cut end flush to .015 short on 2026-11-24
-(fit audit part 2 S2). The sheet states it as a plain fact, "ENGAGEMENT 0.84D MIN", the last
-line of the cut-length callout (CUT_TO_FIT_CALLOUT), formatted from the floored
-worst case
-POST_MOUNT_ENGAGEMENT_PRINTED; the asserts below still guard that value and
-the nominal chain.
+Thread engagement falls below rule 18's 1.5D target: owner accepted 0.87D MIN
+on 2026-11-01 (RV-01, 0.88D after #2107) and 0.84D MIN with the cut end flush
+to .015 short on 2026-11-24 (fit audit part 2 S2). CUT_TO_FIT_CALLOUT prints
+"ENGAGEMENT 0.84D MIN" from the floored worst case POST_MOUNT_ENGAGEMENT_PRINTED.
 """
 
 from __future__ import annotations
@@ -68,20 +61,19 @@ THREAD_DIA_MM, STOCK_LENGTH_MM, HEAD_H_MM, _HEAD_DIA, _PITCH = FILLISTER_SIZE
 
 # Source evidence: C:/src/dt-logs/vn-supplier-dimensions-20261019/
 # msc-40923906-supplied.png and msc-fit-reconciliation.md. The historical
-# comparison SVG's BEFORE column describes this unchanged solid; its proposed
-# AFTER geometry is not authorized by this reference-only port.
+# comparison SVG's "before" column matches this solid; its proposed "after"
+# geometry is not authorized by this reference-only port.
 #
-# Current catalogue-family recipe: skirt .189600 in (4.815840 mm), slot width
-# .055890 in (1.419606 mm), depth .083835 in (2.129409 mm). These are outside
-# the source's skirt/slot bands and are NOT relabelled with supplier limits on
-# the installed surfaces.  The recipe threads the whole shank; this part
-# restores the plain shank above the source's 1.500 in thread
-# (FACTORY_THREAD_START_MM), so both sheets show the thread MSC supplies.
-# Head OD .414, height .237 and original length 4.000 match source upper limits.
+# Catalog-family recipe values (skirt .189600 in / 4.815840 mm, slot width
+# .055890 in / 1.419606 mm, depth .083835 in / 2.129409 mm) fall outside source
+# skirt/slot bands and are not relabeled with supplier limits on installed
+# surfaces. This part restores the plain shank above the 1.500 in factory
+# thread (FACTORY_THREAD_START_MM). Head OD .414, height .237, and stock length
+# 4.000 match source upper limits.
 SUPPLIER_STOCK_CONFIGURATION = "SupplierMaxLimitEnvelope"
 SUPPLIER_STOCK_FEATURE = "SupplierMaxLimitProfile"
-# Sheet 2's one caption: the views are the supplier's limits, for reference
-# only; sheet 1 alone controls the finished screw.
+# Sheet 2 caption: supplier limits for reference only; sheet 1 controls the
+# finished screw.
 SUPPLIER_STOCK_TITLE = (
     "SUPPLIER MAXIMUM-LIMIT ENVELOPE\n"
     "REFERENCE ONLY"
@@ -93,10 +85,10 @@ _W = SUPPLIER_SLOT_WIDTH.envelope_mm / 2.0
 _D = SUPPLIER_SLOT_DEPTH.envelope_mm
 _L = SUPPLIER_STOCK_LENGTH.envelope_mm
 _T = SUPPLIER_THREAD_LENGTH.envelope_mm
-# Thread identity supplies a major envelope, NOT an unspecified shank band.
+# Thread identity supplies a major envelope (no unspecified shank band).
 _r = THREAD_DIA_MM / 2.0
-# One connected slot-plane bounding profile, not a guessed crown or fake body.
-# Every supplier dimension attaches to the diagram's actual profile vertices.
+# Connected slot-plane bounding profile; every supplier dimension attaches to
+# actual profile vertices.
 SUPPLIER_PROFILE_MM = (
     (0.0, _R), (-_S, _R), (-_H, _R), (-_H, _W),
     (-_H + _D, _W), (-_H + _D, -_W), (-_H, -_W),
@@ -144,9 +136,8 @@ SUPPLIER_PROFILE_DIMENSIONS = (
         callout="FACTORY PARTIAL THREAD",
     ),
 )
-# Extra nominal-designation carrier, NOT an eighth printed source size/band.
-# The diagram's distal end spans the existing 1/4-inch nominal major envelope;
-# this reference measures those diagram vertices, never the installed helix.
+# Nominal-designation carrier (not an eighth source size/band): measures the
+# 1/4-in major envelope vertices at the diagram's distal end.
 SUPPLIER_THREAD_MAJOR_DIMENSION = SupplierProfileDimension(
     "SupplierThreadMajor", None, (12, 13), 12, "diameter",
     callout=SUPPLIER_THREAD,
@@ -160,15 +151,14 @@ SUPPLIER_STOCK_DIMENSIONS = {
     SUPPLIER_STOCK_FEATURE: {row.name for row in SUPPLIER_REFERENCE_DIMENSIONS}
 }
 
-# Head seated on the MHA-DT-05 counterbore floor: the under-head face to the
-# plate's top face, at the model's nominal post.
+# Head seated on MHA-DT-05 counterbore floor: under-head face to plate top at
+# nominal post height.
 GRIP_MM = mount_stack.GRIP_MM
-# The longest cut whose end is flush with the MHA-DT-20 underside.
+# Longest cut whose end sits flush with MHA-DT-20 underside.
 FLUSH_LENGTH_MM = mount_stack.FLUSH_LENGTH_MM
 
-# Model-owned drawing controls.  The cut length lives on a hidden reference
-# sketch with ONE driving dimension (under-head face to cut end).  The cut
-# end's break is the title block's general edge break, not a part dimension.
+# Model-owned drawing controls: CutLength lives on a hidden reference sketch
+# (under-head face to cut end); cut-end break uses the title block.
 CUT_LENGTH_SKETCH = "CutLengthReference"
 CUT_LENGTH_DIMENSION = "CutLength"
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
@@ -183,14 +173,12 @@ DRAWING_PRECISION_BY_NAME = {
     for name, places in dimensions.items()
 }
 REFERENCE_SKETCHES = (CUT_LENGTH_SKETCH, SUPPLIER_STOCK_FEATURE)
-# The 1:1 Front view carries the cut length.
+# 1:1 Front view carries the cut length.
 FRONT_VIEW_DIMENSIONS = {CUT_LENGTH_SKETCH: {CUT_LENGTH_DIMENSION}}
 
-# --- U27: can one fixed cut length serve every in-band post and plate? ---
-# The printed bands, as the shop reads them off the title block of the post's
-# own sheet (in the post's own unit): its overall height at the body height's
-# places, its counterbore depth a two-place callout, and the plate is 1/4 flat
-# bar as supplied (U41) at its mill tolerance.
+# U27: check whether one fixed cut length can serve all in-band posts and
+# plates. Uses post sheet general grades (body height and 2-place counterbore
+# depth) and MHA-DT-20 1/4 flat-bar mill tolerance (U41).
 _POST_UNIT = drawing_unit("parts/dt-cone-pivot-post", _config.parts("dt-cone-pivot-post"))
 _POST_HEIGHT_DEVIATIONS = printed_deviations(
     post.BLOCK_HEIGHT, post.DRAWING_PRECISION_BY_NAME["MainBodyHt"], unit=_POST_UNIT
@@ -245,11 +233,9 @@ FIXED_LENGTH_FLUSH_MAX_MM = FLOOR_LOW_MM + PLATE_THIN_MM
 FIXED_LENGTH_ENGAGEMENT_MIN_MM = FLOOR_HIGH_MM + MIN_ENGAGEMENT_MM + ENGAGEMENT_BREAKS_MM
 if FIXED_LENGTH_ENGAGEMENT_MIN_MM > FLOOR_HIGH_MM + PLATE_THICK_MM:
     raise ValueError("the thick plate cannot hold the engagement minimum even when cut flush")
-# No single length satisfies both corners at the current bands, so the shop
-# cannot cut to a print band: each screw is cut to its
-# own hole at assembly (MHA-DT-00), and the sheet prints the modelled length as
-# a REFERENCE dimension with no band.  If the bands ever tighten enough for a
-# fixed length to exist, this raises and the sheet should carry that band.
+# No single length satisfies both corners at current bands, so each screw is
+# cut to fit at assembly (MHA-DT-00) and CutLength prints as a reference. This
+# raises if tightened bands ever make a fixed banded length viable.
 FIXED_CUT_LENGTH_EXISTS = FIXED_LENGTH_ENGAGEMENT_MIN_MM <= FIXED_LENGTH_FLUSH_MAX_MM
 if FIXED_CUT_LENGTH_EXISTS:
     raise ValueError(
@@ -258,12 +244,10 @@ if FIXED_CUT_LENGTH_EXISTS:
         "print it with its band instead of a reference length"
     )
 
-# The fit-to-hole acceptance (MHA-DT-00): each screw's cut end sits between
-# flush with its own MHA-DT-20 underside and this much short of it, never proud.
-# A band on the cut end's position relative to that underside, in the
-# (upper, lower) _fit_deviations convention: upper 0 IS "never proud", lower is
-# the most it may be cut short. The import-free mount stack owns the allowance;
-# both part owners' printed-band engagement stacks spend all of it.
+# Fit-to-hole acceptance (MHA-DT-00) in (upper, lower) _fit_deviations format:
+# upper 0 means flush/never proud of MHA-DT-20 underside; lower is the max
+# subflush allowance from dt_post_mount_stack. Both part engagement stacks
+# spend the full allowance.
 POST_SCREW_CUT_TO_FIT_BAND = (0.0, -platform.POST_SCREW_CUT_TO_FIT_SHORT)
 _fit_lower, _fit_upper = deviations(POST_SCREW_CUT_TO_FIT_BAND)
 if _fit_upper != 0.0:
@@ -294,11 +278,9 @@ if not 0.0 <= CUT_SHORT_NOMINAL_MM <= POST_SCREW_CUT_TO_FIT_SHORT:
         f"{POST_SCREW_CUT_TO_FIT_SHORT} short"
     )
 
-# The owner-accepted shortfall (RV-01), cut to fit: unlike the fixed-length
-# corner above, the floor drops out (each screw is cut to its own hole), so
-# the plate limits it -- the thinnest stock, the full fit-to-hole allowance,
-# and both breaks at their maximum. The platform's tap-exit deburr and this
-# screw's cut-end break spend the same maximum in their respective stacks.
+# Owner-accepted cut-to-fit engagement worst case (RV-01): cutting to each hole
+# removes post floor variation, leaving thinnest plate stock minus full
+# cut-to-fit allowance and both max edge breaks.
 POST_MOUNT_ENGAGEMENT_WORST = round(
     platform.PLATE_THICKNESS
     - PLATE_STOCK_BAND_MM
@@ -319,15 +301,10 @@ if POST_MOUNT_ENGAGEMENT_PRINTED < MIN_ENGAGEMENT_DIAMETERS:
         f"{MIN_ENGAGEMENT_DIAMETERS:.2f}D"
     )
 
-# The callout states the acceptance AND the shortfall it leaves: the
-# policy's named-exceptions section wants every affected sheet to state the
-# exception (Codex P2 on #857, PRRT_kwDOPHDy386mOxdw).  Main's fleet ruling:
-# the sheet states the FACT -- the worst-case engagement, floored above --
-# never its label (no rule number, ruling id, EXCEPTION or ACCEPTED).
-# Provenance stays here: the User's U37c/U41 ruling admits short engagement
-# under the 1.5D rule; the owner rulings of 2026-11-01 (RV-01) and 2026-11-24
-# (S2) accept 0.84D.  The wording follows S1's drive-train step ("ENGAGEMENT
-# 0.87D MIN.").
+# Callout states fit-to-hole acceptance and floored worst-case engagement
+# (Codex P2 #857, PRRT_kwDOPHDy386mOxdw). Per Main's fleet ruling, the sheet
+# prints the engagement floor directly without rule/ruling labels. Provenance:
+# U37c/U41, owner rulings 2026-11-01 (RV-01) and 2026-11-24 (S2, 0.84D).
 CUT_TO_FIT_CALLOUT = (
     "CUT TO FIT AT ASSEMBLY\n"
     f"END FLUSH TO {inch_text(POST_SCREW_CUT_TO_FIT_SHORT, CUT_TO_FIT_SHORT_PLACES)} SHORT\n"
@@ -336,8 +313,7 @@ CUT_TO_FIT_CALLOUT = (
     f"ENGAGEMENT {POST_MOUNT_ENGAGEMENT_PRINTED:.2f}D MIN"
 )
 
-# The model as built, on the nominal chain (its cut end is inside the
-# acceptance, checked above), still holds the exception's minimum.
+# Nominal cut length also clears the minimum engagement floor.
 ENGAGEMENT_NOMINAL_MM = CUT_LENGTH_MM - GRIP_MM
 if ENGAGEMENT_NOMINAL_MM < MIN_ENGAGEMENT_MM:
     raise ValueError(
@@ -345,18 +321,13 @@ if ENGAGEMENT_NOMINAL_MM < MIN_ENGAGEMENT_MM:
         f"{MIN_ENGAGEMENT_DIAMETERS:.2f}D"
     )
 
-# --- The modification the shop makes (Main's ruling on the cut end) ---
-# The supplied screw is 4 in, modelled with the family's factory tip chamfer.
-# Cutting to fit removes that tip, MHA-DT-VN-61's own modification, not a
-# property of the fillister family: the builder builds the stock screw at its
-# supplied length (STOCK_LENGTH_MM, the shared recipe's row), then trims it at
-# CutLength.
+# Shop modification (Main's ruling on cut end): builder starts from the stock
+# 4 in screw (STOCK_LENGTH_MM, with factory tip chamfer) and trims at CutLength.
 if abs(STOCK_LENGTH_MM - 4.0 * 25.4) > 1e-9:
     raise ValueError("the MSC 40923906 row is not the supplied 4 in screw")
-# The family's factory tip: 45 deg x 0.7P (diag_mcmaster_fillister's law).
+# Factory tip chamfer: 45 deg x 0.7P (diag_mcmaster_fillister).
 FACTORY_TIP_CHAMFER_MM = 0.7 * _PITCH
-# Longest in-band seated assembly, cut flush, must still remove the supplied
-# factory tip. This is stricter than checking the reference cut length alone.
+# Longest in-band seated assembly, cut flush, must still remove the factory tip.
 LONGEST_FITTED_LENGTH_MM = FLOOR_HIGH_MM + PLATE_THICK_MM
 STOCK_REACH_MARGIN_MM = (
     STOCK_LENGTH_MM - FACTORY_TIP_CHAMFER_MM - LONGEST_FITTED_LENGTH_MM
@@ -364,17 +335,18 @@ STOCK_REACH_MARGIN_MM = (
 if STOCK_REACH_MARGIN_MM <= 0.0:
     raise ValueError("MSC 40923906 cannot reach every printed post/plate corner")
 MAJOR_RADIUS_MM = THREAD_DIA_MM / 2.0
-# The family's thread groove (same module): root flat P/8 at the major radius
-# less 0.75 of the sharp-V height, 30 deg flanks.  At radius r the groove's
-# axial width is P/8 + (2/sqrt 3)(r - root).
+# Thread groove (same module): root flat P/8 at major minus 0.75 of sharp-V
+# height, 30 deg flanks. Axial width at radius r is P/8 + (2/sqrt(3))*(r - root).
 _ROOT_RADIUS_MM = MAJOR_RADIUS_MM - 0.75 * (_PITCH * math.sqrt(3.0) / 2.0)
 
 
 def _groove_per_mm_mm3(section_radius_mm: float) -> float:
-    """Metal the groove removes per mm of height inside a section of this
-    radius -- exact: a screw motion preserves volume, so at every radius the
-    groove takes a width/pitch share of the circumference, whatever the
-    phase (stock_anchor_geom.thread_groove_volume_per_mm_mm3's argument)."""
+    """Exact groove volume removed per mm of height inside ``section_radius_mm``.
+
+    Screw motion preserves volume, so at every radius the groove takes a
+    width/pitch share of the circumference regardless of phase
+    (see ``stock_anchor_geom.thread_groove_volume_per_mm_mm3``).
+    """
     if section_radius_mm <= _ROOT_RADIUS_MM:
         return 0.0
     slope = 2.0 / math.sqrt(3.0)
@@ -427,9 +399,8 @@ if not 0.0 < _ROOT_REACHED_MM < FACTORY_TIP_CHAMFER_MM:
 if STOCK_LENGTH_MM - FACTORY_TIP_CHAMFER_MM <= CUT_LENGTH_MM:
     raise ValueError("the cut no longer clears the factory tip")
 
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method): no dimension, no tolerance, no installation sequence.  The cut
-# length is the reference dimension above; its fit-to-hole acceptance is the
-# CutLength callout (CUT_TO_FIT_CALLOUT), not a note.
+# Rule 7 note: no dimensions, tolerances, or installation sequence (CutLength
+# and CUT_TO_FIT_CALLOUT carry the fit-to-hole acceptance).
 MANUFACTURING_NOTES = (
     "UNDIMENSIONED PURCHASED GEOMETRY IS REFERENCE."
 )

@@ -1,43 +1,36 @@
 r"""Gating experiment for the drive-train cylinder-gear CopyWithMates2 ladder.
 
-The 20 cylinder gears measured 156.0 s of the 1076 s drive-train build
-(memory/v018-perf-review.md). Unlike the cone ladder (all three mates
-reference the shared shaft -- the pure Repeat path), a cylinder gear's
-slice does NOT fit Repeat: its axial dim chains to the PREVIOUS gear's
-Front Plane and its gear-mesh mate couples a DIFFERENT cone gear at a
-DIFFERENT ratio per station. Probed here ON THE REAL BUILT ASSEMBLY
-(the toy-vs-real lesson of the attractor minimization).
+The 20 cylinder gears took 156.0 s of the 1076 s drive-train build
+(memory/v018-perf-review.md). Unlike the cone ladder (where all three mates
+reference the shared shaft and use the Repeat path), each cylinder gear's axial
+dim chains to the previous gear's Front Plane and its gear-mesh mate couples a
+different cone gear at a different ratio per station. This probe runs on the
+real built assembly.
 
-Measured findings from the first run (2026-07-10), which this script now
-asserts as the contract:
+Findings from the 2026-07-10 run, asserted below as the contract:
 
-* ``NewEntityToMateTo`` DOES re-point a copied GEAR mate's external axis
-  (both copies meshed their new cone gear), and the chained axial
-  re-point lands the translation exactly (pose-err 0.0000 mm).
-* The copied gear mate's ratio is INHERITED from the seed and IS
-  editable via ``IGearMateFeatureData`` GetDefinition -> ratio ->
-  ModifyDefinition (typed VT_DISPATCH null third arg). The stored form
-  is normalized -- setting 12:120 reads back 120:12 -- so the edit is
-  judged against the stored form of an AUTHORED station mate, not the
-  raw pair that was set.
-* BUT a copy carrying the mesh mate parks SPUN 9.1229 deg off the seed
-  (both copies, identical angle, stable across rebuild) -- the
-  parked-pose wander family, living in the copied gear mate's stored
-  phase. It breaks the tuned tooth-in-gap phase, and no post-copy spin
-  correction is safe: through the mesh coupling a driver/drag would
-  crank the whole free train, moving every already-landed gear
-  differentially.
+* ``NewEntityToMateTo`` re-points a copied gear mate's external axis (both
+  copies meshed their new cone gear), and the chained axial re-point lands
+  translation at 0.0000 mm pose error.
+* The copied gear mate inherits its ratio from the seed and can be edited via
+  ``IGearMateFeatureData`` GetDefinition -> ratio -> ModifyDefinition (with a
+  typed VT_DISPATCH null third argument). SolidWorks normalizes the stored form
+  (setting 12:120 reads back 120:12), so edits are checked against the stored
+  form of an authored station mate.
+* Copying the mesh mate leaves both copies spun 9.1229 deg off the seed (stable
+  across rebuild) due to the copied gear mate's stored phase. That breaks the
+  tuned tooth-in-gap phase, and post-copy spin correction via a driver or drag
+  cranks the entire free train differentially through the mesh coupling.
 
-Production candidate this probe therefore gates on (variant 2): NEVER
-copy the mesh mate. Replicate a 2-mate seed (radial + chained axial),
-put the copy's spin at design (nothing stores spin state once no mesh
-mate is copied), then author each station's gear mate FRESH -- a fresh
-mate records phase from the current pose and carries its ratio
-natively (no tree walk, no ratio edit). Variant 2 is emulated on the
-real slice by stripping copy A's copied mesh mate, replicating copy C
-from it, and running the land-and-mesh sequence.
+Variant 2 (the production candidate gated here) omits the mesh mate from the
+copy: replicate a 2-mate seed (radial + chained axial), set the copy's spin to
+the design pose (no spin state is stored without a copied mesh mate), then
+author each station's gear mate fresh so it records phase from the current pose
+and carries its ratio natively. This script emulates variant 2 by stripping
+copy A's copied mesh mate, replicating copy C from it, and running the
+land-and-mesh sequence.
 
-Nothing is ever saved. Run (SolidWorks already open)::
+Nothing is saved. Run with SolidWorks open::
 
     uv run python cad\scripts\diagnostics\diag_cwm_cylinder.py
 """
@@ -93,8 +86,8 @@ def _org_mm(a16: list[float]) -> list[float]:
 
 
 def _rot_delta_deg(a: list[float], b: list[float]) -> float:
-    """Rotation angle (deg) between two array16 rotation blocks -- the spin
-    wander readout. trace(Ra^T Rb) = 1 + 2 cos(theta)."""
+    """Rotation angle (deg) between two array16 rotation blocks (spin wander).
+    trace(Ra^T Rb) = 1 + 2 cos(theta)."""
     ra = [a[0:3], a[3:6], a[6:9]]
     rb = [b[0:3], b[3:6], b[6:9]]
     tr = sum(ra[r][c] * rb[r][c] for r in range(3) for c in range(3))
@@ -123,9 +116,9 @@ def _read_ratio(adapter: Any, mate_name: str) -> tuple[float, float, bool]:
 
 
 def _set_ratio(adapter: Any, mate_name: str, num: float, den: float) -> None:
-    """GetDefinition -> ratio -> ModifyDefinition. Third arg must be a typed
-    VT_DISPATCH null -- a bare ``None`` marshals VT_NULL and the call
-    silently no-ops (the set_distance_flip trap)."""
+    """GetDefinition -> ratio -> ModifyDefinition. The third argument must be a
+    typed VT_DISPATCH null; a bare ``None`` marshals as VT_NULL and causes
+    ModifyDefinition to no-op without error (the set_distance_flip trap)."""
     import pythoncom
     from win32com.client import VARIANT
 
@@ -197,8 +190,8 @@ def build(adapter: Any) -> dict[str, str]:
     try:
         return _probe(adapter)
     finally:
-        # Discard the mutated model WITHOUT saving, even on a raise -- the
-        # built artefact must stay byte-identical (verify reopens it).
+        # Discard the mutated model unsaved, even on error, so the built
+        # artifact stays byte-identical for verify.
         discard_open_documents(adapter)
 
 
@@ -227,16 +220,15 @@ def _probe(adapter: Any) -> dict[str, str]:
     dist_slot, gear_slot = dist_slots[0], gear_slots[0]
     dist_row, gear_row = ext[dist_slot], ext[gear_slot]
     flip = bool(dist_row["flip"])
-    # The one-pitch step comes from ADJACENT-by-z station transforms, NOT
-    # from the seed's own dim partner/value: under the production star
-    # ladder every copy's axial dim references STATION 0 (value j * pitch),
-    # so the dim partner is the far end of the drum and its value the whole
-    # stack span (codex #240). The dim's FLIP side still transfers to the
-    # one-pitch copies -- same plane pair, same +z side, any magnitude.
+    # Derive the one-pitch step from adjacent-by-z station transforms instead of
+    # the seed's own dim value: under the production star ladder every copy's
+    # axial dim references station 0 (value j * pitch), spanning the whole stack
+    # (codex #240). The dim's flip side still transfers to one-pitch copies
+    # (same plane pair and +z side).
     prev = cyls[-2]
     seed_cone = next(i for i in gear_row["instances"] if i != seed)
-    # cyl instance -> (its cone, its authored mesh-mate name), for every
-    # station: the copies' targets AND the stored-form ground truth.
+    # cyl instance -> (its cone, its authored mesh-mate name) for every station,
+    # giving both the copy targets and the stored-form ground truth.
     mesh_of = {
         next(i for i in r["instances"] if _stem(i) == "dt-cylinder-gear"):
             (next(i for i in r["instances"] if _stem(i) == "dt-cone-gear"),
@@ -350,9 +342,8 @@ def _probe(adapter: Any) -> dict[str, str]:
         raise RuntimeError(f"copy C translation off by {pose_mm:.4f}mm --"
                            " the 2-mate chained copy does not land")
     if spin_deg > TOL_DEG:
-        # Land the spin: design rotation = the seed's (every station is
-        # inserted at the same rot). Nothing stores spin state on a 2-mate
-        # copy, so a plain Transform2 put should hold -- measured below.
+        # Set spin to the seed's design rotation (all stations share it). A
+        # 2-mate copy stores no spin state, so a plain Transform2 put holds.
         t0 = time.monotonic()
         put = list(seed_a16)
         put[9:12] = [v / 1000.0 for v in tgt_c]

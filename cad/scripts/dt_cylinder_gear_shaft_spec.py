@@ -19,42 +19,27 @@ UNIT = drawing_unit(
 
 SHAFT_DIA = 0.375 * MM_PER_IN  # ch13: = cam bore (legacy parameters.kcl)
 SHAFT_RADIUS = SHAFT_DIA / 2.0
-# #743 (supersedes U34b's "span less 6.0"): the arbor runs the FULL depth of
-# both pedestal straps, where the MHA-DT-VN-64 apex set screws bear on it, and each
-# end stands a dome proud of its strap's outer face -- the bright dome the
-# photographs show on each pedestal (ch13 p.23/25, ch25 p.67). So the
-# cylindrical length IS the span over both installed MHA-DT-02 straps, which the
-# fitter measures; the stock is cut two domes longer and both ends are domed
-# into it. The span is a REFERENCE value, not a machining target, and its
-# nominal and the dome height are the bank's own geometry
-# (cylinder_bank_layout.ARBOR_LENGTH / ARBOR_DOME_HEIGHT: this spec cannot
-# import the layout, which reaches it through dt_cylinder_gear_spec).
+# Per #743, the arbor spans the full depth of both pedestal straps (where
+# MHA-DT-VN-64 apex set screws bear) with a dome standing proud of each outer
+# face (ch13 p.23/25, ch25 p.67). Cylindrical length equals the measured span
+# over both installed MHA-DT-02 straps (stock cut two domes longer, then domed
+# at assembly). Length prints as reference; nominal length and dome height live
+# in cylinder_bank_layout (cannot import here without cycling via
+# dt_cylinder_gear_spec).
 SHAFT_DIA_BAND = SHAFT_H
-# The print's one statement of how the length is set: the fitter measures the
-# span over both installed MHA-DT-02 straps (drive-train assembly steps 8-9 carry
-# the same measurement) and that span is the cylinder, so its acceptance is
-# that both dome roots (the cylinder's ends) finish at the straps' outer
-# faces, each dome standing proud beyond (r1 machinist review: "span over"
-# alone left the end condition open; PR #1658 Codex review: a bare "ENDS
-# FLUSH" reads as the dome tips, 3 mm short).
+# Cut-to-fit callout matches drive-train assembly steps 8-9: dome roots finish
+# at MHA-DT-02 outer faces so domes stand proud (r1 machinist review; PR #1658
+# Codex review avoided "ENDS FLUSH", which reads as dome tips 3 mm short).
 LENGTH_CALLOUT = "CUT TO FIT: DOME ROOTS AT MHA-DT-02 OUTER FACES"
 DOME_CALLOUT = "BOTH ENDS"
-# drawing-guidelines.md rule 4 (tighten only for function, and name the mate):
-# the O.D. band exists for the 20 MHA-DT-12 gears that run on it (their
-# bores are matched to this finished bar) and the two MHA-DT-02 strap bores
-# it fills, so the callout names both at the dimension.
+# Rule 4: OD band serves the 20 running MHA-DT-12 gears and two MHA-DT-02
+# strap bores.
 SHAFT_DIA_CALLOUT = "RUNNING FIT IN MHA-DT-12 AND MHA-DT-02 BORES"
 ARBOR_BEARING_PROBE_Y_MM = 10.0
 
-# The arbor is one plain cylinder extruded +Y from the origin (y 0..ARBOR_LENGTH,
-# NOT mid-plane), domed past both ends, so the bearing face resolves by
-# diameter alone. The 20 cylinder gears, south disc and north spring run on
-# that single O.D., which also
-# journals in the two arbor pedestals -- one running surface, one roughness
-# control (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).  No datums and no feature control
-# frames: drawing-guidelines.md rule 5 (avoid excessive GD&T) keeps GD&T for the cast frame members and the gear blanks, and
-# a plain rod's size limits plus the title-block general grade already state
-# everything a lathe hand can hold on it.
+# Plain cylinder extruded +Y from origin (y 0..ARBOR_LENGTH, domed both ends),
+# so the single running OD resolves by diameter alone (rule 6). No datums or
+# GD&T frames (rule 5): size limits and title-block grades suffice.
 SURFACE_FINISHES = (
     SurfaceFinishControl(
         "arbor_bearing",
@@ -65,14 +50,10 @@ SURFACE_FINISHES = (
     ),
 )
 
-# The dome height is a manufacturing dimension no feature dimension states,
-# so -- like the pedestal's locations (dt_arbor_pedestal_spec.REFERENCE_SKETCHES)
-# -- a hidden construction line along the axis over the north dome owns it,
-# equation-bound to the same global the domes are built from. A construction
-# arc over the same dome's silhouette carries its spherical radius, which the
-# sheet prints as a reference: the height on the toleranced diameter already
-# fixes it, but a bare height did not say the end is a spherical cap (r1
-# machinist review; the MHA-CH-05 and MHA-DT-01 domes print the same way).
+# Hidden DomeReference sketch (like dt_arbor_pedestal_spec.REFERENCE_SKETCHES)
+# owns DomeHeight (equation-bound to the dome global) and reference DomeRadius
+# to show the end is a spherical cap (r1 machinist review; matches MHA-CH-05
+# and MHA-DT-01).
 REFERENCE_SKETCHES = ("DomeReference",)
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
@@ -81,18 +62,14 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "DomeReference": {"DomeHeight", "DomeRadius"},
 }
 
-# Decimal places are the tolerance (drawing-simplicity-policy.md `How the repository implements the guidelines`), so the MODEL owns them and
-# the sheet only asserts what it imported.  Four places on the O.D.: its
-# SHAFT_H band is 0/-.0008, and an inch nominal prints at its tolerance's
-# places (.3750).  The overall
-# length is a free dimension -- one place puts it on the title block's .X row
-# instead of claiming the .XX band, and the sheet parenthesizes it: the
-# cut-to-fit callout, not the nominal, sets it.
+# Model-owned decimal places (drawing-simplicity-policy.md): 4 places on
+# ShaftDia (.3750, matching SHAFT_H 0/-.0008), 1 place on Depth (parenthesized
+# reference, set by cut-to-fit callout), and 2 places on DomeHeight/DomeRadius.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "ShaftProfile": {"ShaftDia": 4},
     "Shaft": {"Depth": 1},
-    # Two places: .X would print the .06 dome as .1 (2.5 mm), a different
-    # dome; the reference radius follows at the same places.
+    # Two places: .X would print the .06 dome as .1 (2.5 mm); reference radius
+    # matches.
     "DomeReference": {"DomeHeight": 2, "DomeRadius": 2},
 }
 _PRECISION_NAMES = [
@@ -109,17 +86,10 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
-# Three part-specific facts a machinist cannot read off the views (policy
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method)). The O.D. IS a catalog stock size, so the .0008 in running band is a
-# stock buy rather than a grind between centres, and a 7:.375 slender bar is
-# turned between centres -- saying the centre holes may stay saves a phone
-# call (each dome is turned on its centre, which may stay).
-# The length is cut at assembly, so the shop supplies the bar long (7-1/2 in
-# stock covers the nominal span plus both domes and facing stock) and the
-# domes are turned on the cut ends (r1 machinist review: nothing tied the end
-# form to the cut-to-fit). The set screws' cup points bear in spots drilled
-# through the pedestal taps at assembly (#743), so the bar itself is never
-# flatted.
+# Part-specific notes (rule 7): 3/8 ground catalog stock meets the .0008 band
+# without grinding; lathe centers may remain for turning the slender 7:.375 bar
+# and domes; supply 7-1/2 in uncut for assembly cut-and-dome (r1 machinist
+# review); cup-point set-screw spots are drilled at assembly (#743), no flats.
 DRAWING_NOTES = "\n".join(
     (
         "3/8 GROUND STOCK OK.",

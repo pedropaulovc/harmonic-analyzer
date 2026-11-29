@@ -1,26 +1,21 @@
 r"""Pure-data contract for the MHA-PD-26 feed rack.
 
-The rack is purchased SDP/SI A 1B12-Y324, a 48 in commercial brass strip.
-Its catalog face width and height are 3/16 in; its pitch and pressure angle
-must match the feed sleeve. It is cut to the platen length and screwed by
-its flat top to the MHA-PD-27 bottom guide rail's underside with four
-#0-80 screws in taps transferred through the rail at assembly, each over a
-tooth (owner rulings 2026-11-13, #2410: no backer, no solder). No
-tooth-form accuracy or inventory promise is invented. The CAD represents
-nominal standard straight-flank rack teeth; profile shift changes assembly
-axis distance, not the rack.
+Purchased SDP/SI A 1B12-Y324, a 48 in commercial brass strip (3/16 in catalog
+face width and height; pitch and pressure angle match the feed sleeve). Cut to
+platen length and screwed by its flat top to the underside of the MHA-PD-27
+bottom guide rail with four #0-80 screws in taps transferred through the rail
+at assembly, each centered over a tooth (owner rulings 2026-11-13, #2410: no
+backer, no solder). CAD models nominal standard straight-flank rack teeth;
+profile shift changes assembly axis distance while leaving rack form standard.
 
-Local frame: length along +X, the flat top at Y=0, tooth crests at
-RACK_HEIGHT, front face at Z=0. Routine fabricated sizes use the title-block
-.XX band. Bought strip sizes are parenthesized references; the SKU, not a
-new accuracy band, owns them. The nominal CAD end phase is not a
-cut-indexing requirement: the strip slides under the rail until a tooth
-stands under the first screw hole, and the mesh is set at assembly.
-The separate paper_drive_rack_travel contract clips every physical carrier
-to the shortest finished cut length, reserves an end-affected strip at each
-phase-unknown end and defines the mandatory engaged-feed operating window. That
-assembly/traveler requirement is not a hardware stop or supplier accuracy
-claim, and it must preserve the complete located recording-paper sweep.
+Local frame: length along +X, flat top at Y=0, tooth crests at RACK_HEIGHT,
+front face at Z=0. Fabricated sizes use the title-block .XX band; purchased
+strip sizes print as parenthesized references governed by the SKU. Nominal CAD
+end phase is uncontrolled: the strip slides under the rail until a tooth sits
+under the first screw hole and mesh is set at assembly.
+``paper_drive_rack_travel`` clips physical carriers to the shortest cut length,
+reserves end-affected strips at both phase-unknown ends, and defines the
+required engaged-feed window covering the full recording-paper sweep.
 """
 
 from __future__ import annotations
@@ -109,10 +104,10 @@ ADDENDUM = MODULE_MM
 DEDENDUM = FEED.DEDENDUM_FACTOR * MODULE_MM
 PITCH_LINE_Y = RACK_HEIGHT - ADDENDUM
 ROOT_Y = PITCH_LINE_Y - DEDENDUM
-CUT_TOP_Y = RACK_HEIGHT + 1.0  # seed-cut overrun, not a finished size
+CUT_TOP_Y = RACK_HEIGHT + 1.0  # seed-cut overrun
 TAN_PA = math.tan(math.radians(PA_DEG))
 GAP_COUNT = int(BAR_LENGTH / PITCH)
-FIRST_GAP_X = PITCH / 2.0  # nominal CAD phase; not a finished-end control
+FIRST_GAP_X = PITCH / 2.0  # nominal CAD phase; end cut phase is uncontrolled
 # The gaps centre half a pitch in, so the teeth centre on whole pitches.
 TOOTH_CENTRE_PHASE_X = FIRST_GAP_X - PITCH / 2.0
 
@@ -127,7 +122,7 @@ FRONT_BEHIND_PLATEN = 0.048 * MM_PER_IN
 FRONT_SET_BAND = 0.010 * MM_PER_IN
 
 # --- Rack-screw taps (drawing-guidelines.md rules 17, 18, 20) ----------------
-# Four #0-80 taps in the strip's flat top, each on a TOOTH centre (over a
+# Four #0-80 taps in the strip's flat top, each on a tooth centre (over a
 # tooth space the drill would break through the space's root), 22 rack
 # pitches apart: whole teeth, so the spacing is the rack's, printed REF.
 # The strip is drilled and tapped on its own; the MHA-PD-27 rail's four holes
@@ -398,8 +393,8 @@ def half_width(y: float) -> float:
     return PITCH / 4.0 + (y - PITCH_LINE_Y) * TAN_PA
 
 
-# One-millimetre pins fit the purchased 32-DP, 20-degree straight flanks.
-# Actual certified pin diameters, not this nominal, enter every correction.
+# One-millimetre pins fit the purchased 32-DP, 20-degree straight flanks;
+# every correction uses actual certified pin diameters.
 INCOMING_GAUGE_PIN_DIA_MM = 1.0
 
 
@@ -410,10 +405,10 @@ class RackGaugePinContact(NamedTuple):
 
 
 def rack_gauge_pin_contact_mm(actual_pin_diameter_mm: float) -> RackGaugePinContact:
-    """Nominal flank seating; verify both flanks and root freedom on receipt.
+    """Nominal flank seating; verify both flanks and root clearance on receipt.
 
-    This proves the chosen pin's source-profile seat, not purchased accuracy.
-    A physically obstructed or incomplete seat is an incoming REJECT.
+    Checks the pin's nominal source-profile seat only; an obstructed or
+    incomplete seat rejects the incoming strip.
     """
     if (
         isinstance(actual_pin_diameter_mm, bool)
@@ -434,15 +429,14 @@ def rack_gauge_pin_contact_mm(actual_pin_diameter_mm: float) -> RackGaugePinCont
 def rack_over_pins_span_mm(
     *, pitch_intervals: int, actual_pin_diameters_mm: tuple[float, float]
 ) -> float:
-    """Outside-pin MACHINE-X span, parallel to the rack, for counted gaps.
+    """Outside-pin machine-X span parallel to the rack for counted gaps.
 
-    The finished cut phase is irrelevant. Count actual intervening pitches;
-    never substitute FIRST_GAP_X/GAP_COUNT for the physical station manifest.
-    Unequal pin diameters change seat heights, so Euclidean distance is NOT
-    this measurement. Correct using each pin's actual certified diameter.
-    This span controls gap-centre index only: symmetric gap-width variation
-    can leave it unchanged. It does NOT certify both-flank normal/thickness
-    errors or the complete rack contact profile.
+    Count actual intervening pitches; do not substitute FIRST_GAP_X or
+    GAP_COUNT (cut end phase is irrelevant). Unequal pin diameters shift seat
+    heights, so measure along machine X (not Euclidean distance) using each
+    pin's certified diameter. Controls gap-centre index only; symmetric
+    gap-width error can leave it unchanged and flank normal/thickness errors
+    require separate checks.
     """
     if (
         isinstance(pitch_intervals, bool)
@@ -485,12 +479,11 @@ def require_rack_stock_section_measurements_mm(
     measured_face_width_max_mm: float,
     face_width_measurement_uncertainty_mm: float,
 ) -> tuple[float, float]:
-    """Receive actual whole-stock height/face extrema with paid calibration.
+    """Validate whole-stock height and face-width extrema with uncertainty.
 
-    Height and face width are separate measurements, not a catalog-square
-    equality. Extrema cover the complete stock used; isolated sample readings
-    do not supply them. This accepts only section size, NOT product identity,
-    flank seating, pitch/index, full-face lead or the loaded assembly.
+    Height and face width are measured separately across the full stock used
+    (isolated samples are insufficient). Checks section size only; product
+    identity, flank seating, pitch/index, lead, and assembly remain separate.
     """
     return (
         _require_stock_dimension_maximum_mm(
@@ -506,10 +499,9 @@ def require_rack_stock_section_measurements_mm(
 class RackMeasuredUpperBound(NamedTuple):
     """Certified whole-domain maximum and its positive compound uncertainty.
 
-    Uncertainty includes calibration, datum capture, actual gauge radii and
-    any enclosure/model adjustment used by the named inspection method.
-    The owning field supplies units; zero is allowed for a measured error,
-    never for its uncertainty. These are enclosures, not sample extrema.
+    Uncertainty covers calibration, datum capture, actual gauge radii, and any
+    enclosure adjustment for the inspection method. Measured error may be zero;
+    uncertainty must be positive. Values are full-domain enclosures.
     """
 
     measured_maximum: float
@@ -519,12 +511,12 @@ class RackMeasuredUpperBound(NamedTuple):
 class RackFeatureMapping(NamedTuple):
     """One connected native feature in the common physical stock datum.
 
-    Patches are (u0, u1, v0, v1) rectangles. Each encloses its CONTINUOUS
-    domain, with u normalized over the whole native feature and v over the
-    actual complete measured face. Never renormalize individual patches.
-    Crest indices run 0..N; gap stations identify both flanks and roots.
-    The mapping covers the entire material boundary outside the certified
-    root envelope. No rack-normal or normal-derivative bound is inferred.
+    Patches are (u0, u1, v0, v1) rectangles covering the continuous domain,
+    with u normalized over the whole native feature and v over the full
+    measured face (do not renormalize individual patches). Crest indices run
+    0..N; gap stations identify both flanks and roots. Covers the material
+    boundary outside the certified root envelope without inferring rack-normal
+    or derivative bounds.
     """
 
     feature_id: str
@@ -538,12 +530,12 @@ class RackFeatureMapping(NamedTuple):
 
 
 class RackWireSecantReading(NamedTuple):
-    """Wire CENTRE coordinates in the one material XY datum.
+    """Wire centre coordinates in the shared material XY datum.
 
-    Each positive XY uncertainty is compound method/datum/calibration error,
-    not a source instrument floor substituted for an actual calibration.
-    The SAME physical wire/entered diameter at both heights has one common
-    normal-radius offset, which cancels only under the straight-SIDE MODEL.
+    Positive XY uncertainties are compound method/datum/calibration errors
+    (above instrument floors). Using the same physical wire and diameter at
+    both heights gives a common normal-radius offset that cancels under the
+    straight-side model.
     """
 
     xy_mm: tuple[float, float]
@@ -555,7 +547,7 @@ class RackWireSecantReading(NamedTuple):
 
 class RackFlankEnclosure(NamedTuple):
     mapping: RackFeatureMapping
-    # Signed X-equivalent errors x +/- tan(PA)*y, NOT unit-normal distance.
+    # Signed X-equivalent errors x +/- tan(PA)*y (distinct from unit-normal distance).
     constraint_error_band_mm: tuple[float, float]
     constraint_uncertainty_mm: float
     boundary_mm: RackMeasuredUpperBound
@@ -569,24 +561,21 @@ class RackCrestEnclosure(NamedTuple):
 
 class RackRootEnclosure(NamedTuple):
     mapping: RackFeatureMapping
-    # Encloses ALL root material toward the pinion, including transitions.
+    # Encloses all root material toward the pinion, including transitions.
     intrusion_mm: RackMeasuredUpperBound
 
 
 class RackFormInspectionReceipt(NamedTuple):
-    """External whole-material POINT enclosures, not a point-cloud adapter.
+    """External whole-material point enclosures (requires process/roll backing).
 
-    A qualified extrusion process or actual functional roll must justify
-    complete material, both-side intercept and root envelopes over every
-    native feature and the complete actual face. A scalar roll result alone
-    cannot establish these XY enclosures. The named evidence is a premise,
-    not a synthetic vendor certificate or a local rack-normal/C1 bound.
-    One independently captured material/fixture/end XY reference applies to
-    every station, face and side; even a global flank/pin-seat Y fit is
-    forbidden because it can erase uniform tooth-thickness error. Each
-    compound uncertainty pays actual calibration, datum, angle/projection,
-    gauge diameter, certification and thermal effects above the source
-    instrument-only floor. No real receipt is synthesized by this module.
+    A qualified extrusion process or functional roll must back complete
+    material, both-side intercept, and root envelopes over every native feature
+    and the full actual face (a scalar roll result alone is insufficient). One
+    independently captured material/fixture/end XY datum applies across all
+    stations, faces, and sides; global flank/pin-seat Y fits are disallowed
+    because they can mask uniform tooth-thickness error. Compound uncertainties
+    cover calibration, datum, projection, gauge diameter, certification, and
+    thermal effects above the instrument floor.
     """
 
     stock_id: str
@@ -604,19 +593,18 @@ class RackFormInspectionReceipt(NamedTuple):
     physical_gap_stations: tuple[int, ...]
     stock_height_mm: RackMeasuredUpperBound
     face_width_mm: RackMeasuredUpperBound
-    # Minimum carrying face after ALL actual edge zones; does not crop v.
+    # Minimum carrying face after all edge zones; does not crop v.
     measured_usable_face_min_mm: float
     usable_face_measurement_uncertainty_mm: float
     enclosures: tuple[RackFlankEnclosure | RackCrestEnclosure | RackRootEnclosure, ...]
 
 
 class RackFormAdmissionReport(NamedTuple):
-    """Conditional drawn-form conformance, NEVER a hardware/mesh verdict.
+    """Conditional drawn-form conformance (does not certify hardware or mesh).
 
-    The physical qualifier must still pay root intrusion and prove >=.25 mm
-    whole-box separation; root normals are not assumed inactive here.
-    Separate index receipts and assembled rigid face/axis alignment remain
-    independent obligations. No hardware qualification boolean is returned.
+    Physical qualification still must pay root intrusion and prove >= 0.25 mm
+    whole-box separation; root normals are not assumed inactive. Index receipts
+    and assembled rigid face/axis alignment remain separate obligations.
     """
 
     scope: str
@@ -668,7 +656,7 @@ def _rack_paid_form_maximum(
 
 
 def _require_rack_continuous_coverage(mapping: RackFeatureMapping) -> None:
-    """Prove rectangle-union coverage, not a grid/sample-point assertion."""
+    """Verify full rectangle-union coverage across [0, 1] x [0, 1]."""
     patches = mapping.parameter_patches
     if not isinstance(patches, tuple) or not patches:
         raise ValueError("UNKNOWN rack continuous feature/face coverage")
@@ -695,13 +683,13 @@ def _require_rack_continuous_coverage(mapping: RackFeatureMapping) -> None:
 def require_rack_working_side_secant_angle_band_rad(
     *, readings: tuple[RackWireSecantReading, RackWireSecantReading], flank_kind: str,
 ) -> tuple[float, float]:
-    """Paid secant angle under the named straight/smooth working-SIDE model.
+    """Paid secant angle under the named straight/smooth working-side model.
 
-    This backs its conditional angular admission; it never infers arbitrary
-    local normals, straightness, roughness or a vendor certificate from pins.
-    Both wire centres are in the same native material XY datum, lower then
-    upper Y. A common actual radius is NOT corrected twice with nominal wire
-    data: its fixed normal-offset vector cancels in the difference.
+    Backs conditional angular admission only; does not infer local normals,
+    straightness, roughness, or a vendor certificate. Both wire centres lie in
+    the shared material XY datum, lower then upper Y. Because both readings use
+    the same wire, its fixed normal-radius offset cancels in the difference
+    without nominal-diameter re-correction.
     """
     from _platen_rack_receiving import feed_rack_working_side_angle_band_rad
 
@@ -751,14 +739,12 @@ def require_rack_working_side_secant_angle_band_rad(
 def require_rack_form_admission_mm(
     *, receipt: RackFormInspectionReceipt, required_gap_stations: tuple[int, ...]
 ) -> RackFormAdmissionReport:
-    """Receive the whole finite material envelope at the source shop resolution.
+    """Validate the whole finite material envelope at source shop resolution.
 
-    Corrected pin XY/actual-diameter observations can inform the external
-    method, but finite contacts, raw clouds and filtered/C1 booleans cannot
-    establish a whole point envelope. Only the explicit process/functional
-    evidence and continuous material data above are admitted, including
-    every physically manifested station. The report is conditional on
-    truthful external evidence, not a claim that purchased stock was measured.
+    Requires explicit process/functional evidence and continuous material data
+    across every physically manifested station (finite contacts, raw clouds, or
+    filtered/C1 booleans are insufficient). Conditional on truthful external
+    evidence.
     """
     # Receiving limits are independent of the installed paper-drive geometry.
     # Caller-supplied limits and missing-source nominal fallbacks are not allowed.
@@ -781,8 +767,8 @@ def require_rack_form_admission_mm(
             or any(type(station) is not int for station in receipt.physical_gap_stations)
             or receipt.physical_gap_stations != stations):
         raise ValueError("UNKNOWN rack complete physical gap-station manifest")
-    # Cut phase is uncontrolled. Two pitch end strips and one complete-feature
-    # span give this conservative necessary count, NOT the nominal CAD count.
+    # Cut phase is uncontrolled; two pitch end strips plus one complete-feature
+    # span set this conservative minimum count (below the nominal CAD count).
     minimum_length = CUT_LENGTH_MM + printed_deviations(
         CUT_LENGTH_MM, DRAWING_PRECISION_BY_NAME["Length"], unit=UNIT
     )[0]
@@ -933,17 +919,14 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "TapFromFront",
     },
 }
-# The cut length serves no fit but bounds the operating window
-# (paper_drive_rack_travel), so it prints .XX. The purchased 3/16 strip's
-# height and face width print their exact decimals as plain references
-# (#2694, #2147): the receiving geometry has room for any ordinary strip.
-# Each tap stands on its own tooth centre to the .XXX band. The cut ends'
-# tooth phase is not controlled, so the first tap's station from the cut end
-# prints .XX with its plain-step window (TAP_START_BAND), inside which the
-# builder drills a tooth centre; the other three are whole pitches from the
-# first tap, printed .XXX on the title block's band (machinist review r7-r9:
-# rule 26, a location is a dimension, not a sentence; rule 4, a plain inch
-# step). The tap's place across the strip is drilled to the title block's .XXX.
+# Cut length bounds the operating window (paper_drive_rack_travel) at .XX.
+# Purchased 3/16 strip height and face width print as plain references
+# (#2694, #2147); receiving geometry accommodates ordinary strip variation.
+# Each tap sits on its tooth centre to .XXX. Because cut-end tooth phase is
+# uncontrolled, TapStart prints .XX with TAP_START_BAND so the builder drills
+# a tooth centre inside it, and the other three print .XXX whole-pitch offsets
+# from the first tap (machinist review r7-r9: rule 26 numeric locations, rule 4
+# plain inch step). TapFromFront prints .XXX.
 _PLACES = {
     "Length": 2,
     "RackDepth": 4,

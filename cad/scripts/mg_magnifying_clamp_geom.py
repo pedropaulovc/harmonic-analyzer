@@ -1,25 +1,22 @@
-r"""Magnifying-clamp nominal geometry -- the drawing-FREE constant block shared
-by the part build, its ``_spec`` (drawing contract) and ``build_magnifier_assembly``
-(which imports the block's extent along the lever and the lever-bore height
-to place the clamp on the lever rod).
+r"""Magnifying-clamp nominal geometry (drawing-free constants).
 
-PURE DATA, no SolidWorks/COM and no drawing imports (the
-``column_clamp_front_geom`` precedent): the assembly depends -- via
-``_buildgraph.module_deps_of`` -- on whatever module it imports a constant from,
-so the drawing contract must NOT live here.  ``_spec`` re-exports these and adds
-the drawing data.
+Shared by the part build, its ``_spec`` drawing contract, and
+``build_magnifier_assembly`` (which reads the block's extent along the lever and
+lever-bore height to place the clamp on the lever rod). Keeps no COM or drawing
+imports (like ``column_clamp_front_geom``) so ``_buildgraph.module_deps_of``
+does not pull drawing dependencies into the assembly; ``_spec`` re-exports these
+and adds the drawing data.
 
-#1769: the clamp is a VERTICAL length of selected 1/2 in hex brass stock.
-The quarter-inch lever (MHA-MG-03) passes through it across the corners; the knurled
-thumb screw (MHA-SH-VN-55) enters the top face on the hex axis and pinches the
-lever; the vertical rod (MHA-MG-04) screws into a blind tap in the bottom face
-on the same axis and seats on its shoulder (``mg_rod_clamp_joint``), so the
-thumb screw, the rod and the wire hook below all lie in one plane with the
-lever.
+#1769: vertical length of selected 1/2 in hex brass stock. The 1/4 in lever
+(MHA-MG-03) passes through across the corners; the knurled thumb screw
+(MHA-SH-VN-55) enters the top face on the hex axis to pinch the lever; the
+vertical rod (MHA-MG-04) threads into a blind tap in the bottom face on the same
+axis and seats on its shoulder (``mg_rod_clamp_joint``), keeping thumb screw,
+rod, and wire hook coplanar with the lever.
 
-Part frame: origin at the bottom-face centre, hex axis +Y, the lever bore along
-X through two opposite corners at y = LEVER_BORE_Y, the two flats square to Z.
-The assembly places it unrotated, so the flats face the machine front/back.
+Part frame: origin at the bottom-face centre, hex axis +Y, lever bore along X
+through two opposite corners at y = LEVER_BORE_Y, two flats square to Z. Placed
+unrotated in the assembly so the flats face machine front/back.
 """
 
 from __future__ import annotations
@@ -51,33 +48,31 @@ MM_PER_IN = 25.4
 # #290: the sheet prints decimal inch; every band below is its inch row.
 UNIT = drawing_unit("parts/mg-magnifying-clamp", _config.parts("mg-magnifying-clamp"))
 
-# --- stock: as-bought 1/2 in HEX, all three opposed-flat pairs --------------
+# --- stock: as-bought 1/2 in hex, all three opposed-flat pairs --------------
 HEX_AF = 0.5 * MM_PER_IN  # 1/2 across flats, a stock REF on the sheet
 HEX_AF_FRACTION_DENOMINATOR = 2
 HEX_AC = HEX_AF / math.cos(math.radians(30.0))  # nominal .577 across corners
 BLOCK_HEIGHT = 29.464  # 1.16
 HEIGHT_PLACES = 2
 _HEIGHT_BAND = printed_band_mm(HEIGHT_PLACES, unit=UNIT)
-# An assumption, not a printed band: the flats as supplied stay within
-# +/-.005 in of 1/2 in (the rod and fixture stock assume the same).
+# Assumed as-supplied flat tolerance (unprinted, matching rod and fixture
+# stock): +/-.005 in of 1/2 in.
 HEX_STOCK_AF_BAND = 0.127
 _ANGULAR_BAND_DEG = angular_band_deg(unit=UNIT)
 _HEX_ANGLE = math.radians(_ANGULAR_BAND_DEG)
 _DRILL_OVERSIZE = drilled_oversize_mm(unit=UNIT)
-# The supplied hex over the full length: bound adjacent normals, opposite-face
-# angular error and full-height drift without assuming exact 60-degree faces
-# or centring: D cos(30+a) <= AFmax + 2 Hmax tan(a) + D sin(a).
-# Round OUT to the .01 in grid; this is a calculation bound, not a printed
-# limit or an additional receiving inspection requirement.
+# Supplied hex envelope over the full length, bounding adjacent normals,
+# opposite-face angular error, and full-height drift without assuming exact
+# 60-degree faces or centring: D cos(30+a) <= AFmax + 2 Hmax tan(a) + D sin(a).
+# Rounded up to the .01 in grid (calculation bound only; unprinted).
 _ENVELOPE_STEP = MM_PER_IN / 100.0
 STOCK_ENVELOPE_MAX = math.ceil(
     (HEX_AF + HEX_STOCK_AF_BAND + 2.0 * (BLOCK_HEIGHT + _HEIGHT_BAND) * math.tan(_HEX_ANGLE))
     / (math.cos(math.radians(30.0) + _HEX_ANGLE) - math.sin(_HEX_ANGLE))
     / _ENVELOPE_STEP
 ) * _ENVELOPE_STEP
-# The block's extent ALONG THE LEVER: the bore runs corner to corner, so this
-# is the across-corners width. error_budget.clamp_radius_band and the web
-# mechanics export read it under this name.
+# Block extent along the lever (bore runs corner to corner, so across-corners
+# width). Read by error_budget.clamp_radius_band and the web mechanics export.
 BLOCK_DEPTH = HEX_AC
 
 # --- lever bore: ordinary drilled slip clearance on selected 1/4-inch stock --
@@ -91,11 +86,10 @@ LOCATION_FROM_FLAT = HEX_AF / 2.0  # .25
 DRILL_WANDER_DEG = 0.3
 _DRILL_SLOPE = math.tan(math.radians(DRILL_WANDER_DEG))
 BORE_FULL_ANGULAR = STOCK_ENVELOPE_MAX * _DRILL_SLOPE
-# Bore and both tap entry axes use ONE actual Z-flat baseline at .XX.
-# Two independent ordinary ±.010 locations bound their relative offset by
-# .020; diameter variation does not enter a center-to-center location.
-# At maximum bore radius a small opposite-offset corner is admitted;
-# all functional bounds below use the conservative absolute offset.
+# Bore and both tap entry axes share one actual Z-flat baseline at .XX. Two
+# independent ±.010 locations bound their relative offset by .020 (diameter
+# variation does not enter a center-to-center location). All functional bounds
+# below use the conservative absolute offset.
 TAP_TO_BORE_ENTRY_Z_MAX = 2.0 * LOCATION_BAND
 
 
@@ -114,10 +108,9 @@ ROD_TAP_DRILL_DIA = blind_cut_dia_mm(ROD_TAP_SPEC)
 ROD_TAP_DRILL_POINT = (
     (ROD_TAP_DRILL_DIA + _DRILL_OVERSIZE) / 2.0 / math.tan(math.radians(59.0))
 )
-# This approved interface is not re-solved when a stock/wander proof changes:
-# doing so would silently move the bottom seat, rod engagement and hook. It
-# keeps its millimetre nominal and prints rounded at .XX (.79), so every stack
-# reads its PRINTED limits.
+# Approved interface kept fixed (re-solving would move the bottom seat, rod
+# engagement, and hook). Keeps its mm nominal and prints rounded at .XX (.79),
+# so stacks read its printed limits.
 LEVER_BORE_Y = 19.95
 BORE_Y_DEVIATIONS = printed_deviations(LEVER_BORE_Y, HEIGHT_PLACES, unit=UNIT)
 _BORE_Y_MIN = LEVER_BORE_Y + BORE_Y_DEVIATIONS[0]
@@ -131,19 +124,16 @@ ROD_TAP_FLOOR_WALL_WORST = (
 )
 
 # --- thumb-screw tap: #4-40 from the top face, on the hex axis, into the bore
-# Height alone grows; the bore/bottom seat and installed hook do not move.
-# FULL engagement is the intersection of the actual male and female intervals,
-# not just female wall length. The stock screw's finite flat tip and 0.75P
-# chamfer consume thread above its contact with the rod.
+# Only height changes; the bore/bottom seat and installed hook stay fixed.
+# Full engagement is the overlap of actual male and female thread intervals;
+# the stock screw's flat tip and 0.75P chamfer consume thread above rod contact.
 TOP_TO_BORE = BLOCK_HEIGHT - LEVER_BORE_Y
 TOP_TO_BORE_MAX = BLOCK_HEIGHT + _HEIGHT_BAND - _BORE_Y_MIN
 TOP_TO_BORE_MIN = BLOCK_HEIGHT - _HEIGHT_BAND - _BORE_Y_MAX
 EDGE_BREAK = edge_break_chamfer_mm(unit=UNIT)  # title block edge break at the tap mouth
-# A tap cuts up to .002 over the basic major: half of it on a wall. A
-# normal-shop allowance, not an ASME maximum or an inspection requirement.
+# Normal-shop tap oversize allowance (.002 in diametral, .001 in per wall; unprinted).
 TAP_OVERSIZE_R = 0.0254
-# Conservatively add the general angular band to drill angular run-off.
-# This is a contact allowance, not a new/tighter manufactured angle tolerance.
+# Contact-angle allowance summing the general angular band and drill wander (unprinted).
 THUMB_CONTACT_ANGLE_MAX = math.radians(_ANGULAR_BAND_DEG + DRILL_WANDER_DEG)
 _SEC = 1.0 / math.cos(THUMB_CONTACT_ANGLE_MAX)
 _TAN = math.tan(THUMB_CONTACT_ANGLE_MAX)
@@ -161,11 +151,10 @@ _FEMALE_START_MAX = _BORE_Y_MAX + BORE_FULL_ANGULAR + _LEVER_BORE_R_MAX * _SEC +
 _FEMALE_END_MIN = BLOCK_HEIGHT - _HEIGHT_BAND - EDGE_BREAK
 _MALE_END_MIN = _CONTACT_MIN + SHANK_LEN * math.cos(THUMB_CONTACT_ANGLE_MAX)
 THUMB_ENGAGEMENT_WORST = min(_FEMALE_END_MIN, _MALE_END_MIN) - max(_FEMALE_START_MAX, _CONTACT_MAX + TIP_CHAMFER)
-# The stock collar is tilted too: its lowest point, not its centre, must clear.
+# Tilted stock collar clearance is checked at its lowest edge.
 THUMB_COLLAR_CLEARANCE_MIN = _MALE_END_MIN - (BLOCK_HEIGHT + _HEIGHT_BAND) - COLLAR_DIA / 2.0 * math.sin(THUMB_CONTACT_ANGLE_MAX)
-# The fixture's precedent: the drill runs on to the bore axis (its point stops
-# in the bore, short of the far wall), the thread ends at the bore -- its
-# depth a REF on the sheet.
+# Drill runs to the bore axis (point stops inside the bore, short of the far
+# wall); thread ends at the bore (printed as REF).
 THUMB_TAP_DRILL_DEPTH = TOP_TO_BORE
 THUMB_TAP_LENGTH = TOP_TO_BORE - LEVER_BORE_DIA / 2.0
 THUMB_TAP_SPEC = HoleSpec(

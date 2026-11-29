@@ -1,44 +1,43 @@
-r"""Read SolidWorks' own mate-error PROSE -- the string the tree tooltip shows.
+r"""Read SolidWorks' mate-error tooltip text from the session message stack.
 
-Neither `IModelDocExtension::GetWhatsWrong` nor `IFeature::GetErrorCode2`
-returns a description: both hand back only a numeric `swFeatureError_e`. And the
-code is COARSER than the UI text -- 47's enum blurb is the generic "This mate
-cannot be solved. Consider: deleting this mate / dragging / adding more mates",
-while the live message names the actual cause:
+Neither ``IModelDocExtension::GetWhatsWrong`` nor ``IFeature::GetErrorCode2``
+returns a description: both return only a numeric ``swFeatureError_e``. That
+code is coarser than the UI text (code 47's enum blurb is the generic "This
+mate cannot be solved. Consider: deleting this mate / dragging / adding more
+mates"), whereas the live message names the cause:
 
     Distance32: The components cannot be moved to a position which satisfies
     this mate.  Planes are parallel but their alignment is reversed. If the
     components are in the correct orientation, edit this mate and change the
     alignment setting.
 
-That prose IS reachable: SolidWorks writes it into the session message stack
-whenever a rebuild produces errors, and `ISldWorks::GetErrorMessages` returns
-that stack. So the recipe is
+SolidWorks writes this text into the session message stack whenever a rebuild
+produces errors, and ``ISldWorks::GetErrorMessages`` returns it. Sequence:
 
     drain the stack  ->  ForceRebuild3  ->  read the stack  ->  split per mate
 
 Verified 2026-07-25 against the drive-train assembly left failing by the PR #415
-cylinder `CopyWithMates2` alignment repro (`Distance32`, code 47).
+cylinder ``CopyWithMates2`` alignment repro (``Distance32``, code 47).
 
-Traps this probe encodes:
+API quirks encoded here:
 
-* `GetWhatsWrong` / `GetErrorCode2` / `GetErrorMessages` all take `out` params.
-  Call them BARE through the generated wrapper and consume the return tuple --
-  makepy defaults every `[out]` to `pythoncom.Missing`. The byref
-  `VT_BYREF|VT_VARIANT` form is correct ONLY on a raw late-bound dispatch; pass
-  byrefs to an early-bound object and they stay unwritten, which silently reads
-  as "no errors found".
-* `GetErrorMessages` CLEARS the stack and keeps only the last 20 messages --
-  drain BEFORE the rebuild or you parse stale text.
-* Every mate problem arrives concatenated into ONE string with no separator
+* ``GetWhatsWrong``, ``GetErrorCode2``, and ``GetErrorMessages`` take ``[out]``
+  params. Call them with no arguments through the generated makepy wrapper and
+  consume the return tuple (makepy defaults each ``[out]`` to
+  ``pythoncom.Missing``). Passing ``VT_BYREF|VT_VARIANT`` applies only to raw
+  late-bound dispatch; on an early-bound object those byrefs stay unwritten and
+  read as no errors.
+* ``GetErrorMessages`` clears the stack and retains only the last 20 messages,
+  so drain before rebuilding to avoid stale text.
+* All mate problems arrive concatenated into a single string with no separator
   (``...red error icons.Coincident37: This mate is over...Distance32: The
-  components...``), so the per-mate split anchors on the mate NAMES from
-  `GetWhatsWrong`, never on punctuation.
-* The text is UI-LOCALIZED; the code is not. Decide on the code, explain with
-  the text.
+  components...``), so per-mate splitting anchors on the mate names returned by
+  ``GetWhatsWrong``.
+* The message text is UI-localized while the numeric code is not: branch on the
+  code and use the text for diagnostics.
 
-Read-only apart from the rebuild; never saves. Run against whatever assembly is
-open (SolidWorks already running)::
+Read-only apart from the rebuild; never saves. Run against any open assembly
+(SolidWorks already running)::
 
     uv run python cad\scripts\diagnostics\probe_mate_error_text.py
 """
@@ -78,10 +77,10 @@ ALIGN = {0: "ALIGNED", 1: "ANTI_ALIGNED", 2: "CLOSEST"}
 def whats_wrong(doc) -> list[tuple[str, int, bool]]:
     """``[(feature_name, swFeatureError_e, is_warning)]`` for the document.
 
-    Bare call, outs consumed from the return tuple -- the generated wrapper
-    defaults each ``[out]`` to ``pythoncom.Missing``. (This used to demand the
-    RAW late-bound dispatch and pass byref VARIANTs; that form is correct only
-    off the makepy path, and mixing them reads as "no errors".)
+    Calls the early-bound makepy wrapper with no arguments and reads the
+    ``[out]`` values from the return tuple (makepy defaults each ``[out]`` to
+    ``pythoncom.Missing``). Passing byref VARIANTs applies only to raw
+    late-bound dispatch and reads as empty on early-bound objects.
     """
     ext = _early_bound(doc.Extension, "IModelDocExtension")
     res = ext.GetWhatsWrong()
@@ -96,7 +95,7 @@ def whats_wrong(doc) -> list[tuple[str, int, bool]]:
 
 
 def error_messages(sw) -> list[str]:
-    """Drain the session message stack. Read-and-CLEAR, last 20 only."""
+    """Drain the session message stack (read-and-clear, last 20 messages)."""
     res = _early_bound(sw, "ISldWorks").GetErrorMessages()
     if not isinstance(res, tuple) or len(res) < 2:
         return []

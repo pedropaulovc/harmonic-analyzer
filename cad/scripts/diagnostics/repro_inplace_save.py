@@ -1,33 +1,28 @@
-r"""Isolated repro: can an assembly OPENED from disk be saved in place silently,
-with no UIAutomation watchdog?
+r"""Isolated repro: can an assembly opened from disk be saved in place without dialogs
+or a UIAutomation watchdog?
 
-Background: build_engagement_configs first tried ``adapter.save_file(PATH)`` and
-it destroyed dt-drive-train.SLDASM. The conclusion drawn at the time -- "this Makers
-seat refuses every silent save, only the blocking Save() + a Save-All dialog
-watchdog persists" -- is suspect: every NORMAL build saves fine through the SAME
-``save_file`` (via save_assembly_and_images). The difference is only that a normal
-build CREATES the assembly (active doc title != target path) while the engagement
-build OPENS it (active doc title == target path), so ``save_file``'s SaveAs branch
-does ``CloseDoc(PATH)`` + ``os.remove(PATH)`` on the very doc it is saving.
+Background: ``build_engagement_configs`` hit a destructive failure calling
+``adapter.save_file(PATH)`` on ``dt-drive-train.SLDASM``. Normal builds succeed
+through ``save_file`` (via ``save_assembly_and_images``) because they create a new
+assembly (active doc title != target path), whereas the engagement build opens the
+existing file (active doc title == target path), causing ``save_file``'s SaveAs branch
+to run ``CloseDoc(PATH)`` and ``os.remove(PATH)`` on the document being saved.
 
-This repro tests the hypothesis that the right in-place save is simply
-``ModelDoc2.Save3(swSaveAsOptions_Silent, &err, &warn)`` -- with the two [out]
-params passed as proper pywin32 BYREF VARIANTs (the adapter's no-path branch
-passes ``None, None``, which fails the COM call and falls through to the blocking
-``Save()``).
+This repro tests in-place saving via ``ModelDoc2.Save3(swSaveAsOptions_Silent, &err, &warn)``
+with proper pywin32 ``VT_BYREF`` VARIANTs for the two ``[out]`` parameters (the
+adapter's no-path branch passes ``None, None``, which fails the COM call and falls
+through to the blocking ``Save()``).
 
-It works on a COPY so the real dt-drive-train.SLDASM stays pristine, and tries the
-candidate save calls in order, logging mtime + GetSaveFlag + error/warning codes.
+Runs on a copy so ``dt-drive-train.SLDASM`` stays untouched, trying candidate save
+calls in order and logging mtime, ``GetSaveFlag``, and error/warning codes::
 
     uv run python cad\scripts\diagnostics\repro_inplace_save.py
 
-LATE-BOUND PROBE: this script drives SolidWorks through its own
-``GetObject``/``Dispatch`` (or a raw ``adapter.currentModel``), NOT the makepy
-wrapper, so its ``[out]`` params land in the ``VT_BYREF`` VARIANTs passed in
-rather than in the return tuple. That is the OPPOSITE of the build path, where
-``_com._early_bound`` guarantees an early-bound object and the outs ride the
-return tuple. Both are correct for their binding -- mixing them is the trap that
-reads as "no data" instead of failing. See memory/sw-assembly-mate-diagnostics-api.md.
+Late-bound probe: this script drives SolidWorks through ``GetObject``/``Dispatch``
+(or raw ``adapter.currentModel``) instead of the makepy wrapper, so ``[out]`` params
+land in the passed-in ``VT_BYREF`` VARIANTs. The build path uses ``_com._early_bound``,
+where ``[out]`` values return in the tuple; mixing the two conventions yields empty
+results without raising. See memory/sw-assembly-mate-diagnostics-api.md.
 """
 
 from __future__ import annotations
@@ -38,10 +33,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# This probe used to live in cad/scripts/, where the CAD helpers were siblings. Moved
-# into diagnostics/, sys.path[0] is this directory, so the import below fails
-# with ModuleNotFoundError before reaching SolidWorks -- same insert every other
-# relocated diagnostic carries.
+# Add cad/scripts to sys.path so sibling CAD helpers resolve from diagnostics/.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pythoncom  # noqa: E402
@@ -57,10 +49,7 @@ from _paths import OUT_SLDASM  # noqa: E402
 from _session import run_build  # noqa: E402
 
 SILENT = 1           # swSaveAsOptions_Silent
-# swSaveAsOptions_SaveReferenced is 4; 8 is AvoidRebuildOnSave (checked against
-# the swSaveAsOptions_e reference, not inferred). This constant said 8, so the
-# retry below silently asked for AvoidRebuildOnSave and never actually saved
-# references -- a false failure on the very path it was written to exercise.
+# swSaveAsOptions_SaveReferenced is 4 (8 is AvoidRebuildOnSave in swSaveAsOptions_e).
 SAVE_REFERENCED = 4
 SRC = OUT_SLDASM / "dt-drive-train.SLDASM"
 COPY = OUT_SLDASM / "_repro_inplace.SLDASM"
@@ -90,7 +79,7 @@ def _try_save3(model: Any, options: int, label: str, path: str) -> bool:
     err, warn = _byref_i4(), _byref_i4()
     try:
         ret = model.Save3(options, err, warn)
-    except Exception as exc:  # noqa: BLE001 -- this is the diagnostic
+    except Exception as exc:  # noqa: BLE001
         log(f"  {label}: Save3 raised {type(exc).__name__}: {exc}")
         return False
     after = os.path.getmtime(path)
@@ -114,9 +103,8 @@ def build(adapter: Any) -> dict[str, str]:
         log(f"opened copy: GetSaveFlag={_save_flag(model)} (expect False=clean)")
         log(f"dirty referenced docs at open: {_dirty_refs(model)}")
 
-        # Dirty the ASSEMBLY only, the way the engagement build does: add a derived
-        # config (no part-doc change). This is the exact state that supposedly
-        # needs the watchdog.
+        # Dirty only the assembly (matching the engagement build) by adding a derived
+        # config with no part-doc changes.
         from solidworks_mcp.adapters.base import CreateConfigurationParameters
         check("create _repro_cfg", adapter.create_configuration(
             CreateConfigurationParameters(
@@ -125,8 +113,7 @@ def build(adapter: Any) -> dict[str, str]:
         log(f"after add config: GetSaveFlag={_save_flag(model)} (expect True=dirty)")
         log(f"dirty referenced docs after config: {_dirty_refs(model)}")
 
-        # The candidate clean save: in-place Save3(Silent) with REAL byref out
-        # params. No path, no CloseDoc, no os.remove.
+        # In-place Save3(Silent) with byref out params (no path, CloseDoc, or os.remove).
         ok = _try_save3(model, SILENT, "Save3(Silent)", path)
         if not ok:
             # If Silent alone did not write, try Silent|SaveReferenced.

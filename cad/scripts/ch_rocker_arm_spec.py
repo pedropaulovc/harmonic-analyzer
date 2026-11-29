@@ -1,18 +1,15 @@
-r"""Rocker-arm dimensional contract -- the single source of truth shared by the
-part build (``build_ch_rocker_arm.py``) and its manufacturing drawing
-(``draw_ch_rocker_arm.py``).
+r"""Dimensional contract shared by ``build_ch_rocker_arm.py`` and
+``draw_ch_rocker_arm.py``.
 
-PURE DATA, no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the pattern).
-Holds the nominal geometry (book ch. 14), the derived spans the drawing needs
-for its view math, and the marked-dimension -> kept-dimension NAME map. The
-part build marks EXACTLY ``DRAWING_DIMENSIONS``; the drawing keeps exactly their
-union across its per-view ``keep`` maps -- the offline test
-(``test_ch_rocker_arm_drawing.py``) fails loud if the two drift.
+Pure data with no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the
+build-graph split). Holds nominal geometry (book ch. 14) and derived spans for
+drawing view math. ``test_ch_rocker_arm_drawing.py`` verifies offline that
+part marks and drawing keeps both match ``ch_rocker_arm_notes.DRAWING_DIMENSIONS``.
 
 Issue #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay
-physical millimetres, each fabricated one the exact decimal of its printed inch
-value; the arc system and the pivot-to-edge height are kinematic closures and
-stay exact. The hub length is a toleranced size (.278 +/-.002), not the
+in physical millimetres, each fabricated value the exact decimal of its printed
+inch value; the arc system and pivot-to-edge height stay exact as kinematic
+closures. Hub length is a toleranced size (.278 +/-.002), independent of the
 station pitch (#3114).
 """
 
@@ -37,9 +34,8 @@ def inch_text(value_mm: float, places: int) -> str:
     return text[1:] if text.startswith("0.") else text
 
 
-# --- Nominal geometry (DIMENSIONS.md "Chapter 14"). These MUST match the
-# constants in build_ch_rocker_arm.py (the test cross-checks the load-bearing
-# ones), so the drawing's view math reads the same solid the part builds. ---
+# Nominal geometry (DIMENSIONS.md "Chapter 14"). Must match
+# build_ch_rocker_arm.py (checked by test_ch_rocker_arm_drawing.py).
 # Plate thickness, Z (p.27 callout 2.5 mm), finished from 1/8 in flat.
 ARM_THICKNESS = 2.4892  # .098
 # Milled strap faces either side of the integral hub, micrometer-checked
@@ -65,7 +61,7 @@ ROD_HOLE_SPEC = HoleSpec("drilled_number", "#47")
 # microinch symbol comes off the 40 pivots).
 SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
 
-# --- Derived spans (equations of the primitives; mirror build_ch_rocker_arm). ---
+# Derived spans (mirror build_ch_rocker_arm).
 R_TOP = _rocker_interface.CURVE_RADIUS
 
 
@@ -137,56 +133,37 @@ BOT_END_X = _rocker_interface.R_BOTTOM * math.sin(_ALPHA_BOT)
 _RAD_X = TOP_END_X / R_TOP
 ROD_TIP_X = TOP_END_X + TIP_FACE * _RAD_X  # widest half-span (~145.98)
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows. build_ch_rocker_arm marks exactly these; draw_ch_rocker_arm keeps
-# exactly their union across its per-view ``keep`` maps. ---
-# The marked-dimension contract moved to ``ch_rocker_arm_notes`` with the rest of
-# the drawing-only data (codex #354): it changes for drawing-only mark/keep
-# updates, and assemblies import this module.
+# Marked-dimension contract and drawing prose live in ``ch_rocker_arm_notes``
+# (codex #354) so drawing-only updates never rebuild importing assemblies.
 
-# The amplitude bar's foot rides the top edge, and at d = 0 its cheeks pass
-# over this arm's hub, so the print controls the edge's height over the pivot
-# axis directly, on the nominal mirror plane. Its zone is equal-bilateral
-# about the mid-zone nominal (owner ruling 2026-11-08, #2144 item 10.3): the
-# admitted edges are the former one-sided band's, which let the edge come out
-# only high off the R800 arc (user ruling 2026-09-26). The centre distance is
-# then REF, and the radius governs only the curvature. With the amplitude
-# bar's one-sided notch (ch_amplitude_bar_spec.BOTTOM_NOTCH_DEPTH_BAND) a bar
-# rests from the zone's half below the nominal to its half plus the notch's
-# 0.5 above: test_rocker_bank_layout pins the slack and the channel effect
-# (error_budget.hook_displacement) at those limits.
-# drawing-simplicity-policy.md `How the repository implements the guidelines` (Codex #936 PRRT_kwDOPHDy386mV3AO): the band is the part's,
-# on a model dimension -- build_ch_rocker_arm's hidden TopEdgeReference sketch,
-# whose one printed dimension IS this height and drives the arcs' centre.
+# Top-edge height above pivot axis (on nominal mirror plane): controls where
+# the amplitude-bar foot rides and keeps its cheeks clear of the hub at d = 0.
+# Equal-bilateral zone about the mid-zone nominal (owner ruling 2026-11-08,
+# #2144 item 10.3; matches the 2026-09-26 one-sided R800 band). Centre distance
+# is REF and radius governs curvature only. With ch_amplitude_bar_spec's
+# one-sided notch (BOTTOM_NOTCH_DEPTH_BAND), slack and error_budget.hook_displacement
+# are pinned by test_rocker_bank_layout. Owned as a model dimension on
+# build_ch_rocker_arm's hidden TopEdgeReference sketch (Codex #936
+# PRRT_kwDOPHDy386mV3AO).
 TOP_EDGE_ABOVE_PIVOT = _rocker_interface.CENTER_Y - _rocker_interface.PIVOT_MID_Y - R_TOP  # 8.254, .325
-# The lower arc's midpoint under the pivot axis, ArmDepth below the top edge.
+# Lower arc midpoint under pivot axis, ArmDepth below top edge.
 BOTTOM_EDGE_BELOW_PIVOT = _rocker_interface.ARM_DEPTH - TOP_EDGE_ABOVE_PIVOT  # 7.746, .305
-
-# Drawing prose (DRAWING_NOTES / ISOMETRIC_VIEW_NOTE) lives in
-# ch_rocker_arm_notes.py -- see ch_connecting_rod_notes for the rationale.
 
 
 # Integral pivot hub (2026-09-02 photo re-derive, ch14 p.28 page002_img02 +
-# ch17 p.40): every arm carries its own round boss on both faces at the
-# pivot -- there are no loose spacer bushings (the 19 `pivot-bushing` parts
-# are retired). The hubs do not space the bank (#3114, HUB_LENGTH below).
+# ch17 p.40): round boss on both faces at pivot (no loose spacer bushings; hubs
+# do not space the bank, #3114).
 #
-# The OD's floor includes both the largest reamed bore and the bore-to-OD
-# eccentricity (PR #1354, R9 machinist review: the old Ø0.50 coaxiality left
-# only 1.33 wall at the printed OD minimum). The retained Ø.004 position
-# control is owner-approved (2026-10-19, relayed by coordinator; RV-04).
-# Its radial eccentricity of zone / 2 consumes wall on one side, so the
-# required diameter adds it twice to twice rule 17's .060 floor.
-# The hub's Ø.400 stands above that floor. Its OD ceiling is the amplitude
-# bar's foot cheeks at d = 0 (channel_kinematics ``bar_bottom``);
-# test_rocker_bank_layout pins the slack.
-# Manufacturing GD&T zones as their frames print them (decimal inch, the
-# source of truth); GEOMETRIC_TOLERANCES_MM restates them in mm for geometry.
-# The #47 rod-pin hole is drilled, so its zone is the shop's drilled-hole
-# location row (+/-.005, about Ø.014); error_budget.yaml rocker_rod_pin_radius
-# books half of it. Delegated ruling 2026-11-07 (Main), no precedent; owner
-# review #2144 (Q3-A); confirmed by owner ruling 2026-11-20 (#2351) with
-# check:budget passing at this zone.
+# OD floor covers largest bore plus bore-to-OD eccentricity (PR #1354, R9
+# machinist review): Ø.004 position control (owner-approved 2026-10-19, RV-04)
+# adds zone/2 radial eccentricity to rule 17's .060 floor on each side. Ø.400
+# sits above that floor and below the amplitude-bar cheek ceiling at d = 0
+# (channel_kinematics bar_bottom; pinned in test_rocker_bank_layout).
+#
+# Manufacturing GD&T zones in decimal inch (GEOMETRIC_TOLERANCES_MM derives mm).
+# #47 rod-pin hole uses the shop's drilled-hole location row (+/-.005 -> Ø.014;
+# error_budget.yaml rocker_rod_pin_radius books half; delegated ruling
+# 2026-11-07 Main, #2144 Q3-A; confirmed 2026-11-20 #2351).
 GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
     "rod-pin hole position": ".014",
     "strap position to hub": ".004",

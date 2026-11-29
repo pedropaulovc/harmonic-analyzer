@@ -1,18 +1,11 @@
-r"""Guide-lock dimensional contract -- the single source of truth shared by the
-part build (``build_pd_guide_lock.py``) and its manufacturing drawing
-(``draw_pd_guide_lock.py``).
+r"""Dimensional contract shared by ``build_pd_guide_lock.py`` and
+``draw_pd_guide_lock.py``.
 
-PURE DATA, no SolidWorks/COM imports: the nominal geometry (the "editable
-knobs"), the hole layout the drawing needs for its view math, and the
-marked-dimension -> kept-dimension NAME map. Keeping this in ONE module means a
-rename or a nominal change is a single edit that reaches both scripts, so the
-part-side ``mark_dimensions_for_drawing`` set and the drawing-side ``keep``
-maps cannot silently drift apart (see ``dt_crank_arm_spec.py`` for the pattern's
-build-graph rationale).
-
-The offline lockstep test (``test_pd_guide_lock_drawing.py``) asserts the part
-marks and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS`` -- the drift alarm,
-run without SolidWorks in ~1 s.
+Pure data with no SolidWorks/COM imports: nominal geometry, hole layout for
+drawing view math, and the marked-dimension name map (see
+``dt_crank_arm_spec.py`` for the build-graph split). Keeping these in one
+module lets ``test_pd_guide_lock_drawing.py`` verify offline (~1 s) that
+part-side marks and drawing-side keeps both match ``DRAWING_DIMENSIONS``.
 """
 
 from __future__ import annotations
@@ -34,83 +27,66 @@ from _printed_tolerance import (
 # millimetre decimal of its printed inch value.
 UNIT = drawing_unit("parts/pd-guide-lock", _config.parts("pd-guide-lock"))
 
-# --- Nominal geometry (book ch. 22, pp. 54-55; see build_pd_guide_lock.py for the
-# bottom-station height derivation). These drive the part's named equation
-# globals AND the drawing's coordinate math. ---
-# .89 along +X with the holes .157 and .709 from the left edge, so the
-# plate overhangs its hole pattern further on the right: the right-end wall
-# then reaches the .080 target at the printed worst case (machinist review
-# ENFORCE, PR #1897). The assembly centres the hole pattern, not the plate,
-# on each lock station.
+# Nominal geometry (book ch. 22, pp. 54-55; see build_pd_guide_lock.py for the
+# bottom-station height derivation). Drives the part's named equation globals
+# and the drawing's coordinate math.
+# .89 along +X with holes at .157 and .709 from the left edge so the right-end
+# wall meets the .080 target at the printed worst case (machinist review
+# ENFORCE, PR #1897). The assembly centres the hole pattern on each lock
+# station, so the plate overhangs further on the right.
 LOCK_WIDTH = 22.606  # .89, along +X
-# R9-59: the plate laps past the rail's outer edge. Its screw holes sit on the
-# rail's tap row, .140 above the rail's bottom face (pd_platen_guide_spec.TAP_Y):
-# that is the bottom rail's outer edge and .150 below the top rail's, so at
-# .155 from the guide-side edge the plate laps .015 past the bottom rail and
-# .005 past the top one, and the holes keep the .080 wall target at the
-# printed worst case (PR #1897).
+# R9-59: holes sit on the rail tap row, .140 above the rail's bottom face
+# (pd_platen_guide_spec.TAP_Y), which is the bottom rail's outer edge and .150
+# below the top rail's. At .155 from the guide-side edge the plate laps .015
+# past the bottom rail and .005 past the top rail while keeping the .080 wall
+# target at the printed worst case (PR #1897).
 HOLE_Y = 3.937  # .155
-# .45 along +Y; y = 0 is the guide-side edge. One plate serves both rails
-# (user ruling 2026-10-11): lip + .29 rail + bar overlap. The bar fills the
-# channel to a running clearance over the bottom rail
-# (pd_support_bar_spec.BAR_HEIGHT), so the plate overlaps the bar ~3.9 at the
-# top rail (which hangs on it) and ~2.4 at the bottom rail. The height
-# prints .XX: its least size still overlaps the bar over the 0.5 retention
-# floor with the lifted top plates, its largest clears the latch hook and
-# pivot spacer (build_pd_paper_drive_assembly's lock-station sweep).
+# .45 along +Y (y = 0 is the guide-side edge). One plate fits both rails (user
+# ruling 2026-10-11): lip + .29 rail + bar overlap. With the bar at running
+# clearance over the bottom rail (pd_support_bar_spec.BAR_HEIGHT), overlap is
+# ~3.9 mm at the top rail and ~2.4 mm at the bottom rail. At .XX, the minimum
+# height clears the 0.5 mm retention floor on lifted top plates and the maximum
+# clears the latch hook and pivot spacer (build_pd_paper_drive_assembly
+# lock-station sweep).
 LOCK_HEIGHT = 11.43  # .45
-# 2026-10-11 (user): 1/16 in steel sheet, thickness as supplied, e.g. A36
-# precision-ground sheet, McMaster-Carr 1388K196, 1/16 in -.005 to +.005 in
-# (read live 2026-10-11; the family's +/-.003 and +/-.001 grades sit inside
-# that band). The band is the requirement, so the title block names the
-# low-carbon steel family, not the grade or ground form (rule 2).
-# It replaced R9-31's machined 2.0 strip, whose slotted pan heads
-# (MHA-PD-VN-60) stood too proud for the arm plate, and a 0.25 head spot face,
-# which left no wall at the 3.5-from-edge holes. #290: stock fractions print
-# as reference, the supplier's band governs, so the sheet prints the
-# thickness as a 1/16 REF and the registry row's material specification
-# states the band, which the lock-station sweep and the screw's engagement
-# spend.
+# 2026-10-11 (user): 1/16 in low-carbon steel sheet as supplied (e.g. McMaster
+# 1388K196 A36 precision-ground, +/-.005 in; +/-.003 and +/-.001 grades fall
+# inside). The title block names the low-carbon steel family since the +/-.005
+# band governs (rule 2). Thicker 2.0 mm strip left MHA-PD-VN-60 pan heads too
+# proud for the arm plate, and spotfacing left too little wall at the 3.5 mm
+# edge holes. Per #290, stock prints 1/16 REF and the registry material spec
+# carries the +/-.005 band used by the lock-station sweep and screw engagement.
 LOCK_THICK = 1.5875  # 1/16, extruded +Z
-LOCK_THICK_BAND = 0.127  # +/-.005: the sheet's mill tolerance, supplier's
+LOCK_THICK_BAND = 0.127  # +/-.005: supplier mill tolerance
 LOCK_STOCK_SKU = "1388K196"
 # One line: SolidWorks keeps a line-broken above-callout but never prints it
-# (draw_pd_transgear_drive_collar; farm run 20261012T002237965Z here).
+# (draw_pd_transgear_drive_collar; farm run 20261012T002237965Z).
 LOCK_STOCK_CALLOUT = "SHEET AS SUPPLIED"
-# 2026-10-11 (user): the four plan corners are rounded, as the ch22 back photo
-# (page001_img01) shows them: at its 3.60 px/mm platen scale (269.64 = 970 px)
-# each plate's corner arcs span ~6.3 px, R ~1.75 (an upper bound: the JPEG's
-# blur only widens them). R.07 prints .XX; with R under the holes' offsets
-# from every edge, each hole sits outside its corner's R x R square, so its
-# edge distances still run to the straight edges.
+# 2026-10-11 (user): rounded plan corners matching the ch22 back photo
+# (page001_img01; at 3.60 px/mm platen scale, 269.64 mm = 970 px, corner arcs
+# span ~6.3 px, R ~1.75 mm upper bound). R.07 prints .XX; since R is smaller
+# than every hole's edge offset, each hole sits outside its corner's R x R
+# square and edge distances measure to straight edges.
 CORNER_R = 1.778  # .07
-# Screw-hole layout on the guide-side band (matches the guide's hole pitch:
-# the two stations sit x +-.276 about the hole pattern's centre, the lock
-# station, on the rail's tap row past the lip). R9-49: 1/8 DRILL
-# (.125) over the #4-40 majors carries the transfer's error
-# (pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET).
+# Screw-hole layout matching guide pitch: two stations at x +/-.276 about the
+# hole pattern's centre on the rail tap row. R9-49: 1/8 DRILL (.125) over #4-40
+# major absorbs transfer error (pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET).
 HOLE_XY = ((3.9878, HOLE_Y), (18.0086, HOLE_Y))  # .157, .709
-# Plate-frame x of the hole pattern's centre: the assembly puts it on the
-# lock station (the plate's own centre stands right of it).
+# Plate-frame x of the hole pattern's centre (aligned to the lock station;
+# plate centre sits right of it).
 HOLE_PATTERN_X = (HOLE_XY[0][0] + HOLE_XY[1][0]) / 2.0
 HOLE_SPEC = HoleSpec("drilled_fractional", "1/8")
 HOLE_LOCATION_PLACES = 3
-# The holes are TRANSFERRED from the MHA-PD-11 lock-screw taps at assembly:
-# the plate sits on the rail, guide-side edge lapping datum B, is struck
-# through the taps with #4-40 transfer screws and drilled at the marks
-# (delegated ruling 2026-11-07 (Main), no precedent; owner review #2144;
-# pending owner confirmation). The taps set the positions, so the hole
-# coordinates print plain at the title block's .XXX (drawing-guidelines.md
-# rule 5 (avoid excessive GD&T): no frame on this plate). Two bands follow:
-# - HOLE_PLACEMENT_BAND, that .XXX row: the plate is placed by hand when
-#   struck, so each hole stands up to this from its drawn place relative to
-#   the plate's edges (per axis). The ligaments, the corner-radius check and
-#   the set plate's edge reach spend it.
-# - HOLE_TRANSFER_BAND, per axis: the model premise that the transfer
-#   screw's point and the drill on its mark put each hole's axis within this
-#   of its actual tap's axis. The hole-over-screw fit and the set window
-#   spend it, and nothing of the taps' own Ø.008 position: each hole follows
-#   its tap.
+# Holes are transferred from MHA-PD-11 lock-screw taps at assembly: place plate
+# on rail with guide-side edge lapping datum B, strike through taps with #4-40
+# transfer screws, and drill at marks (delegated ruling 2026-11-07 (Main), no
+# precedent; owner review #2144; pending owner confirmation). Coordinates print
+# at title-block .XXX with no GD&T frame (drawing-guidelines.md rule 5).
+# - HOLE_PLACEMENT_BAND (.XXX row): hand placement error from plate edges per
+#   axis; charged by ligaments, corner-radius check, and set-plate edge reach.
+# - HOLE_TRANSFER_BAND (per axis): transfer-screw and drill error relative to
+#   actual tap axis; charged by hole-over-screw fit and set window (each hole
+#   follows its tap, independent of the taps' own Ø.008 position).
 HOLE_PLACEMENT_BAND = max(
     abs(deviation)
     for xy in HOLE_XY
@@ -118,17 +94,15 @@ HOLE_PLACEMENT_BAND = max(
     for deviation in printed_deviations(value, HOLE_LOCATION_PLACES, unit=UNIT)
 )
 HOLE_TRANSFER_BAND = 0.0254  # .001
-# The MHA-PD-00 transfer step checks each struck mark from the plate's edges
-# (guide-side .155, left .157 / .709) to this band before drilling: the
-# placement band less the transfer's own error, so the drilled holes land
-# within the placement band the walls below are judged at.
+# MHA-PD-00 checks struck marks from plate edges (.155 guide-side, .157 / .709
+# left) to this band before drilling so finished holes stay inside
+# HOLE_PLACEMENT_BAND.
 TRANSFER_MARK_BAND = HOLE_PLACEMENT_BAND - HOLE_TRANSFER_BAND
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows. ``build_pd_guide_lock`` marks exactly these; ``draw_pd_guide_lock``
-# keeps exactly their union across its per-view ``keep`` maps. The screw
-# holes' size ships as a native hole callout; their placement-sketch
-# coordinates from the plate's corner print here (both holes share Hole1Y). ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. build_pd_guide_lock marks these; draw_pd_guide_lock keeps their union
+# across per-view keep maps. Screw-hole size prints as a native hole callout;
+# placement coordinates from the plate corner print here (both share Hole1Y).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "LockProfile": {"Width", "Height"},
     "Lock": {"Depth"},
@@ -137,17 +111,14 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 HOLE_LOCATION_DIMENSIONS = DRAWING_DIMENSIONS["ScrewHoles"]
 
-# Places and explicit bands the print carries on those dimensions, the ones the
-# paper-drive lock-station sweep judges the plate at (drawing-guidelines.md rule 17 (walls and webs)). The
-# thickness is the 1/16 sheet's, printed as a fraction REF: the supplier's
-# ±.005 (LOCK_THICK_BAND) governs it; the model carries four places (.0625).
-# The height prints .XX: its least size still overlaps the bar
-# (build_pd_paper_drive_assembly._assert_lock_retention) and its largest
-# clears the latch hook and pivot spacer. The width prints .XX: its +.01
-# lengthens the overhang the skew swings
-# (pd_vn_guide_lock_screw_spec.CORNER_OVERHANG_MAX), and the title block's .X
-# ±.1 would leave the right-end wall under the target. The corner radius
-# prints .XX, shared by all four (4X): at .X it could reach the holes.
+# Printed decimal places used by the paper-drive lock-station sweep
+# (drawing-guidelines.md rule 17). Depth prints 1/16 REF (model carries 4
+# places, .0625; supplier +/-.005 LOCK_THICK_BAND governs). Height prints .XX
+# to keep bar overlap (_assert_lock_retention) and latch-hook/spacer clearance.
+# Width prints .XX so right-end wall stays above target (.X +/-.1 would drop
+# below target) and skew overhang stays bounded
+# (pd_vn_guide_lock_screw_spec.CORNER_OVERHANG_MAX). CornerR prints .XX (4X) so
+# corner arcs stay clear of holes.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "LockProfile": {"Width": 2, "Height": 2},
     "Lock": {"Depth": 4},

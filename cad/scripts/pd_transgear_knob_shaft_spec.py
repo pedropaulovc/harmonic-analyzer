@@ -1,49 +1,39 @@
-r"""MHA-PD-08 transgear-knob-shaft: the steel knob shaft with its integral pinion.
+r"""MHA-PD-08 transgear-knob-shaft: steel knob shaft with integral pinion.
 
-PURE DATA, no SolidWorks/COM calls and no ``build_*`` module in its import
-closure.  ``build_pd_transgear_knob_shaft`` marks and tolerances exactly
-``DRAWING_DIMENSIONS`` / ``DRAWING_PRECISION`` on the model and
-``draw_pd_transgear_knob_shaft`` keeps exactly the same names.
+SolidWorks-free (no ``build_*`` modules in import closure).
+``build_pd_transgear_knob_shaft`` marks and tolerances ``DRAWING_DIMENSIONS`` /
+``DRAWING_PRECISION``; ``draw_pd_transgear_knob_shaft`` keeps the same names.
 
-One turned SAE1018 shaft carries a standard-depth ``TEETH``-tooth 48DP PA20
-integral pinion cut by the finite TTC stock form ``CUTTER_NUMBER``
-(``CUTTER_SKU``, Ø44.45 cutter).
-The gear front F and every chain/cup station remain unchanged.  Its front
-Ø.191 solid D-core slides in the brass drive collar's round bore, and the
-collar's pressed pin bears on the core's flat to drive it, without a cross
-hole.  The collar's fitted rear face bears directly on F; the #8-32 stud
-and same-outer custom thumbnut clamp it there, while the removable T24
-still floats on the existing pilot and is driven by the two axial dowels.
-The thread relief carries clamp, not torque.
+One turned SAE1018 shaft carrying a standard-depth ``TEETH``-tooth 48DP PA20
+integral pinion cut by finite TTC stock form ``CUTTER_NUMBER``
+(``CUTTER_SKU``, Ø44.45 cutter). Gear front F and all chain/cup stations stay
+fixed. The front Ø.191 solid D-core slides in the brass drive collar's round
+bore, and the collar's pressed pin bears on the D-flat for torque. The collar's
+fitted rear face seats directly on F; the #8-32 stud and custom thumbnut clamp
+it there while the removable T24 floats on the pilot, driven by two axial
+dowels. The thread relief carries clamp load only.
 
-The Ø.249 journal runs in the MHA-PD-28 bush's Ø.249 bore, reamed after the
-bush is pressed into the arm plate.  The loose Ø.257-bore thrust ring bears
-on the actual rear tooth ends.
-Every gap is cut straight at full depth through the whole face (#2034); the
-form root stands above the journal, so the cutter runs out in air over the
-journal at the rear and over the neck and D-core at the front.  The journal
-ends JOURNAL_STANDOUT behind the bush's rear face, inside the MHA-PD-16 cup's
-pilot, and is tapped #2-56 on the axis in its rear end for the MHA-PD-VN-71
-screw that holds the cup (owner ruling 2026-11-20 (Pedro), #2425).  No front
-spring pin, cross hole or collar slot remains.
+The Ø.249 journal runs in the MHA-PD-28 bush's Ø.249 bore (reamed after press
+into the arm plate). The loose Ø.257-bore thrust ring bears on the rear tooth
+ends. Gaps cut straight at full depth across the face (#2034), with the cutter
+running out in air above the journal (rear) and neck/D-core (front). The
+journal ends JOURNAL_STANDOUT behind the bush's rear face inside the MHA-PD-16
+cup pilot, with an axial #2-56 rear tap for the MHA-PD-VN-71 cup screw (owner
+ruling 2026-11-20 Pedro, #2425).
 
-Part frame: the axis is local +Z through the origin (``Axis1``); +Z is
-machine +Z (rearward), so the assembly places the part without rotation.  The
-origin is F, the pinion's front face (machine z -148.1 at the stack pose,
-R9-17): the teeth run z = 0..FACE_WIDTH, the journal FACE_WIDTH..REAR_END_Z,
-the D-core CORE_FRONT_Z..CORE_REAR_Z, the front neck CORE_REAR_Z..0,
-the thread relief THREAD_END_Z..CORE_FRONT_Z, and thread TIP_Z..THREAD_END_Z.
-The indexed finite gap is centred on
-GAP_AZIMUTH_DEG from local +X, CCW about +Z.
+Part frame: axis along local +Z through origin (``Axis1``), matching machine
++Z (rearward, placed without rotation). Origin is F (pinion front face, machine
+z -148.1 at stack pose, R9-17): teeth 0..FACE_WIDTH, journal
+FACE_WIDTH..REAR_END_Z, D-core CORE_FRONT_Z..CORE_REAR_Z, front neck
+CORE_REAR_Z..0, thread relief THREAD_END_Z..CORE_FRONT_Z, thread
+TIP_Z..THREAD_END_Z. Indexed gap is centered at GAP_AZIMUTH_DEG CCW from +X
+about +Z.
 
-Named datums: ``Axis1`` (the shaft axis); ``Front Plane`` (F); planes
-``PinionRear`` (the pinion's rear face, the thrust ring's seat), ``RearFace``
-(the journal's rear end face), ``ThreadEnd`` (full thread ends) and
-``StudTip`` (the tip face).
+Named datums: ``Axis1``, ``Front Plane`` (F), ``PinionRear`` (thrust-ring
+seat), ``RearFace``, ``ThreadEnd``, and ``StudTip``.
 
-Decimal inch (#290): fabricated nominals are the exact millimetre values of
-their printed inch sizes; the tooth form keeps its gear-derived values,
-printed to the inch grid.
+Decimal inch (#290): fabricated nominals equal their printed inch values in mm;
+tooth form keeps gear-derived values printed to the inch grid.
 """
 
 from __future__ import annotations
@@ -89,7 +79,7 @@ UNIT = drawing_unit("parts/pd-transgear-knob-shaft", _config.parts("pd-transgear
 EDGE_BREAK_MAX = edge_break_chamfer_mm(unit=UNIT)
 ENGAGEMENT_FLOOR_D = 1.5
 
-# --- Actual finite stock-form master, not an analytic generated shift -------
+# --- Finite stock-form master (translated, no analytic profile shift) --------
 TEETH = DISC.MESH_PINION_TEETH
 DIAMETRAL_PITCH = DISC.DIAMETRAL_PITCH
 PRESSURE_ANGLE_DEG = DISC.PRESSURE_ANGLE_DEG
@@ -117,8 +107,8 @@ CUTTER_GROUND_PROFILE = StockFormProfile(
     CUTTER_TEMPLATE.reference_teeth, CUTTER_TEMPLATE, CUTTER_TEMPLATE.tip_radius_mm, 0.0
 )
 
-# Match the feed/disc convention: OUTWARD printed tangent-span limits, then
-# invert those real limits and charge the evaluator error on both sides.
+# Match feed/disc convention: round tangent-span limits outward, then invert
+# those printed limits and charge evaluator error on both sides.
 SPAN_TEETH = 2
 SPAN_PLACES = 4
 SPAN_NOMINAL = STOCK_PROFILE.tangent_span_mm(SPAN_TEETH)
@@ -170,7 +160,7 @@ RADIAL_SETTING_BAND = (
 
 
 def manufactured_profiles() -> tuple[StockFormProfile, ...]:
-    """Real PRINTED-span-derived setting × accepted tip corners."""
+    """Printed-span-derived setting x accepted tip corners."""
     return tuple(
         StockFormProfile(TEETH, CUTTER_TEMPLATE, (OUTSIDE_DIA + tip) / 2.0, setting)
         for setting in RADIAL_SETTING_LIMITS
@@ -185,14 +175,12 @@ ROOT_DIA = 2.0 * STOCK_PROFILE.root_radius_min_mm
 ROOT_DIA_PLACES = 3
 ROOT_DIA_EXACT_MIN = min(2.0 * p.root_radius_min_mm for p in _PROFILE_CORNERS)
 ROOT_DIA_MIN = inch_floor_mm(ROOT_DIA_EXACT_MIN, ROOT_DIA_PLACES)
-# The root prints as a single MIN on a hidden Front-plane construction circle
-# (RootProfile), the feed pinion's way: the modelled circle IS the printed
-# limit.  It carries no native tolerance and the sheet sets " MIN" as its
-# suffix (SINGLE_MIN_SUFFIX), since swTolMIN prints a lowercase "min."
-# (build_pd_transgear_knob_bush's shoulder root).  The prefix
-# lane replaces SolidWorks' own diameter symbol, so it carries it; the
-# translated cutter's root arcs are not concentric, so the MIN bounds every
-# root point and names itself an envelope.
+# Root prints as a single MIN on a hidden Front-plane construction circle
+# (RootProfile) where the modeled circle equals the printed limit. Uses suffix
+# " MIN" (SINGLE_MIN_SUFFIX) with no native tolerance because swTolMIN prints
+# lowercase "min." (build_pd_transgear_knob_bush's shoulder root). Prefix
+# carries <MOD-DIAM> since it overrides SolidWorks' own diameter symbol;
+# translated cutter root arcs are non-concentric, so MIN bounds the envelope.
 SINGLE_LIMIT_TOL_TYPE = 0  # swTolType_e.swTolNONE: the suffix is the limit word
 SINGLE_MIN_SUFFIX = " MIN"
 SINGLE_MAX_SUFFIX = " MAX"
@@ -253,8 +241,7 @@ if not THREAD_BLANK_LIMITS[0] < THREAD_BLANK_DIA < THREAD_BLANK_LIMITS[1]:
         f"MHA-PD-08 thread blank Ø{THREAD_BLANK_DIA:.3f} leaves the #8-32 UNC-2A "
         f"major {THREAD_MAJOR_2A[0]:.3f}..{THREAD_MAJOR_2A[1]:.3f}"
     )
-# The tip chamfer runs 45 degrees down to the thread minor, so its size
-# follows the as-turned blank rather than a printed three-place length.
+# 45 deg tip chamfer to thread minor follows the as-turned blank diameter.
 TIP_CHAMFER = (THREAD_BLANK_DIA - THREAD_BASIC_MINOR) / 2.0
 # The title block states the UN thread class, so the callout names no class;
 # full thread runs to the relief, whose front shoulder is the PlainCore
@@ -281,7 +268,7 @@ if _STUD_STATION_BAND > printed_band_mm(TIP_STATION_PLACES, unit=UNIT):
 # print as REF (.191, .084); the fit is the requirement (sheet note 2).  The
 # nominals are the #11 drill's size and the flat the model is cut at.
 #
-# ANALYSIS numbers, never printed: what the stacks charge the two fits.
+# Analysis bands (unprinted), charged by downstream stacks:
 # - CORE_FIT_CLEARANCE: the diametral clearance a by-hand, no-shake slide
 #   leaves in the actual bore, taken as wide as the reamed fit it replaces
 #   allowed at its loosest (.0023).  What fails if it is .002 looser: the
@@ -329,7 +316,7 @@ if not math.isclose(
     abs_tol=1e-9,
 ):
     raise AssertionError("knob shaft core runout is not the turned-shaft grade")
-# Pattern runout is a toothspace inspection, not mounting plate position.
+# Pattern runout is a toothspace inspection.
 TOOTH_SPACE_RUNOUT_TIR_MM = toothspace_runout_tir_mm()
 # The printed limit never exceeds the booked one: floored to the plain .001
 # inch step (the shared grade is .002, delegated ruling 2026-11-07 (Main) F3).
@@ -376,13 +363,10 @@ CORE_FRONT_FROM_F = 5.334  # .21
 CORE_FRONT_FROM_F_PLACES = 2
 CORE_FRONT_FROM_TIP = TIP_STATION - CORE_FRONT_FROM_F  # .730
 
-# Ordinary turned undercut at F: no tiny-radius grade or front disk cut.
-# .155, not .157: paid the 0.05 tooth-space TIR under the earlier, smaller
-# pinion.  The neck prints LIMITS .155/.150 (owner ruling, machinist review
-# r8): the maximum keeps the neck's crown under the torqued core-flat plane,
-# where the drive collar's pressed flat pin runs over it (the .XXX row would
-# put the crown into that plane), and the minimum keeps the section that
-# carries the drive torque (FRONT_RELIEF_AREA_MIN).
+# Turned undercut at F. Prints LIMITS .155/.150 (owner ruling, machinist review
+# r8): max keeps the neck crown below the torqued core-flat plane where the
+# drive collar's pressed flat pin passes, and min preserves torque section
+# (FRONT_RELIEF_AREA_MIN).
 FRONT_RELIEF_DIA = 3.937  # .155
 FRONT_RELIEF_DIA_PLACES = 3
 FRONT_RELIEF_DIA_MAX = FRONT_RELIEF_DIA
@@ -392,8 +376,8 @@ FRONT_RELIEF_DIA_TOL_TYPE = 3  # native LIMIT
 FRONT_RELIEF_AREA_MIN = math.pi * FRONT_RELIEF_DIA_MIN**2 / 4.0
 FRONT_RELIEF_WIDTH = 0.4064  # .016
 FRONT_RELIEF_WIDTH_PLACES = 3
-# The neck corners print R.004 MAX (rule 16): the modelled corner IS the
-# largest acceptable radius, " MAX" its suffix with no native tolerance.
+# Neck corners print R.004 MAX (rule 16): modeled corner is the max allowed
+# radius, with " MAX" suffix and no native tolerance.
 FRONT_CORNER_RADIUS_MAX = 0.1016  # .004
 FRONT_CORNER_RADIUS = FRONT_CORNER_RADIUS_MAX
 FRONT_CORNER_RADIUS_PLACES = 3
@@ -410,16 +394,10 @@ CORE_ACTIVE_LENGTH_MIN = (
     CORE_FRONT_FROM_F - printed_band_mm(CORE_FRONT_FROM_F_PLACES, unit=UNIT)
     - FRONT_RELIEF_WIDTH_MAX
 )
-# Native cut-profile foremost point IS the actual physical rounded tool
-# terminal, not an independently toleranced sketch centre plus a hidden R.
-# It prints as the single limit .007 MAX from F (machinist review r1 of the
-# fit batch: the former limits .007/.002 were a band .005 wide with no
-# necessity answer): the modelled end IS the farthest the tool may stop, and
-# the nearest is F itself, which the tool never cuts: the neck note prints
-# GEAR FACE UNCUT (Codjiflo r2 on #3485), so a tool end at or past F, which
-# would nick the face MHA-PD-22's rear face bears on and the collar's stack
-# datum, is outside the sheet.  Between the two the end lies in air over
-# the neck, so the solid is the same wherever it stops.
+# Native cut-profile foremost point is the physical rounded tool terminal.
+# Prints as .007 MAX from F (fit-batch machinist review r1): modeled end is the
+# farthest stop, and the neck note prints GEAR FACE UNCUT (Codjiflo r2 on
+# #3485) so the tool stops short of F in air over the neck.
 CORE_FLAT_CUT_END_FROM_F = 0.1778  # .007 MAX
 CORE_FLAT_CUT_END_LIMITS = (0.0, CORE_FLAT_CUT_END_FROM_F)  # F .. .007
 CORE_FLAT_CUT_END_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE
@@ -448,15 +426,13 @@ if FRONT_RELIEF_WIDTH_MIN <= 2.0 * FRONT_CORNER_RADIUS_MAX:
     raise AssertionError("the front neck has no straight floor between its corner radii")
 
 # --- Thread relief: single-point tool exit and thumbnut clearance (R9-53) ----
-# Pedro's owner ruling 2026-11-05 (coordinator session): single-point the
-# #8-32 UNC-2A thread on the lathe, not with a die. Full thread ends at
-# PLAIN_CORE in front of F, on the relief's front shoulder, printed from the
-# tip face (THREAD_END_FROM_TIP, .XXX) and so at the .XX row's band from F
-# (PLAIN_CORE_PLACES). The relief provides a tool-exit space below the
-# conservative thread-root estimate; the thumbnut at the collar's rearward
-# stop runs on full thread or over that relief. Single-pointing removes the
-# die's assumed 1.5-pitch lead requirement, not the functional relief or
-# either shoulder station.
+# Owner ruling 2026-11-05 (Pedro): single-point the #8-32 UNC-2A thread on the
+# lathe (no die). Full thread ends at PLAIN_CORE in front of F, printed from
+# the tip face (THREAD_END_FROM_TIP, .XXX) so its distance from F sits at .XX
+# (PLAIN_CORE_PLACES). The relief gives tool-exit clearance below the thread
+# root; at the collar's rearward stop the thumbnut runs on full thread or over
+# this relief. Single-pointing drops the die's 1.5-pitch lead while keeping the
+# relief and both shoulder stations.
 PLAIN_CORE = 7.62  # .30
 PLAIN_CORE_PLACES = 2
 THREAD_END_FROM_TIP = TIP_STATION - PLAIN_CORE  # .640
@@ -471,13 +447,9 @@ if 2.0 * _STUD_STATION_BAND > min(
         "MHA-PD-08 core front or thread end from F, two .XXX stations from "
         "the tip, is looser than the band its stacks charge"
     )
-# Ø.113 at the title block's .XXX row (.108-.118, #2419): the relief clears
-# the thumbnut and lets the tool exit below the thread root, so its maximum
-# stays under the root estimate (.11 at the .XX row would reach .120, over
-# the .1196 root).  Its least is the stud's smallest section, where the
-# threading load and the clamp both pass: the earlier Ø.10 at the .XX row
-# (.090 at its least) sat .026 under the minor for no function.  Ø.108
-# carries 1.7x the bending strength and 2.1x the stiffness of Ø.090.
+# Ø.113 at .XXX (.108-.118, #2419): clears the thumbnut and exits below the
+# .1196 thread-root estimate (.11 at .XX would reach .120), while keeping
+# bending strength and stiffness over the stud's smallest section.
 RELIEF_DIA = 2.8702  # .113
 RELIEF_DIA_PLACES = 3
 RELIEF_DIA_MAX = RELIEF_DIA + printed_band_mm(RELIEF_DIA_PLACES, unit=UNIT)
@@ -504,13 +476,11 @@ RELIEF_AREA_RATIO_MIN = RELIEF_AREA_MIN / THREAD_STRESS_AREA
 # #290 fit D8 (owner ruling 2026-10-30: 6 mm -> .249): the bush (reamed after
 # it is pressed into the arm plate) takes the .2490 reamer (reamer-2490, to
 # order: not on hand); the cup's pilot is an end-milled bonded seat.
-# Drawing-guidelines rule 4, form 2 (made to fit): the journal is turned
-# last to the bush's bore and tried in
-# it, and prints REF.  JOURNAL_DIA_BAND is the ANALYSIS band, the modelled
-# result of that fitting, not printed limits: a journal .002 looser trebles
-# its shake in the bore, which the reducer mesh's backlash and the collar
-# air's tilt term (pd_cluster_air) pay, and opens the cup's bond gap past
-# LOCTITE 641's limit (pd_transgear_knob_cup_spec).
+# Drawing-guidelines rule 4, form 2 (made to fit): turned last to the bush bore
+# and tried in it; prints REF. JOURNAL_DIA_BAND is the analysis band (unprinted):
+# .002 looser triples bore shake (paid by reducer backlash and collar-air tilt
+# in pd_cluster_air) and opens the cup bond gap past LOCTITE 641's limit
+# (pd_transgear_knob_cup_spec).
 JOURNAL_DIA = 6.3246  # .249
 JOURNAL_DIA_BAND = SHAFT_G6_3_TO_6_MM  # analysis: -.0002/-.0005
 JOURNAL_DIA_PLACES = 4
@@ -527,25 +497,16 @@ CUP_FACE_STATION = RING_LENGTH + BUSH.LENGTH + END_FLOAT  # 1.418
 # Where the fitter sets the cup on a real stack: the ring's and the bush's
 # own bands, and the float's acceptance.
 CUP_FACE_STATION_BAND = RING_LENGTH_TOL + BUSH.LENGTH_BAND + END_FLOAT_SET_TOL
-# The journal ends JOURNAL_STANDOUT behind the bush's rear face at the stack
-# pose: the cup's fitted pilot (.132, which centres the cup on the journal
-# end) plus the float.  The journal's length, pinion rear face to rear end,
-# is the controlled dimension at .XX (the model's own driving dimension):
-# it alone sets the stand-out, so the stack reads one two-place band, and
-# the overall from the tip face prints as a .XX reference.  Until fit batch
-# r5 the overall was the controlled one at .XXX and the journal the REF
-# (#2169, Main delegated ruling 2026-11-04 under #989), which made the
-# stand-out carry three bands (.011) and left a three-place overall whose
-# function no rule lets the sheet state: bare it read as over-specified
-# (rule 3), labelled as narration (rule 7), in four review rounds.
+# The journal ends JOURNAL_STANDOUT behind the bush's rear face at stack pose
+# (cup fitted pilot .132 plus end float). JournalLength (pinion rear face to
+# rear end) is controlled at .XX so stand-out reads one two-place band; overall
+# from the tip prints as .XX REF.
 JOURNAL_STANDOUT = 3.556  # .140
 JOURNAL_LENGTH = RING_LENGTH + BUSH.LENGTH + JOURNAL_STANDOUT  # 1.550
 JOURNAL_LENGTH_PLACES = 2  # controlled, pinion rear face to rear face
 OVERALL_LENGTH_PLACES = 2  # reference, tip face to rear face
-# The journal's own ±.01, and the face width's .001 the former chain also
-# charged: kept as an allowance so the stand-out's band, and with it
-# MHA-PD-16's printed fitted pilot range, stays what it was (.011, never
-# under the printed band).
+# Retains the .001 face-width allowance alongside ±.01 so the .011 stand-out
+# band stays conservative against MHA-PD-16's printed fitted pilot range.
 _JOURNAL_LENGTH_BAND = (
     printed_band_mm(JOURNAL_LENGTH_PLACES, unit=UNIT) + FACE_WIDTH_BAND
 )
@@ -620,13 +581,11 @@ REAR_TAP_VOLUME = math.pi * _REAR_TAP_R**2 * (
 )
 
 # --- Rear end chamfer: the journal end seats flat on the cup's web ----------
-# An explicit .015 X 45° (rule 16), not the title block's break: its least
-# leg (.010) clears every point of the MHA-PD-16 pilot's R.005 MAX floor
-# corner (a 45° chamfer of leg c clears a root fillet of radius r once
-# c >= r; pd_transgear_knob_cup_spec asserts it), so the rear face, not its
-# edge, bears on the web.  The chamfer stays inside the tap mouth's first
-# pitch and break that the screw's engagement already discounts, so the tap's
-# wall over its full thread is the full journal's.
+# Explicit .015 X 45° chamfer (rule 16): its .010 min leg clears the MHA-PD-16
+# pilot's R.005 MAX floor corner (c >= r for 45°, asserted in
+# pd_transgear_knob_cup_spec), seating the rear face flat on the web. Stays
+# within the tap mouth's discounted first pitch and break so full-thread wall
+# is preserved.
 REAR_CHAMFER = 0.381  # .015
 REAR_CHAMFER_PLACES = 3
 REAR_CHAMFER_MIN = REAR_CHAMFER - printed_band_mm(REAR_CHAMFER_PLACES, unit=UNIT)
@@ -706,7 +665,7 @@ if JOURNAL_CUTTER_AIR_MIN <= JOURNAL_CUTTER_AIR_FLOOR:
         f"{JOURNAL_CUTTER_AIR_MIN:.4f} over the journal, under the "
         f"{JOURNAL_CUTTER_AIR_FLOOR:.3f} floor"
     )
-# Actual tooling fixture envelope, not a claimed purchased arbor SKU.
+# Tooling fixture envelope (unreferenced to any specific arbor SKU).
 CUTTER_MOUNT_OD_MAX = 31.75
 CUTTER_MOUNT_AIR_MIN = (
     CUTTER_DIA / 2.0 + ROOT_DEPTH_X_MIN - CUTTER_MOUNT_OD_MAX / 2.0
@@ -715,11 +674,10 @@ CUTTER_MOUNT_AIR_MIN = (
 if CUTTER_MOUNT_AIR_MIN <= 0.0:
     raise AssertionError("the actual arbor mounting envelope reaches shaft stock")
 
-# The real tool master extends to its finite tip. Close the native tool only
-# beyond the accepted blank; do not extend the working flank to fake support.
-# The disc's convention: the finite translated tip VECTOR at the lowest
-# accepted setting, less its numerical error, caps the blank (the master's
-# reference tooth count is not this gear's, so its own tip radius is no bound).
+# Close the native tool only beyond the accepted blank without extending the
+# working flank. Following the disc convention, the translated tip vector at
+# the lowest setting minus numerical error caps the blank (the master's
+# reference tooth count differs from TEETH, so its tip radius is no bound).
 _MIN_SETTING_SUPPORT = StockFormProfile(
     TEETH, CUTTER_TEMPLATE, PITCH_DIA / 2.0, RADIAL_SETTING_LIMITS[0]
 )
@@ -730,15 +688,10 @@ CUTTER_SUPPORT_MARGIN_MIN = (
 )
 if CUTTER_SUPPORT_MARGIN_MIN <= 0.0:
     raise AssertionError("the accepted blank leaves the finite ground cutter support")
-# OUTSIDE_DIA is the disc's floor rule (pd_rack_pinion_spec.OUTSIDE_DIA):
-# the support diameter at the lowest accepted setting, less the numerical
-# error and the + tip band, floored to the printed .0001 in. Its margin is
-# that floor's remainder by construction; the gate claims containment, not
-# clearance. The model support is the
-# reference count's own tip circle, which the stock master must form to cut
-# that standard gear, so the real ground form reaches at least this far.
-# Inlined: the span limits that fix the lowest setting are built from
-# OUTSIDE_DIA, so deriving it upstream would be circular.
+# OUTSIDE_DIA follows pd_rack_pinion_spec.OUTSIDE_DIA: support diameter at
+# lowest setting minus numerical error and upper tip band, floored to .0001 in
+# (this gate verifies containment, leaving only the floor remainder). Inlined
+# to avoid circularity with the span limits derived from OUTSIDE_DIA.
 _FLOOR_RULE_OUTSIDE_DIA = inch_floor_mm(
     2.0 * _MIN_SETTING_SUPPORT.support_radius_max_mm
     - 2.0 * _MIN_SETTING_SUPPORT.geometry_error_bound_mm
@@ -755,10 +708,10 @@ if not math.isclose(OUTSIDE_DIA, _FLOOR_RULE_OUTSIDE_DIA, abs_tol=1e-9):
 def gear_bearing_area_lower(profile: StockFormProfile, inner_radius: float) -> float:
     """Phase-independent tooth-end area outside an enclosing removed disk.
 
-    The caller MUST include its edge break, relative-axis error and transverse
-    fit float in ``inner_radius``. Every gap runs straight at full depth
-    through the face, so the bound holds at the rear tooth ends as at F.
-    Area evaluation error is charged in the refusing direction twice.
+    Caller must include edge break, relative-axis error, and transverse fit
+    float in ``inner_radius``. Every gap runs straight at full depth through
+    the face, so this holds at both rear tooth ends and F. Area evaluation
+    error is charged conservatively twice.
     """
     if not math.isfinite(inner_radius) or inner_radius < 0.0:
         raise ValueError("bearing inner radius must be finite and nonnegative")
@@ -814,16 +767,15 @@ if REAR_BEARING_AREA_MIN <= 0.0:
 
 
 def expected_volume_bounds_mm3() -> tuple[float, float]:
-    """Complete NOMINAL shaft: true D, two neck fillets, straight full-face gaps.
+    """Complete nominal shaft: true D, two neck fillets, straight full-face gaps.
 
-    Thread uses the existing cosmetic-thread turned-blank convention; the
-    rear Hole Wizard tap cuts its #50 drill (cylinder and 118 deg point).
-    Nominal round fillets lie wholly inside the D-flat plane; the flat tool
-    ends in neck air.  Every gap runs straight through FACE_WIDTH and its
-    cutter run-out removes no neck, core or journal (FRONT_NECK_AIR_MIN,
-    FRONT_CORE_AIR_MIN, JOURNAL_CUTTER_AIR_MIN), so the exact 2D gap area
-    times the face width is the whole removal.  Unsupported geometry refuses
-    rather than fake volume.
+    Thread uses the cosmetic-thread turned-blank convention; the rear Hole
+    Wizard tap cuts its #50 drill (cylinder + 118 deg point). Nominal fillets
+    sit inside the D-flat plane and the flat tool ends in neck air. Gaps run
+    straight through FACE_WIDTH without touching neck, core, or journal
+    (FRONT_NECK_AIR_MIN, FRONT_CORE_AIR_MIN, JOURNAL_CUTTER_AIR_MIN), so exact
+    2D gap area times face width gives total removal. Raises on out-of-domain
+    geometry.
     """
     r_core = CORE_DIA / 2.0
     flat = CORE_FLAT_FROM_AXIS
@@ -891,17 +843,16 @@ if TIP_CHAMFER_MAX > THREAD_PITCH + 1e-9:
 DRIVE_COLLAR_NUMBER = _config.parts("pd-transgear-drive-collar")["number"]
 
 
-# One running surface: the journal in the MHA-PD-28 bush's bore.  The D-core is a
-# sliding seat for the collar, not a running surface (rule 6), and the rest
-# is the title block's process.
+# One running surface: the journal in the MHA-PD-28 bush bore. The D-core is a
+# static sliding seat (rule 6); all other surfaces use the title block.
 SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = (
     SurfaceFinishControl(
         "journal", MACHINED_UM, CylinderFace(JOURNAL_DIA), display_unit=UNIT
     ),
 )
 
-# Standard full-length turned-core runout grade, not a new 5 micron grade:
-# cad/docs/tolerance-gdt-assessment.md §5.2, total runout <=0.05 mm TIR (.002).
+# Standard full-length turned-core runout grade (cad/docs/tolerance-gdt-assessment.md
+# §5.2: total runout <= 0.05 mm TIR / .002 in).
 PART_DATUMS = (
     PartDatum("A", CylinderFace(JOURNAL_DIA, contains_z_mm=CUP_FACE_Z / 2.0)),
 )

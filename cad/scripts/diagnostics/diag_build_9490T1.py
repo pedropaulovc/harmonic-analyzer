@@ -1,81 +1,60 @@
-r"""McMaster 9490T1 -- #10-24 routing eyebolt (counter-spring lower anchor).
-Native rebuild: no imported body, no dump replay.
+r"""McMaster 9490T1: #10-24 routing eyebolt (counter-spring lower anchor).
 
-Vendor tree (harvest ``cad/out/reports/mcmaster-9490T1-dump.json``)::
+Native rebuild from ``cad/out/reports/mcmaster-9490T1-dump.json`` without
+importing vendor CAD.
+
+Vendor feature tree::
 
     Sketch1         master layout (Wire OD / Thread OD 4.826, Eye Dia
                     7.9375, Thread Lg. 58.7375, bend 4.7625)
-    Sketch2 ->      shank OD 4.826 over the threaded length
+    Sketch2 ->      shank OD 4.826 over threaded length
     Boss-Extrude1   (-67.53225 .. -8.79475)
     Sketch3 ->      pitch 1.0583333, 56.5 revs, start 90 deg, height
     Helix/Spiral1   "Pitch + Thread Lg." = 59.795833
-    Sketch4         UN cutter: 60 deg V, P/8 root flat, 15P/16 cap, centred
-                    7P/16 below the end face
-    Cut-Sweep1      the thread groove
-    Sketch5 ->      45 deg deburr off the shank's free end: circle
-    Cut-Extrude1    r 1.611024, draft 45 deg, through all, side flipped
-    Sketch6         wire profile: circle OD 4.826 at the shank top
-    Sketch7         wire centreline: bend arc R2.869189 -> eye arc R6.38175
-    Sweep1          the wire, as a SECOND body
+    Sketch4         UN cutter: 60 deg V, P/8 root flat, 15P/16 cap, centered
+                    7P/16 below end face
+    Cut-Sweep1      thread groove
+    Sketch5 ->      45 deg deburr off shank free end: circle r 1.611024,
+    Cut-Extrude1    draft 45 deg, through all, side flipped
+    Sketch6         wire profile: circle OD 4.826 at shank top
+    Sketch7         wire centerline: bend arc R2.869189 -> eye arc R6.38175
+    Sweep1          wire as second body
     Combine1        add (2 bodies -> 1)
     Dome1           wire tip, height "Thread OD / 2" = 2.413
-    SketchX         cosmetic thread callout -- no solid geometry
+    SketchX         cosmetic thread callout (no solid geometry)
 
-Every dimension comes from :mod:`stock_anchor_geom` (vendor equations and
-read-backs, no COM).  Both sketched profiles land on the vendor's own
-coordinates: the cutter chain reproduces Sketch4's four corners
-(2.470284, -67.499177) (1.725592, -67.929125) (1.725592, -68.061417)
-(2.470284, -68.491365) exactly, and the wire path reproduces Sketch7's two
-arcs, endpoints and centres included.
+Dimensions come from :mod:`stock_anchor_geom`, reproducing Sketch4's four
+corners ((2.470284, -67.499177), (1.725592, -67.929125),
+(1.725592, -68.061417), (2.470284, -68.491365)) and Sketch7's two arcs.
+Authored in the vendor frame (``_mcm_com_map = None``): eye centered on the
+origin in model XY (Front plane), shank along -Y, wire tip at +X.
 
-Frame: the vendor's own, kept as-is (``_mcm_com_map = None``) -- eye centred
-on the origin in the model XY plane (the Front plane, where Sketch7's
-coordinates ARE model x/y), shank down the -Y axis, wire tip at +X.
+Three feature-order deviations from the vendor tree (identical final solid):
 
-Three deliberate deviations from the vendor's feature tree, all of which leave
-the same solid:
+1. Deburr via a Chamfer feature before the thread groove instead of after, so
+   the shank end edge is one full circle rather than three arcs. Overlap is
+   2.601966 mm^3 (:func:`stock_anchor_geom.end_chamfer_groove_overlap_mm3`).
+2. Sweep1 uses ``CircularProfile = True`` and ``Merge = True`` instead of
+   Sketch6 + separate body + Combine1.
+3. Boss-Extrude1 uses ``swStartOffset`` + blind depth between the two vendor
+   stations instead of a layout-driven end condition.
 
-1. The deburr is a Chamfer feature, and it is cut BEFORE the groove instead
-   of after.  Both removals are pure subtractions of the same two solids from
-   the same cylinder, so the order cannot change the result -- but it does
-   change what there is to select: before the groove the shank's end edge is
-   one full circle, after it three arcs.  The rails allow for it: the two
-   removals overlap by 2.601966 mm^3, which
-   :func:`stock_anchor_geom.end_chamfer_groove_overlap_mm3` gives in closed
-   form.
-2. Sweep1 is authored with a circular profile and ``Merge = True`` rather
-   than the vendor's sketched circle (Sketch6) + separate body + Combine1
-   "add".  A circular profile IS the vendor's Sketch6 -- same diameter, same
-   plane normal to the path -- and merging two touching bodies at creation is
-   Combine1's own result, so Combine1 has nothing left to do.
-3. Boss-Extrude1 is authored between the vendor's own two stations
-   (``swStartOffset`` + blind depth) instead of their layout-driven end
-   condition.
+Analytic volume cross-check: shank 1074.4346 - end chamfer 4.3355 - groove
+(273.3831 - 2.6020 overlap) + wire tube 586.1823 (Weyl, path 32.045586) + dome
+29.4260 (r 2.413 hemisphere) = 1414.9262 vs vendor 1414.8951 mm^3 (+0.0022 %).
+The ten dump faces sum to 1871.2849 mm^2, matching vendor surface area.
 
-Analytic closure of the recipe (pure geometry, no COM): shank 1074.4346 - end
-chamfer 4.3355 - groove (273.3831 - 2.6020 the chamfer already took) + wire
-tube 586.1823 (Weyl, path 32.045586) + dome 29.4260 (hemisphere, r 2.413) =
-1414.9262 mm^3 against the vendor's 1414.8951, i.e. +0.0022 %.  The area
-closes the same way: the dump's ten faces sum to 1871.2849, which is the
-vendor's own surface area.
-
-The production shank is shortened AFTER the complete stock anchor is built.
-An axial trim and a revolved 45-degree deburr reproduce the physical operation
-without changing the factory thread phase. A shortened sweep is not equivalent:
-its end treatment and phase require independent verification. The per-length
-thread-volume estimate is not used as a truth value for the trimmed solid.
-Both trim sketches require ``no_sketch_inference`` (SketchManager.AddToDB):
-inference can snap the deburr profile to nearby thread edges and change the
-solid even when the requested coordinates are correct.
-
-``truth`` is accepted for :func:`diag_mcmaster_lib.run_replica` (which gates
-the finished part) and is deliberately not read while building.
+Production shortening runs after the full stock solid is built: an axial trim
+and revolved 45-deg deburr preserve the factory thread phase (both trim
+sketches run under ``no_sketch_inference`` so they cannot snap to nearby
+thread edges). ``truth`` is accepted for :func:`diag_mcmaster_lib.run_replica`
+and unused during building.
 
 Run standalone (SolidWorks open)::
 
     uv run python cad/scripts/diagnostics/diag_build_9490T1.py
 
-Part of the McMaster replica fleet -- see ``diag_build_mcmaster.py``.
+Part of the McMaster replica fleet (see ``diag_build_mcmaster.py``).
 """
 
 from __future__ import annotations
@@ -125,27 +104,21 @@ SW_FM_SWEEP = 17  # swFeatureNameID_e.swFmSweep
 SW_FM_SWEEP_CUT = 18  # swFeatureNameID_e.swFmSweepCut
 SW_TWIST_FOLLOW_PATH = 0  # swTwistControlType_e.swTwistControlFollowPath
 SW_TANGENCY_NONE = 0  # swTangencyType_e.swTangencyNone
-SW_PATH_ALIGN_NONE = 0  # 9490T1's OWN PathAlignmentType read-back (not 10)
+SW_PATH_ALIGN_NONE = 0  # 9490T1 PathAlignmentType read-back (not 10)
 
 PART_FACES = 10  # thread land, root, 2 flanks, chamfer cone, end disc,
-# shank-top seam (the groove's bite at y=-8.79475), eye torus, bend torus,
-# and the wire's tip cap -- which the dome replaces in kind, so the count is
-# the same before and after Dome1 and matches the vendor's own ten faces.
+# shank-top seam (groove bite at y=-8.79475), eye torus, bend torus, and wire
+# tip cap (replaced 1-for-1 by Dome1).
 
 
 # --------------------------------------------------------------------------
-# COM helpers -- this part's own read-back option sets
+# COM helpers (part-specific read-back option sets)
 # --------------------------------------------------------------------------
 def _sweep_wire(adapter, path: str, feature_name: str) -> None:
-    """Vendor Sweep1 + Combine1: circular profile of the wire along ``path``.
+    """Vendor Sweep1 + Combine1: circular wire sweep along ``path``.
 
-    Read-back set of THIS part's Sweep1: AlignWithEndFaces False,
-    TwistControlType 0, PathAlignmentType 0, Direction -1, MergeSmoothFaces
-    True, MaintainTangency False, AdvancedSmoothing False, Start/EndTangency
-    0/0, FeatureScope True, AutoSelect False, CircularProfile False.  Two
-    values are authored differently on purpose (see the module docstring):
-    ``CircularProfile`` stands in for the vendor's Sketch6, and ``Merge`` is
-    True, which is Combine1's "add" done at creation.
+    Matches 9490T1 Sweep1 read-back options, using ``CircularProfile=True``
+    (replaces Sketch6) and ``Merge=True`` (replaces Combine1).
     """
     from solidworks_mcp.adapters.solidworks.features import _select_named_feature
 
@@ -180,16 +153,12 @@ def _sweep_wire(adapter, path: str, feature_name: str) -> None:
 
 
 def _thread_sweep_cut(adapter, profile: str, path: str, feature_name: str) -> None:
-    """Vendor Cut-Sweep1, with 9490T1's read-back option values.
+    """Vendor Cut-Sweep1 with 9490T1 options (PathAlignmentType 0, tangency 0/0).
 
-    ``diag_mcmaster_lib.thread_sweep_cut_modern`` is the same authoring route
-    but hardcodes 94025A150's set (PathAlignmentType 10, tangency 1/1); this
-    part stores PathAlignmentType 0 and tangency 0/0, so its own values are
-    written here.  The obsolete ``InsertCutSwept5`` path is not used: it
-    under-removes ~0.4 % of the groove (measured on 91829A560 and 94025A150),
-    which this part's 0.02 % volume gate would not survive.  The vendor scoped
-    theirs to their only body; this adapter's cut is ``AutoSelect`` over the
-    same single body.
+    Uses ``CreateDefinition(swFmSweepCut)`` instead of ``InsertCutSwept5``
+    (which under-removes ~0.4% groove volume, failing the 0.02% gate) and
+    cannot reuse ``thread_sweep_cut_modern`` (which hardcodes 94025A150's
+    PathAlignmentType 10 / tangency 1/1).
     """
     from solidworks_mcp.adapters.solidworks.features import _select_named_feature
 
@@ -235,15 +204,10 @@ def _sketch_manager(adapter):
 
 
 def _select_face_mark1(adapter, point_mm: list[float], tol_mm: float = 0.05) -> None:
-    """Select the one face carrying ``point_mm``, with selection mark 1.
+    """Select the face closest to ``point_mm`` with selection mark 1 (for ``InsertDome``).
 
-    ``InsertDome`` documents mark 1 as a precondition, and the shared
-    ``_select_faces_geometric`` selects with mark 0, so the geometric walk is
-    repeated here with the mark the dome needs.  Resolution is by
-    ``IFace2.GetClosestPointOn``, exactly as the shared helper does it: the
-    wire's tip cap contains its own centre, so its distance is 0, while the
-    nearest rival (the eye torus the cap is cut from) is a full wire radius
-    away -- a 0.05 mm window cannot pick the wrong one.
+    Matches ``_select_faces_geometric`` using ``IFace2.GetClosestPointOn``,
+    except selecting with mark 1 instead of mark 0.
     """
     import _com
     from solidworks_mcp.adapters.solidworks.features import _all_body_faces
@@ -277,16 +241,11 @@ def _select_face_mark1(adapter, point_mm: list[float], tol_mm: float = 0.05) -> 
 # features
 # --------------------------------------------------------------------------
 def _wire_path(adapter, feature_name: str) -> None:
-    """Vendor Sketch7: eye arc R6.38175 -> bend arc R2.869189, on Front.
+    """Vendor Sketch7: eye arc R6.38175 and bend arc R2.869189 on Front.
 
-    Front-plane sketch coordinates ARE model (x, y) here (Sketch7 harvests
-    with an identity transform), so the vendor's published endpoints and
-    centres go in unchanged.  The vendor drew the pair shank-end first; a
-    circular profile sweeps the same tube either way round, and tip-first is
-    the order :func:`stock_anchor_geom.eye_path_mm` publishes for both
-    anchors.  ``CreateArc`` takes TEN arguments -- centre, start and end
-    points in metres, each with its own z, then the direction flag (+1 CCW,
-    -1 CW) -- and needs ``AddToDB`` while the arcs are drawn.
+    Front-plane sketch coordinates match model (x, y). Drawn tip-first per
+    :func:`stock_anchor_geom.eye_path_mm` using 10-arg ``CreateArc`` under
+    ``AddToDB = True``.
     """
     check("create_sketch wire path", adapter.create_sketch("Front"))
     sk = _sketch_manager(adapter)
@@ -333,10 +292,9 @@ def _thread(adapter) -> None:
         )
         if seed is None:
             raise RuntimeError("helix seed circle failed")
-    # InsertHelix consumes the ACTIVE sketch.  In this Top-offset frame,
-    # clockwise=False and reversed_dir=False match the supplier's helix in
-    # model space; pi/2 starts on +X, the cutter's meridian.  Native helix
-    # samples and cutter corners agree with 9490T1's supplier within 1e-12 mm.
+    # InsertHelix consumes the active sketch. In this Top-offset frame,
+    # clockwise=False and reversed_dir=False match the supplier helix (pi/2
+    # starts on +X; helix samples and cutter corners match within 1e-12 mm).
     insert_helix(
         adapter,
         A.thread_pitch_mm,
@@ -433,12 +391,9 @@ def build_9490T1(adapter, truth=None, *, shank_length_mm: float | None = None):
             f"wire sweep left {len(bodies(adapter))} bodies, expected 1 merged "
             "eyebolt (Merge=True stands in for the vendor's Combine1)"
         )
-    # Weyl: a tube of radius r about an embedded curve is exactly pi r^2 L.
-    # Both arcs curve well inside the tube's own radius (1/R = 0.157 and 0.348
-    # against 1/r = 0.414), so nothing folds over itself, and the tube meets
-    # the shank on a flat cap at y=-8.79475 -- the wire ADDS its whole volume,
-    # the shank's top face surviving only as the groove's bite (4.6559 mm^2 of
-    # the dump's ten faces).
+    # Weyl: tube volume = pi*r^2*L (both arcs have curvature 1/R = 0.157, 0.348
+    # < 1/r = 0.414, so no self-overlap). The tube abuts the shank top at
+    # y=-8.79475, leaving only the 4.6559 mm^2 groove bite.
     path_len = sum(
         segment.radius_mm * math.radians(segment.sweep_deg)
         for segment in eye_path_mm(A)
@@ -460,8 +415,8 @@ def build_9490T1(adapter, truth=None, *, shank_length_mm: float | None = None):
     with _telemetry.span("feature.dome", label="Dome1"):
         adapter.currentModel.InsertDome(
             A.dome_height_mm / 1000.0,  # metres
-            False,  # ReverseDir -- the cap's normal already points off the wire
-            False,  # DoEllipticSurface -- vendor read-back
+            False,  # ReverseDir (cap normal already points outward)
+            False,  # DoEllipticSurface (vendor read-back)
         )
     adapter.currentModel.ClearSelection2(True)
     name_last_feature(adapter, "Dome1")

@@ -1,29 +1,24 @@
-r"""McMaster-Carr 9489T111 / 9490T1 -- stock routing eyebolts, pure geometry.
+r"""McMaster-Carr 9489T111 and 9490T1 stock routing eyebolts (pure geometry).
 
-The two lower spring anchors: 9489T111 (#6-32, eye + hex nut, channel-spring
-end) and 9490T1 (#10-24, open-eye, counter-spring end).  Both thread directly
-into the summing lever, so both are production-trimmed to the seat they
-engage -- see :func:`trim` -- and the first also drops its supplied nut.
+Lower spring anchors: 9489T111 (#6-32, eye + hex nut, channel-spring end) and
+9490T1 (#10-24, open-eye, counter-spring end). Both thread into the summing
+lever and are trimmed to their engaged seat (see :func:`trim`); 9489T111 also
+drops its supplied nut.
 
-Every number below is either a dimension the vendor's own SolidWorks tree
-carries (harvest ``cad/out/reports/mcmaster-<sku>-dump.json``, written by
-``diag_dump_part.py``), a vendor *equation* transcribed verbatim, or an exact
-consequence of those.  Nothing is fitted, nothing is measured off a mesh and
-nothing here touches COM: import it from a builder, a spec, an assembly
-placement or a test with no SolidWorks session.
+All numbers come from the vendor SolidWorks trees
+(``cad/out/reports/mcmaster-<sku>-dump.json`` via ``diag_dump_part.py``),
+transcribed vendor equations, or closed-form consequences. No COM imports, so
+builders, specs, assemblies, and tests can import this module offline.
 
-Vendor frame (kept verbatim by ``diag_build_9489T111.py`` /
-``diag_build_9490T1.py`` -- the replicas need no COM remap; whoever places the
-anchor applies the installation transform):
+Vendor frame (kept verbatim by ``diag_build_9489T111.py`` and
+``diag_build_9490T1.py``; callers apply the installation transform):
 
-* eye centre at the ORIGIN, eye plane = model XY (the ``Front`` plane), eye
-  axis = +Z;
-* shank axis = the model -Y axis EXACTLY (no radial offset: the wire bends
-  back onto the eye's own axis line), threaded end at the most negative Y;
-* the eye's open end (9490T1) / wire tip (9489T111) sits at +X, so the eye
-  opening faces away from the shank.
+* eye centre at the origin, eye plane = model XY (``Front`` plane), eye axis = +Z;
+* shank axis = model -Y with zero radial offset (wire bends back onto the eye
+  axis), threaded end at most negative Y;
+* open end (9490T1) / wire tip (9489T111) sits at +X, facing away from the shank.
 
-Vendor equations, transcribed (``Sketch1`` is each part's master layout):
+Vendor equations (``Sketch1`` is each part's master layout):
 
 =========================  =============================================
 9489T111                   law
@@ -43,70 +38,59 @@ Vendor equations, transcribed (``Sketch1`` is each part's master layout):
 ``D1@Dome1``               ``Thread OD / 2``        -> hemispherical tip
 =========================  =============================================
 
-Shared by both (the repo's McMaster thread family):
+Shared thread family:
 
-* ``D3@Helix/Spiral1 = Pitch + Thread Lg.`` -- the helix is seeded on the
-  thread datum (the shank's free end) and runs ONE PITCH past the advertised
-  thread length, i.e. :data:`HELIX_REVOLUTION_LAW`;
-* ``D1@Sketch4 = Pitch`` and ``D2@Sketch4 = Pitch / 8`` -- the UN cutter's
-  sharp-V height and its root flat.  The cutter is capped at ``15P/16`` and
-  parked ``7P/16`` past the datum in air (:func:`thread_cutter_profile_mm`).
-  That park is not a fudge: the cutter's axial half width at the thread major
-  radius is ``P/16 + (3 sqrt3 P / 8) tan30 = 7P/16`` exactly, so the first
-  turn is fully formed in the end face and none of it is left uncut.
+* ``D3@Helix/Spiral1 = Pitch + Thread Lg.``: helix seeded on the shank free end
+  and running one pitch past the advertised thread length
+  (:data:`HELIX_REVOLUTION_LAW`).
+* ``D1@Sketch4 = Pitch`` and ``D2@Sketch4 = Pitch / 8``: UN cutter sharp-V
+  height and root flat. Capped at ``15P/16`` and parked ``7P/16`` past the
+  datum in air (:func:`thread_cutter_profile_mm`), matching the cutter's axial
+  half-width at the major radius ``P/16 + (3 sqrt3 P / 8) tan30 = 7P/16`` so
+  the first turn forms cleanly at the end face.
 
 Length parameters
 -----------------
-``shank_length_mm`` is the FINISHED shank length measured from
-:attr:`StockAnchor.advertised_shank_start_y_mm` -- the plane where the bend
-becomes straight (on 9490T1 the thread starts there too; on 9489T111 a
-3.175 mm neck follows) -- to the cut end:
+``shank_length_mm`` is the finished shank length from
+:attr:`StockAnchor.advertised_shank_start_y_mm` (where the bend becomes
+straight; thread starts there on 9490T1, after a 3.175 mm neck on 9489T111) to
+the cut end:
 
     ``shank_end_y = advertised_shank_start_y - shank_length``   (:data:`SHANK_LENGTH_LAW`)
 
-Trimming physically cuts the complete factory solid at the requested end
-plane, then restores its 45-degree deburr.  The original helix, cutter and
-surviving thread surfaces do not move.  :func:`trim` describes only that
-physical removal; finished mass properties come from the resulting native
-solid, not a re-seeded thread or an exact per-length mass claim.
+Trimming cuts the complete factory solid at the requested end plane and
+restores the 45-degree deburr without moving the helix, cutter, or surviving
+thread surfaces. :func:`trim` computes that cut plane; finished mass properties
+come from the native solid.
 
-Both anchors are trimmed in production, each to the seat it threads into
-(9490T1 to the summation-anchor boss height, 9489T111 to its neck plus the
-engaged depth of the coefficient plate), so neither protrudes past the summing
-lever.
-The cut is POST-PURCHASE: the vendor's ``Shank Lg.`` -- which on 9489T111
-also drives the bend radius through ``D1@Sketch8`` -- keeps its stock value,
-the stock solid is built from it, and only the free end is removed.  ORDERING
-a shorter 9489T111 would be a different part (its bend would change);
-CUTTING one is not.  :attr:`StockAnchor.min_shank_length_mm` keeps the cut
-end in threaded metal, clear of that neck.  9489T111's other production
-variation is the nut (built or not), and a trim requires it omitted: the
-captive nut seats past any cut this project makes.
+Both anchors are trimmed after purchase to their summing-lever seats (9490T1 to
+the summation-anchor boss height, 9489T111 to its neck plus coefficient-plate
+engagement) so neither protrudes. Because ``Shank Lg.`` on 9489T111 also drives
+the bend radius (``D1@Sketch8``), the stock solid is built at full stock length
+before trimming the free end (ordering a shorter SKU would change the bend).
+:attr:`StockAnchor.min_shank_length_mm` keeps the cut end in threaded metal,
+clear of the neck. Trimming 9489T111 also requires omitting the captive nut,
+which seats past any project cut.
 
-Cross-checks (analytic, no COM)
--------------------------------
-Closing the geometry back onto the vendor's mass properties, using only the
-values in this module:
+Analytic cross-checks (no COM)
+------------------------------
+Closing against vendor mass properties:
 
 * 9489T111 nut: hex ring 43.83141 - corner cones 0.315560 - bore chamfers
-  0.110450 = 43.405397 mm^3 against the vendor's 43.405400 (5e-8 relative);
+  0.110450 = 43.405397 mm^3 vs vendor 43.405400 (5e-8 relative).
 * 9489T111 bolt: shank 153.1896 + wire 255.0248 - tip fillet 1.4411 - end
-  chamfer 1.0442 - groove 40.3922 = 365.3369 against 365.7780 (-0.12 %).  The
-  residue is the groove's runout into the neck, where the cutter climbs out
-  of the Dia 3.175 wire gradually and the per-mm law over-removes, plus
-  ~0.12 mm^3 where the tube around the wire tip overlaps the tube around the
-  bend (Weyl counts it twice; a 24M-sample Monte-Carlo union reads 254.90
-  against 255.02);
+  chamfer 1.0442 - groove 40.3922 = 365.3369 vs 365.7780 (-0.12 %). The
+  residual comes from groove runout into the Dia 3.175 neck (where the per-mm
+  law over-removes) plus ~0.12 mm^3 overlap between wire-tip and bend tubes
+  (counted twice by Weyl; 24M-sample Monte-Carlo union reads 254.90 vs 255.02).
 * 9490T1: shank 1074.4346 - end chamfer 4.3355 - groove 270.7812 + wire
-  586.1823 + dome 29.4260 = 1414.9262 against 1414.8951 (+0.0022 %).
+  586.1823 + dome 29.4260 = 1414.9262 vs 1414.8951 (+0.0022 %).
 
-Both groove figures net off :func:`end_chamfer_groove_overlap_mm3`, without
-which they double-count the 45 deg deburr.  One more identity worth keeping:
-because a helical groove at height y is the groove at y + dy turned by
-2 pi dy / pitch, its cross-section does not vary along the shank, so
-:func:`thread_groove_volume_per_mm_mm3` IS that cross-sectional area --
-4.65432, against the 4.6559 mm^2 seam face the vendor's 9490T1 ships where
-the groove meets the eye sweep (0.03 %, SolidWorks' own area tolerance).
+Both groove figures subtract :func:`end_chamfer_groove_overlap_mm3` to avoid
+double-counting the 45 deg deburr. Because a helical groove's cross-section is
+invariant along y, :func:`thread_groove_volume_per_mm_mm3` equals that
+cross-sectional area: 4.65432 vs the 4.6559 mm^2 seam face on vendor 9490T1
+(0.03 %, SolidWorks area tolerance).
 """
 
 from __future__ import annotations
@@ -499,11 +483,11 @@ ANCHOR_9490T1 = StockAnchor(
     eye_open_tip_mm=(6.370279, -0.382459, 0.0),
     eye_open_tip_normal=(-0.059930187, -0.998202571, 0.0),
     eye_bend_tangency_mm=(-1.979307, -6.067048),
-    wire_dia_mm=4.826,  # "A@Sketch1" = Thread OD: wire IS the shank stock
-    # Solved, not read: the bend is tangent to the eye circle AND to the shank
-    # axis, with its centre one (mean radius + wire radius) below the origin,
-    # so r = wire_r + wire_r^2 / (2 * mean radius) -- 2.8691890547, which is
-    # the vendor's sketch radius (2.869189) to 5e-8.
+    wire_dia_mm=4.826,  # "A@Sketch1" = Thread OD (wire is the shank stock)
+    # Closed-form bend radius tangent to the eye circle and shank axis with
+    # centre (mean radius + wire radius) below origin:
+    # r = wire_r + wire_r^2 / (2 * mean radius) = 2.8691890547 (matches vendor
+    # sketch 2.869189 to 5e-8).
     bend_radius_mm=2.8691890547263683,
     bend_centre_mm=(-2.8691890547263683, -8.79475),
     advertised_shank_start_y_mm=-8.79475,  # = -(mean radius + wire radius)
@@ -572,13 +556,12 @@ def thread_cutter_profile_mm(
     """The vendor's UN cutter as ``(radius, y)`` corners, sweep-ready.
 
     A 60 deg V truncated to a ``P/8`` root flat at the root radius and capped
-    at ``15P/16`` in air, centred ``7P/16`` past the thread datum.  That park
-    is exact rather than chosen: the profile's axial half width at the thread
-    major radius is ``P/16 + (3 sqrt3 P / 8) tan30 = 7P/16``, so the cutter's
-    leading edge meets the major radius exactly in the datum plane and the
-    first turn is fully formed in the end face.  Read back verbatim off
-    9489T111's Sketch4: (1.795563, -25.375195) (1.237044, -25.697656)
-    (1.237044, -25.796875) (1.795563, -26.119336).
+    at ``15P/16`` in air, centred ``7P/16`` past the thread datum. Because the
+    profile's axial half-width at the major radius is
+    ``P/16 + (3 sqrt3 P / 8) tan30 = 7P/16``, the leading edge meets the major
+    radius in the datum plane so the first turn forms cleanly at the end face.
+    Matches 9489T111 Sketch4: (1.795563, -25.375195), (1.237044, -25.697656),
+    (1.237044, -25.796875), (1.795563, -26.119336).
     """
     cy = a.thread_cutter_centre_y_mm
     top_r = a.thread_cutter_top_radius_mm
@@ -596,7 +579,7 @@ def thread_cutter_profile_mm(
 def thread_groove_volume_per_mm_mm3(
     a: StockAnchor, clip_radius_mm: float | None = None
 ) -> float:
-    """Metal the groove removes per mm of threaded length -- EXACT.
+    """Exact metal volume removed by the thread groove per mm of threaded length.
 
     A screw motion is volume preserving and, at any fixed height and radius,
     the groove occupies a ``2 * w(r) / pitch`` fraction of the circumference
@@ -643,7 +626,7 @@ def validate_shank_length_mm(a: StockAnchor, shank_length_mm: float | None) -> f
 
 
 def end_chamfer_groove_overlap_mm3(a: StockAnchor) -> float:
-    """Metal the 45 deg end chamfer and the thread groove BOTH claim -- exact.
+    """Exact metal volume shared by the 45 deg end chamfer and the thread groove.
 
     Whichever is cut first, the finished solid is the same, but the two
     removals are not additive: at height ``t`` above the end face the chamfer
@@ -748,9 +731,9 @@ def nut_hex_profile_mm(nut: HexNut) -> tuple[tuple[float, float], ...]:
 def nut_corner_chamfer_contour_mm(nut: HexNut) -> tuple[tuple[float, float], ...]:
     """Vendor Sketch10's outer revolve-cut contour, as ``(radius, y)``.
 
-    One closed loop that carries BOTH end chamfers: a band from the
-    across-flats radius out to the profile's air boundary, notched by the two
-    60 deg cones that break the hex corners.
+    One closed loop carrying both end chamfers: a band from the across-flats
+    radius out to the profile's air boundary, notched by the two 60 deg cones
+    that break the hex corners.
     """
     a_f = nut.flat_radius_mm
     corner = nut.corner_radius_mm
@@ -771,11 +754,9 @@ def nut_bore_chamfer_contours_mm(
 ) -> tuple[tuple[tuple[float, float], ...], ...]:
     """The two 45 deg bore chamfers as ``(radius, y)`` triangles.
 
-    The vendor cuts these with the same revolve as the corner chamfers, from
-    a contour whose inner edge runs one chamfer INSIDE the bore (air, for
-    them, because their cut is scoped to the nut body).  Here the inner edge
-    sits exactly on the bore, which removes the same metal without reaching
-    the shank that shares that cylinder.
+    The vendor cuts these in the same revolve as the corner chamfers using a
+    contour one chamfer inside the bore (scoped to the nut body). Keeping the
+    inner edge on the bore removes the same metal without touching the shank.
     """
     r = nut.bore_radius_mm
     c = nut.bore_chamfer_mm

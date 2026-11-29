@@ -1,17 +1,13 @@
-r"""Magnifying-wheel dimensional contract -- the single source of truth shared by
-the part build (``build_mg_magnifying_wheel.py``) and its manufacturing drawing
-(``draw_mg_magnifying_wheel.py``).
+r"""Dimensional contract shared by ``build_mg_magnifying_wheel.py`` and
+``draw_mg_magnifying_wheel.py``.
 
-PURE DATA, no SolidWorks/COM imports.  The wheel nominals live in the drawing-
-FREE ``mg_magnifying_wheel_geom`` module (the assembly imports the hub
-stations); they are re-exported here for the drawing-side consumers and the
-offline lockstep test, which asserts the part marks and the drawing keeps
-EXACTLY ``DRAWING_DIMENSIONS``.
+Pure data with no SolidWorks/COM imports. Wheel nominals live in
+``mg_magnifying_wheel_geom`` (drawing-free so assemblies can import hub
+stations) and are re-exported here for drawing consumers and the offline test
+checking part marks and drawing keeps against ``DRAWING_DIMENSIONS``.
 
-The walls and the groove seat are proved here, not in the geom: each term
-takes the band its dimension PRINTS -- its explicit model band, or the title
-block's row for the places ``DRAWING_PRECISION`` gives it -- so the proof and
-the sheet have one source.
+Wall and groove-seat proofs live here so every check uses the printed band
+(explicit model band or title-block row for ``DRAWING_PRECISION``).
 """
 
 from __future__ import annotations
@@ -73,38 +69,23 @@ from mg_magnifying_wheel_geom import (  # noqa: F401 (re-export)
 )
 from mg_wheel_group import WHEEL_BORE_MAX
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  The face view carries the bore, spoke, fillet and tie
-# dimensions; SECTION A-A carries the hub profile, the groove, the spoke
-# thickness, the spokes' back face and the rim's two diameters
-# (DIAMETER_REFERENCE: turned sizes on the side view, drawing-guidelines.md
-# rule 11 (turned parts read like the lathe)).  The rim's axial width and
-# the rim-bore round's R are added on the sheet (A-A cannot import a fillet
-# radius whose arc is the cut). ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. Face view carries bore, spoke, fillet, and tie dims; SECTION A-A
+# carries hub profile, groove, spoke thickness, spoke back-face offset, and rim
+# diameters (DIAMETER_REFERENCE, drawing-guidelines.md rule 11). Rim axial
+# width and rim-bore round R are added on the sheet (A-A cannot import a cut
+# fillet arc).
 #
-# The rim's Ø are Front-plane circles, which no side view can import, so
-# they are restated as diametric dimensions on a hidden reference sketch in
-# A-A's cutting plane (SECTION_PLANE, coincident with the Top plane: the
-# plane through the seed spoke on +X and the 180 deg spoke, so A-A cuts both
-# spokes, drawing-guidelines.md rule 9), each driven from the same global as
-# its circle.  The hub profile and the groove are revolved from that plane
-# too, so A-A imports their sizes.  Each reference's witness is a short
-# construction line REFERENCE_WITNESS_LEN long on its surface, starting at
-# the rim's back face (the OD) or at the back rim-bore round's tangent (the
-# rim bore), so its extension lines leave the part there.
+# Rim diameters lie on Front-plane circles that side views cannot import, so
+# DIAMETER_REFERENCE restates them in A-A's cutting plane (SECTION_PLANE = Top
+# plane through 0 deg and 180 deg spokes, rule 9) driven from the same globals,
+# with REFERENCE_WITNESS_LEN construction stubs starting at the rim back face
+# (OD) and back rim-bore round tangent (rim bore).
 #
-# The spoke pattern's pitch prints on the face view between two spoke
-# centrelines, the 60 and 120 deg spokes', on a hidden Front-plane sketch
-# (SPOKE_REFERENCE): each centreline is a construction stub through the rim
-# (SPOKE_STUB_R), and the angle between them is a DRIVEN reference printed
-# "6X 60°".  The seed spoke lies on local +X, so two spokes lie on the face
-# view's horizontal centreline, on which A-A's cutting plane runs through
-# them and the bore (drawing-guidelines.md rule 26: a location is a
-# dimension or a drawn line, not a sentence).  TIE 2's radial is clocked on
-# the same sketch: a stub on its axis and one on the TIE2_CLOCK_SPOKE spoke
-# (the 180 deg one, on that line), the DRIVEN angle between them
-# TIE2_FROM_SPOKE_DEG with its vertex on the bore axis (drawing-guidelines.md
-# rule 10: dimension from a real feature).
+# SPOKE_REFERENCE (hidden Front-plane sketch) puts construction stubs through
+# the rim (SPOKE_STUB_R) on the 60 and 120 deg spokes for the driven "6X 60°"
+# pitch (rule 26), plus stubs for TIE 2 and the TIE2_CLOCK_SPOKE (180 deg)
+# spoke for the driven TIE2_FROM_SPOKE_DEG angle about the bore axis (rule 10).
 SECTION_PLANE = "SectionAPlane"
 DIAMETER_REFERENCE = "DiameterReference"
 SPOKE_REFERENCE = "SpokeReference"
@@ -147,15 +128,12 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "Tie1CdrillProfile": {"Tie1CdrillDia", "Tie1CdrillDepth"},
     "Tie2Profile": {"Tie2HoleDia"},
 }
-# Each fillet feature's R imports onto its FIRST picked edge
-# (build_mg_wheel_axle: the drawing's inserted radius lands on the first
-# pick's edge), so the builder picks the edge the face view prints first:
-# (spoke index from the seed on +X, side of that spoke in its own frame).
-# Both print above A-A's cutting plane on the horizontal centreline, so
-# neither leader crosses it: the R3.0 on the 120 deg spoke's hub fillet
-# facing the 120-180 window, its leader out to the right over the hub's top
-# and through the 0-60 window; the R4.0 on the 60 deg spoke's rim fillet
-# facing the 60-120 window, its leader out through the rim.
+# Each fillet feature's R imports onto its first picked edge
+# (build_mg_wheel_axle), so the builder picks the printed face-view edge first:
+# (spoke index from +X seed, spoke-frame side). Both sit above A-A's cutting
+# plane so neither leader crosses it: R3.0 on the 120 deg spoke's hub fillet
+# (120-180 window, leader through 0-60 window), R4.0 on the 60 deg spoke's rim
+# fillet (60-120 window, leader out through rim).
 HUB_FILLET_PRINTED = (2, 1)
 RIM_FILLET_PRINTED = (1, 1)
 # Decimal places per marked dimension (drawing-guidelines.md rule 3 (decimal places carry the tolerance)), in inches:
@@ -291,7 +269,7 @@ SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = (
     ),
 )
 
-# --- walls and the groove seat at the worst PRINTED band (drawing-guidelines.md rule 17 (walls and webs)) -----------------
+# Walls and groove seat at worst printed band (drawing-guidelines.md rule 17).
 _PLACES = {
     name: places
     for names in DRAWING_PRECISION.values()

@@ -1,26 +1,20 @@
-r"""Pure-data dimensional contract shared by the crank pinion and its drawing.
+r"""Dimensional contract shared by ``build_dt_crank_pinion.py`` and
+``draw_dt_crank_pinion.py``.
 
-The 16T straight-spur pinion on the crankshaft that meshes the 64T crank-drive
-gear (4:1 crank-to-cone reduction), with the plain hub boss on its outboard
-face that the ch. 12 p. 19 photos show (page002_img02 / img06): a cylinder at
-the tooth root, a little over half a face long, edge rounded, and the small
-head of a radial retention pin on its side (the photo's crankshaft end sits
-inside the boss; owner ruling D1 leaves it proud of the north face). The pin
-is what keeps the "removable" pinion on the shaft.
+16T straight-spur pinion on the crankshaft meshing with the 64T crank-drive
+gear (4:1 reduction). Features the outboard hub boss shown in ch. 12 p. 19
+(``page002_img02``/``img06``) at the tooth root with a radial retention pin
+(owner ruling D1 leaves the crankshaft end proud of the north face).
 
-Recreated under ``cad/docs/drawing-guidelines.md``. The sizes a
-machinist turns, bores and drills -- outside diameter, face width, bore, boss
-diameter, overall length, pin station -- are NATIVE model dimensions carrying
-their own decimal places and bands (drawing-guidelines.md rule 2 (the title block is the general specification), drawing-guidelines.md rule 3 (decimal places carry the tolerance) and drawing-guidelines.md rule 5 (avoid excessive GD&T)); the tooth system that a
-cut-gear print cannot express as dimensions stays in the gear-data block drawing-guidelines.md rule 7 (notes: few, flagged, never a method)
-allows, with cutter inputs and actual root/depth data marked REF. Exact stock
-base-tangent span carries the part's functional tooth-control limits; circular
-pitch thickness is REF. Nothing here restates the title block.
+Under ``cad/docs/drawing-guidelines.md`` (rules 2, 3, 5, 7), machined sizes
+(outside diameter, face width, bore, boss diameter, overall length, pin
+station) are native model dimensions with their own precision and bands. The
+tooth system stays in the gear-data block: stock base-tangent span controls
+tooth thickness, while cutter inputs, circular pitch thickness, and root/depth
+data print as REF.
 
-PURE DATA, no SolidWorks/COM imports: ``build_dt_crank_pinion`` marks and
-tolerances exactly ``DRAWING_DIMENSIONS`` / ``DRAWING_PRECISION`` on the model,
-``draw_dt_crank_pinion`` keeps exactly the same names, and the offline test
-(``test_dt_crank_pinion_drawing.py``) fails the moment one side drifts.
+Pure data with no SolidWorks/COM imports. ``test_dt_crank_pinion_drawing.py``
+verifies offline that marked/toleranced model dimensions match the drawing keeps.
 """
 
 from __future__ import annotations
@@ -60,39 +54,37 @@ def prints_exactly(value_mm: float, places: int, unit: str = UNIT) -> bool:
 
 
 TEETH = 16
-# The straight pinion uses the pair's standard normal-pitch system with a
-# 14--16T form cutter, distinct from the inclined 64T's virtual-tooth cutter.
+# Straight pinion uses the pair's standard normal-pitch system with a 14-16T
+# form cutter (unlike the inclined 64T's virtual-tooth cutter).
 DIAMETRAL_PITCH = dt_crank_drive_gear_spec.CUTTER_DIAMETRAL_PITCH
 PRESSURE_ANGLE_DEG = dt_crank_drive_gear_spec.CUTTER_PRESSURE_ANGLE_DEG
 DEDENDUM_FACTOR = dt_crank_drive_gear_spec.DEDENDUM_FACTOR
 MODULE_MM = MM_PER_IN / DIAMETRAL_PITCH
 PITCH_DIA = TEETH / DIAMETRAL_PITCH * MM_PER_IN
-# Preserve zero upper thickness deviation: the tight stack books the
-# thickest accepted mate tooth and all axis/fit allowances. The lower side
-# retains the established tooth-control capability.
+# Zero upper thickness deviation: the tight stack books the thickest accepted
+# mate tooth and all axis/fit allowances.
 TOOTH_THICKNESS_UPPER_DEVIATION = 0.000
 TOOTH_THICKNESS_LOWER_DEVIATION = -0.020
 
-# A straight spur's normal and transverse sections coincide; its own stock
-# form cutter uses the physical tooth count, unlike the inclined mate's.
+# Normal and transverse sections coincide on a straight spur; cutter selection
+# uses the physical tooth count.
 CUTTER_TEMPLATE = template_for_teeth(TEETH, DIAMETRAL_PITCH, PRESSURE_ANGLE_DEG)
 CUTTER_NUMBER = CUTTER_TEMPLATE.cutter_number
 CUTTER_TEETH_RANGE = CUTTER_TEMPLATE.teeth_range
 
-# The blank tip circle takes the title block's .XXX band, +/-.005 in (fit
-# audit 2026-11-23, MHA-DT-10.outside_dia: the ruled +/-.004 turning band
-# bought nothing the mesh needs). The fixed-centre mesh's nonbinding stack,
-# rather than an eccentric fit-up, owns tip/root air.
+# Blank OD takes the title block's .XXX band (+/-.005 in; fit audit 2026-11-23,
+# MHA-DT-10.outside_dia). The fixed-center mesh's nonbinding stack owns
+# tip/root clearance.
 OUTSIDE_DIA_TOLERANCE_MM = 0.127
 OUTSIDE_DIA_PLACES = 3
-# Same retained critical cutting setup as the mate, indicated to this bore;
-# no datum frame or general part-runout tolerance is implied.
+# Same tooth-cutting setup runout as the 64T, indicated to this bore (process
+# limit; no datum frame or general runout tolerance).
 TOOTH_RUNOUT_TIR_MM = _config.fit("crank_mesh", "tooth_cutting_runout_tir_mm")
 MESH_C2C_SLACK_MM = _config.fit("crank_mesh")["c2c_slack_mm"]
 TIP_CLEARANCE_MM = (DEDENDUM_FACTOR - 1.0) * MODULE_MM
 
-# Standard root placement uses the finite 14T tool, not an ideal 16T involute.
-# The source allocations become exact stock tangent-span acceptance limits.
+# Standard root placement uses the finite 14T cutter profile. Source thickness
+# allocations map to exact stock tangent-span limits.
 STOCK_TOOL_TRANSLATION_MM = PITCH_DIA / 2.0 - CUTTER_TEMPLATE.pitch_radius_mm
 _PITCH_PROBE = StockFormProfile(
     TEETH, CUTTER_TEMPLATE, PITCH_DIA / 2.0, STOCK_TOOL_TRANSLATION_MM
@@ -117,10 +109,9 @@ _RAW_SPANS = tuple(
 BASE_TANGENT_SPAN_MM = _PITCH_PROBE.tangent_span_mm(
     BASE_TANGENT_SPAN_TEETH, normal_plane=True
 )
-# Both ends rounded UP onto the inch grid the sheet prints them at: the
-# lower end inward (an accepted part keeps the source's thinnest tooth), the
-# upper end outward so the modelled nominal -- the source's thickest tooth,
-# zero upper deviation -- stays inside the printed acceptance.
+# Round both limits up onto the printed inch grid: lower limit inward to keep
+# minimum thickness, upper limit outward so the modeled nominal (zero upper
+# deviation) stays inside the printed band.
 BASE_TANGENT_SPAN_LIMITS_MM = tuple(
     math.ceil(round(span / MM_PER_IN * _SPAN_SCALE, 6)) / _SPAN_SCALE * MM_PER_IN
     for span in (min(_RAW_SPANS), max(_RAW_SPANS))
@@ -189,14 +180,12 @@ STOCK_PROFILE_CORNERS = tuple(
 # full-depth root over that bore.
 SEAT_DIA = 7.9375  # .3125
 
-# The bore over the crankshaft's seat is the part's one critical fit. It is
-# reamed .3135 with the owned adjustable reamer set (D19;
-# reamers-adjustable-lms-5948, no tool bought) and prints that size with no band; the
-# crankshaft's seat is made last, turned to this bore less the named fit
-# class's clearance (fit audit 2026-11-23, MHA-DT-10.bore; drawing-guidelines
-# rule 4). BORE_DIA_BAND is the ANALYSIS band, never printed: what the
-# reamer cuts over the seat's nominal (bore_min = seat_max + clearance_min,
-# bore_max = seat_min + clearance_max), which the boss wall consumes.
+# Bore over the crankshaft seat: reamed .3135 with the owned adjustable reamer
+# set (D19, reamers-adjustable-lms-5948) and printed without a band. The
+# crankshaft seat is turned last to this bore minus the fit class clearance
+# (fit audit 2026-11-23, MHA-DT-10.bore; drawing-guidelines rule 4).
+# BORE_DIA_BAND is an unprinted analysis band (bore_min = seat_max +
+# clearance_min, bore_max = seat_min + clearance_max) used by the boss wall check.
 BORE_DIA = SEAT_DIA
 BORE_DIAMETRAL_CLEARANCE = tuple(
     _config.fit("shaft_in_bushing")["diametral_clearance_mm"]
@@ -209,31 +198,21 @@ BORE_DIA_BAND = (  # (upper, lower) deviations
 )
 
 FACE_WIDTH = 11.684  # .46: teeth grown north past the 64T row; south face stays seated
-# The retained south-face datum and full tooth length still locate the boss
-# step. FaceWidth is the native GearBlank extrusion at the title block's .XX
-# row, .45-.47 (machinist review r1, farm run 20261124T110807008Z: its
-# +.000/-.010 band's register reason, 64T engagement and T120 clearance, is
-# not a mesh centre distance or run-out; drawing-guidelines rule 4: a
-# register reason not of its kind).  No check needs the tighter band: the short limit is
-# unchanged, so the 64T row engagement is too, and at the long limit the
-# standard mesh check keeps .0035 backlash and .016 root clearance and the
-# turned band stays 1.67 mm radially off T120 (the tooth end grows north,
-# away from the seated south face; crank_mesh_stack and
-# build_dt_drive_train_assembly read these limits). Actual stock-form
-# acceptance must prove at least the source-owned row engagement fraction
-# at every manufactured/pose case. The former ideal-profile slice calculation
-# is not a certificate for this cutter-native pinion.
+# FaceWidth is the native GearBlank extrusion at the title block's .XX row
+# (.45-.47; machinist review r1, farm run 20261124T110807008Z, rule 4). Short
+# limit preserves 64T row engagement; long limit retains .0035 backlash, .016
+# root clearance, and 1.67 mm radial clearance from the turned band to T120
+# (checked by crank_mesh_stack and build_dt_drive_train_assembly using actual
+# stock-form profiles across all manufactured/pose corners).
 FACE_WIDTH_BAND = (
     printed_band_mm(2, unit=UNIT),
     -printed_band_mm(2, unit=UNIT),
 )  # (upper, lower) deviations: the .XX row, +/-.01
 FACE_WIDTH_LIMITS = deviations(FACE_WIDTH_BAND)  # (lower, upper)
-# Full-OD shoulder: OutsideDia over SHOULDER_LENGTH from the south face,
-# with its +.000/-.010 band. The assembly retains the 0.25-mm T120
-# air floor, all axis/fit offsets and the row contact gate.
-# The toothed south face is set directly off the restored MHA-DT-05 north
-# boss face with the assembly step-4 feeler. There is no spot-face retreat
-# or eccentric sleeve in this stack.
+# Full-OD shoulder over SHOULDER_LENGTH from the south face (+.000/-.010). The
+# assembly enforces a 0.25 mm T120 clearance floor, axis/fit offsets, and row
+# contact. The toothed south face sets directly off the restored MHA-DT-05
+# north boss face with the assembly step-4 feeler.
 SEAT_FEELER_MM = 0.254  # .010, one inch feeler leaf (#3042; 0.25 on the metric set)
 SEAT_GAP_MAX_MM = 1.0
 PINION_BOSS_NORTH_GAP_RANGE = (SEAT_FEELER_MM, SEAT_GAP_MAX_MM)
@@ -242,45 +221,30 @@ PINION_BOSS_NORTH_GAP_RANGE = (SEAT_FEELER_MM, SEAT_GAP_MAX_MM)
 SHOULDER_LENGTH = 8.382  # .33
 SHOULDER_LENGTH_BAND = (0.0, -0.254)  # +.000/-.010
 SHOULDER_LENGTH_LIMITS = deviations(SHOULDER_LENGTH_BAND)
-# Retain a real north band below the actual finite-supported full blank.
-# guards check its upper size against T120 and its lower size over the row.
+# North turned band below full blank OD; guards check upper OD against T120 and
+# lower OD over the tooth row.
 TURNED_DIA = 18.542  # .730
-# The title block's .XXX band, +/-.005 (fit audit 2026-11-23,
-# MHA-DT-10.turned_band, bundled with the tip circle's).
+# Title block .XXX band (+/-.005; fit audit 2026-11-23, MHA-DT-10.turned_band).
 TURNED_DIA_TOLERANCE_MM = 0.127
 TURNED_LENGTH = FACE_WIDTH - SHOULDER_LENGTH
-# T120 envelope facts are checked against the assembly's exact printed-corner
-# calculation. Finite clearance is rounded down to 0.01; positive infinity
-# means that no T120 section reaches the full-tip shoulder envelope.
-# Both sheets describe that absence rather than printing an infinite size.
+# T120 envelope clearances are verified against exact printed-corner assembly
+# calculations. Finite clearance floors to 0.01; inf means no T120 section
+# reaches the full-tip shoulder envelope (described in words on the sheets).
 T120_SHOULDER_AIR_WORST = math.inf
-# 1.6761 exact with the cone swing set 0.20 above standard (edge slack moves
-# X_PITCH; user ruling 2026-10-10), the inch running fits and the turned band
-# at the title block's +/-.005 (fit audit 2026-11-23; 1.6890 at the former
-# +/-.004), floored to 1.67; the ordinary floor is 0.25.
+# 1.6761 exact (cone swing +0.20 above standard per user ruling 2026-10-10,
+# inch running fits, turned band +/-.005 per fit audit 2026-11-23), floored to
+# 1.67 vs 0.25 clearance floor.
 T120_TURNED_BAND_RADIAL_WORST = 1.67
-# Fit audit 2026-11-23 part 2, B9: at these worst cases MHA-DT-00 checks the
-# pair by a look for daylight through one turn (dt_drive_train_assembly_sheet
-# T120_DAYLIGHT_CHECK); the .004 feeler and its fit-up cuts (band turned down
-# to .718, shoulder faced back) are gone, so the band and shoulder stay at
-# their printed limits.
+# Fit audit 2026-11-23 part 2, B9: MHA-DT-00 checks clearance visually for
+# daylight through one turn (T120_DAYLIGHT_CHECK); no fit-up rework needed.
 
-# --- Hub boss + retention pin (ch. 12 p. 19, page002_img02 / img06) ---------
-#
-# The boss is turned to the actual minimum root envelope beyond the toothed
-# length, retaining the photo's root-matched tool runout without replacing the
-# translated stock floor by a concentric circle. Actual mating-tip air is a
-# crossed-mesh requirement, not a standard ideal-N clearance assertion.
-# It runs to the overall length past the toothed length; the crankshaft fills
-# it and stands proud of its north face (owner ruling D1, 2026-10-15:
-# dt_crankshaft_spec.SHAFT_END_PROUD_RANGE); its length is derived below
-# (W15). The boss is
-# extruded from the SAME faced end as the teeth, so the print carries one
-# overall length from that end (drawing-guidelines.md rule 11 (turned parts read like the lathe): lengths from one faced end, the overall
-# length real and conspicuous), and the toothed length is FaceWidth.
-# The boss's outer end edge takes the title block's edge break: the sized
-# chamfer that once imitated the photo's rounding had no function, and at its
-# general grade it could reach the bore (machinist review of 4d4e038e3).
+# Hub boss and retention pin (ch. 12 p. 19, page002_img02 / img06).
+# Boss OD sits at the minimum root envelope beyond the teeth so the form cutter
+# runs out cleanly onto it. Crankshaft fills the boss and stands proud of its
+# north face (owner ruling D1, 2026-10-15: dt_crankshaft_spec.SHAFT_END_PROUD_RANGE);
+# length is sized below (W15). Extruded from the same faced end as the teeth so
+# OverallLength and FaceWidth both reference one datum face (rule 11). Outer
+# end edge takes the title-block edge break (machinist review of 4d4e038e3).
 
 
 def ceil_to_places(value: float, places: int, unit: str = UNIT) -> float:
@@ -302,14 +266,10 @@ def print_step(places: int, unit: str = UNIT) -> float:
     return 10.0**-places * (MM_PER_IN if unit == "in" else 1.0)
 
 
-# USER RULING 2026-09-25, MHA-DT-10 boss option C: the boss stays at the tooth
-# root, where a form cutter runs out onto it untouched and the photo reads it;
-# a boss proud of the root is scalloped by the cutter's arc up to the pin hole.
-# #290: the root floored to the .01 in grid it prints at, so the boss sits
-# just under the root.  Over the .3125 bore its worst wall -- the printed
-# diameter at its .XX row over the bore's upper limit -- meets the .080 in
-# rule-17 target (the #1374 shortfall is gone); an OD, tooth or bore change
-# that eats into it fails loud.
+# User ruling 2026-09-25 (MHA-DT-10 boss option C): boss OD sits at the tooth
+# root so the form cutter runs out without scalloping. Floored to the .01 in
+# printing grid (#290); worst wall over the .3125 bore meets the .080 in
+# rule-17 target.
 BOSS_DIA_PLACES = 2
 BOSS_DIA = floor_to_places(ROOT_DIA_MIN, BOSS_DIA_PLACES)
 _BORE_LOWER, _BORE_UPPER = deviations(BORE_DIA_BAND)
@@ -320,17 +280,12 @@ if BOSS_WALL_WORST < WALL_TARGET_MM:
         f"16T boss worst wall {BOSS_WALL_WORST:.3f} is under the .080 in target"
     )
 
-# The internal shoulder where the turned band steps down to the boss at the
-# tooth face is a lathe corner, so it carries a single-limit radius (machinist
-# review of 88d48ad2a7b4, drawing-guidelines.md rules 11 and 16): sharp up to
-# this maximum, printed "R.016 MAX" from the model value (swTolMAX).  Only the
-# 64T crank-drive gear's tooth row reaches over the boss there; its worst tip
-# (max OD at the closest pose the drive train allows) keeps radial air to a
-# full R.016 ring around the boss.
-# The spaces' form cutter runs out through the ring, so TOOTH_RUNOUT_NOTE stays
-# true; the ring sits north of the teeth and changes no fit or wall.
+# Internal lathe corner where the turned band steps down to the boss: single
+# limit R.016 MAX (swTolMAX; rules 11 and 16, machinist review of 88d48ad2a7b4).
+# The worst-case 64T tip keeps radial clearance over a full R.016 ring around
+# the boss, and the form cutter runs out through it (TOOTH_RUNOUT_NOTE holds).
 SHOULDER_RADIUS = 0.4064  # .016
-# (upper, lower) deviations: the nominal IS the limit, down to sharp.
+# (upper, lower) deviations: nominal is the max limit, down to sharp.
 SHOULDER_RADIUS_BAND = (0.0, -SHOULDER_RADIUS)
 SHOULDER_RADIUS_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.016 MAX"
 SHOULDER_RADIUS_PLACES = 3
@@ -339,31 +294,21 @@ if not prints_exactly(SHOULDER_RADIUS, SHOULDER_RADIUS_PLACES):
 if BOSS_DIA / 2.0 + SHOULDER_RADIUS >= (TURNED_DIA - TURNED_DIA_TOLERANCE_MM) / 2.0:
     raise AssertionError("the shoulder radius must end on the turned band's face")
 
-# Retention pin: a plain 1/8 in straight pin (stock drill rod) through the boss
-# and crankshaft, match-drilled at assembly with the pinion on its seat. The
-# drawing therefore governs the hole by its fit to the named pin, not by the
-# model's nominal drill diameter: the shop drills undersize and reams until the
-# actual pin is a light drive fit. The callout locates the operation at the
-# boss mid-length and requires the fitted pin flush on both sides. The hole sits
-# on the pinion's local -X; its clocking against the 64T tooth-in-gap seed is
-# carried by the crankshaft hole. Physical datum geometry here is independent
-# of the source-qualified phase selected by the native publication callers.
+# Retention pin: 1/8 in drill-rod straight pin through boss and crankshaft,
+# match-drilled at assembly. Governed by light drive fit to the actual pin
+# (drilled undersize and reamed to fit, flush both sides). Sits on pinion
+# local -X; crankshaft hole carries the clocking relative to the 64T seed.
 PIN_HOLE_SPEC = HoleSpec("drilled_fractional", "1/8")
 PIN_DIA = FRACTIONAL_DRILL_MM["1/8"]  # 3.175
 PIN_LENGTH = BOSS_DIA  # flush both sides
 
-# --- W15: shortest boss that still protects the match-drilled pin ----------
-#
-# Owner ruling D1 (2026-10-15): the crankshaft's collar is pulled onto the
-# MHA-DT-05 boss's south face, this pinion is set on its feeler off the north
-# face and only then is the pin match-drilled, and the shaft is long enough
-# that its end stands proud of this boss's north face at every accepted part
-# set (dt_crankshaft_spec.SHAFT_END_PROUD_RANGE).  The shaft therefore fills
-# the boss, and its wall past the pin is never shorter than the boss's own:
-# the binding ligament is the pin's to the boss's north face, held at
-# PIN_EDGE_MIN_WORST (the .080 in rule-17 target) at print-worst.  The
-# Ø.125 pin stays at the actual boss mid-length, with a .010 in layout
-# allowance.
+# W15: shortest boss that protects the match-drilled pin.
+# Under owner ruling D1 (2026-10-15), the crankshaft collar seats on the
+# MHA-DT-05 south face, the pinion sets on its feeler off the north face, and
+# the shaft extends proud of the boss north face (SHAFT_END_PROUD_RANGE). The
+# binding ligament is therefore from the Ø.125 pin (at boss mid-length with a
+# .010 in layout allowance) to the boss north face, held >= PIN_EDGE_MIN_WORST
+# (.080 in rule-17 target) at print-worst.
 PIN_EDGE_MIN_WORST = WALL_TARGET_MM
 PIN_STATION_LAYOUT_ALLOWANCE_MM = 0.254
 # The overall length prints at OVERALL_LENGTH_PLACES (.XX +/-.01), and the
@@ -559,11 +504,10 @@ PIN_NUMBER = "MHA-DT-29"
 MESH_GEAR_NUMBER = "MHA-DT-07"
 CONE_GEAR_NUMBER = "MHA-DT-03"
 BORE_PROCESS_CALLOUT = "REAM THRU"
-# One matched-fit note, printed on BOTH sheets (machinist review of 4d4e038e3):
-# a sheet stands alone, so each carries all four facts --
-# match drill at assembly, ream to fit the named pin, the fit's acceptance,
-# flush -- with the other part and where on this one the hole runs.
-# Four lines, no dimensions (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)); MHA-DT-00 step 4 reads the shaft's.
+# Matched-fit note printed on both part sheets (machinist review of 4d4e038e3)
+# so each stands alone: match-drill at assembly, ream to fit the pin, fit
+# acceptance, and flush condition. Four lines, no dimensions (rule 7);
+# MHA-DT-00 step 4 reads the shaft's note.
 PIN_FIT_LINES = (
     f"REAM TO FIT PIN {PIN_NUMBER}, LIGHT HAMMER FIT",
     "NOT REMOVABLE BY HAND, FLUSH BOTH SIDES",
@@ -574,45 +518,33 @@ def pin_hole_note(mate_number: str, where: str) -> str:
     return "\n".join((f"MATCH DRILL AT ASSY WITH {mate_number}", where, *PIN_FIT_LINES))
 
 
-# The pinion's callout hangs under its reference Ø: the station is a native
-# dimension now, so the words carry only the operation, mate and fit.
+# Pinion callout sits under its reference Ø (station is a native dimension).
 PIN_HOLE_PROCESS = "\n".join(
     (f"MATCH DRILL AT ASSY WITH {CRANKSHAFT_NUMBER}", *PIN_FIT_LINES)
 )
-# The shaft's narrower field needs the reaming instruction split before the
-# pin identity, without changing any process words or the four-line height.
-# A note carries no dimension: the size is the shaft sheet's native REF Ø.
-# RADIAL: the shaft's side view sees the clocked hole's saddle rim off the
-# axis (machinist review of 467913370 read it as an offset hole).
+# Shaft callout wraps before PIN for its narrower field while keeping four
+# lines. RADIAL clarifies that the clocked hole is radial (machinist review of
+# 467913370 misread the saddle rim in side view as an offset hole).
 CRANKSHAFT_PIN_HOLE_PROCESS = pin_hole_note(
     PINION_NUMBER, "RADIAL, AT BOSS MID-LENGTH"
 ).replace("\nREAM TO FIT PIN ", " REAM TO FIT\nPIN ")
 
-# No roughness symbol: the bore is pinned to the crankshaft (match-drilled
-# pin MHA-DT-29), so it turns with the shaft and never runs, slides or
-# locates against it (drawing-guidelines.md rule 6: pinned bores carry no
-# symbol; machinist review r1 of #1652). The reamed limits and the named mate
-# control the fit.
+# No roughness symbol: the bore is pinned to the crankshaft (MHA-DT-29) and
+# turns with it (rule 6; machinist review r1 of #1652).
 SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = ()
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows. ``build_dt_crank_pinion`` marks exactly these; ``draw_dt_crank_pinion``
-# keeps exactly their union across its per-view ``keep`` maps. The
-# ``BossProfile`` is a Right-plane revolve profile with construction-only
-# witnesses. It therefore owns every printed turned diameter and length on the
-# side view but the turned band's, without changing the solid: ``BossDia``,
-# ``OverallLength`` and the shoulder's single-limit ``ShoulderRadius`` drive
-# the revolve, while ``OutsideDia``, ``BoreDia``,
-# ``FaceWidth``, ``ShoulderLength``, ``PinHoleDia`` and ``PinFromBossEnd`` are
-# equation-driven native reference dimensions on construction witnesses
-# (drawing-simplicity-policy.md `How the repository implements the
-# guidelines`'s reference-sketch allowance and drawing-guidelines.md rule 11
-# (turned parts read like the lathe)'s turned-part layout). The lengths ride a
-# witness along the section's LOWER outline, so their extension lines start at
-# the corners they measure instead of crossing the hatch and the bore from the
-# upper half-profile (machinist review r1 of #1652). The
-# ``TurnedBandProfile`` is the Right-plane revolve cut that turns the teeth
-# down north of the shoulder; its turned diameter drives it. ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. build_dt_crank_pinion marks these; draw_dt_crank_pinion keeps their
+# union across per-view keep maps.
+#
+# BossProfile is a Right-plane revolve with construction witnesses that owns
+# all side-view turned diameters and lengths except TurnedDia: BossDia,
+# OverallLength, and ShoulderRadius drive the revolve; OutsideDia, BoreDia,
+# FaceWidth, ShoulderLength, PinHoleDia, and PinFromBossEnd are equation-driven
+# reference dimensions (drawing-simplicity-policy.md; rule 11). Length
+# witnesses sit along the lower section outline so extension lines stay out of
+# the hatch and bore (machinist review r1 of #1652). TurnedBandProfile is the
+# Right-plane revolve cut turning the north teeth down.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BossProfile": {
         "OutsideDia",
@@ -628,27 +560,15 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "TurnedBandProfile": {"TurnedDia"},
 }
 
-# --- Decimal places, authored ON THE PART ------------------------------------
-#
-# drawing-simplicity-policy.md `How the repository implements the guidelines`: the places a dimension prints are part of the tolerance it
-# claims, and the model owns both. ``build_dt_crank_pinion`` applies this table
-# natively (``_drawing_precision.apply_drawing_precision``) right after the drawing
-# marks, so ``draw_dt_crank_pinion`` imports each dimension verbatim and only reads
-# ``GetPrimaryPrecision2()`` back off the sheet.
-#
-# Inch sheet (#290). The bore is the only size fit on the part and prints
-# the .3135 reamer's size at four places, no band. The outside diameter
-# prints three at the title block's .XXX row. The face width prints two places
-# at the title block's .XX row (FACE_WIDTH_BAND): the assembly proves the 64T
-# row overlap at its short limit and the turned band's T120 clearance at its
-# long one. The shoulder
-# length prints two places with its band, and the turned diameter three at
-# the title block's row. The boss diameter is routine .XX, not a
-# running surface. The match-drilled hole prints its reference size at three
-# places and its station from the boss's north face at three
-# (PIN_FROM_BOSS_END). The overall length prints two places like the face,
-# with the W15 boss sized for the pin's wall to its north face. The shoulder
-# radius prints its single limit at three places.
+# Model-authored decimal places (drawing-simplicity-policy.md):
+# build_dt_crank_pinion stamps these via _drawing_precision, and the drawing
+# verifies GetPrimaryPrecision2() on import.
+# Inch sheet (#290):
+# - 4 places: BoreDia (.3135 reamer, no band).
+# - 3 places: OutsideDia (.XXX), TurnedDia (.XXX), PinHoleDia (REF),
+#   PinFromBossEnd, ShoulderRadius (R.016 MAX).
+# - 2 places: FaceWidth (.XX, assembly checks 64T overlap and T120 clearance),
+#   ShoulderLength (banded), BossDia (.XX), OverallLength (.XX, W15 boss).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BossProfile": {
         "OutsideDia": OUTSIDE_DIA_PLACES,
@@ -664,9 +584,8 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "TurnedBandProfile": {"TurnedDia": TURNED_DIA_PLACES},
 }
 
-# The drawing reads this flat view back off the sheet: a dimension name is
-# unique across the features that expose one, and a marked dimension nobody
-# authored places for would otherwise print SolidWorks' template default.
+# Flat precision map read back off the sheet; ensures unique names across
+# features and explicit precision on every marked dimension.
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: decimals
     for dimensions in DRAWING_PRECISION.values()
@@ -683,12 +602,10 @@ for _feature, _dimensions in DRAWING_PRECISION.items():
             f"{_feature}: precision authored for unmarked dimensions {_unmarked}"
         )
 
-# Section A-A cuts through a tooth, so the band reads as a solid ring and the
-# spaces seem to stop against it (machinist review of the stack build). They
-# do not: the band is the teeth turned down, and the spaces run the whole face
-# width out over the boss, turned to the root (BOSS_DIA = ROOT_DIA_MIN), which
-# is where the form cutter runs out. The boss's .X band allows it above the
-# root, so a cutter mark on the boss is permitted, not a reject.
+# Section A-A cuts through a tooth, making the turned band look like a solid
+# ring that stops the tooth spaces (machinist review of stack build). The note
+# clarifies that spaces run full face width and cutter runout onto the
+# root-diameter boss (BOSS_DIA = ROOT_DIA_MIN) is acceptable.
 TOOTH_RUNOUT_NOTE = (
     "TEETH RUN FULL LENGTH THROUGH THE TURNED BAND; CUTTER RUNOUT INTO BOSS OK."
 )

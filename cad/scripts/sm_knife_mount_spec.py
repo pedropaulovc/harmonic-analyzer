@@ -1,51 +1,38 @@
-r"""Knife-mount dimensional contract -- the single source of truth shared by the
-part build (``build_sm_knife_mount.py``) and its manufacturing drawing
-(``draw_sm_knife_mount.py``).
+r"""Knife-mount dimensional contract shared by ``build_sm_knife_mount.py`` and
+``draw_sm_knife_mount.py``.
 
-PURE DATA, no SolidWorks/COM imports.  Nothing else consumes this part's
-nominals (no assembly imports ``build_sm_knife_mount``), so one ``_spec`` module is
-right here.  The block/bore geometry is derived in the build from the summing-
-assembly layout; the fixed values are mirrored here for the drawing's view math,
-and the offline lockstep test asserts the part marks and the drawing keeps
-EXACTLY ``DRAWING_DIMENSIONS``.
+Pure data with no SolidWorks/COM imports. Because no assembly imports
+``build_sm_knife_mount``, a single ``_spec`` module holds the fixed geometry
+mirrored for drawing view math, and the offline contract test checks that the
+part marks and drawing keep ``DRAWING_DIMENSIONS``.
 
-NOTE on the "knife edge": this heat-treated steel BEARING BLOCK (ch18 p.42,
-2026-09-02 user re-read: unpainted heat-treated steel, not brass) carries a
-circular bore round the mating hex trunnion (the book's CLOSE bore, Ø.472;
-Ø.4985 since owner ruling 2026-11-23, tool audit Q13, 5.6 % larger, over the
-8.080 x 10.268 hex), so only the trunnion's TOP VERTEX LINE nears the bore's
-upper inner wall -- the true knife-edge line contact.  The sharp ridge is on the
-LEVER trunnion (``build_sm_summing_lever``), NOT on this part; this part's
-critical surface is the bore's upper inner wall, the knife SEAT: it carries
-``MACHINED_UM`` (63 µin, policy drawing-guidelines.md rule 6 (roughness
-symbols only where a surface runs, slides or locates) -- ``GROUND_UM`` 32 µin
-is reserved for knife edges and pivot-screw shoulders).
+Knife-edge bearing block (ch18 p.42, 2026-09-02 user re-read: unpainted
+heat-treated steel, not brass): carries a circular bore around the mating
+8.080 x 10.268 hex trunnion (book close bore Ø.472; enlarged 5.6 % to Ø.4985
+under owner ruling 2026-11-23, tool audit Q13). The sharp ridge is on the lever
+trunnion (``build_sm_summing_lever``); only its top vertex line nears the
+bore's upper inner wall (the knife seat). That bore carries ``MACHINED_UM``
+(63 µin, drawing-guidelines.md rule 6; ``GROUND_UM`` 32 µin is reserved for
+knife edges and pivot-screw shoulders).
 
-Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Lengths
-stay physical millimetres, each the exact decimal of its printed inch value;
-the knife-edge station (the block top to the ridge, 14.866) is the summing
-assembly's and stays as built.
+Issue #290: the sheet prints decimal inch (``drawing_unit: in``). Lengths stay
+in millimetres (exact decimals of printed inch values); the knife-edge station
+(14.866 from block top to ridge) comes from the summing assembly.
 
-Owner ruling 2026-10-24 (T+H3), from this sheet's machinist ENFORCE review
-(rule 16: a dowel pressed into a blind hole needs a way out; rule 4/16: the
-press reams could not be cut before through-hardening): the MHA-SM-VN-53
-dowel presses into the MHA-FR-02 crossbar, knocked out from its faced top,
-and slips into this block's round hole (datum B).  Owner ruling 2026-11-08
-(Pedro), #2144 item 11.3 (scheme S1): one dowel and the screw hang the
-block; datum C, its slot open to the -X face and every slot control are
-deleted, and the block's yaw about the dowel is set at MHA-SM-00: the front
-mount's by a gauge bar slid through both mounts' bores while its
-screw is tightened (step 5), the rear mount's by the rock gauge (6G) before
-its screw is tightened (6H).  Owner ruling 2026-11-10 (Pedro), #2334
-option B1 with S1 and S2, superseding the 2026-11-08 SM-02 harden-less
-ruling (O1 drawn back to
-40-45 HRC, fit sizes cut after hardening): the block is cut complete from
-AISI 4140/4142 HT bar as supplied, 28-32 HRC, with no heat treatment in the
-shop, so every printed band is cut once, in its final condition, with HSS;
-the finish says so.  No check here or in the summing assembly charges the
-seat's hardness (no contact-stress or wear model reads it): the seat need
-only out-rank the lever's soft parent-metal knife (#1611), and the error
-budget's knife rolling resistance stays an assumption to measure.
+Key rulings:
+* 2026-10-24 (T+H3, machinist ENFORCE review rules 4/16): MHA-SM-VN-53 presses
+  into the MHA-FR-02 crossbar (with top knockout) and slips into this block's
+  round hole (datum B).
+* 2026-11-08 (Pedro, #2144 item 11.3, scheme S1): one dowel and screw retain
+  the block; datum C, its open -X slot, and all slot controls are deleted.
+  Block yaw about the dowel is set at MHA-SM-00: front mount via a gauge bar
+  through both bores while tightening its screw (step 5); rear mount via the
+  rock gauge (6G) before tightening its screw (6H).
+* 2026-11-10 (Pedro, #2334 option B1 with S1/S2, superseding the 2026-11-08 O1
+  40-45 HRC ruling): machined complete with HSS from as-supplied AISI 4140/4142
+  HT bar (28-32 HRC) with no shop heat treat. No check charges seat hardness;
+  it need only out-rank the lever's soft parent-metal knife (#1611), and knife
+  rolling resistance in the error budget remains an assumption to measure.
 """
 
 from __future__ import annotations
@@ -117,60 +104,41 @@ SURFACE_FINISHES = (
 # General tolerances the printed places claim (title block, drawing-guidelines.md rule 3 (decimal places carry the tolerance)).
 _XX = printed_band_mm(2, unit=UNIT)
 _XXX = printed_band_mm(3, unit=UNIT)
-# The Ø.4985 bore is REAMED through in the supplied 28-32 HRC condition
-# (Owner ruling 2026-11-10 (Pedro), #2334 option B1; formerly bored).  Owner
-# ruling 2026-11-23, tool audit Q13: "dia .4985 +.0015/0 (owner chose
-# against the agent's recommendation to keep .4720); no 12 mm reamer": the
-# .4990 chucking reamer (shop-equipment tools.reamer-4990; ANSI B94.2
-# +.0001/+.0005, .4991-.4995) cuts inside the explicit .4985 +.0015/.0000
-# band, Ra 63 µin on its knife seat: the rock budget takes the smallest
-# bore, the webs the largest.  A plain inch step (rule 4; machinist review
-# round 4, farm run 20261107T161739921Z: the former +.0012 read as
-# converted millimetres), loosened rather than tightened (fan-out L2):
-# every web still holds at the largest bore, the bottom wall closest
-# (BORE_BOTTOM_WALL, .0820 against the .080 target).
+# The Ø.4985 bore is reamed through in the as-supplied 28-32 HRC condition
+# (owner ruling 2026-11-10, #2334 option B1; owner ruling 2026-11-23, tool audit
+# Q13: dia .4985 +.0015/0, no 12 mm reamer). The .4990 chucking reamer
+# (shop-equipment tools.reamer-4990; ANSI B94.2 +.0001/+.0005, .4991-.4995)
+# cuts inside .4985 +.0015/.0000, Ra 63 µin on the knife seat. The rock budget
+# uses the minimum bore and the webs use the maximum. Plain inch step (rule 4,
+# machinist review round 4, farm run 20261107T161739921Z, fan-out L2); all webs
+# hold at maximum bore, with BORE_BOTTOM_WALL closest (.0820 vs .080 target).
 BORE_DIA_BAND = (0.0381, 0.0)  # +.0015/.0000 in
 BORE_DIA_PLACES = 4
 BORE_R_MIN = R_BORE + min(BORE_DIA_BAND) / 2.0  # 6.33095
 BORE_R_MAX = R_BORE + max(BORE_DIA_BAND) / 2.0  # 6.35
 
-# --- Knife-mount gauge bar (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3) --
-# A tool, not a BOM part: with each MHA-SM-02 hung on its one MHA-SM-VN-53
-# dowel and its bolt finger-tight, a gauge bar slides through BOTH mounts'
-# bores; the front mount's bolt is tightened and the bar must slide back
-# out.  It sets the front mount's yaw about its dowel (and proves both
-# mounts' pitch); the rear mount, its bolt left finger-tight through step 5,
-# is then taken off, slid onto the lever's stub, re-hung and swung until the
-# rock gauge passes (6G) before its bolt is tightened (6H) (this fit-up order
-# owner-confirmed 2026-11-08 (Pedro), #2144 item 11.3; rear bolt tightened
-# at 6H, not 5: Delegated ruling 2026-11-11 (SmGauge2400), no precedent;
-# owner review #2144, #2400; ``build_sm_summing_assembly`` budgets both).
-# Owner ruling
-# 2026-11-10 (Pedro), #2334, S2: a 2 in class ZZ pin cannot reach both
-# mounts, whose outer faces stand 7.67 apart, so the tool is an 8.0 in bar.
-# A bar that long has no gauge class, so it is made to the measured bores
-# (machinist review of farm build 20261110T204245.238203Z: a bare band
-# names no fit route) at a diametral clearance under each bore
-# (shop-equipment gauges.gauge-bar-0472x8).  Owner ruling 2026-11-20
-# (Pedro), #2499: "Follow recommendations unless noted otherwise" -- widen
-# the printed fit to cover the bores' pitch and height and charge its
-# maximum in the stack (.0026-.0041 then).  Owner ruling 2026-11-24, fit
-# audit S6 (approved): the matched fit gives way to a trial and a floor,
-# "TURN THE BAR UNTIL IT SLIDES THROUGH BOTH MOUNTS; DIA .496 MIN", stated
-# in the bar's make record; MHA-SM-00 says nothing more (owner, #3203,
-# 2026-11-24: "Accepted when the bar is made; the assembly sheet says
-# nothing more").  The trial passes every pair it is made to; the floor
-# caps the bar's play, .5000 - .4960 = .0040 in the largest bore, under the
-# .0041 the stacks were proven at.  Recorded corner: a straight bar through
-# the smallest conforming pair pitched within ∥.002 and at opposite heights
-# in ⌖Ø.008 needs .00255 (``build_sm_summing_assembly.KNIFE_BAR_FIT_NEED``),
-# so at most .49595, .00005 under the floor -- below the shop's .001
-# reading unit (policy #3518: such a margin is evidence neither way), and
-# the .4990 reamer's own .4991 least bore leaves +.00055; the trial
-# governs.  The floor lives here, beside the bore the bar
-# is cut to, so MHA-FR-02's hanger mirror can charge the bar's play without
-# importing the summing spec's config closure (test_dodo_recipe's
-# fine-grained config deps).
+# --- Knife-mount gauge bar (owner ruling 2026-11-08, #2144 item 11.3) ---------
+# Shop tool (not a BOM part): with each MHA-SM-02 hung on its MHA-SM-VN-53
+# dowel and bolt finger-tight, an 8.0 in gauge bar slides through both mounts'
+# bores (7.67 outer face span; owner ruling 2026-11-10, #2334 S2;
+# shop-equipment gauges.gauge-bar-0472x8). The front bolt is tightened and the
+# bar must slide back out (step 5); the rear mount stays finger-tight until it
+# is removed, slid onto the lever stub, re-hung, and aligned with the rock
+# gauge (6G) before tightening (6H) (delegated ruling 2026-11-11 SmGauge2400;
+# #2144, #2400; budgeted in build_sm_summing_assembly).
+# Fit history: farm build 20261110T204245.238203Z required a fit route; owner
+# ruling 2026-11-20 (#2499) widened the fit to .0026-.0041; owner ruling
+# 2026-11-24 (fit audit S6, #3203) replaced the matched fit with a trial and
+# minimum floor ("TURN THE BAR UNTIL IT SLIDES THROUGH BOTH MOUNTS; DIA .496
+# MIN" in the bar's make record; MHA-SM-00 adds nothing). Play is capped at
+# .5000 - .4960 = .0040 in the largest bore (within the .0041 proven in the
+# stacks). Corner case: a straight bar through the smallest conforming pair
+# pitched within ∥.002 and opposite heights in ⌖Ø.008 needs .00255
+# (build_sm_summing_assembly.KNIFE_BAR_FIT_NEED), or .49595 (.00005 under the
+# floor, below the .001 shop reading unit per policy #3518; the .4990 reamer's
+# .4991 minimum leaves +.00055). Kept here beside the bore so MHA-FR-02's
+# hanger mirror can read bar play without importing the summing spec's config
+# closure (test_dodo_recipe fine-grained config deps).
 KNIFE_GAUGE_BAR_DIA_MIN_IN = 0.496
 KNIFE_GAUGE_BAR_DIA_MIN = KNIFE_GAUGE_BAR_DIA_MIN_IN * 25.4
 KNIFE_GAUGE_BAR_LENGTH_IN = 8.0
@@ -196,48 +164,31 @@ GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
     key: float(value) * DOWEL.MM_PER_IN
     for key, value in GEOMETRIC_TOLERANCES_IN.items()
 }
-# The bore (drawing-guidelines.md rule 5 (avoid excessive GD&T), knife-edge
-# system), Owner ruling 2026-11-08 (Pedro), #2144 item 11.3: ⌖Ø.008|A|B
-# locates it (its BASIC height under A and its BASIC .300 from B's axis to
-# its vertical centre plane), for the webs and the tap's crown, and a
-# separate ∥.002|A holds its axis parallel to the top seat (its pitch).  A|B
-# leaves the bore's yaw about B free: the part no longer sets it.  At
-# MHA-SM-00 a (Ø.49) gauge bar slid through both mounts' bores with the
-# screws finger-tight sets the front mount's yaw before its screw is
-# tightened, and must slide out after; the rear mount's yaw is set by the
-# rock gauge (6G) before its screw is tightened (6H)
-# (``build_sm_summing_assembly``'s rock budget charges the bar's
-# clearance, not this frame; pitch does not enter the lateral rock model).
-# The former composite ⌖ to A|B|C (owner ruling 2026-10-27, #2016) went
-# with the slot; the bore is now itself datum C, the tap's clocking datum
-# (below).
+# Bore GD&T (drawing-guidelines.md rule 5; owner ruling 2026-11-08, #2144
+# item 11.3): ⌖Ø.008|A|B locates the bore (BASIC height under A and BASIC .300
+# from B to its vertical centre plane), and ∥.002|A holds its pitch parallel to
+# the top seat. A|B leaves yaw about B free; MHA-SM-00 sets front yaw with the
+# gauge bar (step 5) and rear yaw with the rock gauge (6G/6H), so
+# build_sm_summing_assembly charges gauge-bar clearance in the rock budget.
+# The bore itself is datum C (clocking datum for the tap below).
 KNIFE_BORE_POSITION_TOL = GEOMETRIC_TOLERANCES_MM["knife-bore position"]
 KNIFE_BORE_PARALLELISM_TOL = GEOMETRIC_TOLERANCES_MM["knife-bore parallelism"]
-# The #10-24 tap is drilled and tapped on the part, located from datum B
-# (Owner ruling 2026-11-10 (Pedro), #2334 option B1, S1, superseding
-# delegated ruling sm Q3's spot through MHA-FR-02): ⌖Ø.005|A|B|C▷, its axis
-# BASIC PIN_HOLE_X from B's on the bore's vertical centre plane (the
-# section A-A BASIC the bore's frame shares).  A|B alone would leave the
-# tap's turn about B free relative to the bore, whose yaw inside its own
-# Ø.008 zone (0.85 deg over the shortest bore) the gauge bar turns the block
-# by at MHA-SM-00, swinging the tap 0.11 across its bolt hole; so the bore,
-# datum C, clocks the tap, and C's translation modifier lets C's simulator
-# centre in the bore while it only fixes that turn.  Then
-# ``build_sm_summing_assembly``'s HANGER_SCREW_MISMATCH charges the zone's
-# radius alone.  Owner ruling 2026-11-10 (Pedro), #2334 margin option 1a,
-# superseding that ruling's Ø.008: with the gauge bar's play charged, Ø.008
-# left 0.018 of bolt spare in MHA-FR-02's C-drill hole; Ø.005 left 0.072
-# and FR-02 unchanged (machinist exception RV-06: under the drilled-hole row),
-# and 0.046 once the gauge bar's fit widened to .0026-.0041 (owner ruling
-# 2026-11-20 (Pedro), #2499); 0.078 in MHA-FR-02's E-drill hole with the
-# bar's play capped at .0040 (owner ruling 2026-11-24, fit audit OQ19, S6).
+# #10-24 tap located from datum B (owner ruling 2026-11-10, #2334 option B1/S1,
+# superseding delegated ruling sm Q3): ⌖Ø.005|A|B|C▷, BASIC PIN_HOLE_X from B
+# on the bore's vertical centre plane. Datum C with translation modifier clocks
+# the tap to the bore without restricting bore centring (without C, 0.85 deg
+# bore yaw inside Ø.008 would swing the tap 0.11 across its bolt hole at
+# MHA-SM-00), so build_sm_summing_assembly.HANGER_SCREW_MISMATCH charges only
+# this zone's radius. Zone tightened from Ø.008 to Ø.005 under owner ruling
+# 2026-11-10 (#2334 margin option 1a, machinist exception RV-06): left 0.072
+# spare in FR-02's C-drill hole (vs 0.018 at Ø.008), 0.046 under #2499
+# (.0026-.0041 bar fit), and 0.078 in FR-02's E-drill hole with .0040 bar play
+# (owner ruling 2026-11-24, fit audit OQ19, S6).
 STUD_TAP_POSITION_TOL = GEOMETRIC_TOLERANCES_MM["knife-hanger tap position"]
-# Datum B's round slip hole stands square to the datum-A top seat, so the
-# MHA-SM-VN-53 dowel, pressed square into the crossbar, enters it without
-# binding (owner ruling 2026-10-27, #2016, option A): ⊥Ø.001|A, a
-# cylindrical zone round its axis, at the shop's perpendicularity row
-# (delegated ruling sm Q1).  ``build_sm_summing_assembly``'s slip-tilt proof
-# charges it (KNIFE_DOWEL_TILT_CHARGED_DEG < KNIFE_DOWEL_TILT_ALLOWED_DEG).
+# Datum B round slip hole perpendicularity to datum A top seat: ⊥Ø.001|A
+# (owner ruling 2026-10-27, #2016 option A; shop row per delegated ruling sm
+# Q1), so the pressed MHA-SM-VN-53 dowel enters without binding. Charged by
+# build_sm_summing_assembly (KNIFE_DOWEL_TILT_CHARGED_DEG < ALLOWED_DEG).
 DOWEL_HOLE_PERPENDICULARITY_TOL = GEOMETRIC_TOLERANCES_MM["dowel hole perpendicularity"]
 
 
@@ -282,20 +233,14 @@ def free_rock_deg(
     return math.degrees(low - phi0)
 
 
-# Why the bore's yaw is budgeted (2026-10-09 ruling): a yawed bore steals
-# rock.  Free rock of the nominal 8.080 x 10.268 trunnion in the nominal
-# Ø.4985 against the far-end offset t across the deep bore: t 0 -> 10.22 deg
-# (8.90 in the former Ø.472),
-# falling about 1 deg each 0.1 of t.  The drawing-guidelines.md rule 17
-# (walls and webs) budget -- the trunnion's ridge-to-side and flank-to-side
-# limits and the bore's size at its band limit, t the MHA-SM-00 gauge bar's
-# diametral clearance in the largest bore plus the ridge's yaw that
-# clearance allows between the two bores (Owner ruling 2026-11-08 (Pedro),
-# #2144 item 11.3) -- is ``build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG``
-# (>= 5.0).  The bore's ∥.002|A sets its pitch, which the lateral rock model
-# does not read.  The top seat clamps to the frame's faced Ra 125 µin
-# underside plane (MHA-FR-02, user ruling 2026-10-12), so no bedding term
-# enters: seat form tilts the block, it cannot yaw the bore.
+# Bore yaw budget (2026-10-09 ruling): nominal 8.080 x 10.268 trunnion in
+# Ø.4985 gives 10.22 deg free rock at t=0 (8.90 deg at Ø.472), losing ~1 deg
+# per 0.1 mm of far-end offset t. The rule-17 worst-case budget (trunnion
+# ridge/flank limits, bore band limit, and MHA-SM-00 gauge-bar clearance plus
+# induced ridge yaw, owner ruling 2026-11-08, #2144 item 11.3) lives in
+# build_sm_summing_assembly.KNIFE_FREE_ROCK_WORST_DEG (>= 5.0). Pitch (∥.002|A)
+# does not enter lateral rock; the top seat clamps to MHA-FR-02's faced Ra 125
+# µin underside (user ruling 2026-10-12), so seat form cannot yaw the bore.
 KNIFE_FREE_ROCK_DEG = free_rock_deg(0.0)
 # The bore crown (its upper inner wall) below the top seat: 14.59865 (.57475).
 BORE_CROWN_DEPTH = BLK_TOP - (BORE_CY + R_BORE)
@@ -355,11 +300,9 @@ STUD_TAP_DIA_ACCEPTED = (
     STUD_TAP_DRILL_DIA + min(STUD_TAP_DIA_BAND),
     STUD_TAP_DRILL_DIA + max(STUD_TAP_DIA_BAND),
 )  # (3.7973, 3.8989)
-# CHARGED, NOT ACCEPTED: the crown web below charges a wider pilot than the
-# sheet accepts, Ø3.924 -- the wizard's Ø3.797 plus the larger of the
-# DRILLED HOLES plus and the general .XXX (+/-.005) -- a conservative
-# envelope 0.025 over the accepted Ø3.8989.  No pilot is drilled, inspected
-# or passed to it.
+# Charged envelope (wider than accepted): crown web charges Ø3.924 (wizard
+# Ø3.797 plus max of DRILLED HOLES oversize and .XXX +/-.005), 0.025 over the
+# accepted Ø3.8989 maximum.
 STUD_TAP_DIA_MAX = STUD_TAP_DIA + max(max(STUD_TAP_DIA_BAND), _XXX)  # 3.924
 if STUD_TAP_DIA_MAX < max(STUD_TAP_DIA_ACCEPTED):
     raise AssertionError(
@@ -367,14 +310,10 @@ if STUD_TAP_DIA_MAX < max(STUD_TAP_DIA_ACCEPTED):
         f" accepted pilot Ø{max(STUD_TAP_DIA_ACCEPTED):.3f}"
     )
 STUD_TAP_DIA_OVERSIZE = STUD_TAP_DIA_MAX - STUD_TAP_DIA  # 0.127, charged
-# The drill's point.  The Hole Wizard cuts a 118 deg point (``_holes``' blind
-# drill angle, 2.0594885 rad), but a ground twist-drill point is not exact
-# and an undimensioned point takes no band from the title block.  So the
-# callout's drill row states the point natively -- SolidWorks' drill-angle
-# variable reading the feature, ``X 118°`` -- with no band of its own: the
-# title block's general angular +/-1 deg governs that printed angle.  The
-# crown web charges the sharpest accepted point, 117 deg, whose cone over the
-# charged pilot stands tallest.
+# Drill point: Hole Wizard cuts 118 deg (2.0594885 rad). Stating ``X 118°``
+# natively on the callout puts it under the title block's general angular
+# +/-1 deg band, so the crown web charges the sharpest accepted point (117 deg)
+# over the charged pilot diameter.
 STUD_TAP_POINT_ANGLE_DEG = 118.0
 STUD_TAP_POINT_ANGLE_PLACES = 0
 STUD_TAP_POINT_ANGLE_TOL_DEG = angular_band_deg(unit=UNIT)  # 1.0
@@ -470,29 +409,20 @@ if STUD_TAP_THREAD_DEPTH_MIN < STUD_TAP_ENGAGEMENT_MIN_D * STUD_THREAD_MAJOR:
         f" is under {STUD_TAP_ENGAGEMENT_MIN_D:g} D"
         f" ({STUD_TAP_ENGAGEMENT_MIN_D * STUD_THREAD_MAJOR:.3f})"
     )
-# The full thread holds the bolt, so the tap's callout says why its explicit
-# +/-.005 is there and names the mate (drawing-guidelines.md rule 4 (tighten
-# only for function, and name the mate)) on one reason row under the native
-# thread row: the bolt's tip clearance.  The tap's location is its own
-# position frame (STUD_TAP_POSITION_TOL above), not a callout row.  The
-# callout names no tap tool (rule 7: the thread row's depth is its full
-# thread, ASME Y14.6, and the shop picks the tap that reaches it).  The drill
-# row names the #25 drill in the native size token's place.  Three rows --
-# drill, thread, reason -- stay inside the layout audit's four-row limit
-# (tall-block, farm build 20261013T225639.450330Z: five rows failed it).
+# Callout structure (3 rows, within the layout audit's 4-row limit per
+# tall-block farm build 20261013T225639.450330Z): #25 drill row, full-thread
+# row (ASME Y14.6, no tap tool named per rule 7), and reason row naming
+# MHA-SM-VN-52 for the explicit +/-.005 thread depth (rule 4). Tap location is
+# in its own position frame (STUD_TAP_POSITION_TOL).
 BOLT_NUMBER = "MHA-SM-VN-52"
 TAP_DRILL_CALLOUT = f"{STUD_TAP_DRILL} DRILL"
 TAP_CALLOUT_REASON = f"SETS {BOLT_NUMBER} TIP CLEARANCE"
 
-# MHA-SM-VN-53 dowel (owner ruling 2026-10-24, T+H3; machinist ENFORCE
-# review of this sheet, rules 16 and 4): the pin presses into the MHA-FR-02
-# crossbar, which carries its knockout, and SLIPS into this block, which so
-# carries no press band of its own: a blind round slip hole, datum B, cut
-# from the top seat.  Owner ruling 2026-11-08 (Pedro), #2144 item 11.3
-# (scheme S1): one dowel per mount; the -X pin's slot (datum C) is deleted.
-# Owner decision 2026-11-19 (#3124, item 4): nothing seats on its floor, so
-# it ends in a 118° drill point below the full diameter's .37, not FLAT
-# BOTTOM.
+# MHA-SM-VN-53 dowel (owner ruling 2026-10-24, T+H3, rules 4/16): presses into
+# MHA-FR-02 crossbar and slips into this block's blind round hole (datum B).
+# Owner ruling 2026-11-08 (#2144 item 11.3, S1): one dowel per mount (datum-C
+# slot deleted). Owner decision 2026-11-19 (#3124 item 4): ends in a 118° drill
+# point below the .37 full diameter instead of FLAT BOTTOM.
 PIN_HOLE_X = DOWEL.HANGER_OFFSET  # 7.62 (.300), datum B's station from the tap axis
 if DOWEL.PER_MOUNT != 1:
     raise AssertionError("the knife mount slips onto one dowel, in datum B")
@@ -517,11 +447,9 @@ _PIN_R_MAX = (PIN_HOLE_DIA + max(PIN_HOLE_DIA_BAND)) / 2.0  # 1.6828
 PIN_HOLE_SIDE_DISTANCE = BLK_HALF_X - PIN_HOLE_X  # 5.08, prints .20
 PIN_HOLE_SIDE_PLACES = 2
 PIN_HOLE_SIDE_TOL = _XX  # 0.254
-# Half the .55 block, so it prints .275 at three places, exactly.  No stack
-# needs the row nearer the mid-plane than the .XX class, so the part authors
-# that band on the row's model dimension, .275 +/-.010, rather than letting
-# the three places put it on the title block's .XXX +/-.005 (blind machinist
-# review, 2026-11-03).
+# Half the .55 block (.275 exact at three places). Authors explicit +/-.010
+# (.XX class) on the model dimension so three decimal places do not tighten it
+# to .XXX +/-.005 (blind machinist review, 2026-11-03).
 HOLE_ROW_FACE_DISTANCE = SUPPORT_Z_THICK / 2.0  # 6.985
 HOLE_ROW_FACE_PLACES = 3
 HOLE_ROW_FACE_TOL = _XX  # 0.254
@@ -634,15 +562,13 @@ for _label, _web in (
             f" under {STUD_TAP_WEB_MIN}"
         )
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  The block depth (.55) is added on the sheet across the right-view
-# section. ---
+# --- Marked-dimension contract: feature -> parametric dimension names shown on
+# the print. Block depth (.55) is added on the sheet in the right-view section.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BlockProfile": {"BlockWidth", "BlockHeight"},
-    # BoreCz was dropped from the print: the sketch dim measures the centre
-    # from the invisible part origin, which sits 0.261 above the bore top -- on
-    # the sheet it read as a (wrong) 12.45 bore radius (blind review round 2).
-    # The centre height is a sheet-added BASIC from the datum-A top seat.
+    # BoreCz is unmarked: it measured from the invisible part origin 0.261 above
+    # the bore top and read as a wrong 12.45 radius (blind review round 2).
+    # Centre height is a sheet-added BASIC from the datum-A top seat.
     "BoreProfile": {"BoreDia"},
     # Datum B, the round slip hole: its Ø, in the hole sketch, and its floor
     # depth (Owner ruling 2026-11-08 (Pedro), #2144 item 11.3: the datum-C

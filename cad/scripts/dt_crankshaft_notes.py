@@ -1,7 +1,8 @@
-r"""Crankshaft drawing prose -- the callouts and the numbered sheet notes.
+r"""Crankshaft drawing prose: callouts and numbered sheet notes.
 
-Imported ONLY by ``draw_crankshaft`` and its offline test (codex #361; see
-``crank_hub_notes``), so a wording edit re-keys the drawing, never the part.
+Imported only by ``draw_crankshaft`` and its offline test (codex #361; see
+``crank_hub_notes``), so wording edits re-key the drawing without rebuilding
+the part.
 """
 
 from __future__ import annotations
@@ -89,21 +90,15 @@ def _clearance(
     )
 
 
-# Note 3: the three fit diameters.  The crankshaft is made last of the fit
-# pairs: each diameter is turned to its mate's bore (the reamers' bores, no
-# band, and MHA-DT-31's 3/8 drilled bore, D27: delegated ruling 2026-11-25
-# (Main), precedent: the fit-necessity rule of the owner-approved fit policy
-# (owner ruling 2026-11-24); owner review #2144), so each prints as a REF and
-# the acceptance prints here
-# once (fit audit 2026-11-23, MHA-DT-31.bore__MHA-DT-11.hub_shaft,
-# MHA-DT-11.journals and MHA-DT-10.bore__MHA-DT-11.pinion_seat; drawing-
-# guidelines rule 4 v2).  Each callout keeps the fit name above its value
-# and SEE NOTE 3 under it.  Note 3 names each mate and the clearance the
-# turning leaves, from the bores' and diameters' analysis bands.  The route
-# cannot ride the callouts: a 45-character row under each diameter ran
-# ~116 mm wide, through the #9 cross-hole's and the 16T pin hole's leaders,
-# the neighbouring blocks and the border (farm round 1 layout audit).  Every
-# block stays as narrow as its value row.
+# Note 3: the three fit diameters. The crankshaft is made last: each diameter
+# is turned to its mate's bore (reamed bores with no band, and MHA-DT-31's 3/8
+# drilled bore per D27, delegated ruling 2026-11-25 Main under owner fit policy
+# 2026-11-24, owner review #2144), so each prints as REF with acceptance here
+# (fit audit 2026-11-23, MHA-DT-31.bore__MHA-DT-11.hub_shaft,
+# MHA-DT-11.journals, MHA-DT-10.bore__MHA-DT-11.pinion_seat; rule 4 v2). Each
+# callout keeps fit name above value and SEE NOTE 3 below; putting the full
+# route under each diameter ran ~116 mm wide through adjacent leaders and the
+# border (farm round 1 layout audit).
 FIT_NOTE_NUMBER = 3
 FIT_CALLOUT = see_note(FIT_NOTE_NUMBER)
 SLIDING_FIT = "SLIDING FIT"
@@ -170,15 +165,12 @@ NECKS = "2X"
 # #991, and 2026-11-13, #1679: accepted for good, as on the original).
 DRIVE_PIN_RIM_NOTE = f"DRIVE-PIN HOLE TO SPIGOT RIM {inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
 
-# Under the native REAM callout on the seat spigot's two blind holes (the
-# .0930 reamer's, no band; the pin is the gauge), two lines of words (rule
-# 7): the purchased dowel's acceptance by feel and the sprocket the pins
-# drive -- the mate the holes' tight locations serve, named once here and
-# not on the location dimensions (rule 7: a location carries its value and
-# band only) -- then their rim (fit audit 2026-11-23,
-# MHA-DT-11.drive_pin_holes).  How far the dowel goes in is the MHA-DT-00
-# step 4 press, not this sheet's (rule 7: an assembly instruction on a part
-# sheet is narration).
+# Under the native REAM callout on the seat spigot's two blind holes (.0930
+# reamer, no band, pin is the gauge), two lines of words (rule 7): dowel
+# acceptance by feel, the driven sprocket (named once here since location
+# dimensions carry value and band only), and the rim wall (fit audit
+# 2026-11-23, MHA-DT-11.drive_pin_holes). Press depth belongs to MHA-DT-00
+# step 4 (rule 7).
 DRIVE_PIN_CALLOUT = "\n".join(
     (
         "MHA-DT-VN-67 PRESSES IN, NOT BY HAND; DRIVES MHA-PD-09",
@@ -204,31 +196,20 @@ KNOCKOUT_CALLOUT_BELOW = (
     f"DRIVE-PIN KNOCKOUT\nWALL {inch_text(DRIVE_PIN_KNOCKOUT_RIM_WORST, 3)} MIN"
 )
 
-# The punched witness on the dome, flagged with a leader to the mark itself
-# (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)).  Its
-# spot is free: the MHA-DT-00 hub step aligns it with the hub's mark before
-# the taper ream, so any spot on the dome serves.  Rule 26: a plain
-# requirement, never BY EYE.  Two rows: a note stacked one word a row read
-# as a five-line callout (rule 7).
+# Punched witness on the dome, flagged with a leader (drawing-guidelines.md
+# rule 7). Any spot on the dome works since MHA-DT-00 aligns it with the hub's
+# mark before taper-reaming. Rule 26 avoids "BY EYE"; two rows avoids a
+# five-line stacked callout (rule 7).
 FIDUCIAL_NOTE = "PUNCH MARK,\nLOCATION NOT CRITICAL"
 
-# The 16T retention-pin hole is match-drilled through the seated pinion's
-# boss at assembly.  Its location is the pinion's own radial hole, dimensioned
-# on MHA-DT-10 from its boss face, so the callout names that hole as the
-# route (rule 4: transferring through the mate; rule 26: a location is never
-# a sentence such as AT BOSS MID-LENGTH).  The size line carries the pin's
-# REF diameter (the hole is reamed to fit the pin), so no dimension stands on
-# the hole's hidden edges (rule 9).  Two lines in all (rule 7; round 3: the
-# REF size line counts as words): the route through the pinion's pin hole
-# (MATCH-REAM THRU, the fleet's match-at-assembly form), then the fit by its
-# standard name with its bench acceptance (rule 4: a matched fit states its
-# acceptance; round-2 review).  Both match the MHA-DT-10 sheet's own wording
-# for this pin (DRIVE FIT ON PIN MHA-DT-29; NOT REMOVABLE BY HAND), so the two
-# sheets agree.  The pin's flush ends are the MHA-DT-00 step 4 setting, not
-# this sheet's (rule 7).  The fit row is last and the longest: SolidWorks
-# starts the note's leader at the end of its last row, so it leaves the
-# text's right end and drops right of the Ø.3125's block (farm round 1: from
-# a short last row it ran through that block).
+# 16T retention-pin hole is match-reamed at assembly through the seated
+# pinion's radial hole (dimensioned on MHA-DT-10 from its boss face, rules 4
+# and 26). Size line prints REF pin diameter so no dimension attaches to hidden
+# edges (rule 9). Two lines total (rule 7; round 3 counts the REF size line as
+# words), matching MHA-DT-10's wording (DRIVE FIT ON PIN MHA-DT-29; NOT
+# REMOVABLE BY HAND). Flush pin ends belong to MHA-DT-00 step 4 (rule 7).
+# Keeping the fit row last and longest makes SolidWorks start the leader from
+# its right end, clearing the Ø.3125 block (farm round 1).
 PINION_PIN_CALLOUT = "\n".join(
     (
         f"(<MOD-DIAM>{inch_text(pinion.PIN_DIA, pinion.PIN_HOLE_DIA_PLACES)})"
@@ -237,16 +218,10 @@ PINION_PIN_CALLOUT = "\n".join(
     )
 )
 
-# Where the shop may drill a lathe centre hole (drawing-guidelines.md rule
-# 11): the plain far end, flagged here, and the dome end only as numbered
-# note 4 allows (owner ruling 2026-11-20, #2369: in extra stock past the
-# dome, none in the finished dome).  Note 4 names the dome itself, so it stands as a general
-# numbered note; this leadered row names only its own end (rule 7: flag it
-# where it applies; Codjiflo on #3158: a "SEE NOTE 4" here pointed from the
-# plain end at the dome).  The leader to the plain end's rim is what names
-# that end; the unleadered "AT PLAIN END" row named an end the sheet never
-# identified.  The finished dome keeps no centre: its punched witness
-# (FIDUCIAL_NOTE) is a separate, required mark on the finished sphere. Two
-# rows of words at most (rule 7); the drawing identifies the plain end in
-# FRONT, not by the isometric's apparent top/bottom orientation.
+# Lathe centre permission (drawing-guidelines.md rule 11): plain far end
+# flagged here by leader to its rim in the Front view, dome end covered by general
+# note 4 (owner ruling 2026-11-20, #2369: extra stock past dome OK, no centre
+# in finished dome). No "SEE NOTE 4" here (Codjiflo on #3158: pointed from the
+# plain end to the dome). The dome's punch mark (FIDUCIAL_NOTE) is separate.
+# At most two rows (rule 7).
 CENTRES_NOTE = "LATHE CENTRE OK\nAT THIS END"

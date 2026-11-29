@@ -1,29 +1,28 @@
 r"""Empirical revalidation of the LocalLinearPattern retirement claims (#8 era).
 
-History under test (build_ch_channel_assembly.py:1030 comment + the #8 memory):
+Claims under test (from the ``build_ch_channel_assembly.py:1030`` comment and
+the #8 memory):
 
-  H1  the pattern direction sense, taken from the pivot shaft's cylindrical
-      face, resolves unreliably at 20 channels (clean at 3) -- flips are real
-      and scale-dependent;
-  H2  the sense is NONDETERMINISTIC (varies across identical trials);
-  H3  "the API exposes no sense override" -- contradicted on paper by BOTH
-      ``FeatureLinearPattern5``'s ``FlipDir1`` argument (the adapter hard-codes
-      it ``False``) and ``ILocalLinearPatternFeatureData.D1ReverseDirection``.
+  H1  The pattern direction sense, taken from the pivot shaft's cylindrical
+      face, flips unreliably at 20 channels while staying clean at 3.
+  H2  The sense is nondeterministic across identical trials.
+  H3  "The API exposes no sense override", contradicted on paper by both
+      ``FeatureLinearPattern5``'s ``FlipDir1`` argument (hard-coded ``False``
+      in the adapter) and ``ILocalLinearPatternFeatureData.D1ReverseDirection``.
 
-Method: one fresh throwaway assembly per trial (NEVER saved): grounded
-pivot-shaft, one pivot-bushing seed at the top inter-channel gap, then the
-retired production call verbatim -- ``pattern_components_linear`` with
-``direction_point`` on the shaft OD (the historic face pick). The judge is the
-instances' origin Z read back via ``component_transform`` -- NEVER a property
-read-back (belt/chain lesson: definition getters lie). Trials: R reps for each
-N in {3, 20}; then the ``FlipDir1=True`` raw-COM variant; then the
-``D1ReverseDirection`` definition rewrite on a live pattern.
+Method: one fresh throwaway assembly per trial (never saved) with a grounded
+pivot-shaft and one pivot-bushing seed at the top inter-channel gap, calling
+the retired ``pattern_components_linear`` with ``direction_point`` on the shaft
+OD. Sense is judged from instance origin Z via ``component_transform`` (not
+definition getters, which can mislead). Runs ``REPS`` trials for N in {3, 20},
+then tests raw-COM ``FlipDir1=True`` and a post-create ``D1ReverseDirection``
+definition rewrite.
 
 Verdicts printed at the end:
   * flip rate per (N, variant) -> H1/H2 confirmed or refuted;
-  * whether FlipDir1 / D1ReverseDirection actually MOVE instances -> H3.
+  * whether FlipDir1 / D1ReverseDirection actually move instances -> H3.
 
-Run (SolidWorks open, seat free; ~10-20 min)::
+Run with SolidWorks open (~10-20 min)::
 
     uv run python cad\scripts\diagnostics\diag_pattern_sense.py
 """
@@ -102,8 +101,8 @@ def _classify(zs: list[float], n: int) -> str:
 def _fresh_rig(adapter) -> str:
     """New throwaway assembly: grounded shaft + one bushing seed. Never saved.
 
-    Closes every open document first -- ~15 trials would otherwise pile up
-    ~15 abandoned scratch assemblies in the session."""
+    Closes every open document first so ~15 trials do not accumulate abandoned
+    scratch assemblies in the session."""
     adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
     check("create_assembly", adapter.create_assembly())
     place_component(
@@ -127,10 +126,10 @@ def _pattern_adapter(adapter, seed: str, n: int):
 
 
 def _pattern_axis(adapter, seed: str, n: int, flip: bool):
-    """The REVIVED production shape: explicit reference-axis direction
-    (BankZ = Top ∩ Right) + the plumbed flip_direction -- what
-    build_ch_channel_assembly._pattern_bank now ships. Measures whether the
-    axis pick is sense-deterministic and which flip value lands 'down'."""
+    """Production shape from ``build_ch_channel_assembly._pattern_bank``:
+    explicit reference-axis direction (BankZ = Top ∩ Right) with
+    ``flip_direction``. Tests whether the axis pick is sense-deterministic and
+    which flip value lands 'down'."""
     axis = (adapter.create_axis(
         CreateAxisParameters(mode="two_planes", planes=["Top Plane", "Right Plane"])
     )).data.name
@@ -143,8 +142,8 @@ def _pattern_axis(adapter, seed: str, n: int, flip: bool):
 
 
 def _pattern_raw_flip(adapter, seed: str, n: int):
-    """FeatureLinearPattern5 with FlipDir1=True -- the creation-time override
-    the adapter never exposed. Mirrors _pattern_components_linear_impl."""
+    """FeatureLinearPattern5 with FlipDir1=True (creation-time override not
+    exposed by the adapter). Mirrors ``_pattern_components_linear_impl``."""
     model = adapter.currentModel
     _sw_asm._select_pattern_components(adapter, [seed])
     direction_type = _sw_feat._select_reference_point(
@@ -156,7 +155,7 @@ def _pattern_raw_flip(adapter, seed: str, n: int):
     before = _sw_feat._tree_snapshot(adapter)
     feature = fm.FeatureLinearPattern5(
         int(n), float(PITCH) / 1000.0, 1, 0.0,
-        True,   # FlipDir1  <-- the ONLY change vs the adapter
+        True,   # FlipDir1 (only difference vs the adapter)
         False, "", "", False, False, False, False, True, True,
         False, False, False, False, 0.0, 0.0, False, False,
     )
@@ -166,10 +165,10 @@ def _pattern_raw_flip(adapter, seed: str, n: int):
 
 
 def _try_reverse_direction(adapter, pattern_name: str) -> str:
-    """Attempt the post-create D1ReverseDirection rewrite; judge by TRANSFORMS.
+    """Attempt a post-create D1ReverseDirection rewrite, judged by transforms.
 
-    Returns 'moved', 'inert' or 'failed(<why>)'. Property read-backs are not
-    trusted -- only a real instance-Z change counts (belt/chain lesson)."""
+    Returns 'moved', 'inert', or 'failed(<why>)'. Only an actual instance-Z
+    change counts (definition getters are not trusted)."""
     model = adapter.currentModel
     before = _bushing_zs(adapter)
     feat = adapter._attempt(lambda: model.FeatureByName(pattern_name), default=None)
@@ -182,7 +181,7 @@ def _try_reverse_direction(adapter, pattern_name: str) -> str:
     log(f"    AccessSelections -> {ok!r}")
     try:
         defn.D1ReverseDirection = True
-    except Exception as exc:  # noqa: BLE001 -- probe reports, never hides
+    except Exception as exc:  # noqa: BLE001
         adapter._attempt(lambda: defn.ReleaseSelectionAccess(), default=None)
         return f"failed(set: {exc})"
     done = adapter._attempt(lambda: feat.ModifyDefinition(defn, model, None), default=None)

@@ -1,11 +1,9 @@
-r"""Connecting-rod dimensional contract -- the single source of truth shared by
-the part build (``build_ch_connecting_rod.py``) and its manufacturing drawing
-(``draw_ch_connecting_rod.py``).
+r"""Dimensional contract shared by ``build_ch_connecting_rod.py`` and
+``draw_ch_connecting_rod.py``.
 
-PURE DATA, no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the pattern).
-The nominal geometry here MUST match the constants in build_ch_connecting_rod.py
-(the test cross-checks the load-bearing ones); the marked-dimension -> kept map
-is the drift alarm the offline test enforces.
+Pure data with no SolidWorks/COM imports (see ``dt_crank_arm_spec`` for the
+build-graph split). Nominals must match ``build_ch_connecting_rod.py`` (checked
+by the offline drawing test along with ``ch_connecting_rod_notes.DRAWING_DIMENSIONS``).
 """
 
 from __future__ import annotations
@@ -27,7 +25,7 @@ from _surface_finish import MACHINED_UM, SurfaceFinishControl
 # the centre distance is the kinematic closure and stays exact.
 UNIT = drawing_unit("parts/ch-connecting-rod", _config.parts("ch-connecting-rod"))
 
-# --- Nominal geometry (DIMENSIONS.md "Chapter 13 - Connecting rods"). ---
+# Nominal geometry (DIMENSIONS.md "Chapter 13 - Connecting rods").
 # Close the actual phased cam centre to the level rocker's pin. The rocker
 # bank is fixed; raising the drive axis changes this physical rod length.
 _HOME_PIN_XY = (
@@ -75,19 +73,14 @@ RING_THICKNESS = 4.318  # .170
 # datum-B offsets, which print .16 exactly at the sheet's two places.
 SHANK_WIDTH = 8.128  # .32
 SHANK_THICKNESS = 3.302  # .13
-# --- Fork (the U-shaped clevis straddling the .098 +/-.001 rocker strap). ---
-# The rod is flat: ring, shank and fork share one mid-plane (z = 0), the cam
-# plane, which is also the arm plane (rocker_bank_layout.ARM_MID_DZ). Two tines
-# straddle the arm; the bridge joining them sits below the arm's bottom edge;
-# the pin hole runs through both tines on the rod axis at CENTER_DISTANCE.
-# Each gap between neighbouring straps holds one tine of each neighbouring
-# rod, so both tines and the slot carry explicit bands (Main ruling 2026-10,
-# option b), located from one finished fork face (#982): the near tine prints
-# from that face, the slot as a size, the far tine as the same tine size
-# (2X), and the fork over the tines as a reference. The arms float on the
-# pivot shaft (#3114), so that gap is judged with two neighbours closed up
-# hub on hub: 0.35 mm MIN (running floor plus spare) to the neighbouring
-# fork at the worst case (sh_vn_pivot_pin_rod_spec checks it).
+# Fork (U-shaped clevis straddling the .098 +/-.001 rocker strap).
+# Ring, shank, and fork share mid-plane z = 0 (cam/arm plane,
+# rocker_bank_layout.ARM_MID_DZ). Because each inter-strap gap holds one tine
+# from each adjacent rod, tines and slot carry explicit bands (Main ruling
+# 2026-10 option b) referenced from one finished fork face (#982): near tine
+# from datum face, slot as a size, far tine as 2X tine size, overall fork as
+# REF. Floating arms (#3114) are checked hub-on-hub with 0.35 mm MIN clearance
+# between adjacent forks (sh_vn_pivot_pin_rod_spec).
 FORK_WIDTH = 9.906  # .39 across the fork (X), crown radius FORK_WIDTH / 2 on the pin
 # Slot = the arm's thickest strap + the 0.10 running floor at its least,
 # centred on its band so the ring-to-slot offset stays even.
@@ -141,40 +134,30 @@ FORK_CROTCH_BELOW_PIN = 14.732 - FORK_WIDTH / 2.0  # SlotDepth .58
 # The fork boss's root step onto the shank. The bridge below the slot floor
 # (ForkBossLength less SlotDepth, both .XX from the crown top) keeps .080 MIN.
 FORK_BASE_BELOW_PIN = 18.034 - FORK_WIDTH / 2.0  # ForkBossLength .71
-# The MHA-SH-VN-58 rod pivot pin presses into this hole through both tines and
-# runs in the arm's #47 rod hole (user ruling 2026-10-09, PR #1292 review F1,
-# press fit as the bar pin; sh_vn_pivot_pin_rod_spec holds the fit budget).
-# Owner ruling 2026-11-24, fit audit question 3: reamed with the .0775 reamer
-# and printed with no band, the pin itself the gauge (it presses in, it does
-# not enter by hand); a pin that enters by hand rejects the rod (owner ruling
-# 2026-11-28). The model sits at the reamer's size, which the sheet prints;
-# PIN_HOLE_LIMITS is the ANALYSIS band, what the reamer is modelled to cut
-# (sh_vn_pivot_pin_spec.HOLE_REAMED_LIMITS), not a printed limit. No
-# countersink: the reamed hole runs straight through each tine, so the
-# tine's whole thickness is the pin's land.
+# MHA-SH-VN-58 rod pivot pin presses through both tines and runs in the arm's
+# #47 hole (user ruling 2026-10-09, PR #1292 review F1; sh_vn_pivot_pin_rod_spec).
+# Owner ruling 2026-11-24 (fit audit Q3): reamed with .0775 reamer, printed
+# with no band; the pin is the gauge (hand entry rejects the rod, owner ruling
+# 2026-11-28). Model uses reamer size; PIN_HOLE_LIMITS is an unprinted analysis
+# band (sh_vn_pivot_pin_spec.HOLE_REAMED_LIMITS). No countersink so full tine
+# thickness carries the press fit.
 PIN_HOLE_LIMITS = (1.9685, 1.97866)  # .0775-.0779 in, the reamer's cut
 PIN_HOLE_DIA = 1.9685  # .0775 in, the reamer
 if PIN_HOLE_DIA != PIN_HOLE_LIMITS[0]:
     raise AssertionError("the pin hole's model must be its reamer's size")
-# Every other inside corner a radius this size can seat in -- the slot
-# floor's two and the two ledges where the shank's faces meet the fork's root
-# step -- is one modelled fillet, inside the title block's INSIDE CORNERS
-# R.040 MAX, which governs them on the print (machinist review: a tighter
-# all-corners MAX named no function). The shank's four corners onto the
-# ring's OD and the fork's step keep the 1/8 in end mill's radius and print
-# their own R.065 (owner ruling 2026-11-23, tool audit Q9;
-# ch_connecting_rod_notes.SHANK_CORNER_R). The two corners where a shank
-# face meets the ring's OD are modelled sharp under the title block's MAX:
-# the ring stands .015 over the shank's near face, less than this radius,
-# and .025 over its far face at nominal only
-# (build_ch_connecting_rod.RING_STEPS). That ceiling still clears the arm over
-# the slot floor (the offline drawing test checks it against
-# sh_vn_pivot_pin_rod_spec), and stays well inside half the slot.
+# Modelled fillet for slot-floor corners and shank-to-fork-step ledges, inside
+# title-block INSIDE CORNERS R.040 MAX (which governs on the print). Shank-to-
+# ring and shank-to-fork-step plan corners keep the 1/8 in end mill radius and
+# print R.065 (owner ruling 2026-11-23, tool audit Q9;
+# ch_connecting_rod_notes.SHANK_CORNER_R). Shank-face-to-ring-OD steps (.015
+# near, .025 far at nominal, build_ch_connecting_rod.RING_STEPS) stay sharp
+# under title-block MAX. R.040 MAX clears the arm over the slot floor
+# (checked against sh_vn_pivot_pin_rod_spec).
 INSIDE_CORNER_R = 0.5  # model only, never printed
 if 2.0 * INSIDE_CORNER_R >= FORK_SLOT_WIDTH + FORK_SLOT_BAND[1]:
     raise AssertionError("the slot floor's corner radii meet across the slot")
 
-# --- Derived spans (mirror build_ch_connecting_rod). ---
+# Derived spans (mirror build_ch_connecting_rod).
 RING_OUTER_RADIUS = RING_OUTER_DIA / 2.0
 FORK_CROWN_RADIUS = FORK_WIDTH / 2.0  # centred on the pin
 FORK_TOP_Y = CENTER_DISTANCE + FORK_CROWN_RADIUS  # crown top
@@ -189,16 +172,9 @@ SURFACE_FINISHES = (
 )
 
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  build_ch_connecting_rod marks exactly these; draw_ch_connecting_rod
-# keeps exactly their union across its per-view ``keep`` maps. ---
-# The marked-dimension contract moved to ``ch_connecting_rod_notes`` with the rest
-# of the drawing-only data (codex #354): it changes for drawing-only mark/keep
-# updates, and ``build_ch_channel_assembly`` imports this module.
-
-# Drawing prose (DRAWING_NOTES / ISOMETRIC_VIEW_NOTE) lives in
-# ch_connecting_rod_notes.py so assemblies importing this spec never inherit a
-# notes edit into their rebuild closure (codex #354).
+# Marked-dimension contract and drawing prose (DRAWING_NOTES /
+# ISOMETRIC_VIEW_NOTE) live in ``ch_connecting_rod_notes`` (codex #354) so
+# drawing-only edits never rebuild ``build_ch_channel_assembly``.
 
 
 # Manufacturing GD&T limits: the sheet prints the inch text, the budgets read

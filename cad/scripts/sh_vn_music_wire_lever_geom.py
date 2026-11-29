@@ -1,16 +1,16 @@
-r"""Lever-wire endpoint/yoke solver -- the DRAWING-FREE nominal module.
+r"""Lever-wire endpoint and yoke solver (drawing-free nominal geometry).
 
-PURE DATA + math, no SolidWorks/COM imports and no drawing-contract imports.
-``build_sh_vn_music_wire`` consumes these to build its LeverWire member;
-``build_mg_magnifying_wheel`` (the yoke point) and
-``build_mg_magnifier_assembly`` (the endpoint anchors) import from HERE, not the
-producer. Print-note edits therefore cannot enter their geometry closures.
+Pure data and math with no SolidWorks/COM or drawing-contract imports.
+``build_sh_vn_music_wire`` builds its LeverWire member from this module, and
+``build_mg_magnifying_wheel`` (yoke point) and ``build_mg_magnifier_assembly``
+(endpoint anchors) import from here so print-note edits stay out of their
+geometry closures.
 
-The derivation: the wire runs from the output fixture's hook to the XY-tangent
-point on the brass drum (``mg_wheel_drum_geom``) pressed on the wheel's
-front spigot; the wire part's Top plane (through the drum end, normal to the
-wire) carrying the drum-pitch yoke point linearizes the inextensible-wire coupling
-at the rest pose. The run is a straight rest-pose line (no wrap modelling).
+The wire runs straight (rest pose, no wrap modelling) from the output fixture's
+hook to the XY-tangent point on the brass drum (``mg_wheel_drum_geom``) pressed
+on the wheel's front spigot. The wire part's Top plane (through the drum end,
+normal to the wire) carries the drum-pitch yoke point, linearizing the
+inextensible-wire coupling at the rest pose.
 """
 
 from __future__ import annotations
@@ -58,12 +58,11 @@ TOGGLE_LENGTH = 3.175  # 1/8
 
 # --- endpoint anchors (magnifier frame; asserted by build_mg_magnifier_assembly)
 #
-# DEPTH RE-ANCHOR (option A1, #1559, ch30 p.4): the side view shows the whole
-# output line -- the lever, its thumb screw, the vertical rod, this wire, the
-# wheel, the rim wire, the pen rod -- as ONE plumb plane at the machine front.
-# The magnifying group sits in the drum's wire lane (DRUM_END_Z), so the hook
-# and the drum end share one depth and the wire runs straight down that plane,
-# clearing the rim, spokes and boss only in XY (``run_gaps``).
+# Depth re-anchor (option A1, #1559, ch30 p.4): the side view places the output
+# line (lever, thumb screw, vertical rod, this wire, wheel, rim wire, pen rod)
+# in one plumb plane at the machine front. The magnifying group sits in the
+# drum's wire lane (DRUM_END_Z), so hook and drum end share one depth and the
+# wire clears the rim, spokes, and boss only in XY (``run_gaps``).
 CLAMP_X = 150.0  # sliding clamp / vertical rod / fixture line
 # The wire wraps the output fixture's turned spigot groove and leaves it at
 # screw-axis height, in the rod's own plane. The fixture yaws about the vertical
@@ -114,7 +113,7 @@ _THETA = tangent_theta(HOOK_X, HOOK_Y)
 TANGENT_CLOCK_DEG = 180.0 - math.degrees(_THETA)
 
 WIRE_START = (HOOK_X, HOOK_Y, HOOK_Z)  # groove front tangent, hook end
-WIRE_END = tangent_end(HOOK_X, HOOK_Y)  # drum end = the PART ORIGIN
+WIRE_END = tangent_end(HOOK_X, HOOK_Y)  # drum end (part origin)
 WIRE_LEN = round(math.dist(WIRE_START, WIRE_END), 3)
 
 
@@ -155,20 +154,19 @@ for _key, _gap in RUN_GAPS.items():
         raise AssertionError(f"lever wire run: {_key} gap {_gap:.3f} < {CLEARANCE}")
 
 # --- WIRE-1 yoke (the coupling mate's geometry) -------------------------------
-# The wheel-side yoke point: on the drum PITCH circle (drum radius + wire
-# radius -- where the wire centreline rides) at the SAME tangency azimuth, in
-# the wheel's mid-plane (the wheel part's Front plane).
+# Wheel-side yoke point on the drum pitch circle (drum radius + wire radius,
+# where the wire centreline rides) at the same tangency azimuth, in the wheel's
+# mid-plane (Front plane).
 YOKE_PITCH_R = DRUM_WIRE_R  # 9.85: wire-centreline pitch
 YOKE_POINT = (
     WHEEL_X + YOKE_PITCH_R * math.cos(_THETA),
     WHEEL_BAR_Y + YOKE_PITCH_R * math.sin(_THETA),
     WHEEL_MID_Z,
 )
-# The coupling plane is the wire part's own Top plane (through the drum end,
-# perpendicular to the wire axis). Option A1 makes the run coplanar with the
-# drum lane, so the yoke point has no z step from the wire end, and its XY
-# offset is radial -- perpendicular to the wire by tangency. Its signed distance
-# along the wire axis is therefore zero: the yoke point lies ON Top.
+# Coupling plane: the wire part's Top plane (through the drum end, normal to
+# the wire axis). Under option A1 the run is coplanar with the drum lane (zero
+# z step) and its XY offset is radial (perpendicular to the wire by tangency),
+# so the signed axial distance is zero and the yoke point lies on Top.
 _Y_LOCAL = [(s - e) / WIRE_LEN for s, e in zip(WIRE_START, WIRE_END, strict=True)]
 _YOKE_AXIAL = sum(
     (q - e) * y for q, e, y in zip(YOKE_POINT, WIRE_END, _Y_LOCAL, strict=True)

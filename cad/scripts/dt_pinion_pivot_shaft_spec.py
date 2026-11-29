@@ -1,18 +1,16 @@
-r"""Pure-data dimensional contract shared by the pinion strap torque shaft
-(MHA-DT-19) and its manufacturing drawing.
+r"""Pure-data dimensional contract for the pinion strap torque shaft (MHA-DT-19)
+and its manufacturing drawing.
 
-PURE DATA, no SolidWorks/COM imports.  A plain Ø6.35 steel shaft with a
-shallow spherical crown at each end -- the pivot the two swing straps rock on.
+No SolidWorks/COM imports. Plain Ø6.35 steel shaft with shallow spherical
+crowns at both ends; the two swing straps rock on it.
 
-Part frame: axis along Z, origin on the axis at the FRONT end of the cylinder,
-the body running toward +Z.  It is modelled as one Right-plane half-profile
-revolved (sketch u = -z), so the diameter and the body length import into
-the side view (drawing-guidelines.md rule 11 (turned parts read like the
-lathe)), one Right-plane revolved crown at each end, and one Right-plane cut
-for both pin holes, whose sketch also carries the overall length between the
-two crown tips.  The nominals drive the part's named equation globals AND
-the drawing's coordinate math; the marked-dimension map keeps the part marks
-and the drawing in lockstep (``test_dt_pinion_pivot_shaft_drawing.py``).
+Part frame: axis along Z, origin on the axis at the front end of the cylinder,
+body toward +Z. Modeled as a Right-plane half-profile revolve (sketch u = -z)
+so diameter and body length import into the side view (drawing-guidelines.md
+rule 11), plus Right-plane revolved crowns at both ends and one Right-plane cut
+for both pin holes (carrying overall tip-to-tip length). Nominals drive part
+equation globals and drawing coordinate math; ``DRAWING_DIMENSIONS`` matches
+part marks and drawing keeps (``test_dt_pinion_pivot_shaft_drawing.py``).
 """
 
 from __future__ import annotations
@@ -41,21 +39,19 @@ SHAFT_LEN = TORQUE_SHAFT_LEN
 CAP_SAG = 1.27  # .05; shallow spherical crown height at each end
 CAP_RADIUS = ((SHAFT_DIA / 2.0) ** 2 + CAP_SAG**2) / (2.0 * CAP_SAG)
 SHAFT_DIA_BAND = SHAFT_H
-# U27 (Main, 2026-09-24): the length carries the title-block band, not a
-# tight one (#290: .XX, since the rig's stacks read it).  Pinned to the straps
-# (option E-a) the shaft rides the cluster's end play (0.25 +/- 0.10): drilled
-# back-flush at the back stop, its back end then sits inside the back block,
-# still bearing the shallowest one's floor past its flush setting
+# U27 (Main, 2026-09-24): length uses the title-block .XX band (#290, read by
+# rig stacks). Pinned to the straps (option E-a), the shaft rides the cluster's
+# 0.25 +/- 0.10 end play; drilled back-flush at the back stop, its back end
+# stays inside the back block while still bearing past its flush floor
 # (pinion_rig_layout.torque_shaft_back_bearing_stack).
-# Nothing stands on the shaft's axis past either block: the nearest body, the
-# MHA-DT-16 lever, rides the lift rod 18.63 off it -- hub 8.95 radial clear,
-# arm >= 12.42 clear over the -82 degree throw (test_dt_drive_train_support_layout::
-# test_torque_shaft_length_band_clears_both_ends).
-# Decimal places are the tolerance (drawing-guidelines.md rule 3).  The body
-# length, its crown height and the overall length read the title-block .XX
-# row; the O.D. carries its running band and the spring pin's hole its
-# +.0025/0 band at four places.  The crown's sphere radius is a reference: the
-# crown height on the toleranced diameter already fixes it.
+# Nothing stands on the shaft axis past either block: the nearest body,
+# MHA-DT-16 lever, rides the lift rod 18.63 off axis (hub 8.95 radial clear,
+# arm >= 12.42 clear across the -82 deg throw;
+# test_dt_drive_train_support_layout::test_torque_shaft_length_band_clears_both_ends).
+# Decimal places set tolerance (drawing-guidelines.md rule 3): body length,
+# crown height, and overall length use .XX; OD carries its running band and the
+# spring-pin hole carries +.0025/0 at four places. Crown sphere radius is REF
+# because crown height and toleranced diameter fix it.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "ShaftProfile": {"ShaftDia": 4, "ShaftLength": 2},
     "CapFrontProfile": {"CapFrontSag": 2, "CapFrontR": 2},
@@ -63,13 +59,11 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
 }
 
 # Option E-a set pins (dt_vn_pinion_strap_pin_spec): one cross hole under each
-# MHA-DT-14 strap, match-drilled together with the strap's cross hole (owner
-# ruling 2026-11-21: the strap arrives undrilled) with the
-# shaft back-flush and the cluster at the back stop -- the fit-up stack the
-# assembly shows (pinion_rig_layout) -- so they sit at its strap mid-planes,
-# from the front end (local z 0).  The print
-# carries no station: the strap sets it at assembly, so a printed one would be
-# a second, conflicting specification on a shaft whose length floats +/-.01.
+# MHA-DT-14 strap, match-drilled through the undrilled strap (owner ruling
+# 2026-11-21) with the shaft back-flush and the cluster at the back stop
+# (pinion_rig_layout), placing them at the strap mid-planes from local z 0.
+# The print omits the station because the strap sets it at assembly while shaft
+# length floats +/-.01.
 PIN_HOLE_DIA = _strap_pin.HOLE_DIA
 PIN_HOLE_BAND = _strap_pin.HOLE_BAND  # the spring pin's functional band
 PIN_HOLE_Z = TORQUE_SHAFT_PIN_HOLE_Z  # (front, back), pinion_rig_layout
@@ -97,15 +91,13 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 if len(DRAWING_PRECISION_BY_NAME) != sum(map(len, DRAWING_PRECISION.values())):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
-# The two crowns are one recipe: the front one prints for BOTH ENDS.
+# Both crowns share one recipe; the front callout prints "BOTH ENDS".
 CROWN_CALLOUT = "BOTH ENDS"
 OVERALL_LEN = SHAFT_LEN + 2.0 * CAP_SAG  # tip to tip, a reference
 
 # Part-specific facts a machinist cannot read off the views
-# (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)).
-# A 7.4 in long 1/4 in bar is turned between centres; nothing bears on either
-# crown's apex, so a centre hole there does no harm.
+# (drawing-guidelines.md rule 7). A 7.4 in long 1/4 in bar is turned between
+# centres; nothing bears on either crown apex, so centre holes are acceptable.
 DRAWING_NOTES = "CENTRES OK."
-# The isometric renders at ISO_SCALE (1, 2) while the sheet/title block reads
-# 1:1, so without this the pictorial is silently half scale.
+# Isometric renders at ISO_SCALE (1, 2) while sheet/title block reads 1:1.
 ISO_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"

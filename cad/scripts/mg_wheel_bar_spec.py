@@ -1,12 +1,10 @@
-r"""Wheel-bar dimensional contract -- the single source of truth shared by the
-part build (``build_mg_wheel_bar.py``) and its manufacturing drawing
-(``draw_mg_wheel_bar.py``).
+r"""Dimensional contract shared by ``build_mg_wheel_bar.py`` and
+``draw_mg_wheel_bar.py``.
 
-PURE DATA, no SolidWorks/COM imports.  The bar nominals live in the drawing-FREE
-``mg_wheel_bar_geom`` module (the assembly imports the depth + clamp stations); they
-are re-exported here for the drawing-side consumers and the offline lockstep
-test, which asserts the part marks and the drawing keeps EXACTLY
-``DRAWING_DIMENSIONS``.
+Pure data with no SolidWorks/COM imports. Bar nominals live in
+``mg_wheel_bar_geom`` (drawing-free so assemblies can import depth and clamp
+stations) and are re-exported here for drawing consumers and the offline test
+checking part marks and drawing keeps against ``DRAWING_DIMENSIONS``.
 """
 
 from __future__ import annotations
@@ -56,12 +54,10 @@ AXLE_BORE_STATION = AXLE_BORE_X - LEFT_END_X  # 61.0
 # It prints .XX: at the title block's .X (+/-.1) the walls under the bores
 # would fail the floor.
 BAR_SIDE_PLACES = 2
-# The bore row reads from the TOP face, the face the pen-hanger strap's top is
-# flush with and the top assembly sets the bar by. All four holes share the
-# one drawn centreline, so the row prints once, at the clamp pair's .197 (the
-# title block's .XXX the MHA-SH-02 tap stack below needs); the hanger hole and
-# the axle bore take the same limits (machinist review fanout/mg r5: one line
-# printed .20 and .197 read as a purposeless .003 offset).
+# Bore row locates from the top face (flush with pen-hanger strap top; top
+# assembly registers the bar here). All four holes share one centreline and
+# print once at .197 (.XXX needed by MHA-SH-02 tap stack; machinist review
+# fanout/mg r5: printing .20 and .197 on one line read as a .003 offset).
 BORE_ROW_FROM_TOP = BAR_TOP_ABOVE_ROW  # 5.0
 BORE_ROW_PLACES = 3
 # The clamp holes' position band, a fixed-fastener stack as on the support bar
@@ -85,21 +81,15 @@ BORE_ROW_PLACES = 3
 CLAMP_POSITION_PLACES = 3
 CLAMP_POSITION_BAND = printed_band_mm(CLAMP_POSITION_PLACES, unit=UNIT)
 
-# drawing-guidelines.md rule 17 (walls and webs), at the FULL worst case:
-# - the locating bands: each row at its band from the top face, the stations
-#   at theirs from the left end, the bar at its title-block least height;
-# - each bore at its largest (DRILLED HOLES +.004);
-# - 0.3 deg drill run-off over the deepest bar (its printed depth's maximum):
-#   every hole is drilled on the mill into faces cut in an earlier setup;
-# - the title block's edge break on both exposed edges of each wall, the
-#   hole's rim and the bar's edge at the face.
-# The row and the stations keep millimetre nominals other parts read, so each
-# is judged at the limits its rounded inch value prints. No tap on this bar,
-# so no tap-major term.
-# The run-off term is the repo's 0.3 deg drilling process allowance
-# (sh_column_clamp_fit.EAR_DRILL_WANDER_DEG). The title block's general
-# ANGULAR +/-1 deg does not govern the drilled-axis squareness of a plain hole
-# (owner ruling 2026-10-27, #2000), so it is not charged here.
+# drawing-guidelines.md rule 17 at full worst case:
+# - locating bands (row from top face, stations from left end, least bar height),
+# - largest bore (DRILLED HOLES +.004),
+# - 0.3 deg drill run-off (sh_column_clamp_fit.EAR_DRILL_WANDER_DEG) over
+#   maximum printed bar depth (title-block ANGULAR +/-1 deg does not apply to
+#   plain drilled squareness, owner ruling 2026-10-27 #2000),
+# - title-block edge break on both exposed wall edges (hole rim and bar edge).
+# Row and stations keep mm nominals read by other parts, evaluated at their
+# rounded printed inch limits. No taps on this bar.
 DRILL_RUNOFF_DEG = 0.3
 # The title block's BREAK SHARP EDGES row, its larger of radius and chamfer.
 EDGE_BREAK = max(edge_break_radius_mm(unit=UNIT), edge_break_chamfer_mm(unit=UNIT))
@@ -167,18 +157,14 @@ WALL_CALLOUT_MIN_IN = {
     for bore in BORE_BANDS
 }  # axle bore .074, hanger hole .076, clamp holes .070
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows.  The bar depth is the extrude's named depth, at the title
-# block's .XXX, naming the axle-end stack it sets (mg_wheel_axle_spec).
-# The 3/16 drilled axle bore is a sketch-cut whose diameter (no band of its
-# own: the DRILLED HOLES row) and station from the left end are model
-# dimensions.  The three screw bores
-# are native Hole Wizard clearance holes (sizes on their native callouts);
-# their stations from the left end and the row's drop from the top face ride
-# the hidden BoreRowReference sketch, driven by the same equations as the
-# Hole Wizard placement points; its BoreRowFromTop drives the hanger and axle
-# row and stays off the print (the clamp row's .197 dimensions the one line).
-# ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. BarDepth prints at title-block .XXX for the axle-end stack
+# (mg_wheel_axle_spec). The 3/16 drilled axle bore is a sketch-cut whose
+# diameter (DRILLED HOLES row) and left-end station are model dims. The three
+# screw bores are Hole Wizard clearance holes (native callouts); their left-end
+# stations and top-face row drop ride the hidden BoreRowReference sketch
+# (BoreRowFromTop stays off the print since ClampRowFromTop .197 dimensions the
+# shared line).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BarProfile": {"Length", "Side"},
     "Bar": {"BarDepth"},

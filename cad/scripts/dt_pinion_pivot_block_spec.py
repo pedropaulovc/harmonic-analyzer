@@ -1,24 +1,17 @@
-r"""Pinion-pivot-block dimensional contract -- the single source of truth shared
-by the part build (``build_dt_pinion_pivot_block.py``) and its manufacturing
-drawing (``draw_dt_pinion_pivot_block.py``).
+r"""Pinion-pivot-block dimensional contract shared by ``build_dt_pinion_pivot_block.py``
+and ``draw_dt_pinion_pivot_block.py``.
 
-PURE DATA, no SolidWorks/COM imports: the nominal geometry (the "editable
-knobs"), the derived spans the drawing needs for its view math, and the
-marked-dimension -> kept-dimension NAME map.  Keeping this in ONE module means
-a rename or a nominal change is a single edit that reaches both scripts, so the
-part-side ``mark_dimensions_for_drawing`` set and the drawing-side ``keep``
-maps cannot silently drift apart.
+Pure data with no SolidWorks/COM imports: nominal geometry (re-exported from
+``dt_pinion_pivot_block_geometry``), derived spans for view layout, and
+marked-to-kept dimension names.
 
-Build-graph consequence (intended): both ``build_dt_pinion_pivot_block`` and
-``draw_dt_pinion_pivot_block`` import THIS file, so ``module_deps_of`` folds it
-into BOTH recipe digests -- an edit here rebuilds the part AND the drawing.
-The drawing does not import the build script, so a pure build-logic edit that
-leaves this spec (and the .SLDPRT geometry) untouched does NOT force a drawing
-rebuild; a geometry change still re-renders the drawing via its .SLDPRT
-``file_dep``.
+Because both scripts import this file while the drawing avoids importing the
+build script, ``module_deps_of`` folds spec edits into both recipe digests,
+pure build-logic edits skip drawing rebuilds when the ``.SLDPRT`` is unchanged,
+and geometry changes re-trigger the drawing through its ``.SLDPRT`` ``file_dep``.
 
-The offline lockstep test (``test_dt_pinion_pivot_block_drawing.py``) asserts the
-part marks and the drawing keeps EXACTLY ``DRAWING_DIMENSIONS``.
+``test_dt_pinion_pivot_block_drawing.py`` verifies offline that the part marks
+and the drawing keeps the exact ``DRAWING_DIMENSIONS`` set.
 """
 
 from __future__ import annotations
@@ -52,19 +45,15 @@ from dt_pinion_pivot_block_geometry import (
     UNIT as UNIT,
 )
 
-# Neither bore prints a band.  The pivot bore takes the .2510 reamer, the
-# MHA-DT-19 shaft its gauge (owner ruling 2026-11-24, fit audit question 12,
-# option B); the lift bore is drilled F, the MHA-DT-17 rod turning freely in
-# it (fit audit F26).  These are the ANALYSIS bands, what each tool is
-# modelled to cut (the reamer's +.0005; the DRILLED HOLES row's +.004/0), not
-# printed limits.  (upper, lower) deviations.
-PIVOT_BORE_BAND = (0.0127, 0.0)  # ANALYSIS, .2510 reamer: .2510-.2515
-LIFT_BORE_BAND = (0.1016, 0.0)  # ANALYSIS, F drill: .257-.261
+# Neither bore prints a band. Pivot bore takes a .2510 reamer with MHA-DT-19 as
+# gauge (owner ruling 2026-11-24, fit audit Q12 option B); lift bore is drilled
+# F for MHA-DT-17 to turn freely (fit audit F26). Unprinted analysis bands for
+# stack checks (upper, lower deviations).
+PIVOT_BORE_BAND = (0.0127, 0.0)  # analysis, .2510 reamer: .2510-.2515
+LIFT_BORE_BAND = (0.1016, 0.0)  # analysis, F drill: .257-.261
 
-# Both bores are running faces (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)): MHA-DT-19 turns in the pivot
-# bore and MHA-DT-17 in the lift bore (Main, MHA-DT-18 eye pass: the lift bore
-# had none).  Each selector is exact by its own diameter; the lift bore also
-# sits LIFT_BORE_SPACING west, beyond the pivot bore's x-span.
+# Running bores for MHA-DT-19 and MHA-DT-17 (rule 6; Main MHA-DT-18 eye pass).
+# Selectors match each diameter; lift bore sits LIFT_BORE_SPACING west.
 SURFACE_FINISHES = (
     SurfaceFinishControl(
         "pivot_bore",
@@ -80,10 +69,9 @@ SURFACE_FINISHES = (
     ),
 )
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows. ``build_dt_pinion_pivot_block`` marks exactly these;
-# ``draw_dt_pinion_pivot_block`` keeps exactly their union across its per-view
-# ``keep`` maps. The offline test enforces ``union(marks) == union(keeps)``. ---
+# Marked-dimension contract: feature -> parametric dimension names shown on the
+# print. build_dt_pinion_pivot_block marks these; draw_dt_pinion_pivot_block
+# keeps their union across per-view keep maps, verified offline.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BlockProfile": {
         "BlockWidth",
@@ -98,16 +86,13 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "Block": {"Depth"},
 }
 
-# #290 inch sheet: the part authors each printed dimension's places
-# (build_dt_pinion_pivot_block).  Four on the pivot bore (the .2510 reamer's
-# size) and three on the lift bore (the F drill's .257); three on the lift bore's spacing and rise,
-# kinematic nominals kept from the millimetre design (the cam park-gap
-# closure, named by the spacing's callout); two on the snapped envelope and
-# depth (BLOCK_DEPTH_PLACES, the row the rig's stack reads) and on the pivot
-# bore's height (AnchorZ, .66).  No check reads that height's band: it lifts
-# the whole rig (pivot, lift bore, cam) together, so the park gap holds, and
-# at the engaged pose its .010 moves the mesh centre about 1% of that.  The
-# model keeps its millimetre nominal (the bank's raised axis).
+# Model-authored decimal places (#290 inch sheet):
+# - 4 places: PivotBoreDia (.2510 reamer).
+# - 3 places: LiftBoreDia (F drill .257), LiftBoreX and LiftBoreCz (cam
+#   park-gap closure).
+# - 2 places: BlockWidth, BlockHeight, AnchorX, Depth (BLOCK_DEPTH_PLACES),
+#   and AnchorZ (.66; lifts the whole rig together, .010 moves engaged mesh
+#   center by ~1%).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BlockProfile": {
         "BlockWidth": 2,

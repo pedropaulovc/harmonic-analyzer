@@ -17,44 +17,28 @@ from pinion_rig_layout import LIFT_ROD_LEN
 
 UNIT = drawing_unit("parts/dt-pinion-lift-rod", _config.parts("dt-pinion-lift-rod"))
 ROD_DIA = 6.35
-# Back end flush with the back block, front end the lever hub's seat past the
-# front block; ruling (c) moved that block inboard (pinion_rig_layout),
-# 202 -> 192.0 (Codex #854), then 197.0 so the hub clears the block at the
-# worst fitted stack, both blocks' .XX depth bands included
-# (pinion_rig_layout.lift_rod_seat_stack, Codex #837/#854), then 197.5 for
-# the deeper E-a blocks (Codex #858), then 197.8 for the drum's end shim
-# (Main, #858 ruling 3), then 198.8 for the 11.0 blocks, then 199.5 for the
-# 0.45 drum shim, the 6.25 back-collar pin plane and RIG_MARGIN_SPARE past
-# the lever seat (Main, #858), then 198.3 once the back collar went on its
-# leaf F (user ruling P1-1): the lever throw plane's air to the torque shaft's
-# front end now sizes it, not the seat.
+# Back end sits flush with the back block; front end carries the lever hub past
+# the front block. Sized by pinion_rig_layout.LIFT_ROD_LEN so the lever throw
+# plane clears the torque shaft front end with the back collar on leaf F (user
+# ruling P1-1; see pinion_rig_layout.lift_rod_seat_stack).
 ROD_LEN = LIFT_ROD_LEN
-# #290: the crown's sphere radius snaps to .19, and the crown height follows
-# from it on the 1/4 in diameter (1.19, the old 1.2).
+# Crown sphere radius snapped to .19 in (#290); sagitta follows on 1/4 in rod.
 CAP_R = 4.826  # .19
 CAP_SAG = CAP_R - math.sqrt(CAP_R**2 - ROD_DIA**2 / 4.0)
-# The as-supplied band of the 1/4 ground rod the O.D. is bought as
-# (stock-to-order.toml 1018-ground-round-1-4: stated tolerance inside
-# +.0000/-.0008), never cut and printed REF (ROD_DIA_CALLOUT).  An analysis
-# band only: the cams' .2510 reamed bores book their slip against it (fit
-# audit F19, dt_pinion_cam_spec.SLIP_CLEARANCE_MAX), and so do the MHA-DT-16
-# hub bore's clearance (draw_dt_pinion_lever) and the flats here.
+# Analysis-only band of as-supplied 1/4 ground rod (stock-to-order.toml
+# 1018-ground-round-1-4, within +.0000/-.0008; printed REF). Used by cam slip
+# clearance (F19), lever hub bore clearance, and flat-depth checks.
 ROD_DIA_BAND = SHAFT_H
 
 LEVER_NUMBER = "MHA-DT-16"
 PIVOT_BLOCK_NUMBER = "MHA-DT-18"
 CAM_NUMBER = "MHA-DT-23"
 
-# --- Set-screw flats: rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00
-# rubric sample, PR #2248).  Each MHA-DT-23 cam is
-# held on the rod by one staked #2-56 flat-point set screw at a feeler-set
-# station (drive torque, reversing); a flat under each screw gives the point
-# a seat that cannot walk round the rod (owner question 2, option A).  The
-# derivation is the owner sketch's (owner_q2_rule23_sketch.py, panel 2) from
-# the rig's own layout, so a rig change moves the flats with it.
-#
-# The flats are .012 deep, the MHA-CH-04 fulcrum shaft's set-screw flat
-# (ch_fulcrum_shaft_spec.FLAT_DEPTH), a precedent, not a shared contract.
+# Set-screw flats (rule 23 retention, owner ruling 2026-11-07, PR #2248, owner
+# question 2 option A): each MHA-DT-23 cam locks onto a flat with a staked
+# #2-56 flat-point set screw so it cannot walk under reversing drive torque.
+# Derived from pinion_rig_layout (owner_q2_rule23_sketch.py panel 2).
+# Flat depth .012 matches the MHA-CH-04 fulcrum shaft precedent.
 FLAT_DEPTH = 0.3048  # .012
 FLAT_HEIGHT = ROD_DIA / 2.0 - FLAT_DEPTH  # the flat above the rod axis
 ACROSS_FLAT = ROD_DIA - FLAT_DEPTH  # 6.0452 (.238): the printed size
@@ -251,18 +235,12 @@ FLAT_TO_BLOCK_MM = {
     - (_RIM_Z - _rig.BACK_BLOCK_Z0) - _BLOCK_FACE_SHIFT["back"],
 }
 
-# Clocking.  The flats are the rod's angular datum: the cams are set and
-# staked on them (MHA-DT-00 step cam-collars-set) BEFORE the MHA-DT-30 pin
-# hole is match-drilled through the lever hub (step lever-pin-set), so the
-# hole's clocking to the flats is made at assembly and this sheet prints
-# none.  The model still carries the assembly's relation, so each screw bears
-# square on its flat in MHA-DT-00: the assembly phases the rod to the lever
-# (build_dt_drive_train_assembly LIFT_ROD_ROWS = rot_z_rows(LEVER_TILT_DEG))
-# and keeps the cams' rows the identity (PINION_CAM_ROWS), heavy side and tap
-# straight down (build_dt_pinion_cam: the tap enters at cam-local -Y).  With
-# Transform2 rows (world = local @ rows, rows orthonormal) the screw axis in
-# the rod's frame is rows @ world: the flat's outward normal.  The test pins
-# ROD_PHASE_DEG and both axes to the assembly and cam recipes.
+# Clocking: cams are set and staked on the flats (MHA-DT-00 cam-collars-set)
+# before match-drilling the MHA-DT-30 lever pin hole (lever-pin-set), so no
+# clocking prints on this sheet. Model keeps the assembly orientation
+# (LIFT_ROD_ROWS = rot_z_rows(LEVER_TILT_DEG), PINION_CAM_ROWS = identity, tap
+# at cam-local -Y) so screws seat square on the flats in MHA-DT-00. Tests pin
+# ROD_PHASE_DEG and axes to the assembly and cam recipes.
 ROD_PHASE_DEG = 10.0  # build_dt_drive_train_assembly.LEVER_TILT_DEG
 CAM_SET_SCREW_AXIS_LOCAL = (0.0, -1.0, 0.0)
 _PHASE = math.radians(ROD_PHASE_DEG)
@@ -284,27 +262,21 @@ FLAT_NORMAL_FROM_PIN_AXIS_DEG = math.degrees(
 FLAT_PLANE = "FlatPlane"
 FLATS_VIEW = "SET SCREW FLATS"
 
-# drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the rod turns in the pivot blocks' west bores -- the one running
-# surface on the part.
+# Running surface in the pivot blocks' west bores (rule 6).
 SURFACE_FINISHES = (
     SurfaceFinishControl(
         "bearing", MACHINED_UM, CylinderFace(ROD_DIA), display_unit=UNIT
     ),
 )
 
-# One revolved half-profile carries the rod's size, body length, crown and
-# overall, so all four print on the side view, as the part sits in the lathe
-# (drawing-guidelines.md rule 11 (turned parts read like the lathe)).
+# One revolved half-profile owns RodDia, RodBody, CapR, and RodOverall on the
+# side view (rule 11).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RodProfile": {"RodDia", "RodBody", "CapR", "RodOverall"},
-    # U36: the MHA-DT-30 pin hole, located from the flat front end face -- the
-    # part origin sits on that face, so the circle's own anchor IS the
-    # front-end baseline (drawing-guidelines.md rule 10 (dimension from a real feature)).
+    # U36: MHA-DT-30 pin hole located from the flat front end (origin, rule 10).
     "PinHoleProfile": {"PinHoleDia", "PinHoleZ"},
-    # The set-screw flats' sketch (FLAT_PLANE) carries both lengths, both
-    # rim-side edges off the crown rim -- the datum the rig sets flush with
-    # the back block, so the stations read straight against the cams'
-    # feeler-set screws -- and the one across-flat size both flats share.
+    # FlatProfile (FLAT_PLANE) carries both flat lengths, rim-side edges from
+    # the crown rim (flushed to the back block in rig fit-up), and AcrossFlat.
     "FlatProfile": {
         "FrontFlatLen",
         "BackFlatLen",
@@ -313,22 +285,16 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "AcrossFlat",
     },
 }
-# The overall (front face to crown apex) prints in parentheses: the body
-# length to the crown rim is the controlling size, because the rig's worst
-# fitted stack (pinion_rig_layout) reads its .XX band (machinist review r1:
-# the body length alone read like an overall that was not one, rule 10).
+# RodOverall prints as reference; RodBody controls the rig stack (machinist
+# review r1, rule 10).
 DRAWING_REFERENCE_DIMENSIONS = frozenset({"RodOverall"})
 
-# Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`); the part authors
-# them and the drawing reads them back.  Four on the stock diameter, printed
-# REF as the rod's own .2500;
-# three on the drilled pin hole, which takes the title block's DRILLED HOLES
-# row (.064, +.004/0); two on the length the rig's stacks read, the crown, the
-# reference overall and the pin station, which the lever's mid-engagement
-# sets at assembly.  The flats: two on their lengths and stations (R8 review
-# #2), three on the across-flat size.  SCREW_POINT_ON_FLAT_MARGIN_MM and
-# FLAT_CHORD_MIN are proved at those grades.  At two places (.24 +-.01) the
-# across-flat could reach the full rod and leave no flat at all.
+# Model-owned decimal places (drawing-simplicity-policy.md):
+# - 4 places: RodDia (REF stock .2500).
+# - 3 places: PinHoleDia (.064 drilled, DRILLED HOLES +.004/0), AcrossFlat (.XX
+#   could reach full OD and leave no flat).
+# - 2 places: RodBody, CapR, RodOverall (REF), PinHoleZ, flat lengths and
+#   stations (R8 review #2; SCREW_POINT_ON_FLAT_MARGIN_MM checked at .XX).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RodProfile": {"RodDia": 4, "RodBody": 2, "CapR": 2, "RodOverall": 2},
     "PinHoleProfile": {"PinHoleDia": 3, "PinHoleZ": 2},
@@ -351,15 +317,10 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked dimension must state its decimal places")
 
-# drawing-guidelines.md rule 4 (form 4's last sentence): the O.D. is 1/4
-# ground rod bought to size and never cut, so it prints the stock as a
-# reference, "(Ø.2500)", not limits of size (STOCK_DIMENSIONS; Codjiflo #3550
-# r1).  ROD_DIA_BAND stays the analysis band the cams' slip books.  The mate
-# that asks anything of it is the two MHA-DT-23 cams, whose .2510 reamed
-# bores it slides into by hand (fit audit F19; their sheet prints that
-# acceptance).  The MHA-DT-18 lift bores (fit audit F26) and the MHA-DT-16
-# hub's bore (fit audit F23) are F drills, .257, with no band, so they ask
-# nothing of it.  Two lines: below the value, where a callout prints.
+# Unturned 1/4 ground stock prints as "(Ø.2500)" reference (rule 4 form 4;
+# Codjiflo #3550 r1); ROD_DIA_BAND stays as the analysis band for cam slip.
+# Callout names the 2X MHA-DT-23 cams (F19); MHA-DT-18 (F26) and MHA-DT-16
+# (F23) are F-drilled clearance bores.
 STOCK_DIMENSIONS = frozenset({"RodDia"})
 ROD_DIA_CALLOUT = "\n".join(
     (
@@ -368,22 +329,16 @@ ROD_DIA_CALLOUT = "\n".join(
     )
 )
 
-# drawing-guidelines.md rule 7 (notes: few, flagged, never a method): the matched fit rides the pin hole's own callout, as the hole
-# specification only; the drive and peen are
-# dt_pinion_lever_pin_spec.ASSEMBLY_STEP (LEVER PIN SET).  The sheet carries
-# no general notes: the SR view defines the crown (machinist review r1).
+# Rule 7: pin hole carries the match-drill callout only (drive/peen live in
+# dt_pinion_lever_pin_spec.ASSEMBLY_STEP); no general notes (machinist review r1).
 PIN_HOLE_CALLOUT = "\n".join(
     (
         "MATCH-DRILL THRU AT ASSEMBLY",
         f"IN {LEVER_NUMBER} HUB",
     )
 )
-# drawing-guidelines.md rule 4: the across-flat size names the mate, and one
-# AcrossFlat governs both flats in one plane.  Two lines of words at most
-# (rule 7, round-6 review #2): VIEW B shows the flats in line on one side, and
-# the stations' extension lines land on the crown rim, so no words say either.
-# Two short lines rather than one long one (R8 review #0): the text hangs left
-# of its dimension line, and at ~80 mm the one line ran through the border.
+# Rule 4/7 (round-6 review #2, R8 review #0): AcrossFlat governs both flats in
+# VIEW B; wrapped to two short lines to stay clear of the border.
 ACROSS_FLAT_CALLOUT = f"SET SCREW FLATS\nFOR 2X {CAM_NUMBER}"
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 # The front end's 45 deg chamfer (owner audit 2026-11-29, inside-corner

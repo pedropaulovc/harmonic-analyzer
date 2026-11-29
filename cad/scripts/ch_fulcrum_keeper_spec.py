@@ -1,32 +1,24 @@
-r"""Fulcrum-keeper dimensional contract -- the single source of truth shared by
-the part build (``build_ch_fulcrum_keeper.py``), its manufacturing drawing
-(``draw_ch_fulcrum_keeper.py``), the channel assembly that places it and the
-top frame that carries its foot-screw taps.
+r"""Dimensional contract shared by ``build_ch_fulcrum_keeper.py``,
+``draw_ch_fulcrum_keeper.py``, the channel assembly, and the top frame.
 
-PURE DATA, no SolidWorks/COM imports: the nominal geometry (the "editable
-knobs"), the keeper's station on the fulcrum shaft, the hole layout the
-drawing needs for its view math, the drawing-guidelines.md rule 17 (walls and webs) worst-case wall and thread
-terms, and the marked-dimension -> kept-dimension NAME map (see
-``pd_guide_lock_spec.py`` for the pattern's build-graph rationale).
+Pure data with no SolidWorks/COM imports: nominal geometry, fulcrum-shaft
+station, hole layout for drawing math, drawing-guidelines.md rule 17 wall and
+thread terms, and the marked-dimension name map (see ``pd_guide_lock_spec.py``
+for the build-graph split).
 
-The keeper is the black shaft-end bracket of the top-lever fulcrum bank
-(book ch. 17 p. 40 bottom-left closeup and ch. 17 p. 2 img08; ch. 30 top view
-+ p008): a stubby straight L. Its upright round-topped lug sits right against
-the outermost lever hub and carries the plain Ø6.35 fulcrum shaft in an
-F-drilled bore; the shaft's domed end stands proud of the lug's outer face (the bright
-dome of the photo). One #1-72 cup-point set screw (MHA-CH-VN-55), tapped down
-through the crown top on the lug mid-plane, bears on the shaft's set-screw
-flat and fixes the shaft axially and in rotation. The short straight foot
-points OUTBOARD, away from the lever bank, stepped down to .227 so one slotted
-#2-56 fillister screw (frame-side-screw, MHA-CH-VN-52) seats on the open foot
-step with its .083 head flush at .310 (#3744). 2 required, one per shaft end
-(the second is the same part flipped Ry180 by the assembly).
+Black shaft-end L-bracket for the top-lever fulcrum bank (book ch. 17 p. 40
+bottom-left closeup, ch. 17 p. 2 img08, ch. 30 top view + p008). The upright
+round-topped lug sits against the outermost lever hub and holds the plain
+Ø6.35 fulcrum shaft in an F-drilled bore, with the domed shaft end proud of
+the outer lug face. A #1-72 cup-point set screw (MHA-CH-VN-55) tapped through
+the crown on the lug mid-plane bears on the shaft flat to lock axial position
+and rotation. The outboard foot steps down to .227 so a slotted #2-56 fillister
+screw (MHA-CH-VN-52) seats flush at .310 (#3744). Quantity 2 (second part
+flipped Ry180 in assembly).
 
-Part frame: +X = along the shaft, OUTBOARD (away from the lever bank); +Y up
-from the seat; +Z across the width. The lug mid-plane (= set-screw axis) is
-x = 0; the lug spans x -4..+4 from the seat to the crown, the foot runs
-outboard from the lug's outer face to x = FOOT_TIP_X, and the whole
-underside x -4..+12.5 is the flat seat.
+Part frame: +X outboard along shaft (away from lever bank), +Y up from seat,
++Z across width. Lug mid-plane (= set-screw axis) is x = 0; lug spans x -4..+4,
+foot runs outboard to x = FOOT_TIP_X, underside x -4..+12.5 is the flat seat.
 """
 
 from __future__ import annotations
@@ -50,32 +42,27 @@ from _cone_axis_constants import CHANNEL_Z0, FRAME_FRONT_COLUMN_Z
 # sheet, still millimetres.
 UNIT = drawing_unit("parts/ch-fulcrum-keeper", _config.parts("ch-fulcrum-keeper"))
 
-# --- Station (machine Z). The ONE source for build_ch_channel_assembly
-# (shaft, keeper, set-screw and foot-screw placement) and build_fr_top_frame
-# (its keeper taps). The shaft and both keepers centre on the lever bank's
-# mid-plane: lever j sits on the cam plane, half a solid-stacked gear (half a
-# pitch) south of station z_j, its hub one pitch long, so the 20-lever bank is
-# centred CHANNEL_Z0 - pitch/2 + 19 pitch/2 and both lugs see the same float
-# to the end hubs. Literals rather than machine config, so the frame does not
-# re-key on machine/channels.yaml; build_ch_channel_assembly asserts the
-# result equals rocker_bank_layout.STACK_MID_Z. ---
+# Machine-Z station shared by build_ch_channel_assembly (shaft, keeper, and
+# screw placement) and build_fr_top_frame (keeper taps). Centred on the 20-lever
+# bank mid-plane (CHANNEL_Z0 - pitch/2 + 19 * pitch/2) so both lugs see equal
+# float to the end hubs. Kept as literals so the frame does not re-key on
+# machine/channels.yaml; build_ch_channel_assembly checks equality with
+# rocker_bank_layout.STACK_MID_Z.
 _STATION_PITCH = 7.62  # machine channels.station_pitch_mm, .300
 _BANK_COUNT = 20  # the full lever bank (never follows active_count)
 FULCRUM_KEEPER_CENTRE_Z = (
     CHANNEL_Z0 - _STATION_PITCH / 2.0 + _STATION_PITCH * (_BANK_COUNT - 1) / 2.0
 )  # -0.504
-# Lug mid-plane off the centre, on the .005 in grid so the shaft's flat
-# stations (2 x this apart) print .XX: 3.180 in, inner face at 76.708. The
-# value was chosen (#1038 re-pitch) as the least grid value leaving twenty
-# levers a .010 feeler leaf of end play with each inner face DRO-set to
-# ±.001: 80.645 gave .0080 in of play, 80.772 (3.180) .0180. Since C10
-# (owner ruling 2026-11-24, fit audit part 2) the rear lug is pushed up to
-# the stack over a .020 leaf, so this nominal sets only the front face and
-# the reference place of the rear one (ch_keeper_fitup).
+# Lug mid-plane offset on .005 in grid (3.180 in; inner face 76.708 mm) so
+# shaft flat stations (2x this) print .XX. Chosen (#1038 re-pitch) as the least
+# grid value giving 20 levers a .010 feeler of end play at ±.001 DRO setting
+# (80.645 -> .0080 in, 80.772 -> .0180 in). Since C10 (owner ruling 2026-11-24,
+# fit audit part 2), the rear lug pushes up over a .020 leaf, so this nominal
+# sets the front face and rear reference (ch_keeper_fitup).
 KEEPER_Z_OFF = 80.772  # 3.180 in (#1038 re-pitch; was 2.955 at the 7.0565 pitch)
 
-# --- Nominal geometry (mm; inch in the comments). Shaft axis 25.2 above the
-# rail top face (y=1036.2 -> 1061.4, the 2026-08-02 top-frame contract). ---
+# Nominal geometry (mm; inch in comments). Shaft axis 25.2 above rail top face
+# (y = 1036.2 -> 1061.4, 2026-08-02 top-frame contract).
 # Owner ruling Q11-B (2026-10-16): the lug grows outward from 6.0 to 8.0
 # about the fixed inner face, so the crown tap keeps its web at title-block
 # .XX lug and station bands (SET_SCREW_WEB_MM). #290: .32, so the tap's
@@ -108,82 +95,57 @@ OVERALL_LENGTH_PLACES = 2
 FOOT_TIP_X = LUG_HALF_T + FOOT_L  # 12.446 (.49): outboard end of the foot
 OVERALL_LENGTH = 2.0 * LUG_HALF_T + FOOT_L  # 16.51 (.65): inner lug face to foot tip
 CROWN_TOP_Y = SHAFT_AXIS_H + CROWN_R  # 32.185: the set-screw tap's entry
-# Plain F-drilled bore for the plain .250 (1/4 in ground, SHAFT_H) fulcrum
-# shaft: the shaft slides through both lugs at assembly and the set screw
-# then pulls it onto the bore wall, so the bore only has to let it slide in
-# and locate it, not run on it (the dt_pinion_cam slip bore's case). Each
-# keeper is finished alone, as a detail, to its own print (#2338: no
-# at-assembly pair ream). Two bores drilled apart sit out of line by their
-# bore-height bands and each bore's own tilt to its seat: the bore's least
-# clearance on the shaft covers the slip minimum plus
-# BORE_ALIGNMENT_ALLOWANCE_MM below.
-# Owner ruling 2026-11-24, fit audit question 1: drilled F (.257), the title
-# block's DRILLED HOLES row (+.004/0), with the 42 other bores on the two
-# 1/4 in shafts; this reverses tool audit Q7 (2026-11-23: re-banded .2560
-# +.0010/0 and cut with the .2560 reamer). BORE_DIA_BAND is that row, the
-# analysis band, printed by the row and not on BoreDia.
-# The crown is a full round tangent to both side faces, centred on the bore
-# (ch_fulcrum_keeper_notes.CROWN_CALLOUT). The bore keeps within
-# BORE_CENTRE_BAND_MM of the width's centre plane, so the crown thread's
-# worst case below spends that offset under the round.
+# Plain F-drilled bore for the .250 (1/4 in ground, SHAFT_H) fulcrum shaft:
+# shaft slides through both lugs and is pulled onto the bore wall by the set
+# screw. Each keeper is finished standalone (#2338: no at-assembly pair ream),
+# so minimum clearance covers BORE_RUNNING_MIN_CLEARANCE_MM plus
+# BORE_ALIGNMENT_ALLOWANCE_MM.
+# Owner ruling 2026-11-24, fit audit Q1: F drill (.257, title-block DRILLED
+# HOLES +.004/0) matching the 42 other bores on the two 1/4 in shafts
+# (reversing tool audit Q7 .2560 ream). BORE_DIA_BAND is the analysis band for
+# that row. The full-round crown centres on the bore
+# (ch_fulcrum_keeper_notes.CROWN_CALLOUT); bore offset is capped at
+# BORE_CENTRE_BAND_MM for the crown-thread stack.
 BORE_HOLE_SPEC = HoleSpec("drilled_letter", "F")
 BORE_DIA = blind_cut_dia_mm(BORE_HOLE_SPEC)  # 6.528, .257
 BORE_RUNNING_MIN_CLEARANCE_MM = 0.010
 BORE_DIA_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)  # (upper, lower): +.004/0 in
 KEEPER_INNER_FACE_SPAN_MM = 2.0 * (KEEPER_Z_OFF - LUG_HALF_T)  # 153.416
-# The rail under the two feet: both foot seats lie on MHA-FR-02's one faced
-# top plane (its note B, faced in one setup; no flatness frame is printed,
-# #1659). The stack allows them KEEPER_SEAT_FLATNESS_BUDGET_MM: inside it the
-# seats can stand that far apart in height and each pitch zone /
-# KEEPER_SEAT_LENGTH_MM along the shaft (a roll across the width only moves
-# a lug sideways, which the fit-up takes up: the pair is set with the shaft
-# through both bores). The fit-up step's slide check accepts the result
-# (MHA-CH-00: the shaft slides freely through both bores; owner ruling
-# 2026-11-20 (Pedro), #1659 option B): the budget is that check's, not a
-# printed control, and the aligned bores still keep 0.0598 of clearance
-# after it, over the 0.010 running minimum
+# Both foot seats rest on MHA-FR-02's faced top plane (note B, one setup; no
+# printed flatness frame, #1659). Budget allows KEEPER_SEAT_FLATNESS_BUDGET_MM
+# height/pitch difference across KEEPER_SEAT_LENGTH_MM; MHA-CH-00 slide check
+# accepts the pair (owner ruling 2026-11-20, #1659 option B), leaving 0.0598 mm
+# aligned clearance over the 0.010 mm running floor
 # (ch_fulcrum_shaft_spec.ALIGNED_MIN_CLEARANCE_MM).
 KEEPER_SEAT_FLATNESS_BUDGET_MM = 0.04
 KEEPER_SEAT_LENGTH_MM = LUG_HALF_T + FOOT_TIP_X  # 16.5: seat along the shaft
-# --- Fit-up on the top frame (MHA-CH-00): the pair goes on with the shaft
-# through both bores, the lug centres set by DRO on the fulcrum line within
-# KEEPER_FITUP_X_BAND_MM; the front lug's inner face is set by DRO at the
-# title block's band and the rear one pushed up to the lever stack over a
-# feeler leaf (owner ruling 2026-11-24, fit audit part 2, C10;
-# ch_keeper_fitup). The frame's keeper taps are then transferred from the
-# foot holes, so no frame-tap or foot-hole station reaches the keeper's
-# place. MHA-CH-00 prints the lug-centre X distance (KeeperLugX, .114
-# ±.004) at KEEPER_FITUP_PLACES (ch_channel_assembly_spec.DRAWING_PRECISION),
-# and build_fr_top_frame charges that printed value in its foot-to-boss
-# stacks (delegated ruling 2026-11-24 (Main), precedent: owner ruling
-# 2026-11-01 (thin walls accepted as minor); no owner number changed, #2144
-# (rulings.md D15)). ---
+# Fit-up on top frame (MHA-CH-00): assemble with shaft through both bores,
+# DRO-set lug centres within KEEPER_FITUP_X_BAND_MM and front inner face to
+# title-block band, push rear lug up over a feeler leaf (owner ruling
+# 2026-11-24, fit audit part 2, C10; ch_keeper_fitup), then transfer frame
+# taps from foot holes. MHA-CH-00 prints KeeperLugX (.114 ±.004) at
+# KEEPER_FITUP_PLACES; build_fr_top_frame charges that in foot-to-boss stacks
+# (delegated ruling 2026-11-24 Main, #2144 rulings.md D15).
 KEEPER_FITUP_PLACES = 3
-# Each lug centre stands this far west (+x) of the centre of the top-frame
-# rail web under it, its column's socket axis (Main's ruling: a local X
-# datum on the receiving web): the kinematic fulcrum line off the frame's
-# column line. A literal, so the frame's recipe does not read the channel
-# kinematics; draw_ch_channel_assembly checks it against both.
+# Each lug centre stands this far west (+x) of the top-frame rail web centre
+# (column socket axis; Main ruling: local X datum on receiving web). Kept as a
+# literal so the frame recipe does not import channel kinematics; checked in
+# draw_ch_channel_assembly.
 KEEPER_FITUP_X_FROM_WEB_MM = 2.8976  # fulcrum 199.9 - column 197.0024
-# The lug centre's own band (owner ruling X-A, 2026-10-18, on the 5d5245a48
-# machinist review): no mate needs the lateral X held tight -- the pair is
-# set with the shaft through both bores, the fulcrum's gain
-# sensitivity is ~0.04 %/mm and common to every channel -- so it carries
-# ±.004. build_fr_top_frame reads it for its X-side stacks.
+# Lug-centre X band (owner ruling X-A, 2026-10-18, 5d5245a48 machinist review):
+# fulcrum gain sensitivity is ~0.04%/mm and common to all channels, so ±.004
+# suffices. Read by build_fr_top_frame for X-side stacks.
 KEEPER_FITUP_X_BAND_MM = 0.1016  # ±.004 in
 KEEPER_INNER_FACE_FROM_FRONT_SOCKET_MM = tuple(
     FULCRUM_KEEPER_CENTRE_Z + side * (KEEPER_Z_OFF - LUG_HALF_T) - FRAME_FRONT_COLUMN_Z
     for side in (-1.0, 1.0)
 )  # (34.802, 188.218): front, rear (1.3702, 7.4102 in)
 
-# --- Foot screw: one #2 close-clearance drill through the .227 stepped foot
-# on the foot's centre line, SCREW_FROM_TIP off its tip, for the #2-56 x 7/16
-# fillister (MHA-CH-VN-52, McMaster 91794A080: .140 x .083 head, 18-8 stainless;
-# no #2-56 in the 90280A steel family). #2 rather than #4 so the frame's
-# transferred tap, on the keeper's centre line KEEPER_FITUP_X_FROM_WEB_MM off
-# the web's centre, keeps the drawing-guidelines.md rule 17 (walls and webs)
-# ligament (build_fr_top_frame). The under-head plane is the stepped foot top
-# FOOT_H itself (#3744 Panel F). ---
+# Foot screw: #2 close-clearance drill through the .227 stepped foot on its
+# centreline (SCREW_FROM_TIP from tip) for #2-56 x 7/16 fillister (MHA-CH-VN-52,
+# McMaster 91794A080, .140 x .083 head, 18-8 stainless). #2 keeps the rule 17
+# ligament on the frame's transferred tap at KEEPER_FITUP_X_FROM_WEB_MM off web
+# centre (build_fr_top_frame). Under-head plane is FOOT_H (#3744 Panel F).
 FOOT_SCREW_THREAD = "#2-56"
 FOOT_SCREW_LENGTH_MM = 11.1125  # 7/16 under the head (ch_vn_frame_side_screw_spec)
 SCREW_FROM_TIP = 4.572  # .18, printed off the foot tip
@@ -194,11 +156,9 @@ KEEPER_SCREW_Z_OFF = KEEPER_Z_OFF + SCREW_X  # 88.646: screw off the centre
 SCREW_CLEARANCE_SPEC = HoleSpec("clearance", "#2", fit="close")
 HOLE_DIA_MM = blind_cut_dia_mm(SCREW_CLEARANCE_SPEC)
 SCREW_HOLE_SPEC = SCREW_CLEARANCE_SPEC
-# The frame's receiver tap (build_fr_top_frame KeeperTaps, transferred from
-# the foot hole at fit-up; modelled at the fulcrum line x and
-# FULCRUM_KEEPER_CENTRE_Z +- KEEPER_SCREW_Z_OFF). Thread and drill depths
-# print .X on MHA-FR-02's millimetre sheet (_FRAME_TAP_BAND); the worst-case
-# stack is below (FOOT_SCREW_ENGAGEMENT_D and the tap-depth asserts).
+# Frame receiver tap (build_fr_top_frame KeeperTaps, transferred at fit-up at
+# fulcrum X and FULCRUM_KEEPER_CENTRE_Z +- KEEPER_SCREW_Z_OFF). Depths print .X
+# on MHA-FR-02's mm sheet (_FRAME_TAP_BAND); stack verified below.
 KEEPER_TAP_THREAD_DEPTH_MM = 7.6
 KEEPER_TAP_SPEC = HoleSpec(
     "tapped",
@@ -208,17 +168,15 @@ KEEPER_TAP_SPEC = HoleSpec(
     overrides_mm={"ThreadDepth": KEEPER_TAP_THREAD_DEPTH_MM},
 )
 
-# --- Set-screw tap: #1-72 down through the crown top on the lug mid-plane
-# (x = 0, z = 0), stopped at the next surface -- the shaft bore -- so it
-# never runs on through the lug (the dt_arbor_pedestal apex-tap idiom). ---
+# Set-screw tap: #1-72 through crown top on lug mid-plane (x = 0, z = 0),
+# stopped at next surface (shaft bore; dt_arbor_pedestal apex-tap idiom).
 SET_SCREW_THREAD = "#1-72"
 SET_SCREW_HOLE_SPEC = HoleSpec("tapped", SET_SCREW_THREAD, end="through_next")
 SET_SCREW_PITCH = 25.4 / 72.0
-SET_SCREW_MIN_ENGAGEMENT_D = 1.5  # drawing-guidelines.md rule 18 (thread engagement): >= 1.5D of full thread
+SET_SCREW_MIN_ENGAGEMENT_D = 1.5  # drawing-guidelines.md rule 18: >= 1.5D full thread
 
-# --- drawing-guidelines.md rule 17 (walls and webs) at the printed worst
-# case (inch title block .X +-.1, .XX +-.01, .XXX +-.005, DRILLED HOLES
-# +.004/0; DRAWING_PRECISION below) against the .080 target. ---
+# drawing-guidelines.md rule 17 at printed worst case (inch title block .X
+# +-.1, .XX +-.01, .XXX +-.005, DRILLED HOLES +.004/0) vs .080 target.
 _BAND_BY_PLACES = {places: printed_band_mm(places, unit=UNIT) for places in (1, 2, 3)}
 _FRAME_TAP_BAND = printed_band_mm(1)  # MHA-FR-02's .X tap depths, millimetres
 _THREAD_HALF_MAJOR = THREAD_MAJOR_MM[SET_SCREW_THREAD] / 2.0
@@ -229,12 +187,9 @@ def _sag(radius: float) -> float:
     return radius - sqrt(radius**2 - _THREAD_HALF_MAJOR**2)
 
 
-# The crown is a 180 deg end arc, so it prints a radius (MR-fleet r5: "Ø14.0"
-# on the half round read as a boss or hole). A full round tangent to both
-# side faces carries no band of its own (Main ruling B+, 2026-10-15): it
-# prints as the radial reference "(R.275)" and follows the width's .XX band,
-# so it runs CROWN_LEAST_R..CROWN_MOST_R (.270-.280) -- not what an
-# independent radius could drop to, under this tap's 1.5D.
+# Full-round crown prints as radial reference "(R.275)" (MR-fleet r5; Main
+# ruling B+, 2026-10-15) and follows the .XX width band, keeping it inside
+# CROWN_LEAST_R..CROWN_MOST_R (.270-.280) so the crown tap holds 1.5D.
 KEEPER_WIDTH_PLACES = 2
 _CROWN_R_HALF_BAND = _BAND_BY_PLACES[KEEPER_WIDTH_PLACES] / 2.0
 CROWN_LEAST_R = CROWN_R - _CROWN_R_HALF_BAND  # 6.858 (.270)
@@ -337,11 +292,10 @@ FOOT_HEAD_LUG_CLEARANCE_MM = (
 )  # 1.1174 (.0440)
 if FOOT_HEAD_LUG_CLEARANCE_MM <= 0.0:
     raise AssertionError("the foot-screw head runs into the lug's outer face")
-# The foot-to-lug inside corner (drawing-guidelines.md rule 16; owner ruling
+# Foot-to-lug inside corner (drawing-guidelines.md rule 16; owner ruling
 # 2026-11-26, Pedro, #3744 Panel F): R.02 MAX (matching ch_pivot_bracket) so
 # the Ø.140 fillister head seats flat on the .227 step clear of the fillet
-# root. The part models the round AT the limit and sets swTolMAX so the sheet
-# prints "R.02 MAX".
+# root. Modelled at the limit with swTolMAX so the sheet prints "R.02 MAX".
 CORNER_R_PLACES = 2
 CORNER_R_MAX = 0.508  # .02 in
 CORNER_R_BAND = (0.0, -CORNER_R_MAX)  # (upper, lower)
@@ -408,9 +362,8 @@ REFERENCE_SKETCHES = (
 )
 REFERENCE_DIMENSIONS = ("OverallHeight", "BoreFromSide")
 
-# --- Marked-dimension contract: feature -> the parametric dimension NAMES the
-# print shows. The wizard screw hole and the crown tap ship as native hole
-# callouts, not marked dims. ---
+# Marked-dimension contract: feature -> parametric dimension names shown on
+# the print. Wizard screw hole and crown tap print as native hole callouts.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "LugProfile": {"LugRise"},
     "LugBody": {"LugThickness"},
@@ -426,27 +379,16 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "OverallHeightReference": {"OverallHeight"},
     "OverallLengthReference": {"OverallLength"},
 }
-# Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`), so the MODEL
-# owns them, in inches. Two places are the general grade (every size here
-# feeds a wall, thread or stack, so none prints .X): the crown thread is sized
-# at the full round's least radius, half the .XX width's least, over a bore
-# BORE_CENTRE_BAND_MM off the width's centre plane (SET_SCREW_ENGAGEMENT_D),
-# and the bore's side walls at the same (BORE_SIDE_WALL_MM). The shaft-axis
-# height (it sets the fulcrum height; both keepers' bands at .XX stay inside
-# the bore's alignment allowance) prints its exact 25.2 rounded to .99; the
-# F-drilled bore takes the DRILLED HOLES row at three places; the foot screw's
-# station off the tip (FOOT_TIP_WALL_MM), the tap station off the inner face
-# and the lug thickness hold the crown tap's web at both title-block .XX bands
-# (SET_SCREW_WEB_MM, owner ruling Q11-B) and the shaft's flat window
-# (ch_fulcrum_shaft_spec FLAT_STATION_WINDOW_MM). The overall length takes two
-# (OVERALL_LENGTH_PLACES: the frame's foot-to-boss stack, owner rulings Q11-B'
-# and 2026-10-28). Three places carry a stated function (rule 4): FootRise
-# (.227, #3744 Panel F) sets the foot screw's engagement in MHA-FR-02, and the
-# side station centres the transferred MHA-FR-02 tap in its rail web
-# (KEEPER_SCREW_TRANSVERSE_BAND_MM, build_fr_top_frame). CornerRadius prints
-# R.02 MAX at two places (rule 3: no extra places on radii). The .275 radial
-# and side references print three places (their exact value), the finished
-# height two.
+# Model-owned decimal places in inches (drawing-simplicity-policy.md).
+# General sizes print .XX (all feed walls, threads, or stacks): Depth (.XX
+# sizes crown thread and bore side walls), LugRise (25.2 rounded to .99),
+# ScrewFromTip (FOOT_TIP_WALL_MM), LugThickness and SetScrewLocation
+# (SET_SCREW_WEB_MM, owner ruling Q11-B; FLAT_STATION_WINDOW_MM), and
+# OverallLength (owner rulings Q11-B' and 2026-10-28). .XXX holds stated
+# functions (rule 4): BoreDia (DRILLED HOLES row), FootRise (.227, #3744
+# Panel F, frame-tap engagement), ScrewFromSide (centres transferred MHA-FR-02
+# tap in rail web), plus exact .275 references (CrownRadius, BoreFromSide).
+# CornerRadius prints R.02 MAX at .XX (rule 3); OverallHeight prints .XX REF.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "LugProfile": {"LugRise": 2},
     "LugBody": {"LugThickness": 2},
