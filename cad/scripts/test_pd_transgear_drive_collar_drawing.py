@@ -947,6 +947,6 @@ def test_collar_feature_bands_are_the_printed_ones() -> None:
     assert pilot["note"].startswith(f"{drawing.PILOT_NOTE}. PILOT: SUPPLY .134 MIN")
     assert rear["note"].startswith(f"{drawing.BODY_NOTE}. BODY: SUPPLY .292 MIN")
     assert pilot["faced_at"] == rear["faced_at"] == "assembly"
-    # The rear mouth's break is cut at assembly (MHA-PD-00 step 29).
+    # The rear mouth's break is cut at assembly (MHA-PD-00 step 31).
     assert features["rear_break"]["made_at"] == "assembly"
     assert features["rear_break"]["leg"] == pytest.approx([_in(0.003), _in(0.013)])

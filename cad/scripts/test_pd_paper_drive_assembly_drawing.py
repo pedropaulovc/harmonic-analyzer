@@ -466,11 +466,15 @@ def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
     renewed = (
         f"REPEAT STEP {steps.step_number('knob-stack-fitted')} WITH A NEW "
         f"{_number('pd-transgear-knob-cup')} CUP AND "
-        f"{_number('pd-vn-transgear-knob-cup-screw')} SCREW, THEN FROM STEP "
-        f"{steps.step_number('fitup-pose-set')}."
+        f"{_number('pd-vn-transgear-knob-cup-screw')} SCREW"
     )
-    for key in ("fitup-mesh-remedied", "fitup-accepted"):
-        assert any(row.endswith(renewed) for row in texts[key]), key
+    # The remedies' return is its own sub-step (machinist review of
+    # 061b70f50d, rule 22); the accepted step's still rides the renewal.
+    for key, end in (
+        ("fitup-mesh-remedied", "."),
+        ("fitup-accepted", f", THEN FROM STEP {steps.step_number('fitup-pose-set')}."),
+    ):
+        assert any(row.endswith(renewed + end) for row in texts[key]), key
         assert not any("90\u00b0" in row or "2 HOLES" in row for row in texts[key]), key
     assert not any("2 HOLES" in row for row in texts["knob-stack-fitted"])
     assert any(
@@ -479,7 +483,7 @@ def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
     )
     # The bond, its check and the check's remedy are separate sub-steps. The
     # bond's prep and where the compound goes are DETAIL H's bond note, so
-    # 13G stays one action in step 13's 24 letters (machinist reviews of
+    # 14G stays one action in step 14's 24 letters (machinist reviews of
     # 592b20079f and 70917f0316).
     bond, check, remedy = texts["arm-plate-fitted"][6:9]
     detail_sheet = drawing.SHEET_NAMES.index(drawing.SETTING_DETAIL_SHEET) + 1
@@ -512,7 +516,7 @@ def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
     )
     assert remedy.endswith(f"RENEW AS {drawing.sub_step('arm-plate-fitted', 22)}.")
     assert texts["arm-plate-fitted"][22].startswith(
-        "IF A CHECK STILL FAILS, THE DOWELS HAVE NOT HELD"
+        f"IF A CHECK STILL FAILS, REPEAT FROM STEP {steps.step_number('latch-pin-pressed')}"
     )
 
 
@@ -527,21 +531,21 @@ def test_a_feed_sleeve_found_outside_after_hanging_has_a_renewal_route() -> None
         for index, text in enumerate(meshed)
         if text.startswith(f"FOR A {sleeve} FOUND OUTSIDE")
     )
-    assert meshed[route : route + 4] == (
+    assert meshed[route : route + 5] == (
         f"FOR A {sleeve} FOUND OUTSIDE, SLIDE THE COLLAR OFF.",
         f"FOR IT, STRIP THE CLUSTER ({drawing.sub_step('disc-cluster-hung', 4)} BACK TO "
         f"{drawing.sub_step('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
-        f"FOR IT, DO THE SLIDE-OFF AND THE REPEATS IN "
-        f"{drawing.sub_step('arm-plate-located', 21)} ON A NEW ONE.",
+        f"FOR IT, DO {drawing.sub_step('trial-mesh-parts-renewed', 2)}-"
+        f"{drawing.sub_step('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
         f"{steps.step_number('disc-cluster-shimmed')} AND "
-        f"{drawing.sub_step('knob-stack-fitted', 21)}, THEN FROM "
-        f"{drawing.sub_step('hanger-meshed', 0)}.",
+        f"{drawing.sub_step('knob-stack-fitted', 21)}.",
+        f"FOR IT, REPEAT FROM {drawing.sub_step('hanger-meshed', 0)}.",
     )
-    # The sub-step it names is the one that slides the sleeve off and on.
-    assert texts["arm-plate-located"][21].startswith(
-        f"REPLACE A {sleeve} FOUND OUTSIDE: SLIDE THE HUB AND DISC OFF IT AS ONE"
-    )
+    # The sub-steps it names slide the sleeve off and fit a new one.
+    renewed = texts["trial-mesh-parts-renewed"]
+    assert renewed[2].startswith(f"FOR A {sleeve} FOUND OUTSIDE, SLIDE THE HUB AND DISC OFF")
+    assert renewed[3].endswith("ON A NEW ONE.")
     assert texts["knob-stack-fitted"][21].startswith(
         f"SLIDE THE {_number('pd-transgear-drive-collar')} COLLAR ON"
     )
@@ -983,30 +987,45 @@ def test_the_matched_plate_is_refitted_on_its_dowels_and_re_read() -> None:
     assert drawing.KNOB_SETTING_VIEW_NAME not in fitted
     for method in ("RFS", "UNCERTAINTY", "QUALIFIED", "ACTUAL"):
         assert method not in fitted
-    assert steps.step_number("arm-plate-located") + 1 == steps.step_number("arm-plate-fitted")
+    # The trial's part remedies take their own step between them (#3558).
+    located = steps.SEQUENCE.index("arm-plate-located")
+    assert steps.SEQUENCE[located + 1 : located + 3] == (
+        "trial-mesh-parts-renewed",
+        "arm-plate-fitted",
+    )
 
 
 def test_the_plate_recheck_names_its_bore_and_acceptance() -> None:
-    """The re-check can print on the sheet after DETAIL K and the TRUE key, so it
-    names the bore's part and points at the step and sheet that define TRUE
-    (integration review, run 20261109T062834910Z)."""
-    sheet = drawing.SHEET_NAMES.index(drawing.KNOB_SETTING_SHEET) + 1
+    """The re-check names the bore's part and points at the sub-step that
+    defines TRUE (integration review, run 20261109T062834910Z). The whole
+    step prints on DETAIL K's sheet (STEP_SHEETS), so its pointers to the
+    view name no sheet (machinist review of 061b70f50d)."""
     defined = drawing.sub_step("arm-plate-located", 2)
     assert drawing.row_cite("true-sweep") in _step_body("arm-plate-located")
     assert (
         f"CHECK: RE-INDICATED, {_number('pd-transgear-knob-bush')} KNOB BORE "
-        f"{drawing.KNOB_BORE_LETTER} IS STILL TRUE PER {defined} (SHEET {sheet})."
+        f"{drawing.KNOB_BORE_LETTER} IS STILL TRUE PER {defined}."
         in _step_body("arm-plate-located")
+    )
+    assert "(SHEET " not in " ".join(
+        text for text in drawing._step_text(operating_domain=_unit_operating_domain())[
+            "arm-plate-located"
+        ]
+        if "DETAIL K" in text or defined in text
     )
     columns = drawing.pack_step_columns(
         drawing._step_text(operating_domain=_unit_operating_domain())
     )
-    defining = [
+    number = steps.step_number("arm-plate-located")
+    printing = [
         column
         for column in columns
-        if any(line.startswith(f"{defined}. ") for line in column.text.splitlines())
+        if any(
+            re.match(rf"{number}[A-Z]\. ", line) for line in column.text.splitlines()
+        )
     ]
-    assert [column.sheet for column in defining] == [drawing.KNOB_SETTING_SHEET]
+    assert printing
+    assert {column.sheet for column in printing} == {drawing.KNOB_SETTING_SHEET}
 
 
 def test_bom_identifies_the_current_inch_mesh_parts_without_cutter_prose() -> None:
@@ -1550,7 +1569,7 @@ def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
     assert _number("pd-vn-transgear-pivot-spring") in body
     assert "AS MADE" in body
     texts = drawing._step_text(operating_domain=_unit_operating_domain())["hanger-pivoted"]
-    assert len(texts) == 24
+    assert len(texts) == 20
     assert "PRESS THE" not in body and "REAMED" not in body
     assert "SLIDES ON BY HAND" not in body
     assert texts[1] == (
@@ -1558,9 +1577,10 @@ def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
     )
     # The dry trial proves the bought screw's shoulder end and the spacer's
     # bore square enough before anything is bonded. The spacer comes off by
-    # hand either way; a failure takes the step's one renewal, then the
+    # hand either way; a failure takes the next step's one renewal, then the
     # inspection (Codjiflo r1 on #3487), with no press: nothing is bonded
-    # yet (#3558).
+    # yet (#3558). The renewal is its own step, one action per sub-step
+    # (machinist review of 061b70f50d).
     assert texts[2].startswith("CHECK, DRY: ")
     assert texts[2].endswith(
         "THE SPACER SHOWS NO DAYLIGHT ON THE PLATE AND THE ARM SWINGS FREELY."
@@ -1569,10 +1589,10 @@ def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
     assert "WAXED" not in body
     assert texts[3] == "LIFT THE SPACER OFF THE SHOULDER."
     assert texts[4] == (
-        f"IF {drawing.sub_step('hanger-pivoted', 2)} FAILED, DO "
-        f"{drawing.sub_step('hanger-pivoted', 20)}-"
-        f"{drawing.sub_step('hanger-pivoted', 23)}."
+        f"IF {drawing.sub_step('hanger-pivoted', 2)} FAILED, GO TO STEP "
+        f"{steps.step_number('hanger-pivot-renewed')}."
     )
+    assert steps.step_number("hanger-pivot-renewed") == steps.step_number("hanger-pivoted") + 1
     # One action per sub-step (machinist review 20261124T013305458Z, rule
     # 22): degrease, coat, push on, wipe, clamp; the screw is seated only
     # when the bond has cured.
@@ -1865,7 +1885,7 @@ def test_the_knob_bush_is_pressed_and_reamed_before_the_plate_is_set() -> None:
     ) in note
     assert (drawing.sub_step("pin-pressed", bond), drawing.sub_step(
         "hanger-pivoted", drawing.PIVOT_SPACER_BOND_SUB_STEP
-    )) == ("11B", "15G")
+    )) == ("11B", "16G")
     assert (
         drawing.PIN_BOND_CURE_H
         == drawing.PIVOT_SPACER_BOND_CURE_H
@@ -2943,14 +2963,17 @@ def test_every_screwed_setting_has_a_holding_check() -> None:
     assert locks[4].startswith("IF ONE MOVES, FIT NEW ")
     plate = texts["arm-plate-screws-cut"]
     assert plate[4] == "CHECK: ROCKED BY HAND, THE PLATE HAS NO SHAKE AND NO DAYLIGHT."
-    assert plate[5] == "IF IT SHAKES OR SHOWS DAYLIGHT, DO 13U AND REPEAT 14E."
+    assert plate[5] == "IF IT SHAKES OR SHOWS DAYLIGHT, DO 14U AND REPEAT 15E."
     pivot = texts["hanger-pivoted"]
     assert pivot[10].endswith("SEAT THE SCREW, ITS SHOULDER TIGHT ON THE BAR'S BACK FACE "
                               f"({drawing.PIVOT_VIEW_REF}).")
     assert pivot[11] == "CHECK: NO DAYLIGHT BETWEEN THE SPACER AND THE BAR'S BACK FACE."
     assert pivot[12] == "CHECK: A HEX KEY BY HAND DOES NOT LOOSEN THE SCREW."
     assert pivot[13] == "CHECK: RAISED AND RELEASED, THE ARM FALLS FREELY."
-    assert pivot[14] == "IF ALL THREE CHECKS PASS, SKIP 15R-15Z."
+    assert pivot[14] == (
+        "IF ALL THREE CHECKS PASS, GO TO STEP "
+        f"{steps.step_number('disc-screws-cut')}."
+    )
     # The remedy takes the screw out with the arm captive on it (the bonded
     # spacer keeps the arm on the shoulder) before anything is cleaned.
     assert pivot[15].startswith("UNSCREW ")
@@ -2959,47 +2982,55 @@ def test_every_screwed_setting_has_a_holding_check() -> None:
     assert "BAR BACK FACE" in pivot[18]
     # One repeat of the reseat, its checks, their skip and the strip: checks
     # that pass leave the step, checks that fail leave the arm off.
-    assert pivot[19] == "REPEAT 15L-15S ONCE."
+    assert pivot[19] == "REPEAT 16L-16S ONCE."
     # #3107: the screw and spacer are renewed once; a second failure sends
     # the bar and the arm to their sheets, and every outcome has a route: a
     # bar outside (with the arm if it is outside too), an arm outside or all
     # inside, one action a step (rule 22). The renewal frees the captive arm
     # on the arbor press (D10, owner question Q7a, option B), a bonded spacer
     # only: the dry trial's failure reaches it with the spacer already lifted
-    # off by hand (Codjiflo r1 on #3569; #3558).
+    # off by hand (Codjiflo r1 on #3569; #3558). The renewal is its own step,
+    # the press-off and the repeat one sub-step each (machinist review of
+    # 061b70f50d).
     bar = _number("pd-support-bar")
     assert pivot[3] == "LIFT THE SPACER OFF THE SHOULDER."
-    assert pivot[4] == "IF 15C FAILED, DO 15W-15Z."
-    assert pivot[20:23] == (
-        "IF NOT YET RENEWED, REPEAT FROM 14G WITH A NEW "
+    assert pivot[4] == "IF 16C FAILED, GO TO STEP 17."
+    assert len(pivot) == 20
+    renewed = texts["hanger-pivot-renewed"]
+    assert renewed[:4] == (
+        "IF NOT YET RENEWED, PRESS ANY BONDED SPACER OFF THE SCREW ON THE "
+        "ARBOR PRESS, ARM REAR FACE DOWN.",
+        "IF NOT YET RENEWED, REPEAT FROM 15G WITH A NEW "
         f"{_number('pd-vn-transgear-pivot-screw')} SCREW AND "
-        f"{_number('pd-transgear-pivot-spacer')} SPACER, FIRST PRESSING ANY BONDED "
-        "SPACER OFF ON THE ARBOR PRESS, ARM REAR FACE DOWN.",
+        f"{_number('pd-transgear-pivot-spacer')} SPACER.",
         f"IF ALREADY RENEWED, INSPECT THE {bar} BAR'S TAP AND BACK FACE AND THE "
         f"{_number('pd-transgear-arm')} ARM'S BORE TO THEIR SHEETS.",
         f"FOR A BAR FOUND OUTSIDE, MAKE A NEW {bar} BAR AND REBUILD FROM STEP "
-        f"{steps.step_number('bar-clamped')}, WITH 15Z'S PARTS IF THE ARM IS ALSO OUTSIDE.",
+        f"{steps.step_number('bar-clamped')}, WITH 17E'S PARTS IF THE ARM IS ALSO OUTSIDE.",
     )
-    assert pivot[23].startswith(
-        "FOR AN ARM FOUND OUTSIDE, OR IF ALL ARE INSIDE, REPEAT FROM STEP "
-        f"{steps.step_number('latch-pin-pressed')} WITH A NEW {_number('pd-transgear-arm')} ARM,"
+    assert renewed[4].startswith(
+        "FOR AN ARM FOUND OUTSIDE OR ALL INSIDE, REPEAT FROM STEP "
+        f"{steps.step_number('latch-pin-pressed')} WITH 14Y'S NEW PARTS AND A NEW "
     )
-    # Only the parts fitted by step 15 are renewed (Codjiflo P3 on f92995b8e6).
+    # 14Y's set is the arm's (the dowels' rebuild); 17E adds the pivot's.
+    assert f"NEW {_number('pd-transgear-arm')} ARM," in texts["arm-plate-fitted"][22]
+    # Only the parts fitted by step 16 are renewed (Codjiflo P3 on f92995b8e6).
     for later in ("pd-transgear-knob-shaft", "pd-transgear-knob-cup", "pd-latch-hook"):
-        assert _number(later) not in pivot[23]
-    assert len(pivot) == 24
-    assert not any("STAKE" in line for line in pivot)
+        assert _number(later) not in renewed[4]
+        assert _number(later) not in texts["arm-plate-fitted"][22]
+    assert len(renewed) == 5
+    assert not any("STAKE" in line for line in pivot + renewed)
     accepted = texts["fitup-accepted"]
-    # From 33 the reseat runs; a repeat failure takes the knob stack off
-    # (28G) and rebuilds the arm as 28R-28V, whose step 15 carries the
+    # From 35 the reseat runs; a repeat failure takes the knob stack off
+    # (30G) and rebuilds the arm as 30T-30X, whose step 17 carries the
     # renewal and the inspection (Codjiflo P2 on e8b4e199aa).
-    assert "IF 33F FAILS, ARM UNLATCHED, DO 15R-15U AND 15L-15P." in accepted
-    assert "IF A 15M-15P CHECK THEN FAILS, DO 28G AND 28R-28V." in accepted
+    assert "IF 35F FAILS, ARM UNLATCHED, DO 16R-16U AND 16L-16P." in accepted
+    assert "IF A 16M-16P CHECK THEN FAILS, DO 30G AND 30T-30X." in accepted
     assert texts["fitup-mesh-remedied"][6].startswith("REMOVE THE ")
-    assert texts["fitup-mesh-remedied"][15].startswith(
+    assert texts["fitup-mesh-remedied"][17].startswith(
         "FOR A FAULT ALL ROUND (ARM SETTING)"
     )
-    assert texts["fitup-mesh-remedied"][19].startswith("SKIP STEPS ")
+    assert texts["fitup-mesh-remedied"][21].startswith("SKIP STEPS ")
     hook = texts["hook-pin-hole-match-drilled"]
     assert hook[4] == "TIGHTEN THE HOOK SCREWS."
     assert hook[5] == "CHECK: PUSHED FIRMLY BY HAND, THE HOOK DOES NOT MOVE ON THE BAR."
@@ -3577,6 +3608,7 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
     assert located_texts[4].startswith(
         f"SET THE TABLE TO {drawing.KNOB_SETTING_VIEW_NAME}'S "
     )
+    renewed = _step_body("trial-mesh-parts-renewed")
     for remedy in (
         f"REPLACE A {_number('pd-transgear-knob-bush')} BUSH FOUND OUTSIDE WITH A NEW BUSH AND "
         f"{_number('pd-transgear-arm-plate')} PLATE PER {drawing.sub_step('pin-pressed', 9)}-"
@@ -3586,24 +3618,29 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
         f"{drawing.sub_step('disc-cluster-assembled', 2)}-"
         f"{drawing.sub_step('disc-taps-transferred', 17)} ON THE SAME HUB, ITS "
         f"{_number('pd-vn-transgear-hub-key-pin')} PIN RIDING THE FLAT, AND {retrial}",
-        f"REPLACE A {_number('pd-transgear-feed-pinion')} FOUND OUTSIDE: SLIDE THE HUB "
+        f"FOR A {_number('pd-transgear-feed-pinion')} FOUND OUTSIDE, SLIDE THE HUB "
         "AND DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS "
-        "SLACKENED, REPEAT "
+        "SLACKENED.",
+        "FOR IT, REPEAT "
         f"{drawing.sub_step('disc-cluster-assembled', 3)}-"
         f"{drawing.sub_step('disc-cluster-assembled', 4)}, "
         f"{drawing.sub_step('disc-taps-transferred', 0)}-"
         f"{drawing.sub_step('disc-taps-transferred', 2)}, "
         f"{drawing.sub_step('disc-taps-transferred', 9)} AND "
         f"{drawing.sub_step('disc-taps-transferred', 12)}-"
-        f"{drawing.sub_step('disc-taps-transferred', 17)} ON A NEW ONE, THEN FROM "
-        f"{drawing.sub_step('arm-plate-located', 4)}.",
+        f"{drawing.sub_step('disc-taps-transferred', 17)} ON A NEW ONE.",
+        f"FOR IT, {retrial}",
         f"REPLACE A {_number('pd-transgear-knob-shaft')} FOUND OUTSIDE AND {retrial}",
     ):
-        assert remedy in located
-    assert f"IF ALL ARE INSIDE, UNCLAMP AND REPEAT FROM STEP {steps.step_number('latch-pin-pressed')}" in located
-    assert len(drawing._step_text(operating_domain=_unit_operating_domain())["arm-plate-located"]) <= len(
-        drawing.SUB_STEP_LETTERS
-    )
+        # The remedies take their own step after the trial, one action per
+        # sub-step (machinist review of 061b70f50d, rule 22; #3558).
+        assert remedy in renewed
+        assert remedy not in located
+    assert f"IF ALL ARE INSIDE, UNCLAMP AND REPEAT FROM STEP {steps.step_number('latch-pin-pressed')}" in renewed
+    for key in ("arm-plate-located", "trial-mesh-parts-renewed"):
+        assert len(drawing._step_text(operating_domain=_unit_operating_domain())[key]) <= len(
+            drawing.SUB_STEP_LETTERS
+        )
     fitted = _step_body("arm-plate-fitted")
     assert "AS 12M AND 12N" in fitted
     # Owner ruling 2026-11-20 (Pedro), #2497: the arm already carries the
@@ -3626,9 +3663,24 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
     )
     assert len(drawing._step_text(operating_domain=_unit_operating_domain())["fitup-pose-set"]) == 9
     rebuild = pose.index("FOR A FAULT ALL ROUND (ARM SETTING)")
-    assert pose.index(f"NEW {_number('pd-transgear-arm')} ARM") > rebuild
-    for part, name in (("pd-transgear-arm-plate", "PLATE"), ("pd-latch-hook", "HOOK")):
-        assert f"{_number(part)} {name}," in pose[rebuild:]
+    # The rebuild's parts are the pivot renewal's (17E), themselves the
+    # doweled set's (14Y) and the pivot's own, cited by letter (the step-line
+    # budget; #3558), plus the knob stack's and the latch's.
+    pivot_parts = drawing.sub_step("hanger-pivot-renewed", 4)
+    assert f"{pivot_parts}'S PARTS" in pose[rebuild:]
+    assert f"{_number('pd-latch-hook')} HOOK" in pose[rebuild:]
+    pivot_renewed = drawing._step_text(operating_domain=_unit_operating_domain())[
+        "hanger-pivot-renewed"
+    ]
+    assert f"{drawing.sub_step('arm-plate-fitted', 22)}'S NEW PARTS" in pivot_renewed[4]
+    doweled = drawing._step_text(operating_domain=_unit_operating_domain())[
+        "arm-plate-fitted"
+    ][22]
+    for part, name in (
+        ("pd-transgear-arm", "ARM"),
+        ("pd-transgear-arm-plate", "PLATE"),
+    ):
+        assert f"{_number(part)} {name}," in doweled
     assert (
         pose.index("FOR A FAULT ONCE A DISC TURN (A DISC TOOTH)")
         < pose.index("FOR A LOOSE PLATE OR A FAULT EVERY KNOB TURN")
@@ -3643,7 +3695,7 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
     assert (
         f"A NEW {_number('pd-rack-pinion')} DISC AND NEW "
         f"{drawing._N[explode.DISC_SCREW]} SCREWS ON THE SAME HUB, ITS PIN LEFT "
-        f"IN AND RIDING THE FLAT, THEN STEPS {steps.step_number('disc-screws-cut')}, "
+        f"IN AND RIDING THE FLAT. FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} "
     ) in pose
 
 

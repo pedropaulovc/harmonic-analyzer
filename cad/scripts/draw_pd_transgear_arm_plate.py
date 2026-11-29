@@ -261,7 +261,7 @@ SIDE_KEEP: dict[str, tuple[float, float, float]] = {
 # spec's ANALYSIS bands, what each reamer is modelled to cut), the
 # screw holes the DRILLED HOLES row, the hole positions BASIC with their
 # frames' zones (GEOMETRIC_TOLERANCES_MM). The locating holes are reamed at
-# assembly (note 1, MHA-PD-00 13A/13E: match-drilled with MHA-PD-18):
+# assembly (note 1, MHA-PD-00 14A/14E: match-drilled with MHA-PD-18):
 # ``made_at = "assembly"``. The declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_arm_plate"
@@ -431,7 +431,7 @@ requirement(
 # The two screw holes: #1 drill (Ø.228) THRU from the rear face, each with
 # its 82° countersink Ø.312 on the rear face for the MHA-PD-VN-56 heads;
 # BASIC from K, in a Ø.014 zone to A|B|C (the arm's taps are spotted through
-# them at assembly, MHA-PD-00 13L).
+# them at assembly, MHA-PD-00 14L).
 for _index, (_x, _y) in enumerate(SCREW_HOLES, 1):
     requirement(
         f"screw_hole_{_index}",
@@ -478,7 +478,7 @@ for _index, (_x, _y) in enumerate(SCREW_HOLES, 1):
 # The two locating holes Ø.1260 REAM THRU, no printed band, a slip on the
 # MHA-PD-VN-64 dowels (the dowel slides in, no shake), BASIC from K in a
 # Ø.004 zone: match-drilled with MHA-PD-18 and reamed at assembly (note 1;
-# MHA-PD-00 13A pilots, 13E ream). No part traveler makes them.
+# MHA-PD-00 14A pilots, 14E ream). No part traveler makes them.
 for _index, (_x, _y) in enumerate(LOCATOR_SITES_MM, 1):
     requirement(
         f"locator_{_index}",

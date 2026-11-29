@@ -227,7 +227,7 @@ references.
 The paper feed mesh (12T feed pinion on the purchased rack) is set by feel at
 assembly, not on a number (owner direction on #2416, 2026-11-11: the mesh must
 not bind, must not come loose, and must feed steadily; backlash is not a
-function). As on the original, MHA-PD-00 step 24 swings the arm up until the
+function). As on the original, MHA-PD-00 step 26 swings the arm up until the
 teeth are fully engaged without binding and clamps it there; the latch is then
 match-drilled at that mesh. No feeler, gauge or stop is used. A tight spot is
 cleared by easing the arm off at it only until the teeth just turn free there,

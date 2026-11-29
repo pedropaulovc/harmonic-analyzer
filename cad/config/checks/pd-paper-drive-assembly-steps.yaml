@@ -27,5 +27,5 @@ checks:
     check: "LEVEL_RACK_CREST_DRIFT"
     kind: mesh
     reason: "one end's crests stand off; the feed mesh lets go"
-    source: "one .001 division of the height gauge's test indicator, read at the first set (MHA-PD-00 step 3B) and at every re-set (26P): delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4). C-03 needs it; the ±.002 band alone allows .004"
+    source: "one .001 division of the height gauge's test indicator, read at the first set (MHA-PD-00 step 3B) and at every re-set (28P): delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4). C-03 needs it; the ±.002 band alone allows .004"
     basis: after_setting
