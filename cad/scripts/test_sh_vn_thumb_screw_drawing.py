@@ -98,7 +98,7 @@ def test_thumb_prefit_reserves_native_text_and_intentionally_chooses_four_to_one
         (0.0345, 0.016, 0.0665, 0.020)
     )
     # The outer diameter line must clear the inner native text as well as
-    # reserving its own text. Include fixed padding rather than scaling it.
+    # reserving its own text. Include fixed padding instead of scaling it.
     available_width, available_height = inner[2] - inner[0], inner[3] - inner[1]
     assert available_width == pytest.approx(0.079)
     assert available_height == pytest.approx(0.069)

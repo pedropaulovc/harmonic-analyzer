@@ -741,7 +741,7 @@ def test_every_sheet_layout_keeps_views_dimensions_and_title_block_separate() ->
         # Third-angle projection: the side view shares the front bore axis.
         assert drawing.RIGHT_CENTER[1] == drawing.FRONT_CENTER[1]
         # The Gear Data block clears the largest side view, and the face-width
-        # dimension hangs BELOW the side view -- the native layout audit
+        # dimension hangs BELOW the side view; the native layout audit
         # missed the text collision this replaced on T084 and T108-T120.
         assert (
             drawing.GEAR_DATA_POS[1] - drawing.GEAR_DATA_HEIGHT

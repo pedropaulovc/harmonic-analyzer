@@ -173,7 +173,7 @@ def test_the_outside_diameter_is_a_model_dimension_not_sheet_text() -> None:
 
 def test_every_configuration_prints_its_outside_diameter_once() -> None:
     """T24's prints on the main edge view; T12's and T18's each on a view of
-    their own configuration -- one view per configuration, none twice."""
+    their own configuration (one view per configuration, none twice)."""
     printed = {spec.DEFAULT_CONFIG: drawing.TOP_KEEP} | {
         configuration: drawing.configuration_keep(configuration)
         for configuration in drawing.CONFIGURATION_VIEW_CENTERS
@@ -502,7 +502,7 @@ def test_every_configuration_solves_the_gap_the_spec_defines(teeth: int) -> None
 def test_the_driven_dimensions_hold_the_spec_gap(teeth: int) -> None:
     """Every gap dimension's drive equation, solved at a configuration's
     ToothCount, is what that dimension measures on ``spec.gap_geometry``'s
-    gap -- so re-solving the sketch there lands on the spec's tooth form."""
+    gap, so re-solving the sketch there lands on the spec's tooth form."""
     points = part.gap_points(teeth)
     driven = _driven(teeth)
     for name, kind, ref, other, _drive in part.GAP_DIMENSIONS:

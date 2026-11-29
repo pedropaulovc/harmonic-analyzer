@@ -1,6 +1,6 @@
 r"""Tests for the artefact-cache provenance/observability surface (issue #73).
 
-Pure python, NO SolidWorks and NO Azure -- the backend is faked in-memory and the
+Pure python, NO SolidWorks and NO Azure: the backend is faked in-memory and the
 on-disk sinks (cache.jsonl, the per-label key sidecar) are redirected to a tmp dir.
 
     python cad/scripts/test_artifact_cache.py     # or: pytest cad/scripts/test_artifact_cache.py
@@ -104,8 +104,8 @@ def real_unpack():
 @pytest.fixture
 def fake(tmp_path, monkeypatch, real_unpack):
     """rw cache on a LOCAL-executor seat, wired to an in-memory backend with all
-    sinks under tmp_path -- i.e. the role that both builds and publishes, so a HIT
-    under an unpublished key is real drift. _unpack is a no-op (we test
+    sinks under tmp_path (the role that both builds and publishes, so a HIT
+    under an unpublished key is real drift). _unpack is a no-op (we test
     event/drift bookkeeping, not tar extraction)."""
     monkeypatch.setenv("HARMONIC_REMOTE_CACHE_MODE", "rw")
     monkeypatch.setenv("HARMONIC_EXECUTOR", "local")
@@ -674,9 +674,9 @@ def _records(caplog, logger, level):
 
 
 # --------------------------------------------------------------------------- #
-# THE issue-#73 case: store-skip-on-hit drift is surfaced on a HIT -- loudly for
-# a seat that publishes what it builds, quietly (but still recorded) for one that
-# structurally cannot have published the key it hit.
+# THE issue-#73 case: store-skip-on-hit drift is surfaced on a HIT: loudly for
+# a seat that publishes what it builds, and silently (still recorded) for one
+# that cannot have published the key it hit.
 # --------------------------------------------------------------------------- #
 def test_hit_under_new_key_warns_drift(tmp_path, fake, caplog, monkeypatch):
     out = tmp_path / "out.bin"
@@ -697,7 +697,7 @@ def test_hit_under_new_key_warns_drift(tmp_path, fake, caplog, monkeypatch):
     assert event["key"] == k_new
     assert event["previous_key"] == k_old
     assert event["drift_expected"] is False
-    # A HIT does NOT re-stamp the sidecar -- the seat still only ever published k_old.
+    # A HIT does NOT re-stamp the sidecar: the seat still only ever published k_old.
     assert cache.last_stored_key("part:x") == k_old
 
 
@@ -707,7 +707,7 @@ def test_farm_submitter_hit_on_worker_published_key_does_not_warn(
     """Under ``--executor farm`` the submitter dispatches every cache-missing leaf
     and never reaches ``store``, so EVERY hit is under a key the worker published.
     Warning there fires on the correct path and trains the operator to ignore the
-    signal -- it must stay off the console while cache.jsonl keeps the event."""
+    signal, so it must stay off the console while cache.jsonl keeps the event."""
     out = tmp_path / "out.bin"
     out.write_text("v0", encoding="utf-8")
     k_old = "1" * 64
@@ -731,7 +731,7 @@ def test_farm_submitter_hit_on_worker_published_key_does_not_warn(
 def test_read_only_seat_hit_on_foreign_key_does_not_warn(
     tmp_path, fake, caplog, monkeypatch
 ):
-    """Same reasoning by role rather than executor: a ``ro`` seat declines to
+    """Same check by role instead of executor: a ``ro`` seat declines to
     publish, so it cannot have stored the key it hits."""
     out = tmp_path / "out.bin"
     out.write_text("v0", encoding="utf-8")
@@ -808,7 +808,7 @@ def test_probe_presence_and_disabled(tmp_path, fake, monkeypatch):
 
 
 # --------------------------------------------------------------------------- #
-# Publish atomicity -- the blob backend against Azure block-blob semantics
+# Publish atomicity: the blob backend against Azure block-blob semantics
 # --------------------------------------------------------------------------- #
 class _BlockBlobService:
     """One container's block blobs, with the service rules a chunked publish
@@ -933,7 +933,7 @@ class _BlockBlobService:
 def test_interleaved_chunked_publishes_never_commit_a_torn_archive(monkeypatch):
     """Two writers of one key upload different bytes (tar mtimes, gzip level).
     If writer B publishes while writer A is between its first and second staged
-    block, the stored entry must be one writer's archive whole -- never B's
+    block, the stored entry must be one writer's archive whole, never B's
     first block followed by A's tail (a CRC failure on every later restore)."""
     monkeypatch.setattr(cache, "_SINGLE_PUT_MAX", 8)
     monkeypatch.setattr(cache, "_BLOCK_SIZE", 4)
@@ -965,10 +965,10 @@ def leaf(monkeypatch):
 
     Only the cache module's OWN ``atexit`` binding is replaced. Patching the shared
     ``atexit.register`` would also capture every other registration made in the
-    window -- e.g. ``weakref.finalize``'s one-shot ``_exitfunc``, registered by
+    window (e.g. ``weakref.finalize``'s one-shot ``_exitfunc``, registered by
     whichever thread first builds a finalizer: the OTel batch exporter's first POST
     (a urllib3 pool) lands ~5 s into the process, so on a slow run it fell inside a
-    prewarm test and failed check:cache."""
+    prewarm test and failed check:cache)."""
     monkeypatch.setenv("HARMONIC_REMOTE_CACHE_MODE", "rw")
     monkeypatch.setenv("OTEL_RESOURCE_ATTRIBUTES", _LEAF_RESOURCE)
     monkeypatch.setattr(cache, "_BACKEND", cache._UNSET)
@@ -1015,8 +1015,8 @@ def _gated_backend():
 
 def test_prewarm_opens_the_connection_once_and_the_probe_reuses_it(leaf, monkeypatch):
     """A probe that arrives while the prewarm's HEAD is still in flight waits for
-    that request, so it reuses the connection it opens -- rather than racing it
-    with a second cold TLS handshake -- and the client is built exactly once."""
+    that request, reusing its connection instead of starting a second cold TLS
+    handshake, and builds the client exactly once."""
     waits = []
 
     backend, order, release = _gated_backend()
@@ -1107,7 +1107,7 @@ def test_a_stalled_prewarm_delays_the_probe_only_by_its_bound(
 
 def test_a_stalled_prewarm_holds_interpreter_exit_only_by_its_bound(leaf, monkeypatch):
     """The exit hook joins so the prewarm's spans end before telemetry closes its
-    exporters -- but a hung prewarm must not hold the leaf's exit hostage."""
+    exporters, while ensuring a hung prewarm cannot block the leaf's exit."""
     import time
 
     backend, order, release = _gated_backend()
@@ -1160,8 +1160,8 @@ def test_a_failed_prewarm_never_turns_the_cache_off(leaf, monkeypatch, failure):
     ],
 )
 def test_prewarm_runs_only_in_a_publishing_farm_leaf(leaf, monkeypatch, mode, resource):
-    """Every other graph load -- ``doit list``, ``check:*``, the submitter, tests
-    that load dodo -- must stay off Azure."""
+    """Every other graph load (``doit list``, ``check:*``, the submitter, tests
+    that load dodo) must stay off Azure."""
     monkeypatch.setenv("HARMONIC_REMOTE_CACHE_MODE", mode)
     monkeypatch.setenv("OTEL_RESOURCE_ATTRIBUTES", resource)
     monkeypatch.setattr(
@@ -2761,7 +2761,7 @@ def test_manifest_logs_do_not_consume_span_event_budget(
             continue
         missing_one.append((name, attrs))
     assert _received_recipe(missing_one, "cache.miss") is None
-    # An equal-length alteration is detected by checksum, not just counts.
+    # Checksum detects an equal-length alteration that counts alone miss.
     damaged = [
         (name, {**attrs, "chunk": "x" + attrs["chunk"][1:]})
         if name == "cache.provenance" and attrs["chunk_index"] == 1

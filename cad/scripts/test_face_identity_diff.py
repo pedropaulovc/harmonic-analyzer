@@ -10,12 +10,12 @@ defect.
 
 ``probe_face_identity`` splits that into two questions, and so does this file:
 
-* ``diff_census`` -- geometry, face for face, from two captures.  It must NOT
+* ``diff_census``: geometry, face for face, from two captures.  It must NOT
   compare stored references: ``GetPersistReference3`` documents its own
   representation as changing "possibly from rebuild to rebuild ... but their
   usage in finding the correct entity will be consistent", so a byte
   difference is not a defect and byte equality is not a proof.
-* ``diff_resolution`` -- whether a reference captured from the old part still
+* ``diff_resolution``: whether a reference captured from the old part still
   resolves, in the new part, to the face it was taken from.  Replaying it
   needs a seat; turning the outcome into a verdict does not, and that is the
   half tested here.
@@ -78,7 +78,7 @@ def test_a_changed_reference_alone_is_not_a_difference() -> None:
     ``GetPersistReference3`` documents its own representation as changing
     "possibly from rebuild to rebuild ... but their usage in finding the
     correct entity will be consistent across rebuilds".  So a byte comparison
-    reports failures that are not failures -- and a probe that cries wolf on
+    reports failures that are not failures, and a probe that cries wolf on
     an ordinary rebuild gets switched off, which costs the check as well.
     Whether a stored reference still finds its face is ``diff_resolution``'s
     question, and it has to be asked on a seat.
@@ -90,7 +90,7 @@ def test_a_changed_reference_alone_is_not_a_difference() -> None:
 
 
 def test_a_lost_face_is_reported_as_geometry() -> None:
-    """A dropped face has no counterpart, so it is named rather than counted.
+    """A dropped face has no counterpart, so it is named instead of counted.
 
     The body bounding box is deliberately left alone: a face can vanish
     without changing the extents (a merged tangent pair, a fillet that
@@ -165,7 +165,7 @@ def test_multi_body_parts_are_paired_by_geometry() -> None:
     """91247A720 ships its raised grade marks as separate bodies.
 
     Body order is no more a contract than face order, so the pairing is by
-    box -- otherwise the grade marks would look swapped.
+    box; otherwise the grade marks would look swapped.
     """
     small = {
         "name": "Mark",
@@ -317,7 +317,7 @@ def test_a_reference_that_finds_the_wrong_face_is_reported() -> None:
     """A healthy state is not enough; WHAT it found has to be the same face.
 
     This is the shape a renumbering takes when the handle happens to stay
-    valid -- it resolves, so a naive check passes, and the annotation quietly
+    valid: it resolves, so a naive check passes, and the annotation silently
     lands on the neighbouring face.
     """
     problems = diff_resolution([_row(0, area=12.5, resolved_area=3.25)])
@@ -383,7 +383,7 @@ def test_a_resolved_face_with_no_owning_body_recorded_proves_nothing() -> None:
 def test_congruent_bodies_whose_faces_differ_are_paired_by_their_faces() -> None:
     """Equal extents are not enough to pair two bodies.
 
-    A box tie is common -- congruent marks, a mirrored pair -- and the
+    A box tie is common (congruent marks, a mirrored pair), and the
     reference bytes cannot break it, because they are allowed to change on
     rebuild. Pairing such bodies by enumeration order would report both of
     them as having swapped faces, out of nothing.

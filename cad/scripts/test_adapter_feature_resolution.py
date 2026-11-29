@@ -8,14 +8,14 @@ checked-in wrapper. Every build leaf runs these calls, so this pins them:
 
 * the raw call is the call the generated member sends (dispid, flags, return
   and argument types), and object results come back unwrapped;
-* a before-tree that could not be read completely never stands in as the
-  before-set -- the diff refuses instead of naming an old feature as new;
+* a before-tree that could not be read completely never substitutes for the
+  before-set; the diff refuses instead of naming an old feature as new;
 * when a call adds an auxiliary feature next to the one it creates, the
   expected ``GetTypeName2`` picks the created feature, and a missing or
-  ambiguous match raises -- unless the call declares it creates several
-  (evenly distributed reference points), when the newest is returned;
-* a raw body edge is only ever queried through ``_com._com_invoke`` -- a
-  by-name call on it raises inside ``_attempt`` and silently drops the edge --
+  ambiguous match raises (unless the call declares it creates several, such as
+  evenly distributed reference points, in which case the newest is returned);
+* a raw body edge is only ever queried through ``_com._com_invoke`` (a
+  by-name call on it raises inside ``_attempt`` and silently drops the edge),
   so a linear pattern's direction edge and a measure's edge are found.
 
 The raw-call tests use ``RawDispatch``, which answers ``InvokeTypes`` only and
@@ -23,9 +23,9 @@ asserts the whole header. Every header is read as DATA from the checked-in
 wrapper source (``_generated/sldworks_2026.py``: each generated method's
 ``InvokeTypes`` call and each ``_prop_map_get_`` entry), so the contract runs on
 any host, pywin32 or not. The checks that bind ``IEntity`` need pywin32 itself
--- that ``_com`` records exactly those headers from the imported
-wrapper, and the end-to-end edge selections, which bind the winner through it
--- so they run on Windows only, where a missing wrapper FAILS instead of
+(verifying that ``_com`` records those exact headers from the imported
+wrapper, and running end-to-end edge selections that bind the winner through it),
+so they run on Windows only, where a missing wrapper FAILS instead of
 skipping. The diff tests use plain Python doubles, which
 ``_com._com_invoke`` answers through ``getattr``.
 
@@ -364,8 +364,8 @@ def test_linear_pattern_direction_is_the_nearest_straight_raw_edge_along_it():
 @pytest.mark.usefixtures("generated_wrapper")
 def test_measure_finds_an_edge_the_point_pick_misses_by_geometry():
     """Farm build of stack #1120: magnifying_wheel's rim-OD pick missed on one
-    seat and hit on another with the same leaf inputs -- SelectByID2 picks at
-    the point's screen projection, so the seat's view decides."""
+    seat and hit on another with the same leaf inputs, because SelectByID2 picks
+    at the point's screen projection and the seat's view decides."""
     rim = _body_edge((0.05, 0.0, 0.004))
     hub = _body_edge((0.01, 0.0, 0.005))
     model = _model_of(

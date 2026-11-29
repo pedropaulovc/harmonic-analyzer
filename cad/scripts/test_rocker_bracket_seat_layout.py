@@ -135,7 +135,7 @@ def test_seat_thread_keeps_the_end_wall_at_the_worst_transferred_position() -> N
     support's end face nominal and 1.32 at the title-block bands. It is
     transferred from the bracket's hole, whose station is given from the
     fit-up-set ear face (user, 2026-10-10, option ii), so only the station's
-    band moves it -- not the foot length's -- and the end face moves by half
+    band moves it (not the foot length's), and the end face moves by half
     the support length's .XX band. The end face is the casting's LENGTH end
     (SUPPORT_HALF_MACHINE_Z off its centre), not its height. The seat also
     floats by the transfer punch's float either way (#2563 review)."""

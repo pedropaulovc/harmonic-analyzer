@@ -33,8 +33,8 @@ def test_required_drawing_paths() -> None:
 
 def test_user_ruling_r1a_geometry() -> None:
     """Ø.59 OD, 5/16 drilled bore (+.004/0), pin hole centred; 17 long since
-    the pin-station stack (Codex P2 on #860) -- the user ruling's 20 pressed
-    the strap at the worst band corner -- snapped to .66 (#290)."""
+    the pin-station stack (Codex P2 on #860; the user ruling's 20 pressed
+    the strap at the worst band corner), snapped to .66 (#290)."""
     assert (geometry.COLLAR_OD, geometry.BORE, geometry.COLLAR_LEN) == (
         14.986,
         7.9375,

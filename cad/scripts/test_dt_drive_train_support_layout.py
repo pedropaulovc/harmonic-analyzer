@@ -327,7 +327,7 @@ def test_native_base_seats_read_live_park_and_bank_datums(monkeypatch) -> None:
     pedestal_seats = base.PEDESTAL_SCREW_XZ
     shift_x, shift_z = 0.5, 0.25
     # The actual builder's native Hole Wizard tuples must follow a changed
-    # source datum, not merely agree with the current snapshot by coincidence.
+    # source datum, proving live derivation beyond agreeing with the snapshot.
     try:
         with monkeypatch.context() as patch:
             patch.setattr(park, "PIVOT_X", park.PIVOT_X + shift_x)
@@ -388,7 +388,7 @@ def test_mha135_pin_holes_share_one_axis_at_the_drive_train_pose() -> None:
 
 
 def test_mha135_is_placed_on_the_shared_pin_axis_and_rides_the_rod() -> None:
-    # MHA-DT-30 is a component, not only a mated joint: BDT inserts it with
+    # MHA-DT-30 is a component as well as a mated joint: BDT inserts it with
     # the rod's phase at the rod's pin station (both holes' common point),
     # and locks it to the rod, so it joins the freed lift-rod spin family.
     from _assembly import allowed_free_stems
@@ -866,8 +866,8 @@ def test_follower_pins_stay_on_their_collars_at_the_worst_stack() -> None:
     for stations in (front, back):
         assert min(stations) >= 1.0, stations
         assert max(stations) <= dt_pinion_cam_geometry.CAM_LEN - 1.0, stations
-    # User ruling P1-1, owner ruling C7: on its range the back collar's gap --
-    # the rod's north float -- is at most .040 + .0005, and both pins keep
+    # User ruling P1-1, owner ruling C7: on its range the back collar's gap
+    # (the rod's north float) is at most .040 + .0005, and both pins keep
     # collar on either side (the by-eye set it replaced left 1.90 and 2.75;
     # #290's .XX strap band set the rest; 3.077 / 3.934 before C7's ranges).
     assert math.isclose(min(front), 2.896, abs_tol=5e-3)
@@ -950,12 +950,12 @@ def _stack_vertices():
 
 def test_worst_stack_sizes_the_torque_shaft_and_the_lift_rod() -> None:
     # Codex #837 P1: the back-flush shaft and rod are fixed .X lengths, while
-    # the front block swings with both straps, the drum and the feeler -- and,
-    # Codex #854 P1, each block's .XX depth band on top.  At the longest stack the
+    # the front block swings with both straps, the drum and the feeler, plus
+    # each block's .XX depth band (Codex #854 P1).  At the longest stack the
     # shortest shaft must still bear 9.5 of the block, and the shortest rod
     # must stand the lever hub's bore plus the back collar's largest gap (and a
     # margin) proud, so the hub never becomes the rod's north stop.  Before
-    # this, the 182.0 shaft bore 7.0 and the 192.0 rod stood 6.75 proud --
+    # this, the 182.0 shaft bore 7.0 and the 192.0 rod stood 6.75 proud,
     # 1.25 short of even bottoming in the 8-deep bore; the 184.5 / 195.9 that
     # followed left out the blocks' own depth band (8.99 of bearing).
     from _printed_tolerance import printed_deviations
@@ -1094,7 +1094,7 @@ def test_pinned_torque_shaft_bears_the_back_block_at_the_worst_stack() -> None:
     # Option E-a (Main, Codex #858): pinned to the straps, the shaft rides the
     # cluster's end play.  Drilled flush with the back block's outer face with
     # the cluster at the back stop, it retreats up to P_MAX into that block
-    # when the cluster runs forward to the front block -- and the shallowest
+    # when the cluster runs forward to the front block, and the shallowest
     # accepted block is its printed depth less the .XX row.  It must still bear
     # the 1.5 D floor the front block keeps (drawing-guidelines.md rule 18 (thread engagement)).  The retired check read
     # the nominal depth only (10.25 - 0.35 = 9.90); at the printed worst case
@@ -1138,7 +1138,7 @@ def test_torque_shaft_length_band_clears_both_ends() -> None:
     # The shortest stack mirrors the named-term long stack of the front
     # block's OUTER face (both blocks' depths, both straps, the drum: the lift
     # rod's budget less its nominal and the rod's own band), since every
-    # nominal in it prints exactly -- except the two gaps, whose owner ranges
+    # nominal in it prints exactly, except the two gaps, whose owner ranges
     # (C7) sit unevenly about the model's leaves: those close by their
     # narrow side.
     gaps = ("MHA-DT-00 front block gap", "MHA-DT-19 drum end gap")
@@ -1382,10 +1382,10 @@ def test_set_pin_never_stands_proud_and_keeps_its_webs() -> None:
 
 
 def test_mha145_strap_pins_sit_in_both_strap_cross_holes() -> None:
-    # Codex #858 P2: the two E-a set pins are components, not only a mated
+    # Codex #858 P2: the two E-a set pins are components as well as a mated
     # tie.  BDT inserts MHA-DT-VN-63 once per strap (front first), each centred in
-    # its strap's cross hole -- the strap's local X line at CrossHoleCz =
-    # StrapThickness / 2 through the pivot-bore axis -- with the strap's rows,
+    # its strap's cross hole (the strap's local X line at CrossHoleCz =
+    # StrapThickness / 2 through the pivot-bore axis) with the strap's rows,
     # and locks it to that strap, so it joins the freed pinion swing family.
     # Codex #858 P1: each pin is also coaxial with its MHA-DT-19 hole, because
     # the saved pose is the fit-up stack the holes are match-drilled in.
@@ -1502,7 +1502,7 @@ def test_torque_shaft_is_phased_to_the_straps_and_swings_with_them() -> None:
 def test_drive_train_reads_no_arbor_drawing_contract() -> None:
     # Main (restricted review of #858): the drive train sizes the drum air and
     # the land margins from MHA-DT-22, so it must read the arbor GEOMETRY module,
-    # never pinion_arbor_spec -- a print-wording or precision edit there would
+    # never pinion_arbor_spec; a print-wording or precision edit there would
     # otherwise re-key the whole drive train.
     from pathlib import Path
 
@@ -1967,8 +1967,8 @@ def test_assembly_poses_print_once_on_their_rig_steps() -> None:
 
 
 def test_rig_margin_table_is_logged_at_build() -> None:
-    # Main (restricted review of #858): the margin table is visible in the
-    # task log, one line per row, not only asserted at import.
+    # Main (restricted review of #858): log the margin table one line per row
+    # in the task log in addition to asserting it at import.
 
     lines = drive.rig_margin_lines()
     assert len(lines) == len(drive.RIG_MARGINS)

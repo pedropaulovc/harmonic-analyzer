@@ -623,7 +623,7 @@ def test_slot_views_frame_the_slots() -> None:
     assert drawing.BACK_KEEP["ClampRowHeight"][0] < letter_x < drawing.LEFT_END
     assert letter_top < drawing.BACK_CENTER[1]
     # Its counterbore-width callout stays outside the detail, over its upper
-    # edge. The final native text/leader guard checks section B-B rather than
+    # edge. The final native text/leader guard checks section B-B instead of
     # trusting the old shoulder-length estimate.
     cbore_x, cbore_y = drawing.DETAIL_KEEP["ClampSlotCboreWidth"]
     assert cbore_x < drawing.DETAIL_CENTER[0] - radius

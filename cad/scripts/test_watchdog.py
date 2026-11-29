@@ -5,7 +5,7 @@ Pins the four signals and their severities: a NEW sldexitapp.exe pid is fatal
 blocking the seat is fatal (exit 88) once it survives two polls, and one that
 clears in between is not; telemetry silence past the
 op timeout is fatal (exit 87) and fresh activity is not; a hung SolidWorks
-window only WARNS, throttled -- per the 2026-07-18 decision that
+window only WARNS, throttled, per the 2026-07-18 decision that
 ``Responding == False`` is too noisy to kill on (SolidWorks legitimately stops
 pumping messages while resolving complex geometry). Also pins the heartbeat:
 spans and log records must advance ``_telemetry.last_activity()``, since the
@@ -217,7 +217,7 @@ def test_modal_dialog_that_clears_resets_the_count() -> None:
 
 
 def test_two_different_transient_dialogs_are_not_one_persistent_one() -> None:
-    # CodeRabbit (#659): box A closes and box B opens between polls -- neither
+    # CodeRabbit (#659): box A closes and box B opens between polls; neither
     # survived two polls, so the count restarts on the new window handle.
     seen: list[tuple[int, str] | None] = [(0x1111, "box A")]
     dog, exits = _make(dialog_probe=lambda: seen[0])
@@ -291,7 +291,7 @@ def test_fatal_signals_carry_structured_context(
 
 def test_watchdog_self_logs_do_not_reset_the_idle_clock() -> None:
     # The P1 regression (codex #344): the periodic hung-window warn goes through
-    # the harmonic logger, whose _ActivityFilter pokes the heartbeat -- so a
+    # the harmonic logger, whose _ActivityFilter pokes the heartbeat, so a
     # permanently wedged SolidWorks would reset its own idle clock every 5 min
     # and never hit the op timeout. watchdog_signal=True exempts it.
     # Configure first: configuring logs the UTC anchor as a real record, which
@@ -314,7 +314,7 @@ def test_start_stop_idempotent(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("HARMONIC_COM_WATCHDOG", raising=False)
     monkeypatch.setenv("HARMONIC_COM_OP_TIMEOUT", "900")
     # The check:* gates are pure-python and must pass off-Windows too, where the
-    # real platform gate would return None (codex #344) -- force it open; the
+    # real platform gate would return None (codex #344), so force it open; the
     # Win32 probes inside are themselves guarded no-ops off-Windows.
     monkeypatch.setattr(_watchdog, "_WINDOWS", True)
     first = _watchdog.start()
@@ -384,15 +384,15 @@ def _seat(
 ) -> tuple[SimpleNamespace, SimpleNamespace]:
     """A seat whose working directory is STATE, not a fixed answer sequence.
 
-    The seat is read more than once per session -- connect samples it for the
-    provenance attributes, teardown reads it before and after the re-point --
+    The seat is read more than once per session (connect samples it for the
+    provenance attributes, teardown reads it before and after the re-point),
     and a fake keyed to call ORDER silently mis-answers (and then raises
     ``StopIteration``) the moment a caller adds a reading. So the fake owns a
     directory and the setter moves it.
 
     ``moved`` is what ``SetCurrentWorkingDirectory`` does: ``True`` accepts the
-    move, ``False`` refuses it, ``"ignored"`` answers True without moving --
-    the case that proves the readback, not the return value, is the evidence --
+    move, ``False`` refuses it, ``"ignored"`` answers True without moving
+    (proving the readback, not the return value, is the evidence),
     and ``"blank"`` answers True and leaves the seat unable to say where it is.
     Each is a property of the SEAT, so it holds for every read, however many
     readings a caller takes.
@@ -473,7 +473,7 @@ def test_teardown_moves_the_seat_out_of_the_checkout(
     # The helper's own answer, not tempfile.gettempdir(): on a worker whose
     # TEMP sits under FARM_WORK_ROOT the two differ, and check:watchdog runs
     # on workers. Hard-coding gettempdir() would fail for an environmental
-    # reason rather than a behavioural one.
+    # reason instead of a behavioural one.
     temp = str(_seat_forensics._seat_park_directory())
     parked = str(_paths.CAD_ROOT / "out" / "sldprt")
     adapter, app = _seat(parked)
@@ -556,13 +556,13 @@ def test_an_empty_readback_from_the_park_directory_is_not_a_move(
 ) -> None:
     # ``os.path.realpath("")`` is the PROCESS current directory, so an empty
     # readback normalizes onto the park target itself whenever the helper runs
-    # from there -- and a seat that cannot say where it is would be reported as
+    # from there, so a seat that cannot say where it is would be reported as
     # parked. Reachable off the farm: gettempdir() falls back to the process
     # directory with TMPDIR/TEMP/TMP unusable, which makes target == cwd.
     monkeypatch.setattr(_seat_forensics.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.chdir(tmp_path)
     # The precondition that makes the hole reachable, asserted so this test
-    # cannot quietly stop exercising it.
+    # cannot silently stop exercising it.
     assert _seat_forensics._normal_path("") == _seat_forensics._normal_path(
         _seat_forensics._seat_park_directory()
     )
@@ -580,7 +580,7 @@ def test_an_empty_reading_before_the_move_is_not_already_parked(
     # The BEFORE side of the same ``realpath("")`` hole, and the worse half:
     # the after-side failure at least warns, while an empty reading accepted
     # here normalizes onto the park target, returns None as "already there",
-    # and moves nothing -- no warning, no seat_working_directory row, and the
+    # and moves nothing: no warning, no seat_working_directory row, and the
     # seat still pinned in a disposable source root for the next leaf's
     # cleanup to die on with nothing in the log naming the cause.
     #
@@ -605,13 +605,13 @@ def test_a_temp_directory_inside_this_checkout_is_never_the_park_target(
 ) -> None:
     # tempfile.gettempdir() is not a constant: it takes TMPDIR/TEMP/TMP from
     # the environment and, with none usable, falls back to the PROCESS CURRENT
-    # DIRECTORY -- which under the farm helper is the workspace being torn
+    # DIRECTORY, which under the farm helper is the workspace being torn
     # down. Parking there would make the whole re-point a silent no-op.
     #
-    # The checkout is SYNTHESIZED rather than pointed at the real ``cad/out``,
+    # The checkout is SYNTHESIZED instead of pointing at the real ``cad/out``,
     # which is gitignored and carries no tracked file. On a fresh source root
     # it does not exist, and ``_seat_park_directory`` skips a candidate that is
-    # not a directory BEFORE it asks whether the candidate is disposable -- so
+    # not a directory BEFORE it asks whether the candidate is disposable, so
     # against the real path this passed for the wrong reason and could not
     # distinguish the guard's presence from its absence. A farm source root IS
     # a fresh extraction and check:watchdog runs there, so the fleet ran the
@@ -672,7 +672,7 @@ def test_a_close_that_fails_still_moves_the_seat_out_of_the_checkout(
     # keyed to call ORDER passes for the wrong reason the moment the
     # implementation reorders or adds a read, and then fails as a
     # ``StopIteration`` that ``_release_seat``'s ``except Exception`` turns
-    # into a warning -- surfacing as a confusing assert on the setter.
+    # into a warning, surfacing as a confusing assert on the setter.
     target = str(_seat_forensics._seat_park_directory())
     _adapter, app = _seat(str(_paths.CAD_ROOT / "out" / "sldasm"))
     monkeypatch.setattr(

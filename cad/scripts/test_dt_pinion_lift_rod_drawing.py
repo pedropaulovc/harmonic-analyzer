@@ -54,7 +54,7 @@ def test_no_dimension_carries_a_size_band() -> None:
 
 
 def test_pin_hole_sits_at_the_lever_mid_engagement() -> None:
-    # U36: the pin crosses the rod where it crosses the lever hub -- half the
+    # U36: the pin crosses the rod where it crosses the lever hub, half the
     # hub's bore depth in from the front end, which seats on the bore floor.
     assert lever.ROD_PIN_HOLE_FROM_END == lever.BORE_DEPTH / 2.0
     assert lever.ROD_PIN_HOLE_FROM_END == pytest.approx(0.16 * 25.4)

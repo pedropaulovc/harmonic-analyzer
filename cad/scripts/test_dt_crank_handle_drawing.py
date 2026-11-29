@@ -47,8 +47,8 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
 def test_butt_callouts_clear_ruling_b_native_text_envelopes() -> None:
     # Native r4 at 966989134 measured the R77.3 box at 14.2 x 4.6 mm,
     # the R1.5 box at 8.7 x 3.5, and the fitted-bore first row's right
-    # edge 47.9 mm right of its keep.  Preserve actual air, not just a
-    # different coordinate, when these leaders are repositioned.
+    # edge 47.9 mm right of its keep.  Preserve actual clearance, beyond a
+    # bare coordinate shift, when these leaders are repositioned.
     keep = drawing.FRONT_KEEP
     end_x = drawing._front_x(dt_crank_handle_spec.OAK_END_X)
     dome_right = keep["DomeR"][0] + 0.0142 / 2.0
@@ -444,8 +444,8 @@ def test_tenon_wall_charges_both_breaks_at_its_free_end() -> None:
 def test_tenon_root_relief_clears_the_ferrule_seat_and_keeps_the_tenon() -> None:
     # Owner ruling 2026-10-24 (#1900, option 4): a 45-degree relief cut into
     # the shoulder at the tenon root, so MHA-DT-34's seat mouth needs only the
-    # edge break.  Its minimum keeps the R.012 MAX root round -- tangent
-    # R (1 + sqrt 2) back from the root -- behind the seat face; its maximum
+    # edge break.  Its minimum keeps the R.012 MAX root round (tangent
+    # R (1 + sqrt 2) back from the root) behind the seat face; its maximum
     # leaves the ferrule its floor of flat shoulder after the break on the
     # relief's edge and the relief landing off the skimmed shoulder; each
     # rounds inward to the printed thousandth.  The tenon is not cut, so its

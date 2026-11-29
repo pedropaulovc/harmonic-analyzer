@@ -20,7 +20,7 @@ def test_every_marked_dimension_lands_where_a_turner_reads_it() -> None:
     """drawing-guidelines.md rule 11 (turned parts read like the lathe): a turned part's diameters belong on the SIDE view.
 
     A circle sketch's diameter only imports into a view that faces the circle,
-    so the sheet imports it in a donor view and moves it -- which means every
+    so the sheet imports it in a donor view and moves it; every
     donor name needs a side-view destination or the diameter would ship on a
     throwaway view (or, once the donor is deleted, not at all).
     """
@@ -137,8 +137,8 @@ def test_the_isometric_note_states_the_only_off_sheet_scale() -> None:
 
 def test_the_length_is_a_cut_to_fit_reference() -> None:
     """#743 (superseding U34b's "span less 6.0"): the arbor fills both strap
-    bores, so its cylinder IS the span over both installed pedestals -- a REF
-    value the callout under it governs -- and each end is domed proud."""
+    bores, so its cylinder IS the span over both installed pedestals (a REF
+    value the callout under it governs), and each end is domed proud."""
     import cylinder_bank_layout as bank
 
     outer_span = bank.STRAP_INNER_SPAN + 2 * dt_arbor_pedestal_spec.STRAP_T

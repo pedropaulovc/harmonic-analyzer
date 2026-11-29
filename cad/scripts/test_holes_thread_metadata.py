@@ -354,5 +354,5 @@ def test_blind_wizard_preserves_default_angle_and_explicit_flat_pilot(
         )
     assert len(calls) == 1
     # Eight fixed arguments precede V1. Exact equality protects the prior
-    # native float, not merely a geometrically close conversion of 118°.
+    # native float, beyond a geometrically close conversion of 118°.
     assert calls[0][7 + value_slot] == expected_native_angle

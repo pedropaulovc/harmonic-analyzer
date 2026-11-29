@@ -4,7 +4,7 @@ Every assembly owns ``_<stem>_interference.py`` (``_buildgraph.interference_modu
 its builder imports it statically, and verify.py/refresh_assembly.py resolve
 their own stem's table by name.  These tests pin the graph consequences: an
 edit to one table re-keys only its assembly, the assemblies that contain it,
-their assembly drawings and their soundness gates -- never a sibling, a part,
+their assembly drawings and their soundness gates, never a sibling, a part,
 a part drawing or the shared ``_assembly.py`` helper.
 """
 

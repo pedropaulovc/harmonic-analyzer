@@ -2,8 +2,8 @@
 
 A plain straight pin under ``cad/docs/drawing-guidelines.md``: two
 native model dimensions whose places the PART owns, no band, no GD&T, no
-roughness symbol, one stock note -- the match-drilled hole it is driven into
-(``crank_pinion_spec``) is the fit.
+roughness symbol, one stock note; the match-drilled hole it is driven into
+(``crank_pinion_spec``) sets the fit.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
 def test_precision_is_authored_on_the_part_and_only_read_by_the_sheet() -> None:
     # drawing-simplicity-policy.md `How the repository implements the guidelines`: the diameter is the
     # as-bought rod's fraction reference (the match-drilled hole sets the fit)
-    # and the length takes the title block's grade -- no band of their own.
+    # and the length takes the title block's grade, with no band of their own.
     assert "draw_dt_crank_pinion_pin.py" in PRECISION_MIGRATED_DRAWINGS
     assert [name for name in dir(spec) if name.endswith("_BAND")] == []
 

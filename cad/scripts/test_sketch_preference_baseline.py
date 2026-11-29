@@ -3,25 +3,25 @@ r"""Offline invariants for "no built geometry depends on a user setting".
 Two halves, both regression tests for the 2026-09-17 ``logo ring extrude
 failed`` leaf on ``swmaker000005@5``:
 
-* **The latch.** SolidWorks sketch-inference preferences are APPLICATION-level,
+* The latch: SolidWorks sketch-inference preferences are APPLICATION-level,
   so they outlive the document, the recipe and the leaf.  The replaced code
   saved the observed value on entry and wrote it back on exit, which turns one
   crash inside a suppression block into a permanently mis-set seat: the next
   leaf records the leaked value as "the original" and faithfully restores it
   forever.  These tests pin the declared-constant behaviour that replaces it.
 
-* **The authoring audit.** Every raw sketch primitive in the diagnostics
-  recipes must be authored inside a control that defeats inference, rather than
-  inheriting whatever the seat happens to be set to.  This is the test that
-  stops the class from regrowing: a new recipe that calls ``CreateLine``
-  outside a guard fails here, offline, with the file and line named.
+* The authoring audit: every raw sketch primitive in the diagnostics
+  recipes must be authored inside a control that defeats inference instead of
+  inheriting whatever the seat happens to be set to.  This test prevents the
+  class from regrowing: a new recipe that calls ``CreateLine`` outside a guard
+  fails here offline, with the file and line named.
 
-* **The closure verdict's error policy.** ``assert_profile_closed`` decides
-  from ONE shared read (``_sketch_closure.record_sketch_closure``).  It must raise on a
-  MEASURED open profile and must NOT raise when the read failed or when the
-  contour count merely disagrees -- the absence of a measurement is not a
-  measurement of absence, and a guard that fails closed on healthy geometry is
-  worse than no guard.
+* The closure verdict's error policy: ``assert_profile_closed`` decides from
+  ONE shared read (``_sketch_closure.record_sketch_closure``).  It must raise
+  on a MEASURED open profile and must NOT raise when the read failed or when
+  the contour count merely disagrees; a missing measurement is not a measured
+  open profile, and a guard that fails closed on healthy geometry is worse
+  than no guard.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ DIAGNOSTICS_DIR = SCRIPTS_DIR / "diagnostics"
 
 # ``ISketchManager`` calls that put raw geometry into a sketch.  Inference acts
 # on creation, so these are the only calls whose RESULT a user setting can
-# change -- the adapter's own ``add_*`` creators author direct-to-DB
+# change; the adapter's own ``add_*`` creators author direct-to-DB
 # themselves (vendored ``adapters/solidworks/sketch.py``).
 RAW_SKETCH_CALLS = frozenset({
     "CreateArc",
@@ -62,8 +62,8 @@ RAW_SKETCH_CALLS = frozenset({
 # DELIBERATELY excluded: ``CreateSplinesByEqnParams2``, the only other
 # ``ISketchManager`` entity creator this repo calls
 # (``diag_build_1330K524._transition_sketch``, ``diag_build_9432K31``).  It
-# takes an ``ISplineParamData`` -- control points and a knot vector, no
-# interactive point input -- and the family is documented to IGNORE
+# takes an ``ISplineParamData`` (control points and a knot vector, no
+# interactive point input), and the family is documented to IGNORE
 # ``AddToDB``/``DisplayWhenAdded`` and write straight to the sketch database
 # (cited at ``diag_build_1330K524.py:520`` and ``diag_build_9432K31.py:496``,
 # both proven live on a seat).  That is permanently the state
@@ -75,8 +75,8 @@ RAW_SKETCH_CALLS = frozenset({
 GUARD_CONTEXTMANAGERS = frozenset({"no_sketch_inference", "preference_override"})
 
 # Files exempt from the audit, with the reason.  Both drive a bare ``sw`` COM
-# application rather than the adapter -- there is no ``adapter`` to guard with
-# -- and both draw a single hard-coded circle into an EMPTY throwaway part, so
+# application instead of the adapter (there is no ``adapter`` to guard with),
+# and both draw a single hard-coded circle into an EMPTY throwaway part, so
 # there is no model geometry and no second sketch entity for inference to snap
 # to.  They exist to reproduce COM/assembly semantics, not to build parts.
 # Keyed by path RELATIVE to the diagnostics directory, because the audit walks
@@ -101,7 +101,7 @@ class _SwApp:
     write on a live seat.
 
     ``refuse`` models the real SILENT failure: the call is accepted, returns
-    nothing, and the preference simply does not move -- so a refused write is
+    nothing, and the preference simply does not move, so a refused write is
     indistinguishable from a successful one except by READ-BACK.  Each member
     is a ``(toggle, value)`` pair, so a fake can decline the suppression write
     while still accepting the baseline restore that follows it.
@@ -160,7 +160,7 @@ def test_the_two_declared_states_are_opposites_over_the_same_keys() -> None:
     """A preference may not be added to one state and forgotten in the other.
 
     If a key existed only in the drawing state it would be forced off and never
-    restored -- the leak this module exists to prevent, reintroduced by
+    restored: the leak this module exists to prevent, reintroduced by
     omission.
     """
     assert set(diag.SKETCH_DRAWING_STATE) == set(diag.SEAT_SKETCH_BASELINE)
@@ -171,7 +171,7 @@ def test_the_two_declared_states_are_opposites_over_the_same_keys() -> None:
 
 
 def test_a_poisoned_seat_is_repaired_and_named_at_recipe_start(monkeypatch) -> None:
-    """The fleet-wide repair: the drift is reported BY NAME, not just fixed.
+    """The fleet-wide repair: report drifted preferences BY NAME as well as fixing them.
 
     A seat left at the suppressed value by a crashed leaf is what makes the
     same recipe fail on one worker and pass on another.  Reporting the names is
@@ -220,7 +220,7 @@ def test_suppression_restores_after_an_exception() -> None:
     """A recipe that raises must not leave the seat suppressed.
 
     This is the narrow window the watchdog and COM-disconnect paths can still
-    lose -- a Python-level failure must not widen it.
+    lose; a Python-level failure must not widen it.
     """
     adapter = _adapter_at(True)
 
@@ -235,7 +235,7 @@ def test_nested_suppression_does_not_re_enable_inference_mid_draw() -> None:
     """Only the OUTERMOST exit restores.
 
     Restoring a declared baseline from an inner block would switch inference ON
-    while the outer block is still drawing -- strictly worse than the code this
+    while the outer block is still drawing, strictly worse than the code this
     replaces, whose inner restore happened to write the same value.  Depth
     counting is what makes the declared-baseline design safe to nest.
     """
@@ -256,7 +256,7 @@ def test_an_exception_in_a_nested_block_does_not_pin_the_depth_counter() -> None
 
     Adapters live for the whole leaf and build many parts, so a depth that
     never comes back down would mean no suppression and no restore for the rest
-    of the run -- a latch again, wearing a different hat.
+    of the run (the same latching bug in another form).
     """
     adapter = _adapter_at(True)
 
@@ -278,7 +278,7 @@ def test_a_failed_entry_does_not_pin_the_depth_counter() -> None:
     ``SetUserPreferenceToggle`` is a COM call on a seat that may be dying.  If
     the counter went up before that write succeeded, a throw would leave it at
     1 with no ``finally`` ever entered, and every later block on this adapter
-    would see a nonzero depth and become a no-op -- no suppression, no
+    would see a nonzero depth and become a no-op: no suppression, no
     restore, for the life of the process.  A half-applied suppression is also a
     poisoned seat, so the declared baseline goes back before the throw
     propagates.
@@ -317,7 +317,7 @@ def test_a_successful_void_write_is_not_mistaken_for_a_failure() -> None:
     ``ISldWorks.SetUserPreferenceToggle`` is ``VT_VOID``, so pywin32 returns
     ``None`` when the write SUCCEEDS.  A guard written as
     ``if not app.SetUserPreferenceToggle(...)`` therefore rejects every
-    successful write -- ``no_sketch_inference`` would raise before
+    successful write; ``no_sketch_inference`` would raise before
     ``draw_closed_profile`` authored a single segment, taking
     ``_stock_fastener`` and every ``diag_build_*`` recipe with it, with an
     error asserting the opposite of what happened.  The fake returns ``None``
@@ -338,9 +338,9 @@ def test_a_silently_declined_suppression_is_caught_by_read_back() -> None:
 
     The seat accepts the call, returns nothing, and leaves the preference
     where it was.  Undetected, the guard enters its body with inference still
-    LIVE on a seat that never took the suppression -- the per-seat divergence
+    LIVE on a seat that never took the suppression (the per-seat divergence
     this module exists to remove, now hidden behind the guard that claims to
-    have removed it.  So the refusal must propagate, the body must never run,
+    have removed it).  So the refusal must propagate, the body must never run,
     and the seat must be left at the declared baseline, not half-suppressed.
     """
     inference = diag.SKETCH_DRAWING_STATE["swSketchInference"][0]
@@ -350,7 +350,7 @@ def test_a_silently_declined_suppression_is_caught_by_read_back() -> None:
         with diag.no_sketch_inference(adapter):
             raise AssertionError("the block must never run under a refused write")
 
-    # The call WAS made -- this is not a missing write, it is an ignored one.
+    # The call WAS made; this is an ignored write, not a missing one.
     assert (inference, False) in adapter.swApp.writes
     assert adapter.swApp.toggles == _state(True), "the baseline was not restored"
     assert getattr(adapter, "_sketch_drawing_depth", 0) == 0
@@ -386,7 +386,7 @@ def _is_guard_call(expr: ast.expr) -> bool:
     qualified ``diag.no_sketch_inference(adapter)``.  Matching only the bare
     name would make the audit report every primitive inside a legitimately
     guarded block the moment a recipe imported the module instead of the
-    function -- a false alarm, which is how a gate gets switched off.
+    function (a false alarm, which is how a gate gets switched off).
     """
     if not isinstance(expr, ast.Call):
         return False
@@ -417,8 +417,8 @@ _EVERY_RECEIVER = "*"
 # Code objects whose body may run long after the enclosing guard has exited.
 # A raw primitive in one of them is NOT covered by a guard it was merely
 # written inside; only a guard within the object itself counts.  A class BODY
-# is not deferred -- its statements run during class creation, under the
-# guard -- so ``ClassDef`` is deliberately absent.
+# is not deferred (its statements run during class creation, under the
+# guard), so ``ClassDef`` is deliberately absent.
 _DEFERRED_CODE = (
     ast.FunctionDef,
     ast.Lambda,
@@ -438,13 +438,13 @@ def _try_guarded_receivers(
     All of it is required, and each part is a failure this audit would
     otherwise wave through:
 
-    * the ``finally`` must restore the receiver -- a ``finally`` that only
+    * the ``finally`` must restore the receiver: a ``finally`` that only
       assigns ``AddToDB = False`` restores a value it never enabled;
     * that receiver's LATEST assignment before the ``try`` must be literal
-      ``True`` -- an intervening ``sk.AddToDB = False`` puts the manager back
+      ``True``: an intervening ``sk.AddToDB = False`` puts the manager back
       through the inference engine, and an earlier enable does not undo it;
-    * the body must not reassign it -- from that statement on the guarantee is
-      gone, so the whole block is refused rather than split at it.  Only the
+    * the body must not reassign it: from that statement on the guarantee is
+      gone, so the whole block is refused instead of split at it.  Only the
       BODY counts here: an ``except``/``else``/``finally`` clause runs after or
       instead of the guarded work, so a reassignment there cannot reach a
       primitive in the body, and treating it as one would report guarded work
@@ -492,7 +492,7 @@ def _visit(
     """
     if isinstance(node, _DEFERRED_CODE):
         # Its body runs later, so neither the guard nor the enable in force
-        # HERE says anything about it -- and by the same argument a disable
+        # HERE says anything about it, and by the same argument a disable
         # in there says nothing about the code around it.
         guards, enabled = frozenset(), {}
     if isinstance(node, (ast.With,)) and any(
@@ -528,7 +528,7 @@ def _visit_suite(
     primitive ran.
 
     ``enabled`` arrives from the enclosing suite, because nothing requires the
-    enable and the ``try`` it guards to be siblings -- a recipe may well
+    enable and the ``try`` it guards to be siblings; a recipe may well
     enable once and then guard inside an ``if`` or a ``for``.  Starting each
     nested suite blank reported that as unguarded geometry.
 
@@ -557,7 +557,7 @@ def _visit_suite(
             active = _try_guarded_receivers(stmt, state)
             sink(_visit_suite(stmt.body, guards | active, found, state))
             # An `except`/`else`/`finally` clause runs after or instead of the
-            # guarded work -- and the restore itself lives in `finally` -- so
+            # guarded work (and the restore itself lives in `finally`), so
             # a primitive there is not covered by the enable.
             for handler in stmt.handlers:
                 sink(_visit(handler, guards, found, state))
@@ -579,7 +579,7 @@ def test_every_raw_sketch_primitive_is_authored_under_a_guard() -> None:
     """No recipe may inherit the seat's inference setting.
 
     Inference snapping is SCREEN-space, and nothing on the authoring path fits,
-    orients or reads the view -- the only ``ViewZoomtofit2``/``ShowNamedView2``
+    orients or reads the view; the only ``ViewZoomtofit2``/``ShowNamedView2``
     calls in the adapter live in ``export_image``, after the geometry exists.
     So a primitive drawn outside a guard depends on the worker's window pixel
     geometry, which is per-seat, unasserted and unrecorded.  That is not a
@@ -588,7 +588,7 @@ def test_every_raw_sketch_primitive_is_authored_under_a_guard() -> None:
     # rglob, not glob: a recipe moved into a subpackage must not fall out of
     # the audit silently.  And the audited set is asserted non-empty, because
     # a renamed or missing directory would otherwise make this whole gate pass
-    # by inspecting nothing -- the failure mode that turns a regression gate
+    # by inspecting nothing, which turns a regression gate
     # into decoration.
     audited = [
         path
@@ -666,7 +666,7 @@ def test_an_intervening_disable_cancels_the_guard(tmp_path: Path) -> None:
     """``AddToDB = False`` puts the manager back through the inference engine.
 
     An earlier enable does not undo it, so the primitive inside the ``try``
-    really does run with inference on -- and its result really does depend on
+    really does run with inference on, and its result really does depend on
     the seat's window pixel geometry.
     """
     offender = tmp_path / "diag_build_disabled.py"
@@ -760,7 +760,7 @@ def test_a_reset_in_an_except_clause_does_not_unguard_the_body(
     """A handler runs after the body, so it cannot reach a primitive in it.
 
     This is the shape a recipe takes when it disables direct-to-database
-    before reporting a failure -- and crediting that reset to the body would
+    before reporting a failure, and crediting that reset to the body would
     make the audit report correctly guarded geometry, which is the failure
     mode that gets a gate deleted.
     """
@@ -788,8 +788,8 @@ def test_a_call_on_an_unguarded_receiver_inside_the_block_is_reported(
 ) -> None:
     """Enabling ``sk1`` says nothing about primitives drawn through ``sk2``.
 
-    The block is a perfectly well-formed guard -- enable before, restore in
-    ``finally`` -- for a sketch manager that never draws anything.  Crediting
+    The block is a well-formed guard (enable before, restore in
+    ``finally``) for a sketch manager that never draws anything.  Crediting
     it to the one that does is how a line-span audit blesses a primitive that
     really did go through the inference engine.
     """
@@ -877,7 +877,7 @@ def test_a_finally_that_never_enabled_add_to_db_is_not_a_guard(
     """The shape that a text search for "AddToDB" would wave through.
 
     Restoring a value that was never enabled means the primitives went through
-    the inference stage after all -- pixel tolerance, per-seat window size,
+    the inference stage after all: pixel tolerance, per-seat window size,
     exactly the failure this audit exists to prevent. A mention of ``AddToDB``
     is not a guard; the enable is.
     """
@@ -979,8 +979,8 @@ def test_a_disable_inside_a_nested_function_does_not_leak_out(
 def _verdict(monkeypatch, verdict: dict, *, loops: int = 2) -> dict:
     """Drive :func:`assert_profile_closed` against a canned closure verdict.
 
-    The verdict is produced by ``_sketch_closure.record_sketch_closure`` -- ONE read,
-    shared with the forensics record -- so this decision is pure and testable
+    The verdict is produced by ``_sketch_closure.record_sketch_closure`` (ONE read,
+    shared with the forensics record), so this decision is pure and testable
     without any COM at all.
     """
     seen: list[tuple] = []
@@ -1083,16 +1083,16 @@ def test_the_closed_verdict_is_returned_for_failure_context(monkeypatch) -> None
 
 
 def test_the_snap_family_is_recorded_and_never_written(monkeypatch) -> None:
-    """The evidence the failing leaf did not have -- and it must stay read-only.
+    """The evidence the failing leaf did not have, which must stay read-only.
 
     The 2026-09-17 log contains no record of any seat preference, which is why
     the failure could only be diagnosed by argument.  Two of these govern the
     competitor that most plausibly broke the logo ring: CenterPoints (the inner
     triangle's vertices ARE the outer corner arcs' centres, so every outer arc
     endpoint has a snap competitor at exactly 0.400 mm) and Nearest (an
-    effectively unbounded screen-space radius).  Writing them is NOT the fix --
-    ``swSketchInference`` is the family's master switch and the drawing state
-    already forces it off -- so a write here would be restore surface for no
+    effectively unbounded screen-space radius).  Writing them is NOT the fix
+    (``swSketchInference`` is the family's master switch and the drawing state
+    already forces it off), so a write here would add restore surface for no
     gain.
     """
     logged: list[str] = []

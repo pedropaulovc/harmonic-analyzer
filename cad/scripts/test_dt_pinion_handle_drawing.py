@@ -75,7 +75,7 @@ def test_integral_cutover_preserves_head_axis_and_crossrod_world_transform() -> 
     # axis, with the old Ø15x9 head followed by a 2 mm wall.  New construction:
     # that head centre is MHA-DT-22 local z=-6.5; MHA-DT-15 keeps its own origin.
     # Codex #854/#858 P1 (Main): the assembly shows the fit-up stack, where the
-    # back stop puts the drum -- and the arbor it is bonded on -- 0.25 aft of
+    # back stop puts the drum (and the arbor it is bonded on) 0.25 aft of
     # the released arbor station, plus RIG_AFT_SHIFT set from the configured
     # g19 datum (user ruling P1-2: rig-set leaf D keeps its full face with
     # margin). Train pitch edits move the datum, not the cutover's local

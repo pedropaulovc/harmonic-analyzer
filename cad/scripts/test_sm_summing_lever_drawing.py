@@ -29,7 +29,7 @@ from stock_anchor_geom import ANCHOR_9489T111, ANCHOR_9490T1
 
 def test_anchor_seats_are_the_purchased_anchors_own_threads() -> None:
     """Both lower spring anchors are purchased eyebolts threaded straight into
-    this casting -- there is no nut -- so a seat that does not match its
+    this casting (there is no nut), so a seat that does not match its
     anchor, or a boss its anchor cannot span, is an unassemblable part."""
     plate, boss = sm_summing_lever_spec.HOLE_SPEC, sm_summing_lever_spec.COUNTER_HOLE_SPEC
     assert (plate.kind, plate.end) == ("tapped", "through_all")
@@ -363,7 +363,7 @@ def test_three_rib_size_clears_boss_witness_and_complete_neighbors() -> None:
         assert segment_box_distance(witness, placed) >= clearance
         assert all(placed.gap(neighbor) >= clearance for neighbor in neighbors)
     # TOP_KEEP moves the whole native route: its complete shoulder and both
-    # outside-arrow runs must also clear the neighboring text, not just the X.
+    # outside-arrow runs must also clear the neighboring text, beyond the X.
     route = (
         Segment(native_text.xmin + dx, 0.1007219, x, 0.1007219),
         Segment(x, 0.1007219, x, 0.0944),
@@ -493,7 +493,7 @@ def test_flank_shelf_clears_recorded_angular_route_and_complete_neighbors() -> N
     printed = tuple(Box(row.xmin + dx, row.ymin + dy, row.xmax + dx, row.ymax + dy) for row in printed_rows)
     clearance = 0.00357  # one complete recorded printed cap height
     neighbors = (
-        # Combined complete native/PDF blocks, not just the closest numbers.
+        # Check combined complete native/PDF blocks, beyond the closest numbers.
         Box(0.0153583, 0.1388875, 0.0530416, 0.1600555),  # all four height rows
         Box(0.0251583, 0.2399375, 0.0628416, 0.2611055),  # left ridge, all four rows
         Box(0.1779316, 0.2399656, 0.2240684, 0.2555774),  # right ridge, all three rows
@@ -830,7 +830,7 @@ def test_back_projected_knife_detail_uses_model_owned_spans_and_exterior_angle()
     # merely sit to the right of the ridge centre.
     assert blocks["KnifeRidgeRadius"][0] > 0.1554 + 0.002
     # Native single-line shoulder starts 27.8 mm left of the keep; its
-    # underline overhang, not only the glyph box, must clear the witness.
+    # underline overhang must clear the witness along with the glyph box.
     assert drawing.DETAIL_KEEP["KnifeRidgeRadius"][0] - 0.0278 > 0.1554 + 0.002
     assert blocks["KnifeRidgeRadius"][2] > datum_foot + 0.007 + 0.004
     assert blocks["KnifeRidgeRadius"][3] < pair_line - 0.004

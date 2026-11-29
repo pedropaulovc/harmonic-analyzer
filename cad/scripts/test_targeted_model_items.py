@@ -4,9 +4,9 @@
 model into every view and delete what the view did not keep. It now inverts the
 source part spec's ``DRAWING_DIMENSIONS`` (``{feature: {dimension names}}``) to
 find the features that own the kept names and imports from those alone. These
-cases pin the inversion, the two decisions that are invisible in a render — a
+cases pin the inversion, the two decisions that are invisible in a render (a
 view that keeps nothing must not touch COM at all, and a spec that cannot
-account for a kept name must fail before the seat is used — and the selection
+account for a kept name must fail before the seat is used), and the selection
 recipe the import depends on, which fails SILENTLY when it is wrong:
 ``InsertModelAnnotations3(swImportModelItemsFromSelectedFeature)`` imports
 nothing at all unless the drawing view is selected FIRST and the features are

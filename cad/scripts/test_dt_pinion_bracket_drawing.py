@@ -74,8 +74,8 @@ def test_drive_train_recipe_depends_on_geometry_not_drawing_notes() -> None:
 
 def test_every_band_traces_to_a_named_fit_class() -> None:
     # drawing-guidelines.md rule 4 (tighten only for function, and name the mate): a per-feature band exists only where a fit demands it, and
-    # its numbers come from the shared fit table rather than a local literal.
-    # Two features qualify -- the bonded follower seat and the spring pin's
+    # its numbers come from the shared fit table instead of a local literal.
+    # Two features qualify: the bonded follower seat and the spring pin's
     # cross hole.  The bores print the tool's size and no band: the pivot bore
     # the .2510 reamer, the MHA-DT-19 shaft its gauge (fit audit F16), the
     # arbor bore the 5/16 drill, the MHA-DT-22 journals turned to it (owner
@@ -143,7 +143,7 @@ def test_overall_length_is_a_derived_reference_with_spec_owned_places() -> None:
     # 43 is C2C plus the two end radii, so the sheet must not carry a driving
     # copy of it: a second toleranced overall would be a redundant chain a
     # machinist could satisfy two ways.  It IS printed, parenthesised, so the
-    # bar is not sawn short of the two end radii -- and the decimal places of
+    # bar is not sawn short of the two end radii, and the decimal places of
     # that derived reference come from the spec, never a sheet literal.
     assert dt_pinion_bracket_spec.OVERALL_LENGTH == (
         dt_pinion_bracket_spec.C2C + 2.0 * dt_pinion_bracket_spec.R_END
@@ -213,8 +213,8 @@ def _segment_distance(
 
 
 # Callout geometry calibrated on the pc-ra render (7f7b58460): a 2.7 mm
-# character pitch and a 5.3 mm row pitch put the leader's start -- the near
-# end of the callout's underline -- within 3 mm of where SolidWorks drew it
+# character pitch and a 5.3 mm row pitch put the leader's start (the near
+# end of the callout's underline) within 3 mm of where SolidWorks drew it
 # for both hole callouts.
 _CHAR_PITCH = 0.0027
 _ROW_PITCH = 0.0053
@@ -291,7 +291,7 @@ def test_blind_seat_entry_face_is_complete_solid_flank() -> None:
 def test_strap_thickness_carries_the_cam_pin_seat_and_the_photo_band() -> None:
     # Re-derived from the ch25 photograph against the O22.433 drum: the strap
     # measures 7.6-9.4 mm thick, and the blind O4 follower seat needs real web
-    # on both sides of it -- which the retired 5.0 could not give.
+    # on both sides of it, which the retired 5.0 could not give.
     thickness = dt_pinion_bracket_geometry.THICKNESS
     assert 7.6 <= thickness <= 9.4
     web = (thickness - dt_pinion_bracket_geometry.PIN_BORE) / 2.0

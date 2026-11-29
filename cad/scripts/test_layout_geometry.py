@@ -116,7 +116,7 @@ def test_text_box_grows_the_documented_direction_from_each_anchor_corner():
 
     ``IAnnotation::GetPosition`` anchors a NOTE at its text box's upper-left and
     a surface-finish symbol at its lower-left, so getting the corner wrong
-    mis-places every box by a full text height -- the audit would then chase
+    mis-places every box by a full text height, so the audit would chase
     phantom collisions one line below the real ink.
     """
     upper_left = estimate_text_box(
@@ -188,7 +188,7 @@ def test_advance_ratio_ignores_a_leader_polluted_extent():
 
 
 def test_dimension_line_through_a_neighbours_text_is_reported_with_coordinates():
-    """drawing-guidelines.md rule 14 (keep text off the part): "no text sits on a line" -- the defect the PDF used to reveal."""
+    """drawing-guidelines.md rule 14 (keep text off the part): "no text sits on a line" (the defect the PDF used to reveal)."""
     victim = _text("D1", Box(0.100, 0.100, 0.120, 0.104))
     offender = AnnotationGeometry(
         label="D2",

@@ -663,7 +663,7 @@ def _flat_group_fixture(monkeypatch):
     points = dict(zip(spec.Z_FLAT_DIMENSIONS[1:], (fixture.tap, _WitnessPoint(fixture.tap.owner, 0.0, 0.0)), strict=True))
     for name, point in points.items():
         part._measure_tap_from_flat(fixture.adapter, point, fixture.circle, fixture.flat, name)
-    # R26 bd160ae task.log 158–161, 295–337, 355–410: the observed bore
+    # R26 bd160ae task.log 158-161, 295-337, 355-410: the observed bore
     # source/view IDs are (0,2), flat line (1,2). Other members remain stateful
     # synthetic regressions, NOT claims of native forward success for those taps.
     fixture.center.identifiers = (0, 2)

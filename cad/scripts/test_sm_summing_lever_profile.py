@@ -490,7 +490,7 @@ def test_all_three_uniform_rib_prisms_recompute_material_not_receiver_extension_
         section.upper.wrap_xy[0], section.lower.wrap_xy[0],
         section.upper.flank_xy[0], section.lower.flank_xy[0], section.reach,
     ]
-    # Independent axial spans, rather than the analytic helper's coefficients.
+    # Independent axial spans instead of the analytic helper's coefficients.
     z_minus, z_plus = spec.PLATE_Z_MINUS, spec.PLATE_Z_PLUS
     old_spans = ((z_minus, z_minus + 9.0), (-5.08 / 2.0, 5.08 / 2.0), (z_plus - 5.08, z_plus))
     new_spans = (

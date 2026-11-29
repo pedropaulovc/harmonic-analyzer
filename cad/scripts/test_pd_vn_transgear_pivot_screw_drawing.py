@@ -298,7 +298,7 @@ def test_neck_regains_the_major_where_the_joint_counts_full_thread(
 ) -> None:
     """The revolved neck cut: fillet off the shoulder's end face into the
     land, then a 45 deg flank that reaches the thread major exactly
-    FULL_THREAD_START below that face -- where the joint starts counting."""
+    FULL_THREAD_START below that face, where the joint starts counting."""
     calls = _record(monkeypatch).events
     (revolve,) = _calls(calls, "create_revolve")
     assert revolve[1][0].is_cut

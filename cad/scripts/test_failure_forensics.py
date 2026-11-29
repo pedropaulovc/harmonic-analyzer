@@ -4,7 +4,7 @@ No SolidWorks: the adapter, the seat and the document are test doubles, so the
 assertions read the real OTel records and the real artefact files the capture
 would produce on a worker.
 
-What is pinned here is what makes forensics safe to put on a build path -- and
+What is pinned here is what makes forensics safe to put on a build path, and
 the reason the 2026-09-17 ``logo ring extrude failed`` leaf could only be called
 "transient":
 
@@ -12,9 +12,9 @@ the reason the 2026-09-17 ``logo ring extrude failed`` leaf could only be called
   even when every single capture step blows up (a diagnostic that can mask or
   replace a geometry failure moves the diagnosis further away, so this is the
   one property worth a test more than the captures themselves);
-* the evidence reaches telemetry, not just the disposable worker's disk: one
-  ERROR log carrying the whole capture, and one span event per capture STEP
-  (bounded -- never one per sketch point);
+* the evidence reaches telemetry in addition to the disposable worker's disk:
+  one ERROR log carrying the whole capture, and one span event per capture STEP
+  (bounded, never one per sketch point);
 * the inference fingerprint is readable off the artefact: a profile whose
   coincident endpoints did not merge shows ``contour_count == 0`` with
   ``coincident_point_pairs > 0``, which is the difference between "the geometry
@@ -203,7 +203,7 @@ class _FailureDrawing(_Model):
 class _View:
     """An ``IModelView``: a zoom scale, a visible box and screen projection.
 
-    ``ProjectModelPoint`` is what makes px/mm MEASURED rather than inferred from
+    ``ProjectModelPoint`` is what makes px/mm MEASURED instead of inferred from
     ``Scale2``; this double projects 1 mm to 20 px along x and y.
     """
     __slots__ = ("_px", "Scale2", "FrameWidth", "FrameHeight", "FrameState")
@@ -224,7 +224,7 @@ class _View:
 
     def ProjectModelPoint(self, x: float, y: float, z: float) -> tuple[float, float, float]:
         # VT_VOID with three R8 [out] params: under early binding pywin32 returns
-        # exactly the out tuple (XOut, YOut, ZOut) -- no leading status item.
+        # exactly the out tuple (XOut, YOut, ZOut), with no leading status item.
         return x * 1000.0 * self._px, y * 1000.0 * self._px, 0.0
 
 
@@ -400,7 +400,7 @@ def capture_telemetry(monkeypatch):
 
 # swconst R2026x ids, verified against this install's type library. Offline
 # there is no swconst gencache to resolve member NAMES through, so the doubles
-# expose the same name->id table the adapter carries -- which also exercises
+# expose the same name->id table the adapter carries, which also exercises
 # _preference_id's adapter.constants fallback.
 _SW_SKETCH_INFERENCE = 249
 _SW_SKETCH_AUTOMATIC_RELATIONS = 9
@@ -417,7 +417,7 @@ _SW_CONSTANTS = {
 
 def _unmerged_profile(tmp_path: Path) -> _Adapter:
     """A seat with inference OFF whose 4-line profile never closed: 8 points in
-    4 coincident pairs, no contour -- the shape of the 91247A720 failure."""
+    4 coincident pairs, no contour (the shape of the 91247A720 failure)."""
     seat = _Seat(
         toggles={_SW_SKETCH_INFERENCE: False, _SW_SKETCH_AUTOMATIC_RELATIONS: False}
     )
@@ -448,8 +448,8 @@ def test_capture_raises_the_callers_failure_unchanged(tmp_path):
 def test_capture_raises_even_when_every_step_fails(tmp_path, monkeypatch):
     """Forensics may never convert a geometry failure into an unrelated crash.
 
-    Every capture step is broken here -- including the artefact writer and the
-    telemetry span itself -- and the caller still sees its own failure.
+    Every capture step is broken here (including the artefact writer and the
+    telemetry span itself), and the caller still sees its own failure.
     """
     for module, name in (
         (_seat_forensics, "seat_provenance"),
@@ -998,7 +998,7 @@ def test_unmerged_endpoints_are_visible_in_the_capture(tmp_path):
 
 def test_merged_profile_reports_no_coincident_pairs(tmp_path):
     """The control: the same profile with merged endpoints closes into a contour
-    and shows zero coincident pairs -- so the fingerprint discriminates."""
+    and shows zero coincident pairs, so the fingerprint discriminates."""
     corners = [(0.0, 0.0, 0.0), (0.01, 0.0, 0.0), (0.01, 0.01, 0.0), (0.0, 0.01, 0.0)]
     adapter = _unmerged_profile(tmp_path)
     with pytest.raises(RuntimeError):
@@ -1036,8 +1036,8 @@ def test_unreadable_preference_is_never_reported_as_false(tmp_path):
 def test_capture_emits_one_error_log_and_bounded_span_events(
     tmp_path, capture_telemetry
 ):
-    """Guarantee 2: the evidence reaches telemetry -- once per capture STEP, plus
-    exactly one ERROR record carrying the whole capture as JSON."""
+    """Guarantee 2: the evidence reaches telemetry (once per capture STEP, plus
+    exactly one ERROR record carrying the whole capture as JSON)."""
     spans, logs = capture_telemetry
     adapter = _unmerged_profile(tmp_path)
     with pytest.raises(RuntimeError):
@@ -1102,7 +1102,7 @@ def test_context_kwargs_ride_the_span_and_the_log(tmp_path, capture_telemetry):
 
 def test_seat_provenance_names_the_seat_and_its_origin(capture_telemetry):
     """Which sldworks.exe, how old, which Windows session, and whether THIS
-    build started it -- the attribution a "failed once, passed on retry" leaf
+    build started it: the attribution a "failed once, passed on retry" leaf
     needs."""
     spans, logs = capture_telemetry
     adapter = _Adapter(sw=_Seat())
@@ -1151,7 +1151,7 @@ def test_seat_origin_distinguishes_a_seat_this_build_started(monkeypatch):
 
 def test_pre_connect_scan_failure_leaves_origin_unknown(monkeypatch):
     """The scan is best-effort: if it cannot run, the origin is ``unknown``
-    rather than a wrong answer."""
+    instead of a wrong answer."""
     monkeypatch.setattr(
         _seat_forensics, "_sldworks_pids",
         lambda: (_ for _ in ()).throw(OSError("wmi unavailable")),
@@ -1218,7 +1218,7 @@ def test_a_starting_seat_is_held_until_startup_completes(
 def test_the_watchdog_names_the_seat_before_the_startup_wait(monkeypatch, fast_polls):
     """An abort DURING the wait (a seat that dies or wedges while starting) is
     the watchdog's to report, so the seat must be pushed to it before the first
-    poll -- and the startup fields after the wait."""
+    poll, and the startup fields after the wait."""
     monkeypatch.setattr(_seat_forensics, "_process_started_at", lambda pid: time.time() - 20)
     monkeypatch.setattr(_watchdog, "_seat_fields", {})
     seen_during_wait: list[dict[str, object]] = []
@@ -1536,7 +1536,7 @@ def test_empty_properties_on_a_loaded_source_name_the_document_api_and_seat(
 ):
     """A document that says it is loaded is re-read once, and when that read is
     still empty the failure raises the same message, and the one ERROR line
-    names what the next triage needs -- the document, its configuration, the
+    names what the next triage needs: the document, its configuration, the
     API that read empty, what the property manager holds, and the seat's age
     and startup state."""
     import _drawing_common
@@ -1706,8 +1706,8 @@ def test_px_per_mm_is_measured_and_yields_a_snap_floor(tmp_path, monkeypatch):
 
 def test_the_main_window_rect_is_recorded_as_comparable_integers(tmp_path):
     """The MEASURED root cause: the failing seat's window was 1024x640 against
-    1278x750 and 1296x816 on the two seats that passed -- 0.620 of the area,
-    monotonic with the outcome, and recorded nowhere. A "1024x640" label would
+    1278x750 and 1296x816 on the two seats that passed (0.620 of the area,
+    monotonic with the outcome, and recorded nowhere). A "1024x640" label would
     not answer "smaller than the seat that passed?"; integers and an area do.
     """
     rects = {
@@ -1778,7 +1778,7 @@ def test_the_frame_records_which_window_holds_the_foreground(tmp_path, monkeypat
 def test_display_geometry_flags_a_session_without_a_display(tmp_path, monkeypatch):
     """A disconnected RDP session reports a degenerate desktop; that is the
     documented "frame froze after someone RDP'd in" shape, and it makes every
-    view measurement meaningless -- so it is recorded, not silently reported as
+    view measurement meaningless, so it is recorded instead of silently reported as
     a healthy 0x0 screen."""
     monkeypatch.setattr(
         _seat_forensics.ctypes.windll.user32, "GetSystemMetrics", lambda index: 0
@@ -1816,7 +1816,7 @@ def test_expected_points_turns_the_census_into_a_verdict(tmp_path):
     The fingerprint is the point COUNT, not the distinct positions: two
     exactly-coincident endpoints sit at the same place whether or not they
     merged, so an unmerged 9-segment ring reports 18 points across 9 distinct
-    places -- nine coincident pairs, nine merges that did not happen.
+    places: nine coincident pairs, nine merges that did not happen.
     """
     places = [(0.001 * n, 0.0, 0.0) for n in range(9)]
     with pytest.raises(RuntimeError):
@@ -1878,7 +1878,7 @@ def test_a_census_that_cannot_be_read_says_so(tmp_path):
 
 def test_retry_capture_does_not_erase_the_first_failure(tmp_path):
     """A retried failure must not overwrite the evidence of the failure it is
-    retrying -- the exact way tonight's failing leaf log was lost."""
+    retrying, which is how tonight's failing leaf log was lost."""
     for _ in range(2):
         with pytest.raises(RuntimeError):
             _seat_forensics.capture_com_failure(
@@ -2022,7 +2022,7 @@ def test_nested_override_does_not_restore_mid_flight():
 def test_override_depth_unwinds_even_when_the_restore_write_throws():
     """A restore that raises must not pin the depth above zero: that would make
     every later block on this long-lived adapter silently apply nothing and
-    restore nothing -- the latch again, one level up."""
+    restore nothing (the latch again, one level up)."""
     seat = _PreferenceSeat({_SW_SKETCH_INFERENCE: True})
 
     class _ExplodingSeat(_PreferenceSeat):
@@ -2135,7 +2135,7 @@ def test_the_census_names_the_sketch_from_its_feature(monkeypatch):
     ``Name`` is declared on ``IFeature`` (dispid 1, ``(8, 0)`` VT_BSTR) and is
     absent from ``ISketch``'s property maps and all 103 of its methods, so the
     old ``_read_member(sketch, "Name")`` returned nothing on every seat and the
-    capture carried ``"name": ""`` forever -- a field that reads as "the seat
+    capture carried ``"name": ""`` forever, a field that reads as "the seat
     would not say" when in fact nothing was ever asked. ``ISketch`` offers no
     route back to its feature either, so the name has to come from the side
     that resolved the sketch.
@@ -2162,7 +2162,7 @@ def test_the_census_names_the_sketch_from_its_feature(monkeypatch):
 
 
 def test_a_sketch_nothing_named_reports_no_name_rather_than_a_blank_one(monkeypatch):
-    """A caller's live dispatch cannot be named -- so the field is ABSENT.
+    """A caller's live dispatch cannot be named, so the field is ABSENT.
 
     Blank would be a claim ("asked, got nothing") that no read supports, and it
     is indistinguishable in the artefact from a seat that refused the read. The
@@ -2180,8 +2180,8 @@ def test_a_sketch_nothing_named_reports_no_name_rather_than_a_blank_one(monkeypa
 
 
 def test_authored_profile_geometry_is_logged_for_every_profile(capture_telemetry):
-    """Per-entity logs were inconsistent -- shank/hex/cutter logged every line,
-    logo logged nothing -- so one uniform line states the AUTHOR's intent:
+    """Per-entity logs were inconsistent (shank/hex/cutter logged every line,
+    logo logged nothing), so one uniform line states the AUTHOR's intent:
     endpoints emitted, distinct places, coincidences the seat must merge."""
     spans, logs = capture_telemetry
     places = [(0.001 * n, 0.0, 0.0) for n in range(9)]
@@ -2203,7 +2203,7 @@ def test_authored_profile_geometry_is_logged_for_every_profile(capture_telemetry
 def test_warn_and_error_lines_carry_an_absolute_utc_stamp():
     """The leaf log's stamps are elapsed seconds, and the only absolute stamp in
     it on 2026-09-17 was LOCAL (21:58:42) against blob metadata in UTC
-    (04:59:59Z) -- the same event reading as two runs seven hours apart."""
+    (04:59:59Z), making the same event read as two runs seven hours apart."""
     when = datetime(2026, 9, 18, 4, 59, 59, tzinfo=timezone.utc)
     record = logging.LogRecord(
         "harmonic", logging.WARNING, __file__, 1, "seat drifted", None, None
@@ -2302,7 +2302,7 @@ def test_a_vanished_artefact_never_replaces_the_task_failure(
     dodo_failures, capture_telemetry, monkeypatch
 ):
     """Digesting a saved SLDPRT is a multi-second read of tens of MB, so the
-    file can be gone before ``open()`` -- and an OSError escaping the manifest
+    file can be gone before ``open()``, and an OSError escaping the manifest
     would end the leaf log in a FileNotFoundError under ``failures/`` instead of
     naming the step and its exit code, which is the one fact the pool's uploaded
     ``task.log`` exists to carry (coderabbit).
@@ -2393,7 +2393,7 @@ def test_an_unwalkable_failure_tree_costs_a_warning_not_the_exit_code(
 def test_an_exploding_log_sink_does_not_replace_the_task_failure(dodo_failures):
     """The OTHER way a diagnostic can eat the failure: the emission itself.
 
-    ``logging`` guards nothing on the handler path -- ``Logger.handle`` ->
+    ``logging`` guards nothing on the handler path: ``Logger.handle`` ->
     ``callHandlers`` -> ``Handler.emit`` has no ``try``, and only the stdlib's
     own ``emit`` bodies self-guard via ``handleError``. OTel's
     ``LoggingHandler.emit`` is a single unguarded call, and a full, locked or
@@ -2431,7 +2431,7 @@ def test_a_failure_that_captured_nothing_says_so(dodo_failures, capture_telemetr
     rejection (``_check.check`` raising on a sketch relation the seat refused)
     leaves ``failures/`` empty. Emitting no line at all made that
     indistinguishable from a capture path that never ran, and the submitter's
-    message still advertised a ``failures/*`` download -- which fetched zero
+    message still advertised a ``failures/*`` download, which fetched zero
     blobs on ``part:pn_vn_pen_set_screw`` in the 2026-09-18 gate build. The absence
     has to be STATED, because it is the thing the download instruction is
     conditional on.
@@ -2466,7 +2466,7 @@ def test_the_download_instruction_names_the_marker_the_log_prints(dodo_failures)
     )
 
     assert dodo._NO_ARTEFACTS in hint
-    # Still names the right prefix -- BESIDE the log, not under it.
+    # Still names the right prefix: BESIDE the log, not under it.
     assert "'leaf/part__pen_set_screw/fcc38181/1/failures/*'" in hint
     assert "--source results" in hint
 
@@ -2497,7 +2497,7 @@ class _Face:
 
 class _Circle:
     """An ``ICurve`` for a hole rim: ``CircleParams`` is a PROPERTY (dispid 2,
-    propget) -- (centre xyz, axis xyz, radius) in metres."""
+    propget): (centre xyz, axis xyz, radius) in metres."""
 
     def IsCircle(self) -> bool:
         return True
@@ -2562,7 +2562,7 @@ class _DrawingView:
 
 
 class _Drawing(_Model):
-    """An unsaved ``IDrawingDoc`` whose ``AddHoleCallout2`` refuses -- and, as
+    """An unsaved ``IDrawingDoc`` whose ``AddHoleCallout2`` refuses, and as
     the real API may, clears the selection and invalidates the edge on the way
     out, so only a snapshot taken BEFORE the call can say what it was given."""
 
@@ -2673,7 +2673,7 @@ def test_hole_callout_refusal_survives_an_exploding_telemetry_sink(tmp_path, mon
     snapshot. The span event is let through so the ``debug`` call after it is
     actually reached (the two share one guarded block); the sink records which
     names it blew up on, so the test proves both sites were exercised. Scoped to
-    ``_drawing_hole_callout._telemetry`` -- the span machinery and
+    ``_drawing_hole_callout._telemetry``; the span machinery and
     ``capture_com_failure``'s own guarded record keep working."""
     import _drawing_hole_callout
 

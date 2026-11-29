@@ -154,7 +154,7 @@ def test_reach_is_to_the_ring_with_the_pin_out() -> None:
     # Both ends stand outboard of the arm's -X edge, so the line is the reach.
     assert max(chain.STANDING_EYE_CENTRE[0], moved[0]) < -arm.HALF_WIDTH
     assert chain.REACH == pytest.approx(math.dist(chain.STANDING_EYE_CENTRE, moved))
-    # The pin comes all the way out of the hub, not just loose in it.
+    # The pin clears the hub completely instead of merely sitting loose in it.
     assert chain.PIN_X0 + chain.PIN_LENGTH - chain.PIN_WITHDRAWAL < -chain.HUB_R
 
 
@@ -174,7 +174,7 @@ def test_links_are_rigid_orthonormal_figure_eights() -> None:
 def test_every_joint_is_threaded_with_air() -> None:
     for a, b in zip(chain.LINKS, chain.LINKS[1:]):
         # The next near eye's centre lies inside the far eye's wire circle
-        # reach, so the eyes are hooked, not merely touching.
+        # reach, confirming the eyes hook through each other instead of touching.
         assert math.dist(chain.far_eye(a), chain.near_eye(b)) < 2.0 * chain.EYE_MEAN_R
         assert chain.thread_air(a, b) == pytest.approx(chain.AIR, abs=2e-3)
     # The joints' even twist stays a modest share of the play.

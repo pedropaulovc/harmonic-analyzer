@@ -732,9 +732,9 @@ def _set_limits_calls() -> list[ast.Call]:
 
 def test_reamed_pin_hole_is_a_native_four_place_dimension() -> None:
     """PR #1292 review N1 (drawing-simplicity-policy.md `How the repository implements the guidelines` and drawing-guidelines.md rule 7 (notes: few, flagged, never a method)): the press hole's
-    size is the PinHoleDia model dimension's -- marked, printed at four places
-    as the .0775 reamer's size with no band (owner ruling 2026-11-24, fit
-    audit question 3) -- imported into the front view with the process
+    size is the PinHoleDia model dimension's (marked, printed at four places
+    as the .0775 reamer's size with no band; owner ruling 2026-11-24, fit
+    audit question 3), imported into the front view with the process
     beneath it, never general-note text."""
     spec = ch_connecting_rod_spec
     assert ch_connecting_rod_notes.DRAWING_DIMENSIONS["PinHoleProfile"] == {

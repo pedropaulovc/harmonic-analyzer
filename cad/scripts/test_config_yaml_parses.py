@@ -6,8 +6,8 @@ notices.  #814's caf03f2b7 left an unquoted ``r7: +1.4`` in a plain-scalar
 row and the whole of dimensions.yaml stopped parsing; only check:config, run
 two commits later, caught it.  This gate makes the parse itself an offline
 contract for every file the pipeline loads.
-An unquoted colon can also parse successfully as a mapping inside a table
-cell, so the dimensional record must render, not merely parse.
+An unquoted colon can also parse as a mapping inside a table cell, so the
+dimensional record must render cleanly as well as parse.
 """
 
 from __future__ import annotations

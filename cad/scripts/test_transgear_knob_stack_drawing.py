@@ -197,7 +197,7 @@ def test_thumbnut_runs_clear_of_the_core_step_at_the_rearward_stop(
     assert nut_seat - core_max > 0.0
     # Negative control: a full-thread end 6.5 in front of F, with a
     # hypothetical one-pitch transition behind it, would put the nut's first
-    # full thread on incomplete thread rather than on the relief.
+    # full thread on incomplete thread instead of on the relief.
     bad_runout_end = 6.5 + printed_band_mm(3, unit=shaft.UNIT) + PITCH
     assert nut_seat + nut.REAR_THREAD_LOSS < bad_runout_end
     # #2409: the round bore's own reach check (its rear-mouth break short of
@@ -226,7 +226,7 @@ def test_thumbnut_engages_one_and_a_half_diameters_over_the_travel(
     )
     cut_deepest = collar.STUD_CUT_BELOW_RIM[1]
     # Recompute each countersink's thread loss from its actual printed form,
-    # including dish depth and the angular row, rather than trusting losses.
+    # including dish depth and the angular row instead of trusting losses.
     # The sheet prints the 45 deg half-angle under the title block's row.
     angular_row = angular_band_deg()
     half_min = 45.0 - angular_row

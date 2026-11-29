@@ -282,7 +282,7 @@ def test_recipe_refuses_a_cut_it_cannot_draw(cut_length, cut_end_break) -> None:
 def test_head_seats_in_the_plate_countersink_without_interference(monkeypatch) -> None:
     """Through the plate's thickness the modelled screw never leaves the
     countersink cone or the clearance hole under it, and its bevel bears on
-    the countersink (not only on the rim)."""
+    the countersink face, beyond resting on the rim."""
     half = math.radians(plate.CSK_ANGLE_DEG / 2.0)
 
     def envelope(depth: float) -> float:

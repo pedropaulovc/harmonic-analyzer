@@ -121,8 +121,8 @@ class _PreferenceApp:
     """``ISldWorks.SetUserPreferenceToggle`` is VT_VOID (dispid 45, retval
     ``(24, 0)``), so pywin32 returns ``None`` on SUCCESS and this fake must
     too.  A fake that returned a truthy value would agree with a buggy guard
-    instead of with the interface -- the trap
-    ``test_sketch_preference_baseline`` already pins."""
+    instead of with the interface (the trap
+    ``test_sketch_preference_baseline`` already pins)."""
 
     def __init__(self) -> None:
         self.toggles = dict(diag.SEAT_SKETCH_BASELINE.values())
@@ -212,7 +212,7 @@ def test_a_profile_authors_fully_on_a_seat_that_refuses_every_merge() -> None:
 
     The seat refuses every merge, so this passes only while the authoring path
     asks for none.  Reinstating the merge loop turns the first refusal into a
-    ``RuntimeError`` out of ``check()`` and fails this test -- which is what
+    ``RuntimeError`` out of ``check()`` and fails this test, matching what
     happened on the farm.
     """
     segments = flare_profile()
@@ -230,7 +230,7 @@ def test_a_profile_authors_fully_on_a_seat_that_refuses_every_merge() -> None:
 
 
 def test_endpoints_the_seat_left_unwelded_fail_the_build() -> None:
-    """The weld is MEASURED, not assumed -- and an unwelded pair is fatal.
+    """The weld is MEASURED, not assumed, and an unwelded pair is fatal.
 
     Nothing between the authored coordinates and the finished sketch is
     asserted any more, so this read IS the guarantee.  ``closure`` is
@@ -270,7 +270,7 @@ def test_a_welded_or_unmeasured_profile_is_accepted(census: dict, why: str) -> N
 
     ``_point_census`` omits the key when the seat returned no readable point
     coordinates, and an RPC hiccup becoming a geometry failure would be a
-    guard that fails closed on healthy geometry -- the same rule the
+    guard that fails closed on healthy geometry, matching the rule the
     ``"unknown"`` closure state already follows.
     """
     state = {
@@ -290,8 +290,8 @@ def test_a_welded_or_unmeasured_profile_is_accepted(census: dict, why: str) -> N
 def _seat_reading(state: dict):
     """An adapter whose ONE sketch read answers ``state``.
 
-    The stub sits at ``adapter._attempt`` -- the single COM boundary
-    ``record_sketch_closure`` crosses -- so the real tri-state verdict logic,
+    The stub sits at ``adapter._attempt`` (the single COM boundary
+    ``record_sketch_closure`` crosses), so the real tri-state verdict logic,
     the real warnings and the real span all still run over these counts.
     Stubbing ``record_sketch_closure`` itself would have skipped exactly the
     code that decides ``closure``, and faking the twenty COM probes behind it

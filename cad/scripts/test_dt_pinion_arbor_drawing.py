@@ -1115,8 +1115,8 @@ def test_drum_station_is_the_assembly_setting_not_printed_here() -> None:
     words = " ".join(setting.DIMENSION_CALLOUTS[setting.DIMENSION].split())
     assert "MHA-DT-22 HEAD REAR FACE" in words and "MHA-DT-01 FRONT END" in words
     assert spec.SETTING_DRAWING_NUMBER == "MHA-DT-00"
-    # The bond step works to the setting, and MHA-DT-00 -- the one sheet that
-    # prints it -- cites the sheet carrying that setting's dimension.
+    # The bond step works to the setting, and MHA-DT-00 (the one sheet that
+    # prints it) cites the sheet carrying that setting's dimension.
     import draw_dt_drive_train_assembly as package
 
     assert "DRUM FRONT END AT THE DRUM STATION SETTING" in spec.ASSEMBLY_STEP

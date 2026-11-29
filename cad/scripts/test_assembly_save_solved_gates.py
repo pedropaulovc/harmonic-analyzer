@@ -12,7 +12,7 @@ deep rebuild of its own before the explode. That is sound only if:
   configuration, so it neither stands in for Default's solve nor follows
   the certification;
 * a gate that dirties the solve state is re-run on the re-solved model, so no
-  rebuild ever lands between certification and save -- and a gate that dirties
+  rebuild ever lands between certification and save, and a gate that dirties
   it every time refuses the save;
 * the gates never read an exploded presentation;
 * the DOF manifest is published only beside an assembly that was saved: a
@@ -251,7 +251,7 @@ def test_a_later_step_that_dirties_the_model_recertifies_before_the_save(
     save_steps, monkeypatch
 ):
     # Health (or a view/reference step) runs AFTER the gates; if it dirties the
-    # solve, save's chokepoint re-solves -- and the gates must certify THAT state.
+    # solve, save's chokepoint re-solves and the gates must certify THAT state.
     adapter, model = _drive_train_like()
     seen = []
     saved_at = []

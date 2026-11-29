@@ -121,8 +121,8 @@ def test_cut_length_prints_as_a_reference_without_a_band() -> None:
 def test_cut_to_fit_acceptance_prints_on_the_delegating_callout() -> None:
     """Codex P1 on #857: the callout delegated the cut to assembly, but no
     MHA-DT-00 step stated the acceptance the 0.90D worst case depends on.  The
-    acceptance is a spec band -- upper 0 (flush), lower the most a screw may
-    be cut short -- and the sheet prints it, generated from that band at its
+    acceptance is a spec band (upper 0 flush, lower the most a screw may
+    be cut short), and the sheet prints it, generated from that band at its
     own places, not a literal.  Rule 7 (novice rubric): a callout carries at
     most two lines of words, and round 1 showed the acceptance cannot sit
     between the extension lines (rule 14), so the callout links to numbered
@@ -158,7 +158,7 @@ def test_engagement_minimum_prints_on_the_cut_length_note() -> None:
     engagement shortfall nowhere, yet the policy's named-exceptions section
     wants every affected sheet to state it.  Note 1, which the cut length's
     callout links to, carries the worst-case minimum as a plain fact,
-    floored from the spec's worst case -- never a literal."""
+    floored from the spec's worst case, never a literal."""
     printed = spec.POST_MOUNT_ENGAGEMENT_PRINTED
     assert printed == math.floor(
         spec.POST_MOUNT_ENGAGEMENT_WORST / spec.THREAD_DIA_MM * 100.0
@@ -180,7 +180,7 @@ def test_engagement_shortfall_is_declared_for_the_blind_reviewer() -> None:
     assert "rule 18" in entry.finding
 
 
-# Words that cite the exception's LABEL rather than state its fact (Main's
+# Words that cite the exception's LABEL instead of stating its fact (Main's
 # fleet ruling on the Codex P2): no rule, ruling, policy or exception words,
 # and no user-ruling ids such as "U37c".
 _BANNED_ON_SHEET = re.compile(

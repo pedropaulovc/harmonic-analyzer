@@ -149,7 +149,7 @@ NOT_FIT_BANDS: dict[tuple[str, str], str] = {
     ),
     # The 16T/T120 and row checks (c'' variant B): print-worst (lower, upper)
     # deviations already derived by printed_deviations/deviations from each
-    # printed band, corners of the clearance scans rather than fits.
+    # printed band, corners of the clearance scans instead of fits.
     ("build_dt_drive_train_assembly", "_PINION_FACE_BAND"): (
         "16T face print-worst deviations (clearance/engagement corners)"
     ),
@@ -659,13 +659,13 @@ def _resolve(use: BandUse) -> list[tuple[str, Any]]:
     key = (use.module, use.expression)
     if key in LOCAL_BAND_SOURCES:
         source, how = LOCAL_BAND_SOURCES[key]
-        value = eval(source, vars(module))  # noqa: S307 -- repo source
+        value = eval(source, vars(module))  # noqa: S307 (repo source)
         if how == "values":
             return [(f"{source}[{places!r}]", band) for places, band in value.items()]
         assert how == "each", f"unknown local-source mode {how!r}"
         return [(f"{source}[{i}]", band) for i, band in enumerate(value)]
     try:
-        value = eval(use.expression, vars(module))  # noqa: S307 -- repo source
+        value = eval(use.expression, vars(module))  # noqa: S307 (repo source)
     except NameError as error:
         raise AssertionError(
             f"{use.module}:{use.line}: band argument {use.expression!r} is not a "
@@ -683,7 +683,7 @@ def _resolve(use: BandUse) -> list[tuple[str, Any]]:
 )
 def test_local_sources_cover_every_band(module_name: str, expected: str) -> None:
     module = _import(module_name)
-    source = eval(expected, vars(module))  # noqa: S307 -- repo source
+    source = eval(expected, vars(module))  # noqa: S307 (repo source)
     bands = list(source.values()) if isinstance(source, dict) else list(source)
     resolved = _resolve(BandUse(module_name, 0, "band", "upper_lower"))
     assert [band for _, band in resolved] == bands

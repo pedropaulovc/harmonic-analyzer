@@ -391,7 +391,7 @@ def _effective_probe_flip(script: Path, label: str) -> bool:
 def test_platen_probe_keeps_its_learned_feed_side(fresh_seed_state):
     """``platen feed snapshot`` is a diagnostic-only mate: no paper-drive build
     queries it, so its learned inverted side (the old global seed) lives with
-    the probe rather than as a dead entry in paper-drive's contract (codex
+    the probe instead of sitting as a dead entry in paper-drive's contract (codex
     #873). Seeding it from paper-drive's contract lands the probe's final
     X-position mate on the wrong side and fails its verify guard."""
     probe = SCRIPTS_DIR / "diagnostics" / "probe_platen.py"

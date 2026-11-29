@@ -803,7 +803,7 @@ def test_the_screw_hole_callout_names_the_taps_it_serves() -> None:
 def test_the_native_screw_callout_stack_clears_the_hole_row_extension() -> None:
     # Farm 20261105T023327427Z: native multiline text centres the whole block,
     # moving 2X up when the WALL line is added. Budget its observed 5.6 mm
-    # line pitch conservatively at 6 mm, rather than treating xy as the value.
+    # line pitch conservatively at 6 mm instead of treating xy as the value.
     rows = (
         len(drawing.CALLOUTS_ABOVE["ScrewDia"].splitlines())
         + 1

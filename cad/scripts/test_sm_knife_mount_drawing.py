@@ -555,9 +555,9 @@ def test_spec_geometry_mirrors_the_build_source() -> None:
 
 
 def test_the_sheet_carries_no_notes_block() -> None:
-    # drawing-guidelines.md rule 7 (notes: few, flagged, never a method): every fact the notes held now rides a callout or a field --
-    # the bore's location its BASICs and position frame, the tap its hole
-    # callout, the heat treatment the Finish field -- and the design-intent
+    # drawing-guidelines.md rule 7 (notes: few, flagged, never a method): every fact the notes held now rides a callout or a field
+    # (the bore's location its BASICs and position frame, the tap its hole
+    # callout, the heat treatment the Finish field), and the design-intent
     # prose (knife-edge bearing, screw clamp, two blocks) is gone.
     assert not hasattr(sm_knife_mount_spec, "DRAWING_NOTES")
     assert not hasattr(sm_knife_mount_spec, "STUD_SCREW_NUMBER")

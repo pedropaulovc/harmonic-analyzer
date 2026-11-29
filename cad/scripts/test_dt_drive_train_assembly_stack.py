@@ -91,7 +91,7 @@ def _drive_axis_and_cone_seats(drive) -> None:
     # tips: the rocker pivot (+72.9) is the seesaw mid-span, its rod-pin hole 127.37
     # out, and every connecting rod hangs PLUMB from tip to cam (ch30 photos + GT
     # rocker-corner triangulation; the earlier "line-2 photogrammetry" oblique-rod
-    # reading -- drum well clear of the support, LONG rods -- is refuted).
+    # reading (drum well clear of the support, LONG rods) is refuted).
     # The whole cone/64T/crank train cascades rigidly off this (DRUM_TIP_X -> X_PITCH ...).
     # The cone/crank cluster extends EAST of the drum (machine east = -x, the
     # crank side), so every radial x-extent in the cascade below SUBTRACTS.
@@ -827,7 +827,7 @@ def _pinion_under_t120(drive) -> None:
 
 
 def _cone_pivot_screw(drive) -> None:
-    # The base's pivot-screw hole sits exactly under the swing pivot -- both are
+    # The base's pivot-screw hole sits exactly under the swing pivot; both are
     # authored in the machine frame, so the coordinates agree directly (pre-#151
     # this module derived in the mirrored frame and the hole's x was the NEGATED
     # pivot x).  Both now read cone_line, so the check is exact, not a fit
@@ -1120,10 +1120,10 @@ def _cam_engage_path(drive) -> None:
     # below the pivot (negative = above, 2026-09) (build_dt_pinion_bracket); it RESTS ON the eccentric cam collar
     # (build_dt_pinion_cam) pinned to the lift rod in the reclosed WEST bore
     # the pivot shaft in the blocks' reclosed west bores. Turning the lever spins rod +
-    # collars as one; the rising OD lifts the pin -- an upward push ~15 west of
-    # the pivot -- rotating the strap top EAST into mesh. Parked (ecc down, the
+    # collars as one; the rising OD lifts the pin (an upward push ~15 west of
+    # the pivot), rotating the strap top EAST into mesh. Parked (ecc down, the
     # authored pose) the collar top hovers a designed ~0.15 under the pin (exact
-    # tangency tips the interference gate on FP noise -- the PR5 gap lesson); the
+    # tangency tips the interference gate on FP noise, the PR5 gap lesson); the
     # return spring holds the strap west on it.
     # U27: the drill-rod stud slips into the reamed seat and is bonded (LOCTITE
     # 638); #290's .1563 rod in the .157 seat leaves the nominal solids apart.
@@ -1273,7 +1273,7 @@ def _full_rotation_clearances(drive) -> None:
         )
     # The integral head's own band (front crown apex to neck shoulder) spins with
     # the arbor and is wider than the crossrod's, so it is proved against the same
-    # swing-rig bodies directly rather than inferred from the rod band.
+    # swing-rig bodies directly instead of inferring from the rod band.
     for _lo, _hi, _what in drive._SWING_RIG_BANDS:
         assert not (
             drive._GRIP_HEAD_Z[1] > _lo - 0.25 and drive._GRIP_HEAD_Z[0] < _hi + 0.25
@@ -1308,7 +1308,7 @@ def _full_rotation_clearances(drive) -> None:
     # Lever full throw: sample the solved cam-contact path from the photographed
     # +10-degree parked pose to about -72 degrees engaged.  Clearance improves
     # after the parked endpoint, but the complete crossing through vertical is
-    # checked rather than inferred.
+    # checked directly instead of inferred.
     _LEV_SWEEP_STEPS = math.ceil(abs(drive.CAM_ENGAGE_ROTATION_DEG) / 0.25)
     for _step in range(_LEV_SWEEP_STEPS + 1):
         _angle = (

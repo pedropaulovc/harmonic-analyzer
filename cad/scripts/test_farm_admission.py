@@ -636,7 +636,7 @@ def test_every_direct_dodo_dispatch_helper_has_an_admission_marker():
         )
     ]
     names = {node.name for node in helpers}
-    # Anchors make an accidentally empty or narrowed AST scan fail rather than
+    # Anchors make an accidentally empty or narrowed AST scan fail instead of
     # silently removing protection when another dispatch helper is introduced.
     assert {
         "_cached_com_action",

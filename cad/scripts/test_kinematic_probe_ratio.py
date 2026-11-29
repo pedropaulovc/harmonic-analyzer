@@ -64,7 +64,7 @@ def test_registered_selections_drive_feed_and_chain_profiles(
     selected_law = runpy.run_path(law.__file__)
     # Selection changes the radii, never the installed physical chain count.
     # Some registered pairs cannot even fit the inherited visual guide; keep
-    # those cases as explicit refusals rather than silently choosing more links.
+    # those cases as explicit refusals instead of silently choosing more links.
     ra, rb = removable.pitch_dia(knob_teeth) / 2.0, removable.pitch_dia(crank_teeth) / 2.0
     distance = math.dist(chain.KNOB_CENTRE, chain.CRANK_CENTRE)
     dr = ra - rb

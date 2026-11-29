@@ -4,10 +4,10 @@
 ``_com._early_bound`` shim) only applies its fallback ``_FlagAsMethod``
 names when the checked-in makepy wrapper is UNAVAILABLE. When the wrapper
 loads (the normal case), a fallback name that is NOT declared on the named
-interface routes through the early-bound wrapper's lazily-built — and
-UNFLAGGED — dynamic fallback dispatch, silently reintroducing the zero-arg
-method-vs-property drift the name was listed to prevent. That is exactly how
-``create_drawing_standards`` (since removed — the drawing template is now
+interface routes through the early-bound wrapper's lazily-built (and
+UNFLAGGED) dynamic fallback dispatch, silently reintroducing the zero-arg
+method-vs-property drift the name was listed to prevent. That is how
+``create_drawing_standards`` (since removed; the drawing template is now
 hand-made) bound segments to base ``ISketchSegment`` while
 listing the derived-only ``GetStartPoint2``/``GetEndPoint2``/
 ``GetCenterPoint2``: every point read failed silently and border segments
@@ -17,7 +17,7 @@ the class of bug from coming back).
 The scan parses every ``early_bound_or_flag`` / ``_early_bound`` call site
 (``ast``, not regex) across ``cad/scripts`` (the vendored adapter included)
 and asserts each string-literal fallback name resolves on the string-literal
-interface in the checked-in wrapper — as a declared method
+interface in the checked-in wrapper, as a declared method
 (``sw_type_info.interface_method_names``) or a declared property
 (``_prop_map_get_`` / ``_prop_map_put_``). An interface name absent from the
 wrapper entirely is also a violation (``early_bound`` raises on it at

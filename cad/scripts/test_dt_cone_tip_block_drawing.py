@@ -315,7 +315,7 @@ def test_half_block_station_value_clears_both_witnesses() -> None:
     PinchDepthCenter runs from the north face to the pinch-hole centre (the
     model origin), so the value sits between the two witness lines with room
     on both sides, not on either.  At 2:1 the span is 11.75 mm on the sheet,
-    so each side keeps 1 mm rather than 5637ac42's 2.
+    so each side keeps 1 mm instead of 5637ac42's 2.
     """
     text_x = drawing.RIGHT_KEEP["PinchDepthCenter"][0]
     half_width = 0.0065 / 2.0  # a three-character value, measured on 5637ac42
@@ -574,7 +574,7 @@ def test_width_carries_a_one_sided_band_that_holds_containment() -> None:
 
 def test_pinch_clearance_print_breaks_into_the_slit_at_the_worst_case() -> None:
     """Blocker: 72ab printed the Ø3.26 6.9 deep (.X, floor 6.1) into a near
-    jaw the print lets run to 8.47 -- the screw could thread-lock short of the
+    jaw the print lets run to 8.47, so the screw could thread-lock short of the
     slit.  Whatever the print says must break into the slit at the worst
     case: a printed blind depth by its lower limit, 0.25 past the deepest
     near wall; DRILL TO SLOT by definition, provided drilling full diameter

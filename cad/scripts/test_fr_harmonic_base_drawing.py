@@ -275,7 +275,7 @@ def test_nameplate_seats_are_derived_from_the_plate_mount() -> None:
         fr_nameplate_spec.PLATE_THICKNESS, fr_nameplate_spec.PLATE_THICKNESS_PRECISION,
         unit=fr_nameplate_spec.UNIT,
     )[1]
-    # RV-03 states the external projection; the finite receiver additionally
+    # RV-03 states the external projection; the finite receiver also
     # loses its entrance break, just as the unchanged joint did before.
     useful_overlap = fr_nameplate_spec.SCREW_FULL_THREAD_MIN - material.guaranteed_segments_mm[0][0]
     fit = fr_harmonic_base_fasteners.require_through_seat_fit(
@@ -421,7 +421,7 @@ def _socket_bore_geometry(x_mm: float, z_mm: float):
 def test_each_socket_bore_finish_qualifies_exactly_one_station() -> None:
     """The four sockets differ only in X and Z, so a bore control that names
     less than both would qualify two faces (or all four) and abort the part
-    build after ten minutes of cutting -- or, worse, print the seat grade
+    build after ten minutes of cutting, or worse, print the seat grade
     against the wrong bore. Require a 1:1 station/control match, and hold the
     ambiguity the Z station exists to resolve."""
     from _gtol_cylinder import CylinderFace
@@ -454,9 +454,9 @@ def test_socket_bore_leader_lands_on_bore_clear_of_the_cross_tap() -> None:
     """The sheet's one socket symbol leads to the INNER wall of the socket that
     section A-A puts in the upper half of the sheet, at a height that keeps the
     arrowhead inside the bore and clear of both the window the cross tap opens
-    through that wall and the socket's mouth on the green land -- the first
+    through that wall and the socket's mouth on the green land (the first
     placement sat 1 mm (on paper) from the cross tap's cosmetic thread and read
-    as the tap's."""
+    as the tap's)."""
     import draw_fr_harmonic_base as sheet
 
     x_mm, y_mm, z_mm = sheet.SOCKET_LEADER_POINT_MM
@@ -1571,7 +1571,7 @@ def test_base_blanks_its_reference_sketches_through_the_shared_helper() -> None:
 def test_section_rib_relief_counts_both_ribs() -> None:
     # plate-r5 review: B-B cuts only the long rib, so the cross rib's level
     # was in no view. Both ribs' reliefs are driven by "RibRelief", so the
-    # one printed height counts both (2X, a count rather than words: rule 7).
+    # one printed height counts both (2X, a count instead of words: rule 7).
 
     import draw_fr_harmonic_base as sheet
 

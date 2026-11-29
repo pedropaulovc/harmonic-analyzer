@@ -78,7 +78,7 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
 def test_the_blank_sizes_are_native_model_dimensions() -> None:
     # drawing-simplicity-policy.md `How the repository implements the guidelines`: the outside diameter and the face width are turned before a
     # cutter touches the part, so they are model dimensions of the gear blank
-    # the shared helper builds -- named, driven and toleranced HERE, never
+    # the shared helper builds: named, driven and toleranced HERE, never
     # retyped into the gear-data block as text.
     minimum_support = min(
         profile.support_radius_max_mm for _, profile in spec.STOCK_PROFILE_CORNERS
@@ -108,8 +108,8 @@ def test_precision_is_authored_on_the_part_and_only_read_by_the_sheet() -> None:
 
 def test_tooth_face_shoulder_prints_a_native_single_limit_radius() -> None:
     # Rules 11 and 16 (machinist review of 88d48ad2a7b4): the internal
-    # shoulder at the tooth face prints "R0.4 MAX" -- the model's own value
-    # is the limit, swTolMAX, down to sharp -- and the arc ends on the turned
+    # shoulder at the tooth face prints "R0.4 MAX" (the model's own value
+    # is the limit, swTolMAX, down to sharp), and the arc ends on the turned
     # band's face at its small limit.
     assert spec.SHOULDER_RADIUS_BAND == (0.0, -spec.SHOULDER_RADIUS)
     assert spec.SHOULDER_RADIUS_TOL_TYPE == 6
@@ -263,8 +263,8 @@ def test_bore_band_is_derived_from_its_fit_class_not_written_by_hand() -> None:
     # A slip fit exists only if the size limits on BOTH mating features are
     # narrower than the clearance band they claim, so the bore's limits are
     # computed from the named fit class and the shaft's own published limits.
-    # Move either input and the bore must move with it -- that is what this
-    # pins, not the literal pair of numbers.
+    # Move either input and the bore must move with it; that relationship is
+    # what this pins, not the literal pair of numbers.
     low, high = _config.fit("shaft_in_bushing")["diametral_clearance_mm"]
     assert spec.BORE_DIAMETRAL_CLEARANCE == pytest.approx((low, high))
     shaft_upper, shaft_lower = dt_crankshaft_spec.PINION_SEAT_DIA_BAND
@@ -807,8 +807,8 @@ def test_t120_radial_carries_every_fit_offset_and_axis_pose() -> None:
         )["turned band radial"]
 
     floor = bdt.T120_TURNED_BAND_RADIAL_FLOOR
-    # Derive the negative control from the current clearance threshold,
-    # rather than reusing a diameter that belongs to another tooth system.
+    # Derive the negative control from the current clearance threshold
+    # instead of reusing a diameter that belongs to another tooth system.
     marginal = (
         spec.TURNED_DIA + 2.0 * (concentric(spec.TURNED_DIA) - floor) - seat_float
     )

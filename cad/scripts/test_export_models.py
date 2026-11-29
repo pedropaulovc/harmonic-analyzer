@@ -880,7 +880,7 @@ def test_gallery_missing_blender_fails_loudly(tmp_path: Path, monkeypatch) -> No
 
 
 def test_gallery_render_fault_is_fatal(tmp_path: Path, monkeypatch) -> None:
-    """The gallery task owns the whole release showcase, so a renderer/scoring
+    """The gallery task owns the whole release gallery, so a renderer/scoring
     fault must fail it: a warn-and-succeed would ship a stale gallery, and the
     stamp must NOT claim the outputs match the current inputs."""
     _stub_gallery_tree(tmp_path, monkeypatch, {"pairs": []})
@@ -1352,7 +1352,7 @@ def test_gallery_gate_skips_keys_the_exporter_never_recorded(
 def test_gallery_gate_rejects_a_mesh_whose_source_is_gone(
     monkeypatch, tmp_path: Path
 ) -> None:
-    """A recipe digest matches even when the .SLDPRT is gone — reject the orphan.
+    """A recipe digest matches even when the .SLDPRT is gone; reject the orphan.
 
     `_stable_artefact_digest` keys on the producing task's recipe, not the file's
     bytes, so it answers for a declared target that was deleted. The renderer no

@@ -74,7 +74,7 @@ def test_both_ears_located_by_one_model_owned_height() -> None:
     assert top_y - bottom_y == spec.EAR_HOLE_HEIGHT
     # The part marks it and authors its places; the sheet imports it in the
     # split-face view (showing the hidden sketch there), reads those places
-    # back and prefixes it for the pair -- no sheet-side edge dimension.
+    # back and prefixes it for the pair, with no sheet-side edge dimension.
     feature = _clamp_arc.EAR_HEIGHT_REFERENCE
     name = _clamp_arc.EAR_HEIGHT_DIMENSION
     assert spec.DRAWING_DIMENSIONS[feature] == {name}

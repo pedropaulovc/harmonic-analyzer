@@ -245,7 +245,7 @@ def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
 
 
 def test_slot_cut_from_the_outside_is_caught(tmp_path):
-    # Cutter-centre X 9.003–35.165 and counter-clockwise: the outside contour.
+    # Cutter-centre X 9.003 to 35.165 and counter-clockwise: the outside contour.
     program = _program(tmp_path, "G0 X9.003 Y-50 Z5\nG1 Z-12.446 F100\nG3 X35.165 Y-50 I13.081 J0\nG0 Z5\n")
     window = ((0.0, 45.0), (-60.0, -40.0))
     findings = _gcode.check_bounds(program, window, (21.703, 22.465), (-50.0, -50.0), -12.446, "G2")
