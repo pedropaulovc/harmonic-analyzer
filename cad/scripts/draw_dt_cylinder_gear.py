@@ -58,6 +58,7 @@ from dt_cylinder_gear_cam_root_spec import (
     CAM_ROOT_R_BAND,
     CAM_ROOT_R_MAX,
     CAM_ROOT_TOL_TYPE,
+    GEAR_DRAWING_DIMENSIONS,
     GEAR_DRAWING_PRECISION_BY_NAME,
 )
 from dt_cylinder_gear_notes import BORE_FIT_CALLOUT, CAM_WALL_NOTE
@@ -869,6 +870,19 @@ def build(adapter: Any) -> dict[str, str]:
     # barrier makes the new display geometry available synchronously to import.
     _early_bound(detail, "IView").UpdateViewDisplayGeometry()
     root_detail = _cam_root_detail(adapter, right)
+    set_hidden_lines_removed(adapter, root_detail)
+    # The cam root's radius first, from its own feature alone, so the side
+    # view's import never takes it: after the notch detail's entire-model
+    # import deleted it, this detail imported nothing (farm run
+    # 20261129T175635552Z; draw_dt_crank_handle_pivot_screw's details import
+    # by feature for the same reason).
+    root_annotations = curate_view_dimensions(
+        adapter,
+        root_detail,
+        keep=CAM_ROOT_DETAIL_DIMENSIONS,
+        view_label="cam root detail",
+        dimensions_by_feature=GEAR_DRAWING_DIMENSIONS,
+    )
     source_model = _early_bound(
         _early_bound(front, "IView").ReferencedDocument, "IModelDoc2"
     )
@@ -880,10 +894,6 @@ def build(adapter: Any) -> dict[str, str]:
     # parent-view import can claim them or leave deleted-display history.
     curate_view_dimensions(
         adapter, detail, keep=NOTCH_DETAIL_DIMENSIONS, view_label="notch detail"
-    )
-    # The cam root's radius likewise, so the side view's import never takes it.
-    root_annotations = curate_view_dimensions(
-        adapter, root_detail, keep=CAM_ROOT_DETAIL_DIMENSIONS, view_label="cam root detail"
     )
     front_annotations = curate_view_dimensions(
         adapter, front, keep=FRONT_KEEP, view_label="front"
