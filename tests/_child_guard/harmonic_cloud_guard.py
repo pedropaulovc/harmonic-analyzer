@@ -37,6 +37,7 @@ the exception or the child's exit code hid it. Real builds never set it.
 import base64
 import binascii
 import collections.abc
+import functools
 import ipaddress
 import json
 import ntpath
@@ -144,6 +145,7 @@ def _argv(args, executable=None):
     texts = [
         os.fsdecode(part) if isinstance(part, (str, bytes, os.PathLike)) else str(part)
         for part in parts
+        if part is not None
     ]
     if executable is not None:
         texts.insert(0, os.fsdecode(executable))
@@ -158,10 +160,11 @@ def _argv(args, executable=None):
                 text.strip() if isinstance(args, (list, tuple)) or executable else None
             ) or (tokens[0] if tokens else None)
         words.extend(tokens)
-        # ``cmd /c ""C:\Program Files\...\az.cmd" args"``: cmd strips the outer
-        # pair, so the doubled quote opens the path's own.
-        if '""' in text:
-            words.extend(_tokens(text.replace('""', '"')))
+        # ``cmd /c "call "C:\Program Files\...\az.cmd" args"`` (or ``""C:\...``):
+        # cmd strips the outermost pair, which pairs wrongly with the path's own.
+        first, last = text.find('"'), text.rfind('"')
+        if first < last:
+            words.extend(_tokens(text[first + 1 : last]))
     return program, words
 
 
@@ -199,7 +202,7 @@ def _env_path(env):
     return env.get("PATH")
 
 
-def runs_the_cloud(args, executable=None, env=None):
+def runs_the_cloud(args, executable=None, env=None, *, script=False):
     """Does this command line run a real Azure CLI or an Az PowerShell cmdlet?
 
     A bare name resolves as the child would find it: through ``env``'s PATH
@@ -208,12 +211,15 @@ def runs_the_cloud(args, executable=None, env=None):
     """
     child_path = _env_path(env)
     program, words = _argv(args, executable)
+    if script:
+        # A shell script's words: the OS starts none of them directly.
+        program = None
     encoded = list(_encoded_commands(words))
     for text in [*words, *encoded]:
         if _AZ_CMDLET_STRICT.search(text) or _AZ_CMDLET_LOWER.search(text.lower()):
             return True
     for text in encoded:
-        if runs_the_cloud(text, env=env):
+        if runs_the_cloud(text, env=env, script=True):
             return True
     if program is not None and _is_real_cli(
         program, None if sys.platform == "win32" else child_path
@@ -240,13 +246,14 @@ def opens_a_credential_store(path):
     # short name such as ``RUNNER~1``, or a link to the home or the store) is
     # resolved too; resolving every open would cost a handle each, so only a
     # path that has a ``~`` or names a store's directory.
-    if "~" in target or any(name in target for name in _store_names()):
+    if "~" in target or any(name in target for name in _store_names(CREDENTIAL_STORES)):
         return _in_a_store(_real(target))
     return False
 
 
-def _store_names():
-    return {os.path.basename(store) for store in CREDENTIAL_STORES}
+@functools.lru_cache(maxsize=4)
+def _store_names(stores):
+    return frozenset(os.path.basename(store) for store in stores)
 
 
 def _in_a_store(target):
@@ -290,11 +297,11 @@ def _target_host(target):
     return target
 
 
-# The command line this thread's last ``subprocess.Popen`` event checked.
-_popen = threading.local()
-
-
 def make_audit_hook(refuse):
+    # The ``(executable, command line)`` this thread's last ``subprocess.Popen``
+    # event checked, for the ``_winapi.CreateProcess`` that follows it.
+    popen = threading.local()
+
     def audit(event, args):
         if event == "open":
             if opens_a_credential_store(args[0]):
@@ -319,13 +326,13 @@ def make_audit_hook(refuse):
             if runs_the_cloud(argv, executable, env):
                 refuse(event, argv)
             if event == "subprocess.Popen":
-                _popen.checked = argv
+                popen.checked = (executable, argv)
         elif event == "_winapi.CreateProcess":
             # Popen's own CreateProcess was checked above, with the env this
             # event does not carry.
-            checked, _popen.checked = getattr(_popen, "checked", None), None
-            if checked != args[1] and runs_the_cloud(args[1], args[0]):
-                refuse(event, args[1])
+            checked, popen.checked = getattr(popen, "checked", None), None
+            if checked != (args[0], args[1]) and runs_the_cloud(args[1], args[0]):
+                refuse(event, args[1] or args[0])
 
     return audit
 

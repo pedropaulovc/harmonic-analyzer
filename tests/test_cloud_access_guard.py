@@ -169,9 +169,28 @@ def test_createprocess_after_popen_keeps_popens_env(stand_in_az, tmp_path):
     audit("subprocess.Popen", (None, line, None, env))
     audit("_winapi.CreateProcess", (None, line, None))
     assert refused == []
-    # A CreateProcess of its own is checked, on this process's PATH.
+    # A CreateProcess of its own is checked, on this process's PATH, also
+    # when it names only the application.
     audit("_winapi.CreateProcess", (None, line, None))
-    assert refused == ["_winapi.CreateProcess"]
+    audit("_winapi.CreateProcess", (str(stand_in_az), None, None))
+    assert refused == ["_winapi.CreateProcess"] * 2
+
+
+def test_an_encoded_script_resolves_on_the_childs_path(stand_in_az, tmp_path):
+    env = _fake_az_first_on_a_childs_path(stand_in_az, tmp_path)
+    command = ["pwsh", "-e", _encoded("az account show")]
+    assert not guard.runs_the_cloud(command, env=env)
+    assert guard.runs_the_cloud(command)
+
+
+def test_a_spaced_real_az_quoted_inside_a_shell_command_counts(tmp_path, monkeypatch):
+    spaced = tmp_path / "Program Files (x86)" / "wbin"
+    spaced.mkdir(parents=True)
+    script = spaced / "az.cmd"
+    script.write_text("@echo stand-in az %*\n", encoding="ascii")
+    monkeypatch.setattr(guard, "REAL_CLIS", frozenset({guard._real(script)}))
+    assert guard.runs_the_cloud(f'cmd.exe /c "call "{script}" account show"')
+    assert guard.runs_the_cloud(f'cmd.exe /c "set X=1 && "{script}" account show"')
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="cmd.exe is Windows-only")
