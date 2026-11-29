@@ -882,7 +882,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "In the bench vise, top up between two scrap wood blocks, gripped on its long sides. Hacksaw off both unfaced ends just inside the faced middle, step and kerf to the waste; the second cut {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} from the first. File the sawn ends' burrs, not the faced top or the face under it. Mark T on an edge; the pad stays with this job's tools."
+instruction = "In the bench vise, top up between two scrap wood blocks, gripped on its long sides. Hacksaw off both unfaced ends just inside the faced middle, step and kerf to the waste; the second cut {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} from the first. File the sawn ends' burrs, not the faced top or the face under it. Mark its thickness on an edge, the larger of op 490's two readings (not T); the pad stays with this job's tools."
 inspection = "The pad {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} long, calipers; no unfaced step left on its top."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_length_min_mm}}", "{{process.pad_length_max_mm}}"] }]
 feed = "hand"

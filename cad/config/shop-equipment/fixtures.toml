@@ -209,7 +209,7 @@ kind = "support_pad"
 status = "to_make"
 supply = "shop_made"
 purchase = "Make from the owned 1/2 x 3/4 in 6061-T6511 bar (stock.6061-flat-1-2x3-4): a length sawn, gripped on its ends and faced on its 3/4 in face by dt-arbor-pedestal-07-pad to the thickness T measured on the job, its unfaced ends sawn off. Process, sizes and T's band: cad/process/dt_arbor_pedestal/plan.toml (Setups 1 and 7, [parameters] pad_*)."
-note = "Interface: the faced top and the bar face under it, T apart (T marked on it), the bar's width and the sawn length as the plan prints them. It lies on the PM vise's moving-jaw top under the pedestal's strap in Setup 8, its inner end on the foot top, centred, and comes out after the outline file. Kept for later lots; a pad thicker than a later lot's T is made again."
+note = "Interface: the faced top and the bar face under it, T to .003 under T apart (its miked thickness marked on it), the bar's width and the sawn length as the plan prints them. It lies on the PM vise's moving-jaw top under the pedestal's strap in Setup 8, its inner end on the foot top, centred, and comes out after the outline file. Kept for later lots; a pad whose marked thickness is over a later lot's T is made again."
 pieces = 1
 
 # --- MHA-PD-06 disc cutting arbor (#2412) -----------------------------------
