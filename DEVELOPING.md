@@ -1212,8 +1212,10 @@ changed/added/removed/unchanged inventory. Red is old-only/removed ink, blue is
 new-only/added ink, and light gray is common ink. Only changed pages get PNGs;
 the index and summary still ship when no drawing changes remain.
 
-The drawing baseline is the highest published, non-draft, non-prerelease compact
-`vNN` below the version being cut, not an orphan local tag. The publisher fetches
+The drawing baseline, and the 3D changed-parts baseline, is the highest
+published, non-draft, non-prerelease compact `vNN` below the version being cut,
+not an orphan local tag or a tag whose release is still a draft (a draft's
+assets are not downloadable anonymously). The publisher fetches
 only the previous CAD ZIP's directory and PDF members over HTTP ranges; it does
 not download the full CAD asset. Missing assets, authentication/network failures,
 malformed archives, unsafe/ambiguous member names and unreadable PDFs block the

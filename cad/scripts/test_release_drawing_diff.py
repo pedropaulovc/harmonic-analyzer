@@ -213,13 +213,8 @@ def test_release_creates_separate_drawing_zip_from_the_published_pdf_inventory(
     if has_previous:
         _serve(monkeypatch, _archive([("pdf/part.pdf", pdf), ("pdf/removed.pdf", pdf)]))
     monkeypatch.setattr(cut_release, "RELEASE_DIR", release_dir)
-    monkeypatch.setattr(cut_release, "_repo_slug", lambda: "owner/repo")
-    monkeypatch.setattr(
-        cut_release, "_gh",
-        lambda *_args: json.dumps([_release()] if has_previous else []),
-    )
 
-    result = cut_release.drawing_diff(stage, "v44")
+    result = cut_release.drawing_diff(stage, "v44", _release() if has_previous else None)
 
     asset = Path(result["asset_path"])
     assert asset == release_dir / "harmonic-analyzer-v44-drawing-diff.zip"
