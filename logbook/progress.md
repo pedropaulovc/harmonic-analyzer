@@ -1,6 +1,6 @@
 # Progress
 
-Updated as modules and entries land. Numbers come from the entries — don't
+Updated as modules and entries land. Numbers come from the entries; don't
 estimate here.
 
 _Last updated: 2026-11-07 (2026-11-04 to 11-06 entries: end brackets scrapped; new base-bar blank roughed on the table)._
@@ -14,12 +14,12 @@ This table is only the entry-derived hours roll-up.
 |---|---|---:|---:|---:|
 | M00 | [Safety and shop setup](curriculum/m00-safety-and-shop-setup.md) | 8 | 0 | 0 |
 | M01 | [Measurement and layout](curriculum/m01-measurement-and-layout.md) | 12 | 0 | 0 |
-| M02 | [Lathe I — facing, turning, shoulders](curriculum/m02-lathe-i-facing-turning-shoulders.md) | 20 | 0 | 0 |
-| M03 | [Lathe II — drilling, boring, reaming](curriculum/m03-lathe-ii-drilling-boring-reaming.md) | 16 | 0 | 0 |
-| M04 | [Lathe III — parting to length](curriculum/m04-lathe-iii-parting-to-length-and-batch-work.md) | 20 | 0 | 0 |
-| M05 | [Lathe IV — slender work](curriculum/m05-lathe-iv-slender-work-steadies-tapers.md) | 16 | 0 | 0 |
-| M06 | [Mill I — tramming, squaring](curriculum/m06-mill-i-tramming-squaring-edge-finding.md) | 24 | 21.75 | 4 |
-| M07 | [Mill II — profiling, workholding](curriculum/m07-mill-ii-profiling-slots-workholding.md) | 28 | 5 | 1 |
+| M02 | [Lathe I: facing, turning, shoulders](curriculum/m02-lathe-i-facing-turning-shoulders.md) | 20 | 0 | 0 |
+| M03 | [Lathe II: drilling, boring, reaming](curriculum/m03-lathe-ii-drilling-boring-reaming.md) | 16 | 0 | 0 |
+| M04 | [Lathe III: parting to length](curriculum/m04-lathe-iii-parting-to-length-and-batch-work.md) | 20 | 0 | 0 |
+| M05 | [Lathe IV: slender work](curriculum/m05-lathe-iv-slender-work-steadies-tapers.md) | 16 | 0 | 0 |
+| M06 | [Mill I: tramming, squaring](curriculum/m06-mill-i-tramming-squaring-edge-finding.md) | 24 | 21.75 | 4 |
+| M07 | [Mill II: profiling, workholding](curriculum/m07-mill-ii-profiling-slots-workholding.md) | 28 | 5 | 1 |
 | M08 | [Hole patterns and tapping](curriculum/m08-hole-patterns-reaming-and-tapping.md) | 16 | 0 | 0 |
 | M09 | [Dividing head and indexing](curriculum/m09-the-dividing-head-and-indexing.md) | 20 | 0 | 0 |
 | M10 | [Gear cutting](curriculum/m10-gear-cutting-making-the-cutter-then-the-gear.md) | 60+ | 0 | 0 |

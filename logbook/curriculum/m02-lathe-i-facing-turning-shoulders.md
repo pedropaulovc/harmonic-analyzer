@@ -6,7 +6,7 @@ hours_estimated: 20
 hours_actual: 0
 ---
 
-# M02 — Lathe I — facing, turning, shoulders
+# M02: Lathe I (facing, turning, shoulders)
 
 ## Objectives
 
@@ -50,9 +50,9 @@ compare.
   compare the finish and the size you actually got.
 - **Measure it warm.** Turn to size, measure straight away, measure again cold.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
-**`dt-crank-pin`** and a **`ch-pivot-shaft`** blank — plain turned steel, no bore, no step. The first real parts of the analyzer.
+**`dt-crank-pin`** and a **`ch-pivot-shaft`** blank: plain turned steel, no bore, no step. The first real parts of the analyzer.
 
 ## Competency check
 
@@ -60,7 +60,7 @@ Five consecutive parts turned to a nominal diameter within ±0.02 mm, with a fin
 
 ## Notes
 
-Brass and steel behave completely differently. Do both from the start — this machine is mostly brass, and brass punishes a tool with positive rake.
+Brass and steel behave completely differently. Do both from the start; this machine is mostly brass, and brass punishes a tool with positive rake.
 
 ## Sessions
 

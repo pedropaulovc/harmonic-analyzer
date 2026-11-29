@@ -6,7 +6,7 @@ hours_estimated: 16
 hours_actual: 0
 ---
 
-# M03 — Lathe II — drilling, boring, reaming
+# M03: Lathe II (drilling, boring, reaming)
 
 ## Objectives
 
@@ -31,7 +31,7 @@ hours_actual: 0
 - Boring bar selection, deflection, spring passes
 - Reaming allowance, speed and why you never reverse a reamer
 - The 0.15 mm **diametral** running clearance used throughout this machine
-  (Ø6.5 bore on a Ø6.35 shaft — 0.075 mm per side). Get this distinction right
+  (Ø6.5 bore on a Ø6.35 shaft, 0.075 mm per side). Get this distinction right
   before you bore anything; halving it is a seized fit and doubling it is slop.
 
 ## Controlled mistakes
@@ -51,7 +51,7 @@ compare.
   and one with too much. Compare size and finish with a hole left at the
   handbook allowance. Never reverse the reamer, not even on scrap.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 One **`pivot-bushing`**: Ø10.0 OD, Ø6.5 through bore, running on the Ø6.35 pivot shaft.
 

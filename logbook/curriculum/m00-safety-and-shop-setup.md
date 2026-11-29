@@ -6,7 +6,7 @@ hours_estimated: 8
 hours_actual: 0
 ---
 
-# M00 — Safety and shop setup
+# M00: Safety and shop setup
 
 ## Objectives
 
@@ -25,7 +25,7 @@ hours_actual: 0
   verification and a matching manufacturer manual. Use the
   [shop directory](../../cad/process/shop/) for installed equipment.
 - `references/jet-bd-920n-operators-manual.pdf`, historical reference for the former JET only
-- `cad/docs/machining-dfm.md` — the fragile-feature list is the hazard list
+- `cad/docs/machining-dfm.md` (the fragile-feature list is the hazard list)
 
 The [archived 2015 PM-1127VF-LB manual](https://archive.org/download/pm-1440-gs-v-3-2020-10/Precision%20Matthews/PM-1127VF-LB-Manual-2015.pdf)
 covers the earlier DC-motor version, not the VFD configuration recorded from
@@ -63,9 +63,9 @@ The dangerous mistakes in this project are not staged: gloves at the lathe, a
 chuck key left in, work held by a burr. They are described here and never
 made on purpose.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
-Nothing yet — this module buys the right to start.
+Nothing yet; this module buys the right to start.
 
 ## Competency check
 

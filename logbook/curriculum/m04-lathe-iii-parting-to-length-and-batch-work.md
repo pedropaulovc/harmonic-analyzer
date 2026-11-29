@@ -6,7 +6,7 @@ hours_estimated: 20
 hours_actual: 0
 ---
 
-# M04 — Lathe III — parting to length, and batch work
+# M04: Lathe III (parting to length, and batch work)
 
 ## Objectives
 
@@ -25,7 +25,7 @@ hours_actual: 0
 
 ## Practice
 
-- Parting tool geometry, height, and rigidity — why parting scares beginners
+- Parting tool geometry, height, and rigidity: why parting scares beginners
 - The collet stop: the whole trick for repeat length
 - Measuring a stack rather than a part
 - Batch discipline: one setup, one session, no mid-run tool changes
@@ -46,7 +46,7 @@ compare.
   measurements, then stack the five and measure the stack. The difference is a
   preview of how error builds up over nineteen.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 The full sets: **19× `pivot-bushing` at 4.5565 mm** and **19× `lever-bushing` at 4.0565 mm**. Do not mix the sets.
 

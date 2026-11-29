@@ -6,7 +6,7 @@ hours_estimated: 20
 hours_actual: 0
 ---
 
-# M09 — The dividing head and indexing
+# M09: The dividing head and indexing
 
 ## Objectives
 
@@ -45,9 +45,9 @@ compare.
 - **Lose the datum.** Unclamp the work, put it back without re-indicating, and
   measure how far the phase moved.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
-The **0.4 mm alignment notch** on the `dt-cylinder-gear`s — then prove you can repeat the phase on a second part.
+The **0.4 mm alignment notch** on the `dt-cylinder-gear`s, then prove you can repeat the phase on a second part.
 
 ## Competency check
 

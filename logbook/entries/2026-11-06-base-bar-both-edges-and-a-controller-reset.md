@@ -28,16 +28,16 @@ Continues [2026-11-05](2026-11-05-base-bar-on-the-table.md).
 
 | # | operation | tool | RPM | feed | DOC | result |
 |---|---|---|---|---|---|---|
-| 1 | oil every ball oiler and the ways | McMaster 10085K36 oiler, Grizzly way oil | — | — | — | done, about 10 min |
-| 2 | join the 1-2-3 blocks, re-set the bar | Taytools attachment hardware | — | — | — | Z-tetromino arrangement at 2 in |
+| 1 | oil every ball oiler and the ways | McMaster 10085K36 oiler, Grizzly way oil | - | - | - | done, about 10 min |
+| 2 | join the 1-2-3 blocks, re-set the bar | Taytools attachment hardware | - | - | - | Z-tetromino arrangement at 2 in |
 | 3 | face the front and back long edges | 1/2 in 2-fl HSS end mill | not recorded | not recorded | not recorded | both faced; 0.015 in left on the width |
-| 4 | — | — | — | — | — | FluidNC controller reset mid-pass; spindle e-stopped; home lost |
+| 4 | - | - | - | - | - | FluidNC controller reset mid-pass; spindle e-stopped; home lost |
 
 ## Measured
 
 | feature | nominal | tolerance | measured | instrument |
 |---|---|---|---|---|
-| width left to remove | 5.50 in | — | 0.015 in over | not recorded |
+| width left to remove | 5.50 in | - | 0.015 in over | not recorded |
 
 ## What happened
 

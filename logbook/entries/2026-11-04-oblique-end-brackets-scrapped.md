@@ -33,21 +33,21 @@ hours: 5.25
 
 | # | operation | tool | RPM | feed | DOC | result |
 |---|---|---|---|---|---|---|
-| 1 | indicate fixed jaw in X | Grizzly dial indicator, mag base | — | — | — | under 0.001 in over 4 in |
-| 2 | find X edge with paper | 1/2 in 2-fl HSS end mill, newspaper | 1500 | by hand | — | failed: DRO zero was off the edge |
-| 3 | lay out length | height gauge, 2 in gauge block, on the bench | — | — | — | never checked: part scrapped |
-| 4 | find X edge | 0.200 in edge finder | 900 | by hand | — | found; radius sign by trial |
+| 1 | indicate fixed jaw in X | Grizzly dial indicator, mag base | - | - | - | under 0.001 in over 4 in |
+| 2 | find X edge with paper | 1/2 in 2-fl HSS end mill, newspaper | 1500 | by hand | - | failed: DRO zero was off the edge |
+| 3 | lay out length | height gauge, 2 in gauge block, on the bench | - | - | - | never checked: part scrapped |
+| 4 | find X edge | 0.200 in edge finder | 900 | by hand | - | found; radius sign by trial |
 | 5 | face blank 1 | 1/2 in 2-fl HSS end mill | 1500 | handwheel at 0.010 in/step (meant 0.001) | 0.050 in | cutter hit blank 2 and pulled it up: **scrapped** |
-| 6 | drill six holes in blank 1 | #29 and #36 jobber drills, drill chuck | 1500 | by hand | — | one hole 1/4 in short, one crooked: **scrapped** |
+| 6 | drill six holes in blank 1 | #29 and #36 jobber drills, drill chuck | 1500 | by hand | - | one hole 1/4 in short, one crooked: **scrapped** |
 
 ## Measured
 
 | feature | nominal | tolerance | measured | instrument |
 |---|---|---|---|---|
-| vise fixed jaw, along X over 4 in | 0 | — | under 0.001 in | Grizzly dial indicator |
-| part lift when tightening the vise | 0 | — | about 0.01 in | by eye |
-| drilled hole, out of square | 0 | — | about 0.01 in | by eye |
-| hole depth after drill change | through (25.40) | — | about 1/4 in short | by eye, looking underneath |
+| vise fixed jaw, along X over 4 in | 0 | - | under 0.001 in | Grizzly dial indicator |
+| part lift when tightening the vise | 0 | - | about 0.01 in | by eye |
+| drilled hole, out of square | 0 | - | about 0.01 in | by eye |
+| hole depth after drill change | through (25.40) | - | about 1/4 in short | by eye, looking underneath |
 
 The faced part also came out of square; not measured.
 

@@ -6,7 +6,7 @@ hours_estimated: 24
 hours_actual: 21.75
 ---
 
-# M06 — Mill I — tramming, squaring, edge finding
+# M06: Mill I (tramming, squaring, edge finding)
 
 ## Objectives
 
@@ -20,7 +20,7 @@ hours_actual: 21.75
 
 ## Prerequisites
 
-- m01 — the allowance sheet for the first mill parts' stock
+- m01 (the allowance sheet for the first mill parts' stock)
 
 ## References
 
@@ -72,7 +72,7 @@ are made deliberately, with a light cut.
 - **An untrammed head.** Face a wide scrap face in overlapping passes before
   tramming and look at the steps between passes. Tram, then face it again.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 **`sm-knife-mount`** ×2, a rectangular block 34 × 43.77 × 14. It is the
 simplest prismatic part in the machine, and there are two of them.
@@ -84,7 +84,7 @@ A block square within 0.02 mm across 40 mm, verified on a surface plate.
 ## Notes
 
 Watch the 4 mm floor under the knife-mount's Ø25.4 bore when you get to boring
-it — breakout there scraps the part.
+it; breakout there scraps the part.
 
 The oblique trammel jig this module used to open on was deleted (2026-11-17);
 the sessions below made its parts and stay as they were logged.

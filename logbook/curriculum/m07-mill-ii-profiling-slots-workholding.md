@@ -6,7 +6,7 @@ hours_estimated: 28
 hours_actual: 5
 ---
 
-# M07 — Mill II — profiling, slots, workholding
+# M07: Mill II (profiling, slots, workholding)
 
 ## Objectives
 
@@ -19,7 +19,7 @@ hours_actual: 5
 ## Prerequisites
 
 - m06
-- m08 — drilling and reaming, which the rocker strap's reamed hub hole needs
+- m08 (drilling and reaming, which the rocker strap's reamed hub hole needs)
 
 ## References
 
@@ -67,7 +67,7 @@ compare.
 - **Clamp thin stock hard.** Clamp a scrap acetal strip tightly across its
   thin section and measure how much it bows. Then hold it right.
 
-## Now make — the real part this unlocks
+## Now make: the real part this unlocks
 
 **`ch-rocker-strap`** (MHA-CH-13) ×20 from its CNC programs, the first part
 routed for the CNC mill: 1018 flat with an R800 concave top edge
