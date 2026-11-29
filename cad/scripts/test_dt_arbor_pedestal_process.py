@@ -154,6 +154,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("pad_grip_mm", 2.0828, "pad_grip_mm"),
         ("pad_reach_mm", 15.0, "pad_reach_mm"),
         ("vise_pad_inset_mm", -45.0469, "vise_pad_inset_mm"),
+        ("pad_finish_min_mm", 4.191, "pad_finish_min_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:

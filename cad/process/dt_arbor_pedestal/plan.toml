@@ -280,10 +280,16 @@ vise_foot_inset_mm = -67.3989
 # lies on the moving jaw's top under the strap, its inner end on the foot
 # top, and fills strap_gap_mm: the strap's underside (the step's floor) above
 # the near end, less the jaw tops above it (foot_grip_mm), .1805 in by the
-# records. Setup 7 measures each pedestal's gap and faces the pad .001
+# records. Setup 7 measures each pedestal's gap and faces the pad to T, .001
 # under the smaller (cam.py); the depth and the floor each take a quarter of
-# the strap's band, so a gap runs .010 either way, and a pad outside
-# pad_thickness_min_mm-pad_thickness_max_mm (.165-.195) stops the job.
+# the strap's band, so a gap runs .010 either way, and a T outside
+# pad_thickness_min_mm-pad_thickness_max_mm (.165-.195) stops the job. The
+# pad only props the strap, so it is accepted from T down to
+# pad_finish_band_mm (.003) under T, wider than the shop's ±.001 milled
+# thickness; Setup 8's feeler leaves (the thinnest .0015) make up a gap
+# .0015 or more over the pad's marked thickness + .001, so at most .0025 of
+# air stays under the strap. pad_finish_min_mm, the thinnest T less that
+# band (cam.py), is the thinnest pad the setup's beam and depth take.
 # Made from the owned 1/2 x 3/4 in 6061-T6511 bar (stock.6061-flat-1-2x3-4,
 # shared with fixtures.dt-pinion-spring-drill-cover): a
 # pad_blank_length_min_mm-pad_blank_length_max_mm
@@ -301,6 +307,8 @@ vise_foot_inset_mm = -67.3989
 strap_gap_mm = 4.5847
 pad_thickness_min_mm = 4.191
 pad_thickness_max_mm = 4.953
+pad_finish_band_mm = 0.0762
+pad_finish_min_mm = 4.1148
 pad_bar_thickness_max_mm = 12.954
 pad_bar_width_max_mm = 19.2532
 pad_blank_length_min_mm = 44.45
@@ -814,10 +822,10 @@ machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw. The pad blank (Setup 1) lying ACROSS the jaws on them, a 3/4 in face DOWN, gripped on its two sawn ends, centred along the jaws. Tap it down onto both stacks while closing the vise. Its lower {{process.pad_grip_mm:in.3dot}} is in the jaws; the face stops .08 short of each jaw, and the unfaced ends are sawn off after."
 datum = "Program dt-arbor-pedestal-07-pad. G54: X0 the blank's LEFT side, the blank to +X; Y0 the fixed jaw's face (the blank's end), +Y toward it; Z0 the pad's faced top, T (this setup's measured thickness) above the stacks' top. The file starts with an M6 for the end mill."
 diagram = { file = "diagrams/pad.svg", alt = "Across the jaws from the right end, 4 px/mm: the pad blank lying across the jaws on the 1 + 1/2 in stacks, a 3/4 in face down, its ends gripped {{process.pad_grip_mm:in.3dot}} deep; the 1/2 in end mill, to scale, on its first level on a pass over the blank's middle, running +X toward you, faces the middle down to Z0, T above the stacks, .08 short of each jaw. Upper right, from above: the faced blank, its two unfaced ends sawn off, leaves the pad." }
-envelope = { x_span_mm = ["{{process.pad_bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.pad_blank_length_max_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_thickness_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+envelope = { x_span_mm = ["{{process.pad_bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.pad_blank_length_max_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_finish_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pad_blank_length_max_mm}}", along_jaws_mm = "{{process.pad_bar_width_max_mm}}", part_height_mm = "{{process.pad_bar_thickness_max_mm}}", parallel_height_mm = "{{process.pad_riser_height_mm}}", overhang_mm = ["{{process.vise_pad_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The blank spans the jaws, gripped on its ends, at the thinnest pad.
-beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_length_max_mm}}"], supports_mm = [0, "{{process.pad_blank_length_max_mm}}"], section_mm = { x = "{{process.pad_bar_width_max_mm}}", z = "{{process.pad_thickness_min_mm}}" } }
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_length_max_mm}}"], supports_mm = [0, "{{process.pad_blank_length_max_mm}}"], section_mm = { x = "{{process.pad_bar_width_max_mm}}", z = "{{process.pad_finish_min_mm}}" } }
 
 [[setups.operations]]
 instruction = "A pad from an earlier lot on hand (its thickness marked on it): measure the gaps as below. It serves when its thickness is at most T; Setup 8 makes up the difference with feeler leaves. Thicker than T, or no pad: make one here."
@@ -859,14 +867,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-arbor-pedestal-07-pad (M6 T7, 1/2 in HSS end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet; set 1250): face the middle down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, stopping .08 short of each jaw: each level opens with a full-width pass by the fixed jaw, then passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the faced middle's thickness near each end."
 settings = "dt-arbor-pedestal-pad-slot"
-inspection = "Thickness T to T less .001 near each end of the faced middle, micrometers."
+inspection = "Thickness T to T less {{process.pad_finish_band_mm:in.3dot}} near each end of the faced middle, micrometers."
 gauge_checks = "other"
 milling_cuts = [
   { name = "pad", kind = "end", phase = "finish", material = "aluminum_6061", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", flutes = 2, rpm = 1250, feed_mm_min = 127.0, axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.pad_bar_width_max_mm}}"] },
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the edge finder (as op 480; Y0, the fixed jaw, stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − T)), which lowers Z0 by the excess; run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
+instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the edge finder (as op 480; Y0, the fixed jaw, stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − T)), which lowers Z0 by the excess; run dt-arbor-pedestal-07-pad again. Under T less {{process.pad_finish_band_mm:in.3dot}}: saw a new pad blank (op 50) and make the pad again in this setup."
 feed = "hand"
 
 [[setups.operations]]
