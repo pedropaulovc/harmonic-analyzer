@@ -8,7 +8,7 @@ status: stub
 Where the material and tooling came from. Regional, and it dates fast.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Stock: brass, steel, cast iron

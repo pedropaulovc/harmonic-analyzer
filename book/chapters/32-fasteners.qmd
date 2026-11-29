@@ -8,7 +8,7 @@ status: stub
 The screws, and the small parts that do not belong anywhere else.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -46,12 +46,12 @@ The screws, and the small parts that do not belong anywhere else.
 
 ## What will fight you
 
-Fastener policy is US customary throughout — see `memory/fastener-policy-us-customary.md`. Period-appropriate heads (fillister, slotted) are a fidelity choice with a real availability cost.
+Fastener policy is US customary throughout (see `memory/fastener-policy-us-customary.md`). Period-appropriate heads (fillister, slotted) are a fidelity choice with a real availability cost.
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -61,7 +61,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)

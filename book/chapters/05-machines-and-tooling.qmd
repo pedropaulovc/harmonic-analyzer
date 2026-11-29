@@ -8,7 +8,7 @@ status: stub
 The minimum shop that can build this machine, and what the author used.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The lathe: size, and what actually matters (spindle bore, steady rest)
@@ -19,7 +19,7 @@ TODO
 
 TODO
 
-## The dividing head: non-negotiable — forty indexed gears
+## The dividing head (required for forty indexed gears)
 
 TODO
 

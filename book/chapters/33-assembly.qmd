@@ -8,7 +8,7 @@ status: stub
 The order matters. Some things cannot be reached once something else is in place.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Sub-assembly first: build and check each one standalone
@@ -27,7 +27,7 @@ TODO
 
 TODO
 
-## The cylinder arbor and the twenty cams — phased
+## The cylinder arbor and the twenty phased cams
 
 TODO
 

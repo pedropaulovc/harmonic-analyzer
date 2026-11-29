@@ -8,7 +8,7 @@ status: stub
 The mechanism that sets the machine for sines or cosines, and the reason the cone set swings out of mesh.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -32,12 +32,12 @@ The mechanism that sets the machine for sines or cosines, and the reason the con
 
 ## What will fight you
 
-This sub-assembly is a setup mechanism, not a running one — it engages, does its job, and disengages. Model it that way at assembly.
+This sub-assembly is a setup mechanism that engages during sine/cosine indexing and then disengages during operation. Model it that way at assembly.
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -47,7 +47,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)

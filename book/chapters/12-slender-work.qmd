@@ -8,7 +8,7 @@ status: stub
 Two shafts in this machine are 30:1 or worse, and one tapers to 0.79 mm in steel. They will whip.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Why slender work whips, and what it costs you
@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-`ch-pivot-shaft` (Ø6.35 × 203.2, L/D 32:1), then the `dt-cone-gear-shaft` — five steps ending in a Ø0.79 × 33.6 mm (1/32 in) terminal land.
+`ch-pivot-shaft` (Ø6.35 × 203.2, L/D 32:1), then the `dt-cone-gear-shaft` (five steps ending in a Ø0.79 × 33.6 mm (1/32 in) terminal land).
 :::
 
 ---

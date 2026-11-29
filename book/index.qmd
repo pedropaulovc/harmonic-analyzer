@@ -8,15 +8,15 @@ status: stub
 
 In 1898 Albert Michelson built a machine that adds twenty sine waves together
 using gears, cams, springs and levers, and draws the result with a pen. Turn
-the crank and it performs Fourier synthesis. Turn it the other way — set up
-differently — and it performs Fourier analysis, the operation Michelson himself
-called too mathematical to explain.
+the crank and it performs Fourier synthesis. Set it up differently and it runs
+backwards to perform Fourier analysis, the operation Michelson himself called
+too mathematical to explain.
 
 One of these machines survives in a glass case at the University of Illinois.
 There has never been a plan for building one.
 
-This book is that plan: every part, every setup, every cut, on a CNC mill
-and a manual lathe.
+This book supplies that plan: every part, setup, and cut on a CNC mill and a
+manual lathe.
 
 ::: {.callout-important}
 ## Verification policy

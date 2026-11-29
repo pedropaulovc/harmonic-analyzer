@@ -8,7 +8,7 @@ status: stub
 Flat, square, and to a profile.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Tramming, and how often to re-check it
@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-One `ch-rocker-arm`: 2.5 mm steel plate, R800 concave top edge — it is the **outline of the plate**, not a pocket.
+One `ch-rocker-arm`: 2.5 mm steel plate, R800 concave top edge (cut as the outer profile of the plate).
 :::
 
 ---

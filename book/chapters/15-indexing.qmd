@@ -8,7 +8,7 @@ status: stub
 Forty gears, twenty notches, all of them phased to a common datum. This is where the dividing head earns its cost.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## How a dividing head works
@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-The 0.4 mm alignment notch on one `dt-cylinder-gear`, indexed to +Y — then prove you can repeat it on a second.
+The 0.4 mm alignment notch on one `dt-cylinder-gear`, indexed to +Y, then repeat it on a second gear.
 :::
 
 ---

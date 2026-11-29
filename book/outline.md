@@ -21,43 +21,41 @@ Chapter maturity lives only in each source file's `status:` frontmatter:
 `verified` (part made by following exactly this text). This outline owns scope
 and order, not status.
 
----
-
 ## Front matter
 
 | # | chapter | contains |
 |---|---|---|
-| — | Preface | Why this machine, why now, what this book is not. Credit to Hammack/Kranz/Carpenter and the engineerguy series: the machine is thoroughly *documented*, it has just never been written down as something buildable. Where the machine ends up: donated to Matemateca at IME-USP for use with school students. |
+| — | Preface | Why this machine, why now, what this book covers. Credit to Hammack/Kranz/Carpenter and the engineerguy series: the machine is thoroughly *documented*, yet has never been written down as something buildable. Where the machine ends up: donated to Matemateca at IME-USP for use with school students. |
 | — | How to use this book | The three routes through it: read it, build one sub-assembly, build the whole machine. Conventions, units, symbols. |
-| — | Safety | Machine-specific hazards, not a generic list: slitting saws, small-diameter work, indexing with the spindle live, spring tension at assembly. |
+| — | Safety | Machine-specific hazards: slitting saws, small-diameter work, indexing with the spindle live, spring tension at assembly. |
 
-## Part I — The machine
+## Part I: The machine
 
 | # | chapter | contains |
 |---|---|---|
-| 1 | What the machine does | Fourier synthesis and analysis with the minimum maths to build intentionally. Crank → twenty frequencies → weighted sum → pen. |
+| 1 | What the machine does | Fourier synthesis and analysis with the minimum maths to build intentionally. Crank -> twenty frequencies -> weighted sum -> pen. |
 | 2 | A tour of the mechanism | Sub-assembly by sub-assembly, using the CAD renders: frame, drive train, channels, summing, magnifier, pen, paper drive. The signal path end to end. |
 | 3 | Design decisions and deviations | Where this reproduction departs from the surviving machine and why: dimension provenance and confidence, the parts derived from photographs, the pen mechanism (itself a 2013 reconstruction), fastener policy. |
 | 4 | The plan of attack | Build order, what gates what, roughly how long each stage takes, and where to stop if you only want part of it. |
 
-## Part II — The shop
+## Part II: The shop
 
 | # | chapter | contains |
 |---|---|---|
 | 5 | Machines and tooling | Minimum viable shop for this project. CNC mill, manual lathe, dividing head, what size, what to skip. What the author used (PM-30MV converted to CNC: FluidNC, CNCjs, tool setter, touch probe; PM-1127VF-LB) and what else works. The CAM toolchain (FreeCAD) and the G-code each release ships. |
-| 6 | Measuring | Micrometers, bore gauges, indicators, gauge blocks, DRO. **What each tolerance in this book actually means at the bench** and how to check it. |
+| 6 | Measuring | Micrometers, bore gauges, indicators, gauge blocks, DRO. What each tolerance in this book means at the bench and how to check it. |
 | 7 | Materials and stock | Brass, steel, cast iron; why the original used what it used; the full stock list with sizes and quantities, cut from the BOM. |
 | 8 | Workholding and fixturing | Collets, chucks, vices, mandrels, soft jaws; the fixturing problems this machine specifically creates (tiny gears, long slender shafts, thin discs). |
 
-## Part III — Skills
+## Part III: Skills
 
-Each chapter ends with **"Now make:"** — a real part from the machine.
+Each chapter ends with a **"Now make"** box: a real part from the machine.
 
 | # | chapter | ends by making |
 |---|---|---|
 | 9 | Turning: facing, OD, shoulders | `dt-crank-pin`, `ch-pivot-shaft` blanks |
 | 10 | Drilling, boring, reaming | `ch-rocker-arm` hub pivot bore (Ø.256 +.001/.000 reamed on the Ø.250 `ch-pivot-shaft`, `ch_rocker_arm_spec.PIVOT_HOLE_DIA`) |
-| 11 | Parting off to a length tolerance | the 20 rocker-arm hubs (`ch-rocker-hub` on the built-up route) and the 20 `ch-channel-lever` hubs; the 19 bushing spacers are retired — **hub length sets the .300 in (7.62 mm) channel pitch** |
+| 11 | Parting off to a length tolerance | the 20 rocker-arm hubs (`ch-rocker-hub` on the built-up route) and the 20 `ch-channel-lever` hubs; the 19 bushing spacers are retired, so hub length sets the .300 in (7.62 mm) channel pitch |
 | 12 | Slender work: steadies and followers | `dt-cone-gear-shaft` (Ø0.79375 mm (1/32 in) slender terminal land; mill four co-clocked gear-land flats, with the smallest continuing through the tip) |
 | 13 | Milling: squaring, profiling, edges | `ch-rocker-arm` (R800 concave top edge as a 2D profile, ×20) |
 | 14 | Hole patterns and tapping | `fr-rocker-arm-support` (4× 5/16 drilled foot clearances, `cad/scripts/fr_rocker_arm_support_spec.py`), the 20 Ø2.0 spring holes |
@@ -67,7 +65,7 @@ Each chapter ends with **"Now make:"** — a real part from the machine.
 | 18 | Fitting D-bores and a solid gear stack | Gauge the MHA-DT-04 flats and mating gear D-bores; fit 64T and twenty touching cone gears, then lock the stack collar on a 0.45 mm feeler |
 | 19 | Finishing | Draw filing, stoning, polishing, blacking; matching the original's finishes |
 
-## Part IV — Making the parts
+## Part IV: Making the parts
 
 Organized by sub-assembly, in build order. Each part gets a spread: drawing,
 stock, setups, operations, inspection, and what went wrong the first time.
@@ -76,11 +74,11 @@ stock, setups, operations, inspection, and what went wrong the first time.
 |---|---|---|
 | 20 | Frame and base | `fr-harmonic-base`, `fr-tube-frame`, `fr-top-frame`, `pd-support-bar`, `fr-rocker-arm-support`, feet |
 | 21 | The crank and drive train | `dt-crank-arm`, `dt-crank-handle`, `dt-crank-pin`, `dt-crankshaft`, `dt-crank-drive-gear`, `dt-crank-pinion` |
-| 22 | **The cone gear set** | `dt-cone-gear` ×20 (T006–T120), `dt-cone-gear-shaft`, the swing platform and its pivot, tip collar, tip block and adjuster. **The hardest chapter in the book** — the T006 gear has a 0.64 mm minimum root-to-bore web on its 1/32 in (Ø0.794 mm) bore. |
+| 22 | **The cone gear set** | `dt-cone-gear` ×20 (T006-T120), `dt-cone-gear-shaft`, the swing platform and its pivot, tip collar, tip block and adjuster. Hardest chapter in the book: the T006 gear has a 0.64 mm minimum root-to-bore web on its 1/32 in (Ø0.794 mm) bore. |
 | 23 | The cylinder gear set | `dt-cylinder-gear` ×20 with integral eccentric cam and 0.4 mm index notch; `dt-cylinder-gear-shaft`, `dt-arbor-pedestal` |
-| 24 | The alignment pinion | `dt-alignment-pinion`, `dt-pinion-arbor`, bracket, lever, cam and lift rod — the sine/cosine setup mechanism |
+| 24 | The alignment pinion | `dt-alignment-pinion`, `dt-pinion-arbor`, bracket, lever, cam and lift rod (the sine/cosine setup mechanism) |
 | 25 | A channel, twenty times | `ch-connecting-rod`, `ch-rocker-arm` (with `ch-rocker-hub` on the built-up route), `ch-amplitude-bar`, `ch-channel-lever`, springs. Batch strategy: how to make twenty identical things without drift (one program for the milled parts; stops and fixtures on the lathe). |
-| 26 | The measuring stick | `ms-stick` — hand-stamped divisions, and why the original's are uneven; `ms-stop-block` + `ms-stop-plate`, the thumbscrew stop clamped at the 2.0 mark |
+| 26 | The measuring stick | `ms-stick` (hand-stamped divisions, and why the original's are uneven); `ms-stop-block` + `ms-stop-plate`, the thumbscrew stop clamped at the 2.0 mark |
 | 27 | The summing lever and knife edge | `sm-summing-lever`, `sm-knife-mount`, `sm-vn-knife-hanger-stud`, `sm-vn-knife-mount-dowel`, `sm-vn-boss-hook`, `sm-vn-counter-spring`. The fabrication decision: cast, fabricate, or hog from solid. |
 | 28 | The magnifier | `mg-magnifying-lever`, `mg-magnifying-wheel` (100 mm rim, ×5 via the pressed brass `mg-wheel-drum`), `mg-wheel-axle` + `mg-wheel-axle-spacer`, bracket, clamp, vertical rod, and the purchased music wire `sh-vn-music-wire` (`LeverWire` configuration; McMaster 9666K142) |
 | 29 | The pen mechanism | `pn-pen-frame`, `pn-pen-v-block`, `pn-pen-rod`, the purchased music wire `sh-vn-music-wire` (`PenWire` configuration; McMaster 9666K142), `mg-output-fixture`, and the purchased Sharpie Fine Point marker `pn-vn-pen-marker`. Note: the original was lost; this follows the 2013 reconstruction. |
@@ -88,14 +86,14 @@ stock, setups, operations, inspection, and what went wrong the first time.
 | 31 | Springs | 20 channel springs + the counter spring: winding your own, or specifying them for a spring house |
 | 32 | Fasteners and small parts | The screw families, period-appropriate heads, and what to substitute |
 
-## Part V — Assembly, calibration, operation
+## Part V: Assembly, calibration, operation
 
 | # | chapter | contains |
 |---|---|---|
-| 33 | Assembly | Order of operations, what must be aligned before what, the mates that matter. Mirrors the CAD assembly order. |
+| 33 | Assembly | Order of operations, what must be aligned before what, the load-bearing mates. Mirrors the CAD assembly order. |
 | 34 | Alignment and calibration | Squaring the frame, phasing the twenty cams to a common datum, setting spring tension, zeroing the summing lever, setting the magnification. |
 | 35 | Operating it | Setting the amplitude bars with the measuring stick, sine vs cosine setup via the alignment pinion, choosing translational gearing, reading the output. |
-| 36 | When it doesn't work | Symptom → cause → fix. Written from the real calibration, not imagined. |
+| 36 | When it doesn't work | Symptom, cause, and fix, written from the real calibration. |
 
 ## Appendices
 
@@ -109,11 +107,9 @@ stock, setups, operations, inspection, and what went wrong the first time.
 | F | The mathematics | The full Fourier treatment for readers who want it, kept out of the build chapters deliberately. |
 | G | Further reading | Michelson & Stratton 1898; Hammack, Kranz & Carpenter 2014; the engineerguy series; the machining literature. |
 
----
-
 ## Open questions
 
-- **Page count and format** — drives every print quote in
+- **Page count and format:** drives every print quote in
   [`../kickstarter/rewards/tiers.md`](../kickstarter/rewards/tiers.md). Blocked
   until the two sample chapters in
   [#468](https://github.com/pedropaulovc/harmonic-analyzer/issues/468) are `drafted`
@@ -123,6 +119,6 @@ stock, setups, operations, inspection, and what went wrong the first time.
   reduced drawings inline, full-size pack as a free PDF download.
 - **How much Fourier maths belongs in Part I** vs Appendix F. Current split:
   Part I gives only what changes a build decision.
-- **Chapter 22 ordering** — the cone gears are the hardest part and also the
+- **Chapter 22 ordering:** the cone gears are the hardest part and also the
   most motivating. Early (readers quit) or late (readers are ready)? Currently
   late, gated by Part III.

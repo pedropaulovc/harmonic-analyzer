@@ -1,4 +1,4 @@
-# Developing — local workflow notes
+# Developing: local workflow notes
 
 Practical, machine-local development notes that don't belong in `AGENTS.md`
 (orientation) or the per-topic policy docs: local pytest timing, supervised farm
@@ -6,8 +6,8 @@ launches and the remote build cache.
 
 Running ONE SolidWorks operation by hand (this checkout has no local seat, so it
 goes to the farm)? Read
-[`cad/docs/one-off-com-operations.md`](cad/docs/one-off-com-operations.md) first
-— it is the decision tree, the seat/cache invariants and the evidence trail for
+[`cad/docs/one-off-com-operations.md`](cad/docs/one-off-com-operations.md) first:
+it is the decision tree, the seat/cache invariants and the evidence trail for
 an ad-hoc COM operation, and it links back here for cache detail.
 
 ## Drawing units
@@ -734,8 +734,8 @@ overlapping or extended-length records fail closed; zero flags are classified
 so a structural fault is never masked by an earlier zero flag, and neither
 outcome authorizes any save. Observed decoys and verified directory-copy
 references delimit inspection; the remaining footer, absent configurations and
-actual rendered eDrawings visibility are not proven by this gate — it observes
-part records, nothing more. A tagged part-path string with the same prefix is
+actual rendered eDrawings visibility are not proven by this gate, which observes
+part records only. A tagged part-path string with the same prefix is
 not distinguishable from a component record.
 
 ### Pinned native reproduction (historical evidence)
@@ -846,7 +846,7 @@ collects later failures; any failed task still leaves the run nonzero.
   (see [farm releases](#farm-releases)); targets may also be comma-separated;
 - `--display-name` or `--force-cache-refresh-reason` breaks the label rules
   below, a reason comes without refresh labels, or `--leaf-timeout` is outside
-  1–180 minutes;
+  1-180 minutes;
 - the pool home (`--pool-home`, else `SOLIDWORKS_POOL_HOME`, else
   `../solidworks-pool`) lacks `farm.py` or `agent/protocol.py`;
 - the runs directory is inside a Git worktree (snapshots are created under it).
@@ -996,8 +996,8 @@ Closing or expiry releases idle reservations, not occupied/drain obligations.
 `reserved_idle_capacity`, `capacity_observed_at` and any `capacity_error`.
 Reserved idle capacity is not permission for another build to steal that worker.
 
-The supported runtime is Python 3.12–3.14 (`pyproject.toml` and `uv.lock`);
-`.python-version` selects 3.14 for development rather than narrowing that
+The supported runtime is Python 3.12-3.14 (`pyproject.toml` and `uv.lock`);
+`.python-version` selects 3.14 for development without narrowing that
 contract. Cancellation joins the parent renewal thread, closes the named build
 even if registration's reply was still uncertain, and restores the inherited
 build-ID environment. A producer whose registration was not acknowledged never
@@ -1241,7 +1241,7 @@ All PDF drawings and pages participate, including added and removed drawings or
 pages. Only geometrically identified BUILD/REV value glyphs are masked, not the
 whole title block. At 144 dpi, ink is matched in both directions against the
 darkest pixel within one pixel along each axis (Chebyshev distance), allowing
-68 grayscale levels on the 0–255 scale. This bounded tolerance omits thin
+68 grayscale levels on the 0-255 scale. This bounded tolerance omits thin
 red/blue edge differences without a changed-area or page-percentage cutoff:
 even a single isolated pixel above that contrast bound remains a change if
 there is no matching nearby ink. Added/removed pages and page-size changes are
@@ -1325,7 +1325,7 @@ each file written atomically by the code that knows its contents:
 | `supervisor.json` | the trampoline | supervisor `pid` and `created` (FILETIME) |
 | `build.log` | supervisor and build | Git, uv and doit output |
 | `build.json` | the producer, before FIFO registration | `build_id`, `farm_run` |
-| `leaves/<hash>.json` | `_farm._dispatch` | `task`, `workflow_id`, `build_id`, `farm_run`, `refresh_reason`, `state` (`requested` before submission — a failed write fails the leaf — then `bound` with `run_id`, then the result with `worker_id`, `attempt`, `exit_code`, `failure_category`, `failure_message`, `log_blob`) |
+| `leaves/<hash>.json` | `_farm._dispatch` | `task`, `workflow_id`, `build_id`, `farm_run`, `refresh_reason`, `state` (`requested` before submission, where a failed write fails the leaf; then `bound` with `run_id`; then the result with `worker_id`, `attempt`, `exit_code`, `failure_category`, `failure_message`, `log_blob`) |
 | `task-errors.json` | doit's reporter | each failed task and its last error line |
 | `terminated.json` | `cancel` | `pid` and `created` of each process it terminated |
 | `status.json` | supervisor or `cancel` | `state`, `exit_code`, `finished_at`, `elapsed_s`, `outputs`, `outputs_preserved`, `snapshot_removed`, `cleanup_errors`, `cancel` |
@@ -1516,7 +1516,7 @@ has been collected from the changed native parts.
 Every task that opens SolidWorks is cached: `part:<stem>`, `assembly:<stem>`,
 `drawing:<stem>`, the gates (`verify_soundness:<stem>`, `verify:kinematics`),
 the neutral `export` and the release Pack-and-Go
-(`package:release`). They are the slow part of the pipeline — a part is ~20 s and
+(`package:release`). Those COM tasks dominate build time: a part takes ~20 s and
 a full assembly ~500 s. Hashed inputs identify reusable geometry, not necessarily
 identical native bytes. A shared cache lets one machine **download a
 prebuilt `.SLDPRT`/`.SLDASM`/`.SLDDRW`/`.STL`/`.PDF`** for an unchanged input set
@@ -1557,7 +1557,7 @@ the mechanism behind farm builds: a cache-missing COM task dispatches one
 farm leaf and then restores what the worker published, which is how a machine
 with no SolidWorks seat runs a whole release.
 
-### TL;DR — it just works
+### Default zero-setup behavior
 
 Both dev seats are pre-authorized and the default role is `rw`, so **a clean
 checkout needs zero setup**: it pulls what the other seat built and publishes
@@ -1745,35 +1745,34 @@ is almost always **one dep digest moving**. Four best-effort tools surface that
 without reconstructing build history from terminal scrollback (none can fail a
 build):
 
-- **`doit cache_status`** — the one-command answer to *"why did this miss?"*. For
+- **`doit cache_status`**: the one-command answer to *"why did this miss?"*. For
   every cacheable COM task (part, assembly, drawing, gate, `package:features:<stem>`,
-  `export`, `package:release`) it prints `HIT`/`MISS` (a backend presence probe — a
-  HEAD,
-  not a download) + the 12-char key, and for a miss the full `(digest, relpath)`
+  `export`, `package:release`) it prints `HIT`/`MISS` (a backend presence probe: a
+  HEAD, not a download) + the 12-char key, and for a miss the full `(digest, relpath)`
   list that produced the key. Compare two seats' output and the moved digest is the
   culprit. Args after `--`:
-  - label substrings to filter — `doit cache_status -- cone_gear`
-  - `miss` — only the misses
-  - `all` — dump dep digests for **every** task, not just misses
+  - label substrings to filter, e.g. `doit cache_status -- cone_gear`
+  - `miss`: only the misses
+  - `all`: dump dep digests for **every** task, including hits
   - a `DRIFT(last published …)` flag appears when a task's current key differs from
     the last key *this seat* published (see below).
-- **`HARMONIC_CACHE_DEBUG=1`** — during a real `doit` build, logs each
+- **`HARMONIC_CACHE_DEBUG=1`**: during a real `doit` build, logs each
   `(digest, relpath)` feeding every key and the resulting key, tagged by task. Turn
-  it on for the build you're diagnosing rather than reasoning after the fact.
-- **`cad/out/reports/cache.jsonl`** — an append-only event log (one JSON object per
+  it on for the build you're diagnosing instead of reasoning after the fact.
+- **`cad/out/reports/cache.jsonl`**: an append-only event log (one JSON object per
   restore/store: `ts`, `event`, `label`, `key`, `epoch`, `salt`). Events:
   `store` / `store_lost` (canonical adoption required) / `store_skip` (ro seat) /
   `store_empty` / `store_error`,
   `restore_hit` / `restore_miss` / `restore_hit_drift` / `restore_error` /
-  `restore_locked` (a HIT whose extract a share lock refused — the one restore
-  failure that raises instead of "building locally", see AGENTS.md's seat
+  `restore_locked` (a HIT whose extract a share lock refused, which is the one restore
+  failure that raises instead of "building locally"; see AGENTS.md's seat
   contract). Post-hoc
   debugging reads this file instead of scrollback. Gitignored (under `cad/out/`).
   Every record also carries the recipe (`schema`, `recipe_known`, `input_count`,
   `inputs: [{path, digest}, ...]`) and remote manifest integrity metadata. Misses
   and drift retain `previous_key` / `previous_inputs` from the local sidecar when
   available; successful hits and stores now retain their own full inputs too.
-- **App Insights cache manifests** — `cache.miss`, `cache.hit`, and successful
+- **App Insights cache manifests**: `cache.miss`, `cache.hit`, and successful
   `cache.store` span events keep the existing `label` and 12-character `key`,
   and add `key_full`, `epoch`, `salt`, and `manifest_*` fields. Each is followed
   by structured DEBUG logs with message `cache.provenance`, carrying the *same
@@ -1857,7 +1856,7 @@ key shifts across refactor waves meant the final key was never written for 22 of
 parts, even though every one had a valid on-disk SLDPRT). To surface it, each
 successful `store` stamps `cad/out/reports/cache-keys/<label>.key` with the key this
 seat published; on a later HIT under a *different* key, `restore` logs a `WARN` and
-a `restore_hit_drift` event — and `cache_status` shows the `DRIFT(...)` flag.
+a `restore_hit_drift` event, and `cache_status` shows the `DRIFT(...)` flag.
 
 The `WARN` is for a seat that **publishes what it builds**, because only there does
 a foreign key mean something went wrong. A farm submitter never
@@ -1866,13 +1865,13 @@ reaches `store` (the worker builds and publishes every cache-missing leaf), and 
 not have published: warning would fire on the correct path and teach you to ignore
 the flag. They log it at debug instead and still append the `restore_hit_drift`
 event with `"drift_expected": true` and a `"drift_reason"` of `executor=farm` or
-`cache_mode=ro` — so `jq 'select(.event=="restore_hit_drift" and
+`cache_mode=ro`, so `jq 'select(.event=="restore_hit_drift" and
 .drift_expected==false)' cache.jsonl` is the post-hoc list of *real* drift.
 
 ### Backend: Azure Blob over HTTPS (443)
 
 One content-addressed `<key>.tar.gz` blob per task in container `buildcache` on
-storage account `stswbuildcache07aba2`. Reached over **443** — works from any
+storage account `stswbuildcache07aba2`. Reached over **443**, it works from any
 network, including ISPs that block SMB/445 (e.g. Comcast), with no VPN or mounted
 drive. Auth is **keyless** via `DefaultAzureCredential`:
 
@@ -1928,12 +1927,12 @@ and the build proceeds normally (a miss/error never fails a build).
 Role is one of `off` | `ro` (pull only) | `rw` (pull + push). Resolved in order:
 
 1. `HARMONIC_REMOTE_CACHE_MODE` env var, if set
-2. `.harmonic-remote-cache-mode` — a **gitignored one-line file at the repo root**
+2. `.harmonic-remote-cache-mode`: a **gitignored one-line file at the repo root**
    (`C:\src\harmonic-analyzer\.harmonic-remote-cache-mode`), contents just `off`/`ro`/`rw`
 3. `_DEFAULT_MODE` = **`rw`** (the fallback)
 
 `.harmonic-remote-cache-mode` is **per-clone** (not global) and never committed. To
-downgrade a seat — e.g. a collaborator without Azure access — drop the file at the
+downgrade a seat (e.g. a collaborator without Azure access), drop the file at the
 repo root:
 
 ```powershell
@@ -1954,7 +1953,7 @@ uv run python -c "import sys; sys.path.insert(0,'cad/scripts'); import _artifact
 Account, container, and salt are committed constants in `_artifact_cache.py`
 (`_DEFAULT_ACCOUNT`, `_DEFAULT_CONTAINER`, `_DEFAULT_SALT`). Each is overridable by
 its matching `HARMONIC_CACHE_*` env var (CI, tests, an unlanded salt bump). None
-is a secret — the account is RBAC-gated with public blob access off.
+is a secret: the account is RBAC-gated with public blob access off.
 
 ### Local archive reuse and file-backed transfers
 
@@ -1997,7 +1996,7 @@ parallel ranges; the completed temporary file must pass the same integrity
 checks. There is no recipe-to-ETag mapping: a same-key refresh is resolved from
 the current response metadata, not from previously cached recipe bytes.
 
-“Process-owned” is not a security boundary against other processes running as
+"Process-owned" is not a security boundary against other processes running as
 the same Windows principal, which can already modify `cad/out`. Likewise, the
 path guards refuse observed aliases and misconfiguration; they do not isolate
 the filesystem namespace from a hostile process with store-owner privileges.
@@ -2057,10 +2056,10 @@ The toolchain (SolidWorks major version, COM adapter) is **not** in any
 `file_dep`, so a SW upgrade that changes geometry would otherwise serve a stale
 hit. Mix-ins guard this:
 
-- **`_DEFAULT_SALT`** (e.g. `sw2024-sp3`) — bump it in the **same commit** that
+- **`_DEFAULT_SALT`** (e.g. `sw2024-sp3`): bump it in the **same commit** that
   adapts to a new SolidWorks version, so the cache busts in lockstep with the
   code. All seats must agree on the salt or they never share hits.
-- **`_CACHE_EPOCH`** — bump to invalidate *every* entry pipeline-wide (e.g. a
+- **`_CACHE_EPOCH`**: bump to invalidate *every* entry pipeline-wide (e.g. a
   pack-format change).
 
 **Epoch 4 cutover:** canonical publication and payload-integrity metadata invalidate
@@ -2125,7 +2124,7 @@ the just-published bytes. Each bypassed probe emits a `!!` warning with label,
 12-hex key and reason, a `cache.refresh` span event with `label`, `key`, `reason`,
 and a `refresh` record in `cad/out/reports/cache.jsonl` carrying the same reason.
 
-### Retention — server-side, no job
+### Retention (server-side, no job)
 
 Account **last-access-time tracking** + a lifecycle rule
 `delete daysAfterLastAccessTimeGreaterThan: 7`. A restore is a blob *read*, which
@@ -2144,7 +2143,7 @@ subscription.
 
 - The `rw` default means *any* clone attempts a push. Safe (RBAC denies an
   unauthorized seat, fail-soft), but an unauthorized seat pays a credential-probe
-  delay per build — set `.harmonic-remote-cache-mode off` there.
+  delay per build; set `.harmonic-remote-cache-mode off` there.
 - Cross-machine hit rate depends on identical input **bytes**. Without a
   `.gitattributes` normalizing line endings, a `.py` re-materialized with
   different EOLs hashes differently → a miss (never a wrong artefact). Add

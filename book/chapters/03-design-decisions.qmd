@@ -8,7 +8,7 @@ status: stub
 Where this reproduction departs from the surviving machine, and why. Read this before you cut anything you intend to be authentic.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## How the dimensions were derived, and how confident each one is

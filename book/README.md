@@ -64,7 +64,7 @@ book/
   references.bib       citations
 ```
 
-## The rule that matters
+## Verification rule
 
 Chapters may be drafted from CAD and cited references before the corresponding
 shop work. A draft must not present an unperformed feed, setup or measurement as

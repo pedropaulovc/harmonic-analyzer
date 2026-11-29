@@ -8,7 +8,7 @@ status: stub
 Three routes through the book, and the conventions used throughout.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Route 1: read it and never cut anything

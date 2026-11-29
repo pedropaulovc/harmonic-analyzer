@@ -8,14 +8,14 @@ status: stub
 The chapter that decides whether your twenty channels line up. Hub length sets the .300 in (7.62 mm) channel pitch, and the error accumulates nineteen times.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parting tools and why they dig in
 
 TODO
 
-## Parting to a length, not just parting off
+## Parting to a length tolerance
 
 TODO
 
@@ -23,7 +23,7 @@ TODO
 
 TODO
 
-## Measuring a stack, not a part
+## Measuring the full stack
 
 TODO
 

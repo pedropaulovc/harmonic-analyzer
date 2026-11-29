@@ -56,7 +56,7 @@ long-form video.
 
 ## Short video is the routine format
 
-The default public video is a 30–60 second vertical edit that can run on YouTube
+The default public video is a 30-60 second vertical edit that can run on YouTube
 Shorts, Instagram Reels and TikTok. Keep one clean master without platform
 watermarks, then add platform-specific captions and links at export.
 
@@ -64,10 +64,10 @@ A short should contain a complete micro-story:
 
 | time | beat |
 |---|---|
-| 0–2 s | the visual or technical hook |
-| 2–10 s | why this operation or part matters |
-| 10–40 s | the setup, cut, failure or measurement |
-| 40–55 s | the result and what it proves |
+| 0-2 s | the visual or technical hook |
+| 2-10 s | why this operation or part matters |
+| 10-40 s | the setup, cut, failure or measurement |
+| 40-55 s | the result and what it proves |
 | final seconds | one call to action |
 
 The hook should be concrete: a thin wall, an unexpected setup, a failed fit, a
@@ -80,7 +80,7 @@ Do not spend the end of every video asking for likes on several platforms.
 
 ### Longer YouTube videos
 
-Long-form video is reserved for milestones that need explanation. A 5–10 minute
+Long-form video is reserved for milestones that need explanation. A 5-10 minute
 video is appropriate when the project reaches a result such as:
 
 - the first complete machined part;
@@ -93,13 +93,13 @@ There is no long-form publication quota. These videos reuse footage already
 captured for the logbook and shorts. They exist to answer a question a short
 cannot: is the work careful enough to support a shop manual?
 
-The Kickstarter campaign video is separate. Follow the 2:00–2:30 structure in
+The Kickstarter campaign video is separate. Follow the 2:00-2:30 structure in
 [`page-outline.md`](page-outline.md); do not stretch a social clip into the main
 campaign film.
 
 ## Camera workflow
 
-Start with one phone rather than a two-camera production setup.
+Start with one phone instead of a two-camera production setup.
 
 For an irreversible operation:
 
@@ -132,7 +132,7 @@ repeated; the main phone remains the horizontal record.
 
 ## Editorial sequence
 
-The early material should follow the actual skills ladder rather than tease the
+The early material should follow the actual skills ladder instead of teasing the
 finished machine indefinitely:
 
 1. Why the analyzer is worth rebuilding, and what the existing CAD does and
@@ -167,8 +167,9 @@ schedule. Track:
 - approaches from relevant creators or publications;
 - the time spent editing compared with the work documented.
 
-Views are diagnostic, not the goal. A clip that reaches many uninterested
-viewers but produces no continued relationship has not built launch momentum.
+Views are only a diagnostic; measure progress by signups, pre-launch followers,
+and technical questions. A clip that reaches many uninterested viewers but
+produces no continued relationship has not built launch momentum.
 If paid promotion is considered later, test material organically first and put
 money only behind a message that has already attracted the intended audience.
 
@@ -206,5 +207,4 @@ press material sent to creators. See [`risks.md`](risks.md).
 
 Content never justifies an unsafe setup. Do not obstruct controls, enter a
 machine's motion envelope, work around a tripod, repeat a cut for another angle
-or divide attention during an operation. The camera documents the work; it does
-not direct it.
+or divide attention during an operation.

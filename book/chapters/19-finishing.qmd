@@ -8,7 +8,7 @@ status: stub
 The original is a hundred years old and looks it. Decide what you are reproducing: the machine as built, or the machine as it survives.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Draw filing
@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-Finish the `dt-crank-handle` and one `ch-connecting-rod` — one polished, one deliberately rough, as the original's are.
+Finish the `dt-crank-handle` and one `ch-connecting-rod` (one polished, one left matte, matching the original).
 :::
 
 ---

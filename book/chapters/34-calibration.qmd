@@ -8,7 +8,7 @@ status: stub
 Machining it right is half the job. This is the other half, and it may take longer.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Squaring and levelling the frame

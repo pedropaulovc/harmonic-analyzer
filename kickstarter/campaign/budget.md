@@ -1,16 +1,16 @@
 # Funding goal
 
 > Every figure is `TBD` until sourced. Fill a row only with a real quote, a
-> real invoice, or a linked supplier price — and name the source in the row.
+> real invoice, or a linked supplier price, and name the source in the row.
 
 ## The rule
 
-**Set the goal at the minimum that makes the book real, not at what the project
-is worth.** Kickstarter is all-or-nothing: a goal 30 % too high returns every
-pledge. Stretch goals capture the upside; the base goal only has to cover the
-things without which there is no book.
+Set the goal at the minimum required to produce the book. Kickstarter is
+all-or-nothing: a goal 30 % too high returns every pledge. Stretch goals capture
+the upside; the base goal only has to cover the things without which there is no
+book.
 
-## Base goal — must-fund line items
+## Base goal (must-fund line items)
 
 | item | why it's load-bearing | cost | source |
 |---|---|---|---|
@@ -26,29 +26,27 @@ things without which there is no book.
 | Book design and layout | | TBD | — |
 | Photography (lighting, macro lens or rental) | every operation needs a photograph | TBD | — |
 | ISBN(s) | one per format | TBD | — |
-| Kickstarter + processing fees (~8–10 % of raise) | | derived | — |
+| Kickstarter + processing fees (~8-10 % of raise) | | derived | — |
 | Print run / POD setup | | TBD | `../rewards/fulfilment.md` |
 | Shipping and packaging | | TBD | `../rewards/fulfilment.md` |
-| Tax on the funded amount | **the raise is income** | derived | — |
+| Tax on the funded amount | the raise is taxable income | derived | — |
 | Contingency (+20 %) | first-article parts get scrapped; that is the method | derived | — |
 
-**Already owned — do not put in the goal** (and say so on the page; it builds
-credibility): mill, lathe, SolidWorks seat, the CAD work to date, the reference
-library.
+**Already owned (exclude from the goal)** and say so on the page: mill, lathe,
+SolidWorks seat, the CAD work to date, and the reference library.
 
-## Stretch goals — candidates
+## Candidate stretch goals
 
 | multiple | goal | cost driver |
 |---|---|---|
 | 1.25× | Full-colour print interior | print unit cost |
 | 1.5× | Professional video series documenting the build | edit time |
-| 1.75× | Second machine built by an independent machinist as a **build validation** — the strongest possible proof the book works | their time + stock |
+| 1.75× | Second machine built by an independent machinist for build validation (independent proof the book works) | their time + stock |
 | 2× | Translated edition (pt-BR) | translation |
 | 2.5× | Interactive simulator gets full motion + a settable amplitude-bar UI | dev time |
 
-The 1.75× goal is the interesting one: an independent build is the only real
-test of whether the instructions are sufficient, and it's a compelling public
-promise.
+An independent build at 1.75× is a direct test of whether the instructions are
+complete and is easy for backers to evaluate.
 
 ## Sanity checks before publishing a goal
 

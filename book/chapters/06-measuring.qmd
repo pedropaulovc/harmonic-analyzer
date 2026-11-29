@@ -8,7 +8,7 @@ status: stub
 Every tolerance in this book means something specific at the bench. This chapter is how you check it.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The measuring kit for this project

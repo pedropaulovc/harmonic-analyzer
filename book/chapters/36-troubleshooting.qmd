@@ -5,10 +5,10 @@ status: stub
 
 # When it doesn't work {#sec-troubleshooting}
 
-Symptom, cause, fix. Written from the real calibration — every entry here happened.
+Symptom, cause, and fix, written from the real calibration.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The pen does not move

@@ -8,7 +8,7 @@ status: stub
 This machine creates four specific fixturing problems. Solve them before you meet them.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Collets, chucks, and repeatability
@@ -19,7 +19,7 @@ TODO
 
 TODO
 
-## Problem 2: a 43:1 slenderness shaft — steadies and followers
+## Problem 2: a 43:1 slender shaft (steadies and followers)
 
 TODO
 

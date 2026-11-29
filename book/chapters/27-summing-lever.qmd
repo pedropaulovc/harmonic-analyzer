@@ -8,7 +8,7 @@ status: stub
 Twenty springs pull on one end, one big spring on the other, and the whole thing balances on a knife edge with a few millimetres of travel.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -33,8 +33,8 @@ The knife edge is the precision interface of the entire machine and it is the to
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -44,7 +44,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)

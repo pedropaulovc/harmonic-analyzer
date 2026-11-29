@@ -47,13 +47,12 @@ photographed it, took it apart on camera, and published both a book and a
 explaining exactly how it works. If you want to understand the machine, go read
 theirs first. It is free.
 
-What none of that gives you is a way to make one. No dimensioned drawings, no
-tolerances, no stock list, no setups, no process. A beautifully explained
-machine that nobody has written down how to build.
+None of it tells you how to make one: there are no dimensioned drawings,
+tolerances, stock lists, setups, or machining steps.
 
-So: 149 registered part families modelled in SolidWorks, generated from Python, verified on every
-build and checked against those same photographs. Plus a book being written to
-turn all of that into chips on a shop floor.
+This repository fills that gap with 149 registered part families modelled in
+SolidWorks, generated from Python, verified on every build, and checked against
+those same photographs, alongside a book documenting how to machine them.
 
 ## Where it ends up
 
@@ -78,9 +77,8 @@ description of this project:
 > simpler, the lower its cost, which makes it difficult to produce more complex
 > parts.
 
-That destination sets the engineering bar. The machine has to work, not
-photograph well. A fourteen-year-old gets to turn the crank, and the pen has to
-draw the right curve when they do.
+That destination sets the engineering bar: a fourteen-year-old will turn the
+crank, and the pen has to draw the right curve when they do.
 
 ## CAD model and drawing coverage
 
@@ -144,13 +142,13 @@ facts.
 | **[Website](web/README.md)** | The machine in a browser, driven by the exported CAD model. |
 | **[Built with AI](ai-story/README.md)** | An evidence-backed account of using LLM agents for the project, failures included. |
 
-## The hard parts, which are already identified
+## Known difficult parts
 
 A per-part manufacturability pass ([`cad/docs/machining-dfm.md`](cad/docs/machining-dfm.md))
-found three parts carrying essentially all of the risk:
+found three parts carrying most of the manufacturing risk:
 
 - A six-tooth gear 4.31 mm across, cut solid with a Ø1.6 mm spigot and pivot
-  turned on it. The hardest part in the machine, and not by a small margin.
+  turned on it. It is the hardest part in the machine by a wide margin.
 - The knife edge, which is the precision interface of the whole instrument and
   sits on a hex trunnion cantilevered 21.7 mm off an organic cast lever.
 - The bonded cone tip: three small gears held on that spigot and the shaft's
@@ -202,7 +200,7 @@ under `travelers/` and the programs under `nc/<stem>/`. See the
   exists at all.
 - engineerguy, ["A Machine That Uses Gears to Add Sines and Cosines"](https://www.youtube.com/playlist?list=PL2FF649D0C4407B30)
 - Michelson & Stratton, "A New Harmonic Analyzer", *American Journal of Science*,
-  fourth series 5, no. 25 (1898): 1–13.
+  fourth series 5, no. 25 (1898): 1-13.
 
 This project is independent of those authors and the University of Illinois, and
 is not endorsed by any of them.

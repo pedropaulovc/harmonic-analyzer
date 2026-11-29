@@ -4,9 +4,9 @@ Current Kickstarter workstream status and sequencing live in the
 [Harmonic Analyzer project](https://github.com/users/pedropaulovc/projects/1).
 All campaign copy in this directory remains draft until it is published.
 
-The campaign funds one thing. The time and material to machine a Michelson
-harmonic analyzer from scratch, and to write down every operation so that a
-hobby machinist with a lathe and a mill can build one too.
+The campaign funds the time and material to machine a Michelson harmonic
+analyzer from scratch and write down every operation so a hobby machinist with a
+lathe and a mill can build one too.
 
 | what | where |
 |---|---|
@@ -23,9 +23,9 @@ hobby machinist with a lathe and a mill can build one too.
 ## The honest position
 
 A campaign that looks finished before it launches is a much easier sell than a
-promise. (Widely repeated as campaign advice. Find a citable source before this
-line goes anywhere public.) What this project has going for it is that a large,
-verifiable chunk of the work is already done and already public:
+promise. (Widely repeated as campaign advice; find a citable source before this
+line goes anywhere public.) A large, verifiable chunk of this project is already
+done and public:
 
 - 149 registered CAD part families, generated from Python scripts, with a build
   pipeline that gates every assembly on DOF, interference and mass properties.
@@ -37,16 +37,16 @@ verifiable chunk of the work is already done and already public:
   ([`cad/docs/machining-dfm.md`](../cad/docs/machining-dfm.md)) that already names the
   three parts carrying the whole risk.
 
-The campaign should lead with that evidence rather than with a promise.
+The campaign should lead with that evidence.
 
 ## Hard rules for this directory
 
 1. No pricing, quote, or reward tier is real until it is sourced. Anything
-   speculative is marked `TBD` or `[EST]`. Do not let an estimate quietly become
-   a commitment on the campaign page, because Kickstarter tiers cannot be edited
+   speculative is marked `TBD` or `[EST]`. Do not let an estimate turn into a
+   commitment on the campaign page, because Kickstarter tiers cannot be edited
    downward after launch.
 2. Do not promise a physical machine as a reward. Building one analyzer is the
-   project. Building twenty is a manufacturing business. See
+   project; building twenty would be a manufacturing business. See
    [`rewards/tiers.md`](rewards/tiers.md) for what is and isn't shippable.
 3. Respect the source material's copyright. *Albert Michelson's Harmonic
    Analyzer* (Hammack, Kranz & Carpenter, 2014) is free to view and share for
@@ -54,6 +54,5 @@ The campaign should lead with that evidence rather than with a promise.
    build on that work. It may not reproduce their photographs or text. Original
    renders, original photographs, original prose only. See
    [`campaign/risks.md`](campaign/risks.md) §IP.
-4. The machine itself is not patented and never was. Michelson's design is
-   comfortably public domain, so the constraint is the 2014 book, not the 1898
-   machine.
+4. The 1898 machine itself is public domain and was never patented, so the
+   copyright constraint applies only to the 2014 book.

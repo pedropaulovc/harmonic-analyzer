@@ -192,9 +192,8 @@ uses paginated bulk `latestStatus` data to skip already-inactive records without
 a separate status-history request for every deployment.
 Unreadable payloads are left unchanged without inferring ownership from their
 Git refs. Valid later records are still cleaned up; afterward the run fails
-with an aggregate error naming the unreadable deployment IDs. GitHub API and
-status-write failures propagate immediately rather than being treated as
-unreadable payloads.
+with an aggregate error naming the unreadable deployment IDs. GitHub API and status-write failures propagate immediately instead of being
+treated as unreadable payloads.
 
 An hourly reconciler catches late builds and orphaned Preview resources. It
 preserves new Previews without a PR for their first **30 minutes**, allowing a
@@ -264,7 +263,7 @@ selected representation's length and ETag, `Vary: Accept-Encoding`, and
 `Content-Encoding: gzip` when selected. It sequentially streams immutable pieces
 through a fixed-length stream, without runtime compression or a full-file buffer.
 Initial missing chunks return 502; later missing/short chunks error the response
-stream rather than silently completing a truncated 200. Ordinary files pass through
+stream instead of silently completing a truncated 200. Ordinary files pass through
 to `ASSETS` unchanged, including their native conditional-request behavior.
 Each immutable `ASSETS` piece is requested with `Accept-Encoding: identity` and
 must return 200 with a body. If a Content-Length header is visible it must match

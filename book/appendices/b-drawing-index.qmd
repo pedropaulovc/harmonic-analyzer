@@ -8,7 +8,7 @@ status: stub
 Every drawing sheet in the pack, cross-referenced to its chapter.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The drawing pack and where to download it

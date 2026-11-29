@@ -19,24 +19,24 @@ This repo is an unusually complete artefact of AI-assisted engineering:
 - A build pipeline, a verification suite, a remote cache, a watchdog and full
   OpenTelemetry instrumentation, all agent-built and all in git history with the
   reasoning attached.
-- Hundreds of PRs with automated review comments, so the failures are documented
-  in public rather than remembered charitably.
+- Hundreds of PRs with automated review comments, so the failures stay on the
+  public record instead of getting softened in memory.
 - `memory/`, which is 130+ files of hard-won findings, most of them a bug that
   cost real time.
 - `AGENTS.md` sections that read as postmortems: mechanisms built, used, then
   deleted, with the reason recorded.
 
-Almost nobody writing about AI-assisted engineering has evidence at this
-resolution. Most of it is vibes. This can be receipts.
+Most writing about AI-assisted engineering is anecdotal; this repo has the
+commits, logs, and review threads to back up claims with primary sources.
 
 ## The honesty bar
 
-The whole value here is credibility, so:
+The value here depends on credibility, so:
 
 - Every claim gets a citation: a commit, a PR, a `memory/` file, a telemetry
   number. If it can't be cited, it doesn't go in.
-- Failures get the same space as successes. Probably more. The successes are
-  boring and everyone claims them anyway.
+- Failures get at least as much space as successes; successes are common and
+  easy to claim.
 - No token counts, hours or costs unless they were measured. `memory/usage.jsonl`
   and `cad/out/reports/telemetry/` have real numbers, so use those.
 - No "AI wrote 90% of this" style claims. Say what it actually did, at what
@@ -50,12 +50,12 @@ The whole value here is credibility, so:
 | [`posts/`](posts/) | Drafts |
 | [`evidence/README.md`](evidence/README.md) | How to mine this repo for the receipts |
 
-## The thesis, provisionally
+## Provisional thesis
 
-Agents were extraordinary at the parts with a tight mechanical feedback loop: a
-gate that fails, a test that goes red, a render you can look at. They were
-dangerous at the parts without one. Most of the wasted time in this project came
-from confident work built on an unverified premise, not from bad code.
+Agents worked well wherever a tight mechanical feedback loop existed (a failing
+gate, a red test, or a render you can inspect) and caused trouble wherever one
+did not. Most of the wasted time in this project came from confident work built
+on an unverified premise, while broken code itself was rarely the bottleneck.
 
-That thesis has to survive contact with the evidence. If the receipts say
-otherwise, the thesis changes.
+This thesis is provisional: if the git history and telemetry point somewhere
+else, the thesis changes.

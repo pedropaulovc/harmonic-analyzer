@@ -8,7 +8,7 @@ status: stub
 Where to go next.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## On this machine

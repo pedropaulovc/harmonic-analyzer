@@ -8,7 +8,7 @@ status: stub
 One input, and the 4:1 reduction that feeds the cone gear set.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -30,12 +30,12 @@ One input, and the 4:1 reduction that feeds the cone gear set.
 
 ## What will fight you
 
-The crank mesh is a crossed-axis pair: the 64T's straight teeth are inclined 12.02° right hand, at the cone incline (owner ruling 2026-11-10, #2332, superseding the earlier true helix; the incline is arcsin(1.5875/7.62) at the .300 in channel pitch, `dt_crank_drive_gear_spec.TOOTH_INCLINATION_DEG`) — see `memory/crank-mesh-crossed-helical.md`. The swing platform carries the whole cone set and pivots to disengage.
+The crank mesh is a crossed-axis pair: the 64T's straight teeth are inclined 12.02° right hand, at the cone incline (owner ruling 2026-11-10, #2332, superseding the earlier true helix; the incline is arcsin(1.5875/7.62) at the .300 in channel pitch, `dt_crank_drive_gear_spec.TOOTH_INCLINATION_DEG`); see `memory/crank-mesh-crossed-helical.md`. The swing platform carries the whole cone set and pivots to disengage.
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -45,7 +45,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)
