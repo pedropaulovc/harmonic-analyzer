@@ -24,8 +24,8 @@
   <circle class="leader-dot" cx="300" cy="189.36" r="2"/>
   <text class="label" x="430" y="156">the pad's top: Z0, T above the stacks;</text>
   <text class="label" x="430" y="172">.08 short of each jaw, the ends left</text>
-  <text class="label" x="20" y="70">1/2 in end mill, level 1 (Z 7.511 mm),</text>
-  <text class="label" x="20" y="86">first pass Y -8.350, by the fixed jaw,</text>
+  <text class="label" x="20" y="70">1/2 in end mill, level 1 (Z .2957),</text>
+  <text class="label" x="20" y="86">first pass Y -.3287, by the fixed jaw,</text>
   <text class="label" x="20" y="102">full width; +X, toward you</text>
   <line class="leader" x1="190" y1="98" x2="286" y2="110"/>
   <circle class="leader-dot" cx="286" cy="110" r="2"/>

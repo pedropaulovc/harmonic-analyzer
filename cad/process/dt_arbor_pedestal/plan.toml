@@ -829,7 +829,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "J, the moving jaw's top above Setup 8's stack: the 3/4 in + 1/2 in stack against the FIXED jaw as Setup 8 sets it, the jaws open; the end mill touched on the stack's top and on the moving jaw's top, the DRO in inches. J = the jaw's Z less the stack's, about {{process.foot_grip_mm:in.3dot}}."
-instruction_detailed = "Setup 8's 3/4 in + 1/2 in stack against the FIXED jaw, the jaws open. Console M6 T1. Send G20. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack's top: note the DRO Z. Raise Z; the same on the moving jaw's top beside the stack: note the DRO Z. J = the second less the first. Raise Z; send G21. Take the stack out before op 470's stacks go in."
+instruction_detailed = "Setup 8's 3/4 in + 1/2 in stack against the FIXED jaw, the jaws open. Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack's top: note the DRO Z. Raise Z; the same on the moving jaw's top beside the stack: note the DRO Z. J = the second less the first. Raise Z. Take the stack out before op 470's stacks go in."
 feed = "hand"
 
 [[setups.operations]]
@@ -844,12 +844,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Before the blank goes in, G54 Z0: T above the stacks' top, the end mill touched on the fixed-jaw stack, the jaws open."
-instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: console M6 T7 (1/2 in HSS end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z(0.051 − T × 25.4), T in inches. Raise Z."
+instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: console M6 T7 (1/2 in HSS end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z(.0020 − T). Raise Z."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: G54 X0 its LEFT side, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's LEFT side from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; on the blank's LEFT side from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
@@ -866,7 +866,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the edge finder (as op 480; Y0, the fixed jaw, stands); send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − T) × 25.4); run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
+instruction = "Over T: clamp it again as before and pick X0 up again on its LEFT side with the edge finder (as op 480; Y0, the fixed jaw, stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − T)), which lowers Z0 by the excess; run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
 feed = "hand"
 
 [[setups.operations]]

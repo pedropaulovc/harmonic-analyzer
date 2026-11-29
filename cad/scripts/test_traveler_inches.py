@@ -85,7 +85,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "ch_pivot_bracket": _CHAMFER,
     "ch_rocker_strap_tl_sub_plate": _CHAMFER,
     "dt_arbor_pedestal": _CHAMFER,
-    "dt_cone_swing_platform": _CHAMFER,
+    "dt_cone_swing_platform": _CHAMFER | {"HHIP 3901-0076, 23-30 mm": "the bought screw jack's catalogue height range"},
     "dt_cone_tip_block": _M8_HEX | _CHAMFER | {"hex socket screw, 5 mm": _HEX, "0.10 mm, of swing": _DTI},
     "dt_crank_arm": _CHAMFER,
     "dt_crankshaft": {"{{process.dti_x0_mm:.3f}} mm": _DTI, "{{process.pin_level_dti_mm:.2f}} mm": _DTI},
