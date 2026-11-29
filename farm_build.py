@@ -184,6 +184,18 @@ if sys.platform == "win32":
             wintypes.LPVOID,
             wintypes.DWORD,
         ),
+        "QueryInformationJobObject": (
+            wintypes.HANDLE,
+            ctypes.c_int,
+            wintypes.LPVOID,
+            wintypes.DWORD,
+            wintypes.LPVOID,
+        ),
+        "IsProcessInJob": (
+            wintypes.HANDLE,
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.BOOL),
+        ),
     }.items():
         getattr(_kernel32, _name).argtypes = _args
         getattr(_kernel32, _name).restype = wintypes.BOOL
@@ -220,7 +232,10 @@ _SYNCHRONIZE = 0x00100000
 _STILL_ACTIVE = 259
 _ERROR_FILE_NOT_FOUND = 2
 _ERROR_INVALID_PARAMETER = 87
+_ERROR_MORE_DATA = 234
+_JOB_OBJECT_QUERY = 0x0004
 _JOB_OBJECT_TERMINATE = 0x0008
+_JOB_OBJECT_BASIC_PROCESS_ID_LIST = 3
 _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 # CREATE_NO_WINDOW, not DETACHED_PROCESS: a console-less process makes Windows
@@ -303,6 +318,26 @@ def _stop_process(identity: dict) -> bool:
         _kernel32.CloseHandle(handle)
 
 
+def await_exit(identity: dict, timeout_s: float) -> bool:
+    """True once the recorded process has finished exiting, within ``timeout_s``.
+
+    Finished means signalled: its handles (working directory, open files, its
+    mapped image) are released. A terminated process reports an exit code, so
+    :func:`process_alive` calls it dead, while it still holds them.
+    """
+    handle = _open_process(
+        int(identity["pid"]), _PROCESS_QUERY_LIMITED_INFORMATION | _SYNCHRONIZE
+    )
+    if handle is None:
+        return True
+    try:
+        if _creation_time(handle) != int(identity["created"]):
+            return True  # the PID now names another process
+        return _kernel32.WaitForSingleObject(handle, int(timeout_s * 1000)) == 0
+    finally:
+        _kernel32.CloseHandle(handle)
+
+
 def join_kill_on_close_job(name: str) -> None:
     """Put this process, and so everything it starts, in a kill-on-close job.
 
@@ -326,18 +361,94 @@ def join_kill_on_close_job(name: str) -> None:
         raise ctypes.WinError(ctypes.get_last_error())
 
 
-def terminate_job(name: str) -> bool:
-    """Terminate every member of the named job; False when the job is gone."""
-    _require_windows()
-    job = _kernel32.OpenJobObjectW(_JOB_OBJECT_TERMINATE, False, name)
-    if not job:
+def _members(job) -> list[dict]:
+    """``{pid, created}`` of every process ``job`` lists, exiting ones included."""
+    capacity = 64
+    while True:
+
+        class _ProcessIds(ctypes.Structure):
+            _fields_ = [
+                ("assigned", wintypes.DWORD),
+                ("listed", wintypes.DWORD),
+                ("ids", ctypes.c_size_t * capacity),
+            ]
+
+        listing = _ProcessIds()
+        if _kernel32.QueryInformationJobObject(
+            job,
+            _JOB_OBJECT_BASIC_PROCESS_ID_LIST,
+            ctypes.byref(listing),
+            ctypes.sizeof(listing),
+            None,
+        ):
+            break
         error = ctypes.get_last_error()
-        if error == _ERROR_FILE_NOT_FOUND:
-            return False
-        raise ctypes.WinError(error)
+        if error != _ERROR_MORE_DATA:
+            raise ctypes.WinError(error)
+        capacity = max(2 * capacity, listing.assigned)
+    members = []
+    for pid in listing.ids[: listing.listed]:
+        handle = _open_process(pid, _PROCESS_QUERY_LIMITED_INFORMATION)
+        if handle is None:
+            continue
+        try:
+            member = wintypes.BOOL()
+            if not _kernel32.IsProcessInJob(handle, job, ctypes.byref(member)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            if member:  # not a process that reused a departed member's PID
+                members.append({"pid": pid, "created": _creation_time(handle)})
+        finally:
+            _kernel32.CloseHandle(handle)
+    return members
+
+
+def _open_job(name: str, access: int):
+    """A handle to the named job, or ``None`` when it no longer exists."""
+    _require_windows()
+    job = _kernel32.OpenJobObjectW(access, False, name)
+    if job:
+        return job
+    error = ctypes.get_last_error()
+    if error == _ERROR_FILE_NOT_FOUND:
+        return None
+    raise ctypes.WinError(error)
+
+
+def job_members(name: str) -> list[dict]:
+    """``{pid, created}`` of every process in the named job; none once it is gone.
+
+    The name lasts only while a handle to the job is open, and the supervisor
+    holds the only one: its members can be listed only while it lives.
+    """
+    job = _open_job(name, _JOB_OBJECT_QUERY)
+    if job is None:
+        return []
     try:
-        if not _kernel32.TerminateJobObject(job, 1):
-            raise ctypes.WinError(ctypes.get_last_error())
+        return _members(job)
+    finally:
+        _kernel32.CloseHandle(job)
+
+
+def terminate_job(name: str) -> bool:
+    """Terminate every member of the named job and wait until each has finished
+    exiting (:func:`await_exit`): until then a member still holds the snapshot
+    it ran in. False if one has not within ``_STOP_WAIT_S``; a job already gone
+    has no members left.
+    """
+    job = _open_job(name, _JOB_OBJECT_TERMINATE | _JOB_OBJECT_QUERY)
+    if job is None:
+        return True
+    try:
+        deadline = time.monotonic() + _STOP_WAIT_S
+        # Termination drops a member from the job's listing at once, long
+        # before it has finished exiting: list first, then wait for each. A
+        # member started after the termination is listed by the next pass.
+        while members := _members(job):
+            if not _kernel32.TerminateJobObject(job, 1):
+                raise ctypes.WinError(ctypes.get_last_error())
+            for member in members:
+                if not await_exit(member, max(0.0, deadline - time.monotonic())):
+                    return False
         return True
     finally:
         _kernel32.CloseHandle(job)
@@ -1336,11 +1447,13 @@ def cancel(run_dir: Path, why: str, binding_wait_s: int) -> int:
     _finished, _alive, was = _run_state(run_dir)
     if was == "running":
         # Every member at once: the supervisor cannot react to its child dying
-        # by writing a `failed` record, and nothing is left to dispatch.
-        terminate_job(record["job"])
-        if not _stop_process(supervisor):
+        # by writing a `failed` record, and nothing is left to dispatch. Each
+        # member also finishes exiting first: until then the snapshot is in use.
+        # (A supervisor already dead closed its job: its tree cannot be listed.)
+        if not terminate_job(record["job"]) or not _stop_process(supervisor):
             print(
-                f"farm-run cancel: supervisor {supervisor['pid']} did not exit; retry",
+                f"farm-run cancel: supervisor {supervisor['pid']} or a process of "
+                "its job did not exit; retry",
                 file=sys.stderr,
             )
             return 1
