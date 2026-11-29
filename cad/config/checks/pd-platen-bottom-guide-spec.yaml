@@ -28,3 +28,15 @@ checks:
     reason: "a rack-screw hole breaks into a through tap"
     source: "drawing-guidelines.md rule 17 floor (_inch_wall_limits.WALL_FLOOR_MM); the counterbore at its printed largest Ø.130 (owner ruling 2026-11-26, #3738); leaves .582"
     basis: worst_case
+  - id: C-05
+    check: "a rack-screw head rides its counterbore's floor corner: "
+    kind: gap
+    reason: "a rack-screw head rides its floor corner; engagement drops"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius; the stock 91794A060 head has no catalogue edge break (0), so SCREW_CBORE_CORNER_R_MAX (R.008) must not exceed SCREW_HEAD_ENTRY_MIN / 2 (.011); leaves .003"
+    basis: worst_case
+  - id: C-06
+    check: "SCREW_CBORE_FLOOR_LAND_MIN"
+    kind: gap
+    reason: "no flat floor is left for the rack-screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the narrowest Ø.125 counterbore less the R.008 MAX corner, against the #51 at its DRILLED HOLES largest .071 plus the title block's .010 break; leaves .009; the .001 in floor is what the shop reads (tolerance-policy.md)"
+    basis: worst_case

@@ -82,7 +82,13 @@ from _holes import wizard_holes
 from _visibility import blank_reference_geometry
 from _drawing_prefix import set_dimension_prefix
 import _telemetry
-from _printed_tolerance import drilled_oversize_mm, printed_band_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    edge_break_radius_mm,
+    printed_band_mm,
+    printed_deviations,
+)
 from sh_column_clamp_fit import BACK_EAR_WANDER, BORE_DIAMETRAL_CLEARANCE
 from sh_column_clamp_fit import EAR_DRILL_WANDER_DEG
 from sh_column_clamp_fit import EAR_HEIGHT_BAND as BACK_ARC_TAP_HEIGHT_BAND
@@ -112,10 +118,12 @@ from pd_support_bar_spec import (
 from pd_support_bar_drawing_spec import (
     CLAMP_CENTRELINE_OVERRUN,
     CLAMP_EAST_HEIGHT_NAME,
+    CLAMP_CBORE_CORNER_R_MAX,
     CLAMP_CBORE_DIA_LIMITS,
     CLAMP_CBORE_DIA_PLACES,
     CLAMP_HOLE_CALLOUT_PLACES,
     CLAMP_POSITION_PLACES,
+    CLAMP_SLOT_CBORE_CORNER_R_MAX,
     CLAMP_SLOT_CBORE_WIDTH_LIMITS,
     CLAMP_SLOT_CBORE_WIDTH_PLACES,
     CLAMP_SLOT_PLACES,
@@ -149,10 +157,11 @@ CLAMP_SCREW_DX = 17.5006  # clamp screws flank each column (.689 clamp ear stati
 # ±.01 still leaves the head about .024 under the face at the shallowest: a
 # clearance needs only a minimum, so the nominal moves, not the band (Main
 # ruling on the r4 machinist over-specification). The round counterbores are
-# a 5/16 end mill's plunge, Ø.3125 +.010/0 (owner ruling 2026-11-20 (Pedro),
-# #2422; pd_support_bar_drawing_spec.CLAMP_CBORE_DIA_LIMITS): their head
-# clearance is clamp_round_head_clearance below.
-CLAMP_CBORE_DIA = 7.9375  # .3125, 5/16
+# Ø.320 +.010/0, a 5/16 end mill's plunge and a .004 orbit (owner ruling 2026-11-29 (Pedro), reopening #2422,
+# superseding #2422's Ø.3125 plunge; pd_support_bar_drawing_spec.
+# CLAMP_CBORE_DIA_LIMITS): their head clearance is clamp_round_head_clearance
+# below.
+CLAMP_CBORE_DIA = 8.128  # .320
 CLAMP_CBORE_DEPTH = 4.826  # .19
 CLAMP_HEAD_RECESS = CLAMP_CBORE_DEPTH - CLAMP_HEAD_H  # .034
 CLAMP_THROUGH_HOLE_SPEC = HoleSpec("clearance", "#8")
@@ -276,7 +285,8 @@ CLAMP_SLOT_X = tuple(x for x in CLAMP_HOLE_X if x > 0.0)
 # Each slot is the round hole's width run CLAMP_SLOT_TRAVEL each way along the
 # bar, under a counterbore run as far and as deep: the east pair's screw,
 # head seat and floor. The slot counterbore stays Ø.335 -.005/+.010, a 5/16
-# end mill stepped over (#2422 changed the round counterbores only).
+# end mill stepped over (#2422, and the owner ruling 2026-11-29 (Pedro), reopening #2422, changed the round
+# counterbores only).
 CLAMP_SLOT_RUN = 2.9972  # .118, straight sides, end centre to end centre
 CLAMP_SLOT_TRAVEL = CLAMP_SLOT_RUN / 2.0
 CLAMP_SLOT_WIDTH = CLAMP_HOLE_DIA
@@ -363,7 +373,7 @@ def clamp_slot_head_clearance() -> float:
 def clamp_round_head_clearance() -> float:
     """Least gap from a clamp-screw head to its round counterbore's wall: the
     shank pushed its full float across the widest hole, against the narrowest
-    counterbore (Ø.3125 +.010/0, #2422). The hole and its counterbore are one
+    counterbore (Ø.320 +.010/0, owner ruling 2026-11-29 (Pedro), reopening #2422). The hole and its counterbore are one
     Hole Wizard feature, cut about one centre; this gap is what their
     co-location error may spend."""
     _, widest = _printed_limits(
@@ -411,11 +421,54 @@ if clamp_round_head_clearance() < 0.0:
         "MHA-SH-VN-53 heads reach past the round counterbores' walls by "
         f"{-clamp_round_head_clearance():.3f}"
     )
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats): the stock head has no catalogue edge break (worst case 0), so it
+# seats flat only when the corner's fillet ends on the floor short of its
+# rim with the shank pushed its full float toward the narrowest wall (edge
+# break + least gap >= corner radius + the .001 the shop reads,
+# tolerance-policy.md "Checks in spec modules and tests";
+# pd_support_bar_drawing_spec prints each limit).
+CLAMP_CORNER_MARGIN_MIN = 0.0254  # .001
+if CLAMP_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_round_head_clearance() + 1e-9:
+    raise AssertionError(
+        "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
+        f"R{CLAMP_CBORE_CORNER_R_MAX} + .001 over {clamp_round_head_clearance():.4f}"
+    )
+if CLAMP_SLOT_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_slot_head_clearance() + 1e-9:
+    raise AssertionError(
+        "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
+        f"R{CLAMP_SLOT_CBORE_CORNER_R_MAX} + .001 over {clamp_slot_head_clearance():.4f}"
+    )
+
+
+def clamp_floor_land(narrowest_cbore: float, widest_hole: float, corner_r: float) -> float:
+    """Flat counterbore floor left across a hole (or slot) for the head to
+    bear on: from the hole's mouth at its widest with the title block's
+    break out to where the largest floor corner leaves the narrowest
+    counterbore's floor."""
+    mouth_break = max(edge_break_chamfer_mm(unit=UNIT), edge_break_radius_mm(unit=UNIT))
+    return narrowest_cbore / 2.0 - corner_r - (widest_hole / 2.0 + mouth_break)
+
+
+CLAMP_ROUND_FLOOR_LAND_MIN = clamp_floor_land(
+    _printed_limits(CLAMP_CBORE_DIA, CLAMP_CBORE_DIA_PLACES, CLAMP_CBORE_DIA_LIMITS)[0],
+    _printed_limits(CLAMP_HOLE_DIA, CLAMP_HOLE_CALLOUT_PLACES, DRILLED_HOLE_LIMITS)[1],
+    CLAMP_CBORE_CORNER_R_MAX,
+)
+CLAMP_SLOT_FLOOR_LAND_MIN = clamp_floor_land(
+    _printed_limits(
+        CLAMP_SLOT_CBORE_WIDTH, CLAMP_SLOT_CBORE_WIDTH_PLACES, CLAMP_SLOT_CBORE_WIDTH_LIMITS
+    )[0],
+    _printed_limits(CLAMP_SLOT_WIDTH, CLAMP_SLOT_WIDTH_PLACES, CLAMP_SLOT_WIDTH_LIMITS)[1],
+    CLAMP_SLOT_CBORE_CORNER_R_MAX,
+)
+if min(CLAMP_ROUND_FLOOR_LAND_MIN, CLAMP_SLOT_FLOOR_LAND_MIN) < 0.0254 - 1e-9:
+    raise AssertionError("no flat counterbore floor is left under an MHA-SH-VN-53 head")
 
 
 def _band_round_counterbores(adapter) -> None:
-    """Put the round counterbores' Ø.3125 +.010/0 (owner ruling 2026-11-20,
-    #2422; CLAMP_CBORE_DIA_LIMITS) on the ClampHoles Hole Wizard feature's
+    """Put the round counterbores' Ø.320 +.010/0 (owner ruling 2026-11-29 (Pedro), reopening #2422,
+    superseding #2422's Ø.3125; CLAMP_CBORE_DIA_LIMITS) on the ClampHoles Hole Wizard feature's
     counterbore-diameter dimension IN THE PART, so the sheet's native callout
     displays the model's band (as _holes._tolerance_hole_diameter does for a
     hole's own Ø); the drawing sets only its places. The dimension is found

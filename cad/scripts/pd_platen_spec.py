@@ -233,6 +233,36 @@ if HEAD_RADIAL_CLEARANCE_MIN < _SHOP_READS - 1e-9:
     raise AssertionError(
         f"a guide-screw head can foul the narrowest counterbore: {HEAD_RADIAL_CLEARANCE_MIN}"
     )
+# The counterbores' floor corner (owner audit 2026-11-29, inside-corner
+# seats). Left to the title block's INSIDE CORNERS R.040 MAX, its fillet
+# would reach under the stock head's rim, which has no catalogue edge break
+# to clear it (worst case 0): the head would ride the fillet, tilt and stand
+# proud of the paper face. A head pushed its full float toward the narrowest
+# pocket's wall still stands HEAD_RADIAL_CLEARANCE_MIN off it, so a fillet no
+# larger than that, by the .001 the shop reads, ends on the floor short of
+# the rim (edge break + radial gap >= corner radius + .001). The counterbore's end mill leaves its own square
+# corner (cad/process/pd_platen/plan.toml). The callout prints the limit on
+# the line under the counterbore's.
+CBORE_CORNER_R_MAX = 0.254  # .010
+if CBORE_CORNER_R_MAX + _SHOP_READS > HEAD_RADIAL_CLEARANCE_MIN + 1e-9:
+    raise AssertionError(
+        "a guide-screw head rides its counterbore's floor corner: "
+        f"R{CBORE_CORNER_R_MAX} + .001 over {HEAD_RADIAL_CLEARANCE_MIN}"
+    )
+# And a flat floor is left for the head to bear on: from the loose hole's
+# mouth (its DRILLED HOLES largest and the title block's .010 break) out to
+# where the largest corner leaves the narrowest pocket's floor.
+CBORE_FLOOR_LAND_MIN = (CBORE_DIA + _CBORE_DIA_LOWER) / 2.0 - CBORE_CORNER_R_MAX - (
+    (GUIDE_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0
+    + max(edge_break_radius_mm(unit=UNIT), edge_break_chamfer_mm(unit=UNIT))
+)
+if CBORE_FLOOR_LAND_MIN < _SHOP_READS - 1e-9:
+    raise AssertionError(
+        f"no flat counterbore floor is left under a guide-screw head: {CBORE_FLOOR_LAND_MIN}"
+    )
+CBORE_CORNER_CALLOUT = f"FLOOR CORNERS R{CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace(
+    "R0.", "R."
+)
 # The thinnest printed plate under the deepest printed counterbore.
 CBORE_FLOOR_MIN = (
     PLATE_THICKNESS + _THICKNESS_LOWER - (CBORE_DEPTH + _CBORE_DEPTH_UPPER)

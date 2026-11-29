@@ -210,6 +210,41 @@ SCREW_HEAD_ENTRY_MIN = (
 )
 if not (SCREW_HOLE_DIA < _screw.HEAD_DIA and SCREW_HEAD_ENTRY_MIN >= 0.0254 - 1e-9):
     raise AssertionError("the rack-screw head does not seat in its counterbore")
+# The counterbores' floor corner (owner audit 2026-11-29, inside-corner
+# seats). Left to the title block's INSIDE CORNERS R.040 MAX, its fillet
+# would fill the floor's whole annulus beside the hole and lift the stock
+# head, which has no catalogue edge break (worst case 0), off a flat seat:
+# the screw would then stand higher and lose the thread MHA-PD-26's
+# ENGAGEMENT .032 MIN counts on (pd_feed_rack_spec.ENGAGEMENT_WORST, which
+# takes the head flat on the floor). A head pushed its full float toward the
+# narrowest counterbore's wall still stands half SCREW_HEAD_ENTRY_MIN off it,
+# so a fillet no larger than that, by the .001 the shop reads
+# (tolerance-policy.md, "Checks in spec modules and tests"), ends on the
+# floor short of the head's rim.
+# The 1/8 end mill that cuts the counterbore at MHA-PD-00 leaves its own
+# square corner. The callout prints the limit beside the stated wall.
+SCREW_CBORE_CORNER_R_MAX = 0.2032  # .008
+if SCREW_CBORE_CORNER_R_MAX + 0.0254 > SCREW_HEAD_ENTRY_MIN / 2.0 + 1e-9:
+    raise AssertionError(
+        "a rack-screw head rides its counterbore's floor corner: "
+        f"R{SCREW_CBORE_CORNER_R_MAX} + .001 over {SCREW_HEAD_ENTRY_MIN / 2.0}"
+    )
+# And a flat floor is left for the head to bear on: from the #51 hole's
+# mouth (its DRILLED HOLES largest and the title block's .010 break) out to
+# where the largest corner leaves the narrowest counterbore's floor. The
+# least margin the shop reads is .001 in.
+SCREW_CBORE_FLOOR_LAND_MIN = (
+    (SCREW_CBORE_DIA + SCREW_CBORE_DIA_BAND[1]) / 2.0
+    - SCREW_CBORE_CORNER_R_MAX
+    - ((SCREW_HOLE_DIA + drilled_oversize_mm(unit=UNIT)) / 2.0 + EDGE_BREAK)
+)
+if SCREW_CBORE_FLOOR_LAND_MIN < 0.0254 - 1e-9:
+    raise AssertionError(
+        f"no flat counterbore floor is left under a rack-screw head: {SCREW_CBORE_FLOOR_LAND_MIN}"
+    )
+SCREW_CBORE_CORNER_CALLOUT = (
+    f"FLOOR CORNERS R{SCREW_CBORE_CORNER_R_MAX / MM_PER_IN:.3f} MAX".replace("R0.", "R.")
+)
 # The counterbore's wall to the front face at the top edge (rule 17; RV-01):
 # the hole follows the strip (front set, the tap's .XXX place across it, the
 # transfer), the counterbore at its printed largest, the .010 edge break.

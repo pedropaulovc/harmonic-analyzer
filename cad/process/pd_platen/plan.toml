@@ -287,7 +287,10 @@ socket_tip_height_mm = -1.034
 guide_tip_height_mm = -1.599
 # Counterbores Ø.260 × .115 from P: the 1/4 in carbide end mill (shop
 # endmill-carbide-3fl-1-4) plunged down the drilled hole to the floor, then
-# one circle .005 off centre (cbore_orbit_mm; clockwise, conventional).
+# one circle .005 off centre (cbore_orbit_mm; clockwise, conventional). Its
+# end runs on the floor both times, so the floor's corners are the square
+# end mill's own, inside the drawing's R.010 MAX (owner audit 2026-11-29,
+# inside-corner seats: a larger corner tilts the MHA-SH-VN-51 head).
 # cbore_floor_height_mm is the floor above the underside, the thickness
 # target less the depth's middle; cam.py checks both.
 cbore_cutter_dia_mm = 6.35
@@ -814,7 +817,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop, at each floor: one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opens the counterbore to Ø{{cad.guide_b1_cbore_dia_in:.3dot}}."
+instruction = "Same file, no stop, at each floor: one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opens the counterbore to Ø{{cad.guide_b1_cbore_dia_in:.3dot}}; the end mill's square corner leaves the floor's corners R{{cad.guide_b1_floor_corner_r_max_mm:in.3dot}} MAX."
 settings = "platen-em-quarter-c360"
 inspection = "Still bonded, holes B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P, the calipers' depth rod on the floor. Outside: stop and tell the owner; the taps wait."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_depth_band_mm}}" }]
@@ -910,7 +913,7 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr both ends of the fourteen holes and the ten counterbore rims flush with a scraper from the deburring set (no countersink at the sockets)."
+instruction = "Deburr both ends of the fourteen holes and the ten counterbore rims flush with a scraper from the deburring set (no countersink at the sockets). Leave the counterbores' floor corners as cut."
 feed = "hand"
 inspection = "No burr stands proud of either face at a hole; a #2-56 screw still runs through each socket by hand. Binds: run the tap through by hand."
 gauge_checks = "other"

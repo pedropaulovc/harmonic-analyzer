@@ -55,17 +55,17 @@ CLAMP_CBORE_DEPTH_PLACES = 2
 # Every native Hole Wizard length but the round counterbores' Ø prints .XXX,
 # under the title block's DRILLED HOLES row.
 CLAMP_HOLE_CALLOUT_PLACES = 3
-# The round counterbores are a 5/16 end mill's plunge, Ø.3125 +.010/0 (owner
-# ruling 2026-11-20 (Pedro), #2422: "Follow recommendations unless noted
-# otherwise"; it was a Ø.335 no cutter makes). The part's Hole Wizard feature
-# carries that band and the callout displays it (draw_pd_support_bar), at four
-# places so its .3125 low limit is the cutter's own size, the band at the
-# nominal's places: the .XX row's -.01 would let the MHA-SH-VN-53 head,
-# floated across its hole, meet the wall
-# (build_pd_support_bar.clamp_round_head_clearance).
-CLAMP_CBORE_DIA_PLACES = 4
+# The round counterbores are Ø.320 +.010/0, the 5/16 end mill's plunge opened
+# by one .004 orbit (owner ruling 2026-11-29 (Pedro), reopening #2422, superseding #2422's Ø.3125 plunge: the
+# head's gap to the wall grows from .00325 to .007, so the floor corners can
+# be R.005 MAX with the shop's .001 to spare; it was a Ø.335 no cutter makes
+# before #2422). The part's Hole Wizard feature carries that band and the
+# callout displays it (draw_pd_support_bar), at the nominal's three places:
+# the .XX row's -.01 would let the MHA-SH-VN-53 head, floated across its
+# hole, meet the wall (build_pd_support_bar.clamp_round_head_clearance).
+CLAMP_CBORE_DIA_PLACES = 3
 CLAMP_CBORE_DIA_LIMITS = (0.0, 0.254)  # 0/+.010
-CLAMP_CBORE_DIA_LIMIT_PLACES = 4
+CLAMP_CBORE_DIA_LIMIT_PLACES = 3
 # By native Hole Wizard variable: the round counterbores' Ø's and depth.
 CLAMP_CALLOUT_PRECISION = {
     "hw-thruholedia": CLAMP_HOLE_CALLOUT_PLACES,
@@ -85,6 +85,31 @@ CLAMP_SLOT_WIDTH_PLACES = 3
 CLAMP_SLOT_PLACES = 3
 CLAMP_SLOT_CBORE_WIDTH_PLACES = 3
 CLAMP_SLOT_CBORE_WIDTH_LIMITS = (-0.127, 0.254)  # -.005/+.010
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats). Left to the title block's INSIDE CORNERS R.040 MAX, the fillet
+# reaches under the stock MHA-SH-VN-53 head's rim, which has no catalogue
+# edge break (worst case 0): the head would ride it and stand up to the
+# front face the platen slides across. A head pushed its full float toward
+# the narrowest counterbore's wall still stands its least gap off it
+# (build_pd_support_bar.clamp_round_head_clearance, .007;
+# clamp_slot_head_clearance, .0070), so a corner no larger, with the .001
+# margin the shop reads, ends on the floor short of the rim: R.005 MAX for
+# both, each the square corner of the end mill that cuts the floor, the
+# round pair's the 5/16's (owner ruling 2026-11-29 (Pedro), reopening #2422), the slots' the 1/8's
+# (cad/process/pd_support_bar).
+CLAMP_CBORE_CORNER_R_MAX = 0.127  # .005
+CLAMP_SLOT_CBORE_CORNER_R_MAX = 0.127  # .005
+# MHA-DT-14's seat callout form. The round pair's prints under its
+# counterbore's row; the slots' under section B-B's counterbore depth, the
+# view that cuts the floor, in two short lines: the lane right of B-B and
+# under detail C's counterbore width has no room for one (a third line under
+# that width overran section B-B, farm run 20261129T162136390Z).
+CLAMP_CBORE_CORNER_CALLOUT = (
+    f"FLOOR CORNERS R{CLAMP_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
+)
+CLAMP_SLOT_CBORE_CORNER_CALLOUT = (
+    f"FLOOR CORNERS\nR{CLAMP_SLOT_CBORE_CORNER_R_MAX / 25.4:.3f} MAX".replace("R0.", "R.")
+)
 HANGER_STATION_NAMES = ("PivotTapStation", "BracketTapStation1", "BracketTapStation2")
 # The hook taps' stations print as REF, "(11.459)": the MHA-PD-14 hook is the
 # master, and SPOT THRU MHA-PD-14 AT ASSEMBLY on their callout sets their
@@ -219,6 +244,9 @@ DIMENSION_CALLOUTS = {
     # mate). The block grows left from its shoulder at the leader; its widest
     # row (~49 mm) clears section B-B (draw_pd_support_bar.SLOT_SECTION_CENTER).
     "ClampSlotCboreWidth": "ON .118 CENTRES FOR\nMHA-SH-VN-53 HEAD",
+    # Under the slot counterbores' depth in section B-B, which cuts their
+    # floor: its corners' largest radius (CLAMP_SLOT_CBORE_CORNER_R_MAX).
+    "ClampSlotCboreDepth": CLAMP_SLOT_CBORE_CORNER_CALLOUT,
 }
 # Above the countersinks' Ø: the tap each callout carries (DIMENSION_CALLOUTS).
 DIMENSION_CALLOUTS_ABOVE = {
@@ -237,14 +265,18 @@ DIMENSION_PREFIXES = {
     ("CountersinkReference", "BracketCskDia"): _COUNTERSINK_PREFIX,
 }
 # Under the round counterbores' native callout: the mate in the standard
-# clearance form, the screw and the taps it threads into (round 4 machinist
-# review: "LOCATE TO" read as an instruction). The holes are drilled at the
+# clearance form and the screw (round 4 machinist review: "LOCATE TO" read
+# as an instruction). The holes are drilled at the
 # printed row and stations, whose title-block ±.005 closes the MHA-SH-02
 # taps' fixed-fastener stack (build_pd_support_bar.CLAMP_POSITION_BAND); the
 # drill wander left over is note 1's stated shortfall (pd-support-bar RV-03),
 # which the callout points to (r2 machinist review on MHA-MG-08: an unlinked
 # note named no feature).
-CLAMP_CBORE_CALLOUT = "CLEARANCE FOR MHA-SH-VN-53\nINTO MHA-SH-02 TAPS, SEE NOTE 1"
+# The floor corners' line stands over it (draw_pd_support_bar.
+# CLAMP_CBORE_BELOW), so the taps go unnamed here: note 1 names each hole's
+# MHA-SH-02 tap, and the callout keeps two lines of words (rule 7; R.040
+# seat audit).
+CLAMP_CBORE_CALLOUT = "CLEARANCE FOR MHA-SH-VN-53, SEE NOTE 1"
 # The round holes' drill, written after their size in the native THRU row
 # (rule 26: size, then process, then depth; the counterbore is its symbol).
 CLAMP_HOLE_PROCESS = "DRILL"

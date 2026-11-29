@@ -299,6 +299,24 @@ def _seed(ctx: dict, key: str, changes: dict[str, str]) -> dict:
         ("clamp_drill", {"G1 Z-12.021 F{feed}": "G1 Z-5.000 F{feed}"}, "holes"),
         # A counterbore fed past its depth.
         ("counterbore", {"G1 Z-4.826 F{feed}": "G1 Z-6.000 F{feed}"}, "holes"),
+        # A counterbore's orbit turned the other way: climb on the wall
+        # (owner ruling 2026-11-29: the 5/16 plunge opened by a .004 orbit).
+        (
+            "counterbore",
+            {
+                "G2 X-11.455 Y-14.000 I-0.102 J0.000 F{feed}": "G3 X-11.455 Y-14.000 I-0.102 J0.000 F{feed}"
+            },
+            "cut",
+        ),
+        # A counterbore's orbit stepped out too far: the Ø over its band.
+        (
+            "counterbore",
+            {
+                "G1 X-11.455 F{feed}": "G1 X-11.355 F{feed}",
+                "G2 X-11.455 Y-14.000 I-0.102 J0.000 F{feed}": "G2 X-11.355 Y-14.000 I-0.202 J0.000 F{feed}",
+            },
+            "bounds",
+        ),
         # The pivot hole drilled over the stack at the fixed jaw.
         ("pivot_drill", {"G0 X-168.060 Y-14.500": "G0 X-100.000 Y-1.500"}, "keep_out"),
         # A slot's half circle turned the other way: climb on the wall.
