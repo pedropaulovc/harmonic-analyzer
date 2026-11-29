@@ -33,5 +33,3 @@ exhaustion 403-poisons the whole fleet (PR state reads, `gh pr ready`, replies).
   (`markPullRequestReadyForReview`, `addComment`) substitute for `gh pr ready`
   / comment posts while REST is cooling down.
 - watch-pr stays the right tool for a SINGLE-PR babysit session.
-
-Related: [[codex-smart-trigger-review]].

@@ -205,13 +205,19 @@ individual PR or stack does not need a successful full `build` before merging.
    (no findings, or its findings were addressed and re-reviewed clean), or
    the PR has used its two completed review rounds and has no open P0/P1, as
    described below.
-   Request `@codjiflo review` in a new PR comment. If Codjiflo is unavailable
-   or has an issue, file a GitHub issue in `vezzadev/codjiflo-reviewer` with
-   failure evidence, then use `@codex review` as the fallback; its approval
-   must cover the latest push too.
+   Request `@codjiflo review` in a new PR comment; that is the only remote code
+   reviewer (no Codex or CodeRabbit). If the default preset is out of quota,
+   request the fallback preset named in the
+   [Codjiflo README](https://github.com/vezzadev/codjiflo-reviewer#presets)
+   (currently the default is `neon-xhigh` and the fallback is `opus-xhigh`:
+   `@codjiflo review opus-xhigh`). If Codjiflo itself is not working (down,
+   erroring, or no verdict), file a GitHub issue in `vezzadev/codjiflo-reviewer`
+   with failure evidence, then run a local review agent with the `e-code-review`
+   skill (`/e-code-review`) against the PR's latest head; its clean result
+   substitutes for Codjiflo approval for that push only.
    **At most two code-review rounds per PR, except for P0/P1.** This applies to
-   all code reviewers combined: Codjiflo, the Codex fallback, CodeRabbit, and
-   any other bot or agent reviewer. A round is one completed review that
+   all code reviewers combined: Codjiflo and the local `e-code-review` fallback,
+   and any other agent reviewer. A round is one completed review that
    returned a verdict. A failed, rejected or still-pending request does not use
    up a round, and it does not count toward the exemption. After the second
    completed round, fix any P0/P1 finding and request another review only to
@@ -227,11 +233,12 @@ individual PR or stack does not need a successful full `build` before merging.
    **Drawing sheets have a cached machinist-review leaf; an eye pass does not
    replace it.** `check:machinist_review:<stem>` runs in both `build` and `release`
    for every drawing that opts in, on the submitter without a COM seat. It runs
-   three isolated blind reviews (Claude staggers the initial request, then
-   continues concurrently; Codex starts in parallel), then a judge vets every
+   three isolated blind Claude reviews (Claude staggers the initial request, then
+   continues concurrently), then a judge vets every
    finding against the sheet; the aggregate of confirmed findings is the verdict.
    A confirmed finding gates only when at least two of the three runs raised it,
-   blockers included (owner ruling 2026-11-17).
+   blockers included (owner ruling 2026-11-17). Only Claude is validated for
+   machinist review (reviewer and judge); Codex is not available.
    This replaces the hand-run review command as the pipeline gate, with reports at
    `cad/out/reports/machinist-review/<stem>/<stem>.aggregate.{json,md}`.
    Review is opt-in: a drawing script's module-level
@@ -273,7 +280,7 @@ fixes into one push per round.
 **Stacked PRs may share focused native proof and render inspection** when the
 tested top commit contains every covered change and the evidence identifies the
 covered commits and artifacts. A stack does not require a full build to merge.
-Each PR still needs its own Codjiflo review (or Codex fallback as described
+Each PR still needs its own Codjiflo review (or the local fallback described
 above) of its latest push, under the same two-round cap;
 code review is not shared. Drawing reviews retain the direct/indirect sheet
 requirements linked above and count only for the exact sheet version merged.

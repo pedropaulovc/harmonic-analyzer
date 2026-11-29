@@ -511,9 +511,10 @@ both verdicts and the finding diff.
 - **Review with Claude Opus 5.5 by default** (`--reviewer claude`,
   `claude-opus-5-5` at medium effort). The machinist review does not follow
   the cross-family rule for code review: Opus may review every drawing,
-  whichever model authored it. Another reviewer (`--reviewer codex`, or
-  `--model claude-fable-5-1`) is allowed, for example when Opus is over
-  quota; record the reviewer and model in the PR. An 80-case benchmark ranks
+  whichever model authored it. Only Claude is validated for machinist review;
+  Codex is not available. Another Claude model (for example
+  `--model claude-fable-5-1`) is allowed when Opus is over quota; record the
+  reviewer and model in the PR. An 80-case benchmark ranks
   Opus highest on expectations met at about a third of Fable's cost.
 - Every review and judge must view every sheet through the private sheet server;
   full-resolution crops resolve fine detail. A contact sheet alone is not proof.
@@ -741,7 +742,7 @@ both verdicts and the finding diff.
   including exhausted retries or timeout, followers still run under the existing
   partial-failure policy, without claiming a warmed cache. Each run keeps its
   own neutral cwd and fresh session UUID, the same frozen sheets, rubric, model
-  and effort, and no shared history. Codex runs remain fully parallel. Single-run
+  and effort, and no shared history. Single-run
   reviews, the judge and the two-run support rule are unchanged.
 - The authoritative result is `<name>.aggregate.json` and its companion
   `<name>.aggregate.md`, not an individual run's verdict. `FIX` means at least one
@@ -774,8 +775,10 @@ A single `--config with_skill=<review-directory>` or
 configuration is graded and displayed, with no comparison or delta columns.
 Both commands create
 an `iteration-N` outside Git, with descriptive eval names and per-configuration
-`run-K/outputs/review.json`. Run `grade <iteration-directory>` to grade it with
-Codex (defaults: `gpt-6.1-sol`, medium); `--grader-model`, `--grader-effort`,
+`run-K/outputs/review.json`. Run `grade <iteration-directory>` to grade it.
+The grader is currently implemented only for the Codex CLI (`gpt-6.1-sol`,
+medium), which is not available, so `grade` cannot run until it gains a Claude
+grader ([#3856](https://github.com/pedropaulovc/harmonic-analyzer/issues/3856)); `--grader-model`, `--grader-effort`,
 `--grader-timeout` and `--jobs` control grading. Aggregation writes
 `benchmark.json`, `benchmark.md`, and `failures.json`; failed assertions retain
 their rule, polarity, confidence and grader evidence, with unknown legacy rule

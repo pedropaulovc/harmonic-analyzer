@@ -20,8 +20,9 @@ metadata:
 **Current reviewer (2026-10-13): Claude Opus 5.5 by default**, the script's
 default (`--reviewer claude`, `claude-opus-5-5`, medium). The machinist review is
 exempt from the cross-family rule for code review: Opus may review every drawing
-whatever model authored it; another family (`--reviewer codex`, `--model`)
-stays allowed. Chosen on the 80-case benchmark with the vector zoom tool:
+whatever model authored it. Only Claude is validated for machinist review
+(owner policy 2026-11-29); Codex is not available, so do not use `--reviewer codex`.
+Chosen on the 80-case benchmark with the vector zoom tool:
 Opus 340/410, Fable 332, Astra 322, at about a third of Fable's cost. The Codex
 mechanics below are history from when Codex was the reviewer.
 

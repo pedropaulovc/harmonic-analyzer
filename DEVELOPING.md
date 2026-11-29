@@ -177,30 +177,32 @@ never a cached verdict.
 ### Selecting the build-gate reviewer and judge
 
 Build-gate reviews default to **Claude / `claude-opus-5-5` / `medium`** for both
-stages. Set these process environment variables **before starting the build**:
+stages. Claude is the only validated machinist reviewer and judge; Codex is not
+available, so do not select it. Set these process environment variables
+**before starting the build**:
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
-| `HARMONIC_MACHINIST_REVIEWER` | Blind-review CLI (`claude` or `codex`) | `claude` |
+| `HARMONIC_MACHINIST_REVIEWER` | Blind-review CLI: `claude` (the only validated reviewer) | `claude` |
 | `HARMONIC_MACHINIST_MODEL` | Blind-review model ID | Selected reviewer's default |
 | `HARMONIC_MACHINIST_EFFORT` | Blind-review reasoning effort | Selected reviewer's default |
-| `HARMONIC_MACHINIST_JUDGE_REVIEWER` | Judge CLI (`claude` or `codex`) | Selected blind-review CLI |
+| `HARMONIC_MACHINIST_JUDGE_REVIEWER` | Judge CLI: `claude` (the only validated judge) | Selected blind-review CLI |
 | `HARMONIC_MACHINIST_JUDGE_MODEL` | Judge model ID | Selected judge's default |
 | `HARMONIC_MACHINIST_JUDGE_EFFORT` | Judge reasoning effort | Selected judge's default |
 
 The judge inherits the selected blind-review backend unless
 `HARMONIC_MACHINIST_JUDGE_REVIEWER` explicitly overrides it. Each stage then
 resolves its model and effort independently from that stage's backend; review
-model/effort overrides do not override the judge's model/effort. Codex defaults to
-`gpt-6-astra` / `low`; Claude defaults to `claude-opus-5-5` / `medium`. For
-**Codex / `gpt-6-astra` / `high` for both stages**, run in PowerShell:
+model/effort overrides do not override the judge's model/effort. Claude defaults
+to `claude-opus-5-5` / `medium`. For **Claude / `claude-opus-5-5` / `high` for
+both stages**, run in PowerShell:
 
 ```powershell
-$env:HARMONIC_MACHINIST_REVIEWER = 'codex'
-$env:HARMONIC_MACHINIST_MODEL = 'gpt-6-astra'
+$env:HARMONIC_MACHINIST_REVIEWER = 'claude'
+$env:HARMONIC_MACHINIST_MODEL = 'claude-opus-5-5'
 $env:HARMONIC_MACHINIST_EFFORT = 'high'
-$env:HARMONIC_MACHINIST_JUDGE_REVIEWER = 'codex'
-$env:HARMONIC_MACHINIST_JUDGE_MODEL = 'gpt-6-astra'
+$env:HARMONIC_MACHINIST_JUDGE_REVIEWER = 'claude'
+$env:HARMONIC_MACHINIST_JUDGE_MODEL = 'claude-opus-5-5'
 $env:HARMONIC_MACHINIST_JUDGE_EFFORT = 'high'
 
 # One gate (its drawing dependency is still built if needed):
@@ -208,7 +210,7 @@ uv run --frozen python -m doit check:machinist_review:sm_summing_lever
 
 # Or the complete farm build, from a clean, pushed worktree:
 uv run python farm_build.py run build --leaf-timeout 90 `
-    --display-name 'Summing lever - Codex high review' --tag summing-lever-codex-high
+    --display-name 'Summing lever - Opus high review' --tag summing-lever-opus-high
 ```
 
 `farm_build.py` passes these inherited process variables through to the build
@@ -223,8 +225,7 @@ The graph resolves and freezes all six effective values once, before cache
 prewarming or leaf execution, and supplies all six explicitly to the review CLI.
 Unknown providers, unsupported provider efforts, and empty or malformed model IDs
 fail graph loading rather than silently defaulting or changing provider. Claude
-efforts are `low`, `medium`, `high`, `xhigh`, `max`; Codex efforts are `none`,
-`minimal`, `low`, `medium`, `high`, `xhigh`, `max`. Model IDs remain explicit provider model IDs:
+efforts are `low`, `medium`, `high`, `xhigh`, `max`. Model IDs remain explicit provider model IDs:
 availability and model-specific effort support are checked by the selected CLI,
 not by an offline model catalogue in the build graph. Quota/auth/provider errors
 never switch provider and never cache a verdict.
