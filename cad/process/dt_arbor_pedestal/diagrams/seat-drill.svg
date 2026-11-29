@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- As Setup 4's picture (across the jaws from the right end, 3 px/mm). The #15 drill, cutter_dia_mm 4.572 = 13.7 px, 118 deg point, at X 8.890 Y -11.938 (NC line 64) at the bottom of its one plunge: point Z -7.454 (hold_tip_depth_mm), full diameter hold_drill_past_mm 1.0 past the foot top (.20 below the seat) into the waste the step removes in Setup 5. Drawn short to a break. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Op 230, #15 drill (PA03 T3), 3 px/mm: down from the seat, past the foot top into waste</text>
+  <text class="title" x="20" y="22">Op 180, #15 drill (PA03 T3), 3 px/mm: down from the seat, past the foot top into waste</text>
   <rect class="fixture-vise" x="64.18" y="380" width="211.63" height="14"/>
   <rect class="clamp" x="84.18" y="245.16" width="50" height="134.84"/>
   <rect class="clamp" x="205.81" y="245.16" width="50" height="134.84"/>

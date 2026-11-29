@@ -260,11 +260,13 @@ receives its text (rule T18 in `cad/docs/traveler-guidelines.md`). A plan
 with `standing = true` prints only its one pointer line at the head and does
 not repeat or re-word anything on it; a step prints a caution only where it is
 critical, uncommon or confusing for that part. Its `[sheet] project` is the
-running page header every traveler page carries. Plans convert batch by batch
-(owner 2026-11-25: reviews stay on hold until then).
+running page header every traveler page carries. Every enrolled plan is
+converted (the last batch 2026-11-28), and a new plan starts converted: every
+traveler review reads the standing page.
 
 Converting a plan to the standing page (owner 2026-11-25: "convert the other
-plans in batches"; the column clamp is the worked example):
+plans in batches"; the column clamp is the worked example; kept for a plan
+written without it):
 
 1. Set root `standing = true` and delete the top-level `note`. What only this
    job needs (parts and marks, which setups serve which part, program
@@ -294,8 +296,7 @@ plans in batches"; the column clamp is the worked example):
    a vise move", a rod moved mid-setup, a part-specific Feed Hold caution.
    Rewrite old wording that contradicts the standing page ("home at the start
    of every mill setup") to the standing rule, or delete it.
-4. Remove the stem from `cad/config/machinist-review/standing-unconverted.yaml`.
-5. Proof, on the PR:
+4. Proof, on the PR:
    - a text diff, each removed sentence named with the standing row or step
      that now carries it;
    - the NC byte-identical: the recipe context and every posted program,
