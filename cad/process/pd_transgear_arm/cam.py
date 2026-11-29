@@ -621,6 +621,7 @@ def context(
     _agree(plan, "outline_levels", count)
     _agree(plan, "outline_level_mm", depth / count)
     rough_levels = [_r(t_max - depth * k / count) for k in range(1, count + 1)]
+    _agree(plan, "outline_first_level_mm", t_max - depth / count)
     bottom = _r(-through)
     # Every scrap of the blank lies within the rough pass's reach: the
     # farthest corner of the longest blank from the outline is under the

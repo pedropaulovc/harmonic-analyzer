@@ -153,6 +153,7 @@ outline_rough_offset_mm = 3.429
 outline_level_max_mm = 1.0
 outline_levels = 10
 outline_level_mm = 0.98044
+outline_first_level_mm = 8.56996   # The thickest blank's top less one level: the picture's first Z; cam.py checks it.
 outline_plunge_feed_per_min_mm = 25.4
 # The farthest blank corner from the outline (the longest blank): under the
 # rough pass's reach (6.604), so no loose scrap is left.

@@ -184,7 +184,7 @@ cover_top_max_mm = 20.364
 # The #30's full diameter runs this far into the plate (authored): its tip
 # then stands under Z0 by its 118° point and this; cam.py checks it.
 hole_drill_past_mm = 0.25
-hole_tip_z_mm = -1.2306
+hole_tip_z_mm = -1.231   # As posted (the recipe's 3 places): prints Z-.0485, the program's.
 # The deepest the tip may score the spoil plate (authored; the plate is
 # 12.7 thick and scored by every part).
 spoil_cut_max_mm = 1.5

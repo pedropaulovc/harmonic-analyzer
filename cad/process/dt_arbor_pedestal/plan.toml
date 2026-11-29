@@ -216,7 +216,7 @@ bore_tip_height_mm = -3.877
 # apex_tip_height_mm above the parallels.
 apex_peck_mm = 2.032
 apex_drill_past_mm = 0.5
-apex_tip_height_mm = 47.92
+apex_tip_height_mm = 47.9234
 # Hand tap (dt-arbor-pedestal-06-apex-tap): the plug tap's 5-thread lead (5 × .025) past the bore's
 # wall at the thread's major diameter, and 1.0 short of the bore's far wall:
 # the tap's point to go tap_reach_min_mm–tap_reach_max_mm below the apex.

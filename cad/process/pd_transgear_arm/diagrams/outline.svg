@@ -24,7 +24,7 @@
   <path class="cutter" d="M328.82 188.01L328.82 56L321.68 53L314.53 56L307.39 53L300.25 56L300.25 188.01A14.29 3.43 0 0 0 328.82 188.01Z"/>
   <line class="arrow" x1="344.53" y1="76" x2="344.53" y2="116"/>
   <text class="label" x="20" y="76">1/4 in end mill, first of {{process.outline_levels:d}} levels,</text>
-  <text class="label" x="20" y="92">Z.3374; anticlockwise round the</text>
+  <text class="label" x="20" y="92">Z{{process.outline_first_level_mm:in.4dot}}; anticlockwise round the</text>
   <text class="label" x="20" y="108">outline, here passing −X</text>
   <line class="leader" x1="230" y1="100" x2="299.53" y2="120"/>
   <circle class="leader-dot" cx="299.53" cy="120" r="2"/>

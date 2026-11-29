@@ -443,7 +443,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank (still 5/8 bar its whole length) on its top edge along the jaws, the marked head end to the LEFT, {{process.cross_jaw_left_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under .70 nor over .80; the blank runs on past the jaws' right end. Tap it down onto the parallel while closing the vise. Under the hole nothing but air."
 datum = "Program dt-pinion-arbor-01-cross-hole (cam:dt_pinion_arbor). G54: X0 the faced head end (Setup 2), +X toward the back end; Y0 the bar's axis; Z0 the top of the 5/8 bar. The file starts with an M6 for the centre drill."
-diagram = { file = "diagrams/cross-hole.svg", alt = "dt-pinion-arbor-01-cross-hole T2, to scale: a section along the bar from the front, the bar on a 1 in parallel on edge, the head end {{process.cross_jaw_left_mm:in.2f}} in past the jaws' left face; the C drill at X{{process.cross_x_mm:in.4dot}}, its point at Z{{process.cross_drill_tip_mm:in.4dot}}, into air left of the jaws and the parallel. Beside it, the bar end-on from the head end, the fixed jaw on the left." }
+diagram = { file = "diagrams/cross-hole.svg", alt = "dt-pinion-arbor-01-cross-hole T2, to scale: a section along the bar from the front, the bar on a 1 in parallel on edge, the head end {{process.cross_jaw_left_mm:in.2f}} in past the jaws' left face; the C drill at X{{cad.cross_hole_z_from_min_mm:in.4dot}}, its point at Z{{process.cross_drill_tip_mm:in.4dot}}, into air left of the jaws and the parallel. Beside it, the bar end-on from the head end, the fixed jaw on the left." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.cross_jaw_left_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.cross_jaw_left_mm}}", "{{process.cross_clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
@@ -468,7 +468,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "The C drill and the reamer stand at least {{process.cross_projection_min_mm:in.2f}} in out of the chuck. Run dt-pinion-arbor-01-cross-hole (M6 T1, centre drill; set 1800): spot the cross hole Ø{{process.cross_spot_dia_mm:in.3dot}} on the bar's top at X{{process.cross_x_mm:in.4dot}}."
+instruction = "The C drill and the reamer stand at least {{process.cross_projection_min_mm:in.2f}} in out of the chuck. Run dt-pinion-arbor-01-cross-hole (M6 T1, centre drill; set 1800): spot the cross hole Ø{{process.cross_spot_dia_mm:in.3dot}} on the bar's top at X{{cad.cross_hole_z_from_min_mm:in.4dot}}."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -508,7 +508,7 @@ inspection = "MHA-DT-15's 1/4 rod enters the cross hole by hand (fit audit F14: 
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The rod does not enter: T3 still in, MDI G0 X{{process.cross_x_mm:in.4dot}} Y0 Z.0394, M3 S400, G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}, G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}, G0 Z.3937, M5; try the rod again. Still tight: stop and tell the owner."
+instruction = "The rod does not enter: T3 still in, MDI G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394, M3 S400, G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}, G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}, G0 Z.3937, M5; try the rod again. Still tight: stop and tell the owner."
 feed = "hand"
 
 [[setups]]
@@ -519,7 +519,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, but the marked head end {{process.jaw_left_x_mm:in.2f}} in out past the jaws' left face (calipers' depth rod), never under 2.22 nor over 2.28. Before closing the vise, push an MHA-DT-15 rod (or an offcut of its 1/4 bar) through the cross hole (it stands proud above and below the bar) and roll the bar until the rod stands upright by eye; the next op proves it. Under the pin hole nothing but air."
 datum = "Program dt-pinion-arbor-02-pin-hole (cam:dt_pinion_arbor). G54 as Setup 4, picked up again: X0 the faced head end, Y0 the bar's axis, Z0 the top of the 5/8 bar. The file starts with an M6 for the centre drill."
-diagram = { file = "diagrams/holes.svg", alt = "dt-pinion-arbor-02-pin-hole T4, to scale: the head end {{process.jaw_left_x_mm:in.2f}} in past the jaws' left face, the reamed cross hole at X{{process.cross_x_mm:in.4dot}}; the 1/16 drill at X{{process.pin_x_mm:in.4dot}}, its point at Z{{process.pin_drill_tip_mm:in.4dot}}, into air left of the jaws. Beside it, end-on from the head end." }
+diagram = { file = "diagrams/holes.svg", alt = "dt-pinion-arbor-02-pin-hole T4, to scale: the head end {{process.jaw_left_x_mm:in.2f}} in past the jaws' left face, the reamed cross hole at X{{cad.cross_hole_z_from_min_mm:in.4dot}}; the 1/16 drill at X{{cad.pin_hole_z_from_min_mm:in.4dot}}, its point at Z{{process.pin_drill_tip_mm:in.4dot}}, into air left of the jaws. Beside it, end-on from the head end." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.part_length_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.left_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.left_overhang_mm}}", "{{process.clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
@@ -552,7 +552,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-arbor-02-pin-hole (M6 T1, centre drill; set 1800): spot the pin hole on the bar's top at X{{process.pin_x_mm:in.4dot}} with the pilot's point only, Ø{{process.pin_spot_dia_mm:in.3dot}}: the countersink would open the finished Ø.3125's hole past the 1/16."
+instruction = "Run dt-pinion-arbor-02-pin-hole (M6 T1, centre drill; set 1800): spot the pin hole on the bar's top at X{{cad.pin_hole_z_from_min_mm:in.4dot}} with the pilot's point only, Ø{{process.pin_spot_dia_mm:in.3dot}}: the countersink would open the finished Ø.3125's hole past the 1/16."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [

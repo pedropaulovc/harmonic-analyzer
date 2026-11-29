@@ -86,6 +86,58 @@ def test_every_program_runs_in_inches(tmp_path):
     assert [(f.program, f.check) for f in found] == [("A1.nc", "inches"), ("A1.nc", "inches")]
 
 
+def test_a_printed_coordinate_equals_the_posted_one_it_names(tmp_path):
+    # dt_pinion_arbor's cross hole: the plan's 9.3256 prints X.3671, the
+    # recipe posts the CAD's 9.325615 as X.3672.
+    plan = tmp_path / "plan.toml"
+    plan.write_text(
+        '[parameters]\ncross_x_mm = 9.3256\ntip_mm = -18.722\nfar_mm = 30.0\nskim_mm = 0.0254\ny_mm = 5.08\n'
+        '[[setups]]\ninstruction = "MDI G0 X{{process.cross_x_mm:in.4dot}} Y0, G1 Z{{process.tip_mm:in.4dot}}; '
+        'the clamp at X{{process.far_mm:in.4dot}}; skim to Z+{{process.skim_mm:in.4f}}; '
+        'the edge at Y+{{process.y_mm:in.4f}}."\n',
+        encoding="utf-8",
+    )
+    diagram = tmp_path / "a.svg"
+    diagram.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>drill at X {{process.cross_x_mm:in.4dot}}</text></svg>', encoding="utf-8"
+    )
+    # Machine-coordinate moves and %msg lines are not the part's coordinates:
+    # Z.0010 is near neither the G53 Z0 nor the message's Z.0012.
+    (tmp_path / "A1.nc").write_text(
+        "G20\nG0 X0.3665 Y0.2001 Z0.2000\nG0 X0.3672\nG1 Z-0.7371 F2.0000\n%msg Z0.0012 below\nG53 G0 Z0.0000\n",
+        encoding="utf-8",
+    )
+    found = cam_nc.printed_coordinate_findings(plan, [diagram], tmp_path)
+    # The closest posted coordinate is named.
+    assert [f.detail for f in found] == [
+        "X{{process.cross_x_mm:in.4dot}} prints X0.3671; the posted files have X0.3672",
+        "Y+{{process.y_mm:in.4f}} prints Y0.2000; the posted files have Y0.2001",
+        "X {{process.cross_x_mm:in.4dot}} prints X0.3671; the posted files have X0.3672",
+    ]
+    # Equal at four places, or no posted coordinate near it: nothing to say.
+    plan.write_text(
+        plan.read_text(encoding="utf-8").replace("9.3256", "9.325615").replace("5.08", "5.0825"), encoding="utf-8"
+    )
+    assert cam_nc.printed_coordinate_findings(plan, [diagram], tmp_path) == []
+
+
+def test_a_family_plan_prints_each_part_s_own_coordinate(tmp_path):
+    # The front's own z_mm prints Z.1000 against the posted Z.1001; the back
+    # reads the plan's 1.0 (Z.0394, posted as such).
+    plan = tmp_path / "plan.toml"
+    plan.write_text(
+        '[parameters]\nz_mm = 1.0\n'
+        '[[parts]]\nid = "front"\n[parts.parameters]\nz_mm = 2.54\n'
+        '[[parts]]\nid = "back"\n'
+        '[[setups]]\ninstruction = "drill to Z{{process.z_mm:in.4dot}}"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "A1.nc").write_text("G20\nG1 Z0.1001 F2.0000\nG1 Z0.0394\n", encoding="utf-8")
+    assert [f.detail for f in cam_nc.printed_coordinate_findings(plan, [], tmp_path)] == [
+        "Z{{process.z_mm:in.4dot}} prints Z0.1000; the posted files have Z0.1001",
+    ]
+
+
 def test_silent_freecad_output_is_a_failure():
     # freecadcmd exits 0 even when its script raised: only the marker line counts.
     with pytest.raises(cam_nc.FreeCadError):
