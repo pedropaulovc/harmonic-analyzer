@@ -1,4 +1,4 @@
-r"""Build MHA-DT-11 cylinder gear arbor (book ch. 13, pp. 22-25).
+r"""Build MHA-DT-13 cylinder gear arbor (book ch. 13, pp. 22-25).
 
 Plain Ø3/8 in stationary steel arbor carrying the 20 cylinder gears and their
 integral eccentric cams (~134 mm stack at 7.06 mm Z-pitch, alternating with

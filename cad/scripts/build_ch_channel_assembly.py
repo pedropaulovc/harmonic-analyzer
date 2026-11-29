@@ -236,7 +236,7 @@ RING_CENTER = (
 # ROD_C2C (ch_connecting_rod_spec.CENTER_DISTANCE) closes the link with the
 # rocker level (ch14 0-crank end views; GT triangulation -59.9 vs -60) and the
 # rod leaning channel_kinematics.ROD_LEAN_DEG (0.082 deg, #749; delegated
-# ruling 2026-11-20, owner review #2144).
+# ruling 2026-11-20, no precedent, owner review #2144).
 
 # --- amplitude bars ---------------------------------------------------------
 # Imported from ch_amplitude_bar_spec (shared with offline error_budget).

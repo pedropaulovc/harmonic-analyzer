@@ -1,4 +1,4 @@
-r"""Build MHA-DT-25 pinion engage lever (book ch. 25).
+r"""Build MHA-DT-16 pinion engage lever (book ch. 25).
 
 Grip rod that turns the lift rod (``build_dt_pinion_lift_rod.py``) to swing the
 pinion into mesh: a cylindrical hub with a slightly domed south cap (p. 69

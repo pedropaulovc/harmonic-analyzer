@@ -1,4 +1,4 @@
-r"""Build MHA-DT-16 pinion strap torque shaft (book ch. 25).
+r"""Build MHA-DT-19 pinion strap torque shaft (book ch. 25).
 
 Plain Ø6.35 steel rod on which the two pinion swing brackets pivot, running
 under the alignment-pinion drum through both pivot blocks' east bores (p. 68;
