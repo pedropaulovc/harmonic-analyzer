@@ -92,12 +92,15 @@ CAP_RADIUS_CALLOUT = "OUTER CROWN"
 # End A's 45 deg chamfer (owner audit 2026-11-29, inside-corner seats): end A
 # bottoms on the follower seat's floor in MHA-DT-14, whose corners print R.008
 # MAX (dt_pinion_bracket_spec.PIN_SEAT_FLOOR_CORNER_R_MAX, which checks this
-# chamfer's least leg against them).  The leg prints .XXX, a leader note on
-# the side view; modelled at its nominal leg.
-END_A_CHAMFER = 0.381  # .015
-END_A_CHAMFER_PLACES = 3
+# chamfer's least leg against them).  Only that least leg has a function, so
+# the leg prints .XX: .02 X 45 holds .010-.030, and .010 clears R.008 by
+# .002 (a .015 at .XXX printed an upper limit nothing needs: machinist review
+# of #3841, farm run 20261129T183935745Z).  A leader note on the side view;
+# modelled at its nominal leg.
+END_A_CHAMFER = 0.508  # .02
+END_A_CHAMFER_PLACES = 2
 END_A_CHAMFER_MIN = END_A_CHAMFER - printed_band_mm(END_A_CHAMFER_PLACES, unit=UNIT)
-END_A_CHAMFER_NOTE = f".{round(END_A_CHAMFER / 25.4 * 1000):03d} X 45\u00b0"
+END_A_CHAMFER_NOTE = f".{round(END_A_CHAMFER / 25.4 * 100):02d} X 45\u00b0"
 
 # drawing-guidelines.md rule 6 (roughness symbols only where a surface runs,
 # slides or locates): the cam rides the shank, a cam-follower contact, so

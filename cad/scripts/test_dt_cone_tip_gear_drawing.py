@@ -504,6 +504,36 @@ def test_sheet_one_blocks_stand_apart_and_inside_the_border() -> None:
             assert not _overlaps(box, items[other]), (name, other)
 
 
+def test_each_stem_root_prints_its_limit_on_its_corner() -> None:
+    """Machinist review of #3841 (farm run 20261129T183935745Z, rule 7): the
+    stem roots' R.004 MAX printed as "ROOT" rows under the .25 and .76
+    lengths, naming no corner.  Each root now carries a leader note whose tip
+    is its corner at the leaves; the lengths print their values alone."""
+    assert notes.STEM_ROOT_NOTE == "R.004 MAX"
+    assert {"PivotLength", "SpigotLength"}.isdisjoint(notes.DIMENSION_CALLOUTS)
+    assert all("ROOT\n" not in text for text in notes.DIMENSION_CALLOUTS.values())
+    assert drawing.STEM_ROOT_Z_MM == {"pivot": spec.FACE_WIDTH, "spigot": 0.0}
+    flank = drawing.AXIS_Y - drawing.STEM_HALF
+    # Each stem's field: between its length's extension lines, under the
+    # stem's lower flank (2 mm clear of its diameter's arrow there) and over
+    # its length's value.
+    fields = {
+        "pivot": (drawing.PIVOT_END_X, drawing.LEAVES_NORTH_X, "PivotLength"),
+        "spigot": (drawing.LEAVES_SOUTH_X, drawing.SPIGOT_END_X, "SpigotLength"),
+    }
+    for stem, (left, right, length) in fields.items():
+        x, top = drawing.STEM_ROOT_NOTE_XY[stem]
+        text = Box(x, top - NOTE_LINE, x + len(notes.STEM_ROOT_NOTE) * DIM_CHAR, top)
+        corner = drawing.side_x(drawing.STEM_ROOT_Z_MM[stem])
+        assert corner in (left, right), stem
+        assert left + 0.002 < text.xmin and text.xmax < right - 0.002, stem
+        assert text.ymax <= flank - 0.005, stem
+        value = _dimension_box(length, drawing.SIDE_KEEP[length])
+        assert not _overlaps(text, value), stem
+        # The text stands beside the leaves, never under them.
+        assert text.xmax < drawing.LEAVES_NORTH_X or text.xmin > drawing.LEAVES_SOUTH_X, stem
+
+
 def test_registered_as_a_landscape_part_drawing() -> None:
     row = DRAWINGS_BY_NAME["dt_cone_tip_gear"]
     assert row.part == "dt_cone_tip_gear"

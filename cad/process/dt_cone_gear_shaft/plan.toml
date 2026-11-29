@@ -17,7 +17,7 @@ ref = "keyseat-endmill-1-16"  # F-keyseat-endmill; square end: its own corner ho
 [[tools]]
 id = "lathe-tool-sharp-nose"
 name = "Sharp-nose HSS turning tool, nose R.004 or less"
-ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): the collar's ROOTS R.002 MAX, where MHA-DT-05's journal rims (BREAK .003-.004) seat; an R1/64 insert leaves .0156
+ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): the collar's ROOTS R.002 MAX, where MHA-DT-05's journal rims (BREAK .003 MIN) seat; an R1/64 insert leaves .0156
 
 [[tools]]
 id = "pin-gauges"

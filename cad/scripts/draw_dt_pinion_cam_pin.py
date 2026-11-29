@@ -242,7 +242,7 @@ requirement(
     precision={"dia": _P["PinDia"]},
 )
 # End A's chamfer (owner audit 2026-11-29, inside-corner seats): the one cone
-# on the pin, its leg at the title block's .XXX; its least leg meets
+# on the pin, its leg at the title block's .XX; its least leg meets
 # MHA-DT-14's seat-floor corner (dt_pinion_bracket_spec).
 requirement(
     "chamfer_end_a",

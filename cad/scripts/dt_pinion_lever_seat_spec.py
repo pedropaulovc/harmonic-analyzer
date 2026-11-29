@@ -14,7 +14,7 @@ from dt_pinion_lift_rod_spec import FRONT_CHAMFER_MIN as LIFT_ROD_FRONT_CHAMFER_
 
 # The rod lies anywhere in the drilled bore, so one side stands on the
 # corner (g = 0).  MHA-DT-17's front chamfer, at its least leg on the title
-# block's .XXX, clears the floor's R MAX by at least the shop's .001 reading
+# block's .XX, clears the floor's R MAX by at least the shop's .001 reading
 # (tolerance-policy.md).
 LEVER_SEAT_CORNER_MARGIN = LIFT_ROD_FRONT_CHAMFER_MIN - BORE_FLOOR_CORNER_R_MAX
 if LEVER_SEAT_CORNER_MARGIN < 0.0254 - 1e-9:

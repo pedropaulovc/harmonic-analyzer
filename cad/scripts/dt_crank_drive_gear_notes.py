@@ -27,8 +27,11 @@ from dt_crank_drive_gear_spec import inch_text
 # T024 on a .015-.020 leaf, the
 # creep term dropped) shrinks the cone set's north float 0.845 -> 0.771 mm,
 # so the widest backlash falls to 0.957428 mm: it prints .0035 TO .0376
-# (accept_limits_text rounds inward).
-MESH_BACKLASH_REF_MM = (0.087891, 0.957428)
+# (accept_limits_text rounds inward).  MHA-DT-05's journal rims bounded by
+# the title block's .010 break, not .004 (machinist review of #3841), take
+# .012 off the cone journal's least bearing span and move the range by
+# .000002 in: the printed row is unchanged.
+MESH_BACKLASH_REF_MM = (0.087841, 0.957486)
 BACKLASH_LABEL = "TRANSVERSE BACKLASH WITH MHA-DT-10 (REF)"
 
 

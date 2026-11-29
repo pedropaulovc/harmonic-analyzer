@@ -5,4 +5,4 @@ necessity:
     feature: "hub bore, F DRILL FLAT BOTTOM, CORNER R.008 MAX"
     kind: gap
     reason: "a larger corner radius lifts MHA-DT-17 off the floor"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_pinion_lever_spec.BORE_FLOOR_CORNER_R_MAX against MHA-DT-17's .015 X 45 front chamfer (dt_pinion_lever_seat_spec.LEVER_SEAT_CORNER_MARGIN)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_pinion_lever_spec.BORE_FLOOR_CORNER_R_MAX against MHA-DT-17's .02 X 45 front chamfer (dt_pinion_lever_seat_spec.LEVER_SEAT_CORNER_MARGIN)"

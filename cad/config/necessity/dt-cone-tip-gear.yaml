@@ -28,7 +28,7 @@ necessity:
     reason: "looser tilts T012 off its drum; check 5C rejects more"
     source: "D51 as amended, delegated ruling 2026-11-26 (Main), no precedent; owner review #2144: owner form timed out, the widening withdrawn; exception RV-03 (narrower than the turned row). Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged. Top .0612: .0003 bond clearance under the .0615 reamed bores (#2530; cone_tip_cluster._require_bond). Bottom .0602: bond .0018. T012 and T018 are accepted only by MHA-DT-00 check 5C's running test (owner ruling 2026-11-24, audit part 2 C5: after cure a record; strip and re-bond a gear that hesitates). The spigot's bond maximum sets how far an uncorrected T012 sits off its drum (cone_running_axis: MHA-DT-37 cures off-centre and tilted in the socket): read on its own part in a true socket its nominal contact ratio is 1.0068 at .0018; one thou looser (bond .0028) 0.9384, under the cone set's 1.0 floor by more than a shop reading, so more gears hesitate in 5C and are re-bonded"
   - id: N-05
-    feature: "pivot and spigot lengths, ROOT R.004 MAX"
+    feature: "pivot and spigot roots at the leaves, leader notes R.004 MAX"
     kind: gap
     reason: "a larger corner radius lifts MHA-DT-38 and T012"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); cone_tip_cluster.STEM_ROOT_R_MAX_MM against the bore edges' BREAK .005-.008 (STEM_ROOT_SEAT_MARGIN_MM)"

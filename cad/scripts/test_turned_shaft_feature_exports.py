@@ -279,8 +279,8 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(rod["flat_front"]["length"]) == [0.29, 0.31]
     assert rod["flat_back"]["station_from"] == "far_root"
     assert _inch(rod["cross_hole"]["dia"]) == [0.064, 0.068]
-    # Owner audit 2026-11-29 (inside-corner seats): the front end's .015 X 45.
-    assert _inch(rod["chamfer_front"]["leg"]) == [0.01, 0.02]
+    # Owner audit 2026-11-29 (inside-corner seats): the front end's .02 X 45 (.XX).
+    assert _inch(rod["chamfer_front"]["leg"]) == [0.01, 0.03]
     assert _inch(rod["cross_hole"]["station"]) == [0.15, 0.17]
 
     pin = manifest("mg_wheel_axle")["features"]

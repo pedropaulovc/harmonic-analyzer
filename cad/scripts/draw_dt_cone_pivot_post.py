@@ -110,7 +110,6 @@ from dt_cone_pivot_post_spec import (
     DRAWING_PRECISION_BY_NAME,
     GEOMETRIC_CONTROLS,
     INCLINE_DEG,
-    JOURNAL_RIM_BREAK,
     JOURNAL_RIM_BREAK_NOTE,
     MOUNT_CBORE_CORNER_NOTE,
     MOUNT_CBORE_CORNER_R_MAX,
@@ -512,7 +511,7 @@ JOURNAL_BORE = requirement(
         # The rims' break prints as a leader note on Section A-A's far rim;
         # no rim-break field exists here, so the sourced note and unknown
         # inspection stay.
-        "note": (cone_shaft.POST_JOURNAL_RIM_BREAK, (("dt_cone_gear_shaft_spec", "POST_JOURNAL_RIM_BREAK"), ("dt_cone_gear_shaft_spec", "THRUST_EDGE_BREAK_MAX"), "JOURNAL_RIM_BREAK_MIN")),
+        "note": (cone_shaft.POST_JOURNAL_RIM_BREAK, (("dt_cone_gear_shaft_spec", "POST_JOURNAL_RIM_BREAK"), "JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX")),
     }, precision={"dia": _P["JournalBoreDia"], "finish_ra": 1, "height": _P["JournalAxisY"]},
 )
 part_metadata(datums={
@@ -792,29 +791,18 @@ def _north_boss_finish_anchor(
     return (anchor[0], anchor[1])
 
 
-# The break the part models on both journal rims is the cone shaft's largest
-# (dt_cone_gear_shaft_spec.THRUST_EDGE_BREAK_MAX): its thrust ring and journal
-# span were sized with it.
-if not math.isclose(JOURNAL_RIM_BREAK, cone_shaft.THRUST_EDGE_BREAK_MAX, abs_tol=1e-9):
-    raise AssertionError(
-        f"journal rim break {JOURNAL_RIM_BREAK} mm is not the cone shaft's "
-        f"THRUST_EDGE_BREAK_MAX {cone_shaft.THRUST_EDGE_BREAK_MAX} mm"
-    )
-
-
-# The journal rims' break, a .004 leg, spans 0.1 mm of Section A-A at 1:1, so
-# it prints as a leader note (JOURNAL_RIM_BREAK_NOTE) whose tip touches the
-# far (south) rim's corner on the bore's sheet-right side.  Machinist review
-# r1 (farm run 20261124T110807008Z, r2 and r3) refused the 20:1 detail D that
-# carried it.  The note stands right of and under that corner, in the open
-# triangle under the 1.654's lower extension line, over the SECTION A-A
-# caption and left of the isometric.  Measured on that run's render
-# (snapshot acf8fde7e919, 300 dpi): the corner at sheet (0.3048, 0.2107), the
-# extension line 3.6 mm over the block's top-left, the caption's top 0.1928
-# and the isometric's left silhouette 0.3488.  The block's two rows (15
-# characters at ~2.55 mm, ~5.4 mm a row, since the break printed its minimum
-# too: owner audit 2026-11-29) then end at x ~0.3446 and y ~0.197: 4 mm
-# short of the isometric and 4 mm over the caption.
+# The journal rims' break, a .004 leg modelled, spans 0.1 mm of Section A-A at
+# 1:1, so it prints as a leader note (JOURNAL_RIM_BREAK_NOTE) whose tip
+# touches the far (south) rim's corner on the bore's sheet-right side.
+# Machinist review r1 (farm run 20261124T110807008Z, r2 and r3) refused the
+# 20:1 detail D that carried it.  The note stands right of and under that
+# corner, in the open triangle under the 1.654's lower extension line, over
+# the SECTION A-A caption and left of the isometric.  Measured on that run's
+# render (snapshot acf8fde7e919, 300 dpi): the corner at sheet (0.3048,
+# 0.2107), the extension line 3.6 mm over the block's top-left, the caption's
+# top 0.1928 and the isometric's left silhouette 0.3488.  The block's two rows
+# (14 characters at ~2.55 mm, ~5.4 mm a row) then end at x ~0.3435 and y
+# ~0.197: 5 mm short of the isometric and 4 mm over the caption.
 _BORE_AXIS = (-_NORMAL[0], 0.0, -_NORMAL[2])  # toward the far (south) face
 _BORE_SIDE = (_BORE_AXIS[2], 0.0, -_BORE_AXIS[0])  # level; sheet right in A-A
 RIM_CORNER_MM = tuple(
@@ -822,8 +810,8 @@ RIM_CORNER_MM = tuple(
     for base, axis, side in zip((0.0, BORE_HEIGHT, 0.0), _BORE_AXIS, _BORE_SIDE)
 )
 # The note's upper-left corner from the corner's sheet point (sheet metres).
-RIM_BREAK_NOTE_OFFSET = (0.0015, -0.0030)
-RIM_BREAK_NOTE_WIDTH = 0.0384
+RIM_BREAK_NOTE_OFFSET = (0.0030, -0.0030)
+RIM_BREAK_NOTE_WIDTH = 0.036
 
 
 @_telemetry.traced("cone_pivot_post.rim_break_note")

@@ -297,7 +297,7 @@ requirement(
     precision={"dia": _P["PinHoleDia"], "station": _P["PinHoleZ"]},
 )
 # The front end's chamfer (owner audit 2026-11-29, inside-corner seats): the
-# one cone on the rod, its leg at the title block's .XXX (FRONT_CHAMFER_NOTE
+# one cone on the rod, its leg at the title block's .XX (FRONT_CHAMFER_NOTE
 # on detail A); its least leg meets MHA-DT-16's bore-floor corner.
 requirement(
     "chamfer_front",

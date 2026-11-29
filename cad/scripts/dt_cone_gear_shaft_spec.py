@@ -149,23 +149,28 @@ COLLAR_DIA = STOCK_DIA
 # .060 in floor (user ruling 2026-09-26; #290 inch floor) with BOTH bounding
 # edges broken at the worst case: the collar's OD edge and the post's bore
 # rim.  On the former Ø.483 bore the title block's .010 break took the .070
-# ring to .050, so both edges print a smaller break, .004 MAX (ring - 2 x
-# break >= floor, rounded DOWN to the printed .001 in grid): the collar under
-# its stock callout, the post's journal rims as the post's modelled chamfer,
-# printed .004 MAX in the post sheet's detail D (dt_cone_pivot_post_spec.
-# JOURNAL_RIM_BREAK restates this value).  The Ø.4385 bore (owner ruling
-# 2026-11-23, tool audit Q11) widens the ring to .092, which two .010 breaks
-# would also clear; the .004 MAX stays as printed (the ruling changes the
-# bore, not the breaks), checked below against the floor.
+# ring to .050, so both edges printed a smaller break, .004 MAX (ring - 2 x
+# break >= floor, rounded DOWN to the printed .001 in grid).  The Ø.4385 bore
+# (owner ruling 2026-11-23, tool audit Q11) widens the ring to .092, which
+# two .010 breaks would also clear.  The collar's .004 MAX stays as printed
+# under its stock callout (the ruling changes the bore, not the breaks); the
+# post's rims print only the minimum the collar root needs (below), so the
+# title block's largest break bounds them (dt_cone_pivot_post_spec.
+# JOURNAL_RIM_BREAK_MAX, machinist review of #3841), checked below against
+# the floor.
 THRUST_RING_FLOOR = WALL_FLOOR_MM
 THRUST_RING_MIN = (
     (STOCK_DIA + STOCK_DIA_BAND[1]) - (JOURNAL_BORE_DIA + POST_JOURNAL_BORE_BAND[0])
 ) / 2.0
 THRUST_EDGE_BREAK_MAX = 0.1016  # .004
-if THRUST_RING_MIN - 2.0 * THRUST_EDGE_BREAK_MAX < THRUST_RING_FLOOR - 1e-9:
+THRUST_RING_WORST = (
+    THRUST_RING_MIN - THRUST_EDGE_BREAK_MAX - dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MAX
+)
+if THRUST_RING_WORST < THRUST_RING_FLOOR - 1e-9:
     raise AssertionError(
-        f"thrust ring {THRUST_RING_MIN:.3f} less two {THRUST_EDGE_BREAK_MAX} "
-        f"breaks is under the {THRUST_RING_FLOOR} floor"
+        f"thrust ring {THRUST_RING_MIN:.3f} less the collar's {THRUST_EDGE_BREAK_MAX} "
+        f"and the post rim's {dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MAX} breaks "
+        f"is under the {THRUST_RING_FLOOR} floor"
     )
 # The collar's two roots stay sharp in the model (#914): its south face seats
 # on the MHA-DT-05 boss round the journal rim, its north face carries the
@@ -209,12 +214,11 @@ COLLAR_STOCK_CALLOUT = "\n".join(
         f"ROOTS R{inch_text(COLLAR_ROOT_RADIUS_MAX, 3)} MAX",
     )
 )
-# The same break on the post's journal rims, the ring's other bounding edge,
-# with the minimum the collar root needs, as text for the post sheet's
-# journal-bore requirement record.
+# The post's journal rims' break, the ring's other bounding edge: the
+# minimum the collar root needs (the title block bounds it above), as text
+# for the post sheet's journal-bore requirement record.
 POST_JOURNAL_RIM_BREAK = (
-    f"RIMS BREAK {inch_text(dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN, 3)}"
-    f"-{inch_text(THRUST_EDGE_BREAK_MAX, 3)}"
+    f"RIMS BREAK {inch_text(dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN, 3)} MIN"
 )
 
 
@@ -631,9 +635,10 @@ JOURNAL_FREE_END_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)
 JOURNAL_SUPPORT_SPAN_MIN_MM = min(
     dt_cone_pivot_post_spec.CONE_BOSS_LENGTH
     - printed_band_mm(dt_cone_pivot_post_spec.DRAWING_PRECISION_BY_NAME["ConeBossLen"], unit=dt_cone_pivot_post_spec.UNIT)
-    - 2.0 * THRUST_EDGE_BREAK_MAX,
+    - 2.0 * dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MAX,
     JOURNAL_END + printed_length_deviations("Sec0End")[0]
-    - JOURNAL_FREE_END_BREAK_MAX_MM - THRUST_EDGE_BREAK_MAX - SHAFT_END_PLAY[1],
+    - JOURNAL_FREE_END_BREAK_MAX_MM - dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MAX
+    - SHAFT_END_PLAY[1],
 )
 if JOURNAL_SUPPORT_SPAN_MIN_MM <= 0.0:
     raise AssertionError("post/shaft pair has no guaranteed cylindrical bearing span")

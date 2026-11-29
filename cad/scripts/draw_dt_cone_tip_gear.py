@@ -84,6 +84,7 @@ from dt_cone_tip_gear_notes import (
     CUTTER_DETAIL_SHEET,
     DIMENSION_CALLOUTS,
     SHEET_NAMES,
+    STEM_ROOT_NOTE,
     TEETH_NOTE_NUMBER,
 )
 from dt_cone_tip_gear_spec import (
@@ -207,6 +208,20 @@ PIVOT_FINISH_XY = (PIVOT_END_X - 0.010, AXIS_Y + HALF_OD + 0.010)
 PIVOT_FINISH_INSET = sheet_mm(PIVOT_LENGTH_MM / 4.0)
 # A centreline runs a short way past the part it marks.
 AXIS_OVERRUN = 0.003
+# Each stem's root limit (STEM_ROOT_NOTE): a leader note owned by the side
+# view, its tip on the root's lower corner at the leaves, its one row in the
+# open field under that stem, between the length's extension lines and over
+# its value (LENGTH_TEXT_Y).  The row stands 6 mm under the stem's lower
+# flank, clear of the stem diameter's arrow there, and its leader rises to
+# the corner (the text's upper-left corner, sheet metres).
+STEM_ROOT_NOTE_DROP = 0.006
+STEM_ROOT_NOTE_XY = {
+    "pivot": (PIVOT_END_X + 0.004, AXIS_Y - STEM_HALF - STEM_ROOT_NOTE_DROP),
+    "spigot": (LEAVES_SOUTH_X + 0.010, AXIS_Y - STEM_HALF - STEM_ROOT_NOTE_DROP),
+}
+# Each root's station (model z, mm): the pivot's on the leaves' north face,
+# the spigot's on their south face.
+STEM_ROOT_Z_MM = {"pivot": FACE_WIDTH, "spigot": 0.0}
 
 # --- Front view: the family's T006 inspection layout at this ratio --------------
 # The root-envelope stack stands right of the tip circle, above the thickness
@@ -935,6 +950,36 @@ def _draw_form_plot(adapter: Any) -> None:
         cone_sheet.set_note_height(note, FORM_TEXT_HEIGHT, label=f"DETAIL B {text}")
 
 
+def _add_stem_root_notes(adapter: Any, side: Any) -> None:
+    """Each stem root's corner limit: a leader note owned by the side view,
+    its tip on the root's lower corner at the leaves (STEM_ROOT_NOTE_XY)."""
+    half = STEM_DIA_MM / 2000.0
+    for stem, z_mm in STEM_ROOT_Z_MM.items():
+        label = f"{stem} root note"
+        corners = [
+            model_point_in_view(
+                adapter, side, (0.0, flank * half, z_mm / 1000.0), label=f"{label} corner"
+            )
+            for flank in (-1.0, 1.0)
+        ]
+        tip = min(corners, key=lambda xy: xy[1])
+        if abs(tip[0] - side_x(z_mm)) > 1e-4 or abs(tip[1] - (AXIS_Y - STEM_HALF)) > 1e-4:
+            raise RuntimeError(
+                f"{label}: the root's lower corner projects to {tip}, expected "
+                f"({side_x(z_mm):.4f}, {AXIS_Y - STEM_HALF:.4f})"
+            )
+        add_leader_note(
+            adapter,
+            STEM_ROOT_NOTE,
+            text_xy=STEM_ROOT_NOTE_XY[stem],
+            attach_xy=(tip[0], tip[1]),
+            view=side,
+            label=label,
+            height=NOTE_HEIGHT,
+        )
+        _telemetry.info(f"{label}: tip {tip}, text {STEM_ROOT_NOTE_XY[stem]}")
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -1054,6 +1099,7 @@ def build(adapter: Any) -> dict[str, str]:
         entity=_pivot_face(side),
         leader_attach_xy=pivot_top,
     )
+    _add_stem_root_notes(adapter, side)
     drawing_model.ClearSelection2(True)
     ddoc.EditSheet()
     add_property_linked_note(

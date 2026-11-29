@@ -12,5 +12,5 @@ checks:
     check: "COLLAR_SEAT_RIM_MARGIN_MM"
     kind: gap
     reason: "MHA-DT-05's journal rim rides the collar root"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): MHA-DT-05's BREAK .003-.004 .001 over the collar's ROOTS R.002 MAX, no radial gap (dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): MHA-DT-05's BREAK .003 MIN .001 over the collar's ROOTS R.002 MAX, no radial gap (dt_cone_pivot_post_spec.JOURNAL_RIM_BREAK_MIN)"
     basis: worst_case
