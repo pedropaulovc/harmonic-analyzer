@@ -41,9 +41,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["To order", "To order (not on hand): the Class ZZ pin-gauge set (.061–.500 minus) for the pocket's .270/.280 check and the #20 hole check."],
   ["Make first", "Make this cup before the MHA-DT-32 screw, which is fitted to the bonded handle."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts are to buy: Setups 2 and 3 wait for them."],
+  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
+  ["Bought, not received", "Setups 2 and 4: the Class ZZ minus pin-gauge set."],
 ]
 
 [cad]
@@ -125,7 +125,7 @@ ref = "endmill-carbide-3fl-3-16"
 id = "pins"
 name = "Class ZZ minus pin gauges, .061–.500 set"
 ref = "pin-gauges"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "chamfer-mill"

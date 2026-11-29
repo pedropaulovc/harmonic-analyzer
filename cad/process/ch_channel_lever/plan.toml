@@ -92,8 +92,8 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
   ["Zeros", "The spoil plate, the parallels and G54 Z0 stay for every load and both sides, while the vise, parallels and spoil plate have not moved (moved: stop and tell the owner). Y0 is the fixed jaw's face, touched with the edge finder in Setup 2 and again before each Setup 3 load goes in, shifted by that load's width; X0 is picked up on every load."],
-  ["To buy", "To buy before Setup 6 (none on record): #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
+  ["To buy", "Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill; Setup 5: the air chamfer tool."],
 ]
 
 [cad]
@@ -323,6 +323,7 @@ drill_f_oal_mm = 104.775
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"

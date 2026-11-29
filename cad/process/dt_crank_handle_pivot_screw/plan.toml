@@ -65,7 +65,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 4 waits for them. The AR's TCMT-21.51 HFP inserts are to buy: Setup 3 waits for them."],
+  ["To buy", "Setup 3: the AR's TCMT-21.51 HFP inserts; Setup 4: the bench vise's aluminium soft jaws and the pin gauges."],
 ]
 
 [cad]
@@ -217,6 +217,11 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
+status = "to_order"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
 status = "to_order"
 
 [[setups]]

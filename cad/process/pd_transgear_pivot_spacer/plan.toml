@@ -47,7 +47,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts are to buy: Setups 1 and 2 wait for them."],
+  ["To buy", "Setup 1: the .191–.196 pin gauges; Setups 1 and 2: the AR's TCGT-21.51 HAL inserts."],
 ]
 
 [cad]
@@ -140,6 +140,7 @@ ref = "feeler-gauges"
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: .191 to .196"
 ref = "pin-gauges"
+status = "to_order"
 
 [[tools]]
 id = "file"

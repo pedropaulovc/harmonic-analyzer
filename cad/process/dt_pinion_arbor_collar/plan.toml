@@ -47,7 +47,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}} × {{cad.far_end_length_min_in:.2dot}}–{{cad.far_end_length_max_in:.2dot}} long, the Ø{{process.bore_print_min_in:.3dot}}–{{process.bore_print_max_in:.3dot}} drilled bore through, the 1/16 pin hole through both walls {{cad.pin_hole_station_min_in:.2dot}}–{{cad.pin_hole_station_max_in:.2dot}} from the faced (datum) end."],
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 5 waits for them. The AR's TCMT-21.51 HFP inserts are to buy: Setup 2 waits for them."],
+  ["To buy", "Setup 2: the AR's TCMT-21.51 HFP inserts; Setup 5: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]

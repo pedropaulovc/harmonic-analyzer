@@ -33,7 +33,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts are to buy: Setups 1 and 2 wait for them."],
+  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 3: the pin gauges."],
 ]
 
 [cad]
@@ -91,6 +91,11 @@ ref = "cutoff-blade-p1"
 id = "file"
 name = "Smooth file"
 ref = "jig-files"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
+status = "to_order"
 
 [[setups]]
 machine_kind = "lathe"

@@ -108,7 +108,8 @@ rows = [
   ["Order", "Every blank goes through a setup before the next setup starts. From the pair bore (Setup 9) on, each back stays with its own front."],
   ["Programs", "A CC file cuts any blank, a CF file a front, a CB file a back or the pair. One T number is one tool in every file (Tools, below)."],
   ["Finished sizes", "Setup 1's table."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both."],
+  ["To buy", "Setup 11: the air chamfer tool's steel inserts."],
+  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 11: the air chamfer tool."],
 ]
 
 
@@ -353,6 +354,7 @@ id = "em-half"
 number = 1
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 number = 2
@@ -373,6 +375,7 @@ id = "tap-guide"
 number = 5
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-8-32"
 name = "8-32 plug tap"

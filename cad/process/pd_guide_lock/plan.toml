@@ -31,7 +31,8 @@ standing = true
 title = "This job"
 rows = [
   ["Not made here", "The two Ø.125 holes are drilled at assembly, not here."],
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 2 waits for them."],
+  ["To buy", "Setup 2: the bench vise's aluminium soft jaws; Setup 3: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setup 2: the radius gauges (Haas 09-0241)."],
 ]
 
 [cad]
@@ -71,8 +72,9 @@ ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "radius"
-name = "Radius gauges (to buy)"
+name = "Radius gauges"
 ref = "radius-gauges"
+status = "not_received"
 
 [[tools]]
 id = "deburr"

@@ -127,8 +127,8 @@ rows = [
   ["Halves", "The slit (Setup 10) splits the TOP end into the E half and the W half; the pinch hole runs through both."],
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
-  ["To buy", "To buy: the 4-40 bottoming tap; #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both. The bench vise's aluminium soft jaws are to buy: Setup 10's saw mounting waits for them."],
+  ["To buy", "Setup 5: the #4-40 bottoming tap; Setup 10's saw mounting: the bench vise's aluminium soft jaws; Setup 11: the air chamfer tool's steel inserts; Setup 12: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setups 5, 7 and 8: the spring tap guide; Setup 11: the air chamfer tool."],
 ]
 
 [cad]
@@ -445,6 +445,7 @@ adjuster_wrench_reach_max_mm = 198.12
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -469,6 +470,7 @@ ref = "chamfer-mill-carbide-1-4-90"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "slit-saw"
 name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
@@ -483,8 +485,9 @@ name = "4-40 plug tap"
 ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "tap-4-40-bottoming"
-name = "4-40 bottoming tap, TO BUY"
+name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
+status = "to_order"
 [[tools]]
 id = "tap-1-4-28"
 name = "1/4-28 plug tap"

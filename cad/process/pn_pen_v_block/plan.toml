@@ -76,7 +76,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (paper end P to the far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}} deep (front face to back face)."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it. The bench vise's aluminium soft jaws are to buy: Setup 9's bore clearing waits for them."],
+  ["To buy", "Setup 8: the #4-40 bottoming tap; Setup 9's bore clearing: the bench vise's aluminium soft jaws."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 9: the air chamfer tool."],
 ]
 
 [cad]
@@ -237,6 +238,7 @@ tap_wrench_reach_max_mm = 197.10
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "chamfer"
 name = "1/4 in 90° carbide chamfer mill"
@@ -261,6 +263,7 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
@@ -269,6 +272,7 @@ ref = "jig-tap-4-40-plug"
 id = "tap-4-40-bottoming"
 name = "4-40 bottoming tap"
 ref = "tap-4-40-bottoming"
+status = "to_order"
 [[tools]]
 id = "protractor"
 name = "Protractor"

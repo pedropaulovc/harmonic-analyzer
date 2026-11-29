@@ -87,8 +87,8 @@ rows = [
   ["Finished", "{{cad.far_end_length_min_in:.1f}}–{{cad.far_end_length_max_in:.1f}} long (END A to the far end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (top face to bottom face), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} thick (the bar's 3/8 as supplied)."],
   ["Slide faces", "Two slide faces, {{cad.front_face_finish_ra_uin:d}} µin Ra: the top face T, milled here, and the front face F, the bar's cold-finished skin, never cut: keep F off chips and grit."],
   ["Not made here", "The 2X #4-40 UNC tapped holes (the drawing: spotted through MHA-PD-14 at assembly)."],
-  ["To buy", "The 3/8 x 1 in bar before Setup 1; the pin-gauge sets before Setup 3."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 6's edge break waits for both."],
+  ["To buy", "Setup 1: the 3/8 x 1 in bar; Setups 3–6: the pin-gauge set; Setup 6: the air chamfer tool's steel inserts."],
+  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill; Setup 5: the spring tap guide; Setup 6: the air chamfer tool."],
 ]
 
 [cad]
@@ -306,6 +306,7 @@ tap_wrench_reach_max_mm = 199.898
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -338,6 +339,7 @@ ref = "endmill-carbide-3fl-1-8"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-8-32"
 name = "8-32 plug tap"
@@ -356,7 +358,7 @@ name = "Deburring scraper set"
 ref = "deburring-set"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .011-.500, to buy"
+name = "Pin gauges .011-.500"
 ref = "pin-gauges"
 status = "to_order"
 

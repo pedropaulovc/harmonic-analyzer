@@ -32,7 +32,7 @@ standing = true
 title = "This job"
 rows = [
   ["Dry", "Hand tools on the key stock, dry."],
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 1 waits for them."],
+  ["To buy", "Setup 1: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]

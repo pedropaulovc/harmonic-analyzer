@@ -53,8 +53,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["To order", "The 17-7 PH roll (McMaster-Carr 2325K19) and the pin gauges are to order, not on hand."],
-  ["To make", "Before Setup 2: the spoil plate (a 5 in length of the owned 1/2 x 6 in 6061 bar) and the drill cover (a 1 in length of the owned 1/2 x 3/4 in 6061 bar), each sawn and its burrs filed off."],
+  ["To buy", "Setup 1: the 17-7 PH roll (McMaster-Carr 2325K19); Setup 3: the pin gauges."],
+  ["To make", "Setup 2: the spoil plate (shop-made) and the drill cover (shop-made)."],
 ]
 
 [cad]
@@ -226,12 +226,14 @@ ref = "jig-files"
 id = "plate"
 name = "Spoil plate"
 ref = "sheet-spoil-plate"
+status = "to_make"
 description = "Spoil plate 6 x 5 x 1/2 in 6061, made beforehand: a 5 in length sawn off the owned 1/2 x 6 in bar, sawn ends deburred, top as supplied"
 
 [[tools]]
 id = "cover"
 name = "Drill cover"
 ref = "dt-pinion-spring-drill-cover"
+status = "to_make"
 description = "A 1 in length of the owned 1/2 x 3/4 in 6061 bar, made beforehand, sawn ends deburred"
 
 [[tools]]
@@ -282,6 +284,11 @@ ref = "drill-2"
 id = "protractor"
 name = "Protractor"
 ref = "protractor"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"

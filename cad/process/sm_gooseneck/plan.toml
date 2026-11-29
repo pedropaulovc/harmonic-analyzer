@@ -74,7 +74,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 7 waits for them."],
+  ["To buy", "Setup 7: the bench vise's aluminium soft jaws, the Barricade oil and the 48 in steel rule."],
+  ["To make", "Setup 5: the gooseneck bend form (shop-made)."],
 ]
 
 [cad]
@@ -216,6 +217,7 @@ ref = "ball-endmill-carbide-2fl-1-4"
 id = "form"
 name = "Gooseneck bend form"
 ref = "sm-gooseneck-bend-form"
+status = "to_make"
 
 [[tools]]
 id = "hacksaw"
@@ -242,11 +244,17 @@ ref = "sanding-roll-220"
 id = "oil"
 name = "Barricade oil"
 ref = "barricade-birchwood-casey"
+status = "to_order"
 
 [[tools]]
 id = "digital-angle-gauge"
 name = "Digital angle gauge"
 ref = "digital-angle-gauge"
+[[tools]]
+id = "steel-rule-48"
+name = "48 in steel rule"
+ref = "steel-rule-48"
+status = "to_order"
 
 # --- Setup 1: the tube -------------------------------------------------------
 [[setups]]

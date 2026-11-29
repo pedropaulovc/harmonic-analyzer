@@ -49,7 +49,7 @@ standing = true
 title = "This job"
 rows = [
   ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 90)."],
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 3 grips the pin in them if it needs the vise."],
+  ["To buy", "Setup 3: the pin gauges; Setup 3, if the pin needs the vise: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -155,6 +155,11 @@ ref = "jig-files"
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
+status = "to_order"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
 status = "to_order"
 
 [[setups]]
