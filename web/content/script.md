@@ -4,7 +4,7 @@ Historical narration plan, not the current website implementation or schedule.
 Current workstream sequencing lives in the
 [Harmonic Analyzer project](https://github.com/users/pedropaulovc/projects/1).
 The companion now uses native video playback and measured source observations
-instead of scripted chapters.
+rather than scripted chapters.
 
 Historical chapter IDs and the Git snapshot link below are preserved. For current
 CAD part and assembly identities, see the
@@ -25,13 +25,13 @@ in `references/engineerguy-youtube/`:
 
 **Paraphrase, never paste.** The videos are copyrighted; the order in which a
 mechanism is best explained is not. Where this script says something the videos
-say better, link the video instead of competing with it.
+say better, link the video rather than competing with it.
 
 ## Voice
 
 Second person, present tense, short sentences. Assume curiosity, not knowledge.
-One idea per chapter, and the idea must be visible on screen while it is said.
-If the viewer can't see the thing being described, it belongs in a different
+One idea per chapter, and the idea must be visible on screen while it is said —
+if the viewer can't see the thing being described, it belongs in a different
 chapter.
 
 ## Chapters
@@ -59,6 +59,6 @@ the plan. The retired chapter code is preserved in
   the visitor. Current lean: autoplay the first chapter, then wait.
 - **How much maths on screen?** Current lean: the equation appears once, in
   `synthesis`, and never again.
-- **Where does the Kickstarter call-to-action go?** Probably a small persistent
-  link instead of an interstitial, keeping the simulator focused on explaining
-  the mechanism and leaving conversion to the campaign page.
+- **Where does the Kickstarter call-to-action go?** Probably a persistent,
+  small link — not an interstitial. The simulator's job is to make people care;
+  the campaign page's job is to convert.

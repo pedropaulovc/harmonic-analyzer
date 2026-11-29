@@ -27,15 +27,15 @@ promise. (Widely repeated as campaign advice; find a citable source before this
 line goes anywhere public.) A large, verifiable chunk of this project is already
 done and public:
 
-- 149 registered CAD part families, generated from Python scripts, with a build
-  pipeline that gates every assembly on DOF, interference and mass properties.
-  See the [subsystem identity guide](../cad/docs/subsystem-identities.md) for the
+- 149 CAD part families generated from Python scripts, with automated checks for
+  degrees of freedom, interference, and mass properties on every assembly. See
+  the [subsystem identity guide](../cad/docs/subsystem-identities.md) for the
   inventory and the root [README](../README.md) for the CAD model.
 - A photo-vs-CAD comparison gallery scoring the model against Hammack, Kranz and
   Carpenter's photographs of the surviving University of Illinois machine.
-- A per-part manufacturability pass
-  ([`cad/docs/machining-dfm.md`](../cad/docs/machining-dfm.md)) that already names the
-  three parts carrying the whole risk.
+- A per-part manufacturability review
+  ([`cad/docs/machining-dfm.md`](../cad/docs/machining-dfm.md)) identifying the
+  three hardest parts to machine.
 
 The campaign should lead with that evidence.
 

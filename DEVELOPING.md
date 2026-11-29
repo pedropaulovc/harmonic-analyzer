@@ -673,6 +673,13 @@ Expected refusals consumed by guard self-tests are not forwarded. Nested xdist
 workers return refusal evidence to their controller through worker results,
 never by writing into a sibling's refusal log.
 
+## Native image exports
+
+Native part and assembly image exports disable cast shadows, scene floor
+reflections, and RealView during capture. Ambient occlusion and appearances stay
+unchanged; the adapter restores the session settings afterward without saving
+the native model or scene. This does not change the browser's glTF renderer.
+
 ## Persisted assembly display data
 
 Assembly publication requires both a fresh native rebuild-state proof and a
