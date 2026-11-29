@@ -72,8 +72,8 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.far_side_width_min_in:.3dot}}–{{cad.far_side_width_max_in:.3dot}} wide (F to N), {{cad.foot_tip_length_min_in:.3dot}}–{{cad.foot_tip_length_max_in:.3dot}} long (I to the foot tip); the lug {{cad.lug_outer_face_thickness_min_in:.3dot}}–{{cad.lug_outer_face_thickness_max_in:.3dot}} thick (I to its outer face O), the foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} high (the seat to the foot top)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the edge-finder and Z touch-off ops for each blank clamped, before its run."],
-  ["To order", "The blackening's supplies (the last setup waits for them): #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 8's edge break waits for both."],
+  ["To buy", "Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 7: the spring tap guide; Setup 8: the air chamfer tool."],
 ]
 
 [cad]
@@ -276,6 +276,7 @@ tap_wrench_reach_max_mm = 189.992
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -300,6 +301,7 @@ ref = "drill-1-16"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-1-72"
 name = "#1-72 plug tap"

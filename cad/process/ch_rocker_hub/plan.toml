@@ -54,7 +54,7 @@ standing = true
 title = "This job"
 rows = [
   ["After joining", "Bore and length are finished after joining to MHA-CH-13 (drawing note 1, MHA-CH-06)."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts are to buy: Setup 2 waits for them."],
+  ["To buy", "Setup 2: the AR's TCMT-21.51 HFP inserts."],
 ]
 
 [cad]

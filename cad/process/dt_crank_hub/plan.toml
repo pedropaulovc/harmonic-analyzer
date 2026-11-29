@@ -59,7 +59,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "Crank arm MHA-DT-06 is finished before Setup 1"],
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 4's bore clearing waits for them. The AR's TCMT-21.51 HFP inserts are to buy: Setups 1 and 2 wait for them."],
+  ["To buy", "Setups 1 and 2: the AR's TCMT-21.51 HFP inserts; Setup 4's bore clearing: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]

@@ -89,7 +89,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (underside to top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (front face to rear face)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 7's edge break waits for both."],
+  ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 7: the air chamfer tool."],
 ]
 
 [cad]
@@ -240,6 +241,7 @@ tap_wrench_reach_max_mm = 199.644
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -252,10 +254,12 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-4-40"
-name = "#4-40 spiral-point tap (to order)"
+name = "#4-40 spiral-point tap"
 ref = "tap-4-40-spiral-point"
+status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"

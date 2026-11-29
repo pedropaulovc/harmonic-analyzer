@@ -86,7 +86,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.length_in:.1f}} × {{cad.width_in:.2f}} × {{cad.thickness_in:.2dot}}, a fixture for MHA-CH-13."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 4's edge break waits for it."],
+  ["Bought, not received", "Setup 3: the spring tap guide; Setup 4: the air chamfer tool."],
 ]
 
 [cad]
@@ -265,6 +265,7 @@ ref = "drill-21"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 tap"

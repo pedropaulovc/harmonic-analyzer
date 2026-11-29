@@ -63,7 +63,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 6 waits for them. The AR's TCGT-21.51 HAL inserts are to buy: Setups 2, 3 and 5 wait for them."],
+  ["To buy", "Setups 2, 3 and 5: the AR's TCGT-21.51 HAL inserts; Setups 4 and 6: the .055 and .059 pin gauges; Setup 6: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]
@@ -196,6 +196,11 @@ ref = "dies-zoro-wb7365521946"
 id = "die-stock"
 name = "13/16 in die stock"
 ref = "die-stock-13-16"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges .055 and .059"
+ref = "pin-gauges"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"

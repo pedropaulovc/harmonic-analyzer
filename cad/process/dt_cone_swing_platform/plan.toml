@@ -137,7 +137,8 @@ title = "This job"
 rows = [
   ["As supplied", "Thickness and edge E are the bar's, as supplied: neither face is machined."],
   ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar thinner than the VN-52 shoulder, the steel shim washers under its head (owner ruling 2026-11-22; GitHub issue 3363 adds them to the assembly's hardware)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
+  ["To buy", "Setup 1: the 48 in steel rule; Setup 5: the air chamfer tool's steel inserts; Setup 6: #0 steel wool, alcohol and cotton swabs; At assembly (MHA-DT-00): the 1/4 ID steel shim washers."],
+  ["Bought, not received", "Setups 2 and 4: the spring tap guide; Setup 4: the .2510 reamer; Setup 5: the air chamfer tool."],
 ]
 
 [cad]
@@ -388,9 +389,9 @@ name = "B drill"
 ref = "drill-b"
 [[tools]]
 id = "reamer"
-name = ".2510 reamer, TO BUY"
+name = ".2510 reamer"
 ref = "reamer-2510"
-status = "to_order"
+status = "not_received"
 [[tools]]
 id = "drill-7"
 name = "#7 drill"
@@ -411,6 +412,7 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -441,7 +443,7 @@ name = "Gauge blocks, 81-piece inch set"
 ref = "gauge-blocks-mitutoyo"
 [[tools]]
 id = "shims"
-name = "Steel shim washers 1/4 ID x 3/8 OD, .001 steps, TO BUY (for assembly)"
+name = "Steel shim washers 1/4 ID x 3/8 OD, .001 steps (for assembly)"
 ref = "shim-washers-1-4-id-arbor-19"
 status = "to_order"
 
@@ -454,6 +456,11 @@ status = "not_received"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
+status = "to_order"
+[[tools]]
+id = "steel-rule-48"
+name = "48 in steel rule"
+ref = "steel-rule-48"
 status = "to_order"
 
 [[setups]]

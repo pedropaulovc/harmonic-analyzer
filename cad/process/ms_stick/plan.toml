@@ -107,8 +107,8 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}} long, {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} wide, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick as the brass bar comes (never machined)."],
   ["Names", "RULED FACE (engraved; up on the mill), BACK (taped down), RULED EDGE (the ticks run off it; toward you on the mill), PLAIN EDGE (toward the fixed jaw), DATUM END (the end nearest the 10, on the right on the mill: every graduation station counts from it), ZERO END."],
-  ["To buy", "Before Setup 6: 600-grit wet-or-dry paper and Simichrome polish, and the Flat Black 376855 enamel if none is on the shelf."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 5's edge break waits for it."],
+  ["To buy", "Setup 6: 600-grit wet-or-dry paper, Simichrome polish and, if none is on the shelf, Flat Black 376855 enamel."],
+  ["Bought, not received", "Setups 2 and 3: the 1/2 in carbide end mill; Setup 5: the air chamfer tool."],
 ]
 
 [cad]
@@ -277,6 +277,7 @@ engraver_projection_mm = 15.24
 id = "em-half"
 name = "T1 1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "engraver"
 name = "T2 30° V engraving bit, 0.1 mm tip, ESAO, on hand"

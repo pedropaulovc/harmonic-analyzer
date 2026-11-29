@@ -68,8 +68,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (top face to bottom face), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (the bar's 3/8 thickness as supplied)."],
-  ["To buy", "Before Setup 3: the pin gauge set (its .125 pin seats Setups 3 and 4)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 6's edge break waits for both."],
+  ["To buy", "Setups 3, 4 and 6: the pin-gauge set; Setup 6: the air chamfer tool's steel inserts."],
+  ["Bought, not received", "Setups 2–5: the 1/2 in carbide end mill; Setup 6: the air chamfer tool."],
 ]
 
 [cad]
@@ -219,6 +219,7 @@ drill_9_oal_mm = 88.9
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -251,6 +252,7 @@ ref = "deburring-set"
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
 ref = "pin-gauges"
+status = "to_order"
 
 [[tools]]
 id = "air-chamfer"

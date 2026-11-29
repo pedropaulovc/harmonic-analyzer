@@ -75,8 +75,8 @@ title = "This job"
 rows = [
   ["Finished", "Finished {{cad.east_end_width_min_in:.3dot}}–{{cad.east_end_width_max_in:.3dot}} wide (west end W to east end E), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} deep (back face K, left as bought, to the front face)."],
   ["Marks", "K the back face, E the east bar edge (later the east end), B the bottom face; keep them readable until Setup 7."],
-  ["To buy", "The .2510 reamer (Setup 6 waits for it); #0 steel wool, alcohol and cotton swabs (Setup 8 waits for them)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 7's edge break waits for both."],
+  ["To buy", "Setup 7: the air chamfer tool's steel inserts; Setup 8: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the .2510 reamer; Setup 7: the Class ZZ minus pin-gauge set and the air chamfer tool."],
 ]
 
 [cad]
@@ -208,6 +208,7 @@ reamer_oal_mm = 152.4
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -229,7 +230,7 @@ ref = "jig-drill-f"
 id = "reamer"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "to_order"
+status = "not_received"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -246,6 +247,7 @@ ref = "feeler-gauges"
 id = "pin-gauges"
 name = "Pin gauge set, class ZZ minus"
 ref = "pin-gauges"
+status = "not_received"
 
 [[tools]]
 id = "air-chamfer"

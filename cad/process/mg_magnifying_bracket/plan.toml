@@ -73,7 +73,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.outer_face_length_min_in:.2dot}}–{{cad.outer_face_length_max_in:.2dot}} long (F to O), {{cad.high_side_width_min_in:.2dot}}–{{cad.high_side_width_max_in:.2dot}} wide (L to H); the neck {{cad.neck_inner_face_thickness_min_in:.2dot}}–{{cad.neck_inner_face_thickness_max_in:.2dot}} thick, the foot {{cad.foot_underside_thickness_min_in:.3dot}}–{{cad.foot_underside_thickness_max_in:.3dot}}."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 9's edge break waits for both."],
+  ["To buy", "Setups 8–10: the pin gauges; Setup 9: the air chamfer tool's steel inserts; Setup 10: #0 steel wool, denatured alcohol and cotton swabs."],
+  ["Bought, not received", "Setups 2–5, 7 and 8: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 9: the air chamfer tool."],
 ]
 
 [cad]
@@ -297,6 +298,7 @@ tap_wrench_reach_max_mm = 167.89
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#2 centre drill"
@@ -313,6 +315,7 @@ ref = "jig-drill-7"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-1-4-20"
 name = "1/4-20 plug tap"
@@ -335,6 +338,11 @@ status = "not_received"
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
+status = "to_order"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges (Class ZZ set)"
+ref = "pin-gauges"
 status = "to_order"
 
 [[setups]]

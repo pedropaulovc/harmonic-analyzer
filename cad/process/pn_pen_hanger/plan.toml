@@ -101,8 +101,9 @@ rows = [
   ["Faces", "The strap's back (the drawing's back, away from the plates) and front (the plates' side); every face is the bar's as supplied."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
-  ["To buy", "To buy before Setup 5: the degreaser; before Setup 7: the pen rod MHA-PN-04 made (the slots are tried on it); before Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both."],
+  ["To buy", "Setup 4: the air chamfer tool's steel inserts; Setup 5: the degreaser; Setup 8: #0 steel wool, alcohol and cotton swabs."],
+  ["Bought, not received", "Setup 4: the air chamfer tool."],
+  ["To make", "Setups 7 and 8: the pen rod MHA-PN-04 (the slots are tried on it)."],
 ]
 
 [cad]

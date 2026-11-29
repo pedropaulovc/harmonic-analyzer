@@ -50,6 +50,9 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} thick, ({{cad.overall_length_in:.2f}}) long."],
   ["Fixture", "One blank at a time through Setups 2–5, on the fixture MHA-CH-13-TL-00 (made beforehand to its drawings)."],
+  ["To buy", "Setup 4: the .4000 reamer."],
+  ["Bought, not received", "Setups 2–4: the 1/2 in carbide end mill; Setups 4 and 6: the .400 minus pin gauge."],
+  ["To make", "Setups 2–5: the fixture MHA-CH-13-TL-00 (its own traveler)."],
 ]
 
 [cad]
@@ -312,6 +315,7 @@ eighth_mill_projection_max_mm = 12.7
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -328,6 +332,7 @@ ref = "drill-25-64"
 id = "hub-reamer"
 name = ".4000 reamer"
 ref = "reamer-4000"
+status = "to_order"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -340,6 +345,7 @@ ref = "jig-files"
 id = "fixture"
 name = "Fixture MHA-CH-13-TL-00"
 ref = "strap-sub-plate"
+status = "to_make"
 description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, hub plug TL-02, hub washer TL-VN-52 (a #10 SAE washer, McMaster 96659A104, picked by measurement in Setup 2), 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51 (McMaster 91255A267)"
 [[tools]]
 id = "tape"
@@ -356,6 +362,11 @@ id = "ca-accelerator"
 name = "CA accelerator"
 ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauge .400 minus (the minus set on order)"
+ref = "pin-gauges"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"

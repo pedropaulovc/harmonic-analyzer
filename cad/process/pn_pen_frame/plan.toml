@@ -73,7 +73,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_face_width_min_in:.3dot}}–{{cad.right_face_width_max_in:.3dot}} wide (L, the left face, to the right face), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (B, the bottom end with the tap, to T, the top end), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face to front face)."],
   ["Coolant", "Brass: no coolant on the end mills."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 8: the spring tap guide; Setup 9: the air chamfer tool."],
 ]
 
 [cad]
@@ -237,6 +237,7 @@ tap_wrench_reach_max_mm = 182.11
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -253,6 +254,7 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"

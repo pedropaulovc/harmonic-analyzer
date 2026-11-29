@@ -35,8 +35,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["To order", "To order (not on hand): the .257 and .261 pin gauges (pin-gauge set) for the bore check."],
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts are to buy: Setups 1 and 2 wait for them."],
+  ["To buy", "Setups 1 and 2: the AR's TCGT-21.51 HAL inserts; Setup 3: the .257 and .261 pin gauges."],
 ]
 
 [cad]

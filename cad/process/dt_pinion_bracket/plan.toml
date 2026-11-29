@@ -69,8 +69,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "Finished {{cad.broad_face_b_thickness_min_in:.3dot}}–{{cad.broad_face_b_thickness_max_in:.3dot}} thick (face A to face B)."],
-  ["To buy", "Not on hand, to buy before the job: the .2510 reamer and the seat's two Class ZZ pins (.157 plus, .160 minus)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
+  ["To buy", "Setups 1, 4 and 5: the Class ZZ .157 plus and .160 minus pins; Setup 5: the air chamfer tool's steel inserts."],
+  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .2510 reamer; Setup 5: the air chamfer tool."],
 ]
 
 [cad]
@@ -246,6 +246,7 @@ centre_drill_oal_mm = 31.75
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "Trade-size 1 carbide centre drill"
@@ -262,7 +263,7 @@ ref = "block-drill-5-16"
 id = "reamer-2510"
 name = ".2510 reamer"
 ref = "reamer-2510"
-status = "to_order"
+status = "not_received"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"

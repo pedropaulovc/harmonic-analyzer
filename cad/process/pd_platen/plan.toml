@@ -103,8 +103,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_edge_width_min_in:.2f}}–{{cad.right_edge_width_max_in:.2f}} long, {{cad.top_edge_height_min_in:.2f}}–{{cad.top_edge_height_max_in:.2f}} high, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick."],
-  ["To buy", "The two pin gauges before the final inspection; the Brass Black kit before Setup 8."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 7's edge break waits for it."],
+  ["To buy", "Setup 7: the B1 guide bore's plus and minus pin gauges; Setup 8: Birchwood Casey Brass Black, Cleaner-Degreaser and Barricade oil."],
+  ["Bought, not received", "Setups 2–6: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 7: the air chamfer tool."],
 ]
 
 [cad]
@@ -339,6 +339,7 @@ tap_stack_max_mm = 231.775
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill, 60°"
@@ -359,6 +360,7 @@ ref = "endmill-carbide-3fl-1-4"
 id = "tap-guide"
 name = "Fisher spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "tap-2-56"
 name = "#2-56 plug tap"
@@ -377,7 +379,7 @@ name = "Feeler gauges"
 ref = "feeler-gauges"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges {{cad.guide_b1_dia_min_in:.3dot}} plus, {{cad.guide_b1_dia_max_in:.3dot}} minus, TO BUY"
+name = "Pin gauges {{cad.guide_b1_dia_min_in:.3dot}} plus, {{cad.guide_b1_dia_max_in:.3dot}} minus"
 ref = "pin-gauges"  # A1-pin-set-061-500-combined and its plus set
 description = "Class ZZ pin gauges: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin (GO) and the {{cad.guide_b1_dia_max_in:.3dot}} minus pin (NO-GO)"
 status = "to_order"
