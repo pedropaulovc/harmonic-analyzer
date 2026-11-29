@@ -42,7 +42,6 @@ from _drawing_edges import visible_view_entities
 from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_attached_note
 from _drawing_notes import add_property_linked_note
-from _drawing_leaders import dimension_segments
 from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed, set_hidden_lines_visible
@@ -126,6 +125,39 @@ NOTCH_DETAIL_DIMENSIONS = {
     "NotchWidth": (0.1075, 0.201),
     "NotchDepth": (0.027, 0.155),
 }
+# DETAIL B (owner audit 2026-11-29, inside-corner seats): the cam's root into
+# the web face, R.004 MAX (dt_cylinder_gear_cam_root_spec).  The side view
+# shows the round as two silhouette arcs, and its import took the upper one
+# whichever corner the part's fillet pick named (farm run
+# 20261129T171200512Z: 0.15 mm off the upper arc), where the text had no lane
+# between the (.182) and (90°) lines.  A 15:1 crop of that corner holds the
+# one arc.  The fence centres CAM_ROOT_DETAIL_AIR_MM above the cam and off the
+# web (+Z), so the corner and both of the round's tangent points sit inside it
+# and the air fills its upper left.
+CAM_ROOT_DETAIL_LETTER = "B"
+CAM_ROOT_DETAIL_SCALE = (15, 1)
+CAM_ROOT_DETAIL_RADIUS_MM = 1.0
+CAM_ROOT_DETAIL_AIR_MM = 0.4
+CAM_ROOT_DETAIL_FOCUS_MM = (
+    CAM_X,
+    CAM_Y + CAM_DIA / 2.0 + CAM_ROOT_DETAIL_AIR_MM,
+    FACE_WIDTH + CAM_ROOT_DETAIL_AIR_MM,
+)
+# Top right, over the (90°) arc (top y ~359), the (.182) row (y ~336) and
+# the stacking text (y ~363), right of the gear data's longest row (x ~149 at
+# y ~388): the circle spans x 180..210, y 375..405.  The label stands right of
+# it, centred at x 238 short of the right border (266.7).
+CAM_ROOT_DETAIL_CENTER = (0.195, 0.390)
+CAM_ROOT_DETAIL_LABEL_XY = (0.238, 0.400)
+# The side view's letter, up-left of the corner (sheet ~(206, 306)): left of
+# the cam rim's extension line (x 199.4), right of the (90°) arc (x ~184 at
+# this height) and its text (to x ~183), under the (.182) row.
+CAM_ROOT_DETAIL_LETTER_XY = (0.1935, 0.316)
+# The value alone (a single-limit corner radius is not a tight band, rule 4;
+# why it is .004 is in the necessity register), up-left of the circle on the
+# round's centre side: its leader reaches the arc through the crop's air
+# above the cam's top line and left of the web, its arc extension drawn.
+CAM_ROOT_DETAIL_DIMENSIONS = {"CamRootR": (0.166, 0.410)}
 
 # Machinist review r1 named the mate at every tight band (rule 4), which
 # grows the callouts; the lanes below are sized for them (sheet mm, gear
@@ -165,14 +197,6 @@ RIGHT_KEEP = {
     "OutsideDia": (0.238, RIGHT_CENTER[1]),
     "FaceWidth": (0.205, 0.220),
     "OverallThickness": (0.237, 0.363),
-    # The cam root's R.004 MAX (dt_cylinder_gear_cam_root_spec) on the cam's
-    # lower corner into the web face (sheet ~(206, 260)): the text stands
-    # down and left of it, in the free lane between the front view's teeth
-    # (x ~172 at this height) and the side view's web (x ~206), under the
-    # eccentricity's text (y 257, x ~159..186).  The value alone: a
-    # single-limit corner radius is not a tight band (rule 4); why it is
-    # .004 is in the necessity register.
-    "CamRootR": (0.192, 0.243),
 }
 # Face width's text leaves its dimension line for the free lower-right lane:
 # at (0.225, 0.220) the OD's lower extension line (y 221.7) ran through it and
@@ -623,31 +647,145 @@ def _pattern_notch_reference(adapter: Any, annotations: list[Any]) -> Any:
     return set_reference_dimension(adapter, matches[0], label="pattern-to-CAM-notch reference")
 
 
-def _dress_cam_root(adapter: Any, view: Any, annotations: list[Any]) -> None:
-    """Prove the side view's import prints the model's cam root as a radial
-    R.004 MAX (dt_cylinder_gear_cam_root_spec) on the round's lower arc, the
-    one its text (RIGHT_KEEP) stands by, its leader reaching the arc through
-    an arc extension (draw_dt_crank_handle_pivot_screw._dress_head_seat)."""
+@_telemetry.traced("cylinder_gear.cam_root_detail")
+def _cam_root_detail(adapter: Any, right: Any) -> Any:
+    """Native 15:1 detail of the side view's cam root (DETAIL B), as
+    draw_dt_crank_handle_pivot_screw._side_detail: fence, scale, outline,
+    label and letter each read back.  Its tangent edges are hidden: the
+    round's cam-side tangent circle would print a line across the cam 1.5 mm
+    off the web face."""
+    name = f"detail {CAM_ROOT_DETAIL_LETTER}"
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    parent = _early_bound(right, "IView")
+    if not drawing.ActivateView(view_name(adapter, right)):
+        raise RuntimeError(f"failed to activate {name}'s parent side view")
+    draw.ClearSelection2(True)
+    center = _project_mm(adapter, right, CAM_ROOT_DETAIL_FOCUS_MM, label=f"{name} fence centre")
+    view_scale = VIEW_SCALE[0] / VIEW_SCALE[1]
+    sheet_xy = [
+        center,
+        (center[0] + CAM_ROOT_DETAIL_RADIUS_MM * view_scale / 1000.0, center[1]),
+    ]
+    sketch = _early_bound(parent.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in sheet_xy:
+        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    # Straight to the database: an inferred circle snaps onto nearby edges
+    # (draw_dt_pinion_lever r2), and this fence sits on the corner.
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        fence = manager.CreateCircle(*points[0], *points[1])
+    finally:
+        manager.AddToDB = previous_add_to_db
+    if fence is None:
+        raise RuntimeError(f"failed to create {name}'s fence")
+    arc = _early_bound(fence, "ISketchArc")
+    placed = _early_bound(arc.GetCenterPoint2(), "ISketchPoint")
+    placed_centre = [float(adapter._get_attr_or_call(placed, axis)) for axis in "XY"]
+    if math.dist(placed_centre, points[0][:2]) > 1e-9 or not math.isclose(
+        float(arc.GetRadius()), math.dist(points[0][:2], points[1][:2]), abs_tol=1e-9
+    ):
+        raise RuntimeError(f"{name}'s fence moved from where it was placed")
+    draw.ClearSelection2(True)
+    if not _early_bound(fence, "ISketchSegment").Select4(False, None):
+        raise RuntimeError(f"failed to select {name}'s fence")
+    detail = drawing.CreateDetailViewAt4(
+        *CAM_ROOT_DETAIL_CENTER,
+        0.0,
+        0,  # swDetViewSTANDARD
+        *CAM_ROOT_DETAIL_SCALE,
+        CAM_ROOT_DETAIL_LETTER,
+        1,  # swDetCircleCIRCLE
+        True,
+        False,
+        False,
+        5,
+    )
+    if detail is None:
+        raise RuntimeError(f"CreateDetailViewAt4 returned no {name}")
+    detail = _early_bound(detail, "IView")
+    detail.ScaleRatio = double_array([float(value) for value in CAM_ROOT_DETAIL_SCALE])
+    draw.ClearSelection2(True)
+    draw.EditRebuild3()
+    ratio = tuple(float(value) for value in detail.ScaleRatio)
+    if len(ratio) != 2 or not math.isclose(
+        ratio[0] / ratio[1], CAM_ROOT_DETAIL_SCALE[0] / CAM_ROOT_DETAIL_SCALE[1]
+    ):
+        raise RuntimeError(f"{name} scale {ratio!r}, expected {CAM_ROOT_DETAIL_SCALE!r}")
+    outline = tuple(float(value) for value in detail.GetOutline())
+    position = tuple(float(value) for value in detail.Position)
+    if len(outline) != 4 or len(position) != 2:
+        raise RuntimeError(f"{name} has invalid bounds")
+    span = (
+        2.0
+        * CAM_ROOT_DETAIL_RADIUS_MM
+        * CAM_ROOT_DETAIL_SCALE[0]
+        / CAM_ROOT_DETAIL_SCALE[1]
+        / 1000.0
+    )
+    _telemetry.info(
+        f"{name} outline {outline[2] - outline[0]:.5f} x "
+        f"{outline[3] - outline[1]:.5f} m (fence {span:.5f})"
+    )
+    if min(outline[2] - outline[0], outline[3] - outline[1]) < 0.95 * span:
+        raise RuntimeError(f"{name} is smaller than its fence: {outline}")
+    target = [
+        position[axis]
+        + CAM_ROOT_DETAIL_CENTER[axis]
+        - (outline[axis] + outline[axis + 2]) / 2.0
+        for axis in range(2)
+    ]
+    if not detail.SetViewPosition(double_array(target), False):
+        raise RuntimeError(f"failed to position {name}")
+    detail.SetDisplayTangentEdges2(0)  # swTangentEdgesHidden
+    if int(detail.GetDisplayTangentEdges2()) != 0:
+        raise RuntimeError(f"failed to hide {name}'s tangent edges")
+    detail.UpdateViewDisplayGeometry()
+    draw.EditRebuild3()
+    notes = tuple(_read_member(detail, "GetNotes") or ())
+    if len(notes) != 1:
+        raise RuntimeError(f"expected one native {name} label, found {len(notes)}")
+    note = _early_bound(notes[0], "INote")
+    annotation = _early_bound(_read_member(note, "GetAnnotation"), "IAnnotation")
+    label_xyz = (*CAM_ROOT_DETAIL_LABEL_XY, 0.0)
+    if not annotation.SetPosition2(*label_xyz):
+        raise RuntimeError(f"failed to position {name}'s label")
+    draw.EditRebuild3()
+    actual = tuple(float(value) for value in _read_member(annotation, "GetPosition"))
+    if math.dist(actual, label_xyz) > 1e-8:
+        raise RuntimeError(f"{name}'s label position did not persist: {actual}")
+    circles = [
+        _early_bound(raw, "IDetailCircle")
+        for raw in (_read_member(parent, "GetDetailCircles") or ())
+    ]
+    if [str(circle.GetLabel()) for circle in circles] != [CAM_ROOT_DETAIL_LETTER]:
+        raise RuntimeError(
+            f"expected one {name} circle on the side view, found "
+            f"{[str(circle.GetLabel()) for circle in circles]}"
+        )
+    circles[0].SetLabelPosition(*CAM_ROOT_DETAIL_LETTER_XY)
+    draw.EditRebuild3()
+    letter = tuple(float(value) for value in circles[0].GetLabelPosition())
+    if len(letter) != 2 or math.dist(letter, CAM_ROOT_DETAIL_LETTER_XY) > 1e-8:
+        raise RuntimeError(f"{name}'s letter did not persist: {letter}")
+    return detail
+
+
+def _dress_cam_root(adapter: Any, annotations: list[Any]) -> None:
+    """Prove detail B's import prints the model's cam root as a radial
+    R.004 MAX (dt_cylinder_gear_cam_root_spec), its leader reaching the arc
+    through an arc extension (draw_dt_crank_handle_pivot_screw._dress_head_seat)."""
     label = "MHA-DT-12 CamRootR"
     matches = [a for a in annotations if dimension_name(adapter, a) == "CamRootR"]
     if len(matches) != 1:
-        raise RuntimeError(f"expected one {label}, got {len(matches)}")
-    corners = {
-        side: model_point_in_view(
-            adapter,
-            view,
-            (CAM_X / 1000.0, (CAM_Y + sign * CAM_DIA / 2.0) / 1000.0, FACE_WIDTH / 1000.0),
-            label=f"cam root {side} corner",
-        )
-        for side, sign in (("lower", -1.0), ("upper", 1.0))
-    }
-    ends = [point for segment in dimension_segments(matches[0]) for point in segment]
-    off = {side: min(math.dist(point, xy) for point in ends) for side, xy in corners.items()}
-    if not off["lower"] < off["upper"]:
-        raise RuntimeError(
-            f"{label} attached to the round's upper arc "
-            f"({off['upper'] * 1000:.2f} mm off it, {off['lower'] * 1000:.2f} mm off the lower one)"
-        )
+        raise RuntimeError(f"expected one {label} in detail B, got {len(matches)}")
     radius = _early_bound(
         _early_bound(matches[0], "IAnnotation").GetSpecificAnnotation(),
         "IDisplayDimension",
@@ -730,6 +868,7 @@ def build(adapter: Any) -> dict[str, str]:
     # HLV changes remain pending until Windows repaints. This documented view
     # barrier makes the new display geometry available synchronously to import.
     _early_bound(detail, "IView").UpdateViewDisplayGeometry()
+    root_detail = _cam_root_detail(adapter, right)
     source_model = _early_bound(
         _early_bound(front, "IView").ReferencedDocument, "IModelDoc2"
     )
@@ -742,6 +881,10 @@ def build(adapter: Any) -> dict[str, str]:
     curate_view_dimensions(
         adapter, detail, keep=NOTCH_DETAIL_DIMENSIONS, view_label="notch detail"
     )
+    # The cam root's radius likewise, so the side view's import never takes it.
+    root_annotations = curate_view_dimensions(
+        adapter, root_detail, keep=CAM_ROOT_DETAIL_DIMENSIONS, view_label="cam root detail"
+    )
     front_annotations = curate_view_dimensions(
         adapter, front, keep=FRONT_KEEP, view_label="front"
     )
@@ -751,14 +894,19 @@ def build(adapter: Any) -> dict[str, str]:
     detail_annotations = _check_notch_dimensions(
         adapter, front, right, detail, original_notch
     )
-    annotations = [*front_annotations, *right_annotations, *detail_annotations]
+    annotations = [
+        *front_annotations,
+        *right_annotations,
+        *detail_annotations,
+        *root_annotations,
+    ]
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     # Every place the part authored (drawing-simplicity-policy.md `How the repository implements the guidelines`) must have survived the
     # import: a dimension that fell back to the sheet default would print a
     # band nobody specified.
     assert_imported_precision(adapter, annotations, GEAR_DRAWING_PRECISION_BY_NAME)
     _pattern_notch_reference(adapter, annotations)
-    _dress_cam_root(adapter, right, right_annotations)
+    _dress_cam_root(adapter, root_annotations)
     # Keep the controlled face-width value while moving only its text outside
     # the side-view extension lines; the offset leader returns to the dimension.
     offset_dimension_text(

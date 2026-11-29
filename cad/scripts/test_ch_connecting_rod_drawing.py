@@ -142,6 +142,7 @@ def test_analytic_volumes_follow_the_fork_geometry() -> None:
         + rod.step_corner_volume()
         - rod.strap_bore_volume()
         - rod.pin_hole_volume()
+        - 2.0 * rod.RING_BORE_CHAMFER_VOLUME_MM3
     )
     assert 0.0 < rod.finished_volume() < rod.boss_volume()
 
@@ -1040,14 +1041,32 @@ def test_rod_feature_bands_are_the_printed_ones() -> None:
 def test_both_strap_bore_mouths_clear_the_cam_root_and_stay_on_the_sheet() -> None:
     """Owner audit 2026-11-29 (inside-corner seats): the ring bears on the
     MHA-DT-12 web, so both bore mouths print .010 X 45° on the bore's process
-    line and one line names what they clear; the raised block keeps every
-    row above the bottom border (inner border 0.0127 m, ~6 mm a row)."""
+    line, the block's words held to two lines (rule 7: what they clear is the
+    necessity register's), every row above the bottom border (inner border
+    0.0127 m, ~6 mm a row)."""
     import ch_connecting_rod_ring_seat_spec as ring
 
     callout = drawing.FRONT_CALLOUTS["StrapBoreDia"]
     rows = callout.splitlines()
-    assert rows[0] == "BORE, .010 X 45\u00b0 BOTH ENDS"
-    assert rows[-1] == "CHAMFERS CLEAR CAM ROOT"
-    assert ring.RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM
-    _, y = drawing.FRONT_KEEP["StrapBoreDia"]
+    assert rows == [
+        "BORE, .010 X 45\u00b0 BOTH ENDS",
+        "RUNNING FIT ON MHA-DT-12",
+        "(CLEARANCE .008-.015)",
+    ]
+    # The face land runs to the least OD the sheet allows (1.61 at .XX).
+    places = ch_connecting_rod_notes.DRAWING_PRECISION["RingProfile"]["RingOuterDia"]
+    assert ring.RING_OUTER_DIA_PLACES == places
+    assert ring.RING_OUTER_DIA_MIN == pytest.approx(1.60 * 25.4)
+    assert ring.RING_FACE_LAND_WORST_MM == pytest.approx(0.166 * 25.4)
+    assert ring.RING_FACE_LAND_WORST_MM >= WALL_TARGET_MM + ring.SIZE_READING_MM
+    x, y = drawing.FRONT_KEEP["StrapBoreDia"]
     assert y - len(rows) * 0.006 - 0.0025 > 0.0127
+    # The block (centred, ~2.58 mm a character) starts right of the overall
+    # (7.23)'s dimension line; its rows run under the ring's bottom, and the
+    # value line beside it ends short of the ring's left side.
+    half = max(map(len, rows)) * 0.00258 / 2.0
+    assert x - half > drawing.OVERALL_TEXT_XY[0] + 0.003
+    centre_x, centre_y = drawing._sheet_xy(0.0, 0.0)
+    ring_r = ch_connecting_rod_spec.RING_OUTER_DIA / 2000.0
+    assert y - 0.006 + 0.002 < centre_y - ring_r
+    assert x + len("Ø1.213 +.005") * 0.00258 / 2.0 < centre_x - ring_r

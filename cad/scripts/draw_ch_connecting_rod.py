@@ -64,6 +64,7 @@ from _drawing_gdt import add_datum_feature, add_feature_control_frame
 from _drawing_leaders import set_near_side_diameter
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
+from _gear_drawing_entities import visible_circle_edge
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
@@ -194,8 +195,11 @@ FRONT_KEEP = {
     # meeting the rims (inside the ring the texts sat on the ring's ink). The
     # outer's text stands clear right of the centre distance's line (r1).
     "RingOuterDia": (0.145, 0.100),
-    # Raised .004 off the bottom border for the chamfer's rows below it.
-    "StrapBoreDia": (0.130, 0.044),
+    # Right of the overall (7.23)'s dimension line (x OVERALL_TEXT_XY): the
+    # chamfer's longer first row put the block's left end on its lower arrow
+    # and the left view's ring-bottom extension line at x 0.130 (machinist
+    # review, farm run 20261129T171200512Z).
+    "StrapBoreDia": (0.137, 0.040),
     # Right of the shank, so the flanks never strike the value.
     "ShankWidthDim": (0.198, 0.150),
     "ForkWidthDim": _sheet_xy(0.0, FORK_TOP_Y + 8.0),
@@ -218,9 +222,9 @@ NEAR_SIDE_DIAMETERS = ("RingOuterDia", "StrapBoreDia")
 # that names its pin and the matched fit once (rule 4, fan-out round 4: named
 # at the callout too, the mate printed twice).  The bore's two mouths carry
 # .010 X 45° at .XXX, typed from ch_connecting_rod_ring_seat_spec on the
-# process line (pd_transgear_arm_plate_notes.PRESS_HOLE_CALLOUT's form), and
-# one line of words names what they clear: MHA-DT-12's cam root, R.004 MAX
-# (owner audit 2026-11-29, inside-corner seats; rule 3).
+# process line (pd_transgear_arm_plate_notes.PRESS_HOLE_CALLOUT's form); what
+# they clear (MHA-DT-12's cam root, R.004 MAX, owner audit 2026-11-29) is the
+# necessity register's, not a third line of words (rule 7).
 _CLEARANCE_LEAST, _CLEARANCE_MOST = STRAP_DIAMETRAL_CLEARANCE
 
 
@@ -233,8 +237,7 @@ FRONT_CALLOUTS = {
     "StrapBoreDia": (
         f"BORE, {_inch(RING_BORE_CHAMFER, RING_BORE_CHAMFER_PLACES)} X 45\u00b0 BOTH ENDS\n"
         f"RUNNING FIT ON {CAM_NUMBER}\n"
-        f"(CLEARANCE {_inch(_CLEARANCE_LEAST, 3)}-{_inch(_CLEARANCE_MOST, 3)})\n"
-        "CHAMFERS CLEAR CAM ROOT"
+        f"(CLEARANCE {_inch(_CLEARANCE_LEAST, 3)}-{_inch(_CLEARANCE_MOST, 3)})"
     ),
     "ForkWidthDim": "FULL R",
     "PinHoleDia": f"REAM THRU\nSEE NOTE {PIN_FIT_NOTE_NUMBER}",
@@ -1045,6 +1048,12 @@ def build(adapter: Any) -> dict[str, str]:
     # pick snapped to the crown arc (read 145.07); the left rim is on the pin
     # circle, clear of the wider crown.
     ring_rim = _sheet_xy(-RING_BORE_DIA / 2.0, 0.0)
+    # The strap bore's own rim, by its radius: the mouth chamfers ring it with
+    # a second circle .010 out on this 1:1 view, .25 mm from every pick on
+    # the bore (ch_connecting_rod_ring_seat_spec), so the centre distance,
+    # datum A, datum B's offset and the bore's finish take the edge itself
+    # and keep their sheet points only as landings.
+    bore_edge = visible_circle_edge(adapter, front, RING_BORE_DIA)
     pin_rim = _sheet_xy(-_PIN_HOLE_DIA / 2.0, CENTER_DISTANCE)
     centre_distance = add_edge_dimension(
         adapter,
@@ -1053,6 +1062,7 @@ def build(adapter: Any) -> dict[str, str]:
         p1=pin_rim,
         text_xy=(0.125, FRONT_CENTER[1]),
         label="rod centre distance",
+        entities=(bore_edge, None),
     )
     assert_dimension_measures(
         adapter,
@@ -1078,7 +1088,8 @@ def build(adapter: Any) -> dict[str, str]:
     add_datum_feature(
         adapter,
         front,
-        edge_xy=DATUM_A_EDGE,
+        entity=bore_edge,
+        leader_attach_xy=DATUM_A_EDGE,
         symbol_xy=DATUM_A_SYMBOL,
         datum="A",
         label="strap bore axis",
@@ -1106,6 +1117,7 @@ def build(adapter: Any) -> dict[str, str]:
         p1=ring_rim,
         text_xy=DATUM_B_FROM_A_TEXT_XY,
         label="datum B from datum A",
+        entities=(None, bore_edge),
         orientation="horizontal",
     )
     set_arc_endpoints_to_center(adapter, datum_b_offset, label="datum B from datum A")
@@ -1136,7 +1148,8 @@ def build(adapter: Any) -> dict[str, str]:
     add_surface_finish(
         adapter,
         front,
-        edge_xy=BORE_FINISH_EDGE,
+        entity=bore_edge,
+        leader_attach_xy=BORE_FINISH_EDGE,
         symbol_xy=BORE_FINISH_SYMBOL,
         control=surface_finish_by_key(SURFACE_FINISHES, "strap_bore"),
         label="strap bore finish",

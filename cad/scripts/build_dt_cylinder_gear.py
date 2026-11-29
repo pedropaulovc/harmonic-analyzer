@@ -485,8 +485,10 @@ def build(adapter) -> dict[str, str]:
 
     # The cam's root into the web face (z = FACE_WIDTH): the cam circle's
     # whole edge there (the cam lies wholly inside the root web, so the edge
-    # is one closed circle), picked at the cam's -Y side, under the bore:
-    # the side view's lower corner, where draw_dt_cylinder_gear prints it.
+    # is one closed circle), picked at the cam's -Y side, under the bore.
+    # The pick does not steer the side view's radial onto either silhouette
+    # arc (it landed on the upper one, farm run 20261129T171200512Z), so
+    # draw_dt_cylinder_gear prints it in detail B, a crop of that corner.
     check(
         "fillet cam root",
         adapter.add_fillet(

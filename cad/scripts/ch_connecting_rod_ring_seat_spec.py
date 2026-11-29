@@ -55,10 +55,16 @@ CAM_ROOT_AIR_MIN = round(
 )
 
 # The ring's face land on the web: from the largest bore's mouth at the
-# chamfer's largest leg out to the ring's broken outside corner.  It stays a
-# wall (rule 17's target), not a rim.
+# chamfer's largest leg out to the least OD's broken outside corner (1.61 at
+# the title block's .XX, ch_connecting_rod_notes.DRAWING_PRECISION).  It
+# stays a wall (rule 17's target), not a rim.
+RING_OUTER_DIA_PLACES = 2
+RING_OUTER_DIA_MIN = round(
+    RING_OUTER_DIA + printed_deviations(RING_OUTER_DIA, RING_OUTER_DIA_PLACES, unit=UNIT)[0],
+    6,
+)
 RING_FACE_LAND_WORST_MM = round(
-    (RING_OUTER_DIA - (RING_BORE_DIA + RING_BORE_DIA_BAND[0])) / 2.0
+    (RING_OUTER_DIA_MIN - (RING_BORE_DIA + RING_BORE_DIA_BAND[0])) / 2.0
     - RING_BORE_CHAMFER_LIMITS[1]
     - edge_break_chamfer_mm(unit=UNIT),
     6,

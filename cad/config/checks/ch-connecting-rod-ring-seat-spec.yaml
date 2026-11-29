@@ -11,5 +11,5 @@ checks:
     check: "RING_FACE_LAND_WORST_MM"
     kind: wall
     reason: "the ring's face land on the web thins below target"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): (RING_OUTER_DIA 1.61 - bore 1.218) / 2 - chamfer .015 - edge break .010 = .171 >= WALL_TARGET_MM .080"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): (RING_OUTER_DIA_MIN 1.60, the 1.61 OD at its .XX least, - bore 1.218) / 2 - chamfer .015 - edge break .010 = .166 >= WALL_TARGET_MM .080 + .001"
     basis: worst_case

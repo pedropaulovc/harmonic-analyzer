@@ -289,6 +289,7 @@ def test_every_marked_dimension_has_exactly_one_view_owner() -> None:
             drawing.FRONT_KEEP,
             drawing.RIGHT_KEEP,
             drawing.NOTCH_DETAIL_DIMENSIONS,
+            drawing.CAM_ROOT_DETAIL_DIMENSIONS,
         )
         for name in view_dimensions
     )
@@ -312,7 +313,8 @@ def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
     assert cam_root.CAM_ROOT_TOL_TYPE == 6  # swTolMAX
     assert cam_root.GEAR_DRAWING_DIMENSIONS["CamRootFillet"] == {"CamRootR"}
     assert cam_root.GEAR_DRAWING_PRECISION_BY_NAME["CamRootR"] == 3
-    assert "CamRootR" in drawing.RIGHT_KEEP and "CamRootR" not in drawing.DIMENSION_CALLOUTS
+    assert set(drawing.CAM_ROOT_DETAIL_DIMENSIONS) == {"CamRootR"}
+    assert "CamRootR" not in drawing.DIMENSION_CALLOUTS
     assert ring.RING_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.015 * inch))
     assert ring.RING_CAM_CONTACT_GAP_MIN == 0.0
     assert ring.CAM_ROOT_AIR_MIN == pytest.approx(0.001 * inch)
@@ -323,12 +325,32 @@ def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
     swept = 2.0 * math.pi * (r * big_r**2 * (1 - math.pi / 4) + big_r**3 * (10 - 3 * math.pi) / 12)
     assert cam_root.CAM_ROOT_VOLUME_MM3 == pytest.approx(swept)
     assert 0.0 < cam_root.CAM_ROOT_VOLUME_MM3 < 1.0
-    # The text stands left of the side view's web and under the eccentricity.
-    x, y = drawing.RIGHT_KEEP["CamRootR"]
-    half = len("R.004 MAX") * 0.00275 / 2.0
-    web_x = drawing.RIGHT_CENTER[0] - (spec.FACE_WIDTH - spec.OVERALL_THICKNESS / 2.0) * 0.0015
-    assert x + half < web_x
-    assert y < drawing.FRONT_KEEP["CamCy"][1] - 0.008
+    # DETAIL B's fence takes in the corner and both of the round's tangent
+    # points, on the cam's +Y side where the side view's import landed.
+    _, y_focus, z_focus = drawing.CAM_ROOT_DETAIL_FOCUS_MM
+    top = drawing.CAM_Y + spec.CAM_DIA / 2.0
+    for y, z in (
+        (top, spec.FACE_WIDTH),
+        (top + big_r, spec.FACE_WIDTH),
+        (top, spec.FACE_WIDTH + big_r),
+    ):
+        assert math.dist((y, z), (y_focus, z_focus)) < drawing.CAM_ROOT_DETAIL_RADIUS_MM - 0.3
+    assert z_focus > spec.FACE_WIDTH and y_focus > top  # its centre is in the air
+    # The circle, its label and the radius stand in the free top-right lane:
+    # under the top border, over the (90°) arc and the stacking text, right
+    # of the gear data's longest row.
+    scale = drawing.CAM_ROOT_DETAIL_SCALE[0] / drawing.CAM_ROOT_DETAIL_SCALE[1]
+    crop = drawing.CAM_ROOT_DETAIL_RADIUS_MM * scale / 1000.0
+    cx, cy = drawing.CAM_ROOT_DETAIL_CENTER
+    border_top, border_right = 0.4318 - 0.0127, 0.2794 - 0.0127
+    assert cy + crop < border_top - 0.010
+    assert cy - crop > drawing.RIGHT_KEEP["OverallThickness"][1] + 0.010
+    assert cx - crop > 0.149 + 0.025
+    label_x, label_y = drawing.CAM_ROOT_DETAIL_LABEL_XY
+    assert cx + crop < label_x - 0.017 and label_x + 0.017 < border_right
+    x, y = drawing.CAM_ROOT_DETAIL_DIMENSIONS["CamRootR"]
+    half = len("R.004 max.") * 0.00275 / 2.0
+    assert x + half < cx - crop * math.cos(math.radians(45.0)) and y < border_top - 0.004
 
 
 def test_the_part_owns_every_printed_decimal_place() -> None:

@@ -298,6 +298,7 @@ def finished_volume() -> float:
         + step_corner_volume()
         - strap_bore_volume()
         - pin_hole_volume()
+        - 2.0 * RING_BORE_CHAMFER_VOLUME_MM3
     )
 
 
