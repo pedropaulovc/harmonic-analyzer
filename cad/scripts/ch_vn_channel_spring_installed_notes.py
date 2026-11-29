@@ -17,6 +17,7 @@ at its tolerance.
 from __future__ import annotations
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 
 
 MATCHED_SET_SIZE = len(_config.channels())
@@ -25,6 +26,6 @@ MATCH_TOLERANCE_PERCENT = float(
 )
 
 DRAWING_NOTES = (
-    f"MATCHED SET OF {MATCHED_SET_SIZE}: RATE WITHIN "
-    f"\u00b1{MATCH_TOLERANCE_PERCENT:.2f}% OF SET MEAN (SEE ASSEMBLY.MD)."
+    f"MATCHED SET OF {MATCHED_SET_SIZE}: RATES "
+    f"\u00b1{MATCH_TOLERANCE_PERCENT:.2f}% OF MEAN (SEE {INSTRUCTIONS})."
 )

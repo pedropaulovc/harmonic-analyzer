@@ -249,7 +249,7 @@ def test_setting_table_carries_the_settings_no_visible_dimension_does() -> None:
     assert cut["SET TO / ACCEPT"] == f"{notes.HANGER_STACK} + {notes.HANGER_FIT_CUT}"
     assert cut["MEASURE FIRST"].startswith(f"{notes.HANGER_STACK} = ")
     feeler = notes._length(notes.SEAT_FEELER_MM, 3)
-    assert feeler == ".002"
+    assert feeler == ".005"
     assert rows[notes.SEAT_ROW]["SET TO / ACCEPT"] == f"NO {feeler} FEELER ENTERS"
     assert notes.ROCK_TRAVEL_MIN == ".295 MIN"
     assert rows[notes.ROCK_ROW]["SET TO / ACCEPT"].startswith(notes.ROCK_TRAVEL_MIN)

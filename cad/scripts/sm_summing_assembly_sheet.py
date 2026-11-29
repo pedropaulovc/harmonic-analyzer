@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 
 import _config
+from _assembly_instructions import PRINTED_NAME as INSTRUCTIONS
 import ha_harmonic_analyzer_assembly_steps as ha_steps
 import fr_top_frame_spec as top_frame
 import sm_vn_knife_mount_dowel_spec as knife_dowel
@@ -67,8 +68,11 @@ DRAWING_DIMENSIONS = {
 LEVEL_TOLERANCE_DEG = float(_config.title_block("angular")["value_deg"])
 if LEVEL_TOLERANCE_DEG + 1.0 >= KNIFE_FREE_ROCK_FLOOR_DEG:
     raise AssertionError("the level tolerance eats the knife edge's free rock")
-# The feeler check 1 tries round each mount's clamped top seat.
-SEAT_FEELER_MM = 0.0508  # .002
+# The feeler check 1 tries round each mount's clamped top seat, at the title
+# block's three-place grade: owner ruling 2026-11-28 (Pedro, #3787 machinist
+# review, over-specification of the .002 leaf with no necessity entry) set
+# the .005 leaf; the mount not turning about its dowel by hand stays.
+SEAT_FEELER_MM = 0.127  # .005
 # Step 3 sets each MHA-MG-01 flange hole on its REF bracket-tap station to
 # the title block's three-place band, the band the station prints at.
 BRACKET_STATION_TOL_MM = (
@@ -174,7 +178,7 @@ DIMENSION_CALLOUTS = {
 # carries prints as a setting-table row built from the spec/sheet symbols.
 # Check 1 runs once both mounts are tightened (6H), not at 5C, while the
 # rear mount is still finger-tight.
-SETTING_TABLE_TITLE = "SETTING TABLE - ASSEMBLY.MD STEPS CITE EACH ROW"
+SETTING_TABLE_TITLE = f"SETTING TABLE - {INSTRUCTIONS} STEPS CITE EACH ROW"
 SETTING_TABLE_HEADER = (
     "ROW",
     "STEP",
@@ -191,7 +195,7 @@ ROCK_ROW = "4"
 # prints as a row the step and check cite, not as a sheet note (machinist
 # review, farm run 20261119T233258920Z, gating clarity: step 10 cited no row).
 # Its instrument prints as step 10 names it (codjiflo #3128): the seat row's
-# acceptance reads "NO .002 FEELER ENTERS" so the wider CHECK WITH column
+# acceptance reads "NO .005 FEELER ENTERS" so the wider CHECK WITH column
 # still fits the top border.
 LEVEL_ROW = "5"
 LEVEL_GAUGE = "DIGITAL ANGLE GAUGE"
@@ -249,7 +253,7 @@ def setting_row(row: str) -> str:
 
 
 # --- Fitter package text ----------------------------------------------------------
-EXPLODED_CAPTION = "EXPLODED VIEW - FIT-UP STEPS IN ASSEMBLY.MD"
+EXPLODED_CAPTION = f"EXPLODED VIEW - FIT-UP STEPS IN {INSTRUCTIONS}"
 ASSEMBLED_NOTES = (
     "NOTES:",
     "1. NOT SHOWN: TOP FRAME MHA-FR-02. EACH KNIFE-MOUNT TOP SEAT CLAMPS TO "

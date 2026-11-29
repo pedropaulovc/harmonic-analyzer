@@ -1,12 +1,13 @@
 # Why the MHA-CH-VN-50 sheet's matched-set line is tighter than the supplier's
 # RATE 1.00 ±.10 LBF/IN (McMaster-Carr 9432K31, confirmed on the live product
 # page 2026-11-28). Owner ruling 2026-11-28 (Pedro, #3709): the matching
-# requirement stays printed as one line, its procedure moves to ASSEMBLY.md,
+# requirement stays printed as one line, its procedure moves to the
+# assembly instructions (ASSEMBLY.md),
 # and error_budget.yaml spring_rate stays at 1.25 %. Read by the machinist
 # review only.
 necessity:
   - id: N-01
-    feature: "MATCHED SET OF 20 note: rate within ±1.25% of set mean"
+    feature: "MATCHED SET OF 20 note: rates ±1.25% of mean"
     kind: trace
     reason: "each spring's rate sets its channel's gain at the pen"
     source: "error_budget.yaml critical_features.spring_rate (1.25 pct, gain 1 %/% via spring_force_model.channel_response); check:budget (cad/scripts/error_budget.py, main 62cdb377e8, 2026-11-28): at 1.25 % it closes (scatter MAE 0.219, total MAE 0.404 vs benchmark 0.7, pair_1_20 expected worst 1.971 vs 2.0); at the supplier's 10 % it fails (scatter MAE 0.887 > 0.3, scatter p99 max 4.638 > 1.5, pair worst 4.428 > 2.0 with 93 % of machines over, total MAE 0.953 > 0.7). tolerance-policy.md, spring rate. Owner ruling 2026-11-28, #3709"

@@ -114,6 +114,13 @@ DIMENSION_BELOW_CALLOUTS = {KEEPER_X_DIMENSION: KEEPER_TAP_WALL_TEXT}
 if not set(DIMENSION_BELOW_CALLOUTS) <= set(DIMENSION_FEATURE):
     raise AssertionError("a below-callout names no marked dimension")
 
+# The keeper foot screw's printed torque: owner ruling 2026-11-28 (Pedro),
+# #3787 machinist review, rule 23 (the lever bank lifts the fulcrum shaft
+# into the lugs, 14.9 N per keeper at rest, 25.0 N bound; the lug lifts off
+# at 0.367 x the screw's preload, ~237 N at this torque). Exception
+# CH-00-keeper-single-screw (ch-channel.yaml).
+KEEPER_SCREW_TORQUE_IN_LB = 2.5
+
 # --- sheet 6: the setting table ------------------------------------------------
 # R5 machinist review (rule 22): the feeler acceptances printed only in their
 # steps. None is one model dimension (a leaf that must pass between each end
