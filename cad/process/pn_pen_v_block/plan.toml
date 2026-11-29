@@ -76,6 +76,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (paper end P to the far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}} deep (front face to back face)."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it."],
 ]
 
 [cad]
@@ -280,6 +281,12 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -813,10 +820,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every outside edge of the faced ends, the top, the front and back faces and B; the neck steps' edges; the V's ends; the slot's edges; the bore's exit into the slot and the set-screw hole's mouth. No file on the V's flanks or the top's seat round the bore."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every outside edge of the faced ends, the top, the front and back faces and B with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first); the neck steps' edges, the V's ends, the slot's edges, the bore's exit into the slot and the set-screw hole's mouth with the scraper from the deburring set and a smooth file. No file on the V's flanks or the top's seat round the bore, and the chamfer tool's base off them."
 feed = "hand"
 
 [[setups.operations]]

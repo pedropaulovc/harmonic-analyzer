@@ -92,6 +92,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (U, the underside, to the top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (F, the front face, to R, the rear face)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 8's edge break waits for both."],
 ]
 
 [cad]
@@ -310,6 +311,17 @@ ref = "jig-files"
 id = "deburring-set"
 name = "Deburring scraper set"
 ref = "deburring-set"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -698,10 +710,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file; stroke U's edges only, never across U (the slide face). Wash off the oil."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), its base on the faces beside U, never on U (the slide face); the rest with the smooth file, stroking U's edges only, never across U. Wash off the oil."
 feed = "hand"
 inspection = "No burr stands proud of any face or end; U still flat and even."
 gauge_checks = "other"

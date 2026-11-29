@@ -86,6 +86,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.length_in:.1f}} × {{cad.width_in:.2f}} × {{cad.thickness_in:.2dot}}, a fixture for MHA-CH-13."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 4's edge break waits for it."],
 ]
 
 [cad]
@@ -280,6 +281,12 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -626,8 +633,8 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges per the title block; burrs off the notches, pockets and hole mouths (top and underside). Wash off chips and oil; blow out the tapped holes."
+instruction = "Break the edges per the title block: the outside edges with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first); burrs off the notches, pockets and hole mouths (top and underside) with the files. Wash off chips and oil; blow out the tapped holes."
 feed = "hand"

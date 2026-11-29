@@ -102,6 +102,7 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
   ["To buy", "To buy before Setup 5: the degreaser; before Setup 7: the pen rod MHA-PN-04 made (the slots are tried on it); before Setup 8: #0 steel wool, alcohol and cotton swabs."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 4's edge break waits for both."],
 ]
 
 [cad]
@@ -305,6 +306,17 @@ id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
 
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw and mic the blanks; the spoil plate"
@@ -485,10 +497,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "deburr"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge and both mouths of the screw hole: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file and the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
+instruction = "Deburr every edge and both mouths of the screw hole: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file, keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
 feed = "hand"
 
 [[setups.operations]]

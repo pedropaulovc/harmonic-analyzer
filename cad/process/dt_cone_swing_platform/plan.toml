@@ -115,6 +115,7 @@ title = "This job"
 rows = [
   ["As supplied", "Thickness and edge E are the bar's, as supplied: neither face is machined."],
   ["Not made here", "Made at assembly (MHA-DT-00), not here: the #52 tip-dowel hole (step 3) and, on a bar thinner than the VN-52 shoulder, the steel shim washers under its head (owner ruling 2026-11-22; GitHub issue 3363 adds them to the assembly's hardware)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
 ]
 
 [cad]
@@ -402,6 +403,17 @@ ref = "gauge-blocks-mitutoyo"
 id = "shims"
 name = "Steel shim washers 1/4 ID x 3/8 OD, .001 steps, TO BUY (for assembly)"
 ref = "shim-washers-1-4-id-arbor-19"
+status = "to_order"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
 status = "to_order"
 
 [[setups]]
@@ -823,10 +835,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "deburr"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every milled edge top and bottom, the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max (deburring tool, smooth file). Break E's two long corners the same, lightly: E stays straight. Never stone the underside's face."
+instruction = "Deburr to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every milled outside edge top and bottom with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the notch's and the relief's edges, both mouths of the four holes (two post taps, pivot, hold-down) and the counterbore's rim with the deburring tool and smooth file. Break E's two long corners with the file, lightly: E stays straight. Never stone the underside's face."
 feed = "hand"
 
 [[setups.operations]]

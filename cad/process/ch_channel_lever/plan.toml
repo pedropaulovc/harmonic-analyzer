@@ -92,6 +92,7 @@ rows = [
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
   ["Zeros", "The spoil plate, the parallels, G54 Z0 and the noted Setup 2 G54 Y stay for every load and both sides, while the vise, parallels and spoil plate have not moved (moved: stop and tell the owner); X0 is picked up on every load."],
   ["To buy", "To buy before Setup 6 (none on record): #0 steel wool, alcohol and cotton swabs."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 5's edge break waits for both."],
 ]
 
 [cad]
@@ -327,6 +328,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -738,10 +750,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the edges, the bore's and holes' mouths and the pockets' edges: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file and a scraper. Keep each load's four levers together until inspected."
+instruction = "Deburr the edges, the bore's and holes' mouths and the pockets' edges: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first); the mouths and the pockets' edges with the smooth file and a scraper. Keep each load's four levers together until inspected."
 feed = "hand"
 
 [[setups.operations]]

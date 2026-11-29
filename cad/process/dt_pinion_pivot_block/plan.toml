@@ -76,6 +76,7 @@ rows = [
   ["Finished", "Finished {{cad.east_end_width_min_in:.3dot}}–{{cad.east_end_width_max_in:.3dot}} wide (west end W to east end E), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.front_face_depth_min_in:.3dot}}–{{cad.front_face_depth_max_in:.3dot}} deep (back face K, left as bought, to the front face)."],
   ["Marks", "K the back face, E the east bar edge (later the east end), B the bottom face; keep them readable until Setup 7."],
   ["To buy", "The .2510 reamer (Setup 6 waits for it); #0 steel wool, alcohol and cotton swabs (Setup 8 waits for them)."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 7's edge break waits for both."],
 ]
 
 [cad]
@@ -245,6 +246,17 @@ ref = "feeler-gauges"
 id = "pin-gauges"
 name = "Pin gauge set, class ZZ minus"
 ref = "pin-gauges"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -629,10 +641,10 @@ beam = "other"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, scraper and smooth file; in the bores the scraper only at the mouths, nothing inside. Wash off the oil with soap and water; dry."
+instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and smooth file; in the bores the scraper only at the mouths, nothing inside. Wash off the oil with soap and water; dry."
 feed = "hand"
 
 [[setups.operations]]

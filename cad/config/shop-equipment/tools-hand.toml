@@ -431,3 +431,60 @@ status = "to_order"
 purchase = "McMaster-Carr 4620A22, $18.27 (read live 2026-11-23)."
 note = "Not owned: to buy. Stones the ground edge of a hand-ground bit."
 cite = ["https://www.mcmaster.com/4620A22/ read live 2026-11-23"]
+
+# --- mini air chamfer tool (owner 2026-11-28) -------------------------------
+
+# Bought by the owner on 2026-11-28 to save time on the bench edge breaks.
+# Listing read with scrapfly 2026-11-28 (https://www.amazon.com/dp/B0DN47YV56,
+# en-US): "10PCS R and 10PCS C blades for 0.1-0.5mm right-angle chamfering
+# and 1.5mm round-edge chamfering"; "4 speed settings and adjustable depth
+# from 0.1-0.9mm"; "1/4\" air inlet, pressure plate safety switch";
+# "Operating pressure is 90 psi"; "cuts straight, curved, round and irregular
+# edges on outer or inner holes. Not suitable for stones, titanium alloy,
+# glass, or hardened materials"; maximum rotational speed 30000 rpm; model
+# AVL055; included components "1 * Pneumatic chamfering machine, 10 * C-type
+# blades (2 pre-installed), 10 * R-type blades, 2 * Screwdrivers, 6 * Screws,
+# 4 * Bearings, 1 * Wrench"; the brand's comparison table: "Hardness DO NOT
+# exceed HRC 35". The listing gives no smallest hole the tool enters and no
+# guide-bearing or base size.
+[tools.air-chamfer-tool]
+name = "AMTOVL pneumatic chamfering tool, mini air chamfer tool with 10 C and 10 R blades"
+kind = "air_chamfer_tool"
+make = "AMTOVL"
+sku = "AVL055"
+status = "not_received"
+pieces = 1
+source = "https://www.amazon.com/dp/B0DN47YV56"
+purchase = "Bought 2026-11-28 by the owner: Amazon ASIN B0DN47YV56, $43.34, arriving about 2026-12-03."
+note = "45° chamfer, depth 0.1-0.9 mm, 30000 rpm, 4 speeds, 1/4 in air inlet at 90 psi, 4 spare bearings; runs on the makerspace's compressor and hose (machines.air-compressor-makerspace). Breaks the outside edges of milled flat and square bar parts at the bench (the title block's .010 chamfer MAX: depth 0.2 mm); hole mouths stay on the deburring set (tools.deburring-set) until the smallest hole it enters is measured. Not for hardened work (the listing; HRC 35 at most). Blades: tools.air-chamfer-blades-c (aluminium and brass), tools.air-chamfer-blades-r, tools.air-chamfer-inserts-steel (steel)."
+cite = ["Owner (Pedro) 2026-11-28: bought, Amazon B0DN47YV56, $43.34, arriving about Dec 3", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28 (feature bullets, Item details, comparison table)"]
+
+[tools.air-chamfer-blades-c]
+name = "C-type (45° chamfer) blades for the mini air chamfer tool, 10, included with it (2 installed)"
+kind = "chamfer_insert"
+make = "AMTOVL"
+status = "not_received"
+pieces = 10
+note = "Included with tools.air-chamfer-tool. For aluminium (owner 2026-11-28), and taken for brass too: the listing's Q&A puts copper with aluminium. The listing's Q&A says the standard inserts are the steel ones; the owner's statement, from the item in hand, takes precedence. Steel: tools.air-chamfer-inserts-steel."
+cite = ["Owner (Pedro) 2026-11-28: the included inserts are for aluminium; inserts for steel must be bought", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: \"10 * C-type blades (2 pre-installed)\"; Q&A: \"For soft metals such as aluminum and copper, use aluminum cutting inserts\""]
+
+[tools.air-chamfer-blades-r]
+name = "R-type (1.5 mm round edge) blades for the mini air chamfer tool, 10, included with it"
+kind = "chamfer_insert"
+make = "AMTOVL"
+status = "not_received"
+pieces = 10
+note = "Included with tools.air-chamfer-tool. A 1.5 mm round edge is past the title block's R.010 edge break, so no plan uses them."
+cite = ["https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: \"10 * R-type blades\"; \"1.5mm round-edge chamfering\""]
+
+[tools.air-chamfer-inserts-steel]
+name = "Carbide triangular C-angle cutter heads for steel, 10, for the mini air chamfer tool"
+kind = "chamfer_insert"
+make = "belistair (dcvbny store)"
+sku = "B0CJXPQ7C8"
+status = "to_order"
+pieces = 10
+source = "https://www.amazon.com/dp/B0CJXPQ7C8"
+purchase = "Amazon ASIN B0CJXPQ7C8, $21.99 (read live 2026-11-28)."
+note = "Not owned: to buy. The steel parts' edge breaks wait for them (owner 2026-11-28: the included inserts are for aluminium). The listing: \"Size: 2.3mm aperture, length 8mm, height 7mm, thickness 2.4mm\"; \"solid carbide with tin coated, designed for Steel, cast iron and non-ferrous materials\"; \"replacement blades for mini chamfering machine pneumatic chamfer tools\"; \"10pcs C angle triangular cutter blades\". Amazon shows it as frequently bought together with tools.air-chamfer-tool; neither listing names the other's model, and the included blades' size is not on record: lay one on an included blade before the first use."
+cite = ["Owner (Pedro) 2026-11-28: inserts for steel must be bought", "https://www.amazon.com/dp/B0CJXPQ7C8 read with scrapfly 2026-11-28 (feature bullets; Technical Details: manufacturer belistair, part number 5990DDDOP6YJ)", "https://www.amazon.com/dp/B0DN47YV56 read with scrapfly 2026-11-28: frequently bought together with B0CJXPQ7C8, $21.99"]

@@ -128,6 +128,7 @@ rows = [
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
   ["To buy", "To buy: the 4-40 bottoming tap; #0 steel wool, alcohol and cotton swabs."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both."],
 ]
 
 [cad]
@@ -520,6 +521,17 @@ ref = "dti"
 id = "dial-indicator"
 name = ".001 in dial indicator on the magnetic base"
 ref = "dial-indicators"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -1302,10 +1314,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "files"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file; the slit's edges with a fine needle file stroke along them. SEAT's edges only, never across SEAT (Ra {{cad.seat_finish_callout}}). Wash off the oil."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), SEAT's edges excepted; SEAT's edges and the rest with the smooth file, along SEAT's edges only, never across SEAT (Ra {{cad.seat_finish_callout}}); the slit's edges with a fine needle file stroke along them. Wash off the oil."
 feed = "hand"
 inspection = "No burr stands proud of any face, in the slit or at a hole; SEAT still flat and even."
 gauge_checks = "other"

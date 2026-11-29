@@ -108,6 +108,7 @@ rows = [
   ["Finished", "{{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}} long, {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} wide, {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}} thick as the brass bar comes (never machined)."],
   ["Names", "RULED FACE (engraved; up on the mill), BACK (taped down), RULED EDGE (the ticks run off it; toward you on the mill), PLAIN EDGE (toward the fixed jaw), DATUM END (the end nearest the 10, on the right on the mill: every graduation station counts from it), ZERO END."],
   ["To buy", "Before Setup 6: 600-grit wet-or-dry paper and Simichrome polish, and the Flat Black 376855 enamel if none is on the shelf."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 5's edge break waits for it."],
 ]
 
 [cad]
@@ -308,6 +309,12 @@ ref = "jig-files"
 id = "deburr"
 name = "Deburring scraper set"
 ref = "deburring-set"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
 
 [[setups]]
 machine_kind = "other"
@@ -623,10 +630,10 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "deburr"
+tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the scraper and a smooth file. Along the RULED EDGE one light stroke only: the ticks' open ends stay crisp. No burr may stand in a groove: pick it out with a brass or wood point."
+instruction = "Break the edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (its included inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the scraper and a smooth file. Along the RULED EDGE one light stroke of the smooth file only, no chamfer tool: the ticks' open ends stay crisp. No burr may stand in a groove: pick it out with a brass or wood point."
 feed = "hand"
 
 [[setups.operations]]

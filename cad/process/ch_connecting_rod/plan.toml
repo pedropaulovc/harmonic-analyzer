@@ -129,6 +129,7 @@ rows = [
   ["G54 X and Y", "Pick up G54 X and Y once, in Setup 2, and note the G54 Y: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6, and Y through Setups 2 and 4 to 6; Setup 3 shifts Y for each load by its width (the pair turned over as one stack) and Setup 4 sets the noted Y back."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
   ["To buy", "To buy before Setup 5: the .0775 reamer. The slitting saw and its R8 stepped saw arbor are owned."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 7's edge break waits for both."],
 ]
 
 [cad]
@@ -568,6 +569,17 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "air-chamfer"
+name = "Air chamfer tool"
+ref = "air-chamfer-tool"
+status = "not_received"
+[[tools]]
+id = "air-chamfer-steel"
+name = "Steel inserts for the air chamfer tool"
+ref = "air-chamfer-inserts-steel"
+status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -1123,7 +1135,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Break each rod out of its frame: bend the frame at each tab until it snaps, or cut the tab with a hacksaw. File each tab's stub flush with the edge. Deburr the edges, the bore's, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, smooth file and a scraper; clear the slot's burrs inside the pin hole with the reamer by hand. Wash off the oil."
+instruction = "Break each rod out of its frame: bend the frame at each tab until it snaps, or cut the tab with a hacksaw. File each tab's stub flush with the edge. Deburr the edges, the bore's, the slot's and the pin hole's mouths: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the mouths with the smooth file and a scraper; clear the slot's burrs inside the pin hole with the reamer by hand. Wash off the oil."
 feed = "hand"
 inspection = "Each rod: the edges, the bore's, the slot's and the pin hole's mouths broken, no burr left in the slot or the pin hole."
 gauge_checks = "other"
