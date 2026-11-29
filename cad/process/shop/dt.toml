@@ -133,8 +133,8 @@ description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
 [tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948
 description = "Adjustable reamer set, .250-.375 in, 4 pieces (LMS 5948)"
-[tools.slitting-saw-1-032]  # inventory tools.slitting-saw-1-032
-description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .315 in hole (McMaster 3044A23; hole measured by the owner)"
+[tools.slitting-saw-1-032]  # inventory tools.slitting-saw-1-032; hole measured by the owner
+description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .315 in hole (McMaster 3044A23)"
 diameter_mm = 25.4
 [tools.steady-rest-pm-1127]  # inventory fixtures.steady-rest-pm-1127
 description = "PM-1127VF-LB steady rest"

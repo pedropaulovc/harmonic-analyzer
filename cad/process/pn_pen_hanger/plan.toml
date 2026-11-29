@@ -102,7 +102,6 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
   ["To buy", "Setup 4: the air chamfer tool's steel inserts; Setup 5: the degreaser; Setup 8: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setup 4: the air chamfer tool."],
   ["To make", "Setups 7 and 8: the pen rod MHA-PN-04 (the slots are tried on it)."],
 ]
 
@@ -315,12 +314,21 @@ ref = "feeler-gauges"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 status = "to_order"
+
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "sanding-roll"
+name = "220 grit sanding roll"
+ref = "sanding-roll-220"
 
 [[setups]]
 machine_kind = "other"
@@ -367,7 +375,7 @@ title = "Strap: screw hole and outline on tabs"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the bed of the 6 in PM vise (jaws 6.25 wide), one against each jaw; the spoil plate on them, 6 in along X. The strap blank on the spoil plate, BACK up, its two as-supplied edges in the jaws, centred along the jaws by eye (about .40 past each jaw side). The spoil plate is shorter than the strap: slide it along under the blank until its left end is .05–.15 inside the blank's left end (a rule), so it lies under the strap's top end and the screw hole; the foot end is cut over air. Close the vise snug, tapping the blank down: the strap hangs on its tabs in the blank's frame, and the frame's two long strips carry the grip; do not crank it."
+holding = "Two 1 in parallels on the bed of the 6 in PM vise (jaws 6.25 wide), one against each jaw; the spoil plate on them, 6 in along X. The strap blank on the spoil plate, BACK up, its two as-supplied edges in the jaws, centred along the jaws; the spoil plate's left end .05–.15 inside the blank's left end, under the strap's top end and the screw hole; the foot end over air. The vise snug: the strap hangs on its tabs in the blank's frame, and the frame's two long strips carry the grip."
 datum = "Program pn-pen-hanger-01-strap (T1, T2, T3). G54: X0 the blank's left end (the strap's top end .315 in from it), Y0 the fixed jaw's face, Z0 the spoil plate's top. +X toward the blank's right end (the strap's foot), +Y toward the fixed jaw: the strap lies at −Y, its outer edge toward the fixed jaw."
 diagram = { file = "diagrams/strap.svg", alt = "To scale. Plan view: the strap blank across the jaws on the spoil plate, back face up, the strap's tapering outline drawn in it with the top end to the left, seven tabs along each long edge; the #15 drill in the screw hole near the top end's outer corner. Across the jaws at the hole: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the drill's point in the spoil plate." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
@@ -380,7 +388,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "The jaws' top above the spoil plate's top."
-inspection = "Jaws' top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above the spoil plate's top (the calipers' depth rod, at both ends of each jaw; the 1/2 in plate on 1 in parallels reads about .270): the jaws grip the bar's whole thickness. Outside: check the parallels' heights and the plate; stop and tell the owner."
+inspection = "Jaws' top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above the spoil plate's top (the calipers' depth rod, at both ends of each jaw; the 1/2 in plate on 1 in parallels reads about .270): the jaws grip the bar's whole thickness. Outside: check that both parallels are the 1 in pair, seated on the bed, and the spoil plate lies flat on them, chip-free; fix it and check again."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -394,7 +402,7 @@ instruction_detailed = "Open the vise, lift the scrap out. Edge finder (900 rpm)
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Load the strap blank as in Holding: BACK up on the spoil plate, centred along the jaws (about .40 past each jaw side), the spoil plate slid along under it until its left end is .05–.15 inside the blank's left end; close the vise snug, tapping the blank down onto the spoil plate."
+instruction = "Load the strap blank: BACK up on the spoil plate, centred along the jaws by eye (about .40 past each jaw side); slide the spoil plate along under it until its left end is .05–.15 inside the blank's left end (a rule). Close the vise snug, tapping the blank down onto the spoil plate; do not crank it."
 feed = "hand"
 
 [[setups.operations]]
@@ -442,7 +450,7 @@ milling_cuts = [
 diagram = { file = "diagrams/strap-outline.svg", alt = "To scale, as the setup picture: the 1/8 in end mill at its plunge on the strap's outline at the top end, over the spoil plate; across the jaws there, its end .010 into the spoil plate." }
 
 [[setups.operations]]
-instruction = "Unclamp and lift the blank out, the strap hanging on its tabs in its frame. Brush the spoil plate clean and stone its top flat round the hole and the outline's groove with the India stone; leave it, the parallels and the vise as they are for Setup 3."
+instruction = "Unclamp and lift the blank out, the strap hanging on its tabs in its frame. Brush the spoil plate clean and stone its top flat round the hole and the outline's groove with the two-grit stone; leave it, the parallels and the vise as they are for Setup 3."
 feed = "hand"
 
 [[setups]]
@@ -505,12 +513,16 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr every edge and both mouths of the screw hole: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), except the plates' B ends and the strap's front under the plates; the mouths with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file, keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
+instruction = "Deburr the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Not the plates' B ends or the strap's front under the plates."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Both mouths of the screw hole: the same break with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file; keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect the strap: its top end's run and its foot's width, the screw hole, the tab stubs."
-inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved pn-pen-hanger-01-strap path; the rise is read on the DRO in Setup 6. Outside: stop and tell the owner."
+inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved pn-pen-hanger-01-strap path; the rise is read on the DRO in Setup 6. A stub proud: file it flush. Any other miss: scrap the strap and make another (Setup 1, its blank; Setup 2)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.top_end_top_run_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_bottom_width_band_mm}}" },
@@ -518,7 +530,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Inspect each plate: its width, its length (the drawing's reach from the strap's front), its B end, and the two plates' lengths against each other."
-inspection = "Width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} and length {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} (the calipers), the two lengths within .008 of each other (Setup 6 cuts both slots from the longer plate's end); the B end square: held on a 1-2-3 block's face on the surface plate, no light under it. Lengths .008 apart or more: file the longer plate's far end (never its B end) down within its band. Outside, or light: stop and tell the owner."
+inspection = "Width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} and length {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} (the calipers), the two lengths within .008 of each other (Setup 6 cuts both slots from the longer plate's end); the B end square: held on a 1-2-3 block's face on the surface plate, no light under it. Long, or lengths .008 apart or more: file the longer plate's far end (never its B end) down within its band. Short, width out, or light: scrap that plate; saw two plate blanks (Setup 1) and run Setup 3 again."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.guide_plates_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_plates_reach_band_mm}}" },
@@ -529,7 +541,7 @@ machine_kind = "other"
 title = "Bond the plates (Loctite 638), 24 h cure in the vise"
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
-holding = "The vise bare (no parallels on the bed). The support 1-2-3 block laid flat on the bed, 1 in high, its 3 in length along the jaws, its 2 in width against the fixed jaw, its left end 1.40 left of the jaws' centre. The strap on it, FRONT up, its foot to the left, its foot end .10 past the support block's left end, its outer foot corner against the fixed jaw. Beside the strap's inner edge, one 1/2 in parallel (1/8 thick: the strap's thickness) laid flat on the support block along the jaws. A screw jack on the bed under the strap, about 4.3 in from the foot, run up to just touch the strap's back (the strap then lies level on the block and the jack, not tipping). The 1.000 gauge block stands 35 mm (1.38) tall on its 1.000 x 9 mm end, one 35 x 9 mm side flat on the fixed jaw, its 1.000 x 35 mm face against the strap's foot end and the lower plate's outer face: it squares the foot end to the jaw (the strap's angle, and with it the upper plate's overhang) and flushes the lower plate. The plates stand on their B ends on the strap's front, their outer sides against the fixed jaw: the lower one at the foot, the upper one 1.440 above it (the gauge-block stack .950 + .350 + .140 between them). The second 1-2-3 block (the packing) lies on its 2 x 3 face on the strap's front and the parallel, 1 in high (its top about .03 above the plates' far ends), 2 in across the jaws, its 3 in length along the jaws from the foot end (centred along the jaws), against both plates' inner sides; the moving jaw closes on it."
+holding = "The vise bare (no parallels on the bed). The strap FRONT up on the support 1-2-3 block, its foot to the left, its outer foot corner against the fixed jaw, a screw jack under its free end. The 1.000 gauge block on the fixed jaw, against the strap's foot end and the lower plate's outer face. The two plates on their B ends on the strap's front, their outer sides against the fixed jaw, the gauge-block stack between them. The packing 1-2-3 block on the strap's front against both plates' inner sides; the moving jaw closes on it."
 datum = "None (no NC). The fixed jaw squares both plates to the strap's outer foot corner; the 1.000 gauge block on the jaw squares the foot end and flushes the lower plate; the gauge stack sets the upper plate."
 diagram = { file = "diagrams/bond.svg", alt = "Plan view: the strap front up on a 1-2-3 block in the vise, its foot to the left; the two plates standing on it against the fixed jaw, the gauge stack between them, the packing 1-2-3 block between the plates and the moving jaw, the 1.000 gauge block against the fixed jaw across the foot end and the lower plate's outer face; a screw jack under the strap's far end." }
 envelope = "other"
@@ -545,8 +557,24 @@ instruction = "Wrap one layer of plain paper smoothly over the 1.000 gauge block
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Dry fit: set up the support block, the strap, the jack, the 1.000 block, the plates, the gauge stack (.950 + .350 + .140, wrung) and the packing block as in Holding. Push the strap's foot end lightly against the 1.000 block (a finger on its top end) and close the vise snug on the packing block."
-inspection = "The lower plate flush with the strap's foot end (the 1.000 block bears on both, no light between) and with both foot corners (a fingernail drawn across each corner feels no step); the foot end on the 1.000 block, which lies flat on the fixed jaw; both plates' outer sides on the fixed jaw; the stack touches both plates' facing faces; the upper plate's overhang: beside its top-end face, a .050 feeler stack enters between the fixed jaw and the strap's outer edge and a .070 stack does not ({{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}}). Any of these off: loosen, reseat, and check again; still off: stop and tell the owner."
+instruction = "Dry fit, nothing glued yet. Lay the support 1-2-3 block flat on the bare vise bed, 1 in high, its 3 in length along the jaws, its 2 in width against the fixed jaw, its left end 1.40 left of the jaws' centre."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The strap on it, FRONT up, its foot to the left, its foot end .10 past the support block's left end, its outer foot corner against the fixed jaw. Beside the strap's inner edge, one 1/2 in parallel (1/8 thick: the strap's thickness) laid flat on the support block along the jaws. A screw jack on the bed under the strap, about 4.3 in from the foot, run up to just touch the strap's back (the strap then lies level on the block and the jack, not tipping)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The 1.000 gauge block stands 35 mm (1.38) tall on its 1.000 x 9 mm end, one 35 x 9 mm side flat on the fixed jaw, its paper-wrapped 1.000 x 35 mm face against the strap's foot end and where the lower plate's outer face goes: it squares the foot end to the jaw (the strap's angle, and with it the upper plate's overhang) and flushes the lower plate."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Stand the plates on their B ends on the strap's front, their outer sides against the fixed jaw: the lower one at the foot, the upper one 1.440 above it (the gauge-block stack .950 + .350 + .140, wrung, between them)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The packing 1-2-3 block on its 2 x 3 face on the strap's front and the parallel, 1 in high (its top about .03 above the plates' far ends), 2 in across the jaws, its 3 in length along the jaws from the foot end (centred along the jaws), against both plates' inner sides. Push the strap's foot end lightly against the 1.000 block (a finger on its top end) and close the vise snug on the packing block."
+inspection = "The lower plate flush with the strap's foot end (the 1.000 block bears on both, no light between) and with both foot corners (a fingernail drawn across each corner feels no step); the foot end on the 1.000 block, which lies flat on the fixed jaw; both plates' outer sides on the fixed jaw; the stack touches both plates' facing faces; the upper plate's overhang: beside its top-end face, a .050 feeler stack enters between the fixed jaw and the strap's outer edge and a .070 stack does not ({{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}}). Off: loosen, reseat, check again; still off: clean the burr or chip off the stack, paper or B ends and dry fit again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -564,7 +592,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "At 24 h from the bond: the cure is done (drawing note 2: slots after the 24 h cure). Leave everything clamped for Setup 6."
-inspection = "No 638 wet at any joint's edge (a toothpick); no gap at either plate's B end (light behind it). Wet or a gap: stop and tell the owner."
+inspection = "No 638 wet at any joint's edge (a toothpick); no gap at either plate's B end (light behind it). Wet or a gap: the bond is not held; scrap the hanger, strap and plates, and make a new one from Setup 1, as Setup 7 says."
 gauge_checks = "other"
 
 [[setups]]
@@ -587,7 +615,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Read the strap's rise and the upper plate's place on the X DRO, the edge finder (900 rpm) on the strap's top end from +X, then on the upper plate's face toward the top end, from +X."
-inspection = "Rise (the top end's X less the edge finder's .100 radius, from the foot end X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper plate's drop (the top end's X less the upper plate's face X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: stop and tell the owner; do not cut the slots."
+inspection = "Rise (the top end's X less the edge finder's .100 radius, from the foot end X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper plate's drop (the top end's X less the upper plate's face X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger, strap and plates, and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.guide_plates_upper_drop_band_mm}}" },
@@ -596,7 +624,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "G54 Z0 the plates' far ends: console M6 T3 (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one."
 instruction_detailed = "Console M6 T3. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: G10 L20 P1 Z.0020."
-inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: stop and tell the owner; do not cut the slots."
+inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: do not cut the slots; scrap the hanger, strap and plates, and make a new one from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -635,7 +663,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect each plate: the slot's depth from the plate's far end, the outer arm beside it (the drawing's dimensioned arm, from the plate's outer side to the slot), and the upper plate's overhang past the strap's outer edge."
-inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} (the calipers' depth rod); outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} wide (the calipers' outside jaws, from the plate's outer side to the slot wall; the inner arm is what the plate and slot leave: not gauged); the upper plate's outer side {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}} past the strap's outer edge (the calipers' step). Outside: stop and tell the owner."
+inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} (the calipers' depth rod); outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} wide (the calipers' outside jaws, from the plate's outer side to the slot wall; the inner arm is what the plate and slot leave: not gauged); the upper plate's outer side {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}} past the strap's outer edge (the calipers' step). Outside: scrap the hanger, strap and plates, and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.slots_arm_width_band_mm}}" },
@@ -657,7 +685,7 @@ tool = "feelers"
 drilling = "none"
 sizing = "other"
 instruction = "Drawing note 2 and the slots' clearance, on the pen rod MHA-PN-04: hold the hanger upright by the strap's edges, its top end up and the plates' slots facing you, and lower the rod into the upper plate's slot from above. Then lay the {{cad.slots_fit_feeler_in:.3dot}} feeler leaf flat on one side of the rod and try rod and leaf together into each slot, at its mouth and at its floor."
-inspection = "The rod slides down through both slots under its own weight; with the {{cad.slots_fit_feeler_in:.3dot}} leaf beside it, it enters neither slot (the drawing's CLEARANCE {{cad.slots_fit_feeler_in:.3dot}} MAX). Tight, or rod and leaf enter a slot: stop and tell the owner."
+inspection = "The rod slides down through both slots under its own weight; with the {{cad.slots_fit_feeler_in:.3dot}} leaf beside it, it enters neither slot (the drawing's CLEARANCE {{cad.slots_fit_feeler_in:.3dot}} MAX). Tight: deburr the slots' edges again and try again. Still tight, or rod and leaf enter a slot: scrap the hanger, strap and plates, and make a new one from Setup 1."
 # A fit-up, not a measured band: the rod's free slide is the GO, the single
 # leaf the NO-GO. A [0, .007] band would start below the feeler set's .0015
 # thinnest leaf, so prechips' gauge_capability could not hold it.
@@ -674,31 +702,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
+instruction = "Gloves, apron and goggles on. Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No sanding: the faces are the bar's mill finish and the machined edges are bright metal (the maker's step 1: brighten with abrasive). Mill scale or a rust spot only: touch that spot lightly with the 220 roll, never on the bond lines. Wipe it with alcohol again."
+instruction = "No sanding: the faces are the bar's mill finish and the machined edges are bright metal. Mill scale or a rust spot only: touch that spot lightly with the 220 roll, never on the bond lines. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the screw hole and both slots and along the bond lines. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the screw hole and both slots and along the bond lines. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the hanger nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the slots and the hole (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the hanger nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the slots and the hole."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the hanger is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the hanger is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: stop and tell the owner."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: blow the steel wool's strands out of the slots and try again; still tight: scrap the hanger as in Setup 7."
 gauge_checks = "other"

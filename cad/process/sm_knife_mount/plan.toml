@@ -319,11 +319,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Check the bar's tag or the order against the drawing's material: 4140 or 4142, heat treated (pre-hardened) 28-32 HRC. Anything else: stop and tell the owner."
+instruction = "Check the bar's tag or the order against the drawing's material: 4140 or 4142, heat treated (pre-hardened) 28-32 HRC. Anything else: do not cut it; get bar of the drawing's material."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mike the bar before sawing: width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: stop and tell the owner (the programs are proved for these)."
+instruction = "Mike the bar before sawing: width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: do not saw there (the programs are proved for these); take the pieces from bar inside both."
 inspection = "Bar width {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, micrometers."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
@@ -662,7 +662,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped, every blank: blow both holes out. Datum B's depth: the #30 drill's shank end down in B, its length less what stands above A (calipers). Its size is the drill's (the title block's DRILLED HOLES row): no gauge."
-inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Outside: stop and tell the owner."
+inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_depth_max_in:.3dot}}. Outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_depth_band_mm}}" },
 ]
@@ -674,7 +674,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; then from F the same way. Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."
-inspection = "B from S {{cad.dowel_hole_side_min_in:.3dot}}–{{cad.dowel_hole_side_max_in:.3dot}}, from F {{cad.dowel_hole_row_min_in:.3dot}}–{{cad.dowel_hole_row_max_in:.3dot}}. Outside either: stop and tell the owner."
+inspection = "B from S {{cad.dowel_hole_side_min_in:.3dot}}–{{cad.dowel_hole_side_max_in:.3dot}}, from F {{cad.dowel_hole_row_min_in:.3dot}}–{{cad.dowel_hole_row_max_in:.3dot}}. Outside either: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_side_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_row_band_mm}}" },
@@ -683,7 +683,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "The tap drill, every blank: the #25 drill's shank end down in it, its length less what stands above A (calipers). The first blank only, its spacing to B: calipers outside over B's pin and the #25 shank, less half the sum of the pin's written size and .1495. The tap's position (the drawing's Ø.005 to A|B|C) is held by the program, B and the tap drilled in this one clamping: the spacing catches a gross error only."
-inspection = "Tap drill full Ø depth {{cad.stud_tap_drill_depth_min_in:.3dot}}–{{cad.stud_tap_drill_depth_max_in:.3dot}}; on the first blank, B to the tap hole {{process.tap_from_b_min_mm:in.4dot}}–{{process.tap_from_b_max_mm:in.4dot}}. Outside either: stop and tell the owner."
+inspection = "Tap drill full Ø depth {{cad.stud_tap_drill_depth_min_in:.3dot}}–{{cad.stud_tap_drill_depth_max_in:.3dot}}; on the first blank, B to the tap hole {{process.tap_from_b_min_mm:in.4dot}}–{{process.tap_from_b_max_mm:in.4dot}}. Outside either: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.stud_tap_drill_depth_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.tap_from_b_min_mm}}", "{{process.tap_from_b_max_mm}}"] },
@@ -754,9 +754,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.minus_x_side_width_mm}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bottom_face_height_mm}}"], clamp_mm = [0, "{{cad.bottom_face_height_mm}}"], section_mm = { y = "{{cad.minus_x_side_width_mm}}", z = "{{cad.back_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Start only with the .4990 reamer and the .4985/.500 Class ZZ pins in hand (the reamer bought, not received; the pins to buy). At the bench: mike the reamer's shank (the 7/16 collet holds it). Outside its band: stop and tell the owner."
+instruction = "Start only with the .4990 reamer and the .4985/.500 Class ZZ pins in hand. At the bench: mike the reamer's shank (the 7/16 collet holds it). Outside its band: do not use it; get a reamer whose shank is in band."
 inspection = "Reamer shank {{process.reamer_shank_min_mm:in.4dot}}–{{process.reamer_shank_max_mm:in.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.reamer_shank_min_mm}}", "{{process.reamer_shank_max_mm}}"] }]
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The first time this reamer is used: measure its end chamfer's length along the reamer (calipers). Over .069: do not use it (its full diameter would stop short of K); get one with a shorter chamfer."
 feed = "hand"
 
 [[setups.operations]]
@@ -820,7 +824,7 @@ speed_kind = "spindle"
 tool = "reamer-4990"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.knife_bore_dia_band_mm}}" }
-instruction = "Same file, M6 T6: ream the bore through, the .4990 reamer in the 7/16 collet {{process.reamer_projection_mm:in.2f}} in out; set 190. The first time this reamer is used, measure its end chamfer's length along the reamer first: over .069, stop and tell the owner (its full diameter would stop short of K). Cutting oil, plenty. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
+instruction = "Same file, M6 T6: ream the bore through, the .4990 reamer in the 7/16 collet {{process.reamer_projection_mm:in.2f}} in out; set 190. Cutting oil, plenty. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
 settings = "reamer-4990-4140-ht"
 inspection = "Still clamped: the bore Ø{{cad.knife_bore_dia_min_in:.4dot}}–{{cad.knife_bore_dia_max_in:.4dot}} through: the GO pin (.4985 plus) enters its whole length, the NO-GO pin (.500 minus) does not enter. As reamed (the drawing's finish mark on the bore): no tears or chatter marks."
 gauge_checks = [{ gauge = "zz-pins-4985-5000", band_mm = "{{cad.knife_bore_dia_band_mm}}" }]
@@ -831,7 +835,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The coupon T: GO enters and NO-GO does not: unclamp it; blanks 1 and 2 follow, each clamped as the Holding says and this setup run again from its edge-find (X0 on each blank's faced A). NO-GO enters the coupon: stop and tell the owner (the reamer cuts oversize in this bar). GO refused: clear the chips, oil, one more pass by MDI (next op) and gauge again; still refused: stop and tell the owner (the pins refuse this reamer's holes)."
+instruction = "The coupon T: GO enters and NO-GO does not: unclamp it; blanks 1 and 2 follow, each clamped as the Holding says and this setup run again from its edge-find (X0 on each blank's faced A). NO-GO enters the coupon (the reamer cuts oversize in this bar): do not ream the blanks with it; note the readings in the logbook and get a smaller reamer. GO refused: clear the chips, oil, one more pass by MDI (next op) and gauge again; still refused (the pins refuse this reamer's holes): do not ream the blanks with it; note the readings in the logbook and get a larger reamer."
 feed = "hand"
 
 [[setups.operations]]
@@ -839,7 +843,7 @@ instruction = "T6, the .4990 reamer, still in the 7/16 collet, its tool length a
 feed = "hand"
 
 [[setups.operations]]
-instruction = "A blank 1 or 2 whose GO is refused: clear the chips, oil, re-ream it by the MDI above and gauge again; still refused: reject the block (scrap) and tell the owner. NO-GO enters a part (no cut remedies an oversize bore): it is scrap; stop and tell the owner before reaming the other. Gauged: unclamp; the next blank from this setup's edge-find."
+instruction = "A blank 1 or 2 whose GO is refused: clear the chips, oil, re-ream it by the MDI above and gauge again; still refused: scrap it and make another from Setup 1. NO-GO enters a part (no cut remedies an oversize bore): scrap it, do not ream the other with this reamer; note the readings in the logbook and get a smaller reamer. Gauged: unclamp; the next blank from this setup's edge-find."
 feed = "hand"
 
 [[setups]]
@@ -862,7 +866,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore from A: B's pin out of B; the block A down on the surface plate, the bore's GO pin through the bore; the height gauge on top of the GO where it stands out past F, less half the GO pin's written reading."
-inspection = "Bore from A {{process.bore_from_a_min_mm:in.4dot}}–{{process.bore_from_a_max_mm:in.4dot}}: note it for the radial test. Outside: these gauges cannot show the bore in its zone; stop and tell the owner (a finer check decides; do not scrap it)."
+inspection = "Bore from A {{process.bore_from_a_min_mm:in.4dot}}–{{process.bore_from_a_max_mm:in.4dot}}: note it for the radial test. Outside: these gauges cannot show the bore in its zone; do not scrap it: note the reading in the logbook and set the block aside for a finer check."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_a_min_mm}}", "{{process.bore_from_a_max_mm}}"] },
 ]
@@ -870,7 +874,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore from B: the block stood on S on the surface plate, the bore's GO pin through the bore and B's pin (its size written at Setup 7) in B, both standing out sideways. Height gauge on top of each pin less half that pin's written size: the bore's reading less B's is the bore from B."
-inspection = "Bore from B {{process.bore_from_b_min_mm:in.4dot}}–{{process.bore_from_b_max_mm:in.4dot}}: note it for the radial test. Outside: these gauges cannot show the bore in its zone; stop and tell the owner (a finer check decides; do not scrap it)."
+inspection = "Bore from B {{process.bore_from_b_min_mm:in.4dot}}–{{process.bore_from_b_max_mm:in.4dot}}: note it for the radial test. Outside: these gauges cannot show the bore in its zone; do not scrap it: note the reading in the logbook and set the block aside for a finer check."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_b_min_mm}}", "{{process.bore_from_b_max_mm}}"] },
 ]
@@ -878,18 +882,18 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Radial test, every block: dA = the bore from A less .824, dB = the bore from B less .300; r = √((|dA| + {{process.bore_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_err_b_mm:in.4dot}})²), each reading's pin play and gauge count added."
-inspection = "r at most .0040 (the drawing's Ø.008 position zone to A|B): a good bore, proven with each reading's error allowed. Over: the gauges cannot prove it; stop and tell the owner (it may still be in the zone: a finer check decides; do not scrap it)."
+inspection = "r at most .0040 (the drawing's Ø.008 position zone to A|B): a good bore, proven with each reading's error allowed. Over: the gauges cannot prove it, but it may still be in the zone; do not scrap it: note the readings in the logbook and set the block aside for a finer check."
 gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore parallel to A: the block A down on the surface plate, the bore's GO pin through the bore; the dial test indicator on the height gauge, read on top of the GO in line with F and in line with K."
-inspection = "The two readings differ by at most {{process.bore_parallelism_mm:in.4dot}} (the drawing's ∥ to A). Over: stop and tell the owner."
+inspection = "The two readings differ by at most {{process.bore_parallelism_mm:in.4dot}} (the drawing's ∥ to A). Over: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.bore_parallelism_mm}}"] }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fits, if the mating parts are at hand: the MHA-SM-03 trunnion turns freely in the bore; the MHA-SM-VN-53 dowel slides into B; the MHA-SM-VN-52 stud runs into the tap by hand. Tight: stop and tell the owner."
+instruction = "Fits, if the mating parts are at hand: the MHA-SM-03 trunnion turns freely in the bore; the MHA-SM-VN-53 dowel slides into B; the MHA-SM-VN-52 stud runs into the tap by hand. Tight: measure that mating part against its own drawing; out: it is the part to remake; in: scrap the block and make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

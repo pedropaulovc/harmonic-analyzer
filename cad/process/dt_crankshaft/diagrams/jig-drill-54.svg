@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- As Op 630's picture. The #54 drill (1.397 = 11.2 px) knockout_stickout_in 1.63 out, from the reamed floor on through the spigot (6.909 thick) into the 1/8 gap, its point at Z-.32 (knockout_tip_in): 1.22 mm into the 3.175 mm gap, short of the jig face. -->
+  <!-- As Op 650's picture. The #54 drill (1.397 = 11.2 px) knockout_stickout_in 1.63 out, from the reamed floor on through the spigot (6.909 thick) into the 1/8 gap, its point at Z-.32 (knockout_tip_in): 1.22 mm into the 3.175 mm gap, short of the jig face. -->
   <rect class="paper" x="0" y="0" width="760" height="360"/>
-  <text class="title" x="20" y="22">Op 650: the #54 taper-length drill on through the spigot into the gap (8 px/mm)</text>
+  <text class="title" x="20" y="22">Op 670: the #54 taper-length drill on through the spigot into the gap (8 px/mm)</text>
   <line class="centre-line" x1="20" y1="150" x2="740" y2="150"/>
   <rect class="part-kept" x="221.6" y="111.9" width="178.4" height="76.2"/>
   <rect class="part-kept" x="400" y="80" width="55.27" height="140"/>

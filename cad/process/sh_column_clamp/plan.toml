@@ -109,7 +109,7 @@ rows = [
   ["Programs", "A CC file cuts any blank, a CF file a front, a CB file a back or the pair. One T number is one tool in every file (Tools, below)."],
   ["Finished sizes", "Setup 1's table."],
   ["To buy", "Setup 11: the air chamfer tool's steel inserts; Setup 11's paint: Rust-Oleum Stops Rust Clean Metal Primer 7780830 and, if none is on the shelf, Flat Black 376855 enamel."],
-  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setups 7, 8 and 11: the minus pin gauges; Setup 8: the spring tap guide; Setup 11: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–10: the 1/2 in carbide end mill; Setups 7, 8 and 11: the minus pin gauges; Setup 8: the spring tap guide."],
 ]
 
 
@@ -397,7 +397,6 @@ ref = "jig-files"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
@@ -408,6 +407,26 @@ id = "pin-gauges"
 name = "Minus pin gauges (the minus set on order)"
 ref = "pin-gauges"
 status = "not_received"
+
+[[tools]]
+id = "deburr"
+name = "Deburring set"
+ref = "deburring-set"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[setups]]
 machine_kind = "other"
@@ -687,11 +706,15 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-front-05-mating on a front, sh-column-clamp-back-07-mating on a back (M6 T1; 2450, display near 2485): skim the face up {{process.mating_skim_mm:in.3dot}}. A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − .0100) raises Z0 .010: Z0 goes back for the next blank. This is the mating face: it seats on the other half in the pair, so keep it free of dings."
+instruction = "Run sh-column-clamp-front-05-mating on a front, sh-column-clamp-back-07-mating on a back (M6 T1; 2450, display near 2485): skim the face up {{process.mating_skim_mm:in.3dot}}. This is the mating face: it seats on the other half in the pair, so keep it free of dings."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "mating face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.mating_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.width_mm}}"] },
 ]
+
+[[setups.operations]]
+instruction = "A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run it again. Then, the axes stopped, G10 L20 P1 Z(the DRO Z − .0100) raises Z0 .010: Z0 goes back for the next blank."
+feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -774,7 +797,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First front only, still clamped: each hole's X from N, the calipers from the right end over the largest pin gauge that slips in, less half its Ø. Again on any front loaded after the stop or the vise was moved, or after homing again."
-inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N. Outside: stop and tell the owner (MIN EAR WALL {{cad.ear_wall_min_in:.3dot}})."
+inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N (MIN EAR WALL {{cad.ear_wall_min_in:.3dot}}). Outside: scrap it and make another from Setup 1; take X0 on N again and reset the work stop before the next front."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ear_far_x_band_mm}}" },
@@ -782,7 +805,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "First front only: unclamp it and check each hole's height on the surface plate. The fixed jaw (B against it) and the program hold this height on the later fronts."
-inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: stop and tell the owner."
+inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: scrap it and make another from Setup 1; take Y0 on the fixed jaw again and seat B on it before the next front."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}" }]
 
 [[setups]]
@@ -866,7 +889,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every back, still clamped, before tapping: each hole's X from N, the calipers from the left end over the largest pin gauge that slips in, less half its Ø. Write both readings on this traveler with the blank's number: Setup 11 checks them against the bore."
-inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N. Outside: stop and tell the owner."
+inspection = "Near hole {{cad.ear_near_x_min_in:.3dot}}–{{cad.ear_near_x_max_in:.3dot}} and far hole {{cad.ear_far_x_min_in:.3dot}}–{{cad.ear_far_x_max_in:.3dot}} from N: the drawing's {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}} about the bore, which the pair bore (Setup 9) puts {{cad.bore_location_in:.3dot}} from N. Outside: scrap it and make another from Setup 1; take X0 on N again and reset the work stop before the next back."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ear_near_x_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ear_far_x_band_mm}}" },
@@ -874,7 +897,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "First back only, then: unclamp, check each hole's height on the surface plate, reclamp as before, its N end against the work stop (X0, Y0 and Z0 stand: the stop, the fixed jaw, the same stacks)."
-inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: stop and tell the owner."
+inspection = "Each hole from B (Y) {{cad.ear_height_min_in:.3dot}}–{{cad.ear_height_max_in:.3dot}}: the part on B on the surface plate, the height gauge over the slip-in pin less half its Ø. Outside: scrap it and make another from Setup 1; take Y0 on the fixed jaw again and seat B on it before the next back."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}" }]
 
 [[setups.operations]]
@@ -914,7 +937,7 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if the screw binds: run the tap through again under the tap guide and try the screw again. Still binds: stop and tell the owner."
+instruction = "Only if the screw binds: run the tap through again under the tap guide and try the screw again. Still binds: try the pair's other screw; it binds too: scrap the back and make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -932,7 +955,7 @@ title = "Seat check, then the pair bore: each back bolted to its front"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The bolted pair (op before this setup's touch-off) in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore). Close the vise SNUG, NOT HARD (the back's wall behind the bore is {{cad.bore_wall_worst_in:.3dot}} at worst): tap the pair down onto both parallels with a soft mallet while closing it; both parallels pinned."
+holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
 serves = ["front", "back"]
 programs = ["sh-column-clamp-11-pair-bore", "sh-column-clamp-12-bore-open"]
 datum = "Program sh-column-clamp-11-pair-bore. G54: X0 the two N ends (flush, on the LEFT), the pair to +X; Y0 the split line, +Y toward the fixed jaw (the back); Z0 the parallels' top (both B faces). The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: every touch-off again (Y0 is that back's own depth)."
@@ -946,7 +969,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Every half, burrs only (Setup 11 breaks the edges, once): scrape the drill exits (a back's: the tap exits) on the mating face flush (scraper from the deburring set; no countersink) and file off any burr standing at an edge. The mating face must lie flat on its mate's: stone it lightly on a flat stone and wipe it. Keep N and B readable."
+instruction = "Every half, burrs only (Setup 11 breaks the edges, once): scrape the drill exits (a back's: the tap exits) on the mating face flush (scraper from the deburring set; no countersink) and file off any burr standing at an edge. The mating face must lie flat on its mate's: stone it lightly on the two-grit stone and wipe it. Keep N and B readable."
 feed = "hand"
 inspection = "Mating face down on the surface plate: it does not rock and no burr stands proud."
 gauge_checks = "other"
@@ -959,13 +982,13 @@ feed = "hand"
 part = "back"
 instruction = "Each back: mic the pre-face depth, mating face to outside face, at the N end and at the far end; write both readings, labelled N and far, on this traveler with the back's number (this setup's Y0 and Setup 10 use them)."
 feed = "hand"
-inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends. Outside: stop and tell the owner."
+inspection = "Pre-face depth {{cad.pre_face_depth_min_in:.3dot}}–{{cad.pre_face_depth_max_in:.3dot}} at both ends. Over: face it again in Setup 8's clamping, as Setup 8's depth-over op says. Under: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pre_face_depth_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "On the bench: bolt a back to a front (both checked as above), mating face to mating face, with the pair's own two MHA-SH-VN-53 screws (90280A201 #8-32 × 1-1/4 narrow fillisters; none in hand: stop, no substitute) through the front's ear holes into the back's taps, heads on the front's outside face."
 instruction_detailed = "On the surface plate: both halves on their B faces, N ends together against the side of a 1-2-3 block; snug the screws, then tighten them. The screw tips stop at least {{cad.screw_short_in:.3dot}} short of the back's outside face."
-inspection = "N ends flush (a fingernail across them finds no step) and both B faces flat on the plate (no rock); each screw tip at least {{cad.screw_short_in:.3dot}} below the back's outside face (the calipers' depth rod down each tapped hole). A tip proud: stop and tell the owner."
+inspection = "N ends flush (a fingernail across them finds no step) and both B faces flat on the plate (no rock); each screw tip at least {{cad.screw_short_in:.3dot}} below the back's outside face (the calipers' depth rod down each tapped hole). A tip proud: check the screw is the #8-32 × 1-1/4 and the halves sit face to face; fix it and check again."
 gauge_checks = "other"
 feed = "hand"
 
@@ -975,6 +998,10 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Mic the column this clamp goes on (MHA-FR-03, 1020 DOM tube, 1.000 OD × .120 wall) where the clamp will sit, two readings 90° apart; record both for this pair. The bore is accepted on them."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Clamp the bolted pair as in Holding. Close the vise SNUG, NOT HARD (the back's wall behind the bore is {{cad.bore_wall_worst_in:.3dot}} at worst): tap the pair down onto both parallels with a soft mallet while closing it; both parallels pinned."
 feed = "hand"
 
 [[setups.operations]]
@@ -995,7 +1022,7 @@ feed = "hand"
 # "log new dechatter issues to try deep axial cuts but with shallow radial
 # depth" (GitHub issue #3427). It keeps the chart setting; the first pair is watched.
 [[setups.operations]]
-instruction = "First pair only: these sh-column-clamp-11-pair-bore cuts at 2650 rpm have not been chatter-tested on this end mill (the owner's test list: GitHub issues #3427 and #3428): rough helix {{process.helix_pitch_mm:in.3dot}} deep a turn x {{process.face_cutter_dia_mm:in.3dot}} wide, finish turn about .67 deep x {{process.bore_finish_stock_mm:in.3dot}} wide. Listen through the run; on chatter, feed hold, stop the spindle and tell the owner."
+instruction = "First pair only: these sh-column-clamp-11-pair-bore cuts at 2650 rpm have not been chatter-tested on this end mill: rough helix {{process.helix_pitch_mm:in.3dot}} deep a turn x {{process.face_cutter_dia_mm:in.3dot}} wide, finish turn about .67 deep x {{process.bore_finish_stock_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
 feed = "hand"
 
 [[setups.operations]]
@@ -1017,7 +1044,7 @@ milling_cuts = [
 # ruling (Pedro, 2026-11-22), no re-cut: "log new dechatter issues to try
 # deep axial cuts but with shallow radial depth" (GitHub issue #3427).
 [[setups.operations]]
-instruction = "First pair that needs sh-column-clamp-12-bore-open only: this sh-column-clamp-12-bore-open cut at 2650 rpm has not been chatter-tested on this end mill (the owner's test list: GitHub issue #3427): opening turn about .67 deep x {{process.bore_open_radial_mm:in.3dot}} wide. Listen through the run; on chatter, feed hold, stop the spindle and tell the owner."
+instruction = "First pair that needs sh-column-clamp-12-bore-open only: this sh-column-clamp-12-bore-open cut at 2650 rpm has not been chatter-tested on this end mill: opening turn about .67 deep x {{process.bore_open_radial_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
 feed = "hand"
 
 [[setups.operations]]
@@ -1025,7 +1052,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Bore under the larger column reading plus {{cad.bore_clearance_min_in:.3dot}} either way: run sh-column-clamp-12-bore-open (M6 T1; set 2650): down the bore's centre, out, a turn {{process.bore_open_mm:in.3dot}} larger on the diameter and a spring turn; gauge again. Over the smaller column reading plus {{cad.bore_clearance_max_in:.3dot}} either way, or still under after sh-column-clamp-12-bore-open: stop and tell the owner."
+instruction = "Bore under the larger column reading plus {{cad.bore_clearance_min_in:.3dot}} either way: run sh-column-clamp-12-bore-open (M6 T1; set 2650): down the bore's centre, out, a turn {{process.bore_open_mm:in.3dot}} larger on the diameter and a spring turn; gauge again. Over the smaller column reading plus {{cad.bore_clearance_max_in:.3dot}} either way, or still under after sh-column-clamp-12-bore-open: note the readings in the logbook; scrap the pair and make another pair from Setup 1."
 rpm = 2650
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1034,7 +1061,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Unclamp (the pair still bolted) and gauge the bore again the same two ways: the vise's squeeze may have held it round or oval."
-inspection = "Bore Ø unclamped, across the split line and along it: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading and at most {{cad.bore_clearance_max_in:.3dot}} over the smaller. Outside it only now: stop and tell the owner (the vise sprang the pair; do not re-clamp to open it). In band: scribe the pair number on both halves' N ends and record both bore readings, labelled across and along the split line, and both column readings for the pair."
+inspection = "Bore Ø unclamped, across the split line and along it: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading and at most {{cad.bore_clearance_max_in:.3dot}} over the smaller. Outside it only now (the vise sprang the pair; do not re-clamp to open it): note the readings in the logbook; scrap the pair and make another pair from Setup 1. In band: scribe the pair number on both halves' N ends and record both bore readings, labelled across and along the split line, and both column readings for the pair."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -1093,7 +1120,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Too little off (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset)) lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check. Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or one band short and the other full: stop and tell the owner."
+instruction = "Too little off (at either end, depth over {{cad.depth_max_in:.3dot}} or offset under {{cad.grip_offset_min_in:.3dot}}): reclamp as before (Z0 stands); with the axes stopped, G10 L20 P1 Z(the DRO Z + (the largest, over both ends, of the depth reading − {{cad.depth_mm:in.3dot}} and {{cad.grip_offset_mm:in.3dot}} − that end's offset)) lowers Z0 by that largest; run sh-column-clamp-back-13-face-off again and re-check. Too much off (at either end, depth under {{cad.depth_min_in:.3dot}} or offset over {{cad.grip_offset_max_in:.3dot}}), or one band short and the other full: scrap the pair (this back and its front) and make another pair from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -1108,7 +1135,7 @@ beam = "other"
 
 [[setups.operations]]
 part = "front"
-instruction = "Each front. Inspect first, the bore's edges still sharp (the deburr below breaks them): the bore was accepted in the pair (Setup 9). The ears and the bore's place from N now; under the web or outside a band: stop and tell the owner."
+instruction = "Each front. Inspect first, the bore's edges still sharp (the deburr below breaks them): the bore was accepted in the pair (Setup 9). The ears and the bore's place from N now; under the web or outside a band: scrap the pair (this front and its back) and make another pair from Setup 1."
 inspection = "Each ear's web to the bore, on the mating face: the calipers' outside jaw tips into the ear hole and the bore, closed on the web: at least {{cad.ear_wall_min_in:.3dot}} (MIN EAR WALL). Each ear's station: that web plus half the largest pin gauge that slips into that ear hole (try it now) plus half the bore's Ø recorded along the split line, {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}}. The bore's place: the calipers from N to the bore's near edge on the mating face, plus half its Ø recorded along the split line, {{cad.bore_location_min_in:.3dot}}–{{cad.bore_location_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{cad.ear_wall_min_mm}}", "{{cad.ear_wall_best_mm}}"] },
@@ -1118,7 +1145,7 @@ gauge_checks = [
 
 [[setups.operations]]
 part = "back"
-instruction = "Each back. Inspect first, the bore's edges still sharp (the deburr below breaks them); its depth and grip offset were accepted in Setup 10. Outside a band: stop and tell the owner."
+instruction = "Each back. Inspect first, the bore's edges still sharp (the deburr below breaks them); its depth and grip offset were accepted in Setup 10. Outside a band: scrap the pair (this back and its front) and make another pair from Setup 1."
 inspection = "Bore Ø accepted in the pair (Setup 9). The bore's place, the calipers from N to the half bore's near edge on the mating face, plus half its Ø recorded along the split line, {{cad.bore_location_min_in:.3dot}}–{{cad.bore_location_max_in:.3dot}}. Each tap drill's station from the bore: that place less the hole's X recorded in Setup 8 (near hole), or the far hole's X less that place, {{cad.ear_station_min_in:.3dot}}–{{cad.ear_station_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.bore_location_band_mm}}" },
@@ -1138,7 +1165,11 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Every half, the one edge break: every edge, the bore's at the top and bottom faces and along the mating face included, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; the outside edges with the air chamfer tool, the bore's edges with the scraper and smooth file; no burr may stand proud of the mating face. Keep N and B readable. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
+instruction = "Every half, the one edge break, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: every outside edge with the air chamfer tool. Keep N and B readable."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The same break on the bore's edges at the top and bottom faces and along the mating face, with the scraper and smooth file; no burr may stand proud of the mating face. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
 feed = "hand"
 
 [[setups.operations]]
@@ -1146,7 +1177,7 @@ instruction = "If the enamel cannot follow now: oil each half lightly, bag each 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Paint: the owner's Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, the paint maker's primer for bare metal. The primer is not owned: buy it. The enamel: check the shelf, buy if none."
+instruction = "Paint: Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, its primer for bare metal."
 feed = "hand"
 
 [[setups.operations]]

@@ -50,17 +50,26 @@ project = "Albert Michelson's Harmonic Analyzer · A Project For Hobby Machinist
 [standing]
 title = "Shop standing instructions"
 intro = "These hold for every traveler in this shop. A traveler does not repeat them; where one of its steps differs, the step says so."
-pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, homing, Feed Hold, tool changes, proving a file, burrs, the work stop, picture colours). Read them before the first setup; this sheet does not repeat them."
+pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, homing, Feed Hold, tool changes, proving a file, burrs, the work stop, finishing chemicals, picture colours). Read them before the first setup; this sheet does not repeat them."
 legend = true
 notes = ["standing-every", "standing-mill", "standing-lathe"]
 
 [notes.standing-every]
 title = "Every traveler"
 rows = [
-  ["This sheet", "A generated plan for making the part, checked by software and by review. It is not approval to machine: the drawing and the owner decide. Where the sheet and the drawing differ, stop and tell the owner."],
-  ["Stop and tell the owner", "Stop the machine, leave the part as it is (in the vise or chuck where it can stay), and ask before going on. Do not work round it or substitute a tool, part or size."],
-  ["Units", "Inches; only a bought tool's own metric marking is quoted in mm. Files, console entries and the DRO are G20 inches, never G21."],
+  ["This sheet", "A generated plan, not approval to machine; the drawing governs where the two differ."],
+  ["A failed check", "Stop with the part where it is and measure again; then do what the step says. Out of the drawing for good: scrap it, make another and note it in the logbook."],
+  ["Units", "Inches (G20, never G21); only a bought tool's own metric marking is in mm."],
   ["Burrs", "File the burr off a milled or turned edge before that face goes down on parallels or against a jaw: a burr under the seat lifts the part and the next cut comes out thin."],
+  # The finishing chemicals' hazards, once per product (owner 2026-11-29:
+  # the maker's safety text belongs here, not in every op; a finishing op
+  # prints only "Gloves, apron and goggles on"). Brownells Oxpho-Blue: its
+  # maker's sheet 076-200-546 ("Wear rubber gloves, apron and goggles";
+  # phosphoric acid, cupric sulfate and selenious acid). Birchwood Casey
+  # Brass Black: its label (severe skin burns and eye damage; P280
+  # protective gloves, protective clothing, eye and face protection; very
+  # toxic to aquatic life).
+  ["Finishing chemicals", "Oxpho-Blue (phosphoric and selenious acids), Brass Black (burns skin and eyes): gloves, apron and goggles on, air moving. Used Brass Black and its rinse: never down the drain."],
   ["Picture colours", "The key below; each sheet also prints the key for its own pictures."],
 ]
 

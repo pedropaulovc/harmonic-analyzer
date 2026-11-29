@@ -261,7 +261,8 @@ insert's materials, and its operations print the hand, holder and insert.
 `standing.toml` is the shop's **standing instructions** page (owner
 2026-11-25): what is common sense on every traveler (units, speeds, homing
 and the zero re-check, Feed Hold, tool changes, proving a file, burrs, the
-work stop, picture colours, "stop and tell the owner", and that a traveler is
+work stop, picture colours, what to do on a failed check, the finishing
+chemicals' hazards, and that a traveler is
 not approval to machine). `prechips:standing` renders it once and the release
 ships it as `travelers/shop-standing-instructions.pdf`; every traveler review
 receives its text (rule T18 in `cad/docs/traveler-guidelines.md`). A plan

@@ -51,7 +51,7 @@ title = "Crank Handle Pivot Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "{{cad.material_spec}}"
-stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} 1018 cold-finished rod, the bar on hand; one blank B = P + {{process.blank_over_p_in:.2dot}} long (Setup 1), {{process.blank_min_in:.2dot}}–{{process.blank_max_in:.2dot}} over the accepted stack."
+stock = "Qty {{process.quantity:g}}. Ø{{process.stock_dia_in:.3dot}} 1018 cold-finished rod; one blank B = P + {{process.blank_over_p_in:.2dot}} long (Setup 1), {{process.blank_min_in:.2dot}}–{{process.blank_max_in:.2dot}} over the accepted stack."
 shop = "../shop"
 stock_refs = ["1018-round-3-8"]
 material_key = "lathe-1018-cold-finished"
@@ -224,6 +224,11 @@ name = "Pin gauges (Class ZZ set)"
 ref = "pin-gauges"
 status = "to_order"
 
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: measure the bonded handle"
@@ -237,7 +242,7 @@ diagram = { file = "diagrams/handle.svg", alt = "Schematic: the bonded handle in
 
 [[setups.operations]]
 instruction = "Read the handle's overall length with the calipers' jaws, from the MHA-DT-34 ferrule's outer face to the MHA-DT-35 butt cup's outer end; then the pocket's depth with the depth rod, the beam's end on the cup's outer end, the rod onto the pocket's floor. M = the length less the depth. Read both three times, turning the handle between; write the largest M on this sheet."
-inspection = "M {{process.m_min_in:.2dot}}–{{process.m_max_in:.2dot}} (the blank and the stickout follow it), written on this sheet; outside it, the handle is not as built: set it aside for the owner."
+inspection = "M {{process.m_min_in:.2dot}}–{{process.m_max_in:.2dot}} (the blank and the stickout follow it), written on this sheet. Outside it: read again; still outside, the handle is out of its drawing: make no screw for it and note M in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [50.038, 55.88] }]
 
 [[setups.operations]]
@@ -411,7 +416,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: swing the compound to 45° (its feed in and toward the tip); re-square the blade's holder. Spindle stopped: back the quill until the centre clears the tip. With the .002 feeler leaf on the tip, touch the blade's chuck-side face on it and set DRO Z to +.002; bring the centre back snug. Bring its chuck-side corner onto the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), zero the compound. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound in two light passes (.015, then to .030) so the 45° break meets the under-head face at Z−U, then wind the compound back to its zero."
+instruction = "Head chamfer 45°, {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}: compound at 45° (its feed in and toward the tip), the blade's holder re-squared; touch the blade off on the tip as Op 120. Its chuck-side corner on the head's O.D. at Z−(U + {{process.head_chamfer_aim_in:.3dot}}), the compound zeroed. Spindle on: feed {{process.head_chamfer_compound_in:.3dot}} along the compound, .015 then to .030, so the 45° break meets the under-head face at Z−U; wind the compound back to its zero."
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
@@ -489,7 +494,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 180, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: cutting oil, feed in steadily, backing out for chips, (Op 70's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
+instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 120, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: cutting oil, feed in steadily, backing out for chips, (Op 70's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
 diagram = { file = "diagrams/turn-part.svg", alt = "Op 280, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−P, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
@@ -554,7 +559,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX: turn the screw over in the aluminium soft jaws, the shoulder next to the seat gripped over the paper wrap, the thread up, the seat face just clear of the jaws (the tip {{process.seat_z_in:.3dot}} above them). The smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that first crest, about .015); no burr left on it."
+instruction = "Tip chamfer 45° for the thread's start, {{cad.thread_tip_chamfer_max_mm:in.3dot}} MAX, the screw turned over in the soft jaws (the Holding), the seat face just clear of them (the tip {{process.seat_z_in:.3dot}} above). The smooth file at 45° to the axis, light strokes all round the tip's corner until the first thread's crest is just cut back (under the loupe, the chamfer no wider than that crest, about .015); no burr left on it."
 feed = "hand"
 
 [[setups.operations]]

@@ -29,7 +29,7 @@ title = "Cylinder Bank South End Disc"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-machining brass, 1/8 x 2-1/2 in flat"
-stock = "1/8 × 2-1/2 in flat, on hand; one disc from a {{process.blank_side_in:g}} in square sawn off it."
+stock = "1/8 × 2-1/2 in flat; one disc from a {{process.blank_side_in:g}} in square sawn off it."
 shop = "../shop"
 stock_refs = ["c360-flat-1-8x2-1-2"]
 material_key = "lathe-c360"
@@ -152,7 +152,7 @@ lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18; a jaw in the way there too: stop and tell the owner."
+instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18; a jaw in the way there too: do not face; note the jaw's reach in the logbook and work the holding out from the drawing before going on."
 feed = "hand"
 
 [[setups.operations]]

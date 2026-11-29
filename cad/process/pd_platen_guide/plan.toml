@@ -93,7 +93,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (U, the underside, to the top), {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} deep (F, the front face, to R, the rear face)."],
   ["To buy", "Setup 6: the #4-40 spiral-point tap; Setup 8: the air chamfer tool's steel inserts; Setup 9: #0 steel wool, alcohol and cotton swabs."],
-  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 6: the spring tap guide; Setup 8: the air chamfer tool."],
+  ["Bought, not received", "Setups 2–7: the 1/2 in carbide end mill; Setup 6: the spring tap guide."],
 ]
 
 [cad]
@@ -320,12 +320,23 @@ ref = "deburring-set"
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
-status = "not_received"
 [[tools]]
 id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 status = "to_order"
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+[[tools]]
+id = "sanding-roll"
+name = "220 sanding roll"
+ref = "sanding-roll-220"
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
 
 [[setups]]
 machine_kind = "other"
@@ -339,7 +350,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Mic the bar across both pairs of faces, at the end and 11 in along it."
-inspection = "The 3/8 in faces .373–.377 apart, the 1/2 in faces .498–.502. Outside: stop, the programs assume this section."
+inspection = "The 3/8 in faces .373–.377 apart, the 1/2 in faces .498–.502. Outside: measure again; still outside: saw no blank from this bar (the programs assume this section)."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_height_min_mm}}", "{{process.blank_height_max_mm}}"] }, { gauge = "micrometers", band_mm = ["{{process.blank_depth_min_mm}}", "{{process.blank_depth_max_mm}}"] }]
 feed = "hand"
 
@@ -383,7 +394,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pd-platen-guide-01-underside (M6 T1, 1/2 in end mill; set 2450: the display rests near 2485, not 2380): skim the face up at Z0, in passes along the rail no wider than {{process.face_stepover_max_mm:in.3dot}}. A cold-finished patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0050) lowers Z0 .005; run it again. Unclamp; mark this face U (the underside) with marking fluid."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "U is the slide face on MHA-PD-07, Ra {{cad.bottom_face_finish_callout}} µin: one even end-mill finish end to end, no cold-finished patch, tear or chatter, by eye and fingernail. Torn or chattered: stop and tell the owner."
+inspection = "U is the slide face on MHA-PD-07, Ra {{cad.bottom_face_finish_callout}} µin: one even end-mill finish end to end, no cold-finished patch, tear or chatter, by eye and fingernail. Torn or chattered: check the end mill's edges and the grip, then lower Z0 .005 as above and run it again."
 gauge_checks = "other"
 milling_cuts = [
   { name = "underside", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.underside_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
@@ -434,7 +445,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over .347 or a patch left: wipe U and the stacks clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343: tell the owner (Setup 6's stack clearance is set for .345)."
+instruction = "Over .347 or a patch left: wipe U and the stacks clean (a chip under it is the usual cause), then repeat this setup from its first op with the new middle reading (it sets Z0 again) and run pd-platen-guide-02-top again. Under .343: scrap it and make another from Setup 1 (Setup 6's stack clearance is set for .345)."
 feed = "hand"
 
 [[setups]]
@@ -540,7 +551,7 @@ feed = "hand"
 # shallow radial depth" (#3427). Until then they keep the chart cut and
 # speed, with a stop on the first part.
 [[setups.operations]]
-instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill (owner's test list #3427): pd-platen-guide-05-ends-drill's left and right end, {{process.end_axial_doc_mm:in.3dot}} deep × {{process.end_step_max_mm:in.4dot}} wide on the cutter's side. Listen through the run; on chatter, feed hold, stop the spindle and tell the owner."
+instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: pd-platen-guide-05-ends-drill's left and right end, {{process.end_axial_doc_mm:in.3dot}} deep × {{process.end_step_max_mm:in.4dot}} wide on the cutter's side. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
 feed = "hand"
 
 [[setups.operations]]
@@ -585,14 +596,14 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: the length, before tapping."
 instruction_detailed = "Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
-inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: stop and tell the owner (both ends are the program's from one X0)."
+inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: measure again; still outside: scrap it and make another from Setup 1 (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Still clamped: hole A1's station from the left end."
 instruction_detailed = "The #43 drill that cut the hole, out of its collet: mic its shank. Its shank in hole A1; the calipers from the left end over the shank, less half its miked Ø."
-inspection = "Hole A1 {{cad.tap_a1_station_min_in:.3dot}}–{{cad.tap_a1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: stop and tell the owner."
+inspection = "Hole A1 {{cad.tap_a1_station_min_in:.3dot}}–{{cad.tap_a1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_a1_station_band_mm}}" }]
 feed = "hand"
 
@@ -632,7 +643,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: stop and tell the owner."
+inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -680,7 +691,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Do not run this file: its last level passes {{process.height_jaw_clear_mm:in.4dot}} over the jaw tops, under the shop's .039 floor (#3607); stop and tell the owner. Run pd-platen-guide-15-height (M6 T1; 2450, display near 2485): face the top down from the rough {{process.rough_height_mm:in.3dot}} to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.height_step_max_mm:in.3dot}}. Unclamp; mic the height."
+instruction = "Do not run this file: its last level passes {{process.height_jaw_clear_mm:in.4dot}} over the jaw tops, under the shop's .039 floor; unclamp, tag the rail AWAITING HEIGHT and note it in the logbook. Run pd-platen-guide-15-height (M6 T1; 2450, display near 2485): face the top down from the rough {{process.rough_height_mm:in.3dot}} to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.height_step_max_mm:in.3dot}}. Unclamp; mic the height."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, U to the top, miked at both ends and the middle."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.top_face_height_band_mm}}" }]
@@ -724,7 +735,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole A1's height from U: a #4-40 screw run into it from R; the calipers from U over the screw's thread, less half the screw's miked thread diameter."
-inspection = "{{cad.tap_a1_height_min_in:.3dot}}–{{cad.tap_a1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: stop and tell the owner."
+inspection = "{{cad.tap_a1_height_min_in:.3dot}}–{{cad.tap_a1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: measure again; still outside: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tap_a1_height_band_mm}}" }]
 feed = "hand"
 
@@ -739,27 +750,27 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the rail clean with alcohol, into the nine taps, to take off the oil. Hold it by its ends from here on."
+instruction = "Gloves, apron and goggles on. Wipe the rail clean with alcohol, into the nine taps, to take off the oil. Hold it by its ends from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Brighten every face except U lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), keeping the faces flat; U, the Ra {{cad.bottom_face_finish_callout}} slide face, only wiped clean. Not in the taps. Wipe it with alcohol again."
+instruction = "Brighten every face except U lightly with the 220 sanding roll, keeping the faces flat; U, the Ra {{cad.bottom_face_finish_callout}} slide face, only wiped clean. Not in the taps. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every face and both ends, dipping at each pass, into the taps. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every face and both ends, dipping at each pass, into the taps. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the rail nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the taps (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the rail nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the taps."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the rail is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the rail is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]

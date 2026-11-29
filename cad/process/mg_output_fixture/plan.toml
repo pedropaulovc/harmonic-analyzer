@@ -49,7 +49,7 @@ title = "Output fixture"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "C36000 free-cutting brass, 7/16 in hex bar (drawing: {{cad.material_spec}})"
-stock = "{{process.blank_af_in:fraction}} in hex bar, the {{process.blank_x_in:g}} in piece on hand (at least {{process.bar_length_min_in:.2f}} in): one fixture off its end."
+stock = "{{process.blank_af_in:fraction}} in hex bar, a {{process.blank_x_in:g}} in piece (at least {{process.bar_length_min_in:.2f}} in): one fixture off its end."
 shop = "../shop"
 stock_refs = ["c360-hex-7-16"]
 material_key = "lathe-c360"
@@ -198,6 +198,11 @@ ref = "cutoff-blade-p1"
 id = "files"
 name = "Files"
 ref = "jig-files"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
 
 [[setups]]
 machine_kind = "lathe"
@@ -398,11 +403,16 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 11.1125, stock_diamete
 
 [[setups.operations]]
 cut_kind = "other"
+instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to {{process.blade_width_in:.4dot}}, the blade's width miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
 speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the spigot face and set DRO Z to {{process.blade_width_in:.4dot}}, the blade's width miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z−{{cad.envelope_x_in:.3dot}}, the blade square to the axis on centre height. Hands clear: let the fixture fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Part off with that face at Z−{{cad.envelope_x_in:.3dot}}, the blade square to the axis on centre height. Hands clear: let the fixture fall; pick it up from the bed or the chip tray only after the spindle has stopped."
 settings = "lathe-part-c360"
 cut_diameter_mm = 12.8316
 

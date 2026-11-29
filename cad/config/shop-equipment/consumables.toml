@@ -192,8 +192,9 @@ cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), li
 # tape's listing gives a peel adhesion, a force per width of tape being
 # stripped, which is not the strength of a face-bonded area). The owner
 # accepted the hold ("take it as given it will work") and left the coarsening
-# to the planner; accepted_by names him for that: the sheet's line says whose
-# word the hold rests on and prints no figure.
+# to the planner; accepted_by says so as "the shop" (owner 2026-11-29: the
+# machinist is the owner, so the sheet never names "the owner"): the sheet's
+# line says the hold rests on an acceptance and prints no figure.
 #
 # The figure is a delegated ruling 2026-11-23 (CncTapeHold, the agent
 # coordinating this work), no precedent, for the owner's review on #2144:
@@ -225,7 +226,7 @@ stack_min_mm = 0.23
 stack_max_mm = 0.33
 accepted_shear_kpa = 600
 accepted_tensile_kpa = 600
-accepted_by = "the shop owner"
+accepted_by = "the shop"
 cite = ["Owner (Pedro) 2026-11-23: \"for tape isnt it possible to use blue painters tape on both sides and ca glue between them\"", "Owner (Pedro) 2026-11-23: \"it is widely used in industry with much heavier requirements; take it as given it will work\"", "Owner (Pedro) 2026-11-23: \"no need to bring to me ; make coarser as you see fit\""]
 
 [consumables.tape-scotchblue-2090]

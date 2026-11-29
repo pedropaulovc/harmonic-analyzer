@@ -1,0 +1,284 @@
+"""What a traveler prints is for the machinist at the machine, who is the owner.
+
+Owner feedback (Pedro, 2026-11-29, on the channel lever's traveler):
+
+- **No provenance.** Who ruled what and when, which listing or logbook a fact
+  came from, an issue number or whether a thing is on hand tells the
+  machinist nothing at the machine ("Oxpho-Blue (on hand; owner ruling
+  2026-11-28: accepted as the drawing's black oxide)"). Provenance stays in
+  TOML comments and the inventory's ``cite`` fields, which prechips does not
+  print.
+- **No owner.** The machinist is the owner: "stop and tell the owner" leaves
+  the reader nowhere to go. A failed check says what to do (measure again,
+  scrap and remake, take the cut again, note it in the logbook); the shop
+  standing page's "A failed check" row says the rest once.
+- **Every tool the text names is on the Tools list.** A step that sends the
+  machinist to the India stone, while the Tools list does not name a stone,
+  is found at the bench. A curated table maps the names a step uses to the
+  shop records that satisfy them (best effort: a name not in the table is
+  not checked, and no generic word such as "file" is matched).
+- **Picture leaders draw as lines.** An open ``<path>`` or ``<polyline>``
+  fills black unless something sets ``fill="none"``: a bent callout leader
+  drawn with the ``arrow`` role (which sets no fill) printed as a black
+  triangle on the lever's saw picture.
+
+The printed text is every string of an enrolled plan (its ``[cad]`` binding
+and the identifier fields ``ref``, ``tool``, ``settings`` and ``gauge`` hold
+keys, not text), the shop's standing page and the descriptions of the shop's
+tools, which the Tools tables print.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+
+import pytest
+
+import _process_plans
+
+# Fields that hold a key or a path, never printed text.
+IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad"})
+
+PROVENANCE = re.compile(
+    r"\bruling 20\d\d"
+    r"|\bdelegated ruling\b"
+    r"|\blogbook 20\d\d"
+    r"|(?<!not )\bon hand\b"
+    r"|\bmaker's (?:sheet|steps?)\b"
+    r"|#\d{4}\b",  # an issue number; drill and screw sizes stop at #80
+    re.IGNORECASE,
+)
+OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
+
+# (what a step calls the tool, the shop ``tools`` records that satisfy it).
+# A plan that names the tool lists one of them, by ``ref`` in its Tools list
+# or as the ``gauge`` of a check.
+NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
+    (re.compile(pattern, flags), frozenset(keys))
+    for pattern, flags, keys in (
+        (r"\bIndia stone\b|\btwo-grit (?:sharpening )?stone\b|\bsharpening stone\b", re.I, {"india-stone-ib8", "sharpening-stone-two-grit"}),
+        (r"\bair chamfer tool\b", re.I, {"air-chamfer-tool"}),
+        (r"(?<!junior )\bhacksaw\b", re.I, {"hacksaw-12", "junior-hacksaw"}),
+        (r"\bjunior hacksaw\b", re.I, {"junior-hacksaw"}),
+        (r"\bneedle files?\b", re.I, {"needle-files-swiss"}),
+        (r"\bdeburring set\b", re.I, {"deburring-set"}),
+        (r"\bfeeler\b", re.I, {"feeler-gauges"}),
+        (r"\btransfer punch", re.I, {"transfer-punches"}),
+        (r"\bcentre punch\b", re.I, {"centre-punch-starrett-18a"}),
+        (r"\bnumber stamps?\b", re.I, {"number-stamps"}),
+        (r"\bpainter's tape\b|\bScotchBlue\b", re.I, {"tape-scotchblue-2090"}),
+        (r"\bCA glue\b|\bGH1200\b", 0, {"ca-glue-gh1200"}),
+        (r"\bCA accelerator\b", re.I, {"ca-accelerator-starbond"}),
+        (r"\baviation snips\b", re.I, {"aviation-snips-straight"}),
+        (r"\b220 (?:sanding )?roll\b|\bsanding roll\b", re.I, {"sanding-roll-220"}),
+        (r"\bsoft jaws\b", re.I, {"soft-jaws-aluminium-5"}),
+        (r"\btorque wrench\b", re.I, {"torque-wrench"}),
+        (r"\barbor press\b", re.I, {"arbor-press"}),
+        (r"\bBarricade\b", 0, {"barricade-birchwood-casey"}),
+        (r"\bstraightedge\b", re.I, {"straightedge"}),
+        (r"\bprotractor\b", re.I, {"protractor"}),
+        (r"\bV-blocks?\b", 0, {"v-blocks"}),
+        (r"\bpliers\b", re.I, {"pliers"}),
+        (r"\bdigital angle gauge\b", re.I, {"digital-angle-gauge"}),
+        (r"\bcombination square\b", re.I, {"combination-square-starrett-c11h-12"}),
+        (r"\bwork stop\b", re.I, {"work-stop-hhip-3900-2125"}),
+        (r"\btap guide\b", re.I, {"tap-guide-fisher"}),
+        (r"\btouch probe\b", re.I, {"basebar-probe"}),
+        (r"\bfollow rest\b", re.I, {"follow-rest-pm-1127"}),
+        (r"\bsteady rest\b", re.I, {"steady-rest-pm-1127"}),
+        (r"\bdead centre\b", re.I, {"dead-centre-mt3"}),
+        (r"\bknurl", re.I, {"knurl-straight-25tpi"}),
+        (r"\bball turner\b", re.I, {"ball-radius-turner-lms-2569"}),
+        (r"\bdie stock\b", re.I, {"die-stock-13-16"}),
+        (r"\b48 in (?:steel )?rule\b", re.I, {"steel-rule-48"}),
+        (r"\bgauge blocks?\b", re.I, {"gauge-blocks-mitutoyo"}),
+        (r"\bradius gauges?\b", re.I, {"radius-gauges"}),
+        (r"\btelescoping gauge", re.I, {"telescoping-gauges-starrett-s579gz"}),
+        (r"\b(?:lever|test) indicator\b", re.I, {"dti"}),
+    )
+)
+
+SVG = "{http://www.w3.org/2000/svg}"
+# prechips palette roles that draw with fill none (prechips.palette.ROLES);
+# any other role, ``arrow`` included, leaves an open shape filled black.
+STROKE_ONLY_ROLES = frozenset({"leader", "dims", "axis", "hidden", "centre-line", "active-face"})
+NOT_DRAWN = frozenset({"defs", "pattern", "marker", "clipPath", "mask", "symbol"})
+CLOSED = re.compile(r"[Zz]\s*$")
+NUMBER = re.compile(r"-?\d*\.?\d+")
+COMMAND = re.compile(r"[A-Za-z]")
+# One straight segment: (the commands, the numbers they take) of a path that
+# encloses nothing.
+STRAIGHT = {("M",): 4, ("M", "L"): 4, ("M", "l"): 4, ("M", "H"): 3, ("M", "h"): 3, ("M", "V"): 3, ("M", "v"): 3}
+
+
+def printed(value: object, where: str) -> Iterator[tuple[str, str]]:
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key not in IDENTIFIERS:
+                yield from printed(item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            yield from printed(item, f"{where}[{i}]")
+
+
+def plan(stem: str) -> dict:
+    return tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+
+
+def shop_printed() -> Iterator[tuple[str, str]]:
+    shop = _process_plans.load_shop()
+    yield from printed(shop["standing"], "standing")
+    yield from printed(shop["notes"], "notes")
+    for key, record in shop["tools"].items():
+        if isinstance(record.get("description"), str):
+            yield f"tools.{key}.description", record["description"]
+
+
+def _found(pattern: re.Pattern[str], texts: Iterator[tuple[str, str]]) -> list[str]:
+    return [
+        f"{where}: …{text[max(0, m.start() - 40) : m.end() + 40]}…"
+        for where, text in texts
+        for m in pattern.finditer(text)
+    ]
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_a_traveler_prints_no_provenance(stem: str) -> None:
+    found = _found(PROVENANCE, printed(plan(stem), stem))
+    assert not found, "printed provenance (keep it in a TOML comment or a cite):\n" + "\n".join(found)
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_a_traveler_never_sends_the_machinist_to_the_owner(stem: str) -> None:
+    found = _found(OWNER, printed(plan(stem), stem))
+    assert not found, "printed 'owner' (the machinist is the owner: say what to do):\n" + "\n".join(found)
+
+
+def test_the_shop_prints_no_provenance_and_no_owner() -> None:
+    found = _found(PROVENANCE, shop_printed()) + _found(OWNER, shop_printed())
+    assert not found, "\n".join(found)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted)",
+        "delegated ruling 2026-11-26 (Main)",
+        "logbook 2026-11-04, tools",
+        "not chatter-tested on this end mill (test list #3428)",
+        "the maker's step 2",
+    ],
+)
+def test_provenance_is_caught(text: str) -> None:
+    assert PROVENANCE.search(text)
+
+
+@pytest.mark.parametrize("text", ["Outside: stop and tell the owner.", "the owner decides", "ask the owner"])
+def test_an_owner_instruction_is_caught(text: str) -> None:
+    assert OWNER.search(text)
+
+
+@pytest.mark.parametrize("text", ["the #47 drill", "#10-32 tap", "to order, not on hand", "the shop's 1/2 in end mill"])
+def test_shop_words_are_not_provenance(text: str) -> None:
+    assert not PROVENANCE.search(text) and not OWNER.search(text)
+
+
+def _listed(document: dict) -> set[str]:
+    """The shop records a plan lists: its tools' refs and its checks' gauges."""
+    keys = {tool["ref"] for tool in document.get("tools", []) if "ref" in tool}
+
+    def gauges(value: object) -> None:
+        if isinstance(value, dict):
+            if isinstance(value.get("gauge"), str):
+                keys.add(value["gauge"])
+            for item in value.values():
+                gauges(item)
+        elif isinstance(value, list):
+            for item in value:
+                gauges(item)
+
+    gauges(document)
+    return keys
+
+
+def unlisted_tools(document: dict, where: str) -> list[str]:
+    listed = _listed(document)
+    texts = [(w, t) for w, t in printed(document, where) if ".tools[" not in w]
+    missing = []
+    for pattern, keys in NAMED_TOOLS:
+        hit = next(((w, m) for w, t in texts for m in [pattern.search(t)] if m), None)
+        if hit and not keys & listed:
+            missing.append(f"{hit[0]}: '{hit[1].group(0)}' needs one of {sorted(keys)} in the Tools list")
+    return missing
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_tool_a_step_names_is_on_the_tools_list(stem: str) -> None:
+    missing = unlisted_tools(plan(stem), stem)
+    assert not missing, "\n".join(missing)
+
+
+def test_a_named_tool_missing_from_the_list_is_caught() -> None:
+    document = {
+        "tools": [{"id": "files", "ref": "jig-files"}],
+        "setups": [{"operations": [{"instruction": "Deburr face B with the India stone laid flat on it."}]}],
+    }
+    assert unlisted_tools(document, "plan") == [
+        "plan.setups[0].operations[0].instruction: 'India stone' needs one of "
+        "['india-stone-ib8', 'sharpening-stone-two-grit'] in the Tools list"
+    ]
+    document["tools"].append({"id": "stone", "ref": "sharpening-stone-two-grit"})
+    assert unlisted_tools(document, "plan") == []
+
+
+def filled_open_shapes(root: ET.Element) -> list[str]:
+    found = []
+
+    def walk(element: ET.Element, fill: str | None) -> None:
+        tag = element.tag.removeprefix(SVG)
+        if tag in NOT_DRAWN:
+            return
+        own = element.get("fill") or (re.search(r"fill:\s*([^;]+)", element.get("style", "")) or [None, None])[1]
+        classes = frozenset((element.get("class") or "").split())
+        fill = own or ("none" if classes & STROKE_ONLY_ROLES else fill)
+        if tag in {"path", "polyline"} and fill != "none":
+            shape = element.get("d") or element.get("points") or ""
+            closed = tag == "path" and CLOSED.search(shape)
+            # One straight segment (M x y H x, M x y L x y, two points)
+            # encloses nothing; a bend or an arc does.
+            numbers = len(NUMBER.findall(shape))
+            if tag == "polyline":
+                straight = numbers <= 4
+            else:
+                straight = STRAIGHT.get(tuple(COMMAND.findall(shape)), -1) == numbers
+            if not closed and not straight:
+                found.append(f"<{tag} class={element.get('class')!r} {shape[:40]!r}>")
+        for child in element:
+            walk(child, fill)
+
+    walk(root, None)
+    return found
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_picture_fills_an_open_line(stem: str) -> None:
+    found = [
+        f"{svg.name}: {shape}"
+        for svg in sorted((_process_plans.plan_path(stem).parent / "diagrams").glob("*.svg"))
+        for shape in filled_open_shapes(ET.parse(svg).getroot())
+    ]
+    assert not found, 'open shapes that print filled (class="leader" or fill="none"):\n' + "\n".join(found)
+
+
+def test_a_bent_leader_drawn_as_an_arrow_is_caught() -> None:
+    root = ET.fromstring(
+        f'<svg xmlns="{SVG[1:-1]}"><path class="arrow" d="M110 172 H50 V152"/>'
+        '<path class="leader" d="M10 10 H5 V2"/><g class="leader"><polyline points="1 1 2 2 3 1"/></g>'
+        '<path class="arrow" fill="none" d="M0 0 A3 3 0 0 1 3 3"/><path class="part" d="M0 0 H5 V5 Z"/></svg>'
+    )
+    assert filled_open_shapes(root) == ["<path class='arrow' 'M110 172 H50 V152'>"]

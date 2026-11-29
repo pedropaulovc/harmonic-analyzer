@@ -40,16 +40,15 @@
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
 # 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020) is to order and the radius gauge
 # set (radius-gauges, Haas Tooling 09-0241) is ordered, not received (cad/config/
-# shop-equipment/); the lathe's tailstock dead centre is not in
-# the shop records (Precision Matthews ships dead centres with the lathe;
-# confirm it). The #4-40 die, the 13/16 die stock and the size 1 centre
+# shop-equipment/); the lathe's MT3 dead centre is on record
+# (dead-centre-mt3). The #4-40 die, the 13/16 die stock and the size 1 centre
 # drill are on hand. No thread gauge is on record: the thread is accepted on
 # the MHA-MG-00 #4-40 nut.
 title = "Wheel Axle"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI O1 or W1 drill rod, 3/16 in, ground, annealed as supplied"
-stock = "Ø{{process.stock_dia_in:.4dot}} drill rod (McMaster 8893K178, on hand); one blank {{process.blank_length_in:.2dot}} in long."
+stock = "Ø{{process.stock_dia_in:.4dot}} drill rod (McMaster 8893K178); one blank {{process.blank_length_in:.2dot}} in long."
 stock_refs = ["o1-drill-rod-3-16"]
 shop = "../shop"
 material_key = "lathe-o1-drill-rod"
@@ -170,6 +169,11 @@ status = "to_make"
 id = "file"
 name = "Files (10 in mill second-cut, 8 in smooth)"
 ref = "jig-files"
+
+[[tools]]
+id = "dead-centre"
+name = "MT3 dead centre"
+ref = "dead-centre-mt3"
 
 [[setups]]
 machine_kind = "other"

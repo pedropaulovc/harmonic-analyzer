@@ -243,17 +243,17 @@ def test_the_spoil_plate_edge_is_milled_between_blocks_on_parallels() -> None:
     plate on edge on the vise bed between two 1-2-3 blocks a side, on end,
     the fixed jaw's on the set's 1/2 in pair and the moving jaw's on its 9/16
     in pair, so its milled edge stands .39-.45 over their tops (on the shim
-    pair it was milled 2.39 in over the jaws' grip). The op prints the hold
-    and those heights; its picture draws every block and parallel in the
-    supports' fill."""
+    pair it was milled 2.39 in over the jaws' grip). The hold's op prints the
+    hold and those heights (owner 2026-11-29: the width op, a wall of text,
+    is split into width, hold, touch and cut); the cut's picture draws every
+    block and parallel in the supports' fill."""
     p = PLAN["parameters"]
-    (op,) = [
-        op
-        for op in PLAN["setups"][1]["operations"]
-        if "Mill one long edge" in op["instruction"]
-    ]
-    text = op["instruction_detailed"]
-    assert "shim" not in text
+    ops = PLAN["setups"][1]["operations"]
+    (hold,) = [op for op in ops if "Set up to mill one long edge" in op["instruction"]]
+    (op,) = [op for op in ops if op["instruction"].startswith("Mill one long edge")]
+    text = hold["instruction"]
+    assert "shim" not in text + op["instruction"]
+    assert ops.index(op) == ops.index(hold) + 2
     assert p["edge_parallel_low_mm"] == pytest.approx(0.5 * 25.4)
     assert p["edge_parallel_high_mm"] == pytest.approx(9 / 16 * 25.4)
     assert p["edge_block_height_mm"] == pytest.approx(3 * 25.4)

@@ -303,7 +303,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Mike the strip 1 in in from the roll's edge at three places along it."
-inspection = "Thickness {{cad.strip_thickness_min_in:.5dot}}–{{cad.strip_thickness_max_in:.5dot}} (.015 ±.00075) at all three, else stop: it is not the drawing's strip; set the roll aside and tell the owner."
+inspection = "Thickness {{cad.strip_thickness_min_in:.5dot}}–{{cad.strip_thickness_max_in:.5dot}} (.015 ±.00075) at all three, else stop: it is not the drawing's strip; set the roll aside, note it in the logbook and get a roll of the drawing's strip."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.strip_thickness_band_mm}}" }]
 
 [[setups.operations]]
@@ -337,7 +337,7 @@ datum = "Program dt-pinion-spring-01-hole (cam:dt_pinion_spring). G54: X0 the pl
 diagram = { file = "diagrams/hole.svg", alt = "dt-pinion-spring-01-hole T1, to scale. A section across the jaws through the hole: the spoil plate on a 1 in parallel at each jaw, its back edge on the fixed jaw; on its tape the piece, on the piece's tape the cover, the #30 drill at its last peck through the cover and the strip, its point at Z {{process.hole_tip_z_mm:in.4dot}}, in the plate. Below, plan of the plate's left end: the piece, the cover over its left end and the hole's station." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.cover_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.hole_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop owner", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
 
 [[setups.operations]]
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
@@ -434,7 +434,7 @@ instruction = "Brush one drop of cutting oil on the #30's point and flutes, none
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
 hole_depth_mm = "{{process.hole_depth_mm}}"
-beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop owner", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
 milling_cuts = [
   { name = "hole drill", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.drill_30_dia_mm}}", flutes = 2, stations_mm = "{{process.hole_x_mm}}" },
 ]
@@ -477,11 +477,15 @@ instruction = "The {{process.hole_pin_min_in:.3dot}} pin does not enter or the {
 feed = "hand"
 
 [[setups.operations]]
+instruction = "With the marker and the steel rule, mark the outline 1/32 outside the picture's, each line measured from the hole's centre (half the hole, .06, past its near edge): the pad's end {{process.mark_end_from_hole_in:.2dot}} on the pad's side; the pad's forward edge {{process.mark_edge_from_hole_in:.2dot}} and the aft edge {{process.mark_aft_from_hole_in:.2dot}}, either side; the wing's face {{process.mark_wing_from_hole_in:.2dot}} toward the tip, and the strip's forward edge {{process.mark_strip_edge_from_hole_in:.2dot}} forward of the centre, from the wing's face to the tip; the tip {{process.mark_tip_from_hole_in:.2dot}} from the centre."
+feed = "hand"
+
+[[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "With the marker and the steel rule, mark the outline 1/32 outside the picture's, each line measured from the hole's centre (half the hole, .06, past its near edge): the pad's end {{process.mark_end_from_hole_in:.2dot}} on the pad's side; the pad's forward edge {{process.mark_edge_from_hole_in:.2dot}} and the aft edge {{process.mark_aft_from_hole_in:.2dot}}, either side; the wing's face {{process.mark_wing_from_hole_in:.2dot}} toward the tip, and the strip's forward edge {{process.mark_strip_edge_from_hole_in:.2dot}} forward of the centre, from the wing's face to the tip; the tip {{process.mark_tip_from_hole_in:.2dot}} from the centre. Saw just outside each line, the aft edge's first, the line just above the wood blocks and the waste above it."
+instruction = "Saw just outside each line, the aft edge's first, the line just above the wood blocks and the waste above it."
 feed = "hand"
 
 [[setups.operations]]

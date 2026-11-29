@@ -367,7 +367,7 @@ feed = "hand"
 [[setups.operations]]
 steps = [
   { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). T5, spindle off, on the .200 block laid on the slot's floor: G10 L20 P1 Z.2000 (Z0 now the floor); jog Z up .40, pull the block. Spindle on, set 1292; Op 50's lines with Z −(the shortfall) in place of Z-{{process.saddle_rough_mm:in.4dot}} (.002 short: Z-.0020). Spindle off; Ops 70–80 again." },
-  { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: set the blank aside and tell the owner." },
+  { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: scrap that saddle blank and make another from Op 20." },
   { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
 ]
 feed = "hand"
@@ -414,7 +414,7 @@ beam = "other"
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Each hub: its length L across the faces, calipers, {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}}." },
-  { kind = "stop", text = "Under {{process.hub_supply_length_min_in:.2dot}} or over {{process.hub_supply_length_max_in:.2dot}}: set the hub aside and tell the owner (under, the hub cannot finish to length; over, its end would take more than the end mill's measured depth)." },
+  { kind = "stop", text = "Under {{process.hub_supply_length_min_in:.2dot}} or over {{process.hub_supply_length_max_in:.2dot}}: the hub is scrap (under, it cannot finish to length; over, its end would take more than the end mill's measured depth): make another." },
 ]
 feed = "hand"
 
@@ -434,7 +434,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Hub n tight in strap n's hole, or shaking in it: try it in the next strap of the lot that has no hub yet and number the new pair. It fits none: set the hub aside and tell the owner. Never force a hub in, and never bond a pair that failed the dry fit." },
+  { kind = "stop", text = "Hub n tight in strap n's hole, or shaking in it: try it in the next strap of the lot that has no hub yet and number the new pair. It fits none: the hub is scrap; make another. Never force a hub in, and never bond a pair that failed the dry fit." },
 ]
 feed = "hand"
 
@@ -527,7 +527,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; stop and tell the owner, do not face deeper." },
+  { kind = "stop", text = "An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; do not face deeper: the arm is scrap. Note it in the logbook." },
   { kind = "action", text = "Unclamp and set the arm aside for Setup 4. The next arm in, from Op 200; Setup 4 starts when every arm of the lot has its first end faced." },
 ]
 feed = "hand"
@@ -628,7 +628,7 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "First arm only, at the file's end, still clamped, spindle stopped: take out the #47 and put the .200 edge finder in, at 969. Run it down into the F bore, below the hub's top end; touch the bore's wall at +X and −X, then +Y and −Y, and read the G54 DRO at each touch." },
   { kind = "check", text = "The bore's offset from X0 Y0, √(dX² + dY²) with dX and dY the means of each pair, {{process.bore_offset_max_mm:in.4dot}} or less: the hub's Ø.40 within its Ø.004 position to the bore (A). The bore's Ø (each pair's span plus {{process.edge_finder_dia_mm:in.3dot}}) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
-  { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again; still out, tell the owner." },
+  { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again; still out, the arm is scrap: note the readings in the logbook." },
 ]
 feed = "hand"
 
@@ -662,7 +662,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A hub length out of band or a bore the offcut does not pass: set the arm aside and tell the owner; do not re-face or open the bore." },
+  { kind = "stop", text = "A hub length out of band or a bore the offcut does not pass: the arm is scrap; do not re-face or open the bore." },
 ]
 feed = "hand"
 
@@ -680,7 +680,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Either first-arm reading out: stop before the next arm; recheck Z0 (heights) or X0, Y0 (the #47) and tell the owner." },
+  { kind = "stop", text = "Either first-arm reading out: that arm is scrap. Before the next arm, find and fix the zero: Z0 (heights) or X0, Y0 (the #47)." },
 ]
 feed = "hand"
 
@@ -695,11 +695,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup: #0 steel wool, alcohol and cotton swabs."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Chemical-resistant gloves, apron and goggles on (the maker's sheet 076-200-546: \"Wear rubber gloves, apron and goggles\"; phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
+instruction = "Gloves, apron and goggles on. Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
 feed = "hand"
 
 [[setups.operations]]
@@ -707,19 +707,19 @@ speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
-instruction = "Brighten both strap faces lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), along the strap, flat. Not the hub's ends, its outside or the holes. Wipe it with alcohol again."
+instruction = "Brighten both strap faces lightly with the 220 sanding roll, along the strap, flat. Not the hub's ends, its outside or the holes. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the F bore and the #47. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the F bore and the #47. A spot that will not darken: #0 steel wool, then the solution again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the arm nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes (the maker's steps 3 and 4)."
+instruction = "Let it work 60 seconds without drying, then wipe the arm nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the arm is an even blue-black (the maker's steps 5 to 7)."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the arm is an even blue-black."
 feed = "hand"
 
 [[setups.operations]]
@@ -730,6 +730,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The offcut tight after blackening: stop and tell the owner; do not open the bore." },
+  { kind = "stop", text = "The offcut tight after blackening: do not open the bore. Blow the bore clean of steel wool strands and try again; still tight, the arm is scrap." },
 ]
 feed = "hand"
