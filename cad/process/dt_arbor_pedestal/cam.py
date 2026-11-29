@@ -848,6 +848,9 @@ def context(
         raise ValueError(
             f"the strap's gap {gap:.3f} ± {2 * share:.3f}, less {PAD_UNDER_MM}, is not inside the pad's [{pad_min}, {pad_max}]"
         )
+    # A pad is accepted down to pad_finish_band_mm under T (it only props the
+    # strap; Setup 8's feeler leaves make up the rest): the thinnest pad.
+    _agree(plan, "pad_finish_min_mm", pad_min - p["pad_finish_band_mm"])
     (rx, ry), (tx, ty) = g["root"], g["tangent"]
     pad_w = p["pad_bar_width_max_mm"]
     pad_half = pad_w / 2 + PAD_PLACE_MM

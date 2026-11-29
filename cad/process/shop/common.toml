@@ -920,7 +920,7 @@ feed_unit = "in/min"
 # against it). Ownership: cad/config/shop-equipment/tools-cutting.toml, same
 # key (on hand, the dechatter v11 cutter).
 [tools.basebar-em-half]
-description = "1/2 in centre-cutting 2-flute end mill; flutes ≥5/8 in"
+description = "1/2 in centre-cutting 2-flute HSS end mill; flutes ≥5/8 in"
 diameter_mm = 12.7
 flute_length_mm = 15.875
 [settings.basebar-slot-rough-6061-t6511]
