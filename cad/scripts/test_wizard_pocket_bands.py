@@ -206,7 +206,8 @@ def test_bottom_guide_guards_hold_at_the_printed_bands() -> None:
 
 def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
     """MHA-PD-07's round clamp counterbores keep the owner's own band on the
-    Ø (#2422, Ø.3125 +.010/0, put on the ClampHoles Hole Wizard feature) and
+    Ø (owner ruling 2026-11-29 reopening #2422: Ø.320 +.010/0, put on the
+    ClampHoles Hole Wizard feature) and
     the wizard's .XX on the depth. The guard is recomputed from the exported
     limits, and the wizard .XX on the Ø is shown to fail it, the failure
     necessity/pd-support-bar.yaml N-01 registers (D52)."""
@@ -239,14 +240,15 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
         depth_min, depth_max = hole["cbore_depth"]
         float_max = (hole["dia"][1] - SHANK_DIA) / 2.0
         # The head, its shank floated across the widest hole, in the
-        # narrowest pocket: +.0032 at .3125. The builder's guard floats it in
+        # narrowest pocket: +.007 at .320. The builder's guard floats it in
         # the printed .196's limits, the export in the model's .19598's.
         radial = (dia_min - HEAD_DIA) / 2.0 - float_max
         assert bar.clamp_round_head_clearance() == pytest.approx(radial, abs=5e-4)
         assert radial >= shop_reads - TOL
-        assert radial / INCH == pytest.approx(0.00325, abs=1e-5)
-        # The same at the wizard's .XX on the three printed places (.313,
-        # .303 at least): the head meets the wall by .0015.
+        assert radial / INCH == pytest.approx(0.007, abs=1e-5)
+        # The same at the wizard's .XX on the three printed places (.320,
+        # .310 at least): the head clears by .002, under the R.005 floor
+        # corners and the .001 the shop reads (checks C-02).
         row_lower, _ = printed_deviations(
             bar.CLAMP_CBORE_DIA,
             3,
@@ -254,7 +256,8 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
             unit="in",
         )
         row = (bar.CLAMP_CBORE_DIA + row_lower - HEAD_DIA) / 2.0 - float_max
-        assert row / INCH == pytest.approx(-0.0015, abs=1e-5)
+        assert row / INCH == pytest.approx(0.002, abs=1e-5)
+        assert row < bar_sheet.CLAMP_CBORE_CORNER_R_MAX + shop_reads
         # The head below the front face the platen slides across, and the
         # floor under the deepest pocket in the thinnest bar.
         assert depth_min - HEAD_H >= shop_reads - TOL
@@ -264,5 +267,5 @@ def test_support_bar_round_counterbores_hold_at_the_printed_bands() -> None:
         for entry in machinist_necessity.load_necessity(CAD_ROOT / "config", "pd_support_bar")
     }
     assert necessity["N-01"].kind == "gap"
-    assert "Ø.3125 +.0100/.0000" in necessity["N-01"].feature
+    assert "Ø.320 +.010/.000" in necessity["N-01"].feature
     assert "#2422" in necessity["N-01"].source

@@ -55,17 +55,17 @@ CLAMP_CBORE_DEPTH_PLACES = 2
 # Every native Hole Wizard length but the round counterbores' Ø prints .XXX,
 # under the title block's DRILLED HOLES row.
 CLAMP_HOLE_CALLOUT_PLACES = 3
-# The round counterbores are a 5/16 end mill's plunge, Ø.3125 +.010/0 (owner
-# ruling 2026-11-20 (Pedro), #2422: "Follow recommendations unless noted
-# otherwise"; it was a Ø.335 no cutter makes). The part's Hole Wizard feature
-# carries that band and the callout displays it (draw_pd_support_bar), at four
-# places so its .3125 low limit is the cutter's own size, the band at the
-# nominal's places: the .XX row's -.01 would let the MHA-SH-VN-53 head,
-# floated across its hole, meet the wall
-# (build_pd_support_bar.clamp_round_head_clearance).
-CLAMP_CBORE_DIA_PLACES = 4
+# The round counterbores are Ø.320 +.010/0, the 5/16 end mill's plunge opened
+# by one .004 orbit (owner ruling 2026-11-29 (Pedro), reopening #2422, superseding #2422's Ø.3125 plunge: the
+# head's gap to the wall grows from .00325 to .007, so the floor corners can
+# be R.005 MAX with the shop's .001 to spare; it was a Ø.335 no cutter makes
+# before #2422). The part's Hole Wizard feature carries that band and the
+# callout displays it (draw_pd_support_bar), at the nominal's three places:
+# the .XX row's -.01 would let the MHA-SH-VN-53 head, floated across its
+# hole, meet the wall (build_pd_support_bar.clamp_round_head_clearance).
+CLAMP_CBORE_DIA_PLACES = 3
 CLAMP_CBORE_DIA_LIMITS = (0.0, 0.254)  # 0/+.010
-CLAMP_CBORE_DIA_LIMIT_PLACES = 4
+CLAMP_CBORE_DIA_LIMIT_PLACES = 3
 # By native Hole Wizard variable: the round counterbores' Ø's and depth.
 CLAMP_CALLOUT_PRECISION = {
     "hw-thruholedia": CLAMP_HOLE_CALLOUT_PLACES,
@@ -91,13 +91,13 @@ CLAMP_SLOT_CBORE_WIDTH_LIMITS = (-0.127, 0.254)  # -.005/+.010
 # edge break (worst case 0): the head would ride it and stand up to the
 # front face the platen slides across. A head pushed its full float toward
 # the narrowest counterbore's wall still stands its least gap off it
-# (build_pd_support_bar.clamp_round_head_clearance, .00325;
+# (build_pd_support_bar.clamp_round_head_clearance, .007;
 # clamp_slot_head_clearance, .0070), so a corner no larger, with the .001
-# margin the shop reads, ends on the floor short of the rim. The round
-# pair's R.002 is the 5/16 square end mill's own plunge corner (#2422's
-# Ø.3125 stays), the slots' R.005 the 1/8 end mill's
+# margin the shop reads, ends on the floor short of the rim: R.005 MAX for
+# both, each the square corner of the end mill that cuts the floor, the
+# round pair's the 5/16's (owner ruling 2026-11-29 (Pedro), reopening #2422), the slots' the 1/8's
 # (cad/process/pd_support_bar).
-CLAMP_CBORE_CORNER_R_MAX = 0.0508  # .002
+CLAMP_CBORE_CORNER_R_MAX = 0.127  # .005
 CLAMP_SLOT_CBORE_CORNER_R_MAX = 0.127  # .005
 # MHA-DT-14's seat callout form. The round pair's prints under its
 # counterbore's row; the slots' under section B-B's counterbore depth, the

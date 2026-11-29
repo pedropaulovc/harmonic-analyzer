@@ -16,7 +16,8 @@ two counterbored slots on the west one (owner ruling 2026-10-15, option A).
   left end is on the sheet's right), its viewing arrow on section A-A: the
   height, the clamp row's stations from the same end and its
   height (ClampRowReference), the round counterbores' native callout (size,
-  drill, counterbore; the counterbore's Ø the 5/16 plunge's .3125 +.010/0,
+  drill, counterbore; the counterbore's Ø .320 +.010/0, the 5/16 plunge
+  opened by a .004 orbit,
   depth at .XX, the drill at .XXX) naming the back-arc taps
   the row locates to and pointing to note 1, and the front face's slide
   roughness (any process: the thickness is as supplied). Each roughness
@@ -421,7 +422,7 @@ for _index, (_x, _station) in enumerate(zip(BRACKET_TAP_X, HANGER_STATIONS[1:], 
     )
 # The clamp row on the front face, .551 from the top face at .XXX
 # (ClampRowReference): the east (END A) pair round #8 clearance holes, DRILL
-# THRU, counterbored Ø.3125 +.010/0 x .19 (CLAMP_CBORE_CALLOUT, note 1);
+# THRU, counterbored Ø.320 +.010/0 x .19 (CLAMP_CBORE_CALLOUT, note 1);
 # the west pair counterbored slots (DETAIL_KEEP, section B-B).
 _CLAMP_HEIGHT = (
     limits(CLAMP_ROW_HEIGHT, _P["ClampRowHeight"], unit=UNIT),
@@ -1802,11 +1803,12 @@ _TOL_BILATERAL = 2  # swTolType_e.swTolBILAT
 
 
 def _band_counterbore_diameter(display: Any) -> None:
-    """Print the round counterbores' Ø as the 5/16 plunge's .3125 +.0100/.0000
-    (owner ruling 2026-11-20, #2422; CLAMP_CBORE_DIA_LIMITS). The band lives
+    """Print the round counterbores' Ø as .320 +.010/.000, the 5/16 plunge
+    opened by a .004 orbit (owner ruling 2026-11-29 (Pedro), reopening #2422, superseding #2422's .3125;
+    CLAMP_CBORE_DIA_LIMITS). The band lives
     on the part's Hole Wizard feature (build_pd_support_bar
     ._band_round_counterbores) and the callout's ``<hw-cbdia>`` displays it;
-    this sets only its tolerance places, the nominal's four (the hole-callout
+    this sets only its tolerance places, the nominal's three (the hole-callout
     precision exception of drawing-simplicity-policy.md), and reads the
     displayed band back so a band that did not reach the callout fails here."""
     from win32com.client.dynamic import Dispatch as dynamic_dispatch

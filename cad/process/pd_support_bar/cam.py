@@ -31,7 +31,8 @@ the bottom edge stays as supplied; the far end stays sawn and filed.
 - pd-support-bar-03-end-a (lying, the front face F up, T at the fixed jaw, the sawn END A just
   out past the jaws' right side): END A milled with the cutter's side to
   X0; clamp holes 1 and 2 and the pivot hole spotted; the clamp holes
-  drilled #9 and counterbored with the 5/16 in end mill; the pivot hole
+  drilled #9 and counterbored with the 5/16 in end mill (a plunge and one
+  .004 orbit on the floor); the pivot hole
   drilled #29 and its front mouth countersunk.
 - pd-support-bar-04-slots (the same hold slid along the jaws, the milled END A 5.75 in out
   past them; X0 picked up again on it): both clamp slots ramped through
@@ -327,6 +328,28 @@ def _plunged(xy: list[float], top: float, tip: float) -> list[str]:
         f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
         f"G0 Z{r_plane:.3f}",
         f"G1 Z{_r(tip):.3f} F{{feed}}",
+        f"G0 Z{r_plane:.3f}",
+        f"G0 Z{clear:.3f}",
+    ]
+
+
+def _counterbore(xy: list[float], top: float, floor: float, orbit: float) -> list[str]:
+    """Plunge down the drilled hole at ``xy`` to ``floor`` (as :func:`_plunged`),
+    step ``orbit`` out along +X, one clockwise circle (conventional inside a
+    bore with a right-hand spindle), back to the centre and out: the 5/16
+    end mill's plunge opened to the drawing's Ø (owner ruling 2026-11-29,
+    reopening #2422)."""
+    clear, r_plane = _r(top + CLEAR_MM), _r(top + SAFE_MM)
+    x, y = xy
+    out = _r(x + orbit)
+    return [
+        f"G0 Z{clear:.3f}",
+        f"G0 X{x:.3f} Y{y:.3f}",
+        f"G0 Z{r_plane:.3f}",
+        f"G1 Z{_r(floor):.3f} F{{feed}}",
+        f"G1 X{out:.3f} F{{feed}}",
+        f"G2 X{out:.3f} Y{y:.3f} I{_r(x - out):.3f} J0.000 F{{feed}}",
+        f"G1 X{x:.3f} F{{feed}}",
         f"G0 Z{r_plane:.3f}",
         f"G0 Z{clear:.3f}",
     ]
@@ -695,13 +718,19 @@ def context(
     d9, d29, d_cbore, d_chamfer = (
         tool_dia(t) for t in ("drill-9", "drill-29", "cbore", "chamfer")
     )
+    # The round counterbores: the 5/16 end mill's plunge, then one circle
+    # cbore_orbit_mm off centre on the floor (owner ruling 2026-11-29,
+    # reopening #2422: Ø.320 +.010/0, "5/16 end mill plunge + .004 orbit").
+    orbit = p["cbore_orbit_mm"]
     for name, hole in holes.items():
         for what, dia, band in (
             ("drill", d9, hole["dia"]),
-            ("counterbore", d_cbore, hole["cbore_dia"]),
+            ("counterbore", d_cbore + 2 * orbit, hole["cbore_dia"]),
         ):
             if not band[0] - SIZE_TOL_MM <= dia <= band[1]:
                 raise ValueError(f"the {what} Ø{dia} is outside {name}'s band {band}")
+    if d_cbore <= d9:
+        raise ValueError("the counterbore cutter is not over the clamp hole")
     tap = _shop_tool(plan, shop, "tap-8-32")
     if not math.isclose(d29, tap["tap_drill_mm"], abs_tol=1e-6):
         raise ValueError(
@@ -740,6 +769,7 @@ def context(
         ("spot", spot),
         ("clamp drill", d9),
         ("counterbore", d_cbore),
+        ("counterbore wall", d_cbore),
         ("pivot drill", d29),
         ("front countersink", csk),
         ("back countersink", csk),
@@ -758,6 +788,9 @@ def context(
     }
     if speeds["back countersink"] != speeds["front countersink"]:
         raise ValueError("the two countersinks run at different speeds")
+    if _setting(plan, shop, "counterbore wall") != speeds["counterbore"]:
+        raise ValueError("'counterbore wall' runs at another setting than 'counterbore'")
+    _same(plan, "counterbore wall", "radial_woc_mm", orbit, "the orbit it takes off the wall")
 
     # The slots: the 1/8 in end mill round a racetrack. The programmed
     # widths hold the drawing's bands for a cutter anywhere in its diameter
@@ -1078,21 +1111,29 @@ def context(
             clamp_names,
             tips["clamp_drill"],
         ),
-        hole_job(
-            "counterbore",
-            "counterbore clamp holes 1 and 2",
-            {
-                "tool": "cbore",
-                "dia": d_cbore,
-                "shape": "endmill",
-                "flutes": 2,
-                "rpm": speeds["counterbore"][0],
-                "feed": speeds["counterbore"][1],
-                "plunge": speeds["counterbore"][1],
-            },
-            clamp_names,
-            cbore_z,
-        ),
+        {
+            "tool": "cbore",
+            "dia": d_cbore,
+            "shape": "endmill",
+            "flutes": 2,
+            "rpm": speeds["counterbore"][0],
+            "feed": speeds["counterbore"][1],
+            "plunge": speeds["counterbore"][1],
+            "frame": "a",
+            "label": "counterbore",
+            "stock": stocks["a"],
+            "ops": [
+                [
+                    "counterbore",
+                    "counterbore clamp holes 1 and 2",
+                    [
+                        line
+                        for n in clamp_names
+                        for line in _counterbore(xy[n], 0.0, cbore_z, orbit)
+                    ],
+                ]
+            ],
+        },
         hole_job(
             "pivot_drill",
             "drill the pivot hole #29 through",
@@ -1310,7 +1351,42 @@ def context(
         ),
         (
             speeds["counterbore"][0],
-            hole_checks(centres(clamp_names), cbore_z, d_cbore / 2, "a"),
+            [
+                *[
+                    check
+                    for check in hole_checks(
+                        centres(clamp_names), cbore_z, d_cbore / 2, "a"
+                    )
+                    if check[0] != "vertical_below_top"
+                ],
+                # Each counterbore: the cutter's centre stays within its
+                # circle's box round its hole, enters at the hole, turns
+                # clockwise only (conventional) and reaches the floor.
+                *[
+                    [
+                        "bounds",
+                        {
+                            "window": [[x - 1.0, x + 1.0], [y - 1.0, y + 1.0]],
+                            "x": [_r(x - orbit), _r(x + orbit)],
+                            "y": [_r(y - orbit), _r(y + orbit)],
+                            "z_min": _r(cbore_z),
+                            "arc": "G2",
+                            "entry": [x, y],
+                            "z_top": 0.0,
+                        },
+                    ]
+                    for x, y in centres(clamp_names)
+                ],
+                [
+                    "arcs",
+                    {
+                        "z_top": 0.0,
+                        "centres": centres(clamp_names),
+                        "part": "outside",
+                        "cut": "conventional",
+                    },
+                ],
+            ],
         ),
         (
             speeds["pivot drill"][0],
