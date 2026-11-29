@@ -235,7 +235,7 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         assert re.search(rf"RETURN TO STEP {steps.step_number(target)}\b", body), key
         # The return is the whole step: nothing but its block prefix before it.
         assert re.fullmatch(
-            r"((LEFT|RIGHT) HUB: |BONDED PIN: |PIN PUSHED OUT: )?RETURN TO STEP .*", body
+            r"((LEFT|RIGHT) HUB: |PIN PUSHED OUT: )?RETURN TO STEP .*", body
         ), key
     for key in steps.SEQUENCE:
         assert ("RETURN TO STEP" in _step_body(key)) == (key in returns), key
@@ -260,34 +260,17 @@ def test_every_step_is_one_action_of_at_most_six_lines() -> None:
         )
         for key in block[1:]:
             assert _step_body(key).startswith(f"{side} HUB: "), key
-    # Each bonded-pin block opens with its condition; every later step
-    # carries "BONDED PIN:" (#3601 independent read: on the normal path
-    # nothing was bonded, so an unprefixed check read as main flow), and the
-    # steps after a failed bond's push-out carry "PIN PUSHED OUT:" (#3601
-    # Codjiflo r2: a bonded pin that passed never replaces its part).
+    # Each pin block opens with its condition; every later step carries "PIN
+    # PUSHED OUT:" (#3601 independent read: an unprefixed step read as main
+    # flow). Owner ruling 2026-11-28: a pin that slid in by hand rejects its
+    # rod or bar; nothing is bonded.
     for block in (steps.ROD_PIN_REMEDY, steps.BAR_PIN_REMEDY):
+        assert block[0].endswith("-pin-pushed-out"), block
         assert _step_body(block[0]).startswith("IF AN ITEM ")
-        pushed = next(i for i, key in enumerate(block) if key.endswith("-pin-pushed-out"))
-        for key in block[1 : pushed + 1]:
-            assert _step_body(key).startswith("BONDED PIN: "), key
-        assert block[pushed + 1 :], block
-        for key in block[pushed + 1 :]:
+        assert block[1:], block
+        for key in block[1:]:
             assert _step_body(key).startswith("PIN PUSHED OUT: "), key
     for prefix in ("rod", "bar"):
-        assert _step_body(f"{prefix}-pin-bond-held").startswith(
-            "BONDED PIN: CURED, CHECK ITEM "
-        )
-        assert " AND " not in _step_body(f"{prefix}-pin-bond-held")
-        assert " AND " not in _step_body(f"{prefix}-pin-bond-swings")
-        # A failed bond is not bonded again: the pin comes out and its part is
-        # replaced (main's remedy), the new part back to its starting step.
-        assert _step_body(f"{prefix}-pin-pushed-out").endswith(
-            "PUSH THAT PIN OUT, HEATING THE "
-            + ("TINES" if prefix == "rod" else "CHEEKS")
-            + " TO ABOUT 250°C."
-        )
-        # The replace and return steps carry the push-out's own condition, so a
-        # bonded pin that passed its cured checks never reaches them.
         assert _step_body(f"{prefix}-replaced").startswith("PIN PUSHED OUT: REPLACE THAT ITEM ")
     # #3563: the right-hub remedy says which way the right ear moves: out,
     # to the span's upper limit as view D prints it (nominal plus band), one
@@ -1212,107 +1195,51 @@ def test_each_rod_fork_is_pinned_to_its_arm_at_the_bench_first() -> None:
     assert "FLUSH" in _step_body("rod-pins-dressed")
     for word in ("PEEN", "COUNTERSINK", "DRIVE OUT"):
         assert word not in drawing.FITUP_STEPS
-    # Positive control: only the pin steps name the rod pin (the bond's swing
-    # check, like rod-arms-swing, names the arm on "ITS PIN"; the replace and
+    # Positive control: only the pin steps name the rod pin (the replace and
     # return steps name the rod); only the two pinning steps press.
     pin_steps = {
         steps.RODS_PINNED_KEY,
         "rod-pins-dressed",
         "rod-pins-held",
         *steps.ROD_PIN_REMEDY,
-    } - {"rod-pin-bond-swings", "rod-replaced", "rod-pin-return"}
+    } - {"rod-replaced", "rod-pin-return"}
     pressing = {steps.RODS_PINNED_KEY, steps.BARS_PINNED_KEY}
     pin = drawing.item(drawing.explode.ROD_PIN)
     for key in steps.SEQUENCE:
         body = _step_body(key)
         assert (re.search(rf"\b{pin}\b", body) is not None) == (key in pin_steps), key
         assert ("PRESS" in body) == (key in pressing), key
-    # Owner ruling 2026-11-24, fit audit question 3: a pin that slid in by
-    # hand is bonded with LOCTITE 641 per the pin bond note; the bond is
-    # checked cured, one check a step (rule 22), each step after the bond
-    # under "BONDED PIN:". A bond that fails its check is not bonded again:
-    # the pin comes out hot and its rod or bar is replaced, as main replaced
-    # it, the new part going back to the step that starts it (#3601
-    # independent read: the old return looped on the bond).
-    detail_sheet = drawing.SHEET_NAMES.index(drawing.DETAIL_SHEET) + 1
-    for prefix, host_pin, mover, host, start, weight, faces in (
+    # Owner ruling 2026-11-28 (#3805): a pin that slid in by hand rejects its
+    # rod or bar (note 1's press fit holds; the 2026-11-24 SLIP-and-bond
+    # route is withdrawn). The pin comes out and the part is replaced, the
+    # new part going back to the step that starts it.
+    for prefix, host_pin, host, start, seat in (
         (
             "rod",
             drawing.explode.ROD_PIN,
-            "ch-rocker-arm",
             drawing.item(drawing.explode.ROD),
             steps.RODS_PINNED_KEY,
-            "BY",
-            "TINES",
+            "FORK",
         ),
         (
             "bar",
             drawing.explode.BAR_PIN,
-            drawing.explode.BAR,
             f"{drawing.item(drawing.explode.BAR)} BAR",
             "bars-straight",
-            "UNDER",
-            "CHEEKS",
+            "BAR",
         ),
     ):
-        assert _step_body(f"{prefix}-pin-bonded") == (
-            f"IF AN {drawing.item(host_pin)} SLID IN BY HAND, BOND IT PER THE "
-            f"PIN BOND NOTE (SHEET {detail_sheet})."
-        )
-        # One check a step (#3563), as the main flow's held and swing checks.
-        assert _step_body(f"{prefix}-pin-bond-held") == (
-            f"BONDED PIN: CURED, CHECK {drawing.item(host_pin)} DOES NOT SLIDE BY HAND."
-        )
-        assert _step_body(f"{prefix}-pin-bond-swings") == (
-            f"BONDED PIN: CHECK {drawing.item(mover)} SWINGS FREE ON ITS PIN "
-            f"{weight} ITS OWN WEIGHT."
-        )
         assert _step_body(f"{prefix}-pin-pushed-out") == (
-            f"BONDED PIN: IF {drawing.item(host_pin)} SLIDES OR "
-            f"{drawing.item(mover)} BINDS, PUSH THAT PIN OUT, HEATING THE {faces} TO "
-            "ABOUT 250°C."
+            f"IF AN {drawing.item(host_pin)} SLID IN OR SLIDES IN ITS {seat} BY "
+            "HAND, PUSH THAT PIN OUT."
         )
         assert _step_body(f"{prefix}-replaced") == f"PIN PUSHED OUT: REPLACE THAT {host}."
         assert _step_body(f"{prefix}-pin-return") == (
             f"PIN PUSHED OUT: RETURN TO STEP {steps.step_number(start)} WITH THE NEW {host}."
         )
-        assert "REMAKE" not in drawing.FITUP_STEPS
-
-
-def test_the_pin_bond_note_keeps_the_compound_off_the_running_joint() -> None:
-    """Owner ruling 2026-11-24, fit audit question 3, and rule 23: the note
-    names the grade, degreases, coats the trailing end only (no further in
-    than half the tine or cheek, so nothing coated passes the arm or lever),
-    holds the pin square by its far hole, cures before the check, and says
-    how a bonded pin comes out. It prints above detail A's labels."""
-    note = drawing.PIN_BOND_NOTE
-    flat = " ".join(line.strip() for line in note.splitlines())
-    for words in (
-        "LOCTITE 641",
-        "DEGREASE",
-        "COAT ONE END",
-        "HALF THE TINE OR CHEEK",
-        "COATED END LAST",
-        f"THE COMPOUND STAYS OFF THE {drawing.item('ch-rocker-arm')} OR "
-        f"{drawing.item('ch-channel-lever')}",
-        "CURE 24 H",
-        "HOLDING THE PIN SQUARE",
-        "HEATING THE TINES OR CHEEKS TO ABOUT 250°C IF IT WAS BONDED",
-    ):
-        assert words in flat, words
-    assert flat.startswith(
-        f"PIN BOND (STEPS {steps.step_number('rod-pin-bonded')} AND "
-        f"{steps.step_number('bar-pin-bonded')}):"
-    )
-    lines = note.splitlines()
-    assert max(map(len, lines)) <= drawing.STEPS_LINE_WIDTH
-    x, top = drawing.PIN_BOND_NOTE_XY
-    assert x == drawing.STEPS_RIGHT_X
-    hub_label_top = drawing.SOUTH_END.centre[1] + 0.033
-    assert top - len(lines) * NOTE_LINE_PITCH > hub_label_top
-    assert x + drawing.STEPS_LINE_WIDTH * NOTE_CHAR_WIDTH < (
-        drawing._TEMPLATE.width_m - drawing.BORDER
-    )
+    for word in ("BOND", "LOCTITE", "REMAKE", "250°C"):
+        assert word not in drawing.FITUP_STEPS, word
+    assert not hasattr(drawing, "PIN_BOND_NOTE")
 
 
 def test_the_finished_shaft_is_set_by_its_tip_before_the_screws() -> None:

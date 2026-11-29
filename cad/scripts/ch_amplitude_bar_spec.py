@@ -93,8 +93,9 @@ TOP_PIN_DROP = 0.25 * MM_PER_IN  # 6.35 (.25) hole centre below the bar top
 # sh_vn_pivot_pin_bar_spec holds the fit budget). Owner ruling 2026-11-24,
 # fit audit question 3: reamed with
 # the .0775 reamer and printed with no band, the pin itself the gauge (it
-# presses in, it does not enter by hand); a pin that enters by hand is bonded
-# at MHA-CH-00. The model sits at the reamer's size, which the sheet prints.
+# presses in, it does not enter by hand); a pin that enters by hand rejects
+# the bar (owner ruling 2026-11-28). The model sits at the reamer's size,
+# which the sheet prints.
 # TOP_PIN_HOLE_LIMITS is the ANALYSIS band, what the reamer is modelled to
 # cut (sh_vn_pivot_pin_spec.HOLE_REAMED_LIMITS), not a printed limit.
 TOP_PIN_HOLE_LIMITS = (1.9685, 1.97866)  # .0775-.0779 in, the reamer's cut

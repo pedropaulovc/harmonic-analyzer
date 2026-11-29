@@ -86,15 +86,14 @@ def test_worst_case_joint_budget() -> None:
     assert b["notch_roof_clearance_min"] == pytest.approx(1.7405, abs=1e-4)
     assert b["notch_roof_clearance_min"] >= pin.RUNNING_FLOOR
     # The far face, the offset at its long limit on the narrowest stock, at
-    # the largest hole a bonded pin is accepted in (the set's .079 pin does
-    # not enter): .0785, printed .078 MIN, under the .080 target and over the
-    # .060 floor (MHA-CH-01 RV-06).
-    assert b["hole_face_wall_min"] == pytest.approx(0.0785 * 25.4, abs=1e-6)
+    # the largest hole accepted (one the pin does not enter by hand: the
+    # largest pin, .078325): .0788, printed .078 MIN, under the .080 target
+    # and over the .060 floor (MHA-CH-01 RV-06).
+    assert b["hole_face_wall_min"] == pytest.approx(0.0788375 * 25.4, abs=1e-6)
     assert pin.RULE12_WALL_FLOOR <= b["hole_face_wall_min"] < pin.RULE12_WALL_TARGET
-    # A pin that entered by hand, bonded: .000875 at most, inside LOCTITE
-    # 641's 0.15 mm gap fill.
-    assert b["bond_gap_max"] == pytest.approx(0.000875 * 25.4, abs=1e-6)
-    assert b["bond_gap_max"] <= pin_family.LOCTITE_641_GAP_MAX
+    # Owner ruling 2026-11-28: a pin that enters by hand rejects the bar; no
+    # bond gap is budgeted.
+    assert not any(key.startswith("bond") for key in b)
     # The supplied 5/16 pin under the assumed +/-.010 length grade: the
     # shortest over the widest bar leaves .02625 to dress at each end.
     assert b["length_excess_min"] == pytest.approx(1.3335, abs=1e-6)
@@ -182,10 +181,11 @@ def test_restated_lever_bar_swing_brackets_the_solved_loop() -> None:
     assert worst <= pin.LEVER_BAR_SWING_DEG <= worst + 0.05
 
 
-def test_the_bar_notes_bonded_hole_literal_is_the_pin_specs() -> None:
+def test_the_bar_notes_accepted_hole_literal_is_the_pin_specs() -> None:
     import ch_amplitude_bar_notes as notes
 
-    assert notes.BOND_HOLE_MAX == pytest.approx(pin_family.BOND_HOLE_MAX, abs=1e-9)
+    assert notes.HOLE_ACCEPTED_MAX == pytest.approx(pin_family.HOLE_ACCEPTED_MAX, abs=1e-9)
+    assert pin_family.HOLE_ACCEPTED_MAX == pin_family.PIN_DIA_LIMITS[1]
 
 
 def test_the_assembly_press_allowance_is_this_joint() -> None:

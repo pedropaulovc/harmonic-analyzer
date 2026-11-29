@@ -7,8 +7,8 @@ necessity:
   - id: N-01
     feature: "sheet 1, view C, Ø.0775 REAM THRU pivot-pin hole (note 1: press fit on MHA-SH-VN-58)"
     kind: joint
-    reason: "press, or bond if loose, alone holds pin MHA-SH-VN-58"
-    source: "owner ruling 2026-11-24, fit audit question 3 (reamed, no band, the pin is the gauge; a pin that enters by hand is bonded at MHA-CH-00); sh_vn_pivot_pin_bar_spec.BUDGET interference_min/max"
+    reason: "the press alone holds pin MHA-SH-VN-58"
+    source: "owner ruling 2026-11-24, fit audit question 3 (reamed, no band, the pin is the gauge); owner ruling 2026-11-28 (a pin that enters by hand rejects the bar); sh_vn_pivot_pin_bar_spec.BUDGET interference_min/max"
   - id: N-02
     feature: "sheet 1, detail A, foot notch width .104 +.006/0"
     kind: gap

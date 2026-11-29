@@ -117,11 +117,12 @@ def test_worst_case_joint_budget() -> None:
     assert b["tine_min"] == pytest.approx(1.651, abs=1e-6)
     assert b["tine_bearing_land_min"] == b["tine_min"]
     assert b["tine_bearing_land_min"] >= pin.RULE12_WALL_FLOOR
-    # At the largest hole a bonded pin is accepted in (.079), the hole off
-    # by half its Ø.014 position zone: .1435.
-    assert b["crown_wall_min"] == pytest.approx(0.1435 * 25.4, abs=1e-6)
+    # At the largest hole accepted (the largest pin, .078325; a hole the pin
+    # enters by hand rejects the rod), the hole off by half its Ø.014
+    # position zone: .1438.
+    assert b["crown_wall_min"] == pytest.approx(0.1438375 * 25.4, abs=1e-6)
     assert b["crown_wall_min"] >= pin.RULE12_WALL_TARGET
-    assert b["bond_gap_max"] == pytest.approx(0.000875 * 25.4, abs=1e-6)
+    assert not any(key.startswith("bond") for key in b)
     assert b["crotch_clearance_min"] >= pin.CROTCH_CLEARANCE_MIN
     assert b["bridge_min"] == pytest.approx(2.794, abs=1e-6)
     assert b["bridge_min"] >= pin.BRIDGE_TARGET

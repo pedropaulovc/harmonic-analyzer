@@ -935,24 +935,19 @@ class StepColumn:
 
 _RIGHT_FOOT = _TEMPLATE.title_block_top_m + STEPS_FOOT_CLEARANCE
 _BORDER_FOOT = BORDER + STEPS_FOOT_CLEARANCE
-# Sheet 3: right of view D, then under view D's caption. Sheet 4: the
-# full-height left column, then under detail A's caption. Sheet 5: right of
-# views E and F. Sheet 6: the full-height left column, then the setting table
-# under view G's label on the right (round 1 review: balanced sheets, no lone
-# step in an empty half). Each right column runs down to the title block.
-# With every remedy one action a step (rule 22), the bonded-pin blocks ending
-# in a replaced part and the strap check back in its own bank, the rocker
-# bank needs the two short columns as well; a check and its remedy block
-# print in one column (ROCKER_BLOCKS), so the end-hub check and both hub
-# blocks print together beside detail A.
+# Sheet 3: right of view D. Sheet 4: the full-height left column, then under
+# detail A's caption. Sheet 5: right of views E and F. Sheet 6: the
+# full-height left column, then the setting table under view G's label on
+# the right (round 1 review: balanced sheets, no lone step in an empty half).
+# Each right column runs down to the title block. With every remedy one
+# action a step (rule 22) and the strap check back in its own bank, the
+# rocker bank needs the short column under detail A as well; a check and its
+# remedy block print in one column (ROCKER_BLOCKS), so the end-hub check and
+# both hub blocks print together in sheet 4's full-height column, beside
+# detail A.
 _HOOKUP_LABEL_FOOT = (
     HOOKUP_BOTTOM_Y - 0.004 - len(HOOKUP.label_text.splitlines()) * NOTE_LINE_PITCH
 )
-# View D's caption foot: the farm render (chms-r3, 2026-11-21) prints its two
-# lines under the outline from about y 0.114 to 0.105; the column starts a
-# line and more below it, and _dimensioned_bank refuses a caption that
-# reaches it.
-ROCKER_UNDER_VIEW_TOP = 0.095
 # Detail A's caption (under its circle) ends here; the column starts a line
 # below it.
 _DETAIL_LABEL_FOOT = (
@@ -960,7 +955,6 @@ _DETAIL_LABEL_FOOT = (
 )
 ROCKER_COLUMNS = (
     StepColumn(SHEET_NAMES[2], (STEPS_RIGHT_X, STEPS_TOP_Y), _RIGHT_FOOT),
-    StepColumn(SHEET_NAMES[2], (STEPS_LEFT_X, ROCKER_UNDER_VIEW_TOP), _BORDER_FOOT),
     StepColumn(SHEET_NAMES[3], (STEPS_LEFT_X, STEPS_TOP_Y), _BORDER_FOOT),
     StepColumn(
         SHEET_NAMES[3],
@@ -1133,31 +1127,14 @@ def _fitup_text() -> dict[str, str]:
         "rod-arms-swing": (
             f"CHECK EACH {arm} SWINGS FREE ON ITS PIN BY ITS OWN WEIGHT."
         ),
-        # A press whose pin slides in by hand is bonded with LOCTITE 641, not
-        # a replaced rod (owner ruling 2026-11-24, fit audit question 3): the
-        # pin bond note on the detail sheet says how (one end only, the
-        # compound kept off the arm), and the bond is checked once cured, one
-        # check a step as rod-pins-held and rod-arms-swing are. One action a
-        # step (rule 22); every step after the bond opens "BONDED PIN:", as
-        # the hub blocks open "LEFT HUB:", so none reads as main flow. A bond
-        # that fails is not bonded again: the pin comes out hot (641 is the
-        # removable grade, the pin bond note's step 1) and the rod is replaced,
-        # as main replaced it, the new one going back to the pinning step.
-        "rod-pin-bonded": (
-            f"IF AN {pin} SLID IN BY HAND, BOND IT PER THE PIN BOND NOTE "
-            f"(SHEET {SHEET_NAMES.index(DETAIL_SHEET) + 1})."
-        ),
-        "rod-pin-bond-held": f"BONDED PIN: CURED, CHECK {pin} DOES NOT SLIDE BY HAND.",
-        "rod-pin-bond-swings": (
-            f"BONDED PIN: CHECK {arm} SWINGS FREE ON ITS PIN BY ITS OWN WEIGHT."
-        ),
-        # LOCTITE 641 TDS (disassembly): about 250 C, then out while hot.
-        # drawing-guidelines.md bars that heat next to wood, epoxy or paint;
-        # the tines' neighbours are the black-oxided rod and arm and the bare
-        # pin, none of them (D38's CH check, #3630).
+        # A pin that slid in by hand rejects its rod (owner ruling 2026-11-28:
+        # note 1's press fit on MHA-CH-03 holds; the SLIP-and-bond route is
+        # withdrawn). The pin is bought (sh_vn_pivot_pin_rod_spec), so the
+        # press is kept by a new rod. One action a step (rule 22); every step
+        # after the push-out opens "PIN PUSHED OUT:", as the hub blocks open
+        # "LEFT HUB:", so none reads as main flow.
         "rod-pin-pushed-out": (
-            f"BONDED PIN: IF {pin} SLIDES OR {arm} BINDS, PUSH THAT PIN OUT, "
-            "HEATING THE TINES TO ABOUT 250°C."
+            f"IF AN {pin} SLID IN OR SLIDES IN ITS FORK BY HAND, PUSH THAT PIN OUT."
         ),
         "rod-replaced": f"PIN PUSHED OUT: REPLACE THAT {rod}.",
         "rod-pin-return": (
@@ -1368,20 +1345,10 @@ def _fitup_text() -> dict[str, str]:
         ),
         "bar-pins-held": f"CHECK EACH {bar_pin} DOES NOT SLIDE IN ITS BAR BY HAND.",
         "bars-swing": f"CHECK EACH {bar} SWINGS FREE ON ITS PIN UNDER ITS OWN WEIGHT.",
-        "bar-pin-bonded": (
-            f"IF AN {bar_pin} SLID IN BY HAND, BOND IT PER THE PIN BOND NOTE "
-            f"(SHEET {SHEET_NAMES.index(DETAIL_SHEET) + 1})."
-        ),
-        "bar-pin-bond-held": (
-            f"BONDED PIN: CURED, CHECK {bar_pin} DOES NOT SLIDE BY HAND."
-        ),
-        "bar-pin-bond-swings": (
-            f"BONDED PIN: CHECK {bar} SWINGS FREE ON ITS PIN UNDER ITS OWN WEIGHT."
-        ),
-        # As the tines: the cheeks' neighbours are the bare bar, lever and pin.
+        # As the rod pin: a bar pin that slid in by hand rejects its bar (owner
+        # ruling 2026-11-28, MHA-CH-01 note 1).
         "bar-pin-pushed-out": (
-            f"BONDED PIN: IF {bar_pin} SLIDES OR {bar} BINDS, PUSH THAT PIN OUT, "
-            "HEATING THE CHEEKS TO ABOUT 250°C."
+            f"IF AN {bar_pin} SLID IN OR SLIDES IN ITS BAR BY HAND, PUSH THAT PIN OUT."
         ),
         "bar-replaced": f"PIN PUSHED OUT: REPLACE THAT {bar} BAR.",
         "bar-pin-return": (
@@ -1441,65 +1408,6 @@ FITUP_NOTES = flow_steps(
     ROCKER_BLOCKS,
 ) + flow_steps("LEVER BANK FIT-UP", steps.LEVER_SEQUENCE, FITUP_TEXT, LEVER_COLUMNS)
 FITUP_STEPS = "\n".join(text for _column, text in FITUP_NOTES)
-
-
-def _pin_bond_note() -> str:
-    """The pin bond the rod-pin-bonded and bar-pin-bonded steps point to.
-
-    Owner ruling 2026-11-24, fit audit question 3: a pivot pin that enters
-    its reamed fork or bar hole by hand is bonded with LOCTITE 641 instead of
-    its rod or bar being replaced. Rule 23 (and part 1's second pass on the
-    audit): degrease, the compound kept off the running joint beside it, the
-    pin held square while it cures, and the cure before load. The pin runs in
-    the arm or lever between the two tines or cheeks, .002-.0075 off each
-    face, so only the trailing end is coated, no further in than half the
-    tine or cheek it stops in: the hole's mouth scrapes the excess outboard,
-    and nothing coated ever passes the arm or lever. The far hole holds the
-    pin square, and the cure lies coated end down so nothing runs inward. A
-    pin bonded in 641 (the removable grade) comes out with heat. As a note,
-    the bond stays one action of its step (the MHA-PD-00 bond note's form).
-    """
-    pin, bar_pin = item(explode.ROD_PIN), item(explode.BAR_PIN)
-    arm, lever = item("ch-rocker-arm"), item("ch-channel-lever")
-    lines = (
-        f"PIN BOND (STEPS {steps.step_number('rod-pin-bonded')} AND "
-        f"{steps.step_number('bar-pin-bonded')}): AN {pin} OR {bar_pin} THAT "
-        "SLID IN BY HAND.",
-        "1. PUSH IT OUT, HEATING THE TINES OR CHEEKS TO ABOUT 250°C IF IT WAS BONDED.",
-        "2. DEGREASE THE PIN AND BOTH HOLES IT SLID IN.",
-        "3. COAT ONE END WITH LOCTITE 641, NO FURTHER IN THAN HALF THE "
-        "TINE OR CHEEK IT STOPS IN; NONE ON THE MIDDLE.",
-        "4. AT ONCE PUSH IT BACK, COATED END LAST, FLUSH WITH BOTH FACES: "
-        f"THE COMPOUND STAYS OFF THE {arm} OR {lever} BETWEEN THEM.",
-        "5. WIPE THAT FACE.",
-        "6. CURE 24 H, COATED END DOWN, THE FAR HOLE HOLDING THE PIN SQUARE.",
-    )
-    wrapped: list[str] = []
-    for line in lines:
-        wrapped += textwrap.wrap(
-            _REFERENCE_SPACE.sub(rf"\1{_UNBROKEN_SPACE}", line),
-            width=STEPS_LINE_WIDTH,
-            subsequent_indent="   ",
-            break_on_hyphens=False,
-        )
-    return "\n".join(line.replace(_UNBROKEN_SPACE, " ") for line in wrapped)
-
-
-# The note stands at the top of the detail sheet's right half, over detail
-# A's hub label (its text top 0.033 above the detail's centre), which it
-# clears by at least a line.
-PIN_BOND_NOTE = _pin_bond_note()
-PIN_BOND_NOTE_XY = (STEPS_RIGHT_X, STEPS_TOP_Y)
-_PIN_BOND_NOTE_FOOT = (
-    PIN_BOND_NOTE_XY[1] - len(PIN_BOND_NOTE.splitlines()) * NOTE_LINE_PITCH
-)
-if _PIN_BOND_NOTE_FOOT < SOUTH_END.centre[1] + 0.033 + NOTE_LINE_PITCH:
-    raise AssertionError("the pin bond note runs into detail A's hub label")
-if (
-    PIN_BOND_NOTE_XY[0] + STEPS_LINE_WIDTH * NOTE_CHAR_WIDTH
-    > _TEMPLATE.width_m - BORDER
-):
-    raise AssertionError("the pin bond note runs past the right border")
 
 
 def _activate_sheet(adapter: Any, name: str) -> Any:
@@ -2389,12 +2297,6 @@ def _dimensioned_bank(
     _activate_view(adapter, view, label=bank.title)
     if add_note(adapter, bank.label_text, x0, y0) is None:
         raise RuntimeError(f"failed to label {bank.title}")
-    label_foot = y0 - len(bank.label_text.splitlines()) * NOTE_LINE_PITCH
-    if bank == ROCKER_BANK and label_foot < ROCKER_UNDER_VIEW_TOP + NOTE_LINE_PITCH:
-        raise RuntimeError(
-            f"{bank.title}'s caption ends at y {label_foot:.4f}, into the step "
-            f"column under it (top {ROCKER_UNDER_VIEW_TOP})"
-        )
     for text, text_xy, tip in pointers:
         add_leader_note(
             adapter,
@@ -2469,9 +2371,6 @@ def _place_fitup_sheets(adapter: Any) -> Callable[[], None]:
         adapter, SOUTH_END, {}, pointers=DETAIL_POINTERS
     )
     _place_steps(adapter, DETAIL_SHEET)
-    _add_note_block(
-        adapter, DETAIL_SHEET, PIN_BOND_NOTE, PIN_BOND_NOTE_XY, label="pin bond note"
-    )
 
     _activate_sheet(adapter, SHEET_NAMES[4])
     annotations += _dimensioned_bank(adapter, LEVER_BANK, LUG_KEEP)

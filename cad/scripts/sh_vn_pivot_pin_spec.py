@@ -20,9 +20,9 @@ replace was annealed.
 
 Owner ruling 2026-11-24, fit audit question 3 ("APPROVED as recommended",
 option A): each host hole is reamed .0775 and prints no band; the pin itself
-is its gauge (it presses in, it does not enter by hand), and a pin that does
-enter by hand is bonded with LOCTITE 641 instead of the bar or rod being
-scrapped (MHA-CH-00).
+is its gauge (it presses in, it does not enter by hand). Owner ruling
+2026-11-28: a pin that enters by hand rejects the bar or rod (drawing note
+1's press fit holds); the earlier SLIP-and-bond salvage route is withdrawn.
 
 Frame (part): pin axis = part Z, axial mid-plane = Front Plane (z = 0); Axis1
 is the pin axis (Right Plane x Top Plane). Each member is the INSTALLED pin,
@@ -62,25 +62,11 @@ FN2_INTERFERENCE = (0.0002 * MM_PER_IN, 0.00085 * MM_PER_IN)
 # audit question 3); the press budgets read this band.
 HOLE_REAMER_DIA = 1.9685  # .0775 in
 HOLE_REAMED_LIMITS = (HOLE_REAMER_DIA, 1.97866)  # .0775-.0779 in
-# A pin that enters a hole by hand is bonded (MHA-CH-00). The largest hole
-# that may be bonded is the one the .079 pin of the .061-.500 pin-gauge set
-# (gauges.pin-gauges, a minus pin, .0788-.0790) does not enter: the bar and
-# rod travelers try it only in a hole the pin entered. Delegated ruling
-# 2026-11-24 (Main), no precedent; changes the number in the owner's
-# 2026-11-24 fit-audit question 3 answer (.0785 → .079: the owned pin set
-# has no .0785 pin; .079 is the nearest pin; HOLE WALL .078 MIN unchanged),
-# #2144 (rulings.md D13): a single limit, .0005 looser: the gap to the
-# smallest pin stays .0009, inside 641's gap fill (BOND_GAP), and the bar's
-# hole wall is stated at this hole (.078 MIN, MHA-CH-01 RV-06).
-BOND_HOLE_MAX = 0.0790 * MM_PER_IN  # 2.0066
-# LOCTITE 641's gap fill (pd_transgear_knob_cup_spec.LOCTITE_641_GAP_MAX,
-# Henkel's product page: "Gap fill: 0.15 mm"); 641 is the removable grade
-# (drawing-guidelines.md rule 23: "641 where the part must come out"), so a
-# bonded pin still comes out hot for channel service.
-LOCTITE_641_GAP_MAX = 0.15
-BOND_GAP = (0.0, BOND_HOLE_MAX - PIN_DIA_LIMITS[0])
-if BOND_GAP[1] > LOCTITE_641_GAP_MAX:
-    raise AssertionError("the largest bonded hole passes LOCTITE 641's gap fill")
+# The largest hole accepted: one the pin does not enter by hand (owner
+# ruling 2026-11-28: a hole it enters rejects the bar or rod), so no larger
+# than the largest pin. The bar's and rod's walls are stated at it (MHA-CH-01
+# HOLE WALL .078 MIN, RV-06).
+HOLE_ACCEPTED_MAX = PIN_DIA_LIMITS[1]  # 1.98946, .078325 in
 
 # --- The zero-body supplier outline the purchase drawing dimensions. ---
 SUPPLIER_REFERENCE_CONFIGURATION = "SUPPLIER_REFERENCE"
