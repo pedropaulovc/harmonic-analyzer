@@ -7,16 +7,20 @@ feature owns it, and that the bands are the printed ones.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 import _config
 import dt_crank_pinion_pin_spec as crank_pin
 import dt_pinion_cam_pin_geometry as cam_pin
+import dt_pinion_cam_pin_spec as cam_pin_spec
 import dt_pinion_handle_geometry as handle
 import export_features
 import mg_lever_thread_joint as lever
 import pn_pen_adjust_screw_spec as screw
 from _gtol_face import (
+    SURFACE_CONE,
     SURFACE_CYLINDER,
     SURFACE_PLANE,
     SURFACE_SPHERE,
@@ -59,6 +63,17 @@ def _sphere(dia_mm: float, center_mm: tuple[float, float, float]) -> FaceGeometr
     return FaceGeometry(None, SURFACE_SPHERE, (*center, dia_mm / 2000), None, ())
 
 
+def _cone(z0_mm: float, z1_mm: float) -> FaceGeometry:
+    """A 45 deg chamfer cone on Z whose box runs z0..z1 mm."""
+    return FaceGeometry(
+        None,
+        SURFACE_CONE,
+        (0.0,) * 7 + (math.radians(45.0),),
+        None,
+        (-1.0, -1.0, z0_mm / 1000, 1.0, 1.0, z1_mm / 1000),
+    )
+
+
 def _torus(
     major_mm: float, minor_mm: float, center_mm: tuple[float, float, float]
 ) -> FaceGeometry:
@@ -90,6 +105,7 @@ _FACES: dict[str, dict[str, FaceGeometry]] = {
             2 * cam_pin.CAP_RADIUS, (0.0, 0.0, _CAM_APEX - cam_pin.CAP_RADIUS)
         ),
         "outer": _cylinder(cam_pin.PIN_DIA, _Z),
+        "chamfer_end_a": _cone(0.0, cam_pin_spec.END_A_CHAMFER),
     },
     "mg_magnifying_lever": {
         "datum_end": _sphere(lever.ROD_DIA, (lever.ROD_DIA / 2, 0.0, 0.0)),
@@ -168,6 +184,8 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(cam["outer"]["dia"]) == [0.1558, 0.1568]
     assert _inch(cam["far_end"]["root_station"]) == [0.78, 0.80]
     assert _inch(cam["far_end"]["radius"]) == [0.11, 0.13]
+    # Owner audit 2026-11-29 (inside-corner seats): end A's .02 X 45 (.XX).
+    assert _inch(cam["chamfer_end_a"]["leg"]) == [0.01, 0.03]
     assert round(cam["far_end"]["length_ref"] / IN, 2) == 0.82
 
     arm = manifest("mg_magnifying_lever")["features"]

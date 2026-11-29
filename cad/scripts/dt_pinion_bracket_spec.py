@@ -124,10 +124,18 @@ if min(PIN_SEAT_WEB_WORST, PIN_SEAT_NEAR_WEB_WORST) < WALL_TARGET_MM:
     )
 
 # The seat floor is modelled sharp; the corner allowance is what the 1/8 end
-# mill's corner leaves (rule 16, r2/r3 machinist review, #1007): a stud
-# bottomed on that corner stands off at most this radius, well inside the
-# seat depth's .XX band.  The seat callout prints it.
+# mill's corner leaves (rule 16, r2/r3 machinist review, #1007).  The seat
+# callout prints it.  MHA-DT-25's end A bottoms on that floor (owner audit
+# 2026-11-29, inside-corner seats): its least chamfer leg clears the largest
+# corner by at least the shop's .001 reading (tolerance-policy.md), so the
+# stud seats flat on the floor (the stud lies anywhere in the bonded seat's
+# clearance, so one side stands on the corner: g = 0).
 PIN_SEAT_FLOOR_CORNER_R_MAX = 0.2032  # .008
+PIN_SEAT_CORNER_MARGIN = _cam_pin.END_A_CHAMFER_MIN - PIN_SEAT_FLOOR_CORNER_R_MAX
+if PIN_SEAT_CORNER_MARGIN < 0.0254 - 1e-9:
+    raise AssertionError(
+        "the follower seat's floor corner is not .001 under MHA-DT-25's least end A chamfer"
+    )
 # The seat's size callout: its REF depth and flat floor (rule 26: never
 # deferred to a view; Section B-B's .16 controls the floor), its flag to note
 # 1, then the floor-corner allowance.  No cutter is named (tool audit Q8

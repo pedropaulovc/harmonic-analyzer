@@ -79,6 +79,9 @@ from dt_pinion_lift_rod_spec import (
     FLAT_HEIGHT,
     FLAT_NORMAL_LOCAL,
     FLATS_VIEW,
+    FRONT_CHAMFER,
+    FRONT_CHAMFER_NOTE,
+    FRONT_CHAMFER_PLACES,
     FRONT_FLAT_EDGE_FROM_RIM,
     FRONT_FLAT_LEN,
     PIN_HOLE_CALLOUT,
@@ -91,6 +94,7 @@ from dt_pinion_lift_rod_spec import (
     UNIT,
 )
 from _feature_requirements import part_metadata, requirement
+from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _gtol_sphere import SphereFace
@@ -292,6 +296,27 @@ requirement(
     },
     precision={"dia": _P["PinHoleDia"], "station": _P["PinHoleZ"]},
 )
+# The front end's chamfer (owner audit 2026-11-29, inside-corner seats): the
+# one cone on the rod, its leg at the title block's .XX (FRONT_CHAMFER_NOTE
+# on detail A); its least leg meets MHA-DT-16's bore-floor corner.
+requirement(
+    "chamfer_front",
+    kind="chamfer",
+    faces=(ConeFace(45.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            limits(FRONT_CHAMFER, FRONT_CHAMFER_PLACES, unit=UNIT),
+            ("FRONT_CHAMFER", "FRONT_CHAMFER_PLACES", "UNIT", (_SELF, "FRONT_CHAMFER_NOTE_OFFSET")),
+        ),
+        "leg_nominal": (FRONT_CHAMFER, ("FRONT_CHAMFER",)),
+        "angle_deg": (45.0, ("FRONT_CHAMFER_NOTE",)),
+        "edge_of": ("outer", ("FRONT_CHAMFER_NOTE",)),
+        "at_end": ("datum_end", ("FRONT_CHAMFER_NOTE",)),
+        "callout": (FRONT_CHAMFER_NOTE, ("FRONT_CHAMFER_NOTE",)),
+    },
+    precision={"leg": FRONT_CHAMFER_PLACES},
+)
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -432,6 +457,40 @@ DETAIL_KEEP = {
     # axis 0.335, front end 0.355): between them the text was struck by both.
     "PinHoleZ": (DETAIL_CENTER[0] + 0.047, DETAIL_CENTER[1] - 0.045),
 }
+# The front chamfer's leader note (FRONT_CHAMFER_NOTE): its tip on the
+# chamfer's upper face in detail A (the end face is the detail's right
+# edge), its one row up and right of it, between the pin hole's callout
+# (bottom y ~0.175) and the DETAIL A label (top y ~0.150), short of the
+# right border.
+FRONT_CHAMFER_NOTE_OFFSET = (0.008, 0.018)
+
+
+def _front_chamfer_note(adapter: Any, detail: Any) -> Any:
+    """The front chamfer's size: a leader note owned by detail A."""
+    middle = ROD_DIA / 2.0 - FRONT_CHAMFER / 2.0
+    tips = [
+        model_point_in_view(
+            adapter,
+            detail,
+            (0.0, side * middle / 1000.0, FRONT_CHAMFER / 2000.0),
+            label=f"front chamfer {side:+.0f}",
+        )
+        for side in (-1.0, 1.0)
+    ]
+    tip = max(tips, key=lambda xy: xy[1])
+    text_xy = (tip[0] + FRONT_CHAMFER_NOTE_OFFSET[0], tip[1] + FRONT_CHAMFER_NOTE_OFFSET[1])
+    note = add_leader_note(
+        adapter,
+        FRONT_CHAMFER_NOTE,
+        text_xy=text_xy,
+        attach_xy=(tip[0], tip[1]),
+        view=detail,
+        label="lift rod front chamfer note",
+    )
+    _telemetry.info(f"lift rod front chamfer note: tips={tips!r} text={text_xy!r}")
+    return note
+
+
 # The pin station is a location: it carries its value and band only, its
 # extension lines already running to the flat end (rule 7; fan-out screen
 # 20261107T081227004Z: "FROM FLAT END" under the .16).
@@ -676,6 +735,7 @@ def build(adapter: Any) -> dict[str, str]:
     _show_as_reference(adapter, right_annotations, STOCK_DIMENSIONS, diameter=True)
     if not auto_center_marks(adapter, detail, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the pin hole")
+    _front_chamfer_note(adapter, detail)
 
     # drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the flank turns in the pivot blocks' bores -- the one running
     # surface.  A cylinder carries no model edge along its side, so the pick

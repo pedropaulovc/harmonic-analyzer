@@ -6,7 +6,10 @@ recipe ``diagnostics/diag_build_98830A511.py`` models the whole 12 in bar;
 the native ``CutLength`` (``KeyCutProfile``, marked for the drawing at the
 title block's .XX) drives the cut plane from the south end, and the cut
 removes the rest of the bar.  The section stays the stock's, its two sizes
-(``KeyProfile``) marked for the drawing as the supplier's reference.
+(``KeyProfile``) marked for the drawing as the supplier's reference.  The
+two bottom long edges then take one 45-degree chamfer feature
+(``KeyBottomChamfer``, owner ruling 2026-11-29, keyseat option A), at its
+nominal leg; the sheet prints it as a leader note.
 
 Frame (the spec's): origin at the south end on the bottom face, mid-width;
 length along +Z, height along +X (bottom face on the Right Plane), width
@@ -47,6 +50,7 @@ from _stock_fastener import StockComponent, build_stock_fastener
 from diagnostics.diag_build_98830A511 import build_98830A511
 from diagnostics.diag_mcmaster_lib import no_sketch_inference
 from dt_vn_cone_shaft_key_spec import (
+    BOTTOM_CHAMFER,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_PRECISION,
@@ -134,6 +138,24 @@ def _cut_stock(adapter) -> None:
     volume_check(adapter, "key cut to length", volume, 0.005 * volume)
 
 
+# The two bottom long edges, picked mid-length on the bottom face's two long
+# sides (model x = 0, y = +/-SIZE/2).  Each chamfer removes a right triangle
+# of legs BOTTOM_CHAMFER along the whole length.
+BOTTOM_EDGE_POINTS = tuple((0.0, side * SIZE / 2.0, LENGTH / 2.0) for side in (-1.0, 1.0))
+BOTTOM_CHAMFER_VOLUME = BOTTOM_CHAMFER**2 * LENGTH
+
+
+def _chamfer_bottom_edges(adapter) -> None:
+    """File-break the two bottom long edges: one native 45-degree chamfer."""
+    check(
+        "chamfer the key's two bottom long edges",
+        adapter.add_chamfer(BOTTOM_CHAMFER, [list(point) for point in BOTTOM_EDGE_POINTS]),
+    )
+    name_last_feature(adapter, "KeyBottomChamfer")
+    volume = SIZE * SIZE * LENGTH - BOTTOM_CHAMFER_VOLUME
+    volume_check(adapter, "key with its bottom edges chamfered", volume, 0.005 * volume)
+
+
 def _manufacturing_controls(adapter) -> None:
     clear_dimensions_for_drawing(adapter)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
@@ -147,6 +169,7 @@ def _cut_to_length(adapter, truth=None):
     # The shared recipe builds the supplied bar; the cut makes the key.
     build_98830A511(adapter, truth)
     _cut_stock(adapter)
+    _chamfer_bottom_edges(adapter)
     _manufacturing_controls(adapter)
     force_rebuild(adapter)
 

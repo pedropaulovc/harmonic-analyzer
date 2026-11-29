@@ -177,3 +177,24 @@ def test_section_caption_drops_only_its_scale_line() -> None:
     assert drawing.caption_without_scale(linked) == "<VLNAME> <VLLABEL>"
     with pytest.raises(RuntimeError):
         drawing.caption_without_scale("<VLNAME>\n<VLLABEL>\n<VLSCALEV>")
+
+
+def test_bore_edge_break_clears_the_pivot_root() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): MHA-DT-37's pivot root
+    is R.004 MAX, so both bore edges break .005-.008 (the title block's break
+    has no minimum); the sheet note and the traveler's deburr numbers are the
+    cluster's."""
+    import tomllib
+
+    import _process_plans
+
+    lo, hi = tip.STEM_BORE_EDGE_BREAK_MM
+    assert (spec.BORE_EDGE_BREAK_MIN, spec.BORE_EDGE_BREAK_MAX) == (lo, hi)
+    assert lo >= tip.STEM_ROOT_R_MAX_MM
+    assert spec.BORE_EDGE_BREAK_NOTE == "BREAK .005-.008\nBOTH BORE EDGES"
+    plan = tomllib.loads(
+        _process_plans.plan_path("dt_cone_tip_bushing").read_text(encoding="utf-8")
+    )
+    params = plan["parameters"]
+    assert params["bore_break_min_in"] == pytest.approx(lo / IN, abs=1e-9)
+    assert params["bore_break_max_in"] == pytest.approx(hi / IN, abs=1e-9)

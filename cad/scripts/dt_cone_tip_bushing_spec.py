@@ -56,16 +56,28 @@ BORE_PLACES = 4
 
 # #2697: the 45 deg break on both O.D. corners, .XX.  Its smallest leg is
 # what dt_cone_tip_air books; at its largest each face keeps a flat annulus
-# round the bore for T006's leaves and the end screw's end.
+# round the bore for T006's leaves and the end screw's end, inside the bore
+# edges' break at its largest.
 END_CHAMFER = 1.016  # .04
 END_CHAMFER_PLACES = 2
 END_CHAMFER_MIN = END_CHAMFER - printed_band_mm(END_CHAMFER_PLACES, unit=UNIT)
 END_CHAMFER_MAX = END_CHAMFER + printed_band_mm(END_CHAMFER_PLACES, unit=UNIT)
 END_CHAMFER_CALLOUT = "X 45\u00b0\nBOTH ENDS"
+# Both bore edges are broken .005-.008 (owner audit 2026-11-29, inside-corner
+# seats): the south one seats over the pivot's root R.004 MAX
+# (cone_tip_cluster.STEM_ROOT_SEAT_MARGIN_MM), and both, so the ring still
+# has no wrong way round.  A hand break, printed as a leader note on the end
+# view's bore circle; the model's bore edges stay sharp.
+BORE_EDGE_BREAK_MIN, BORE_EDGE_BREAK_MAX = tip.STEM_BORE_EDGE_BREAK_MM
+BORE_EDGE_BREAK_NOTE = (
+    f"BREAK .{round(BORE_EDGE_BREAK_MIN / MM_PER_IN * 1000):03d}"
+    f"-.{round(BORE_EDGE_BREAK_MAX / MM_PER_IN * 1000):03d}\nBOTH BORE EDGES"
+)
 FACE_FLAT_MIN = (
     (OUTER_DIA - printed_band_mm(SIZE_PLACES, unit=UNIT)) / 2.0
     - END_CHAMFER_MAX
     - (BORE_DIA + max(BORE_DIA_BAND)) / 2.0
+    - BORE_EDGE_BREAK_MAX
 )
 if FACE_FLAT_MIN < 0.5 or 2.0 * END_CHAMFER_MAX >= LENGTH:
     raise AssertionError(

@@ -11,3 +11,8 @@ necessity:
     kind: gap
     reason: "a drilled bore needs a bigger OD, closing G19 air"
     source: "fit audit 2026-11-23 F10 (EVAL s07): a 1/16 drilled bore at OD .228 leaves the wall .0783 under the .080 target; at OD .232 the wall is .08025 and the bushing's arithmetic air to gear 19 fell from 0.1336 to 0.0485 mm"
+  - id: N-02
+    feature: "end view, leader note BREAK .005-.008 BOTH BORE EDGES"
+    kind: gap
+    reason: "a smaller break rides MHA-DT-37's pivot root R"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM against the pivot's ROOT R.004 MAX (STEM_ROOT_SEAT_MARGIN_MM); the largest break keeps FACE_FLAT_MIN"

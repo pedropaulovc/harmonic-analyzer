@@ -134,14 +134,15 @@ def test_one_broach_pass_lands_in_t_and_the_keyseat_clears_the_key_under_it() ->
     # ANSI B17.1 for a 1/16 key on Ø.375: T = D - Y + H/2 + .005 (.4087)
     # would cut past T's largest, where T030's web was ruled; its S =
     # D - Y - H/2 (.3411) would stand the key's top over T's smallest.  The
-    # printed S at its largest keeps the key's top .0015 under it.
+    # printed S at its largest (.335, on the .001 grid) keeps the key's top
+    # .002 under it, over the .0015 floor.
     key = cone_land_key.KEY_SIZE_MM
     key_max = _limits(key, cone_land_key.KEY_STOCK_BAND)[1]
     s_max = _limits(cone_land_key.KEYSEAT_S_MM, cone_land_key.KEYSEAT_S_BAND)[1]
     y = _chord_height(land, key)
     assert land - y + key / 2.0 + 0.127 > t_max
     assert land - y - key / 2.0 + key_max > t_min
-    assert t_min - s_max - key_max == pytest.approx(0.0381)
+    assert t_min - s_max - key_max == pytest.approx(0.0508)
 
 
 def test_every_keyed_web_is_proved_at_the_keyway_corner() -> None:
@@ -226,3 +227,27 @@ def test_no_bore_is_clock_dimensioned() -> None:
     assert spec.DRAWING_DIMENSIONS[spec.BORE_SKETCH] == {"BoreCutDia"}
     assert "KeywayClock" not in spec.DRAWING_DIMENSIONS[spec.KEYED_BORE_SKETCH]
     assert not any("Clock" in name for name in spec.DRAWING_PRECISION_BY_NAME)
+
+
+@pytest.mark.parametrize(
+    ("radius", "leg", "gap", "lift"),
+    [
+        (1.0, 0.0, 0.0, 1.0),  # a sharp edge against the wall: the whole radius
+        (1.0, 0.5, 0.0, 0.5),  # the wall-side end governs (Codjiflo, #3841)
+        (1.0, 0.9, 0.0, 0.1),
+        (1.0, 1.0, 0.0, 0.0),  # the break reaches the radius: flat
+        (1.0, 0.2, 0.9, 0.0),  # break and gap past the radius
+        (1.0, 0.0, 0.5, 1.0 - math.sqrt(0.75)),  # sharp edge off the wall
+    ],
+)
+def test_seat_lift_reads_both_ends_of_the_break(
+    radius: float, leg: float, gap: float, lift: float
+) -> None:
+    assert cone_land_key.seat_lift_mm(radius, leg, gap) == pytest.approx(lift)
+
+
+def test_the_key_seats_flat_on_the_keyseat_floor() -> None:
+    """Owner ruling 2026-11-29, keyseat option A: the key's least bottom
+    break clears the keyseat's R.004 MAX floor corners by .001."""
+    assert cone_land_key.KEY_SEAT_LIFT_MAX_MM == 0.0
+    assert cone_land_key.KEY_BOTTOM_CORNER_MARGIN_MM >= 0.0254 - 1e-9

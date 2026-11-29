@@ -1,0 +1,9 @@
+# The cone tip cluster's numeric checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "STEM_ROOT_SEAT_MARGIN_MM"
+    kind: gap
+    reason: "a stem root lifts T012 or MHA-DT-38 off the leaves"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): both stem roots R.004 MAX (HSS sharp-nose tool), both bore edges of MHA-DT-03-T012 and MHA-DT-38 broken .005-.008, no radial gap in the bond clearance"
+    basis: worst_case

@@ -82,6 +82,14 @@ PIVOT_RUNNING_CLEARANCE_TEXT = _clearance_text(cone_tip_cluster.PIVOT_RUNNING_CL
 # A .293 face would break the stack's one-seat-pitch lockstep
 # (dt_cone_gear_stack.PITCH_LOCKSTEP_TOLERANCE).
 FACE_STACK_CALLOUT = f"CONE SEAT PITCH\nON {SHAFT_MATE_NUMBER}"
+# Each stem's root at the leaves (owner audit 2026-11-29, inside-corner
+# seats): the bore edges of T012 and MHA-DT-38 seat over it
+# (cone_tip_cluster.STEM_ROOT_R_MAX_MM).  It prints as a radius on the corner
+# itself: one leader note per root, its tip on the root's corner in the side
+# view, never words in the stem's length (rule 7; machinist review of #3841,
+# farm run 20261129T183935745Z: "ROOT" under a length named no corner and read
+# as the tooth root).
+STEM_ROOT_NOTE = f"R{spec.inch_text(cone_tip_cluster.STEM_ROOT_R_MAX_MM, 3)} MAX"
 
 
 def sheet_notes() -> str:

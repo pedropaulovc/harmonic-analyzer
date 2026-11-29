@@ -1,0 +1,22 @@
+# The cone shaft key's numeric checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Owner ruling 2026-11-29
+# (Pedro), keyseat option A, on the inside-corner seat audit.
+checks:
+  - id: C-01
+    check: "KEY_BOTTOM_CORNER_MARGIN_MM"
+    kind: gap
+    reason: "the keyseat floor corner lifts MHA-DT-VN-71 into the keyways"
+    source: "owner ruling 2026-11-29 (Pedro), keyseat option A, applied at the shop's .001 margin (tolerance-policy.md): the 1/16 square end mill's FLOOR CORNERS R.004 MAX against MHA-DT-VN-71's .010 X 45 bottom edges at the .XXX row's least leg (.005), the key against one wall (g = 0)"
+    basis: worst_case
+  - id: C-02
+    check: "KEY_BOTTOM_FLAT_MIN_MM"
+    kind: gap
+    reason: "the key's chamfers leave it no flat bottom"
+    source: "owner ruling 2026-11-29 (Pedro), keyseat option A: both .010 X 45 bottom chamfers at the .XXX row's largest leg on the smallest 98830A511 section"
+    basis: worst_case
+  - id: C-03
+    check: "KEY_SIDE_FLAT_IN_KEYSEAT_MIN_MM"
+    kind: gap
+    reason: "the key's chamfer reaches the keyseat edge; no flat drives"
+    source: "owner ruling 2026-11-29 (Pedro), keyseat option A: the bottom chamfer's largest leg against KEYSEAT_EDGE_DEPTH_MIN_MM (smallest land, widest keyseat, largest S)"
+    basis: worst_case

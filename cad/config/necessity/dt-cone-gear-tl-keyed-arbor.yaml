@@ -26,7 +26,7 @@ necessity:
     reason: "seat play becomes the cut teeth's runout"
     source: "cone_set_stack.NOMINAL_CONTACT_RATIO_MIN"
   - id: N-02
-    feature: "sheet 1, left end view, keyseat S .3355 +.0000/-.0040 (SEE NOTE 1)"
+    feature: "sheet 1, left end view, keyseat S .335 +.000/-.004 (SEE NOTE 1)"
     kind: gap
     reason: "keeps the key's top clear of the blanks' keyways"
     source: "cone_land_key KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM (.0015), read as KEY_TOP_CLEARANCE_MIN"

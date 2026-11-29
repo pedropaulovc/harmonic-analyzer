@@ -1,0 +1,9 @@
+# The pinion bracket's numeric checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "PIN_SEAT_CORNER_MARGIN"
+    kind: gap
+    reason: "the seat-floor corner lifts MHA-DT-25 off the floor"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): MHA-DT-25's .02 X 45 end A chamfer at the .XX row's least leg (.010) against the follower seat's FLOOR CORNERS R.008 MAX, no radial gap in the bonded seat (replaces the accepted .008 stand-off)"
+    basis: worst_case

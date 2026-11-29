@@ -19,7 +19,12 @@ necessity:
     reason: "spigot float tilts T012 and T018 off the running axis"
     source: "cone_running_axis (MHA-DT-37 cures off-centre and tilted in the socket); the MHA-DT-37 spigot prints its own band and is bonded in this socket (D51 as amended, 2026-11-26); owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged"
   - id: N-03
-    feature: "sheet 1, section A-A, keyseat S .3355 +.0000/-.0040 (NOTE 1)"
+    feature: "sheet 1, section A-A, keyseat S .335 +.000/-.004 (NOTE 1)"
     kind: gap
     reason: "keeps the key's top clear of the gears' keyways"
     source: "cone_land_key KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM (.0015) and its key-edge depth"
+  - id: N-04
+    feature: "sheet 1, section A-A, keyseat FLOOR CORNERS R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts MHA-DT-VN-71 into the keyways"
+    source: "owner ruling 2026-11-29 (Pedro), keyseat option A (inside-corner seats, R040SeatAudit); cone_land_key.KEYSEAT_FLOOR_CORNER_R_MAX_MM against MHA-DT-VN-71's .010 X 45 bottom edges"

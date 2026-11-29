@@ -5,3 +5,9 @@ checks:
     reason: "the pin grips the plate; the block cannot lift off"
     source: "owner ruling 2026-11-24, fit audit question 11 (restated: the pin slips in the plate's #52 hole, replacing the plate-opens-the-foot guard)"
     basis: worst_case
+  - id: C-02
+    check: "PIVOT_RELIEF_FLOOR_CORNER_R_MAX"
+    kind: gap
+    reason: "the relief's floor corner lifts MHA-DT-VN-52's head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the head's unstated under-head edge taken sharp; the corner stays within the head's least radial gap (smallest .XX relief, head nominal, shoulder float spent)"
+    basis: worst_case

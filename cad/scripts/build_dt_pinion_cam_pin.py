@@ -58,6 +58,7 @@ from dt_pinion_cam_pin_spec import (
     CAP_SAG,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
+    END_A_CHAMFER,
     ISOMETRIC_VIEW_NOTE,
     PIN_DIA,
     PIN_LEN,
@@ -78,6 +79,9 @@ PIN_R = PIN_DIA / 2.0
 CAP_R = (PIN_R**2 + CAP_SAG**2) / (2.0 * CAP_SAG)  # 3.048, .12
 V_CAP = math.pi * CAP_SAG**2 * (3.0 * CAP_R - CAP_SAG) / 3.0
 V_PIN = math.pi * PIN_R**2 * PIN_LEN
+# End A's 45 deg chamfer (owner audit 2026-11-29): a triangle of legs
+# END_A_CHAMFER revolved about the axis at its centroid's radius.
+V_END_A_CHAMFER = math.pi * END_A_CHAMFER**2 * (PIN_R - END_A_CHAMFER / 3.0)
 
 
 def build(adapter) -> dict[str, str]:
@@ -140,6 +144,18 @@ def build(adapter) -> dict[str, str]:
     check("revolve pin", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "Pin")
     volume = volume_check(adapter, "pin", V_PIN, 0.005 * V_PIN)
+
+    # End A's edge, chamfered END_A_CHAMFER x 45 (end A bottoms on MHA-DT-14's
+    # seat floor, whose corners print R.008 MAX): picked on the seated end's
+    # rim, at the top of the O.D.
+    check(
+        "chamfer end A's edge",
+        adapter.add_chamfer(END_A_CHAMFER, [[0.0, PIN_R, 0.0]]),
+    )
+    name_last_feature(adapter, "EndAChamfer")
+    volume = volume_check(
+        adapter, "end A chamfer", volume - V_END_A_CHAMFER, 0.2 * V_END_A_CHAMFER
+    )
 
     # Domed outer end on the same Right plane (the MHA-DT-17 back-cap idiom;
     # rim -> apex is the minor CCW lobe at a +Z end, u = -z).

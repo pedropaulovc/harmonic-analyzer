@@ -186,3 +186,21 @@ if PIVOT_RUNNING_CLEARANCE_MM[0] <= 0.0:
 BUSHING_WALL_MIN_MM = (BUSHING_OD_MM - 0.127 - limits(*BUSHING_BORE)[1]) / 2.0
 if BUSHING_WALL_MIN_MM < 2.032:
     raise AssertionError(f"bushing wall {BUSHING_WALL_MIN_MM:.4f} mm under .080")
+
+# The stems' roots and the bore edges that seat on them (owner audit
+# 2026-11-29, inside-corner seats): T012's bore (MHA-DT-03-T012) bears on the
+# leaves' south face over the spigot's root, MHA-DT-38's bore on their north
+# face over the pivot's.  Each root is turned with the HSS sharp-nose tool,
+# printed R.004 MAX; each bore edge is broken .005-.008 (both edges, so
+# either end of the part may go on first), its least break clearing the
+# largest root by the shop's .001 reading (tolerance-policy.md).  The bores'
+# bond clearance lets a bore sit off-centre, so one side's edge stands on
+# the root with no radial gap: g = 0.
+STEM_ROOT_R_MAX_MM = 0.1016  # .004
+STEM_BORE_EDGE_BREAK_MM = (0.127, 0.2032)  # .005-.008
+STEM_ROOT_SEAT_MARGIN_MM = STEM_BORE_EDGE_BREAK_MM[0] - STEM_ROOT_R_MAX_MM
+if STEM_ROOT_SEAT_MARGIN_MM < 0.0254 - 1e-9:
+    raise AssertionError(
+        f"a stem's root R.{STEM_ROOT_R_MAX_MM / MM_PER_IN * 1000:03.0f} MAX is not .001 "
+        "under the least break of the bore edge that seats on it"
+    )

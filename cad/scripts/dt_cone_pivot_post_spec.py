@@ -114,19 +114,33 @@ BORE_DIA = 11.1379  # .4385 in
 # The journal bore's two rims bound the cone shaft MHA-DT-04's bearing on
 # this post: the north rim is the inner edge of its collar's thrust ring on
 # the .827 face, and both rims end the journal's supported length
-# (dt_cone_gear_shaft_spec: THRUST_RING_MIN less two breaks keeps the .060
-# floor, and JOURNAL_SUPPORT_SPAN_MIN_MM takes a break off each end).  The
-# cone-shaft spec derives that largest break (THRUST_EDGE_BREAK_MAX); it
-# imports this spec, so the value is restated here and the post's sheet
-# asserts the two agree.  The model breaks both rims AT the maximum, a
-# 45-degree chamfer, and the sheet prints it as a leader note on the far rim
-# in Section A-A, BREAK .004 MAX / BOTH BORE RIMS (the title block's .010
-# would take the ring under its floor; machinist review r1, farm run
-# 20261124T110807008Z: a 20:1 detail for one break was over-specification).
-JOURNAL_RIM_BREAK = 0.1016  # .004 MAX
-# The sheet's leader note on that rim: the single limit and which rims.
+# (dt_cone_gear_shaft_spec: THRUST_RING_MIN less the collar's break and this
+# rim's keeps the .060 floor, and JOURNAL_SUPPORT_SPAN_MIN_MM takes a rim
+# break off each end).  Both hold with the title block's largest break on the
+# rims (JOURNAL_RIM_BREAK_MAX) since the Ø.4385 bore (owner ruling
+# 2026-11-23, tool audit Q11) widened the ring to .092, so the sheet prints
+# no maximum of its own.  The break has a minimum (owner audit 2026-11-29,
+# inside-corner seats): the shaft's collar root, R.002 MAX
+# (dt_cone_gear_shaft_spec.COLLAR_ROOT_RADIUS_MAX), seats on the north rim
+# with the journal against the bore wall, so no radial clearance helps it.  A
+# break of at least .003, chamfer or radius, clears every root up to R.002 by
+# the shop's .001 reading (tolerance-policy.md); the title block's break has
+# no minimum, and a sharp rim would ride the root and lift the collar by its
+# whole radius.  The shaft spec checks the pair.  A .003-.004 band printed
+# both limits .001 apart with only the minimum needed (machinist review of
+# #3841, farm run 20261129T183935745Z).  The sheet prints the minimum as a
+# leader note on the far rim in Section A-A, BREAK .003 MIN / BOTH BORE RIMS
+# (machinist review r1, farm run 20261124T110807008Z: a 20:1 detail for one
+# break was over-specification).  The model breaks both rims with a .004
+# 45-degree chamfer, inside both limits.
+JOURNAL_RIM_BREAK = 0.1016  # .004, modelled
+JOURNAL_RIM_BREAK_MIN = 0.0762  # .003 MIN
+JOURNAL_RIM_BREAK_MAX = max(edge_break_chamfer_mm(unit=UNIT), edge_break_radius_mm(unit=UNIT))
+if not JOURNAL_RIM_BREAK_MIN < JOURNAL_RIM_BREAK < JOURNAL_RIM_BREAK_MAX:
+    raise AssertionError("the modelled journal rim break is outside its printed limits")
+# The sheet's leader note on that rim: the minimum and which rims.
 JOURNAL_RIM_BREAK_NOTE = (
-    f"BREAK .{round(JOURNAL_RIM_BREAK / 25.4 * 1000.0):03d} MAX\nBOTH BORE RIMS"
+    f"BREAK .{round(JOURNAL_RIM_BREAK_MIN / 25.4 * 1000.0):03d} MIN\nBOTH BORE RIMS"
 )
 # The harvested 1.654 face-to-face: MHA-DT-04's bearing length, which the
 # cone shaft's stations and the gear stack close on.  It is its own value, not
@@ -176,6 +190,18 @@ ATTACHMENT_CBORE_DEPTH = POST_MOUNT_COUNTERBORE_DEPTH_MM
 MOUNT_HOLE_CALLOUT_PLACES = 3
 MOUNT_CBORE_DEPTH_PLACES = 2
 WEB_FLOOR_MM = WALL_FLOOR_MM
+# The counterbores' floor corners (owner audit 2026-11-29, inside-corner
+# seats): MHA-DT-VN-61's fillister head seats on each floor, and the post
+# turns on its screws in the letter-M holes, so a head can lie against the
+# counterbore wall.  The title block's INSIDE CORNERS R.040 MAX would let the
+# floor corner hold the head's edge off the floor (the vendor's head states
+# no edge break).  The 1/4 square end mill that interpolates the counterbore
+# leaves its own sharp corner, so the corner prints R.005 MAX under the
+# native hole callout.
+MOUNT_CBORE_CORNER_R_MAX = 0.127  # .005
+MOUNT_CBORE_CORNER_NOTE = (
+    f"FLOOR CORNERS R.{round(MOUNT_CBORE_CORNER_R_MAX / 25.4 * 1000.0):03d} MAX"
+)
 
 
 # R2: a nominal v36 hole centre at 13.44 left only 1.04 mm to the restored

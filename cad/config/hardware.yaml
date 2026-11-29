@@ -442,7 +442,7 @@ dt-cylinder-gear-tl-vn-cam-clock-pin:
   why: "gauge pin cut to length (MHA-DT-12-TL-VN-51)"
 dt-vn-cone-shaft-key:
   tier: 3
-  why: "key stock cut to length"
+  why: "key stock cut to length, bottom edges filed"
 dt-vn-crank-hub-pin:
   tier: 3
   why: "dowel cut to length"

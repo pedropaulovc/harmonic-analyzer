@@ -124,7 +124,7 @@ SHOULDER_R_DROP = 0.006
 # of its position (farm 20261113T042822797Z's sheet); at END_WIDTH_RUN 0.027
 # it reached over the tail centre's dimension line (machinist review r1-r3,
 # rule 14), so it stands between the end view and that line. S's stacked text
-# (.3355 +.0000/-.0040) prints END_S_TEXT wide, about the span between its
+# (.335 +.000/-.004) prints END_S_TEXT wide, about the span between its
 # extension lines, so centred there the floor's extension line struck its
 # limits (machinist review of farm 20261113T071241685Z, rule 14): it stands
 # outside, right of the floor's.

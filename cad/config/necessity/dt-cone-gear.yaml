@@ -41,3 +41,8 @@ necessity:
     kind: gap
     reason: "each face steps the next gear's station on the cone"
     source: "dt_cone_gear_stack: the 20-gear stack accepted at +/-0.20 mm books each face's band; land step, tip recess and key margin keep their margins at +/-.002 (#2314, owner loosening pass 2026-11-11)"
+  - id: N-07
+    feature: "T012 sheet, note 1, BREAK BOTH BORE EDGES .005-.008"
+    kind: gap
+    reason: "a smaller break rides MHA-DT-37's spigot root R"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM against the spigot's ROOT R.004 MAX (STEM_ROOT_SEAT_MARGIN_MM)"

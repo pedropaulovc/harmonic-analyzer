@@ -712,23 +712,33 @@ def _tip_dowel_callout_box() -> tuple[float, float, float, float]:
 # underline's left end, where the leader leaves, stands 1.6 mm before it.
 _CALLOUT_HALF_WIDTHS = (0.0250, 0.0262)
 _CALLOUT_SHOULDER = 0.0016
+# The counterbore's corner row (owner audit 2026-11-29) makes the callout
+# five rows: the fifth drops the last row, its underline and the leader's
+# start one row pitch (0.0056 on the v53 render).
+_CALLOUT_EXTRA_ROWS = len(drawing.HOLDDOWN_CALLOUT_BELOW) - 2
+_CALLOUT_ROW_PITCH = 0.0056
 
 
 def _holddown_callout_box() -> tuple[float, float, float, float]:
     """Four rows centred on the request: r6 boxed them y 0.0523..0.0726 for
-    a request y of 0.0625, with the underline's shoulder at their left."""
+    a request y of 0.0625, with the underline's shoulder at their left; each
+    row past four adds a row pitch at the foot."""
     x, y = drawing.HOLDDOWN_CALLOUT_XY
     half = max(_CALLOUT_HALF_WIDTHS)
-    return (x - half - _CALLOUT_SHOULDER, y - 0.0102, x + half, y + 0.0101)
+    foot = y - 0.0102 - _CALLOUT_EXTRA_ROWS * _CALLOUT_ROW_PITCH
+    return (x - half - _CALLOUT_SHOULDER, foot, x + half, y + 0.0101)
 
 
 def _holddown_leader(half: float = 0.0250) -> tuple[tuple[float, float], tuple[float, float]]:
     """The hold-down callout's leader: from its underline's left end (r8:
-    the last row's baseline, 11.17 mm under the requested y) to the
-    counterbore's sheet-right wall at the underside (r8's tip)."""
+    the last row's baseline, 11.17 mm under the requested y with four rows)
+    to the counterbore's sheet-right wall at the underside (r8's tip)."""
     x, y = drawing.HOLDDOWN_CALLOUT_XY
     wall_x = _holddown_hole_x() + spec.HOLDDOWN_CBORE_DIA / 2.0 * _cc_scale()
-    start = (x - half - _CALLOUT_SHOULDER, y - 0.011166)
+    start = (
+        x - half - _CALLOUT_SHOULDER,
+        y - 0.011166 - _CALLOUT_EXTRA_ROWS * _CALLOUT_ROW_PITCH,
+    )
     return (start, (wall_x, drawing.holddown_strip_box()[1]))
 
 
@@ -1637,7 +1647,7 @@ def test_holddown_callout_drills_in_its_thru_row_and_names_face_and_mate() -> No
     updated = drawing.holddown_callout_definitions(dict(_CBORE_PARTS))
     assert updated[5] == _CBORE_PARTS[5]
     assert updated[7] == "<MOD-DIAM><hw-diam> DRILL THRU ALL"
-    assert updated[8] == "FROM UNDERSIDE\nLOCATES MHA-DT-21"
+    assert updated[8] == "CORNER R.005 MAX\nLOCATES MHA-DT-21"
     counted = drawing.holddown_callout_definitions(
         {**_CBORE_PARTS, 7: "<NUM_INST>X <MOD-DIAM><hw-diam> THRU ALL"}
     )
@@ -1744,7 +1754,7 @@ def test_tight_bands_name_their_mates_on_their_callouts() -> None:
         "MHA-DT-VN-52 SHOULDER ENTERS, SWINGS FREE",
     )
     assert "MHA-DT-05" in drawing.POST_MOUNT_CALLOUT_BELOW[0]
-    assert "MHA-DT-21" in drawing.HOLDDOWN_CALLOUT_BELOW[1]
+    assert "MHA-DT-21" in drawing.HOLDDOWN_CALLOUT_BELOW[-1]
     pivot = drawing.callout_below_definitions(
         {5: "REAM <MOD-DIAM><hw-diam>", 6: "", 7: "", 8: ""},
         drawing.PIVOT_BORE_CALLOUT_BELOW,
@@ -1765,8 +1775,28 @@ def test_tight_bands_name_their_mates_on_their_callouts() -> None:
         assert all("\n" not in row for row in rows)
     # ~2.4 mm a character at 3.5 mm: the hold-down's mate row, centred on its
     # requested x, ends left of the title block.
-    width = len(drawing.HOLDDOWN_CALLOUT_BELOW[1]) * 0.0024
+    width = len(drawing.HOLDDOWN_CALLOUT_BELOW[-1]) * 0.0024
     assert drawing.HOLDDOWN_CALLOUT_XY[0] + width / 2.0 < 0.216
+
+
+def test_printed_corner_limits_are_the_specs() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the print-only rows say
+    the spec's corner limits, and each limit clears its mate by .001."""
+    import dt_cone_swing_platform_drawing_spec as dspec
+
+    def r_max(mm: float) -> str:
+        return f"R.{round(mm / 0.0254):03d} MAX"
+
+    assert dspec.HOLDDOWN_CORNER_CALLOUT == f"CORNER {r_max(spec.HOLDDOWN_CBORE_CORNER_R_MAX)}"
+    assert dspec.HOLDDOWN_CALLOUT_BELOW[0] == dspec.HOLDDOWN_CORNER_CALLOUT
+    assert dspec.RELIEF_CORNER_TEXT == (
+        f"FLOOR CORNERS {r_max(spec.PIVOT_RELIEF_FLOOR_CORNER_R_MAX)}."
+    )
+    assert dspec.RELIEF_CORNER_TEXT in " ".join(drawing.RELIEF_NOTE.split())
+    assert (
+        spec.PIVOT_RELIEF_HEAD_GAP_MIN - spec.PIVOT_RELIEF_FLOOR_CORNER_R_MAX
+        >= 0.0254 - 1e-9
+    )
 
 
 def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> None:
@@ -1820,12 +1850,13 @@ def test_relief_fit_note_stands_over_section_a_a_clear_of_its_neighbours() -> No
 def test_both_sections_name_their_faces() -> None:
     """Machinist review r3 blocker: neither section named a face.  Both look
     south, top face at the head (machinist review of e04fd60).  A-A names
-    its top face, over its strip; C-C its underside, the face its callout's
-    FROM UNDERSIDE names (enlarged, no field right of its strip holds a TOP
-    FACE label short of the title block)."""
+    its top face, over its strip; C-C its underside, the face its hold-down
+    counterbore opens on (enlarged, no field right of its strip holds a TOP
+    FACE label short of the title block).  The callout keeps one row of
+    words (rule 7, Codjiflo review of #3841): the label names the face."""
     labels = {(key, text) for key, text, *_ in drawing.FACE_LABELS}
     assert labels == {("A-A", "TOP FACE"), ("C-C", "UNDERSIDE")}
-    assert "FROM UNDERSIDE" in drawing.HOLDDOWN_CALLOUT_BELOW
+    assert drawing.HOLDDOWN_CALLOUT_BELOW == ("CORNER R.005 MAX", "LOCATES MHA-DT-21")
     for _key, text, _xs, model_y, pick, _offset in drawing.FACE_LABELS:
         assert model_y == (spec.PLATE_THICKNESS if text == "TOP FACE" else 0.0)
         assert pick in {"max", "min"}

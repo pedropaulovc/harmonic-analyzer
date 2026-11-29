@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 import cone_set_stack
+import cone_tip_cluster
 import dt_cone_gear_spec as spec
 import dt_mesh_checks
 from paper_drive_stock_inspection import toothspace_gauge_contact_mm
@@ -18,6 +19,18 @@ CYLINDER_MATE_NUMBER = "MHA-DT-12"
 # The teeth's do-not-cut (rule 7): flagged to the teeth in sheet note 2, not
 # an unflagged line in the general block (repeat review of 218c85b6).
 TOOTH_EDGE_NOTE = "NO EDGE BREAK ON TEETH."
+
+# T012's bore bears on MHA-DT-37's leaves over the spigot's root (owner
+# audit 2026-11-29, inside-corner seats; cone_tip_cluster): both its bore
+# edges are broken at least .001 over that root's R MAX, so either face may
+# go on first.  The sheet adds the break to T012's note 1.
+ROOT_SEAT_TEETH = 12
+if ROOT_SEAT_TEETH not in spec.SPIGOT_TEETH:
+    raise AssertionError("the gear over MHA-DT-37's spigot root rides its spigot")
+_BREAK_LOW, _BREAK_HIGH = cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM
+ROOT_SEAT_BREAK_TEXT = (
+    f"BREAK BOTH BORE EDGES {spec.inch_text(_BREAK_LOW, 3)}-{spec.inch_text(_BREAK_HIGH, 3)}"
+)
 
 # The tip diameter prints across the side view, beside the face width (rule
 # 11, turned parts read like the lathe; repeat review of 218c85b6). Its owner

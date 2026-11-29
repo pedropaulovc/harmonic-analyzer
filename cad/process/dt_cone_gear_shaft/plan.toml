@@ -12,7 +12,12 @@ stock_refs = ["1018-round-5-8"]
 [[tools]]
 id = "keyseat-endmill-1-16"
 name = "1/16 keyseat end mill"
-ref = "keyseat-endmill-1-16"  # F-keyseat-endmill
+ref = "keyseat-endmill-1-16"  # F-keyseat-endmill; square end: its own corner holds the keyseat FLOOR CORNERS R.004 MAX (owner ruling 2026-11-29, keyseat option A, applied at the shop's .001 margin; MHA-DT-VN-71's filed .010 X 45 bottom edges clear it, cone_land_key). McMaster 2802A81 states no corner radius or chamfer (read live 2026-11-29): the cutter's corners are inspected before the keyseat (operations below)
+
+[[tools]]
+id = "lathe-tool-sharp-nose"
+name = "Sharp-nose HSS turning tool, nose R.004 or less"
+ref = "lathe-tool-sharp-nose"  # owner audit 2026-11-29 (inside-corner seats): the collar's ROOTS R.002 MAX, where MHA-DT-05's journal rims (BREAK .003 MIN) seat; an R1/64 insert leaves .0156
 
 [[tools]]
 id = "pin-gauges"
@@ -43,3 +48,9 @@ instruction = "Process not written yet."
 # unbooked (cone_set_stack); the traveler carries the route.
 [[setups.operations]]
 instruction = "Rough the journal in the same chucking as land 1; before finishing, dial the roughed journal true in the 4-jaw. No reading is recorded."
+
+# Keyseat floor corners, owner ruling 2026-11-29 (keyseat option A): the
+# keyseat prints FLOOR CORNERS R.004 MAX and the catalogue states no corner
+# form for the 1/16 square end mill, so its corners are inspected before use.
+[[setups.operations]]
+instruction = "Before cutting the land-1 keyseat, inspect both corners of the 1/16 end mill's cutting end under a 10X loupe against a backlight: square and unchipped, no visible radius or corner chamfer (the keyseat's FLOOR CORNERS R.004 MAX). Turn the double-end mill end for end, or replace it, if a corner shows wear."

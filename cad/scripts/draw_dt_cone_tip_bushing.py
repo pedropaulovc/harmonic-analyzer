@@ -34,7 +34,9 @@ from _drawing_common import (
 )
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
+from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
@@ -52,6 +54,9 @@ from dt_cone_tip_bushing_spec import (
     BORE_CALLOUT,
     BORE_DIA,
     BORE_DIA_BAND,
+    BORE_EDGE_BREAK_MAX,
+    BORE_EDGE_BREAK_MIN,
+    BORE_EDGE_BREAK_NOTE,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     END_CHAMFER,
@@ -139,6 +144,11 @@ DIMENSION_CALLOUTS = {
 }
 CUT_START = (END_CENTER[0], END_CENTER[1] - OUTER_R - 0.006)
 CUT_END = (END_CENTER[0], END_CENTER[1] + OUTER_R + 0.006)
+# Both bore edges' break (owner audit 2026-11-29, inside-corner seats): a
+# leader note on the end view, whose open field the section's dimensions
+# leave free, its tip on the bore circle's lower-left point, the text down
+# and left of the ring, clear of the cutting line's lower arrow and letter.
+BORE_BREAK_NOTE_XY = (END_CENTER[0] - 0.050, END_CENTER[1] - 0.025)
 if BORE_DIA >= OUTER_DIA:
     raise AssertionError("MHA-DT-38 bore is not inside its OD")
 
@@ -209,7 +219,7 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "thru"),
+    requirements=("dia", "thru", "edge_break"),
     fields={
         "axis": ([1.0, 0.0, 0.0], ("BORE_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
@@ -222,6 +232,13 @@ requirement(
         "thru": (True, ("BORE_CALLOUT",)),
         "process": ("ream", ("BORE_CALLOUT",)),
         "wall_min": (WALL_WORST, ("WALL_WORST",)),
+        # Both bore edges' hand break (BORE_EDGE_BREAK_NOTE), which the model
+        # leaves sharp: a field of the bore, whose face it breaks (a record of
+        # its own would claim the bore's face twice).
+        "edge_break": (
+            [BORE_EDGE_BREAK_MIN, BORE_EDGE_BREAK_MAX],
+            ("BORE_EDGE_BREAK_MIN", "BORE_EDGE_BREAK_MAX", "BORE_EDGE_BREAK_NOTE"),
+        ),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
     precision={"dia": _P["BoreDia"]},
@@ -248,6 +265,30 @@ for _name, _end, _x in (
         },
         precision={"leg": _P["EndChamferSize"]},
     )
+
+
+def _add_bore_break_note(adapter: Any, end: Any) -> Any:
+    """The bore edges' break: a leader note owned by the end view, its tip
+    on the bore circle where it projects furthest down and left."""
+    radius = BORE_DIA / 2000.0
+    half = radius * 0.5**0.5
+    candidates = model_points_in_view(
+        adapter,
+        end,
+        tuple((0.0, sy * half, sz * half) for sy in (-1.0, 1.0) for sz in (-1.0, 1.0)),
+        label="bushing bore circle diagonals",
+    )
+    tip = min(candidates, key=lambda xy: xy[0] + xy[1])
+    note = add_leader_note(
+        adapter,
+        BORE_EDGE_BREAK_NOTE,
+        text_xy=BORE_BREAK_NOTE_XY,
+        attach_xy=(tip[0], tip[1]),
+        view=end,
+        label="bushing bore edge break note",
+    )
+    _telemetry.info(f"bushing bore break note: candidates={candidates!r} tip={tip!r}")
+    return note
 
 
 def _drop_sheet_scale_from_caption(adapter: Any, section: Any) -> None:
@@ -381,6 +422,7 @@ def build(adapter: Any) -> dict[str, str]:
     create_section_axis_centerline(
         adapter, section, length_mm=LENGTH, label="bushing axis"
     )
+    _add_bore_break_note(adapter, end)
 
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_POS)
     return finalize_drawing(

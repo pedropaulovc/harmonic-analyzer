@@ -149,10 +149,22 @@ POST_MOUNT_LOCATING_CALLOUT = "LOCATES MHA-DT-05 CONE PIVOT POST"
 # A drawing number identifies the hold-down's mate without lengthening its
 # leader shelf into the title block.  Its stations print at their
 # title-block grades (HOLDDOWN_LATERAL_TOL_MM, HOLDDOWN_STATION_TOL_MM), so the
-# hole is drilled to them and no assembly spot is named.
-HOLDDOWN_CALLOUT_BELOW = ("FROM UNDERSIDE", "LOCATES MHA-DT-21")
+# hole is drilled to them and no assembly spot is named.  The counterbore's
+# floor corner, where the screw head seats (owner audit 2026-11-29,
+# inside-corner seats; dt_cone_swing_platform_spec.HOLDDOWN_CBORE_CORNER_R_MAX,
+# which the sheet's test holds this row to), rides under the counterbore's
+# row: no wider than the THRU row, so the shelf's leader keeps its x.  The
+# callout keeps one row of words (rule 7, Codjiflo review of #3841): section
+# C-C draws the counterbore opening on the face its UNDERSIDE label names,
+# with the leader landing in it, so no FROM UNDERSIDE row repeats the face.
+HOLDDOWN_CORNER_CALLOUT = "CORNER R.005 MAX"
+HOLDDOWN_CALLOUT_BELOW = (HOLDDOWN_CORNER_CALLOUT, "LOCATES MHA-DT-21")
 # The process belongs to the THRU row, not the counterbore-diameter row.
 HOLDDOWN_PROCESS = "DRILL"
 PIVOT_PROCESS = "REAM"
 TOP_FACE_LABEL = "TOP FACE"
 UNDERSIDE_LABEL = "UNDERSIDE"
+# The top relief's floor corners (owner audit 2026-11-29, inside-corner
+# seats; dt_cone_swing_platform_spec.PIVOT_RELIEF_FLOOR_CORNER_R_MAX, which
+# the sheet's test holds this text to), after the fit in note 1.
+RELIEF_CORNER_TEXT = "FLOOR CORNERS R.015 MAX."

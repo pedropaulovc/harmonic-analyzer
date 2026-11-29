@@ -122,9 +122,34 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
         "set_reference_dimension",
         lambda _a, dimension, *, label: references.append(dimension),
     )
+    corner_notes = []
+    monkeypatch.setattr(
+        drawing,
+        "_add_keyseat_corner_note",
+        lambda _a, view, section, sign: corner_notes.append((view, section.label, sign)),
+    )
     placed = drawing._add_d_sections(object(), object(), 1)
     assert len(placed) == len(drawing.D_SECTIONS) == 1
     assert placed[0].dimensions == ("Sec1KeyseatS", "Sec1KeyseatWidth")
+    # Owner ruling 2026-11-29 (keyseat option A): A-A carries the keyseat's
+    # floor-corner limit once, as a leader note.
+    assert [label for _view, label, _sign in corner_notes] == [drawing.D_SECTIONS[0].label]
+    assert dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE == "FLOOR CORNERS\nR.004 MAX"
+    # Codjiflo review of #3841: its rows end inside the right border's 2 mm
+    # clearance at the drawing's measured callout glyph width (the native
+    # proof boxes the note's text too, without its leader).
+    (a_section,) = drawing.D_SECTIONS
+    tip_x = (
+        a_section.centre[0]
+        + cone_land_key.KEYSEAT_FLOOR_OFFSET_MM / 1000.0 * a_section.scale[0] / a_section.scale[1]
+    )
+    rows = dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE.splitlines()
+    right = (
+        tip_x
+        + drawing.KEYSEAT_CORNER_NOTE_OFFSET[0]
+        + max(map(len, rows)) * drawing.CALLOUT_CHAR_WIDTH
+    )
+    assert right <= 0.4191 - 0.002
     flag = f"NOTE {dt_cone_gear_shaft_spec.LAND_NOTE}"
     # The width prints (.0625) REF and closes its parenthesis before the flag
     # (machinist review r1, farm run 20261124T110807008Z).
@@ -153,6 +178,76 @@ def test_the_keyseat_section_flags_the_land_note(monkeypatch):
         }
     ]
     assert inside == ["Sec1KeyseatS"]
+
+
+def test_the_keyseat_corner_note_is_measured_without_its_leader(monkeypatch):
+    """Codjiflo review of #3841, round 2: ``INote.GetExtent`` boxes the
+    leader, whose tip lies inside A-A's face by design, so the layout proof
+    takes the note's text block from its display data and its leader apart."""
+    (section,) = drawing.D_SECTIONS
+    tip = (0.30, 0.17)
+    rows = dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE.splitlines()
+    height = 0.0025
+    text_left = tip[0] + drawing.KEYSEAT_CORNER_NOTE_OFFSET[0]
+    text_top = tip[1] + drawing.KEYSEAT_CORNER_NOTE_OFFSET[1]
+    leader = (text_left, text_top - height, 0.0, tip[0], tip[1], 0.0)
+
+    class Data:
+        def GetTextCount(self):  # noqa: N802
+            return len(rows)
+
+        def GetTextAtIndex(self, index):  # noqa: N802
+            return rows[index]
+
+        def GetTextPositionAtIndex(self, index):  # noqa: N802
+            return (text_left, text_top - (index + 1) * 1.5 * height, 0.0)
+
+        def GetTextRefPositionAtIndex(self, _index):  # noqa: N802
+            return 1  # swLOWER_LEFT
+
+        def GetTextHeightAtIndex(self, _index):  # noqa: N802
+            return height
+
+        def GetTextAngleAtIndex(self, _index):  # noqa: N802
+            return 0.0
+
+    class Annotation:
+        def GetDisplayData(self):  # noqa: N802
+            return Data()
+
+        def GetLeaderCount(self):  # noqa: N802
+            return 1
+
+        def GetLeaderPointsAtIndex(self, _index):  # noqa: N802
+            return leader
+
+    class Note:
+        def GetAnnotation(self):  # noqa: N802
+            return Annotation()
+
+        def GetExtent(self):  # noqa: N802
+            return (tip[0], tip[1], 0.0, text_left + 0.03, text_top, 0.0)
+
+    placed = []
+    monkeypatch.setattr(drawing, "_early_bound", lambda raw, _name: raw)
+    monkeypatch.setattr(
+        drawing, "model_points_in_view", lambda _a, _v, points, *, label: (tip, (tip[0], 0.18))
+    )
+    monkeypatch.setattr(
+        drawing,
+        "add_leader_note",
+        lambda _a, text, **kwargs: placed.append((text, kwargs)) or Note(),
+    )
+    ink = drawing._add_keyseat_corner_note(object(), object(), section, 1)
+    assert placed[0][0] == dt_cone_gear_shaft_spec.KEYSEAT_FLOOR_CORNER_NOTE
+    assert placed[0][1]["attach_xy"] == tip
+    # The text block starts right of the tip and holds both rows; the leader
+    # runs from the text to the tip, which the box does not reach.
+    assert ink.text[0] == pytest.approx(text_left)
+    assert ink.text[1] == pytest.approx(text_top - 2 * 1.5 * height)
+    assert ink.text[3] == pytest.approx(text_top - 1.5 * height + height)
+    assert not (ink.text[0] <= tip[0] <= ink.text[2] and ink.text[1] <= tip[1] <= ink.text[3])
+    assert ink.leader == (((text_left, text_top - height), tip),)
 
 
 def test_every_tight_band_names_its_mate_and_fit_route():
@@ -272,7 +367,7 @@ def test_display_precision_is_owned_by_the_part() -> None:
         "Sec1End": 3,
         "Sec2End": 3,
         "Sec1KeyseatWidth": cone_land_key.KEYSEAT_PLACES,
-        "Sec1KeyseatS": cone_land_key.KEYSEAT_PLACES,
+        "Sec1KeyseatS": cone_land_key.KEYSEAT_S_PLACES,
         "SocketDia": cone_tip_cluster.STEM_PLACES,
         # The keyseat end's centre from the collar face: the title block's .XX.
         "Sec1KeyseatEndSet": 2,
@@ -1010,7 +1105,7 @@ def test_land_one_keyseat_runs_off_over_land_two_with_the_key_bands() -> None:
     assert keyway_min > land2_max
     assert spec.DRAWING_PRECISION["Sec1KeyseatProfile"] == {
         "Sec1KeyseatWidth": key.KEYSEAT_PLACES,
-        "Sec1KeyseatS": key.KEYSEAT_PLACES,
+        "Sec1KeyseatS": key.KEYSEAT_S_PLACES,
     }
     # Exact strip area against a fine numerical integration.
     radius = key.LAND_DIA_MM / 2.0

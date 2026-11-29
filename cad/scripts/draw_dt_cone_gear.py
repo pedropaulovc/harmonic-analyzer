@@ -87,6 +87,8 @@ import cone_land_key
 from cone_shaft_land_bands import SECTION_DIA_BANDS
 from dt_cone_gear_notes import (
     DRAWING_DIMENSIONS,
+    ROOT_SEAT_BREAK_TEXT,
+    ROOT_SEAT_TEETH,
     TOOTH_EDGE_NOTE,
 )
 from dt_cone_gear_spec import (
@@ -351,11 +353,20 @@ def _land_text(teeth: int) -> str:
     return f"\u00d8{inch_text(nominal, BORE_BAND_PLACES)} LAND"
 
 
+# T012's bore edges' break (dt_cone_gear_notes.ROOT_SEAT_BREAK_TEXT) rides
+# note 1, which the bore's callout flags (rule 7): a per-configuration text
+# cannot ride the shared bore dimension's callout, which prints the last
+# sheet's on every sheet.  It states T012's own limit only; the spigot
+# root's R MAX it clears is MHA-DT-37's (rule 7, Codjiflo review of #3841).
+ROOT_SEAT_BREAK_LINE = f"   {ROOT_SEAT_BREAK_TEXT}."
+
+
 def bonded_fit_note(teeth: int) -> str:
     """Note 1 of a round-bored sheet: the bonded slip fit and its mate;
     the mate's sheet prints the acceptance and the bond's clearance (rule 23).
     T024's land is turned to this bore (rule 4, form 2); MHA-DT-37's spigot
-    prints its own band (form 4; D50, D51 as amended, 2026-11-26)."""
+    prints its own band (form 4; D50, D51 as amended, 2026-11-26).  T012's
+    adds its bore edges' break (ROOT_SEAT_BREAK_LINE)."""
     if teeth in SPIGOT_TEETH:
         # The clearance is derived from the reamed bore and the spigot's
         # printed band, so it prints as REF (DT-03 machinist review, farm run
@@ -363,7 +374,10 @@ def bonded_fit_note(teeth: int) -> str:
         mate = f"{TIP_GEAR_NAME} {TIP_GEAR_MATE} SPIGOT"
         low, high = dt_cone_gear_spec.bond_clearance_mm(teeth)
         clearance = f"{inch_text(low, 4)}-{inch_text(high, 4)}"
-        return f"{BORE_NOTE_NUMBER}. BONDED SLIP FIT ON {mate} (CLEARANCE {clearance})."
+        fit = f"{BORE_NOTE_NUMBER}. BONDED SLIP FIT ON {mate} (CLEARANCE {clearance})."
+        if teeth == ROOT_SEAT_TEETH:
+            return f"{fit}\n{ROOT_SEAT_BREAK_LINE}"
+        return fit
     mate = f"{SHAFT_NAME} {SHAFT_MATE} {_land_text(teeth)}"
     return f"{BORE_NOTE_NUMBER}. BONDED SLIP FIT: {mate} IS TURNED TO THIS BORE."
 

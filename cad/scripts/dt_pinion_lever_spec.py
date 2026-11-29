@@ -136,3 +136,11 @@ SURFACE_FINISHES = ()
 # dt_pinion_lever_pin_spec.ASSEMBLY_STEP (LEVER PIN SET).
 PIN_HOLE_CALLOUT = f"MATCH-DRILL THRU AT ASSEMBLY ON {LIFT_ROD_NUMBER}"
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"
+# The hub bore's floor corner (owner audit 2026-11-29, inside-corner seats):
+# MHA-DT-17's front end bottoms on that floor and the rod lies anywhere in
+# the drilled bore, so one side stands on the corner (g = 0).  The 1/4 end
+# mill that flattens the F drill's point leaves its own square corner, and
+# the floor's row prints R.008 MAX.  MHA-DT-17's front chamfer clears it
+# (dt_pinion_lever_seat_spec, kept out of the lever's model recipe).
+BORE_FLOOR_CORNER_R_MAX = 0.2032  # .008
+BORE_FLOOR_CORNER_TEXT = f"CORNER R.{round(BORE_FLOOR_CORNER_R_MAX / 0.0254):03d} MAX"

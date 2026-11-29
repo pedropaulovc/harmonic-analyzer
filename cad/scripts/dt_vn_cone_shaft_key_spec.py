@@ -5,8 +5,10 @@ closure.  Owner decision C1 keyed, 2026-11-09 (PR #1992): one 1/16 square
 key in the keyseat along MHA-DT-04's land 1 drives the 64T (MHA-DT-07) and
 T030..T120 (MHA-DT-03) through their broached keyways (``cone_land_key``
 owns every key, keyseat and keyway number).  The key is bought as 12 in
-undersized key stock and cut to ``cone_land_key.KEY_LENGTH_MM``; cutting to
-length keeps it a vendor part (cad/docs/subsystem-identities.md).
+undersized key stock, cut to ``cone_land_key.KEY_LENGTH_MM`` and its two
+bottom long edges filed .010 X 45 (owner ruling 2026-11-29, keyseat option
+A: the keyseat's floor corners print R.004 MAX); cutting to length and a
+filed break keep it a vendor part (cad/docs/subsystem-identities.md).
 
 Part frame: origin at the key's south (collar) end, on its bottom face, in
 the middle of its width; length along local +Z, height along local +X (the
@@ -21,6 +23,7 @@ import _config
 import _mcmaster_98830a511 as _catalogue
 import cone_land_key
 from _package_units import drawing_unit
+from _printed_tolerance import printed_band_mm
 
 UNIT = drawing_unit("parts/dt-vn-cone-shaft-key", _config.parts("dt-vn-cone-shaft-key"))
 SKU = _catalogue.PART_NO
@@ -37,6 +40,24 @@ LENGTH_PLACES = cone_land_key.KEY_LENGTH_PLACES
 STOCK_LENGTH = _catalogue.LENGTH
 if not LENGTH < STOCK_LENGTH + _catalogue.LENGTH_BAND[1]:
     raise AssertionError(f"one {SKU} bar does not yield the key")
+
+# The two bottom long edges, filed 45 degrees (cone_land_key: the least leg
+# clears the keyseat floor corner's R.004 MAX by .001).  The leg prints three places,
+# so the title block's .XXX row is its band; cone_land_key restates that row
+# (it is import-light), and the two must agree.
+BOTTOM_CHAMFER = cone_land_key.KEY_BOTTOM_CHAMFER_MM
+BOTTOM_CHAMFER_PLACES = cone_land_key.KEY_BOTTOM_CHAMFER_PLACES
+_XXX = printed_band_mm(BOTTOM_CHAMFER_PLACES, unit=UNIT)
+if not all(
+    abs(a - b) < 1e-9
+    for a, b in zip(cone_land_key.KEY_BOTTOM_CHAMFER_BAND, (_XXX, -_XXX), strict=True)
+):
+    raise AssertionError("the key's bottom chamfer band is not the title block's .XXX row")
+# The leader note on the end view's bottom corner: the two edges, their leg,
+# and which face they bound (the chamfered face goes down into the keyseat).
+BOTTOM_CHAMFER_NOTE = (
+    f"2X .{round(BOTTOM_CHAMFER / 25.4 * 1000.0):03d} X 45\u00b0\nBOTTOM EDGES"
+)
 
 # Seat in the shaft frame (cone_land_key's clock: centred on +X).
 FLOOR_OFFSET_MM = cone_land_key.KEYSEAT_FLOOR_OFFSET_MM
@@ -67,6 +88,8 @@ if {name for names in DRAWING_DIMENSIONS.values() for name in names} != set(
 # One note line names the stock (rule 7); the section's fractions are the
 # supplier's reference sizes, so they carry no fit reason of their own: the
 # keyseat and keyways print the key's fit on MHA-DT-04, MHA-DT-03 and
-# MHA-DT-07, and MHA-DT-00 seats it.  The cut ends take the title block's
-# edge break.
-DRAWING_NOTES = f"CUT FROM McMASTER-CARR {SKU} KEY STOCK; SECTION AS SUPPLIED."
+# MHA-DT-07, and MHA-DT-00 seats it, bottom edges down.  The cut ends take
+# the title block's edge break; the bottom edges print their chamfer.
+DRAWING_NOTES = (
+    f"CUT FROM McMASTER-CARR {SKU} KEY STOCK; WIDTH AND HEIGHT AS SUPPLIED."
+)

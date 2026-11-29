@@ -3,8 +3,11 @@ r"""Create the curated manufacturing drawing for MHA-DT-VN-71.
 The key is McMaster-Carr 98830A511 key stock cut to length (owner decision C1
 keyed, 2026-11-09, PR #1992).  Its section prints as the supplier's fraction
 reference on the end view, its cut length at the title block's .XX on the
-side view; the cut ends take the title block's edge break.  MHA-DT-00 seats
-the key; the keyseat and keyways are their own parts' callouts.
+side view; the cut ends take the title block's edge break.  Its two bottom
+long edges are filed .010 X 45 (owner ruling 2026-11-29, keyseat option A),
+printed as a leader note on the end view's lower bottom corner.  MHA-DT-00
+seats the key, bottom edges down; the keyseat and keyways are their own
+parts' callouts.
 """
 
 from __future__ import annotations
@@ -26,7 +29,9 @@ from _drawing_common import (
 )
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
+from _drawing_projection import model_point_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
@@ -36,6 +41,8 @@ from _session import run_build
 from _supplier_dimensions import supplier_reference_dimension
 import _telemetry
 from dt_vn_cone_shaft_key_spec import (
+    BOTTOM_CHAMFER,
+    BOTTOM_CHAMFER_NOTE,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     LENGTH,
@@ -96,6 +103,35 @@ RIGHT_KEEP = {
     "CutLength": (RIGHT_CENTER[0], RIGHT_CENTER[1] - HALF_SIZE - 0.012),
 }
 NOTES_XY = (0.016, 0.165)
+# The bottom chamfers' leader note: its tip on the chamfer face of the bottom
+# edge that projects lowest on the end view (then leftmost), the note's
+# upper-left corner under the square, 3 mm in from the inner border, its top
+# below the width's (1/16") text and its foot over the stock note (Codjiflo
+# review of #3841: at x 13 mm, y 192 mm it touched the border and the width).
+BOTTOM_CHAMFER_POINTS_M = tuple(
+    (BOTTOM_CHAMFER / 2000.0, side * (SIZE - BOTTOM_CHAMFER) / 2000.0, LENGTH / 2000.0)
+    for side in (-1.0, 1.0)
+)
+BOTTOM_CHAMFER_NOTE_XY = (0.016, 0.185)
+
+
+def _add_bottom_chamfer_note(adapter: Any, front: Any) -> Any:
+    """The bottom edges' chamfer: a leader note on the end view, owned by it."""
+    tips = [
+        model_point_in_view(adapter, front, point, label=f"key bottom chamfer {index}")
+        for index, point in enumerate(BOTTOM_CHAMFER_POINTS_M)
+    ]
+    tip = min(tips, key=lambda xy: (round(xy[1], 4), xy[0]))
+    note = add_leader_note(
+        adapter,
+        BOTTOM_CHAMFER_NOTE,
+        text_xy=BOTTOM_CHAMFER_NOTE_XY,
+        attach_xy=tip,
+        view=front,
+        label="key bottom chamfer note",
+    )
+    _telemetry.info(f"key bottom chamfer note: tips={tips!r} tip={tip!r}")
+    return note
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -177,6 +213,7 @@ def build(adapter: Any) -> dict[str, str]:
             presentation="length",
             fraction_denominator=STOCK_FRACTION_DENOMINATOR,
         )
+    _add_bottom_chamfer_note(adapter, front)
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     return finalize_drawing(
         adapter,

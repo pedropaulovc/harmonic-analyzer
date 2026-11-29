@@ -386,3 +386,15 @@ PIN_HOLE_CALLOUT = "\n".join(
 # of its dimension line, and at ~80 mm the one line ran through the border.
 ACROSS_FLAT_CALLOUT = f"SET SCREW FLATS\nFOR 2X {CAM_NUMBER}"
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
+# The front end's 45 deg chamfer (owner audit 2026-11-29, inside-corner
+# seats): that end bottoms on MHA-DT-16's bore floor, whose corner prints
+# R.008 MAX; dt_pinion_lever_seat_spec checks the chamfer's least leg against
+# it.  Only that least leg has a function, so the leg prints .XX: .02 X 45
+# holds .010-.030, and .010 clears R.008 by .002 (a .015 at .XXX printed an
+# upper limit nothing needs: machinist review of #3841, farm run
+# 20261129T183935745Z, on MHA-DT-25's twin chamfer).  Modelled at its nominal
+# leg and printed as a leader note on detail A.
+FRONT_CHAMFER = 0.508  # .02
+FRONT_CHAMFER_PLACES = 2
+FRONT_CHAMFER_MIN = FRONT_CHAMFER - printed_band_mm(FRONT_CHAMFER_PLACES, unit=UNIT)
+FRONT_CHAMFER_NOTE = f".{round(FRONT_CHAMFER / _IN * 100):02d} X 45\u00b0"

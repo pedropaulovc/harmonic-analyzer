@@ -111,6 +111,7 @@ from dt_cone_swing_platform_drawing_spec import (
     PIVOT_PROCESS,
     PIVOT_SHOULDER_NUMBER,
     POST_MOUNT_LOCATING_CALLOUT,
+    RELIEF_CORNER_TEXT,
     TOP_FACE_LABEL,
     UNDERSIDE_LABEL,
 )
@@ -607,14 +608,22 @@ RELIEF_FLAG = f"SEE NOTE {RELIEF_NOTE_NUMBER}"
 NOTE_CHAR_HEIGHT = 0.0025
 NOTE_ROW_HEIGHT = 0.0044
 NOTE_WIDTH = 58
+# The relief's floor corners (owner audit 2026-11-29, inside-corner seats):
+# MHA-DT-VN-52's head seats on that floor, so the note the floor's leader
+# flags states their limit after the fit (RELIEF_CORNER_TEXT); the note
+# keeps its two rows.
+RELIEF_FIT_TEXT = (
+    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: SWINGS FREE, NO AXIAL SHAKE."
+)
 RELIEF_NOTE = textwrap.fill(
-    "FIT TOP RELIEF DEPTH TO MHA-DT-VN-52 SHOULDER: "
-    "SWINGS FREE, NO AXIAL SHAKE.",
+    f"{RELIEF_FIT_TEXT} {RELIEF_CORNER_TEXT}",
     width=NOTE_WIDTH,
     initial_indent=f"{RELIEF_NOTE_NUMBER}. ",
     subsequent_indent="   ",
     break_on_hyphens=False,
 )
+if len(RELIEF_NOTE.splitlines()) != 2:
+    raise AssertionError("note 1 outgrew its two rows over the title block")
 # The relief's round end, dimensioned in detail B on its arc (the .42 width
 # alone left its radius and centre unstated, and a sentence in note 1 that
 # located them read as a location in words: proof runs 20261109T134133430Z
@@ -675,8 +684,8 @@ HOLDDOWN_CROP_MARGIN_MM = 0.25
 # blocking audit's 1.5 mm.
 HOLDDOWN_STRIP_LOWER_LEFT = (0.1395, 0.0352)
 # The hold-down callout, above and right of the hole: DRILL Ø3.05 THRU ALL,
-# the Ø5.56 counterbore row and its 3.50 depth, then FROM UNDERSIDE and the
-# mate (HOLDDOWN_CALLOUT_BELOW).  SolidWorks centres each row on the
+# the Ø5.56 counterbore row and its 3.50 depth, then the counterbore's
+# corner limit and the mate (HOLDDOWN_CALLOUT_BELOW).  SolidWorks centres each row on the
 # requested point, the second row's baseline on its y; the leader leaves
 # the last row's underline at its left end, 1.6 mm before the widest row
 # (r8: rows 0.0696..0.0528 for y 0.064, underline from 0.1371 for x
@@ -690,7 +699,8 @@ HOLDDOWN_STRIP_LOWER_LEFT = (0.1395, 0.0352)
 # right of r8's, mid-way in the 0.4 mm of x that keeps every row width's
 # leader 0.5 mm clear of both walls.  The block's right end (~0.210) stands
 # 6 mm off the title block, its top row (~0.0748) 5.7 mm under the plan
-# captions (0.0805).
+# captions (0.0805).  The corner row (owner audit 2026-11-29) took the
+# former FROM UNDERSIDE row's place: four rows, the same block.
 HOLDDOWN_CALLOUT_XY = (0.1834, 0.0657)
 # Face labels on both sections (machinist review r3 blocker): both sections
 # look south (sheet-up arrows), so each draws the top face at its head and
@@ -2807,7 +2817,7 @@ requirement(
         PlanarFace((1.0, 0.0, 0.0), -_RELIEF_HALF),
         PlanarFace((-1.0, 0.0, 0.0), -_RELIEF_HALF),
     ),
-    requirements=("width", "end_radius", "depth_ref", "depth_fit"),
+    requirements=("width", "end_radius", "depth_ref", "depth_fit", "floor_corner_r_max"),
     fields={
         "width": (
             limits(_sp.PIVOT_BEARING_RELIEF_DIAMETER, _P["PivotBearingReliefDia"], unit=UNIT),
@@ -2829,8 +2839,12 @@ requirement(
         ),
         "depth_from": ("top_face", ((_SELF, "SECTION_KEEP"),)),
         "depth_fit": (
-            " ".join(RELIEF_NOTE.split()[1:]),
+            RELIEF_FIT_TEXT,
             ((_SELF, "RELIEF_NOTE"), "PIVOT_RELIEF_FIT_REQUIREMENT"),
+        ),
+        "floor_corner_r_max": (
+            _sp.PIVOT_RELIEF_FLOOR_CORNER_R_MAX,
+            ("PIVOT_RELIEF_FLOOR_CORNER_R_MAX", (_DSPEC, "RELIEF_CORNER_TEXT"), (_SELF, "RELIEF_NOTE")),
         ),
         "open_to": ("north_edge", ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
         "callout": (" ".join(RELIEF_WIDTH_CALLOUT.split()), ((_DSPEC, "RELIEF_WIDTH_CALLOUT"),)),
@@ -2887,7 +2901,7 @@ for _name, _xz, _x_dim, _z_dim, _xz_name in (
         precision={"dia": 3, "x_from_pivot": _P[_x_dim], "z_from_pivot": _P[_z_dim]},
     )
 # The tip-block hold-down: Ø.120 DRILL THRU, Ø.210 counterbore .138 deep
-# FROM UNDERSIDE (HOLDDOWN_CALLOUT_PRECISION, three places), located from
+# from the underside section C-C names (HOLDDOWN_CALLOUT_PRECISION, three places), located from
 # the pivot along (.XXX) and .04 across, both at the title block
 # (HOLDDOWN_STATION_TOL_MM, HOLDDOWN_LATERAL_TOL_MM, detail B).
 requirement(
@@ -2906,10 +2920,11 @@ requirement(
         "cbore_depth",
         "x_from_pivot",
         "z_from_pivot",
+        "cbore_corner_r_max",
     ),
     fields={
         "at": ([HOLDDOWN_LOCAL_X, 0.0, HOLDDOWN_LOCAL_Z], ("HOLDDOWN_LOCAL_X", "HOLDDOWN_LOCAL_Z")),
-        "axis": (_Y, ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "axis": (_Y, ((_DSPEC, "UNDERSIDE_LABEL"),)),
         "dia": (
             drilled_limits(HOLDDOWN_CLEARANCE_DIA, 3, unit=UNIT),
             ("HOLDDOWN_CLEARANCE_DIA", _UNIT, (_SELF, "HOLDDOWN_CALLOUT_PRECISION")),
@@ -2937,7 +2952,7 @@ requirement(
             ),
         ),
         "cbore_depth_nominal": (_sp.HOLDDOWN_CBORE_DEPTH, ("HOLDDOWN_CBORE_DEPTH",)),
-        "cbore_depth_from": ("underside", ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "cbore_depth_from": ("underside", ((_DSPEC, "UNDERSIDE_LABEL"),)),
         "x_from_pivot": (
             limits(-HOLDDOWN_LOCAL_X, _P["HoldDownX"], unit=UNIT),
             ("HOLDDOWN_LOCAL_X", "HOLDDOWN_LATERAL_TOL_MM", _UNIT, (_SELF, "DETAIL_KEEP")),
@@ -2951,6 +2966,10 @@ requirement(
         "z_from_pivot_nominal": (-HOLDDOWN_LOCAL_Z, ("HOLDDOWN_LOCAL_Z",)),
         "z_from_pivot_from": ("pivot_bore", ((_SELF, "DETAIL_KEEP"),)),
         "callout_below": (list(HOLDDOWN_CALLOUT_BELOW), ((_DSPEC, "HOLDDOWN_CALLOUT_BELOW"),)),
+        "cbore_corner_r_max": (
+            _sp.HOLDDOWN_CBORE_CORNER_R_MAX,
+            ("HOLDDOWN_CBORE_CORNER_R_MAX", (_DSPEC, "HOLDDOWN_CALLOUT_BELOW")),
+        ),
     },
     precision={
         "dia": 3,

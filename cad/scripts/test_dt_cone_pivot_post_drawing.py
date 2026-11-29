@@ -498,33 +498,38 @@ def test_journal_rims_print_the_thrust_ring_break() -> None:
     ends the journal span the shaft's stack books, so both rims carry the
     break; on the former Ø.483 bore the title block's .010 left the worst-case
     ring under its 1.5 floor.  The Ø.4385 bore (owner ruling 2026-11-23, tool
-    audit Q11) widens the ring; the printed .004 MAX stays."""
-    import _config
+    audit Q11) widens the ring so the title block's break bounds the rims; the
+    collar's printed .004 MAX stays."""
     import dt_cone_gear_shaft_spec as shaft
 
     break_max = shaft.THRUST_EDGE_BREAK_MAX
-    assert spec.JOURNAL_RIM_BREAK == pytest.approx(break_max, abs=1e-12)
     # R5 fix attempts 1 and 2 printed the break as text, at the bore's
     # callout and in note 2; both readings asked which edges.  Machinist
     # review r1 (farm run 20261124T110807008Z) refused the 20:1 detail D
     # that then carried it: the sheet prints it as a leader note on Section
     # A-A's far rim, saying which rims; no numbered note carries it.
     assert "JournalRimBreak" not in set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .004 MAX\nBOTH BORE RIMS"
+    # Owner audit 2026-11-29 (inside-corner seats): the break's least leg
+    # clears MHA-DT-04's collar ROOTS R.002 MAX by .001, so the collar seats
+    # flat.  Only that minimum prints: the .003-.004 band was over-specified
+    # (machinist review of #3841, farm run 20261129T183935745Z).
+    assert drawing.JOURNAL_RIM_BREAK_NOTE == "BREAK .003 MIN\nBOTH BORE RIMS"
+    assert spec.JOURNAL_RIM_BREAK_MIN - shaft.COLLAR_ROOT_RADIUS_MAX >= 0.0254 - 1e-9
+    assert spec.JOURNAL_RIM_BREAK_MAX == pytest.approx(0.010 * 25.4)
+    assert spec.JOURNAL_RIM_BREAK_MIN < spec.JOURNAL_RIM_BREAK < spec.JOURNAL_RIM_BREAK_MAX
+    assert shaft.POST_JOURNAL_RIM_BREAK == "RIMS BREAK .003 MIN"
     assert drawing.DIMENSION_CALLOUTS["JournalBoreDia"] == "REAM THRU, SEE NOTE 2"
     assert "BREAK" not in drawing.SHEET_NOTES
     assert shaft.inch_text(break_max, 3) not in drawing.SHEET_NOTES
     assert "CONE SHAFT MHA-DT-04" in _note(2)
     assert f"EDGE BREAK {shaft.inch_text(break_max, 3)} MAX" in shaft.COLLAR_STOCK_CALLOUT
+    # Ø.4385 bore: the ring holds the floor with the collar's .004 MAX and
+    # the title block's largest break on the rim.
     ring = shaft.THRUST_RING_MIN
-    assert ring - 2.0 * break_max >= shaft.THRUST_RING_FLOOR
-    # Ø.4385 bore: the ring now holds the floor even under the general break,
-    # and the printed .004 MAX is kept (the ruling moved the bore only).
-    general = max(
-        float(_config.title_block("edge_break")[key])
-        for key in ("radius_mm", "chamfer_max_mm")
+    assert shaft.THRUST_RING_WORST == pytest.approx(
+        ring - break_max - spec.JOURNAL_RIM_BREAK_MAX
     )
-    assert ring - break_max - general >= shaft.THRUST_RING_FLOOR
+    assert shaft.THRUST_RING_WORST >= shaft.THRUST_RING_FLOOR
     assert break_max == pytest.approx(0.004 * 25.4)
     # the ring's bore edge is the post's running bore at its band's top
     assert shaft.POST_JOURNAL_BORE_BAND == spec.JOURNAL_BORE_BAND
@@ -815,7 +820,13 @@ def test_mounting_hole_callout_says_drill_after_its_size() -> None:
         8: "",
     }
     updated = drawing.mount_hole_callout_definitions(native)
-    assert updated == {**native, 7: "<NUM_INST>X <MOD-DIAM><hw-diam> DRILL <hw-thru>"}
+    # Owner audit 2026-11-29 (inside-corner seats): the counterbore's floor
+    # corner limit rides in the callout, under its THRU row.
+    assert updated == {
+        **native,
+        7: "<NUM_INST>X <MOD-DIAM><hw-diam> DRILL <hw-thru>",
+        8: "FLOOR CORNERS R.005 MAX",
+    }
     assert "\n" not in updated[7]
     with pytest.raises(RuntimeError, match="THRU row"):
         drawing.mount_hole_callout_definitions({**native, 5: native[7]})

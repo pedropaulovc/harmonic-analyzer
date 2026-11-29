@@ -110,8 +110,9 @@ from dt_cone_pivot_post_spec import (
     DRAWING_PRECISION_BY_NAME,
     GEOMETRIC_CONTROLS,
     INCLINE_DEG,
-    JOURNAL_RIM_BREAK,
     JOURNAL_RIM_BREAK_NOTE,
+    MOUNT_CBORE_CORNER_NOTE,
+    MOUNT_CBORE_CORNER_R_MAX,
     PART_DATUMS,
     SURFACE_FINISHES,
 )
@@ -433,10 +434,11 @@ for _side, _x, _dim in (("west", -cone.ATTACHMENT_X, "MountWestX"), ("east", con
             CylinderFace(cone.ATTACHMENT_CBORE_DIA, contains_x_mm=_x),
             PlanarFace((0, 1, 0), cone.BLOCK_HEIGHT - cone.ATTACHMENT_CBORE_DEPTH, contains_x_mm=_x),
         ),
-        requirements=("dia", "depth"), fields={
+        requirements=("dia", "depth", "floor_corner_r_max"), fields={
             "parent": (_name, (("draw_dt_cone_pivot_post", "build"),)),
             "dia": (_band(cone.ATTACHMENT_CBORE_DIA, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_CBORE_DIA", "UNIT")), "nominal_dia": (cone.ATTACHMENT_CBORE_DIA, ("ATTACHMENT_CBORE_DIA",)),
             "depth": (_band(cone.ATTACHMENT_CBORE_DEPTH, _P[_dim], unit=cone.UNIT), ("ATTACHMENT_CBORE_DEPTH", "UNIT")), "depth_ref": (cone.ATTACHMENT_CBORE_DEPTH, ("ATTACHMENT_CBORE_DEPTH",)),
+            "floor_corner_r_max": (MOUNT_CBORE_CORNER_R_MAX, ("MOUNT_CBORE_CORNER_R_MAX", "MOUNT_CBORE_CORNER_NOTE")),
         }, precision={"dia": _P[_dim], "depth": _P[_dim]},
     )
 # The collar thrust face's station stands above the section's upper (north
@@ -509,7 +511,7 @@ JOURNAL_BORE = requirement(
         # The rims' break prints as a leader note on Section A-A's far rim;
         # no rim-break field exists here, so the sourced note and unknown
         # inspection stay.
-        "note": (cone_shaft.POST_JOURNAL_RIM_BREAK, (("dt_cone_gear_shaft_spec", "POST_JOURNAL_RIM_BREAK"), ("dt_cone_gear_shaft_spec", "THRUST_EDGE_BREAK_MAX"))),
+        "note": (cone_shaft.POST_JOURNAL_RIM_BREAK, (("dt_cone_gear_shaft_spec", "POST_JOURNAL_RIM_BREAK"), "JOURNAL_RIM_BREAK_MIN", "JOURNAL_RIM_BREAK_MAX")),
     }, precision={"dia": _P["JournalBoreDia"], "finish_ra": 1, "height": _P["JournalAxisY"]},
 )
 part_metadata(datums={
@@ -789,28 +791,18 @@ def _north_boss_finish_anchor(
     return (anchor[0], anchor[1])
 
 
-# The break the part models on both journal rims is the cone shaft's largest
-# (dt_cone_gear_shaft_spec.THRUST_EDGE_BREAK_MAX): its thrust ring and journal
-# span were sized with it.
-if not math.isclose(JOURNAL_RIM_BREAK, cone_shaft.THRUST_EDGE_BREAK_MAX, abs_tol=1e-9):
-    raise AssertionError(
-        f"journal rim break {JOURNAL_RIM_BREAK} mm is not the cone shaft's "
-        f"THRUST_EDGE_BREAK_MAX {cone_shaft.THRUST_EDGE_BREAK_MAX} mm"
-    )
-
-
-# The journal rims' break, a .004 leg, spans 0.1 mm of Section A-A at 1:1, so
-# it prints as a leader note (JOURNAL_RIM_BREAK_NOTE) whose tip touches the
-# far (south) rim's corner on the bore's sheet-right side.  Machinist review
-# r1 (farm run 20261124T110807008Z, r2 and r3) refused the 20:1 detail D that
-# carried it.  The note stands right of and under that corner, in the open
-# triangle under the 1.654's lower extension line, over the SECTION A-A
-# caption and left of the isometric.  Measured on that run's render
-# (snapshot acf8fde7e919, 300 dpi): the corner at sheet (0.3048, 0.2107), the
-# extension line 3.6 mm over the block's top-left, the caption's top 0.1928
-# and the isometric's left silhouette 0.3488.  The block's two rows (14
-# characters at ~2.55 mm, ~5.4 mm a row) then end at x ~0.3435 and y ~0.197:
-# 5 mm short of the isometric and 4 mm over the caption.
+# The journal rims' break, a .004 leg modelled, spans 0.1 mm of Section A-A at
+# 1:1, so it prints as a leader note (JOURNAL_RIM_BREAK_NOTE) whose tip
+# touches the far (south) rim's corner on the bore's sheet-right side.
+# Machinist review r1 (farm run 20261124T110807008Z, r2 and r3) refused the
+# 20:1 detail D that carried it.  The note stands right of and under that
+# corner, in the open triangle under the 1.654's lower extension line, over
+# the SECTION A-A caption and left of the isometric.  Measured on that run's
+# render (snapshot acf8fde7e919, 300 dpi): the corner at sheet (0.3048,
+# 0.2107), the extension line 3.6 mm over the block's top-left, the caption's
+# top 0.1928 and the isometric's left silhouette 0.3488.  The block's two rows
+# (14 characters at ~2.55 mm, ~5.4 mm a row) then end at x ~0.3435 and y
+# ~0.197: 5 mm short of the isometric and 4 mm over the caption.
 _BORE_AXIS = (-_NORMAL[0], 0.0, -_NORMAL[2])  # toward the far (south) face
 _BORE_SIDE = (_BORE_AXIS[2], 0.0, -_BORE_AXIS[0])  # level; sheet right in A-A
 RIM_CORNER_MM = tuple(
@@ -1464,12 +1456,15 @@ def _set_dimension_prefixes(adapter: Any, annotations: list[Any]) -> None:
 # size and ahead of THRU: "2X Ø.295 DRILL THRU ALL" (rule 12: "2X Ø7.14 THRU
 # ALL" left drill against ream unsaid, r5 machinist review; rule 26: size,
 # then process, then depth -- R5 fix attempt 3 read DRILL on its own row
-# above the size as process first).
+# above the size as process first).  The counterbores' floor-corner limit
+# (MOUNT_CBORE_CORNER_NOTE) is the callout's last row, in its native
+# CalloutBelow definition (8), so the size and depth rows stay associative.
 MOUNT_HOLE_PROCESS = "DRILL"
 _HOLE_THRU_TOKEN = "<hw-thru>"
 # IDisplayDimension text definitions (5..8) and the parts SetText writes them
 # through (1..4).
 _HOLE_CALLOUT_DEFINITION_PARTS = ((5, 1), (6, 2), (7, 3), (8, 4))
+_CALLOUT_BELOW_DEFINITION = 8
 # Hole Wizard callouts print three inch places (#290) for the drill and the
 # counterbore's diameter; the counterbore's depth prints .XX (MHA-DT-05
 # machinist review: it only sinks the fillister head).
@@ -1481,7 +1476,8 @@ MOUNT_HOLE_PRECISION = {
 
 def mount_hole_callout_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """Write MOUNT_HOLE_PROCESS into the one definition holding THRU, just
-    ahead of its THRU token, so the row reads size, process, THRU.
+    ahead of its THRU token, so the row reads size, process, THRU; and the
+    counterbores' floor-corner limit as the row below.
 
     The counterbored callout's through row and its counterbore row live in
     different parts, so ``add_native_hole_callout(process=...)`` -- which
@@ -1490,6 +1486,8 @@ def mount_hole_callout_definitions(definitions: dict[int, str]) -> dict[int, str
     """
     if set(definitions) != {part for part, _ in _HOLE_CALLOUT_DEFINITION_PARTS}:
         raise RuntimeError(f"unexpected mounting-hole callout parts: {definitions!r}")
+    if definitions[_CALLOUT_BELOW_DEFINITION].strip():
+        raise RuntimeError(f"mounting-hole callout already prints below: {definitions!r}")
     thru_parts = [part for part, text in definitions.items() if "THRU" in text.upper()]
     if len(thru_parts) != 1:
         raise RuntimeError(
@@ -1505,6 +1503,7 @@ def mount_hole_callout_definitions(definitions: dict[int, str]) -> dict[int, str
         part: definitions[part].replace(
             _HOLE_THRU_TOKEN, f"{MOUNT_HOLE_PROCESS} {_HOLE_THRU_TOKEN}"
         ),
+        _CALLOUT_BELOW_DEFINITION: MOUNT_CBORE_CORNER_NOTE,
     }
 
 

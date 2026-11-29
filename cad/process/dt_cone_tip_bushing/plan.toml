@@ -11,7 +11,8 @@
 # set from the micrometer, not a stop (the MHA-MG-11 spacer's regrip): mike
 # the length, touch the AR on the parted end, preset the DRO to the miked
 # length less the .160 nominal, face to Z0, then chamfer that end's edge.
-# Bench: deburr the bore's ends.
+# Bench: break both ends of the bore .005-.008 (the south end seats on
+# MHA-DT-37's pivot root).
 #
 # The bore prints the .0615 reamer's size with no band: the reamer is the
 # gauge (fit audit 2026-11-23, F10) and MHA-DT-37 prints its pivot's own band
@@ -75,6 +76,13 @@ rough_radial_doc_mm = 0.25
 finish_radial_doc_mm = 0.05
 turn_feed_mm_rev = 0.0508
 turn_start_z_mm = 0.5
+# Both bore edges' break, the drawing's leader note BREAK .005-.008 BOTH BORE
+# EDGES (owner audit 2026-11-29, inside-corner seats: the south edge seats on
+# MHA-DT-37's pivot root, R.004 MAX). The turned_bush adapter binds no hand
+# break, so the band is restated here; test_dt_cone_tip_bushing_drawing holds
+# it to cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM.
+bore_break_min_in = 0.005
+bore_break_max_in = 0.008
 
 [[tools]]
 id = "ar"
@@ -270,7 +278,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist of the deburring set's countersink by hand, without touching the faces' flats or the bore's wall."
+instruction = "Deburr: break both ends of the bore {{process.bore_break_min_in:.3dot}}–{{process.bore_break_max_in:.3dot}} with a twist of the deburring set's countersink by hand, no less: the bore's south end seats on MHA-DT-37's pivot root, R.004 max. Keep off the faces' flats and the bore's wall."
 feed = "hand"
 
 [[setups.operations]]
