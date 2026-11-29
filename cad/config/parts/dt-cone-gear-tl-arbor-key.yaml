@@ -13,4 +13,4 @@ dt-cone-gear-tl-arbor-key:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "cut to length from 1/16 undersized key stock; break the cut ends"
+  process: "cut to length from 1/16 undersized key stock; file the bottom face's two long edges .010 X 45°; break the cut ends"

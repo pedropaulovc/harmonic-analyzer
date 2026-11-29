@@ -2,8 +2,10 @@ r"""Create the manufacturing drawing for MHA-DT-03-TL-06, the keyed arbor's key.
 
 Shop tooling (issue #2465): 1/16 square undersized key stock cut to length
 (``dt_cone_gear_tl_arbor_key_spec``). Its section prints as the stock's
-fraction reference on the end view, its cut length at the title block's .XX
-on the side view (MHA-DT-VN-71's sheet); the kit (MHA-DT-03-TL-05) bonds it.
+fraction reference on the end view with its two bottom chamfers (owner
+ruling 2026-11-29, keyseat option A), its cut length at the title block's
+.XX on the side view (MHA-DT-VN-71's sheet); the kit (MHA-DT-03-TL-05)
+bonds it.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from _drawing_common import (
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
-from _drawing_dimensions import assert_imported_precision
+from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -38,6 +40,10 @@ from _session import run_build
 from _supplier_dimensions import supplier_reference_dimension
 import _telemetry
 from dt_cone_gear_tl_arbor_key_spec import (
+    BOTTOM_CHAMFER,
+    BOTTOM_CHAMFER_CLEARS,
+    BOTTOM_CHAMFER_COUNT,
+    BOTTOM_CHAMFER_SUFFIX,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     LENGTH,
@@ -76,14 +82,25 @@ HALF_SIZE = SIZE * VIEW_SCALE[0] / 2000.0
 HALF_LENGTH = LENGTH * VIEW_SCALE[0] / 2000.0
 # The end view's height (model X, horizontal) above it, its width (model Y,
 # vertical) right of it with its value below the square (MHA-DT-VN-71's sheet,
-# machinist review of PR #2331); the side view's length under it.
+# machinist review of PR #2331); the side view's length under it. The bottom
+# face (model x = 0) is the square's left side: the chamfer's leg on its
+# lower corner, its "2X / .010 X 45° / CLEARS TL-03 / KEYSEAT CORNERS"
+# down-left of the square, clear of the width's text right of it. Its longest
+# line (about .041 wide) ends left of the leg's extension lines: nearer, they
+# struck its text (machinist review of farm 20261129T184049144Z, rule 14).
 WIDTH_TEXT_DROP = 0.012
 WIDTH_LINE_OFFSET = 0.014
+CHAMFER_RUN = 0.024
+CHAMFER_DROP = 0.010
 FRONT_KEEP = {
     "KeyHeight": (FRONT_CENTER[0], FRONT_CENTER[1] + HALF_SIZE + 0.012),
     "KeyWidth": (
         FRONT_CENTER[0] + HALF_SIZE + WIDTH_LINE_OFFSET,
         FRONT_CENTER[1] - HALF_SIZE - WIDTH_TEXT_DROP,
+    ),
+    "KeyChamfer": (
+        FRONT_CENTER[0] - HALF_SIZE - CHAMFER_RUN,
+        FRONT_CENTER[1] - HALF_SIZE - CHAMFER_DROP,
     ),
 }
 RIGHT_KEEP = {
@@ -156,6 +173,27 @@ requirement(
     },
     precision={"size_ref": _P["KeyWidth"], "stock": _P["KeyWidth"]},
 )
+_S2 = 1.0 / 2.0**0.5
+requirement(
+    "bottom_chamfers",
+    kind="profile",  # the flat_bar traveler adapter's kind for edge faces
+    faces=(
+        PlanarFace((-_S2, -_S2, 0.0), (SIZE / 2.0 - BOTTOM_CHAMFER) * _S2),
+        PlanarFace((-_S2, _S2, 0.0), (SIZE / 2.0 - BOTTOM_CHAMFER) * _S2),
+    ),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            limits(BOTTOM_CHAMFER, _P["KeyChamfer"], unit=UNIT),
+            ("BOTTOM_CHAMFER", (_SELF, "UNIT"), (_SELF, "FRONT_KEEP")),
+        ),
+        "leg_nominal": (BOTTOM_CHAMFER, ("BOTTOM_CHAMFER",)),
+        "angle_deg": (45.0, ("BOTTOM_CHAMFER_SUFFIX",)),
+        "edge_of": ("bottom_face", ("BOTTOM_CHAMFER",)),
+        "count": (2, ("BOTTOM_CHAMFER_COUNT",)),
+    },
+    precision={"leg": _P["KeyChamfer"]},
+)
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -223,6 +261,18 @@ def build(adapter: Any) -> dict[str, str]:
     )
     annotations = [*section, *length]
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    set_dimension_callouts(
+        adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_COUNT}, location="above"
+    )
+    set_dimension_callouts(adapter, section, {"KeyChamfer": BOTTOM_CHAMFER_CLEARS})
+    # The part authors the chamfer's " X 45°"; the sheet must carry it.
+    (chamfer,) = [a for a in section if dimension_name(adapter, a) == "KeyChamfer"]
+    chamfer_display = _early_bound(
+        _early_bound(chamfer, "IAnnotation").GetSpecificAnnotation(),
+        "IDisplayDimension",
+    )
+    if str(chamfer_display.GetText(2) or "") != BOTTOM_CHAMFER_SUFFIX:
+        raise RuntimeError("the arbor key's chamfer lost its 45° suffix")
     for name, value_mm in STOCK_FRACTION_DIMENSIONS.items():
         matches = [a for a in section if dimension_name(adapter, a) == name]
         if len(matches) != 1:

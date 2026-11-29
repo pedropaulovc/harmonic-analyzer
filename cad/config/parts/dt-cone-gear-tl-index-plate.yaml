@@ -13,7 +13,7 @@ dt-cone-gear-tl-index-plate:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "mike the owned 1/4 x 5 in 6061 bar: .240 to .260, else stop and tell the owner; use it at that thickness, faces as supplied; turn the Ø3.94 OD and bore Ø.827 to the BS-0 plate hub; spot and drill (#31) the 57-, 51- and 24-hole circles, drill (15/64) and counterbore the three mounting holes on the mill; break edges"
+  process: "mike the owned 1/4 x 5 in 6061 bar: .240 to .260, else stop and tell the owner; use it at that thickness, faces as supplied; turn the Ø3.94 OD and bore Ø.827 to the BS-0 plate hub; spot and drill (#31) the 57-, 51- and 24-hole circles, drill (15/64) and counterbore the three mounting holes on the mill with a square end mill (floor corners R.005 MAX); break edges"
   machinist_exceptions:
     - id: "RV-01"
       kind: "minor"

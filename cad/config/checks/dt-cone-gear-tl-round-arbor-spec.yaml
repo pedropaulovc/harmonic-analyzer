@@ -1,0 +1,38 @@
+# The round tooth-cutting arbor's inside-corner seat guards
+# (tolerance-policy.md, "Checks in spec modules and tests";
+# cad/scripts/check_register.py). Entered with the owner audit 2026-11-29
+# (inside-corner seats, R040SeatAudit): the title block breaks edges R.010 /
+# .010 chamfer MAX with no minimum, so a mate's edge is taken sharp and every
+# corner it seats over must stand clear of it at the printed limits. Each
+# .001 floor is the least air the shop reads (tolerance-policy.md).
+checks:
+  - id: C-01
+    check: "SEAT_END_COLLAR_AIR_MIN"
+    kind: gap
+    reason: "the collar rides the seat's end root, off the blank"
+    source: "owner audit 2026-11-29 (inside-corner seats); T024's face at its .XX minimum (dt_cone_gear_spec), the seat's two .XX stations and the root at R.010 MAX"
+    basis: worst_case
+  - id: C-02
+    check: "the seat-end root is taller than its step"
+    kind: gap
+    reason: "the root's radius runs off the seat onto its face"
+    source: "the module compares the seat's least diameter (note 1's fit) with the pilot's .XXX maximum"
+    basis: worst_case
+  - id: C-03
+    check: "SHOULDER_GROOVE_BORE_AIR_MIN"
+    kind: gap
+    reason: "a groove corner lifts T024 off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats); the seat's least diameter (note 1's fit) over the groove's .XX Ø maximum and its R.004 MAX corner"
+    basis: worst_case
+  - id: C-04
+    check: "the shoulder groove has no floor between its two corners"
+    kind: gap
+    reason: "the tool cannot leave both corners within their limit"
+    source: "lathe-tool-sharp-nose, nose R.004 or less, tip under .016 wide (cad/process/shop tools); the groove's .XX width minimum"
+    basis: worst_case
+  - id: C-05
+    check: "the shoulder groove is the arbor's least section"
+    kind: thread
+    reason: "the groove, not the thread relief, becomes the weakest section"
+    source: "the module compares the groove's .XX Ø minimum with the thread relief's .XXX maximum (rule 16's relief carries the nut's clamp)"
+    basis: worst_case

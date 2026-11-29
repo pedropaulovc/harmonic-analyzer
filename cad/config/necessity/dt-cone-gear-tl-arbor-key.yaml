@@ -1,0 +1,16 @@
+# Why each limit under the title block stays on MHA-DT-03-TL-06, the keyed
+# arbor's key (drawing-guidelines rule 4; owner ruling 2026-11-24: "In the
+# part's registry file, not on the sheet."). Read by the machinist review
+# only. The section is the key stock's, as supplied (no entry).
+#
+# N-01: the title block breaks edges .010 chamfer MAX with no minimum, so an
+# unprinted bottom edge may be sharp; the keyseat's floor corners print R.004
+# MAX (MHA-DT-03-TL-03), and a sharp edge rides that radius, lifting the key's
+# top into the blanks' keyways. Printed .010 X 45° at the title block's .XXX,
+# its .005 minimum leg passes the fillet's tangent points by .001.
+necessity:
+  - id: N-01
+    feature: "sheet 1, end view, bottom long edges 2X .010 X 45°"
+    kind: gap
+    reason: "a smaller chamfer rides the keyseat's corner radius"
+    source: "owner ruling 2026-11-29 (Pedro, keyseat option A; inside-corner seats, R040SeatAudit); dt_cone_gear_tl_arbor_key_spec.BOTTOM_CHAMFER_CORNER_AIR_MIN"

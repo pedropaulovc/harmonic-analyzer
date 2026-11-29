@@ -1,0 +1,18 @@
+# The keyed arbor key's seat guards (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Entered with the owner
+# ruling 2026-11-29 (Pedro, keyseat option A) on the owner audit's
+# inside-corner seats: the key's bottom long edges are chamfered past the
+# keyseat's floor corners (R.004 MAX, for the shop's .001 between the two).
+checks:
+  - id: C-01
+    check: "BOTTOM_CHAMFER_CORNER_AIR_MIN"
+    kind: gap
+    reason: "the key rides the corner radius, its top lifts"
+    source: "owner ruling 2026-11-29 (Pedro, keyseat option A); a 45° chamfer of leg c clears a corner fillet of radius R when c >= R (its chord meets both tangent points): .010 X 45° at the title block's .XXX (.005 MIN) against dt_cone_gear_tl_keyed_arbor_spec.KEYSEAT_CORNER_R (R.004 MAX); the .001 is the least the shop reads (tolerance-policy.md)"
+    basis: worst_case
+  - id: C-02
+    check: "KEY_WALL_BEARING_MIN"
+    kind: gap
+    reason: "the key's sides lose the keyseat walls; it rocks"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.KEYSEAT_EDGE_DEPTH_MIN less the chamfer's .015 maximum leg; the .001 is the least the shop reads (tolerance-policy.md)"
+    basis: worst_case

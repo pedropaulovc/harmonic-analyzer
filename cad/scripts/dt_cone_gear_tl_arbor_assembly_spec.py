@@ -73,6 +73,8 @@ COLLAR_SHEETS: dict[str, int] = {
 }
 if collar.SHEET_NAMES != tuple(f"COLLAR {name}" for name in collar.CONFIGURATIONS):
     raise AssertionError("TL-04's sheets no longer run in member order")
+# The key's cut length as its sheet prints it.
+_KEY_LENGTH_TEXT = arbor.inch_text(key.LENGTH, key.LENGTH_PLACES)
 BOM_DESCRIPTIONS: dict[str, str] = {
     ARBOR: "KEYED CUTTING ARBOR",
     **{
@@ -82,7 +84,7 @@ BOM_DESCRIPTIONS: dict[str, str] = {
         )
         for name in collar.CONFIGURATIONS
     },
-    KEY: "ARBOR KEY, 1/16 SQ X .15",
+    KEY: f"ARBOR KEY, 1/16 SQ X {_KEY_LENGTH_TEXT}",
     NUT: f"HEX NUT {nut.THREAD}, McMASTER-CARR {nut.SKU}",
 }
 
@@ -350,8 +352,8 @@ if _AWAY not in POINTING_DEG:
 _FITTING: tuple[str, ...] = (
     f"DEGREASE ITEM {_K} AND ITEM {_A}'S KEYSEAT.",
     f"COAT ITEM {_K} WITH {arbor.KEY_BOND}.",
-    f"PUSH ITEM {_K} INTO ITEM {_A}'S KEYSEAT AGAINST THE KEYSEAT'S END NEAREST "
-    f"ITEM {_A}'S SHOULDER.",
+    f"PUSH ITEM {_K} INTO ITEM {_A}'S KEYSEAT, ITS CHAMFERED EDGES DOWN, AGAINST "
+    f"THE KEYSEAT'S END NEAREST ITEM {_A}'S SHOULDER.",
     f"WIPE ALL {arbor.KEY_BOND} OFF ITEM {_A}'S {_SEAT_TEXT} SEAT, LEAVING THE "
     "KEYSEAT FILLED.",
     "LET THE BOND CURE 24 H.",

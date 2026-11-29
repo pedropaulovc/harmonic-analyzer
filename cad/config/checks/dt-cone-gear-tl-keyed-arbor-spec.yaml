@@ -1,0 +1,44 @@
+# The keyed tooth-cutting arbor's inside-corner seat guards
+# (tolerance-policy.md, "Checks in spec modules and tests";
+# cad/scripts/check_register.py). Entered with the owner audit 2026-11-29
+# (inside-corner seats, R040SeatAudit): the title block breaks edges R.010 /
+# .010 chamfer MAX with no minimum, so a mate's edge is taken sharp and every
+# corner it seats over must stand clear of it at the printed limits. Each
+# .001 floor is the least air the shop reads (tolerance-policy.md).
+checks:
+  - id: C-01
+    check: "SEAT_END_COLLAR_AIR_MIN"
+    kind: gap
+    reason: "the collar rides the seat's end root, off the blank"
+    source: "owner audit 2026-11-29 (inside-corner seats); T030's face at its .XX minimum (dt_cone_gear_spec), the seat's two .XX stations and the root at R.004 MAX"
+    basis: worst_case
+  - id: C-02
+    check: "SHOULDER_GROOVE_BORE_AIR_MIN"
+    kind: gap
+    reason: "a groove corner lifts a blank off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats); the seat's least diameter (note 1's fit) over the groove's .XX Ø maximum and its R.004 MAX corner"
+    basis: worst_case
+  - id: C-03
+    check: "the shoulder groove has no floor between its two corners"
+    kind: gap
+    reason: "the tool cannot leave both corners within their limit"
+    source: "lathe-tool-sharp-nose, nose R.004 or less, tip under .016 wide (cad/process/shop tools); the groove's .XX width minimum"
+    basis: worst_case
+  - id: C-04
+    check: "the shoulder groove is the arbor's least section"
+    kind: thread
+    reason: "the groove, not the thread relief, becomes the weakest section"
+    source: "the module compares the groove's .XX Ø minimum with the thread relief's .XX maximum (rule 16's relief carries the nut's clamp)"
+    basis: worst_case
+  - id: C-05
+    check: "the keyseat's end radius nicks the shoulder face"
+    kind: gap
+    reason: "the end mill cuts the blanks' datum shoulder"
+    source: "cone_land_key.KEY_END_SET_MM at its .XX minimum less half the keyseat's widest cut"
+    basis: worst_case
+  - id: C-06
+    check: "the key's end stands over the shoulder groove"
+    kind: gap
+    reason: "the key's end overhangs the groove, off the floor"
+    source: "the module compares KEY_END_SET's .XX minimum with the groove's .XX width maximum"
+    basis: worst_case

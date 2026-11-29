@@ -6,7 +6,10 @@ circle on the plane at its own end station, extruded back to its origin, so
 each diameter's dimension stands on its own step in the side view and each
 length is a feature depth. The keyseat and its end-mill closed end are that
 builder's cuts on this seat; the two 60° centre holes are one revolve cut
-(``build_pd_transgear_thumbnut``'s countersink recipe).
+(``build_pd_transgear_thumbnut``'s countersink recipe), and so is the
+shoulder's relief groove (``_arbor_shoulder_groove``). The groove's two
+roots, the keyseat's floor corners and the seat's end root are fillets at
+their printed "R.xxx MAX".
 
 Frame: axis +Z; z = 0 (the Front Plane) is the grip's end face;
 ``ShoulderPlane`` is the shoulder face the blank bears on; the keyseat is
@@ -23,7 +26,11 @@ import math
 import sys
 from typing import Any
 
-import _telemetry
+from _arbor_shoulder_groove import (
+    corner_fillet,
+    corner_max_limits,
+    cut_shoulder_groove,
+)
 from _appearance import apply_material
 from _check import check
 from _com import _early_bound
@@ -35,7 +42,7 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
-from _drawing_precision import _named_dimension, apply_drawing_precision
+from _drawing_precision import apply_drawing_precision
 from _drawing_tolerances import set_dimension_bilateral_tolerance
 from _feature_tree import name_last_feature
 from _fit_deviations import deviations
@@ -111,6 +118,40 @@ def build(adapter) -> dict[str, str]:
     removed = _cut_centres(adapter, drive_jobs)
     volume -= removed
     volume_check(adapter, "centre holes", volume, 0.05 * removed)
+
+    # The shoulder's relief groove, before the keyseat: at nominal the
+    # keyseat's end radius just reaches its far wall, so it cuts through the
+    # finished groove and its root rather than leaving the root's edges
+    # broken before they are filleted.
+    cut_shoulder_groove(
+        adapter,
+        drive_jobs,
+        sketch_xy=lambda model: _sketch_xy_mm(adapter, model),
+        shoulder_z=spec.SHOULDER_Z,
+        seat_dia=spec.SEAT_DIA,
+        groove_dia=spec.SHOULDER_GROOVE_DIA,
+        groove_width=spec.SHOULDER_GROOVE_WIDTH,
+        sketch_name=spec.SHOULDER_GROOVE_SKETCH,
+        feature_name=spec.SHOULDER_GROOVE_FEATURE,
+        shoulder_expression=spec.SHOULDER_EXPRESSION,
+    )
+    volume -= spec.SHOULDER_GROOVE_VOLUME
+    volume_check(adapter, "shoulder groove", volume, 0.1 * spec.SHOULDER_GROOVE_VOLUME)
+    # Its two roots, one fillet: full circles on the floor's radius at the
+    # shoulder face and at the far wall, picked at -X, opposite the keyseat.
+    groove_r = spec.SHOULDER_GROOVE_DIA / 2.0
+    volume += spec.SHOULDER_GROOVE_ROOTS_VOLUME
+    corner_fillet(
+        adapter,
+        spec.CORNER_LIMITS,
+        spec.SHOULDER_GROOVE_ROOTS,
+        [
+            [-groove_r, 0.0, spec.SHOULDER_Z],
+            [-groove_r, 0.0, spec.SHOULDER_Z + spec.SHOULDER_GROOVE_WIDTH],
+        ],
+        volume,
+    )
+
     removed = _cut_keyseat(adapter, drive_jobs)
     volume -= removed
     volume_check(adapter, "keyseat", volume, 0.1 * removed)
@@ -120,19 +161,34 @@ def build(adapter) -> dict[str, str]:
     # wrong side removes a whole fresh disc.
     volume_check(adapter, "keyseat end", volume, 0.25 * removed)
 
-    # The shoulder root: a full circle on the seat (the keyseat's end radius
-    # stops short of it), picked at -X, opposite the keyseat.
-    check(
-        "fillet shoulder root",
-        adapter.add_fillet(
-            spec.SHOULDER_R,
-            [[-spec.SEAT_DIA / 2.0, 0.0, spec.SHOULDER_Z]],
-            propagate=False,
-        ),
+    # The keyseat's floor-to-wall corners, one fillet over the floor's three
+    # edges: both straight runs at mid-length and the end radius's half turn
+    # at its tip, toward the shoulder.
+    half = spec.KEYSEAT_WIDTH / 2.0
+    floor = spec.KEYSEAT_FLOOR_OFFSET
+    mid_z = (spec.KEY_END_Z + spec.SEAT_END_Z) / 2.0
+    volume += spec.KEYSEAT_CORNERS_VOLUME
+    corner_fillet(
+        adapter,
+        spec.CORNER_LIMITS,
+        spec.KEYSEAT_CORNERS,
+        [
+            [floor, -half, mid_z],
+            [floor, half, mid_z],
+            [floor, 0.0, spec.KEY_END_Z - half],
+        ],
+        volume,
     )
-    name_last_feature(adapter, spec.SHOULDER_FILLET)
-    name_dimensions(adapter, spec.SHOULDER_FILLET, ["ShoulderR"])
-    volume_check(adapter, "shoulder root", volume, 0.005 * volume)
+    # The seat's end root on the pilot: a full circle (the keyseat's floor
+    # stands over the fillet's reach), picked at -X.
+    volume += spec.SEAT_END_ROOT_VOLUME
+    corner_fillet(
+        adapter,
+        spec.CORNER_LIMITS,
+        spec.SEAT_END_ROOT,
+        [[-spec.PILOT_DIA / 2.0, 0.0, spec.SEAT_END_Z]],
+        volume,
+    )
 
     force_rebuild(adapter)
     for dimension_name, expression in drive_jobs:
@@ -156,7 +212,9 @@ def build(adapter) -> dict[str, str]:
             places=spec.DRAWING_PRECISION_BY_NAME[name],
             display_unit=UNIT,
         )
-    _shoulder_root_max_limit(adapter)
+    corner_max_limits(
+        adapter, spec.CORNER_LIMITS, spec.CORNER_R_TOL_TYPE, spec.CORNER_R_SUFFIX
+    )
     apply_drawing_precision(adapter, spec.DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in spec.DRAWING_DIMENSIONS.items():
@@ -626,23 +684,6 @@ def _cut_keyseat_end(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
     name_last_feature(adapter, spec.KEYSEAT_END_FEATURE)
     blank_reference_geometry(adapter, ((spec.KEYSEAT_END_PLANE, "PLANE"),))
     return spec.KEYSEAT_END_VOLUME
-
-
-@_telemetry.traced("part.keyed_arbor.shoulder_root_max")
-def _shoulder_root_max_limit(adapter: Any) -> None:
-    """ShoulderR as the single limit "R.004 MAX": no native tolerance, " MAX"
-    its suffix (build_pd_transgear_thumbnut._countersink_max_limit), since
-    swTolMAX prints a lowercase "max."."""
-    display, dimension = _named_dimension(adapter, spec.SHOULDER_FILLET, "ShoulderR")
-    tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
-    tolerance.Type = spec.SHOULDER_R_TOL_TYPE
-    display = _early_bound(display, "IDisplayDimension")
-    display.SetText(2, spec.SHOULDER_R_SUFFIX)  # swDimensionTextSuffix
-    if (
-        int(tolerance.Type) != spec.SHOULDER_R_TOL_TYPE
-        or str(display.GetText(2) or "") != spec.SHOULDER_R_SUFFIX
-    ):
-        raise RuntimeError("ShoulderR: the MAX single limit did not persist")
 
 
 def _sketch_xy_mm(

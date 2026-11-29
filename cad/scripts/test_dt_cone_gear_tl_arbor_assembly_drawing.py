@@ -137,8 +137,8 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     order = [
         f"DEGREASE ITEM {k}",
         f"COAT ITEM {k} WITH LOCTITE 638",
-        f"PUSH ITEM {k} INTO ITEM {a}'S KEYSEAT AGAINST THE KEYSEAT'S END NEAREST "
-        f"ITEM {a}'S SHOULDER",
+        f"PUSH ITEM {k} INTO ITEM {a}'S KEYSEAT, ITS CHAMFERED EDGES DOWN, AGAINST "
+        f"THE KEYSEAT'S END NEAREST ITEM {a}'S SHOULDER",
         f"OFF ITEM {a}'S Ø.376 SEAT, LEAVING THE KEYSEAT FILLED",
         "CURE 24 H",
         f"CHECK: ITEM {k} DOES NOT MOVE BY HAND",

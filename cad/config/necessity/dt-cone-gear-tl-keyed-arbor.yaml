@@ -30,3 +30,18 @@ necessity:
     kind: gap
     reason: "keeps the key's top clear of the blanks' keyways"
     source: "cone_land_key KEY_TOP_RADIAL_CLEARANCE_FLOOR_MM (.0015), read as KEY_TOP_CLEARANCE_MIN"
+  - id: N-03
+    feature: "sheet 1, detail A, shoulder groove roots 2X R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts the blank off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_keyed_arbor_spec.SHOULDER_GROOVE_BORE_AIR_MIN"
+  - id: N-04
+    feature: "sheet 1, detail A, seat-end root R.004 MAX"
+    kind: gap
+    reason: "a larger root radius lifts the collar off the blank"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_gear_tl_keyed_arbor_spec.SEAT_END_COLLAR_AIR_MIN"
+  - id: N-05
+    feature: "sheet 1, left end view, keyseat floor corners 2X R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts the key off the floor"
+    source: "owner ruling 2026-11-29 (Pedro, keyseat option A; inside-corner seats, R040SeatAudit); dt_cone_gear_tl_arbor_key_spec.BOTTOM_CHAMFER_CORNER_AIR_MIN"
