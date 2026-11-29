@@ -306,7 +306,7 @@ written without it):
      after;
    - the plan's own tests.
    Deleting ops renumbers the route, so check that nothing (plan text,
-   tests, `machinist_exceptions`, `demoted.yaml`) cites an op number.
+   tests, `machinist_exceptions`) cites an op number.
    Traveler reviews stay held until the owner lifts the hold.
 
 Every inventory stock key a plan's `stock_refs` names also has a
