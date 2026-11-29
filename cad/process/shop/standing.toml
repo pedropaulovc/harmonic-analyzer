@@ -16,8 +16,21 @@
 #   2026-11-25: the Datum-deferring clause is a superset; "any file's G53
 #   retract", not only the tap files').
 # - A file's first part: the column clamp's prove op (Setup 2, sh-column-clamp-01-first-end, its
-#   G10 L2 raise of Z0 by 1.000 in and back) moved here (owner 2026-11-25:
+#   raise of Z0 by 1.000 in and back) moved here (owner 2026-11-25:
 #   "Move the method to the standing page; delete the per-setup operations").
+#   Its raise was G10 L2 from the `$#` report; it is the stopped-tool G10 L20
+#   shift of "Shifting a zero" since the inch traveler (below).
+# - Shifting a zero: Main 2026-11-29 (option B of the inch-traveler ruling,
+#   owner 2026-11-29: every controller value in inches, no controller config
+#   change). FluidNC v3.7.8 reports `$#` in mm unless its config sets
+#   report_inches (bdring/FluidNC bc5f3e93 Report.cpp report_util_axis_values),
+#   while G10 L2 reads its value in the modal G20 inches; G10 L20 sets the
+#   offset from the tool's own position (GCode.cpp: MPos - G92 - TLO - value),
+#   so "the DRO Z + d" moves the zero by d whatever tool is in. The DRO is
+#   CNCjs's work position, in inches with its units dropdown at G20 (owner
+#   2026-11-29, relayed by Main; cad/config/shop-equipment/cnc.toml
+#   cnc.pm-30mv-controller display_units, with the CNCjs 1.11.5 source cited
+#   there). The sign is pinned by cad/scripts/test_traveler_inches.py.
 # - The page as a whole: owner 2026-11-25, "Approve as written".
 # - Speeds: machines.pm-30mv and machines.pm-1127vf-lb rpm_ranges (common.toml).
 # - Work stop: tools.work-stop-hhip-3900-2125 (common.toml); the clamp
@@ -46,7 +59,7 @@ title = "Every traveler"
 rows = [
   ["This sheet", "A generated plan for making the part, checked by software and by review. It is not approval to machine: the drawing and the owner decide. Where the sheet and the drawing differ, stop and tell the owner."],
   ["Stop and tell the owner", "Stop the machine, leave the part as it is (in the vise or chuck where it can stay), and ask before going on. Do not work round it or substitute a tool, part or size."],
-  ["Units", "Inches unless marked mm. G-code and console entries are mm: the files and the controller run G21."],
+  ["Units", "Inches; only a bought tool's own metric marking is quoted in mm. Files, console entries and the DRO are G20 inches, never G21."],
   ["Burrs", "File the burr off a milled or turned edge before that face goes down on parallels or against a jaw: a burr under the seat lifts the part and the next cut comes out thin."],
   ["Picture colours", "The key below; each sheet also prints the key for its own pictures."],
 ]
@@ -55,7 +68,7 @@ rows = [
 title = "PM-30MV CNC mill (FluidNC, CNCjs)"
 rows = [
   ["Speeds", "Low belt, 100–2800 rpm: no belt change. Set the rpm by hand when the step or the M6 stop names it."],
-  ["Switching on", "Home the mill (`$H`) once. Every M6's trip to the tool setter and any file's G53 retract count from home."],
+  ["Switching on", "CNCjs units at G20 (inches), again after any reset (it wakes in G21). Home the mill (`$H`) once. Every M6's trip to the tool setter and any file's G53 retract count from home."],
   ["Home again only after", "A power cycle or a controller restart, an E-stop, an alarm, a limit switch hit, a stall or a crash. Homing brings the stored G54 back."],
   # Correction after the owner's approval (Main, 2026-11-25; HomeOnce, from
   # Codjiflo on #3521): a zero swept with an indicator in a bore cannot be
@@ -68,7 +81,7 @@ rows = [
   # plans' notes (ms_stop_block: "At every M6 stop ... press Cycle Start only
   # with hands clear."), and the page had no row for it.
   ["Tool changes", "At an M6 the file stops the spindle and lifts the tool above the part; the tool setter measures the new tool. A console `M6 T<n>` does the same by hand. Press Cycle Start only with hands clear."],
-  ["A file's first part", "Prove each file in air on the first part it cuts: send `$#` and note the G54 line's Z; `G10 L2 P1 Z(that Z + 25.400)` raises Z0 1.000 in. Run the file and watch every move, through every M6, clear the work, the jaws, the parallels, any clamp and the stop. `G10 L2 P1 Z(the noted Z)` puts Z0 back."],
+  ["Shifting a zero; a file's first part", "Axes stopped, no jog between reading the DRO and sending: `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 d, `− d` raises it; on X or Y, `+ d` moves the zero toward −. Never `$#` or `G10 L2` (mm). Prove each file in air on its first part, Z0 shifted up 1.0000 and back after: watch every move, through every M6, clear the work, jaws, parallels, clamps and stop."],
   ["Work stop", "HHIP universal stop bolted to the table beside the vise; its 3/8 in rod reaches between the jaws. Take a setup's touch-offs first, then set the rod against the first part and lock it; each later part goes in against it. Slide the rod back out of the vise before any touch-off beside the work (the edge finder, or the end mill coming down on a parallel): it is still where the last setup locked it."],
 ]
 

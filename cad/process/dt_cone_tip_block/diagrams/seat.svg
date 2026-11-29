@@ -17,8 +17,8 @@
   <line class="leader" x1="341.6" y1="102.65" x2="351.6" y2="92.65"/>
   <line class="datum" x1="472" y1="355.2" x2="492" y2="355.2"/>
   <text class="datum-label" x="496" y="359.2">Z0 the parallels' top (TOP)</text>
-  <text class="label" x="470" y="60">1/2 in end mill, first level Z54.388; levels</text>
-  <text class="label" x="470" y="76">to Z{{process.length_target_mm:in.4dot}}: SEAT; the pass at Y-5.850, −X</text>
+  <text class="label" x="470" y="60">1/2 in end mill, first level Z2.1413; levels</text>
+  <text class="label" x="470" y="76">to Z{{process.length_target_mm:in.4dot}}: SEAT; the pass at Y-.2303, −X</text>
   <line class="leader" x1="466" y1="76" x2="422.6" y2="107.65"/>
   <circle class="leader-dot" cx="422.6" cy="107.65" r="2"/>
   <text class="label" x="520" y="250">N (fixed jaw)</text>

@@ -19,8 +19,8 @@
   <line class="leader" x1="329.75" y1="82.2" x2="339.75" y2="72.2"/>
   <line class="datum" x1="472" y1="215.5" x2="492" y2="215.5"/>
   <text class="datum-label" x="496" y="219.5">Z0 the stacks' top (E)</text>
-  <text class="label" x="470" y="60">1/2 in end mill, first level Z19.660; levels to</text>
-  <text class="label" x="470" y="76">Z{{process.width_target_mm:in.4dot}}: W; the pass at Y-5.850, −X</text>
+  <text class="label" x="470" y="60">1/2 in end mill, first level Z.7740; levels to</text>
+  <text class="label" x="470" y="76">Z{{process.width_target_mm:in.4dot}}: W; the pass at Y-.2303, −X</text>
   <line class="leader" x1="466" y1="76" x2="422.75" y2="77.2"/>
   <circle class="leader-dot" cx="422.75" cy="77.2" r="2"/>
   <text class="label" x="540" y="120">N (fixed jaw)</text>

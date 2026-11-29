@@ -343,7 +343,7 @@ instruction = "The leaf rocks on the crests or drifts out of step along the thre
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Tight on the bracket (Op 150): spindle stopped, half-nuts closed, turn the chuck forward by hand until the DRO reads about Z-.300 (over full thread), then bring the cross slide to X0: the bit's point sits in the groove with no gap on either flank (the rod has not slipped or bent). Off the groove: scrap the lever and make another from Setup 1."
+instruction = "Tight on the bracket (Op 150): spindle stopped, half-nuts closed, turn the chuck forward by hand until the DRO reads about Z-.3000 (over full thread), then bring the cross slide to X0: the bit's point sits in the groove with no gap on either flank (the rod has not slipped or bent). Off the groove: scrap the lever and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

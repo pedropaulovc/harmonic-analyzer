@@ -21,8 +21,8 @@
   <line class="leader" x1="500" y1="91.15" x2="303.5" y2="131.15"/>
   <circle class="leader-dot" cx="303.5" cy="131.15" r="2"/>
   <text class="label" x="504" y="95.15">E: Z {{cad.east_side_width_mm:in.4dot}}, levels of {{process.face_step_max_mm:in.3dot}} max</text>
-  <text class="label" x="20" y="70">1/2 in end mill, level 1 (Z 24.638 mm),</text>
-  <text class="label" x="20" y="86">pass Y -9.775: +X, toward you</text>
+  <text class="label" x="20" y="70">1/2 in end mill, level 1 (Z .9700),</text>
+  <text class="label" x="20" y="86">pass Y -.3848: +X, toward you</text>
   <line class="leader" x1="150" y1="92" x2="252" y2="100"/>
   <circle class="leader-dot" cx="252" cy="100" r="2"/>
   <text class="label" x="250" y="216.65" text-anchor="middle">W down</text>

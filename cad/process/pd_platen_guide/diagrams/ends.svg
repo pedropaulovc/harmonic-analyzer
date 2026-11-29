@@ -15,7 +15,7 @@
   <line class="datum" x1="144" y1="317.6" x2="184" y2="317.6"/>
   <text class="datum-label" x="136" y="322.6" text-anchor="end">Z0 the stack's top (F)</text>
   <text class="label" x="330" y="70">1/2 in end mill, its side on X0: pd-platen-guide-05-ends-drill's last pass</text>
-  <text class="label" x="330" y="86">on the left end, X-6.350, across the rail -Y (toward you),</text>
+  <text class="label" x="330" y="86">on the left end, X-.2500, across the rail -Y (toward you),</text>
   <text class="label" x="330" y="102">its end {{process.end_past_mm:in.3dot}} under F; steps of</text>
   <text class="label" x="330" y="118">{{process.end_step_max_mm:in.4dot}} into the end. The right end next, its</text>
   <text class="label" x="330" y="134">passes +Y, to X {{process.length_target_mm:in.3f}}.</text>

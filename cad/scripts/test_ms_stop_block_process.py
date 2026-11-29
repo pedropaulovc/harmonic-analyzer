@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -42,7 +43,7 @@ def context() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in mm/min; a tap stop's lines after its M6, ending with its M30."""
+    feeds in in/min; a tap stop's lines after its M6, ending with its M30."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -51,7 +52,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         keys = [group[0] if isinstance(group, tuple) else group for group in groups]
@@ -81,7 +82,7 @@ def _post(ctx: dict, out: Path) -> None:
             ]
         if not any(key in ctx["manual"] for key in keys):
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:
@@ -135,7 +136,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("slot_cut_max_mm", 3.175, "slot_cut_max_mm"),
         ("slot_go_pin_in", 0.123, "slot_go_pin_in"),
         ("slot_nogo_pin_in", 0.131, "slot_nogo_pin_in"),
-        ("slot_test_feed_mm_min", 213.36, "slot_test_feed_mm_min"),
+        ("slot_test_feed_per_min_mm", 213.36, "slot_test_feed_per_min_mm"),
         ("slot_test_x_mm", 13.0, "inside the waste end"),
         ("test_far_y_mm", 29.0, "test_far_y_mm"),
         ("chamfer_tip_depth_mm", 1.9, "chamfer_tip_depth_mm"),

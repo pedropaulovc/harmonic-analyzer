@@ -607,7 +607,7 @@ def context(
     )
     if _setting(plan, shop, "slot test plunge") != (rebate_rpm, rebate_feed):
         raise ValueError("'slot test plunge' runs at another setting than 'rebate'")
-    _agree(plan, "slot_test_feed_mm_min", rebate_feed / 2)
+    _agree(plan, "slot_test_feed_per_min_mm", rebate_feed / 2)
     # The test hole, at the largest cut the pins pass, sits in the waste end
     # the end facing removes (at test_y_mm from the fixed jaw's face, the
     # retest as far from the moving jaw's), clear of the rebate and of the

@@ -310,12 +310,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_width
 
 [[setups.operations]]
 instruction = "G54 X0 the left end (E), Y0 the fixed jaw's face (K): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's LEFT end (E) from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; on the blank's LEFT end (E) from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the faced B, the sawn top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z1.067 (the {{process.bottom_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: G10 L20 P1 Z.0420 (the {{process.bottom_skim_mm:in.3dot}} skim plus the .002 leaf)."
 feed = "hand"
 
 [[setups.operations]]
@@ -332,7 +332,7 @@ inspection = "Still clamped: no sawn patch left on the faced surface, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "A sawn patch left: send $#, note the G54 line's Z, G10 L2 P1 Z(that Z − 0.254) (Z0 .010 lower) and run dt-pinion-pivot-block-01-bottom again."
+instruction = "A sawn patch left: with the axes stopped, G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; run dt-pinion-pivot-block-01-bottom again."
 feed = "hand"
 
 [[setups.operations]]
@@ -354,12 +354,12 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.edge_top_ma
 
 [[setups.operations]]
 instruction = "Before each blank goes in, G54 Z0: the parallels' top (B), touched with the end mill on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before each blank goes in, the parallels in place and the jaws open: console M6 T1. Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z0.051. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the parallel."
+instruction_detailed = "Before each blank goes in, the parallels in place and the jaws open: console M6 T1. Jog it over the fixed-jaw parallel, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: G10 L20 P1 Z.0020. Raise Z. Not with the blank in: the collet would meet the blank before the tip reached the parallel."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: G54 X0 the back face K (left), Y0 the fixed jaw's face (E): edge finder (900 rpm)."
-instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; its tip .10 below the blank's top, on K from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-.1000; its tip .10 below the blank's top, on K from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
@@ -380,7 +380,7 @@ instruction = "A sawn patch left on the top: stop and tell the owner (the blank 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Height over {{cad.top_face_height_max_in:.3dot}}: stop the file there; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.top_face_height_mm:in.4dot}}) × 25.4); run dt-pinion-pivot-block-02-top-holds again from its start and re-check. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
+instruction = "Height over {{cad.top_face_height_max_in:.3dot}}: stop the file there; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.4dot}})) lowers Z0 by the excess; run dt-pinion-pivot-block-02-top-holds again from its start and re-check. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -425,12 +425,12 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_width
 
 [[setups.operations]]
 instruction = "G54 X0 the back face K (left), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-2.540; its tip .10 below E, on K from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; its tip .10 below E, on K from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the east end, E's high point less the {{process.east_skim_mm:in.3dot}} skim. This skim places the hold-downs drilled in Setup 3: touch the high point carefully."
-instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of E: G10 L20 P1 Z2.591 (the {{process.east_skim_mm:in.3dot}} skim plus the .002 leaf). This skim places the hold-downs drilled in Setup 3 at their stations from the ends: touch the high point carefully."
+instruction_detailed = "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of E: G10 L20 P1 Z.1020 (the {{process.east_skim_mm:in.3dot}} skim plus the .002 leaf). This skim places the hold-downs drilled in Setup 3 at their stations from the ends: touch the high point carefully."
 feed = "hand"
 
 [[setups.operations]]
@@ -473,7 +473,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the parallels' top (E), touched with the end mill on the 1-2-3 block."
-instruction_detailed = "Console M6 T1. Jog it over the 1-2-3 block's middle. Spindle stopped, its tip just dragging a .002 feeler leaf on the 1-2-3 block: G10 L20 P1 Z(the 1-2-3 block's miked thickness × 25.4 + 0.051); for 1.0000, Z25.451. Raise Z; take the 1-2-3 block out. Not on the parallel: the jaw tops stand 1.27 above the 1/2 in parallels, more than the end mill is out of the collet."
+instruction_detailed = "Console M6 T1. Jog it over the 1-2-3 block's middle. Spindle stopped, its tip just dragging a .002 feeler leaf on the 1-2-3 block: G10 L20 P1 Z(the 1-2-3 block's miked thickness + .0020); for 1.0000, Z1.0020. Raise Z; take the 1-2-3 block out. Not on the parallel: the jaw tops stand 1.27 above the 1/2 in parallels, more than the end mill is out of the collet."
 feed = "hand"
 
 [[setups.operations]]
@@ -495,7 +495,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Over {{cad.east_end_width_max_in:.3dot}}: lower G54 Z by the reading less {{cad.east_end_width_mm:in.3dot}} and run dt-pinion-pivot-block-04-width again. Under {{cad.east_end_width_min_in:.3dot}}: the block is scrap."
-instruction_detailed = "Over {{cad.east_end_width_max_in:.3dot}}: send $# and note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.east_end_width_mm:in.3dot}}) × 25.4). Run dt-pinion-pivot-block-04-width again and check again. Under {{cad.east_end_width_min_in:.3dot}}: the block is scrap."
+instruction_detailed = "Over {{cad.east_end_width_max_in:.3dot}}: with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.east_end_width_mm:in.4dot}})) lowers Z0 by the excess. Run dt-pinion-pivot-block-04-width again and check again. Under {{cad.east_end_width_min_in:.3dot}}: the block is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -526,12 +526,12 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the bottom face B (left), Y0 the fixed jaw's face (W): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-2.540; its tip .10 below the block's top, on B from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the block, G10 L20 P1 Y-.1000; its tip .10 below the block's top, on B from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the stacks' top (K), touched with the end mill on the fixed-jaw stack left of the block."
-instruction_detailed = "Console M6 T1. MDI G0 X-8.000 Y-6.850: the cutter left of the block, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1. MDI G0 X-.3150 Y-.2697: the cutter left of the block, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -548,7 +548,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.front_face_depth_max_in:.3dot}}: stop the file there; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − {{cad.front_face_depth_mm:in.4dot}}) × 25.4); run dt-pinion-pivot-block-05-front-bores again from its start and re-check. Under {{cad.front_face_depth_min_in:.3dot}}: the block is scrap."
+instruction = "Depth over {{cad.front_face_depth_max_in:.3dot}}: stop the file there; with the axes stopped, G10 L20 P1 Z(the DRO Z + (the reading − {{cad.front_face_depth_mm:in.4dot}})) lowers Z0 by the excess; run dt-pinion-pivot-block-05-front-bores again from its start and re-check. Under {{cad.front_face_depth_min_in:.3dot}}: the block is scrap."
 feed = "hand"
 
 [[setups.operations]]
@@ -599,7 +599,7 @@ tool = "reamer"
 drilling = "none"
 sizing = "other"
 instruction = "Same file, M6 T6: ream the pivot bore through, .2510 reamer in the drill chuck; set 650. Cutting oil. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
-diagram = { file = "diagrams/front-ream.svg", alt = "Plan and section across the jaws: the .2510 reamer, to scale (its lead schematic), at the bottom of its feed through the pivot bore, its end at Z {{process.ream_tip_height_mm:.3f}} mm, to be fed back out with the spindle running." }
+diagram = { file = "diagrams/front-ream.svg", alt = "Plan and section across the jaws: the .2510 reamer, to scale (its lead schematic), at the bottom of its feed through the pivot bore, its end at Z {{process.ream_tip_height_mm:in.4dot}}, to be fed back out with the spindle running." }
 inspection = "Still clamped, chips blown out and the bore oiled: the MHA-DT-19 shaft enters the pivot bore its whole length and turns by hand. Try block 1 before reaming block 2."
 rpm = 650
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -616,7 +616,7 @@ instruction = "The shaft refused: blow out the chips and oil; re-ream the pivot 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "1. M3 S650, G0 Z{{process.ream_r_plane_mm:.3f}}\n2. G0 X{{cad.pivot_bore_y_from_min_mm:.3f}} Y-{{cad.pivot_bore_x_from_min_mm:.3f}} (pivot bore)\n3. G1 Z{{process.ream_tip_height_mm:.3f}} F{{process.ream_feed_per_min_mm:.2f}}, G1 Z{{process.ream_r_plane_mm:.3f}}\n4. G0 Z{{process.ream_clear_mm:.3f}}, G0 X-8.000 Y-6.850 (off the block, left of B), M5"
+instruction = "1. M3 S650, G0 Z{{process.ream_r_plane_mm:in.4dot}}\n2. G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}} (pivot bore)\n3. G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}, G1 Z{{process.ream_r_plane_mm:in.4dot}}\n4. G0 Z{{process.ream_clear_mm:in.4dot}}, G0 X-.3150 Y-.2697 (off the block, left of B), M5"
 feed = "hand"
 
 [[setups.operations]]

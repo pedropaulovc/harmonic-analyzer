@@ -353,11 +353,11 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the plate's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), G10 L20 P1 Y-2.540. X: its tip .10 below the plate top, on the plate's left end from the left, G10 L20 P1 X-2.540. Edge finder out."
+instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), G10 L20 P1 Y-.1000. X: its tip .10 below the plate top, on the plate's left end from the left, G10 L20 P1 X-.1000. Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mike each blank 1/2 in in from each end and write the four readings down in mm (in × 25.4): op 180 subtracts them from its Z readings to find the tape stack."
+instruction = "Mike each blank 1/2 in in from each end and write the four readings down: op 180 subtracts them from its Z readings to find the tape stack."
 feed = "hand"
 
 [[setups.operations]]
@@ -428,13 +428,13 @@ instruction = "Press, within about 10 seconds of the spray: lower blank B, its b
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: G10 L20 P1 Z0.051 (mm: .002 in)."
+instruction = "Console M6 T1 (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, stack (spindle stopped): drag the same leaf under the tip on each blank's top 1/2 in in from each end; read Z (mm). Stack = reading − 0.051 (the leaf) − that end's op 70 thickness." },
-  { kind = "check", text = "Every stack {{process.tape_stack_min_mm:.2f}}–{{process.tape_stack_max_mm:.2f}} mm ({{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); each blank's two ends within 0.05 mm (.002) of each other." },
+  { kind = "action", text = "Check, stack (spindle stopped): drag the same leaf under the tip on each blank's top 1/2 in in from each end; read Z. Stack = reading − .002 (the leaf) − that end's op 70 thickness." },
+  { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; each blank's two ends within .002 of each other." },
   { kind = "stop", text = "Out of band or ends apart by more: op 200, then this op again." },
 ]
 feed = "hand"

@@ -19,7 +19,7 @@
   <text class="datum-label" x="417.3" y="195.75" text-anchor="end">Z0 the stacks' top (E)</text>
   <line class="leader" x1="415.3" y1="199.75" x2="423.3" y2="250"/>
   <circle class="leader-dot" cx="423.3" cy="250" r="2"/>
-  <text class="label" x="20" y="60">slitting saw 2-3/4 × {{process.saw_thickness_mm:in.3dot}}, horizontal on the stepped arbor, its lower face at Z{{process.saw_cut_z_mm:.3f}} mm;</text>
+  <text class="label" x="20" y="60">slitting saw 2-3/4 × {{process.saw_thickness_mm:in.3dot}}, horizontal on the stepped arbor, its lower face at Z{{process.saw_cut_z_mm:in.4dot}};</text>
   <text class="label" x="20" y="76">first pass {{process.slit_first_pass_mm:in.3dot}} into TOP, fed +Y (into the page) across the block's depth; then</text>
   <text class="label" x="20" y="92">three passes {{process.slit_step_mm:in.3dot}} deeper each, to {{process.slit_depth_mm:in.3dot}} REF, into the adjuster</text>
   <line class="leader" x1="300" y1="108" x2="557.4" y2="227.64"/>

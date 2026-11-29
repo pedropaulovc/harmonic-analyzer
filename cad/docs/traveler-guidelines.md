@@ -125,6 +125,12 @@ is cut; rule T9 (Rigidity) asks that of every setup.
   standing machine state for every sheet that points to them (rule T18); such
   a sheet states only a job-wide state the standing page does not (single-piece
   flow) or a departure from it.
+- Every value the operator types into the controller or reads off it (a
+  `G10 L20 P1` zero, an MDI or console move, a DRO reading or target, a
+  level's or a picture's Z or X/Y) is in inches, to the posted file's four
+  places where it is a position (`G10 L20 P1 Y-.1000`); no sheet tells the
+  operator to send `G20` or `G21` (owner 2026-11-29: every NC file is posted
+  in `G20` and the traveler is inch throughout).
 
 ### Rule T2 — Every drawing requirement is made and accepted
 
@@ -484,7 +490,9 @@ The shop prints one **standing instructions** page for every traveler
 instructions page with any disclaimers that apply to all travelers this way
 all reviewers are on the same page on what is common sense"). Every review
 receives its text with the sheet. Anything it covers is common sense in this
-shop: units and `G21`, speeds and belts, homing and when to home again, the
+shop: units and `G20` (owner 2026-11-29: every file, console entry and DRO
+reading in inches, the controller never switched to mm), speeds and belts,
+homing and when to home again, the
 re-check of a zero after homing, Feed Hold / Reset, tool changes at an `M6`,
 proving a file in air, burrs off before a face seats, the work stop and its rod
 before a touch-off, what "stop and tell the owner" means, the picture colours

@@ -42,7 +42,7 @@
   <path class="cutter" d="M538.65 120L538.65 272.16L536.1 274.71L515.7 274.71L513.15 272.16L513.15 120L521.65 117L530.15 120Z"/>
   <circle class="cutter" cx="200.4" cy="245.4" r="19.13"/>
   <line class="arrow" x1="495.9" y1="130" x2="495.9" y2="170"/>
-  <text class="label" x="40" y="382">.2510 reamer, its end at Z {{process.ream_tip_height_mm:.3f}} mm (lead schematic),</text>
+  <text class="label" x="40" y="382">.2510 reamer, its end at Z {{process.ream_tip_height_mm:in.4dot}} (lead schematic),</text>
   <text class="label" x="40" y="398">fed in, then fed out with the spindle running;</text>
   <text class="label" x="40" y="414">no rapid leaves the bore</text>
   <text class="label" x="40" y="430">Stacks under W and E (dashed): the bore falls between them.</text>

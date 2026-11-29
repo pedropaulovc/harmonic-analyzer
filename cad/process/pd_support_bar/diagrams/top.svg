@@ -21,7 +21,7 @@
   <text class="datum-label" x="191.9" y="389.4" text-anchor="end">top (bottom edge)</text>
   <line class="datum" x1="195.9" y1="267.51" x2="227.9" y2="267.51"/>
   <text class="datum-label" x="191.9" y="272.51" text-anchor="end">Z{{process.height_target_mm:in.4dot}}</text>
-  <text class="label" x="480" y="60">1/2 in end mill, the file's pass Y-3.675,</text>
+  <text class="label" x="480" y="60">1/2 in end mill, the file's pass Y-.1447,</text>
   <text class="label" x="480" y="76">going -X, its last level: T to</text>
   <text class="label" x="480" y="92">Z{{process.height_target_mm:in.4dot}}, in levels of {{process.face_step_max_mm:in.4dot}};</text>
   <text class="label" x="480" y="108">its end {{process.top_jaw_clear_mm:in.3dot}} over the jaw tops</text>
@@ -40,7 +40,7 @@
   <rect class="part-kept" x="54.53" y="560" width="682.75" height="14.29"/>
   <circle class="cutter" cx="472.5" cy="565.51" r="9.52"/>
   <line class="arrow" x1="492.5" y1="614.29" x2="422.5" y2="614.29"/>
-  <text class="label" x="498.5" y="618.29">this pass -X; the other, Y1.338, +X</text>
+  <text class="label" x="498.5" y="618.29">this pass -X; the other, Y.0527, +X</text>
   <line class="datum" x1="735" y1="536" x2="735" y2="598.29"/>
   <text class="datum-label" x="731" y="532" text-anchor="end">X0, {{process.end_a_skim_mm:in.3dot}} inside the sawn END A</text>
   <text class="label" x="20" y="640">the sawn END A {{process.top_out_mm:in.2f}} in out past the jaws' right side; the far end about as far</text>

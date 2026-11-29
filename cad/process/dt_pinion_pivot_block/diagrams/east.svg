@@ -24,7 +24,7 @@
   <text class="label-halo" x="250" y="190" text-anchor="middle">hold-downs</text>
   <path class="cutter" d="M269.85 129.62L269.85 66L262.59 63L255.33 66L248.08 63L240.82 66L233.56 63L226.31 66L219.05 66L219.05 129.62A25.4 6.1 0 0 0 269.85 129.62Z"/>
   <text class="label" x="20" y="84">1/2 in end mill, level 1</text>
-  <text class="label" x="20" y="100">(Z 1.270 mm), pass Y -9.038:</text>
+  <text class="label" x="20" y="100">(Z .0500), pass Y -.3558:</text>
   <text class="label" x="20" y="116">+X, out of the page; drawn</text>
   <text class="label" x="20" y="132">short (break)</text>
   <line class="leader" x1="150" y1="140" x2="218" y2="110"/>

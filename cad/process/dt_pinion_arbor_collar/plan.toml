@@ -261,7 +261,7 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped: mike the turned O.D. by the faced end and at Z-.70."
+instruction = "Spindle stopped: mike the turned O.D. by the faced end and at Z-.7000."
 inspection = "O.D. Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} at both stations."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
@@ -321,13 +321,13 @@ instruction_detailed = "Edge finder (900 rpm, Ø.200), its tip level with the bl
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 face F: edge finder (900 rpm) at Y5.750, on face F's ring between the Ø.313 bore and the Ø.59 O.D."
-instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the blank's top; X left until the tip is about .3 in left of face F; then MDI G0 Y5.750 (Y0 is set; the Ø.200 tip then spans R.126–.326, across face F's ring); jog Z down to put the tip at the blank's axis height. Bring the edge finder in from the left onto face F: G10 L20 P1 X-2.540. Jog X left .3 in and Z up clear before Op 110."
+instruction = "G54 X0 face F: edge finder (900 rpm) at Y.2264, on face F's ring between the Ø.313 bore and the Ø.59 O.D."
+instruction_detailed = "X and Z have no work zero yet, so jog: Z up until the tip clears the blank's top; X left until the tip is about .3 in left of face F; then MDI G0 Y.2264 (Y0 is set; the Ø.200 tip then spans R.126–.326, across face F's ring); jog Z down to put the tip at the blank's axis height. Bring the edge finder in from the left onto face F: G10 L20 P1 X-.1000. Jog X left .3 in and Z up clear before Op 110."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the top of the turned O.D., touched with the centre drill over the axis."
-instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2f}} in out of it). MDI G0 X3.000 Y0.000: over the overhang. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2f}} in out of it). MDI G0 X.1181 Y0: over the overhang. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]

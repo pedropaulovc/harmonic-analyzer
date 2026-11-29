@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -41,11 +42,11 @@ def ctx() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and the lines of
-    every operation in it, the feeds in mm/min; a tap stop's lines after its
+    every operation in it, the feeds in in/min; a tap stop's lines after its
     M6, ending with its M30."""
     jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
-        text = [f"({name})", f"({ctx['comment']})", "G17 G90", "G21", "G54"]
+        text = [f"({name})", f"({ctx['comment']})", "G17 G90", "G20", "G54"]
         manual_only = True
         for group in groups:
             keys = group if isinstance(group, tuple) else (group,)
@@ -71,7 +72,7 @@ def _post(ctx: dict, out: Path) -> None:
                 text += [line.format(feed=f"{job['feed']:.3f}") for line in op[2]]
         if not manual_only:
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

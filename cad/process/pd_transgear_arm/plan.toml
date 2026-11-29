@@ -306,8 +306,8 @@ title = "Holes: pivot bore, spot face, pin bore"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels, each 1/8 thick, on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw: the 1.00 blank's holes at Y −.500 stand .30 clear of each parallel. The blank on them face A down (the rear face up), along X, centred in the jaws' width; the jaws grip its two 1 in ground edges. Tap it down on the parallels with a soft hammer until neither parallel slides."
-datum = "Program pd-transgear-arm-01-holes (T1–T7). G54: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the parallels' top (face A). +X toward the blank's right end, +Y toward the fixed jaw: the blank lies at −Y, its centre line at Y −.500. The pivot at X {{process.pivot_from_end_mm:in.3dot}}."
+holding = "Two 1 in parallels, each 1/8 thick, on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw: the 1.00 blank's holes at Y −.5000 stand .30 clear of each parallel. The blank on them face A down (the rear face up), along X, centred in the jaws' width; the jaws grip its two 1 in ground edges. Tap it down on the parallels with a soft hammer until neither parallel slides."
+datum = "Program pd-transgear-arm-01-holes (T1–T7). G54: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the parallels' top (face A). +X toward the blank's right end, +Y toward the fixed jaw: the blank lies at −Y, its centre line at Y −.5000. The pivot at X {{process.pivot_from_end_mm:in.3dot}}."
 diagram = { file = "diagrams/holes.svg", alt = "To scale, a section across the jaws at the pivot and a view from above: the blank face A down on two 1 in parallels against the jaws, rear face up; the #14 drill through the pivot bore B, {{process.pivot_from_end_mm:in.3dot}} from the left end on the centre line, its full diameter {{process.drill_past_mm:in.3dot}} past face A. From above: the arm's outline (made in Setup 3) dashed." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_9_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{cad.rear_face_thickness_stock_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.holes_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -315,12 +315,12 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{process.blank_length_min
 
 [[setups.operations]]
 instruction = "Blank out of the vise: G54 Z0 on the parallels' top and Y0 the fixed jaw's face."
-instruction_detailed = "Console M6 T1 (the #1 centre drill in the drill chuck). The T1 tip just dragging a .002 feeler leaf on a parallel's top: G10 L20 P1 Z0.051. Edge finder (900 rpm) on the fixed jaw's face from −Y: G10 L20 P1 Y-2.540."
+instruction_detailed = "Console M6 T1 (the #1 centre drill in the drill chuck). The T1 tip just dragging a .002 feeler leaf on a parallel's top: G10 L20 P1 Z.0020. Edge finder (900 rpm) on the fixed jaw's face from −Y: G10 L20 P1 Y-.1000."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Load and clamp the blank as in Holding; G54 X0 on its left end."
-instruction_detailed = "Edge finder (900 rpm) on the blank's left end from the left, at its centre line (Y −.500), the tip at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm) on the blank's left end from the left, at its centre line (Y −.5000), the tip at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
@@ -444,15 +444,15 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
-datum = "pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): G54 X0 the plate's left end, Y0 the fixed jaw's face, Z0 the plate's top (face A, once the arm is on); the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.500; Z0 unchanged."
-diagram = { file = "diagrams/outline.svg", alt = "To scale, a section across the jaws at X100 and a view from above: the sub-plate across the jaws on two parallels; the arm screwed down on it face A down through the pivot bore and the pin bore; the 1/4 in end mill on the first of {{process.outline_levels:d}} rough levels beside the flank nearer the fixed jaw, passing -X, anticlockwise round the outline." }
+datum = "pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): G54 X0 the plate's left end, Y0 the fixed jaw's face, Z0 the plate's top (face A, once the arm is on); the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000; Z0 unchanged."
+diagram = { file = "diagrams/outline.svg", alt = "To scale, a section across the jaws at X3.9370 and a view from above: the sub-plate across the jaws on two parallels; the arm screwed down on it face A down through the pivot bore and the pin bore; the 1/4 in end mill on the first of {{process.outline_levels:d}} rough levels beside the flank nearer the fixed jaw, passing -X, anticlockwise round the outline." }
 envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_mm}}", "{{process.arm_end_on_plate_mm}}"], seat = "the sub-plate, gripped by the jaws; the arm screwed down on it at the pivot and the pin bore", seat_mm = [0, "{{process.plate_length_mm}}"], clamps_mm = ["{{process.pivot_on_plate_x_mm}}", "{{process.pin_on_plate_x_mm}}"], section_mm = { y = "{{cad.end_face_width_mm}}", z = "{{cad.rear_face_thickness_stock_mm}}" } }
 
 [[setups.operations]]
 instruction = "Clamp the sub-plate as in Holding. G54 Z0 on its top, Y0 the fixed jaw's face, X0 its left end."
-instruction_detailed = "Console M6 T1 (the #1 centre drill). The T1 tip just dragging a .002 feeler leaf on the plate's top: G10 L20 P1 Z0.051. Edge finder (900 rpm) on the fixed jaw's face from −Y: G10 L20 P1 Y-2.540; on the plate's left end from the left: G10 L20 P1 X-2.540."
+instruction_detailed = "Console M6 T1 (the #1 centre drill). The T1 tip just dragging a .002 feeler leaf on the plate's top: G10 L20 P1 Z.0020. Edge finder (900 rpm) on the fixed jaw's face from −Y: G10 L20 P1 Y-.1000; on the plate's left end from the left: G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
@@ -534,7 +534,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Pick up G54 X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
-instruction_detailed = "Edge finder (900 rpm), its tip at the arm's mid-thickness: on the blank's left end from −X, at Y −1.500: G10 L20 P1 X{{process.arm_x_set_mm:.3f}}. On the blank's ground edge nearer the fixed jaw from +Y, 1/2 in in from the left end: G10 L20 P1 Y{{process.arm_y_set_mm:.3f}}. Z0 stays the plate's top."
+instruction_detailed = "Edge finder (900 rpm), its tip at the arm's mid-thickness: on the blank's left end from −X, at Y −1.5000: G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}. On the blank's ground edge nearer the fixed jaw from +Y, 1/2 in in from the left end: G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}. Z0 stays the plate's top."
 feed = "hand"
 
 [[setups.operations]]

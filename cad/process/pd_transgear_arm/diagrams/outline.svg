@@ -17,14 +17,14 @@
   <line class="leader" x1="338.55" y1="343.15" x2="415.71" y2="327.15"/>
   <circle class="leader-dot" cx="415.71" cy="327.15" r="2"/>
   <text class="label-halo" x="198.55" y="262.57" text-anchor="middle">6061 sub-plate</text>
-  <text class="title" x="20" y="44">section at X100, from the RIGHT end (4.5 px/mm)</text>
+  <text class="title" x="20" y="44">section at X3.9370, from the RIGHT end (4.5 px/mm)</text>
   <rect class="part-kept" x="201.4" y="187.14" width="114.3" height="42.86"/>
   <rect class="part-removed" x="299.1" y="187.14" width="16.6" height="44.01"/>
   <rect class="part-removed" x="201.4" y="187.14" width="16.6" height="44.01"/>
   <path class="cutter" d="M328.82 188.01L328.82 56L321.68 53L314.53 56L307.39 53L300.25 56L300.25 188.01A14.29 3.43 0 0 0 328.82 188.01Z"/>
   <line class="arrow" x1="344.53" y1="76" x2="344.53" y2="116"/>
   <text class="label" x="20" y="76">1/4 in end mill, first of {{process.outline_levels:d}} levels,</text>
-  <text class="label" x="20" y="92">Z8.570; anticlockwise round the</text>
+  <text class="label" x="20" y="92">Z.3374; anticlockwise round the</text>
   <text class="label" x="20" y="108">outline, here passing −X</text>
   <line class="leader" x1="230" y1="100" x2="299.53" y2="120"/>
   <circle class="leader-dot" cx="299.53" cy="120" r="2"/>

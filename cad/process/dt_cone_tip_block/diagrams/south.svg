@@ -19,7 +19,7 @@
   <line class="arrow" x1="366.94" y1="66" x2="366.94" y2="96"/>
   <line class="datum" x1="492" y1="215.5" x2="512" y2="215.5"/>
   <text class="datum-label" x="516" y="219.5">Z0 {{process.depth_target_mm:in.4dot}} below S</text>
-  <text class="label" x="470" y="60">1/4 in 90° chamfer mill, its point fed to Z{{process.csk_tip_height_mm:.3f}} mm</text>
+  <text class="label" x="470" y="60">1/4 in 90° chamfer mill, its point fed to Z{{process.csk_tip_height_mm:in.4dot}}</text>
   <text class="label" x="470" y="76">({{process.csk_tip_depth_mm:in.3dot}} down), then once round r {{process.csk_orbit_mm:in.4dot}} (climb):</text>
   <text class="label" x="470" y="92">countersink Ø{{cad.adjuster_csk_dia_in:.3dot}} × 90° at S</text>
   <line class="leader" x1="466" y1="92" x2="414.82" y2="115.5"/>

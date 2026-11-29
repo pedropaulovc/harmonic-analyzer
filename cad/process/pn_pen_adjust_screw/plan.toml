@@ -307,12 +307,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 instruction = "G54 Y0 the blank's axis from the fixed jaw, X0 the head end: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm, Ø.200). Y, before the blank goes in, the vise open: on the fixed jaw's face from the moving-jaw side, G10 L20 P1 Y(the miked O.D./2 − 2.540) in mm; for .2500, Y0.635. X, the blank clamped: its tip level with the blank's axis, on the head end from the left, G10 L20 P1 X-2.540."
+instruction_detailed = "Edge finder (900 rpm, Ø.200). Y, before the blank goes in, the vise open: on the fixed jaw's face from the moving-jaw side, G10 L20 P1 Y(the miked O.D./2 − .1000); for .2500, Y.0250. X, the blank clamped: its tip level with the blank's axis, on the head end from the left, G10 L20 P1 X-.1000."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the top of the O.D., touched with the centre drill over the axis."
-instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI G0 X3.000 Y0.000: over the head end's overhang. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI G0 X.1181 Y0: over the head end's overhang. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
@@ -361,7 +361,7 @@ turning_support = { kind = "chuck_only", chuck_z_mm = -18.669 }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 80 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}}, else re-chuck (Op 80 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.700. Never feed past it."
+instruction = "Set the AR tool square to the axis, its point the leftmost part of tool and holder. Touch the thread end, DRO Z0; spindle stopped, bring the tool's left edge to the jaw fronts: the DRO reads from Z−(the Op 80 length − .295) to Z−{{process.spigot_stickout_mm:in.3dot}}, else re-chuck (Op 80 length over 1.025: face the thread end to 1.025 first, touch Z0 again). The shoulder's Z: −(that length − {{process.shoulder_aim_in:.3dot}}); for 1.020, Z−.7000. Never feed past it."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"

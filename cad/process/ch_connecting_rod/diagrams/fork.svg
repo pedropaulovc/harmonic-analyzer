@@ -28,7 +28,7 @@
   <text class="label" x="20" y="332">then steps of {{process.slot_step_mm:in.3dot}} to the slot's floor, at two</text>
   <text class="label" x="20" y="348">heights. The #49 drill and the reamer have their own</text>
   <text class="label" x="20" y="364">pictures; the centre drill's spot is not drawn.</text>
-  <text class="title" x="470" y="52">Section along fork 1 (Y −25.4), from the front</text>
+  <text class="title" x="470" y="52">Section along fork 1 (Y −1.0000), from the front</text>
   <path class="clamp" d="M543.62 213.57L543.62 289.28L539.53 292.28L535.44 289.28L531.35 292.28L527.26 289.28L523.17 292.28L519.08 289.28L514.99 292.28L510.9 289.28L506.81 292.28L502.72 289.28L498.63 292.28L494.54 289.28L490.45 292.28L486.36 289.28L482.27 292.28L478.18 289.28L474.09 292.28L470 289.28L470 213.57Z"/>
   <rect class="fixture-plate" x="470" y="230" width="29.76" height="30.48"/>
   <path class="fixture-support" d="M543.62 260.48L543.62 289.28L539.53 292.28L535.44 289.28L531.35 292.28L527.26 289.28L523.17 292.28L519.08 289.28L514.99 292.28L510.9 289.28L506.81 292.28L502.72 289.28L498.63 292.28L494.54 289.28L490.45 292.28L486.36 289.28L482.27 292.28L478.18 289.28L474.09 292.28L470 289.28L470 260.48Z"/>
@@ -41,8 +41,8 @@
   <text class="datum-label" x="578.37" y="192.4" text-anchor="end">crown</text>
   <text class="label-halo" x="660.29" y="170" text-anchor="middle">arbor</text>
   <text class="label-halo" x="660.29" y="246.16" text-anchor="middle">cap</text>
-  <text class="label" x="470" y="318">the jaws end at X 170.7 mm and the plate at</text>
-  <text class="label" x="470" y="334">152.4 mm, both behind: the fork overhangs; the</text>
+  <text class="label" x="470" y="318">the jaws end at X 6.7194 and the plate at</text>
+  <text class="label" x="470" y="334">6.000, both behind: the fork overhangs; the</text>
   <text class="label" x="470" y="350">cap passes beyond the crown, below its level,</text>
   <text class="label" x="470" y="366">in the air</text>
   <line class="datum" x1="470" y1="230" x2="494" y2="230"/>

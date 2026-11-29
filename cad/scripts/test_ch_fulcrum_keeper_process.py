@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import _cam_programs
+import _gcode
 import _process_plans
 import cam_nc
 import export_features
@@ -48,7 +49,7 @@ def _post(ctx: dict, out: Path) -> None:
             f"({ctx['comment']})",
             "(Begin preamble)",
             "G17 G90",
-            "G21",
+            "G20",
             "G54",
         ]
         keys = [group[0] if isinstance(group, tuple) else group for group in groups]
@@ -78,7 +79,7 @@ def _post(ctx: dict, out: Path) -> None:
             ]
         if not any(key in ctx["manual"] for key in keys):
             text += ["M5", "G17 G90", "M2"]
-        (out / f"{name}.nc").write_text("\n".join(text) + "\n", encoding="utf-8")
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
 def _findings(ctx: dict, out: Path) -> list:

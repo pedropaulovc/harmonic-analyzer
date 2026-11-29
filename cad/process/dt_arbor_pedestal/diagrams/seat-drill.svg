@@ -33,7 +33,7 @@
   <text class="datum-label" x="514" y="325.63" text-anchor="end">X0: N</text>
   <line class="datum" x1="514" y1="250" x2="614.39" y2="250"/>
   <text class="datum-label" x="618.39" y="254">Y0: W</text>
-  <text class="label" x="470" y="345.63">hole X {{cad.hold_down_hole_z_from_min_mm:.3f}}, Y −{{cad.hold_down_hole_lateral_mm:.3f}} mm</text>
+  <text class="label" x="470" y="345.63">hole X {{cad.hold_down_hole_z_from_min_mm:in.4dot}}, Y −{{cad.hold_down_hole_lateral_mm:in.4dot}}</text>
   <text class="label" x="370" y="385">Looking along the jaws from the right end: F faces you.</text>
   <circle class="cutter" cx="546.67" cy="285.81" r="6.86"/>
 </svg>

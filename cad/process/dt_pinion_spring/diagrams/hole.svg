@@ -27,7 +27,7 @@
   <text class="label" x="605.40" y="238.00">and over it (to scale)</text>
   <line class="leader" x1="603.40" y1="218.00" x2="199.20" y2="228.59"/>
   <circle class="leader-dot" cx="199.20" cy="228.59" r="2"/>
-  <text class="label" x="605.40" y="268.00">point at Z {{process.hole_tip_z_mm:in.3dot}}</text>
+  <text class="label" x="605.40" y="268.00">point at Z {{process.hole_tip_z_mm:in.4dot}}</text>
   <line class="leader" x1="603.40" y1="264.00" x2="179.11" y2="234.69"/>
   <circle class="leader-dot" cx="179.11" cy="234.69" r="2"/>
   <text class="label-halo" x="226.20" y="265.00">spoil plate</text>
@@ -52,7 +52,7 @@
   <line class="datum" x1="62.00" y1="440.00" x2="50.00" y2="440.00"/>
   <text class="datum-label" x="20.00" y="445.00">Y0</text>
   <text class="label" x="322.00" y="428.00">fixed jaw</text>
-  <text class="label" x="355.00" y="476.00">hole: X {{process.hole_x_mm:in.3dot}}, Y {{process.hole_y_mm:in.3dot}}</text>
+  <text class="label" x="355.00" y="476.00">hole: X {{process.hole_x_mm:in.4dot}}, Y {{process.hole_y_mm:in.4dot}}</text>
   <line class="leader" x1="353.00" y1="472.00" x2="115.91" y2="479.91"/>
   <circle class="leader-dot" cx="115.91" cy="479.91" r="2"/>
   <text class="label" x="355.00" y="512.00">the piece, {{process.piece_x_mm:in.2dot}} in from the plate's end</text>

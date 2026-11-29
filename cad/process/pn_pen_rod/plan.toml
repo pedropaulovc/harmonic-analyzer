@@ -404,7 +404,7 @@ sizing = "other"
 instruction = "Shoulder, R{{cad.pivot_corner_radius_max_mm:in.3dot}} MAX corner: the blade on centre height, square to the axis. Spindle stopped: with the .002 feeler leaf on the faced end, touch the blade's chuck-side face on it and set DRO Z to +.002. Bring the blade's chuck-side face on Z−{{process.pivot_len_in:.3dot}}, lock the carriage. Spindle on: plunge to the pivot's O.D., stopping as it marks: the shoulder face square, its corner sharp."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{process.square_corners_mm}}"
-diagram = { file = "diagrams/pivot-blade.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder at Z−.410, plunged to the Ø.125 pivot's O.D.; the groove it plunges next hatched, .165–.315 from the shoulder." }
+diagram = { file = "diagrams/pivot-blade.svg", alt = "To scale: the 1/16 P1 blade's chuck-side face on the shoulder at Z−.4100, plunged to the Ø.125 pivot's O.D.; the groove it plunges next hatched, .165–.315 from the shoulder." }
 
 [[setups.operations]]
 cut_kind = "other"

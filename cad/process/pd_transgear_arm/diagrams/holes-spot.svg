@@ -18,7 +18,7 @@
   <circle class="leader-dot" cx="174.43" cy="365" r="2"/>
   <line class="leader" x1="271.1" y1="349" x2="307.77" y2="365"/>
   <circle class="leader-dot" cx="307.77" cy="365" r="2"/>
-  <text class="title" x="20" y="44">section at the pivot (X13.9), from the RIGHT end (7 px/mm)</text>
+  <text class="title" x="20" y="44">section at the pivot (X.5472), from the RIGHT end (7 px/mm)</text>
   <path class="cutter" d="M285.55 231.03L285.55 56L278.14 53L270.73 56L263.33 53L255.92 56L248.51 53L241.1 56L233.69 53L226.28 56L218.88 53L211.47 56L204.06 53L196.65 56L196.65 231.03A44.45 10.67 0 0 0 285.55 231.03Z"/>
   <line class="arrow" x1="183.1" y1="76" x2="183.1" y2="116"/>
   <text class="label" x="20" y="76">1/2 in end mill, one plunge</text>

@@ -16,7 +16,7 @@
   <circle class="leader-dot" cx="302.09" cy="178.88" r="2"/>
   <text class="label" x="260" y="360">#49 drill's shank (the rod) in the space</text>
   <text class="label" x="260" y="376">on tap 1's tooth's left: the tooth's centre</text>
-  <text class="label" x="260" y="392">t = the rod's middle + {{process.half_pitch_mm:.3f}}</text>
+  <text class="label" x="260" y="392">t = the rod's middle + {{process.half_pitch_mm:in.4dot}}</text>
   <line class="leader" x1="258" y1="346" x2="321.16" y2="254.88"/>
   <circle class="leader-dot" cx="321.16" cy="254.88" r="2"/>
   <text class="label" x="695.58" y="217.28" text-anchor="end">jaws' left side</text>

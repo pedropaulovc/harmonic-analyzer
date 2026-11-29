@@ -48,6 +48,9 @@ if _untraveled := sorted(set(CAM_STEMS) - set(_process_plans.TRAVELER_STEMS)):
 SCRIPTS_DIR = Path(__file__).resolve().parent
 # Executed by freecadcmd, never imported on the host: an input of every cam task.
 RUNTIME_PATH = SCRIPTS_DIR / "_freecad_cam_runtime.py"
+# The runtime imports it in freecadcmd to write the recipe's own sections in
+# inches (``to_inches``): its text shapes the posted bytes too.
+GCODE_PATH = SCRIPTS_DIR / "_gcode.py"
 # The shop inventory's CNC records, where cam_nc.verify's jaw-clearance floor
 # lives: an input of every cam task (the inventory's other files are not).
 CNC_EQUIPMENT_PATH = _shop_equipment.DIRECTORY / "cnc.toml"
@@ -80,7 +83,8 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     (``shop/<name>.toml``), the shop inventory's ``shop-equipment/cnc.toml``
     (``cam_nc.verify``'s jaw-clearance floor lives there; no other inventory
     file is an input, so an unrelated record edit leaves every posted set
-    fresh), the ``recipe`` and the FreeCAD ``runtime``."""
+    fresh), the ``recipe``, the FreeCAD ``runtime`` and the ``gcode`` module
+    it writes the recipe's own sections in inches with."""
     family = _process_plans.family_parts(stem, PROCESS_ROOT)
     bundles: dict[str, Path] = {}
     for part in family.values():
@@ -94,6 +98,7 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
         "shop-equipment/cnc.toml": CNC_EQUIPMENT_PATH,
         "recipe": recipe_path(stem),
         "runtime": RUNTIME_PATH,
+        "gcode": GCODE_PATH,
     }
 
 

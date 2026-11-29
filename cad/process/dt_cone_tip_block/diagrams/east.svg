@@ -20,7 +20,7 @@
   <line class="datum" x1="472" y1="117.2" x2="492" y2="117.2"/>
   <text class="datum-label" x="496" y="121.2">Z0 E skimmed (high point less {{process.east_skim_mm:in.3dot}})</text>
   <text class="label" x="20" y="110">1/2 in end mill: one {{process.east_skim_mm:in.3dot}} skim at Z0,</text>
-  <text class="label" x="20" y="126">the pass at Y-5.850 running −X (into the page)</text>
+  <text class="label" x="20" y="126">the pass at Y-.2303 running −X (into the page)</text>
   <line class="leader" x1="150" y1="100" x2="346.9" y2="77.2"/>
   <circle class="leader-dot" cx="346.9" cy="77.2" r="2"/>
   <text class="label" x="560" y="320">N (fixed jaw)</text>

@@ -23,7 +23,7 @@
   <text class="datum-label" x="780" y="97.8">Y0</text>
   <circle class="cutter" cx="411.77" cy="195.21" r="10"/>
   <line class="arrow" x1="425.77" y1="195.21" x2="471.77" y2="195.21"/>
-  <text class="label-halo" x="371.77" y="221.21">1/2 in end mill, pd-platen-01-bar-skim's pass Y-64.395, +X</text>
+  <text class="label-halo" x="371.77" y="221.21">1/2 in end mill, pd-platen-01-bar-skim's pass Y-2.5352, +X</text>
   <text class="label-halo" x="411.77" y="267.03" text-anchor="middle">skimmed {{process.bar_skim_mm:in.3dot}} here (hatched)</text>
   <line class="dims" x1="50" y1="342" x2="197.6" y2="342"/>
   <line class="dims" x1="50" y1="320" x2="50" y2="348"/>

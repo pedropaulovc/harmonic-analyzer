@@ -326,8 +326,8 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top. The piece bonded to it, its left end {{process.piece_x_mm:in.2dot}} from the plate's left end and its back edge {{process.piece_y_mm:in.2dot}} off the fixed jaw; the cover bonded on it on its 1/2 in face, its left end flush with the piece's, centred across it. Each bond: blue tape on both faces, thick CA between (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}})."
-datum = "Program dt-pinion-spring-01-hole (cam:dt_pinion_spring). G54: X0 the plate's left end, Y0 the fixed jaw's face (+Y toward it), Z0 the plate's bare top right of the tape. The hole at X {{process.hole_x_mm:in.3dot}} Y {{process.hole_y_mm:in.3dot}}; the R plane 1 mm over the cover's highest top."
-diagram = { file = "diagrams/hole.svg", alt = "dt-pinion-spring-01-hole T1, to scale. A section across the jaws through the hole: the spoil plate on a 1 in parallel at each jaw, its back edge on the fixed jaw; on its tape the piece, on the piece's tape the cover, the #30 drill at its last peck through the cover and the strip, its point at Z {{process.hole_tip_z_mm:in.3dot}}, in the plate. Below, plan of the plate's left end: the piece, the cover over its left end and the hole's station." }
+datum = "Program dt-pinion-spring-01-hole (cam:dt_pinion_spring). G54: X0 the plate's left end, Y0 the fixed jaw's face (+Y toward it), Z0 the plate's bare top right of the tape. The hole at X {{process.hole_x_mm:in.4dot}} Y {{process.hole_y_mm:in.4dot}}; the R plane .039 over the cover's highest top."
+diagram = { file = "diagrams/hole.svg", alt = "dt-pinion-spring-01-hole T1, to scale. A section across the jaws through the hole: the spoil plate on a 1 in parallel at each jaw, its back edge on the fixed jaw; on its tape the piece, on the piece's tape the cover, the #30 drill at its last peck through the cover and the strip, its point at Z {{process.hole_tip_z_mm:in.4dot}}, in the plate. Below, plan of the plate's left end: the piece, the cover over its left end and the hole's station." }
 envelope = { x_span_mm = ["{{process.blank_length_mm}}"], y_span_mm = ["{{process.blank_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.cover_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.hole_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_30_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{process.piece_end_x_mm}}"], seat = "spoil plate", seat_mm = ["{{process.plate_from_x_mm}}", "{{process.plate_to_x_mm}}"], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop owner", pieces = [{ name = "piece", kind = "part", area_mm2 = "{{process.blank_area_mm2}}", width_mm = "{{process.blank_width_mm}}" }] } }
@@ -338,7 +338,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 the plate's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), G10 L20 P1 Y-2.540. X: its tip .10 below the plate top, on the plate's left end from the left, G10 L20 P1 X-2.540. Edge finder out."
+instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), G10 L20 P1 Y-.1000. X: its tip .10 below the plate top, on the plate's left end from the left, G10 L20 P1 X-.1000. Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
@@ -394,13 +394,13 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: G10 L20 P1 Z0.051 (mm: .002 in)."
+instruction = "Console M6 T1 (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, the stack (spindle stopped): drag the same leaf under the tip on the cover's top over the hole's station; read Z (mm). Height = reading − 0.051." },
-  { kind = "check", text = "Height {{process.cover_top_min_mm:.2f}}–{{process.cover_top_max_mm:.2f}} mm." },
+  { kind = "action", text = "Check, the stack (spindle stopped): drag the same leaf under the tip on the cover's top over the hole's station; read Z. Height = reading − .0020." },
+  { kind = "check", text = "Height {{process.cover_top_min_mm:in.4dot}}–{{process.cover_top_max_mm:in.4dot}}." },
   { kind = "action", text = "Push test: jog Z up clear. Push the cover hard along and across with a thumb; try to lift each corner of the piece with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Out of band or any movement: op 160, then ops 90–150 again." },

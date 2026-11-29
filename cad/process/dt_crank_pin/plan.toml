@@ -191,17 +191,17 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_x_mm}}
 
 [[setups.operations]]
 instruction = "G54 X0 the big end's rim: edge finder (900 rpm)."
-instruction_detailed = "The Ø.200 edge finder in the collet. Spindle stopped: centre it by eye over the pin's axis at the big end, then lower its tip onto a .002 feeler leaf on the pin's top; note that machine Z, and keep Y there. Raise, move left of the big end; at 900 rpm lower the tip to .007 under the noted Z (the crown there stands about .003 proud of the rim). Touch the big end from the left: G10 L20 P1 X-2.616 (finder radius + .003)."
+instruction_detailed = "The Ø.200 edge finder in the collet. Spindle stopped: centre it by eye over the pin's axis at the big end, then lower its tip onto a .002 feeler leaf on the pin's top; note that machine Z, and keep Y there. Raise, move left of the big end; at 900 rpm lower the tip to .007 under the noted Z (the crown there stands about .003 proud of the rim). Touch the big end from the left: G10 L20 P1 X-.1030 (finder radius + .003)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Y0 the pin's axis: edge finder on both sides of the overhang, Y0 at the midpoint."
-instruction_detailed = "Raise the finder above the pin's top; MDI G0 X{{process.y_pickup_x_mm:.3f}} (its edge then stops at X .200, clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower its tip to the pin's axis height (half the miked big end under the top noted in Op 30). Touch that side and note the machine Y. Raise it, cross over to the fixed-jaw side, lower it again and touch; note that Y. Raise it, MDI G0 to the midpoint of the two: G10 L20 P1 Y0."
+instruction_detailed = "Raise the finder above the pin's top; MDI G0 X{{process.y_pickup_x_mm:in.4dot}} (its edge then stops at X .2000, clear of the jaws); jog Y until it is clear of the pin on the moving-jaw side and lower its tip to the pin's axis height (half the miked big end under the top noted in Op 30). Touch that side and note the machine Y. Raise it, cross over to the fixed-jaw side, lower it again and touch; note that Y. Raise it, MDI G0 to the midpoint of the two: G10 L20 P1 Y0."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the pin's top at the hole, touched with the centre drill over the axis."
-instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI G0 X{{cad.ring_hole_x_mm:.3f}} Y0.000: over the hole's station. Spindle stopped, its tip just dragging a .002 feeler leaf on the pin's top: G10 L20 P1 Z0.051."
+instruction_detailed = "Console M6 T1 (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI G0 X{{cad.ring_hole_x_mm:in.4dot}} Y0.000: over the hole's station. Spindle stopped, its tip just dragging a .002 feeler leaf on the pin's top: G10 L20 P1 Z.0020."
 feed = "hand"
 
 [[setups.operations]]

@@ -30,7 +30,7 @@
   <text class="label" x="300" y="122">2 rough levels {{process.nose_finish_stock_mm:in.3dot}} off, then the finish, {{process.nose_past_mm:in.3dot}} below O</text>
   <line class="leader" x1="190.3" y1="147.5" x2="300" y2="160"/>
   <circle class="leader-dot" cx="190.3" cy="147.5" r="2"/>
-  <text class="label" x="300" y="164">tap: spot, #7 through; X {{cad.lever_tap_height_mm:.3f}}, Y −{{cad.lever_tap_lateral_mm:.3f}} mm</text>
+  <text class="label" x="300" y="164">tap: spot, #7 through; X {{cad.lever_tap_height_mm:in.4dot}}, Y −{{cad.lever_tap_lateral_mm:in.4dot}}</text>
   <line class="leader" x1="235" y1="165" x2="300" y2="200"/>
   <circle class="leader-dot" cx="235" cy="165" r="2"/>
   <text class="label" x="300" y="204">the sawn stub, cut away by the profile</text>

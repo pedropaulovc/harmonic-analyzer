@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" width="780" height="430" font-family="sans-serif" font-size="13">
   <!-- Setup 2, a new riser only. Sizes from the plan's [parameters]: bars 1/4 in square (blank_width_in), riser 1 in tall (riser_parallel_height_mm) and .92-.96 wide (riser_width_min/max_mm, drawn .94), two 3 in blocks end to end centred on the 6.247 in jaws (vise_jaw_width_mm), jaws 1.770 in tall (vise_jaw_height_mm), the ends .75 in past the jaw side (end_protrusion_mm). The jaws' depth across the vise and the vise body are not on record: drawn schematic. The two blocks .94 along the jaws (drawn), 3 in across them (the 1 x 3 in bar's width), side by side, centred along the jaws; 1 in tall on the 1 in pair of parallels (parallels-lms-6745, 1/8 in thick: the set's thickness as the shaft plans restate it, parallel_thickness_mm; its length is not on record and is drawn schematic). Their tops 2.000 in over the bed, .230 over the jaw tops. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7 = 20 px above, 40 px in the end view), on ch-amplitude-bar-00-riser-face's pass at Y -38.100 (cutter centre), the middle of the 13 passes and one wholly over the blocks, travelling +X (ch-amplitude-bar-00-riser-face alternates: Y0 +X, -6.35 -X, ... -38.1 +X). Its tip .005 under the higher top (riser_face_mm 0.127). Its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (2.00 in out of the collet, half_mill_projection_min_mm; the collet is not drawn, its size is not on record). -->
   <rect class="paper" x="0" y="0" width="780" height="430"/>
-  <text class="title" x="20" y="24">Setup 2, ch-amplitude-bar-00-riser-face on its Y −1.500 pass: from above (1 in = 40 px); end view from the left (1 in = 80 px)</text>
+  <text class="title" x="20" y="24">Setup 2, ch-amplitude-bar-00-riser-face on its Y −1.5000 pass: from above (1 in = 40 px); end view from the left (1 in = 80 px)</text>
   <rect class="clamp" x="70" y="100" width="249.88" height="20"/>
   <rect class="clamp" x="70" y="240" width="249.88" height="20"/>
   <text class="label-on-clamp" x="76" y="115">fixed jaw, 6.247 long</text>
@@ -19,7 +19,7 @@
   <text class="datum-label" x="34" y="114">Y0</text>
   <line class="leader" x1="141.34" y1="280" x2="181.34" y2="189"/>
   <circle class="leader-dot" cx="181.34" cy="189" r="2"/>
-  <text class="label" x="74" y="292">the 1/2 in end mill on the Y −1.500 pass, +X;</text>
+  <text class="label" x="74" y="292">the 1/2 in end mill on the Y −1.5000 pass, +X;</text>
   <text class="label" x="74" y="308">13 passes .250 apart, Y0 to −3.000, past both jaw sides</text>
   <line class="leader" x1="278.54" y1="160" x2="228.54" y2="160"/>
   <circle class="leader-dot" cx="228.54" cy="160" r="2"/>

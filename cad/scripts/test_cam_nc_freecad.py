@@ -111,3 +111,9 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     assert "%msg TOOL CHANGE: T1 1/2 in endmill, SET SPINDLE TO 2250 RPM" in text
     assert "%msg TOOL CHANGE: T8 probe, SPINDLE OFF - PROBE IN" in text
     assert not any(line.startswith("%msg TOOL CHANGE:") and "001" in line for line in text.splitlines())
+    # Every file is posted in inches (G20, no G21), the manual section's
+    # millimetre line and the header's tool diameters too.
+    for name, _ops in _PROGRAMS:
+        assert _gcode.check_inches(_gcode.read_program(tmp_path / f"{name}.nc")) == [], name
+    assert "G0 Z0.7874" in text.splitlines()
+    assert "(T2 D=0.7500 3/4 in endmill)" in text.splitlines()

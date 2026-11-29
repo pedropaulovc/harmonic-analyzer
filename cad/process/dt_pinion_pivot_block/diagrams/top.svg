@@ -27,7 +27,7 @@
   <text class="label-halo" x="170" y="268" text-anchor="middle">waste</text>
   <path class="cutter" d="M303.85 183.59L303.85 75.89L253.05 75.89L253.05 183.59A25.4 6.1 0 0 0 303.85 183.59Z"/>
   <text class="label" x="20" y="74">1/2 in end mill, level 1 of 3</text>
-  <text class="label" x="20" y="90">(Z 27.178 mm), pass Y -22.538:</text>
+  <text class="label" x="20" y="90">(Z 1.0700), pass Y -.8873:</text>
   <text class="label" x="20" y="106">+X, out of the page; levels</text>
   <text class="label" x="20" y="122">down to the height</text>
   <line class="leader" x1="200" y1="130" x2="252.45" y2="150"/>

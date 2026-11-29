@@ -1,0 +1,271 @@
+"""Every traveler prints in inches, as every NC program is posted (G20).
+
+Owner ruling (2026-11-29): every NC program is posted in G20 inches and every
+controller value a traveler prints is in inches; the whole traveler is inch,
+with no G20/G21 switching. ``_gcode.check_inches`` holds the posted files to
+it; this holds the plans and their pictures, the text the operator reads and
+types from: across every printed string of an enrolled plan (its data
+fields, the keys ending ``_mm`` that prechips computes with, are not printed)
+and the text of every picture beside it,
+
+- no ``G20`` or ``G21``: nothing switches the controller's units, and the
+  standing instructions state them once;
+- no binding prints a ``*_mm`` key in millimetres: it takes the ``in``
+  prefix (``{{process.x_mm:in.4dot}}``), which prints it in inches;
+- no length is marked ``mm`` (a number, or a binding, followed by "mm");
+- an axis word with a written value (``G10 L20 P1 Y-.1000``, ``MDI G0
+  X-1.0236``, "level 1 (Z .9700)") is zero or carries the posted file's four
+  places, so it reads as the inch value the controller holds;
+- no ``$#`` and no ``G10 L2``: FluidNC reports ``$#`` in mm whatever the
+  modal units (``report_inches`` is off), while G10 L2 reads its value in the
+  modal G20 inches, so "G10 L2 P1 Z(that Z − d)" would mix them. A zero is
+  shifted instead at the stopped tool with ``G10 L20 P1 Z(the DRO Z + d)``,
+  the DRO being CNCjs's work position, which it shows in the modal units
+  (Main 2026-11-29, option B); each such step names its own effect ("lowers
+  Z0", "raises Z0", "moves X0 toward +X"), and its sign must agree with it
+  (:func:`test_a_g10_l20_shift_moves_the_zero_the_way_l2_did`).
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+import _process_plans
+
+UNIT_WORD = re.compile(r"\bG2[01]\b")
+# FluidNC's offsets report and the offset set from it.
+OFFSET_READ = re.compile(r"\$#|\bG10 L2 ")
+# A zero shifted at the stopped tool: G10 L20 P1 A(the DRO A ± d), then the
+# effect it names in the same string.
+SHIFT = re.compile(r"G10 L20 P1 ([XYZ])\(the DRO \1 ([+−-]) ")
+SHIFT_EFFECT = re.compile(r"\b(lowers|raises) Z0\b|\b[XY]0 (?:\S+ )?toward ([+−-])[XY]\b")
+# A binding of a millimetre key (a length, or a feed per minute) printed
+# without the ``in`` prefix. A ``*_count_mm`` key is a count and a
+# ``*_deg_mm`` key an angle (the feature flattener suffixes every feature
+# value _mm), not a length.
+MM_BINDING = re.compile(r"\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?[a-z0-9_]*(?<!_count)(?<!_deg)_mm(?:_min)?(?::(?!in\b|in\.)[^}]*)?\}\}")
+# An axis or feed word whose value is a binding: it must print inches, from a
+# ``*_in`` key or through the ``in`` prefix (a key named without its unit,
+# ``cad.bore_from_a``, holds millimetres).
+WORD_BINDING = re.compile(r"(?<![\w.{-])[XYZF]\s?[−-]?\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?([a-z0-9_]+)(?::([^}]*))?\}\}")
+# A length marked in millimetres: "24.638 mm", "{{...}} mm" (not "px/mm").
+MM_LENGTH = re.compile(r"(?:\d|\}\})\s?mm\b(?!/)")
+# An axis word with a written value: X, Y or Z then a number, not a size
+# ("X 2 in"), a scale, a part number's letter ("A 1B12-Y324") or a standard
+# ("ASME Y14.5").
+AXIS_WORD = re.compile(r"(?<![\w.{-])(?<!ASME )([XYZ])\s?([−-]?(?:\d*\.\d+|\d+))(?!\d|\.\d|\s?(?:px|°|in\b))")
+_SVG = "{http://www.w3.org/2000/svg}"
+# A metric marking the operator reads off a bought tool or gauge (not a
+# controller value), by plan: the exact text, which may stay marked mm, and
+# why. Nothing else in a traveler is marked mm.
+_AIR = "the AVL055 air chamfer tool's own depth dial, set in mm"
+_DTI = "a reading off the shop's lever indicator (gauges.dti), graduated in 0.001 mm"
+_HEX = "the bought metric hex bit or key for the M8 socket screw, and its catalogue id"
+_CHAMFER = {"inserts, depth 0.2 mm": _AIR}
+_M8_HEX = {
+    "hex-bit-5mm": _HEX,
+    "5 mm hex bit": _HEX,
+    "Lever indicator, 0.001 mm": _DTI,
+}
+# The slitting saw's arbor: its M8 screw's key, and the saw's runout on the DTI.
+_SLITTING_SAW = {"× {{process.saw_axial_reading_per_in_mm:.1f}} mm": _DTI, "(5 mm hex key)": _HEX}
+METRIC_MARKINGS: dict[str, dict[str, str]] = {
+    "ch_amplitude_bar": _M8_HEX
+    | _SLITTING_SAW
+    | {"±{{process.sweep_zero_return_mm:.3f}} mm": _DTI, "{{process.saw_axial_nominal_mm:.3f}} mm": _DTI},
+    "ch_channel_lever": _CHAMFER,
+    "ch_connecting_rod": _M8_HEX | _SLITTING_SAW | _CHAMFER | {"{{process.slot_saw_axial_nominal_mm:.3f}} mm": _DTI},
+    "ch_fulcrum_keeper": _CHAMFER,
+    "ch_pivot_bracket": _CHAMFER,
+    "ch_rocker_strap_tl_sub_plate": _CHAMFER,
+    "dt_arbor_pedestal": _CHAMFER,
+    "dt_cone_swing_platform": _CHAMFER | {"HHIP 3901-0076, 23-30 mm": "the bought screw jack's catalogue height range"},
+    "dt_cone_tip_block": _M8_HEX | _CHAMFER | {"hex socket screw, 5 mm": _HEX, "0.10 mm, of swing": _DTI},
+    "dt_crank_arm": _CHAMFER,
+    "dt_crankshaft": {"{{process.dti_x0_mm:.3f}} mm": _DTI, "{{process.pin_level_dti_mm:.2f}} mm": _DTI},
+    "dt_pinion_arbor": {"{{process.pin_square_dti_mm:.3f}} mm": _DTI},
+    "dt_pinion_bracket": _CHAMFER,
+    "dt_pinion_pivot_block": _CHAMFER,
+    "mg_magnifying_bracket": _CHAMFER,
+    "mg_wheel_bar": _CHAMFER,
+    "ms_stick": _CHAMFER
+    | {
+        "0.1 mm flat tip": "the ESAO engraving bit's own tip marking",
+        "the 0.1 mm flat": "the ESAO engraving bit's own tip marking",
+        "0.1 mm tip": "the ESAO engraving bit's own tip marking",
+    },
+    "ms_stop_block": _CHAMFER,
+    "pd_platen": _CHAMFER,
+    "pd_platen_bottom_guide": _CHAMFER,
+    "pd_platen_guide": _CHAMFER,
+    "pd_support_bar": _CHAMFER,
+    "pd_transgear_arm_plate": _CHAMFER,
+    "pd_transgear_disc_hub": {"within .025 mm": _DTI},
+    "pd_transgear_drive_collar": {"within .013 mm": _DTI},
+    "pd_transgear_knob_bush": {
+        "{{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator": _DTI,
+        "{{process.pin_tilt_reading_max_mm:.3f}} mm in Op 180": _DTI,
+    },
+    "pd_transgear_thumbnut": {".001 mm": _DTI, ".025 mm on the test indicator": _DTI},
+    "pn_pen_frame": _CHAMFER,
+    "pn_pen_hanger": _CHAMFER
+    | {
+        "stands 35 mm": "the rectangular gauge block's own metric 35 x 9 mm section",
+        "1.000 x 9 mm end, one 35 x 9 mm side": "the rectangular gauge block's own metric 35 x 9 mm section",
+        "1.000 x 35 mm face": "the rectangular gauge block's own metric 35 x 9 mm section",
+    },
+    "pn_pen_rod": {
+        "5 x 5 mm C36000 brass key stock": "the bought DIN 6880 key stock's metric size",
+        "c360-square-5mm-key": "the stock catalogue id",
+        "The 5 mm brass key stock": "the bought DIN 6880 key stock's metric size",
+        "from the 5 mm brass key stock": "the bought DIN 6880 key stock's metric size",
+    },
+    "pn_pen_v_block": _CHAMFER,
+    "sh_column_clamp": {"set its depth to 0.2 mm": _AIR},
+}
+
+
+def printed(value: object, where: str) -> Iterator[tuple[str, str]]:
+    """(where, text) for each printed string: a key in millimetres (``_mm``,
+    ``_mm_min``, ``_mm_rev``) holds data prechips computes with, not text it
+    prints."""
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if not re.search(r"_mm(?:_|$)", key):
+                yield from printed(item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            yield from printed(item, f"{where}[{i}]")
+
+
+def picture_text(path: Path) -> Iterator[tuple[str, str]]:
+    root = ET.parse(path).getroot()
+    for i, text in enumerate(root.iter(f"{_SVG}text")):
+        yield f"{path.name}<text {i}>", "".join(text.itertext())
+
+
+def findings(texts: Iterator[tuple[str, str]], markings: dict[str, str] | None = None) -> list[str]:
+    found = []
+    for where, text in texts:
+        for marking in markings or {}:
+            text = text.replace(marking, "")
+        found += [f"{where}: {m[0]} switches the controller's units" for m in UNIT_WORD.finditer(text)]
+        found += [f"{where}: {m[0]} prints millimetres" for m in MM_BINDING.finditer(text)]
+        found += [f"{where}: {text[max(0, m.start() - 24):m.end()]!r} is marked mm" for m in MM_LENGTH.finditer(text)]
+        for m in AXIS_WORD.finditer(text):
+            value = m[2].replace("−", "-")
+            if float(value) != 0 and len(value.partition(".")[2]) != 4:
+                found.append(f"{where}: {m[0]} is not an inch value to four places")
+        for m in WORD_BINDING.finditer(text):
+            key, spec = m[1], m[2] or ""
+            if not (spec.startswith("in") or key.endswith(("_in", "_mm", "_mm_min"))):
+                found.append(f"{where}: {m[0]} prints a key not named in inches without the in prefix")
+        found += [f"{where}: {m[0].strip()} reads or sets G54 in FluidNC's report units (mm)" for m in OFFSET_READ.finditer(text)]
+        shifts = list(SHIFT.finditer(text))
+        for m, after in zip(shifts, [*(s.start() for s in shifts[1:]), len(text)]):
+            effect = SHIFT_EFFECT.search(text, m.end(), after)
+            # "+ d" makes the stopped tool read d higher: the zero moved d
+            # toward −: Z0 lower, X0 toward −X.
+            wanted = ("lowers", "−") if m[2] == "+" else ("raises", "+")
+            if effect is None:
+                found.append(f"{where}: {m[0]}…) names no effect (lowers/raises Z0, X0/Y0 toward ±)")
+            elif (effect[1] or effect[2].replace("-", "−")) not in wanted:
+                found.append(f"{where}: {m[0]}…) {effect[0]}: the sign moves the zero the other way")
+    return found
+
+
+def plan_findings(stem: str) -> list[str]:
+    path = _process_plans.plan_path(stem)
+    texts = list(printed(tomllib.loads(path.read_text(encoding="utf-8")), "plan"))
+    for svg in sorted((path.parent / "diagrams").glob("*.svg")):
+        texts += picture_text(svg)
+    return findings(iter(texts), METRIC_MARKINGS.get(stem))
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_traveler_prints_controller_values_in_inches(stem: str) -> None:
+    assert plan_findings(stem) == []
+
+
+def test_millimetre_controller_values_are_caught() -> None:
+    plan = {
+        "setups": [{
+            "operations": [{
+                "instruction": "MDI G0 X-26.000, then send G20: the DRO reads inches.",
+                "instruction_detailed": "G10 L20 P1 Y-2.540; face to Z {{cad.top_mm:.3f}} mm.",
+                "inspection": "Level 1 (Z 24.638 mm); the hole at Y{{process.y_mm}}.",
+            }],
+            "envelope": {"x_span_mm": ["{{process.length_mm}}"]},
+        }],
+    }
+    assert findings(printed(plan, "plan")) == [
+        "plan.setups[0].operations[0].instruction: G20 switches the controller's units",
+        "plan.setups[0].operations[0].instruction: X-26.000 is not an inch value to four places",
+        "plan.setups[0].operations[0].instruction_detailed: {{cad.top_mm:.3f}} prints millimetres",
+        "plan.setups[0].operations[0].instruction_detailed: 'ce to Z {{cad.top_mm:.3f}} mm' is marked mm",
+        "plan.setups[0].operations[0].instruction_detailed: Y-2.540 is not an inch value to four places",
+        "plan.setups[0].operations[0].inspection: {{process.y_mm}} prints millimetres",
+        "plan.setups[0].operations[0].inspection: 'Level 1 (Z 24.638 mm' is marked mm",
+        "plan.setups[0].operations[0].inspection: Z 24.638 is not an inch value to four places",
+    ]
+    inch = {
+        "instruction": "MDI G0 X-1.0236. G10 L20 P1 Y-.1000, then Z0; face to Z {{cad.top_mm:in.4dot}}"
+        " in levels of {{process.step_mm:in.3dot}}, the 2 in parallels at 4 px/mm, X 2 in long.",
+    }
+    assert findings(printed(inch, "plan")) == []
+    # An MDI feed from a mm/min key, a position from a key named without
+    # its unit: both print millimetres under G20.
+    mdi = {"instruction": "MDI G1 X{{cad.bore_from_a:.3f}} F{{process.drill_feed_mm_min:.1f}}; Y{{cad.row_in:.4dot}}."}
+    assert findings(printed(mdi, "plan")) == [
+        "plan.instruction: {{process.drill_feed_mm_min:.1f}} prints millimetres",
+        "plan.instruction: X{{cad.bore_from_a:.3f}} prints a key not named in inches without the in prefix",
+    ]
+    # A listed marking stays; the same length elsewhere does not.
+    tool = {"instruction": "The deburr tool set to depth 0.2 mm; the edge 0.2 mm wide."}
+    assert findings(printed(tool, "plan"), {"depth 0.2 mm": "the tool's dial"}) == [
+        "plan.instruction: 'ool set to ; the edge 0.2 mm' is marked mm",
+    ]
+
+
+def _fluidnc_g10(l: int, offset: float, machine: float, tlo: float, value: float) -> float:
+    """The G54 offset FluidNC v3.7.8 stores (GCode.cpp): L2 the value, L20
+    the machine position less the tool length offset less the value."""
+    return value if l == 2 else machine - tlo - value
+
+
+@pytest.mark.parametrize(("offset", "machine", "tlo", "d"), [(-6.1234, -2.5000, -1.3125, 0.0100), (-3.0, -0.75, 0.4, 1.0)])
+def test_a_g10_l20_shift_moves_the_zero_the_way_l2_did(offset: float, machine: float, tlo: float, d: float) -> None:
+    # The DRO's work position at the stopped tool.
+    dro = machine - tlo - offset
+    # L2 Z(that Z − d), Z0 lower, is L20 Z(the DRO Z + d); L2 Z(that Z + d),
+    # Z0 higher, is L20 Z(the DRO Z − d). Whatever tool is in.
+    lower = _fluidnc_g10(2, offset, machine, tlo, offset - d)
+    assert _fluidnc_g10(20, offset, machine, tlo, dro + d) == pytest.approx(lower) and lower < offset
+    higher = _fluidnc_g10(2, offset, machine, tlo, offset + d)
+    assert _fluidnc_g10(20, offset, machine, tlo, dro - d) == pytest.approx(higher) and higher > offset
+    shift = {
+        "instruction": "Send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − .0100)."
+        " Stopped: G10 L20 P1 Z(the DRO Z + .0100) lowers Z0 .010; G10 L20 P1 Z(the DRO Z − .0100) lowers Z0 back."
+        " G10 L20 P1 X(the DRO X − t) moves X0 t toward +X; G10 L20 P1 Y(the DRO Y + s).",
+    }
+    assert findings(printed(shift, "plan")) == [
+        "plan.instruction: $# reads or sets G54 in FluidNC's report units (mm)",
+        "plan.instruction: G10 L2 reads or sets G54 in FluidNC's report units (mm)",
+        "plan.instruction: G10 L20 P1 Z(the DRO Z − …) lowers Z0: the sign moves the zero the other way",
+        "plan.instruction: G10 L20 P1 Y(the DRO Y + …) names no effect (lowers/raises Z0, X0/Y0 toward ±)",
+    ]
+
+
+def test_every_listed_marking_is_in_its_plan() -> None:
+    for stem, markings in METRIC_MARKINGS.items():
+        directory = _process_plans.plan_path(stem).parent
+        text = "".join(p.read_text(encoding="utf-8") for p in [directory / "plan.toml", *directory.glob("diagrams/*.svg")])
+        assert [m for m in markings if m not in text] == [], stem

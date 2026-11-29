@@ -346,8 +346,8 @@ instruction = "Clamp plate A on its blocks as the setup's holding says, A face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:.3f}}. Edge finder on the left end: G10 L20 P1 X{{process.x_set_mm:.3f}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:.3f}}."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:.3f}}. Edge finder (900 rpm): on the left end from the left, 1/2 in behind the front edge, clear of the left block: G10 L20 P1 X{{process.x_set_mm:.3f}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:.3f}} (entries allow for its .100 radius). Edge finder out."
+instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder on the left end: G10 L20 P1 X{{process.x_set_mm:in.4dot}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder (900 rpm): on the left end from the left, 1/2 in behind the front edge, clear of the left block: G10 L20 P1 X{{process.x_set_mm:in.4dot}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:in.4dot}} (entries allow for its .100 radius). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]
@@ -420,8 +420,8 @@ instruction = "Clamp plate B on its blocks as the setup's holding says, B face u
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:.3f}}. Edge finder on the right end: G10 L20 P1 X{{process.x_set_b_mm:.3f}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:.3f}}."
-instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:.3f}}. Edge finder (900 rpm): on the right end from the right, 1/2 in behind the front edge, clear of the right block: G10 L20 P1 X{{process.x_set_b_mm:.3f}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:.3f}} (entries allow for its .100 radius). Edge finder out."
+instruction = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder on the right end: G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}; on the back edge: G10 L20 P1 Y{{process.y_set_mm:in.4dot}}."
+instruction_detailed = "Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet). Its tip just dragging a .002 feeler leaf on the plate top: G10 L20 P1 Z{{process.z_set_mm:in.4dot}}. Edge finder (900 rpm): on the right end from the right, 1/2 in behind the front edge, clear of the right block: G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}; on the back edge from behind: G10 L20 P1 Y{{process.y_set_mm:in.4dot}} (entries allow for its .100 radius). Edge finder out."
 feed = "hand"
 
 [[setups.operations]]

@@ -9,7 +9,12 @@ the machine, and compare it with positions derived from the part's
 ``features.toml``. :func:`cycle_time` reads the same file for the time each
 program spends cutting, feeding through the air and rapiding.
 
-Only absolute, linear-unit programs (G90 G21, feed per minute) are modelled.
+Only absolute programs with feed per minute are modelled. Every posted
+program runs in inches (``G20``, :func:`check_inches`); the reader converts
+each length and feed to millimetres (mm/min) as it reads, under whichever of
+``G20``/``G21`` is in force, so every check and :func:`cycle_time` works in
+the millimetres the recipes compute in. :func:`to_inches` writes a line a
+recipe wrote in millimetres in inches, as the post does.
 Arcs may lie in any principal plane (G17/G18/G19) with I/J/K centre offsets
 relative to their start; the R form is refused, not modelled. Endpoint checks
 see an arc's endpoints, which is enough for every check here because each
@@ -27,8 +32,19 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 _COMMENT = re.compile(r"\(.*?\)|;.*")
-_WORD = re.compile(r"([A-Z])\s*(-?\d*\.?\d+)")
-_TOL_MM = 0.002
+_WORD = re.compile(r"([A-Z])\s*([+-]?\d*\.?\d+)")
+# The same words as written, in either case (the controller reads both).
+_ANY_CASE_WORD = re.compile(_WORD.pattern, re.IGNORECASE)
+# Two posted inch values each round within 0.00127 mm (INCH_PLACES), so a
+# step between two posted positions is off its true value by up to 0.00254 mm.
+_TOL_MM = 0.003
+MM_PER_INCH = 25.4
+# The places a posted inch value carries: FreeCAD's grbl post with --inches
+# writes 4.
+INCH_PLACES = 4
+# The words that carry a length (or, F, a length per minute): converted
+# between units. G, M, S, T, and G10's L and P, are not.
+_LENGTH_LETTERS = frozenset("XYZIJKRQF")
 # A plunge requested at a point lands on the toolpath vertex nearest it.
 _ENTRY_TOL_MM = 0.01
 # The machine's rapid rate is an ASSUMPTION until the converted PM-30MV's GRBL
@@ -156,6 +172,11 @@ class Program:
     probes: tuple[Probe, ...] = ()
     # Set on the slices :meth:`tool_sections` returns.
     section: int | None = None
+    # Every G20 (inch) and G21 (mm) word in file order, as (line, 20 or 21).
+    units: tuple[tuple[int, int], ...] = ()
+    # Every line holding a length or feed word (an axis of any move, probe or
+    # G10 setting, an arc's centre, a feed): the units read it.
+    length_lines: tuple[int, ...] = ()
 
     @property
     def name(self) -> str:
@@ -197,6 +218,8 @@ class Program:
                 tuple(n for n in self.machine_moves if first <= n < last),
                 tuple(p for p in self.probes if first <= p.line < last),
                 index,
+                tuple(u for u in self.units if first <= u[0] < last),
+                tuple(n for n in self.length_lines if first <= n < last),
             ))
         return sections
 
@@ -219,7 +242,9 @@ def read_program(path: Path) -> Program:
     current position read the values it names. Both record a :class:`Probe`.
     A part move made in incremental mode (G91), an R-form arc and any other
     ``G10`` are refused, not modelled. ``M0`` and ``M6`` record a
-    :class:`Stop`.
+    :class:`Stop`. ``G20``/``G21`` set the units of the words on their own
+    line and after it (millimetres until one does, the controller's power-on
+    mode); every length and feed is recorded in millimetres.
     """
     position: list[float | None] = [None, None, None]
     motion: Motion | None = None
@@ -232,6 +257,9 @@ def read_program(path: Path) -> Program:
     spindle: list[tuple[int, float]] = []
     machine_moves: list[int] = []
     probes: list[Probe] = []
+    units: list[tuple[int, int]] = []
+    length_lines: list[int] = []
+    scale = 1.0
     previous = ""
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         # A CNCjs "%msg" line is the operator's instruction CNCjs shows at the
@@ -249,6 +277,12 @@ def read_program(path: Path) -> Program:
             raise ValueError(f"{Path(path).name}:{number}: text outside a comment, sent as code: {raw.strip()}")
         codes = {value for letter, value in words if letter == "G"}
         mcodes = {value for letter, value in words if letter == "M"}
+        if codes & {20, 21}:
+            if codes >= {20, 21}:
+                raise ValueError(f"{Path(path).name}:{number}: G20 and G21 on one line: {raw.strip()}")
+            units.append((number, 20 if 20 in codes else 21))
+            scale = MM_PER_INCH if 20 in codes else 1.0
+        words = _in_mm(words, scale)
         for kind, code in (("M0", 0), ("M6", 6)):
             if code in mcodes:
                 comment = previous[1:-1].strip() if previous.startswith("(") and previous.endswith(")") else None
@@ -271,6 +305,8 @@ def read_program(path: Path) -> Program:
                 spindle.append((number, value))
             elif letter == "F":
                 feed = value
+        if any(letter in _LENGTH_LETTERS for letter, _value in words):
+            length_lines.append(number)
         axes = {letter: value for letter, value in words if letter in "XYZ"}
         if codes & {28, 30, 53}:
             machine_moves.append(number)
@@ -314,7 +350,51 @@ def read_program(path: Path) -> Program:
                 line=number, spindle=rotation,
             ))
         position = target
-    return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes))
+    return Program(Path(path), tuple(moves), tuple(stops), tuple(spindle), tuple(machine_moves), tuple(probes),
+                   units=tuple(units), length_lines=tuple(length_lines))
+
+
+def _in_mm(words: list[tuple[str, float]], scale: float) -> list[tuple[str, float]]:
+    """``words`` with every length and feed times ``scale``: 25.4 under G20."""
+    return [(letter, value * scale if letter in _LENGTH_LETTERS else value) for letter, value in words]
+
+
+def _inch_word(match: re.Match) -> str:
+    letter, value = match[1].upper(), float(match[2])
+    if letter not in _LENGTH_LETTERS:
+        return match[0]
+    text = f"{value / MM_PER_INCH:.{INCH_PLACES}f}"
+    return letter + ("0." + "0" * INCH_PLACES if float(text) == 0 else text)
+
+
+def to_inches(line: str) -> str:
+    """A G-code line a recipe wrote in millimetres (mm/min) as the inch post
+    writes it: every length and feed word in inches (in/min) to
+    :data:`INCH_PLACES`; comments, a ``%msg`` line and every other word as
+    written. A recipe's own sections (operator stops, probing, tap stops) are
+    computed in millimetres and posted through this."""
+    if line.strip().startswith("%"):
+        return line
+    out, end = [], 0
+    for comment in _COMMENT.finditer(line):
+        out += [_ANY_CASE_WORD.sub(_inch_word, line[end:comment.start()]), comment[0]]
+        end = comment.end()
+    return "".join(out) + _ANY_CASE_WORD.sub(_inch_word, line[end:])
+
+
+def check_inches(program: Program) -> list[Finding]:
+    """The program runs in inches: a ``G20`` on or before the first line
+    holding a length or feed word (any move, even of one axis, a probe, a G10
+    setting, a modal feed) and before any machine-coordinate move, and no
+    ``G21`` anywhere (the controller is never switched to millimetres)."""
+    findings = [Finding(program.name, "inches", f"line {line}: G21 (millimetres)") for line, code in program.units if code == 21]
+    first = min([*program.length_lines, *program.machine_moves], default=math.inf)
+    inch = [line for line, code in program.units if code == 20]
+    if not inch:
+        findings.append(Finding(program.name, "inches", "no G20"))
+    elif inch[0] > first:
+        findings.append(Finding(program.name, "inches", f"no G20 before line {first}, its first length, feed or machine move"))
+    return findings
 
 
 @dataclass(frozen=True)
@@ -515,6 +595,7 @@ def check_tap_stop(program: Program, tool: int, at: tuple[float, float], machine
     if program.spindle:
         fail(f"spindle words on lines {[line for line, _rpm in program.spindle]}: the spindle stays off")
     commands: list[tuple[int, set[float], set[float], dict[str, float]]] = []
+    scale = 1.0
     for number, raw in enumerate(Path(program.path).read_text(encoding="utf-8").splitlines(), 1):
         if raw.strip().startswith("%"):
             continue
@@ -522,7 +603,9 @@ def check_tap_stop(program: Program, tool: int, at: tuple[float, float], machine
         if words:
             g = {v for letter, v in words if letter == "G"}
             m = {v for letter, v in words if letter == "M"}
-            commands.append((number, g, m, {k: v for k, v in words if k in "XYZ"}))
+            if g & {20, 21}:
+                scale = MM_PER_INCH if 20 in g else 1.0
+            commands.append((number, g, m, {k: v for k, v in _in_mm(words, scale) if k in "XYZ"}))
     for number, g, m, _axes in commands:
         if m & {3, 4}:
             fail(f"line {number}: M3/M4 starts the spindle; the spindle stays off")
@@ -590,30 +673,42 @@ def check_holes(program: Program, centres: Iterable[tuple[float, float]], z_bott
     bottoms: dict[tuple[float, float], float] = {}
     for m in program.cutting:
         if m.motion is Motion.LINEAR and m.end[2] < m.start[2] and _close(m.start[0], m.end[0]) and _close(m.start[1], m.end[1]):
-            key = (round(m.end[0], 3), round(m.end[1], 3))
+            key = _grid(m.end[0], m.end[1])
             bottoms[key] = min(bottoms.get(key, m.end[2]), m.end[2])
-    expected = {(round(x, 3), round(y, 3)) for x, y in centres}
+    expected = {_grid(x, y) for x, y in centres}
     findings = []
     missing = sorted(expected - set(bottoms))
     extra = sorted(set(bottoms) - expected)
     if missing:
-        findings.append(Finding(program.name, "holes", f"no plunge at {missing}"))
+        findings.append(Finding(program.name, "holes", f"no plunge at {[_mm(xy) for xy in missing]}"))
     if extra:
-        findings.append(Finding(program.name, "holes", f"unexpected plunge at {extra}"))
+        findings.append(Finding(program.name, "holes", f"unexpected plunge at {[_mm(xy) for xy in extra]}"))
     shallow = sorted((xy, z) for xy, z in bottoms.items() if xy in expected and not _close(z, z_bottom))
     if shallow:
-        findings.append(Finding(program.name, "holes", f"bottom ≠ {z_bottom:.3f} at {shallow}"))
+        findings.append(Finding(program.name, "holes", f"bottom ≠ {z_bottom:.3f} at {[(_mm(xy), round(z, 3)) for xy, z in shallow]}"))
     return findings
+
+
+def _grid(x: float, y: float) -> tuple[float, float]:
+    """``(x, y)`` (mm) on the posted grid, in inches to :data:`INCH_PLACES`: a
+    position the recipe computed and the same position read back from the
+    post share one key."""
+    return round(x / MM_PER_INCH, INCH_PLACES), round(y / MM_PER_INCH, INCH_PLACES)
+
+
+def _mm(key: tuple[float, float]) -> tuple[float, float]:
+    """A :func:`_grid` key back in millimetres, to 3 places, for a finding."""
+    return round(key[0] * MM_PER_INCH, 3), round(key[1] * MM_PER_INCH, 3)
 
 
 def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[tuple[float, float]] = ()) -> list[Finding]:
     """No rapid move reaches below the stock top, except straight down into a hole
     this same program has already fed to that depth (expanded peck re-entries)."""
     reached: dict[tuple[float, float], float] = {}
-    allowed = {(round(x, 3), round(y, 3)) for x, y in open_holes}
+    allowed = {_grid(x, y) for x, y in open_holes}
     findings = []
     for m in program.moves:
-        xy = (round(m.end[0], 3), round(m.end[1], 3))
+        xy = _grid(m.end[0], m.end[1])
         if m.motion is not Motion.RAPID:
             reached[xy] = min(reached.get(xy, m.end[2]), m.end[2])
             continue
@@ -621,7 +716,7 @@ def check_rapids_clear(program: Program, z_top: float, open_holes: Iterable[tupl
             continue
         reentry = xy in allowed and m.end[2] >= reached.get(xy, float("inf")) - _TOL_MM
         if not reentry:
-            findings.append(Finding(program.name, "rapid", f"G0 to Z{m.end[2]:.3f} at X{xy[0]} Y{xy[1]} below stock top {z_top:.3f}"))
+            findings.append(Finding(program.name, "rapid", f"G0 to Z{m.end[2]:.3f} at X{m.end[0]:.3f} Y{m.end[1]:.3f} below stock top {z_top:.3f}"))
     return findings
 
 
@@ -735,7 +830,9 @@ def check_side_passes(
     if not passes:
         return [Finding(program.name, "passes", f"no {axis}-constant pass longer than {span}")]
     toward = 1.0 if final > raw else -1.0
-    stations = sorted({round(m.end[a], 3) for m in passes}, key=lambda v: toward * v)
+    # Posted positions sit on the inch grid (4 places, exact at 5 in mm): a
+    # coarser rounding here would add its own error to the grid's.
+    stations = sorted({round(m.end[a], 5) for m in passes}, key=lambda v: toward * v)
     findings = []
     if not _close(stations[-1], final):
         findings.append(Finding(program.name, "passes", f"final {axis} {stations[-1]:.3f}, expected {final:.3f}"))
@@ -748,7 +845,7 @@ def check_side_passes(
         previous = station
     if max_stepdown is not None:
         for station in stations:
-            levels = sorted({round(m.end[2], 3) for m in passes if _close(m.end[a], station)}, reverse=True)
+            levels = sorted({round(m.end[2], 5) for m in passes if _close(m.end[a], station)}, reverse=True)
             previous = below_z
             for level in levels:
                 if previous - level > max_stepdown + _TOL_MM:
@@ -1259,7 +1356,12 @@ def check_outline(
             distance, tangent, element = min(nearest, key=lambda item: item[0])
             step = (point[0] - previous[0], point[1] - previous[1])
             if tangent is not None:
-                if step[0] * tangent[0] + step[1] * tangent[1] < 0:
+                # Backward: the step runs back along its element by more than
+                # a posted position's rounding (the tangent is not unit length:
+                # an edge's span or an arc's radius). A step square to its
+                # element (a lead out from a bore's centre, along the normal)
+                # runs neither way, though rounding tilts it by a few microns.
+                if step[0] * tangent[0] + step[1] * tangent[1] < -_TOL_MM * math.hypot(*tangent):
                     backward.append(_where(point))
             previous = point
             level = next((z for z in levels if _close(point[2], z)), None)

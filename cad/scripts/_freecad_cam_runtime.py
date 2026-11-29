@@ -6,7 +6,8 @@ recipe's path, its context, its programs, the output directory and the result
 marker. This file loads the recipe, calls its ``build(ctx, rt)`` with these
 helpers as ``rt``, posts one file per program and prints one marker line of
 JSON: the files and FreeCAD version, or the traceback. Every length crossing
-these helpers is in millimetres, every feed in mm/min.
+these helpers is in millimetres, every feed in mm/min; every program is
+posted in inches (``G20``, in/min), the units the shop's controller runs in.
 
 Each helper encodes a behaviour measured on FreeCAD 1.1.4 headless while
 programming the oblique base bar (2026-11-16):
@@ -40,6 +41,7 @@ import importlib.util
 import inspect
 import json
 import os
+import sys
 import traceback
 import types
 
@@ -57,10 +59,17 @@ from Path.Post.Processor import PostProcessorFactory
 from PathScripts import PathUtils
 from Path.Tool.toolbit import ToolBit
 
+# The host's G-code reader, beside this file, writes a recipe's own
+# millimetre sections in inches as the post writes its toolpaths.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _gcode  # noqa: E402 -- after its directory joins the path
+
 SPEC_ENV = "HARMONIC_CAM_SPEC"  # _cam_programs.SPEC_ENV
 POST = "grbl"
-# No header: its output timestamp would make every post of the same toolpath differ.
-POST_ARGS = "--no-header --no-show-editor --precision 3"
+# No header: its output timestamp would make every post of the same toolpath
+# differ. --inches writes G20 and every length and feed in inches, to 4
+# places (it overrides --precision).
+POST_ARGS = "--no-header --no-show-editor --inches"
 _TOL = 1e-3
 # Commands that move the tool at feed: a toolpath without one cut nothing.
 _MOTION = {"G1", "G01", "G2", "G02", "G3", "G03", "G81", "G82", "G83"}
@@ -378,10 +387,11 @@ def post(sections, path, name, comment, load_first=False):
 
     A section is one Job's operations, all of them, in order, under one tool
     controller; or a manual section, a dict of its tool number and label, the
-    G-code the recipe wrote for it (operator stops, probing) and the
-    ``setting`` its tool change asks for (the spindle stays off). A single
-    section is its Job's post as it is. Several are one program from the
-    first section's tool: each later tool starts at ``M5``, an operator
+    G-code the recipe wrote for it (operator stops, probing), in millimetres
+    like every length here and posted in inches (:func:`_gcode.to_inches`),
+    and the ``setting`` its tool change asks for (the spindle stays off). A
+    single section is its Job's post as it is. Several are one program from
+    the first section's tool: each later tool starts at ``M5``, an operator
     comment (the speed to set by hand, or spindle off) and ``M6 T<n>``, which
     the sender (CNCjs, Manual Tool Change) expands into its tool change and
     tool-setter probe. A section that keeps the tool but changes speed starts
@@ -398,7 +408,7 @@ def post(sections, path, name, comment, load_first=False):
     for index, section in enumerate(sections):
         if isinstance(section, dict):
             tools.append((section["tool"], section["label"], None, None, section["setting"]))
-            bodies.append(list(section["gcode"]))
+            bodies.append([_gcode.to_inches(line) for line in section["gcode"]])
             continue
         job = _job_of(section, name)
         controllers = list(job.Tools.Group)
@@ -428,14 +438,14 @@ def post(sections, path, name, comment, load_first=False):
         # section's own last line (M30, the controller Idle).
         if not load_first:
             raise RuntimeError(f"{name}: a program of manual sections must load its first tool")
-        preamble, postamble = ["(Begin preamble)", "G17 G90", "G21", "G54"], []
+        preamble, postamble = ["(Begin preamble)", "G17 G90", "G20", "G54"], []
     elif len(sources) != 1:
         raise RuntimeError(f"{name}: sections posted by several post files: {sorted(sources)}")
     elif isinstance(sections[0], dict):
         raise RuntimeError(f"{name}: the first section must be a posted Job (it sets the program's first tool and speed)")
     listed = {}
     for number, label, _rpm, dia, _setting in tools:
-        listed.setdefault(number, f"(T{number} D={dia:.3f} {label})" if dia else f"(T{number} {label})")
+        listed.setdefault(number, f"(T{number} D={dia / _gcode.MM_PER_INCH:.4f} {label})" if dia else f"(T{number} {label})")
     out = [f"({name})", f"({comment})", *listed.values()]
     out += preamble
     previous = None

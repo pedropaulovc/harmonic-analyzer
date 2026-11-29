@@ -23,5 +23,5 @@
   <circle class="leader-dot" cx="182" cy="120" r="2"/>
   <line class="leader" x1="250" y1="360" x2="157" y2="321.32"/>
   <circle class="leader-dot" cx="157" cy="321.32" r="2"/>
-  <text class="label" x="254" y="364">bore X −{{cad.arbor_bore_height_mm:in.3dot}}: point Z {{process.bore_tip_height_mm:.3f}} mm</text>
+  <text class="label" x="254" y="364">bore X −{{cad.arbor_bore_height_mm:in.3dot}}: point Z {{process.bore_tip_height_mm:in.4dot}}</text>
 </svg>

@@ -34,7 +34,7 @@
   <line class="datum" x1="464" y1="230" x2="571.25" y2="230"/>
   <text class="datum-label" x="575.25" y="234">Y0: F</text>
   <circle class="holes" cx="529.66" cy="264.93" r="6.1"/>
-  <text class="label" x="470" y="321.85">hole X {{process.foot_hole_station_from_i_mm:.3f}}, Y −{{process.width_middle_mm:.3f}} mm</text>
+  <text class="label" x="470" y="321.85">hole X {{process.foot_hole_station_from_i_mm:in.4dot}}, Y −{{process.width_middle_mm:in.4dot}}</text>
   <text class="label" x="410" y="371.28">Looking along the jaws from the right end (−X):</text>
   <text class="label" x="410" y="389.28">I at the far end (X0); F at the fixed jaw, on your right.</text>
 </svg>

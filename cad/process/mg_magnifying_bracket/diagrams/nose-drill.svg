@@ -26,7 +26,7 @@
   <line class="arrow" x1="208.2" y1="160" x2="208.2" y2="195"/>
   <text class="label" x="290" y="200">#7 drill, to scale, one plunge through the neck:</text>
   <text class="label" x="290" y="216">its full diameter {{process.tap_drill_past_mm:in.3dot}} past O, nothing under the nose</text>
-  <text class="label" x="290" y="232">X {{cad.lever_tap_height_mm:.3f}}, Y −{{cad.lever_tap_lateral_mm:.3f}} mm</text>
+  <text class="label" x="290" y="232">X {{cad.lever_tap_height_mm:in.4dot}}, Y −{{cad.lever_tap_lateral_mm:in.4dot}}</text>
   <circle class="datum" cx="200" cy="300" r="3.5"/>
   <text class="datum-label" x="290" y="330">Z0 the parallels' top (O)</text>
 </svg>

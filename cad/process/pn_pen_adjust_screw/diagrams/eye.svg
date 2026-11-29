@@ -22,7 +22,7 @@
   <line class="dims" x1="232.5" y1="432.5" x2="256.5" y2="432.5"/>
   <text class="label" x="264.5" y="437.5">{{cad.cross_hole_station_in:.2dot}} to the eye</text>
   <text class="label" x="286.5" y="58">#54 drill, Ø{{process.drill_54_dia_mm:in.3dot}}, through into air: its full diameter</text>
-  <text class="label" x="286.5" y="74">{{process.eye_drill_past_mm:.1f}} mm past the underside (after the centre drill's spot)</text>
+  <text class="label" x="286.5" y="74">{{process.eye_drill_past_mm:in.3dot}} past the underside (after the centre drill's spot)</text>
   <line class="leader" x1="284.5" y1="66" x2="260.62" y2="90"/>
   <circle class="leader-dot" cx="260.62" cy="90" r="2"/>
   <text class="label-on-clamp" x="480" y="121.08">fixed jaw (behind) grips the O.D.; the moving jaw not shown</text>

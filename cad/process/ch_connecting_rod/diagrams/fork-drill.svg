@@ -3,7 +3,7 @@
   <rect class="paper" x="0" y="0" width="780" height="430"/>
   <text class="title" x="20" y="24">Setup 5, ch-connecting-rod-08-pin T4, the #49 drill: section along fork 1 (8 px/mm); from above (4 px/mm)</text>
   <rect class="clamp" x="20" y="160.24" width="185.39" height="150.76"/>
-  <text class="label-on-clamp" x="28" y="178.24">fixed jaw (behind), ends X 170.7</text>
+  <text class="label-on-clamp" x="28" y="178.24">fixed jaw (behind), ends X 6.7194</text>
   <path class="part-kept" d="M334.55 166.23L334.55 215L20 215L17 210.94L20 206.87L17 202.81L20 198.74L17 194.68L20 190.62L17 186.55L20 182.49L17 178.42L20 174.36L17 170.3L20 166.23Z"/>
   <rect class="holes" x="216.7" y="179.85" width="117.86" height="21.54"/>
   <rect class="holes" x="287.51" y="166.23" width="14.83" height="13.62"/>
@@ -25,5 +25,5 @@
   <circle class="part-kept" cx="597.48" cy="330" r="19.8"/>
   <rect class="part-kept" x="591.48" y="311.4" width="6" height="37.2"/>
   <circle class="cutter" cx="597.46" cy="330" r="3.71"/>
-  <text class="label" x="470" y="380">fork 2 the same, at Y −76.2</text>
+  <text class="label" x="470" y="380">fork 2 the same, at Y −3.0000</text>
 </svg>
