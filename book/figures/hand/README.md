@@ -10,10 +10,9 @@ gitignored. Everything here is committed.
 ## Rules
 
 - **Original work only.** Nothing traced from or scanned out of the 2014
-  Hammack/Kranz/Carpenter book — this is a commercial product. See
+  Hammack/Kranz/Carpenter book, because this is a commercial product. See
   `kickstarter/campaign/risks.md`.
 - Prefer vector (SVG/PDF) for diagrams so they survive print scaling.
-- Name a figure after what it shows, not after the chapter it appears in —
+- Name a figure after what it shows instead of its chapter number, because
   chapters get renumbered.
-- Keep the source file (`.svg`, `.drawio`) next to the export, not just the
-  export.
+- Keep the source file (`.svg`, `.drawio`) alongside the exported image.

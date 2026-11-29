@@ -8,7 +8,7 @@ status: stub
 Position matters more than size for most of the holes in this machine.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Hole patterns from the program, zeroed with the touch probe

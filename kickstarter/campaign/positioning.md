@@ -4,98 +4,92 @@
 
 > **A 19th-century mechanical computer, reverse-engineered into a shop manual.**
 > Michelson's harmonic analyzer adds twenty sine waves with gears and springs.
-> It has been beautifully explained, but nobody has written down how to build
-> one. This book is that: every part, every setup, every cut. The machine it
-> produces goes to a university maths museum.
+> The machine is well explained, yet nobody has published how to build one. This
+> book covers every part, setup, and cut, and the finished machine goes to a
+> university maths museum.
 
 ## The audience, in priority order
 
-1. **Hobby machinists with a lathe and a mill** who want a project that is
-   hard, beautiful, and finite. They buy books like *Gears and Gear Cutting*
-   and read Machinery's Handbook for fun. They are the paying core.
+1. **Hobby machinists with a lathe and a mill** who want a hard, finite build.
+   They buy books like *Gears and Gear Cutting* and read Machinery's Handbook
+   for fun. They are the paying core.
 2. **The engineerguy audience.** Bill Hammack's four-video series on this
-   machine has millions of views and no follow-through — there is nowhere to go
-   after watching it. This book is the place to go.
+   machine has millions of views, with no follow-on build resource for viewers
+   who want to make one.
 3. **Mathematicians, physicists and educators** who want a Fourier machine on a
-   department bench. They may not machine it themselves, but they buy the book
-   and they are the ones who share it.
-4. **People who just like the object.** Coffee-table interest. They fund at the
-   low tiers and drive the algorithm.
+   department bench. They may not machine it themselves, yet they buy the book
+   and share it.
+4. **People who like the object.** Coffee-table interest; they fund at the low
+   tiers and drive the algorithm.
 
 ## Why this project and not another
 
-- **The machine is famous, thoroughly explained, and still unbuildable.** Do not
-  claim it is undocumented; that is both false and unfair to the people who
-  documented it. The 2014 book and the video series explain the mechanism about
-  as well as it can be explained. What they are is a *visual tour*: gorgeous
-  photographs, a handful of scattered dimensions, no drawings, no tolerances, no
-  process. The gap is the shop floor, not the understanding.
-- **It has a destination, and that destination is arranged.** The finished
-  machine goes to [Matemateca](https://matemateca.ime.usp.br/index_ingles.html),
-  the mathematics outreach collection at IME-USP, for use with middle and high
-  school students. The professor who runs the collection is on board. Backers
-  are not funding a hobby; they are funding a working Fourier machine for a
-  public maths collection, and the builder does not keep it.
-
-  This is the strongest single asset on the page. Lead with it.
-
-  Three specifics make it land, and all three are checkable:
-  1. It fills a real gap in their collection. They already have a harmonograph,
+- **The mechanism is well explained, with no build instructions.** Do not claim
+  the machine is undocumented; that is false and unfair to the authors of the
+  2014 book and video series, which explain how it works clearly. They provide a
+  *visual tour* with photographs and scattered dimensions, and no drawings,
+  tolerances, or shop process. This project supplies the manufacturing
+  documentation.
+- **The finished machine has a confirmed public destination.** It goes to
+  [Matemateca](https://matemateca.ime.usp.br/index_ingles.html), the mathematics
+  outreach collection at IME-USP, for use with middle and high school students.
+  The professor who runs the collection is on board, and I do not keep the
+  machine. Lead the campaign page with this, backed by three checkable points:
+  1. It fills a gap in their collection. They already have a harmonograph,
      Chladni plates, a harmonic-series piece, a sampling piece, gears, an adding
-     machine and a slide rule. They do not have anything that decomposes a curve
-     into its frequencies mechanically.
-  2. Their own donations page says complex pieces are the ones they struggle to
-     produce, because it is hard to find someone who can turn the theory into an
-     object. An analyzer with [149 registered part families](../../cad/docs/subsystem-identities.md)
-     is the far end of that scale.
-  3. It makes the book's audience and the machine's audience different people,
-     which is unusual and good: machinists fund it, schoolchildren use it.
+     machine and a slide rule, with nothing that decomposes a curve into its
+     frequencies mechanically.
+  2. Their donations page notes that complex pieces are hard to produce because
+     few people can turn theory into working hardware. An analyzer with
+     [149 registered part families](../../cad/docs/subsystem-identities.md) sits
+     at the far end of that scale.
+  3. Machinists fund the book while schoolchildren use the finished machine.
 
   **Before their name goes on a public commercial page, get written
-  confirmation.** An enthusiastic email from a professor is not the same as an
-  institution agreeing to appear in a crowdfunding campaign. See
-  [`risks.md`](risks.md).
-- **The hard half is already done and public.** A complete parametric CAD model
+  confirmation.** An enthusiastic email from a professor is not an institution
+  agreeing to appear in a crowdfunding campaign. See [`risks.md`](risks.md).
+- **The CAD work is already done and public.** A complete parametric CAD model
   with [149 registered part families](../../cad/docs/subsystem-identities.md),
-  verified assemblies, and a photo-comparison gallery scoring
-  it against the surviving machine. Backers can look at it before they pledge.
-- **It is a genuine skills ladder.** Facing a bar → turning bushings to a length
-  tolerance → boring → indexed gear cutting with stock form cutters and one you make. A
-  reader finishes it a better machinist, not just an owner of a thing.
-- **The failure mode is honest.** If the pen never draws a clean square wave,
-  that is still a book — the machining chapters stand alone and the debugging
-  is the interesting part.
+  verified assemblies, and a photo-comparison gallery scoring it against the
+  surviving machine lets backers inspect the design before pledging.
+- **It is a sequenced skills ladder.** Facing a bar, turning bushings to a
+  length tolerance, boring, and indexed gear cutting with stock form cutters
+  plus one self-made cutter build machining skill step by step.
+- **The failure mode is honest.** Even if the pen never draws a clean square
+  wave, the machining chapters stand alone and the debugging record is still
+  useful.
 
-## What we are NOT selling
+## What we are not selling
 
-- Not a kit. Not machined parts. Not a finished analyzer. (See
-  [`../rewards/tiers.md`](../rewards/tiers.md).)
-- Not a CNC showcase. The milled parts run as CNC programs on a converted bench
-  mill because makerspace mill time is the scarce resource; turned parts stay
-  on a manual lathe, and the machine keeps the original's accuracy.
-- Not a reprint of the 2014 book, and not affiliated with it.
+- No kit, no machined parts, and no finished analyzer (see
+  [`../rewards/tiers.md`](../rewards/tiers.md)).
+- No CNC demo. The milled parts run as CNC programs on a converted bench
+  mill because makerspace mill time is the scarce resource; turned parts stay on
+  a manual lathe, and the machine keeps the original's accuracy.
+- No reprint of the 2014 book, and no affiliation with it.
 
 ## Competitive / adjacent shelf
 
 | work | what it gives | what it doesn't |
 |---|---|---|
-| Hammack, Kranz & Carpenter, *Albert Michelson's Harmonic Analyzer* (2014) | The definitive visual and conceptual tour | No dimensions, no drawings, no process |
+| Hammack, Kranz & Carpenter, *Albert Michelson's Harmonic Analyzer* (2014) | The visual and conceptual tour | No dimensions, no drawings, no process |
 | engineerguy video series (4 parts + bonuses) | How the machine works, on video | Nothing to build from |
 | Michelson & Stratton, *A New Harmonic Analyzer* (1898) | The primary source, 80-element variant | 13 pages, no shop detail |
-| Gingery, *Build Your Own Metal Working Shop From Scrap* | The genre template — sequenced shop instruction that assumes nothing | Different machine, different era |
+| Gingery, *Build Your Own Metal Working Shop From Scrap* | Sequenced shop instruction that assumes no prior experience | Different machine, different era |
 | Model-engineering serials (*Model Engineer*, *Home Shop Machinist*) | The tone and pacing to imitate | Serialized, not a single project |
 
-**The gap this fills:** the visual tour exists, the primary source exists, the
-machining tradition exists. The bridge — *here is how you actually cut a
-six-tooth gear with 0.64 mm of metal under its teeth* — does not.
+The visual tour, primary paper, and general machining literature already exist;
+what is missing is step-by-step build documentation for parts like the six-tooth
+gear with 0.64 mm of metal under its teeth.
 
 ## Proof points to lead with (all verifiable today)
 
 - [149 registered part families and 8 assembly identities](../../cad/docs/subsystem-identities.md).
   These are registry counts; obtain current task and drawing counts from
-  `uv run python -m doit list --all` rather than treating them as the same inventory.
+  `uv run python -m doit list --all` instead of treating them as the same
+  inventory.
 - Every dimension traced to a source (book page, photograph, or derivation) with
-  a confidence level — `cad/config/dimensions.yaml`.
+  a confidence level in `cad/config/dimensions.yaml`.
 - Assemblies gated on degrees of freedom, interference and mass properties on
   every build; a kinematic model you can drag by the crank.
 - A per-part manufacturability pass that already names the three parts carrying

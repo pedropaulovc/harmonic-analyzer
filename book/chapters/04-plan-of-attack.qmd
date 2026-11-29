@@ -8,7 +8,7 @@ status: stub
 Build order, what gates what, and where you can stop.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The dependency chain: skills gate parts, parts gate assemblies
@@ -23,7 +23,7 @@ TODO
 
 TODO
 
-## The three parts that carry the risk — do a first article of each early
+## The three high-risk parts: cut a first article of each early
 
 TODO
 

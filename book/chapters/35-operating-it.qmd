@@ -8,7 +8,7 @@ status: stub
 Setting up a calculation and reading the answer.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Setting the amplitude bars with the measuring stick

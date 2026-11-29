@@ -5,10 +5,10 @@ status: stub
 
 # Safety {#sec-safety}
 
-The hazards specific to this build. Not a generic shop-safety list — the operations in this book that will actually hurt you.
+Hazards specific to this build: the operations in this book that can grab, throw, or cut.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## The general rules, stated once

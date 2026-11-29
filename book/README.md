@@ -12,9 +12,9 @@ The book is the main machining and publication deliverable. The
 [Kickstarter](../kickstarter/README.md) funds the work. The
 [AI story](../ai-story/README.md) is a separate, first-class workstream.
 
-Part tables and CAD source links use the canonical subsystem-prefixed identities.
-The [subsystem identity guide](../cad/docs/subsystem-identities.md) lists drawing
-numbers and the old-to-current lookup for historical bench records.
+Part names and drawing numbers follow the
+[subsystem identity guide](../cad/docs/subsystem-identities.md), which also maps
+older release identifiers used in early bench records.
 
 ## Work status
 
@@ -64,7 +64,7 @@ book/
   references.bib       citations
 ```
 
-## The rule that matters
+## Verification rule
 
 Chapters may be drafted from CAD and cited references before the corresponding
 shop work. A draft must not present an unperformed feed, setup or measurement as

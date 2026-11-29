@@ -5,10 +5,10 @@ status: stub
 
 # Bill of materials {#sec-bom}
 
-Every part, quantity, material and stock size. Generated from the model — do not hand-edit.
+Every part, quantity, material and stock size. Generated from the model; do not hand-edit.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## How to regenerate this table

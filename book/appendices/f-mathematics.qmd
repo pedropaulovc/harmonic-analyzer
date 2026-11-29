@@ -8,7 +8,7 @@ status: stub
 The full Fourier treatment, deliberately kept out of the build chapters.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Fourier series: synthesis

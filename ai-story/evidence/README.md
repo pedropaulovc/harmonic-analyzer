@@ -7,9 +7,9 @@ can't be sourced from one of these.**
 
 | source | what it proves | how to read it |
 |---|---|---|
-| `git log` | what changed, when, and why — commit messages here carry context first, then the change, then verification | `git log --format='%h %ad %s' --date=short` |
+| `git log` | what changed, when, and why (commit messages here carry context first, then the change, then verification) | `git log --format='%h %ad %s' --date=short` |
 | `memory/` | 130+ findings, mostly bugs that cost real time | `memory/MEMORY.md` is the index |
-| `AGENTS.md` | design decisions **with their history**: several sections end in a "(History: this replaced X — see memory/Y)" note | read the parenthetical asides; that's where the reversals are |
+| `AGENTS.md` | design decisions with their history: several sections end with a history note pointing to the `memory/` file that explains what was replaced | read the parenthetical asides; that's where the reversals are |
 | `cad/docs/` | the engineering assessments: assumptions, known limitations, DFM, tolerances | `cad/docs/known-limitations.md` is the most honest file in the repo |
 | `cad/out/reports/telemetry/` | real span durations and log records per build | `traces.jsonl` / `logs.jsonl`, one OTel record per line |
 | `cad/out/reports/cache.jsonl` | every cache hit/miss/store, with keys | append-only event log |
@@ -71,7 +71,8 @@ printf '%s\n' "$tasks" | rg -c '^drawing:'
 - **`agent-sessions-backup/` and any local transcripts.** They may contain
   paths, keys and personal detail, and they are not public. Quote only after
   the user has reviewed the specific quote.
-- **Anything remembered rather than looked up.** Including by me.
+- **Anything recalled from memory.** Look it up instead, even if you think you
+  remember it.
 - **Impressions of how much AI "did".** There is no defensible measure of that
   and reaching for one is where this genre loses its credibility.
 

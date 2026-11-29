@@ -8,7 +8,7 @@ status: stub
 The foundation operation. Everything round in this machine starts here.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Holding and facing a bar
@@ -37,7 +37,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-`dt-crank-pin` and the `ch-pivot-shaft` blank — plain turned steel, no bore, no step.
+`dt-crank-pin` and the `ch-pivot-shaft` blank (plain turned steel, no bore, no step).
 :::
 
 ---

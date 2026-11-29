@@ -8,10 +8,10 @@ status: stub
 With the right cutter and a dividing head you trust, gear cutting is just careful repetition. Start at the easy end.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
-## Blank preparation: OD, bore, face — the bore is the datum
+## Blank preparation: OD, bore, and face (bore as datum)
 
 TODO
 
@@ -45,7 +45,7 @@ TODO
 
 ::: {.callout-tip}
 ## Now make
-`dt-cone-gear` T120 — the largest and most forgiving gear in the set.
+`dt-cone-gear` T120 (the largest and most forgiving gear in the set).
 :::
 
 ---

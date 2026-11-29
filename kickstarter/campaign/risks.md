@@ -1,7 +1,7 @@
 # Risks and challenges
 
-Kickstarter requires this section. Written straight — the people who read it
-carefully are the ones who back at the top tiers.
+Kickstarter requires this section. Write it plainly; high-tier backers read it
+carefully.
 
 ## Technical
 
@@ -10,7 +10,7 @@ across on a 1/32 in (0.79 mm) bore, leaving about 0.64 mm of metal between
 tooth root and bore. `cad/docs/machining-dfm.md` calls it the single hardest part in the machine.
 *Mitigation:* the original used a harder yellow metal for the tip gears; if my
 first articles fail, the book documents the failure and the fallback (outsourced
-wire-EDM), which is itself useful to a reader. **The book ships either way.**
+wire-EDM), which is itself useful to a reader. The book ships either way.
 
 **One gear needs a cutter I have to make.** The gear train uses standard 20°
 inch pitches, so stock cutters cover almost every gear
@@ -23,13 +23,14 @@ them tilted, with plain indexing, and I have not cut one yet
 in the curriculum, and gear cutting has its own module with practice blanks.
 
 **The summing lever's knife edge is a casting-shaped organic part with a
-delicate precision ridge.** Current thinking is a hardened tool-steel insert
-rather than machining it into the parent. Unresolved.
+delicate precision ridge.** The current plan is a hardened tool-steel insert
+instead of machining the ridge into the parent casting; this is still
+unresolved.
 
 **The model may be wrong somewhere.** Every dimension is traced to a source with
-a confidence level, but the surviving machine has not been measured directly —
-the model is derived from photographs, the 1898 paper, and the 2014 book.
-Where the model and reality disagree, reality wins and the book says so.
+a confidence level, yet the surviving machine has not been measured directly;
+the model is derived from photographs, the 1898 paper, and the 2014 book. Where
+the model and reality disagree, reality wins and the book says so.
 
 **The machine may not produce clean output.** Twenty spring-loaded channels
 summing onto a knife-edge lever is an error-stacking nightmare. Calibration
@@ -40,14 +41,14 @@ could take longer than machining.
 **I am learning machining from scratch for this project.** That is the point of
 the [logbook](../../logbook/README.md), and it is the largest schedule risk.
 A skill takes as long as it takes. *Mitigation:* the curriculum is sequenced so
-each module ends by cutting a real part from the machine — progress is never
-purely practice.
+each module ends by cutting a real part from the machine, so practice directly
+advances the build.
 
 **Single point of failure.** One person, one shop, one seat. Illness or a
 machine breakdown moves everything.
 
 *Mitigation for both:* the dates on the campaign page carry deliberate slack,
-and the manuscript is written continuously as parts are cut rather than in one
+and the manuscript is written continuously as parts are cut instead of in one
 block at the end.
 
 ## Fulfilment
@@ -61,7 +62,7 @@ on the page without a confirmed unit cost and per-zone shipping.
 The finished machine is going to [Matemateca](https://matemateca.ime.usp.br/index_ingles.html)
 at IME-USP, and the professor who runs the collection is enthusiastic about it.
 
-Two things follow, and neither is optional.
+Two requirements follow:
 
 **Get it in writing before their name appears on a commercial page.** A warm
 email from an academic is not an institution consenting to appear in a
@@ -72,12 +73,12 @@ their name and a link may appear on the campaign page, and how they want to be
 described. If they would rather not appear until the machine is delivered,
 that is a completely reasonable answer and the campaign works without it.
 
-**The donation is a public promise, so it constrains the build.** A museum piece
-operated by school groups has to tolerate handling that a builder's shelf model
-never would: the amplitude bars get slid by teenagers, the crank gets turned
-hard, and the wires that drive the pen can fly off the magnifying wheel if the
-setup is done carelessly. That is a real design input, not a sentiment. Where it
-conflicts with period fidelity, say which one won and why.
+**The donation constrains the build.** A museum piece operated by school groups
+has to tolerate handling that a builder's shelf model never would: the amplitude
+bars get slid by teenagers, the crank gets turned hard, and the wires that drive
+the pen can fly off the magnifying wheel if the setup is done carelessly. Treat
+that durability requirement as a design constraint, and where it conflicts with
+period fidelity, say which one won and why.
 
 ## Intellectual property {#ip}
 
@@ -93,14 +94,14 @@ non-commercial purposes**. This project is commercial. Therefore:
 - Every photograph and drawing in the commercial book must be original.
 - No text from the 2014 book is reproduced.
 - Dimensions derived by measuring published photographs are facts about a
-  public-domain object, not expression — but the photographs themselves stay
-  out of the commercial product.
+  public-domain object, and the photographs themselves stay out of the
+  commercial product.
 - The 2014 book is cited generously as the source that made this possible, and
   readers are pointed to it.
 - The reference material in `references/` (submodule) and the comparison
-  gallery are **research inputs and open-source artefacts**, not campaign or
-  book assets. Keep that boundary sharp: `cad/comparisons/ATTRIBUTION.md` covers
-  the CC BY imagery in the open repo, not in a product for sale.
+  gallery are research inputs and open-source artefacts, never campaign or book
+  assets. Keep that boundary sharp: `cad/comparisons/ATTRIBUTION.md` covers the
+  CC BY imagery in the open repo, not in a product for sale.
 
 **Unresolved: which licence actually covers the book's photographs.**
 `cad/comparisons/ATTRIBUTION.md` states that both the 2014 book and the video

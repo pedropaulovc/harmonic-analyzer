@@ -8,7 +8,7 @@ status: stub
 Everything else hangs off this. Build it first, and build it square.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -31,8 +31,8 @@ The rocker-arm support is modelled as a cast iron casting with 6.35 mm shell wal
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -42,7 +42,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)

@@ -8,14 +8,14 @@ status: stub
 Twenty spur gears from six to a hundred and twenty teeth on one shaft, turning one rotation into twenty frequencies. **This is the hardest chapter in the book.**
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
 
 | part | qty | material | stock |
 |---|---|---|---|
-| `dt-cone-gear` ×20 (T006–T120) | TODO | TODO | TODO |
+| `dt-cone-gear` ×20 (T006-T120) | TODO | TODO | TODO |
 | `dt-cone-gear-shaft` | TODO | TODO | TODO |
 | `dt-cone-tip-block` | TODO | TODO | TODO |
 | `dt-vn-cone-tip-collar` (MHA-DT-VN-54) | 1 | TODO (from `dt_vn_cone_tip_collar_spec.py`) | custom stepped collar with a radial through tap, locked by a stock #2-56 × 5/16 in flat-point set screw, McMaster 94355A213, fitted unaltered (`dt_vn_cone_tip_collar_spec.py`); TODO(cut it first): making the collar has not been logged |
@@ -31,8 +31,8 @@ The T006 gear is 4.31 mm (0.17 in) outside diameter on a Ø0.794 mm (1/32 in) bo
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -42,7 +42,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/scripts/dt_vn_cone_tip_collar_spec.py`, `cad/scripts/dt_vn_cone_tip_block_screw_spec.py` (collar and hold-down screw sizes)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing, cutter plan)

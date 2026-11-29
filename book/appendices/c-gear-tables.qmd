@@ -8,7 +8,7 @@ status: stub
 Everything numeric about the gear train in one place.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Cone gear set: tooth counts, pitch and outside diameters, bores

@@ -8,7 +8,7 @@ status: stub
 Getting a hole where you want it, at the size you want.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Centre drilling and why it is not optional here

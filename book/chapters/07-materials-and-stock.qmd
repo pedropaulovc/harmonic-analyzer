@@ -8,10 +8,10 @@ status: stub
 What the original was made of, what to make yours from, and the full shopping list.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
-## Brass: the gears, bushings, platen — and which alloy
+## Brass: gears, bushings, platen, and alloy choice
 
 TODO
 
@@ -23,7 +23,7 @@ TODO
 
 TODO
 
-## The harder yellow metal in the original's tip gears — and why that matters
+## The harder yellow metal in the original's tip gears
 
 TODO
 

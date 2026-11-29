@@ -8,7 +8,7 @@ status: stub
 Twenty matched channel springs and one large counter spring. Not off-the-shelf.
 
 ::: {.callout-note appearance="simple"}
-**TODO** — stub. Nothing here has been written yet.
+**TODO:** stub. Nothing here has been written yet.
 :::
 
 ## Parts in this chapter
@@ -22,12 +22,12 @@ Twenty matched channel springs and one large counter spring. Not off-the-shelf.
 
 ## What will fight you
 
-Michelson chose springs specifically because Kelvin's ropes stretched. The rate matching across the twenty channel springs is what makes the sum linear — this is a specification problem before it is a machining one.
+Michelson chose springs specifically because Kelvin's ropes stretched. The rate matching across the twenty channel springs is what makes the sum linear, making spring selection a specification problem first.
 
 ## Making each part
 
-TODO — one section per part, following `_templates/part-chapter.qmd`:
-drawing, stock, setups, operations, inspection, what went wrong.
+TODO: one section per part, following `_templates/part-chapter.qmd` (drawing,
+stock, setups, operations, inspection, what went wrong).
 
 ## Checking the sub-assembly
 
@@ -37,7 +37,7 @@ TODO
 
 **Sources for this chapter**
 
-- `cad/scripts/build_*.py` (geometry — the source of truth)
+- `cad/scripts/build_*.py` (geometry, source of truth)
 - `cad/config/parts/*.yaml` (material, appearance, registry)
 - `cad/docs/machining-dfm.md` (setups, hazards, routing)
 - `logbook/entries/` (what actually happened)
