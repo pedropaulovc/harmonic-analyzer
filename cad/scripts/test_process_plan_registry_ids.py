@@ -22,11 +22,16 @@ import pytest
 
 import _process_plans
 
+# Every record-keyed section of the shop directory (cad/process/shop/) and the
+# inventory (cad/config/shop-equipment/).
 REGISTRY_ID = re.compile(
-    r"\b(?:tools|fixtures|consumables|stock|gauges|workholding|holders|machines)"
-    r"\.[a-z0-9][a-z0-9-]*"
+    r"\b(?:tools|fixtures|consumables|stock|gauges|workholding|holders|machines"
+    r"|hardware|settings|measured_cuts)\.[a-z0-9][a-z0-9-]*"
 )
 SVG_TEXT = "{http://www.w3.org/2000/svg}text"
+# Path fields prechips reads and never prints: a picture named
+# diagrams/stock.svg is not a printed key.
+PATH_KEYS = frozenset({"file", "shop"})
 
 
 def strings(value: object, where: str) -> Iterator[tuple[str, str]]:
@@ -34,7 +39,8 @@ def strings(value: object, where: str) -> Iterator[tuple[str, str]]:
         yield where, value
     elif isinstance(value, dict):
         for key, item in value.items():
-            yield from strings(item, f"{where}.{key}")
+            if key not in PATH_KEYS:
+                yield from strings(item, f"{where}.{key}")
     elif isinstance(value, list):
         for i, item in enumerate(value):
             yield from strings(item, f"{where}[{i}]")
