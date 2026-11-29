@@ -487,6 +487,20 @@ raw ole32 activation through ctypes, a shell verb built at runtime, or a child
 run with `-I`, `-E` or `-S`, or with an environment that drops `PYTHONPATH`,
 which skips the child guard.
 
+On every platform, and whatever `NOSW_GUARD` says, the same conftest and
+`sitecustomize` also refuse the cloud (#3822): a connection to anything but
+this machine, a process that runs the machine's real `az`, `azd` or `azcopy`
+(as found on `PATH` when the session started) or an Az PowerShell cmdlet,
+opening the Azure credential stores (`~/.azure`, `~/.azd`,
+`%LOCALAPPDATA%\.IdentityService`), and a Temporal connection off this
+machine. The refusal is a `BaseException`, so the cache's retries and its
+error-is-a-miss fallback cannot absorb it; every refusal is logged, and a
+Python child exits 96, so the test fails even when the code under test
+swallowed it. A test that needs the remote cache installs a fake
+`_artifact_cache._BACKEND` or patches `_artifact_cache._backend`; a fake `az`
+first on `PATH`, or a real SDK credential with a fake transport, is hermetic
+and runs. `tests/_child_guard/harmonic_cloud_guard.py` lists every refusal.
+
 Reuse source facts only within an unchanged-source scan, or immutable baseline
 bytes for private mutation fixtures. Keep each case's writable checkout, task
 state and invalidation checks isolated. Error-budget timings must retain the

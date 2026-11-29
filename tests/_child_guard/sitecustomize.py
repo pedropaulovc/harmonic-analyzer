@@ -1,11 +1,12 @@
-"""Load the SolidWorks guard into a Python child of a pytest session.
+"""Load the SolidWorks and cloud guards into a Python child of a pytest session.
 
 The root conftest puts this directory first on ``PYTHONPATH``; see
-``harmonic_solidworks_guard``. Then run the ``sitecustomize`` this one shadows,
-if any (a venv's or an agent's own guard). Another copy of this directory (a
-nested pytest run from a different checkout or a test's private project) is
-skipped: it would install the same guard again and chain back to this copy,
-recursing until ``RecursionError`` with dozens of stacked import hooks.
+``harmonic_solidworks_guard`` and ``harmonic_cloud_guard``. Then run the
+``sitecustomize`` this one shadows, if any (a venv's or an agent's own
+guard). Another copy of this directory (a nested pytest run from a different
+checkout or a test's private project) is skipped: it would install the same
+guard again and chain back to this copy, recursing until ``RecursionError``
+with dozens of stacked import hooks.
 """
 
 import os
@@ -18,6 +19,11 @@ if os.environ.get("HARMONIC_TEST_FORBID_SOLIDWORKS"):
     import harmonic_solidworks_guard
 
     harmonic_solidworks_guard.install_child_guard()
+
+if os.environ.get("HARMONIC_TEST_FORBID_CLOUD"):
+    import harmonic_cloud_guard
+
+    harmonic_cloud_guard.install_child_guard()
 
 
 def _is_a_child_guard(entry):
