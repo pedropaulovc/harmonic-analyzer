@@ -595,12 +595,17 @@ def _crop_section(adapter: Any, section: Any) -> None:
     after = tuple(float(value) for value in native.GetOutline())
     # The outline pads past the fence (draw_dt_cone_swing_platform): 0.108
     # wide after the end piece's probe crop (farm run 20261027T213158937Z).
+    # Where the fence runs past the ink (the arm end's side, in air) the
+    # outline lands on the fence to the sheet sketch's rounding: 12 µm inside
+    # it in farm run 20261129T171357981Z, so each side is held within a
+    # tenth of a millimetre.
+    slack = 1e-4
     if (
         len(after) != 4
-        or after[0] > left
-        or after[1] > foot
-        or after[2] < right
-        or after[3] < head
+        or after[0] > left + slack
+        or after[1] > foot + slack
+        or after[2] < right - slack
+        or after[3] < head - slack
         or after[2] - after[0] > (right - left) + 0.03
     ):
         raise RuntimeError(
