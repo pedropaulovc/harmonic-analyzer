@@ -316,7 +316,7 @@ cite = ["cad/config/parts/dt-crank-pin.yaml material_specification", "cad/script
 [stock.key-stock-1-16-undersized]
 form = "square_bar"
 material = "1008-1045 carbon steel machine key stock, undersized"
-note = "To order: McMaster-Carr 98830A511, 1/16 x 1/16 x 12 in undersized carbon-steel machine key stock (height and width -.002/+.000), the same bar MHA-DT-VN-71 (dt-vn-cone-shaft-key, a 4.86 in key) is cut from, so one bar serves both. Allocation: dt-cone-gear-tl-arbor-key (MHA-DT-03-TL-06), one .17 in piece hand-sawn off a filed end and filed to the .15 cut length (dt_cone_gear_tl_keyed_arbor_spec.KEY_LENGTH 3.81 mm), section as supplied. Source: the dt-cone-gear-tl-arbor-key and dt-vn-cone-shaft-key registry rows. Price not read. Not owned."
+note = "To order: McMaster-Carr 98830A511, 1/16 x 1/16 x 12 in undersized carbon-steel machine key stock (height and width -.002/+.000), the same bar MHA-DT-VN-71 (dt-vn-cone-shaft-key, a 4.86 in key) is cut from, so one bar serves both. Allocation: dt-cone-gear-tl-arbor-key (MHA-DT-03-TL-06), one .17 in piece hand-sawn off a filed end and filed to the .14 cut length (dt_cone_gear_tl_keyed_arbor_spec.KEY_LENGTH 3.556 mm), section as supplied but for its two filed bottom chamfers. Source: the dt-cone-gear-tl-arbor-key and dt-vn-cone-shaft-key registry rows. Price not read. Not owned."
 section_mm = [1.5875, 1.5875]
 length_mm = 304.8
 status = "to_order"

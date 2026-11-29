@@ -136,7 +136,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Stone the burr off both cut ends on the 320-grit face of the two-grit sharpening stone and break their edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the four long flats as supplied (Op 80 chamfers two long edges)."
+instruction = "Stone the burr off both cut ends on the 320-grit face of the two-grit sharpening stone and break their edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the four long flats as supplied (Ops 80 and 90 chamfer two long edges)."
 feed = "hand"
 
 [[setups.operations]]
