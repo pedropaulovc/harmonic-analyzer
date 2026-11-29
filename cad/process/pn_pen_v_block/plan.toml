@@ -76,7 +76,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} long (paper end P to the far end), {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} high (bottom face B to the top), {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}} deep (front face to back face)."],
-  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it. The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9's bore clearing waits for them."],
+  ["Waiting on", "The air chamfer tool is bought, not received: Setup 9's edge break waits for it. The bench vise's aluminium soft jaws are to buy: Setup 9's bore clearing waits for them."],
 ]
 
 [cad]
@@ -819,7 +819,7 @@ speed_kind = "other"
 tool = "drill-30"
 drilling = "none"
 sizing = "other"
-instruction = "The block in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), the top up. Run the #30 drill through the bore by hand in the tap wrench, cutting oil, turning forward only, to clear the #43 drill's and the tap's burrs where they broke into the bore. Blow it out."
+instruction = "The block in the bench vise's aluminium soft jaws, the top up. Run the #30 drill through the bore by hand in the tap wrench, cutting oil, turning forward only, to clear the #43 drill's and the tap's burrs where they broke into the bore. Blow it out."
 feed = "hand"
 inspection = "The #30 drill's shank enters full length past the set-screw hole. If the MHA-PN-04 rod is at hand, its pivot drops in and turns by hand."
 gauge_checks = "other"

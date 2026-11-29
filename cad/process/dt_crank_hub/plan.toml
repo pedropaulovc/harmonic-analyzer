@@ -59,7 +59,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "Crank arm MHA-DT-06 is finished before Setup 1"],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 4's bore clearing waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1 and 2 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 4's bore clearing waits for them. The AR's TCMT-21.51 HFP inserts are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -409,7 +409,7 @@ speed_kind = "other"
 tool = "drill-3-8"
 drilling = "none"
 sizing = "other"
-instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), oil it, and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
+instruction = "Clear the #14's breakthrough burrs inside the bore: grip the 3/8 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, oil it, and turn the hub down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out and wipe the bore."
 feed = "hand"
 
 [[setups.operations]]

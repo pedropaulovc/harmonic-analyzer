@@ -312,7 +312,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Once for the lot, before the first bond: six 3-1/4 in lengths off the 1/2 × 1 in 6061 bar (stock 6061-flat-1-2x1-24in), the bar flat on the saw's bed, a 1 in face down, in its vise. File the sawn ends' burrs off. Mark the blanks 1 to 6 on an end."
+instruction = "Once for the lot, before the first bond: six 3-1/4 in lengths off the 1/2 × 1 in 6061 bar, the bar flat on the saw's bed, a 1 in face down, in its vise. File the sawn ends' burrs off. Mark the blanks 1 to 6 on an end."
 feed = "hand"
 
 [[setups.operations]]
@@ -589,7 +589,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore", kind = "drill", phase = "finish", cutter_dia_mm = 6.5278, flutes = 2, rpm = 969, feed_mm_min = "{{process.bore_feed_per_min_mm}}", stations_mm = [0] },
 ]
-inspection = "First arm, still clamped, at the next M6 (spindle off): the 1/4 in ground bar offcut (stock 1018-ground-round-1-4, the MHA-CH-05 bar) slides through the bore by hand."
+inspection = "First arm, still clamped, at the next M6 (spindle off): the 1/4 in ground bar offcut (the MHA-CH-05 bar) slides through the bore by hand."
 gauge_checks = "other"
 
 [[setups.operations]]

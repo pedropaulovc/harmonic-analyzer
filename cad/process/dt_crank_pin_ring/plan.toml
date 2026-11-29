@@ -29,7 +29,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 1 and 2 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setups 1 and 2 wait for them."],
 ]
 
 [cad]
@@ -78,7 +78,7 @@ machine_kind = "other"
 title = "Cut the wire to the developed length, ends square"
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
-holding = "The wire upright between the aluminium soft jaws (tools.soft-jaws-aluminium-5), on their flat faces, the end to be filed level with the jaws' top: the jaws back the wire right at the file."
+holding = "The wire upright between the aluminium soft jaws, on their flat faces, the end to be filed level with the jaws' top: the jaws back the wire right at the file."
 datum = "The jaws' top: each end is filed down flush with it."
 diagram = { file = "diagrams/cut.svg", alt = "Op 10, to scale: the brass wire upright in the soft vise jaws, the smooth file stroking flat across the jaws' top to cut the piece flush with them." }
 envelope = "other"
@@ -135,7 +135,7 @@ machine_kind = "other"
 title = "Wind on the mandrel, butt the ends, inspect"
 machine = "Bench vise, aluminium soft jaws"
 indexing = "none"
-holding = "The 27/64 drill gripped by its flutes in the aluminium soft jaws (tools.soft-jaws-aluminium-5), the plain shank standing up out of the jaws."
+holding = "The 27/64 drill gripped by its flutes in the aluminium soft jaws, the plain shank standing up out of the jaws."
 datum = "The two filed ends: the ring is closed when they meet square."
 diagram = { file = "diagrams/wind.svg", alt = "Op 60, to scale: the 27/64 drill held by its flutes in the soft jaws, its shank up; the wire wound once round the shank, its two filed ends meeting square." }
 envelope = "other"

@@ -128,7 +128,7 @@ rows = [
   ["Not made here", "The Ø.0620 dowel ream (drawing NOTE 1) is done at assembly (MHA-DT-00), not here."],
   ["Waits", "Setup 8 waits for H, the measured MHA-DT-05 axis height."],
   ["To buy", "To buy: the 4-40 bottoming tap; #0 steel wool, alcohol and cotton swabs."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both. The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 10's saw mounting waits for them."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 11's edge break waits for both. The bench vise's aluminium soft jaws are to buy: Setup 10's saw mounting waits for them."],
 ]
 
 [cad]
@@ -475,7 +475,7 @@ name = "2-3/4 in × .064 HSS slitting saw, 72 teeth, 1 in hole"
 ref = "slitting-saw-2-75-064"
 [[tools]]
 id = "arbor"
-name = "R8 stepped saw arbor, owned (shop key saw-arbor-r8-stepped): 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
+name = "R8 stepped saw arbor, owned: 1 in pilot step, Ø1.25 × .50 cap, M8 × 1.25 countersunk hex socket screw, 5 mm key"
 ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "tap-4-40"
@@ -1184,7 +1184,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blade_min_mm}}", 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "At the bench, the arbor's shank upright in the bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5), in their vertical V-groove, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with M3). The cap on it."
+instruction = "At the bench, the arbor's shank upright in the bench vise's aluminium soft jaws, in their vertical V-groove, pilot step up: wipe the shoulder, both faces of the saw and the cap clean and dry. The saw onto the 1 in pilot step, flat on the shoulder, its teeth leaning clockwise seen from the shank end (they cut with M3). The cap on it."
 inspection = "The saw flat on the shoulder and the cap flat on the saw, no gap."
 gauge_checks = "other"
 feed = "hand"

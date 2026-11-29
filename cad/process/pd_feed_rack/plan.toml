@@ -142,7 +142,7 @@ standing = true
 title = "This job"
 rows = [
   ["To buy before Setup 1", "The SDP/SI A 1B12-Y324 rack, 48 in ($252.94, 11 weeks), and the Fisher tap guide. The rack gives four 10.75 pieces: the part and three spares. A hole off its tooth scraps the piece (about $63 of rack): saw another and start again at Setup 2."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 1 waits for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 1 waits for them."],
   ["Tooth centres", "Each tap goes on a tooth's centre. Where the teeth fall on a sawn piece is unknown, so Setup 2 measures each tap's tooth from an end and Setup 3 zeroes X on it, hole by hole. The tables carry every number, in inches; write each one in."],
   ["X0 onto a hole", "X0 on the LEFT end, the axes stopped: MDI G53 G0 Z0, then G0 X(the hole's E + t); the DRO X reads that E + t, the spindle over the hole's tooth. Then G10 L20 P1 X0: X0 is on the tooth, the DRO X reads 0.0000."],
   ["X0 back to the LEFT end", "Over the hole: MDI G53 G0 Z0, then G0 X0, the DRO X reading 0.0000; then G10 L20 P1 X(the hole's E + t): X0 is on the LEFT end again, the DRO X reads that E + t."],
@@ -347,7 +347,7 @@ status = "to_order"
 machine_kind = "other"
 title = "Saw the piece"
 machine = "Bench"
-holding = "The bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the rack flat top up on their flat faces."
+holding = "The bench vise with aluminium soft jaws, the rack flat top up on their flat faces."
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "To scale, from above: the rack's end in the bench vise's soft jaws, flat top up; the 12 in hacksaw's blade in its kerf (about {{process.kerf_in:.2dot}}) on the waste side of the mark, {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in from the rack's end; the LEFT end marked; the rest of the 48 in rack drawn short to a break line." }
 envelope = "other"

@@ -49,7 +49,7 @@ standing = true
 title = "This job"
 rows = [
   ["As supplied", "Leave the pin as supplied except the hole and its deburr (Op 90)."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 3 grips the pin in them if it needs the vise."],
+  ["Waiting on", "The bench vise's aluminium soft jaws are to buy: Setup 3 grips the pin in them if it needs the vise."],
 ]
 
 [cad]
@@ -236,7 +236,7 @@ instruction = "Raise the spindle clear and unclamp the pin and the spacer."
 machine_kind = "other"
 title = "Bench: deburr, check, oil"
 machine = "Bench"
-holding = "In the hand; the bench vise with aluminium soft jaws (tools.soft-jaws-aluminium-5), the pin gripped lightly at its small end, if needed."
+holding = "In the hand; the bench vise with aluminium soft jaws, the pin gripped lightly at its small end, if needed."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"

@@ -183,7 +183,7 @@ beam = "other"
 diagram = { file = "diagrams/saw.svg", alt = "The 1/4 in ground bar on the saw: one blank sawn a little over the faced length." }
 
 [[setups.operations]]
-instruction = "Check the bar's tag: 1/4 in 1018 precision-ground round (stock 1018-ground-round-1-4), the O.D. used as supplied. Cut from a length free of dents and rust."
+instruction = "Check the bar's tag: 1/4 in 1018 precision-ground round, the O.D. used as supplied. Cut from a length free of dents and rust."
 inspection = "Bar tagged 1/4 in precision-ground; no dent or rust on the length cut."
 gauge_checks = "other"
 
