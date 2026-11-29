@@ -65,7 +65,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finish", "As machined."],
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them. The R.024 form tool is to make in the shop: Setup 1 waits for it. The #4-40 bottoming tap is to buy: Setup 1 waits for it."],
 ]
 
 [cad]
@@ -155,7 +155,7 @@ status = "to_order"
 id = "form"
 name = "R.024 full-radius groover (about .048 wide)"
 ref = "form-tool-r024"
-status = "to_order"
+status = "to_make"
 [[tools]]
 id = "centre"
 name = "Carbide 60° centre drill, size 1"

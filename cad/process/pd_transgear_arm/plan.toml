@@ -76,6 +76,7 @@ title = "This job"
 rows = [
   ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
   ["Vise", "Pick G54 up again after any vise move."],
+  ["Waiting on", "The .1240 reamer (Shars 404-7303 set) is bought, not received: Setup 4 waits for it."],
 ]
 
 [cad]
@@ -235,6 +236,7 @@ ref = "endmill-carbide-3fl-1-4"
 id = "reamer-1240"
 name = ".1240 reamer"
 ref = "reamer-1240"
+status = "not_received"
 [[tools]]
 id = "tap-10-32"
 name = "#10-32 plug tap"

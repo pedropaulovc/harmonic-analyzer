@@ -81,7 +81,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3, 6 and 7 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3, 6 and 7 wait for them. The ball turner (LMS 2569) is to buy: Setups 6 and 7 wait for it."],
 ]
 
 [cad]
@@ -171,8 +171,8 @@ ref = "threading-bits-lms-6685"
 id = "ball"
 name = "Ball turner (LittleMachineShop 2569)"
 ref = "ball-radius-turner-lms-2569"
-description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 shank in the AXA No. 1 holder: its HSS bit, on an inner frame swung by hand about a vertical pivot, sweeps the convex SR.125 tip"
 status = "to_order"
+description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 shank in the AXA No. 1 holder: its HSS bit, on an inner frame swung by hand about a vertical pivot, sweeps the convex SR.125 tip"
 
 [[tools]]
 id = "radius"

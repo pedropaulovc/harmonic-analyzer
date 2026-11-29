@@ -41,7 +41,7 @@ title = "This job"
 rows = [
   ["To order", "To order (not on hand): the .1260 chucking reamer."],
   ["Fit", "The bore's fit is accepted on the MHA-PD-23 pin, which is turned last to this bushing: keep the bushing with MHA-PD-18, MHA-PD-10 and MHA-PD-25."],
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them."],
+  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them. The .1260 reamer (Shars 404-7303 set) is bought, not received: Setup 1 waits for it."],
 ]
 
 [cad]
@@ -93,7 +93,7 @@ ref = "drill-31"
 id = "reamer"
 name = ".1260 chucking reamer"
 ref = "reamer-1260"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "cutoff"

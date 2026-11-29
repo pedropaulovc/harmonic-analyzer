@@ -79,7 +79,7 @@ standing = true
 title = "This job"
 rows = [
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 7's drum ream (if it is needed) and Setup 8 wait for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 6 and 7 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 7's drum ream (if it is needed) and Setup 8 wait for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 6 and 7 wait for them. The sharp-nose HSS tool (LMS 1965) is to buy: Setups 6 and 7 wait for it."],
 ]
 
 [cad]
@@ -288,6 +288,7 @@ status = "to_order"
 id = "sharp"
 name = "Sharp-nose turning tool, R.004 max"
 ref = "lathe-tool-sharp-nose"
+status = "to_order"
 
 [[tools]]
 id = "centre-1"

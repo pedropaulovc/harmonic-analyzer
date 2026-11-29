@@ -100,7 +100,7 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4, 5 and 6 wait for them."],
+  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4, 5 and 6 wait for them. The sharp-nose HSS tool (LMS 1965) is to buy: Setups 3 and 5 wait for it. Setup 7 waits for the .4385 reamer (Shars 404-7303 set), bought, not received, and for three tools to buy: the 1/8 carbide spotting drill, the .0930 reamer and the #54 taper-length drill."],
 ]
 
 [cad]
@@ -307,6 +307,7 @@ status = "to_order"
 id = "sharp"
 name = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide (the sharp-nose tool)"
 ref = "lathe-tool-sharp-nose"
+status = "to_order"
 
 [[tools]]
 id = "centre-1"
@@ -337,7 +338,7 @@ ref = "drill-27-64"
 id = "reamer-4385"
 name = ".4385 reamer (7/16 over)"
 ref = "reamer-4385"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "drill-chuck"

@@ -44,7 +44,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2 and 4 wait for them."],
+  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2 and 4 wait for them. The .1260 reamer (Shars 404-7303 set) is bought, not received: Setup 1 waits for it."],
 ]
 
 [cad]
@@ -98,7 +98,7 @@ ref = "drill-31"
 id = "reamer"
 name = ".1260 chucking reamer"
 ref = "reamer-1260"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "hacksaw"
