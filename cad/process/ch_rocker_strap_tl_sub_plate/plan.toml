@@ -10,15 +10,33 @@
 # split off a 13 in length on the table first, held as the jig's carrier and
 # base bar were (ebd3bf3b44 plans: 1-2-3 blocks, LMS 1268 strap clamps; owner
 # ruling #2083: mill the bar to width, no bandsaw rip). In that one clamping
-# SP01 mills the plate's front edge, cuts a 1/2 in slot through behind its
-# back edge and finishes the back edge, so both long edges are milled before
-# the vise grips them. SP02 then cuts everything on the top in one vise
+# SP01 mills the plate's front edge, cuts a 1/2 in slot behind its back edge
+# and finishes the back edge, so both long edges are milled before the vise
+# grips them. SP02 then cuts everything on the top in one vise
 # clamping: the fence and stop tops faced, the plate top (Z0) milled down
 # round them, its walls (the fence face Y0, the stop face X0), the hub
 # counterbore, the fence notches and clamp pockets (1/8 in end mill), and
 # the holes, then taps them by hand in the same clamping under the spring
 # tap guide in the spindle: one short file per hole that ends Idle (M30)
 # over it.
+#
+# Rigidity (owner, Pedro, 2026-11-28, on inspecting this traveler: Setups 2
+# and 3 were not rigid enough; approved: tabs and/or a mid-span block under
+# the strip, jacks under the overhangs). Setup 2: a fifth 1-2-3 block under
+# the plate's middle halves the 8 in span between its blocks, and the slot
+# leaves two tabs behind the plate's step clamps, so the plate stays joined
+# to the bar's remainder (held by its own two clamps) through breakthrough
+# and the back edge's finish, never held by two clamps' friction alone under
+# the cutter; they are broken at the bench. A fifth step clamp over the
+# plate's middle is not buildable: it would come from a stud in front of
+# the bar, and the 6 in bar covers the PM-30MV's 8-1/4 in table past its
+# front T-slot (three slots 2-1/2 in apart, the maker's manual). Setup 3:
+# the plate stands 3.38 in past each jaw, where the end stop, notches,
+# pockets and the holes at X 1.00 and 11.00 are cut, drilled and tapped; a
+# jack under each end (the shop's two that reach the plate's underside, each
+# on a 1-2-3 block) props it, the vise still gripping the middle. Clamping
+# the plate flat to the table under straps instead would put the straps on
+# the top this setup mills all over, so it could not be one clamping.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -202,6 +220,25 @@ drill_projection_max_mm = 112.8  # Archive 13/32 jobber, bounds the drills.
 half_mill_projection_mm = 48.8
 eighth_mill_projection_min_mm = 12.0
 eighth_mill_projection_max_mm = 12.7
+# Setup 2's tabs (rigidity, owner 2026-11-28): one behind each of the
+# plate's step clamps (strap_inset_mm, strap_right_x_mm), slot_tab_mm long on
+# the slot's centre line and slot_tab_height_mm over the underside, the
+# author's sizes: enough to hold the plate to the remainder, thin enough to
+# break by rocking the remainder at the bench (the shop records no
+# hacksaw). The slot's last level plunges once beyond the first tab, at
+# .001 in/tooth (the counterbore's chip load).
+slot_tab_mm = 6.35
+slot_tab_height_mm = 1.016
+slot_tab_plunge_chip_mm = 0.0254
+# Setup 3's jacks, one under each overhang, centred on the plate's width
+# jack_inset_mm in from its end (1 in clear of the clamp hole beside it),
+# set to the plate's underside: vise_bed_height_mm + parallel_height_mm
+# above the table. The shop's jacks that reach it on a 1-2-3 block
+# (cad/config/shop-equipment/fixtures.toml): the HHIP 3900-0070 machinist's
+# jack (3-4 in) on a block lying flat (1 in), the HHIP 3900-0266 Little
+# Giant jack screw (2-1/4 to 3-3/8 in) on a block on its side (2 in).
+jack_inset_mm = 12.7
+jack_height_mm = 111.4044
 
 [[tools]]
 id = "em-half"
@@ -264,24 +301,28 @@ inspection = "Length {{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} (tape
 gauge_checks = [{ gauge = "micrometers", band_mm = [12.573, 12.827] }]
 feed = "hand"
 
-# SP01, one clamping. The strip that becomes the plate sits on its own two
-# blocks under its own two straps, so it stays held once the slot is through;
-# the rest of the bar likewise. The straps run along X from studs beyond the
-# bar's ends, so no strap crosses an edge the cutter runs along.
+# SP01, one clamping. The strip that becomes the plate sits on its own three
+# blocks under its own two straps, and the slot's two tabs keep it joined to
+# the rest of the bar (on its own two blocks under its own two straps) until
+# the bench. The straps run along X from studs beyond the bar's ends, so no
+# strap crosses an edge the cutter runs along.
 [[setups]]
 machine_kind = "other"
 title = "Split the plate off; mill both long edges"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Either broad face down on four 1-2-3 blocks lying flat (1 in up, 3 in along X, 1 in in from the bar's ends): two centred under the front 3 in of the bar (the plate), two flush with the bar's back edge. Four step clamps (LMS 1268 kit) along X from studs beyond the bar's ends, one over the middle of each block (2-1/2 in in from the end). The front blocks stay 1/2 in clear of the front edge and the slot line, the back blocks .45 in clear of the slot line; no step clamp over an edge the cutter runs along."
-datum = "Program SP01_split_edges (cam:ch_rocker_strap_tl_sub_plate), in the plate's frame: X0 {{cad.stop_width_mm:in.3dot}} in in from the bar's left sawn end; Y0 2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); Z0 {{cad.plate_top_height_mm:in.3dot}} above the underside. +Y toward the back of the table. After homing again (the standing page says when), check Y on the front edge before the file has cut it, or after its finish pass, where the finder reads Y-66.040. One off, the front edge part cut, or the bar moved once cutting has begun: stop and tell the owner. The bar moved before any cut: clamp it again and repeat the first operation."
-diagram = { file = "diagrams/split.svg", alt = "Plan of the bar on the table: four 1-2-3 blocks and four step clamps along X; the plate is the front 3 in strip; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the slot through behind the strip and the strip's back edge." }
+holding = "Vise off. Either broad face down on the five 1-2-3 blocks lying flat (1 in up, 3 in along X): three centred under the front 3 in of the bar (the plate), 1 in in from its ends and under its middle; two flush with the bar's back edge, 1 in in from its ends. Four step clamps (LMS 1268 kit) along X from studs beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end). The plate's blocks stay 1/2 in clear of the front edge and the slot line, the back blocks .45 in clear of the slot line; no step clamp over an edge the cutter runs along."
+datum = "Program SP01_split_edges (cam:ch_rocker_strap_tl_sub_plate), in the plate's frame: X0 {{cad.stop_width_mm:in.3dot}} in in from the bar's left sawn end; Y0 2.540 in behind the bar's as-received front edge (the plate's fence face, cut in Setup 3); Z0 {{cad.plate_top_height_mm:in.3dot}} above the underside. +Y toward the back of the table. After homing again (the standing page says when), check Y on the front edge: before the file has cut it the finder reads Y-67.056, after its finish pass Y-66.040. One off, the front edge part cut, or the bar moved once cutting has begun: stop and tell the owner. The bar moved before any cut: clamp it again and repeat the first operation."
+diagram = { file = "diagrams/split.svg", alt = "Plan of the bar on the table: five 1-2-3 blocks, three under the plate and two under the rest of the bar, and four step clamps along X; the plate is the front 3 in strip; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the slot behind the strip, but for two tabs behind the plate's step clamps, and the strip's back edge." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [152.4, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
-# The plate strip between its two straps (the blocks only push up), at its
-# drawn thickness; the front edge is cut before the slot, on the whole bar,
-# so this is the lighter section.
+# The plate strip between its two straps, at its drawn thickness; the front
+# edge is cut before the slot, on the whole bar, so this is the lighter
+# section. The blocks only push up: the fifth, under the strip's middle,
+# halves the span below it, and the tabs tie the strip to the rest of the
+# bar, but prechips' between hold has two supports, so the screen takes the
+# two straps alone, an upper bound.
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], supports_mm = ["{{process.strap_inset_mm}}", "{{process.strap_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.thickness_mm}}" } }
 
 [[setups.operations]]
@@ -306,7 +347,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its M0 set 1250: the slot through, {{process.edge_finish_mm:in.3dot}} behind the plate's back edge, full width, alternate directions, levels ≤ {{process.slot_step_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the bar. The plate is free of the rest of the bar after the last level."
+instruction = "Same file, at its M0 set 1250: the slot, {{process.edge_finish_mm:in.3dot}} behind the plate's back edge, full width, alternate directions, levels ≤ {{process.slot_step_mm:in.3dot}}, tip {{process.cutter_tip_below_mm:in.2dot}} under the bar; through but for two tabs behind the plate's step clamps, {{process.slot_tab_mm:in.2dot}} long and {{process.slot_tab_height_mm:in.3dot}} over the underside. The tabs keep the plate joined to the rest of the bar to the end of the file."
 settings = "basebar-slot-rough-6061-t6511"
 milling_cuts = [
   { name = "slot", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.slot_step_mm}}", radial_woc_mm = "{{process.half_cutter_dia_mm}}", rpm = 1250, feed_mm_min = 127.0, traverse_mm = [0, "{{cad.length_mm}}"] },
@@ -317,13 +358,33 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its M0 set 2250: the plate's back edge, {{process.edge_finish_mm:in.3dot}}, cutter moving −X (conventional), two levels. After the file: caliper the width; mark the front edge FRONT and the left end LEFT."
+instruction = "Same file: on the slot's last level the end mill rises over each tab and plunges once, beyond the left tab, at 2.5 in/min."
+rpm = 1250
+feed = "2.5 in/min plunge"
+milling_cuts = [
+  { name = "slot tab plunge", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, feed_per_tooth_mm = "{{process.slot_tab_plunge_chip_mm}}", stations_mm = 73.025 },
+]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half"
+drilling = "none"
+sizing = "other"
+instruction = "Same file, at its M0 set 2250: the plate's back edge, {{process.edge_finish_mm:in.3dot}}, cutter moving −X (conventional), two levels; at each tab the lower one steps out into the slot, rises to the tab's top, finishes the edge above it and drops back down in the slot past it. After the file: mark the front edge FRONT and the left end LEFT."
 settings = "em-half-hss-6061-v11-narrow"
-inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
 milling_cuts = [
   { name = "back edge finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.side_max_stepdown_mm}}", radial_woc_mm = "{{process.edge_finish_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"] },
 ]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "files"
+drilling = "none"
+sizing = "other"
+instruction = "Unclamp the bar. On the bench, the plate held flat, rock the rest of the bar up and down until both tabs break; file their stubs flush with the plate's back edge and underside, then caliper the width."
+inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
+feed = "hand"
 
 # SP02, one vise clamping for everything on the top. Beam stations are from
 # the left sawn end (X0 is at 12.7); the plate is centred in the jaws, its
@@ -334,13 +395,15 @@ title = "Top: faces, plate top, walls, counterbore, notches, pockets, holes"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels of the owned set stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
-datum = "Program SP02_top, the plate's frame (the G54 of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward the fixed jaw; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. After homing again (the standing page says when), check G54 before Cycle Start: the edge finder on the LEFT end reads X {{process.sp02_x_set_mm:.3f}}; once the fence face is cut, the finder on it from the front reads Y -2.540; once the tops are faced: console M6 T1, then T1's tip on a .002 leaf on the fence top reads Z {{process.sp02_z_check_mm:.3f}}. One off by more than 0.025 mm, or the plate moved or lifted in the vise: stop and tell the owner. Before the fence face is cut: unclamp and run the first operation again."
-diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, hatched what this setup removes; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate top above the jaws, the end mill's tip at the fence height." }
+holding = "Vise indicated <.001 along X. The 1 in and 1/2 in parallels of the owned set stacked under each jaw (1.5 in), against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops. It stands 3.38 in past each jaw: under each end, centred on its width {{process.jack_inset_mm:in.2dot}} in from the end, a jack just touching the underside ({{process.jack_height_mm:in.3dot}} above the table): at the LEFT end the HHIP 3900-0070 machinist's jack on a 1-2-3 block lying flat, at the right end the HHIP 3900-0266 Little Giant jack screw on a 1-2-3 block on its 2 in side. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
+datum = "Program SP02_top, the plate's frame (the G54 of the MHA-CH-13 programs): X0 the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end; Y0 the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw), +Y toward the fixed jaw; Z0 the plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside. After homing again (the standing page says when), check G54 before Cycle Start: the edge finder on the LEFT end reads X {{process.sp02_x_set_mm:.3f}}; once the fence face is cut, the finder on it from the front reads Y -2.540; once the tops are faced: console M6 T1, then T1's tip on a .002 leaf on the fence top reads Z {{process.sp02_z_check_mm:.3f}}. One off, or the plate moved or lifted in the vise: stop and tell the owner. Before the fence face is cut: unclamp and run the first operation again."
+diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, hatched what this setup removes; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the stacked parallels, the plate top above the jaws, the end mill's tip at the fence height." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.width_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.drill_tip_below_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{process.bar_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+# The cantilever from the jaws leaves the jacks out (they only push up, and
+# prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.plate_overhang_mm}}", "{{process.jaw_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.plate_top_height_mm}}" }, vise_left = "start" }
-inspection = ["After the file, before unclamping (ops 220–240), DRO in inches (G20), X0 and Y0 picked up again on the cut stop and fence faces (op 220): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, the wall's position (the edge finder's DRO reading less its .100 radius); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap. Not gauged, the program's path: the pockets' length and depth, the notches, the fence's width."]
+inspection = ["After the file, before unclamping (ops 250–270), DRO in inches (G20), X0 and Y0 picked up again on the cut stop and fence faces (op 250): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, the wall's position (the edge finder's DRO reading less its .100 radius); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap. Not gauged, the program's path: the pockets' length and depth, the notches, the fence's width."]
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_back_wall_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.hub_x_band_mm}}" },
@@ -350,6 +413,10 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Once per vise setup, no plate in. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out). Its tip just dragging a .002 feeler leaf on the top parallel: G10 L20 P1 Z{{process.sp02_z_set_mm:.3f}}. Edge finder on the fixed jaw's face: G10 L20 P1 Y{{process.sp02_y_set_mm:.3f}}. Clamp the plate; edge finder on its LEFT end: G10 L20 P1 X{{process.sp02_x_set_mm:.3f}}."
 instruction_detailed = "Once per vise setup, no plate in. Console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out). Its tip just dragging a .002 feeler leaf on the top parallel: G10 L20 P1 Z{{process.sp02_z_set_mm:.3f}}. Edge finder (900 rpm) on the fixed jaw's face: G10 L20 P1 Y{{process.sp02_y_set_mm:.3f}}. Clamp the plate; edge finder on its LEFT end: G10 L20 P1 X{{process.sp02_x_set_mm:.3f}} (entries allow for its .100 radius)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The plate clamped and its X set: the jacks. DTI on its magnetic base, on the plate's top over each jack, zeroed; raise the jack until the needle just moves (.0005 at most), then lock it. Lower both before the vise opens."
 feed = "hand"
 
 [[setups.operations]]

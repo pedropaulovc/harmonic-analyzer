@@ -18,8 +18,9 @@ jaws' depth (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the 1/2 x 6 in 6061 bar is wider than the
 vise opens, so SP01 splits the plate off a 13 in length on the table: the
-front edge (rough and finish), a 1/2 in slot through behind the plate, the
-back edge's finish, at two hand-set speeds (M0 stops). SP02 cuts the top in
+front edge (rough and finish), a 1/2 in slot behind the plate, through but
+for two tabs that keep the plate joined to the bar's remainder until the
+bench, the back edge's finish, at two hand-set speeds (M0 stops). SP02 cuts the top in
 one vise clamping: fence and stop tops faced, the plate top (Z0) milled round
 them, the stop and fence walls finished, the hub counterbore plunged (1/2 in
 end mill); the fence notches, clamp pockets and the hub tap's spot (1/8 in
@@ -399,6 +400,11 @@ def context(
     # Speeds and feeds.
     rpm_e, feed_e = _setting(plan, shop, "front edge rough")
     rpm_s, feed_s = _setting(plan, shop, "slot")
+    rpm_tp, feed_tp = _plunge_feed(plan, "slot tab plunge")
+    if rpm_tp != rpm_s:
+        raise ValueError(
+            f"'slot tab plunge' at {rpm_tp:g} rpm, the slot at {rpm_s:g}: one speed for the slot"
+        )
     rpm_b, feed_b = _setting(plan, shop, "back edge finish")
     rpm_1, feed_1 = _setting(plan, shop, "fence and stop tops")
     for name in ("front edge finish",):
@@ -455,7 +461,24 @@ def context(
     # ---- SP01: the bar on the table ------------------------------------------
     clear_a, safe_a = _r(bar_top + CLEAR_MM), _r(bar_top + SAFE_MM)
     edge_levels = [_r(z) for z in _levels(bar_top, tip1, p["side_max_stepdown_mm"])]
-    slot_levels = [_r(z) for z in _levels(bar_top, tip1, p["slot_step_mm"])]
+    # Tabs: the slot's last level leaves two, centred behind the plate's
+    # straps, each slot_tab_mm long on the slot's centre line and
+    # slot_tab_height_mm over the underside, so the plate stays joined to the
+    # bar's remainder (held by its own straps) through the slot's
+    # breakthrough and the back edge's finish; they are broken at the bench.
+    # The slot steps down to the tabs' top, then takes one level to its
+    # bottom; (lo, hi) are the cutter centres either side of each tab.
+    z_tab = _r(z_under + p["slot_tab_height_mm"])
+    tab_reach = p["slot_tab_mm"] / 2 + r1
+    tabs = [
+        (_r(x - tab_reach), _r(x + tab_reach))
+        for x in (x_left + p["strap_inset_mm"], x_left + p["strap_right_x_mm"])
+    ]
+    slot_levels = [_r(z) for z in _levels(bar_top, z_tab, p["slot_step_mm"])]
+    if not tip1 < z_tab < slot_levels[0] or tip1 - z_tab < -p["slot_step_mm"] - 1e-6:
+        raise ValueError(
+            f"tab top Z {z_tab} is not between the slot's first level and its bottom, one level apart"
+        )
     raw_front = _r(bar_front - r1)
     y_rough, y_final = _r(raw_front + rough), _r(y_front - r1)
     slot_y = _r(y_back + fin + r1)
@@ -492,14 +515,49 @@ def context(
             f"G1 Z{z:.3f} F{{feed}}",
             f"G1 X{(x_hi if k % 2 == 0 else x_lo):.3f} F{{feed}}",
         ]
-    slot.append(f"G0 Z{clear_a:.3f}")
-    # Back edge: one-way -X passes (the plate at -Y), beside the right end.
+    # The last level, from the end the others left at: up to the near tab,
+    # over it at its top, one straight plunge beyond it at the plan's plunge
+    # feed, on to the far tab; then from the far end in to the far tab.
+    forward = len(slot_levels) % 2 == 0
+    near, far = (tabs[0], tabs[1]) if forward else (tabs[1][::-1], tabs[0][::-1])
+    slot += [
+        f"G1 Z{tip1:.3f} F{{feed}}",
+        f"G1 X{near[0]:.3f} F{{feed}}",
+        f"G1 Z{z_tab:.3f} F{{feed}}",
+        f"G1 X{near[1]:.3f} F{{feed}}",
+        f"G1 Z{tip1:.3f} F{{plunge}}",
+        f"G1 X{far[0]:.3f} F{{feed}}",
+        f"G0 Z{clear_a:.3f}",
+        f"G0 X{(x_hi if forward else x_lo):.3f}",
+        f"G0 Z{safe_a:.3f}",
+        f"G1 Z{tip1:.3f} F{{feed}}",
+        f"G1 X{far[1]:.3f} F{{feed}}",
+        f"G0 Z{clear_a:.3f}",
+    ]
+    # Back edge: one-way -X passes (the plate at -Y), beside the right end. A
+    # level below the tabs' top steps out into the slot at each tab, rises to
+    # its top, steps back in to finish the edge above it, then out again,
+    # down beyond it in the cleared slot and back in.
     back = [f"G0 Z{clear_a:.3f}"]
     for z in edge_levels:
         back += [
             f"G0 X{x_hi:.3f} Y{y_back_pass:.3f}",
             f"G0 Z{safe_a:.3f}",
             f"G1 Z{z:.3f} F{{feed}}",
+        ]
+        if z < z_tab:
+            for lo, hi in reversed(tabs):
+                back += [
+                    f"G1 X{hi:.3f} F{{feed}}",
+                    f"G1 Y{slot_y:.3f} F{{feed}}",
+                    f"G1 Z{z_tab:.3f} F{{feed}}",
+                    f"G1 Y{y_back_pass:.3f} F{{feed}}",
+                    f"G1 X{lo:.3f} F{{feed}}",
+                    f"G1 Y{slot_y:.3f} F{{feed}}",
+                    f"G1 Z{z:.3f} F{{feed}}",
+                    f"G1 Y{y_back_pass:.3f} F{{feed}}",
+                ]
+        back += [
             f"G1 X{x_lo:.3f} F{{feed}}",
             f"G0 Z{clear_a:.3f}",
         ]
@@ -525,7 +583,7 @@ def context(
             "label": "slot",
             "rpm": rpm_s,
             "feed": feed_s,
-            "plunge": feed_s,
+            "plunge": feed_tp,
             "stock": stock_a,
             "ops": [["slot", "slot", slot]],
         },
@@ -545,9 +603,17 @@ def context(
     strap_r = x_left + p["strap_right_x_mm"]
     block_l = (strap_l - BLOCK_ALONG_MM / 2, strap_l + BLOCK_ALONG_MM / 2)
     block_r = (strap_r - BLOCK_ALONG_MM / 2, strap_r + BLOCK_ALONG_MM / 2)
+    block_m = (x_mid - BLOCK_ALONG_MM / 2, x_mid + BLOCK_ALONG_MM / 2)
     sp01_boxes = [
         _box("plate", (x_left, x_right), (y_front, y_back), bar_top),
         _box("bar remainder", (x_left, x_right), (rest_front, bar_back), bar_top),
+        # The fifth block, under the plate's middle (it only pushes up).
+        _box(
+            "plate block middle",
+            block_m,
+            (plate_mid_y - BLOCK_ACROSS_MM / 2, plate_mid_y + BLOCK_ACROSS_MM / 2),
+            z_under,
+        ),
     ]
     for label, mid in (("plate", plate_mid_y), ("remainder", rest_mid_y)):
         across = (mid - BLOCK_ACROSS_MM / 2, mid + BLOCK_ACROSS_MM / 2)
@@ -617,7 +683,12 @@ def context(
             sp1,
             "cleared",
             {
-                "points": [[_r(x), slot_y] for x in _steps(x_left, x_right, 5.0)],
+                # The slot's bottom, but for the two tabs.
+                "points": [
+                    [_r(x), slot_y]
+                    for x in _steps(x_left, x_right, 5.0)
+                    if not any(lo < x < hi for lo, hi in tabs)
+                ],
                 "radius": r1,
                 "z": tip1,
             },
@@ -1205,8 +1276,10 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     thickness, .495-.505 (the programs are posted for the thickest), its
     nominal the bar's marked .500; the underside lies on the blocks and the
     parallels, so it stays put and a thicker bar stands higher. The sawn
-    length is taken at its nominal: the ends stay as sawn. The slot frees
-    the bar's remainder behind the plate (an offcut). The SP03 files are the
+    length is taken at its nominal: the ends stay as sawn. The slot leaves
+    two tabs that hold the bar's remainder (an offcut) to the plate's back
+    edge until the bench, where they are broken and filed flush: expected
+    left, off the NC. The SP03 files are the
     hand taps under the tap guide (no frame). Expected: every inside corner
     of the fence notches and clamp pockets drawn at the sheet's R.070 MAX
     and cut at the 1/8 in end mill's R.0625, a corner gouge no deeper than
@@ -1240,7 +1313,19 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
 
     top, faced = f["plate_top"]["plane"]["value"], f["faced_top"]["plane"]["value"]
     fence = f["fence_face"]["plane"]["value"]
-    expected = []
+    expected = [
+        {
+            "name": "slot tabs and the bar's remainder",
+            "kind": "left",
+            "within": [
+                [x0, x0 + p["blank_length_in"] * IN],
+                [f["back_edge"]["plane"]["value"], y[1]],
+                [z0, z0 + thickness["max"]],
+            ],
+            "reason": "the slot's two tabs hold the remainder to the plate until the bench,"
+            " where they are broken and filed flush (plan Setup 2)",
+        }
+    ]
     for key in ("fence_notch_left", "fence_notch_right"):
         n = f[key]
         xs = [min(n["x"][0], n["end_x"][0]), max(n["x"][1], n["end_x"][1])]

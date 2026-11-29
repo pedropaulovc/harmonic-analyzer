@@ -6,7 +6,7 @@
   <path class="part-removed" d="M200 115.46L386.94 115.46L386.94 150L200 150Z"/>
   <line class="hidden" x1="200" y1="230" x2="200" y2="48.4"/>
   <line class="hidden" x1="200" y1="150" x2="680" y2="150"/>
-  <text class="label-halo" x="108" y="190">stop</text>
+  <text class="label-halo" x="108" y="190">end stop</text>
   <text class="label-halo" x="440" y="198">plate top, Z0</text>
   <circle class="cutter" cx="212.7" cy="128.16" r="12.7"/>
   <line class="arrow" x1="230.7" y1="128.16" x2="374.24" y2="128.16"/>
@@ -25,7 +25,7 @@
   <text class="label" x="440" y="332">fed +X; then Z0, {{process.eighth_step_mm:in.3dot}} in levels max</text>
   <line class="leader" x1="438" y1="320" x2="225.7" y2="330"/>
   <circle class="leader-dot" cx="225.7" cy="330" r="2"/>
-  <text class="label" x="92.4" y="376.48" text-anchor="end">stop</text>
+  <text class="label" x="92.4" y="376.48" text-anchor="end">end stop</text>
   <text class="label" x="696" y="384">Z0</text>
-  <text class="label" x="20" y="270">From the front, at Y +2.73 (8 px/mm)</text>
+  <text class="label" x="20" y="270">From the front, at Y +.107 (8 px/mm)</text>
 </svg>
