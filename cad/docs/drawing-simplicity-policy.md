@@ -274,24 +274,6 @@ their sheet re-keys for another reason or the review leaf is force-refreshed.
   ruling**, the owner's or a delegated one, declared as a
   `machinist_exceptions` entry (kind `accept`) under the package's own key
   in the form "Named exceptions" gives. The sheet prints no argument for it.
-- **Sheets held at warn-only during the conversion (temporary).** A drawing
-  listed in `cad/config/machinist-review/demoted.yaml` (stem: the batch that
-  removes the line) runs its review at `LEARN`
-  though its script declares `ENFORCE` (owner ruling 2026-11-24: "Merge the
-  policy now and demote the failing sheets to warn-only ... restoring
-  enforcement per batch"; "better to be able to cut releases with known
-  issues than to hold unreleased code"). The list is read by the review task
-  alone, so adding or deleting a line rebuilds and re-reviews nothing;
-  flipping the declaration in the draw script would rebuild the drawing. The
-  batch that brings a sheet to SHIP deletes its line, and the batch that
-  deletes the last line deletes the file: an empty list fails the graph
-  load, as does a line for a drawing that does not declare `ENFORCE`
-  (tracking issue #3511). No sheet is added without an owner ruling. This
-  is the one adjustment kept in a central file rather than under each
-  package's own key, by the owner's ruling of 2026-11-24 ("Approve." on
-  "92 sheets go on a temporary warn-only list (no rebuilds); each batch
-  removes its lines"): it is temporary, and one file is deleted when the
-  conversion ends.
 - **Thread engagement (rule 18)** is owned by the CAD: the build's seat-fit
   and stack asserts enforce it. Through-tapped receivers use actual retained
   material and external full-form overlap, not blind drilling depths or raw
