@@ -1,0 +1,9 @@
+# MHA-CH-13-TL-02 hub plug: why each limit the title block alone would not
+# give stays (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the
+# reason lives here, not on the sheet). Read by the machinist review only.
+necessity:
+  - id: N-01
+    feature: "side view, body seating edge .06 X 45°"
+    kind: gap
+    reason: "a smaller chamfer rides the MHA-CH-13-TL-01 counterbore corner"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ch_rocker_strap_tl_hub_plug_spec.BODY_CHAMFER_MIN against COUNTERBORE_FLOOR_CORNER_R_MAX"

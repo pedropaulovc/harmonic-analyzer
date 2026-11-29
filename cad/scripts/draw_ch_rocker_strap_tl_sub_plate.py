@@ -235,12 +235,14 @@ SECTION_A_KEEP: dict[str, tuple[float, float]] = {
         section_a_xy(0.0, (spec.FENCE_HEIGHT + spec.UNDERSIDE_Z) / 2.0)[1],
     ),
 }
-# Section B-B: the fence height's two rows over the fence's top, beside its
+# Section B-B: the fence height's three rows over the fence's top (its
+# value, its reason and the roots' limit, owner audit 2026-11-29), beside its
 # line right of the fence face, over the counterbore's mouth (the hub hole's
 # sizes are its callout's: drawing-guidelines, "a depth is never deferred to
-# a view").
+# a view"). The third row raises the block one row, so its lowest row stays
+# over its own extension line from the fence's top.
 SECTION_B_KEEP: dict[str, tuple[float, float]] = {
-    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0066),
+    "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0113),
 }
 # Both holes' callouts on the top view. The clamp taps' on clamp 4's drill,
 # its text below right of the plate. The hub hole's on its counterbore's rim,

@@ -2112,6 +2112,9 @@ part_metadata(
     }
 )
 BASIC_PROFILE_DIMENSIONS = {"TopRadius", "BottomRadius", "TopAbovePivot", "BottomBelowPivot"}
+# The one row under the top arc's BASIC radius (FRONT_KEEP's 0.160): its
+# 4.6 mm row ends over the left taper's BASIC box (top ~0.147).
+TOP_ARC_CALLOUTS = {"TopRadius": rocker_notes.TOP_EDGE_CHAMFER_CALLOUT}
 
 
 def _basic_profile_dimensions(adapter: Any, annotations: list[Any]) -> None:
@@ -2259,6 +2262,11 @@ def _add_rocker_outline_dimensions(
     )
     _basic_profile_dimensions(adapter, annotations)
     _dress_arc_radii(adapter, annotations)
+    # The top arc's two edges take .02 X 45° (owner audit 2026-11-29,
+    # inside-corner seats): the MHA-CH-01 foot notch's roof seats on that
+    # edge, clear of its R.005 MAX roots. The size rides under the arc's
+    # BASIC radius, the one dimension that names that face.
+    set_dimension_callouts(adapter, annotations, TOP_ARC_CALLOUTS)
     edges = scan_view_edges(front, label="rocker front outline")
     width_points = (
         (-ROD_TIP_X, _ROD_TIP_Y, ARM_THICKNESS / 2.0),

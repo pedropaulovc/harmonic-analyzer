@@ -100,6 +100,28 @@ HUB_ROOT_NOTE = (
 TIP_LAND_PREFIX = "2X "
 TIP_LAND_ANGLE_PREFIX = "2X "
 
+# Top-arc edge chamfers (owner audit 2026-11-29, inside-corner seats): the
+# MHA-CH-01 foot notch's roof seats on the top edge with the strap pushed
+# against either notch wall (the bar floats in the notch), and its roots
+# print R.005 MAX (ch_amplitude_bar_notes.FOOT_ROOT_R_MAX). The title block's
+# edge break has no minimum, so a square edge would ride a root and lift the
+# bar. Both top-arc edges take .02 X 45° at the title block's .XX
+# (.010-.030): the least leg clears the roots and the largest leaves the
+# strap a flat top land (test_rocker_bank_layout). MHA-CH-13 cuts the same
+# chamfers (ch_rocker_strap_notes). Build and drawing data only: the bar
+# rests on the edge's height, which the chamfers do not move, so no assembly
+# closure reads it. The size rides under the top arc's radius, as the hub
+# hole's edge condition rides its callout ("BOTH EDGES SHARP, NO BURR"): a
+# .02 leg on a 1:2 or 1:1 face view draws no line a dimension could hold.
+TOP_EDGE_CHAMFER = 0.508  # .02 legs
+TOP_EDGE_CHAMFER_PLACES = DEFAULT_DRAWING_PRECISION
+TOP_EDGE_CHAMFER_MIN = TOP_EDGE_CHAMFER - LINEAR_2PL
+TOP_EDGE_CHAMFER_MAX = TOP_EDGE_CHAMFER + LINEAR_2PL
+TOP_EDGE_CHAMFER_CALLOUT = (
+    f"BOTH EDGES {TOP_EDGE_CHAMFER / 25.4:.{TOP_EDGE_CHAMFER_PLACES}f}"
+    " X 45<MOD-DEG>"
+).replace(" 0.", " .")
+
 # The minimum wall at the printed limits: the hub OD at its .XX band, the
 # F-drilled bore at the DRILLED HOLES row's largest and the OD's position zone.
 _HUB_WALL_WORST = (

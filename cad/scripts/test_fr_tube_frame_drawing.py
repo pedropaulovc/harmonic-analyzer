@@ -49,7 +49,7 @@ def test_open_tube_and_cross_holes_share_the_installed_frame_stations() -> None:
     assert fr_tube_frame_spec.OUTER_DIA < COLUMN_SOCKET_DIAMETER
     assert fr_tube_frame_spec.OUTER_DIA == INNER_DIAMETER
     assert fr_tube_frame_spec.OUTER_DIA < MOUTH_INNER_DIAMETER
-    assert fr_tube_frame_spec.TOP_END_CHAMFER > INNER_CORNER_R
+    assert fr_tube_frame_spec.END_CHAMFER > INNER_CORNER_R
 
 
 def test_length_is_flagged_cut_to_fit_from_a_longer_supply() -> None:

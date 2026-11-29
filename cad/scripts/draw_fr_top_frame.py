@@ -163,6 +163,7 @@ from build_fr_top_frame import (
 )
 from fr_top_frame_callouts import ADDED_DRAFT_WALL_CALLOUT
 from fr_top_frame_spec import (
+    COUNTERBORE_FLOOR_CORNER_CALLOUT,
     DATUM_TARGET_BARREL_HEIGHT,
     DATUM_TARGET_BOTTOM_RADIUS,
     DRAFT_DEG,
@@ -1791,7 +1792,9 @@ DETAIL_CALLOUTS = {
 # drafted barrel's crest on the tap axis prints as a reference, at the two
 # places an as-cast surface is worth.
 COUNTERBORE_DEPTH_TEXT = f"({render_number(round((BOSS_DIA / 2.0 - (HALF_H - SCREW_AXIS_Y) * DRAFT_T - (TOP_SCREW_SEAT_Z - REAR_COLUMN_Z)) / IN, 2), UNIT, 2)})"
-FRONT_CALLOUTS = {"CB1Dia": ""}
+# The floor corner's limit rides under the counterbore it lets the
+# MHA-FR-VN-53 head seat flat in (owner audit 2026-11-29, inside-corner seats).
+FRONT_CALLOUTS = {"CB1Dia": COUNTERBORE_FLOOR_CORNER_CALLOUT}
 # The recess's limits are functional both ways: its low limits clear the
 # MHA-FR-VN-54 skirt, its high limits keep the cross-screw counterbore's 2.0
 # ligament (build_fr_top_frame.COUNTERBORE_PRINTED_CAP_LIGAMENT, 2.04 at

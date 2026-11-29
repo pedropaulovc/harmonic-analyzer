@@ -107,6 +107,23 @@ def test_sizes_are_the_contract_and_its_ruled_changes() -> None:
         0.201 * INCH
     )  # owner ruling 2026-11-23: #10-32, #7 drill
     assert spec.CHAMFER == pytest.approx(0.02 * INCH)
+    # Owner audit 2026-11-29 (inside-corner seats): the seating edge's break.
+    assert spec.BODY_CHAMFER == pytest.approx(0.06 * INCH)
+
+
+def test_the_body_seats_flat_past_the_counterbore_floor_corner() -> None:
+    """Owner audit 2026-11-29: the counterbore's floor corner prints no
+    radius, so it may be the title block's R.040; the floating body can lie
+    on the counterbore's wall, so no air is counted. The seating chamfer's
+    least leg clears it and its largest leaves the bottom face a ring."""
+    assert spec.COUNTERBORE_FLOOR_CORNER_R_MAX == pytest.approx(0.040 * INCH)
+    assert spec.BODY_CHAMFER_MIN == pytest.approx(0.05 * INCH)
+    assert spec.BODY_CHAMFER_MIN - spec.COUNTERBORE_FLOOR_CORNER_R_MAX == (
+        pytest.approx(0.010 * INCH)
+    )
+    # Smallest body radius .23, less the largest leg .07, outside the
+    # largest bore's (.205) broken mouth (.010): .0475.
+    assert spec.BODY_SEAT_LAND_MIN == pytest.approx(0.0475 * INCH)
 
 
 def test_the_plug_floats_so_the_fence_and_end_stop_locate_the_blank() -> None:
@@ -182,6 +199,7 @@ def test_callouts_name_what_each_size_clears() -> None:
     assert callouts["BodyLength"] == "SHOULDER BELOW\nMHA-CH-13-TL-01 FLOOR"
     assert callouts["OverallLength"] == "PILOT TOP BELOW\nMHA-CH-13 TOP FACE"
     assert callouts["ChamferSize"] == "X 45\u00b0"
+    assert callouts["BodyChamferSize"] == "X 45\u00b0"
     assert _config.parts("ch-rocker-strap-tl-sub-plate")["number"] == spec.PLATE_NUMBER
     assert _config.parts("ch-rocker-strap")["number"] == spec.STRAP_NUMBER
 
@@ -194,6 +212,7 @@ def test_places_and_bands_are_the_parts() -> None:
         "OverallLength": 3,
         "PilotDia": 3,
         "ChamferSize": 2,
+        "BodyChamferSize": 2,
     }
     # Every size takes its title-block row: no explicit band, no reference.
     assert model_toleranced_dimensions(part) == {}
@@ -207,15 +226,17 @@ def test_places_and_bands_are_the_parts() -> None:
     assert "(<MOD-DIAM>" not in Path(part.__file__).read_text(encoding="utf-8")
 
 
-def test_volume_is_the_two_annuli_less_the_chamfer() -> None:
+def test_volume_is_the_two_annuli_less_the_chamfers() -> None:
     def ring(d: float, length: float) -> float:
         return math.pi / 4.0 * (d**2 - spec.BORE_DIA**2) * length
 
     c = spec.CHAMFER
+    b = spec.BODY_CHAMFER
     expected = (
         ring(spec.BODY_DIA, spec.BODY_LENGTH)
         + ring(spec.PILOT_DIA, spec.OVERALL_LENGTH - spec.BODY_LENGTH)
         - math.pi * c**2 * (spec.PILOT_DIA / 2.0 - c / 3.0)
+        - math.pi * b**2 * (spec.BODY_DIA / 2.0 - b / 3.0)
     )
     assert spec.V_PLUG == pytest.approx(expected)
 
@@ -316,6 +337,12 @@ def _sheet_boxes() -> dict[str, Box]:
             keep["ChamferSize"],
             keep["ChamferSize"][0] - 0.008,
             keep["ChamferSize"][0] + 0.008,
+        ),
+        # .06 / X 45°, the same width.
+        "seat chamfer": _block(
+            keep["BodyChamferSize"],
+            keep["BodyChamferSize"][0] - 0.008,
+            keep["BodyChamferSize"][0] + 0.008,
         ),
     }
 

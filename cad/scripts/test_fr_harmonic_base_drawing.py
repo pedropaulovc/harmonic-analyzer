@@ -958,6 +958,8 @@ def test_socket_note_two_is_flagged_from_the_rows_under_note_one() -> None:
     # #2386: the pattern is carried from the top frame, so its X/Y are reference.
     assert "TRANSFER FROM MHA-FR-02" in rows[1]
     assert "X/Y" in rows[1]
+    # Owner audit 2026-11-29: the tube's bottom-end break clears this corner.
+    assert rows[1].startswith("FLOOR CORNER R.008 MAX. ")
     assert len(rows) == 2
     for word in ("ASSIGNED", "MATCH MARKS"):
         assert word not in note
@@ -1700,5 +1702,9 @@ def test_spotface_depth_is_a_plain_counted_control_under_one_callout() -> None:
     prefix, suffix = sheet.HOLE_SIDE_AFFIXES["SpotFaceDia"]
     assert prefix == "4X <HOLE-SPOT> <MOD-DIAM>"
     assert suffix == f" <HOLE-DEPTH> {sheet.SPOTFACE_DEPTH_REF}"
-    assert sheet.HOLE_SIDE_CALLOUTS == {"SpotFaceDia": "SEATS MHA-FR-VN-53"}
+    # Owner audit 2026-11-29 (inside-corner seats): the floor corner's limit
+    # rides over the mate it lets seat flat.
+    assert sheet.HOLE_SIDE_CALLOUTS == {
+        "SpotFaceDia": "FLOOR CORNER R.010 MAX\nSEATS MHA-FR-VN-53"
+    }
     assert sheet.SECTION_KEEP["SpotFaceDepth"][0] <= 0.3845

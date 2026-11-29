@@ -84,10 +84,13 @@ ref = "tap-2-56-plug"  # Tap coverage #2-56 UNC
 
 # Tool audit 2026-11-23 (row frame-spotface-endmill): the Ø.35 counterbores
 # are interpolated with the owned LMS 6784 5/16 end mill (3/8 shank, the 3/8
-# R8 collet), path radius (.35 - .3125)/2 = .019; no 11/32 end mill.
+# R8 collet), path radius (.35 - .3125)/2 = .019; no 11/32 end mill. Owner
+# audit 2026-11-29 (inside-corner seats): the square end mill's own corner
+# leaves the counterbore floor corner inside the sheet's R.010 MAX, under
+# the MHA-FR-VN-53 head's .0135 radial air.
 [[tools]]
 id = "spotface-em"
-name = "5/16 end mill (LMS 6784), interpolated"
+name = "5/16 end mill (LMS 6784), interpolated; its square corner makes the floor corner R.010 MAX"
 ref = "basebar-counterbore"
 
 [[tools]]
@@ -110,6 +113,10 @@ id = "steel-rule-48"
 name = "48 in steel rule"
 ref = "steel-rule-48"  # F-steel-rule-48
 
+# Owner audit 2026-11-29 (inside-corner seats): interpolating the cap
+# recesses to their floors, the square end mill's own corner keeps each
+# floor corner inside the title block's R.040 MAX, whose round stays under
+# the MHA-FR-VN-54 cap mouth's .057 stand-off.
 [[tools]]
 id = "endmill-carbide-3fl-1-2"
 name = "1/2 carbide end mill"

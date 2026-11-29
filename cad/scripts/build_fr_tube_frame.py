@@ -67,8 +67,8 @@ from fr_tube_frame_spec import (
     ISOMETRIC_VIEW_NOTE,
     LENGTH_VIEW_NOTE,
     LOWER_CROSS_HOLE_Y,
+    END_CHAMFER,
     OUTER_DIA,
-    TOP_END_CHAMFER,
     TOP_END_CALLOUT,
     UPPER_CROSS_HOLE_Y,
     WALL_THICKNESS,
@@ -118,13 +118,13 @@ def build(adapter) -> dict[str, str]:
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
     # Editable knobs: tube OD, wall, cut length, cross-hole size/stations, and
-    # the top-only cap-entry chamfer. Explicit mm is load-bearing in this inch
+    # the two end chamfers. Explicit mm is load-bearing in this inch
     # document. InnerDia remains derived from OD minus two walls.
     set_global(adapter, "OuterDia", f"{OUTER_DIA}mm")
     set_global(adapter, "WallThickness", f"{WALL_THICKNESS}mm")
     set_global(adapter, "ColumnLength", f"{COLUMN_LENGTH}mm")
     set_global(adapter, "InnerDia", '"OuterDia" - 2 * "WallThickness"')
-    set_global(adapter, "TopChamfer", f"{TOP_END_CHAMFER}mm")
+    set_global(adapter, "EndChamfer", f"{END_CHAMFER}mm")
     set_global(adapter, "CrossHoleDia", f"{CROSS_HOLE_DIAMETER}mm")
     set_global(adapter, "LowerCrossHoleY", f"{LOWER_CROSS_HOLE_Y}mm")
     set_global(adapter, "UpperCrossHoleY", f"{UPPER_CROSS_HOLE_Y}mm")
@@ -207,19 +207,26 @@ def build(adapter) -> dict[str, str]:
     v_column = v_annulus - 2.0 * v_cross
     volume_check(adapter, "cross-drilled column", v_column, 0.005 * v_cross + 1.0)
 
-    # Top-only nominal C0.50 x 45 break provides the cap lead-in. Full seating
-    # by hand is the drawing acceptance; the lower socketed end remains square.
+    # One .02 X 45 OD break at each end (fr_tube_frame_spec.END_CHAMFER): the
+    # top end's is the cap lead-in, whose full seating by hand is the drawing
+    # acceptance; the socketed bottom end's clears MHA-FR-01's socket floor
+    # corner, so the tube seats flat on the socket floor.
     check(
-        "chamfer tube top",
+        "chamfer tube ends",
         adapter.add_chamfer(
-            TOP_END_CHAMFER,
-            [[OUTER_DIA / 2.0, COLUMN_LENGTH, 0.0]],
+            END_CHAMFER,
+            [
+                [OUTER_DIA / 2.0, COLUMN_LENGTH, 0.0],
+                [OUTER_DIA / 2.0, 0.0, 0.0],
+            ],
         ),
     )
-    name_last_feature(adapter, "TopEndBreak")
-    chamfer_dim = name_dimensions(adapter, "TopEndBreak", ["TopChamfer"])
-    drive_jobs.append((chamfer_dim[0], '"TopChamfer"'))
-    v_chamfer = math.pi * TOP_END_CHAMFER**2 * (OUTER_DIA / 2.0 - TOP_END_CHAMFER / 3.0)
+    name_last_feature(adapter, "EndBreaks")
+    chamfer_dim = name_dimensions(adapter, "EndBreaks", ["EndChamfer"])
+    drive_jobs.append((chamfer_dim[0], '"EndChamfer"'))
+    v_chamfer = (
+        2.0 * math.pi * END_CHAMFER**2 * (OUTER_DIA / 2.0 - END_CHAMFER / 3.0)
+    )
     v_total = v_column - v_chamfer
     volume_check(adapter, "finished open tube", v_total, 0.002 * v_total)
 

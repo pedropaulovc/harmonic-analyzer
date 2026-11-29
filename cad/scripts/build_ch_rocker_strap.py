@@ -62,6 +62,7 @@ from _sketch import (
     set_sketch_direct_db,
 )
 from _sketch_circle import define_circle
+from ch_rocker_arm_notes import TOP_EDGE_CHAMFER
 from ch_rocker_arm_spec import _ALPHA_TOP
 from ch_rocker_strap_notes import (
     DRAWING_DIMENSIONS,
@@ -106,6 +107,11 @@ _SAVED_DRAWING_PROPERTIES = (
 )
 
 V_STRAP = (strap_area() - math.pi * (HOLE_DIA / 2.0) ** 2) * ARM_THICKNESS
+# Both top-arc chamfers (build_ch_rocker_arm.V_TOP_EDGE_CHAMFER): each a
+# c x c / 2 triangle swept along the top arc, its centroid c / 3 outside R_TOP.
+V_TOP_EDGE_CHAMFER = (
+    2.0 * TOP_EDGE_CHAMFER**2 / 2.0 * 2.0 * _ALPHA_TOP * (R_TOP + TOP_EDGE_CHAMFER / 3.0)
+)
 
 
 def _as_construction(adapter, entity_id: str) -> None:
@@ -185,6 +191,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "BottomBelowPivot", f"{BOTTOM_EDGE_BELOW_PIVOT}mm")
     set_global(adapter, "TipX", f"{ROD_TIP_X}mm")
     set_global(adapter, "BottomEndX", f"{BOT_END_X}mm")
+    set_global(adapter, "TopEdgeChamfer", f"{TOP_EDGE_CHAMFER}mm")
     set_global(adapter, "RTop", '"CurveRadius"')
 
     drive_jobs: list[tuple[str, str]] = []
@@ -341,7 +348,32 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Strap")
     thickness_dim = name_dimensions(adapter, "Strap", ["StrapThickness"])
     drive_jobs.append((thickness_dim[0], '"ArmThickness"'))
-    v_measured = volume_check(adapter, "strap", V_STRAP, 0.01 * V_STRAP)
+    v_flat = volume_check(adapter, "strap", V_STRAP, 0.01 * V_STRAP)
+
+    # The top-arc edges, both faces, .02 X 45° as MHA-CH-06's
+    # (ch_rocker_arm_notes.TOP_EDGE_CHAMFER, owner audit 2026-11-29): the
+    # MHA-CH-01 foot notch's roof seats on this edge clear of its R.005 MAX
+    # roots. Each edge is picked on the mirror axis, over the hub hole.
+    top_y = PIVOT_MID_Y + TOP_EDGE_ABOVE_PIVOT
+    check(
+        "chamfer top-arc edges",
+        adapter.add_chamfer(
+            TOP_EDGE_CHAMFER,
+            [
+                [0.0, top_y, ARM_THICKNESS / 2.0],
+                [0.0, top_y, -ARM_THICKNESS / 2.0],
+            ],
+        ),
+    )
+    name_last_feature(adapter, "TopEdgeChamfer")
+    chamfer_dim = name_dimensions(adapter, "TopEdgeChamfer", ["TopEdgeChamferSize"])
+    drive_jobs.append((chamfer_dim[0], '"TopEdgeChamfer"'))
+    v_measured = volume_check(
+        adapter,
+        "top-arc edge chamfers",
+        v_flat - V_TOP_EDGE_CHAMFER,
+        0.05 * V_TOP_EDGE_CHAMFER + 1.0,
+    )
 
     # Axis1: the hub hole's axis (Right Plane x Top Plane + PIVOT_MID_Y).
     name_bore_axis(

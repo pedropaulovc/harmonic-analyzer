@@ -70,10 +70,10 @@ from fr_tube_frame_spec import (
     CROSS_HOLE_DIAMETER,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
+    END_CHAMFER,
     LENGTH_SUPPLY_CALLOUT,
     LOWER_CROSS_HOLE_Y,
     OUTER_DIA,
-    TOP_END_CHAMFER,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -166,8 +166,8 @@ CROSS_HOLE_SUFFIX = " MATCH-DRILL AT ASSEMBLY THRU BOTH WALLS"
 CROSS_HOLE_MATES = (
     f"UPPER WITH {_TOP_ROW['number']}, LOWER WITH {_BASE_ROW['number']}"
 )
-# The top-end break is a native chamfer dimension (``AddChamferDim``) whose
-# leader lands on the chamfer itself. The part's ``TopChamfer`` is a linear
+# The end breaks' size is a native chamfer dimension (``AddChamferDim``) whose
+# leader lands on the chamfer itself. The part's ``EndChamfer`` is a linear
 # distance: imported, it drew opposed arrows on the top face's extension well
 # right of the tube and named no edge (machinist review 5bca52e r2/r3).
 # ``AddChamferDim`` ignores its text point (run 20261027T080236834Z: asked
@@ -181,20 +181,22 @@ CHAMFER_TEXT_XY = (0.198, 0.3386)
 _CHAMFER_POSITION_TOLERANCE_M = 0.001
 # The chamfer dimension prints the part-authored break places (two, .XX) and
 # a whole-degree angle: ".02 X 45°".
-CHAMFER_PLACES = DRAWING_PRECISION_BY_NAME["TopChamfer"]
+CHAMFER_PLACES = DRAWING_PRECISION_BY_NAME["EndChamfer"]
 IMPORTED_PRECISION = {
     name: places
     for name, places in DRAWING_PRECISION_BY_NAME.items()
-    if name != "TopChamfer"
+    if name != "EndChamfer"
 }
 _CHAMFER_DIMENSION = 10  # swDimensionType_e.swChamferDimension
 # swDetailingChamferDimLeaderTextStyle_e.swDetailChamferDimDistAng
 _CHAMFER_TEXT_DIST_ANG = 2
 _CHAMFER_LENGTH = 0  # IDisplayDimension.ChamferPrecision index: length
 _CHAMFER_ANGLE = 1  # IDisplayDimension.ChamferPrecision index: angle
-# The break is the top end's only (the cap's lead-in); the lower end keeps
-# the title block's edge break. The edge it names rides over the value.
-CHAMFER_EDGE_CALLOUT = "TOP END ONLY"
+# One break size at both ends (fr_tube_frame_spec.END_CHAMFER): the top
+# end's is the cap's lead-in, the bottom end's clears MHA-FR-01's socket
+# floor corner. One dimension at the top end; the edges it names ride over
+# the value.
+CHAMFER_EDGE_CALLOUT = "BOTH ENDS"
 # The cut length is set at assembly: the supply size rides above the (40.109)
 # reference and SEE NOTE 2 below it (rule 19), so the requirement is flagged
 # on the length itself.
@@ -259,7 +261,7 @@ def _add_outer_diameter_reference(
         raise RuntimeError(f"failed to activate OD reference view {name!r}")
     # Select the model edge, not a sheet-coordinate hit within the pick aperture
     # of the smaller top rim. The full OD survives at the chamfer's lower edge.
-    center = (0.0, (COLUMN_LENGTH - TOP_END_CHAMFER) / 1000.0, 0.0)
+    center = (0.0, (COLUMN_LENGTH - END_CHAMFER) / 1000.0, 0.0)
     radius = OUTER_DIA / 2000.0
     matches = []
     for raw in visible_view_entities(view, 1, label="tube top full-OD shoulder"):
@@ -363,8 +365,8 @@ def _add_top_chamfer_dimension(
         adapter,
         view,
         (
-            (radius - TOP_END_CHAMFER / 2.0) / 1000.0,
-            (COLUMN_LENGTH - TOP_END_CHAMFER / 2.0) / 1000.0,
+            (radius - END_CHAMFER / 2.0) / 1000.0,
+            (COLUMN_LENGTH - END_CHAMFER / 2.0) / 1000.0,
             0.0,
         ),
         label="tube top chamfer flank point",
@@ -379,7 +381,7 @@ def _add_top_chamfer_dimension(
         scan_view_edges(view, label="tube top end rim")
         .circle_at(
             (0.0, COLUMN_LENGTH, 0.0),
-            radius - TOP_END_CHAMFER,
+            radius - END_CHAMFER,
             axis=(0.0, 1.0, 0.0),
             label="tube top end rim",
         )
@@ -432,10 +434,10 @@ def _add_top_chamfer_dimension(
         if len(values) != 3 or not bool(values[0]):
             raise RuntimeError(f"tube top chamfer reads no chamfer values: {values!r}")
         length_mm, angle_deg = float(values[1]) * 1000.0, math.degrees(float(values[2]))
-        if abs(length_mm - TOP_END_CHAMFER) > 1e-5 or abs(angle_deg - 45.0) > 1e-6:
+        if abs(length_mm - END_CHAMFER) > 1e-5 or abs(angle_deg - 45.0) > 1e-6:
             raise RuntimeError(
                 f"tube top chamfer measures {length_mm:g} mm x {angle_deg:g} deg, "
-                f"expected {TOP_END_CHAMFER:g} mm x 45 deg"
+                f"expected {END_CHAMFER:g} mm x 45 deg"
             )
         lanes = {part: str(display.GetText(part) or "") for part in (1, 2, 3, 4)}
         if (

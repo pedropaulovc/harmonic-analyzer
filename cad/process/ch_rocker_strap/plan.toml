@@ -66,6 +66,15 @@ blank_length_in = 12.0
 blank_width_in = 1.5
 blank_thickness_in = 0.125
 kerf_in = 0.125
+# Owner audit 2026-11-29 (inside-corner seats): the chamfer filed on the
+# blank's fence edge and both sawn ends, both faces' corners, before the
+# first seating. The sub-plate's fence and stop roots print R.005 MAX
+# (MHA-CH-13-TL-01) and each face cut shortens the chamfer's leg on its face
+# by its depth (face_rough_doc_mm + face_finish_doc_mm, .0145 at most), so
+# .030 leaves .0155 at every flip
+# (ch_rocker_strap_tl_sub_plate_spec.BLANK_EDGE_CHAMFER_LEFT_MIN).
+blank_edge_chamfer_min_in = 0.030
+blank_edge_chamfer_max_in = 0.040
 # Blank-thickness band the fixed facing heights are posted for (the catalogue
 # states no tolerance): ch-rocker-strap-01-rough-faces roughs face 1 at a fixed Z, so the adapter
 # refuses a band whose thinnest blank that pass would miss. The operator mics
@@ -383,7 +392,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Deburr the sawn ends and both long edges: the blank must seat flat on the plate and square against the fence."
+instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer along both corners of that edge and of both sawn ends, and deburr the other long edge: the blank must seat flat on the plate and square against the fence and the end stop, whose roots are R.005 MAX."
 feed = "hand"
 
 # ch-rocker-strap-01-rough-faces: face 1, M0 flip, face 2. Heights are fixed from the plate top (Z0), so
@@ -848,7 +857,9 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1." },
+  { kind = "action", text = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1." },
+  { kind = "action", text = "The top arc's two edges (the drawing's BOTH EDGES .02 X 45° under R31.5): file each .010–.030 × 45° along the whole arc, tip land to tip land, the file held at 45° to the faces. MHA-CH-01's foot notch seats on this edge, its roots R.005 MAX." },
+  { kind = "check", text = "Top-arc chamfers: an even land along the whole arc on both faces, each leg .010–.030 read with the calipers' outside jaw tips across it; no sharp edge left." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: scrap." },
 ]

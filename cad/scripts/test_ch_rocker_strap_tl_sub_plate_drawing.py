@@ -1141,7 +1141,10 @@ def test_each_three_place_section_size_names_the_strap_feature_it_serves() -> No
     checks: .XX's band would break it). mr6: one line of six words or fewer
     besides the drawing number, in rule 3's "CLEARS ..." form."""
     for name, feature in (("FenceHeight", "TOP FACE"),):
-        words = spec.DIMENSION_CALLOUTS[name]
+        # Owner audit 2026-11-29 (inside-corner seats): the roots' limit is a
+        # requirement row under the reason, not a second reason.
+        words, roots = spec.DIMENSION_CALLOUTS[name].split("\n")
+        assert roots == spec.FENCE_ROOT_CALLOUT == "FENCE AND STOP ROOTS R.005 MAX"
         assert spec.STRAP_NUMBER in words and feature in words, name
         assert words.startswith("CLEARS ") and "\n" not in words, name
         assert len(words.replace(spec.STRAP_NUMBER, "").split()) <= 6, name

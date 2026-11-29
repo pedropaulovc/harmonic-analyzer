@@ -1,0 +1,15 @@
+# What fails past each numeric check fr_harmonic_base_notes asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "socket floor corner lifts MHA-FR-03 off the socket floor"
+    kind: gap
+    reason: "a larger socket floor corner lifts the tube's end"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); SOCKET_FLOOR_CORNER_R_MAX .008 against fr_tube_frame_spec.END_CHAMFER .02 at its .XX least .010, hand-slip fit (no radial air counted)"
+    basis: worst_case
+  - id: C-02
+    check: "spotface floor corner lifts the MHA-FR-VN-53 head"
+    kind: gap
+    reason: "a larger spotface floor corner lifts the screw head"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); SPOTFACE_FLOOR_CORNER_R_MAX .010 against the head's radial air (Ø.35 -.01 less _mcmaster_90280a837.HEAD_DIA .313)/2 = .0135"
+    basis: worst_case

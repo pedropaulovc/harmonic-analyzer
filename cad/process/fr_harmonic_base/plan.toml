@@ -79,10 +79,13 @@ ref = "tap-10-32-plug"  # Tap coverage #10-32 UNF
 
 # Tool audit 2026-11-23 (row frame-spotface-endmill): the Ø.35 spotfaces are
 # interpolated with the owned LMS 6784 5/16 end mill (3/8 shank, the 3/8 R8
-# collet), path radius (.35 - .3125)/2 = .019; no 11/32 end mill.
+# collet), path radius (.35 - .3125)/2 = .019; no 11/32 end mill. Owner
+# audit 2026-11-29 (inside-corner seats): the square end mill's own corner
+# leaves the spotface floor corner inside the sheet's R.010 MAX, under the
+# MHA-FR-VN-53 head's .0135 radial air.
 [[tools]]
 id = "spotface-em"
-name = "5/16 end mill (LMS 6784), interpolated"
+name = "5/16 end mill (LMS 6784), interpolated; its square corner makes the floor corner R.010 MAX"
 ref = "basebar-counterbore"
 
 [[tools]]
@@ -108,9 +111,13 @@ id = "v-blocks"
 name = "V-blocks"
 ref = "v-blocks"  # F-v-blocks
 
+# Owner audit 2026-11-29 (inside-corner seats): interpolating each blind
+# column socket to its floor, the square end mill's own corner leaves the
+# floor corner inside the sheet's R.008 MAX, which MHA-FR-03's .02 X 45°
+# bottom-end break clears at its least .010.
 [[tools]]
 id = "endmill-carbide-3fl-1-2"
-name = "1/2 carbide end mill"
+name = "1/2 carbide end mill; its square corner makes the socket floor corner R.008 MAX"
 ref = "endmill-carbide-3fl-1-2"  # drawing cross-check 2026-11-19: 1 in-class bore, CNC interpolated (owner 2026-11-19)
 
 [[tools]]

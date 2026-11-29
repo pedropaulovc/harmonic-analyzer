@@ -5898,6 +5898,15 @@ def test_no_edge_reads_sharp_and_note_one_covers_only_the_drawn_breaks() -> None
     rows = spec.DRAWING_NOTES.splitlines()
     assert [row.split(".", 1)[0] for row in rows] == ["1", "2"]
     assert rows[0] == "1. CONVEX CAST EDGES .06 X 45° WHERE SHOWN."
+    # Owner audit 2026-11-29 (inside-corner seats): note 2 names cast corners
+    # only; the machined counterbore floors print their own limit, which the
+    # MHA-FR-VN-53 head's radial air clears.
+    assert rows[1] == "2. CAST INSIDE CORNERS R.12 MAX UNLESS NOTED."
+    assert drawing.FRONT_CALLOUTS == {"CB1Dia": "FLOOR CORNER R.010 MAX"}
+    assert (
+        part.COUNTERBORE_PRINTED_HEAD_CLEARANCE - spec.COUNTERBORE_FLOOR_CORNER_R_MAX
+        >= 0.001 * 25.4
+    )
     assert not hasattr(spec, "DRAWING_NOTE_FLAG")
     assert spec.EDGE_CHAMFER == pytest.approx(0.06 * 25.4)
     for text in ("UNLESS NOTED; NOT", "FLAGGED", "SLOT MOUTHS"):

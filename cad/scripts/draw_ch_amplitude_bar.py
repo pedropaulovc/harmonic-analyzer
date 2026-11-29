@@ -76,9 +76,12 @@ from ch_amplitude_bar_notes import (
     DRAWING_PRECISION_BY_NAME,
     LEVER_NUMBER,
     REFERENCE_DIMENSIONS,
+    FOOT_ROOT_CALLOUT,
+    FOOT_ROOT_R_MAX,
     ROCKER_ARM_NUMBER,
-    ROOT_CALLOUT,
     TOP_PIN_NUMBER,
+    TOP_ROOT_CALLOUT,
+    TOP_ROOT_R_MAX,
 )
 from ch_amplitude_bar_spec import (
     BAR_DEPTH,
@@ -398,9 +401,6 @@ _SELF = "draw_ch_amplitude_bar"
 _SPEC = "ch_amplitude_bar_spec"
 _NOTES = "ch_amplitude_bar_notes"
 _FRAME = (_SELF, "CroppedView")
-# ROOTS R.015 MAX (ROOT_CALLOUT): the largest corner radius either notch's
-# root may carry, in mm.
-_ROOT_RADIUS_MAX = 0.015 * 25.4
 
 
 def _plane(axis: str, value: float) -> dict[str, Any]:
@@ -512,12 +512,13 @@ requirement(
 # Each end's notch, centred on the width and through the whole depth: its
 # two walls and its root. Its width carries its one-sided native band and its
 # mate (RUNNING FIT, CHEEK WALL MIN), its centring ledge +/-.002 from one side
-# face, its depth from its own end, and the ROOTS R.015 MAX callout on that
+# face, its depth from its own end, and its ROOTS R MAX callout on that
 # depth. The foot notch's root is the bar's one sliding face (Ra on it).
 _TOP_NOTCH_LEFT = BAR_WIDTH - TOP_NOTCH_OFFSET - TOP_NOTCH_WIDTH
 _BOTTOM_NOTCH_RIGHT = BOTTOM_NOTCH_OFFSET + BOTTOM_NOTCH_WIDTH
 _LEDGE_BAND = (NOTCH_OFFSET_TOLERANCE_MM, -NOTCH_OFFSET_TOLERANCE_MM)
-_ROOT = (_ROOT_RADIUS_MAX, ((_NOTES, "ROOT_CALLOUT"),))
+_TOP_ROOT = (TOP_ROOT_R_MAX, ((_NOTES, "TOP_ROOT_R_MAX"),))
+_FOOT_ROOT = (FOOT_ROOT_R_MAX, ((_NOTES, "FOOT_ROOT_R_MAX"),))
 requirement(
     "top_notch",
     kind="notch",
@@ -555,13 +556,13 @@ requirement(
         ),
         "depth_nominal": (TOP_NOTCH_HEIGHT, ((_SPEC, "TOP_NOTCH_HEIGHT"),)),
         "depth_from": ("top_end", ((_SELF, "DETAIL_B_KEEP"),)),
-        "root_radius_max": _ROOT,
+        "root_radius_max": _TOP_ROOT,
         "mate": (LEVER_NUMBER, ((_NOTES, "LEVER_NUMBER"),)),
         "width_callout": (
             DIMENSION_CALLOUTS["TopNotchWidth"],
             ((_NOTES, "DIMENSION_CALLOUTS"),),
         ),
-        "depth_callout": (ROOT_CALLOUT, ((_NOTES, "DIMENSION_CALLOUTS"),)),
+        "depth_callout": (TOP_ROOT_CALLOUT, ((_NOTES, "DIMENSION_CALLOUTS"),)),
     },
     precision={
         "width": _P["TopNotchWidth"],
@@ -613,7 +614,7 @@ requirement(
         ),
         "depth_nominal": (BOTTOM_NOTCH_HEIGHT, ((_SPEC, "BOTTOM_NOTCH_HEIGHT"),)),
         "depth_from": ("foot_end", ((_SELF, "DETAIL_A_KEEP"),)),
-        "root_radius_max": _ROOT,
+        "root_radius_max": _FOOT_ROOT,
         "finish_ra": (
             MACHINED_UM,
             (("ch_amplitude_bar_drawing_spec", "SURFACE_FINISHES"),),
@@ -623,7 +624,7 @@ requirement(
             DIMENSION_CALLOUTS["BottomNotchWidth"],
             ((_NOTES, "DIMENSION_CALLOUTS"),),
         ),
-        "depth_callout": (ROOT_CALLOUT, ((_NOTES, "DIMENSION_CALLOUTS"),)),
+        "depth_callout": (FOOT_ROOT_CALLOUT, ((_NOTES, "DIMENSION_CALLOUTS"),)),
     },
     precision={
         "width": _P["BottomNotchWidth"],

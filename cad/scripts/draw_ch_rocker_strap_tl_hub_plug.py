@@ -13,8 +13,8 @@ At 4:1 (the arbor collar's recipe, ``draw_dt_cone_gear_tl_arbor_collar``):
   of the body as on the lathe; rule 11) carries both diameters, moved from
   the end view where every diameter crosses the centre: the pilot's Ø above
   it with the hub hole it clears, the body's Ø right of it with the
-  counterbore it drops into; the body and overall lengths under it and the
-  pilot's chamfer below-left;
+  counterbore it drops into; the body and overall lengths under it, the
+  pilot's chamfer below-left and the body's seating chamfer above;
 * the isometric at 2:1 with its scale note.
 
 Run with SolidWorks open::
@@ -124,7 +124,10 @@ END_KEEP = {
 # extension lines with its dimension line carried out to it: the body length
 # right of the body's bottom face, under the body Ø's lower extension line;
 # the overall length further down, left of the pilot's top. The chamfer's
-# leg stays below-left of the pilot's top corner, above the overall block.
+# leg stays below-left of the pilot's top corner, above the overall block;
+# the body's seating chamfer (owner audit 2026-11-29) over the body's
+# bottom corner, above the body's top edge and left of the body Ø's block,
+# so no row sits on that Ø's upper extension line.
 SIDE_KEEP = {
     "BodyLength": (
         BOTTOM_X + LENGTH_BLOCK_HALF_WIDTH + 0.007,
@@ -135,6 +138,7 @@ SIDE_KEEP = {
         SIDE_CENTER[1] - BODY_HALF - 0.034,
     ),
     "ChamferSize": (TOP_X - 0.018, SIDE_CENTER[1] - PILOT_HALF - 0.010),
+    "BodyChamferSize": (BOTTOM_X - 0.010, SIDE_CENTER[1] + BODY_HALF + 0.012),
 }
 # The moved diameters (r1: the body's block sat on the side view's outline;
 # the pilot's stacked on the bore's). The pilot's dimension line runs just
@@ -283,7 +287,7 @@ requirement(
 requirement(
     "chamfer_far",
     kind="chamfer",
-    faces=(ConeFace(45.0),),
+    faces=(ConeFace(45.0, contains_z_mm=spec.OVERALL_LENGTH - spec.CHAMFER / 2.0),),
     requirements=("leg",),
     fields={
         "leg": (
@@ -297,6 +301,28 @@ requirement(
         "callout": (_C["ChamferSize"], ("DIMENSION_CALLOUTS",)),
     },
     precision={"leg": _P["ChamferSize"]},
+)
+requirement(
+    "chamfer_seat",
+    kind="chamfer",
+    faces=(ConeFace(45.0, contains_z_mm=spec.BODY_CHAMFER / 2.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            limits(spec.BODY_CHAMFER, _P["BodyChamferSize"], unit=spec.UNIT),
+            ("BODY_CHAMFER", "UNIT", (_SELF, "SIDE_KEEP")),
+        ),
+        "leg_nominal": (spec.BODY_CHAMFER, ("BODY_CHAMFER",)),
+        "leg_min_for": (
+            "counterbore floor corner",
+            ("BODY_CHAMFER_MIN", "COUNTERBORE_FLOOR_CORNER_R_MAX"),
+        ),
+        "angle_deg": (45.0, ("DIMENSION_CALLOUTS",)),
+        "edge_of": ("outer", ("BODY_CHAMFER_FEATURE",)),
+        "at_end": ("datum_end", ("BODY_CHAMFER_FEATURE",)),
+        "callout": (_C["BodyChamferSize"], ("DIMENSION_CALLOUTS",)),
+    },
+    precision={"leg": _P["BodyChamferSize"]},
 )
 
 

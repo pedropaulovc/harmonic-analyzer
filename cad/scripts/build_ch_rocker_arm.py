@@ -92,6 +92,7 @@ from _saved_part_guard import require_saved_drawing_properties
 from ch_rocker_arm_notes import DRAWING_NOTES, ISOMETRIC_VIEW_NOTE, RIGHT_VIEW_NOTE
 from ch_rocker_arm_notes import HUB_ROOT_PREFIX, HUB_ROOT_R_BAND, HUB_ROOT_R_TOL_TYPE
 from ch_rocker_arm_notes import DRAWING_DIMENSIONS, DRAWING_PRECISION
+from ch_rocker_arm_notes import TOP_EDGE_CHAMFER
 from _rocker_interface import (
     ARM_DEPTH,
     CENTER_Y,
@@ -248,6 +249,11 @@ _HUB_ROOT_CENTROID_R = HUB_DIA / 2.0 + HUB_ROOT_RADIUS_MAX * (10.0 - 3.0 * math.
     12.0 - 3.0 * math.pi
 )
 V_HUB_ROOT = 2.0 * 2.0 * math.pi * _HUB_ROOT_CENTROID_R * _HUB_ROOT_SECTION
+# Both top-arc chamfers: each a c x c / 2 triangle swept along the top arc,
+# its centroid c / 3 outside R_TOP (the material lies outside the top arc).
+V_TOP_EDGE_CHAMFER = (
+    2.0 * TOP_EDGE_CHAMFER**2 / 2.0 * 2.0 * _ALPHA_TOP * (R_TOP + TOP_EDGE_CHAMFER / 3.0)
+)
 
 
 def _hub_root_radius_max_limit(adapter) -> None:
@@ -335,6 +341,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "HubDia", f"{HUB_DIA}mm")
     set_global(adapter, "HubLength", f"{HUB_LENGTH}mm")
     set_global(adapter, "HubRootR", f"{HUB_ROOT_RADIUS_MAX}mm")
+    set_global(adapter, "TopEdgeChamfer", f"{TOP_EDGE_CHAMFER}mm")
     set_global(adapter, "RodHoleX", f"{ROD_HOLE_X}mm")
     # (The old RodHoleDia/RodHoleX knobs are gone: the rod pin hole is now a native
     # Hole Wizard #47 feature whose diameter comes from the drill standard; its
@@ -700,8 +707,34 @@ def build(adapter) -> dict[str, str]:
     v_rod = math.pi * (rod_dia / 2.0) ** 2 * ARM_THICKNESS
     # The tip faces are cut into the SKETCH profile (not a 3D chamfer feature), so
     # _strap_area already accounts for them: the bored-strap volume is tight.
-    v_measured = volume_check(
+    v_bored = volume_check(
         adapter, "bored strap + hub", v_strap + v_hub - v_pivot - v_rod, 0.01 * v_strap
+    )
+
+    # The top-arc edges, both strap faces, .02 X 45° (owner audit 2026-11-29,
+    # inside-corner seats; ch_rocker_arm_notes.TOP_EDGE_CHAMFER): the
+    # MHA-CH-01 foot notch's roof seats on this edge clear of its R.005 MAX
+    # roots. Each edge is picked on the mirror axis, where the hub stands
+    # well below it.
+    top_y = PIVOT_MID_Y + TOP_EDGE_ABOVE_PIVOT
+    check(
+        "chamfer top-arc edges",
+        adapter.add_chamfer(
+            TOP_EDGE_CHAMFER,
+            [
+                [0.0, top_y, ARM_THICKNESS / 2.0],
+                [0.0, top_y, -ARM_THICKNESS / 2.0],
+            ],
+        ),
+    )
+    name_last_feature(adapter, "TopEdgeChamfer")
+    chamfer_dim = name_dimensions(adapter, "TopEdgeChamfer", ["TopEdgeChamferSize"])
+    drive_jobs.append((chamfer_dim[0], '"TopEdgeChamfer"'))
+    v_measured = volume_check(
+        adapter,
+        "top-arc edge chamfers",
+        v_bored - V_TOP_EDGE_CHAMFER,
+        0.05 * V_TOP_EDGE_CHAMFER + 1.0,
     )
 
     # Apply the deferred drive equations now -- after the whole model + a rebuild

@@ -3,15 +3,15 @@ r"""Build MHA-CH-13-TL-02, the rocker strap's hub plug (shop tooling).
 The stepped plug of the rocker-strap sub-plate fixture
 (``ch_rocker_strap_tl_hub_plug_spec``): a body that drops into
 MHA-CH-13-TL-01's hub counterbore, a pilot that clears the strap blank's
-reamed hub hole, a drilled bore for the hub screw and a 45 deg lead-in on the
-pilot.
+reamed hub hole, a drilled bore for the hub screw, a 45 deg lead-in on the
+pilot and a 45 deg break on the body's seating edge.
 
 Layout (the arbor collar's frame): axis +Z, centred. ``BodyProfile`` is the
 body's annulus (Ø and bore) on the Front Plane, extruded +Z by the body
 length (``Body``); ``PilotProfile`` is the pilot's annulus on the same plane,
 extruded +Z by the overall length (``Pilot``), merging with the body, so the
 overall length is one native dimension. ``PilotChamfer`` breaks the pilot's
-top outside edge. ``Axis1`` is the plug axis (Top Plane x Right Plane).
+top outside edge, ``BodyChamfer`` the body's bottom (seating) outside edge. ``Axis1`` is the plug axis (Top Plane x Right Plane).
 
 The PART owns the print: every dimension's places (each size at the title
 block's row) and each callout below its value; the drawing only places and
@@ -145,6 +145,7 @@ def build(adapter) -> dict[str, str]:
         ("BodyLength", spec.BODY_LENGTH),
         ("OverallLength", spec.OVERALL_LENGTH),
         ("ChamferSize", spec.CHAMFER),
+        ("BodyChamferSize", spec.BODY_CHAMFER),
     ):
         set_global(adapter, name, f"{value}mm")
 
@@ -189,7 +190,23 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, spec.PILOT_CHAMFER)
     (chamfer,) = name_dimensions(adapter, spec.PILOT_CHAMFER, ["ChamferSize"])
     drive_jobs.append((chamfer, '"ChamferSize"'))
-    volume_check(adapter, "chamfered hub plug", spec.V_PLUG, _V_TOL * spec.V_PLUG)
+    v_pilot_chamfered = spec.V_PLUG + spec.V_BODY_CHAMFER
+    volume_check(
+        adapter, "chamfered hub plug", v_pilot_chamfered, _V_TOL * v_pilot_chamfered
+    )
+
+    # The body's seating edge (spec.BODY_CHAMFER): one pick on the bottom
+    # face's outside edge, so the plug clears the counterbore's floor corner.
+    check(
+        "chamfer the body's bottom edge",
+        adapter.add_chamfer(spec.BODY_CHAMFER, [[spec.BODY_DIA / 2.0, 0.0, 0.0]]),
+    )
+    name_last_feature(adapter, spec.BODY_CHAMFER_FEATURE)
+    (body_chamfer,) = name_dimensions(
+        adapter, spec.BODY_CHAMFER_FEATURE, ["BodyChamferSize"]
+    )
+    drive_jobs.append((body_chamfer, '"BodyChamferSize"'))
+    volume_check(adapter, "seat-chamfered hub plug", spec.V_PLUG, _V_TOL * spec.V_PLUG)
 
     # Axis1: the plug axis, model Z, for the fixture assembly's mates.
     name_bore_axis(adapter, "Top Plane", 0.0, "Right Plane", 0.0, "hub plug axis")

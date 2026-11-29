@@ -33,7 +33,12 @@ OUTER_DIA = 1.0 * MM_PER_IN  # 25.4
 WALL_THICKNESS = 0.12 * MM_PER_IN  # 3.048
 INNER_DIA = OUTER_DIA - 2.0 * WALL_THICKNESS  # 19.304
 COLUMN_LENGTH = TUBE_CUT_LENGTH
-TOP_END_CHAMFER = TUBE_TOP_CHAMFER
+# One .02 X 45° OD break at both ends (owner audit 2026-11-29, inside-corner
+# seats): the top end's is the MHA-FR-VN-54 cap's lead-in; the bottom end's
+# least leg (.010 at the title block's .XX) clears MHA-FR-01's socket floor
+# corner (fr_harmonic_base_notes.SOCKET_FLOOR_CORNER_R_MAX), so the tube end
+# seats flat on the socket floor.
+END_CHAMFER = TUBE_TOP_CHAMFER
 
 # --- Matched cross-drilling stations, part-local Y from the inserted end. ---
 LOWER_CROSS_HOLE_Y = BASE_SCREW_Y - COLUMN_BOTTOM_Y
@@ -50,7 +55,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "AnnulusProfile": {"OuterDia"},
     "Column": {"Length"},
     "CrossHoleProfile": {"CrossHoleDia"},
-    "TopEndBreak": {"TopChamfer"},
+    "EndBreaks": {"EndChamfer"},
 }
 
 # Decimal places ARE the tolerance statement (drawing-simplicity-policy.md `How the repository implements the guidelines`
@@ -58,12 +63,12 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # and draw_fr_tube_frame only reads it back. The cut length prints three
 # places: it follows the cap stack on the .001 grid (40.109), and rounding it
 # to .XX would move it by up to .005. The cross hole is a .197 drill (title
-# block +.004/0). The top break is a .02 deburr. OuterDia stays at the document
+# block +.004/0). The end breaks are .02 at the title block's .XX. OuterDia stays at the document
 # default -- it is purchased stock.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "Column": {"Length": 3},
     "CrossHoleProfile": {"CrossHoleDia": 3},
-    "TopEndBreak": {"TopChamfer": 2},
+    "EndBreaks": {"EndChamfer": 2},
 }
 
 _PRECISION_NAMES = [
@@ -81,9 +86,6 @@ if len(DRAWING_PRECISION_BY_NAME) != len(_PRECISION_NAMES):
     raise AssertionError("DRAWING_PRECISION repeats a dimension name across features")
 
 TOP_END_CALLOUT = "MHA-FR-VN-54 CAP MUST SEAT FULLY BY HAND"
-# Which edge the .02 break is on: the imported chamfer dimension's arrows sit
-# on the top face's extension lines, so the suffix names the edge (MR r1/r3).
-TOP_END_CHAMFER_SUFFIX = " X 45 DEG TOP END OD"
 
 # The tube is the frame's height adjuster: MHA-FR-00 step 1 rough-cuts it
 # oversize and step 4 final match-cuts it to the actual base/top/cap stack

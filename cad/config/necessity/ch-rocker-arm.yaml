@@ -24,3 +24,8 @@ necessity:
     kind: gap
     reason: "title-block root radius hits the MHA-CH-01 foot cheeks"
     source: "ch_rocker_arm_spec.HUB_ROOT_RADIUS_MAX (the cheeks' .0152 radial air over the hub; title block R.040 MAX)"
+  - id: N-06
+    feature: "top arc R31.486 BASIC, BOTH EDGES .02 X 45°"
+    kind: gap
+    reason: "a smaller chamfer rides the MHA-CH-01 foot-notch roots"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ch_rocker_arm_notes.TOP_EDGE_CHAMFER (least .010 at .XX) against ch_amplitude_bar_notes.FOOT_ROOT_R_MAX .005 (test_rocker_bank_layout)"

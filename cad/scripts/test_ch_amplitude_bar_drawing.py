@@ -204,7 +204,9 @@ def test_callouts_name_each_mate_at_its_dimension() -> None:
     assert "TopRightLedge" not in callouts
     assert "BottomLeftLedge" not in callouts
     assert callouts["TopNotchHeight"] == "ROOTS R.015 MAX"
-    assert callouts["BottomNotchHeight"] == "ROOTS R.015 MAX"
+    # Owner audit 2026-11-29 (inside-corner seats): the foot roof seats on
+    # the strap's chamfered top edge.
+    assert callouts["BottomNotchHeight"] == "ROOTS R.005 MAX"
     assert len(callouts["BottomNotchWidth"].splitlines()) == 2
     assert drawing.CALLOUTS_ABOVE <= set(callouts)
     for text in callouts.values():
@@ -983,11 +985,14 @@ def test_bar_feature_bands_are_the_printed_ones() -> None:
     # A native band qualifies the exact model nominal, 3/32, printed .094.
     assert foot["depth"] == pytest.approx([_in(0.09375 - 0.020), _in(0.09375)])
     assert foot["finish_ra"] == pytest.approx(1.6)
-    for notch in (top, foot):
+    for notch, callout, root in (
+        (top, ch_amplitude_bar_notes.TOP_ROOT_CALLOUT, 0.015),
+        (foot, ch_amplitude_bar_notes.FOOT_ROOT_CALLOUT, 0.005),
+    ):
         assert notch["thru"] is True
-        # ROOTS R.015 MAX, as printed.
-        assert notch["depth_callout"] == ch_amplitude_bar_notes.ROOT_CALLOUT
-        assert notch["root_radius_max"] == pytest.approx(_in(0.015))
+        # ROOTS R.015 MAX (top) and R.005 MAX (foot), as printed.
+        assert notch["depth_callout"] == callout
+        assert notch["root_radius_max"] == pytest.approx(_in(root))
     hole = features["top_pin_hole"]
     assert hole["dia"] == pytest.approx([_in(0.0775), _in(0.0779)])
     assert hole["location_from_back"] == pytest.approx([_in(0.120), _in(0.130)])

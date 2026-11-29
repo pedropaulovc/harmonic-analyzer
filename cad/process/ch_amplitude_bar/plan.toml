@@ -19,9 +19,10 @@
 # then spot, drill and ream the pin holes through both cheeks (ch-amplitude-bar-05-pin-hole);
 # deburr, inspect, buff and oil. 20 bars are 5 loads.
 #
-# Notches: ROOTS R.015 MAX rules out an end mill along the bar's depth (its
-# root would be a full R.0625), and an end mill along the cheeks cannot reach
-# between them. The owned 2-3/4 x .064 HSS slitting saw (McMaster 3062A21,
+# Notches: ROOTS R.015 MAX (the top notch) and R.005 MAX (the foot notch,
+# owner audit 2026-11-29: the strap's top-edge chamfers clear it) rule out an
+# end mill along the bar's depth (its root would be a full R.0625), and an
+# end mill along the cheeks cannot reach between them. The owned 2-3/4 x .064 HSS slitting saw (McMaster 3062A21,
 # 1 in hole) runs horizontally on the vertical spindle: its periphery cuts
 # the root straight across the bar's depth with the saw's sharp corners, its
 # faces cut the notch walls, two passes per width (kerf: the .064 saw twice,
@@ -821,7 +822,7 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, after Cycle Start: two more passes along −Y, {{process.foot_notch_depth_mm:in.3dot}} deep: the first with the saw's lower face at the ledge, {{cad.foot_notch_ledge_in:.3dot}} above the L face, the second {{process.foot_notch_rise_mm:in.3dot}} higher, widening the notch to {{process.foot_notch_width_mm:in.4dot}}."
+instruction = "Same file, after Cycle Start: two more passes along −Y, {{process.foot_notch_depth_mm:in.3dot}} deep: the first with the saw's lower face at the ledge, {{cad.foot_notch_ledge_in:.3dot}} above the L face, the second {{process.foot_notch_rise_mm:in.3dot}} higher, widening the notch to {{process.foot_notch_width_mm:in.4dot}}. The saw's sharp tooth corners cut both roots, the drawing's ROOTS R.005 MAX: do not break them."
 diagram = { file = "diagrams/foot-saw.svg", alt = "From the front: the slitting saw, to scale, horizontal on the stepped arbor, its lower face at the ledge, its rim in the foot ends; the arbor's cap below and body above it clear of the ends. From above: the saw across the four foot ends, fed along −Y." }
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"

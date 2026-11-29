@@ -1044,7 +1044,12 @@ if HANGER_KNOCKOUT_PUNCH_LAND_MIN <= 0.0:
 # Owner ruling 2026-10-18 (exception RV-02, #1625): the cast inside corners
 # the model leaves sharp (window corners, flange junctions) take the casting's
 # own root radius at most; the R.12 T-roots are dimensioned (the "UNLESS
-# NOTED").  No geometry change.  #290: the 1/16 in break is non-functional
+# NOTED").  No geometry change.  Owner audit 2026-11-29 (inside-corner
+# seats): note 2 names CAST corners only, so the machined corners (the cap
+# recesses' floors, build_fr_top_frame.CAP_RECESS_FLOOR_CORNER_R_MAX) take
+# the title block's INSIDE CORNERS R.040 MAX, and the cross-screw
+# counterbores' floors print their own limit (COUNTERBORE_FLOOR_CORNER_*).
+# #290: the 1/16 in break is non-functional
 # stock relief, so it prints .06 at .XX with the model on it (Main's
 # fleet-wide ruling; it supersedes B6's .063): every clearance that charges
 # its leg holds at .06 + .01 (build_fr_top_frame.EDGE_BREAK_PRINTED_MAX).
@@ -1055,8 +1060,16 @@ _EDGE_CHAMFER_TEXT = render_number(
 )
 DRAWING_NOTES = (
     f"1. CONVEX CAST EDGES {_EDGE_CHAMFER_TEXT} X 45° WHERE SHOWN.\n"
-    # TODO(#1625): remove when the title block gains its inside-corner default
-    f"2. INSIDE CORNERS R{render_number(INSIDE_CORNER_R_MAX / IN, UNIT, 2)} MAX UNLESS NOTED."
+    f"2. CAST INSIDE CORNERS R{render_number(INSIDE_CORNER_R_MAX / IN, UNIT, 2)} MAX UNLESS NOTED."
+)
+# Owner audit 2026-11-29 (inside-corner seats): each cross-screw
+# counterbore's floor corner stays inside the MHA-FR-VN-53 head's radial air
+# in the smallest counterbore (build_fr_top_frame checks it against
+# COUNTERBORE_PRINTED_HEAD_CLEARANCE, .0135), so the head seats flat. The
+# 5/16 end mill's square corner makes it.
+COUNTERBORE_FLOOR_CORNER_R_MAX = 0.254  # .010
+COUNTERBORE_FLOOR_CORNER_CALLOUT = (
+    f"FLOOR CORNER R{render_number(COUNTERBORE_FLOOR_CORNER_R_MAX / IN, UNIT, 3)} MAX"
 )
 # User rulings 2026-10-11, 2026-10-14 and 2026-10-18 (cohesive appearance;
 # exception RV-03): the whole top plane between the four corner bosses is

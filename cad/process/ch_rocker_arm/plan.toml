@@ -9,7 +9,10 @@
 # to the hub traveler's aim, which holds the drawing's .0005-.0030 clearance
 # in every hole the .4000 reamer cuts, and tried in a strap's reamed hole),
 # its letter-D pilot bore and length left with stock, and one lathe-faced
-# end (the other is parted); the strap arrives finished. Setup 2 pairs them,
+# end (the other is parted); the strap arrives finished, its two top-arc
+# edges chamfered .02 X 45° by its own traveler (the arm drawing's BOTH
+# EDGES .02 X 45° under the top arc's R31.486; owner audit 2026-11-29: the
+# MHA-CH-01 foot notch's R.005 MAX roots clear them). Setup 2 pairs them,
 # hub n into strap n, and its dry fit is the acceptance of the pair that is
 # bonded.
 #
@@ -648,7 +651,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end."
+instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
 feed = "hand"
 
 [[setups.operations]]

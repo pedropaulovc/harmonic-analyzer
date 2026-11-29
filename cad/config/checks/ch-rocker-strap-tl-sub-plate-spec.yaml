@@ -8,3 +8,9 @@ checks:
     reason: "strap's hub drill or reamer tip reaches the counterbore floor"
     source: "the strap plan's drill_tip_z_mm and ream_tip_z_mm against the counterbore depth .185 at its Hole Wizard .XX (#3622); held over the .001 tool-length reading (TIP_FLOOR_READING)"
     basis: worst_case
+  - id: C-02
+    check: "a fence or stop root lifts the strap blank off Z0"
+    kind: gap
+    reason: "a fence or stop root lifts the blank off Z0"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the strap plan's blank_edge_chamfer_min_in .030 less its deepest face cut (face_rough_doc_mm + face_finish_doc_mm, .0145) leaves .0155 against FENCE_ROOT_R_MAX .005, the blank on the fence and stop (no air); margin .0105"
+    basis: worst_case
