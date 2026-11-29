@@ -282,11 +282,17 @@ def load_plans(
             errors.append(f"{plan_name}: {kind[:-1]} ref {ref!r} not in the shop")
             return None
         record = shop.get(kind, {}).get(ref, {}) if ref else {}
-        owned = (
-            (record["holder"], record["insert"])
-            if kind == "tools" and "holder" in record
-            else (ref,)
-        )
+        owned: tuple[str, ...] = (ref,)
+        if kind == "tools" and ("holder" in record or "insert" in record):
+            parts = (record.get("holder"), record.get("insert"))
+            missing = [p for p in parts if p not in shop["tools"]]
+            if missing:
+                errors.append(
+                    f"{plan_name}: tool {ref!r} needs a shop holder and insert, "
+                    f"not {missing!r}"
+                )
+                return None
+            owned = parts
         try:
             status = _least_ready(
                 _tool_status(_owned_record(inventory, key) if key else None)

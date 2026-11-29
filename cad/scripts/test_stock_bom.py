@@ -191,6 +191,28 @@ def test_an_indexable_tool_is_owned_as_its_less_ready_part(tmp_path, monkeypatch
     ]
 
 
+@pytest.mark.parametrize(
+    "tool",
+    [
+        'holder = "holder"\n',  # no insert
+        'insert = "insert"\n',  # no holder
+        'holder = "holder"\ninsert = "insrt"\n',  # a dangling key
+    ],
+)
+def test_an_indexable_tool_without_both_shop_parts_is_refused(
+    tmp_path, monkeypatch, tool
+) -> None:
+    shop, equipment = _plan_dir(
+        tmp_path,
+        monkeypatch,
+        '[cad]\npart = "part-a"\n[[tools]]\nid = "a"\nname = "x"\nref = "turn"\n',
+        f'[tools.holder]\n[tools.insert]\n[tools.turn]\n{tool}',
+        '[tools.holder]\nstatus = "on_hand"\n[tools.insert]\nstatus = "on_hand"\n',
+    )
+    with pytest.raises(stock_bom.InventoryError, match="needs a shop holder and insert"):
+        stock_bom.load_plans(("part_a",), shop, equipment)
+
+
 def test_an_unknown_tool_status_is_refused(tmp_path, monkeypatch) -> None:
     plan_dir = tmp_path / "part_a"
     plan_dir.mkdir()
