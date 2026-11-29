@@ -65,7 +65,8 @@ standing = true
 title = "This job"
 rows = [
   ["Finish", "As machined."],
-  ["Waiting on", "The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setup 1 waits for them. The R.024 form tool is to make in the shop: Setup 1 waits for it. The #4-40 bottoming tap is to buy: Setup 1 waits for it."],
+  ["To buy", "Setup 1: the AR's TCGT-21.51 HAL inserts; Setups 1 and 4: the #4-40 bottoming tap."],
+  ["To make", "Setup 1: the R.024 form tool (shop-made)."],
 ]
 
 [cad]

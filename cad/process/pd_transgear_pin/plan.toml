@@ -97,7 +97,9 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "One pin, fitted to the reamed MHA-PD-18 arm and to MHA-PD-10, MHA-PD-24 and MHA-PD-25: make and ream them first."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2, 3 and 4 wait for them. The sharp-nose HSS tool (LMS 1965) is to buy: Setup 1 waits for it. The .020 grooving tool is to make in the shop: Setup 1 waits for it. The .1260 reamer (Shars 404-7303 set) is bought, not received: Setup 2 waits for it. The radius gauges are bought, not received: Setups 3 and 4 wait for them."],
+  ["To buy", "Setup 1: the .127 pin gauge and the sharp-nose HSS tool (LMS 1965); Setups 1–4: the AR's TCMT-21.51 HFP inserts."],
+  ["Bought, not received", "Setup 2: the .1260 reamer; Setups 3 and 4: the radius gauges (Haas 09-0241)."],
+  ["To make", "Setup 1: the .020 grooving tool (shop-made)."],
 ]
 
 [cad]

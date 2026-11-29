@@ -100,7 +100,9 @@ rows = [
   ["DRO", "Lathe cross-slide DRO in inch diameter mode for Setups 2–6 (Setup 7 switches it to radius)."],
   ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
   ["Not made here", "Not made here (drawing notes, at assembly): the Ø.125 pin hole match-reamed through MHA-DT-10 and the pinion seat, and the cross hole's 1:48 taper ream with MHA-DT-31; nothing is drilled for either on this traveler."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 9 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4, 5 and 6 wait for them. The sharp-nose HSS tool (LMS 1965) is to buy: Setups 3 and 5 wait for it. Setup 7 waits for the .4385 reamer (Shars 404-7303 set), bought, not received, and for three tools to buy: the 1/8 carbide spotting drill, the .0930 reamer and the #54 taper-length drill."],
+  ["To buy", "Setups 2–6: the AR's TCMT-21.51 HFP inserts; Setups 3 and 5: the sharp-nose HSS tool (LMS 1965); Setup 7: the 1/2 in drill chuck on its straight arbor, the 1/8 carbide spot drill, the .0930 reamer, the #54 taper-length drill and the Class ZZ .0930 plus pin; Setup 9: the bench vise's aluminium soft jaws."],
+  ["Bought, not received", "Setup 7: the .4385 reamer."],
+  ["To make", "Setup 7: the drive-pin jig (shop-made)."],
 ]
 
 [cad]
@@ -328,6 +330,7 @@ ref = "cutoff-blade-p1"
 id = "jig"
 name = "Drive-pin jig (shop-made); its gap spacer the 1/2 in high, 1/8 in thick parallel of the set"
 ref = "dt-crankshaft-drive-pin-jig"
+status = "to_make"
 
 [[tools]]
 id = "drill-27-64"

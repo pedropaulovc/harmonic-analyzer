@@ -64,7 +64,9 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2 and 3 wait for them. The radius gauges are bought, not received: Setup 2 waits for them. The .020 grooving tool is to make in the shop: Setup 2 waits for it."],
+  ["To buy", "Setups 2 and 3: the AR's TCMT-21.51 HFP inserts."],
+  ["Bought, not received", "Setup 2: the radius gauges (Haas 09-0241)."],
+  ["To make", "Setup 2: the .020 grooving tool (shop-made)."],
 ]
 
 [cad]

@@ -81,8 +81,7 @@ standing = true
 title = "This job"
 rows = [
   ["Made first", "MHA-PD-19, the plate this bush is pressed into, is made first and is at the lathe."],
-  ["To order", "To order (not on hand): the minus pin gauges for the B hole (Op 160)."],
-  ["Waiting on", "The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 1, 2 and 3 wait for them. The pin gauges are to buy: Setup 2 waits for them."],
+  ["To buy", "Setups 1–3: the AR's TCMT-21.51 HFP inserts; Setup 2: the minus pin gauges for the B hole."],
 ]
 
 [cad]

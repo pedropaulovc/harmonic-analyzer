@@ -58,7 +58,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 5 grips the rod in them if it needs the vise. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3 and 4 wait for them. The ball turner (LMS 2569) is to buy: Setups 3 and 4 wait for it."],
+  ["To buy", "Setups 2–4: the AR's TCGT-21.51 HAL inserts; Setups 3 and 4: the ball turner (LMS 2569); Setup 5, if the rod needs the vise: the bench vise's aluminium soft jaws."],
 ]
 
 [cad]

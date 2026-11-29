@@ -81,7 +81,8 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setups 5 and 8 wait for them. The AR's TCGT-21.51 HAL inserts (tools.insert-tcgt-21-51-hal) are to buy: Setups 2, 3, 6 and 7 wait for them. The ball turner (LMS 2569) is to buy: Setups 6 and 7 wait for it."],
+  ["To buy", "Setups 2, 3, 6 and 7: the AR's TCGT-21.51 HAL inserts; Setups 5 and 8: the bench vise's aluminium soft jaws; Setups 6 and 7: the ball turner (LMS 2569)."],
+  ["Bought, not received", "Setup 6: the radius gauges (Haas 09-0241)."],
 ]
 
 [cad]
@@ -178,7 +179,7 @@ description = "LittleMachineShop 2569 Small Ball and Radius Turning Tool, 3/8 sh
 id = "radius"
 name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
-status = "to_order"
+status = "not_received"
 
 [[tools]]
 id = "file"

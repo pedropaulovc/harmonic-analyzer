@@ -76,7 +76,8 @@ title = "This job"
 rows = [
   ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
   ["Vise", "Pick G54 up again after any vise move."],
-  ["Waiting on", "The .1240 reamer (Shars 404-7303 set) is bought, not received: Setup 4 waits for it."],
+  ["To buy", "Setups 2 and 5: the .196 and .200 pin gauges."],
+  ["Bought, not received", "Setup 2: the 1/2 in carbide end mill and the .1260 reamer; Setup 3: the spring tap guide; Setup 4: the .1240 reamer."],
 ]
 
 [cad]
@@ -204,6 +205,7 @@ ref = "drill-32"
 id = "em-half"
 name = "1/2 in carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
+status = "not_received"
 [[tools]]
 id = "drill-9"
 name = "#9 drill"
@@ -212,6 +214,7 @@ ref = "riser-drill-9"
 id = "reamer-1260"
 name = ".1260 reamer"
 ref = "reamer-1260"
+status = "not_received"
 [[tools]]
 id = "chamfer"
 name = "1/4 in 90° carbide chamfer mill"
@@ -228,6 +231,7 @@ ref = "jig-drill-43"
 id = "tap-guide"
 name = "Spring tap guide"
 ref = "tap-guide-fisher"
+status = "not_received"
 [[tools]]
 id = "em-quarter"
 name = "1/4 in carbide end mill"
@@ -265,6 +269,7 @@ ref = "sharpening-stone-two-grit"
 id = "pin-gauges"
 name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
 ref = "pin-gauges"
+status = "to_order"
 
 # --- Setup 1 ------------------------------------------------------------------
 [[setups]]

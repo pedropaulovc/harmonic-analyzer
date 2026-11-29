@@ -65,7 +65,8 @@ standing = true
 title = "This job"
 rows = [
   ["O.D.", "The O.D. is left as supplied: the ground rod's own surface is the drawing's Ra 63 cam contact, so hold it only in the brass split bush and never cut, file or stone it."],
-  ["Waiting on", "The bench vise's aluminium soft jaws (tools.soft-jaws-aluminium-5) are to buy: Setup 6 waits for them. The AR's TCMT-21.51 HFP inserts (tools.insert-tcmt-21-51-hfp) are to buy: Setups 2, 3, 4 and 5 wait for them. The ball turner (LMS 2569) is to buy: Setups 4 and 5 wait for it."],
+  ["To buy", "Setups 2–5: the AR's TCMT-21.51 HFP inserts; Setups 4 and 5: the ball turner (LMS 2569); Setup 6: the bench vise's aluminium soft jaws."],
+  ["Bought, not received", "Setups 4 and 5: the radius gauges (Haas 09-0241)."],
 ]
 
 [cad]
@@ -132,8 +133,9 @@ description = "Ball and radius turning tool, small: a bit on an inner frame swun
 
 [[tools]]
 id = "radius"
-name = "Radius gauges (to buy)"
+name = "Radius gauges"
 ref = "radius-gauges"
+status = "not_received"
 
 [[tools]]
 id = "centre-drill"
