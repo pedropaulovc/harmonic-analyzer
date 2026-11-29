@@ -1354,6 +1354,19 @@ def test_forced_review_uses_shared_refresh_probe_store_and_freshness(
     refreshes = []
     monkeypatch.setenv("HARMONIC_EXECUTOR", executor)
     monkeypatch.setenv("HARMONIC_REMOTE_CACHE_MODE", "rw")
+    # The reviewed PDF is offered to carries through a recording fake: rw must
+    # reach neither the shared cache nor this machine's Azure credential.
+    import _review_carry
+
+    indexed = []
+    monkeypatch.setattr(
+        _review_carry,
+        "index",
+        lambda stem, context, key, pdf: indexed.append((stem, key)) or "stored",
+    )
+    monkeypatch.setattr(
+        dodo._cache, "_backend", lambda: pytest.fail("reached the remote cache")
+    )
     monkeypatch.setenv(
         "HARMONIC_CACHE_REFRESH", json.dumps({"labels": [label], "reason": reason})
     )
@@ -1396,6 +1409,7 @@ def test_forced_review_uses_shared_refresh_probe_store_and_freshness(
     assert action.calls["store"] == int(outcome != "provider_error")
     assert dodo._machinist_review_stamp("probe").exists() == (outcome == "stored")
     assert not action.calls["warnings"]
+    assert indexed == ([("probe", "a" * 64)] if outcome == "stored" else [])
 
 
 @pytest.mark.parametrize("refresh", [False, True])
