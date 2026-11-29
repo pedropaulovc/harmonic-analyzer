@@ -405,16 +405,7 @@ source = "https://www.mcmaster.com/8803A139/"
 purchase = "McMaster-Carr 8803A139, .0615 in HSS straight-flute chucking reamer (Alvord-Polk), $22.05 (read live 2026-11-22); stated diameter tolerance 0 to +.0002, 1/2 in flute, 2-1/2 in overall."
 kind = "reamer"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band, its MHA-PD-VN-70 pin the gauge (fit audit 2026-11-23). MHA-DT-38 moved to the .0625 reamer (owner ruling 2026-11-20, #2469)."
-
-[tools.reamer-0625]
-make = "Alvord-Polk"
-sku = "2995A59"
-source = "https://www.mcmaster.com/2995A59/"
-purchase = "McMaster-Carr 2995A59, .0625 in (1/16) HSS straight-flute chucking reamer (Alvord-Polk), $25.53 (read live 2026-11-22); stated diameter tolerance 0 to +.0002, 1/2 in flute, 2-1/2 in overall. Alternatives read the same day: Travers 04-008-144 (Lavallee & Ide), $18.36; Shars 404-7327 (import), $5.59."
-kind = "reamer"
-status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-DT-03 .0625 +.0005/.0000 REAM THRU (T012, T018); MHA-DT-04 .0625 +.0005/.0000 REAM .20. MHA-DT-38 .0625 +.0005/.0000 REAM THRU (owner ruling 2026-11-20, #2469)."
+note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band, its MHA-PD-VN-70 pin the gauge (fit audit 2026-11-23). Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged: MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20 socket and MHA-DT-38 .0615 REAM THRU (owner ruling 2026-11-20, #2469) now take it too, and the .0625 reamer (McMaster-Carr 2995A59) is no longer bought."
 
 [tools.reamer-0930]
 make = "Alvord-Polk"

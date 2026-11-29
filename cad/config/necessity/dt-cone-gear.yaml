@@ -27,10 +27,10 @@ necessity:
     reason: "teeth must lie within the bond's tap-true reach"
     source: "T024 is tapped true on land 2 while wet (owner ruling 2026-11-21, #3292) only within its .0010-.0038 bond clearance; TL-07's seat is fitted to this bore, so the reamed bore keeps tooth runout to bore inside that reach (fit audit 2026-11-23 MHA-DT-03.T024_bore, judged reamed)"
   - id: N-03
-    feature: "sheets T012 and T018, front view, Ø.0625 REAM THRU bore (SEE NOTE 1)"
+    feature: "sheets T012 and T018, front view, Ø.0615 REAM THRU bore (SEE NOTE 1)"
     kind: mesh
     reason: "tooth-space runout to the bore needs a true bore"
-    source: "owner ruling 2026-11-21, #3219 option D: .0015 TIR tooth-space runout to the bore, bore reamed in the OD's chucking"
+    source: "owner ruling 2026-11-21, #3219 option D: .0015 TIR tooth-space runout to the bore, bore reamed in the OD's chucking; owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller, clearances unchanged"
   - id: N-05
     feature: "sheets T030-T120, DETAIL A, keyway T .4055/.3995 (SEE NOTE 1)"
     kind: gap

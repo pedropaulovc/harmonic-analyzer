@@ -22,12 +22,12 @@ ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined; reads the
 [[tools]]
 id = "drill-53"
 name = "#53 drill"
-ref = "drill-53"  # drawing cross-check 2026-11-19: pre-drill for the .0625 ream
+ref = "drill-53"  # drawing cross-check 2026-11-19: pre-drill for the .0615 ream
 
 [[tools]]
-id = "reamer-0625"
-name = ".0625 reamer"
-ref = "reamer-0625"  # drawing cross-check 2026-11-19: .0625 REAM .20 (fit audit 2026-11-23: no band; MHA-DT-37's spigot prints its band, D51 as amended)
+id = "reamer-0615"
+name = ".0615 reamer"
+ref = "reamer-0615"  # .0615 REAM .20 (fit audit 2026-11-23: no band; MHA-DT-37's spigot prints its band, D51 as amended); owner direction 2026-11-28: one 1/16-family reamer, was .0625
 
 [[setups]]
 machine_kind = "other"

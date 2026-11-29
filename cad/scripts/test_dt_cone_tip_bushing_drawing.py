@@ -34,9 +34,9 @@ def test_mates_are_named_by_their_registered_numbers() -> None:
 def test_sizes_are_the_tip_cluster_contract() -> None:
     assert spec.OUTER_DIA == pytest.approx(0.228 * IN)
     assert spec.LENGTH == pytest.approx(0.160 * IN)
-    # Owner ruling 2026-11-20 (#2469): the shared .0625 reamer, MHA-DT-37's
-    # stem bore.
-    assert spec.BORE_DIA == pytest.approx(0.0625 * IN)
+    # Owner ruling 2026-11-20 (#2469): the shared stem reamer, MHA-DT-37's
+    # stem bore; owner direction 2026-11-28: the .0615 reamer.
+    assert spec.BORE_DIA == pytest.approx(0.0615 * IN)
     assert spec.BORE_DIA == tip.STEM_BORE_DIA_MM
     assert spec.BORE_DIA_BAND == tip.REAM_H7 == (0.0127, 0.0)
 

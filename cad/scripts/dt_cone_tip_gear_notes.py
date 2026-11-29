@@ -90,7 +90,7 @@ def sheet_notes() -> str:
     Note 1 is the pivot's two fits (rule 4): the bushing is bonded over its
     root and the end screw's drilled hole runs on its end, one diameter for
     both (owner ruling 2026-11-20, #2469: a LOCTITE 638 bonded slip fit on
-    the shared .0625 reamer). The pivot's printed band is the requirement,
+    the shared .0615 reamer). The pivot's printed band is the requirement,
     so both clearances it gives print as REF (rule 4, form 4; D50). Note 2
     names the mesh and the fit route of the tip, thickness and root bands,
     with the teeth's do-not-cut. Note 3: the stems are turned between

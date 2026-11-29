@@ -1,0 +1,10 @@
+# MHA-DT-03's checks (tolerance-policy.md, "Checks in spec modules and
+# tests"; cad/scripts/check_register.py). Entered on Codjiflo r1 on #3792,
+# when the .0615 reamer moved T012's accepted bore web to .0679.
+checks:
+  - id: C-01
+    check: "WEB_EXCEPTIONS_MM"
+    kind: wall
+    reason: "a thinner web breaks through between bore and root"
+    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); the declared value of registry exception RV-03 (cad/config/parts/dt-cone-gear.yaml), T012 .0679 MIN: owner ruling 2026-11-09 via PR #1992 (C1 keyed, T012 reamed round and bonded on MHA-DT-37's spigot under the cutter-native root, ruled at .0646); .0674 since owner ruling 2026-11-22 (#2473, option G) raised the root envelope MIN to .1979; .0679 since owner direction 2026-11-28 (Pedro) moved the bore to the .0615 reamer (largest modelled cut .0620). dt_cone_gear_spec.round_bore_web_min_mm computes the web; web_reference_mm prints it as .0679 MIN; the guard keeps every exception over the .060 floor"
+    basis: worst_case

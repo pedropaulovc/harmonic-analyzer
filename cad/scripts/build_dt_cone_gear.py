@@ -183,7 +183,7 @@ def _author_web_reference(adapter: Any) -> None:
     """RV-03's accepted T012 web, stated natively (rule 20): a construction
     ray from the axis to the largest printed T012 bore, then the web itself,
     collinear, out to the smallest printed root envelope along a T012 gap
-    bisector.  The web line's driving length prints ".0674 MIN" once
+    bisector.  The web line's driving length prints ".0679 MIN" once
     set_single_limit types it.  T012 geometry in every configuration: only
     the T012 sheet imports it, and the part saves the sketch hidden."""
     start, web, _band = web_reference_mm()
@@ -525,7 +525,7 @@ def _restrict_bores(adapter: Any) -> None:
     """With each round-bore configuration active, suppress the keyed bore
     (``foreign_bore_features``), before any per-configuration global moves:
     every configuration still holds T120's Ø.375, on which both bores solve.
-    The round bore's Ø.0625 configurations would fail the keyed sketch, and
+    The round bore's Ø.0615 configurations would fail the keyed sketch, and
     the tooth rows are authored with each configuration active. The round
     bore stays live in every configuration: on the keyed ones it is the keyed
     bore's own round part."""

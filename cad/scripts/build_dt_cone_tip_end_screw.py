@@ -2,7 +2,7 @@ r"""Build MHA-DT-39, the cone tip end screw: McMaster 91794A559 plus one hole.
 
 The shared catalog recipe (``diag_build_91794A559``) builds the supplied
 1/4-28 x 3/4 slotted fillister screw in its stock frame; this builder then
-adds the one shop operation, the #52 pivot hole drilled concentric in
+adds the one shop operation, the 1/16 pivot hole drilled concentric in
 the threaded end (``dt_cone_tip_end_screw_spec``; the MHA-DT-VN-61 post
 mount screw's pattern of a part-owned modification after the stock recipe).
 

@@ -429,7 +429,7 @@ The pitch change from 49.82 to 48 scales every standard diameter by +3.79%.
   6 teeth. In the first 48DP study its root-to-bore web fell from 0.621 mm to
   0.354 mm, because the PA20 gap floor sits lower. Since owner decision C1 keyed
   (2026-11-09, PR #1992) T006 is its own part, `dt-cone-tip-gear`, cut solid
-  with an integral Ø1.5875 mm spigot and pivot: with DT6-FORM1 the printed gap
+  with an integral Ø1.5621 mm (.0615 in) spigot and pivot: with DT6-FORM1 the printed gap
   floor is Ø2.136 mm MIN, so the cutter runs off over the stems and no web
   remains to break. The thinnest cone web is now T012's 1.641 mm over its
   reamed spigot bore.

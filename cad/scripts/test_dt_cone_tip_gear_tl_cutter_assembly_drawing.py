@@ -38,7 +38,7 @@ def test_the_fixture_is_a_registered_tooling_kit_outside_the_machine() -> None:
 
 
 def test_the_bit_runs_off_over_both_stems_and_clears_the_bar() -> None:
-    # (a) the form never reaches the Ø.0625 stems; (b) the bit plunges its
+    # (a) the form never reaches the Ø.0615 stems; (b) the bit plunges its
     # full depth before the bar could touch the blank, at the shortest
     # stick-out the fitter may set.
     assert fixture.RUNOFF_OVER_STEMS > 0.0

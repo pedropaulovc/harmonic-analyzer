@@ -23,7 +23,7 @@ def test_registry_row_is_the_modified_mcmaster_screw() -> None:
     assert row["supplier_skus"] == [stock.SKU] == ["91794A559"]
     assert row["quantity"] == 1
     assert row["drawing_unit"] == spec.UNIT == "in"
-    assert "drill the #52 pivot hole" in row["process"]
+    assert "drill the 1/16 pivot hole" in row["process"]
     assert "ream" not in row["process"]
 
 
@@ -62,10 +62,11 @@ def test_head_and_thread_are_the_sourced_catalogue_sizes() -> None:
 
 
 def test_hole_is_the_tip_cluster_contract() -> None:
-    # Owner ruling 2026-11-24, fit audit question 11: drilled #52, its
-    # DRILLED HOLES row the analysis band.
-    assert spec.END_HOLE_DRILL == tip.END_HOLE_DRILL == "#52"
-    assert spec.END_HOLE_DIA == pytest.approx(0.0635 * IN)
+    # Owner ruling 2026-11-24, fit audit question 11: drilled, its DRILLED
+    # HOLES row the analysis band; owner direction 2026-11-28: the 1/16 drill,
+    # one size under the former #52 with the .001 smaller pivot.
+    assert spec.END_HOLE_DRILL == tip.END_HOLE_DRILL == "1/16"
+    assert spec.END_HOLE_DIA == pytest.approx(0.0625 * IN)
     assert spec.END_HOLE_BAND == pytest.approx((0.004 * IN, 0.0))
     assert spec.END_HOLE_DEPTH == pytest.approx(0.12 * IN)
     # The pivot turns on the spigot's band (#2469, #2530).
@@ -75,7 +76,7 @@ def test_hole_is_the_tip_cluster_contract() -> None:
 
 def test_hole_wall_to_the_thread_root_is_the_declared_minor() -> None:
     minor_min = (0.2225 - 0.649519 / 28.0) * IN
-    hole_max = (0.0635 + 0.004) * IN
+    hole_max = (0.0625 + 0.004) * IN
     # The shop table's runout row: .001 TIR, .0005 radial.
     assert spec.END_HOLE_POSITION_MM == pytest.approx(0.0005 * IN)
     assert spec.END_HOLE_WALL_WORST == pytest.approx(
@@ -107,7 +108,7 @@ def test_hole_callout_is_process_depth_then_two_lines_of_words() -> None:
     # review r1, farm run 20261124T110807008Z).
     assert spec.END_HOLE_DEPTH_TEXT == ".12"
     assert spec.END_HOLE_CALLOUT.splitlines() == [
-        "#52 DRILL <HOLE-DEPTH> .12",
+        "1/16 DRILL <HOLE-DEPTH> .12",
         "SEE NOTE 3",
         "WALL .065 MIN",
     ]

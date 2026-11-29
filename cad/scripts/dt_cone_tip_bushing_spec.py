@@ -5,9 +5,9 @@ brass (C36000) ring on the pivot of T006 (MHA-DT-37) against T006's north
 face.  Its north face bears on the end of the MHA-DT-39 end screw, which
 sets the shaft's end play (``cone_stack_end_play.SHAFT_END_PLAY``).  Owner
 ruling 2026-11-20 (#2469): a LOCTITE 638 bonded slip fit, not a press, the
-bore reamed with the stems' .0625 reamer.  Every size is
-``cone_tip_cluster``'s: Ø.228 x .160 at the title block's .XXX, the bore
-.0625 +.0005/-.0000 on the Ø.0625 -.0003/-.0013 pivot.
+bore reamed with the stems' .0615 reamer (owner direction 2026-11-28).
+Every size is ``cone_tip_cluster``'s: Ø.228 x .160 at the title block's
+.XXX, the bore .0615 +.0005/-.0000 on the Ø.0615 -.0003/-.0013 pivot.
 
 The bore's callout names the fit, its compound and its mate
 (drawing-guidelines.md rule 4).  The wall over the bore holds rule 17's
@@ -48,7 +48,7 @@ MM_PER_IN = tip.MM_PER_IN
 OUTER_DIA = tip.BUSHING_OD_MM  # .228
 LENGTH = tip.BUSHING_LENGTH_MM  # .160
 SIZE_PLACES = tip.BUSHING_PLACES  # .XXX
-BORE_DIA = tip.BUSHING_BORE_DIA_MM  # .0625 reamer
+BORE_DIA = tip.BUSHING_BORE_DIA_MM  # .0615 reamer
 # The reamer's cut, the ANALYSIS band the wall and bond read; the sheet
 # prints the reamer's size with no band (fit audit 2026-11-23, F10).
 BORE_DIA_BAND = tip.BUSHING_BORE_BAND  # (upper, lower) +.0005/-.0000

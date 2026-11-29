@@ -17,13 +17,14 @@ Research: ``research/3-detailed-design/drive-train-cone-tip-options.md``
   always butts T024's north face whatever the stack and feeler set (the
   shaft spec proves the recess positive at every limit).  A reamed socket in
   that end takes T006's spigot.
-* T006 (its own part) carries an integral Ø.0625 spigot running south through
-  T012 and T018 (each reamed Ø.0625 and bonded on it) into the socket, where
-  it is bonded too, and an integral Ø.0625 pivot running north.  Spigot and
-  pivot sit .0108 under T006's root, so the DT6-FORM1 fly cutter runs off.
+* T006 (its own part) carries an integral Ø.0615 -.0003/-.0013 spigot running
+  south through T012 and T018 (each reamed .0615 and bonded on it) into the
+  socket, where it is bonded too, and an integral pivot of the same size
+  running north.  Spigot and pivot sit under T006's root, so the DT6-FORM1
+  fly cutter runs off.
 * The brass bushing is bonded (LOCTITE 638) on the pivot against T006's
   north face (owner ruling 2026-11-20, #2469: a bonded slip fit on the shared
-  .0625 reamer, not a press); its north face bears on the end of the end
+  stem reamer, not a press); its north face bears on the end of the end
   screw (McMaster 91794A559, 1/4-28 x 3/4 slotted fillister, owner ruling
   2026-11-20, #2726, with a drilled hole for the pivot in its threaded end),
   which threads through MHA-DT-21 and is locked by its pinch slit.
@@ -59,8 +60,12 @@ RETAINING_COMPOUND_MAX_GAP_MM = 0.25
 # far north of their cone_line layout stations.
 TIP_SET_SHIFT_MM = STACK_FEELER
 
-# Ø.0625 stem stock: T006's spigot and pivot, T018/T012 bores, the socket.
-STEM_DIA_MM = 1.5875  # .0625
+# Ø.0615 stem stock: T006's spigot and pivot, T018/T012 bores, the socket.
+# Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move
+# to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller,
+# clearances unchanged.  The .0615 reamer is the one MHA-PD-17 and MHA-PD-22
+# already need for the bought MHA-PD-VN-70 pin.
+STEM_DIA_MM = 1.5621  # .0615
 # The spigot is turned between centres (L/D 12) and bonded: -.0003/-.0013,
 # .0010 wide (half the turned-diameter row's ±.001; finished to the
 # micrometer, MHA-DT-37 exception RV-03), held .0003 under the reamed bores'
@@ -77,7 +82,7 @@ SPIGOT_DIA_BAND = (-0.00762, -0.03302)
 # ruling 2026-11-26 (Main), no precedent; owner review #2144: owner form
 # timed out; exception RV-03); looser closes the tip air (necessity N-03).
 PIVOT_DIA_BAND = SPIGOT_DIA_BAND
-# Reamed on size with an owned chucking reamer: T018 and T012 bores, the
+# Reamed on size with the .0615 chucking reamer: T018 and T012 bores, the
 # DT-04 socket.
 STEM_BORE_DIA_MM = STEM_DIA_MM
 STEM_BORE_BAND = REAM_H7  # +.0005/-.0000
@@ -108,23 +113,26 @@ PIVOT_LENGTH_MM = 6.35  # .25
 # Brass bushing (C36000), bonded on the pivot against T006's north face.
 # Research: Ø.225; at the title block's .XXX that leaves a .079 wall over the
 # reamed bore, under rule 17's .080 target, so the OD is .228.  Its bore is
-# reamed with the stems' .0625 reamer (#2469: a LOCTITE 638 bonded slip fit
-# on the pivot, so no press force on the Ø1/16 stem and no .0615 reamer).
+# reamed with the stems' reamer (#2469: a LOCTITE 638 bonded slip fit on the
+# pivot, so no press force on the slender stem; owner direction 2026-11-28:
+# the .0615 reamer).
 BUSHING_OD_MM = 5.7912  # .228, .XXX
 BUSHING_LENGTH_MM = 4.064  # .160, .XXX
-BUSHING_BORE_DIA_MM = STEM_BORE_DIA_MM  # .0625 reamer
+BUSHING_BORE_DIA_MM = STEM_BORE_DIA_MM  # .0615 reamer
 BUSHING_BORE_BAND = STEM_BORE_BAND
 BUSHING_PLACES = 3
 
-# The end screw's added operation: drill #52 x .12 for the pivot (owner
-# ruling 2026-11-24, fit audit question 11; was a .0630 reamer and its ZZ
-# pins).  The DRILLED HOLES row's +.004/0 is its ANALYSIS band: the pivot
-# runs free in it and the tip air to gear 19 takes its float.  Owner ruling
-# 2026-11-20 (#2726): the 3/4 screw, so the thread keeps 1.5 D over the
-# whole embed stack with the block's stations at .XX.
+# The end screw's added operation: drill 1/16 x .12 for the pivot (owner
+# ruling 2026-11-24, fit audit question 11: drilled, no longer a .0630 reamer
+# and its ZZ pins; it was drilled #52 for the .0625 stem, and owner direction
+# 2026-11-28 takes it one drill smaller with the stem, so the pivot's
+# running clearance is unchanged).  The DRILLED HOLES row's +.004/0 is its
+# ANALYSIS band: the pivot runs free in it and the tip air to gear 19 takes
+# its float.  Owner ruling 2026-11-20 (#2726): the 3/4 screw, so the thread
+# keeps 1.5 D over the whole embed stack with the block's stations at .XX.
 END_SCREW_SKU = "91794A559"
-END_HOLE_DRILL = "#52"
-END_HOLE_DIA_MM = 1.6129  # .0635, #52
+END_HOLE_DRILL = "1/16"
+END_HOLE_DIA_MM = 1.5875  # .0625, 1/16
 END_HOLE_BAND = (0.1016, 0.0)  # +.004/-.000, title block DRILLED HOLES
 END_HOLE_DEPTH_MM = 3.048  # .12, .XX
 

@@ -7,8 +7,8 @@ diameter, one finite DT6-FORM1 gap of equation curves
 (``native_gap_segments``) cut through it, patterned six times about the
 Top x Right axis, and the family's construction-only inspection sketches for
 the circular tooth thickness, the root envelope and the tip diameter. Then
-two turned features: the Ø.0625 spigot, extruded south off the Front Plane
-(the leaves' south face), and the Ø.0625 pivot, extruded north off
+two turned features: the Ø.0615 spigot, extruded south off the Front Plane
+(the leaves' south face), and the Ø.0615 pivot, extruded north off
 ``LeavesNorthPlane`` (their north face); each diameter and length is a named,
 banded model dimension.
 

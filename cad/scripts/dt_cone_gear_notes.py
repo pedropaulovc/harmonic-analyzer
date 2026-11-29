@@ -70,7 +70,7 @@ def cutter_description(teeth: int) -> str:
 # nothing a handbook defines.
 TOOTH_FORM = "INVOLUTE, AS CUT BY THE CUTTER"
 
-# T012/T018's Ø.0625 bore cannot carry a cutting load on an arbor, so their
+# T012/T018's Ø.0615 bore cannot carry a cutting load on an arbor, so their
 # teeth are cut on the bar (owner ruling 2026-11-20, Pedro, #2356 option A)
 # and the part is accepted on the quantity cone_set_stack books for them:
 # tooth-space runout to the bore, one pin read in every space, worded as

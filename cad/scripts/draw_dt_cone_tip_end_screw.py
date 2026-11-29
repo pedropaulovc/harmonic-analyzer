@@ -1,7 +1,7 @@
 r"""Create the machinist drawing for MHA-DT-39, the cone tip end screw.
 
 A stock McMaster 91794A559 slotted fillister screw with one shop operation:
-the #52 pivot hole drilled concentric in its threaded end (owner decision C1
+the 1/16 pivot hole drilled concentric in its threaded end (owner decision C1
 keyed, 2026-11-09; owner ruling 2026-11-24, fit audit question 11).  The
 MHA-DT-34 ferrule's layout: the end view, looking at the threaded end,
 carries the hole's centre mark, the cutting plane and the hole's
@@ -134,7 +134,7 @@ CUT_END = (END_CENTER[0], END_CENTER[1] + HEAD_R + 0.006)
 # features-travelers.md): what this sheet prints, in the part frame (the
 # stock fillister frame, build_dt_cone_tip_end_screw: axis +Y, head up, the
 # under-head face at y = 0, the threaded end face TipFace at y =
-# -SHANK_LEN). The one shop feature is the #52 drilled hole from TipFace: its
+# -SHANK_LEN). The one shop feature is the 1/16 drilled hole from TipFace: its
 # drill's size at four places, its depth at the title block's .XX row and the
 # wall to the thread root it holds (the floored MIN its callout prints). The
 # head is the stock's own, printed nowhere (note 2: undimensioned purchased
