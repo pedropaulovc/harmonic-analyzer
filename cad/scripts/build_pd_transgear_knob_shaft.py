@@ -88,6 +88,8 @@ from pd_transgear_knob_shaft_spec import (
     FRONT_CORNER_RADIUS,
     FRONT_CORNER_RADIUS_TOL_TYPE,
     GEOMETRIC_CONTROLS,
+    JOURNAL_CORNER_RADIUS_MAX,
+    JOURNAL_CORNER_RADIUS_TOL_TYPE,
     JOURNAL_DIA,
     JOURNAL_LENGTH,
     OUTSIDE_DIA_BAND,
@@ -147,8 +149,15 @@ V_STUD = (
     + math.pi * _R_BLANK**2 * (TIP_STATION - PLAIN_CORE)
     - math.pi * TIP_CHAMFER**2 * (_R_BLANK - TIP_CHAMFER / 3.0)
 )
-# The journal with its sketched .015 X 45° rear chamfer.
-V_JOURNAL = math.pi * _R_JOURNAL**2 * JOURNAL_LENGTH - REAR_CHAMFER_VOLUME
+# The journal with its sketched .015 X 45° rear chamfer and its root's
+# quarter-torus at the pinion's rear face.
+V_JOURNAL_ROOT = 2.0 * math.pi * (
+    (1.0 - math.pi / 4.0) * _R_JOURNAL * JOURNAL_CORNER_RADIUS_MAX**2
+    + (5.0 / 6.0 - math.pi / 4.0) * JOURNAL_CORNER_RADIUS_MAX**3
+)
+V_JOURNAL = (
+    math.pi * _R_JOURNAL**2 * JOURNAL_LENGTH - REAR_CHAMFER_VOLUME + V_JOURNAL_ROOT
+)
 
 
 
@@ -737,6 +746,10 @@ def _apply_neck_and_flat_limits(adapter: Any) -> None:
         FRONT_CORNER_RADIUS_TOL_TYPE,
     )
     _apply_single_limit(
+        adapter, "JournalProfile", "JournalCornerRadius", JOURNAL_CORNER_RADIUS_MAX,
+        JOURNAL_CORNER_RADIUS_TOL_TYPE,
+    )
+    _apply_single_limit(
         adapter, "CoreFlatProfile", "FlatEnd", -CORE_FLAT_CUT_END_Z,
         CORE_FLAT_CUT_END_TOL_TYPE,
     )
@@ -748,9 +761,10 @@ def _apply_neck_and_flat_limits(adapter: Any) -> None:
 
 def _journal_profile(adapter: Any) -> list[tuple[str, str]]:
     """The source-owned 6g6 journal behind the actual rear tooth ends, its
-    rear edge chamfered .015 X 45° in the sketch, as the stud's TipChamfer
-    is; its axial leg (RearChamferSize) is marked and prints under the rear
-    end."""
+    root at the pinion's rear face a tangent arc at R.004 MAX (the thrust
+    ring's seat) and its rear edge chamfered .015 X 45° in the sketch, as the
+    stud's TipChamfer is; its axial leg (RearChamferSize) is marked and
+    prints under the rear end."""
     profile = SketchDims()
     _create_sketch(adapter, "Right", "journal")
     set_sketch_direct_db(adapter, True)
@@ -758,16 +772,26 @@ def _journal_profile(adapter: Any) -> list[tuple[str, str]]:
         "journal axis centerline",
         adapter.add_centerline(-PINION_REAR_Z, 0.0, -REAR_END_Z, 0.0),
     )
+    corner = JOURNAL_CORNER_RADIUS_MAX
+    shoulder_top = (-PINION_REAR_Z, _R_JOURNAL + corner)
+    journal_start = (-(PINION_REAR_Z + corner), _R_JOURNAL)
+    (shoulder,) = add_line_chain(
+        adapter, [(-PINION_REAR_Z, 0.0), shoulder_top], close=False
+    )
+    # CCW from the journal (270 deg) to the rear tooth face (360 deg).
+    root = _native_arc(
+        adapter, "journal root corner",
+        -(PINION_REAR_Z + corner), _R_JOURNAL + corner, *journal_start, *shoulder_top,
+    )
     points = [
-        (-PINION_REAR_Z, 0.0),
-        (-PINION_REAR_Z, _R_JOURNAL),
+        journal_start,
         (-(REAR_END_Z - REAR_CHAMFER), _R_JOURNAL),
         (-REAR_END_Z, _R_JOURNAL - REAR_CHAMFER),
         (-REAR_END_Z, 0.0),
+        (-PINION_REAR_Z, 0.0),
     ]
-    lines = add_line_chain(adapter, points)
+    journal, chamfer, rear_face, axis_edge = add_line_chain(adapter, points, close=False)
     set_sketch_direct_db(adapter, False)
-    shoulder, journal, chamfer, rear_face, axis_edge = lines
     for line, relation in (
         (shoulder, "vertical"),
         (journal, "horizontal"),
@@ -778,14 +802,25 @@ def _journal_profile(adapter: Any) -> list[tuple[str, str]]:
             f"journal {relation} {line}",
             adapter.add_sketch_constraint(line, None, relation),
         )
+    for first, second in ((shoulder, root), (root, journal)):
+        check(
+            "tangent physical journal root",
+            adapter.add_sketch_constraint(first, second, "tangent"),
+        )
     anchor_point_to_origin(
         adapter, f"{shoulder}.start", -PINION_REAR_Z, 0.0, "journal at the rear teeth"
     )
     profile.record("ProfileStart", '"FaceWidth"')
-    # The journal's length to the rear FACE, past the chamfer.
+    check(
+        "dimension physical journal root",
+        adapter.add_sketch_dimension(root, None, "radial", corner),
+    )
+    profile.record("JournalCornerRadius", '"JournalCornerRadius"')
+    # The journal's length from the rear tooth face to the rear FACE, past
+    # the chamfer.
     dimension_between(
         adapter,
-        f"{journal}.start",
+        f"{shoulder}.end",
         f"{rear_face}.start",
         "horizontal_distance",
         JOURNAL_LENGTH,
@@ -847,6 +882,7 @@ def build(adapter: Any) -> dict[str, str]:
         ("FrontReliefDia", FRONT_RELIEF_DIA),
         ("FrontReliefWidth", FRONT_RELIEF_WIDTH),
         ("FrontCornerRadius", FRONT_CORNER_RADIUS),
+        ("JournalCornerRadius", JOURNAL_CORNER_RADIUS_MAX),
         ("CoreFlat", CORE_FLAT_FROM_AXIS),
         ("FlatEnd", -CORE_FLAT_CUT_END_Z),
         ("ReliefDia", RELIEF_DIA),

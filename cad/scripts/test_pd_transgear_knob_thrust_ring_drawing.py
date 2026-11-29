@@ -115,6 +115,16 @@ def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     )
     assert spec.DIMENSION_CALLOUTS["RingProfile"] == {"BoreDia": spec.BORE_CALLOUT}
     assert "DRILL" in spec.BORE_CALLOUT and "REAM" not in spec.BORE_CALLOUT
+    # Owner audit 2026-11-29 (inside-corner seats): both mouths chamfered
+    # at least the MHA-PD-08 journal root's R.004 MAX, capped by the title
+    # block's break; the model cuts the least.
+    assert spec.BORE_MOUTH_CHAMFER_TEXT == "2X .006 MIN X 45\u00b0"
+    assert spec.BORE_CALLOUT.split("\n")[1] == spec.BORE_MOUTH_CHAMFER_TEXT
+    assert spec.BORE_MOUTH_CHAMFER_LIMITS == pytest.approx((0.006 * 25.4, 0.010 * 25.4))
+    c = spec.BORE_MOUTH_CHAMFER
+    assert part.V_MOUTHS == pytest.approx(
+        2.0 * math.pi * c * c * (spec.ID / 2.0 + c / 3.0)
+    )
     assert drawing._sheet_x(spec.LENGTH) - drawing._sheet_x(0.0) == pytest.approx(
         spec.LENGTH * drawing._S / 1000.0
     )

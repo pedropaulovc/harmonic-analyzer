@@ -20,3 +20,8 @@ necessity:
     kind: gap
     reason: "a larger neck's crown closes the gap under MHA-PD-22's pin"
     source: "pd_transgear_knob_shaft_spec.FRONT_RELIEF_DIA_BAND; owner ruling r8 (limits on the neck)"
+  - id: N-04
+    feature: "sheet 1, side view, journal root at the pinion's rear face R.004 MAX"
+    kind: gap
+    reason: "a larger corner radius lifts thrust ring MHA-PD-15"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_knob_shaft_spec.JOURNAL_CORNER_RADIUS_MAX against the ring's .006 MIN mouths"

@@ -10,3 +10,8 @@ necessity:
     kind: gap
     reason: "with MHA-PD-08 and MHA-PD-28, sets the MHA-PD-16 pilot's float"
     source: "pd_transgear_knob_thrust_ring_spec.LENGTH_TOL (FIT_LENGTH_BAND_IN), a term of pd_transgear_knob_shaft_spec.JOURNAL_STANDOUT_BAND; at ±.003 pd_transgear_knob_cup_spec raises: MHA-PD-16's supplied pilot is shallower than the float needs"
+  - id: N-02
+    feature: "sheet 1, end view, bore 2X .006 MIN X 45° (CLEARS MHA-PD-08 JOURNAL ROOT)"
+    kind: gap
+    reason: "a smaller chamfer lets MHA-PD-08's root corner lift the ring"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); pd_transgear_knob_shaft_spec checks BORE_MOUTH_CHAMFER_LIMITS against JOURNAL_CORNER_RADIUS_MAX"

@@ -23,7 +23,11 @@ import _config
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
-from _printed_tolerance import drilled_oversize_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    printed_deviations,
+)
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 import pd_transgear_knob_bush_geometry as BUSH
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN, STACK_NAME
@@ -83,8 +87,27 @@ if WALL_WORST < WALL_FLOOR - 1e-9:
         f"the {WALL_FLOOR} floor"
     )
 
-# The sheet: the bore's process under its size.
-BORE_CALLOUT = "DRILL THRU"
+# Both bore mouths: a 45° chamfer whose least leg clears the knob shaft's
+# journal root (MHA-PD-08's R.004 MAX), so the ring's face, not its bore
+# edge, seats on the pinion's rear face; the ring goes on either way round,
+# so both mouths take it (owner audit 2026-11-29, inside-corner seats).
+# The sheet prints that one limit, `.006 MIN` (MHA-PD-18's pin-bore mouth
+# precedent); the upper limit is the title block's chamfer break, which the
+# shaft's rear bearing area already charges.  pd_transgear_knob_shaft_spec
+# checks it against the root.  The model cuts the minimum.
+BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN
+BORE_MOUTH_CHAMFER_PLACES = 3
+BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
+BORE_MOUTH_CHAMFER_TEXT = (
+    f"2X .{round(BORE_MOUTH_CHAMFER / 0.0254):03d} MIN X 45\u00b0"
+)
+
+# The sheet: the bore's process under its size, then its mouths and the
+# mate they clear.
+BORE_CALLOUT = (
+    f"DRILL THRU\n{BORE_MOUTH_CHAMFER_TEXT}\n"
+    f"CLEARS {_config.parts('pd-transgear-knob-shaft')['number']} JOURNAL ROOT"
+)
 # drawing-guidelines.md rule 4: the length's ± band names the stack it
 # serves -- the ring spaces the knob shaft's pinion from the bush's hub face,
 # a term of the disc cluster's printed stack -- in at most two lines of

@@ -47,11 +47,16 @@ from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
 from _feature_requirements import part_metadata, requirement
+from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
 from pd_transgear_knob_thrust_ring_spec import (
     BORE_CALLOUT,
+    BORE_MOUTH_CHAMFER,
+    BORE_MOUTH_CHAMFER_LIMITS,
+    BORE_MOUTH_CHAMFER_PLACES,
+    BORE_MOUTH_CHAMFER_TEXT,
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -214,6 +219,23 @@ requirement(
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
     precision={"dia": _P["BoreDia"]},
+)
+# Both bore mouths: .006 MIN X 45° (the bore's callout rows), clearing the
+# MHA-PD-08 journal root; the title block's chamfer break caps them.
+requirement(
+    "bore_mouths",
+    kind="chamfer",
+    faces=(ConeFace(45.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (list(BORE_MOUTH_CHAMFER_LIMITS), ("BORE_MOUTH_CHAMFER_LIMITS", "BORE_CALLOUT")),
+        "leg_nominal": (BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
+        "angle_deg": (45.0, ("BORE_CALLOUT",)),
+        "edge_of": ("bore", ("BORE_CALLOUT",)),
+        "at_face": (["datum_end", "far_end"], ("BORE_CALLOUT",)),
+        "callout": (BORE_MOUTH_CHAMFER_TEXT, ("BORE_MOUTH_CHAMFER_TEXT", "BORE_CALLOUT")),
+    },
+    precision={"leg": BORE_MOUTH_CHAMFER_PLACES},
 )
 
 # swAnnotationType_e.swCenterMarkSym.  The template centre-marks the face

@@ -32,7 +32,7 @@ ref = "threading-bits-lms-6685"  # drawing cross-check 2026-11-19: #8-32 UNC sin
 [[tools]]
 id = "lathe-tool-sharp-nose"
 name = "Sharp-nose turning tool"
-ref = "lathe-tool-sharp-nose"  # drawing cross-check 2026-11-19: R.004 max. corners, .016 neck
+ref = "lathe-tool-sharp-nose"  # drawing cross-check 2026-11-19: R.004 max. corners, .016 neck; owner audit 2026-11-29: the journal's root at the pinion's rear face, R.004 MAX
 
 [[tools]]
 id = "drill-50"

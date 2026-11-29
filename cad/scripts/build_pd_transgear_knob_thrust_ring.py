@@ -43,6 +43,7 @@ from _drawing_tolerances import set_dimension_symmetric_tolerance
 from _part_pmi import author_part_pmi
 from _part_properties import part_drawing_unit
 from pd_transgear_knob_thrust_ring_spec import (
+    BORE_MOUTH_CHAMFER,
     DIMENSION_CALLOUTS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
@@ -58,6 +59,8 @@ PART_NAME = "pd-transgear-knob-thrust-ring"
 MATERIAL = "Brass"  # C36000 free-machining brass (the registry row names it)
 
 V_RING = math.pi * ((OD / 2.0) ** 2 - (ID / 2.0) ** 2) * LENGTH
+# Both bore mouths' 45° chamfers, each a ring of leg c on the bore radius.
+V_MOUTHS = 2.0 * math.pi * BORE_MOUTH_CHAMFER**2 * (ID / 2.0 + BORE_MOUTH_CHAMFER / 3.0)
 
 
 @_telemetry.traced("dim.pd_transgear_knob_thrust_ring_callouts")
@@ -131,6 +134,17 @@ def build(adapter) -> dict[str, str]:
     bbox_extent_check(adapter, "ring length", "y", LENGTH)
     bbox_extent_check(adapter, "ring O.D.", "x", OD)
 
+    # Both bore mouths chamfered at the printed minimum (the callout's
+    # .006 MIN X 45°), each picked on the bore's circular edge in its face.
+    check(
+        "chamfer both bore mouths",
+        adapter.add_chamfer(
+            BORE_MOUTH_CHAMFER, [[ID / 2.0, 0.0, 0.0], [ID / 2.0, LENGTH, 0.0]]
+        ),
+    )
+    name_last_feature(adapter, "BoreMouths")
+    volume_check(adapter, "ring with chamfered mouths", V_RING - V_MOUTHS, 0.1 * V_MOUTHS)
+
     # The mate axis: the first reference axis, so it is Axis1.
     axis = name_bore_axis(
         adapter, "Front Plane", 0.0, "Right Plane", 0.0, "ring axis"
@@ -144,7 +158,7 @@ def build(adapter) -> dict[str, str]:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
     volume_check(
-        adapter, "driven ring (equations neutral)", V_RING, 0.005 * V_RING
+        adapter, "driven ring (equations neutral)", V_RING - V_MOUTHS, 0.005 * V_RING
     )
 
     apply_material(adapter, MATERIAL)

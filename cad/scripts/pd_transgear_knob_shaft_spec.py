@@ -75,6 +75,9 @@ from pd_transgear_knob_thrust_ring_spec import LENGTH as RING_LENGTH
 from pd_transgear_knob_thrust_ring_spec import LENGTH_TOL as RING_LENGTH_TOL
 from pd_transgear_knob_thrust_ring_spec import ID as RING_ID
 from pd_transgear_knob_thrust_ring_spec import ID_BAND as RING_ID_BAND
+from pd_transgear_knob_thrust_ring_spec import (
+    BORE_MOUTH_CHAMFER_LIMITS as RING_MOUTH_CHAMFER_LIMITS,
+)
 from stock_form_cutter import (
     StockFormProfile,
     template_for_teeth,
@@ -552,6 +555,22 @@ _JOURNAL_LENGTH_BAND = (
 # (pd_transgear_knob_cup_spec.FACING_REMOVAL, never negative).
 JOURNAL_STANDOUT_BAND = _JOURNAL_LENGTH_BAND + RING_LENGTH_TOL + BUSH.LENGTH_BAND
 JOURNAL_DIA_MIN = JOURNAL_DIA + min(JOURNAL_DIA_BAND)
+# The journal's root at the pinion's rear face (PinionRear), where the
+# MHA-PD-15 thrust ring seats: R.004 MAX (owner audit 2026-11-29,
+# inside-corner seats: the title block's R.040 would lift the ring, whose
+# bore rides the journal).  The sharp-nose tool makes it, as the neck's
+# corners; modelled at the limit, a tangent arc in the journal's profile,
+# " MAX" its suffix with no native tolerance.  The ring's two bore mouths
+# carry a 45° chamfer whose least leg covers it (a 45° chamfer of leg c
+# clears a root fillet of radius r once c >= r, with the ring pushed onto
+# the journal).  The gear cutter's run-out over the journal
+# (JOURNAL_CUTTER_AIR_MIN, .0045) may skim the corner's top: that only
+# sharpens a MAX.
+JOURNAL_CORNER_RADIUS_MAX = 0.1016  # .004
+JOURNAL_CORNER_RADIUS_PLACES = 3
+JOURNAL_CORNER_RADIUS_TOL_TYPE = SINGLE_LIMIT_TOL_TYPE
+if min(RING_MOUTH_CHAMFER_LIMITS) < JOURNAL_CORNER_RADIUS_MAX - 1e-9:
+    raise AssertionError("MHA-PD-15's bore mouth rides MHA-PD-08's journal root")
 
 # --- Rear tap: the MHA-PD-VN-71 #2-56 on the axis -----------------------------
 # Blind #2-56 UNC, drilled #50 and cut with the owned OSG bottoming tap
@@ -778,8 +797,9 @@ RING_TRANSVERSE_FLOAT_MAX = math.sqrt(
 ) - _RING_CAP_R_MIN * math.cos(_RING_CAP_ANGLE)
 if RING_TRANSVERSE_FLOAT_MAX < ((RING_ID + max(RING_ID_BAND)) - JOURNAL_DIA_MIN) / 2.0:
     raise AssertionError("the ring float bound is under its round-journal float")
+# The ring's bore mouth is chamfered at most the title block's break.
 REAR_BEARING_INNER_RADIUS_MAX = (
-    (RING_ID + max(RING_ID_BAND)) / 2.0 + EDGE_BREAK_MAX
+    (RING_ID + max(RING_ID_BAND)) / 2.0 + max(RING_MOUTH_CHAMFER_LIMITS)
     + RING_TRANSVERSE_FLOAT_MAX + TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
 )
 REAR_BEARING_AREA_MIN = min(
@@ -821,6 +841,14 @@ def expected_volume_bounds_mm3() -> tuple[float, float]:
         (2.0 - math.pi / 2.0) * r_neck * radius**2
         + (5.0 / 3.0 - math.pi / 2.0) * radius**3
     )
+    # The journal's root at the pinion's rear face: one such quarter-torus
+    # on the journal's radius.
+    r_journal = JOURNAL_DIA / 2.0
+    corner = JOURNAL_CORNER_RADIUS_MAX
+    journal_root = 2.0 * math.pi * (
+        (1.0 - math.pi / 4.0) * r_journal * corner**2
+        + (5.0 / 6.0 - math.pi / 4.0) * corner**3
+    )
     r_blank = THREAD_BLANK_DIA / 2.0
     turned = math.fsum((
         d_area * CORE_ACTIVE_LENGTH,
@@ -831,6 +859,7 @@ def expected_volume_bounds_mm3() -> tuple[float, float]:
         - math.pi * TIP_CHAMFER**2 * (r_blank - TIP_CHAMFER / 3.0),
         math.pi * STOCK_PROFILE.blank_radius_mm**2 * FACE_WIDTH,
         math.pi * (JOURNAL_DIA / 2.0)**2 * JOURNAL_LENGTH,
+        journal_root,
         -REAR_TAP_VOLUME,
         -REAR_CHAMFER_VOLUME,
     ))
@@ -926,7 +955,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "OutsideDia",
         "OverallLength",
     },
-    "JournalProfile": {"JournalDia", "JournalLength", "RearChamferSize"},
+    "JournalProfile": {
+        "JournalDia", "JournalLength", "RearChamferSize", "JournalCornerRadius",
+    },
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "GearBlank": {"FaceWidth": FACE_WIDTH_PLACES},
@@ -954,6 +985,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "JournalDia": JOURNAL_DIA_PLACES,
         "JournalLength": JOURNAL_LENGTH_PLACES,
         "RearChamferSize": REAR_CHAMFER_PLACES,
+        "JournalCornerRadius": JOURNAL_CORNER_RADIUS_PLACES,
     },
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
