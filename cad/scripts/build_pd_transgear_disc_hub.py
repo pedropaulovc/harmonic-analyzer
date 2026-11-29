@@ -82,6 +82,7 @@ from pd_transgear_disc_hub_geometry import (
 )
 from pd_transgear_disc_hub_spec import (
     BORE_DIA,
+    BORE_MOUTH_CHAMFER,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     FLANGE_DIA,
@@ -175,6 +176,11 @@ V_SPIGOT = math.pi * SPIGOT_R**2 * SPIGOT_LENGTH
 V_FLANGE = math.pi * FLANGE_R**2 * FLANGE_THICK
 V_HUB_BODY = math.pi * HUB_R**2 * HUB_BODY_LENGTH
 V_BORE = math.pi * BORE_R**2 * HUB_LENGTH
+# Both bore mouths' .006 MIN X 45° chamfers: a 45° ring of leg c on a bore
+# of radius r removes pi * c^2 * (r + c / 3).
+V_BORE_MOUTHS = 2.0 * math.pi * BORE_MOUTH_CHAMFER**2 * (
+    BORE_R + BORE_MOUTH_CHAMFER / 3.0
+)
 V_SCREW_HOLES = len(screw_centres()) * math.pi * SCREW_HOLE_R**2 * FLANGE_THICK
 V_OIL_HOLE = radial_hole_volume(OIL_HOLE_R, BORE_R, HUB_R)
 # The key pin's chord hole: the ream from past the +X O.D. to its stop, the
@@ -195,6 +201,7 @@ V_FINAL = (
     + V_FLANGE
     + V_HUB_BODY
     - V_BORE
+    - V_BORE_MOUTHS
     - V_SCREW_HOLES
     - V_OIL_HOLE
     - V_KEY_PIN_HOLE
@@ -622,6 +629,23 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Bore")
     volume_check(adapter, "hub bore", v_body - V_BORE, 0.01 * V_BORE)
     v_body -= V_BORE
+
+    # Both bore mouths chamfered at the printed minimum (the bore callout's
+    # 2X .006 MIN X 45°), each picked on the bore's circular edge in its
+    # face, before any cross hole breaks those edges.
+    check(
+        "chamfer both bore mouths",
+        adapter.add_chamfer(
+            BORE_MOUTH_CHAMFER,
+            [[BORE_R, 0.0, SPIGOT_LENGTH], [BORE_R, 0.0, HUB_FRONT_Z]],
+        ),
+    )
+    name_last_feature(adapter, "BoreMouths")
+    volume_check(
+        adapter, "hub with chamfered bore mouths", v_body - V_BORE_MOUTHS,
+        0.1 * V_BORE_MOUTHS,
+    )
+    v_body -= V_BORE_MOUTHS
 
     # Three screw holes through the flange on the shared bolt circle: a
     # construction circle carries the printed diameter; each hole centre is

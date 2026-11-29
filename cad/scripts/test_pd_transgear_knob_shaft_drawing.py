@@ -428,6 +428,19 @@ def test_neck_corner_radius_prints_a_maximum_from_sharp() -> None:
     assert spec.FRONT_RELIEF_WIDTH_MIN > 2.0 * spec.FRONT_CORNER_RADIUS_MAX
 
 
+def test_journal_root_prints_a_maximum_the_ring_mouths_clear() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): the MHA-PD-15 ring seats
+    # on the pinion's rear face over the journal's root, so the root prints
+    # R.004 MAX (the sharp-nose tool) and both ring mouths' least chamfer
+    # covers it (c >= r with the ring pushed onto the journal).
+    assert spec.JOURNAL_CORNER_RADIUS_MAX == pytest.approx(0.004 * 25.4)
+    assert spec.JOURNAL_CORNER_RADIUS_TOL_TYPE == 0
+    assert spec.JOURNAL_CORNER_RADIUS_PLACES == 3
+    assert drawing.DIMENSION_SUFFIXES["JournalCornerRadius"] == " MAX"
+    assert "JournalCornerRadius" in drawing.SIDE_KEEP
+    assert min(spec.RING_MOUTH_CHAMFER_LIMITS) >= spec.JOURNAL_CORNER_RADIUS_MAX
+
+
 def test_complete_nominal_native_volume_uses_full_face_gaps_and_true_d() -> None:
     lower, upper = spec.expected_volume_bounds_mm3()
     r = spec.CORE_DIA / 2
@@ -440,9 +453,15 @@ def test_complete_nominal_native_volume_uses_full_face_gaps_and_true_d() -> None
     c, r_journal = spec.REAR_CHAMFER, spec.JOURNAL_DIA / 2.0
     rear_chamfer = math.pi * c * c * (r_journal - c / 3.0)
     assert spec.REAR_CHAMFER_VOLUME == pytest.approx(rear_chamfer)
-    # The chamfer is sketched in the journal profile, so V_JOURNAL carries it.
+    # The chamfer is sketched in the journal profile, so V_JOURNAL carries
+    # it, and the root's quarter-torus at the pinion's rear face.
+    corner = spec.JOURNAL_CORNER_RADIUS_MAX
+    root = 2.0 * math.pi * (
+        (1.0 - math.pi / 4.0) * r_journal * corner**2
+        + (5.0 / 6.0 - math.pi / 4.0) * corner**3
+    )
     assert part.V_JOURNAL == pytest.approx(
-        math.pi * r_journal**2 * spec.JOURNAL_LENGTH - rear_chamfer
+        math.pi * r_journal**2 * spec.JOURNAL_LENGTH - rear_chamfer + root
     )
     turned = (
         math.pi * spec.STOCK_PROFILE.blank_radius_mm**2 * spec.FACE_WIDTH

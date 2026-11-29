@@ -26,3 +26,13 @@ necessity:
     kind: gap
     reason: "keeps the gap to chain MHA-SH-VN-50 on the 12-tooth wheel"
     source: "pd_transgear_drive_collar_spec.OD_BAND (_sprocket_seat_geometry.SPIGOT_DIA_BAND)"
+  - id: N-05
+    feature: "sheet 1, section A-A, undercut Ø.360 (three places, .XXX row)"
+    kind: gap
+    reason: "at .XX the corner reaches the wheel's bore edge"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN (.0025 at ±.005; at the .XX row's ±.01 the corner reaches .1925, past the pilot's least .190) and UNDERCUT_WALL_WORST (.080 at ±.005, .0775 at ±.01)"
+  - id: N-06
+    feature: "sheet 1, detail B, R.005 MAX (the undercut's seat corner)"
+    kind: gap
+    reason: "a larger corner lifts the MHA-PD-09 wheel off the face"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A: the P1 blade's ground corner; pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN"

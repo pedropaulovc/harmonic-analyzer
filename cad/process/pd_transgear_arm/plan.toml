@@ -377,7 +377,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, M6 T4 (1/2 in end mill, at least .75 in out of the collet; set 2650): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore."
+instruction = "Same file, M6 T4 (1/2 in end mill, at least .75 in out of the collet; set 2650): plunge once over the pivot, at 1.4 in/min, to {{cad.spot_face_floor_in:.4dot}} above face A, and out at feed: the Ø.50 counterbore. The end mill's own square corner makes the floor's corner, the sheet's R.020 MAX."
 diagram = { file = "diagrams/holes-spot.svg", alt = "To scale, the section at the pivot: the 1/2 in end mill plunged to {{cad.spot_face_floor_in:.4dot}} above face A, the Ø.50 spot face, over the #14 hole." }
 rpm = 2650
 feed = "1.4 in/min"

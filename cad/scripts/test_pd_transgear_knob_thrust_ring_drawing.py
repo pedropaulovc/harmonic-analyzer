@@ -32,8 +32,9 @@ def test_required_drawing_paths() -> None:
 
 def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert set(drawing.END_KEEP) | set(drawing.SIDE_KEEP) == marked
-    assert not set(drawing.END_KEEP) & set(drawing.SIDE_KEEP)
+    # One revolve's profile in section A-A's cutting plane: every dimension
+    # prints on the section, none on the face view.
+    assert set(drawing.SIDE_KEEP) == marked
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
     assert {
         (feature, name)
@@ -44,13 +45,11 @@ def test_every_marked_dimension_has_one_view_and_model_places() -> None:
         for feature, names in spec.DRAWING_DIMENSIONS.items()
         for name in names
     }
-    # The bore's process rides on the bore's own dimension, in the view that
-    # carries it; the length's stack callout on the length, in the side view.
-    # Each rides a dimension its feature marks.
+    # The bore's process and the length's stack callout ride their own
+    # dimensions on the section; each rides a dimension its feature marks.
     for feature, callouts in spec.DIMENSION_CALLOUTS.items():
         assert set(callouts) <= spec.DRAWING_DIMENSIONS[feature], feature
-    assert set(spec.DIMENSION_CALLOUTS["RingProfile"]) <= set(drawing.END_KEEP)
-    assert set(spec.DIMENSION_CALLOUTS["Ring"]) <= set(drawing.SIDE_KEEP)
+        assert set(callouts) <= set(drawing.SIDE_KEEP), feature
 
 
 def test_the_float_stop_carries_its_band_and_the_bore_takes_the_drilled_row() -> None:
@@ -60,7 +59,7 @@ def test_the_float_stop_carries_its_band_and_the_bore_takes_the_drilled_row() ->
     DRILL THRU callout takes the title block's DRILLED HOLES row and the O.D.
     is governed by its places alone."""
     assert model_toleranced_dimensions(part) == {
-        ("Ring", "RingLength"): "LENGTH_TOL",
+        ("RingProfile", "RingLength"): "LENGTH_TOL",
     }
     assert spec.ID_BAND == (_printed_tolerance.drilled_oversize_mm(unit=spec.UNIT), 0.0)
 
@@ -73,7 +72,7 @@ def test_the_banded_length_names_the_stack_it_serves() -> None:
     assert spec.LENGTH_TOL < _printed_tolerance.printed_band_mm(
         spec.LENGTH_PLACES, unit=spec.UNIT
     )
-    assert spec.DIMENSION_CALLOUTS["Ring"] == {"RingLength": spec.LENGTH_CALLOUT}
+    assert spec.DIMENSION_CALLOUTS["RingProfile"]["RingLength"] == spec.LENGTH_CALLOUT
     assert shaft in spec.LENGTH_CALLOUT and bush in spec.LENGTH_CALLOUT
     assert _config.parts("pd-transgear-arm-plate")["number"] not in spec.LENGTH_CALLOUT
     assert STACK_NAME in spec.LENGTH_CALLOUT
@@ -113,8 +112,25 @@ def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     assert part.V_RING == pytest.approx(
         math.pi * ((spec.OD / 2.0) ** 2 - (spec.ID / 2.0) ** 2) * spec.LENGTH
     )
-    assert spec.DIMENSION_CALLOUTS["RingProfile"] == {"BoreDia": spec.BORE_CALLOUT}
+    assert spec.DIMENSION_CALLOUTS["RingProfile"]["BoreDia"] == spec.BORE_CALLOUT
     assert "DRILL" in spec.BORE_CALLOUT and "REAM" not in spec.BORE_CALLOUT
+    # Owner audit 2026-11-29 (inside-corner seats): both mouths chamfered
+    # at least the MHA-PD-08 journal root's R.004 MAX, capped by the title
+    # block's break; the model cuts the least.
+    # The leg prints on the chamfer feature's own dimension in section A-A,
+    # its rows under it (Codjiflo r1 on #3838: no constant typed into text).
+    assert spec.BORE_CALLOUT == "DRILL THRU"
+    assert spec.DRAWING_DIMENSIONS["BoreMouths"] == {"BoreMouthChamfer"}
+    assert spec.DRAWING_PRECISION["BoreMouths"] == {"BoreMouthChamfer": 3}
+    assert spec.DIMENSION_CALLOUTS["BoreMouths"] == {
+        "BoreMouthChamfer": "MIN X 45\u00b0\nBOTH ENDS"
+    }
+    assert "BoreMouthChamfer" in drawing.SIDE_KEEP
+    assert spec.BORE_MOUTH_CHAMFER_LIMITS == pytest.approx((0.006 * 25.4, 0.010 * 25.4))
+    c = spec.BORE_MOUTH_CHAMFER
+    assert part.V_MOUTHS == pytest.approx(
+        2.0 * math.pi * c * c * (spec.ID / 2.0 + c / 3.0)
+    )
     assert drawing._sheet_x(spec.LENGTH) - drawing._sheet_x(0.0) == pytest.approx(
         spec.LENGTH * drawing._S / 1000.0
     )
@@ -158,25 +174,34 @@ def test_the_od_prints_at_the_coarsest_row_its_wall_allows() -> None:
     assert spec.OD_PLACES == 2
 
 
-def test_the_od_is_dimensioned_on_the_side_view_beside_the_rear_face() -> None:
-    """drawing-guidelines.md rule 11 (turned parts read like the lathe), turned parts: the O.D. sits on the side view, so the
-    end view carries one diameter (the bore's callout) and no two diameter
-    lines cross its centre."""
-    assert set(drawing.END_KEEP) - drawing.MOVED_TO_SIDE == set(
-        spec.DIMENSION_CALLOUTS["RingProfile"]
-    )
-    assert drawing.MOVED_TO_SIDE == {"RingOd"}
-    assert not drawing.MOVED_TO_SIDE & set(drawing.SIDE_KEEP)
+def test_the_diameters_are_dimensioned_on_the_section_right_of_the_rear_face() -> None:
+    """drawing-guidelines.md rule 11 (turned parts read like the lathe): both
+    diameters sit on the section right of the rear face, the bore's inside
+    the O.D.'s witness band; the mouths' leg stands alone left of the front
+    face (machinist review r3 of d2c6f37: the O.D.'s line struck its rows)."""
     half_od = spec.OD * drawing._S / 2000.0
+    half_id = spec.ID * drawing._S / 2000.0
+    front_x = drawing._sheet_x(0.0)
     rear_x = drawing._sheet_x(spec.LENGTH)
-    od_x, od_y = drawing.OD_ON_SIDE
-    assert abs(od_y - drawing.SIDE_CENTER[1]) < half_od
-    # The rear face's finish symbol stands between the part and the O.D.'s
-    # dimension line, inside its extension-line band.
+    od_x, od_y = drawing.SIDE_KEEP["RingOd"]
+    bore_x, bore_y = drawing.SIDE_KEEP["BoreDia"]
+    leg_x, leg_y = drawing.SIDE_KEEP["BoreMouthChamfer"]
+    assert od_y == bore_y == drawing.SIDE_CENTER[1]
+    # "DRILL THRU" (10 characters) stands 5 mm or more short of the O.D.'s line.
+    assert rear_x + 0.020 < bore_x < od_x - 0.0135 - 0.005
+    assert leg_x < front_x - 0.015
+    # The front face's symbol stands below the part, over the caption.
+    (pick_x, _pick_y), (symbol_x, symbol_y) = drawing.FACE_FINISHES["front_face"]
+    assert pick_x == pytest.approx(front_x)
+    assert symbol_x < front_x
+    assert drawing.SECTION_CAPTION_XY[1] + 0.008 < symbol_y < drawing.SIDE_CENTER[1] - half_od
+    # The rear face's symbol (drawn 7 mm up from its anchor) sits in the
+    # O.D.'s witness band between the O.D.'s and the bore's lower witnesses.
     (pick_x, _pick_y), (symbol_x, symbol_y) = drawing.FACE_FINISHES["rear_face"]
     assert pick_x == pytest.approx(rear_x)
-    assert rear_x < symbol_x < od_x - 0.025
-    assert abs(symbol_y - drawing.SIDE_CENTER[1]) < half_od
+    assert rear_x < symbol_x < bore_x
+    assert drawing.SIDE_CENTER[1] - half_od + 0.002 < symbol_y
+    assert symbol_y + 0.007 < drawing.SIDE_CENTER[1] - half_id - 0.002
     # The length dimension stays above the part, clear of the O.D.
     assert drawing.SIDE_KEEP["RingLength"][1] > drawing.SIDE_CENTER[1] + half_od
 

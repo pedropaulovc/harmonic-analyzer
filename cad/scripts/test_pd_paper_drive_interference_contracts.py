@@ -141,16 +141,31 @@ def test_rack_screw_rows_follow_the_strip_and_the_bottom_guide() -> None:
 def test_ring_row_is_the_free_state_grip_on_its_prong_arcs() -> None:
     """MHA-PD-VN-61 is modelled at its free diameter, so its prongs grip
     inside the MHA-PD-23 groove floor; the overlap is the prong arcs' share
-    of the groove-to-free annulus over the ring's thickness."""
+    of the groove-to-free annulus over the ring's thickness, plus the one
+    floor-corner fillet spandrel (R.005 MAX, owner audit 2026-11-29) its
+    square-edged model takes in against a wall."""
     assert pin.GROOVE_DIA == ring.GROOVE_DIA
     assert ring.FREE_DIA < pin.GROOVE_DIA
     # The ring sits wholly in the groove, off the shank.
     assert ring.THICKNESS + ring.THICKNESS_TOL <= pin.GROOVE_WIDTH
+    # Against one wall, its far face stops short of the far corner's fillet.
+    assert pin.GROOVE_WIDTH - ring.THICKNESS >= pin.GROOVE_CORNER_R_MAX - 1e-9
+    corner = pin.GROOVE_CORNER_R_MAX
+    assert _pd_paper_drive_interference._GROOVE_CORNER_R == corner
+    spandrel = (
+        (1.0 - math.pi / 4.0)
+        * corner**2
+        * 2.0
+        * math.pi
+        * (pin.GROOVE_DIA / 2.0 + corner * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi)))
+    )
     pair = _pair("pd-vn-transgear-retaining-ring-1", "pd-transgear-pin-1")
     assert _allowed()[pair] == pytest.approx(
         _pd_paper_drive_interference._RING_PRONG_SHARE
-        * _annulus(pin.GROOVE_DIA, ring.FREE_DIA, ring.THICKNESS)
+        * (_annulus(pin.GROOVE_DIA, ring.FREE_DIA, ring.THICKNESS) + spandrel)
     )
+    # Farm run 20261129T172818484Z measured 0.0172 mm^3 for this pair.
+    assert 0.0172 < _allowed()[pair]
 
 
 def test_knob_stack_rows_follow_the_shaft_cup_collar_and_nut() -> None:

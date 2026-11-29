@@ -20,3 +20,8 @@ necessity:
     kind: gap
     reason: "sets end float of MHA-PD-10 and MHA-PD-25 stack"
     source: "transgear_cluster_fit.SLEEVE_REAR_FORWARD_CHAIN (GS)"
+  - id: N-04
+    feature: "sheet 1, front view, ring groove floor corners R.005 MAX (note 2)"
+    kind: bought_seat
+    reason: "maker's groove bottom radius for bought ring MHA-PD-VN-61"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); Rotor Clip E-12 groove data, the 97431A240 interchange (https://www.rotorclip.com/product/e-12/, read 2026-11-29): maximum bottom radii .005 for sizes SE9 thru 25; pd_transgear_pin_spec.GROOVE_CORNER_R_MAX"

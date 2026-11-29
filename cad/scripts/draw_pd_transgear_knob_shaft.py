@@ -382,6 +382,11 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     "OverallLength": ((REAR_X + PINION_REAR_X) / 2.0, _ROW_Y[5] + _OVERALL_LIFT),
     # #2425: the rear chamfer's leg, under the rear end (REAR_CHAMFER_FUNCTION).
     "RearChamferSize": (REAR_X + 0.030, _sheet_y(-JOURNAL_DIA / 2.0) - 0.0065),
+    # The journal's root at the pinion's rear face (the MHA-PD-15 ring's
+    # seat), R.004 MAX: over the journal left of the pinion, right of the
+    # journal Ø's text and under the tooth-tip Ø's shoulder, its leader
+    # down to the corner.
+    "JournalCornerRadius": (PINION_REAR_X - 0.016, _sheet_y(JOURNAL_DIA / 2.0) + 0.012),
 }
 END_KEEP: dict[str, tuple[float, float]] = {
     # The flat's distance from the axis, where the flat shows true (machinist
@@ -466,6 +471,7 @@ DIMENSION_SUFFIXES = {
     "FlatEnd": SINGLE_MAX_SUFFIX,
     "FlatToolRadius": SINGLE_MAX_SUFFIX,
     "FrontCornerRadius": SINGLE_MAX_SUFFIX,
+    "JournalCornerRadius": SINGLE_MAX_SUFFIX,
     "RootDia": SINGLE_MIN_SUFFIX,
     # Round 7: the neck width keeps .XXX (at .XX its least, .006, falls
     # under the flat end's .007) and links the neck note like its neighbours.

@@ -23,7 +23,11 @@ import _config
 from _gtol_planar import PlanarFace
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
-from _printed_tolerance import drilled_oversize_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    printed_deviations,
+)
 from _surface_finish import MACHINED_UM, SurfaceFinishControl
 import pd_transgear_knob_bush_geometry as BUSH
 from pd_cluster_stack_band import FIT_LENGTH_BAND_IN, STACK_NAME
@@ -83,6 +87,22 @@ if WALL_WORST < WALL_FLOOR - 1e-9:
         f"the {WALL_FLOOR} floor"
     )
 
+# Both bore mouths: a 45° chamfer whose least leg clears the knob shaft's
+# journal root (MHA-PD-08's R.004 MAX), so the ring's face, not its bore
+# edge, seats on the pinion's rear face; the ring goes on either way round,
+# so both mouths take it (owner audit 2026-11-29, inside-corner seats).
+# The sheet prints that one limit, `.006 MIN` (MHA-PD-18's pin-bore mouth
+# precedent), on the chamfer feature's own dimension in section A-A
+# (BoreMouths BoreMouthChamfer, the dt_cone_tip_bushing EndChamferSize
+# precedent), its rows under it; the upper limit is the title block's
+# chamfer break, which the shaft's rear bearing area already charges.
+# pd_transgear_knob_shaft_spec checks it against the root.  The model cuts
+# the minimum.
+BORE_MOUTH_CHAMFER = 0.1524  # .006 MIN
+BORE_MOUTH_CHAMFER_PLACES = 3
+BORE_MOUTH_CHAMFER_LIMITS = (BORE_MOUTH_CHAMFER, edge_break_chamfer_mm(unit=UNIT))
+BORE_MOUTH_CHAMFER_CALLOUT = "MIN X 45\u00b0\nBOTH ENDS"
+
 # The sheet: the bore's process under its size.
 BORE_CALLOUT = "DRILL THRU"
 # drawing-guidelines.md rule 4: the length's ± band names the stack it
@@ -98,8 +118,8 @@ LENGTH_CALLOUT = (
 # imports and reads it back (text set from the drawing writes through to the
 # built part, fleet issue #1942).
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
-    "RingProfile": {"BoreDia": BORE_CALLOUT},
-    "Ring": {"RingLength": LENGTH_CALLOUT},
+    "RingProfile": {"BoreDia": BORE_CALLOUT, "RingLength": LENGTH_CALLOUT},
+    "BoreMouths": {"BoreMouthChamfer": BORE_MOUTH_CHAMFER_CALLOUT},
 }
 
 # Both faces are thrust faces (pinion in front, bush hub behind): MACHINED, on
@@ -116,12 +136,16 @@ SURFACE_FINISHES = (
 # Marked model dimensions and the places the model authors on them
 # (drawing-simplicity-policy.md `How the repository implements the guidelines`).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "RingProfile": {"RingOd", "BoreDia"},
-    "Ring": {"RingLength"},
+    "RingProfile": {"RingOd", "BoreDia", "RingLength"},
+    "BoreMouths": {"BoreMouthChamfer"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "RingProfile": {"RingOd": OD_PLACES, "BoreDia": ID_PLACES},
-    "Ring": {"RingLength": LENGTH_PLACES},
+    "RingProfile": {
+        "RingOd": OD_PLACES,
+        "BoreDia": ID_PLACES,
+        "RingLength": LENGTH_PLACES,
+    },
+    "BoreMouths": {"BoreMouthChamfer": BORE_MOUTH_CHAMFER_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: places

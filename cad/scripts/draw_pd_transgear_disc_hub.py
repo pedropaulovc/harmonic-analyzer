@@ -69,6 +69,7 @@ from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gear_drawing_entities import visible_circle_edge
+from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_face_read import face_geometry
 from _gtol_planar import PlanarFace
@@ -246,9 +247,10 @@ NOTES_XY = (0.020, 0.262)
 #   its upper extension line and its diameter's text, left of that
 #   dimension's line.
 # Estimated (width, height) of the bore's block: the size row, REAM THRU,
-# the fit note's link and the wall row (5.3 mm a row, 2.73 mm a character
-# on the r1 render of 2026-11-23; the wall row is the widest).
-BORE_TEXT_BLOCK = (0.0355, 0.027)
+# the mouths' chamfer, the fit note's link and the wall row (5.3 mm a row
+# with its spacing, 2.73 mm a character on the r1 render of 2026-11-23; the
+# chamfer row, 17 characters, is the widest).
+BORE_TEXT_BLOCK = (0.0464, 0.0335)
 # The bore leader's ray from the face view's centre (degrees counter-
 # clockwise from sheet +X) and the shoulder's distance along it: 51 degrees
 # off the bolt circle diameter's line, 23 off the vertical centreline and
@@ -725,6 +727,30 @@ requirement(
         "note": (_spec.BORE_NOTE_TEXT, ("BORE_NOTE_TEXT", (_SELF, "DRAWING_NOTES"))),
     },
     precision={"dia": _P["BoreDia"]},
+)
+# Both bore mouths: 2X .006 MIN X 45° (the bore's callout row), clearing
+# the MHA-PD-10 boss's root at the step the spigot seats on; the title
+# block's chamfer break caps them.
+requirement(
+    "bore_mouths",
+    kind="chamfer",
+    faces=(ConeFace(45.0),),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            list(_spec.BORE_MOUTH_CHAMFER_LIMITS),
+            ("BORE_MOUTH_CHAMFER_LIMITS", "BORE_CALLOUT_BELOW"),
+        ),
+        "leg_nominal": (_spec.BORE_MOUTH_CHAMFER, ("BORE_MOUTH_CHAMFER",)),
+        "angle_deg": (45.0, ("BORE_MOUTH_CHAMFER_TEXT",)),
+        "edge_of": ("bore", ("BORE_CALLOUT_BELOW",)),
+        "at_face": (["spigot_end", "front_face"], ("BORE_MOUTH_CHAMFER_TEXT",)),
+        "callout": (
+            _spec.BORE_MOUTH_CHAMFER_TEXT,
+            ("BORE_MOUTH_CHAMFER_TEXT", "BORE_CALLOUT_BELOW"),
+        ),
+    },
+    precision={"leg": _spec.BORE_MOUTH_CHAMFER_PLACES},
 )
 # The three #0-80 screws' holes (MHA-SH-VN-59), drilled through the flange
 # from its rear face, equally spaced on the printed circle; the disc's taps

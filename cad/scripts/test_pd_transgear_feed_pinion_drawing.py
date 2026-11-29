@@ -577,6 +577,7 @@ _NOMINAL = {
     "RootDia": spec.ROOT_DIA_MIN,
     "BoreDia": spec.BORE_DIA,
     "BossDia": spec.BOSS_DIA,
+    "BossRootRadius": spec.BOSS_ROOT_RADIUS_MAX,
     "FlatToAxis": spec.FLAT_TO_AXIS,
     "FaceWidth": spec.FACE_WIDTH,
     "FlatEnd": spec.FLAT_END_STATION,
@@ -633,6 +634,8 @@ def _printed_text(name: str) -> str:
         rows = [value, _inch(spec.FLAT_END_MIN, spec.FLAT_END_PLACES)]
     elif name == "CutterRunout":
         rows = [f"{value} max."]
+    elif name == "BossRootRadius":
+        rows = [f"R{value} max."]
     elif name in _DEVIATIONS:
         lower, upper = _DEVIATIONS[name]
         places = _DEVIATION_PLACES[name]
@@ -1397,3 +1400,24 @@ def test_tooth_edge_exception_is_flagged_at_the_teeth() -> None:
     assert note.xmax < drawing.TOOTH_EDGE_ATTACH[0]
     notes = _note_box(spec.DRAWING_NOTES, drawing.NOTES_XY, height=0.0025)
     assert notes.ymax < note.ymin
+
+
+def test_boss_root_prints_a_maximum_the_hub_mouths_clear() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): the MHA-PD-17 hub's
+    # spigot seats on the step over the boss's root, so the root prints
+    # R.004 max. (the sharp-nose tool, as the run-out prints its max.) and
+    # the hub's least bore-mouth chamfer covers it.
+    import pd_transgear_disc_hub_spec as hub
+
+    assert spec.BOSS_ROOT_RADIUS_MAX == pytest.approx(0.004 * 25.4)
+    assert spec.BOSS_ROOT_RADIUS_TOL_TYPE == spec.CUTTER_RUNOUT_TOL_TYPE == 6
+    assert spec.BOSS_ROOT_RADIUS_DEVIATIONS == (-spec.BOSS_ROOT_RADIUS_MAX, 0.0)
+    assert spec.DRAWING_PRECISION_BY_NAME["BossRootRadius"] == 3
+    assert "BossRootRadius" in drawing.RIGHT_KEEP
+    assert min(hub.BORE_MOUTH_CHAMFER_LIMITS) >= spec.BOSS_ROOT_RADIUS_MAX
+    r = spec.BOSS_DIA / 2.0
+    c = spec.BOSS_ROOT_RADIUS_MAX
+    assert part.V_BOSS == pytest.approx(
+        math.pi * r * r * (spec.OVERALL_LENGTH - spec.FACE_WIDTH)
+        + 2.0 * math.pi * ((1 - math.pi / 4) * r * c * c + (5 / 6 - math.pi / 4) * c**3)
+    )

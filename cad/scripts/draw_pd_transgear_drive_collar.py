@@ -22,10 +22,11 @@ from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
     place_view,
+    view_name,
 )
 
 from _check import check
-from _com import _early_bound
+from _com import _early_bound, _read_member
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -50,6 +51,7 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
@@ -107,6 +109,11 @@ from pd_transgear_drive_collar_spec import (
     SHAFT_NUMBER,
     SPROCKET_NUMBER,
     TRIAL_NOTE,
+    UNDERCUT_CORNER_R_MAX,
+    UNDERCUT_DIA,
+    UNDERCUT_R_LIMITS,
+    UNDERCUT_WIDTH,
+    UNDERCUT_WIDTH_PLACES,
     UNIT,
 )
 
@@ -214,9 +221,16 @@ SIDE_KEEP = {
     "CollarLength": (_REAR_X - 0.018, _LENGTH_ROW_Y),
     # 22 mm above the axis: round 1's OD text on the axis line ran into the
     # pilot's "CLEARS BORE" beside it; raised, it reads between the OD's
-    # upper extension line and the pilot block's top.
-    "CollarDia": (_PILOT_X + 0.069, SIDE_CENTER[1] + 0.022),
-    "PilotDia": (_PILOT_X + 0.022, SIDE_CENTER[1]),
+    # upper extension line and the pilot block's top.  Its rows start right
+    # of the end of the pilot's upper extension line (machinist review r3
+    # of d2c6f37: at +69 mm that line ran into the "C" of "CLEARS").
+    "CollarDia": (_PILOT_X + 0.078, SIDE_CENTER[1] + 0.022),
+    # The pilot's Ø stands 16 mm farther out than the undercut's (owner
+    # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.360 reads
+    # on its own line between the pilot's front face and the pilot's
+    # three-row block: Ø.360 spans x 0.258..0.272, the block from 0.276.
+    "PilotDia": (_PILOT_X + 0.038, SIDE_CENTER[1]),
+    "UndercutDia": (_PILOT_X + 0.012, SIDE_CENTER[1]),
     "FlatPinFloor": ((_REAR_X + _FLAT_PIN_FLOOR_X) / 2.0, SIDE_CENTER[1] - HALF_OD - 0.005),
     "FlatPinCentre": (_REAR_X - 0.0025, SIDE_CENTER[1] + 0.006),
     # The block centres on its text point: its size row stands under the
@@ -230,6 +244,72 @@ OVERALL_TEXT_XY = ((_REAR_X + _SEAT_X) / 2.0, SIDE_CENTER[1] + HALF_OD + 0.010)
 # The rear-face bore edge is air, not a length witness.
 _OVERALL_PICK_Y = SIDE_CENTER[1] + PILOT_DIA * 3.0 * _S / 8000.0
 OVERALL_PICKS = ((_PILOT_X, _OVERALL_PICK_Y), (_REAR_X, _OVERALL_PICK_Y))
+# DETAIL B: the pilot-root undercut where the MHA-PD-09 wheel seats (owner
+# ruling (Pedro), 2026-11-29, option A).  At 4:1 the undercut is 6 mm wide
+# and its seat corner's R.005 half a millimetre, so its width and that
+# corner print on their model dimensions in a 10:1 native detail of the +Y
+# root (draw_dt_crank_handle_pivot_screw's relief detail: the relief's Ø on
+# the side view, its lead in the detail); the undercut's Ø prints on the
+# section (SIDE_KEEP "UndercutDia"), its diameter line running through the
+# axis, which no detail of the root takes in.
+DETAIL_LETTER = "B"
+DETAIL_SCALE = (10, 1)
+_DS = DETAIL_SCALE[0] / DETAIL_SCALE[1] / 1000.0
+# (model station z, radius): mid-undercut, 0.2 mm over its floor.  The
+# fence takes in the seat face's corner, the floor, the step to the pilot
+# and the seat face's foot (the root arc's tangent point), so both of the
+# width's points and the corner's arc lie inside and import into the detail.
+DETAIL_FOCUS_MM = (-UNDERCUT_WIDTH / 2.0, UNDERCUT_DIA / 2.0 + 0.2)
+DETAIL_RADIUS_MM = 1.5
+_FENCE_MARGIN_MM = 0.3
+_UNDERCUT_CORNERS_MM = (
+    (0.0, UNDERCUT_DIA / 2.0),
+    (0.0, UNDERCUT_DIA / 2.0 + UNDERCUT_CORNER_R_MAX),
+    (-UNDERCUT_WIDTH, UNDERCUT_DIA / 2.0),
+    (-UNDERCUT_WIDTH, PILOT_DIA / 2.0),
+)
+if any(
+    math.dist(DETAIL_FOCUS_MM, point) > DETAIL_RADIUS_MM - _FENCE_MARGIN_MM
+    for point in _UNDERCUT_CORNERS_MM
+):
+    raise AssertionError("detail B's fence must take in the undercut's corners")
+# Upper right, the sheet's open field: over the O.D.'s callout block (top
+# y 0.197) and its upper witness, right of the overall's row, under the top
+# border (0.267); its label hangs 4 mm under the circle (y 0.214) and the
+# isometric's caption stays far below (y 0.125).
+DETAIL_CENTER = (0.370, 0.233)
+DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
+DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.004)
+# The circle's letter on the section: in the air over the pilot, right of
+# the collar's seat face and left of the overall's pilot witness.
+DETAIL_LETTER_XY = (_SEAT_X + 0.0055, SIDE_CENTER[1] + HALF_PILOT + 0.010)
+
+
+def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
+    """Sheet point of a model point in detail B (as the section: +Z left)."""
+    return (
+        DETAIL_CENTER[0] + (DETAIL_FOCUS_MM[0] - model_z_mm) * _DS,
+        DETAIL_CENTER[1] + (radius_mm - DETAIL_FOCUS_MM[1]) * _DS,
+    )
+
+
+# In detail B (as the section: the body left of the seat face, the pilot
+# right, open air above the floor and over the pilot): the width's line
+# 8 mm over the pilot, its ".06" centred between its two witnesses (15 mm
+# apart); the seat corner's "R.005 MAX" wholly outside the circle on its
+# right (Codjiflo r2 on #3838: inside, the circle struck its "R"), between
+# it and the right border, 5 mm over the pilot, its leader running left
+# into the detail and down through the undercut's air onto the corner.
+_PILOT_TOP_IN_DETAIL = _detail_xy(0.0, PILOT_DIA / 2.0)[1]
+DETAIL_KEEP = {
+    "UndercutWidth": (DETAIL_CENTER[0], _PILOT_TOP_IN_DETAIL + 0.008),
+    "UndercutCornerR": (
+        DETAIL_CENTER[0] + DETAIL_CROP_RADIUS + 0.016,
+        _PILOT_TOP_IN_DETAIL + 0.005,
+    ),
+}
+
+
 # The pilot is supplied long and faced at assembly, and the body's rear face
 # is faced on F; each fitted band and its assembly step is a numbered sheet
 # note, continuing the part's note 1, and its length points at it.
@@ -295,6 +375,8 @@ DIMENSION_CALLOUTS_BELOW = {
 DIMENSION_SUFFIXES = {
     "RearBreak": REAR_BREAK_SUFFIX,
     "FlatPinDia": f"{FLAT_PIN_HOLE_SUFFIX}{_INK_AIR}",
+    # The seat corner's single limit (rule 16): the model value is the MAX.
+    "UndercutCornerR": " MAX",
 }
 
 ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, ISO_CENTER[1] - 0.040)
@@ -440,6 +522,51 @@ requirement(
         ),
     },
     precision={"dia": _P["PilotDia"]},
+)
+# The pilot-root undercut (owner ruling (Pedro), 2026-11-29, option A): its
+# floor Ø.360 at the .XXX row on the section (SIDE_KEEP "UndercutDia"), .06
+# wide from the seat face at the .XX row and its seat corner R.005 MAX in
+# detail B (DETAIL_KEEP), each on its model dimension.
+requirement(
+    "pilot_undercut",
+    kind="groove",
+    faces=(
+        CylinderFace(UNDERCUT_DIA),
+        TorusFace(UNDERCUT_DIA / 2.0 + UNDERCUT_CORNER_R_MAX, UNDERCUT_CORNER_R_MAX),
+        # The step wall that ends the undercut, facing the seat face.
+        PlanarFace((0.0, 0.0, 1.0), -UNDERCUT_WIDTH),
+    ),
+    requirements=("dia", "width", "corner_radius_max"),
+    fields={
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
+        "dia": (
+            [2.0 * value for value in UNDERCUT_R_LIMITS],
+            ("UNDERCUT_R_LIMITS", (_SELF, "SIDE_KEEP")),
+        ),
+        "dia_nominal": (UNDERCUT_DIA, ("UNDERCUT_DIA", (_SELF, "SIDE_KEEP"))),
+        "width": (
+            limits(UNDERCUT_WIDTH, UNDERCUT_WIDTH_PLACES, unit=UNIT),
+            ("UNDERCUT_WIDTH", "UNIT", (_SELF, "DETAIL_KEEP")),
+        ),
+        # No "width_from": prechips reads a `<K>_from` as the distance from
+        # the feature's "at" (the seat face, where the undercut starts) to
+        # the reference, so seat_face would read 0 (gap proof
+        # 20261129T215027663Z); the step wall's own face carries the width,
+        # as on mg_wheel_axle's relief.
+        "width_nominal": (UNDERCUT_WIDTH, ("UNDERCUT_WIDTH",)),
+        "corner_radius_max": (
+            UNDERCUT_CORNER_R_MAX,
+            ("UNDERCUT_CORNER_R_MAX", (_SELF, "DETAIL_KEEP"), (_SELF, "DIMENSION_SUFFIXES")),
+        ),
+        "corner_at": ("seat_face", ((_SELF, "DETAIL_KEEP"),)),
+        "mate": (SPROCKET_NUMBER, ("SPROCKET_NUMBER",)),
+    },
+    precision={
+        "dia": _P["UndercutDia"],
+        "width": _P["UndercutWidth"],
+        "corner_radius_max": _P["UndercutCornerR"],
+    },
 )
 requirement(
     "bore",
@@ -593,6 +720,137 @@ requirement(
     },
     precision={"leg": _P["RearBreak"]},
 )
+
+
+@_telemetry.traced("drive_collar.undercut_detail")
+def _undercut_detail(adapter: Any, side: Any) -> Any:
+    """Native detail B of the section (draw_dt_crank_handle_pivot_screw's
+    _side_detail): fence, scale, outline, label and letter each read back."""
+    name = f"detail {DETAIL_LETTER}"
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    parent = _early_bound(side, "IView")
+    if not drawing.ActivateView(view_name(adapter, side)):
+        raise RuntimeError(f"failed to activate {name}'s parent section")
+    draw.ClearSelection2(True)
+    # The profile lies on the Right plane: model (x, y, z) = (0, radius, station).
+    center = model_point_in_view(
+        adapter,
+        side,
+        (0.0, DETAIL_FOCUS_MM[1] / 1000.0, DETAIL_FOCUS_MM[0] / 1000.0),
+        label=f"{name} fence centre",
+    )
+    sheet_xy = [center[:2], (center[0] + DETAIL_RADIUS_MM * _S / 1000.0, center[1])]
+    sketch = _early_bound(parent.GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in sheet_xy:
+        point = _early_bound(
+            utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
+        )
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    # Straight to the database: an inferred circle snaps onto nearby edges.
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous_add_to_db = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        fence = manager.CreateCircle(*points[0], *points[1])
+    finally:
+        manager.AddToDB = previous_add_to_db
+    if fence is None:
+        raise RuntimeError(f"failed to create {name}'s fence")
+    arc = _early_bound(fence, "ISketchArc")
+    placed = _early_bound(arc.GetCenterPoint2(), "ISketchPoint")
+    placed_centre = [float(adapter._get_attr_or_call(placed, axis)) for axis in "XY"]
+    if math.dist(placed_centre, points[0][:2]) > 1e-9 or not math.isclose(
+        float(arc.GetRadius()), math.dist(points[0][:2], points[1][:2]), abs_tol=1e-9
+    ):
+        raise RuntimeError(f"{name}'s fence moved from where it was placed")
+    draw.ClearSelection2(True)
+    if not _early_bound(fence, "ISketchSegment").Select4(False, None):
+        raise RuntimeError(f"failed to select {name}'s fence")
+    detail = drawing.CreateDetailViewAt4(
+        *DETAIL_CENTER,
+        0.0,
+        0,  # swDetViewSTANDARD
+        *DETAIL_SCALE,
+        DETAIL_LETTER,
+        1,  # swDetCircleCIRCLE
+        True,
+        False,
+        False,
+        5,
+    )
+    if detail is None:
+        raise RuntimeError(f"CreateDetailViewAt4 returned no {name}")
+    detail = _early_bound(detail, "IView")
+    detail.ScaleRatio = double_array([float(value) for value in DETAIL_SCALE])
+    draw.ClearSelection2(True)
+    draw.EditRebuild3()
+    ratio = tuple(float(value) for value in detail.ScaleRatio)
+    if len(ratio) != 2 or not math.isclose(
+        ratio[0] / ratio[1], DETAIL_SCALE[0] / DETAIL_SCALE[1]
+    ):
+        raise RuntimeError(f"{name} scale {ratio!r}, expected {DETAIL_SCALE!r}")
+    outline = tuple(float(value) for value in detail.GetOutline())
+    position = tuple(float(value) for value in detail.Position)
+    if len(outline) != 4 or len(position) != 2:
+        raise RuntimeError(f"{name} has invalid bounds")
+    span = 2.0 * DETAIL_CROP_RADIUS
+    if min(outline[2] - outline[0], outline[3] - outline[1]) < 0.95 * span:
+        raise RuntimeError(f"{name} is smaller than its fence: {outline}")
+    target = [
+        position[axis] + DETAIL_CENTER[axis] - (outline[axis] + outline[axis + 2]) / 2.0
+        for axis in range(2)
+    ]
+    if not detail.SetViewPosition(double_array(target), False):
+        raise RuntimeError(f"failed to position {name}")
+    draw.EditRebuild3()
+    notes = tuple(_read_member(detail, "GetNotes") or ())
+    if len(notes) != 1:
+        raise RuntimeError(f"expected one native {name} label, found {len(notes)}")
+    note = _early_bound(notes[0], "INote")
+    annotation = _early_bound(_read_member(note, "GetAnnotation"), "IAnnotation")
+    label_xyz = (*DETAIL_LABEL_XY, 0.0)
+    if not annotation.SetPosition2(*label_xyz):
+        raise RuntimeError(f"failed to position {name}'s label")
+    draw.EditRebuild3()
+    actual = tuple(float(value) for value in _read_member(annotation, "GetPosition"))
+    if math.dist(actual, label_xyz) > 1e-8:
+        raise RuntimeError(f"{name}'s label position did not persist: {actual}")
+    circles = [
+        _early_bound(raw, "IDetailCircle")
+        for raw in (_read_member(parent, "GetDetailCircles") or ())
+    ]
+    mine = [circle for circle in circles if str(circle.GetLabel()) == DETAIL_LETTER]
+    if len(mine) != 1:
+        raise RuntimeError(
+            f"expected one {name} circle on the section, found "
+            f"{[str(circle.GetLabel()) for circle in circles]}"
+        )
+    mine[0].SetLabelPosition(*DETAIL_LETTER_XY)
+    draw.EditRebuild3()
+    letter = tuple(float(value) for value in mine[0].GetLabelPosition())
+    if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
+        raise RuntimeError(f"{name}'s letter did not persist: {letter}")
+    return detail
+
+
+def _assert_detail_projection(adapter: Any, detail: Any) -> None:
+    """DETAIL_KEEP is laid out on ``_detail_xy``: prove detail B projects the
+    undercut's seat corner there, so its two dimensions land where planned."""
+    corner = (0.0, UNDERCUT_DIA / 2.0)
+    actual = model_point_in_view(
+        adapter,
+        detail,
+        (0.0, corner[1] / 1000.0, corner[0] / 1000.0),
+        label="undercut seat corner",
+    )
+    expected = _detail_xy(*corner)
+    if math.dist(actual[:2], expected) > 0.0005:
+        raise RuntimeError(f"detail B projects the seat corner at {actual}, not {expected}")
 
 
 def _set_dimension_suffixes(
@@ -749,7 +1007,18 @@ def build(adapter: Any) -> dict[str, str]:
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
     for view in (end, side, iso):
         set_hidden_lines_removed(adapter, view)
-
+    detail = _undercut_detail(adapter, side)
+    set_hidden_lines_removed(adapter, detail)
+    _assert_detail_projection(adapter, detail)
+    # Detail B takes its dimensions first: a dimension its parent section has
+    # imported is never imported again (draw_dt_crank_handle_pivot_screw).
+    detail_annotations = curate_view_dimensions(
+        adapter,
+        detail,
+        keep=DETAIL_KEEP,
+        view_label="undercut detail",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
     end_annotations = curate_view_dimensions(
         adapter,
         end,
@@ -764,7 +1033,7 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="side",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    annotations = [*end_annotations, *side_annotations]
+    annotations = [*end_annotations, *side_annotations, *detail_annotations]
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)

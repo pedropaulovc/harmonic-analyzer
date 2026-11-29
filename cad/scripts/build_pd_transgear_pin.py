@@ -65,6 +65,7 @@ from pd_transgear_pin_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     FRONT_LAND,
+    GROOVE_CORNER_R_MAX,
     GROOVE_DIA,
     GROOVE_DIA_BAND,
     GROOVE_REAR_STATION,
@@ -116,7 +117,19 @@ V_SEAT_FILLET = (
     * SEAT_FILLET_R**2
     * (1.0 - math.pi / 4.0)
 )
-V_TOTAL = V_PROFILE + V_HEAD_DOME + V_TIP_DOME + V_SEAT_FILLET
+# The groove's two floor corners, the same spandrel off the floor's radius.
+V_GROOVE_FILLETS = (
+    2.0
+    * 2.0
+    * math.pi
+    * (
+        R_GROOVE
+        + GROOVE_CORNER_R_MAX * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+    )
+    * GROOVE_CORNER_R_MAX**2
+    * (1.0 - math.pi / 4.0)
+)
+V_TOTAL = V_PROFILE + V_HEAD_DOME + V_TIP_DOME + V_SEAT_FILLET + V_GROOVE_FILLETS
 
 
 class StationAnchor(Enum):
@@ -256,6 +269,7 @@ def build(adapter) -> dict[str, str]:
         ("HeadDomeSag", HEAD_DOME_SAG),
         ("TipDomeSag", TIP_DOME_SAG),
         ("SeatRadius", SEAT_FILLET_R),
+        ("GrooveCornerR", GROOVE_CORNER_R_MAX),
     ):
         set_global(adapter, name, f"{value}mm")
 
@@ -375,6 +389,26 @@ def build(adapter) -> dict[str, str]:
     drive_jobs.append((fillet_dim[0], '"SeatRadius"'))
     volume = volume_check(
         adapter, "seat root fillet", volume + V_SEAT_FILLET, 0.005 * V_PROFILE
+    )
+
+    # --- Ring groove: both floor corners at the ring maker's largest bottom
+    # radius (R MAX), picked on the floor's two circular edges.
+    check(
+        "fillet ring groove floor corners",
+        adapter.add_fillet(
+            GROOVE_CORNER_R_MAX,
+            [
+                [R_GROOVE, 0.0, GROOVE_REAR_STATION],
+                [R_GROOVE, 0.0, GROOVE_STATION],
+            ],
+        ),
+    )
+    name_last_feature(adapter, "GrooveCornerFillet")
+    groove_fillet_dim = name_dimensions(adapter, "GrooveCornerFillet", ["GrooveCornerR"])
+    drive_jobs.append((groove_fillet_dim[0], '"GrooveCornerR"'))
+    volume = volume_check(
+        adapter, "ring groove floor corners", volume + V_GROOVE_FILLETS,
+        0.005 * V_PROFILE,
     )
 
     # --- Spherical ends ----------------------------------------------------------
