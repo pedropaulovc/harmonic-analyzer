@@ -20,8 +20,8 @@ Route (plan text in ``plan.toml``): the 1 x 5/16 bar is used as supplied
 (width and thickness, drawing note 1). The sawn blank lies outboard face up
 on two 1 in parallels in the vise, gripped on its two long edges, one end
 overhanging the jaws' left ends, a same-bar spacer at the jaws' right ends.
-dt-crank-arm-01-hub-end (the hub end at most 1 in past the jaws, the seat and
-the anchor between them, the parallels set in past the anchor): the hub seat
+dt-crank-arm-01-hub-end (the hub end at most 1 in past the jaws, the anchor
+between them, the parallels set in past the anchor): the hub seat
 by helical interpolation, the boss end's R.50 round, the anchor tap's and the
 match mark's spots and the #50 through; dt-crank-arm-02-anchor-tap brings the
 tap guide over the anchor hole for tapping by hand. The blank is then turned
@@ -426,8 +426,8 @@ def context(
     mark = (_r(g["mark"][0] + radius + e1), _r(g["mark"][1] - half))
     # Setup 2 grips the hub end short (owner ruling 2026-11-29, rigidity: no
     # station more than about 1 in past the hold): the jaws' left ends at
-    # least overhang_min from X0, so only the round's swath stands past them;
-    # its cutter at the tangent points, beside the bar's edges, is the one cut
+    # least overhang_min from X0, the hub end at most 1 in past them;
+    # the round's cutter at the tangent points, beside the bar's edges, is the one cut
     # that reaches over a jaw, and stands left of the jaws by the clearance.
     round_reach = hub[0] + dem / 2
     _agree(plan, "ca01_round_reach_mm", round_reach)
