@@ -483,7 +483,7 @@ speed_kind = "spindle"
 tool = "part"
 drilling = "none"
 sizing = "other"
-instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 180, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Feed in steadily, backing out for chips, (Op 70's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
+instruction = "Part off on the centre: compound square, holder re-squared; touch off on the tip as Op 180, DRO Z +(.002 + the blade's width) so it reads the tailstock-side face. That face on Z−P, the cross-slide zeroed on the head. Spindle on: cutting oil, feed in steadily, backing out for chips, (Op 70's head − .060)/2 on the radius: a Ø.060 core. Spindle stopped, tailstock away: rock the screw by its head until the core breaks."
 diagram = { file = "diagrams/turn-part.svg", alt = "Op 280, to scale: the dead centre in the tip; the P1 blade, its tailstock-side face on Z−P, in to a Ø.060 core." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
