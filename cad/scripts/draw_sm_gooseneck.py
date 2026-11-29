@@ -196,7 +196,11 @@ FRONT_KEEP = {
 # that.  Rule 9 (machinist review of fanout/integration 8fb7fb46f7): a
 # section that shows one feature has a short cutting plane across that
 # feature only, so once imported the section is made partial and its line
-# shortened to SECTION_SHORT_X_MM, across the arm end.  A section view moves
+# shortened to SECTION_SHORT_X_MM, across the arm end.  At 1:3 the arm's
+# straight is 4 mm long, so the short line runs 25 mm (8 mm on the sheet)
+# out past the faced end into air: across the arm end alone, the two A
+# letters printed against each other ("AA", machinist review of farm run
+# 20261129T175115072Z).  A section view moves
 # with its line's midpoint, so the long line is centred on the short one.
 # The crop keeps SECTION_CROP_X_MM, short of the short line's end, so the
 # crop, not the cut, ends the tube, in a freehand break.  The view is turned
@@ -209,7 +213,7 @@ SECTION_SCALE = (4, 1)
 _SECTION_S = SECTION_SCALE[0] / SECTION_SCALE[1] / 1000.0
 _BEND_CUT_END_X = -BEND_R + math.sqrt((BEND_R + _TUBE_R) ** 2 - BEND_R**2)
 SECTION_CROP_X_MM = (TUBE_END_X - 2.0, TUBE_END_X + 6.0)
-SECTION_SHORT_X_MM = (TUBE_END_X - 10.0, SECTION_CROP_X_MM[1] + 2.0)
+SECTION_SHORT_X_MM = (TUBE_END_X - 25.0, SECTION_CROP_X_MM[1] + 2.0)
 _SHORT_MID_X = sum(SECTION_SHORT_X_MM) / 2.0
 _LONG_HALF = _BEND_CUT_END_X + 10.0 - _SHORT_MID_X
 SECTION_LINE_X_MM = (_SHORT_MID_X - _LONG_HALF, _SHORT_MID_X + _LONG_HALF)
@@ -247,26 +251,27 @@ if set(FRONT_KEEP) | set(SECTION_KEEP) != {
 # it where it applies"; machinist review of the v49 release, acd9e8f84d: note
 # 1 stood alone with no flag at the R3.0 callout).  One row since #2401
 # dropped the ovality limit, ~21 mm wide at ~2.62 mm a glyph (farm run
-# 20261112T194827228Z), left of the faced arm end and just under the arm:
-# the block still ends ~4.7 mm left of the arm end and its
-# top 5.5 mm under the arm's inner edge, far over the tube Ø's text.  Its
-# leader runs right, under the arm, to the bend's inner arc 55° up from the
-# leg, so it stays well above the bend's centre: the R3.0 dimension's line
-# runs in from the leg's tangent toward that centre, and the leader of the
-# first placement (block under the centre, tip 35° up) crossed it (machinist
-# review of that run, r1-r3).  The text is the part's Manufacturing Notes
+# 20261112T194827228Z).  It stands outside the bend, right of the leg, in
+# the open band between the overall height's top extension line (the arm's
+# top) and the R3.0 callout's block, and its leader runs left, level, to the
+# bend's outer arc 50° up from the leg.  Left of the faced arm end, its old
+# place, the leader crossed section A-A's cutting-plane arrows and the left
+# arrowhead struck the text (machinist review of farm run
+# 20261129T175115072Z, r1-r3); the leader stays well above the R3.0
+# dimension's line, which runs in from the leg's tangent toward the bend's
+# centre.  The text is the part's Manufacturing Notes
 # property (spec DRAWING_NOTES) without its number and "BEND:", which the
 # leader now says.  The elevation is a projected principal view at the
 # sheet's scale, so it carries no label (drawing-guidelines.md rule 9).  The
 # isometric's note sits under it, over the title block.
 BEND_ACCEPTANCE = "NO KINKS"
-_BEND_INNER_R = BEND_R - _TUBE_R
-_BEND_TIP_ANGLE = math.radians(55.0)
+_BEND_OUTER_R = BEND_R + _TUBE_R
+_BEND_TIP_ANGLE = math.radians(50.0)
 BEND_NOTE_TIP = (
-    _front_x(-BEND_R + _BEND_INNER_R * math.cos(_BEND_TIP_ANGLE)),
-    _front_y(LEG_TOP + _BEND_INNER_R * math.sin(_BEND_TIP_ANGLE)),
+    _front_x(-BEND_R + _BEND_OUTER_R * math.cos(_BEND_TIP_ANGLE)),
+    _front_y(LEG_TOP + _BEND_OUTER_R * math.sin(_BEND_TIP_ANGLE)),
 )
-BEND_NOTE_XY = (ARM_END_X - 0.026, _front_y(ARM_Y - _TUBE_R) - 0.0055)
+BEND_NOTE_XY = (LEG_AXIS_X + 0.016, _front_y(ARM_Y + _TUBE_R) - 0.0045)
 ISO_NOTE_XY = (ISO_CENTER[0] - 0.030, 0.085)
 
 # Feature-export declarations (export_features; cad/docs/pipeline/

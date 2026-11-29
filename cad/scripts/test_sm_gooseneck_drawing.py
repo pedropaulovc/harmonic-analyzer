@@ -265,23 +265,34 @@ def test_elevation_dimensions_stand_clear_of_each_other_and_the_title_block() ->
 def test_bend_acceptance_leader_lands_on_the_bend_clear_of_the_radius_line() -> None:
     tip_x, tip_y = drawing.BEND_NOTE_TIP
     centre = (drawing._front_x(-geom.BEND_R), drawing._front_y(geom.LEG_TOP))
-    inner_r = (geom.BEND_R - geom.TUBE_DIA / 2.0) * drawing._S
-    assert math.dist((tip_x, tip_y), centre) == pytest.approx(inner_r)
+    outer_r = (geom.BEND_R + geom.TUBE_DIA / 2.0) * drawing._S
+    assert math.dist((tip_x, tip_y), centre) == pytest.approx(outer_r)
     assert tip_x > centre[0] and tip_y > centre[1]
     # The one-row block (~2.65 mm a glyph; farm run 20261112T194827228Z
-    # printed "OVALITY 5% MAX," 39.4 mm wide) stands left of the faced arm end
-    # and under the arm.
+    # printed "OVALITY 5% MAX," 39.4 mm wide) stands right of the leg, outside
+    # the bend, under the overall height's top extension line (the arm's top)
+    # and over the R3.0 callout's two rows; its leader runs left, about level,
+    # to the outer arc, away from section A-A's cutting-plane arrows left of
+    # the faced arm end (machinist review of farm run 20261129T175115072Z).
     left, top = drawing.BEND_NOTE_XY
     right = left + 0.00265 * max(map(len, drawing.BEND_ACCEPTANCE.splitlines()))
-    arm_inner = drawing.ARM_AXIS_Y - geom.TUBE_DIA / 2.0 * drawing._S
-    assert 0.016 < left and right + 0.003 < drawing.ARM_END_X
-    assert top + 0.004 < arm_inner
-    assert top - 0.010 > drawing.FRONT_KEEP["TubeOdRef"][1] + 0.010
+    leg_outer = drawing.LEG_AXIS_X + geom.TUBE_DIA / 2.0 * drawing._S
+    arm_top = drawing._front_y(geom.ARM_Y + geom.TUBE_DIA / 2.0)
+    assert left > leg_outer + 0.010 and left > tip_x
+    assert right < drawing.FRONT_KEEP["OverallHeight"][0]
+    assert top + 0.003 < arm_top
+    radius_top = drawing.FRONT_KEEP["BendRadius"][1] + 0.004
+    assert top - 0.0035 > radius_top + 0.004
+    assert abs((top - 0.00175) - tip_y) < 0.002
     # The R3.0 dimension's line runs in from the leg's tangent toward the
-    # bend's centre (the run's leader 35° up crossed it, machinist review
-    # r1-r3): the leader, from its start to the tip, stays well above it.
-    start_y = top - 0.006
-    assert min(start_y, tip_y) > centre[1] + 0.010
+    # bend's centre (a leader 35° up once crossed it, machinist review
+    # r1-r3): the leader stays well above it.
+    assert tip_y > centre[1] + 0.015
+    # Section A-A's short line runs out into air past the faced end, so its
+    # two arrows and letters stand apart, clear of the leader.
+    short = [drawing._front_x(x) for x in drawing.SECTION_SHORT_X_MM]
+    assert short[1] - short[0] > 0.010
+    assert short[1] < tip_x
 
 
 def test_arm_mouth_chamfer_clears_the_end_plug_shoulder_root() -> None:
