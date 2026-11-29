@@ -9,22 +9,46 @@
 # lets the step's setup grip a third of the part's height).
 #
 # Route: saw; Setup 2 lying on W, face E to the width (dt-arbor-pedestal-01-width); Setup 3 the
-# far face's bar face down, face the near end (dt-arbor-pedestal-02-depth); Setup 4 upright, a
-# sawn end up: face the seat, drill the #15 hold-down hole from it into the
-# waste above the foot (dt-arbor-pedestal-03-seat); Setup 5 the near end up: mill the step down to
+# far face's bar face down, face the near end (dt-arbor-pedestal-02-depth); Setup 4 upright on
+# the 5/32 in shim parallels, a sawn end up: face the seat, drill the #15
+# hold-down hole from it into the waste above the foot
+# (dt-arbor-pedestal-03-seat); Setup 5 the near end up: mill the step down to
 # the strap, which opens the hold-down hole, then spot and drill V (.377)
-# the arbor bore through the strap (dt-arbor-pedestal-04-step-bore); Setup 6 upright on the seat:
-# face the top end, spot and drill #43 from the apex into the bore (dt-arbor-pedestal-05-top-apex),
-# tap 4-40 by hand under the spring tap guide (dt-arbor-pedestal-06-apex-tap); Setup 7 the far face
-# up, the foot gripped by the seat and the foot top: face the far face to
-# the depth and profile the tapered flanks and the crown round the bore
-# (dt-arbor-pedestal-07-outline); bench
+# the arbor bore through the strap (dt-arbor-pedestal-04-step-bore); Setup 6 upright on the seat
+# on the 1/2 in parallels: face the top end, spot and drill #43 from the
+# apex into the bore (dt-arbor-pedestal-05-top-apex), tap 4-40 by hand under
+# the spring tap guide (dt-arbor-pedestal-06-apex-tap); Setup 7 the strap
+# pad, made once and kept: the gap under each strap measured, a 6061 bar
+# length gripped on its ends and faced to it (dt-arbor-pedestal-07-pad), its
+# ends sawn off; Setup 8 the
+# far face up, the foot gripped by the seat and the foot top, the pad under
+# the strap on the moving jaw's top: face the far face to the depth and
+# profile the tapered flanks and the crown round the bore
+# (dt-arbor-pedestal-08-outline); bench
 # deburr (the V drill by hand through the bore) and inspect; black enamel,
 # the bore and the foot seat masked, the bare machined faces oiled: the
 # owner's Rust-Oleum Flat Black 376855 (owner 2026-11-21, answered in
 # person: "rust-oleum Flat Black376855") over the maker's Clean Metal
 # Primer, by Rust-Oleum's technical data SRT-01 (consumables.black-alkyd-
 # enamel cites it).
+#
+# Rigidity (owner, Pedro, 2026-11-29: the blind traveler review's rigidity
+# findings gate; fixed as #3804 fixed the strap sub-plate's). Setup 4 stands
+# the blank on the set's 5/32 in shim parallels and Setup 6 the part on its
+# 1/2 in parallels (both were on 7/8 in), so the jaws grip more of it: the
+# seat, its spot and the #15 plunge stand at most .67 above the jaw tops
+# (were 1.39), the faced top end, the apex hole and its tap .91 (were 1.29).
+# Setup 6 stops at 1/2 in: lower, the jaws would close across the bore (its
+# lowest point 1.56 above the seat; the jaw tops 1.27). In Setup 8 the strap
+# stands 1.98 in out over the moving jaw, .18 above its top. The owner's
+# ruling for it (2026-11-29): a shop-made sacrificial aluminium pad milled
+# to the measured gap, under the strap; no gauge blocks under a cut. It
+# lies on the jaw's top from the foot top out to .78 short of the crown's
+# apex, wholly inside the outline: the outline's last level runs .010 below
+# the strap's underside, so a parallel (4 in long) under the strap would be
+# cut, and the shop's jacks (23 mm and up) do not fit the gap. Nothing else
+# can hold the strap: the step has cut the near end away under it, and the
+# flanks are cut on W and E.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -45,7 +69,7 @@
 #
 # NC (cam:dt_arbor_pedestal, cad/process/dt_arbor_pedestal/cam.py):
 # dt-arbor-pedestal-01-width, dt-arbor-pedestal-02-depth, dt-arbor-pedestal-03-seat, dt-arbor-pedestal-04-step-bore, dt-arbor-pedestal-05-top-apex,
-# dt-arbor-pedestal-06-apex-tap, dt-arbor-pedestal-07-outline. Program names, the [parameters] and the
+# dt-arbor-pedestal-06-apex-tap, dt-arbor-pedestal-07-pad, dt-arbor-pedestal-08-outline. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2
 # centre drill, T3 #15, T4 V, T5 #43, T6 the tap guide (the tap is turned by
@@ -54,9 +78,9 @@ title = "Arbor pedestal"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel flat bar (drawing: {{cad.material_spec}})"
-stock = "{{process.blank_x_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks."
+stock = "{{process.blank_x_in:fraction}} x {{process.blank_z_in:fraction}} in flat bar; {{process.quantity:d}} × {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blanks. The strap pad (Setup 7, made once): a {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}} in length of the 1/2 x 3/4 in 6061-T6511 bar."
 shop = "../shop"
-stock_refs = ["1018-flat-1x1-1-4"]
+stock_refs = ["1018-flat-1x1-1-4", "6061-flat-1-2x3-4"]
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
 
@@ -71,9 +95,9 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat."],
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says, pick up again the zeros below, then run the file and its checks."],
-  ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 7's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
+  ["Second blank's zeros", "Every zero taken on the part: each setup's X0, Setup 4's Z0 on the sawn top, Setup 8's X0, Y0 and Z0. The fixed jaw's Y0 and a stack or parallel Z0 stand."],
   ["To buy", "Rust-Oleum Stops Rust Clean Metal Primer 7780830 (not owned; the last setup waits for it)."],
-  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 8's edge break waits for both."],
+  ["Waiting on", "The air chamfer tool is bought, not received, and its steel inserts are to order: Setup 9's edge break waits for both."],
 ]
 
 [cad]
@@ -132,7 +156,7 @@ depth_top_max_mm = 29.591
 # wide, conventional, 2420-2490 rpm in the cut): equal passes no wider than
 # .250 in, half the cutter and inside its 6.4 mm, the first engaging one
 # stepover and the last overhanging the far edge; the zigzag climbs on every
-# other pass, which the session did not measure. The far face (dt-arbor-pedestal-07-outline) shares its Job and speed with the outline,
+# other pass, which the session did not measure. The far face (dt-arbor-pedestal-08-outline) shares its Job and speed with the outline,
 # which no measured setting covers (below): it stays on the chart setting
 # settings.endmill-carbide-3fl-1-2-1018-cf, in passes no wider than .200 in.
 face_cutter_dia_mm = 12.7
@@ -155,19 +179,19 @@ step_station_mm = 2.113
 step_floor_mm = 11.684
 step_floor_min_mm = 11.557
 step_floor_max_mm = 11.811
-# The outline (dt-arbor-pedestal-07-outline): the flanks and the crown, climb (G2, the PM-30MV has
+# The outline (dt-arbor-pedestal-08-outline): the flanks and the crown, climb (G2, the PM-30MV has
 # ball screws), from the far face through the strap and outline_past_mm into
 # the step's void: three rough levels .020 off the outline, then one finish
 # pass at full depth. The rough pass's widest cut is the top end's corner,
 # off the crown (cam.py checks it). Its finish pass is deeper than any
-# measured cut (10.41 mm against 6.6), so dt-arbor-pedestal-07-outline stays on the chart setting.
+# measured cut (10.41 mm against 6.6), so dt-arbor-pedestal-08-outline stays on the chart setting.
 outline_past_mm = 0.25
 outline_depth_mm = 10.41
 outline_rough_level_mm = 3.47
 outline_finish_stock_mm = 0.508
 outline_rough_woc_mm = 4.75
 # The strap's narrowest section, at the bore: the crown's Ø less the bore's
-# largest (the dt-arbor-pedestal-07-outline beam).
+# largest (the dt-arbor-pedestal-08-outline beam).
 strap_net_width_mm = 12.17
 # Spots with the #2 centre drill, each under its drill (no chamfer at the
 # mouth): Ø.150 under the #15, Ø.180 under the V, Ø.080 on the apex
@@ -213,32 +237,75 @@ hold_drill_feed_per_min_mm = 99.06
 bore_drill_feed_per_min_mm = 49.53
 apex_drill_feed_per_min_mm = 66.04
 # Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8
-# in thick, 1/2-1 in by 1/16): upright, a 7/8 in parallel against each jaw;
+# in thick, 1/2-1 in by 1/16, and two shim pairs 9/64 and 5/32): upright in
+# Setup 4, a 5/32 in shim parallel against each jaw; upright in Setup 6, a
+# 1/2 in parallel against each jaw (rigidity, owner 2026-11-29: the header);
 # lying in Setups 2 and 3, the 13/16 + 1/2 in parallels stacked against
 # each jaw; in Setup 5 the 7/8 + 1/2 in (the jaw tops below the step's
-# floor, a third of the part's height gripped); in Setup 7 the 3/4 + 1/2 in
+# floor, a third of the part's height gripped); in Setup 7 the 1 + 1/2 in
+# (the pad blank's ends gripped); in Setup 8 the 3/4 + 1/2 in
 # against the fixed jaw, under the foot.
-parallel_height_mm = 22.225
+seat_parallel_height_mm = 3.96875
+parallel_height_mm = 12.7
 riser_height_mm = 33.3375
 step_riser_height_mm = 34.925
+pad_riser_height_mm = 38.1
 foot_riser_height_mm = 31.75
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 # Grips: jaw height less the parallels (upright) or the stacks (lying).
-upright_grip_mm = 22.7203
+seat_grip_mm = 40.9766
+upright_grip_mm = 32.2453
 lying_grip_mm = 11.6078
 step_grip_mm = 10.0203
+pad_grip_mm = 6.8453
 foot_grip_mm = 13.1953
+# Above the jaw tops (cam.py checks each against the shop's 1 in): Setup
+# 4's faced seat on the longest blank, Setup 6's faced top end.
+seat_proud_max_mm = 16.9354
+top_proud_mm = 23.1267
 # Each part centred on the jaws: its ends (jaw width − its length along the
 # jaws)/2 in from the jaw sides. Lying in Setups 2-3 the longest blank, in
 # Setup 5 the longest blank less the seat skim; upright the depth plus the
-# far face's stock; in Setup 7 the width.
+# far face's stock; in Setup 7 the widest pad bar; in Setup 8 the width.
 vise_lying_inset_mm = -50.1269
 vise_step_inset_mm = -50.3809
 vise_upright_inset_mm = -64.6049
+vise_pad_inset_mm = -69.7103
 vise_foot_inset_mm = -67.3989
+# The strap pad (rigidity, owner ruling 2026-11-29, the header): shop-made,
+# sacrificial, kept (fixtures.dt-arbor-pedestal-strap-pad). In Setup 8 it
+# lies on the moving jaw's top under the strap, its inner end on the foot
+# top, and fills strap_gap_mm: the strap's underside (the step's floor) above
+# the near end, less the jaw tops above it (foot_grip_mm), .1805 in by the
+# records. Setup 7 measures each pedestal's gap and faces the pad .001
+# under the smaller (cam.py); the depth and the floor each take a quarter of
+# the strap's band, so a gap runs .010 either way, and a pad outside
+# pad_thickness_min_mm-pad_thickness_max_mm (.165-.195) stops the job.
+# Made from the owned 1/2 x 3/4 in 6061-T6511 bar (stock.6061-flat-1-2x3-4,
+# no other allocation): a pad_blank_length_min_mm-pad_blank_length_max_mm
+# length, lying across the jaws gripped on its sawn ends, faced on its 3/4
+# face short of each jaw (cam.py), its unfaced ends sawn off (kerf_in) to
+# one pad pad_length_min_mm-pad_length_max_mm long. The bar's
+# thickness and width as calipered before facing, at most these (the
+# extruded bar's tolerance is not on record: over, stop). The longest pad on
+# the widest bar, centred, stays inside the outline (cam.py's keep-out);
+# the shortest leaves the crown's apex pad_reach_mm past it (.78 in).
+# Faced at the face setting (a plan has one material key, as ms_stick faces
+# its 6061 fixture bar at its brass setting): the steel setting is the
+# lighter cut in 6061.
+strap_gap_mm = 4.5847
+pad_thickness_min_mm = 4.191
+pad_thickness_max_mm = 4.953
+pad_bar_thickness_max_mm = 12.954
+pad_bar_width_max_mm = 19.2532
+pad_blank_length_min_mm = 44.45
+pad_blank_length_max_mm = 46.99
+pad_length_min_mm = 30.48
+pad_length_max_mm = 33.02
+pad_reach_mm = 19.812
 # Upright in Setup 4 the longest blank less the seat skim stands above the
 # parallels once faced (Setups 5 and 6 work from it too).
 upright_top_max_mm = 57.912
@@ -267,16 +334,16 @@ centre_drill_oal_mm = 47.625
 # the tap in its wrench together reach at most tap_stack_max_mm below the
 # collet face, the spindle-to-table maximum (shop machines.pm-30mv, 431.8)
 # less 25.0 to bring the point down onto the wrench (the shop's tool-change
-# clearance), the vise bed, the 7/8 in parallels, the longest blank less the
-# seat skim and the collet gauge: 247.059, rounded down to .01 in; it is
+# clearance), the vise bed, the 1/2 in parallels, the longest blank less the
+# seat skim and the collet gauge: 256.584, rounded down to .01 in; it is
 # also the guide-and-tap stack's declared reach in the setup's capacity
 # check. The guide is 3 1/8 in (79.375) overall, its sellers' size and the
 # most it can stand below the collet face; the tap's reach in its wrench is
 # not on record, so the traveler stops before the tap file unless the tap,
 # point to the wrench's centre hole, is at most tap_wrench_reach_max_mm:
-# 246.888 less 79.375, 167.513, rounded down to .01 in.
-tap_stack_max_mm = 246.888
-tap_wrench_reach_max_mm = 167.38
+# 256.540 less 79.375, 177.165, rounded down to .01 in.
+tap_stack_max_mm = 256.54
+tap_wrench_reach_max_mm = 177.038
 
 [[tools]]
 id = "em-half"
@@ -369,6 +436,22 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}
 instruction = "A blank shorter than {{process.blank_length_min_in:.2f}}: scrap it and saw another. Longer than {{process.blank_length_max_in:.2f}}: saw it again."
 feed = "hand"
 
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "First lot only (the strap pad Setup 7 makes is kept): saw a {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}} in length off the 1/2 x 3/4 in 6061 bar, the bar flat in the saw's vise; file the burrs off its ends and edges. Setup 7's vise grips its sawn ends."
+inspection = "Length {{process.pad_blank_length_min_mm:in.2f}}–{{process.pad_blank_length_max_mm:in.2f}}, calipers. The bar's thickness at most {{process.pad_bar_thickness_max_mm:in.3dot}}, its width at most {{process.pad_bar_width_max_mm:in.3dot}}, calipers."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_blank_length_min_mm}}", "{{process.pad_blank_length_max_mm}}"] }]
+feed = "hand"
+
+[[setups.operations]]
+steps = [
+  { kind = "stop", text = "The 6061 bar over {{process.pad_bar_thickness_max_mm:in.3dot}} thick or {{process.pad_bar_width_max_mm:in.3dot}} wide: stop and tell the owner with the readings." },
+]
+feed = "hand"
+
 [[setups]]
 machine_kind = "other"
 title = "Face E to the width"
@@ -437,9 +520,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-02-depth (M6 T1; set 2450): face the top down to Z {{process.depth_top_mm:in.4dot}} ({{cad.near_end_depth_mm:in.3dot}} plus the far face's {{process.far_face_stock_mm:in.3dot}}, faced off in Setup 7) in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic F to the near end. Mark this face N."
+instruction = "Run dt-arbor-pedestal-02-depth (M6 T1; set 2450): face the top down to Z {{process.depth_top_mm:in.4dot}} ({{cad.near_end_depth_mm:in.3dot}} plus the far face's {{process.far_face_stock_mm:in.3dot}}, faced off in Setup 8) in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}. Unclamp; mic F to the near end. Mark this face N."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "F to N {{process.depth_top_min_mm:in.4dot}}–{{process.depth_top_max_mm:in.4dot}}, miked at both ends: the step's floor in Setup 5 is cut from F, the far face in Setup 7 from N, so this sets the strap."
+inspection = "F to N {{process.depth_top_min_mm:in.4dot}}–{{process.depth_top_max_mm:in.4dot}}, miked at both ends: the step's floor in Setup 5 is cut from F, the far face in Setup 8 from N, so this sets the strap."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.depth_top_min_mm}}", "{{process.depth_top_max_mm}}"] }]
 milling_cuts = [
   { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
@@ -455,12 +538,12 @@ title = "Seat; hold-down hole from the seat"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 7/8 in parallel against each jaw. The blank upright on them, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
+holding = "The set's 5/32 in shim parallels, one against each jaw. The blank upright on them, a sawn end up (it becomes the seat), gripped on W (against the FIXED jaw) and E, N to the LEFT, centred on the jaws. Tap it down onto both shims with a soft mallet while closing the vise; both shims pinned. The lower {{process.seat_grip_mm:in.2dot}} of it is in the jaws: the faced seat stands at most {{process.seat_proud_max_mm:in.2dot}} above the jaw tops."
 datum = "Program dt-arbor-pedestal-03-seat. G54: X0 the near end N (the blank's left side), +X toward F; Y0 the fixed jaw's face (W), +Y toward it; Z0 the faced seat. The hold-down hole at X {{cad.hold_down_hole_z_from_min_mm:.3f}}, Y −{{cad.hold_down_hole_lateral_mm:.3f}} mm."
-diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the blank upright on two 7/8 in parallels, a sawn end up, F toward you, N away; the 1/2 in end mill, to scale, at Z0 on a pass wholly over the blank, running +X, faces the seat {{process.seat_skim_mm:in.3dot}} off the sawn end. The hold-down hole's place dashed; the #15 drill is the next picture's." }
-envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
-beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.depth_top_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
+diagram = { file = "diagrams/seat.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the blank upright on the two 5/32 in shim parallels, a sawn end up, F toward you, N away; the 1/2 in end mill, to scale, at Z0 on a pass wholly over the blank, running +X, faces the seat {{process.seat_skim_mm:in.3dot}} off the sawn end. The hold-down hole's place dashed; the #15 drill is the next picture's." }
+envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_parallel_height_mm}}", "{{process.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.blank_length_max_mm}}", parallel_height_mm = "{{process.seat_parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = [0, "{{process.seat_grip_mm}}"], section_mm = { x = "{{process.depth_top_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 instruction = "G54 X0 the near end N, Y0 the fixed jaw's face (W): edge finder (900 rpm)."
@@ -616,9 +699,9 @@ title = "Top end; apex hole: drill and tap 4-40 into the bore"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 7/8 in parallels back against the jaws. The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}."
+holding = "The 1/2 in parallels back against the jaws (lower, the jaws would close across the bore). The part upright, the SEAT down on both parallels, the strap up, gripped on W (against the FIXED jaw) and E, N to the RIGHT, centred on the jaws. Tap it down onto both parallels while closing the vise. The jaws grip the foot and the strap's lower {{process.upright_grip_mm:in.2dot}}, below the bore; the faced top end stands {{process.top_proud_mm:in.2dot}} above the jaw tops."
 datum = "Programs dt-arbor-pedestal-05-top-apex and dt-arbor-pedestal-06-apex-tap. G54: X0 the near end N (the RIGHT side), the part to −X; Y0 the fixed jaw's face (W), +Y toward it; Z0 the parallels' top (the seat). The apex hole at X −{{cad.apex_tap_z_from_min_mm:.3f}}, Y −{{cad.apex_tap_lateral_mm:.3f}} mm, the top at Z {{cad.envelope_y_mm:.3f}}. Every file starts with an M6 for its first tool."
-diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 7/8 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
+diagram = { file = "diagrams/apex.svg", alt = "From the front, 3 px/mm: the pedestal upright on the 1/2 in parallels, seat down, the strap up, N to the right, the moving jaw in front as an outline, its top below the bore; the 1/2 in end mill, to scale, on its first level on a pass wholly over the strap, running +X, faces the top end down to the crown's apex height. The #43 drill is the next picture's." }
 envelope = { x_span_mm = ["{{process.depth_top_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.apex_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.east_side_width_mm}}", along_jaws_mm = "{{process.depth_top_mm}}", part_height_mm = "{{process.upright_top_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.step_floor_mm}}", y = "{{cad.east_side_width_mm}}" }, vise_left = "other" }
@@ -705,18 +788,108 @@ feed = "hand"
 instruction = "Jog Z up clear, send G21, back the tap out by hand; blow the hole and the bore out."
 feed = "hand"
 
+# The strap pad Setup 8 props the strap on (rigidity, owner ruling
+# 2026-11-29: a shop-made sacrificial aluminium pad milled to the measured
+# gap; fixtures.dt-arbor-pedestal-strap-pad). Made once, after both
+# pedestals' Setup 6, and kept for later lots.
+[[setups]]
+machine_kind = "other"
+title = "The strap pad: measure the gap, face the pad to it"
+machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw. The pad blank (Setup 1) lying ACROSS the jaws on them, a 3/4 in face DOWN, gripped on its two sawn ends, centred along the jaws. Tap it down onto both stacks while closing the vise. Its lower {{process.pad_grip_mm:in.3dot}} is in the jaws; the face stops .08 short of each jaw, and the unfaced ends are sawn off after."
+datum = "Program dt-arbor-pedestal-07-pad. G54: X0 the blank's LEFT side, the blank to +X; Y0 the fixed jaw's face (the blank's end), +Y toward it; Z0 the pad's faced top, T (this setup's measured thickness) above the stacks' top. The file starts with an M6 for the end mill."
+diagram = { file = "diagrams/pad.svg", alt = "Across the jaws from the right end, 4 px/mm: the pad blank lying across the jaws on the 1 + 1/2 in stacks, a 3/4 in face down, its ends gripped {{process.pad_grip_mm:in.3dot}} deep; the 1/2 in end mill, to scale, on its first level on a pass over the blank's middle, running +X toward you, faces the middle down to Z0, T above the stacks, .08 short of each jaw. Upper right, from above: the faced blank, its two unfaced ends sawn off, leaves the pad." }
+envelope = { x_span_mm = ["{{process.pad_bar_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.pad_blank_length_max_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_bar_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pad_riser_height_mm}}", "{{process.pad_thickness_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pad_blank_length_max_mm}}", along_jaws_mm = "{{process.pad_bar_width_max_mm}}", part_height_mm = "{{process.pad_bar_thickness_max_mm}}", parallel_height_mm = "{{process.pad_riser_height_mm}}", overhang_mm = ["{{process.vise_pad_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# The blank spans the jaws, gripped on its ends, at the thinnest pad.
+beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.pad_blank_length_max_mm}}"], supports_mm = [0, "{{process.pad_blank_length_max_mm}}"], section_mm = { x = "{{process.pad_bar_width_max_mm}}", z = "{{process.pad_thickness_min_mm}}" } }
+
+[[setups.operations]]
+instruction = "A pad from an earlier lot on hand (its thickness marked on it): measure the gaps as below. It serves when its thickness is at most T; Setup 8 makes up the difference with feeler leaves. Thicker than T, or no pad: make one here."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Each pedestal, by its number: mic F to N across the foot, and F to the step's floor (the strap with the far face's stock) beside the bore; note both by the pedestal's number. Setup 8 sets its Z0 from this F to N."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "J, the moving jaw's top above Setup 8's stack: the 3/4 in + 1/2 in stack against the FIXED jaw as Setup 8 sets it, the jaws open; the end mill touched on the stack's top and on the moving jaw's top, the DRO in inches. J = the jaw's Z less the stack's, about {{process.foot_grip_mm:in.3dot}}."
+instruction_detailed = "Setup 8's 3/4 in + 1/2 in stack against the FIXED jaw, the jaws open. Console M6 T1. Send G20. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack's top: note the DRO Z. Raise Z; the same on the moving jaw's top beside the stack: note the DRO Z. J = the second less the first. Raise Z; send G21. Take the stack out before op 470's stacks go in."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Each pedestal's gap: its F to N less its F to the floor less J, about {{process.strap_gap_mm:in.3dot}}. T, the pad's thickness: the smaller gap less .001. Note both gaps and T."
+feed = "hand"
+
+[[setups.operations]]
+steps = [
+  { kind = "stop", text = "T under {{process.pad_thickness_min_mm:in.3dot}} or over {{process.pad_thickness_max_mm:in.3dot}}: stop and tell the owner with the readings." },
+]
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Before the blank goes in, G54 Z0: T above the stacks' top, the end mill touched on the fixed-jaw stack, the jaws open."
+instruction_detailed = "The 1 in + 1/2 in stacks in place and the jaws open: console M6 T1 (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). Jog it over the fixed-jaw stack, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: G10 L20 P1 Z(0.051 − T × 25.4), T in inches. Raise Z."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The blank clamped as Holding says: G54 X0 its LEFT side, Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "The blank clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the blank, G10 L20 P1 Y-2.540; on the blank's LEFT side from the left, G10 L20 P1 X-2.540."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "em-half"
+drilling = "none"
+sizing = "other"
+instruction = "Run dt-arbor-pedestal-07-pad (M6 T1; set 2450): face the middle down to Z0 in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, stopping .08 short of each jaw: each level opens with a full-width pass by the fixed jaw, then passes no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the faced middle's thickness near each end."
+settings = "em-half-carbide-1018-3439-face"
+inspection = "Thickness T to T less .001 near each end of the faced middle, micrometers."
+gauge_checks = "other"
+milling_cuts = [
+  { name = "pad", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = [0, "{{process.pad_bar_width_max_mm}}"] },
+]
+
+[[setups.operations]]
+instruction = "Over T: clamp it again as before; send $#, note the G54 line's Z; G10 L2 P1 Z(that Z − (the reading − T) × 25.4); run dt-arbor-pedestal-07-pad again. Under T less .001: stop and tell the owner with the readings."
+feed = "hand"
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "saw"
+drilling = "none"
+sizing = "other"
+instruction = "Saw off the two unfaced ends, the faced top up in the saw's vise: each cut just inside the faced middle, the step at the end to the waste; the second cut {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} from the first. File the burrs off the sawn ends, not the faced top or the face under it. Mark T on an edge: the pad stays with this job's tools."
+inspection = "The pad {{process.pad_length_min_mm:in.2f}}–{{process.pad_length_max_mm:in.2f}} long, calipers; no unfaced step left on its top."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.pad_length_min_mm}}", "{{process.pad_length_max_mm}}"] }]
+feed = "hand"
+
 [[setups]]
 machine_kind = "other"
 title = "Far face to the depth; flanks and crown"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Before clamping, mic F to N across the foot and note it (Z0 is set from it). The 3/4 in + 1/2 in stack against the FIXED jaw only. The part F UP, the near end N of the foot down on that stack; the foot gripped between the jaws by the seat (against the FIXED jaw) and the foot top (the moving jaw), centred on the jaws; the strap stands out over the moving jaw, {{process.foot_grip_mm:in.3dot}} of the foot's height in the jaws. Tap the foot down onto the stack while closing the vise firmly. The outline is cut above the jaw tops."
-datum = "Program dt-arbor-pedestal-07-outline. G54: X0 the bore's centre, +X toward W; Y0 the seat (the fixed jaw's face), the part to −Y, set from the bore: its centre at Y −{{cad.arbor_bore_height_mm:.3f}}; Z0 N (the stack's top), set from F and the miked F to N. The crown about the bore, its apex at Y −{{cad.envelope_y_mm:.3f}}; the flanks' roots at the foot top, Y −{{cad.foot_top_height_mm:.3f}} mm. The file starts with an M6 for the end mill."
-diagram = { file = "diagrams/outline.svg", alt = "Plan from above, fixed jaw at the top, 4.6 px/mm: the pedestal far face up, the foot gripped by the seat (fixed jaw) and the foot top (moving jaw) on the 3/4 + 1/2 in stack at the fixed jaw (hidden), the strap over the moving jaw, W to the right; the 1/2 in end mill, to scale, on the far face's first level on a pass wholly over the strap, running +X; then the outline profiles one flank, round the crown about the bore, and down the other flank, through the strap." }
+holding = "Z0 is set from this pedestal's F-to-N reading (op 430). The 3/4 in + 1/2 in stack against the FIXED jaw only. The part F UP, the near end N of the foot down on that stack; the foot gripped between the jaws by the seat (against the FIXED jaw) and the foot top (the moving jaw), centred on the jaws; the strap stands out over the moving jaw, {{process.foot_grip_mm:in.3dot}} of the foot's height in the jaws. Tap the foot down onto the stack while closing the vise firmly. Then the pad (Setup 7) under the strap, on the moving jaw's top, its faced top up and its inner end on the foot top, centred under the strap: it carries the strap from the foot top to {{process.pad_reach_mm:in.2dot}} short of the crown's apex. The outline is cut above the jaw tops and round the pad."
+datum = "Program dt-arbor-pedestal-08-outline. G54: X0 the bore's centre, +X toward W; Y0 the seat (the fixed jaw's face), the part to −Y, set from the bore: its centre at Y −{{cad.arbor_bore_height_mm:.3f}}; Z0 N (the stack's top), set from F and the miked F to N. The crown about the bore, its apex at Y −{{cad.envelope_y_mm:.3f}}; the flanks' roots at the foot top, Y −{{cad.foot_top_height_mm:.3f}} mm. The file starts with an M6 for the end mill."
+diagram = { file = "diagrams/outline.svg", alt = "Plan from above, fixed jaw at the top, 4.6 px/mm: the pedestal far face up, the foot gripped by the seat (fixed jaw) and the foot top (moving jaw) on the 3/4 + 1/2 in stack at the fixed jaw (hidden), the strap over the moving jaw, W to the right; the pad on the moving jaw's top under the strap, from the foot top toward the bore, inside the outline; the 1/2 in end mill, to scale, on the far face's first level on a pass wholly over the strap, running +X; then the outline profiles one flank, round the crown about the bore, and down the other flank, through the strap." }
 envelope = { x_span_mm = ["{{cad.east_side_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.foot_riser_height_mm}}", "{{process.depth_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.foot_riser_height_mm}}", "{{cad.strap_outer_face_z_from_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.foot_top_height_mm}}", along_jaws_mm = "{{cad.east_side_width_mm}}", part_height_mm = "{{process.depth_top_mm}}", parallel_height_mm = "{{process.foot_riser_height_mm}}", overhang_mm = ["{{process.vise_foot_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+# The cantilever from the foot leaves the pad out (it only pushes up, and
+# prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "y", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.foot_top_height_mm}}"], section_mm = { x = "{{process.strap_net_width_mm}}", z = "{{cad.strap_outer_face_depth_mm}}" }, vise_left = "other" }
+
+[[setups.operations]]
+instruction = "The part clamped: the pad under the strap. Slide it in from the top end along the moving jaw's top, its faced top up, until it stops on the foot top; centred, about .10 of the strap beyond each side. It goes in with a light drag. This pedestal's gap (Setup 7) .0015 or more over T + .001: feeler leaves under the pad make up the difference to within .001. The pad stays until the file has run; take it out before the vise opens."
+feed = "hand"
+
+[[setups.operations]]
+steps = [
+  { kind = "stop", text = "The pad will not go in, rocks on the jaw's top or lifts the strap: stop and tell the owner." },
+]
+feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 X0 and Y from the bore: edge finder (900 rpm) on its walls; the seat is Y0, {{cad.arbor_bore_height_in:.3dot}} from the bore's centre (the jaws close on the foot: nothing else is reachable)."
@@ -724,7 +897,7 @@ instruction_detailed = "Edge finder (900 rpm) in the bore, its tip .10 below F. 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Before dt-arbor-pedestal-07-outline cuts W away: edge finder on W from the right (+X), its tip .10 below F. Send G20 (the DRO reads inches): the DRO X less .100 (the finder's radius) is the bore from W. Send G21."
+instruction = "Before dt-arbor-pedestal-08-outline cuts W away: edge finder on W from the right (+X), its tip .10 below F. Send G20 (the DRO reads inches): the DRO X less .100 (the finder's radius) is the bore from W. Send G21."
 inspection = "Bore from W {{cad.arbor_bore_lateral_min_in:.3dot}}–{{cad.arbor_bore_lateral_max_in:.3dot}}, the DRO X less .100."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.arbor_bore_lateral_band_mm}}" }]
 feed = "hand"
@@ -736,11 +909,11 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: N, from F. The end mill touched on F over the foot, Z set to the F-to-N reading noted before clamping."
+instruction = "G54 Z0: N, from F. The end mill touched on F over the foot, Z set to this pedestal's F-to-N reading (op 430)."
 instruction_detailed = "Console M6 T1. MDI G0 X0 Y-2.540: the cutter over the foot. Spindle stopped, its tip just dragging a .002 feeler leaf on F: G10 L20 P1 Z(the F-to-N reading × 25.4 + 0.051)."
 feed = "hand"
 
-# dt-arbor-pedestal-07-outline stays on the chart setting, its cuts as they were: the outline finish
+# dt-arbor-pedestal-08-outline stays on the chart setting, its cuts as they were: the outline finish
 # (.410 deep) is deeper than any measured cut, and the outline rough (.187
 # wide) and the far face (.200 stepover) are wider. Owner (Pedro),
 # 2026-11-22, on re-cutting them: deep walls, "log new dechatter issues to
@@ -759,7 +932,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-07-outline (M6 T1; set 2650): face F down to Z {{cad.near_end_depth_mm:in.4dot}} in two {{process.far_face_level_mm:in.3dot}} levels; then profile the outline, climb, plunging beside a flank's root: three levels {{process.outline_finish_stock_mm:in.3dot}} off it, then one full-depth finish pass on it, {{process.outline_depth_mm:in.3dot}} deep from the far face ({{process.outline_past_mm:in.3dot}} past the strap's outer face, into the step). Unclamp; mic the depth."
+instruction = "Run dt-arbor-pedestal-08-outline (M6 T1; set 2650): face F down to Z {{cad.near_end_depth_mm:in.4dot}} in two {{process.far_face_level_mm:in.3dot}} levels; then profile the outline, climb, plunging beside a flank's root: three levels {{process.outline_finish_stock_mm:in.3dot}} off it, then one full-depth finish pass on it, {{process.outline_depth_mm:in.3dot}} deep from the far face ({{process.outline_past_mm:in.3dot}} past the strap's outer face, into the step). Unclamp; mic the depth."
 settings = "endmill-carbide-3fl-1-2-1018-cf"
 inspection = "Depth {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} (the far face to the near end), miked across the foot; strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick, miked beside the bore."
 gauge_checks = [
@@ -773,7 +946,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up again from the bore (as the setup's first op) and touch F again, Z set to the new F-to-N reading (as its Z0 op); run dt-arbor-pedestal-07-outline again (F faces down to the depth; the outline's passes recut on line). Depth under its band, or the strap outside its band: stop and tell the owner with the reading."
+instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up again from the bore (as the setup's first op) and touch F again, Z set to the new F-to-N reading (as its Z0 op); run dt-arbor-pedestal-08-outline again (F faces down to the depth; the outline's passes recut on line). Depth under its band, or the strap outside its band: stop and tell the owner with the reading."
 feed = "hand"
 
 [[setups]]

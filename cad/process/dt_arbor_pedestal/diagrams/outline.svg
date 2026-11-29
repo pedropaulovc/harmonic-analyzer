@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Plan from above, fixed jaw at the top: +Y up, +X (toward W) right. Y0 the seat at the fixed jaw's face, X0 the bore. The 3/4 + 1/2 in stack (1/8 in thick) under the foot's near end N against the fixed jaw only: hidden; its length not on record (drawn along the jaw). The 1/2 in end mill (58.4 px) on dt-arbor-pedestal-07-outline's first far-face level Z 28.702, pass Y -29.205 (wholly over the strap), running +X (NC line 41). It stands over the moving jaw below the strap, 15.5 mm above the jaw tops (foot_grip_mm 13.195); the outline's last level, Z 17.53, is 4.3 mm above them. -->
+  <!-- Plan from above, fixed jaw at the top: +Y up, +X (toward W) right. Y0 the seat at the fixed jaw's face, X0 the bore. The 3/4 + 1/2 in stack (1/8 in thick) under the foot's near end N against the fixed jaw only: hidden; its length not on record (drawn along the jaw). The pad (Setup 7) on the moving jaw's top under the strap, drawn over it: the 3/4 in bar (X -9.525 to 9.525), its inner end on the foot top (Y -5.080), 1.25 in long (1.20-1.30), to Y -36.830; the moving jaw drawn to past it (its length not on record). The 1/2 in end mill (58.4 px) on dt-arbor-pedestal-08-outline's first far-face level Z 28.702, pass Y -29.205 (wholly over the strap), running +X (NC line 41). It stands over the moving jaw below the strap, 15.5 mm above the jaw tops (foot_grip_mm 13.195); the outline's last level, Z 17.53, is 4.3 mm above them and runs round the pad. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 7 (dt-arbor-pedestal-07-outline), plan 4.6 px/mm: F faced first, level 1; then the flanks and the crown</text>
+  <text class="title" x="20" y="22">Setup 8 (dt-arbor-pedestal-08-outline), plan 4.6 px/mm: F faced first, level 1; then the flanks and the crown</text>
   <path class="clamp" d="M43 30L385 30L382 38L385 46L382 54L385 62L385 70L43 70Z"/>
   <text class="label-on-clamp" x="66" y="56">fixed jaw</text>
-  <path class="clamp" d="M43 93.37L385 93.37L382 100.57L385 107.77L382 114.96L385 122.16L382 129.36L385 136.56L382 143.75L385 150.95L382 158.15L385 165.35L382 172.54L385 179.74L382 186.94L385 194.14L382 201.33L385 208.53L385 215.73L43 215.73Z"/>
+  <path class="clamp" d="M43 93.37L385 93.37L382 100.57L385 107.77L382 114.96L385 122.16L382 129.36L385 136.56L382 143.75L385 150.95L382 158.15L385 165.35L382 172.54L385 179.74L382 186.94L385 194.14L382 201.33L385 208.53L382 215.73L385 222.93L382 230.12L385 237.32L382 244.52L385 251.72L385 255L43 255Z"/>
   <text class="label-on-clamp" x="66" y="111.37">moving jaw</text>
   <rect class="hidden" x="43" y="70" width="342" height="14.6"/>
   <rect class="part-removed" x="195.09" y="93.37" width="109.83" height="231.34"/>
@@ -14,6 +14,11 @@
   <line class="centre-line" x1="185.6" y1="274.47" x2="314.4" y2="274.47"/>
   <line class="centre-line" x1="250" y1="208" x2="250" y2="336.8"/>
   <line class="hidden" x1="195.09" y1="93.37" x2="304.91" y2="93.37"/>
+  <rect class="fixture-support" x="206.2" y="93.37" width="87.6" height="146.05"/>
+  <line class="leader" x1="400" y1="226" x2="293.8" y2="226"/>
+  <circle class="leader-dot" cx="293.8" cy="226" r="2"/>
+  <text class="label" x="404" y="222">the pad (Setup 7) on the moving jaw's top,</text>
+  <text class="label" x="404" y="238">under the strap, its end on the foot top</text>
   <circle class="datum" cx="250" cy="274.47" r="3.5"/>
   <text class="datum-label" x="186.2" y="278.47" text-anchor="end">X0: the bore</text>
   <circle class="datum" cx="112" cy="70" r="3.5"/>

@@ -28,9 +28,15 @@ the far face's stock on the stacks: dt-arbor-pedestal-04-step-bore mills the ste
 (which opens the hold-down hole), then spots and drills (V) the arbor
 bore through the strap. Upright on the seat: dt-arbor-pedestal-05-top-apex faces the top end to the
 height, spots and drills #43 from the apex into the bore; dt-arbor-pedestal-06-apex-tap brings the
-tap guide over it for tapping by hand. Far face up, the foot gripped
-between the jaws by the seat and the foot top: dt-arbor-pedestal-07-outline faces the far face to
-the depth and profiles the flanks and the crown through the strap.
+tap guide over it for tapping by hand. The pad Setup 8 props the strap on:
+a length of 1/2 x 3/4 in 6061 bar lying across the jaws on parallels,
+gripped on its sawn ends; dt-arbor-pedestal-07-pad faces its middle to the
+thickness the operator measured (the gap between the moving jaw's top and
+the strap's underside), stopping short of each jaw, then the unfaced ends
+are sawn off. Far face up, the foot gripped between the jaws by the seat
+and the foot top, the pad on the moving jaw's top under the strap:
+dt-arbor-pedestal-08-outline faces the far face to the depth and profiles
+the flanks and the crown through the strap, round the pad.
 
 Work frames (G54), each set in its setup:
 - dt-arbor-pedestal-01-width: X0 the blank's left end, Y0 the fixed jaw (the far face's bar
@@ -43,7 +49,10 @@ Work frames (G54), each set in its setup:
   top (the far face's bar face).
 - dt-arbor-pedestal-05-top-apex/dt-arbor-pedestal-06-apex-tap: X0 the near end (the RIGHT side), Y0 the fixed jaw (W), Z0 the
   parallels' top (the seat).
-- dt-arbor-pedestal-07-outline: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
+- dt-arbor-pedestal-07-pad: X0 the pad blank's LEFT side, Y0 the fixed jaw
+  (the blank's end), Z0 the pad's faced top, the measured thickness above
+  the stacks' top.
+- dt-arbor-pedestal-08-outline: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
   Z0 the parallel's top (the near end).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -83,7 +92,8 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ),
     ("dt-arbor-pedestal-05-top-apex", (("top",), ("apex_spot",), ("apex_drill",))),
     ("dt-arbor-pedestal-06-apex-tap", ("tap_apex",)),
-    ("dt-arbor-pedestal-07-outline", ("far_face", "outline")),
+    ("dt-arbor-pedestal-07-pad", ("pad",)),
+    ("dt-arbor-pedestal-08-outline", ("far_face", "outline")),
 )
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held, and the tap file before its retract
@@ -131,7 +141,7 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face; the
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745). In
-# dt-arbor-pedestal-07-outline the strap stands over the moving jaw's body: its keep-out runs 4 in
+# dt-arbor-pedestal-08-outline the strap stands over the moving jaw's body: its keep-out runs 4 in
 # out from the foot top, past the strap's end.
 JAW_DEPTH_MM = IN
 JAW_BODY_MM = 4 * IN
@@ -144,6 +154,20 @@ PLAN_TOL_MM = 0.01
 # A drill may sit this far outside its hole's band (the band's inch limits
 # and the tool's inch size each rounded to mm).
 BAND_TOL_MM = 0.001
+# Rigidity (traveler rule T9, the shop's screening limit, owner ruling
+# 2026-11-28): no cut, drilled or tapped station more than about 1 in past
+# the jaws or a support with nothing under it.
+REACH_MAX_MM = IN
+# The pad under the strap in dt-arbor-pedestal-08-outline is centred by eye (about .10 of the
+# strap each side): its sides may lie this far off its place.
+PAD_PLACE_MM = 0.5
+# The pad is faced this much under the strap's measured gap: it slides in
+# under the strap with a light drag.
+PAD_UNDER_MM = 0.0254
+# dt-arbor-pedestal-07-pad grips the pad blank by its ends: its face stops
+# this far short of each jaw's face, between unfaced rims that are sawn off.
+# Each level's first pass there is a slot (no edge to run off).
+PAD_RIM_MM = 2.0
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -314,6 +338,17 @@ def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[fl
         )
     first = y[1] + radius - step
     return [_r(first - k * step) for k in range(n)]
+
+
+def _between_stations(
+    y: tuple[float, float], radius: float, max_step: float
+) -> list[float]:
+    """Zigzag pass stations for a face ``y`` (low, high) bounded by stock at
+    both edges: from the high edge, the cutter's edge on each, equal steps of
+    at most ``max_step`` between."""
+    first, last = y[1] - radius, y[0] + radius
+    n = math.ceil((first - last) / max_step - 1e-9)
+    return [_r(first - k * (first - last) / n) for k in range(n + 1)]
 
 
 def _face(
@@ -507,12 +542,12 @@ def context(
     far_step_max = p["far_face_stepover_max_mm"]
     level_max = p["face_step_max_mm"]
     # Three settings: the faces (dt-arbor-pedestal-01-width to dt-arbor-pedestal-03-seat, dt-arbor-pedestal-05-top-apex), the step (dt-arbor-pedestal-04-step-bore), and the
-    # far face with the outline (dt-arbor-pedestal-07-outline, one Job, one speed).
+    # far face with the outline (dt-arbor-pedestal-08-outline, one Job, one speed).
     face_rpm, face_feed = _setting(plan, shop, "width")
     step_rpm, step_feed = _setting(plan, shop, "step")
     outline_rpm, outline_feed = _setting(plan, shop, "far face")
     groups = (
-        ("width", ("width", "depth", "seat", "top")),
+        ("width", ("width", "depth", "seat", "top", "pad")),
         ("step", ("step",)),
         ("far face", ("far face", "outline rough", "outline finish")),
     )
@@ -533,9 +568,11 @@ def context(
                 _cut(plan, name, "radial_woc_mm"), stepover, abs_tol=1e-6
             ):
                 raise ValueError(f"'{name}' radial_woc_mm is not process.{key}")
+    if not math.isclose(_cut(plan, "pad", "radial_woc_mm"), em, abs_tol=1e-6):
+        raise ValueError("'pad' radial_woc_mm is not the end mill's diameter (each level opens with a slot)")
     if not math.isclose(_cut(plan, "seat", "axial_doc_mm"), seat_skim, abs_tol=1e-6):
         raise ValueError("'seat' axial_doc_mm is not process.seat_skim_mm")
-    for name in ("width", "depth", "top"):
+    for name in ("width", "depth", "top", "pad"):
         if not math.isclose(_cut(plan, name, "axial_doc_mm"), level_max, abs_tol=1e-6):
             raise ValueError(f"'{name}' axial_doc_mm is not process.face_step_max_mm")
     width_levels = _levels(blank_x, width, level_max)
@@ -734,7 +771,7 @@ def context(
         - p["r8_collet_gauge_mm"]
     )
     _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
-    # The dt-arbor-pedestal-07-outline beam's strap section: the crown's Ø less the bore's largest.
+    # The dt-arbor-pedestal-08-outline beam's strap section: the crown's Ø less the bore's largest.
     _agree(plan, "strap_net_width_mm", 2 * g["radius"] - g["bore_dia"][1])
     # dt-arbor-pedestal-04-step-bore's air prove-out: Z0 raised by the least .1 in multiple that puts
     # the drill's point CLEAR_MM above the uncut near end.
@@ -751,6 +788,72 @@ def context(
         ("step_floor_max_mm", floor + share),
     ):
         _agree(plan, key, value)
+
+    # Setups 4 and 6 (rigidity, owner 2026-11-29): the jaws grip enough of
+    # the upright part that its top stands within REACH_MAX_MM of their
+    # tops: Setup 4 on the set's 5/32 in shim parallels, Setup 6 on its 1/2 in
+    # pair, whose jaw tops stay below the bore (the vise does not close
+    # across it).
+    seat_grip = jaw - p["seat_parallel_height_mm"]
+    _agree(plan, "seat_grip_mm", seat_grip)
+    for key, proud, what in (
+        ("seat_proud_max_mm", upright_top - seat_grip, "the faced seat"),
+        ("top_proud_mm", top - upright_grip, "the faced top end"),
+    ):
+        _agree(plan, key, proud)
+        if proud > REACH_MAX_MM:
+            raise ValueError(
+                f"{what} stands {proud:.3f} above the jaw tops, over {REACH_MAX_MM:g}"
+            )
+    if upright_grip >= g["crown_y"] - g["bore_dia"][1] / 2:
+        raise ValueError("Setup 6's jaw tops reach the bore")
+
+    # The pad (rigidity, owner 2026-11-29: a shop-made sacrificial 6061 pad,
+    # no gauge blocks under a cut). In dt-arbor-pedestal-08-outline it lies on the moving jaw's
+    # top under the strap, its inner end on the foot top, and fills the gap
+    # up to the strap's underside: the step's floor above N less the jaw
+    # tops. The near end and the floor each take a share of the strap's
+    # band; the pad is faced PAD_UNDER_MM under the smaller of the two
+    # pedestals' measured gaps.
+    gap = (depth - strap) - foot_grip
+    _agree(plan, "strap_gap_mm", gap)
+    pad_min, pad_max = p["pad_thickness_min_mm"], p["pad_thickness_max_mm"]
+    if not (
+        pad_min <= gap - 2 * share - PAD_UNDER_MM
+        and gap + 2 * share - PAD_UNDER_MM <= pad_max
+    ):
+        raise ValueError(
+            f"the strap's gap {gap:.3f} ± {2 * share:.3f}, less {PAD_UNDER_MM}, is not inside the pad's [{pad_min}, {pad_max}]"
+        )
+    (rx, ry), (tx, ty) = g["root"], g["tangent"]
+    pad_w = p["pad_bar_width_max_mm"]
+    pad_half = pad_w / 2 + PAD_PLACE_MM
+    pad_len_min, pad_len_max = p["pad_length_min_mm"], p["pad_length_max_mm"]
+    pad_end = foot_top + pad_len_max
+    if pad_end >= ty or pad_half >= rx + (tx - rx) * (pad_end - ry) / (ty - ry):
+        raise ValueError("the pad reaches the outline: the cutter would meet it")
+    reach = top - (foot_top + pad_len_min)
+    _agree(plan, "pad_reach_mm", reach)
+    if reach > REACH_MAX_MM:
+        raise ValueError(f"the crown's apex stands {reach:.3f} past the pad, over {REACH_MAX_MM:g}")
+    # dt-arbor-pedestal-07-pad: a length of the bar lying across the jaws on
+    # its broad face on the stacks, gripped on its sawn ends, its middle
+    # faced from the thickest bar down to Z0 (the pad's top), PAD_RIM_MM
+    # short of each jaw; the shortest blank's face holds the longest pad and
+    # a saw cut at each end.
+    pad_blank_min, pad_blank_max = (
+        p["pad_blank_length_min_mm"],
+        p["pad_blank_length_max_mm"],
+    )
+    kerf = p["kerf_in"] * IN
+    pad_face_y = (-pad_blank_min + PAD_RIM_MM, -PAD_RIM_MM)
+    if pad_face_y[1] - pad_face_y[0] < pad_len_max + 2 * kerf:
+        raise ValueError("the pad blank's faced middle does not hold a pad and two saw cuts")
+    pad_grip = jaw - p["pad_riser_height_mm"]
+    _agree(plan, "pad_grip_mm", pad_grip)
+    _agree(plan, "vise_pad_inset_mm", -(jaw_w - pad_w) / 2)
+    pad_top = p["pad_bar_thickness_max_mm"] - pad_min
+    pad_levels = _levels(pad_top, 0.0, level_max)
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -788,6 +891,10 @@ def context(
         "top": ((-height, 0.0), (-width, 0.0), (0.0, upright_top)),
         "outline": ((-half, half), (-top, 0.0), (0.0, height)),
     }
+    # The pad blank in dt-arbor-pedestal-07-pad's frame: not the part, a box (the runtime
+    # builds it); faced from the thickest bar to the thinnest pad.
+    pad_box = ((0.0, pad_w), (-pad_blank_max, 0.0), (-pad_min, 0.0))
+    stocks["pad"] = ((0.0, pad_w), (-pad_blank_max, 0.0), (-pad_min, pad_top))
     # Every frame lands the part where its stock says.
     for key, frame in frames.items():
         (x0, x1), (y0, y1), (z0, z1) = stocks[key]
@@ -890,6 +997,15 @@ def context(
             (-width, 0.0),
             strap_x[1] - strap_x[0],
         ),
+        "pad": (
+            "pad",
+            pad_levels,
+            pad_top,
+            run((0.0, pad_w)),
+            _between_stations(pad_face_y, r, step_max),
+            pad_face_y,
+            pad_w,
+        ),
         "far_face": (
             "outline",
             far_levels,
@@ -901,7 +1017,7 @@ def context(
         ),
     }
 
-    # The outline in the dt-arbor-pedestal-07-outline frame, in cutting order: up the side at +X
+    # The outline in the dt-arbor-pedestal-08-outline frame, in cutting order: up the side at +X
     # (the model's west flank), over the crown, down the other: clockwise
     # seen from above, climb with the clockwise spindle.
     def model_xy(point: tuple[float, float]) -> tuple[float, float]:
@@ -986,7 +1102,7 @@ def context(
                 ],
             }
         )
-    # dt-arbor-pedestal-07-outline is one Job: the far face, then the outline, same tool and speed.
+    # dt-arbor-pedestal-08-outline is one Job: the far face, then the outline, same tool and speed.
     outline_job = jobs[-1]
     outline_job["label"] = "far face and outline"
     outline_job.update(rpm=outline_rpm, feed=outline_feed, plunge=outline_feed)
@@ -1138,8 +1254,10 @@ def context(
 
     # Keep-outs. Lying: the jaws beside the gripped span from the stacks' top
     # to the jaw top, across the jaw width. Upright: the jaws grip the sides
-    # from the parallels' top to the jaw top. dt-arbor-pedestal-07-outline: the fixed jaw behind the
-    # seat, the moving jaw's body under the strap from the foot top out.
+    # from the parallels' top to the jaw top. dt-arbor-pedestal-07-pad: the jaws on the
+    # pad blank's ends, their tops over the thinnest pad's face (Z0).
+    # dt-arbor-pedestal-08-outline: the fixed jaw behind the seat, the moving jaw's body under
+    # the strap from the foot top out, and the pad on it under the strap.
     jaw_w = p["vise_jaw_width_mm"]
 
     def jaws(
@@ -1163,7 +1281,7 @@ def context(
             _box("fixed-jaw parallels", span, (y[1] - t, y[1]), 0.0),
         ]
 
-    seat_jaw_top = upright_grip - (blank_min - seat_skim)
+    seat_jaw_top = seat_grip - (blank_min - seat_skim)
     keep = {
         "width": jaws(lying_grip, (0.0, blank_max), (-blank_z, 0.0)),
         "depth": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0)),
@@ -1182,11 +1300,16 @@ def context(
                 0.0,
             ),
         ],
+        "pad": jaws(pad_grip - pad_min, (0.0, pad_w), (-pad_blank_min, 0.0)),
     }
     bore_keep = keep["step"] + stacks((-upright_top, 0.0), (-width, 0.0))
-    # In dt-arbor-pedestal-07-outline the foot stands to the far face: the outline's cutter misses it.
+    # In dt-arbor-pedestal-08-outline the foot stands to the far face: the outline's cutter
+    # misses it. The pad, the widest bar centred to PAD_PLACE_MM and the
+    # longest pad on the foot top, up to the strap's underside: the outline's
+    # last level, outline_past_mm below that, runs round it.
     outline_keep = keep["outline"] + [
-        _box("foot", (-half, half), (-foot_top, 0.0), depth)
+        _box("foot", (-half, half), (-foot_top, 0.0), depth),
+        _box("pad", (-pad_half, pad_half), (-pad_end, -foot_top), depth - strap),
     ]
 
     tn = numbers
@@ -1195,6 +1318,11 @@ def context(
     def face_checks(key: str, boxes: list[dict[str, Any]]) -> list[list[Any]]:
         _frame_key, levels, face_top, _xs, _ys, y, span = faces[key]
         engagement = far_step_max if key == "far_face" else step_max
+        # The pad's face lies between its unfaced rims: each level opens
+        # with a slot, and the cutter reaches the rims, not past them.
+        overhang = FACE_OVERHANG_MM
+        if key == "pad":
+            engagement, overhang = em, 0.0
         return [
             *[
                 [
@@ -1205,7 +1333,7 @@ def context(
                         "max_engagement": engagement,
                         "radius": r,
                         "span": span,
-                        "overhang": FACE_OVERHANG_MM,
+                        "overhang": overhang,
                     },
                 ]
                 for z in levels
@@ -1230,7 +1358,11 @@ def context(
             ["keep_out", {"radius": radius, "boxes": boxes}],
         ]
 
-    for name, key in (("dt-arbor-pedestal-01-width", "width"), ("dt-arbor-pedestal-02-depth", "depth")):
+    for name, key in (
+        ("dt-arbor-pedestal-01-width", "width"),
+        ("dt-arbor-pedestal-02-depth", "depth"),
+        ("dt-arbor-pedestal-07-pad", "pad"),
+    ):
         face_top = faces[key][2]
         expect += [
             [
@@ -1348,7 +1480,7 @@ def context(
         ["dt-arbor-pedestal-06-apex-tap", "air_feed", {"z_top": top}],
     ]
 
-    name = "dt-arbor-pedestal-07-outline"
+    name = "dt-arbor-pedestal-08-outline"
     expect += [
         [
             name,
@@ -1387,6 +1519,7 @@ def context(
         "step": step_path,
         "comment": COMMENT,
         "frames": frames,
+        "pad": pad_box,
         "names": names,
         "numbers": numbers,
         "jobs": jobs,
@@ -1410,6 +1543,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         )
         for key, frame in ctx["frames"].items()
     }
+    models["pad"] = rt.box(doc, "Pad blank", *ctx["pad"])
     ops: dict[str, Any] = {}
     for section in ctx["jobs"]:
         target = rt.job(

@@ -197,6 +197,21 @@ purchase = "Saw a 5 in length off the owned 1/2 x 6 in 6061-T6511 flat (stock.60
 note = "Not made: shop-made from owned stock. Gripped in the PM 6 in vise on parallels across its 5 in length; the sheet blank is bonded to its top with consumables.hold-painters-tape-ca."
 pieces = 1
 
+# MHA-DT-02 arbor pedestal Setup 8's strap pad (rigidity, owner ruling
+# 2026-11-29: a shop-made sacrificial aluminium pad milled to the measured
+# gap under the strap; no gauge blocks under a cut). Its sizes and the gap
+# it is faced to are the plan's (cad/process/dt_arbor_pedestal/plan.toml
+# [parameters] pad_*, strap_gap_mm); cam:dt_arbor_pedestal keeps the
+# outline's cutter off it.
+[fixtures.dt-arbor-pedestal-strap-pad]
+name = "Arbor pedestal strap pad, 6061, shop-made"
+kind = "support_pad"
+status = "to_make"
+supply = "shop_made"
+purchase = "Make from the owned 1/2 x 3/4 in 6061-T6511 bar (stock.6061-flat-1-2x3-4): a length sawn, gripped on its ends and faced on its 3/4 in face by dt-arbor-pedestal-07-pad to the thickness T measured on the job, its unfaced ends sawn off. Process, sizes and T's band: cad/process/dt_arbor_pedestal/plan.toml (Setups 1 and 7, [parameters] pad_*)."
+note = "Interface: the faced top and the bar face under it, T apart (T marked on it), the bar's width and the sawn length as the plan prints them. It lies on the PM vise's moving-jaw top under the pedestal's strap in Setup 8, its inner end on the foot top, centred, and comes out after the outline file. Kept for later lots; a pad thicker than a later lot's T is made again."
+pieces = 1
+
 # --- MHA-PD-06 disc cutting arbor (#2412) -----------------------------------
 
 # The reducer disc (MHA-PD-06, 150T 48DP, .118 thick at Ø3.1655) cannot take
