@@ -292,7 +292,7 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool on centre, spindle running, cutting oil. DRO X reads the diameter. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's R1/64 (.016) fillet, still under the head's rim, .068 a side above the spigot). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage. Plunge at the .001 in/rev cross feed to DRO X the miked Ø, no further: the nose cuts the AR's fillet out of the root and leaves its own corner, the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX. Back out in X and unlock the carriage."
+instruction = "Sharp-nose tool on centre, spindle running, cutting oil. DRO X reads the diameter. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's R1/64 (.016) fillet, still under the head's rim, .068 a side above the spigot). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage. Feed the plunge by hand on the cross-slide handwheel (power feed off), light and steady, slowing over the last .010 on the radius, and stop at DRO X the miked Ø, no further: the nose cuts the AR's fillet out of the root and leaves its own corner, the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX. Back out in X and unlock the carriage."
 settings = "sm-end-plug-sharp-nose-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
@@ -300,7 +300,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Root out (Op 120). A fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Op 120 (the carriage relocked on the shoulder face). A step at the root (the plunge stopped short): plunge again to the reading. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "Root out (Op 120). A fillet still showing: the tool did not reach the spigot or its nose has worn round; stone the nose sharp, touch on again and repeat Op 120 from the start. A step at the root (the plunge stopped short): unlocked carriage, bring the flank onto the shoulder face again until it just marks and relock the carriage, then plunge by hand again to the DRO X reading. A groove into the spigot or the shoulder face (plunged past), or the spigot next to the root under the recorded bore less {{cad.step_clearance_max_in:.3dot}}: scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups]]
 machine_kind = "other"
