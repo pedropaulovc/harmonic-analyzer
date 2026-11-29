@@ -35,6 +35,7 @@ from __future__ import annotations
 import math
 
 import _config
+import sm_gooseneck_arm_seat as seat
 import sm_gooseneck_geom as geom
 from _package_units import drawing_unit
 
@@ -81,9 +82,21 @@ BEND_RADIUS_CALLOUT = "TUBE CENTERLINE"
 # at three places it read as a .XXX-toleranced wall (machinist review of the
 # v49 release, PR #2677, over_specification).
 TUBE_OD_CALLOUT = f"({_inch(geom.WALL_T, 3)}) WALL STOCK"
+# --- The faced arm end's bore mouth (owner audit 2026-11-29, inside-corner
+# seats): its 45° chamfer clears MHA-SM-05's shoulder root, which seats on
+# the faced end (sm_gooseneck_arm_seat holds the leg, its band and the
+# clearance).  ArmMouthProfile, the revolved cut's half-section on the
+# horizontal plane through the arm's axis, carries the leg across the end
+# face (printed; the equal leg along the bore holds the 45°), so section
+# A-A, cut on that plane, imports it.  The callout names the mate it clears
+# (rule 7).
+ARM_MOUTH_PROFILE = "ArmMouthProfile"
+ARM_MOUTH_CALLOUT = f"X 45\u00b0\nCLEARS {seat.SEAT_NUMBER} SHOULDER ROOT"
+
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     "BendPath": {"BendRadius": BEND_RADIUS_CALLOUT},
     "TubeOdReference": {"TubeOdRef": TUBE_OD_CALLOUT},
+    ARM_MOUTH_PROFILE: {"ArmMouthChamfer": ARM_MOUTH_CALLOUT},
 }
 DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
     name: text
@@ -100,12 +113,14 @@ DIMENSION_CALLOUTS_BY_NAME: dict[str, str] = {
 # across the leg; OverallReference a hidden construction sketch on the Front
 # plane whose lines lie on drawn edges, carrying the bent form's overall
 # height (foot face to the arm's top) and reach (faced arm end to the leg's
-# outer side). ---
+# outer side); ArmMouthProfile the arm end's bore-mouth chamfer, on section
+# A-A. ---
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "StationReference": {"LegLength", "ArmStraight"},
     "TubeOdReference": {"TubeOdRef"},
     "OverallReference": {"OverallHeight", "OverallReach"},
     "BendPath": {"BendRadius"},
+    ARM_MOUTH_PROFILE: {"ArmMouthChamfer"},
 }
 # The tube is as supplied: its stock Ø prints as reference, untoleranced, and
 # the supplier's catalogue tolerance governs (drawing-guidelines.md units;
@@ -138,9 +153,11 @@ TUBE_OD_REF_SPAN = 20.0
 # overall height prints at two places only because the snapped leg puts it
 # at 19.650, a one-place tie; its band is OVERALL_HEIGHT_TOLERANCE_MM, not the
 # .XX row's.  The arm straight (REF) prints at two places, the stock Ø (REF)
-# at its three-place size.
+# at its three-place size, the arm mouth's chamfer at its seat's .XXX.
 ONE_PLACE_DIMENSIONS = frozenset({"LegLength", "BendRadius"})
-THREE_PLACE_DIMENSIONS = frozenset({"TubeOdRef"})
+THREE_PLACE_DIMENSIONS = frozenset({"TubeOdRef", "ArmMouthChamfer"})
+if seat.ARM_MOUTH_CHAMFER_PLACES != 3:
+    raise AssertionError("the arm mouth's chamfer no longer prints at .XXX")
 # The foot only has to leave the straight leg spanning MHA-FR-02's hub bore
 # (build_sm_summing_assembly._assert_gooseneck_leg_spans_hub_bore): at the
 # settled setting the leg runs 5.36 in below the bore and its bend tangent

@@ -1,0 +1,8 @@
+# Why each limit tighter than the title block stays on MHA-SM-01
+# (drawing-guidelines.md rule 4). Read by the machinist review only.
+necessity:
+  - id: N-01
+    feature: "sheet 1, section A-A, arm mouth .015 X 45° (.010 least leg)"
+    kind: gap
+    reason: "a smaller chamfer rides MHA-SM-05's shoulder root, lifting the plug"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); sm_gooseneck_arm_seat.ARM_MOUTH_CHAMFER_MIN against SHOULDER_ROOT_R_MAX (SEAT_CLEARANCE_MIN)"

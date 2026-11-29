@@ -62,8 +62,10 @@ def test_sheet_places_every_marked_dimension_at_its_places() -> None:
         "OverallHeight",
         "OverallReach",
         "BendRadius",
+        "ArmMouthChamfer",
     }
-    assert set(drawing.FRONT_KEEP) == marked
+    assert set(drawing.FRONT_KEEP) == marked - {"ArmMouthChamfer"}
+    assert set(drawing.SECTION_KEEP) == {"ArmMouthChamfer"}
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
     assert spec.DRAWING_PRECISION_BY_NAME == {
         "LegLength": 1,
@@ -72,10 +74,15 @@ def test_sheet_places_every_marked_dimension_at_its_places() -> None:
         "OverallHeight": 2,
         "OverallReach": 2,
         "TubeOdRef": 3,
+        "ArmMouthChamfer": 3,
     }
     for feature, by_name in spec.DIMENSION_CALLOUTS.items():
         assert set(by_name) <= spec.DRAWING_DIMENSIONS[feature]
-    assert set(spec.DIMENSION_CALLOUTS_BY_NAME) == {"BendRadius", "TubeOdRef"}
+    assert set(spec.DIMENSION_CALLOUTS_BY_NAME) == {
+        "BendRadius",
+        "TubeOdRef",
+        "ArmMouthChamfer",
+    }
     assert spec.DIMENSION_CALLOUTS_BY_NAME["BendRadius"] == "TUBE CENTERLINE"
     # The stock wall is the supplier's size: its value prints only as a
     # bracketed reference, never as a bare (toleranced) three-place size.
@@ -100,7 +107,7 @@ def test_references_and_the_governing_end_sizes() -> None:
         assert names <= spec.DRAWING_DIMENSIONS[feature]
     referenced = set().union(*spec.REFERENCE_DIMENSIONS.values())
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert marked - referenced == {"OverallHeight", "OverallReach"}
+    assert marked - referenced == {"OverallHeight", "OverallReach", "ArmMouthChamfer"}
     # The reach sits at the title block's .XX row.  The height prints at two
     # places (a one-place tie) but the foot only has to leave the leg
     # spanning the hub, so its own band is looser than the .XX row's.
@@ -217,7 +224,7 @@ def test_shop_stock_row_covers_the_bent_tube_and_its_tail() -> None:
     assert form["supply"] == "shop_made" and form["status"] == "to_make"
 
 
-def test_sheet_is_the_elevation_and_isometric_only() -> None:
+def test_sheet_is_the_elevation_section_a_a_and_isometric() -> None:
     assert drawing.MACHINIST_REVIEW is MachinistReviewMode.ENFORCE
     assert spec.ISOMETRIC_VIEW_NOTE == "ISOMETRIC VIEW SCALE 1:4"
     assert drawing.ISO_SCALE == (1, 4)
@@ -275,3 +282,55 @@ def test_bend_acceptance_leader_lands_on_the_bend_clear_of_the_radius_line() -> 
     # r1-r3): the leader, from its start to the tip, stays well above it.
     start_y = top - 0.006
     assert min(start_y, tip_y) > centre[1] + 0.010
+
+
+def test_arm_mouth_chamfer_clears_the_end_plug_shoulder_root() -> None:
+    # Owner audit 2026-11-29 (inside-corner seats): MHA-SM-05's shoulder
+    # seats on the faced arm end, its spigot free to lie on the bore wall, so
+    # the mouth's least leg covers the root's largest radius with no gap.
+    import sm_gooseneck_arm_seat as seat
+    import sm_gooseneck_end_plug_spec as end_plug
+
+    assert seat.ARM_MOUTH_CHAMFER == pytest.approx(0.015 * geom.MM_PER_IN)
+    assert seat.ARM_MOUTH_CHAMFER_MIN == pytest.approx(0.010 * geom.MM_PER_IN)
+    assert seat.ARM_MOUTH_CHAMFER_MAX == pytest.approx(0.020 * geom.MM_PER_IN)
+    assert seat.SEAT_NUMBER == end_plug.NUMBER == _config.parts(
+        "sm-gooseneck-end-plug"
+    )["number"]
+    assert seat.SEAT_GAP_CONTACT == 0.0
+    assert seat.ARM_MOUTH_CHAMFER_MIN >= seat.SHOULDER_ROOT_R_MAX
+    assert seat.SEAT_CLEARANCE_MIN == pytest.approx(0.006 * geom.MM_PER_IN)
+    # The mouth stays inside the seat: .390/2 + .020 = .215 against the head's
+    # .245 less its .010 break.
+    assert end_plug.SEAT_LAND_MIN == pytest.approx(0.020 * geom.MM_PER_IN)
+    # The callout names the mate in one row under its 45°.
+    rows = spec.ARM_MOUTH_CALLOUT.splitlines()
+    assert rows == ["X 45\u00b0", "CLEARS MHA-SM-05 SHOULDER ROOT"]
+    assert part.V_ARM_MOUTH == pytest.approx(
+        math.pi * seat.ARM_MOUTH_CHAMFER**2
+        * (geom.TUBE_BORE_DIA / 2.0 + seat.ARM_MOUTH_CHAMFER / 3.0)
+    )
+
+
+def test_section_a_a_cuts_the_arm_end_alone_in_the_open_field() -> None:
+    assert drawing.SECTION_LETTER == "A"
+    assert drawing.SECTION_SCALE == (4, 1)
+    # The full line passes the bend's cut and stops short of the leg; the
+    # short line crosses the faced end; the crop ends the tube short of it.
+    low, high = drawing.SECTION_LINE_X_MM
+    assert low < drawing.SECTION_SHORT_X_MM[0] < geom.TUBE_END_X
+    assert high > drawing._BEND_CUT_END_X and high < 0.0
+    crop_low, crop_high = drawing.SECTION_CROP_X_MM
+    assert drawing.SECTION_SHORT_X_MM[0] <= crop_low < geom.TUBE_END_X
+    assert geom.TUBE_END_X + drawing.ARM_MOUTH_CHAMFER_MAX < drawing.TUBE_BREAK_X
+    assert drawing.TUBE_BREAK_X < crop_high < drawing.SECTION_SHORT_X_MM[1]
+    assert drawing.SECTION_SHORT_X_MM[1] < -geom.BEND_R
+    # Left of the leg and under the tube Ø's callout, above the border.
+    half = (geom.TUBE_DIA / 2.0 + 1.0) * drawing._SECTION_S
+    face_x, face_y = drawing.SECTION_FACE_XY
+    assert face_x - 2.0 * drawing._SECTION_S > 0.020
+    assert drawing._section_x(crop_high) < drawing.LEG_AXIS_X - 0.030
+    assert face_y - half > drawing.SECTION_CAPTION_XY[1] > 0.030
+    text_x, text_y = drawing.MOUTH_TEXT_XY
+    assert face_y + half < text_y < drawing.FRONT_KEEP["TubeOdRef"][1] - 0.020
+    assert text_x - 0.040 > 0.016

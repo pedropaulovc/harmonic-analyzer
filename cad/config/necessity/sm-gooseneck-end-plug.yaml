@@ -1,0 +1,8 @@
+# Why each limit tighter than the title block stays on MHA-SM-05
+# (drawing-guidelines.md rule 4). Read by the machinist review only.
+necessity:
+  - id: N-01
+    feature: "sheet 1, side view, shoulder root R.004 MAX"
+    kind: gap
+    reason: "a larger root lifts MHA-SM-01's arm end off the shoulder"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); sm_gooseneck_arm_seat.SHOULDER_ROOT_R_MAX, cleared by ARM_MOUTH_CHAMFER_MIN (SEAT_CLEARANCE_MIN)"

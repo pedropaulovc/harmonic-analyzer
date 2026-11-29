@@ -1,0 +1,18 @@
+# MHA-SM-05's seat land and bond guards (tolerance-policy.md, "Checks in
+# spec modules and tests"; cad/scripts/check_register.py). Entered with the
+# owner audit 2026-11-29 (inside-corner seats): MHA-SM-01's faced arm end
+# seats on the end plug's shoulder, its bore mouth chamfered clear of the
+# shoulder's root (sm_gooseneck_arm_seat).
+checks:
+  - id: C-01
+    check: "SEAT_LAND_MIN"
+    kind: gap
+    reason: "no flat land; the arm end seats on its chamfer"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); sm_gooseneck_geom.TUBE_DIA_MIN and TUBE_BORE_DIA_MAX, sm_gooseneck_spring_joint.PLUG_DIA_DEVIATIONS and EDGE_BREAK, sm_gooseneck_arm_seat.ARM_MOUTH_CHAMFER_MAX"
+    basis: worst_case
+  - id: C-02
+    check: "BOND_TORQUE_CAPACITY_MIN"
+    kind: joint
+    reason: "plug spins out when the eye screw is backed off"
+    source: "sm_gooseneck_spring_joint.BOND_TORQUE_CAPACITY (Henkel LOCTITE 638 TDS) scaled to the shortest spigot less the arm mouth's longest chamfer (sm_gooseneck_arm_seat.ARM_MOUTH_CHAMFER_MAX), against BOND_TORQUE_MARGIN_MIN x SCREW_REMOVAL_TORQUE"
+    basis: worst_case

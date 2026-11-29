@@ -1,0 +1,11 @@
+# The seat of MHA-SM-05's shoulder on MHA-SM-01's faced arm end
+# (tolerance-policy.md, "Checks in spec modules and tests";
+# cad/scripts/check_register.py). Entered with the owner audit 2026-11-29
+# (inside-corner seats).
+checks:
+  - id: C-01
+    check: "SEAT_CLEARANCE_MIN"
+    kind: gap
+    reason: "arm end rides the root radius; plug stands proud"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ARM_MOUTH_CHAMFER_MIN (.010, the .015 leg at the title block's .XXX) + SEAT_GAP_CONTACT (0, the spigot may lie on the bore wall) - SHOULDER_ROOT_R_MAX (.004, the sharp-nose tool's nose)"
+    basis: worst_case

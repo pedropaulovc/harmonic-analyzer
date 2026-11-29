@@ -14,7 +14,11 @@
 # head-end face, the end the drawing dimensions the length and the shoulder
 # from; face to length and turn the spigot to the measured bore less the
 # clearance. The slender spigot is turned last, on the short regrip
-# stickout, not at the end of the bar pull. Bench: deburr and check.
+# stickout, not at the end of the bar pull. MHA-SM-01's faced arm end seats
+# on the shoulder (owner audit 2026-11-29, inside-corner seats): the sheet
+# limits its root R.004 MAX, which the AR's R0.4 mm nose cannot form, so
+# the sharp-nose tool plunges the AR's fillet out of the root (the
+# MHA-PD-18 knob bush's P1-blade relief). Bench: deburr and check.
 title = "Gooseneck End Plug"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -82,6 +86,12 @@ ref = "saw-evolution-14"
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcmt-hfp"
+status = "to_order"
+
+[[tools]]
+id = "sharp"
+name = "Sharp-nose turning tool, nose R.004 max"
+ref = "lathe-tool-sharp-nose"
 status = "to_order"
 
 [[tools]]
@@ -276,6 +286,18 @@ cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Spigot Ø the recorded MHA-SM-01 bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}}, by micrometer."
 gauge_checks = "other"
 
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "sharp"
+drilling = "none"
+sizing = "other"
+instruction = "Sharp-nose tool on centre, spindle running, cutting oil. Touch its nose on the finished spigot about .10 from the shoulder until it just marks and zero the cross-slide dial there. Back out .03 on the dial (above the AR's fillet, below the head's rim), bring the tool's chuck-side flank onto the shoulder face until it just marks, and lock the carriage. Plunge on the cross slide to the dial's zero, no further: the nose cuts the AR's fillet out of the root and leaves its own corner, the sheet's R{{cad.shoulder_root_r_max_in:.3dot}} MAX. Back out and unlock the carriage."
+settings = "lathe-sharp-nose-1018"
+cut_diameter_mm = "{{cad.step_dia_mm}}"
+inspection = "Root: square to the eye, no fillet, step or groove at the spigot's end (MHA-SM-01's arm end seats on this face); the spigot by micrometer next to the root as Op 110."
+gauge_checks = "other"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr and tag"
@@ -291,7 +313,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and the thread's mouth; leave the spigot's diameter and the shoulder face otherwise untouched (they bond into MHA-SM-01)."
+instruction = "Deburr: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and the thread's mouth; leave the spigot's diameter, the shoulder face and its sharp root otherwise untouched (they bond into MHA-SM-01, whose arm end seats on the shoulder)."
 feed = "hand"
 
 [[setups.operations]]
@@ -301,7 +323,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, {
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Long overall (Op 130): mike a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 120 (the spigot end's edge broken again) and Op 130. Short overall or head length out (Op 130), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
+instruction = "Long overall (Op 140): mike a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 130 (the spigot end's edge broken again) and Op 140. Short overall or head length out (Op 140), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
 feed = "hand"
 
 [[setups.operations]]
