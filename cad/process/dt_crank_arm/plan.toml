@@ -4,10 +4,10 @@
 # bought 5/16 x 1 in 1018 CF flat as supplied (drawing note 1: width and
 # thickness as supplied), sawn to a blank and milled at its two ends.
 #
-# Route: Setup 1 saws the blank (4.20-4.30 in) and a 1.5 in spacer off the 12
+# Route: Setup 1 saws the blank (4.20-4.30 in) and a 1.25 in spacer off the 12
 # in bar. Setup 2, the outboard face up on 1 in parallels, the top edge on the
-# fixed jaw, the hub end overhanging the jaws' left ends, the spacer at their
-# right ends: dt-crank-arm-01-hub-end bores the hub seat by helical interpolation with the 3/8 in
+# fixed jaw, the hub end .90-1.00 past the jaws' left ends, the spacer at
+# their right ends: dt-crank-arm-01-hub-end bores the hub seat by helical interpolation with the 3/8 in
 # end mill, rounds the boss end R.50 in levels, spots the anchor hole and the
 # match mark and drills the anchor #50 through; dt-crank-arm-02-anchor-tap brings the tap guide over
 # the anchor hole and the #2-56 is tapped by hand. Setup 3, turned end for
@@ -24,21 +24,35 @@
 # slides on by hand, then bonded with LOCTITE 638 (owner ruling 2026-11-24,
 # fit audit question 21), so the arm goes to the lathe with the hub stock.
 #
-# Workholding: the vise only (no fixture): every cut is at an end, in the
-# overhang past the jaws' left ends, where the round's cutter and the drills
-# reach through into air. The jaws grip the bar's full thickness on its two
-# as-supplied edges; a same-bar spacer at the jaws' other end keeps them
-# square (TC 9-524 p. 8-16, the README's "balanced" hold). The spacer lies on
-# the vise bed, not on the parallels: the 4 in parallels, their left ends at
-# the jaws' left ends, end 19 mm short of a spacer at the jaws' 6.25 in right
-# ends, and parallels slid right to carry it would leave the blank on them
-# for 10.2 mm (Setup 2) or 20.4 mm (Setup 3) (#3686). D49, delegated ruling
-# 2026-11-26 (Main), no precedent; owner review #2144: the spacer on the bed,
-# the parallels' left ends at the jaws' left ends, and a feeler check that
-# both jaw plates bear on the spacer. Fallback if they do not reach a 5/16
-# bar on the bed (the owner is told; the plate's lower edge is unrecorded): a
-# 7/8 in spacer on the parallels' right ends, clear of the longest blank in
-# both setups (69.85 and 78.74 mm in the jaws against its 79.4 mm start).
+# Workholding: the vise only (no fixture). The jaws grip the bar's full
+# thickness on its two as-supplied edges; a same-bar spacer at the jaws' other
+# end keeps them square (TC 9-524 p. 8-16, the README's "balanced" hold).
+#
+# Rigidity (owner ruling 2026-11-29, Pedro: rigidity gates, no cut more than
+# about 1 in past the hold): Setup 2 grips the hub end short. The blank's end
+# stands .90-1.00 past the jaws' left ends, so the seat and the anchor hole
+# lie between the jaws and only the R.50 round's swath stands past them; the
+# parallels' left ends sit .65-.75 right of the jaws' left ends, past the
+# anchor, so the seat's helix and the #50 still break through into air over
+# the vise bed. Rejected: the old 1.55-1.65 overhang with a jack under the hub
+# end, which would have to stand on the table hard against the vise's left
+# end (its body and clamping flanges are not on record), under the bar
+# between the seat and the anchor (under .5 in clear). Setup 3's handle end
+# stands about 1 in past the jaws, its cuts there into air.
+#
+# The spacer lies on the vise bed, not on the parallels: the 4 in parallels
+# end short of the 1.25 in spacer at the jaws' 6.25 in right ends (Setup 2's,
+# inset .65-.75, by 6-9 mm; Setup 3's, at the jaws' left ends, by 25 mm), and
+# parallels slid right to carry it would leave the blank on them for 26.8 mm
+# (Setup 2) or 20.4 mm (Setup 3) (#3686). D49, delegated ruling 2026-11-26
+# (Main), no precedent; owner review #2144: the spacer on the bed, the
+# parallels' left ends at the jaws' left ends (Setup 2's now inset, for the
+# rigidity ruling), and a feeler check that both jaw plates bear on the
+# spacer. Fallback if they do not reach a 5/16 bar on the bed (the owner is
+# told; the plate's lower edge is unrecorded): a 7/8 in spacer on the
+# parallels' right ends, clear of the longest blank in both setups (Setup 2:
+# 86.36 mm in the jaws against its 95.9 mm start at the least inset; Setup 3:
+# 78.74 against 79.4).
 #
 # NC (cam:dt_crank_arm, cad/process/dt_crank_arm/cam.py): dt-crank-arm-01-hub-end,
 # dt-crank-arm-02-anchor-tap, dt-crank-arm-03-handle-end, dt-crank-arm-04-pivot-tap. Program names, the
@@ -50,7 +64,7 @@ title = "Crank arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 5/16 x 1 in flat (drawing: {{cad.material_spec}})"
-stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.0f}} in flat bar, the 12 in length: one {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank and a 1.5 in spacer."
+stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.0f}} in flat bar, the 12 in length: one {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank and a 1.25 in spacer."
 shop = "../shop"
 stock_refs = ["1018-flat-5-16x1-12in"]
 material_key = "rocker-1018-cold-finished"
@@ -82,7 +96,7 @@ blank_length_axis = 0
 blank_thickness_axis = 2
 # The blank: the 3.95 in arm (hub tip to handle tip) with .15 at the hub end
 # (hub_waste_mm) and .10-.20 at the handle end, sawn 4.20-4.30 from the 12 in
-# bar (4.30 + 1.5 spacer + 2 × .125 kerf = 6.05).
+# bar (4.30 + 1.25 spacer + 2 × .125 kerf = 5.80).
 blank_length_in = 4.2
 blank_length_max_in = 4.3
 blank_length_min_mm = 106.68
@@ -110,13 +124,25 @@ vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 parallel_height_mm = 25.4
 parallel_length_mm = 101.6       # Shop fixtures.parallels-lms-6745: 4 in long.
 jaw_top_mm = 11.6078
-# Setup 2: the blank's left end 1.55-1.65 in past the jaws' left ends
-# (overhang_min_mm-overhang_max_mm, set with the steel rule). dt-crank-arm-01-hub-end's farthest
-# reach right (the #50's edge at the anchor) is ca01_reach_mm: cam.py proves
-# it at least 1.5 mm short of the jaws and parallels at the least overhang.
-overhang_mm = 40.64
-overhang_min_mm = 39.37
-overhang_max_mm = 41.91
+# Setup 2: the blank's left end .90-1.00 in past the jaws' left ends
+# (overhang_min_mm-overhang_max_mm, set with the steel rule): the seat and the
+# anchor between the jaws, the round's farthest cut (the waste's corners at
+# X0) at most 1.00 in out. The round's cutter at its tangent points, beside
+# the bar's edges, reaches ca01_round_reach_mm: cam.py proves it at least 1.5
+# mm short of the jaws at the least overhang.
+overhang_mm = 24.13
+overhang_min_mm = 22.86
+overhang_max_mm = 25.4
+ca01_round_reach_mm = 21.2725
+# The parallels' left ends parallel_inset_min_mm-parallel_inset_max_mm
+# (.65-.75 in) right of the jaws' left ends (steel rule). dt-crank-arm-01-hub-end's
+# farthest reach right (the #50's edge at the anchor, over the fixed jaw's
+# parallel) is ca01_reach_mm: cam.py proves it at least 1.5 mm short of the
+# parallels at the least overhang and inset. Their right ends then stand
+# 4.65-4.75 in from the jaws' left ends, short of the spacer.
+parallel_inset_mm = 17.78
+parallel_inset_min_mm = 16.51
+parallel_inset_max_mm = 19.05
 ca01_reach_mm = 37.465
 # Setup 3: the jaws' left ends 3.00-3.10 in from the hub tip
 # (handle_jaw_end_min_mm-handle_jaw_end_max_mm); the handle round's nearest
@@ -269,7 +295,7 @@ machine_kind = "other"
 title = "Saw the blank and the spacer"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: the 5/16 x 1 flat marked off into the blank (aim 4.25) and the spacer about 1.5, each sawn on its waste side." }
+diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: the 5/16 x 1 flat marked off into the blank (aim 4.25) and the spacer about 1.25, each sawn on its waste side." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -279,7 +305,7 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, aiming at 4.25, and one spacer about 1.5 long off the 12 in bar, each marked off with the steel rule. File the burrs off every sawn end."
+instruction = "Saw one blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, aiming at 4.25, and one spacer about 1.25 long off the 12 in bar, each marked off with the steel rule. File the burrs off every sawn end."
 feed = "hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long (steel rule): the 3.95 arm with .15 at the hub end and .10–.20 at the handle end. Shorter: saw another; longer: saw it back."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
@@ -298,9 +324,9 @@ title = "Hub end: seat, round, anchor hole and mark spot"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw, their left ends level with the jaws' left end faces (0–.03 right of them, steel rule): they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the blank's right end. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) to the LEFT, overhanging the jaws' left ends by {{process.overhang_min_mm:in.2f}}–{{process.overhang_max_mm:in.2f}} (steel rule from the jaws' left end face to the blank's end). The spacer lying on the vise bed, NOT on the parallels, at the jaws' RIGHT ends, its right end level with the jaws' right end faces, same way up, so the jaws close square on it and on the blank. Tap the blank down on both parallels with a soft hammer and tighten: the parallels must not slide. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
+holding = "Two 1 in parallels on the bed of the 6 in PM vise (shop vise-pm-6), one against each jaw, their left ends {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left end faces (steel rule), so the seat and the anchor hole break through into air: they reach {{process.parallel_length_mm:in.2f}} along the jaws, past the blank's right end and short of the spacer. The blank on them, O face up, the T edge against the fixed jaw, its hub end (marked) to the LEFT, overhanging the jaws' left ends by {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}} (steel rule from the jaws' left end face to the blank's end): the seat and the anchor hole between the jaws, only the R.50 round past them. The spacer lying on the vise bed, NOT on the parallels, at the jaws' RIGHT ends, its right end level with the jaws' right end faces, same way up, so the jaws close square on it and on the blank. Tap the blank down on both parallels with a soft hammer and tighten: the parallels must not slide. The jaws stand {{process.jaw_top_mm:in.3dot}} above the O face."
 datum = "Programs dt-crank-arm-01-hub-end (T1, T2, T3) and dt-crank-arm-02-anchor-tap (T6). G54: X0 the blank's left end, +X toward the jaws; Y0 the fixed jaw's face (the T edge), the blank at −Y; Z0 the O face. Every move between cuts runs above the jaw tops."
-diagram = { file = "diagrams/hub-end.svg", alt = "dt-crank-arm-01-hub-end T1, to scale: plan from above, the T edge on the fixed jaw at the top, the hub end overhanging the jaws' left ends {{process.overhang_min_mm:in.2f}}–{{process.overhang_max_mm:in.2f}}; the 3/8 end mill on the seat's G2 helix; the parallels dashed under it from the jaws' left ends, {{process.parallel_length_mm:in.2f}} long, and the spacer on the vise bed at the jaws' right ends. Below, a section through the seat from the front: its end at Z{{process.through_bottom_mm:.3f}}, through into air left of the jaws and parallels. Dashed: the seat and the R.50 round." }
+diagram = { file = "diagrams/hub-end.svg", alt = "dt-crank-arm-01-hub-end T1, to scale: plan from above, the T edge on the fixed jaw at the top, the hub end overhanging the jaws' left ends {{process.overhang_min_mm:in.2dot}}–{{process.overhang_max_mm:in.2dot}}, the seat between the jaws; the 3/8 end mill on the seat's G2 helix; the parallels dashed under it from {{process.parallel_inset_min_mm:in.2dot}}–{{process.parallel_inset_max_mm:in.2dot}} right of the jaws' left ends, {{process.parallel_length_mm:in.2f}} long, and the spacer on the vise bed at the jaws' right ends. Below, a section through the seat from the front: its end at Z{{process.through_bottom_mm:.3f}}, through into air left of the parallels. Dashed: the seat and the R.50 round." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", -1.0342], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_mm}}"], clamp_mm = ["{{process.overhang_mm}}", "{{process.blank_length_mm}}"], section_mm = { y = "{{cad.blank_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, vise_left = "start" }
@@ -351,7 +377,7 @@ tool = "drill-50"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.anchor_tap_dia_band_mm}}" }
 instruction = "Same file, M6 T3 (#50, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800, Tapmatic Gold): the anchor hole through, pecks of {{process.peck_50_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the underside, into air."
-diagram = { file = "diagrams/hub-end-drill.svg", alt = "dt-crank-arm-01-hub-end T3, to scale: the seat and round cut; the #50 through the anchor hole {{cad.anchor_tap_station_in:.2dot}} from the seat's axis and {{cad.anchor_tap_edge_offset_in:.3dot}} below the T edge, its point at Z{{process.anchor_drill_tip_mm:.3f}}, into air." }
+diagram = { file = "diagrams/hub-end-drill.svg", alt = "dt-crank-arm-01-hub-end T3, to scale: the seat and round cut; the #50 through the anchor hole {{cad.anchor_tap_station_in:.2dot}} from the seat's axis and {{cad.anchor_tap_edge_offset_in:.3dot}} below the T edge, between the jaws, its point at Z{{process.anchor_drill_tip_mm:.3f}}, into air left of the parallels." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.blank_thickness_max_mm}}"
@@ -403,7 +429,7 @@ title = "Handle end: round, pivot hole, countersink and tap"
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels' left ends level with the jaws' left end faces again (0–.03 right of them); the spacer on the vise bed at the jaws' RIGHT ends again, not on the parallels. Tap the arm down on both parallels and tighten."
+holding = "As Setup 2, the arm turned end for end about the vertical: O face still up, the T edge now against the MOVING jaw (the bottom edge on the fixed jaw), the handle end to the LEFT. The jaws' left end faces {{process.handle_jaw_end_min_mm:in.2f}}–{{process.handle_jaw_end_max_mm:in.2f}} from the hub end's tip (steel rule along the bar from the tip to the jaws' left end face): the seat and the anchor hole in the jaws, the handle end overhanging. The parallels slid left, their left ends now level with the jaws' left end faces (0–.03 right of them); the spacer on the vise bed at the jaws' RIGHT ends again, not on the parallels. Tap the arm down on both parallels and tighten."
 datum = "Programs dt-crank-arm-03-handle-end (T1, T2, T4, T5) and dt-crank-arm-04-pivot-tap (T6). G54: X0 the hub end's tip (machined in Setup 2), the arm at −X; Y0 the fixed jaw's face (the bottom edge), the arm at −Y; Z0 the O face. Every move between cuts runs above the jaw tops."
 diagram = { file = "diagrams/handle-end.svg", alt = "dt-crank-arm-03-handle-end T1, to scale: plan, the arm turned end for end, the bottom edge on the fixed jaw, the handle end overhanging the jaws' left ends, the seat and anchor hole in the jaws; the 3/8 end mill on the G3 round about the pivot, the waste end it cuts away hatched; the parallels dashed under it from the jaws' left ends, and the spacer on the vise bed at the jaws' right ends. Below, a section through the pivot: its last level at Z{{process.through_bottom_mm:.3f}}." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 9.525, 9.525, 5.08], y_span_mm = ["{{cad.blank_width_mm}}", 9.525, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.pivot_tip_below_underside_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_43_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.sink_projection_min_mm}}"] }

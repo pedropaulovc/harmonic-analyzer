@@ -106,6 +106,29 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_setup_2_holds_the_hub_end_within_an_inch_of_the_jaws(ctx) -> None:
+    """Owner ruling 2026-11-29 (rigidity): the hub end at most 1 in past the
+    jaws, the anchor hole in their grip, the parallels set in past it so the
+    through cuts break into air, and the keep-outs placed that way."""
+    p = PLAN["parameters"]
+    assert p["overhang_max_mm"] <= 25.4
+    parallels_x0 = p["overhang_min_mm"] + p["parallel_inset_min_mm"]
+    anchor_x = ctx["manual"]["anchor_tap_stop"]["at"][0]
+    assert p["overhang_max_mm"] < anchor_x < parallels_x0
+    boxes = {
+        box["name"]: box["x"][0]
+        for program, check, kwargs in RECIPE.expectations(ctx)
+        if program == "dt-crank-arm-01-hub-end@2" and check == "keep_out"
+        for box in kwargs["boxes"]
+    }
+    assert boxes == {
+        "fixed jaw": p["overhang_min_mm"],
+        "moving jaw": p["overhang_min_mm"],
+        "fixed-jaw parallel": parallels_x0,
+        "moving-jaw parallel": parallels_x0,
+    }
+
+
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
@@ -120,8 +143,12 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
         ("sink_tip_mm", -1.0, "sink_tip_mm"),
         ("sink_dia_mm", 3.0, "countersink"),
         ("hub_spot_dia_mm", 1.9, "under its drill"),
-        # The #50 one jaw-width short of the jaws at the least overhang.
-        ("overhang_min_mm", 38.0, "reach the jaws"),
+        # The round's cutter one jaw-width short of the jaws at the least
+        # overhang, the hub end more than 1 in out, the #50 over the parallel.
+        ("overhang_min_mm", 22.0, "round reaches the jaws"),
+        ("overhang_max_mm", 26.0, "more than 1 in past the jaws"),
+        ("parallel_inset_min_mm", 15.0, "reach the parallels"),
+        ("ca01_round_reach_mm", 22.0, "ca01_round_reach_mm"),
         ("handle_jaw_end_max_mm", 82.0, "reaches the jaws"),
         ("handle_waste_max_mm", 6.0, "handle_waste_max_mm"),
         ("drill_projection_min_mm", 19.05, "nose reaches the jaw tops"),
@@ -176,6 +203,9 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("handle_round", "G1 Z-8.191", "G1 Z-7.000 F{feed}", "bounds"),
         # A drill brought over the fixed jaw below its top.
         ("pivot_drill", "G0 X-87.630", "G0 X-70.000 Y3.000", "keep_out"),
+        # The anchor drilled where the fixed jaw's parallel would stand at
+        # the least overhang and inset (Setup 2's parallels set in past it).
+        ("anchor_drill", "G0 X36.576", "G0 X40.000 Y-2.794", "keep_out"),
         # A tap stop that holds (M0) instead of ending Idle.
         ("pivot_tap_stop", "M30", "M0", "tap_stop"),
     ],
