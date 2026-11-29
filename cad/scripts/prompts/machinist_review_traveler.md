@@ -93,12 +93,26 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      full-width cut; (d) whether a cut frees a part or piece while the
      cutter is still in it, and what holds that piece then; (e) whether any
      drilling, tapping or plunging pushes on an overhang or span with nothing
-     under it. A plausible slip, spring, chatter or scrap path is a blocker
-     (`unbuildable`): state the printed span, overhang, grip and clamp count
-     and the fix (a block and clamp mid-span, tabs that hold the piece until
-     the last pass, a jack or parallel under the overhang, a shorter
-     overhang, a re-clamp). A cut inside the jaws on work seated on its
-     parallels, or a light cut on a short, stiff overhang, is no finding.
+     under it. Apply the shop's rigidity standard (rigidity gates by owner
+     ruling 2026-11-28; the figures are the shop's screening limits); each
+     is a blocker (`unbuildable`) whatever a static deflection estimate
+     says, because rigidity here means chatter, spring, slip and scrap, not
+     static bending (that number is the gates', and never clears this
+     question):
+     - a cut, drilled or tapped station on work that stands more than about
+       1 in past its jaws, parallels, blocks or clamp points with nothing
+       (jack, parallel, block, clamp) under or on it there;
+     - a side, slot or face cut along a span longer than about 4 in between
+       clamp points with no support under it;
+     - a part (not waste) that a cut frees while the cutter is still in it,
+       held then only by the friction of straps or toe clamps: no tabs,
+       bond, fixture or vise grip locates it;
+     - turned work out of the chuck more than about 3 diameters with no
+       tailstock or steady under a turning, boring or parting cut.
+     State the printed span, overhang, grip and clamp count and the fix (a
+     block and clamp mid-span, tabs that hold the part until the last pass,
+     a jack or parallel under the overhang, a shorter overhang, a re-clamp).
+     A cut inside the jaws on work seated on its parallels is no finding.
    - **Checks, measurability & over-inspection (rules T10, T11, T15):** Flag
      **over-inspection** (this is a hobby shop, not aerospace QA: per-piece
      gauging across a multi-piece lot on CNC-repeated `.X`/`.XX` features that

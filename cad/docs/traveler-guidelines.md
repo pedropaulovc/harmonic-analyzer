@@ -283,16 +283,18 @@ re-calculation here. Focus sequence review on qualitative shop-floor traps in
 the written steps:
 
 - **Rigidity (every machining setup):** the work is supported under each cut
-  and held against its side push. A defect, when a slip, spring, chatter or
-  scrap path is plausible: cutting, drilling or tapping on work that overhangs
-  its jaws, parallels, blocks or clamp points with nothing under it; a long
-  unsupported span between clamp points under a side, slot or face cut; a
-  piece held only by the friction of one or two clamps against a cut pushing
-  it sideways; a part freed at breakthrough while the cutter is still in it
-  with nothing positively holding it; turned work far out of the chuck with no
-  tailstock or steady under a heavy, interrupted or parting cut. Good
-  practice: a block and clamp mid-span, tabs that hold the part until the last
-  pass, a jack or parallel under the overhang, a short overhang, a re-clamp.
+  and held against its side push (owner ruling 2026-11-28: rigidity gates).
+  The shop's screening limits, each a defect whatever a static deflection
+  estimate says: a cut, drilled or tapped station more than about 1 in past
+  the work's jaws, parallels, blocks or clamp points with nothing under or on
+  it there; a side, slot or face cut along a span over about 4 in between
+  clamp points with no support under it; a part freed by a cut while the
+  cutter is still in it and held then only by strap or toe-clamp friction
+  (no tabs, bond, fixture or vise grip); turned work more than about 3
+  diameters out of the chuck with no tailstock or steady under a turning,
+  boring or parting cut. Good practice: a block and clamp mid-span, tabs that
+  hold the part until the last pass, a jack or parallel under the overhang, a
+  short overhang, a re-clamp.
 - **Thin-bar distortion and stress release:** hogging one side of cold-finished
   bar bows thin parts; roughing both faces, releasing clamps to let stress
   relax, reseating, and taking light finish passes is good practice, whereas
