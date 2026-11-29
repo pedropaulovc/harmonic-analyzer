@@ -24,6 +24,20 @@ from _sprocket_seat_geometry import DRIVE_PIN_HOLE_DIA as _SEAT_PIN_HOLE_DIA
 # replica's law: the window prongs from 90 to 126.87 deg, the far one
 # +/-atan(1/3)).
 _RING_PRONG_SHARE = 3.0 * math.atan(0.75) / (2.0 * math.pi)
+# The MHA-PD-23 groove's floor corner at R.005 MAX (pd_transgear_pin_spec
+# .GROOVE_CORNER_R_MAX, 0.127): its (1 - pi/4) r^2 spandrel revolved at its
+# centroid, r (10 - 3 pi) / (3 (4 - pi)) out from the Ø2.413 floor.
+_GROOVE_CORNER_R = 0.127
+_GROOVE_CORNER_SPANDREL_MM3 = (
+    (1.0 - math.pi / 4.0)
+    * _GROOVE_CORNER_R**2
+    * 2.0
+    * math.pi
+    * (
+        2.413 / 2.0
+        + _GROOVE_CORNER_R * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+    )
+)
 
 
 # Pattern instances are numbered by seed creation while the two backs and
@@ -170,10 +184,19 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     # the Ø2.3876 free diameter, 0.0127 inside the Ø2.413 groove floor: the
     # grip, over the prong arcs (above) and the 0.381 thickness.  The
     # prong-corner fillets only shorten the arcs (the 97431A260 replica's run
-    # 20261002T153039266Z read 0.72 of its bound).
+    # 20261002T153039266Z read 0.72 of its bound).  The groove's floor
+    # corners print R.005 MAX, modelled at the limit (owner audit
+    # 2026-11-29): the catalogue ring's square-edged model, against one
+    # wall, also takes in that corner's whole fillet spandrel over its prong
+    # arcs (its far face stands the groove's .005 of play short of the other
+    # corner's); Rotor Clip's own R.005 groove limit says the real ring's
+    # edge clears it.  Farm run 20261129T172818484Z read 0.0172 of the
+    # 0.0206 this bound gives.
     frozenset(
         ("pd-vn-transgear-retaining-ring-1", "pd-transgear-pin-1")
-    ): _RING_PRONG_SHARE * smooth_annulus_limit_mm3(2.413, 2.3876, 0.381),
+    ): _RING_PRONG_SHARE * (
+        smooth_annulus_limit_mm3(2.413, 2.3876, 0.381) + _GROOVE_CORNER_SPANDREL_MM3
+    ),
     # MHA-SH-VN-59 91794A055 #0-80 x 1/4 (pd_transgear_disc_screw_spec)
     # through the hub flange's #51 (.067) clearance into the disc's 3/64 taps
     # (pd_rack_pinion_spec), cut at assembly (R9-47) to 5.2832 under the head:
