@@ -463,15 +463,23 @@ requirement(
     "fence_face",
     kind="face",
     faces=(PlanarFace((0.0, -1.0, 0.0), 0.0),),
-    requirements=("plane",),
-    fields={"plane": (_plane("y", 0.0), ("__frame__",))},
+    requirements=("plane", "root_radius_max"),
+    fields={
+        "plane": (_plane("y", 0.0), ("__frame__",)),
+        "root_radius_max": (spec.FENCE_ROOT_R_MAX, ("FENCE_ROOT_R_MAX",)),
+        "root_callout": (spec.FENCE_ROOT_CALLOUT, ("FENCE_ROOT_CALLOUT",)),
+    },
 )
 requirement(
     "stop_face",
     kind="face",
     faces=(PlanarFace((1.0, 0.0, 0.0), 0.0),),
-    requirements=("plane",),
-    fields={"plane": (_plane("x", 0.0), ("__frame__",))},
+    requirements=("plane", "root_radius_max"),
+    fields={
+        "plane": (_plane("x", 0.0), ("__frame__",)),
+        "root_radius_max": (spec.FENCE_ROOT_R_MAX, ("FENCE_ROOT_R_MAX",)),
+        "root_callout": (spec.FENCE_ROOT_CALLOUT, ("FENCE_ROOT_CALLOUT",)),
+    },
 )
 requirement(
     "front_edge",

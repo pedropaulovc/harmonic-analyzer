@@ -75,6 +75,13 @@ kerf_in = 0.125
 # (ch_rocker_strap_tl_sub_plate_spec.BLANK_EDGE_CHAMFER_LEFT_MIN).
 blank_edge_chamfer_min_in = 0.030
 blank_edge_chamfer_max_in = 0.040
+# The finished strap's top-arc chamfers, both broad-face edges, and the
+# MHA-CH-01 foot-notch roots that seat on them: the drawings' limits
+# (features.toml top_arc.edge_chamfer_leg, MHA-CH-01 foot_notch
+# root_radius_max; test_rocker_bank_layout holds these to them).
+top_arc_chamfer_min_in = 0.010
+top_arc_chamfer_max_in = 0.030
+foot_notch_root_r_max_in = 0.005
 # Blank-thickness band the fixed facing heights are posted for (the catalogue
 # states no tolerance): ch-rocker-strap-01-rough-faces roughs face 1 at a fixed Z, so the adapter
 # refuses a band whose thinnest blank that pass would miss. The operator mics
@@ -858,8 +865,8 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1." },
-  { kind = "action", text = "The top arc's two edges (the drawing's BOTH EDGES .02 X 45° under R31.5): file each .010–.030 × 45° along the whole arc, tip land to tip land, the file held at 45° to the faces. MHA-CH-01's foot notch seats on this edge, its roots R.005 MAX." },
-  { kind = "check", text = "Top-arc chamfers: an even land along the whole arc on both faces, each leg .010–.030 read with the calipers' outside jaw tips across it; no sharp edge left." },
+  { kind = "action", text = "The top arc's two edges (the drawing's BOTH EDGES .02 X 45° under the top arc's radius): file each {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} × 45° along the whole arc, tip land to tip land, the file held at 45° to the faces. MHA-CH-01's foot notch seats on this edge, its roots R{{process.foot_notch_root_r_max_in:.3dot}} MAX." },
+  { kind = "check", text = "Top-arc chamfers: an even land along the whole arc on both faces, each leg {{process.top_arc_chamfer_min_in:.3dot}}–{{process.top_arc_chamfer_max_in:.3dot}} read with the calipers' outside jaw tips across it; no sharp edge left." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: scrap." },
 ]

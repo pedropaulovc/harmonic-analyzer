@@ -594,3 +594,21 @@ def test_the_foot_notch_roof_seats_flat_on_the_chamfered_top_edge() -> None:
     assert thinnest_strap - 2.0 * arm_notes.TOP_EDGE_CHAMFER_MAX >= reading, (
         "top-edge chamfers leave the strap no flat top land"
     )
+
+
+def test_the_strap_traveler_files_the_drawings_top_arc_chamfers() -> None:
+    """The strap traveler's top-arc chamfer band and the foot-notch root limit
+    it names are the drawings' exported requirements (owner audit 2026-11-29)."""
+    import tomllib
+
+    import export_features
+
+    plan = tomllib.loads(
+        (SCRIPTS.parent / "process" / "ch_rocker_strap" / "plan.toml").read_text(encoding="utf-8")
+    )["parameters"]
+    top_arc = export_features.requirement_manifest("ch_rocker_strap")["features"]["top_arc"]
+    foot = export_features.requirement_manifest("ch_amplitude_bar")["features"]["foot_notch"]
+    assert [plan["top_arc_chamfer_min_in"], plan["top_arc_chamfer_max_in"]] == pytest.approx(
+        [leg / 25.4 for leg in top_arc["edge_chamfer_leg"]]
+    )
+    assert plan["foot_notch_root_r_max_in"] == pytest.approx(foot["root_radius_max"] / 25.4)

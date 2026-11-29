@@ -303,7 +303,7 @@ requirement(
     precision={"leg": _P["ChamferSize"]},
 )
 requirement(
-    "chamfer_seat",
+    "chamfer_datum",
     kind="chamfer",
     faces=(ConeFace(45.0, contains_z_mm=spec.BODY_CHAMFER / 2.0),),
     requirements=("leg",),

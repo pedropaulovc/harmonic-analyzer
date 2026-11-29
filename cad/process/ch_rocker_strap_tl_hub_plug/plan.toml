@@ -11,7 +11,10 @@
 # hub screw; it reverses 2026-11-17's "Use a 1/4-20 hub screw" and its H drill),
 # part off .02 long. Setup 2, the plug turned round on its pilot over a shim
 # wrap, the shoulder seated on the jaw fronts: face the body end to length
-# with the shoulder in its band. Bench: deburr and check.
+# with the shoulder in its band, then chamfer its outside edge .06 X 45°
+# (owner audit 2026-11-29, inside-corner seats: the body seats on
+# MHA-CH-13-TL-01's counterbore floor clear of its R.040 MAX corner).
+# Bench: deburr and check.
 #
 # Stock: 9/16 in 6061 round is to order (cad/config/shop-equipment/
 # stock-to-order.toml 6061-round-9-16); none is on hand. The placeholder
@@ -205,13 +208,13 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Turned round on the pilot: face the body end to length"
+title = "Turned round on the pilot: face the body end to length, chamfer it"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the pilot over one wrap of printer paper trimmed .08 wide, so it stays below the jaw fronts; the shoulder seated on the jaw fronts; the body end {{cad.step_stickout_datum_mm:in.2dot}} in out."
 datum = "Z0 (carriage DRO) the body end once faced. Before facing, check the shoulder sits on all three jaw fronts with no gap (reseat if light shows); then, spindle stopped, bring the AR's tip up to a jaw front until it just touches (rock the chuck by hand: the tip drags) and set Z-{{cad.shoulder_in:.3dot}} there; back off, start the spindle and face the body end to Z0."
-diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its pilot in the jaws over a paper wrap with the shoulder on the jaw fronts: the body end faced to length." }
+diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its pilot in the jaws over a paper wrap with the shoulder on the jaw fronts: the body end faced to length and its outside edge chamfered." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.step_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.step_stickout_datum_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -225,6 +228,18 @@ settings = "lathe-ar-6061"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} from the body end; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}. Either long: another skim (it shortens both by the same amount), as long as neither goes under its minimum. Either short, or one still long when the next skim would take the other under its minimum: scrap and make another."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Compound at 45°: chamfer the body end's outside edge {{cad.chamfer_datum_leg_min_in:.2dot}}–{{cad.chamfer_datum_leg_max_in:.2dot}} × 45° with the AR's nose in light passes, checking between them: it clears the MHA-CH-13-TL-01 counterbore's floor corner, so the plug seats flat."
+settings = "lathe-ar-6061"
+cut_diameter_mm = "{{cad.outer_dia_mm}}"
+inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.2dot}}–{{cad.chamfer_datum_leg_max_in:.2dot}} × 45°: lay the calipers' jaws flat on the end face and close them onto the chamfer; the flat reads the body Ø less twice the leg. Small: another pass; large: scrap."
+gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
@@ -241,7 +256,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the body end's outside edge, the shoulder's outer edge and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the body and pilot diameters untouched."
+instruction = "Deburr: break the shoulder's outer edge and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the body and pilot diameters untouched."
 feed = "hand"
 
 [[setups.operations]]

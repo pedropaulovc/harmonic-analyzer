@@ -91,6 +91,7 @@ _FACES: dict[tuple[str, str | None], dict[str, FaceGeometry]] = {
         "step": _cylinder(plug.PILOT_DIA, _Z),
         "bore": _cylinder(plug.BORE_DIA, _Z),
         "chamfer_far": _cone(plug.OVERALL_LENGTH - plug.CHAMFER, plug.OVERALL_LENGTH),
+        "chamfer_datum": _cone(0.0, plug.BODY_CHAMFER),
     },
     ("dt_cone_gear_tl_arbor_collar", None): _annulus(
         collar.LENGTH, collar.OD_BY_CONFIGURATION["C175"], collar.BORE
@@ -213,6 +214,7 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(plug_features["shoulder"]["station"]) == [0.16, 0.17]
     assert _inch(plug_features["far_end"]["length"]) == [0.267, 0.277]
     assert _inch(plug_features["chamfer_far"]["leg"]) == [0.01, 0.03]
+    assert _inch(plug_features["chamfer_datum"]["leg"]) == [0.05, 0.07]
 
     collar_features = manifest("dt_cone_gear_tl_arbor_collar")["features"]
     assert [

@@ -1934,6 +1934,16 @@ TOP_EDGE = requirement(
         "arc_centre": ([0.0, rocker_interface.CENTER_Y, 0.0], (("_rocker_interface", "CENTER_Y"),)),
         "centre_from_pivot_ref": (rocker_interface.CENTER_Y - rocker_interface.PIVOT_MID_Y, (("_rocker_interface", "CENTER_Y"), ("_rocker_interface", "PIVOT_MID_Y"))),
         "end": (list(_TOP), ("TOP_END_X", "TOP_END_Y")),
+        # The strap's seat chamfer on both broad-face edges: the amplitude
+        # bar's foot-notch roots clear it (owner audit 2026-11-29).
+        "edge_chamfer_leg": (
+            [rocker_notes.TOP_EDGE_CHAMFER_MIN, rocker_notes.TOP_EDGE_CHAMFER_MAX],
+            (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_MIN"), ("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_MAX")),
+        ),
+        "edge_chamfer_leg_nominal": (rocker_notes.TOP_EDGE_CHAMFER, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER"),)),
+        "edge_chamfer_angle_deg": (45.0, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
+        "edge_chamfer_on": ("both broad-face edges", (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
+        "edge_chamfer_callout": (rocker_notes.TOP_EDGE_CHAMFER_CALLOUT, (("ch_rocker_arm_notes", "TOP_EDGE_CHAMFER_CALLOUT"),)),
     }, precision={"height_above_pivot": _TOP_P, "radius": _RADIUS_P},
 )
 # One zone over the lower outline between J and K: the lower arc, both
@@ -3520,7 +3530,27 @@ def _require_rod_tip_endpoints(
     crop = _detail_crop(adapter, end, label="E")
     circle = ((crop[0] + crop[2]) / 2.0, (crop[1] + crop[3]) / 2.0,
               (crop[2] - crop[0]) / 2.0)
-    endpoints = _project(adapter, end, [tuple(v / 1000.0 for v in p) for p in land.line],
+    # The land's two drawn corners. The top-arc chamfers (owner audit
+    # 2026-11-29) cut the +Z land edge back from the arc by their leg, but
+    # the chamfer's own edge on the land runs on along the same line to the
+    # arc's end, where the top arc's line meets it: the drawn corner, and
+    # the RodTipLen sketch point its witness leaves, stays at TOP_END. The
+    # scanned land must lie on that line and end at the rod tip.
+    corners = (
+        (TOP_END_X, TOP_END_Y, ARM_THICKNESS / 2.0),
+        (ROD_TIP_X, _ROD_TIP_Y, ARM_THICKNESS / 2.0),
+    )
+    run = tuple(b - a for a, b in zip(*corners))
+    run_length = math.hypot(*run)
+    for point in land.line:
+        offset = tuple(p - c for p, c in zip(point, corners[0]))
+        along = sum(o * r for o, r in zip(offset, run)) / run_length
+        off_line = math.sqrt(max(0.0, sum(o * o for o in offset) - along * along))
+        if off_line > 1e-3 or not -1e-3 <= along <= run_length + 1e-3:
+            raise RuntimeError(f"detail E 5.59: scanned land {land.line!r} leaves the tip land's line")
+    if min(math.dist(point, corners[1]) for point in land.line) > 1e-3:
+        raise RuntimeError(f"detail E 5.59: scanned land {land.line!r} misses the rod tip")
+    endpoints = _project(adapter, end, [tuple(v / 1000.0 for v in p) for p in corners],
                          label="detail E exact 5.59 end-face endpoints")
     dx, dy = endpoints[1][0] - endpoints[0][0], endpoints[1][1] - endpoints[0][1]
     length = math.hypot(dx, dy)
