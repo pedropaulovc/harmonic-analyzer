@@ -171,20 +171,13 @@ def insert_hole_table(
 ) -> Any:
     """Insert the model-associated TAG/X LOC/Y LOC/SIZE hole table on ``view``.
 
-    ``datum_xy`` picks the origin VERTEX and each ``hole_points`` entry picks a
-    hole EDGE, all in sheet meters.  Callers that can identify drawing-context
-    entities topologically may additionally supply ``datum_entity`` and
-    ``hole_entities``; those are selected directly with the same hole-table
-    marks and the coordinates remain the count/diagnostic contract.  A part
-    whose plan corners are broken can supply ``datum_axes=(x_axis_edge,
-    y_axis_edge)`` for initial insertion.  When ``datum_point`` is also
-    supplied, the table's native ``IDatumOrigin`` is then reattached to that
-    view-owned theoretical-corner point.  ``starting_hole_tag`` lets multiple
-    tables on one sheet use distinct tag families.  The table lands with its
-    top-left corner at ``anchor_xy`` and is validated before returning.
-    ``unit`` is the sheet's length unit, in which the LOC cells print.
-    ``location_places`` overrides the table's own LOC precision (an inch
-    sheet's .XXX); ``None`` keeps the document's.
+    ``datum_xy`` and ``hole_points`` pick the origin vertex and hole edges in
+    sheet meters (or pass ``datum_entity``/``hole_entities`` to select
+    topologically). Broken-corner parts can pass ``datum_axes=(x_edge, y_edge)``
+    plus ``datum_point`` to reattach ``IDatumOrigin`` to a view-owned
+    theoretical corner. Anchors top-left at ``anchor_xy``, validates headers and
+    locations (in ``unit`` with optional ``location_places``), and supports
+    distinct ``starting_hole_tag`` families per table.
     """
     draw = adapter.currentModel
     ddoc = _early_bound(
@@ -348,14 +341,10 @@ def _check_hole_table_locations(
 ) -> None:
     """Match every printed X/Y LOC cell against an expected station, one-to-one.
 
-    SolidWorks computes the LOC cells from the model against the selected
-    datum origin, and ``insert_hole_table`` otherwise validates only the
-    header and row count -- so a mis-anchored origin (e.g. a fillet-arc
-    endpoint picked instead of the theoretical corner) would shift every
-    coordinate SILENTLY. Expected stations are matched as a SET (table rows
-    are tag-ordered, not selection-ordered) within ``tol_mm`` (cells print
-    at 2 decimals, so the honest floor is 0.005 rounding; an inch sheet's
-    3-decimal cells, converted from ``unit``, round by at most 0.0127).
+    Catches mis-anchored origins that shift every coordinate while passing
+    header/row-count checks. Matches stations as an unordered set (rows are
+    tag-ordered) within ``tol_mm`` (2-decimal mm rounds up to 0.005 mm;
+    3-decimal inch up to 0.0127 mm).
     """
     if len(expected_mm) != len(contents) - 1:
         raise RuntimeError(
@@ -448,11 +437,9 @@ def bom_row_identities(
 ) -> dict[str, int]:
     """Associate logical rows through native components, never displayed Number.
 
-    Different members of a shared purchased file have the same released Number.
-    Conversely, interchangeable occurrences of one member must share a row. The
-    native row association proves both without depending on a mutable cell value.
-    ``None`` permits any configuration of an otherwise unambiguous file family
-    (for example, the deliberately grouped transgear wheels).
+    Members of a shared purchased file share a released Number while
+    interchangeable occurrences of one member share a row. ``None`` permits any
+    configuration of an unambiguous file family (e.g., grouped transgear wheels).
     """
     from _component_references import component_identity, member_configuration
 
@@ -539,21 +526,14 @@ def bom_row_identities(
 def _bom_visibility_offset(
     table: Any, kinds: Sequence[Any], declared: int, *, label: str
 ) -> tuple[int, int]:
-    """Locate the latent Quantity columns of deselected BOM configurations.
+    """Locate latent Quantity columns for deselected BOM configurations.
 
-    A top-level BOM keeps one Quantity column per available configuration
-    (``IBomFeature.GetConfigurations`` remarks), in that configuration order.
-    Only the selected configuration's column is in the typed/title/text
-    ``IncludeHidden`` index domain; each deselected one stays latent, yet
-    ``TotalColumnCount`` and the 0-based ``ColumnHidden``/``SetColumnHidden``
-    domain still count it. Native paper-drive evidence with configurations
-    ``('Default', 'Default Simplified')``: selecting Default Simplified put
-    visibility index 4 on typed Qty3 and 5 on the trailing native201[4];
-    selecting Default put index 4 on native201[4], while writing index 5
-    materialized the latent Default Simplified Qty as a hidden column.
-
-    Returns the typed index of the selected Quantity column and the number of
-    latent columns that precede it (and every later typed column).
+    A top-level BOM keeps one Quantity column per configuration in
+    ``IBomFeature.GetConfigurations`` order. Only the selected configuration
+    appears in the typed/title/text ``IncludeHidden`` index domain, while
+    ``TotalColumnCount`` and 0-based ``ColumnHidden``/``SetColumnHidden`` count
+    every deselected latent column too. Returns ``(typed_qty_index,
+    preceding_latent_count)``.
     """
     annotation = _sw_type_info.early_bound_or_flag(
         table, "IBomTableAnnotation", "BomFeature"
@@ -1157,32 +1137,18 @@ def insert_bom_table(
     configuration: str | None = None,
     label: str,
 ) -> Any:
-    """Insert a top-level parts BOM for an ASSEMBLY drawing view and validate it.
+    """Insert and validate a top-level parts BOM for an assembly drawing view.
 
-    ``IView.InsertBomTable6`` (the current variant; ``InsertBomTable4`` is
-    obsolete) with the install's standard ITEM NO./PART NUMBER/DESCRIPTION/QTY
-    template, anchored top-left at ``anchor_xy`` (sheet meters). Validated hard:
-    one data row per ``expected_components`` entry and every expected part
-    number present, so a BOM that silently dropped a component can never ship.
-    ``identity_aliases`` maps alternate displayed identities (such as released
-    part numbers) back to the expected component stems.
-    ``component_identities`` instead binds logical member rows to native
-    (file stem, configuration) identities; use it when Numbers repeat across
-    configured members. ``same-name`` groups by the model's BOM part-number key,
-    retaining distinct member keys while combining the transgear variants.
-    ``part_number_property="Number"`` makes the PART NUMBER column associative
-    to the model custom property without changing the internal BOM grouping key.
-    ``configuration`` selects native BOM membership independently of the rendered
-    view; ``None`` retains the view-derived configuration. An explicit name must
-    be nonempty. Bind it before Number, quantity and layout authoring.
-    ``descriptions`` maps a part number to its DESCRIPTION cell text (written
-    per cell and read-verified) — the components carry no Description custom
-    property, and a blank column reads as an unreleased sheet. A cell write on
-    the template's ``$PRP:"Description"`` column writes the text into each
-    component model's active configuration, so the column is first unlinked in
-    place (the drawing owns the text) and every row must be described with
-    nonblank text.
-    Returns the table rebound as ``ITableAnnotation``.
+    Uses ``IView.InsertBomTable6`` with ``bom-standard.sldbomtbt`` anchored
+    top-left at ``anchor_xy`` (sheet meters) and verifies one row per
+    ``expected_components`` entry. Use ``identity_aliases`` for displayed
+    identity remapping, ``component_identities`` when Numbers repeat across
+    configured members, ``part_number_property="Number"`` for an associative
+    PART NUMBER column, and ``configuration`` to override the view's
+    configuration before layout authoring. When ``descriptions`` is supplied,
+    unlinks the template's ``$PRP:"Description"`` column first so cell writes
+    stay in the drawing instead of mutating component models. Returns
+    ``ITableAnnotation``.
     """
     grouping_values = {"separate": 1, "same-part": 2, "same-name": 3}
     if configuration_grouping not in grouping_values:
@@ -1229,7 +1195,7 @@ def insert_bom_table(
         raise RuntimeError(f"SolidWorks failed to create the {label} BOM table")
     # Top-level membership is selected through IBomFeature, not the insertion
     # Configuration argument. Set every available configuration's visibility
-    # explicitly, rather than relying on the drawing-creation selection.
+    # explicitly, instead of relying on the drawing-creation selection.
     bom = _sw_type_info.early_bound_or_flag(bom, "IBomTableAnnotation", "BomFeature")
     feature = adapter._get_attr_or_call(bom, "BomFeature")
     if feature is None:

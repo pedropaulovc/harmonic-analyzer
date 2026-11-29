@@ -55,8 +55,7 @@ _CS_PILOT = 4.978  # #9 drill (build_dt_crankshaft's wizard cross-hole)
 
 
 def _pin_overlap(s0: float, s1: float, hole_dia: float) -> float:
-    """Volume of the taper pin between axial stations s0..s1 (from the big end)
-    that lies OUTSIDE a straight hole of ``hole_dia`` on the same axis."""
+    """Volume of the taper pin over axial stations s0..s1 outside a straight ``hole_dia`` bore."""
     n = 200
     total = 0.0
     for i in range(n):
@@ -79,32 +78,16 @@ _CRANK_PIN_HUB_MM3 = _pin_overlap(_HUB_S0, _BORE_S0, _HUB_PILOT) + _pin_overlap(
 )
 _CRANK_PIN_SHAFT_MM3 = _pin_overlap(_CS_S0, _CS_S1, _CS_PILOT)
 
-# Independent SolidWorks-kernel observations for the exact stock bodies in
-# their production receivers, each with ten-percent bounded headroom so any
-# materially deeper insertion fails.
-#
-# The tip block's pinch screw was read by the mha092-r3-8b1b drive-train leaf
-# (8b1bdef31, farm run 20260925T225229777Z; assembly:drive_train log line
-# 333/335, verify_soundness:drive_train line 115/117): 91794A112 pinch screw
-# (15.875, 17-wide block): 7.8008 mm3.  It replaces the analytic 22.78 (6.47
-# read on the 14-wide block, scaled by far-jaw length), which ran 2.9x high:
-# the per-length scaling does not hold.
-#
-# The MHA-DT-VN-60 hold-down (91251A108 #4-40 x 3/8 SHCS) up through the platform
-# into the MHA-DT-21 foot tap: 5.6585 mm3, read by the first prism-block
-# drive-train leaf (cc7f631ab, farm run 20260929T224514758Z,
-# assembly:drive_train log line 465).
+# SolidWorks-kernel observations (+10% headroom) for stock screws in MHA-DT-21:
+# - Pinch screw 91794A112 (17-wide block): 7.8008 mm3 (8b1bdef31, 20260925T225229777Z).
+# - Hold-down MHA-DT-VN-60 (91251A108 #4-40 x 3/8 SHCS): 5.6585 mm3 (cc7f631ab, 20260929T224514758Z).
 _TIP_PINCH_OBSERVED_MM3 = 7.8008
 _TIP_PINCH_GATE_LIMIT_MM3 = _TIP_PINCH_OBSERVED_MM3 * 1.10
 _TIP_HOLDDOWN_OBSERVED_MM3 = 5.6585
 _TIP_HOLDDOWN_GATE_LIMIT_MM3 = _TIP_HOLDDOWN_OBSERVED_MM3 * 1.10
-# MHA-DT-39, the 1/4-28 end screw (owner decision C1 keyed, 2026-11-09, PR
-# #1992), runs through MHA-DT-21's whole tapped depth with its threaded end
-# proud of the south face, so its axial setting does not change the overlap:
-# 34.9463 mm3 through the .44 block (owner ruling 2026-11-20, #2726), read by
-# the #3183 drive-train leaf (5b360c8fee, farm run
-# 20261120T223603596Z-06cb8deecd914fe0b02ae12cf03e772f, assembly:dt_drive_train
-# log line 605; 34.1729 through the .43 block in 20261110T001845485Z).
+# MHA-DT-39 1/4-28 end screw (owner decision C1 keyed, 2026-11-09, PR #1992;
+# .44 block owner ruling 2026-11-20, #2726): 34.9463 mm3 full tapped depth
+# (5b360c8fee, #3183, 20261120T223603596Z; 34.1729 in the .43 block).
 _END_SCREW_OBSERVED_MM3 = 34.9463
 _END_SCREW_GATE_LIMIT_MM3 = _END_SCREW_OBSERVED_MM3 * 1.10
 
@@ -134,29 +117,18 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     frozenset(
         ("dt-vn-cone-tip-block-screw-1", "dt-cone-tip-block-1")
     ): _TIP_HOLDDOWN_GATE_LIMIT_MM3,
-    # The LOCTITE 638 bonded slip fits (T024 on land 2, T018/T012 on the
-    # spigot, the spigot in MHA-DT-04's socket, MHA-DT-38 on the pivot, #2469;
-    # the MHA-DT-VN-69 tip dowel in the MHA-DT-21 foot's 1/16 drilled hole,
-    # fit audit question 11) are modelled line-to-line at their nominal sizes
-    # and need no allowance.
-    # U30 (I22): each MHA-DT-VN-61 (1/4-20 MSC 40923906, major 6.35) in its #7
-    # (5.105) MHA-DT-20 tap, as deep as the cut length runs past the post's
-    # grip (the counterbore floor).  The smooth-annulus upper bound until the
-    # first drive-train build observes the helical overlap.
+    # Loctite 638 slip fits (#2469, fit audit Q11) are line-to-line nominal.
+    # U30 (I22): MHA-DT-VN-61 (1/4-20, major 6.35) in #7 (5.105) MHA-DT-20 tap;
+    # smooth-annulus upper bound until first drive-train leaf observes overlap.
     **numbered_pairs(
         "dt-vn-post-mount-screw",
         (1, 2),
         "dt-cone-swing-platform",
         smooth_annulus_limit_mm3(6.35, 5.105, _POST_SCREW_ENGAGEMENT),
     ),
-    # #743 Q3: the MHA-DT-VN-64 #4-40 apex set screw in each pedestal's crown tap,
-    # bounded over its whole length (the crown holds a little less: the cup
-    # point stands in the bore clearance and the socket stands
-    # cylinder_bank_layout.SET_SCREW_SOCKET_PROUD over the apex). Pedestal and
-    # screw are both placed south first, so their suffixes match. #911: this
-    # smooth-annulus bound serves the first build only -- re-pin it to the
-    # measured overlap x 1.10 from the first drive_train leaf, as #838 did for
-    # the tip-block pairs.
+    # #743 Q3: MHA-DT-VN-64 #4-40 apex set screw in each pedestal crown tap
+    # (south first, matching suffixes). #911: smooth-annulus upper bound until
+    # pinned to measured overlap x 1.10 from the first drive-train leaf (#838).
     **numbered_pairs(
         "sh-vn-arbor-set-screw",
         range(1, 3),

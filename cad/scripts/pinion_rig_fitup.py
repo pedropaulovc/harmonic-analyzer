@@ -1,40 +1,15 @@
-"""Fit-up settings for the pinion rig that the prints state and no build reads.
+"""Print-facing fit-up settings for the pinion rig (imported by tests and
+drawing steps only; no model build reads this module).
 
-Every fit-up setting is any one leaf of a printed range of the one inch
-feeler gauge the shop owns (FEELER_GAGE), or for D a pair of leaves or a 1/16
-drill shank (owner ruling 2026-11-24, fit audit part 2 C7: "Yes: ranges,
-longer flats, no leaf miking."), each sized in pinion_rig_layout, where the
-worst fitted stacks that need it live.  This module is the print-facing import
-point: it re-exports the ranges and the model's leaves, checks each model
-leaf is a leaf or a leaf pair of the gage, and words the step each print
-carries.  Only tests and drawing steps import it.
-
-- The front block is set off the front strap on any leaf of SMALL_LEAF_RANGE
-  (the base's RIG SET note, before its seats are transferred), which sets
-  the pinned cluster's end play.
-- MHA-DT-19 is match-drilled on a SMALL_LEAF_RANGE leaf at the drum's front
-  end (SHAFT_DRILL_STEP), which sets the drum's end play.
-- The rig's axial datum (user ruling P1-2): with the cylinder-gear bank
-  preloaded south onto its disc, the drum's back end is set D
-  (RIG_SET_D_RANGE, two leaves or the 1/16 shank) off the ACTUAL north
-  MHA-DT-12 back face before the block seats are transferred. The setting
-  follows the accepted bank length; it does not assume gear 19 is fixed to a
-  north hard datum.
-- The MHA-DT-23 cams (user ruling P1-1): the front cam's front face on a
-  SMALL_LEAF_RANGE leaf off the front block, the back cam's back face on a
-  LARGE_LEAF_RANGE leaf off the back block, then staked (COLLAR_SET_STEP).
-  Nothing is cut there, so it is a drive-train assembly step, never an
-  MHA-DT-23 note (policy drawing-guidelines.md rule 7 (notes: few, flagged,
-  never a method), as MHA-DT-18 keeps its feeler off its own print).
-- The MHA-DT-24 foot pad's aft edge, flush with the strip's, is set on a
-  LARGE_LEAF_RANGE leaf off the back block before its seat is transferred
-  (the same RIG SET note).  The foot lies east of the block's east end, so
-  the leaf stands on edge against the block's inner face and overhangs that
-  end to meet the pad.
-- ASSEMBLY_SEQUENCE orders the rig's assembly steps.  The MHA-DT-33 collar's
-  install, the bonds and the MHA-DT-30 drive-through are each part spec's
-  ASSEMBLY_STEP (drawing-guidelines.md rule 7 (notes: few, flagged, never a method) moved them off the part sheets, #814),
-  imported here, never retyped.
+Each setting uses any one leaf of the shop's inch feeler gauge (FEELER_GAGE),
+or two leaves / a 1/16 drill shank for D (owner ruling 2026-11-24, fit audit
+part 2 C7: "Yes: ranges, longer flats, no leaf miking."), sized in
+pinion_rig_layout. Covers front block off front strap (SMALL_LEAF_RANGE,
+RIG SET), MHA-DT-19 match-drill (SMALL_LEAF_RANGE, SHAFT_DRILL_STEP), axial
+datum D off actual north MHA-DT-12 face with bank preloaded south (user ruling
+P1-2, RIG_SET_D_RANGE), MHA-DT-23 cams off blocks then staked (user ruling
+P1-1, COLLAR_SET_STEP), MHA-DT-24 foot pad off back block (LARGE_LEAF_RANGE,
+leaf on edge), and ASSEMBLY_SEQUENCE (drawing-guidelines.md rule 7, #814).
 """
 
 from __future__ import annotations
@@ -111,15 +86,11 @@ ONE_LEAF_LARGE = f"ANY ONE LEAF {_leaf_range(LARGE_LEAF_RANGE)}"
 RIG_SET_D_SETTING = f"TWO LEAVES {_leaf_range(RIG_SET_D_RANGE)} OR A 1/16 DRILL SHANK"
 
 
-# The step each print carries, uppercase to match the sheets.  Each line is
-# one sub-step that does one thing (drawing-guidelines rule 22); MHA-DT-00
-# letters the lines after the first.  The base
-# carries the set-up its transfer seats are spotted in: RIG_SET_STEP is a
-# note named by its first words, and both transfer callouts name it
-# (TRANSFER_AFTER_RIG_SET).  On the callouts it
-# overflowed the sheet (pc-p1 render: through the top border, over the TOP
-# VIEW caption, section arrow A and the MHA-FR-VN-53 callout), and the sheet takes
-# no numbered notes (Main), so the name is the reference.
+# Print steps, uppercase to match sheets; one sub-step per line
+# (drawing-guidelines rule 22; MHA-DT-00 letters lines after the first).
+# RIG_SET_STEP is named by its first words and referenced by both transfer
+# callouts (TRANSFER_AFTER_RIG_SET) because spelling it out on the callouts
+# overflowed the sheet (pc-p1) and the sheet uses no numbered notes (Main).
 RIG_SET_NAME = "RIG SET"
 RIG_SET_STEP = "\n".join(
     (
@@ -132,18 +103,11 @@ RIG_SET_STEP = "\n".join(
     )
 )
 TRANSFER_AFTER_RIG_SET = f"AFTER {RIG_SET_NAME};"
-# Rule 23 (#1176): the set screw is each cam's only drive and its torque
-# reverses every engage/park, so the tap mouth is staked over it (the
-# channel's fulcrum set screws are not: #2397, their shaft comes out to change
-# a channel part). The tap sits
-# 45 deg or more off the follower contact (test_dt_drive_train_support_layout),
-# so the stakes stay off the follower's track. "CAMS", the BOM's name (machinist
-# review of 82158b1bb).
-# Rule-23 retention, owner ruling 2026-11-07 (MHA-DT-00 rubric sample,
-# PR #2248; owner question 2 option 2-A): each set screw bears on a
-# .012 flat on MHA-DT-17 (dt_pinion_lift_rod_spec), long enough for the
-# feeler-set range once the rod's rear rim is set flush with the back block,
-# so the reversing drive torque is carried by a flat, not a cup on round stock.
+# Rule 23 (#1176): set screws are the cams' only drive under reversing torque,
+# so each tap mouth is staked at >=45 deg off the follower track (unlike
+# removable channel fulcrum screws, #2397; "CAMS" matches BOM, 82158b1bb).
+# Owner ruling 2026-11-07 (PR #2248, option 2-A): each screw bears on a .012
+# flat on MHA-DT-17 sized for the feeler range with the rear rim flush.
 COLLAR_SET_STEP = "\n".join(
     (
         "SET MHA-DT-17'S REAR END FLUSH WITH MHA-DT-18'S REAR FACE "
@@ -158,34 +122,17 @@ COLLAR_SET_STEP = "\n".join(
     )
 )
 
-# MHA-DT-19's drilling pose.  Main's re-ruling (2026-09-26, after the
-# pc-858x928b eye pass; it supersedes the #858 restricted review's rulings 2
-# and 3 that printed it on MHA-DT-19): the fitter match-drills the shaft
-# working from MHA-DT-00, and the machinist making MHA-DT-19 never drills those
-# holes, so the pose is printed where it is performed, once (drawing-guidelines.md rule 7 (notes: few, flagged, never a method),
-# as #857's shim note).  MHA-DT-19's callout keeps the hole specification; its
-# "SEE MHA-DT-00 STEP n" pointer lands at integration, generated from the
-# assembly step registry, never a hand-typed step name or number.  The pose
-# is what fixes the pin-hole stations -- the shaft prints none -- and its two
-# set errors ride the bearing stacks by name (pinion_rig_layout).  The drive
-# carries its own acceptance (Codex #858, PRRT_kwDOPHDy386mV2GL): neither end
-# proud, since the west end faces the MHA-DT-23 collar across 0.38 of air, and
-# neither end deeper than dt_vn_pinion_strap_pin_spec.PIN_SUB_FLUSH_MAX, which keeps
-# a pin diameter of grip in each strap wall.
-# The flush band is not idle (machinist review of 69eda6e4c asked what it
-# protects): the pins freeze the shaft where it is drilled, and the worst
-# stacks keep only 0.04-0.09 over their floors plus spare -- bearing in the
-# back block and the lever's air to the front end (short), bearing in the
-# front block (proud) -- so the step names those clearances, not a size.
+# MHA-DT-19 match-drill pose (Main 2026-09-26, superseding #858 rulings 2-3):
+# printed once on MHA-DT-00 where the fitter drills it (drawing-guidelines.md
+# rule 7); MHA-DT-19 keeps the hole callout and generated step pointer.
+# Acceptance (Codex #858, PRRT_kwDOPHDy386mV2GL): pins 0 to PIN_SUB_FLUSH_MAX
+# below strap edges (0.38 west air to MHA-DT-23; >=1D grip in strap walls).
+# Flush band protects tight back/front bearing and lever air stacks (69eda6e4c).
 SHAFT_DRILL_NAME = "SHAFT DRILL SET"
 STRAP_PIN_NUMBER = "MHA-DT-VN-63"
-# Owner ruling 2026-11-21 (Pedro): "Pinion bracket cross hole: match-drill at
-# assembly; fix the traveler and the sheet."  The straps arrive undrilled, so
-# this step drills each strap at the station its sheet prints and the shaft
-# together.  It names the drill the pin specification already drills with:
-# dt_vn_pinion_strap_pin_spec's hole is the 1/16 drill's own size, the lower
-# limit of its .0625-.0650 band (B18.8.2's recommended hole, checked there),
-# so the guard keeps this printed size in step with that spec.
+# Owner ruling 2026-11-21 (Pedro): match-drill bracket cross holes at assembly.
+# Straps arrive undrilled and are drilled together with the shaft using the
+# 1/16 drill from dt_vn_pinion_strap_pin_spec (.0625-.0650, ASME B18.8.2).
 STRAP_PIN_HOLE_DRILL = "1/16"
 if abs(HOLE_DIA - 25.4 / 16.0) > 1e-9:
     raise AssertionError(
@@ -211,15 +158,11 @@ SHAFT_DRILL_STEP = "\n".join(
     )
 )
 
-# The rig's assembly steps in order.  MHA-DT-33 goes on first, pinned, with the
-# front strap behind it: neither passes the Ø15 head, nor the drum once it is
-# bonded (Codex #860, PRRT_kwDOPHDy386mTbe7).  The three LOCTITE 638 bonds
-# follow: the shaft is drilled with MHA-DT-01 on the back strap, and RIG SET
-# measures from the drum's back end, so the drum joint must be made before
-# either.
-# The shaft is pinned before RIG SET: the pins freeze the strap spacing the
-# drum's back end is set from.  MHA-DT-30 is driven last, through the lever hub
-# and lift rod match-drilled with the grip parked, once the collars are set.
+# Assembly order: MHA-DT-33 and front strap go on first (neither passes the
+# Ø15 head or bonded drum, Codex #860, PRRT_kwDOPHDy386mTbe7), followed by the
+# three LOCTITE 638 bonds, then SHAFT_DRILL_STEP (freezes strap spacing before
+# RIG_SET_STEP measures off the drum's back end), COLLAR_SET_STEP, and
+# MHA-DT-30 driven last with the grip parked.
 ASSEMBLY_SEQUENCE = (
     dt_pinion_arbor_collar_spec.ASSEMBLY_STEP,
     dt_pinion_arbor_spec.ASSEMBLY_STEP,

@@ -7,14 +7,14 @@ one feature (``build_fr_nameplate`` / ``cad/references/fr-nameplate-field.dxf``)
 The nameplate's DXF was traced off a photo; a ruled scale's numerals are plain
 type, so this module renders them from a font instead:
 
-* :func:`glyph_polylines` -- a string to a list of closed rings (outer contours
+* :func:`glyph_polylines`: converts a string to a list of closed rings (outer contours
   AND counters, e.g. the hole of a "0") via ``matplotlib.textpath.TextPath`` on
   matplotlib's own bundled DejaVu Sans (pinned by file, not by family name, so
   the output is identical on every seat). Bezier segments are flattened here
-  with a FIXED subdivision count rather than ``Path.to_polygons`` (whose density
+  with a FIXED subdivision count instead of ``Path.to_polygons`` (whose density
   varies with the path size), so the rings are deterministic and dense enough
   (~40 points on a "0") to read as curves at a 2 mm engraving.
-* :func:`render_dxf` / :func:`write_dxf` -- the rings as a hand-written minimal
+* :func:`render_dxf` / :func:`write_dxf`: writes the rings as a hand-written minimal
   R2000 (AC1015) DXF: millimetre units (``$INSUNITS = 4``), one closed
   ``LWPOLYLINE`` (flag 70 = 1) per ring in modelspace, mirroring the entity
   shape of the vendored nameplate DXF. Written by hand because ``ezdxf`` is not
@@ -41,7 +41,7 @@ from matplotlib.textpath import TextPath
 Point = tuple[float, float]
 Ring = list[Point]
 
-# matplotlib's bundled DejaVu Sans -- the same bytes wherever matplotlib is
+# matplotlib's bundled DejaVu Sans: the same bytes wherever matplotlib is
 # installed at the locked version, unlike a family-name lookup that may resolve
 # to a system font.
 DEJAVU_SANS = Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
@@ -147,7 +147,7 @@ def glyph_polylines(text: str, height_mm: float, font: Path = DEJAVU_SANS) -> li
 
     Text frame: x runs along the baseline (advance direction), y up; the
     baseline sits at y = 0 and the first glyph's origin at x = 0 (its left ink
-    edge is at the font's left side bearing, not at 0 -- callers normalise by
+    edge is at the font's left side bearing, not at 0; callers normalise by
     :func:`bbox`). Scaled so the reference digit ("1") is ``height_mm`` tall;
     round digits overshoot by the font's ~2 % optical correction.
     """
@@ -228,7 +228,7 @@ def _group(code: int, value: object) -> list[str]:
 def _skeleton_tables() -> list[str]:
     g = _group
     lines: list[str] = []
-    # VPORT / VIEW / UCS -- empty tables (readers expect the table to exist).
+    # VPORT / VIEW / UCS: empty tables (readers expect the table to exist).
     for name, handle in (("VPORT", "8"), ("VIEW", "6"), ("UCS", "7")):
         lines += g(0, "TABLE") + g(2, name) + g(5, handle) + g(330, "0")
         lines += g(100, "AcDbSymbolTable") + g(70, 0) + g(0, "ENDTAB")
@@ -262,7 +262,7 @@ def _skeleton_tables() -> list[str]:
     lines += g(100, "AcDbSymbolTableRecord") + g(100, "AcDbRegAppTableRecord")
     lines += g(2, "ACAD") + g(70, 0)
     lines += g(0, "ENDTAB")
-    # DIMSTYLE -- empty.
+    # DIMSTYLE: empty.
     lines += g(0, "TABLE") + g(2, "DIMSTYLE") + g(5, "A") + g(330, "0")
     lines += g(100, "AcDbSymbolTable") + g(70, 0) + g(100, "AcDbDimStyleTable") + g(71, 0)
     lines += g(0, "ENDTAB")
@@ -344,7 +344,7 @@ def write_dxf(path: Path, rings: list[Ring]) -> bytes:
     """Write :func:`render_dxf` to ``path`` as LF bytes; returns the bytes.
 
     Bytes, not text mode, so the platform newline never leaks in (git's
-    autocrlf may still check the tracked file out with CRLF -- compare with
+    autocrlf may still check the tracked file out with CRLF; compare with
     :func:`normalize_newlines`).
     """
     data = render_dxf(rings).encode("ascii")

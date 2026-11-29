@@ -98,40 +98,16 @@ def add_datum_feature(
     expected_entity: Any | None = None,
     leader_attach_xy: tuple[float, float] | None = None,
 ) -> Any:
-    """Attach a native datum-feature symbol to a drawing-view edge.
+    """Attach a native datum-feature symbol to a drawing-view edge or silhouette.
 
-    ``entity_type`` widens the pick for entities that are not model edges —
-    a revolve's flank lines are ``"SILHOUETTE"`` edges.
+    Verifies post-rebuild attachment to the named entity (``_assert_attached_to``
+    via ``IsSame``) when ``edge_entity``/``entity`` or ``expected_entity`` is
+    given; bare ``edge_xy`` checks only whatever the hit-test picked.
 
-    The tag is proved, after the rebuild, to sit on ONE entity that IS the
-    feature the recipe named (``_assert_attached_to``, ``IsSame``). A recipe
-    names it by ``edge_entity``/``entity`` (selected directly), or by
-    ``expected_entity`` with an ``edge_xy`` hit-test -- the pick keeps its
-    landing point and must resolve to that entity, else the sheet fails
-    before insertion. With ``edge_xy`` alone the proof is only that the tag
-    sits on what the hit-test returned: a neighbouring line within the pick
-    radius passes, so that form is for datums whose feature has no
-    neighbour there (the recipe says so where it picks).
-
-    ``position_tolerance_m`` bounds how far ``IAnnotation::GetPosition`` may
-    read from ``symbol_xy`` after the move. That readback is the point where
-    the leader meets the symbol, not the symbol centre, and an edge attachment
-    re-solves along its edge once the tag moves, so a correctly placed tag
-    reads up to its half-extent plus that re-solve away from the request:
-    measured 4.8 mm on ``drawing:dt_pinion_cam`` datum D and 17.3 mm on its
-    OD-attached datum C (2026-09-16, identical on two seats; both print at the
-    request). An ignored ``SetPosition2`` leaves the tag at its default drop,
-    12-20 mm off the attachment and 40 mm+ from any request it was aimed at,
-    which the 20 mm default rejects. The readback is not a ray from the picked
-    point (datum C's bearing swung 4.7 deg), so decomposing it about that ray
-    rejects good placements; and in the authoring session
-    ``IDatumTag::GetLineAtIndex`` stays frozen at the insertion geometry through
-    a rebuild, so it cannot serve as a readback here.
-
-    ``leader_attach_xy`` sets the selected entity's insertion point, never a
-    coordinate hit-test or a post-insertion attachment setter. Its rendered
-    landing is read back through ``IAnnotation::GetDisplayData`` after rebuild:
-    datum-feature triangles are not registered leaders (GetLeaderCount is 0).
+    ``position_tolerance_m`` bounds ``IAnnotation::GetPosition`` drift (which
+    re-solves along the edge up to ~17 mm; ``IDatumTag::GetLineAtIndex`` stays
+    frozen). ``leader_attach_xy`` sets the pre-insertion selection point and is
+    checked via ``GetDisplayData`` (``GetLeaderCount`` is 0 for datum triangles).
     """
     draw = adapter.currentModel
     selected = _select_annotation_entity(
@@ -222,13 +198,8 @@ def add_datum_feature(
         raise RuntimeError(f"failed to set datum callout text ({label})")
     draw.ClearSelection2(True)
     rebuild_drawing(adapter, label="add_datum_feature")
-    # The tag proves it sits on the feature the recipe NAMED, not merely on
-    # whatever the pick returned: a coordinate hit-test resolves whichever
-    # line is nearest, and insertion and readback then agree on the neighbour
-    # (summing-lever datum B on the rib flange instead of the plate end,
-    # #1105). A re-solved attachment fails here rather than printing. No
-    # leader count: the triangle is not a ``SetLeader3`` leader
-    # (``_datum_leader_segments``).
+    # Verify attachment to the recipe's named entity (#1105); datum triangles
+    # are not SetLeader3 leaders, so expected_leaders=0.
     _assert_attached_to(
         adapter,
         tag_annotation,
@@ -320,36 +291,17 @@ def add_feature_control_frame(
     lower_frame: tuple[str, str, Sequence[str]] | None = None,
     composite: bool = False,
 ) -> Any:
-    """Attach a native feature-control frame to a drawing-view edge.
+    """Attach a native feature-control frame to an EDGE, FACE, or SILHOUETTE.
 
-    ``translated`` names datum references printed with the translation
-    modifier (``_gtol_frame.gtol_frame_xml``).  ``lower_frame`` is a second,
-    stacked frame ``(characteristic, tolerance, datums)`` on the same leader
-    (``IGtol.AddFrame``), printed with its own symbol -- not composite
-    (``GetCompositeFrame2(1)`` must read False) -- its XML read back.
-    ``composite=True`` joins it to the first instead
-    (``IGtol.SetCompositeFrame2(True, 1)``; both frames must share the
-    characteristic, which prints once across the two segments):
-    ``GetCompositeFrame2(1)`` must read True, and each segment's XML is read
-    back, the lower's empty shared symbol cell standing for the upper's.
+    Supports translation modifiers (``translated``), unequal profile disposition
+    (``outside_disposition``: None symmetric, ``"0"`` wholly inside, total
+    wholly outside), and a second ``lower_frame`` (stacked by default, or joined
+    via ``SetCompositeFrame2`` when ``composite=True``).
 
-    ``outside_disposition`` applies the native circled-U profile modifier to
-    the upper frame (None: symmetric; "0": wholly inside; total: wholly outside).
-
-    ``entity_type`` widens the pick for entities that are not model edges —
-    a revolve's flank lines are ``"SILHOUETTE"`` edges.  Only the kinds
-    :func:`_assert_attached_to` can prove (EDGE, FACE, SILHOUETTE) are
-    accepted; the former DIMENSION path, which took ``IGtol.IsAttached`` as
-    proof, had no caller and is gone.
-
-    ``leader_attach_xy`` is where the leader lands on that entity (sheet
-    metres): it becomes the selection point before ``InsertGtol``, the same
-    way :func:`add_surface_finish` lands.  It is never applied with
-    ``SetLeaderAttachmentPointAtIndex``: on farm run
-    20260928T080412049Z-77daa98fe5514439bd4ce684c6e19ec7 that call, re-setting
-    six frames' leaders to the tip they already had, dropped every frame's
-    attached entity (GetAttachedEntityCount3 1 -> 0, types (EDGE,) -> ())
-    while IGtol.IsAttached kept reading True with one non-dangling leader.
+    ``leader_attach_xy`` sets the pre-insertion selection point. Never use
+    ``SetLeaderAttachmentPointAtIndex`` here: re-setting a leader tip with it
+    drops ``GetAttachedEntityCount3`` to 0 while ``IGtol.IsAttached`` keeps
+    returning True.
     """
     if entity_type.upper() not in _ATTACHMENT_SELECT_TYPES:
         raise ValueError(
@@ -716,43 +668,16 @@ def add_frame_datum_feature(
     label: str,
     position_tolerance_m: float = 0.003,
 ) -> Any:
-    """Attach a native datum-feature symbol to a feature-control frame.
+    """Attach a native datum-feature symbol to a feature-control frame (ASME Y14.5-2018).
 
-    ASME Y14.5-2018 names a pattern of features of size one datum by the
-    datum feature symbol on the frame under the pattern's ``nX`` callout.
-    ``IGtol.SetDatumIdentifier`` cannot do that: on farm run
-    20261009T171439353Z it read "B" back before and after the rebuild and
-    printed nothing.  A tag on the dimension attaches to nothing (run
-    20261009T155421516Z and the vm2 datum-placement probe).  So the frame is
-    selected and the tag is inserted on that selection, the way a tag goes on
-    a selected edge.
+    Selects the GTOL frame with ``IAnnotation.Select2(False, 0)`` (``Select3``
+    returns False and ``IGtol.SetDatumIdentifier`` prints nothing), inserts the
+    datum tag, and verifies post-rebuild attachment by annotation name.
 
-    The frame is selected with ``IAnnotation.Select2(False, 0)``; the
-    selection must be ONE GTOL whose annotation name is the frame's.  On farm
-    run 20261009T182549169Z that attached the knife mount's datum B to its
-    frame DetailItem354 (one entity, type 13, named DetailItem354), where
-    ``IAnnotation.Select3(False, <view ISelectData>)`` had returned False
-    (run 20261009T174542021Z).  After the rebuild the tag must be attached to
-    exactly that frame, matched by name: an unattached tag would print a
-    letter that defines nothing.
-
-    ``symbol_xy`` is the letter box's bottom middle.  A tag on a frame is
-    NOT positioned in sheet coordinates.  On runs 20261009T182549169Z and
-    20261009T185542819Z ``SetPosition2(0.1613, 0.2)`` read back from
-    ``GetPosition`` as (0.0, 0.2), and the letter printed at (0.15997,
-    0.41272).  That is the frame's mid-width, 0.2 m above its bottom edge
-    (DetailItem354: top 0.219, one 7.0 mm row) plus the letter's own 0.72 mm
-    rise: y is an offset from the frame's bottom edge, and x is held to the
-    frame.  So the tag is first set at (0, ``symbol_xy`` y - frame bottom).
-    Then the printed letter (display-data text position, the ink the layout
-    audit reads) is compared with where ``symbol_xy`` puts it, and the
-    position is moved, in the space ``GetPosition`` reports, by the miss: up
-    to ``_FRAME_DATUM_CORRECTIONS`` times.  On run 20261009T200747541Z the
-    first set, below the frame, printed 7.0 mm low (one tag box: a tag hung
-    below a frame takes y at its box's top) and one correction printed the
-    letter 0.40 mm from its place.  Each step emits
-    ``datum.frame_placement``.  The letter must end within
-    ``position_tolerance_m`` of its place, or the sheet fails.
+    Frame-attached tags use offsets from the frame's bottom edge, not sheet
+    coordinates (x stays bound to the frame; y is relative to frame bottom). Places the tag at ``(0, symbol_xy[1] - frame_bottom)`` and
+    iteratively corrects against rendered display-data text up to
+    ``_FRAME_DATUM_CORRECTIONS`` times until within ``position_tolerance_m``.
     """
     draw = adapter.currentModel
     ddoc = _early_bound(draw, "IDrawingDoc")
@@ -935,7 +860,7 @@ def project_part_pmi(
     """Project the part's typed PMI spec onto deterministic drawing entities.
 
     ``author_part_pmi`` authors and verifies the same rows on the ``.SLDPRT``.
-    The drawing display is generated from those rows rather than retyping any
+    The drawing display is generated from those rows instead of retyping any
     datum or tolerance.  Native drawing annotations are intentional: live SW
     2026 constrains imported datum positions and interprets imported FCF leader
     endpoints in model space, yielding off-sheet leaders even when setter

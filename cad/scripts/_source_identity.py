@@ -27,20 +27,20 @@ def _git_executable() -> str:
 def _git_sha() -> str:
     """Short HEAD sha (+ '-dirty'), for a reproducible Generator stamp.
 
-    Deterministic per source state — no wall-clock — so a rebuild from the same
+    Deterministic per source state (no wall-clock), so a rebuild from the same
     commit writes the same property (see Part D determinism decision).
     """
     import subprocess
 
     try:
-        sha = subprocess.run(  # noqa: S603 -- resolved Git; fixed internal argv
+        sha = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
             [_git_executable(), "rev-parse", "--short", "HEAD"],
             cwd=str(CAD_ROOT),
             capture_output=True,
             text=True,
             check=True,
         ).stdout.strip()
-        dirty = subprocess.run(  # noqa: S603 -- resolved Git; fixed internal argv
+        dirty = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
             [_git_executable(), "status", "--porcelain"],
             cwd=str(CAD_ROOT),
             capture_output=True,
@@ -48,12 +48,12 @@ def _git_sha() -> str:
             check=True,
         ).stdout.strip()
         return f"{sha}{'-dirty' if dirty else ''}"
-    except Exception:  # noqa: BLE001 -- not in a git checkout / no git
+    except Exception:  # noqa: BLE001 - not in a git checkout / no git
         return "unknown"
 
 
 def _build_id() -> str:
-    """``<next release>[-dirty]`` -- the release designator, marked when dirty.
+    """``<next release>[-dirty]``: the release designator, marked when dirty.
 
     The title block's REV cell is the formal release designator
     (``release.yaml``); a sheet also stamps this on itself
@@ -61,9 +61,9 @@ def _build_id() -> str:
     be told from a clean release print by eye.  Source-derived like
     :func:`_git_sha` (no wall clock) and deliberately history-free: only the
     working-tree state is read, never a tag, a commit count or a sha, so a
-    shallow checkout -- what every farm leaf clones -- stamps exactly what the
+    shallow checkout (what every farm leaf clones) stamps exactly what the
     same commit stamps in a full clone.  Stamped only when a drawing task
-    actually runs -- git state is in no cache key or file_dep, so a commit
+    actually runs: git state is in no cache key or file_dep, so a commit
     never rebuilds anything; a restored sheet keeps the id of the build that
     made it.
     """
@@ -72,7 +72,7 @@ def _build_id() -> str:
     import _config
 
     try:
-        dirty = subprocess.run(  # noqa: S603 -- resolved Git; fixed internal argv
+        dirty = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
             [_git_executable(), "status", "--porcelain", "--untracked-files=normal"],
             cwd=str(CAD_ROOT),
             capture_output=True,
@@ -92,12 +92,12 @@ def _git_commit_year() -> str:
     Same determinism rule as :func:`_git_sha`: derived from the source state,
     never the wall clock, so a rebuild from the same commit stamps the same
     year and a cache restore cannot disagree with a fresh build.  Outside a
-    git checkout there is no source-derived year, so fail loud rather than
-    stamp a guess into every part.
+    git checkout there is no source-derived year, so fail loud instead of
+    stamping a guess into every part.
     """
     import subprocess
 
-    date = subprocess.run(  # noqa: S603 -- resolved Git; fixed internal argv
+    date = subprocess.run(  # noqa: S603 - resolved Git; fixed internal argv
         [_git_executable(), "log", "-1", "--format=%cs"],
         cwd=str(CAD_ROOT),
         capture_output=True,

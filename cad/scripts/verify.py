@@ -111,7 +111,7 @@ from _component_order import by_name
 # solidworks_mcp internals reused read-only: the live gear-mate ratios are not
 # exposed by any public tool (list_mates returns name/type/suppressed only), so
 # the gear-ratio gate reads them through the same helper the kinematic driver
-# uses. Read-only -- it walks the MateGroup and returns numerators/denominators.
+# uses. Read-only: it walks the MateGroup and returns numerators/denominators.
 from solidworks_mcp.adapters.solidworks.assembly import _gear_mate_links
 
 
@@ -132,31 +132,25 @@ DANGLING_ENTITY_NOT_FOUND = 48  # What's Wrong: mate reference PID not found
 # paper-drive carries the 15T:150T feed mesh. Soundness proves both.
 GEAR_OWNER = "dt-drive-train"
 GEAR_ASSEMBLIES = (GEAR_OWNER, "pd-paper-drive")
-# The channel assembly carries the independent moving stations (CHANNELS of them).
-# These stems are mated instances (one per channel), NOT pattern slaves -- the
-# isolation suite asserts CHANNELS of each, the structural precondition for the
-# channels articulating at independent harmonics (the rod-pivot and bar pivot
-# pins ride their rod / bar on a lock mate; see build_ch_channel_assembly.py).
+# Channel assembly carries CHANNELS independent moving stations (mated
+# instances, not pattern slaves); isolation asserts CHANNELS of each so
+# channels articulate independently (rod/bar pivot pins lock to their rod/bar).
 CHANNEL_OWNER = "ch-channel"
 # Physically-built channels. machine.yaml channels.active_count is a
-# BUILD-SPEED KNOB: it caps the per-channel mechanism to the first N during
-# debugging iterations (20 = the full machine, the default); the gates below
-# (instance independence, channel gear meshes, component bands) track that N
-# so a reduced build stays fully verified at its own scale.
+# build-speed knob capping per-channel mechanisms to the first N during
+# debugging (20 = full machine); downstream gates scale with N.
 CHANNELS = _config.active_count()
-# The kinematic pen driver (plan F5) lives in this sub: its pen-rod travel mate
-# is equation-linked to a CrankDeg global through the chained Fourier sum. The
-# shipped model leaves the travel a live free DOF, so the motion suite authors
-# the drive mate transiently from the recorded DOF manifest and installs the
-# equation before the sweep (discarded unsaved). It sweeps CrankDeg and proves
-# the pen tip traces truth_model.pen_y -- the computed-not-simulated summation,
-# with no force solver (cad/docs/motion-policy.md).
+# Kinematic pen driver (plan F5): pen-rod travel stays a free DOF in the
+# shipped model; the motion suite transiently adds the drive mate from the DOF
+# manifest and links it to CrankDeg via the Fourier equation, sweeps CrankDeg
+# against truth_model.pen_y (no force solver; cad/docs/motion-policy.md), and
+# discards unsaved.
 MOTION_OWNER = "pn-pen"
 PEN_MARKER_STEM = "pn-vn-pen-marker"  # the carriage tip whose Y traces the curve
 # CrankDeg angles to sample; spans a full fundamental period (0..360) so both
 # stroke extremes (the square-wave preset peaks at 0 and 180) are exercised.
 _MOTION_SWEEP_DEG = [0.0, 30.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0, 360.0]
-# Generous vs the 5.25e-05 mm the de-risk probe achieved -- this is a fidelity
+# Generous vs the 5.25e-05 mm the de-risk probe achieved: this is a fidelity
 # gate on the equation chain + doc-unit handling, not a numeric-precision race.
 _MOTION_TOL_MM = 1e-2
 # Independent instances of each moving stem per channel: the purchased pivot
@@ -175,69 +169,29 @@ _CRANK_GEAR_TOKENS = ("dt-crank-pinion", "dt-crank-drive-gear")
 # 150T reducer disc (the disc part is named rack-pinion for historical reasons).
 _FEED_GEAR_TOKENS = ("pd-rack-pinion",)
 _FEED_GEAR_RATIO = (1, 10)  # 15T third gear : 150T reducer disc
-# Expected TOP-LEVEL component-count band per assembly. REFERENCE DATA ONLY -- the
-# live component-count gate was removed (every failure it ever raised was a stale
-# band or a gate bug, never a real regression). Kept because the counts document
-# each assembly's structure and size the mock in test_verify_telemetry.
-# component_names counts top-level components only (GetComponents(TopLevelOnly)),
-# so harmonic-analyzer's count is its 8 child subassemblies (the measuring stick
-# with its clamped stop is ms-measuring-stick; the spare gear rides inside
-# paper-drive) -- NOT the ~340 flattened parts. Bands measured live on a green
-# build, with margin.
-# The channel + drive-train bands scale with the built channel count N (the
-# active_count build-speed knob): channel = 8N + 14 (N×{rocker,rod,rod pivot
-# pin,bar,bar pivot pin,lever,spring,spring-hook} + pivot shaft
-# + fulcrum shaft + 2 pivot brackets
-# + 2 bracket hold-down screws (MHA-CH-VN-57) + 2 pivot-arbor apex set screws
-# (MHA-CH-VN-53) + 2 fulcrum keepers + 2 keeper foot screws (MHA-CH-VN-52)
-# + 2 keeper crown set screws (MHA-CH-VN-55); the rocker arms float on the
-# pivot shaft, #3114: no thrust washers, no bank spring, no spacer bushings),
-# drive-train = 62 + N
-# (full 20-gear cone stack + crank/structure ≈ 33 -- including the cone swing
-# platform + tip block that joined the pivot post in the p1 swing rework, and
-# the NORTH arbor pedestal + its foot screw (PR8, ch12 img09) -- + the ch25
-# pinion swing rig's 21: alignment-pinion, 2 brackets, 2 pivot
-# blocks, pivot shaft, lift rod, lever, handle, return spring (PR4), 2
-# cam-follower pins (PR5, edge studs since PR8), steel arbor, 4 block screws
-# + 2 foot screws (PR7), 2 eccentric cam collars (PR8), + the PR2 cone-swing
-# hardware 6: lock knob, pivot screw, swing-stop screw, tip
-# bushing/adjuster/pinch screw, MINUS the crank-pedestal the merged column
-# absorbed, + the MHA-DT-VN-68 cylinder-bank spring (#948 ruling R), plus N
-# cylinder gears). At N=20 they give 174 and 82 (measured 164 and 77 pre-PR8 ->
-# 81 before the pins and springs) and stay correct at N=3.
+
+# Reference top-level component-count bands (GetComponents(TopLevelOnly)) for
+# assembly structure documentation and test_verify_telemetry mocks (not a live
+# gate). Channel = 8N + 14 (floating rocker arms, #3114; N=20 -> 174),
+# drive-train = 62 + N (20-gear cone stack + crank/structure + ch25 pinion
+# swing rig + cone-swing hardware + MHA-DT-VN-68 spring #948 ruling R + N
+# cylinder gears; N=20 -> 82), top assembly = 8 child subassemblies.
 _N_CH = _config.active_count()
 _COMPONENT_BAND = {
-    "fr-frame": (16, 21),  # measured 18 (9 structure + 4 lag-screw hold-downs
-    # + 4 #10-24 frame-side screws + 1 gooseneck set screw — 2026-08-02 top-frame
-    # rederive; plain capped column stubs, NO column nuts)
-    # #948 ruling R (PR #1292): + the MHA-DT-VN-68 bank spring.
+    "fr-frame": (16, 21),  # 18 (9 structure + 4 lag + 4 #10-24 + 1 gooseneck set; no column nuts)
+    # #948 ruling R (PR #1292): includes MHA-DT-VN-68 bank spring.
     "dt-drive-train": (62 + _N_CH - 4, 62 + _N_CH + 4),  # N=20 -> (78,86), expected 82
     "ch-channel": (
         8 * _N_CH + 14 - 6,
         8 * _N_CH + 14 + 6,
-    ),  # N=20 -> (168,180), expected 174
-    # (measured 164 pre-remount; 2026-08-02: -2 lever ball-mounts +2 fulcrum
-    # keepers +2 keeper foot screws nets +2; 2026-10-10: #1307 one hold-down
-    # per pivot bracket -2; #1317 +2 pivot-arbor apex set screws; +2
-    # MHA-CH-VN-55 fulcrum crown set screws; #3114: -2 thrust washers and -1
-    # bank spring)
-    # The former monolithic output split by function (no per-channel parts here);
-    # bands tightened to the measured green-build counts (verify:subsystems).
-    "sm-summing": (13, 15),  # ch 18-19, source-recipe expected 14: two mounts,
-    # two cut #10-24 hex bolts, two NEW 96659A104 SAE washers, two dowels (one
-    # per mount, owner ruling 2026-11-08 (Pedro), #2144 item 11.3), lever,
-    # boss hook (bare, no jam nut: #2326), counter spring, gooseneck, its bonded
-    # MHA-SM-05 end plug (owner rulings 2026-11-08 (Pedro), #2315) and the
-    # bare MHA-SM-VN-56 shoulder screw (item 11.4).
-    "mg-magnifier": (11, 13),  # ch 20-21, measured 12 (+lever-wire, 2026-07-04)
-    "pn-pen": (10, 12),  # ch 24, expected 11 (2026-10 re-derivation: + rod set screw, adjuster stud + jam nut)
-    "pd-paper-drive": (112, 120),  # ch 22-23-25, expected 116 (54 placed + 62-link
-    # chain; the paper-drive rework replaced the two rails + pinion-bar topology
-    # with one bar + two-piece clamps + the hanging-platen furniture and its
-    # 22 lock-mated fillister screws; the 2026-07-23 refit resolves 62 links)
-    # ch16 (2026-10-09 re-derivation): stick, block, cover, 2 plate screws and
-    # the thumbscrew.
-    "ms-measuring-stick": (5, 7),  # expected 6
+    ),  # N=20 -> (168,180), expected 174 (#1307, #1317, #3114)
+
+    # Output subassemblies split by function (verify:subsystems).
+    "sm-summing": (13, 15),  # expected 14 (#2144 11.3/11.4, #2326, #2315; 2026-11-08 Pedro)
+    "mg-magnifier": (11, 13),  # expected 12
+    "pn-pen": (10, 12),  # expected 11
+    "pd-paper-drive": (112, 120),  # expected 116 (54 placed + 62-link chain)
+    "ms-measuring-stick": (5, 7),  # expected 6 (ch16)
     "ha-harmonic-analyzer": (
         7,
         9,
@@ -280,7 +234,7 @@ class Report:
         with _telemetry.span("gate", label=label) as sp:
             try:
                 fn()
-            except Exception as exc:  # noqa: BLE001 -- a gate failure is data, not a crash
+            except Exception as exc:  # noqa: BLE001 (a gate failure is data, not a crash)
                 self.failed.append((label, str(exc)))
                 sp.record_exception(exc)
                 sp.set_status(_telemetry.Status(_telemetry.StatusCode.ERROR, str(exc)))
@@ -336,7 +290,7 @@ def assert_no_over_constrained(adapter: Any, *, resolve: bool = True) -> None:
     asm = adapter.currentModel
     # Span the gate as a tree of named sub-steps instead of one opaque ~90 s span
     # (this gate was a single unspanned 88 s gap for `channel`). The deep rebuild
-    # and the per-component status scan are the two costs -- give each its own
+    # and the per-component status scan are the two costs; give each its own
     # child span so the wall-clock is attributable, mirroring gate.dof/gate.health.
     with _telemetry.span("gate.over_constrained") as gsp:
         # ``resolve=False`` means soundness already performed its one shared
@@ -390,14 +344,10 @@ def assert_gear_ratios(adapter: Any, name: str) -> None:
     with _telemetry.span("gate.gear_ratios") as gsp:
         with _telemetry.span("gear.read_links"):
             links = _gear_mate_links(adapter)
-        # A rack-pinion mate comes back from _gear_mate_links as a gear-type mate
-        # (SolidWorks stores it as one), but it couples LINEAR<->rotary motion, so
-        # it carries no integer tooth ratio -- its stored GearRatio is a small
-        # pitch fraction that rounds to 0/0. paper-drive has exactly one (the
-        # platen rack-pinion, #189). Keep only true ROTATIONAL meshes (both tooth
-        # counts round to > 0); those are the crank + channel gear meshes this
-        # gate validates. Without this, paper-drive's lone rack-pinion is neither
-        # crank nor channel and trips the comparison as a spurious (0,0) mesh.
+        # SolidWorks returns rack-pinion mates as gear-type mates with a pitch
+        # fraction that rounds to 0/0 (paper-drive platen rack-pinion, #189).
+        # Filter to rotational gear meshes (both rounded tooth counts > 0) so
+        # only crank and channel meshes enter the ratio check.
         rotational = [
             link
             for link in links
@@ -596,7 +546,7 @@ def _activate_document(adapter: Any, model: Any, label: str) -> Any:
     # Early-bound ISldWorks::ActivateDoc3 returns (model, errors): pass literal 0
     # for the [out] Errors and consume the tuple. The retval is a DYNAMIC dispatch
     # (no resultCLSID in the wrapper), so rebind it to IModelDoc2 before storing it
-    # as currentModel -- else its .Extension.SelectByID2(..., None, ...) re-triggers
+    # as currentModel, else its .Extension.SelectByID2(..., None, ...) re-triggers
     # the VT_NULL callout failure on the dynamic path.
     result = adapter._attempt(
         lambda: adapter.swApp.ActivateDoc3(title, False, 2, 0), default=None
@@ -869,7 +819,7 @@ def _verify_static_one(
         return
 
     # Fresh session per assembly: accumulating open docs across the multi-assembly
-    # run degrades the COM session -- the InterferenceDetectionManager comes back
+    # run degrades the COM session: the InterferenceDetectionManager comes back
     # null after several opens, failing its interference gate spuriously. Reset
     # first, exactly as the isolation and
     # motion suites do (see _verify_isolation_one / _verify_motion_one).
@@ -889,14 +839,10 @@ def _verify_static_one(
             check(f"activate {REST}", adapter.set_active_configuration(REST))
     log(f"--- verifying {name} ({REST} pose) ---")
 
-    # Single shared re-solve for the whole static battery. The DOF, over-constrained
-    # and model-healthy gates below EACH used to ForceRebuild3 this same model (three
-    # deep rebuilds where one suffices -- ~50 s x3 on the top assembly). The static
-    # suite never mutates the model between gates (they only READ GetComponents /
-    # GetConstrainedStatus / GetWhatsWrong / interferences), so re-solve ONCE here and
-    # let each gate read the resolved status (``resolve=False``). The rebuild result
-    # (False => a hard health fault) is handed to model-healthy so its
-    # ForceRebuild3-returned-False check is preserved.
+    # Single ForceRebuild3 shared across the static battery (DOF, over-constrained,
+    # model-healthy): these gates only read status and never mutate the model,
+    # saving ~50 s per avoided rebuild on the top assembly. Pass the boolean
+    # result to model-healthy so a False rebuild still fails health.
     with _telemetry.span("verify.rebuild", name=name):
         rebuilt = adapter._attempt(
             lambda: adapter.currentModel.ForceRebuild3(False), default=None
@@ -930,9 +876,8 @@ def _verify_static_one(
             discard_open_documents(adapter)
             adapter.currentModel = None
             return
-        # Validate every repaired child while all dirty documents remain open.
-        # This is deliberately separate from saving: no later child gate may fail
-        # after an earlier sibling has already been persisted.
+        # Validate every repaired child while all dirty documents remain open so
+        # a later child gate cannot fail after an earlier sibling was persisted.
         for repaired_name, model in repaired_documents:
             activated: dict[str, Any] = {}
             report.gate(
@@ -1001,12 +946,9 @@ def _verify_static_one(
                 adapter.currentModel = None
                 return
 
-        # Reconcile only after every repair is safely on disk. Put the requested
-        # top-level target last, and never reactivate a pre-reconcile COM handle
-        # after CloseAllDocuments.
-        # Finish reconciling all already-saved repairs even if one native check
-        # fails. The verifier leaves producer fingerprints absent; the next
-        # refresh deliberately re-gates and fingerprints the repaired geometry.
+        # Reconcile all saved repairs before returning, target last, without
+        # reusing pre-reconcile COM handles after CloseAllDocuments. Producer
+        # fingerprints stay absent so the next refresh re-gates and stamps them.
         reconcile_order = sorted(repaired_documents, key=lambda item: item[0] == name)
         for repaired_name, _stale_model in reconcile_order:
             failures_before_reconcile = len(report.failed)
@@ -1029,11 +971,9 @@ def _verify_static_one(
             adapter.currentModel = None
             return
 
-        # Image export changes view/zoom state and can set the document save flag.
-        # Run it only after every persisted repair has reconciled and every spring
-        # assembly has passed native certification. Each reopen deliberately
-        # discards the previous document's view-only dirtiness; repaired geometry
-        # is already persisted and certified.
+        # Image export dirties view/zoom state, so run it only after all saved
+        # repairs reconcile and spring assemblies certify. Each reopen discards
+        # the previous document's view-only changes; geometry is already saved.
         repaired_names = list(dict.fromkeys(n for n, _model in reconcile_order))
         render_names = [n for n in repaired_names if n != name] + [name]
         for render_name in render_names:
@@ -1105,7 +1045,7 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
         # equation (the carriage is a live free DOF). Author the drive mate
         # transiently from the recorded DOF manifest (DRIVE_pen_travel),
         # install the equation on it, then sweep as usual. The doc is mutated
-        # in memory only -- verify never saves, and the ``finally`` below
+        # in memory only: verify never saves, and the ``finally`` below
         # discards it.
         travel = [s for s in load_dof_manifest(name) if s.get("key") == "pen_travel"]
         if len(travel) != 1:
@@ -1147,7 +1087,7 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
         marker = _pen_marker_name(adapter)
 
         # Rest pose: at pen_rest_crank_deg the driver equation subtracts pen_y(rest),
-        # so the mate sits at its build datum -- tip0 is the saved render pose.
+        # so the mate sits at its build datum; tip0 is the saved render pose.
         pen_driver.set_crank_deg(adapter, pen_driver.rest_crank_deg())
         _rebuild(adapter)
         tip0 = _tip_y_mm(adapter, marker)
@@ -1181,7 +1121,7 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
                 check_no_interference(
                     adapter, allowed_pairs=_allowed_pairs(name)
                 )
-            except Exception as exc:  # noqa: BLE001 -- collect, gate below
+            except Exception as exc:  # noqa: BLE001 (collect, gate below)
                 interference.append((theta, str(exc)))
 
         # Leave the doc at its deterministic rest datum (matches the saved pose).
@@ -1208,19 +1148,16 @@ def _verify_motion_one(adapter: Any, report: Report) -> None:
             lambda: assert_components_fully_defined(adapter),
         )
     finally:
-        # The sweep leaves the doc DIRTY (CrankDeg edits + rebuilds, plus the
-        # transient DRIVE_pen_travel mate + the F5 equations), and
-        # a bare CloseAllDocuments(True) can still pop the save modal for a
-        # dirty referenced child (the preflight/cut_release discard rationale).
-        # Discard by title on EVERY exit -- including the early returns above --
-        # so no later open/close hits the modal (codex #201). verify never saves.
+        # The sweep dirties the doc (CrankDeg edits, transient DRIVE_pen_travel
+        # mate, F5 equations), and CloseAllDocuments(True) can still pop a save
+        # modal for dirty children. Discard by title on every exit (codex #201).
         discard_open_documents(adapter)
 
 
 # Magnifier live-chain sweep (WIRE 1). Small angles: the real machine's lever
 # tip arc is ~6 mm at r~215 (~1.6 deg of knife rock, engineerguy video 4/4).
-# POSITIVE offsets only: the rock rest angle sits at exactly 0 deg, and an angle
-# dimension cannot go negative -- a signed sweep would flip branches at 0.
+# Positive offsets only: the rock rest angle sits at 0 deg, and an angle
+# dimension cannot go negative without flipping branches at 0.
 _CHAIN_SWEEP_DEG = (0.25, 0.5, 1.0)
 _CHAIN_AXIS_TOL_MM = 0.05  # wire centreline must hold the tangency radius
 _CHAIN_HOOK_TOL_MM = 0.02  # ball joint residual
@@ -1251,7 +1188,7 @@ def _verify_paper_feed_one(adapter: Any, report: Report) -> None:
     check(f"open {name}", adapter.open_model(str(sldasm)))
     log(f"--- motion: {name} crank->feed kinematic proof (codex #189) ---")
     # _drive_and_measure authors a temporary crank driver, rebuilds, and asserts the
-    # whole train follows -- raising on any broken coupling (belt / lock / rack-pinion).
+    # whole train follows, raising on any broken coupling (belt / lock / rack-pinion).
     from build_kinematic_probe import _drive_and_measure  # noqa: E402
 
     try:
@@ -1309,7 +1246,7 @@ def _verify_live_chain_one(adapter: Any, report: Report) -> None:
     log("--- live chain: magnifier lever sweep (knife rock, WIRE 1) ---")
 
     # Machine anchors for the invariants (the magnifier is authored
-    # machine-handed, #151 -- constants feed straight through).
+    # machine-handed, #151; constants feed straight through).
     axis_xy = (_mag.WHEEL_X, _mag.WHEEL_BAR_Y)  # wheel axis, along Z
     r_expect = _wire.DRUM_DIA / 2.0 + _wire.WIRE_DIA / 2.0 + _wire.CLEARANCE
 
@@ -1380,7 +1317,7 @@ def _verify_live_chain_one(adapter: Any, report: Report) -> None:
         )
     wheel_span = max(wheel_angles) - min(wheel_angles)
 
-    # Restore the recorded rest pose, measure the drift, then discard UNSAVED.
+    # Restore the recorded rest pose, measure the drift, then discard unsaved.
     _set_lever(rest_rad)
     wheel_back = abs(_wheel_deg() - wheel0)
     _, _, wire_back_pos = _wire_state()
@@ -1480,7 +1417,7 @@ def verify_truth(report: Report) -> None:
 
     def _single_channel_term() -> None:
         # The output proof, per channel: setting only a_k=1 must make the pen trace
-        # the single term magnify·cos(j_k·x + φ_k) -- the geometry's per-channel
+        # the single term magnify·cos(j_k·x + φ_k), the geometry's per-channel
         # sinusoid that Basic Motion is later asked to reproduce (handoff §10).
         mag, js, ph = (
             truth_model.magnify(),
@@ -1501,10 +1438,8 @@ def verify_truth(report: Report) -> None:
     report.gate("truth:single-channel-term", _single_channel_term)
 
     def _superposition() -> None:
-        # The summation IS the machine's job: the pen for an arbitrary coefficient
-        # vector must equal the sum of the per-channel single-term traces. This is
-        # the linearity the 21-spring force balance realises in hardware and the
-        # truth model realises numerically (cad/docs/motion-policy.md).
+        # Summation linearity: the pen trace for an arbitrary coefficient vector
+        # must equal the sum of per-channel traces (cad/docs/motion-policy.md).
         js = truth_model.harmonics()
         coeffs = truth_model.coefficients("sawtooth")
         for i in range(11):
@@ -1525,7 +1460,7 @@ def verify_truth(report: Report) -> None:
 
     def _sawtooth_band_limited() -> None:
         # The textbook target vector (all harmonics 1/j) must populate every one of
-        # the 20 representable harmonics -- the machine's full bandwidth exercised.
+        # the 20 representable harmonics, exercising the machine's full bandwidth.
         saw = truth_model.coefficients("sawtooth")
         _expect(
             all(a > 0 for a in saw) and len(saw) == 20,
@@ -1610,9 +1545,8 @@ def verify_base_footprint(report: Report) -> None:
         front_z, rear_z = base.TOP_FRONT_Z, base.TOP_REAR_Z
         pv = train.cone_station(train.PIVOT_STATION)
         # (label, centre x, centre z, plan half-x, plan half-z); circular feet
-        # use the radius both ways. (The old crank-pedestal is GONE: the merged
-        # cone-pivot-post rides the PLATE, so it is plate-contained at
-        # drive-train import, not base-swept here.)
+        # use the radius both ways. Merged cone-pivot-post rides the plate and
+        # is plate-contained at drive-train import, not base-swept here.
         mounts = (
             # U34c: each foot runs 28 outboard of its strap inner face, so
             # its plan centre is the band's mid-point, not the part origin.
@@ -1662,22 +1596,12 @@ def verify_base_footprint(report: Report) -> None:
                 f"({cx:.2f}, {cz:.2f}) half-extents ({hx:.2f}, {hz:.2f}) vs "
                 f"plate x +-{half_len:.2f}, z {front_z:.2f}..{rear_z:.2f}",
             )
-        # The cone swing platform lies flat on the base rotated by the cone
-        # incline about its pivot: sweep its (asymmetric) trapezoid corners.
-        # The machine-handed platform's local +x tips machine WEST at the
-        # engaged pose (train._plate_local_to_machine), so the WEST half-
-        # widths sit at local +x and the EAST ones at local -x; the solid
-        # west flare carries the notch (the old lock lobe is gone).
-        # Corner fillets only pull the true extents INSIDE this sharp-corner
-        # sweep, so it stays conservative. The lock notch is open-ended, so
-        # the disengaged pose is the plate swung until its edge clears the
-        # knob head (train.DISENGAGE_DEG, derived from the notch geometry)
-        # -- sweep every corner at BOTH poses. The v2 Ry180 installation keeps
-        # this carrier at the ch30-fitted +35.415-mm post station. The base keeps its
-        # photographed front edge and extends only at the rear, so every load
-        # centre and swept corner must now remain inside the asymmetric pad.
-        # (The post and tip block ride the PLATE; their plate containment is
-        # independently asserted at drive-train import.)
+        # Cone swing platform lies flat on the base rotated by the cone incline
+        # about its pivot: local +x tips west at engaged pose (west flare holds
+        # the open-ended lock notch). Sharp-corner sweep is conservative (fillets
+        # stay inside); sweep every corner at engaged and disengaged poses
+        # (train.DISENGAGE_DEG, ch30 +35.415-mm post station) inside the base pad.
+        # Post and tip-block plate containment is checked at drive-train import.
         for label, station in (
             ("pivot-post load centre", train.POST_STATION),
             ("tip-block load centre", train.TIP_BLOCK_STATION),
@@ -2086,7 +2010,7 @@ def _print_summary(report: Report) -> None:
 
 def _built_assemblies() -> list[str]:
     # Skip SolidWorks lock files (``~$<name>.SLDASM``), the transient temp file SW
-    # creates while a doc is open -- it is not a built assembly and won't open.
+    # creates while a doc is open; it is not a built assembly and won't open.
     return sorted(
         p.stem for p in OUT_SLDASM.glob("*.SLDASM") if not p.name.startswith("~$")
     )
@@ -2115,9 +2039,8 @@ def _parse_args() -> argparse.Namespace:
         ap.error("--auto-repair is valid only with --suite soundness")
     if not args.names:
         # math/config need no model; kinematics targets MOTION_OWNER (pen);
-        # soundness defaults to all built. (There is no aggregate "all" suite --
-        # `doit build` is the one fully-safe entry point. The channel-independence
-        # gate that used to be `subsystems` now runs inside soundness on `channel`.)
+        # soundness defaults to all built (`doit build` is the safe aggregate
+        # entry point; channel independence runs inside soundness on `channel`).
         if args.suite in ("math", "config"):
             args.names = []
         elif args.suite == "kinematics":
@@ -2129,13 +2052,11 @@ def _parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     _ARGS = _parse_args()
-    # Advertise the verify SUITE as this process's telemetry resource so the Aspire
-    # "resource" column reads e.g. "verify-kinematics" instead of the umbrella name.
-    # Fallback-only: under the spine dodo already set the matching OTEL_SERVICE_NAME
-    # (see _stage_name), so this is a no-op that keeps it; standalone it self-labels.
+    # Advertise the verify suite as this process's telemetry resource (Aspire
+    # "resource" column); fallback-only so dodo's OTEL_SERVICE_NAME wins.
     _telemetry.set_service(f"verify-{_ARGS.suite}")
     if _ARGS.suite in ("math", "config"):
-        # No SolidWorks needed -- run directly without connecting.
+        # No SolidWorks needed: run directly without connecting.
         _report = Report()
         if _ARGS.suite == "math":
             verify_truth(_report)

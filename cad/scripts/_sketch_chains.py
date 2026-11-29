@@ -22,8 +22,8 @@ def _record_point_to_point_cursor(
     rec: "Callable[[], None]", dx: float, dy: float
 ) -> None:
     """Drive ``rec`` once per dim :func:`anchor_point_to_point` emits for offset
-    ``(dx, dy)`` -- one on an axis-aligned segment, two (horizontal then
-    vertical) in general -- keeping a cursor record aligned with its emission."""
+    ``(dx, dy)``: one on an axis-aligned segment, or two (horizontal then
+    vertical) in general, so a cursor record stays aligned with its emission."""
     sdx = 0.0 if abs(dx) < 1e-9 else dx
     sdy = 0.0 if abs(dy) < 1e-9 else dy
     if sdx == 0.0 and sdy == 0.0:
@@ -50,14 +50,14 @@ def define_polygon_chain(
     """Fully define a CLOSED line chain of arbitrary slopes semantically.
 
     Vertex ``anchor`` goes to the origin; every segment then pins its end
-    relative to its start via :func:`anchor_point_to_point` — except the
+    relative to its start via :func:`anchor_point_to_point`, except the
     segment ENDING at the anchored vertex, whose span the closure supplies
     (dimensioning it too over-defines the sketch). Prefer
     :func:`define_rectilinear_chain` for axis-parallel chains: it emits
     segment-length dims instead of per-axis offsets.
 
     Self-naming: pass ``dims`` plus ``names`` / ``drives`` aligned to the
-    EMISSION ORDER -- the anchor dims first (x, then z; only the non-zero ones),
+    EMISSION ORDER: the anchor dims first (x, then z; only the non-zero ones),
     THEN each kept segment's offset dims in line order (horizontal then vertical
     per general segment; one for an axis-aligned segment). Unnamed slots stay
     auto-named/undriven.
@@ -110,8 +110,8 @@ def _dim_cursor(
 
 def _record_origin_anchor_cursor(rec: "Callable[[], None]", x: float, y: float) -> None:
     """Drive ``rec`` once per dim :func:`anchor_point_to_origin` emits for
-    ``(x, y)`` -- none on the origin, one on an axis (x then y), two in general
-    -- so a cursor-based record stays aligned with the anchor's emission."""
+    ``(x, y)``: none on the origin, one on an axis (x then y), or two in general,
+    so a cursor-based record stays aligned with the anchor's emission."""
     sx = 0.0 if abs(x) < 1e-9 else x
     sy = 0.0 if abs(y) < 1e-9 else y
     if sx != 0.0:
@@ -137,13 +137,13 @@ def define_rectilinear_chain(
     ``lines``/``points`` are :func:`add_line_chain` output and input (line i
     runs points[i] -> points[i+1], wrapping). Every segment gets its
     horizontal/vertical relation; every segment except the LAST one of each
-    direction gets a driving point-pair distance dim — closure makes one dim
+    direction gets a driving point-pair distance dim; closure makes one dim
     per direction redundant, and adding it over-defines the sketch. Vertex
     ``anchor`` is the chain's single origin anchor (one-anchor rule, see the
     module docstring).
 
     Self-naming: pass ``dims`` plus ``names`` / ``drives`` lists aligned to the
-    EMISSION ORDER -- the per-segment distance dims in line order (skipping the
+    EMISSION ORDER: the per-segment distance dims in line order (skipping the
     one redundant segment per direction), THEN the anchor dims (x, then z; only
     the non-zero ones). Unnamed slots (``None`` or past the list end) stay
     auto-named/undriven. For an origin-centred rectangle prefer

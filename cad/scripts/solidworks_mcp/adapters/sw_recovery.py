@@ -1,48 +1,16 @@
-"""Start, stop and recover the 3DEXPERIENCE ("for Makers") SolidWorks connector.
+"""Start, stop, and recover the 3DEXPERIENCE ("for Makers") SolidWorks connector.
 
-This complements :mod:`solidworks_mcp.adapters.sw_install` (which only decides
-*how* to cold-start an edition) with the operations needed to drive SolidWorks
-through its whole lifecycle on a Makers seat — including recovering the specific
-failure this module is named for:
+Complements :mod:`solidworks_mcp.adapters.sw_install` with lifecycle control and
+recovery when SolidWorks stalls on its splash behind the "Failed to load
+Microsoft .NET Framework." modal and never becomes COM-attachable.
 
-    SolidWorks launches, sits on its splash, and puts up a modal
-    "SOLIDWORKS Design" dialog reading **"Failed to load Microsoft .NET
-    Framework."**. The process never becomes COM-attachable, so a build just
-    blocks on ``sw.connect``; the watchdog's crash/op-timeout signals never fire.
-
-Everything here is derived empirically (Sysmon capture of a real
-SOLIDWORKS Rx *"Troubleshoot ▸ 3DEXPERIENCE Troubleshooting ▸ Restart connector
-processes ▸ Launch SOLIDWORKS"* run on this seat), not from Rx internals — Rx is
-not automation-friendly. The three observed facts this module reproduces:
-
-1. **The launch chain.** Rx spawns, connected to the tenant read from the
-   registry::
-
-       sldrx.exe
-         └─ CATSTART.exe -run "SWXDesktopLauncher.exe"
-                         -object "-Url=<SpaceURL> --AppName=SWXCSWK_AP
-                                  -MyAppsURL=<MyAppsURL> -tenant=<TenantId>
-                                  -3DRegistryURL=<RegistryURL>"
-              └─ SWXDesktopLauncher.exe   (transient — exits once SW is up)
-                   └─ sldworks.exe
-   :func:`start_solidworks` reproduces exactly this command. It is the
-   automation-friendly replacement for Rx's *"Launch SOLIDWORKS"* button and for
-   the Platform Start-menu shortcut — a direct connector launch that never pops
-   the "must be launched from the 3DEXPERIENCE Platform" dialog.
-
-2. **"Restart connector processes" = kill the session-scoped connector agents.**
-   With SW down there is nothing to restart, so the checkbox reduces to the plain
-   launch above; with SW up it first kills the connector agent set
-   (:data:`CONNECTOR_AGENTS`). It does **not** touch the persistent platform
-   daemons (``3DEXPERIENCELauncher*``, ``sldworks_fs.exe``) — killing those would
-   drop the login/CAS session. :func:`kill_connector_processes` mirrors that.
-
-3. **Connector health is readable from the registry.** As it connects,
-   ``sldworks.exe`` writes ``HKCU\\Software\\SolidWorks\\SOLIDWORKS 2026\\General\\
-   Last Run SolidWorks``: the terminal healthy state is
-   ``CONNECTED_LOAD_STATUS == 2`` with ``SOLIDWORKS_ISCONNECTED == 1``.
-   :func:`wait_until_connected` polls exactly that.
-"""
+Matches SOLIDWORKS Rx's connector-restart flow (Sysmon capture):
+1. :func:`start_solidworks`: runs ``CATSTART.exe -run "SWXDesktopLauncher.exe"``
+   with registry tenant URLs, bypassing the Platform launch dialog.
+2. :func:`kill_connector_processes`: kills :data:`CONNECTOR_AGENTS` without
+   touching persistent login/CAS daemons.
+3. :func:`wait_until_connected`: polls HKCU ``Last Run SolidWorks`` for
+   ``CONNECTED_LOAD_STATUS == 2`` and ``SOLIDWORKS_ISCONNECTED == 1``."""
 
 from __future__ import annotations
 
@@ -66,19 +34,19 @@ except ImportError:  # pragma: no cover - winreg only exists on Windows
 from solidworks_mcp.adapters import sw_install
 
 # --------------------------------------------------------------------------- #
-# Process sets (image names, case-insensitive) — from the Sysmon launch capture.
+# Process sets (image names, case-insensitive) from the Sysmon launch capture.
 # --------------------------------------------------------------------------- #
 
 #: The SolidWorks main process.
 SW_MAIN_PROCESS = "sldworks.exe"
 
-#: SolidWorks' own crash-report handler. It only ever runs AFTER ``sldworks.exe``
-#: has crashed (it owns the ``#32770`` "SOLIDWORKS Design" / "…encountered a
-#: problem… Generating crash report" dialog), so a NEW instance appearing is the
-#: earliest reliable "SolidWorks crashed" signal — see :func:`crash_report_pids`.
+#: SolidWorks' own crash-report handler. Runs only after ``sldworks.exe``
+#: crashes (owns the ``#32770`` "SOLIDWORKS Design" / "…encountered a
+#: problem… Generating crash report" dialog), so a new instance appearing is the
+#: earliest reliable crash signal; see :func:`crash_report_pids`.
 SW_CRASH_HANDLER = "sldexitapp.exe"
 
-#: SolidWorks' own session children — die with the main process, swept for safety.
+#: SolidWorks' own session children (die with the main process, swept for safety).
 SW_SESSION_PROCESSES: tuple[str, ...] = (
     "sldworks.exe",
     "sldProcMon.exe",
@@ -87,8 +55,7 @@ SW_SESSION_PROCESSES: tuple[str, ...] = (
 )
 
 #: 3DEXPERIENCE connector agents spawned per SolidWorks session. These are what
-#: Rx's "Restart connector processes" cycles. Killing them is safe — they are
-#: recreated on the next connected launch.
+#: Rx's "Restart connector processes" cycles; they are recreated on next launch.
 CONNECTOR_AGENTS: tuple[str, ...] = (
     "SWXDesktopLauncher.exe",
     "CATSTART.exe",
@@ -99,8 +66,8 @@ CONNECTOR_AGENTS: tuple[str, ...] = (
     "EdmServerV6.exe",
 )
 
-#: Persistent platform daemons that hold the login/CAS session. NEVER killed by
-#: recovery — Rx leaves them running too. Documented so the boundary is explicit.
+#: Persistent platform daemons holding the login/CAS session. Left running by
+#: recovery (matching Rx).
 PERSISTENT_PLATFORM_PROCESSES: tuple[str, ...] = (
     "3DEXPERIENCELauncher.exe",
     "3DEXPERIENCELauncherBackbone.exe",
@@ -130,7 +97,7 @@ _CONNECTED_OK = 2
 
 _DIALOG_CLASS = "#32770"
 _DIALOG_TITLE = (
-    "SOLIDWORKS Design"  # NOT "...Error Report" (that's the SLDEXITAPP crash handler)
+    "SOLIDWORKS Design"  # not "...Error Report" (that's the SLDEXITAPP crash handler)
 )
 _SPLASH_TITLE = "splash"
 
@@ -141,10 +108,10 @@ class SolidWorksState(StrEnum):
     Attributes:
         NOT_RUNNING: No ``sldworks.exe`` process exists.
         DOTNET_SPLASH_WEDGE: Running but stuck on the splash behind the
-            "Failed to load Microsoft .NET Framework." modal — never usable.
+            "Failed to load Microsoft .NET Framework." modal (never usable).
         STARTING: Running, no wedge, but the connector has not reported loaded
             yet (``CONNECTED_LOAD_STATUS`` != 2).
-        CONNECTED: Running and the connector reports loaded — the healthy state.
+        CONNECTED: Running and the connector reports loaded (the healthy state).
         RUNNING_DISCONNECTED: Running, not wedged, but the connector reports a
             non-loaded/failed status after startup should have completed.
     """
@@ -195,7 +162,7 @@ def read_connector_params() -> ConnectorParams | None:
     """Read the tenant connection parameters the connector launch needs.
 
     Source: ``HKCU\\...\\SOLIDWORKSPDM\\Servers\\3DEXPERIENCE`` (written by the
-    3DEXPERIENCE login). Reading them keeps the launch portable — no tenant/URL
+    3DEXPERIENCE login). Reading them keeps the launch portable: no tenant/URL
     is ever hardcoded.
 
     Returns:
@@ -225,14 +192,11 @@ def read_last_run_status() -> dict[str, object]:
 
 
 def is_connector_loaded() -> bool:
-    """Report whether SolidWorks is running AND the connector finished loading.
+    """Report whether SolidWorks is running and the connector finished loading.
 
-    Requires ``sldworks.exe`` to be alive, because ``CONNECTED_LOAD_STATUS`` /
-    ``SOLIDWORKS_ISCONNECTED`` are **persistent** — they survive a kill and still
-    read the *previous* session's success. Without the liveness check a wait
-    right after a stop would trust that stale value and return a false positive
-    (observed). :func:`reset_connector_status` clears them on launch so a fresh
-    ``2`` only ever reflects the current session.
+    Checks ``sldworks.exe`` liveness because ``CONNECTED_LOAD_STATUS`` and
+    ``SOLIDWORKS_ISCONNECTED`` persist across kills and hold the previous
+    session's values until :func:`reset_connector_status` clears them on launch.
     """
     if not _running_images((SW_MAIN_PROCESS,)):
         return False
@@ -250,7 +214,7 @@ def reset_connector_status() -> None:
 
     Sets ``CONNECTED_LOAD_STATUS`` and ``SOLIDWORKS_ISCONNECTED`` to 0. These are
     values SolidWorks itself rewrites on every launch (it writes 0 early in
-    startup, then 2 once connected), so zeroing them is benign — it just makes
+    startup, then 2 once connected), so zeroing them is benign; it just makes
     "not connected yet" true immediately after a stop, which it is. Best-effort.
     """
     if winreg is None:
@@ -309,15 +273,11 @@ def _proc_name_of_window(hwnd: int) -> str:
 def find_dotnet_splash_dialog() -> int | None:
     """Return the hwnd of the ".NET Framework" splash-wedge modal, or ``None``.
 
-    Structural signature (no UI Automation needed): a visible ``#32770`` window
-    titled exactly "SOLIDWORKS Design", owned by an ``sldworks.exe`` process,
-    whose owner window is the still-up ``'splash'`` window and is disabled
-    (a modal child is blocking it). This is specific enough to exclude the
-    ``SLDEXITAPP.exe`` "SOLIDWORKS Design Error Report" crash dialog.
-
-    The body text ("Failed to load Microsoft .NET Framework.") lives in a
-    DirectUIHWND and is only readable via UI Automation, so it is NOT required
-    here — the structure alone is unambiguous for "wedged on a splash-time modal".
+    Matches structurally without UI Automation: a visible ``#32770`` window
+    titled "SOLIDWORKS Design", owned by ``sldworks.exe``, whose owner is a
+    disabled ``'splash'`` window. This excludes the ``SLDEXITAPP.exe``
+    "SOLIDWORKS Design Error Report" crash dialog without needing to read the
+    DirectUIHWND body text ("Failed to load Microsoft .NET Framework.").
     """
     if os.name != "nt":
         return None
@@ -399,19 +359,10 @@ def _wait_gone(image: str, timeout: float) -> bool:
     return not _running_images((image,))
 
 
-# --------------------------------------------------------------------------- #
-# SolidWorks health probes — crash-handler presence + hung top-level window.
-#
-# The "is SolidWorks crashed or wedged?" facts a COM watchdog needs, kept here
-# with the rest of the lifecycle library (harmonic-analyzer's cad/scripts/
-# _watchdog.py consumes them). Pure ctypes (no psutil); each is best-effort and
-# returns the benign answer on any error so a probe glitch never kills a healthy
-# build. These use a PRIVATE ``WinDLL`` with the signatures DECLARED — distinct
-# from the shared ``ctypes.windll`` handles the splash probe above uses —
-# because ctypes defaults an undeclared call's return/args to ``c_int``, which
-# truncates a 64-bit HANDLE (the Toolhelp snapshot) or HWND before the next call
-# and would make the suppressed probe silently return nothing (codex #344).
-# --------------------------------------------------------------------------- #
+# Health probes for cad/scripts/_watchdog.py (crash handler + hung top-level window).
+# Pure ctypes, best-effort (return benign values on error so a probe glitch does not
+# kill a healthy build). Uses private WinDLL instances with explicit argtypes/restype
+# so 64-bit HANDLE/HWND values are not truncated to ctypes' default c_int (codex #344).
 
 
 class _PROCESSENTRY32W(ctypes.Structure):
@@ -435,8 +386,7 @@ _user32_declared = None
 
 
 def _toolhelp():
-    """kernel32 with the Toolhelp signatures DECLARED. Private WinDLL (declarations
-    never leak onto the shared ``ctypes.windll`` cache); lazy + cached. Windows-only."""
+    """Return a cached private kernel32 WinDLL with Toolhelp signatures declared."""
     global _kernel32_declared
     if _kernel32_declared is None:
         k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -457,7 +407,7 @@ def _toolhelp():
 def pids_of_image(image_name: str) -> set[int]:
     """Pids of every running process whose image name matches (case-insensitive).
 
-    Uses a Toolhelp process snapshot (in-process, no ``tasklist`` spawn) — cheap
+    Uses a Toolhelp process snapshot (in-process, no ``tasklist`` spawn), cheap
     enough for a watchdog to poll on a short interval. ``set()`` off-Windows or on
     any probe error.
     """
@@ -485,23 +435,19 @@ def pids_of_image(image_name: str) -> set[int]:
 
 
 def crash_report_pids() -> set[int]:
-    """Pids of SolidWorks' crash-report handler (:data:`SW_CRASH_HANDLER`).
+    """Return PIDs of SolidWorks' crash-report handler (:data:`SW_CRASH_HANDLER`).
 
-    A NEW pid appearing means ``sldworks.exe`` crashed — sldexitapp owns the
-    ``#32770`` "SOLIDWORKS Design" ("…encountered a problem… Generating crash
-    report") dialog and only ever runs post-crash. A caller decides "crashed" by
-    baselining the pids present when it starts (a stale dialog left over from a
-    previous crash) and treating only a NEW pid as a fresh crash. Do NOT wait on
-    the Windows event log instead: sldexitapp intercepts WER, so the
-    ``AppCrash_sldworks.exe`` entry lands only once the report completes (observed
-    stuck 8.5 h+) — process appearance is the earliest reliable event.
+    ``sldexitapp.exe`` runs only after ``sldworks.exe`` crashes. Callers should
+    baseline existing PIDs at startup (to ignore leftover crash dialogs) and
+    treat any new PID as a fresh crash. Waiting on the Windows event log is
+    unreliable because sldexitapp intercepts WER and may stall for hours before
+    writing ``AppCrash_sldworks.exe``.
     """
     return pids_of_image(SW_CRASH_HANDLER)
 
 
 def _declared_user32():
-    """user32 with the HWND-taking signatures DECLARED (same truncation hazard as
-    :func:`_toolhelp`; private WinDLL, lazy + cached). Windows-only."""
+    """Return a cached private user32 WinDLL with HWND signatures declared."""
     global _user32_declared
     if _user32_declared is None:
         u32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -517,12 +463,11 @@ def _declared_user32():
 
 
 def is_sldworks_window_hung() -> bool:
-    """True when a visible ``sldworks.exe`` top-level window fails ``IsHungAppWindow``.
+    """Return True when a visible ``sldworks.exe`` top-level window fails ``IsHungAppWindow``.
 
-    A best-effort wedge signal that is NOISY on its own: SolidWorks legitimately
-    stops pumping window messages while resolving complex geometry, so a caller
-    should treat this as advisory (observe/log), not a hard failure. ``False``
-    off-Windows or on any probe error.
+    Advisory signal only: SolidWorks stops pumping window messages while
+    resolving heavy geometry, so treat this as a logging signal, not a hard
+    failure. Returns ``False`` off-Windows or on probe error.
     """
     if os.name != "nt":
         return False
@@ -557,11 +502,10 @@ def is_sldworks_window_hung() -> bool:
 
 
 def kill_connector_processes() -> set[str]:
-    """Kill the session-scoped 3DEXPERIENCE connector agents that were running.
+    """Kill running session-scoped 3DEXPERIENCE connector agents.
 
-    This is the "Restart connector processes" *kill* half — the persistent
-    platform daemons are deliberately left alone. Returns the set of image names
-    that were actually running and got killed (best-effort).
+    Leaves persistent platform daemons running. Returns the image names that
+    were running and targeted for kill.
     """
     were_running = _running_images(CONNECTOR_AGENTS)
     for image in were_running:
@@ -571,19 +515,12 @@ def kill_connector_processes() -> set[str]:
 
 
 def stop_solidworks(timeout: float = 60.0) -> bool:
-    """Stop SolidWorks and its connector agents, waiting for a full exit.
+    """Stop SolidWorks and its connector agents, waiting up to ``timeout`` seconds.
 
-    Kills the main process tree first (so its children cascade), then sweeps any
-    lingering session/connector processes, then blocks until ``sldworks.exe`` is
-    gone. Waiting for the exit is essential: a relaunch while the old process is
-    still terminating trips Rx's / the Platform's "SOLIDWORKS is already running"
-    guard and no-ops (observed).
-
-    Args:
-        timeout: Seconds to wait for ``sldworks.exe`` to disappear.
-
-    Returns:
-        bool: ``True`` once no ``sldworks.exe`` remains, ``False`` on timeout.
+    Kills the main process tree, sweeps lingering session and connector
+    processes, and blocks until ``sldworks.exe`` exits. Relaunching before
+    termination completes triggers the "SOLIDWORKS is already running" guard.
+    Returns ``True`` when ``sldworks.exe`` has exited, ``False`` on timeout.
     """
     if not _running_images((SW_MAIN_PROCESS,)) and not _running_images(
         CONNECTOR_AGENTS
@@ -654,7 +591,7 @@ def start_solidworks() -> bool:
     params or CATSTART are unavailable.
 
     Refuses to launch when an ``sldworks.exe`` is already running (mirrors the
-    "already running" guard) — stop it first.
+    "already running" guard); stop it first.
 
     Returns:
         bool: ``True`` when a launch was initiated, ``False`` otherwise.
@@ -664,7 +601,7 @@ def start_solidworks() -> bool:
         return False
 
     # Clear the previous session's persistent health flags so wait_until_connected
-    # only sees a fresh "connected" from THIS launch, not a stale one.
+    # only sees a fresh "connected" from this launch, not a stale one.
     reset_connector_status()
 
     params = read_connector_params()
@@ -705,7 +642,7 @@ def wait_until_connected(timeout: float = 300.0) -> bool:
 
     Polls :func:`is_connector_loaded` (registry ``CONNECTED_LOAD_STATUS == 2`` and
     ``SOLIDWORKS_ISCONNECTED == 1``). Aborts early and returns ``False`` if the
-    ".NET Framework" splash wedge reappears — no point waiting on a dead launch.
+    ".NET Framework" splash wedge reappears, since there is no point waiting on a dead launch.
 
     Args:
         timeout: Seconds to wait for a connected state.
@@ -751,20 +688,10 @@ def recover_solidworks(
 ) -> SolidWorksState:
     """Recover SolidWorks to a connected state (the ".NET splash wedge" fix).
 
-    Full cycle, matching the manual Rx recovery: stop SolidWorks and its
-    connector agents (waiting for a clean exit), then relaunch via the connector
-    (which restarts the connector agents fresh), then wait until the connector
-    reports loaded.
-
-    Idempotent shortcut: if already :attr:`SolidWorksState.CONNECTED`, does
-    nothing.
-
-    Args:
-        stop_timeout: Seconds to allow for the stop to complete.
-        connect_timeout: Seconds to allow for the connector to load after launch.
-
-    Returns:
-        SolidWorksState: The state after recovery (``CONNECTED`` on success).
+    No-op if already :attr:`SolidWorksState.CONNECTED`. Otherwise stops
+    SolidWorks and its connector agents, relaunches via the connector, and
+    waits up to ``connect_timeout`` seconds for the connector to report loaded.
+    Returns the resulting :class:`SolidWorksState`.
     """
     state = detect_state()
     logger.info("recover_solidworks: initial state = {}", state)
@@ -786,7 +713,7 @@ def recover_solidworks(
 
 
 # --------------------------------------------------------------------------- #
-# CLI — manual driving / testing: python -m solidworks_mcp.adapters.sw_recovery <cmd>
+# CLI: manual driving / testing via python -m solidworks_mcp.adapters.sw_recovery <cmd>
 # --------------------------------------------------------------------------- #
 
 

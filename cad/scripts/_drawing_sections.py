@@ -17,21 +17,10 @@ from _drawing_common import rebuild_drawing
 import _telemetry
 
 
-# The section cutting line is a GEOMETRIC DATUM, not annotation: the plane it
-# defines is where every dimension taken off the section is measured, and a
-# cut-face line carries that plane's own coordinate (which is what the part
-# recipes pin dimensions to).  ``ISketchManager.CreateLine`` runs the new
-# segment through the INFERENCE engine unless the sketch manager is in
-# direct-to-DB mode, and sketch inference / automatic relations are
-# APPLICATION-level preferences a seat carries from one leaf to the next
-# (``diag_mcmaster_lib.SEAT_SKETCH_BASELINE`` restores all three ON), so an
-# endpoint authored within snap distance of a view edge is pulled onto it --
-# in SCREEN space, which makes the outcome depend on the seat's zoom rather
-# than on this recipe.  A snap of a fraction of a millimetre on the sheet
-# tilts the plane: top_frame's D-D was cut 4.29 degrees oblique, 0.674 mm off
-# station at the rail face, by exactly that (leaf 2026-09-18T14:40Z).  Both
-# mechanisms are shut off here, and the placement is then read back, because a
-# preference the seat declines to write fails SILENTLY.
+# Cutting lines define the section measurement plane. Without direct-to-DB mode,
+# ISketchManager.CreateLine runs through screen-space sketch inference and can
+# snap endpoints onto nearby view edges (top_frame D-D tilted 4.29 deg, 0.674 mm
+# off station). Endpoints are therefore authored direct-to-DB and read back.
 _SECTION_LINE_TOLERANCE_M = 1e-9
 
 
@@ -89,29 +78,15 @@ def create_section_view(
 ) -> Any:
     """Create an unaligned section from one straight cutting-plane line.
 
-    The public coordinates are drawing-sheet meters; convert them through the
-    parent sketch's transform before CreateLine, which takes view-local sketch
-    coordinates. Passing sheet coordinates directly offsets and scales the cut
-    again (at 1:2, a centre cut can miss the part entirely).
-    ``CreateLine`` is placed with the sketch manager in direct-to-DB mode and
-    its endpoints are read back (:func:`_assert_section_line_placed`): an
-    inferred endpoint snaps, and a snapped cutting line cuts an OBLIQUE plane.
-    Direct-to-DB creation does not leave the new segment selected the way an
-    inferred draw does, so it is selected explicitly for the
-    ``CreateSectionViewAt5`` precondition.  The section is deliberately
-    unaligned so a part recipe can place and scale it independently of the
-    parent view.
+    Converts sheet-meter endpoints into parent-sketch coordinates, creates the
+    line in direct-to-DB mode to avoid inference snaps, verifies placement via
+    :func:`_assert_section_line_placed`, and selects it for
+    ``CreateSectionViewAt5``. Unaligned so recipes can position and scale it
+    independently.
 
-    ``partial=True`` is the ASME removed section: the cutting line spans ONLY
-    the feature of interest (one rail of a frame, not the whole plan), and
-    with ``swCreateSectionView_Partial`` SolidWorks sections just that span
-    instead of the full plane -- so a cut through a symmetric frame shows one
-    T profile to dimension, not that profile and its unannotated twin 80 mm
-    away. Without the flag a short line is the "olive, unhatched" failure the
-    layout-tuning notes describe (the cut does not close); with it the line
-    is allowed to stop inside the part. Pair it with
-    ``IDrSection::SetDisplayOnlySurfaceCut`` (the recipes' cut-only mode) so
-    nothing beyond the plane prints either.
+    ``partial=True`` sets ``swCreateSectionView_Partial`` for an ASME removed
+    section (allowing a short line inside the part); pair with
+    ``IDrSection::SetDisplayOnlySurfaceCut`` to hide geometry past the plane.
     """
     draw = adapter.currentModel
     ddoc = _early_bound(draw, "IDrawingDoc")

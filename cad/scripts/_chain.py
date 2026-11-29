@@ -1,23 +1,13 @@
-"""Inherited drive-chain VISUAL guide geometry (book ch. 23/30).
+"""Drive-chain visual guide geometry for the ANSI #25 roller chain (book ch. 23/30).
 
-The ANSI #25 roller chain loops the two CHAIN-WRAPPED removable sprockets
-selected for the crank and knob shafts in ``pd_transgear_removable_spec``
-(ch. 23: swapping the removables changes the platen ratio). Every chain-side
-ch30 plate (p002/p005/p006) shows it: a taut run on the pinion-bar side and a
-visibly drooping slack run on the other.
+Pure math for the continuous three-arc + taut-line guide path around the
+removable crank and knob sprockets (``pd_transgear_removable_spec``). Physical
+discrete-link closure, sprocket phase, and tooth-boundary clearance are proved
+separately in ``paper_drive_chain_fit``.
 
-Pure math only. The native connected-linkage visual follows three circular
-arcs and a straight run; its integer component count and continuous arc
-length do not prove a physical, standard-pitch roller-chain cycle. The
-independent ``paper_drive_chain_fit`` solver checks discrete pinned links,
-free sprocket phase, gravity slack and the actual ANSI tooth boundaries.
-
-Local frame: knob wrap centre at the origin, machine xy pre-mirror. Centres
-come from cone_line and _paper_drive_placement; mounted tooth counts, standard
-pitch and the FIXED installed count come from pd_transgear_removable_spec.
-The continuous guide's slack arc is solved inside its internal-tangency
-domain. This preserves the inherited native representation without silently
-selecting a different physical chain or stretching its pitch.
+Local frame: knob wrap centre at the origin, machine xy pre-mirror. Sprocket
+centres come from ``source_nominal_chain_centres_mm``; tooth counts, pitch, and
+link count come from ``pd_transgear_removable_spec``.
 """
 
 from __future__ import annotations
@@ -41,7 +31,7 @@ CRANK_CENTRE = (-_CRANK_SOURCE[0], _CRANK_SOURCE[1])
 # Mounted removables (ANSI #25, pd_transgear_removable_spec): tip r = OD / 2.
 KNOB_TIP_R = _removable.outside_dia(_removable.KNOB_TEETH) / 2.0
 CRANK_TIP_R = _removable.outside_dia(_removable.CRANK_TEETH) / 2.0
-# Pitch r = p / (2 sin(180/N)) -- the chain pin centreline rides here.
+# Pitch r = p / (2 sin(180/N)); the chain pin centreline rides here.
 KNOB_PITCH_R = _removable.pitch_dia(_removable.KNOB_TEETH) / 2.0
 CRANK_PITCH_R = _removable.pitch_dia(_removable.CRANK_TEETH) / 2.0
 # The inherited native chain VISUAL follows the pitch-circle arcs. Its arc
@@ -193,21 +183,12 @@ assert abs(
     - CENTRELINE_LEN
 ) < 1e-6
 
-# --- roller chain ------------------------------------------------------------
-# A real ANSI #25 roller chain (pitch 1/4 in EXACT, roller Ø3.30 from
-# pd_transgear_removable_spec; see LINK_PITCH/LINK_COUNT above): alternating
-# INNER links (2 inner plates + 2 rollers) and OUTER links (2 outer plates + 2
-# pins), filled along the centreline loop by the connected-linkage chain
-# pattern (build_pd_paper_drive_assembly._insert_roller_chain). The in-plane
-# envelope stays +-2.4 (the retired #13 ball chain's 4.8 bead).
+# ANSI #25 roller chain (1/4 in pitch, Ø3.30 roller): alternating inner links
+# (2 inner plates + 2 rollers) and outer links (2 outer plates + 2 pins),
+# patterned along the loop in build_pd_paper_drive_assembly._insert_roller_chain.
+# All clearances >= 0.25 mm so floating multibody links avoid ~0.00 mm^3 interference
+# slivers while straddling the sprocket plate (ch23 p.58-59).
 
-# Every clearance is >= 0.25 mm and nothing relies on exact tangency: the
-# M6.x interference checker flags ~0.00 mm^3 slivers, so the links FLOAT as a
-# multibody (disconnected bodies in a part are allowed). The z stack is sized
-# so the chain STRADDLES the removable sprocket's plate (ch23 p.58-59: chain
-# wider than the wheel): sprocket faces +-PLATE/2 about the chain plane,
-# inner-plate INNER faces SPROCKET_CLEAR outside them, so the tooth tips pass
-# BETWEEN the plates instead of through them.
 PLATE_HEIGHT = 4.8  # obround plate height (in-plane envelope, unchanged)
 PLATE_HALF_H = PLATE_HEIGHT / 2.0  # 2.4, the obround end-arc radius
 PLATE_THICK = 0.8  # side-plate thickness (z)
@@ -237,13 +218,11 @@ if PLATE_HALF_H - INNER_PLATE_HOLE_R < SPROCKET_CLEAR:
 def loop_point_tangent(
     s: float, dx: float = 0.0, dy: float = 0.0, mirror_x: bool = False
 ) -> tuple[float, float, float]:
-    """Point (x, y) and CCW tangent angle (rad) at arc length ``s`` along the
-    loop, in the same (dx, dy, mirror_x) frame as :func:`loop_segments`.
+    """Point (x, y) and CCW tangent angle (rad) at arc length ``s`` mod ``CENTRELINE_LEN``.
 
-    ``s`` is taken mod CENTRELINE_LEN. The tangent points in the direction of
-    increasing ``s`` (the CCW traversal: knob wrap from the taut normal, slack
-    arc, crank wrap, taut line). Used to seat the chain-pattern seeds tangent
-    to the path at their stations.
+    Uses the same ``(dx, dy, mirror_x)`` frame as :func:`loop_segments` (knob
+    wrap, slack arc, crank wrap, taut line) to seat chain-pattern seeds tangent
+    to the path.
     """
     s %= CENTRELINE_LEN
     base = 0.0
@@ -289,7 +268,7 @@ def loop_segments(
     Returns (knob_arc, slack_arc, crank_arc, taut_line): arcs as
     (cx, cy, sx, sy, ex, ey), the line as (x1, y1, x2, y2), translated by
     (dx, dy) and then optionally reflected about machine x = 0 (the M6.8
-    YZ mirror -- an assembly path sketch has no part-local mirror shim to
+    YZ mirror: an assembly path sketch has no part-local mirror shim to
     lean on, so it is authored in final post-mirror coordinates). The
     local loop is CCW; a mirror reverses that, so mirrored arcs come back
     with start/end SWAPPED (add_arc draws CCW start -> end) and all four
@@ -324,7 +303,7 @@ def loop_parameter(
 
     s runs along the CCW traversal (knob wrap from the taut normal, slack,
     crank wrap, taut line). Meant for points already gated ON the loop by
-    :func:`centreline_distance` -- link spacing/closure checks."""
+    :func:`centreline_distance` (link spacing/closure checks)."""
     if mirror_x:
         x = -x
     x, y = x - dx, y - dy
@@ -354,13 +333,10 @@ def loop_parameter(
 def centreline_distance(
     x: float, y: float, dx: float = 0.0, dy: float = 0.0, mirror_x: bool = False
 ) -> float:
-    """Distance from a point to the centreline loop, in the same
-    (dx, dy, mirror_x) frame as :func:`loop_segments`.
+    """Distance from ``(x, y)`` to the centreline loop in :func:`loop_segments`'s frame.
 
-    The wrap/slack arcs are treated as FULL circles -- ample for the
-    link-on-path gate: a mirrored, mis-planed or unmirrored loop misses
-    by tens of millimetres, while a link pin0 ON the path sits within solver
-    tolerance of one of the true sub-arcs.
+    Treats wrap and slack arcs as full circles, which suffices for the
+    link-on-path gate (mis-planed or unmirrored loops miss by tens of mm).
     """
     if mirror_x:
         x = -x

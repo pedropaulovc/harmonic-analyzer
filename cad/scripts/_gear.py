@@ -1,19 +1,10 @@
-r"""Shared involute-gear authoring helpers (fixed tooth count).
+r"""Shared fixed-tooth-count involute gear authoring helpers.
 
-The tooth-gap technique is the cone gear's live-validated recipe (see
-``build_dt_cone_gear.py`` for the involute derivation and the SW 2026 parser
-facts): six ``CreateEquationSpline2`` curves -- two involute flanks, base
-chord, two radial extensions, outer clearance arc -- cut through a disc
-blank and circular-patterned about the gear axis. Here the expressions are
-literal numerics (document units = inches, trig in radians), which is all a
-non-configured gear needs; ``build_dt_cone_gear.py`` keeps its own global-
-variable variant for the configuration-driven cone set, and
-``build_pd_transgear_removable.py`` reuses that variant for its 3 configurations.
-
-Every step is volume-asserted against the exact analytic expectation
-(``gap_area_in_disc`` Green's-theorem integration), so a regeneration or
-unit-dialect regression fails the build instead of silently saving bad
-geometry.
+Uses six ``CreateEquationSpline2`` curves (two involute flanks, base/root floor,
+two radial extensions, outer clearance arc) cut through a disc blank and
+circular-patterned about Z (literal inches/radians; configured gears in
+``build_dt_cone_gear.py`` and ``build_pd_transgear_removable.py`` use global
+variables). Every step is volume-checked against Green's-theorem analytic area.
 """
 
 from __future__ import annotations
@@ -48,7 +39,7 @@ __all__ = [
     "volume_check",
 ]
 
-# Cut clearance radius (inches -- document units): beyond the largest tip
+# Cut clearance radius (inches, document units): beyond the largest tip
 # radius in the machine (120T OD/2 = 2.033") so gap profiles always close
 # outside the blank.
 R_CLEAR_IN = 60.0 / 25.4
@@ -56,7 +47,7 @@ R_CLEAR_IN = 60.0 / 25.4
 
 class ToothedDisc(NamedTuple):
     """``build_fixed_gear``'s volume-checked disc and the features that form
-    its teeth (seed gap cut or tooth sweep, then the pattern) -- what a
+    its teeth (seed gap cut or tooth sweep, then the pattern), which a
     ``_simplified_part`` configuration suppresses."""
 
     volume: float
@@ -103,18 +94,13 @@ def cut_tooth_gap(
     widen_rad: float = 0.0,
     root_r_in: float | None = None,
 ) -> Any:
-    """Cut one involute tooth gap through a blank (+Z from the Front plane).
+    """Cut one involute tooth gap along +Z from the Front plane.
 
-    ``rotate_rad`` spins the whole gap profile CCW about the gear axis;
-    ``widen_rad`` is a symmetric backlash: each flank backs off the gap
-    centre by that angle (circumferential widening = 2*widen_rad*R_pitch).
-    ``root_r_in`` (inches) replaces the base-chord floor with a root arc.
-    Below the base circle, radial extensions join that arc to the involute;
-    above it, the involute starts on the root circle itself. All offsets
-    fold into the curve literals; the involute expression shape is the cone
-    gear's live-validated recipe. (NB a blind cut from a sketch on an
-    OFFSET plane defaults back toward the base plane -- the retired K-slice
-    helix stack tripped it; see memory/solidworks-modeling-pitfalls.md.)
+    ``rotate_rad`` rotates the gap CCW; ``widen_rad`` backs each flank off by
+    that angle (backlash = ``2*widen_rad*R_pitch``); ``root_r_in`` (inches)
+    replaces the base-chord floor with a root arc (adding radial extensions
+    only below the base circle). Blind cuts from offset planes default toward
+    the base plane (see ``memory/solidworks-modeling-pitfalls.md``).
     """
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
@@ -129,10 +115,7 @@ def cut_tooth_gap(
         raise ValueError("gear root must leave a nonzero involute below the tip")
     foot_inv = tmin - math.atan(tmin)
     u = f"({fmt(tmin)} + {fmt(facts['Tmax'] - tmin)} * t)"
-    # NB the lower flank is the MIRRORED involute (its y is negated relative
-    # to the upper's form), so an azimuth offset enters its phase with the
-    # OPPOSITE sign: azimuth(t=0) = -(phase(0)). Lower lands at Delta-eps+rho,
-    # upper at Gamma-Delta+eps+rho.
+    # Lower flank is mirrored in y, so azimuth offsets enter with opposite sign.
     ph_low = f"({u} - {fmt(facts['Delta'] - eps + rho)})"
     ph_up = f"({u} + {fmt(facts['Gamma'] - facts['Delta'] + eps + rho)})"
     a1 = facts["Delta"] - foot_inv - eps + rho
@@ -262,19 +245,10 @@ def gap_area_in_disc_ext(
     *,
     addendum_extra_in: float = 0.0,
 ) -> float:
-    """In-blank area of one tooth gap (in^2) with the widen/root extensions.
+    """In-blank area of one tooth gap (in^2) with widen, root-arc, and addendum extensions.
 
-    The plain (widen 0, base-chord floor) case reduces exactly to
-    ``involute_gear.gap_area_in_disc`` (asserted by ``check:math``'s import
-    of both). Same Green's-theorem boundary walk as the live curves in
-    ``cut_tooth_gap``: lower flank (rotated -widen), rim arc at Ra, upper
-    flank reversed (rotated +widen), then the floor -- base chord or root arc
-    with radial extensions only below the base circle. A whole-gap rotation
-    never changes the area, so the sliced-helix twist reuses this expectation
-    per slice. ``addendum_extra_in`` moves the rim arc exactly as it moves
-    ``gear_facts``' tip radius.
-    Above-base roots close directly on their physical root arc, using the
-    same clipped involute and root-foot phases as the native cut and sweep.
+    Uses the same Green's-theorem boundary walk as :func:`cut_tooth_gap` and
+    reduces to ``involute_gear.gap_area_in_disc`` when unextended.
     """
     f = gear_facts(teeth, dp, pa_deg, addendum_extra_in=addendum_extra_in)
     rb, ra = f["Rb"], f["Ra"]
@@ -337,23 +311,12 @@ for _t, _dp in ((16, 24.74), (64, 24.74), (12, 12.7)):
         raise AssertionError(f"gap_area_in_disc_ext drifted at T{_t}: {_a} vs {_b}")
 
 
-# Helical-tooth sweep constants, both live-arbitrated on the crank-drive
-# gear (the volume gates + the STL band audit re-prove them on any drift):
-# the tooth root EMBEDS into the blank so the boss union is robust -- and so
-# a flipped sweep path fails LOUD (a disjoint tooth keeps its embedded
-# sliver: ~+0.1 mm^2 x face x teeth over the analytic expectation).
+# Helical sweep constants (live-verified on crank-drive gear):
+# Tooth roots embed 0.3 mm into the blank for robust union and loud failure on
+# a flipped sweep path; _ROOT_CYLINDER_BOUND_MM caps cylindrical vs. arc root drift.
 _TOOTH_EMBED_MM = 0.3
-# The stock helical recipe floors each gap on the foot-radius cylinder, not
-# the translated root arc. 0.005 mm radial is 3 % of the 0.157/P = 0.166 mm
-# standard clearance of the coarsest stock helical cutter here (24 DP), so the
-# substitute floor cannot eat the mating tip's clearance (the 64T's arc and
-# cylinder differ by 0.0007 mm).
 _ROOT_CYLINDER_BOUND_MM = 0.005
-# Top-plane sketch -y maps to world +Z on this template (live-arbitrated:
-# the +y first try left the tooth disjoint below the disc -- the seeded-tooth
-# gate read exactly +1 embedded sliver), and a positive
-# InsertProtrusionSwept4 twist turns CCW about the +Z path -- the +INCLINE
-# hand (gap azimuth advancing CCW toward +z).
+# Top-plane sketch -y maps to world +Z; positive InsertProtrusionSwept4 twist is CCW about +Z.
 _SWEEP_PATH_Y = -1.0
 _TWIST_CCW = 1.0
 
@@ -368,17 +331,11 @@ def boss_tooth_swept(
     widen_rad: float,
     root_r_in: float,
 ) -> str:
-    """Boss-sweep ONE involute tooth along +Z with constant twist; return the
-    sweep feature's name (the circular-pattern seed).
+    """Boss-sweep one involute tooth along +Z with constant twist and return its feature name.
 
-    The profile is the exact complement of ``cut_tooth_gap``'s gap between
-    two adjacent gaps -- same involute flank expressions, tip arc at Ra, root
-    closure at ``root_r_in`` (extended ``_TOOTH_EMBED_MM`` into the blank) --
-    so mesh conjugacy and the seed convention (tooth centred on azimuth 0)
-    are IDENTICAL to the cut recipe. ``rotate_rad`` pre-rotates the profile
-    to the z=0 helix phase (-half twist), so mid-face stays the design
-    azimuth; ``widen_rad`` thins each flank by the backlash angle (the same
-    +-eps the gap curves widen by).
+    Complements :func:`cut_tooth_gap` with tooth centred on azimuth 0, root
+    embedded ``_TOOTH_EMBED_MM`` into the blank, ``rotate_rad`` setting the z=0
+    helix phase (-half twist), and ``widen_rad`` thinning each flank for backlash.
     """
     rho, eps = rotate_rad, widen_rad
     rb, ra = fmt(facts["Rb"]), fmt(facts["Ra"])
@@ -453,7 +410,7 @@ def _sweep_tooth_sketch(
 
 
     # Path: a fully-defined line up the gear axis (origin coincidence +
-    # vertical + one length dim -- the build_sm_vn_boss_hook recipe).
+    # vertical + one length dim, the build_sm_vn_boss_hook recipe).
     check("create_sketch tooth path", adapter.create_sketch("Top"))
     line = check(
         "tooth path line",
@@ -486,7 +443,7 @@ def _sweep_tooth_sketch(
 
 def _blank_ref_plane(adapter: Any, name: str) -> None:
     """Hide a reference plane (shown ref geometry renders in the part PNG and
-    every assembly instance -- the fix_shown_sketches BlankRefGeom idiom,
+    every assembly instance; this is the fix_shown_sketches BlankRefGeom idiom,
     applied at build; see build_lever_wire/_output_fixture)."""
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
@@ -515,40 +472,16 @@ def build_fixed_gear(
     dedendum: float = 1.157,
     profile_shift: float = 0.0,
 ) -> ToothedDisc:
-    """Build a toothed disc on the active new part.
+    """Build a volume-checked toothed disc (axis Z, z = 0..face_width mm).
 
-    Gear axis = Z through the origin, disc z = 0..face_width (mm). Returns
-    the volume-checked toothed-disc volume in mm^3 and the tooth features'
-    names as created (seed, then pattern).
-
-    Straight gears (``helix_deg`` 0): tip-radius blank + one gap cut +
-    pattern (the cone gear's live-validated recipe). ``helix_deg`` builds a
-    TRUE helix instead (tooth azimuth advancing ``(z - face/2)*tan(helix)/
-    R_pitch`` CCW with +z -- the crank-drive gear's crossed-axis
-    accommodation): a root-cylinder blank + ONE involute tooth boss-swept
-    along the axis with constant twist + pattern. Smooth helicoid flanks --
-    this superseded the K-slice cut stack, whose facets consumed ~0.2 mm of
-    the mesh clearance and read as machining marks in every render.
-    ``backlash_mm`` widens each gap / thins each tooth by that
-    circumferential allowance at the pitch radius (split +-eps onto the two
-    flank phases). ``root_relief`` deepens the gap floor from the base
-    chord to a root arc at pitch_r - dedendum/depth_dp --
-    REQUIRED on any gear meshing a small pinion (and by the helix path,
-    whose additive area algebra needs the arc floor): the stock base-circle
-    floor leaves a 16T's mate 0.7 mm shy of working depth.
-    ``depth_dp`` is the DP whose standard addendum (1/depth_dp) and dedendum
-    (dedendum/depth_dp) set the tooth depth; it defaults to ``dp``. A helical
-    gear cut by a normal-plane cutter passes its TRANSVERSE ``dp`` and
-    ``pa_deg`` (they place the involute) and the cutter's DP here: the cutter
-    cuts its own depth whichever plane the profile is read in.
-    ``long_addendum_mm`` turns the blank's tip that much over the standard
-    addendum and leaves the root where the cutter's depth puts it.
-    ``dedendum`` is the root-relief depth below the pitch circle in units of
-    1/depth_dp: the legacy 14.5-degree 1.157, or an explicit 1.25 for the
-    standard 20-degree train and the feed-pinion sleeve.
-    ``profile_shift`` is the generating-rack coefficient x: it thickens the
-    reference-circle tooth by 2*x*m*tan(PA) and raises both tip and root by
-    x*m, with m = 1/depth_dp. It is not a centre-distance-only correction.
+    Straight gears (``helix_deg=0``) cut and pattern one gap; helical gears
+    sweep and pattern one twisted tooth boss on a root-cylinder blank (requires
+    ``root_relief=True``). ``backlash_mm`` widens each gap at the pitch circle;
+    ``depth_dp`` overrides tooth depth DP (e.g. normal cutter DP with transverse
+    ``dp``/``pa_deg``); ``long_addendum_mm`` extends tip radius; ``dedendum``
+    sets root depth in units of ``1/depth_dp`` (1.157 for 14.5 deg, 1.25 for
+    20 deg); ``profile_shift`` applies rack shift ``x`` to tooth thickness, tip,
+    and root.
     """
     depth_dp = dp if depth_dp is None else depth_dp
     shift_in = profile_shift / depth_dp
@@ -587,10 +520,7 @@ def build_fixed_gear(
             widen_rad=widen_rad, root_r_in=root_r_in,
         )
         seeds: list[str] = [gap_cut.data.name]
-        # Coverage tripwire BEFORE patterning: the seed cut must have removed
-        # exactly one full gap column. The final 1% disc gate is too loose to
-        # see a partial cut (the retired K-slice stack's direction flip left
-        # +148 mm^3 on the 64T -- 0.5%, inside tolerance).
+        # Verify the seed cut removed one full gap before patterning.
         v_seeded = v_blank - gap_area * IN**2 * face_width
         v_gear = v_blank - teeth * gap_area * IN**2 * face_width
     else:
@@ -602,11 +532,8 @@ def build_fixed_gear(
             rotate_rad=-math.radians(twist_deg) / 2.0,  # z=0 phase: mid-face = design azimuth
             widen_rad=widen_rad, root_r_in=root_r_in,
         )]
-        # One tooth must add exactly the annulus-sector complement of the gap
-        # (a twisted sweep keeps the profile area per Cavalieri; the embedded
-        # root sliver lies inside the blank so the union gains none of it --
-        # and a flipped sweep path keeps the sliver as a disjoint body,
-        # overshooting this gate loud).
+        # Verify one swept tooth adds the exact gap complement (a flipped path
+        # leaves the embedded root sliver disjoint and trips this gate).
         tooth_area = (
             math.pi * (facts["Ra"] ** 2 - root_r_in**2) / teeth - gap_area
         )

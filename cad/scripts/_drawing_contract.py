@@ -1,17 +1,8 @@
 """Assertion helpers for the offline ``test_*_drawing.py`` contracts.
 
-TEST-ONLY, pure data — never imported by a build or drawing recipe.
-
-The drawing tests historically pinned a sheet's specification by asserting its
-SOURCE TEXT (``assert 'roughness_ra="1.6"' in source``).  That makes the literal
-load-bearing: moving the value to a shared catalog or a part spec — strictly an
-improvement — turns ``check:*`` red, and a reviewer cannot tell expected refactor
-churn from a real regression.
-
-Assert IDENTITY instead: the sheet must REFERENCE the named constant, and the
-name must resolve to the value the catalog defines.  That is strictly stronger
-than the text assertion (it catches a sheet that reimplements the value under
-the right name) while surviving any relocation of where the number lives.
+Test-only data checks, never imported by build or drawing recipes. Checks that
+a drawing script references a named shared constant and that the name resolves
+to the catalog value, instead of matching hardcoded literal source text.
 """
 
 from __future__ import annotations
@@ -33,17 +24,10 @@ _TOLERANCE_SETTERS = frozenset(
     }
 )
 
-# Drawing scripts whose part builds own display precision (drawing-guidelines.md rule 3 (decimal places carry the tolerance)):
-# ``<part>_spec.DRAWING_PRECISION`` is applied natively on the .SLDPRT and the
-# drawing only reads it back.  A render-time ``SetPrecision3`` /
-# ``set_dimension_precision`` in one of these is a part missing its tolerance.
-#
-# One exception, and only one: a pure REFERENCE dimension is a read-only sum
-# of model-owned values, carries no tolerance, and has no model dimension to
-# import, so its places are not a tolerance statement.  Those places are still
-# specification, so a sheet may pass them through ``SetPrecision3`` ONLY from
-# a ``*_spec`` constant (``DRAWING_REFERENCE_PRECISION``) -- never a literal.
-# The remaining fleet migrates under #766; until then the rule is scoped here.
+# Drawings whose part builds own display precision via <part>_spec.DRAWING_PRECISION
+# (drawing-guidelines.md rule 3). Render-time SetPrecision3/set_dimension_precision
+# is disallowed here except for pure reference dimensions reading from a *_spec
+# DRAWING_REFERENCE_PRECISION constant (fleet migration tracked in #766).
 PRECISION_MIGRATED_DRAWINGS = frozenset(
     {
         "draw_dt_alignment_pinion.py",
@@ -326,7 +310,7 @@ def _reference_precision_sourced(
     expression: ast.expr, *, names: frozenset[str], modules: frozenset[str]
 ) -> bool:
     """Whether ``expression`` IS the spec's ``DRAWING_REFERENCE_PRECISION`` (or an
-    item of it) -- the one value a sheet may pass to ``SetPrecision3``. Any other
+    item of it), the one value a sheet may pass to ``SetPrecision3``. Any other
     ``*_spec`` value (a diameter, a count) is spec data, not a places statement,
     and must not launder a render-time precision (CodeRabbit, #754)."""
     if isinstance(expression, ast.Subscript):
@@ -1181,8 +1165,8 @@ def model_toleranced_dimensions(build_module: Any) -> dict[tuple[str, str], str]
     AST, not substring matching: the call spans several lines after formatting,
     so a text assertion pins the line breaks as well as the contract and goes red
     on a pure reformat.  The value is the SOURCE of the deviation arguments (e.g.
-    ``*deviations(SEAT_DIA_BAND)``), which is what a test wants to assert — that
-    the band came from a named constant rather than a typed number.
+    ``*deviations(SEAT_DIA_BAND)``), which is what a test wants to assert: that
+    the band came from a named constant instead of a typed number.
     """
     tree = ast.parse(Path(build_module.__file__).read_text(encoding="utf-8"))
     found: dict[tuple[str, str], str] = {}
@@ -1192,11 +1176,8 @@ def model_toleranced_dimensions(build_module: Any) -> dict[tuple[str, str], str]
         name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
         if name not in _TOLERANCE_SETTERS or len(node.args) < 3:
             continue
-        # A build script may tolerance a family of lands in a loop, where the
-        # feature/dimension are f-strings rather than literals. Report the
-        # SOURCE expression in that case instead of dropping the call — a
-        # silently-skipped call site would let the gate pass on a part that
-        # tolerances nothing.
+        # For loop-generated f-string feature/dimension names, report the source
+        # expression instead of dropping the call site.
         key = tuple(
             arg.value if isinstance(arg, ast.Constant) else ast.unparse(arg)
             for arg in node.args[1:3]
@@ -1208,14 +1189,9 @@ def model_toleranced_dimensions(build_module: Any) -> dict[tuple[str, str], str]
 def assert_sheet_references(module: Any, name: str, expected: Any) -> None:
     """Assert ``module`` uses shared constant ``name`` and that it holds ``expected``.
 
-    Two checks, deliberately both:
-
-    * the name is bound in the sheet's namespace and equals ``expected`` — so a
-      catalog retune that the sheet did not intend fails here; and
-    * the name is actually LOADED inside ``build()`` (an ``ast.Name`` read, not
-      a substring — a comment or docstring mentioning it must not count) — so
-      an import left behind after the last call site was deleted, or a literal
-      retyped beside a stale mention, does not keep passing.
+    Checks both that ``name`` is bound to ``expected`` in ``module`` and that
+    ``build()`` loads ``name`` as an ``ast.Name`` (ignoring comments/docstrings
+    and unused imports).
     """
     actual = getattr(module, name, None)
     if actual is None:

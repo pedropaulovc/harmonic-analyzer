@@ -1,31 +1,13 @@
-"""The unified drawing layout audit: one sheet's COM dump in, findings out.
+"""Unified drawing layout audit: parses a sheet's COM/PDF dump into findings.
 
-Every manufacturing drawing runs this from ``_drawing_common.finalize_drawing``
-on every sheet. It replaced partial audits that each missed real collisions
-(2026-09-25: MHA-DT-21's "20.8"/"8.42" and "Ø3.26 ⊽ 6.9"/"6.0" text runs,
-ADJUSTER ENTRY crossed by a view edge; MHA-FR-01's datum-origin axis through a
-callout and a leader through "TOP VIEW SCALE 1:4"): an element audit that
-boxed every dimension as a +/-4 mm square, a text audit that estimated text
-WIDTH from character counts, and sheet-local checks. None of them compared
-text with the part's own drawn edges.
+Called from ``_drawing_common.finalize_drawing`` on every sheet. SolidWorks-free:
+``_drawing_layout_audit.collect_sheet_dumps`` serializes each sheet to JSON so
+farm builds and offline replay tests run the same audit path.
 
-This module is SolidWorks-free. The live collector
-(``_drawing_layout_audit.collect_sheet_dumps``) turns each sheet into a plain
-JSON ``dump``; this module parses that dump into ``_layout_geometry`` objects
-and audits it. The same code path therefore runs on the farm and in the offline
-tests, which replay dumps captured from real leaves.
-
-Text boxes come from ``IDisplayData`` text items, whose positions are the
-LOWER-LEFT corner of each run in sheet space (supports' hb-callout-cal: a
-callout's last row sits exactly on its shoulder line). Within one row, the gap
-between consecutive items' x positions is that item's exact rendered advance
-('<MOD-DIAM>' measured 5.28 mm at 3.5 mm, one glyph plus spacing), so only the
-LAST item of a row needs an estimate, from a per-sheet advance measured on the
-exact ones. A callout with a horizontal shoulder uses supports' rule instead:
-every row is centred on the shoulder, which spans the widest row.
-
-Every threshold here is provisional until the calibration run measures it
-against the leaf's own vector PDF; the constants say what they were set from.
+Text boxes come from PDF glyph ink matched to ``IDisplayData`` runs (falling
+back to ``IDisplayData`` lower-left positions, calibrated per-sheet advance for
+trailing items, or shoulder-centred callout spans). Threshold constants note
+their calibration basis.
 """
 
 from __future__ import annotations
@@ -98,52 +80,35 @@ class FindingSeverity(Enum):
     ADVISORY = "advisory"
 
 
-# Near-contact clearance between the text of two DISTINCT annotations, as a
-# fraction of the smaller text height. drawing-guidelines.md rule 14 (keep text off the part) requires visible air: two runs
-# closer than a word space read as ONE string. Measured on MHA-DT-21's own PDF
-# (tight pdfium glyph boxes, 3.5 mm text): the word space in "SLOT DEPTH" is
-# 1.77 mm (0.51 h), while "20.8" and "8.42" -- which print as "20.88.42" --
-# are 0.64 mm apart. A penetration test (the old 0.3 mm) passes that pair.
-# PROVISIONAL until the fleet calibration run's distribution confirms it.
+# Near-contact clearance between distinct annotations' text as a fraction of the
+# smaller text height (rule 14). Provisional: set to a word space (~0.51 h on
+# MHA-DT-21's 3.5 mm text) so runs 0.64 mm apart do not merge visually.
 TEXT_CLEARANCE_HEIGHTS = 0.5
 
-# Separation between the text blocks of DISTINCT annotations, as a fraction of
-# the smaller text height. Clear of each other but closer than this, two
-# callouts read as one (hb-render-4: the cross-tap row 1.7 mm under the spring
-# callout's underline). ADVISORY until the fleet report's distribution sets it.
+# Advisory block separation between distinct annotations as a fraction of the
+# smaller text height (provisional until fleet calibration).
 TEXT_SEPARATION_HEIGHTS = 1.0
 
-# Two callout blocks stacked in one column (their x spans overlap) read as ONE
-# block unless the gap between them is wider than the spacing between their
-# own rows. SolidWorks sets rows 5.556 mm apart at 3.5 mm text; the spring
-# block 1.7 mm over the cross-tap block read as its fourth row (Main's
-# hb-render-4 eye pass, supports' find_merged_blocks at 375bf2aad).
+# Minimum vertical gap between callout blocks stacked in one column (ratio of
+# SolidWorks' 5.556 mm row pitch at 3.5 mm text; Main's hb-render-4 ruling).
 ROW_PITCH_HEIGHTS = 0.005556 / 0.0035
 
-# A callout or note runs to four rows at most (Main's hb-render-4 ruling: the
-# six-row cross-tap callout; supports' find_tall_callouts at 375bf2aad).
+# Maximum rows in a callout or leadered note (Main's hb-render-4 ruling).
 TEXT_ROW_LIMIT = 4
 
-# A leader leaves its shoulder at the corner of the row sitting on it, so its
-# own rows are tested shrunk by this much (supports' OWN_ROW_INSET_M).
+# Inset on an annotation's own rows so a leader leaving the shoulder corner is
+# not flagged as crossing its own text.
 OWN_ROW_INSET_M = 0.0002
 
-# Items within this fraction of a text height in y belong to one row. Items on
-# one rendered row differ by ~0.05 mm (hb-callout-cal: 0.25483 vs 0.25478).
+# Y-distance threshold (fraction of text height) for grouping items on one row.
 ROW_Y_FRACTION = 0.3
 
-# A horizontal annotation line within this distance of a row's baseline is the
-# callout's SHOULDER (its underline), not a leader.
+# Horizontal annotation line within this distance of a row baseline is a shoulder.
 SHOULDER_Y_TOL_M = 0.0003
 
-# PDF ink (``_pdf_ink``, stored in each dump's ``ink``) is the truth for WHERE
-# text and model edges printed; COM display data says WHAT each one is.
-# Calibration run layoutcal-d09c2b9eb: every COM text item with a string
-# matched one PDF text object (208/208), while COM row boxes overshot the ink
-# by a median 2.5 mm (p95 21 mm) and GetPolylines7 put 0-59% of a view's
-# edges on its printed strokes. A text item and its PDF text object are the
-# same run when their strings agree and their lower-left corners lie within
-# this window (COM positions sit ~0.9 mm below the glyphs).
+# Window for matching COM display text to printed PDF text objects (_pdf_ink):
+# PDF ink gives true printed geometry while COM identifies each item (COM
+# anchors sit ~0.9 mm below glyphs; 208/208 matched in layoutcal-d09c2b9eb).
 INK_MATCH_WINDOW_M = 0.003
 # The selected templates print visible edges at 0.35 mm and annotations at
 # 0.13 mm. Retained calibration dumps print 0.25 mm edges / 0.18 mm annotations.
@@ -160,7 +125,7 @@ EDGE_ON_ANNOTATION_M = 0.0001
 # About 1.15 degrees, independent of stroke length.
 SECTION_INK_PARALLEL_SIN_MAX = 0.02
 
-# Symbol tokens IDisplayData returns unresolved; each renders as ONE glyph.
+# Symbol tokens IDisplayData returns unresolved; each renders as one glyph.
 _TOKEN = re.compile(r"<[^<>]+>")
 
 # swAnnotationType_e (enums/swAnnotationType_e.md).
@@ -223,33 +188,17 @@ DUPLICATE_POSITION_TOL_M = 1e-5
 _HIDDEN_STATES = (2, 3)
 _OWNER_DRAWING_SHEET = 1
 
-# A leader may cross a part's outline to reach a feature inside it. It
-# reads as one of the part's lines when it runs much further over the part
-# than the feature's shortest approach from outside: the tip's distance to
-# the view's printed-edge box. Detour = run over the part minus that
-# approach. PROVISIONAL (Main's ruling, 2026-09-26), from the
-# layoutcal2/c2 replay and swing's 917-s1 sheet 2, in mm of detour: swing's
-# RD2 22.2 at 24cbab237 and 3.8 at its fix 4dda16fd5; cone-gear's nine Ra
-# 1.6 bore leaders -5.1..-1.9; cone-tip-block's RD1 25.9; knife-mount's
-# position frame 9.8 (eyed: readable). The fleet report re-sizes it.
+# Provisional max detour (run over part minus shortest approach from view edge
+# box; Main's ruling 2026-09-26). Calibrated from swing RD2 (22.2 mm -> 3.8 mm
+# fix), cone-tip-block RD1 (25.9 mm), and knife-mount position frame (9.8 mm).
 LEADER_DETOUR_PROVISIONAL_M = 0.010
-# A leader running further than this over the part is reported even with
-# no detour (advisory): 25 mm is the brief's first limit, which swing's 24cb
-# RD2 (28.2 mm) passed and its fix (14.1 mm) cleared.
+# Advisory limit on total leader run over the part even with no detour (25 mm).
 LEADER_OVER_PART_M = 0.025
-# Leader ink that never runs to a feature over a view: dimensions draw their
-# own lines, and the rest are construction or view ink.
+# Kinds excluded from leader-over-part checks (dimensions and view/mark ink).
 _UNLEADERED_KINDS = frozenset({"dim", "geometry", "section-line", "detail-circle", "table", *_MARK_KINDS})
-# A thread designation in callout text. Two leadered callouts in one view
-# naming one thread call the same holes out twice (cone-swing-platform's
-# "1/4-20 Tapped Hole" beside RD2's "2X ... 1/4-20 UNC - 2B THRU ALL",
-# 24cbab237). ``thread_designations`` keys each by the thread it names, not
-# by how it prints.
-#   unified: a size, then threads per inch: "#8-32", "8-32" (numbered),
-#   "1/4-20", '1/4"-20', ".250-20", "1-8", "1.000-8", "1-1/2-6",
-#   "1 1/2-6", spaces allowed around the hyphen; the series ("UNC", "UNF")
-#   may follow, joined or not;
-#   metric: "M3", "M3x0.5", "M3 x 0.5", "M6x1.0-6H".
+# Thread designation parser for unified ("#8-32", "1/4-20 UNC", "1-1/2-6") and
+# metric ("M3", "M6x1.0-6H") callouts so thread_designations keys by thread
+# identity instead of formatting.
 _THREAD = re.compile(
     r"""(?<![\w/.#])
     (?:
@@ -258,10 +207,8 @@ _THREAD = re.compile(
     )""",
     re.IGNORECASE | re.VERBOSE,
 )
-# ISO 261:1998 Table 1, coarse pitch by nominal diameter (mm), first and
-# second choice M1 to M64, plus the two third-choice sizes the coarse column
-# lists (M9, M11): "M18" means M18x2.5. A size not listed keys by its major
-# diameter alone, matching only another pitchless designation of that size.
+# ISO 261:1998 Table 1 coarse metric pitches (M1..M64 plus M9, M11); unlisted
+# sizes key by major diameter alone.
 _METRIC_COARSE_PITCH = {
     1.0: 0.25, 1.1: 0.25, 1.2: 0.25, 1.4: 0.3, 1.6: 0.35, 1.8: 0.35, 2.0: 0.4, 2.2: 0.45,
     2.5: 0.45, 3.0: 0.5, 3.5: 0.6, 4.0: 0.7, 4.5: 0.75, 5.0: 0.8, 6.0: 1.0, 7.0: 1.0,
@@ -269,14 +216,9 @@ _METRIC_COARSE_PITCH = {
     20.0: 2.5, 22.0: 2.5, 24.0: 3.0, 27.0: 3.0, 30.0: 3.5, 33.0: 3.5, 36.0: 4.0, 39.0: 4.0,
     42.0: 4.5, 45.0: 4.5, 48.0: 5.0, 52.0: 5.0, 56.0: 5.5, 60.0: 5.5, 64.0: 6.0,
 }  # fmt: skip
-# ASME B1.1-2019 Table 2A (UNC, UNF, UNEF), the numbered sizes: threads per
-# inch by size number, major diameter 0.060 + 0.013 N inch. A bare "N-TPI"
-# is numbered when TPI is one of N's series pitches ("1-64" is #1-64 UNC),
-# otherwise a whole-inch size ("1-8" is 1-8 UNC). B1.1 whole-inch sizes run
-# to 6 in, and no whole-inch row of 1..6 in carries a pitch of the numbered
-# size of that number (#1 64/72 .. #6 32/40), so the (size, TPI) pair is
-# unambiguous. A bare 7..12 off-series stays numbered (UNS): no whole-inch
-# size that large exists.
+# ASME B1.1-2019 Table 2A numbered sizes (#0..#12, major dia 0.060 + 0.013*N in).
+# Disambiguates bare "N-TPI": matching series pitches (or sizes 7..12, above the
+# 6 in whole-inch max) parse as numbered; otherwise whole-inch.
 _NUMBERED_TPI = {
     0: (80.0,), 1: (64.0, 72.0), 2: (56.0, 64.0), 3: (48.0, 56.0), 4: (40.0, 48.0), 5: (40.0, 44.0),
     6: (32.0, 40.0), 8: (32.0, 36.0), 10: (24.0, 32.0), 12: (24.0, 28.0, 32.0),
@@ -510,7 +452,7 @@ def _arc_points(
 def arc_segments(raw: Sequence[float], role: str = "line") -> list[Segment]:
     """``GetArcAtIndex2``: [color, type, _, _, start3, end3, center3, normal3, dir].
 
-    A closed arc (start == end) is a full circle -- a balloon, a detail circle.
+    A closed arc (start == end) is a full circle (a balloon, a detail circle).
     ``rotationDir`` is a boolean as a double, CCW = true (any non-zero, as a
     COM VARIANT_BOOL true may read -1) and CW = 0; a -Z normal flips it.
     """
@@ -638,33 +580,17 @@ def ink_annotation_strokes(dump: Mapping[str, Any]) -> list[Segment]:
 BALLOON_RING_SEARCH_M = 0.001
 # The printed ring is a polyline; every vertex lies this close to its fit.
 BALLOON_RING_FIT_TOL_M = 0.0001
-# COM reads a balloon leader's start off the window's rendering of the ring,
-# so it moves with the seat's window; the PDF draws the leader from the
-# printed ring. On the frame's 1024x640 seats (runs 20260928T124727673Z and
-# 20260928T141421973Z, 20 balloons) every leader printed as one stroke from
-# the COM arrowtip (within 0.02 mm) to a point 0.00-0.02 mm off the printed
-# ring and 0.15-0.78 mm from the COM start; balloon 5 registered its start
-# 0.47 mm inside that ring. How far the COM start strays is the window's
-# business, so it plays no part in finding the printed start: that is the
-# stroke sharing the COM arrowtip (within BALLOON_LEADER_TIP_M) whose other
-# end lies on or inside the printed ring (within BALLOON_LEADER_RING_M).
-# Printed starts measured 0.00-0.025 mm off the ring on 20 frame balloons
-# (20260928T124727673Z, 1024x640; 20260928T152556482Z, 1536x820) and
-# 0.00-0.05 mm on 48 drive-train-assembly ones (20260928T150721937Z).
+# COM balloon leader starts drift with viewport size (up to 0.78 mm observed),
+# so printed starts are located from PDF strokes sharing the COM arrowtip
+# (within BALLOON_LEADER_TIP_M) whose other end lies on/inside the printed ring
+# (within BALLOON_LEADER_RING_M; measured 0.00-0.05 mm across 68 balloons).
 BALLOON_LEADER_RING_M = 0.0001
-# How close the printed stroke's far end must be to the registered one.
+# Tolerance for matching a printed stroke's far end to the COM arrowtip.
 BALLOON_LEADER_TIP_M = 0.0001
-# The arrowhead prints as two more strokes from the tip, which a short
-# leader's ring can hold. They are told apart by shape: two strokes of one
-# length, no longer than an arrowhead, one either side of a third stroke from
-# the tip (the leader) and each within 15 deg of it. A leader as long as its
-# barbs pairs with either of them too, but the other then lies on one side of
-# that pair, not between. Of several such pairs only the one closest to the
-# arrowhead GetArrowHeadAtIndex2 gives, 3.556 x 0.762 mm (barbs 3.576 mm at
-# 6.1 deg), is the arrowhead; any other is a leader stroke. The printed pairs
-# measured 3.54-3.62 mm long, the two within 0.03 mm of each other
-# (frame-assembly and drive-train-assembly, runs 20260928T124727673Z,
-# 20260928T150721937Z, 20260928T152556482Z).
+# Arrowhead barb matching constants to distinguish the two arrowhead strokes
+# from a short leader at the tip: equal-length pair (<= 5 mm, within 0.1 mm of
+# each other) flanking a leader stroke within 15 deg, picking the pair closest
+# to GetArrowHeadAtIndex2's 3.556 x 0.762 mm head (barbs 3.576 mm at 6.1 deg).
 BALLOON_BARB_MAX_M = 0.005
 BALLOON_BARB_PAIR_M = 0.0001
 BALLOON_BARB_ANGLE_RAD = math.radians(15.0)
@@ -950,23 +876,13 @@ def match_ink_indices(
     *,
     taken: Iterable[int] = (),
 ) -> dict[Any, tuple[int, ...]]:
-    """One-to-one: each keyed COM text item to the PDF text object(s) that
-    printed it, as span indices (``taken`` spans are already claimed).
+    """Match each keyed COM text item one-to-one to its printed PDF text span(s).
 
-    Candidates share the item's ink string and sit within ``INK_MATCH_WINDOW_M``
-    plus one text height of its reference point, compared to the same point of
-    the span's box (``GetTextRefPositionAtIndex``: lower-left, centre, ...).
-    Each span serves one item, so six "13.12"s on one sheet cannot claim the
-    same run, and the assignment is complete before it is short: as many
-    items as possible are matched, then at the least total distance
-    (``_assign``) -- nearest-first could hand a flexible item the one span a
-    constrained item needed. Symbol-only items
-    (``<MOD-DIAM>``) print as paths, not text, and never match. A run with a
-    symbol INSIDE it may print as one text object per side of the symbol's
-    path; it then matches those pieces in order along its baseline. Whole and
-    split matches are chosen together (``_assign_all``), for the same reason:
-    a plain "A" must not take the one "A" a split "A<TOKEN>B" needed when
-    another "A" would serve it.
+    Candidates match ink strings within ``INK_MATCH_WINDOW_M + height`` of the
+    item's reference point (``GetTextRefPositionAtIndex``). Solves globally via
+    ``_assign_all`` to maximize matched count then minimize total distance,
+    handling runs split across inline symbols (which print as paths) jointly
+    with whole runs so plain runs cannot steal pieces needed by split runs.
     """
     used = set(taken)
     by_key = _spans_by_key(spans)
@@ -1213,10 +1129,8 @@ def match_ink(
 ) -> dict[Any, Box]:
     """``match_ink_indices`` as glyph boxes: one box per matched item.
 
-    The solver over a caller's own item set, for a unit test to drive. A
-    SHEET's text is matched by ``assign_sheet_text`` alone, which adds the
-    section and detail labels that compete for the same spans; the audit and
-    the layout calibration both read that one assignment.
+    Standalone solver for unit tests; full sheets use ``assign_sheet_text`` so
+    section and detail labels compete for the same spans.
     """
     return {key: span_box(spans, indices) for key, indices in match_ink_indices(items, spans).items()}
 
@@ -1229,14 +1143,11 @@ def span_box(spans: Sequence[InkSpan], indices: Iterable[int]) -> Box:
 def assign_sheet_text(
     dump: Mapping[str, Any], annotations: Sequence[Mapping[str, Any]], spans: Sequence[InkSpan]
 ) -> dict[Any, tuple[int, ...]]:
-    """The sheet's ONE text-to-ink assignment, as span indices per key.
+    """Compute the sheet's joint text-to-ink assignment as span indices per key.
 
-    Annotation runs (``(id(annotation), index)``), section-line labels
-    (``("section", view, line, label)``) and detail-circle labels
-    (``("detail", view, circle)``) compete for the same spans, so none may
-    take a span another needed when a different one would have served it
-    (Codex, #902). ``sheet_model`` and the layout calibration both read this,
-    so the match rate and offsets the calibration reports are the audit's.
+    Annotation runs, section-line labels, and detail-circle labels compete in
+    one assignment so none steals a span needed by another (Codex #902). Shared
+    by ``sheet_model`` and layout calibration.
     """
     if not spans:
         return {}
@@ -1369,7 +1280,7 @@ def ink_row_boxes(
     """``(row text, box)`` per printed row, from the items' PDF glyph boxes.
 
     An item with no PDF text object (a symbol token, drawn as a path) is boxed
-    from its COM position -- up to the next item on its row, else one advance --
+    from its COM position (up to the next item on its row, else one advance),
     shifted by the offset its row's printed items show against their COM
     positions, so it lands where the glyphs did.
     """
@@ -1412,14 +1323,11 @@ def estimated_text_runs(display: Mapping[str, Any]) -> int:
 
 
 def display_box(display: Mapping[str, Any], *, advance: float = DEFAULT_ADVANCE_RATIO) -> Box | None:
-    """Everything one annotation's display data draws, as one sheet-space box.
+    """Return one sheet-space bounding box for all primitives and text in ``display``.
 
-    Every line, arc, polyline, polygon, triangle and arrowhead, plus each text
-    run from its lower-left along its baseline, its cap height tall and as
-    wide as SolidWorks reports (``w``). A run with no reported width is
-    ESTIMATED at ``advance`` per glyph (``estimated_text_runs`` counts them):
-    MHA-DT-19's "BOTH CROWNS" reported 34.1 mm, where the estimate made 23.1.
-    ``None`` when the display data draws nothing.
+    Uses SolidWorks-reported text width ``w`` when present, falling back to
+    ``advance`` per glyph (counted by ``estimated_text_runs``). Returns ``None``
+    if ``display`` draws nothing.
     """
     boxes = [
         Box(min(s.x0, s.x1), min(s.y0, s.y1), max(s.x0, s.x1), max(s.y0, s.y1))
@@ -1652,7 +1560,7 @@ def balloon_circle(display: Mapping[str, Any]) -> tuple[float, float, float] | N
 
 def _same_run(segment: Segment, leader: Segment, *, degrees: float = 2.0) -> bool:
     """A display-data run that is the registered ``leader``: it shares an end
-    with it and runs the same way. The two can start apart -- cone-swing-
+    with it and runs the same way. The two can start apart: cone-swing-
     platform's C'BORE note draws its display run from 0.5 mm off the attach
     point the registered leader (and the printed PDF stroke) starts at."""
     if not segment.length or not leader.length:
@@ -1751,21 +1659,13 @@ def classify_segments(
     segments: list[Segment],
     shoulders: Sequence[Segment],
 ) -> list[Segment]:
-    """Give each display-data segment its role: shoulder, leader or line.
+    """Assign each display-data segment its role: shoulder, leader, or line.
 
-    * A hole callout's display data is its leader plus the shoulder under its
-      text (supports' calibration): every other line is leader; its
-      arrowhead stays an arrow.
-    * Other annotations keep their display-data roles. Their leaders come
-      from ``GetLeaderPointsAtIndex`` (``_registered_leaders``), and the
-      display-data copy of each leader run is dropped (``_same_run``), so a
-      leader is not reported twice, as line and as leader.
-    * Except a line that meets the annotation's own arrowhead or triangle
-      (not a dimension's: its dimension lines end at its arrows). That line
-      carries the annotation to its feature, so it is a leader, whether or
-      not COM registers it: knife-mount's datum tag A registers none, and
-      its display data runs one line from the tag's frame to its datum
-      triangle (d09c2b9eb, Codex P2 on #901).
+    Marks shoulder segments first; promotes remaining lines to ``leader`` for
+    hole callouts and for non-dimension lines meeting an annotation's own
+    arrowhead/triangle (catching datum-tag leaders that COM does not register,
+    Codex P2 on #901). Registered leaders are merged separately without
+    duplicating display runs.
     """
     shoulder_ids = {id(s) for s in shoulders}
     hole_callout = bool((annotation.get("dim") or {}).get("hole_callout"))
@@ -1792,11 +1692,10 @@ def classify_segments(
 
 @dataclass(frozen=True)
 class AuditAnnotation(AnnotationGeometry):
-    """An annotation plus the height of its TEXT.
+    """An annotation plus its cap text height.
 
-    A free note's exact extent is its whole multi-row block and a balloon's is
-    its circle, so neither box height is a text height; every threshold scaled
-    by text height reads this instead.
+    Multi-row notes and balloon circles have box heights larger than a single
+    line of text, so text-height-scaled thresholds read ``text_height`` instead.
     """
 
     text_height: float = 0.0
@@ -1852,8 +1751,7 @@ def annotation_geometry(
     if kind == "note" and (annotation.get("note") or {}).get("balloon"):
         # A BOM balloon is a note with a leader, but a circle, not a callout.
         kind = "balloon"
-    # A plain dimension's text sits on its own DIMENSION line; only a callout
-    # (hole callout, leadered note) has a shoulder under its text.
+    # Plain dimension text sits on its dimension line; only callouts have a shoulder.
     shoulders = _shoulders(segments, items) if kind in ("hole-callout", "note") else []
     segments = classify_segments(kind, annotation, segments, shoulders)
     tails: list[Segment] = []
@@ -1931,9 +1829,8 @@ def annotation_geometry(
     else:
         height = 0.0
     position = _floats(annotation.get("pos"))
-    # A table is also dumped whole under ``tables`` as ``table <name>``; its
-    # grid lines must carry the SAME label or they read as a foreign line
-    # through the table's own text.
+    # Tables are also dumped under ``tables`` as ``table <name>``; keep the same
+    # label on grid lines so they do not read as foreign lines through table text.
     suffix = f" {rows[0][0]!r}" if rows and rows[0][0] and kind != "table" else ""
     return AuditAnnotation(
         label=f"{kind} {label}{suffix}",
@@ -1971,16 +1868,12 @@ def _section_geometry(
     unmatched: list[tuple[str, str]] | None = None,
     printed: Mapping[int, tuple[int, ...]] | None = None,
 ) -> AnnotationGeometry | None:
-    """A section line: cutting line + arrows as ink, its two labels as text.
+    """Build section-line ink (cutting line + arrows) and label boxes.
 
-    ``IDrSection::GetLineInfo`` answers in the VIEW's model space, not the
-    sheet's (cone-tip-block A-A: (0, -8)..(0, 8) mm for a line printed at
-    x 72 mm), so the cutting line is drawn between the two arrows' tails,
-    which ``GetArrowInfo`` gives in sheet space. ``GetTextInfo`` gives each
-    label's UPPER-LEFT origin (types/IDrSection/GetTextInfo.md); the label's
-    box is the PDF text object ``printed`` gives for it (label index -> spans,
-    from the sheet's one joint assignment), else ``CharHeight`` estimated and
-    the label counted in ``unmatched``.
+    ``IDrSection::GetLineInfo`` is in view model space, so the cutting line is
+    drawn between the sheet-space arrow tails from ``GetArrowInfo``. Labels use
+    ``GetTextInfo`` upper-left origins matched to ``printed`` PDF spans (or
+    estimated and recorded in ``unmatched``).
     """
     segments = []
     arrows = _floats(section.get("arrows"))
@@ -2121,22 +2014,13 @@ def _detail_circle_geometries(
     sheet: Box | None = None,
     strokes: Sequence[Segment] | None = None,
 ) -> list[AnnotationGeometry]:
-    """``IView::GetDetailCircleInfo2``: [n, (layer, center3, start3, end3,
-    lineType, textPt3, textHeight, numArrows, (tip3, comp3, w, h, style)*)*].
+    """Parse ``IView::GetDetailCircleInfo2`` entries into audited geometries.
 
-    The label is boxed from the PDF text object ``printed`` gives for it
-    (circle number -> span, from the sheet's one joint assignment over
-    ``_detail_label_options``); else estimated and counted in ``unmatched``.
-    A circle has a label only at a text point on the ``sheet``
-    (``_labelled``). With the page's annotation ``strokes``, only the pieces
-    of the circle the page prints are ink (``_printed_arc``); with its text
-    ``spans`` too, a circle whose arc and label the page both leave unprinted
-    is no annotation at all. That is a view's crop profile, which can answer
-    a label point ON the sheet: fr-nameplate's cropped Section View A-A at
-    (370.3, 12.5) mm, sm-summing-lever's Section View H-H at (68.6, 0.07) mm
-    (#1584). Its info is no tell: every one of the fleet's 60 entries, crop
-    or real circle, reads layer -1. A real detail circle prints its arc, so
-    an unprinted label of one is still ``unmatched``.
+    Boxes labels from ``printed`` PDF text spans (falling back to estimates in
+    ``unmatched`` when the circle's label lies on ``sheet``) and filters circle
+    arcs to actually printed ``strokes`` via ``_printed_arc``. Entries with
+    neither printed arc nor printed label are dropped as unprinted view crop
+    profiles (#1584).
     """
     grid = SegmentGrid(list(enumerate(strokes))) if strokes else None
     geometries = []
@@ -2183,8 +2067,8 @@ def _detail_circle_geometries(
 def view_edges(
     edges: Sequence[Segment], outlines: Sequence[tuple[str, Box]], *, pad: float = 0.001
 ) -> dict[str, list[Segment]]:
-    """Each printed model edge to the view whose outline holds it -- the
-    smallest one, when a detail or section outline sits inside another."""
+    """Each printed model edge to the view whose outline holds it (the
+    smallest one, when a detail or section outline sits inside another)."""
     owned: dict[str, list[Segment]] = {}
     ranked = sorted(outlines, key=lambda view: view[1].width * view[1].height)
     for edge in edges:
@@ -2451,7 +2335,7 @@ def _box_gap(a: Box, b: Box) -> float:
 def find_text_clearance(
     sheet: SheetGeometry, *, heights: float = TEXT_CLEARANCE_HEIGHTS
 ) -> list[Finding]:
-    """Text of two DISTINCT annotations closer than a word space -- or overlapping.
+    """Text of two DISTINCT annotations closer than a word space, or overlapping.
 
     The clearance is ``heights`` x the smaller row height. Two tables are
     exempt from each other only because a split table's pieces abut by design;
@@ -2502,12 +2386,10 @@ def find_text_clearance(
 def find_text_separation(
     sheet: SheetGeometry, *, heights: float = TEXT_SEPARATION_HEIGHTS
 ) -> list[Finding]:
-    """Clear text blocks of distinct annotations still close enough to read as one.
+    """Find clear text blocks of distinct annotations close enough to read as one.
 
-    ADVISORY: the gap is at least the near-contact clearance but under
-    ``heights`` x the smaller text height. Measured on WHOLE blocks (the union
-    of an annotation's rows), not rows, because the question is whether two
-    callouts read as one.
+    Advisory: flags gaps between near-contact clearance and ``heights`` times
+    the smaller text height, measured across full multi-row blocks.
     """
     blocks = []
     for annotation in sheet.annotations:
@@ -2543,12 +2425,10 @@ def find_text_separation(
 
 
 def _callout_blocks(sheet: SheetGeometry) -> list[tuple[AnnotationGeometry, Box, float]]:
-    """Each CALLOUT's whole text block and its text height.
+    """Return each callout's full text block and text height.
 
-    A callout is a hole callout or a leadered note. Free notes (view labels,
-    general notes) are not callouts, balloons are circles, and plain
-    dimensions stack in ladders at dimension-line spacing, which the
-    clearance rule already covers.
+    Includes hole callouts and leadered notes; skips free notes, balloons, and
+    plain dimensions.
     """
     blocks = []
     for annotation in sheet.annotations:
@@ -2597,12 +2477,9 @@ def find_merged_blocks(
 
 
 def find_tall_blocks(dump: Mapping[str, Any], *, limit: int = TEXT_ROW_LIMIT) -> list[Finding]:
-    """Every CALLOUT -- hole callout or leadered note -- whose text runs over
-    ``limit`` rows.
+    """Find callouts (hole callouts or leadered notes) exceeding ``limit`` rows.
 
-    Supports' rule is about callouts (``find_tall_callouts``): a block at the
-    end of a leader stops reading as one label. A free general note (a
-    process paragraph) is a text block by design, like ``_callout_blocks``.
+    Excludes free general notes (process paragraphs).
     """
     owned = [
         (str(view.get("name", "")), annotation)
@@ -2693,21 +2570,12 @@ def find_leader_through_text(
 def find_lines_through_own_text(
     sheet: SheetGeometry, *, tol: float = DEFAULT_TEXT_TOUCH_TOL_M, inset: float = OWN_ROW_INSET_M
 ) -> list[Finding]:
-    """A dimension's own extension or dimension line struck through its own text.
+    """Find dimensions whose own extension, dimension, or unsplit lines strike their text.
 
-    ``text-on-line`` skips an annotation's own ink, so text parked across its
-    own witness line went unreported: MHA-DT-04's "10.781", pushed outside its
-    extension lines, printed with the collar-face witness through "0" and "7"
-    (conegear, #916 388d1e3fb). Its own dimension line through its text had
-    no finder either (Main's gate-gap sweep). The rows are shrunk by
-    ``inset`` so a line that only touches a row's corner, or runs along the
-    baseline the text sits on, is not reported.
-
-    A dimension with no readable arrowhead (suppressed arrows, an ordinate
-    dimension) keeps its lines unsplit as ``line`` (``_split_dimension_lines``
-    splits every nonzero line once it has a tip), so a dimension's ``line``
-    runs are checked too (Codex P2 on fa1c58be4). Other annotations' ``line``
-    ink (a frame round a datum letter) is not.
+    Complements ``text-on-line`` (which skips an annotation's own ink; #916).
+    Shrinks rows by ``inset`` to ignore baseline touches; checks unsplit
+    ``line`` segments for arrowless/ordinate dimensions (Codex P2 on fa1c58be4)
+    but skips non-dimension frame lines.
     """
     findings = []
     for annotation in sheet.annotations:
@@ -2752,7 +2620,7 @@ def _past_arrow_zones(annotation: AnnotationGeometry) -> list[tuple[tuple[float,
 
     A hole callout's leader can run on from the arrow tip on the hole's edge
     to the hole's centre (cone-swing-platform's 6.76 and 5.11 callouts). A
-    line crossing that stretch -- the hole's own centre or extension line --
+    line crossing that stretch (the hole's own centre or extension line)
     crosses inside the feature the arrow points at, not across the sheet. The
     arrow end of a run is the free end nearer its arrowhead than its text;
     the zone is that end's distance to the nearest arrowhead vertex (the tip).
@@ -2793,23 +2661,13 @@ def _converging(point: tuple[float, float], landings: Sequence[tuple[float, floa
 
 
 def find_leader_across_lines(sheet: SheetGeometry) -> list[Finding]:
-    """A leader or callout shoulder transversally crossing another annotation's
-    dimension/witness line.
+    """Find leaders or callout shoulders transversally crossing another annotation's lines.
 
-    drawing-guidelines.md rule 14 (keep text off the part): no leader crosses a dimension line. A callout's shoulder is its
-    leader's last run under the text: MHA-DT-21's 5.56 heel-height line crossed
-    the ADJUSTER callout's shoulder (swing's gap diff, class d). Touches (a
-    leader landing ON a line) are not crossings -- see
-    ``_layout_geometry.proper_crossing``.
-
-    Targets are dimension, extension and frame lines (Main's ruling a) and
-    section cutting lines (``leader-crosses-section-line``, gating: the MHA-DT-10
-    finish leader was moved off its A-A line for this). A detail circle is no
-    target: a leader to a feature inside it must cross it. A crossing on the
-    stretch a leader runs past its arrow tip is inside the feature it points
-    at (``_past_arrow_zones``). A crossing within ``LANDING_CONVERGE_M`` of
-    both the leader's landing and the crossed line's end is two leaders
-    closing on one corner: advisory ``leader-converges-at-landing``.
+    Enforces drawing-guidelines.md rule 14 against dimension, extension, frame,
+    and section cutting lines (``leader-crosses-section-line``). Ignores touches
+    (``_layout_geometry.proper_crossing``), detail circles, and runs past arrow
+    tips (``_past_arrow_zones``). Crossings within ``LANDING_CONVERGE_M`` of
+    both endpoints report advisory ``leader-converges-at-landing``.
     """
     findings = []
     zones = {annotation.label: _past_arrow_zones(annotation) for annotation in sheet.annotations}
@@ -2899,19 +2757,11 @@ def _segment_crossing(a: Segment, b: Segment) -> tuple[float, float] | None:
 
 
 def _leader_paths(annotation: AnnotationGeometry) -> list[tuple[list[tuple[float, float]], float]]:
-    """Each leader run from its text end to an arrow tip, as
-    ``(points from the text end to the tip, arrowhead length)``.
+    """Trace each leader from its text attachment to its arrow tip as ``(points, head_len)``.
 
-    The leader and shoulder pieces form a small graph. A tip is a node an
-    arrowhead's vertex sits on; the text end is the node nearest the
-    annotation's text (its attachment, or a shoulder under the text), so a
-    branch never runs on into a sibling leader. A run past the arrow tip (a
-    hole callout's run on to the hole's centre) is not on that path.
-
-    A leader drawing no arrowhead ends where its registered points end, with
-    no head: a cosmetic-thread callout dumps its leader points and no display
-    data (DetailItem357, Codex P2 on b294b7f5f). One annotation can mix
-    both (``_arrowless_ends``, which ``_landings`` shares).
+    Walks the leader/shoulder graph from arrowhead vertices (and registered
+    arrowless ends for annotations without display arrows, Codex P2 on b294b7f5f)
+    back to the node nearest the annotation's text, skipping runs past the tip.
     """
     runs = [s for s in annotation.segments if s.role in ("leader", "shoulder") and s.length > 0.0]
     heads = _arrow_heads(annotation)
@@ -2974,17 +2824,10 @@ def _leader_paths(annotation: AnnotationGeometry) -> list[tuple[list[tuple[float
         starts = [i for i in distance if i not in tip_nodes]
         if not starts:
             continue
-        # The walk stops at this leader's own attachment: the node nearest
-        # the annotation's text, the nearer along the leader on a tie. The
-        # farthest node could be a sibling leader's elbow, reached through a
-        # shared attach point (Codex P2 on b49e13940). With no text box (a
-        # cosmetic-thread callout, DetailItem357) it is the node nearest the
-        # first point of the registered leader landing here, else nearest
-        # the annotation's position (Codex P2 on 89a28675e). Only with none
-        # of the three does the walk run to the farthest node. A registered
-        # leader is tied to this tip when its last point lies within the
-        # arrowhead's length of it; one ending farther off its drawn tip
-        # falls through to the position.
+        # Stop at this leader's own attachment (nearest text box, else nearest
+        # registered leader start within head length or annotation position,
+        # else farthest node) so walks do not wander into sibling leaders
+        # (Codex P2 on b49e13940 / 89a28675e).
         reach = max(head, COLLINEAR_TOL_M)
         anchors = [start for start, end in spans if math.dist(end, nodes[tip]) <= reach]
         if not anchors and annotation.position is not None:
@@ -3010,30 +2853,13 @@ def find_leaders_over_part(
     detour_limit: float = LEADER_DETOUR_PROVISIONAL_M,
     limit: float = LEADER_OVER_PART_M,
 ) -> list[Finding]:
-    """A leader running over the part much further than its feature needs.
+    """Find leaders running excessively far over part geometry.
 
-    ``leader-over-part`` (gating): the run over the part exceeds the tip's
-    shortest approach from outside (its distance to the view's printed-edge
-    box) by more than ``detour_limit``. ``leader-over-part-direct``
-    (advisory): no such detour, but a run over ``limit`` (a bore in the
-    middle of a gear has no shorter route).
-
-    swing's 917-s1 sheet 2 eye pass: cone-swing-platform's RD2 leader crossed
-    the plate's tapered edge and ran 28.2 mm over the plate to its hole, where
-    it reads as an edge of the part. Measured along the leader from its first
-    crossing of a printed model edge (walking from the text) to its arrow tip,
-    against the edges of the leader's own view (every view's, for a sheet
-    annotation). Crossings under the arrowhead are the landing, not the route
-    (RD2 lands on a countersink's inner ring, 0.37 mm inside the outer one).
-    A balloon, and any leader in a pictorial view, is skipped: an assembly
-    balloon reaches its part across the parts in front of it
-    (drive-train-assembly's exploded views, layoutcal2-c).
-
-    The finding carries how many model edges the leader crossed. Crossing
-    more than one is not a finding of its own: neither swing's evidence nor
-    the layoutcal2/c2 replay has a part sheet where it is the defect (the only
-    hits were assembly balloons), and no gate goes in without a positive case
-    (Main's ruling).
+    ``leader-over-part`` (gating) fires when the run from the first model-edge
+    crossing to the arrow tip exceeds the tip's shortest approach to the view's
+    printed-edge box by more than ``detour_limit``; ``leader-over-part-direct``
+    (advisory) fires when the run exceeds ``limit`` without detour. Ignores
+    crossings under the arrowhead, balloons, and pictorial views.
     """
     pictorial = {view.name for view in sheet.views if view.pictorial}
     edges_of: dict[str, list[Segment]] = {}
@@ -3228,28 +3054,14 @@ def _landed_hole(point: tuple[float, float], holes: Sequence[PrintedHole]) -> in
 
 
 def find_duplicate_thread_callouts(dump: Mapping[str, Any], sheet: SheetGeometry) -> list[Finding]:
-    """A leadered note restating the thread of the hole group a hole callout
-    in its view already calls out.
+    """Find leadered notes duplicating the thread of a hole callout's hole group.
 
-    swing's 917-s1 sheet 2 eye pass: the model's cosmetic-thread callout
-    "1/4-20 Tapped Hole" printed beside RD2's "2X <MOD-DIAM> 5.11 THRU ALL /
-    1/4-20 UNC - 2B THRU ALL", its leader on the other hole of RD2's pair.
-    A note without a leader ("1/4-20 TAPPED HOLES: DEBURR ONLY") calls out
-    no hole, and two hole callouts naming one thread are two hole groups
-    (harmonic-base's "2X ... 19.50" and "4X ... 15.00", both 8-32).
-
-    One thread is not one group: a view can hold two groups of one thread
-    (Codex P2 on b49e13940, PRRT_kwDOPHDy386mTAro). The dump records no
-    leader's attached entity, so the two are associated by where their
-    leaders land on the view's printed holes (``printed_holes``). They call
-    out one group when both land on the same hole, or when the callout's
-    "NX" names exactly the holes the view prints at the size both land on.
-    A leader landing on no printed ring associates nothing: no finding.
-
-    A sheet annotation's leader may land in any view, so a sheet note is
-    compared with every view's callouts, and a sheet callout with every
-    view's notes (Codex P2 on b294b7f5f, PRRT_kwDOPHDy386mTPiZ); the two
-    must still land in one view.
+    Ignores leaderless notes and separate hole callouts (which may represent
+    distinct hole groups of the same thread, Codex P2 on b49e13940). Associates
+    a note and hole callout by their leader landings on ``printed_holes`` (same
+    hole, or matching the callout's ``NX`` count at that hole size), including
+    cross-checking sheet annotations against view annotations (Codex P2 on
+    b294b7f5f).
     """
     owners = [(str(view.get("name", "")), view.get("annotations") or ()) for view in dump.get("views", ())]
     owners.append(
@@ -3521,10 +3333,11 @@ def _datum_seated_on_frame(source: AnnotationGeometry, target: AnnotationGeometr
 
 
 def _segment_enters_box(segment: Segment, box: Box) -> bool:
-    """Whether a stretch of ``segment`` of positive length lies strictly inside
-    ``box`` (Liang-Barsky clip against the open box). Touching a border at a
-    point, or running along it, does not enter; a triangle edge whose ends
-    both sit on or outside the frame can still cross its interior."""
+    """Return True if a positive-length part of ``segment`` lies inside open ``box``.
+
+    Uses Liang-Barsky clipping; border touches and collinear boundary runs do
+    not count.
+    """
     if box.xmin >= box.xmax or box.ymin >= box.ymax:
         return False
     dx, dy = segment.x1 - segment.x0, segment.y1 - segment.y0
@@ -3562,7 +3375,7 @@ def find_extensions_near_text(sheet: SheetGeometry, *, clearance: float = ARROW_
 
 
 def _collinear_overlap(segment: Segment, line: Segment, tol: float = COLLINEAR_TOL_M) -> tuple[tuple[float, float], float] | None:
-    """Midpoint and length of the stretch where ``segment`` lies ON ``line``."""
+    """Midpoint and length of the stretch where ``segment`` lies on ``line``."""
     if not line.length or not segment.length:
         return None
     ux, uy = (line.x1 - line.x0) / line.length, (line.y1 - line.y0) / line.length
@@ -3579,10 +3392,10 @@ def _collinear_overlap(segment: Segment, line: Segment, tol: float = COLLINEAR_T
 
 
 def find_lines_on_dimension_lines(sheet: SheetGeometry) -> list[Finding]:
-    """A leader, or a section line's arrow, lying ALONG another annotation's
-    dimension line: the two print as one stroke (pinion-bracket's section
-    arrow B down 28.00's dimension line). Main's ruling: gating, within
-    ``COLLINEAR_TOL_M``. Shared extension lines are normal drafting and exempt.
+    """Find leaders or section arrows collinear with another annotation's dimension line.
+
+    Gating within ``COLLINEAR_TOL_M`` (Main's ruling); shared extension lines
+    are exempt.
     """
     sources = [
         (annotation, segment)
@@ -3691,13 +3504,10 @@ def find_view_overlaps(
 def find_text_on_view(
     sheet: SheetGeometry, *, inset: float = DEFAULT_CROSSING_INSET_M
 ) -> list[Finding]:
-    """Text printed over a view its annotation does not belong to.
+    """Find text printed over a foreign view's printed footprint (rule 14).
 
-    MHA-DT-21's adjuster callout, owned by the front view, printed across the
-    right view's face (swing's gap diff). Text-on-line only sees text that
-    touches an edge; text sitting INSIDE a foreign view, between its edges, is
-    just as wrong (drawing-guidelines.md rule 14 (keep text off the part)). A
-    view is its printed footprint (``_view_footprints``).
+    Complements ``text-on-line`` by catching text sitting inside a foreign view
+    between its edges (``_view_footprints``).
     """
     views = _view_footprints(sheet, inset=inset)
     findings = []
@@ -3905,27 +3715,9 @@ GATING_KINDS = frozenset(
 )
 
 
-# Gating kinds that fail the leaf in every mode, REPORT included. GATE is this
-# set grown to GATING_KINDS. A kind joins once its fleet count is zero.
-# a5563c7a0 retired check_drawing_layout's nominal dimension box, whose border
-# and title-block checks failed the build; this audit took them over (Codex
-# P2 on #901, PRRT_kwDOPHDy386mTiwV). "outside-border" and "keep-out" are
-# still held out: they fire on 3 and 6 drawings.
-#
-# These kinds read zero on all 111 drawings, counting the latest layout.audit
-# span of each stem on this lineage: 91180520b's fleet run, with the stems that
-# #1105 re-placed rebuilt on top. "view-edges-missing" was also zero there, but
-# fired 157 times with the 0.13/0.18 mm line weights (c45096c90). Enforcement
-# still needs fleet evidence at the selected weights. "leader-through-own-text"
-# is held out too. The datum-origin
-# boxing removed 4 of its 5 findings. A balloon leader now starts where the PDF
-# prints it (BALLOON_LEADER_RING_M), which cleared frame-assembly's balloon 5
-# (0.47 mm inside its ring at 20260928T124727673Z) on replay, but it still
-# fired on harmonic-base, platen-guide, pinion-pivot-shaft and
-# rocker-arm-support (7 days to 2026-09-28; harmonic-base reads zero on every
-# span of the 14 days to 2026-11-17 and now enforces it). "leader-ink-ambiguous" read zero
-# on all 14,046 layout.audit spans of the 30 days to 2026-11-17 (every stem,
-# every branch), so it joined.
+# Gating kinds enforced fleet-wide even in REPORT mode (promoted once fleet
+# count reaches zero; #901, #1105). Held out pending clean fleet baselines:
+# outside-border, keep-out, view-edges-missing, and leader-through-own-text.
 ENFORCED_KINDS: frozenset[str] = frozenset(
     {
         "com-read-errors",
@@ -3940,38 +3732,12 @@ ENFORCED_KINDS: frozenset[str] = frozenset(
         "shoulder-crosses-line",
     }
 )
-# Kinds one drawing enforces under REPORT before the fleet does, because its
-# recipe rests a check on them. frame-assembly's short-leader balloons prove
-# their leader start only on the read right after SetPosition: after the
-# rebuild COM reports the start the fit render left, not the one the PDF
-# draws (draw_frame_assembly._short_frame_balloon). The printed leader is
-# measured here, so a leader printed from inside its own ring fails the leaf,
-# and so does one whose printed start the page leaves ambiguous.
-# frame-assembly reads zero of both on replay of runs 20260928T124727673Z
-# (swmaker000007), 20260928T141421973Z (swmaker000008) and
-# 20260928T152556482Z (swmaker000004).
-# sm-knife-mount's sheet is crowded (three frames, a stacked frame pair and a
-# frame-attached datum over a 25 mm block), and its placements were tuned
-# against this audit, so it enforces every gating kind but
-# "view-edges-missing": the recorded front/right PDFs used the ambiguous
-# 0.18 mm family, outside the retained calibration and selected template
-# edge bands. Keep this exemption until fleet evidence supports enforcement.
-#
-# The other entries hold each drawing to the checks its recipe ran itself
-# before #2889 retired them: check_drawing_layout's element audit (views,
-# notes and tables against each other, the zone border and the title block;
-# leader-vs-view), the sheet-local audit_sheet gates and harmonic-base's
-# callout check. Each listed kind read zero on the stem's latest layout.audit
-# span (2026-11-13..15). The element audit's note/table overlaps map to
-# text-clearance and text-on-line; harmonic-base's own-row leader and
-# own-view strike-through to leader-through-own-text and text-on-line.
-# Not carried, because they fire today (REPORT records them): text-clearance
-# on ch-rocker-arm and dt-drive-train-assembly (one finding each), and
-# cone-pivot-post's view-crowding (text-separation, one finding).
-# "view-overlap" is the one class only the retired element audit saw; replay
-# of every stem's latest stored layout report finds it only on
-# dt-cone-tip-gear-tl-cutter-assembly and dt-vn-post-mount-screw, so it is
-# zero on all of these stems and on sm-knife-mount.
+# Per-drawing kinds enforced under REPORT before fleet promotion:
+# - fr-frame-assembly: short-leader balloon starts (draw_frame_assembly).
+# - sm-knife-mount: all gating kinds except view-edges-missing (0.18 mm lines).
+# - remaining stems: carry forward zero-finding checks from #2889's retired
+#   element/local audits (text-clearance omitted on ch-rocker-arm and
+#   dt-drive-train-assembly where one finding currently exists).
 _RETIRED_ELEMENT_AUDIT = frozenset(
     {"outside-border", "keep-out", "text-on-view", "leader-crosses-view", "view-overlap"}
 )
@@ -4061,9 +3827,8 @@ def audit_dump(dump: Mapping[str, Any]) -> list[Finding]:
         *find_leader_through_text(sheet),
         *find_ambiguous_leader_ink(sheet),
         *find_lines_through_own_text(sheet),
-        # A line through a callout's text crosses the shoulder under it too:
-        # one defect, reported as text-on-line. Only the SAME line: another
-        # line of that annotation crossing the shoulder is its own defect.
+        # A line through callout text also crosses its shoulder; deduplicate
+        # only that exact line (another line crossing the shoulder still reports).
         *(
             f
             for f in find_leader_across_lines(sheet)

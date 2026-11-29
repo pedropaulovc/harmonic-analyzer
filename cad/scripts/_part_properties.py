@@ -30,7 +30,7 @@ def title_block_properties(*, unit: DrawingUnit = "mm") -> dict[str, str]:
         "TOL_LIN_XXX": tol.linear_band_display(3, unit=unit),
         "TOL_ANG": tol.angular_band_display(unit=unit),
         "TOL_SURFACE": str(_config.title_block("surface")["text"]),
-        # Sheet-format notes link these values rather than hardcoding them.
+        # Sheet-format notes link these values instead of hardcoding them.
         "TOL_EDGE_BREAK_R": tol.edge_break_radius_display(unit=unit),
         "TOL_CHAMFER_MAX": tol.edge_break_chamfer_display(unit=unit),
         "TOL_INSIDE_CORNER": tol.inside_corner_display(unit=unit),
@@ -75,11 +75,11 @@ def part_properties(part_name: str) -> dict[str, str]:
         # property and its date built-ins change on every rebuild.
         "COPYRIGHT_YEAR": _git_commit_year(),
     }
-    # Title-block general tolerances (title_block.yaml) — read by the drawing
+    # Title-block general tolerances (title_block.yaml), read by the drawing
     # template's title block via $PRPSHEET, so EVERY part carries them,
     # registered in the parts registry or not.
     # Per-channel stretched springs (build_ch_channel_assembly) are length variants of
-    # the registered base part -- they inherit its material / tolerance / fit so
+    # the registered base part; they inherit its material / tolerance / fit so
     # the tolerance audit stays clean without 10 redundant registry rows.
     registry_name = part_name
     if part_name.startswith("ch-vn-channel-spring-installed-stretch"):
@@ -105,8 +105,8 @@ def part_properties(part_name: str) -> dict[str, str]:
 
 # DimXpert block-tolerance document properties (Tools > Options > Document
 # Properties > DimXpert), ids extracted from swconst.tlb R2026x. Values from
-# title_block.yaml — the same numbers the TOL_* custom properties display in
-# the drawing title block.
+# title_block.yaml (the same numbers the TOL_* custom properties display in
+# the drawing title block).
 _PREF_DIMXPERT_METHOD = 637  # swPartDimXpertToleranceMethod -> 0 = BlockTolerance
 
 
@@ -143,12 +143,12 @@ def apply_block_tolerances(adapter: Any, *, unit: DrawingUnit = "mm") -> None:
     the linear Tolerance 1/2 VALUES set fine, but the decimals prefs (405/406) and
     the angular value (126) reject every write (``SetUserPreference*`` returns
     False under both int encodings, options 0-3, before/after rebuild, on a saved
-    doc) despite the API help documenting them settable — get-only in practice.
+    doc) despite the API help documenting them settable, so they are get-only in practice.
     The get-only prefs therefore ride the seat's default part TEMPLATE, which
     makes the template a build prerequisite: it must carry the wanted decimals
-    split (Tol1=2dp, Tol2=3dp — the stock default) and the title-block angular
+    split (Tol1=2dp, Tol2=3dp, the stock default) and the title-block angular
     value (set by hand in the .prtdot). This stamps what it can and RAISES on any
-    failure — a rejected settable write OR get-only drift. Drift must fail, not
+    failure (a rejected settable write OR get-only drift). Drift must fail, not
     warn: the template is not a cache-key input, so a drifted seat would publish
     parts whose DimXpert metadata disagrees with title_block.yaml into the shared
     remote cache under the same key as a correct seat.
@@ -212,7 +212,7 @@ def apply_block_tolerances(adapter: Any, *, unit: DrawingUnit = "mm") -> None:
         )
 
 
-# Document summary metadata (File > Properties > Summary — also what Windows
+# Document summary metadata (File > Properties > Summary, also what Windows
 # Explorer shows). swSummInfoTitle=0, swSummInfoAuthor=2 (swSummInfoField_e).
 _SUMMARY_TITLE = 0
 

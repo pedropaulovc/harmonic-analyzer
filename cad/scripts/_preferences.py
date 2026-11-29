@@ -14,10 +14,8 @@ from typing import Any
 
 import _telemetry
 
-# STL export user-preferences (swUserPreferenceIntegerValue / Toggle ids,
-# swconst R2026x) -- shared with export_models.py so a build-time part STL and
-# the render-cache STL are byte-identical: a fine BINARY mesh in MILLIMETRES,
-# left at the model origin. stl_bbox_mm parses exactly this.
+# STL export preferences (swconst R2026x), shared with export_models.py:
+# fine binary mesh in millimetres at the model origin (parsed by stl_bbox_mm).
 PREF_STL_QUALITY = 78  # swSTLQuality -> 2 = fine
 
 
@@ -36,41 +34,18 @@ TOGGLE_STL_NO_TRANSLATE = 71  # swSTLDontTranslateToPositive: keep model origin
 TOGGLE_STL_SHOW_INFO = 70  # swSTLShowInfoOnSave: the per-file "Save <name>.STL?" modal
 
 
-# ---------------------------------------------------------------------------
-# Process-global SolidWorks preferences: DECLARED baselines, not observed ones
-#
-# The defect class this replaces: mutate a process-global preference, capture
-# the value that happened to be there, restore it in a ``finally``. A leaf that
-# dies inside the block strands the seat with the mutated value -- and our OWN
-# watchdog exits (86/87/88) are ``os._exit``, which skips ``finally`` BY
-# CONSTRUCTION, so this is not a hypothetical. The next run on that seat then
-# captures the stranded value as "the original" and faithfully restores it
-# forever: self-perpetuating, deterministic per seat, random-looking across a
-# fleet -- exactly the signature of the 2026-09-17 "transient" leaf.
-#
-# Two shapes, one implementation each, and NO observed-value restore anywhere:
-#
-# * :func:`enforce_preferences` -- the family whose required state IS the
-#   baseline (STL/STEP export). Nothing restores anything, so nothing can be
-#   stranded; drift found at entry is reported, not inherited.
-# * :func:`preference_override` -- a family that must be temporarily different
-#   (e.g. suppressing sketch inference). Restores the DECLARED baseline, and is
-#   DEPTH-COUNTED so a nested block cannot restore mid-flight for the outer one.
-# ---------------------------------------------------------------------------
+# Process-global SolidWorks preferences use declared baselines, not captured-and-restored
+# ambient values: watchdog exits (86/87/88) call os._exit and skip finally, which would
+# strand a mutated preference forever (2026-09-17 incident).
+# Use enforce_preferences when required state == baseline, or depth-counted
+# preference_override for temporary overrides.
 @dataclass(frozen=True)
 class PreferenceSpec:
-    """A named family of SolidWorks user preferences and its declared baseline.
+    """Immutable family of SolidWorks user preferences and its declared baseline.
 
-    Keys are swconst MEMBER NAMES (resolved at runtime -- ids move between
-    releases, names do not) or raw ids for the export families that predate this
-    rule and already carry the member name in a comment. ``baseline_*`` is the
-    state a seat is left in; when it equals the applied state the family is
-    simply enforced and there is nothing to restore.
-
-    The mappings are wrapped read-only at construction: ``frozen=True`` alone
-    stops ``spec.toggles = {}`` but not ``spec.toggles[9] = False``, and the
-    entire argument for this class is that the baseline is a DECLARED constant
-    -- one a recipe cannot quietly accumulate into.
+    Keys are swconst member names (resolved at runtime) or raw IDs for legacy
+    export prefs. Mappings are wrapped in ``MappingProxyType`` so recipes cannot
+    mutate declared baselines.
     """
 
     label: str
@@ -84,14 +59,8 @@ class PreferenceSpec:
             object.__setattr__(self, name, MappingProxyType(dict(getattr(self, name))))
 
 
-# SHOW_INFO -> False: every part build now exports an STL, so leaving the modal on
-# would block an unattended `doit` run on the first export (cut_release.py disables
-# it for the same reason; codex review #12).
-#
-# Declared baseline == applied state: every STL this repo writes is a fine binary
-# mesh in millimetres at the model origin (``stl_bbox_mm`` parses exactly that),
-# and no build step wants any other value, so the seat is deliberately LEFT in
-# this state instead of being handed back a value an earlier crash invented.
+# SHOW_INFO=False suppresses the save confirmation modal during unattended runs
+# (codex review #12). Applied state matches the declared baseline.
 STL_EXPORT_PREFERENCES = PreferenceSpec(
     label="stl-export",
     integers={PREF_STL_QUALITY: 2, PREF_STL_UNITS: 0},
@@ -136,17 +105,10 @@ def _write_preferences(
     integers: Mapping[str | int, int],
     toggles: Mapping[str | int, bool],
 ) -> dict[str, Any]:
-    """Write ``integers``/``toggles``, then VERIFY by read-back.
+    """Write ``integers`` and ``toggles``, then verify via readback.
 
-    A refused write is the whole failure mode being closed here, so it is
-    reported rather than assumed: ``SetUserPreference*`` returns nothing useful
-    on a preference the seat declines (an unknown id, or one a policy locks).
-
-    Reported, never RAISED: some preferences are write-ignored by design
-    (``swSketchAddConstToRectEntity`` reads fine and silently drops the write
-    because it is per-document), and a family whose recipe no longer depends on
-    the write succeeding is degraded-but-correct when it does. Raising here would
-    turn a cosmetic seat-hygiene problem into a build outage.
+    Returns a dict of refused keys instead of raising, because some prefs
+    (e.g. document-scoped ``swSketchAddConstToRectEntity``) ignore system writes.
     """
     sw = adapter.swApp
     refused: dict[str, Any] = {}
@@ -182,7 +144,7 @@ def _report_preference_state(
     refused: dict[str, Any],
 ) -> None:
     """One span event per stage (never one per preference), and a WARN only when
-    the seat actually disagreed -- drift is the evidence a seat was stranded."""
+    the seat actually disagreed (drift is the evidence a seat was stranded)."""
     _telemetry.event(
         f"seat.preferences.{stage}",
         family=spec.label,
@@ -228,7 +190,7 @@ def enforce_preferences(adapter: Any, spec: PreferenceSpec) -> dict[str | int, A
     """Assert ``spec``'s required state on the seat; return the drift corrected.
 
     For families whose required state IS the declared baseline: there is no
-    save and no restore, so no leaf -- however it dies -- can strand a value,
+    save and no restore, so no leaf (however it dies) can strand a value,
     and the next leaf cannot mistake a stranded value for "the original".
     Ambient state is never inherited: whatever the seat carried in is compared
     against the declaration, reported, and overwritten.
@@ -248,19 +210,10 @@ _override_depth: dict[str, int] = {}
 
 @contextlib.contextmanager
 def preference_override(adapter: Any, spec: PreferenceSpec) -> Iterator[None]:
-    """Apply ``spec``'s state for the duration of the block, then restore its
-    DECLARED baseline -- once, on the outermost exit.
+    """Apply ``spec``'s override and restore its declared baseline on outermost exit.
 
-    Depth counting is load-bearing, not defensive: restoring a declared baseline
-    from a NESTED block is worse than the old observed-value latch, because the
-    inner exit would restore the baseline mid-flight while the outer block is
-    still relying on the override. The innermost blocks therefore do nothing on
-    entry or exit, and only the outermost restores.
-
-    This still cannot survive ``os._exit`` (nothing can), but the damage is now
-    bounded: the stranded value is a DECLARED one, the next entry reports the
-    drift it finds, and the restore target never depends on what an earlier
-    crash left behind.
+    Depth-counted per family so nested blocks do not restore the baseline while
+    an outer block still relies on the override.
     """
     depth = _override_depth.get(spec.label, 0)
     _override_depth[spec.label] = depth + 1
@@ -274,10 +227,7 @@ def preference_override(adapter: Any, spec: PreferenceSpec) -> Iterator[None]:
             _report_preference_state(spec, "override", drift, refused)
         yield
     finally:
-        # Decrement FIRST and unconditionally: if the restore write throws while
-        # unwinding, a depth left above zero would pin this family for the rest
-        # of the session -- every later block silently applying nothing and
-        # restoring nothing. That is the latch again, just a subtler one.
+        # Decrement depth before restoring so a restore error cannot pin depth > 0.
         _override_depth[spec.label] = depth
         if depth == 0:
             refused = _write_preferences(
@@ -287,12 +237,7 @@ def preference_override(adapter: Any, spec: PreferenceSpec) -> Iterator[None]:
 
 
 def _preference_id(adapter: Any, name: str) -> int | None:
-    """Resolve a ``swUserPreference*_e`` MEMBER NAME to its id at runtime.
-
-    Through the swconst type library the early-bound adapter loads
-    (``win32com.client.constants``) first, then the adapter's own small
-    constants table. Never a hard-coded integer.
-    """
+    """Resolve a ``swUserPreference*_e`` member name to its runtime ID via swconst."""
     constants: Any = None
     with contextlib.suppress(Exception):  # not on a seat: offline gate / no pywin32
         from win32com.client import constants as sw_constants

@@ -2,7 +2,7 @@
 
 Every drawing needs the new_project_drawing/finalize_drawing closure here;
 metadata stamping and process-global center-mark registration share that
-lifecycle rather than adding modules with no useful cache isolation.
+lifecycle instead of adding modules with no useful cache isolation.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ _sw_drawing.CENTER_MARK_OBSERVER = _record_center_marks
 # API reference prints "See System Options and Document Properties" instead of a
 # value for every swUserPreferenceIntegerValue_e / swUserPreferenceOption_e
 # member, and that page documents none of them. Re-read them from the type
-# library (swconst.tlb, SOLIDWORKS Constant type library) rather than guessing
+# library (swconst.tlb, SOLIDWORKS Constant type library) instead of guessing
 # if they ever need revisiting.
 _PREF_DIM_TEXT_AND_LEADER_STYLE = 372
 
@@ -76,19 +76,10 @@ _PREF_DIM_TEXT_AND_LEADER_STYLE = 372
 _BROKEN_LEADER_HORIZONTAL_TEXT = 2
 
 
-# swUserPreferenceOption_e's dimension scopes. Two live-probed facts pin this
-# list, neither of them documented:
-#
-#  * the style REQUIRES a dimension scope -- writing it under
-#    swDetailingNoOptionSpecified(0) returns False and leaves the document on
-#    swSolidLeaderAlignedText(1), the aligned-text default this fix exists to
-#    replace; and
-#  * the umbrella swDetailingDimension(200) does NOT propagate -- after setting
-#    it, every per-type scope still read 1, so a drawing whose dimensions are
-#    linear/radius/diameter would have kept rotated text.
-#
-# So every scope is set explicitly and read back. Values are from swconst.tlb
-# (the docs print no integer for any swUserPreferenceOption_e member).
+# swUserPreferenceOption_e dimension scopes (values from swconst.tlb).
+# Writing under swDetailingNoOptionSpecified(0) returns False, and umbrella
+# swDetailingDimension(200) does not propagate to per-type scopes, so each
+# scope is set explicitly and read back.
 _DIM_DETAILING_SCOPES = {
     "swDetailingDimension": 200,
     "swDetailingAngleDimension": 201,
@@ -128,13 +119,13 @@ TITLE_BLOCK_TOLERANCE_PROPERTIES = (
     "TOL_SURFACE",
     # The DRILLED HOLES row's two cells. Required like the rest: with holes now
     # relying on this general tolerance UOS (no per-feature callout), a blank row
-    # would silently drop every clearance hole's fit -- so a stale source part
+    # would silently drop every clearance hole's fit, so a stale source part
     # that predates the TOL_HOLE_* stamp must fail loud here, not ship blank.
     "TOL_HOLE_MINUS",
     "TOL_HOLE_PLUS",
     # Edge-break and thread rows (2026-09 template): $PRPSHEET links, so a
     # source part that predates the stamp would print "REMOVE BURRS AND BREAK
-    # SHARP EDGES  OR CHAMFER  MAX" -- fail loud instead.
+    # SHARP EDGES  OR CHAMFER  MAX", so fail loud instead.
     "TOL_EDGE_BREAK_R",
     "TOL_CHAMFER_MAX",
     "TOL_INSIDE_CORNER",
@@ -155,19 +146,10 @@ TITLE_BLOCK_COPYRIGHT_PROPERTY = "COPYRIGHT_YEAR"
 DRAWING_BUILD_ID_PROPERTY = "BUILD_ID"
 
 
-# ``IModelDoc2.IsOpenedViewOnly`` is True for two reasons (API remarks): the
-# file is still loading ("Files are loaded using multi-threading ... Until all
-# data and references are loaded, the file is in view-only mode ... many API
-# queries return NULL or empty data"), or it was DELIBERATELY opened for
-# viewing, which only the opener can ask for: ``swOpenDocOptions_ViewOnly``
-# (0x4) on ``OpenDoc6``, or ``IDocumentSpecification.ViewOnly`` on
-# ``OpenDoc7``. The build asks for neither. Every open passes ``OpenDoc6``
-# options without 0x4 (``adapter.open_model`` passes 1, Silent), and
-# ``test_failure_forensics`` holds every ``OpenDoc6``/``OpenDoc7`` call in
-# cad/scripts and solidworks_mcp to that. So on any document the build opened,
-# part or assembly, view-only means "still loading": an empty read waits for
-# the flag to clear (bounded and logged), and is re-read once only when the
-# document then says it is loaded -- never on a flag it cannot read.
+# IsOpenedViewOnly is True while SolidWorks is still multi-thread loading a
+# file (unless opened with swOpenDocOptions_ViewOnly / ViewOnly, which this
+# build never requests; enforced by test_failure_forensics). Wait up to this
+# bound for IsOpenedViewOnly to clear before re-reading missing properties once.
 _VIEW_ONLY_WAIT_S = 30.0
 
 
@@ -266,13 +248,9 @@ def read_required_properties(
     return properties
 
 
-# swUserPreferenceIntegerValue_e system colours, read off swconst.tlb R2026x
-# (the docs print no integer).  A drawing-ADDED dimension or callout is a
-# "non-imported annotation" and SolidWorks draws it in a grey that exports at
-# ~level 128 -- the 75.00 / (93.00) / hole callouts read pale beside the black
-# model-imported dimensions (machinist review 2026-09-02: "plotted in very
-# pale gray ... reducing arm's-length readability"; Lipton: faint lines are
-# for accountants).  Both books want every line on the print pressed hard.
+# swUserPreferenceIntegerValue_e system colours (swconst.tlb R2026x).
+# Drawing-added dimensions and callouts default to grey (~level 128), which
+# prints pale beside black model-imported dimensions; pin both to black.
 _PREF_COLOR_NON_IMPORTED_ANNOTATION = 232
 
 
@@ -304,24 +282,17 @@ def _pin_annotation_ink(adapter: Any) -> None:
 
 
 # System Options > Export > PDF > "Shaded/Draft geometry DPI"
-# (swUserPreferenceIntegerValue_e.swPDFExportShadedDraftDPI = 534, read off
-# swconst.tlb R2026x; docs/swconst/FileSaveAsPDFOptions.md). SolidWorks prints
-# a shaded or draft-quality view into the PDF as ONE raster at this resolution
-# and draws the edges over it as vectors. Every farm seat carries the factory
-# 96 (registry ``Export Settings\PDF Dots Per Inch`` on all five workers,
-# 2026-10-16), which embeds the shaded isos at 120.5 dpi: the 0.21 mm pixel
-# staircase shows as white specks between the vector silhouette and the fill
-# (machinist review MHA-MG-01 r2: "draft quality, speckled broken edges").
+# (swPDFExportShadedDraftDPI = 534, swconst.tlb R2026x). SolidWorks rasterizes
+# shaded/draft views at this DPI behind vector edges; the factory default 96
+# produces speckled edges on shaded isometrics (machinist review MHA-MG-01 r2).
 _PREF_PDF_SHADED_DRAFT_DPI = 534
 
 
 PDF_SHADED_DRAFT_DPI = 300
 
 
-# The DECLARED seat value restored after every export, never the value read on
-# entry: a leaf that dies inside the export (watchdog ``os._exit`` skips
-# ``finally``) would otherwise teach the next leaf that 300 is "the original"
-# (see ``_preferences``). A seat found elsewhere is reported, then healed.
+# Declared seat baseline restored after every export (not the entry value, in
+# case a prior watchdog-killed leaf left the seat at 300).
 _PDF_SHADED_DRAFT_DPI_BASELINE = 96
 
 
@@ -442,16 +413,11 @@ def _drawing_artifact_save(
 
 
 def _pin_dimension_text_and_leader_style(draw: Any) -> None:
-    """Force every dimension on ``draw`` to a bent leader with HORIZONTAL text.
+    """Force every dimension on ``draw`` to a bent leader with horizontal text.
 
-    Set on the DOCUMENT (``IModelDocExtension::SetUserPreferenceInteger``), not
-    the application, so a build can never drift the seat's global preferences.
-
-    This is the only mechanism that reaches dimensions: ``SetLeader3`` covers
-    notes / GD&T / surface-finish symbols but explicitly not dimensions. Read
-    back and raise on mismatch -- the preference's value enum is undocumented
-    (read from swconst.tlb), so a silent no-op is exactly the failure mode to
-    guard against.
+    Document-level preference (``IModelDocExtension::SetUserPreferenceInteger``)
+    so seat globals are untouched. ``SetLeader3`` does not apply to dimensions;
+    each scope is read back because the enum values are undocumented.
     """
     for name, option in _DIM_DETAILING_SCOPES.items():
         ok = draw.Extension.SetUserPreferenceInteger(
@@ -488,18 +454,11 @@ def new_project_drawing(
 ) -> tuple[Any, Any]:
     """Create a drawing from the selected hand-made project template.
 
-    Each template embeds its own ASME B sheet format (title block, tolerance
-    block, projection symbol), so there is no SetupSheet6 format re-apply; the
-    only per-drawing knobs are the sheet scale (here) and WHICH view's model
-    feeds the sheet's $PRPSHEET property links -- linked in finalize_drawing,
-    once views exist (SolidWorks silently ignores a CustomPropertyView naming a
-    view that does not exist yet, falling back to 'Default' = first view).
-    ``property_view`` is accepted for compatibility and unused.
-    ``checkpoint`` runs immediately after native document creation/binding,
-    before drawing setup, so source load transitions are not attributed to views.
-    ``unit`` is the package's ``drawing_unit`` (``_part_properties.part_drawing_unit``
-    or the assembly contract's): ``"in"`` selects the SDK's decimal-inch
-    document units, anything else millimetres.
+    Each template embeds its ASME B sheet format, so only the sheet scale (here)
+    and ``CustomPropertyView`` (linked in ``finalize_drawing`` once views exist)
+    vary per drawing. ``property_view`` is kept for compatibility and unused.
+    ``checkpoint`` runs immediately after document creation, before setup.
+    ``unit`` selects decimal-inch (``"in"``) or millimetre document units.
     """
     if checkpoint is not None and not callable(checkpoint):
         raise TypeError("drawing checkpoint must be callable")
@@ -521,18 +480,14 @@ def new_project_drawing(
     ddoc = _early_bound(
         draw, "IDrawingDoc"
     )  # IDrawingDoc view for drawing-only methods (same dispatch)
-    # A hand-saved template can be saved while in Edit Sheet Format mode (it
-    # was, the day the title block was drawn) -- a drawing created from it then
-    # opens with the FORMAT layer active, where every pick lands on the sheet
-    # format and view geometry is inert (all typed SelectByID2 picks fail).
-    # EditSheet() drops back to the sheet layer; idempotent when already there.
+    # Ensure we are on the sheet layer (a hand-saved template can open in Edit
+    # Sheet Format mode, where view picks fail); EditSheet() is idempotent.
     ddoc.EditSheet()
     sheet = adapter._get_attr_or_call(ddoc, "GetCurrentSheet")
     if sheet is None:
         raise RuntimeError("project drawing template has no current sheet")
-    # 2 decimals by default: 3-decimal display (76.000) reads as false precision
-    # next to the ±0.25 blanket tolerance. A drawing that genuinely needs finer
-    # display (an exact inch conversion like 9.525) can pass decimals=3.
+    # 2 decimals by default to avoid false precision beside the ±0.25 blanket
+    # tolerance; callers needing finer display (e.g., 9.525) pass decimals=3.
     if unit == "in":
         _sw_drawing.set_units_inch(adapter, decimals=decimals)
     else:
@@ -546,31 +501,19 @@ def new_project_drawing(
     assert_asme_b_sheet(
         adapter, sheet, layout=layout, phase="initial setup", scale=scale
     )
-    # Normalize the viewport: sheet-coordinate picks (the hole-table datum
-    # vertex / hole rims) hit-test with a PIXEL tolerance mapped through the
-    # current zoom, and a hand-saved template opens at whatever zoom it was
-    # saved with (the old generated one happened to be saved fit). Fit once so
-    # coordinate picks are deterministic regardless of how the template binary
-    # was last saved.
+    # Fit viewport so pixel-tolerance coordinate picks behave deterministically
+    # regardless of the zoom saved in the template binary.
     draw.ViewZoomtofit2()
     draw.ForceRebuild3(False)
     rebuild_drawing(adapter, label="new_project_drawing")
     return draw, sheet
 
 
-# IView::SetDisplayMode4 requires swSHADED plus its explicit Edges flag for
-# "Shaded With Edges". Faceted=False selects precision geometry; the getter may
-# report either swSHADED or the composite swSHADED_EDGES value after the write.
-#
-# GetFacettedHlrDisplay is NOT read back here. On a fresh view it is transient:
-# it reads False for ~10 ms after the write, flips True ~50 ms later, and only
-# settles False once SolidWorks first computes the view's display geometry —
-# which nothing short of the export does (ForceRebuild3, EditRebuild3,
-# IModelDocExtension.Rebuild, GraphicsRedraw2, UpdateViewDisplayGeometry and the
-# zoom calls all leave it True; the PDF export clears it —
-# `_frame_shading_idempotence_probe --fresh-view-compute`, 2026-09-15). Reading it
-# here was a timing lottery (a slow getter under load read True and failed a
-# correct view); `assert_precise_isometric_views` proves it after export instead.
+# IView::SetDisplayMode4 requires swSHADED + Edges=True for "Shaded With Edges"
+# (getter may report swSHADED or swSHADED_EDGES). GetFacettedHlrDisplay stays
+# transient until SolidWorks computes display geometry during PDF export
+# (rebuilds/zooms leave it True), so precision is checked post-export in
+# assert_precise_isometric_views instead of here.
 _SW_SHADED = 3
 
 
@@ -581,12 +524,9 @@ _SW_SHADED_EDGES = 7
 def set_high_quality_shaded_with_edges(adapter: Any, view: Any, *, label: str) -> None:
     """Set and verify a Shaded With Edges drawing view (precision proven post-export).
 
-    ``SetDisplayMode4`` returns False when the view ALREADY reads the requested
-    mode (frame_assembly sets its exploded isometric before the BOM/balloon
-    pass, then ``finalize_drawing`` re-applies it: readback mode 3, edges True,
-    use_parent False, no COM error -- 2026-09-17), so the setter's bool is not
-    the proof. Only a COM exception is fatal here; the readback below is the
-    contract either way.
+    ``SetDisplayMode4`` returns False if the view is already in the requested
+    mode, so only COM exceptions fail the call; the readback below is the
+    verification contract.
     """
     _ok, error = adapter._attempt_with_error(
         lambda: view.SetDisplayMode4(False, _SW_SHADED, False, True, True)
@@ -628,10 +568,8 @@ def set_high_quality_shaded_with_edges(adapter: Any, view: Any, *, label: str) -
 def assert_precise_isometric_views(adapter: Any, sheet_names: Sequence[str]) -> int:
     """Fail unless every exported standard isometric reads precision geometry.
 
-    Runs AFTER the PDF export, the only step that computes a fresh view's
-    display geometry and settles ``GetFacettedHlrDisplay`` (see the note above
-    ``set_high_quality_shaded_with_edges``), so the flag proves the geometry
-    the PDF was cut from. Returns the number of isometric views checked.
+    Runs after PDF export (the step that computes fresh display geometry and
+    settles ``GetFacettedHlrDisplay``). Returns the number of views checked.
     """
     ddoc = _early_bound(adapter.currentModel, "IDrawingDoc")
     checked = 0
@@ -830,15 +768,10 @@ def sanitize_pdf_metadata(pdf: Path, *, title: str, expected_pages: int = 1) -> 
 
 @_telemetry.traced("drawing.rebuild", label_param="label")
 def rebuild_drawing(adapter: Any, *, label: str) -> None:
-    """The one ``EditRebuild3`` chokepoint for drawing recipes.
+    """Central ``EditRebuild3`` chokepoint for drawing recipes.
 
-    Every annotation helper used to call ``EditRebuild3`` inline -- 31 sites
-    in this module, a dozen more in top_frame's recipe -- and each one
-    regenerates every view on every sheet. Untraced, that cost was ~50 s of
-    a 270 s top_frame build with nothing in the trace to attribute it to.
-    Routing them here makes each rebuild a ``drawing.rebuild`` span named for
-    the helper that asked, so "which helper's rebuilds are worth removing?"
-    is read off ``traces.jsonl`` instead of guessed.
+    Routes rebuilds through a named ``drawing.rebuild`` span so ``traces.jsonl``
+    attributes full-drawing rebuild time to the requesting helper.
     """
     adapter.currentModel.EditRebuild3()
 
@@ -857,15 +790,9 @@ def stamp_drawing_summary(
             raise RuntimeError(f"drawing summary field {field} did not persist")
 
 
-# An isometric/pictorial view's axis-aligned outline is mostly empty diagonal
-# space, so its box is not a faithful collision footprint -- give such views
-# ``NONE`` collision scope. ``GetOrientationName`` returns the predefined view
-# name (e.g. "*Isometric"); ortho views return "*Front"/"*Right"/... and
-# projected / section / detail views return "". The part-named octant views
-# (``_named_views``, "ISO FRONT-TOP-LEFT") are isometrics of the other seven
-# octants and are treated exactly like ``*Isometric`` wherever a pictorial is
-# special-cased: this predicate, the finalizer's Shaded With Edges pass and
-# the post-export precision assertion.
+# Standard pictorial orientations and part-named octant views ("ISO ...") share
+# pictorial handling: excluded from box collision, shaded with edges, and
+# precision-checked post-export.
 _PICTORIAL_ORIENTATIONS = frozenset({"*isometric", "*dimetric", "*trimetric"})
 
 
@@ -909,9 +836,8 @@ def finalize_drawing(
         drawing_model, "IDrawingDoc"
     )  # IDrawingDoc view for drawing-only methods (same dispatch)
     drawing_model.ClearSelection2(True)
-    # The sheet's own build identifier (title block "BUILD $PRP:{BUILD_ID}"):
-    # a DRAWING-document property, not a $PRPSHEET link, so it names the build
-    # that made this sheet even when the part it shows is older.
+    # Drawing-document build identifier (not a $PRPSHEET link) so it identifies
+    # this sheet build even when the referenced model is older.
     apply_custom_properties(
         adapter, {DRAWING_BUILD_ID_PROPERTY: _build_id()}, model=drawing_model
     )
@@ -958,9 +884,7 @@ def finalize_drawing(
         if sheet is None:
             raise RuntimeError(f"drawing sheet {sheet_name!r} has no ISheet")
         sheet_scale = scale if sheet_scales is None else sheet_scales[sheet_name]
-        # Inserting a model view lets SolidWorks auto-drift the SHEET scale off
-        # the 1:1 the template pinned (each view still carries its own explicit
-        # scale), so re-pin it once here before asserting the contract.
+        # Model view insertion can drift sheet scale off 1:1; re-pin before check.
         if not sheet.SetScale(
             float(sheet_scale[0]), float(sheet_scale[1]), False, False
         ):
@@ -1102,15 +1026,9 @@ def finalize_drawing(
     if removed_notes:
         _telemetry.info(f"removed {removed_notes} redundant final drawing notes")
 
-    # COM can export before SolidWorks recomputes a changed HLR/HLV view's
-    # display geometry: a hidden-lines-visible side view exported as a bare
-    # outline while the reopened SLDDRW (which regenerates on load) showed the
-    # dashed edges. Flush every view's display geometry HERE, after all the
-    # rebuilds above and right before export — the same call at view-placement
-    # time is invalidated again by the later annotation/table imports. The
-    # views come off each ``ISheet`` by name -- ``ISheet::GetViews`` returns
-    # the drawing views alone (unlike ``IDrawingDoc::GetViews``, whose per-sheet
-    # rows lead with the sheet's own view) -- so no sheet is activated for this.
+    # Flush every view's display geometry right before export so changed HLR/HLV
+    # views do not export missing hidden edges. ISheet::GetViews returns only
+    # drawing views without requiring sheet activation.
     for sheet_name in sheet_names:
         sheet = _early_bound(ddoc.Sheet(str(sheet_name)), "ISheet")
         for raw_view in sheet.GetViews() or ():
@@ -1118,10 +1036,7 @@ def finalize_drawing(
 
     if not ddoc.ActivateSheet(sheet_names[0]):
         raise RuntimeError("failed to restore first drawing sheet before export")
-    # The ONE settling rebuild for the whole print: per-dimension and
-    # per-callout helpers no longer rebuild (their readbacks never needed it),
-    # so every text extent and view outline is brought current here, before
-    # the SLDDRW/PDF that the blind review and the layout audit read.
+    # Final settling rebuild before settled checks, export, and layout audit.
     rebuild_drawing(adapter, label="finalize_drawing")
     if settled_checks:
         for settled in settled_checks:
@@ -1130,13 +1045,8 @@ def finalize_drawing(
         if not ddoc.ActivateSheet(sheet_names[0]):
             raise RuntimeError("failed to restore first drawing sheet after the settled checks")
 
-    # Persist the native drawing and PDF once from the fully loaded authored
-    # document. Reopen/scale/save cycles are deliberately absent from this hot
-    # path; the template and precomputed recipe placements own the layout.
-    # One child span per SaveAs3: an assembly drawing's save_and_export_pdf
-    # runs 42-180 s (harmonic_analyzer_assembly p50 177 s) and nothing said
-    # whether the SLDDRW save or the PDF export spends it. The PDF's span also
-    # carries the shaded-raster DPI it was printed at (pdf_shaded_raster_dpi).
+    # Save native SLDDRW and PDF once directly from the authored document, with
+    # separate child spans per SaveAs3 (and shaded-raster DPI on the PDF span).
     with _telemetry.span("drawing.save_and_export_pdf"):
         artifacts = save_drawing(
             adapter,

@@ -1,33 +1,14 @@
-r"""Axial (machine-z) stations of the alignment-pinion swing rig -- one source
-for the drive-train assembly, the harmonic base's transferred seats and the
-torque-shaft / lift-rod lengths.
+r"""Axial (machine-z) stations of the alignment-pinion swing rig for the
+drive-train assembly, base transferred seats, and torque-shaft / lift-rod lengths.
 
-GEOMETRY ONLY: no drawing notes, no annotation contract, no drawing spec
-imports (the ``pinion_cam_geometry`` precedent), so a print-wording edit can
-never re-key the base or the drive train.
-
-User ruling (c), 2026-09-24: the two pivot blocks locate the swing cluster
-(strap / drum / strap) axially, as the ch25 photos show -- no collar, no
-spacer.  At fit-up the cluster is pushed hard against the BACK block and the
-FRONT block is stood off the front strap on one .010-.020 feeler leaf before its base
-seats are spotted through it (the existing U28 transfer-at-assembly step).
-The same ruling moved the drum's bond station 0.3 aft on the MHA-DT-22 arbor
-(drum front end 61.55 from the head shoulder), so j = 19 reads full face at
-nominal; RIG_AFT_SHIFT then moved the whole rig aft so it reads full face at
-the worst stack too.
-
-Option E-a pins both straps to the torque shaft, so the fit-up has two
-running clearances, each set on any one leaf of a printed range (owner ruling
-2026-11-24, fit audit part 2 C7).  The strap / shaft / strap group slides
-between the blocks by the front-block gap, P.  The drum, bonded on MHA-DT-22,
-turns between the pinned straps in the gap the drum-end leaf left at its front
-end when the shaft was match-drilled.  The saved pose IS that drilling set-up (Codex
-#854/#858 P1): the back strap hard on the back stop, the drum hard on the back
-strap, the feeler at the drum's front end and at the front block, so every
-station a part is made or drilled at -- base seats, strap cross holes, shaft
-holes -- is the station the assembly shows.  The worst-case gates sweep both
-clearances (``test_drive_train_support_layout``).
-"""
+Geometry only (like ``pinion_cam_geometry``): no drawing notes, annotation
+contracts, or drawing-spec imports so print edits never re-key parts. Per user
+ruling (c) (2026-09-24), the pivot blocks locate the strap/drum/strap cluster
+axially (drum bonded 61.55 from MHA-DT-22 head shoulder; RIG_AFT_SHIFT keeps
+full face on j = 19). Option E-a pins both straps to the torque shaft with two
+feeler-range clearances (owner ruling 2026-11-24, C7); the saved pose matches
+the match-drilling set-up (Codex #854/#858 P1) and worst-case gates sweep both
+clearances (``test_drive_train_support_layout``)."""
 
 from __future__ import annotations
 
@@ -66,25 +47,17 @@ from dt_pinion_spring_section import UNIT as SPRING_UNIT
 from dt_pinion_spring_section import WIDTH as SPRING_W
 from dt_pinion_spring_section import WIDTH_PLACES as SPRING_W_PLACES
 
-# RIG_MARGIN_SPARE is a coordinator's planning margin (Main, restricted review
-# of #858): rig-scope margins stood this much over their floors at the worst
-# stack.  The owner's fit-up ranges (C7, below) override it: owner ruling
-# 2026-11-24 (C7): "Yes: ranges, longer flats, no leaf miking."  The rows
-# those ranges size keep their floors only -- j = 19's
-# full face, the drum's end play, the spring pad's air and the lift rod's
-# seat (build_dt_drive_train_assembly.OWNER_RANGED_RIG_MARGINS); the margins
-# no range sets still keep this spare.
+# Planning spare over worst-case rig floors (Main, #858). Owner ruling
+# 2026-11-24 (C7: "Yes: ranges, longer flats, no leaf miking.") overrides it
+# for ranged rows (j=19 full face, drum end play, spring pad air, lift rod
+# seat; OWNER_RANGED_RIG_MARGINS); unranged margins still keep this spare.
 RIG_MARGIN_SPARE = 0.25
 
-# Owner ruling 2026-11-24, fit audit part 2 C7 ("Yes: ranges, longer flats,
-# no leaf miking."), with P2 ("one feeler leaf as a single limit"): each rig
-# fit-up gap is set on ANY ONE LEAF of a printed range of the inch feeler
-# gauge the shop owns (dt_feeler_leaves; owner ruling 2026-11-23, #3042), D
-# (19A) on two leaves or a 1/16 drill shank.  A set gap is then the leaf, or
-# the pair, within each leaf's own tolerance: the 0.10 feel band booked over
-# it (an agent's, #858) and PR #3478's micrometer check of each leaf are gone.
-# The model keeps one nominal leaf inside each range, so no station moves;
-# every worst stack books the range's ends.
+# Owner ruling 2026-11-24 (C7 + P2, single-limit feeler leaves) and 2026-11-23
+# (#3042, dt_feeler_leaves): each fit-up gap uses any one leaf from its printed
+# range (D / 19A uses two leaves or a 1/16 drill shank), booking only each
+# leaf's own tolerance (no 0.10 feel band or PR #3478 leaf miking). The model
+# keeps one nominal leaf per range while worst stacks book the range ends.
 FEELER_LEAF_STEP = _leaves.LEAF_STEP
 SMALL_LEAF_RANGE = (_leaves.thousandths(10), _leaves.thousandths(20))  # 16B, 19, 21C
 LARGE_LEAF_RANGE = (_leaves.thousandths(20), _leaves.thousandths(40))  # 19B, 21D
@@ -111,14 +84,10 @@ def _check_nominal(name: str, nominal: float, leaf_range: tuple[float, float]) -
 FRONT_BLOCK_FEELER = _leaves.thousandths(10)
 FRONT_BLOCK_GAP = leaf_gap(SMALL_LEAF_RANGE)
 _check_nominal("front block feeler", FRONT_BLOCK_FEELER, SMALL_LEAF_RANGE)
-# The drum turns between the pinned straps, so it needs running clearance:
-# the shaft is match-drilled with a leaf as a shim at the drum's FRONT end
-# (MHA-DT-00's SHAFT DRILL SET), freezing the strap spacing at the drum plus the
-# shim.  The drum then runs in DRUM_END_GAP of end play
-# (dt_pinion_arbor_geometry.drum_total_air), its least keeping the drum's
-# MIN_END_PLAY.  The model's shim is .019 (#858's sizing, kept so no station
-# moves).
-DRUM_MIN_END_PLAY = 0.1  # dt_pinion_arbor_geometry.MIN_END_PLAY, by lockstep
+# Running clearance for the drum between pinned straps: match-drilling the
+# shaft with a shim leaf at the drum's front end (SHAFT DRILL SET) freezes the
+# spacing, giving DRUM_END_GAP end play (>= MIN_END_PLAY). Model keeps .019 (#858).
+DRUM_MIN_END_PLAY = 0.1  # dt_pinion_arbor_geometry.MIN_END_PLAY, pinned by test
 DRUM_END_SHIM = _leaves.thousandths(19)
 DRUM_END_GAP = leaf_gap(SMALL_LEAF_RANGE)
 _check_nominal("drum end shim", DRUM_END_SHIM, SMALL_LEAF_RANGE)
@@ -130,40 +99,20 @@ if DRUM_END_GAP[0] < DRUM_MIN_END_PLAY:
 FLUSH_SET_ERROR = 0.10
 
 
-# MHA-DT-01 drum.  The length is dt_alignment_pinion_spec.FACE_WIDTH (a drawing
-# contract this module must not import); a lockstep test pins the two.  It is
-# trapped between the straps' inner faces, and at the drilling set-up it sits
-# hard on the back strap, so the back stop sets its station (61.55 from the
-# MHA-DT-22 head shoulder, ruling (c)'s bond station).
-# #1038 re-pitch: the former 5.64 in plus 19 x 0.5635 is 6.0615 in, so 6.06
-# keeps the j = 0 slack (J0_SLACK_WORST 3.367, was 3.405); 5.93 in is the
-# shortest drum that still covers g0 at its printed limits.
+# MHA-DT-01 drum (pinned to dt_alignment_pinion_spec.FACE_WIDTH by contract test).
+# Sits hard on the back strap at drill set-up (61.55 from MHA-DT-22 shoulder,
+# ruling (c)); re-pitched to 6.06 in (#1038; 5.93 min for g0, J0_SLACK_WORST 3.367).
 DRUM_LEN = 153.924  # 6.06 in
 DRUM_LEN_PLACES = 2  # FaceWidth prints .XX (dt_alignment_pinion_spec)
-DRUM_LEN_UNIT = "in"  # dt_alignment_pinion_spec.UNIT, by the same lockstep
+DRUM_LEN_UNIT = "in"  # dt_alignment_pinion_spec.UNIT, pinned by contract test
 DRUM_LEN_BAND = printed_band_mm(DRUM_LEN_PLACES, unit=DRUM_LEN_UNIT)  # .01 in
 
-# The rig's axial datum (user ruling, 2026-09-25, P1-2): the base seats are
-# transferred from the blocks, so nothing in the frame fixes the rig along z
-# until the fitter sets it. With the cluster hard back and the drum hard on
-# the back strap, the drum's back end is set RIG_SET_LEAF_D off the ACTUAL
-# gear 19 north face, only then spotting the block seats. The cylinder bank
-# is spring-preloaded south (user ruling 2026-10-20); its accepted stack may
-# move g19, but the feeler setting follows it, so neither that absolute
-# position nor the south strap/disc chain reaches this relative budget.
-# From the set-up the drum's back end can only advance: the pinned cluster
-# runs forward to the front block, the drum forward in its shimmed end play,
-# and D may be any setting of its range.  Gear 19 keeps its full face at the
-# thinnest D and the widest plays (the owner's ranges, C7).
-# At the front, g0's tooth-front face relative to the ACTUAL g19 still
-# carries gears 1-19 and gear 0's face width. These relative terms do not
-# change when the bank's hard datum reverses, and are booked once.
-# The rig itself cannot sit north of its set (cluster hard back, drum hard on
-# the back strap) beyond D's thickest setting, which DRUM_FRONT_RETREAT_STACK
-# books; its float south is DRUM_BACK_ADVANCE_STACK at j = 19 and
-# grows the drum's overhang at j = 0.
-# G19_BACK_FACE_Z is the nominal configured-grid end face, not a hard datum.
-# At fit-up every rig station and transferred seat follows its ACTUAL face.
+# Axial datum (user ruling 2026-09-25, P1-2): base seats are transferred after
+# setting the drum back end RIG_SET_LEAF_D off the actual gear 19 north face
+# with the bank preloaded south (user ruling 2026-10-20), so absolute bank
+# shift does not enter this relative budget. Gear 19 keeps full face at
+# thinnest D and widest plays (C7; DRUM_BACK_ADVANCE_STACK); g0 overhang
+# retreats at thickest D and short drum (DRUM_FRONT_RETREAT_STACK).
 _DRUM_BACK_ADVANCE_PLAY = {
     "MHA-DT-00 front block gap, widest (cluster end play)": FRONT_BLOCK_GAP[1],
     "MHA-DT-00 drum end gap, widest (the drum's shimmed end play)": DRUM_END_GAP[1],
@@ -198,10 +147,9 @@ G0_FRONT_SOUTH_STACK = {
 }
 DRUM_FRONT_RETREAT_OPEN_TERMS: tuple[str, ...] = ()  # booked in G0_FRONT_SOUTH_STACK
 BACK_STOP_Z = G19_BACK_FACE_Z + RIG_SET_LEAF_D + STRAP_T
-# BACK_STOP_Z, the back block's inner face, is where every station below
-# derives from.  The U28 block put it at 77.75 (its outer face at the
-# released machine z 88.0, 10.25 deep); the E-a re-size deepened MHA-DT-18
-# OUTWARD, and the D set-up now moves the whole rig RIG_AFT_SHIFT aft of it.
+# BACK_STOP_Z (back block inner face) anchors every station below. E-a deepened
+# MHA-DT-18 outward from the U28 10.25 block (77.75 inner / 88.0 outer), and D
+# shifts the rig RIG_AFT_SHIFT aft of it.
 U28_BACK_BLOCK_OUTER_Z = 88.0
 U28_BLOCK_DEPTH = 10.25
 U28_BACK_STOP_Z = U28_BACK_BLOCK_OUTER_Z - U28_BLOCK_DEPTH  # 77.75
@@ -231,17 +179,14 @@ if abs(INNER_SPAN - _SOLID_SPAN) > 1e-9:
     raise AssertionError("the block span is not the stack plus shim and feeler")
 
 
-# Worst fitted stack (Codex #854 P1).  The span between the blocks is two
-# straps, the drum, its end shim and the feeler, each inside its own printed
-# band -- the straps' .XX and the drum's own row, the shim's and the
-# feeler's ruled band -- and each block adds its own .XX depth.  The stacks
-# below carry every term by name; nothing sums them into one symmetric band.
-# The torque shaft and the lift rod are set back-flush, so those terms land
-# at their front ends and size both lengths.
+# Worst fitted stack (Codex #854 P1): inner span (two straps, drum, end shim,
+# feeler) plus both .XX block depths, tracked by named term. Both the torque
+# shaft and lift rod are set back-flush, so these terms accumulate at their
+# front ends and size both lengths.
 
 # Torque shaft and lift rod: back ends flush with the back block's outer face,
-# both printed at .XX (#290: the stacks read them, so never .X) and rounded UP
-# to that grid.  The two sheets share one unit.
+# both printed at .XX (#290: the stacks read them, so never .X) and rounded up
+# to that grid. Both sheets share one unit.
 LENGTH_UNIT = drawing_unit("parts/dt-pinion-lift-rod", _config.parts("dt-pinion-lift-rod"))
 if LENGTH_UNIT != drawing_unit(
     "parts/dt-pinion-pivot-shaft", _config.parts("dt-pinion-pivot-shaft")
@@ -251,25 +196,22 @@ LENGTH_PLACES = 2
 LENGTH_BAND = printed_band_mm(LENGTH_PLACES, unit=LENGTH_UNIT)  # .01 in
 _LENGTH_STEP = LENGTH_UNITS[LENGTH_UNIT] / 10**LENGTH_PLACES
 
-# Each term reads the deviation the part's sheet PRINTS (_printed_tolerance):
-# the thickest strap, the longest drum and the deepest block lengthen the stack.
+# Each term reads the deviation printed on the part's sheet (_printed_tolerance):
+# the thickest strap, longest drum, and deepest block lengthen the stack.
 _STRAP_T_UPPER = printed_deviations(STRAP_T, STRAP_T_PLACES, unit=STRAP_UNIT)[1]
 _DRUM_LEN_UPPER = printed_deviations(DRUM_LEN, DRUM_LEN_PLACES, unit=DRUM_LEN_UNIT)[1]
 _BLOCK_DEPTH_UPPER = printed_deviations(BLOCK_DEPTH, BLOCK_DEPTH_PLACES, unit=BLOCK_UNIT)[1]
 
 
 def _up_to_grid(length: float) -> float:
-    """``length`` rounded UP to the shaft and rod sheets' printed grid."""
+    """Round ``length`` up to the shaft and rod sheets' printed grid."""
     return round(math.ceil(length / _LENGTH_STEP - 1e-6) * _LENGTH_STEP, 9)
 
 
-# The shortest shaft in the longest stack must still bear
-# FRONT_BLOCK_MIN_BEARING of the front block's bore (drawing-guidelines.md rule 18 (thread engagement)'s 1.5 D on the
-# 1/4 in shaft), and BLOCK_BEARING_MARGIN more (Main, #858: rounding the
-# length to its printed place had left 0.09).  Set back-flush, the shaft's front
-# end reaches past the back block and the inner span into the front block;
-# each term below names the dimension that moves it and the part that prints
-# it (the W15 stack pattern).
+# Shortest shaft in the longest stack must engage FRONT_BLOCK_MIN_BEARING
+# (1.5D on 1/4 in shaft, drawing-guidelines.md rule 18) plus BLOCK_BEARING_MARGIN
+# (Main, #858). Back-flush set reaches past back block and inner span into the
+# front block; each stack term names its part and printed band (W15 pattern).
 FRONT_BLOCK_MIN_BEARING = 9.5
 BLOCK_BEARING_MARGIN = 0.5
 
@@ -323,14 +265,10 @@ STRAP_MID_Z = tuple(
 )  # (front, back)
 TORQUE_SHAFT_PIN_HOLE_Z = tuple(z - TORQUE_SHAFT_Z0 for z in STRAP_MID_Z)
 
-# Option E-a (dt_vn_pinion_strap_pin_spec): pinned to the straps, the shaft rides the
-# cluster's end play.  Match-drilled flush with the back block's outer face at
-# the back stop, it retreats up to the widest feeler setting into the back
-# block when the cluster runs forward to the front block, so the shallowest
-# printed back block must still give it the front block's floor (drawing-guidelines.md rule 17 (walls and webs)'s
-# 1.5 D on the 1/4 in shaft).  Geometry, not a tighter band, carries it:
-# BLOCK_DEPTH, with BLOCK_BEARING_MARGIN over that floor (Main, #858: the
-# 10.5 block left 0.04 once the flush setting was booked).
+# Option E-a (dt_vn_pinion_strap_pin_spec): pinned to the straps, the shaft
+# retreats into the back block by up to the widest front-block feeler when the
+# cluster runs forward. BLOCK_DEPTH gives 1.5D floor (drawing-guidelines.md
+# rule 17) plus BLOCK_BEARING_MARGIN (Main, #858: 10.5 block left 0.04).
 BACK_BLOCK_MIN_BEARING = FRONT_BLOCK_MIN_BEARING
 
 
@@ -354,25 +292,12 @@ if sum(TORQUE_SHAFT_BACK_BEARING_STACK.values()) < _BACK_BEARING_REQUIRED - 1e-9
         f"{_stack_text(TORQUE_SHAFT_BACK_BEARING_STACK)} < {_BACK_BEARING_REQUIRED}"
     )
 
-# The rod floats north until the back MHA-DT-23 collar lands on the back block;
-# the MHA-DT-16 lever hub must never be that stop.  User ruling (2026-09-25,
-# P1-1): the back collar's back face is set off the back block's inner face on
-# a leaf, mirroring the front collar's against the front block; owner ruling
-# C7 makes that any leaf of LARGE_LEAF_RANGE.  Its gap is then the leaf alone
-# -- no collar length, strap thickness or by-eye term -- and the follower pin
-# rides wherever that puts it (BACK_CAM_PIN_STATION, from the collar's front
-# face, on the model's .035 leaf).
-# Owner ruling 2026-11-24 (C7): "Yes: ranges, longer flats, no leaf miking."
-# replaced the agent floor BACK_COLLAR_MIN_GAP
-# (0.5, #858: "the collar never lands on the block but as the stop") with what
-# the gap is for.  At zero the back collar's back face bears on the back
-# MHA-DT-18's inner face at the set pose: that is the rod's north stop, which
-# binds nothing while the rod can still run south off it.  MHA-DT-17 binds
-# only when both collars bear on their blocks at once, its end play between
-# them closed.  Nothing moves either gap after the setting (each leaf is set
-# against its own block, so neither the rod's rim-flush pose nor the
-# cluster's end play enters), so the check is the least end play the two
-# ranges leave, after the setting.
+# Lift rod north stop is the back MHA-DT-23 collar on the back block, never the
+# MHA-DT-16 lever hub (user ruling 2026-09-25 P1-1; owner ruling 2026-11-24 C7:
+# front collar on SMALL_LEAF_RANGE, back collar on LARGE_LEAF_RANGE, model uses
+# .035 -> BACK_CAM_PIN_STATION). Because each collar is set directly against its
+# block, the rod binds only if both gaps close at once; the check is the least
+# end play the two ranges leave after setting.
 HUB_STOP_MARGIN = 0.25
 BACK_COLLAR_LEAF_F = _leaves.thousandths(35)
 BACK_COLLAR_GAP = leaf_gap(LARGE_LEAF_RANGE)
@@ -417,7 +342,7 @@ def lift_rod_seat_stack(rod_len: float) -> dict[str, float]:
 
 
 # The MHA-DT-16 lever rides the rod's front end, just south of the torque
-# shaft's front end, so a SHORT rod pulls the lever's throw plane toward it.
+# shaft's front end, so a short rod pulls the lever's throw plane toward it.
 # The grip arm's axis sits GripFromB from the hub's mouth face B, which sits
 # BoreDepth from the floor the rod seats on, and the arm is RodDia across
 # (dt_pinion_lever_geometry); the drive train pins this nominal to its pose.
@@ -483,13 +408,10 @@ def lever_to_shaft_front_worst(rod_len: float) -> float:
     )
 
 
-# MHA-DT-17 is the longer of two requirements, each at its worst stack: the
-# rod standing LEVER_SEAT_MIN proud of the front block, and the lever's throw
-# plane clearing the torque shaft's front end with RIG_MARGIN_SPARE (the leaf
-# F shortened the seat requirement by 1.6, and the lever then crowded the
-# shaft to 0.14 -- Main, restricted review of #858).  The seat's spare went
-# with the owner's ranges (C7): the widest back collar gap is the range's, and
-# LEVER_SEAT_MIN already holds HUB_STOP_MARGIN over the hub's stop.
+# MHA-DT-17 length is governed by the longer worst-case requirement: standing
+# LEVER_SEAT_MIN proud of the front block (already includes HUB_STOP_MARGIN;
+# no extra spare under C7) or clearing the torque shaft's front end by
+# LEVER_THROW_MIN_AIR + RIG_MARGIN_SPARE (Main, restricted review of #858).
 _LEVER_SEAT_REQUIRED = LEVER_SEAT_MIN
 _LEVER_AIR_REQUIRED = LEVER_THROW_MIN_AIR + RIG_MARGIN_SPARE
 LIFT_ROD_LEN = _up_to_grid(
@@ -515,20 +437,11 @@ if sum(LIFT_ROD_SEAT_STACK.values()) < _LEVER_SEAT_REQUIRED - 1e-9:
 LEVER_SEAT_PROUD = LIFT_ROD_LEN - 2.0 * BLOCK_DEPTH - INNER_SPAN  # 12.31
 LIFT_ROD_Z0 = BACK_BLOCK_OUTER_Z - LIFT_ROD_LEN
 
-# MHA-DT-24 return spring: the blade rides the back strap's flank, and its foot
-# pad lies on the base east of the back block.  Main (restricted review of
-# #858): the pad is set off the back block's inner face on a leaf before its
-# seat is transferred, so the spring is stationed from the block, not from
-# the strap; owner ruling C7 makes that any leaf of LARGE_LEAF_RANGE.  #859
-# option (iv) (Main, 2026-09-26): the pad is flush with the strip's AFT edge
-# and widens forward only, so the edge the leaf sets is the strip's own and
-# neither width band moves it; centred on the pad, the strip's front edge had
-# stood off the flank at every leaf.  The foot lies wholly east of the block's
-# east end, so the leaf stands on edge against the block's inner face and
-# overhangs that end to meet the pad (pinion_rig_fitup).  At the worst setting
-# a thin strap (inner face 0.8 aft), the range's thickest leaf and the widest
-# strip all move the blade's front edge onto less flank; the thinnest leaf
-# brings the pad nearest the block.  The model sets it on .026.
+# MHA-DT-24 return spring (Main, #858 & #859 option (iv), 2026-09-26; C7): foot
+# pad aft edge is flush with the strip's aft edge and set off the back block's
+# inner face on LARGE_LEAF_RANGE (model .026; leaf stands on edge overhanging
+# the block's east end) before transferring the seat. Worst flank overlap occurs
+# with thin strap, thickest leaf, and widest strip; thinnest leaf sets min pad air.
 SPRING_PAD_MIN_AIR = 0.25
 SPRING_PAD_LEAF = _leaves.thousandths(26)
 SPRING_PAD_GAP = leaf_gap(LARGE_LEAF_RANGE)

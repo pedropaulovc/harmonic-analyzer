@@ -1,88 +1,14 @@
-r"""Cut a tagged release of the harmonic-analyzer and attach its CAD bundle.
+r"""Cut a tagged release of the harmonic-analyzer and publish its CAD bundle.
 
-doit task: ``release`` (opt-in) -- ``doit release -- [vNN] [--draft]``
-forwards args here. Runnable standalone too.
+Usage: ``uv run python cad\scripts\cut_release.py [vNN] [--allow-dirty] [--draft]``
 
-
-The repository is source-of-truth: ``.SLDPRT/.SLDASM`` are gitignored build
-artefacts (Part E). A *release* is therefore the one place a binary snapshot is
-published -- a git tag pins the exact source state, and a SolidWorks Pack-and-Go
-zip (the top assembly + every referenced part, flattened) is attached to the
-matching GitHub release so a consumer can open the model without rebuilding.
-
-What it does, in order:
-
-  1. Resolve the version (``vNN``): explicit positional, or increment the latest
-     compact release tag (``v31`` -> ``v32``), and require
-     ``cad/config/release.yaml`` to reserve that same CAD Revision.
-  2. Pre-flight: tag must not already exist; the committed tree must be clean
-     (``--allow-dirty`` to override); ha-harmonic-analyzer.SLDASM must be built.
-  3. Stage the bundle. This script opens NO SolidWorks document and needs NO
-     seat: ``package_native.py`` (doit task ``package:release``, dispatchable to
-     the farm) already ran every Pack-and-Go and left a PREPARED native tree
-     under ``cad/out/release/native/`` -- ``solidworks/`` + ``slddrw/`` plus
-     ``native-package.json``, the sidecar carrying every COM-derived fact (the
-     SolidWorks revision, the referenced-document count, the per-drawing
-     members). Here those directories are COPIED in (the second one renamed to
-     ``drawings-with-models/``), and the complete
-     recipe-keyed neutral set produced by the prerequisite ``export`` task is
-     validated and staged: AP214 STEP for parts, declared shared purchased members
-     and feature configurations; fine binary STL for parts and scene configurations;
-     and the build-owned isometric PNGs. Also copies the millimetre
-     scene graph (``cad/out/boxes/ha-harmonic-analyzer.json`` from export_models.py)
-     so the comparison gallery renders from the bundle with no SolidWorks.
-     The independently produced feature bundles are checked for the same face
-     labels and patch counts as the full STEPs, then copied intact under
-     ``features/<stem>/`` with their own digest-bound adjacent STEP.
-     Every DXF a drawing note names by bundle path (``_release_artwork``, e.g.
-     ``pdf/fr-nameplate-outline.dxf``) is copied from its tracked source to that
-     path, beside the PDFs; an unresolved or ambiguous name fails the cut.
-     Everything is staged and zipped into ONE bundle
-     ``cad/out/release/harmonic-analyzer-<version>.zip`` (``solidworks/`` native +
-     ``drawings-with-models/`` + ``step/`` + ``stl/`` + ``gltf/`` + ``boxes/`` +
-     ``png/`` + ``pdf/`` + ``diff/`` + ``features/`` + ``travelers/`` + ``nc/``).
-     Records the SW revision. ``travelers/`` holds each enrolled part's hobby prechips
-     traveler printed to ``<slug>-traveler.pdf`` by its ``prechips:<stem>``
-     task, beside it ``shop-standing-instructions.pdf`` (the shop's standing
-     instructions, common to every traveler) by ``prechips:standing``, and
-     ``nc/<stem>/`` each enrolled part's NC programs, cycle times and
-     CAM manifest posted by its ``cam:<stem>`` task; a missing one fails the cut.
-     (Build logs ship as a SEPARATE logs asset, not in this zip.)
-  4. diff: render the changed-parts highlight (this staged bundle vs the previous
-     published compact release, fetched from GitHub; a draft, prerelease or
-     orphan tag is never a baseline) into ``stage/diff`` so it ships in the zip.
-     Separately compare all drawing PDF pages with that same release and write
-     ``harmonic-analyzer-<version>-drawing-diff.zip`` beside the
-     CAD bundle, including a browsable index and machine-readable summary even
-     when no drawing changes remain after BUILD/REV stamp normalization.
-  5. Before publication, regenerate every README-generated picture from the
-     versioned staged bundle into an untracked temporary directory, and validate
-     and stage the ``release.yaml`` next-revision update.
-     Missing images, PDF sheets, or rendering tools fail before any tag/push.
-     Requires the project's meshprobe/PDFium dependencies and Blender >= 5.2;
-     no local COM is used.
-  6. git: annotated tag at HEAD, pushed to origin.
-  7. gh: create the GitHub release for the tag (auto-generated notes header + our
-     provenance block + an inline changed-parts gallery) and upload the bundle,
-     the drawing-diff ZIP, the 3D diff PNGs, and a LOGS asset -- the per-task build
-     logs (``cad/out/logs``, teed by dodo.py) plus this run's ``*-release.log``,
-     zipped into ``<top>-<version>-logs.zip`` when there are several (a lone log
-     goes up as-is). ``--no-publish`` reads the previous release and prepares
-     everything but does not tag/push, upload assets, or change tracked images/revision.
-  8. Only after successful publication, install the prepared README images and
-     next-revision updates. The release agent must put those revisions and images
-     into one generated-only follow-up PR before the next release; that narrowly
-     scoped PR is exempt from regular review and may merge immediately.
-     Executable code, README prose, and
-     release-process changes still require normal review. A failed post-publication
-     install reports the published version and exact manual recovery command.
-
-Run (no SolidWorks needed -- but ``doit package:release`` must have produced
-``cad/out/release/native/`` first, on a seat or on a farm worker):
-
-    uv run python cad\scripts\cut_release.py [vNN] [--allow-dirty] [--draft]
-
-``--draft`` makes the GitHub release a draft (asset uploaded, not published).
+Runs off-seat using ``package:release`` (``cad/out/release/native/``) plus
+``export``, ``gallery``, ``prechips``, ``cam``, and ``package:features`` outputs.
+Validates ``vNN`` against ``cad/config/release.yaml``, stages and zips
+``harmonic-analyzer-<version>.zip`` (native models, drawings, neutral exports,
+diffs, features, travelers, NC programs), generates the separate drawing-diff
+and logs assets, regenerates README renders (Blender >= 5.2), tags/publishes
+via ``gh``, and installs updated README images/revision for the follow-up PR.
 """
 
 from __future__ import annotations
@@ -132,9 +58,8 @@ PROJECT_SLUG = "harmonic-analyzer"
 TOP_ASSEMBLY = "ha-harmonic-analyzer"
 RELEASE_DIR = CAD_ROOT / "out" / "release"
 # Per-task build/verify logs teed by dodo.py:_run (part-*, assembly-*, verify-*,
-# check-*). Shipped as a SEPARATE GitHub-release LOGS asset (zipped together with
-# this script's own *-release.log when there are several) -- see _logs_asset. Kept
-# OUT of the main CAD bundle so they aren't buried in a 100s-of-MB zip.
+# check-*). Shipped as a separate GitHub-release logs asset (zipped with
+# *-release.log when multiple exist; see _logs_asset), outside the CAD bundle.
 LOGS_DIR = CAD_ROOT / "out" / "logs"
 # Geometry-diff renderer (offscreen pyvista, isolated PEP-723 deps via `uv run`):
 # highlights parts whose geometry changed vs the previous release. No SolidWorks.
@@ -145,14 +70,10 @@ RENDER_DIFF = CAD_ROOT / "comparisons" / "tools" / "render_diff.py"
 SCENE_JSON = CAD_ROOT / "out" / "boxes" / f"{TOP_ASSEMBLY}.json"
 DRAWING_OUTPUTS = {drawing.name: drawing.outputs for drawing in DRAWINGS}
 
-# Comparison gallery (reference-photo overlays). PRODUCED BY THE ``gallery`` TASK
-# (`export_models.py --comparisons`: a SolidWorks-free offline Blender render off
-# the stable STLs, which `release` depends on); this module only STAGES the
-# result into the bundle's ``cad/comparisons/`` so each release ships an up-to-date
-# showcase. The DERIVED refs/renders/composites/scores/index are gitignored +
-# regenerable (nothing tracked is touched); the manifest (pose/align source of
-# truth) and ATTRIBUTION.md (CC BY credits for the shipped reference imagery) ride
-# along so the downloaded bundle is standalone + compliant.
+# Comparison gallery (produced by the `gallery` task via `export_models.py
+# --comparisons`): staged into `cad/comparisons/` in the bundle. Generated refs,
+# renders, composites, scores, and index are gitignored; `manifest.json` and
+# `ATTRIBUTION.md` ride along for standalone compliance.
 COMPARISONS_DIR = CAD_ROOT / "comparisons"
 _GALLERY_STAGE = (
     "ref",
@@ -166,12 +87,9 @@ _GALLERY_STAGE = (
 _VERSION_RE = re.compile(r"^v([1-9]\d*)$")
 RELEASE_VERSION_FILE = (CAD_ROOT / "config" / "release.yaml").resolve()
 
-# The prepared native tree + sidecar produced by cad/scripts/package_native.py
-# (doit task ``package:release``) -- the release's ONLY SolidWorks work, which is
-# why it lives in its own task: it can be dispatched to a farm worker while this
-# publisher runs on a machine with no seat. ``PurePosixPath`` everywhere below:
-# every path in the sidecar is repo-relative POSIX, written on a worker and read
-# here.
+# Prepared native tree + sidecar from cad/scripts/package_native.py (`package:release`),
+# the release's only SolidWorks work (dispatchable to a farm worker while this
+# publisher runs off-seat). Sidecar paths are repo-relative POSIX (`PurePosixPath`).
 NATIVE_PACKAGE_DIR = RELEASE_DIR / "native"
 NATIVE_PACKAGE_FILE = NATIVE_PACKAGE_DIR / "native-package.json"
 NATIVE_PACKAGE_SCHEMA = 1
@@ -180,14 +98,14 @@ _NATIVE_PACKAGE_FIX = "uv run python -m doit package:release"
 # Stage-relative bundle directories for the prepared tree's two halves. The
 # prepared tree keeps package_native.py's own names (they are part of the cached
 # ``package:release`` output); the bundle names its directories here. The
-# drawing half holds each drawing beside every part and assembly it references,
-# not only ``.SLDDRW`` files, so it ships under a neutral name (#727).
+# drawing half holds each ``.SLDDRW`` beside every part and assembly it
+# references, so it ships under a neutral name (#727).
 NATIVE_BUNDLE_DIR = "solidworks"
 DRAWING_BUNDLE_DIR = "drawings-with-models"
 
 
 # --------------------------------------------------------------------------- #
-# git / gh helpers (plain subprocess -- no SolidWorks involvement)
+# git / gh helpers (plain subprocess, no SolidWorks involvement)
 # --------------------------------------------------------------------------- #
 def _git(*args: str, check_rc: bool = True) -> str:
     proc = subprocess.run(
@@ -354,7 +272,7 @@ def render_diff(stage: Path, prev_tag: str) -> dict[str, Any]:
     is the previous release fetched from GitHub over HTTP ranges. Writes PNGs +
     ``diff_summary.json`` into ``stage/diff`` so they ride inside the bundle zip.
     FATAL: any render error (non-zero exit or missing summary) raises so the
-    release is blocked rather than shipping with an empty/absent diff. The diff is
+    release is blocked instead of shipping with an empty/absent diff. The diff is
     only skipped *upstream* (caller passes no ``prev_tag``) for the first release.
     """
     diff_dir = stage / "diff"
@@ -406,30 +324,17 @@ def render_diff(stage: Path, prev_tag: str) -> dict[str, Any]:
 
 
 def stage_comparisons(stage: Path) -> dict[str, Any]:
-    """Stage the comparison gallery -- PRODUCED BY THE ``gallery`` TASK -- into the
-    bundle (``stage/comparisons``), so each release ships an up-to-date "this
-    model vs Michelson's ch30 photos" showcase.
+    """Stage the comparison gallery produced by the ``gallery`` task into
+    ``stage/comparisons``.
 
-    The gallery is refreshed upstream by ``export_models.py --comparisons`` (the
-    SolidWorks-free ``gallery`` task: an offline Blender render off the stable
-    STLs); here we only COPY the result in. Every gallery output is gitignored +
-    regenerable (reference crops included -- re-derived from the pinned
-    ``references`` submodule), so nothing TRACKED is staged and the tagged tree
-    stays clean.
-
-    Fail loud, NOT best-effort: ``release`` depends on ``gallery``, which exits
-    non-zero on any render/composite/scoring fault, so by the time we stage there
-    is no legitimate path to a missing, incomplete or stale gallery -- warning and
-    shipping anyway would hide a pipeline bug and publish a stale showcase.
+    Copies gitignored gallery outputs from ``export_models.py --comparisons``
+    (nothing tracked is modified). Fails if the gallery is missing, incomplete,
+    or older than the scene graph or manifest so a stale showcase never ships.
     """
     with _telemetry.span("release.comparisons") as sp:
         scores_file = COMPARISONS_DIR / "scores.json"
-        # COMPLETE and CURRENT, or the release stops here. A partial gallery
-        # (render_offline succeeded but gallery.py/composite died, or an
-        # interrupted run left renders without index.html) must not ship: the
-        # notes point users at index.html and the reveal slider needs every
-        # overlay. Validate the full per-manifest file set + a parseable
-        # scores.json covering every pair.
+        # Require a complete, parseable per-manifest file set so an interrupted
+        # gallery run never ships without index.html or overlays.
         manifest = json.loads(
             (COMPARISONS_DIR / "manifest.json").read_text(encoding="utf-8")
         )
@@ -466,10 +371,8 @@ def stage_comparisons(stage: Path) -> dict[str, Any]:
                 "`uv run python -m doit gallery`"
             )
 
-        # Honesty guard: a gallery older than the exported scene graph OR the
-        # manifest does not reflect this release (a pose/align/crop edit landed
-        # after the last refresh, or the geometry was re-exported since), and a
-        # stale showcase is exactly what a release must never publish.
+        # Refuse galleries older than the exported scene graph or manifest so
+        # geometry/pose updates cannot ship with stale renders.
         if scores_file.stat().st_mtime < max(
             SCENE_JSON.stat().st_mtime,
             (COMPARISONS_DIR / "manifest.json").stat().st_mtime,
@@ -517,8 +420,7 @@ def preflight(version: str, allow_dirty: bool) -> None:
     if _git("tag", "--list", version):
         raise SystemExit(f"!!  tag {version} already exists -- pick another version")
 
-    # Only the COMMITTED state matters for what a tag pins; cad/out artefacts are
-    # gitignored, so --untracked-files=no keeps the build outputs from tripping it.
+    # Check tracked files only (`--untracked-files=no`) since cad/out is gitignored.
     dirty = _git("status", "--porcelain", "--untracked-files=no")
     if dirty and not allow_dirty:
         raise SystemExit(
@@ -551,7 +453,7 @@ def preflight(version: str, allow_dirty: bool) -> None:
 # Prepared native tree (produced on the COM seat by package_native.py)
 # --------------------------------------------------------------------------- #
 def load_native_package() -> dict[str, Any]:
-    """Read ``native-package.json`` -- the COM-derived facts this publisher cannot
+    """Read ``native-package.json``, the COM-derived facts this publisher cannot
     obtain itself, because it runs on a machine with no SolidWorks seat.
 
     Written by ``cad/scripts/package_native.py`` beside the prepared tree it
@@ -610,8 +512,8 @@ def _copy_prepared(
 def stage_native(stage: Path, package: dict[str, Any]) -> dict[str, str]:
     """Stage the prepared native tree and return the drawings' staged paths.
 
-    COM-free by construction: ``package_native.py`` already ran the top assembly's
-    Pack-and-Go, every drawing's Pack-and-Go and the merge/dedup between them.
+    Runs without COM: ``package_native.py`` already ran top-assembly and
+    per-drawing Pack-and-Go and merged/deduped them.
     """
     _copy_prepared(stage, package, "native_dir", "native_files", NATIVE_BUNDLE_DIR)
     _copy_prepared(stage, package, "drawing_dir", "drawing_files", DRAWING_BUNDLE_DIR)
@@ -641,7 +543,7 @@ def stage_native(stage: Path, package: dict[str, Any]) -> dict[str, str]:
 
 
 # --------------------------------------------------------------------------- #
-# Provenance manifest (ships INSIDE the zip)
+# Provenance manifest (ships inside the zip)
 # --------------------------------------------------------------------------- #
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -653,7 +555,7 @@ def _sha256(path: Path) -> str:
 
 def _dirty_paths(porcelain: str) -> list[str]:
     """Paths from ``git status --porcelain`` output. Splits on the 2-col status
-    field rather than slicing fixed columns: ``_git`` strips its output, so the
+    field instead of slicing fixed columns: ``_git`` strips its output, so the
     first line loses its leading status space and a column slice would clip a char.
     (Paths with spaces are git-quoted; the model has none, so maxsplit=1 is safe.)
     """
@@ -662,10 +564,10 @@ def _dirty_paths(porcelain: str) -> list[str]:
 
 
 def _git_provenance(version: str) -> dict[str, Any]:
-    """Exact source identity of this build. ``tree_clean`` is the load-bearing
-    field: when True the tag pins the precise bytes that produced the bundle; the
-    dirty file list is recorded (not hidden) when a build is cut with --allow-dirty
-    so a consumer can see the build did not come from a pristine checkout.
+    """Return git source identity for this build.
+
+    When ``tree_clean`` is True the tag pins the exact bytes that built the
+    bundle; ``--allow-dirty`` records ``dirty_files`` so consumers can see it.
     """
     dirty = _git("status", "--porcelain", "--untracked-files=no", check_rc=False)
     remote = _git("config", "--get", "remote.origin.url", check_rc=False)
@@ -688,7 +590,7 @@ def write_provenance(
 ) -> dict[str, Any]:
     """Write ``SHA256SUMS.txt`` + ``PROVENANCE.json`` into the stage so they ride
     inside the release zip. The manifest hashes every *other* shipped file (the two
-    provenance files exclude themselves -- self-reference is impossible); the JSON
+    provenance files exclude themselves, since self-reference is impossible); the JSON
     then pins the manifest's own hash as the single root-of-trust a verifier checks.
     """
     diff = facts.get("diff") or {}
@@ -787,24 +689,14 @@ def _nc_part_count(staged: list[str]) -> int:
 
 
 def stage_travelers(stage: Path) -> list[str]:
-    """Copy each enrolled plan's hobby traveler PDF to ``travelers/<slug>-traveler.pdf``.
+    """Copy enrolled hobby traveler PDFs to ``travelers/<slug>-traveler.pdf``.
 
-    A family plan (one plan for several parts) ships its shared sheet once,
-    under the family's slug, and beside it each part's one-page placeholder
-    under the part's own ``<part slug>-traveler.pdf``, which points to the
-    shared one: every enrolled part has a PDF under its name.
-
-    The PDFs are the outputs of ``prechips:<stem>``. A full ``doit release``
-    runs those tasks first, but ``doit -s release`` does not, so a missing,
-    empty or stale PDF fails the cut: stale means older than a
-    ``features/<part>/features.toml`` it was rendered from, the plan's own
-    part's or any of a family's (the same mtime refusal ``stage_comparisons``
-    applies to the gallery).
-
-    With any traveler staged, the shop's standing instructions page, the
-    output of ``prechips:standing``, ships beside them as
-    ``travelers/shop-standing-instructions.pdf``; a missing, empty or stale
-    one (older than a ``cad/process/shop/*.toml`` file) fails the cut too.
+    Family plans ship one shared sheet under the family slug plus a one-page
+    placeholder per member part. Fails on missing, empty, or stale PDFs (older
+    than any source ``features/<part>/features.toml``), so ``doit -s release``
+    cannot ship outdated travelers. When any traveler is staged, also copies
+    ``travelers/shop-standing-instructions.pdf`` (checked against
+    ``cad/process/shop/*.toml``).
     """
     from export_features import bundle_paths
 
@@ -846,20 +738,13 @@ def stage_travelers(stage: Path) -> list[str]:
 
 
 def stage_nc_programs(stage: Path) -> list[str]:
-    """Copy each enrolled part's ``cam:<stem>`` outputs to ``nc/<stem>/``: every
-    program's ``.nc``, ``cycle_times.json`` and the CAM ``manifest.json``. A
-    family's programs (one recipe for several parts) ship once, under the
-    family's ``nc/<family stem>/``, with the one manifest that binds every
-    part's feature bundle.
+    """Copy enrolled ``cam:<stem>`` outputs (``.nc``, ``cycle_times.json``,
+    ``manifest.json``) to ``nc/<stem>/`` (family recipes ship once under their
+    family stem).
 
-    A full ``doit release`` runs those tasks first, but ``doit -s release`` does
-    not, so a missing or empty output fails the cut, and so does a stale set:
-    the CAM manifest must record exactly the current SHA-256 of every input
-    ``_cam_programs.cam_inputs`` names (the feature bundle's ``features.toml``
-    and STEP, the part's ``plan.toml``, each ``cad/process/shop/`` file, the recipe and the
-    FreeCAD runtime), each program's current bytes and the current
-    ``cycle_times.json``. A plan or shop edit since the post would otherwise
-    ship programs beside a traveler rendered from the newer plan.
+    Fails if any output is missing, empty, or stale (manifest SHA-256 must match
+    every current input in ``_cam_programs.cam_inputs``, each program, and
+    ``cycle_times.json``).
     """
     out = CAD_ROOT / "out"
     staged: list[str] = []
@@ -1078,21 +963,13 @@ _LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\((?!https?:|mailto:|#)([^)\s]+)([^)]*)\
 
 
 def portable_links(text: str, name: str, tag: str, staged: set[str]) -> str:
-    """Make every RELATIVE link in a staged doc resolve outside the repository.
+    """Rewrite relative links in a staged doc so they resolve outside the repo.
 
-    A ``./`` link to another staged page stays as-is. Anything else points at a
-    file the bundle does not carry (``../config/*.yaml``, ``../scripts/*.py``)
-    or cannot carry (the ``references`` submodule's third-party scans -- the
-    2014 book is non-commercial, so the release must not redistribute them):
-
-    - a path inside THIS repository becomes a blob URL at the release tag, so
-      the reader gets the exact revision the bundle was cut from;
-    - a path inside the ``references`` submodule becomes plain text naming the
-      source, since a blob URL of a submodule path does not resolve (and an
-      image embed would render broken).
-
-    Raises on a ``./`` link with no staged target -- a broken in-bundle link
-    must fail the release, not ship."""
+    Leaves ``./`` links to other staged pages intact (raising if missing). Links
+    to repo files not shipped in the bundle become GitHub blob URLs at ``tag``;
+    links into the ``references`` submodule become plain text citations because
+    submodule blob URLs do not resolve and non-commercial scans are not shipped.
+    """
     repo_url = f"https://github.com/{_repo_slug()}/blob/{tag}"
 
     def fix(m: re.Match[str]) -> str:
@@ -1121,12 +998,9 @@ def portable_links(text: str, name: str, tag: str, staged: set[str]) -> str:
     return _LINK_RE.sub(fix, text)
 
 
-# The bundle's docs quote the 2014 Hammack/Kranz/Carpenter book (short,
-# attributed excerpts) and cite the pinned reference scans. The repository and
-# this release are the project's OPEN, non-commercial artefacts -- the boundary
-# kickstarter/campaign/risks.md draws is against the commercial book/campaign,
-# which reproduce no book text or photograph. Ship that boundary WITH the zip so
-# a downloader cannot mistake the bundle for a commercially reusable set.
+# Staged docs quote short attributed excerpts from the non-commercial 2014 book
+# and cite pinned reference scans. Ship NOTICE.md with the zip so downloaders
+# see what is MIT-licensed vs non-commercial (see kickstarter/campaign/risks.md).
 NOTICE = """# Notice -- sources and permitted use
 
 **Everything this project made is MIT-licensed** -- see `LICENSE` beside this
@@ -1216,8 +1090,8 @@ def bundle(
     Opens nothing in SolidWorks: every native document came out of
     ``package_native.py``, whose prepared tree + sidecar this reads.
     """
-    # 0. The COM-derived half. Read FIRST: a missing or stale sidecar is the one
-    #    prerequisite failure that must not cost a staging rebuild.
+    # 0. Read the COM-derived sidecar first so missing/stale prerequisites fail
+    #    before rebuilding the stage directory.
     package = load_native_package()
     revision = package["solidworks_revision"]
 
@@ -1226,14 +1100,10 @@ def bundle(
         shutil.rmtree(stage)  # regenerate-don't-repair: stale staging never shipped
     stage.mkdir(parents=True)
 
-    # 1. Copy the prepared native tree (stage/solidworks +
-    #    stage/drawings-with-models) so the native files ride in the one
-    #    bundle. Two counts, two keys:
-    #    ``native_documents`` is the Pack-and-Go referenced set (COM-derived,
-    #    from the sidecar); ``documents`` is the neutral export inventory
-    #    ``stage_release_neutral`` reports below. They are NOT the same number,
-    #    and one shared key let the neutral count overwrite the native one and
-    #    mislabel it in the release notes (CodeRabbit, PR #770).
+    # 1. Copy prepared native tree (`stage/solidworks`, `stage/drawings-with-models`).
+    #    Keep `native_documents` (Pack-and-Go COM count) separate from `documents`
+    #    (neutral export count from `stage_release_neutral`) so notes stay accurate
+    #    (CodeRabbit, PR #770).
     facts: dict[str, Any] = {
         "native_documents": package["documents"],
         "sw_revision": revision,
@@ -1280,16 +1150,15 @@ def bundle(
     # 4c. Operating/readout procedure: the release ships the drawings, and the
     #     accuracy those drawings' limits are derived from (check:budget) is
     #     reached only by the calibration + correction procedure the budget
-    #     assumes -- generated from the same model so it cannot drift.
+    #     assumes, generated from the same model so it cannot drift.
     facts["readout_procedure"] = stage_readout_procedure(stage, version)
 
-    # The independently downloadable drawing comparison is deliberately outside
-    # the CAD stage, so it cannot change the existing bundle/provenance contract.
+    # Keep the downloadable drawing comparison outside the CAD stage so the
+    # bundle/provenance contract stays unchanged.
     facts["drawing_diff"] = drawing_diff(stage, version, baseline)
 
-    # 5. Provenance manifest LAST -- it hashes everything staged above, so it must
-    #    run after the diff is written and before the zip is sealed. (Build logs
-    #    are NOT staged here: they ship as a separate logs asset, see _logs_asset.)
+    # 5. Provenance manifest last: hashes everything staged above after the diff
+    #    is written and before zipping (build logs ship separately via _logs_asset).
     facts["provenance"] = write_provenance(stage, version, revision, facts)
 
     # 6. One zip of the whole stage.
@@ -1315,7 +1184,7 @@ def bundle(
 def _diff_section(version: str, diff: dict[str, Any] | None) -> str:
     """Markdown 'changed parts' block with inline diff renders, or ''.
 
-    Images are embedded by their release-asset download URL -- deterministic from
+    Images are embedded by their release-asset download URL, deterministic from
     tag + filename, so the notes can reference assets uploaded in the same
     ``gh release create`` call. GitHub renders ``![](.../releases/download/...)``
     image assets inline, so no extra attachment-upload extension is needed.
@@ -1482,14 +1351,12 @@ def sha_fallback(commit: str) -> str:
 
 
 def _logs_asset(version: str, log_path: Path | None) -> Path | None:
-    """The single GitHub-release LOGS asset, or None when there is no log.
+    """Return the GitHub-release logs asset, or None when no logs exist.
 
-    Gathers every per-task build log (``cad/out/logs/*.log``, teed by dodo.py's
-    ``_run``) plus this run's ``*-release.log``. With 2+ logs they are packed into
-    ``<project>-<version>-logs.zip`` -- one tidy asset instead of a scatter of loose
-    files; a lone log is attached as-is. Each build log reflects its task's MOST
-    RECENT run (doit skips up-to-date tasks), so on an incremental release a log
-    may predate this tag.
+    Collects per-task build logs (``cad/out/logs/*.log``) plus this run's
+    ``*-release.log``. Zips 2+ logs into ``<project>-<version>-logs.zip`` or
+    attaches a single log directly. Incremental runs keep each task's most
+    recent log, which may predate this tag.
     """
     logs = sorted(LOGS_DIR.glob("*.log")) if LOGS_DIR.exists() else []
     if log_path is not None and log_path.exists() and log_path not in logs:
@@ -1615,7 +1482,7 @@ def _start_release_log(version: str) -> tuple[Path, Any]:
 
     Returns ``(log_path, restore)``; ``restore()`` puts the original streams back
     and closes the file (call it in a ``finally``). The uploaded copy necessarily
-    stops at the ``gh release create`` that uploads it -- the publish tail and the
+    stops at the ``gh release create`` that uploads it; the publish tail and the
     final summary print after it are not in the asset (they go to the console).
     """
     log_path = RELEASE_DIR / f"{PROJECT_SLUG}-{version}-release.log"
@@ -1657,9 +1524,8 @@ def main() -> int:
     version = resolve_version(opts.version)
     RELEASE_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Tee everything below to the per-version release log BEFORE preflight, so the
-    # asset captures the whole run (including a preflight bail-out). restore() in
-    # the finally puts the real streams back and closes the file no matter what.
+    # Tee output to the per-version release log before preflight so bail-outs
+    # are captured; restore() in finally always closes the file and restores streams.
     log_path, restore = _start_release_log(version)
     try:
         # Advertise "release" as this process's telemetry resource (Aspire "resource"
@@ -1673,9 +1539,8 @@ def main() -> int:
             _telemetry.info(f"cutting release {version}")
             preflight(version, opts.allow_dirty)
 
-            # Both diffs compare with the previous PUBLISHED release: a draft's
-            # assets are not downloadable anonymously, so a local tag whose
-            # release is still a draft must not become the baseline.
+            # Both diffs compare against the previous published release so a
+            # draft release (whose assets require auth) never becomes baseline.
             baseline = previous_published_release(version, _repo_slug(), _gh)
             prev = baseline["tag_name"] if baseline is not None else None
             log(f"previous published release for diffs: {prev or '(none -- first bundle)'}")

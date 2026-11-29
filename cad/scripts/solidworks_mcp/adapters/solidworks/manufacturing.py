@@ -25,27 +25,27 @@ from ..base import (
 from .features import _flag_feature_methods, _read_member, _select_by_point
 from .parametrics import _active_configuration_name
 
-# swFeatureNameID_e.swFmHoleWzd — the feature-data type CreateDefinition mints for
+# swFeatureNameID_e.swFmHoleWzd: the feature-data type CreateDefinition mints for
 # a Hole Wizard hole. (All four hole-wizard enum ints below were validated by
-# reflection into SolidWorks.Interop.swconst.dll — the doc bundle lists the
+# reflection into SolidWorks.Interop.swconst.dll; the doc bundle lists the
 # swFeatureNameID_e members without integers.)
 _SW_FM_HOLE_WZD = 25
 
-# swWzdGeneralHoleTypes_e — the generic kind of hole.
+# swWzdGeneralHoleTypes_e: the generic kind of hole.
 _WZD_HOLE_TYPES = {"tap": 4}  # swWzdTap (straight tapped hole)
 
-# swWzdHoleStandards_e — the fastener standard the size table is keyed to.
+# swWzdHoleStandards_e: the fastener standard the size table is keyed to.
 _WZD_HOLE_STANDARDS = {"ansi_inch": 0}  # swStandardAnsiInch
 
-# swWzdHoleStandardFastenerTypes_e — the fastener/hole type within the standard.
+# swWzdHoleStandardFastenerTypes_e: the fastener/hole type within the standard.
 _WZD_FASTENER_TYPES = {"tapped_hole": 27}  # swStandardAnsiInchTappedHole
 
-# swEndConditions_e — how far the hole drills.
+# swEndConditions_e: how far the hole drills.
 _WZD_END_TYPES = {"through_all": 1}  # swEndCondThroughAll
 
 # NOTE: each map holds only combinations verified against the live Hole Wizard DB
 # (see the pen-v-block build). Extend by adding the enum int from the interop DLL
-# (or the swconst docs) — never guess a value; an invalid one fails CreateFeature.
+# (or the swconst docs); never guess a value, because an invalid one fails CreateFeature.
 
 # swCosmeticStandardType_e
 _THREAD_STANDARDS = {
@@ -126,18 +126,10 @@ def _apply_material_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Assign a material via ``IPartDoc::SetMaterialPropertyName2``.
 
-    The active part document exposes the ``IPartDoc`` interface on the same
-    dispatch as ``IModelDoc2``. ``SetMaterialPropertyName2`` returns nothing,
-    so the assignment is verified by reading ``MaterialIdName`` back; a
-    rebuild follows so mass properties reflect the new density.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Material name, database and configuration scope.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Applied material/configuration or
-        error.
+    ``IPartDoc`` shares the dispatch with ``IModelDoc2``. Because
+    ``SetMaterialPropertyName2`` returns nothing, verify by reading
+    ``MaterialIdName`` back, then rebuild so mass properties reflect the new
+    density.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -238,18 +230,11 @@ def _insert_tapped_hole_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Create a Hole Wizard tapped hole on a face via the feature-data object.
 
-    Uses the ``CreateDefinition(swFmHoleWzd)`` -> ``InitializeHole`` ->
-    ``CreateFeature`` flow (the maintainable path; ``HoleWizard5`` takes 28
-    positional args with 12 opaque ``Value`` slots). The resulting ``HoleWzd``
-    feature carries the fastener designation, so a drawing gets a native hole
-    callout with no hard-coded thread map.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Face point (mm), size token, standard/fastener/end/hole keys.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: ``{name, type, standard, size}`` or error.
+    Uses ``CreateDefinition(swFmHoleWzd)`` -> ``InitializeHole`` ->
+    ``CreateFeature`` instead of the 28-arg ``HoleWizard5``. The ``HoleWzd``
+    feature carries the fastener designation so drawings get native hole
+    callouts. ``params.face_point`` is in mm; returns
+    ``{name, type, standard, size}``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -300,8 +285,8 @@ def _insert_tapped_hole_impl(
         data = feature_manager.CreateDefinition(_SW_FM_HOLE_WZD)
         if data is None:
             raise Exception("CreateDefinition(swFmHoleWzd) returned None")
-        # InitializeHole seeds the data object; the placement face is selected
-        # AFTER (CreateFeature reads the current selection as the location).
+        # InitializeHole seeds the data object; select the placement face next
+        # because CreateFeature reads the current selection as the location.
         data.InitializeHole(hole_type, standard, fastener, params.size, end_type)
         if not _select_by_point(adapter, "FACE", params.face_point, 0, False):
             raise Exception(
@@ -335,28 +320,14 @@ def _insert_tapped_hole_impl(
 def _edit_hole_position_impl(
     adapter: Any, hole_name: str, rename_sketch: str
 ) -> AdapterResult[str]:
-    """Open the positioning sketch of a Hole Wizard hole for dimensioning.
+    """Open a Hole Wizard feature's positioning sketch for dimensioning.
 
-    A ``HoleWzd`` feature places its location point on the selected face
-    UN-dimensioned (an under-defined pick), so its position is neither parametric
-    nor visible as a locator dimension on a drawing. This enters sketch-edit mode
-    on that internal positioning sketch — the wizard sub-feature that is a
-    ``ProfileFeature`` holding exactly one sketch point — after renaming it to
-    ``rename_sketch`` (a stable handle so equations can address its dims), sets
-    ``adapter.currentSketchManager`` / ``currentSketch`` so the ordinary
-    ``add_sketch_*`` helpers apply, registers the point, and returns its entity
-    id. The caller then anchors the point to the origin (X/Y driving dims) and
-    ``exit_sketch``; the hole becomes fully defined and its locators import to a
-    drawing like any other model dimension.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        hole_name: ``Name`` of the ``HoleWzd`` feature to edit.
-        rename_sketch: New name for the positioning sketch feature.
-
-    Returns:
-        AdapterResult[str]: registered point entity id (e.g. ``"Point_1"``), or
-        error if the hole / its single-point positioning sketch is not found.
+    ``HoleWzd`` leaves its placement point under-defined. This finds the
+    single-point ``ProfileFeature`` sub-feature under ``hole_name``, renames it
+    to ``rename_sketch`` so equations can address its dims, enters sketch-edit
+    mode, updates ``adapter.currentSketchManager`` / ``currentSketch``, and
+    returns the registered point entity id (e.g. ``"Point_1"``) so the caller
+    can anchor X/Y dims and call ``exit_sketch``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -445,19 +416,9 @@ def _edit_hole_position_impl(
 def _default_bom_template(adapter: Any) -> str:
     """Locate the installed ``bom-standard.sldbomtbt`` template.
 
-    Primary lookup: ``<sldworks.exe dir>/lang/english/`` of the running
-    instance (``ISldWorks::GetExecutablePath``), which is install-layout
-    agnostic. Falls back to globbing the known classic / 3DEXPERIENCE
-    install locations.
-
-    Args:
-        adapter: Connected adapter (for the application dispatch).
-
-    Returns:
-        str: Template path.
-
-    Raises:
-        Exception: When no installed template is found.
+    Checks ``<sldworks.exe dir>/lang/english/`` via
+    ``ISldWorks::GetExecutablePath`` first, then falls back to globbing classic
+    and 3DEXPERIENCE install locations. Raises if no template is found.
     """
     exe = adapter._attempt(lambda: adapter.swApp.GetExecutablePath(), default=None)
     if exe:
@@ -526,8 +487,8 @@ def _insert_bom(adapter: Any, params: CreateBomParameters) -> dict[str, Any]:
     """
     bom_type = _BOM_TYPES[params.bom_type]
     template = params.template or _default_bom_template(adapter)
-    # SolidWorks does NOT default to the active configuration on an empty
-    # string (per the API remarks), so it is resolved explicitly.
+    # SolidWorks does not default to the active configuration on an empty
+    # string (per the API remarks), so resolve it explicitly.
     configuration = params.configuration or _active_configuration_name(adapter)
 
     extension = adapter.currentModel.Extension
@@ -538,8 +499,8 @@ def _insert_bom(adapter: Any, params: CreateBomParameters) -> dict[str, Any]:
         0,  # Y placement
         bom_type,
         configuration,
-        False,  # Hidden — keep visible so the feature is inspectable
-        0,  # IndentedNumberingType — only used for indented BOMs
+        False,  # Hidden: keep visible so the feature is inspectable
+        0,  # IndentedNumberingType: only used for indented BOMs
         False,  # DetailedCutList
         False,  # DissolvePartLevelRows
     )

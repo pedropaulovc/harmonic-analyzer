@@ -5,7 +5,7 @@
 """Render the assembly in 3D with parts that changed between two bundles
 highlighted in red over an x-ray ghost of the unchanged body.
 
-Each side is a *source* -- either a published GitHub release (read over HTTP
+Each side is a *source*: either a published GitHub release (read over HTTP
 range requests, no full-asset download) or a local staged bundle directory
 (``<dir>/stl/*.STL`` + ``<dir>/boxes/<top-assembly>.json``). The top-assembly
 scene is resolved from the composed historical/current identity maps and the
@@ -13,7 +13,7 @@ actual inventory. The local form is what ``cut_release.py`` uses: the new
 release is still on disk and only the previous release is fetched from GitHub.
 
 Pipeline:
-  1. classify every scene-graph mesh -- equal signature (zip CRC32 / file
+  1. classify every scene-graph mesh: equal signature (zip CRC32 / file
      CRC32) is unchanged for free; differing signature is confirmed with a
      Hausdorff check so byte/tessellation noise is not highlighted. The
      Hausdorff checks are mutually independent and CPU-bound, so they run
@@ -55,7 +55,7 @@ import numpy as np
 # before any pyvista/vtk import so VTK selects the OSMesa render window. No-op off
 # Windows (platform GL / xvfb serves offscreen there). pyvista itself stays a lazy
 # import inside main() (see note below) so the Hausdorff pool workers never pay the
-# VTK import cost -- they re-run this cheap env setup but never import pyvista.
+# VTK import cost; they re-run this cheap env setup but never import pyvista.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from osmesa_win import enable_offscreen_gl
 from release_diff import IDENTITY_MAP, canonical_keys, geometry_key, identity_inventory, load_identity_map, paired_keys
@@ -64,7 +64,7 @@ enable_offscreen_gl()
 
 import trimesh
 
-# NOTE: pyvista (heavy, pulls in VTK) is imported lazily inside main() -- only the
+# NOTE: pyvista (heavy, pulls in VTK) is imported lazily inside main(); only the
 # render step needs it. Keeping it out of module scope means the Hausdorff pool
 # workers (which re-import this module under the Windows 'spawn' start method) do
 # NOT pay the VTK import cost, and the SolidWorks-free classify path stays light.
@@ -274,7 +274,7 @@ def _hausdorff(pa, pb, n=40000, budget=4_000_000):
     Query set per direction = vertices (deterministic feature points where the
     max deviation almost always sits) plus surface samples, so a small local
     change is not missed by random sampling alone. Point-to-surface distance is
-    queried in chunks sized to keep points*triangles under ``budget`` -- bounds
+    queried in chunks sized to keep points*triangles under ``budget``, bounding
     peak memory (trimesh's closest-point is brute force).
     """
     a = trimesh.load(pa, process=False)
@@ -301,7 +301,7 @@ def _hausdorff_job(task):
     """Process-pool worker: (key, old_path, new_path) -> (key, hausdorff_mm).
 
     Paths are pre-materialized in the parent (release downloads + cache writes stay
-    serial there), so a worker only ever loads two local STL files -- no network,
+    serial there), so a worker only ever loads two local STL files: no network,
     nothing unpicklable crosses the process boundary.
     """
     key, po, pn = task
@@ -414,7 +414,7 @@ def main():
     print(f"\nCHANGED parts ({len(changed_bases)}): "
           f"{', '.join(changed_bases) or '(none)'}\n", flush=True)
 
-    # build the scene from the NEW bundle (pyvista imported here -- see top-of-file
+    # build the scene from the NEW bundle (pyvista imported here; see top-of-file
     # note: keeping it out of module scope spares the Hausdorff pool workers the
     # VTK import under the Windows 'spawn' start method)
     import pyvista as pv

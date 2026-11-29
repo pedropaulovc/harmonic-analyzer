@@ -1,27 +1,15 @@
-"""Native Hole Wizard (``HoleWzd``) features for part scripts.
+"""Native Hole Wizard (``HoleWzd``) helpers for part scripts.
 
-Uses one multi-point placement sketch per feature so every instance shares one
-native size/thread identity while retaining deterministic, individually driven
-stations:
-1. ``CreateDefinition(swFmHoleWzd)`` -> ``InitializeHole(type, standard,
-   fastener, size, end)`` -> select the placement face
-   as an OBJECT (coordinate SelectByID2 mis-resolves on bodies whose end faces
-   touch the same plane) -> ``CreateFeature``.
-2. Multi-point: the wizard lands with ONE auto placement point; its placement
-   sketch is edited, the auto point is moved onto station 0 (``SetCoords``)
-   and the remaining stations are added (model->sketch via the sketch's
-   ``ModelToSketchTransform``; MathUtility takes an explicit VARIANT array).
-   Net: ONE ``HoleWzd`` feature, N hole instances.
-3. Apply feature overrides and nonblind tap class/termination to the created
-   definition with ``AccessSelections`` / ``ModifyDefinition``; verify the
-   committed thread metadata. Pre-create thread settings do not persist.
+Builds one multi-point placement sketch per feature: selects the placement face
+as an ``IFace2`` object (coordinate ``SelectByID2`` can hit touching side faces),
+moves the auto point to station 0, transforms remaining stations via
+``ModelToSketchTransform``, and applies post-create definition edits and thread
+metadata via ``AccessSelections`` / ``ModifyDefinition`` (pre-create thread
+settings do not persist).
 
-Thread policy: every wizard tap is **ANSI inch (UNC/UNF)** -- see
-``memory/fastener-policy-us-customary.md``. The wizard table supplies the cut
-diameters (tap drill for taps, fit diameter for clearances), so scripts get
-the ACTUAL dimensions back (:class:`WizardHoleResult`) for analytic volume
-math, and pin expectations via ``expect_dia_mm`` (a wrong size token that
-still resolves in the table fails loud instead of cutting the wrong drill).
+All wizard taps are ANSI inch (UNC/UNF, ``memory/fastener-policy-us-customary.md``).
+Callers receive actual cut dimensions in :class:`WizardHoleResult` and pin
+expectations via ``expect_dia_mm``.
 """
 
 from __future__ import annotations
@@ -46,11 +34,10 @@ from _visibility import blank_sketch_feature
 
 @dataclass(frozen=True)
 class SharedCoordinate:
-    """A placement coordinate tied to an earlier point's by a sketch relation.
+    """Placement coordinate tied to an earlier point via a sketch relation.
 
-    The two instances then share ONE dimension (the earlier point's), so the
-    print states the station once for both holes instead of carrying an
-    independent, unprinted dimension for the later one.
+    Both instances then share one dimension on the drawing instead of carrying
+    an independent unprinted dimension for the later hole.
     """
 
     point: int
@@ -60,9 +47,9 @@ PlacementDimension = tuple[str | None, str | None] | SharedCoordinate
 PlacementDimensions = tuple[PlacementDimension, PlacementDimension]
 
 # swFeatureNameID_e / swWzdGeneralHoleTypes_e / swWzdHoleStandards_e /
-# swWzdHoleStandardFastenerTypes_e / swEndConditions_e -- values verified
-# against the offline API reference (developing-solidworks bundle) and the
-# live rocker-arm-support feature.
+# swWzdHoleStandardFastenerTypes_e / swEndConditions_e (values verified
+# against the offline API reference in the developing-solidworks bundle and the
+# live rocker-arm-support feature).
 SW_FM_HOLE_WZD = 25
 _STD_ANSI_INCH = 0
 
@@ -85,25 +72,10 @@ _ENDS = {"blind": 0, "through_all": 1, "through_next": 2}
 _FITS = {"close": 0, "normal": 1, "loose": 2}  # swWzdHoleScrewClearanceTypes_e
 
 
-# How far an initialized wizard diameter may sit from its pinned target before
-# `wizard_holes` FORCES it -- and, by the same token, the tolerance a caller may
-# assume the delivered cut honours. Deliberately ONE constant: two different
-# numbers here open a DEAD BAND where the wizard declines to correct a drift
-# that the caller then refuses to accept, and nothing can satisfy both.
-#
-# That band was real. The correction threshold was 0.05 while
-# `build_dt_arbor_pedestal` asserted 0.005, so a #4 clearance initialized at
-# 3.2512 instead of 3.264 (drift 0.0128) was left alone by the wizard and then
-# rejected by the builder -- an unfixable failure whichever value the spec
-# pinned. It presented as the seat's table "moving" and cost three flip-flops of
-# the pin (codex, PR #422).
-#
-# The value must stay ABOVE the benign rounding gap -- CLEARANCE_MM rounds the
-# live 3.2639 to 3.264, a 0.0001 difference that must NOT trigger a write, since
-# redundantly writing the same diameter corrupts swHoleThru (25) into
-# swHoleThruCounterSinkBottom (26) and adds a bogus far-side line to hole
-# tables. 0.005 clears that by 50x while still catching every real fit error
-# (the #8-normal probe drifted ~0.5).
+# Shared threshold for forcing wizard diameter overrides and asserting cut size
+# (PR #422: two separate values created a dead band between 0.005 and 0.05 mm).
+# Must stay above CLEARANCE_MM rounding (0.0001 mm) because a redundant write
+# turns swHoleThru (25) into swHoleThruCounterSinkBottom (26).
 DIAMETER_TOLERANCE_MM = 0.005
 
 
@@ -117,7 +89,7 @@ def blind_hole_volume_mm3(dia_mm: float, depth_mm: float) -> float:
 
 @dataclass
 class WizardHoleResult:
-    """The created feature + the ACTUAL wizard dimensions (mm) for volume math."""
+    """Created feature name and actual wizard dimensions (mm) for volume math."""
 
     name: str
     hole_dia_mm: float
@@ -130,19 +102,9 @@ class WizardHoleResult:
 def find_planar_face(model, normal, points_mm, tol_mm: float = 1.0):
     """Return the closest eligible planar face with the requested outward normal.
 
-    Eligibility still permits ``tol_mm`` plane/bounds drift, but proximity to
-    the requested point's plane outranks face area. This matters after a shallow
-    spotface: its small exact floor and the much larger original face can both
-    fall inside the tolerance, yet Hole Wizard depth must start at the floor.
-    Equal-plane ambiguity falls back to the largest spanning face. The rank is
-    rounded (1e-6 mm, 1e-6 mm^2), so float noise cannot order two faces, and an
-    exact tie goes to the lowest rounded bounding box: SolidWorks may list a
-    body's faces in another order from run to run (``IBody2.GetFaces``), so
-    enumeration order must never decide.
-
-    Coordinate ``SelectByID2`` is unreliable for this (a point on the target
-    plane can resolve to a side face that merely touches the plane), so the
-    enumerated face object remains the selection anchor.
+    Ranks by plane proximity first (so a small spotface floor beats a larger
+    original face within ``tol_mm``), then largest area, then rounded bounding
+    box so ``IBody2.GetFaces`` enumeration order never affects the choice.
     """
     axis = max(range(3), key=lambda k: abs(normal[k]))
     sign = 1.0 if normal[axis] > 0 else -1.0
@@ -151,10 +113,8 @@ def find_planar_face(model, normal, points_mm, tol_mm: float = 1.0):
     body = (_early_bound(model, "IPartDoc").GetBodies2(0, False) or [None])[0]
     body = _early_bound(body, "IBody2")
     faces = body.GetFaces() or []
-    # O(faces) with 2-3 COM roundtrips each -- fine on a prismatic body
-    # (tens of faces), pathological after a face-exploding cut (the engraved
-    # nameplate: thousands of groove faces, >20 min). Callers must place
-    # wizard holes BEFORE such features; this log names the offender.
+    # O(faces) COM calls; callers should add wizard holes before face-heavy cuts
+    # (e.g. engraved nameplates with thousands of groove faces).
     _telemetry.debug(f"find_planar_face: scanning {len(faces)} faces")
     if len(faces) > 500:
         _telemetry.warn(
@@ -164,7 +124,7 @@ def find_planar_face(model, normal, points_mm, tol_mm: float = 1.0):
         )
     best = None
     best_key = None
-    seed = None  # spans at least the FIRST point (co-planar-disjoint fallback)
+    seed = None  # spans at least the first point (co-planar disjoint fallback)
     seed_key = None
     for f in faces:
         f = _early_bound(f, "IFace2")
@@ -223,27 +183,12 @@ def find_planar_face(model, normal, points_mm, tol_mm: float = 1.0):
 def _tolerance_hole_diameter(
     feat: Any, tolerance_mm: tuple[float, float], *, label: str
 ) -> None:
-    """Put the diameter tolerance on the hole feature IN THE PART.
+    """Apply bilateral diameter tolerance ``(minus_mm, plus_mm)`` on the part feature.
 
-    The drawing's native hole callout DISPLAYS the part's tolerance; it does not
-    own one. Setting it on the drawing dimension instead is the trap this exists
-    to avoid: ``IDimensionTolerance::SetValues`` there returns True and stores
-    the value (``GetMaxValue2`` reads it straight back), and the callout renders
-    the bare nominal anyway -- a print that looks specified and is not.
-
-    ``tolerance_mm`` is ``(minus, plus)``. For a clearance hole the minus side is
-    a hard zero: the nominal from :data:`CLEARANCE_MM` ALREADY carries the fit
-    clearance over the fastener, so an undersize hole has eaten it. A #4 close
-    hole is 3.048 against a 2.845 screw -- 0.203 total -- while the title block's
-    general two-decimal rule is +/-0.51, five times the whole clearance, and
-    permits a 2.54 hole the screw cannot pass. That is why
-    cad/docs/tolerance-policy.md lists fastener<->clearance-hole as a CRITICAL
-    interface: the general block cannot govern it.
-
-    This is the EXCEPTION hook, not the default path. Every drilled hole already
-    carries the DRILLED HOLES title-block row (unilateral +TOL_HOLE_PLUS/-0) UOS,
-    so a clearance hole needs this only when it wants TIGHTER than that general
-    row (title_block.yaml drilled_hole).
+    Drawing hole callouts display the part tolerance and ignore
+    ``IDimensionTolerance::SetValues`` on the drawing dimension. Exception hook
+    for holes needing a tighter band than the title block's drilled-holes row
+    (unilateral +TOL_HOLE_PLUS/-0; see ``cad/docs/tolerance-policy.md``).
     """
     minus_mm, plus_mm = tolerance_mm
     matches = []
@@ -276,12 +221,10 @@ def _tolerance_hole_diameter(
 
 
 def _through_tap_metadata(spec: HoleSpec) -> list[tuple[str, object]]:
-    """The thread edits a non-blind tap needs AFTER CreateFeature.
+    """Thread edits a non-blind tap needs after ``CreateFeature``.
 
-    InitializeHole/CreateFeature discard pre-create thread metadata, so the
-    created feature holds a blind thread of depth 0 with no class. Left
-    alone, its native callout prints ``4-40 UNC <depth> 0.00`` (top-frame,
-    016c990f8; the arbor-pedestal apex tap on the radial path, v37).
+    ``InitializeHole``/``CreateFeature`` discard pre-create thread metadata,
+    leaving blind depth 0 and no thread class (``016c990f8``).
     """
     end = ("ThreadEndCondition", _ENDS[spec.end])
     return [("ThreadClass", spec.thread_class), end]
@@ -290,14 +233,11 @@ def _through_tap_metadata(spec: HoleSpec) -> list[tuple[str, object]]:
 def _commit_definition_edits(
     model: Any, feat: Any, defn: Any, edits: list[tuple[str, object]], label: str
 ) -> Any:
-    """Write ``edits`` to a created wizard feature and return the re-read
-    committed definition."""
+    """Apply ``edits`` to a created wizard feature and return the re-read definition."""
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
-    # Early-bound call: the params are DECLARED dispatches, so a plain
-    # None marshals as a typed null -- a VARIANT wrapper here throws
-    # "The Python instance can not be converted to a COM object" (the
-    # null-VARIANT idiom applies only to LATE-bound calls).
+    # Early-bound call: pass plain None for typed dispatch params (null VARIANT
+    # wrappers apply only to late-bound calls).
     if not defn.AccessSelections(model, None):
         raise RuntimeError(f"hole wizard {label}: AccessSelections failed")
     try:
@@ -324,8 +264,7 @@ def _commit_definition_edits(
 
 
 def _verify_tap_metadata(defn: Any, spec: HoleSpec, label: str) -> None:
-    """Raise unless the COMMITTED tap definition holds the requested thread
-    class and termination -- the readback, not the write, is the proof."""
+    """Raise unless the committed tap definition matches the requested class and end condition."""
     end = _ENDS[spec.end]
     checks: list[tuple[str, object]] = [
         ("ThreadClass", spec.thread_class),
@@ -353,25 +292,13 @@ def wizard_holes(
     placement_dims: list[PlacementDimensions] | None = None,
     dia_tolerance_mm: tuple[float, float] | None = None,
 ) -> WizardHoleResult:
-    """Create ONE ``HoleWzd`` feature with an instance at each of ``points_mm``
-    (model X,Y,Z in mm, all on the planar face whose outward normal is
-    ``normal``), per ``spec``. Optionally rename the feature to ``name`` and
-    assert the wizard-table hole diameter is ``expect_dia_mm`` (+/- 0.05 mm).
+    """Create one ``HoleWzd`` feature on the face with outward ``normal`` at ``points_mm``.
 
-    ``placement_dims`` optionally restores the parametric contract of the
-    pre-Wizard placement sketches. It has one entry per point; each entry is
-    ``((x_name, x_drive), (y_name, y_drive))`` in placement-sketch coordinates.
-    Every non-zero coordinate receives a driving dimension; a zero coordinate
-    receives the matching origin-axis relation because zero-valued dimensions
-    are invalid. A ``SharedCoordinate(i)`` instead ties the coordinate to point
-    ``i``'s (an earlier point with the same value) by a vertical/horizontal
-    points relation, with no dimension of its own.
-    Named dimensions with equations are returned as deferred
-    ``placement_drive_jobs`` so callers can apply them with the same end-of-build
-    ``drive_dimension`` pass used by the rest of the part.
-
-    Returns the actual wizard dimensions for the caller's analytic volume
-    check -- the check then verifies the CUT, independent of this readback.
+    Optionally renames the feature, checks ``expect_dia_mm`` (+/- 0.05 mm), and
+    applies ``placement_dims`` (one ``((x_name, x_drive), (y_name, y_drive))``
+    per point; zero coordinates use origin relations and :class:`SharedCoordinate`
+    shares an earlier point's coordinate). Deferred equations return in
+    ``placement_drive_jobs``; returned dimensions feed the caller's volume check.
     """
     import pythoncom
     from win32com.client import VARIANT
@@ -403,20 +330,16 @@ def wizard_holes(
         raise RuntimeError(f"hole wizard {label}: face Select failed")
     # Phase logs: the wizard's create/rebuild calls can spin unbounded on a
     # pathological face (the engraved nameplate front measured >20 min at
-    # 100% CPU with no dialog) -- keep the last-started phase visible.
+    # 100% CPU with no dialog), so keep the last-started phase visible.
     _telemetry.debug(f"hole wizard {label}: face selected, creating feature")
 
     blind_thread_depth_mm: float | None = None
     if spec.end == "blind":
-        # BLIND holes go through the legacy positional HoleWizard5:
-        # InitializeHole(..., blind) is broken on this build -- it cuts a
-        # garbage default AND poisons the wizard session so SUBSEQUENT holes
-        # inherit corrupted diameters (probe 2026-07-11, reproducible), and
-        # the depth/end properties silently no-op through ModifyDefinition.
-        # Value-slot meanings per the official HoleWizard5 remarks: taps take
-        # V1=thread depth, V6=bottom drill angle (radians), V7=cosmetic thread
-        # type, V8=thread end condition; plain holes take V1=screw fit,
-        # V2=bottom drill angle.
+        # Blind holes use HoleWizard5 because InitializeHole(..., blind) cuts
+        # a bogus diameter and poisons later wizard calls (probe 2026-07-11),
+        # and ModifyDefinition drops depth/end edits. Taps: V1=thread depth,
+        # V6=drill angle (rad), V7=cosmetic thread type, V8=thread end;
+        # plain holes: V1=screw fit, V2=drill angle.
         d = spec.depth_mm / 1000.0
         dia = blind_cut_dia_mm(spec) / 1000.0
         if not 0.0 < spec.drill_angle_deg <= 180.0:
@@ -491,10 +414,8 @@ def wizard_holes(
     feat = _early_bound(feat, "IFeature")
     _telemetry.debug(f"hole wizard {label}: feature created, placing points")
 
-    # A clearance hole's fit rides the DRILLED HOLES title-block row UOS
-    # (unilateral, hard-zero minus -- a drill cannot cut undersize), so it needs
-    # no per-feature callout. dia_tolerance_mm is the exception hook: pass it only
-    # for a hole that needs TIGHTER than the general row.
+    # Clearance holes inherit the title block's drilled-holes row UOS;
+    # dia_tolerance_mm is only for holes needing a tighter band.
     if dia_tolerance_mm is not None:
         _tolerance_hole_diameter(feat, dia_tolerance_mm, label=label)
 
@@ -534,13 +455,9 @@ def wizard_holes(
     model.EditSketch()
     sm = model.SketchManager
     sm = _early_bound(sm, "ISketchManager")
-    # Add the placement points straight to the sketch DB (AddToDB): otherwise a
-    # point authored within snap distance of a reference SNAPS to it and picks
-    # up a coincident relation that rebuild re-applies. Bit us on support-bar's
-    # x=-2 bracket hole -- it snapped to the origin (x=0), the drilled hole
-    # landed 2 mm off, and the bracket screw plowed 43 mm^3 into solid bar
-    # (probe 2026-07-11). Holes far from any reference (the +-179.5 clamp holes)
-    # never snapped, which is why only the near-origin hole moved.
+    # Add placement points with AddToDB=True so near-origin holes do not snap
+    # onto the origin and acquire a coincident relation (probe 2026-07-11:
+    # support-bar's x=-2 hole snapped to x=0).
     prev_add_to_db = bool(sm.AddToDB)
     sm.AddToDB = True
     placed_points = []
@@ -571,9 +488,8 @@ def wizard_holes(
 
         dims = SketchDims()
         point_ids: list[str] = []
-        # Direct EditSketch bypasses the adapter's create_sketch registry reset;
-        # force the reserved "origin" reference to resolve in THIS placement
-        # sketch rather than reusing a prior sketch's cached dispatch.
+        # Direct EditSketch skips create_sketch's registry reset; clear the
+        # cached origin dispatch so "origin" resolves in this placement sketch.
         adapter._sketch_origin_point = None
         previous_sketch_manager = adapter.currentSketchManager
         adapter.currentSketchManager = sm
@@ -648,8 +564,7 @@ def wizard_holes(
         raise RuntimeError(
             f"hole wizard {label}: expected {len(points_mm)} placement points, got {npts}"
         )
-    # Hidden by construction: a shown placement sketch prints its points in
-    # every render of the part and of each assembly that places it.
+    # Keep placement sketch hidden so its points do not show in renders.
     blank_sketch_feature(model, sub, f"hole wizard {label}")
 
     if name:
@@ -658,33 +573,21 @@ def wizard_holes(
         except Exception:  # noqa: BLE001
             _telemetry.warn(f"hole wizard {label}: rename to {name!r} failed")
 
-    # Customize + read back through the EDIT flow: the created feature's
-    # definition carries the populated table values (the pre-create object
-    # reads 0.0 for everything it did not set).
+    # Read populated table values from the created feature's definition.
     defn = _early_bound(feat.GetDefinition(), "IWizardHoleFeatureData2")
     edits: list[tuple[str, object]] = []
     if hole_type == 4 and spec.end != "blind":
         edits.extend(_through_tap_metadata(spec))
     if spec.kind == "clearance" and spec.end != "blind":
-        # HoleFit is a NO-OP on a plain (type-2) clearance hole: the API
-        # applies it to counterbore/countersink features only (per the
-        # IWizardHoleFeatureData2.HoleFit remarks), so a plain hole ships the
-        # NORMAL-fit diameter regardless of spec.fit -- probe 2026-07-11: a
-        # 1/4 "close" hole still cut 7.137 mm (the normal dia, not 6.756).
-        # Compare the initialized geometry to the pinned fit before editing.
-        # SolidWorks sometimes initializes the requested normal diameter (#4
-        # -> 3.2639 mm) and sometimes another fit (#8 probe -> too small).
-        # Redundantly writing the SAME diameter corrupts swHoleThru (25) into
-        # swHoleThruCounterSinkBottom (26), which adds a bogus far-side
-        # countersink line to native hole tables. Modify only on real drift.
+        # HoleFit is ignored on plain (type-2) clearance holes (probe 2026-07-11),
+        # so override diameter only when the initialized size drifts past
+        # DIAMETER_TOLERANCE_MM; writing an unchanged value corrupts swHoleThru
+        # (25) into swHoleThruCounterSinkBottom (26).
         pinned_dia_mm = blind_cut_dia_mm(spec)
         initialized_dia_mm = float(defn.ThruHoleDiameter) * 1000.0
         diameter_drift = abs(initialized_dia_mm - pinned_dia_mm) > DIAMETER_TOLERANCE_MM
         if diameter_drift and "HoleDiameter" not in spec.overrides_mm:
-            # On a plain hole the DRIVING knob is ThruHoleDiameter -- a
-            # HoleDiameter-only write is silently dropped (probe 2026-07-11:
-            # HoleDiameter-only still cut 7.137; setting BOTH cut 6.756). Set
-            # both, mirroring the counterbore override path below.
+            # Plain holes ignore HoleDiameter-only writes (probe 2026-07-11); set both.
             cut_m = pinned_dia_mm / 1000.0
             edits.append(("HoleDiameter", cut_m))
             edits.append(("ThruHoleDiameter", cut_m))
@@ -703,7 +606,7 @@ def wizard_holes(
         edits.append((k, v / 1000.0))
         if k == "HoleDiameter":
             # the through-hole knob of a counterbore is ThruHoleDiameter;
-            # HoleDiameter writes are ignored there (probe) -- set both
+            # HoleDiameter writes are ignored there (probe), so set both
             edits.append(("ThruHoleDiameter", v / 1000.0))
     if edits:
         defn = _commit_definition_edits(model, feat, defn, edits, label)
@@ -774,11 +677,11 @@ def wizard_holes(
 def cross_hole_volume_mm3(
     hole_dia_mm: float, shaft_dia_mm: float, n: int = 20001
 ) -> float:
-    """Removed volume of a radial THROUGH hole drilled diametrally through a
-    full cylinder (perpendicular cylinder-cylinder intersection, axes
-    crossing): V = integral 2*sqrt(R^2-x^2) * 2*sqrt(r^2-x^2) dx, numeric --
-    no clean closed form. Probe-verified 228.39 measured vs 228.41 analytic
-    (#9 through Ø12, diag_hole_wizard_cyl 2026-07-11)."""
+    """Numerical volume of a radial through hole drilled across a cylinder.
+
+    Integrates 4*sqrt(R^2-x^2)*sqrt(r^2-x^2) dx (probe-verified 228.39 vs.
+    228.41 analytic for #9 through Ø12, diag_hole_wizard_cyl 2026-07-11).
+    """
     import math
 
     r, big_r = hole_dia_mm / 2.0, shaft_dia_mm / 2.0
@@ -806,28 +709,12 @@ def wizard_hole_on_cylinder(
     name: str = "",
     point_planes: tuple[str, ...],
 ) -> None:
-    """ONE through wizard hole drilled RADIALLY into a cylindrical face at
-    ``point_mm`` (a model point ON the face; the drill axis is the surface
-    normal there, through the shaft axis).
+    """Create one radial ``through_all`` or ``through_next`` wizard hole on a cylindrical face.
 
-    The planar-face path cannot serve a radial cross-hole (no planar face
-    carries the drill axis); on a cylinder the wizard hangs its placement on
-    a 3D sketch whose point coords ARE model coords, so no
-    ModelToSketchTransform is involved (probe: diag_hole_wizard_cyl, volume
-    exact to 0.01%). Through-all only -- a blind radial hole would need the
-    HoleWizard5 positional path re-probed on a cylinder; through-next (stop
-    at the next surface -- a crown tap that must end in the bore below it,
-    not drill on through the casting) rides the same InitializeHole path with
-    its own end condition, and a tap gets the same post-create thread
-    class/termination write-back and readback as the planar path. Single-point: the
-    wizard's auto point is moved onto the station; multi-point radial holes
-    would each need their own feature anyway (one 3D-sketch point per face
-    parameterization is untested).
-
-    The face is selected by exact geometric containment of ``point_mm``:
-    radial distance to the cylinder axis must equal the cylinder radius and
-    the point must lie inside the trimmed face's bounding box. This prevents
-    stepped shafts from silently drilling the largest, wrong-diameter land.
+    Uses a 3D placement sketch (model coordinates directly, verified in
+    ``diag_hole_wizard_cyl`` to 0.01% volume) and constrains its point onto
+    ``point_planes``. Matches the face by exact cylinder containment and
+    trimmed bounding box so stepped shafts cannot select the wrong land.
     """
     if spec.end not in ("through_all", "through_next"):
         raise ValueError(
@@ -891,7 +778,7 @@ def wizard_hole_on_cylinder(
     _telemetry.debug(f"hole wizard {label}: feature created, placing point")
 
     # The placement is a 3D sketch with one auto point; its coords are model
-    # coords -- pin it straight onto the station.
+    # coords, so pin it straight onto the station.
     from solidworks_mcp.adapters.pywin32_adapter import null_callout
 
     place = None
@@ -965,8 +852,7 @@ def wizard_hole_on_cylinder(
                 )
     _telemetry.debug(f"hole wizard {label}: point constrained, rebuilding")
     model.EditRebuild3()
-    # Hidden by construction: a shown 3D placement sketch prints its point in
-    # every render of the part and of each assembly that places it.
+    # Keep 3D placement sketch hidden so its point does not show in renders.
     blank_sketch_feature(model, sub, f"hole wizard {label}")
     if hole_type == 4:
         # Mirrors wizard_holes: only a non-blind tap needs the write-back (the

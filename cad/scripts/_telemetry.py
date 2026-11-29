@@ -1,34 +1,15 @@
-"""OpenTelemetry observability spine for the harmonic-analyzer pipeline.
+"""OpenTelemetry tracing and logging for the harmonic-analyzer pipeline.
 
-This module replaces the ad-hoc ``print()``-prefix logging convention that used
-to thread through every build script (``  OK  `` / ``  ..  `` / ``  -- `` /
-``  !! WARN`` / ``FAIL``) with structured OpenTelemetry signals, while keeping
-the console output just as readable as before.
+Configured lazily on first log, span, or :func:`inject_env` (import only
+registers the exit flush). Writes severity-prefixed lines to stderr (``..``
+DEBUG, ``--`` INFO, ``OK`` SUCCESS, ``!!`` WARN, ``xx`` ERROR) with
+``[total +step]`` stamps, bridges records into OTel logs with trace/span IDs,
+and prints depth-indented span summaries at debug level.
 
-What you get, **configured on first use** -- the first log, span or
-:func:`inject_env`; importing the module only registers its exit flush (zero env, no collector):
-
-* **Console logging, split by severity.** A human-friendly stream handler prints
-  one line per log record to stderr, the severity rendered as the old glyph
-  prefix (``..`` DEBUG, ``--`` INFO, ``OK`` SUCCESS, ``!!`` WARN, ``xx`` ERROR),
-  carried on a ``[total +step]`` wall-clock stamp. The same records are bridged
-  into OpenTelemetry's logs SDK at the matching ``SeverityNumber`` and tagged
-  with the active span's trace/span id, so logs and traces correlate.
-* **Console tracing.** Every span prints a compact, depth-indented boundary line
-  on completion (``⟩ name 1.23s OK``) so the trace tree is visible inline.
-* **No-gap spans.** :func:`span` records exceptions on the active
-  span and set its status to ERROR before re-raising, so a failure is never a
-  silent hole in the trace — and :func:`run_pipeline_span` opens a root span that
-  spans an entire process invocation, so every child has a parent.
-* **Structured capture (best-effort).** Full span/log JSON is also written under
-  ``cad/out/reports/telemetry/`` (or ``HARMONIC_TELEMETRY_DIR``) for post-hoc
-  querying; failures there never break a build (same discipline as the cache
-  ``.jsonl`` log).
-
-Drop-in for the old helpers: ``progress()`` == the old ``log()``, ``success()``
-== the ``  OK  `` lines, ``warn()`` / ``error()`` == the ``!!`` / ``FAIL`` lines.
-``_check`` wraps these so scripts importing ``log``/``check`` are
-instrumented without touching their call sites.
+:func:`span` records exceptions and marks spans ERROR before re-raising;
+:func:`run_pipeline_span` opens a process root span. JSONL traces and logs are
+written best-effort under ``cad/out/reports/telemetry/`` (or
+``HARMONIC_TELEMETRY_DIR``). ``_check`` wraps ``progress``/``success``/``warn``/``error``.
 """
 
 from __future__ import annotations
@@ -92,37 +73,22 @@ _GLYPH = {
 _SERVICE_NAME = "harmonic-analyzer"
 _LOGGER_NAME = "harmonic"
 
-# The OTLP/Aspire "resource" column groups spans by SERVICE. A whole pipeline run
-# spans several distinct roles -- building a part, mating an assembly, running the
-# kinematic gates, exporting, cutting a release -- so labelling every process the
-# same "harmonic-analyzer" wastes that column. Instead each process advertises its
-# PIPELINE STAGE as ``service.name`` (part-build / assembly-build / verify-* /
-# export / release), under the shared ``service.namespace`` umbrella, so the
-# resource column reads as the subsystem doing the work. The stage is taken from
-# ``OTEL_SERVICE_NAME`` (the standard OTel env var) -- dodo sets it per subprocess
-# (see ``_stage_name`` in dodo.py) so a child is labelled the moment it imports;
-# a standalone script self-labels via :func:`set_service`. Absent either, it falls
-# back to the umbrella name.
+# Advertise the pipeline stage (part-build, assembly-build, verify-*, export,
+# release) as ``service.name`` under the shared ``service.namespace`` umbrella.
+# Read from ``OTEL_SERVICE_NAME`` (set per subprocess by dodo's ``_stage_name``)
+# or :func:`set_service`, falling back to the umbrella name.
 _SERVICE_NAMESPACE = "harmonic-analyzer"
 _DEFAULT_SERVICE_NAME = "harmonic-analyzer"
 
-# The doit PARENT process drives two different things: the pipeline's tasks, and the
-# machinery that decides whether a task runs at all (the COM seat queue, the remote
-# artefact cache). Those belong to no pipeline STAGE -- they are build infrastructure,
-# and lumping them under the umbrella ``harmonic-analyzer`` resource left the Aspire
-# resource column unable to answer "how much of this build was queueing and transfers?".
-# They are emitted through a SECOND provider whose resource says so; see
-# :func:`_provider_for_service`. A resource is fixed per provider, so a process that
-# emits under two resources needs two providers -- they share this process's span
-# PROCESSORS, so there is still one console stream and one traces.jsonl handle.
+# Build infrastructure (COM seat queue, remote artifact cache) runs in the doit
+# parent outside any pipeline stage. Emitting it under a second provider
+# (:func:`_provider_for_service`) separates queueing/transfer time in Aspire;
+# both providers share this process's processors, console stream, and JSONL handles.
 BUILD_INFRA_SERVICE = "build-infra"
 
-# Wall-clock (not monotonic -- it must be comparable across processes, exactly like an
-# OTel timestamp) of this module's import, and the env var a parent stamps with its own
-# clock right before spawning a child. Together they light up the otherwise DARK region
-# between "the parent launched a subprocess" and "the subprocess opened its first span":
-# process creation + interpreter boot + the import graph, measured at ~2-5 s per COM
-# task on this seat. See :func:`record_process_startup`.
+# Wall-clock import time (comparable across processes) and the env var a parent
+# stamps right before spawning a child, exposing the ~2-5 s spawn/boot/import gap
+# before the child's first span. See :func:`record_process_startup`.
 _IMPORT_NS = time.time_ns()
 SPAWN_ENV = "HARMONIC_SPAWN_NS"
 
@@ -133,17 +99,11 @@ def _resolve_service_name() -> str:
 
 _service_name = _resolve_service_name()
 
-# ``service.name`` says WHICH STAGE ran; on a build farm the next question is
-# WHICH MACHINE ran it. Azure Monitor derives its ``cloud_RoleInstance`` column
-# from ``service.instance.id``, and without that attribute every span from every
-# worker lands in one anonymous bucket -- a two-worker farm becomes unattributable
-# ("which worker built this drawing?" needs a join through the build's control
-# plane). Resolution order: an explicit ``OTEL_SERVICE_INSTANCE_ID``, then the farm
-# worker identity (``<computername>@<instance-id>``, which distinguishes two
-# workers that share a hostname pattern), then this host's name, which is right for
-# a developer workstation. ``OTEL_RESOURCE_ATTRIBUTES`` wins over all of it: the
-# SDK merges that env itself, so declaring the attribute there must not be
-# overwritten by an explicit value here.
+# Populate ``service.instance.id`` (Azure Monitor's ``cloud_RoleInstance``) so
+# farm workers are distinguishable. Order: ``OTEL_SERVICE_INSTANCE_ID``, then
+# ``HARMONIC_WORKER_ID`` (``<computername>@<instance-id>``), then hostname.
+# Skipped when ``OTEL_RESOURCE_ATTRIBUTES`` already declares it so the SDK's
+# value is not overwritten.
 _INSTANCE_ID_ENV = "OTEL_SERVICE_INSTANCE_ID"
 _WORKER_ID_ENV = "HARMONIC_WORKER_ID"
 
@@ -151,8 +111,8 @@ _WORKER_ID_ENV = "HARMONIC_WORKER_ID"
 def _declares_instance_id(spec: str) -> bool:
     """Does ``OTEL_RESOURCE_ATTRIBUTES`` set ``service.instance.id`` itself?
 
-    Follows the ``OTELResourceDetector`` grammar -- comma-separated entries split
-    at their first ``=`` -- and compares the key exactly. A substring test would
+    Follows the ``OTELResourceDetector`` grammar (comma-separated entries split
+    at their first ``=``) and compares the key exactly. A substring test would
     read a neighbouring ``service.instance.identifier=legacy`` as this attribute
     and drop the instance id entirely. The SDK exposes no public parser.
     """
@@ -190,22 +150,12 @@ def _resource_attributes(service: str) -> dict[str, str]:
     return attributes
 
 
-# Project default: ship OTLP to a local **.NET Aspire dashboard** through the
-# local collector with zero env. So `doit ...` / a build script lights up the
-# dashboard's traces+logs the moment it is running -- no OTEL_* exports needed.
-# Override or disable a signal with its signal-specific endpoint variable.  The
-# global endpoint applies only when the signal-specific variable is absent.
-# HTTP/protobuf remains the default transport. Collectors such as Azure Monitor
-# Agent require both their explicit endpoint variables and ``OTEL_EXPORTER_OTLP_PROTOCOL=grpc``.
-#
-# By LITERAL ADDRESS, never the name "localhost". Measured on this seat: the first
-# OTLP POST to ``http://localhost:18890`` cost 2.05 s, and to
-# ``http://127.0.0.1:18890`` 0.003 s -- Windows resolves ``localhost`` to ``::1``
-# first, the dashboard listens on IPv4, so every process paid a ~2 s failed connect
-# before falling back (twice: once for spans, once for logs). That is per PROCESS,
-# and a build subprocess pays it holding the COM seat. IPv4 is tried first; the
-# IPv6 loopback remains the fallback. The local collector exposes OTLP/gRPC on
-# 18889 and OTLP/HTTP on 18890, so defaults must follow the selected protocol.
+# Default OTLP targets for a local .NET Aspire collector (gRPC on 18889,
+# HTTP/protobuf on 18890). Use literal IPv4 first, never "localhost": Windows
+# resolves "localhost" to ::1 before falling back to IPv4, adding ~2 s per
+# signal (2.05 s vs 0.003 s) per process while holding the COM seat. Signal-
+# specific endpoint env vars override or disable the global default; Azure
+# Monitor Agent requires explicit endpoints plus OTEL_EXPORTER_OTLP_PROTOCOL=grpc.
 _DEFAULT_OTLP_ENDPOINTS = {
     "grpc": ("http://127.0.0.1:18889", "http://[::1]:18889"),
     "http/protobuf": ("http://127.0.0.1:18890", "http://[::1]:18890"),
@@ -386,11 +336,8 @@ _LAST_TICK = _T0
 # last_modified, an Application Insights row, or another worker's log.
 _T0_EPOCH_S = time.time()
 
-# Monotonic timestamp of the last telemetry ACTIVITY -- a span boundary or a log
-# record. This is the per-operation heartbeat the COM watchdog (_watchdog.py)
-# keys its idle timeout on: the instrumentation already brackets every COM
-# operation (the @traced helpers, the gate spans, the severity logs), so "no
-# activity" is a faithful proxy for "stuck inside one COM call".
+# Monotonic timestamp of the last span boundary or log record, used by the COM
+# watchdog (_watchdog.py) to detect wedged COM calls.
 _last_activity = time.monotonic()
 _last_activity_op = "process-start"
 
@@ -408,21 +355,15 @@ def last_activity() -> float:
 
 
 def last_activity_op() -> str:
-    """What the last activity WAS (``span-start <name>`` / ``span-end <name>`` /
-    ``log <message head>``). When the watchdog aborts on idle timeout this names
-    the operation the pipeline was last seen in -- i.e. the COM call it is
-    almost certainly wedged inside -- so the abort is traceable without
-    scrollback archaeology."""
+    """Last recorded activity (``span-start``/``span-end``/``log``) for watchdog idle aborts."""
     return _last_activity_op
 
 
 class _ActivityFilter(logging.Filter):
-    """Logger-level filter: every record pokes the watchdog heartbeat.
+    """Update the watchdog heartbeat on each log record.
 
-    EXCEPT records the watchdog emits about itself (``watchdog_signal=True``
-    field): its periodic hung-window warn would otherwise reset the very idle
-    clock the op timeout reads, so a permanently wedged SolidWorks would be
-    warned about every 5 min forever and never aborted (codex #344 P1).
+    Excludes records with ``watchdog_signal=True`` so the watchdog's periodic
+    hung-window warnings do not reset its own idle timer (codex #344 P1).
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -441,27 +382,22 @@ _configured = False
 # True while this process's configure runs; a same-thread re-entry (a log record
 # routed during configure) returns instead of configuring twice.
 _configuring = False
-# The processors of the CURRENT configuration: ONE set per process, which every
-# provider below emits through (:class:`_SharedSpanProcessors` /
-# :class:`_SharedLogProcessors`), so every resource lands on the same console
-# stream / traces.jsonl / logs.jsonl / OTLP exporter instead of duplicating handles,
-# and a forced reconfigure that replaces them reaches every provider at once.
-# Immutable, replaced on add, like the SDK's own multi-processors.
+# Shared processor tuples for the active configuration. Every provider routes
+# through them (:class:`_SharedSpanProcessors` / :class:`_SharedLogProcessors`)
+# so console, JSONL, and OTLP handles are not duplicated and forced reconfigures
+# reach all providers. Replaced immutably on add.
 _span_processors: tuple[Any, ...] = ()
 _log_processors: tuple[Any, ...] = ()
-# The OTel global provider pair, installed ONCE (OTel refuses to replace a set
-# provider, and nothing needs it replaced).
+# OTel global provider pair, installed once (OTel refuses replacement).
 _tracer_provider: TracerProvider | None = None
 _logger_provider: LoggerProvider | None = None
-# One provider per ``service.name`` this process emits under -- its stage (the
-# global pair above), a :func:`set_service` relabel, ``build-infra`` -- since a
-# resource is fixed at provider creation. A log record belongs to the resource of
-# the span it is written under (see :class:`_ResourceRoutedLoggingHandler`).
+# Cached providers keyed by ``service.name`` (a provider's resource is fixed at
+# creation). Log records route to the active span's resource via
+# :class:`_ResourceRoutedLoggingHandler`.
 _aux_providers: dict[str, Any] = {}
 _aux_logger_providers: dict[str, Any] = {}
-# LogRecord attribute naming an explicit resource for a record written OUTSIDE any
-# span of that resource (``info(..., service=...)``); consumed by the routing
-# handler, never exported as an attribute.
+# LogRecord attribute specifying a resource for records logged outside a span
+# (``info(..., service=...)``); popped during routing and never exported.
 _SERVICE_RECORD_ATTR = "_harmonic_service"
 
 
@@ -475,14 +411,10 @@ def _stamp() -> str:
 
 
 def _utc(epoch_s: float | None = None) -> str:
-    """ISO-8601 UTC to the millisecond, always with the ``Z``.
+    """ISO-8601 UTC timestamp to the millisecond, always ending in ``Z``.
 
-    Every absolute timestamp this repo emits is UTC, because the other half of
-    any correlation is Azure blob metadata, which is UTC and cannot be changed.
-    On 2026-09-17 the leaf's only absolute timestamp was a LOCAL one
-    (``2026-09-17 21:58:42``, from the connector library's own logger) while the
-    blob holding that same log read ``last_modified 2026-09-18T04:59:59Z``: the
-    same event, seven hours apart on the page, which reads as two runs.
+    All repo timestamps are UTC to match Azure blob ``last_modified`` metadata
+    (a local-time connector log on 2026-09-17 appeared seven hours off its blob).
     """
     when = datetime.fromtimestamp(
         time.time() if epoch_s is None else epoch_s, tz=timezone.utc
@@ -494,8 +426,8 @@ class _FriendlyFormatter(logging.Formatter):
     """Render a record as the historical ``  <glyph>  [stamp] message`` line.
 
     Relative stamps keep a 600-line build log readable, so WARNING-and-above
-    records -- the ones a reader correlates against a blob, an Application
-    Insights row or another worker's log -- carry an absolute UTC stamp as well.
+    records (the ones a reader correlates against a blob, an Application
+    Insights row or another worker's log) carry an absolute UTC stamp as well.
     """
 
     def format(self, record: logging.LogRecord) -> str:
@@ -552,36 +484,22 @@ def _telemetry_dir() -> Path | None:
 
 
 class _AtomicJsonlWriter:
-    """Append one JSONL record per kernel write, so concurrent processes interleave
-    whole records instead of splicing them.
+    """Append one JSONL record per kernel write so concurrent processes never splice lines.
 
-    Every COM subprocess appends to the SAME ``traces.jsonl``/``logs.jsonl``, and
-    under ``-n N`` a dozen of them are open at once. A buffered ``TextIOWrapper``
-    picks its write offset in user space, so two processes flushing a >4 KB record
-    can land the tail of one inside the other -- observed as malformed lines that
-    break the ``rg``/``jq`` workflow AGENTS.md points at for debugging.
-
-    Opening the file APPEND-ONLY hands end-of-file placement to the kernel for
-    every write, which is what makes a single write indivisible: on Windows that
-    is ``FILE_APPEND_DATA`` **alone** (0x0004 -- OR-ing in ``FILE_WRITE_DATA``
-    silently loses the guarantee). No cross-process lock on the telemetry hot path.
-
-    The defect is Windows-specific, which is where this project runs: Windows has
-    no ``O_APPEND``, so CPython emulates append mode by seeking to end-of-file and
-    writing, and concurrent writers race on that offset. The ``O_APPEND`` branch
-    below exists only so the SolidWorks-free telemetry tests stay meaningful in a
-    Linux review sandbox -- CPython's ``"a"`` already does exactly that there.
-
-    Writing is best-effort and never raises -- see ``write``.
+    Under ``-n N``, multiple COM subprocesses append to ``traces.jsonl`` and
+    ``logs.jsonl``. Buffered ``TextIOWrapper`` writes pick offsets in user space
+    and splice >4 KB records, breaking ``rg``/``jq`` parsing. Opening append-only
+    delegates EOF placement to the kernel without cross-process locking: on
+    Windows that requires ``FILE_APPEND_DATA`` alone (0x0004; OR-ing
+    ``FILE_WRITE_DATA`` loses atomicity). The ``O_APPEND`` branch supports
+    non-Windows test environments. Writes are best-effort and never raise.
     """
 
     def __init__(self, path: Path):
         self._handle: Any | None = None
         self._fd: int | None = None
-        # Records this writer accepted but could not put on disk (short write or
-        # I/O error). Capture is best-effort, so losing one must not raise -- but
-        # the loss must not be INVISIBLE either, or "the file is short" and "the
-        # writer is broken" become indistinguishable (Codex P1).
+        # Count records lost to short writes or I/O errors so incomplete files
+        # remain observable without failing builds (Codex P1).
         self.dropped = 0
         self._retired = False
         if os.name == "nt":
@@ -613,50 +531,17 @@ class _AtomicJsonlWriter:
         return os.write(self._fd, payload)
 
     def write(self, value: str) -> int:
-        """Append one record with EXACTLY ONE append operation, best-effort.
+        """Append one record in a single kernel write, best-effort.
 
-        Two hard rules, both learned from review:
+        Never raises: runs synchronously inside ``SimpleSpanProcessor`` /
+        ``SimpleLogRecordProcessor``, and capture errors must not fail a build.
 
-        **Never raise.** This runs synchronously inside ``SimpleSpanProcessor`` /
-        ``SimpleLogRecordProcessor``, on the calling thread, every time a span
-        ends or a log is emitted. AGENTS.md makes file capture best-effort
-        ("telemetry capture must never be the reason a build fails"), so a
-        low-disk or I/O error here must not abort real pipeline work.
-
-        **Never retry.** A short write must NOT be finished with a second append.
-        The whole guarantee of this class is one record = one kernel append; a
-        follow-up append can land after some other process's record, producing
-        ``prefix + their record + suffix`` and destroying TWO records instead of
-        leaving one truncated. So a short write is accepted as a lost record and
-        nothing further is written. (Under ``FILE_APPEND_DATA`` on a local file
-        this needs a disk already failing mid-write, at which point the capture
-        is doomed either way -- but the failure must stay contained.)
-
-        **A PARTIAL write retires the writer, after closing its line.** A short
-        write leaves an unterminated prefix at EOF, so the next append -- from
-        this process or any other -- lands on the same line and corrupts that
-        record too. So terminate the orphan with a lone newline, then go quiet:
-        every later record is counted as dropped and nothing more is written.
-
-        Terminating is safe even though "never retry" forbids appending the
-        SUFFIX, and this file previously claimed the prefix "cannot be repaired
-        (padding it is another racy append)". That conflated two different
-        appends. A suffix landing after a peer's record splices
-        ``prefix + their record + suffix`` and destroys both. A lone NEWLINE
-        cannot: peers' records already end in one, so the worst case is a blank
-        line, which every reader skips. Win the race and the orphan becomes its
-        own (unparsable) line with the peer's record intact after it; lose it
-        and the damage is exactly what it would have been anyway. Never worse,
-        often better -- so the one-line repair is worth the append the old
-        comment ruled out on a rule that did not apply to it.
-
-        The damage stays one trailing line rather than cascading, and a short
-        write means the disk is already failing, so there is nothing left to
-        capture anyway.
-
-        A lost record is COUNTED in :attr:`dropped` rather than logged --
-        routing it through ``_telemetry``'s own logging would re-enter this
-        exporter -- so the loss is still observable to anyone who asks.
+        Never retries short writes: a follow-up append can land after another
+        process's record and corrupt both. On a partial write, terminates the
+        orphan prefix with a lone newline (worst case a blank line if a peer
+        wrote first) and retires the writer so later records increment
+        :attr:`dropped` instead of cascading corruption. Lost records are
+        counted, not logged, to avoid re-entering this exporter.
         """
         if self._retired:
             self.dropped += 1
@@ -673,10 +558,9 @@ class _AtomicJsonlWriter:
         return len(value)
 
     def _terminate_orphan(self, written: int) -> None:
-        """Close the line a short write left open at EOF. See :meth:`write`.
+        """Close the line a partial write left open at EOF (see :meth:`write`).
 
-        Only when the write landed SOMETHING: a zero-length write left no
-        orphan, so a newline there would append a blank line for nothing.
+        Skipped on zero-length writes so no stray blank line is appended.
         """
         if written <= 0:
             return
@@ -686,8 +570,8 @@ class _AtomicJsonlWriter:
             pass
 
     def flush(self) -> None:
-        # The record is already in the kernel's hands. Do NOT FlushFileBuffers /
-        # fsync per span -- that would put a disk round-trip on the COM seat.
+        # Already handed to the kernel; skip FlushFileBuffers/fsync to avoid
+        # disk round-trips on the COM seat.
         return
 
     def close(self) -> None:
@@ -705,7 +589,7 @@ def _jsonl_stream(path: Path) -> IO[str]:
     """Atomic-append writer for ``path``, falling back to a buffered append.
 
     Capture must never be the reason a build fails (or goes dark), so a seat
-    without the Win32 extensions still gets its JSONL -- just without the
+    without the Win32 extensions still gets its JSONL, just without the
     interleaving guarantee.
     """
     try:
@@ -715,18 +599,11 @@ def _jsonl_stream(path: Path) -> IO[str]:
 
 
 def _close_jsonl_writer(out: Any, what: str) -> None:
-    """Close an atomic writer, reporting anything it silently dropped.
+    """Close an atomic writer and warn on stderr if any records were dropped.
 
-    ``_AtomicJsonlWriter.write`` swallows a failed append so capture can never
-    fail a build, but a silent drop would leave ``traces.jsonl`` quietly short
-    with no way to tell that from a writer bug. Shutdown is the one moment it is
-    safe to say so: straight to stderr, NOT through this module's own logging,
-    which would re-enter the exporter being shut down.
-
-    Reports at most ONCE. A COM build calls ``shutdown()`` explicitly, but the
-    providers keep their default interpreter-exit callbacks, so each exporter is
-    shut down again at ``atexit`` -- without the latch the same warning would
-    print twice and read as two separate failures.
+    Writes directly to stderr to avoid re-entering this module's logging during
+    shutdown. Latched to warn at most once because explicit ``shutdown()`` and
+    ``atexit`` callbacks can both close the exporter.
     """
     with contextlib.suppress(Exception):
         dropped = int(getattr(out, "dropped", 0) or 0)
@@ -782,15 +659,11 @@ def capture_external_telemetry(trace_provider: Any, log_provider: Any) -> None:
 
 
 class _LiveStderr:
-    """A write proxy that always targets the CURRENT ``sys.stderr``.
+    """Write proxy that resolves ``sys.stderr`` on every call.
 
-    The console handlers bind to this once (at ``configure`` time), but every
-    write resolves ``sys.stderr`` afresh -- so when a caller swaps the stream
-    AFTER import (e.g. ``cut_release``'s release-log ``_Tee``, installed once the
-    run is under way), telemetry logs + span lines follow into the tee and land
-    in the uploaded ``*-release.log``. A plain ``StreamHandler(stream=sys.stderr)``
-    would capture the original object and bypass the tee, dropping the very
-    progress/summary lines the old ``print()`` calls used to leave there.
+    Allows callers that swap ``sys.stderr`` after configuration (such as
+    ``cut_release``'s ``_Tee``) to capture telemetry logs and span lines
+    instead of letting ``StreamHandler`` stay bound to the original stream.
     """
 
     def write(self, s: str) -> int:
@@ -801,25 +674,12 @@ class _LiveStderr:
             sys.stderr.flush()
 
 
-# --------------------------------------------------------------------------- #
-# OTLP export is BATCHED (console + .jsonl stay Simple).                       #
-#                                                                              #
-# Measured on this seat with the Aspire dashboard listening: the FIRST span     #
-# export in a process costs ~2.0 s and the first log record another ~2.0 s      #
-# (HTTP client construction, TLS/urllib3 import, connection setup); every       #
-# subsequent one costs ~1 ms. With OTLP disabled both are ~0 ms. Under a        #
-# SimpleSpanProcessor that ~4 s is paid ON the calling thread -- in a build     #
-# subprocess, while it HOLDS the COM seat, once per process. Across ~110 COM    #
-# tasks that is minutes of a full build spent inside a telemetry client.        #
-#                                                                              #
-# A Batch processor hands export to a background thread, so the cost leaves the #
-# critical path entirely. The trade is that queued records are lost if the      #
-# process dies without flushing -- covered on both exit paths we have:          #
-# ``_session.run_build`` calls :func:`shutdown` after the build session closes,  #
-# and the watchdog flushes before its ``os._exit``. Console and file capture    #
-# deliberately stay on Simple processors: the console must stay live and        #
-# ``traces.jsonl``/``logs.jsonl`` must never lose a record to a queue.          #
-# --------------------------------------------------------------------------- #
+# OTLP export uses Batch processors (console and JSONL stay Simple).
+# The first OTLP span and log exports each cost ~2 s (HTTP/TLS setup; ~1 ms
+# after), which on a Simple processor blocks the COM seat across ~110 tasks.
+# Background batching removes that from the critical path; ``_session.run_build``
+# and the watchdog flush via :func:`shutdown` before exit. Console stays live
+# and JSONL stays synchronous so records are not lost in a queue.
 
 
 def _otlp_protocol(signal: str) -> str:
@@ -1019,7 +879,7 @@ def _new_logger_provider(service: str) -> LoggerProvider:
 def configure(*, console: bool = True, force: bool = False) -> None:
     """Configure once, under a lock: ``_configured`` turns True only after
     processors and handlers are installed, so another thread's first telemetry
-    call waits on the lock rather than running against a half-built state."""
+    call waits on the lock instead of running against a half-built state."""
     global _configured, _configuring
     if _configured and not force:
         return
@@ -1086,9 +946,8 @@ def _configure(*, console: bool) -> None:
 
     # ---- traces -------------------------------------------------------- #
     span_processors: list[Any] = []
-    # Span boundaries are deliberately debug-only: spans have no severity field,
-    # so warning-and-above console modes suppress the whole compact trace tree
-    # while structured span capture remains complete.
+    # Keep span boundaries debug-only: spans have no severity field, so higher
+    # console levels hide the compact trace tree while JSONL/OTLP stays full.
     if want_console and console_level <= logging.DEBUG:
         span_processors.append(
             SimpleSpanProcessor(
@@ -1152,7 +1011,7 @@ def _configure(*, console: bool) -> None:
     pylog.addFilter(_ActivityFilter())
     pylog.propagate = False
     # Bridge into OTel's logs SDK: carries SeverityNumber + the active span's
-    # trace/span id onto every record, so logs and traces correlate -- and files
+    # trace/span id onto every record, so logs and traces correlate, and files
     # each record under the resource of that span.
     pylog.addHandler(
         _ResourceRoutedLoggingHandler(
@@ -1211,19 +1070,12 @@ _anchor_printed = False
 
 
 def _log_utc_anchor(pylog: logging.Logger, stream: logging.Handler) -> None:
-    """State, once per process, what the relative ``[total +step]`` stamps mean.
+    """Print a once-per-process UTC anchor explaining the ``[total +step]`` stamps.
 
-    Without this a leaf log is a list of elapsed seconds with no absolute
-    instant anywhere -- so correlating it with the blob it was uploaded as, or
-    with another worker's log, depends on whichever library happened to print a
-    timestamp. On 2026-09-17 that was the connector library, in LOCAL time,
-    seven hours off the blob metadata it had to be lined up against.
-
-    Written straight to the console stream as a HEADER, not as a log record at a
-    severity chosen to sneak past a filter: the anchor is needed most in the
-    terse (warning-only) mode a farm leaf runs in, where an INFO record would be
-    dropped. The structured sinks get it as a real INFO record as well, and the
-    banner prints at most once per process so a reconfigure cannot double it.
+    Correlates elapsed-seconds leaf logs with Azure blob metadata and other
+    workers (a local-time connector log on 2026-09-17 appeared seven hours off).
+    Written directly to the console stream as a header so warning-only farm logs
+    still include it, and emitted as an INFO record for structured sinks.
     """
     global _anchor_printed
     message = (
@@ -1242,17 +1094,11 @@ _loguru_sink_id: int | None = None
 
 
 def _use_utc_in_loguru() -> None:
-    """Make the connector library's loguru lines UTC too.
+    """Reconfigure ``solidworks_mcp``'s loguru sink to emit UTC timestamps.
 
-    ``solidworks_mcp`` logs through loguru, whose default sink stamps LOCAL time
-    (``2026-09-17 21:58:42`` for an event whose blob reads ``04:59:59Z``). Its
-    lines land in the same leaf log as ours, so they are normalised here rather
-    than left as the one local-time island in an otherwise UTC record.
-
-    Idempotent: loguru hands out a NEW id per ``add``, so a reconfigure removes
-    the sink this module installed before installing another, and the default
-    sink (id 0) is removed only if it is still there. Telemetry must never break
-    a build, so every step is best-effort.
+    Replaces loguru's default local-time sink (id 0 on first call, or the prior
+    sink id on reconfigure) so connector lines match the rest of the UTC leaf log.
+    Best-effort; never raises.
     """
     global _loguru_sink_id
     with contextlib.suppress(Exception):
@@ -1268,7 +1114,7 @@ def _use_utc_in_loguru() -> None:
             ),
             # dodo already sets LOGURU_LEVEL in every COM child from
             # HARMONIC_VERBOSITY (warning by default), and loguru's own default
-            # sink honoured it. Re-registering the sink must not quietly restore
+            # sink honoured it. Re-registering the sink must not silently restore
             # connector INFO chatter to a warning-only leaf log, so the
             # established variable is what governs; the level is normalised
             # because loguru rejects a lowercase name.
@@ -1285,8 +1131,8 @@ def _provider_for_service(service: str):
     """The ``TracerProvider`` whose resource names ``service``, built lazily and cached.
 
     An OTel resource is fixed at provider creation and there is no per-span
-    resource, so each ``service.name`` this process emits under -- its own stage,
-    a stage relabelled by :func:`set_service`, ``build-infra`` -- gets a provider
+    resource, so each ``service.name`` this process emits under (its own stage,
+    a stage relabelled by :func:`set_service`, ``build-infra``) gets a provider
     of its own. All of them emit through the shared processors (see
     :class:`_SharedSpanProcessors`), so their spans ride the same console stream,
     ``traces.jsonl`` and OTLP exporter; only the resource differs. Context
@@ -1308,18 +1154,13 @@ def _logger_provider_for_service(service: str):
 
 
 class _ResourceRoutedLoggingHandler(LoggingHandler):
-    """OTel logging bridge that files a record under the resource of its SPAN.
+    """OTel logging bridge that routes each record to its active span's resource.
 
-    One ``LoggingHandler`` is bound to one provider, and so to one resource: this
-    process's stage. But the doit parent writes most of its lines under spans of
-    OTHER resources -- ``[cache]`` under ``cache.probe``/``cache.store``, ``[sw]``
-    under ``sw.ensure_ready`` (``build-infra``), launch/failure lines under a
-    ``task <label>`` span (the stage) -- and all of them landed on the umbrella
-    ``harmonic-analyzer`` resource: 76.9k rows in the 30 days to 2026-09-28,
-    49.9k of them ``[cache]``, so App Insights could not put a build-infra log
-    beside its build-infra span. A record now takes the ``service.name`` of the
-    active span's resource, or the explicit ``service=`` of a record written
-    outside any such span; otherwise this process's own.
+    A single ``LoggingHandler`` binds to one provider, which would file doit
+    parent logs under ``harmonic-analyzer`` instead of ``build-infra`` or the
+    task stage (76.9k rows in 30 days to 2026-09-28, 49.9k ``[cache]``).
+    Routes by explicit ``service=``, then the active span's ``service.name``,
+    falling back to this process's resource.
     """
 
     def emit(self, record: logging.LogRecord) -> None:
@@ -1339,18 +1180,13 @@ def get_tracer(name: str = _SERVICE_NAME, *, service: str | None = None):
 
 
 def set_service(name: str, *, force: bool = False) -> None:
-    """Relabel this process's telemetry resource (``service.name``) to ``name``.
+    """Relabel this process's ``service.name`` resource and ``OTEL_SERVICE_NAME``.
 
-    Every later span and log record of this process's own is served by the
-    provider of the new resource (:func:`_provider_for_service`), and children
-    inherit the label through ``OTEL_SERVICE_NAME``. Call it BEFORE the first span
-    so every span in the process carries the new resource.
-
-    FALLBACK-ONLY by default: it does nothing once the process already carries a
-    NON-default label -- so a child that inherited a precise ``OTEL_SERVICE_NAME``
-    from dodo (``_stage_name``) keeps it, and a coarse self-derived fallback from
-    ``run_build`` never clobbers it. Pass ``force=True`` to relabel unconditionally.
-    No-op when ``name`` is empty or already active."""
+    Call before the first span so all process spans and child processes inherit
+    the label. By default acts as a fallback only, keeping any non-default label
+    inherited from dodo's ``_stage_name``; pass ``force=True`` to override.
+    No-op if ``name`` is empty or already active.
+    """
     global _service_name
     if not name or name == _service_name:
         return
@@ -1387,15 +1223,10 @@ def _log_extra(fields: Mapping[str, Any], service: str | None) -> dict[str, Any]
     return {**(extra or {}), _SERVICE_RECORD_ATTR: service}
 
 
-# A log record's ``code.*`` attributes (``code.function.name`` / ``code.file.path`` /
-# ``code.line.number`` in App Insights) are how a dark stretch of a build span maps
-# back to code: the gap before a record is the work its caller just finished. The
-# logging call sits in the helpers below, so every record used to name THIS module:
-# all 725k worker log rows in the 30 days to 2026-09-27 read ``success`` / ``info`` /
-# ``debug`` / ... in ``_telemetry.py``. :func:`_caller_stacklevel` points the record
-# at the first frame outside the plumbing instead: this module, contextlib's span
-# context managers, and ``_check``'s pure pass-through aliases (``log`` / a passing
-# ``check``).
+# Point log ``code.*`` attributes at the caller frame outside telemetry plumbing
+# (this module, contextlib span wrappers, and ``_check`` pass-throughs ``log``
+# and ``check``) so App Insights attributes gaps to build code, not
+# ``_telemetry.py`` (725k rows in 30 days to 2026-09-27).
 _PLUMBING_FILES = frozenset(
     os.path.normcase(os.path.abspath(path)) for path in (__file__, contextlib.__file__)
 )
@@ -1417,8 +1248,8 @@ def _is_plumbing(frame: Any) -> bool:
 def _caller_stacklevel() -> int:
     """``stacklevel`` for a logger call made by one of the helpers below.
 
-    ``logging``'s level 1 is the frame that called the logger -- the helper, i.e.
-    this function's caller -- and each level above it is one frame further out."""
+    ``logging``'s level 1 is the frame that called the logger (the helper, i.e.
+    this function's caller), and each level above it is one frame further out."""
     level = 1
     frame = sys._getframe(1)
     with contextlib.suppress(Exception):
@@ -1428,9 +1259,8 @@ def _caller_stacklevel() -> int:
     return level
 
 
-# ``service`` files a record written OUTSIDE any span of that resource under it
-# anyway (a build-infra line logged after its span closed); inside a span the
-# record already takes the span's resource.
+# ``service`` routes records logged outside a span (e.g. build-infra lines after
+# their span closes); inside a span, records inherit the span's resource.
 def debug(message: str, *, service: str | None = None, **fields: Any) -> None:
     get_logger().debug(
         message, extra=_log_extra(fields, service), stacklevel=_caller_stacklevel()
@@ -1473,14 +1303,11 @@ ok = success
 
 
 def event(name: str, **attributes: Any) -> None:
-    """Record a point-in-time OTel span EVENT on the CURRENT span (best-effort).
+    """Record a point-in-time OTel span event on the current span (best-effort).
 
-    Prefer this over a standalone log record for a moment that belongs to a span's
-    timeline -- a cache hit/miss, a mate flip-recovery, a driver re-engagement --
-    so the trace timeline shows *when within the span* it happened and carries its
-    structured attributes, instead of the fact living only in a correlated but
-    separate log stream. No-op when no span is recording, so a caller never has to
-    guard; and swallows any error, since telemetry must never break a build."""
+    Use for moments tied to a span's timeline (cache hit/miss, mate flip
+    recovery, driver re-engagement) so structured attributes appear in the
+    trace timeline. No-op when no span is recording; never raises."""
     with contextlib.suppress(Exception):
         span = trace.get_current_span()
         if span is not None and span.get_span_context().is_valid:
@@ -1488,12 +1315,11 @@ def event(name: str, **attributes: Any) -> None:
 
 
 def annotate(**attributes: Any) -> None:
-    """Set attributes on the CURRENT span (best-effort, like :func:`event`).
+    """Set attributes on the current span (best-effort, like :func:`event`).
 
-    The per-item counterpart of a child span: a helper that runs thousands of
-    times per build records its sub-step timings here instead of opening a
-    child span per step, which would flood the trace (see AGENTS.md, "Right
-    granularity"). No-op when no span is recording; never raises."""
+    Use for high-frequency helpers instead of opening a child span per item
+    (see AGENTS.md, "Right granularity"). No-op when no span is recording;
+    never raises."""
     with contextlib.suppress(Exception):
         span = trace.get_current_span()
         if span is not None and span.get_span_context().is_valid:
@@ -1540,7 +1366,7 @@ def _fill_error_cause(span: Any, description: str | None) -> None:
     raising body gets.
 
     ``_session.run_build`` run standalone catches the build's exception, records it
-    on its ``build.<target>`` root, sets ERROR and returns normally -- so the root
+    on its ``build.<target>`` root, sets ERROR and returns normally, so the root
     exits clean and the raising branch of :func:`_exit_span` never sees the cause.
     The cause is taken from the newest recorded ``exception`` event, else the status
     description (``error.type`` is then OTel's ``_OTHER``). A cause the code already
@@ -1607,8 +1433,8 @@ def span(
     """Span context manager that leaves no gaps.
 
     On a clean exit the span status is set OK; on an exception it records the
-    exception, marks the span ERROR, emits an ERROR log, then re-raises — so a
-    failure is always attributable to a span rather than vanishing.
+    exception, marks the span ERROR, emits an ERROR log, then re-raises, so a
+    failure is always attributable to a span instead of vanishing.
     Sampler-dropped spans are no-ops: their cleanup preserves the body's return
     value or exception without requiring SDK-only readable span attributes.
 
@@ -1660,30 +1486,19 @@ def traced(name: str, *, label_param: str | None = None):
     return deco
 
 
-# --------------------------------------------------------------------------- #
-# Adapter instrumentation.                                                    #
-# --------------------------------------------------------------------------- #
-# Build scripts call the SolidworksMCP adapter directly
-# (``adapter.create_cut_extrude(...)``) far more often than through a traced
-# focused helper. 42.9 h of ``part.build``'s 79.4 h in the 30 days to 2026-09-27
-# fell in no child span, and log-gap attribution put ~9 h of that on these direct
-# feature/sketch/document calls.
+# Adapter instrumentation: build scripts often call PyWin32Adapter directly
+# (42.9 h of 79.4 h in ``part.build`` over 30 days to 2026-09-27 had no child
+# span, ~9 h from direct feature/sketch/document calls).
 
-# The adapter class the build processes construct (``_session.run_build``).
+# The adapter class build processes construct (``_session.run_build``).
 _ADAPTER_MODULE = "solidworks_mcp.adapters.pywin32_adapter"
 _ADAPTER_CLASS = "PyWin32Adapter"
 
-# Methods that each create, regenerate, load or write a whole feature or
-# document -- one call per modelling STEP, seconds each. Per-entity sketch calls
-# (``add_line``, ``add_sketch_constraint``, ``add_sketch_dimension``, ...) and
-# per-value reads/writes are deliberately absent: they run hundreds of times per
-# build at a few ms, the per-item flood AGENTS.md forbids, and the traced
-# ``sketch.*`` / ``param.*`` helpers already group them. ``get_mass_properties``
-# is in: 31 modules outside ``diagnostics/`` call it, most directly rather than
-# through ``check.volume``, and log-gap attribution billed 0.9 h of dark
-# ``part.build`` time to it.
-# ``test_telemetry`` pins every name here to a method on the real class, so an
-# adapter rename fails loud instead of silently going dark.
+# Whole-feature and document methods (seconds each). High-frequency sketch and
+# parameter calls stay unspanned to avoid trace flooding; ``sketch.*`` and
+# ``param.*`` helpers group them. ``get_mass_properties`` is included because
+# 31 non-diagnostic modules call it directly (~0.9 h of unattributed time).
+# ``test_telemetry`` verifies every name exists on ``PyWin32Adapter``.
 ADAPTER_TRACED_METHODS = frozenset(
     {
         # documents
@@ -1757,11 +1572,9 @@ def _traced_adapter_method(name: str, method: Any) -> Any:
     def traced_call(self: Any, *args: Any, **kwargs: Any) -> Any:
         with span(span_name, arg=_adapter_arg(args)) as sp:
             result = method(self, *args, **kwargs)
-            # The adapter RETURNS its failures (``AdapterResult`` with an error
-            # status) and callers often probe with them -- ``build_dt_cone_gear`` tries
-            # several axis candidates for one pattern. The status is an attribute,
-            # not an ERROR span: the caller's ``check`` raises inside its own span
-            # when a failure matters.
+            # The adapter returns failures via AdapterResult and callers probe
+            # with them (e.g. build_dt_cone_gear trying axis candidates). Record
+            # status as attributes; the caller's ``check`` raises when fatal.
             status = getattr(result, "status", None)
             if status is not None and not getattr(result, "is_success", True):
                 with contextlib.suppress(Exception):
@@ -1783,8 +1596,8 @@ def instrument_adapter(cls: type) -> int:
     The OpenTelemetry instrumentation-library pattern (``RequestsInstrumentor``):
     the adapter is vendored in ``cad/scripts/solidworks_mcp``, in the import
     closure (and so the cache key) of every COM task, and a span there would
-    re-key them all. Wrapping from here re-keys none -- this module is
-    recipe-inert -- and a wrapper only times the call: same arguments, same
+    re-key them all. Wrapping from here re-keys none (this module is
+    recipe-inert), and a wrapper only times the call: same arguments, same
     result, same exception. Idempotent; returns how many methods it wrapped."""
     wrapped = 0
     for name in sorted(ADAPTER_TRACED_METHODS):
@@ -1834,28 +1647,16 @@ def _instrument_loaded_adapter() -> None:
 def build_session(
     label: str, /, **attributes: Any
 ) -> Generator[Span | None, None, None]:
-    """Root context for a build *process* (``_session.run_build``).
+    """Root context for a build process (``_session.run_build``).
 
-    Under the doit spine a parent trace context is injected (``TRACEPARENT``), so
-    this CONTINUES that trace: the build's operation spans attach directly to the
-    doit task span and we yield ``None`` — no second ``build.<target>`` layer
-    duplicating the task. Run standalone (no parent), it opens a local
-    ``build.<target>`` root (``label`` is the part/assembly target, so a standalone
-    trace title says WHICH part) so nothing is unparented, and yields that span so
-    the caller can mark it ERROR on failure.
+    When ``TRACEPARENT`` is set (under doit), attaches to the parent trace and
+    yields ``None`` so operation spans nest directly under the task span.
+    Standalone runs open a ``build.<label>`` root span and yield it.
 
-    Also instruments the SolidworksMCP adapter class when the process has loaded
-    it (:func:`instrument_adapter`): ``run_build`` imports ``PyWin32Adapter``
-    before it opens the session, so every COM build, drawing, verify and export
-    process gets ``adapter.<method>`` spans without a line changed in a recipe.
-
-    A ``SystemExit`` (or other non-``Exception``) leaving the block -- the
-    startup gate's ``SeatNotReady``, exit 89 -- skips the caller's own
-    post-session :func:`shutdown`, and OTLP export is batched, so the spans and
-    logs that explain the exit would be lost. So on that path this names the
-    exit on the console and in ``logs.jsonl``, then flushes, AFTER the root has
-    closed, before re-raising. An ``Exception`` never reaches here from
-    ``run_build`` (it returns an exit code), so the normal path flushes once.
+    Instruments ``PyWin32Adapter`` if already imported (:func:`instrument_adapter`).
+    On non-``Exception`` exits such as ``SystemExit`` (e.g. ``SeatNotReady``,
+    exit 89), logs the exit and flushes batched OTLP exporters after closing
+    the root span before re-raising.
     """
     configure()
     _instrument_loaded_adapter()
@@ -1864,11 +1665,9 @@ def build_session(
         if parent is not None:
             token = otel_context.attach(parent)
             try:
-                # Inside the attached parent context, so this process's spawn +
-                # import cost is billed to the REMOTE task span that paid for it
-                # -- and before any local span is opened, since a back-dated
-                # startup span parented under a span that started later reads
-                # as a malformed waterfall.
+                # Run inside the attached parent context before any local span
+                # starts so back-dated startup spans bill to the parent task
+                # span without timestamp inversion.
                 record_process_startup()
                 yield None
             finally:
@@ -1893,29 +1692,20 @@ def build_session(
 
 
 _startup_recorded = False
-# A stamp older than this is not our parent's -- it is a stale value inherited through
-# some intermediate process -- so it is ignored rather than drawn as an absurd span.
+# A stamp older than this is not our parent's (it is a stale value inherited through
+# some intermediate process), so it is ignored instead of drawn as an absurd span.
 _STARTUP_SANITY_S = 3600.0
 
 
 def record_process_startup() -> None:
-    """Account for the DARK region between a parent spawning this process and the
-    first span this process opens: process creation, interpreter boot, and the whole
-    import graph. Measured at ~2-5 s per COM task on the SolidWorks seat -- so a
-    ``task part:<stem>`` span that read 36 s had ~5 s of it unexplained, sitting
-    between the task span's start and ``sw.connect``.
+    """Emit back-dated startup spans covering spawn, boot, and imports (~2-5 s/task).
 
-    Emitted as ``proc.startup`` with two children -- ``proc.launch`` (spawn +
-    interpreter, up to the moment THIS module was imported) and ``proc.import`` (the
-    rest of the import graph and the entry preamble) -- so the split between "Windows
-    made a process" and "python read our code" is visible rather than inferred.
-
-    The timestamps are all in the past, which is precisely the case OTel's
-    creation-time ``start_time`` argument exists for ("SHOULD only be set when span
-    creation time has already passed"): nothing here mutates a live span. Call it
-    once the parent's trace context is attached, so the spans land in the parent's
-    trace; a second call, or a process no parent stamped (a standalone run), is a
-    no-op. Best-effort -- never raises."""
+    Records ``proc.startup`` with children ``proc.launch`` (parent spawn to
+    module import) and ``proc.import`` (import to first span) using OTel
+    creation-time ``start_time`` timestamps in the past. Call once after
+    attaching the parent trace context; repeated calls or runs without
+    :data:`SPAWN_ENV` are no-ops. Best-effort; never raises.
+    """
     global _startup_recorded
     if _startup_recorded:
         return
@@ -1953,15 +1743,10 @@ def record_process_startup() -> None:
 
 
 def inject_env(env: Mapping[str, str] | None = None) -> dict[str, str]:
-    """Return a copy of ``env`` (default ``os.environ``) with the active span's
-    W3C trace context injected (``TRACEPARENT`` / ``TRACESTATE``), ready to hand
-    to a subprocess so its root span continues this trace instead of starting a
-    detached one. Best-effort: returns the env unchanged if injection fails.
-
-    Also stamps :data:`SPAWN_ENV` with the launch instant, so the child can bill its
-    own spawn + import cost to the trace (:func:`record_process_startup`) instead of
-    leaving a dark gap before its first span. Stamped HERE, the one chokepoint every
-    subprocess launch already goes through, so a new launcher gets it for free."""
+    """Return a copy of ``env`` (default ``os.environ``) with W3C trace context
+    (``TRACEPARENT`` / ``TRACESTATE``) and :data:`SPAWN_ENV` stamped for a child
+    process so its spans and startup cost attach to this trace. Best-effort.
+    """
     # Configure first: it pins the resolved OTLP endpoints into os.environ, so the
     # child inherits that decision instead of probing the collector again.
     configure()
@@ -1996,8 +1781,8 @@ def _parent_context_from_env() -> Any | None:
 @contextlib.contextmanager
 def run_pipeline_span(stage: str, /, **attributes: Any) -> Generator[Span, None, None]:
     """Root span for a whole process invocation (a build script, a doit action,
-    a verify suite). Opening this first guarantees every later span has a parent
-    — the outermost wrapper that closes the last gap in the trace.
+    a verify suite). Opening this first guarantees every later span has a parent,
+    acting as the outermost wrapper that closes the last gap in the trace.
 
     If a parent process injected a trace context into the environment (the doit
     spine does, via :func:`inject_env`), the root span continues that remote
@@ -2019,17 +1804,13 @@ def run_pipeline_span(stage: str, /, **attributes: Any) -> Generator[Span, None,
 
 
 def shutdown() -> None:
-    """Flush + close the shared processors (force-flush exporters). Best-effort.
+    """Flush and close shared span and log processors (best-effort).
 
-    Covers BOTH signals: OTLP export is batched (see the block above
-    :func:`_otlp_span_processor`), so anything still queued -- spans AND log records
-    -- is only delivered because this runs. It is the reason the batch trade is safe:
-    ``_session.run_build`` calls this after the build session closes, the watchdog
-    calls it before ``os._exit``, and it is registered at exit on import (before any
-    other module's exit hook, so it runs after them). Every provider emits through
-    these processors, so no provider needs shutting down; they are retired, so a
-    later record goes nowhere instead of into a closed exporter, and the exit hook
-    never closes them twice. A process that never configured has nothing to flush."""
+    Required for batched OTLP export (spans and logs); called after
+    ``_session.run_build``, before watchdog ``os._exit``, and via ``atexit``.
+    Retires processor tuples before closing so later records are dropped safely
+    and repeated calls are no-ops.
+    """
     global _span_processors, _log_processors
     retired = (*_span_processors, *_log_processors)
     _span_processors = _log_processors = ()
@@ -2038,6 +1819,6 @@ def shutdown() -> None:
             processor.shutdown()
 
 
-# Registered on import so it runs AFTER exit hooks registered later, such as
+# Registered on import so it runs after later exit hooks, such as
 # ``_artifact_cache._join_prewarm``, which still emit telemetry.
 atexit.register(shutdown)

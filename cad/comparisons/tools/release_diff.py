@@ -7,23 +7,23 @@
 Two ID-independent comparisons per part, neither of which cares about STEP
 entity renumbering or line order:
 
-  (3b) BOOLEAN CUT on the STEP solids -- exact "what changed":
+  (3b) BOOLEAN CUT on the STEP solids (exact "what changed"):
        removed = volume(A - B), added = volume(B - A). Both ~0  => identical
        solids; the leftovers are exactly the material that came/went.
 
-  (3c) MESH DEVIATION on the STL meshes -- tolerance-based "how much / where":
+  (3c) MESH DEVIATION on the STL meshes (tolerance-based "how much / where"):
        symmetric Hausdorff distance (max of directed A->B and B->A nearest-
        surface distances) plus mean deviation, in mm.
 
 Bundles are read straight from the GitHub release zips over HTTP range
-requests -- only the central directory and the needed members are fetched,
+requests: only the central directory and the needed members are fetched,
 never the whole 460 MB asset.
 
 The current identity map composes active and retired release provenance with the
 sealed historical map. Retired rows reserve identities without reactivating CAD
 or API entries. Configured families (shared vendor groups and parent-scoped
 configured kits) converge by exact member configuration, retaining every
-historical candidate rather than selecting one clone. Bare configured-family
+historical candidate instead of selecting one clone. Bare configured-family
 neutral files represent only their declared active member. Configuration/stretch
 qualifiers remain distinct. ``--parts`` accepts historical or current geometry
 mesh keys, not archive-role-local selectors or native Component2.Name2 paths.
@@ -509,8 +509,8 @@ def boolean_cut(tag_a, tag_b, base_a, base_b):
 def _query_points(mesh, n=40000):
     """Deterministic feature points (vertices) + surface samples, capped at n.
 
-    Vertices are corners/edges -- where the max surface deviation almost always
-    sits -- so including them keeps a small local change from being missed when
+    Vertices are corners/edges (where the max surface deviation almost always
+    sits), so including them keeps a small local change from being missed when
     no random sample lands on it. Capped at n points (a huge mesh's vertices are
     strided deterministically) to bound work; samples top up the budget.
     """
@@ -524,7 +524,7 @@ def _surface_dist(dst, pts, budget=4_000_000):
     """Nearest point-to-surface distance for each pt, chunked.
 
     trimesh's closest-point is brute force (O(points x triangles)), so query in
-    chunks sized to keep points*triangles under ``budget`` -- bounds peak memory
+    chunks sized to keep points*triangles under ``budget``, bounding peak memory
     regardless of how many query points or triangles a mesh has.
     """
     chunk = max(256, budget // max(1, len(dst.faces)))

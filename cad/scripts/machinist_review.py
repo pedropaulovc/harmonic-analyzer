@@ -648,8 +648,8 @@ def build_codex_command(
         # Legacy request, not proven removal: Codex 0.159.1 still declares
         # functions.apply_patch as a custom freeform tool with this switch false.
         "features.apply_patch_freeform": False,
-        # Authoritative rollout evidence rejects every residual builtin call,
-        # including patches, clocks and image generation, not just --json items.
+        # Authoritative rollout evidence rejects every residual builtin call:
+        # patches, clocks, image generation, and --json items alike.
         "features.view_image": False,
         "features.goals": False,
         "features.image_generation": False,

@@ -1,11 +1,9 @@
-"""The sketch-closure VERDICT: did a just-closed profile close, and did it merge?
+"""Sketch closure checks: verify whether a closed profile formed loops and merged endpoints.
 
-TRACKED, unlike its forensic neighbour ``_seat_forensics``: a build RAISES on this
-verdict mid-authoring (``diag_mcmaster_lib.assert_profile_closed``), so it is
-part of every recipe that reads it. A stricter reading must invalidate the
-artefacts an older reading passed -- identical inputs must give an identical
-verdict -- which a recipe-inert module could not guarantee. The failure capture
-reads the same census (:func:`_sketch_state`) from here.
+Tracked as a recipe dependency (unlike ``_seat_forensics``) because builds raise
+on this verdict mid-authoring (``diag_mcmaster_lib.assert_profile_closed``), so
+stricter checks must invalidate cached parts. Failure capture also reads
+:func:`_sketch_state` from here.
 """
 
 from __future__ import annotations
@@ -37,19 +35,13 @@ _COINCIDENT_TOL_M = 1e-9
 
 
 def _resolve_sketch(adapter: Any, sketch: Any | None) -> tuple[Any | None, str]:
-    """The sketch to inspect and its NAME: a caller-supplied dispatch, a named
-    feature's sketch, or (default) the last profile sketch the document exited.
+    """Resolve the sketch to inspect and its feature name.
 
-    The name is RETURNED rather than read off the sketch, because ``ISketch``
-    does not declare ``Name``: it is an ``IFeature`` property (dispid 1,
-    ``(8, 0)`` VT_BSTR) and appears in neither ``ISketch``'s ``_prop_map_get_``
-    nor any of its 103 methods, so a ``Name`` read on a sketch yields nothing
-    on a real seat however it is spelled. Same rule ``diag_dump_part``'s entity
-    walk already follows ("a face has no Name and goes the GetFeature route").
-    ``ISketch`` offers no route back to its feature either, so the identity has
-    to come from the side that resolved it; when nothing resolved it by name (a
-    caller's live dispatch, or ``GetActiveSketch2``) the name is genuinely
-    unknown and :func:`_sketch_state` omits it rather than reporting blank.
+    Accepts a live dispatch, a feature name, or ``None`` (the last exited
+    ``ProfileFeature``). Returns the name alongside the sketch because
+    ``ISketch`` does not expose ``Name`` (it lives on ``IFeature``) and offers
+    no back-reference to its feature. Returns ``""`` when resolved from a live
+    dispatch or ``GetActiveSketch2``.
     """
     if sketch is not None and not isinstance(sketch, str):
         return sketch, ""
@@ -72,14 +64,12 @@ def _resolve_sketch(adapter: Any, sketch: Any | None) -> tuple[Any | None, str]:
 
 
 def _point_census(sketch: Any) -> dict[str, Any]:
-    """Sketch points vs DISTINCT sketch-point positions.
+    """Compare total sketch points against distinct point positions.
 
-    This is the inference fingerprint. A closed N-segment chain whose
-    exactly-coincident endpoints MERGED keeps N sketch points, all at distinct
-    places; the same chain authored with inference off keeps 2N points sitting in
-    coincident pairs, no contour closes, and a boss-extrude of it returns
-    ``None``. ``coincident_point_pairs > 0`` therefore reads "the endpoints did
-    not merge" straight off the artefact, with no re-run.
+    A closed N-segment chain with merged endpoints has N points at N distinct
+    positions; with unmerged endpoints it has 2N points in coincident pairs and
+    fails to close contours. ``coincident_point_pairs > 0`` indicates unmerged
+    endpoints.
     """
     points = list(sketch.GetSketchPoints2() or [])
     places: list[tuple[float, float, float]] = []
@@ -100,15 +90,12 @@ def _point_census(sketch: Any) -> dict[str, Any]:
 def _sketch_state(
     adapter: Any, sketch: Any | None, expected_points: int | None = None
 ) -> dict[str, Any]:
-    """Contour/region/point census of the sketch a failing feature consumed.
+    """Collect contour, region, and point counts for a sketch.
 
-    ``contour_count``/``region_count`` are the direct answer to "did this profile
-    close?" -- an open loop yields neither -- and the point census
-    (:func:`_point_census`) says whether the endpoints merged, which is WHY.
-    This is the EARLIEST detectable symptom: ``exit_sketch`` accepts an open
-    profile silently and the failure only surfaces a whole feature later, as
-    ``FeatureExtrusion3`` returning ``None`` with no record of which endpoint
-    failed to merge.
+    ``contour_count`` and ``region_count`` report whether the profile closed;
+    :func:`_point_census` reports whether endpoints merged. Checking immediately
+    after ``exit_sketch`` catches open profiles before a later
+    ``FeatureExtrusion3`` returns ``None``.
     """
     resolved, name = _resolve_sketch(adapter, sketch)
     if resolved is None:
@@ -128,21 +115,19 @@ def _sketch_state(
         # Absent, not blank, when nothing resolved the sketch by name: a "name"
         # that is always "" reads in the artefact as "the seat would not tell
         # us", a claim no read was ever made to support. Same rule the point
-        # census follows -- a number nobody measured is omitted, not defaulted.
+        # census follows: a number nobody measured is omitted, not defaulted.
         state["name"] = name
     status = adapter._attempt(lambda: int(resolved.GetConstrainedStatus()), default=None)
     state["constrained_status"] = status
     state["constrained"] = _CONSTRAINED_STATUS.get(status, "unknown")
     try:
         state.update(_point_census(resolved))
-    except Exception as exc:  # noqa: BLE001 - a lost census must SAY it was lost
+    except Exception as exc:  # noqa: BLE001 - record census failure explicitly
         state["point_census_error"] = f"{type(exc).__name__}: {exc}"
     if expected_points is not None:
-        # Compare against the POINT COUNT, not the distinct positions: coincident
-        # endpoints occupy the SAME place whether or not they merged, so distinct
-        # positions are identical in both cases and only the point count moves
-        # (N when merged, 2N when not). >0 means merges the author declared MUST
-        # happen did not.
+        # Compare against point_count, not distinct positions: coincident
+        # endpoints share one position either way, so only point_count moves
+        # (N when merged, 2N when unmerged). Values > 0 mean missed merges.
         state["expected_distinct_points"] = expected_points
         points = state.get("point_count")
         if isinstance(points, int):
@@ -154,20 +139,11 @@ def _sketch_state(
 def log_profile_geometry(
     label: str, points: Sequence[Sequence[float]]
 ) -> dict[str, Any]:
-    """Log what a profile was AUTHORED to be, computed in Python, before COM.
+    """Log authored profile endpoint counts and expected merges before COM.
 
-    Per-entity authoring logs are not uniform today: ``shank``, ``hex`` and
-    ``cutter`` log every ``add_line`` with coordinates, while ``washer``,
-    ``trim``, ``helix seed``, ``runout``, ``dash0/1/2`` and ``logo`` log nothing
-    -- and the profile that failed on 2026-09-17 was in the silent group, so the
-    recovered log could not say whether it closed into two loops, nine open
-    segments, or none. One line per profile makes a SUCCESS comparable with a
-    failure, which is the whole point of recording it.
-
-    This is the AUTHOR's intent: how many endpoints were emitted, how many
-    distinct places they occupy, and therefore how many coincidences the author
-    is asking the seat to merge. Compare it against the seat's own verdict from
-    :func:`record_sketch_closure` -- intent from Python, outcome from COM.
+    Records total emitted endpoints, distinct coordinates, and expected merges
+    in one line per profile so passing and failing runs can be compared against
+    :func:`record_sketch_closure`.
     """
     places = [
         tuple(round(float(value) / _COINCIDENT_TOL_M) * _COINCIDENT_TOL_M for value in point)
@@ -196,24 +172,13 @@ def record_sketch_closure(
     expected_points: int | None = None,
     expect_contours: int | None = None,
 ) -> dict[str, Any]:
-    """Read a just-closed sketch's CLOSURE VERDICT once, log it, and return it.
+    """Read a just-closed sketch's closure verdict once, log it, and return it.
 
-    On 2026-09-17 ``exit_sketch logo`` returned OK, ``Sketch11`` was created and
-    renamed, and ``FeatureExtrusion3`` found no usable contour 1.9 s later.
-    Between those two events nothing was recorded, so a four-hour investigation
-    replaced what one line of log would have said: the seat accepted a sketch
-    with no closed loop.
-
-    Read ONCE, consumed twice: the returned dict is the same shape the failure
-    capture records, so a caller's fail-safe guard decides whether to raise from
-    THIS verdict rather than issuing its own second read of an API whose return
-    shape is disputed (``ISketch.CheckFeatureUse``). Callers should pass the
-    verdict's ``contour_count``/``unmerged_points`` to
-    :func:`capture_com_failure` as context instead of re-reading the sketch.
-
-    Never raises: a verdict that cannot be read logs ``unknown`` and returns what
-    it has, because a sketch that would have built must not fail on the way to
-    being described. Deciding to FAIL on a bad verdict is the caller's job.
+    Returns the same dict shape used by failure capture so callers can guard on
+    this verdict and pass ``contour_count``/``unmerged_points`` into
+    :func:`capture_com_failure` without re-reading ``ISketch.CheckFeatureUse``.
+    Never raises: an unreadable verdict logs ``unknown`` and leaves enforcement
+    to the caller.
     """
     verdict = adapter._attempt(
         lambda: _sketch_state(adapter, sketch, expected_points), default=None
@@ -223,10 +188,7 @@ def record_sketch_closure(
         return {"sketch": label, "closure": "unknown"}
     contours = verdict.get("contour_count")
     unmerged = verdict.get("unmerged_points")
-    # Tri-state on purpose: "open" is a MEASUREMENT (the seat reported zero
-    # contours) and "unknown" is the absence of one. Collapsing them would put a
-    # verdict in the log that nothing measured -- the exact move that made
-    # 2026-09-17 unfalsifiable.
+    # Keep "open" (measured 0 contours) distinct from "unknown" (unreadable).
     readable = isinstance(contours, int)
     closed = readable and contours > 0
     verdict = {

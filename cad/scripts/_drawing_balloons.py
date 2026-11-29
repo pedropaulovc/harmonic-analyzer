@@ -53,24 +53,12 @@ _BALLOON_LANDING_TOLERANCE_M = 0.0002
 def _min_angular_gap(
     ring_radius: float, balloon_radius: float, *, clearance: float
 ) -> float:
-    """Smallest angle between two balloon centres that keeps their circles apart.
+    """Return the minimum angular separation between adjacent balloon centres.
 
-    Separation is set against the SQUARE the audit boxes a balloon with, not the
-    circle the sheet draws: :func:`_note_element` boxes the circle's circumscribed
-    square, and two such squares whose centres lie on a ring DIAGONAL still
-    intersect after their circles have parted -- ``dx = dy = d/sqrt(2)``, so they
-    only clear once ``d >= 2*sqrt(2)*balloon_radius``. Separating to ``2*r`` (the
-    circles just touching) measured 9 overlaps on pen-assembly: correct about the
-    ink, wrong about the checker. Placement must satisfy the model that grades it.
-
-    Measured against ARC length rather than the true chord, which is conservative
-    (arc >= chord) and avoids a domain error as the required separation
-    approaches the ring's diameter.
-
-    ``ring_radius`` must be the ring ellipse's SMALLER semi-axis: a point's local
-    speed along the ellipse is ``sqrt(Rx^2 sin^2 t + Ry^2 cos^2 t)``, whose
-    minimum is ``min(Rx, Ry)`` -- so using it can only over-separate, never leave
-    two circles touching.
+    Sized for circumscribed squares (what ``_note_element`` audits), which
+    require ``d >= 2 * sqrt(2) * balloon_radius`` along a ring diagonal. Uses
+    arc length (conservative vs chord) against the ring ellipse's smaller
+    semi-axis ``min(Rx, Ry)``.
     """
     if ring_radius <= 0.0:
         raise ValueError("balloon spread: ring radius must be positive")
@@ -78,49 +66,20 @@ def _min_angular_gap(
 
 
 def _wrap_angle(angle: float) -> float:
-    """Fold ``angle`` back into ``(-pi, pi]`` -- the range ``atan2`` returns."""
+    """Fold ``angle`` back into ``(-pi, pi]``, the range ``atan2`` returns."""
     return (angle + math.pi) % (2.0 * math.pi) - math.pi
 
 
 def _push_apart_on_ring(
     angles: list[float], *, min_gap: float, iterations: int = 400
 ) -> list[float]:
-    """Separate ``angles`` to at least ``min_gap`` apart, preserving their order.
+    """Separate sorted ``angles`` by at least ``min_gap`` while preserving order.
 
-    ``angles`` must be sorted. Order preservation is the whole point, not a
-    nicety: balloons placed about a shared centre in their attachments' angular
-    ORDER cannot have crossing leaders, so a separation pass that never reorders
-    cannot reintroduce one. That argument only holds if the solver actually
-    preserves order, so this does it BY CONSTRUCTION rather than by assertion.
-
-    Substituting ``z_i = x_i - i*min_gap`` turns the spacing constraint
-    ``x_{i+1} - x_i >= min_gap`` into plain monotonicity ``z_{i+1} >= z_i``, so
-    the minimum-movement placement is the isotonic regression of ``z`` -- solved
-    exactly by pool-adjacent-violators, in one pass, with no convergence
-    question.
-
-    (History: this WAS an iterative pairwise relaxation, and it silently BROKE
-    the order it was written to preserve. It measured each gap as
-    ``(x[j] - x[i]) % 2pi``, so an inverted pair read as a ~6 rad gap -- huge,
-    apparently fine -- and was never repaired; in-place sequential updates then
-    kept inverting more. Probed on pen-assembly, it returned
-    ``[..., -1.553, -1.817, ...]`` from sorted input while its own docstring
-    claimed "it cannot swap them". Do not reintroduce a relaxation here.)
-
-    Falls back to EVEN spacing when the balloons cannot all fit at ``min_gap``
-    (``n * min_gap > 2*pi``); packing them tighter than their own circles would
-    trade this function's crossings for overlaps, which is the trade the pure-
-    radial experiment already lost.
-
-    **Seam-safe.** Angles are a circular quantity, so the isotonic solver must
-    run on a LINEAR run that never crosses the +-pi seam. The occupied
-    attachments always leave one largest angular gap; unwrapping the run to
-    START just after that gap places the seam inside empty space, where a linear
-    chain is exact. Without this, a cluster straddling +-pi (attachments on the
-    LEFT of the view) reads as two far-apart sub-runs, the solver under-separates
-    them, and the wrap-around re-centre below -- an ORDINARY average of the two
-    endpoints -- lands on the OPPOSITE side of the view, hauling every leader
-    across the model (Codex #3605056589: ``[-3.10, 3.10]`` -> ``[-0.4, 0.0]``).
+    Unwraps the circular sequence starting just after its widest gap so the
+    ``+-pi`` seam stays in empty space (Codex #3605056589), then solves
+    ``z_i = x_i - i*min_gap`` via pool-adjacent-violators isotonic regression in
+    one pass (do not replace with pairwise relaxation, which inverted pairs on
+    pen-assembly). Falls back to even spacing when ``n * min_gap > 2*pi``.
     """
     count = len(angles)
     if count < 2:
@@ -136,10 +95,8 @@ def _push_apart_on_ring(
         start = angles[0]
         return [start + two_pi * i / count for i in range(count)]
 
-    # Unwrap around the LARGEST gap: sort by angle, find the widest gap between
-    # cyclically-adjacent attachments, and read the run off as a single strictly
-    # increasing sequence starting just after it. The seam then falls in that
-    # empty gap, so nothing below straddles +-pi.
+    # Unwrap starting just after the widest cyclic gap so the sequence is
+    # monotonic and never straddles +-pi.
     order = sorted(range(count), key=lambda i: angles[i])
     ordered = [angles[i] for i in order]
     gaps = [(ordered[(j + 1) % count] - ordered[j]) % two_pi for j in range(count)]
@@ -154,7 +111,7 @@ def _push_apart_on_ring(
         run.append(value)
 
     # Blocks of (weighted mean, weight) merged while the previous block outranks
-    # the next -- the pool-adjacent-violators algorithm.
+    # the next (the pool-adjacent-violators algorithm).
     blocks: list[list[float]] = []
     for index, angle in enumerate(run):
         blocks.append([angle - index * min_gap, 1.0])
@@ -168,11 +125,8 @@ def _push_apart_on_ring(
         fitted.extend([value] * int(weight))
     spread = [value + i * min_gap for i, value in enumerate(fitted)]
 
-    # The wrap-around pair (last -> first) is the one constraint the linear chain
-    # cannot see. Unwrapping put the widest gap at the seam, so there is room by
-    # construction unless the run fills nearly the whole ring; then centre it in
-    # the slack. The endpoints share one linear frame now, so their average is
-    # the true midpoint -- no seam to jump.
+    # Check the wrap-around (last -> first) constraint that the linear chain
+    # omits; if the run nearly fills the ring, re-centre it in the slack.
     if (spread[0] + two_pi) - spread[-1] < min_gap:
         centre = (spread[0] + spread[-1]) / 2.0
         start = centre - span_needed / 2.0
@@ -185,35 +139,12 @@ def _push_apart_on_ring(
 
 
 def _balloon_item_key(adapter: Any, note: Any) -> tuple[int, str]:
-    """A balloon's BOM item number, as a sort key that never ties on order.
+    """Return a balloon's BOM item number as a deterministic ``(number, text)`` sort key.
 
-    The last resort in :func:`_spread_balloons`' ring sort. Every field ahead of
-    it is geometric and can therefore tie exactly -- two overlapping or coaxial
-    components project to one attachment point -- at which point a stable sort
-    silently falls back to ``AutoBalloon5``'s arrival order, which is the very
-    nondeterminism the sort exists to remove.
-
-    The item number is the only identity here that comes from the component's
-    BOM ROW rather than from when its balloon happened to be created, so it is
-    the one that actually terminates the chain. ``IAnnotation::GetName`` would
-    NOT do: names like ``DetailItem347`` are handed out at creation time, in
-    arrival order, so keying on one re-encodes the instability it is meant to
-    break.
-
-    Read through ``GetBomBalloonText(True)`` -- the balloon-specific API for the
-    displayed UPPER item, the same one :func:`_balloon_item_number` uses -- and
-    NOT through ``INote::GetText``. GetText returns the note's generic text,
-    which for a BOM balloon is not guaranteed to be the item number and can come
-    back empty; every key would then collapse to ``(sys.maxsize, "")``, the sort
-    would tie on all four fields, and this tie-break would silently be a no-op
-    that still LOOKS like a fix.
-
-    Returns ``(number, text)`` so "2" sorts before "10" rather than after it,
-    with the raw text carrying non-numeric balloons (``A``, ``12A``) and ties
-    among them. An unreadable balloon sorts last under its own text rather than
-    failing the drawing: this is a tie-break, and losing it degrades placement
-    determinism, not correctness. (:func:`_balloon_item_number` raises on the
-    same read because there the item IS the product; here it is a sort key.)
+    Breaks geometric ties in :func:`_spread_balloons` using the BOM row instead
+    of creation-order ``DetailItem`` names. Reads via ``GetBomBalloonText(True)``
+    (``INote::GetText`` can return empty on BOM balloons); unreadable balloons
+    sort last under ``(sys.maxsize, text)``.
     """
     note = _sw_type_info.early_bound_or_flag(note, "INote", "GetBomBalloonText")
     text = adapter._attempt(lambda n=note: n.GetBomBalloonText(True), default="") or ""
@@ -234,35 +165,12 @@ def _spread_balloons(
     margin: float = 0.014,
     clearance: float = _BALLOON_CLEARANCE_M,
 ) -> None:
-    """Re-ring auto-balloons evenly around ``view`` (the layout audit fails loud).
+    """Place balloons on an ellipse ``margin`` outside ``view`` without crossings.
 
-    ``AutoBalloon5`` stacks balloons whose attachment points cluster, and on a
-    pictorial view its square layout can even drop balloons INSIDE the outline
-    box. Deterministic fix: place every balloon's rendered CIRCLE centre on an
-    ellipse ``margin`` outside the view outline, evenly spaced, and assign the
-    ring slots in the angular order of the balloons' ATTACHMENT POINTS. Leaders
-    stay attached; only the balloon anchor moves (``IAnnotation.SetPosition``),
-    carrying the anchor's constant offset from the circle centre (#866).
-
-    **Sort on the ATTACHMENT, not on where the balloon landed.** For straight
-    leaders from points on a convex ring to points inside it, the non-crossing
-    condition is that the ring order matches the ATTACHMENTS' angular order --
-    ring slot k must serve the k-th attachment going round. Sorting on the
-    balloon's own landed angle (the ``GetPosition`` this used to read) merely
-    preserves AutoBalloon5's ordering, which was never non-crossing to begin
-    with, so the ring was re-spacing the balloons while faithfully reproducing
-    the crossings.
-
-    This docstring used to CLAIM "each assigned the ring slot nearest its landed
-    angle so leaders do not cross". That claim was never true and never tested;
-    the shipped pen-assembly sheet crossed B4xB6 at (0.2285, 0.1161) under it.
-    ``find_leader_leader_crossings`` is now the repro, so the claim is a gate
-    rather than a comment.
-
-    Attachment = the LAST point of ``GetLeaderPointsAtIndex(0)``; the first is
-    the balloon end. Measured on pen-assembly's 8 balloons: the first points
-    spread over 61 mm of x (the ring) while the last cluster within 13 mm (the
-    tall, skinny pen sub they point at).
+    Moves each balloon anchor (carrying its constant offset from the rendered
+    circle centre, #866) onto an ellipse around the view outline, ordered by
+    attachment angle (the last xyz triple of ``GetLeaderPointsAtIndex(0)``) so
+    straight leaders do not cross (verified by ``find_leader_leader_crossings``).
     """
     outline = adapter._attempt(lambda: view.GetOutline())
     if not outline:
@@ -291,16 +199,13 @@ def _spread_balloons(
             "SetPosition",
             "GetLeaderPointsAtIndex",
         )
-        # SetPosition moves the ANCHOR, which is not the circle centre: it sits
-        # a constant ~(+4.0, -1.7) mm off it (#866, 40 balloons on MHA-DT-00).
-        # Carry that offset so the CIRCLE lands on its ring slot.
+        # SetPosition moves the anchor, which sits ~(+4.0, -1.7) mm off the
+        # circle centre (#866); carry that offset so the circle hits its slot.
         anchor = annotation.GetPosition()
         if anchor is None or len(anchor) < 2:
             raise RuntimeError("balloon spread: balloon without a position")
         offset = (float(anchor[0]) - circle_x, float(anchor[1]) - circle_y)
-        # Never GetExtent: a balloon note's extent box includes its LEADER, so it
-        # spans to the pointed-at component and is useless for placing the
-        # balloon circle itself.
+        # Skip GetExtent: a balloon's extent box includes its leader.
         raw = adapter._attempt(lambda a=annotation: a.GetLeaderPointsAtIndex(0))
         if not raw or len(raw) < 6:
             raise RuntimeError(
@@ -308,7 +213,7 @@ def _spread_balloons(
                 "order is derived from the ATTACHMENT point, so a balloon whose "
                 "leader cannot be read cannot be placed without crossing"
             )
-        # Flat x,y,z stream; the LAST triple is the attachment on the component.
+        # Flat x,y,z stream; the last triple is the attachment on the component.
         attach_x, attach_y = float(raw[-3]), float(raw[-2])
         theta = math.atan2(attach_y - center_y, attach_x - center_x)
         items.append(
@@ -320,19 +225,8 @@ def _spread_balloons(
                 (annotation, offset),
             )
         )
-    # Sort on (theta, attach x, attach y, BOM item), never on theta alone. Two
-    # balloons attached at the same angle from the view centre -- coaxial parts
-    # in a pictorial view do this routinely -- would otherwise keep whatever
-    # relative order the balloons arrived in, which is AutoBalloon5's, which is
-    # not stable. Ring order decides whether leaders cross, so an unstable
-    # tie-break is an unstable drawing.
-    #
-    # The BOM item number is the LAST key because the three geometric ones can
-    # ALL tie: overlapping or coaxial components can attach at exactly the same
-    # projected point, and then the stable sort just re-emits AutoBalloon5's
-    # arrival order -- the same nondeterminism, one level down. The item number
-    # is the only field here tied to the component's BOM row rather than to when
-    # the balloon happened to be created, so it is the one that ends the chain.
+    # Sort on (theta, attach_x, attach_y, BOM item) so coaxial or overlapping
+    # attachments do not fall back to AutoBalloon5's unstable arrival order.
     order = sorted(range(len(items)), key=lambda i: items[i][:4])
     items = [items[i] for i in order]
     radii = [radii[i] for i in order]
@@ -343,28 +237,9 @@ def _spread_balloons(
         items=[str(item) for _t, _x, _y, item, _a in items],
     )
 
-    # Place each balloon at its OWN attachment's angle, then separate only the
-    # circles that actually collide. Two earlier placements both failed, each in
-    # the way the other avoided, and this is the synthesis of what they proved:
-    #
-    #   EVEN SPACING (was here) preserved the attachments' ORDER but not their
-    #   DIRECTIONS. The pen sub is tall and skinny, so its 8 attachments cluster
-    #   in a narrow angular band while evenly-spaced slots span 360 deg. Measured
-    #   on the shipped sheet: balloon DetailItem347 sat at y=0.1908 serving an
-    #   attachment at y=0.1035 -- an 87 mm near-vertical leader hauled across the
-    #   model, and it alone caused BOTH remaining crossings.
-    #
-    #   PURE RADIAL placement fixed that (crossings 2 -> 0: radial segments about
-    #   a shared centre cannot intersect) but piled the clustered balloons on top
-    #   of each other -- overlaps 0 -> 9, the very defect AutoBalloon5 has and
-    #   this function exists to undo. It failed for ONE reason: nothing separated
-    #   the colliding circles.
-    #
-    # So: keep the radial direction, enforce a minimum angular separation. The
-    # separation is derived from the rendered full-circle radius, not a guess.
-    # A monotone push-apart cannot reorder balloons; placement about a shared centre
-    # is what rules crossings out, so this keeps radial's proof while paying
-    # radial's price only where circles genuinely touch.
+    # Start each balloon at its attachment's radial angle, then push apart only
+    # colliding circles monotonically (preserving angular order so leaders stay
+    # non-crossing without stretching clustered balloons across the model).
     gap = _min_angular_gap(min(radius_x, radius_y), max(radii), clearance=clearance)
     angles = _push_apart_on_ring(
         [theta for theta, _x, _y, _i, _a in items], min_gap=gap
@@ -626,14 +501,11 @@ def _drawing_component_stems(
 def _view_component_leaves(
     adapter: Any, view: Any, *, label: str
 ) -> tuple[_ComponentLeaf, ...]:
-    """Every leaf drawing component of ``view``, in depth-first walk order
-    (siblings in ascending natural name order, :mod:`_component_order`, never
-    the seat's order), each marked shown or hidden in this view.
+    """Return leaf drawing components of ``view`` in deterministic depth-first order.
 
-    Balloon anchoring used to repeat this walk once PER BALLOON -- ~3 s of
-    fixed cost on every ``drawing.pick_balloon_anchor`` span across the farm
-    (fit intercept 3.08 s, n=1302). Inserting balloons changes no component
-    visibility, so one walk serves a whole balloon set.
+    Siblings are sorted by natural name (:mod:`_component_order`) and tagged
+    shown/hidden. Run once per balloon set (~3 s per walk) because inserting
+    balloons does not change component visibility.
     """
     root = adapter._attempt(lambda: view.RootDrawingComponent2(False), default=None)
     if root is None:
@@ -1207,35 +1079,18 @@ def _view_explode_offsets(
     *,
     label: str,
 ) -> dict[str, tuple[float, float, float]]:
-    """Each exploded component's explode translation, in model metres, keyed
-    by its casefolded full instance path (:func:`_component_path`).
+    """Return each exploded component's translation (model metres) by full instance path.
 
-    A drawing view shows its model exploded without exploding the model, so
-    every component transform (``Transform2``, ``GetSpecificTransform``,
-    ``GetTotalTransform``) still reads the collapsed position -- measured on
-    the farm: points projected through them landed on the neighbour each
-    part had been exploded away from. The explode itself lives in the
-    referenced configuration's steps; both explode builders
-    (``build_frame_assembly``, ``_drive_train_explode``) author pure
-    translations, and a step that rotates is refused rather than summed wrong.
+    Drawing views show exploded geometry while component transforms still report
+    collapsed poses, so pure translations are summed from the referenced
+    configuration's explode steps (rotating steps raise). Keyed by casefolded
+    ``Name2`` path (:func:`_component_path`) so sub-assemblies sharing a leaf
+    name stay distinct.
 
-    Each moved component is read as a component (``IExplodeStep::GetComponent``)
-    and keyed by the same ``Name2`` the view's leaves carry: the step's own
-    name string is an undocumented format, and cutting it to its last segment
-    merged two sub-assemblies' ``cone-gear-1``.
-
-    Two reads that fail once a model owns explodes in more than one
-    configuration (``Default`` and ``Default Simplified``), measured on both
-    frame and drive-train drawings (farm probe, 2026-09-28):
-
-    * the model's ACTIVE configuration reads zero steps until its named
-      explode is shown on the model; showing it and collapsing it again makes
-      all of them readable and leaves the drawing view exploded;
-    * a NON-active configuration reads every step, but ``GetComponent``
-      returns None for every member. ``GetComponentName`` then read exactly
-      the member's ``Name2``, so the member is resolved by that name against
-      the configuration's own component tree. A name that is not one of that
-      tree's instance paths still refuses the view.
+    Multi-configuration quirks: the active configuration reads zero steps until
+    its explode is briefly shown and collapsed; a non-active configuration
+    returns ``None`` from ``GetComponent``, so members are resolved by
+    ``GetComponentName`` against the configuration's component tree.
     """
     bound = _early_bound(view, "IView")
     if not bool(bound.IsExploded()):
@@ -1609,36 +1464,16 @@ def _select_balloon_anchor(
     offsets: Mapping[str, tuple[float, float, float]],
     label: str,
 ) -> _AnchorChoice:
-    """Find the edge ``stem``'s balloon attaches to, and the sheet point on it.
+    """Find the edge and sheet point where ``stem``'s balloon attaches.
 
-    Whether a point is drawn as its part's ink is decided by geometry
-    (:class:`ViewRayCaster`), never by the graphics window: the window's hit
-    test missed ink for hours at a time on one seat while every other seat
-    hit it (#1667). The chosen point is projected to the sheet once, where
-    the balloon's leader is then made to land
-    (:func:`_create_component_bom_balloon`).
+    Visibility is decided geometrically via :class:`ViewRayCaster` instead of
+    window hit-testing (#1667), then projected once to the sheet.
 
-    ``frozen``: the anchor's own point. Covered by another instance, or by
-    the part's own far side, or not on an edge of the instance, the sheet
-    fails naming which; the balloon never falls back to some other edge.
-
-    ``walk`` (``anchor.point_mm is None``): the family's first instance's
-    body extreme points (:func:`_walk_points`), the instance
-    :func:`_shown_instances` put first (the pinned one when the anchor pins
-    it), and the first one drawn. Never a later instance: whether the first
-    instance's points are drawn or covered is geometry, and geometry must
-    not choose which part carries the item (the lag screw walked to
-    lag-screw-2 after lag-screw-1's points were all covered; that choice is
-    now a pin). A pin in its bore has every extreme point covered or on a
-    face: ``visible-edge`` then probes points along the edges of the same
-    instance the view's hidden-line pass lists as drawn
-    (:func:`_visible_edge_points`) and takes the first drawn. When none is,
-    the part shows only where no probe reaches it (cone-tip-bushing-1 sits
-    flush in the tip block's bore): ``listed-edge`` attaches to the listed
-    edge holding the first ranked point and lets SolidWorks place the
-    leader on it, the one landing no read-back can prove. No listed edge
-    fails the sheet, naming what was tried. Which method ran, and where, is
-    in the ``drawing.balloon_anchor`` event.
+    Modes (recorded on ``drawing.balloon_anchor``): ``frozen`` uses
+    ``anchor.point_mm`` and fails if occluded or off-edge; ``walk`` tries body
+    extremes on the first shown/pinned instance (never switching instances),
+    falling back on that same instance to ``visible-edge`` probes and finally
+    ``listed-edge`` for flush parts, failing if no edge is listed.
     """
     first = candidates[0]
     instance = first.path
@@ -1786,7 +1621,7 @@ def assert_balloon_landings(adapter: Any, landings: Sequence[BalloonLanding]) ->
     sheets, notes and the finalizer rebuild after a sheet's balloons are
     checked. Run after the drawing's last rebuild (``finalize_drawing``'s
     ``settled_checks``), this is the state the export prints. Every failing
-    balloon is named, not just the first.
+    balloon is named, instead of stopping at the first.
     """
     failures = []
     for landing in landings:
@@ -1894,19 +1729,11 @@ def add_component_bom_balloons(
 ) -> list[BalloonLanding]:
     """Insert and ring one checked balloon per requested component family.
 
-    Each family's balloon attaches at its anchor in ``anchors``
-    (:func:`_select_balloon_anchor`). Every family's instance is chosen and
-    every frozen anchor projected in one batch before the first balloon
-    exists, so a family without an anchor or a shown instance fails the
-    sheet naming it, with nothing half-placed. Returns each balloon's
-    :class:`BalloonLanding`, for :func:`assert_balloon_landings` to prove
-    again after the drawing's last rebuild.
-
-    ``explode_offsets`` supplies model-metre translations keyed by casefolded
-    full instance path, already native-verified by the source builder and
-    validated by the drawing. This is not a missing-step fallback: when supplied
-    (including an empty mapping), no source explode is queried or shown.
-    ``None`` retains the native view explode-step reader.
+    Resolves every family's instance and anchor before creating the first
+    balloon so failures leave nothing half-placed, returning
+    :class:`BalloonLanding` entries for :func:`assert_balloon_landings`.
+    Pass ``explode_offsets`` (model-metre translations by casefolded instance
+    path) to skip querying native view explode steps; ``None`` reads them live.
     """
     if not items:
         raise ValueError(f"{label}: component balloon list must not be empty")
@@ -2057,7 +1884,7 @@ def position_bom_balloon(
     label: str,
     position_tolerance_m: float = 1e-6,
 ) -> None:
-    """Move the anchor strictly; ``position_tolerance_m`` floors one-pixel ink bounds."""
+    """Move the balloon anchor to ``position_xy``; ``position_tolerance_m`` floors pixel ink bounds."""
     if position_tolerance_m <= 0.0:
         raise ValueError("balloon position tolerance must be positive")
     matches = [

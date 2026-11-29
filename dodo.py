@@ -95,13 +95,9 @@ from doit.loader import generate_tasks
 from doit.task import Task, dict_to_task
 from filelock import FileLock, Timeout  # noqa: E402
 
-# Every build/verify/export task routes its subprocess through ``_run``, which
-# streams the child's stdout through this doit parent process -- and tees it to
-# cad/out/logs when a log_stem is given. Build output carries non-ASCII (e.g. the
-# "A ∩ B" gate labels); on Windows the parent stdout defaults to cp1252, so
-# re-emitting that glyph raises UnicodeEncodeError and kills the reader (which can
-# then hang the child on a full pipe). Force UTF-8 on the parent too, mirroring
-# run_build (_session.py).
+# Force UTF-8 on parent stdout/stderr (mirroring _session.run_build). Windows
+# defaults to cp1252, so re-emitting non-ASCII child output like "A ∩ B" raises
+# UnicodeEncodeError, kills the reader, and can hang the child on a full pipe.
 for _stream in (sys.stdout, sys.stderr):
     _reconfigure = getattr(_stream, "reconfigure", None)
     if _reconfigure is not None:
@@ -172,7 +168,7 @@ from _machinist_review_mode import (  # noqa: E402
     MachinistReviewMode,
     mode_for_drawing,
 )
-from _refresh_tier import (  # noqa: E402  (FULL / PARTS tier choice)
+from _refresh_tier import (  # noqa: E402  (refresh tier choice)
     RefreshTier,
     classify_refresh,
 )
@@ -184,40 +180,18 @@ _cache.prewarm()
 REPO_ROOT = Path(__file__).resolve().parent
 CONFIG_DIR = REPO_ROOT / "cad" / "config"
 RELEASE_VERSION_FILE = (CONFIG_DIR / "release.yaml").resolve()
-# The repo-owned part template (see _paths.PART_TEMPLATE -- path duplicated
-# deliberately; importing _buildgraph from _paths would drag graph tooling
-# into every part's dep closure). A runtime input of every part build.
+# Repo-owned part template (path duplicated from _paths.PART_TEMPLATE so
+# _paths does not pull _buildgraph into every part's dep closure).
 PART_TEMPLATE = REPO_ROOT / "cad" / "templates" / "harmonic-analyzer.PRTDOT"
 
 
-# --- COM seat: serialize SolidWorks at RUNTIME with a cross-process file lock.
-#
-# There is one SolidWorks STA seat, so no two COM tasks may drive it at once. The
-# old approach chained every COM task into a linear ``task_dep`` *spine* (fake edges
-# that made the DAG lie and let a mid-spine COM failure skip unrelated downstream COM
-# work). Instead each COM subprocess now acquires a single file lock right before it
-# touches SolidWorks (``_com_seat``) and releases it after. ``doit -n N`` runs COM
-# tasks in separate PROCESSES (MRunner -> multiprocessing.Process, spawn on Windows),
-# so the lock MUST be cross-process: ``filelock`` uses OS advisory locks
-# (msvcrt/fcntl) that release automatically when the holder dies, so a killed/crashed
-# build never strands the seat (no stale lockfile to clean).
-#
-# The lock is MACHINE-GLOBAL (default under %PROGRAMDATA%/tmp; override with
-# ``HARMONIC_COM_LOCK``), so it also serializes COM across worktrees and concurrent
-# ``doit`` invocations on the one seat -- the spine only serialized within a single
-# invocation. NB it serializes but does NOT isolate: SolidWorks keys open documents
-# by FILENAME (not path) and carries session-global state, so genuinely-independent
-# concurrent builds on one machine remain unsafe. The lock is a safety belt, not a
-# green light for parallel independent builds.
-#
-# Only the actual COM subprocess is wrapped: the remote-cache RESTORE (an Azure
-# download) and STORE (upload) run OUTSIDE the lock, so cache hits stay fully
-# parallel and a publish never holds the seat. The SolidWorks-free ``check:*`` tasks
-# never call ``_com_seat``, so they fan out under ``-n``.
-#
-# Waiting for the seat is QUEUEING, not work, so it is DISCOUNTED from the enclosing
-# ``task <label>`` span (see ``_com_seat``): a task's span duration times its build,
-# not how contended the machine was when it ran.
+# --- Cross-process COM seat lock --------------------------------------------
+# SolidWorks runs on a single STA seat, so COM subprocesses acquire a
+# machine-global advisory file lock (_com_seat; override via HARMONIC_COM_LOCK)
+# that the OS releases automatically on crash. The lock serializes across
+# worktrees and doit -n workers, but SolidWorks keys open docs by filename so
+# independent concurrent builds remain unsafe. Cache restore/store and check:*
+# tasks stay outside the lock, and seat wait time is excluded from task spans.
 def _com_lock_path() -> Path:
     override = os.environ.get("HARMONIC_COM_LOCK")
     if override:
@@ -229,13 +203,11 @@ def _com_lock_path() -> Path:
 _COM_LOCK_PATH = _com_lock_path()
 _COM_HOLDER_PATH = _COM_LOCK_PATH.with_suffix(".holder")
 _COM_LOCK = FileLock(str(_COM_LOCK_PATH))
-# Poll interval while blocked on the seat: log who holds it this often, so a wedged
-# build (e.g. a modal SolidWorks dialog on the holder) is VISIBLE instead of N
-# workers sitting silently in a timeout=-1 acquire.
+# Poll interval while waiting on the seat so a wedged holder (e.g. a modal
+# SolidWorks dialog) is logged instead of blocking with no output.
 _COM_SEAT_POLL_S = 30.0
-# Set in the environment while the seat is held (inherited by the COM subprocess via
-# ``_telemetry.inject_env``): a COM build launched under doit WITHOUT it trips the
-# ``_session.run_build`` guard loud -- the runtime successor to the removed spine tripwire.
+# Set while the seat is held (inherited via _telemetry.inject_env); a COM build
+# launched under doit without it trips the _session.run_build guard.
 _COM_SEAT_HELD_ENV = "HARMONIC_COM_SEAT"
 
 
@@ -321,9 +293,8 @@ def _com_seat(label: str):
         _clear_seat_holder(holder)
         _COM_LOCK.release()
         released = time.monotonic()
-        # The task span has already closed here (the seat outlives it), so there is no
-        # span to hang an event on: the seat's TOTAL elapsed time is a log record,
-        # queryable in logs.jsonl by its structured fields.
+        # The task span has already closed (the seat outlives it), so record
+        # the seat's total elapsed time as a structured log entry in logs.jsonl.
         _telemetry.info(
             f"[com.seat] {label} released after {released - entered:.1f}s total "
             f"(waited {waited:.1f}s, held {released - acquired:.1f}s)",
@@ -362,22 +333,12 @@ def _drawing_order() -> list[str]:
     )
 
 
-# --- Per-seat part order: diverge two cold builders so they SPLIT the work.
-#
-# Parts have NO inter-part deps (``_part_file_deps`` never lists another part's
-# .SLDPRT), so the order in which their tasks are offered to the scheduler is free.
-# Two machines cold-building in the SAME order march in lock-step, each MISSING the
-# shared remote cache on the same next part and building it in parallel -- N machines
-# do N x the COM work. Permuting the part order per SEAT breaks the lock-step: seat A
-# climbs one way, seat B another, so by the time the slower seat reaches a part the
-# faster one has usually published it (a cache HIT), and the fleet builds each part
-# ~once. With the spine gone this is a best-effort SCHEDULING HINT (it orders the
-# ``task_part`` yield and the ``build`` task_dep list); correctness comes from the
-# seat lock and the re-probe under it (``_cached_part_action``), so an imperfectly
-# honored order costs a little cache-split efficiency, never a duplicated/skipped
-# build. ``filelock`` grants no FIFO fairness anyway, so strict order was never on
-# offer under ``-n``. Keyed on the HOSTNAME via ``hashlib`` (stable across a seat's
-# processes, distinct across seats); ``HARMONIC_BUILD_ORDER_SEED`` overrides it.
+# --- Per-seat part order ----------------------------------------------------
+# Parts have no inter-part deps, so permuting their order per seat prevents
+# cold builders from racing on the same cache-missing parts in parallel.
+# This is a scheduling hint only (filelock is not FIFO); correctness comes
+# from the seat lock and cache re-probe. Keyed on hostname via hashlib;
+# override with HARMONIC_BUILD_ORDER_SEED.
 def _build_order_seed() -> str:
     return os.environ.get("HARMONIC_BUILD_ORDER_SEED") or socket.gethostname()
 
@@ -393,20 +354,12 @@ def _seat_part_order() -> list[str]:
     )
 
 
-# --- Comment/whitespace-insensitive content hashing for cad/config/*.yaml.
-#
-# doit's stock MD5Checker hashes RAW FILE BYTES, so a comment-only or reflow edit
-# to a SHARED config (every part lists cad/config/*.yaml as a file_dep) flips that
-# file's md5 and marks EVERY dependent part stale -> a spurious full rebuild. This
-# bit us once: a provenance-comment retarget in the former monolithic tolerance
-# config (value unchanged) rebuilt 75 parts. ContentChecker digests the *parsed* YAML instead -- key order
-# preserved, comments and formatting discarded -- so only a real data change
-# invalidates. Non-YAML deps (.py, .SLDPRT) fall through to the exact stock md5,
-# so their stored state stays valid across the switch.
-#
-# NB: changing the checker class re-stamps every task's `checker:` field, which
-# doit treats as changed -> run `doit reset-dep` once after this lands to migrate
-# the db in place WITHOUT a rebuild (the on-disk artefacts are already current).
+# --- Parsed-content hashing for cad/config/*.yaml ---------------------------
+# doit's stock MD5Checker hashes raw bytes, so comment or formatting edits to
+# shared configs would rebuild dependent parts (a comment-only tolerance edit
+# once rebuilt 75 parts). ContentChecker hashes parsed YAML instead (preserving
+# key order, dropping comments/formatting) and falls back to stock MD5 for
+# non-YAML deps. Run `doit reset-dep` once if switching checkers in place.
 def _canonical_file_bytes(file_path: str) -> bytes:
     """Git-canonical content of a file, independent of Windows checkout EOLs.
 
@@ -446,16 +399,11 @@ class ContentChecker(MD5Checker):
     @staticmethod
     def _digest(file_path: str) -> str:
         if file_path.lower().endswith((".sldprt", ".sldasm")):
-            # A SolidWorks artefact's BYTES are not idempotent: saving an assembly
-            # rewrites volatile save metadata into every nested .SLDPRT/.SLDASM (the
-            # parent-md5 cascade), so a part's bytes legitimately churn AFTER its
-            # part: task -- and after a lower assembly -- recorded them. Hashing
-            # those bytes marks the dependent assembly stale on EVERY build for no
-            # geometry change (a no-op refresh that never reaches a fixpoint;
-            # follow-up to #102). Key on the producing task's build INPUTS instead
-            # (recipe, transitively), which are churn-immune and flip iff the
-            # geometry's inputs change. None -> not a declared target -> stock
-            # byte md5.
+            # SolidWorks rewrites volatile save metadata into nested
+            # .SLDPRT/.SLDASM files when saving an assembly (parent-md5
+            # cascade, #102). Hash the producing task's transitive build inputs
+            # instead of raw output bytes so dependent assemblies stay stable;
+            # undeclared targets fall back to stock byte MD5.
             recipe = _stable_artefact_digest(file_path)
             return recipe if recipe is not None else _canonical_file_md5(file_path)
         if file_path.endswith(".py"):
@@ -477,9 +425,8 @@ class ContentChecker(MD5Checker):
         # recorded state stores 0.0 (see get_state), so it never takes this path.
         if file_stat.st_mtime == timestamp:
             return False
-        # mtime changed: compare the CONTENT digest. (Stock MD5Checker short-
-        # circuits to "modified" on a size difference here -- wrong for us, since a
-        # comment edit changes the byte size while the parsed YAML is identical.)
+        # mtime changed: compare the content digest (unlike stock MD5Checker,
+        # do not short-circuit on size since comment edits change byte size).
         return digest != self._digest(file_path)
 
     def get_state(self, dep, current_state):
@@ -500,22 +447,12 @@ class ContentChecker(MD5Checker):
 CHECKERS["content"] = ContentChecker
 
 
-# --- Per-task DB checkpointing so an interrupted build resumes incrementally.
-#
-# doit 0.37's backends (json/dbm/sqlite3 alike) only persist .doit.db on a CLEAN
-# process exit -- Dependency.close() is the sole caller of backend.dump(); set()
-# merely mutates an in-memory dict (sqlite3.set() just caches + marks dirty, and
-# its dump() even closes the connection). So a build killed mid-run (Ctrl-C,
-# TaskStop, crash, SW hang) loses EVERY completed-part record and the next run
-# rebuilds all ~71 parts from scratch (~25 min). Switching backend does not help.
-#
-# Fix: checkpoint after each successful task. JsonDB.dump() is a full-file rewrite
-# that neither closes nor clears state, so it is safe to call repeatedly; we make
-# it atomic (tmp + fsync + os.replace) so a kill mid-write can't corrupt the db,
-# then call it once per task from save_success. Overhead is ~71 small writes per
-# build; correctness is unchanged (same records, just flushed eagerly). Class-level
-# monkeypatch -- adding this to dodo.py changes no task's file_dep, so it does not
-# itself invalidate anything.
+# --- Per-task DB checkpointing ----------------------------------------------
+# doit 0.37 only persists .doit.db on clean exit (Dependency.close), so a
+# mid-run kill or SolidWorks crash loses all completed-part records (~25 min
+# of work across ~71 parts). Monkeypatch JsonDB.dump to write atomically
+# (tmp + fsync + os.replace) and flush after every task in save_success.
+# Editing dodo.py changes no task file_dep, so this invalidates nothing.
 def _atomic_json_dump(self: JsonDB) -> None:
     tmp = f"{self.name}.tmp"
     with open(tmp, "w") as fh:
@@ -540,9 +477,8 @@ Dependency.save_success = _save_success_checkpoint
 DOIT_CONFIG = {
     "backend": "json",
     "dep_file": str(CAD_OUT / ".doit.db"),
-    # Hash the PARSED form of cad/config/*.yaml so comment/whitespace-only edits to
-    # a shared config no longer invalidate every dependent part (see ContentChecker
-    # above). Non-YAML deps keep stock md5 behaviour.
+    # Hash parsed cad/config/*.yaml so comment/whitespace edits do not
+    # invalidate dependent parts (see ContentChecker); non-YAML keeps MD5.
     "check_file_uptodate": "content",
     # `build` is the one fully-safe entry point (parts + assemblies + every
     # gate). `build_bare` is the quick parts+assemblies rebuild; export/release
@@ -613,8 +549,8 @@ class _ExecutionIdentityTracker:
         self.token_path = token_path
 
     def __call__(self, task, values) -> bool:
-        # doit injects these arguments by their RESERVED NAMES. Keep `task` and
-        # `values` even though this validator does not otherwise need them.
+        # doit injects `task` and `values` by parameter name, so keep them
+        # even though this validator does not use them.
         del task, values
         try:
             identity = Path(self.token_path).read_text(encoding="utf-8").strip()
@@ -871,19 +807,16 @@ def _run_subprocess(
         return rc
 
 
-# SolidWorks autostart + reactive recovery for COM subprocesses (see _sw_lifecycle).
-# Autostart is ONCE PER WORKER: the first COM task to reach _exec_com brings SW up
-# (the flag is a module global, so each doit -n worker ensures once; later tasks see
-# CONNECTED and skip). SW-free tasks never call _exec_com, so `doit list` / check:math
-# never start SolidWorks. Retry is REACTIVE: a COM subprocess that fails in a SW way
-# is retried with backoff, recovering SW in between.
+# SolidWorks autostart and reactive recovery for COM subprocesses (_sw_lifecycle).
+# Autostart runs once per worker on the first COM task (SW-free tasks never
+# start SolidWorks). Failed COM subprocesses retry with backoff and recovery.
 _SW_ENSURED = False
 # Backoff between COM-failure retries: 1, 2, 4 minutes (=> up to 3 retries, 4 attempts).
 _COM_RETRY_BACKOFF_S: tuple[int, ...] = (60, 120, 240)
 # Watchdog exit codes that unambiguously mean SolidWorks itself broke (see _watchdog):
 # 86 crash, 87 op timeout, 88 a modal dialog blocking the seat (the 2026-09-02
 # low-committed-memory box), 89 a seat of any age or origin that never reported
-# ISldWorks.StartupProcessCompleted (_seat_forensics' connect-time gate) -- all
+# ISldWorks.StartupProcessCompleted (_seat_forensics' connect-time gate). All
 # four recover by kill + relaunch + retry locally; a farm leaf (autostart off)
 # recovers none of them and re-runs only 89, once, on the untouched seat.
 _WATCHDOG_EXIT_CODES = frozenset({86, 87, 88, 89})
@@ -891,14 +824,11 @@ _WATCHDOG_EXIT_CODES = frozenset({86, 87, 88, 89})
 # like the codes above (dodo never imports the per-subprocess _watchdog) and
 # pinned equal by test_seat_startup_gate.
 _EXIT_SEAT_NOT_READY = 89
-# Pre-task memory preflight. SolidWorks' commit charge grows across a day of
-# builds (66 GB after ~10 h on 2026-09-02, on a 127 GB seat) until SolidWorks
-# itself pops "Warning! Your system is running critically low on committed
-# memory" mid-task -- a modal that blocks the seat (watchdog exit 88) and
-# precedes a crash. A fresh session sits at ~1.5 GB, so once the process is past
-# this budget it is restarted BEFORE the next task, under the seat lock, where
-# it costs one cold start (~7 min) instead of a lost task + the same restart.
-# 0 disables.
+# Pre-task memory preflight (0 disables). SolidWorks commit charge grows across
+# long runs (66 GB after ~10 h on 2026-09-02, 127 GB seat) until it raises a
+# low-committed-memory modal (watchdog exit 88) and crashes. Fresh sessions use
+# ~1.5 GB, so restart under the seat lock before the next task once past this
+# budget (~7 min cold start instead of a lost task plus restart).
 _SW_MAX_COMMIT_GB_ENV = "HARMONIC_SW_MAX_COMMIT_GB"
 _SW_MAX_COMMIT_GB_DEFAULT = 40.0
 
@@ -1103,9 +1033,8 @@ def _exec_com(
     backoff = _com_retry_backoff()
     last = len(backoff)
     for attempt in range(last + 1):
-        # Per ATTEMPT, not per task: a retry that fails must name its own
-        # capture, not the previous attempt's (they differ by exactly the seat
-        # state this evidence exists to compare).
+        # Capture per attempt so a failing retry records its own seat state
+        # instead of reusing the previous attempt's capture.
         rc, started = run()
         if rc == 0:
             return
@@ -1122,16 +1051,12 @@ def _exec_com(
         )
         time.sleep(delay)
         state = _sw_lifecycle.force_recover()
-        # A recovery that ends anywhere but CONNECTED means SolidWorks is still
-        # coming up, and the retry we are about to release would spend its whole
-        # 60 s COM-attach window on a process that cannot answer yet -- a retry
-        # slot burned for nothing (measured: final_state=starting, retry died on
-        # "running but did not become COM-attachable"). Give it one BOUNDED grace
-        # window first (see wait_until_ready -- deliberately not a second full
-        # budget), then respawn regardless. Compare the state force_recover
-        # RETURNED rather than probing again: it returns "error" precisely when
-        # detect_state() blew up, so a second probe would re-raise that failure
-        # out of _exec_com and abort the task -- inverting the best-effort retry.
+        # If recovery ends in any state other than connected (e.g. starting),
+        # wait one bounded grace window (wait_until_ready) before retrying so
+        # the retry does not burn its 60 s COM-attach window on a cold start.
+        # Check the returned state instead of re-probing: force_recover returns
+        # "error" when detect_state() raised, so re-probing would abort the
+        # retry loop.
         if state != _sw_lifecycle.CONNECTED_STATE:
             _telemetry.warn(
                 f"[sw] {label}: recovery ended state={state}, not connected; "
@@ -1165,31 +1090,13 @@ def _run(
         _exec(cmd, label, log_stem, task=task)
 
 
-# --- Per-script helper dependencies, computed from each build script's REAL
-# transitive imports (``module_deps_of``) instead of a blanket "every ``_*.py`` is
-# a dep of every build". A leaf part that imports only the focused helpers it
-# uses no longer rebuilds when an assembly-only helper (``_assembly``) or an
-# unrelated one (``_gear``) changes; the closure follows each helper's imports
-# transitively so it never under-invalidates as long as a script imports what
-# it uses. (Excludes _buildgraph.py: the build-GRAPH helper
-# imported here, not a geometry input.)
-#
-# The YAML data layer is now a FINE-GRAINED dep: each part/assembly depends on
-# ONLY the cad/config FILES it actually reads (``config_files_of`` -> static
-# analysis of the ``_config.<accessor>`` calls across the script's import closure;
-# see _buildgraph). machine.yaml and parts.yaml are split per-subsystem / per-part
-# so the granularity is sub-file: a gear part that reads only
-# machine("gear_train", ...) depends on machine/gear_train.yaml alone, so a
-# channels.active_count edit (machine/channels.yaml) skips it; editing ONE part's
-# registry row rebuilds only that part; and the 98 KB narrative dimensions.yaml
-# (read by NO part) drops out of every part. Conservative by construction -- any
-# unclassifiable ``_config`` use falls back to the whole config (the "**" token)
-# -- so it can only ever over-rebuild, never skip a real change.
-#
-# ``_CONFIG_YAMLS`` (every config file, recursive) is retained only for the
-# offline ``check:math`` / ``check:config`` gates, which audit the config broadly
-# and must stay conservative (a gate that fails to re-run is worse than one that
-# re-runs).
+# --- Per-script helper and config dependencies ------------------------------
+# module_deps_of computes each script's transitive repo-local imports (excluding
+# _buildgraph.py) so parts only rebuild when helpers they actually use change.
+# config_files_of tracks only the cad/config YAML files each script's closure
+# reads (sub-file via split machine/ and parts/ directories, dropping unread
+# files like dimensions.yaml); unclassifiable _config use falls back to "**".
+# _CONFIG_YAMLS stays full-config for the broad offline check:math/config gates.
 _CONFIG_YAMLS = all_config_files()
 
 
@@ -1511,8 +1418,7 @@ def _failure_artefact_hint(log_blob: str | None) -> str:
 
 
 VERIFY_PY = (SCRIPTS_DIR / "verify.py").resolve()
-# Verify gate logic that is NOT on any assembly's build closure (so it
-# does not ride a .SLDASM digest) -> a direct file_dep of verify: tasks.
+# Verify gate logic outside assembly build closures (direct file_dep of verify:).
 POSTBUILD_PY = (SCRIPTS_DIR / "_assembly_postbuild.py").resolve()
 EXPORT_PY = (SCRIPTS_DIR / "export_models.py").resolve()
 # Appends a bound features.toml's geometry inputs (package:manifest's action).
@@ -1523,11 +1429,9 @@ RELEASE_PY = (SCRIPTS_DIR / "cut_release.py").resolve()
 # out of cut_release.py so the publisher itself needs no seat.
 PACKAGE_NATIVE_PY = (SCRIPTS_DIR / "package_native.py").resolve()
 
-# The gate suites, by SolidWorks-dependence -- the single source of truth for the
-# verify:/check: task names (reused by build + release so a new gate is wired in
-# one place).
-_VERIFY_NAMES = ("soundness", "kinematics")  # need SW (spine); subsystems retired
-# Offline checks REQUIRED on every build/release (fast, high-value):
+# Gate suites by SolidWorks dependence (single source of truth for build + release).
+_VERIFY_NAMES = ("soundness", "kinematics")  # need SW; subsystems retired
+# Offline checks required on every build and release:
 _CHECK_NAMES = (
     "math",
     "config",
@@ -1617,14 +1521,10 @@ def _write_digest_sidecar(path: Path, digest: str) -> str:
     return str(path.resolve())
 
 
-# --- Remote artefact cache (opt-in, off by default; see _artifact_cache.py).
-#
-# A COM task's outputs are a pure function of its ``file_dep`` content, so we key a
-# shared cache by that hash and download a prebuilt .SLDPRT/.SLDASM instead of
-# driving SolidWorks. Keys fold each file with ContentChecker._digest -- IDENTICAL
-# to the doit staleness check -- so a cache hit and "doit up-to-date" agree, and a
-# comment-only YAML edit changes neither. A seat-less machine (HARMONIC_REMOTE_CACHE_MODE
-# =ro) pulls; a builder (rw) pulls+pushes. Disabled (off) => zero behaviour change.
+# --- Remote artefact cache (opt-in, default off; see _artifact_cache.py) ----
+# Keys COM outputs by their file_dep digests (using ContentChecker._digest so
+# cache hits agree with doit up-to-date and ignore YAML comments). Mode ro
+# pulls on seatless machines; rw pulls and pushes; off disables caching.
 def _png_dir(stem: str) -> Path:
     return CAD_OUT / "png" / stem.replace("_", "-")
 
@@ -1690,10 +1590,9 @@ def _assembly_cache_outputs(stem: str) -> list[Path]:
     build could only rebuild it FULL."""
     sldasm = Path(_sldasm(stem))
     massprops = sldasm.parent / f".{sldasm.stem}.massprops.sha"
-    # The free-DOF manifest sidecar (assemblies with freed operational DOF;
-    # absent otherwise, skipped at pack time). It MUST ride the cache: a clean
-    # cache consumer restores the .SLDASM without it and verify:kinematics
-    # would then find no drive specs to author transiently and fail loud.
+    # Free-DOF manifest sidecar (present on assemblies with freed operational
+    # DOF; skipped at pack time if absent). Cached with the .SLDASM so
+    # verify:kinematics finds its transient drive specs on clean consumers.
     dof = sldasm.parent / f".{sldasm.stem}.dof.json"
     outs = [sldasm, _png_dir(stem), massprops, dof, _input_ledger(stem)]
     if stem == "ha_harmonic_analyzer":
@@ -1817,7 +1716,7 @@ def _drawing_file_deps(stem: str) -> list[str]:
     """
     spec = DRAWINGS_BY_NAME[stem]
     script = _resolved(spec.script)
-    # Traverse first: helpers imported BY the registry must remain dependencies.
+    # Traverse first so helpers imported by the registry stay in the closure.
     runtime = _helper_deps(script)
     registry = _resolved(SCRIPTS_DIR / "_drawing_registry.py")
     if str(registry) in runtime:
@@ -1862,16 +1761,11 @@ def _drawing_cache_outputs(stem: str) -> list[Path]:
     return [_resolved(path) for path in (*spec.outputs.values(), spec.layout_report)]
 
 
-# --- Inputs of the whole-machine COM stages (verify gates, neutral
-# export, release packaging).
-#
-# Each is a cache-keyed COM leaf exactly like a part or an assembly, so ONE list is
-# both doit's file_dep and the remote-cache key -- and `cache_status` reuses it to
-# explain a miss. Every member MUST be machine-stable: repo files, the recipe-
-# digested .SLDPRT/.SLDASM (immune to SolidWorks' save churn) and their execution
-# tokens (exact CAD identity). A local absolute path or a timestamp here would make
-# the submitter and the worker compute different keys, and every farm leaf would
-# fail with "farm reported success but cache key ... is absent".
+# --- Whole-machine COM stage inputs (verify, export, package:release) -------
+# One dependency list feeds doit file_dep, remote-cache keys, and cache_status.
+# Every entry must be machine-stable (repo files, recipe-digested CAD targets,
+# and execution tokens); local absolute paths or timestamps would make
+# submitter and worker keys diverge on the farm.
 def _dof_json(stem: str) -> str:
     """The assembly's free-DOF manifest sidecar (gate input, not a build input)."""
     sldasm = Path(_sldasm(stem))
@@ -2286,8 +2180,7 @@ def _cached_com_action(
             if stamp is not None:
                 _write_stamp(label, stamp)
 
-    # Publish OUTSIDE the seat -- an Azure upload is network, not COM, so it must
-    # not hold the seat the next task is waiting for.
+    # Upload outside the seat lock so network I/O does not block the next COM task.
     _store_outputs(label, key, outputs)
 
 
@@ -2324,12 +2217,9 @@ def _cached_drawing_action(stem: str) -> None:
 
 
 def _part_file_deps(script: Path, stem: str) -> list[str]:
-    # The repo-owned part TEMPLATE is a runtime input of every part build
-    # (_session._pin_default_part_template points the seat's default at it, so
-    # NewPart inherits its document properties -- the DimXpert block-tolerance
-    # get-only prefs ride it). Folding it in makes a template edit rebuild
-    # every part AND shift the remote-cache key, so no seat can publish
-    # template-drifted parts under a stale key.
+    # Part template is a runtime input (_session._pin_default_part_template
+    # points NewPart at it for DimXpert block-tolerance prefs). Include it so
+    # template edits rebuild parts and shift their remote-cache keys.
     deps = [
         str(script.resolve()),
         str(RELEASE_VERSION_FILE),
@@ -2474,8 +2364,7 @@ def _publish_part(stem: str, key: str, outputs: list[Path]) -> None:
     """Store a part's outputs under ``key``; a lost publication adopts the
     winner's whole archive."""
     label = f"part:{stem}"
-    # Publish OUTSIDE the seat -- an Azure upload is network, not COM, so it must
-    # not hold the seat the next task is waiting for.
+    # Upload outside the seat lock so network I/O does not block the next COM task.
     with _telemetry.span(
         f"cache.store {label}", label=label, service=_telemetry.BUILD_INFRA_SERVICE
     ) as store:
@@ -2501,17 +2390,11 @@ def _recipe_files(stem: str) -> list[str]:
     no longer forces a spurious ~500 s FULL re-insert."""
     asm_script = script_for(stem)
     hooks = [str((SCRIPTS_DIR / h).resolve()) for h in POST_ASSEMBLY.get(stem, ())]
-    # An assembly that GENERATES parts in-script (none today, #1610; detected by
-    # the same stamps_part_properties call-graph predicate the config tokens
-    # use) instantiates the part TEMPLATE via
-    # NewPart, so the template is a direct build input: fold it in so a
-    # template edit FULL-rebuilds the generated parts and shifts the
-    # assembly's cache key (codex #289 -- a cached assembly would otherwise
-    # keep/restore parts built from the previous template). NON-generating
-    # assemblies must NOT fold it: they get the template transitively through
-    # their referenced parts' recipe digests (a template edit re-stamps the
-    # parts -> shifted artefact digests -> REFRESH), and a direct fold would
-    # escalate that refresh to a spurious ~500 s FULL rebuild.
+    # Assemblies that generate parts in-script (none today, #1610; detected via
+    # stamps_part_properties) call NewPart, so fold in PART_TEMPLATE directly to
+    # trigger a full rebuild and new cache key on template edits (codex #289).
+    # Non-generating assemblies get template changes transitively through their
+    # parts' recipe digests (refresh only), avoiding a ~500 s full rebuild.
     template = (
         [str(PART_TEMPLATE.resolve())] if stamps_part_properties(asm_script) else []
     )
@@ -2573,20 +2456,12 @@ def _assembly_tier(stem: str, target: str, current: dict[str, str]) -> tuple[Ref
     return classify_refresh(_read_input_ledger(_input_ledger(stem)), current, recipe)
 
 
-# --- Byte-churn-immune artefact digests (build idempotency; follow-up to #102).
-#
-# SolidWorks rewrites volatile save metadata into every nested .SLDPRT/.SLDASM when
-# an assembly is saved (the parent-md5 cascade), so a part's BYTES change after its
-# part: task recorded them -- and again, ~minutes later, when a higher assembly that
-# also references it is saved. doit hashing those bytes marks the dependent assembly
-# stale on EVERY build -> a no-op refresh that never reaches a fixpoint. We break the
-# cascade by keying a .SLDPRT/.SLDASM's ContentChecker digest on the producing task's
-# build INPUTS (its recipe, transitively through referenced artefacts) rather than its
-# output bytes: identical to doit's own "up-to-date" semantics (a real script/config/
-# referenced-part change still flips it), but immune to SolidWorks' save churn. One
-# chokepoint -> doit staleness AND the remote cache key (also
-# ContentChecker._digest) stay in
-# lockstep, and the cache now hits cross-machine despite per-build PID/save churn.
+# --- Byte-churn-immune artefact digests (#102) ------------------------------
+# Saving an assembly rewrites volatile metadata into nested .SLDPRT/.SLDASM
+# files (parent-md5 cascade), which would make raw byte hashes mark assemblies
+# stale on every build. Keying ContentChecker._digest on the producing task's
+# transitive build inputs keeps doit staleness and remote cache keys aligned
+# while enabling cross-machine hits despite per-build save churn.
 _ARTEFACT_INDEX: dict[str, tuple[str, str]] | None = None
 _ARTEFACT_DIGEST_MEMO: dict[str, str] = {}
 
@@ -2680,20 +2555,13 @@ def task_part():
         yield _part_task(stem)
 
 
-# --- Recipe-change detection (the refresh tier), robust to failed tasks.
-#
-# doit injects a ``changed`` arg into the action listing this task's stale
-# file_deps, but it is UNRELIABLE after an intervening task FAILS: it then
-# falsely flags pristine recipe files (and omits the real change), forcing a
-# spurious FULL (measured -- "D2"). Instead we track the recipe (assembly script
-# / shared helper closure / hooks) with an ``uptodate`` callable modelled on doit's own
-# ``config_changed``: it compares an md5 of the recipe CONTENT against the value
-# saved on the last *successful* run (value_savers only fire on success), so a
-# failed task never corrupts it. It also stashes the changed-bit into
-# _RECIPE_CHANGED -- this drives the run/skip ``uptodate`` (and is asserted by
-# test_dodo_recipe). The refresh-tier decision itself does not read this
-# global: build_or_refresh recomputes it from an on-disk input ledger so it is
-# correct under ``doit -n`` process workers (codex review).
+# --- Recipe-change detection (robust to failed tasks) -----------------------
+# doit's injected ``changed`` list can misreport stale recipe files after an
+# intervening task fails, forcing spurious full rebuilds ("D2"). Instead,
+# _RecipeTracker hashes recipe content via an uptodate callable whose
+# value_saver runs only on success, storing the flag in _RECIPE_CHANGED for
+# run/skip and test_dodo_recipe. build_or_refresh decides the refresh tier
+# from the on-disk input ledger so it stays valid under doit -n (codex review).
 _RECIPE_CHANGED: dict[str, bool] = {}
 
 
@@ -2741,10 +2609,8 @@ def build_or_refresh(stem, dependencies, changed, targets):
     corrupted by a prior failed task (D2).
     """
     label = f"assembly:{stem}"
-    # Open the task span HERE (not in _run) so the cache decision + the tier's
-    # build + any hooks share ONE trace rooted at this task: the cache events, the
-    # tier ``mode`` attribute, and every subprocess span nest under it, so
-    # a cache miss and the work it triggered are backtraceable from one trace.
+    # Open the task span here (not in _run) so cache probing, the build tier,
+    # and any hooks share a single trace rooted at this task.
     file_deps = _assembly_file_deps(stem)
     ledger = _input_ledger(stem)
 
@@ -2785,8 +2651,8 @@ def build_or_refresh(stem, dependencies, changed, targets):
             tier, why = _assembly_tier(stem, targets[0], current)
 
         _sw_ensure_once()  # top-level sibling of the task span (once/worker)
-        # The FULL+hooks (or a refresh) run HOLDING the seat, so the hooks operate
-        # on the just-built model without another COM task interleaving.
+        # Run the build and hooks under one seat hold so no other COM task
+        # interleaves before hooks finish.
         with _telemetry.span(
             f"task {label}", label=label, service=_stage_name(label)
         ) as sp:
@@ -2869,7 +2735,7 @@ def _close_sw_documents() -> None:
 
         adapter.connect()
         adapter._attempt(lambda: adapter.swApp.CloseAllDocuments(True), default=None)
-    except Exception:  # noqa: BLE001 -- pure best-effort
+    except Exception:  # noqa: BLE001 - pure best-effort
         pass
 
 
@@ -2888,7 +2754,7 @@ def _force_remove(path: Path) -> None:
             if attempt == 0:
                 _close_sw_documents()
             time.sleep(0.5)
-    remove()  # final attempt: surface the error loudly rather than leave a stale lock
+    remove()  # final attempt: surface the error loudly instead of leaving a stale lock
 
 
 def _clean_assembly(stem):
@@ -2901,13 +2767,10 @@ def _clean_assembly(stem):
 
 
 def _assembly_task(stem: str) -> dict[str, Any]:
-    # Recipe = the files whose change forces a FULL rebuild (re-insert/re-mate)
-    # vs a part-only refresh: the assembly script, its hooks, its helper
-    # closure, AND the config docs THIS assembly reads (a placement like
-    # channels.station_pitch_mm changing must re-insert components at new
-    # coordinates, which an in-place reload cannot do; codex review #2).
-    # Factored into _recipe_files so build_or_refresh computes the identical
-    # digest.
+    # Recipe files force a full rebuild (re-insert/re-mate) instead of a
+    # part-only refresh: assembly script, hooks, helper closure, and configs
+    # this assembly reads (e.g. station_pitch_mm needs re-insertion; codex #2).
+    # Shared with build_or_refresh via _recipe_files.
     recipe_files = _recipe_files(stem)
     return {
         "name": stem,
@@ -3085,12 +2948,9 @@ def _verify_task(name: str) -> dict[str, Any]:
         soundness_stamp = str(REPORTS / "verify-soundness.ok")
         return {
             "name": "soundness",
-            # The child stamps are targets of the verify_soundness:* tasks, so doit
-            # derives the real producer edges from file_dep alone. The task_dep repeats
-            # them for the FARM: the graph a worker receives is the task_dep CLOSURE of
-            # the packaged scopes (doit's tasks_and_deps_iter walks task_dep, never
-            # file_dep), so without it every dispatched verify_soundness:<stem> leaf is
-            # refused as "not in the packaged graph".
+            # doit derives producer edges from file_dep on the child stamps,
+            # but farm graph packaging walks task_dep (tasks_and_deps_iter), so
+            # repeat verify_soundness:* here to keep those leaves in the graph.
             "task_dep": [f"verify_soundness:{stem}" for stem in ASSEMBLY_ORDER],
             "file_dep": [
                 str(VERIFY_PY),
@@ -3104,10 +2964,9 @@ def _verify_task(name: str) -> dict[str, Any]:
         }
     if name == "kinematics":
 
-        # Pass the graph's assemblies EXPLICITLY (dashed names) rather than letting
-        # verify.py glob every *.SLDASM under cad/out/sldasm -- a stray/scratch
-        # assembly left in a worktree must not be verified (codex review). kinematics
-        # targets the pen + magnifier subs (verify.py's own defaults), no names.
+        # Pass the graph's assemblies explicitly (dashed names) so verify.py
+        # never globs stray worktree .SLDASM files (codex review). kinematics
+        # uses verify.py's default pen + magnifier subs.
         deps = _kinematics_file_deps()
         stamp = str(REPORTS / "verify-kinematics.ok")
         return {
@@ -3787,7 +3646,7 @@ def _review_sweep_action(stem: str, profile: ReviewProfile) -> None:
             record["sweep"] = _review_sweep_verdict(review)
             if review["verdict"] == "ERROR" or review.get("error") is not None:
                 record["error"] = f"review error: {review.get('error') or 'ERROR verdict'}"
-    except Exception as error:  # noqa: BLE001 -- the sweep never fails a build
+    except Exception as error:  # noqa: BLE001 - the sweep never fails a build
         record["error"] = f"{type(error).__name__}: {error}"
         _telemetry.warn(f"review_sweep:{stem}: {record['error']}")
     records = _review_sweep_dir() / "records"
@@ -4000,9 +3859,8 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     review_bench = REPO_ROOT / "tools" / "machinist-review-evals" / "machinist_review_bench.py"
     owned = {SCRIPTS_DIR / test for tests in _GATE_TESTS.values() for test in tests}
     recipe_tests = [path for path in _collected_tests() if path not in owned]
-    # These are runtime-read rather than imported, so module_deps_of cannot
-    # discover them. A prompt/schema edit must invalidate check:recipe and rerun
-    # the offline machinist-review contract.
+    # Read at runtime (not imported), so module_deps_of cannot discover them.
+    # Prompt or schema edits must still rerun the offline machinist-review contract.
     machinist_review_contract_deps = [
         # Reviewer and judge prompts/schemas are read at runtime.
         SCRIPTS_DIR.parent / "docs" / "drawing-guidelines.md",
@@ -4012,14 +3870,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         # allowlist edits must rerun its frame-ownership contract.
         SCRIPTS_DIR.parent / "docs" / "drawing-simplicity-policy.md",
     ]
-    # test_out_param_binding SCANS sources instead of importing them (it reads
-    # every top-level build script and every diagnostics/*.py looking for
-    # VT_BYREF), so module_deps_of cannot see them -- an import graph does not
-    # cover a file the test merely opens. Without these, the first green stamp
-    # would freeze the gate: adding a VT_BYREF to a build script, or an unmarked
-    # late-bound probe, leaves check:recipe "up to date" and the enforcement
-    # silently stops enforcing (codex #418). Same failure shape as the
-    # never-enrolled contract test above -- a green gate that checks nothing.
+    # test_out_param_binding reads build scripts and diagnostics/*.py as text
+    # for VT_BYREF checks, so module_deps_of cannot discover them. List them
+    # explicitly or new violations will leave check:recipe stale (codex #418).
     scanned_by_binding_gate = {
         *(str(_resolved(path)) for path in SCRIPTS_DIR.glob("*.py")),
         *(str(_resolved(path)) for path in (SCRIPTS_DIR / "diagnostics").glob("*.py")),
@@ -4128,11 +3981,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         }
     )
     return {
-        # _CONFIG_YAMLS: the metadata-ownership contracts read part rows via
-        # _config.parts(), and module_deps_of tracks _config.py but not the
-        # YAML documents it loads -- without these deps a finish/material
-        # edit would leave the stamp valid and the guard silently stale
-        # (codex review #361).
+        # Metadata-ownership contracts read part rows via _config.parts(), which
+        # module_deps_of cannot trace into YAML. Include _CONFIG_YAMLS so finish
+        # or material edits invalidate this stamp (codex review #361).
         "file_dep": [
             str((REPO_ROOT / "dodo.py").resolve()),
             str((REPO_ROOT / "build.py").resolve()),
@@ -4214,7 +4065,7 @@ def _check_undefined_names_spec(pytest_cmd: list[str]) -> dict[str, Any]:
         if path.endswith(".py")
     ]
     return {
-        # Ruff scans the entire scripts tree, not only import-reachable modules.
+        # Ruff scans the entire scripts tree, including modules unreachable via imports.
         # Depend on every tracked Python input so a fresh typo invalidates the stamp.
         "file_dep": sorted(
             {
@@ -4259,10 +4110,9 @@ def _check_graph_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     config_py = str((SCRIPTS_DIR / "_config.py").resolve())
     part_script_deps = [str(p.resolve()) for p in part_scripts()]
     return {
-        # test_config_accessor_coverage reads _config.py, so a new accessor
-        # added there (without an entry in _buildgraph) must invalidate this
-        # stamp -- else the "fails loud" coverage test silently never re-runs
-        # and the perf benefit is lost (codex review #193).
+        # test_config_accessor_coverage reads _config.py, so adding an accessor
+        # without registering it in _buildgraph must invalidate this stamp
+        # (codex review #193).
         "file_dep": [
             str((SCRIPTS_DIR / "_buildgraph.py").resolve()),
             str((SCRIPTS_DIR / "test_buildgraph.py").resolve()),
@@ -4332,16 +4182,11 @@ def _check_nameplate_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_numerals_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # Guards the GENERATED numerals DXFs (one per stroke layer) the
-        # ms-stick build imports: byte-identical regeneration from
-        # gen_ms_stick_numerals_dxf, closed-loop census, clearance from every
-        # tick, and the bbox/volumes the build pins.
-        # Deps: the test, the assets, the generator/build/font-render modules it
-        # imports (module_deps_of) AND the cad/config files those modules read
-        # (_config_deps -> machine/amplitude.yaml, which now owns the engraved
-        # scale) -- so a layout-constant OR scale-config edit that forgot to
-        # regenerate the DXF fails this gate instead of reusing its stamp. The
-        # layer DXFs come from ms_stick_spec.NUMERAL_LAYER_DXFS (data_deps_of).
+        # Checks generated ms-stick numeral DXFs (regeneration match from
+        # gen_ms_stick_numerals_dxf, closed loops, tick clearance, bbox/volumes).
+        # Includes module_deps_of, _config_deps (machine/amplitude.yaml), and
+        # data_deps_of (ms_stick_spec.NUMERAL_LAYER_DXFS) so layout or scale
+        # edits without DXF regeneration fail instead of reusing the stamp.
         "file_dep": [
             str((SCRIPTS_DIR / "test_dxf_text.py").resolve()),
             *module_deps_of(SCRIPTS_DIR / "test_dxf_text.py"),
@@ -4366,11 +4211,9 @@ def _check_cache_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_telemetry_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # The OTel observability spine: severity split, no-gap span status,
-        # log<->trace correlation, cross-process propagation, plus the release
-        # neutral-export aggregate/event shape. Pure python, so it runs as an
-        # offline gate -- without this the spine or release observability could
-        # regress while the required checks stay green.
+        # Pure-python offline gate covering the OTel spine (severity split, span
+        # status, log/trace correlation, cross-process propagation) and release
+        # neutral-export telemetry.
         "file_dep": [
             str((SCRIPTS_DIR / "_telemetry.py").resolve()),
             str((SCRIPTS_DIR / "cut_release.py").resolve()),
@@ -4384,15 +4227,11 @@ def _check_telemetry_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_watchdog_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # The COM crash/hang watchdog (_watchdog.py): a NEW sldexitapp.exe
-        # (SolidWorks' crash-report dialog) or 15 min of telemetry silence
-        # hard-exits the COM subprocess (releasing the seat via the doit
-        # parent); a hung SW window only warns. Pure python, injectable
-        # probes -- so the fatal/log-only contract can't silently regress.
-        # The test's closure (_session, _paths, _com, ...) is a dep because
-        # the gate also pins the INTEGRATION (run_build arms/disarms the
-        # watchdog, CAD_ROOT steers seat parking): an edit there must re-run
-        # this gate, not reuse the old stamp (codex #344).
+        # COM crash/hang watchdog (_watchdog.py): a new sldexitapp.exe or 15 min
+        # of telemetry silence hard-exits the subprocess; a hung window warns.
+        # Pure python with injectable probes; includes the test's import closure
+        # (_session, _paths, _com) because the gate also checks run_build
+        # watchdog wiring and CAD_ROOT seat parking (codex #344).
         "file_dep": [
             *module_deps_of(SCRIPTS_DIR / "test_watchdog.py"),
             str((SCRIPTS_DIR / "_watchdog.py").resolve()),
@@ -4408,12 +4247,9 @@ def _check_watchdog_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_verify_telemetry_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # The verify-gate span SHAPE, driven by a mock SolidWorks whose COM
-        # calls sleep at durations calibrated from the release logs: the
-        # per-component dof.check / per-target whats_wrong floods stay
-        # collapsed, and the slow gates (over-constrained / gear-ratios /
-        # component-count / open) keep their child spans -- no gate regresses
-        # back into one opaque 80-90 s span. Pure python (no SolidWorks).
+        # Verify-gate span shape using a mock SolidWorks calibrated from release
+        # logs: dof.check/whats_wrong floods stay collapsed while slow gates
+        # (over-constrained, gear-ratios, component-count, open) keep child spans.
         "file_dep": [
             str((SCRIPTS_DIR / "_telemetry.py").resolve()),
             str((SCRIPTS_DIR / "_assembly.py").resolve()),
@@ -4426,9 +4262,8 @@ def _check_verify_telemetry_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_flagonly_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # The targeted late-binding flag helper (_flag_only, issue #87) -- pure
-        # dispatch glue. Was merged WITHOUT a check task, so it never ran in CI;
-        # wired here so a regression in _com._flag_only fails an offline gate.
+        # Targeted late-binding flag helper (_flag_only, issue #87): offline gate
+        # catching regressions in _com._flag_only.
         "file_dep": [
             str((SCRIPTS_DIR / "_com.py").resolve()),
             str((SCRIPTS_DIR / "test_flag_only.py").resolve()),
@@ -4481,21 +4316,12 @@ def _check_inert_spec(pytest_cmd: list[str]) -> dict[str, Any]:
 
 def _check_budget_spec(pytest_cmd: list[str]) -> dict[str, Any]:
     return {
-        # The coefficient-error budget (cad/docs/tolerance-policy.md): the
-        # sensitivity model's linear gains agree with the exact channel
-        # kinematics, the calibrated readout cancels common-mode error, the
-        # nominal-design residual is corrected below 0.05 % MAE, every
-        # toleranced nominal still resolves to the spec constant the CAD
-        # builds from, the drawing limits equal the budget's, and the Monte
-        # Carlo of error_budget.yaml lands inside its targets. Pure python.
-        # Deps: the model, its config, every spec module the model OR the
-        # test imports (the test lazily imports the notes/spec modules whose
-        # drawing lines it pins to the budget -- a note edit must re-run
-        # the gate, not reuse the stamp; Codex #742), and the three builders
-        # the test reads as TEXT (they import SolidWorks so cannot be
-        # imported offline: the assembly for its shared stations, the stick
-        # for its spec import, the cylinder gear for its NotchPhase
-        # tolerance call): module_deps_of cannot see them.
+        # Coefficient-error budget (cad/docs/tolerance-policy.md): verifies
+        # sensitivity gains vs exact kinematics, common-mode cancellation,
+        # <0.05% MAE residual, nominal-to-spec agreement, drawing limits, and
+        # Monte Carlo targets. Includes lazy-imported notes/spec modules
+        # (Codex #742) plus the three builders read as text (channel assembly,
+        # stick, cylinder gear) that module_deps_of cannot discover.
         "file_dep": sorted(
             {
                 str((SCRIPTS_DIR / "error_budget.py").resolve()),
@@ -4503,11 +4329,9 @@ def _check_budget_spec(pytest_cmd: list[str]) -> dict[str, Any]:
                 str((SCRIPTS_DIR / "build_ch_channel_assembly.py").resolve()),
                 str((SCRIPTS_DIR / "build_dt_cylinder_gear.py").resolve()),
                 str((SCRIPTS_DIR / "build_ms_stick.py").resolve()),
-                # config: derived from the accessor scan of the model's and
-                # the test's import closures (the same _config_deps every
-                # part uses), never hand-listed -- a hand list missed
-                # machine/gear_train.yaml, which cylinder_gear_spec reads
-                # for the pitch the mesh-lag check converts at (Codex).
+                # Derive config deps from the model and test import closures via
+                # _config_deps instead of hand-listing (hand lists missed
+                # machine/gear_train.yaml used by cylinder_gear_spec; Codex).
                 *_config_deps(SCRIPTS_DIR / "error_budget.py"),
                 *_config_deps(SCRIPTS_DIR / "test_error_budget.py"),
                 str((CONFIG_DIR / "error_budget.yaml").resolve()),
@@ -4566,16 +4390,12 @@ def _check_spec(name: str) -> dict[str, Any]:
 def _check_task(name: str) -> dict[str, Any]:
     spec = _check_spec(name)
     stamp = str(REPORTS / f"check-{name}.ok")
-    # A gate's stamp must go stale whenever code or config it EXECUTES changes,
-    # so every .py entry point on its command line contributes its local import
-    # closure (lazy imports included) and the config that closure reads. Hand
-    # lists drifted: check:math never listed build_summing_assembly.py or
-    # gooseneck_geom.py, so a gooseneck edit left it green without running
-    # (2026-09-23). The hand-listed deps above stay for what an import graph
-    # cannot see: runtime-read data, scanned sources, dodo.py, and the tooling
-    # modules module_deps_of excludes. test_dodo_recipe pins the invariant.
-    # Tests read source text as well as running it (noqa markers, comments,
-    # layout), so a gate also folds the text of the recipe code among its deps.
+    # Include every CLI script's import closure (including lazy imports) and
+    # config reads so edits always invalidate the gate stamp (hand lists once
+    # missed build_summing_assembly.py / gooseneck_geom.py, 2026-09-23).
+    # Hand-listed deps cover runtime data, scanned sources, dodo.py, and
+    # excluded tooling (pinned by test_dodo_recipe). Also fold source text
+    # because tests inspect noqa markers, comments, and layout.
     deps = {
         *spec["file_dep"],
         *_executed_closure(spec["cmd"]),
@@ -4600,10 +4420,9 @@ def _check_task(name: str) -> dict[str, Any]:
 
 def _check_task_names() -> tuple[str, ...]:
     names = tuple(_CHECK_SPEC_BUILDERS)
-    # Tripwire: `build` and `release` depend on f"check:{c}" for c in _CHECK_NAMES,
-    # so a registered spec without a matching required/optional name (or vice
-    # versa) would silently never run in the default paths -- exactly the gap
-    # Codex caught on freshness/flagonly. Keep enrollment and specs in lockstep.
+    # Tripwire: every check spec must appear in _CHECK_NAMES or
+    # _OPTIONAL_CHECK_NAMES so new checks cannot be skipped by build/release
+    # (gap Codex caught on freshness/flagonly).
     expected = set(_CHECK_NAMES) | set(_OPTIONAL_CHECK_NAMES)
     assert set(names) == expected, f"check specs vs check-names drift: {set(names) ^ expected}"
     return names
@@ -4805,10 +4624,9 @@ def task_export():
         # native neutral formats also require soundness and kinematics.
         "task_dep": ["verify:soundness", "verify:kinematics", "package:features"],
         "uptodate": [False],
-        # --record-digests: this runs AFTER every part/assembly is (re)built (its
-        # file_dep) and the verify gates, so the natives are current and their
-        # recipe digests are safe to RECORD as the export-freshness cache (a bare
-        # standalone run must not -- see export_models.main).
+        # --record-digests runs after all parts, assemblies, and verify gates
+        # finish, so recording recipe digests as the export-freshness cache is
+        # safe here (standalone runs skip it; see export_models.main).
         "actions": [
             (
                 _cached_com_action,
@@ -5485,15 +5303,11 @@ def canonical_target_owners(paths: Iterable[str] | None = None) -> dict[str, str
     return owners
 
 
-# --- Cache diagnostic (issue #73): explain any miss in ONE command.
-#
-# SolidWorks-FREE and never takes the COM seat lock -- it computes the same
-# key/file_dep set the build does and PROBES the backend (a presence check, no
-# download), so it never touches the seat. For every part + assembly + drawing it
-# prints HIT/MISS + key + (for a miss,
-# or with `all`) the per-dep digests that produced the key, plus a drift flag when
-# this seat's last-published key differs from the current one. That is the ad-hoc
-# script we hand-wrote cutting v0.9.0, kept.
+# --- Cache diagnostic (issue #73) -------------------------------------------
+# SolidWorks-free and never takes the COM seat lock: computes build keys and
+# probes the cache backend for presence (no downloads). Prints HIT/MISS, key,
+# per-dep digests (for misses or `all`), and a drift flag against this seat's
+# last-published key.
 def _cache_rows() -> list[tuple[str, list[str]]]:
     """(label, file_deps) for every cacheable leaf, in build order."""
     rows: list[tuple[str, list[str]]] = []

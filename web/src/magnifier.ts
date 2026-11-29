@@ -13,12 +13,11 @@ import { MECHANISM_DATA } from './mechanics-data'
  *
  * Geometry comes from cad/scripts/sh_vn_music_wire_lever_geom.py,
  * sh_vn_music_wire_pen_geom.py and the magnifying wheel geometry, via
- * web/scripts/export-mechanism.py. Its
- * exaggerated 0.8 mm wire is retained, including its finite pitch radius;
- * the 0.25 mm interference-check stand-off is VISUAL ONLY, never extra gain.
- * The source CAD's point/plane yokes are rest-linearized motion-study aids,
- * not the physical winding law. Neither a Fourier output nor a yoke sine
- * enters this solver.
+ * web/scripts/export-mechanism.py. Its exaggerated 0.8 mm wire and finite pitch
+ * radius are retained; the 0.25 mm interference-check stand-off is visual only
+ * and adds no gain. The source CAD's point/plane yokes are rest-linearized
+ * motion-study aids, not the physical winding law. Neither a Fourier output nor
+ * a yoke sine enters this solver.
  *
  * At a hook H, the selected circle tangent has azimuth a and free length L.
  * An unknown initial number of turns cancels in the inextensible constraint:
@@ -32,7 +31,7 @@ import { MECHANISM_DATA } from './mechanics-data'
  * circumferential velocity. The left-rim hanging run also leaves along that
  * velocity (global -Y). Positive global +Z spin therefore pays out both runs:
  * the pen descends, so penTravel = -rimPitchRadius * wheelAngle.
- * Changing clamp position does NOT secretly reset the wire's installed length.
+ * Changing clamp position does not reset the wire's installed length.
  */
 
 const M = MECHANISM_DATA.magnifier
@@ -151,11 +150,11 @@ export function solveMagnifier(input: MagnifierInput, pose: MagnifierPose): void
   pose.cablePayoutM = HUB_RADIUS * wheelAngle
   pose.leverWireLengthM = length
 
-  // Source model deliberately shows a stand-off. Recompute its source-nominal
-  // tangent separately from the physical pitch contact. The saved GLB's hub
-  // endpoint is 0.028394 mm shallower in Z than lever_wire_geom.WIRE_END
-  // (hook differs by 0.000012 mm); this solver retains the explicit source
-  // lane instead of baking a native assembly-solver residual into the law.
+  // Source model includes a visual stand-off; recompute its nominal tangent
+  // separately from the physical pitch contact. The saved GLB's hub endpoint
+  // is 0.028394 mm shallower in Z than lever_wire_geom.WIRE_END (hook differs
+  // by 0.000012 mm); retain the source lane instead of baking that assembly-
+  // solver residual into the winding law.
   const visualAzimuth = bearing - Math.acos(VISUAL_HUB_RADIUS / d)
   const lever = pose.leverWirePathM
   lever[0] = hx; lever[1] = hy; lever[2] = hz

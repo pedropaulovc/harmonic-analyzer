@@ -1,23 +1,11 @@
-r"""Shared builder for the two column-clamp semi-arc shells (book ch. 21/22).
+r"""Shared builder for the front and back column-clamp semi-arc shells (book ch. 21/22).
 
-The ch30 p005 quarter view shows each platen-bar clamp as a BLACK two-piece
-collar: a FRONT arc (bar side) and a BACK arc, each wrapping half the Ø25.4
-column, with ears flanking the column closed by two screws. The screw stack
-runs bar -> front-arc ear -> back-arc ear (threaded), heads on the bar's
-front face (ch30 p002). Both shells are one rectangular block with the
-column's half-cylinder relieved from the mating face and two ear holes along
-the clamp axis -- only the block depth, which side the relief opens, and the
-ear-hole diameter (clearance vs thread) differ, so one builder takes the
-deltas.
-
-Local frame (inherited from the retired one-piece collar): clamp axis (screw line) along
-X, column axis along Y through the origin, ears flanking at local z +-17.5;
-the assembly rotates local +X to machine -Z. The FRONT arc spans local
-x 0..DEPTH (relief opening -X, mating face on the column-axis plane), the BACK
-arc spans x -DEPTH..-GRIP_OFFSET (relief opening +X): its mating face stops
-``grip_offset`` short of the column axis so the two mating faces stay apart
-when the screws close both half-bores onto the column (a split clamp whose
-faces meet before the bores do cannot grip).
+Each platen-bar clamp is a black cast-iron two-piece collar wrapping a Ø25.4
+column (ch30 p005) with flanking ear screws (ch30 p002). Local frame: clamp axis
+along X (rotated to machine -Z in assembly), column axis along Y through the
+origin, ears at z +-17.5. The front arc spans x 0..depth (relief opening -X);
+the back arc spans x -depth..-grip_offset (relief opening +X) so the mating
+faces keep a clamping gap when tightened.
 """
 
 from __future__ import annotations
@@ -52,23 +40,15 @@ COLUMN_BORE = 25.6032  # 1.008: half-cylinder relief: slides on the Ø1.000 colu
 EAR_HOLE_Z = 17.5006  # .689: ear screw line flanks the column (ch30 p002 heads)
 MATERIAL = "Gray Cast Iron"  # black casting (ch30 p005)
 
-# Ear-hole placement contract, per ear ((x name, drive), (y name, drive)) in
-# placement-sketch coordinates (x along model z, y along model y).  Both ears
-# sit on the bar's centre plane (EAR_HOLE_Y = 0): wizard_holes ties a zero
-# coordinate to the origin by a relation, never a dimension, so the two
-# centres share ONE height, the one the ear-height reference below measures.
+# Ear-hole placement in sketch coordinates (x along model z, y along model y).
+# EAR_HOLE_Y=0 uses an origin relation so both ears share one height.
 EAR_HOLE_Y = 0.0
 EAR_PLACEMENT = (
     (("EarHole1Z", '"EarHoleZ"'), (None, None)),
     (("EarHole2Z", '"EarHoleZ"'), (None, None)),
 )
-# The prints locate both ears' height from the bottom face, which no feature
-# dimension carries (see build_arc).  A hidden reference sketch on the Right
-# plane (parallel to the split face both prints view it in; a Right-plane
-# sketch maps (x, y) -> model (-z, y)) holds one construction centerline from
-# the bottom face (the midplane block's -ArcHalfH) up to ear 1's centre: its
-# length is the printed height, its station keeps the print's witness lines on
-# that ear.
+# Hidden Right-plane reference sketch carrying the printed ear height from the
+# bottom face (-ArcHalfH) to ear 1's centre (Right-plane (x, y) -> model (-z, y)).
 EAR_HEIGHT_REFERENCE = "EarHeightReference"
 EAR_HEIGHT_DIMENSION = "EarHoleHeight"
 EAR_HEIGHT_LINE = ((-EAR_HOLE_Z, -ARC_HALF_H), (-EAR_HOLE_Z, EAR_HOLE_Y))
@@ -83,18 +63,12 @@ def build_arc(
     hole_spec: HoleSpec,
     grip_offset: float = 0.0,
 ) -> None:
-    """Build one semi-arc shell: ``front=True`` spans local x 0..depth (relief
-    cut opening -X toward the column), ``front=False`` spans x
-    -depth..-grip_offset. Each caller passes its own ear-hole ``HoleSpec`` (the
-    back arc's ears are tapped for the clamp screw, the front arc's are
-    clearance). ``grip_offset`` is the back arc's alone (the front's mating face
-    stays on the column-axis plane), and it must be positive there. Both arcs
-    name their height (``Height@Block``), ear-hole stations from the bore
-    axis (``EarHole1Z``/``EarHole2Z@EarHoles``) and the ears' shared height
-    from the bottom face (``EarHoleHeight@EarHeightReference``, a hidden
-    reference sketch) for their prints. It leaves the
-    part unsaved: each caller applies its drawing support (bands, places, marks,
-    title-block properties) and then saves ONCE, like every other part builder."""
+    """Build one unsaved semi-arc shell (front: x 0..depth; back: x -depth..-grip_offset).
+
+    Names ``Height@Block``, ``EarHole1Z``/``EarHole2Z@EarHoles``, and
+    ``EarHoleHeight@EarHeightReference`` for drawing callouts. Leaves the part
+    unsaved so the caller applies drawing metadata and saves once.
+    """
     if front and grip_offset != 0.0:
         raise ValueError("only the back arc's mating face is offset from the axis")
     if not front and not 0.0 < grip_offset < COLUMN_BORE / 2.0:
@@ -106,10 +80,7 @@ def build_arc(
     check("create_part", adapter.create_part())
     apply_package_model_units(adapter, part_drawing_unit(part_name), label=part_name)
 
-    # Editable knobs (Tools > Equations). mm suffix is load-bearing -- INCH
-    # document, the equation manager reads bare numbers in document units.
-    # (The old HoleDia knob is gone: the ear holes are now a native Hole Wizard
-    # feature whose diameter comes from the ANSI-inch table, not a driven dim.)
+    # Global variables (Tools > Equations); the mm suffix is required in inch documents.
     set_global(adapter, "ArcDepth", f"{depth}mm")
     set_global(adapter, "ArcWidth", f"{ARC_WIDTH}mm")
     set_global(adapter, "ArcHalfH", f"{ARC_HALF_H}mm")
@@ -201,19 +172,9 @@ def build_arc(
     expected -= segment_area * 2.0 * ARC_HALF_H
     volume_check(adapter, "column relief", expected, 0.01 * expected)
 
-    # Ear screw holes: ONE native Hole Wizard feature (2 instances) along the
-    # clamp axis (local X) at z +-EAR_HOLE_Z, bar centre height, drilled
-    # through the outer block face. The ears are outside the bore, so each
-    # hole removes a full-length (block x1 - x0) cylinder at the ANSI-inch
-    # table diameter. Placed while the body is still prismatic (block + bore
-    # relief), before any face-exploding feature. The outward normal is the
-    # block's outer X face: +X for the front arc (x 0..depth), -X for the back
-    # arc (x -depth..-grip_offset). On either X face the placement sketch's x
-    # runs along model z and its y along model y (build_fr_top_frame's
-    # GooseneckTap on -X, build_dt_cone_tip_block's PinchBore on +X), so each
-    # ear's station from the bore axis is a named sketch-x dimension; the
-    # height stays the origin relation (the bar's centre plane), shared by
-    # both ears (EAR_PLACEMENT).
+    # Ear screw holes: one 2-instance Hole Wizard feature through the outer X face
+    # (+X front, -X back) at z=+-EAR_HOLE_Z, y=0. Placed on the prismatic body;
+    # placement sketch x runs along model z and y along model y.
     ear_normal = (1.0, 0.0, 0.0) if front else (-1.0, 0.0, 0.0)
     ear_face_x = depth if front else -depth
     ears = wizard_holes(
@@ -233,16 +194,9 @@ def build_arc(
     expected -= 2.0 * math.pi * (ear_dia / 2.0) ** 2 * (x1 - x0)
     volume_check(adapter, "ear holes", expected, 0.01 * expected)
 
-    # REFERENCE sketch (drawing-simplicity-policy.md `How the repository
-    # implements the guidelines`): both prints locate the ears' height from
-    # the bottom face, yet no feature dimension carries it -- the placement
-    # sketch holds both centres on the centre plane by an origin relation and
-    # the midplane block puts the bottom face ArcHalfH below it.  One
-    # construction centerline (EAR_HEIGHT_LINE) runs from the bottom face up
-    # to ear 1's centre; its top end shares the origin's height, which both
-    # ear centres hold, so its length is the height of both.  The station
-    # dimension only keeps it under ear 1 (not printed).  Direct-to-DB keeps
-    # creation-time inference from adding relations the explicit ones repeat.
+    # Hidden reference sketch (drawing-simplicity-policy.md) carrying the printed
+    # ear height from the bottom face (-ArcHalfH) to ear 1's centre. Direct-to-DB
+    # prevents creation-time inference from adding duplicate relations.
     (bottom_x, bottom_y), (top_x, top_y) = EAR_HEIGHT_LINE
     height_ref = SketchDims()
     check("create_sketch ear height reference", adapter.create_sketch("Right"))

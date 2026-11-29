@@ -23,7 +23,7 @@ def sketch_rounded_rect(
     """Draw a CCW rounded rectangle (4 edges + 4 corner arcs) into the OPEN sketch.
 
     Centred at ``(cx, cy)``, width ``w`` x height ``h``, corner radius ``r`` (mm).
-    A cosmetic outline (the nameplate's rounded plate edge) -- the arcs leave it
+    A cosmetic outline (the nameplate's rounded plate edge); the arcs leave it
     under-defined, so callers skip :func:`ensure_fully_defined`. ``add_arc`` draws
     CCW from start to end; the four corner arcs are ordered so the loop runs CCW.
     Inference suppressed via ``AddToDB`` like the other raw draws here.
@@ -83,8 +83,8 @@ def add_spring_end_hooks(
     (default 2 x wire dia; override per end via ``leads`` = (bottom, top) --
     the counter spring's bottom wire drops ~47 mm to the summing-lever boss
     ring) continuing the coil end, then a tangent 270-degree loop
-    arc at the coil's mean radius, drawn in the Front plane -- a whole-coil
-    helix starts AND ends at +X, z=0, so both end points already lie there.
+    arc at the coil's mean radius, drawn in the Front plane (a whole-coil
+    helix starts AND ends at +X, z=0, so both end points already lie there).
     The loop's open end tucks back through the coil bore (no wire clash:
     it passes near the axis).
 
@@ -93,13 +93,13 @@ def add_spring_end_hooks(
     capability the hooks were deferred for). Offset direction is attempted
     +normal first; if the sweep can't pierce that profile, the plane is
     rebuilt flipped and the sweep retried (the dead sketch/plane stay in
-    the tree -- harmless, never consumed).
+    the tree; harmless, never consumed).
 
     The path is a vertical lead line plus a tangent 270-degree arc.
     (Historically these were equation-driven curves: a ``fix`` on a line
     or arc pins the curve but its endpoints still slide along the fixed
     locus. With sketch points addressable the path is defined
-    semantically -- the loop's one genuine DOF, the open end's angle, is
+    semantically: the loop's one genuine DOF, the open end's angle, is
     pinned by a ``vertical_points`` relation to the loop centre.)
 
     Each sweep is volume-asserted: Pappus gives the exact added volume for
@@ -244,7 +244,7 @@ def add_spring_end_hooks(
         # Upper bound 1%: planar-path Pappus is exact analytically, but the
         # mass-properties integrator came back +0.34% on the top hook live.
         # `added` is a difference of two whole-part reads, so the helix
-        # body's re-tessellation wobble leaks in -- +0.017% of a 14k mm^3
+        # body's re-tessellation wobble leaks in: +0.017% of a 14k mm^3
         # coil (counter spring) is +2.4 mm^3 on a 166 mm^3 hook. Slack at
         # 0.03% of the pre-hook volume covers it with 2x margin while
         # staying far below a real shape error (~10% of the hook).
@@ -265,7 +265,7 @@ def lens_area(groove_r: float, body_r: float) -> float:
     """Two-circle lens area: groove circle centred ON a body of radius R.
 
     Cross-section a groove cutter of radius ``groove_r`` removes when its
-    centre rides the body surface (centre distance d = R) -- the reeding /
+    centre rides the body surface (centre distance d = R), using the reeding /
     fluting recipe (tube-frame columns, screw heads).
     """
     r, big, d = groove_r, body_r, body_r
@@ -290,8 +290,8 @@ def add_reeded_head_and_thread(
 
     For the thumb/set screws (axis +X, head face at x=0, shank ending at
     x = head_length + shank_length): one axial groove cut at the head OD
-    (Right-plane seed sketch), circular-patterned about the X axis --
-    the proven tube-frame fluting recipe -- then a cosmetic (annotation)
+    (Right-plane seed sketch), circular-patterned about the X axis
+    (the proven tube-frame fluting recipe), then a cosmetic (annotation)
     thread on the shank's end edge. Volume asserted analytically per step;
     the cosmetic thread adds no geometry.
     """

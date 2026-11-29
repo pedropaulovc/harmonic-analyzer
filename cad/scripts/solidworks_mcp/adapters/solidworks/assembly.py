@@ -1,23 +1,14 @@
-"""Assembly component mixin for PyWin32 SolidWorks operations (Phase 7A).
+"""Assembly component mixin for PyWin32 SolidWorks operations.
 
-Implements component management on the active assembly document: insertion
-(``IAssemblyDoc::AddComponent5`` after an ``ISldWorks::OpenDoc6`` preload,
-followed by an exact transform — the ``AddComponent5`` coordinates are
-bounding-box relative and only approximate), removal, replacement
-(``IAssemblyDoc::ReplaceComponents2``), precise move/rotate
-(``IComponent2::SetTransformAndSolve3`` with a client-side composed
-transform matrix), fix/float (``IAssemblyDoc::FixComponent`` /
-``UnfixComponent``) and local component patterns
-(``IFeatureManager::FeatureLinearPattern5`` / ``FeatureCircularPattern5``
-— in assemblies these take components under mark 1 and the
-direction/axis reference under mark 2, the marks swapped versus part
-feature patterns).
+Handles component insertion (``AddComponent5`` after ``OpenDoc6`` preload plus
+exact transform), removal, replacement (``ReplaceComponents2``), transforms
+(``SetTransformAndSolve3``), fix/float, mates, and local patterns
+(``FeatureLinearPattern5`` / ``FeatureCircularPattern5``: assembly marks are
+components=1, direction/axis=2, swapped vs part feature patterns).
 
-Transform convention (``IMathTransform::ArrayData``, 16 doubles): elements
-0-8 are a 3x3 rotational sub-matrix whose *rows* are the images of the
-component's x/y/z axes in assembly space (i.e. the transpose of the
-column-vector rotation matrix), elements 9-11 the translation in metres,
-element 12 the scale, 13-15 unused.
+``IMathTransform::ArrayData`` (16 doubles): 0-8 are the 3x3 rotation whose rows
+are the component's x/y/z axes in assembly space (transpose of column-vector R),
+9-11 translation in metres, 12 scale, 13-15 unused.
 """
 
 from __future__ import annotations
@@ -78,7 +69,7 @@ _REPLACE_CONFIG_MANUALLY_SELECT = 1
 
 _MODEL_EXTENSION_DOC_TYPES = {".sldprt": 1, ".sldasm": 2}  # swDocumentTypes_e
 
-# swMateType_e — the standard (Phase 7B) and mechanical (Phase 7C) subsets
+# swMateType_e: the standard (Phase 7B) and mechanical (Phase 7C) subsets
 _MATE_TYPES = {
     "coincident": 0,
     "concentric": 1,
@@ -124,7 +115,7 @@ _MATE_TYPES_WITH_ALIGNMENT = frozenset(
      "distance", "angle", "cam_follower", "screw"}
 )
 
-# swMateWidthConstraintType_e — centered tab between the two width faces.
+# swMateWidthConstraintType_e: centered tab between the two width faces.
 _WIDTH_CENTERED = 1
 
 # AddMate5 selection marks: width tab faces 16, cam-follower 8, others 1
@@ -158,7 +149,7 @@ _UNSUPPRESS_FEATURE = 1
 _ALL_CONFIGURATIONS = 2
 _SPECIFY_CONFIGURATION = 3
 
-# IAssemblyDoc::CompConfigProperties5 — solve mode arguments.
+# IAssemblyDoc::CompConfigProperties5 solve mode arguments.
 # inComponentResolveStatus: swComponentResolveStatus_e (2 = fully resolved).
 # inSolveMode: swComponentSolvingOption_e (0 = rigid, 1 = flexible).
 _COMP_FULLY_RESOLVED = 2
@@ -345,7 +336,7 @@ def _transform_array(
     """Build the 16-element ``ArrayData`` for a rotation plus translation.
 
     The SolidWorks rotational sub-matrix rows are the images of the
-    component axes — the transpose of the column-vector ``rotation``.
+    component axes (the transpose of the column-vector ``rotation``).
 
     Args:
         rotation: 3x3 column-vector rotation matrix (component → assembly).
@@ -432,19 +423,11 @@ def _select_component(adapter: Any, name: str, mark: int, append: bool) -> bool:
 
 
 def _get_component(adapter: Any, name: str) -> Any:
-    """Resolve an ``IComponent2`` via ``IAssemblyDoc::GetComponentByName``.
+    """Resolve an ``IComponent2`` (flagged) by name, or ``None``.
 
-    ``GetComponentByName`` resolves only top-level instances on some SolidWorks
-    versions (a nested ``"sub-1/part-1"`` path returns ``None``); the fallback
-    scans ``GetComponents(False)`` (all components, including those nested in
-    subassemblies) and matches on ``Name2``.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Component name; any ``@assembly`` qualifier is stripped.
-
-    Returns:
-        Any: The component dispatch (flagged for ``IComponent2``) or ``None``.
+    Strips any ``@assembly`` qualifier. Falls back from ``GetComponentByName``
+    (which misses nested ``"sub-1/part-1"`` paths on some SolidWorks versions)
+    to scanning ``GetComponents(False)`` and matching ``Name2``.
     """
     bare = name.split("@", 1)[0]
     model = adapter.currentModel
@@ -529,9 +512,8 @@ def _create_math_transform(adapter: Any, array16: list[float]) -> Any:
     if utility is None:
         raise Exception("Failed to get the SolidWorks math utility")
     utility = _flag_feature_methods(utility, "IMathUtility")
-    # The array MUST be a typed VT_ARRAY|VT_R8 VARIANT: a plain list marshals
-    # as VT_ARRAY|VT_VARIANT, which CreateTransform silently ignores and
-    # returns an identity transform instead of an error.
+    # Must be a typed VT_ARRAY|VT_R8 VARIANT; a plain list marshals as
+    # VT_ARRAY|VT_VARIANT, which CreateTransform ignores (returns identity).
     xform = adapter._attempt(
         lambda: utility.CreateTransform(double_array(array16)), default=None
     )
@@ -543,28 +525,13 @@ def _create_math_transform(adapter: Any, array16: list[float]) -> Any:
 def _apply_component_transform(
     adapter: Any, component: Any, name: str, array16: list[float]
 ) -> list[float]:
-    """Set a component's transform, solving mates, preserving fixed state.
+    """Apply ``array16`` via ``SetTransformAndSolve3``, preserving fixed state.
 
-    ``SetTransformAndSolve3`` refuses to move a fixed component, so a fixed
-    one is floated for the move and re-fixed at the new position (the
-    first component inserted into an assembly is auto-fixed).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        component: ``IComponent2`` dispatch.
-        name: Component name (for the fix/float selection).
-        array16: Target transform array.
-
-    Returns:
-        list[float]: The component's transform array read back AFTER the
-        solve — the mate solver may legitimately adjust the requested
-        position, and reporting the target instead of the outcome is how the
-        silent ``CreateTransform`` identity bug went unnoticed.
-
-    Raises:
-        Exception: When the transform cannot be applied.
+    Fixed components (including the auto-fixed first component) are floated for
+    the move and re-fixed afterward. Returns the 16-double transform read back
+    after the solve, since mates may adjust the requested pose.
     """
-    model_doc = adapter.currentModel  # IModelDoc2 — for EditRebuild3
+    model_doc = adapter.currentModel  # IModelDoc2 (for EditRebuild3)
     model = _flag_feature_methods(model_doc, "IAssemblyDoc")  # Fix/UnfixComponent
     was_fixed = bool(_read_member(component, "IsFixed"))
     if was_fixed:
@@ -639,7 +606,7 @@ def _gear_mate_links(adapter: Any) -> list[dict[str, Any]]:
     """Read the assembly's unsuppressed gear mates as kinematic links.
 
     Each link carries the two component names, each side's rotation axis
-    (``IMateEntity2::EntityParams`` — point + direction in assembly space,
+    (``IMateEntity2::EntityParams``, point + direction in assembly space,
     metres), the stored gear ratio and the ``Reverse`` flag.
 
     Args:
@@ -697,39 +664,17 @@ def _gear_mate_links(adapter: Any) -> list[dict[str, Any]]:
 def _kinematic_rotate_component(
     adapter: Any, component: Any, name: str, params: RotateComponentParameters
 ) -> tuple[list[float], list[dict[str, Any]]]:
-    """Rotate a component and propagate the motion through gear mates.
+    """Rotate a component and propagate motion through gear mates via BFS.
 
-    SolidWorks gear mates do not transmit programmatic motion: the mate
-    solver re-anchors the gear phase after any ``SetTransformAndSolve3``,
-    and ``IDragOperator`` honours gear mates only erratically (live-tested
-    on SW 2026: coupling depends chaotically on drag step size). Driving a
-    mated gear train deterministically therefore takes explicit kinematics:
-    rotate the input exactly, then walk the gear-mate graph breadth-first
-    and rotate every coupled component about its own mate axis by the
-    stored inverse ratio (external gears counter-rotate in world space;
-    ``Reverse`` flips the sign). SolidWorks accepts the new phases without
-    mate errors.
+    SolidWorks gear mates do not transmit programmatic ``SetTransformAndSolve3``
+    motion, and ``IDragOperator`` coupling varies with step size (SW 2026).
+    Rotates the input, then walks gear mates breadth-first and rotates each
+    coupled component about its own ``EntityParams`` axis by the inverse ratio.
 
-    Sign convention: every swing is tracked about the component's own
-    mate-entity axis (``EntityParams`` direction). The entity directions
-    are modelling artefacts — two meshing gears may record opposite axis
-    vectors — so the coupling multiplies in the sign of the dot product
-    between the two sides' directions: parallel-axis pairs then always
-    counter-rotate in world space (live demo verified +45 in -> -90 out),
-    and near-perpendicular (bevel) pairs keep the raw factor sign, where
-    ``Reverse`` is the knob if the mesh runs the other way.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        component: ``IComponent2`` dispatch of the input component.
-        name: Input component name.
-        params: Axis (point in mm, direction), angle (deg).
-
-    Returns:
-        tuple[list[float], list[dict[str, Any]]]: The input component's
-        read-back transform array and the propagated rotations
-        (``[{"component", "angle", "mate"}, ...]`` — each angle is about
-        that component's own mate axis).
+    Sign convention: multiplies by the dot-product sign between the two sides'
+    entity directions so parallel-axis external gears counter-rotate in world
+    space (+45 in -> -90 out); bevel pairs keep the raw sign with ``Reverse``.
+    Returns ``(input_array16, [{"component", "angle", "mate"}, ...])``.
     """
     applied = _rotate_component_exact(
         adapter, component, name, params.angle, params.axis_vector, params.axis_point
@@ -791,32 +736,12 @@ def _kinematic_rotate_component(
 
 
 def _preload_component_file(adapter: Any, resolved_path: str) -> None:
-    """Load a model into memory so ``AddComponent5`` can reference it.
+    """Preload a ``.sldprt``/``.sldasm`` invisibly so ``AddComponent5`` can insert it.
 
-    ``AddComponent5`` requires the source file to already be loaded in
-    memory (per the API remarks), but it does *not* require the file to be
-    displayed. We load it **invisibly** by bracketing ``OpenDoc6`` with
-    ``ISldWorks::DocumentVisible(False/True)``: this is the documented
-    pattern (see ``ISldWorks::OpenDoc6`` Remarks → "Avoid large increases in
-    memory usage caused when adding parts to assemblies" and
-    ``ISldWorks::DocumentVisible``). Loading hidden skips the per-document
-    SceneGraph display buffers (2-3 MB even for trivial parts, not shared
-    between parts and assemblies) and, because the part never becomes the
-    active displayed document, avoids the UI flash and the need to switch
-    the assembly back to the foreground.
-
-    The visibility flag is restored in a ``finally`` so an unrelated open
-    later in the session is unaffected even if the load raises. A document
-    opened invisibly cannot subsequently be shown via ``IModelDoc2::Visible``
-    (per the ``DocumentVisible`` Remarks); that is acceptable here because
-    the part is only ever referenced as an assembly component.
-
-    Args:
-        adapter: Connected adapter.
-        resolved_path: Absolute path to the ``.sldprt``/``.sldasm`` file.
-
-    Raises:
-        Exception: On unsupported extension or load failure.
+    Brackets ``OpenDoc6`` with ``DocumentVisible(False/True)`` in a ``finally``
+    block to skip SceneGraph display buffers (2-3 MB per part) and avoid UI
+    focus switches. Per ``DocumentVisible`` remarks, an invisibly opened
+    document cannot later be shown via ``IModelDoc2::Visible``.
     """
     doc_type = _MODEL_EXTENSION_DOC_TYPES.get(
         os.path.splitext(resolved_path)[1].lower()
@@ -853,7 +778,7 @@ def _activate_assembly(adapter: Any) -> None:
 
     Now that the preload loads the component invisibly (see
     ``_preload_component_file``) the part never becomes the active displayed
-    document, so this is a defensive safeguard rather than a correction: it
+    document, so this is a defensive safeguard instead of a correction: it
     keeps the assembly in the foreground for later view-dependent operations
     regardless of how the COM session left things.
     """
@@ -878,18 +803,9 @@ def _insert_component_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Insert a component via ``IAssemblyDoc::AddComponent5``.
 
-    The file is preloaded with ``OpenDoc6`` (an ``AddComponent5``
-    requirement), inserted at the origin, then positioned exactly with a
-    composed transform — the ``AddComponent5`` X/Y/Z are bounding-box
-    relative and only approximate per the API remarks.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: File, position (mm), rotation (deg XYZ), configuration.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Inserted component name, referenced
-        configuration and pose, or error.
+    Preloads via ``OpenDoc6``, inserts at origin, then sets the exact composed
+    transform (position mm, rotation deg XYZ) because ``AddComponent5`` X/Y/Z
+    are bounding-box relative and approximate.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1250,17 +1166,8 @@ def _pattern_components_linear_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Local linear component pattern via ``FeatureLinearPattern5``.
 
-    In assemblies the selection marks are swapped versus part feature
-    patterns: components under mark 1, the direction reference under
-    mark 2.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Seeds, count, spacing and direction reference.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "LocalLinearPattern"``
-        on success.
+    Assembly selection marks are swapped vs part patterns: components use mark
+    1 and the direction reference uses mark 2. Returns ``type == "LocalLinearPattern"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1472,20 +1379,11 @@ def _pattern_components_chain_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Chain component pattern via ``IFeatureManager::FeatureChainPattern``.
 
-    The documented ``CreateDefinition``/``CreateFeature`` route returns ``null``
-    under pywin32 late binding (a feature-data marshaling quirk; it works only in
-    early-bound C#/VBA). ``FeatureChainPattern`` is the one-call method that
-    consumes the pre-selection and works. The path must be a single connected
-    sketch SEGMENT (``EXTSKETCHSEGMENT``, mark 2) -- selecting the sketch feature
-    yields an invalid definition. Marks: path 2 | g1 comp 1/link1 256/link2 512/
-    plane 16384 | g2 comp 2048/link1 4096/link2 8192/plane 32768.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Path segment, one or two seed groups, pitch/fill/options.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "LocalChainPattern"``.
+    Uses the one-call ``FeatureChainPattern`` because ``CreateDefinition`` /
+    ``CreateFeature`` returns null under pywin32 late binding. Path must be a
+    connected ``EXTSKETCHSEGMENT`` (mark 2), not the sketch feature. Marks:
+    path 2 | g1 comp 1 / link1 256 / link2 512 / plane 16384 | g2 comp 2048 /
+    link1 4096 / link2 8192 / plane 32768. Returns ``type == "LocalChainPattern"``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -1585,23 +1483,13 @@ def _pattern_components_chain_impl(
 
 
 def _pulley_cylinder_face(adapter: Any, component: Any, axis_index: int) -> Any:
-    """Return a pulley's rotation-axis cylindrical face (largest coaxial radius).
+    """Return a pulley's largest coaxial cylindrical ``IFace2`` (or ``None``).
 
-    The Belt/Chain feature's pulley member must be a cylindrical FACE, not the
-    component object (passing components makes ``CreateFeature`` silently null).
-    Walks the component body's faces for cylinders whose axis is ~parallel to
-    the belt-plane normal (``axis_index`` into ``CylinderParams`` = [ox,oy,oz,
-    ax,ay,az, r]) and returns the largest-radius one — the rim cylinder. The
-    picked radius does not matter (``PulleyDiameters`` sets the coupling ratio);
-    only the axis + centre are read from the face.
-
-    Args:
-        adapter: Connected adapter (for ``_attempt``).
-        component: An ``IComponent2`` dispatch (already flagged).
-        axis_index: 3/4/5 — which ``CylinderParams`` axis component to test.
-
-    Returns:
-        Any: the ``IFace2`` dispatch, or ``None`` if no coaxial cylinder found.
+    Belt/Chain pulley members must be cylindrical faces, not components (passing
+    components makes ``CreateFeature`` return null). Walks body faces for
+    cylinders parallel to the belt-plane normal (``axis_index`` 3/4/5 into
+    ``CylinderParams``) and picks the largest radius; only axis + centre matter
+    since ``PulleyDiameters`` sets the ratio.
     """
     from .. import sw_type_info
 
@@ -1640,23 +1528,13 @@ def _pulley_cylinder_face(adapter: Any, component: Any, axis_index: int) -> Any:
 def _insert_belt_chain_impl(
     adapter: Any, params: BeltChainParameters
 ) -> AdapterResult[SolidWorksFeature]:
-    """Belt/Chain assembly feature via ``CreateDefinition``/``CreateFeature``.
+    """Create a Belt/Chain assembly feature via ``CreateDefinition``/``CreateFeature``.
 
-    Couples two or more pulley/sprocket components so they rotate together at
-    the ratio their ``pulley_diameters`` imply (``engage_belt`` adds the belt
-    MATES — only meaningful when the pulleys are FREE). Unlike the chain
-    *pattern* (which nulls under ``CreateFeature`` and uses the one-call
-    ``FeatureChainPattern`` instead), the belt feature-data DOES create under
-    pywin32 early binding — provided each pulley member is its cylindrical FACE,
-    not the component object (passing components makes ``CreateFeature`` silently
-    null; the setters lie pre-commit so "all props set" proves nothing).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Pulley components + pitch diameters (mm), belt plane, flags.
-
-    Returns:
-        AdapterResult[SolidWorksFeature]: ``data.type == "BeltChain"``.
+    Couples pulleys at the ratio implied by ``pulley_diameters`` (mm);
+    ``engage_belt`` adds belt mates (requires free pulleys). Works under
+    pywin32 early binding when each pulley member is a cylindrical face or axis,
+    not the component object (components make ``CreateFeature`` return null
+    even though pre-commit setters succeed). Returns ``type == "BeltChain"``.
     """
     from .. import sw_type_info
 
@@ -1698,7 +1576,7 @@ def _insert_belt_chain_impl(
 
         # Resolve the pulley members: named datum AXES when given (the only
         # route that makes the EngageBelt coupling honour pulley_diameters on
-        # toothed wheels -- see BeltChainParameters.pulley_member_axes), else
+        # toothed wheels; see BeltChainParameters.pulley_member_axes), else
         # each pulley's rotation-axis cylindrical face.
         members = []
         if params.pulley_member_axes:
@@ -1801,7 +1679,7 @@ def _insert_belt_chain_impl(
         # Verify the COUPLING, not the definition: the definition's
         # PulleyDiameters read back fine even when the EngageBelt mate is
         # wrong (with FACE members the MateBeltDim bakes the picked faces'
-        # diameters and no definition-level route rewrites it -- measured
+        # diameters and no definition-level route rewrites it, as measured
         # live). The mate's own D1/D2 dimensions ARE the coupling, so read
         # them and fail loud unless they match the request.
         if params.engage_belt:
@@ -1831,27 +1709,16 @@ def _insert_belt_chain_impl(
 
 
 def _verify_belt_mate_diameters(adapter: Any, diameters_m: list[float]) -> None:
-    """Assert the just-created EngageBelt coupling mate carries the requested
-    per-pulley diameter RATIOS, raising otherwise.
+    """Assert the ``EngageBelt`` mate's ``D1``/``D2`` match the requested diameter ratios.
 
-    The ``MateBeltDim`` mate's own ``D1``/``D2`` dimensions ARE the coupling
-    ratio. With FACE pulley members SolidWorks bakes the picked faces'
-    diameters into them (the tooth-tip cylinder on a sprocket) and IGNORES the
-    definition's ``PulleyDiameters`` -- which still read back as requested, so
-    a definition-level check passes while the coupling is wrong. Verified
-    live (2026-07-06): PulleyDiameters + forced ModifyDefinition,
-    ModifyMemberParameters, an EngageBelt re-author, and direct writes to the
-    mate dimensions all leave the face-derived ratio. Only AXIS pulley members
-    make the typed diameters drive the mate, and THIS check proves it on every
-    build.
+    With face pulley members, SolidWorks bakes the face diameters into
+    ``MateBeltDim`` and ignores ``PulleyDiameters`` even though the definition
+    reads back what was set (verified live 2026-07-06). Only axis pulley
+    members drive the mate from typed diameters.
 
-    Compared SCALE-invariant, as a sorted multiset: only the ratio couples the
-    pulleys (the absolute feed lives in other mates), and the recorded scale
-    varies by member kind -- a face-member mate stores DIAMETERS (measured
-    0.028/0.052 for 0.014/0.026 tip radii) while an axis-member mate stores
-    the typed values at HALF scale, i.e. radii (measured 0.012/0.024 for
-    typed diameters 0.024/0.048; the coupling still measures the exact typed
-    ratio). Order is not preserved by the mate either way.
+    Compares as a scale-invariant sorted multiset because order is not preserved
+    and scale differs by member kind: face members store diameters (0.028/0.052)
+    while axis members store half-scale radii (0.012/0.024 for 0.024/0.048).
     """
     from .. import sw_type_info
 
@@ -1898,7 +1765,7 @@ def _blank_feature_sketches(adapter: Any, feature: Any) -> None:
     The Belt/Chain feature generates a belt-path sketch as a sub-feature; it is
     construction scaffolding, so hide it. Walks the sub-feature chain, and for
     each sketch selects it and calls ``IModelDoc2::BlankSketch`` (blanks the
-    selected sketch). Failures are swallowed — blanking is cosmetic.
+    selected sketch). Failures are swallowed because blanking is cosmetic.
     """
     from .. import sw_type_info
 
@@ -1939,19 +1806,10 @@ def _blank_feature_sketches(adapter: Any, feature: Any) -> None:
 
 
 def _qualify_entity_name(adapter: Any, name: str) -> str:
-    """Complete a mate-entity name with the assembly qualifier when needed.
+    """Append the active assembly title to single-``@`` component entity names.
 
-    ``SelectByID2`` names for entities inside a component take the form
-    ``"Plane1@shaft-1@assembly"``. A caller passing ``"Plane1@shaft-1"``
-    gets the assembly title appended; names with two ``@`` qualifiers (or
-    none — assembly-level planes like ``"Front Plane"``) pass through.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Entity name as provided by the caller.
-
-    Returns:
-        str: Fully qualified entity name.
+    Converts ``"Plane1@shaft-1"`` to ``"Plane1@shaft-1@assembly"`` for
+    ``SelectByID2``; names with zero or two ``@`` qualifiers pass through.
     """
     if name.count("@") == 1:
         return f"{name}@{_assembly_title(adapter)}"
@@ -2006,20 +1864,11 @@ def _select_mate_entity(adapter: Any, ref: Any, mark: int) -> bool:
 
 
 def _mate_group_subfeatures(adapter: Any, model: Any = None) -> list[Any]:
-    """Collect the mate features inside the assembly's MateGroup folder(s).
+    """Return mate feature dispatches in tree order from ``MateGroup`` sub-features.
 
-    Mates do not appear in the top-level ``FirstFeature``/``GetNextFeature``
-    walk — they are sub-features of the ``MateGroup`` feature, reached via
-    ``GetFirstSubFeature``/``GetNextSubFeature``.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        model: Assembly model document to walk; defaults to
-            ``adapter.currentModel``. Pass a subassembly's model document to
-            reach mates that live inside a (flexible) subassembly.
-
-    Returns:
-        list[Any]: Mate feature dispatches in tree order.
+    Mates are sub-features of ``MateGroup``, not top-level features. Defaults
+    to ``adapter.currentModel``; pass a flexible subassembly's model to inspect
+    its internal mates.
     """
     mates: list[Any] = []
     model = model or adapter.currentModel
@@ -2042,20 +1891,10 @@ def _mate_group_subfeatures(adapter: Any, model: Any = None) -> list[Any]:
 
 
 def _mate_feature_by_name(adapter: Any, name: str, model: Any = None) -> Any:
-    """Resolve a mate feature by its tree name.
+    """Resolve a mate feature dispatch by tree name, or ``None``.
 
-    ``FeatureByName`` resolves mates too; the MateGroup walk is the
-    fallback for builds where it does not reach sub-features.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Mate feature name, e.g. ``"Coincident1"``.
-        model: Model document to search; defaults to ``adapter.currentModel``.
-            Pass a subassembly's model document to resolve a mate that lives
-            inside it (e.g. a driving-dimension mate in a flexible sub).
-
-    Returns:
-        Any: The mate feature dispatch or ``None``.
+    Tries ``FeatureByName`` first and falls back to walking ``MateGroup``
+    sub-features. Pass a flexible subassembly's ``model`` to find mates inside it.
     """
     model = model or adapter.currentModel
     feature = adapter._attempt(
@@ -2078,23 +1917,11 @@ def _mate_names(adapter: Any) -> set[str]:
 
 
 def _mate_feature_name(adapter: Any, mate: Any) -> str:
-    """Name of a just-created mate, read straight off the ``AddMate5`` return.
+    """Read a newly created mate's name off its returned dispatch (or ``""``).
 
-    The returned mate dispatch also implements ``IFeature`` (one IDispatch
-    serves both interfaces), so flagging it as a feature exposes ``Name``
-    in ~20 ms. The before/after ``_mate_names`` diff this replaces walked
-    the full feature tree twice at ~20 s per walk on a 30-mate assembly
-    (measured live), making every mate O(existing mates). The MateGroup
-    walk remains only as a fallback for a successful ``AddMate5`` that
-    returns no dispatch (not observed live; newest mate is last in tree
-    order).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        mate: The ``AddMate5`` return value (may be ``None``).
-
-    Returns:
-        str: The mate feature name, or ``""`` when it cannot be resolved.
+    Flagging the returned mate as ``IFeature`` reads ``Name`` in ~20 ms,
+    avoiding an O(mates) ``MateGroup`` tree walk (~20 s on a 30-mate assembly).
+    Falls back to the last mate in ``MateGroup`` if ``mate`` is ``None``.
     """
     if mate is not None:
         mate = _flag_feature_methods(mate, "IFeature")
@@ -2147,26 +1974,12 @@ def _validate_mechanical_values(params: AddMateParameters) -> str:
 
 
 def _harvest_selected(adapter: Any, model: Any, count: int) -> list[Any]:
-    """Return the first ``count`` selected objects as an entity list.
+    """Return the first ``count`` selected objects via ``GetSelectedObject6``.
 
-    ``CreateMate`` attaches entities to the typed mate-data object via its
-    ``EntitiesToMate`` property (an ``IDispatch`` array) rather than consuming a
-    live selection the way ``AddMate5`` did. The caller pre-selects each entity
-    (reusing the existing per-mark selection logic); this harvests them back out
-    of the selection set with ``ISelectionMgr::GetSelectedObject6`` (1-based
-    index, ``-1`` = any mark), matching the *Create Limit Distance Mate* API
-    example.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        model: The active assembly model document (selection already made).
-        count: Number of selected entities to harvest.
-
-    Returns:
-        list[Any]: The resolved entity object pointers, in selection order.
-
-    Raises:
-        Exception: When the selection manager or any entity does not resolve.
+    ``CreateMate`` takes entities via ``EntitiesToMate`` (an ``IDispatch``
+    array) instead of reading the live selection; this harvests pre-selected
+    entities in selection order (1-based index, mark ``-1``). Raises if any
+    entity fails to resolve.
     """
     # ``SelectionManager`` is an ``IModelDoc2`` property; callers pass an
     # ``IAssemblyDoc``-bound ``model``, so rebind to ``IModelDoc2`` to read it.
@@ -2191,26 +2004,11 @@ def _harvest_selected(adapter: Any, model: Any, count: int) -> list[Any]:
 def _create_standard_mate(
     adapter: Any, model: Any, params: AddMateParameters, mate_type: int
 ) -> Any:
-    """Create a standard/mechanical mate via ``CreateMateData`` → ``CreateMate``.
+    """Create a standard or mechanical mate via ``CreateMateData`` -> ``CreateMate``.
 
-    Supersedes the obsolete ``AddMate5``. The entities the caller pre-selected
-    are harvested into the typed feature-data object's ``EntitiesToMate``; the
-    type-specific properties (alignment, value, flip/reverse, limits) are set on
-    the data object, and the mate is created from it. The side of a
-    distance/angle mate is chosen by ``FlipDimension`` (in place, no
-    delete-and-re-add); a gear/screw's sense by ``Reverse``.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        model: The active assembly model document.
-        params: Mate type, alignment and value options.
-        mate_type: ``swMateType_e`` value for the mate.
-
-    Returns:
-        The created mate ``IFeature``.
-
-    Raises:
-        Exception: When the feature-data or the mate cannot be created.
+    Harvests pre-selected entities into ``EntitiesToMate``, sets alignment,
+    value, ``FlipDimension`` (distance/angle side), ``Reverse`` (gear/screw
+    sense), and limits on the typed data object, and returns the mate ``IFeature``.
     """
     kind = params.mate_type
     data = adapter._attempt(lambda: model.CreateMateData(mate_type), default=None)
@@ -2223,7 +2021,7 @@ def _create_standard_mate(
     entities = _harvest_selected(adapter, model, len(params.entities))
     if kind == "width":
         # Width mate: first two selections are the width faces, the rest the tab
-        # faces to centre between them. Unexercised by this repo's assemblies —
+        # faces to centre between them. Unexercised by this repo's assemblies;
         # kept for API parity, not live-verified.
         data.WidthSelection = dispatch_array(entities[:2])
         data.TabSelection = dispatch_array(entities[2:])
@@ -2278,28 +2076,12 @@ def _create_standard_mate(
 def _create_mechanical_mate(
     adapter: Any, model: Any, params: AddMateParameters, mate_type: int
 ) -> Any:
-    """Create a rack-pinion mate carrying a pitch diameter / travel value.
+    """Create a rack-pinion mate with a pitch diameter or travel value.
 
-    ``AddMate5`` creates a rack-pinion mate but has no parameter for the pitch
-    diameter, and a follow-up ``IFeature::ModifyDefinition`` on the created mate
-    fails ("ModifyDefinition failed for mate ...") -- the rack-pinion feature
-    data cannot be re-edited that way. The official pattern (SOLIDWORKS *Create
-    Rack and Pinion Mate* API example) is the ``CreateMateData`` -> set members
-    -> ``CreateMate`` flow: build the typed feature-data object, set its value
-    members up front, and create the mate from it. Entities are pre-selected by
-    the caller under the proper marks (rack=64 / pinion=128).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        model: The active assembly model document.
-        params: Mate parameters carrying the mechanical value.
-        mate_type: ``swMateType_e`` value for the mate.
-
-    Returns:
-        The created mate ``IFeature``.
-
-    Raises:
-        Exception: When the feature data or the mate cannot be created.
+    Uses ``CreateMateData`` -> set value members -> ``CreateMate`` because
+    ``AddMate5`` has no pitch-diameter parameter and ``ModifyDefinition`` fails
+    on rack-pinion mate data. Expects entities pre-selected under marks
+    rack=64 and pinion=128. Returns the created mate ``IFeature``.
     """
     data = adapter._attempt(lambda: model.CreateMateData(mate_type), default=None)
     if data is None:
@@ -2323,21 +2105,10 @@ def _add_mate_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Add a standard or mechanical mate via ``IAssemblyDoc::CreateMate``.
 
-    Entities are pre-selected per mark (mark 1 by default; 16 for width tab
-    faces, 8 for cam followers, 64/128 for rack/pinion) using the existing
-    selection logic, then handed to :func:`_create_standard_mate`, which
-    harvests them into a typed ``CreateMateData`` object's ``EntitiesToMate``,
-    sets the type-specific properties (alignment, value, ``FlipDimension`` /
-    ``Reverse`` for the side/sense, limits) and calls ``CreateMate``. This
-    supersedes the obsolete ``AddMate5``. Rack-pinion mates that carry a pitch
-    value keep their dedicated :func:`_create_mechanical_mate` builder.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Mate type, entities, alignment and value options.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Created mate name/type or error.
+    Pre-selects entities by mark (1 default, 16 width tabs, 8 cam followers,
+    64/128 rack/pinion) and delegates to :func:`_create_standard_mate` (or
+    :func:`_create_mechanical_mate` for rack-pinion mates carrying a pitch
+    value).
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2519,7 +2290,7 @@ def _delete_mate_impl(
             adapter._attempt(lambda: model.EditDelete(), default=None)
         # Verify absence via FeatureByName only: it resolves mates on this
         # build (the pre-delete lookup above uses it as the fast path), and
-        # the MateGroup-walk alternative costs ~20 s at 30 mates — an
+        # the MateGroup-walk alternative costs ~20 s at 30 mates, an
         # O(mates) tax on every successful delete just to prove absence.
         still_there = adapter._attempt(
             lambda: _flag_feature_methods(model, "IAssemblyDoc").FeatureByName(
@@ -2550,24 +2321,13 @@ def _config_name(model: Any) -> str:
 def _suppress_mate_impl(
     adapter: Any, params: SuppressMateParameters
 ) -> AdapterResult[dict[str, Any]]:
-    """Suppress/unsuppress a mate via ``IFeature::SetSuppression2``.
+    """Suppress or unsuppress a mate via ``IFeature::SetSuppression2``.
 
-    By default the change applies across all configurations
-    (``swAllConfiguration``, a typed-null names VARIANT — bare ``None``
-    raises ``Type mismatch`` under pywin32 late binding). When
-    ``params.configuration`` is set it scopes to that one configuration
-    (``swSpecifyConfiguration`` + a BSTR SAFEARRAY), the basis for the
-    engagement states where a gear mate is live in ``rest`` but suppressed in
-    ``cone_disengaged``. ``IsSuppressed`` reports the **active**
-    configuration's state, so for a scoped change the named configuration is
-    activated for the readback and the prior active configuration restored.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Mate feature name, target state, and optional config scope.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Resulting state or error.
+    Applies to all configurations by default (``swAllConfiguration`` with a
+    typed-null VARIANT; bare ``None`` raises ``Type mismatch`` under late
+    binding). When ``params.configuration`` is set, scopes to that config via
+    ``swSpecifyConfiguration`` + BSTR SAFEARRAY and temporarily activates it so
+    ``IsSuppressed`` reads back the scoped state before restoring the prior config.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2646,19 +2406,11 @@ def _suppress_mate_impl(
 def _set_component_solving_impl(
     adapter: Any, params: SetComponentSolvingParameters
 ) -> AdapterResult[dict[str, Any]]:
-    """Set a subassembly component's solve mode via ``CompConfigProperties5``.
+    """Set a subassembly component's rigid/flexible solve mode via ``CompConfigProperties5``.
 
-    Selects the component, applies the rigid/flexible solve mode across the
-    fully-resolved state, and verifies it by reading ``IComponent2::Solving``
-    back. A fixed subassembly silently refuses to go flexible — float and
-    ground it first; the readback then surfaces the refusal as an error.
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Component name and target solve mode.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Resulting solve mode or error.
+    Verifies by reading ``IComponent2::Solving`` back. Fixed subassemblies
+    refuse to go flexible, so float and ground them first; readback catches
+    refusal as an error.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2702,27 +2454,12 @@ def _set_component_solving_impl(
 def _set_component_configuration_impl(
     adapter: Any, params: SetComponentConfigurationParameters
 ) -> AdapterResult[dict[str, Any]]:
-    """Set which child configuration a component references via
-    ``CompConfigProperties5``, scoped to the active assembly configuration.
+    """Set a component's referenced child configuration via ``CompConfigProperties5``.
 
-    Selects the component and applies the referenced-configuration change to
-    the assembly's **active** configuration only, so the same component can
-    point at a different child configuration in each assembly configuration --
-    the mechanism behind top-level engagement states (e.g. a ``cone_disengaged``
-    assembly config that references the drive-train's own ``cone_disengaged``).
-    A non-empty ``configuration`` selects that child config; an empty string
-    restores the component's default. The component's current solve mode is
-    preserved (``CompConfigProperties5`` also carries it). The change is
-    verified by reading ``IComponent2::ReferencedConfiguration`` back after an
-    ``EditRebuild3`` (required for the change to take effect).
-
-    Args:
-        adapter: A fully connected ``PyWin32Adapter``.
-        params: Component name and target child configuration name.
-
-    Returns:
-        AdapterResult[dict[str, Any]]: Resulting referenced configuration or
-        error.
+    Scoped to the assembly's active configuration so each assembly config can
+    point to a different child config (empty string restores the default).
+    Preserves the component's solve mode, runs ``EditRebuild3``, and verifies
+    ``IComponent2::ReferencedConfiguration``.
     """
     if not adapter.currentModel:
         return AdapterResult(status=AdapterResultStatus.ERROR, error="No active model")
@@ -2773,29 +2510,13 @@ def _set_component_configuration_impl(
 
 
 def _component_named_feature(adapter: Any, name: str, feature_name: str) -> Any:
-    """Map a named feature inside a component into assembly context.
+    """Map a named part feature into assembly context via ``IComponent2::GetCorresponding``.
 
-    Resolves the component (``"sub-1/part-1"`` slash path), reads the named
-    feature off the component's part document as a base ``IFeature``, and
-    returns ``IComponent2::GetCorresponding`` of it -- the assembly-context
-    object a mate or motor can select via ``IFeature::Select2``.
-
-    Unlike ``GetCorrespondingEntity`` (vertex/face/edge only), ``GetCorresponding``
-    maps ANY persistent-reference object including a reference-axis or
-    reference-plane ``IFeature``. This is depth-agnostic: the ``IComponent2``
-    already encodes its full tree path, so a part nested two levels deep
-    (part-in-sub-in-top) resolves where a hand-built ``name@part@sub@title``
-    string silently fails. It also avoids the cylindrical-face walk
-    (~600 s on a fine-toothed gear) -- mapping a named lobe axis takes ~1 s.
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Component name, e.g. ``"drive-train-1/cylinder-gear-1"``.
-        feature_name: Reference-feature name in the part, e.g. ``"Axis3"``.
-
-    Returns:
-        Any: The corresponding object (a feature dispatch) in assembly
-        context, or ``None`` when the component or feature is not found.
+    Resolves ``name`` (e.g. ``"drive-train-1/cylinder-gear-1"``), looks up
+    ``feature_name`` on its part document, and returns the assembly-context
+    ``IFeature`` dispatch (or ``None``) selectable by ``IFeature::Select2``.
+    Unlike ``GetCorrespondingEntity`` (vertex/face/edge only), this maps
+    reference axes/planes at any nesting depth (~1 s vs ~600 s face walk).
     """
     comp = _get_component(adapter, name)
     if comp is None:
@@ -2818,23 +2539,11 @@ def _component_named_feature(adapter: Any, name: str, feature_name: str) -> Any:
 def _component_cylindrical_face(
     adapter: Any, name: str, point: list[float] | None = None
 ) -> Any:
-    """Map a component's cylindrical face into assembly context.
+    """Map a component's cylindrical face into assembly context via ``GetCorrespondingEntity``.
 
-    Iterates the component part's solid bodies, gathers cylindrical faces, and
-    returns ``IComponent2::GetCorrespondingEntity`` of the chosen one — the
-    assembly-context entity a rotary motor (or any axis reference) can use,
-    robust for a part nested in a flexible subassembly. With ``point`` the face
-    whose axis passes nearest that assembly-space point (millimetres) is chosen;
-    otherwise the largest by area (the dominant journal/shaft).
-
-    Args:
-        adapter: Connected adapter with a non-``None`` ``currentModel``.
-        name: Component name, e.g. ``"drive-train-1/crankshaft-1"``.
-        point: Optional ``[x, y, z]`` in millimetres to disambiguate.
-
-    Returns:
-        Any: The corresponding ``IEntity`` (a face) in assembly context, or
-        ``None`` when the component or a cylindrical face is not found.
+    Gathers cylindrical faces from the component's solid bodies; picks the face
+    whose axis passes nearest ``point`` (``[x, y, z]`` mm) when provided, else
+    the largest by area. Returns the assembly-context ``IEntity`` or ``None``.
     """
     comp = _get_component(adapter, name)
     if comp is None:

@@ -16,7 +16,7 @@
  *
  *     theta_k = turns * k * 2*PI / 80  =  turns * k * PI / 40
  *
- * Two crank turns therefore advance gear k by k*PI/20 — which is exactly the
+ * Two crank turns therefore advance gear k by k*PI/20, which is exactly the
  * argument of the k-th cosine in the machine's sum. That identity is why
  * reading the output every two turns performs Fourier *analysis*.
  */
@@ -35,7 +35,7 @@ export function channelAngle(turns: number, k: number): number {
 }
 
 /**
- * Physical CAD station index j (0-based) runs harmonic 20..1, NOT 1..20.
+ * Physical CAD station index j (0-based) runs harmonic 20..1, not 1..20.
  * Source: cad/config/channels.yaml harmonic_n = cone_teeth/6 = 20-index.
  */
 export function physicalChannelAngle(turns: number, index: number): number {
