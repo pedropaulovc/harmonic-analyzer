@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 4, the countersink check with the .118 minus pin and the height gauge; the Tools row for the .118 minus pin"
+    finding: "The countersink's only limit is Ø.122 MAX and the programmed plunge gives Ø.110, yet the traveler still checks the rim with a pin on the surface plate"
+    reason: "Owner ruling 2026-11-28 (Pedro): the Ø.122 MAX countersink check uses the .118 MINUS pin (.1178-.1180) from the incoming ZZ minus set (Haas 09-0101/09-0116, on order); it supersedes the same day's ruling naming an owned plus pin. The owner chose to keep this check."
+    kind: accept

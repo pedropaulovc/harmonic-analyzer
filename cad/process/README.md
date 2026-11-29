@@ -307,7 +307,8 @@ written without it):
    - the plan's own tests.
    Deleting ops renumbers the route, so check that nothing (plan text,
    tests, `machinist_exceptions`) cites an op number.
-   Traveler reviews stay held until the owner lifts the hold.
+   Traveler reviews resume once the plan is converted: the owner lifted the
+   hold on 2026-11-28 (ruling A3), when the last two travelers converted.
 
 Every inventory stock key a plan's `stock_refs` names also has a
 `[stock.<key>]` record here, `description` only, because prechips checks each
