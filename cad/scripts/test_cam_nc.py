@@ -86,6 +86,31 @@ def test_every_program_runs_in_inches(tmp_path):
     assert [(f.program, f.check) for f in found] == [("A1.nc", "inches"), ("A1.nc", "inches")]
 
 
+def test_a_printed_coordinate_equals_the_posted_one_it_names(tmp_path):
+    # dt_pinion_arbor's cross hole: the plan's 9.3256 prints X.3671, the
+    # recipe posts the CAD's 9.325615 as X.3672.
+    plan = tmp_path / "plan.toml"
+    plan.write_text(
+        '[parameters]\ncross_x_mm = 9.3256\ntip_mm = -18.722\nfar_mm = 30.0\n'
+        '[[setups]]\ninstruction = "MDI G0 X{{process.cross_x_mm:in.4dot}} Y0, G1 Z{{process.tip_mm:in.4dot}}; '
+        'the clamp at X{{process.far_mm:in.4dot}}."\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "diagrams").mkdir()
+    (tmp_path / "diagrams" / "a.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>drill at X {{process.cross_x_mm:in.4dot}}</text></svg>', encoding="utf-8"
+    )
+    (tmp_path / "A1.nc").write_text("G20\nG0 X0.3672 Y0.0000 Z0.2000\nG1 Z-0.7371 F2.0000\n", encoding="utf-8")
+    found = cam_nc.printed_coordinate_findings(plan, tmp_path)
+    assert [f.detail for f in found] == [
+        "X{{process.cross_x_mm:in.4dot}} prints X0.3671; the posted files have X0.3672",
+        "X {{process.cross_x_mm:in.4dot}} prints X0.3671; the posted files have X0.3672",
+    ]
+    # Equal at four places, or no posted coordinate near it: nothing to say.
+    plan.write_text(plan.read_text(encoding="utf-8").replace("9.3256", "9.325615"), encoding="utf-8")
+    assert cam_nc.printed_coordinate_findings(plan, tmp_path) == []
+
+
 def test_silent_freecad_output_is_a_failure():
     # freecadcmd exits 0 even when its script raised: only the marker line counts.
     with pytest.raises(cam_nc.FreeCadError):

@@ -240,7 +240,7 @@ pin_flange_top_mm = 13.335
 # its reach (.200 of flutes up to its 1/8 shank, no neck) takes it past the
 # O.D. under its shank, and .60–.80 out of the 1/8 in collet clears the
 # flange while leaving .70–.90 of its 1-1/2 in OAL gripped (cam.py checks all).
-pin_flat_bottom_mm = 4.2557
+pin_flat_bottom_mm = 4.256   # As posted (the recipe's 3 places): prints Z.1676, the program's.
 pin_flat_peck_mm = 0.4
 endmill_reach_min_in = 0.1
 endmill_out_min_in = 0.6
