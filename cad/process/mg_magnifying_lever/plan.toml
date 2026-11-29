@@ -168,7 +168,7 @@ status = "to_order"
 
 [[tools]]
 id = "radius"
-name = "Starrett S167AZ radius gauges"
+name = "Haas Tooling 09-0241 radius gauges"
 ref = "radius-gauges"
 status = "to_order"
 

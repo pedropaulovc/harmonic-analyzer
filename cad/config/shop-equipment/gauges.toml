@@ -24,8 +24,7 @@ kind = "dial_test_indicator"
 status = "on_hand"
 note = "owner confirmed on hand 2026-11-19"
 
-# Grade and purchase only; its range and resolution are cad/process/shop/
-# gauges.pin-gauges.
+# Grade only; its range and resolution are cad/process/shop/ gauges.pin-gauges.
 # Not owned (owner, Pedro, 2026-11-17, answering what is physically in the
 # shop: the pin-gauge set was not ticked): to buy. Owner ruling 2026-11-20
 # (Pedro), #3075, accepting the recommendation: "Buy a plus/minus ZZ pin-gauge
@@ -34,16 +33,24 @@ note = "owner confirmed on hand 2026-11-19"
 # low limit (#3083 row 2), so the GO end of a reamed-hole check is a plus pin.
 # Owner ruling 2026-11-21 (Pedro, cnc rulings record): "ill buy pin gauges".
 # It supersedes the 2026-11-19 no-pin-gauge decision (#3124 item 5):
-# travelers may accept holes with go/no-go pin gauges. The minus sets were
-# ordered 2026-11-28 (Shars Order #200093600 and Haas Tooling Order No.
-# 1000560732), so the record is not_received until they arrive; the sizes the
-# enrolled plans name are listed in PR #3319's body.
+# travelers may accept holes with go/no-go pin gauges, this record staying
+# to_order until both halves arrive; the sizes the enrolled plans name are
+# listed in PR #3319's body. The minus half was ordered 2026-11-28
+# (gauges.pin-gauges-minus, not_received); the plus half is still to buy.
 [gauges.pin-gauges]
-name = "Class ZZ minus pin gauge sets: Shars 303-4501M0, Haas Tooling 09-0101 and 09-0116"
+note = "Class ZZ pin gauges, minus and plus, covering the reamed sizes (owner ruling 2026-11-20, #3075; owner ruling 2026-11-21: \"ill buy pin gauges\"). Minus: ordered 2026-11-28, not yet received, as gauges.pin-gauges-minus (Shars 303-4501M0 .011-.060, as quotes-2026-11-17-rev3.xlsx A1-pin-set-011-060 recommended; Haas 09-0101 .061-.250 and 09-0116 .251-.500, the A1-pin-set-061-250 and A1-pin-set-251-500 boxes, in place of the recommended combined Shars 303-4516M1+2). Plus: the matching plus sets over the same range, not yet quoted or bought, so this record stays to_order. The placeholder process plans name it as cad/process/shop/ tools.pin-gauges."
+status = "to_order"
+
+# The minus half of gauges.pin-gauges, bought by the owner (Pedro) on
+# 2026-11-28 in two orders; not received. The plans name gauges.pin-gauges,
+# which stays to_order until the plus half is bought too.
+[gauges.pin-gauges-minus]
+name = "Class ZZ minus pin gauge sets, .011-.500 in: Shars 303-4501M0, Haas Tooling 09-0101 and 09-0116"
 kind = "pin_gauge_set"
-purchase = "Ordered 2026-11-28: Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 303-4501M0 .011-.060 in minus steel plug gage set, $38.40 before the Black Friday 20% (-$10.99 across it and the tap guide); Haas Tooling Order No. 1000560732 (2-day free shipping): 1x 09-0101 190-piece minus pin gauge set, ZZ, .061-.250 in, $94.97, and 1x 09-0116 250-piece minus pin gauge set, ZZ, .251-.500 in, $152.97, before Winner's Circle 10% and the TAKE10 coupon. Haas pages (read live 2026-11-28): grade ZZ, ASME B89.1.5, .001 in step, fit tolerance -.0002 in, 2.0 in OAL, no calibration certificate."
-note = "Class ZZ pin gauges, minus and plus, covering the reamed sizes (owner ruling 2026-11-20, #3075; owner ruling 2026-11-21: \"ill buy pin gauges\"). Minus: ordered 2026-11-28, not yet received: the .011-.060 set (Shars 303-4501M0, as quotes-2026-11-17-rev3.xlsx A1-pin-set-011-060 recommended) and, in place of the recommended combined Shars 303-4516M1+2 (A1-pin-set-061-500-combined), the Haas 09-0101 (.061-.250) and 09-0116 (.251-.500) sets, the A1-pin-set-061-250 and A1-pin-set-251-500 boxes. Plus: the matching plus sets over the same range, not yet quoted or bought. The placeholder process plans name it as cad/process/shop/ tools.pin-gauges."
+purchase = "Ordered 2026-11-28: Shars Order #200093600 (6:36:12 PM, FedEx Express Saver flat rate $17.85): 1x Shars 303-4501M0 .011-.060 in minus steel plug gage set, 50 pieces, $38.40 before the Black Friday 20% (-$10.99 across it and the tap guide); Haas Tooling Order No. 1000560732 (2-day free shipping): 1x 09-0101 190-piece minus pin gauge set, ZZ, .061-.250 in, $94.97, and 1x 09-0116 250-piece minus pin gauge set, ZZ, .251-.500 in, $152.97, before Winner's Circle 10% and the TAKE10 coupon. Haas pages (read live 2026-11-28): grade ZZ, ASME B89.1.5, .001 in step, fit tolerance -.0002 in, 2.0 in OAL, no calibration certificate."
 status = "not_received"
+pieces = 490
+note = "Ordered 2026-11-28 (not yet received): the minus half of gauges.pin-gauges (owner ruling 2026-11-20, #3075), the NO-GO end of a reamed-hole check."
 cite = [
   "Owner (Pedro) 2026-11-28, Shars Order #200093600 (placed Nov 28, 2026, 6:36:12 PM; FedEx Express Saver flat rate $17.85; Black Friday 20% -$10.99 applied to the pin set and tap guide; grand total $247.29): 1x 303-4501M0 .011-.060\" Minus Steel Plug Gage Set, $38.40",
   "Owner (Pedro) 2026-11-28, Haas Tooling Order No. 1000560732 (Winner's Circle 10% -$23.57, coupon TAKE10 -$26.19, 2-day free shipping, tax $22.38, total $234.53): 1x 09-0101 190-Piece Minus Pin Gauge Set, ZZ Grade, 0.061-0.250\", $94.97; 1x 09-0116 250-Piece Minus Pin Gauge Set, ZZ Grade, 0.251-0.500\", $152.97",
