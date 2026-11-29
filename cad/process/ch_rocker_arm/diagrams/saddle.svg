@@ -4,7 +4,7 @@
        vise's jaws 6.247 in long (500 px); the blank 3-1/4 x 1 in (260 x 80 px);
        its slot 1-1/2 in wide (120 px), hatched. The 1/2 in HSS end mill to
        scale (Ø.500 = 40 px) on the first pass, X -12.700 (-.50 in), fed +Y.
-       Section (bottom): across the jaws through the slot, seen from the left
+       Section (bottom): across the jaws through the slot, seen from the right
        end, the front at the left, 1 in = 200 px; Z0 the blank's top at y 330.
        The parallels (1/8 in thick, 1-1/2 in stacked) and the jaws broken; the
        jaw tops .2695 above the parallels (44.9453 - 38.1 mm): y 376.1. The
@@ -28,7 +28,7 @@
   <line class="arrow" x1="340" y1="106" x2="340" y2="64"/>
   <text class="label" x="20" y="232">Three passes along Y at X −.50, 0 and +.50: +Y, −Y, +Y, each from in front of the blank to behind it,</text>
   <text class="label" x="20" y="248">over both jaw tops. X0 the blank's middle, Y0 its front face, Z0 its top.</text>
-  <text class="label" x="20" y="276">Section across the jaws at the slot (from the left end; the front at the left)</text>
+  <text class="label" x="20" y="276">Section across the jaws at the slot (from the right end; the front at the left)</text>
   <!-- Jaws (broken). -->
   <path class="fixture-vise" d="M180 376.1L280 376.1L280 500L270 503L260 500L250 503L240 500L230 503L220 500L210 503L200 500L190 503L180 500Z"/>
   <path class="fixture-vise" d="M480 376.1L580 376.1L580 500L570 503L560 500L550 503L540 500L530 503L520 500L510 503L500 500L490 503L480 500Z"/>

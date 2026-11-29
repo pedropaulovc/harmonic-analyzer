@@ -67,7 +67,8 @@ title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13 (the drawing's note 2)"
-stock = "Per arm: one finished hub MHA-CH-12 (its land slides by hand into a strap's reamed hole; the Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore drilled with the letter-D drill; {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long) and one finished strap MHA-CH-13; {{process.quantity:d}} arms."
+stock = "Per arm: one finished hub MHA-CH-12 ({{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long, its Ø{{process.hub_pilot_bore_in:.3dot}} letter-D pilot bore drilled, its land a hand slide in a strap's reamed hole) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Bond saddles: 20 in of the 1/2 × 1 in 6061 bar."
+stock_refs = ["6061-flat-1-2x1-24in"]
 shop = "../shop"
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
@@ -323,7 +324,7 @@ instruction = "The edge finder at 969 (a spindle stop): on the blank's left end,
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console M6 T5 (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet). T5, spindle off, just dragging on the .200 gauge block laid on the blank's top: G10 L20 P1 Z5.080."
+instruction = "Console M6 T5 (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet). T5, spindle off, just dragging on the .200 gauge block laid on the blank's top near its left end: G10 L20 P1 Z5.080. Jog Z up 10 mm, pull the block out and keep it clear of the vise."
 feed = "hand"
 
 [[setups.operations]]
@@ -331,7 +332,7 @@ speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on, set 1292 (a stop). MDI, line by line: G0 X-12.700 Y-10.000; G0 Z2.000; G1 Z-{{process.saddle_rough_mm:.3f}} F50 (in the air, in front of the blank); G1 Y35.400 F127; G1 X0; G1 Y-10.000; G1 X12.700; G1 Y35.400; G0 Z10.000. Three full-width passes along Y, each running out over both jaws."
+instruction = "Spindle on, set 1292 (a stop). MDI, line by line: G0 Z10.000; G0 X-12.700 Y-10.000; G0 Z2.000; G1 Z-{{process.saddle_rough_mm:.3f}} F50 (in the air, in front of the blank); G1 Y35.400 F127; G1 X0; G1 Y-10.000; G1 X12.700; G1 Y35.400; G0 Z10.000. Three full-width passes along Y, each running out over both jaws."
 rpm = 1292
 feed = "5 in/min"
 milling_cuts = [
@@ -343,7 +344,7 @@ speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
 sizing = "other"
-instruction = "The same lines again at the blank's floor in place of Z-{{process.saddle_rough_mm:.3f}}: blanks 1–2 Z-{{process.saddle_depth_1_mm:.3f}} ({{process.saddle_depth_1_mm:in.3dot}} deep), 3–4 Z-{{process.saddle_depth_2_mm:.3f}} ({{process.saddle_depth_2_mm:in.3dot}}), 5–6 Z-{{process.saddle_depth_3_mm:.3f}} ({{process.saddle_depth_3_mm:in.3dot}}). Spindle off."
+instruction = "Spindle still on: the same lines again with the blank's floor in place of Z-{{process.saddle_rough_mm:.3f}}: blanks 1–2 Z-{{process.saddle_depth_1_mm:.3f}} ({{process.saddle_depth_1_mm:in.3dot}} deep), 3–4 Z-{{process.saddle_depth_2_mm:.3f}} ({{process.saddle_depth_2_mm:in.3dot}}), 5–6 Z-{{process.saddle_depth_3_mm:.3f}} ({{process.saddle_depth_3_mm:in.3dot}}). Spindle off."
 rpm = 1292
 feed = "5 in/min"
 milling_cuts = [
@@ -362,7 +363,8 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Depth short: clamp and zero the blank again (Ops 20–40), run Op 60's lines again that much deeper, and mic again. Depth over, or the shoulders more than .001 apart: set the blank aside and tell the owner." },
+  { kind = "stop", text = "Depth short: clamp it again and set X0 Y0 (Ops 20–30). T5, spindle off, on the .200 block laid on the slot's floor: G10 L20 P1 Z5.080 (Z0 now the floor); jog Z up 10 mm, pull the block. Spindle on, set 1292; Op 50's lines with Z −(shortfall × 25.4) in place of Z-{{process.saddle_rough_mm:.3f}} (.002 short: Z-0.051). Spindle off; Ops 70–80 again." },
+  { kind = "stop", text = "Depth over, or the shoulders more than .001 apart: set the blank aside and tell the owner." },
   { kind = "action", text = "The next blank from Op 20. The six saddles are kept, depth up, for every lot." },
 ]
 feed = "hand"
