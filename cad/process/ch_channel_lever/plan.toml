@@ -18,7 +18,7 @@
 # plate on seven tabs (CL06), then, on the same 1/8 in end mill, round each
 # hub above and below the plate (CL07). Setup 5, bench: break the
 # levers off their tabs, file the tab stubs, deburr, inspect. Setup 6: black
-# oxide in the shop, Presto Black Steel PC9.
+# oxide in the shop, Brownells Oxpho-Blue.
 #
 # Pockets: the 1/2 in end mill's slot along each lever's centre line, from
 # past the blank's far end to the hub, and its arc round the hub; the 1/8 in
@@ -46,15 +46,13 @@
 # 2026-11-21 (Main, owner review #2144, cnc rulings record; precedent: the
 # owner's PC9 ruling below) drops MIL-DTL-13924 from the sheet, recorded
 # beside the finish line in cad/config/parts/ch-channel-lever.yaml by #3318.
-# Owner
-# (Pedro), answered in person 2026-11-21: "Black oxide: cold blackening in
-# the shop with Presto Black PC9 is acceptable as the drawing's black
-# oxide." Setup 6 blackens the levers with Birchwood Presto Black Steel PC9
-# by the maker's instructions (Presto Black Steel PC9 Instructions, steps 1
-# prepare, 2b brush-on, 3 stop, 4 dry, 6 seal; cad/config/shop-equipment/
-# consumables.presto-black-steel-pc9, which cites them); the PC9 and the
-# gloves and glasses (consumables.chemical-gloves-eye-protection) are to
-# buy (to_order).
+# Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
+# acceptable as the drawing's black oxide, replacing the 2026-11-21 Presto
+# Black PC9 ruling. Setup 6 blackens the levers with it by the maker's sheet
+# 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
+# consumables.oxpho-blue, which cites them), then oils them; the gloves and
+# glasses are on hand (consumables.chemical-gloves-eye-protection); the #0
+# steel wool, alcohol and cotton swabs are to buy (none on record).
 #
 # Zeroing: Z0 the spoil plate's bare top before the blanks go on, touched
 # with T1 on a .002 feeler leaf, kept for every load (the tool setter
@@ -93,7 +91,7 @@ rows = [
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0); the web is the lever's thin section along its bar (the drawing's plate, .114–.120 thick)."],
   ["Order", "Setup 2 for all the loads; then Setups 3 and 4 back to back on each load (the same clamping) before the next load."],
   ["Zeros", "The spoil plate, the parallels, G54 Z0 and the noted Setup 2 G54 Y stay for every load and both sides, while the vise, parallels and spoil plate have not moved (moved: stop and tell the owner); X0 is picked up on every load."],
-  ["To buy", "To buy before Setup 6 (none on record): the PC9, chemical-resistant gloves and safety glasses."],
+  ["To buy", "To buy before Setup 6 (none on record): #0 steel wool, alcohol and cotton swabs."],
 ]
 
 [cad]
@@ -765,7 +763,7 @@ gauge_checks = [
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide: blacken with Presto Black Steel PC9"
+title = "Black oxide: blacken with Oxpho-Blue"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished lever, as inspected, to be blackened all over: the hub, the bar, the bore and the holes." }
@@ -774,27 +772,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below."
+instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the levers with soap and water to take off the oil and the marker numbers; rinse and dry them. Hold each by its edges from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the levers clean with alcohol to take off the oil and the marker numbers. Hold each by its edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No sanding: the machined faces are fresh metal already (the maker's step 1), and the hub and web are at their final thickness. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the hub faces. Wash again and dry."
+instruction = "No sanding: the machined faces are bright metal already (the maker's step 1: brighten with abrasive), and the hub and web are at their final thickness. A rust spot or stain only: touch that spot lightly with the 220 roll, never on the hub faces. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every surface of each lever with even, light strokes, into the bore and the pin and spring holes; re-wet the brush and go over the edges, the holes and any light spot until the lever is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface of each lever, dipping at each pass, into the bore and the pin and spring holes. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse each lever thoroughly with clean water to stop the reaction (left acid keeps working and rusts the part); dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the lever nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil; the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each lever is an even black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "Even black all over each lever, no bare spot and no wiping-off coating. Fit after blackening: the 1/4 in ground bar offcut still slides through the bore. Tight: stop and tell the owner; do not open the bore."
+
+[[setups.operations]]
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+feed = "hand"
+inspection = "An even blue-black all over each lever, no bare spot and no coating wiping off. Fit after blackening: the 1/4 in ground bar offcut still slides through the bore. Tight: stop and tell the owner; do not open the bore."
 gauge_checks = "other"

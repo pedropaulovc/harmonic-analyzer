@@ -31,9 +31,9 @@
 # Flagged: the .040 brass sheet is not on record (no stock record in
 # cad/config/shop-equipment/stock-*.toml: to buy, any brass sheet or strip
 # .035-.045 thick as rolled, at least .62 x .90). Birchwood Casey Brass Black,
-# its Cleaner-Degreaser and Barricade oil and the chemical gloves and glasses
-# are recorded consumables, to_order: the traveler ends bare, tagged, until
-# they arrive, as MHA-MG-02's does.
+# its Cleaner-Degreaser and Barricade oil are recorded consumables, to_order
+# (the chemical gloves and glasses are on hand): the traveler ends bare,
+# tagged, until they arrive, as MHA-MG-02's does.
 #
 # Zeroing: X/Y by the .200 in edge finder at 900 rpm (the touch probe has no
 # holder); Z by the tool's point on a .002 feeler leaf. Every program loads
@@ -389,7 +389,7 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil, chemical-resistant gloves and safety glasses in hand: all on the order list, to buy. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
+instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand: all on the order list, to buy (the chemical-resistant gloves and safety glasses are on hand). Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 feed = "hand"
 
 [[setups.operations]]

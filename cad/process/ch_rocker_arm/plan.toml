@@ -48,9 +48,10 @@
 # Bench (Setup 4): deburr; the hub length by micrometer and the bore by trial
 # on the 1/4 in ground bar offcut every arm; first article: each hub end's
 # height over its strap face and the #47's distance from the bore. Setup 5
-# blackens the arm with Presto Black Steel PC9 (owner ruling 2026-11-21: the
-# drawing's black oxide); the strap and hub sheets call black oxide after
-# joining, so this is their blackening too.
+# blackens the arm with Brownells Oxpho-Blue (owner ruling 2026-11-28: the
+# drawing's black oxide, replacing the 2026-11-21 Presto Black PC9 ruling) by
+# its maker's sheet 076-200-546; the strap and hub sheets call black oxide
+# after joining, so this is their blackening too.
 #
 # NC (cam:ch_rocker_arm, cad/process/ch_rocker_arm/cam.py): RA01_first_end
 # and RA02_second_end_holes. G54 per load: X0 Y0 the hub's axis (edge
@@ -547,7 +548,7 @@ feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken with Presto Black Steel PC9 (the drawing's black oxide)"
+title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }
@@ -556,11 +557,11 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below. To buy before this setup (none on record): the PC9, chemical-resistant gloves and safety glasses."
+instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut. To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the arm with soap and water to take off the oil; rinse and dry it. Hold it by its tips from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the arm clean with alcohol to take off the oil. Hold it by its tips from here on."
 feed = "hand"
 
 [[setups.operations]]
@@ -568,21 +569,25 @@ speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
-instruction = "Scuff both strap faces lightly with the 220 sanding roll to fresh metal (the maker: Scotch-Brite or blasting), along the strap, flat. Not the hub's ends, its outside or the holes. Wash again and dry."
+instruction = "Brighten both strap faces lightly with the 220 sanding roll (the maker's step 1: brighten with abrasive), along the strap, flat. Not the hub's ends, its outside or the holes. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every surface with even, light strokes, into the F bore and the #47; re-wet the brush and go over the edges, the hub and any light spot until the arm is an even black (the maker: do not press hard)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the F bore and the #47. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse thoroughly with clean water to stop the reaction (left acid keeps working and rusts the part); dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the arm nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the holes (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil; the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until the arm is an even black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "Even black all over, no bare spot and no wiping-off coating. After blackening the 1/4 in ground bar offcut still slides through the bore by hand."
+
+[[setups.operations]]
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+feed = "hand"
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. After blackening the 1/4 in ground bar offcut still slides through the bore by hand."
 gauge_checks = "other"
 
 [[setups.operations]]

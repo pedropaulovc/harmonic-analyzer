@@ -13,8 +13,8 @@
   <rect class="active-face" x="480" y="80" width="239" height="67"/>
   <circle class="holes" cx="585.2" cy="113.5" r="14.9"/>
   <circle class="holes" cx="685.7" cy="113.5" r="14.9"/>
-  <text class="label" x="480" y="180">Hold-down holes: brushed inside.</text>
+  <text class="label" x="480" y="180">Hold-down holes: swabbed inside.</text>
   <text class="label" x="480" y="216">All six faces, every edge (outlined),</text>
   <text class="label" x="480" y="232">both bores and both holes blackened;</text>
-  <text class="label" x="480" y="248">rinsed, dried, oiled after.</text>
+  <text class="label" x="480" y="248">burnished, oiled after.</text>
 </svg>

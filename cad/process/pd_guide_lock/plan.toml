@@ -4,8 +4,8 @@
 # radii, black oxide. Setup 1 at the saw: five .95 pieces off the 1/16 x 5/8
 # 1018 strip (four and a spare). Setup 2 at the bench vise: file each piece's
 # edges to the .45 height, its ends to the .89 width, its four corners to R.07;
-# deburr and inspect. Setup 3: blacken (Presto Black PC9, owner ruling
-# 2026-11-21) and oil. The two Ø.125 screw holes are not made here: they are
+# deburr and inspect. Setup 3: blacken (Brownells Oxpho-Blue, owner ruling
+# 2026-11-28) and oil. The two Ø.125 screw holes are not made here: they are
 # transferred from MHA-PD-11 and drilled at assembly (MHA-PD-00), and are left
 # bare and oiled there (the drawing's finish).
 #
@@ -173,7 +173,7 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide: blacken with Presto Black Steel PC9, oil"
+title = "Black oxide: blacken with Oxpho-Blue, oil"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished plate face on, blackened all over: both faces, every edge and the four corners; no holes yet (drilled at assembly)." }
@@ -182,27 +182,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "To buy before this setup (none on record): Birchwood Presto Black Steel PC9, chemical-resistant gloves and safety glasses."
+instruction = "To buy before this setup (none on record): #0 steel wool, alcohol and cotton swabs."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and oiled (its holes are drilled at assembly and left bare and oiled there). PC9 cold blackening is the drawing's black oxide (owner ruling 2026-11-21); follow its maker's steps below."
+instruction = "The drawing's finish, {{cad.finish}}: here the whole plate is blackened and oiled (its holes are drilled at assembly and left bare and oiled there). Brownells Oxpho-Blue (on hand) is the drawing's black oxide (owner ruling 2026-11-28); follow its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the plates with soap and water to take off the oil and filings; rinse and dry them. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are clean metal already (the maker's step 1)."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the plates clean with alcohol to take off the oil and filings. Hold each by its edges from here on. No sanding: the filed edges and the strip's faces are bright metal already (the maker's step 1: brighten with abrasive)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on both faces and every edge of each plate with even, light strokes; re-wet the brush and go over the corners and any light spot until the plate is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover both faces and every edge of each plate, dipping at each pass. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse each plate thoroughly with clean water to stop the reaction; dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the plate nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool (the maker's steps 3 and 4)."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until each plate is an even black (the maker's steps 5 to 7)."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Oil: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Bag the four plates and the spare together, labelled with the drawing number."
 feed = "hand"
-inspection = "Even black all over each plate, no bare spot and no coating wiping off."
+inspection = "An even blue-black all over each plate, no bare spot and no coating wiping off."
 gauge_checks = "other"

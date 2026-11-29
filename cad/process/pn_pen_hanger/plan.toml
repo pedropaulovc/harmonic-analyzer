@@ -28,8 +28,8 @@
 # clamping: the strap's rise and the upper plate's drop read on the DRO,
 # then both slots in line in one set of passes with the 1/8 in end mill.
 # Setup 7, bench: deburr, try the slots on the pen rod with a .007 feeler
-# leaf, check the bond by hand. Setup 8: black oxide in the shop, Presto
-# Black Steel PC9.
+# leaf, check the bond by hand. Setup 8: black oxide in the shop, Brownells
+# Oxpho-Blue.
 #
 # Workholding: the vise only (no drawn fixture). The blanks lie on a spoil
 # plate cut from the 1/2 x 6 in 6061 flat's free remainder (the channel
@@ -46,11 +46,12 @@
 # cure (Setups 5-6): plan it for a day the mill is not needed.
 #
 # FLAGGED: to buy: the Birchwood Casey Cleaner-Degreaser
-# (consumables.cleaner-degreaser-birchwood-casey, to_order) and the gloves
-# and glasses (consumables.chemical-gloves-eye-protection, to_order), both
-# needed from Setup 5; the PC9 (consumables.presto-black-steel-pc9,
-# to_order). The slots are made to the pen rod MHA-PN-04 (owner ruling
-# 2026-11-24, fit audit, MHA-PN-02.guide_slots: no pin gauges), so the rod
+# (consumables.cleaner-degreaser-birchwood-casey, to_order), needed from
+# Setup 5 (the gloves and glasses are on hand,
+# consumables.chemical-gloves-eye-protection); the blackening's #0 steel
+# wool, alcohol and cotton swabs (none on record). The slots are made to
+# the pen rod MHA-PN-04 (owner ruling 2026-11-24, fit audit,
+# MHA-PN-02.guide_slots: no pin gauges), so the rod
 # is made before Setup 7. Owned and used: the 1/8 in carbide end mill
 # (tools-cutting endmill-carbide-3fl-1-8, on hand), Loctite 638
 # (consumables.loctite-638, on hand), the
@@ -62,12 +63,11 @@
 # over, no masking), is done in the shop: delegated ruling 2026-11-21
 # (Main, owner review #2144, cnc rulings record; precedent:
 # ch_channel_lever's header) drops MIL-DTL-13924 from the sheet. Owner
-# (Pedro), answered in person 2026-11-21: "Black oxide: cold blackening in
-# the shop with Presto Black PC9 is acceptable as the drawing's black
-# oxide." Setup 8 blackens the hanger with Birchwood Presto Black Steel PC9
-# by the maker's instructions (Presto Black Steel PC9 Instructions, steps 1
-# prepare, 2b brush-on, 3 stop, 4 dry, 6 seal; cad/config/shop-equipment/
-# consumables.presto-black-steel-pc9, which cites them).
+# (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is acceptable as
+# the drawing's black oxide, replacing the 2026-11-21 Presto Black PC9
+# ruling. Setup 8 blackens the hanger with it by the maker's sheet
+# 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
+# consumables.oxpho-blue, which cites them), then oils it.
 #
 # Zeroing: Setups 2-3: Z0 the spoil plate's bare top before a blank goes on,
 # touched with T3 (1/8 in end mill) on a .002 feeler leaf, kept for both
@@ -101,7 +101,7 @@ rows = [
   ["Faces", "The strap's back (the drawing's back, away from the plates) and front (the plates' side); every face is the bar's as supplied."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
   ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
-  ["To buy", "To buy before Setup 5: the degreaser, the chemical-resistant gloves and the safety glasses; before Setup 7: the pen rod MHA-PN-04 made (the slots are tried on it); before Setup 8: the PC9."],
+  ["To buy", "To buy before Setup 5: the degreaser; before Setup 7: the pen rod MHA-PN-04 made (the slots are tried on it); before Setup 8: #0 steel wool, alcohol and cotton swabs."],
 ]
 
 [cad]
@@ -648,7 +648,7 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide: blacken with Presto Black Steel PC9"
+title = "Black oxide: blacken with Oxpho-Blue"
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished hanger, as inspected, to be blackened all over: the strap, the plates, the slots and the screw hole." }
@@ -657,27 +657,31 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop by cold blackening with Birchwood Presto Black Steel PC9 (owner ruling 2026-11-21: accepted as the drawing's black oxide), by its maker's instructions as below."
+instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue (on hand; owner ruling 2026-11-28: accepted as the drawing's black oxide), by its maker's sheet 076-200-546, \"To Re-Blue Entire Gun\", as below. Before the first real part, do this whole setup once on a 1018 offcut."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Gloves and safety glasses on (the maker: it contains acid). Wash the hanger with soap and water to take off the oil; rinse and dry it. Hold it by the strap's edges from here on."
+instruction = "Gloves and safety glasses on (the maker: phosphoric acid, cupric sulfate and selenious acid; ventilate). Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "No sanding: the faces are the bar's mill finish and the machined edges are fresh metal (the maker's step 1). Mill scale or a rust spot only: touch that spot lightly with the 220 roll, never on the bond lines. Wash again and dry."
+instruction = "No sanding: the faces are the bar's mill finish and the machined edges are bright metal (the maker's step 1: brighten with abrasive). Mill scale or a rust spot only: touch that spot lightly with the 220 roll, never on the bond lines. Wipe it with alcohol again."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mix the PC9 with water 1:1 in a plastic cup (the maker: 50–100% for brush-on). Brush it on every surface with even, light strokes, into the screw hole and both slots and along the bond lines; re-wet the brush and go over the edges and any light spot until the hanger is an even black (the maker: do not press hard, it lifts the coating)."
+instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the screw hole and both slots and along the bond lines. A spot that will not darken: #0 steel wool, then the solution again (the maker's step 2)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Rinse thoroughly with clean water to stop the reaction (left acid keeps working and rusts the part), flushing the slots and the corners at the bond lines; dry with a lint-free cloth or compressed air. Light spots: brush again, rinse, dry. Collect the solution and rinse water for a hazardous-waste drop-off, not the drain (the maker)."
+instruction = "Let it work 60 seconds without drying, then wipe the hanger nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the slots and the hole (the maker's steps 3 and 4)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil; the maker: clear coat, wax or oil), leave it a few minutes, wipe off the excess."
+instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool; repeat until the hanger is an even black (the maker's steps 5 to 7)."
 feed = "hand"
-inspection = "Even black all over, no bare spot and no wiping-off coating. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: stop and tell the owner."
+
+[[setups.operations]]
+instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+feed = "hand"
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: stop and tell the owner."
 gauge_checks = "other"
