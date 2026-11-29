@@ -126,15 +126,70 @@ def test_an_extensionless_path_to_the_real_az_counts(stand_in_az):
     assert guard.runs_the_cloud([str(stand_in_az.with_suffix("")), "account", "show"])
 
 
-def test_a_fake_az_first_on_a_childs_path_runs(stand_in_az, tmp_path):
-    """The child's own PATH decides what a shell's ``az`` is."""
+def _fake_az_first_on_a_childs_path(stand_in_az, tmp_path):
     fake = tmp_path / "fake"
     fake.mkdir()
     (fake / stand_in_az.name).write_bytes(stand_in_az.read_bytes())
-    name = "Path" if sys.platform == "win32" else "PATH"
-    env = {name: str(fake)}
+    (fake / stand_in_az.name).chmod(0o755)
+    env = {key: value for key, value in os.environ.items() if key.upper() != "PATH"}
+    env["Path" if sys.platform == "win32" else "PATH"] = (
+        str(fake) + os.pathsep + os.environ["PATH"]
+    )
+    return env
+
+
+def test_a_fake_az_first_on_a_childs_path_runs(stand_in_az, tmp_path):
+    """The child's own PATH decides what a shell's ``az`` is."""
+    env = _fake_az_first_on_a_childs_path(stand_in_az, tmp_path)
     assert not guard.runs_the_cloud(["sh", "-c", "az account show"], env=env)
     assert guard.runs_the_cloud(["sh", "-c", "az account show"])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="cmd.exe is Windows-only")
+def test_a_shell_finding_a_fake_az_on_its_path_runs_end_to_end(
+    cloud_access_refusals, stand_in_az, tmp_path
+):
+    """Popen's CreateProcess carries no env; Popen's own check covers it."""
+    env = _fake_az_first_on_a_childs_path(stand_in_az, tmp_path)
+    for command in (["cmd", "/c", "az account show"], "az account show"):
+        result = subprocess.run(
+            command, env=env, shell=isinstance(command, str), capture_output=True,
+            text=True, check=False, timeout=30,
+        )
+        assert "stand-in az" in result.stdout, result.stdout + result.stderr
+    assert cloud_access_refusals() == []
+
+
+def test_createprocess_after_popen_keeps_popens_env(stand_in_az, tmp_path):
+    """``_winapi.CreateProcess``'s event carries no env: Popen already checked it."""
+    env = _fake_az_first_on_a_childs_path(stand_in_az, tmp_path)
+    refused = []
+    audit = guard.make_audit_hook(lambda route, detail: refused.append(route))
+    line = 'cmd /c "az account show"'
+    audit("subprocess.Popen", (None, line, None, env))
+    audit("_winapi.CreateProcess", (None, line, None))
+    assert refused == []
+    # A CreateProcess of its own is checked, on this process's PATH.
+    audit("_winapi.CreateProcess", (None, line, None))
+    assert refused == ["_winapi.CreateProcess"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="cmd.exe is Windows-only")
+def test_the_real_az_under_a_spaced_path_through_a_shell_is_refused(
+    cloud_access_refusals, tmp_path, monkeypatch
+):
+    spaced = tmp_path / "Program Files (x86)" / "wbin"
+    spaced.mkdir(parents=True)
+    script = spaced / "az.cmd"
+    script.write_text("@echo stand-in az %*\n", encoding="ascii")
+    monkeypatch.setattr(guard, "REAL_CLIS", frozenset({guard._real(script)}))
+    _expect_refused(
+        cloud_access_refusals,
+        "subprocess.Popen",
+        lambda: subprocess.run(
+            [str(script), "account", "show"], shell=True, check=False, timeout=30
+        ),
+    )
 
 
 def test_the_azure_cli_credential_is_refused(cloud_access_refusals, stand_in_az):
@@ -250,7 +305,7 @@ def test_a_proactor_datagram_is_refused(cloud_access_refusals):
 def test_a_credential_store_is_refused(cloud_access_refusals, tmp_path, monkeypatch):
     store = tmp_path / ".azure"
     store.mkdir()
-    monkeypatch.setattr(guard, "CREDENTIAL_STORES", (guard._real(store),))
+    monkeypatch.setattr(guard, "CREDENTIAL_STORES", tuple(guard._forms(store)))
     _expect_refused(
         cloud_access_refusals,
         "open",

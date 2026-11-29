@@ -44,6 +44,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 
 MARKER = "HARMONIC_TEST_FORBID_CLOUD"
 # The real CLIs and credential stores, resolved once by the outermost pytest
@@ -134,19 +135,34 @@ def _tokens(text, depth=0):
 
 
 def _argv(args, executable=None):
-    """Every word of a command line; a list argv's program comes first."""
+    """``(program, words)``: what the OS starts, and every word of the line.
+
+    Windows hands ``Popen``'s audit event, and ``CreateProcess``, one command
+    string, so the program is its first token unless ``executable`` names it.
+    """
     parts = args if isinstance(args, (list, tuple)) else [args]
     texts = [
         os.fsdecode(part) if isinstance(part, (str, bytes, os.PathLike)) else str(part)
-        for part in [executable, *parts]
-        if part is not None
+        for part in parts
     ]
+    if executable is not None:
+        texts.insert(0, os.fsdecode(executable))
     words = []
+    program = None
     for text in texts:
         # An argv element is one word, however many spaces its path holds.
         words.append(text.strip())
-        words.extend(_tokens(text))
-    return words
+        tokens = list(_tokens(text))
+        if program is None:
+            program = (
+                text.strip() if isinstance(args, (list, tuple)) or executable else None
+            ) or (tokens[0] if tokens else None)
+        words.extend(tokens)
+        # ``cmd /c ""C:\Program Files\...\az.cmd" args"``: cmd strips the outer
+        # pair, so the doubled quote opens the path's own.
+        if '""' in text:
+            words.extend(_tokens(text.replace('""', '"')))
+    return program, words
 
 
 def _is_real_cli(word, path):
@@ -187,12 +203,11 @@ def runs_the_cloud(args, executable=None, env=None):
     """Does this command line run a real Azure CLI or an Az PowerShell cmdlet?
 
     A bare name resolves as the child would find it: through ``env``'s PATH
-    (a shell's words; a POSIX argv program), except that Windows looks up an
-    argv program on this process's PATH whatever ``env`` says.
+    (a shell's words; a POSIX program), except that Windows looks up the
+    program it starts on this process's PATH whatever ``env`` says.
     """
     child_path = _env_path(env)
-    words = _argv(args, executable)
-    has_program = isinstance(args, (list, tuple)) and bool(words)
+    program, words = _argv(args, executable)
     encoded = list(_encoded_commands(words))
     for text in [*words, *encoded]:
         if _AZ_CMDLET_STRICT.search(text) or _AZ_CMDLET_LOWER.search(text.lower()):
@@ -200,14 +215,14 @@ def runs_the_cloud(args, executable=None, env=None):
     for text in encoded:
         if runs_the_cloud(text, env=env):
             return True
-    for index, word in enumerate(words):
+    if program is not None and _is_real_cli(
+        program, None if sys.platform == "win32" else child_path
+    ):
+        return True
+    for word in words:
         if word.lower() == "azure.cli":
             return True
-        if index == 0 and has_program and sys.platform == "win32":
-            path = None
-        else:
-            path = child_path
-        if _is_real_cli(word, path):
+        if word != program and _is_real_cli(word, child_path):
             return True
     return False
 
@@ -221,10 +236,17 @@ def opens_a_credential_store(path):
         return False
     if _in_a_store(target):
         return True
-    # The stores are listed as written and resolved; an 8.3 short name
-    # (``RUNNER~1``) is a third spelling. Resolving every open would cost a
-    # handle each, so only those.
-    return "~" in target and _in_a_store(_real(target))
+    # The stores are listed as written and resolved. Another spelling (an 8.3
+    # short name such as ``RUNNER~1``, or a link to the home or the store) is
+    # resolved too; resolving every open would cost a handle each, so only a
+    # path that has a ``~`` or names a store's directory.
+    if "~" in target or any(name in target for name in _store_names()):
+        return _in_a_store(_real(target))
+    return False
+
+
+def _store_names():
+    return {os.path.basename(store) for store in CREDENTIAL_STORES}
 
 
 def _in_a_store(target):
@@ -268,6 +290,10 @@ def _target_host(target):
     return target
 
 
+# The command line this thread's last ``subprocess.Popen`` event checked.
+_popen = threading.local()
+
+
 def make_audit_hook(refuse):
     def audit(event, args):
         if event == "open":
@@ -292,8 +318,13 @@ def make_audit_hook(refuse):
                 env = None
             if runs_the_cloud(argv, executable, env):
                 refuse(event, argv)
+            if event == "subprocess.Popen":
+                _popen.checked = argv
         elif event == "_winapi.CreateProcess":
-            if runs_the_cloud(args[1], args[0]):
+            # Popen's own CreateProcess was checked above, with the env this
+            # event does not carry.
+            checked, _popen.checked = getattr(_popen, "checked", None), None
+            if checked != args[1] and runs_the_cloud(args[1], args[0]):
                 refuse(event, args[1])
 
     return audit

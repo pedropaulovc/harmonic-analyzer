@@ -236,7 +236,7 @@ def _install_cloud_guard(config):
     """
     global _cloud_log, _cloud_log_read, _cloud_parent_log
     if not hasattr(config, "workerinput"):
-        _cloud_parent_log = os.environ.get(_cloud.MARKER)
+        _cloud_parent_log = os.environ.get(_cloud.MARKER) or None
     handle, _cloud_log = tempfile.mkstemp(
         prefix="cloud-refusals-", suffix=".log", dir=_SCRATCH.name
     )
