@@ -221,8 +221,10 @@ SIDE_KEEP = {
     "CollarLength": (_REAR_X - 0.018, _LENGTH_ROW_Y),
     # 22 mm above the axis: round 1's OD text on the axis line ran into the
     # pilot's "CLEARS BORE" beside it; raised, it reads between the OD's
-    # upper extension line and the pilot block's top.
-    "CollarDia": (_PILOT_X + 0.069, SIDE_CENTER[1] + 0.022),
+    # upper extension line and the pilot block's top.  Its rows start right
+    # of the end of the pilot's upper extension line (machinist review r3
+    # of d2c6f37: at +69 mm that line ran into the "C" of "CLEARS").
+    "CollarDia": (_PILOT_X + 0.078, SIDE_CENTER[1] + 0.022),
     # The pilot's Ø stands 16 mm farther out than the undercut's (owner
     # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.360 reads
     # on its own line between the pilot's front face and the pilot's

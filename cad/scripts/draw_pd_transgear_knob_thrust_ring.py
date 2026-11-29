@@ -116,15 +116,14 @@ SIDE_KEEP = {
     # witnesses running right off the face's bore corners, the text 11 mm
     # clear of the face.
     "BoreDia": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.0245, SIDE_CENTER[1]),
-    # The O.D. left of the front face, its dimension line far enough out that
-    # the front face's finish symbol and the mouths' leg sit between the part
-    # and it, and 14 mm right of the end view's centre mark.
-    "RingOd": (SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.045, SIDE_CENTER[1]),
+    # The O.D. right of the rear face, outside the bore's dimension: its
+    # witnesses enclose the bore's and the rear face's finish symbol (machinist
+    # review r3 of d2c6f37: on the left its line struck the leg's rows).
+    "RingOd": (SIDE_CENTER[0] + LENGTH / 2.0 * _S / 1000.0 + 0.050, SIDE_CENTER[1]),
     # The mouths' leg, ".006" over "MIN X 45°" and "BOTH ENDS", left of the
     # front face beside the upper mouth (the chamfer feature's dimension
-    # lands on that mouth), inside the O.D.'s witness band: its rows 10 mm
-    # off the face, 5 mm right of the O.D.'s text and over the front face's
-    # finish symbol.
+    # lands on that mouth), alone on that side with the front face's finish
+    # symbol below the part.
     "BoreMouthChamfer": (
         SIDE_CENTER[0] - LENGTH / 2.0 * _S / 1000.0 - 0.022,
         SIDE_CENTER[1] + ID / 2.0 * _S / 1000.0,
@@ -139,16 +138,16 @@ def _sheet_x(model_y_mm: float) -> float:
 
 # Each face's pick lies on its edge line, between the bore and the O.D.
 # radii, below the axis and clear of the length dimension above.  The front
-# face's symbol stands left of the part inside the O.D.'s extension-line
-# band, below the axis, short of the O.D. dimension line; the rear face's
-# stands right of and below the part, under the bore's lower witness, its
-# leader running up to the face.
+# face's symbol stands left of and below the part, clear of the leg's lines
+# (machinist review r3 of d2c6f37), its leader running up to the face; the
+# rear face's stands right of the part in the O.D.'s witness band, between
+# the bore's lower witness and the O.D.'s, short of the bore's line.
 _FACE_PICK_Y = SIDE_CENTER[1] - (ID + OD) / 4.0 * _S / 1000.0
 FACE_FINISHES = {
-    "front_face": ((_sheet_x(0.0), _FACE_PICK_Y), (_sheet_x(0.0) - 0.025, 0.155)),
+    "front_face": ((_sheet_x(0.0), _FACE_PICK_Y), (_sheet_x(0.0) - 0.025, 0.130)),
     "rear_face": (
         (_sheet_x(LENGTH), _FACE_PICK_Y),
-        (_sheet_x(LENGTH) + 0.014, 0.130),
+        (_sheet_x(LENGTH) + 0.014, 0.146),
     ),
 }
 

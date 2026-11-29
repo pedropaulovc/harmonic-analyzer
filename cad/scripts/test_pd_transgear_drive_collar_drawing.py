@@ -95,6 +95,11 @@ def test_turned_diameters_and_lengths_print_on_the_side_view() -> None:
     assert drawing.SIDE_KEEP["PilotLength"][0] > drawing._PILOT_X + 0.0145
     # Both diameters read right of the pilot face, the O.D. outboard.
     assert drawing.SIDE_KEEP["CollarDia"][0] > drawing.SIDE_KEEP["PilotDia"][0] + 0.026
+    # The O.D.'s widest row starts 2 mm right of the end of the pilot's
+    # upper extension line (its dimension line plus a 2 mm overshoot).
+    od_half = len("CLEARS CHAIN MHA-SH-VN-50") * DIM_CHAR_WIDTH / 2.0
+    pilot_witness_end = drawing.SIDE_KEEP["PilotDia"][0] + 0.002
+    assert drawing.SIDE_KEEP["CollarDia"][0] - od_half > pilot_witness_end + 0.0018
     assert drawing.SIDE_KEEP["PilotDia"][0] > drawing._PILOT_X
     # The flat pin's ream reads below the axis.  Its size line (value, band,
     # process, REF depth) and mate rows stand below the ream as one block

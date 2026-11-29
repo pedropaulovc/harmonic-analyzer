@@ -174,11 +174,11 @@ def test_the_od_prints_at_the_coarsest_row_its_wall_allows() -> None:
     assert spec.OD_PLACES == 2
 
 
-def test_the_diameters_are_dimensioned_on_the_section_either_side() -> None:
+def test_the_diameters_are_dimensioned_on_the_section_right_of_the_rear_face() -> None:
     """drawing-guidelines.md rule 11 (turned parts read like the lathe): both
-    diameters sit on the section, the O.D. left of the front face (with the
-    mouths' leg and the front finish inside its witness band) and the bore
-    right of the rear face, so no two dimension lines share a side."""
+    diameters sit on the section right of the rear face, the bore's inside
+    the O.D.'s witness band; the mouths' leg stands alone left of the front
+    face (machinist review r3 of d2c6f37: the O.D.'s line struck its rows)."""
     half_od = spec.OD * drawing._S / 2000.0
     half_id = spec.ID * drawing._S / 2000.0
     front_x = drawing._sheet_x(0.0)
@@ -187,25 +187,21 @@ def test_the_diameters_are_dimensioned_on_the_section_either_side() -> None:
     bore_x, bore_y = drawing.SIDE_KEEP["BoreDia"]
     leg_x, leg_y = drawing.SIDE_KEEP["BoreMouthChamfer"]
     assert od_y == bore_y == drawing.SIDE_CENTER[1]
-    assert od_x < leg_x - 0.015 and leg_x < front_x - 0.015
-    assert bore_x > rear_x + 0.020
-    # The O.D.'s text ("Ø.52") stands clear of the face view's centre mark.
-    end_right = drawing.END_CENTER[0] + half_od + 0.005
-    assert od_x - 0.006 > end_right + 0.010
-    # The leg's three rows sit inside the O.D.'s witness band.
-    assert drawing.SIDE_CENTER[1] < leg_y < drawing.SIDE_CENTER[1] + half_od - 0.010
-    # The front face's finish symbol stands between the part and the O.D.'s
-    # dimension line, inside its witness band, under the leg's rows.
+    # "DRILL THRU" (10 characters) stands 5 mm or more short of the O.D.'s line.
+    assert rear_x + 0.020 < bore_x < od_x - 0.0135 - 0.005
+    assert leg_x < front_x - 0.015
+    # The front face's symbol stands below the part, over the caption.
     (pick_x, _pick_y), (symbol_x, symbol_y) = drawing.FACE_FINISHES["front_face"]
     assert pick_x == pytest.approx(front_x)
-    assert od_x + 0.010 < symbol_x < front_x
-    assert abs(symbol_y - drawing.SIDE_CENTER[1]) < half_od
-    # The rear face's symbol stands below the part, under the bore's lower
-    # witness and over the section's caption.
+    assert symbol_x < front_x
+    assert drawing.SECTION_CAPTION_XY[1] + 0.008 < symbol_y < drawing.SIDE_CENTER[1] - half_od
+    # The rear face's symbol (drawn 7 mm up from its anchor) sits in the
+    # O.D.'s witness band between the O.D.'s and the bore's lower witnesses.
     (pick_x, _pick_y), (symbol_x, symbol_y) = drawing.FACE_FINISHES["rear_face"]
     assert pick_x == pytest.approx(rear_x)
-    assert symbol_y < drawing.SIDE_CENTER[1] - half_id - 0.015
-    assert symbol_y > drawing.SECTION_CAPTION_XY[1] + 0.008
+    assert rear_x < symbol_x < bore_x
+    assert drawing.SIDE_CENTER[1] - half_od + 0.002 < symbol_y
+    assert symbol_y + 0.007 < drawing.SIDE_CENTER[1] - half_id - 0.002
     # The length dimension stays above the part, clear of the O.D.
     assert drawing.SIDE_KEEP["RingLength"][1] > drawing.SIDE_CENTER[1] + half_od
 
