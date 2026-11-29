@@ -370,10 +370,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, at its M0 set 2250: the plate's back edge, {{process.edge_finish_mm:in.3dot}}, cutter moving −X (conventional), two levels; at each tab the lower one steps out into the slot and over it. After the file: caliper the width; mark the front edge FRONT and the left end LEFT."
+instruction = "Same file, at its M0 set 2250: the plate's back edge, {{process.edge_finish_mm:in.3dot}}, cutter moving −X (conventional), two levels; at each tab the lower one steps out into the slot, rises to the tab's top, finishes the edge above it and drops back down in the slot past it. After the file: mark the front edge FRONT and the left end LEFT."
 settings = "em-half-hss-6061-v11-narrow"
-inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
 milling_cuts = [
   { name = "back edge finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.side_max_stepdown_mm}}", radial_woc_mm = "{{process.edge_finish_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"] },
 ]
@@ -383,7 +381,9 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp the bar. On the bench, the plate held flat, rock the rest of the bar up and down until both tabs break; file their stubs flush with the plate's back edge and underside."
+instruction = "Unclamp the bar. On the bench, the plate held flat, rock the rest of the bar up and down until both tabs break; file their stubs flush with the plate's back edge and underside, then caliper the width."
+inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
 feed = "hand"
 
 # SP02, one vise clamping for everything on the top. Beam stations are from

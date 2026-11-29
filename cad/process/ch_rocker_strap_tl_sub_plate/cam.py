@@ -535,8 +535,9 @@ def context(
         f"G0 Z{clear_a:.3f}",
     ]
     # Back edge: one-way -X passes (the plate at -Y), beside the right end. A
-    # level below the tabs' top steps out into the slot at each tab, over it
-    # at its top, down beyond it in the cleared slot and back in.
+    # level below the tabs' top steps out into the slot at each tab, rises to
+    # its top, steps back in to finish the edge above it, then out again,
+    # down beyond it in the cleared slot and back in.
     back = [f"G0 Z{clear_a:.3f}"]
     for z in edge_levels:
         back += [
@@ -550,7 +551,9 @@ def context(
                     f"G1 X{hi:.3f} F{{feed}}",
                     f"G1 Y{slot_y:.3f} F{{feed}}",
                     f"G1 Z{z_tab:.3f} F{{feed}}",
+                    f"G1 Y{y_back_pass:.3f} F{{feed}}",
                     f"G1 X{lo:.3f} F{{feed}}",
+                    f"G1 Y{slot_y:.3f} F{{feed}}",
                     f"G1 Z{z:.3f} F{{feed}}",
                     f"G1 Y{y_back_pass:.3f} F{{feed}}",
                 ]

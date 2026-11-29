@@ -195,8 +195,9 @@ def test_slot_leaves_two_tabs_behind_the_plates_straps(ctx) -> None:
     # Rigidity (owner, 2026-11-28): the slot's last level leaves a tab behind
     # each of the plate's step clamps, slot_tab_height_mm over the underside,
     # plunging once beyond the near tab at the plan's station; the back
-    # edge's lower level steps out over them. Nothing below the tabs' top
-    # crosses a tab.
+    # edge's lower level steps out into the slot, finishes the edge over each
+    # tab at its top and drops back down past it. No move reaching below the
+    # tabs' top enters a tab.
     lines = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     z_tab = spec.UNDERSIDE_Z + P["slot_tab_height_mm"]
     reach = P["slot_tab_mm"] / 2 + P["half_cutter_dia_mm"] / 2
@@ -206,9 +207,17 @@ def test_slot_leaves_two_tabs_behind_the_plates_straps(ctx) -> None:
     ]
     for key in ("slot", "back_edge"):
         for _g, start, end in _walk(lines[key]):
-            if max(start[2], end[2]) < z_tab - 1e-3:
+            if min(start[2], end[2]) < z_tab - 1e-3:
                 lo, hi = sorted((start[0], end[0]))
                 assert not any(lo < b - 1e-3 and hi > a + 1e-3 for a, b in tabs), (key, start, end)
+    back = _walk(lines["back_edge"])
+    y_finish = back[1][2][1]
+    for a, b in tabs:
+        assert any(
+            s[1] == e[1] == y_finish and s[2] == e[2] == pytest.approx(z_tab, abs=1e-3)
+            and min(s[0], e[0]) <= a + 1e-3 and max(s[0], e[0]) >= b - 1e-3
+            for _g, s, e in back
+        ), (a, b)
     plunges = [line for line in lines["slot"] if line.endswith("F{plunge}")]
     assert len(plunges) == 1
     x_at = [end[0] for _g, _s, end in _walk(lines["slot"][: lines["slot"].index(plunges[0])])][-1]
