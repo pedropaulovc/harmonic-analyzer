@@ -18,7 +18,6 @@ import build_dt_cylinder_gear as part
 import dt_cylinder_gear_notes as notes
 import dt_cylinder_gear_shaft_spec as arbor
 import dt_cylinder_gear_spec as spec
-import dt_cylinder_gear_cam_root_spec as cam_root
 import draw_dt_cylinder_gear as drawing
 
 
@@ -282,39 +281,34 @@ def test_tip_limits_follow_printed_nominal_and_shared_grade(
 
 
 def test_every_marked_dimension_has_exactly_one_view_owner() -> None:
-    marked = set().union(*cam_root.GEAR_DRAWING_DIMENSIONS.values())
+    marked = set().union(*spec.DRAWING_DIMENSIONS.values())
     ownership = Counter(
         name
         for view_dimensions in (
             drawing.FRONT_KEEP,
             drawing.RIGHT_KEEP,
             drawing.NOTCH_DETAIL_DIMENSIONS,
-            drawing.CAM_ROOT_DETAIL_DIMENSIONS,
         )
         for name in view_dimensions
     )
     assert ownership == Counter(marked)
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
-    for feature, names in spec.DRAWING_DIMENSIONS.items():
-        assert cam_root.GEAR_DRAWING_DIMENSIONS[feature] == names
 
 
 def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
     """Owner audit 2026-11-29 (inside-corner seats): the cam's root into the
-    web face prints R.004 MAX in the side view, not the title block's R.040,
-    and the MHA-CH-03 ring's least mouth chamfer clears it with the ring
-    loaded against the cam."""
+    web face prints R.004 MAX, not the title block's R.040, as a note at the
+    side view's lower corner, and the MHA-CH-03 ring's least mouth chamfer
+    clears it with the ring loaded against the cam."""
     import ch_connecting_rod_ring_seat_spec as ring
+    import dt_cylinder_gear_cam_root_spec as cam_root
     from _printed_tolerance import inside_corner_radius_mm
 
     inch = 25.4
     assert cam_root.CAM_ROOT_R_MAX == pytest.approx(0.004 * inch)
-    assert cam_root.CAM_ROOT_R_BAND == (0.0, -cam_root.CAM_ROOT_R_MAX)
-    assert cam_root.CAM_ROOT_TOL_TYPE == 6  # swTolMAX
-    assert cam_root.GEAR_DRAWING_DIMENSIONS["CamRootFillet"] == {"CamRootR"}
-    assert cam_root.GEAR_DRAWING_PRECISION_BY_NAME["CamRootR"] == 3
-    assert set(drawing.CAM_ROOT_DETAIL_DIMENSIONS) == {"CamRootR"}
-    assert "CamRootR" not in drawing.DIMENSION_CALLOUTS
+    assert notes.CAM_ROOT_NOTE == "R.004 MAX"
+    # Printed as a note, never imported: the radius is no marked dimension.
+    assert "CamRootFillet" not in spec.DRAWING_DIMENSIONS
     assert ring.RING_BORE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.015 * inch))
     assert ring.RING_CAM_CONTACT_GAP_MIN == 0.0
     assert ring.CAM_ROOT_AIR_MIN == pytest.approx(0.001 * inch)
@@ -325,32 +319,17 @@ def test_the_cam_root_prints_its_single_limit_the_ring_chamfers_clear() -> None:
     swept = 2.0 * math.pi * (r * big_r**2 * (1 - math.pi / 4) + big_r**3 * (10 - 3 * math.pi) / 12)
     assert cam_root.CAM_ROOT_VOLUME_MM3 == pytest.approx(swept)
     assert 0.0 < cam_root.CAM_ROOT_VOLUME_MM3 < 1.0
-    # DETAIL B's fence takes in the corner and both of the round's tangent
-    # points, on the cam's +Y side where the side view's import landed.
-    _, y_focus, z_focus = drawing.CAM_ROOT_DETAIL_FOCUS_MM
-    top = drawing.CAM_Y + spec.CAM_DIA / 2.0
-    for y, z in (
-        (top, spec.FACE_WIDTH),
-        (top + big_r, spec.FACE_WIDTH),
-        (top, spec.FACE_WIDTH + big_r),
-    ):
-        assert math.dist((y, z), (y_focus, z_focus)) < drawing.CAM_ROOT_DETAIL_RADIUS_MM - 0.3
-    assert z_focus > spec.FACE_WIDTH and y_focus > top  # its centre is in the air
-    # The circle, its label and the radius stand in the free top-right lane:
-    # under the top border, over the (90°) arc and the stacking text, right
-    # of the gear data's longest row.
-    scale = drawing.CAM_ROOT_DETAIL_SCALE[0] / drawing.CAM_ROOT_DETAIL_SCALE[1]
-    crop = drawing.CAM_ROOT_DETAIL_RADIUS_MM * scale / 1000.0
-    cx, cy = drawing.CAM_ROOT_DETAIL_CENTER
-    border_top, border_right = 0.4318 - 0.0127, 0.2794 - 0.0127
-    assert cy + crop < border_top - 0.010
-    assert cy - crop > drawing.RIGHT_KEEP["OverallThickness"][1] + 0.010
-    assert cx - crop > 0.149 + 0.025
-    label_x, label_y = drawing.CAM_ROOT_DETAIL_LABEL_XY
-    assert cx + crop < label_x - 0.017 and label_x + 0.017 < border_right
-    x, y = drawing.CAM_ROOT_DETAIL_DIMENSIONS["CamRootR"]
-    half = len("R.004 max.") * 0.00275 / 2.0
-    assert x + half < cx - crop * math.cos(math.radians(45.0)) and y < border_top - 0.004
+    # The note (upper-left anchored, ~2.6 mm a character) stands left of the
+    # side view's web and under the eccentricity's text, its top below the
+    # cam's lower silhouette so the leader rises through air to the corner.
+    x, y = drawing.CAM_ROOT_NOTE_XY
+    scale = drawing.VIEW_SCALE[0] / drawing.VIEW_SCALE[1] / 1000.0
+    web_x = drawing.RIGHT_CENTER[0] - (spec.FACE_WIDTH - spec.OVERALL_THICKNESS / 2.0) * scale
+    cam_bottom = drawing.RIGHT_CENTER[1] + (drawing.CAM_Y - spec.CAM_DIA / 2.0) * scale
+    assert x + len(notes.CAM_ROOT_NOTE) * 0.0026 < web_x - 0.003
+    assert y < cam_bottom - 0.008
+    assert y < drawing.FRONT_KEEP["CamCy"][1] - 0.006
+    assert drawing.FRONT_KEEP["CamDia"][1] + 0.010 < y - 0.004
 
 
 def test_the_part_owns_every_printed_decimal_place() -> None:
@@ -364,7 +343,6 @@ def test_the_part_owns_every_printed_decimal_place() -> None:
     """
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert set(by_name) == set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert cam_root.GEAR_DRAWING_PRECISION_BY_NAME == {**by_name, "CamRootR": 3}
     assert {name for name, places in by_name.items() if places == 3} == {
         "FaceWidth",
         "OutsideDia",

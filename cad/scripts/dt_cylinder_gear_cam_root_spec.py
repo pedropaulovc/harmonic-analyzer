@@ -11,9 +11,9 @@ MHA-DT-12-TL-01; the ring's strap-bore mouth chamfers clear it
 (ch_connecting_rod_ring_seat_spec).  One part serves all 20 stations.
 
 Split from ``dt_cylinder_gear_spec`` because that module is in every
-cylinder-bank recipe: the root re-keys this gear and the rod alone.  It
-carries the gear's complete marked-dimension contract, the spec's rows plus
-the root's.
+cylinder-bank recipe: the root re-keys this gear and the rod alone.  The
+radius is not a marked dimension: the sheet prints it as a note
+(dt_cylinder_gear_notes.CAM_ROOT_NOTE).
 
 PURE DATA, no SolidWorks/COM imports.
 """
@@ -24,11 +24,9 @@ import math
 
 import dt_cylinder_gear_spec as gear
 
-# The cam root, cam OD into the web face: the single limit R.004 MAX
-# (swTolMAX: the modelled radius IS the printed limit, sharp allowed).
+# The cam root, cam OD into the web face: the single limit R.004 MAX, the
+# modelled radius the limit itself (sharp allowed), printed at three places.
 CAM_ROOT_R_MAX = 0.1016  # .004
-CAM_ROOT_R_BAND = (0.0, -CAM_ROOT_R_MAX)  # (upper, lower)
-CAM_ROOT_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.004 MAX"
 CAM_ROOT_PLACES = 3
 
 # The round lies on the web, inside the core's least root web, and leaves
@@ -42,22 +40,3 @@ CAM_ROOT_VOLUME_MM3 = 2.0 * math.pi * (
     gear.CAM_DIA / 2.0 * CAM_ROOT_R_MAX**2 * (1.0 - math.pi / 4.0)
     + CAM_ROOT_R_MAX**3 * (10.0 - 3.0 * math.pi) / 12.0
 )
-
-# The gear's complete marked-dimension contract: the spec's rows plus the
-# root's, printed at three places (rule 3).
-CAM_ROOT_DIMENSIONS = {"CamRootR": CAM_ROOT_PLACES}
-GEAR_DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    **gear.DRAWING_DIMENSIONS,
-    "CamRootFillet": set(CAM_ROOT_DIMENSIONS),
-}
-GEAR_DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    **gear.DRAWING_PRECISION,
-    "CamRootFillet": dict(CAM_ROOT_DIMENSIONS),
-}
-GEAR_DRAWING_PRECISION_BY_NAME: dict[str, int] = {
-    name: places
-    for row in GEAR_DRAWING_PRECISION.values()
-    for name, places in row.items()
-}
-if set(GEAR_DRAWING_PRECISION_BY_NAME) != set().union(*GEAR_DRAWING_DIMENSIONS.values()):
-    raise AssertionError("every marked MHA-DT-12 dimension needs authored places")

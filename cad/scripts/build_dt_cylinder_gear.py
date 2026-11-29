@@ -112,15 +112,7 @@ from _simplified_part import save_simplified_part
 from _fit_deviations import deviations
 from _gear import build_stock_form_gear, volume_check
 from _part_pmi import author_part_pmi
-from _single_limit_tolerance import set_single_limit
-from dt_cylinder_gear_cam_root_spec import (
-    CAM_ROOT_R_BAND,
-    CAM_ROOT_R_MAX,
-    CAM_ROOT_TOL_TYPE,
-    CAM_ROOT_VOLUME_MM3,
-    GEAR_DRAWING_DIMENSIONS,
-    GEAR_DRAWING_PRECISION,
-)
+from dt_cylinder_gear_cam_root_spec import CAM_ROOT_R_MAX, CAM_ROOT_VOLUME_MM3
 from dt_cylinder_gear_notes import GEAR_DATA
 from dt_cylinder_gear_phase_band import (
     CAM_CENTER_XY,
@@ -134,6 +126,8 @@ from dt_cylinder_gear_spec import (
     CAM_DIA_BAND,
     CAM_THICKNESS,
     CAM_ROOT_WEB_MIN_MM,
+    DRAWING_DIMENSIONS,
+    DRAWING_PRECISION,
     ECCENTRICITY,
     ECCENTRICITY_TOLERANCE_MM,
     FACE_WIDTH,
@@ -486,9 +480,11 @@ def build(adapter) -> dict[str, str]:
     # The cam's root into the web face (z = FACE_WIDTH): the cam circle's
     # whole edge there (the cam lies wholly inside the root web, so the edge
     # is one closed circle), picked at the cam's -Y side, under the bore.
-    # The pick does not steer the side view's radial onto either silhouette
-    # arc (it landed on the upper one, farm run 20261129T171200512Z), so
-    # draw_dt_cylinder_gear prints it in detail B, a crop of that corner.
+    # The radius is not marked for the drawing: the side view's import put its
+    # radial on the upper silhouette arc whichever corner was picked (farm run
+    # 20261129T171200512Z), where no text lane reaches it, and a native detail
+    # of that corner imported nothing (20261129T184548856Z).  The sheet prints
+    # it as the note R.004 MAX at the lower corner (dt_cylinder_gear_notes).
     check(
         "fillet cam root",
         adapter.add_fillet(
@@ -785,7 +781,7 @@ def build(adapter) -> dict[str, str]:
         "GearBlankProfile",
         "OutsideDia",
         *deviations(OUTSIDE_DIA_BAND),
-        places=GEAR_DRAWING_PRECISION["GearBlankProfile"]["OutsideDia"],
+        places=DRAWING_PRECISION["GearBlankProfile"]["OutsideDia"],
         display_unit=UNIT,
     )
     # The bore prints the .3760 reamer's size and no band (fit audit
@@ -797,7 +793,7 @@ def build(adapter) -> dict[str, str]:
         "GearBlank",
         "FaceWidth",
         FACE_WIDTH_TOLERANCE_MM,
-        places=GEAR_DRAWING_PRECISION["GearBlank"]["FaceWidth"],
+        places=DRAWING_PRECISION["GearBlank"]["FaceWidth"],
         display_unit=UNIT,
     )
     set_dimension_bilateral_tolerance(
@@ -805,7 +801,7 @@ def build(adapter) -> dict[str, str]:
         "CamProfile",
         "CamDia",
         *deviations(CAM_DIA_BAND),
-        places=GEAR_DRAWING_PRECISION["CamProfile"]["CamDia"],
+        places=DRAWING_PRECISION["CamProfile"]["CamDia"],
         display_unit=UNIT,
     )
     # Centred (cylinder_bank_layout asserts it), so it prints +/-.
@@ -814,7 +810,7 @@ def build(adapter) -> dict[str, str]:
         "CamBoss",
         "OverallThickness",
         OVERALL_THICKNESS_BAND[0],
-        places=GEAR_DRAWING_PRECISION["CamBoss"]["OverallThickness"],
+        places=DRAWING_PRECISION["CamBoss"]["OverallThickness"],
         display_unit=UNIT,
     )
     set_dimension_symmetric_tolerance(
@@ -822,19 +818,10 @@ def build(adapter) -> dict[str, str]:
         "CamProfile",
         "CamCy",
         ECCENTRICITY_TOLERANCE_MM,
-        places=GEAR_DRAWING_PRECISION["CamProfile"]["CamCy"],
+        places=DRAWING_PRECISION["CamProfile"]["CamCy"],
         display_unit=UNIT,
     )
     _notch_width_max_limit(adapter)
-    # The cam root's single limit R.004 MAX (dt_cylinder_gear_cam_root_spec).
-    set_single_limit(
-        adapter,
-        "CamRootFillet",
-        "CamRootR",
-        limit=CAM_ROOT_R_MAX,
-        band=CAM_ROOT_R_BAND,
-        tol_type=CAM_ROOT_TOL_TYPE,
-    )
     # NotchDepth carries no model band: the sighted kerf prints to the
     # title-block .XX row (dt_cylinder_gear_spec.NOTCH_DEPTH).
     set_dimension_symmetric_angular_tolerance(
@@ -857,9 +844,9 @@ def build(adapter) -> dict[str, str]:
     # back instead of rewriting them).  The drawing adds only a checked
     # reference cam thickness.
     clear_dimensions_for_drawing(adapter)
-    for feature_name, dimension_names in GEAR_DRAWING_DIMENSIONS.items():
+    for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
-    apply_drawing_precision(adapter, GEAR_DRAWING_PRECISION)
+    apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_part_pmi(adapter, surface_finishes=SURFACE_FINISHES)
     apply_drawing_properties(
         adapter,
