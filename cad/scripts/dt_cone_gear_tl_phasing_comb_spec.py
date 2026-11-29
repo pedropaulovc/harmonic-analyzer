@@ -256,7 +256,7 @@ for _teeth in BONDED_TEETH:
         )
 
 # Before the compound grabs a bonded gear may float any way by half its bond
-# clearance (T024 on land 2; T018, T012 and T006's spigot on .0625).
+# clearance (T024 on land 2; T018, T012 and T006's spigot on .0615).
 BOND_FLOAT_MM = max(
     *(family.bond_clearance_mm(teeth)[1] / 2.0 for teeth in (24, 18, 12)),
     cluster.SPIGOT_BOND_CLEARANCE_MM[1] / 2.0,

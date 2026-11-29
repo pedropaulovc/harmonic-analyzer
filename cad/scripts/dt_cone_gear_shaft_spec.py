@@ -208,7 +208,7 @@ def _gear(teeth: int) -> str:
 # running clearance as its callout (two lines of words, rule 7, narrow
 # enough to stand between the faced end and section A-A), land 1 by feel in
 # flag note LAND_NOTE, land 2 its bond clearance (rule 23) in flag note
-# BOND_NOTE.  The socket is reamed with the .0625 reamer and prints no band:
+# BOND_NOTE.  The socket is reamed with the .0615 reamer and prints no band:
 # MHA-DT-37's spigot is bonded in it and prints its own band and the bond's
 # clearance (D50, D51 as amended, 2026-11-26).  The
 # compound is named on the assembly sheet, where the joint is made (rule 23).

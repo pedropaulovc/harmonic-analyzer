@@ -643,7 +643,7 @@ diameter_mm = 1.5113
 [tools.drill-1-16]  # Drills 1/16
 description = "1/16 (.0625 in) drill, 115-piece index"
 diameter_mm = 1.5875
-[tools.drill-52]  # 115-piece index; MHA-DT-39 pivot hole, MHA-DT-20 tip-dowel hole (fit audit question 11)
+[tools.drill-52]  # 115-piece index; MHA-DT-20 tip-dowel hole (fit audit question 11)
 description = "#52 (.0635 in) drill, 115-piece index"
 diameter_mm = 1.6129
 [tools.drill-51]  # Drills #51
@@ -812,6 +812,9 @@ description = "Lathe turning tool, nose radius .004 in or less, tip under .016 w
 [tools.reamer-0930]  # MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band
 description = ".0930 in HSS chucking reamer"
 diameter_mm = 2.3622
+[tools.reamer-0615]  # MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band; MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer)
+description = ".0615 in HSS chucking reamer"
+diameter_mm = 1.5621
 [tools.radius-gauges]  # inventory gauges.radius-gauges (ordered 2026-11-28, not received); MHA-PD-12 4X R.07 filed corners
 description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 [tools.combination-square-starrett-c11h-12]  # inventory tools.combination-square-starrett-c11h-12; MHA-PD-12 filed edges and ends square

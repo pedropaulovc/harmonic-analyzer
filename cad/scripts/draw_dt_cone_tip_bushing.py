@@ -1,7 +1,7 @@
 r"""Create the machinist drawing for MHA-DT-38, the cone tip bushing.
 
 A turned brass ring (owner decision C1 keyed, 2026-11-09): OD and length at
-the title block's .XXX, the bore reamed .0625 for its LOCTITE 638 bonded fit
+the title block's .XXX, the bore reamed .0615 for its LOCTITE 638 bonded fit
 on the MHA-DT-37 pivot (owner ruling 2026-11-20, #2469).  The MHA-DT-34
 ferrule's layout: the end view carries only its centre mark and the cutting
 plane; the longitudinal section A-A is the ring's length view

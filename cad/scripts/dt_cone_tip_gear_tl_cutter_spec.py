@@ -93,7 +93,7 @@ SET_SCREW_ROWS = ((1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
 
 # --- Proofs, at every stick-out in the window ---------------------------------
 # (a) The tool never reaches inside the T006 root circle: it runs off over
-#     both Ø.0625 stems by MHA-DT-37's own margin.
+#     both Ø.0615 stems by MHA-DT-37's own margin.
 RUNOFF_OVER_STEMS = bit.FORM_RADIUS_MIN - tip.STEM_MAX_DIA_MM / 2.0
 if RUNOFF_OVER_STEMS < tip.CUTTER_RUNOFF_MM - 1e-9:
     raise AssertionError("the bit reaches nearer the stems than the T006 root")

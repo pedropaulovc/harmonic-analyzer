@@ -62,12 +62,12 @@ ref = "reamer-0376"  # .3760 REAM THRU (T030-T120), no band: MHA-DT-04 land 1 is
 [[tools]]
 id = "drill-53"
 name = "#53 drill"
-ref = "drill-53"  # drawing cross-check 2026-11-19: pre-drill for the .0625 ream (T012, T018)
+ref = "drill-53"  # drawing cross-check 2026-11-19: pre-drill for the .0615 ream (T012, T018)
 
 [[tools]]
-id = "reamer-0625"
-name = ".0625 reamer"
-ref = "reamer-0625"  # .0625 REAM THRU (T012, T018), no band: MHA-DT-37's spigot prints its band (D51 as amended, 2026-11-26)
+id = "reamer-0615"
+name = ".0615 reamer"
+ref = "reamer-0615"  # .0615 REAM THRU (T012, T018), no band: MHA-DT-37's spigot prints its band (D51 as amended, 2026-11-26); owner direction 2026-11-28: one 1/16-family reamer, was .0625
 
 [[tools]]
 id = "drill-c"

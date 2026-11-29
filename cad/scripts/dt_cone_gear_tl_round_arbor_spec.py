@@ -101,7 +101,7 @@ class Blank:
 TEETH = 24
 if TEETH in cone.KEYED_TEETH or TEETH not in cone.ROUND_BORE_TEETH:
     raise AssertionError("T024 is no longer round-bored")
-# The other round bores (T012, T018: Ø.0625 on MHA-DT-37's spigot) are cut on
+# The other round bores (T012, T018: Ø.0615 on MHA-DT-37's spigot) are cut on
 # the bar before boring (#2356 option A, their sheets accept the setup to the
 # turned OD); land 2's one gear is this arbor's one blank.
 if tuple(cone.LAND_2_TEETH) != (TEETH,):

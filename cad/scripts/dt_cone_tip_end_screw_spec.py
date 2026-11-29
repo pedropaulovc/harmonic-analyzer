@@ -2,7 +2,7 @@ r"""Pure-data contract for MHA-DT-39, the cone tip end screw.
 
 Owner decision C1 keyed, 2026-11-09 (PR #1992; ``cone_tip_cluster``): a stock
 McMaster 91794A559 (18-8 stainless, 1/4-28 x 3/4 slotted fillister, ASME
-B18.6.3) with ONE added operation: drill #52 x .12 concentric in its
+B18.6.3) with ONE added operation: drill 1/16 x .12 concentric in its
 threaded end for T006's pivot (MHA-DT-37; owner ruling 2026-11-24, fit audit
 question 11: was a .0630 ream).  It threads through MHA-DT-21,
 locked by the block's pinch slit; its end face bears on the MHA-DT-38 bushing
@@ -63,8 +63,8 @@ BUSHING_NUMBER = "MHA-DT-38"
 BLOCK_NUMBER = "MHA-DT-21"
 
 # --- The added operation ----------------------------------------------------
-END_HOLE_DRILL = tip.END_HOLE_DRILL  # #52
-END_HOLE_DIA = tip.END_HOLE_DIA_MM  # .0635
+END_HOLE_DRILL = tip.END_HOLE_DRILL  # 1/16
+END_HOLE_DIA = tip.END_HOLE_DIA_MM  # .0625
 END_HOLE_BAND = tip.END_HOLE_BAND  # +.004/-.000, ANALYSIS (DRILLED HOLES row)
 END_HOLE_DIA_PLACES = 4
 END_HOLE_DEPTH = tip.END_HOLE_DEPTH_MM  # .12, full drilled diameter
@@ -171,7 +171,7 @@ def inch_text(value_mm: float, places: int) -> str:
 # review #2144: owner form timed out), set by its
 # bonded fit in the reamed MHA-DT-38 bushing
 # (cone_tip_cluster.PIVOT_DIA_BAND), so the pivot is not turned to this
-# hole; the #52 hole clears it at every limit (PIVOT_CLEARANCE, .0013-.0063;
+# hole; the 1/16 hole clears it at every limit (PIVOT_CLEARANCE, .0013-.0063;
 # cone_tip_cluster asserts the running clearance positive).  The fit is a
 # flag note because on one row it is wider than the 72 mm between the frame
 # and the head's outline (machinist review r1, farm run

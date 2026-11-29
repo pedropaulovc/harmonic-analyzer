@@ -210,7 +210,7 @@ def build(adapter) -> dict[str, str]:
 
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
-    # The bore prints the .0625 reamer's size with no band: MHA-DT-37's pivot
+    # The bore prints the .0615 reamer's size with no band: MHA-DT-37's pivot
     # is turned last to it (fit audit 2026-11-23, F10).  OD and length take
     # the title block's .XXX.
     apply_drawing_precision(adapter, DRAWING_PRECISION)

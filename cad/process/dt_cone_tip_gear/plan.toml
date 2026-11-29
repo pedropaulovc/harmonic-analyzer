@@ -1,11 +1,13 @@
 # Placeholder process plan (owner 2026-11-19): the tools this part needs, from
 # quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
 # _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
-# Pivot running clearance in MHA-DT-39's drilled #52 hole (#3688): not measured
-# as a pair. The pivot's printed .0612-.0622 is read with the 0-1 in micrometer
-# (D50); the hole is MHA-DT-39's #52 drill band, .0635-.0675; the two print
-# bands bound the clearance at .0013-.0063 (delegated ruling 2026-11-26 (Main),
-# no precedent; owner review #2144 (D54)).
+# Pivot running clearance in MHA-DT-39's drilled 1/16 hole (#3688): not
+# measured as a pair. The pivot's printed .0602-.0612 is read with the 0-1 in
+# micrometer (D50); the hole is MHA-DT-39's 1/16 drill band, .0625-.0665; the
+# two print bands bound the clearance at .0013-.0063 (delegated ruling
+# 2026-11-26 (Main), no precedent; owner review #2144 (D54); owner direction
+# 2026-11-28: stems .001 smaller and the hole one drill smaller, #52 to 1/16,
+# clearance unchanged).
 title = "Cone Tip Gear"
 part = "MHA-DT-37 Cone Tip Gear"
 revision = "placeholder"
@@ -32,7 +34,7 @@ ref = "dt-cone-tip-cutter-bar"  # drawing cross-check 2026-11-19: holder for the
 [[tools]]
 id = "steady-rest-pm-1127"
 name = "Lathe steady rest"
-ref = "steady-rest-pm-1127"  # drawing cross-check 2026-11-19: .0625 x .76 spigot, L/D 12
+ref = "steady-rest-pm-1127"  # drawing cross-check 2026-11-19: .0615 x .76 spigot, L/D 12.6 at .0602
 
 [[setups]]
 machine_kind = "other"

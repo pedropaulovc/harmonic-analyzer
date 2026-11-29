@@ -4,7 +4,7 @@
 # stock-bought.toml c360-round-1-4).
 # Setup 1, the bar: face the end (Z0), turn the outside to its .223-.233 band
 # back past the parting line, chamfer the faced end's edge with the compound
-# at 45°, spot, drill #53 and ream .0625 through and past the parting line in
+# at 45°, spot, drill #53 and ream .0615 through and past the parting line in
 # the same chucking, part off .02 long.
 # Setup 2: the bushing turned round, .10 of its outside in the 3-jaw over a
 # shim wrap, the parted end out; nothing seats it axially, so the length is
@@ -13,12 +13,14 @@
 # length less the .160 nominal, face to Z0, then chamfer that end's edge.
 # Bench: deburr the bore's ends.
 #
-# The bore prints the .0625 reamer's size with no band: the reamer is the
+# The bore prints the .0615 reamer's size with no band: the reamer is the
 # gauge (fit audit 2026-11-23, F10) and MHA-DT-37 prints its pivot's own band
 # (D50, 2026-11-26), so no gauge reads it here and the Class ZZ pins
-# (zz-pins-0625-0630) are no longer this part's. Not on hand
-# (cad/config/shop-equipment/, to order): the .0625 reamer
-# (tools-reamers-taps.toml reamer-0625).
+# (zz-pins-0625-0630) are no longer this part's. Owner direction 2026-11-28
+# (Pedro): one 1/16-family reamer, so the bore moved from .0625 to .0615 with
+# MHA-DT-37's stems, clearances unchanged. Not on hand
+# (cad/config/shop-equipment/, to order): the .0615 reamer
+# (tools-reamers-taps.toml reamer-0615).
 title = "Cone Tip Bushing"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -36,7 +38,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["To order", "To order (not on hand): the .0625 chucking reamer."],
+  ["To order", "To order (not on hand): the .0615 chucking reamer."],
 ]
 
 [cad]
@@ -91,8 +93,8 @@ ref = "drill-53"
 
 [[tools]]
 id = "reamer"
-name = ".0625 chucking reamer"
-ref = "reamer-0625"
+name = ".0615 chucking reamer"
+ref = "reamer-0615"
 status = "to_order"
 
 [[tools]]
@@ -193,8 +195,8 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Ream .0625 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
-settings = "lathe-ream-0625-c360"
+instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
+settings = "lathe-ream-0615-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 
 [[setups.operations]]

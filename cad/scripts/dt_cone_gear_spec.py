@@ -431,11 +431,11 @@ def gap_floor_deviations_mm(teeth: int) -> tuple[float, float]:
 
 def bore_dia_mm(teeth: int) -> float:
     """Return the configured bore, the reamer's size: T012/T018 reamed for
-    MHA-DT-37's spigot (.0625), T024 for land 2 of MHA-DT-04 (.2510),
+    MHA-DT-37's spigot (.0615), T024 for land 2 of MHA-DT-04 (.2510),
     T030..T120 for the keyed land 1 (.3760)."""
     _require_member(teeth)
     if teeth <= 18:
-        return cone_tip_cluster.STEM_BORE_DIA_MM  # .0625
+        return cone_tip_cluster.STEM_BORE_DIA_MM  # .0615
     if teeth == 24:
         return land_seat_reamer_mm(LAND_2_DIA)
     return land_seat_reamer_mm(BORE_DIA)
@@ -456,21 +456,23 @@ def material_specification(teeth: int) -> str:
 
 
 # The bore webs under rule 17's .080 target (rule 17 on an inch sheet,
-# _inch_wall_limits): T012's .0674 in, its Ø.0625 reamed bore on MHA-DT-37's
+# _inch_wall_limits): T012's .0679 in, its Ø.0615 reamed bore on MHA-DT-37's
 # spigot under the cutter-native T012 root (owner minor RV-03 in
 # cad/config/parts/dt-cone-gear.yaml, owner ruling 2026-11-09 via PR #1992,
 # ruled at .0646; .0674 since #2473's thick-only thickness band raised the
-# root envelope MIN: .0126 in under the target, above the .060 floor).  Every other round bore
-# keeps the ordinary .080 in target, not merely the hard floor.  These are
-# acceptance inputs; the factory checks every actual cutter corner.
+# root envelope MIN; .0679 since owner direction 2026-11-28 moved the bore to
+# the .0615 reamer: .0121 in under the target, above the .060 floor).  Every
+# other round bore keeps the ordinary .080 in target, not merely the hard
+# floor.  These are acceptance inputs; the factory checks every actual cutter
+# corner.
 MACHINED_WEB_FLOOR_MM = WALL_FLOOR_MM
 MACHINED_WEB_TARGET_MM = WALL_TARGET_MM
-WEB_EXCEPTIONS_MM: dict[int, float] = {12: 1.71196}  # T012: .0674
+WEB_EXCEPTIONS_MM: dict[int, float] = {12: 1.72466}  # T012: .0679
 if min(WEB_EXCEPTIONS_MM.values()) < MACHINED_WEB_FLOOR_MM:
     raise AssertionError("a bore web exception falls under rule 17's .060 floor")
 
 # Printed inch places of the bore (model-owned): four spell the reamers'
-# sizes, .0625, .2510 and .3760, exactly.
+# sizes, .0615, .2510 and .3760, exactly.
 BORE_BAND_PLACES = 4
 
 # The land seat class (gear_seat_fit): T024's bore on the round land 2 and
@@ -664,7 +666,7 @@ REFERENCE_SKETCHES = (TOOTH_REFERENCE_SKETCH, GAP_FLOOR_SKETCH, WEB_REFERENCE_SK
 # text, the dt-pinion-cam RV-01 form): a hidden construction line from the
 # largest printed bore out to the smallest printed root envelope, along the
 # T012 gap bisector at WEB_REFERENCE_ANGLE_DEG (tooth zero on +X, gaps every
-# 30 deg from 15), printed as the single limit ".0674 MIN".  Only the T012
+# 30 deg from 15), printed as the single limit ".0679 MIN".  Only the T012
 # sheet imports it; the line's geometry is T012's, whichever configuration
 # is active.
 WEB_REFERENCE_TEETH = 12
@@ -685,7 +687,7 @@ def web_reference_mm() -> tuple[float, float, tuple[float, float]]:
     ) / 2.0
     minimum = inch_grid_mm(round_bore_web_min_mm(teeth), WEB_MIN_PLACES, math.floor)
     if minimum < WEB_EXCEPTIONS_MM[teeth] - 1e-9:
-        raise AssertionError("T012 web falls below RV-03's .0674 in")
+        raise AssertionError("T012 web falls below RV-03's .0679 in")
     best = (floor_limits_mm(teeth)[1] - bore_dia_mm(teeth) - lower) / 2.0
     return start, minimum, (round(best - minimum, 6), 0.0)
 
@@ -867,7 +869,7 @@ def configuration_number(part_number: str, teeth: int) -> str:
 # the printed size is the modelled one.  The face width prints four, like the
 # cylinder gear's OverallThickness: three would round its nominal by a fifth
 # of the +/-.002 band.  The keyway's width and T print at
-# cone_land_key's places.  RV-03's T012 web prints its .0674 MIN at
+# cone_land_key's places.  RV-03's T012 web prints its .0679 MIN at
 # four.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BlankProfile": {"BlankDia": 4},

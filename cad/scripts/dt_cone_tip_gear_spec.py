@@ -1,8 +1,8 @@
 r"""Pure-data contract of the cone tip gear, MHA-DT-37, and its drawing.
 
 T006 as its own part (owner decision C1 keyed, 2026-11-09, PR #1992): the
-six leaves cut by the DT6-FORM1 fly cutter, an integral Ø.0625 spigot running
-south and an integral Ø.0625 pivot running north. Every tooth number is the
+six leaves cut by the DT6-FORM1 fly cutter, an integral Ø.0615 spigot running
+south and an integral Ø.0615 pivot running north. Every tooth number is the
 cone family's own (``dt_cone_gear_spec``, its tooth-form layer for six teeth);
 the stems are ``cone_tip_cluster``'s.
 
@@ -79,7 +79,7 @@ PATTERN_AXIS = "Axis1"
 STEM_DIA_MM = cluster.STEM_DIA_MM
 SPIGOT_DIA_BAND = cluster.SPIGOT_DIA_BAND
 # The pivot prints the spigot's band (owner ruling 2026-11-20, #2469: the
-# MHA-DT-38 bushing is a bonded slip fit on the shared .0625 reamer, so the
+# MHA-DT-38 bushing is a bonded slip fit on the shared .0615 reamer, so the
 # matched press and its REF diameter are gone): bonded in the bushing's bore
 # and running in MHA-DT-39's hole, both fits set by the printed limits.
 PIVOT_DIA_BAND = cluster.PIVOT_DIA_BAND
@@ -97,8 +97,9 @@ LEAVES_NORTH_PLANE = "LeavesNorthPlane"
 
 # The fly cutter runs off over both stems: the largest stem (either at its
 # printed upper limit) stands under the smallest printed root envelope
-# (research: (.0840 - .0622)/2 = .0109 in radial, both stems on the
-# spigot's band since #2469).
+# (research: (.0840 - .0622)/2 = .0109 in radial on the former .0625 stem,
+# both stems on the spigot's band since #2469; .0114 on the .0615 stem,
+# owner direction 2026-11-28).
 STEM_MAX_DIA_MM = STEM_DIA_MM + max(SPIGOT_DIA_BAND[0], PIVOT_DIA_BAND[0])
 CUTTER_RUNOFF_MM = (FLOOR_LIMITS_MM[0] - STEM_MAX_DIA_MM) / 2.0
 if CUTTER_RUNOFF_MM <= 0.0:

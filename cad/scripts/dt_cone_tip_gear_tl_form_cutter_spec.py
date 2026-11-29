@@ -118,12 +118,12 @@ _EDGE = upper_edge_mm()
 # The form's most forward point: the root arc's ends, where the reliefs start.
 FORM_X_MAX = max(x for x, _ in _EDGE)
 # The tool never reaches inside the gear's root circle, so it runs off over
-# both Ø.0625 stems by the gear's own CUTTER_RUNOFF_MM (MHA-DT-37).
+# both Ø.0615 stems by the gear's own CUTTER_RUNOFF_MM (MHA-DT-37).
 FORM_RADIUS_MIN = min(math.hypot(ROOT_RADIUS - x, z) for x, z in _EDGE)
 if FORM_RADIUS_MIN < ROOT_RADIUS - 1e-9:
     raise AssertionError("a point of the form digs below the T006 root circle")
 if tip.CUTTER_RUNOFF_MM <= 0.0:
-    raise AssertionError("the form would cut into a Ø.0625 stem")
+    raise AssertionError("the form would cut into a stem")
 
 # --- The blank: 1/8 O1 drill rod --------------------------------------------
 # 1/8 is the smallest stock drill rod that holds the full finite form (2.225

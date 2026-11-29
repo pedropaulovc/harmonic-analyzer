@@ -49,10 +49,11 @@ def test_the_part_is_the_family_t006_on_its_own_identity() -> None:
 
 
 def test_stems_are_the_clusters_and_clear_the_tooth_cutter() -> None:
-    assert spec.STEM_DIA_MM == cluster.STEM_DIA_MM == pytest.approx(0.0625 * 25.4)
+    # Owner direction 2026-11-28: the stems are made to the .0615 reamer.
+    assert spec.STEM_DIA_MM == cluster.STEM_DIA_MM == pytest.approx(0.0615 * 25.4)
     assert spec.SPIGOT_DIA_BAND == cluster.SPIGOT_DIA_BAND
     # Both stems print the one .0010 band (narrower than the turned row:
-    # exception RV-03) held .0003 under the .0625 reamed holes (#2530: never
+    # exception RV-03) held .0003 under the .0615 reamed holes (#2530: never
     # line to line; D50, D51 as amended): the pivot's bond and running clearances close the tip
     # air when looser (N-03), the spigot's bond tilts T012 (N-04).
     assert spec.PIVOT_DIA_BAND == cluster.PIVOT_DIA_BAND == spec.SPIGOT_DIA_BAND
@@ -62,7 +63,7 @@ def test_stems_are_the_clusters_and_clear_the_tooth_cutter() -> None:
     assert spec.PIVOT_LENGTH_MM == cluster.PIVOT_LENGTH_MM
     # DT6-FORM1 runs off over both stems: every stem limit stands under the
     # smallest root envelope and under every actual cutter corner.
-    assert spec.CUTTER_RUNOFF_MM / 25.4 == pytest.approx(0.0109, abs=1e-5)
+    assert spec.CUTTER_RUNOFF_MM / 25.4 == pytest.approx(0.0114, abs=1e-5)
     corners = family.manufacturing_corner_profiles(6)
     assert min(c.root_radius_min_mm for c in corners) > spec.STEM_MAX_DIA_MM / 2.0
 
@@ -165,7 +166,7 @@ def test_callouts_and_notes_name_every_mate_once() -> None:
     assert f"CUTTER:  {bit};" in gear_data and "NOT STOCK" not in gear_data
     # The runout row names the features the sheet draws, not private labels,
     # and is a finished-part acceptance with no setup or cutter infeed.
-    assert "TOOTH RUNOUT TO BOTH \u00d8.0625 ENDS:  .002 TIR MAX" in gear_data
+    assert "TOOTH RUNOUT TO BOTH \u00d8.0615 ENDS:  .002 TIR MAX" in gear_data
     assert "SETUP" not in gear_data and "PLUNGE" not in gear_data
     assert "SPIGOT" not in gear_data and "PIVOT" not in gear_data
     minimum, maximum = family.over_pins_limits_mm(6)
@@ -397,7 +398,7 @@ def test_tooth_space_plot_stands_beside_the_table() -> None:
 
 # The lengths and the overall print with no band of their own (``.25``,
 # ``(1.30)``); every other value, the pivot's included (#2469), carries a
-# stacked band (``.0625 +.0000/-.0010``).
+# stacked band (``.0615 +.0000/-.0010``).
 _UNBANDED = {"PivotLength", "SpigotLength", "overall"}
 # A diameter's text hangs beside its vertical dimension line, not across it:
 # left of the line for the pivot and the tip, right of it for the spigot

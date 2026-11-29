@@ -1,8 +1,10 @@
 # Cone tip end screw MHA-DT-39, one off: a bought McMaster-Carr 91794A559
 # (18-8 stainless, 1/4-28 x 3/4 slotted fillister head) with the one added
-# operation the sheet asks for, a #52 hole drilled .12 deep at full diameter,
+# operation the sheet asks for, a 1/16 hole drilled .12 deep at full diameter,
 # concentric in its threaded end (owner decision C1, PR #1992; owner ruling
-# 2026-11-24, fit audit question 11: drilled #52, no longer reamed .0630).
+# 2026-11-24, fit audit question 11: drilled, no longer reamed .0630; owner
+# direction 2026-11-28: the 1/16 drill, was #52, with MHA-DT-37's pivot .001
+# smaller, so the running clearance is unchanged).
 # On the manual PM-1127VF-LB (owner ruling 2026-11-21: turned parts get
 # lathe travelers, no NC). Route chosen for speed: one chucking of the screw.
 # The 6 in 4-jaw (on hand, cad/config/shop-equipment/fixtures.toml
@@ -14,12 +16,12 @@
 # Setup 2 dials the screw, not the bush. Setup 2: the screw's shank in the
 # bush, the head behind it inside the jaws' opening, the bush on the jaws'
 # front step with its slit between two jaws; the thread crests dialled in
-# with the DTI. The hole's wall to the thread's minimum minor is .0659 at
-# a centred hole at the drilled row's largest .0675 against the printed
-# .065 MIN, so the hole may sit only .0009 off the
+# with the DTI. The hole's wall to the thread's minimum minor is .0664 at
+# a centred hole at the drilled row's largest .0665 against the printed
+# .065 MIN, so the hole may sit only .0014 off the
 # thread's axis: the crests are dialled to .0005 TIR (an offset of .00025)
 # before anything cuts. The threaded end is left as supplied (the sheet
-# keeps all purchased geometry). Spot, drill #52 by the quill scale, check
+# keeps all purchased geometry). Spot, drill 1/16 by the quill scale, check
 # the depth with the drill's own shank before unchucking. Bench: break the
 # hole's mouth, clean. The 4-jaw's jaw-step depth and the tailstock chuck
 # that carries the drills are not on record (#3754).
@@ -28,8 +30,8 @@
 # row; the stock BOM reads the registry SKU, which a stock_refs entry would
 # replace, so the bush's brass (stock-bought.toml c360-round-1-2, a .30 in
 # piece) is named in the stock line only. Every
-# tool but the junior hacksaw that slits the bush is on hand: the #52
-# drill is in the owned 115-piece index (tools-drills.toml drill-52). The
+# tool but the junior hacksaw that slits the bush is on hand: the 1/16
+# drill is in the owned 115-piece index (tools-drills.toml drill-1-16). The
 # .0630 reamer and its Class ZZ pins (reamer-0630, zz-pins-0630-0635) are no
 # longer needed.
 title = "Cone Tip End Screw"
@@ -77,7 +79,7 @@ bush_dia_in = 0.5
 bush_dia_mm = 12.7
 bush_length_in = 0.3
 bush_length_mm = 7.62
-# The #52 drill's quill reading, from the lips touching the spot's rim: its
+# The 1/16 drill's quill reading, from the lips touching the spot's rim: its
 # full diameter then stands about .007 above the face (the Ø.04 spot under
 # the drill's 118-degree point), so .125 on the scale leaves about .118 at
 # full diameter, inside the sheet's .11–.13.
@@ -89,9 +91,9 @@ name = "No. 1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
-id = "drill-52"
-name = "#52 drill"
-ref = "drill-52"
+id = "drill-1-16"
+name = "1/16 drill"
+ref = "drill-1-16"
 
 [[tools]]
 id = "ar"
@@ -193,12 +195,12 @@ holding = "The screw's threaded shank in the split bush, the threaded end {{proc
 datum = "The threaded end face as bought: the hole's depth is measured from it (the tailstock quill scale zeroed on it)."
 # Independent jaws dialled in by hand (shop workholding.chuck-4jaw-6).
 lathe_hold = "other"
-diagram = { file = "diagrams/lathe.svg", alt = "Op 70, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the #52 drill from the tailstock, its full diameter .118 deep in the end." }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 70, to scale: the bought screw in the split bush, the bush in the 4-jaw on the jaws' front step, the head behind it, the threaded end .40 out; the 1/16 drill from the tailstock, its full diameter .118 deep in the end." }
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Dial in: lay the .100 gauge block flat on the thread crests across the axis, its edge flush with the screw's end (its .35 width bridges about ten pitches, so the thread form cannot move the needle), the DTI's tip on its top; turn the chuck slowly by hand, a fingertip keeping the block from turning, and bring the jaws in a pair at a time until the needle moves .0005 or less in a turn. Check again after the last jaw is tightened."
-inspection = "Thread crests run out .0005 or less, DTI on the .100 gauge block. The hole then sits within .00025 of the thread's axis: the wall has .0009 to spare against its .065 MIN."
+inspection = "Thread crests run out .0005 or less, DTI on the .100 gauge block. The hole then sits within .00025 of the thread's axis: the wall has .0014 to spare against its .065 MIN."
 gauge_checks = "other"
 feed = "hand"
 
@@ -208,27 +210,27 @@ speed_kind = "spindle"
 tool = "centre"
 drilling = "none"
 sizing = "other"
-instruction = "Spot the centre of the end from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.04 across: under the #52 drill, so the drill removes it and the mouth keeps no countersink."
+instruction = "Spot the centre of the end from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.04 across: under the 1/16 drill, so the drill removes it and the mouth keeps no countersink."
 settings = "lathe-centre-18-8"
 cut_diameter_mm = 1.0
 
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "drill-52"
+tool = "drill-1-16"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the #52 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_mm:in.3dot}}, backing fully out to clear chips every .06 in (once its own diameter), then withdraw."
-settings = "lathe-drill-52-18-8"
-cut_diameter_mm = 1.6129
+instruction = "Feed the 1/16 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{process.drill_depth_mm:in.3dot}}, backing fully out to clear chips every .06 in (once its own diameter), then withdraw."
+settings = "lathe-drill-1-16-18-8"
+cut_diameter_mm = 1.5875
 hole_depth_mm = "{{process.drill_depth_mm}}"
-peck = { step_mm = 1.6129, retract = "full" }
-peck_reason = "18-8 makes stringy chips that pack in a .0635 drill's flutes and snap it: backing fully out every .06 clears them and lets fresh oil in"
+peck = { step_mm = 1.5875, retract = "full" }
+peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them and lets fresh oil in"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Still chucked, spindle stopped, the tailstock left locked and only the quill wound back, the hole blown clean: take the #52 drill from the chuck and push its shank end into the hole by hand to the bottom (the square end stops where the full diameter ends). Caliper the drill's length; with it at the bottom, read how far it stands out of the end face with the calipers' depth rod; its length less that is the depth."
-inspection = "The #52 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter."
+instruction = "Still chucked, spindle stopped, the tailstock left locked and only the quill wound back, the hole blown clean: take the 1/16 drill from the chuck and push its shank end into the hole by hand to the bottom (the square end stops where the full diameter ends). Caliper the drill's length; with it at the bottom, read how far it stands out of the end face with the calipers' depth rod; its length less that is the depth."
+inspection = "The 1/16 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}" }]
 feed = "hand"
 
@@ -248,7 +250,7 @@ title = "Bench: break the hole's mouth, clean"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished screw: the bought 1/4-28 x 3/4 fillister screw with the #52 hole drilled .12 deep in its threaded end, the mouth broken." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished screw: the bought 1/4-28 x 3/4 fillister screw with the 1/16 hole drilled .12 deep in its threaded end, the mouth broken." }
 vise_hold = "other"
 beam = "other"
 

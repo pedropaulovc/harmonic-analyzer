@@ -116,9 +116,6 @@ description = "Swiss-pattern needle file set"
 [tools.reamer-0365]  # inventory tools.reamer-0365
 description = ".0365 in HSS straight-flute chucking reamer (KBC 5-018-0365)"
 diameter_mm = 0.9271
-[tools.reamer-0625]  # MHA-DT-03 .0625 +.0005/.0000 REAM THRU (T012, T018); MHA-DT-04 .0625 +.0005/.0000 REAM .20; MHA-DT-38 .0625 +.0005/.0000 REAM THRU (#2469)
-description = ".0625 in HSS chucking reamer"
-diameter_mm = 1.5875
 # Owner ruling 2026-11-26 (#3743, option A): owned 3/16 in carbide square end
 # mill clamped in the AXA No. 2 V-groove boring holder on center height to bore
 # MHA-DT-35's .250 plunged pocket .0125/side out to Ø.275 +/-.005, leaving its
@@ -151,25 +148,27 @@ description = "PM-1127VF-LB steady rest"
 # Facing, turning, chamfering and parting take shop/lathe.toml's C360 rows.
 # LittleMachineShop "Cutting Speeds" (read live 2026-11-22, lathe.toml header),
 # Drilling & Reaming, Brass (C36000): drilling and reaming both 160-175
-# ft/min. The low end asks about 10,000 rpm of the #53 drill and the .0625
+# ft/min. The low end asks about 10,000 rpm of the #53 drill and the .0615
 # reamer; both clamp to the lathe's 2000 rpm top speed.
 [settings.lathe-drill-53-c360]
 tool = "drill-53"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, light and steady, dry; back fully out to clear chips"
-[settings.lathe-ream-0625-c360]
-tool = "reamer-0625"
+[settings.lathe-ream-0615-c360]
+tool = "reamer-0615"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
 
 # --- MHA-DT-39 cone tip end screw (cad/process/dt_cone_tip_end_screw) --------
-# The bought 18-8 screw's pivot hole, drilled #52 (owner ruling 2026-11-24,
-# fit audit question 11). LittleMachineShop "Cutting Speeds" (read live
-# 2026-11-22, lathe.toml header), Drilling & Reaming, Stainless steels
+# The bought 18-8 screw's pivot hole, drilled 1/16 (owner ruling 2026-11-24,
+# fit audit question 11, drilled #52; owner direction 2026-11-28, the 1/16
+# drill with MHA-DT-37's .001 smaller pivot). LittleMachineShop "Cutting
+# Speeds" (read live 2026-11-22, lathe.toml header), Drilling & Reaming,
+# Stainless steels
 # (Austenitic) 201-348 (18-8 is 302/304): drilling 50-55 ft/min; it takes
-# the low end. The centre drill and the #52 drill ask over 3000 rpm and
+# the low end. The centre drill and the 1/16 drill ask over 3000 rpm and
 # clamp to the lathe's 2000. 18-8 work-hardens under a rubbing edge: a
 # steady positive feed and cutting oil.
 [settings.lathe-centre-18-8]
@@ -177,8 +176,8 @@ tool = "centre-drills-carbide-60"
 material = "lathe-18-8"
 sfm = 50
 feed = "tailstock quill by hand, a steady positive feed, cutting oil; never dwell"
-[settings.lathe-drill-52-18-8]
-tool = "drill-52"
+[settings.lathe-drill-1-16-18-8]
+tool = "drill-1-16"
 material = "lathe-18-8"
 sfm = 50
 feed = "tailstock quill by hand, a steady positive feed, cutting oil; back fully out to clear chips, never dwell"
