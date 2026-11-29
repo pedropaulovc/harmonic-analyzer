@@ -92,7 +92,7 @@
 # The 1/16 dowel hole (drawing NOTE 1) is drilled up through MHA-DT-20
 # at MHA-DT-00 step 3, not here. For Setup 10: the owner's torque wrench covering 15 ft·lb
 # (tools.torque-wrench, to be identified: "tbd tomorrow", owner 2026-11-24)
-# with a 5 mm hex bit or socket (tools.hex-bit-5mm, to be confirmed), and the
+# with the 5 mm hex bit (tools.hex-bit-5mm, on hand), and the
 # owned 12 in combination square whose blade is the setup's rule and
 # straightedge. Without the wrench and bit the setup stops before the saw runs.
 #
@@ -510,7 +510,7 @@ name = "Torque wrench covering 20 N·m (15 ft·lb)"
 ref = "torque-wrench"
 [[tools]]
 id = "hex-bit-5mm"
-name = "5 mm hex bit or socket for the torque wrench (owner to confirm)"
+name = "5 mm hex bit for the torque wrench"
 ref = "hex-bit-5mm"
 [[tools]]
 id = "square"

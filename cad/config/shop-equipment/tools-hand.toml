@@ -184,13 +184,14 @@ status = "on_hand"
 cite = ["Owner (Pedro) 2026-11-24, relayed by Main: \"I have another torque wrench that covers 15 ft-lb\"; which one: \"tbd tomorrow\""]
 note = "On hand per the owner (2026-11-24); make, drive size and range to be identified. Sets the stepped saw arbor's M8 clamp screw to 20 N·m (15 ft-lb)."
 
-# No status: not confirmed. The Bondhus T-handles and the Real Avid's bits do
-# not include a 5 mm hex bit on record, and the owner's 20 N·m wrench is not
-# yet identified (its drive decides bit or socket).
+# On hand: the owner (Pedro) 2026-11-29, relayed by Main. Turns the stepped
+# saw arbor's M8 countersunk clamp screw on the owner's 20 N·m wrench.
 [tools.hex-bit-5mm]
-name = "5 mm hex bit or socket for the owner's torque wrench, to be confirmed"
+name = "5 mm hex bit for the owner's torque wrench"
 kind = "hex_bit"
-note = "To be confirmed with the wrench (owner 2026-11-24: \"tbd tomorrow\"). Not carted. Turns the stepped saw arbor's M8 x 1.25 countersunk clamp screw."
+status = "on_hand"
+cite = ["Owner (Pedro) 2026-11-29, relayed by Main: the 5 mm hex bit is on hand"]
+note = "On hand (owner, 2026-11-29). Turns the stepped saw arbor's M8 x 1.25 countersunk clamp screw."
 
 [tools.pliers]
 name = "Pliers"

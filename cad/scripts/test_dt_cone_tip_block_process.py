@@ -180,13 +180,12 @@ def test_the_saw_and_arbor_sizes_are_their_inventory_records() -> None:
 def test_the_clamp_torque_is_set_with_the_recorded_wrench() -> None:
     """The friction drive is checked against the clamp torque, so the
     operation that sets it names the torque wrench (the owner's, on hand, to
-    be identified) and the 5 mm hex bit record (to be confirmed, no status).
+    be identified) and the 5 mm hex bit (on hand, owner 2026-11-29).
     Setup 10's rule and straightedge are the owned combination square."""
     refs = {tool["id"]: tool["ref"] for tool in PLAN["tools"]}
     tools = _shop_equipment.load()["tools"]
-    for tool_id in ("torque-wrench", "square"):
+    for tool_id in ("torque-wrench", "hex-bit-5mm", "square"):
         assert tools[refs[tool_id]]["status"] == "on_hand", tool_id
-    assert refs["hex-bit-5mm"] in tools
     assert any(
         op.get("tool") == "torque-wrench"
         for setup in PLAN["setups"]
