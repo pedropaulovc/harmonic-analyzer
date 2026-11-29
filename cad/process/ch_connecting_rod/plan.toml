@@ -78,11 +78,9 @@
 # Owner ruling 2026-11-24, fit audit question 3: the pin hole prints the
 # reamer's size with no band and the MHA-SH-VN-58 pin itself is its gauge
 # (it does not enter by hand); no special Class ZZ pins and no miking of the
-# pin or the reamer. A hole the pin enters by hand is not a scrapped rod:
-# tagged SLIP, MHA-CH-00 bonds its pin, if the .079 pin of the .061-.500 set
-# (gauges.pin-gauges, on order) does not enter it (the largest hole bonded:
-# rule 4's single limit read with one pin of the set,
-# sh_vn_pivot_pin_spec.BOND_HOLE_MAX).
+# pin or the reamer. Owner ruling 2026-11-28: a hole the pin enters by hand
+# is a rejected rod (note 1's press fit holds), renewed from a new blank; the
+# earlier SLIP-and-bond route is withdrawn.
 # The drawing's finish, matte black oxide (owner ruling 2026-11-20, #2348;
 # all over, no masking), is done in the shop. The sheet prints it per
 # MIL-DTL-13924 Class 1 until #3318 lands: that PR makes the callout a
@@ -130,7 +128,7 @@ rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in Setup 2. Mark D on each blank in Setup 1 and keep it readable."],
   ["G54 X and Y", "Pick up G54 X and Y once, in Setup 2, and note the G54 Y: the vise, the parallels and the plate stay put, so X carries through Setups 2 to 6, and Y through Setups 2 and 4 to 6; Setup 3 shifts Y for each load by its width (the pair turned over as one stack) and Setup 4 sets the noted Y back."],
   ["Order", "Setups 2 and 3 each run for all the loads in turn before the next; Setups 4, 5 and 6 are one clamping, run through on each load before the next load is clamped."],
-  ["To buy", "To buy before Setup 5: the .0775 reamer and the .061-.500 pin-gauge set (its .079 pin). The slitting saw and its R8 stepped saw arbor are owned."],
+  ["To buy", "To buy before Setup 5: the .0775 reamer. The slitting saw and its R8 stepped saw arbor are owned."],
 ]
 
 [cad]
@@ -570,12 +568,6 @@ ref = "saw-evolution-14"
 id = "files"
 name = "Files"
 ref = "jig-files"
-[[tools]]
-id = "pin-gauges"
-name = "Pin gauge .079 from the .061-.500 set"
-ref = "pin-gauges"
-description = "One pin of the .001-step minus set on order, tried only in a hole the MHA-SH-VN-58 pin entered by hand"
-status = "to_order"
 
 [[setups]]
 machine_kind = "other"
@@ -1076,7 +1068,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: try the set's .079 pin in that hole. The .079 does not enter: do not scrap the rod; write SLIP on its tag (MHA-CH-00 bonds its pin). The .079 enters: stop and tell the owner."
+inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the rod is rejected: write REJECT on its tag, set it aside and tell the owner; a new rod from a new blank replaces it."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1138,7 +1130,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Each rod, after the reamer: try an MHA-SH-VN-58 pin by hand in its pin hole again, chamfered end first, and take it out again."
-inspection = "The reamer by hand may have opened the hole: the same try as on the mill. The pin does not enter past its chamfer by hand. It enters: try the set's .079 pin in that hole. The .079 does not enter: do not scrap the rod; write SLIP on its tag, if not already there (MHA-CH-00 bonds its pin). The .079 enters: stop and tell the owner."
+inspection = "The reamer by hand may have opened the hole: the same try as on the mill. The pin does not enter past its chamfer by hand. It enters: the rod is rejected: write REJECT on its tag, set it aside and tell the owner; a new rod from a new blank replaces it."
 gauge_checks = "other"
 
 [[setups.operations]]
