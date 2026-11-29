@@ -5551,7 +5551,8 @@ def test_the_necessity_register_cites_only_steps_and_rows_the_sheet_prints() -> 
         for index in range(len(subs))
     }
     rows = drawing.setting_table_rows(operating_domain=_unit_operating_domain())
-    label = re.compile(r"(?<![\w.-])(\d{1,2}[A-HJ-NP-Z])(?![\w-])")
+    # A range (7A-7D) cites both its ends.
+    label = re.compile(r"(?<![\w.])(\d{1,2}[A-HJ-NP-Z])(?!\w)")
     entries = machinist_necessity.load_necessity(_config.CONFIG_DIR, "pd-paper-drive-assembly")
     assert entries
     for entry in entries:

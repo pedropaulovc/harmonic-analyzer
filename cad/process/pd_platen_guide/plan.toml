@@ -656,7 +656,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "G54 Z0: the stacks' top, from that reading and the end mill touched on the top at the rail's middle."
-instruction_detailed = "Console M6 T1; MDI G0 X134.874 Y-5.017 (the rail's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z(the reading in mm + 0.051)."
+instruction_detailed = "Console M6 T1; MDI G0 X134.874 Y-4.845 (the rail's middle). Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z(the reading in mm + 0.051)."
 feed = "hand"
 
 [[setups.operations]]
