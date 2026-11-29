@@ -23,17 +23,16 @@ def test_required_drawing_paths() -> None:
     assert DRAWINGS_BY_NAME["mg_wheel_drum"].script == Path(drawing.__file__).resolve()
 
 
-def test_both_diameters_print_near_side_on_the_face_view() -> None:
-    from _drawing_leaders import set_near_side_diameter
-
-    assert drawing.set_near_side_diameter is set_near_side_diameter
-    assert set(drawing.FRONT_KEEP) == {"DrumOd", "DrumBore"}
+def test_every_turned_size_prints_on_the_section() -> None:
+    # drawing-guidelines.md rule 11: the diameters on the side view, here
+    # section A-A, from the half-section sketch it cuts.
+    assert spec.DRAWING_DIMENSIONS["DrumProfile"] == {"DrumOd", "DrumBore", "DrumLen"}
+    assert not hasattr(drawing, "FRONT_KEEP")
 
 
 def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    assert set(drawing.FRONT_KEEP) | set(drawing.SECTION_KEEP) == marked
-    assert not set(drawing.FRONT_KEEP) & set(drawing.SECTION_KEEP)
+    assert set(drawing.SECTION_KEEP) == marked
     assert set(drawing.DIMENSION_CALLOUTS) <= marked
     assert {
         (feature, name)

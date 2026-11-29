@@ -7,8 +7,11 @@ wire-centre radius sets the wheel's magnification (``mg_wheel_drum_geom``).
 Both bore mouths carry one native 45 deg chamfer, .005 MIN, so the boss end
 clears the spigot's root radius and the drum seats flat.
 
-Layout: Front-plane annulus at the origin, extruded mid-plane (the drum's own
-mid-plane on the Front plane); the assembly places it at the wheel's
+Layout: a Right-plane half section (the axis along model Z, the faces at
++/-DRUM_LEN/2) revolved about the axis, so the drum's own mid-plane is the
+Front plane and its sizes are sketch dimensions in the plane section A-A
+cuts (drawing-guidelines.md rule 11: turned diameters on the side view; the
+ch_fulcrum_shaft recipe); the assembly places it at the wheel's
 ``DRUM_SEATED_MID_Z``, hard against the boss.
 
 Run (SolidWorks already open)::
@@ -32,8 +35,8 @@ from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
 from _rebuild import force_rebuild
 from _session import run_build
-from _sketch import SketchDims, ensure_fully_defined
-from _sketch_circle import define_circle
+from _sketch import SketchDims, add_line_chain, ensure_fully_defined, set_sketch_direct_db
+from _drawing_dimension_insert import add_diametric_linear_dimension
 from _drawing_marks import (
     apply_drawing_properties,
     clear_dimensions_for_drawing,
@@ -66,7 +69,7 @@ V_CHAMFERS = (
 
 
 def build(adapter) -> dict[str, str]:
-    from solidworks_mcp.adapters.base import ExtrusionParameters
+    from solidworks_mcp.adapters.base import RevolveParameters
 
     check("create_part", adapter.create_part())
     # #290: the row's inch calculation units, before the first global.
@@ -82,43 +85,55 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Annulus: OD + bore in ONE sketch (both on-axis circles -> only the two
-    # diameter dims emit), extruded once.
-    ring = SketchDims()
-    check("create_sketch ring", adapter.create_sketch("Front"))
-    define_circle(
+    # Half section in the Right plane (sketch u along model Z, v along +Y):
+    # the axis centreline centred on the origin, the faced ends tied to its
+    # ends, the O.D. and bore lines dimensioned as diameters off it.
+    profile = SketchDims()
+    half = DRUM_LEN / 2.0
+    outer_r, bore_r = DRUM_OD / 2.0, DRUM_BORE / 2.0
+    check("create_sketch drum profile", adapter.create_sketch("Right"))
+    set_sketch_direct_db(adapter, True)
+    axis = check("drum axis centerline", adapter.add_centerline(-half, 0.0, half, 0.0))
+    near_face, outer, far_face, bore = add_line_chain(
         adapter,
-        0.0,
-        0.0,
-        DRUM_OD / 2.0,
-        "drum OD",
-        dims=ring,
-        names=("OdCx", "OdCz", "DrumOd"),
-        drives=(None, None, '"DrumOd"'),
+        [(-half, bore_r), (-half, outer_r), (half, outer_r), (half, bore_r)],
     )
-    define_circle(
-        adapter,
-        0.0,
-        0.0,
-        DRUM_BORE / 2.0,
-        "drum bore",
-        dims=ring,
-        names=("BoreCx", "BoreCz", "DrumBore"),
-        drives=(None, None, '"DrumBore"'),
-    )
-    ensure_fully_defined(adapter, "ring sketch")
-    check("exit_sketch ring", adapter.exit_sketch())
-    name_last_feature(adapter, "RingProfile")
-    drive_jobs += ring.apply(adapter, "RingProfile")
+    set_sketch_direct_db(adapter, False)
+    for label, entity, relation in (
+        ("axis", axis, "horizontal"),
+        ("near face", near_face, "vertical"),
+        ("O.D.", outer, "horizontal"),
+        ("far face", far_face, "vertical"),
+        ("bore", bore, "horizontal"),
+    ):
+        check(
+            f"drum {label} {relation}",
+            adapter.add_sketch_constraint(entity, None, relation),
+        )
     check(
-        "extrude drum",
-        adapter.create_extrusion(
-            ExtrusionParameters(depth=DRUM_LEN, both_directions=True)
-        ),
+        "drum centred on the origin",
+        adapter.add_sketch_constraint("origin", axis, "midpoint"),
     )
+    for face, end, tag in ((near_face, "start", "near"), (far_face, "end", "far")):
+        check(
+            f"drum {tag} face at the axis end",
+            adapter.add_sketch_constraint(
+                f"{face}.{end}", f"{axis}.{end}", "vertical_points"
+            ),
+        )
+    # Dimensions in creation order.
+    check("drum length", adapter.add_sketch_dimension(outer, None, "linear", DRUM_LEN))
+    profile.record("DrumLen", '"DrumLen"')
+    add_diametric_linear_dimension(adapter, axis, outer, (0.0, outer_r + 2.0), "DrumOd")
+    profile.record("DrumOd", '"DrumOd"')
+    add_diametric_linear_dimension(adapter, axis, bore, (0.0, bore_r - 0.5), "DrumBore")
+    profile.record("DrumBore", '"DrumBore"')
+    ensure_fully_defined(adapter, "drum profile sketch")
+    check("exit_sketch drum profile", adapter.exit_sketch())
+    name_last_feature(adapter, "DrumProfile")
+    drive_jobs += profile.apply(adapter, "DrumProfile")
+    check("revolve drum", adapter.create_revolve(RevolveParameters(angle=360.0)))
     name_last_feature(adapter, "Drum")
-    drum_depth = name_dimensions(adapter, "Drum", ["DrumLen"])
-    drive_jobs.append((drum_depth[0], '"DrumLen"'))
     ring = volume_check(adapter, "drum", V_RING, 0.005 * V_RING)
     # Both bore mouths in one native 45 deg chamfer (build_dt_cone_tip_bushing's
     # O.D. breaks: one pick on each mouth's edge).

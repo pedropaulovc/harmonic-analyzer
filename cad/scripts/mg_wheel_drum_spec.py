@@ -34,13 +34,15 @@ from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
 # three-place limit .005 MIN (the geom's DRUM_BORE_CHAMFER_LIMITS: it clears
 # the MHA-MG-05 spigot's root radius).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "RingProfile": {"DrumOd", "DrumBore"},
-    "Drum": {"DrumLen"},
+    "DrumProfile": {"DrumOd", "DrumBore", "DrumLen"},
     "BoreChamfer": {"BoreChamferSize"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "RingProfile": {"DrumOd": DRUM_OD_PLACES, "DrumBore": DRUM_BORE_PLACES},
-    "Drum": {"DrumLen": DRUM_LEN_PLACES},
+    "DrumProfile": {
+        "DrumOd": DRUM_OD_PLACES,
+        "DrumBore": DRUM_BORE_PLACES,
+        "DrumLen": DRUM_LEN_PLACES,
+    },
     "BoreChamfer": {"BoreChamferSize": DRUM_BORE_CHAMFER_PLACES},
 }
 

@@ -29,13 +29,11 @@ from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
 )
-from _drawing_leaders import set_near_side_diameter
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _section_axis import create_section_axis_centerline, position_section_caption
-from solidworks_mcp.adapters.solidworks.drawing import dimension_name
 from _drawing_registry import DRAWINGS_BY_NAME
 from _feature_requirements import part_metadata, requirement
 from _gtol_cone import ConeFace
@@ -76,13 +74,15 @@ PNG = OUTPUTS.png
 # the isometric sit on one row midway between the top border and the title
 # block (top at about 65 mm), with no general note left to anchor
 # (drawing-guidelines.md rule 7 (notes: few, flagged, never a method)).
-# A-A replaces the plain side view so the bore's two mouth chamfers, which
-# the drum seats over the MHA-MG-05 spigot's root with, show and carry their
-# size (drawing-guidelines.md rule 9: show internal shape in section).
+# A-A replaces the plain side view: the turned sizes, both diameters among
+# them, print on it as the lathe sees the part (drawing-guidelines.md rule
+# 11), and the bore's two mouth chamfers, which the drum seats over the
+# MHA-MG-05 spigot's root with, show in it (rule 9).  The face view only
+# carries A-A's cutting line.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
-FRONT_CENTER = (0.100, 0.155)
-SECTION_CENTER = (0.230, 0.155)
+FRONT_CENTER = (0.085, 0.155)
+SECTION_CENTER = (0.200, 0.155)
 ISO_CENTER = (0.365, 0.155)
 _S = VIEW_SCALE[0] / VIEW_SCALE[1] / 1000.0
 # A-A's cutting line runs up the face view's vertical centreline, past the
@@ -94,7 +94,8 @@ CUT_END = (FRONT_CENTER[0], FRONT_CENTER[1] + _OD_HALF + 0.006)
 CAPTION_XY = (SECTION_CENTER[0], 0.094)
 _SECTION_LEFT = SECTION_CENTER[0] - DRUM_LEN / 2.0 * _S
 _SECTION_RIGHT = SECTION_CENTER[0] + DRUM_LEN / 2.0 * _S
-_BORE_TOP = SECTION_CENTER[1] + DRUM_BORE / 2.0 * _S
+_SECTION_TOP = SECTION_CENTER[1] + DRUM_OD / 2.0 * _S
+_SECTION_BOTTOM = SECTION_CENTER[1] - DRUM_OD / 2.0 * _S
 
 DRAWING_PRECISION_BY_NAME = {
     name: digits
@@ -102,27 +103,20 @@ DRAWING_PRECISION_BY_NAME = {
     for name, digits in names.items()
 }
 
-# Both diameters import on the face view, the only view that shows them (the
-# annulus sketch's circles do not import onto A-A).  Each prints with one
-# arrow on its near rim and no line through the centre
-# (``set_near_side_diameter``), so the two never cross there.  The O.D.
-# stands down and left of the face view; the bore's two-line callout up and
-# right, far enough right that its leader runs in on a slant, clear of A-A's
-# cutting line up the centreline; the length's one-line callout hangs under
-# the section, above its caption, so the text blocks never share a row.  The
-# length's block is wider than the ring (about 76 mm), so it stands LEFT of
-# the section's extension lines rather than centred between them.
+# Every size imports on A-A from the half-section sketch
+# (build_mg_wheel_drum).  The O.D. stands left of the section at its
+# centre; the bore's two-line callout above and right of it, its extension
+# lines leaving the right face's bore corners, short of the isometric; the
+# length's one-line callout under the section right of its extension lines
+# (the block is about 76 mm wide, wider than the ring), clear of the face
+# view's cutting-line letters and above the caption; the mouth chamfer's
+# leg down and left of the section, under the O.D.
 _RECESS_BLOCK_HALF = 0.039
-FRONT_KEEP = {
-    "DrumOd": (0.060, 0.090),
-    "DrumBore": (0.175, 0.228),
-}
-# The mouth chamfer's leg on A-A's upper bore corner at the right-hand face:
-# its dimension line inside the bore's mouth under the corner, its value and
-# two callout rows right of the face, short of the isometric.
 SECTION_KEEP = {
-    "DrumLen": (_SECTION_LEFT - 0.004 - _RECESS_BLOCK_HALF, 0.112),
-    "BoreChamferSize": (_SECTION_RIGHT + 0.012, _BORE_TOP - 0.006),
+    "DrumOd": (_SECTION_LEFT - 0.022, SECTION_CENTER[1]),
+    "DrumBore": (SECTION_CENTER[0] + 0.040, _SECTION_TOP + 0.030),
+    "DrumLen": (_SECTION_RIGHT + 0.004 + _RECESS_BLOCK_HALF, 0.112),
+    "BoreChamferSize": (_SECTION_LEFT - 0.030, _SECTION_BOTTOM - 0.010),
 }
 
 
@@ -136,7 +130,7 @@ SECTION_KEEP = {
 # radius (owner audit 2026-11-29, inside-corner seats), at both ends so the
 # drum goes on either way round. Seating against the boss and the
 # front-face recess are the assembly's drum-bonded step, not part-sheet text.
-BORE_CHAMFER_CALLOUT = "X 45° BOTH ENDS\nCLEARS MHA-MG-05 SPIGOT ROOT"
+BORE_CHAMFER_CALLOUT = "X 45° BOTH ENDS"
 DIMENSION_CALLOUTS = {
     "DrumBore": f"{DRUM_BORE_DRILL} DRILL THRU\nMHA-MG-05 SPIGOT IS TURNED TO THIS BORE",
     "DrumLen": "SETS STACK ON MHA-MG-05 SPIGOT",
@@ -145,8 +139,8 @@ DIMENSION_CALLOUTS = {
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
-# (build_mg_wheel_drum: the Front-plane annulus extruded mid-plane, axis +Z
-# through the origin; the -Z face is the datum end the length runs from).
+# (build_mg_wheel_drum: the Right-plane half section revolved about model Z,
+# mid-plane on the Front plane; the -Z face is the datum end the length runs from).
 # The length takes the title block's .XXX row, the O.D. its .XX row (on the
 # printed .77, round the exact wire-seat model value), the bore its 1/2
 # drill under the DRILLED HOLES row, each bore mouth's 45 deg chamfer its
@@ -213,7 +207,7 @@ requirement(
         "span": ([-_HALF, _HALF], ((_GEOM, "DRUM_LEN"),)),
         "dia": (
             limits(DRUM_OD, _P["DrumOd"], unit=UNIT),
-            ((_GEOM, "DRUM_OD"), (_GEOM, "UNIT"), (_SELF, "FRONT_KEEP")),
+            ((_GEOM, "DRUM_OD"), (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
         ),
         "dia_nominal": (DRUM_OD, ((_GEOM, "DRUM_OD"),)),
     },
@@ -234,7 +228,7 @@ requirement(
                 (_GEOM, "DRUM_BORE"),
                 (_GEOM, "DRUM_BORE_BAND"),
                 (_GEOM, "UNIT"),
-                (_SELF, "FRONT_KEEP"),
+                (_SELF, "SECTION_KEEP"),
             ),
         ),
         "nominal_dia": (DRUM_BORE, ((_GEOM, "DRUM_BORE"),)),
@@ -377,24 +371,13 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (front, section, iso):
         set_hidden_lines_removed(adapter, view)
 
-    front_annotations = curate_view_dimensions(
-        adapter,
-        front,
-        keep=FRONT_KEEP,
-        view_label="front",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    section_annotations = curate_view_dimensions(
+    annotations = curate_view_dimensions(
         adapter,
         section,
         keep=SECTION_KEEP,
         view_label="longitudinal section",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    # One arrow on each diameter's near rim: no line through the centre.
-    for annotation in front_annotations:
-        set_near_side_diameter(annotation, dimension_name(adapter, annotation))
-    annotations = [*front_annotations, *section_annotations]
     # Decimal places (and so the general-tolerance row each dimension claims)
     # are authored on the part; the sheet only proves the import kept them.
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
