@@ -1994,7 +1994,7 @@ certify neither the2.0 target nor the1.5 floor. RV-03 accepts only this retained
 head/control decision; it does not waive foot grip, mounting mate flags,
 drawing line clearance, other walls or installed engagement. The separate
 RV-02 retention acceptance is unchanged. The mate-flagged native PDF still
-requires native redraw and Codex machinist review; approval is not print proof.
+requires native redraw and machinist review; approval is not print proof.
 
 The foot prints explicit **3.175±0.13** with
 `MHA-MG-VN-53` / `SCREW GRIP` below it: full engagement3.305 exceeds3.2766,
