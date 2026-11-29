@@ -135,7 +135,7 @@ def test_every_printed_size_is_owned_and_precisioned_by_model() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
     kept = (set(drawing.FRONT_KEEP) | set(drawing.TOP_KEEP) | set(drawing.DETAIL_KEEP)
             | set(drawing.NUMERAL_KEEP) | set(drawing.NUMERAL_10_KEEP) | set(drawing.DEPTH_KEEP)
-            | set(drawing.NUMERAL_DEPTH_KEEP)
+            | set(drawing.SECTION_KEEP)
             | set().union(*(set(row[4]) for row in drawing.LENGTH_DETAILS)))
     assert kept == marked == set(spec.DRAWING_VALUES_BY_NAME) == set(spec.DRAWING_PRECISION_BY_NAME)
     # Nothing on this part is .X (owner ruling): the overall length, tick
@@ -144,7 +144,8 @@ def test_every_printed_size_is_owned_and_precisioned_by_model() -> None:
     # except the minor pitch's .XXXX; both pitches print as references.
     assert {name: places for name, places in spec.DRAWING_PRECISION_BY_NAME.items() if places != 2} == (
         {**dict.fromkeys(("BodyWidth", "BodyThickness", "Tick0Width", "TickDepth", "NumeralDepth",
-                         "Tick10FromEnd", "FullTickPitch"), 3), "MinorTickPitch": 4}
+                         "Tick10FromEnd", "FullTickPitch", "RuledEdgeChamferSize"), 3),
+         "MinorTickPitch": 4}
     )
     assert spec.DRAWING_PRECISION_BY_NAME["BodyLength"] == 2
     # No dimension carries its own band: the station table prints +/-.002 for
@@ -268,6 +269,7 @@ def test_engraving_sizes_are_min_limits_and_graduation_depth_keeps_its_stock() -
         "Tick0Width": (0.0, spec.TICK_WIDTH),
         "TickDepth": (0.0, spec.TICK_DEPTH),
         "NumeralDepth": (0.0, spec.NUMERAL_DEPTH),
+        "RuledEdgeChamferSize": (0.0, spec.RULED_EDGE_CHAMFER),
     }
     assert not set(spec.MIN_LIMIT_DEVIATIONS_MM) & set(spec.DRAWING_TOLERANCES)
     values = spec.DRAWING_VALUES_BY_NAME
@@ -435,10 +437,20 @@ def test_tick_v_volume_is_the_inward_drafted_groove() -> None:
         assert spec.tick_v_volume_mm3(length) == pytest.approx(numeric, rel=1e-6)
     assert spec.TICK_TIP_FLAT_MM == pytest.approx(spec.TICK_WIDTH - 2.0 * spec.TICK_DEPTH * slope)
     assert spec.TICK_TIP_FLAT_MM > 0.0
-    # 11 full ticks, 90 minor ticks less the one the half tick covers, 1 half.
+    # 11 full ticks, 90 minor ticks less the one the half tick covers, 1 half,
+    # each of the 101 grooves less the corner the ruled-edge chamfer took.
+    c = spec.RULED_EDGE_CHAMFER
+    du = c / steps
+    # Over the chamfer's run u the V's drafted width w - 2zs, face to depth u
+    # (inner integral wu - su^2), the outer by midpoints.
+    overlap = sum(
+        (spec.TICK_WIDTH * u - slope * u * u) * du for u in ((i + 0.5) * du for i in range(steps))
+    )
+    assert spec.TICK_CHAMFER_OVERLAP_MM3 == pytest.approx(overlap, rel=1e-6)
+    assert spec.RULED_EDGE_TICK_COUNT == 101
     assert spec.TICK_VOLUME_MM3 == pytest.approx(
         11 * spec.tick_v_volume_mm3(spec.TICK_LENGTH) + 89 * spec.tick_v_volume_mm3(spec.MINOR_TICK_LENGTH)
-        + spec.tick_v_volume_mm3(spec.HALF_TICK_LENGTH)
+        + spec.tick_v_volume_mm3(spec.HALF_TICK_LENGTH) - 101 * overlap
     )
     # The total gate catches one dropped minor tick; the seed gate cannot
     # mistake a straight-wall cut for the V.
@@ -606,6 +618,7 @@ def test_the_stick_is_a_feature_export_part_with_one_owner_per_face() -> None:
         ),
         "graduations": "notch",
         "numerals": "profile",
+        "ruled_edge_chamfers": "profile",
     }
     assert manifest["notes"]["manufacturing"] == callouts.DRAWING_NOTES.splitlines()
 
@@ -624,6 +637,11 @@ def test_the_stick_is_a_feature_export_part_with_one_owner_per_face() -> None:
         # numeral depth: one selector each claims them all.
         "graduations": plane((0.0, 0.0, -1.0), -spec.TICK_DEPTH),
         "numerals": plane((0.0, 0.0, -1.0), -spec.NUMERAL_DEPTH),
+        # The two 45 deg chamfers along the ruled face's long edges.
+        "ruled_edge_chamfers": plane(
+            (0.0, math.sqrt(0.5), -math.sqrt(0.5)),
+            (spec.BODY_WIDTH - spec.RULED_EDGE_CHAMFER) * math.sqrt(0.5),
+        ),
     }
     selectors = export_features.feature_selectors("ms_stick")
     assert set(selectors) == set(features)
@@ -656,3 +674,24 @@ def test_stick_feature_bands_are_the_printed_ones() -> None:
     assert round(last / inch, 3) == 0.135
     assert features["numerals"]["depth_min"] == pytest.approx(0.016 * inch)
     assert features["numerals"]["height"] == pytest.approx([0.07 * inch, 0.09 * inch])
+
+
+def test_ruled_face_edges_clear_the_rebate_roof_corner() -> None:
+    """Owner audit 2026-11-29 (inside-corner seats): the ruled face seats on
+    the MHA-MS-02 rebate's roof with the stick against the back wall, so both
+    of its long edges are chamfered past the roof corner's R.003 MAX."""
+    import ms_stop_spec as stop
+
+    inch = 25.4
+    assert spec.RULED_EDGE_CHAMFER_LIMITS == pytest.approx((0.005 * inch, 0.010 * inch))
+    assert spec.RULED_EDGE_CHAMFER == spec.RULED_EDGE_CHAMFER_LIMITS[0]
+    assert stop.STICK_RULED_EDGE_CHAMFER_LIMITS is spec.RULED_EDGE_CHAMFER_LIMITS
+    assert (spec.RULED_EDGE_CHAMFER_LIMITS[0] + stop.STICK_SEAT_CONTACT_GAP
+            >= stop.REBATE_CORNER_R_MAX)
+    assert spec.DRAWING_DIMENSIONS["RuledEdgeChamfer"] == {"RuledEdgeChamferSize"}
+    assert "RuledEdgeChamferSize" in drawing.SECTION_KEEP
+    assert callouts.PREFIXES["RuledEdgeChamferSize"] == "2X "
+    assert callouts.CALLOUTS["RuledEdgeChamferSize"] == "X 45° FULL LENGTH"
+    # The numerals stay clear of the chamfers on both edges.
+    assert spec.NUMERALS_BBOX[1] > spec.RULED_EDGE_CHAMFER_LIMITS[1]
+    assert spec.NUMERALS_BBOX[3] < spec.BODY_WIDTH - spec.RULED_EDGE_CHAMFER_LIMITS[1]

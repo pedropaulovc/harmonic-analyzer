@@ -5,12 +5,19 @@
 # Setup 1, the bar: face the end (Z0), turn the outside to its .76-.78 band
 # back past the parting line, spot, drill V (.377) then 1/2 through and past
 # the parting line in the same chucking (the bore runs true to the outside it
-# was turned with), part off .02 long.
+# was turned with), chamfer the bore's mouth, part off .02 long.
 # Setup 2: the drum turned round, .20 of its outside in the 3-jaw over a shim
 # wrap, the parted end out; nothing seats it axially, so the length is set
 # from the micrometer, not a stop (the MHA-MG-11 spacer's regrip): mike the
 # length, touch the AR on the parted end, preset the DRO to the miked length
-# less the .344 nominal, face to Z0. Bench: deburr.
+# less the .344 nominal, face to Z0, chamfer that end's bore mouth. Bench:
+# deburr.
+#
+# Owner audit 2026-11-29 (inside-corner seats): both bore mouths are
+# chamfered .005 MIN × 45° so the drum, bonded hard against MHA-MG-05's boss,
+# clears that spigot's R.004 MAX root and seats flat; the title block's .010
+# chamfer caps them. The AR's nose cuts each with the compound at 45°, in the
+# chucking that faced that end.
 #
 # Owner ruling 2026-11-24, fit audit question 17 (approved as recommended):
 # the bore is a 1/2 drill at the DRILLED HOLES row (the owned 115-piece
@@ -106,13 +113,13 @@ ref = "jig-files"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Bar: face, turn the outside, drill the bore, part off long"
+title = "Bar: face, turn the outside, drill and chamfer the bore, part off long"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} bar, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end faced in Op 10."
-diagram = { file = "diagrams/bar.svg", alt = "The 7/8 in bar in the 3-jaw: the end faced, the outside turned, the bore spotted and drilled through past the parting line; the drum parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 7/8 in bar in the 3-jaw: the end faced, the outside turned, the bore spotted and drilled through past the parting line and its mouth chamfered; the drum parted off .02 long." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -185,6 +192,23 @@ peck = "none"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Compound at 45°, set so the nose feeds toward the chuck and in toward the axis: chamfer the bore's mouth on the faced end {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45° with the AR's nose in light passes, checking between them (drawn {{cad.chamfer_bore_leg_min_in:.3dot}} MIN × 45°: it clears MHA-MG-05's spigot root; the title block's chamfer {{cad.chamfer_bore_leg_max_in:.3dot}} max caps it)."
+settings = "lathe-ar-c360"
+cut_diameter_mm = "{{cad.bore_dia_mm}}"
+inspection = "Chamfer {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the calipers' inside jaws read the bore just inside the mouth, then the mouth's rim at the face; the rim reads twice the leg over the bore."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Chamfer under {{cad.chamfer_bore_leg_min_in:.3dot}} in Op 70: take another light pass and check again. Over {{cad.chamfer_bore_leg_max_in:.3dot}}: stop and tell the owner."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
@@ -194,12 +218,12 @@ cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Turned round: face the parted end to length"
+title = "Turned round: face the parted end to length, chamfer its bore mouth"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap of brass shim, {{process.regrip_grip_in:.2dot}} in of the outside in the jaws from the Setup 1 faced end (a pencil line that far from it at the jaw fronts), closed lightly (the wall is about .13); the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the drum axially: the jaw tips may stand proud of the chuck face."
-datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 80; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
+datum = "Z0: the parted face, {{cad.length_nominal_in:.3dot}} from the Setup 1 faced end, preset from the length miked in Op 100; the setting error, about .0005 either way, plus a touch mark of at most .001, which only shortens it, stays well inside the {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} band."
 diagram = { file = "diagrams/regrip.svg", alt = "The drum turned round, its faced end in the jaws over a shim wrap with nothing behind it; the parted end faced to length from the miked length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.outer_dia_mm}}", support = "none" }
 
@@ -217,7 +241,24 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Over {{cad.length_max_in:.3dot}} in Op 80: chuck it again and repeat Op 80 from that reading (re-touch, preset, face to Z0). Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "Over {{cad.length_max_in:.3dot}} in Op 100: chuck it again and repeat Op 100 from that reading (re-touch, preset, face to Z0). Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Compound at 45° as in Op 70: chamfer the bore's mouth on this end {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45° with the AR's nose in light passes, checking between them, so the drum goes on MHA-MG-05's spigot either way round."
+settings = "lathe-ar-c360"
+cut_diameter_mm = "{{cad.bore_dia_mm}}"
+inspection = "Chamfer {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°, read as in Op 70."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Chamfer under {{cad.chamfer_bore_leg_min_in:.3dot}} in Op 120: take another light pass and check again. Over {{cad.chamfer_bore_leg_max_in:.3dot}}: stop and tell the owner."
 feed = "hand"
 
 [[setups]]
@@ -226,7 +267,7 @@ title = "Bench: deburr"
 machine = "Bench"
 envelope = "other"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished drum: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside and the drilled bore through." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished drum: its {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} length, the turned outside and the drilled bore through, both mouths chamfered." }
 vise_hold = "other"
 beam = "other"
 
@@ -235,7 +276,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the outside edges and both ends of the bore, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the faces' flats or the bore's wall."
+instruction = "Deburr: break the outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and take any burr off the two bore-mouth chamfers without deepening them, touching neither the faces' flats nor the bore's wall."
 feed = "hand"
 
 [[setups.operations]]

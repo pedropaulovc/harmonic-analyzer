@@ -208,6 +208,10 @@ NUMERAL_KEEP = {
 DEPTH_KEEP = {"TickDepth": (0.330, 0.188)}
 # Text centre: the block ends left of G-G, its underside dimension line at the V.
 NUMERAL_DEPTH_KEEP = {"NumeralDepth": (0.229, 0.138)}
+# G-G also shows the ruled face's two chamfered long edges (its left side):
+# the text below the numeral depth's block, left of the bar, clear of the
+# section's caption.
+SECTION_KEEP = {**NUMERAL_DEPTH_KEEP, "RuledEdgeChamferSize": (0.238, 0.100)}
 
 # The sheet's notes (ms_stick_callouts), for the feature export: declared on
 # the drawing, so the part's recipe does not re-key on them.
@@ -439,6 +443,35 @@ requirement(
         "font_note": (callouts.DRAWING_NOTES.splitlines()[-1].strip(), (("ms_stick_callouts", "DRAWING_NOTES"),)),
     },
     precision={"height": _P["NumeralHeight"]},
+)
+# The ruled face's two long edges, 2X .005 MIN x 45 deg full length (the
+# title block's .010 chamfer caps them; SECTION_KEEP "RuledEdgeChamferSize"):
+# they keep the stop rebate's R.003 MAX roof corner from lifting the face off
+# the roof (owner audit 2026-11-29, inside-corner seats). A profile: the
+# traveler's flat_bar adapter takes no chamfer kind.
+requirement(
+    "ruled_edge_chamfers",
+    kind="profile",
+    faces=(
+        PlanarFace((0.0, 1.0, -1.0), (part.BODY_WIDTH - part.RULED_EDGE_CHAMFER) / math.sqrt(2.0)),
+        PlanarFace((0.0, -1.0, -1.0), -part.RULED_EDGE_CHAMFER / math.sqrt(2.0)),
+    ),
+    requirements=("leg",),
+    fields={
+        "leg": (
+            list(part.RULED_EDGE_CHAMFER_LIMITS),
+            ("RULED_EDGE_CHAMFER", "RULED_EDGE_CHAMFER_LIMITS", "MIN_LIMIT_DEVIATIONS_MM",
+             (_SELF, "SECTION_KEEP")),
+        ),
+        "leg_nominal": (part.RULED_EDGE_CHAMFER, ("RULED_EDGE_CHAMFER",)),
+        "angle_deg": (45.0, (("ms_stick_callouts", "CALLOUTS"),)),
+        "count": (2, (("ms_stick_callouts", "PREFIXES"),)),
+        "callout": (
+            callouts.CALLOUTS["RuledEdgeChamferSize"],
+            (("ms_stick_callouts", "CALLOUTS"),),
+        ),
+    },
+    precision={"leg": _P["RuledEdgeChamferSize"]},
 )
 
 
@@ -787,14 +820,18 @@ def build(adapter: Any) -> dict[str, str]:
     set_hidden_lines_removed(adapter, profile_parent)
     add_property_linked_note(adapter, "Section Parent View Note", *SECTION_PARENT_NOTE_XY)
     profile = _numeral_profile(adapter, profile_parent)
-    numeral_depth_annotations = curate_view_dimensions(
-        adapter, profile, keep=NUMERAL_DEPTH_KEEP, view_label="numeral V section",
+    section_annotations = curate_view_dimensions(
+        adapter, profile, keep=SECTION_KEEP, view_label="numeral V section",
         dimensions_by_feature=part.DRAWING_DIMENSIONS,
     )
-    if len(numeral_depth_annotations) != 1:
-        raise RuntimeError("expected one own model-linked numeral depth")
+    numeral_depth_annotations = [
+        annotation for annotation in section_annotations
+        if dimension_name(adapter, annotation) == "NumeralDepth"
+    ]
+    if len(numeral_depth_annotations) != 1 or len(section_annotations) != len(SECTION_KEEP):
+        raise RuntimeError("expected one own model-linked numeral depth and one ruled-edge chamfer in G-G")
     _assert_numeral_depth_owner(numeral_depth_annotations[0])
-    annotations += numeral_depth_annotations
+    annotations += section_annotations
     depth_parent = place_view(
         adapter, str(SOURCE), "*Top", *DEPTH_PARENT_CENTER, scale=(1.0, 2.0))
     set_hidden_lines_removed(adapter, depth_parent)

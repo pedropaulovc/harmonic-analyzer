@@ -1,0 +1,14 @@
+# MHA-MG-10 wheel drum: why each limit the title block does not give stays
+# (drawing-guidelines.md rule 4; owner ruling 2026-11-24: the reason lives
+# here, not on the sheet). Read by the machinist review only.
+# Owner audit 2026-11-29 (inside-corner seats): the drum is bonded hard
+# against MHA-MG-05's boss over the spigot's R.004 MAX root; a bore edge
+# broken to nothing would ride that radius and stand the drum off the boss,
+# past the spigot face (mg_magnifying_wheel_geom.DRUM_RECESS). The title
+# block's .010 chamfer is the upper limit.
+necessity:
+  - id: N-01
+    feature: "section A-A, bore mouth chamfer .005 MIN X 45° BOTH ENDS"
+    kind: gap
+    reason: "a smaller chamfer rides the MHA-MG-05 spigot root"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS"

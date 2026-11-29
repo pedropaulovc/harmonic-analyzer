@@ -88,6 +88,10 @@ CALLOUTS: dict[str, str] = {
     # (rule 9), then the stock under it; the block fits between detail F and G-G.
     "NumeralDepth": (f"NUMERALS: {part.ENGRAVING_V_INCLUDED_ANGLE_DEG:g}° INCLUDED V\n"
                      f"{part.NUMERAL_FLOOR_CALLOUT}"),
+    # Section G-G shows both long edges of the ruled face chamfered (2X
+    # prefix); they run the bar's full length (owner audit 2026-11-29,
+    # ms_stick_spec.RULED_EDGE_CHAMFER).
+    "RuledEdgeChamferSize": "X 45° FULL LENGTH",
 }
 # dimension name -> its prefix: detail A's pitches and the stock thickness
 # open their reference parentheses; detail F's gaps carry a count (rule 10:
@@ -101,6 +105,7 @@ PREFIXES: dict[str, str] = {
     "MinorTickPitch": "(",
     "NumeralXGap": f"{part.DIVISION_COUNT - 1}X ",
     "NumeralYGap": f"{part.DIVISION_COUNT}X ",
+    "RuledEdgeChamferSize": "2X ",
 }
 # Detail A's pitches and the 10 tick's land show as references (rule 10: the
 # station table, not a chain from the 10 tick, locates every graduation from

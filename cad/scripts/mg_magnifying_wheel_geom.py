@@ -26,6 +26,7 @@ from _printed_tolerance import angular_band_deg, drilled_oversize_mm, printed_de
 from mg_wheel_drum_geom import (
     DRUM_BORE,
     DRUM_BORE_BAND,
+    DRUM_BORE_CHAMFER_LIMITS,
     DRUM_LEN,
     DRUM_LEN_DEVIATIONS,
     DRUM_OD,
@@ -92,7 +93,8 @@ BORE_DIA = 4.7879  # .1885
 HUB_LEN_PLACES = 3
 HUB_LEN_LIMITS = printed_limits(HUB_LEN, HUB_LEN_PLACES)  # .767-.777
 # Spigot length against the drum's length, both on the title block's .XXX
-# row: the drum, bonded hard against the boss, never stands proud of the spigot face,
+# row: the drum, bonded hard against the boss and seated flat on it
+# (SPIGOT_ROOT_R_MAX below), never stands proud of the spigot face,
 # so the front washer bears on the spigot (the iron), never on the drum: the
 # drum's .344 stands .010 (both parts' .005) under the spigot's .354.  Both
 # print .XXX, so the comparison is between printed limits.
@@ -104,6 +106,28 @@ DRUM_RECESS = (
 )  # .000 .. .020: the drum face below the spigot face
 if DRUM_RECESS[0] < -1e-9:
     raise AssertionError(f"the drum can stand proud of the spigot: {DRUM_RECESS}")
+# The recess holds only while the drum seats flat on the boss face (owner
+# audit 2026-11-29, inside-corner seats): the spigot's root, where it leaves
+# the boss face, is a turned radius printed as the single limit R.004 MAX,
+# which the sharp-nose tool's nose makes (under the title block's R.040 a
+# square bore edge would ride it and stand the drum up to .040 off the boss,
+# past the recess).  The drum's chamfered bore mouth (.005 MIN) must reach
+# the radius's tangent point on the boss face with the drum against the
+# spigot on that side: the bond's clearance is centred on an indicator while
+# wet, which sets no limit, so the contact gap is 0.  Its widest mouth must
+# leave the drum's smallest face a flat land on the boss.
+SPIGOT_ROOT_R_MAX = 0.1016  # .004
+DRUM_SEAT_CONTACT_GAP = 0.0
+if DRUM_BORE_CHAMFER_LIMITS[0] + DRUM_SEAT_CONTACT_GAP < SPIGOT_ROOT_R_MAX:
+    raise AssertionError(
+        f"the drum's bore chamfer {DRUM_BORE_CHAMFER_LIMITS[0]:.4f} rides the "
+        f"spigot root R{SPIGOT_ROOT_R_MAX:.4f}"
+    )
+DRUM_SEAT_LAND_MIN = (DRUM_OD + DRUM_OD_DEVIATIONS[0]) / 2.0 - (
+    (DRUM_BORE + DRUM_BORE_BAND[0]) / 2.0 + DRUM_BORE_CHAMFER_LIMITS[1]
+)  # 3.0: (.76 / 2) - (.504 / 2 + .010) in
+if DRUM_SEAT_LAND_MIN <= 0.0:
+    raise AssertionError(f"the drum's bore chamfer leaves no seat: {DRUM_SEAT_LAND_MIN}")
 # Made to fit (drawing-guidelines.md rule 4, form 2; owner ruling 2026-11-24,
 # fit audit question 17): the drum's 1/2 bore is drilled first and the
 # spigot is turned last to slide in that finished bore with this diametral

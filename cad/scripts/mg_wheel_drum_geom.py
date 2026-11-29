@@ -18,7 +18,11 @@ import _config
 from _mcmaster_9666k142 import DIA as _WIRE_DIA
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
-from _printed_tolerance import drilled_oversize_mm, printed_deviations
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    edge_break_chamfer_mm,
+    printed_deviations,
+)
 
 # #290: the registry row's drawing_unit (in) is this sheet's unit.
 UNIT = drawing_unit("parts/mg-wheel-drum", _config.parts("mg-wheel-drum"))
@@ -57,6 +61,20 @@ DRUM_LEN_PLACES = 3
 # The ANALYSIS band of what the drill cuts (the DRILLED HOLES row, +.004/0),
 # not a printed limit: the wall below and the spigot's least size read it.
 DRUM_BORE_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)
+# Owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the drum is
+# bonded hard against the wheel's boss face, over the spigot's root radius
+# (mg_magnifying_wheel_geom.SPIGOT_ROOT_R_MAX, R.004 MAX), and a square bore
+# edge would ride that radius and stand the drum off the boss.  Each bore
+# mouth is chamfered 45 deg, printed as the single limit .005 MIN
+# (swTolMIN: the model sits at it); the title block's .010 edge-break
+# chamfer is its upper limit (the MHA-DT-35 floor-hole break,
+# dt_crank_handle_butt_cup_seat_spec).  Both mouths, so the drum has no
+# wrong way round on the spigot.  (min, max) legs; the wheel geom books the
+# seat against them.
+DRUM_BORE_CHAMFER_TOL_TYPE = 5  # swTolType_e.swTolMIN
+DRUM_BORE_CHAMFER_LIMITS = (0.127, edge_break_chamfer_mm(unit=UNIT))  # .005-.010
+DRUM_BORE_CHAMFER = DRUM_BORE_CHAMFER_LIMITS[0]
+DRUM_BORE_CHAMFER_PLACES = 3
 
 # (lower, upper) deviations of the printed O.D. from the model.
 DRUM_OD_DEVIATIONS = printed_deviations(DRUM_OD, DRUM_OD_PLACES, unit=UNIT)

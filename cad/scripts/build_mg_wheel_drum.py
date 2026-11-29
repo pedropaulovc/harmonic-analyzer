@@ -4,6 +4,8 @@ The brass ring the lever wire wraps (book ch. 21, p.53 shows the wheel's brass
 hub drum): bonded on the wheel's Ø.500 spigot up to the boss, its front face
 never proud of the spigot's (``mg_magnifying_wheel_geom.DRUM_RECESS``). Its
 wire-centre radius sets the wheel's magnification (``mg_wheel_drum_geom``).
+Both bore mouths carry one native 45 deg chamfer, .005 MIN, so the boss end
+clears the spigot's root radius and the drum seats flat.
 
 Layout: Front-plane annulus at the origin, extruded mid-plane (the drum's own
 mid-plane on the Front plane); the assembly places it at the wheel's
@@ -38,11 +40,15 @@ from _drawing_marks import (
     mark_dimensions_for_drawing,
 )
 from _drawing_precision import apply_drawing_precision
+from _single_limit_tolerance import set_single_limit
 from _part_pmi import author_part_pmi
 from mg_wheel_drum_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     DRUM_BORE,
+    DRUM_BORE_CHAMFER,
+    DRUM_BORE_CHAMFER_LIMITS,
+    DRUM_BORE_CHAMFER_TOL_TYPE,
     DRUM_LEN,
     DRUM_OD,
     SURFACE_FINISHES,
@@ -51,7 +57,12 @@ from mg_wheel_drum_spec import (
 PART_NAME = "mg-wheel-drum"
 MATERIAL = "Brass"  # C36000 free-machining brass bar
 
-V_DRUM = math.pi * ((DRUM_OD / 2.0) ** 2 - (DRUM_BORE / 2.0) ** 2) * DRUM_LEN
+V_RING = math.pi * ((DRUM_OD / 2.0) ** 2 - (DRUM_BORE / 2.0) ** 2) * DRUM_LEN
+# Each 45 deg bore-mouth chamfer: a triangle of leg c revolved at its centroid,
+# c/3 outside the bore.
+V_CHAMFERS = (
+    2.0 * math.pi * DRUM_BORE_CHAMFER**2 * (DRUM_BORE / 2.0 + DRUM_BORE_CHAMFER / 3.0)
+)
 
 
 def build(adapter) -> dict[str, str]:
@@ -67,6 +78,7 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "DrumOd", f"{DRUM_OD}mm")
     set_global(adapter, "DrumBore", f"{DRUM_BORE}mm")
     set_global(adapter, "DrumLen", f"{DRUM_LEN}mm")
+    set_global(adapter, "BoreChamferSize", f"{DRUM_BORE_CHAMFER}mm")
 
     drive_jobs: list[tuple[str, str]] = []
 
@@ -107,7 +119,26 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Drum")
     drum_depth = name_dimensions(adapter, "Drum", ["DrumLen"])
     drive_jobs.append((drum_depth[0], '"DrumLen"'))
-    volume_check(adapter, "drum", V_DRUM, 0.005 * V_DRUM)
+    ring = volume_check(adapter, "drum", V_RING, 0.005 * V_RING)
+    # Both bore mouths in one native 45 deg chamfer (build_dt_cone_tip_bushing's
+    # O.D. breaks: one pick on each mouth's edge).
+    check(
+        "chamfer both bore mouths",
+        adapter.add_chamfer(
+            DRUM_BORE_CHAMFER,
+            [
+                [DRUM_BORE / 2.0, 0.0, -DRUM_LEN / 2.0],
+                [DRUM_BORE / 2.0, 0.0, DRUM_LEN / 2.0],
+            ],
+        ),
+    )
+    name_last_feature(adapter, "BoreChamfer")
+    chamfer_dim = name_dimensions(adapter, "BoreChamfer", ["BoreChamferSize"])
+    drive_jobs.append((chamfer_dim[0], '"BoreChamferSize"'))
+    # The two mouths remove their analytic volume from the ring just built.
+    chamfered = volume_check(
+        adapter, "chamfered drum", ring - V_CHAMFERS, 0.1 * V_CHAMFERS
+    )
 
     # Axis1: the drum axis, model Z (Top Plane x Right Plane); the assembly
     # mates it coaxial with the wheel.
@@ -119,7 +150,10 @@ def build(adapter) -> dict[str, str]:
         drive_dimension(adapter, dim_name, expr)
     force_rebuild(adapter)
     volume_check(
-        adapter, "driven drum (equations neutral)", V_DRUM, 0.005 * V_DRUM
+        adapter,
+        "driven drum (equations neutral)",
+        chamfered,
+        0.1 * V_CHAMFERS,
     )
 
     apply_material(adapter, MATERIAL)
@@ -129,6 +163,16 @@ def build(adapter) -> dict[str, str]:
     # its DRILL THRU callout takes the title block's DRILLED HOLES row
     # (mg_wheel_drum_geom.DRUM_BORE_BAND, an analysis band).
     apply_drawing_precision(adapter, DRAWING_PRECISION)
+    # The mouth chamfer prints its single limit .005 MIN; the title block's
+    # edge-break chamfer bounds it above (mg_wheel_drum_geom).
+    set_single_limit(
+        adapter,
+        "BoreChamfer",
+        "BoreChamferSize",
+        limit=DRUM_BORE_CHAMFER,
+        band=(DRUM_BORE_CHAMFER_LIMITS[1] - DRUM_BORE_CHAMFER, 0.0),
+        tol_type=DRUM_BORE_CHAMFER_TOL_TYPE,
+    )
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

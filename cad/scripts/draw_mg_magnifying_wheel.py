@@ -765,6 +765,15 @@ SECTION_KEEP = {
         SECTION_CENTER[0] + 0.0344,
         SECTION_CENTER[1] + 0.0701 - (_STACK_UP - _ONE_LINE_UP),
     ),
+    # The spigot's root radius (R.004 MAX) on the upper root, where the
+    # spigot leaves the boss face: its text up and right in the air over the
+    # spigot, its leader down-left onto the arc, clear of the spigot Ø's
+    # extension line (along the spigot's top, to its right) and of the hub's
+    # axial rows (all under the view).
+    "SpigotRootR": (
+        _section_x(HUB_STEP_Z) + 0.012,
+        SECTION_CENTER[1] + SPIGOT_DIA / 2000.0 + 0.012,
+    ),
 }
 # The spigot's two-line block ("(Ø.499)" over its note link) hangs on an
 # OffsetText leader (SpokeRootWidth's) right of its dimension line, level

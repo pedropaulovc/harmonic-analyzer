@@ -12,6 +12,10 @@ from _surface_finish import SurfaceFinishControl
 from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
     DRUM_BORE,
     DRUM_BORE_BAND,
+    DRUM_BORE_CHAMFER,
+    DRUM_BORE_CHAMFER_LIMITS,
+    DRUM_BORE_CHAMFER_PLACES,
+    DRUM_BORE_CHAMFER_TOL_TYPE,
     DRUM_BORE_DRILL,
     DRUM_BORE_PLACES,
     DRUM_LEN,
@@ -25,14 +29,19 @@ from mg_wheel_drum_geom import (  # noqa: F401 (re-export)
 # (drawing-simplicity-policy.md `How the repository implements the guidelines`): the 1/2 drilled bore at three places (the
 # DRILLED HOLES row), the length at three on the title block's .XXX row (its stated
 # function: the stack on the wheel spigot), the O.D. on the title block's
-# .XX row (the geom's WALL_WORST holds the wall under it).
+# .XX row (the geom's WALL_WORST holds the wall under it), and the bore
+# mouths' 45 deg chamfer (one native feature on both mouths) as its single
+# three-place limit .005 MIN (the geom's DRUM_BORE_CHAMFER_LIMITS: it clears
+# the MHA-MG-05 spigot's root radius).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "RingProfile": {"DrumOd", "DrumBore"},
     "Drum": {"DrumLen"},
+    "BoreChamfer": {"BoreChamferSize"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "RingProfile": {"DrumOd": DRUM_OD_PLACES, "DrumBore": DRUM_BORE_PLACES},
     "Drum": {"DrumLen": DRUM_LEN_PLACES},
+    "BoreChamfer": {"BoreChamferSize": DRUM_BORE_CHAMFER_PLACES},
 }
 
 # drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates): the bore is

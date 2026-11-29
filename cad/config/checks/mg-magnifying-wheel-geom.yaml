@@ -13,3 +13,15 @@ checks:
     reason: "638 does not fill a wider gap; parts work loose"
     source: "Henkel LOCTITE 638 TDS, August 2016: 0.25 mm largest gap (diametral)"
     basis: worst_case
+  - id: C-03
+    check: "SPIGOT_ROOT_R_MAX"
+    kind: gap
+    reason: "a larger root radius lifts the drum off the boss"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); R.004 MAX, the sharp-nose tool's nose, under mg_wheel_drum_geom.DRUM_BORE_CHAMFER_LIMITS (.005 MIN)"
+    basis: worst_case
+  - id: C-04
+    check: "DRUM_SEAT_LAND_MIN"
+    kind: gap
+    reason: "the bore chamfer leaves the drum no seat"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); mg_wheel_drum_geom printed O.D., drilled bore and the title block's .010 chamfer"
+    basis: worst_case

@@ -49,6 +49,7 @@ from mg_magnifying_wheel_geom import (  # noqa: F401 (re-export)
     SPIGOT_DIA,
     SPIGOT_DIA_MIN,
     SPIGOT_LEN_PLACES,
+    SPIGOT_ROOT_R_MAX,
     SPOKE_AXIAL,
     SPOKE_COUNT,
     SPOKE_ROOT_WIDTH,
@@ -124,7 +125,18 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     SPOKE_REFERENCE: {"SpokePitch", "Tie2Clock"},
     "SpokeProfile": {"SpokeRootWidth", "SpokeTipWidth"},
     "Spoke": {"SpokeAxial"},
-    "HubProfile": {"HubDia", "SpigotDia", "HubLength", "SpigotLength", "HubFrontZ"},
+    # The spigot's root radius (R.004 MAX) is a sketch arc in the turned
+    # profile, so it imports into A-A with the hub's sizes (a fillet
+    # feature's radius does not import into a section:
+    # pd_transgear_knob_bush_spec's shoulder root).
+    "HubProfile": {
+        "HubDia",
+        "SpigotDia",
+        "HubLength",
+        "SpigotLength",
+        "HubFrontZ",
+        "SpigotRootR",
+    },
     "BoreProfile": {"BoreDiaDim"},
     "HubFillets": {"HubFilletR"},
     "RimFillets": {"RimFilletR"},
@@ -171,6 +183,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "HubLength": HUB_LEN_PLACES,
         "SpigotLength": SPIGOT_LEN_PLACES,
         "HubFrontZ": 2,
+        "SpigotRootR": 3,
     },
     "BoreProfile": {"BoreDiaDim": 4},
     "HubFillets": {"HubFilletR": 2},
@@ -217,6 +230,12 @@ SPOKE_FACE_OFFSET = (RIM_AXIAL - SPOKE_AXIAL) / 2.0
 # The rim's two Ø on DIAMETER_REFERENCE (printed with the Ø token).
 REFERENCE_DIAMETERS = ("RimInnerDiaDim", "RimOuterDiaDim")
 ROUND_TEXT_SUFFIX = " MAX"
+# The spigot root's radius prints as the single limit R.004 MAX: no native
+# band, " MAX" its suffix (pd_transgear_knob_bush_spec's shoulder root:
+# swTolMAX prints a lowercase "max.").  The drum seats over it
+# (mg_magnifying_wheel_geom.SPIGOT_ROOT_R_MAX).
+SPIGOT_ROOT_TOL_TYPE = 0  # swTolType_e.swTolNONE
+SPIGOT_ROOT_SUFFIX = ROUND_TEXT_SUFFIX
 
 # drawing-guidelines.md rule 7 (notes: few, flagged, never a method): the notes say only what no callout can.  The bore's running fit and
 # the spigot's bonded fit are fit statements (rule 4: the mate, the fit it
