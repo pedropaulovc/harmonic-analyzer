@@ -241,6 +241,11 @@ chip_load_mm_per_tooth = 0.02794  # .0011 in
 flutes = 3
 feed_unit = "in/min"
 
+# --- MHA-CH-06 rocker arm's bond saddles (cad/process/ch_rocker_arm/plan.toml, Setup 1 makes them) ---
+# Ownership: cad/config/shop-equipment/ fixtures.ch-rocker-arm-bond-saddles, same key.
+[tools.ch-rocker-arm-bond-saddles]
+description = "Bond saddles, six: 3-1/4 x 1 x 1/2 in 6061, a 1-1/2 in slot across each, .114, .119 or .124 deep"
+
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with
 # revision = "placeholder", not in _process_plans.TRAVELER_STEMS), from the

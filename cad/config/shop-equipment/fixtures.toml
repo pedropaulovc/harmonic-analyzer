@@ -216,6 +216,18 @@ status = "on_hand"
 pieces = 5
 note = "The three makerspace blocks are the makerspace's, kept there (location below); the Taytools pair is the owner's."
 
+# MHA-CH-06 rocker arm's bond (cad/process/ch_rocker_arm/plan.toml Setup 2):
+# owner ruling 2026-11-29, no gauge blocks as workholding supports. The hub
+# stands on a saddle's slot floor, the strap lies across its two shoulders.
+[fixtures.ch-rocker-arm-bond-saddles]
+name = "MHA-CH-06 bond saddles, six, 6061, 3-1/4 x 1 x 1/2 in, a 1-1/2 in slot across each"
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+purchase = "Made in the MHA-CH-06 traveler's Setup 1 from six 3-1/4 in lengths of the owned 1/2 x 1 in 6061-T6511 bar (stock.6061-flat-1-2x1-24in): a 1-1/2 in slot across each length's middle with the owned 1/2 in HSS end mill (tools.basebar-em-half), its floor .114, .119 or .124 below the as-supplied top (two of each), miked."
+note = "Not made: shop-made from owned stock. Each saddle's depth is written on it; the bond takes the saddle whose depth is within .005 of the hub's half-length less the strap's half-thickness."
+pieces = 6
+
 # --- makerspace equipment (owner ruling 2026-11-20, #2288) -----------------
 
 # Owner ruling 2026-11-20 (Pedro), #2288: "include makerspace tools, they are

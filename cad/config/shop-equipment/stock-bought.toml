@@ -56,7 +56,7 @@ cite = ["Online Metals order 1021704672 confirmation (2026-10-23), part 1173, 72
 [stock.6061-flat-1-2x1-24in]
 form = "flat_bar"
 material = "6061-T6511 aluminium"
-note = "Bought (Online Metals order 1021704672, 2026-10-23, with the 1173 bar above): part 1165, 1/2 x 1 in rectangle 6061-T6511, 1 x 24 in, $16.96. The order prints no item notes, so no allocation is recorded."
+note = "Bought (Online Metals order 1021704672, 2026-10-23, with the 1173 bar above): part 1165, 1/2 x 1 in rectangle 6061-T6511, 1 x 24 in, $16.96. The order prints no item notes. Allocated to the MHA-CH-06 bond saddles (fixtures.ch-rocker-arm-bond-saddles), six 3-1/4 in lengths, about 20 in; the rest is free."
 section_mm = [25.4, 12.7]
 length_mm = 609.6
 status = "on_hand"
