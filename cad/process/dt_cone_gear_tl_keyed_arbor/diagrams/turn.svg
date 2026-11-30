@@ -19,5 +19,5 @@
   <text class="label" x="570" y="60">finished arbor (dashed)</text>
   <line class="leader" x1="590" y1="64" x2="521" y2="133.68"/>
   <circle class="leader-dot" cx="521" cy="133.68" r="2"/>
-  <text class="label" x="660" y="112">MT3 dead centre</text>
+  <text class="label" x="650" y="225">MT3 dead centre</text>
 </svg>
