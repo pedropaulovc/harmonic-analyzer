@@ -315,12 +315,12 @@ def _union_volume(sections) -> float:
 
 
 def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
-    """Revolve-cut both 60° center holes and return the volume removed.
+    """Revolve-cut the 60° tail center hole and return the volume removed.
 
     Right-plane layout (per ``build_pd_transgear_thumbnut``): centerline from
-    grip end (origin) to thread end, with a cone/face/axis triangle at each
-    end mapped through ``ModelToSketchTransform``. Sized by mouth diameter and
-    axial cone depth (``mouth / 2 / tan(30°)``).
+    grip end (origin) to thread end, with a cone/face/axis triangle at the
+    thread end mapped through ``ModelToSketchTransform``. Sized by mouth
+    diameter and axial cone depth (``mouth / 2 / tan(30°)``).
 
     Axial depth is used instead of an angular dimension because SolidWorks
     reads ``AddDimension`` text coordinates in model space; on the Right Plane
@@ -344,20 +344,8 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
     axis_relation, face_relation = (
         ("horizontal", "vertical") if along_x else ("vertical", "horizontal")
     )
-    head_dia, tail_dia = spec.HEAD_CENTRE_DIA, spec.TAIL_CENTRE_DIA
+    tail_dia = spec.TAIL_CENTRE_DIA
     profiles = (
-        (
-            "head",
-            [
-                point(0.0, spec.centre_depth_mm(head_dia)),
-                point(head_dia / 2.0, 0.0),
-                point(0.0, 0.0),
-            ],
-            0.0,
-            "HeadCentreDia",
-            "HeadCentreDepth",
-            head_dia,
-        ),
         (
             "tail",
             [
@@ -384,7 +372,7 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
         (
             f"{label} axis at the thread end",
             f"{axis}.end",
-            f"{chains[1][1][1]}.end",
+            f"{chains[0][1][1]}.end",
             "coincident",
         ),
     ):
@@ -408,18 +396,10 @@ def _cut_centres(adapter: Any, drive_jobs: list[tuple[str, str]]) -> float:
             f"{end_label} centre axis",
             adapter.add_sketch_constraint(centre, None, axis_relation),
         )
-        if z == 0.0:
-            check(
-                f"{end_label} centre at the origin",
-                adapter.add_sketch_constraint(
-                    f"{face}.end", "origin", "coincident"
-                ),
-            )
-        else:
-            anchor_point_to_origin(
-                adapter, f"{face}.end", *point(0.0, z), f"{end_label} centre station"
-            )
-            dims.record("CentreOverall", spec.OVERALL_EXPRESSION)
+        anchor_point_to_origin(
+            adapter, f"{face}.end", *point(0.0, z), f"{end_label} centre station"
+        )
+        dims.record("CentreOverall", spec.OVERALL_EXPRESSION)
         text = point(dia / 2.0 + 1.0, z)
         add_diametric_linear_dimension(
             adapter,

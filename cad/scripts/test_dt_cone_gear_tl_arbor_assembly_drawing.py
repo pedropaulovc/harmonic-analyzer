@@ -139,10 +139,17 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         f"COAT ITEM {k} WITH LOCTITE 638",
         f"PUSH ITEM {k} INTO ITEM {a}'S KEYSEAT, ITS CHAMFERED EDGES DOWN, AGAINST "
         f"THE KEYSEAT'S END NEAREST ITEM {a}'S SHOULDER",
-        f"OFF ITEM {a}'S Ø.376 SEAT, LEAVING THE KEYSEAT FILLED",
+        f"OFF ITEM {a}'S Ø.376 SEAT AND OUT OF THE KEYSEAT BEYOND ITEM {k}",
+        f"PRESS ITEM {k} ONTO THE KEYSEAT'S FLOOR, ITEM {a} LYING KEYSEAT UP",
         "CURE 24 H",
-        f"CHECK: ITEM {k} DOES NOT MOVE BY HAND",
-        f"GRIP ITEM {a}'S Ø.62 END IN THE DIVIDING HEAD'S 3-JAW CHUCK AGAINST ITS STEP",
+        f"CHECK: ITEM {k} DOES NOT MOVE BY HAND, AND A MICROMETER OVER ITEM {k} AND "
+        f"ITEM {a}'S SEAT READS .397 OR LESS",
+        f"GRIP ITEM {a}'S Ø.61 IN THE DIVIDING HEAD'S 3-JAW CHUCK, ITS SHOULDER 1.26 "
+        "TO 1.30 FROM THE JAW FACES",
+        f"INDICATE ITEM {a}'S Ø.50 AND Ø.275 AS THE DIVIDING HEAD TURNS",
+        "CHECK: EACH READS .0005 TOTAL OR LESS",
+        f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW",
+        f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.LOCK_STEP}",
         f"UNTIL ITEM {k} POINTS AWAY FROM THE CUTTER, ROUGHLY LEVEL",
         f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON ITEM {k}'S UPPER SIDE FACE",
         "NOTE THE Z DRO READING",
@@ -155,7 +162,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "LOCK THE DIVIDING HEAD'S SPINDLE",
         "SLIDE THE BLANK ONTO",
         "COLLAR (SETUP TABLE)",
-        f"TIGHTEN ITEM {n}",
+        f"TIGHTEN ITEM {n} AGAINST THE COLLAR TO {spec.NUT_TORQUE_IN_LB} IN-LB, DRY",
         "RUN THE TAILSTOCK CENTRE INTO ITEM",
         "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND",
         "UNLOCK THE DIVIDING HEAD'S SPINDLE",
@@ -179,6 +186,18 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
     )
     assert flat[spec.CHECK_STEP - 1].startswith(f"{spec.CHECK_STEP}. CHECK:")
     assert flat[spec.CHECK_STEP].endswith(f"REPEAT FROM STEP {spec.ZERO_STEP}.")
+    # The 64T (not clocked) skips the key's level to the spindle lock; the
+    # runout's remedy repeats its own reading.
+    assert (
+        flat[spec.LOCK_STEP - 1]
+        == f"{spec.LOCK_STEP}. LOCK THE DIVIDING HEAD'S SPINDLE."
+    )
+    assert flat[spec.RUNOUT_CHECK_STEP - 1].startswith(
+        f"{spec.RUNOUT_CHECK_STEP}. CHECK:"
+    )
+    assert flat[spec.RUNOUT_CHECK_STEP].endswith(
+        f"REPEAT FROM STEP {spec.RUNOUT_CHECK_STEP - 1}."
+    )
     assert "CENTRE PLANE" not in spec.ASSEMBLY_STEPS
     assert "90°" not in spec.ASSEMBLY_STEPS
     private = ("TO SUIT", "ON SEAM", "IN PHASE", "MIRRORS", "SAME X AS", "BY EYE")

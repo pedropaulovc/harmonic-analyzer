@@ -103,12 +103,12 @@ if set(WORKING) | set(SPARES) != set(BOM_COMPONENTS):
     raise AssertionError("every kit part is in the working pose or a spare collar")
 
 # --- Sheet 1 (sheet metres) ----------------------------------------------------
-# Side view top-left (origin at grip end-face center; 2.58 arbor extends 131 mm
+# Side view top-left (origin at grip end-face center; 2.98 arbor extends 151 mm
 # left, Ø1.75 collar 89 mm tall, 64T blank phantom 142 mm), isometric below.
 # Right half above title block (x >= 0.216, y <= 0.066): 6-row BOM (196.6 mm
 # wide from x=0.219) over an 18-row native setup table (5.5 mm rows, 3.2 mm/char
 # column sizing, starting at x=0.205 left of the BOM to stay inside right border).
-SIDE_ORIGIN = (0.180, 0.190)
+SIDE_ORIGIN = (0.188, 0.190)
 ISO_CENTER = (0.105, 0.085)
 ISO_POINT_MM = (0.0, 0.0, arbor.ARBOR_END_Z / 2.0)
 ISO_NOTE_XY = (0.060, 0.045)
@@ -188,7 +188,7 @@ BALLOON_ANCHORS = {stem: BalloonAnchor() for stem in BOM_COMPONENTS}
 # Turned edges appear edge-on in the side view, and SolidWorks snaps a leader
 # near a line endpoint onto the endpoint itself. Picking a rim point RIM_DEG
 # from +X toward +Y keeps each anchor mid-line on the viewer's half of the
-# circular edge (used for the Ø.62 grip step and Ø1.00 collar).
+# circular edge (used for the Ø.61 grip's step and Ø1.00 collar).
 RIM_DEG = 30.0
 
 
@@ -214,7 +214,7 @@ BALLOON_ANCHORS[_C100] = BalloonAnchor(
 # item 2, and item 6 step outward by EXPLODE_GAP in assembly order. Alternate
 # collars (items 3 and 4) sit below item 2, dropped by SPARE_DROP and spaced by
 # SPARE_SPREAD.
-EXPLODED_ORIGIN = (0.193, 0.200)  # item 1's grip end-face centre, sheet m
+EXPLODED_ORIGIN = (0.203, 0.200)  # item 1's grip end-face centre, sheet m
 EXPLODE_GAP = 20.0
 SPARE_DROP = 30.0
 SPARE_SPREAD = 42.0

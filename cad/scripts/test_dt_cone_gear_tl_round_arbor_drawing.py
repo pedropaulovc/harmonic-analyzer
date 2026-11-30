@@ -77,13 +77,15 @@ def test_the_rules_are_the_keyed_arbors() -> None:
         "AIR_MIN",
         "BACKING_SHARE_MIN",
         "PLAY_SHARE",
-        "CHUCK_STANDOFF_MIN",
+        "CUTTER_RADIUS_48DP",
+        "CUTTER_OVERRUN",
+        "JAW_AIR",
+        "CHUCK_GRIP_MIN",
         "SHOULDER_GROOVE_WIDTH",
         "SHOULDER_GROOVE_R",
         "CORNER_R_TOL_TYPE",
         "CORNER_R_SUFFIX",
         "GRIP_DIA",
-        "GRIP_LENGTH",
         "STOCK_DIA",
         "SEAT_PLACES",
         "SEAT_NOTE_FLAG",
@@ -151,16 +153,25 @@ def test_the_note_names_t024_by_its_full_number() -> None:
     pilot = spec.CALLOUTS_BELOW["PilotDia"]
     assert pilot == "CLEARS TL-08"
     assert "FIT" not in pilot
-    assert spec.CALLOUTS_BELOW["GripDia"] == "STOCK OK"
+    assert "GripDia" not in spec.CALLOUTS_BELOW
     assert spec.THREAD_CALLOUT == "#8-32 UNC"
     assert spec.DIMENSION_TEXT == {"ThreadDia": "#8-32 UNC"}
 
 
 def test_the_blank_stands_clear_of_the_jaws_and_the_seat_ends_inside_it() -> None:
     """Every station is from the grip's end face, so a length between two of
-    them holds twice the .XX band; .77 is the .75 floor plus that pair."""
-    assert spec.STANDOFF == pytest.approx(0.77 * INCH)
-    assert spec.STANDOFF - 2.0 * XX == pytest.approx(0.75 * INCH)
+    them holds twice the .XX band. The 48DP cutter, run .05 past T024's near
+    face, reaches its .875 radius behind it; the jaw faces stand that and .05
+    more away with the jaws still on .75 of grip, and at the Ø.40 neck's
+    start the rim clears the grip's Ø.61 by the air (two-model tooling panel
+    2026-11-30)."""
+    radius = 1.75 / 2.0 * INCH
+    assert radius + 0.10 * INCH <= spec.CHUCK_STANDOFF_SET + 1e-9
+    assert spec.CHUCK_STANDOFF_SET == pytest.approx(0.98 * INCH)
+    assert spec.SHOULDER_Z - XX - spec.CHUCK_STANDOFF_SET >= 0.75 * INCH - 1e-9
+    behind = spec.NECK_LENGTH - 2.0 * XX - 0.05 * INCH
+    rim = spec.BLANK.root_min_dia / 2.0 + radius - math.sqrt(radius**2 - behind**2)
+    assert rim - (spec.GRIP_DIA / 2.0 + XX) >= spec.AIR_MIN
     assert spec.SEAT_LENGTH + 2.0 * XX < spec.BLANK.face[0]
     assert spec.PILOT_END - 2.0 * XX > spec.BLANK.face[1]
     assert spec.SHOULDER_REACH == pytest.approx((0.20 + 0.01) * INCH)
@@ -265,14 +276,14 @@ def test_no_centre_hole_and_no_keyseat() -> None:
 def test_the_stations_and_volume_close_on_the_sections() -> None:
     lengths = [
         (spec.GRIP_DIA, spec.GRIP_LENGTH),
-        (spec.STANDOFF_DIA, spec.STANDOFF),
+        (spec.STANDOFF_DIA, spec.NECK_LENGTH),
         (spec.SEAT_DIA, spec.SEAT_LENGTH),
         (spec.PILOT_DIA, spec.PILOT_END - spec.SEAT_LENGTH),
         (spec.RELIEF_DIA, spec.RELIEF_END - spec.PILOT_END),
         (spec.THREAD_MAJOR, spec.ARBOR_END - spec.RELIEF_END),
     ]
     assert sum(length for _dia, length in lengths) == pytest.approx(spec.OVERALL_LENGTH)
-    assert spec.OVERALL_LENGTH == pytest.approx(2.33 * INCH)
+    assert spec.OVERALL_LENGTH == pytest.approx(2.56 * INCH)
     turned = sum(math.pi / 4.0 * dia**2 * length for dia, length in lengths)
     assert spec.TURNED_VOLUME == pytest.approx(turned, rel=1e-9)
     assert 0.0 < spec.FINISHED_VOLUME < spec.TURNED_VOLUME

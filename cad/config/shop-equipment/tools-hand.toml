@@ -169,6 +169,16 @@ range_in_lb = [10, 70]
 cite = ["Owner (Pedro) 2026-11-24, relayed by Main, verbatim: \"Real Avid Gunsmithing Torque Wrench Kit | All in One Torq Driver Tool with Screwdriver Bit Set & Accurate 1 Inch/Pound Setting for Precision Scope Mounting. Premium KIT.\"", "Real Avid, \"A smarter way to torque!\", read 2026-11-24: https://realavid.com/blogs/product-spotlights/precision-torque-driver-for-firearms-smart-torq"]
 note = "On hand (owner, 2026-11-24)."
 
+# The keyed arbor kit's 1/4-28 nut (MHA-DT-03-TL-VN-50, 7/16 across flats) is
+# tightened 30 in-lb dry (MHA-DT-03-TL-05 fitting steps; two-model tooling
+# panel 2026-11-30): the Real Avid driver's square-drive adapter takes a 1/4
+# in drive socket, and no socket is on record.
+[tools.socket-7-16-quarter-drive]
+name = "7/16 in 6-point socket, 1/4 in square drive"
+kind = "socket"
+status = "to_order"
+note = "Not owned on record: to buy, or flip to on_hand if the owner's socket set has one. Turns the MHA-DT-03-TL-VN-50 nut on tools.torque-driver-real-avid-smart-torq's 1/4 in square-drive adapter."
+
 # The stepped saw arbor's M8 clamp screw is set to 20 N·m
 # (tools.saw-arbor-r8-stepped clamp_torque_nm): the saw plans check the
 # arbor's friction drive against the preload that torque gives, so it is set

@@ -36,3 +36,15 @@ checks:
     reason: "the groove, not the thread relief, becomes the weakest section"
     source: "the module compares the groove's .XX Ø minimum with the thread relief's .XXX maximum (rule 16's relief carries the nut's clamp)"
     basis: worst_case
+  - id: C-06
+    check: "CHUCK_STANDOFF_MIN"
+    kind: gap
+    reason: "the cutter's rim strikes the head's chuck jaws"
+    source: "two-model tooling panel 2026-11-30 (Fable, Gemini): the TTC 48 DP cutter's 1-3/4 OD (tools-gear-cutting.toml), run .05 past T024's near face, plus .05 air; the head is level for T024"
+    basis: worst_case
+  - id: C-07
+    check: "GRIP_RIM_AIR"
+    kind: gap
+    reason: "the cutter's rim cuts the grip behind the neck"
+    source: "two-model tooling panel 2026-11-30: the 48 DP cutter's .875 radius at T024's least root, run .05 past its near face, against the grip's Ø.61 top limit; the .010 is AIR_MIN, the backing rules' air"
+    basis: worst_case

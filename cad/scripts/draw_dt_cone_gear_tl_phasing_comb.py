@@ -83,6 +83,8 @@ BOTTOM_CENTER_Y = 0.105
 # under it.
 ISO_CENTER = (0.150, 0.062)
 ISO_NOTE_XY = (0.120, 0.040)
+# The edge note in the field's top left, over the depths' callouts.
+NOTES_XY = (0.020, 0.250)
 
 
 def front_xy(x_mm: float, y_mm: float) -> tuple[float, float]:
@@ -402,6 +404,14 @@ def text_blocks() -> dict[str, tuple[float, float, float, float]]:
         left = x - width if name in OUTSIDE_LEFT else x - width / 2.0
         half = (1 + len(callout)) * LINE_HEIGHT / 2.0
         blocks[name] = (left, y - half, left + width, y + half)
+    lines = part.SHEET_NOTES.splitlines()
+    x, top = NOTES_XY
+    blocks["notes"] = (
+        x,
+        top - len(lines) * LINE_HEIGHT,
+        x + max(map(len, lines)) * CHAR_WIDTH,
+        top,
+    )
     return blocks
 
 
@@ -466,6 +476,7 @@ def build(adapter: Any) -> dict[str, str]:
         "Finish",
         "Quantity",
         "Isometric View Note",
+        "Manufacturing Notes",
     )
     read_required_properties(
         adapter.currentModel, ("Revision", "Title", *required), required=required
@@ -549,6 +560,7 @@ def build(adapter: Any) -> dict[str, str]:
     drawing.ClearSelection2(True)
     _early_bound(drawing, "IDrawingDoc").EditSheet()
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
+    add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     return finalize_drawing(
         adapter,
         OUTPUTS,

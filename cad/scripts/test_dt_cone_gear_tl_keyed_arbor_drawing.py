@@ -9,6 +9,7 @@ import pytest
 
 import _buildgraph as bg
 import _config
+import _shop_equipment
 import build_dt_cone_gear_tl_keyed_arbor as part
 import cone_land_key
 import draw_dt_cone_gear_tl_keyed_arbor as drawing
@@ -134,11 +135,32 @@ def test_no_two_place_pilot_clears_the_collar_bore_and_backs_t030() -> None:
 
 def test_the_blank_stands_clear_of_the_jaws_and_the_seat_ends_inside_it() -> None:
     """Every station is from the grip's end face, so a length between two of
-    them holds twice the .XX band."""
-    assert spec.STANDOFF - 2.0 * XX >= 0.75 * INCH - 1e-9
+    them holds twice the .XX band. Two-model tooling panel 2026-11-30: the
+    cutter, run .05 past the blank's near face, reaches its radius behind it;
+    the jaw faces stand that and .05 more away, along the 64T's head tilted
+    12°, with the jaws still on .75 of grip."""
+    records = _shop_equipment.load()["tools"]
+    assert "1-3/4 OD" in records["gear-cutters-48dp-20pa"]["name"]
+    assert "2-1/4 OD" in records["gear-cutters-24dp-20pa"]["name"]
+    tilt = math.cos(math.radians(12.0247))
+    for radius, cosine in ((1.75 / 2.0, 1.0), (2.25 / 2.0, tilt)):
+        assert (radius + 0.10) * INCH / cosine <= spec.CHUCK_STANDOFF_SET + 1e-6
+    assert spec.CHUCK_STANDOFF_SET == pytest.approx(1.26 * INCH)
+    assert spec.SHOULDER_Z - XX - spec.CHUCK_STANDOFF_SET >= 0.75 * INCH - 1e-9
     for blank in spec.KEYED_GEARS:
         assert spec.SEAT_LENGTH + 2.0 * XX < blank.face[0], blank.tag
         assert spec.PILOT_END - 2.0 * XX > blank.face[1], blank.tag
+
+
+def test_the_cutter_passes_over_the_grip_behind_the_neck() -> None:
+    """Only the Ø.50 neck stands under T030's root: at its start, .34 - .02
+    behind the shoulder, the 48DP cutter run .05 past T030's near face clears
+    the grip's Ø.61 (at its top limit and the radius's .XX) by the air."""
+    t030 = spec.KEYED_GEARS[0]
+    radius = 1.75 / 2.0 * INCH
+    behind = spec.NECK_LENGTH - 2.0 * XX - 0.05 * INCH
+    rim = t030.root_min_dia / 2.0 + radius - math.sqrt(radius**2 - behind**2)
+    assert rim - (spec.GRIP_DIA / 2.0 + XX) >= spec.AIR_MIN
 
 
 def test_every_blank_is_backed_under_its_root_by_the_largest_clear_collar() -> None:
@@ -178,8 +200,7 @@ def test_the_nut_clamps_on_full_thread_with_thread_to_spare() -> None:
     assert (spec.RELIEF_END - XX) - (spec.PILOT_END + XX) >= pitch
 
 
-def test_both_centres_hold_their_walls() -> None:
-    assert spec.HEAD_CENTRE_DIA + XX <= 0.125 * INCH + 1e-9
+def test_the_tail_centre_holds_its_wall() -> None:
     wall = (spec.THREAD_ROOT_MIN - (spec.TAIL_CENTRE_DIA + XXX)) / 2.0
     assert wall >= WALL_FLOOR_MM
     assert spec.TAIL_CENTRE_DIA - XXX > spec.CENTRE_PILOT_MAX
@@ -202,7 +223,7 @@ def test_the_key_carries_the_clock_and_lies_under_every_blank() -> None:
 def test_the_stations_and_volume_close_on_the_sections() -> None:
     lengths = [
         (spec.GRIP_DIA, spec.GRIP_LENGTH),
-        (spec.STANDOFF_DIA, spec.STANDOFF),
+        (spec.STANDOFF_DIA, spec.NECK_LENGTH),
         (spec.SEAT_DIA, spec.SEAT_LENGTH),
         (spec.PILOT_DIA, spec.PILOT_END - spec.SEAT_LENGTH),
         (spec.RELIEF_DIA, spec.RELIEF_END - spec.PILOT_END),

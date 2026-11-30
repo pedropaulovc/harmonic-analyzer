@@ -913,3 +913,17 @@ CALLOUTS_BELOW: dict[str, str] = {
     "SheetThick": STOCK_TEXT,
 }
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
+# PHASE_ERROR_MM takes every blade and the seat as square-edged: the window
+# meets the space at the edge's two corners. The title block lets the shop
+# break an edge R.010, which on the .020 sheet rounds the whole edge and
+# moves the contact out along the flanks, past the T006 bond clock's few
+# hundred-thousandths of margin (two-model tooling panel 2026-11-30). The
+# stepped arm's inner edge is therefore left sharp, its burr only taken off
+# (necessity register N-01).
+SHEET_NOTES = "\n".join(
+    (
+        "1. STEPPED ARM'S INNER EDGE, EVERY",
+        "   LEVEL AND THE SEAT: BURRS OFF",
+        "   ONLY, EDGES NOT BROKEN.",
+    )
+)

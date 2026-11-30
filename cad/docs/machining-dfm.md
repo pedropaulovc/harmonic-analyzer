@@ -1281,11 +1281,13 @@ the blank's first index from the kit's setup table, which centres a tooth on the
 sheets draw it. The 64T's index prints as REF (any index serves): its 16T is match-drilled to the
 crankshaft wherever it meshes, so nothing reads its clock on the key. Use the largest collar under the blank's root
 (Ø.50 for T030 to T048, Ø1.00 for T054 to T084, Ø1.75 for T090 to T120 and the 64T) and feed
-toward the collar. Every blank is cut with the arbor's Ø.62 end gripped in the head's chuck against
-its step, from the key's clock through the blank's mount, which leaves the blank more than .75 in
-clear of the jaws for the cutter to run out; indicate the seat within the sheet's setup allowance
-before cutting. The cone gears add the tailstock centre in the arbor's threaded end once the nut is
-tight; for the 64T the head is tilted and there is no tail centre.
+toward the collar. Every blank is cut with the arbor's Ø.61 grip in the head's chuck, its shoulder
+1.26 to 1.30 from the jaw faces, from the key's clock through the blank's mount: the 24DP cutter's
+radius, its run past the blank's face and air, on the head tilted 12° (the 1.75 and 2.25 cutters
+reach .88 and 1.13 behind the face they cross). The grip is turned with the seat in one chucking,
+so the kit's step 10 reads the seat's runout on the neck and pilot within .0005 before any blank
+goes on (shimming a jaw if needed). The cone gears add the tailstock centre in the arbor's threaded
+end once the nut is tight at 30 in-lb; for the 64T the head is tilted and there is no tail centre.
 
 ### T024 on the round arbor
 
@@ -1295,9 +1297,11 @@ its one Ø.38 collar MHA-DT-03-TL-08 and a purchased #8-32 hex nut (McMaster 904
 T024's root (owner ruling 2026-11-20 on
 [#2356](https://github.com/pedropaulovc/harmonic-analyzer/issues/2356#issuecomment-7051703304),
 Option 2). The round bore takes no clock: index from wherever the first tooth lands. Grip the
-arbor's Ø.62 end in the head's chuck against its step, indicate the seat within the sheet's setup
-allowance and feed toward the collar. There is no tail centre: the overhang is the owner-accepted
-compliance.
+arbor's Ø.61 in the head's chuck with its shoulder at least .98 from the jaw faces (the 48DP
+cutter's radius, its run past the blank's face and air), indicate its Ø.40 neck and Ø.220 pilot
+within .0005 TIR as the head turns (shim a jaw if needed), tighten the nut at most 10 in-lb dry
+(its #8-32 relief is the arbor's weakest section) and feed toward the collar. There is no tail
+centre: the overhang is the owner-accepted compliance.
 
 ### Cylinder-gear cam
 
