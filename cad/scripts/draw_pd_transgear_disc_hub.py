@@ -17,8 +17,9 @@ reamed bore (datum A) and the screw holes on their printed bolt circle.
 VIEW A, removed below the face view, looks along +Y at the base step from
 the -Y side, as the arrow on the face view's horizontal centreline shows: it
 sees the set screw's radial tap end-on and carries its drill size under the
-thread.  A standard tap through into the bore is fully defined by its
-callout (rule 9), so no section is cut.
+thread and its station from the flange's rear face, the edge view's .XXX.
+A standard tap through into the bore is fully defined by its callout (rule
+9), so no section is cut.
 
 The bore imports its reamer's size with no band; the spigot, made to the
 disc's bore, prints in parentheses as a reference.  Decimal-inch sheet
@@ -358,10 +359,21 @@ VIEW_A_LABEL_XY = (VIEW_A_CENTER[0] - 0.016, VIEW_A_CENTER[1] - _FLANGE_R - 0.00
 # crosses neither the hub body's line nor the flange's.
 SET_SCREW_TAP_TEXT_BLOCK = (0.038, 0.0235)
 _SET_SCREW_TAP_SHOULDER = (VIEW_A_CENTER[0] + 0.011, 0.024)
+# The tap's station from the flange's rear face, the same .XXX the edge
+# view prints to the oil hole (machinist review, farm run
+# 20261130T103659311Z: the tap's axial place stood on no dimension): on a
+# row 9 mm over the flange's upper rim, its text right of the tap's
+# extension line (the .135 span, 10 mm on the sheet, is about the text's
+# own width), over the base step and clear of the face view above.
+_VIEW_A_STATION_ROW = VIEW_A_CENTER[1] + _FLANGE_R + 0.009
 VIEW_A_KEEP = {
     "SetScrewTapDia": (
         _SET_SCREW_TAP_SHOULDER[0] + SET_SCREW_TAP_TEXT_BLOCK[0] / 2.0,
         _SET_SCREW_TAP_SHOULDER[1] + SET_SCREW_TAP_TEXT_BLOCK[1] / 2.0,
+    ),
+    "SetScrewTapStation": (
+        _view_a_xy(0.0, SET_SCREW_Z)[0] + 0.008,
+        _VIEW_A_STATION_ROW,
     ),
 }
 # The letter arrow on the face view naming VIEW A: on the horizontal
@@ -766,11 +778,11 @@ requirement(
         "process": ("drill", ("SET_SCREW_TAP_SPEC",)),
         "into": ("bore", ("SET_SCREW_CALLOUT_BELOW",)),
         "station": (
-            limits(SET_SCREW_STATION, _P["SetScrewStation"], unit=_UNIT),
-            ("SET_SCREW_STATION", (_GEOM, "UNIT"), (_SELF, "SIDE_KEEP")),
+            limits(SET_SCREW_STATION, _P["SetScrewTapStation"], unit=_UNIT),
+            ("SET_SCREW_STATION", (_GEOM, "UNIT"), (_SELF, "VIEW_A_KEEP")),
         ),
         "station_nominal": (SET_SCREW_STATION, ("SET_SCREW_STATION",)),
-        "station_from": ("flange_rear_face", ((_SELF, "SIDE_KEEP"),)),
+        "station_from": ("flange_rear_face", ((_SELF, "VIEW_A_KEEP"),)),
         "angle_deg": (
             _spec.SET_SCREW_AZIMUTH_DEG,
             ("SET_SCREW_AZIMUTH_DEG", (_SELF, "VIEW_A_ARROW")),
@@ -785,7 +797,7 @@ requirement(
             ("SET_SCREW_TAP_TEXT", "SET_SCREW_CALLOUT_BELOW"),
         ),
     },
-    precision={"dia": _P["SetScrewTapDia"], "station": _P["SetScrewStation"]},
+    precision={"dia": _P["SetScrewTapDia"], "station": _P["SetScrewTapStation"]},
 )
 # The oil hole: match-drilled with MHA-PD-10 into the bore at assembly
 # (MHA-PD-00), on +Y at the set screw's station; no part of this traveler.

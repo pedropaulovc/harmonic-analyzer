@@ -69,10 +69,14 @@ def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     assert {k: v for proof in proofs for k, v in proof.items()} == (
         spec.DRAWING_PRECISION_BY_NAME
     )
-    # The radial holes' station lives on the one hidden reference sketch.
+    # The radial holes' station lives on the one hidden reference sketch;
+    # VIEW A prints the tap's own station, driven by the same global.
     assert spec.REFERENCE_SKETCHES == ("SetScrewReference",)
     assert spec.DRAWING_DIMENSIONS["SetScrewReference"] == {"SetScrewStation"}
-    assert spec.DRAWING_DIMENSIONS["SetScrewTapProfile"] == {"SetScrewTapDia"}
+    assert spec.DRAWING_DIMENSIONS["SetScrewTapProfile"] == {
+        "SetScrewTapDia",
+        "SetScrewTapStation",
+    }
 
 
 def test_the_sheet_prints_the_stepped_profile_and_never_the_hub_body() -> None:
@@ -101,12 +105,13 @@ def test_the_sheet_prints_the_stepped_profile_and_never_the_hub_body() -> None:
         "StepLength",
         "SpigotLength",
         "SetScrewStation",
+        "SetScrewTapStation",
     }
     assert spec.REFERENCE_DIMENSIONS == frozenset({"SpigotDia"})
     assert {"HubLength", "SpigotLength", "StepLength", "SetScrewStation"} < set(
         drawing.SIDE_KEEP
     )
-    assert set(drawing.VIEW_A_KEEP) == {"SetScrewTapDia"}
+    assert set(drawing.VIEW_A_KEEP) == {"SetScrewTapDia", "SetScrewTapStation"}
     assert spec.HUB_LENGTH == cluster_fit.HUB_LENGTH == pytest.approx(0.539 * IN)
     assert _places("HubLength") == cluster_fit.LENGTH_PLACES == 3
     assert spec.FLANGE_THICK == pytest.approx(0.060 * IN) and _places("FlangeThick") == 3
@@ -127,6 +132,7 @@ def test_the_sheet_prints_the_stepped_profile_and_never_the_hub_body() -> None:
     assert spec.HUB_FRONT_Z == pytest.approx(-0.395 * IN)
     assert spec.SET_SCREW_STATION == pytest.approx(0.135 * IN)
     assert _places("SetScrewStation") == spec.SET_SCREW_STATION_PLACES == 3
+    assert _places("SetScrewTapStation") == spec.SET_SCREW_STATION_PLACES
     assert spec.SET_SCREW_Z == -spec.SET_SCREW_STATION
     assert spec.SET_SCREW_TAP_DRILL_DIA == pytest.approx(3.0 / 64.0 * IN, abs=1e-3)
     assert _places("SetScrewTapDia") == spec.SET_SCREW_TAP_PLACES == 4
@@ -1026,6 +1032,7 @@ _NOMINAL = {
     "StepLength": spec.STEP_LENGTH,
     "SpigotLength": spec.SPIGOT_LENGTH,
     "SetScrewStation": spec.SET_SCREW_STATION,
+    "SetScrewTapStation": spec.SET_SCREW_STATION,
     "BoreDia": spec.BORE_DIA,
     "BoltCircleDia": joint.BOLT_CIRCLE_DIA,
     "ScrewHoleDia": spec.SCREW_HOLE_DIA,
@@ -1357,7 +1364,7 @@ def test_view_a_and_its_tap_callout_stand_in_the_free_field() -> None:
     assert view.ymax <= face_bottom - 0.010
     assert label.ymax <= view.ymin - 0.002
     for name, box in boxes.items():
-        if name == "SetScrewTapDia":
+        if name in drawing.VIEW_A_KEEP:
             continue
         assert view.gap(box) >= 0.010, name
         assert label.gap(box) >= 0.005, name
@@ -1377,6 +1384,30 @@ def test_view_a_and_its_tap_callout_stand_in_the_free_field() -> None:
     assert flange_front_x + 0.001 < enters < step_front_x - 0.001
     assert _crossing_x(shoulder, tap, body_bottom) < step_front_x
     assert _crossing_x(shoulder, tap, label.ymax) >= label.xmax + 0.003
+
+
+def test_view_a_dimensions_the_taps_station_from_the_flange_rear_face() -> None:
+    """Machinist review, farm run 20261130T103659311Z (blocker, three runs
+    of three): the tap's axial place stood on no dimension.  VIEW A prints
+    its station from the flange's rear face at the edge view's .XXX, on a
+    row over the flange, the text right of the tap's extension line and
+    clear of the view, the face view and every other text."""
+    s = drawing._S
+    xy = drawing._view_a_xy
+    rear, tap = xy(0.0, 0.0), xy(0.0, spec.SET_SCREW_Z)
+    assert tap[0] - rear[0] == pytest.approx(spec.SET_SCREW_STATION * s)
+    boxes = _all_boxes()
+    station = boxes["SetScrewTapStation"]
+    outline = _view_a_outline()
+    for part_box in outline:
+        assert station.gap(part_box) >= 0.004, part_box
+    assert station.xmin >= tap[0] + 0.001
+    assert station.ymin > drawing.VIEW_A_CENTER[1] + spec.FLANGE_DIA / 2.0 * s
+    face_bottom = drawing.AXIS_Y - spec.FLANGE_DIA / 2.0 * s
+    assert station.ymax <= face_bottom - 0.005
+    for name, box in boxes.items():
+        if name != "SetScrewTapStation":
+            assert station.gap(box) >= 0.005, name
 
 
 def test_registry_row_is_the_turned_brass_mha_159() -> None:

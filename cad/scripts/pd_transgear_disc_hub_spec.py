@@ -858,8 +858,11 @@ REFERENCE_SKETCHES = ("SetScrewReference",)
 # and the oil hole's size (drawing-guidelines.md rule 12 (hole and slot
 # callouts say what to do)); face view: the bore, and the screw holes on
 # their bolt circle; VIEW A (along +Y, from -Y): the set screw's tap by its
-# drill.  The overall prints the disc cluster's +/-.001; the spigot's length
-# the title block's row.
+# drill and its own station from the flange's rear face (the tap's sketch
+# dimension, driven by the same global as the edge view's: machinist review,
+# farm run 20261130T103659311Z, a blocker in three runs of three: the tap's
+# axial place stood on no dimension).  The overall prints the disc
+# cluster's +/-.001; the spigot's length the title block's row.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HubProfile": {
         "FlangeDia",
@@ -874,7 +877,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BoreProfile": {"BoreDia"},
     "ScrewHoleProfile": {"BoltCircleDia", "ScrewHoleDia"},
     "OilHoleProfile": {"OilHoleDia"},
-    "SetScrewTapProfile": {"SetScrewTapDia"},
+    "SetScrewTapProfile": {"SetScrewTapDia", "SetScrewTapStation"},
     "SetScrewReference": {"SetScrewStation"},
 }
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
@@ -894,7 +897,10 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "ScrewHoleDia": SCREW_HOLE_PLACES,
     },
     "OilHoleProfile": {"OilHoleDia": OIL_HOLE_PLACES},
-    "SetScrewTapProfile": {"SetScrewTapDia": SET_SCREW_TAP_PLACES},
+    "SetScrewTapProfile": {
+        "SetScrewTapDia": SET_SCREW_TAP_PLACES,
+        "SetScrewTapStation": SET_SCREW_STATION_PLACES,
+    },
     "SetScrewReference": {"SetScrewStation": SET_SCREW_STATION_PLACES},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
