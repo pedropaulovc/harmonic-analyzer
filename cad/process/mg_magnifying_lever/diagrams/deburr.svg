@@ -19,5 +19,6 @@
   <text class="label" x="360" y="190">1/4-20 thread, clear of the jaws</text>
   <text class="label" x="440" y="250">smooth file on the thread's start</text>
   <text class="label" x="662" y="110">end B</text>
+  <line class="leader" x1="664" y1="116" x2="632" y2="146"/>
   <text class="label" x="20" y="250">plain rod to the SR.125 tip (left, not drawn whole)</text>
 </svg>
