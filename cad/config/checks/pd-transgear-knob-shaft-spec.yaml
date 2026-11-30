@@ -14,7 +14,7 @@ checks:
     check: "the finite stock cutter enters the knurl or the stud"
     kind: gap
     reason: "the gear cutter's run-out nicks the knurl or thread"
-    source: "#3902 (stud major .250 clears the 15T root); pd_transgear_knob_shaft_spec.KNURL_CUTTER_AIR_MIN (.0009: the 15T's least exact root, ROOT_DIA_EXACT_MIN, less the crests' analysis maximum KNURL_DIA_MAX .2540, their KNURL_TOTAL_RUNOUT to A, the tooth-space TIR and the profile geometry error) and STUD_CUTTER_AIR_MIN (.0045, the largest 1/4-20 UNC-2A blank). The knurl's raw crests (about Ø.259 before they are turned) stand in the cutter's path, so the teeth are cut after the crests are turned to the collar's bore"
+    source: "#3902 (stud major .250 clears the 15T root); pd_transgear_knob_shaft_spec.KNURL_CUTTER_AIR_MIN (.0011: the 15T's least exact root, ROOT_DIA_EXACT_MIN, less the crests' analysis maximum KNURL_DIA_MAX .2535, their KNURL_TOTAL_RUNOUT to A, the tooth-space TIR and the profile geometry error) and STUD_CUTTER_AIR_MIN (.0034, the largest 1/4-20 UNC-2A blank, charged the shop's turned-shaft runout to A, shaft_turned_runout_mm). Both hold at least the shop's .001 size reading (CUTTER_AIR_READING_MIN; tolerance-policy.md); the press's top is held to .0020 for it (KNURL_INTERFERENCE .0010-.0020, an assumption: delegated ruling 2026-11-29 (Main, for owner), no precedent, #2144; Codjiflo r1 P2 on #3914). The knurl's raw crests (about Ø.259 before they are turned) stand in the cutter's path, so the teeth are cut after the crests are turned to the collar's bore"
     basis: worst_case
   - id: C-03
     check: "the finite stock cutter enters a front neck corner"

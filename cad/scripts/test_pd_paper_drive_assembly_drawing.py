@@ -3800,7 +3800,7 @@ def test_the_collar_is_paired_to_the_knurl_then_faced_and_pressed() -> None:
         "D-FLAT" in row or "FLAT PIN" in row for rows in texts.values() for row in rows
     )
     window = steps.inch_window(knob_shaft.KNURL_INTERFERENCE, 4, " TO ")
-    assert window == ".0010 TO .0025"
+    assert window == ".0010 TO .0020"
     assert pressed[2] == (
         f"CHECK: THE {shaft_no} SHAFT'S KNURL READS {window} OVER THE COLLAR'S BORE, "
         "MICROMETER AND PIN GAUGES."

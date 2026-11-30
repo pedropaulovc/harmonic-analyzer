@@ -132,10 +132,25 @@ def test_front_neck_knurl_stud_and_journal_clear_the_straight_through_cutter() -
         - geometry
     )
     assert spec.STUD_CUTTER_AIR_MIN == pytest.approx(
-        (spec.ROOT_DIA_EXACT_MIN - max(spec.THREAD_BLANK_LIMITS) - tir) / 2 - geometry
+        (
+            spec.ROOT_DIA_EXACT_MIN - max(spec.THREAD_BLANK_LIMITS)
+            - spec.shaft_turned_runout_mm() - tir
+        ) / 2
+        - geometry
     )
+    # No air closes on less than the shop's .001 size reading (Codjiflo r1
+    # P2 on #3914).
     for air in (spec.KNURL_CUTTER_AIR_MIN, spec.STUD_CUTTER_AIR_MIN, spec.FRONT_NECK_AIR_MIN):
-        assert air > 0.0
+        assert air >= spec.CUTTER_AIR_READING_MIN == pytest.approx(0.001 * spec.MM_PER_IN)
+    # Negative control: the former .0025 top of the press leaves .0009.
+    source = Path(spec.__file__).read_text(encoding="utf-8")
+    current = "KNURL_INTERFERENCE = (0.0254, 0.0508)"
+    assert source.count(current) == 1
+    with pytest.raises(AssertionError, match="enters the knurl or the stud"):
+        exec(  # noqa: S102 - the spec's own source, one constant changed
+            compile(source.replace(current, "KNURL_INTERFERENCE = (0.0254, 0.0635)"), spec.__file__, "exec"),
+            {"__name__": "_knob_shaft_spec_wider_press"},
+        )
     journal_max = spec.JOURNAL_DIA + max(spec.JOURNAL_DIA_BAND)
     assert spec.ROOT_DIA_EXACT_MIN > journal_max + tir
     assert spec.JOURNAL_CUTTER_AIR_MIN == pytest.approx(
@@ -164,7 +179,7 @@ def test_knurl_thread_and_inch_g6_source() -> None:
     assert spec.KNURL_DIA == 6.3754 and spec.KNURL_DIA_PLACES == 4  # .2510
     assert spec.KNURL_TPI == 40
     assert spec.KNURL_BLANK_DIA == pytest.approx(0.247 * inch)
-    assert spec.KNURL_INTERFERENCE == pytest.approx((0.0010 * inch, 0.0025 * inch))
+    assert spec.KNURL_INTERFERENCE == pytest.approx((0.0010 * inch, 0.0020 * inch))
     assert spec.KNURL_FRONT_FROM_F == pytest.approx(0.09 * inch)
     assert spec.KNURL_LENGTH == pytest.approx(0.060 * inch)
     # The stud's largest 2A blank passes the collar's ream to reach it.
@@ -581,7 +596,7 @@ def test_knurl_prints_reference_crests_with_its_press_fit_callout() -> None:
     assert rows == [
         "STRAIGHT KNURL 40 TPI",
         f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE",
-        "CRESTS TO MEASURED BORE +.0010/+.0025",
+        "CRESTS TO MEASURED BORE +.0010/+.0020",
     ]
     assert drawing.PART_DIMENSION_CALLOUTS == {"KnurlDia": spec.KNURL_CALLOUT}
     for lane in (

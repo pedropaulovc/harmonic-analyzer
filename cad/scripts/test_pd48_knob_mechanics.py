@@ -108,7 +108,10 @@ def test_true_front_disk_clears_the_knurl_the_stud_and_both_neck_corners():
     knurl_air = root_min - (
         shaft.KNURL_DIA_MAX / 2.0 + shaft.KNURL_TOTAL_RUNOUT / 2.0 + tir / 2.0
     ) - error
-    stud_air = root_min - (max(shaft.THREAD_BLANK_LIMITS) / 2.0 + tir / 2.0) - error
+    stud_air = root_min - (
+        max(shaft.THREAD_BLANK_LIMITS) / 2.0
+        + quality.shaft_turned_runout_mm() / 2.0 + tir / 2.0
+    ) - error
     neck_air = root_min - (
         shaft.FRONT_RELIEF_DIA_MAX / 2.0 + shaft.FRONT_CORNER_RADIUS_MAX
         + shaft.KNURL_TOTAL_RUNOUT / 2.0 + tir / 2.0
@@ -116,9 +119,10 @@ def test_true_front_disk_clears_the_knurl_the_stud_and_both_neck_corners():
     assert knurl_air == pytest.approx(shaft.KNURL_CUTTER_AIR_MIN)
     assert stud_air == pytest.approx(shaft.STUD_CUTTER_AIR_MIN)
     assert neck_air == pytest.approx(shaft.FRONT_NECK_AIR_MIN)
-    # The knurl's turned crests are the thinnest air (.0009), so the teeth
-    # are cut after the crests are turned to the collar's bore.
-    assert 0.0 < knurl_air < stud_air < neck_air
+    # The knurl's turned crests are the thinnest air (.0011), at least the
+    # shop's .001 reading, so the teeth are cut after the crests are turned
+    # to the collar's bore (Codjiflo r1 P2 on #3914).
+    assert 0.001 * 25.4 <= knurl_air < stud_air < neck_air
     # Negative control: crests grown to the printed root limit have no air
     # once their runout and the tooth-space TIR are charged.
     assert root_min - (
