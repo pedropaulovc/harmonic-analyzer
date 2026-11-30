@@ -17,6 +17,14 @@ diameter_mm = 9.128125
 [tools.reamer-0376]
 description = ".001 over 3/8 (.3760) HSS straight-flute chucking reamer"
 diameter_mm = 9.5504
+# The crank pin ring (dt_crank_pin_ring) closes its .040 brass wire, ends
+# butted, between two pliers twisting the ends sideways, as a jump ring is
+# closed: smooth jaws leave the bright brass unmarked, fine tips reach either
+# side of the joint on its Ø.43 ID. The owned pliers (inventory tools.pliers)
+# are of no recorded type, so the pair is to buy.
+[tools.pliers-chain-nose-smooth]
+description = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long: two pairs, one for each side of the joint"
+short = "chain-nose pliers"
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
 # The tools the placeholder plans name (cad/process/<stem>/plan.toml with

@@ -782,9 +782,6 @@ description = "Aluminium oxide two-grit sharpening stone, 6 x 2 x 1 in, 100 and 
 short = "sharpening stone"
 [tools.heat-gun]  # inventory tools.heat-gun
 description = "Heat gun"
-[tools.pliers]  # F-pliers
-description = "Pliers"
-short = "pliers"
 [tools.steel-rule-48]  # F-steel-rule-48
 description = "Steel rule, 48 in, finest graduation 1/64 in (Insize 7110-1200)"
 short = "steel rule"
