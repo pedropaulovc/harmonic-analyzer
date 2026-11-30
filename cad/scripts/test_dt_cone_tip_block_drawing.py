@@ -910,7 +910,7 @@ _DOWEL_MUTATIONS = {
         "DOWEL_HOLE_DEPTH = 7.62",
     ),
     "station band eats the +X face web": (
-        "DOWEL_X_TOL_MM = 0.254",
+        "DOWEL_X_TOL_MM = 0.32004",
         "DOWEL_X_TOL_MM = 0.75",
     ),
     "dowel crowds the +X face": (
@@ -936,8 +936,9 @@ def test_locating_dowel_keeps_every_limit_at_the_printed_extremes() -> None:
     638's gap, its shallowest floor grips 1.5D and keeps the longest pin's
     lower end inside the thinnest plate, the shortest pin still engages the
     plate 1.5D, and the +X face keeps the .060 floor at the width's lower
-    limit and both station bands (.078, owner ruling 2026-11-24, fit audit
-    question 11), the value the callout prints."""
+    limit and both station bands (.076: owner ruling 2026-11-24, fit audit
+    question 11, re-accepted 2026-11-29 with the screw's 3A minimum shank),
+    the value the callout prints."""
     import cone_tip_cluster
     import dt_vn_locating_pin_spec as pin
 
@@ -970,7 +971,7 @@ def test_locating_dowel_keeps_every_limit_at_the_printed_extremes() -> None:
     assert WALL_FLOOR_MM <= round(plus_x_web, 6) < WALL_TARGET_MM
     assert spec.WORST_DOWEL_WEBS_MM["+X face"] == pytest.approx(plus_x_web)
     assert min(spec.WORST_DOWEL_WEBS_MM.values()) == pytest.approx(plus_x_web)
-    assert spec.DOWEL_WEB_PRINTED_IN == pytest.approx(0.078)
+    assert spec.DOWEL_WEB_PRINTED_IN == pytest.approx(0.076)
 
 
 def test_dowel_hole_callout_gives_the_drill_its_wall_and_the_note_flag() -> None:
@@ -986,7 +987,7 @@ def test_dowel_hole_callout_gives_the_drill_its_wall_and_the_note_flag() -> None
     assert drawing.DIMENSION_CALLOUTS["DowelHoleDia"] == callout
     assert callout.split("\n") == [
         f"1/16 DRILL <HOLE-DEPTH> {spec.length_text(spec.DOWEL_HOLE_DEPTH, 2)}",
-        "WALL .078 MIN",
+        "WALL .076 MIN",
         f"SEE NOTE {drawing.DOWEL_NOTE_NUMBER}",
     ]
     assert "DEEP" not in callout and "FLOOR" not in callout

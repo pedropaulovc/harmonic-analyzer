@@ -3,7 +3,7 @@ checks:
     check: "WORST_DOWEL_WEBS_MM"
     kind: wall
     reason: "the drilled dowel hole breaks a face or the tap"
-    source: "owner ruling 2026-11-24, fit audit question 11 (web .078 accepted; gate at rule 17's .060 floor)"
+    source: "owner rulings 2026-11-24 fit audit Q11 and 2026-11-29 DT-21 option A (web .076 accepted; gate at rule 17's .060 floor)"
     basis: worst_case
   - id: C-02
     check: "DOWEL_BOND_CLEARANCE_MM"

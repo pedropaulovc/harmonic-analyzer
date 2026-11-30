@@ -249,7 +249,11 @@ def test_pushed_post_only_makes_the_embed_shallower() -> None:
 def test_foot_tap_along_station_prints_two_places() -> None:
     """Owner ruling 2026-11-20 (#2726): with the 3/4 end screw and the .44
     block, FootTapZ prints .22 at .XX and the end screw keeps 1.5 D and its
-    head air at every limit of the embed stack, with over 1 mm either side."""
+    head air at every limit of the embed stack.  The window's edges are
+    those two requirements (END_SCREW_EMBED_WINDOW: rule 18's 1.5D of full
+    thread at the shallow edge, the head bottoming or the floor at the deep
+    one), so the worst embeds keep the shop-reading margin, .001 in
+    (tolerance-policy.md), inside it."""
     import build_dt_drive_train_assembly as bdt
     import dt_cone_tip_block_spec as block
 
@@ -258,8 +262,8 @@ def test_foot_tap_along_station_prints_two_places() -> None:
     assert block.FOOT_TAP_Z / 25.4 == pytest.approx(0.22)
     low, high = bdt.END_SCREW_EMBED_WORST_MM
     window = block.END_SCREW_EMBED_WINDOW
-    assert min(low - window[0], window[1] - high) > 1.0
-    assert bdt.END_SCREW_ENGAGEMENT_WORST_D >= 1.5
+    assert min(low - window[0], window[1] - high) >= 0.001 * 25.4
+    assert bdt.END_SCREW_ENGAGEMENT_WORST_MM - 1.5 * bdt._END_SCREW_MAJOR_MM >= 0.001 * 25.4
 
 
 def test_across_stations_print_two_places_with_room_in_the_post_turn() -> None:
@@ -282,8 +286,8 @@ def test_post_turn_takes_up_the_tip_lateral_error() -> None:
     import build_dt_drive_train_assembly as bdt
 
     assert bdt.TIP_LATERAL_ERROR_MM <= bdt.TIP_LATERAL_CAPACITY_MM
-    old_float = bdt.POST_SCREW_FLOAT_MM - (bdt.POST_ATTACHMENT_THRU_DIA - 9 / 32 * 25.4) / 2.0
-    old_capacity = bdt.TIP_LATERAL_CAPACITY_MM * old_float / bdt.POST_SCREW_FLOAT_MM
+    old_take_up = bdt.POST_SCREW_TAKE_UP_MM - (bdt.POST_ATTACHMENT_THRU_DIA - 9 / 32 * 25.4) / 2.0
+    old_capacity = bdt.TIP_LATERAL_CAPACITY_MM * old_take_up / bdt.POST_SCREW_TAKE_UP_MM
     with pytest.raises(AssertionError, match="lateral error"):
         bdt.require_tip_lateral_take_up(bdt.TIP_LATERAL_ERROR_MM, old_capacity)
 
@@ -503,7 +507,7 @@ def test_cone_tip_keeps_air_to_g19_over_the_whole_swing() -> None:
     D18)."""
     import dt_cone_tip_air as air
 
-    rows = air.full_sweep_proof(intervals=100)
+    rows = air.full_sweep_proof()
     assert {row["method"] for row in rows} == {"arithmetic"}
     assert {row["tier"] for row in rows} == set(air.TIER_NAMES)
     least = air.require_air()
@@ -519,18 +523,22 @@ def test_cone_tip_keeps_air_to_g19_over_the_whole_swing() -> None:
 
 def test_step_23s_leaf_passes_every_in_print_build() -> None:
     """Delegated ruling 2026-11-25 (Main), no precedent; replaces D18's .020;
-    owner review #2144 (Codjiflo 3549-r4-13).  Both directions of step 23C's
-    .010 leaf, at the working pose: (i) the worst in-print build, every
-    source present at the look at its worst, passes the leaf at its thickest
-    (LEAF_TOLERANCE charged); (ii) a build that just passes the nominal leaf
-    keeps positive air after the pivot's transfer, the only sources that act
-    after the look.  The 3/64 drill shank and the .020 leaf would reject
-    some in-print builds."""
+    owner review #2144 (Codjiflo 3549-r4-13); .009 since the screw floats
+    take the thread class's minimum major (owner ruling 2026-11-29 (Pedro);
+    delegated ruling 2026-11-30 (Main), option A).  Step 23C's leaf, at the
+    working pose: (i) the worst in-print build, every source present at the
+    look at its worst, passes the leaf at its thickest (LEAF_TOLERANCE
+    charged); (ii) that build keeps positive air after the pivot's
+    transfer, the only sources that act after the look.  A build that just
+    passes the nominal leaf is no longer held clear after the transfer: the
+    look catches builds out of print, the arithmetic gate the rest.  The
+    3/64 drill shank and the .020 and .010 leaves would reject some in-print
+    builds."""
     import dt_cone_tip_air as air
     import dt_feeler_leaves
 
-    assert air.LOOK_LEAF_MM == pytest.approx(0.010 * 25.4)
-    assert 0.010 in dt_feeler_leaves.LEAVES_IN
+    assert air.LOOK_LEAF_MM == pytest.approx(0.009 * 25.4)
+    assert 0.009 in dt_feeler_leaves.LEAVES_IN
     assert air.AFTER_LOOK_SOURCES == {
         "pivot thread centring",
         "base pivot seat transferred through the platform bore",
@@ -541,9 +549,10 @@ def test_step_23s_leaf_passes_every_in_print_build() -> None:
     assert set(look) == set(after) == {fixed.name for fixed in air.DRUM_TIERS}
     # (i)
     assert min(look.values()) >= air.LOOK_LEAF_MM + dt_feeler_leaves.LEAF_TOLERANCE
-    assert min(look.values()) < 0.020 * 25.4 < 3.0 / 64.0 * 25.4
+    assert min(look.values()) < (0.010 * 25.4 + dt_feeler_leaves.LEAF_TOLERANCE)
     # (ii)
-    assert all(air.LOOK_LEAF_MM - transfer > 0.0 for transfer in after.values())
+    assert all(look[name] - after[name] > 0.0 for name in look)
+    assert not all(air.LOOK_LEAF_MM - transfer > 0.0 for transfer in after.values())
 
 
 def test_step_23c_prints_the_leaf_the_proof_sizes() -> None:
@@ -585,14 +594,16 @@ def test_the_leaf_sees_what_comes_before_it(monkeypatch) -> None:
 
     look = air.look_in_print_air_mm()
     bushing = air.require_air()[air.LOOK_TIER]
+    # Inside the bushing's arithmetic margin, so the sweep stays arithmetic.
+    bump = bushing / 2.0
     terms = dict(air.AXIAL_TERMS_MM)
-    terms["shaft thrust collar width"] += 0.01
+    terms["shaft thrust collar width"] += bump
     monkeypatch.setattr(air, "AXIAL_TERMS_MM", terms)
     assert air.look_in_print_air_mm()["tooth_face"] < look["tooth_face"]
     assert air.require_air()[air.LOOK_TIER] < bushing
     monkeypatch.undo()
     swing = dict(air.SWING_TERMS_MM)
-    swing["pivot thread centring"] += 0.01
+    swing["pivot thread centring"] += bump
     monkeypatch.setattr(air, "SWING_TERMS_MM", swing)
     assert air.look_in_print_air_mm() == pytest.approx(look)
     assert air.require_air()[air.LOOK_TIER] < bushing

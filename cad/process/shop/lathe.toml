@@ -115,7 +115,7 @@ hand = "left"
 inserts = ["TCMT1102", "TCGT1102"]
 
 [tools.lathe-al-tcmt-hfp]
-description = "AL turning tool, Warner AL holder, Haas TCMT-21.51 HFP HTP15 insert (1018)"
+description = "AL turning tool"
 holder = "lathe-al"
 insert = "insert-tcmt-21-51-hfp"
 

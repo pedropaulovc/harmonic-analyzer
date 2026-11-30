@@ -1999,7 +1999,7 @@ requirement(
     },
 )
 # The locating dowel's drilled hole up into the foot: Ø.0625, 1/16 DRILL
-# ↧ .16, WALL .078 MIN, SEE NOTE 1 (the pin bonded with its clearance;
+# ↧ .16, WALL .076 MIN, SEE NOTE 1 (the pin bonded with its clearance;
 # drilled up through MHA-DT-20 at MHA-DT-00); its (.528) station off the -X
 # face is a reference.
 requirement(

@@ -15,6 +15,10 @@ from _mcmaster_91251a108 import DIMS
 
 THREAD = "#4-40"
 SHANK_DIA = DIMS.major_dia
+# The thinnest shank a float takes (owner ruling 2026-11-29 (Pedro): screw
+# floats take the thread class's minimum major, not the nominal): 91251A108
+# is a class 3A socket head screw, #4-40 UNC-3A major .1120/.1069 (ASME B1.1).
+SHANK_DIA_MIN = 0.1069 * 25.4
 SHANK_LEN = DIMS.length
 HEAD_DIA = DIMS.head_dia
 HEAD_H = DIMS.head_h

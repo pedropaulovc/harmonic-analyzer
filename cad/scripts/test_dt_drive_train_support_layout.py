@@ -1545,7 +1545,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # reaches the 1.5 stress floor.  Owner ruling 2026-11-20 (#1037, "B"):
     # the blade is re-formed with less preset so the window is centred on the
     # foot hole's station, about +/-0.67 mm, and the stop's stack fits it.
-    from _hole_spec import THREAD_MAJOR_MM, blind_cut_dia_mm
+    from _external_thread_limits import shank_float_max_mm
+    from _hole_spec import blind_cut_dia_mm
     from _printed_tolerance import printed_deviations
 
     cos_lean = math.cos(math.radians(drive.STRAP_LEAN_DEG))
@@ -1580,11 +1581,9 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
         "MHA-DT-18 east end from its pivot bore, .XX": printed_deviations(
             BLOCK_EAST, 2, unit="in"
         )[1],
-        "#4 screw float in the pad's clearance hole": (
-            blind_cut_dia_mm(drive.SPR_HOLE_SPEC)
-            - THREAD_MAJOR_MM[drive.FSCREW_THREAD]
-        )
-        / 2.0,
+        "#4 screw float in the pad's clearance hole": shank_float_max_mm(
+            blind_cut_dia_mm(drive.SPR_HOLE_SPEC), drive.FSCREW_THREAD
+        ),
     }
     assert sum(placement.values()) <= window
 
@@ -1733,7 +1732,8 @@ def test_spring_leaf_clears_the_lift_rod_envelope(monkeypatch) -> None:
     # band and the screw's float in the pad hole, keeps 0.25 off the rod's
     # envelope (the collar's sweep about the rod axis).
     import dt_pinion_spring_geometry as leaf
-    from _hole_spec import THREAD_MAJOR_MM, blind_cut_dia_mm
+    from _external_thread_limits import shank_float_max_mm
+    from _hole_spec import blind_cut_dia_mm
 
     west = max(
         drive.SPRING_FOOT_TAN_X,
@@ -1743,9 +1743,8 @@ def test_spring_leaf_clears_the_lift_rod_envelope(monkeypatch) -> None:
         drive.SPRING_FLAT_TIP[0] + drive.SPRING_T,
     )
     assert west >= drive.SPRING_CREST[0]  # the contact face is inside it
-    shift = (
-        leaf.FORMED_BAND_MM
-        + (blind_cut_dia_mm(leaf.HOLE_SPEC) - THREAD_MAJOR_MM["#4-40"]) / 2.0
+    shift = leaf.FORMED_BAND_MM + shank_float_max_mm(
+        blind_cut_dia_mm(leaf.HOLE_SPEC), drive.FSCREW_THREAD
     )
     envelope = drive.LIFT_X - (drive.CAM_ECC + drive.CAM_OD / 2.0)
     assert drive.SPRING_TO_LIFT_ROD == pytest.approx(envelope - west - shift)

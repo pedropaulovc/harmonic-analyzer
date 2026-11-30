@@ -592,8 +592,12 @@ DOWEL_X = FOOT_TAP_X + DOWEL_FROM_TAP  # .523 from the -X face, FOOT_TAP_X's fra
 DOWEL_Z = FOOT_TAP_Z
 DOWEL_X_PLACES = 3
 # Match-drilled from platform: web checks combine platform station band
-# (+/-.004) and hold-down screw float (.006); unprinted since DOWEL_X is REF.
-DOWEL_X_TOL_MM = 0.254  # +/-.010
+# (+/-.004) and hold-down screw float, the thinnest screw's: .00855 at the
+# 91251A108's class 3A minimum major (owner ruling 2026-11-29 (Pedro), DT-21
+# option A: book +/-.0126, no geometry change); unprinted since DOWEL_X is REF.
+# A copy (this part does not import the platform), asserted to cover the sum
+# in dt_cone_swing_platform_spec.
+DOWEL_X_TOL_MM = 0.32004  # +/-.0126
 # Along-axis uncertainty adds the platform's .XX in-line relation band.
 DOWEL_Z_TOL_MM = DOWEL_X_TOL_MM + printed_band_mm(2)
 # 1/16 drill (owner ruling 2026-11-24, fit audit Q11): DRILLED HOLES +.004/0 is
@@ -682,10 +686,11 @@ WORST_DOWEL_WEBS_MM = {
     - _dowel_r,
     "adjuster thread": _axis_limits[0] - ADJUSTER_ROOT_REF_DIA / 2.0 - _dowel_top_max,
 }
-# Owner ruling 2026-11-24, fit audit question 11: the drilled hole leaves the
-# +X-face web at .078, under rule 17's .080 target; the owner accepts it
-# (registry wall exception), so these webs gate at the .060 floor and the
-# shortfall prints on the callout (rule 20).
+# Owner ruling 2026-11-24, fit audit question 11, re-accepted by owner ruling
+# 2026-11-29 (Pedro), DT-21 option A: the drilled hole leaves the +X-face web
+# at .076 (was .078 on the nominal shank), under rule 17's .080 target; the
+# owner accepts it (registry wall exception), so these webs gate at the .060
+# floor and the shortfall prints on the callout (rule 20).
 for _name, _web in WORST_DOWEL_WEBS_MM.items():
     if round(_web, 6) < WALL_FLOOR_MM:
         raise AssertionError(
@@ -695,7 +700,7 @@ for _name, _web in WORST_DOWEL_WEBS_MM.items():
 DOWEL_WEB_MIN_MM = min(WORST_DOWEL_WEBS_MM.values())
 DOWEL_WEB_PRINTED_IN = (
     math.floor(round(DOWEL_WEB_MIN_MM / locating_pin.MM_PER_IN * 1000.0, 6)) / 1000.0
-)  # .078
+)  # .076
 if DOWEL_WEB_MIN_MM >= WALL_TARGET_MM:
     raise AssertionError("the dowel web meets the .080 target; drop its WALL print")
 
