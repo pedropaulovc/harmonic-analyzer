@@ -294,6 +294,11 @@ id = "air-chamfer-steel"
 name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 
+[[tools]]
+id = "reamer-adj"
+name = "Adjustable reamer set, .250-.375 in (LMS 5948), in a tap wrench"
+ref = "reamers-adjustable-lms-5948"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
@@ -328,7 +333,7 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Mic the thickness at both ends; mark one end L on face B and write its reading beside the L (Setup 2 loads that end at the LEFT and sets Z0 from it)."
 feed = "hand"
-inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, micrometers (face B's one level at .360 then takes .010–.020 off it). Outside: measure again; still outside, saw another blank."
+inspection = "Thickness at both ends {{process.blank_z_min_in:.3dot}}–{{process.blank_z_max_in:.3dot}}, micrometers (face B's one level at .360 then takes .010–.020 off it). Outside: measure again; still outside, that length of bar is off: saw the blank from a length that mikes inside the band."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_z_min_mm}}", "{{process.blank_z_max_mm}}"] },
 ]
@@ -467,7 +472,11 @@ instruction = "The shaft refused: clear the chips and oil. Console `M6 T5` (.251
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Still refused (a reamer cannot be made to cut larger): that strap is scrap; make another from Setup 1."
+speed_kind = "other"
+tool = "reamer-adj"
+drilling = "none"
+sizing = "other"
+instruction = "Still refused: mike the shaft; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through that bore by hand in the tap wrench, with cutting oil, and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge)."
 feed = "hand"
 
 [[setups]]
@@ -502,7 +511,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Each strap: measure the pivot end's radius and write it on the strap's face B to .001 (Setup 4 sets X0 and checks the seat from it)."
-inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus half the bore (.2510). Outside: measure again; still outside, that strap is scrap; make another from Setup 1."
+inspection = "Pivot end's radius {{cad.pivot_end_radius_min_in:.3dot}}–{{cad.pivot_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the pivot bore and the end's apex, plus half the bore (.2510). Over: file the end evenly along its milled arc, measure again and write the new reading. Under: measure again; still under, the metal is gone: that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_end_radius_band_mm}}" },
 ]
@@ -585,7 +594,11 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "GO pin refused: clear the chips and gauge again. Still refused, the NO-GO pin entering (no cut remedies it), or the depth outside: that strap is scrap (make another from Setup 1); check the seat drill and Z0 before the second strap."
+instruction = "GO pin refused: clear the chips and gauge again. Still refused, or the depth short: with the axes stopped, `G10 L20 P1 Z(the DRO Z + the depth's shortfall)` lowers Z0 by it (skip this for the GO pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "The NO-GO pin entering or the seat too deep (the metal is gone), or the GO pin still refused after the second run (the program's circle cuts no larger): that strap is scrap; make another from Setup 1. Check the seat drill and Z0 before the second strap."
 feed = "hand"
 
 [[setups.operations]]

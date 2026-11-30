@@ -189,9 +189,7 @@ def _program(directory: Path, name: str, cache: dict[str, _gcode.Program]) -> _g
 # findings as known (a warning) instead of failing on them, and fails when a
 # listed file no longer falls under the floor: its owner empties its entry once
 # fixed. Nothing else exempts a file from the floor.
-KNOWN_JAW_CLEARANCE_VIOLATIONS: dict[str, str] = {
-    "pd-platen-guide-15-height.nc": "#3607 (pd_platen_guide: 0.521 mm over the fixed jaw); not to be run until fixed",
-}
+KNOWN_JAW_CLEARANCE_VIOLATIONS: dict[str, str] = {}
 
 
 def jaw_clearance_min_mm() -> float:

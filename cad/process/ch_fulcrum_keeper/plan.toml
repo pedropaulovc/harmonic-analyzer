@@ -335,6 +335,10 @@ ref = "sanding-roll-220"
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[tools]]
 id = "steel-wool"
@@ -684,11 +688,11 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0): if the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}, the part is scrap."
+instruction = "Any of the three under its band: the part is scrap. Foot over its band (the X of the last pass sets it; a Z drop cannot): in the re-cut below, after the X0 pick-up, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it. Lug over: the drop d = the lug reading − {{cad.lug_outer_face_thickness_mm:in.4dot}}; d shortens the length too (one Z0). If the length reading − d would fall under {{cad.foot_tip_length_min_in:.3dot}}: no drop (d = 0; re-cut only for the foot); rub O flat on the stone's 320 face until the lug miks in its band."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over, the part is scrap."
+instruction = "Only the length over: d = the length reading − {{cad.foot_tip_length_mm:in.3dot}}, but never more than the lug reading − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 (the lug stays in its band). If that cap leaves the length over: after the re-cut, rub the foot tip flat on the stone's 320 face, square to I, until the length miks in its band (Setup 8 reads the foot hole from it)."
 feed = "hand"
 
 [[setups.operations]]
@@ -815,7 +819,7 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "Inspect each keeper, recording every reading with its number. Bore: the 1/4 in ground bar offcut."
 feed = "hand"
-inspection = "The offcut slides through the bore by hand. Tight: reject the keeper (the stop below)."
+inspection = "The offcut slides through the bore by hand. Tight: turn the F drill through it again as above, blow it out and try again; still tight: the stop below."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -839,12 +843,12 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Crown hole: run a #1-72 screw in by hand until its end shows in the bore."
 feed = "hand"
-inspection = "The screw runs in. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. The crown's FULL R (R{{cad.crown_radius_in:.3dot}}) is a reference: it blends into both sides with no step (Setup 5)."
+inspection = "The screw runs in. Tight: run the #1-72 tap through again by hand, no deeper than Setup 7 took it, blow it out and try again; still tight: the stop below. Its centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I: calipers over the screw less half its Ø. The crown's FULL R (R{{cad.crown_radius_in:.3dot}}) is a reference: it blends into both sides with no step (Setup 5)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_tap_station_band_mm}}" }]
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: the keeper is scrap: note its number and the reading in the logbook and make another." },
+  { kind = "stop", text = "Any reading still outside its band (the bore or a hole out of place, or still tight): the keeper is scrap: note its number and the reading in the logbook and make another." },
 ]
 feed = "hand"
 
@@ -895,6 +899,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The offcut or the screw tight after blackening: do not open the bore or re-tap. Blow the bore and the hole clean of steel wool strands and try again; still tight, the keeper is scrap: make another." },
+  { kind = "stop", text = "The offcut or the screw tight after blackening: blow the bore and the hole clean of steel wool strands and try again. Still tight: turn the F drill through the bore, or the #1-72 tap through the hole, by hand as in Setup 8 (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the keeper is scrap: make another." },
 ]
 feed = "hand"

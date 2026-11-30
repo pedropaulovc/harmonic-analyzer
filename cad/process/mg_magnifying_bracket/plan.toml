@@ -113,6 +113,14 @@ blank_z_in = 4.75
 seat_skim_mm = 0.508
 low_skim_mm = 0.889
 high_level_mm = 11.889
+# A cold-finished patch left on H (Setup 4; owner 2026-11-29: a measured
+# rework inside the drawing before scrap): Z0 lowered .002 at a time and
+# mg-magnifying-bracket-03-notch run again, at most high_relevel_max_mm in all.
+# mg-magnifying-bracket-04-low faces L to the width from H, so L then takes
+# that much less and the mounting holes (posted .2264 from L, band .221-.231)
+# come out up to .004 farther from L: .2304, inside .231. The width, the notch
+# (its halves still overlap) and the lever tap (Setup 8, from L) are unchanged.
+high_relevel_max_mm = 0.1016
 face_step_max_mm = 1.27
 # F (mg-magnifying-bracket-01-width): faced from the widest bar to the foot's length in equal levels.
 width_level_mm = 1.009
@@ -487,7 +495,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A sawn patch left: the blank is scrap; saw another from Setup 1. Do not skim the seat again: on a short blank the waste beyond the notch would be too short to grip."
+# A sawn patch left (owner 2026-11-29, soften scrap): another seat_skim_mm
+# off is safe while the blank, faced seat to sawn end, is still at least
+# blank_length_min_in: it then ends at blank_length_min_in less one skim, the
+# shortest blank the notch's end and the jaws' waste were posted for.
+instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says and repeat this setup from its first op (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -570,7 +582,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: the part is scrap; make another from Setup 1. Do not lower Z0 and run again: mg-magnifying-bracket-04-low would take less off L and move the holes off their line from L."
+instruction = "A cold-finished patch left on H: still clamped, axes stopped, `G10 L20 P1 Z(the DRO Z + .002)` lowers Z0 .002; run mg-magnifying-bracket-03-notch again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap."
 feed = "hand"
 
 [[setups]]
@@ -776,7 +788,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Either reading outside its band: measure again; still outside, do not tap: the part is scrap; note the readings in the logbook and make another from Setup 1." },
+  { kind = "stop", text = "Either reading outside its band: the hole is out of position; do not tap: the part is scrap." },
 ]
 feed = "hand"
 
@@ -854,7 +866,7 @@ gauge_checks = [
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: measure again; still outside, the bracket is scrap; note the readings in the logbook and make another from Setup 1." },
+  { kind = "stop", text = "A pin that will not enter: turn the #37 drill through that hole by hand and gauge it again. A screw that binds: run the 1/4-20 tap through again by hand in its wrench, Tapmatic Gold; blow it out and try again. A station or a distance from L outside its band: that hole is out of position: the bracket is scrap." },
 ]
 feed = "hand"
 
@@ -897,6 +909,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Tight: wipe the hole clean and try again; still tight, do not re-tap or re-drill: the bracket is scrap; note it in the logbook and make another." },
+  { kind = "stop", text = "Tight: run the 1/4-20 tap, or turn the #37 drill, through that hole by hand; blow it out, swab Oxpho-Blue into it as above, wipe it dry and oil it; try again. Still tight: the bracket is scrap." },
 ]
 feed = "hand"

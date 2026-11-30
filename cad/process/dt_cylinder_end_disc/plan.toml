@@ -62,6 +62,18 @@ blank_swing_mm = 67.49
 bolt_dia_mm = 9.525
 mandrel_stickout_mm = 21.0
 bolt_root_mm = 7.5
+# Setup 2, a jaw in the AR tool's way at Ø2.20 too (the jaws' step depth is
+# not on record): the blank is lifted off the jaw steps on a spacer
+# face_spacer_over_jaw_in thicker than the most any jaw's front stands proud
+# of the out face (p, the calipers' depth rod), so the out face stands that
+# much clear of the jaws and the jaws still grip the blank's sawn edges over
+# the flat's .125 less it (.105). Feeler leaves (shop feeler-gauges) on each
+# jaw step; past .125, a 1/8 in parallel of the set (fixtures.parallels-lms-
+# 6745, 1/8 thick, 4 long) lying flat across each two neighbouring jaws'
+# steps, a chord .88 in off the centre (the steps at about 1.25 in), clear of
+# the V drill's breakthrough, with leaves on it for the rest.
+face_spacer_over_jaw_in = 0.02
+face_grip_in = 0.105
 
 [[tools]]
 id = "saw"
@@ -93,6 +105,12 @@ ref = "drill-v"
 id = "file"
 name = "Smooth file"
 ref = "jig-files"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .377 and .381"
@@ -145,12 +163,22 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "6 in 4-jaw on the blank's four sawn edges, seated flat on the jaw steps, jaws snug only. The MT3 dead centre in the tailstock: run its point into the centre-punch mark, then tighten the jaws in turn, a pair at a time, keeping the point seated in the mark; withdraw the tailstock."
 datum = "The face against the jaw steps; the out face is faced to the thickness from it."
-diagram = { file = "diagrams/block.svg", alt = "Op 50, to scale: a section through the 4-jaw, the sawn blank's back face on the jaw steps; the AR tool faces the out face from the centre out to Ø2.25 (the dead centre that seated the punch mark withdrawn)." }
+diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the sawn blank's back face on the jaw steps; the AR tool faces the out face from the centre out to Ø2.25 (the dead centre that seated the punch mark withdrawn)." }
 lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18; a jaw in the way there too: do not face; note the jaw's reach in the logbook and work the holding out from the drawing before going on."
+instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "A jaw in the way at Ø2.20 too: read how far each jaw's front stands proud of the out face, the calipers' depth rod, the beam's end on the jaw's front face: p, the largest. Unchuck the blank. A spacer p + {{process.face_spacer_over_jaw_in:.2dot}} thick goes under it: feeler leaves on each jaw step; over .125, a 1/8 in parallel of the set lying flat across each two neighbouring jaws' steps, clear of the centre, with leaves on it for the rest."
+feed = "hand"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Chuck and true the blank on the spacer as in the holding, the dead centre in its mark: its out face now stands {{process.face_spacer_over_jaw_in:.2dot}} clear of the jaws, still gripped {{process.face_grip_in:.3dot}} deep on its edges. Turn the chuck a full turn by hand with the tool's tip at Ø2.25 again: nothing touches."
 feed = "hand"
 
 [[setups.operations]]
@@ -182,7 +210,7 @@ tool = "drill-v"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Drill V through from the tailstock, dry, feeding gently as the point breaks through (brass grabs): the hole is the mandrel's in Setup 3."
-diagram = { file = "diagrams/block-drill.svg", alt = "Op 70, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
+diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
 settings = "lathe-drill-v-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = 6.0
@@ -197,7 +225,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
 datum = "The disc's faces between the washers; only the outside is cut."
-diagram = { file = "diagrams/mandrel.svg", alt = "Op 80, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
+diagram = { file = "diagrams/mandrel.svg", alt = "Op 100, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
 
 [[setups.operations]]

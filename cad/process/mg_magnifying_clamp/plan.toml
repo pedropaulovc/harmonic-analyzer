@@ -333,7 +333,7 @@ instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stop check before the first tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this clamp, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Stop check before the first tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this clamp, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: do not tap on this setup; fit a shorter tap or the other T-handle wrench and measure again."
 feed = "hand"
 
 [[setups.operations]]
@@ -588,5 +588,8 @@ instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the exce
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: wipe the hole out with the Cleaner-Degreaser and try again; still tight, do not re-tap or ream: the clamp is scrap; note it in the logbook and make another."
+# Tight after blackening (owner 2026-11-29, soften scrap): the coat is thin;
+# the same tap or the F drill run through by hand clears it inside the
+# drawing's thread and bore band, and the bare metal is blackened again.
+instruction = "Fits after blackening: a 4-40 screw runs into each tapped hole by hand; if the MHA-MG-03 lever is at hand, its 1/4 in body still slides through the bore. Tight: run the 4-40 tap through that hole again by hand in its wrench, Tapmatic Gold (the blind rod hole only until the tap stops), or turn the F drill through the bore by hand; degrease it, swab Brass Black into it, rinse, oil it and try again. Still tight: the clamp is scrap."
 feed = "hand"

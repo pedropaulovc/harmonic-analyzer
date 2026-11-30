@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above (the cross-slide at the bottom), to scale at 4 px/mm (101.6 px/in): the 3/8-16 bolt (process.bolt_dia_mm), head outboard; from the jaws out: the nut (about .33, process.mandrel_stickout_mm's note), a fender washer, the disc .11 (cad.length_in), a fender washer and the head (about .23), 21 mm out of the jaws (process.mandrel_stickout_mm). The nut's and head's across-flats (drawn 9/16) and the washers (drawn Ø1-1/2 x 1/16) are schematic, not on record. The 3-jaw's jaws and body are schematic. Dashed: the sawn blank's swing, Ø2.657 at its corners (process.blank_swing_mm); hatched: the ring turned off down to Ø2.17 (cad.outer_dia_in). The AR tool schematic, its point at Ø2.17, fed toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="22">Setup 3, Op 80: the AR tool turns the outside to Ø2.16–2.18 on the bolt mandrel (to scale, 4 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 100: the AR tool turns the outside to Ø2.16–2.18 on the bolt mandrel (to scale, 4 px/mm)</text>
   <rect class="fixture-vise" x="174" y="138.95" width="56" height="142.1"/>
   <path class="part-rest" d="M120 190.95L360.77 190.95L360.77 229.05L120 229.05L117 221.43L120 213.81L117 206.19L120 198.57Z"/>
   <rect class="clamp" x="230" y="150.95" width="50" height="40"/>

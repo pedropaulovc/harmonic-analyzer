@@ -297,7 +297,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The .126 pin does not enter the MHA-PD-18 pin bore, or the .127 pin does: the bore is outside the bond's clearance. Make no pin for that arm: note the readings in the logbook and send the arm back to its own traveler's pin-bore check."
+instruction = "The .126 pin does not enter the MHA-PD-18 pin bore (the bore is tight): the arm face A up in the bench vise, run the .1260 reamer through the bore by hand, a tap wrench on its shank, clockwise only, a drop of cutting oil, led by the bore; blow it out and try both pins again. The .127 pin enters (the bore is oversize): that arm is scrap; turn no pin until its own traveler has made another."
 
 [[setups.operations]]
 cut_kind = "other"

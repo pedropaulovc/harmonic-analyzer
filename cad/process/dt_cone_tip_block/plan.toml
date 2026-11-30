@@ -762,7 +762,10 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
-inspection = "At the `M6 T2` stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: no stock is left to cut it again; the block is scrap: look at the end mill's edges, then make another from Setup 1."
+# A torn SEAT is not scrap (owner ruling 2026-11-29, failure actions): the
+# seat faces to the middle of the 2.06-2.08 height band, so .010 is left for
+# a .002 skim; the next op's height check still decides.
+inspection = "At the `M6 T2` stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: Reset; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-04-seat again from its start (a .002 skim) and look again; the next op's height still decides. Torn again: a sharp end mill in T1, touched off on SEAT as the next op's Over says, and the file again. Still torn: the block is scrap."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.length_target_mm}}" },
@@ -805,7 +808,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File ended, still clamped: the foot hole's place, the #43 drill out of its chuck pushed shank-first into the hole."
 instruction_detailed = "File ended, still clamped: take the #43 drill out of its chuck, mic its shank and push it shank-first into the foot hole. Calipers from face E over the shank, less half its miked Ø; then from N over the shank the same way."
-inspection = "{{cad.foot_tap_station_min_in:.3dot}}–{{cad.foot_tap_station_max_in:.3dot}} from E and {{cad.foot_tap_depth_station_min_in:.3dot}}–{{cad.foot_tap_depth_station_max_in:.3dot}} from N. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.foot_tap_station_min_in:.3dot}}–{{cad.foot_tap_station_max_in:.3dot}} from E and {{cad.foot_tap_depth_station_min_in:.3dot}}–{{cad.foot_tap_depth_station_max_in:.3dot}} from N. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_tap_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.foot_tap_depth_station_band_mm}}" }]
 feed = "hand"
 
@@ -964,7 +967,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File ended, still clamped: the pinch hole's place, the #30 drill out of its chuck pushed shank-first into W's #30."
 instruction_detailed = "File ended, still clamped: take the #30 drill out of its chuck, mic its shank and push it shank-first into the hole in W. Calipers from SEAT over the shank, less half its miked Ø; then from N over the shank the same way."
-inspection = "{{cad.pinch_tap_height_min_in:.3dot}}–{{cad.pinch_tap_height_max_in:.3dot}} from SEAT and {{cad.pinch_tap_depth_center_min_in:.3dot}}–{{cad.pinch_tap_depth_center_max_in:.3dot}} from N. The #30's depth is the program's Z from W, seen at the slit in Setup 10. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.pinch_tap_height_min_in:.3dot}}–{{cad.pinch_tap_height_max_in:.3dot}} from SEAT and {{cad.pinch_tap_depth_center_min_in:.3dot}}–{{cad.pinch_tap_depth_center_max_in:.3dot}} from N. The #30's depth is the program's Z from W, seen at the slit in Setup 10. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pinch_tap_height_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pinch_tap_depth_center_band_mm}}" }]
 feed = "hand"
 
@@ -1111,7 +1114,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "dt-cone-tip-block-08-adjuster ended, still clamped: the adjuster's place across, the #3 drill out of its chuck pushed shank-first into the hole."
 instruction_detailed = "dt-cone-tip-block-08-adjuster ended, still clamped: take the #3 drill out of its chuck, mic its shank and push it shank-first into the adjuster. Calipers from face E over the shank, less half its miked Ø."
-inspection = "{{cad.adjuster_lateral_min_in:.3dot}}–{{cad.adjuster_lateral_max_in:.3dot}} from E. Its height (H from SEAT) is gauged in Setup 11. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "{{cad.adjuster_lateral_min_in:.3dot}}–{{cad.adjuster_lateral_max_in:.3dot}} from E. Its height (H from SEAT) is gauged in Setup 11. Outside: the block is scrap (a hole cannot move): make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.adjuster_lateral_band_mm}}" }]
 feed = "hand"
 
@@ -1228,7 +1231,7 @@ tool = "torque-wrench"
 drilling = "none"
 sizing = "other"
 instruction = "Tighten the cap's screw (M8 × 1.25 countersunk hex socket) to {{process.saw_clamp_torque_nm:g}} N·m (15 ft·lb): the 5 mm hex bit on the torque wrench. No torque wrench covering 15 ft·lb with a 5 mm hex bit to hand: run no saw program until there is one."
-inspection = "The combination square's blade on edge across the cap's face: the screw's head under it or flush; proud, at most {{process.saw_screw_stand_max_mm:in.2dot}} by the calipers' depth rod. Outside: loosen, wipe the screw's head and the cap's countersink, tighten again and check again; still proud, run no saw program and note it in the logbook."
+inspection = "The combination square's blade on edge across the cap's face: the screw's head under it or flush; proud, at most {{process.saw_screw_stand_max_mm:in.2dot}} by the calipers' depth rod. Outside: loosen, wipe the screw's head and the cap's countersink, tighten again and check again. Still proud: the screw is not the arbor's; put an M8 × 1.25 countersunk hex socket screw .635 long in its place, tighten it as above and check again."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.saw_screw_stand_max_mm}}"] }]
 feed = "hand"
 
@@ -1321,7 +1324,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "dt-cone-tip-block-11-slit has ended with the spindle stopped (`M5`) and the saw raised clear past TOP; confirm it has stopped. Still clamped: the slit's width with the feeler leaves, at TOP and at the adjuster."
-inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; leaves stacked to {{cad.slit_width_max_in:.3dot}} do not. The slit opens into the adjuster's thread, and W's #30 opens full round into the slit. Outside: measure again; still outside, the block is scrap: make another from Setup 1."
+inspection = "Leaves stacked to {{cad.slit_width_min_in:.3dot}} enter the slit to the adjuster; leaves stacked to {{cad.slit_width_max_in:.3dot}} do not. The slit opens into the adjuster's thread, and W's #30 opens full round into the slit. The {{cad.slit_width_min_in:.3dot}} stack refused: blow the slit out, stroke a fine needle file along it and gauge again. The slit short of the thread: with the axes stopped, `G10 L20 P1 X(the DRO X + .010)` moves X0 .010 toward −X, the saw .010 deeper into TOP; run dt-cone-tip-block-11-slit again from its start. The {{cad.slit_width_max_in:.3dot}} stack enters, or the #30 not full round into the slit: the block is scrap: make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -1364,7 +1367,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "The adjuster's height: SEAT down on the surface plate, a 1/4-28 screw through the adjuster. Height gauge over the screw's thread crest twice: resting down, then lifted by hand against the upper flanks. The mean, less half its miked major diameter, is the axis height (the screw's thread play cancels)."
-inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: measure again; still outside, the block is scrap: note the reading in the logbook and make another from Setup 1."
+inspection = "H ±{{cad.adjuster_height_match_max_in:.3dot}} (Setup 8's H). Outside: the block is scrap (the adjuster cannot move): note the reading in the logbook and make another from Setup 1."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.adjuster_height_check_min_mm}}", "{{process.adjuster_height_check_max_mm}}"] }]
 feed = "hand"
 

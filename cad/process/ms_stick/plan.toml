@@ -328,6 +328,16 @@ id = "polish"
 name = "Simichrome polish"
 ref = "metal-polish-simichrome"
 
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone, 100/320"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "other"
 title = "Blank"
@@ -547,7 +557,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "ms-stick-02-outline has ended with the spindle stopped, T1 raised. Brush the chips away; the stick stays on its tape. Calipers across the two milled edges at both ends and the middle."
 feed = "hand"
-inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three: the stick has stayed on its tape.\nStop: Outside, or the three differ by more than .003: the blank moved. Do not engrave it: scrap it and make another from Setup 1."
+inspection = "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}} at all three: the stick has stayed on its tape.\nStop: Over at all three and within .003 of each other (the blank has not moved): with the axes stopped, `G10 L20 P1 Y(the DRO Y + (the mean reading − {{cad.ruled_edge_width_in:.3dot}}))` moves Y0 toward −Y by the excess, every pass toward you, so only the PLAIN EDGE cuts; run ms-stick-02-outline again, then `G10 L20 P1 Y(the DRO Y − the same)` moves Y0 back toward +Y for Setup 4; measure again. Under, or the three differ by more than .003 (the blank moved): do not engrave it: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.ruled_edge_width_band_mm}}" }]
 
 [[setups]]
@@ -627,10 +637,10 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}, micrometer, at both ends and the middle (NOTE 1: sliding fit in the MHA-MS-02 rebate). Outside: scrap it and make another from Setup 1.",
+  "Width {{cad.ruled_edge_width_min_in:.3dot}}–{{cad.ruled_edge_width_max_in:.3dot}}, micrometer, at both ends and the middle (NOTE 1: sliding fit in the MHA-MS-02 rebate). Over: stone the PLAIN EDGE only (the ticks run off the RULED EDGE) on the stone's 320 face laid on the surface plate, the stick on edge with its BACK flat against a 1-2-3 block pushed along with it, lengthwise strokes; mic again at the three places and, if the chamfers are cut, read them again. Under: the brass is gone: scrap it and make another from Setup 1.",
   "Thickness: not miked here. It was gated at Op 10 and no face is cut; it is miked after the polish, Op 390.",
-  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Outside: scrap it and make another from Setup 1.",
-  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1.",
+  "Length {{cad.zero_end_length_min_in:.2f}}–{{cad.zero_end_length_max_in:.2f}}, height gauge, the stick stood on its DATUM END on the surface plate against a 1-2-3 block. Over: file the ZERO END by the excess (never the DATUM END: every station counts from it), square to the RULED EDGE by the combination square's blade, then measure again. Under: scrap it and make another from Setup 1.",
+  "By eye, with the drawing: {{cad.graduations_count_mm:.0f}} ticks; every tenth a long one with its numeral, 0 to 10, the 10 nearest the DATUM END; the one longest tick halfway between the 0 and the 1; every groove clean to its end. A tick or stroke missing or torn: scrap it and make another from Setup 1 (off its tape, the stick cannot go back under the program at its stations).",
   "Not gauged, held by the program from the zeros of Setup 4: the stations (±.002 from the datum end; X0 found on that face, Op 260, and found unmoved, Op 300); groove width {{cad.graduations_width_min_in:.3dot}}–{{cad.graduations_width_max_in:.3dot}} and depths {{cad.graduations_depth_min_in:.3dot}} and {{cad.numerals_depth_min_in:.3dot}} MIN (the bit's 30° and 0.1 mm tip at the programmed depths, Z0 touched with the bit on the face, Op 270); tick lengths {{cad.graduations_minor_length_in:.2dot}}, {{cad.graduations_full_length_in:.2dot}} and {{cad.graduations_half_length_in:.2dot}} and the numeral height {{cad.numerals_height_in:.2dot}}.",
 ]
 gauge_checks = [

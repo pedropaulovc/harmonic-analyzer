@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" font-family="sans-serif" font-size="13">
   <!-- Hand picture, a section through the axis from above (the cross-slide at the bottom), to scale at 5 px/mm (127 px/in): the sawn blank 2-1/2 in across its flats (process.blank_side_in; the section through two opposite jaws) and 1/8 thick (process.blank_axial_in), its back face on the jaw steps. The 6 in 4-jaw's jaws, steps and body are schematic (the steps' depth is not on record: drawn .12). The AR tool schematic (not on record), its point on the faced plane at Ø1.4, feeding out. Hatched: the .015 (cad.face_stock_in) faced off inside Ø2.25; the ring outside it is turned off in Setup 3. The MT3 dead centre that seated the punch mark while the jaws were tightened is withdrawn: a callout, not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="480"/>
-  <text class="title" x="20" y="22">Setup 2, Op 50: the AR tool faces the out face from the centre out to Ø2.25 (to scale, 5 px/mm)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 70: the AR tool faces the out face from the centre out to Ø2.25 (to scale, 5 px/mm)</text>
   <path class="clamp" d="M379.69 398.75L379.69 445.74L283.8 445.74L283.8 382.24L360 382.24L360 398.75Z"/>
   <path class="clamp" d="M379.69 81.25L379.69 34.26L283.8 34.26L283.8 97.76L360 97.76L360 81.25Z"/>
   <rect class="fixture-vise" x="223.8" y="34.26" width="60" height="411.48"/>

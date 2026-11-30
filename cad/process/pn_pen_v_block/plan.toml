@@ -518,8 +518,12 @@ instruction = "Depth over {{cad.body_back_depth_max_in:.3dot}}: lower `G54` Z by
 instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.body_back_depth_in:.3dot}}))` lowers Z0 by the excess. Run pn-pen-v-block-04-front again and check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
+# Owner ruling 2026-11-29 (#3870 failure actions): a step face short of
+# its band from P has metal left on it; the file's step pass is one Y pass
+# at a fixed X (cam.py _step) and its face passes start beside P, so X0
+# moved the shortfall toward the far end recuts only the step face.
 [[setups.operations]]
-instruction = "Front step or step face out of its band: scrap it and make another from Setup 1. pn-pen-v-block-04-front cuts both from the front face and P; running it again moves neither."
+instruction = "Step face from P under its band: metal is left on it: with the axes stopped, `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 toward +X (the far end) by the shortfall; run pn-pen-v-block-04-front again (the face passes cut air, the step reaches further) and check again. The step face over, or the front step out: scrap it and make another from Setup 1 (the file cuts the step's depth from the front face: a re-run cannot change it)."
 feed = "hand"
 
 [[setups.operations]]
@@ -716,7 +720,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Either break's leg out of {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}}: do not re-cut; scrap it and make another from Setup 1."
+instruction = "Either break's leg out of {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}}: do not re-cut (the same file faces the top and chamfers the bore: cut deeper, it moves them too); scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -871,7 +875,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Any of these out of band: scrap it and make another from Setup 1."
+instruction = "Any of these out of band: the holes are drilled where they are: scrap it and make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
