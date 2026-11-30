@@ -263,10 +263,16 @@ def test_every_tight_band_names_its_registered_mate_at_its_callout() -> None:
         callout = " ".join(drawing.DIMENSION_CALLOUTS_BELOW[name].split())
         assert _config.parts(stem)["number"] in callout, name
     assert spec.DOWEL_NUMBER == _config.parts("sh-vn-sprocket-drive-pin")["number"]
-    # The reamed bore: its process, then the mate pressed in it; no range
+    # The reamed bore: its process, then the mate pressed in it, made to it
+    # (rule 4 form 2; machinist review of run 20261130T103659311Z); no range
     # prints (the knurl, made last, carries the acceptance).
     bore_rows = drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].splitlines()
-    assert bore_rows == ["REAM THRU", f"PRESS FIT ON {spec.SHAFT_NUMBER} KNURL"]
+    assert bore_rows == [
+        "REAM THRU",
+        f"PRESS FIT; {spec.SHAFT_NUMBER} KNURL",
+        "IS TURNED TO THIS BORE",
+    ]
+    assert f"{spec.SHAFT_NUMBER} KNURL IS TURNED TO THIS BORE" in " ".join(bore_rows)
     assert not re.search(r"\.\d", drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"])
     # The reamed dowel holes: process and the linked gauge note, then the
     # mate and fit.  No reason line prints (owner ruling 2026-11-24): each
@@ -559,15 +565,36 @@ def test_detail_b_and_the_undercut_dimensions_stand_clear() -> None:
     assert cy + crop < top_border - gap
     assert width_y + NOTE_LINE_PITCH < top_border - gap
     assert width_y > drawing._PILOT_TOP_IN_DETAIL + NOTE_LINE_PITCH
-    # The undercut's Ø on the section reads between the pilot's front face
-    # and the pilot's own three-row block.
-    under_x, _ = drawing.SIDE_KEEP["UndercutDia"]
-    pilot_x, _ = drawing.SIDE_KEEP["PilotDia"]
-    under_half = len("Ø.378") * DIM_CHAR_WIDTH / 2.0
-    pilot_half = len("OF MHA-PD-09") * DIM_CHAR_WIDTH / 2.0
+    # The undercut's Ø and its note link read over the pilot's upper
+    # witness, right of the overall's pilot witness and left of the O.D.'s
+    # block; its dimension line runs up past the pilot's block, whose rows
+    # start right of it.
+    under_x, under_y = drawing.SIDE_KEEP["UndercutDia"]
+    pilot_x, pilot_y = drawing.SIDE_KEEP["PilotDia"]
+    under_half = len("SEE NOTE 4") * DIM_CHAR_WIDTH / 2.0
+    pilot_half = max(map(len, drawing.DIMENSION_CALLOUTS_BELOW["PilotDia"].splitlines())) * DIM_CHAR_WIDTH / 2.0
     assert under_x - under_half > drawing._PILOT_X + gap
-    assert under_x + under_half + gap < pilot_x - pilot_half
+    pilot_top = drawing.SIDE_CENTER[1] + drawing.HALF_PILOT
+    under_bottom = under_y - 1.5 * NOTE_LINE_PITCH
+    assert under_bottom > pilot_top + gap
+    assert under_x + under_half + gap < od_x - od_half
+    assert under_x + gap < pilot_x - pilot_half
     assert pilot_x + pilot_half + gap < od_x
+    assert pilot_y == drawing.SIDE_CENTER[1]
+
+
+def test_both_three_place_diameters_link_the_wall_note() -> None:
+    """Machinist review of run 20261130T103659311Z: note 4's walls over the
+    bore are linked from the Ø.398 and the Ø.378 that hold them (rules 3, 7);
+    each callout keeps at most two lines of words."""
+    link = f"SEE NOTE {spec.WALL_NOTE}"
+    for name in ("PilotDia", "UndercutDia"):
+        rows = drawing.DIMENSION_CALLOUTS_BELOW[name].splitlines()
+        assert rows[-1] == link, name
+        assert len(rows) <= 2, name
+    assert spec.DRAWING_NOTES.splitlines()[spec.WALL_NOTE - 1].startswith(
+        f"{spec.WALL_NOTE}. WALL OVER BORE: "
+    )
 
 
 def test_volume_gate_removes_the_undercut_bore_and_pin_holes() -> None:

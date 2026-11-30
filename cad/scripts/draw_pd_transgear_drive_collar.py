@@ -100,6 +100,7 @@ from pd_transgear_drive_collar_spec import (
     UNDERCUT_WIDTH,
     UNDERCUT_WIDTH_PLACES,
     UNIT,
+    WALL_NOTE,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -178,11 +179,15 @@ SIDE_KEEP = {
     # of d2c6f37: at +69 mm that line ran into the "C" of "CLEARS").
     "CollarDia": (_PILOT_X + 0.078, SIDE_CENTER[1] + 0.022),
     # The pilot's Ø stands 16 mm farther out than the undercut's (owner
-    # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.378 reads
-    # on its own line between the pilot's front face and the pilot's
-    # three-row block: Ø.378 spans x 0.258..0.272, the block from 0.276.
-    "PilotDia": (_PILOT_X + 0.038, SIDE_CENTER[1]),
-    "UndercutDia": (_PILOT_X + 0.012, SIDE_CENTER[1]),
+    # ruling (Pedro), 2026-11-29, option A).  Each three-place Ø links note
+    # 4, the wall over the bore it holds (rule 3; machinist review of run
+    # 20261130T103659311Z).  The undercut's Ø.378 and its link read over
+    # the pilot's upper witness, left of the O.D.'s block and right of the
+    # overall's pilot witness, its dimension line running up to them, so its
+    # text no longer shares a row with the pilot's block; the pilot's two
+    # rows start right of that dimension line.
+    "PilotDia": (_PILOT_X + 0.0408, SIDE_CENTER[1]),
+    "UndercutDia": (_PILOT_X + 0.0158, SIDE_CENTER[1] + HALF_PILOT + 0.0090),
 }
 OVERALL_TEXT_XY = ((_REAR_X + _SEAT_X) / 2.0, SIDE_CENTER[1] + HALF_OD + 0.010)
 # Physical annular end-face picks, inside the pilot and clear of the bore.
@@ -293,17 +298,20 @@ CHAIN_NUMBER = _config.parts("sh-vn-chain-link")["number"]
 # callout; general note REAM_NOTE, which the dowel callout links, makes the
 # pins the reamed holes' gauges and note TRIAL_NOTE, which both REF offsets
 # link, the wheels their acceptance.  The reamed bore names the shaft whose
-# knurl is pressed in it (owner ruling 2026-11-29 (#3902, operation video
-# 2:07/3:35)); its acceptance prints once, on MHA-PD-08's knurl (rule 4,
-# form 2: the member made last).  No callout prints why its size is tight:
-# that is the necessity registry's
+# knurl is pressed in it and that the knurl is turned to it (owner ruling
+# 2026-11-29 (#3902, operation video 2:07/3:35)); its acceptance prints
+# once, on MHA-PD-08's knurl (rule 4, form 2: the member made last).  The
+# pilot's and the undercut's three-place Ø each link WALL_NOTE, the wall
+# over the bore each holds (rule 3).  No callout prints why its size is
+# tight: that is the necessity registry's
 # (cad/config/necessity/pd-transgear-drive-collar.yaml).
 DIMENSION_CALLOUTS_BELOW = {
     "BoreDia": BORE_CALLOUT,
     "PinPosDia": PIN_HOLE_CALLOUT,
     "PinPosY": f"SEE NOTE {TRIAL_NOTE}",
     "PinNegY": f"SEE NOTE {TRIAL_NOTE}",
-    "PilotDia": f"CLEARS BORE\nOF {SPROCKET_NUMBER}",
+    "PilotDia": f"CLEARS {SPROCKET_NUMBER}\nSEE NOTE {WALL_NOTE}",
+    "UndercutDia": f"SEE NOTE {WALL_NOTE}",
     "CollarDia": f"CLEARS CHAIN {CHAIN_NUMBER}\nON 12-TOOTH {SPROCKET_NUMBER}",
     "PilotLength": f"SEE NOTE {PILOT_NOTE}",
     "CollarLength": f"SEE NOTE {BODY_NOTE}",
