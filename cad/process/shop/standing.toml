@@ -59,7 +59,7 @@ inventory = "../../config/shop-equipment"
 # cad/config/shop-equipment/measured-cuts.toml) prints ✓ (owner 2026-11-29:
 # mark the feed and speed, not an op per untested cut; Main 2026-11-29: the
 # mark is on the proven ones, derived, so a new measured record marks its ops).
-unproven_note = "Feeds and speeds without ✓ are starting values not yet proven on this machine; see the shop instructions, Chatter."
+unproven_note = "✓ = feed and speed proven on this machine; any other is a starting value (shop instructions, Chatter)."
 
 [standing]
 title = "Shop standing instructions"
