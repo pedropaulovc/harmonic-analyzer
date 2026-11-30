@@ -541,7 +541,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_mi
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at both ends and the middle, 1/2 in in from each long edge."
-inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}} (the drawing's thickness, as supplied). Outside: mike again; still outside, that length of bar is not the drawing's (no cut makes the thickness): saw the blank from a length of bar that mikes inside the band."
+inspection = "Every reading {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}} (the drawing's thickness, as supplied). Outside: that length of bar is not the drawing's (no cut makes the thickness): saw the blank from a length of bar that mikes inside the band."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
 
 [[setups.operations]]
@@ -557,7 +557,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the bed of the 6 in PM vise, one against each jaw. The blank on them, U (underside) UP, edge E against the FIXED jaw, its marked end to the LEFT, both ends overhanging the jaws about the same. The jaws stand at most {{process.s2_jaw_top_mm:in.3dot}} above the underside. Under each overhang, on the bar's centre line (1-1/4 in from E) {{process.jack_inset_in:fraction}} in from the end, a Little Giant jack screw (HHIP 3900-0266) standing on a 1-2-3 block lying flat on the table, the block's 2 in running outward from the jack and the jack's base at its inner edge (about .6 in clear of the jaw ends)."
-datum = "Programs dt-cone-swing-platform-01-holes (T1–T5, T7), dt-cone-swing-platform-02-post-far-tap and dt-cone-swing-platform-03-post-near-tap (T11). `G54`: X0 the blank's sawn marked end, +X toward the pivot end; Y0 the fixed jaw's face (edge E), the blank at −Y; Z0 the underside; every move between cuts runs above the jaw tops. The tap-guide files (02, 03, and Setup 4's 06 and 07) only carry the guide in Idle over a hole: watch each one's first run, a hand on feed hold."
+datum = "Programs dt-cone-swing-platform-01-holes (T1–T5, T7), dt-cone-swing-platform-02-post-far-tap and dt-cone-swing-platform-03-post-near-tap (T11). `G54`: X0 the blank's sawn marked end, +X toward the pivot end; Y0 the fixed jaw's face (edge E), the blank at −Y; Z0 the underside; every move between cuts runs above the jaw tops."
 diagram = { file = "diagrams/holes.svg", alt = "Plan from above, 2.6 px/mm: the blank underside up on two 1 in parallels in the vise, E on the fixed jaw, both ends overhanging, a jack under each end on the bar's centre line; the 1/4 in end mill on its first pass .039 off the sawn marked end, running across the bar away from the fixed jaw at Z-{{process.end_level_mm:in.4dot}}; each drill the file runs next has its own picture. Below, from the front, 6 px/mm: the three levels through the end, the jack under it on its block." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 6.35, 6.35, 3.0], y_span_mm = ["{{cad.blank_width_mm}}", 6.35, 6.35, 3.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.blank_thickness_min_mm}}", "{{process.drill_b_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.b_drill_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.s2_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -672,7 +672,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The counterbore: calipers' inside jaws across it twice, 90° apart; the depth rod from the underside to its floor."
-inspection = "Ø{{cad.holddown_cbore_dia_min_in:.3dot}}–{{cad.holddown_cbore_dia_max_in:.3dot}} both readings, {{cad.holddown_cbore_depth_min_in:.3dot}}–{{cad.holddown_cbore_depth_max_in:.3dot}} deep. Outside: measure again."
+inspection = "Ø{{cad.holddown_cbore_dia_min_in:.3dot}}–{{cad.holddown_cbore_dia_max_in:.3dot}} both readings, {{cad.holddown_cbore_depth_min_in:.3dot}}–{{cad.holddown_cbore_depth_max_in:.3dot}} deep."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.holddown_cbore_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.holddown_cbore_depth_band_mm}}" },
@@ -697,7 +697,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Tap 1/4-20 through by hand under the tap guide, spindle off: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show past the top face (the full .25 thickness threaded: note 2's .88D engagement)."
+instruction = "Tap 1/4-20 through by hand under the tap guide, spindle off: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show past the top face (the full .25 thickness threaded)."
 fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
@@ -775,8 +775,6 @@ beam = { axis = "x", hold = "plate", extent_mm = [-235.997, 8.642], seat = "the 
 
 [[setups.operations]]
 instruction = "Before seating: mic the blank's thickness beside the pivot hole, 1/4 in in from each long edge: t, the thinner reading, to .0001 on the job card (it picks the relief's branch below)."
-inspection = "t {{process.blank_thickness_min_mm:in.3dot}}–{{process.blank_thickness_max_mm:in.3dot}}, as Setup 1. Outside: mike again; still outside, the thickness is the bar's and no cut restores it: scrap the blank and make another from Setup 1."
-gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Seat the blank: brush the plate clean, lay the blank top up over the L holes, E to the front, and run the two 1/4-20 x 3/4 SHCS up into the post taps, snug. The screws' ends sit about flush with the top face."
@@ -889,6 +887,11 @@ diagram = { file = "diagrams/outline-tap-4-40.svg", alt = "Section at the hold-d
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+speed_kind = "other"
+tool = "tap-10-24"
+drilling = "none"
+sizing = "other"
+feed = "by hand, T-handle tap wrench"
 instruction = "Run dt-cone-swing-platform-07-wedge-tap (`M6 T11`, spindle off; Idle over the wedge screw's hole). Tap #10-24 through the plate by hand under the guide, down through the blank's #7 hole, until the full threads show under the plate. Jog up, back the tap out, blow out."
 fluid = "aluminium.tap"
 diagram = { file = "diagrams/outline-tap-10-24.svg", alt = "Section at the wedge screw's hole, 4 px/mm: the #10-24 tap down through the blank's #7 hole and through the plate, under the tap guide and the wrench." }
@@ -914,7 +917,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Spindle stopped, blow the chips away. Console `M6 T99`: the 3D probe in place of T1. Touch the pivot-end edge toward −X at Y0. X0 is the pivot's axis, so the DRO X there less .0549 is that edge's station."
-inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: touch again; still outside, the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. Setup 5 checks the relief's and notch's widths."
+inspection = "Pivot-end edge {{process.north_station_min_mm:in.4dot}}–{{process.north_station_max_mm:in.4dot}} from the pivot's axis. Outside: the outline stands off the pivot and no cut moves it back: scrap the blank; make another from Setup 1. Not gauged, held by the paths (dt-cone-swing-platform-01-holes drilled them with the pivot): the rest of the outline, the post, hold-down and wedge holes. Setup 5 checks the relief's and notch's widths."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.north_edge_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -990,7 +993,7 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "The relief and the notch: calipers' inside jaws across each, square to its sides."
-inspection = "Relief {{cad.top_relief_width_min_in:.2f}}–{{cad.top_relief_width_max_in:.2f}} wide; notch {{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} wide. Outside: measure again. Narrow: file its two straight sides evenly with the smooth file, breaking the edges again, and measure again. Wide: the metal is gone: scrap the platform and make another from Setup 1."
+inspection = "Relief {{cad.top_relief_width_min_in:.2f}}–{{cad.top_relief_width_max_in:.2f}} wide; notch {{cad.lock_notch_width_min_in:.2f}}–{{cad.lock_notch_width_max_in:.2f}} wide. Narrow: file its two straight sides evenly with the smooth file, breaking the edges again, and measure again. Wide: the metal is gone: scrap the platform and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.top_relief_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.lock_notch_width_band_mm}}" },
