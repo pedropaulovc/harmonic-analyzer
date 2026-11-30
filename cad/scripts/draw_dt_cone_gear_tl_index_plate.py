@@ -96,10 +96,12 @@ FACE_KEEP = {
     "Ring51Pcd": (_FX + 0.115, _FY + 0.008),
     # Near-side leader lands at -12.8 deg, clear of the 51X and 3X callouts.
     "Ring24Pcd": (_FX + 0.110, _FY - 0.025),
-    # Below-left of the plate, left of the 3X EQ SP ON callout: the
-    # counterbore line (.150 +.010/-.005) is too long for the strip left of
-    # the rim (farm machinist review: it ran past the border and onto the rim).
-    "MountHoleDia": (_FX - 0.083, _FY - 0.100),
+    # Below the plate, right of the 3X EQ SP ON callout and left of the
+    # title block: the counterbore line (.150 +.010/-.005) is too long for
+    # the strip left of the rim (farm machinist review: past the border and
+    # onto the rim), and from the lower left its leader struck datum A's box;
+    # from here it climbs right of the box and of the bottom counterbore.
+    "MountHoleDia": (_FX + 0.045, _FY - 0.105),
     # Above the plate so the leader drops onto the bore's upper left, clear of
     # datum A's leader on the lower left.
     "BoreDia": (_FX - 0.030, _FY + 0.100),
