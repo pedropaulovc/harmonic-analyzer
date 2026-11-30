@@ -136,6 +136,10 @@ def test_the_recipes_programs_pass_every_check_it_declares(ctx, tmp_path) -> Non
     ("key", "value", "detail"),
     [
         ("bore_grip_mm", 7.5, "bore_grip_mm"),
+        # The 1.5 in stacks left .27 of the .354 cam in the jaws (owner
+        # question 2026-11-30): the recipe wants its whole length gripped.
+        ("riser_height_mm", 38.1, "full-length grip"),
+        ("bore_jaw_top_mm", 0.5, "bore_jaw_top_mm"),
         ("bore_parallel_gap_mm", 9.0, "bore_parallel_gap_mm"),
         ("bore_spot_dia_mm", 6.2, "under the C drill"),
         ("bore_drill_tip_mm", -11.0, "bore_drill_tip_mm"),

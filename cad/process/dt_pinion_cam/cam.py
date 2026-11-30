@@ -309,10 +309,20 @@ def context(
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
 
     # dt-pinion-cam-01-bore: the disc on its front face on the stacked parallels; Z0 the rear
-    # face. The jaws grip the O.D. from the parallels' tops to the jaw tops.
-    grip = p["vise_jaw_height_mm"] - p["riser_height_mm"]
-    _agree(plan, "bore_grip_mm", grip)
-    bore_jaw_top = grip - length  # the jaw tops below Z0
+    # face. The jaws grip the O.D. from the parallels' tops up to the jaw tops
+    # or the rear face, whichever is lower: the stacks are short enough that
+    # the whole length is in the jaws.
+    span = p["vise_jaw_height_mm"] - p["riser_height_mm"]
+    if span < length:
+        raise ValueError(
+            f"the jaws grip {span:g} mm of the {length:g} mm cam: the stacks are "
+            "too tall for a full-length grip"
+        )
+    _agree(plan, "bore_grip_mm", length)
+    bore_jaw_top = span - length  # the jaw tops above Z0
+    if bore_jaw_top >= CLEAR_MM:
+        raise ValueError("the jaw tops stand above the bore's clearance plane")
+    _agree(plan, "bore_jaw_top_mm", bore_jaw_top)
     gap = g["od"] - 2 * p["parallel_thickness_mm"]
     _agree(plan, "bore_parallel_gap_mm", gap)
     for name, key in (
@@ -550,7 +560,7 @@ def context(
     }
 
     # Keep-outs. dt-pinion-cam-01-bore: the jaws on the O.D. at ±radius along Y, their tops
-    # bore_jaw_top below Z0, across the jaws' width; the stacked parallels
+    # bore_jaw_top above Z0, across the jaws' width; the stacked parallels
     # under the disc against each jaw, their tops at the front face.
     jaw_x = (-p["vise_jaw_width_mm"] / 2, p["vise_jaw_width_mm"] / 2)
     par_x = (-PARALLEL_LENGTH_MM / 2, PARALLEL_LENGTH_MM / 2)
@@ -588,8 +598,9 @@ def context(
         ]
 
     programs = {
+        # The rear face sits below the jaw tops: tool changes stay above them.
         "dt-pinion-cam-01-bore": (
-            0.0,
+            bore_jaw_top,
             [t["spot"], t["drill-c"], t["reamer"]],
             [
                 [speeds["bore spot"][0]],
