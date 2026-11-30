@@ -632,7 +632,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T3` (1/4 in 90° chamfer mill, at least .50 out of its collet; set 2800): one pass along the roof's corner, the edge of the locating end and the top face, its point {{process.chamfer_tip_depth_mm:in.3dot}} below the end and its axis {{process.chamfer_offset_mm:in.3dot}} outside the top face: chamfer {{cad.roof_chamfer_1_size_in:.2dot}} × 45° (the 45° is the chamfer mill's, not gauged)."
 settings = "stop-chamfer-c360"
-inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} on the end: unclamped, calipers across the end from the locating edge to the chamfer's edge, taken from the Setup 5 height. Under: the next op. Over (the chamfer mill's point is not sharp: replace it): the brass is gone: scrap it and saw another slice (Setup 1)."
+inspection = "Chamfer leg {{cad.roof_chamfer_1_size_min_in:.3dot}}–{{cad.roof_chamfer_1_size_max_in:.3dot}} on the end: unclamped, calipers across the end from the locating edge to the chamfer's edge, taken from the Setup 5 height. Under: the next op. Over: the brass is gone: scrap it, replace a blunt chamfer mill, saw another slice (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.roof_chamfer_1_size_band_mm}}" }]
 milling_cuts = [
   { name = "locating chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{process.far_top_mm}}" },
