@@ -1190,10 +1190,13 @@ CHAIN_QUANTITIES = {
 }
 # MHA-SH-VN-50 numbers two BOM rows (the chain's inner and outer links), so
 # the sheet wording adds the BOM item to those two (#3106, rule 22: the number
-# alone named either row); _validate_bom reads each item back.
+# alone named either row); _validate_bom reads each item back. The native BOM
+# numbers rows in insertion order and the builder inserts the roller chain
+# last (inner seed, outer seed, then the MHA-PD-VN-66 connecting link closing
+# the loop), so the links are the third and second rows from the end.
 SHARED_NUMBER_ITEMS = {
-    "sh-vn-chain-link--InnerLink": 46,
-    "sh-vn-chain-link--OuterLink": 47,
+    "sh-vn-chain-link--InnerLink": len(BOM_PART_NUMBERS) - 2,
+    "sh-vn-chain-link--OuterLink": len(BOM_PART_NUMBERS) - 1,
 }
 if {
     stem
