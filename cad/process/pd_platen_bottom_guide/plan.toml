@@ -563,13 +563,13 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: take the #43 drill out of the spindle (keep it for the next op) and fit the edge finder; then the length, before tapping."
 instruction_detailed = "Take the #43 drill out of its collet and keep it for hole 1's station; fit the edge finder in the spindle. Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
-inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: scrap it and saw another blank (Setup 1) (both ends and the holes are the program's from one X0)."
+inspection = "Length {{cad.right_end_length_min_in:.3dot}}–{{cad.right_end_length_max_in:.3dot}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run pd-platen-bottom-guide-05-ends-drill again from its start (set 2650) and Reset at its `M6 T2` stop: the end passes, at the same X, take off what the cutter's spring left; read it again. Under, or still over: scrap it and saw another blank (Setup 1) (both ends and the holes are the program's from one X0)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Still clamped: hole 1's station from the left end."
 instruction_detailed = "The #43 drill taken out before the length check: mic its shank. Its shank in hole 1; the calipers from the left end over the shank, less half its miked Ø."
-inspection = "Hole 1 {{cad.lock_tap_1_station_min_in:.3dot}}–{{cad.lock_tap_1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: scrap it and saw another blank (Setup 1)."
+inspection = "Hole 1 {{cad.lock_tap_1_station_min_in:.3dot}}–{{cad.lock_tap_1_station_max_in:.3dot}} from the left end. The other holes: the program's stations from the same X0, not gauged. Outside: the holes are out of position: scrap it and saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_station_band_mm}}" }]
 
 [[setups.operations]]
@@ -608,7 +608,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: scrap it and saw another blank (Setup 1)."
+inspection = "A #4-40 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds, the thread is torn: scrap it and saw another blank (Setup 1)."
 gauge_checks = "other"
 feed = "hand"
 
@@ -653,7 +653,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole 1's height from U: a #4-40 screw run into it from R; the calipers from U over the screw's thread, less half the screw's miked thread diameter."
-inspection = "{{cad.lock_tap_1_height_min_in:.3dot}}–{{cad.lock_tap_1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: scrap it and saw another blank (Setup 1)."
+inspection = "{{cad.lock_tap_1_height_min_in:.3dot}}–{{cad.lock_tap_1_height_max_in:.3dot}} from U. The other holes: the program's Y from the same Y0, not gauged. Outside: the holes are out of position: scrap it and saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.lock_tap_1_height_band_mm}}" }]
 
 [[setups.operations]]

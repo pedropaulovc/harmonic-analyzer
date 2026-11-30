@@ -528,7 +528,7 @@ instruction = "Before clamping: of the two #0-80 taps, the bottoming tap has 1â€
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the stack, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: stop."
+instruction = "Stop check before clamping: each tap in the T-handle wrench measures at most {{process.tap_wrench_reach_max_mm:in.2f}} in from its point to the wrench's centre hole (the mill's 17 in less the vise, the stack, the strip, the collet, the guide's 3 1/8 in and 1 in to bring the point down). Over: slide the tap farther into the wrench's chuck and measure again."
 feed = "hand"
 
 [[setups.operations]]
@@ -608,7 +608,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Bottom-tap all four holes the same way, each to the bottoming tap's stop: the full thread {{cad.tap_1_thread_depth_min_in:.3dot}}â€“{{cad.tap_1_thread_depth_max_in:.3dot}} deep. Holes 2, 3 and 4: X0 back to the LEFT end, then onto the next, as for the plug tap. Blow each hole out."
 feed = "hand"
-inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the bottom of the thread. Binds: run the bottoming tap again; still binds: scrap it and saw another piece (Setup 1)."
+inspection = "In each hole a #0-80 screw (the MHA-SH-VN-59 fillister) runs in by hand to the bottom of the thread. Binds: blow the hole out (chips packed at its bottom stop the screw) and run the bottoming tap again to its stop; still binds: try a second screw (a burred screw binds too); binds on both: the thread is torn: scrap it and saw another piece (Setup 1)."
 gauge_checks = "other"
 
 [[setups]]

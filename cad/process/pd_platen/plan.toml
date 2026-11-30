@@ -713,7 +713,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Mic the blank at the middle of its FRONT edge, {{process.z_touch_inset_in:fraction}} in in from that edge; write the reading down: Setup 6 sets Z0 from it, over the same spot."
-inspection = "{{process.third_cut_min_mm:in.4dot}}–{{process.third_cut_max_mm:in.4dot}} (three cuts off the gated blank). Outside: a cut was missed, doubled or set wrong: note the reading in the logbook; scrap it and make another from Setup 1."
+inspection = "{{process.third_cut_min_mm:in.4dot}}–{{process.third_cut_max_mm:in.4dot}} (three cuts off the gated blank). Over: a cut was missed or shallow: bond it again as this setup, run pd-platen-03-face once more, free it and mic again. Under: a cut was doubled; at least {{cad.back_face_thickness_min_in:.3dot}}, go on (Setup 6 faces less off P); under that, no stock is left: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.third_cut_min_mm}}", "{{process.third_cut_max_mm}}"] }]
 feed = "hand"
 
@@ -760,7 +760,7 @@ instruction_detailed = "Console `M6 T1`; MDI `G0 X{{process.z_touch_x_mm:in.4dot
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Only if the mill was homed again in this setup (a power cycle, an E-stop, an alarm or a crash): check that the plate has not moved on its bond. Moved before the edges are cut: free it as Setup 3's last three operations and bond it again from this setup's first operation; moved after: scrap it and make another from Setup 1. Edges not yet cut: `G54` X and Y on the fixture bar, as Setup 3's Datum says."
+instruction = "Only if the mill was homed again in this setup (a power cycle, an E-stop, an alarm or a crash): check that the plate has not moved on its bond. Moved before the edges are cut: free it as Setup 3's last three operations and bond it again from this setup's first operation; moved after: what was cut while it moved is out of place: scrap it and make another from Setup 1. Edges not yet cut: `G54` X and Y on the fixture bar, as Setup 3's Datum says."
 feed = "hand"
 
 [[setups.operations]]
@@ -856,8 +856,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, no stop, at each floor: one circle {{process.cbore_orbit_mm:in.3dot}} off centre, clockwise (conventional), opens the counterbore to Ø{{cad.guide_b1_cbore_dia_in:.3dot}}; the end mill's square corner leaves the floor's corners R{{cad.guide_b1_floor_corner_r_max_mm:in.3dot}} MAX."
 settings = "platen-em-quarter-c360"
-inspection = "Still bonded, holes B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P, the calipers' depth rod on the floor. Outside: do not tap it; scrap it and make another from Setup 1."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_depth_band_mm}}" }]
+# Shallow or small (owner 2026-11-29, soften scrap): the plate has not moved
+# on its bond and G54 is untouched, so a second run of the whole file only
+# traces what is cut; its M6 T5 measures the end mill again (a cutter that
+# slipped up its collet cuts shallow). Deep or large: the brass is gone. The
+# counterbore's diameter is gauged here, still bonded, so a small one can be
+# cut again (Setup 7 no longer gauges it: no cut in between changes it).
+inspection = "Still bonded, holes B1 and B10: counterbore depth {{cad.guide_b1_cbore_depth_min_in:.3dot}}–{{cad.guide_b1_cbore_depth_max_in:.3dot}} from P, the calipers' depth rod on the floor; Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}}, their inside jaws. Shallow or small: the 1/4 in end mill tight in its collet, run pd-platen-04-platen again from its start (nothing has moved: what is cut is only traced again) and check again. Deep or large: the metal is gone: do not tap it; scrap it and make another from Setup 1."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_depth_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_dia_band_mm}}" }]
 milling_cuts = [
   { name = "counterbore wall", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cbore_cutter_dia_mm}}", axial_doc_mm = "{{cad.guide_b1_cbore_depth_mm}}", radial_woc_mm = "{{process.cbore_orbit_mm}}", stations_mm = ["{{cad.guide_b1_station_mm}}", "{{cad.guide_b3_station_mm}}", "{{cad.guide_b5_station_mm}}", "{{cad.guide_b7_station_mm}}", "{{cad.guide_b9_station_mm}}"] },
 ]
@@ -865,12 +871,12 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still bonded: the length and the height on the DRO, before tapping."
 instruction_detailed = "Edge finder (900 rpm, console), its tip beside the plate's edge and clear of the bar: note the work X DRO on the left edge and on the right edge, then the work Y DRO on the back edge and on the front edge."
-inspection = "Right X − left X − .200 is the length: {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}. Back Y − front Y − .200 is the height: {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Outside: do not tap it; scrap it and make another from Setup 1."
+inspection = "Right X − left X − .200 is the length: {{cad.right_edge_width_min_in:.3dot}}–{{cad.right_edge_width_max_in:.3dot}}. Back Y − front Y − .200 is the height: {{cad.top_edge_height_min_in:.3dot}}–{{cad.top_edge_height_max_in:.3dot}}. Over: run pd-platen-04-platen again from its start (nothing has moved: the edges lose what the cutter's spring left, the rest is only traced) and check again; still over: file the right edge (length) or the front edge (height) back square by the excess with the smooth file, in place, and check again. Under: the edge is cut away: do not tap it; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_edge_width_band_mm}}" }, { gauge = "mill-y-dro", band_mm = "{{cad.top_edge_height_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The #2-56 plug tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure it, the tap's point to the wrench's centre hole: at most {{process.tap_wrench_reach_max_mm:in.1f}} in. Longer: stop; do not tap on this setup."
+instruction = "The #2-56 plug tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure it, the tap's point to the wrench's centre hole: at most {{process.tap_wrench_reach_max_mm:in.1f}} in. Longer: slide the tap farther into the wrench's chuck and measure again."
 feed = "hand"
 
 [[setups.operations]]
@@ -897,7 +903,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
-inspection = "A #2-56 screw runs through the thread by hand. Binds: run the tap through again under the tap guide; still binds: scrap it and make another from Setup 1."
+inspection = "A #2-56 screw runs through the thread by hand. Binds: run the tap through again under the tap guide and blow it out; still binds: try a second screw (a burred screw binds too); binds on both: the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -913,24 +919,22 @@ feed = "hand"
 machine_kind = "other"
 title = "Free, deburr, inspect"
 uses = ["feeler-gauges"]
-machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped), then bench"
+machine = "PM-30MV table, spindle off (free the platen; the bar stays clamped; the spindle runs only if op 620 skims B), then bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished platen seen on its back face, as drawn: sockets A1–A4, guide holes B1–B10 with their counterbores on the far side; the length, the height, B1's station and height from the left and bottom edges." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 inspection = [
-  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Outside: note the readings in the logbook; scrap it and make another from Setup 1.",
+  "Thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, micrometer, at the middle of each long edge and of each end (it sets the clearance to the MHA-PD-06 disc). Over: op 620 skims B by the excess. Under: no stock is left: scrap it and make another from Setup 1.",
   "Form, the thickness's envelope (the drawing is to ASME Y14.5: perfect form at {{cad.back_face_thickness_max_in:.3dot}}): the platen free of all tape on the surface plate, each face down in turn; the largest thickness reading plus the thickest feeler leaf that enters under it anywhere, at most {{cad.back_face_thickness_max_in:.3dot}}. Over: straighten it by hand over the plate's edge and check again; still over: scrap it and make another from Setup 1.",
   "Hole B1 from the left edge {{cad.guide_b1_station_min_in:.3dot}}–{{cad.guide_b1_station_max_in:.3dot}} and from the bottom edge {{cad.guide_b1_height_min_in:.3dot}}–{{cad.guide_b1_height_max_in:.3dot}}: the #27 drill's shank in the hole, the calipers from the edge over the shank, less half its miked Ø. The other holes are the program's from the same zero, not gauged. Outside: scrap it and make another from Setup 1.",
-  "Counterbore Ø{{cad.guide_b1_cbore_dia_min_in:.2dot}}–{{cad.guide_b1_cbore_dia_max_in:.2dot}} at B1 and B10, the calipers' inside jaws. Outside: scrap it and make another from Setup 1.",
   "Guide holes Ø{{cad.guide_b1_dia_min_in:.3dot}}–{{cad.guide_b1_dia_max_in:.3dot}}: the {{cad.guide_b1_dia_min_in:.3dot}} plus pin enters every hole (GO), the {{cad.guide_b1_dia_max_in:.3dot}} minus pin enters none (NO-GO); Class ZZ pin gauges. GO refused: run the #27 drill through by hand. NO-GO enters: scrap it and make another from Setup 1.",
 ]
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_b1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_b1_height_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.guide_b1_cbore_dia_band_mm}}" },
   { gauge = "pin-gauges", band_mm = "{{cad.guide_b1_dia_band_mm}}" },
 ]
 
@@ -965,6 +969,14 @@ instruction = "File off any fin the tape left at the bottom of an edge. Then bre
 feed = "hand"
 inspection = "No sharp edge or corner; no burr proud of any face or edge. One left: file it off."
 gauge_checks = "other"
+
+# Thickness over (owner 2026-11-29, soften scrap: "re-skim by the measured
+# excess"): the bar is still clamped and G54 untouched, so the platen goes
+# back B up on fresh tape where the blank lay and pd-platen-03-face takes the
+# excess off B at one level (the counterbores, from P, keep their depth).
+[[setups.operations]]
+instruction = "Mike the thickness now (the first inspection line), the bar still clamped. Over: write the excess, the largest reading − {{process.thickness_target_mm:in.3dot}}; bond the platen B up as Setup 5's first two operations, its left edge on the scribed line; console `M6 T1`, its tip on the .002 leaf on B over the thickest reading, `G10 L20 P1 Z(the excess + .0020)`; run pd-platen-03-face once; free and clean it as above, deburr B's hole mouths and edges again and mike again."
+feed = "hand"
 
 [[setups.operations]]
 instruction = "Peel the bar's tape and wipe the bar (acetone for CA spots). Unclamp the fixture bar; put the blocks, jacks and clamps away. The bar keeps its skim and pockets for the next platen."
@@ -1008,5 +1020,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
 feed = "hand"
-inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: scrap it and make another from Setup 1."
+inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"

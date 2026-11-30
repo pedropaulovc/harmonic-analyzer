@@ -248,9 +248,12 @@ feed = "hand"
 inspection = "Each mouth {{cad.chamfer_bore_leg_min_in:.3dot}}–{{cad.chamfer_bore_leg_max_in:.3dot}} × 45°: the calipers' inside jaws read the bore just inside the mouth, then the mouth's rim at the face; the rim reads twice the leg over the bore."
 gauge_checks = "other"
 
+# Over the chamfer max (owner 2026-11-29, soften scrap): facing that end back
+# shortens the 45° chamfer's leg one for one (the rim's diameter by twice the
+# cut), so the drum is reworked while its length stays in the drawing's band.
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A rim under twice the least leg over the bore: more light turns, then check again. Over twice the greatest: scrap the drum and make another from Setup 1." },
+  { kind = "stop", text = "A rim under twice the least leg over the bore: more light turns, then check again. Over twice the greatest: the cut is half the excess plus .001. Mike the length: at least {{cad.length_min_in:.3dot}} plus the cut: chuck the drum as Setup 2, that mouth's face out, touch the AR on it, set DRO Z to the cut and face to Z0; mike the length and check that mouth again. Less: the drum is scrap." },
 ]
 feed = "hand"
 

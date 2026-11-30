@@ -566,7 +566,14 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}}))` lowers Z0 by the excess; run dt-arbor-pedestal-02-depth again. Under {{process.depth_top_min_mm:in.4dot}}: the part is scrap; make another."
+# A short F to N (owner ruling 2026-11-29, failure actions: scrap only where
+# the material is gone): F is faced again in Setup 8 from N, so a shortfall
+# s here only moves the step's floor s toward N; Setup 5 cuts the floor s
+# nearer F instead (Z0 lowered by s), which brings the strap back to its
+# band and leaves the gap under the strap (F to N less F to the floor less
+# J, Setup 7) unchanged. The far face then takes s less; at
+# near_end_depth_max F to N, Setup 8 still faces .010 off F.
+instruction = "Over {{process.depth_top_max_mm:in.4dot}}: reclamp as before; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{process.depth_top_mm:in.4dot}}))` lowers Z0 by the excess; run dt-arbor-pedestal-02-depth again. Under {{process.depth_top_min_mm:in.4dot}} but {{cad.near_end_depth_max_in:.3dot}} or more: write s = {{process.depth_top_mm:in.4dot}} less the reading on N; Setup 5 cuts the step s nearer F and the far face takes s less. Under {{cad.near_end_depth_max_in:.3dot}}: the part is scrap."
 feed = "hand"
 
 [[setups]]
@@ -657,8 +664,8 @@ instruction_detailed = "Before the first part goes in, the stacks in place and t
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): edge finder (900 rpm)."
-instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the seat (the part's RIGHT end) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end)."
+instruction = "The part clamped as Holding says: `G54` X0 the seat (the RIGHT end), Y0 the fixed jaw's face (W): edge finder (900 rpm). A part marked s (Setup 3): Z0 lowered by s; this setup's last op puts it back."
+instruction_detailed = "The part clamped as Holding says. Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the seat (the part's RIGHT end) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end). A part marked s (Setup 3): with the axes stopped, `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s; write t = s on the sheet (t = 0 unmarked)."
 feed = "hand"
 
 [[setups.operations]]
@@ -708,13 +715,13 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
+  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused: turn the V drill through the bore by hand in a tap wrench, forward only (as op 620), and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
 ]
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp. Mic the strap beside the bore; calipers across the foot."
-inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor), miked beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers."
+inspection = "Strap with the far face's stock {{process.step_floor_min_mm:in.4dot}}–{{process.step_floor_max_mm:in.4dot}} (F to the step's floor; s less on a part marked s), miked beside the bore. Foot {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}} thick (the seat to the foot top), calipers."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.step_floor_min_mm}}", "{{process.step_floor_max_mm}}"] },
   { gauge = "calipers", band_mm = "{{cad.foot_top_height_band_mm}}" },
@@ -722,13 +729,19 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Strap over its band: reclamp as before (Z0 is the stacks' top) and pick X0 up again on the seat, as the setup's first op; lower `G54` Z by the excess; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Mic again."
-instruction_detailed = "Strap over: reclamp; edge finder on the seat from the right, `G10 L20 P1 X.1000`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{process.step_floor_mm:in.4dot}}))` lowers Z0 by the excess. Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is already drilled)."
+# The strap's target on a part marked s is step_floor_mm − s (Z0 was
+# lowered s), so its excess is the reading less that target: a further
+# lowering from where this part's Z0 stands (codjiflo #3876 r1 P1). Every
+# lowering adds to t, which the setup's last op takes back before the next
+# pedestal: Z0 is set on the stacks only before the first part.
+instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess over its target; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Mic and measure again."
+instruction_detailed = "Strap or foot over: reclamp; edge finder on the seat from the right, `G10 L20 P1 X(.1000 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). Axes stopped, `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))` lowers Z0 by the excess; add it to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled)."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Strap under {{process.step_floor_min_mm:in.4dot}}, or the foot outside {{cad.foot_top_height_min_in:.3dot}}–{{cad.foot_top_height_max_in:.3dot}}: the part is scrap; note the reading in the logbook." },
+  { kind = "stop", text = "Strap under {{process.step_floor_min_mm:in.4dot}} (s less on a part marked s), or the foot under {{cad.foot_top_height_min_in:.3dot}}: the part is scrap (cut away); note the reading in the logbook." },
+  { kind = "action", text = "Every part, kept or scrap, before the next goes in: with the axes stopped, `G10 L20 P1 Z(the DRO Z − t)` raises Z0 back by t, all this part lowered it: Z0 is the stacks' top again." },
 ]
 feed = "hand"
 
@@ -866,7 +879,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "T under {{process.pad_thickness_min_mm:in.3dot}} or over {{process.pad_thickness_max_mm:in.3dot}}: mic both pedestals and J again; still outside, the pedestal whose gap is out is scrap: note the readings in the logbook." },
+  { kind = "stop", text = "T under {{process.pad_thickness_min_mm:in.3dot}} or over {{process.pad_thickness_max_mm:in.3dot}}: mic both pedestals and J again, the stack wiped and seated. A pedestal's F to N over its band (Setup 3) or its strap outside its band (Setup 5): that setup's remedy first, then the gaps and T again." },
 ]
 feed = "hand"
 
@@ -992,7 +1005,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up again from the bore (as op 550) and touch F again, Z set to the new F-to-N reading (as op 580); run dt-arbor-pedestal-08-outline again (F faces down to the depth; the outline's passes recut on line). Depth under its band, or the strap outside its band: the part is scrap; note the reading in the logbook."
+instruction = "Depth over its band: mic F to N again, reclamp as before, pick X and Y up from the bore (op 550) and touch F, Z set to the new F-to-N reading (op 580). Strap over, the depth in band: the same, Z set to {{cad.near_end_depth_mm:in.4dot}} + e, e the strap less {{cad.strap_outer_face_depth_mm:in.4dot}}, if the depth less e stays {{cad.near_end_depth_min_in:.3dot}} or more. Run dt-arbor-pedestal-08-outline again: F faces down, the outline recuts on line. Depth or strap under, or no depth to spare: the part is scrap."
 feed = "hand"
 
 [[setups]]
@@ -1049,7 +1062,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Any reading outside its band: the pedestal is scrap: note its number and the reading in the logbook and make another." },
+  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 620 and try again. A 4-40 screw refused: run the tap through the apex hole by hand again. Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass. Then read again. Still refused, a crown under its band, or the bore height or a hole station outside: the pedestal is scrap; note its number and the reading in the logbook." },
 ]
 feed = "hand"
 

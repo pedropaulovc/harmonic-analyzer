@@ -148,6 +148,31 @@ def test_the_drum_slides_over_both_journals_or_its_front_end_is_opened():
     assert plan_text.count("open the drum's front end") >= 3
 
 
+def test_a_mate_opened_to_a_strap_stays_inside_its_own_drilled_band():
+    # A strap past strap_bore_max_fit_in, or a back strap too large for the
+    # drum, opens the MHA-DT-33 collar or the MHA-DT-01 drum with the
+    # adjustable set to the strap's reading less mate_ream_under_strap_in:
+    # that journal then takes its ideal aim (the reading less the clearance
+    # aim) and still slides in the mate, never past the drilled top.
+    import dt_alignment_pinion_spec as drum
+    import dt_pinion_arbor_geometry as geometry
+
+    p = _plan()["parameters"]
+    assert p["drilled_bore_max_in"] == pytest.approx(geometry.DRUM_BORE_MAX / IN)
+    assert p["mate_ream_under_strap_in"] == pytest.approx(
+        p["journal_clearance_aim_in"] - p["journal_drum_clearance_in"], abs=1e-6
+    )
+    # A tight drum is opened inside its own 5/16 drilled band, over the
+    # arbor's least drum bore, from each end to the middle.
+    assert 0.3125 < p["drum_tight_ream_in"] < p["drilled_bore_max_in"]
+    assert p["drum_tight_ream_in"] > p["drum_bore_min_fit_in"]
+    assert p["drum_ream_reach_in"] * IN >= drum.FACE_WIDTH / 2
+    # The cross hole's opened bore stays inside the callout's bond gap.
+    low = geometry.CROSSROD_MIN_CLEARANCE / IN
+    high = geometry.CROSSROD_MAX_CLEARANCE / IN
+    assert low < p["cross_ream_over_rod_in"] < high
+
+
 def test_the_bench_gauges_read_inside_the_drawings_bands():
     plan = _plan()
     p = plan["parameters"]

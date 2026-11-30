@@ -679,13 +679,13 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Mic each block's height at its four corners, .10 in in from the chamfers (the micrometer, to .0001)."
-inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005: ch-amplitude-bar-00-riser-face faced both tops at one Z in one clamping, each block on both matched parallels, so they are one plane parallel to their bottoms. Spread over .0005, every reading over {{process.riser_reface_floor_mm:in.3dot}}: do the next op. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
+inspection = "Every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005: ch-amplitude-bar-00-riser-face faced both tops at one Z in one clamping, each block on both matched parallels, so they are one plane parallel to their bottoms. Spread over .0005 or a reading over {{process.riser_height_max_mm:in.3dot}}, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do the next op. Otherwise outside (a pass cannot raise a low corner): scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Only if its spread failed (otherwise skip), once: stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, touch off T1 on the higher top again (`G10 L20 P1 Z.0020`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
+instruction = "Only if the check above sent you here (otherwise skip): stone the bottoms' burrs, set the blocks back on the parallels and clamp as above, touch off T1 on the higher top again (`G10 L20 P1 Z.0020`) and run ch-amplitude-bar-00-riser-face again ({{process.riser_face_mm:in.3dot}} more). Break the edges again."
 feed = "hand"
-inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Fails again: scrap the blocks and make a new riser from Setup 1."
+inspection = "Mic again as above: every reading {{process.riser_height_min_mm:in.3dot}}–{{process.riser_height_max_mm:in.3dot}}, all eight within .0005. Spread or a reading still over, with every reading {{process.riser_height_min_mm:in.3dot}} or more and the highest {{process.riser_reface_floor_mm:in.3dot}} or more: do this op again. Otherwise outside: scrap the blocks and make a new riser from Setup 1."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.riser_height_min_mm}}", "{{process.riser_height_max_mm}}"] }]
 
 [[setups]]
@@ -840,7 +840,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-02-foot-notch has ended with the spindle stopped (`M5`) and the saw raised clear beyond the moving jaw's side; confirm it has stopped. Then check the foot notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
-inspection = "Width {{cad.foot_notch_width_min_in:.3dot}}–{{cad.foot_notch_width_max_in:.3dot}}: the {{cad.foot_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.foot_notch_width_max_in:.3dot}} does not. Ledge (the L-side cheek) {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. A bar outside: mark it REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
+# A tight notch is widened by lifting Z0 by s and running the file again: s
+# (a few thousandths) is far under the second pass's rise, so the lower pass
+# runs inside the notch already cut, the ledge stays and only the far cheek
+# is cut back. A ledge out of band is the notch off centre: no stock to move.
+inspection = "Width {{cad.foot_notch_width_min_in:.3dot}}–{{cad.foot_notch_width_max_in:.3dot}}: the {{cad.foot_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.foot_notch_width_max_in:.3dot}} does not. Ledge (the L-side cheek) {{cad.foot_notch_ledge_min_in:.3dot}}–{{cad.foot_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. Width tight, every ledge in band: still clamped, `G10 L20 P1 Z(the DRO Z − s)` raises Z0 by s = {{cad.foot_notch_width_min_in:.3dot}} − the largest set block that enters + .001; run ch-amplitude-bar-02-foot-notch again and check all four again. Width over or a ledge outside (the notch's stock is gone): mark that bar REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.foot_notch_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_notch_ledge_band_mm}}" },
@@ -848,7 +852,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the foot notch's depth on each bar (ch-amplitude-bar-02-foot-notch's X travel from the X0 ch-amplitude-bar-01-foot-end faced, the same for every load)."
-inspection = "Depth {{cad.foot_notch_depth_min_in:.3dot}}–{{cad.foot_notch_depth_max_in:.3dot}} from the foot end: the calipers' depth rod. Outside: mark the bar REJECT and scrap it once unclamped; check X0 on the faced end and the saw's D before the next load."
+inspection = "Depth {{cad.foot_notch_depth_min_in:.3dot}}–{{cad.foot_notch_depth_max_in:.3dot}} from the foot end: the calipers' depth rod. Shallow: still clamped, `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 toward +X by it; run ch-amplitude-bar-02-foot-notch again and check again. Deep: mark the bar REJECT and scrap it once unclamped. Either way, check X0 on the faced end and the saw's D before the next load."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -1025,7 +1029,8 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load (each has its own saw Z0 touch-off), still clamped: ch-amplitude-bar-04-top-notch has ended with the spindle stopped (`M5`) and the saw raised clear beyond the fixed jaw's side; confirm it has stopped. Then check the top notch's width and ledge on all four bars (Z0 is touched on the P1 bar; the P2–P4 bars hold their ledges through the seat sweep, so each is checked), and the saw's witness lines."
-inspection = "Width {{cad.top_notch_width_min_in:.3dot}}–{{cad.top_notch_width_max_in:.3dot}}: the {{cad.top_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.top_notch_width_max_in:.3dot}} does not. Ledge (the R-side cheek) {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. A bar outside: mark it REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do Setup 3's first-load saw ops again before the next load."
+# A tight notch is widened as in Setup 3 (Z0 lifted by s, the file run again).
+inspection = "Width {{cad.top_notch_width_min_in:.3dot}}–{{cad.top_notch_width_max_in:.3dot}}: the {{cad.top_notch_width_min_in:.3dot}} gauge block enters across the notch, the {{cad.top_notch_width_max_in:.3dot}} does not. Ledge (the R-side cheek) {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}: the calipers' outside jaw tips across it. Witness lines unbroken. Width tight, every ledge in band: still clamped, `G10 L20 P1 Z(the DRO Z − s)` raises Z0 by s = {{cad.top_notch_width_min_in:.3dot}} − the largest set block that enters + .001; run ch-amplitude-bar-04-top-notch again and check all four again. Width over or a ledge outside (the notch's stock is gone): mark that bar REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do Setup 3's first-load saw ops again before the next load."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.top_notch_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.top_notch_ledge_band_mm}}" },
@@ -1033,7 +1038,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the top notch's depth on each bar (ch-amplitude-bar-04-top-notch's X travel from the X0 ch-amplitude-bar-03-top-end faced to, the same for every load)."
-inspection = "Depth {{cad.top_notch_depth_min_in:.2f}}–{{cad.top_notch_depth_max_in:.2f}} from the top end: the calipers' depth rod. Outside: mark the bar REJECT and scrap it once unclamped; check X0 on the faced end and the saw's D before the next load."
+inspection = "Depth {{cad.top_notch_depth_min_in:.2f}}–{{cad.top_notch_depth_max_in:.2f}} from the top end: the calipers' depth rod. Shallow: still clamped, `G10 L20 P1 X(the DRO X + the shortfall)` moves X0 toward −X by it; run ch-amplitude-bar-04-top-notch again and check again, then `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 back toward +X before the pin holes. Deep: mark the bar REJECT and scrap it once unclamped. Either way, check X0 on the faced end and the saw's D before the next load."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_notch_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -1136,7 +1141,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "The bars equal: on the surface plate against the Setup 4 stop, compare every finished bar with bar 1 as Setup 4 does (side by side, foot ends to the stop, the calipers' depth rod across the top ends' step, to .001)."
-inspection = "Every step {{process.compare_spread_max_mm:in.3dot}} or less: the 20 bars are equal by comparison (the method's own error; it says nothing about the printed ±.01). Over: compare it again; still over, scrap that bar and make another."
+inspection = "Every step {{process.compare_spread_max_mm:in.3dot}} or less: the 20 bars are equal by comparison (the method's own error; it says nothing about the printed ±.01). Over: compare it again. Still over, this bar's top end standing out: file it back square by the step, deburr and compare again, then its top notch's depth and pin hole's drop again as in Setup 5. Still over with bar 1's end standing out, or a depth or drop now out: scrap that bar and make another."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.compare_spread_max_mm}}"] }]
 feed = "hand"
 

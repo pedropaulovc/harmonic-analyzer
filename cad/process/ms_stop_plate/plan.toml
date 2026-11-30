@@ -328,7 +328,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Pilot depth in the block: drop the #49 drill into each pilot shank end first, so it bottoms where the point begins; the calipers' depth rod from the block face to the drill's end, subtracted from the drill's miked length."
-inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30, the title block's .XX row). Short: the next op. Deep: the block is out of its drawing: note the depth in the logbook, scrap the block and make another by its traveler, then pair it with a new plate from Setup 1."
+inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.073 ↧ .30, the title block's .XX row). Short: the next op. Deep: the block is out of its drawing (the drill has gone too far into it): note the depth in the logbook and scrap the block. The plate is good: keep it; make another block by its traveler (to its Setup 11) and run this setup again with this plate on it: its #49 pilots guide the drill."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
@@ -395,7 +395,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Each hole's size: the #40 drill's shank must not enter. The lower limit rests on the #41 drill that cut the hole (.096, miked before Setup 4)."
-inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the #40 shank (.098, miked) does not enter either hole; the #41 (miked .094–.098) cut it. The #40 enters: scrap the plate and make another from Setup 1."
+inspection = "Holes Ø{{cad.clearance_hole_1_dia_min_in:.3dot}}–{{cad.clearance_hole_1_dia_max_in:.3dot}}: the #40 shank (.098, miked) does not enter either hole; the #41 (miked .094–.098) cut it. The #40 enters: the hole is oversize: scrap the plate and make another from Setup 1. It pairs with this same block: Setup 3 again (the #49 runs in the block's pilots and cuts only the new plate), then on from Op 130."
 gauge_checks = [{ gauge = "ms-plate-hole-drill-shanks", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -440,5 +440,13 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Fit after blackening, once MHA-MS-02 is tapped: the plate on the block, pair marks together; both MHA-MS-VN-51 screws enter freely through the plate and their heads seat on it."
-inspection = "Both screws enter by hand and seat; the plate lies flat on the block. Tight: do not open the holes; wash them with the Cleaner-Degreaser and try again. Still tight: scrap the plate and make another from Setup 1."
+inspection = "Both screws enter by hand and seat; the plate lies flat on the block. Tight: wash the holes with the Cleaner-Degreaser and try again; still tight: the next op."
 gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. With the axes stopped, `G10 L20 P1 Z(the DRO Z − .3000)` raises Z0 .300; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."
+feed = "hand"

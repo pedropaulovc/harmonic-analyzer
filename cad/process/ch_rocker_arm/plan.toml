@@ -286,6 +286,10 @@ ref = "jig-files"
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[tools]]
 id = "steel-wool"
@@ -430,7 +434,7 @@ beam = "other"
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Each hub: its length L across the faces, calipers, {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}}." },
-  { kind = "stop", text = "Under {{process.hub_supply_length_min_in:.2dot}} or over {{process.hub_supply_length_max_in:.2dot}}: the hub is scrap (under, it cannot finish to length; over, its end would take more than the end mill's measured depth): make another." },
+  { kind = "stop", text = "Under {{process.hub_supply_length_min_in:.2dot}}: the hub is scrap (it cannot finish to length): make another. Over {{process.hub_supply_length_max_in:.2dot}} (its end would take more than the end mill's measured depth): file its parted face back flat and square, the lathe-faced end untouched, and measure again." },
 ]
 feed = "hand"
 
@@ -450,7 +454,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Hub n tight in strap n's hole, or shaking in it: try it in the next strap of the lot that has no hub yet and number the new pair. It fits none: the hub is scrap; make another. Never force a hub in, and never bond a pair that failed the dry fit." },
+  { kind = "stop", text = "Hub n tight in strap n's hole, or shaking in it: try it in the next strap of the lot that has no hub yet and number the new pair. It fits none: the hub is scrap (its land is not cut again); make another. Never force a hub in, and never bond a pair that failed the dry fit." },
 ]
 feed = "hand"
 
@@ -651,7 +655,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again; still out, the arm is scrap: note the readings in the logbook." },
+  { kind = "stop", text = "Either out: stop before the next arm, find X0 Y0 on the hub again and read the bore again. Still out: the Ø under alone, turn the F drill through by hand and read again; else the arm is scrap: note the readings in the logbook." },
 ]
 feed = "hand"
 
@@ -662,7 +666,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr and inspect"
-uses = ["files"]
+uses = ["files", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the hub length across both ends, end G's height over its strap face (the strap's mid-plane), the F bore through the hub, the #47 at its distance from the bore." }
@@ -686,7 +690,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "A hub length out of band or a bore the offcut does not pass: the arm is scrap; do not re-face or open the bore." },
+  { kind = "stop", text = "Hub length over: rub the second end (not datum G's) flat on the stone's 320 face and mic again. The offcut tight: turn the F drill through the bore by hand (never a larger size) and try again. Hub length under, or still out: the arm is scrap." },
 ]
 feed = "hand"
 
@@ -711,7 +715,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
-uses = ["steel-wool", "alcohol", "swabs"]
+uses = ["steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }
@@ -755,6 +759,6 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The offcut tight after blackening: do not open the bore. Blow the bore clean of steel wool strands and try again; still tight, the arm is scrap." },
+  { kind = "stop", text = "The offcut tight after blackening: blow the bore clean of steel wool strands and try again. Still tight: turn the F drill through the bore by hand (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the arm is scrap." },
 ]
 feed = "hand"

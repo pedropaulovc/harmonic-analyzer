@@ -181,7 +181,13 @@ drilling = "none"
 sizing = "other"
 feed = "hand"
 tool = "telescoping-gauges-starrett-s579gz"
-instruction = "Measure the MHA-DT-08 handle's butt counterbore with a telescoping gauge and the micrometer and write it on this sheet: the body is that counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}} (drawing note 2), inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. A counterbore needing a body outside that band: measure again; still outside, the handle is out of its drawing: turn no body and note the reading in the logbook."
+# A small counterbore is opened, not refused (owner ruling 2026-11-29,
+# failure actions): the handle's drawing prints it (.451) to its mate, and
+# its own work bores it with the lathe boring bar; a large one leaves no
+# body inside the cup's band, so that handle is remade.
+instruction = "Measure the MHA-DT-08 handle's butt counterbore with a telescoping gauge and the micrometer and write it on this sheet: the body is that counterbore less {{cad.outer_clearance_min_in:.3dot}}–{{cad.outer_clearance_max_in:.3dot}} (drawing note 2)."
+inspection = "The body inside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}. A counterbore needing a body under Ø{{cad.outer_dia_min_in:.3dot}}: bore the handle's counterbore larger until it needs a body inside that band, then measure it again. One needing a body over Ø{{cad.outer_dia_max_in:.3dot}}: that handle is scrap; turn the body to the next handle's counterbore."
+gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"

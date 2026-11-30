@@ -586,7 +586,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the pocket's floor, on the blank against the fixed jaw (the one carrying H)."
-inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face: the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H. Outside: measure again on the slot's far side; still outside: this load's four are scrap. Check Z0 (Op 170) before four new blanks go in."
+inspection = "Web near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's B face: the calipers' depth rod from the hub across to the floor beside it. Write the reading O beside H. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = {{process.plate_offset_mm:in.3dot}} − O; run ch-channel-lever-02-pocket-b again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the floor cut too deep): this load's four are scrap; check Z0 (Op 170) before four new blanks go in."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_band_mm}}" }]
 
 [[setups.operations]]
@@ -635,7 +635,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: slide the 1/4 in ground bar offcut (the MHA-CH-04 bar) through each of the four bores by hand. The program drills every bore the same way, D then F; every lever is tried again after blackening (Op 640)."
-inspection = "The offcut slides through each of the four bores. Tight in one: that blank is scrap; mic the F drill (.2570) and change it if it is under before the next load."
+inspection = "The offcut slides through each of the four bores. Tight in one: mic the F drill (.2570) and change it if it is under, then turn the F drill through that bore by hand and try again. Still tight: that blank is scrap."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -765,7 +765,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "First load only, still clamped: the pocket's depth on the blank carrying H and O (the load's lowest number, now against the moving jaw)."
-inspection = "From the hub's A face down to the pocket's floor: H − O − .120 to H − O − .114 (the web .114–.120 on this blank). At H .3005 and O .091: .0895–.0955. The calipers' depth rod. Outside: measure again on the slot's far side; still outside: this load's four are scrap. Do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
+inspection = "From the hub's A face down to the pocket's floor: H − O − .120 to H − O − .114 (the web .114–.120 on this blank). At H .3005 and O .091: .0895–.0955. The calipers' depth rod. Outside: measure again on the slot's far side. Still under: `G10 L20 P1 Z(the DRO Z + s)` lowers Z0 by s = H − O − {{process.plate_thickness_mm:in.3dot}} − the reading; run ch-channel-lever-05-pocket-a again, then `G10 L20 P1 Z(the DRO Z − s)` raises Z0 back; measure again. Still over (the web cut too thin): this load's four are scrap. Do not run ch-channel-lever-06-outline on them; check Z0 before the next load."
 gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 
 [[setups]]
@@ -846,7 +846,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect each lever: hub and web thickness, the web's offset, the tab stubs."
-inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} thick and web {{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick (the micrometers); the web's near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's near face (the calipers' depth rod from the hub's B face across to the web beside it); no tab stub standing proud (file it). Outside: that lever is scrap; make another from Setup 1."
+inspection = "Hub {{cad.hub_far_face_length_min_in:.4dot}}–{{cad.hub_far_face_length_max_in:.4dot}} thick and web {{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick (the micrometers); the web's near face {{cad.plate_near_face_offset_min_in:.3dot}}–{{cad.plate_near_face_offset_max_in:.3dot}} below the hub's near face (the calipers' depth rod from the hub's B face across to the web beside it); no tab stub standing proud (file it). Hub over: rub its A face flat on the stone's 320 face (B carries the offset) and mic again. Hub under, or the web or the offset outside: that lever is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.hub_far_face_length_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.plate_far_face_thickness_band_mm}}" },
@@ -855,7 +855,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "The lowest-numbered lever of each load only (the flip's registration and the proved outline): its hub, bar and tip. The other levers are not gauged on these: the proved program's path holds them."
-inspection = "Hub Ø{{cad.hub_dia_min_in:.2dot}}–{{cad.hub_dia_max_in:.2dot}}, bar {{cad.outline_bar_height_min_in:.2dot}}–{{cad.outline_bar_height_max_in:.2dot}} high at 5.50 from the bore's centre (the drawing's station; the bar tapers past it) and the tip's wall round the spring hole at least .060 (the calipers). Outside: measure the load's other three; each outside is scrap. The roots are not gauged: the 1/8 in cutter's own R.0625 holds them in the drawing's R{{cad.outline_root_corner_r_min_in:.3dot}}–{{cad.outline_root_corner_r_max_in:.3dot}}."
+inspection = "Hub Ø{{cad.hub_dia_min_in:.2dot}}–{{cad.hub_dia_max_in:.2dot}}, bar {{cad.outline_bar_height_min_in:.2dot}}–{{cad.outline_bar_height_max_in:.2dot}} high at 5.50 from the bore's centre (the drawing's station; the bar tapers past it) and the tip's wall round the spring hole at least .060 (the calipers). Outside: measure the load's other three. Hub or bar over: file it back evenly into its band with the smooth file and measure again. Under, or the tip's wall under .060: that lever is scrap. The roots are not gauged: the 1/8 in cutter's own R.0625 holds them in the drawing's R{{cad.outline_root_corner_r_min_in:.3dot}}–{{cad.outline_root_corner_r_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hub_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.outline_bar_height_band_mm}}" },
@@ -899,5 +899,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over each lever, no bare spot and no coating wiping off. Fit after blackening: the 1/4 in ground bar offcut still slides through the bore. Tight: scrape any burr off the bore's mouths and try again; still tight: that lever is scrap (never open the bore past F)."
+inspection = "An even blue-black all over each lever, no bare spot and no coating wiping off. Fit after blackening: the 1/4 in ground bar offcut still slides through the bore. Tight: scrape any burr off the bore's mouths and try again; still tight: turn the F drill through the bore by hand, swab it with the solution as above and try again (never open the bore past F); still tight: that lever is scrap."
 gauge_checks = "other"

@@ -319,7 +319,7 @@ gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_mi
 
 [[setups.operations]]
 instruction = "Mic the blank's thickness at both ends and the middle, and its width at the middle. Pick the better wide face as the OUTBOARD face and the straighter edge as the TOP edge; mark O on the outboard face and T on the top edge with marking fluid at the blank's left end (the hub end): O up, T away from you."
-inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied (drawing note 1), this traveler's incoming-stock gate. Outside either: mike again; still outside, the bar is not the drawing's: make no arm from it and note the readings in the logbook."
+inspection = "Every thickness reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} and the width .996–1.004: the bar as supplied (drawing note 1), this traveler's incoming-stock gate. Outside either: the bar is not the drawing's; make no arm from it, saw the blank from another length of bar and mike it here again. Note the readings in the logbook."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
   { gauge = "micrometers", band_mm = [25.2984, 25.5016] },
@@ -401,7 +401,9 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Blow out the chips. Seat: telescoping gauge and micrometer across it at two places 90° apart, mid-thickness. Write both readings on a tag wired to the arm (the pivot-station check uses them); MHA-DT-31's seat is later turned to this arm by trial (drawing note 2), so the arm goes with it to the lathe."
 feed = "hand"
-inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Out: measure again; still out, scrap the blank and make another from Setup 1 (do not re-cut)."
+# A tight seat is cut again in the same hold (owner ruling 2026-11-29,
+# failure actions): the file's helix again is a spring pass; over is scrap.
+inspection = "Seat Ø{{cad.hub_seat_dia_min_in:.3dot}}–{{cad.hub_seat_dia_max_in:.3dot}}, both readings. Under: still clamped, run dt-crank-arm-01-hub-end again to its `M6 T2` and Reset there (a spring pass round the seat; the round cuts air); gauge again. Over, or still under: scrap the blank and make another from Setup 1."
 gauge_checks = [
   { gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.hub_seat_dia_band_mm}}" },
@@ -581,19 +583,19 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_ba
 [[setups.operations]]
 instruction = "Anchor edge offset: a #50 shank in the anchor hole; calipers from the T edge to the shank's far side, less half the shank's miked diameter."
 feed = "hand"
-inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: measure again; still out, scrap the arm and make another from Setup 1."
+inspection = "Anchor {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from the T edge. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Anchor station along the arm: the #50 shank still in; calipers from the hub end's tip (on the seat's axis line, R.50 from the axis, cut with the seat) to the shank's far side, less .500 and half the shank."
 feed = "hand"
-inspection = "Anchor {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} along the arm from the seat's axis. Out: measure again; still out, scrap the arm and make another from Setup 1."
+inspection = "Anchor {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} along the arm from the seat's axis. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.anchor_tap_station_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Countersink: the arm on the surface plate, O face up. Zero the height gauge on the O face beside the pivot hole. Stand the .118 minus pin end-down in the countersink and read its top; less the pin's miked length, that is where the pin's end sits (90° cone: (rim − pin)/2 below the face)."
 feed = "hand"
-inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: read again; still lower, scrap the arm (the drawing's MAX) and make another from Setup 1."
+inspection = "The pin's end at most (.122 − pin)/2 below the O face: .0020 with a .1180 pin, .0021 with a .1178 pin (rim at most Ø{{cad.pivot_tap_countersink_dia_max_in:.3dot}}). Lower: scrap the arm (the drawing's MAX, cut away) and make another from Setup 1."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
   { gauge = "height-gauge", band_mm = ["{{cad.pivot_tap_dia_mm}}", "{{cad.pivot_tap_countersink_dia_max_mm}}"] },
@@ -602,7 +604,7 @@ gauge_checks = [
 [[setups.operations]]
 instruction = "Pivot station: a #43 shank in the pivot hole; outside jaws from the seat's near wall to the shank's far side, plus half the seat's tagged diameter, less half the shank."
 feed = "hand"
-inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: measure again; still out, scrap the arm and make another from Setup 1."
+inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_station_max_in:.2dot}} from the seat's axis. Out: scrap the arm (a hole cannot move) and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pivot_tap_station_band_mm}}" }]
 
 [[setups.operations]]

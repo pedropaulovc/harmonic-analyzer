@@ -508,7 +508,10 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A reamed bore whose readings spread wider: read it again, the gauge rocked through square each time. An MHA-DT-31 reading outside .375–.379: that hub is out of its drawing; finish no stub to it, scrap it and make another hub, then read its bore. MHA-DT-05's two bores still more than .0013 apart: that post is out of its drawing (both bores .4385 +.0005/0); finish no journal to it, scrap it and make another post. The other diameters may be finished."
+# A tight mate's bore is opened in its own traveler before it is scrapped
+# (owner ruling 2026-11-29, failure actions): the hub over its 3/8 drill by
+# hand (dt_crank_hub's bench op), the post's bore with its .4385 reamer.
+instruction = "A reamed bore whose readings spread wider: read it again, the gauge rocked through square each time. An MHA-DT-31 reading under .375: turn the hub down over its 3/8 drill by hand again, as its own bench op does, and read it again; over .379: that hub is scrap; make another and read its bore before the stub is finished. MHA-DT-05's two bores still more than .0013 apart: the smaller goes through its .4385 reamer again, then read both; one over .4390: that post is scrap; make another before the journals are finished. The other diameters may be finished."
 
 [[setups.operations]]
 cut_kind = "other"

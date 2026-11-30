@@ -43,7 +43,8 @@
 # the packing between the plates and the moving jaw, and one of the owned
 # HHIP screw jacks under the strap's free end
 # (fixtures.screw-jacks-hhip-3901-0076). The mill is tied up for the 24 h
-# cure (Setups 5-6): plan it for a day the mill is not needed.
+# cure (Setups 5-6), 48 h if the 638 is still wet at 24 h (owner ruling
+# 2026-11-29): plan it for days the mill is not needed.
 #
 # FLAGGED: to buy: the Birchwood Casey Cleaner-Degreaser
 # (consumables.cleaner-degreaser-birchwood-casey, to_order), needed from
@@ -100,7 +101,7 @@ title = "This job"
 rows = [
   ["Faces", "The strap's back (the drawing's back, away from the plates) and front (the plates' side); every face is the bar's as supplied."],
   ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
-  ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure)."],
+  ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure; 48 h if the 638 is still wet at 24 h)."],
 ]
 
 [cad]
@@ -516,7 +517,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
-uses = ["hacksaw", "air-chamfer-steel"]
+uses = ["hacksaw", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/loose.svg", alt = "The strap off its frame, back face up, with its screw hole near the top end, and the two loose plates, each with its bond end marked B; the widths and lengths the calipers read." }
@@ -546,7 +547,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect the strap: its top end's run and its foot's width, the screw hole, the tab stubs."
-inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved pn-pen-hanger-01-strap path; the rise is read on the DRO in Setup 6. A stub proud: file it flush. Any other miss: scrap the strap and make another (Setup 1, its blank; Setup 2)."
+inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} across and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub standing proud. The strap's rise and taper and the hole's place are held by the proved pn-pen-hanger-01-strap path; the rise is read on the DRO in Setup 6. A stub proud: file it flush. Top end or foot over: file the inner edge there straight with the smooth file (never the outer edge: it bears on the fixed jaw in Setup 5) into its band; measure again. The shank refused: deburr both mouths again; still refused: turn the #15 drill through by hand in the T-handle tap wrench and try again. Under a band, or the hole not round: scrap the strap and make another (Setup 1, its blank; Setup 2)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.top_end_top_run_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_bottom_width_band_mm}}" },
@@ -554,7 +555,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Inspect each plate: its width, its length (the drawing's reach from the strap's front), its B end, and the two plates' lengths against each other."
-inspection = "Width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} and length {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} (the calipers), the two lengths within .008 of each other (Setup 6 cuts both slots from the longer plate's end); the B end square: held on a 1-2-3 block's face on the surface plate, no light under it. Long, or lengths .008 apart or more: file the longer plate's far end (never its B end) down within its band. Short, width out, or light: scrap that plate; saw two plate blanks (Setup 1) and run Setup 3 again."
+inspection = "Width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} and length {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} (the calipers), the two lengths within .008 of each other (Setup 6 cuts both slots from the longer plate's end); the B end square: held on a 1-2-3 block's face on the surface plate, no light under it. Long, or lengths .008 apart or more: file the longer plate's far end (never its B end) down within its band. Width over: file one long side straight and square to the faces with the smooth file into its band. Light: stone the B end square on the two-grit stone's 320 face. Measure again after either. Short, or width under: scrap that plate; saw two plate blanks (Setup 1) and run Setup 3 again."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.guide_plates_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_plates_reach_band_mm}}" },
@@ -615,9 +616,15 @@ gauge_checks = "other"
 instruction = "After 1 h: slide the 1.000 block out gently, without disturbing the plates or the strap, and peel its paper off; paper held at the joint line: tear it away and scrape the residue off the foot end and the lower plate's outer face with the deburring tool, keeping them flush. Wipe the gauge stack and the block with the degreaser, then oil them. Leave the vise closed and untouched for the rest of the 24 h cure."
 feed = "hand"
 
+# Owner ruling 2026-11-29 (#3870 failure actions): wet at 24 h waits
+# another 24 h, then the same check. 638 is anaerobic: what stays wet in air
+# at a held joint's edge never cures (Loctite 638 TDS), so a plate held fast
+# with no gap goes on. Cured 638 parts only hot, at about 250 °C (TDS), and
+# the shop keeps no heat source (no torch, #2435; heat-treat kit not kept,
+# #2527): a plate cured off its seat scraps the hanger.
 [[setups.operations]]
 instruction = "At 24 h from the bond: the cure is done (drawing note 2: slots after the 24 h cure). Leave everything clamped for Setup 6."
-inspection = "No 638 wet at any joint's edge (a toothpick); no gap at either plate's B end (light behind it). Wet or a gap: the bond is not held; scrap the hanger, strap and plates, and make a new one from Setup 1, as Setup 7 says."
+inspection = "No 638 wet at any joint's edge (a toothpick); no gap at either plate's B end (light behind it). Wet: leave everything clamped, the shop at room temperature, another 24 h; then the toothpick and the light again. Still wet, or a gap: open the vise .02 and push each plate along the strap with a finger. Held, no gap: the wet is 638 left in air at the edge, which never cures: wipe it off, close the vise snug, both plates' outer sides on the fixed jaw, and go on. A plate that moves: lift it off, scrape both faces clean and bond it again from this setup's degreasing on, the strap and a held plate left in place. Held with a gap: scrap the hanger, strap and plates (cured 638 parts only hot), and make a new one from Setup 1."
 gauge_checks = "other"
 
 [[setups]]
@@ -639,18 +646,23 @@ instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm), from −Y b
 instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face from −Y, clear of the plates: `G10 L20 P1 Y-.1000`. Then on the lower plate's outer face, its tip .10 below the plate's far end, from −X: `G10 L20 P1 X-.1000`."
 feed = "hand"
 
+# Filing the top end back moves the screw hole's drop (.20 printed, the
+# hole .197 from the top end) by the same: at most .005 keeps it in band.
 [[setups.operations]]
 instruction = "Read the strap's rise and the upper plate's place on the X DRO, the edge finder (900 rpm) on the strap's top end from +X, then on the upper plate's face toward the top end, from +X."
-inspection = "Rise (the top end's X less the edge finder's .100 radius, from the foot end X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper plate's drop (the top end's X less the upper plate's face X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger, strap and plates, and make a new one from Setup 1."
+inspection = "Rise (the top end's X less the edge finder's .100 radius, from the foot end X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper plate's drop (the top end's X less the upper plate's face X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots. Either over, neither under: unclamp, file the strap's top end back square by the excess, at most .005 (the screw hole's drop shrinks with it), clamp it again as Holding says, take X0 and Y0 again and read both again. Under, or still outside: scrap the hanger, strap and plates (the bonded plates part only hot), and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.guide_plates_upper_drop_band_mm}}" },
 ]
 
+# Z0 half the difference below the higher end puts each slot within half
+# of it of the .420 drawn depth: .018 apart leaves both .001 inside the
+# drawing's ±.010 (owner ruling 2026-11-29: rework inside the drawing).
 [[setups.operations]]
 instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one."
 instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: `G10 L20 P1 Z.0020`."
-inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: do not cut the slots; scrap the hanger, strap and plates, and make a new one from Setup 1."
+inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More, up to .018: set Z0 half the difference below the higher end instead (on it, `G10 L20 P1 Z(.0020 + half the difference)`): both slots then fall inside that band. More than .018: check the jack just touches the strap and touch both again; still more: do not cut the slots; scrap the hanger, strap and plates (a plate stands proud on cured 638, which parts only hot), and make a new one from Setup 1."
 gauge_checks = "other"
 feed = "hand"
 
@@ -690,7 +702,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect each plate: the slot's depth from the plate's far end, the outer arm beside it (the drawing's dimensioned arm, from the plate's outer side to the slot), and the upper plate's overhang past the strap's outer edge."
-inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} (the calipers' depth rod); outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} wide (the calipers' outside jaws, from the plate's outer side to the slot wall; the inner arm is what the plate and slot leave: not gauged); the upper plate's outer side {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}} past the strap's outer edge (the calipers' step). Outside: scrap the hanger, strap and plates, and make a new one from Setup 1."
+inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} (the calipers' depth rod); outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} wide (the calipers' outside jaws, from the plate's outer side to the slot wall; the inner arm is what the plate and slot leave: not gauged); the upper plate's outer side {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}} past the strap's outer edge (the calipers' step). A slot shallow, the other with that much room under {{cad.slots_depth_max_in:.3dot}}: clamp the hanger again as Setup 6's Holding says, take its X0, Y0 and Z0 again (Z0 as before), lower Z0 by the shortfall and run pn-pen-hanger-03-slots again; measure again. Otherwise outside: scrap the hanger, strap and plates (the slots are cut and the plates part only hot), and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.slots_arm_width_band_mm}}" },
@@ -712,7 +724,7 @@ tool = "feelers"
 drilling = "none"
 sizing = "other"
 instruction = "Drawing note 2 and the slots' clearance, on the pen rod MHA-PN-04: hold the hanger upright by the strap's edges, its top end up and the plates' slots facing you, and lower the rod into the upper plate's slot from above. Then lay the {{cad.slots_fit_feeler_in:.3dot}} feeler leaf flat on one side of the rod and try rod and leaf together into each slot, at its mouth and at its floor."
-inspection = "The rod slides down through both slots under its own weight; with the {{cad.slots_fit_feeler_in:.3dot}} leaf beside it, it enters neither slot (the drawing's CLEARANCE {{cad.slots_fit_feeler_in:.3dot}} MAX). Tight: deburr the slots' edges again and try again. Still tight, or rod and leaf enter a slot: scrap the hanger, strap and plates, and make a new one from Setup 1."
+inspection = "The rod slides down through both slots under its own weight; with the {{cad.slots_fit_feeler_in:.3dot}} leaf beside it, it enters neither slot (the drawing's CLEARANCE {{cad.slots_fit_feeler_in:.3dot}} MAX). Tight: deburr the slots' edges again and try again. Still tight: clamp it again and take its zeros as for a shallow slot above, and run pn-pen-hanger-03-slots once more at the same Z0 (a spring pass: it takes off what the cutter's push left); deburr and try again. Still tight, or rod and leaf enter a slot: scrap the hanger, strap and plates (the slots are cut in line to the rod and the plates part only hot), and make a new one from Setup 1."
 # A fit-up, not a measured band: the rod's free slide is the GO, the single
 # leaf the NO-GO. A [0, .007] band would start below the feeler set's .0015
 # thinnest leaf, so prechips' gauge_capability could not hold it.
@@ -756,5 +768,5 @@ feed = "hand"
 [[setups.operations]]
 instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
 feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: blow the steel wool's strands out of the slots and try again; still tight: scrap the hanger as in Setup 7."
+inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. A plate moves: scrap the hanger as in Setup 7. Tight: blow the steel wool's strands out of the slots, swab them with alcohol and try again; still tight: the spring pass as in Setup 7, then blacken the slots again from the alcohol wipe on; still tight: scrap the hanger as in Setup 7."
 gauge_checks = "other"

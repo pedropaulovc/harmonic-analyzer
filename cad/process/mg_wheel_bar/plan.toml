@@ -282,7 +282,7 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Mic the bar's thickness (3/8) and width (1-1/4) at its end and 10 in along it."
-inspection = "Thickness {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (it is the finished depth: never cut); width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside: stop, the programs assume this section."
+inspection = "Thickness {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (it is the finished depth: never cut); width {{process.bar_width_min_mm:in.3dot}}–{{process.bar_width_max_mm:in.3dot}}. Outside: the programs assume this section; take the blank from a stretch of the bar that mikes inside both, or from another bar."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.back_face_depth_band_mm}}" },
   { gauge = "micrometers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
@@ -537,7 +537,7 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "File done, still clamped: the length."
 instruction_detailed = "Edge finder (900 rpm, console) on the right end from the right: the work X DRO reads the length + .100."
-inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Outside: scrap it and make another from Setup 1 (both ends count from the one milled left end)."
+inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}: the DRO {{process.length_dro_min_mm:in.3dot}}–{{process.length_dro_max_mm:in.3dot}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -614,7 +614,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole sizes: the pin gauges in the hanger hole and in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore."
-inspection = "Hanger hole Ø{{cad.hanger_hole_dia_min_in:.3dot}}–{{cad.hanger_hole_dia_max_in:.3dot}}: the .180 pin enters (GO), the .184 does not (NO-GO). Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. Outside: scrap it and make another from Setup 1."
+inspection = "Hanger hole Ø{{cad.hanger_hole_dia_min_in:.3dot}}–{{cad.hanger_hole_dia_max_in:.3dot}}: the .180 pin enters (GO), the .184 does not (NO-GO). Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. A GO that will not enter: turn that hole's own drill through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.hanger_hole_dia_band_mm}}" },
   { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
