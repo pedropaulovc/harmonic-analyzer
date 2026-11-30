@@ -22,7 +22,7 @@ pd-rack-pinion:
       finding: "runout callout over-specified (rule 5)"
       reason: "tooth-space radial runout to the actual running bore, measured with a calibrated pin, is the owner gear-tooth critical class; the assembled running datum is the feed pinion bore (owner-accepted). Owner ruling 2026-11-20 (Pedro), #2665, in his words: \"Follow recommendations unless noted otherwise\"; the recommendation he accepted: \"12 spaces plus the OD check; once-a-turn runout is caught by any evenly spaced sample.\" Owner ruling 2026-11-21 (Pedro), #2665: \"the MHA-PD-06 part sheet changes to 12 spaces too, so the sheet agrees with the accepted 12-space check\""
     - id: "RV-03"
-      kind: "accept"
+      kind: "minor"
       where: "the #0-80 taps' note 2, its last sentence: WALL .049 MIN TO BORE (the front-face web; the rear .054)"
       finding: "tap-to-bore web .0495 finished at the worst case (front face; .0545 at the rear, .0685 unbroken), below the .060 floor (rule 17)"
       reason: "owner ruling 2026-11-29 (#3902): video-faithful disc hub, accept thin walls. Owner ruling 2026-11-29 H2 (#3902, operation video 3:35 t215), refined for rules 17/18: BC .70 per video .69, spigot/disc bore reduced. The taps transfer from the MHA-PD-17 flange's three #51 holes on BC .70 (was .75); the bore is reamed .480 (tools.reamer-4800, to order; was .501 on the .5010 reamer), the smallest that keeps the hub's spigot wall at the .060 floor (MHA-PD-17 RV-02), and analysed +.002/0 so MHA-PD-00 can set the disc central. The webs pay the bore's front chamfer leg and the tap's countersink at the front face, the .004 break at the rear. pd_rack_pinion_spec.TAP_TO_BORE_WALL_FINISHED holds the worst case at TAP_TO_BORE_WALL_ACCEPTED_MIN, .049, or over (owner-accepted)"

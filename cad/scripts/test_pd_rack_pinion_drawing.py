@@ -172,7 +172,7 @@ def test_the_package_declares_the_tap_web_the_sheet_prints() -> None:
     last (rule 20)."""
     exceptions = _config.parts("pd-rack-pinion")["machinist_exceptions"]
     (entry,) = [entry for entry in exceptions if entry["id"] == "RV-03"]
-    assert entry["kind"] == "accept"
+    assert entry["kind"] == "minor"
     assert spec.TAP_WALL_TEXT in entry["where"]
     assert "#3902" in entry["reason"]
     assert "video-faithful disc hub, accept thin walls" in entry["reason"]

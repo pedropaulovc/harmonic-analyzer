@@ -562,7 +562,7 @@ def test_the_package_declares_each_owner_accepted_shortfall() -> None:
         ("RV-07", spec.SET_SCREW_TAP_WALL_TEXT),
         ("RV-08", spec.OIL_HOLE_WALL_TEXT),
     ):
-        assert exceptions[rv]["kind"] == "accept", rv
+        assert exceptions[rv]["kind"] == "minor", rv
         assert text in exceptions[rv]["where"], rv
         assert exceptions[rv]["reason"].startswith("owner ruling 2026-11-29 (#3902)"), rv
     assert ".021" in exceptions["RV-09"]["finding"]
