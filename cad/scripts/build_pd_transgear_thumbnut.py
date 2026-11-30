@@ -17,8 +17,9 @@ seat face on the Top Plane (y = 0), rim at y = OVERALL_LENGTH.
 * ``NeckProfile``: the concave neck, one arc from the seat face's edge in to
   the waist and out to the head's rear face, revolved onto that face (owner
   ruling 2026-11-29 (#3902, operation video 2:07/3:35)).  Its dimensions
-  are the seat Ø, the waist Ø (to a construction line tangent to the arc
-  at its innermost point) and the neck's length from the seat face; the
+  are the seat Ø, the waist Ø (to the arc's innermost point, the end of a
+  construction radius drawn level from the arc's centre) and the neck's
+  length from the seat face; the
   arc's radius, which those fix, is a driven reference.
 * ``ThreadBore``: one Hole Wizard 1/4-20 UNC-2B tapped hole, through all
   from the seat face.
@@ -371,12 +372,18 @@ def build(adapter) -> dict[str, str]:
     # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): one arc
     # from the seat face's edge (Ø.55) in to the Ø.40 waist and out to the
     # head's rear face (Ø.55 again).  Constraint accounting (8 unknowns: the
-    # seat edge's radius, the arc's centre and top end, the tangent line's
-    # station and both its ends): the arc's own equal radii (1), its top end
-    # over its seat end (1), the tangent line on the arc (1), its ends level
-    # with the seat face and the neck's top (2), and the seat Ø, the waist
-    # Ø and the neck's length (3).  The radius those fix is made while the
-    # sketch is still free and turned driven at once: a reference.
+    # seat edge's radius, the arc's centre and top end, and the waist
+    # radius's two ends): the arc's own equal radii (1), its top end over its
+    # seat end (1), the waist radius from the arc's centre (2), level (1) and
+    # ending on the arc (1), and the seat Ø, the waist Ø and the neck's length
+    # (3).  The waist Ø runs from the axis to a sketch point, the waist
+    # radius's end, as the crank handle's waist does: dimensioned to a
+    # construction line tangent at the waist, AddSpecificDimension's doubled
+    # type came back single (farm run 20261130T103659311Z, "WaistDia: new
+    # dimension is not diametric"; both selected lines were construction
+    # lines, so either could be read as the axis).  The radius those fix is
+    # made while the sketch is still free and turned driven at once: a
+    # reference.
     neck = SketchDims()
     check("create_sketch neck profile", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -396,11 +403,12 @@ def build(adapter) -> dict[str, str]:
     close_line = check(
         "neck closure", adapter.add_line(0.0, HEAD_REAR_Y, 0.0, 0.0)
     )
-    waist_line = check(
-        "waist tangent", adapter.add_line(WAIST_R, 0.0, WAIST_R, HEAD_REAR_Y)
+    # Drawn from the centre toward the axis, it ends at the waist.
+    waist_radius = check(
+        "waist radius", adapter.add_line(*NECK_CENTRE, WAIST_R, NECK_CENTRE[1])
     )
     set_sketch_direct_db(adapter, False)
-    _as_construction(adapter, waist_line)
+    _as_construction(adapter, waist_radius)
     for label, first, second in (
         ("seat-arc", f"{seat_line}.end", f"{neck_arc}.end"),
         ("arc-top", f"{neck_arc}.start", f"{top_line}.start"),
@@ -415,31 +423,25 @@ def build(adapter) -> dict[str, str]:
         ("neck top", top_line, "horizontal"),
         ("neck closure", close_line, "vertical"),
         ("neck axis", neck_axis, "vertical"),
-        ("waist tangent", waist_line, "vertical"),
+        ("waist radius", waist_radius, "horizontal"),
     ):
         check(label, adapter.add_sketch_constraint(entity, None, relation))
     anchor_point_to_origin(
         adapter, f"{seat_line}.start", 0.0, 0.0, "seat face on the axis"
     )
     for label, first, second, relation in (
-        ("waist tangent on the arc", waist_line, neck_arc, "tangent"),
+        (
+            "waist radius from the arc's centre",
+            f"{waist_radius}.start",
+            f"{neck_arc}.center",
+            "coincident",
+        ),
+        ("waist radius ends on the arc", f"{waist_radius}.end", neck_arc, "coincident"),
         (
             "neck top over the seat edge",
             f"{neck_arc}.start",
             f"{neck_arc}.end",
             "vertical_points",
-        ),
-        (
-            "waist tangent from the seat face",
-            f"{waist_line}.start",
-            "origin",
-            "horizontal_points",
-        ),
-        (
-            "waist tangent to the neck top",
-            f"{waist_line}.end",
-            f"{top_line}.end",
-            "horizontal_points",
         ),
     ):
         check(label, adapter.add_sketch_constraint(first, second, relation))
@@ -454,7 +456,7 @@ def build(adapter) -> dict[str, str]:
     )
     neck.record("SeatDia", '"SeatDia"')
     add_diametric_linear_dimension(
-        adapter, neck_axis, waist_line, (WAIST_R, -8.0), "WaistDia"
+        adapter, neck_axis, f"{waist_radius}.end", (WAIST_R, -8.0), "WaistDia"
     )
     neck.record("WaistDia", '"WaistDia"')
     dimension_between(
