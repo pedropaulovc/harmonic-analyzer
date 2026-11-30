@@ -395,7 +395,7 @@ inspection = "Still clamped: no unfaced patch left on the top, by eye."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "An unfaced patch left: `G10 L20 P1 Z(the DRO Z + .0100)`. Run sm-knife-mount-01-back again."
+instruction = "An unfaced patch left: `G10 L20 P1 Z(the DRO Z + .0100)`. Run sm-knife-mount-01-back again and look again."
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face K. Next piece: this setup again from its probe touches."
