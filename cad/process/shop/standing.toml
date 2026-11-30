@@ -98,7 +98,7 @@ rows = [
   # AN E-STOP: reboots controller; motors/spindle NOT cut. After: reconnect
   # CNCjs, re-home. For a stop use CNCjs feed hold (!) or Ctrl-X." The switch
   # is the controller's 2-pin EN-GND header (cnc.toml pm-30mv-controller reset).
-  ["Feed Hold", "Then Reset, axes stopped: `G54` kept, no homing; run the file again from its start (cuts made cut air). The reset switch is no E-stop: home after it."],
+  ["Feed Hold", "Then Reset with the axes stopped: position and `G54` are kept, no homing; run the file again from its start (cuts made cut air). The reset switch is no E-stop: home after it."],
   # "Press Cycle Start only with hands clear": delegated ruling 2026-11-26
   # (Main), no precedent, owner review #2144 (D43). The sentence was in the
   # plans' notes (ms_stop_block: "At every M6 stop ... press Cycle Start only

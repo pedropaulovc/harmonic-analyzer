@@ -762,7 +762,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the plate's underside, from Setup 5's reading and the 3D probe touched on P over the miked spot."
-instruction_detailed = "MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in). 3D probe, ball over P: `G10 L20 P1 Z(the reading)`."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X{{process.z_touch_x_mm:in.4dot}} Y{{process.z_touch_y_mm:in.4dot}}` (the miked spot: the middle of the FRONT edge, {{process.z_touch_inset_in:fraction}} in in), ball over P: `G10 L20 P1 Z(the reading)`. Probe out."
 feed = "hand"
 
 [[setups.operations]]

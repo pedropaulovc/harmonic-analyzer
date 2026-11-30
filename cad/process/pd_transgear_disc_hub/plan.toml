@@ -609,7 +609,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the flange's rear face, the 3D probe at X0 Y.3937, clear of the spigot and the holes."
-instruction_detailed = "MDI `G0 X0 Y.3937`. 3D probe, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
+instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X0 Y.3937`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
 feed = "hand"
 
 [[setups.operations]]
