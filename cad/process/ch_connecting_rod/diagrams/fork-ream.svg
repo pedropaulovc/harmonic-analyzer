@@ -27,6 +27,6 @@
   <text class="label" x="470" y="380">fork 2 the same, at Y −3.0000</text>
   <rect class="fixture-plate" x="20" y="215" width="39.2" height="96"/>
   <text class="label-on-clamp" x="66" y="268">fixed jaw (behind)</text>
-  <text class="label" x="20" y="330">support plate (ends X 152.4)</text>
+  <text class="label" x="20" y="330">support plate (ends at X 6.0000)</text>
   <text class="label-on-clamp" x="66" y="234">Z0: D, the plate's top level</text>
 </svg>
