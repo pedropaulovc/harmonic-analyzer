@@ -357,9 +357,9 @@ requirement(
     },
 )
 # The keyseat (end view): S from its floor to the seat's far side at .001
-# with its explicit band, the width a reference (note 1: the bonded key
-# slides in), the end radius's centre set from the shoulder at .XX, the
-# floor corners R.004 MAX. ``at`` is the end radius's centre on the floor.
+# with its explicit band, the width a reference (note 1: cut to the bonded
+# key, its clearance), the end radius's centre set from the shoulder at .XX,
+# the floor corners R.004 MAX. ``at`` is the end radius's centre on the floor.
 requirement(
     "keyseat",
     kind="keyseat",
@@ -393,6 +393,36 @@ requirement(
         "callout": (spec.SEAT_NOTE_FLAG, ("SEAT_NOTE_FLAG", "SHEET_NOTES")),
     },
     precision={"s": _P["KeyseatS"], "end_set": _P["KeyseatEndSet"]},
+)
+# The witness flat on the grip (note 2: in the keyseat's setup): its across
+# from the grip's far side at .XXX, its length from the neck's step at .XX.
+# ``at`` is the flat's end wall on the axis plane.
+requirement(
+    "flat_witness",
+    kind="flat",
+    faces=(
+        PlanarFace((1.0, 0.0, 0.0), spec.WITNESS_FLAT_X),
+        PlanarFace((0.0, 0.0, 1.0), spec.WITNESS_FLAT_START_Z),
+    ),
+    requirements=("across", "length"),
+    fields={
+        "at": (
+            [spec.WITNESS_FLAT_X, 0.0, spec.WITNESS_FLAT_START_Z],
+            ("WITNESS_FLAT_X", "WITNESS_FLAT_START_Z"),
+        ),
+        "across": (
+            _xx(spec.WITNESS_FLAT_ACROSS, "WitnessFlatAcross"),
+            ("WITNESS_FLAT_ACROSS", *_PRINT),
+        ),
+        "across_nominal": (spec.WITNESS_FLAT_ACROSS, ("WITNESS_FLAT_ACROSS",)),
+        "length": (
+            _xx(spec.WITNESS_FLAT_LENGTH, "WitnessFlatLength"),
+            ("WITNESS_FLAT_LENGTH", *_PRINT),
+        ),
+        "length_nominal": (spec.WITNESS_FLAT_LENGTH, ("WITNESS_FLAT_LENGTH",)),
+        "callout": (spec.FLAT_NOTE_FLAG, ("FLAT_NOTE_FLAG", "SHEET_NOTES")),
+    },
+    precision={"across": _P["WitnessFlatAcross"], "length": _P["WitnessFlatLength"]},
 )
 
 # Sheet metres. The 2.98 arbor at 3:1 spans 227 mm of the B sheet, its grip
