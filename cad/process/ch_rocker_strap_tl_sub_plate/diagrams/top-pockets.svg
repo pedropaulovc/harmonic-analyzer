@@ -34,7 +34,7 @@
   <text class="label" x="740" y="250" text-anchor="end">1-2-3 block on its 2 in side</text>
   <line class="leader" x1="228" y1="282" x2="118.5" y2="174"/>
   <circle class="leader-dot" cx="118.5" cy="174" r="2"/>
-  <text class="label" x="230" y="290">1/8 in end mill, to scale, in clamp pocket 1 (X 1.000)</text>
+  <text class="label" x="230" y="290">1/8 in end mill, to scale, in clamp pocket 1 (X 1.0000)</text>
   <line class="leader" x1="600" y1="66" x2="624" y2="166"/>
   <circle class="leader-dot" cx="624" cy="166" r="2"/>
   <text class="label" x="560" y="42">hatched: the clamp pockets</text>

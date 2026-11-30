@@ -9,6 +9,8 @@
   <rect class="fixture-support" x="318.75" y="250" width="18.75" height="150"/>
   <rect class="clamp" x="202.5" y="134.6" width="60" height="265.4"/>
   <rect class="clamp" x="337.5" y="134.6" width="60" height="265.4"/>
+  <text class="label-on-clamp" x="232.5" y="390" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="367.5" y="390" text-anchor="middle">fixed</text>
   <line class="centre-line" x1="300" y1="26" x2="300" y2="260"/>
   <path class="cutter" d="M300 49L300 34L309.4 30L318.75 34L328.1 30L337.5 34L346.9 30L356.25 34L365.6 30L375 34L375 49A37.5 9 0 0 1 300 49Z"/>
   <text class="datum-label" x="252" y="52" text-anchor="end">X0 Y0: hex axis</text>
@@ -17,7 +19,7 @@
   <text class="label" x="420" y="44">1/2 in end mill, first of two</text>
   <text class="label" x="420" y="60">passes: the end faced {{process.bottom_skim_mm:in.3dot}}</text>
   <text class="label" x="420" y="76">off the high point (hatched),</text>
-  <text class="label" x="420" y="92">to Z0</text>
+  <text class="label" x="420" y="92">to Z0; this pass fed +X</text>
   <line class="leader" x1="418" y1="126" x2="325" y2="110"/>
   <circle class="leader-dot" cx="325" cy="110" r="2"/>
   <text class="label" x="420" y="130">BOTTOM end up, as sawn</text>

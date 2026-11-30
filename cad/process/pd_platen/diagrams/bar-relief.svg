@@ -41,6 +41,7 @@
   <rect class="fixture-plate" x="350" y="440" width="300" height="50.8"/>
   <rect class="holes" x="474.6" y="440" width="50.8" height="15.24"/>
   <path class="cutter" d="M525.4 449.14L525.4 384L519.05 380L512.7 384L506.35 380L500 384L493.65 380L487.3 384L480.95 380L474.6 384L474.6 449.14A25.4 6.1 0 0 0 525.4 449.14Z"/>
+  <line class="arrow" x1="458" y1="392" x2="458" y2="432"/>
   <line class="datum" x1="330" y1="440" x2="350" y2="440"/>
   <text class="datum-label" x="326" y="444" text-anchor="end">Z0 the skimmed bar top</text>
   <line class="leader" x1="560" y1="414" x2="527" y2="452"/>
