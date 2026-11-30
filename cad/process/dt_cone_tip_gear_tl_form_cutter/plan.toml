@@ -44,7 +44,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-4); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
+  ["Tip end", "TIP END: the blank's sawn end the form is made on (Setups 2-5); P1, the form's tip centre, is .02 in back from it until Setup 3 files that stock away."],
   ["Face", "FACE: the milled flat, the cutting face."],
   ["The form", "The face form is MHA-DT-37 sheet 2's tooth space (the bit's note 1). Print MHA-DT-37 sheet 2 at 20:1 for Setup 3; the scribed line is its outline on the face, .002 in outside it."],
 ]
@@ -339,6 +339,17 @@ instruction = "File each flank and the tip down to the line, the wall leaning in
 inspection = "Form: MHA-DT-37 sheet 2's tooth space, to the line; clearances {{cad.flat_front_clearance_deg:g}}° front and {{cad.flat_side_clearance_deg:g}}° side (the file's tilt, not gauged on the bit). Accepted by the trial cut."
 gauge_checks = "other"
 
+[[setups]]
+machine_kind = "other"
+title = "Lathe and mill: the soft trial cut"
+machine = "PM-1127VF-LB lathe, then PM-30MV CNC, as the MHA-DT-37 traveler"
+holding = "The trial blank is held, zeroed and cut as the MHA-DT-37 traveler holds, zeroes and cuts its gear blank: this setup follows that traveler's turning and gear-cutting setups, the bit (still on its 3 in blank, soft) in MHA-DT-37-TL-02 as the cutter."
+indexing = "none"
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+diagram = { file = "diagrams/trial.svg", alt = "To scale: the C360 trial blank end-on, OD .1696, two opposite spaces cut to the floor Ø{{process.trial_floor_in:.4dot}} by the soft bit in MHA-DT-37-TL-02; two Ø.047 pins in them for the micrometer." }
+
 [[setups.operations]]
 instruction = "Trial, soft: fit the blank's tip in MHA-DT-37-TL-02 by the MHA-DT-37-TL-00 fitting sheet."
 
@@ -346,7 +357,7 @@ instruction = "Trial, soft: fit the blank's tip in MHA-DT-37-TL-02 by the MHA-DT
 instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
 
 [[setups.operations]]
-instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks. Then harden (Setup 4)."
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks. Then harden (Setup 5)."
 inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
 gauge_checks = "other"
 

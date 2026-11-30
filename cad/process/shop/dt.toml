@@ -434,7 +434,7 @@ fluid = "drill"
 [tools.torch-propane-hand]
 description = "Hand propane/MAPP torch"
 [tools.magnet-pocket]
-description = "Magnet"
+description = "Permanent magnet, any small one that picks up steel, tied on a string to hold it at the hot tip"
 [tools.loupe-10x-reticle]
 description = "10x measuring loupe with reticle"
 [tools.diamond-hone-fine]
