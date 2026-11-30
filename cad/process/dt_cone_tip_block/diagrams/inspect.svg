@@ -10,8 +10,12 @@
   <line class="hidden" x1="179.5" y1="237.7" x2="179.5" y2="204.2"/>
   <line class="hidden" x1="186.2" y1="237.7" x2="186.2" y2="204.2"/>
   <rect class="fixture-table" x="60.0" y="237.7" width="300.0" height="14.0"/>
-  <line class="dims" x1="120.0" y1="237.7" x2="120.0" y2="123.4"/>
-  <line class="arrow" x1="120.0" y1="123.4" x2="156.0" y2="123.4"/>
+  <line class="dims" x1="72.0" y1="233.7" x2="108.0" y2="233.7"/>
+  <line class="dims" x1="90.0" y1="233.7" x2="90.0" y2="96.0"/>
+  <line class="dims" x1="90.0" y1="113.9" x2="183.0" y2="113.9"/>
+  <text class="label" x="16.0" y="290.0">height gauge (schematic) on the plate, its scriber on the screw's thread crest</text>
+  <line class="leader" x1="60.0" y1="278.0" x2="90.0" y2="180.0"/>
+  <circle class="leader-dot" cx="90.0" cy="180.0" r="2.5"/>
   <text class="label" x="440.0" y="70.0">adjuster: height gauge over a screw: H ±.003</text>
   <line class="leader" x1="436.0" y1="66.0" x2="185.5" y2="123.4"/>
   <circle class="leader-dot" cx="185.5" cy="123.4" r="2.5"/>
