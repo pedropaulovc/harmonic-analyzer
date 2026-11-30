@@ -362,7 +362,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by its handle, the mark about .25 in out of the jaws, and saw on the handle side of the mark."
+instruction = "Mark the blank {{process.cut_off_in:.2dot}} in back from P1 with the calipers. Grip it by the rest of the blank, away from the tip, the mark about .25 in out of the jaws, and saw on the jaws' side of the mark."
 
 [[setups.operations]]
 speed_kind = "other"
