@@ -11,7 +11,7 @@
   <rect class="fixture-support" x="161.9" y="177.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="225.4" y="177.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="149.2" y="177.6" width="12.7" height="152.4"/>
-  <circle class="fixture-support" cx="155.55" cy="171.25" r="6.35"/>
+  <circle class="part-rest" cx="155.55" cy="171.25" r="6.35"/>
   <rect class="part-kept" x="161.9" y="128.8" width="76.2" height="48.8"/>
   <rect class="part-removed" x="161.9" y="116.6" width="76.2" height="12.2"/>
   <line class="active-face" x1="161.9" y1="128.8" x2="238.1" y2="128.8"/>

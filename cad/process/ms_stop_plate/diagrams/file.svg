@@ -1,31 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: the plate filed to its outline, seating face up: locating edge and end first, then far end, roof edge and the two roof chamfers. Hand-drawn at 300 px/in; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 366" width="560" height="366" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 2: file to size (outer face up, as the drawing)</text>
-  <!-- Blank outline arriving, .90 x .62. -->
-  <rect class="part-arriving" x="132" y="74" width="270" height="186"/>
-  <!-- Finished outline: .84 x .56 with .04 x 45 roof chamfers, locating end at the right, locating edge at the bottom (the sheet's back view). -->
-  <path class="part-kept" d="M144 260 L396 260 L396 104 L384 92 L156 92 L144 104 Z"/>
-  <line class="active-face" x1="396" y1="260" x2="396" y2="104"/>
-  <line class="active-face" x1="144" y1="260" x2="396" y2="260"/>
-  <line class="datum" x1="402" y1="260" x2="402" y2="104"/>
-  <line class="datum" x1="144" y1="266" x2="396" y2="266"/>
-  <text class="datum-label" x="410" y="190">LOCATING END</text>
-  <text class="datum-label" x="196" y="284">LOCATING EDGE</text>
-  <text class="label" x="196" y="230" font-size="12" font-style="italic">L on the seating face (underside)</text>
-  <!-- Dimensions. -->
-  <path class="dims" d="M144 60 L396 60"/>
-  <line class="leader" x1="144" y1="54" x2="144" y2="88"/>
-  <line class="leader" x1="396" y1="54" x2="396" y2="88"/>
-  <text class="label" x="240" y="52">{{cad.far_end_length_in:.2f}} ±.01</text>
-  <path class="dims" d="M110 104 L110 260"/>
-  <line class="leader" x1="104" y1="92" x2="140" y2="92"/>
-  <line class="leader" x1="104" y1="260" x2="140" y2="260"/>
-  <text class="label" x="30" y="186">{{cad.roof_edge_height_in:.2f}} ±.01</text>
-  <path class="leader" d="M384 96 L460 70"/>
-  <text class="label" x="464" y="70">2X {{cad.roof_chamfers_size_in:.2f}} × 45°</text>
-  <text class="label" x="40" y="304">1 locating edge straight · 2 locating end square to it</text><text class="label" x="40" y="320">3 far end and roof edge to size · 4 roof chamfers</text>
-  <!-- Holding the setup's text names, not drawn in this outline view: the bench vise's soft jaws (filing) and the 1-2-3 block on the surface plate (scribing). -->
-  <text class="label" x="40" y="342">filed in the bench vise's soft jaws, at most 1/8 above them; scribed with</text>
-  <text class="label" x="40" y="358">the height gauge against a 1-2-3 block on the surface plate (neither shown)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 40, at 300 px/in, looking at the blank's face across the bench vise: the blank (.90 = 270 px long as sawn, process.blank_x_in) stands in the aluminium soft jaws, at most 1/8 in (37.5 px) above them; the part inside the jaws hidden (dashed). The vise's jaws and the soft jaws schematic (sizes not on record). The file (schematic) across the top edge, the LOCATING EDGE being filed, pushed along the edge. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 40: the locating edge filed straight in the bench vise's soft jaws (to scale, 300 px/in)</text>
+  <rect class="clamp" x="120" y="240" width="520" height="110"/>
+  <rect class="fixture-plate" x="120" y="190" width="520" height="50"/>
+  <rect class="part-kept" x="245" y="152.5" width="270" height="37.5"/>
+  <rect class="hidden" x="245" y="190" width="270" height="148.5"/>
+  <line class="active-face" x1="245" y1="152.5" x2="515" y2="152.5"/>
+  <path class="cutter" d="M120 132L560 124L562 142L122 150Z"/>
+  <path class="cutter" d="M560 124L700 120L702 138L562 142Z"/>
+  <line class="arrow" x1="300" y1="100" x2="460" y2="100"/>
+  <text class="label" x="300" y="90">file pushed along the edge</text>
+  <text class="label" x="20" y="384">aluminium soft jaws on the bench vise's jaws; the blank at most 1/8 above them</text>
+  <line class="leader" x1="200" y1="372" x2="200" y2="230"/>
+  <circle class="leader-dot" cx="200" cy="230" r="2"/>
+  <text class="label" x="530" y="175">at most 1/8 out</text>
+  <line class="leader" x1="528" y1="171" x2="515" y2="171"/>
 </svg>

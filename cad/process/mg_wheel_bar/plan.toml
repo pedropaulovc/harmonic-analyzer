@@ -196,6 +196,14 @@ vise_clamp_end_mm = 198.7169
 # middle in each hold (Setup 4's for the shortest blank, within the jaws for
 # any). cam.py checks them all.
 end_overhang_mm = 12.7
+# Setups 2 and 5 (rule T9, traveler review 2026-11-30: the bar on edge stands
+# about 1.6 in past each jaw side and is faced along its whole length): under
+# each overhang, jack_inset_in from the bar's end, a HHIP 3900-0266 Little
+# Giant jack screw (2-1/4 to 3-3/8 in) on a 1-2-3 block lying flat on the
+# table (dt_cone_swing_platform's precedent): the bar's lower edge stands
+# 3.949 (Setup 2) and 4.324 (Setup 5) over the table, the vise bed plus the
+# stack, inside the jack's 3.26-4.37 on the block.
+jack_inset_in = 0.75
 left_clamp_end_mm = 171.3738
 right_clamp_start_mm = 67.3862
 right_clamp_end_mm = 226.06
@@ -321,7 +329,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 3/8 x 1-1/4 in 1018 flat, the bar flat in the saw's vise. File the burr off both ends and the four long edges so it seats flat on the parallels and the jaws."
+instruction = "Saw {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 3/8 x 1-1/4 in 1018 flat, the bar flat in the saw's vise."
 feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, the combination square's 12 in blade. Shorter: saw another; longer: saw it again."
 gauge_checks = "other"
@@ -336,7 +344,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1/2 in and a 9/16 in parallel of the set stacked against each jaw ({{process.top_riser_height_mm:in.4dot}} in). The blank on edge on them, edge B down, edge A up, F against the FIXED jaw, gripped across its two 1-1/4 in faces, LEFT end to the left, centred on the jaws (both ends about 1.6 in out past them). Tap it down onto both stacks along its length while closing the vise. The lower {{process.top_grip_mm:in.3dot}} of its width is in the jaws."
+holding = "A 1/2 in and a 9/16 in parallel of the set stacked against each jaw ({{process.top_riser_height_mm:in.4dot}} in). The blank on edge on them, edge B down, edge A up, F against the FIXED jaw, gripped across its two 1-1/4 in faces, LEFT end to the left, centred on the jaws (both ends about 1.6 in out past them). Under each end, {{process.jack_inset_in:.2dot}} in in from it, a Little Giant jack screw (HHIP 3900-0266) on a 1-2-3 block lying flat on the table. Tap it down onto both stacks along its length while closing the vise. The lower {{process.top_grip_mm:in.3dot}} of its width is in the jaws."
 datum = "Program mg-wheel-bar-02-top. `G54`: X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end (where Setup 3 mills that end), Y0 the fixed jaw's face (F), +Y toward it; Z0 the stacks' top (edge B), set from the miked width. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/top.svg", alt = "The blank on edge on a 1/2 + 9/16 in stack of parallels against each jaw, edge B down, F at the fixed jaw; the 1/2 in end mill, to scale, on its first level and on the pass least past the bar's edges, faces edge A down in levels to the top face, .840 above edge B." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_thickness_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.top_riser_height_mm}}", "{{process.bar_width_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.top_riser_height_mm}}", "{{process.top_width_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -344,12 +352,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_thickness_mm
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{cad.back_face_depth_mm}}", z = "{{process.top_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says; X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
+instruction = "Before clamping: mic edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
 instruction_detailed = "Before clamping: mic B to A at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says. Its ball below the jaw tops, on the blank's LEFT end toward +X: `G10 L20 P1 X-.1149` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (edge B), from that reading and the 3D probe touched on edge A at the blank's middle."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: `G10 L20 P1 Z(the reading)`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge A at the blank's middle: `G10 L20 P1 Z(the B-to-A width miked above)`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -371,15 +379,6 @@ instruction_detailed = "Only if the width is over: mic B to T at the middle; wri
 [[setups.operations]]
 instruction = "Then touch the 3D probe off on T as in Op 50 (Z0 from that reading) and run mg-wheel-bar-02-top again: it faces only what stands above Z {{process.top_width_mm:in.4dot}}."
 inspection = "Width B to T within .005 of {{process.top_width_mm:in.3dot}}. Still over: wipe the stacks and repeat from the op before. Under: carry on if it is over {{cad.bottom_face_height_max_in:.3dot}}; else scrap it and saw another."
-gauge_checks = "other"
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "files"
-drilling = "none"
-sizing = "other"
-instruction = "File the milling burr off T's two long edges (T to F and T to the back face), a light stroke along each: T seats against the fixed jaw in Setups 3 and 4 and on the stacks in Setup 5."
-inspection = "No burr stands proud along T's edges (a fingernail drawn across). Proud: file it again."
 gauge_checks = "other"
 
 [[setups]]
@@ -406,7 +405,7 @@ instruction_detailed = "Clamp it as Holding says, tapping it down onto the stack
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (F), from that reading and the 3D probe on the back face over the jaws."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the reading)`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_left_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the F-to-back thickness miked before clamping)`."
 
 # Not measured (#3427): the end's side cut is deeper than the 1/2 in end
 # mill's measured envelope (6.6 mm, settings.em-half-carbide-1018-v6-deep)
@@ -517,10 +516,10 @@ instruction_detailed = "Clamp it as Holding says. 3D probe on the milled LEFT en
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (F), from that reading and the 3D probe on the back face over the jaws."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the reading)`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X{{process.z_touch_right_x_mm:in.4dot}} Y-.4200`, the ball over the back face at the middle of the jaws: `G10 L20 P1 Z(the F-to-back thickness miked before clamping)`. Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
-instruction = "Pickup check before cutting, Z from the back face's reading: MDI `G0 Z(the reading + .1969)`, then `G0 X{{cad.axle_bore_station_mm:in.4dot}} Y-{{cad.axle_bore_height_mm:in.4dot}}`, then `G0 Z(the reading + .0394)`: the end mill's tip stands centred over the drilled axle bore (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
+instruction = "Pickup check before cutting, R the F-to-back thickness miked before clamping: MDI `G0 Z(R + .1969)`, then `G0 X{{cad.axle_bore_station_mm:in.4dot}} Y-{{cad.axle_bore_height_mm:in.4dot}}`, then `G0 Z(R + .0394)`: the end mill's tip stands centred over the drilled axle bore (look across it from the front and from the side). Off by a visible amount: stop and set X0 again."
 
 # Not measured (#3427): as mg-wheel-bar-03-left's left end. Owner, Pedro, 2026-11-22: "log
 # new dechatter issues to try deep axial cuts but with shallow radial depth".
@@ -586,7 +585,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 9/16 in and a 7/8 in parallel of the set stacked against each jaw ({{process.height_riser_height_mm:in.4dot}} in). The bar on edge on them, T down, edge B up, the back face against the FIXED jaw, gripped across F and the back face, LEFT end to the left, centred on the jaws. Tap it down onto both stacks along its length while closing the vise. The lower {{process.height_grip_mm:in.3dot}} of its width is in the jaws."
+holding = "A 9/16 in and a 7/8 in parallel of the set stacked against each jaw ({{process.height_riser_height_mm:in.4dot}} in). The bar on edge on them, T down, edge B up, the back face against the FIXED jaw, gripped across F and the back face, LEFT end to the left, centred on the jaws. Under each end, {{process.jack_inset_in:.2dot}} in in from it, a Little Giant jack screw on a 1-2-3 block lying flat on the table, as Setup 2. Tap it down onto both stacks along its length while closing the vise. The lower {{process.height_grip_mm:in.3dot}} of its width is in the jaws."
 datum = "Program mg-wheel-bar-05-height. `G54`: X0 the milled LEFT end, Y0 the fixed jaw's face (the back face), +Y toward it; Z0 the stacks' top (T), set from the miked width. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/height.svg", alt = "The bar on edge on a 9/16 + 7/8 in stack of parallels against each jaw, the top face down, the back face at the fixed jaw; the 1/2 in end mill, to scale, on its first level and on the pass least past the bar's edges, faces edge B down in levels to the height." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.back_face_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{process.top_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{process.height_target_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -594,19 +593,19 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.back_face_depth_mm}}",
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_target_mm}}"], clamp_mm = ["{{process.vise_overhang_mm}}", "{{process.vise_clamp_end_mm}}"], section_mm = { y = "{{cad.back_face_depth_mm}}", z = "{{process.height_target_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Before clamping: mic T to edge B at the bar's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says; X0 the milled LEFT end: 3D probe."
+instruction = "Before clamping: mic T to edge B at the bar's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches T; lock it. X0 the milled LEFT end: 3D probe."
 instruction_detailed = "Before clamping: mic T to B at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says. Its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (T), from that reading and the 3D probe touched on edge B at the bar's middle."
-instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge B: `G10 L20 P1 Z(the reading)`."
+instruction_detailed = "3D probe: raise Z clear of the work; MDI `G0 X4.6000 Y-.1875`, the ball over edge B: `G10 L20 P1 Z(the T-to-B width miked above)`."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-wheel-bar-05-height (`M6 T1`; 2450, display near 2485): face edge B down to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.top_width_mm:in.3dot}}, in passes along the bar no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the height."
+instruction = "Run mg-wheel-bar-05-height (`M6 T1`; set 2450): face edge B down to Z {{process.height_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.top_width_mm:in.3dot}}, in passes along the bar no wider than {{process.face_stepover_max_mm:in.3dot}}. Unclamp; mic the height."
 settings = "em-half-carbide-1018-3439-face"
 inspection = "Height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}}, T to the bottom face, miked at both ends and the middle."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.bottom_face_height_band_mm}}" }]
@@ -620,7 +619,7 @@ instruction = "Over {{cad.bottom_face_height_max_in:.3dot}}: wipe T and the stac
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["air-chamfer-steel"]
+uses = ["air-chamfer-steel", "files"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bar, back face toward the viewer, T up, the LEFT end on the left: the two hanger taps, the drilled axle bore and the two clamp holes on one row .197 below the top face, at their stations from the left end; the edges broken." }
@@ -639,7 +638,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Hole sizes: the pin gauges in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore; a #4-40 screw through both hanger taps."
-inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. Hanger taps: a #4-40 screw runs cleanly through both. A GO that will not enter: turn that hole's own drill or tap through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
+inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .191 pin does not. Hanger taps: a #4-40 screw runs cleanly through both. A GO that will not enter: turn that hole's own drill or tap through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
   { gauge = "pin-gauges", band_mm = "{{cad.axle_bore_dia_band_mm}}" },
@@ -647,16 +646,8 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "The hole row's height from T: the .196 pin in clamp hole 1; the calipers from T over the pin, less half its Ø (.098)."
-inspection = "{{cad.clamp_hole_1_height_min_in:.3dot}}–{{cad.clamp_hole_1_height_max_in:.3dot}} from T. The other holes: the program's Y from the same Y0, not gauged. Outside: scrap it and make another from Setup 1."
+inspection = "{{cad.clamp_hole_1_height_min_in:.3dot}}–{{cad.clamp_hole_1_height_max_in:.3dot}} from T. The other holes' heights and every hole's station from the left end: the program's, from the same Y0 and from the X0 the Setup 4 pickup and length checks proved, not gauged. Outside: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clamp_hole_1_height_band_mm}}" }]
-
-[[setups.operations]]
-instruction = "The clamp holes' stations from the left end, on the surface plate: stand the bar on its LEFT end, F held flat by hand against the side of a 1-2-3 block stood on end, the .196 pin in each clamp hole in turn; the height gauge on the top of the pin, less half its Ø (.098)."
-inspection = "Clamp hole 1 {{cad.clamp_hole_1_station_min_in:.3dot}}–{{cad.clamp_hole_1_station_max_in:.3dot}} and clamp hole 2 {{cad.clamp_hole_2_station_min_in:.3dot}}–{{cad.clamp_hole_2_station_max_in:.3dot}} from the left end. The two #4-40 hanger taps: the program's stations from the same X0 (tap 1 ±.005, tap 2 ±.005). Outside: scrap it and make another from Setup 1."
-gauge_checks = [
-  { gauge = "height-gauge", band_mm = "{{cad.clamp_hole_1_station_band_mm}}" },
-  { gauge = "height-gauge", band_mm = "{{cad.clamp_hole_2_station_band_mm}}" },
-]
 
 [[setups.operations]]
 instruction = "Wipe every face and the holes with a film of {{fluid.finish}} against rust in storage (the drawing's finish: {{cad.finish}}). Tag the bar {{cad.drawing_number}}."

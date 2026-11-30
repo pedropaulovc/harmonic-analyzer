@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Setup 1, Op 50. Side elevation from the operator's side, to scale at 300 px/in, the bar held as in Op 20 (Ø.4375 = 131.25 px). The #10 hole (Ø.1935 = 58 px) drilled through the spacer and past the parting line, hidden. The P1 cutoff blade 1/16 wide (process.blade_width_in .0625 = 18.75 px), its tailstock-side face at Z-.752 (cad.part_off_in, 225.6 px from Z0), plunged from the operator's side mid-cut; the groove cut so far hatched. Blade body schematic (its length is not on record), drawn short to a break line. -->
+  <!-- Setup 1, Op 50. Side elevation from the operator's side, to scale at 300 px/in, the bar held as in Op 20 (Ø.4375 = 131.25 px). The #10 hole (Ø.1935 = 58 px) drilled through the spacer and past the parting line, hidden. The P1 cutoff blade 1/16 wide (process.blade_width_in .0625 = 18.75 px), its tailstock-side face at Z-.752 (cad.part_off_in, 225.6 px from Z0, x 374.4), its chuck-side face at x 355.6, plunged from the operator's side mid-cut; the groove cut so far hatched. Blade body schematic (its length is not on record), drawn short to a break line. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 50: the parting blade parts the spacer off .02 long (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="40" y="50" width="50" height="300"/>
-  <rect class="part-rest" x="90" y="134.4" width="285.6" height="131.2"/>
-  <rect class="part-kept" x="394.4" y="134.4" width="205.6" height="131.2"/>
-  <rect class="part-rest" x="375.6" y="134.4" width="18.8" height="91.6"/>
-  <rect class="part-removed" x="375.6" y="226" width="18.8" height="39.6"/>
+  <rect class="part-rest" x="90" y="134.4" width="265.6" height="131.2"/>
+  <rect class="part-kept" x="374.4" y="134.4" width="225.6" height="131.2"/>
+  <rect class="part-rest" x="355.6" y="134.4" width="18.8" height="91.6"/>
+  <rect class="part-removed" x="355.6" y="226" width="18.8" height="39.6"/>
   <rect class="clamp" x="90" y="100" width="225" height="34.4"/>
   <rect class="clamp" x="90" y="265.6" width="225" height="34.4"/>
   <line class="hidden" x1="337.5" y1="171" x2="600" y2="171"/>
@@ -14,10 +14,10 @@
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <path class="datum" d="M594 135L600.5 135L600.5 141.5Z"/>
   <text class="datum-label" x="606" y="128">Z0</text>
-  <path class="cutter" d="M375.6 236L394.4 236L394.4 380L388 376L382 380L375.6 376Z"/>
-  <line class="arrow" x1="412" y1="350" x2="412" y2="285"/>
-  <line class="dims" x1="394.4" y1="80" x2="600" y2="80"/>
-  <line class="dims" x1="394.4" y1="72" x2="394.4" y2="88"/>
+  <path class="cutter" d="M355.6 236L374.4 236L374.4 380L368 376L362 380L355.6 376Z"/>
+  <line class="arrow" x1="392" y1="350" x2="392" y2="285"/>
+  <line class="dims" x1="374.4" y1="80" x2="600" y2="80"/>
+  <line class="dims" x1="374.4" y1="72" x2="374.4" y2="88"/>
   <line class="dims" x1="600" y1="72" x2="600" y2="88"/>
   <text class="label" x="420" y="70">Z-{{cad.part_off_in:.4dot}} to the blade's tailstock-side face</text>
   <text class="label" x="430" y="330">parting blade, {{process.blade_width_in:.4dot}} wide,</text>

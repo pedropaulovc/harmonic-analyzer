@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 2, Op 50, at 300 px/in, face-on: the blank (.90 x .62 sawn, 270 x 186 px) stood on its filed LOCATING EDGE on the surface plate, its face against the 1-2-3 block's face (the block behind it, schematic beyond the view); the height gauge's scriber (schematic) at the roof edge's .560 height (cad.roof_edge_height_in, 168 px), scribing along -X. The locating end at the right. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 50: the roof edge scribed, the blank on its locating edge against a 1-2-3 block (to scale, 300 px/in)</text>
+  <rect class="fixture-table" x="60" y="320" width="660" height="24"/>
+  <rect class="fixture-support" x="90" y="40" width="600" height="280"/>
+  <rect class="part-kept" x="240" y="134" width="270" height="186"/>
+  <line class="datum" x1="240" y1="152" x2="560" y2="152"/>
+  <path class="cutter" d="M560 149L700 149L700 155L560 155Z"/>
+  <line class="arrow" x1="620" y1="132" x2="530" y2="132"/>
+  <text class="label" x="250" y="250">the blank on its LOCATING EDGE</text>
+  <text class="label" x="100" y="70">1-2-3 block behind the blank</text>
+  <text class="label" x="560" y="190">scriber at {{cad.roof_edge_height_in:.3dot}}</text>
+  <line class="leader" x1="600" y1="178" x2="620" y2="156"/>
+  <circle class="leader-dot" cx="620" cy="156" r="2"/>
+  <text class="datum-label" x="520" y="372">LOCATING END</text>
+  <line class="leader" x1="540" y1="360" x2="510" y2="300"/>
+  <circle class="leader-dot" cx="510" cy="300" r="2"/>
+</svg>

@@ -201,7 +201,7 @@ machine_kind = "other"
 title = "Blank from the sheet"
 machine = "Bench / saw"
 indexing = "none"
-diagram = { file = "diagrams/blank.svg", alt = "The brass sheet on the surface plate with a {{process.blank_x_in:.2f}} × {{process.blank_y_in:.2f}} in blank scribed off two of its straight edges; the saw cuts outside the lines; the 1-2-3 block it is scribed against and the saw's vise and scrap boards named, not drawn." }
+diagram = { file = "diagrams/blank.svg", alt = "From the side and face-on: the brass sheet stood on a straight edge against a 1-2-3 block on the surface plate, the height gauge's scriber at {{process.blank_y_in:.2dot}} scribing the blank's line along the sheet." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -212,12 +212,16 @@ inspection = "Sheet {{cad.outer_face_thickness_min_in:.3dot}}–{{cad.outer_face
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_face_thickness_band_mm}}" }]
 
 [[setups.operations]]
+instruction = "Blue the corner of the sheet. On the surface plate, scribe a {{process.blank_x_in:.2f}} × {{process.blank_y_in:.2f}} in rectangle off two straight sheet edges with the height gauge, the sheet stood on each edge in turn against a 1-2-3 block on the plate."
+
+[[setups.operations]]
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Blue the corner of the sheet. On the surface plate, scribe a {{process.blank_x_in:.2f}} × {{process.blank_y_in:.2f}} in rectangle off two straight sheet edges with the height gauge, the sheet stood on each edge in turn against a 1-2-3 block on the plate. Saw it out just outside the lines, the sheet clamped flat between two scrap boards in the saw's vise so it cannot buckle. File the saw burr off; keep the blank flat (do not bend it)."
+instruction = "Saw it out just outside the lines, the sheet clamped flat between two scrap boards in the saw's vise so it cannot buckle. File the saw burr off; keep the blank flat (do not bend it)."
 feed = "saw arm lowered by hand"
+diagram = { file = "diagrams/saw.svg", alt = "The sheet between two scrap boards in the saw's vise jaws on the saw bed; the blade coming down just outside the scribed line." }
 inspection = "Blank at least {{cad.far_end_length_max_in:.2f}} × {{cad.roof_edge_height_max_in:.2f}}, calipers; flat: it does not rock on the surface plate. Short or bent: saw another blank."
 gauge_checks = [
   { gauge = "calipers", band_mm = [21.59, 22.86] },
@@ -230,7 +234,7 @@ title = "File to size; roof chamfers"
 uses = ["soft-jaws", "square"]
 machine = "Bench vise with aluminium soft jaws"
 indexing = "none"
-diagram = { file = "diagrams/file.svg", alt = "The plate's outline: the locating end and locating edge filed square first and marked, then the far end to {{cad.far_end_length_in:.2f}} and the roof edge to {{cad.roof_edge_height_in:.2f}}, and the two {{cad.roof_chamfers_size_in:.2f}} × 45° roof chamfers; the bench vise's soft jaws and the 1-2-3 block named, not drawn." }
+diagram = { file = "diagrams/file.svg", alt = "The blank in the bench vise's aluminium soft jaws, at most 1/8 in above them; the file pushed along its top edge, the LOCATING EDGE." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -250,6 +254,7 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Blue the blank. Scribe the far end {{cad.far_end_length_in:.3dot}} from the locating end and the roof edge {{cad.roof_edge_height_in:.3dot}} from the locating edge with the height gauge, the blank stood on that edge (then on the locating end) against a 1-2-3 block on the surface plate. File each down to its line, square to the locating edge and end."
+diagram = { file = "diagrams/scribe-size.svg", alt = "The blank on its locating edge against a 1-2-3 block on the surface plate, the height gauge's scriber at {{cad.roof_edge_height_in:.3dot}} scribing the roof edge." }
 inspection = "Length {{cad.far_end_length_min_in:.2f}}–{{cad.far_end_length_max_in:.2f}} (locating end to far end) and height {{cad.roof_edge_height_min_in:.2f}}–{{cad.roof_edge_height_max_in:.2f}} (locating edge to roof edge), calipers at both ends of each. Over: file to the line again and recheck; under: scrap it and saw another blank (Setup 1)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" },
@@ -336,7 +341,7 @@ inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Only if Op 130 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z(the DRO Z + .0100)`. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
+instruction = "Only if Op 140 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z(the DRO Z + .0100)`. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
 
 [[setups]]
 machine_kind = "other"
@@ -358,7 +363,7 @@ instruction_detailed = "Edge finder (900 rpm) on the plate's locating edge from 
 
 [[setups.operations]]
 instruction = "Mike the #41 across its margins first: .094–.098 (else use another). `G54` Z0: the plate's top, touched with the 3D probe."
-instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. 3D probe, ball over the plate between the holes: `G10 L20 P1 Z0`."
+instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 200–210. 3D probe, ball over the plate between the holes: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
 fluid = "drill"
@@ -413,7 +418,7 @@ instruction = "Pair mark: with the plate on the block, pilots aligned (a #49 sha
 
 [[setups]]
 machine_kind = "other"
-title = "Blacken (once the Brass Black is in hand)"
+title = "Blacken"
 uses = ["oil", "brass-black", "cleaner-degreaser"]
 machine = "Bench"
 indexing = "none"
@@ -421,9 +426,6 @@ diagram = { file = "diagrams/blacken.svg", alt = "The finished plate held by its
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-
-[[setups.operations]]
-instruction = "Start only with Birchwood Casey Brass Black, Birchwood Casey Cleaner-Degreaser and Barricade oil in hand. Until then the plate stays bare, tagged AWAITING BRASS BLACK with its pair mark."
 
 [[setups.operations]]
 instruction = "Clean the plate with the Cleaner-Degreaser, then rinse with clear water. Hold it by its edges from here on."
@@ -440,7 +442,7 @@ inspection = "Both screws enter by hand and seat; the plate lies flat on the blo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, wipe on Barricade oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
+instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 200), brush Brass Black into the holes, rinse, wipe on Barricade oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
 
 [[setups.operations]]
 instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z(the DRO Z − .3000)`; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."

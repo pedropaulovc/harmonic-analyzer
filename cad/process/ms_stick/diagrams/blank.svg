@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 1: the 1/8 x 3/8 in brass bar from above, the blank marked off its gated end and sawn. Hand-drawn: 56 px/in along the bar, the width drawn three times over; the saw kerf is schematic (no kerf on record for this plan). Holding the setup names but this view does not draw: the 1-2-3 block (scribing) and the saw's vise with its scrap board (sawing): named in the callout. Styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 290" width="700" height="290" font-family="Arial, Helvetica, sans-serif" font-size="13">
-  <text class="title" x="12" y="20">Setup 1: the blank off the brass bar (from above; width drawn 3× over)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <text class="title" x="12" y="20">Setup 1, Op 20: the blank sawn off the brass bar in the saw's vise (from above; width drawn 3× over)</text>
   <!-- The rest of the 24 in bar, broken off at the right. -->
   <path class="part-rest" d="M514 96 L668 96 L660 112 L672 128 L664 159 L514 159 Z"/>
   <text class="label" x="524" y="124">rest of the 24 in</text>
@@ -9,7 +9,7 @@
   <!-- Saw kerf at the scribed line, 8.10 from the gated end. -->
   <rect class="part-removed" x="506" y="90" width="8" height="75"/>
   <path class="leader" d="M510 90 L510 62"/>
-  <text class="label" x="446" y="56">saw at the line, {{process.blank_scribe_in:.2f}}</text>
+  <text class="label" x="446" y="56">blade at the line, {{process.blank_scribe_in:.2f}}</text>
   <!-- The blank: 8.10 in = 454 px. -->
   <rect class="part-kept" x="52" y="96" width="454" height="63"/>
   <text class="label" x="180" y="133">RULED FACE up: the face with fewer marks</text>
@@ -26,6 +26,12 @@
   <path class="leader" d="M300 96 L300 62"/>
   <text class="label" x="150" y="56">thickness {{cad.back_face_thickness_min_in:.3dot}}–{{cad.back_face_thickness_max_in:.3dot}}, width {{process.blank_width_min_mm:in.3dot}}–{{process.blank_width_max_mm:in.3dot}}</text>
   <text class="label" x="150" y="40">gated before the saw (Op 10):</text>
-  <text class="label" x="12" y="262">scribe: the bar stood on its gated end against a 1-2-3 block on the surface plate</text>
-  <text class="label" x="12" y="280">saw: the bar clamped against a scrap board in the saw's vise (neither shown)</text>
+  <!-- The saw's vise (schematic, no size on record) grips the rest of the bar beside the blade, a scrap board between the front jaw and the bar; the blade (schematic) in the kerf, lowered into the page. -->
+  <rect class="clamp" x="530" y="66" width="80" height="30"/>
+  <rect class="fixture-plate" x="530" y="159" width="80" height="14"/>
+  <rect class="clamp" x="530" y="173" width="80" height="30"/>
+  <rect class="cutter" x="506" y="70" width="8" height="125"/>
+  <text class="label" x="616" y="86">saw's vise</text>
+  <text class="label" x="616" y="171">scrap board</text>
+  <text class="label" x="616" y="196">saw's vise</text>
 </svg>

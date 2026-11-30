@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- Setup 1, Op 20. Side elevation from the operator's side, to scale at 250 px/in, held as in Op 10: the outside turned from Z0 back to Z-.44 (cad.run_end_z_mm, 110 px), Ø.875 down to Ø.770 (cad.outer_dia_mm, 192.5 px); the removed skin hatched. The AR tool schematic on the operator's side, mid-pass at the turned diameter, fed toward the chuck. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 20: the AR tool turns the outside to Z-.4400 (to scale, 250 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 20: the AR tool turns the outside to Z{{cad.run_end_z_mm:in.4dot}} (to scale, 250 px/in)</text>
   <rect class="part-rest" x="90" y="90.6" width="217.5" height="218.8"/>
   <rect class="part-kept" x="307.5" y="103.75" width="110" height="192.5"/>
   <rect class="part-removed" x="307.5" y="90.6" width="110" height="13.15"/>
