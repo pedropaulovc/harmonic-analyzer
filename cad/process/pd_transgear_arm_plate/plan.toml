@@ -518,7 +518,7 @@ instruction = "Only after homing again (the standing page says when): check the 
 
 [[setups.operations]]
 instruction = "Only after homing again, `G54` check with the 3D probe: before pd-transgear-arm-plate-03-outline, the C edge toward −Y, 1/2 in in from the R end, reads Y {{process.y_set_mm:in.4dot}} and the R end toward −X at mid-width X {{process.x_set_mm:in.4dot}}; once it has begun, the pin in K as the op above. The blank's top reads Z (the written thickness) before pd-transgear-arm-plate-01-holes has faced it, Z {{process.thickness_target_mm:in.4dot}} once it has."
-inspection = "A zero off: set it again as its op above says. The blank moved before any hole was drilled: peel it off as Setup 3 frees the plate, mic and write its thickness again, and bond again from this setup's first op. Moved after a hole: the holes are off their places; scrap it and make another from Setup 1."
+inspection = "A zero off: X0 Y0 as Op 120, or on the pin as Op 150 once 03-outline has begun; Z as Op 140, or `G10 L20 P1 Z{{process.thickness_target_mm:in.4dot}}` on the top once 01-holes has faced it. Moved before any hole: peel it off as Setup 3 frees the plate, mic and write its thickness again, bond again from this setup's first op. Moved after a hole: scrap it; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -695,8 +695,8 @@ speed_kind = "other"
 tool = "hand-countersink"
 drilling = "none"
 sizing = "other"
-instruction = "Chamfer K's face-A mouth by hand: the plate face A up on the bench, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
-diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on the bench: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand." }
+instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
+diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
 instruction_detailed = "Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
