@@ -1,24 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
-  <!-- Schematic, 1 in = 24 px; the bars drawn short. -->
-  <rect class="paper" x="0" y="0" width="760" height="360"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Schematic, 1 in = 24 px; the bars drawn short (break lines). -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
   <text class="title" x="20" y="22">Setup 1: the 5.00 in blank and the 4.875 in spoil plate off the bars' ends</text>
-  <rect class="fixture-table" x="14" y="40" width="300" height="140"/>
-  <rect class="fixture-plate" x="14" y="170" width="300" height="8"/>
+  <rect class="fixture-table" x="14" y="40" width="300" height="150"/>
+  <rect class="fixture-support" x="14" y="170" width="300" height="8"/>
   <rect class="part-rest" x="20" y="50" width="288" height="120"/>
   <rect class="part-kept" x="20" y="50" width="120" height="120"/>
   <rect class="cutter" x="140" y="44" width="3" height="132"/>
-  <rect class="cutter" x="137" y="204" width="3" height="98.4"/>
+  <path class="dims" d="M278 46L284 86L272 122L278 174"/>
+  <text class="label" x="330" y="66">1/4 x 5 in 6061 bar: the blank</text>
+  <text class="label" x="330" y="82">{{process.blank_length_in:.2dot}} long off its end; the dots:</text>
+  <text class="label" x="330" y="98">the micrometer spots, 1 in from</text>
+  <text class="label" x="330" y="114">the end, first</text>
   <circle class="leader-dot" cx="44" cy="59.6" r="3"/>
   <circle class="leader-dot" cx="44" cy="110" r="3"/>
   <circle class="leader-dot" cx="44" cy="160.4" r="3"/>
-  <text class="label" x="320" y="80">1/4 x 5 in 6061 bar, 12 in: the blank</text>
-  <text class="label" x="320" y="96">{{process.blank_length_in:.2dot}} long off its end;</text>
-  <text class="label" x="320" y="112">the dots: the micrometer spots, 1 in</text>
-  <text class="label" x="320" y="128">from the end, first</text>
-  <rect class="part-rest" x="20" y="210" width="288" height="86.4"/>
-  <rect class="fixture-plate" x="20" y="210" width="117" height="86.4"/>
-  <text class="label" x="320" y="240">1/2 x 6 in 6061 bar: the spoil plate</text>
-  <text class="label" x="320" y="256">{{process.spoil_width_in:.3dot}} long (4.85–4.90) off its end</text>
-  <text class="label" x="320" y="272">(its 6 in width drawn short)</text>
-  <text class="label" x="20" y="345">Each bar flat on the saw's bed, a long edge against the fence (below each bar); the blade at the cut.</text>
+  <rect class="fixture-table" x="14" y="210" width="300" height="116.4"/>
+  <rect class="fixture-support" x="14" y="306.4" width="300" height="8"/>
+  <rect class="part-rest" x="20" y="220" width="288" height="86.4"/>
+  <rect class="fixture-plate" x="20" y="220" width="117" height="86.4"/>
+  <rect class="cutter" x="137" y="214" width="3" height="98.4"/>
+  <path class="dims" d="M278 216L284 245.92L272 271.84L278 310.4"/>
+  <text class="label" x="330" y="236">1/2 x 6 in 6061 bar: the spoil plate</text>
+  <text class="label" x="330" y="252">{{process.spoil_width_in:.3dot}} long (4.85–4.90) off its end</text>
+  <text class="label" x="330" y="268">(its 6 in width drawn short)</text>
+  <text class="label" x="20" y="365">Each bar flat on the saw's bed (light), a long edge against the fence (dotted strip); the blade at the cut.</text>
 </svg>
