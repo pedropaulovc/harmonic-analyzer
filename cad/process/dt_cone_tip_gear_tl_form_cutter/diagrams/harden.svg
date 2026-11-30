@@ -15,16 +15,16 @@
   <path class="clamp" d="M608 264.5L632 280L632 272L608 256.5Z"/>
   <path class="cutter" d="M511 258.5L498 294L524 294Z"/>
   <rect class="cutter" x="501" y="294" width="20" height="54"/>
-  <rect class="part-rest" x="460" y="214" width="22" height="22"/>
+  <rect class="part-rest" x="532" y="210" width="22" height="22"/>
   <text class="label" x="380" y="40">the blank's last .15 (the hardened zone), just inside the open front</text>
   <line class="leader" x1="380" y1="44" x2="511" y2="251.5"/>
   <circle class="leader-dot" cx="511" cy="251.5" r="2"/>
   <text class="label" x="470" y="386">torch nozzle and flame from below (schematic)</text>
   <line class="leader" x1="470" y1="374" x2="511" y2="324"/>
   <circle class="leader-dot" cx="511" cy="324" r="2"/>
-  <text class="label" x="100" y="60">magnet (schematic)</text>
-  <line class="leader" x1="100" y1="64" x2="471" y2="236"/>
-  <circle class="leader-dot" cx="471" cy="236" r="2"/>
+  <text class="label" x="560" y="90">magnet (schematic), beside the tip</text>
+  <line class="leader" x1="560" y1="94" x2="543" y2="210"/>
+  <circle class="leader-dot" cx="543" cy="210" r="2"/>
   <text class="label" x="560" y="130">chain-nose pliers, 2 in back</text>
   <line class="leader" x1="560" y1="134" x2="598" y2="243.5"/>
   <circle class="leader-dot" cx="598" cy="243.5" r="2"/>

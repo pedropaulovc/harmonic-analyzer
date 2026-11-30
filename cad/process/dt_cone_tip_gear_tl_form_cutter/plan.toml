@@ -346,8 +346,8 @@ instruction = "Trial, soft: fit the blank's tip in MHA-DT-37-TL-02 by the MHA-DT
 instruction = "On the lathe, as the MHA-DT-37 traveler turns its gear blank: turn a trial blank of the 1/4 C360 rod to the MHA-DT-37 OD .1696."
 
 [[setups.operations]]
-instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Over two Ø.047 pins: harden (Setup 4)."
-inspection = "Trial over pins .2023–.2048 (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
+instruction = "On the mill, as the MHA-DT-37 traveler cuts its gear: cut two opposite spaces in the trial blank with this bit, to its floor Ø{{process.trial_floor_in:.4dot}} (the floor's largest). Mike it over two Ø.047 pins in opposite spaces; ink a flank with a marker and cut it again for rub marks. Then harden (Setup 4)."
+inspection = "Trial over pins .2023–.2048 with the micrometer (MHA-DT-37 gear data); no rub marks behind the edge on a marker-inked flank."
 gauge_checks = "other"
 
 [[setups.operations]]

@@ -45,7 +45,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Ends", "CUTTING END: the end the cross hole is .34 from and the tap enters; mark the bar beside it with a felt pen when it is faced (Setup 3). COLLET END: the other end."],
+  ["Ends", "CUTTING END: the end the cross hole is .34 from and the tap enters. COLLET END: the other end."],
 ]
 
 [cad]

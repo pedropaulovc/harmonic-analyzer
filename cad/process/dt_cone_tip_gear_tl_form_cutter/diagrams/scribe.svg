@@ -128,7 +128,7 @@
   <line class="centre-line" x1="458.88" y1="260" x2="740" y2="260"/>
   <circle class="cutter" cx="559.82" cy="216.69" r="7"/>
   <line class="arrow" x1="562.3" y1="202.04" x2="521.32" y2="245.47"/>
-  <text class="label" x="40" y="60">T2, the engraving bit's .004 tip, on the line,</text>
+  <text class="label" x="40" y="60">T2, the engraving bit's .004 tip (schematic dot), on the line,</text>
   <text class="label" x="40" y="76">.001 deep, dry; arrowed along its path</text>
   <line class="leader" x1="40" y1="80" x2="559.82" y2="216.69"/>
   <circle class="leader-dot" cx="559.82" cy="216.69" r="2"/>
@@ -136,8 +136,8 @@
   <line class="leader" x1="60" y1="458" x2="605.49" y2="318.9"/>
   <circle class="leader-dot" cx="605.49" cy="318.9" r="2"/>
   <circle class="leader-dot" cx="560" cy="260" r="3"/>
-  <text class="label" x="360" y="300">P1, the form's tip centre</text>
-  <line class="leader" x1="360" y1="288" x2="560" y2="260"/>
+  <text class="label" x="40" y="330">P1, the form's tip centre</text>
+  <line class="leader" x1="40" y1="318" x2="560" y2="260"/>
   <circle class="leader-dot" cx="560" cy="260" r="2"/>
   <text class="label" x="488.88" y="500.25" text-anchor="middle">sawn end</text>
 </svg>
