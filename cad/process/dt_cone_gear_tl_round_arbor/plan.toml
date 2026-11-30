@@ -241,7 +241,7 @@ uses = ["dead-centre", "nut", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The tailstock dead centre, greased, in the pilot's centre hole until Op 190; the tailstock backed off only where an op says."
+holding = "Loosen the jaws, draw the piece out until the stub's faced end stands {{cad.stickout_in:.3dot}} in from the jaw fronts (rule), and tighten: {{process.bar_length_in:g}} − {{cad.stickout_in:.3dot}} in stays in the jaws. The tailstock dead centre in the pilot's centre hole until Op 190; the tailstock backed off only where an op says."
 datum = "Z0 (carriage DRO) the thread's end plane again: each tool is touched on the stub's faced end and set to Z+{{process.centre_stub_in:.3dot}} (Ops 50, 140), the blade as its ops say."
 diagram = { file = "diagrams/long.svg", alt = "To scale: the piece {{cad.stickout_in:.2dot}} out of the 3-jaw, the dead centre in the pilot; the AR tool turning the grip Ø.61 from Z+.20 toward the chuck, past the part-off kerf." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.step_relief_turn_min_mm}}", support = "tailstock" }
@@ -249,7 +249,7 @@ turning_support = { kind = "tailstock", chuck_z_mm = "{{cad.jaw_z_mm}}", centre_
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the dead centre, a dab of grease on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the piece lengthens as it warms."
+instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the piece lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -383,13 +383,13 @@ settings = "lathe-thread-1018"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the pilot by the fingers. Bring the dead centre back, greased and snug."
+instruction = "Spindle stopped, half-nuts closed, the bit backed out: withdraw the tailstock; run the #8-32 nut on over the pilot by the fingers. Bring the dead centre back, snug, with a fresh dab of {{fluid.centre}}."
 inspection = "The nut runs from the thread's end to the relief by the fingers, no wrench, without shake; tight: another .001 of compound as Op 150, then try again."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Open the half-nuts. Spindle stopped, the tailstock withdrawn, T024 clean: try the minus pin gauges in its bore from .250 up, by hand, never forced. Write down P, the largest that enters; bring the dead centre back, greased and snug."
+instruction = "Open the half-nuts. Spindle stopped, the tailstock withdrawn, T024 clean: try the minus pin gauges in its bore from .250 up, by hand, never forced. Write down P, the largest that enters; bring the dead centre back, snug."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
