@@ -154,6 +154,13 @@ tab_thickness_max_mm = 1.524
 # The OD's band (cad) and the counterbores' depth (cad) are read at the
 # bench.
 
+[[notes]]
+title = "This job"
+rows = [
+  ["Route", "Setup 1 saws the blank and the spoil plate. Setup 2 runs dt-cone-gear-tl-index-plate-01-plate (all holes, counterbores, bore), -02-bore-spring only on a small bore, then -03-outline (the OD on four tabs). Setup 3 saws the tabs, deburrs and checks the finished sizes (ops 190–210)."],
+  ["Faces", "The front face is the blank's top in Setup 2 (Z0), the counterbores' side; the back face seats on the BS-0 head."],
+]
+
 [[tools]]
 id = "saw"
 name = "14 in metal-cutting miter saw"
@@ -248,7 +255,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed, one against each jaw; the spoil plate on them, its 6 in along the jaws, centred. The blank on the spoil plate, its as-supplied 5 in edges in the jaws, centred along them: the jaws grip the blank alone, their tops {{process.jaw_top_over_blank_min_mm:in.3dot}}–{{process.jaw_top_over_blank_max_mm:in.3dot}} above its top."
-datum = "Programs dt-cone-gear-tl-index-plate-01-plate (T1–T4) and -03-outline (T4); -02-bore-spring only on a small bore. `G54`: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the blank's top; +Y toward the fixed jaw. The plate's centre: X{{process.centre_x_mm:in.4dot}} Y{{process.centre_y_mm:in.4dot}}."
+datum = "Programs dt-cone-gear-tl-index-plate-01-plate (T1–T4) and -03-outline (T4); -02-bore-spring only on a small bore. `G54`: X0 the blank's left end, Y0 the fixed jaw's face, Z0 the blank's top (the front face); +Y toward the fixed jaw. The plate's centre: X{{process.centre_x_mm:in.4dot}} Y{{process.centre_y_mm:in.4dot}}."
 diagram = { file = "diagrams/setup.svg", alt = "Plan, fixed jaw at the top: the blank in the vise on the spoil plate (hidden, narrower), the plate's outline and its holes, the #31 drill at the first hole of the 57-hole circle. Section across the jaws through the plate's centre: the parallels against the jaws, the spoil plate on them, the blank on it gripped by the jaws, the #31 drill to scale entering its spot." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 5.08], y_span_mm = ["{{process.blank_width_mm}}", 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.thickness_max_mm}}", "{{process.drill_15_64_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_64_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_width_mm}}", along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.blank_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -324,7 +331,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "When the file has ended, spindle stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
-inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again. Over: scrap it and saw another blank (Setup 1)."
+inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again; still under: op 130 once more, then op 210's hub trial decides. Over: scrap it; saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
 [[setups.operations]]
