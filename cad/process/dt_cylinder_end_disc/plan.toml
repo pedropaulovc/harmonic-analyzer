@@ -3,12 +3,24 @@
 # NC). Route chosen for speed (agent's choice under the owner ruling of
 # 2026-11-21) from the 1/8 x 2-1/2 in C36000 flat on hand, bought for this
 # disc (stock.c360-flat-1-8x2-1-2): saw a 2-1/2 in square off it and saw its
-# corners off; Setup 2, the blank in the 6 in 4-jaw on its sawn edges, its
-# centre-punch mark trued to the MT3 dead centre in the tailstock: face the
-# out face to the thickness, spot and drill V through; Setup 3, the blank on
-# a 3/8-16 bolt through that hole, head outboard (head, washer, blank,
-# washer, nut), the threads in the 3-jaw: turn the outside to its
-# diameter. Bench: deburr and check.
+# corners off; Setup 2, the blank bonded with the shop's taped hold to a
+# 3 in square aluminium backing plate gripped in the 6 in 4-jaw, its
+# centre-punch mark held on the MT3 dead centre in the tailstock while the
+# glue grabs: face the out face to the thickness, spot and drill V through
+# into the plate; Setup 3, the blank on a 3/8-16 bolt through that hole,
+# head outboard (head, washer, blank, washer, nut), the threads in the
+# 3-jaw: turn the outside to its diameter. Bench: deburr and check.
+#
+# Setup 2's backing plate (campaign decision 2026-11-30, traveler review
+# round 1, rule T9 rigidity): held by its four sawn edges alone, the blank's
+# centre stood about 1.2 in from the jaw steps with nothing behind it under
+# the facing and the V drill. The plate is under the whole cut, and the
+# drill ends in it, so the brass cannot grab at breakthrough. A ring on the
+# chuck face does not work here: the 4-jaw's through-bore is 1-3/4 in and
+# its jaw steps are not on record. The plate (fixtures.dt-end-disc-backing-
+# plate, to make) is a 3 in square of the freed 1/2 x 6 in 6061 bar
+# (stock.6061-flat-1-2x6-18in), faces as supplied; the bond is the shop's
+# taped hold (consumables.hold-painters-tape-ca, owner ruling 2026-11-23).
 #
 # Owner rulings 2026-11-21 (answered in person): the 6 in 4-jaw independent
 # chuck is on hand (cad/config/shop-equipment/fixtures.chuck-4jaw-6), and the
@@ -17,8 +29,8 @@
 # 140 mm (owner, measured 2026-11-22; fixtures.chuck-4jaw-6); its least grip
 # is .2865 in (owner 2026-11-24; workholding.chuck-4jaw-6 grip_range_mm), and
 # Setup 2 opts out of the lathe-holding screen (lathe_hold = "other");
-# the 2-1/2 in square blank, about 3.54 in (90 mm) across its corners, is
-# well inside the 140 mm opening.
+# the 3 in square plate, about 4.24 in (108 mm) across its corners, is
+# inside the 140 mm opening.
 #
 # FLAGGED, not on record: the mandrel hardware, one 3/8-16 x 1-1/2 in
 # FULLY threaded hex bolt (a standard bolt's 1/2 in plain shank would stop
@@ -28,7 +40,7 @@
 title = "Cylinder Bank South End Disc"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C36000 free-machining brass, 1/8 x 2-1/2 in flat"
+material = "C36000 free-machining brass (360-H02, extruded)"
 stock = "1/8 × 2-1/2 in flat; one disc from a {{process.blank_side_in:g}} in square sawn off it."
 shop = "../shop"
 stock_refs = ["c360-flat-1-8x2-1-2"]
@@ -62,24 +74,31 @@ blank_swing_mm = 67.49
 bolt_dia_mm = 9.525
 mandrel_stickout_mm = 21.0
 bolt_root_mm = 7.5
-# Setup 2, a jaw in the AR tool's way at Ø2.20 too (the jaws' step depth is
-# not on record): nothing goes behind the blank (a loose spacer would spin).
-# The blank is brought out off the jaw steps until its out face stands
-# face_proud_in proud of the jaw fronts (the calipers' depth rod), gripped
-# on its four sawn edges over the flat's .125 less that, face_grip_in, on
-# the jaws' faces (each at least .125 + p long, p the jaw front's stand
-# beyond the out face on the steps); trued to the dead centre and with the
-# DTI on the out face, the jaws tightened. The light facing skims and the V
-# drill push it toward the steps: at worst it seats back on them, the face
-# already done, the hole's place free on the disc (Setup 3 turns the O.D.
-# round it).
-face_proud_in = 0.02
-face_grip_in = 0.105
 
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
 ref = "saw-evolution-14"
+
+[[tools]]
+id = "backing-plate"
+name = "Backing plate, 3 in square of 1/2 in 6061"
+ref = "dt-end-disc-backing-plate"
+
+[[tools]]
+id = "tape"
+name = "ScotchBlue 2090 blue painter's tape, 1.41 in"
+ref = "tape-scotchblue-2090"
+
+[[tools]]
+id = "ca-glue"
+name = "GH1200 CA glue, 1500 cps thick"
+ref = "ca-glue-gh1200"
+
+[[tools]]
+id = "ca-accelerator"
+name = "Starbond CA accelerator spray"
+ref = "ca-accelerator-starbond"
 
 [[tools]]
 id = "ar"
@@ -90,7 +109,7 @@ ref = "lathe-ar-tcgt-hal"
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
-description = "MT3 dead centre, in the lathe tailstock: centres the blank on its punch mark (Setup 2)"
+description = "MT3 dead centre, in the lathe tailstock: holds the blank's punch mark on the axis while its bond grabs (Setup 2)"
 
 [[tools]]
 id = "centre"
@@ -109,14 +128,9 @@ short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
-id = "dti"
-name = "Lever indicator on the magnetic base"
-ref = "dti"
-
-[[tools]]
 id = "pin-gauges"
-name = "Pin gauges .377 and .381"
-ref = "pin-gauges"
+name = "Pin gauge set, minus, .251–.500 in .001 steps"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "mandrel-bolt"
@@ -151,33 +165,41 @@ diagram = { file = "diagrams/saw-corners.svg", alt = "Op 20, to scale, from abov
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "Mike the thickness at four places: {{cad.length_min_in:.3dot}} or over everywhere, else stop."
+instruction = "Mike the thickness at four places: {{cad.length_min_in:.3dot}} or over everywhere, else stop. Write the thinnest reading down: Op 70 faces from it."
 inspection = "Thickness at least {{cad.length_min_in:.3dot}} (micrometer, four places)."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "lathe"
-title = "4-jaw: face to thickness, drill V"
-uses = ["dead-centre", "dti"]
+title = "4-jaw, on the backing plate: face to thickness, drill V"
+uses = ["backing-plate", "dead-centre", "ca-accelerator"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "6 in 4-jaw on the blank's four sawn edges, seated flat on the jaw steps, jaws snug only. The MT3 dead centre in the tailstock: run its point into the centre-punch mark, then tighten the jaws in turn, a pair at a time, keeping the point seated in the mark; withdraw the tailstock."
-datum = "The face against the jaw steps; the out face is faced to the thickness from it."
-diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the sawn blank's back face on the jaw steps; the AR tool faces the out face from the centre out to Ø2.25 (the dead centre that seated the punch mark withdrawn)." }
+holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face: blue tape on each, thick CA between, its punch mark held on the MT3 dead centre while the glue grabs. The plate lies under the whole cut and the drill ends in it."
+datum = "The blank's back face, bonded to the plate; the out face is faced to the thickness from it."
+diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out to Ø2.25." }
 lathe_hold = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder. A jaw in the way: try Ø2.20, just over the finished Ø2.18."
+tool = "tape"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
+instruction = "Wipe the plate's front face and the blank's back face with isopropyl alcohol. Tape both with the 1.41 in tape, strips butted, never overlapped, knife-trimmed flush with the blank's edges; burnish both down hard. No bubble, no lifted edge."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A jaw in the way at Ø2.20 too: loosen the jaws and bring the blank out off the jaw steps until its out face stands {{process.face_proud_in:.2dot}} proud of every jaw front (the calipers' depth rod, the beam on the jaw front), the jaws on its four sawn edges {{process.face_grip_in:.3dot}} deep. Nothing goes behind it. The dead centre back in the punch mark; snug the jaws."
+tool = "ca-glue"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
+instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place, none on bare metal; mist the accelerator on the blank's tape. Within about 10 seconds set the blank on, its punch mark on the dead centre's point, and bring the quill up snug; wait 5 minutes, then withdraw the tailstock."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "The DTI on its magnetic base on the carriage, its tip on the out face at Ø2.1: turn the chuck by hand and tap the blank with a soft hammer until it reads within .001; tighten the jaws a pair at a time and read again. Withdraw the tailstock. The tool's tip at Ø2.25, turn the chuck a full turn by hand: nothing touches."
+instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn, then this check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -185,12 +207,10 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the out face from the centre out to the Ø the check above cleared (Ø2.25, or Ø2.20), never out to the jaws; Setup 3 turns off the ring outside it. Light skims, miking the thickness between them, to {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} (about {{cad.face_stock_in:.3dot}} comes off)."
+instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 mikes the freed disc."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by micrometer, four places."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
@@ -209,12 +229,23 @@ tool = "drill-v"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 fluid = "drill"
-instruction = "Drill V through from the tailstock, feeding gently as the point breaks through (brass grabs): the hole is the mandrel's in Setup 3."
-diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
+instruction = "Drill V through from the tailstock until the drill's full diameter is about .05 into the plate: the hole is the mandrel's in Setup 3."
+diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its full diameter .05 into the backing plate." }
 settings = "lathe-drill-v-c360"
+feed = "tailstock quill by hand, steady"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 hole_depth_mm = 6.0
 peck = "none"
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "Free the blank: slide a single-edge razor blade between the two tapes at an edge and work it round a little at a time until the blank comes away; never lever it up by an edge. Lay it tape up on the bench, hold it flat and peel the tape back on itself; acetone on a rag for any CA spot. Mike the disc inside Ø2.17 at four places."
+inspection = "Thickness {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}, by micrometer, four places."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
+
+[[setups.operations]]
+cut_kind = "other"
+instruction = "If a reading is over {{cad.length_max_in:.3dot}}: bond the disc to the plate again (Ops 40–50), face off the excess from a fresh DRO Z zero (Op 70), then Op 100 again. Under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -225,7 +256,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
 datum = "The disc's faces between the washers; only the outside is cut."
-diagram = { file = "diagrams/mandrel.svg", alt = "Op 100, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
+diagram = { file = "diagrams/mandrel.svg", alt = "Op 110, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -234,9 +265,9 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside across its thickness, light cuts at the sawn flats' interruptions, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
+instruction = "Touch the tool's tip on the disc's out face and zero the DRO Z. Spindle off, the tip at Ø2.16 and Z −.15: turn the chuck by hand, nothing touches. Turn the outside across its thickness with the carriage handwheel, never past Z −.15, light cuts at the sawn flats' interruptions, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
 settings = "lathe-ar-c360"
-power_feed = "longitudinal"
+feed = "carriage handwheel, light"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, by calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
@@ -259,6 +290,6 @@ sizing = "other"
 instruction = "Deburr: break both outside edges and both ends of the hole R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
 
 [[setups.operations]]
-instruction = "Check the hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
+instruction = "Check the hole with the pin set: the Ø{{cad.bore_dia_min_in:.3dot}} pin enters and the Ø{{cad.bore_dia_max_in:.3dot}} pin does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
+gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}}" }]

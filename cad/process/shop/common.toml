@@ -974,6 +974,8 @@ description = "Happich Simichrome metal polish, 50 g tube"
 # Ownership: cad/config/shop-equipment/fixtures.toml, same keys.
 [tools.mandrel-bolt-set-3-8-16]
 description = "3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
+[tools.dt-end-disc-backing-plate]
+description = "Backing plate for the MHA-DT-26 end disc: a 3 in square sawn off the 1/2 x 6 in 6061 bar, faces as supplied, sawn edges deburred"
 # The sheet blanks are snipped off their sheet or strip (the comb's .020
 # sheet, moved here from dt.toml; the MHA-PD-03 clip's .032 strip).
 # Ownership: cad/config/shop-equipment/tools-hand.toml

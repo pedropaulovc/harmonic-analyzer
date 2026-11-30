@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
   <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the split bush Ø.500 x .60 (bush_dia_in, bush_length_in) in the 3-jaw on .50 (bush_grip_in), .10 proud of the jaw fronts, its nick at jaw 1; a .86 blank (process.blank_length_in) of the Ø.156 rod in it, end A .40 out of the bush's face (process.end_stickout_in), the rest inside the bush (hidden). The jaws and the chuck's body schematic (not on record); the AR tool schematic, its point on the face. Hatched: about .021 faced off end A (cad.face_stock_per_end_in). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 3, Op 90: a blank in the split bush, end A out; the AR tool faces it (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 3, Op 70: a blank in the split bush, end A out; the AR tool faces it (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="234" y="70" width="56" height="260"/>
   <rect class="clamp" x="290" y="125" width="180" height="150"/>
   <rect class="clamp" x="290" y="91" width="150" height="34"/>
