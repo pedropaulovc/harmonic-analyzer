@@ -211,10 +211,12 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the piece's end square in a light skim. Spindle stopped, file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
 rpm = 1200
-feed = "by hand, a light skim, dry"
+feed = "by hand, a light skim"
+fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+fluid = "drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"
@@ -234,7 +236,8 @@ sizing = "other"
 instruction = "Drill #21 right through the piece from the tailstock, pecking: about .15 a peck, the drill drawn clear of the hole each time to shed its chips."
 diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #21 drill from the tailstock right through the brass piece, into the chuck's bore." }
 rpm = 2000
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 4.0386
 hole_depth_mm = "{{process.bush_length_mm}}"
 peck = { step_mm = 3.81, retract = "full" }
@@ -445,4 +448,4 @@ instruction = "Look along the O.D. under a light: no jaw mark or scratch on the 
 instruction = "A jaw mark or scratch on the O.D.: scrap the pin (the ground surface is not reworked) and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe both pins with a light ISO VG 32 machine-oil film (FINISH: as-received drill rod, oiled) and bag them with their number."
+instruction = "Wipe both pins with a light film of {{fluid.finish}} (FINISH: as-received drill rod, oiled) and bag them with their number."

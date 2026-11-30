@@ -496,4 +496,4 @@ gauge_checks = "other"
 instruction = "A flat out of station or length, or a jaw-marked O.D.: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the shaft with machine oil."
+instruction = "Wipe the shaft with {{fluid.finish}}."

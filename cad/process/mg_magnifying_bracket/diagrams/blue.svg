@@ -9,6 +9,7 @@
   <text class="label" x="360" y="166">2. Swab Oxpho-Blue over every face, into the holes</text>
   <text class="label" x="360" y="182">and the thread; 60 s wet, wipe nearly dry, burnish</text>
   <text class="label" x="360" y="198">with #0 steel wool once dry.</text>
-  <text class="label" x="360" y="228">3. Thin coats again for a darker blue; then oil.</text>
+  <text class="label" x="360" y="228">3. Thin coats again for a darker blue; then a film</text>
+  <text class="label" x="360" y="244">of {{fluid.finish}} against rust.</text>
   <text class="label" x="40" y="300">After: a 1/4-20 screw still runs through the tap; the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge into each hole.</text>
 </svg>

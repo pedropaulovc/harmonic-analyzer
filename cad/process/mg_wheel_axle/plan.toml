@@ -55,7 +55,7 @@ material_key = "lathe-o1-drill-rod"
 turning_material = "steel_o1"
 
 # The shop's standing page carries what every traveler shares (units, lathe
-# speeds, coolant). The old note's shank rule prints where it applies: the
+# speeds, fluids). The old note's shank rule prints where it applies: the
 # shim-wrap Holdings, the saw setup's mike op ("the shank is left as
 # supplied") and the bench op ("leave the shank's O.D. ... untouched").
 standing = true
@@ -199,7 +199,7 @@ uses = ["dead-centre", "die-stock"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the rod, the tip end out {{process.tip_pull_in:.2dot}} in from the jaw fronts (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the jaws. The tailstock dead centre, greased, in the stub's centre hole for Ops 60–80; the tailstock backed off for Ops 100–140 and brought up again, its centre out, to square the die in Op 150."
+holding = "3-jaw over a brass shim wrap on the rod, the tip end out {{process.tip_pull_in:.2dot}} in from the jaw fronts (the tip {{process.end_stickout_in:.2dot}} in out plus the {{process.tip_stub_in:.2dot}} in centre stub); the rest of the blank back in the jaws. The tailstock dead centre, a dab of {{fluid.centre}} on its point, in the stub's centre hole for Ops 60–80; the tailstock backed off for Ops 100–140 and brought up again, its centre out, to square the die in Op 150."
 datum = "Z0 (carriage DRO) the tip's finished plane: set {{process.tip_stub_in:.3dot}} in back from the stub's faced end in Op 40, faced to in Op 100; the dome's steps (Op 110) are read from it."
 diagram = { file = "diagrams/tip.svg", alt = "The blank in the 3-jaw, the tip end out: the #4-40 blank turned on the tailstock centre in a stub beyond the tip; the stub faced off, the R.07 dome stepped and filed, the thread die-cut and the relief grooved at the shoulder." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.tip_pull_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "tailstock" }
@@ -228,7 +228,7 @@ cut_diameter_mm = 1.191
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Swap the drill chuck for the dead centre, a dab of grease on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
+instruction = "Swap the drill chuck for the dead centre, a dab of {{fluid.centre}} on its point; bring it into the centre hole just snug and lock the tailstock and quill. Recheck it snug before each pass: the rod lengthens as it warms."
 
 [[setups.operations]]
 cut_kind = "longitudinal_turning"
@@ -315,8 +315,9 @@ speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, in low range: take the dead centre out of the quill and bring the tailstock up. The #4-40 die in the die stock, lettered face toward the tip, its back squared against the quill's face. Start it on the filed dome, turning the die stock by hand with cutting oil, a half turn forward and a quarter back, the quill following; run it on until it stops at the shoulder. Back it off and back the tailstock away."
+instruction = "Spindle stopped, in low range: take the dead centre out of the quill and bring the tailstock up. The #4-40 die in the die stock, lettered face toward the tip, its back squared against the quill's face. Start it on the filed dome, turning the die stock by hand, a half turn forward and a quarter back, the quill following; run it on until it stops at the shoulder. Back it off and back the tailstock away."
 feed = "by hand, die stock"
+fluid = "thread"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -406,4 +407,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.thread_apex_min_mm}}
 instruction = "Shoulder to apex out of its band, or a mark on the shank you can feel: scrap the axle and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the axle with machine oil (FINISH: bright, oiled). MHA-MG-00 presses it into MHA-MG-08 to its gauge."
+instruction = "Wipe the axle with {{fluid.finish}} (FINISH: bright, oiled). MHA-MG-00 presses it into MHA-MG-08 to its gauge."

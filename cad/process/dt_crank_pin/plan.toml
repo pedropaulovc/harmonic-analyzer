@@ -248,7 +248,8 @@ speed_kind = "spindle"
 tool = "drill-45"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.ring_hole_dia_band_mm}}" }
-instruction = "Cycle Start: the #45 drill (T2, set 2800) pecks the hole through the pin into the air under it, {{process.hole_peck_mm:in.3dot}} in pecks, full retract between; a drop of cutting oil on the spot first."
+fluid = "drill"
+instruction = "Cycle Start: the #45 drill (T2, set 2800) pecks the hole through the pin into the air under it, {{process.hole_peck_mm:in.3dot}} in pecks, full retract between; a drop on the spot first."
 settings = "dt-drill-45-12l14"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
 peck_reason = "a cross hole in a small steel pin: each retract clears the chips before the drill breaks out through the curved underside, so it does not grab and wander there"
@@ -296,4 +297,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.station_min_mm}}", "
 instruction = "Station outside {{process.station_min_in:.3dot}}–{{process.station_max_in:.3dot}}: X0 was off the rim; scrap the pin and take another from the pack (Setup 1), setting X0 again."
 
 [[setups.operations]]
-instruction = "Wipe the pin with machine oil (FINISH: {{cad.finish}}) and bag it. MHA-DT-00 drives it into the crank hub and crankshaft, taper-reamed together at assembly."
+instruction = "Wipe the pin with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it. MHA-DT-00 drives it into the crank hub and crankshaft, taper-reamed together at assembly."

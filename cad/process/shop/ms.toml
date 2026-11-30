@@ -19,6 +19,7 @@
 description = "30° included V engraving bit, 0.1 mm flat tip, 3.175 mm shank, titanium coated (ESAO 3.175*30*0.1)"
 diameter_mm = 3.175
 [settings.ms-stick-engrave-brass]
+fluid = "mill"
 tool = "engravers-esao-30-0-1"
 material = "ms-stick-brass"
 rpm = 2800
@@ -36,6 +37,7 @@ feed = "2.8 in/min"
 # so 2800 rpm (367 ft/min) is under it; its 1/2 in chip load was not read,
 # and the brass row's .0042 is kept.
 [settings.ms-stick-em-half-brass]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "ms-stick-brass"
 rpm = 2800
@@ -55,6 +57,7 @@ feed_unit = "in/min"
 # most half the cutter). 400 × 3.82 / .5 = 3056 rpm, over the spindle's 2800
 # (machines.pm-30mv), so 2800 (367 ft/min).
 [settings.stop-em-half-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "stop-c360"
 rpm = 2800
@@ -70,6 +73,7 @@ feed_unit = "in/min"
 # 1/8 in is 24,450 rpm, so the spindle's 2800 (92 ft/min, carbide running
 # slow and cool); 2800 × 3 × .001 = 8.4 in/min. Plunges at half that.
 [settings.stop-em-eighth-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
 material = "stop-c360"
 rpm = 2800
@@ -83,6 +87,7 @@ feed_unit = "in/min"
 # general Non-Ferrous table above, Yellow/High Lead Brass, 1/4 in .002
 # in/tooth; 2800 rpm (183 ft/min on the body); 2800 × 2 × .002 = 11.2 in/min.
 [settings.stop-chamfer-c360]
+fluid = "mill"
 tool = "chamfer-mill-carbide-1-4-90"
 material = "stop-c360"
 rpm = 2800
@@ -100,11 +105,13 @@ feed_unit = "in/min"
 # - #43 (.089 in): 160 ft/min is 6870 rpm, so 2800 (65 ft/min); between the
 #   1/16 and 1/8 in columns, .001 in/rev: 2.8 in/min.
 [settings.stop-spot-c360]
+fluid = "drill"
 tool = "jig-spot"
 material = "stop-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.stop-drill-43-c360]
+fluid = "drill"
 tool = "jig-drill-43"
 material = "stop-c360"
 rpm = 2800

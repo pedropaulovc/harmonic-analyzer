@@ -22,12 +22,6 @@ stock_refs = ["drill-rod-1-16"]
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["Dry", "Hand tools on the drill rod, dry."],
-]
-
 [cad]
 file = "../../out/features/pn_pen_hanger_pin/features.toml"
 adapter = "turned_bush"
@@ -134,4 +128,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
 instruction = "Over {{cad.length_max_in:.2dot}}: file the sawn end again as in Op 40, then repeat Ops 50 and 60. Under {{cad.length_min_in:.2dot}}: scrap it, not reworked; make another by repeating Ops 20 to 60 on the rest of the rod."
 
 [[setups.operations]]
-instruction = "Wipe both pins with a light machine-oil film (FINISH: bare steel, ISO VG 32 machine-oil film) and bag them with their number."
+instruction = "Wipe both pins with a light film of {{fluid.steel.finish}}, the drawing's finish on the bare steel, and bag them with their number."

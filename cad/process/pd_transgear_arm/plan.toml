@@ -370,6 +370,7 @@ instruction = "Load and clamp the blank as in Holding; `G54` X0 on its left end.
 instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -386,7 +387,8 @@ speed_kind = "spindle"
 tool = "drill-14"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2`: #14 through the pivot in one feed (a .375 hole, under 3 diameters: no pecks), its full diameter {{process.drill_past_mm:in.3dot}} past face A; set 1600. Cutting oil."
+instruction = "Same file, `M6 T2`: #14 through the pivot in one feed (a .375 hole, under 3 diameters: no pecks), its full diameter {{process.drill_past_mm:in.3dot}} past face A; set 1600."
+fluid = "drill"
 rpm = 1600
 feed = "3.2 in/min"
 hole_depth_mm = "{{cad.rear_face_thickness_stock_mm}}"
@@ -400,7 +402,8 @@ speed_kind = "spindle"
 tool = "drill-32"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3`: #32 through the pin bore, pecks of {{process.drill_peck_mm:in.3dot}} with full retract; set 2400. Cutting oil."
+instruction = "Same file, `M6 T3`: #32 through the pin bore, pecks of {{process.drill_peck_mm:in.3dot}} with full retract; set 2400."
+fluid = "drill"
 diagram = { file = "diagrams/holes-pin-drill.svg", alt = "To scale, the same section at the pin bore C: the #32 drill through, its full diameter {{process.drill_past_mm:in.3dot}} past face A." }
 rpm = 2400
 feed = "3.6 in/min"
@@ -411,6 +414,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -428,7 +432,8 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pivot_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: the #9 drill through the pivot from the spot face's floor, following the #14 hole, its full diameter {{process.drill_past_mm:in.3dot}} past face A, in and out at feed; set 1600. Cutting oil. The #9 drill is the bore (drawing: #9 DRILL THRU)."
+instruction = "Same file, `M6 T5`: the #9 drill through the pivot from the spot face's floor, following the #14 hole, its full diameter {{process.drill_past_mm:in.3dot}} past face A, in and out at feed; set 1600. The #9 drill is the bore (drawing: #9 DRILL THRU)."
+fluid = "drill"
 diagram = { file = "diagrams/holes-bore.svg", alt = "To scale, the section at the pivot: the #9 drill through from the spot face's floor, its full diameter {{process.drill_past_mm:in.3dot}} past face A." }
 rpm = 1600
 feed = "3.2 in/min"
@@ -443,7 +448,8 @@ speed_kind = "spindle"
 tool = "reamer-1260"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200. Cutting oil."
+instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200."
+fluid = "ream"
 diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at the pin bore C: the .1260 reamer through, its end {{process.ream_past_mm:in.3dot}} past face A; its lead chamfer drawn schematic." }
 rpm = 1200
 feed = "3.6 in/min"
@@ -452,6 +458,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
@@ -502,6 +509,7 @@ instruction = "Clamp the sub-plate as in Holding. `G54` Z0 on its top, Y0 the fi
 instruction_detailed = "3D probe, ball over the sub-plate's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`; on the sub-plate's left end toward +X: `G10 L20 P1 X-.0549`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -518,7 +526,8 @@ speed_kind = "spindle"
 tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T8`: #21 through the plate at the pivot (the #10-32 tap drill), pecks of {{process.drill_peck_mm:in.3dot}}; set 2800. WD-40 on the drill."
+instruction = "Same file, `M6 T8`: #21 through the plate at the pivot (the #10-32 tap drill), pecks of {{process.drill_peck_mm:in.3dot}}; set 2800."
+fluid = "aluminium.drill"
 rpm = 2800
 feed = "8.4 in/min"
 hole_depth_mm = "{{process.plate_thickness_mm}}"
@@ -532,7 +541,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T9`: #43 through the plate at the pin station, pecks of .080 with full retract; set 2800. WD-40 on the drill."
+instruction = "Same file, `M6 T9`: #43 through the plate at the pin station, pecks of .080 with full retract; set 2800."
+fluid = "aluminium.drill"
 diagram = { file = "diagrams/plate-drill-pin.svg", alt = "To scale, a section across the jaws at the pin station, the arm off: the #43 drill through the sub-plate." }
 rpm = 2800
 feed = "5.6 in/min"
@@ -555,9 +565,10 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-03-tap-pivot: `M6 T10`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; tapping fluid, back off each half turn. Jog Z up clear."
+instruction = "Run pd-transgear-arm-03-tap-pivot: `M6 T10`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; back off each half turn. Jog Z up clear."
 diagram = { file = "diagrams/tap.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #10-32 tap in its T-handle wrench through the sub-plate, the tap guide in the spindle above it, its point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
+fluid = "aluminium.tap"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -567,6 +578,7 @@ sizing = "other"
 instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (`M6 T10` again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread. Both screws must run in by hand."
 diagram = { file = "diagrams/tap-pin.svg", alt = "To scale, the section at the pin station: the #4-40 tap in the wrench through the sub-plate, under the same tap guide, spindle off." }
 feed = "by hand, T-handle tap wrench"
+fluid = "aluminium.tap"
 
 [[setups.operations]]
 instruction = "Stone face A flat of the bores' exit burrs (the 320-grit face of the two-grit sharpening stone, flat on the face): a burr would rock the arm on the plate. Screw the arm down: face A on the plate, the #10-32 x 5/8 through the pivot bore and the #4-40 x 5/8 through the pin bore, both finger-tight."
@@ -585,7 +597,8 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Each level starts with a slow plunge at the square end's middle. Air blast on the chips; no coolant on the plate."
+instruction = "Run pd-transgear-arm-05-outline (`M6 T11`: 1/4 in end mill, at least .75 in out of the collet; set 2800): the rough pass .010 outside the outline in {{process.outline_levels:d}} levels to .010 into the plate, then the finish pass in one level at that depth, anticlockwise: the pivot round R.49, the two flanks, the square end. Each level starts with a slow plunge at the square end's middle. Air blast on the chips."
+fluid = "mill"
 diagram = { file = "diagrams/outline.svg", alt = "To scale, a section across the jaws at X3.9370 and a view from above: the sub-plate across the jaws on two parallels; the arm screwed down on it face A down through the pivot bore and the pin bore; the 1/4 in end mill on the first of {{process.outline_levels:d}} rough levels beside the flank nearer the fixed jaw, passing -X, anticlockwise round the outline." }
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
@@ -651,7 +664,8 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "The #1 centre drill in the tailstock drill chuck; set 1800. Spot the square end's centre to about Ø.10, under the #32. Cutting oil."
+instruction = "The #1 centre drill in the tailstock drill chuck; set 1800. Spot the square end's centre to about Ø.10, under the #32."
+fluid = "drill"
 rpm = 1800
 cut_diameter_mm = "{{process.spot_dia_mm}}"
 
@@ -661,7 +675,8 @@ speed_kind = "spindle"
 tool = "drill-32"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "#32 drill; set 1800. Lips on the spot's rim, zero the quill scale; drill until it reads {{process.latch_drill_depth_mm:in.3dot}}, backing fully out every .10 to clear chips. Cutting oil."
+instruction = "#32 drill; set 1800. Lips on the spot's rim, zero the quill scale; drill until it reads {{process.latch_drill_depth_mm:in.3dot}}, backing fully out every .10 to clear chips."
+fluid = "drill"
 rpm = 1800
 cut_diameter_mm = 2.9464
 hole_depth_mm = "{{process.latch_drill_depth_mm}}"
@@ -673,7 +688,8 @@ speed_kind = "spindle"
 tool = "reamer-1240"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}" }
-instruction = "The .1240 reamer; set 600. Its lead chamfer on the hole's mouth, zero the quill scale; feed slowly until it reads {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer, and withdraw with the spindle running. Cutting oil."
+instruction = "The .1240 reamer; set 600. Its lead chamfer on the hole's mouth, zero the quill scale; feed slowly until it reads {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer, and withdraw with the spindle running."
+fluid = "ream"
 diagram = { file = "diagrams/latch-ream.svg", alt = "To scale, the same section: the .1240 reamer in the latch-pin hole to {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer." }
 rpm = 600
 cut_diameter_mm = 3.1496
@@ -722,13 +738,13 @@ machine_kind = "other"
 title = "Finish: oil film; assembly-made features"
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished arm, as inspected, to be wiped with oil all over." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished arm, as inspected, to be wiped with {{fluid.finish}} all over." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}. Wash off the cutting oil and marking fluid, dry, and wipe the arm all over with ISO VG 32 machine oil; bag it."
+instruction = "The drawing's finish: {{cad.finish}}. Wash off the oil and marking fluid, dry, and wipe the arm all over with {{fluid.finish}}; bag it."
 
 [[setups.operations]]
 instruction = "Not made here, left to the assembly (MHA-PD-00): the 2X Ø.1240 dowel holes (PD-00 step 14A drills pilots through the arm and the arm plate MHA-PD-19 together; 14D reams the arm's two, press fit), the 2X 8-32 tapped holes' match work (14R spots through the plate; 14T drills #29; 14U taps) and the MHA-PD-23 pin bonded into the pin bore (11A-11J). Send the arm to assembly with the plate."

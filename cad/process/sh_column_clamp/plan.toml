@@ -795,6 +795,7 @@ milling_cuts = [
 instruction = "Depth over {{cad.depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.depth_mm:in.4dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.depth_mm:in.4dot}}))` lowers Z0 by the excess; run sh-column-clamp-front-06-bar-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.depth_min_in:.3dot}}: the half is scrap."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -811,10 +812,11 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.ear_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1200. Cutting oil."
+instruction = "Same file, `M6 T3`: #9 drill through both ear holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1200."
 diagram = { file = "diagrams/drill.svg", alt = "The front as in the setup picture: the #9 drill through the near ear hole, its point past the mating face between the stacks; the work stop's rod against its RIGHT end (N)." }
 rpm = 1200
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.depth_mm}}"
 peck = { step_mm = 4.572, retract = "full" }
 milling_cuts = [
@@ -884,6 +886,7 @@ milling_cuts = [
 instruction = "Depth over {{cad.pre_face_depth_max_in:.3dot}}: stop the file there. Write the excess, the reading − {{cad.pre_face_depth_mm:in.4dot}}; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.pre_face_depth_mm:in.4dot}}))` lowers Z0 by the excess; run sh-column-clamp-back-08-back-drill again from its start, re-check at the same stop and let it drill the holes. After the file ends: `G10 L20 P1 Z(the DRO Z − the written excess)`, the axes stopped, raises Z0 by it, back for the next blank. Under {{cad.pre_face_depth_min_in:.3dot}} but not under {{process.pre_face_short_min_mm:in.3dot}}: let it run on; Setup 9's micrometer decides. Under {{process.pre_face_short_min_mm:in.3dot}}: the half is scrap."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -900,10 +903,11 @@ speed_kind = "spindle"
 tool = "drill-29"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-8-32" }
-instruction = "Same file, `M6 T4`: #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1700. Cutting oil. The half stays in the vise for the tap."
+instruction = "Same file, `M6 T4`: #29 drill through both tap drills, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the mating face into the gap between the stacks; set 1700. The half stays in the vise for the tap."
 diagram = { file = "diagrams/drill.svg", alt = "The back as in the setup picture: the #29 drill through the near tap drill, its point past the mating face between the stacks; the work stop's rod against its LEFT end (N)." }
 rpm = 1700
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.pre_face_depth_mm}}"
 peck = { step_mm = 3.048, retract = "full" }
 milling_cuts = [
@@ -946,9 +950,10 @@ speed_kind = "other"
 tool = "tap-8-32"
 drilling = "none"
 sizing = "other"
-instruction = "Tap {{cad.ear_thread}} through by hand under the tap guide, spindle off, cutting oil: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through the mating face, the full thread the whole depth."
-instruction_detailed = "Tap's point in the hole, a drop of cutting oil; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
+instruction = "Tap {{cad.ear_thread}} through by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through the mating face, the full thread the whole depth."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
@@ -1036,9 +1041,10 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sh-column-clamp-11-pair-bore (`M6 T1`; set 2650): the end mill helixes down the bore's place, climbing, {{process.helix_pitch_mm:in.3dot}} a turn, to {{process.bore_past_mm:in.3dot}} below the pair, then a finish turn and a spring turn at full depth. Cutting oil on the pair before Cycle Start; after the program ends, blow the chips out of the bore. It puts the bore {{cad.bore_location_in:.3dot}} from the flush N ends, where both halves' holes were drilled from. Then, still clamped, gauge the bore."
+instruction = "Run sh-column-clamp-11-pair-bore (`M6 T1`; set 2650): the end mill helixes down the bore's place, climbing, {{process.helix_pitch_mm:in.3dot}} a turn, to {{process.bore_past_mm:in.3dot}} below the pair, then a finish turn and a spring turn at full depth. After the program ends, blow the chips out of the bore. It puts the bore {{cad.bore_location_in:.3dot}} from the flush N ends, where both halves' holes were drilled from. Then, still clamped, gauge the bore."
 rpm = 2650
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
+fluid = "mill"
 inspection = "Bore Ø (Ø{{cad.bore_dia_in:.3dot}} REF) still clamped: at least {{cad.bore_clearance_min_in:.3dot}} over the larger column reading and at most {{cad.bore_clearance_max_in:.3dot}} over the smaller, each reading on the 3/4–1-1/4 in telescoping gauge at mid-height, across the split line and along it, read on the 0–1 in or 1–2 in micrometer."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }]
 milling_cuts = [
@@ -1050,6 +1056,7 @@ milling_cuts = [
 # ruling (Pedro, 2026-11-22), no re-cut: "log new dechatter issues to try
 # deep axial cuts but with shallow radial depth" (GitHub issue #3427).
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -1184,7 +1191,7 @@ instruction = "Every half, the one edge break, R{{cad.edge_break_in:.3dot}} or c
 instruction = "The same break on the bore's edges at the top and bottom faces and along the mating face, with the scraper and smooth file; no burr may stand proud of the mating face. Each back also: deburr both tap mouths on the faced mating face flush (scraper; no countersink), then run a screw through each tapped hole again."
 
 [[setups.operations]]
-instruction = "If the enamel cannot follow now: oil each half lightly, bag each pair together and tag it with its pair number; wash the oil off before the enamel."
+instruction = "If the enamel cannot follow now: wipe each half lightly with {{fluid.rust}} against rust, bag each pair together and tag it with its pair number; wash it off before the enamel."
 
 [[setups.operations]]
 instruction = "Paint: Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, its primer for bare metal."
@@ -1205,4 +1212,4 @@ instruction = "Enamel straight after the primer: every unmasked face black, 2 or
 instruction = "Let it dry: tack-free in 2–4 hours, handle after 5–9 hours, fully dry in 24 hours."
 
 [[setups.operations]]
-instruction = "Unmask; wipe the bare bores, the ear and tapped holes and the fronts' outside faces with light oil."
+instruction = "Unmask; wipe the bare bores, the ear and tapped holes and the fronts' outside faces with {{fluid.finish}}."

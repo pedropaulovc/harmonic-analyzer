@@ -521,6 +521,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -537,7 +538,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T3`: #43 drill through the four lock holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks; set 2800. Cutting oil. The rail stays in the vise for the tap."
+instruction = "Same file, `M6 T3`: #43 drill through the four lock holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past F, beside the stacks; set 2800. The rail stays in the vise for the tap."
+fluid = "drill"
 diagram = { file = "diagrams/drill.svg", alt = "To scale, across the jaws at lock hole 1: the rail F down on both stacks at the fixed jaw, U at the fixed jaw; the #43 drill through R and F, {{cad.lock_tap_1_height_in:.3dot}} from U, its full diameter {{process.drill_past_mm:in.3dot}} past F, in the air clear of the stacks." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -585,9 +587,10 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap {{cad.lock_tap_1_thread}} through by hand under the tap guide, spindle off, cutting oil: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through F, the full thread the whole depth."
-instruction_detailed = "Tap's point in the hole, a drop of cutting oil; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench steadily (a spiral point pushes its chips ahead, through F); push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
+instruction = "Tap {{cad.lock_tap_1_thread}} through by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}: the point through F, the full thread the whole depth."
+instruction_detailed = "Tap's point in the hole, a drop on its flutes; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench steadily (a spiral point pushes its chips ahead, through F); push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
@@ -645,7 +648,7 @@ title = "Black oxide + oil: blacken with Oxpho-Blue"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
-diagram = { file = "diagrams/finish.svg", alt = "The finished rail, every face, both ends and the four lock taps swabbed with the Oxpho-Blue, then sealed with oil." }
+diagram = { file = "diagrams/finish.svg", alt = "The finished rail, every face, both ends and the four lock taps swabbed with the Oxpho-Blue, then sealed with {{fluid.finish}}." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -669,6 +672,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the rail nearly 
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the rail is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal (the oil): wipe the stone lubricant (a light oil) over every face, both ends and into the taps, leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe {{fluid.finish}} over every face, both ends and into the taps, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black on every face and end, no bare or rusty patch (else steel-wool it, swab, wipe, burnish and seal again); a #4-40 screw runs through each tap by hand."
 gauge_checks = "other"

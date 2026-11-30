@@ -61,6 +61,7 @@ import argparse
 import csv
 import enum
 import io
+import re
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -274,13 +275,69 @@ def _used_tool_ids(plan: dict) -> set[str]:
     return used
 
 
+FLUID_TOKEN = re.compile(r"\{\{fluid\.(?:([a-z][a-z0-9_]*)\.)?([a-z][a-z0-9_]*)\}\}")
+
+
+def _strings(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in _strings(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in _strings(item)]
+    return []
+
+
+def _fluid_product(shop: dict, reference: str, material: str | None) -> str:
+    """The product key (or ``dry``) of a fluid reference, as prechips resolves
+    it: ``<operation>`` through the group holding ``material``, or
+    ``<group>.<operation>``."""
+    group, _, operation = reference.rpartition(".")
+    table = shop.get("cutting_fluids", {})
+    if not group:
+        group = next((g for g, record in table.items() if material in record["materials"]), "")
+    product = table.get(group, {}).get(operation) if operation != "materials" else None
+    if not isinstance(product, str):
+        raise ValueError(f"fluid {reference!r} (material {material!r}) resolves to no product")
+    return product
+
+
+def _fluid_keys(plan: dict, shop: dict, plan_dir: Path) -> list[str]:
+    """The non-dry fluids a plan uses, as prechips' availability derives them:
+    each operation's ``fluid`` (else its setting's), and each ``{{fluid.*}}``
+    token in the plan's text and in its setups' and operations' pictures."""
+    references = []
+    for setup in plan.get("setups", ()):
+        for table in (setup, *setup.get("operations", ())):
+            if table is not setup:
+                own = table.get("fluid")
+                setting = shop.get("settings", {}).get(table.get("settings", ""), {})
+                if own or setting.get("fluid"):
+                    references.append(own or setting["fluid"])
+            if "diagram" in table:
+                picture = plan_dir / table["diagram"]["file"]
+                if picture.is_file():
+                    references += [m[0] for m in FLUID_TOKEN.finditer(picture.read_text(encoding="utf-8"))]
+    references += [m[0] for text in _strings(plan) for m in FLUID_TOKEN.finditer(text)]
+    keys = []
+    for reference in references:
+        if reference.startswith("{{"):
+            match = FLUID_TOKEN.fullmatch(reference)
+            reference = f"{match[1]}.{match[2]}" if match[1] else match[2]
+        key = _fluid_product(shop, reference, plan.get("material_key"))
+        if key != "dry":
+            keys.append(key)
+    return list(dict.fromkeys(keys))
+
+
 def plan_availability(
-    plan: dict, shop: dict, inventory: dict, stock: dict[str, StockRow]
+    plan: dict, shop: dict, inventory: dict, stock: dict[str, StockRow], plan_dir: Path
 ) -> dict[str, str]:
     """Inventory key -> status of every item an enrolled plan's setups use,
     the items ``prechips availability`` lists for the same plan: each used
     tool's ref (an indexable tool's holder and insert instead), each gauge no
-    plan tool names, and the stock. ``unrecorded`` where the inventory has no
+    plan tool names, each non-dry fluid (``_fluid_keys``; ``plan_dir`` holds
+    its pictures), and the stock. ``unrecorded`` where the inventory has no
     status; a tool without a ``ref`` is keyed by its plan id."""
     used = _used_tool_ids(plan)
     keys: list[str] = []
@@ -294,6 +351,7 @@ def plan_availability(
             keys.append(tool.get("ref", tool["id"]))
     refs = {tool.get("ref") for tool in plan.get("tools", ())}
     keys += [ref for ref in _gauge_refs(plan) if ref not in refs]
+    keys += _fluid_keys(plan, shop, plan_dir)
     items = {
         key: _tool_status(_owned_record(inventory, key)).value for key in keys
     }

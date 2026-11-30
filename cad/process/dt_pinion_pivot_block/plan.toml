@@ -406,6 +406,7 @@ instruction = "A sawn patch left on the top, the lower height reading more than 
 instruction = "Height over {{cad.top_face_height_max_in:.3dot}}: stop the file there; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.4dot}}))` lowers Z0 by the excess; run dt-pinion-pivot-block-02-top-holds again from its start and re-check. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -422,7 +423,8 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.west_hold_down_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #9 drill through both hold-down holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past B into the gap between the parallels; set 1200. Cutting oil. Unclamp; file the drill exits on B and the top's edges flush, so B and the top lie flat in the jaws next."
+instruction = "Same file, `M6 T3`: #9 drill through both hold-down holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past B into the gap between the parallels; set 1200. Unclamp; file the drill exits on B and the top's edges flush, so B and the top lie flat in the jaws next."
+fluid = "drill"
 diagram = { file = "diagrams/top-drill.svg", alt = "Across the jaws from the front, 4 px/mm, and a plan: the #9 drill, to scale, at the bottom of its last peck in the west hold-down, its full diameter {{process.drill_past_mm:in.3dot}} past B into the gap between the 1 in parallels; the east hold-down next, the same way." }
 rpm = 1200
 feed = "{{process.hold_feed_per_min_mm:in.1f}} in/min"
@@ -564,6 +566,7 @@ milling_cuts = [
 instruction = "Depth over {{cad.front_face_depth_max_in:.3dot}}: stop the file there; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.front_face_depth_mm:in.4dot}}))` lowers Z0 by the excess; run dt-pinion-pivot-block-05-front-bores again from its start and re-check. Under {{cad.front_face_depth_min_in:.3dot}}: the block is scrap."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -580,7 +583,8 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: C drill through the pivot bore in one feed, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks; set 1000. Cutting oil. It leaves .009 on the diameter for the reamer."
+instruction = "Same file, `M6 T4`: C drill through the pivot bore in one feed, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks; set 1000. It leaves .009 on the diameter for the reamer."
+fluid = "drill"
 diagram = { file = "diagrams/front-drill-c.svg", alt = "Plan and section across the jaws: the C drill, to scale, through the pivot bore, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks." }
 rpm = 1000
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
@@ -595,7 +599,8 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.lift_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: F drill through the lift bore in one feed, the same way, to size; set 1000. Cutting oil."
+instruction = "Same file, `M6 T5`: F drill through the lift bore in one feed, the same way, to size; set 1000."
+fluid = "drill"
 diagram = { file = "diagrams/front-drill-f.svg", alt = "Plan and section across the jaws: the F drill, to scale, through the lift bore to size, its full diameter {{process.drill_past_mm:in.3dot}} past K between the stacks; the pivot bore already drilled." }
 rpm = 1000
 feed = "{{process.lift_feed_per_min_mm:in.1f}} in/min"
@@ -610,9 +615,10 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T6`: ream the pivot bore through, .2510 reamer in the drill chuck; set 650. Cutting oil. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
+instruction = "Same file, `M6 T6`: ream the pivot bore through, .2510 reamer in the drill chuck; set 650. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
+fluid = "ream"
 diagram = { file = "diagrams/front-ream.svg", alt = "Plan and section across the jaws: the .2510 reamer, to scale (its lead schematic), at the bottom of its feed through the pivot bore, its end at Z {{process.ream_tip_height_mm:in.4dot}}, to be fed back out with the spindle running." }
-inspection = "Still clamped, chips blown out and the bore oiled: the MHA-DT-19 shaft enters the pivot bore its whole length and turns by hand. Try block 1 before reaming block 2."
+inspection = "Still clamped, chips blown out and the bore wiped with {{fluid.fit}}: the MHA-DT-19 shaft enters the pivot bore its whole length and turns by hand. Try block 1 before reaming block 2."
 rpm = 650
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
 gauge_checks = "other"
@@ -624,7 +630,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The shaft refused: blow out the chips and oil; re-ream the pivot bore by MDI with the same reamer (next op), T6 still in the spindle and the block still clamped."
+instruction = "The shaft refused: blow out the chips and the oil, then flood the reamer with {{fluid.ream}}; re-ream the pivot bore by MDI with the same reamer (next op), T6 still in the spindle and the block still clamped."
 
 [[setups.operations]]
 instruction = "1. `M3 S650`, `G0 Z{{process.ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.pivot_bore_y_from_min_mm:in.4dot}} Y-{{cad.pivot_bore_x_from_min_mm:in.4dot}}` (pivot bore)\n3. `G1 Z{{process.ream_tip_height_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.2f}}`, `G1 Z{{process.ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of B), `M5`"
@@ -639,7 +645,8 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "The shaft still refused after the re-ream: mike it; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through the pivot bore by hand in the tap wrench, with cutting oil, and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge). Mike the .2510 reamer before reaming the other block."
+instruction = "The shaft still refused after the re-ream: mike it; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through the pivot bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge). Mike the .2510 reamer before reaming the other block."
+fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
@@ -683,7 +690,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_hold_down_z_from_fro
 instruction = "Fit, if the MHA-DT-17 pinion lift rod is at hand: it slides and turns freely in the lift bore. Tight: clear the bore and deburr its mouths; try again. Still tight: mike the rod and try the .257 pin in the bore. The pin refused: ream the bore by hand with the adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (inside its {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}). The rod over its Ø band, or bent: it goes back to its own traveler to be brought into its band."
 
 [[setups.operations]]
-instruction = "In band: go on to the blackening. If it must wait, oil each block lightly against rust with the stone lubricant (a light honing oil, on the shelf) and bag it with its number; the next setup washes the oil off."
+instruction = "In band: go on to the blackening. If it must wait, wipe each block with {{fluid.rust}} against rust and bag it with its number; the next setup washes it off."
 
 [[setups]]
 machine_kind = "other"
@@ -715,6 +722,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the block nearly
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the block is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant, leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fits after blackening: MHA-DT-19 still enters the pivot bore and turns by hand. Tight: wipe the bore clean and try again; still tight, open it with the adjustable reamer as in Setup 6 (the shaft + .0005), swab the bore with Oxpho-Blue, burnish and seal it as above, and try the shaft again."
 gauge_checks = "other"

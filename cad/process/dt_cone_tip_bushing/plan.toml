@@ -277,4 +277,4 @@ sizing = "other"
 instruction = "Deburr: break both ends of the bore {{process.bore_break_min_in:.3dot}}–{{process.bore_break_max_in:.3dot}} with a twist of the deburring set's countersink by hand, no less: the bore's south end seats on MHA-DT-37's pivot root, R.004 max. Keep off the faces' flats and the bore's wall."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give its outside a light coat of light machine oil; keep the bore dry and oil-free for the Loctite 638 bond on MHA-DT-37's pivot."
+instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give its outside a light coat of {{fluid.finish}}; keep the bore clean and oil-free for the Loctite 638 bond on MHA-DT-37's pivot."

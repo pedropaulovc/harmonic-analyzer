@@ -480,6 +480,7 @@ milling_cuts = [
 instruction = "A sawn patch left: abort the file; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run ch-pivot-bracket-03-seat again from the start and check again at its `M6 T2` stop."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -496,10 +497,11 @@ speed_kind = "spindle"
 tool = "drill-15"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hold_down_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 6, which opens the hole; set 1300. Cutting oil."
+instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 6, which opens the hole; set 1300."
 diagram = { file = "diagrams/seat-drill.svg", alt = "Section at the hold-down hole: the #15 drill, to scale, down from the seat, its full diameter past the foot top into the waste the step removes." }
 rpm = 1300
 feed = "{{process.hold_drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.foot_top_height_mm}}"
 peck = "none"
 milling_cuts = [
@@ -546,6 +548,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -562,10 +565,11 @@ speed_kind = "spindle"
 tool = "drill-d"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: D drill (.246, the F drill's pilot) down through the ear, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past the outboard face's plane into the waste; set 1000. Cutting oil."
+instruction = "Same file, `M6 T4`: D drill (.246, the F drill's pilot) down through the ear, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past the outboard face's plane into the waste; set 1000."
 diagram = { file = "diagrams/arch-drill-d.svg", alt = "From above: the D drill, to scale, in the bore. Section along the bore's centre line: the drill down through the ear, its full diameter past the outboard face's plane, above the jaw tops." }
 rpm = 1000
 feed = "{{process.bore_drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = 10.128
 peck = "none"
 milling_cuts = [
@@ -577,10 +581,11 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T5`: F drill (.257) down through the D hole, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past the outboard face's plane into the waste; set 969. Cutting oil. Leave the part clamped for the check."
+instruction = "Same file, `M6 T5`: F drill (.257) down through the D hole, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past the outboard face's plane into the waste; set 969. Leave the part clamped for the check."
 diagram = { file = "diagrams/arch-drill-f.svg", alt = "From above: the F drill, to scale, in the bore. Section along the bore's centre line: the drill down through the ear, its full diameter past the outboard face's plane, above the jaw tops." }
 rpm = 969
 feed = "{{process.bore_open_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = 10.128
 peck = "none"
 milling_cuts = [
@@ -673,6 +678,7 @@ instruction = "The part clamped as Holding says: `G54` X0 the inboard face I (th
 instruction_detailed = "The part clamped as Holding says. 3D probe: on the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the arch's sides (above the jaws), on I toward −X, `G10 L20 P1 X.0549`."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -689,9 +695,10 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T6`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. Cutting oil. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
+instruction = "Same file, `M6 T6`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
 rpm = 2600
 feed = "{{process.apex_drill_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.apex_tap_into_axis_mm}}"
 peck = { step_mm = 2.032, retract = "full" }
 milling_cuts = [
@@ -721,9 +728,10 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, Tapmatic Gold: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs through into the bore, the point stops short of the bore's far wall."
-instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall."
+instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs through into the bore, the point stops short of the bore's far wall."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the bore out."
@@ -744,8 +752,9 @@ speed_kind = "other"
 tool = "drill-f"
 drilling = "none"
 sizing = "other"
-instruction = "The apex hole's and the step's burrs inside the bore: turn the F drill through the bore by hand in a tap wrench, forward only, Tapmatic Gold, and draw it out still turning forward. Blow the bore out."
+instruction = "The apex hole's and the step's burrs inside the bore: turn the F drill through the bore by hand in a tap wrench, forward only, and draw it out still turning forward. Blow the bore out."
 feed = "by hand, T-handle tap wrench"
+fluid = "drill"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -784,7 +793,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "In band: go on to the blackening. If it must wait, oil each bracket lightly against rust (the stone lubricant) and bag it with its number; the next setup washes the oil off."
+instruction = "In band: go on to the blackening. If it must wait, wipe each bracket lightly with {{fluid.rust}} against rust and bag it with its number; the next setup washes it off."
 
 [[setups]]
 machine_kind = "other"
@@ -816,6 +825,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the bracket near
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the bracket is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Then try the 1/4 in ground bar offcut through the bore and a 4-40 screw into the apex hole by hand."
-inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the 4-40 tap through the hole as in Setup 8 (never a larger size); blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the bracket is scrap: make another."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess. Then try the 1/4 in ground bar offcut through the bore and a 4-40 screw into the apex hole by hand."
+inspection = "An even blue-black all over, no bare spot, no coating wiping off; the offcut slides through, the screw runs in. Tight: blow the bore and the hole clean of steel wool strands and try again. Still tight: by hand, the F drill through the bore or the 4-40 tap through the hole as in Setup 8 (never a larger size); blow it out, swab the bare metal with the solution, wipe dry, wipe on {{fluid.finish}} and try again; still tight, the bracket is scrap: make another."
 gauge_checks = "other"

@@ -464,4 +464,4 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 instruction = "A flat out of station or length, or a jaw-marked O.D. under {{cad.outer_dia_min_in:.4dot}}: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the rod with machine oil (FINISH: bright machined, ISO VG 32 machine-oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."
+instruction = "Wipe the rod with {{fluid.finish}} (FINISH: bright machined, oil film). It leaves without its Ø{{cad.cross_hole_dia_min_in:.3dot}} pin hole: MHA-DT-00 match-drills it through the MHA-DT-16 hub at assembly."

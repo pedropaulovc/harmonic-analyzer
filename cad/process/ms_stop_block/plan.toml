@@ -738,7 +738,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T5`: #43 drill down through the floor into the rebate, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.thumb_drill_past_mm:in.3dot}} past the rebate floor; its point stops well short of the roof (ROOF NOT DRILLED); set 2800. A drop of Tapmatic Gold."
+instruction = "Same file, `M6 T5`: #43 drill down through the floor into the rebate, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.thumb_drill_past_mm:in.3dot}} past the rebate floor; its point stops well short of the roof (ROOF NOT DRILLED); set 2800."
+fluid = "drill"
 settings = "stop-drill-43-c360"
 hole_depth_mm = "{{cad.thumb_tap_thru_length_ref}}"
 peck = { step_mm = 2.032, retract = "full" }
@@ -777,8 +778,9 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, Tapmatic Gold: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}: the point is then in the rebate, .020 under the roof, and the thread full through the floor. Never past it: the roof is not to be touched."
-instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}."
+instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}: the point is then in the rebate, .020 under the roof, and the thread full through the floor. Never past it: the roof is not to be touched."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.thumb_tap_reach_mm:in.3dot}}."
+fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -880,10 +882,12 @@ speed_kind = "other"
 tool = "tap-2-56-plug"
 drilling = "none"
 sizing = "other"
-instruction = "Tap's point in the hole; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Tap by hand, spindle off, Tapmatic Gold, a half turn back each turn: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home: stop when the DRO Z reads the noted Z less {{process.plate_tap_reach_mm:in.3dot}}. Jog Z up clear; back the tap out; blow the hole out."
+instruction = "Tap's point in the hole; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Tap by hand, spindle off, a half turn back each turn: the spring keeps the point in the wrench as the tap feeds. Read the depth with the point pushed fully home: stop when the DRO Z reads the noted Z less {{process.plate_tap_reach_mm:in.3dot}}. Jog Z up clear; back the tap out; blow the hole out."
+fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
+fluid = "tap"
 speed_kind = "other"
 tool = "tap-2-56-bottoming"
 drilling = "none"
@@ -961,7 +965,7 @@ instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the exce
 instruction = "Fits after blackening: the plate's 2-56 screws and the 4-40 thumbscrew run in by hand, each alone in the block; the MHA-MS-01 stick, if at hand, still slides through the rebate. Tight: wash the thread or the rebate with the Cleaner-Degreaser and try again."
 
 [[setups.operations]]
-instruction = "Still tight, a thread: chase it by hand with its tap, nothing larger: the 2-56 bottoming tap marked {{process.plate_tap_reach_mm:in.3dot}} from its point, stopped with the mark at the mating face; the 4-40 plug tap until its point just shows in the rebate, the roof untouched. Brush Brass Black into it, rinse, oil, try again. Still tight: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
+instruction = "Still tight, a thread: chase it by hand with its tap, nothing larger: the 2-56 bottoming tap marked {{process.plate_tap_reach_mm:in.3dot}} from its point, stopped with the mark at the mating face; the 4-40 plug tap until its point just shows in the rebate, the roof untouched. Brush Brass Black into it, rinse, wipe on Barricade oil, try again. Still tight: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."
 
 [[setups.operations]]
 instruction = "Still tight, the rebate: the {{cad.rebate_floor_rebate_height_min_in:.3dot}} gauge block slips in (Setup 6): it does: the stick is out of its own drawing; it does not: scrape the burr as Setup 11 does and try again. Still not: scrap the block and make another from Setup 1; it pairs with the plate as Setup 12's last op says."

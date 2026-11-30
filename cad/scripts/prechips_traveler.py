@@ -326,12 +326,14 @@ def availability_mismatch(stem: str, listed: dict) -> list[str]:
     """Each item on which prechips' availability (``listed``, its JSON) and
     the stock list's reading of the same plan disagree, as ``key: prechips
     status vs stock_bom status``."""
-    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    path = _process_plans.plan_path(stem)
+    plan = tomllib.loads(path.read_text(encoding="utf-8"))
     ours = stock_bom.plan_availability(
         plan,
         _process_plans.load_shop(_process_plans.SHOP_DIR),
         _shop_equipment.load(),
         stock_bom.load_stock(),
+        path.parent,
     )
     theirs = {item["key"]: item["status"] or "unrecorded" for item in listed["items"]}
     return [

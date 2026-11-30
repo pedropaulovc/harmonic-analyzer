@@ -492,6 +492,7 @@ sizing = "other"
 instruction = "Deburr: break the outside edges, the pilot's edges and the mouths of the bore, the dowel holes and the flat pin's hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the seat face's flat."
 
 [[setups.operations]]
+fluid = "ream"
 speed_kind = "other"
 tool = "reamer-0615"
 drilling = "none"
@@ -529,7 +530,7 @@ inspection = "The pin's end lies below the rear face and does not move under the
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of light machine oil; wipe the dowel holes dry for their presses."
+instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of {{fluid.finish}}; wipe the dowel holes dry for their presses."
 
 [[setups.operations]]
 instruction = "Left to MHA-PD-00, not done here: the two MHA-PD-VN-54 dowels pressed (step 22A); the three MHA-PD-09 wheels tried on the dowels (22E); the pilot faced to fit (23A, note 6); the rear face faced to fit (31D, note 7) and the rear bore mouth broken .008 X 45° (31E)."

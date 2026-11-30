@@ -39,6 +39,7 @@ def _statuses() -> dict[str, str]:
         _process_plans.load_shop(),
         stock_bom._shop_equipment.load(),
         stock_bom.load_stock(),
+        _process_plans.plan_path(STEM).parent,
     )
 
 

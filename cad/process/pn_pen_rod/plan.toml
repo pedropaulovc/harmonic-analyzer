@@ -49,9 +49,9 @@ material_key = "lathe-c360"
 turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, speeds,
-# coolant, burrs); This job says what only this rod needs. The taps' drop of
-# cutting oil stays at the plug tap's step ("the same way" carries it to the
-# bottoming tap).
+# coolant, burrs); This job says what only this rod needs. Both taps take
+# `fluid = "tap"` (shop/fluids.toml); the plug tap's step says where the drop
+# goes ("the same way" carries it to the bottoming tap).
 standing = true
 
 [[notes]]
@@ -318,7 +318,8 @@ speed_kind = "other"
 tool = "tap-0-80-plug"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in low range. Swap the drill chuck for the dead centre. Pencil-mark the plug tap {{process.plug_tap_reach_in:.2dot}} from its point. Start {{cad.stud_tap_thread}} with it in the T-handle tap wrench, the dead centre's point seated in the wrench's top centre hole. Hold the chuck still with one hand and turn the wrench with the other, a drop of cutting oil, backing off every half turn, the quill following; stop when the mark reaches the top face."
+fluid = "tap"
+instruction = "Spindle off, in low range. Swap the drill chuck for the dead centre. Pencil-mark the plug tap {{process.plug_tap_reach_in:.2dot}} from its point. Start {{cad.stud_tap_thread}} with it in the T-handle tap wrench, the dead centre's point seated in the wrench's top centre hole. Hold the chuck still with one hand and turn the wrench with the other, a drop of {{fluid.tap}} on the tap, backing off every half turn, the quill following; stop when the mark reaches the top face."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/top-tap.svg", alt = "The #0-80 plug tap in the T-handle wrench in the drilled hole, its pencil mark .15 from its point at the top face; the dead centre's point in the wrench's top centre hole. The blank and the tap's diameter to scale; the wrench and the dead centre schematic." }
 
@@ -328,6 +329,7 @@ speed_kind = "other"
 tool = "tap-0-80-bottoming"
 drilling = "none"
 sizing = "other"
+fluid = "tap"
 instruction = "Finish with the bottoming tap the same way, pencil-marked {{process.bottoming_tap_reach_in:.2dot}} from its point; stop when the mark reaches the top face: never bottom the tap in the hole."
 feed = "by hand, T-handle tap wrench"
 
@@ -495,4 +497,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_station_band_mm}
 instruction = "Outside {{cad.top_face_station_min_in:.2dot}}–{{cad.top_face_station_max_in:.2dot}}: scrap the rod and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe the rod with machine oil (FINISH: {{cad.finish}}) and bag it."
+instruction = "Wipe the rod with {{fluid.finish}} (FINISH: {{cad.finish}}) and bag it."

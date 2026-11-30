@@ -304,7 +304,8 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-plate-01-pair-pilot (`M6 T1`, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #49. Cutting oil not needed in brass."
+instruction = "Run ms-stop-plate-01-pair-pilot (`M6 T1`, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #49."
+fluid = "drill"
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -312,6 +313,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
@@ -359,6 +361,7 @@ instruction = "Mike the #41 across its margins first: .094–.098 (else use anot
 instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. 3D probe, ball over the plate between the holes: `G10 L20 P1 Z0`."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
@@ -437,7 +440,7 @@ inspection = "Both screws enter by hand and seat; the plate lies flat on the blo
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
+instruction = "Only if still tight: try each screw alone in its block tap; it binds there: the block's thread, MHA-MS-02's Setup 15. It runs alone: run the #41 (the drill that cut the hole, nothing larger) through each plate hole by hand, check the #40 shank still does not enter (Op 190), brush Brass Black into the holes, rinse, wipe on Barricade oil, and try the pair again. Still tight: scrap the plate and make another from Setup 1; it pairs with this tapped block as the next op says."
 
 [[setups.operations]]
 instruction = "A plate made again for a block already tapped: Setup 3 as written, but the #49 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. With the axes stopped, `G10 L20 P1 Z(the DRO Z − .3000)` raises Z0 .300; run the file again from its start: the spot cuts air and the #49's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops 130–140; Setups 4 and 5 as written, the pair mark scribed anew; the block is not tapped again."

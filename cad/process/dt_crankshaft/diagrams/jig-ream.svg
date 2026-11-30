@@ -18,7 +18,7 @@
   <line class="arrow" x1="499.55" y1="220" x2="439.55" y2="220"/>
   <text class="label" x="399.55" y="240">carriage feeds the jig onto the tool</text>
   <text class="label" x="250" y="44">the .4385 reamer, jig fed on steadily to {{process.jig_ream_depth_in:.2f}} deep,</text>
-  <text class="label" x="250" y="60">backed off running; plenty of cutting oil</text>
+  <text class="label" x="250" y="60">backed off running; plenty of {{fluid.ream}}</text>
   <line class="leader" x1="246" y1="52" x2="180" y2="133.29"/>
   <circle class="leader-dot" cx="180" cy="133.29" r="2"/>
   <text class="label" x="20" y="300">jig: 1 in 1018, 4.75 long, Ø.750 shank 2.00 long in the AXA No. 4 holder, head toward the</text>

@@ -94,4 +94,4 @@ sizing = "other"
 instruction = "Lay the steel rule along the bar: about 7-1/2 in, the supply length (MHA-DT-00 cuts it to fit, about 6.9 in)."
 
 [[setups.operations]]
-instruction = "Wipe the bar with machine oil and wrap it for storage. It leaves here uncut: MHA-DT-00 cuts it to fit, domes both ends and drills the set-screw spots."
+instruction = "Wipe the bar with {{fluid.steel.rust}} against rust and wrap it for storage. It leaves here uncut: MHA-DT-00 cuts it to fit, domes both ends and drills the set-screw spots."

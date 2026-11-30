@@ -326,6 +326,7 @@ instruction = "Load the strap blank BACK up on the spoil plate (spoil plate left
 instruction_detailed = "3D probe, ball .05 below blank top, on the blank's left end toward +X: `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -342,7 +343,8 @@ speed_kind = "spindle"
 tool = "drill-29"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2` (#29 drill, >= 1.00 in out of chuck, set 2200): drill both screw holes through in pecks of .136 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; drop of cutting oil on each spot."
+fluid = "drill"
+instruction = "Same file, `M6 T2` (#29 drill, >= 1.00 in out of chuck, set 2200): drill both screw holes through in pecks of .136 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; a drop of {{fluid.drill}} on each spot first."
 rpm = 2200
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.blank_thickness_max_mm}}"
@@ -357,7 +359,8 @@ speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3` (1/16 drill, >= 1.00 in out of chuck, set 2800): drill both alignment pin pilot holes through in pecks of .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; cutting oil (opened to #52 at assembly after match-drilling MHA-MG-08)."
+fluid = "drill"
+instruction = "Same file, `M6 T3` (1/16 drill, >= 1.00 in out of chuck, set 2800): drill both alignment pin pilot holes through in pecks of .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate (opened to #52 at assembly after match-drilling MHA-MG-08)."
 rpm = 2800
 feed = "{{process.pin_drill_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.blank_thickness_max_mm}}"
@@ -508,7 +511,8 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= .60 in out of collet, set 2800, dry with air blast): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
+fluid = "copper_alloys.mill"
+instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= .60 in out of collet, set 2800, air blast on the chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },
@@ -552,6 +556,6 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Gloves, apron, and goggles on. Degrease with alcohol. Blacken the 1018 steel strap with Brownells Oxpho-Blue (apply 60 s, wipe, burnish with #0 steel wool, repeat for even blue-black) and the C260 brass U-guide with Birchwood Casey Brass Black (apply ~1 min, cold-water rinse, pat dry, repeat for deep black). Seal all over with light oil and wipe excess."
+instruction = "Gloves, apron, and goggles on. Degrease with alcohol. Blacken the 1018 steel strap with Brownells Oxpho-Blue (apply 60 s, wipe, burnish with #0 steel wool, repeat for even blue-black) and the C260 brass U-guide with Birchwood Casey Brass Black (apply ~1 min, cold-water rinse, pat dry, repeat for deep black). Seal all over with {{fluid.finish}} and wipe the excess."
 inspection = "Even black finish on both steel strap and brass U-guide; pen rod MHA-PN-04 still slides freely under its own weight; U-guide does not move by hand. Tight: blow steel wool strands out of the slots and retry; still tight or U-guide moves: scrap the hanger as in Setup 7."
 gauge_checks = "other"

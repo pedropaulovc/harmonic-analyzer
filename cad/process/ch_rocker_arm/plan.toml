@@ -356,6 +356,7 @@ instruction = "3D probe: on the blank's left end, `G10 L20 P1 X0`; on its right 
 instruction = "3D probe, ball over the blank's top near its left end: `G10 L20 P1 Z0`. Console `M6 T5` (the 1/2 in HSS end mill, about {{process.hss_half_projection_mm:in.2f}} in out of the collet)."
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
@@ -368,6 +369,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
@@ -521,8 +523,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, the 1/2 in end mill; set 2450: the display rests near 2485, not 2380). Dry. Two passes along X at Z {{cad.hub_end_height_in:.3dot}}, the cutter's centre at Y +{{process.face_pass_y_mm:in.3dot}} then Y −{{process.face_pass_y_mm:in.3dot}}: each end takes {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}."
+instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, the 1/2 in end mill; set 2450: the display rests near 2485, not 2380). Two passes along X at Z {{cad.hub_end_height_in:.3dot}}, the cutter's centre at Y +{{process.face_pass_y_mm:in.3dot}} then Y −{{process.face_pass_y_mm:in.3dot}}: each end takes {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}."
 settings = "em-half-carbide-1018-3439-face"
+fluid = "mill"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [-14.0, 14.0] },
 ]
@@ -573,8 +576,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-02-second-end-holes (`M6 T1`, the 1/2 in end mill; set 2450, display near 2485). Dry. The second end at Z {{cad.hub_end_height_in:.3dot}}, the same two passes as ch-rocker-arm-01-first-end."
+instruction = "Run ch-rocker-arm-02-second-end-holes (`M6 T1`, the 1/2 in end mill; set 2450, display near 2485). The second end at Z {{cad.hub_end_height_in:.3dot}}, the same two passes as ch-rocker-arm-01-first-end."
 settings = "em-half-carbide-1018-3439-face"
+fluid = "mill"
 milling_cuts = [
   { name = "second end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [-14.0, 14.0] },
 ]
@@ -584,10 +588,11 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2`: the F drill down the hub's Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore at X0 Y0 (the hub's outside, probed), one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past end G into the gap; set 969. Cutting oil. X0 Y0 holds the bore's position to the hub's Ø.40; the first arm proves it at the file's end."
+instruction = "Same file, `M6 T2`: the F drill down the hub's Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore at X0 Y0 (the hub's outside, probed), one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} past end G into the gap; set 969. X0 Y0 holds the bore's position to the hub's Ø.40; the first arm proves it at the file's end."
 diagram = { file = "diagrams/second-end-drill-f.svg", alt = "Section through the hub from the front: the F drill, to scale, down the hub's pilot bore, its full diameter past end G, into the gap between the blocks." }
 rpm = 969
 feed = "{{process.bore_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.bore_depth_mm}}"
 peck = "none"
 milling_cuts = [
@@ -597,6 +602,7 @@ inspection = "First arm, still clamped, at the next `M6` (spindle off): the 1/4 
 gauge_checks = "other"
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -614,10 +620,11 @@ speed_kind = "spindle"
 tool = "drill-47"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: the #47 drill through the strap, one plunge, its full diameter {{process.rod_drill_past_mm:in.3dot}} past the underside; set 2800. Cutting oil."
+instruction = "Same file, `M6 T4`: the #47 drill through the strap, one plunge, its full diameter {{process.rod_drill_past_mm:in.3dot}} past the underside; set 2800."
 diagram = { file = "diagrams/second-end-drill-47.svg", alt = "Section along the strap at the rod-pin hole: the right gap block under the strap at the left with the step clamp's toe over it, the strap in the air past its end, the #47 drill, to scale, through the strap, its point in the air just short of the tip block." }
 rpm = 2800
 feed = "{{process.rod_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{cad.strap_thickness_mm}}"
 peck = "none"
 beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = ["{{process.block_outer_x_mm}}", "{{process.tip_block_x_mm}}"], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
@@ -702,6 +709,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the arm nearly d
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the arm is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
-inspection = "An even blue-black all over, no bare spot, no coating wiping off; the 1/4 in ground bar offcut still slides through the bore by hand. Tight: blow the bore clean of steel wool strands and try again. Still tight: turn the F drill through the bore by hand (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, oil and try again; still tight, the arm is scrap."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess."
+inspection = "An even blue-black all over, no bare spot, no coating wiping off; the 1/4 in ground bar offcut still slides through the bore by hand. Tight: blow the bore clean of steel wool strands and try again. Still tight: turn the F drill through the bore by hand (never a larger size), blow it out, swab the bare metal with the solution, wipe dry, wipe on {{fluid.finish}} and try again; still tight, the arm is scrap."
 gauge_checks = "other"

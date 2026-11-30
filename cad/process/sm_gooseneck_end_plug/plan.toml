@@ -30,7 +30,7 @@ material_key = "lathe-1018-cold-finished"
 turning_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units, the
-# lathe's speed ranges, cutting oil); this plug needs nothing more at its head.
+# lathe's speed ranges); this plug needs nothing more at its head.
 standing = true
 
 [cad]
@@ -211,10 +211,12 @@ speed_kind = "other"
 tool = "tap-10-24-plug"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in neutral. Pencil-mark the plug tap {{cad.tap_reach_min_in:.3dot}} from its point. Start {{cad.tap_thread}} with it in a tap wrench, its shank centre on the tailstock centre to keep it on axis; turn the wrench, backing off every half turn, cutting oil, and stop when the mark reaches the faced end: never bottom the tap."
+instruction = "Spindle off, in neutral. Pencil-mark the plug tap {{cad.tap_reach_min_in:.3dot}} from its point. Start {{cad.tap_thread}} with it in a tap wrench, its shank centre on the tailstock centre to keep it on axis; turn the wrench, backing off every half turn, and stop when the mark reaches the faced end: never bottom the tap."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
+fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
 tool = "tap-10-24-bottoming"
@@ -285,7 +287,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Sharp-nose tool on centre, spindle running, cutting oil. DRO X reads the diameter. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's R1/64 (.016) fillet, still under the head's rim, .068 a side above the spigot). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
+instruction = "Sharp-nose tool on centre, spindle running, {{fluid.form}} on its nose. DRO X reads the diameter. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's R1/64 (.016) fillet, still under the head's rim, .068 a side above the spigot). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -329,7 +331,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, {
 instruction = "Long overall (Op 160): mike a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups.operations]]
-instruction = "Wipe the plug clean and oil the head and the tapped hole lightly with light machine oil (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."
+instruction = "Wipe the plug clean, then a light film of {{fluid.finish}} over the head and into the tapped hole (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."
 
 [[setups.operations]]
 instruction = "Tag the plug with the recorded MHA-SM-01 bore: it goes to that tube (Loctite 638, at MHA-SM-00)."

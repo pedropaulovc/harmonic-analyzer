@@ -14,5 +14,6 @@
   <line class="leader" x1="668.1" y1="111.7" x2="640" y2="170"/>
   <circle class="leader-dot" cx="668.1" cy="111.7" r="1.5"/>
   <text class="label" x="560" y="184">the #47: swabbed too</text>
-  <text class="label" x="20" y="245">Every face, edge and hole: cleaned, strap faces brightened, swabbed, burnished, oiled.</text>
+  <text class="label" x="20" y="228">Every face, edge and hole: cleaned, strap faces brightened, swabbed, burnished,</text>
+  <text class="label" x="20" y="245">sealed with {{fluid.finish}}.</text>
 </svg>

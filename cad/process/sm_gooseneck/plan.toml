@@ -359,6 +359,7 @@ instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the left e
 instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -437,6 +438,7 @@ instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the right 
 instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 
 [[setups.operations]]
+fluid = "mill_hss"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"

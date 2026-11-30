@@ -37,7 +37,7 @@ material_key = "lathe-c360"
 turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, lathe
-# speeds, coolant); This job says what only this drum needs.
+# speeds, fluids); This job says what only this drum needs.
 standing = true
 
 [cad]
@@ -261,4 +261,4 @@ sizing = "other"
 instruction = "Deburr: break the outside edges, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and take any burr off the two bore-mouth chamfers without deepening them, touching neither the faces' flats nor the bore's wall."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the drum clean and give it a light coat of light machine oil, then wipe the bore dry: MHA-MG-00 degreases it for the bond on MHA-MG-05."
+instruction = "Finish (drawing: bright machined, oiled): wipe the drum clean and give it a light coat of {{fluid.finish}}, then wipe the bore dry: MHA-MG-00 degreases it for the bond on MHA-MG-05."

@@ -392,6 +392,7 @@ milling_cuts = [
 instruction = "Thickness over {{cad.broad_face_b_thickness_max_in:.3dot}} at either end: stop the file at its `M6 T2` stop. Keep `G54` as it is: no new touch-offs (face B is already cut). With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the larger end reading − {{cad.broad_face_b_thickness_mm:in.3dot}}))` lowers Z0 by the excess; run dt-pinion-bracket-02-flat again from its start. Under {{cad.broad_face_b_thickness_min_in:.3dot}}: the blank is scrap."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -408,7 +409,8 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T3`: C drill through both pivot bores, its full diameter {{process.drill_past_mm:in.3dot}} past face A into the gap between the stacks, no peck; set 950. Cutting oil."
+instruction = "Same file, `M6 T3`: C drill through both pivot bores, its full diameter {{process.drill_past_mm:in.3dot}} past face A into the gap between the stacks, no peck; set 950."
+fluid = "drill"
 diagram = { file = "diagrams/flat-drill-c.svg", alt = "dt-pinion-bracket-02-flat T3, to scale: a section along the straps' centre line from the front; the C drill through the pivot bore at X {{process.pivot_1_x_mm:in.4dot}}, its point at Z{{process.pivot_drill_tip_mm:in.4dot}} in the gap between the stacks." }
 rpm = 950
 feed = "{{process.drill_c_feed_per_min_mm:in.1f}} in/min"
@@ -423,7 +425,8 @@ speed_kind = "spindle"
 tool = "drill-5-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.arbor_bore_dia_band_mm}}" }
-instruction = "Same file, `M6 T4`: 5/16 drill through both arbor bores the same way, to size; set 750. Cutting oil."
+instruction = "Same file, `M6 T4`: 5/16 drill through both arbor bores the same way, to size; set 750."
+fluid = "drill"
 diagram = { file = "diagrams/flat-drill-516.svg", alt = "dt-pinion-bracket-02-flat T4, to scale: the 5/16 drill through the arbor bore at X {{process.arbor_1_x_mm:in.4dot}}, its point at Z{{process.arbor_drill_tip_mm:in.4dot}}." }
 rpm = 750
 feed = "{{process.drill_5_16_feed_per_min_mm:in.1f}} in/min"
@@ -438,7 +441,8 @@ speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in the drill chuck, its tip to {{process.ream_past_mm:in.3dot}} below face A; set 450. Cutting oil. The file feeds the reamer in and back out, spindle running: no rapid leaves a bore."
+instruction = "Same file, `M6 T5`: ream both pivot bores through, .2510 reamer in the drill chuck, its tip to {{process.ream_past_mm:in.3dot}} below face A; set 450. The file feeds the reamer in and back out, spindle running: no rapid leaves a bore."
+fluid = "ream"
 diagram = { file = "diagrams/flat-ream.svg", alt = "dt-pinion-bracket-02-flat T5, to scale: the .2510 reamer through the pivot bore, its end {{process.ream_past_mm:in.3dot}} below face A." }
 rpm = 450
 feed = "{{process.ream_2510_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -459,19 +463,20 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped, chips cleared and the bores oiled: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). It enters and turns by hand in every one: unclamp."
+instruction = "Still clamped, chips cleared and the bores wiped with {{fluid.fit}}: try the MHA-DT-19 shaft in each pivot bore (the reamed bores' gauge). It enters and turns by hand in every one: unclamp."
 inspection = "MHA-DT-19 enters each pivot bore and turns by hand. Arbor bores 5/16 drilled, bright, no tears or chatter (Ra {{cad.arbor_bore_finish_ra_printed}} µin); the MHA-DT-22 journals are turned to them."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The shaft refused: clear the chips and oil. Console `M6 T5` (.2510, 450 rpm, F1.8000), spindle on, then by MDI: `G0 X<bore> Y-.6250`, `G0 Z.3994`, `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, with X .6693 or 2.7559. Try the shaft again; it enters and turns now: unclamp."
+instruction = "The shaft refused: clear the chips and the oil, then flood the reamer with {{fluid.ream}}. Console `M6 T5` (.2510, 450 rpm, F1.8000), spindle on, then by MDI: `G0 X<bore> Y-.6250`, `G0 Z.3994`, `G1 Z-.1000 F1.8000`, `G1 Z.3994 F1.8000`, with X .6693 or 2.7559. Try the shaft again; it enters and turns now: unclamp."
 
 [[setups.operations]]
 speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Still refused: mike the shaft; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through that bore by hand in the tap wrench, with cutting oil, and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge)."
+instruction = "Still refused: mike the shaft; set the adjustable reamer's piece that spans it to the shaft + .0005 (micrometer over its blades). Spindle stopped and jogged clear: turn it through that bore by hand in the tap wrench and out the same way. Try the shaft again: it enters and turns now (the bore prints no band; the shaft is its gauge)."
+fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
@@ -540,6 +545,7 @@ instruction = "`G54` Z0: the seat flank, touched with the 3D probe on the flank 
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}`: over the flank between the seat and the arbor bore; ball over the flank: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -556,7 +562,8 @@ speed_kind = "spindle"
 tool = "drill-26"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T7`: #26 drill into the seat, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor at Z {{process.seat_floor_z_mm:in.3f}}, no peck; set 1550. Cutting oil."
+instruction = "Same file, `M6 T7`: #26 drill into the seat, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor at Z {{process.seat_floor_z_mm:in.3f}}, no peck; set 1550."
+fluid = "drill"
 rpm = 1550
 feed = "{{process.drill_26_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.follower_seat_depth_mm}}"
@@ -628,4 +635,4 @@ gauge_checks = [
 
 # The cross hole is match-drilled at assembly (owner ruling 2026-11-21).
 [[setups.operations]]
-instruction = "Wipe every face and bore with a film of ISO VG 32 machine oil (finish: {{cad.finish}}). Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the drawing's 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."
+instruction = "Wipe every face and bore with a film of {{fluid.finish}} (finish: {{cad.finish}}). Bag the two straps together, tagged {{cad.drawing_number}} NO CROSS HOLE: the drawing's 1/16 cross hole is match-drilled through each strap and the MHA-DT-19 shaft together at assembly, MHA-DT-00 STEP 16; this traveler does not drill it."

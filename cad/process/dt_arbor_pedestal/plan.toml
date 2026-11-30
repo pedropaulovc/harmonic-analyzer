@@ -605,6 +605,7 @@ milling_cuts = [
 instruction = "A sawn patch left on the seat: abort the file; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010; run dt-arbor-pedestal-03-seat again from the top and look again."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -621,7 +622,8 @@ speed_kind = "spindle"
 tool = "drill-15"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.hold_down_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 5, which opens the hole; set 1300. Cutting oil."
+fluid = "drill"
+instruction = "Same file, `M6 T3`: #15 drill down from the seat, one plunge, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat) into the waste the step removes in Setup 5, which opens the hole; set 1300."
 diagram = { file = "diagrams/seat-drill.svg", alt = "Across the jaws from the right end, 3 px/mm, and the seat from above: the #15 drill, to scale, at the bottom of its plunge from the seat, its full diameter {{process.hold_drill_past_mm:in.3dot}} past the foot top ({{cad.foot_top_height_in:.2dot}} below the seat), into the waste the step removes." }
 rpm = 1300
 feed = "{{process.hold_drill_feed_per_min_mm:in.1f}} in/min"
@@ -669,6 +671,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -685,7 +688,8 @@ speed_kind = "spindle"
 tool = "drill-v"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: V drill (.377) down through the strap, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} below the stacks' top, between them; set 650. Cutting oil. Leave the part clamped; blow the chips out, oil the bore and try the MHA-DT-13 arbor (or a 3/8 ground offcut) in it."
+fluid = "drill"
+instruction = "Same file, `M6 T4`: V drill (.377) down through the strap, one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}} below the stacks' top, between them; set 650. Leave the part clamped; blow the chips out, wipe {{fluid.fit}} into the bore and try the MHA-DT-13 arbor (or a 3/8 ground offcut) in it."
 diagram = { file = "diagrams/step-drill.svg", alt = "From the front, 5.5 px/mm: the V drill, to scale, at the bottom of its plunge through the strap, its full diameter {{process.bore_drill_past_mm:in.3dot}} below the stacks' top, between them; the step milled, the hold-down hole opened." }
 rpm = 650
 feed = "{{process.bore_drill_feed_per_min_mm:in.2f}} in/min"
@@ -694,7 +698,7 @@ peck = "none"
 milling_cuts = [
   { name = "bore drill", kind = "drill", phase = "finish", cutter_dia_mm = 9.5758, flutes = 2, rpm = 650, feed_mm_min = "{{process.bore_drill_feed_per_min_mm}}", stations_mm = "{{cad.arbor_bore_height_mm}}" },
 ]
-inspection = "The arbor enters by hand, the strap's full depth.\nStop: Refused: blow out, oil, retry; then the V drill by hand in a tap wrench, forward only (as op 560). Still refused, or torn: scrap; mic the V drill before the next part."
+inspection = "The arbor enters by hand, the strap's full depth.\nStop: Refused: blow out, wipe in {{fluid.fit}}, retry; then the V drill by hand in a tap wrench, forward only (as op 560). Still refused, or torn: scrap; mic the V drill before the next part."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -754,6 +758,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -770,7 +775,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T5`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. Cutting oil. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
+fluid = "drill"
+instruction = "Same file, `M6 T5`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
 diagram = { file = "diagrams/apex-drill.svg", alt = "From the front, 3 px/mm: the #43 drill, to scale, at the bottom of its last peck down from the top end, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall, its point in the bore." }
 rpm = 2600
 feed = "{{process.apex_drill_feed_per_min_mm:in.1f}} in/min"
@@ -803,8 +809,9 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, Tapmatic Gold: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs through into the bore, the point stops short of the bore's far wall."
-instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall."
+fluid = "tap"
+instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs through into the bore, the point stops short of the bore's far wall."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -1002,7 +1009,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "If the enamel cannot follow now: oil the pedestal lightly, bag it and tag it with its number; wash the oil off before the enamel."
+instruction = "If the enamel cannot follow now: wipe the pedestal with {{fluid.rust}} against rust, bag it and tag it with its number; wash it off before the enamel."
 
 [[setups.operations]]
 instruction = "Paint (the drawing: {{cad.finish}}): Rust-Oleum Stops Rust Flat Black 376855 over Rust-Oleum Stops Rust Clean Metal Primer 7780830, the paint maker's primer for bare metal. The enamel: check the shelf, buy if none."
@@ -1023,4 +1030,4 @@ instruction = "Enamel straight after the primer: every unmasked face black, 2 or
 instruction = "Let it dry: tack-free in 2–4 hours, handle after 5–9 hours, fully dry in 24 hours."
 
 [[setups.operations]]
-instruction = "Unmask; wipe the bare bore, the apex thread and the seat with light oil."
+instruction = "Unmask; wipe the bare bore, the apex thread and the seat with {{fluid.finish}}."

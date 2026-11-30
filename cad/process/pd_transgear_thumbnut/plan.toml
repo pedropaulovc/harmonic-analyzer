@@ -280,7 +280,8 @@ speed_kind = "spindle"
 tool = "knurl"
 drilling = "none"
 sizing = "other"
-instruction = "Mount the knurl in the AXA No. 10 holder, the wheel square and on centre. Set DRO Z0 with the wheel's chuck-side face on the faced end. Move to Z-{{cad.shoulder_flange_in:.2dot}} (over the flange, turned off later), oil the work and plunge firmly in one go so it tracks; run a few turns: the pattern must be single."
+instruction = "Mount the knurl in the AXA No. 10 holder, the wheel square and on centre. Set DRO Z0 with the wheel's chuck-side face on the faced end. Move to Z-{{cad.shoulder_flange_in:.2dot}} (over the flange, turned off later), wet the work and plunge firmly in one go so it tracks; run a few turns: the pattern must be single."
+fluid = "knurl"
 settings = "lathe-knurl-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -377,6 +378,7 @@ inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by
 gauge_checks = "other"
 
 [[setups.operations]]
+fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
 tool = "tap"
@@ -391,8 +393,9 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Holding the chuck by hand against the wrench, start {{cad.tap_thread}} and turn on, backing off every half turn, dry, advancing the quill to follow; stop when the mark reaches the seat face (never past it: the tap's threads end there) and back the tap out."
+instruction = "Holding the chuck by hand against the wrench, start {{cad.tap_thread}} and turn on, backing off every half turn, advancing the quill to follow; stop when the mark reaches the seat face (never past it: the tap's threads end there) and back the tap out."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -504,6 +507,7 @@ inspection = "Countersink under Ø{{cad.countersinks_dia_max_in:.2dot}}, held by
 gauge_checks = "other"
 
 [[setups.operations]]
+fluid = "tap"
 cut_kind = "other"
 speed_kind = "other"
 tool = "tap"
@@ -538,4 +542,4 @@ gauge_checks = "other"
 instruction = "A nut whose screw binds in Op 290: chase it again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. A marked knurl, or a check above that more cutting cannot bring into its band: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of light machine oil."
+instruction = "Finish (drawing: bright machined, oiled): wipe the nut clean and give it, thread included, a light coat of {{fluid.finish}}."

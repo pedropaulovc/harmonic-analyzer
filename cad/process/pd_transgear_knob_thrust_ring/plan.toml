@@ -258,4 +258,4 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }, 
 instruction = "A ring failing Op 120 is scrapped, not reworked: make another from Setup 1 on the bar."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of light machine oil."
+instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of {{fluid.finish}}."
