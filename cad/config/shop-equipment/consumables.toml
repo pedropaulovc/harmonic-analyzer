@@ -414,3 +414,57 @@ status = "to_order"
 purchase = "One 50 g tube, 13.95 EUR at the maker's shop (read 2026-11-22); any seller."
 note = "Not owned: to buy. MHA-MS-01 final polish, after the 600-grit paper."
 cite = ["Simichrome Polish shop, SIMICHROME POLISH 50g Tube (https://simichrome-polish.de/shop/simichrome-polish-50g-tube/?lang=en), read 2026-11-22: 'polish for all non-ferrous metal surfaces such as chrome, silver, brass, gold, copper, tin, aluminum, magnesium, stainless steel and even Plexiglas'; 13,95 EUR."]
+
+# --- Fluids and lubricants reported owned (owner, 2026-11-30) ---------------
+# The owner said "add as also on hand" and "also on hand", linking a product
+# page for each record except WD-40. Each record states only what its page or
+# the owner states.
+
+[consumables.vipers-venom]
+name = "Viper's Venom high-sulfur cutting oil, 12 oz"
+kind = "cutting_fluid"
+source = "https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz"
+sku = "6362"
+status = "on_hand"
+pieces = 1
+note = "High-sulfur, sulfur- and chlorine-fortified cutting oil for ferrous metals: tapping, threading, reaming and lathe work. Slightly stains ferrous metals."
+cite = ["LittleMachineShop, Cutting Oil, Vipers Venom, 12 oz., SKU 6362 (https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz), read 2026-11-30: 'Superior high-sulfur cutting oil', 'For cutting all ferrous metals', 'Ideal for tapping, threading, reaming and lathe work', 'It is fortified with sulfur and chlorine to reduce metal pick-up, galling, and welding', 'It will cause only slight staining of ferrous metals'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
+[consumables.tap-magic-aluminum]
+name = "Tap Magic 20016A aluminum cutting fluid, 16 fl oz (454 ml), spout can"
+kind = "cutting_fluid"
+make = "Tap Magic"
+sku = "20016A"
+source = "https://www.amazon.com/dp/B00065VEUO"
+status = "on_hand"
+pieces = 1
+note = "Low-viscosity fluid for aluminium and other soft metals (non-staining); the page also says it serves drilling, tapping and milling on all metals."
+cite = ["Amazon B00065VEUO (https://www.amazon.com/dp/B00065VEUO), read 2026-11-30: 'Tap Magic 20016A' aluminum fluid with spout, 454 ml; Material 'Petroleum Distillate, Methyl Laurate, vegetable oil, Essential'; Viscosity 'Low viscosity'; 'Tap Magic Aluminum Cutting Fluid is an efficient choice for any work on aluminum. Unlike some other fluids on soft metals, it will not stain the surface of the work.'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
+[consumables.grease-sta-plex-red]
+name = "Sta-Lube Sta-Plex Extreme Pressure premium red grease, 14 oz can"
+kind = "grease"
+make = "Sta-Lube"
+sku = "3191"
+source = "https://www.amazon.com/dp/B000M8O056"
+status = "on_hand"
+pieces = 1
+cite = ["Amazon B000M8O056 (https://www.amazon.com/dp/B000M8O056), read 2026-11-30: 'Sta-Lube Sta-Plex Extreme Pressure - 14-Ounce Can Premium Red Grease, 3191', Brand Sta-Lube", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
+[consumables.way-oil-south-bend-sb1365]
+name = "South Bend SB1365 way oil for lathes, 12 oz, AMGA #2 (ISO 68 equivalent)"
+kind = "oil"
+make = "South Bend"
+sku = "SB1365"
+source = "https://www.grizzly.com/products/south-bend-way-oil-for-lathes/sb1365"
+status = "on_hand"
+pieces = 1
+cite = ["Grizzly, South Bend SB1365 Way Oil for Lathes (https://www.grizzly.com/products/south-bend-way-oil-for-lathes/sb1365), read 2026-11-30: 'Engineered for the high pressure exerted on horizontal or vertical ways and slides', 'Volume: 12 oz.', 'Viscosity classification: AMGA #2 (ISO 68 Equivalent)', 'Superior rust and corrosion protection', 'Adhesive/cohesive additive components for vertical slides', 'Resists squeeze out, running, dripping and is non gumming'", "Owner (Pedro) 2026-11-30: \"also on hand\""]
+
+[consumables.wd-40]
+name = "WD-40"
+kind = "penetrating_oil"
+make = "WD-40"
+status = "on_hand"
+note = "The owner named only the product; no size, variant or count is recorded."
+cite = ["Owner (Pedro) 2026-11-30: \"also on hand ... wd-40\""]
