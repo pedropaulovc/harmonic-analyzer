@@ -514,8 +514,17 @@ programs = ["sh-column-clamp-01-first-end"]
 datum = "Program sh-column-clamp-01-first-end (`cam:sh_column_clamp`). `G54`: X0 Y0 the bar's axis, Z0 the faced first end; +Y toward the fixed jaw. The file starts with an `M6` for the end mill. Each later blank: against the work stop, then Z0 again (it is taken on the blank's own top); X0 and Y0 stand."
 diagram = { file = "diagrams/first-end.svg", alt = "The blank upright on two 1 in parallels in the vise, a sawn end up; the 1/2 in end mill, to scale, on a pass over the end; the work stop's 3/8 in rod not shown in this view. From above: X0 Y0 on the axis, the pass direction, the rod reaching in from its post beside the vise to the blank's LEFT face; drawn back for the touch-offs." }
 envelope = { x_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_section_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{cad.blank_length_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.upright_top_max_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
+# Squared (rule T22): N is the end the ear holes (Setups 7-8) and the pair bore (Setup 9) are each probed from, at points that can lie .5 apart on it, and the ear station .689 ±.004 from the bore is printed; a blank standing on its sawn end leans along the jaws by the saw's error (a miter-saw end is a few tenths of a mm out across 2 in, about .5°), .0044 over .5. The block check below holds it to .002/1.18 (.1°), .0008 over .5; across the jaws the jaws hold it.
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}", along_jaws_mm = "{{process.blank_section_mm}}", part_height_mm = "{{cad.blank_length_max_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_upright_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
+
+[[setups.operations]]
+instruction = "Every blank, clamped, before its touch-offs: stand the 1-2-3 block on both jaw tops on a 1 x 2 in face (3 in tall, the 2 in across the jaws) and slide it along them until it touches the blank's LEFT face above the jaws."
+inspection = "A .002 feeler leaf does not enter between the block and the blank's LEFT face, at the jaw tops or at the blank's top: the blank stands square to the bed, so the first end is faced square to its sides."
+gauge_checks = "other"
+
+[[setups.operations]]
+instruction = "Only if the leaf enters: loosen the vise a little, tap the blank's top so the gap closes (toward the block if the gap is at the top, away from it if at the jaw tops), close the vise and check again. Then lift the block off."
 
 [[setups.operations]]
 instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces and on the fixed jaw."
