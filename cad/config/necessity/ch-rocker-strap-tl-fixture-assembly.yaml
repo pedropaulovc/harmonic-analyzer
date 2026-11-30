@@ -4,7 +4,7 @@
 # review only.
 #
 # N-01: the fence sweep. G54 is touched once: X0 on the end stop, Y0 on the
-# fence opposite the hub hole (strap traveler Op 30, fitting step 6), and
+# fence opposite the hub hole (strap traveler Op 30, fitting step 9), and
 # every strap program (RS01-RS04) runs in it. The plate's own features are
 # cut in the plate's frame, so a fence skewed to the table's X turns them
 # about that Y0 point: each fence notch, its far end 5.9 in either side of
@@ -20,9 +20,25 @@
 # (dt-cone-gear-tl-arbor-assembly.yaml, a .001 indicator setting kept on its
 # necessity entry); owner review #2144 (D55 amended). Codjiflo review of
 # #3727 round 1 (P1).
+#
+# N-02: the plate-top sweep (fitting step 4; strap plan
+# plate_top_sweep_max_in). Face 1 of each blank is cut parallel to the
+# table; turned end for end it then lies on the plate top for face 2, so a
+# top tilted along X leaves the strap thicker at one end by the top's run-out
+# over the 12 in blank. The strap is .098 +/-.001 (MHA-CH-13, sliding fit in
+# the MHA-CH-03 fork): at .001 the wedge spends half that .002 band, leaving
+# the other half to the cut; at the title block's .010 it is five bands.
+# The reading is the shop's flatness/parallelism row (.001 total, lever test
+# indicator). Kept by the panel review of 2026-11-30 (TlRockerStrapFixture),
+# precedent: N-01 above, a .001 indicator setting on the same sheet.
 necessity:
   - id: N-01
-    feature: "sheet 1, fitting step 4: CHECK: THE INDICATOR READS WITHIN .001 (fence along X)"
+    feature: "sheet 1, fitting step 7: CHECK: THE INDICATOR READS WITHIN .001 (fence along X)"
     kind: gap
     reason: "fence skew moves the notches into the outline cutter"
     source: "ch_rocker_strap_tl_sub_plate_spec.NOTCH_DEPTH less its .XX band against PLAN_FENCE_NOTCH_DEPTH: .0025 in spare; a notch end 5.9 in from the hub moves the sweep x 5.9/12 (.0005 at .001, .0049 at .010)"
+  - id: N-02
+    feature: "sheet 1, fitting step 4: CHECK: THE INDICATOR READS WITHIN .001 (plate top along X)"
+    kind: gap
+    reason: "plate-top tilt wedges the MHA-CH-13 .098 +/-.001 thickness"
+    source: "ch_rocker_arm_spec.ARM_THICKNESS and its +/-.001 band (MHA-CH-13 sliding fit in MHA-CH-03); the strap plan's plate_top_sweep_max_in: face 2 is cut on face 1 lying on the plate top, so the top's run-out over 12 in is the strap's end-to-end thickness wedge"

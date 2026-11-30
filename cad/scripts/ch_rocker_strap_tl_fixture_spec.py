@@ -115,12 +115,13 @@ if CLAMP_TORQUE_FT_LB >= clamp.MAX_TORQUE_FT_LB:
     raise AssertionError("the clamp torque reaches the maker's maximum")
 # Printed in in-lb, the unit a torque screwdriver for a #4-40 reads.
 CLAMP_TORQUE_IN_LB = CLAMP_TORQUE_FT_LB * 12.0
-# The fence is swept along the table's X travel with a test indicator in the
-# spindle (rule 22: a setting finer than .XXX names its indicator), over the
-# fence face between its notches. The reading mirrors the strap plan's
-# fence_sweep_max_in, its source (asserted in the pytest); why it stays at
-# .001 is the necessity register's N-01
-# (cad/config/necessity/ch-rocker-strap-tl-fixture-assembly.yaml).
+# The plate top and the fence face are each swept along the table's X travel
+# with a test indicator in the spindle (rule 22: a setting finer than .XXX
+# names its indicator). The readings mirror the strap plan's
+# plate_top_sweep_max_in and fence_sweep_max_in, their sources (asserted in
+# the pytest); why each stays at .001 is the necessity register's N-02 and
+# N-01 (cad/config/necessity/ch-rocker-strap-tl-fixture-assembly.yaml).
+PLATE_TOP_READING_IN = 0.001
 FENCE_READING_IN = 0.001
 
 SCREW_TABLE_TITLE = "SCREW SCHEDULE"
@@ -200,19 +201,30 @@ SCREW_TABLE_ROWS: tuple[tuple[str, ...], ...] = (
 # plug, screwed down through the washer). Parallels mirror the strap
 # plan's vise_parallel_height (1 in).
 _P, _G, _W, _C, _S = (BOM_ITEMS[s] for s in BOM_ORDER)
+_TOP_READING = f"{PLATE_TOP_READING_IN:.3f}".removeprefix("0")
 _READING = f"{FENCE_READING_IN:.3f}".removeprefix("0")
 _STEPS: tuple[str, ...] = (
     f"SET ITEM {_P} ON 1.00 IN PARALLELS UNDER ITS LONG EDGES IN THE 6 IN VISE, "
     "CENTRED, THE FENCE TOWARD THE FIXED JAW.",
     f"TIGHTEN THE VISE ON ITEM {_P}'S LONG EDGES.",
-    "SWEEP THE FENCE FACE ALONG X BETWEEN THE FENCE NOTCHES WITH A TEST "
-    "INDICATOR IN THE SPINDLE.",
+    "SWEEP THE PLATE TOP ALONG X OVER 12 IN WITH A TEST INDICATOR IN "
+    "THE SPINDLE.",
+    f"CHECK: THE INDICATOR READS WITHIN {_TOP_READING}.",
+)
+_TOP_CHECK = len(_STEPS)
+# The plate's back edge seats on the fixed jaw each time the vise closes, so
+# tapping the plate round cannot square the fence (panel review 2026-11-30):
+# the remedy squares the jaw, then shims behind the plate's high end.
+_STEPS += (
+    f"IF STEP {_TOP_CHECK} FAILS, A FEELER LEAF BETWEEN THE PARALLELS AND ITEM "
+    f"{_P}'S LOW END; REPEAT FROM STEP 2.",
+    "SWEEP THE FENCE FACE ALONG X BETWEEN THE FENCE NOTCHES.",
     f"CHECK: THE INDICATOR READS WITHIN {_READING}.",
 )
 _CHECK_STEP = len(_STEPS)
 _STEPS += (
-    f"IF STEP {_CHECK_STEP} FAILS, LOOSEN THE VISE, TAP ITEM {_P} ROUND AND "
-    "REPEAT FROM STEP 2.",
+    f"IF STEP {_CHECK_STEP} FAILS, SQUARE THE VISE'S FIXED JAW; STILL OVER, A "
+    f"FEELER LEAF BEHIND ITEM {_P}'S HIGH END. REPEAT FROM STEP 1.",
     "SET THE WORK ZERO: X0 ON THE END-STOP FACE, Y0 ON THE FENCE FACE OPPOSITE "
     "THE HUB HOLE, Z0 ON THE PLATE TOP.",
     f"SET EACH ITEM {_C} IN ITS POCKET, CLAMPING EDGE TOWARD THE FENCE, BACK "
@@ -221,6 +233,7 @@ _STEPS += (
     f"CHECK: ITEM {_W} MIKES {WASHER_OD_TEXT} OR UNDER ON ITS OUTSIDE DIAMETER AND "
     f"A {WASHER_BORE_NO_GO_TEXT} PIN GAUGE DOES NOT ENTER ITS BORE.",
 )
+_CLAMP_SET = _CHECK_STEP + 3
 _WASHER_CHECK = len(_STEPS)
 _STEPS += (
     f"IF STEP {_WASHER_CHECK} FAILS, TAKE ANOTHER ITEM {_W} FROM ITS PACK AND "
@@ -231,9 +244,11 @@ ASSEMBLY_STEPS = "\n".join(
     ("FITTING STEPS, ONCE (EACH BLANK: SHEET 2)", *numbered(_STEPS))
 )
 
+# The blank is held flat on the plate while the clamps are tightened: they
+# push only on its front edge (panel review 2026-11-30).
 _CLAMPED: tuple[str, ...] = (
     "SEAT THE BLANK ON THE PLATE AGAINST FENCE AND END STOP.",
-    f"TIGHTEN EVERY ITEM {_C} SCREW TO {CLAMP_TORQUE_IN_LB:g} IN-LB (SCREW SCHEDULE).",
+    f"TIGHTEN EVERY ITEM {_C} SCREW TO {CLAMP_TORQUE_IN_LB:g} IN-LB, BLANK HELD FLAT.",
     "CHECK: THE BLANK DOES NOT MOVE BY HAND.",
 )
 _FIRST = len(_STEPS) + 1
@@ -249,14 +264,20 @@ _CLAMPED += (
 # traveler carries the stack's band and its check (#3491: the sheet only
 # pointed at it). The blank goes down over the pilot against the fence and
 # the end stop, as the traveler lays it and as it lay when its hub hole was
-# drilled; the plug only floats in the counterbore.
+# drilled; the plug only floats in the counterbore. The clamps come out
+# before the plate is taped: the plate's second strip runs over their
+# pockets, and it is cut away at the plate's front edge, short of the moving
+# jaw; the counterbore, Setup 4's chip and oil sump, is cleaned before the
+# plug drops in (panel review 2026-11-30).
 _TAPE_FIRST = _CLAMP_CHECK + 2
 _TAPED: tuple[str, ...] = (
     f"BACK EVERY ITEM {_C} OFF.",
     "LIFT THE BLANK OFF THE PLATE.",
+    f"TAKE EVERY ITEM {_C} OUT, ITS SCREW AND O-RING WITH IT.",
+    "BLOW OUT AND WIPE THE COUNTERBORE AND ITS THREAD.",
     "WIPE PLATE TOP AND BLANK UNDERSIDE WITH ISOPROPYL ALCOHOL.",
     "TAPE THE PLATE: 2 STRIPS ALONG X FROM THE FENCE, BUTTED.",
-    "CUT THE PLATE'S TAPE AWAY AT THE COUNTERBORE.",
+    "CUT THE PLATE'S TAPE AWAY AT THE COUNTERBORE AND FRONT EDGE.",
     "TAPE THE UNDERSIDE: 2 STRIPS BUTTED AT MID-WIDTH.",
     "TRIM THE TAPE FLUSH WITH THE BLANK, CLEAR OF THE HUB HOLE.",
     "BURNISH BOTH TAPES DOWN HARD, EDGES INCLUDED.",
@@ -278,6 +299,16 @@ _TAPED += (
     f"PUT ITEM {_W} ON THE BLANK, CENTRED OVER ITS HUB HOLE.",
     f"RUN ITEM {_S} THROUGH ITEM {_W} INTO ITEM {_P}, SNUG.",
 )
+# After the outline the hub hardware comes out (the plug once the strap is
+# off its pilot) and the clamps go back for the next blank's Setup 2 (panel
+# review 2026-11-30: the sheet had no way back to step 1's state).
+_AFTER_FIRST = _TAPE_FIRST + len(_TAPED)
+_AFTER: tuple[str, ...] = (
+    f"AFTER THE OUTLINE, TAKE ITEM {_S} AND ITEM {_W} OUT.",
+    f"THE STRAP AND THE TAPES OFF, TAKE ITEM {_G} OUT.",
+    f"SET EACH ITEM {_C} BACK FOR THE NEXT BLANK: STEPS {_CLAMP_SET} AND "
+    f"{_CLAMP_SET + 1}.",
+)
 BLANK_STEPS = "\n".join(
     (
         "EACH BLANK, WITH THE MHA-CH-13 TRAVELER",
@@ -285,5 +316,6 @@ BLANK_STEPS = "\n".join(
         *numbered(_CLAMPED, start=_FIRST),
         f"SETUP 5 (OUTLINE), ON {TAPE_NAME}:",
         *numbered(_TAPED, start=_TAPE_FIRST),
+        *numbered(_AFTER, start=_AFTER_FIRST),
     )
 )

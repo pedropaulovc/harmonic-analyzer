@@ -15,8 +15,9 @@
 # between (owner ruling 2026-11-23, R1: "for tape isnt it possible to use blue
 # painters tape on both sides and ca glue between them") and screwed down
 # through the reamed hub hole over a plug in the plate's counterbore; the
-# edge clamps are backed off, since once the cut is through they would push
-# loose waste into the cutter. No tape is under the blank while its faces are
+# edge clamps are taken out, since once the cut is through they would push
+# loose waste into the cutter, and the plate's tape runs over their pockets.
+# No tape is under the blank while its faces are
 # cut: the stack's thickness variation would go into the thickness band. The
 # #47 rod-pin hole is not on this part.
 #
@@ -150,6 +151,10 @@ clamp_height_mm = 1.905
 # 5.9/12 off the program's, against .0025 in of spare notch depth (the
 # fixture's necessity register, N-01).
 fence_sweep_max_in = 0.001
+# The plate top swept along X with the same indicator, once per vise setup
+# (the fixture sheet's step mirrors it, ch_rocker_strap_tl_fixture_spec.
+# PLATE_TOP_READING_IN; why .001: the fixture's necessity register, N-02).
+plate_top_sweep_max_in = 0.001
 # Under the hub the plate has a Ø1/2 in counterbore .185 in deep with a
 # #10-32 tapped hole through its floor. In ch-rocker-strap-03-finish-face-2-hub it is the relief the drill
 # and reamer run into: their tips stop relief_floor_clearance_mm above its
@@ -412,7 +417,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer along both corners of that edge and of both sawn ends, and deburr the other long edge: the blank must seat flat on the plate and square against the fence and the end stop, whose roots are R.005 MAX."
+instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a small nick in the other long edge 1/2 in from one end: the end mark. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer along both corners of the FENCE edge and of both sawn ends, and deburr the other long edge: the blank must seat flat on the plate and square against the fence and the end stop, whose roots are R.005 MAX."
 feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-01-rough-faces: face 1, M0 flip, face 2. Heights are fixed from the plate top (Z0), so
@@ -425,7 +430,7 @@ uses = ["feelers", "dti", "fixture", "pin-gauges", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within .001 over the 12 in under the blank; it stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within {{process.plate_top_sweep_max_in:.3dot}} over the 12 in under the blank; it stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
 datum = "Program ch-rocker-strap-01-rough-faces (`cam:ch_rocker_strap`). One `G54` while the plate stays put: Z0 = the plate top, Y0 = the fence face (blank at −Y), X0 = the end stop's face, set in Op 30. After the plate moves, or after homing again, in this setup or any later one on the plate: set all three again as Op 30 does, no blank on the plate (take a clamped blank off; a bonded one: Setup 5's Datum). Every file (ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline) starts with an `M6`, so none runs on the length the last file left, even re-run or restarted."
 diagram = { file = "diagrams/rough.svg", alt = "Plan of the sub-plate: fence along the back, blank against it and against the end stop at its left end, edge clamps at the front at X {{cad.clamp_stations_in}}; the 1/2 in end mill faces the full blank, one face, then the other after the flip." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.thickness_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -441,11 +446,15 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 # per-blank thickness check at ch-rocker-strap-03-finish-face-2-hub's M6 T3 catches the rest. A shim between
 # the parallels and the plate's low end levels a plate whose top and
 # underside are not parallel; the fence and end-stop heights do not change.
+# The plate's back edge seats on the fixed jaw each time the vise closes, so
+# tapping the plate round cannot square the fence: the fence remedy squares
+# the jaw, then shims behind the plate's high end (panel review 2026-11-30).
+# The fence stands only between its notches (X .92-11.08).
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Once per vise setup, no blank in: the lever indicator along the plate top over X 0–12 reads within .001; then along the fence face over X 0–12, within {{process.fence_sweep_max_in:.3dot}}." },
+  { kind = "check", text = "Once per vise setup, no blank in: the lever indicator along the plate top over X 0–12 reads within {{process.plate_top_sweep_max_in:.3dot}}; then along the fence face between its notches, within {{process.fence_sweep_max_in:.3dot}}." },
   { kind = "stop", text = "Plate top over: reseat the plate on the parallels and indicate again. Still over: a feeler-gauge leaf between the parallels and the plate's low end, then indicate again." },
-  { kind = "stop", text = "Fence over: open the vise a little, tap the plate's high-reading end away from the indicator with a soft mallet, close the vise and indicate the fence, then the plate top, again." },
+  { kind = "stop", text = "Fence over: indicate the vise's fixed jaw along X and square the vise. Still over: a feeler leaf between the fixed jaw and the plate's high-reading end. Indicate the fence, then the plate top, again." },
 ]
 
 # Z0 is the 3D probe on the bare plate top. X0 and Y0 keep the .200 edge
@@ -467,7 +476,9 @@ steps = [
 
 # Prove-out: the clamps, fence and end stop stand about .02 under the finish
 # face, and their heights are set by hand. One limit for all three, the
-# drawing's high limit on the fence and end stop.
+# drawing's high limit on the fence and end stop. The clamp noses are read
+# with the first blank clamped, where they stand in use: an empty clamp
+# throws past where a blank stops it (panel review 2026-11-30).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. `G10 L20 P1 Z(the DRO Z − 1.0000)`. Run each file single block through its first plunges. Then `G10 L20 P1 Z(the DRO Z + 1.0000)`: Z0 is back." },
@@ -475,14 +486,18 @@ steps = [
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Calipers' depth rod: clamp noses, fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate." },
-  { kind = "stop", text = "Over: no blank goes in. Reseat the clamp, or bring the fence or end stop to its drawing height, and check again." },
+  { kind = "check", text = "Calipers' depth rod: fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate." },
+  { kind = "stop", text = "Over: no blank goes in. Bring the fence or end stop to its drawing height and check again." },
 ]
 
+# The end mark sets which face is up: nick at the right with face 1 up, so
+# the nick is on the end stop whenever face 2 is up (Setups 4 and 5).
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Per blank: mic it, {{process.blank_thickness_in:.3dot}} nominal, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
-  { kind = "action", text = "Lay it on the plate: the face up now is face 1. One long edge on the fence, the left end on the end stop; clamp." },
+  { kind = "action", text = "Lay it on the plate, the end mark at the right: the face up now is face 1. One long edge on the fence, the left end on the end stop; clamp, the blank held flat." },
+  { kind = "check", text = "First blank, clamped: each clamp nose ≤ {{process.fence_height_mm:in.3dot}} above the plate (calipers' depth rod)." },
+  { kind = "stop", text = "A nose over: clean that pocket's floor, reseat the clamp and check again." },
 ]
 
 [[setups.operations]]
@@ -531,7 +546,7 @@ uses = ["feelers", "fixture", "pin-gauges"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Turn the blank over end for end (face 1, finished, down; face 2 up), the same long edge on the fence and the other end on the end stop; clamp at X {{cad.clamp_stations_in}}, {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty: no plug in it."
+holding = "Turn the blank over end for end (face 1, finished, down; face 2 up), the same long edge on the fence and the other end, the end mark, on the end stop; clamp at X {{cad.clamp_stations_in}}, {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty: no plug in it."
 datum = "Program ch-rocker-strap-03-finish-face-2-hub. `G54` unchanged: Z0 plate top, Y0 fence, X0 end stop; the hub hole is at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, over the plate's counterbore."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps; the 1/2 in end mill takes the finish pass over the full face; the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
 # Deepest: the drill and reamer tips in the counterbore; longest tool: the
@@ -642,7 +657,7 @@ uses = ["stone", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-ac
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the hub plug TL-02's pilot in the plate's counterbore (tape cut away there), the same long edge against the fence and the same end on the end stop as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps backed off clear of the blank."
+holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the hub plug TL-02's pilot in the plate's counterbore (tape cut away there), the same long edge against the fence and the end mark on the end stop, as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps out of their pockets."
 # Re-homed with a blank bonded on: the fence face is notched back outside
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
 # set on lies behind the blank, and the captive hub plug TL-02's pilot fills
@@ -668,16 +683,20 @@ steps = [
 # faces, CA glue between; the operator proves each bond by its stack and a
 # hand push test, there is no pull test. The stack check subtracts the
 # blank's own thickness, miked first.
+# The clamps come out before the plate is taped (its second strip runs over
+# their pockets), and the counterbore, Setup 4's chip and oil sump, is
+# cleaned before the plug drops in (panel review 2026-11-30).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Mic the blank's thickness at both ends and at mid-length beside the hub hole; write the three readings down." },
+  { kind = "action", text = "Take the four edge clamps out, each with its screw and O-ring. Blow out and wipe the counterbore and its thread." },
   { kind = "action", text = "Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to 1/4 past the blank's right end: the first with its edge on the fence face, the second butted to it. Edges touching, never overlapped, no gap over 1/32. The seam is {{process.tape_seam_plate_mm:in.2dot}} from the fence." },
-  { kind = "action", text = "Cut the plate's tape away over the counterbore with a knife, round its edge." },
+  { kind = "action", text = "Cut the plate's tape away with a knife over the counterbore, round its edge, and along the plate's front edge." },
 ]
 
 [[setups.operations]]
@@ -694,7 +713,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "Drop the hub plug TL-02 into the counterbore, pilot up. Back the edge clamps off clear of the blank's place."
+instruction = "Drop the hub plug TL-02 into the counterbore, pilot up."
 
 # The glue, the accelerator and the seating run inside the accelerator's
 # 10 seconds: one op.
@@ -702,7 +721,7 @@ instruction = "Drop the hub plug TL-02 into the counterbore, pilot up. Back the 
 steps = [
   { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/4 inside the blank's place, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, hub hole over the plug's pilot, held against the fence and end stop by the same edge and end as in Setup 4. The glue grabs at once: no sliding after." },
+  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, hub hole over the plug's pilot, the FENCE edge on the fence and the end mark on the end stop, as in Setup 4. The glue grabs at once: no sliding after." },
   # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
   { kind = "action", text = "Press it down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
 ]
@@ -849,7 +868,7 @@ steps = [
 instruction = "Lay the strap tape-up on the surface plate. Hold it down flat with one hand close to the peel line and peel its tape back on itself, low and slow, along the length. The strap is never lifted by an edge while tape still holds it."
 
 [[setups.operations]]
-instruction = "Residue: a CA spot on the strap or plate, acetone on a rag; the tape's adhesive film, isopropyl alcohol. Peel the plate's tape, lift the hub plug out and wipe the plate before the next blank."
+instruction = "Residue: a CA spot on the strap or plate, acetone on a rag; the tape's adhesive film, isopropyl alcohol. Peel the plate's tape, lift the hub plug out and wipe the plate. Before the next blank: the four edge clamps back in their pockets, O-ring under each, screws finger tight."
 
 [[setups.operations]]
 speed_kind = "other"

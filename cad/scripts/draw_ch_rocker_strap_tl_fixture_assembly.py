@@ -101,7 +101,7 @@ ISO_POINT_MM = (spec.plate.HUB_X, spec.plate.HUB_Y, 0.0)
 STEPS_XY = (0.240, 0.264)
 BOM_ANCHOR = (0.198, 0.144)
 BOM_HEIGHT = 0.0665  # measured native parts list height
-TABLE_XY = (0.017, 0.080)  # the schedule title's top left; the table under it
+TABLE_XY = (0.017, 0.050)  # the schedule title's top left; the table under it
 TABLE_CHAR_WIDTH = 0.0028
 TABLE_CELL_PAD = 0.003
 TABLE_ROW_HEIGHT = 0.0055
@@ -239,7 +239,9 @@ BALLOON_ANCHORS: dict[str, BalloonAnchor] = {
 # stacked vertically in fitting order: item 4 clamps clear of pockets, then
 # item 2 plug, item 3 washer, and item 5 screw above. Each band starts
 # VIEW_PAD_MM + BAND_AIR_MM above the previous ink so view outlines stay disjoint.
-EXPLODED_ORIGIN = (0.050, 0.112)  # item 1's X0, Z0, sheet m
+# Item 1 sits low (its padded outline just over the title block's top), the
+# screw schedule under its left end, so each blank's steps clear the clamps.
+EXPLODED_ORIGIN = (0.050, 0.086)  # item 1's X0, Z0, sheet m
 VIEW_PAD_MM = 5.6
 BAND_AIR_MM = 3.0
 EXPLODE_GAP = VIEW_PAD_MM + BAND_AIR_MM
