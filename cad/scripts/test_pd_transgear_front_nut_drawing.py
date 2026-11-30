@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 import re
 from pathlib import Path
@@ -19,8 +20,9 @@ from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dime
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DrawingLayout
 from _inch_wall_limits import WALL_FLOOR_MM
+from _layout_geometry import ARROW_TEXT_CLEARANCE_M, Box
 from _paths import CAD_ROOT
-from _surface_finish import MACHINED_UM
+from _surface_finish import MACHINED_UM, surface_finish_by_key
 
 MM_PER_IN = 25.4
 
@@ -161,6 +163,85 @@ def test_rear_face_symbol_attaches_to_the_profile_right_end() -> None:
     assert drawing.REAR_FACE_PICK[0] == pytest.approx(drawing.profile_x(0.0))
     radius = abs(drawing.REAR_FACE_PICK[1] - drawing.PROFILE_CENTER[1]) / drawing._S
     assert spec.TAP_DRILL_DIA / 2.0 < radius < spec.OD / 2.0
+
+
+# Run 20261130T215040293Z's audit (sheet metres): the rear-face finish's
+# symbol stood at (230.0, 145.5) mm with 2.5 mm text, its method row's text
+# boxed [235.0,153.2]..[271.2,155.8] mm, and the O.D. dimension line ran at
+# x 244.0 mm over the profile's full height, through that row.
+_RUN5_FINISH_SYMBOL = (0.2300, 0.1455)
+_RUN5_FINISH_HEIGHT = 0.0025
+_RUN5_METHOD = "THRUST ON MHA-PD-30"
+_RUN5_METHOD_BOX = Box(0.2350, 0.1532, 0.2712, 0.1558)
+_RUN5_NUT_OD_X = 0.2440
+# SolidWorks' own notes beside the two taps' callouts on that run.
+_RUN5_TAP_NOTES = ("#4-40 Tapped Hole", "#0-80 Tapped Hole")
+
+
+def _finish_method_box() -> Box:
+    """The method row's text, offset from the symbol and advanced per
+    character as run 5 measured it, scaled to the drawing's text height."""
+    sx, sy = drawing.REAR_FACE_SYMBOL
+    k = drawing.FINISH_CHAR_HEIGHT / _RUN5_FINISH_HEIGHT
+    advance = _RUN5_METHOD_BOX.width / (len(_RUN5_METHOD) * _RUN5_FINISH_HEIGHT)
+    method = surface_finish_by_key(spec.SURFACE_FINISHES, "washer_face").production_method
+    left = sx + (_RUN5_METHOD_BOX.xmin - _RUN5_FINISH_SYMBOL[0]) * k
+    return Box(
+        left,
+        sy + (_RUN5_METHOD_BOX.ymin - _RUN5_FINISH_SYMBOL[1]) * k,
+        left + len(method) * drawing.FINISH_CHAR_HEIGHT * advance,
+        sy + (_RUN5_METHOD_BOX.ymax - _RUN5_FINISH_SYMBOL[1]) * k,
+    )
+
+
+def test_the_od_dimension_line_stands_clear_of_the_finish_method_row() -> None:
+    """Run 20261130T215040293Z: the O.D.'s dimension line, 20 mm right of
+    the rear face, ran through "THRUST ON MHA-PD-30" (text-on-line).  It
+    now stands right of the row, clear of the iso note."""
+    box = _finish_method_box()
+    # The model reproduces run 5's box from the symbol run 5 placed (the
+    # audit prints 0.1 mm).
+    assert spec.REAR_FACE_TARGET == _RUN5_METHOD
+    assert drawing.REAR_FACE_SYMBOL == pytest.approx(_RUN5_FINISH_SYMBOL, abs=1e-4)
+    assert drawing.FINISH_CHAR_HEIGHT == _RUN5_FINISH_HEIGHT
+    for got, want in zip(
+        (box.xmin, box.ymin, box.xmax, box.ymax),
+        (_RUN5_METHOD_BOX.xmin, _RUN5_METHOD_BOX.ymin,
+         _RUN5_METHOD_BOX.xmax, _RUN5_METHOD_BOX.ymax),
+        strict=True,
+    ):
+        assert got == pytest.approx(want, abs=1e-4)
+    # The dimension line spans the O.D.; the row lies inside that span.
+    assert drawing._PROFILE_BOTTOM < box.ymin < box.ymax < drawing._PROFILE_TOP
+    # The failing case: run 5's line crossed the row.
+    assert box.xmin < _RUN5_NUT_OD_X < box.xmax
+    x = drawing.PROFILE_KEEP["NutOd"][0]
+    assert x - box.xmax >= ARROW_TEXT_CLEARANCE_M
+    # Its vertical text (one cap height either side of the line) stays
+    # well left of the isometric's note.
+    assert x + drawing.FINISH_CHAR_HEIGHT + ARROW_TEXT_CLEARANCE_M < drawing.ISO_NOTE_XY[0]
+
+
+def test_solidworks_tapped_hole_notes_are_swept_not_placed() -> None:
+    """Run 20261130T215040293Z printed SolidWorks' "<size> Tapped Hole" note
+    beside each tap, across the end view's outline and centre mark and the
+    O.D. dimension line.  Each callout already states its thread, so the
+    final sweep deletes exactly one note per tap and none of the sheet's own
+    text."""
+    taps = (spec.TAP_SPEC, spec.SET_SCREW_TAP_SPEC)
+    assert _RUN5_TAP_NOTES == tuple(f"{tap.size} Tapped Hole" for tap in taps)
+    assert all(drawing.TAPPED_HOLE_NOTE in note for note in _RUN5_TAP_NOTES)
+    assert drawing.TAPPED_HOLE_NOTES == len(taps)
+    own_text = (
+        drawing.SPANNER_WALL_TEXT,
+        drawing.SET_SCREW_CALLOUT_BELOW,
+        drawing.DRAWING_NOTES,
+        spec.REAR_FACE_TARGET,
+    )
+    assert all(drawing.TAPPED_HOLE_NOTE not in text for text in own_text)
+    source = inspect.getsource(drawing.build)
+    assert "redundant_note_substrings=(TAPPED_HOLE_NOTE,)" in source
+    assert "expected_redundant_notes=TAPPED_HOLE_NOTES" in source
 
 
 def test_the_set_screw_pick_lies_on_its_rim_on_the_axis_line() -> None:

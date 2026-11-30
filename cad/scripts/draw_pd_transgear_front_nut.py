@@ -151,14 +151,17 @@ _BEVEL_HALF = math.radians(BEVEL_ANGLE_DEG / 2.0)
 
 # The profile carries every turned size and the set screw's station: the
 # length and station under it, the O.D. right of the rear face, the bevel's
-# leg above its corner and its angle ahead of the front face.
+# leg above its corner and its angle ahead of the front face.  The O.D.
+# stands past the rear-face finish's method row ("THRUST ON MHA-PD-30"):
+# at 20 mm out (run 20261130T215040293Z) its dimension line ran through
+# that row, whose 2.5 mm text reached 41.2 mm right of the symbol.
 PROFILE_KEEP = {
     "NutLength": (PROFILE_CENTER[0], _PROFILE_BOTTOM - 0.022),
     "SetScrewStation": (
         (_PROFILE_REAR_X + profile_x(SET_SCREW_STATION)) / 2.0,
         _PROFILE_BOTTOM - 0.010,
     ),
-    "NutOd": (_PROFILE_REAR_X + 0.020, PROFILE_CENTER[1]),
+    "NutOd": (_PROFILE_REAR_X + 0.055, PROFILE_CENTER[1]),
     "BevelAxial": (
         profile_x(LENGTH - BEVEL_AXIAL / 2.0),
         _PROFILE_TOP + 0.012,
@@ -184,6 +187,13 @@ SET_SCREW_CALLOUT_XY = (profile_x(SET_SCREW_STATION) + 0.030, _PROFILE_TOP + 0.0
 # DRILLED HOLES row), the spanner depth .XX.
 TAP_CALLOUT_PRECISION = {"hw-thrutapdrldia": 3}
 SPANNER_CALLOUT_PRECISION = {"hw-diam": 3, "hw-depth": 2}
+# SolidWorks pins its own "<size> Tapped Hole" note beside each tap's native
+# callout, which already states the thread: run 20261130T215040293Z printed
+# '#4-40 Tapped Hole' across the end view's outline and centre mark and
+# '#0-80 Tapped Hole' across the O.D. dimension line.  The final sweep
+# deletes both, one per tap.
+TAPPED_HOLE_NOTE = "Tapped Hole"
+TAPPED_HOLE_NOTES = 2
 
 # The rear face's thrust finish: picked on its edge below the axis, the
 # symbol right of the profile below the O.D. dimension.
@@ -599,6 +609,8 @@ def build(adapter: Any) -> dict[str, str]:
         pdf_title="Transgear Front Nut Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
+        redundant_note_substrings=(TAPPED_HOLE_NOTE,),
+        expected_redundant_notes=TAPPED_HOLE_NOTES,
     )
 
 
