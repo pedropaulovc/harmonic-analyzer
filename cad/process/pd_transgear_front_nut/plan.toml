@@ -1,0 +1,80 @@
+# Placeholder process plan (owner 2026-11-19): the tools this part needs until
+# its traveler is written. Not enrolled in _process_plans.TRAVELER_STEMS; see
+# cad/process/README.md, "Placeholder plans".
+# Transgear front nut MHA-PD-29 (owner ruling 2026-11-30, #3902, design F),
+# one off, turned on the manual PM-1127VF-LB from the 1/2 in C36000 bar on
+# hand (stock-bought.toml c360-round-1-2). Route: face the bar end (the front
+# face), turn the O.D. to Ø.45 and the .04 x 20° front bevel with the
+# compound, spot and drill #43 through past the parting line, tap #4-40 through
+# with the owned plug tap from the tailstock, part off .02 long; turned round,
+# face the rear face (the thrust face on MHA-PD-30) to .22. Bench, in the
+# drill press: drill the two Ø1/16 spanner holes .09 deep on the Ø.28 circle
+# at ±X in the front face; drill 3/64 and tap #0-80 radially on +Y through the
+# wall into the thread, .100 from the rear face. The set screw's spot on the
+# pin's tail is drilled at assembly (MHA-PD-00), not here.
+title = "Transgear Front Nut"
+part = "MHA-PD-29 Transgear Front Nut"
+revision = "placeholder"
+material = "C36000 free-machining brass"
+stock = "To be written"
+shop = "../shop"
+stock_refs = ["c360-round-1-2"]
+
+[parameters]
+# The P1 cutoff blade's width: its record (cad/config/shop-equipment/
+# tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
+blade_width_in = 0.0625
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcgt-hal"  # O.D., faces and the 20° bevel (drawing NutProfile)
+
+[[tools]]
+id = "centre"
+name = "No. 1 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "drill-43"
+name = "#43 drill"
+ref = "jig-drill-43"  # #4-40 tap drill (drawing #4-40 UNC THRU ALL)
+
+[[tools]]
+id = "tap-4-40"
+name = "#4-40 plug tap"
+ref = "jig-tap-4-40-plug"  # owned plug tap (tools-reamers-taps.toml)
+
+[[tools]]
+id = "drill-1-16"
+name = "1/16 drill"
+ref = "drill-1-16"  # 2X spanner holes, .09 deep on Ø.28
+
+[[tools]]
+id = "drill-3-64"
+name = "3/64 drill"
+ref = "drill-3-64"  # #0-80 tap drill, radial on +Y
+
+[[tools]]
+id = "tap-0-80"
+name = "#0-80 plug tap"
+ref = "tap-0-80-plug"  # owned plug OSG 1000100 (tools-taps.toml)
+
+[[tools]]
+id = "cutoff"
+name = "P1 HSS cutoff blade"
+ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "deburr"
+name = "Deburring countersink"
+short = "hand countersink"
+ref = "deburring-set"
+
+[[setups]]
+machine_kind = "other"
+machine = "To be written"
+title = "Traveler to come"
+
+[[setups.operations]]
+instruction = "Process not written yet."

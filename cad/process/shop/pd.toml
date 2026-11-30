@@ -134,8 +134,8 @@ short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
 
-# --- MHA-PD-24/-25 transgear bushings (cad/process/pd_transgear_*_bushing) --
-# The Ø.1260-.1265 running bores on the MHA-PD-23 pin, drilled #31 and reamed
+# --- MHA-PD-24 transgear rear bushing (cad/process/pd_transgear_rear_bushing) -
+# The Ø.1260-.1265 running bore on the MHA-PD-23 pin, drilled #31 and reamed
 # .1260 from the tailstock (C36000, dry). LittleMachineShop "Cutting Speeds"
 # (read live 2026-11-22, lathe.toml header), Drilling & Reaming, Brass
 # (C36000): drilling and reaming both 160-175 ft/min. The low end asks about

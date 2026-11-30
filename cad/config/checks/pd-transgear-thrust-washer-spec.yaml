@@ -1,0 +1,15 @@
+# What fails past each numeric check pd_transgear_thrust_washer_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "the #30 bore does not pass the MHA-PD-23 shank"
+    kind: gap
+    reason: "the washer will not go onto the pin"
+    source: "pd_transgear_thrust_washer_spec.ID_MIN (#30 drill, DRILLED HOLES row) against pd_transgear_pin_spec.DIA"
+    basis: worst_case
+  - id: C-02
+    check: "WALL_WORST"
+    kind: wall
+    reason: "the thin ring dishes under the nut's thrust"
+    source: "guidelines rule 17's .080 target (_inch_wall_limits.WALL_TARGET_MM); owner ruling 2026-11-30 (#3902, design F): Ø.45 x .060 steel washer"
+    basis: worst_case

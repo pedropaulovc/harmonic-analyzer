@@ -884,10 +884,17 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
-        name="pd_transgear_front_bushing",
-        part="pd_transgear_front_bushing",
-        artifact_stem="pd-transgear-front-bushing",
-        script_name="draw_pd_transgear_front_bushing.py",
+        name="pd_transgear_front_nut",
+        part="pd_transgear_front_nut",
+        artifact_stem="pd-transgear-front-nut",
+        script_name="draw_pd_transgear_front_nut.py",
+        layout=DrawingLayout.LANDSCAPE,
+    ),
+    DrawingSpec(
+        name="pd_transgear_thrust_washer",
+        part="pd_transgear_thrust_washer",
+        artifact_stem="pd-transgear-thrust-washer",
+        script_name="draw_pd_transgear_thrust_washer.py",
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(

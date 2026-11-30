@@ -1,0 +1,55 @@
+# Placeholder process plan (owner 2026-11-19): the tools this part needs until
+# its traveler is written. Not enrolled in _process_plans.TRAVELER_STEMS; see
+# cad/process/README.md, "Placeholder plans".
+# Transgear thrust washer MHA-PD-30 (owner ruling 2026-11-30, #3902, design
+# F), one off, turned on the manual PM-1127VF-LB from the owned 1/2 in 1018
+# bar (stock-bought.toml 1018-round-1-2). Route: face the bar end (the nut
+# face), spot and drill #30 through past the parting line, turn the O.D. to
+# Ø.45, part off .02 long; turned round, face the parted side (the nose face)
+# to .060.
+title = "Transgear Thrust Washer"
+part = "MHA-PD-30 Transgear Thrust Washer"
+revision = "placeholder"
+material = "1018 cold-finished steel"
+stock = "To be written"
+shop = "../shop"
+stock_refs = ["1018-round-1-2"]
+
+[parameters]
+# The P1 cutoff blade's width: its record (cad/config/shop-equipment/
+# tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
+blade_width_in = 0.0625
+
+[[tools]]
+id = "ar"
+name = "AR turning tool"
+ref = "lathe-ar-tcgt-hal"  # faces and O.D. (drawing WasherOd, WasherThickness)
+
+[[tools]]
+id = "centre"
+name = "No. 1 centre drill"
+ref = "centre-drills-carbide-60"
+
+[[tools]]
+id = "drill-30"
+name = "#30 drill"
+ref = "riser-drill-30"  # the bore (drawing #30 DRILL THRU)
+
+[[tools]]
+id = "cutoff"
+name = "P1 HSS cutoff blade"
+ref = "cutoff-blade-p1"
+
+[[tools]]
+id = "deburr"
+name = "Deburring countersink"
+short = "hand countersink"
+ref = "deburring-set"
+
+[[setups]]
+machine_kind = "other"
+machine = "To be written"
+title = "Traveler to come"
+
+[[setups.operations]]
+instruction = "Process not written yet."
