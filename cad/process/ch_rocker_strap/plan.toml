@@ -579,7 +579,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Finish the second face; hub hole"
-uses = ["feelers", "fixture", "pin-gauges", "torque-driver", "hex-bit"]
+uses = ["feelers", "fixture", "torque-driver", "hex-bit"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -663,27 +663,17 @@ speed_kind = "spindle"
 tool = "hub-reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}" }
-instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the blank clamped for the check."
+instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Then unclamp the blank and lift it out."
 diagram = { file = "diagrams/hub-ream.svg", alt = "Section across the jaws at the hub hole: the .4000 reamer, to scale, through the blank into the plate's counterbore, its end stopped above the counterbore's floor." }
-inspection = "Still clamped: the .400 minus pin of the pin-gauge set enters the hub hole by hand. Every hole; the first blank's before reaming any other."
 rpm = 400
 feed = "{{process.hub_ream_feed_per_min_mm:in.1f}} in/min, in and out"
 fluid = "ream"
-gauge_checks = "other"
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.blank_length_mm}}"], supports_mm = "{{cad.hub_relief_x_mm}}", section_mm = { y = "{{cad.blank_width_mm}}", z = "{{cad.thickness_mm}}" } }
 # No reamer kind: its thrust is analysed as a two-lip twist drill's at the
 # reamer Ø and the same feed (flutes = 2 is that model's, not the reamer's),
 # far above what a .009 in ream allowance takes.
 milling_cuts = [
   { name = "hub ream", kind = "drill", phase = "finish", cutter_dia_mm = "{{process.hub_reamer_dia_mm}}", flutes = 2, rpm = 400, feed_mm_min = "{{process.hub_ream_feed_per_min_mm}}", stations_mm = "{{process.hub_x_mm}}" },
-]
-
-# The ream's remedy and the unclamp follow its check (#3060): prechips prints
-# an op's Check after its work, so they are the next op.
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "The pin will not enter: the reamer is worn or undersize: change it and run ch-rocker-strap-03-finish-face-2-hub again (its earlier cuts run in air or in the drilled hole); then try the pin again." },
-  { kind = "action", text = "The pin enters: unclamp the blank and lift it out." },
 ]
 
 # ch-rocker-strap-04-outline: the outline, one tool, no stop inside the file. The blank is bonded
