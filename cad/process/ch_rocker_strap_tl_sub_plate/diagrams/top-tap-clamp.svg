@@ -34,5 +34,6 @@
   <text class="label" x="20" y="76">inside the jaws. The first tap file</text>
   <text class="label" x="20" y="92">taps hole 1 first: X 1.0000, in the</text>
   <text class="label" x="20" y="108">overhang, 1.88 in past the left jaw;</text>
-  <text class="label" x="20" y="124">then the next three files (X 11.0000, overhang).</text>
+  <text class="label" x="20" y="124">then the next three files</text>
+  <text class="label" x="20" y="140">(X 11.0000, overhang).</text>
 </svg>
