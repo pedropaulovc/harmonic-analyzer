@@ -69,15 +69,8 @@ material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
 
 # The shop's standing page carries what every traveler shares (units, speeds,
-# homing, Feed Hold, tool changes, proving a file); This job says what only
-# this arm needs.
+# homing, Feed Hold, tool changes, proving a file).
 standing = true
-
-[[notes]]
-title = "This job"
-rows = [
-  ["Faces", "The bar is bought precision ground (Online Metals 12095, ±.001 thick), so face A (the front) and the rear face stay as supplied and are never machined; mark A in Setup 1 and keep it readable."],
-]
 
 [cad]
 file = "../../out/features/pd_transgear_arm/features.toml"
@@ -332,7 +325,7 @@ inspection = "Blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_leng
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Mark one wide face A with marking fluid; the other is the rear face. Mic the blank's thickness at both ends and the middle; write the middle reading T on the rear face, near the middle (it stays up and is never cut)."
+instruction = "Mark one wide face A with marking fluid; the other is the rear face. Mic the blank's thickness at both ends and the middle; write each reading on the rear face over its spot (it stays up and is never cut): the middle one is T."
 inspection = "Every reading {{cad.rear_face_thickness_stock_min_in:.4dot}}–{{cad.rear_face_thickness_stock_max_in:.4dot}} (the drawing's ground stock, kept as supplied). Outside: the bar is off its ground size and the faces are never machined; scrap the blank and make no arm from this bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_thickness_stock_band_mm}}" }]
 
@@ -481,8 +474,8 @@ inspection = "Pin bore (drawing: Ø.126 REAM THRU, MHA-PD-23 BONDED): the .127 p
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from T, the middle thickness written on the rear face."
-inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (T less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 Z1.0000` (over the jaws), `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z({{cad.spot_face_floor_in:.4dot}} less E) F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: the stock is gone; scrap it and make another from Setup 1."
+instruction = "The spot face: its depth below the rear face (the calipers' depth rod), subtracted from the thickness written at the blank's left end (the pivot end)."
+inspection = "Spot face floor {{cad.spot_face_floor_min_in:.4dot}}–{{cad.spot_face_floor_max_in:.4dot}} above face A (that thickness less the depth); Ø{{cad.spot_face_dia_min_in:.3dot}}–{{cad.spot_face_dia_max_in:.3dot}} (the calipers' inside jaws). Floor high by E, still clamped: console `M6 T4`; set 2650, `M3`; `G0 Z1.0000` (over the jaws), `G0 X{{process.pivot_from_end_mm:in.4dot}} Y-.5000`, `G0 Z.4000`, `G1 Z({{cad.spot_face_floor_in:.4dot}} less E) F1.4`, `G0 Z1.0000`, `M5`; check again. Floor low or Ø outside: the stock is gone; scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.spot_face_floor_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.spot_face_dia_band_mm}}" },
