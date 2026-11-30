@@ -78,7 +78,7 @@ def test_the_taps_full_thread_runs_out_of_the_bush() -> None:
     gate = BUSH["operations"][0]
     assert "{{process.bush_length_min_in:.2dot}}" in gate["inspection"]
     taps = [op for op in BUSH["operations"] if op.get("tool") == "tap"]
-    assert "stop" in taps[0]["instruction"] and "plug" in taps[0]["instruction"]
+    assert "stop" in taps[0]["inspection"] and "plug" in taps[0]["inspection"]
 
 
 def test_the_bush_is_in_the_3jaws_range_and_cut_from_the_bar_on_hand() -> None:

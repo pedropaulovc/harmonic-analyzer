@@ -211,12 +211,12 @@ speed_kind = "spindle"
 tool = "drill-7"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Drill #7 right through the piece from the tailstock, pecking: about .20 a peck, the drill drawn clear of the hole each time to shed its chips."
+instruction = "Drill #7 right through the piece from the tailstock in one steady feed (it is under 2.5 diameters deep), backing out once if chips pack."
 rpm = 2000
 feed = "tailstock quill by hand, light and steady, dry"
 cut_diameter_mm = 5.1054
 hole_depth_mm = "{{process.bush_length_mm}}"
-peck = { step_mm = 5.1054, retract = "full" }
+peck = "none"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -224,7 +224,17 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads: it must be {{process.tap_mark_in:.2dot}} or more, so its full thread runs through the bush; under {{process.tap_mark_in:.2dot}}, stop: the tap cannot thread the bush through, so get a regular 1/4-20 plug hand tap (1.00 of thread) before going on. Pencil-mark it {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
+instruction = "Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads."
+inspection = "Full thread {{process.tap_mark_in:.2dot}} or more, so it runs through the bush. Under {{process.tap_mark_in:.2dot}}: stop; get a regular 1/4-20 plug hand tap (1.00 of thread) before going on."
+gauge_checks = "other"
+
+[[setups.operations]]
+cut_kind = "other"
+speed_kind = "other"
+tool = "tap"
+drilling = "none"
+sizing = "other"
+instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Pencil-mark the tap {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -256,7 +266,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Off the lathe, run the screw's tip into the split bush's faced end and turn the bush up the thread by hand until the under-head face stands {{process.head_gap_in:.2dot}} in off the bush's face ({{process.head_gap_min_in:.2dot}}–{{process.head_gap_max_in:.2dot}}, the calipers' inside jaws in the gap). The bush in the 6 in 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, its face {{process.bush_out_in:.2dot}} in out of the jaw fronts; the rest of the screw runs back through the chuck into the spindle bore. Jaws tightened with the chuck key until the head cannot be turned by hand: the jaws close the slit and the bush grips the thread. The jaws never touch the screw."
 datum = "None set: the chamfer is cut to the head's own edge and checked by its legs."
-diagram = { file = "diagrams/lathe.svg", alt = "Op 70, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
+diagram = { file = "diagrams/lathe.svg", alt = "Op 80, to scale: the bought screw in the threaded split bush, the bush in the 3-jaw on .25 with .20 out, the under-head face .25 off the bush's face; the AL's nose on the near side of the under-head edge, the compound at 45°." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.thread_minor_min_mm}}", support = "none" }
 
 [[setups.operations]]
