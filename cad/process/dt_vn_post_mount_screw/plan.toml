@@ -43,7 +43,7 @@ title = "Cone Pivot Post Mount Screw"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "Plain carbon steel, SAE J82 / ASME B18.6.3, zinc plated: MSC 40923906 (1/4-20 x 4 in slotted fillister head screw, threaded full length), as supplied"
-stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge. For the split bush that holds them: a {{process.bush_length_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
+stock = "Lot: {{process.quantity:d}} screws, bought: MSC 40923906, used as supplied but for the head's under-head edge. For the split bush that holds them: a {{process.bush_saw_in:.2dot}} in piece of the Ø{{process.bush_dia_in:.2dot}} C360 brass bar."
 shop = "../shop"
 # Plain low-carbon screw steel: the 1018 rows.
 material_key = "lathe-1018-cold-finished"
@@ -73,29 +73,40 @@ quantity = 2
 blank_x_in = 0.414
 blank_y_in = 4.237
 blank_z_in = 0.414
-# The threaded split bush (Setup 1): a piece of the 1/2 in C360 bar on hand.
-# .45 long so the owned 1/4-20 hand tap's full thread runs out of its back
+# The threaded split bush (Setup 1): a piece of the 1/2 in C360 bar on hand,
+# sawn .55 (the saw's ordinary ±1/16 leaves .49-.61) and faced to .44-.46
+# long, calipered between skims, so neither the tap nor the jaw clearance
+# below depends on the saw.
+# .46 at most so the owned 1/4-20 hand tap's full thread runs out of its back
 # face even if the tap is a taper: a regular 1/4-20 hand tap has 1.00 of
 # thread (ICS Cutting Tools' tap dimension table and Redline's tap pages,
 # read 2026-11-30; the owned tap's own length is not on record, so Op 40
 # checks it) and a taper's lead takes up to .50 of it, leaving .50 of full
-# thread. In the 3-jaw on .25, .20 out of the jaw fronts, in both setups.
+# thread. In the 3-jaw on .25, so .19-.21 out of the jaw fronts once faced,
+# in both setups.
 bush_dia_in = 0.5
 bush_dia_mm = 12.7
+bush_saw_in = 0.55
 bush_length_in = 0.45
+bush_length_min_in = 0.44
+bush_length_max_in = 0.46
 bush_length_mm = 11.43
 bush_grip_in = 0.25
 bush_out_in = 0.2
-bush_stickout_mm = 5.08
+# Setup 1's stick-out before facing: the longest sawn piece, .55 + 1/16,
+# less the .25 in the jaws, (.6125 - .25) x 25.4.
+bush_stickout_mm = 9.2075
 # The tap's pencil mark, from the top of its lead: at the bush's face, the
-# full thread has run .05 past the back face.
+# full thread has run .04 or more past the back face.
 tap_mark_in = 0.5
 # Setup 2: the under-head face .25 off the bush's face (set .23-.27 with the
-# calipers' inside jaws), so .45 off the jaw fronts: the AL's insert reaches
-# .375 back toward the chuck from its nose (its 1/4 IC triangle) and its
-# holder stays clear of the jaws by about .075. The bush's face at .25 is
-# clear of the insert's trailing edge: that edge, at 30° to the axis, stands
-# .204 + .25 x tan 30° = .348 off the axis there, over the bush's .25 radius.
+# calipers' inside jaws), so .42 or more off the jaw fronts (.23 + .19): the
+# AL's insert reaches .375 back toward the chuck from its nose (its 1/4 IC
+# triangle), so its holder stays clear of the jaws. The bush's face is clear
+# of the insert's trailing edge: that edge, at 30° to the axis, starts at the
+# nose just inside MSC's least head (Ø.389, the nose at about .185 off the
+# axis) and stands .185 + .23 x tan 30° = .317 off the axis over the face,
+# outside the bush's .25 radius.
 head_gap_in = 0.25
 head_gap_min_in = 0.23
 head_gap_max_in = 0.27
@@ -110,7 +121,7 @@ thread_minor_min_mm = 4.67106
 [[tools]]
 id = "ar"
 name = "AR turning tool"
-ref = "lathe-ar-tcgt-hal"
+ref = "lathe-ar-tcmt-hfp"
 
 [[tools]]
 id = "centre"
@@ -165,9 +176,9 @@ uses = ["saw", "centre-dead"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "A {{process.bush_length_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its sawn face {{process.bush_out_in:.2dot}} in out of the jaw fronts. One bush holds both screws in Setup 2."
+holding = "A {{process.bush_saw_in:.2dot}} in piece sawn off the Ø{{process.bush_dia_in:.2dot}} brass bar with the metal-cutting saw, in the 3-jaw on {{process.bush_grip_in:.2dot}} in, the rest out of the jaw fronts. One bush holds both screws in Setup 2."
 datum = "None read: the hole is drilled and tapped from the tailstock, on the spindle's axis, right through the piece."
-diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, {{process.bush_out_in:.2dot}} out of the jaw fronts, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and tapped later; the tap has its own picture." }
+diagram = { file = "diagrams/bush.svg", alt = "To scale: the 1/2 in brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, faced to {{process.bush_length_in:.2dot}} long, so {{process.bush_out_in:.2dot}} out of the jaw fronts, a nick on its rim at jaw 1; the AR tool facing its end. The hole is drilled and tapped later; the tap has its own picture." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.bush_stickout_mm}}", minimum_diameter_mm = "{{process.bush_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -176,8 +187,11 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the piece's end square in a light skim. Spindle stopped, file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
-settings = "lathe-ar-c360"
+instruction = "Face the piece's end square in light skims until it is {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long, calipered between skims with the spindle stopped. Then file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
+rpm = 1200
+feed = "by hand, light skims, dry"
+inspection = "Bush {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long (calipers). Long: another skim. Short: saw another piece and start again."
+gauge_checks = "other"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
@@ -187,7 +201,8 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.12 across: under the #7 drill, so the drill removes it."
-settings = "lathe-centre-c360"
+rpm = 2000
+feed = "tailstock quill by hand"
 cut_diameter_mm = 3.0
 
 [[setups.operations]]
@@ -209,7 +224,7 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads: it must be {{process.tap_mark_in:.2dot}} or more, so its full thread runs through the bush. Pencil-mark it {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
+instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Caliper the 1/4-20 tap from the top of its lead (where its threads reach full size) to the end of its threads: it must be {{process.tap_mark_in:.2dot}} or more, so its full thread runs through the bush; under {{process.tap_mark_in:.2dot}}, stop: the tap cannot thread the bush through, so get a regular 1/4-20 plug hand tap (1.00 of thread) before going on. Pencil-mark it {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -218,7 +233,7 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Holding the chuck by hand against the wrench, start the 1/4-20 tap and turn on, backing off every half turn, a drop of oil on it, advancing the quill to follow; stop when the mark reaches the bush's face (the full thread has then run out of the back face into the chuck's bore) and back the tap out."
+instruction = "Holding the chuck by hand against the wrench, start the 1/4-20 tap and turn on, backing off every half turn, dry, advancing the quill to follow; stop when the mark reaches the bush's face (the full thread has then run out of the back face into the chuck's bore) and back the tap out."
 diagram = { file = "diagrams/bush-tap.svg", alt = "To scale: the 1/4-20 tap from the tailstock right through the brass piece, its lead out of the back face into the chuck's bore, its pencil mark at the face; the T-handle wrench on the MT3 dead centre." }
 feed = "by hand, T-handle tap wrench"
 

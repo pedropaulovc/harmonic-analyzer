@@ -625,7 +625,7 @@ name = "MHA-DT-VN-61 threaded split bush: Ø.50 x .45 C360 brass, tapped 1/4-20 
 kind = "fixture"
 status = "to_make"
 supply = "shop_made"
-purchase = "Made in Setup 1 of the MHA-DT-VN-61 traveler (cad/process/dt_vn_post_mount_screw/plan.toml) from the owned 1/2 in C360 round (stock.c360-round-1-2), a .45 in piece sawn off with the 14 in metal-cutting saw: in the 3-jaw on .25, faced, a nick filed on its rim at jaw 1, centre-drilled, drilled #7 (tools-cutting.toml jig-drill-7) and tapped 1/4-20 through (tools-reamers-taps.toml jig-tap-1-4-20-plug) in the T-handle wrench on the MT3 dead centre, then slit along one wall with the junior hacksaw opposite the nick. Every tool and the bar are on hand."
+purchase = "Made in Setup 1 of the MHA-DT-VN-61 traveler (cad/process/dt_vn_post_mount_screw/plan.toml) from the owned 1/2 in C360 round (stock.c360-round-1-2), a .55 in piece sawn off with the 14 in metal-cutting saw: in the 3-jaw on .25, faced to .44-.46 long, a nick filed on its rim at jaw 1, centre-drilled, drilled #7 (tools-cutting.toml jig-drill-7) and tapped 1/4-20 through (tools-reamers-taps.toml jig-tap-1-4-20-plug) in the T-handle wrench on the MT3 dead centre, then slit along one wall with the junior hacksaw opposite the nick. The bar, the drills, the tap and the saws are on hand; the AR's Haas TCMT inserts (tools-cutting.toml insert-tcmt-21-51-hfp) are to order, as for every turned plan."
 note = "Not made: shop-made from owned stock. The MHA-DT-VN-61 screw runs into it from its faced end, the under-head face .25 off; the 3-jaw grips the bush on .25 with the nick at jaw 1 and closes the slit, so the bush's thread holds the screw's flanks and no jaw touches the screw. One bush serves both screws; keep it."
 pieces = 1
 

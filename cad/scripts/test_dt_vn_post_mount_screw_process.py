@@ -17,7 +17,12 @@ import pytest
 
 import _process_plans
 import _shop_equipment
-from _msc_40923906 import FILLISTER_SIZE, SUPPLIER_HEAD_HEIGHT, SUPPLIER_THREAD
+from _msc_40923906 import (
+    FILLISTER_SIZE,
+    SUPPLIER_HEAD_HEIGHT,
+    SUPPLIER_HEAD_OD,
+    SUPPLIER_THREAD,
+)
 
 IN = 25.4
 STEM = "dt_vn_post_mount_screw"
@@ -63,9 +68,17 @@ def test_the_bush_is_tapped_to_the_screws_thread_on_the_spindle_axis() -> None:
 
 def test_the_taps_full_thread_runs_out_of_the_bush() -> None:
     """The tap's mark, from the top of its lead, reaches past the bush's
-    length: a taper's .50 lead on a 1.00 thread leaves .50 of full thread."""
-    assert P["bush_length_in"] < P["tap_mark_in"] <= 1.00 - 0.50
+    longest faced length: a taper's .50 lead on a 1.00 thread leaves .50 of
+    full thread. The bush is faced to its band, so the saw sets neither."""
+    assert P["bush_length_max_in"] < P["tap_mark_in"] <= 1.00 - 0.50
+    assert P["bush_length_min_in"] <= P["bush_length_in"] <= P["bush_length_max_in"]
     assert P["bush_length_mm"] == pytest.approx(P["bush_length_in"] * IN)
+    # The saw's ordinary +-1/16 still leaves stock to face to the band.
+    assert P["bush_saw_in"] - 1 / 16 > P["bush_length_max_in"]
+    gate = BUSH["operations"][0]
+    assert "{{process.bush_length_min_in:.2dot}}" in gate["inspection"]
+    taps = [op for op in BUSH["operations"] if op.get("tool") == "tap"]
+    assert "stop" in taps[0]["instruction"] and "plug" in taps[0]["instruction"]
 
 
 def test_the_bush_is_in_the_3jaws_range_and_cut_from_the_bar_on_hand() -> None:
@@ -76,7 +89,13 @@ def test_the_bush_is_in_the_3jaws_range_and_cut_from_the_bar_on_hand() -> None:
     assert bar["status"] == "on_hand" and bar["dia_in"] == [P["bush_dia_in"]]
     assert "C360 brass bar." in PLAN["stock"] and "stock_refs" not in PLAN
     assert P["bush_grip_in"] + P["bush_out_in"] == pytest.approx(P["bush_length_in"])
-    assert P["bush_stickout_mm"] == pytest.approx(P["bush_out_in"] * IN)
+    assert P["bush_stickout_mm"] == pytest.approx(
+        (P["bush_saw_in"] + 1 / 16 - P["bush_grip_in"]) * IN
+    )
+    # A steel plan: the AR skims the brass bush with the steel insert, at
+    # hand rpm, so no setting names a second material.
+    assert TOOLS["ar"] == "lathe-ar-tcmt-hfp"
+    assert all("settings" not in op for op in BUSH["operations"])
     fixture = EQUIPMENT["fixtures"]["dt-post-mount-screw-thread-bush"]
     assert (fixture["status"], fixture["supply"]) == ("to_make", "shop_made")
 
@@ -96,12 +115,14 @@ def test_the_stickout_is_inside_three_thread_minors() -> None:
 
 
 def test_the_al_insert_clears_the_bush_and_the_jaws() -> None:
-    """At the gap's least: the insert's chuck-side corner stays off the jaw
-    fronts, and its trailing edge passes over the bush's face."""
-    head_radius_in = FILLISTER_SIZE[3] / IN / 2.0
+    """At the gap's least and the shortest bush: the insert's chuck-side
+    corner stays off the jaw fronts; at MSC's least head its trailing edge
+    still passes over the bush's face."""
+    head_radius_in = SUPPLIER_HEAD_OD.lower_in / 2.0
     nose_radius_in = head_radius_in - 0.010  # the nose just inside the edge
     assert P["head_gap_min_in"] <= P["head_gap_in"] <= P["head_gap_max_in"]
-    assert P["head_gap_min_in"] + P["bush_out_in"] > INSERT_REACH_IN
+    shortest_out_in = P["bush_length_min_in"] - P["bush_grip_in"]
+    assert P["head_gap_min_in"] + shortest_out_in > INSERT_REACH_IN
     edge_radius_in = nose_radius_in + P["head_gap_min_in"] * math.tan(
         math.radians(TRAILING_EDGE_DEG)
     )
