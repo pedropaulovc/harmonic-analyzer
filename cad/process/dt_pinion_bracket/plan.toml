@@ -602,7 +602,7 @@ instruction = "The NO-GO pin entering or the seat too deep (the metal is gone), 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Unclamp; repeat this setup for the other strap: the same Y0 and Z0, X0 again from its own apex and the radius written on its face B."
+instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 again from its own apex and the radius written on its face B; Z0 touched again on its own seat flank (a Z0 lowered for the first strap's seat does not carry over)."
 feed = "hand"
 
 [[setups]]

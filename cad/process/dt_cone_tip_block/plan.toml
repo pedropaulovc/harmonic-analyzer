@@ -763,9 +763,12 @@ sizing = "other"
 instruction = "Run dt-cone-tip-block-04-seat (`M6 T1`; 2450, display near 2485): face the end up down to Z {{process.length_target_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}} from {{process.seat_raw_max_mm:in.3dot}} (the widest bar: a narrower one cuts air first). The file stops at its `M6 T2`."
 settings = "em-half-carbide-1018-3439-face"
 # A torn SEAT is not scrap (owner ruling 2026-11-29, failure actions): the
-# seat faces to the middle of the 2.06-2.08 height band, so .010 is left for
-# a .002 skim; the next op's height check still decides.
-inspection = "At the `M6 T2` stop: SEAT, the face just cut, Ra {{cad.seat_finish_callout}} µin or finer: one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: Reset; with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-04-seat again from its start (a .002 skim) and look again; the next op's height still decides. Torn again: a sharp end mill in T1, touched off on SEAT as the next op's Over says, and the file again. Still torn: the block is scrap."
+# seat faces to the middle of the 2.06-2.08 height band, so .010 is left;
+# each skim lowers Z0 .002 (two skims leave 2.066), and the next op's height
+# check still decides. A sharp end mill swapped into T1 is measured by the
+# file's M6 T1 on the tool setter, so Z0 stands: a touch-off on the skimmed
+# SEAT would move Z0 up to it and the file would cut air (codjiflo #3876 r2).
+inspection = "At the `M6 T2` stop: SEAT Ra {{cad.seat_finish_callout}} µin or finer, one even end-mill finish, no tear or chatter, by eye and fingernail. Torn: Reset; axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .002; run dt-cone-tip-block-04-seat again (a .002 skim). Torn again: a sharp end mill in T1 (the file's `M6 T1` measures it; Z0 stands), Z0 .002 lower again the same way, the file again. Still torn: scrap."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.length_target_mm}}" },
