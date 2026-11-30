@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="sans-serif" font-size="13">
+  <!-- Setup 3, only if face A rocks: from above, the plate standing on a side edge between the bench vise's aluminium soft jaws, 200 px/in along the plate (2.16 in, 432 px) and across it (.20 thick, 40 px; the 1/8 in drill shanks 25 px); the bow is drawn exaggerated, its crowned face toward the moving jaw. The vise body and jaws are schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="330"/>
+  <text class="title" x="20" y="20">Setup 3, straightening: the plate on edge in the soft jaws, from above (the bow exaggerated)</text>
+  <rect class="fixture-vise" x="120" y="88" width="560" height="22"/>
+  <rect class="fixture-vise" x="120" y="261" width="560" height="22"/>
+  <rect class="clamp" x="140" y="110" width="520" height="25"/>
+  <rect class="clamp" x="140" y="236" width="520" height="25"/>
+  <path class="part-kept" d="M184 175Q400 145 616 175L616 215Q400 185 184 215Z"/>
+  <circle class="fixture-support" cx="400" cy="147.5" r="12.5"/>
+  <circle class="fixture-support" cx="214" cy="223.6" r="12.5"/>
+  <circle class="fixture-support" cx="586" cy="223.6" r="12.5"/>
+  <line class="arrow" x1="700" y1="70" x2="700" y2="108"/>
+  <text class="label" x="560" y="62">moving jaw: close a little, open</text>
+  <text class="label-on-clamp" x="150" y="127">aluminium soft jaw</text>
+  <text class="label-on-clamp" x="250" y="253">aluminium soft jaw</text>
+  <text class="label" x="20" y="62">one 1/8 in drill shank on the crowned face, mid-length</text>
+  <line class="leader" x1="300" y1="66" x2="396" y2="140"/>
+  <circle class="leader-dot" cx="396" cy="140" r="2"/>
+  <text class="label" x="20" y="310">two 1/8 in drill shanks on the hollow face, near the ends</text>
+  <line class="leader" x1="200" y1="298" x2="214" y2="232"/>
+  <circle class="leader-dot" cx="214" cy="232" r="2"/>
+  <line class="leader" x1="400" y1="298" x2="582" y2="232"/>
+  <circle class="leader-dot" cx="582" cy="232" r="2"/>
+  <text class="label" x="420" y="200">the plate on its side edge</text>
+</svg>

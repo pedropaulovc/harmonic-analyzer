@@ -40,7 +40,11 @@
   <text class="label" x="520" y="280">1/4 in past the blank</text>
   <line class="leader" x1="540" y1="254" x2="648.8" y2="185"/>
   <circle class="leader-dot" cx="648.8" cy="185" r="2"/>
-  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short);</text>
-  <text class="label" x="520" y="322">X0 Y0 at K; dashed: the two screw</text>
-  <text class="label" x="520" y="338">holes the same drill takes next</text>
+  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short)</text>
+  <text class="label" x="520" y="322">dashed: the two screw holes</text>
+  <text class="label" x="520" y="338">the same drill takes next</text>
+  <line class="leader" x1="694" y1="146" x2="633" y2="150"/>
+  <circle class="leader-dot" cx="633" cy="150" r="2"/>
+  <text class="label" x="696" y="150">X0 Y0</text>
+  <text class="label" x="696" y="166">at K</text>
 </svg>

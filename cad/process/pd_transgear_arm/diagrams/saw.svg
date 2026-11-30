@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale, 2.2 px/mm: the 12 in length of 3/8 x 1 ground 1018 seen on a wide face; the blank 5.70-5.75 long (blank_length_min_mm-blank_length_max_mm, aiming at 5.73) marked off its end, the saw kerf at the mark. The saw is not drawn (bench, no size on record). -->
+  <!-- Hand picture, to scale, 2.2 px/mm: the 12 in length of 3/8 x 1 ground 1018 seen on a wide face; the blank 5.70-5.75 long (blank_length_min_mm-blank_length_max_mm, aiming at 5.73) marked off its end, the saw kerf at the mark. The saw vise is schematic (no size on record), its jaws on the rest of the bar; the blade drawn as a line at the mark. -->
   <rect class="paper" x="0" y="0" width="760" height="200"/>
   <text class="title" x="20" y="22">Setup 1: saw one blank off the 3/8 x 1 ground bar (to scale, 2.2 px/mm)</text>
   <rect class="part-rest" x="40" y="80" width="670.56" height="55.88"/>
   <rect class="part-kept" x="40" y="80" width="320.1" height="55.88"/>
+  <rect class="fixture-vise" x="440" y="70" width="140" height="10"/>
+  <rect class="fixture-vise" x="440" y="135.88" width="140" height="10"/>
+  <text class="label" x="400" y="180">saw vise (schematic), the bar flat: a wide face on the saw bed</text>
+  <line class="leader" x1="510" y1="168" x2="510" y2="146"/>
+  <circle class="leader-dot" cx="510" cy="146" r="2"/>
   <line class="cutter" x1="361.1" y1="66" x2="361.1" y2="149.88"/>
   <text class="label" x="40" y="64">the blank, {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} (aim 5.73)</text>
   <text class="label" x="368.1" y="64">saw at the mark; file the burrs off both ends</text>

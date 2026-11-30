@@ -23,9 +23,11 @@
   <text class="title" x="20" y="44">section across the jaws at X-.7874, from the RIGHT end, 4.5 px/mm</text>
   <rect class="part-removed" x="268.55" y="176.65" width="171.45" height="5.83"/>
   <path class="cutter" d="M366.76 174.25L366.76 56L359.61 53L352.47 56L345.32 53L338.18 56L331.04 53L323.89 56L323.89 174.25A21.43 5.14 0 0 0 366.76 174.25Z"/>
-  <line class="arrow" x1="295.32" y1="76" x2="295.32" y2="110"/>
+  <circle class="leader" fill="none" cx="295.32" cy="93" r="8"/>
+  <line class="leader" x1="289.66" y1="87.34" x2="300.98" y2="98.66"/>
+  <line class="leader" x1="289.66" y1="98.66" x2="300.98" y2="87.34"/>
   <text class="label" x="20" y="74">3/8 in end mill, {{fluid.mill}}, on the pass at Y-.0783,</text>
-  <text class="label" x="20" y="90">passing −X; first level Z{{process.face_rough_z_mm:in.3dot}},</text>
+  <text class="label" x="20" y="90">passing −X (⊗, into the page); first level Z{{process.face_rough_z_mm:in.3dot}},</text>
   <text class="label" x="20" y="106">then Z{{process.thickness_target_mm:in.4dot}}; stepover {{process.face_stepover_mm:in.3dot}} max</text>
   <line class="leader" x1="250" y1="104" x2="321.32" y2="120"/>
   <circle class="leader-dot" cx="321.32" cy="120" r="2"/>
@@ -48,8 +50,12 @@
   <text class="label" x="520" y="280">1/4 in past the blank</text>
   <line class="leader" x1="540" y1="254" x2="648.8" y2="185"/>
   <circle class="leader-dot" cx="648.8" cy="185" r="2"/>
-  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short);</text>
-  <text class="label" x="520" y="322">X0 Y0 at K</text>
+  <text class="label" x="520" y="306">fixed jaw at the top (jaws drawn short)</text>
+  <line class="datum" x1="618" y1="150" x2="632" y2="150"/>
+  <line class="datum" x1="625" y1="143" x2="625" y2="157"/>
+  <line class="leader" x1="694" y1="146" x2="631" y2="150"/>
+  <text class="label" x="696" y="150">X0 Y0</text>
+  <text class="label" x="696" y="166">at K</text>
   <text class="label" x="520" y="366">the 1-2-3 block that set the C edge</text>
   <text class="label" x="520" y="382">comes off before the cut</text>
 </svg>
