@@ -3,8 +3,9 @@ dt-cylinder-gear-tl-cam-clock-pin:
   # Shop tooling: the parent MHA-DT-12 Number plus -TL-nn (subsystem-identities.md).
   # Owner ruling 2026-11-30 (Pedro), on the tooling panel review: the clock pin
   # is made, not bought. A stepped pin turned from the owned 1/16 O1 drill rod
-  # (stock.drill-rod-1-16), its shank turned to press into the MHA-DT-12-TL-01
-  # body's .0615 ream, its .0375 tip standing in the gear's notched tooth space.
+  # (stock.drill-rod-1-16), its shank turned to slide into the MHA-DT-12-TL-01
+  # body's .0615 ream with no shake and bonded there with Loctite 638 (owner
+  # ruling 2026-11-30, A), its .0375 tip standing in the gear's notched tooth space.
   number: MHA-DT-12-TL-02
   # One material, so the title block's MATERIAL cell holds one line.
   material: O1 TOOL STEEL DRILL ROD, 1/16 IN
@@ -13,4 +14,4 @@ dt-cylinder-gear-tl-cam-clock-pin:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "manual lathe: from the 1/16 drill rod, in one chucking face the end, turn the tip diameter and face its shoulder, turn the shank to press into the MHA-DT-12-TL-01 ream, part off and face to length; break edges"
+  process: "manual lathe: saw a blank from the 1/16 drill rod and hold it in a slit brass bush; face the shank end and polish the shank to slide into the MHA-DT-12-TL-01 ream with no shake; turn it round, face to length and turn the tip to its shoulder; break edges"

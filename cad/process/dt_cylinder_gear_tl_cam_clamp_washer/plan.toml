@@ -4,7 +4,7 @@
 # shop-equipment/stock-bought.toml 4140-round-1-2, a 4 in piece, free since
 # MHA-SM-04 was retired; owner ruling 2026-11-30, tooling panel Q3).
 # Setup 1, the bar: face the end (Z0, the washer's bearing face, which goes
-# down on the gear's brass cam face), turn the outside to its .465-.475 band
+# down on the gear's brass cam face), turn the outside to its .46-.48 band
 # back past the parting line, spot, drill #9 through and past the parting
 # line in the same chucking, part off .004 over the thickness.
 # Setup 2, the bench: lap the parted end (the head face, under the clamp
@@ -31,7 +31,7 @@
 title = "Cylinder Gear Cam Fixture Clamp Washer"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "4140 steel, cold-drawn, heat treated (28–32 HRC), 1/2 in round"
+material = "4140 steel, pre-hardened 28–32 HRC as supplied (cold-drawn), 1/2 in round"
 stock = "Lot: {{process.quantity:d}} washer. Ø{{process.stock_dia_in:.3dot}} bar (a {{process.bar_length_in:g}} in piece); the washer takes {{cad.pitch_in:.2dot}} in of it."
 shop = "../shop"
 stock_refs = ["4140-round-1-2"]
@@ -76,9 +76,9 @@ blade_width_in = 0.0625
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
-# Left a side over the band's low end for the finish passes: roughed to
-# Ø.480, finished to the band's middle.
-finish_allowance_in = 0.0075
+# Left a side over the band's low end for the finish pass: roughed to the
+# band's top, Ø.48, finished to its middle in one pass (a ±.01 band).
+finish_allowance_in = 0.01
 rough_radial_doc_mm = 0.5
 finish_radial_doc_mm = 0.05
 turn_feed_mm_rev = 0.1016
@@ -154,16 +154,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.3dot}}, then finish in light passes of .001–.002 a side, miking between them, to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
+instruction = "Turn the outside from Z0 back past the parting line to Z{{cad.run_end_z_mm:in.2dot}}: rough to Ø{{cad.outer_rough_dia_mm:in.2dot}}, mike it, then one finish pass to Ø{{cad.outer_dia_mm:in.3dot}} (the band's middle)."
 settings = "lathe-ar-4140-ht"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, micrometer."
+inspection = "Outside Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "Outside over {{cad.outer_dia_max_in:.2dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.2dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"

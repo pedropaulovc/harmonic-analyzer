@@ -17,7 +17,7 @@
   <circle class="leader-dot" cx="580" cy="174" r="2"/>
   <line class="datum" x1="470" y1="70" x2="470" y2="106"/>
   <text class="datum-label" x="476" y="80">Z0</text>
-  <text class="label" x="20" y="62">outside turned to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}} back to Z{{cad.run_end_z_mm:in.2dot}}</text>
+  <text class="label" x="20" y="62">outside turned to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}} back to Z{{cad.run_end_z_mm:in.2dot}}</text>
   <line class="leader" x1="300" y1="66" x2="450" y2="118"/>
   <circle class="leader-dot" cx="450" cy="118" r="2"/>
   <text class="label" x="20" y="404">3-jaw, {{process.chuck_grip_in:.2dot}} in of the bar in the jaws</text>

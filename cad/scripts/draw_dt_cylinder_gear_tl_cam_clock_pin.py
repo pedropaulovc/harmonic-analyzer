@@ -8,11 +8,11 @@ places the marked dimensions and proves the import kept them.
 At 10:1 on one landscape sheet:
 
 * the SIDE VIEW (``*Front`` turned -90 deg, so model +Y runs to paper-right:
-  the shank's pressed end on the left, the tip at the free end as it stands
+  the shank's bonded end on the left, the tip at the free end as it stands
   in the lathe; rule 11) carries both diameters and both lengths: the
-  shank's REF Ø below-left with the mate it is turned to press into and the
+  shank's REF Ø below-left with the mate it is turned to slide into and the
   acceptance, the tip's banded Ø right of it, the shoulder and the overall
-  under it, both from the pressed end (rule 10); datum A on the shank and
+  under it, both from the shank's end (rule 10); datum A on the shank and
   the tip's circular runout to A above it;
 * the isometric at the sheet scale.
 
@@ -92,18 +92,18 @@ def side_x(model_y: float) -> float:
     return SIDE_CENTER[0] + (model_y - spec.PIN_LENGTH / 2.0) * _S
 
 
-SHANK_END_X = side_x(0.0)  # the pressed end face, the view's left edge
+SHANK_END_X = side_x(0.0)  # the shank's end face, the view's left edge
 SHOULDER_X = side_x(spec.SHANK_LENGTH)
 TIP_END_X = side_x(spec.PIN_LENGTH)  # the tip's end, its right edge
 SHANK_MID_X = side_x(spec.SHANK_LENGTH / 2.0)
 TIP_MID_X = side_x(spec.SHANK_LENGTH + spec.TIP_LENGTH / 2.0)
 
 # Text blocks (keep points are each value's centre). The shank's REF Ø
-# stands below-left of the pressed end, so its dimension line runs down from
+# stands below-left of the shank's end, so its dimension line runs down from
 # the lower extension line to the value and its three callout rows hang
 # under the value, clear of the line and left of the lengths' extension
 # lines. The tip's banded Ø stands right of the tip on its own dimension
-# line. Both lengths run from the pressed end (the datum end, rules 10 and
+# line. Both lengths run from the shank's end (the datum end, rules 10 and
 # 11): the shoulder in the row under the view, the overall below it.
 SHANK_LENGTH_ROW_Y = SIDE_CENTER[1] - SHANK_HALF - 0.012
 PIN_LENGTH_ROW_Y = SHANK_LENGTH_ROW_Y - 0.012
@@ -132,19 +132,17 @@ RUNOUT_LABEL = "clock pin tip circular runout to the shank"
 # A projected landing may sit this far from its laid-out point.
 _LANDING_TOL_M = 0.0005
 
-# The press the shank is turned to (traveler adapter only; the sheet prints
-# the shank REF and its callout, TL-01's ream callout the acceptance):
-# diametral, .0002-.0006 over the .0615 ream (ANSI B4.1 FN2 for .04-.12 in is
-# .0002-.00085; the top kept low: a 1/16 annealed O1 pin pressed by its tip).
-# Kept here, not in the spec, so the part leaf's key does not move.
-SHANK_PRESS_INTERFERENCE = (0.0002 * spec.INCH, 0.0006 * spec.INCH)
+# The slip fit the shank is turned to (traveler adapter only; the sheet
+# prints the shank REF and its callout): diametral clearance under the miked
+# .0615 reamer (owner ruling 2026-11-30, A: bonded with Loctite 638).
+SHANK_SLIP_CLEARANCE = spec.SHANK_UNDER_REAMER
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_dt_cylinder_gear_tl_cam_clock_pin: axis +Y through the origin, the
-# shank's pressed end at y = 0, the shoulder at SHANK_LENGTH, the tip's end at
-# PIN_LENGTH). The shoulder and the overall both run from the pressed end.
-# The shank is a REF made to its mate: its press band is the analysis band
+# shank's bonded end at y = 0, the shoulder at SHANK_LENGTH, the tip's end at
+# PIN_LENGTH). The shoulder and the overall both run from the shank's end.
+# The shank is a REF made to its mate: its slip band is the analysis band
 # above, bound for the traveler adapter only. The declarations print nothing.
 _P = spec.DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cylinder_gear_tl_cam_clock_pin"
@@ -206,7 +204,7 @@ requirement(
     "outer",
     kind="diameter",
     faces=(CylinderFace(spec.SHANK_DIA),),
-    requirements=("diametral_interference",),
+    requirements=("diametral_clearance",),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
         "at": ([0.0, 0.0, 0.0], ("__frame__",)),
@@ -215,9 +213,9 @@ requirement(
             spec.SHANK_DIA,
             ("SHANK_DIA", "REFERENCE_DIMENSIONS", (_SELF, "SIDE_KEEP")),
         ),
-        "diametral_interference": (
-            list(SHANK_PRESS_INTERFERENCE),
-            ((_SELF, "SHANK_PRESS_INTERFERENCE"), "DIMENSION_CALLOUTS"),
+        "diametral_clearance": (
+            list(SHANK_SLIP_CLEARANCE),
+            ("SHANK_UNDER_REAMER", "DIMENSION_CALLOUTS"),
         ),
         "mate": (spec.FIXTURE_NUMBER, ("FIXTURE_NUMBER", "DIMENSION_CALLOUTS")),
         "callout": (

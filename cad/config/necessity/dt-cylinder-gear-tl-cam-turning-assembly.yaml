@@ -14,9 +14,14 @@ necessity:
     feature: "sheet 1 steps 8 and 14: item 1's Ø3.25 register indicated to .0005 TIR, and read alike within .0005 at the jaws square to item 2"
     kind: trace
     reason: "register runout is a cam phase error on every gear"
-    source: "dt_cylinder_gear_tl_cam_fixture_spec.REGISTER_OFFSET and AXIS_LATERAL in PHASE_FIXED_WORST_DEG (.415° of the ±.7° print; at .001 TIR the worst total is .704°, over it); the .0005 is the owner's lever-test-indicator figure above"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.REGISTER_OFFSET and AXIS_LATERAL in PHASE_FIXED_WORST_DEG (.433° of the ±.7° print; at .001 TIR the worst stack moves the clock pin out of the tooth space's reach and over the ±.7°); the .0005 is the owner's lever-test-indicator figure above"
   - id: N-03
     feature: "sheet 1 step 6: item 3's tip stands .070-.090"
     kind: trace
     reason: "the tip holds the tooth space, under the tool's plane"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_STAND_LIMITS_IN (over half and under all of the gear's face width)"
+  - id: N-04
+    feature: "sheet 1 steps 4-5: item 3 bonded in item 1 with LOCTITE 638, cured 24 h"
+    kind: joint
+    reason: "a press would upset the annealed 1/16 pin"
+    source: "owner ruling 2026-11-30 (Pedro), A: TL-02's shank slides in with no shake (.0001-.0003 under the miked reamer, dt_cylinder_gear_tl_cam_clock_pin_spec.SHANK_UNDER_REAMER) and is bonded; a press at .0002-.0006 needs ~170-330 lbf, 93-177 ksi on its shoulder; the bond's float is dt_cylinder_gear_tl_cam_fixture_spec.PIN_SHANK_FLOAT"

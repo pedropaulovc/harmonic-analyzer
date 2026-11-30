@@ -21,7 +21,7 @@ MHA-DT-12-TL-00):
   pressed in a reamed hole offset from the register axis by the cam throw;
   the gear's Ø.3760 bore slides on it;
 * clock pin (MHA-DT-12-TL-02, ``dt_cylinder_gear_tl_cam_clock_pin_spec``): a
-  stepped pin turned from 1/16 O1 rod, its shank pressed in a .0615 ream and
+  stepped pin turned from 1/16 O1 rod, its shank bonded in a .0615 ream and
   its Ø.0375 tip standing in the notched tooth space (the .016 kerf is too
   narrow for a pin, so the tip locates on the two tooth-space flanks);
 * clamp: one 10-32 socket head screw (bought) through the turned 4140 washer
@@ -447,24 +447,29 @@ if not CUT_TURNS_GEAR_CLOCKWISE:
 # Printed coordinates from the register axis on the .0001 grid. The tip sits
 # at radius PIN_RADIUS from the stub and angle PIN_PHASE_DEG from the throw line
 # (PHASE_DEG plus SEATED_HALF_PLAY_DEG below). The tip enters a tooth space
-# only past ~1.260 (``_play_table``), so it stands .004 outside bare entry to
-# absorb +/-.002 on both stub and pin stations.
-PIN_X = -0.0704 * INCH  # -X: counter-clockwise of +Y seen from the tailstock
-PIN_Y = 0.9246 * INCH
+# only past ~1.261 (``_play_table``), so it stands about .007 outside bare
+# entry to absorb +/-.002 on both stub and pin stations and the bonded
+# shank's float.
+PIN_X = -0.0708 * INCH  # -X: counter-clockwise of +Y seen from the tailstock
+PIN_Y = 0.9254 * INCH
 PIN_RADIUS = math.hypot(PIN_X, PIN_Y + STUB_OFFSET)
 PIN_PHASE_DEG = math.degrees(math.atan2(-PIN_X, PIN_Y + STUB_OFFSET))
 # The TL-02 pin (owner ruling 2026-11-30, Q2 B: "a stepped clock pin turned
-# from owned 1/16 O1, the shank pressed into the Ø.0615 ream"; it replaces the
-# bought .0375 gauge pin and its .0365 reamer and #65 drill). Its shank is
-# turned to press in the .0615 reamer's hole (TL-02's made-to-fit shank,
-# the TL-01 callout naming it), so the shank has no float; the tip's centre
-# stands up to half TL-02's printed runout off the shank's axis.
+# from owned 1/16 O1"; it replaces the bought .0375 gauge pin and its .0365
+# reamer and #65 drill). Its shank slides into the .0615 reamer's hole with
+# no shake (TL-02's made-to-fit shank, .0001-.0003 under the miked reamer)
+# and is bonded to the floor with Loctite 638 (owner ruling 2026-11-30, A: a
+# press of the annealed 1/16 pin needs ~170-330 lbf, which upsets its .0019
+# in^2 shoulder). The bond sets the shank anywhere inside its float (half
+# the ream's H7 band plus the shank's greatest clearance), and the tip's
+# centre stands up to half TL-02's printed runout off the shank's axis.
 PIN_DIA_MIN = clock_pin.TIP_DIA_MIN
 PIN_DIA_MAX = clock_pin.TIP_DIA_MAX
 PIN_TIP_OFFSET = clock_pin.TIP_RUNOUT_TIR / 2.0
+PIN_SHANK_FLOAT = (REAM_H7[0] + clock_pin.SHANK_UNDER_REAMER[1]) / 2.0
 PIN_HOLE_DIA = 0.0615 * INCH
 PIN_HOLE_DEVIATIONS = REAM_H7[::-1]
-# Pressed to the floor of its reamed hole, the pin stands its overall length
+# Bonded to the floor of its reamed hole, the pin stands its overall length
 # less the hole's depth (TL-02 prints both lengths from its shank end),
 # inside the gear's disc (face width) and deep in the tooth space; its
 # shoulder never stands proud (it would hold the gear off item 1).
@@ -546,10 +551,15 @@ def pin_half_play_rad(profile, radius: float, pin_dia: float) -> float | None:
 
 PROFILES = gear.manufacturing_corner_profiles()
 # Radial reach of every error onto the pin's radius from the gear's axis.
-_RADIAL_SPREAD = 2.0 * (POSITION_BAND + PIN_TIP_OFFSET) + BORE_FLOAT + REGISTER_OFFSET
-# The pin's station error on each axis: its hole's +/-.002 and the tip's
-# runout offset, taken on both axes together (a conservative square).
-_PIN_ERROR = POSITION_BAND + PIN_TIP_OFFSET
+_RADIAL_SPREAD = (
+    2.0 * (POSITION_BAND + PIN_TIP_OFFSET + PIN_SHANK_FLOAT)
+    + BORE_FLOAT
+    + REGISTER_OFFSET
+)
+# The pin's station error on each axis: its hole's +/-.002, the bonded
+# shank's float and the tip's runout offset, taken on both axes together (a
+# conservative square).
+_PIN_ERROR = POSITION_BAND + PIN_SHANK_FLOAT + PIN_TIP_OFFSET
 
 
 @cache
@@ -756,12 +766,12 @@ for _name, _value in DRAWING_VALUES_BY_NAME.items():
     if abs(_inches - round(_inches, _places)) > 1e-9:
         raise AssertionError(f"cam fixture {_name} {_inches} in is off its grid")
 # The explicit bands the model carries: each hole coordinate from the
-# register axis.  The two press reams print the reamer's size and no band
+# register axis.  The two reams print the reamer's size and no band
 # (fit audit 2026-11-23, MHA-DT-12-TL-01.stub_hole; drawing-guidelines rule
 # 4, form 3: the bought stub is the gauge; form 2 for the clock pin's: TL-02's
 # shank is turned to it). STUB_HOLE_DEVIATIONS and PIN_HOLE_DEVIATIONS stay
-# the analysis bands (REAM_H7, what the reamer cuts) that the press and wall
-# checks consume.
+# the analysis bands (REAM_H7, what the reamer cuts) that the press, float
+# and wall checks consume.
 MODEL_BANDS_MM: dict[tuple[str, str], tuple[float, float]] = {
     ("StubHoleProfile", "StubOffset"): POSITION_DEVIATIONS,
     ("PinHoleProfile", "PinX"): POSITION_DEVIATIONS,
@@ -775,13 +785,13 @@ def inch_text(value_mm: float, places: int) -> str:
     return text[1:] if text.startswith("0.") else text
 
 
-# Each REAM callout names its pressed pin by its short form (a member of this
-# sheet's MHA-DT-12-TL-00 kit), the fit and its acceptance; why each stays
-# reamed and why each station keeps its +/-.002 is in the necessity register
+# Each REAM callout names its pin by its short form (a member of this
+# sheet's MHA-DT-12-TL-00 kit) and how it is held; why each stays reamed and
+# why each station keeps its +/-.002 is in the necessity register
 # (cad/config/necessity/dt-cylinder-gear-tl-cam-fixture.yaml), not on the
 # sheet (rule 4).  The location dimensions carry value and band only. The
-# clock pin's blind press is permanent: no knockout behind a 1/16 pin
-# (rule 16's permanent pair).  Rows short enough to stand between the
+# clock pin's slip fit and its acceptance print once, on TL-02 (made last);
+# its bond is TL-00's step.  Rows short enough to stand between the
 # register and the edge view.
 STUB_NUMBER = str(_config.parts("dt-cylinder-gear-tl-vn-cam-stub")["number"])
 CLOCK_PIN_NUMBER = clock_pin.NUMBER
@@ -807,8 +817,7 @@ CALLOUTS_BELOW: dict[str, str] = {
     # 2026-11-24 (Main), no precedent; owner review #2144).
     "PinHoleDia": (
         f"REAM <HOLE-DEPTH> {PIN_HOLE_DEPTH_TEXT}\n"
-        f"PRESS FIT ON {kit_short_form(CLOCK_PIN_NUMBER)}, PERMANENT PAIR,\n"
-        "DOES NOT TURN BY HAND"
+        f"{kit_short_form(CLOCK_PIN_NUMBER)} BONDED IN, LOCTITE 638"
     ),
 }
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"

@@ -423,7 +423,7 @@ milling_cuts = [
 [[setups.operations]]
 uses = ["pin-gauges-minus"]
 instruction = "File ended, still clamped: blow the clock-pin hole out. Measure the minus set's .061 pin's length with the calipers as P; drop it to the hole's floor and read how far its end stands above the front face, calipers' depth rod, as S. The depth is P − S."
-inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{{cad.clock_pin_hole_depth_max_in:.3dot}} from the front face."
+inspection = "Clock-pin hole depth {{cad.clock_pin_hole_depth_min_in:.3dot}}–{{cad.clock_pin_hole_depth_max_in:.3dot}} from the front face. Not gauged, held by the file from Ops 100–110's centred X0 Y0: the stub hole at Y{{cad.stub_hole_offset_mm:in.4dot}} and the clock-pin hole at X{{cad.clock_pin_hole_station_x_mm:in.4dot}} Y{{cad.clock_pin_hole_station_y_mm:in.4dot}}, each ±.0020 from the register's axis."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clock_pin_hole_depth_band_mm}}" }]
 
 [[setups.operations]]
@@ -444,4 +444,4 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr: break the register's two rims, the step where its two lengths meet and both holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; file any burr off the front face flat, without rounding its edge. Blow out both holes."
+instruction = "Deburr: break the register's two rims, the step where its two lengths meet and both holes' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no more; file any burr off the front face flat. Blow out both holes."

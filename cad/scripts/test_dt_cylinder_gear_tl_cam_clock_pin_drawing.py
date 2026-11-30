@@ -124,11 +124,13 @@ def test_printed_places_bands_references_and_callouts_are_the_parts() -> None:
     assert spec.REFERENCE_DIMENSIONS == {"PinProfile": frozenset({"ShankDia"})}
     assert (spec.REFERENCE_PREFIX, spec.REFERENCE_SUFFIX) == ("(<MOD-DIAM>", ")")
     # The member made last names its mate (short form and name) and prints
-    # the press's acceptance (rule 4), in three rows.
+    # the slip fit's acceptance (rule 4), in three rows; owner ruling
+    # 2026-11-30, A: the shank slides in with no shake and is bonded.
     assert spec.FIXTURE_SHORT_FORM == "TL-01"
     assert spec.DIMENSION_CALLOUTS_BY_NAME == {
-        "ShankDia": "TURNED TO PRESS IN\nTL-01 CAM FIXTURE BODY,\nDOES NOT TURN BY HAND"
+        "ShankDia": "TURNED TO SLIDE INTO\nTL-01 CAM FIXTURE BODY\nWITH NO SHAKE"
     }
+    assert spec.SHANK_UNDER_REAMER == pytest.approx((0.0001 * INCH, 0.0003 * INCH))
     assert spec.DRAWING_NOTES == ""
 
 
@@ -207,8 +209,8 @@ def _sheet_boxes() -> dict[str, Box]:
             drawing.ISO_CENTER[1] - iso_half,
             drawing.ISO_CENTER[1] + iso_half,
         ),
-        # (Ø.0615) over TURNED TO PRESS IN / TL-01 CAM FIXTURE BODY, /
-        # DOES NOT TURN BY HAND, ~56 mm wide.
+        # (Ø.0615) over TURNED TO SLIDE INTO / TL-01 CAM FIXTURE BODY /
+        # WITH NO SHAKE, ~56 mm wide.
         "shank dia": _text(keep["ShankDia"], 0.028, rows=4),
         # Ø.0375±.0010, ~32 mm wide.
         "tip dia": _text(keep["TipDia"], 0.016),
@@ -237,7 +239,7 @@ def test_the_side_view_reads_like_the_lathe() -> None:
         spec.PIN_LENGTH * drawing._S
     )
     assert set(drawing.SIDE_KEEP) == set().union(*spec.DRAWING_DIMENSIONS.values())
-    # Both lengths run from the pressed end: the shoulder in the row under
+    # Both lengths run from the shank's end: the shoulder in the row under
     # the view, the overall below it, each between its own extension lines.
     keep = drawing.SIDE_KEEP
     assert keep["PinLength"][1] < keep["ShankLength"][1]

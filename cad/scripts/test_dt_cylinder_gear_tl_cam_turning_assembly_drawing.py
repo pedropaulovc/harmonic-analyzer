@@ -186,14 +186,15 @@ def test_one_sequence_each_check_follows_the_work_it_verifies() -> None:
     assert callout in slip and callout in fixture.CALLOUTS_BELOW["StubHoleDia"]
     assert slip.endswith("REPEAT FROM STEP 1.")
     assert _step(3) == "CHECK: ITEM 2 DOES NOT MOVE BY HAND."
-    # The clock pin (TL-02) pressed cold; its shank is turned to the ream, so
-    # a slip fit rejects item 3, not item 1.
-    assert _step(4).startswith("WITH ITEM 1 COOL, PRESS ITEM 3'S SHANK")
-    assert _step(5).startswith("IF ITEM 3 SLID IN BY HAND, ITS SHANK IS UNDERSIZE")
-    assert _step(6).startswith("CHECK: ITEM 3 DOES NOT MOVE BY HAND")
+    # The clock pin (TL-02) bonded with Loctite 638 (owner ruling 2026-11-30,
+    # A): its shank slides in with no shake (TL-02's own acceptance).
+    assert _step(4).startswith("DEGREASE ITEM 3'S SHANK AND ITS HOLE")
+    assert "LOCTITE 638" in _step(4)
+    assert _step(5).startswith("PUSH ITEM 3 TO THE FLOOR OF ITS HOLE")
+    assert "CURE 24 H" in _step(5)
+    assert _step(6).startswith("CHECK: ITEM 3'S TIP STANDS")
     assert fixture.PIN_STAND_TEXT in _step(6)
-    assert "LOCTITE" not in sheet.ASSEMBLY_STEPS
-    assert "CURE" not in sheet.ASSEMBLY_STEPS
+    assert sheet.ASSEMBLY_STEPS.count("LOCTITE") == 1
     # The grip leaves the face clear of the jaws (tooling panel 2026-11-30).
     assert f"{fixture.JAW_CLEARANCE_TEXT} OR MORE CLEAR" in _step(7)
     # The register set-up, then the throw set on item 2, its check and remedy.

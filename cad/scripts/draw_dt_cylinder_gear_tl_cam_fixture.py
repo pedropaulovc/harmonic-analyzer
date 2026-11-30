@@ -2,11 +2,11 @@ r"""Manufacturing drawing of the cylinder gears' cam turning fixture body (MHA-D
 
 Shop tooling (``dt_cylinder_gear_tl_cam_fixture_spec``, issue #2361): a
 steel disc whose turned OD is the register, a through press ream for the
-stub at the cam throw and a blind press ream for the clock pin. One sheet:
+stub at the cam throw and a blind ream for the bonded clock pin. One sheet:
 the face view carries both reams and their stations from the register axis
 (centre-marked), every value outside the disc; the edge view the register's
 diameter beside the thickness (rule 11); a small shaded isometric. No
-numbered note: each REAM callout names its pressed pin and the press fit.
+numbered note: each REAM callout names its pin and how it is held.
 
 Run only through the supervised farm launcher:
 ``drawing:dt_cylinder_gear_tl_cam_fixture``.
@@ -64,7 +64,7 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 
-# A Ø3.25 disc: 2:1 keeps the pin's .0704 offset from the vertical
+# A Ø3.25 disc: 2:1 keeps the pin's .0708 offset from the vertical
 # centreline readable (3.6 mm on the sheet).
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
@@ -107,8 +107,8 @@ BODY_DIA_ON_EDGE = (EDGE_CENTER[0] + part.THICKNESS / 2.0 * _S + 0.018, _FY - 0.
 # the origin, the back face at z = 0, the front face, which seats the gear,
 # at z = THICKNESS; the stub on -Y). The two reams' "dia" are the spec's
 # analysis bands (REAM_H7, what each reamer is taken to cut), bound for the
-# traveler adapter only: the sheet prints the reamer's size and the press
-# fit on its bought pin, which is the acceptance. The stations are the
+# traveler adapter only: the sheet prints the reamer's size and how its pin
+# is held (the stub's press fit, TL-02's bond). The stations are the
 # sheet's +/-.0020 from the register axis. The declarations print nothing.
 _P = part.DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_cylinder_gear_tl_cam_fixture"

@@ -39,8 +39,8 @@ def test_the_stub_ream_has_a_reamer_that_cuts_inside_its_band() -> None:
 
 
 def test_the_clock_pin_ream_is_the_shared_standard_0615_reamer() -> None:
-    # Owner ruling 2026-11-30 (Q2 B): the .0615 reamer the drive train already
-    # buys; MHA-DT-12-TL-02's shank is turned to press in what it cuts.
+    # Owner ruling 2026-11-30 (Q2 B, A): the .0615 reamer the drive train
+    # already buys; MHA-DT-12-TL-02's shank is turned to slide in what it cuts.
     record = _shop_equipment.load()["tools"]["reamer-0615"]
     assert spec.PIN_HOLE_DIA == pytest.approx(0.0615 * INCH)
     assert "MHA-DT-12-TL-01" in record["note"]
@@ -125,9 +125,12 @@ def test_phase_holds_the_widened_print_and_the_budgets_scatter() -> None:
     # (delegated ruling 2026-11-17, #2361); a reading on the fixture would
     # move the phase .17 deg per .001 read, too coarse to set it.
     assert spec.PHASE_TOLERANCE_DEG == phase_band.NOTCH_PHASE_TOLERANCE_DEG == 0.7
-    assert spec.PHASE_FIXED_WORST_DEG == pytest.approx(0.415, abs=0.001)
-    assert spec.PHASE_TOTAL_WORST_DEG == pytest.approx(0.662, abs=0.001)
+    assert spec.PHASE_FIXED_WORST_DEG == pytest.approx(0.433, abs=0.001)
+    assert spec.PHASE_TOTAL_WORST_DEG == pytest.approx(0.692, abs=0.001)
     assert spec.PIN_TIP_OFFSET == pytest.approx(0.0005 * INCH)
+    # The bonded shank's float: half the ream's H7 band plus the shank's
+    # greatest clearance under the reamer (owner ruling 2026-11-30, A).
+    assert spec.PIN_SHANK_FLOAT == pytest.approx(0.0004 * INCH)
     assert spec.PHASE_TOTAL_WORST_DEG <= spec.PHASE_TOLERANCE_DEG
     assert spec.PHASE_PER_THOU_READING_DEG == pytest.approx(0.168, abs=0.001)
 
@@ -235,14 +238,18 @@ def test_every_marked_dimension_has_a_place_and_callouts_name_their_mates() -> N
         process, *words = spec.CALLOUTS_BELOW[name].splitlines()
         assert process.startswith("REAM")
         assert len(words) <= 2
-        assert f"PRESS FIT ON {spec.kit_short_form(number)}" in words[0]
+        assert spec.kit_short_form(number) in words[0]
         assert number.endswith(spec.kit_short_form(number))
         assert not any(word.startswith(("SETS", "LOCATES")) for word in words)
-    for name in ("StubHoleDia", "PinHoleDia"):
-        assert spec.CALLOUTS_BELOW[name].endswith("\nDOES NOT TURN BY HAND"), name
+    stub = spec.kit_short_form(spec.STUB_NUMBER)
+    assert f"PRESS FIT ON {stub}" in spec.CALLOUTS_BELOW["StubHoleDia"]
+    assert spec.CALLOUTS_BELOW["StubHoleDia"].endswith("\nDOES NOT TURN BY HAND")
     assert spec.PIN_HOLE_DEPTH_TEXT in spec.CALLOUTS_BELOW["PinHoleDia"]
-    # A 1/16 pin pressed blind has no knockout: the pair is permanent.
-    assert "PERMANENT PAIR" in spec.CALLOUTS_BELOW["PinHoleDia"]
+    # The clock pin is bonded (owner ruling 2026-11-30, A); its slip fit's
+    # acceptance prints once, on TL-02.
+    assert spec.CALLOUTS_BELOW["PinHoleDia"].endswith(
+        f"\n{spec.kit_short_form(spec.CLOCK_PIN_NUMBER)} BONDED IN, LOCTITE 638"
+    )
     assert not hasattr(spec, "FUNCTION_NOTE")
     assert set(spec.GLOBALS) >= marked
 

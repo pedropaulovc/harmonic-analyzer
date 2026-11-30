@@ -2,18 +2,21 @@ r"""Pure-data contract for MHA-DT-12-TL-02, the cam fixture's clock pin.
 
 Shop tooling for the cylinder-gear cam-turning kit MHA-DT-12-TL-00 (owner
 ruling 2026-11-30, Pedro, on the tooling panel review: the clock pin is made,
-not bought). A stepped pin turned in one chucking from the owned 1/16 O1
+not bought). A stepped pin turned in a slit brass bush from the owned 1/16 O1
 drill rod (``stock.drill-rod-1-16``, .0625 +/-.0005, annealed, used as is, no
-heat treat): its shank is pressed to the floor of the MHA-DT-12-TL-01 body's
-.0615 ream and its tip stands in each cylinder gear's notched tooth space.
-The press, the stand-out and the phase the tip sets are the fixture's
+heat treat): its shank slides with no shake into the MHA-DT-12-TL-01 body's
+.0615 ream, bonded to its floor with Loctite 638 (owner ruling 2026-11-30,
+Pedro, A: it replaces the press of Q2 B, which the annealed 1/16 pin cannot
+take), and its tip stands in each cylinder gear's notched tooth space. The
+bond, the stand-out and the phase the tip sets are the fixture's
 (``dt_cylinder_gear_tl_cam_fixture_spec``).
 
 - Tip: Ø.0375 +/-.0010 (the turned-diameter row of "What the shop holds").
   Its size sets the pin's play in the notched tooth space, which the
   fixture's phase budget reads (necessity register N-01).
 - Shank: made to fit (drawing-guidelines rule 4, form 2): turned last to
-  press into the .0615 ream of MHA-DT-12-TL-01. Its size prints as REF, line
+  slide into the .0615 ream of MHA-DT-12-TL-01 with no shake, .0001-.0003
+  under the miked reamer (SHANK_UNDER_REAMER). Its size prints as REF, line
   to line with the ream (SHANK_DIA), and carries no band; its callout names
   the mate and the acceptance, printed once, here, on the member made last.
 - Lengths from the shank's end face, the datum end (rules 10 and 11): the
@@ -25,8 +28,8 @@ The press, the stand-out and the phase the tip sets are the fixture's
   clock-pin station that sets every gear's cam phase (rule 5's cams), and
   the shank is what the ream locates (necessity register N-02).
 
-Part frame: axis local +Y through the origin; the shank's end face (pressed
-onto the ream's floor) at y = 0, the shoulder at y = SHANK_LENGTH, the tip's
+Part frame: axis local +Y through the origin; the shank's end face (bonded
+on the ream's floor) at y = 0, the shoulder at y = SHANK_LENGTH, the tip's
 end at y = PIN_LENGTH. Edge breaks are the title block's.
 
 PURE DATA, no SolidWorks/COM imports.
@@ -69,9 +72,12 @@ PIN_LENGTH_BAND = printed_band_mm(LENGTH_PLACES, unit=UNIT)
 TIP_LENGTH = PIN_LENGTH - SHANK_LENGTH
 
 # Made to fit the .0615 ream (rule 4, form 2): line to line with the ream in
-# the model, printed REF at four places, no band.
+# the model, printed REF at four places, no band. Turned to slide in with no
+# shake: (least, greatest) diametral clearance under the miked reamer, which
+# the fixture's phase budget reads as the bonded pin's float.
 SHANK_DIA = 0.0615 * INCH
 SHANK_DIA_PLACES = 4
+SHANK_UNDER_REAMER = (0.0001 * INCH, 0.0003 * INCH)
 
 for _value, _places in (
     (TIP_DIA, TIP_DIA_PLACES),
@@ -133,7 +139,7 @@ REFERENCE_PREFIX = "(<MOD-DIAM>"
 REFERENCE_SUFFIX = ")"
 # Callouts the PART authors below each value (#1942). The shank is made last,
 # so its callout names the mate (by its short form in the MHA-DT-12-TL-00
-# kit, and its name) and prints the press's acceptance (rule 4).
+# kit, and its name) and prints the slip fit's acceptance (rule 4).
 _KIT_PREFIX = NUMBER[: NUMBER.index("-TL-") + 1]
 if not FIXTURE_NUMBER.startswith(_KIT_PREFIX):
     raise AssertionError(f"{FIXTURE_NUMBER} is not a member of {_KIT_PREFIX}TL-00")
@@ -141,8 +147,8 @@ FIXTURE_SHORT_FORM = FIXTURE_NUMBER.removeprefix(_KIT_PREFIX)
 DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
     PROFILE: {
         "ShankDia": (
-            f"TURNED TO PRESS IN\n{FIXTURE_SHORT_FORM} CAM FIXTURE BODY,\n"
-            "DOES NOT TURN BY HAND"
+            f"TURNED TO SLIDE INTO\n{FIXTURE_SHORT_FORM} CAM FIXTURE BODY\n"
+            "WITH NO SHAKE"
         ),
     },
 }

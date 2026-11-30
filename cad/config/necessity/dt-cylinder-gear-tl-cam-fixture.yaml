@@ -4,7 +4,7 @@
 # review only. Fit audit 2026-11-23 "keep" row MHA-DT-12-TL-01.stub_hole: the
 # stub's ream is cut to the bought dowel (form 3), the gauge. The clock pin's
 # ream is a standard .0615 reamer that MHA-DT-12-TL-02's shank is turned to
-# (form 2; owner ruling 2026-11-30, Q2 B).
+# slide in (form 2; owner rulings 2026-11-30, Q2 B and A: bonded, Loctite 638).
 necessity:
   - id: N-01
     feature: "sheet 1, face view, Ø.3740 REAM THRU stub hole (PRESS FIT ON TL-VN-50)"
@@ -12,12 +12,12 @@ necessity:
     reason: "pressed stub holds the clamp screw's pull, no bond"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.STUB_PRESS_INTERFERENCE, STUB_RETENTION_MARGIN"
   - id: N-02
-    feature: "sheet 1, face view, Ø.0615 REAM .200 clock pin hole (PRESS FIT ON TL-02)"
+    feature: "sheet 1, face view, Ø.0615 REAM .200 clock pin hole (TL-02 BONDED IN, LOCTITE 638)"
     kind: joint
-    reason: "pressed blind pin keeps its tooth-space station, no bond"
-    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_HOLE_DIA and PHASE_TOTAL_WORST_DEG (a slip pin's float leaves the ±.7°); MHA-DT-12-TL-02's shank turned to press in it"
+    reason: "reamed hole holds the bonded pin's float to .0004"
+    source: "dt_cylinder_gear_tl_cam_fixture_spec.PIN_SHANK_FLOAT in PHASE_TOTAL_WORST_DEG (.692 of MHA-DT-12's ±.7°); owner ruling 2026-11-30, A: TL-02's shank slides in with no shake and is bonded with Loctite 638, as a press would upset the annealed 1/16 pin"
   - id: N-03
-    feature: "sheet 1, face view, stub offset .3402 ±.0020 and clock pin stations .0704 ±.0020, .9246 ±.0020"
+    feature: "sheet 1, face view, stub offset .3402 ±.0020 and clock pin stations .0708 ±.0020, .9254 ±.0020"
     kind: trace
     reason: "the stations set all twenty gears' cam phase"
     source: "dt_cylinder_gear_tl_cam_fixture_spec.PHASE_FIXED_WORST_DEG, PHASE_TOTAL_WORST_DEG (inside MHA-DT-12's ±.7°)"

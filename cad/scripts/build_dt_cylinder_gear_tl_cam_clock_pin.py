@@ -10,7 +10,7 @@ half-section (sketch x -> model X, y -> model Y): the shank from its pressed
 end face at y = 0 to the shoulder at y = SHANK_LENGTH, the tip from there to
 y = PIN_LENGTH, revolved 360 deg about the axis centerline (``Pin``). Both
 diameters are doubled centerline-to-outline dimensions; both lengths run
-from the pressed end (the shoulder along the shank's outline, the overall
+from the shank's end (the shoulder along the shank's outline, the overall
 from the shank's corner to the tip's end), and the tip's length is their
 difference. All four import into the *Front side view.
 ``Axis1`` is the pin axis (Front Plane x Right Plane).
@@ -124,7 +124,7 @@ def build(adapter) -> dict[str, str]:
         set_global(adapter, name, f"{value}mm")
 
     # Half-section on the Front plane: the axis centerline on x = 0 from the
-    # pressed end to the tip's end, and the stepped outline beside it.
+    # shank's end to the tip's end, and the stepped outline beside it.
     shoulder, end = spec.SHANK_LENGTH, spec.PIN_LENGTH
     pin = SketchDims()
     check("create_sketch pin", adapter.create_sketch("Front"))
@@ -148,7 +148,7 @@ def build(adapter) -> dict[str, str]:
             adapter.add_sketch_constraint(line, None, relation),
         )
     shank, tip = lines[1], lines[3]
-    # Both lengths from the pressed end face (rules 10 and 11).
+    # Both lengths from the shank's end face (rules 10 and 11).
     dimension_between(
         adapter,
         f"{shank}.start",
@@ -175,7 +175,7 @@ def build(adapter) -> dict[str, str]:
         adapter, axis, tip, (TIP_R + 2.0, (shoulder + end) / 2.0), "TipDia"
     )
     pin.record("TipDia", '"TipDia"')
-    anchor_point_to_origin(adapter, f"{lines[0]}.start", 0.0, 0.0, "pin pressed end")
+    anchor_point_to_origin(adapter, f"{lines[0]}.start", 0.0, 0.0, "pin shank end")
     ensure_fully_defined(adapter, "pin sketch")
     check("exit_sketch pin", adapter.exit_sketch())
     name_last_feature(adapter, spec.PROFILE)

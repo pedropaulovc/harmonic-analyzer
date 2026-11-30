@@ -177,12 +177,12 @@ _STUB_R = fixture.DOWEL_DIA / 2.0
 _STUB_TOP = fixture.THICKNESS + fixture.STUB_STAND
 _PIN_TOP = fixture.THICKNESS + fixture.PIN_STAND
 
-# One numbered sequence: one-time kit presses and setup, then per-gear steps,
-# with each check immediately after its operation. The stub's slip branch
-# rejects item 1 (missed press ream) and restarts the kit; the clock pin's
-# rejects item 3 (its shank is turned to the ream). Throw is set by chuck jaws
-# on item 2 before mounting any gear; turning direction matches
-# CUT_TURNS_GEAR_CLOCKWISE.
+# One numbered sequence: one-time kit press, bond and setup, then per-gear
+# steps, with each check immediately after its operation. The stub's slip
+# branch rejects item 1 (missed press ream) and restarts the kit; the clock
+# pin is bonded (owner ruling 2026-11-30, A; its slip fit is TL-02's own
+# acceptance). Throw is set by chuck jaws on item 2 before mounting any gear;
+# turning direction matches CUT_TURNS_GEAR_CLOCKWISE.
 
 
 _KIT: tuple[str, ...] = (
@@ -193,9 +193,9 @@ _KIT: tuple[str, ...] = (
     f"{fixture.kit_short_form(fixture.STUB_NUMBER)}: MAKE A NEW ONE AND REPEAT FROM "
     "STEP 1.",
     "CHECK: ITEM 2 DOES NOT MOVE BY HAND.",
-    "WITH ITEM 1 COOL, PRESS ITEM 3'S SHANK TO THE FLOOR OF ITS HOLE.",
-    "IF ITEM 3 SLID IN BY HAND, ITS SHANK IS UNDERSIZE: MAKE A NEW ONE.",
-    f"CHECK: ITEM 3 DOES NOT MOVE BY HAND; ITS TIP STANDS {fixture.PIN_STAND_TEXT}.",
+    "DEGREASE ITEM 3'S SHANK AND ITS HOLE; COAT THE SHANK WITH LOCTITE 638.",
+    "PUSH ITEM 3 TO THE FLOOR OF ITS HOLE; CURE 24 H BEFORE THE FIRST GEAR.",
+    f"CHECK: ITEM 3'S TIP STANDS {fixture.PIN_STAND_TEXT}.",
     f"GRIP ITEM 1 BY ITS BACK IN THE 4-JAW, FACE {fixture.JAW_CLEARANCE_TEXT} OR MORE "
     "CLEAR, ITEM 2 OUT IN LINE WITH ONE JAW PAIR; LEAVE IT FOR ALL 20 GEARS.",
     f"INDICATE ITEM 1'S Ø{fixture.BODY_DIA_TEXT} OD TO {fixture.REGISTER_TIR_TEXT} "
