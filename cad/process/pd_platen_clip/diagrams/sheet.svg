@@ -73,6 +73,12 @@
   <rect class="fixture-support" x="1103.65" y="549.2" width="6.35" height="50.8"/>
   <rect class="fixture-plate" x="856" y="523.8" width="254" height="25.4"/>
   <rect class="part-kept" x="906.55" y="521.8" width="203.45" height="2"/>
+  <rect class="bond" x="1107.5" y="517.45" width="2.5" height="6.35"/>
+  <text class="label" x="1112" y="458">1/8 in</text>
+  <text class="label" x="1112" y="474">tape strip</text>
+  <text class="label" x="1112" y="490">on the jaw</text>
+  <line class="leader" x1="1120" y1="494" x2="1108.75" y2="518"/>
+  <circle class="leader-dot" cx="1108.75" cy="518" r="2"/>
   <path class="cutter" d="M1087.95 522.33L1087.95 513.26L1084.80 513.26L1084.80 522.33A1.57 0.38 0 0 0 1087.95 522.33Z"/>
   <path class="cutter" d="M1089.55 512.5L1089.55 452.06L1087.96 455.06L1086.38 452.06L1084.79 455.06L1083.20 452.06L1083.20 512.5A3.17 0.76 0 0 0 1089.55 512.5Z"/>
   <line class="arrow" x1="1074.4" y1="456.06" x2="1074.4" y2="482.06"/>

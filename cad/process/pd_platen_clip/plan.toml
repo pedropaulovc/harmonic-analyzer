@@ -579,7 +579,7 @@ steps = [
 ]
 
 [[setups.operations]]
-instruction = "A bow high only: lay the clip bow up on the spoil plate, press the crest down a little with a thumb, and measure it again."
+instruction = "If a bow is high only: lay the clip bow up on the spoil plate, press the crest down a little with a thumb, and measure it again: op 320 again."
 
 [[setups.operations]]
 instruction = "If a bow is low only: squeeze the clip again in the former, harder, and measure it again. Still low: tape a .005 feeler leaf, 1/2 in wide, on the male stack's profile across that bow's crest, squeeze again and measure; add a .005 leaf at a time until the bow is in band (pressed high: op 330). Keep the leaves on for the second clip; then op 320 again."
@@ -599,10 +599,10 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Bows in band, length over (a tip past its rail end): squeeze the clip again in the former, harder (a deeper bow draws the tip back), and measure again. Still over: that tip's flat held down on the spoil plate, its end just over the edge, file the end flush with its rail end (smooth file), round its full R again by eye, break its edges on both faces (R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the scraper) and measure again."
+instruction = "Bows in band, length over (a tip past its rail end): squeeze the clip again in the former, harder (a deeper bow draws the tip back), and measure again. Still over: that tip's flat held down on the spoil plate, its end just over the edge, file the end flush with its rail end (smooth file), round its full R again by eye, break its edges on both faces (R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the scraper) and measure again: op 320 again."
 
 [[setups.operations]]
-instruction = "Bows in band, length under (a tip stands short of its rail end): a kink, or a tip flat that lifts off the plate, pressed flat between thumb and plate first. Then press the crest of the bow beside the short tip down a little as op 330 does, keeping it in band, and measure again: a shallower bow lets its tip out. Still under with that bow at {{cad.bows_rise_min_in:.3dot}}: the finger is short and nothing gives it length: the clip is scrap; cut another pair (Setups 1 to 3, the spare strip) and press one in this former."
+instruction = "Bows in band, length under (a tip stands short of its rail end): a kink, or a tip flat that lifts off the plate, pressed flat between thumb and plate first. Then press the crest of the bow beside the short tip down a little as op 330 does, keeping it in band, (a shallower bow lets its tip out): op 320 again. Still under with that bow at {{cad.bows_rise_min_in:.3dot}}: the finger is short and nothing gives it length: the clip is scrap; cut another pair (Setups 1 to 3, the spare strip) and press one in this former."
 
 [[setups.operations]]
 instruction = "Before the second clip: stacks' ends flush again and its rail ends flush with them; squeeze it as hard as the squeeze that brought the first clip in band. Press and check it the same. Bag each clip with its number (FINISH: {{cad.finish}}). Keep the stacked die halves taped together with the clips' traveler: they are the bow former."
