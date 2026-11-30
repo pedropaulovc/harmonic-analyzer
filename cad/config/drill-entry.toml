@@ -119,8 +119,8 @@ reason = "The #53 enters the hub body's O.D. at the flat the 1/16 end mill plung
 plan = "pd_transgear_disc_hub"
 hole = "pin_ream"
 condition = "side"
-mitigation = "open"
-issue = "#3896"
+mitigation = "ruling"
+ruling = "Owner (Pedro), 2026-11-29: leave the hub's plan as it is (option 3); the hub will likely change in the redesign (#3899). The hazard stays tracked in #3896."
 reason = "The #56, the #53 and the .0615 reamer cut the chord hole along the bore reamed in Setup 2: open on one side over most of its length."
 
 [[declared]]
