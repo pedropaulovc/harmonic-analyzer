@@ -2,14 +2,14 @@
   <!-- Scale 1 in = 400 px throughout. Op 20, the sawn piece (.95 x .625 x .0625) flat between the soft jaws, its edge .06 (24 px) above the jaw tops, the smooth file on that edge. The soft jaws and the file's section are schematic (not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
   <text class="title" x="20" y="24">Op 20, filing an edge (to scale, 400 px to the inch): from the front, and in section across the jaws</text>
-  <rect class="fixture-vise" x="20" y="200" width="400" height="240"/>
+  <path class="clamp" d="M20 200L420 200L414 240L424 280L414 320L424 360L414 400L420 440L380 434L340 446L300 434L260 446L220 434L180 446L140 434L100 446L60 434L20 440L26 400L16 360L26 320L16 280L26 240Z"/>
   <rect class="hidden" x="30" y="176" width="380" height="250"/>
-  <text class="label-on-clamp" x="40" y="412">near soft jaw (the piece behind it, dashed)</text>
+  <text class="label-on-clamp" x="40" y="412">near soft jaw, 5 x 1 1/8 in, drawn to break lines</text>
   <rect class="part-kept" x="30" y="176" width="380" height="24"/>
-  <path class="cutter" d="M10 150L440 150L446 163L440 176L10 176Z"/>
+  <path class="cutter" d="M10 150L440 150L434 157L446 163L434 170L440 176L10 176L16 170L4 163L16 157Z"/>
   <line class="arrow" x1="120" y1="132" x2="320" y2="132"/>
-  <text class="label" x="20" y="64">8 in smooth file (section schematic): push strokes</text>
-  <text class="label" x="20" y="82">along the edge, the file flat across it</text>
+  <text class="label" x="20" y="64">8 in smooth file, drawn to break lines (section schematic): push</text>
+  <text class="label" x="20" y="82">strokes along the edge, the file flat across it</text>
   <line class="leader" x1="60" y1="88" x2="80" y2="150"/>
   <circle class="leader-dot" cx="80" cy="150" r="3"/>
   <line class="dims" x1="414" y1="176" x2="470" y2="176"/>
@@ -17,12 +17,12 @@
   <line class="dims" x1="460" y1="176" x2="460" y2="200"/>
   <text class="label" x="472" y="186">.06 max</text>
   <text class="label" x="472" y="202">above the jaws</text>
-  <!-- Section across the jaws: the .0625 piece between the two soft jaws. -->
+  <!-- Section across the jaws: the .0625 piece between the two soft jaws (their thickness schematic), drawn to a break line below. -->
   <text class="label" x="575" y="110">section across the jaws</text>
-  <rect class="fixture-vise" x="570" y="200" width="70" height="240"/>
-  <rect class="fixture-vise" x="665" y="200" width="70" height="240"/>
+  <path class="clamp" d="M570 200L640 200L640 440L623 434L605 446L588 434L570 440Z"/>
+  <path class="clamp" d="M665 200L735 200L735 440L718 434L700 446L683 434L665 440Z"/>
   <rect class="part-kept" x="640" y="176" width="25" height="250"/>
   <rect class="cutter" x="600" y="150" width="105" height="26"/>
-  <text class="label-on-clamp" x="576" y="428">soft jaw</text>
-  <text class="label-on-clamp" x="671" y="428">soft jaw</text>
+  <text class="label-on-clamp" x="576" y="420">soft jaw</text>
+  <text class="label-on-clamp" x="671" y="420">soft jaw</text>
 </svg>

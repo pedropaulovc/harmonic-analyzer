@@ -172,7 +172,7 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-instruction = "Only if Op 50's screen failed. The 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again. The 5/64 leaf showing light at its middle (rounder than R.0781, too near R{{cad.corners_radius_max_in:.2dot}} for the leaves to prove, and a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does."
+instruction = "If Op 40's screen failed: the 1/16 leaf touching at its middle with light at its ends (corner sharper than R.0625): roll the file over it again and screen again as Op 40 does. The 5/64 leaf showing light at its middle (rounder than R.0781, too near R{{cad.corners_radius_max_in:.2dot}} for the leaves to prove, and a filed-away corner cannot be put back): scrap the plate; the spare takes its place, and another spare is sawn and filed as this traveler does. Then Op 60."
 
 [[setups.operations]]
 speed_kind = "other"
