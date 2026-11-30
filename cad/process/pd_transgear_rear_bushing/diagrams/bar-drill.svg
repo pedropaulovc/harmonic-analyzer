@@ -19,7 +19,7 @@
   <circle class="leader-dot" cx="600" cy="223" r="2"/>
   <text class="label" x="40" y="56">the bushing, faced and turned:</text>
   <text class="label" x="40" y="72">Z0 to the part-off face at Z-{{cad.part_off_in:.3dot}}</text>
-  <line class="leader" x1="150" y1="64" x2="408.65" y2="166.5"/>
+  <line class="leader" x1="224" y1="68" x2="408.65" y2="166.5"/>
   <circle class="leader-dot" cx="408.65" cy="166.5" r="2"/>
   <line class="dims" x1="354.8" y1="330" x2="440" y2="330"/>
   <line class="dims" x1="354.8" y1="227" x2="354.8" y2="336"/>
