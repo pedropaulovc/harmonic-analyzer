@@ -82,11 +82,13 @@ turn_start_z_mm = 0.5
 # it to cone_tip_cluster.STEM_BORE_EDGE_BREAK_MM.
 bore_break_min_in = 0.005
 bore_break_max_in = 0.008
-# The chamfers' leg (the drawing's .04 × 45°, .XX band .030-.050) set on the
-# compound dial at 45°: the dial reads travel along the compound, the leg
-# × √2 (.0424-.0707), held inside the band.
-chamfer_dial_min_in = 0.043
-chamfer_dial_max_in = 0.070
+# The chamfers' leg (the drawing's .04 × 45°, .XX band .030-.050): the
+# compound at 45°, parallel to the chamfer, traverses each pass through the
+# corner; the cross-slide sets the depth. Zeroed with the nose on the
+# corner, the cross-slide's move is the leg, and DRO X reads the diameter,
+# so twice the leg: .060-.100.
+chamfer_dro_min_in = 0.06
+chamfer_dro_max_in = 0.1
 
 [[tools]]
 id = "ar"
@@ -174,16 +176,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: touch the AR's nose on the faced end's outside corner and zero the compound dial. Chamfer the corner in light passes until the dial reads {{process.chamfer_dial_min_in:.3dot}}–{{process.chamfer_dial_max_in:.3dot}} (the leg × 1.41)."
+instruction = "Compound at 45°, parallel to the chamfer. Touch the AR's nose on the faced end's outside corner; zero DRO X. Each light pass: the cross-slide in, then the compound fed toward the chuck through the corner. Stop at DRO X −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}} (twice the leg)."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: held by the compound dial's {{process.chamfer_dial_min_in:.3dot}}–{{process.chamfer_dial_max_in:.3dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_datum_leg_min_in:.3dot}}–{{cad.chamfer_datum_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}; an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the dial stopped under {{process.chamfer_dial_min_in:.3dot}} in Op 40: another light pass to the dial's band, then the Op 40 check again. Past {{process.chamfer_dial_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
+instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.3dot}} in Op 40: another light pass, then the Op 40 check again. Past −{{process.chamfer_dro_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -215,6 +217,7 @@ tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
 instruction = "Ream .0615 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
+diagram = { file = "diagrams/bar-ream.svg", alt = "The bar in the 3-jaw: the .0615 reamer from the tailstock at the end of its cut, through the bushing and past the parting line." }
 inspection = "The bore: not gauged; the .0615 reamer holds its size. MHA-DT-37's pivot, made to its own printed band, is tried in it at assembly before the Loctite 638 bond."
 gauge_checks = "other"
 settings = "lathe-ream-0615-c360"
@@ -265,16 +268,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Chuck it again as Op 100. Compound at 45°: touch the AR's nose on this end's outside corner and zero the compound dial. Chamfer in light passes until the dial reads {{process.chamfer_dial_min_in:.3dot}}–{{process.chamfer_dial_max_in:.3dot}}; it stops about .02 short of the jaw fronts, so watch the nose there."
+instruction = "Chuck it again as Op 100. Compound at 45°, parallel to the chamfer. Touch the AR's nose on this end's outside corner; zero DRO X. Each light pass: the cross-slide in, then the compound toward the chuck through the corner, stopping .02 short of the jaw fronts. Stop at DRO X −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}."
 settings = "lathe-ar-c360"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
-inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: held by the compound dial's {{process.chamfer_dial_min_in:.3dot}}–{{process.chamfer_dial_max_in:.3dot}}; an even ring all round the end."
+inspection = "Chamfer {{cad.chamfer_far_leg_min_in:.3dot}}–{{cad.chamfer_far_leg_max_in:.3dot}} × 45°: held by DRO X's −{{process.chamfer_dro_min_in:.3dot}} to −{{process.chamfer_dro_max_in:.3dot}}; an even ring all round the end."
 gauge_checks = "other"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If the dial stopped under {{process.chamfer_dial_min_in:.3dot}} in Op 120: another light pass to the dial's band, then the Op 120 check again. Past {{process.chamfer_dial_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
+instruction = "If DRO X stopped short of −{{process.chamfer_dro_min_in:.3dot}} in Op 120: another light pass, then the Op 120 check again. Past −{{process.chamfer_dro_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
 
 [[setups]]
 machine_kind = "other"
