@@ -72,6 +72,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide (W to E), {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}} long (I to the foot end), {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} high (seat to the arch apex); the ear {{cad.outboard_face_thickness_min_in:.3dot}}–{{cad.outboard_face_thickness_max_in:.3dot}} thick (I to the outboard face)."],
+  ["Bore check", "The bore is tried with an offcut of the 1/4 in ground 1018 bar the pivot shaft MHA-CH-05 is made from, its mate: about 2 in, sawn off the end of that bar with its burrs filed off (Ops 210, 400, 500)."],
   ["Zeros", "Each blank gets its own zeros (no vise stop): in every mill setup, repeat the probe and Z touch-off ops for each blank clamped, before its run."],
 ]
 
@@ -707,7 +708,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole. Measure the tap in the wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade)."
-inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, this bracket, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Over: do not tap on this setup."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in: the mill's 17 in opening less the vise, the parallels, this bracket, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Over: a shorter T-handle tap wrench, measure again, then Op 340."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -738,7 +739,7 @@ instruction = "Jog Z up clear, back the tap out by hand; blow the hole and the b
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "square", "files", "air-chamfer-steel", "stone"]
+uses = ["deburr", "files", "air-chamfer-steel"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the front and the side: the seat, the foot top, the arch with its apex hole, the F-drilled bore, the hold-down hole in the foot, and where each is measured from." }
@@ -760,11 +761,8 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges (Ra {{cad.seat_finish_callout}}), the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink)."
-
-[[setups.operations]]
-instruction = "Leave the inside corner of the step as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: the end mill's sharp corner; do not file a radius into it). Keep I and the outboard face flat: stone them lightly on a flat stone."
-inspection = "I down on the surface plate: it does not rock. The combination square's blade on edge across the outboard face, along and across it (the foot stands past that face, so it cannot go down on the plate): no light under the blade. No burr stands proud."
+instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the air chamfer tool on the outside edges but the seat's (steel inserts, depth 0.2 mm, tried on a scrap edge first), the smooth file along the seat's edges (Ra {{cad.seat_finish_callout}}), the scraper from the deburring set on the bore's, the hold-down hole's and the apex hole's mouths (no countersink). Leave the step's inside corner as cut (R{{cad.inside_corner_radius_max_in:.2dot}} max: no filed radius)."
+inspection = "No burr stands proud."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -797,7 +795,7 @@ instruction = "In band: go on to the blackening. If it must wait, wipe each brac
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished bracket, every surface to be blackened: the faces, the arch, the bore, the hold-down hole and the apex hole." }
@@ -812,7 +810,7 @@ instruction = "The drawing's finish: {{cad.finish}}, done in the shop with Brown
 instruction = "Wipe the bracket clean with alcohol to take off the oil. Hold it by its edges from here on."
 
 [[setups.operations]]
-instruction = "Brighten the outside faces lightly with the 220 sanding roll, keeping I and the outboard face flat. Not in the bore or the holes. Wipe it with alcohol again."
+instruction = "Brighten the outside faces lightly with the 220 sanding roll. Not in the bore or the holes. Wipe it with alcohol again."
 
 [[setups.operations]]
 instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the bore and the hold-down and apex holes. A spot that will not darken: #0 steel wool, then the solution again."

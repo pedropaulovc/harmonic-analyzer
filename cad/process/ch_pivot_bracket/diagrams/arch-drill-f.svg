@@ -25,6 +25,6 @@
   <text class="label" x="20" y="216">Section along the bore's centre line (Y −.3200):</text>
   <text class="datum-label" x="410" y="369">Z0 the stacks' top</text>
   <text class="label" x="434" y="320">jaw tops and outboard plane as in the arch picture</text>
-  <text class="label" x="434" y="271.27">I up; the drill through the ear, its full</text>
+  <text class="label" x="434" y="271.27">I up; the F opens the D hole through the ear, its full</text>
   <text class="label" x="434" y="287.27">diameter {{process.bore_drill_past_mm:in.3dot}} past the outboard plane</text>
 </svg>
