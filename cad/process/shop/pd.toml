@@ -275,7 +275,8 @@ fluid = "knurl"
 tool = "reamer-2510"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
 [settings.pd-collar-spot-c360]
 fluid = "drill"
 tool = "jig-spot"
@@ -345,6 +346,7 @@ feed = "2.8 in/min"
 # 1/8 body clears the flange beside the tap (the #2's 3/16 does not), at
 # the spots' 2800 rpm and .001 in/rev.
 [settings.pd-hub-spot-1-c360]
+fluid = "drill"
 tool = "centre-drills-carbide-60"
 material = "lathe-c360"
 rpm = 2800

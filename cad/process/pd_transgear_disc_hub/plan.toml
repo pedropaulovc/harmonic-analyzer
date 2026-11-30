@@ -475,6 +475,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the step from Z0 back to Z-{{process.flange_front_z_mm:in.3dot}} by the DRO: rough to Ø.55, then finish in light passes, miking between them, to Ø{{cad.step_dia_in:.3dot}}. Face the shoulder square out to the flange's rim: this is the flange's front face."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Step Ø{{cad.step_dia_min_in:.3dot}}–{{cad.step_dia_max_in:.3dot}}, micrometer; the shoulder (an in-process target) at {{process.flange_front_z_mm:in.3dot}} ±.002 from Z0, the AR touched on it reading the DRO: Op 150 then faces the flange to size with the spigot in its band."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
@@ -788,9 +789,10 @@ speed_kind = "other"
 tool = "tap-0-80"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #0-80 by hand under the tap guide, spindle off, cutting oil: the tap's point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #0 tap breaks easily: stop at any rise in effort and back out."
+instruction = "Tap #0-80 by hand under the tap guide, spindle off: the tap's point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #0 tap breaks easily: stop at any rise in effort and back out."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across: the #0-80 tap in the T-handle wrench in the hole, its point at the bore's axis; the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out, blow out the hole and the bore. Unclamp the hub and the spacer."
@@ -837,7 +839,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_ban
 instruction = "The screw binding in Op 440: blow the tap out and run the #0-80 tap through it again by hand, square to the step by eye; still binding (the thread is torn), or the station outside its band: scrapped; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it a light coat of light machine oil, into the tap too."
+instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it a light coat of {{fluid.finish}}, into the tap too."
 
 [[setups.operations]]
 instruction = "Left to MHA-PD-00, not done here: the MHA-PD-VN-73 set screw tightened through the tap onto the MHA-PD-10 flat (step 8D), the disc spot-drilled through the three flange holes (9G), and the Ø{{cad.oil_hole_dia_min_in:.3dot}} oil hole match-drilled with MHA-PD-10 into the bore on +Y at the set screw's station (19)."

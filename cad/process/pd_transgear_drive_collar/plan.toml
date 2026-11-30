@@ -342,6 +342,7 @@ tool = "sharp"
 drilling = "none"
 sizing = "other"
 instruction = "The pilot's root undercut (section A-A Ø.378, detail B: .06 wide, R.004 MAX), the sharp-nose tool on centre. Touch its nose on the seat face, a cigarette paper just dragging, and write the DRO's Z there as S. At Z S+{{process.undercut_width_in:.3dot}} feed in to Ø.378 on the cross-slide DRO, then feed toward the chuck along the floor until the DRO reads S again, and withdraw straight out: the nose's own radius is the seat corner."
+feed = "cross-slide and carriage handwheels, light"
 inspection = "The undercut's floor Ø.373–.383, the calipers' outside jaw tips in it; the seat face flat into the undercut, no step or ring standing at its corner."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pilot_undercut_dia_band_mm}}" }]
 settings = "lathe-sharp-nose-c360"

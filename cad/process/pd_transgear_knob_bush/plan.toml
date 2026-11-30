@@ -339,7 +339,8 @@ speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the B drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, cutting oil, backing fully out to clear chips and re-oil every .24 in (once its diameter): through the bush and past the parting line, before the press diameter is cut. MHA-PD-00 step 11 reams this hole after pressing."
+instruction = "Feed the B drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill until the scale reads {{cad.run_in:.2dot}}, backing fully out to clear chips and wet the drill again every .24 in (once its diameter): through the bush and past the parting line, before the press diameter is cut. MHA-PD-00 step 11 reams this hole after pressing."
+fluid = "drill"
 diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the B drill from the tailstock, its full diameter at the quill reading {{cad.run_in:.2dot}}, through the Ø.64 and past the parting line." }
 settings = "lathe-drill-b-1018"
 cut_diameter_mm = 6.0452
@@ -492,8 +493,10 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the boss from Z0 back to its step at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}, cutting oil: rough to Ø{{cad.step_boss_rough_dia_mm:in.3dot}}, each pass fed out along the step at that Z to face it, then one finish pass to Ø{{cad.step_boss_dia_mm:in.3dot}}; mike it once, and the step's depth from the hub face with the calipers' depth rod."
+instruction = "Turn the boss from Z0 back to its step at Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}: rough to Ø{{cad.step_boss_rough_dia_mm:in.3dot}}, each pass fed out along the step at that Z to face it, then one finish pass to Ø{{cad.step_boss_dia_mm:in.3dot}}; mike it once, and the step's depth from the hub face with the calipers' depth rod."
+fluid = "turn"
 settings = "lathe-ar-1018"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_boss_dia_mm}}"
 inspection = "Boss Ø{{cad.step_boss_dia_min_in:.3dot}}–{{cad.step_boss_dia_max_in:.3dot}}, micrometer; its step {{cad.shoulder_boss_min_in:.2dot}}–{{cad.shoulder_boss_max_in:.2dot}} from the hub face, calipers."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_boss_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_boss_band_mm}}" }]
@@ -537,4 +540,4 @@ sizing = "other"
 instruction = "Deburr both ends of the bore with a light twist of the deburring set's countersink by hand, no burr standing on a face; the ream at assembly finishes the bore."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined; protect with ISO VG 32 machine-oil film): wipe the bush clean and oil it with ISO VG 32 machine oil; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."
+instruction = "Finish (drawing: bright machined, oil film): wipe the bush clean and give it a light coat of {{fluid.finish}}; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."

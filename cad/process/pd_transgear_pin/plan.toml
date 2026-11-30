@@ -458,6 +458,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The tail, for the #4-40 die: from Z+{{process.turn_start_z_mm:in.3dot}} in the stub to the shoulder at Z{{cad.step_far_out_far_z_mm:in.3dot}} ({{process.tail_shoulder_in:.2dot}} from the seat), in passes of .0038 or less on the radius, to Ø{{cad.step_rough_dia_mm:in.4dot}}; the shoulder square, the tool's nose left in its corner."
 settings = "lathe-sharp-nose-1018"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -471,6 +472,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the tail over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking at both ends between light passes (spindle stopped). Spindle stopped, read the shoulder from the seat face with the calipers: one jaw on the seat beside the journal, the other on the shoulder."
 settings = "lathe-sharp-nose-1018"
+feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Tail Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}; shoulder {{process.tail_shoulder_min_in:.2dot}}–{{process.tail_shoulder_max_in:.2dot}} from the seat."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.tail_shoulder_min_mm}}", "{{process.tail_shoulder_max_mm}}"] }]
@@ -556,8 +558,9 @@ speed_kind = "other"
 tool = "die"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, in low range: bring the tailstock up, nothing in the quill. The #4-40 die in the die stock, opened by its adjusting screw to cut its largest, lettered face toward the tip. Never by hand alone: the stock's back held squared flat against the quill's face, the quill fed behind it, so the die runs square. With cutting oil, start it on the filed dome, a half turn on and a quarter back, and run it to the shoulder. Back it off."
+instruction = "Spindle stopped, in low range: bring the tailstock up, nothing in the quill. The #4-40 die in the die stock, opened by its adjusting screw to cut its largest, lettered face toward the tip. Never by hand alone: the stock's back held squared flat against the quill's face, the quill fed behind it, so the die runs square. Start it on the filed dome, a half turn on and a quarter back, and run it to the shoulder. Back it off."
 feed = "by hand, die stock"
+fluid = "thread"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -567,6 +570,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the die over in the stock, its back face (the less chamfered) toward the tip, and run it down again to the shoulder as in Op 280, squared on the quill: its shorter lead takes the full thread to within {{cad.thread_incomplete_max_in:.2dot}} of the shoulder. Back it off and back the tailstock away."
 feed = "by hand, die stock"
+fluid = "thread"
 
 [[setups.operations]]
 cut_kind = "other"
