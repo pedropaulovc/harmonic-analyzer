@@ -50,6 +50,7 @@ tools, which the Tools tables print.
 
 from __future__ import annotations
 
+import base64
 import re
 import tomllib
 import xml.etree.ElementTree as ET
@@ -58,7 +59,7 @@ from collections.abc import Iterator
 import pytest
 
 import _process_plans
-from printed_text import OWNER, PROVENANCE, bare_hand
+from printed_text import OWNER, PROVENANCE, bare_hand, findings
 
 # Fields that hold a key or a path, never printed text.
 IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses"})
@@ -323,6 +324,34 @@ def test_a_bare_hand_cell_is_caught(value: str) -> None:
 )
 def test_a_cell_naming_what_is_used_passes(value: str) -> None:
     assert not bare_hand(value)
+
+
+@pytest.mark.parametrize("stem", ALL_PLANS)
+def test_no_picture_prints_provenance_or_the_owner(stem: str) -> None:
+    found = [
+        f"{svg.name}: {line}"
+        for svg in sorted((_process_plans.plan_path(stem).parent / "diagrams").glob("*.svg"))
+        for line in findings(svg.read_text(encoding="utf-8"))
+    ]
+    assert not found, "picture text prints as typed:\n" + "\n".join(found)
+
+
+def test_the_render_gate_reads_picture_text_and_each_cell_line() -> None:
+    picture = '<svg xmlns="http://www.w3.org/2000/svg"><!-- not on record --><title>owner</title>'
+    picture += "<text>snips (size not on record)</text><text>the saw&#8217;s vise</text></svg>"
+    embedded = base64.b64encode(picture.encode()).decode()
+    sheet = (
+        f'<html><head><title>owner</title></head><body><img alt="not on record" src="data:image/svg+xml;base64,{embedded}">'
+        f'<div>{picture}</div><table><tr><td><div class="text setting-value">3.2 in/min<br>hand</div></td>'
+        '<td><div class="tool"><span class="setting-value">cross-slide handwheel</span><br>hand</div>'
+        "</td></tr></table></body></html>"
+    )
+    assert findings(sheet) == [
+        "provenance ('on record'): snips (size not on record)",
+        "provenance ('on record'): snips (size not on record)",
+        "unqualified 'hand' in a tool/settings cell: '3.2 in/min hand'",
+        "unqualified 'hand' in a tool/settings cell: 'hand'",
+    ]
 
 
 GENERIC = frozenset(

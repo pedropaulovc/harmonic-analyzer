@@ -20,9 +20,11 @@ usage: uv run --frozen python cad/scripts/printed_text.py <traveler.html>...
 
 from __future__ import annotations
 
+import base64
 import html
 import re
 import sys
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -59,55 +61,76 @@ def bare_hand(value: str) -> bool:
 
 
 class _Sheet(HTMLParser):
-    """The sheet's printed text and its setting cells' texts. Style, script and
-    picture content (SVGs are inline images: their ``alt`` is not printed) are
-    skipped."""
+    """The sheet's printed text and its setting cells' texts. Style and script
+    are skipped; a picture's text prints, whether the SVG is inline or an
+    ``<img>`` embed (``data:image/svg+xml``), each ``<text>`` its own line.
+    Its ``alt`` and ``<title>`` are not printed."""
 
-    _SKIP = frozenset({"style", "script", "svg", "title"})
+    _SKIP = frozenset({"style", "script", "title", "desc"})
     _VOID = frozenset({"br", "img", "meta", "link", "hr", "input", "col", "wbr"})
+    _BLOCK = frozenset(
+        {"div", "p", "td", "th", "li", "dd", "dt", "tr", "h1", "h2", "h3", "figcaption", "text"}
+    )
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.text: list[str] = []
         self.settings: list[str] = []
-        self._stack: list[tuple[str, bool, bool]] = []  # (tag, skipped, setting cell)
+        self._stack: list[tuple[str, bool, int | None]] = []  # (tag, skipped, setting cell's index)
 
-    def _flags(self) -> tuple[bool, bool]:
-        return (
-            any(skip for _, skip, _ in self._stack),
-            any(cell for _, _, cell in self._stack),
-        )
+    def _cell(self) -> int | None:
+        """The innermost open setting cell: nested cells keep their own text."""
+        return next((cell for _, _, cell in reversed(self._stack) if cell is not None), None)
+
+    def _emit(self, data: str) -> None:
+        if any(skip for _, skip, _ in self._stack):
+            return
+        self.text.append(data)
+        if (cell := self._cell()) is not None:
+            self.settings[cell] += data
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
         if tag in self._VOID:
             if tag == "br":
-                self.text.append("\n")
+                self._emit("\n")
+            elif tag == "img" and (picture := _embedded_svg(attributes.get("src") or "")) is not None:
+                inner = _Sheet()
+                inner.feed(picture)
+                self._emit("\n" + "".join(inner.text) + "\n")
             return
-        classes = (dict(attrs).get("class") or "").split()
-        cell = "setting-value" in classes or "tool" in classes
-        if cell:
+        classes = (attributes.get("class") or "").split()
+        cell = None
+        if "setting-value" in classes or "tool" in classes:
+            cell = len(self.settings)
             self.settings.append("")
         self._stack.append((tag, tag in self._SKIP, cell))
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in self._BLOCK:
+            self._emit("\n")
         for i in range(len(self._stack) - 1, -1, -1):
             if self._stack[i][0] == tag:
                 del self._stack[i:]
                 break
-        if tag in {"div", "p", "td", "th", "li", "dd", "dt", "tr", "h1", "h2", "h3", "figcaption"}:
-            self.text.append("\n")
 
     def handle_data(self, data: str) -> None:
-        skipped, cell = self._flags()
-        if skipped:
-            return
-        self.text.append(data)
-        if cell:
-            self.settings[-1] += data
+        self._emit(data)
+
+
+def _embedded_svg(src: str) -> str | None:
+    """The SVG source of a ``data:image/svg+xml`` URL, else None."""
+    if not src.startswith("data:image/svg+xml"):
+        return None
+    header, _, payload = src.partition(",")
+    if header.endswith(";base64"):
+        return base64.b64decode(payload).decode("utf-8")
+    return urllib.parse.unquote(payload)
 
 
 def findings(sheet: str) -> list[str]:
-    """Each printed line with provenance or "owner", and each bare "hand" cell."""
+    """Each printed line (picture text included) with provenance or "owner",
+    and each bare "hand" line of a tool or setting cell."""
     parser = _Sheet()
     parser.feed(sheet)
     found = []
@@ -117,10 +140,8 @@ def findings(sheet: str) -> list[str]:
             if match := pattern.search(line):
                 found.append(f"{what} ({match[0]!r}): {line}")
     for cell in parser.settings:
-        for part in re.split(r"[;\n]", " ".join(cell.split())):
-            if bare_hand(part):
-                found.append(f"unqualified 'hand' in a tool/settings cell: {cell.strip()!r}")
-                break
+        if any(bare_hand(line) for line in cell.splitlines()):
+            found.append(f"unqualified 'hand' in a tool/settings cell: {' '.join(cell.split())!r}")
     return found
 
 
