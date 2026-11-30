@@ -717,7 +717,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused: turn the V drill through the bore by hand in a tap wrench, forward only (as op 620), and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
+  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused: turn the V drill through the bore by hand in a tap wrench, forward only (as op 610), and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
 ]
 feed = "hand"
 
@@ -1058,7 +1058,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 620 and try again. A 4-40 screw refused: run the tap through the apex hole by hand again. Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass. Then read again. Still refused, a crown under its band, or the bore height or a hole station outside: the pedestal is scrap; note its number and the reading in the logbook." },
+  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 610 and try again. A 4-40 screw refused: run the tap through the apex hole by hand again. Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass. Then read again. Still refused, a crown under its band, or the bore height or a hole station outside: the pedestal is scrap; note its number and the reading in the logbook." },
 ]
 feed = "hand"
 

@@ -128,7 +128,59 @@ def _cutter_rects(root: ET.Element) -> list[tuple[float, float]]:
     ]
 
 
-def _bbox(element: ET.Element) -> tuple[float, float, float, float]:
+# Containers whose shapes are never drawn where they sit.
+NOT_DRAWN = {"defs", "clipPath", "mask", "pattern", "marker", "symbol"}
+# Numbers each path command takes per segment.
+_ARITY = {"M": 2, "L": 2, "T": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "A": 7}
+
+
+def _drawn(element: ET.Element) -> list[ET.Element]:
+    """The shapes drawn under ``element``, in painter's order, skipping the
+    subtrees of defs, clip paths, masks, patterns, markers and symbols."""
+    found = []
+    for child in element:
+        if _tag(child) in NOT_DRAWN:
+            continue
+        if _tag(child) in SHAPES:
+            found.append(child)
+        found += _drawn(child)
+    return found
+
+
+def _path_points(d: str) -> list[tuple[float, float]]:
+    """Every end and control point of a path, relative commands resolved."""
+    points: list[tuple[float, float]] = []
+    x = y = start_x = start_y = 0.0
+    for command, args in re.findall(
+        r"([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)", d
+    ):
+        upper = command.upper()
+        if upper == "Z":
+            x, y = start_x, start_y
+            continue
+        numbers = [float(n) for n in NUMBER.findall(args)]
+        size = _ARITY[upper]
+        for i in range(0, len(numbers) - size + 1, size):
+            seg = numbers[i : i + size]
+            dx, dy = (x, y) if command.islower() else (0.0, 0.0)
+            if upper == "H":
+                x = seg[0] + dx
+            elif upper == "V":
+                y = seg[0] + dy
+            elif upper == "A":
+                x, y = seg[5] + dx, seg[6] + dy
+            else:
+                pairs = [(seg[j] + dx, seg[j + 1] + dy) for j in range(0, size, 2)]
+                points += pairs[:-1]
+                x, y = pairs[-1]
+            points.append((x, y))
+            if upper == "M" and i == 0:
+                start_x, start_y = x, y
+    return points
+
+
+def _bbox(element: ET.Element) -> tuple[float, float, float, float] | None:
+    """The shape's box, or None when it has no points."""
     tag = _tag(element)
 
     def get(key: str) -> float:
@@ -142,24 +194,14 @@ def _bbox(element: ET.Element) -> tuple[float, float, float, float]:
     if tag == "ellipse":
         rx, ry = get("rx"), get("ry")
         return get("cx") - rx, get("cy") - ry, get("cx") + rx, get("cy") + ry
-    points: list[float] = []
     if tag in ("polygon", "polyline"):
-        points = [float(n) for n in NUMBER.findall(element.get("points", ""))]
+        numbers = [float(n) for n in NUMBER.findall(element.get("points", ""))]
+        points = list(zip(numbers[0::2], numbers[1::2]))
     else:
-        for command, args in re.findall(
-            r"([MLHVAZmlhvaz])([^MLHVAZmlhvaz]*)", element.get("d", "")
-        ):
-            numbers = [float(n) for n in NUMBER.findall(args)]
-            if command in "ML":
-                points += numbers
-            elif command == "A":
-                for i in range(0, len(numbers), 7):
-                    points += numbers[i + 5 : i + 7]
-            elif command == "H" and points:
-                points += [numbers[0], points[-1]]
-            elif command == "V" and points:
-                points += [points[-2], numbers[0]]
-    xs, ys = points[0::2], points[1::2]
+        points = _path_points(element.get("d", ""))
+    if not points:
+        return None
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
     return min(xs), min(ys), max(xs), max(ys)
 
 
@@ -208,7 +250,11 @@ def pointless_drills(root: ET.Element, tools: str = "") -> list[str]:
 
 def grey_tools(root: ET.Element, tools: str = "") -> list[str]:
     """Labels naming a held tool whose shape is not in the tool's class."""
-    shapes = [e for e in root.iter() if _tag(e) in SHAPES and not (_classes(e) & MARKS)]
+    boxes = [
+        (e, box)
+        for e in _drawn(root)
+        if not (_classes(e) & MARKS) and (box := _bbox(e)) is not None
+    ]
     leaders = [e for e in root.iter(NS + "line") if "leader" in _classes(e)]
     found = []
     for text in root.iter(NS + "text"):
@@ -233,9 +279,10 @@ def grey_tools(root: ET.Element, tools: str = "") -> list[str]:
         else:
             start = box[2] if text.get("text-anchor") == "end" else box[0]
             dot, hit = (start, (box[1] + box[3]) / 2), NEAR_PX
-        near = [e for e in shapes if _distance(_bbox(e), dot) <= hit]
+        near = [(e, box) for e, box in boxes if _distance(box, dot) <= hit]
         if near:
-            target = min(near, key=lambda e: _distance(_bbox(e), dot))
+            # The nearest shape; of equals, the one drawn last (on top).
+            target = min(reversed(near), key=lambda pair: _distance(pair[1], dot))[0]
         if target is not None and "cutter" not in _classes(target):
             found.append(
                 f"{label!r} names a {_tag(target)} of class "
