@@ -8,7 +8,7 @@
   <rect class="clamp" x="290" y="275" width="75" height="34"/>
   <path class="datum" d="M419 126L425.5 126L425.5 132Z"/>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
-  <path class="cutter" d="M590 162.5L275 162.5L215 170.5L215 229.5L275 237.5L590 237.5Z"/>
+  <path class="cutter" d="M590 162.5L275 162.5L224 170.5Q206 200 224 229.5L275 237.5L590 237.5Z"/>
   <rect class="cutter" x="590" y="171" width="25" height="58"/>
   <rect class="cutter" x="615" y="110" width="16" height="180"/>
   <path class="cutter" d="M631 200L668 182L740 182L740 218L668 218Z"/>
