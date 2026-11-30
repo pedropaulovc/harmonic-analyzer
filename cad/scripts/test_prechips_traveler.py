@@ -56,7 +56,7 @@ def _uv_stub(
 
     def run(cmd, **kwargs):
         if "--dump-dom" in cmd:
-            result = json.dumps([["10", 1]] if lines is None else lines)
+            result = json.dumps([["10", 1, 0]] if lines is None else lines)
             return subprocess.CompletedProcess(cmd, 0, f'<pre id="work-lines">{result}</pre>', "")
         calls.append(cmd)
         if cmd[0] != _UV:
@@ -334,16 +334,17 @@ def test_a_picture_gate_error_refuses_and_removes_every_output(process, monkeypa
     assert any("smoke_part: no element found" in message for message in errors)
 
 
-def test_an_operation_over_six_printed_lines_refuses_before_printing(process, monkeypatch):
+def test_an_operation_over_its_printed_line_limits_refuses_before_printing(process, monkeypatch):
     out, author = process
     author("smoke_part")
     errors = []
     monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
-    calls = _uv_stub(monkeypatch, lines=[["10", 6], ["20", 7]])
+    calls = _uv_stub(monkeypatch, lines=[["10", 6, 4], ["20", 7, 0], ["30", 2, 5]])
     assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
     assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
     assert all(cmd[0] == _UV for cmd in calls)  # nothing printed
     assert "Op 20: 7 printed lines in its Work cell" in errors[0]
+    assert "Op 30: 5 printed lines in its Check paragraph" in errors[0]
     assert "Op 10" not in errors[0]
 
 

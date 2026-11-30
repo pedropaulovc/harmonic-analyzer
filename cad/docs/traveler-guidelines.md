@@ -1,9 +1,9 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 4
+major_version: 5
 ---
-# Traveler guidelines (machinist review v4)
+# Traveler guidelines (machinist review v5)
 
 The standard every process traveler (CNC setup sheet, manual-lathe traveler and
 saw/bench sheet) in this project is written to and reviewed against. Authors
@@ -384,12 +384,20 @@ defect** (`over_specification`, rule T15) just as a broken check is:
 ### Rule T12 — Operations read cleanly at the machine
 
 - Operations are numbered in execution order (`10, 20, …`). Each numbered op
-  covers **one coherent action group** in **at most six printed lines** on the
-  rendered sheet: the lines of its Work cell, each step of a steps list
-  included, its separate **Check:** paragraph not. Split multi-stage
-  preparation/bonding essays into separate numbered ops. The render measures
-  this in the browser that prints the sheet (`cad/scripts/work_lines.py`) and
-  refuses an op over six; a count from the plan's text cannot see the wrap.
+  covers **one coherent action group** in **at most six printed lines** in
+  its Work cell (each step of a steps list included) and **at most four
+  printed lines** in its own **Check:** paragraph, on the rendered sheet.
+  Split multi-stage preparation/bonding essays into separate numbered ops. The
+  render measures both in the browser that prints the sheet
+  (`cad/scripts/work_lines.py`) and refuses an op over either; a count from
+  the plan's text cannot see the wrap.
+- Do not fragment an action to meet the limits. An action, the check that
+  judges it and the stop or remedy for that check stay in one op; a timed
+  sequence (glue, accelerator, then press within 10 seconds) stays in one op.
+  An op that carries only part of its neighbour's action (a lone stop or check
+  split off the op whose action it judges, one sequence cut across two ops) is
+  a presentation finding. Over a limit, shorten the text, or split between
+  whole actions, each op with its own check.
 - Program sub-sections that run continuously inside one NC file without operator
   intervention (such as roughing, finishing and cutting through an outline in
   one `Pnn` run) should make clear they are stages of that running file rather
