@@ -499,7 +499,7 @@ fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
-fluid = "drill"
+fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre-drill"

@@ -304,30 +304,33 @@ def _fluid_product(shop: dict, reference: str, material: str | None) -> str:
 
 def _fluid_keys(plan: dict, shop: dict, plan_dir: Path) -> list[str]:
     """The non-dry fluids a plan uses, as prechips' availability derives them:
-    each operation's ``fluid`` (else its setting's), and each ``{{fluid.*}}``
-    token in the plan's text and in its setups' and operations' pictures."""
-    references = []
+    each operation's ``fluid`` (else its setting's, through the setting's
+    material), and each ``{{fluid.*}}`` token in the plan's text and in its
+    setups' and operations' pictures."""
+    material = plan.get("material_key")
+    references: list[tuple[str, str | None]] = []
     for setup in plan.get("setups", ()):
         for table in (setup, *setup.get("operations", ())):
             if table is not setup:
-                own = table.get("fluid")
                 setting = shop.get("settings", {}).get(table.get("settings", ""), {})
-                if own or setting.get("fluid"):
-                    references.append(own or setting["fluid"])
+                if "fluid" in table:
+                    references.append((table["fluid"], material))
+                elif "fluid" in setting:
+                    references.append((setting["fluid"], setting.get("material")))
             if "diagram" in table:
                 picture = plan_dir / table["diagram"]["file"]
                 if picture.is_file():
-                    references += [m[0] for m in FLUID_TOKEN.finditer(picture.read_text(encoding="utf-8"))]
-    references += [m[0] for text in _strings(plan) for m in FLUID_TOKEN.finditer(text)]
-    keys = []
-    for reference in references:
-        if reference.startswith("{{"):
-            match = FLUID_TOKEN.fullmatch(reference)
-            reference = f"{match[1]}.{match[2]}" if match[1] else match[2]
-        key = _fluid_product(shop, reference, plan.get("material_key"))
-        if key != "dry":
-            keys.append(key)
-    return list(dict.fromkeys(keys))
+                    text = picture.read_text(encoding="utf-8")
+                    references += [(_token_reference(m), material) for m in FLUID_TOKEN.finditer(text)]
+    references += [
+        (_token_reference(m), material) for text in _strings(plan) for m in FLUID_TOKEN.finditer(text)
+    ]
+    keys = [_fluid_product(shop, reference, through) for reference, through in references]
+    return list(dict.fromkeys(key for key in keys if key != "dry"))
+
+
+def _token_reference(match: re.Match) -> str:
+    return f"{match[1]}.{match[2]}" if match[1] else match[2]
 
 
 def plan_availability(

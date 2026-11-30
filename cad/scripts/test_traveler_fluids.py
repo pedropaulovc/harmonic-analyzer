@@ -207,6 +207,16 @@ OPERATION_BY_KIND = {
     "die_set": "thread", "knurling_tool": "knurl", "slitting_saw": "saw", "tap": "tap",
 }
 HAND_CUTS = frozenset({"ream", "tap", "thread"})
+# An op's `milling_cuts` material (prechips' speed tables) -> the fluid group
+# of the metal that op cuts: a 6061 fixture or spoil plate in a steel plan,
+# a brass part's 6061 fixture bar.
+GROUP_BY_CUT_MATERIAL = {
+    "aluminum_6061": "aluminium",
+    "brass": COPPER_GROUP,
+    "steel_1018": "steel",
+    "steel_o1": "steel",
+    "stainless_304": "steel",
+}
 
 
 def cutting_operation(shop: dict, inventory: dict, ref: str | None) -> str | None:
@@ -220,27 +230,58 @@ def cutting_operation(shop: dict, inventory: dict, ref: str | None) -> str | Non
     return operation
 
 
+def cut_group(op: dict, where: str) -> str | None:
+    """The fluid group of the metal an op cuts, where the op records it (its
+    `milling_cuts` material); None for an op that does not (its text says
+    which piece it cuts)."""
+    cut = {GROUP_BY_CUT_MATERIAL[c["material"]] for c in op.get("milling_cuts", []) if c.get("material")}
+    assert len(cut) <= 1, f"{where}: milling_cuts in two fluid groups {sorted(cut)}"
+    return cut.pop() if cut else None
+
+
 @pytest.mark.parametrize("stem", ALL_PLANS)
 def test_every_cut_names_its_fluid(stem: str) -> None:
     """Every op that cuts metal with a drill, reamer, tap, die, mill, saw or
     lathe tool, under power or by hand, prints its fluid (or Dry): its own
-    ``fluid`` or its setting's, for the operation its tool runs."""
+    ``fluid`` or its setting's, for the operation its tool runs and the metal
+    it cuts. A 6061 fixture in a steel plan takes the aluminium column (its
+    ``milling_cuts`` say so); a cut between two cuts that name one other group
+    (a brass split bush's centre drill in a steel pin's plan) names it too."""
     shop = _shop()
     inventory = _shop_equipment.load()["tools"]
     document = plan(stem)
+    material = document.get("material_key")
+    by_material = groups_by_material(shop)
     refs = {tool["id"]: tool.get("ref") for tool in document.get("tools", [])}
     found = []
     for i, setup in enumerate(document.get("setups", [])):
+        cuts_in_setup = []
         for j, op in enumerate(setup.get("operations", [])):
             expected = cutting_operation(shop, inventory, refs.get(op.get("tool")))
-            if expected is None or not (op.get("rpm") or op.get("settings") or expected in HAND_CUTS):
+            powered = op.get("rpm") or op.get("settings") or op.get("feed")
+            if expected is None or not (powered or expected in HAND_CUTS):
                 continue
-            reference = op.get("fluid") or shop["settings"].get(op.get("settings", ""), {}).get("fluid")
             where = f"{stem}.setups[{i}].operations[{j}] ({refs[op['tool']]})"
+            setting = shop["settings"].get(op.get("settings", ""), {})
+            if "fluid" in op:
+                reference, through = op["fluid"], material
+            else:
+                reference, through = setting.get("fluid"), setting.get("material")
             if reference is None:
                 found.append(f"{where}: no fluid; `fluid = \"{expected}\"`")
-            elif reference.rpartition(".")[2] != expected:
+                continue
+            named, _, operation = reference.rpartition(".")
+            group = named or by_material.get(through)
+            if operation != expected:
                 found.append(f"{where}: fluid {reference!r}, its tool runs {expected!r}")
+            cuts = cut_group(op, where)
+            if cuts and group != cuts:
+                found.append(f"{where}: fluid {reference!r} resolves through {group}, the op cuts {cuts}")
+            if not cuts:
+                cuts_in_setup.append((where, reference, named, group))
+        for before, (where, reference, named, group), after in zip(cuts_in_setup, cuts_in_setup[1:], cuts_in_setup[2:]):
+            if not named and before[2] and before[2] == after[2] != group:
+                found.append(f"{where}: fluid {reference!r} resolves through {group}; the cuts either side name {before[2]}")
     assert not found, "\n".join(found)
 
 

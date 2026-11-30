@@ -970,6 +970,7 @@ drilling = "none"
 sizing = "other"
 instruction = "The apex hole's burr inside the bore: turn the V drill through the bore by hand in a tap wrench, forward only, and draw it out still turning forward. Blow the bore out; run the 4-40 tap through the apex hole by hand once more if its mouth is burred."
 feed = "by hand, T-handle tap wrench"
+fluid = "drill"
 
 [[setups.operations]]
 speed_kind = "other"

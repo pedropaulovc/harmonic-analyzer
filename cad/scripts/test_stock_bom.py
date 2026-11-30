@@ -396,8 +396,9 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
     # indexable tool is its holder and its insert; a tool only ``uses`` names
     # counts; a gauge a check reads is the plan tool of that ref, else its own
     # item; a tool no setup uses is no item. A fluid counts from an op's
-    # ``fluid`` (else its setting's), a ``{{fluid.*}}`` token in the plan's
-    # text or a setup's picture, resolved by the plan's material; dry is none.
+    # ``fluid`` (through the plan's material) else its setting's (through the
+    # setting's), and a ``{{fluid.*}}`` token in the plan's text or a setup's
+    # picture; dry is none.
     (tmp_path / "rinse.svg").write_text("<svg><text>{{fluid.steel.finish}}</text></svg>", encoding="utf-8")
     shop = {
         "tools": {
@@ -406,9 +407,10 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
             "spare": {},
             "pins": {},
         },
-        "settings": {"drill-steel": {"fluid": "drill"}},
+        "settings": {"tap-brass": {"material": "c360", "fluid": "tap"}},
         "cutting_fluids": {
             "steel": {"materials": ["1018"], "drill": "venom", "tap": "venom", "mill": "dry", "fit": "wd", "finish": "vg32"},
+            "copper": {"materials": ["c360"], "tap": "magic"},
         },
     }
     inventory = {
@@ -419,7 +421,12 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
             "spare": {"status": "on_hand"},
         },
         "gauges": {"pins": {"status": "not_received"}, "calipers": {"status": "on_hand"}},
-        "consumables": {"venom": {"status": "on_hand"}, "wd": {"status": "on_hand"}, "vg32": {"status": "to_order"}},
+        "consumables": {
+            "venom": {"status": "on_hand"},
+            "magic": {"status": "not_received"},
+            "wd": {"status": "on_hand"},
+            "vg32": {"status": "to_order"},
+        },
     }
     stock = {"bar": stock_bom.StockRow("bar", "1/4 bar", TO_ORDER)}
     plan = {
@@ -433,7 +440,13 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
             {"id": "own"},
         ],
         "setups": [
-            {"operations": [{"tool": "ar", "settings": "drill-steel"}, {"tool": "own", "fluid": "mill"}]},
+            {
+                "operations": [
+                    {"tool": "ar", "settings": "tap-brass"},
+                    {"tool": "own", "fluid": "mill"},
+                    {"tool": "own", "fluid": "drill"},
+                ]
+            },
             {
                 "uses": ["jaws"],
                 "diagram": {"file": "rinse.svg"},
@@ -452,6 +465,7 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path)
         "pins": "not_received",
         "calipers": "on_hand",
         "venom": "on_hand",
+        "magic": "not_received",
         "vg32": "to_order",
         "wd": "on_hand",
         "bar": "to_order",

@@ -487,7 +487,7 @@ instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm
 instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side, then again at the highest of the three: `G10 L20 P1 Z{{process.bar_skim_mm:in.4dot}}`. Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
 
 [[setups.operations]]
-fluid = "mill"
+fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -502,7 +502,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-fluid = "mill"
+fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"

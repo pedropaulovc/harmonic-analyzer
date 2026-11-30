@@ -729,7 +729,7 @@ instruction = "`G54` Y0 on the plate's front edge, X0 on its left end, Z0 the pl
 instruction_detailed = "3D probe: touch the front edge toward +Y: `G10 L20 P1 Y−.0549`; the left end toward +X: `G10 L20 P1 X−.0549`. Raise Z clear of the work; MDI `G0 X9.0000 Y3.0000`; ball over the plate top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
-fluid = "drill"
+fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -791,7 +791,7 @@ instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its s
 instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Same along Y, −Y then +Y: `G10 L20 P1 Y0`, then `Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
 
 [[setups.operations]]
-fluid = "drill"
+fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-b"
 drilling = "twist_drill"
@@ -821,7 +821,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-fluid = "drill"
+fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
@@ -838,7 +838,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-fluid = "drill"
+fluid = "aluminium.drill"
 speed_kind = "spindle"
 tool = "drill-25"
 drilling = "twist_drill"
@@ -879,7 +879,7 @@ sizing = "other"
 instruction = "Run dt-cone-swing-platform-06-holddown-tap: `M6 T11`, the tap guide, spindle off; the file ends Idle at the machine top over the hold-down hole."
 
 [[setups.operations]]
-fluid = "tap"
+fluid = "aluminium.tap"
 speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
@@ -890,6 +890,7 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Run dt-cone-swing-platform-07-wedge-tap (`M6 T11`, spindle off; Idle over the wedge screw's hole). Tap #10-24 through the plate by hand under the guide, down through the blank's #7 hole, until the full threads show under the plate. Jog up, back the tap out, blow out."
+fluid = "aluminium.tap"
 diagram = { file = "diagrams/outline-tap-10-24.svg", alt = "Section at the wedge screw's hole, 4 px/mm: the #10-24 tap down through the blank's #7 hole and through the plate, under the tap guide and the wrench." }
 
 [[setups.operations]]

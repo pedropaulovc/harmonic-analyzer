@@ -322,7 +322,7 @@ feed_unit = "in/rev"
 # because a plan has one (as ms.toml's settings.ms-stick-em-half-brass faces
 # 6061 under the brass key).
 [settings.dt-arbor-pedestal-pad-slot]
-fluid = "mill_hss"
+fluid = "aluminium.mill_hss"
 tool = "basebar-em-half"
 material = "rocker-1018-cold-finished"
 rpm = 1250
