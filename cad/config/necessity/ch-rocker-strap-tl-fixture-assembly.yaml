@@ -29,8 +29,9 @@
 # the MHA-CH-03 fork): at .001 the wedge spends half that .002 band, leaving
 # the other half to the cut; at the title block's .010 it is five bands.
 # The reading is the shop's flatness/parallelism row (.001 total, lever test
-# indicator). Kept by the panel review of 2026-11-30 (TlRockerStrapFixture),
-# precedent: N-01 above, a .001 indicator setting on the same sheet.
+# indicator). Kept by delegated ruling 2026-11-30 (TlRockerStrapFixture for
+# Main, from the panel review), no owner precedent (N-01 above is itself
+# delegated); owner review #2144.
 #
 # N-03: the knife-gap feeler check (sheet 2, step 16; strap plan
 # clamp_knife_gap_max_in). Each Pitbull 26000 (TL-VN-50) grips only within

@@ -451,7 +451,7 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "other"
 title = "Rough both faces on the sub-plate"
-uses = ["feelers", "dti", "fixture", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw"]
+uses = ["feelers", "dti", "fixture", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -473,13 +473,15 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 # underside are not parallel; the fence and end-stop heights do not change.
 # The plate's back edge seats on the fixed jaw each time the vise closes, so
 # tapping the plate round cannot square the fence: the fence remedy squares
-# the jaw, then shims behind the plate's high end (panel review 2026-11-30).
+# the jaw, then shims behind the plate's low-reading end, which stands back
+# from the indicator and which the leaf pushes out toward it (panel review
+# 2026-11-30; Codjiflo review of #3934 round 1).
 # The fence stands only between its notches (X .92-11.08).
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Once per vise setup, no blank in: the lever indicator along the plate top over X 0–12 reads within {{process.plate_top_sweep_max_in:.3dot}}; then along the fence face between its notches, within {{process.fence_sweep_max_in:.3dot}}." },
   { kind = "stop", text = "Plate top over: reseat the plate on the parallels and indicate again. Still over: a feeler-gauge leaf between the parallels and the plate's low end, then indicate again." },
-  { kind = "stop", text = "Fence over: indicate the vise's fixed jaw along X and square the vise. Still over: a feeler leaf between the fixed jaw and the plate's high-reading end. Indicate the fence, then the plate top, again." },
+  { kind = "stop", text = "Fence over: indicate the vise's fixed jaw along X and square the vise. Still over: a feeler leaf between the fixed jaw and the plate's low-reading end. Indicate the fence, then the plate top, again." },
 ]
 
 # Z0 is the 3D probe on the bare plate top. X0 and Y0 keep the .200 edge

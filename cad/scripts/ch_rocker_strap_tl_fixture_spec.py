@@ -105,14 +105,17 @@ if len(CLAMP_POSITIONS) != QUANTITIES[CLAMP]:
 # thinner than the thickest that enters (owner ruling 2026-11-30: "use a
 # shim if needed"; the strap plan's clamp_knife_gap_max_in and
 # clamp_shim_under_in, asserted in the pytest; necessity register N-03).
+# The gap left after the shim is under SHIM_UNDER_IN plus the feeler set's
+# .001 step between leaves (gauges.feeler-gauges), so a shimmed clamp passes
+# the check it is shimmed for. Check register:
+# cad/config/checks/ch-rocker-strap-tl-fixture-spec.yaml.
 KNIFE_GAP_MAX_IN = 0.004
 SHIM_UNDER_IN = 0.002
+FEELER_STEP_IN = 0.001
 if not 0.0 < KNIFE_GAP_MAX_IN * INCH < plate.CLAMP_THROW:
     raise AssertionError("the knife-gap leaf leaves the clamp no throw")
-if not SHIM_UNDER_IN < KNIFE_GAP_MAX_IN:
+if not SHIM_UNDER_IN + FEELER_STEP_IN < KNIFE_GAP_MAX_IN:
     raise AssertionError("a shimmed clamp's gap fails its own check")
-if plate.CLAMP_GAP_MAX - SHIM_UNDER_IN * INCH > plate.CLAMP_THROW:
-    raise AssertionError("a shimmed clamp cannot reach the narrowest blank")
 for _station in CLAMP_POSITIONS:
     if abs(_station[1] + clamp.HEEL_Y - plate.POCKET_BACK_WALL_Y) > 1e-9:
         raise AssertionError("an edge clamp's heel is off its pocket's back wall")
@@ -226,8 +229,10 @@ _STEPS: tuple[str, ...] = (
 _TOP_CHECK = len(_STEPS)
 # The plate's back edge seats on the fixed jaw each time the vise closes, so
 # tapping the plate round cannot square the fence (panel review 2026-11-30):
-# the remedy shims between the fixed jaw and the plate's high end (one
-# remedy per step, machinist review 2026-11-30).
+# the remedy shims between the fixed jaw and the plate's low-reading end,
+# the one standing back from the indicator, which the leaf pushes out
+# toward it (one remedy per step, machinist review 2026-11-30; Codjiflo
+# review of #3934 round 1).
 _STEPS += (
     f"IF STEP {_TOP_CHECK} FAILS, A FEELER LEAF BETWEEN THE PARALLELS AND ITEM "
     f"{_P}'S LOW END; REPEAT FROM STEP 2.",
@@ -237,7 +242,7 @@ _STEPS += (
 _CHECK_STEP = len(_STEPS)
 _STEPS += (
     f"IF STEP {_CHECK_STEP} FAILS, A FEELER LEAF BETWEEN THE FIXED JAW AND "
-    f"ITEM {_P}'S HIGH END; REPEAT FROM STEP 1.",
+    f"ITEM {_P}'S LOW END; REPEAT FROM STEP 1.",
     "SET THE WORK ZERO: X0 ON THE END-STOP FACE, Y0 ON THE FENCE FACE OPPOSITE "
     "THE HUB HOLE, Z0 ON THE PLATE TOP.",
     f"SET EACH ITEM {_C} IN ITS POCKET, CLAMPING EDGE TOWARD THE FENCE, BACK "
@@ -272,7 +277,8 @@ _CLAMPED: tuple[str, ...] = (
 _KNIFE_CHECK = _FIRST + len(_CLAMPED) - 1
 _CLAMPED += (
     f"IF STEP {_KNIFE_CHECK} FAILS, SHIM BEHIND THAT ITEM {_C}: A PIECE OF THE "
-    f"LEAF {_SHIM_UNDER} UNDER THE THICKEST THAT ENTERS.",
+    f"LEAF {_SHIM_UNDER} UNDER THE THICKEST THAT ENTERS; REPEAT STEP "
+    f"{_KNIFE_CHECK}.",
     f"TIGHTEN EVERY ITEM {_C} SCREW TO {CLAMP_TORQUE_IN_LB:g} IN-LB, BLANK HELD FLAT.",
     "CHECK: THE BLANK DOES NOT MOVE BY HAND.",
 )

@@ -14,3 +14,21 @@ checks:
     reason: "a fence or stop root lifts the blank off Z0"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): the strap plan's blank_edge_chamfer_min_in .030 less its deepest face cut (face_rough_doc_mm + face_finish_doc_mm, .0145) leaves .0155 against FENCE_ROOT_R_MAX .005, the blank on the fence and stop (no air); margin .0105"
     basis: worst_case
+  - id: C-03
+    check: "the pocket's back wall does not admit the clamp"
+    kind: gap
+    reason: "the edge clamp does not drop into its pocket"
+    source: "owner ruling 2026-11-30 on #3730 (Q1 B: wall 1.877 ±.002, shim if needed) against Mitee-Bite's published 26000 C .375; the full-width blank at the wall's low limit leaves CLAMP_GAP_MIN .000"
+    basis: worst_case
+  - id: C-04
+    check: "the clamp tap binds the screw at the slot's fence end"
+    kind: gap
+    reason: "the clamp screw binds; the clamp cannot seat"
+    source: "Mitee-Bite's published 26000 slot (Ø.130, .030 travel) and #4-40 major .112; the tap at Y 1.66 ±.01 (.XX, owner ruling 2026-11-30 on #3730) and the wall's ±.002"
+    basis: worst_case
+  - id: C-05
+    check: "the clamp tap binds the screw at the slot's heel end"
+    kind: gap
+    reason: "the thrown clamp bottoms its slot before gripping"
+    source: "Mitee-Bite's published 26000 slot (Ø.130, .030 travel), throw .0075 and #4-40 major .112; the tap at Y 1.66 ±.01 (.XX, owner ruling 2026-11-30 on #3730) and the narrowest blank"
+    basis: worst_case

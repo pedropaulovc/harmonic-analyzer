@@ -1,0 +1,22 @@
+# MHA-CH-13-TL-00 fixture kit (ch_rocker_strap_tl_fixture_spec): what fails
+# on the machine past each guard, what sets its number and how it is summed
+# (tolerance-policy.md, "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "KNIFE_GAP_MAX_IN"
+    kind: gap
+    reason: "the edge clamp runs out of throw before gripping"
+    source: "owner ruling 2026-11-30 on #3730 (Q1 B: shim if needed); Mitee-Bite's published 26000 throw .0075 less the .004 leaf leaves .0035 to bite; necessity register N-03"
+    basis: after_setting
+  - id: C-02
+    check: "a shimmed clamp's gap fails its own check"
+    kind: gap
+    reason: "a shimmed clamp still fails the knife-gap check"
+    source: "SHIM_UNDER_IN .002 plus the owned feeler set's .001 step between leaves (gauges.feeler-gauges) stays under KNIFE_GAP_MAX_IN .004"
+    basis: after_setting
+  - id: C-03
+    check: "an edge clamp's knife misses the blank's edge"
+    kind: gap
+    reason: "the modelled clamp does not touch the blank"
+    source: "ch_rocker_strap_tl_sub_plate_spec's pocket wall and blank edge with Mitee-Bite's published 26000 heel-to-knife C .375: the nominal gap stays under KNIFE_GAP_MAX_IN"
+    basis: worst_case
