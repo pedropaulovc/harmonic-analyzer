@@ -30,13 +30,14 @@ jobs:
       PYTEST_ADDOPTS: '-rs'
     steps:
       # No submodules: `references` is excluded from builds (.farm-sources.json).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: false
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10
         with:
           enable-cache: true
+          cache-python: true
           cache-dependency-glob: uv.lock
       - name: uv sync
         run: uv sync --frozen
@@ -49,7 +50,7 @@ jobs:
           check:watchdog check:flagonly check:partiso check:budget
       - name: Upload logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: offline-gates-logs-${{ github.run_id }}-${{ github.run_attempt }}
           path: cad/out/logs/
