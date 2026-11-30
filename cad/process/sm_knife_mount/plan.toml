@@ -735,7 +735,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups.operations]]
-instruction = "Unclamp. The burr off the mouths of B and the tap hole: the scraper only. Next blank: this setup again from its probe touches."
+instruction = "Unclamp. Next blank: this setup again from its probe touches."
 
 [[setups]]
 machine_kind = "other"
@@ -746,13 +746,13 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in; 1/8 in thick: the bore falls between them). The block lying on them, K DOWN, gripped across its two finished ends: S against the FIXED jaw, A at the LEFT. Centred on the jaws; tap it down onto both stacks while closing the vise. The lower {{process.lying_grip_mm:in.3dot}} of it is in the jaws. The coupon T first, the same way: K down, gripped across its two sawn ends, its A edge at the LEFT."
 datum = "Program sm-knife-mount-08-bore. `G54`: X0 the top seat A (the left), Y0 the fixed jaw's face (S) shifted by B's measured station less .200, Z0 the stacks' top (K); +Y toward the fixed jaw. The bore at X {{cad.knife_bore_y_from_max_mm:in.4dot}} (.824 BASIC from A), Y −{{process.bore_y_mm:in.4dot}} (datum B's .200 station plus its .300 BASIC, so with the shift .300 from B as measured); the front face at Z {{cad.back_face_depth_mm:in.4dot}}."
-diagram = { file = "diagrams/bore.svg", alt = "The block lying K down on two 1.5 in stacks, gripped on its two ends, S at the fixed jaw, A at the left; the centre drill, the #25 pilot, the 31/64 drill and the .4990 reamer make the knife bore through between the stacks." }
+diagram = { file = "diagrams/bore.svg", alt = "The block lying K down on two 1.5 in stacks, gripped on its two ends, S at the fixed jaw, A at the left; the #2 centre drill spots the knife bore in F, between the stacks." }
 envelope = { x_span_mm = ["{{cad.bottom_face_height_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.minus_x_side_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.back_face_depth_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.bore_drill_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_31_64_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.minus_x_side_width_mm}}", along_jaws_mm = "{{cad.bottom_face_height_mm}}", part_height_mm = "{{cad.back_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_bore_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bottom_face_height_mm}}"], clamp_mm = [0, "{{cad.bottom_face_height_mm}}"], section_mm = { y = "{{cad.minus_x_side_width_mm}}", z = "{{cad.back_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Start only with the .4990 reamer and the .4985/.500 Class ZZ pins in hand. The first time this reamer is used: measure its end chamfer's length along the reamer (calipers). Over .069: do not use it (its full diameter would stop short of K); get one with a shorter chamfer."
+instruction = "The first time this reamer is used: measure its end chamfer's length along the reamer (calipers). Over .069: do not use it (its full diameter would stop short of K); get one with a shorter chamfer."
 
 [[setups.operations]]
 instruction = "Mike the GO pin (.4985 plus), the NO-GO pin (.500 minus) and the reamer (across two opposite margins at its front) on the .0001 micrometer, each to ±.00005. Write the readings on this sheet and each pin's reading on its tag. A pin outside its range is not used. The bore is accepted between the two pin readings (GO reading ≤ bore < NO-GO reading). If the reamer reads under the GO pin's reading, the coupon T, reamed first, shows whether the pins accept its holes."
@@ -788,6 +788,7 @@ drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T4`: #25 pilot through, pecks of {{process.tap_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past K into the gap between the stacks; set 900. It takes the 31/64 drill's chisel edge out of the cut."
 fluid = "drill"
+diagram = { file = "diagrams/bore-pilot.svg", alt = "Across the jaws and in plan: the #25 drill, to scale, through the block at the bore's spot, its full diameter .039 past K between the stacks." }
 settings = "drill-25-4140-ht"
 hole_depth_mm = "{{cad.back_face_depth_mm}}"
 peck = { step_mm = 3.556, retract = "full" }
@@ -802,6 +803,7 @@ drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T5`: 31/64 drill through in one feed, its full diameter {{process.drill_past_mm:in.3dot}} past K; set 275. It leaves about .015 on the diameter for the reamer."
 fluid = "drill"
+diagram = { file = "diagrams/bore-drill.svg", alt = "Across the jaws and in plan: the 31/64 drill, to scale, through over the pilot, its full diameter .039 past K between the stacks." }
 settings = "drill-31-64-4140-ht"
 hole_depth_mm = "{{cad.back_face_depth_mm}}"
 peck = "none"
@@ -816,6 +818,7 @@ drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.knife_bore_dia_band_mm}}" }
 instruction = "Same file, `M6 T6`: ream the bore through, the .4990 reamer in the 7/16 collet {{process.reamer_projection_mm:in.2f}} in out; set 190; flood the reamer with {{fluid.ream}}. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the block clamped for the check."
 fluid = "ream"
+diagram = { file = "diagrams/bore-ream.svg", alt = "Across the jaws and in plan: the .4990 reamer, to scale, through the bore, its tip .079 past K between the stacks, fed in and back out." }
 settings = "reamer-4990-4140-ht"
 inspection = "Still clamped: the bore Ø{{cad.knife_bore_dia_min_in:.4dot}}–{{cad.knife_bore_dia_max_in:.4dot}} through: the GO pin (.4985 plus) enters its whole length, the NO-GO pin (.500 minus) does not enter. As reamed (the drawing's finish mark on the bore): no tears or chatter marks."
 gauge_checks = [{ gauge = "zz-pins-4985-5000", band_mm = "{{cad.knife_bore_dia_band_mm}}" }]
@@ -826,16 +829,22 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The coupon T: GO enters and NO-GO does not: unclamp it; blanks 1 and 2 follow, each clamped as the Holding says and this setup run again from its probe touches (X0 on each blank's faced A)."
+instruction = "If the coupon T gauges good (GO enters, NO-GO does not): unclamp it. Blank 1, then blank 2: each clamped as Holding says, from Op 540 (X0 on its faced A)."
 
 [[setups.operations]]
-instruction = "NO-GO enters the coupon (the reamer cuts oversize in this bar): do not ream the blanks with it; note the readings in the logbook and get a smaller reamer. GO refused: clear the chips, {{fluid.ream}} on the reamer, one more pass by MDI (next op) and gauge again; still refused (the pins refuse this reamer's holes): do not ream the blanks with it; note the readings in the logbook and get a larger reamer."
+instruction = "If GO is refused (coupon or blank), still clamped: blow the chips out of the bore and re-ream it once by MDI, T6 still in the 7/16 collet, its tool length active; set 190; flood the reamer with {{fluid.ream}}:\n1. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `G0 X{{cad.knife_bore_y_from_max_mm:in.4dot}} Y-{{process.bore_y_mm:in.4dot}}`\n2. `M3 S190`, `G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n3. `G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F{{process.bore_ream_feed_per_min_mm:in.2dot}}`, `G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `M5`; gauge it again as Op 590."
 
 [[setups.operations]]
-instruction = "T6, the .4990 reamer, still in the 7/16 collet, its tool length active; set 190 by hand; flood the reamer with {{fluid.ream}}. Then MDI:\n1. `M3 S190`, `G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.knife_bore_y_from_max_mm:in.4dot}} Y-{{process.bore_y_mm:in.4dot}}`\n3. `G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F{{process.bore_ream_feed_per_min_mm:in.2dot}}`, `G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of A), `M5`"
+instruction = "If the coupon's GO is still refused after that pass (the pins refuse this reamer's holes): do not ream the blanks with it. Note the readings in the logbook and get a larger reamer; with it, this setup again on the same coupon from Op 520."
 
 [[setups.operations]]
-instruction = "A blank 1 or 2 whose GO is refused: clear the chips, {{fluid.ream}} on the reamer, re-ream it by the MDI above and gauge again; still refused: scrap it and make another from Setup 1. NO-GO enters a part (no cut remedies an oversize bore): scrap it, do not ream the other with this reamer; note the readings in the logbook and get a smaller reamer. Gauged: unclamp; the next blank from this setup's probe touches."
+instruction = "If NO-GO enters (the reamer cuts oversize in this bar): no cut remedies an oversize bore; do not ream another piece with this reamer. Note the readings in the logbook and get a smaller reamer. The coupon: saw a new one from the bar (Op 20) and face it in Setups 2 and 3; a blank: scrap it and make another from Setup 1. Then this setup from Op 520, the new coupon first."
+
+[[setups.operations]]
+instruction = "If a blank's GO is still refused after the MDI pass: scrap it and make another from Setup 1."
+
+[[setups.operations]]
+instruction = "A blank gauged good: unclamp it. The next blank from Op 540; after the last, Setup 9."
 
 [[setups]]
 machine_kind = "other"
