@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" font-family="sans-serif" font-size="13">
+  <rect class="paper" x="0" y="0" width="780" height="430"/>
+  <text class="title" x="20" y="20">Setup 3, #43 drill (pecked): section at hanger tap 1, from the RIGHT end (1 in = 100 px)</text>
+  <line class="fixture-table" x1="60" y1="400" x2="380" y2="400"/>
+  <!-- Section at hanger tap 1 (X .185), from the RIGHT end; tap 2 sits .400
+       further in (X .585), still well clear of the stacks (X 39.7-141.3 mm). -->
+  <path class="hidden" d="M131 223 H191 V400 H131 Z"/>
+  <path class="hidden" d="M287.5 223 H347.5 V400 H287.5 Z"/>
+  <text class="label" x="137" y="390">moving</text>
+  <text class="label" x="297" y="390">fixed</text>
+  <rect class="part-kept" x="203.5" y="212.5" width="84" height="37.5"/>
+  <!-- #43 drill to scale (Ø.0890 in = 8.9 px), 118 deg point, full diameter
+       drill_past_mm past F into open air. -->
+  <path class="cutter" d="M272.25 110.0L272.25 253.9L267.8 256.6L263.35 253.9L263.35 110.0L265.6 107.0L267.8 110.0L270.0 107.0Z"/>
+  <line class="arrow" x1="237.8" y1="112" x2="237.8" y2="140"/>
+  <line class="centre-line" x1="267.8" y1="196" x2="267.8" y2="285"/>
+  <line class="datum" x1="80" y1="250" x2="125" y2="250"/>
+  <text class="datum-label" x="30" y="246">Z0 (F)</text>
+  <line class="datum" x1="287.5" y1="190" x2="287.5" y2="216"/>
+  <text class="datum-label" x="352" y="214">Y0 (T)</text>
+  <line class="dims" x1="267.8" y1="192" x2="287.5" y2="192"/>
+  <line class="leader" x1="280" y1="192" x2="352" y2="176"/>
+  <text class="label" x="356" y="180">hanger taps {{cad.axle_bore_height_in:.3dot}} from T</text>
+  <line class="leader" x1="267.8" y1="258.5" x2="267.8" y2="410"/>
+  <text class="label" x="261.8" y="422" text-anchor="end">the point exits here, in the air</text>
+  <line class="leader" x1="150" y1="223" x2="120" y2="210"/>
+  <text class="label" x="20" y="140">the jaws (outline): tap 1</text>
+  <text class="label" x="20" y="156">is out past the left jaw;</text>
+  <text class="label" x="20" y="172">tap 2 sits inside the jaws,</text>
+  <text class="label" x="20" y="188">still clear of the stacks</text>
+  <text class="label" x="356" y="74">#43 drill pecked through both #4-40 tap holes:</text>
+  <text class="label" x="356" y="90">full diameter {{process.drill_past_mm:in.3dot}} past F, into the air;</text>
+  <text class="label" x="356" y="106">tap 1 at X {{cad.hanger_tap_1_station_in:.3f}}, tap 2 at X {{cad.hanger_tap_2_station_in:.3f}}</text>
+  <text class="title" x="430" y="270">Plan, fixed jaw at the top (1 in = 25 px)</text>
+  <rect class="clamp" x="471" y="280" width="156.2" height="30"/>
+  <rect class="clamp" x="471" y="331" width="156.2" height="30"/>
+  <rect class="part-kept" x="460" y="310" width="232.3" height="21"/>
+  <circle class="holes" cx="520" cy="314.9" r="2.33"/>
+  <circle class="cutter" cx="464.6" cy="314.9" r="1.11"/>
+  <circle class="holes" cx="474.6" cy="314.9" r="1.11"/>
+  <line class="datum" x1="460" y1="290" x2="460" y2="306"/>
+  <text class="datum-label" x="432" y="300">X0</text>
+  <line class="leader" x1="469.6" y1="318" x2="505" y2="385"/>
+  <text class="label" x="509" y="390">2X #43 tap holes (.400 pitch)</text>
+</svg>

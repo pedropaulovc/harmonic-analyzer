@@ -5,12 +5,11 @@
 # prints (.201) REF and the fit is the requirement). Note 2's free fall sets
 # only the lower limit of the play; the upper one stays because the hanger
 # spec's guard on the rod's lean fails past it: the play over the 1.69 in
-# between the plates' outer faces (pn_pen_hanger_spec.GUIDE_PITCH plus
-# GUIDE_PLATE_T) leans the rod .007 -> 0.237 deg, and .0074 reaches the
-# guard's 0.25 deg.
+# between the U-guide flanges' outer faces (pn_pen_hanger_spec.GUIDE_OUTER_SPAN)
+# leans the rod .007 -> 0.237 deg, and .0074 reaches the guard's 0.25 deg.
 necessity:
   - id: N-01
     feature: "sheet 1, section A-A, slot (.201) 2X CLEARANCE .007 MAX ON MHA-PN-04 (SEE NOTE 2)"
     kind: trace
     reason: "slot play leans the pen rod past 0.25 deg"
-    source: "pn_pen_hanger_spec guard 'guide slots let the pen rod lean over 0.25 deg' (GUIDE_TILT_MAX)"
+    source: "carried-over rod-lean budget (0.25 deg over 1.69 in guide span -> <= .011 in nib shift over 2.5 in rod overhang; pn_pen_hanger_spec.GUIDE_TILT_MAX)"

@@ -1,45 +1,14 @@
 """FreeCAD CAM recipe for MHA-PN-02, the pen hanger.
 
-``cam_nc.py`` loads this module on the host, calls :func:`context` with the
-part's exported ``features.toml`` and the plan/shop TOML, then runs
-:func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
-checks the posted G-code against :func:`expectations`. The part's sizes come
-from the feature export (the strap's four corners, its thickness band, the
-screw hole, the two guide plates' width, reach, drop and overhang, and the
-slots' width, depth and arms); the blanks, the layout in them, the levels,
-the tabs, the spots, the pecks, the feeds and the holding heights from
-``plan.toml`` ``[parameters]`` and ``milling_cuts``; cutter and drill
-diameters and the cutting settings from the shop (``shop/``). Every path is
-written here (``rt.custom``): straight lines and arcs a recipe can state
-exactly. Typed here, because neither record carries them: the #1 centre
-drill's catalogue geometry, the twist drill's 118° point, the safe and
-clearance heights, the vise jaws' depth, the cutter's clearance from a jaw
-or a fixture face, the outline's tolerance and the least side strip of the
-blank's frame (keep-out and check shapes only).
-
-Route (plan text in ``plan.toml``): the strap and the two guide plates are
-cut from the 1/8 x 1-1/2 in bar on tabs, each blank flat on a 1/2 in 6061
-spoil plate on two 1 in parallels, gripped on its two as-supplied edges.
-pn-pen-hanger-01-strap (the strap blank, back face up): spot and drill the #15 screw hole,
-then the strap's outline on tabs. pn-pen-hanger-02-plates (two plate blanks end to end): each
-plate's outline on tabs. The plates are bonded to the strap's front in the
-vise (Setup 5), and after the 24 h cure pn-pen-hanger-03-slots, in that same clamping, cuts
-both slots in line in one set of passes along the strap's axis.
-
-Work frames (G54), each set in its setup:
-- pn-pen-hanger-01-strap: X0 the strap blank's left end (the strap's top end at +X), Y0 the
-  fixed jaw's face (the bar's edge on the strap's outer side), the strap at
-  -Y; Z0 the spoil plate's top (the blank's underside), the back face up.
-- pn-pen-hanger-02-plates: X0 the left plate blank's left end, Y0 the fixed jaw's face, Z0 the
-  spoil plate's top; each plate's bonded end toward -X.
-- pn-pen-hanger-03-slots: X0 the strap's foot end (the lower plate's outer face, flush with
-  it), +X toward the top end; Y0 the fixed jaw's face (both plates' outer
-  sides against it); Z0 the plates' far ends, the strap below.
-
-Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
-cutting feed, real G0 above the stock. The outlines run anticlockwise round
-each part (G3 at the corners: conventional outside with M3). Each slot level
-is two straight passes along X through both plates, out and back.
+Two CNC programs:
+- ``pn-pen-hanger-01-strap``: spot and drill 2x #29 (#4 free-fit clearance) screw
+  holes and 2x 1/16 alignment pin pilot holes on the 1/8 x 1-1/2 in 1018 CF flat
+  blank, then mill the tapered strap outline on 14 tabs.  (The 2x 1/16 pilot
+  holes guide match-drilling MHA-MG-08 at assembly before opening to #52; they
+  declare ``final_dia_made_at = "assembly"``.)
+- ``pn-pen-hanger-02-slots``: after the one-piece bent .063 C260 brass U-guide
+  bracket is bonded to the strap front and cured 24 h, cut both aligned pen-rod
+  slots through both brass flanges in one clamping.
 """
 
 from __future__ import annotations
@@ -49,23 +18,16 @@ from typing import Any
 
 STEM = "pn_pen_hanger"
 COMMENT = "MHA-PN-02 pen hanger"
-# Programs in order, each listing its operation keys. A program whose keys
-# are grouped in tuples is one section per group (a FreeCAD Job), joined at
-# M6 tool changes.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
-    ("pn-pen-hanger-01-strap", (("strap_spot",), ("strap_drill",), ("strap_outline",))),
-    ("pn-pen-hanger-02-plates", ("plate_outline",)),
-    ("pn-pen-hanger-03-slots", ("slots",)),
+    (
+        "pn-pen-hanger-01-strap",
+        (("strap_spot",), ("strap_drill",), ("strap_pin_drill",), ("strap_outline",)),
+    ),
+    ("pn-pen-hanger-02-slots", ("slots",)),
 )
-# Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
-# The plan's tools the mill runs, numbered by their places in the plan's tool
-# list among these (the saw, the files and the gauges are not).
-CAM_TOOLS = ("spot", "drill-15", "em-eighth")
+CAM_TOOLS = ("spot", "drill-29", "drill-1-16", "em-eighth")
 IN = 25.4
-# #1 combined drill and countersink (shop centre-drills-carbide-60, trade
-# size 1): 1/8 body, 3/64 pilot and pilot length, 60° countersink, its pilot
-# ground with a 118° point (as ch_channel_lever's recipe).
 CENTRE_DRILL = {
     "body_mm": 1 / 8 * IN,
     "pilot_mm": 3 / 64 * IN,
@@ -73,26 +35,14 @@ CENTRE_DRILL = {
     "point_deg": 60.0,
     "pilot_point_deg": 118.0,
 }
-# Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
-# Plunges and drill R planes start this far above the stock top.
 SAFE_MM = 1.0
-# Moves between cuts run this far above the highest obstacle.
 CLEAR_MM = 5.0
-# Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
-# Keep-outs: each vise jaw's depth outward from its face.
 JAW_DEPTH_MM = IN
-# A cutter or a holder's nose passes a jaw, a block or a part face at no
-# less than this.
 CLEARANCE_MM = 1.5
-# How far the cutter centre may stray from its offset round an outline.
 OUTLINE_TOL_MM = 0.05
-# The frame left round a part on tabs: no strip of it (bar edge or blank end
-# to the cutter's swath) narrower than this, so the jaws' push stays in the
-# frame and on the tabs (the author's floor).
 STRIP_MIN_MM = 4.5
-# A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
 
 
@@ -112,7 +62,6 @@ def _op_with_cut(
 
 
 def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
-    """A number, or a ``{{process.<parameter>}}`` binding read from [parameters]."""
     if isinstance(value, str):
         key = value.removeprefix("{{process.").removesuffix("}}")
         if key == value or key not in plan["parameters"]:
@@ -122,7 +71,6 @@ def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
 
 
 def _cut(plan: dict[str, Any], name: str, key: str) -> float:
-    """Field ``key`` of the plan's milling cut ``name``."""
     return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
 
 
@@ -132,7 +80,6 @@ def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[st
 
 
 def _r(value: float) -> float:
-    """A coordinate as the post prints it (3 places)."""
     return round(value + 0.0, 3)
 
 
@@ -147,15 +94,12 @@ def _box(
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
-    """A plan parameter the recipe recomputes from the export and the shop."""
     stated = plan["parameters"][key]
     if not math.isclose(stated, value, abs_tol=PLAN_TOL_MM):
         raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
 
 
 def _spot_depth(dia: float) -> float:
-    """Depth below the surface at which the #1 centre drill reaches ``dia`` on
-    its 60° countersink (between the pilot and the body)."""
     pilot, body = CENTRE_DRILL["pilot_mm"], CENTRE_DRILL["body_mm"]
     if not pilot < dia <= body:
         raise ValueError(f"spot Ø{dia:.3f} is not on the centre drill's countersink")
@@ -164,27 +108,29 @@ def _spot_depth(dia: float) -> float:
 
 
 def _point(dia: float) -> float:
-    """A twist drill's point length."""
     return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
 
 
-def _spot(xy: tuple[float, float], top: float, z: float, clear: float) -> list[str]:
-    clear, r_plane = _r(clear), _r(top + SAFE_MM)
-    return [
-        f"G0 Z{clear:.3f}",
-        f"G0 {_xy(*xy)}",
-        f"G0 Z{r_plane:.3f}",
-        f"G1 Z{_r(z):.3f} F{{feed}}",
-        f"G0 Z{r_plane:.3f}",
-        f"G0 Z{clear:.3f}",
-    ]
-
-
-def _pecked(
-    xy: tuple[float, float], top: float, tip: float, peck: float, clear: float
+def _spot_all(
+    xys: list[tuple[float, float]], top: float, z: float, clear: float
 ) -> list[str]:
-    """Drill from ``top`` to ``tip`` in pecks of ``peck``, each with a full
-    retract to the R plane and a rapid back to just above the last peck."""
+    clear, r_plane = _r(clear), _r(top + SAFE_MM)
+    lines: list[str] = []
+    for xy in xys:
+        lines += [
+            f"G0 Z{clear:.3f}",
+            f"G0 {_xy(*xy)}",
+            f"G0 Z{r_plane:.3f}",
+            f"G1 Z{_r(z):.3f} F{{feed}}",
+            f"G0 Z{r_plane:.3f}",
+            f"G0 Z{clear:.3f}",
+        ]
+    return lines
+
+
+def _pecked_all(
+    xys: list[tuple[float, float]], top: float, tip: float, peck: float, clear: float
+) -> list[str]:
     clear, r_plane = _r(clear), _r(top + SAFE_MM)
     depths = []
     depth = top
@@ -192,18 +138,23 @@ def _pecked(
         depth -= peck
         depths.append(_r(depth))
     depths.append(_r(tip))
-    lines = [f"G0 Z{clear:.3f}", f"G0 {_xy(*xy)}", f"G0 Z{r_plane:.3f}"]
-    previous = None
-    for z in depths:
-        if previous is not None:
-            lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{_r(previous + PECK_REENTRY_MM):.3f}"]
-        lines.append(f"G1 Z{z:.3f} F{{feed}}")
-        previous = z
-    return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
+    lines: list[str] = []
+    for xy in xys:
+        lines += [f"G0 Z{clear:.3f}", f"G0 {_xy(*xy)}", f"G0 Z{r_plane:.3f}"]
+        previous = None
+        for z in depths:
+            if previous is not None:
+                lines += [
+                    f"G0 Z{r_plane:.3f}",
+                    f"G0 Z{_r(previous + PECK_REENTRY_MM):.3f}",
+                ]
+            lines.append(f"G1 Z{z:.3f} F{{feed}}")
+            previous = z
+        lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
+    return lines
 
 
 def _normal(a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float]:
-    """The right-hand unit normal of a→b: outward on an anticlockwise loop."""
     dx, dy = b[0] - a[0], b[1] - a[1]
     length = math.hypot(dx, dy)
     return (dy / length, -dx / length)
@@ -216,26 +167,20 @@ def _shift(
 
 
 def _elements(corners: list[tuple[float, float]], name: str) -> list[dict[str, Any]]:
-    """A convex outline's sides, anticlockwise from ``corners[0]``."""
-    sides = []
-    for k, (a, b) in enumerate(zip(corners, corners[1:] + corners[:1])):
-        sides.append(
-            {
-                "name": f"{name} side {k + 1}",
-                "start": a,
-                "end": b,
-                "tol": OUTLINE_TOL_MM,
-            }
-        )
-    return sides
+    return [
+        {
+            "name": f"{name} side {k + 1}",
+            "start": a,
+            "end": b,
+            "tol": OUTLINE_TOL_MM,
+        }
+        for k, (a, b) in enumerate(zip(corners, corners[1:] + corners[:1]))
+    ]
 
 
 def _tab_box(
     corners: list[tuple[float, float]], side: int, x: float, r: float, width: float
 ) -> dict[str, Any]:
-    """The box round a tab ``width`` wide on side ``side`` (a run along X) at
-    station ``x``: the tab plus the cutter's diameter along X, from inside
-    the outline to past the cutter-centre path across it."""
     a, b = corners[side], corners[(side + 1) % len(corners)]
     n = _normal(a, b)
     half = width / 2 + r
@@ -258,9 +203,6 @@ def _straight(
     z: float,
     boxes: list[dict[str, Any]],
 ) -> list[str]:
-    """Feed along a→b at level ``z``, hopping each tab box the run crosses
-    below its top: up to the top at its first edge, level across, down at
-    its far edge at the plunge feed."""
     lines: list[str] = []
     if not math.isclose(a[0], b[0], abs_tol=1e-9):
         lo, hi = sorted((a[0], b[0]))
@@ -307,11 +249,6 @@ def _laps(
     boxes: list[dict[str, Any]],
     clear: float,
 ) -> list[str]:
-    """The cutter-centre path ``r`` outside a convex anticlockwise outline,
-    one lap per level, each from the middle of side ``start_side`` (no tab
-    on it) round to it again: straight runs along the offset sides, G3 arcs
-    round each corner. The first level is entered from above the stock at
-    the cutting feed, each next one plunged at the start point."""
     n = len(corners)
     sides = [(corners[k], corners[(k + 1) % n]) for k in range(n)]
     normals = [_normal(a, b) for a, b in sides]
@@ -341,10 +278,6 @@ def _laps(
 
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
-    """The strap and the plates as the routes assume them: the strap's back
-    face on Z0 and its front at -Z, its top end on Y0 and its foot at -Y,
-    both plates on the front across the same X span as the foot, the slots
-    on X0."""
     f = features["features"]
     edges = f["strap_edges"]
     corners = {
@@ -354,51 +287,59 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     top_y, foot_y = f["top_end"]["plane"]["value"], f["foot"]["plane"]["value"]
     if f["top_end"]["plane"]["axis"] != "y" or f["foot"]["plane"]["axis"] != "y":
         raise ValueError("the strap's ends are not Y planes")
-    if corners["outer_top"][1] != top_y or corners["inner_top"][1] != top_y:
-        raise ValueError("the top corners are off the top end's plane")
-    if corners["outer_foot"][1] != foot_y or corners["inner_foot"][1] != foot_y:
-        raise ValueError("the foot corners are off the foot's plane")
     back, front = f["strap_back"]["plane"]["value"], f["strap_front"]["plane"]["value"]
     if back != 0.0 or not front < back:
         raise ValueError("the strap's back face is not Z0 with the front at -Z")
-    hole = f["screw_hole"]
-    if hole["axis"] != [0.0, 0.0, -1.0] or not hole.get("thru"):
-        raise ValueError("the screw hole is not a through hole along Z")
+    holes = []
+    hole_band = None
+    for key in ("screw_hole_1", "screw_hole_2"):
+        h = f[key]
+        if h["axis"] != [0.0, 0.0, -1.0] or not h.get("thru"):
+            raise ValueError(f"{key} is not a through hole along Z")
+        holes.append((h["at"][0], h["at"][1]))
+        hole_band = h["dia"]
+    pin_holes = []
+    pin_pilot_band = None
+    for key in ("pin_hole_1", "pin_hole_2"):
+        h = f[key]
+        if h["axis"] != [0.0, 0.0, -1.0] or not h.get("thru"):
+            raise ValueError(f"{key} is not a through hole along Z")
+        if h.get("final_dia_made_at") != "assembly":
+            raise ValueError(f"{key} must declare final_dia_made_at='assembly'")
+        pin_holes.append((h["at"][0], h["at"][1]))
+        pin_pilot_band = h["pilot_dia"]
     plates, slots = f["guide_plates"], f["slots"]
     foot_w = corners["outer_foot"][0] - corners["inner_foot"][0]
-    # Note 1: the lower plate flush with the strap end and both corners.
-    if not math.isclose(plates["width_nominal"], foot_w) or not math.isclose(
-        f["foot"]["bottom_width_nominal"], foot_w
-    ):
-        raise ValueError(
-            "the plates are not the foot's width: not flush with its corners"
-        )
+    if not math.isclose(plates["width_nominal"], foot_w):
+        raise ValueError("the U-guide is not the foot's width")
     if not math.isclose(corners["outer_foot"][0] + corners["inner_foot"][0], 0.0):
         raise ValueError("the foot is not centred on X0")
     if slots["centre_x"] != 0.0:
-        raise ValueError("the slots are off the plates' centre")
+        raise ValueError("the slots are off the U-guide's centre")
     lower_y, upper_y = plates["plate_ys"]
-    t_plate = plates["thickness_as_supplied"]
+    t_sheet = plates["thickness_as_supplied"]
     if not math.isclose(lower_y, foot_y):
-        raise ValueError("the lower plate is not flush with the strap's foot")
-    if not math.isclose(upper_y + t_plate, top_y - plates["upper_drop_nominal"]):
-        raise ValueError("the upper plate's drop disagrees with its station")
+        raise ValueError("the lower flange is not flush with the strap's foot")
+    if not math.isclose(upper_y + t_sheet, top_y - plates["upper_drop_nominal"]):
+        raise ValueError("the upper flange's drop disagrees with its station")
     if not math.isclose(plates["extent_z"][0], front - plates["reach_nominal"]):
-        raise ValueError("the plates' reach is not measured from the strap's front")
+        raise ValueError("the U-guide reach is not measured from the strap's front")
     return {
         "corners": corners,
         "rise": top_y - foot_y,
         "t": back - front,
         "t_band": f["strap_front"]["thickness_band_mm"],
-        "hole": (hole["at"][0], hole["at"][1]),
-        "hole_band": hole["dia"],
+        "holes": holes,
+        "hole_band": hole_band,
+        "pin_holes": pin_holes,
+        "pin_pilot_band": pin_pilot_band,
         "plate_w": plates["width_nominal"],
         "plate_w_band": plates["width"],
         "reach": plates["reach_nominal"],
-        "plate_t": t_plate,
+        "plate_t": t_sheet,
+        "sheet_band": plates["sheet_thickness_band_mm"],
         "lower_y": lower_y,
         "upper_y": upper_y,
-        "overhang_band": plates["upper_overhang"],
         "slot_band": slots["width"],
         "slot_depth": slots["depth_nominal"],
         "slot_depth_band": slots["depth"],
@@ -416,69 +357,58 @@ def context(
     t = g["t"]
 
     dspot = CENTRE_DRILL["body_mm"]
-    d15 = _shop_tool(plan, shop, "drill-15")["diameter_mm"]
+    d29 = _shop_tool(plan, shop, "drill-29")["diameter_mm"]
+    d16 = _shop_tool(plan, shop, "drill-1-16")["diameter_mm"]
     e8_tool = _shop_tool(plan, shop, "em-eighth")
     e8 = e8_tool["diameter_mm"]
     r8 = e8 / 2
-    if not g["hole_band"][0] - 1e-6 <= d15 <= g["hole_band"][1]:
-        raise ValueError(f"#15 Ø{d15} outside the screw hole's band {g['hole_band']}")
+    if not g["hole_band"][0] - 1e-3 <= d29 <= g["hole_band"][1]:
+        raise ValueError(f"#29 Ø{d29} outside the screw holes' band {g['hole_band']}")
+    if not g["pin_pilot_band"][0] - 1e-3 <= d16 <= g["pin_pilot_band"][1]:
+        raise ValueError(
+            f"1/16 Ø{d16} outside the pin pilot holes' band {g['pin_pilot_band']}"
+        )
     for name, dia in (
         ("strap outline", e8),
-        ("plate outline", e8),
         ("slots", e8),
-        ("screw drill", d15),
+        ("screw drill", d29),
+        ("pin drill", d16),
     ):
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
     if not math.isclose(_cut(plan, "screw spot", "cutter_dia_mm"), p["spot_dia_mm"]):
         raise ValueError("'screw spot' cutter_dia_mm is not process.spot_dia_mm")
-    if not p["spot_dia_mm"] < d15:
-        raise ValueError("the spot is not under the #15")
+    if not p["spot_dia_mm"] < d16:
+        raise ValueError("the spot is not under the 1/16 pin pilot drill")
 
-    # The bar as supplied: its thickness band is the drawing's (1/8 CF FLAT,
-    # thickness_as_supplied), the incoming-stock gate.
     _agree(plan, "blank_thickness_min_mm", g["t_band"][0])
     _agree(plan, "blank_thickness_max_mm", g["t_band"][1])
+    _agree(plan, "sheet_thickness_min_mm", g["sheet_band"][0])
+    _agree(plan, "sheet_thickness_max_mm", g["sheet_band"][1])
     t_min, t_max = p["blank_thickness_min_mm"], p["blank_thickness_max_mm"]
     _agree(plan, "blank_length_min_mm", p["blank_length_in"] * IN)
     _agree(plan, "blank_length_max_mm", p["blank_length_max_in"] * IN)
-    _agree(plan, "plate_blank_length_min_mm", p["plate_blank_length_in"] * IN)
-    _agree(plan, "plate_blank_length_max_mm", p["plate_blank_length_max_in"] * IN)
     bar_w = p["blank_width_in"] * IN
-    if not math.isclose(p["plate_blank_width_in"], p["blank_width_in"]):
-        raise ValueError("the plate blanks are not off the strap's bar")
 
-    # Heights in the vise (Setups 2 and 3): the spoil plate on the
-    # parallels, the blank on it, Z0 the spoil plate's top.
     support = p["parallel_height_mm"] + p["spoil_plate_thickness_mm"]
     _agree(plan, "support_height_mm", support)
     nominal = p["vise_jaw_height_mm"] - support
     _agree(plan, "jaw_top_mm", nominal)
-    # Setup 2 gauges the jaws' top in a band round it: its low end grips the
-    # thickest bar whole; every keep-out and clearance stands at its high end.
     if not p["jaw_top_min_mm"] <= nominal <= p["jaw_top_max_mm"]:
         raise ValueError("process.jaw_top_mm is outside the gauged jaw-top band")
     if p["jaw_top_min_mm"] < t_max + 1e-6:
-        raise ValueError(
-            "the jaws' top is under the thickest bar: it is not gripped whole"
-        )
+        raise ValueError("the jaws' top is under the thickest bar")
     jaw_top = p["jaw_top_max_mm"]
     if p["spoil_plate_width_mm"] >= bar_w:
-        raise ValueError(
-            "the spoil plate is not narrower than the bar: the jaws would grip it"
-        )
+        raise ValueError("the spoil plate is not narrower than the bar")
     through = p["outline_through_mm"]
     bottom = -through
     clear = jaw_top + CLEAR_MM
 
-    # pn-pen-hanger-01-strap: the strap in its blank, back face up. Model -> work: X = e1 - y,
-    # Y = x - bar edge, Z = z + t (the front face on the spoil plate).
     e1 = p["top_waste_mm"]
     edge = p["bar_edge_offset_mm"]
-    x_lo, x_hi = c["inner_top"][0], c["outer_foot"][0]
-    for key in ("inner_foot", "outer_top"):
-        x_lo, x_hi = min(x_lo, c[key][0]), max(x_hi, c[key][0])
-    # The strap centred across the bar: equal waste at its widest corners.
+    x_lo = min(pt[0] for pt in c.values())
+    x_hi = max(pt[0] for pt in c.values())
     _agree(plan, "bar_edge_offset_mm", x_hi + (bar_w - (x_hi - x_lo)) / 2)
 
     def strap_xy(x: float, y: float) -> tuple[float, float]:
@@ -488,8 +418,6 @@ def context(
         strap_xy(*c[key])
         for key in ("outer_top", "inner_top", "inner_foot", "outer_foot")
     ]
-    # Every side strip of the frame and both end pieces hold STRIP_MIN past
-    # the cutter's swath.
     ys = [y for _x, y in corners]
     strips = {
         "fixed-jaw side": -max(ys) - e8,
@@ -502,38 +430,42 @@ def context(
             raise ValueError(
                 f"the strap blank's {what} strip is {width:.2f} mm past the cutter"
             )
-    hole = strap_xy(*g["hole"])
-    # The spoil plate (6 in, shorter than the strap) sits under the strap's
-    # top end, its left end set inside the blank's within its band: the hole
-    # and the outline's plunge (mid top end) bear on it at the band's far
-    # end; the foot is cut over air, hanging on its tabs.
+    holes_xy = [strap_xy(*pt) for pt in g["holes"]]
+    pin_holes_xy = [strap_xy(*pt) for pt in g["pin_holes"]]
+    all_holes_xy = [*holes_xy, *pin_holes_xy]
     spoil_at = p["spoil_plate_start_max_mm"]
     if not 0.0 < p["spoil_plate_start_min_mm"] < spoil_at:
         raise ValueError("process.spoil_plate_start band is not inside the blank")
-    if hole[0] - d15 / 2 < spoil_at + CLEARANCE_MM:
-        raise ValueError("the screw hole is off the spoil plate's left end")
+    for hx, _hy in holes_xy:
+        if hx - d29 / 2 < spoil_at + CLEARANCE_MM:
+            raise ValueError("a screw hole is off the spoil plate's left end")
+    for hx, _hy in pin_holes_xy:
+        if hx - d16 / 2 < spoil_at + CLEARANCE_MM:
+            raise ValueError("a pin pilot hole is off the spoil plate's left end")
     if corners[0][0] - 2 * r8 < spoil_at - 1e-6:
         raise ValueError("the outline's plunge at the top end is off the spoil plate")
 
-    # The screw hole: spot on the countersink at the thinnest bar's top
-    # (a thicker bar spots a little wider, still under the #15); the #15's
-    # full diameter drill_past into the spoil plate.
     spot_z = t_min - _spot_depth(p["spot_dia_mm"])
     _agree(plan, "spot_z_mm", spot_z)
-    tip = -(p["drill_past_mm"] + _point(d15))
+    tip = -(p["drill_past_mm"] + _point(d29))
     _agree(plan, "drill_tip_mm", tip)
-    if not math.isclose(_op_with_cut(plan, "screw drill")[0]["peck"]["step_mm"], d15):
+    pin_tip = -(p["drill_past_mm"] + _point(d16))
+    _agree(plan, "pin_drill_tip_mm", pin_tip)
+    if not math.isclose(
+        _op_with_cut(plan, "screw drill")[0]["peck"]["step_mm"], d29, abs_tol=1e-3
+    ):
         raise ValueError("'screw drill' pecks are not one drill diameter")
+    if not math.isclose(
+        _op_with_cut(plan, "pin drill")[0]["peck"]["step_mm"], d16, abs_tol=1e-3
+    ):
+        raise ValueError("'pin drill' pecks are not one drill diameter")
 
-    # Outlines: levels from the thickest bar's top to through_mm into the
-    # spoil plate; tabs on the bar's underside.
     n = int(p["outline_levels"])
     step = (t_max + through) / n
     _agree(plan, "outline_level_mm", step)
     levels = [_r(t_max - k * step) for k in range(1, n + 1)]
-    for name in ("strap outline", "plate outline"):
-        if not math.isclose(_cut(plan, name, "axial_doc_mm"), step, abs_tol=1e-3):
-            raise ValueError(f"'{name}' axial_doc_mm is not process.outline_level_mm")
+    if not math.isclose(_cut(plan, "strap outline", "axial_doc_mm"), step, abs_tol=1e-3):
+        raise ValueError("'strap outline' axial_doc_mm is not process.outline_level_mm")
     if e8_tool["flute_length_mm"] < t_max + through + SAFE_MM:
         raise ValueError("the 1/8 in end mill's flutes do not reach through the bar")
     tab_top = p["tab_thickness_mm"]
@@ -560,105 +492,39 @@ def context(
     strap_stations = [
         p[f"tab_station_{k}_mm"] for k in range(1, int(p["strap_tabs"]) + 1)
     ]
-    # Each tab's box (the tab and the cutter's diameter) clear of the end
-    # corners' arcs by 1 mm.
     margin = tab_w / 2 + r8 + r8 + 1.0
     for x in strap_stations:
         if not corners[0][0] + margin <= x <= corners[3][0] - margin:
-            raise ValueError(
-                "a strap tab's box reaches the corners at the strap's ends"
-            )
+            raise ValueError("a strap tab's box reaches the corners at the strap's ends")
     gaps = [b - a for a, b in zip([corners[0][0]] + strap_stations, strap_stations)]
     gaps.append(corners[3][0] - strap_stations[-1])
     if max(gaps) > p["tab_pitch_max_mm"] + 1e-6:
-        raise ValueError(
-            "a run of the strap between tabs is over process.tab_pitch_max_mm"
-        )
+        raise ValueError("a run of the strap between tabs is over process.tab_pitch_max_mm")
     strap_tabs = tabs_on("strap inner", corners, 1, strap_stations) + tabs_on(
         "strap outer", corners, 3, strap_stations
     )
-    # The tabs off the foot and its corners, where the lower plate sits
-    # flush: no stub to file there.
-    plate_zone = corners[3][0] - (
-        g["lower_y"] + g["plate_t"] - g["corners"]["outer_foot"][1]
-    )
-    for box in strap_tabs:
-        if box["x"][1] > plate_zone - 1e-6 and box["x"][0] < corners[3][0]:
-            raise ValueError("a strap tab lies beside the lower plate's seat")
     strap_outline = _laps(corners, r8, 0, levels, t_max, strap_tabs, clear)
 
-    # pn-pen-hanger-02-plates: two plate blanks end to end, each plate's bonded end to -X,
-    # centred across the bar. Model (lower plate) -> work: X = -z + e2 + z_bond
-    # (the bond face at X = e2), Y = -x - bar_w / 2, Z = y - y_lower.
-    e2 = p["plate_end_waste_mm"]
-    _agree(
-        plan, "plate_end_waste_mm", (p["plate_blank_length_min_mm"] - g["reach"]) / 2
-    )
-    pitch = p["plate_pitch_mm"]
-    _agree(
-        plan,
-        "plate_pitch_mm",
-        (p["plate_blank_length_min_mm"] + p["plate_blank_length_max_mm"]) / 2,
-    )
+    # pn-pen-hanger-02-slots: bonded hanger in the vise, brass U-guide up.
     half_w = g["plate_w"] / 2
-    plate_corners: list[list[tuple[float, float]]] = []
-    plate_tabs: list[dict[str, Any]] = []
-    for k in range(2):
-        x0 = k * pitch + e2
-        x1 = x0 + g["reach"]
-        y0, y1 = -bar_w / 2 - half_w, -bar_w / 2 + half_w
-        pc = [(x1, y1), (x0, y1), (x0, y0), (x1, y0)]
-        plate_corners.append(pc)
-        # Two tabs a side, a quarter of the reach in from each end.
-        stations = [x0 + g["reach"] / 4, x0 + 3 * g["reach"] / 4]
-        if k == 0:
-            _agree(plan, "plate_tab_station_1_mm", stations[0])
-            _agree(plan, "plate_tab_station_2_mm", stations[1])
-        plate_tabs += tabs_on(f"plate {k + 1} top", pc, 0, stations)
-        plate_tabs += tabs_on(f"plate {k + 1} bottom", pc, 2, stations)
-    lmin, lmax = p["plate_blank_length_min_mm"], p["plate_blank_length_max_mm"]
-    plate_strips = {
-        "plate side": bar_w / 2 - half_w - e8,
-        "plate 1 left end": e2 - e8,
-        "plate 1 right end": lmin - (e2 + g["reach"]) - e8,
-        "plate 2 left end": pitch + e2 - lmax - e8,
-        "plate 2 right end": 2 * lmin - (pitch + e2 + g["reach"]) - e8,
-    }
-    for what, width in plate_strips.items():
-        if width < STRIP_MIN_MM - 1e-6:
-            raise ValueError(
-                f"the plate blanks' {what} strip is {width:.2f} mm past the cutter"
-            )
-    plate_outline: list[str] = []
-    for pc in plate_corners:
-        plate_outline += _laps(pc, r8, 3, levels, t_max, plate_tabs, clear)
-
-    # pn-pen-hanger-03-slots: the bonded strap in the vise, plates up. Model -> work: X = y - y_foot,
-    # Y = x - x_outer (the plates' outer sides on the fixed jaw), Z = -z + z_end.
     z_end = -(g["t"] + g["reach"])
     x_outer = half_w
     foot_y = g["corners"]["outer_foot"][1]
     slot_y = 0.0 - x_outer
     lower = (g["lower_y"] - foot_y, g["lower_y"] + g["plate_t"] - foot_y)
     upper = (g["upper_y"] - foot_y, g["upper_y"] + g["plate_t"] - foot_y)
-    # The stack the upper plate is set from in Setup 5: between the plates'
-    # facing faces, equal to the drawing's drop on a strap cut to its rise.
     _agree(plan, "plate_gap_mm", upper[0] - lower[1])
-    # Width: the 1/8 in cutter on two passes either side of the centre line.
+    _agree(plan, "u_inner_span_mm", upper[0] - lower[1])
     offset = p["slot_offset_mm"]
     width = e8 + 2 * offset
     _agree(plan, "slot_width_mm", width)
     if not g["slot_band"][0] + 0.01 <= width <= g["slot_band"][1] - 0.01:
-        raise ValueError(
-            f"slot {width:.4f} wide is not inside its band {g['slot_band']}"
-        )
+        raise ValueError(f"slot {width:.4f} wide is not inside its band {g['slot_band']}")
     arm = half_w - width / 2
     if not g["arm_band"][0] <= arm <= g["arm_band"][1]:
         raise ValueError(f"the slot's arms {arm:.3f} wide are outside their band")
     if offset >= r8:
         raise ValueError("the slot's two passes leave a ridge between them")
-    # The slot's floor corners are the end mill's square corners, under
-    # the drawing's R.08 MAX.
     if g["corner_r_max"] <= 0:
         raise ValueError("the slots' corner limit is not a positive radius")
     m = int(p["slot_levels"])
@@ -671,19 +537,22 @@ def context(
     slot_levels = [_r(-depth * k / m) for k in range(1, m + 1)]
     if e8_tool["flute_length_mm"] < depth + CLEARANCE_MM:
         raise ValueError("the 1/8 in end mill's flutes do not reach the slot's floor")
-    # Heights in Setups 5-6: the strap's back on the support block (a 1-2-3
-    # block, 1 in high, on the vise bed), the packing block on its front.
     strap_back = p["support_block_mm"]
+    packing_support = p["packing_support_mm"]
     jaw_top_6 = p["vise_jaw_height_mm"] - strap_back - (g["t"] + g["reach"])
     _agree(plan, "slot_jaw_top_mm", jaw_top_6)
-    packing_top = p["packing_block_mm"] + g["t"] - (g["t"] + g["reach"])
+    packing_top = packing_support + p["packing_block_mm"] - (strap_back + g["t"] + g["reach"])
     _agree(plan, "packing_top_mm", packing_top)
     if jaw_top_6 >= 0.0:
-        raise ValueError("the jaws' top stands over the plates' far ends")
-    if p["support_block_mm"] + g["t"] > p["vise_jaw_height_mm"] - p["vise_grip_min_mm"]:
-        raise ValueError("the jaws grip the plates less than the shop's minimum")
-    # The collet's nose over the packing block at the slot's floor, and the
-    # flutes all out of the collet.
+        raise ValueError("the jaws' top stands over the flanges' far ends")
+    if packing_support < strap_back + t_max + CLEARANCE_MM - 1e-6:
+        raise ValueError("the packing blocks' underside does not clear the thickest strap")
+    if p["vise_jaw_height_mm"] - packing_support < p["vise_grip_min_mm"] - 1e-6:
+        raise ValueError("the jaws grip the U-guide less than the shop's minimum")
+    if p["packing_width_mm"] < (x_hi - x_outer) + CLEARANCE_MM - 1e-6:
+        raise ValueError("the fixed jaw does not clear the strap's flared +X edge")
+    if p["packing_width_mm"] < (x_outer - 2 * half_w - x_lo) + CLEARANCE_MM - 1e-6:
+        raise ValueError("the moving jaw does not clear the strap's flared -X edge")
     proj = p["slot_projection_min_mm"]
     if -depth + proj < packing_top + CLEARANCE_MM - 1e-6:
         raise ValueError("the 1/8 in end mill's collet reaches the packing block")
@@ -708,12 +577,10 @@ def context(
         ]
     slots.append(f"G0 Z{_r(clear_6):.3f}")
 
-    # The 1/8 in collet's and the chuck's noses over the jaws (pn-pen-hanger-01-strap/pn-pen-hanger-02-plates
-    # cut within a holder's radius of the jaws): each tool's least
-    # projection keeps its nose above the jaw tops at its deepest point.
     for what, deepest, projection in (
         ("1/8 in end mill's collet", bottom, p["eighth_projection_min_mm"]),
-        ("#15's chuck", tip, p["drill_projection_min_mm"]),
+        ("#29's chuck", tip, p["drill_projection_min_mm"]),
+        ("1/16's chuck", pin_tip, p["drill_projection_min_mm"]),
         ("centre drill's chuck", spot_z, p["drill_projection_min_mm"]),
     ):
         if deepest + projection < jaw_top + CLEARANCE_MM - 1e-6:
@@ -721,20 +588,11 @@ def context(
     if p["eighth_projection_min_mm"] < e8_tool["flute_length_mm"] + 1.0 - 1e-6:
         raise ValueError("the 1/8 in end mill would be gripped on its flutes")
 
-    # Speeds and feeds: the 1/8 in end mill's shop settings; the drills' and
-    # the spot's from the plan's cited rates.
     e8_setting = shop["settings"][_op_with_cut(plan, "strap outline")[0]["settings"]]
     sl_setting = shop["settings"][_op_with_cut(plan, "slots")[0]["settings"]]
-    if (
-        _op_with_cut(plan, "plate outline")[0]["settings"]
-        != _op_with_cut(plan, "strap outline")[0]["settings"]
-    ):
-        raise ValueError("the strap's and the plates' outlines name different settings")
     for setting in (e8_setting, sl_setting):
         if setting["tool"] != "endmill-carbide-3fl-1-8":
-            raise ValueError(
-                f"setting for {setting['tool']} named where endmill-carbide-3fl-1-8 cuts"
-            )
+            raise ValueError(f"setting for {setting['tool']} named for 1/8 end mill")
     _agree(plan, "em_rpm", e8_setting["rpm"])
     _agree(
         plan,
@@ -751,8 +609,8 @@ def context(
     for name, rpm_key, feed_key in (
         ("screw spot", "spot_rpm", "spot_feed_per_min_mm"),
         ("screw drill", "drill_rpm", "drill_feed_per_min_mm"),
+        ("pin drill", "pin_drill_rpm", "pin_drill_feed_per_min_mm"),
         ("strap outline", "em_rpm", "em_feed_per_min_mm"),
-        ("plate outline", "em_rpm", "em_feed_per_min_mm"),
         ("slots", "slot_rpm", "slot_feed_per_min_mm"),
     ):
         op, cut = _op_with_cut(plan, name)
@@ -777,20 +635,15 @@ def context(
 
     frames = {
         "strap": {"origin": [edge, e1, -t], "axes": [[0, -1, 0], [1, 0, 0], [0, 0, 1]]},
-        "plate": {
-            "origin": [-bar_w / 2, g["lower_y"], e2 - t],
-            "axes": [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
-        },
         "slots": {
             "origin": [x_outer, foot_y, z_end],
             "axes": [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
         },
     }
     stock_strap = ((0.0, p["blank_length_max_mm"]), (-bar_w, 0.0), (0.0, t_max))
-    stock_plates = ((0.0, 2 * lmax), (-bar_w, 0.0), (0.0, t_max))
     stock_slots = (
         (0.0, g["rise"]),
-        (-(x_hi - x_lo) - (x_outer - x_hi), 0.0),
+        (x_lo - x_outer, x_hi - x_outer),
         (-(g["t"] + g["reach"]), 0.0),
     )
 
@@ -826,12 +679,13 @@ def context(
 
     sp_rpm, sp_feed = speeds["screw spot"]
     dr_rpm, dr_feed = speeds["screw drill"]
+    pdr_rpm, pdr_feed = speeds["pin drill"]
     em_rpm, em_feed = speeds["strap outline"]
     sl_rpm, sl_feed = speeds["slots"]
     jobs = [
         job(
             "strap_spot",
-            "spot the screw hole",
+            "spot 2x screw and 2x pin pilot holes",
             "spot",
             dspot,
             "drill",
@@ -840,21 +694,35 @@ def context(
             sp_feed,
             "strap",
             stock_strap,
-            _spot(hole, t_max, spot_z, clear),
+            _spot_all(all_holes_xy, t_max, spot_z, clear),
             tip_angle=CENTRE_DRILL["point_deg"],
         ),
         job(
             "strap_drill",
-            "drill the screw hole #15",
-            "drill-15",
-            d15,
+            "drill 2x screw holes #29",
+            "drill-29",
+            d29,
             "drill",
             dr_rpm,
             dr_feed,
             dr_feed,
             "strap",
             stock_strap,
-            _pecked(hole, t_max, tip, d15, clear),
+            _pecked_all(holes_xy, t_max, tip, d29, clear),
+            tip_angle=DRILL_POINT_DEG,
+        ),
+        job(
+            "strap_pin_drill",
+            "drill 2x alignment pin pilot holes 1/16",
+            "drill-1-16",
+            d16,
+            "drill",
+            pdr_rpm,
+            pdr_feed,
+            pdr_feed,
+            "strap",
+            stock_strap,
+            _pecked_all(pin_holes_xy, t_max, pin_tip, d16, clear),
             tip_angle=DRILL_POINT_DEG,
         ),
         job(
@@ -869,20 +737,6 @@ def context(
             "strap",
             stock_strap,
             strap_outline,
-            flutes=3,
-        ),
-        job(
-            "plate_outline",
-            "plate outlines on tabs",
-            "em-eighth",
-            e8,
-            "endmill",
-            em_rpm,
-            em_feed,
-            plunge,
-            "plate",
-            stock_plates,
-            plate_outline,
             flutes=3,
         ),
         job(
@@ -901,10 +755,6 @@ def context(
         ),
     ]
 
-    # Keep-outs. pn-pen-hanger-01-strap/pn-pen-hanger-02-plates: the jaws on the bar's edges from Z0 to their
-    # top, along the whole blank. pn-pen-hanger-03-slots: the jaws on the plates' sides to
-    # their top, the packing block on the plates' inner sides, and each
-    # plate's two arms beside the slot's widest limit.
     long = p["blank_length_max_mm"] + 2 * JAW_DEPTH_MM
     jaws = [
         _box("fixed jaw", (-JAW_DEPTH_MM, long), (0.0, JAW_DEPTH_MM), jaw_top),
@@ -919,22 +769,31 @@ def context(
     span6 = (p["slot_jaw_start_mm"], p["slot_jaw_start_mm"] + p["vise_jaw_width_mm"])
     w_max = g["slot_band"][1]
     keep6 = [
-        _box("fixed jaw", span6, (0.0, JAW_DEPTH_MM), jaw_top_6),
+        _box(
+            "fixed jaw",
+            span6,
+            (p["packing_width_mm"], p["packing_width_mm"] + JAW_DEPTH_MM),
+            jaw_top_6,
+        ),
+        _box(
+            "fixed packing block",
+            (0.0, p["packing_length_mm"]),
+            (0.0, p["packing_width_mm"]),
+            packing_top,
+        ),
         _box("moving jaw", span6, (-gap - JAW_DEPTH_MM, -gap), jaw_top_6),
         _box(
-            "packing block",
+            "moving packing block",
             (0.0, p["packing_length_mm"]),
             (-gap, -2 * half_w),
             packing_top,
         ),
     ]
-    for name, (a, b) in (("lower plate", lower), ("upper plate", upper)):
+    for name, (a, b) in (("lower flange", lower), ("upper flange", upper)):
         keep6 += [
             _box(f"{name} outer arm", (a, b), (slot_y + w_max / 2, 0.0), 0.0),
             _box(f"{name} inner arm", (a, b), (-2 * half_w, slot_y - w_max / 2), 0.0),
         ]
-    # The slot's least width reached at its floor across each plate's
-    # thickness, both sides.
     corners6 = [
         [_r(x), _r(slot_y + s * g["slot_band"][0] / 2)]
         for a, b in (lower, upper)
@@ -945,10 +804,9 @@ def context(
     tn = numbers
     expect: list[list[Any]] = []
     elements = _elements(corners, "strap")
-    plate_elements = [
-        e for k, pc in enumerate(plate_corners) for e in _elements(pc, f"plate {k + 1}")
-    ]
-    hole_xy = [[_r(hole[0]), _r(hole[1])]]
+    hole_centres = [[_r(hx), _r(hy)] for hx, hy in holes_xy]
+    pin_hole_centres = [[_r(hx), _r(hy)] for hx, hy in pin_holes_xy]
+    all_hole_centres = [*hole_centres, *pin_hole_centres]
     name = "pn-pen-hanger-01-strap"
     expect += [
         [
@@ -956,29 +814,34 @@ def context(
             "tool_changes",
             {
                 "z_top": jaw_top,
-                "tools": [tn["spot"], tn["drill-15"], tn["em-eighth"]],
+                "tools": [tn["spot"], tn["drill-29"], tn["drill-1-16"], tn["em-eighth"]],
                 "loads_first": True,
             },
         ],
-        [name, "spindle", {"rpm": [[sp_rpm], [dr_rpm], [em_rpm]]}],
+        [name, "spindle", {"rpm": [[sp_rpm], [dr_rpm], [pdr_rpm], [em_rpm]]}],
         [name, "pauses", {"z_top": jaw_top, "count": 0}],
-        [name, "depth", {"z_min": _r(min(tip, bottom))}],
-        [f"{name}@0", "holes", {"centres": hole_xy, "z_bottom": _r(spot_z)}],
+        [name, "depth", {"z_min": _r(min(tip, pin_tip, bottom))}],
+        [f"{name}@0", "holes", {"centres": all_hole_centres, "z_bottom": _r(spot_z)}],
         [f"{name}@0", "rapids_clear", {"z_top": t_max}],
         [f"{name}@0", "vertical_below_top", {"z_top": t_max}],
         [f"{name}@0", "air_feed", {"z_top": t_max}],
         [f"{name}@0", "keep_out", {"radius": dspot / 2, "boxes": jaws}],
-        [f"{name}@1", "holes", {"centres": hole_xy, "z_bottom": _r(tip)}],
-        [f"{name}@1", "rapids_clear", {"z_top": t_max, "open_holes": hole_xy}],
+        [f"{name}@1", "holes", {"centres": hole_centres, "z_bottom": _r(tip)}],
+        [f"{name}@1", "rapids_clear", {"z_top": t_max, "open_holes": hole_centres}],
         [f"{name}@1", "vertical_below_top", {"z_top": t_max}],
         [f"{name}@1", "air_feed", {"z_top": t_max}],
-        [f"{name}@1", "keep_out", {"radius": d15 / 2, "boxes": jaws}],
-        [f"{name}@2", "rapids_clear", {"z_top": t_max}],
+        [f"{name}@1", "keep_out", {"radius": d29 / 2, "boxes": jaws}],
+        [f"{name}@2", "holes", {"centres": pin_hole_centres, "z_bottom": _r(pin_tip)}],
+        [f"{name}@2", "rapids_clear", {"z_top": t_max, "open_holes": pin_hole_centres}],
+        [f"{name}@2", "vertical_below_top", {"z_top": t_max}],
         [f"{name}@2", "air_feed", {"z_top": t_max}],
-        [f"{name}@2", "depth", {"z_min": _r(bottom)}],
-        [f"{name}@2", "keep_out", {"radius": r8, "boxes": jaws}],
+        [f"{name}@2", "keep_out", {"radius": d16 / 2, "boxes": jaws}],
+        [f"{name}@3", "rapids_clear", {"z_top": t_max}],
+        [f"{name}@3", "air_feed", {"z_top": t_max}],
+        [f"{name}@3", "depth", {"z_min": _r(bottom)}],
+        [f"{name}@3", "keep_out", {"radius": r8, "boxes": jaws}],
         [
-            f"{name}@2",
+            f"{name}@3",
             "outline",
             {
                 "elements": elements,
@@ -990,33 +853,7 @@ def context(
             },
         ],
     ]
-    name = "pn-pen-hanger-02-plates"
-    expect += [
-        [
-            name,
-            "tool_changes",
-            {"z_top": jaw_top, "tools": [tn["em-eighth"]], "loads_first": True},
-        ],
-        [name, "spindle", {"rpm": [[em_rpm]]}],
-        [name, "pauses", {"z_top": jaw_top, "count": 0}],
-        [name, "depth", {"z_min": _r(bottom)}],
-        [name, "rapids_clear", {"z_top": t_max}],
-        [name, "air_feed", {"z_top": t_max}],
-        [name, "keep_out", {"radius": r8, "boxes": jaws}],
-        [
-            name,
-            "outline",
-            {
-                "elements": plate_elements,
-                "z_top": t_max,
-                "passes": [{"offset": r8, "levels": levels}],
-                "tabs": plate_tabs,
-                "cut": "conventional",
-                "part": "left",
-            },
-        ],
-    ]
-    name = "pn-pen-hanger-03-slots"
+    name = "pn-pen-hanger-02-slots"
     expect += [
         [
             name,
@@ -1050,13 +887,10 @@ def context(
 
 
 def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
-    """(program, ``_gcode.check_<name>``, kwargs) for every posted file."""
     return [(program, check, kwargs) for program, check, kwargs in ctx["expect"]]
 
 
 def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
-    """Runs inside freecadcmd with ``rt`` = ``_freecad_cam_runtime``. One Job per
-    section; returns {"ops": {operation key: operation}}."""
     doc = rt.document()
     models = {
         key: rt.import_step(
@@ -1088,14 +922,9 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     return {"ops": ops}
 
 
-# The as-machined report (``cad/scripts/_as_machined.py``) cannot take this
-# part: it is built up from three blanks (the strap's, pn-pen-hanger-01-strap; the two plates'
-# end to end in pn-pen-hanger-02-plates's one frame) bonded at gauge-block places before pn-pen-hanger-03-slots,
-# and the report holds one blank per part.
 AS_MACHINED_NOT_COVERED = (
-    "a built-up part: the STEP is the strap with two bonded guide plates, cut"
-    " from three blanks (the strap's in pn-pen-hanger-01-strap, the two plates' end to end in"
-    " pn-pen-hanger-02-plates, whose one frame maps only the lower plate onto the model) and"
-    " bonded at gauge-block places before pn-pen-hanger-03-slots slots them; the report holds"
-    " one blank per part"
+    "a built-up part: the STEP is the steel strap with a one-piece bent C260 brass"
+    " U-guide bracket bonded to its front before pn-pen-hanger-02-slots cuts both"
+    " slots in line, and its 2x 1/16 pin pilot holes are opened to #52 at assembly"
+    " after match-drilling MHA-MG-08"
 )

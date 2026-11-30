@@ -10,12 +10,17 @@
 # Route: saw; Setup 2 on edge, edge B down, face edge A down .41 to the top
 # face (mg-wheel-bar-02-top); Setup 3 lying, front face down, the top face at the fixed
 # jaw, the LEFT end .50 out past the jaws: mill the left end with the
-# cutter's side, spot, drill #15 (hanger) and 3/16 (axle) (mg-wheel-bar-03-left);
-# Setup 4, the same hold slid along the jaws so the RIGHT
+# cutter's side, spot, drill 3/16 (axle) and 2x #43 (hanger taps)
+# (mg-wheel-bar-03-left), then hand-tap 2x #4-40 UNC-2B THRU under the spring
+# tap guide; Setup 4, the same hold slid along the jaws so the RIGHT
 # end stands .50 out past them: mill the right end to the length, spot and
 # drill both clamp holes #9 (mg-wheel-bar-04-right); Setup 5 on edge, the top face
 # down, face edge B down to the .43 height (mg-wheel-bar-05-height); bench deburr,
 # inspect.
+#
+# Not made here: the 2x 1/16 x .25 blind alignment pin holes (note 2 on
+# MHA-MG-08, feature export made_at = "assembly") are match-drilled through
+# MHA-PN-02 at MHA-PN-00 assembly step 7.
 #
 # Re-clamp for a bar longer than the jaws (9.40 blank, 6.247 in jaws): a
 # centred hold leaves each end 1.58 in out, and a #15 drilled .20 from the
@@ -48,7 +53,7 @@
 # mg-wheel-bar-03-left, mg-wheel-bar-04-right, mg-wheel-bar-05-height. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2 #2
-# centre drill, T3 3/16, T4 #15, T5 #9.
+# centre drill, T3 3/16, T4 #43, T5 #9.
 title = "Wheel bar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -68,6 +73,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}} long (left end to right end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (top face to bottom face), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (the bar's 3/8 thickness as supplied)."],
+  ["Not made here", "The 2X 1/16 x .25 blind alignment pin holes (note 2: match-drilled through MHA-PN-02 at assembly)."],
 ]
 
 [cad]
@@ -135,28 +141,25 @@ face_step_max_mm = 1.27
 end_step_max_mm = 0.762
 end_past_mm = 0.508
 end_axial_doc_mm = 10.1346
-# Holes: spot Ø.140 with the #2 centre drill, under the #15 (no chamfer at
-# the mouths), then each drill through, no peck (L/D 2.2 at most), its full
-# diameter 1.0 mm past the front face into the air beside the stacks; its
-# 118° point below that (cam.py checks the tips). The 3/16's tip is mg-wheel-bar-03-left's
-# deepest point.
-spot_dia_mm = 3.556
+# Holes: spot Ø.100 with the #2 centre drill (under 3/16, #9 and the #4-40
+# major Ø.112, leaving a light .005 lead-in chamfer on the taps and staying
+# past the #2 pilot even on the thinnest bar), then each drill through, its
+# full diameter 1.0 mm past the front face into the air beside the stacks; #43
+# pecks at .080 with full retract (L/D 4.2 > 3), 3/16 and #9 run without peck.
+spot_dia_mm = 2.54
 drill_past_mm = 1.0
 drill_3_16_tip_mm = -2.431
-drill_15_tip_mm = -2.374
+drill_43_tip_mm = -1.679
+drill_43_peck_mm = 2.032
 drill_9_tip_mm = -2.496
 # Speeds and feeds of the holes, authored in the operations: LittleMachineShop
-# "Cutting Speeds", Drilling & Reaming, Plain carbon steels 1006-1026 (read
-# 2026-11-20): drilling 60-100 ft/min, the low end taken; AutoDrill
-# "Suggested drilling feed rates" (read 2026-11-20), row Stl, Carbon: 1/8 in
-# .003 in/rev, a size between two columns taking the lower one's feed. 3/16
-# (.1875): 1292 rpm (a spindle stop, 12 × 107.7: shop-equipment
-# machines.pm-30mv; 63 ft/min) × .003 = 3.88 in/min; #15 (.180): 1250 ×
-# .003 = 3.75; #9 (.196): 1150 × .003 = 3.45. The #2 centre drill as the
-# bottom guide's spot: 1800 rpm × .001 = 1.8 in/min.
+# "Cutting Speeds", Drilling & Reaming, Plain carbon steels 1006-1026:
+# 3/16 (.1875): 1292 rpm x .003 = 3.88 in/min; #43 (.089): 2600 rpm (61 ft/min)
+# x .001 = 2.6 in/min (as dt_arbor_pedestal); #9 (.196): 1150 x .003 = 3.45.
+# #2 centre drill: 1800 rpm x .001 = 1.8 in/min.
 spot_feed_per_min_mm = 45.72
 drill_3_16_feed_per_min_mm = 98.45
-drill_15_feed_per_min_mm = 95.25
+drill_43_feed_per_min_mm = 66.04
 drill_9_feed_per_min_mm = 87.63
 # Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8
 # in thick, 1/2-1 in by 1/16): Setup 2, a 1/2 + 9/16 in stack against each
@@ -226,13 +229,21 @@ id = "drill-3-16"
 name = "3/16 drill"
 ref = "drill-3-16"
 [[tools]]
-id = "drill-15"
-name = "#15 drill"
-ref = "block-drill-15"
+id = "drill-43"
+name = "#43 drill"
+ref = "jig-drill-43"
 [[tools]]
 id = "drill-9"
 name = "#9 drill"
 ref = "riser-drill-9"
+[[tools]]
+id = "tap-guide"
+name = "Fisher spring tap guide"
+ref = "tap-guide-fisher"
+[[tools]]
+id = "tap-4-40"
+name = "#4-40 UNC plug tap"
+ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "saw"
 name = "Evolution miter saw"
@@ -364,14 +375,14 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Left end; the hanger hole and the axle bore"
-uses = ["feelers", "pin-gauges"]
+title = "Left end; the two hanger taps and the axle bore"
+uses = ["feelers", "pin-gauges", "tap-guide"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two stacks of the 1 in and the 1/2 in parallels (1.5 in high, 4 in long) side by side against the MOVING jaw, centred along the jaws and wholly between their sides; none at the fixed jaw (the holes, .197 from T, exit clear). The blank on them, F down, T against the FIXED jaw, the .125 pin of the pin-gauge set on the stacks between edge B and the moving jaw, so the jaw seats T flat. The sawn LEFT end {{process.end_overhang_mm:in.2f}} out past the jaws' left side (the rule). The lower {{process.lying_grip_mm:in.3dot}} of its thickness is in the jaws."
-datum = "Program mg-wheel-bar-03-left. `G54`: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end (where mg-wheel-bar-03-left mills that end), Y0 the fixed jaw's face (T), +Y toward it; Z0 the stacks' top (F), set from the miked thickness. The hanger hole at X {{cad.hanger_hole_station_in:.3f}} and the axle bore at X {{cad.axle_bore_station_mm:in.4f}} in, Y −{{cad.axle_bore_height_in:.3f}} in."
-diagram = { file = "diagrams/left.svg", alt = "From the left end: the blank lying front face down on two stacks at the moving jaw, the .125 pin at edge B, the top face at the fixed jaw; the 1/2 in end mill, to scale, in front of the left end, its side milling it full depth, its tip .020 under F, passing toward the moving jaw. From above: the same end mill at the left end, just out past the jaws; the 3/16 and #15 drills each have their own picture." }
+datum = "Program mg-wheel-bar-03-left. `G54`: X0 {{process.left_end_skim_mm:in.3dot}} right of the sawn LEFT end (where mg-wheel-bar-03-left mills that end), Y0 the fixed jaw's face (T), +Y toward it; Z0 the stacks' top (F), set from the miked thickness. The hanger taps at X {{cad.hanger_tap_1_station_in:.3f}} and {{cad.hanger_tap_2_station_in:.3f}} and the axle bore at X {{cad.axle_bore_station_mm:in.4f}} in, Y −{{cad.axle_bore_height_in:.3f}} in."
+diagram = { file = "diagrams/left.svg", alt = "From the left end: the blank lying front face down on two stacks at the moving jaw, the .125 pin at edge B, the top face at the fixed jaw; the 1/2 in end mill, to scale, in front of the left end, its side milling it full depth, its tip .020 under F, passing toward the moving jaw. From above: the same end mill at the left end, just out past the jaws, and the hanger hole and the axle bore each drill makes in its own picture." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.top_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_3_16_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_3_16_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.top_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{cad.back_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.end_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.end_overhang_mm}}", "{{process.left_clamp_end_mm}}"], section_mm = { y = "{{process.top_width_mm}}", z = "{{cad.back_face_depth_mm}}" }, vise_left = "start" }
@@ -411,11 +422,11 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (#2 centre drill, in the drill chuck): spot the hanger hole and the axle bore Ø{{process.spot_dia_mm:in.3dot}}, under the #15; set 1800."
+instruction = "Same file, `M6 T2` (#2 centre drill, in the drill chuck): spot both hanger taps and the axle bore Ø{{process.spot_dia_mm:in.3dot}}; set 1800."
 rpm = 1800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "left spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.hanger_hole_station_mm}}", "{{cad.axle_bore_station_mm}}"] },
+  { name = "left spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.hanger_tap_1_station_mm}}", "{{cad.hanger_tap_2_station_mm}}", "{{cad.axle_bore_station_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -435,18 +446,29 @@ milling_cuts = [
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "drill-15"
+tool = "drill-43"
 drilling = "twist_drill"
-sizing = { kind = "band", band_mm = "{{cad.hanger_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T4`: #15 drill through the hanger hole the same way; set 1250. Cutting oil."
-diagram = { file = "diagrams/left-drill-15.svg", alt = "Section at the hanger hole from the right end: the #15 drill, to scale, through the bar, its full diameter .039 past F into the air, the hole .244 out past the jaws' left side; the jaws as outlines, the stacks and the pin further in. From above: the drill in the hanger hole near the left end." }
-rpm = 1250
-feed = "{{process.drill_15_feed_per_min_mm:in.1f}} in/min"
+sizing = { kind = "tap_drill", tap = "tap-4-40" }
+instruction = "Same file, `M6 T4`: #43 drill through both hanger tap holes, pecks of {{process.drill_43_peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past F; set 2600. Cutting oil."
+diagram = { file = "diagrams/left-drill-43.svg", alt = "Section at the hanger taps from the right end: the #43 drill pecked through the bar into the air beside the stacks." }
+rpm = 2600
+feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.back_face_depth_mm}}"
-peck = "none"
+peck = { step_mm = 2.032, retract = "full" }
 milling_cuts = [
-  { name = "hanger drill", kind = "drill", phase = "finish", cutter_dia_mm = 4.572, flutes = 2, rpm = 1250, feed_mm_min = "{{process.drill_15_feed_per_min_mm}}", stations_mm = "{{cad.hanger_hole_station_mm}}" },
+  { name = "hanger drill", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2600, feed_mm_min = "{{process.drill_43_feed_per_min_mm}}", stations_mm = ["{{cad.hanger_tap_1_station_mm}}", "{{cad.hanger_tap_2_station_mm}}"] },
 ]
+
+[[setups.operations]]
+speed_kind = "other"
+tool = "tap-4-40"
+drilling = "none"
+sizing = "other"
+instruction = "Still clamped, spindle stopped: load the spring tap guide in the 1/2 in R8 collet, jog over each #43 hole in turn, and hand-tap both #4-40 UNC-2B THRU with cutting oil (1/4 turn forward, back to break the chip)."
+diagram = { file = "diagrams/left-tap-4-40.svg", alt = "Section at hanger tap 1 from the right end: #4-40 hand tap guided straight by the spring tap guide in the stopped spindle through the #43 hole into open air." }
+feed = "hand"
+inspection = "A #4-40 screw runs freely through both holes by hand. Binds: re-run the tap under the guide; still binds: scrap it and make another from Setup 1."
+gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Still clamped: the axle bore's station from the left end."
@@ -463,7 +485,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, the bar slid along the jaws to the left: the same stacks, F down, T against the FIXED jaw, the .125 pin along edge B, the stacks and the pin wholly between the jaws' sides, the sawn RIGHT end {{process.end_overhang_mm:in.2f}} out past the jaws' right side (the rule), the milled LEFT end out past their left side in the air. Tap it down onto the stacks along its length while closing the vise."
 datum = "Program mg-wheel-bar-04-right. `G54`: X0 the milled LEFT end (the pickup: the same end Setup 3 cut to X0), Y0 the fixed jaw's face (T), +Y toward it; Z0 the stacks' top (F), set from the miked thickness. The clamp holes at X {{cad.clamp_hole_1_station_in:.3f}} and {{cad.clamp_hole_2_station_in:.3f}} in, Y −{{cad.clamp_hole_1_height_in:.3f}} in; the right end to X {{process.length_target_mm:in.3f}} in."
-diagram = { file = "diagrams/right.svg", alt = "From the right end: the bar on the same stacks and pin as Setup 3, slid along the jaws; the 1/2 in end mill, to scale, in front of the right end, its side milling it to the length, its tip .020 under F, passing toward the fixed jaw. From above: the milled left end out in the air (X0, the pickup) with Setup 3's hanger hole and axle bore, the same end mill at the right end; the #9 drill has its own picture." }
+diagram = { file = "diagrams/right.svg", alt = "From the right end: the bar on the same stacks and pin as Setup 3, slid along the jaws; the 1/2 in end mill, to scale, in front of the right end, its side milling it to the length, its tip .020 under F, passing toward the fixed jaw. From above: the milled left end out in the air (X0, the pickup), the same end mill at the right end and the two clamp holes the #9 drills in its own picture." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.top_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.drill_9_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_9_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.top_width_mm}}", along_jaws_mm = "{{process.blank_length_max_mm}}", part_height_mm = "{{cad.back_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.right_clamp_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.right_clamp_start_mm}}", "{{process.right_clamp_end_mm}}"], section_mm = { y = "{{process.top_width_mm}}", z = "{{cad.back_face_depth_mm}}" }, vise_left = "start" }
@@ -538,7 +560,7 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp. Scrape the burr off both clamp holes' and the two Setup 3 holes' mouths on F and the back face, flush (no countersink), before Setup 5 grips across those faces."
+instruction = "Unclamp. Scrape the burr off both clamp holes' and all three Setup 3 holes' mouths (axle bore and both #4-40 hanger taps) on F and the back face, flush (no countersink), before Setup 5 grips across those faces."
 feed = "hand"
 inspection = "F and the back face flat at every hole: no burr stands proud (a fingernail drawn across each mouth). Proud: scrape it again."
 gauge_checks = "other"
@@ -606,10 +628,9 @@ inspection = "No burr stands proud of any face or end."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Hole sizes: the pin gauges in the hanger hole and in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore."
-inspection = "Hanger hole Ø{{cad.hanger_hole_dia_min_in:.3dot}}–{{cad.hanger_hole_dia_max_in:.3dot}}: the .180 pin enters (GO), the .184 does not (NO-GO). Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters, the .200 does not. Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. A GO that will not enter: turn that hole's own drill through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
+instruction = "Hole sizes: the pin gauges in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore; a #4-40 screw through both hanger taps."
+inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters, the .192 pin does not. Hanger taps: a #4-40 screw runs cleanly through both. A GO that will not enter: turn that hole's own drill or tap through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
 gauge_checks = [
-  { gauge = "pin-gauges", band_mm = "{{cad.hanger_hole_dia_band_mm}}" },
   { gauge = "pin-gauges", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
   { gauge = "pin-gauges", band_mm = "{{cad.axle_bore_dia_band_mm}}" },
 ]
@@ -621,7 +642,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clamp_hole_1_height_band_
 
 [[setups.operations]]
 instruction = "The clamp holes' stations from the left end, on the surface plate: stand the bar on its LEFT end, F held flat by hand against the side of a 1-2-3 block stood on end, the .196 pin in each clamp hole in turn; the height gauge on the top of the pin, less half its Ø (.098)."
-inspection = "Clamp hole 1 {{cad.clamp_hole_1_station_min_in:.3dot}}–{{cad.clamp_hole_1_station_max_in:.3dot}} and clamp hole 2 {{cad.clamp_hole_2_station_min_in:.3dot}}–{{cad.clamp_hole_2_station_max_in:.3dot}} from the left end. The hanger hole: the program's station from the same X0, its ±.010 band wider. Outside: scrap it and make another from Setup 1."
+inspection = "Clamp hole 1 {{cad.clamp_hole_1_station_min_in:.3dot}}–{{cad.clamp_hole_1_station_max_in:.3dot}} and clamp hole 2 {{cad.clamp_hole_2_station_min_in:.3dot}}–{{cad.clamp_hole_2_station_max_in:.3dot}} from the left end. The two #4-40 hanger taps: the program's stations from the same X0 (tap 1 ±.005, tap 2 ±.005). Outside: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.clamp_hole_1_station_band_mm}}" },
   { gauge = "height-gauge", band_mm = "{{cad.clamp_hole_2_station_band_mm}}" },

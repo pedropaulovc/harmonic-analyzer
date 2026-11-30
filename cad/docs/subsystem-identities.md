@@ -34,7 +34,7 @@ Components of a built-up part are the detail parts a finished part may be made f
 | `fr` / `FR` | Frame | 5 | 4 |
 | `mg` / `MG` | Magnifier | 10 | 4 |
 | `pd` / `PD` | Paper drive | 25 | 15 |
-| `pn` / `PN` | Pen | 5 | 7 |
+| `pn` / `PN` | Pen | 6 | 4 |
 | `ms` / `MS` | Measuring stick | 3 | 1 |
 | `sm` / `SM` | Summing | 4 | 6 |
 | `sh` / `SH` | Shared parts | 2 | 9 |
@@ -43,6 +43,7 @@ The vendor column counts machine vendor families. The 2026-10-20 shared-vendor c
 The 2026-11-18 floating-rocker ruling (#3114) retired the MHA-CH-VN-54 rocker bank spring and the MHA-CH-VN-56 rocker thrust washer: CH vendor families went from 7 to 5.
 The 2026-11-20 owner ruling on #2425 ("Variant of C ; I noticed there was a missing screw and an extra pin in current design; updated: C:\Users\pedro\Downloads\TransgearArmPlate.png") added the MHA-PD-28 knob bush, pressed into the flat MHA-PD-19 plate, and the MHA-PD-VN-71 knob cup screw, and retired the MHA-PD-VN-62 knob cup spring pin: PD parts went from 24 to 25, and PD vendor families stayed at 14.
 The 2026-11-26 owner ruling on #3738 moved the four MHA-PD-26 rack screws from 1/4 in 91794A055 (`sh-vn-fillister-screw-91794a055` `RackScrew`) to 1/2 in McMaster 91794A060 (`pd-vn-feed-rack-screw`, MHA-PD-VN-72), leaving `sh-vn-fillister-screw-91794a055` (MHA-SH-VN-59) with the three cut-to-fit disc screws: PD vendor families went from 14 to 15 and SH vendor families stayed at 9.
+The 2026-11-29 owner ruling (operation video 4/4 at 9:30) replaced the single rear-driven #8-32 hanger screw and double nuts (`pn-vn-hanger-screw` MHA-PN-VN-50, `pn-vn-pen-hanger-nut` MHA-PN-VN-54, `pn-vn-pen-hanger-jam-nut` MHA-PN-VN-55) with two front-driven shared #4-40 fillister screws (`sh-vn-fillister-screw-90280a108` MHA-SH-VN-52) and two vertically stacked shop-made 1/16 alignment pins (`pn-pen-hanger-pin` MHA-PN-08): PN fabricated parts went from 5 to 6 and PN vendor families went from 7 to 4.
 
 SH contains fabricated parts used directly by several assemblies, currently the front and back column clamps, `sh-column-clamp-front` (MHA-SH-01) and `sh-column-clamp-back` (MHA-SH-02), and the shared vendor parts listed under [Shared vendor families](#shared-vendor-families). Each keeps one shared identity. The wheel axle nut, `mg-vn-wheel-axle-nut`, is a vendor part by commercial-process evidence. HA holds the top assembly only: its two former parts, the measuring stick and its stop, moved into the MS category on 2026-10-09 when the stop was re-derived as a block, a plate and stock screws inside their own `ms-measuring-stick` sub-assembly.
 
@@ -254,6 +255,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | `pen-v-block` | MHA-053 | `pn-pen-v-block` | MHA-PN-005 | `pn-pen-v-block` | MHA-PN-05 |
 | retired part | `pen-wire` | MHA-100 | `pn-pen-wire` | MHA-PN-006 | — (replaced by the purchased wire, now `sh-vn-music-wire` `PenWire`, MHA-SH-VN-56) | MHA-PN-06 (retired; never reissued) |
 | part | — | — | `pn-pen-adjust-screw` | MHA-PN-007 | `pn-pen-adjust-screw` | MHA-PN-07 |
+| new part (2026-11-29) | — | — | — | — | `pn-pen-hanger-pin` | MHA-PN-08 |
 | part | `gooseneck` | MHA-032 | `sm-gooseneck` | MHA-SM-001 | `sm-gooseneck` | MHA-SM-01 |
 | part | `knife-mount` | MHA-037 | `sm-knife-mount` | MHA-SM-002 | `sm-knife-mount` | MHA-SM-02 |
 | part | `summing-lever` | MHA-073 | `sm-summing-lever` | MHA-SM-003 | `sm-summing-lever` | MHA-SM-03 |
@@ -263,7 +265,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | `channel-spring-installed` | MHA-011 | `vn-channel-spring-installed` | MHA-VN-004 | `ch-vn-channel-spring-installed` | MHA-CH-VN-50 |
 | part | `counter-spring` | MHA-019 | `vn-counter-spring` | MHA-VN-005 | `sm-vn-counter-spring` | MHA-SM-VN-51 |
 | part | `fillister-screw` | MHA-030 | `vn-fillister-screw` | MHA-VN-006 | `sh-vn-brass-fillister-screw` | MHA-SH-VN-51 |
-| part | `hanger-screw` | MHA-034 | `vn-hanger-screw` | MHA-VN-007 | `pn-vn-hanger-screw` | MHA-PN-VN-50 |
+| retired vendor part | `hanger-screw` | MHA-034 | `vn-hanger-screw` | MHA-VN-007 | — (replaced by 2× `sh-vn-fillister-screw-90280a108`, MHA-SH-VN-52) | MHA-PN-VN-50 (retired 2026-11-29; never reissued) |
 | retired part | `hex-bolt` | MHA-036 | `vn-hex-bolt` | MHA-VN-008 | — | — (retired; MHA-VN-008 never reissued) |
 | part | `lag-screw` | MHA-039 | `vn-lag-screw` | MHA-VN-009 | `fr-vn-lag-screw` | MHA-FR-VN-51 |
 | part | `pen-set-screw` | MHA-052 | `vn-pen-set-screw` | MHA-VN-010 | `pn-vn-pen-set-screw` | MHA-PN-VN-51 |
@@ -318,8 +320,8 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | — | — | `vn-pen-marker` | MHA-VN-065 | `pn-vn-pen-marker` | MHA-PN-VN-56 |
 | retired part | — | — | `vn-pen-rod-set-screw` | MHA-VN-061 | — (replaced by the shared `sh-vn-arbor-set-screw`, MHA-SH-VN-54) | MHA-PN-VN-52 (retired; never reissued) |
 | part | — | — | `vn-pen-adjust-nut` | MHA-VN-062 | `pn-vn-pen-adjust-nut` | MHA-PN-VN-53 |
-| part | — | — | `vn-pen-hanger-nut` | MHA-VN-063 | `pn-vn-pen-hanger-nut` | MHA-PN-VN-54 |
-| part | — | — | `vn-pen-hanger-jam-nut` | MHA-VN-064 | `pn-vn-pen-hanger-jam-nut` | MHA-PN-VN-55 |
+| retired vendor part | — | — | `vn-pen-hanger-nut` | MHA-VN-063 | — | MHA-PN-VN-54 (retired 2026-11-29; never reissued) |
+| retired vendor part | — | — | `vn-pen-hanger-jam-nut` | MHA-VN-064 | — | MHA-PN-VN-55 (retired 2026-11-29; never reissued) |
 | part | — | — | `vn-lever-wire` | MHA-VN-066 | `sh-vn-music-wire` (`LeverWire`) | MHA-SH-VN-56 |
 | part | — | — | `vn-pen-wire` | MHA-VN-067 | `sh-vn-music-wire` (`PenWire`) | MHA-SH-VN-56 |
 | retired vendor part | — | — | `vn-transgear-pivot-shim` | MHA-VN-069 | — | MHA-PD-VN-67 (retired 2026-10-31; never reissued) |
@@ -461,7 +463,7 @@ At the 2026-10-19 cutover, four category vendor families were in direct use by m
 |---|---|---|---|---|
 | `sh-vn-chain-link` | MHA-SH-VN-50 | McMaster-Carr 6261K171, sold by the foot | `InnerLink` 33; `OuterLink` 32 | `pd-paper-drive` (one cut 66-pitch loop closed by `pd-vn-chain-connecting-link` MHA-PD-VN-66, which stays parent-scoped: 6261K108 has one consumer; #2034 shortened it from 68 pitches) |
 | `sh-vn-brass-fillister-screw` | MHA-SH-VN-51 | McMaster-Carr 90114A511 | `Default` | `fr-frame`, `pd-paper-drive` (`dt-drive-train`'s one keeper-anchor screw gave way to MHA-DT-VN-70 on 2026-11-08) |
-| `sh-vn-fillister-screw-90280a108` | MHA-SH-VN-52 | McMaster-Carr 90280A108 | `Default` (foot's unshifted stock frame; the swing-stop's PROUD_LEN placement and application colours live in the consuming occurrences) | `dt-drive-train` (foot and swing-stop roles), `pd-paper-drive` (latch-hook screws) |
+| `sh-vn-fillister-screw-90280a108` | MHA-SH-VN-52 | McMaster-Carr 90280A108 | `Default` (foot's unshifted stock frame; the swing-stop's PROUD_LEN placement and application colours live in the consuming occurrences) | `dt-drive-train` (foot and swing-stop roles), `pd-paper-drive` (latch-hook screws), `pn-pen` (pen-hanger screws) |
 | `sh-vn-clamp-screw` | MHA-SH-VN-53 | McMaster-Carr 90280A201 | `Default` | `mg-magnifier`, `pd-paper-drive` |
 | `sh-vn-arbor-set-screw` | MHA-SH-VN-54 | McMaster-Carr 91375A106 | `Default` (alloy steel, Rockwell C45, black oxide, unchanged) | `ch-channel`, `dt-drive-train`, `pn-pen` (rod set screw) |
 | `sh-vn-thumb-screw` | MHA-SH-VN-55 | McMaster-Carr 91882A221 | `Default` | `mg-magnifier`, `ms-measuring-stick` |
@@ -730,3 +732,7 @@ A retired Number is never reused. A family added after a cutover takes the next 
 | changed | `ch-rocker-strap-tl-fixture` | MHA-CH-13-TL-00 | Owner ruling 2026-11-23: the kit is TL-01, TL-02, the bought TL-VN-52, four TL-VN-50 and TL-VN-51 (was with the made TL-03 until 2026-11-23); two parts made, not three |
 | added | `pd-vn-feed-rack-screw` | MHA-PD-VN-72 | Owner ruling 2026-11-26 ([#3738](https://github.com/pedropaulovc/harmonic-analyzer/issues/3738)): McMaster-Carr 91794A060 18-8 stainless #0-80 x 1/2 slotted fillister, x4; screws the MHA-PD-26 feed rack to the MHA-PD-27 bottom guide rail on .219 deep Ø.125 counterbores, replacing the `RackScrew` member of MHA-SH-VN-59; four spare screws become MHA-PD-00's transfer screws |
 | changed | `sh-vn-fillister-screw-91794a055` | MHA-SH-VN-59 | Owner ruling 2026-11-26 ([#3738](https://github.com/pedropaulovc/harmonic-analyzer/issues/3738)): narrowed to the three cut-to-fit MHA-PD-06 disc screws (`Default`, qty 3) after the four rack screws moved to MHA-PD-VN-72 |
+| added | `pn-pen-hanger-pin` | MHA-PN-08 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): two Ø1/16 x .37 in alignment pins cut from on-hand 1/16 in O1 drill rod (McMaster 8893K115), vertically stacked between the two hanger screws; match-drilled 1/16 through MHA-PN-02 and .25 deep into MHA-MG-08 at assembly, MHA-PN-02 opened to #52 for slip fit, pins bonded to the MHA-MG-08 hole floors with LOCTITE 638 |
+| retired | `pn-vn-hanger-screw` | MHA-PN-VN-50 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): replaced by two front-driven shared #4-40 x 3/8 fillister screws `sh-vn-fillister-screw-90280a108` (MHA-SH-VN-52) into tapped holes in MHA-MG-08; no registry, builder or drawing; stem and Number never reissued |
+| retired | `pn-vn-pen-hanger-nut` | MHA-PN-VN-54 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): the two MHA-SH-VN-52 screws thread directly into MHA-MG-08, so no #8-32 nut remains on the pen hanger; no registry, builder or drawing; stem and Number never reissued |
+| retired | `pn-vn-pen-hanger-jam-nut` | MHA-PN-VN-55 | Owner ruling 2026-11-29 (operation video 4/4 at 9:30): retired with MHA-PN-VN-50 and MHA-PN-VN-54; no registry, builder or drawing; stem and Number never reissued |

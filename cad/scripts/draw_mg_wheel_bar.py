@@ -2,15 +2,11 @@ r"""Create the curated machinist drawing for the magnifying-wheel bar.
 
 A .43 x .374 steel bar, 9.2 long (decimal-inch sheet), carrying the wheel axle
 and the pen-hanger strap.
-Four bores run along the depth (front-back), so the FRONT view (looking down the
-bore axis) shows them as circles: the drilled axle bore, 2x #8 clamp-screw
-clearance holes flanking the column and 1x #8 pen-hanger hole at the free end.
-The bar length + section, the axle bore's Ø + station from the left end, the
-screw holes' stations from the left end and the bore row's distance from the
-top face ride the imported model marks (the row and its stations on the
-part-hidden BoreRowReference sketch, shown in the front view); the depth is
-added across the right-view section; the screw holes' sizes ride native
-Hole Wizard callouts.
+The FRONT view (1:1) shows the bar length, section height, bore row drop,
+drilled 3/16 axle bore and 2x #8 clamp-screw clearance holes. DETAIL A (3:1,
+lower left) enlarges the left hanger end to show the 2x #4-40 UNC THRU tapped
+holes (.185 from left end, .400 pitch) and the 2x 1/16 x .25 blind alignment
+pin holes (match-drilled through MHA-PN-02 at assembly; REF stations/drops).
 
 Run with SolidWorks open::
 
@@ -20,14 +16,18 @@ Run with SolidWorks open::
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
+from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     auto_center_marks,
     dimension_name,
     place_view,
+    view_name,
 )
 
 from _check import check
@@ -37,23 +37,28 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
+    remove_notes_matching,
     stamp_drawing_summary,
 )
+from _drawing_detail_projection import settle_detail_projection
 from _drawing_dimension_import import curate_view_dimensions
-from _drawing_dimensions import assert_imported_precision
+from _drawing_dimensions import assert_imported_precision, set_reference_dimension
 from _drawing_edges import scan_view_edges
 import _drawing_hidden_sketches as hidden_sketches
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
+from _drawing_view_display import set_hidden_lines_removed
+from _drawing_projection import model_point_in_view
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
-from _drawing_view_display import set_hidden_lines_removed, set_hidden_lines_visible
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _printed_limits import drilled_limits, limits
+from _section_axis import position_section_caption
 from _session import run_build
 import _telemetry
 from _column_clamp_interface import BAR_DEPTH
@@ -72,10 +77,22 @@ from mg_wheel_bar_spec import (
     CLAMP_STATIONS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
-    HANGER_STATION,
+    HANGER_PIN_DRILL,
+    HANGER_PIN_DROPS,
+    HANGER_PIN_HOLE_DEPTH,
+    HANGER_PIN_HOLE_DEPTH_PLACES,
+    HANGER_PIN_HOLE_DIA,
+    HANGER_PIN_HOLE_PLACES,
+    HANGER_PIN_STATION,
+    HANGER_PIN_X,
+    HANGER_PIN_YS,
+    HANGER_SCREW_PITCH,
+    HANGER_SCREW_STATIONS,
+    HANGER_SCREW_X,
+    HANGER_TAP_DRILL_DIA,
+    HANGER_TAP_SPEC,
     LEFT_END_X,
-    PEN_HANGER_HOLE_DIA,
-    SCREW_HOLE_X,
+    PIN_REFERENCE_DIMENSIONS,
     UNIT,
 )
 
@@ -97,100 +114,121 @@ PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
 SHEET_SCALE = (1.0, 1.0)
-# Far enough right so left-end annotations clear the border.
-FRONT_CENTER = (0.161, 0.175)
-# Room between bar right end and end view for height and row-drop callouts.
-RIGHT_CENTER = (0.340, 0.175)
-# Isometric sits right of the front view's extension line and ~5 mm above the
-# title block.
-ISO_CENTER = (0.336, 0.098)
+DETAIL_SCALE = (3, 1)
+# Front view raised so the lower-left field cleanly holds 3:1 Detail A of the
+# hanger end (2x #4-40 taps + 2x 1/16 blind pin holes) with DETAIL A / SCALE
+# well above the bottom border, and the notes clear of the isometric view.
+FRONT_CENTER = (0.175, 0.196)
+RIGHT_CENTER = (0.340, 0.196)
+ISO_CENTER = (0.368, 0.120)
+DETAIL_CENTER = (0.130, 0.106)
+DETAIL_MODEL_CENTER_MM = (HANGER_PIN_X, BAR_TOP_ABOVE_ROW - BAR_SIDE / 2.0, 0.0)
+# R 12.2 mm puts both free-end corners (11.20 mm from centre) and both taps
+# cleanly inside the Detail A boundary with >= 1.0 mm model margin.
+DETAIL_RADIUS_MM = 12.2
 
 _HALF_LEN = BAR_LENGTH * SHEET_SCALE[0] / 2000.0
-LEFT_END = FRONT_CENTER[0] - _HALF_LEN
-RIGHT_END = FRONT_CENTER[0] + _HALF_LEN
-AXLE_BORE_SHEET_X = FRONT_CENTER[0] + AXLE_BORE_X * SHEET_SCALE[0] / 1000.0
-# The view centres the bar's outline.
+# Principal view is *Back (looking onto the -Z front face where pn-pen-hanger
+# mounts and the blind pin holes enter as visible solid geometry), so model -X
+# (the hanger end, LEFT_END_X = -117) sits on the RIGHT of the view and model
+# +X (the clamped end) sits on the LEFT.
+LEFT_END = FRONT_CENTER[0] + _HALF_LEN
+RIGHT_END = FRONT_CENTER[0] - _HALF_LEN
+AXLE_BORE_SHEET_X = FRONT_CENTER[0] - AXLE_BORE_X * SHEET_SCALE[0] / 1000.0
 _BAR_BOTTOM = FRONT_CENTER[1] - BAR_SIDE * SHEET_SCALE[1] / 2000.0
 _BAR_TOP = FRONT_CENTER[1] + BAR_SIDE * SHEET_SCALE[1] / 2000.0
 
 
 def _sheet_x(model_x: float) -> float:
-    return FRONT_CENTER[0] + model_x * SHEET_SCALE[0] / 1000.0
+    return FRONT_CENTER[0] - model_x * SHEET_SCALE[0] / 1000.0
 
 
-# Every station is a baseline dimension from the left end, stacked under the
-# bar shortest first (8 mm rows, text y), the overall length outermost, so no
-# dimension line crosses another's extension line. The rows stay below the bar
-# because the hole callouts' leaders come down from above.
+def _detail_xy(model_x: float, model_y: float) -> tuple[float, float]:
+    scale = DETAIL_SCALE[0] / DETAIL_SCALE[1]
+    return (
+        DETAIL_CENTER[0] - (model_x - DETAIL_MODEL_CENTER_MM[0]) * scale / 1000.0,
+        DETAIL_CENTER[1] + (model_y - DETAIL_MODEL_CENTER_MM[1]) * scale / 1000.0,
+    )
+
+
+_DETAIL_BAR_BOTTOM = _detail_xy(HANGER_PIN_X, BAR_TOP_ABOVE_ROW - BAR_SIDE)[1]
+_DETAIL_BAR_TOP = _detail_xy(HANGER_PIN_X, BAR_TOP_ABOVE_ROW)[1]
+_DETAIL_LEFT_END = _detail_xy(LEFT_END_X, 0.0)[0]
+_DETAIL_TAP1_X = _detail_xy(HANGER_SCREW_X[0], 0.0)[0]
+_DETAIL_TAP2_X = _detail_xy(HANGER_SCREW_X[1], 0.0)[0]
+_DETAIL_PIN_X = _detail_xy(HANGER_PIN_X, 0.0)[0]
+
+# Baseline stations stacked shortest-first under the front view (9 mm rows),
+# overall length outermost. Side and ClampRowFromTop sit on sheet LEFT off
+# RIGHT_END (model +X), where their model sketch geometry lives.
 FRONT_KEEP = {
-    # The hanger's 5 mm span is too short for its text: the value sits right
-    # of the hole's extension line, ending short of the axle bore's extension
-    # line.
-    "HangerStation": (LEFT_END + 0.030, _BAR_BOTTOM - 0.010),
-    "AxleBoreStation": ((LEFT_END + AXLE_BORE_SHEET_X) / 2.0, _BAR_BOTTOM - 0.030),
-    "ClampStation1": (LEFT_END + 0.082, _BAR_BOTTOM - 0.038),
-    "ClampStation2": (LEFT_END + 0.152, _BAR_BOTTOM - 0.046),
-    "Length": (FRONT_CENTER[0], _BAR_BOTTOM - 0.054),
-    # Bar height and shared 4-hole row drop off the right end (between bar and
-    # end view), sharing the top-face extension line: shorter row drop nearer
-    # the bar above top face, overall height outboard below bottom face.
-    "Side": (RIGHT_END + 0.040, _BAR_BOTTOM - 0.014),
-    "ClampRowFromTop": (RIGHT_END + 0.021, _BAR_TOP + 0.015),
-    # Up-right of the bore so the wide bond callout clears the hanger callout
-    # on the left and its shelf clears the clamp callout's top row below.
-    "AxleBoreDia": (AXLE_BORE_SHEET_X + 0.056, FRONT_CENTER[1] + 0.059),
+    "AxleBoreStation": ((LEFT_END + AXLE_BORE_SHEET_X) / 2.0, _BAR_BOTTOM - 0.012),
+    "ClampStation1": (LEFT_END - 0.082, _BAR_BOTTOM - 0.021),
+    "ClampStation2": (LEFT_END - 0.152, _BAR_BOTTOM - 0.030),
+    "Length": (FRONT_CENTER[0], _BAR_BOTTOM - 0.039),
+    "Side": (RIGHT_END - 0.032, _BAR_BOTTOM - 0.012),
+    "ClampRowFromTop": (RIGHT_END - 0.018, _BAR_TOP + 0.014),
+    "AxleBoreDia": (AXLE_BORE_SHEET_X + 0.020, FRONT_CENTER[1] + 0.052),
 }
-# The bar depth (the extrude's model dimension at the title block's .XXX, a
-# three-place size naming its stack) under the end view, its text right of the
-# extension lines: the callout is wider than the 9.5.
+DETAIL_KEEP = {
+    # Below Detail A (circle bottom at 0.0694): baseline stations from the right
+    # (free) end stacked shortest-first (.185, (.385), .585) at 10 mm pitch;
+    # DETAIL A caption sits below the lowest row, well above the bottom border.
+    "HangerStation1": ((_DETAIL_LEFT_END + _DETAIL_TAP1_X) / 2.0, _DETAIL_BAR_BOTTOM - 0.0256),
+    "HangerPinStation": (_DETAIL_TAP1_X - 0.002, _DETAIL_BAR_BOTTOM - 0.0356),
+    "HangerStation2": ((_DETAIL_PIN_X + _DETAIL_TAP2_X) / 2.0, _DETAIL_BAR_BOTTOM - 0.0456),
+    # Right of Detail A (off the free end): REF pin drops from top face ((.125), (.295)).
+    "HangerPinTopDrop1": (_DETAIL_LEFT_END + 0.020, _DETAIL_BAR_TOP + 0.006),
+    "HangerPinTopDrop2": (_DETAIL_LEFT_END + 0.030, _DETAIL_BAR_BOTTOM - 0.002),
+}
+DETAIL_CAPTION_XY = (DETAIL_CENTER[0], _DETAIL_BAR_BOTTOM - 0.0586)
 RIGHT_KEEP = {
     "BarDepth": (
         RIGHT_CENTER[0] + BAR_DEPTH / 2000.0 + 0.034,
         RIGHT_CENTER[1] - BAR_SIDE / 2000.0 - 0.014,
     ),
 }
-# Native Hole Wizard callouts above the bar: hanger left of the axle bore,
-# clamps between the bore and the row-drop text.
-HANGER_CALLOUT_XY = (_sheet_x(SCREW_HOLE_X) + 0.025, FRONT_CENTER[1] + 0.035)
-CLAMP_CALLOUT_XY = (_sheet_x(CLAMP_HOLE_X[0]) + 0.010, FRONT_CENTER[1] + 0.035)
-# Each clearance hole's native drill size prints .XXX.
+# Native Hole Wizard callouts: 2X #4-40 UNC THRU tap callout above/left of
+# Detail A, 2X 1/16 x .25 blind pin callout left of Detail A, and 2X #8 clamp
+# clearance callout above the front view.
+HANGER_TAP_CALLOUT_XY = (0.056, 0.138)
+HANGER_PIN_CALLOUT_XY = (0.056, 0.098)
+CLAMP_CALLOUT_XY = (_sheet_x(CLAMP_HOLE_X[0]) - 0.010, FRONT_CENTER[1] + 0.028)
 HOLE_CALLOUT_PRECISION = {"hw-diam": 3}
-# The clamp screw line's drill-wander shortfall at the worst corner, 0.0527
-# (test_mg_wheel_bar_drawing derives it from the clamp's own modules, which
-# stay out of this part's recipe), stated rounded up as a plain fact (rule
-# 20): mg-wheel-bar RV-08. Numbered, the clamp holes' callout pointing to it
-# (mg_wheel_bar_callouts.CLAMP_HOLE_CALLOUT). Under the front view's
-# dimensions, left of the title block.
-SCREW_LINE_NOTE = (
-    "1. EACH .196 HOLE TO ITS MHA-SH-02 TAP:\n"
-    "   OFFSET UP TO .003 OVER #8 SCREW CLEARANCE."
-)
-SCREW_LINE_NOTE_XY = (0.040, 0.095)
-# The sheet's one manufacturing note, for the feature export (export_features
-# reads DRAWING_NOTES from the drawing when neither a notes module nor the
-# spec declares them, so the part's recipe does not re-key on it).
-DRAWING_NOTES = SCREW_LINE_NOTE
-# The one native through extent reads DRILL THRU ALL, after the size
-# (rule 26: size, then process, then depth).
+TAP_CALLOUT_PRECISION = {"hw-tapdrldia": 3}
+_TAP_DRILL_VARIABLES = ("hw-tapdrldia", "hw-thrutapdrldia")
+PIN_CALLOUT_PRECISION = {
+    "hw-diam": HANGER_PIN_HOLE_PLACES,
+    "hw-depth": HANGER_PIN_HOLE_DEPTH_PLACES,
+}
+
+SCREW_LINE_NOTE = callouts.SCREW_LINE_NOTE
+PIN_HOLE_NOTE = callouts.PIN_HOLE_NOTE
+DRAWING_NOTES = callouts.DRAWING_NOTES
+NOTES_XY = (0.204, 0.112)
+
 DRILL_EXTENT = "DRILL <hw-thru>"
-# Each mate prints under its value, authored on the part's dimension
-# (mg_wheel_bar_callouts): the bore's press fit on the axle and the depth's
-# axle-end stack.
+DRILL_PROCESS = "DRILL"
+_TAP_DRILL_TOKENS = ("<hw-tapdrldia>", "<hw-thrutapdrldia>")
+_NATIVE_COUNT = re.compile(r"<NUM_INST>\s*X\s*")
+_THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
+
 DRAWING_PRECISION_BY_NAME = {
     name: places
     for names in DRAWING_PRECISION.values()
     for name, places in names.items()
 }
 
-# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
-# part frame: bar along X centred on origin (left end at LEFT_END_X), +Y up
-# (bore row at y = 0, top face at BAR_TOP_ABOVE_ROW), +Z through depth (front
-# face at -BAR_DEPTH/2, bores entering along +Z). Stations run from left end,
-# row from top face; bands follow printed precision rows and native callouts.
+# Feature-export declarations (export_features; cad/docs/pipeline/
+# features-travelers.md).
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_mg_wheel_bar"
 _GEOM = "mg_wheel_bar_geom"
-_FRAME = ((_GEOM, "LEFT_END_X"), (_GEOM, "BAR_TOP_ABOVE_ROW"), ("_column_clamp_interface", "BAR_DEPTH"))
+_FRAME = (
+    (_GEOM, "LEFT_END_X"),
+    (_GEOM, "BAR_TOP_ABOVE_ROW"),
+    ("_column_clamp_interface", "BAR_DEPTH"),
+)
 _TOP_Y = BAR_TOP_ABOVE_ROW
 _BOTTOM_Y = BAR_TOP_ABOVE_ROW - BAR_SIDE
 _FRONT_Z = -BAR_DEPTH / 2.0
@@ -212,7 +250,6 @@ requirement(
     requirements=("plane",),
     fields={"plane": (_plane("x", LEFT_END_X), _FRAME)},
 )
-# The length 9.2 (FRONT_KEEP "Length"), from the left end.
 requirement(
     "right_end",
     kind="face",
@@ -229,7 +266,6 @@ requirement(
     },
     precision={"length": _P["Length"]},
 )
-# The top face: the bore row hangs from it (FRONT_KEEP "ClampRowFromTop").
 requirement(
     "top_face",
     kind="face",
@@ -237,7 +273,6 @@ requirement(
     requirements=("plane",),
     fields={"plane": (_plane("y", _TOP_Y), _FRAME)},
 )
-# The height .43 from the top face (FRONT_KEEP "Side").
 requirement(
     "bottom_face",
     kind="face",
@@ -261,7 +296,6 @@ requirement(
     requirements=("plane",),
     fields={"plane": (_plane("z", _FRONT_Z), _FRAME)},
 )
-# The depth .374 at .XXX naming its axle-end stack (RIGHT_KEEP "BarDepth").
 requirement(
     "back_face",
     kind="face",
@@ -286,8 +320,6 @@ requirement(
     },
     precision={"depth": _P["BarDepth"]},
 )
-# The bore row, every hole on it .197 from the top face (FRONT_KEEP
-# "ClampRowFromTop": printed once, at the clamp pair, for all four holes).
 _ROW = (
     limits(BORE_ROW_FROM_TOP, _P["ClampRowFromTop"], unit=UNIT),
     ("BORE_ROW_FROM_TOP", (_GEOM, "UNIT"), (_SELF, "FRONT_KEEP")),
@@ -297,10 +329,6 @@ _ROW_FIELDS: dict[str, Any] = {
     "height_nominal": (BORE_ROW_FROM_TOP, ("BORE_ROW_FROM_TOP",)),
     "height_from": ("top_face", ((_SELF, "FRONT_KEEP"),)),
 }
-# The drilled axle bore: 3/16 DRILL THRU under the DRILLED HOLES row (owner
-# ruling 2026-11-24, fit audit question 18; FRONT_KEEP "AxleBoreDia"), the
-# MHA-MG-07 axle bonded in it, its least wall; 2.40 from the left end
-# (FRONT_KEEP "AxleBoreStation").
 requirement(
     "axle_bore",
     kind="hole",
@@ -334,44 +362,112 @@ requirement(
         "height": _P["ClampRowFromTop"],
     },
 )
-# The pen-hanger hole: native Ø.180 DRILL THRU ALL (HOLE_CALLOUT_PRECISION),
-# its least end wall; .20 from the left end (FRONT_KEEP "HangerStation").
-requirement(
-    "hanger_hole",
-    kind="hole",
-    faces=(CylinderFace(PEN_HANGER_HOLE_DIA),),
-    requirements=("dia", "thru", "station", "height"),
-    fields={
-        "at": ([SCREW_HOLE_X, 0.0, _FRONT_Z], ((_GEOM, "SCREW_HOLE_X"), *_FRAME)),
-        "axis": (_INTO_FRONT, _FRAME),
-        "dia": (
-            drilled_limits(PEN_HANGER_HOLE_DIA, HOLE_CALLOUT_PRECISION["hw-diam"], unit=UNIT),
-            ((_GEOM, "PEN_HANGER_HOLE_DIA"), (_GEOM, "UNIT"), (_SELF, "HOLE_CALLOUT_PRECISION")),
-        ),
-        "nominal_dia": (PEN_HANGER_HOLE_DIA, ((_GEOM, "PEN_HANGER_HOLE_DIA"),)),
-        "thru": (True, ((_SELF, "DRILL_EXTENT"),)),
-        "process": ("drill", ((_SELF, "DRILL_EXTENT"),)),
-        "callout": (
-            callouts.HANGER_HOLE_CALLOUT,
-            (("mg_wheel_bar_callouts", "HANGER_HOLE_CALLOUT"),),
-        ),
-        "station": (
-            limits(HANGER_STATION, _P["HangerStation"], unit=UNIT),
-            ((_GEOM, "HANGER_STATION"), (_GEOM, "UNIT"), (_SELF, "FRONT_KEEP")),
-        ),
-        "station_nominal": (HANGER_STATION, ((_GEOM, "HANGER_STATION"),)),
-        "station_from": ("left_end", ((_SELF, "FRONT_KEEP"),)),
-        **_ROW_FIELDS,
-    },
-    precision={
-        "dia": HOLE_CALLOUT_PRECISION["hw-diam"],
-        "station": _P["HangerStation"],
-        "height": _P["ClampRowFromTop"],
-    },
-)
-# The two clamp-screw holes: native 2X Ø.196 DRILL THRU ALL, clearing the
-# MHA-SH-02 taps (note 1), their least wall; 7.382 and 8.760 from the left
-# end at the title block's .XXX (FRONT_KEEP "ClampStation1/2").
+# 2X #4-40 UNC-2B THRU pen-hanger taps on the bore row: baseline stations
+# .185 +/-.005 and .585 +/-.005 from left end.
+for _index, (_x, _station, _dim_name) in enumerate(
+    zip(
+        HANGER_SCREW_X,
+        HANGER_SCREW_STATIONS,
+        ("HangerStation1", "HangerStation2"),
+        strict=True,
+    ),
+    1,
+):
+    requirement(
+        f"hanger_tap_{_index}",
+        kind="threaded_hole",
+        faces=(CylinderFace(HANGER_TAP_DRILL_DIA, contains_x_mm=_x),),
+        requirements=("thread", "dia", "thru", "station", "height"),
+        fields={
+            "at": ([_x, 0.0, _FRONT_Z], ((_GEOM, "HANGER_SCREW_X"), *_FRAME)),
+            "axis": (_INTO_FRONT, _FRAME),
+            "thread": (
+                f"{HANGER_TAP_SPEC.size} UNC-{HANGER_TAP_SPEC.thread_class}",
+                ((_GEOM, "HANGER_TAP_SPEC"),),
+            ),
+            "dia": (
+                drilled_limits(
+                    HANGER_TAP_DRILL_DIA, TAP_CALLOUT_PRECISION["hw-tapdrldia"], unit=UNIT
+                ),
+                ((_GEOM, "HANGER_TAP_DRILL_DIA"), (_GEOM, "UNIT"), (_SELF, "TAP_CALLOUT_PRECISION")),
+            ),
+            "nominal_dia": (HANGER_TAP_DRILL_DIA, ((_GEOM, "HANGER_TAP_DRILL_DIA"),)),
+            "thru": (True, ((_GEOM, "HANGER_TAP_SPEC"),)),
+            "station": (
+                limits(_station, _P[_dim_name], unit=UNIT),
+                ((_GEOM, "HANGER_SCREW_STATIONS"), (_GEOM, "UNIT"), (_SELF, "DETAIL_KEEP")),
+            ),
+            "station_nominal": (_station, ((_GEOM, "HANGER_SCREW_STATIONS"),)),
+            "station_from": ("left_end", ((_SELF, "DETAIL_KEEP"),)),
+            **_ROW_FIELDS,
+        },
+        precision={
+            "dia": TAP_CALLOUT_PRECISION["hw-tapdrldia"],
+            "station": _P[_dim_name],
+            "height": _P["ClampRowFromTop"],
+        },
+    )
+# 2X 1/16 x .25 blind alignment pin holes: native Hole Wizard feature,
+# match-drilled through MHA-PN-02 at assembly; MHA-PN-08 pins bonded with
+# LOCTITE 638 (Note 2).
+for _index, (_y, _drop, _drop_name) in enumerate(
+    zip(
+        HANGER_PIN_YS,
+        HANGER_PIN_DROPS,
+        ("HangerPinTopDrop1", "HangerPinTopDrop2"),
+        strict=True,
+    ),
+    1,
+):
+    requirement(
+        f"hanger_pin_{_index}",
+        kind="hole",
+        faces=(CylinderFace(HANGER_PIN_HOLE_DIA, contains_y_mm=_y),),
+        requirements=("dia", "depth", "process"),
+        fields={
+            "at": (
+                [HANGER_PIN_X, _y, _FRONT_Z],
+                ((_GEOM, "HANGER_PIN_X"), (_GEOM, "HANGER_PIN_YS"), *_FRAME),
+            ),
+            "axis": (_INTO_FRONT, _FRAME),
+            "dia": (
+                drilled_limits(
+                    HANGER_PIN_HOLE_DIA, PIN_CALLOUT_PRECISION["hw-diam"], unit=UNIT
+                ),
+                ((_GEOM, "HANGER_PIN_HOLE_DIA"), (_GEOM, "UNIT"), (_SELF, "PIN_CALLOUT_PRECISION")),
+            ),
+            "nominal_dia": (HANGER_PIN_HOLE_DIA, ((_GEOM, "HANGER_PIN_HOLE_DIA"),)),
+            "process": ("drill", ((_GEOM, "HANGER_PIN_SPEC"),)),
+            "drill": (HANGER_PIN_DRILL, ((_GEOM, "HANGER_PIN_DRILL"),)),
+            "depth": (
+                limits(
+                    HANGER_PIN_HOLE_DEPTH, PIN_CALLOUT_PRECISION["hw-depth"], unit=UNIT
+                ),
+                (
+                    (_GEOM, "HANGER_PIN_HOLE_DEPTH"),
+                    (_GEOM, "UNIT"),
+                    (_SELF, "PIN_CALLOUT_PRECISION"),
+                ),
+            ),
+            "depth_nominal": (HANGER_PIN_HOLE_DEPTH, ((_GEOM, "HANGER_PIN_HOLE_DEPTH"),)),
+            "station_ref": (HANGER_PIN_STATION, ((_GEOM, "HANGER_PIN_STATION"), (_SELF, "DETAIL_KEEP"))),
+            "station_ref_from": ("left_end", ((_SELF, "DETAIL_KEEP"),)),
+            "height_ref": (_drop, ((_GEOM, "HANGER_PIN_DROPS"), (_SELF, "DETAIL_KEEP"))),
+            "height_ref_from": ("top_face", ((_SELF, "DETAIL_KEEP"),)),
+            "made_at": ("assembly", ((_SELF, "PIN_HOLE_NOTE"),)),
+            "transfer": (PIN_HOLE_NOTE, ((_SELF, "PIN_HOLE_NOTE"),)),
+            "callout": (
+                callouts.HANGER_PIN_CALLOUT,
+                (("mg_wheel_bar_callouts", "HANGER_PIN_CALLOUT"),),
+            ),
+        },
+        precision={
+            "dia": PIN_CALLOUT_PRECISION["hw-diam"],
+            "depth": PIN_CALLOUT_PRECISION["hw-depth"],
+            "station_ref": _P["HangerPinStation"],
+            "height_ref": _P[_drop_name],
+        },
+    )
 for _index, (_x, _station) in enumerate(zip(CLAMP_HOLE_X, CLAMP_STATIONS, strict=True), 1):
     _name = f"ClampStation{_index}"
     requirement(
@@ -410,14 +506,72 @@ for _index, (_x, _station) in enumerate(zip(CLAMP_HOLE_X, CLAMP_STATIONS, strict
     )
 
 
+def tap_callout_definitions(
+    definitions: dict[int, str], *, count: str = "2X"
+) -> dict[int, str]:
+    """Format a native THRU tap callout's definition parts (5..8): DRILL after
+    the drill's Ø, title-block thread class omitted, count opening first row."""
+    if set(definitions) != {5, 6, 7, 8}:
+        raise RuntimeError(f"unexpected tap callout parts: {definitions!r}")
+    joined = "\n".join(definitions.values())
+    drills = [token for token in _TAP_DRILL_TOKENS if token in joined]
+    if len(drills) != 1 or joined.count(drills[0]) != 1:
+        raise RuntimeError(f"tap callout has no single drill size: {definitions!r}")
+    if DRILL_PROCESS in joined:
+        raise RuntimeError(f"tap callout already carries its rows: {definitions!r}")
+    (drill,) = drills
+    updated = {
+        key: text.replace(drill, f"{drill} {DRILL_PROCESS}", 1)
+        for key, text in definitions.items()
+    }
+    thread_parts = [
+        key for key, text in updated.items() if "<hw-threadclass>" in text.lower()
+    ]
+    if len(thread_parts) != 1:
+        raise RuntimeError(f"tap thread line is not in one callout part: {updated!r}")
+    tkey = thread_parts[0]
+    updated[tkey] = re.sub(r" {2,}", " ", _THREAD_CLASS.sub(" ", updated[tkey])).rstrip()
+    owners = [key for key, text in updated.items() if _NATIVE_COUNT.search(text)]
+    if len(owners) > 1:
+        raise RuntimeError(f"tap callout carries more than one count: {updated!r}")
+    for owner in owners:
+        updated[owner] = _NATIVE_COUNT.sub("", updated[owner], count=1)
+    first = next(key for key in (5, 6, 7, 8) if updated[key].strip())
+    updated[first] = f"{count} {updated[first].lstrip()}"
+    return updated
+
+
+@_telemetry.traced("drawing.mg_wheel_bar.format_tap_callout", label_param="label")
+def _format_tap_callout(display: Any, *, label: str) -> None:
+    display = _early_bound(display, "IDisplayDimension")
+    definitions = {part: str(display.GetText(part) or "") for part in (5, 6, 7, 8)}
+    updated = tap_callout_definitions(definitions, count="2X")
+    for definition, writable in ((5, 1), (6, 2), (7, 3), (8, 4)):
+        if updated[definition] != definitions[definition]:
+            display.SetText(writable, updated[definition])
+    persisted = {part: str(display.GetText(part) or "") for part in (5, 6, 7, 8)}
+    resolved = "\n".join(str(display.GetText(part) or "") for part in (1, 2, 3, 4))
+    if persisted != updated or resolved.count("DRILL") != 1:
+        raise RuntimeError(
+            f"{label}: tap callout did not persist: {persisted!r}, resolved {resolved!r}"
+        )
+
+
+def _set_tap_drill_precision(display: Any, *, label: str) -> None:
+    """Print the tap callout's drill diameter at three places using whichever
+    native variable (hw-tapdrldia or hw-thrutapdrldia) the feature exposes."""
+    native = _early_bound(display, "IDisplayDimension")
+    definition = "\n".join(str(native.GetText(part) or "") for part in (5, 6, 7, 8))
+    names = [name for name in _TAP_DRILL_VARIABLES if f"<{name}>" in definition]
+    if len(names) != 1:
+        raise RuntimeError(f"{label}: no single tap drill variable in {definition!r}")
+    set_hole_callout_precision(
+        display, {names[0]: TAP_CALLOUT_PRECISION["hw-tapdrldia"]}, label=label
+    )
+
+
 @_telemetry.traced("drawing.mg_wheel_bar.part_authored_text")
 def _assert_part_authored_text(adapter: Any, annotations: list[Any]) -> None:
-    """Every imported dimension prints the text lanes its part authored.
-
-    The mates print nowhere else on the sheet, so a lost lane must fail the
-    drawing.  Read-only: text set from the sheet would write through to the
-    source part (#1942).
-    """
     wanted = callouts.authored_by_name()
     displays: dict[str, list[Any]] = {name: [] for name in wanted}
     for annotation in annotations:
@@ -450,20 +604,11 @@ def _assert_part_authored_text(adapter: Any, annotations: list[Any]) -> None:
 
 @_telemetry.traced("drawing.mg_wheel_bar.hole_callout_below", label_param="label")
 def _add_below_rows(display: Any, rows: str, *, label: str) -> None:
-    """Hang ``rows`` under a native hole callout (a drawing annotation, not an
-    imported model dimension), after any native below text.
-
-    swDimensionTextCalloutBelowDefinition (8) pairs with the writable
-    swDimensionTextCalloutBelow (4); the prefix, size and depth definitions
-    stay untouched, so the Hole Wizard variables stay associative
-    (draw_ch_channel_lever._name_hole_mate)."""
     display = _early_bound(display, "IDisplayDimension")
     definitions = {part: str(display.GetText(part) or "") for part in (5, 6, 7)}
     below = str(display.GetText(8) or "").rstrip()
     updated = f"{below}\n{rows}" if below else rows
     display.SetText(callouts.CALLOUT_BELOW, updated)
-    # The definition (8) holds any native variable verbatim; the resolved
-    # text (4) holds its value, so only the appended literal rows must end it.
     definition = callouts.callout_rows(str(display.GetText(8) or ""))
     resolved = callouts.callout_rows(str(display.GetText(callouts.CALLOUT_BELOW) or ""))
     appended = callouts.callout_rows(rows)
@@ -483,11 +628,6 @@ def _add_below_rows(display: Any, rows: str, *, label: str) -> None:
 
 @_telemetry.traced("drawing.mg_wheel_bar.drill_extent", label_param="label")
 def _drill_after_size(display: Any, *, label: str) -> None:
-    """Put DRILL between the native size and its through extent.
-
-    Only the one ``<hw-thru>`` token's definition text changes, so the
-    quantity, diameter and extent stay Hole Wizard variables
-    (draw_fr_top_frame._set_hanger_hole_callout)."""
     display = _early_bound(display, "IDisplayDimension")
     definitions = {part: str(display.GetText(part) or "") for part in (5, 6, 7, 8)}
     native = "\n".join(definitions.values())
@@ -512,23 +652,131 @@ def _drill_after_size(display: Any, *, label: str) -> None:
         )
 
 
-def _hole_rims(front: Any) -> list[Any]:
-    """The hanger hole's and the first clamp hole's rims, picked as entities:
-    the front view looks onto the model's +Z (back) face."""
-    edges = scan_view_edges(front, label="wheel-bar front")
-    return [
-        edges.circle_at(
-            (x, 0.0, BAR_DEPTH / 2.0),
-            dia / 2.0,
-            axis=(0.0, 0.0, 1.0),
-            label=label,
-            radius_tol_mm=0.025,
-        ).edge
-        for x, dia, label in (
-            (SCREW_HOLE_X, PEN_HANGER_HOLE_DIA, "pen-hanger hole rim"),
-            (CLAMP_HOLE_X[0], CLAMP_HOLE_DIA, "first clamp hole rim"),
+@_telemetry.traced("drawing.mg_wheel_bar.blind_drill_callout", label_param="label")
+def _format_blind_drill_callout(display: Any, *, drill_label: str, label: str) -> None:
+    """Insert ``<drill_label> DRILL`` after ``<hw-diam>`` on a native blind
+    Hole Wizard callout while preserving ``<HOLE-DEPTH> <hw-depth>`` natively."""
+    display = _early_bound(display, "IDisplayDimension")
+    definitions = {part: str(display.GetText(part) or "") for part in (5, 6, 7, 8)}
+    native = "\n".join(definitions.values())
+    if (
+        native.count("<hw-diam>") != 1
+        or native.count("<hw-depth>") != 1
+        or "DRILL" in native
+    ):
+        raise RuntimeError(f"{label}: unexpected blind drill callout {definitions!r}")
+    process = f"{drill_label} {DRILL_PROCESS}"
+    updated = {
+        part: text.replace("<hw-diam>", f"<hw-diam>\n{process}")
+        for part, text in definitions.items()
+    }
+    for definition, writable in ((5, 1), (6, 2), (7, 3), (8, 4)):
+        if updated[definition] != definitions[definition]:
+            display.SetText(writable, updated[definition])
+    persisted = {part: str(display.GetText(part) or "") for part in (5, 6, 7, 8)}
+    resolved = "\n".join(str(display.GetText(part) or "") for part in (1, 2, 3, 4))
+    if persisted != updated or resolved.count(process) != 1:
+        raise RuntimeError(
+            f"{label}: blind drill callout did not persist: {persisted!r}, resolved {resolved!r}"
         )
+
+
+def _create_detail_view(
+    adapter: Any,
+    parent_view: Any,
+    *,
+    model_center_mm: tuple[float, float, float],
+    radius_mm: float,
+    view_xy: tuple[float, float],
+    detail_label: str,
+    scale: tuple[int, int],
+    label: str,
+) -> Any:
+    draw = adapter.currentModel
+    ddoc = _early_bound(draw, "IDrawingDoc")
+    sketch_manager = _early_bound(draw.SketchManager, "ISketchManager")
+    if not ddoc.ActivateView(view_name(adapter, parent_view)):
+        raise RuntimeError(f"failed to activate detail parent view ({label})")
+    draw.ClearSelection2(True)
+    center_m = tuple(value / 1000.0 for value in model_center_mm)
+    rim_m = (center_m[0] + radius_mm / 1000.0, center_m[1], center_m[2])
+    sheet = [
+        model_point_in_view(adapter, parent_view, point, label=f"{label} {name}")
+        for name, point in (("centre", center_m), ("rim", rim_m))
     ]
+    sketch = _early_bound(_early_bound(parent_view, "IView").GetSketch(), "ISketch")
+    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
+    math_utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
+    points = []
+    for x, y in sheet:
+        point = _early_bound(
+            math_utility.CreatePoint(double_array([float(x), float(y), 0.0])),
+            "IMathPoint",
+        )
+        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
+        points.append(tuple(float(value) for value in projected.ArrayData))
+    previous_add_to_db = bool(sketch_manager.AddToDB)
+    sketch_manager.AddToDB = True
+    try:
+        circle = sketch_manager.CreateCircle(*points[0], *points[1])
+    finally:
+        sketch_manager.AddToDB = previous_add_to_db
+    if circle is None:
+        raise RuntimeError(f"failed to sketch the detail circle ({label})")
+    selection_manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    selection_data = selection_manager.CreateSelectData()
+    selection_data.View = parent_view
+    selectable = _sw_type_info.early_bound_or_flag(circle, "ISketchSegment", "Select4")
+    if not selectable.Select4(False, selection_data):
+        raise RuntimeError(f"failed to select the detail circle ({label})")
+    detail = ddoc.CreateDetailViewAt4(
+        float(view_xy[0]),
+        float(view_xy[1]),
+        0.0,
+        0,  # swDetViewSTANDARD
+        float(scale[0]),
+        float(scale[1]),
+        detail_label,
+        1,  # swDetCircleCIRCLE
+        True,  # FullOutline
+        False,  # JaggedOutline
+        False,  # NoOutline
+        5,
+    )
+    draw.ClearSelection2(True)
+    if detail is None:
+        raise RuntimeError(f"CreateDetailViewAt4 returned no view ({label})")
+    detail = _sw_type_info.early_bound_or_flag(
+        detail, "IView", "SetViewPosition", "Position"
+    )
+    rebuild_drawing(adapter, label=f"create detail view {detail_label}")
+    landed = view_xy
+    for _attempt in range(4):
+        outline = tuple(float(v) for v in detail.GetOutline())
+        landed = ((outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0)
+        anchor = tuple(float(v) for v in detail.Position)
+        if max(abs(landed[0] - view_xy[0]), abs(landed[1] - view_xy[1])) < 0.0002:
+            break
+        moved = (
+            anchor[0] + view_xy[0] - landed[0],
+            anchor[1] + view_xy[1] - landed[1],
+        )
+        if not detail.SetViewPosition(double_array(list(moved)), False):
+            raise RuntimeError(f"failed to position the detail view ({label})")
+        rebuild_drawing(adapter, label=f"place detail view {detail_label}")
+    else:
+        raise RuntimeError(
+            f"detail {detail_label} outline centre stayed at {landed}, requested {view_xy}"
+        )
+    settle_detail_projection(
+        adapter,
+        detail,
+        center_m,
+        ink_xy=landed,
+        tolerance_xy=(0.0005, 0.0005),
+        label=f"detail {detail_label}",
+    )
+    return detail
 
 
 def build(adapter: Any) -> dict[str, str]:
@@ -536,8 +784,9 @@ def build(adapter: Any) -> dict[str, str]:
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
 
     check("open wheel-bar source", adapter.open_model(str(SOURCE)))
+    part_model = adapter.currentModel
     read_required_properties(
-        adapter.currentModel,
+        part_model,
         (
             "Number",
             "Revision",
@@ -569,88 +818,168 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Wheel Bar Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "wheel bar; steel support bar; drilled axle bore; clearance holes",
+            3: "wheel bar; steel support bar; drilled axle bore; tapped and clearance holes",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
 
-    front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
-    right = place_view(adapter, str(SOURCE), "*Right", *RIGHT_CENTER, scale=(1, 1))
+    # *Back looks onto the model's -Z (bar front) face where pn-pen-hanger
+    # mounts and the blind 1/16 pin holes enter as visible solid circles.
+    front = place_view(adapter, str(SOURCE), "*Back", *FRONT_CENTER, scale=(1, 1))
+    right = place_view(adapter, str(SOURCE), "*Left", *RIGHT_CENTER, scale=(1, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 2))
     set_hidden_lines_removed(adapter, iso)
-    # Front carries the hole circles; the end view's hidden bores only repeat
-    # the THRU callouts, so it is drawn hidden-lines-removed.
-    set_hidden_lines_visible(adapter, front)
+    set_hidden_lines_removed(adapter, front)
     set_hidden_lines_removed(adapter, right)
 
-    # The front view shows the part-hidden BoreRowReference sketch that owns
-    # the row's drop from the top face and the screw-hole stations
-    # (_drawing_hidden_sketches).
-    annotations = [
-        *hidden_sketches.curate_view_dimensions(
+    front_annotations = hidden_sketches.curate_view_dimensions(
+        adapter,
+        front,
+        keep=FRONT_KEEP,
+        view_label="front",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
+    right_annotations = curate_view_dimensions(
+        adapter,
+        right,
+        keep=RIGHT_KEEP,
+        view_label="right",
+        dimensions_by_feature=DRAWING_DIMENSIONS,
+    )
+    with hidden_sketches.part_sketches_shown(
+        adapter,
+        part_model,
+        ("BoreRowReference",),
+        label="hanger detail",
+        base_view=front,
+    ):
+        detail = _create_detail_view(
             adapter,
             front,
-            keep=FRONT_KEEP,
-            view_label="front",
-            dimensions_by_feature=DRAWING_DIMENSIONS,
-        ),
-        *curate_view_dimensions(
+            model_center_mm=DETAIL_MODEL_CENTER_MM,
+            radius_mm=DETAIL_RADIUS_MM,
+            view_xy=DETAIL_CENTER,
+            detail_label="A",
+            scale=DETAIL_SCALE,
+            label="hanger end detail A",
+        )
+        set_hidden_lines_removed(adapter, detail)
+        detail_annotations = hidden_sketches.curate_view_dimensions(
             adapter,
-            right,
-            keep=RIGHT_KEEP,
-            view_label="right",
+            detail,
+            keep=DETAIL_KEEP,
+            view_label="detail A",
             dimensions_by_feature=DRAWING_DIMENSIONS,
-        ),
-    ]
+        )
+    position_section_caption(adapter, detail, DETAIL_CAPTION_XY, label="detail A")
+
+    for annotation in detail_annotations:
+        name = dimension_name(adapter, annotation)
+        if name in PIN_REFERENCE_DIMENSIONS:
+            set_reference_dimension(adapter, annotation, label=f"pin ref {name}")
+
+    annotations = [*front_annotations, *right_annotations, *detail_annotations]
     _assert_part_authored_text(adapter, annotations)
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     if not auto_center_marks(adapter, front, holes=True, size=0.0025):
-        raise RuntimeError("failed to add ASME center marks to wheel-bar bores")
+        raise RuntimeError("failed to add ASME center marks to wheel-bar front view")
+    if not auto_center_marks(adapter, detail, holes=True, size=0.0020):
+        raise RuntimeError("failed to add ASME center marks to wheel-bar detail A")
 
-    hanger_rim, clamp_rim = _hole_rims(front)
-    for edge, callout_xy, label, rows in (
-        (
-            hanger_rim,
-            HANGER_CALLOUT_XY,
-            "pen-hanger clearance hole",
-            callouts.HANGER_HOLE_CALLOUT,
-        ),
-        (
-            clamp_rim,
-            CLAMP_CALLOUT_XY,
-            "column-clamp clearance holes",
-            callouts.CLAMP_HOLE_CALLOUT,
-        ),
-    ):
-        callout = add_native_hole_callout(
-            adapter,
-            front,
-            edge=edge,
-            callout_xy=callout_xy,
-            label=label,
-        )
-        _drill_after_size(callout, label=label)
-        set_hole_callout_precision(callout, HOLE_CALLOUT_PRECISION, label=label)
-        _add_below_rows(callout, rows, label=label)
+    # Native Hole Wizard callout for 2X #4-40 UNC THRU hanger taps on Detail A
+    # (visible face is z = -BAR_DEPTH / 2.0 on *Back).
+    detail_edges = scan_view_edges(detail, label="wheel-bar detail A")
+    hanger_tap_rim = detail_edges.circle_at(
+        (HANGER_SCREW_X[1], 0.0, -BAR_DEPTH / 2.0),
+        HANGER_TAP_DRILL_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="pen-hanger tap rim",
+        radius_tol_mm=0.025,
+    ).edge
+    tap_callout = add_native_hole_callout(
+        adapter,
+        detail,
+        edge=hanger_tap_rim,
+        callout_xy=HANGER_TAP_CALLOUT_XY,
+        label="pen-hanger tapped holes",
+    )
+    _format_tap_callout(tap_callout, label="pen-hanger tapped holes")
+    _set_tap_drill_precision(tap_callout, label="pen-hanger tapped holes")
+    _add_below_rows(
+        tap_callout, callouts.HANGER_TAP_CALLOUT, label="pen-hanger tapped holes"
+    )
 
-    # Beside the isometric, over its lower-right run (the view falls from
-    # its upper-left end): clear of the title block below and of the depth's
-    # callout above.
-    add_property_linked_note(adapter, "Isometric View Note", 0.335, 0.125)
+    # Native Hole Wizard callout for 2X 1/16 x .25 blind alignment pin holes on
+    # Detail A (owns both Ø.0625 and ↧ .25 natively from the model).
+    hanger_pin_rim = detail_edges.circle_at(
+        (HANGER_PIN_X, HANGER_PIN_YS[1], -BAR_DEPTH / 2.0),
+        HANGER_PIN_HOLE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="pen-hanger alignment pin rim",
+        radius_tol_mm=0.025,
+    ).edge
+    pin_callout = add_native_hole_callout(
+        adapter,
+        detail,
+        edge=hanger_pin_rim,
+        callout_xy=HANGER_PIN_CALLOUT_XY,
+        label="pen-hanger alignment pin holes",
+    )
+    _format_blind_drill_callout(
+        pin_callout,
+        drill_label=HANGER_PIN_DRILL,
+        label="pen-hanger alignment pin holes",
+    )
+    set_hole_callout_precision(
+        pin_callout, PIN_CALLOUT_PRECISION, label="pen-hanger alignment pin holes"
+    )
+    _add_below_rows(
+        pin_callout, callouts.HANGER_PIN_CALLOUT, label="pen-hanger alignment pin holes"
+    )
+
+    # Native Hole Wizard callout for 2X #8 clamp clearance holes on Front view.
+    front_edges = scan_view_edges(front, label="wheel-bar front")
+    clamp_rim = front_edges.circle_at(
+        (CLAMP_HOLE_X[0], 0.0, -BAR_DEPTH / 2.0),
+        CLAMP_HOLE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="first clamp hole rim",
+        radius_tol_mm=0.025,
+    ).edge
+    clamp_callout = add_native_hole_callout(
+        adapter,
+        front,
+        edge=clamp_rim,
+        callout_xy=CLAMP_CALLOUT_XY,
+        label="column-clamp clearance holes",
+    )
+    _drill_after_size(clamp_callout, label="column-clamp clearance holes")
+    set_hole_callout_precision(
+        clamp_callout, HOLE_CALLOUT_PRECISION, label="column-clamp clearance holes"
+    )
+    _add_below_rows(
+        clamp_callout, callouts.CLAMP_HOLE_CALLOUT, label="column-clamp clearance holes"
+    )
+
+    add_property_linked_note(adapter, "Isometric View Note", 0.346, 0.148)
     drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
     drawing.ActivateView("")
     if drawing.ActiveDrawingView is not None:
-        raise RuntimeError("cannot leave view context for the screw-line note")
-    # mg-wheel-bar RV-08 (SCREW_LINE_NOTE).
-    if add_note(adapter, SCREW_LINE_NOTE, *SCREW_LINE_NOTE_XY) is None:
-        raise RuntimeError("screw-line note: InsertNote failed")
+        raise RuntimeError("cannot leave view context for the sheet notes")
+    # mg-wheel-bar RV-08 (SCREW_LINE_NOTE) + Note 2 (PIN_HOLE_NOTE).
+    if add_note(adapter, DRAWING_NOTES, *NOTES_XY) is None:
+        raise RuntimeError("sheet notes: InsertNote failed")
 
+    removed_tap_labels = remove_notes_matching(adapter, "Tapped Hole")
+    _telemetry.info(f"removed {removed_tap_labels} automatic tapped-hole label(s)")
     return finalize_drawing(
         adapter,
         OUTPUTS,
         pdf_title="Wheel Bar Manufacturing Drawing",
         scale=SHEET_SCALE,
         layout=SPEC.layout,
+        redundant_note_substrings=("Tapped Hole",),
+        expected_redundant_notes=0,
     )
 
 

@@ -485,6 +485,13 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
+        name="pn_pen_hanger_pin",
+        part="pn_pen_hanger_pin",
+        artifact_stem="pn-pen-hanger-pin",
+        script_name="draw_pn_pen_hanger_pin.py",
+        layout=DrawingLayout.LANDSCAPE,
+    ),
+    DrawingSpec(
         name="sm_gooseneck",
         part="sm_gooseneck",
         artifact_stem="sm-gooseneck",

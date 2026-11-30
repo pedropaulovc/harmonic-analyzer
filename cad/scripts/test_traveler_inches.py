@@ -113,12 +113,6 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     },
     "pd_transgear_thumbnut": {".001 mm": _DTI, ".025 mm on the test indicator": _DTI},
     "pn_pen_frame": _CHAMFER,
-    "pn_pen_hanger": _CHAMFER
-    | {
-        "stands 35 mm": "the rectangular gauge block's own metric 35 x 9 mm section",
-        "1.000 x 9 mm end, one 35 x 9 mm side": "the rectangular gauge block's own metric 35 x 9 mm section",
-        "1.000 x 35 mm face": "the rectangular gauge block's own metric 35 x 9 mm section",
-    },
     "pn_pen_rod": {
         "5 x 5 mm C36000 brass key stock": "the bought DIN 6880 key stock's metric size",
         "c360-square-5mm-key": "the stock catalogue id",

@@ -22,7 +22,7 @@ def test_catalogue_row_is_shared_stock_not_the_latch_application_count() -> None
     stock = FASTENERS[STEM]
     assert stock.skus == tuple(row["supplier_skus"]) == (spec.SKU,)
     assert stock.material == "Plain Carbon Steel"
-    assert row["quantity"] == 4
+    assert row["quantity"] == 6
     assert len(SCREW_X) == 2  # Only the two latch seats belong to this application.
     metadata = discovered_recipes()[spec.SKU]
     assert metadata.threaded is True

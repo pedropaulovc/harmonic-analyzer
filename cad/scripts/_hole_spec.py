@@ -103,6 +103,7 @@ NUMBER_DRILL_MM = {  # number drills cut diameter exactly
     "#5": 5.220,  # 0.2055in: #10 screw clearance (pivot-bracket ledge)
 }
 FRACTIONAL_DRILL_MM = {
+    "1/16": 1.5875,
     "1/8": 3.175,
     "3/16": 4.763,
     "15/64": 5.953,

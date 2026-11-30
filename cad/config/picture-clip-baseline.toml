@@ -115,16 +115,6 @@ findings = [
   "LEADER | To scale: the #31 drill from the tailstock, its full diameter at the quill reading .28, through the bushing and past the parting line. | Z0 to the part-off face at Z-.209",
 ]
 
-[plans.pn_pen_hanger]
-findings = [
-  "LEADER | Plan view: the strap front up on a 1-2-3 block in the vise, its foot to the left; the two plates standing on it against the fixed jaw, the gauge stack between them, the packing 1-2-3 block between the plates and the moving jaw, the 1.000 gauge block against the fixed jaw across the foot end and the lower plate's outer face; a screw jack under the strap's far end. | support 1-2-3 block (dashed, under all)",
-  "LEADER | To scale, as the setup picture: the 1/8 in end mill at its plunge on the strap's outline at the top end, over the spoil plate; across the jaws there, its end .010 into the spoil plate. | 1/8 in end mill at its plunge on the outline, over the spoil plate",
-  "LEADER | To scale, as the setup picture: the 1/8 in end mill at its plunge on the strap's outline at the top end, over the spoil plate; across the jaws there, its end .010 into the spoil plate. | spoil plate under the blank (dashed)",
-  "LEADER | To scale. Plan view: the strap blank across the jaws on the spoil plate, back face up, the strap's top end to the left; the #15 drill in the screw hole near the blank's left end. Across the jaws at the hole: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the drill's point in the spoil plate. | #15 drill in the screw hole (after the centre drill's spot)",
-  "LEADER | To scale. Plan view: the strap blank across the jaws on the spoil plate, back face up, the strap's top end to the left; the #15 drill in the screw hole near the blank's left end. Across the jaws at the hole: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the drill's point in the spoil plate. | spoil plate under the blank (dashed)",
-  "LEADER | To scale. Plan view: the two plate blanks end to end across the jaws on the spoil plate, each with a .970 x .480 plate outline centred in it and two tabs on each long side; the 1/8 in end mill at its first plunge on plate 1's outline. Across the jaws there: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the end mill's end .010 into the spoil plate. | B",
-]
-
 [plans.pn_pen_rod]
 findings = [
   "LEADER | The #0-80 plug tap in the T-handle wrench in the drilled hole, its pencil mark .15 from its point at the top face; the dead centre's point in the wrench's top centre hole. The blank and the tap's diameter to scale; the wrench and the dead centre schematic. | pencil mark .15 from the point: stop at the top face",

@@ -172,15 +172,22 @@ for _stem, _pos, _rows in p.RIDERS:
         else f"{_stem}-1"
     )
     expect("pn-pen", archived_key, list(_pos), _rows, _stem)
-expect("pn-pen", "pn-vn-hanger-screw-1", list(p.HANGER_SCREW_POS), IDENTITY, "pn-vn-hanger-screw")
-expect("pn-pen", "pn-vn-pen-hanger-nut-1", list(p.HANGER_NUT_POS), IDENTITY, "pn-vn-pen-hanger-nut")
-expect(
-    "pn-pen",
-    "pn-vn-pen-hanger-jam-nut-1",
-    list(p.HANGER_JAM_NUT_POS),
-    IDENTITY,
-    "pn-vn-pen-hanger-jam-nut",
-)
+for _idx, _pos in enumerate(p.HANGER_SCREW_POSITIONS, 1):
+    expect(
+        "pn-pen",
+        f"sh-vn-fillister-screw-90280a108-{_idx}",
+        list(_pos),
+        p.HANGER_SCREW_ROWS,
+        "sh-vn-fillister-screw-90280a108",
+    )
+for _idx, _pos in enumerate(p.HANGER_PIN_POSITIONS, 1):
+    expect(
+        "pn-pen",
+        f"pn-pen-hanger-pin-{_idx}",
+        list(_pos),
+        p.HANGER_PIN_ROWS,
+        "pn-pen-hanger-pin",
+    )
 
 # Each rider's placement euler (derived in the assembly) must reproduce its rows.
 from _transforms import euler_from_rows, rows_from_euler

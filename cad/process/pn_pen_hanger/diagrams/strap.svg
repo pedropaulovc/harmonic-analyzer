@@ -1,20 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, plan and section to scale at 3.6 px/mm from the 7.0 in blank. #15 drill Ø4.572 mm (the plan's milling_cuts cutter_dia_mm, shop drill-15), 118° point, its full diameter .020 (drill_past_mm) into the spoil plate, at X13 Y-20.895 (pn-pen-hanger-01-strap); drawn 1.00 in out (its least stick-out) to a break line, the chuck not drawn (no size on record). The #1 centre drill's spot before it is not drawn (the drill stands for it). The strap's outline and its tabs, cut later in the same file by the 1/8 in end mill (its own picture, strap-outline.svg), are not drawn: the blank is whole. Parallels 1 in (parallel_height_mm), the spoil plate 1/2 x 1.40 (spoil_plate_thickness_mm, spoil_plate_width_mm), jaw height 44.9453 mm (vise_jaw_height_mm); the jaws' thickness and the parallels' length are not on record: schematic. -->
+  <!-- Plan and section at 3.6 px/mm from the 7.0 in strap blank. 2x #29 drill
+       (Ø.1360 in = 3.4544 mm, .400 in pitch) at the .760 wide top end, drilled
+       through into the spoil plate before the 14-tab 1/8 in outline passes. -->
   <rect class="paper" x="0" y="0" width="760" height="660"/>
-  <text class="title" x="20" y="24">Setup 2 (plan view): pn-pen-hanger-01-strap, the #15 drill in the screw hole, to scale (3.6 px/mm)</text>
+  <text class="title" x="20" y="24">Setup 2 (plan view): pn-pen-hanger-01-strap, 2x #29 screw holes, 2x 1/16 pin pilots and 14-tab outline</text>
   <rect class="clamp" x="74.4" y="47.6" width="571.2" height="32.4"/>
   <rect class="clamp" x="74.4" y="217.2" width="571.2" height="32.4"/>
-  <rect class="part-kept" x="40.0" y="80.0" width="640.1" height="137.2"/>
-  <circle class="holes" cx="86.8" cy="155.2" r="8.2"/>
-  <text class="label" x="256.0" y="41.6">fixed jaw (Y0); the strap's outer edge toward it</text>
+  <rect class="part-rest" x="40.0" y="80.0" width="640.1" height="137.2"/>
+  <path class="part-kept" d="M 68.8 113.8 L 68.8 183.3 L 652.2 163.2 L 652.2 119.3 Z"/>
+  <!-- 7 inner-edge tabs (moving-jaw side) -->
+  <rect class="part-rest" x="85.8" y="182.6" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="175.8" y="179.5" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="265.8" y="176.4" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="355.8" y="173.3" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="445.8" y="170.2" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="535.8" y="167.1" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="622.2" y="164.1" width="9.1" height="11.4"/>
+  <!-- 7 outer-edge tabs (fixed-jaw side) -->
+  <rect class="part-rest" x="85.8" y="102.6" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="175.8" y="103.5" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="265.8" y="104.3" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="355.8" y="105.2" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="445.8" y="106.0" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="535.8" y="106.8" width="9.1" height="11.4"/>
+  <rect class="part-rest" x="622.2" y="107.7" width="9.1" height="11.4"/>
+  <!-- 2x #29 screw holes at X=13.0, Y=-13.957 & -24.117 (Ø3.4544 mm = r 6.22 px) -->
+  <circle class="holes" cx="86.8" cy="130.2" r="6.22"/>
+  <circle class="holes" cx="86.8" cy="166.8" r="6.22"/>
+  <!-- 2x 1/16 pin pilot holes at X=11.175 & 15.493, Y=-19.037 (Ø1.5875 mm = r 2.86 px) -->
+  <circle class="holes" cx="80.2" cy="148.5" r="2.86"/>
+  <circle class="holes" cx="95.8" cy="148.5" r="2.86"/>
+  <text class="label" x="256.0" y="41.6">fixed jaw (Y0); strap +X top edge toward it</text>
   <text class="label" x="256.0" y="265.6">moving jaw</text>
   <rect class="hidden" x="49.1" y="84.6" width="548.6" height="128"/>
-  <circle class="cutter" cx="86.8" cy="155.22" r="8.23"/>
-  <text class="label" x="20" y="285">#15 drill in the screw hole (after the centre drill's spot)</text>
-  <line class="leader" x1="80" y1="276" x2="86.8" y2="163.22"/>
-  <circle class="leader-dot" cx="86.8" cy="163.22" r="2"/>
+  <circle class="cutter" cx="86.8" cy="130.2" r="6.22"/>
+  <text class="label" x="20" y="285">2x #29 (.179, .579) + 2x 1/16 pilots (.379 x .125/.295)</text>
+  <line class="leader" x1="80" y1="268" x2="86.8" y2="173.0"/>
+  <circle class="leader-dot" cx="86.8" cy="173.0" r="2"/>
   <text class="label" x="470" y="285">spoil plate under the blank (dashed)</text>
-  <line class="leader" x1="580" y1="276" x2="590" y2="210"/>
+  <line class="leader" x1="580" y1="268" x2="590" y2="210"/>
   <circle class="leader-dot" cx="590" cy="210" r="2"/>
   <rect class="fixture-vise" x="200" y="565" width="237.16" height="12"/>
   <rect class="clamp" x="200" y="403.2" width="50" height="161.8"/>
@@ -23,11 +47,11 @@
   <rect class="fixture-support" x="375.73" y="473.56" width="11.43" height="91.44"/>
   <rect class="fixture-plate" x="254.57" y="427.84" width="128.02" height="45.72"/>
   <rect class="part-rest" x="250" y="416.41" width="137.16" height="11.43"/>
-  <rect class="part-removed" x="303.71" y="416.41" width="16.46" height="11.43"/>
-  <path class="cutter" d="M320.17 324.97L320.17 429.64L311.94 434.59L303.71 429.64L303.71 324.97L307.82 321.97L311.94 324.97L316.05 321.97Z"/>
+  <rect class="part-removed" x="330.68" y="416.41" width="12.44" height="11.43"/>
+  <path class="cutter" d="M343.12 324.97L343.12 429.64L336.9 433.4L330.68 429.64L330.68 324.97L333.8 321.97L336.9 324.97L340.0 321.97Z"/>
   <line class="datum" x1="160" y1="427.84" x2="196" y2="427.84"/>
   <text class="datum-label" x="156" y="432.84" text-anchor="end">Z0</text>
-  <text class="title" x="200" y="312.97">Across the jaws at X.5118, fixed jaw at the right</text>
+  <text class="title" x="200" y="312.97">Across the jaws at screw row (X.5118), fixed jaw at the right</text>
   <text class="label" x="449.16" y="519.28">1 in parallel against</text>
   <text class="label" x="449.16" y="535.28">each jaw</text>
   <line class="leader" x1="447.16" y1="515.28" x2="381.44" y2="529.28"/>
@@ -37,7 +61,7 @@
   <circle class="leader-dot" cx="372.76" cy="450.7" r="2"/>
   <text class="label-on-clamp" x="412.16" y="417.2" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="225" y="417.2" text-anchor="middle">moving</text>
-  <text class="label" x="20" y="604">X0 the blank's left end; the strap's top end {{process.strap_start_mm:in.3dot}} in from it, its foot to the right.</text>
-  <text class="label" x="20" y="620">The strap's outline and its tabs: the end mill's picture, next.</text>
-  <text class="label" x="20" y="636">Spoil plate under the top end and the hole, its left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside the blank's; the foot is cut over air.</text>
+  <text class="label" x="20" y="604">X0 the blank's left end; strap top end {{process.strap_start_mm:in.3dot}} in (.760 wide), foot to the right (.480 wide).</text>
+  <text class="label" x="20" y="620">2x #29 screw holes + 2x 1/16 pin pilots drilled through into spoil plate; 14 tabs sawn off in Setup 4.</text>
+  <text class="label" x="20" y="636">Spoil plate under top end and holes, left end {{process.spoil_plate_start_min_mm:in.2dot}}–{{process.spoil_plate_start_max_mm:in.2dot}} inside blank; foot cut over air.</text>
 </svg>

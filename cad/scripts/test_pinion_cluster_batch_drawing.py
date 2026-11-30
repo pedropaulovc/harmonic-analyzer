@@ -890,6 +890,14 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
                 3.454,
                 15.875 - 6.096,
             ),
+            **_expected_numbered_pairs(
+                "pn-pen-1/sh-vn-fillister-screw-90280a108",
+                range(1, 3),
+                "mg-magnifier-1/mg-wheel-bar",
+                2.8448,
+                2.261,
+                9.525 - 3.175,
+            ),
         },
     }
     # The new magnifier joints are also checked across the top assembly.
@@ -1004,7 +1012,7 @@ def test_converged_stock_uses_distinct_semantic_base_joint_pairs() -> None:
     assert allowed[foot] == pytest.approx(_annulus_limit(2.8448, 2.261, 8.725))
     assert stop in allowed
     assert not any(
-        "sh-vn-fillister-screw-90280a108-" in name
+        "dt-drive-train-1/sh-vn-fillister-screw-90280a108-" in name
         for pair in allowed
         for name in pair
     )

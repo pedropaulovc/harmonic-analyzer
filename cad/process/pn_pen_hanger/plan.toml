@@ -1,107 +1,43 @@
 # Pen hanger MHA-PN-02 (qty 1), routed for the CNC mill (owner ruling
-# 2026-11-21: NC and travelers for every made part; the route is the
-# author's, chosen for speed, the owner corrects it afterwards). A built-up
-# part: the strap and two guide plates, all 1/8 in 1018 CF flat as supplied
-# (no face machined), the plates bonded to the strap's front with Loctite
-# 638 (drawing note 1), then both slots cut in line after the 24 h cure
-# (note 2).
+# 2026-11-21: NC and travelers for every made part; owner ruling 2026-11-29,
+# operation video 4/4 at 9:30). A built-up part:
+# - Tapered 1/8 x 1-1/2 in 1018 CF steel strap (stock.1018-flat-1-8x1-1-2,
+#   on hand), as-supplied faces, 2x #4 free-fit (#29) through holes
+#   (.179 and .579 baseline) and 2x 1/16 alignment pin pilot holes (.379,
+#   .125/.295 +/-.005) CNC-drilled in Setup 2 so the strap serves as the
+#   match-drill guide for MHA-MG-08 at assembly before opening to #52.
+# - One-piece bent U-shaped guide bracket formed from .063 in ultra-formable
+#   C260 brass sheet (stock.c260-sheet-063-6x6, McMaster 8956K455, on hand),
+#   R.06 inside 90 deg bends, .48 wide, .97 reach, 1.69 outer span; its flat
+#   vertical web bonded face-to-face onto the strap front with Loctite 638
+#   (drawing note 1), both slots cut in line after the 24 h cure (note 2).
 #
-# Stock (CncFlatA ruling 2026-11-22, no rotation): every piece from the
-# owned 1/8 x 1-1/2 in 1018 CF flat (stock.1018-flat-1-8x1-1-2, 4 × 72 in on
-# hand): the strap's blank 7.00-7.10 in long, and two plate blanks
-# 1.75-1.80 in long, each its own blank (prechips flat_bar blank groups:
-# the plate group is guide_plates, two alike). The placeholder's 1/8 x 3/4
-# in bar is not used: the strap is .870 wide along the bar's width.
+# Assembly finish: the 2x 1/16 pin pilot holes drilled in Setup 2 guide
+# match-drilling 1/16 x .25 blind into MHA-MG-08 at MHA-PN-00 assembly, then
+# MHA-PN-02's holes are opened to #52 (Ø.0635) for MHA-PN-08 slip fit
+# (drawing note 3; pin_hole_1 and pin_hole_2 declare final_dia_made_at = "assembly").
 #
-# Route: Setup 1 saw the three blanks and a 1.40 x 6 in spoil plate off the
-# 1/2 x 6 in 6061 flat (stock.6061-flat-1-2x6-54in) and mic the blanks.
-# Setup 2 (pn-pen-hanger-01-strap): the strap blank flat on the spoil plate on two 1 in
-# parallels, back face up, gripped on its two as-supplied edges: spot and
-# drill the #15 screw hole, then the strap's outline on fourteen tabs (seven
-# on each long edge). Setup 3 (pn-pen-hanger-02-plates): the two plate blanks end to end the same
-# way: each plate's outline on four tabs (two on each long side). Setup 4,
-# bench: saw the parts off their tabs, file the stubs, deburr, inspect.
-# Setup 5, in the mill's vise (no spindle): degrease, bond the plates to the
-# strap's front with Loctite 638, the lower plate flush with the foot and
-# both corners against a gauge block, the upper one set from the lower by a
-# gauge-block stack; 24 h cure in the clamping. Setup 6 (pn-pen-hanger-03-slots), the same
-# clamping: the strap's rise and the upper plate's drop read on the DRO,
-# then both slots in line in one set of passes with the 1/8 in end mill.
-# Setup 7, bench: deburr, try the slots on the pen rod with a .007 feeler
-# leaf, check the bond by hand. Setup 8: black oxide in the shop, Brownells
-# Oxpho-Blue.
-#
-# Workholding: the vise only (no drawn fixture). The blanks lie on a spoil
-# plate cut from the 1/2 x 6 in 6061 flat's free remainder (the channel
-# lever's precedent, ch_channel_lever Setup 2), narrower than the bar so the
-# jaws grip the bar only. The parts hang on tabs in their blanks' frames
-# (frame strips at least .18 wide past the cutter, cam.py checks): the
-# strap, 6.38 in long, is longer than the 6.25 in jaws, so its frame's ends
-# stand past the jaws and the jaws' push reaches the strap only through
-# the tabs; a snug clamp (Setup 2). The bond and the slots use the two owned
-# Taytools 1-2-3 blocks (fixtures.blocks-123), one under the strap, one as
-# the packing between the plates and the moving jaw, and one of the owned
-# HHIP screw jacks under the strap's free end
-# (fixtures.screw-jacks-hhip-3901-0076). The mill is tied up for the 24 h
-# cure (Setups 5-6), 48 h if the 638 is still wet at 24 h (Owner (Pedro)
-# ruling 2026-11-29, relayed by Main): plan it for days the mill is not needed.
-#
-# FLAGGED: to buy: the Birchwood Casey Cleaner-Degreaser
-# (consumables.cleaner-degreaser-birchwood-casey, to_order), needed from
-# Setup 5 (the gloves, apron and goggles are on hand,
-# consumables.chemical-gloves-eye-protection); the blackening's #0 steel
-# wool, alcohol and cotton swabs (none on record). The slots are made to
-# the pen rod MHA-PN-04 (owner ruling 2026-11-24, fit audit,
-# MHA-PN-02.guide_slots: no pin gauges), so the rod
-# is made before Setup 7. Owned and used: the 1/8 in carbide end mill
-# (tools-cutting endmill-carbide-3fl-1-8, on hand), Loctite 638
-# (consumables.loctite-638, on hand), the
-# Mitutoyo 81-piece gauge-block set, the two Taytools 1-2-3 blocks, a screw
-# jack, the feeler gauges. The placeholder's 1/8 x 3/4 in bar is dropped
-# (above); its #15 drill and 1/8 in end mill stay.
-#
-# Black oxide: the drawing's finish, matte black oxide, oil sealed (all
-# over, no masking), is done in the shop: delegated ruling 2026-11-21
-# (Main, owner review #2144, cnc rulings record; precedent:
-# ch_channel_lever's header) drops MIL-DTL-13924 from the sheet. Owner
-# (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is acceptable as
-# the drawing's black oxide, replacing the 2026-11-21 Presto Black PC9
-# ruling. Setup 8 blackens the hanger with it by the maker's sheet
-# 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
-# consumables.oxpho-blue, which cites them), then oils it.
-#
-# Zeroing: Setups 2-3: Z0 the spoil plate's bare top before a blank goes on,
-# touched with T3 (1/8 in end mill) on a .002 feeler leaf, kept for both
-# setups (the tool setter measures each M6); Y0 the fixed jaw, edge finder,
-# kept for both; X0 the left end of the (left) blank, edge finder. Setup 6:
-# X0 the strap's foot end, Y0 the fixed jaw, Z0 the plates' far ends.
-#
-# NC (cam:pn_pen_hanger, cad/process/pn_pen_hanger/cam.py): pn-pen-hanger-01-strap,
-# pn-pen-hanger-02-plates, pn-pen-hanger-03-slots. Program names, the [parameters] and the
-# milling_cuts names are a contract with that recipe. Tool numbers are the
-# places in the tools list among the mill's tools: T1 #1 centre drill, T2
-# #15 drill, T3 1/8 in end mill.
+# NC (cam:pn_pen_hanger, cad/process/pn_pen_hanger/cam.py):
+# pn-pen-hanger-01-strap, pn-pen-hanger-02-slots. Tool numbers among CAM_TOOLS:
+# T1 #1 centre drill, T2 #29 drill, T3 1/16 drill, T4 1/8 in carbide end mill.
 title = "Pen hanger"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "1018 cold-finished steel, 1/8 x 1-1/2 in flat (drawing: LOW-CARBON STEEL, E.G. 1018 CF; (.125) 1/8 CF FLAT)"
-stock = "{{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in flat bar (one 72 in length): the strap's blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in and two plate blanks {{process.plate_blank_length_in:.2f}}–{{process.plate_blank_length_max_in:.2f}} in. Spoil plate: a 1.35–1.40 x 6 in piece off the 1/2 x 6 in 6061 flat."
+material = "1018 CF steel strap (1/8 x 1-1/2 in flat) + C260 ultra-formable brass U-guide (.063 in sheet)"
+stock = "Strap: {{process.blank_thickness_in:fraction}} x {{process.blank_width_in:.1f}} in 1018 CF flat ({{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in). U-guide: .063 in C260 brass sheet (3.55 x .60 in strip, developed length 3.41 x .480 in). Spoil plate: 1.35–1.40 x 6 in piece off 1/2 x 6 in 6061 flat."
 shop = "../shop"
-stock_refs = ["1018-flat-1-8x1-1-2", "6061-flat-1-2x6-54in"]
+stock_refs = ["1018-flat-1-8x1-1-2", "c260-sheet-063-6x6", "6061-flat-1-2x6-54in"]
 material_key = "rocker-1018-cold-finished"
 milling_material = "steel_1018"
 
-# The shop's standing page carries what every traveler shares (units, speeds,
-# homing, Feed Hold, tool changes, proving a file, burrs); This job says what
-# only this hanger needs.
 standing = true
 
 [[notes]]
 title = "This job"
 rows = [
-  ["Faces", "The strap's back (the drawing's back, away from the plates) and front (the plates' side); every face is the bar's as supplied."],
-  ["Words", "The spoil plate is the aluminium plate the blanks lie on (Z0 in Setups 2-3); a frame is what is left of a blank round its part."],
-  ["The mill", "The mill stays tied up from Setup 5 to the end of Setup 6 (the 24 h cure; 48 h if the 638 is still wet at 24 h)."],
+  ["Faces", "Strap back (against MHA-MG-08) and front (U-guide side); every flat face is bar/sheet stock as supplied."],
+  ["At assembly", "Setup 2 drills the 2x alignment pin holes 1/16 pilot thru (.379, .125/.295 +/-.005); at MHA-PN-00 assembly they guide match-drilling MHA-MG-08 before opening to #52 for MHA-PN-08 (drawing note 3)."],
+  ["The mill", "The mill vise stays tied up from Setup 5 through Setup 6 (the 24 h Loctite 638 cure; 48 h if still wet at 24 h)."],
 ]
 
 [cad]
@@ -111,40 +47,33 @@ part = "pn-pen-hanger"
 
 [parameters]
 quantity = 1
-# The adapter's axes: the strap's length along model Y, its thickness along
-# model Z (the plates stand off the front along -Z: their own group).
 blank_length_axis = 1
 blank_thickness_axis = 2
-# The strap's blank: the 6.380 in strap with .31 at its top end (the left
-# end in Setup 2) and at least .30 at its foot.
+# Strap blank: 6.380 in strap with .315 at top end and >= .30 past foot.
 blank_length_in = 7.0
 blank_length_max_in = 7.1
 blank_length_min_mm = 177.8
 blank_length_max_mm = 180.34
 blank_width_in = 1.5
 blank_thickness_in = 0.125
-# The plates (guide_plates, two alike): each its own blank off the same bar,
-# the .970 plate centred in it with .39 each end.
+blank_thickness_min_mm = 3.0988
+blank_thickness_max_mm = 3.2512
+# Bent U-guide brass sheet (.063 +/-.003 in ASTM B248, R.06 inside bends):
+# separate blank group so prechips flat_bar checks strap thickness against the
+# strap faces and checks guide_plates against the brass strip blank.
 blank_groups = ["plate"]
 plate_blank_features = ["guide_plates"]
 plate_blank_size_fields = ["guide_plates.reach", "guide_plates.width", "guide_plates.thickness_as_supplied"]
-plate_blank_count = 2
-plate_blank_length_in = 1.75
-plate_blank_length_max_in = 1.8
-plate_blank_length_min_mm = 44.45
-plate_blank_length_max_mm = 45.72
-plate_blank_width_in = 1.5
-plate_blank_thickness_in = 0.125
-# The bar's thickness as supplied (the drawing's 1/8 CF FLAT band,
-# strap_front.thickness_band_mm): the incoming-stock gate.
-blank_thickness_min_mm = 3.0988
-blank_thickness_max_mm = 3.2512
-# Holding, Setups 2-3 (shop workholding.vise-pm-6): the spoil plate (1/2 in
-# 6061, 1.35-1.40 x 6 in, as sawn) on two 1 in parallels (fixtures.parallels-
-# lms-6745), one against each jaw; the blank on it, gripped by its edges.
-# The spoil plate is shorter than the strap: its left end .05-.15 in inside
-# the strap blank's left end, under the top end, the screw hole and the
-# outline's plunge (cam.py checks); the foot is cut over air on its tabs.
+plate_blank_count = 1
+plate_blank_length_in = 3.55
+plate_blank_length_max_in = 3.60
+plate_blank_width_in = 0.60
+plate_blank_thickness_in = 0.063
+sheet_thickness_min_mm = 1.524
+sheet_thickness_max_mm = 1.6764
+u_developed_length_in = 3.406
+u_inner_span_mm = 39.7256
+# Holding, Setup 2 (vise-pm-6): 1/2 in 6061 spoil plate on two 1 in parallels.
 parallel_height_mm = 25.4
 spoil_plate_thickness_mm = 12.7
 spoil_plate_width_mm = 35.56
@@ -152,35 +81,19 @@ spoil_plate_length_mm = 152.4
 spoil_plate_start_min_mm = 1.27
 spoil_plate_start_max_mm = 3.81
 support_height_mm = 38.1
-vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
-vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
-vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
-vise_grip_min_mm = 6.0           # Shop limits.vise_grip_min_mm.
-# The jaws' top above the spoil plate's top (Z0): the vise's jaw height less
-# the parallels and the plate; Setup 2 gauges it .250-.280.
+vise_bed_height_mm = 73.3044
+vise_jaw_height_mm = 44.9453
+vise_jaw_width_mm = 158.6738
+vise_grip_min_mm = 6.0
 jaw_top_mm = 6.8453
 jaw_top_min_mm = 6.35
 jaw_top_max_mm = 7.112
-# The strap in its blank (Setup 2): its top end .315 from the blank's left
-# end; centred across the bar, its outer top corner .555 from the fixed
-# jaw's edge of the bar (cam.py checks both against the frame strips).
+# Strap in its blank (Setup 2): top end .315 from blank left end; centred
+# across the 1-1/2 in bar (x in -11.684..+7.620 -> bar_edge_offset = 17.018).
 top_waste_mm = 8.0
-bar_edge_offset_mm = 14.097
-# The jaws centred on the blank: their left side from X0.
+bar_edge_offset_mm = 17.018
 jaw_start_mm = 9.5631
-# The plates in theirs (Setup 3): each centred along its blank, the two
-# blanks end to end, the second's plate one mean blank length on.
-plate_end_waste_mm = 9.906
-plate_pitch_mm = 45.085
-plate_jaw_start_mm = -34.8869
-# The 1/8 in carbide end mill: each outline in four equal levels from the
-# thickest bar's top to .010 into the spoil plate; fourteen tabs on the
-# strap (seven per long edge, 6 to 155 mm from its top end, so no run between
-# tabs is over 25 mm and neither end overhangs its last tab more than 7.1 mm;
-# the last stays off the lower plate's seat at the foot) and two on each
-# long side of each plate, a quarter of its length in from each end, all
-# .100 wide and .050 thick on the bar's
-# underside. Plunges into metal at 1 in/min.
+# 1/8 in carbide end mill: outline in four equal levels on 14 tabs (7/edge).
 eighth_cutter_dia_mm = 3.175
 outline_levels = 4
 outline_level_mm = 0.8763
@@ -189,8 +102,6 @@ tab_thickness_mm = 1.27
 tab_top_mm = 1.27
 tab_width_mm = 2.54
 tab_pitch_max_mm = 25.0
-# The strap's tab stations from X0 (its top end at top_waste_mm), and plate
-# 1's (plate 2's are one plate_pitch_mm on).
 strap_tabs = 7
 tab_station_1_mm = 14.0
 tab_station_2_mm = 39.0
@@ -199,76 +110,63 @@ tab_station_4_mm = 89.0
 tab_station_5_mm = 114.0
 tab_station_6_mm = 139.0
 tab_station_7_mm = 163.0
-plate_tab_station_1_mm = 16.0655
-plate_tab_station_2_mm = 28.3845
 strap_start_mm = 8.0
 strap_end_mm = 170.052
-# The strap's section between tabs: its narrowest width (the foot) and the
-# bar's thinnest thickness.
 strap_width_min_mm = 12.192
-# Holes: spot Ø.080 with the #1 carbide centre drill on the thinnest bar's
-# top (under the #15), the #15 through in pecks of one diameter with full
-# retracts, its full diameter .020 into the spoil plate.
-spot_dia_mm = 2.032
-spot_z_mm = 1.1795
+# Mounting holes: 2x #29 screw holes (Ø.136 = 3.4544 mm) + 2x 1/16 pin pilot
+# holes (Ø.0625 = 1.5875 mm). All 4 spotted Ø.057 (1.45 mm, cleanly under 1/16
+# and 2.4x the #29 chisel width) with #1 centre drill, then pecked 1D with full
+# retracts, full dia .5 mm into spoil plate.
+spot_dia_mm = 1.45
+spot_z_mm = 1.6836
 drill_past_mm = 0.5
-drill_tip_mm = -1.8736
-# Speeds: LittleMachineShop "Cutting Speeds", Drilling & Reaming, Plain
-# carbon steels 1006-1026 (read 2026-11-20, as ch_channel_lever): drilling
-# 60-100 ft/min. The #15 (.180) at 1700 rpm (80 ft/min), .002 in/rev (the
-# channel lever's #21 rate) = 3.4 in/min; the #1 centre drill at 2800,
-# .0005 in/rev = 1.4 in/min (the channel lever's). The 1/8 in end mill at its
-# shop setting: endmill-carbide-3fl-1-8-1018-cf-tru-edge (shop/common.toml).
+drill_tip_mm = -1.5378
+pin_drill_tip_mm = -0.9769
+# Speeds: LMS plain carbon steel 60-100 sfm. #29 (.136) at 2200 rpm (78 sfm),
+# .0016 in/rev = 3.5 in/min (88.9 mm/min); 1/16 (.0625) capped at 2800 rpm
+# (46 sfm), .001 in/rev = 2.8 in/min (71.12 mm/min); #1 centre drill 2800 rpm,
+# 1.4 in/min; 1/8 end mill steel setting for strap outline, conservative feed on C260 slots.
 spot_rpm = 2800
 spot_feed_per_min_mm = 35.56
-drill_rpm = 1700
-drill_feed_per_min_mm = 86.36
+drill_rpm = 2200
+drill_feed_per_min_mm = 88.9
+pin_drill_rpm = 2800
+pin_drill_feed_per_min_mm = 71.12
 em_rpm = 2800
 em_feed_per_min_mm = 213.36
 plunge_feed_per_min_mm = 25.4
 slot_rpm = 2800
 slot_feed_per_min_mm = 213.36
-# Setups 5-6 (the bond and the slots, one clamping): the strap's back on a
-# 1-2-3 block laid flat (1 in high, 3 in along the strap under both plates'
-# seats), its outer foot corner and both plates' outer sides against the
-# fixed jaw; the second 1-2-3 block standing on the strap's front (1 in
-# high, 2 in across the jaws, 3 in along) against the plates' inner sides,
-# the moving jaw on it. The upper plate's seat from the lower's: a
-# gauge-block stack 1.440 in (.950 + .350 + .140) between their facing
-# faces; the set's 1.000 block squares the foot end to the fixed jaw.
+# Setups 5-6 (bond and slots, one clamping): strap back on 1-2-3 block (1 in high),
+# U-guide standing front up, clamped between two packing 1-2-3 blocks (each on two
+# 1-3/16 in parallel stacks: 1/2+11/16 outer against jaw, 9/16+5/8 inner clear of
+# support block) so both packing blocks and jaws clear the flared strap edges.
 support_block_mm = 25.4
+packing_support_mm = 30.1625
 packing_block_mm = 25.4
 packing_width_mm = 50.8
 packing_length_mm = 76.2
-plate_gap_mm = 36.576
+plate_gap_mm = 39.7256
 slot_jaw_start_mm = -41.2369
-# The jaws' top and the packing block's top from Z0 (the plates' far ends).
 slot_jaw_top_mm = -8.2677
-packing_top_mm = 0.762
-# The slots: the 1/8 in end mill on two passes .0380 either side of the
-# centre line (.2010 wide, the band's middle), through both plates in line,
-# in 22 equal levels to the drawn depth (.019 each).
+packing_top_mm = 2.3495
+# Slots: 1/8 in end mill on two passes .0380 either side of centre (.2010 wide),
+# through both .063 brass flanges in line, 46 light levels (~.009 in) to keep
+# cantilevered .063 flange bending under .001 in (.025 mm).
 slot_cutter_dia_mm = 3.175
 slot_offset_mm = 0.9652
 slot_width_mm = 5.1054
-slot_levels = 22
-slot_level_mm = 0.4849
-slot_level_max_mm = 0.508
+slot_levels = 46
+slot_level_mm = 0.2319
+slot_level_max_mm = 0.254
 slot_depth_mm = 10.668
-# Machine-capacity inputs (mm): heights from the table, tool lengths from
-# spindle nose to tip.
-r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
-drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# 1/8 in end mill, 1-1/2 in overall: at least .55 in out (its 1/2 in flutes
-# clear and the collet's nose over the jaws and the packing block); the drills
-# at least 1.00 in out of the chuck. The #15 jobber is
-# under 4 in overall (ASME B94.11M: the D, .246, is 4 in).
+# Machine-capacity inputs (mm).
+r8_collet_gauge_mm = 6.3
+drill_chuck_gauge_mm = 95.0
 eighth_projection_min_mm = 13.97
-slot_projection_min_mm = 13.97
+slot_projection_min_mm = 15.24
 drill_projection_min_mm = 25.4
-drill_15_oal_mm = 101.6
-# The strap's and the plates' heights in Setups 5-6: the support block and
-# the strap, the strap and a plate's reach.
+drill_29_oal_mm = 73.025
 bond_seat_mm = 28.575
 assembly_height_mm = 27.813
 
@@ -278,9 +176,13 @@ name = "#1 carbide centre drill"
 short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
-id = "drill-15"
-name = "#15 drill"
-ref = "block-drill-15"
+id = "drill-29"
+name = "#29 drill"
+ref = "jig-drill-29"
+[[tools]]
+id = "drill-1-16"
+name = "1/16 drill"
+ref = "drill-1-16"
 [[tools]]
 id = "em-eighth"
 name = "1/8 in carbide end mill"
@@ -302,14 +204,9 @@ id = "deburr"
 name = "Deburring set"
 ref = "deburring-set"
 [[tools]]
-id = "gauge-blocks"
-name = "Mitutoyo 81-piece gauge blocks"
-ref = "gauge-blocks-mitutoyo"
-[[tools]]
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
-
 [[tools]]
 id = "air-chamfer"
 name = "Air chamfer tool"
@@ -320,14 +217,9 @@ name = "Steel inserts for the air chamfer tool"
 ref = "air-chamfer-inserts-steel"
 
 [[tools]]
-id = "stone"
-name = "Two-grit sharpening stone (320 face)"
-ref = "sharpening-stone-two-grit"
-
-[[tools]]
-id = "sanding-roll"
-name = "220 grit sanding roll"
-ref = "sanding-roll-220"
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "steel-wool"
@@ -355,26 +247,16 @@ name = "Pen rod MHA-PN-04, the slots tried on it"
 ref = "pn-pen-rod-try-rod"
 
 [[tools]]
-id = "heat-gun"
-name = "Heat gun"
-ref = "heat-gun"
-
-[[tools]]
-id = "pliers"
-name = "Pliers"
-ref = "pliers"
-
-[[tools]]
-id = "heat-gloves"
-name = "Heat-resistant leather gloves"
-ref = "heat-gloves-leather"
+id = "brass-black"
+name = "Birchwood Casey Brass Black"
+ref = "brass-black-birchwood-casey"
 
 [[setups]]
 machine_kind = "other"
 title = "Saw and mic the blanks; the spoil plate"
 machine = "Saw / bench"
 indexing = "none"
-diagram = { file = "diagrams/saw.svg", alt = "A length of the 1/8 x 1-1/2 in flat marked into the 7.0 in strap blank and two 1.75 in plate blanks with kerfs between; beside it the 1/2 x 6 in aluminium flat with a 1.40 in strip marked off its end." }
+diagram = { file = "diagrams/saw.svg", alt = "1/8 x 1-1/2 in 1018 flat marked for the 7.0 in strap blank, .063 C260 brass sheet marked for the U-guide strip, and 1/2 x 6 in 6061 spoil plate." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -384,18 +266,17 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) and two plate blanks {{process.plate_blank_length_in:.2f}}–{{process.plate_blank_length_max_in:.2f}} long (aim 1.77) off the end of a 72 in length of the 1/8 x 1-1/2 in flat, each marked off with the tape. File the burrs off every sawn end."
+instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) off the 1/8 x 1-1/2 in 1018 flat, and saw a 3.55 x .60 in strip off the .063 in C260 brass sheet (for the one-piece U-guide, developed length {{process.u_developed_length_in:.3f}} x .480 in). File burrs off every sawn edge."
 feed = "hand"
-inspection = "Strap blank at least {{process.blank_length_in:.2f}} long (the tape); each plate blank {{process.plate_blank_length_in:.3f}}–{{process.plate_blank_length_max_in:.3f}} (the calipers), so every frame end keeps at least .18 past the cutter. Shorter: saw another; longer: file it down."
-gauge_checks = [
-  { gauge = "calipers", band_mm = ["{{process.plate_blank_length_min_mm}}", "{{process.plate_blank_length_max_mm}}"] },
-]
+inspection = "Strap blank at least {{process.blank_length_in:.2f}} long; brass strip at least 3.50 x .55 in."
+gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Mic each of the three blanks' thickness at both ends and the middle. Mark one wide face of the strap blank BACK with marking fluid; mark the plate blanks 1 and 2."
-inspection = "Every reading {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}}: the drawing's 1/8 CF FLAT as supplied (no face is machined). Outside: saw another blank from another part of the bar."
+instruction = "Mic the strap blank's thickness and the brass strip's thickness at both ends and the middle. Mark one wide face of the strap blank BACK."
+inspection = "Strap blank {{process.blank_thickness_min_mm:in.4dot}}–{{process.blank_thickness_max_mm:in.4dot}} (1/8 CF FLAT as supplied); brass strip {{process.sheet_thickness_min_mm:in.4dot}}–{{process.sheet_thickness_max_mm:in.4dot}} (.063 C260 sheet as supplied)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
+  { gauge = "micrometers", band_mm = ["{{process.sheet_thickness_min_mm}}", "{{process.sheet_thickness_max_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -403,51 +284,44 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw a 1.40 in strip across the end of the 1/2 x 6 in 6061 flat (the spoil plate, 1.40 x 6 in: narrower than the 1-1/2 in bar, so the jaws grip the bar, not the plate). File its burrs; it lies 6 in along X, 1.40 across the jaws."
+instruction = "Saw a 1.40 in strip across the end of the 1/2 x 6 in 6061 flat (spoil plate, 1.40 x 6 in). File its burrs."
 feed = "hand"
-inspection = "Width 1.35–1.40 (the calipers): at least .05 under the bar each side. Wider: file it down."
+inspection = "Width 1.35–1.40 (calipers): narrower than the 1-1/2 in bar so the jaws grip the bar only."
 gauge_checks = [{ gauge = "calipers", band_mm = [34.29, 35.56] }]
 
 [[setups]]
 machine_kind = "other"
-title = "Strap: screw hole and outline on tabs"
-uses = ["stone", "feelers"]
+title = "Strap: 2x #29 screw holes, 2x 1/16 pin pilots and outline on tabs"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 1 in parallels on the bed of the 6 in PM vise (jaws 6.25 wide), one against each jaw; the spoil plate on them, 6 in along X. The strap blank on the spoil plate, BACK up, its two as-supplied edges in the jaws, centred along the jaws; the spoil plate's left end .05–.15 inside the blank's left end, under the strap's top end and the screw hole; the foot end over air. The vise snug: the strap hangs on its tabs in the blank's frame, and the frame's two long strips carry the grip."
-datum = "Program pn-pen-hanger-01-strap (T1, T2, T3). `G54`: X0 the blank's left end (the strap's top end .315 in from it), Y0 the fixed jaw's face, Z0 the spoil plate's top. +X toward the blank's right end (the strap's foot), +Y toward the fixed jaw: the strap lies at −Y, its outer edge toward the fixed jaw."
-diagram = { file = "diagrams/strap.svg", alt = "To scale. Plan view: the strap blank across the jaws on the spoil plate, back face up, the strap's top end to the left; the #15 drill in the screw hole near the blank's left end. Across the jaws at the hole: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the drill's point in the spoil plate." }
-envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_15_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
+holding = "Two 1 in parallels on the vise bed against each jaw; the 6 in spoil plate on them; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end. Close vise snug."
+datum = "Program pn-pen-hanger-01-strap (T1, T2, T3, T4). `G54`: X0 blank left end (strap top end .315 from X0), Y0 fixed jaw face, Z0 spoil plate top."
+diagram = { file = "diagrams/strap.svg", alt = "Plan and section: strap blank across jaws on spoil plate, back up, 2x #29 screw holes, 2x 1/16 pin pilot holes and 14-tab outline." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_29_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"], seat = "the blank's frame, gripped along its edges by the jaws; the strap hangs on its tabs in it, its top end over the spoil plate, its foot over air", seat_mm = [0, "{{process.blank_length_min_mm}}"], clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{process.strap_width_min_mm}}", z = "{{process.blank_thickness_min_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"], seat = "the blank's frame gripped by the jaws; strap hangs on 14 tabs", seat_mm = [0, "{{process.blank_length_min_mm}}"], clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{process.strap_width_min_mm}}", z = "{{process.blank_thickness_min_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
 
 [[setups.operations]]
-instruction = "Put the two 1 in parallels on the vise bed, one against each jaw, and the spoil plate on them, roughly centred along the jaws; close the vise on a scrap of the 1-1/2 in bar laid on the spoil plate, just snug."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "The jaws' top above the spoil plate's top."
-inspection = "Jaws' top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above the spoil plate's top (the calipers' depth rod, at both ends of each jaw; the 1/2 in plate on 1 in parallels reads about .270): the jaws grip the bar's whole thickness. Outside: check that both parallels are the 1 in pair, seated on the bed, and the spoil plate lies flat on them, chip-free; fix it and check again."
+instruction = "Seat the two 1 in parallels and 6 in spoil plate in the vise (without the strap blank) and check jaw top above spoil plate."
+inspection = "Jaw top {{process.jaw_top_min_mm:in.3dot}}–{{process.jaw_top_max_mm:in.3dot}} above spoil plate top."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "{{process.jaw_top_max_mm}}"] }]
-
-[[setups.operations]]
-instruction = "`G54` Z0 on the spoil plate's top: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet); spindle stopped, its tip just dragging a .002 feeler leaf on the spoil plate beside the scrap. This Z0 stays for Setup 3."
-instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the spoil plate's top: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm), from the −Y side, the scrap removed. This Y0 stays for Setup 3."
-instruction_detailed = "Open the vise, lift the scrap out. Edge finder (900 rpm), its tip .10 below the jaw top, touched on the fixed jaw's face from −Y: `G10 L20 P1 Y-.1000`."
+instruction = "`G54` Z0 on the spoil plate's top: console `M6 T4` (1/8 in end mill, >= .55 in out of collet); spindle stopped, tip just dragging a .002 feeler leaf on the spoil plate."
+instruction_detailed = "Console `M6 T4`. Spindle stopped, T4 tip just dragging a .002 feeler leaf on the spoil plate's top: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Load the strap blank: BACK up on the spoil plate, centred along the jaws by eye (about .40 past each jaw side); slide the spoil plate along under it until its left end is .05–.15 inside the blank's left end (a rule). Close the vise snug, tapping the blank down onto the spoil plate; do not crank it."
+instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm) from −Y."
+instruction_detailed = "Edge finder (900 rpm), tip .10 below jaw top, touched on the fixed jaw's face from −Y: `G10 L20 P1 Y-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the blank's left end: edge finder (900 rpm), from the left."
-instruction_detailed = "Edge finder (900 rpm), its tip .05 below the blank's top, on the blank's left end from −X: `G10 L20 P1 X-.1000`."
+instruction = "Load the strap blank BACK up on the spoil plate (spoil plate left end .05–.15 inside blank left end), close vise snug, and set `G54` X0 on the blank left end with the edge finder (900 rpm) from −X."
+instruction_detailed = "Edge finder (900 rpm), tip .05 below blank top, on the blank's left end from −X: `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
@@ -455,88 +329,67 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-hanger-01-strap (`M6 T1`, the #1 centre drill in the drill chuck, at least 1.00 in out; set 2800): spot the screw hole Ø{{process.spot_dia_mm:in.3dot}}, .20 below the strap's top end and .27 in from its outer top corner (toward the fixed jaw)."
+instruction = "Run pn-pen-hanger-01-strap (`M6 T1`, #1 centre drill, >= 1.00 in out of chuck, set 2800): spot all four mounting holes Ø{{process.spot_dia_mm:in.3dot}} (2x screw at .179/.579 x .197; 2x pin pilot at .379 x .125/.295)."
 rpm = 2800
 feed = "{{process.spot_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
-  { name = "screw spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = 13.0 },
+  { name = "screw spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [11.175, 13.0, 15.493] },
 ]
 
 [[setups.operations]]
 speed_kind = "spindle"
-tool = "drill-15"
+tool = "drill-29"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2` (#15 drill, at least 1.00 in out of the chuck; set 1700): drill the screw hole through in pecks of .180 with full retracts, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate. At the `M6 T2` stop, put a drop of cutting oil on the spot before Cycle Start."
-rpm = 1700
+instruction = "Same file, `M6 T2` (#29 drill, >= 1.00 in out of chuck, set 2200): drill both screw holes through in pecks of .136 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; drop of cutting oil on each spot."
+rpm = 2200
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.blank_thickness_max_mm}}"
-peck = { step_mm = 4.572, retract = "full" }
-peck_reason = "the #15 runs through the bar into the spoil plate, about .20 deep in all; full retracts clear its chips"
+peck = { step_mm = 3.4544, retract = "full" }
+peck_reason = "the #29 runs through the 1/8 steel bar into the aluminium spoil plate; full retracts clear chips"
 milling_cuts = [
-  { name = "screw drill", kind = "drill", phase = "rough", cutter_dia_mm = 4.572, flutes = 2, rpm = 1700, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = 13.0 },
+  { name = "screw drill", kind = "drill", phase = "rough", cutter_dia_mm = 3.4544, flutes = 2, rpm = 2200, feed_mm_min = "{{process.drill_feed_per_min_mm}}", stations_mm = 13.0 },
 ]
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "drill-1-16"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T3` (1/16 drill, >= 1.00 in out of chuck, set 2800): drill both alignment pin pilot holes through in pecks of .063 with full retracts, full diameter {{process.drill_past_mm:in.3dot}} into spoil plate; cutting oil (opened to #52 at assembly after match-drilling MHA-MG-08)."
+rpm = 2800
+feed = "{{process.pin_drill_feed_per_min_mm:in.1f}} in/min"
+hole_depth_mm = "{{process.blank_thickness_max_mm}}"
+peck = { step_mm = 1.5875, retract = "full" }
+peck_reason = "the 1/16 drill runs 2D through the 1/8 steel bar into the aluminium spoil plate; 1D full retracts clear chips and prevent breakage"
+milling_cuts = [
+  { name = "pin drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.5875, flutes = 2, rpm = 2800, feed_mm_min = "{{process.pin_drill_feed_per_min_mm}}", stations_mm = [11.175, 15.493] },
+]
+diagram = { file = "diagrams/strap-pin-drill.svg", alt = "Plan and section: 1/16 drill pecked through both alignment pin pilot holes into the spoil plate." }
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3` (1/8 in end mill, at least .55 in out; set 2800): the strap's outline anticlockwise, four levels from the bar's top to {{process.outline_through_mm:in.3dot}} into the spoil plate; below {{process.tab_top_mm:in.3dot}} above Z0 the cutter lifts over fourteen tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick, seven on each long edge. Plunges into metal at {{process.plunge_feed_per_min_mm:in.1f}} in/min, at the top end (over the spoil plate); the foot is cut over air."
+instruction = "Same file, `M6 T4` (1/8 in carbide end mill, >= .55 in out of collet, set 2800): strap outline anticlockwise in four levels to {{process.outline_through_mm:in.3dot}} into spoil plate, lifting over 14 tabs ({{process.tab_width_mm:in.3dot}} x {{process.tab_thickness_mm:in.3dot}}, seven per long edge). Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "strap outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"] },
 ]
-diagram = { file = "diagrams/strap-outline.svg", alt = "To scale, as the setup picture: the 1/8 in end mill at its plunge on the strap's outline at the top end, over the spoil plate; across the jaws there, its end .010 into the spoil plate." }
+diagram = { file = "diagrams/strap-outline.svg", alt = "1/8 in end mill plunging on the strap outline at the top end over the spoil plate." }
 
 [[setups.operations]]
-instruction = "Unclamp and lift the blank out, the strap hanging on its tabs in its frame. Brush the spoil plate clean and stone its top flat round the hole and the outline's groove with the two-grit stone; leave it, the parallels and the vise as they are for Setup 3."
+instruction = "Unclamp strap blank; clear parallels and spoil plate from the vise."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Plates: outlines on tabs"
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+title = "Bench: blank and bend the one-piece C260 brass U-guide"
+uses = ["square"]
+machine = "Bench / vise"
 indexing = "none"
-machine_ref = "pm-30mv"
-holding = "As Setup 2: the spoil plate on the parallels, where Setup 2 left it. The two plate blanks on it end to end, 1 on the left, their ends butted, centred along the jaws by eye (the pair, about 3.55 long, sits inside the jaws and over the spoil plate), their as-supplied edges in the jaws. Close the vise snug, tapping them down."
-datum = "Program pn-pen-hanger-02-plates (T3). `G54`: X0 blank 1's left end (picked up), Y0 and Z0 kept from Setup 2."
-diagram = { file = "diagrams/plates.svg", alt = "To scale. Plan view: the two plate blanks end to end across the jaws on the spoil plate, each with a .970 x .480 plate outline centred in it and two tabs on each long side; the 1/8 in end mill at its first plunge on plate 1's outline. Across the jaws there: the 1 in parallels against the jaws, the spoil plate on them, the blank gripped by its edges, the end mill's end .010 into the spoil plate." }
-envelope = { x_span_mm = [91.44, "{{process.eighth_cutter_dia_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [38.1, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 38.1, along_jaws_mm = 88.9, part_height_mm = "{{process.blank_thickness_min_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.plate_jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
-beam = { axis = "x", hold = "plate", extent_mm = ["{{process.plate_end_waste_mm}}", 34.544], seat = "the blank's frame, gripped along its edges by the jaws; the plate hangs on its four tabs in it, over the spoil plate", seat_mm = [0, "{{process.plate_blank_length_min_mm}}"], clamps_mm = ["{{process.plate_tab_station_1_mm}}", "{{process.plate_tab_station_2_mm}}"], section_mm = { y = "{{cad.guide_plates_width_mm}}", z = "{{process.blank_thickness_min_mm}}" }, tabs = { stations_mm = ["{{process.plate_tab_station_1_mm}}", "{{process.plate_tab_station_2_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
-
-[[setups.operations]]
-instruction = "Load the two plate blanks as in Holding: on the spoil plate end to end, 1 on the left, their ends butted, the pair centred along the jaws; close the vise snug, tapping them down onto the spoil plate."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "`G54` X0 blank 1's left end: edge finder (900 rpm), from the left. Y0 and Z0 stay from Setup 2."
-instruction_detailed = "Edge finder (900 rpm), its tip .05 below the blanks' top, on blank 1's left end from −X: `G10 L20 P1 X-.1000`."
-feed = "hand"
-
-[[setups.operations]]
-speed_kind = "spindle"
-tool = "em-eighth"
-drilling = "none"
-sizing = "other"
-instruction = "Run pn-pen-hanger-02-plates (`M6 T3`; set 2800): each plate's outline anticlockwise, four levels to {{process.outline_through_mm:in.3dot}} into the spoil plate; below {{process.tab_top_mm:in.3dot}} the cutter lifts over two tabs on each long side. Each plate's bonded end is its left end (toward −X). Plunges into metal at {{process.plunge_feed_per_min_mm:in.1f}} in/min."
-settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
-milling_cuts = [
-  { name = "plate outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.plate_end_waste_mm}}", 34.544] },
-]
-
-[[setups.operations]]
-instruction = "Unclamp and lift the blanks out, each plate on its tabs. With a felt marker write B on each plate's left end (its bond end, cut square to the faces by the end mill). Clear the vise: parallels and spoil plate off."
-feed = "hand"
-
-[[setups]]
-machine_kind = "other"
-title = "Break out, deburr and inspect"
-uses = ["hacksaw", "air-chamfer-steel", "stone"]
-machine = "Bench"
-indexing = "none"
-diagram = { file = "diagrams/loose.svg", alt = "The strap off its frame, back face up, with its screw hole near the top end, and the two loose plates, each with its bond end marked B; the widths and lengths the calipers read." }
+diagram = { file = "diagrams/plates.svg", alt = "One-piece .063 C260 brass strip trimmed to .480 x 3.406 in and bent 90 deg twice (R.06 inside bends) to 1.69 outer span and .97 flange reach." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -546,189 +399,118 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Saw each part out: the frame flat on the bench, the part supported level beside it, the 12 in hacksaw through each tab (never bend or pry the frame). File each tab's stub flush with the edge."
+instruction = "File the .063 C260 brass strip's long edges parallel and straight to {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} wide (.480 nominal), and trim its length to {{process.u_developed_length_in:.3f}} in with square ends."
 feed = "hand"
+inspection = "Strip width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} (calipers), uniform along the full length."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.guide_plates_width_band_mm}}" },
+]
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "air-chamfer"
+tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Not the plates' B ends or the strap's front under the plates."
+instruction = "Scribe both bend tangent lines symmetrically about the strip's centre (1.444 in flat web between outer bends; .847 in flat flange from each end). Clamp each bend line in the bench vise over a 1/8 in (.125, R.06) drill-shank mandrel and fold both flanges 90 deg to form the U-guide bracket; square both bends against a 1-2-3 block and trim flange tips square and equal to {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} reach."
 feed = "hand"
-
-[[setups.operations]]
-instruction = "Both mouths of the screw hole: the same break with the deburring tool. The plates' B ends and the strap's front under the plates: burr off only, with the smooth file; keep them flat and their edges sharp to the R.010 limit (the lower plate sits flush on the foot's corners)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Inspect the strap: its top end's run and its foot's width, the screw hole, the tab stubs."
-inspection = "Top end {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}} and foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} across (the calipers, at the very ends); the #15 hole round and through, a #15 drill's shank enters it; no tab stub proud. The rise, taper and hole's place are the proved path's (the rise is read in Setup 6). Off: the next op."
+inspection = "Outer span 1.68–1.70 in (inner span ~1.564 in), both flange reaches {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} within .008 of each other, outer vertical web flat on a 1-2-3 block (no rock), flanges square to web."
 gauge_checks = [
-  { gauge = "calipers", band_mm = "{{cad.top_end_top_run_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.foot_bottom_width_band_mm}}" },
-]
-
-[[setups.operations]]
-instruction = "Only if the strap is off. A stub proud: file it flush. Top end or foot over: file the inner edge there straight with the smooth file (never the outer edge: it bears on the fixed jaw in Setup 5) into its band. The shank refused: deburr both mouths again; still refused: turn the #15 drill through by hand in the T-handle tap wrench. Then check again. Under a band, or the hole not round: scrap the strap and make another (Setup 1, its blank; Setup 2)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Inspect each plate: its width, its length (the drawing's reach from the strap's front), its B end, and the two plates' lengths against each other."
-inspection = "Width {{cad.guide_plates_width_min_in:.3dot}}–{{cad.guide_plates_width_max_in:.3dot}} and length {{cad.guide_plates_reach_min_in:.3dot}}–{{cad.guide_plates_reach_max_in:.3dot}} (the calipers), the two lengths within .008 of each other (Setup 6 cuts both slots from the longer plate's end); the B end square: on a 1-2-3 block's face on the surface plate, no light under it. Off: the next op."
-gauge_checks = [
-  { gauge = "calipers", band_mm = "{{cad.guide_plates_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.guide_plates_reach_band_mm}}" },
 ]
 
-[[setups.operations]]
-instruction = "Only if a plate is off. Long, or lengths .008 apart or more: file the longer plate's far end (never its B end) down within its band. Width over: file one long side straight and square to the faces with the smooth file into its band. Light: stone the B end square on the two-grit stone's 320 face. Measure again after any. Short, or width under: scrap that plate; saw two plate blanks (Setup 1) and run Setup 3 again."
-feed = "hand"
-
 [[setups]]
 machine_kind = "other"
-title = "Bond the plates (Loctite 638), 24 h cure in the vise"
-uses = ["feelers", "gauge-blocks", "cleaner-degreaser", "heat-gun", "heat-gloves", "pliers", "sanding-roll", "stone"]
-machine = "PM-30MV vise, swivel off (no spindle)"
+title = "Break out, deburr and inspect strap"
+uses = ["hacksaw", "air-chamfer", "air-chamfer-steel"]
+machine = "Bench"
 indexing = "none"
-holding = "The vise bare (no parallels on the bed). The strap FRONT up on the support 1-2-3 block, its foot to the left, its outer foot corner against the fixed jaw, a screw jack under its free end. The 1.000 gauge block on the fixed jaw, against the strap's foot end and the lower plate's outer face. The two plates on their B ends on the strap's front, their outer sides against the fixed jaw, the gauge-block stack between them. The packing 1-2-3 block on the strap's front against both plates' inner sides; the moving jaw closes on it."
-datum = "None (no NC). The fixed jaw squares both plates to the strap's outer foot corner; the 1.000 gauge block on the jaw squares the foot end and flushes the lower plate; the gauge stack sets the upper plate."
-diagram = { file = "diagrams/bond.svg", alt = "Plan view: the strap front up on a 1-2-3 block in the vise, its foot to the left; the two plates standing on it against the fixed jaw, the gauge stack between them, the packing 1-2-3 block between the plates and the moving jaw, the 1.000 gauge block against the fixed jaw across the foot end and the lower plate's outer face; a screw jack under the strap's far end." }
+diagram = { file = "diagrams/loose.svg", alt = "Strap off its frame with 2x #29 screw holes and bent C260 brass U-guide ready for bonding." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "Bond only in a shop at room temperature, and keep it so for the whole 24 h cure (a cold shop cures Loctite 638 far slower: its TDS). Put on the chemical-resistant gloves and the safety glasses. Degrease the plates' B ends and the strap's front where each plate sits (from the foot end to 1.25 in up, and from 4.55 to 4.95 in below the top end) with the Birchwood Casey Cleaner-Degreaser, both faces of every joint, and let them dry; from here on touch none of them."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Wrap one layer of plain paper smoothly over the 1.000 gauge block's 1.000 x 35 mm face: the paper keeps the 638 off the block, and one layer under both the foot end and the plate keeps them flush."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Dry fit, nothing glued yet. Lay the support 1-2-3 block flat on the bare vise bed, 1 in high, its 3 in length along the jaws, its 2 in width against the fixed jaw, its left end 1.40 left of the jaws' centre."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "The strap on it, FRONT up, its foot to the left, its foot end .10 past the support block's left end, its outer foot corner against the fixed jaw. Beside the strap's inner edge, one 1/2 in parallel (1/8 thick: the strap's thickness) laid flat on the support block along the jaws. A screw jack on the bed under the strap, about 4.3 in from the foot, run up to just touch the strap's back (the strap then lies level on the block and the jack, not tipping)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "The 1.000 gauge block stands 35 mm (1.38) tall on its 1.000 x 9 mm end, one 35 x 9 mm side flat on the fixed jaw, its paper-wrapped 1.000 x 35 mm face against the strap's foot end and where the lower plate's outer face goes: it squares the foot end to the jaw (the strap's angle, and with it the upper plate's overhang) and flushes the lower plate."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Stand the plates on their B ends on the strap's front, their outer sides against the fixed jaw: the lower one at the foot, the upper one 1.440 above it (the gauge-block stack .950 + .350 + .140, wrung, between them)."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "The packing 1-2-3 block on its 2 x 3 face on the strap's front and the parallel, 1 in high (its top about .03 above the plates' far ends), 2 in across the jaws, its 3 in length along the jaws from the foot end (centred along the jaws), against both plates' inner sides. Push the strap's foot end lightly against the 1.000 block (a finger on its top end) and close the vise snug on the packing block. The overhang: beside the upper plate's top-end face, feeler stacks between the fixed jaw and the strap's outer edge."
-inspection = "The lower plate flush with the foot end (no light at the 1.000 block) and both foot corners (no step to a fingernail); the 1.000 block and both plates' outer sides on the fixed jaw; the stack on both plates' facing faces; overhang {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}}: a .050 feeler stack enters, a .070 does not. Off: loosen, reseat, check again; still off: clean the burr or chip off the stack, paper or B ends and dry fit again."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Open the vise .02 in. Without moving the strap or the 1.000 block, lift each plate, put one thin bead of Loctite 638 along the middle of its B end, stopping .03 short of its outer and facing edges (no more than covers it when pressed), stand it back in place, the stack between, and close the vise snug again, the strap's foot end pushed lightly against the 1.000 block as in the dry fit."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Check the seat again at once, the stack still in; then slide the gauge stack out from between the plates within 2 min of closing the vise (the jaws now hold both plates; the stack must not stay beside the 638 at their feet). Wipe any squeeze-out off the plates' sides and facing faces and the jaw with a dry cloth. Keep a finger's light push on the strap's top end toward the 1.000 block for 30 min."
-inspection = "Before the stack comes out: the lower plate flush with the foot end and both corners, the foot end on the 1.000 block, both plates on the fixed jaw, the stack touching both; beside the upper plate's top-end face a .050 feeler stack enters between the jaw and the strap's outer edge and a .070 stack does not. Off: correct it now, before the stack comes out."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "After 1 h: slide the 1.000 block out gently, without disturbing the plates or the strap, and peel its paper off; paper held at the joint line: tear it away and scrape the residue off the foot end and the lower plate's outer face with the deburring tool, keeping them flush. Wipe the gauge stack and the block with the degreaser, then oil them. Leave the vise closed and untouched for the rest of the 24 h cure."
-feed = "hand"
-
-# Owner (Pedro) ruling 2026-11-29, relayed by Main (#3870 failure actions): wet at 24 h waits
-# another 24 h, then the same check. 638 is anaerobic: what stays wet in air
-# at a held joint's edge never cures (Loctite 638 TDS), so a plate held fast
-# with no gap goes on.
-[[setups.operations]]
-instruction = "At 24 h from the bond: the cure is done (drawing note 2: slots after the 24 h cure). Leave everything clamped for Setup 6."
-inspection = "No 638 wet at any joint's edge (a toothpick); no gap at either plate's B end (light behind it). Wet: leave everything clamped, the shop at room temperature, another 24 h; then the toothpick and the light again. Still wet, or a gap: the next op."
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Only if still wet, or a gap: open the vise .02 and push each plate along the strap with a finger. Held, no gap: the wet is 638 left in air at the edge, which never cures: wipe it off, close the vise snug, both plates' outer sides on the fixed jaw, and go on to Setup 6. A plate that moves: lift it off, scrape both faces clean and bond it again from this setup's degreasing on, the strap and a held plate left in place. Held with a gap: part that plate hot (the next three ops)."
-feed = "hand"
-
-# Owner (Pedro) ruling 2026-11-29, relayed by Main: a heat gun is on hand (inventory tools.heat-gun);
-# it is not a torch (#2435). Loctite 638 TDS (May 2024): "apply localized
-# heat to the assembly to approximately 250 °C and disassemble while hot".
-# No thermometer is on record: the temper colour on the plate's bright
-# machined edge reads the heat (dark straw about 240 °C, brown about 255 °C,
-# blue about 300 °C, bright 1018). Owner (Pedro) ruling 2026-11-29, relayed
-# by Main: heat-resistant gloves on (consumables.heat-gloves-leather, to
-# buy), and the pliers move the hot parts; both cool before bare hands touch
-# them. The jaw pads are offcuts of the strap's bar, not paper: the strap's
-# top end is only 3.5-4.5 in from the upper plate's joint.
-[[setups.operations]]
-instruction = "Only if a plate must come off hot (here, or as a later setup says): the hanger out of the mill vise, lifted by the strap. Grip the strap's top end across its faces in the bench vise, an offcut of the 1/8 x 1-1/2 bar on each face (no paper: it burns), the plates up and clear of the jaws. Heat only with a fan running or the door open, heat-resistant gloves and safety glasses on, nothing that burns within a foot of the nozzle."
-feed = "hand"
-
-[[setups.operations]]
 speed_kind = "other"
-tool = "heat-gun"
+tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Parting a plate: the heat gun on high, its nozzle about 1 in off, moving along both sides of the joint, 1–3 min, until the plate's machined edges by the joint turn dark straw to brown (about 240–260 °C: cured 638 lets go near 250 °C). At once push the plate off along the strap with the pliers. Still held: heat on to blue (about 300 °C) and push again. A plate that loosens with it comes off too and is bonded again with it."
+instruction = "Saw the strap off its 14 tabs with the 12 in hacksaw (flat on bench, never pry) and file every tab stub flush. Deburr all strap edges and screw-hole mouths (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max), keeping the strap front under the U-guide flat and foot corners crisp."
 feed = "hand"
-inspection = "The plate slides off the strap under the pliers' push. Still held at blue: scrap the hanger, strap and plates, and make a new one from Setup 1."
+
+[[setups.operations]]
+instruction = "Inspect the strap: top width, foot width, both #29 screw holes, and both 1/16 pin pilot holes."
+inspection = "Top {{cad.top_end_top_run_min_in:.3dot}}–{{cad.top_end_top_run_max_in:.3dot}}, foot {{cad.foot_bottom_width_min_in:.3dot}}–{{cad.foot_bottom_width_max_in:.3dot}} (calipers); #29 drill shank enters both screw holes; 1/16 drill shank enters both pin pilots; no proud tab stubs. Outside: scrap the strap and make another from Setup 1."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.top_end_top_run_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.foot_bottom_width_band_mm}}" },
+]
+
+[[setups]]
+machine_kind = "other"
+title = "Bond U-guide web to strap front (Loctite 638), 24 h cure"
+uses = ["feelers", "cleaner-degreaser", "square"]
+machine = "PM-30MV vise, swivel off (no spindle)"
+indexing = "none"
+holding = "Support 1-2-3 block laid flat (1 in high) on the bare vise bed, centred across the jaws, with the screw jack supporting the strap top end. Two matched 1-3/16 in parallel stacks on each side of the support block (1/2 + 11/16 in against each jaw; 9/16 + 5/8 in just outside the support block, 1/2 in clear of the strap edges), carrying two packing 1-2-3 blocks (laid flat, 1 in high x 2 in across jaws x 3 in along jaws) whose undersides sit .060 above the strap front so the flared strap edges clear both packing blocks and both vise jaws. Strap FRONT up on the support block, foot end to the left flush against a fourth parchment-wrapped 1-2-3 block end-stop; bent U-guide standing on the strap front between the two packing blocks with its lower flange flush with the strap foot and its sides square over the foot corners; light clamp/weight pressing the flat U-web straight down onto the strap front during the 24 h cure."
+datum = "None (no NC). Twin packing 1-2-3 blocks on 1-3/16 in parallel stacks align the U-guide parallel to the jaws and clear of the flared strap edges; parchment-wrapped 1-2-3 end-stop flushes the lower flange with the strap foot."
+diagram = { file = "diagrams/bond.svg", alt = "Strap front up on support 1-2-3 block in vise; bent brass U-guide clamped between two packing 1-2-3 blocks on 1-3/16 in parallel stacks clear above the flared strap edges, Loctite 638 under its flat vertical web." }
+envelope = "other"
+vise_hold = "other"
+beam = "other"
+
+[[setups.operations]]
+instruction = "Gloves and goggles on. Degrease the strap front (lower 1.75 in) and the U-guide's outer flat web with Birchwood Casey Cleaner-Degreaser; let dry."
+feed = "hand"
+
+[[setups.operations]]
+instruction = "Dry-fit the support block, four 1-3/16 parallel stacks, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop. Check lower flange flush with foot, square over corners, open air under packing blocks, zero rock."
+feed = "hand"
+inspection = "Lower flange flush with foot end and centred squarely over both foot corners; both packing blocks clear above the strap front (~.060 gap); U-guide sides flat against both packing blocks; flat web seated tight against strap front."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "After parting: let the strap and the plate cool on the bench to room temperature; until then move them only with the pliers, gloves on. Scrape the 638 off the plate's B end and the strap's seat with the deburring tool, then the 220 roll to bright metal; blow them clean. Check them, then bond again from this setup's degreasing on."
+instruction = "Apply a thin even film of Loctite 638 to the U-guide's flat web (stop .03 short of edges). Reseat flush against the foot end-stop, snug the vise on the packing blocks, press the web flat, and wipe squeeze-out."
 feed = "hand"
-inspection = "The B end square: on a 1-2-3 block's face on the surface plate, no light under it; the strap lies on the surface plate without rocking. Light: stone the B end on the 320 face. The strap rocks: press its high point down on the bench a little at a time; still rocks: make a new strap (Setup 1, its blank; Setup 2; Setup 4)."
+
+[[setups.operations]]
+instruction = "Remove the foot end-stop block after 1 h and leave clamped undisturbed for the full 24 h room-temperature cure."
+feed = "hand"
+inspection = "At 24 h: no wet 638 at edges, no gap under U-guide web. Wet or a gap: scrap the hanger and make a new one from Setup 1. Otherwise keep clamped for Setup 6."
 gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Slots: both in line, after the cure"
-uses = ["feelers", "gauge-blocks"]
+title = "Slots: both in line through brass U-guide, after 24 h cure"
+uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Unchanged from Setup 5: the bonded strap front up on the support block and the jack, both plates' outer sides on the fixed jaw, the packing block (on the strap and the parallel) between their inner sides and the moving jaw. Check the vise is still snug (do not tighten more)."
-datum = "Program pn-pen-hanger-03-slots (T3). `G54`: X0 the strap's foot end (the lower plate's outer face), Y0 the fixed jaw's face, Z0 the plates' far ends (the higher of the two). +X toward the strap's top end, +Y toward the fixed jaw."
-diagram = { file = "diagrams/slots.svg", alt = "To scale. Side view from the moving jaw: the bonded strap on the support block and the screw jack, the two plates standing up from it, the 1/8 in end mill at the slots' floor in the upper plate on its pass along X through both plates in line; the slots ({{cad.slots_width_nominal_in:.3dot}}) wide, made to the pen rod, and .420 deep from the plates' far ends; the packing block in front, its top .03 above them; the jaws' top." }
-envelope = { x_span_mm = [49.69, "{{process.slot_cutter_dia_mm}}", "{{process.slot_cutter_dia_mm}}", 5.08], y_span_mm = [62.992, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_block_mm}}", "{{process.packing_block_mm}}", "{{cad.strap_front_thickness_as_supplied_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bond_seat_mm}}", 13.97], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.slot_projection_min_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = 62.992, along_jaws_mm = "{{process.packing_length_mm}}", part_height_mm = "{{cad.guide_plates_reach_mm}}", parallel_height_mm = "{{process.bond_seat_mm}}", overhang_mm = ["{{process.slot_jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+holding = "Unchanged from Setup 5: bonded hanger front up on support 1-2-3 block and screw jack, U-guide clamped between twin packing 1-2-3 blocks resting on 1-3/16 in parallel stacks (1/2 + 11/16 outer, 9/16 + 5/8 inner) clear above the flared strap edges."
+datum = "Program pn-pen-hanger-02-slots (T4). `G54`: X0 strap foot end (lower flange outer face), Y0 fixed-side packing block's inner face (U-guide outer side), Z0 flange far ends (higher of the two)."
+diagram = { file = "diagrams/slots.svg", alt = "Side view: 1/8 in end mill cutting both slots in line along X through the bonded brass U-guide's two flanges, clamped between twin packing 1-2-3 blocks on 1-3/16 in parallel stacks." }
+envelope = { x_span_mm = [49.69, "{{process.slot_cutter_dia_mm}}", "{{process.slot_cutter_dia_mm}}", 5.08], y_span_mm = [113.792, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.packing_support_mm}}", "{{process.packing_block_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bond_seat_mm}}", 13.97], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 38.1], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.slot_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = 113.792, along_jaws_mm = "{{process.packing_length_mm}}", part_height_mm = "{{cad.guide_plates_reach_mm}}", parallel_height_mm = "{{process.packing_support_mm}}", overhang_mm = ["{{process.slot_jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.guide_plates_reach_mm}}"], clamp_mm = 16.37, section_mm = { x = "{{cad.guide_plates_thickness_as_supplied_mm}}", y = "{{cad.slots_arm_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm), from −Y beside the plates, its tip .10 below the jaw top. `G54` X0 the strap's foot end: edge finder from −X on the lower plate's outer face."
-instruction_detailed = "Edge finder (900 rpm) on the fixed jaw's face from −Y, clear of the plates: `G10 L20 P1 Y-.1000`. Then on the lower plate's outer face, its tip .10 below the plate's far end, from −X: `G10 L20 P1 X-.1000`."
+instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guide outer side): edge finder (900 rpm) from −Y. `G54` X0 foot end (lower flange outer face): edge finder from −X."
+instruction_detailed = "Edge finder (900 rpm) on fixed-side packing block's inner face from −Y: `G10 L20 P1 Y-.1000`. Then on lower flange outer face, tip .10 below flange end, from −X: `G10 L20 P1 X-.1000`."
 feed = "hand"
 
-# Filing the top end back moves the screw hole's drop (.20 printed, the
-# hole .197 from the top end) by the same: at most .005 keeps it in band.
 [[setups.operations]]
-instruction = "Read the strap's rise and the upper plate's place on the X DRO, the edge finder (900 rpm) on the strap's top end from +X, then on the upper plate's face toward the top end, from +X."
-inspection = "Rise (the top end's X less the edge finder's .100 radius, from the foot end X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper plate's drop (the top end's X less the upper plate's face X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; the next op."
+instruction = "Read strap rise and upper flange drop on the X DRO, touching the edge finder (900 rpm) on the strap top end from +X, then on the upper flange outer face from +X."
+inspection = "Rise (top end X less .100 edge-finder radius, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (top end X less upper flange X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.guide_plates_upper_drop_band_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "Only if the rise or the drop is outside. The rise over by .005 at most, the drop not under: unclamp, file the top end back square by the rise's excess (the screw hole's drop shrinks with it), clamp it again as Holding says, take X0 and Y0 again and read both again. The rise in band, the drop out: part the upper plate hot as in Setup 5 and bond it again there. The rise still out (under, over by more than .005, or over with the drop under): part both plates hot as in Setup 5 and bond them to a new strap (Setups 1, 2 and 4)."
 feed = "hand"
 
-# Z0 half the difference below the higher end puts each slot within half
-# of it of the .420 drawn depth: .018 apart leaves both .001 inside the
-# drawing's ±.010 (Owner (Pedro) ruling 2026-11-29, relayed by Main: rework
-# inside the drawing).
 [[setups.operations]]
-instruction = "`G54` Z0 the plates' far ends: console `M6 T3` (1/8 in end mill, at least .55 in out of the collet, so its nose clears the packing block, whose top stands about .03 above the plates' ends); spindle stopped, its tip just dragging a .002 feeler leaf on each plate's far end in turn; Z0 on the higher one. Note both Z."
-instruction_detailed = "Console `M6 T3`. Spindle stopped, the T3 tip just dragging a .002 feeler leaf on the lower plate's far end: note the machine Z; the same on the upper plate's: note it. On the higher one: `G10 L20 P1 Z.0020`."
-inspection = "The two far ends' heights differ by .008 at most (the two noted Z): the slot .420 deep in the higher plate is then .412 or more in the lower, inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}. More: the next op."
+instruction = "`G54` Z0 the flanges' far ends: console `M6 T4` (1/8 in end mill, >= .60 in out of collet); spindle stopped, tip just dragging a .002 feeler leaf on each flange end in turn; set Z0 on the higher one."
+instruction_detailed = "Console `M6 T4`. Spindle stopped, T4 tip just dragging a .002 feeler leaf on lower flange end (note machine Z), then upper flange end (note Z). On the higher one: `G10 L20 P1 Z.0020`."
+inspection = "The two noted flange heights differ by .008 at most (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = "other"
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Only if the far ends differ by more than .008. Up to .018: set Z0 half the difference below the higher end instead (on it, `G10 L20 P1 Z(.0020 + half the difference)`): both slots then fall inside that band. More: check the jack just touches the strap and touch both again; still more: do not cut the slots; part the proud plate hot as in Setup 5 and bond it again there."
 feed = "hand"
 
 [[setups.operations]]
@@ -736,23 +518,23 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-hanger-03-slots (`M6 T3`, 1/8 in end mill at least .55 in out of the collet; set 2800): both slots in line, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep; on each level one pass along X through both plates and back, .0380 either side of the centre line ({{process.slot_width_mm:in.4dot}} wide). Before Cycle Start, brush cutting oil on both plates' far ends; hands clear while it runs."
+instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= .60 in out of collet, set 2800, dry with air blast): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep, two passes .0380 either side of centre ({{process.slot_width_mm:in.4dot}} wide)."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "Unclamp; lift the hanger out with the strap (never by the plates). Clear the vise and return the blocks, the jack and the gauge blocks (cleaned and oiled) to their places."
+instruction = "Unclamp, lift the hanger out by the strap, and clear the vise."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Deburr and inspect the slots and the bond"
-uses = ["pen-rod"]
+title = "Deburr and inspect slots and bond"
+uses = ["pen-rod", "feelers"]
 machine = "Bench"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished hanger: the strap, its screw hole, the two plates standing from its front with their slots in line." }
+diagram = { file = "diagrams/inspect.svg", alt = "Finished pen hanger with 2x #29 screw holes and bonded slotted brass U-guide." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -762,89 +544,27 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr the slots' edges and the plates' far ends: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the deburring tool and a smooth file. Wash off the oil and chips."
+instruction = "Deburr slot edges and flange tips (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max). Inspect slot depth, outer arm width, bond strength by hand, and fit on pen rod MHA-PN-04 with {{cad.slots_fit_feeler_in:.3dot}} feeler leaf."
 feed = "hand"
-
-[[setups.operations]]
-instruction = "Inspect each plate: the slot's depth from the plate's far end, the outer arm beside it (the drawing's dimensioned arm, from the plate's outer side to the slot), and the upper plate's overhang past the strap's outer edge."
-inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}} (the depth rod); outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}} (outside jaws, plate's outer side to the slot; the inner arm not gauged); the upper plate {{cad.guide_plates_upper_overhang_min_in:.3dot}}–{{cad.guide_plates_upper_overhang_max_in:.3dot}} past the strap's outer edge (the step). Outside: the next op."
+inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}}; U-guide does not move by hand; pen rod MHA-PN-04 slides freely under own weight and does not enter with {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr the slot edges again and retry; still tight, loose, or U-guide moves: scrap the hanger and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.slots_arm_width_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.guide_plates_upper_overhang_band_mm}}" },
 ]
-
-[[setups.operations]]
-instruction = "Only if a check above is outside. A slot shallow, the other with that much room under {{cad.slots_depth_max_in:.3dot}}: clamp the hanger again as Setup 6's Holding says, take its X0, Y0 and Z0 again (Z0 as before), lower Z0 by the shortfall and run pn-pen-hanger-03-slots again; measure again. Otherwise the slots are cut: new plates on this strap: part both plates hot as in Setup 5, saw two plate blanks (Setup 1), run Setup 3 again, inspect them as Setup 4 says and bond them from Setup 5."
-feed = "hand"
-
-# Delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D54;
-# #3646): a plate that moves after the cure is not held. Owner (Pedro)
-# ruling 2026-11-29, relayed by Main: the
-# heat gun (not a torch, #2435) parts cured 638; slots cut in line cannot
-# be cut again on re-bonded plates, so the strap takes two new plates.
-[[setups.operations]]
-instruction = "Drawing note 1: the bond, by hand."
-inspection = "The lower plate flush with the strap's foot end and both corners (a fingernail drawn across each feels no step); neither plate moves when pushed hard by hand each way along and across the strap. A plate moves or a step is felt: new plates on this strap, as for a slot outside (above)."
-gauge_checks = "other"
-
-[[setups.operations]]
-speed_kind = "other"
-tool = "feelers"
-drilling = "none"
-sizing = "other"
-instruction = "Drawing note 2 and the slots' clearance, on the pen rod MHA-PN-04: hold the hanger upright by the strap's edges, its top end up and the plates' slots facing you, and lower the rod into the upper plate's slot from above. Then lay the {{cad.slots_fit_feeler_in:.3dot}} feeler leaf flat on one side of the rod and try rod and leaf together into each slot, at its mouth and at its floor."
-inspection = "The rod slides down through both slots under its own weight; with the {{cad.slots_fit_feeler_in:.3dot}} leaf beside it, it enters neither slot (the drawing's CLEARANCE {{cad.slots_fit_feeler_in:.3dot}} MAX). Tight, or rod and leaf enter a slot: the next op."
-# A fit-up, not a measured band: the rod's free slide is the GO, the single
-# leaf the NO-GO. A [0, .007] band would start below the feeler set's .0015
-# thinnest leaf, so prechips' gauge_capability could not hold it.
-gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Only if tight, or rod and leaf enter a slot. Tight: deburr the slots' edges again and try again; still tight: clamp it again and take its zeros as for a shallow slot above, run pn-pen-hanger-03-slots once more at the same Z0 (a spring pass: it takes off what the cutter's push left), deburr and try again. Still tight, or rod and leaf enter a slot: new plates on this strap, as for a slot outside (above)."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide: blacken with Oxpho-Blue"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "pen-rod"]
+title = "Blacken steel strap (Oxpho-Blue) and brass U-guide (Brass Black)"
+uses = ["steel-wool", "alcohol", "swabs", "pen-rod", "brass-black"]
 machine = "Bench, ventilated"
 indexing = "none"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished hanger, as inspected, to be blackened all over: the strap, the plates, the slots and the screw hole." }
+diagram = { file = "diagrams/inspect.svg", alt = "Finished hanger blackened all over: Oxpho-Blue on 1018 steel strap, Brass Black on C260 brass U-guide." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
-instruction = "The drawing's finish: {{cad.finish}}, all over (no masking). Done in the shop with Brownells Oxpho-Blue, as below. Before the first real part, do this whole setup once on a 1018 offcut."
+instruction = "Gloves, apron, and goggles on. Degrease with alcohol. Blacken the 1018 steel strap with Brownells Oxpho-Blue (apply 60 s, wipe, burnish with #0 steel wool, repeat for even blue-black) and the C260 brass U-guide with Birchwood Casey Brass Black (apply ~1 min, cold-water rinse, pat dry, repeat for deep black). Seal all over with light oil and wipe excess."
 feed = "hand"
-
-[[setups.operations]]
-instruction = "Gloves, apron and goggles on. Wipe the hanger clean with alcohol to take off the oil. Hold it by the strap's edges from here on."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "No sanding: the faces are the bar's mill finish and the machined edges are bright metal. Mill scale or a rust spot only: touch that spot lightly with the 220 roll, never on the bond lines. Wipe it with alcohol again."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover every surface, dipping at each pass, into the screw hole and both slots and along the bond lines. A spot that will not darken: #0 steel wool, then the solution again."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Let it work 60 seconds without drying, then wipe the hanger nearly dry in one pass with a clean cloth. When it is completely dry, burnish it with #0 steel wool and blow the strands out of the slots and the hole."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the hanger is an even blue-black."
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess. Then the fit after blackening: the pen rod MHA-PN-04 down through both slots; each plate pushed by hand."
-feed = "hand"
-inspection = "An even blue-black all over, no bare spot and no coating wiping off. Fit after blackening: the pen rod MHA-PN-04 still slides down through both slots under its own weight; neither plate moves by hand. Tight, or a plate moves: the next op."
+inspection = "Even black finish on both steel strap and brass U-guide; pen rod MHA-PN-04 still slides freely under its own weight; U-guide does not move by hand. Tight: blow steel wool strands out of the slots and retry; still tight or U-guide moves: scrap the hanger as in Setup 7."
 gauge_checks = "other"
-
-[[setups.operations]]
-instruction = "Only if tight, or a plate moves. Tight: blow the steel wool's strands out of the slots, swab them with alcohol and try again; still tight: the spring pass as in Setup 7, then blacken the slots again from the alcohol wipe on. Still tight, or a plate moves: new plates on this strap as in Setup 7, then this setup again."
-feed = "hand"

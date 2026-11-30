@@ -177,13 +177,6 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "Steel Square-Head Cup-Point Set Screw",
         "91410A540",
     ),
-    # #8-32 x 1 through the pen-hanger strap's clearance hole into the
-    # MHA-PN-VN-54 nut and MHA-PN-VN-55 jam nut on the strap front.
-    "pn-vn-hanger-screw": _stock(
-        "pn-vn-hanger-screw",
-        "Low-Strength Zinc-Plated Steel Hex Head Screw",
-        "93075A199",
-    ),
     "sm-vn-knife-hanger-stud": _stock(
         "sm-vn-knife-hanger-stud",
         "Knife-Hanger Bolt (18-8 Stainless Hex Screw, Cut to Length)",
@@ -235,18 +228,6 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "Brass Hex Nut",
         "92671A115",
         material="Brass",
-    ),
-    # Zinc-plated steel #8-32 hex nut on the hanger screw at the pen-hanger
-    # strap's front face, and the thin small-pattern nut jammed against it.
-    "pn-vn-pen-hanger-nut": _stock(
-        "pn-vn-pen-hanger-nut",
-        "Low-Strength Zinc-Plated Steel Hex Nut",
-        "90480A009",
-    ),
-    "pn-vn-pen-hanger-jam-nut": _stock(
-        "pn-vn-pen-hanger-jam-nut",
-        "Zinc-Plated Steel Narrow-Profile Hex Nut",
-        "90760A009",
     ),
     # Owner ruling 2026-11-08 (Pedro), #2144 item 11.4: the counter spring's
     # upper eye rides free on this shoulder screw's 1/4 shoulder, seated on

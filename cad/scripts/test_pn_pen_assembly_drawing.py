@@ -142,7 +142,8 @@ def test_bom_covers_every_family_in_builder_order_with_registry_identity() -> No
         number.startswith("MHA-") for number in drawing.BOM_PART_NUMBERS.values()
     )
     assert drawing.BOM_SKUS[spec.HANGER] == drawing.MADE_PART_SKU
-    assert drawing.BOM_SKUS[spec.HANGER_JAM_NUT] != drawing.MADE_PART_SKU
+    assert drawing.BOM_SKUS[spec.HANGER_PIN] == drawing.MADE_PART_SKU
+    assert drawing.BOM_SKUS[spec.HANGER_SCREW] != drawing.MADE_PART_SKU
 
 
 def test_explode_names_match_the_builder() -> None:
@@ -311,10 +312,10 @@ def test_hanger_balloon_lands_mid_strap_clear_of_the_hanger_screw() -> None:
     t = (y - top_y) / (foot_y - top_y)
     assert x == top_x + t * (foot_x - top_x)
     assert z == max(hanger.STRAP_Z)
-    # Mid-length: well below the screw hole and above the upper U guide.
+    # Mid-length: well below the screw holes and above the upper U guide.
     assert t == 0.5
-    assert y < hanger.SCREW_HOLE_XY[1] - 50.0
-    assert y > max(hanger.GUIDE_PLATE_YS) + hanger.GUIDE_PLATE_T + 30.0
+    assert y < hanger.SCREW_Y - 50.0
+    assert y > max(hanger.GUIDE_PLATE_YS) + hanger.GUIDE_SHEET_T + 30.0
 
 
 def test_rod_balloon_lands_on_its_sheet_right_corner() -> None:

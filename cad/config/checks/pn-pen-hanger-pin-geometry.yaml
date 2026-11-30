@@ -1,0 +1,15 @@
+# What fails past each numeric check pn_pen_hanger_pin_geometry asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "pen hanger pin embeds under 1.5D in MHA-MG-08"
+    kind: joint
+    reason: "bonded pin tilts or loosens in the wheel bar"
+    source: "dowel embedment floor 1.5 * PIN_DIA (owner ruling 2026-11-29)"
+    basis: worst_case
+  - id: C-02
+    check: "pen hanger pin engages under 1.5D in MHA-PN-02"
+    kind: joint
+    reason: "pin engagement in the strap is too shallow to locate"
+    source: "dowel engagement floor 1.5 * PIN_DIA at shortest pin and deepest bar hole"
+    basis: worst_case

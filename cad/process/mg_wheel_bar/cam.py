@@ -80,8 +80,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
-# list among these (the saw, the files and the gauges are not).
-CAM_TOOLS = ("em-half", "spot", "drill-3-16", "drill-15", "drill-9")
+# list among these (the tap, the tap guide, the saw, the files and the gauges
+# are not).
+CAM_TOOLS = ("em-half", "spot", "drill-3-16", "drill-43", "drill-9")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
@@ -277,6 +278,28 @@ def _drilled(xy: list[float], top: float, tip: float, clear: float) -> list[str]
     ]
 
 
+def _pecked(
+    xy: list[float], top: float, tip: float, step: float, clear: float
+) -> list[str]:
+    """Peck drill from ``top`` down to ``tip`` in steps of at most ``step``
+    with full retract to the R plane after each peck (L/D > 3)."""
+    clear, r_plane = _r(clear), _r(top + SAFE_MM)
+    lines = [
+        f"G0 Z{clear:.3f}",
+        f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
+        f"G0 Z{r_plane:.3f}",
+    ]
+    z = top
+    while z - tip > 1e-6:
+        z = max(tip, z - step)
+        lines += [
+            f"G1 Z{_r(z):.3f} F{{feed}}",
+            f"G0 Z{r_plane:.3f}",
+        ]
+    lines.append(f"G0 Z{clear:.3f}")
+    return lines
+
+
 def _stations(y: tuple[float, float], radius: float, max_step: float) -> list[float]:
     """Zigzag pass stations across the face ``y`` (low, high), from its high
     side: each pass takes the same width, at most ``max_step``, and together
@@ -380,7 +403,13 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     ):
         raise ValueError("back_face: its plane is not the depth from the front face")
     holes = {}
-    for name in ("hanger_hole", "axle_bore", "clamp_hole_1", "clamp_hole_2"):
+    for name in (
+        "hanger_tap_1",
+        "hanger_tap_2",
+        "axle_bore",
+        "clamp_hole_1",
+        "clamp_hole_2",
+    ):
         hole = f[name]
         if hole["axis"] != [0.0, 0.0, 1.0] or not hole.get("thru"):
             raise ValueError(f"{name}: expected through along +Z from the front face")
@@ -515,10 +544,11 @@ def context(
     def tool_dia(tool: str) -> float:
         return _shop_tool(plan, shop, tool)["diameter_mm"]
 
-    d316, d15, d9 = (tool_dia(t) for t in ("drill-3-16", "drill-15", "drill-9"))
+    d316, d43, d9 = (tool_dia(t) for t in ("drill-3-16", "drill-43", "drill-9"))
     for name, dia in (
         ("axle_bore", d316),
-        ("hanger_hole", d15),
+        ("hanger_tap_1", d43),
+        ("hanger_tap_2", d43),
         ("clamp_hole_1", d9),
         ("clamp_hole_2", d9),
     ):
@@ -528,23 +558,29 @@ def context(
                 f"the drill Ø{dia} is outside {name}'s band {holes[name]['dia']}"
             )
     spot = p["spot_dia_mm"]
-    if spot >= min(d316, d15, d9):
+    # Spot stays under the 3/16 and #9 plain drills and inside the #4-40 thread
+    # major diameter (2.845 mm) so the taps get a light lead-in chamfer.
+    if spot >= min(d316, d9, 2.845):
         raise ValueError("the spot is not under every drill: it would chamfer a hole")
     spot_depth = _spot_depth(spot)
-    # The thinnest bar's top stands depth_hi − depth_lo under the programs'
-    # top: its spot is that much shallower and must still pass the pilot.
     thin_spot = spot - 2 * (depth_hi - depth_lo) * math.tan(
         math.radians(CENTRE_DRILL["point_deg"] / 2)
     )
     if thin_spot <= CENTRE_DRILL["pilot_mm"]:
         raise ValueError("on the thinnest bar the spot does not reach past the pilot")
-    for key, dia in (("drill_3_16", d316), ("drill_15", d15), ("drill_9", d9)):
+    for key, dia in (("drill_3_16", d316), ("drill_43", d43), ("drill_9", d9)):
         _agree(plan, f"{key}_tip_mm", -(p["drill_past_mm"] + _point(dia)))
+    hanger_peck = p["drill_43_peck_mm"]
+    hanger_op = _op_with_cut(plan, "hanger drill")[0]
+    if hanger_op["peck"] != {"step_mm": hanger_peck, "retract": "full"}:
+        raise ValueError(
+            "'hanger drill' peck is not process.drill_43_peck_mm with full retract"
+        )
     for cut, dia in (
         ("left spot", spot),
         ("right spot", spot),
         ("axle drill", d316),
-        ("hanger drill", d15),
+        ("hanger drill", d43),
         ("clamp drill", d9),
     ):
         if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), dia, abs_tol=1e-4):
@@ -604,7 +640,8 @@ def context(
     jaws_b_lo = (blank_min - left_skim - out - jaw_w, blank_min - left_skim - out)
     jaws_b_hi = (blank_max - left_skim - out - jaw_w, blank_max - left_skim - out)
     for name, jaws in (
-        ("hanger_hole", [jaws_a]),
+        ("hanger_tap_1", [jaws_a]),
+        ("hanger_tap_2", [jaws_a]),
         ("axle_bore", [jaws_a]),
         ("clamp_hole_1", [jaws_b_lo, jaws_b_hi]),
         ("clamp_hole_2", [jaws_b_lo, jaws_b_hi]),
@@ -662,7 +699,7 @@ def context(
         xy[name] = [_r(x), _r(y)]
     # Both stacks against the moving jaw, under edge B: every hole and the
     # largest tool through it exit clear of them.
-    largest = max(d316, d15, d9, CENTRE_DRILL["body_mm"])
+    largest = max(d316, d43, d9, CENTRE_DRILL["body_mm"])
     for name, (_x, y) in xy.items():
         if not (-top_w + 2 * t < y - largest / 2 and y + largest / 2 < 0.0):
             raise ValueError(
@@ -711,13 +748,15 @@ def context(
             "axle drill",
             ["axle_bore"],
             "drill the axle bore 3/16 through",
+            None,
         ),
         "hanger_drill": (
-            "drill-15",
-            d15,
+            "drill-43",
+            d43,
             "hanger drill",
-            ["hanger_hole"],
-            "drill the hanger hole #15 through",
+            ["hanger_tap_1", "hanger_tap_2"],
+            "drill both hanger tap holes #43 through (pecked)",
+            hanger_peck,
         ),
         "clamp_drill": (
             "drill-9",
@@ -725,6 +764,7 @@ def context(
             "clamp drill",
             ["clamp_hole_1", "clamp_hole_2"],
             "drill both clamp holes #9 through",
+            None,
         ),
     }
     tips = {
@@ -739,12 +779,12 @@ def context(
     left_xs = [x - r for x in left_faces]
     right_xs = [x + r for x in right_faces]
     left_holes, right_holes = (
-        ["hanger_hole", "axle_bore"],
+        ["hanger_tap_1", "hanger_tap_2", "axle_bore"],
         ["clamp_hole_1", "clamp_hole_2"],
     )
 
     def drill_job(key: str, frame: str) -> dict[str, Any]:
-        tool, dia, cut, names_, label = drill_rows[key]
+        tool, dia, cut, names_, label, peck_step = drill_rows[key]
         rpm, feed = speeds[cut]
         return {
             **point_tool(tool, dia, rpm, feed, DRILL_POINT_DEG),
@@ -758,7 +798,11 @@ def context(
                     [
                         line
                         for n in names_
-                        for line in _drilled(xy[n], depth_hi, tips[key], clear)
+                        for line in (
+                            _pecked(xy[n], depth_hi, tips[key], peck_step, clear)
+                            if peck_step is not None
+                            else _drilled(xy[n], depth_hi, tips[key], clear)
+                        )
                     ],
                 ]
             ],
@@ -981,7 +1025,7 @@ def context(
                 tn["em-half"],
                 tn["spot"],
                 tn["drill-3-16"],
-                tn["drill-15"],
+                tn["drill-43"],
             ],
             [
                 ([end_rpm], end_checks(-r, -left_skim - r, -1.0, "left")),
@@ -1000,7 +1044,12 @@ def context(
                 ),
                 (
                     [speeds["hanger drill"][0]],
-                    hole_checks(["hanger_hole"], tips["hanger_drill"], d15 / 2, "left"),
+                    hole_checks(
+                        ["hanger_tap_1", "hanger_tap_2"],
+                        tips["hanger_drill"],
+                        d43 / 2,
+                        "left",
+                    ),
                 ),
             ],
             min(end_z, tips["axle_drill"], tips["hanger_drill"]),

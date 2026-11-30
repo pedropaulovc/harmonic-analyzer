@@ -1,27 +1,41 @@
 r"""Reproduction script: magnifying-wheel bar (book ch. 21, pp. 50-51).
 
-Short bar carrying the magnifying-wheel axle and pen-hanger strap. Per the
-M6.8 ch30 8-view pass, it spans roughly half the frame width, clamped at the
-west (+x) column only with a free end just past the pen hanger.
+The short bar carrying the magnifying-wheel axle and the pen-hanger
+strap. M6.8 ch30 8-view pass (user-confirmed): unlike the two full-width
+platen rails, this bar spans only ~HALF the frame width -- every plate
+shows it clamped at ONE column (the machine +x / west one) with a
+free end just past the pen hanger; there is no second clamp on the far
+column at this height.
 
-Section: .43 in tall x .374 in deep (decimal-inch sheet, #290; hole stations
-and the 5.0 mm top margin above the bore row keep the mm values shared with
-mating parts). The pen-hanger strap sits flush with the top face; the 9.5 mm
-depth matches ``build_pd_support_bar.py`` (front face at z=-138.9, back face
-on the front clamp arc at z=-129.4). Total length 234 mm: the clamped end
-extends 29 mm past the west column to cover both ear holes. Placed IDENTITY
-in ``build_mg_magnifier_assembly`` at centre x=+109 (machine span -8..+226).
+Section .43 tall x .374 deep (decimal-inch sheet, #290; the stations and the
+top face's 5.0 mm over the bore row keep the millimetre values other parts
+read): the pen-hanger strap's top is flush with the top face, the rest of the
+section below the row; the depth is the support-bar stock's (the front faces of
+both bars share the machine z -138.9 plane; the 9.5 depth puts the back face on
+the front clamp arc's face at -129.4, the same two-piece clamp seat as
+build_pd_support_bar.py). 234 long: the clamped end runs 29 past the west
+column line (the support-bar idiom -- the clamp-screw stack bar -> front arc ->
+back arc needs bar over BOTH ear holes), the free end just past the hanger.
+Placed IDENTITY in build_mg_magnifier_assembly at centre x +109 (machine =
+local + 109): span -8..+226, covering the wheel axle (+53) and the pen-hanger
+strap top with margin.
 
-Holes (through along local Z, machine front-back axis):
-* 1x 3/16 drilled axle bore at local (AXLE_BORE_X, 0) = machine WHEEL_X,
-  bonding ``mg-wheel-axle`` (``mg_wheel_axle_spec``).
+Holes (all along local Z, the machine front-back axis):
+* 1x 3/16 drilled axle bore at local (AXLE_BORE_X, 0) = machine x WHEEL_X, the
+  mg-wheel-axle bonded in it (mg_wheel_axle_spec).
 * 2x #8 clearance clamp-screw through-holes flanking the column at local
-  x=70.5 / 105.5 (column at +88 = +197 - 109; ears at +/-17.5,
-  ``_clamp_arc.EAR_HOLE_Z``): heads on the front face, threading into the
-  back arc.
-* 1x #8 close-clearance pen-hanger screw hole at local (-112, 0) (machine
-  (-3, 575.7)), taking the screw from behind the bar. Centred 5.0 mm from the
-  free end, keeping the end wall above the .080 in target under tolerance.
+  x 70.5 / 105.5 (the column line crosses the bar at local +88 =
+  column +197 - centre +109; ears at +-17.5, _clamp_arc.EAR_HOLE_Z): heads on
+  the bar's front face, threading into the back arc -- exactly the support-bar
+  stack.
+* 2x #4-40 UNC-2B THRU tapped pen-hanger holes on the bore row at local
+  x HANGER_SCREW_X (.185 and .585 from the free left end, .400 pitch), taking
+  two front-driven MHA-SH-VN-52 fillister screws (owner ruling 2026-11-29,
+  operation video 4/4 at 9:30).
+* 2x 1/16 x .25 blind alignment pin holes at local x HANGER_PIN_X (.385 from
+  the left end, midpoint between the two taps) and drops .125 / .295 below the
+  top face, match-drilled through MHA-PN-02 at assembly for two bonded
+  MHA-PN-08 pins.
 
 Run (SolidWorks already open)::
 
@@ -56,8 +70,7 @@ from _sketch import (
     set_sketch_direct_db,
 )
 from _hole_spec import blind_cut_dia_mm
-from _holes import wizard_holes
-from pn_vn_hanger_screw_spec import SHANK_DIA as HANGER_SCREW_DIA
+from _holes import SharedCoordinate, blind_hole_volume_mm3, wizard_holes
 from _drawing_marks import (
     apply_drawing_properties,
     clear_dimensions_for_drawing,
@@ -75,12 +88,19 @@ from mg_wheel_bar_geom import (
     CLAMP_HOLE_SPEC,
     CLAMP_HOLE_X,
     CLAMP_STATIONS,
-    DRILLED_HOLE_PLUS,
-    HANGER_STATION,
+    HANGER_PIN_DROPS,
+    HANGER_PIN_HOLE_DEPTH,
+    HANGER_PIN_HOLE_DIA,
+    HANGER_PIN_SPEC,
+    HANGER_PIN_STATION,
+    HANGER_PIN_X,
+    HANGER_PIN_YS,
+    HANGER_SCREW_STATIONS,
+    HANGER_SCREW_X,
+    HANGER_TAP_DRILL_DIA,
+    HANGER_TAP_ROOT_REF_DIA,
+    HANGER_TAP_SPEC,
     LEFT_END_X,
-    PEN_HANGER_HOLE_DIA,
-    PEN_HANGER_HOLE_SPEC,
-    SCREW_HOLE_X,
     require_hanger_end_wall,
 )
 import mg_wheel_bar_callouts as callouts
@@ -95,13 +115,9 @@ from mg_wheel_bar_spec import (
 PART_NAME = "mg-wheel-bar"
 MATERIAL = "Plain Carbon Steel"
 
-# Bar section, hole stations, and standard clearance specs live in mg_wheel_bar_geom.
-PEN_HANGER_DIAMETRAL_CLEARANCE = PEN_HANGER_HOLE_DIA - HANGER_SCREW_DIA
-if PEN_HANGER_DIAMETRAL_CLEARANCE <= 0.0:
-    raise AssertionError("standard #8 hanger clearance binds on the stock screw")
-PEN_HANGER_HOLE_DIA_TOL = DRILLED_HOLE_PLUS
+# Bar section, hole stations, and standard hole specs live in mg_wheel_bar_geom.
 PEN_HANGER_END_WALL = require_hanger_end_wall(
-    SCREW_HOLE_X, PEN_HANGER_HOLE_DIA, PEN_HANGER_HOLE_DIA_TOL
+    HANGER_SCREW_X[0], HANGER_TAP_ROOT_REF_DIA
 )
 
 
@@ -134,18 +150,13 @@ def author_dimension_callouts(adapter) -> None:
 
 
 def _author_bore_row(adapter) -> list[tuple[str, str]]:
-    """Hidden Front-plane construction chains on y=0 owning printed hole
-    stations from the left end and distances from the top face
-    (``dt_cone_tip_block`` pattern, since Hole Wizard placement sketches cannot
-    dimension from bar faces).
-
-    Two chains: hanger hole + axle bore (title-block band) and clamp pair
-    (MHA-SH-02 taps band). Vertical drops rise from hole centres rather than
-    end faces (machinist review run 20261101T025747277Z). Driven from the same
-    globals as the Hole Wizard placement points.
-    """
+    """The bore row and alignment-pin station/drop reference dimensions as
+    model dimensions (the dt_cone_tip_block reference-sketch pattern):
+    construction chains on the Front plane carry baseline HangerStation1,
+    HangerStation2, ClampStation1, ClampStation2, ClampRowFromTop, and the
+    three REF pin locating dims (HangerPinStation, HangerPinTopDrop1/2)."""
     top_y = BAR_TOP_ABOVE_ROW
-    left_xs = (LEFT_END_X, SCREW_HOLE_X, AXLE_BORE_X)
+    left_xs = (LEFT_END_X, HANGER_SCREW_X[0], HANGER_SCREW_X[1], AXLE_BORE_X)
     right_xs = CLAMP_HOLE_X
     row = SketchDims()
     check("create_sketch bore row", adapter.create_sketch("Front"))
@@ -153,7 +164,7 @@ def _author_bore_row(adapter) -> list[tuple[str, str]]:
     try:
         left_rise = check(
             "bore row hanger drop",
-            adapter.add_line(SCREW_HOLE_X, top_y, SCREW_HOLE_X, 0.0),
+            adapter.add_line(HANGER_SCREW_X[0], top_y, HANGER_SCREW_X[0], 0.0),
         )
         right_rise = check(
             "bore row clamp drop",
@@ -171,22 +182,37 @@ def _author_bore_row(adapter) -> list[tuple[str, str]]:
             )
             for index, (x0, x1) in enumerate(zip(right_xs, right_xs[1:]))
         ]
+        pin_station_line = check(
+            "bore row pin station",
+            adapter.add_line(LEFT_END_X, top_y, HANGER_PIN_X, top_y),
+        )
+        pin_drop1 = check(
+            "bore row pin 1 drop",
+            adapter.add_line(HANGER_PIN_X, top_y, HANGER_PIN_X, HANGER_PIN_YS[0]),
+        )
+        pin_drop2 = check(
+            "bore row pin 2 drop",
+            adapter.add_line(HANGER_PIN_X, top_y, HANGER_PIN_X, HANGER_PIN_YS[1]),
+        )
     finally:
         set_sketch_direct_db(adapter, False)
-    for rise, label in ((left_rise, "hanger"), (right_rise, "clamp")):
+    for rise, label in (
+        (left_rise, "hanger"),
+        (right_rise, "clamp"),
+        (pin_drop1, "pin 1"),
+        (pin_drop2, "pin 2"),
+    ):
         _as_construction(adapter, rise, f"bore row {label} drop")
         check(
             f"bore row {label} drop vertical",
             adapter.add_sketch_constraint(rise, None, "vertical"),
         )
-    for index, leg in enumerate((*left_legs, *right_legs)):
+    for index, leg in enumerate((*left_legs, *right_legs, pin_station_line)):
         _as_construction(adapter, leg, f"bore row leg {index}")
         check(
             f"bore row leg {index} horizontal",
             adapter.add_sketch_constraint(leg, None, "horizontal"),
         )
-    # Each drop ends on its hole's centre; the left chain runs on through the
-    # hanger hole to the axle bore.
     links = [
         (f"{left_rise}.end", f"{left_legs[0]}.end"),
         *(
@@ -198,18 +224,30 @@ def _author_bore_row(adapter) -> list[tuple[str, str]]:
             for leg, after in zip(right_legs, right_legs[1:])
         ),
         (f"{right_rise}.end", f"{right_legs[-1]}.end"),
+        (f"{pin_drop1}.start", f"{pin_station_line}.end"),
+        (f"{pin_drop2}.start", f"{pin_station_line}.end"),
     ]
     for index, (point, other) in enumerate(links):
         check(
             f"bore row link {index} coincident",
             adapter.add_sketch_constraint(point, other, "coincident"),
         )
-    # The left end on the row anchors the left chain; the clamp chain lies on
-    # the row's line by relation alone (its stations place it along X).
     anchor_point_to_origin(
         adapter, f"{left_legs[0]}.start", LEFT_END_X, 0.0, "bar left end on the row"
     )
     row.record("RowStartX", '"BarLength" / 2')
+    check(
+        "pin station start on left end",
+        adapter.add_sketch_constraint(
+            f"{pin_station_line}.start", f"{left_legs[0]}.start", "vertical_points"
+        ),
+    )
+    check(
+        "pin station start on top face",
+        adapter.add_sketch_constraint(
+            f"{pin_station_line}.start", f"{left_rise}.start", "horizontal_points"
+        ),
+    )
     check(
         "clamp chain on the row",
         adapter.add_sketch_constraint(
@@ -235,24 +273,22 @@ def _author_bore_row(adapter) -> list[tuple[str, str]]:
     )
     row.record("ClampRowFromTop", '"BarTop"')
     start = f"{left_legs[0]}.start"
-    for point, station, name, drive in (
-        (f"{left_legs[0]}.end", HANGER_STATION, "HangerStation", '"HangerStation"'),
-        (
-            f"{left_legs[1]}.end",
-            AXLE_BORE_STATION,
-            "RowAxleStation",
-            '"AxleBoreStation"',
-        ),
-        (
-            f"{right_legs[0]}.start",
-            CLAMP_STATIONS[0],
-            "ClampStation1",
-            '"ClampStation1"',
-        ),
-        (f"{right_legs[0]}.end", CLAMP_STATIONS[1], "ClampStation2", '"ClampStation2"'),
+    for a, b, span, name, drive in (
+        (start, f"{left_legs[0]}.end", HANGER_SCREW_STATIONS[0], "HangerStation1", '"HangerStation1"'),
+        (start, f"{left_legs[1]}.end", HANGER_SCREW_STATIONS[1], "HangerStation2", '"HangerStation2"'),
+        (f"{pin_station_line}.start", f"{pin_station_line}.end", HANGER_PIN_STATION, "HangerPinStation", '"HangerPinStation"'),
+        (start, f"{left_legs[2]}.end", AXLE_BORE_STATION, "RowAxleStation", '"AxleBoreStation"'),
+        (start, f"{right_legs[0]}.start", CLAMP_STATIONS[0], "ClampStation1", '"ClampStation1"'),
+        (start, f"{right_legs[0]}.end", CLAMP_STATIONS[1], "ClampStation2", '"ClampStation2"'),
+    ):
+        dimension_between(adapter, a, b, "horizontal_distance", span, name)
+        row.record(name, drive)
+    for drop_line, span, name, drive in (
+        (pin_drop1, HANGER_PIN_DROPS[0], "HangerPinTopDrop1", '"HangerPinTopDrop1"'),
+        (pin_drop2, HANGER_PIN_DROPS[1], "HangerPinTopDrop2", '"HangerPinTopDrop2"'),
     ):
         dimension_between(
-            adapter, start, point, "horizontal_distance", station, name
+            adapter, f"{drop_line}.start", f"{drop_line}.end", "vertical_distance", span, name
         )
         row.record(name, drive)
     ensure_fully_defined(adapter, "bore row sketch")
@@ -265,17 +301,17 @@ def build(adapter) -> dict[str, str]:
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
     check("create_part", adapter.create_part())
-    # #290: the row's inch calculation units, before the first global.
     apply_package_model_units(adapter, part_drawing_unit(PART_NAME), label=PART_NAME)
 
-    # Editable globals (Tools > Equations). Explicit mm suffix is required
-    # because this is an inch document and unsuffixed numbers evaluate in
-    # inches. BarDepth drives the printed bar extrude depth.
     set_global(adapter, "BarSide", f"{BAR_SIDE}mm")
     set_global(adapter, "BarTop", f"{BAR_TOP_ABOVE_ROW}mm")
     set_global(adapter, "BarDepth", f"{BAR_DEPTH}mm")
     set_global(adapter, "BarLength", f"{BAR_LENGTH}mm")
-    set_global(adapter, "HangerStation", f"{HANGER_STATION}mm")
+    set_global(adapter, "HangerStation1", f"{HANGER_SCREW_STATIONS[0]}mm")
+    set_global(adapter, "HangerStation2", f"{HANGER_SCREW_STATIONS[1]}mm")
+    set_global(adapter, "HangerPinStation", f"{HANGER_PIN_STATION}mm")
+    set_global(adapter, "HangerPinTopDrop1", f"{HANGER_PIN_DROPS[0]}mm")
+    set_global(adapter, "HangerPinTopDrop2", f"{HANGER_PIN_DROPS[1]}mm")
     set_global(adapter, "ClampStation1", f"{CLAMP_STATIONS[0]}mm")
     set_global(adapter, "ClampStation2", f"{CLAMP_STATIONS[1]}mm")
     set_global(adapter, "AxleBoreDia", f"{AXLE_BORE_DIA}mm")
@@ -283,9 +319,6 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Bar profile: width along X = length, centred on the origin; height along
-    # Y with the top face BarTop over the bore row (y = 0, where every bore
-    # sits) and the rest of the section below it.
     bar = SketchDims()
     check("create_sketch bar", adapter.create_sketch("Front"))
     bottom_y = BAR_TOP_ABOVE_ROW - BAR_SIDE
@@ -345,27 +378,34 @@ def build(adapter) -> dict[str, str]:
     expected = BAR_LENGTH * BAR_SIDE * BAR_DEPTH
     volume_check(adapter, "bar", expected, 0.005 * expected)
 
-    # Through-bores drilled along Z from the bar front face (z = -BAR_DEPTH/2):
-    # one #8 close-clearance pen-hanger hole and one 2-instance #8 normal
-    # clearance clamp feature, each driven from its station off the left end.
+    # All bores enter from the bar FRONT face (local z = -BAR_DEPTH/2, the
+    # pen-hanger and clamp-screw head side):
+    # * 2x #4-40 UNC-2B THRU tapped pen-hanger holes (HangerTaps)
+    # * 2x #8 normal-clearance clamp-screw through holes (ClampHoles)
+    # * 2x 1/16 x .25 blind alignment pin holes (HangerPinHoles)
+    # * 1x 3/16 drilled through axle bore (AxleBore)
     front_z = -BAR_DEPTH / 2.0
-    screw_dia = blind_cut_dia_mm(PEN_HANGER_HOLE_SPEC)
+    tap_dia = blind_cut_dia_mm(HANGER_TAP_SPEC)
     clamp_dia = blind_cut_dia_mm(CLAMP_HOLE_SPEC)
-    screw_cut = wizard_holes(
+    tap_cut = wizard_holes(
         adapter,
-        PEN_HANGER_HOLE_SPEC,
-        [[SCREW_HOLE_X, 0.0, front_z]],
+        HANGER_TAP_SPEC,
+        [[x, 0.0, front_z] for x in HANGER_SCREW_X],
         (0.0, 0.0, -1.0),
-        "pen-hanger screw hole (#8 clearance)",
-        name="ScrewHole",
-        expect_dia_mm=PEN_HANGER_HOLE_DIA,
+        "pen-hanger tapped holes (#4-40 UNC THRU)",
+        name="HangerTaps",
+        expect_dia_mm=HANGER_TAP_DRILL_DIA,
         placement_dims=[
-            (("ScrewHoleCx", '"BarLength" / 2 - "HangerStation"'), (None, None))
+            (("HangerTap1Cx", '"BarLength" / 2 - "HangerStation1"'), (None, None)),
+            (
+                ("HangerTap2Cx", '"BarLength" / 2 - "HangerStation2"'),
+                (None, None),
+            ),
         ],
     )
-    drive_jobs += screw_cut.placement_drive_jobs
-    expected -= math.pi * (screw_dia / 2.0) ** 2 * BAR_DEPTH
-    volume_check(adapter, "bar with screw hole", expected, 1.0)
+    drive_jobs += tap_cut.placement_drive_jobs
+    expected -= len(HANGER_SCREW_X) * math.pi * (tap_dia / 2.0) ** 2 * BAR_DEPTH
+    volume_check(adapter, "bar with hanger taps", expected, 1.0)
 
     clamp_cut = wizard_holes(
         adapter,
@@ -384,8 +424,34 @@ def build(adapter) -> dict[str, str]:
     expected -= 2.0 * math.pi * (clamp_dia / 2.0) ** 2 * BAR_DEPTH
     volume_check(adapter, "bar with clamp holes", expected, 1.0)
 
-    # Reamed axle bore, through along Z. Located from the bar left end
-    # (x = -BarLength/2) by a horizontal construction line on the bore row.
+    # 2x 1/16 x .25 native Hole Wizard blind alignment pin holes from bar front.
+    pin_cut = wizard_holes(
+        adapter,
+        HANGER_PIN_SPEC,
+        [[HANGER_PIN_X, y, front_z] for y in HANGER_PIN_YS],
+        (0.0, 0.0, -1.0),
+        "pen-hanger alignment pin holes (1/16 blind)",
+        name="HangerPinHoles",
+        expect_dia_mm=HANGER_PIN_HOLE_DIA,
+        placement_dims=[
+            (
+                ("HangerPin1Cx", '"BarLength" / 2 - "HangerPinStation"'),
+                ("HangerPin1Cy", '"BarTop" - "HangerPinTopDrop1"'),
+            ),
+            (
+                SharedCoordinate(0),
+                ("HangerPin2Cy", '"HangerPinTopDrop2" - "BarTop"'),
+            ),
+        ],
+    )
+    drive_jobs += pin_cut.placement_drive_jobs
+    v_pins = len(HANGER_PIN_YS) * blind_hole_volume_mm3(
+        HANGER_PIN_HOLE_DIA, HANGER_PIN_HOLE_DEPTH
+    )
+    expected -= v_pins
+    volume_check(adapter, "bar with hanger pin holes", expected, max(0.5, 0.05 * v_pins))
+
+    # Drilled 3/16 axle bore, through along Z.
     bore = SketchDims()
     check("create_sketch axle bore", adapter.create_sketch("Front"))
     set_sketch_direct_db(adapter, True)
@@ -450,8 +516,6 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs += _author_bore_row(adapter)
 
-    # Deferred drive equations after the model + a rebuild exists, then re-check:
-    # each equation evaluates to the as-built value, so geometry must not move.
     force_rebuild(adapter)
     for dim_name, expr in drive_jobs:
         drive_dimension(adapter, dim_name, expr)
@@ -461,20 +525,11 @@ def build(adapter) -> dict[str, str]:
     apply_material(adapter, MATERIAL)
     report_mass_properties(adapter)
 
-    # Manufacturing drawing support: mark exactly the print's dimensions and
-    # stamp the make-critical title-block properties. No size carries a band
-    # of its own: the 3/16 drilled bore takes the DRILLED HOLES row (owner
-    # ruling 2026-11-24, fit audit question 18); the depth (naming the
-    # axle-end stack it sets, mg_wheel_bar_callouts), height, row and
-    # stations are the title block's (the depth, row and clamp stations at
-    # .XXX: mg_wheel_bar_geom.BAR_DEPTH_BAND, mg_wheel_bar_spec.CLAMP_POSITION_BAND).
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     author_dimension_callouts(adapter)
-    # Hidden in the part so no assembly instance renders the row; the drawing
-    # shows it in the front view (_drawing_hidden_sketches).
     blank_sketch(adapter, "BoreRowReference")
     row_feature = _early_bound(
         _early_bound(adapter.currentModel, "IPartDoc").FeatureByName(

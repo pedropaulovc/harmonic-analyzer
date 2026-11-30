@@ -189,4 +189,13 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
         "fr-frame-1/fr-rocker-arm-support",
         smooth_annulus_limit_mm3(4.1656, 3.454, 15.875 - 6.096),
     ),
+    # 2x front-driven #4-40 x 3/8 (9.525) MHA-SH-VN-52 fillister screws pass
+    # the 1/8 (3.175) MHA-PN-02 strap and engage 6.350 into MHA-MG-08's #4-40
+    # taps (Ø2.261 tap drill).
+    **numbered_pairs(
+        "pn-pen-1/sh-vn-fillister-screw-90280a108",
+        range(1, 3),
+        "mg-magnifier-1/mg-wheel-bar",
+        smooth_annulus_limit_mm3(2.8448, 2.261, 9.525 - 3.175),
+    ),
 }

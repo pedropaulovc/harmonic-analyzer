@@ -20,13 +20,12 @@ _STOCK_REQUIREMENTS = {
     "dt-vn-locating-pin": (("98381A417",), "MHA-DT-VN-69", 1),
     "dt-vn-cone-shaft-key": (("98830A511",), "MHA-DT-VN-71", 1),
     "sh-vn-brass-fillister-screw": (("90114A511",), "MHA-SH-VN-51", 14),
-    "sh-vn-fillister-screw-90280a108": (("90280A108",), "MHA-SH-VN-52", 4),
+    "sh-vn-fillister-screw-90280a108": (("90280A108",), "MHA-SH-VN-52", 6),
     "pd-vn-guide-lock-screw": (("91792A108",), "MHA-PD-VN-60", 8),
     "ch-vn-frame-side-screw": (("91794A080",), "MHA-CH-VN-52", 2),
     "ch-vn-fulcrum-set-screw": (("91375A942",), "MHA-CH-VN-55", 2),
     "fr-vn-frame-cross-screw": (("90280A837",), "MHA-FR-VN-53", 8),
     "fr-vn-gooseneck-set-screw": (("91410A540",), "MHA-FR-VN-52", 1),
-    "pn-vn-hanger-screw": (("93075A199",), "MHA-PN-VN-50", 1),
     "sm-vn-knife-hanger-stud": (("92314A253",), "MHA-SM-VN-52", 2),
     "sm-vn-knife-hanger-washer": (("96659A104",), "MHA-SM-VN-54", 2),
     # One per knife mount: owner ruling 2026-11-08 (Pedro), #2144 item 11.3.
@@ -37,8 +36,6 @@ _STOCK_REQUIREMENTS = {
     "dt-vn-pedestal-hold-down-screw": (("90280A197",), "MHA-DT-VN-62", 2),
     "pn-vn-pen-set-screw": (("99607A213",), "MHA-PN-VN-51", 1),
     "pn-vn-pen-adjust-nut": (("92671A115",), "MHA-PN-VN-53", 1),
-    "pn-vn-pen-hanger-nut": (("90480A009",), "MHA-PN-VN-54", 1),
-    "pn-vn-pen-hanger-jam-nut": (("90760A009",), "MHA-PN-VN-55", 1),
     "pd-vn-platen-clip-screw": (("92446A077",), "MHA-PD-VN-65", 4),
     "dt-vn-pinion-strap-pin": (("98296A027",), "MHA-DT-VN-63", 3),
     "dt-vn-post-mount-screw": (("40923906",), "MHA-DT-VN-61", 2),
@@ -164,7 +161,7 @@ def test_fillister_stock_is_shared_across_the_fleet() -> None:
     # MHA-SH-VN-51 for the MHA-DT-VN-70 binding head (owner ruling
     # 2026-11-08), so 90114A511 is fr 4 + pd 10.
     assert fleet_quantity("90280A199") == 0
-    assert fleet_quantity("90280A108") == 4
+    assert fleet_quantity("90280A108") == 6
     assert fleet_quantity("91794A078") == 2
     assert fleet_quantity("90280A201") == 6
     assert fleet_quantity("90280A203") == 4

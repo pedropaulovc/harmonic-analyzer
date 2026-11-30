@@ -285,14 +285,6 @@ pd-vn-transgear-retaining-ring:
   why: "commodity E-style external ring sized by its shaft"
   designation: "E-style external retaining ring for Ø1/8 shaft, .015 ±.002 thick, for a .020 wide x Ø.095 groove, spring steel"
   standard: "—"
-pn-vn-hanger-screw:
-  tier: 1
-  why: "ASME B18.6.3 hex head machine screw, used as supplied"
-  designation: "#8-32 UNC-2A x 1 hex head machine screw, fully threaded, zinc-plated steel"
-  standard: "ASME B18.6.3"
-  envelope:
-    "head AC": "_mcmaster_93075a199 1.1547005383792515*SupplierHeadWidth"
-    "head H": "_mcmaster_93075a199 SupplierHeadHeight"
 pn-vn-pen-adjust-nut:
   tier: 1
   why: "ASME B18.6.3 machine screw nut, used as supplied"
@@ -301,22 +293,6 @@ pn-vn-pen-adjust-nut:
   envelope:
     "AC": "_mcmaster_92671a115 1.1547005383792515*ACROSS_FLATS"
     "T": "_mcmaster_92671a115 THICKNESS"
-pn-vn-pen-hanger-jam-nut:
-  tier: 1
-  why: "commodity thin hex nut defined by thread, AF and thickness"
-  designation: "#8-32 UNC-2B thin hex nut, zinc-plated steel"
-  standard: "—"
-  envelope:
-    "AC": "_mcmaster_90760a009 1.1547005383792515*ACROSS_FLATS"
-    "T": "_mcmaster_90760a009 THICKNESS"
-pn-vn-pen-hanger-nut:
-  tier: 1
-  why: "ASME B18.6.3 machine screw nut, used as supplied"
-  designation: "#8-32 UNC-2B hex machine screw nut, zinc-plated steel"
-  standard: "ASME B18.6.3"
-  envelope:
-    "AC": "_mcmaster_90480a009 1.1547005383792515*ACROSS_FLATS"
-    "T": "_mcmaster_90480a009 THICKNESS"
 sh-vn-arbor-set-screw:
   tier: 1
   why: "ASME B18.3 socket set screw, used as supplied"

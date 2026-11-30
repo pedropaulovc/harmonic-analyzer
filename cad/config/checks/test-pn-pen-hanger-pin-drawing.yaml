@@ -1,0 +1,21 @@
+# What fails past each numeric check test_pn_pen_hanger_pin_drawing asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "bar_hole_max"
+    kind: joint
+    reason: "Loctite 638 bond gap exceeds 0.25 mm adhesive limit"
+    source: "Henkel Loctite 638 TDS 0.25 mm max diametral clearance against 1/16 drill oversize"
+    basis: worst_case
+  - id: C-02
+    check: "strap_hole_min"
+    kind: gap
+    reason: "alignment pin binds in the #52 hanger strap hole"
+    source: "worst-case slip clearance: #52 nominal (.0635) > max 1/16 drill rod (.0630)"
+    basis: worst_case
+  - id: C-03
+    check: "BAR_EMBED_DEPTH"
+    kind: joint
+    reason: "pin embedment in bar or strap falls under 1.5D"
+    source: "dowel embedment floor 1.5 * PIN_DIA (owner ruling 2026-11-29)"
+    basis: worst_case

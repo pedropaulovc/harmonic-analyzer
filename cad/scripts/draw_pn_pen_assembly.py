@@ -239,9 +239,7 @@ HANGER_DETAIL = Detail(
     model_centre=notes.HANGER_DETAIL_CENTRE,
     radius_mm=notes.HANGER_DETAIL_RADIUS,
     centre=(0.362, 0.214),
-    stems=frozenset(
-        (spec.HANGER, spec.HANGER_SCREW, spec.HANGER_NUT, spec.HANGER_JAM_NUT)
-    ),
+    stems=frozenset((spec.HANGER, spec.HANGER_SCREW, spec.HANGER_PIN)),
     feature=None,
     label_xy=(0.346, 0.174),
 )
@@ -351,9 +349,8 @@ PART_ROWS = {
     "pn-pen-adjust-screw": _config.parts("pn-pen-adjust-screw"),
     "pn-vn-pen-adjust-nut": _config.parts("pn-vn-pen-adjust-nut"),
     WIRE_ROW: _config.parts("sh-vn-music-wire"),
-    "pn-vn-hanger-screw": _config.parts("pn-vn-hanger-screw"),
-    "pn-vn-pen-hanger-nut": _config.parts("pn-vn-pen-hanger-nut"),
-    "pn-vn-pen-hanger-jam-nut": _config.parts("pn-vn-pen-hanger-jam-nut"),
+    "sh-vn-fillister-screw-90280a108": _config.parts("sh-vn-fillister-screw-90280a108"),
+    "pn-pen-hanger-pin": _config.parts("pn-pen-hanger-pin"),
 }
 if set(PART_ROWS) != set(BOM_COMPONENTS):
     raise AssertionError("BOM registry rows must cover exactly the pen families")
@@ -1579,10 +1576,10 @@ def _place_exploded_sheet(adapter: Any) -> Callable[[], None]:
             if primary_error is None:
                 raise
             _telemetry.warn(f"{label}: after balloon failure: {cleanup_error}")
-    if len(landings) != sum(BOM_QUANTITIES.values()):
+    if len(landings) != len(BOM_COMPONENTS):
         raise RuntimeError(
             f"pen exploded view carries {len(landings)} balloons, expected one per "
-            f"component ({sum(BOM_QUANTITIES.values())})"
+            f"BOM item ({len(BOM_COMPONENTS)})"
         )
     for name, trail in notes.EXPLODE_TRAILS.items():
         _add_explode_trail(adapter, exploded, trail, label=f"pen {name} explode trail")

@@ -307,8 +307,8 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
     ),
     "pen-hung": (
         "PEN: HANG MHA-PN-00 FROM THE MHA-MG-08 BAR.",
-        "LOCK ITS MHA-PN-VN-50 HANGER SCREW WITH THE MHA-PN-VN-54 NUT AND "
-        f"MHA-PN-VN-55 JAM NUT PER THE MHA-PN-00 HANGER SCREW LOCK STEP ({INSTRUCTIONS}).",
+        "FASTEN WITH 2X MHA-SH-VN-52 FILLISTER SCREWS AND MATCH-DRILL/BOND "
+        f"2X MHA-PN-08 ALIGNMENT PINS PER MHA-PN-00 STEP 7 ({INSTRUCTIONS}).",
     ),
     # The wrap follows mg_wheel_group (PEN_WIRE_WRAP_DEG: from the right-hand
     # tangent counter-clockwise, up over the top, to the rim's radial wire tie

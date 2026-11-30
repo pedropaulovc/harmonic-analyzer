@@ -17,8 +17,7 @@ import mg_wheel_bar_geom
 import pn_pen_assembly_spec as spec
 import pn_pen_carriage_geom
 import pn_pen_hanger_spec
-import pn_vn_hanger_screw_spec
-import pn_vn_pen_hanger_jam_nut_spec
+import sh_vn_fillister_screw_90280a108_spec
 import sh_vn_music_wire_pen_geom
 
 
@@ -53,21 +52,52 @@ def _amplification_wire(pen) -> None:
     )
 
 
-def _hanger_screw(pen) -> None:
-    assert math.isclose(
-        pen.HANGER_SCREW_POS[0], mg_wheel_bar_geom.HANGER_SCREW_MACHINE_X, abs_tol=1e-9
+def _hanger_fasteners(pen) -> None:
+    import mg_wheel_bar_spec
+    import pn_pen_hanger_pin_geometry as pin_geom
+
+    assert len(pen.HANGER_SCREW_POSITIONS) == 2
+    for pos, bar_x in zip(
+        pen.HANGER_SCREW_POSITIONS,
+        mg_wheel_bar_geom.HANGER_SCREW_MACHINE_X,
+        strict=True,
+    ):
+        assert math.isclose(pos[0], bar_x, abs_tol=1e-9)
+        assert math.isclose(pos[1], pen.WHEEL_BAR_Y, abs_tol=1e-9)
+    assert len(pen.HANGER_PIN_POSITIONS) == 2
+    for pos, drop in zip(
+        pen.HANGER_PIN_POSITIONS, mg_wheel_bar_geom.HANGER_PIN_DROPS, strict=True
+    ):
+        assert math.isclose(pos[0], mg_wheel_bar_geom.HANGER_PIN_MACHINE_X, abs_tol=1e-9)
+        assert math.isclose(
+            pos[1], pen.HANGER_POS[1] - drop, abs_tol=1e-9
+        )
+    # Worst-case clearances charging strap stock (+/-.003), bar depth (+/-.005),
+    # and pin/embed (.XX +/-.01) bands:
+    head_to_rim_min = (
+        pen.HANGER_HEAD_TO_RIM_Z - pn_pen_hanger_spec.STRAP_T_STOCK_BAND[0]
     )
-    assert math.isclose(pen.HANGER_SCREW_POS[1], pen.WHEEL_BAR_Y, abs_tol=1e-9)
+    assert head_to_rim_min > 0.0, (
+        "fillister screw heads reach the magnifying-wheel rim at thickest strap"
+    )
+    screw_back_recess_min = mg_wheel_bar_spec.BAR_DEPTH_MIN - (
+        sh_vn_fillister_screw_90280a108_spec.SHANK_LEN
+        - pn_pen_hanger_spec.STRAP_T_STOCK_RANGE[0]
+    )
+    assert screw_back_recess_min > 0.0, (
+        "fillister screw tips protrude past the wheel bar back at thinnest stack"
+    )
+    pin_protrusion_max = (
+        (pin_geom.PIN_LEN + pin_geom.PIN_LEN_BAND)
+        - (pin_geom.BAR_EMBED_DEPTH - pin_geom.BAR_EMBED_BAND)
+        - pn_pen_hanger_spec.STRAP_T_STOCK_RANGE[0]
+    )
+    assert pin_protrusion_max < sh_vn_fillister_screw_90280a108_spec.HEAD_H, (
+        "alignment pins protrude past the adjacent fillister screw heads"
+    )
     assert (
-        pen.HANGER_THREAD_PAST_NUT
-        >= pn_vn_pen_hanger_jam_nut_spec.THREAD_PAST_MIN_PITCHES
-        * pn_vn_hanger_screw_spec.THREAD_PITCH
-    ), "stock hanger screw stands under two full pitches past the jam nut"
-    assert pen.HANGER_TIP_TO_RIM > 0.0, (
-        "stock hanger screw tip reaches the magnifying-wheel rim"
-    )
-    assert pen.HANGER_NUT_RIM_RADIAL > 0.0, (
-        "hanger nut corners reach the magnifying-wheel rim"
+        pn_pen_hanger_spec.HANGER_THREAD_ENGAGEMENT_MIN
+        >= 1.5 * sh_vn_fillister_screw_90280a108_spec.SHANK_DIA
     )
 
 
@@ -75,7 +105,7 @@ STACKS = (
     _assembly_identity,
     _hanger_guides,
     _amplification_wire,
-    _hanger_screw,
+    _hanger_fasteners,
 )
 
 
