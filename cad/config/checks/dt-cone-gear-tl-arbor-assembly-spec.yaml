@@ -1,0 +1,17 @@
+# The keyed arbor kit's fitting checks (tolerance-policy.md, "Checks in spec
+# modules and tests"; cad/scripts/check_register.py). Entered with the
+# two-model tooling panel 2026-11-30 (Fable, Gemini): the seat's runout in
+# the head and the nut's torque.
+checks:
+  - id: C-01
+    check: "SEAT_RUNOUT_READING"
+    kind: mesh
+    reason: "the seat's runout passes into the cut teeth"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.SEAT_RUNOUT_ALLOWANCE_MM (.0007 TIR after the seat's play); the .0005 is the lever test indicator's reading (drawing-guidelines, What the shop holds)"
+    basis: worst_case
+  - id: C-02
+    check: "NUT_PRELOAD_STRESS_PSI"
+    kind: thread
+    reason: "the nut's torque necks the thread relief"
+    source: "nut factor .2 dry unplated (Shigley, Table 8-15); AISI 1018 cold drawn yield 53.7 ksi (MatWeb); 60% of yield over the relief's Ø.17 least section"
+    basis: worst_case

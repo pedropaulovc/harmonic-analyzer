@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Scale 1 in = 800 px: the 1/16 key stock (blank_width_in .0625) is 50 px square, seen end-on; B up, 1/32 in (25 px) above the jaw tops (Op 40). The chamfer's legs are .010 (8 px), to the scribed lines .010 down each side face and .010 in from B's edge. The soft jaws and the file's section are not on record: drawn schematic. The file is drawn at 45 degrees on the first edge's chamfer; its stroke runs along the bar, into the page. -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">Setup 1, Op 40: chamfer B's first edge to its lines, the bar seen end-on (1 in = 800 px)</text>
+  <path class="fixture-vise" d="M195 380L195 250L305 250L305 380L297.67 377L290.33 380L283 377L275.67 380L268.33 377L261 380L253.67 377L246.33 380L239 377L231.67 380L224.33 377L217 380L209.67 377L202.33 380Z"/>
+  <path class="fixture-vise" d="M355 380L355 250L465 250L465 380L457.67 377L450.33 380L443 377L435.67 380L428.33 377L421 380L413.67 377L406.33 380L399 377L391.67 380L384.33 377L377 380L369.67 377L362.33 380Z"/>
+  <text class="label-on-clamp" x="207" y="366">soft jaw</text>
+  <text class="label-on-clamp" x="367" y="366">soft jaw</text>
+  <polygon class="part-kept" points="313,225 355,225 355,275 305,275 305,233"/>
+  <polygon class="part-removed" points="305,225 313,225 305,233"/>
+  <line class="datum" x1="295" y1="233" x2="305" y2="233"/>
+  <line class="datum" x1="313" y1="215" x2="313" y2="225"/>
+  <text class="datum-label" x="291" y="237" text-anchor="end">scribed line .010 down the side face</text>
+  <text class="datum-label" x="317" y="208">scribed line .010 in from B's edge</text>
+  <text class="label" x="362" y="240">B (up)</text>
+  <path class="cutter" d="M262 211L312 161L340 189L290 239Z"/>
+  <line class="arrow" x1="190" y1="150" x2="255" y2="150"/>
+  <text class="label" x="20" y="132">8 in smooth file at 45° (section schematic),</text>
+  <text class="label" x="20" y="148">stroked along the bar (into the page), light</text>
+  <line class="dims" x1="359" y1="225" x2="499" y2="225"/>
+  <line class="dims" x1="469" y1="250" x2="499" y2="250"/>
+  <line class="dims" x1="489" y1="225" x2="489" y2="250"/>
+  <text class="label" x="507" y="242">B 1/32 above the jaw tops,</text>
+  <text class="label" x="507" y="258">gripped on the two side faces</text>
+  <text class="label" x="200" y="408">the 1/16 square bar end-on; the scribed inch lies in the jaws</text>
+</svg>

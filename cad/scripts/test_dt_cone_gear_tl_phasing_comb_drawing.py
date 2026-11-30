@@ -239,7 +239,8 @@ def test_every_dimension_prints_at_the_title_block() -> None:
 def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     """Rules 3 and 4: each bonded blade's depth says, after its value, the
     root it clears and names that gear; the grip span names T030, whose
-    blades it spans. Rule 7: each reason at most six words, no note."""
+    blades it spans. Rule 7: each reason at most six words; the one note
+    states the inner edge's condition (necessity N-01), never a method."""
     for teeth in spec.BONDED_TEETH:
         assert spec.DEPTH_SUFFIX[spec.blade_depth_name(teeth)] == (
             f", CLEARS {spec.gear_number(teeth)} ROOT"
@@ -261,10 +262,15 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     named = "\n".join((*spec.CALLOUTS_BELOW.values(), *spec.DEPTH_SUFFIX.values()))
     for teeth in spec.GEARS:
         assert named.count(spec.gear_number(teeth)) == 1, teeth
-    assert not hasattr(spec, "SHEET_NOTES")
+    assert spec.SHEET_NOTES.splitlines() == [
+        "1. STEPPED ARM'S INNER EDGE, EVERY",
+        "   LEVEL AND THE SEAT: BURRS OFF",
+        "   ONLY, EDGES NOT BROKEN.",
+    ]
     # No method (rule 7).
-    for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND"):
+    for word in ("MILL", "SAW", "FILE", "SNIP", "PHASE", "BEND", "STONE"):
         assert word not in named
+        assert word not in spec.SHEET_NOTES
 
 
 def _apart(a: tuple[float, ...], b: tuple[float, ...]) -> bool:

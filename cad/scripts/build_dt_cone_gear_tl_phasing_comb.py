@@ -63,6 +63,7 @@ from dt_cone_gear_tl_phasing_comb_spec import (
     ORIGIN,
     PROFILE_SKETCH,
     SHEET_FEATURE,
+    SHEET_NOTES,
     SHEET_THICK,
     SHEET_VOLUME,
     SKETCH_DIMENSIONS,
@@ -76,6 +77,7 @@ _SAVED_DRAWING_PROPERTIES = (
     "Finish",
     "Quantity",
     "Isometric View Note",
+    "Manufacturing Notes",
 )
 
 
@@ -208,7 +210,9 @@ def build(adapter: Any) -> dict[str, str]:
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
     apply_drawing_properties(
-        adapter, PART_NAME, {"Isometric View Note": ISOMETRIC_VIEW_NOTE}
+        adapter,
+        PART_NAME,
+        {"Isometric View Note": ISOMETRIC_VIEW_NOTE, "Manufacturing Notes": SHEET_NOTES},
     )
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(adapter, _SAVED_DRAWING_PROPERTIES)

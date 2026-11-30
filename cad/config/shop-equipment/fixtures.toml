@@ -498,6 +498,14 @@ status = "to_make"
 supply = "shop_made"
 note = "Not made: shop-made. Owner ruling 2026-11-20 (#2356, Option 2): T024 (MHA-DT-03-T024) TOOTH CUTTING SETUP on its round bore, which the keyed arbor cannot carry."
 
+[fixtures.dt-cone-gear-tl-vn-arbor-nut]
+name = "MHA-DT-03-TL-VN-50 1/4-28 UNF grade 5 zinc-plated steel hex nut (keyed cutting arbor kit)"
+kind = "fastener"
+status = "to_order"
+sku = "McMaster 95462A505"
+purchase = "One pack of 100, $8.00 (read live 2026-11-12, cad/config/parts/dt-cone-gear-tl-vn-arbor-nut.yaml). Medium-strength steel, SAE grade 5, ASME B18.2.2, 1/4-28 class 2B, 7/16 across flats x 7/32 thick; the kit takes one."
+note = "Not owned: to buy. Clamps the backing collar and the blank on the keyed arbor MHA-DT-03-TL-03, tightened 30 in-lb dry (MHA-DT-03-TL-05 fitting steps). Two-model tooling panel 2026-11-30: the kit's nut had no inventory record."
+
 [fixtures.dt-cone-gear-round-arbor-nut]
 name = "#8-32 UNC zinc-plated steel hex machine screw nut (round cutting arbor kit)"
 kind = "fastener"

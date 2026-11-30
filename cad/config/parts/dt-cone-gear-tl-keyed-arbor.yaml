@@ -3,8 +3,9 @@ dt-cone-gear-tl-keyed-arbor:
   # Shop tooling: the parent MHA-DT-03 Number plus -TL-nn (subsystem-identities.md).
   # Issue #2465: carries the keyed blanks T030..T120 (MHA-DT-03) and the 64T
   # (MHA-DT-07) on their finished bore and keyway while the teeth are cut, so
-  # the teeth are clocked to the keyway. Between centres for the cones, gripped
-  # on its Ø.62 in the BS-0 3-jaw for the 64T on the tilted head. Never in a
+  # the teeth are clocked to the keyway. Gripped on its Ø.61 in the BS-0 3-jaw
+  # for every blank, its shoulder clear of the jaws by the largest cutter's
+  # reach (the cones add the tail centre in the thread end). Never in a
   # machine assembly or BOM; assembled in MHA-DT-03-TL-05.
   number: MHA-DT-03-TL-03
   material: LOW-CARBON STEEL, E.G. 12L14 CF
@@ -13,7 +14,7 @@ dt-cone-gear-tl-keyed-arbor:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "turn between centres from 5/8 in round: centre both ends, turn the seat, pilot and thread relief and the standoff to the shoulder in one setup, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the 1/4-28 thread; mill the keyseat with a 1/16 square end mill; break edges, not the groove's or the seat end's roots"
+  process: "turn from 5/8 in round in one chucking, the tail centre in the thread end's centre hole: the grip, the neck to the shoulder, the seat, pilot and thread relief, the shoulder's relief groove and the seat's end root with the sharp-nose tool; single-point or die the 1/4-28 thread; part off and face the grip end; mill the keyseat with a 1/16 square end mill; break edges, not the groove's or the seat end's roots"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"

@@ -20,6 +20,7 @@ import math
 import textwrap
 
 import _config
+import cone_land_key
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_cone_gear_tl_arbor_key_spec as key
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
@@ -186,7 +187,7 @@ POINTING_DEG: dict[str, float] = {
     "AWAY FROM THE CUTTER": CUTTER_SIDE_DEG + 180.0,
 }
 
-# Workholding: BS-0 3-jaw grips item 1's Ø.62 end against its step throughout
+# Workholding: BS-0 3-jaw grips item 1's Ø.61 grip, its shoulder clear of the jaws, throughout
 # clocking and blank mounting (Codjiflo P2 #2664: mounting between centers
 # risks losing clock when retracting the tailstock). Cone blanks add the
 # tailstock center in item 1's threaded end after tightening item 6; the raised
@@ -269,29 +270,91 @@ SETUP_TABLE_ROWS: tuple[tuple[str, ...], ...] = tuple(
 
 # Fitting steps on sheet 2 beside the exploded view (rules 22, 23): one action
 # per step, each retention/setting followed by a check. Loctite 638 is applied to
-# the key only, wiped off the blank seat, and cured 24 h. Surfaces are named by
-# features shown on the views (machinist review farm 20261113T171903293Z).
+# the key only, wiped off the blank seat and out of the keyseat beyond the key,
+# and cured 24 h keyseat up so the key stays on the floor; a micrometer over the
+# key and the seat then shows it seated (two-model tooling panel 2026-11-30).
+# Surfaces are named by features shown on the views (machinist review farm
+# 20261113T171903293Z).
 _K, _A, _N = (BOM_ITEMS[s] for s in (KEY, ARBOR, NUT))
 _READING = arbor.inch_text(KEY_SIDE_READING, 3)
 _AWAY = "AWAY FROM THE CUTTER"
 if _AWAY not in POINTING_DEG:
     raise AssertionError("the steps' pointing words are not a declared direction")
+# Over the key and the seat: the keyseat's S at its top limit plus the key
+# stock's top, both seated on the floor; the reading's .001 grid rounds down.
+OVER_KEY_MAX = (
+    arbor.KEYSEAT_S
+    + max(arbor.KEYSEAT_S_BAND)
+    + max(cone_land_key.limits(cone_land_key.KEY_SIZE_MM, cone_land_key.KEY_STOCK_BAND))
+)
+_OVER_KEY_TEXT = arbor.inch_text(
+    math.floor(OVER_KEY_MAX / INCH * 1000.0 + 1e-9) / 1000.0 * INCH, 3
+)
+# The grip's window from the jaw faces (a rule reading): the shoulder at least
+# CHUCK_STANDOFF_SET clear of the jaws, the jaws on at least CHUCK_GRIP_MIN.
+GRIP_SHOULDER_MIN = arbor.CHUCK_STANDOFF_SET
+GRIP_SHOULDER_MAX = GRIP_SHOULDER_MIN + 0.04 * INCH
+if arbor.SHOULDER_Z - printed_band_mm(2, unit=arbor.UNIT) - GRIP_SHOULDER_MAX < (
+    arbor.CHUCK_GRIP_MIN - 0.05 * INCH - 1e-9
+):
+    raise AssertionError("at the window's far end the jaws hold under .70 of grip")
+# The seat's runout in the head (Fable and Gemini, 2026-11-30): what the seat
+# may add to the cut teeth's runout after its play on the blank's bore
+# (arbor.SEAT_RUNOUT_ALLOWANCE_MM) is read on the neck and the pilot, turned
+# with the seat in one chucking; the reading is the lever test indicator's
+# .0005 (drawing-guidelines, What the shop holds).
+SEAT_RUNOUT_READING = 0.0005 * INCH
+if SEAT_RUNOUT_READING > arbor.SEAT_RUNOUT_ALLOWANCE_MM + 1e-9:
+    raise AssertionError("the runout reading passes a seat past its allowance")
+# The nut's torque: dry 1/4-28 at the nut factor .2 (Shigley, Table 8-15,
+# unplated), the preload over the thread relief's least section under 60% of
+# 1018 cold-drawn's 53.7 ksi yield (MatWeb, AISI 1018 cold drawn), so a strong
+# hand on a wrench never necks the relief.
+NUT_TORQUE_IN_LB = 30
+NUT_FACTOR = 0.2
+YIELD_1018_CD_PSI = 53_700.0
+_relief_min_in = (arbor.RELIEF_DIA - printed_band_mm(2, unit=arbor.UNIT)) / INCH
+NUT_PRELOAD_STRESS_PSI = (
+    NUT_TORQUE_IN_LB / (NUT_FACTOR * arbor.THREAD_MAJOR / INCH)
+) / (math.pi / 4.0 * _relief_min_in**2)
+if NUT_PRELOAD_STRESS_PSI > 0.6 * YIELD_1018_CD_PSI:
+    raise AssertionError("the nut's torque loads the thread relief past 60% of yield")
+_TORQUE_TEXT = f"{NUT_TORQUE_IN_LB} IN-LB"
 # Indicator tramming touches the key's two side faces directly because the
 # cutter center plane cannot be probed (machinist review farm
 # 20261113T204539922Z). Steps name DIVIDING HEAD (BS-0, machines.toml) and MILL
 # SPINDLE explicitly to avoid ambiguity (rule 26; machinist review round 1 farm
 # 20261125T180203935Z).
+_GRIP_TEXT = "Ø" + arbor.inch_text(arbor.GRIP_DIA, 2)
+_NECK_TEXT = "Ø" + arbor.inch_text(arbor.STANDOFF_DIA, 2)
+_PILOT_TEXT = "Ø" + arbor.inch_text(arbor.PILOT_DIA, 3)
 _FITTING: tuple[str, ...] = (
     f"DEGREASE ITEM {_K} AND ITEM {_A}'S KEYSEAT.",
     f"COAT ITEM {_K} WITH {arbor.KEY_BOND}.",
     f"PUSH ITEM {_K} INTO ITEM {_A}'S KEYSEAT, ITS CHAMFERED EDGES DOWN, AGAINST "
     f"THE KEYSEAT'S END NEAREST ITEM {_A}'S SHOULDER.",
-    f"WIPE ALL {arbor.KEY_BOND} OFF ITEM {_A}'S {_SEAT_TEXT} SEAT, LEAVING THE "
-    "KEYSEAT FILLED.",
+    f"WIPE ALL {arbor.KEY_BOND} OFF ITEM {_A}'S {_SEAT_TEXT} SEAT AND OUT OF THE "
+    f"KEYSEAT BEYOND ITEM {_K}.",
+    f"PRESS ITEM {_K} ONTO THE KEYSEAT'S FLOOR, ITEM {_A} LYING KEYSEAT UP.",
     "LET THE BOND CURE 24 H.",
-    f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND.",
-    f"GRIP ITEM {_A}'S Ø.62 END IN THE DIVIDING HEAD'S 3-JAW CHUCK AGAINST ITS "
-    f"STEP, ONLY ITEM {_K} ON IT.",
+    f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND, AND A MICROMETER OVER ITEM {_K} AND "
+    f"ITEM {_A}'S SEAT READS {_OVER_KEY_TEXT} OR LESS.",
+    f"GRIP ITEM {_A}'S {_GRIP_TEXT} IN THE DIVIDING HEAD'S 3-JAW CHUCK, ITS "
+    f"SHOULDER {arbor.inch_text(GRIP_SHOULDER_MIN, 2)} TO "
+    f"{arbor.inch_text(GRIP_SHOULDER_MAX, 2)} FROM THE JAW FACES, ONLY ITEM {_K} "
+    "ON IT.",
+    f"INDICATE ITEM {_A}'S {_NECK_TEXT} AND {_PILOT_TEXT} AS THE DIVIDING HEAD TURNS.",
+)
+RUNOUT_CHECK_STEP = len(_FITTING) + 1
+_FITTING += (
+    f"CHECK: EACH READS {arbor.inch_text(SEAT_RUNOUT_READING, 4)} TOTAL OR LESS.",
+    f"IF STEP {RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW AT THE HIGH READING WITH A "
+    "FEELER LEAF 1-1/2 X THE READING AND REPEAT FROM STEP "
+    f"{RUNOUT_CHECK_STEP - 1}.",
+)
+CRANK_GATE_STEP = len(_FITTING) + 1
+_FITTING += (
+    "",  # the gate's text cites the lock step, numbered below
     f"TURN THE DIVIDING HEAD UNTIL ITEM {_K} POINTS {_AWAY}, ROUGHLY LEVEL.",
     f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON ITEM {_K}'S UPPER SIDE "
     "FACE.",
@@ -310,15 +373,24 @@ _SETTING += (
     f"IF STEP {CHECK_STEP} FAILS, TURN THE DIVIDING HEAD UNTIL THE INDICATOR READS "
     f"HALF ITS STEP {CHECK_STEP} READING AND REPEAT FROM STEP {ZERO_STEP}.",
     f"IF ITEM {_K} POINTS {_AWAY}, TURN THE DIVIDING HEAD 180°.",
+)
+LOCK_STEP = ZERO_STEP + len(_SETTING) + 1
+_SETTING += (
     "LOCK THE DIVIDING HEAD'S SPINDLE.",
-    f"SLIDE THE BLANK ONTO ITEM {_A} OVER ITEM {_K}, AGAINST ITEM {_A}'S SHOULDER.",
-    f"SLIDE THE BLANK'S COLLAR (SETUP TABLE) ONTO ITEM {_A} AGAINST THE BLANK.",
-    f"TIGHTEN ITEM {_N} AGAINST THE COLLAR.",
+    f"SLIDE THE BLANK ONTO ITEM {_A} OVER ITEM {_K} TO ITEM {_A}'S SHOULDER.",
+    "SLIDE THE BLANK'S COLLAR (SETUP TABLE) ON AGAINST THE BLANK.",
+    f"TIGHTEN ITEM {_N} AGAINST THE COLLAR TO {_TORQUE_TEXT}, DRY.",
     f"FOR AN {CONE_NUMBER} BLANK, RUN THE TAILSTOCK CENTRE INTO ITEM {_A}'S "
-    "THREADED-END CENTRE HOLE.",
+    "THREADED-END CENTRE HOLE, LIGHT CONTACT.",
     "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND.",
     "UNLOCK THE DIVIDING HEAD'S SPINDLE.",
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
+)
+# The 64T is not clocked (setup table): it skips the key's level.
+_FITTING = (
+    *_FITTING[: CRANK_GATE_STEP - 1],
+    f"FOR AN {SHOWN_BLANK.number} BLANK, GO TO STEP {LOCK_STEP}.",
+    *_FITTING[CRANK_GATE_STEP:],
 )
 _STEPS: tuple[str, ...] = (*_FITTING, *_SETTING)
 INDEX_STEP = len(_STEPS)

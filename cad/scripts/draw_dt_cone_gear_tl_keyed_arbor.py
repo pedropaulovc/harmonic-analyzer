@@ -1,9 +1,9 @@
 r"""Create the manufacturing drawing for MHA-DT-03-TL-03, the keyed cutting arbor.
 
-Shop tooling (issue #2465). The side view draws the arbor as it lies between
-its centres (rule 11): every diameter on its own step, every length a
-baseline from the grip's end face with the overall tying the thread's end
-(rule 10), both centre holes in symbol form. The end view from the thread
+Shop tooling (issue #2465). The side view draws the arbor as it lies on the
+lathe (rule 11): every diameter on its own step, every length a baseline
+from the grip's end face with the overall tying the thread's end (rule 10),
+the tail centre hole in symbol form. The end view from the thread
 end, projected left of it, prints the keyseat's width and S on the seat's
 outline. One note states the seat's matched fit and the keyseat's key; the
 kit's fitting steps (MHA-DT-03-TL-05) say how the key is set. Detail A
@@ -65,7 +65,7 @@ OUTPUTS = DrawingOutputs(
     png=SPEC.outputs["png"],
 )
 
-# Sheet metres. The 2.58 arbor at 3:1 spans 197 mm of the B sheet, its grip
+# Sheet metres. The 2.98 arbor at 3:1 spans 227 mm of the B sheet, its grip
 # end right; the end view from the thread end stands left of it at the same
 # scale and height (third-angle), the keyseat's width between the two.
 # Detail A (_arbor_root_detail) stands right of the grip's end over the
@@ -79,8 +79,7 @@ END_CENTER = (0.045, 0.170)
 ISO_CENTER = (0.375, 0.105)
 NOTES_XY = (0.020, 0.060)
 ISO_NOTE_XY = (0.345, 0.080)
-# Detail A at 4:1, right of the head centre's callout, which ends 0.343
-# across at 0.202-0.213 up.
+# Detail A at 4:1, over the grip's end.
 DETAIL = RootDetail(
     spec=spec,
     source=str(SOURCE),
@@ -115,7 +114,6 @@ DIA_TEXT: dict[str, tuple[float, float, float]] = {
     "SeatDia": (spec.SEAT_END_Z, TOWARD_HEAD, 0.023),
     "StandoffDia": ((spec.GRIP_LENGTH + spec.SHOULDER_Z) / 2.0, TOWARD_HEAD, 0.014),
     "GripDia": (0.0, TOWARD_TAIL, 0.014),
-    "HeadCentreDia": (0.0, TOWARD_HEAD, 0.014),
 }
 # The keyseat end's set: its short text toward the head, past the shoulder's
 # extension line and over the standoff, so its dimension line runs away from
