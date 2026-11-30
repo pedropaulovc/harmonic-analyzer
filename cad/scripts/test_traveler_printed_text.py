@@ -65,7 +65,7 @@ from printed_text import OWNER, PROVENANCE, bare_hand, findings
 IDENTIFIERS = frozenset({"ref", "tool", "settings", "gauge", "file", "shop", "cad", "uses", "fluid"})
 
 # A cut's speed not proven on the machine, and what to do on chatter: the
-# standing page's one "Chatter / untested feeds and speeds" row says it, and
+# standing page's one "Chatter" row says what to do on chatter, and
 # prechips marks each proven speed ✓ from the inventory's measured_cuts, with
 # the shop's one footnote on every sheet (owner 2026-11-29: "Remove it from
 # every op"; mark the feed and speed, not an op per untested cut). "Chatter
@@ -74,7 +74,7 @@ CHATTER = re.compile(
     r"chatter-tested|\buntested\b|\bunproven\b|not yet proven|\blisten through\b|\bon chatter\b",
     re.IGNORECASE,
 )
-CHATTER_ROW = "Chatter / untested feeds and speeds"
+CHATTER_ROW = "Chatter"
 
 # (what a step calls the tool, the shop ``tools`` records that satisfy it).
 # A plan that names the tool lists one of them, by ``ref`` in its Tools list
@@ -213,6 +213,8 @@ def test_the_standing_page_says_chatter_once_and_the_footnote_points_to_it() -> 
     chatter = [row for row in rows if _found(CHATTER, iter([(row[0], row[2])]))]
     assert [label for _, label, _ in chatter] == [CHATTER_ROW]
     assert "On chatter: Feed Hold and stop the spindle" in chatter[0][2]
+    # The sheet note is the ✓ legend; the standing row must not define ✓ again.
+    assert "✓" not in chatter[0][2] and "proven" not in chatter[0][2]
     note = shop["sheet"]["unproven_note"]
     assert "✓" in note and "Chatter" in note
 

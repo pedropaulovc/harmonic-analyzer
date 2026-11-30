@@ -388,8 +388,8 @@ they need from their process plans. They hold:
   `measured_cuts` keys and nothing else of them): an operation whose rpm and
   feed come from a measured setting prints ✓ after them, and a sheet with any
   other speed prints `standing.toml`'s `[sheet] unproven_note` once, under
-  the Tools list, pointing to the standing page's "Chatter / untested feeds
-  and speeds" row (owner 2026-11-29: mark the feed and speed, not an op per
+  the Tools list, pointing to the standing page's "Chatter" row, which
+  gives the chatter procedure and does not define ✓ again (owner 2026-11-29: mark the feed and speed, not an op per
   untested cut; Main 2026-11-29: derived, the proven ones marked). A new
   record marks its operations; no plan flags a cut, and no op text says a
   cut is untested or what to do on chatter (`test_traveler_printed_text.py`);
