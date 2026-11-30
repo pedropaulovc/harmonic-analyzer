@@ -11,6 +11,11 @@
   <rect class="clamp" x="412.5" y="205.75" width="150" height="52.5"/>
   <rect class="fixture-vise" x="382.5" y="36.75" width="30" height="246.5"/>
   <text class="label-on-clamp" x="416.5" y="76.75">3-jaw</text>
+  <rect class="fixture-support" x="412.5" y="202.75" width="150" height="3"/>
+  <rect class="fixture-support" x="412.5" y="114.25" width="150" height="3"/>
+  <text class="label" x="60" y="40">paper strip between each jaw and the grip</text>
+  <line class="leader" x1="200" y1="44" x2="487.5" y2="204.75"/>
+  <circle class="leader-dot" cx="487.5" cy="204.75" r="2"/>
   <line class="datum" x1="600" y1="90" x2="600" y2="120"/>
   <text class="datum-label" x="606" y="102">Z0 the parted face</text>
   <path class="cutter" d="M600 208L630 260L570 260Z"/>

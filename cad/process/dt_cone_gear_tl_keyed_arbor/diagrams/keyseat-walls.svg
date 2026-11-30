@@ -9,10 +9,12 @@
   <path class="hidden" d="M490 184.72L640 184.72"/>
   <circle class="cutter" cx="640" cy="195.28" r="9.84"/>
   <line class="arrow" x1="615" y1="245" x2="515" y2="245"/>
-  <text class="label" x="300" y="70">.0394 end mill: down over the pilot at X{{process.keyseat_entry_x_mm:in.3dot}}</text>
-  <line class="leader" x1="560" y1="80" x2="640" y2="185.28"/>
+  <text class="label" x="300" y="52">.0394 end mill: down over the pilot at X{{process.keyseat_entry_x_mm:in.3dot}}</text>
+  <line class="leader" x1="560" y1="56" x2="640" y2="185.28"/>
   <circle class="leader-dot" cx="640" cy="185.28" r="2"/>
   <text class="label" x="40" y="265">end radius centred .050 from the shoulder (X-.9000)</text>
+  <line class="leader" x1="200" y1="251" x2="490" y2="190"/>
+  <circle class="leader-dot" cx="490" cy="190" r="2"/>
   <line class="datum" x1="465" y1="325" x2="465" y2="355"/>
   <text class="datum-label" x="471" y="345">shoulder X-.9500</text>
 </svg>
