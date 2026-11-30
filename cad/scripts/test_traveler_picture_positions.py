@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 import re
+import tomllib
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -38,6 +39,7 @@ import mg_wheel_bar_spec
 import pd_feed_rack_spec
 import pd_platen_spec
 import pd_transgear_drive_collar_spec as drive_collar
+import pd_transgear_rear_bushing_spec as rear_bushing
 import pn_pen_hanger_spec
 
 PROCESS = Path(__file__).resolve().parents[1] / "process"
@@ -214,6 +216,39 @@ def _index_plate_holes() -> tuple[Feature, ...]:
 # Y0 at y 80, +Y up the page; the plate's centre at X63.5 Y-63.5 mm", so its
 # axis at (248.75, 238.75). Their sections below draw no circles.
 _INDEX_PLATE_PLAN = Frame(2.5, (248.75, 238.75))
+
+
+# The MHA-PD-24 rear bushing's Setup 1 pictures. Comment: 300 px/in along and
+# across the axis, from above; Z0 (the faced thrust face, the datum line) at
+# x 440 on the axis at y 205, +Z toward the tailstock (page right). Every
+# station is the turned_bush adapter's, rebuilt from the spec's length and the
+# plan's own parameters: the part-off face at the length (cad.part_off), the
+# outside and the drill's full diameter to the kerf's far face (cad.run_end_z,
+# cad.run_in), the jaw fronts the jaw clearance behind that (cad.jaw_z); the
+# blade parts the length allowance past the part-off face.
+_RB_PLAN = tomllib.loads(
+    (PROCESS / "pd_transgear_rear_bushing" / "plan.toml").read_text(encoding="utf-8")
+)["parameters"]
+_RB_FRAME = Frame(300 / MM_PER_IN, (440, 205))
+_RB_PART_OFF = rear_bushing.LENGTH
+_RB_RUN = _RB_PART_OFF + _RB_PLAN["part_kerf_in"] * MM_PER_IN
+_RB_JAW = _RB_RUN + _RB_PLAN["jaw_clearance_in"] * MM_PER_IN
+_RB_CUT = _RB_PART_OFF + _RB_PLAN["length_allowance_in"] * MM_PER_IN
+_RB_BLADE = _RB_PLAN["blade_width_in"] * MM_PER_IN
+# The jaws are schematic, 34 px deep, each centred 17 px off the bar's surface.
+_RB_JAW_Y = _RB_PLAN["stock_dia_in"] * MM_PER_IN / 2 + 17 / _RB_FRAME.px_per_mm
+_RB_JAWS = (
+    Feature("upper jaw front", "rect", "clamp", -_RB_JAW, _RB_JAW_Y, anchor="right"),
+    Feature("lower jaw front", "rect", "clamp", -_RB_JAW, -_RB_JAW_Y, anchor="right"),
+)
+
+
+def _rb_span(name: str, cls: str, z_left: float, z_right: float) -> tuple[Feature, Feature]:
+    """A rect of ``cls`` on the axis running from Z ``z_left`` to ``z_right``."""
+    return (
+        Feature(f"{name}, chuck end", "rect", cls, z_left, 0.0, anchor="left"),
+        Feature(f"{name}, tailstock end", "rect", cls, z_right, 0.0, anchor="right"),
+    )
 
 
 VIEWS: dict[str, View] = {
@@ -411,6 +446,50 @@ VIEWS: dict[str, View] = {
         _INDEX_PLATE_PLAN,
         _index_plate_holes(),
         region=(0, 0, 760, 420),
+    ),
+    "pd_transgear_rear_bushing bar": View(
+        "pd_transgear_rear_bushing/diagrams/bar.svg",
+        _RB_FRAME,
+        (
+            *_RB_JAWS,
+            *_rb_span("the stock", "part-kept", -(_RB_PART_OFF + _RB_BLADE), 0.0),
+            *_rb_span(
+                "the facing allowance",
+                "part-removed",
+                0.0,
+                _RB_PLAN["face_allowance_in"] * MM_PER_IN,
+            ),
+        ),
+    ),
+    "pd_transgear_rear_bushing bar-drill": View(
+        "pd_transgear_rear_bushing/diagrams/bar-drill.svg",
+        _RB_FRAME,
+        (
+            *_RB_JAWS,
+            *_rb_span("the turned kerf", "part-rest", -_RB_RUN, -_RB_PART_OFF),
+            *_rb_span("the bushing", "part-kept", -_RB_PART_OFF, 0.0),
+        ),
+    ),
+    "pd_transgear_rear_bushing bar-ream": View(
+        "pd_transgear_rear_bushing/diagrams/bar-ream.svg",
+        _RB_FRAME,
+        (
+            *_RB_JAWS,
+            *_rb_span("the turned kerf", "part-rest", -_RB_RUN, -_RB_PART_OFF),
+            *_rb_span("the bushing", "part-kept", -_RB_PART_OFF, 0.0),
+            *_rb_span("the #31 hole", "holes", -_RB_RUN, 0.0),
+        ),
+    ),
+    "pd_transgear_rear_bushing bar-part": View(
+        "pd_transgear_rear_bushing/diagrams/bar-part.svg",
+        _RB_FRAME,
+        (
+            *_RB_JAWS,
+            *_rb_span("the turned kerf", "part-rest", -_RB_RUN, -_RB_CUT),
+            *_rb_span("the bushing as parted", "part-kept", -_RB_CUT, 0.0),
+            *_rb_span("the blade", "part-removed", -(_RB_CUT + _RB_BLADE), -_RB_CUT),
+            *_rb_span("the reamed bore", "holes", -_RB_RUN, 0.0),
+        ),
     ),
 }
 
