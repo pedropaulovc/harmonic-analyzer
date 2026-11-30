@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
-  <!-- Setup 7, the tap file. Hand picture at 4 px/mm, across the jaws. The #10-24 plug tap to scale across its major Ø.190 (the #10-24 thread), its end square with the round cue (its lead is not on record), its point drawn at plug_tap_point_mm 10.922 below A. The T-handle wrench is schematic (not on record); the tap's length is schematic. The Fisher tap guide from the shop record (tools.tap-guide-fisher: shank Ø.500, point Ø.1875; this plan does not restate them): its shank in the 1/2 in collet drawn short to a break line, its spring point in the wrench's centre hole. Tap, wrench and guide all in the tool colour (they turn or travel with the tap). -->
+  <!-- Setup 7, the tap file. Hand picture at 4 px/mm, across the jaws. The #10-24 plug tap to scale across its major Ø.190 (the #10-24 thread), its end square with the round cue (its lead is not on record), its shank drawn short to a break line (its length to the wrench is Op 440's), the #25 tap drill's hole drawn with its point below; its point drawn at plug_tap_point_mm 10.922 below A. The T-handle wrench is schematic (not on record); the tap's length is schematic. The Fisher tap guide from the shop record (tools.tap-guide-fisher: shank Ø.500, point Ø.1875; this plan does not restate them): its shank in the 1/2 in collet drawn short to a break line, its spring point in the wrench's centre hole. Tap, wrench and guide all in the tool colour (they turn or travel with the tap). -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 7 (sm-knife-mount-07-stud-tap), 4 px/mm: the #10-24 tapped by hand under the spring tap guide</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
@@ -9,7 +9,7 @@
   <rect class="fixture-support" x="200.0" y="298.4" width="12.7" height="101.6"/>
   <rect class="fixture-support" x="243.2" y="298.4" width="12.7" height="101.6"/>
   <rect class="part-kept" x="200.0" y="179.5" width="55.9" height="118.9"/>
-  <rect class="holes" x="220.3" y="179.5" width="15.2" height="44.5"/>
+  <path class="holes" d="M220.3 179.5L235.5 179.5L235.5 224.0L227.9 228.6L220.3 224.0Z"/>
   <line class="centre-line" x1="227.9" y1="165.5" x2="227.9" y2="238.0"/>
   <text class="label-on-clamp" x="175.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
@@ -20,7 +20,8 @@
   <text class="label-halo" x="330.0" y="200.0">#10-24 tap in the T-handle wrench</text>
   <text class="label-halo" x="330.0" y="260.0">plug tap's point to .430 below A;</text>
   <text class="label-halo" x="330.0" y="278.0">bottoming tap's to .375 + its chamfer c</text>
-  <path class="cutter" d="M237.55 220.87L237.55 140L218.25 140L218.25 220.87A9.65 2.32 0 0 0 237.55 220.87Z"/>
+  <path class="cutter" d="M218.25 220.87L218.25 158 L221.47 155.00 L224.68 158.00 L227.90 155.00 L231.12 158.00 L234.33 155.00 L237.55 158.00 L237.55 220.87A9.65 2.32 0 0 1 218.25 220.87Z"/>
+  <path class="cutter" d="M218.25 140L237.55 140L237.55 150 L234.33 153.00 L231.12 150.00 L227.90 153.00 L224.68 150.00 L221.47 153.00 L218.25 150.00 Z"/>
   <rect class="cutter" x="167.9" y="132.0" width="120.0" height="8.0"/>
   <rect class="cutter" x="218.9" y="118.0" width="18.0" height="22.0"/>
   <path class="cutter" d="M253.3 87.9L253.3 62L249.67 65L246.04 62L242.41 65L238.79 62L235.16 65L231.53 62L227.9 65L224.27 62L220.64 65L217.01 62L213.39 65L209.76 62L206.13 65L202.5 62L202.5 87.9A25.4 6.1 0 0 0 253.3 87.9Z"/>

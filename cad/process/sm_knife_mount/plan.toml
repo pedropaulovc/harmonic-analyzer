@@ -51,7 +51,6 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.minus_x_side_width_min_in:.3dot}}–{{cad.minus_x_side_width_max_in:.3dot}} wide (S end to N end), {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} high (underside U to the top seat A), {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} deep (back face K to front face F)."],
-  ["Hard bar", "The bar is pre-hardened (28-32 HRC): every speed here is about half the 1018 jobs'; do not raise them."],
   ["Marks", "A the top seat (datum A), U the underside, F the front face, K the back face, S the end nearest the small hole (datum B), N the other end."],
 ]
 
@@ -666,7 +665,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "Datum B's pin, every blank: the largest pin of the minus and plus pin-gauge sets that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for every check below and for Setup 9's bore from B."
+instruction = "Datum B's pin, every blank: the largest pin of the minus and plus pin-gauge sets that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for this setup's checks; keep it with the blank for Setup 9's bore from B."
 
 [[setups.operations]]
 instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; then from F the same way. Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."
@@ -735,7 +734,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups.operations]]
-instruction = "Unclamp. Next blank: this setup again from its probe touches."
+instruction = "Unclamp; B's pin out of B (Setup 8's probe passes over A). Next blank: this setup again from its probe touches."
 
 [[setups]]
 machine_kind = "other"
@@ -865,7 +864,7 @@ sizing = "other"
 instruction = "Deburr every edge and the mouths of the three holes, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, scraper and smooth file; in the bore and B the scraper only at the mouths, nothing inside. Wash off the oil with soap and water; dry."
 
 [[setups.operations]]
-instruction = "Bore from A: B's pin out of B; the block A down on the surface plate, the bore's GO pin through the bore; the height gauge on top of the GO where it stands out past F, less half the GO pin's written reading."
+instruction = "Bore from A: the block A down on the surface plate, the bore's GO pin through the bore; the height gauge on top of the GO where it stands out past F, less half the GO pin's written reading."
 inspection = "Bore from A {{process.bore_from_a_min_mm:in.4dot}}–{{process.bore_from_a_max_mm:in.4dot}}: note it for the radial test. Outside: these gauges cannot show the bore in its zone; do not scrap it: the finer check below decides."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_a_min_mm}}", "{{process.bore_from_a_max_mm}}"] },
