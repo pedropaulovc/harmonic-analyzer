@@ -150,7 +150,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} piece from Setup 1, {{process.chuck_grip_in:.2dot}} in in the jaws; {{cad.stickout_in:.2dot}} in out of the jaw fronts."
 datum = "Z0 (carriage DRO) the bar end, faced first in this setup: the head end."
-diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw, head end out: the end faced, the head turned, spotted, drilled #25 and tapped #10-24, the plug parted off .02 long." }
+diagram = { file = "diagrams/bar.svg", alt = "The 5/8 in bar in the 3-jaw, head end out: the AR tool facing the end to Z0, the setup's first cut." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.jaw_z_mm}}" }
 
@@ -188,6 +188,7 @@ tool = "centre"
 drilling = "none"
 sizing = "other"
 instruction = "Spot the centre from the tailstock, about Ø.12 across the countersink: under the #25 drill, so the drill removes it."
+diagram = { file = "diagrams/bar-centre.svg", alt = "The bar in the 3-jaw, the head turned: the centre drill on the tailstock spotting the faced end." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 2.778
 
@@ -198,6 +199,7 @@ tool = "drill-25"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.tap_drill_dia_band_mm}}" }
 instruction = "Feed the drill in until its lips just touch the spot's rim and zero the tailstock quill scale there (its point is then about .035 below the faced end). Drill #25 until the scale reads .56–.57: the drill's full diameter is then {{cad.tap_drill_depth_min_in:.2dot}}–{{cad.tap_drill_depth_max_in:.2dot}} deep. Back out to clear chips every {{cad.tap_drill_dia_mm:in.2dot}} in."
+diagram = { file = "diagrams/bar-drill.svg", alt = "The bar in the 3-jaw, the head turned and spotted: the #25 drill from the tailstock at its depth." }
 settings = "lathe-drill-25-1018"
 cut_diameter_mm = "{{cad.tap_drill_dia_mm}}"
 hole_depth_mm = "{{cad.tap_drill_depth_mm}}"
@@ -212,6 +214,7 @@ tool = "tap-10-24-plug"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle off, in neutral. Pencil-mark the plug tap {{cad.tap_reach_min_in:.3dot}} from its point. Start {{cad.tap_thread}} with it in a tap wrench, its shank centre on the tailstock centre to keep it on axis; turn the wrench, backing off every half turn, and stop when the mark reaches the faced end: never bottom the tap."
+diagram = { file = "diagrams/bar-tap.svg", alt = "The bar in the 3-jaw, drilled: the #10-24 tap in its T-handle wrench, its shank centre on the tailstock centre, at its stop." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
@@ -234,6 +237,7 @@ tool = "cutoff"
 drilling = "none"
 sizing = "other"
 instruction = "Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.part_off_in:.3dot}}: {{process.regrip_allowance_in:.2dot}} over length, for Setup 3."
+diagram = { file = "diagrams/bar-part.svg", alt = "The bar in the 3-jaw, the head turned, drilled and tapped: the parting blade at the parting line, fed in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -245,7 +249,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw over a shim wrap on the head, {{process.regrip_grip_in:.2dot}} in of it in the jaws from the head end; the parted end {{cad.outer_stickout_far_mm:in.2dot}} in out. Nothing seats the plug axially: Op 100 locates the head-end face by the miked length instead."
 datum = "The head-end face (in the jaws), located through the miked length: Op 100 presets the DRO so the head-end face is Z-{{cad.length_in:.3dot}} and the faced spigot end Z0. The length and the shoulder are both cut from that face, as the drawing dimensions them; the setting error, about .002 (the micrometer reading and the tool's touch on the face), stays inside their {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} and {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} bands."
-diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the parted end faced to length from the miked head-end face and the spigot turned to the measured MHA-SM-01 bore." }
+diagram = { file = "diagrams/regrip.svg", alt = "The plug turned round, its head in the jaws over a shim wrap: the AR tool facing the parted end to length from the miked head-end face, the setup's first cut." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}", stock_diameter_mm = "{{cad.outer_dia_mm}}", stickout_mm = "{{cad.outer_stickout_far_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{cad.outer_regrip_jaw_z_far_mm}}" }
 
