@@ -268,15 +268,26 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("flange_run_in", 0.4, "flange_run_in"),
         ("flange_parallel_gap_mm", 9.0, "flange_parallel_gap_mm"),
         ("parallel_thickness_mm", 6.35, "flange_parallel_gap_mm"),
+        ("mandrel_dia_mm", 14.0, "flange_parallel_gap_mm"),
+        ("mandrel_body_mm", 18.0, "mandrel_height_mm"),
+        ("mandrel_height_mm", 30.0, "mandrel_height_mm"),
+        ("mandrel_pilot_dia_max_mm", 7.9629, "the pilot does not enter the bore"),
+        ("mandrel_pilot_dia_min_mm", 7.96, "not under the pilot's maximum"),
         ("flange_jaw_top_mm", -2.0, "flange_jaw_top_mm"),
-        ("parallel_stack_mm", 36.5125, "flange_jaw_top_mm"),
+        ("clamp_washer_max_mm", 3.0, "flange_clamp_top_mm"),
+        ("flange_clamp_top_mm", 8.0, "flange_clamp_top_mm"),
+        ("clamp_washer_od_mm", 9.0, "does not bear on the spigot's end"),
+        ("clamp_head_dia_mm", 5.0, "does not cover the washer's hole"),
+        ("clamp_washer_od_mm", 12.7, "reaches the clamp washer"),
+        ("flange_clear_mm", 10.0, "flange_clear_mm"),
         ("flange_spot_dia_mm", 1.8, "under its drill"),
         ("flange_drill_tip_mm", -3.0, "flange_drill_tip_mm"),
         ("flange_drill_past_mm", 1.5, "flange_drill_tip_mm"),
-        ("flange_tool_out_min_in", 0.4, "flange_tool_out_min_in"),
+        ("flange_tool_out_min_in", 0.6, "flange_tool_out_min_in"),
         ("cross_axis_height_mm", 6.0, "cross_axis_height_mm"),
         ("cross_jaw_top_mm", 6.0, "cross_jaw_top_mm"),
-        ("parallel_height_mm", 31.75, "cross_jaw_top_mm"),
+        # Setups 3 and 4 both stand on the 1 in parallels; Setup 3 reads them first.
+        ("parallel_height_mm", 31.75, "flange_jaw_top_mm"),
         ("cross_overhang_mm", 4.0, "cross_overhang_mm"),
         ("r8_collet_gauge_mm", 10.0, "tap_stack_max_mm"),
         ("tap_stack_max_mm", 300.0, "tap_stack_max_mm"),
@@ -298,17 +309,73 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
 
 
 def test_a_flange_drill_run_inside_the_jaw_floor_is_refused() -> None:
-    # The 120° and 240° holes stand over the jaw tops: a longer run past the
-    # flange's front face, its tip restated to agree, brings the #51's point
-    # inside the shop's jaw-clearance floor over them.
+    # The 120° and 240° holes stand over the jaw tops: a run 3 mm longer past
+    # the flange's front face, its tip restated to agree, brings the #51's
+    # point inside the shop's jaw-clearance floor over them.
     plan = copy.deepcopy(PLAN)
     p = plan["parameters"]
-    p["flange_drill_past_mm"] += 0.3
-    p["flange_drill_tip_mm"] -= 0.3
+    p["flange_drill_past_mm"] += 3.0
+    p["flange_drill_tip_mm"] -= 3.0
     for op in plan["setups"][2]["operations"]:
         if op.get("tool") == "drill-51":
-            op["hole_depth_mm"] += 0.3
+            op["hole_depth_mm"] += 3.0
     with pytest.raises(ValueError, match="point reaches the jaw tops"):
+        _context(plan)
+
+
+def test_setup_3_grips_the_flange_mandrel_not_the_short_step() -> None:
+    # Design F (owner ruling 2026-11-30, #3902) ends the hub at its .150
+    # base step: across it the jaws grip under the shop's least, so the vise
+    # grips the shop-made mandrel (to make) and the hub sits on its seat.
+    f = FEATURES["features"]
+    step_out = f["flange_front_face"]["plane"]["value"] - f["front_face"]["plane"]["value"]
+    limits = SHOP["limits"]
+    assert step_out < limits["vise_grip_min_mm"]
+    setup = PLAN["setups"][2]
+    p = PLAN["parameters"]
+    hold = setup["vise_hold"]
+    assert hold["grips"] == "plate"
+    assert hold["across_jaws_mm"] == hold["along_jaws_mm"] == "{{process.mandrel_dia_mm}}"
+    assert hold["part_height_mm"] == "{{process.mandrel_height_mm}}"
+    assert hold["parallel_height_mm"] == "{{process.parallel_height_mm}}"
+    grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    assert grip >= limits["vise_grip_min_mm"]
+    assert grip >= limits["vise_grip_fraction_min"] * p["mandrel_height_mm"]
+    assert hold["overhang_mm"] == [
+        pytest.approx((p["mandrel_dia_mm"] - p["vise_jaw_width_mm"]) / 2, abs=1e-3)
+    ] * 2
+    by_id = {t["id"]: t for t in PLAN["tools"]}
+    assert "mandrel" in setup["uses"]
+    key = by_id["mandrel"]["ref"]
+    assert _statuses()[key] == "to_make"
+    record = stock_bom._shop_equipment.load()["fixtures"][key]
+    assert record["supply"] == "shop_made"
+    # Its clamp screw and washer come from owned packs.
+    hardware = stock_bom._shop_equipment.load()["hardware"]
+    for owned in (
+        "ch-rocker-arm-tl-vn-oblique-bracket-screw",
+        "mg-vn-wheel-axle-back-washer",
+    ):
+        assert hardware[owned]["status"] == "on_hand"
+        assert owned in record["purchase"]
+
+
+def test_a_mandrel_that_lifts_the_jaws_or_the_washer_is_refused() -> None:
+    # A shorter body, the jaw tops restated to agree, brings them up to the
+    # hub's front face; a longer pilot, its height restated, stands up to
+    # the spigot's end, so the washer would bear on the pilot.
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["mandrel_body_mm"] -= 1.0
+    p["mandrel_height_mm"] -= 1.0
+    p["flange_jaw_top_mm"] += 1.0
+    with pytest.raises(ValueError, match="jaw tops reach the hub's front face"):
+        _context(plan)
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["mandrel_pilot_length_mm"] += 1.5
+    p["mandrel_height_mm"] += 1.5
+    with pytest.raises(ValueError, match="the pilot stands up to the spigot's end"):
         _context(plan)
 
 

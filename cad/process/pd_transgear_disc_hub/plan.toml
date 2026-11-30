@@ -25,15 +25,19 @@
 #   the proved setting: the bore, the flange's rear face and the spigot's end
 #   are cut in one chucking, so both faces run square to the bore (datum A),
 #   checked there with the DTI.
-# - Setup 3, PM-30MV, vise: the hub upright, its front face on two
-#   three-high parallel stacks, gripped across the step, the flange above
-#   the jaw tops; X0 Y0 the bore swept with the DTI.
-#   pd-transgear-disc-hub-01-flange-holes spots
-#   and drills the three #51 holes through the flange on the Ø.70 circle into
-#   the air over the jaw tops. Their clocking is free here: Setup 4 clocks
-#   the tap from them. (The old upright hold, the flange's front face on the
-#   stacks, cannot serve the Ø.84 flange: the 120° and 240° holes would run
-#   out into the stacks' tops.)
+# - Setup 3, PM-30MV, vise: the base step, .150 long since design F, is
+#   under the shop's least vise grip (limits.vise_grip_min_mm), so the vise
+#   grips the shop-made flange mandrel instead (shop-equipment
+#   fixtures.pd-transgear-disc-hub-flange-mandrel, to make): the mandrel on
+#   the 1 in parallels, its pilot swept with the DTI for X0 Y0; then the hub
+#   upright on it, the bore on the pilot, the front face on the mandrel's
+#   seat just above the jaw tops, an #8-32 screw and a brass washer down on
+#   the spigot's end. pd-transgear-disc-hub-01-flange-holes spots and drills
+#   the three #51 holes through the flange on the Ø.70 circle into the air
+#   over the jaw tops. Their clocking is free here: Setup 4 clocks the tap
+#   from them. (The flange's front face on parallel stacks cannot serve the
+#   Ø.84 flange either: the 120° and 240° holes would run out into the
+#   stacks' tops.)
 # - Setup 4, PM-30MV, vise: the hub lying along the jaws, gripped across the
 #   step on two parallels' inner top edges, the flange and the spigot out
 #   past the jaws' left face; turned until a pin standing in the flange hole
@@ -55,7 +59,9 @@
 # Not on hand (to order): the sharp-nose lathe tool for the spigot's R.004
 # MAX root (tools-special-cutters.toml lathe-tool-sharp-nose). The bore's GO,
 # the Class ZZ .3135 plus pin (gauges.toml zz-pins-3135-3140, MSC 88931357),
-# is on the buy list for MHA-DT-14 too.
+# is on the buy list for MHA-DT-14 too. To make: the Setup 3 flange mandrel
+# (fixtures.toml pd-transgear-disc-hub-flange-mandrel), from owned stock;
+# its clamp screw and washer come from owned packs.
 #
 # The bore is reamed by hand with the owned adjustable set
 # (tools-reamers-taps.toml reamers-adjustable-lms-5948): delegated ruling
@@ -214,30 +220,60 @@ vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
-# Setup 3 (pd-transgear-disc-hub-01-flange-holes): against each jaw a stack
-# of the set's 9/64 in shim, its 1 in and its 9/16 in parallel, all 1/8 in
-# thick (fixtures.parallels-lms-6745), 1.703 tall: the hub front face on
-# their tops between the bore and the step's O.D., the jaws across the step;
-# the jaw tops at Z flange_jaw_top_mm (Z0 the flange's rear face), .084
-# under the flange's front face. No two-high stack serves: 1 in and 5/8 in
-# (1.625) leaves the jaws short of the step, and the 1.516 stack of the .539
-# hub's hold (9/64, 7/8, 1/2) leaves them under it too. cam.py recomputes
-# the gap and the jaw tops.
-parallel_stack_mm = 43.259375
+# Setup 3 (pd-transgear-disc-hub-01-flange-holes): the flange mandrel
+# (shop-equipment fixtures.pd-transgear-disc-hub-flange-mandrel, to make): a
+# length of the owned 1/2 in 1018 CF round, its O.D. as bought (the jaws
+# grip it), mandrel_body_mm from its foot to its seat face, and on the seat
+# a pilot mandrel_pilot_length_mm long, turned with the seat in one
+# chucking and tapped #8-32 down its axis. The pilot's largest size is .0005
+# under the bore's least (.3135, its GO), so the bore lies on the swept
+# pilot within .00075; on the shortest hub (.353 overall) its top stands
+# .053 under the spigot's end, so the washer bears on the spigot. The
+# mandrel stands on the 1 in parallels (parallel_height_mm, 1/8 in thick,
+# fixtures.parallels-lms-6745; flange_parallel_gap_mm between them),
+# gripped 19.5 mm deep: the jaw tops at Z flange_jaw_top_mm (Z0 the
+# flange's rear face), .030 under the hub's front face on the seat. cam.py
+# recomputes the gap, the height and the jaw tops. (Gripped across the .150
+# base step, the hold before design F, the jaws held it under
+# limits.vise_grip_min_mm.)
+mandrel_dia_mm = 12.7
+mandrel_body_mm = 20.32
+mandrel_pilot_length_mm = 7.62
+mandrel_height_mm = 27.94
+mandrel_pilot_dia_min_mm = 7.9375
+mandrel_pilot_dia_max_mm = 7.9502
 parallel_thickness_mm = 3.175
-flange_parallel_gap_mm = 7.366
-flange_jaw_top_mm = -3.6481
+flange_parallel_gap_mm = 6.35
+flange_jaw_top_mm = -6.1087
+# The clamp: one #8-32 x 5/8 socket head cap screw (McMaster 91251A196, from
+# the owned pack of hardware.ch-rocker-arm-tl-vn-oblique-bracket-screw), its
+# head Ø.270 x .164 at most and its major .164 (ASME B18.3, #8), through one
+# brass #10 washer, .200 x .438 (McMaster 92916A480, from the owned pack of
+# hardware.mg-vn-wheel-axle-back-washer), miked at most 1/16 thick in Op 240
+# (its thickness is not on record). Pushed aside on the screw the washer
+# reaches .237 from the axis, inside the #2 centre drill's body at the holes
+# (.256), and bears on the spigot's end outside the largest bore; the head's
+# top stands at most flange_clamp_top_mm above Z0. Moves between holes run
+# flange_clear_mm above Z0, 5 mm over it. cam.py checks all of these.
+clamp_screw_major_mm = 4.1656
+clamp_head_dia_mm = 6.858
+clamp_head_height_mm = 4.1656
+clamp_washer_od_mm = 11.1252
+clamp_washer_id_mm = 5.08
+clamp_washer_max_mm = 1.5875
+flange_clamp_top_mm = 9.4107
+flange_clear_mm = 14.4107
 # Spots with the #2 centre drill on its pilot's point, Ø.050 under the #51
 # (.067); the #51's full diameter 0.4 mm past the flange's front face (.011
-# past its .065 maximum), its point then 1.15 mm over the jaw tops (cam.py
+# past its .065 maximum), its point then 3.67 mm over the jaw tops (cam.py
 # checks both against the floor).
 flange_spot_dia_mm = 1.27
 flange_drill_past_mm = 0.4
 flange_drill_tip_mm = -2.4353
 # Every pd-transgear-disc-hub-01-flange-holes tool at least this far out of
-# the chuck: the deepest tip below the spigot's end plus 5 mm (cam.py checks
-# it).
-flange_tool_out_min_in = 0.45
+# the chuck: the deepest tip below the clear plane over the clamp screw's
+# head (cam.py checks it).
+flange_tool_out_min_in = 0.7
 # Setup 4 (pd-transgear-disc-hub-02-set-screw, -03-set-screw-tap): a 1 in
 # parallel, 1/8 in thick, against each jaw, the step on their inner top
 # edges (gap .290): the axis 5.785 above their tops, the jaw tops 6.902
@@ -391,6 +427,11 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "mandrel"
+name = "Flange mandrel, shop-made, with its #8-32 clamp screw and brass washer"
+ref = "pd-transgear-disc-hub-flange-mandrel"
+
 [[setups]]
 machine_kind = "lathe"
 title = "Bar: turn the flange and the step, part off long"
@@ -459,7 +500,7 @@ uses = ["soft-jaws", "pins"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Ops 60–100 hold a brass trial piece first (Op 60); it comes out once it passes. Then the hub: 3-jaw over a shim wrap of brass shim on the step, the flange's front face pushed flat against the jaw fronts while tightening (the step all in the jaws); the parted end {{process.regrip_out_mm:in.3dot}} in out. Snug the jaws, put the DTI on the flange's rim, turn the chuck by hand and tap the flange until it runs within .001 TIR, then tighten: the bore reamed here then runs true to the step, which Setups 3 and 4 grip."
+holding = "Ops 60–100 hold a brass trial piece first (Op 60); it comes out once it passes. Then the hub: 3-jaw over a shim wrap of brass shim on the step, the flange's front face pushed flat against the jaw fronts while tightening (the step all in the jaws); the parted end {{process.regrip_out_mm:in.3dot}} in out. Snug the jaws, put the DTI on the flange's rim, turn the chuck by hand and tap the flange until it runs within .001 TIR, then tighten: the bore reamed here then runs true to the step, which Setup 4 grips (Setup 3 locates the hub on its bore)."
 datum = "Z0: the spigot's end, faced in Op 110 to {{process.length_target_in:.3dot}} from the hub front face, preset from the length miked there."
 diagram = { file = "diagrams/regrip.svg", alt = "The hub turned round, its step in the jaws over a shim wrap, the flange's front face on the jaw fronts, the parted end out: faced to length, the spigot turned to the flange's rear face, the bore drilled through from the tailstock and reamed through by hand, the reamer's centre on the tailstock centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.step_dia_mm}}", stock_diameter_mm = "{{cad.flange_dia_mm}}", stickout_mm = "{{process.regrip_out_mm}}", minimum_diameter_mm = "{{cad.spigot_dia_ref_mm}}", support = "none" }
@@ -615,24 +656,28 @@ instruction = "A face over .001 TIR in Op 210: scrapped, not reworked; make anot
 [[setups]]
 machine_kind = "other"
 title = "Drill the three flange holes"
-uses = ["probe"]
+uses = ["probe", "mandrel"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack, from the seat up: the set's 9/64 shim, its 7/8 and its 1/2 parallel, all 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The hub upright, the spigot up, its front face down on both stacks' tops, gripped across the step, centred along the jaws. Tap it down onto both stacks while closing the vise: the jaw tops then stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the flange's front face, the flange in the air above them."
-datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). `G54`: X0 Y0 the bore's axis, swept with the DTI; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240). The hub disturbed before any cut: seat it again and repeat Ops 230–240. Disturbed once a hole is spotted: seat it again, ease the vise and turn the hub until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; close the vise, repeat Ops 230–240 and run the file again."
-diagram = { file = "diagrams/flange.svg", alt = "The hub upright, its front face on two stacked parallels in the vise, gripped across the step, the flange above the jaw tops; the three #51 holes drilled through the flange on the Ø.70 circle into the air over the jaw tops." }
+holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). A 1 in parallel, 1/8 thick, against each jaw; the flange mandrel standing on both, gripped across its Ø{{process.mandrel_dia_mm:in.3dot}} body, centred along the jaws: tap it down onto both while closing the vise. Op 230 sweeps its pilot with the hub off. Then the hub upright, the spigot up: its bore down over the pilot, its front face on the mandrel's seat; a brass washer on the spigot's end and the #8-32 screw through it into the pilot, snugged with the 9/64 hex key's short arm. The jaw tops stand at Z{{process.flange_jaw_top_mm:in.4dot}}, under the hub's front face; the flange is in the air above them."
+datum = "Program pd-transgear-disc-hub-01-flange-holes (`cam:pd_transgear_disc_hub`). `G54`: X0 Y0 the mandrel's pilot, swept with the DTI before the hub goes on, so the bore's axis; Z0 the flange's rear face. The holes on the Ø{{cad.flange_hole_1_bolt_circle_dia_in:.2dot}} circle at 0°, 120° and 240° from +X. After homing again (the standing page says when): a zero off, set it again (Ops 230–240, the hub off the pilot for Op 230). The hub disturbed before any cut: seat it again, snug the screw and repeat Op 240; the mandrel disturbed: repeat Ops 230–240. The hub disturbed once a hole is spotted: seat it again, ease the screw and turn the hub on the pilot until the centre drill's point, jogged to X{{cad.flange_hole_1_x_mm:in.4dot}} Y0 and lowered, centres in the first hole's spot; snug the screw, repeat Op 240 and run the file again."
+diagram = { file = "diagrams/flange.svg", alt = "The hub upright on the flange mandrel in the vise: the mandrel on the 1 in parallels, gripped across its body, its pilot in the bore and its seat under the hub's front face just above the jaw tops; an #8-32 screw and a brass washer clamp the spigot's end down; the three #51 holes drilled through the flange on the Ø.70 circle into the air over the jaw tops." }
 envelope = "other"
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.step_dia_mm}}", along_jaws_mm = "{{cad.step_dia_mm}}", part_height_mm = "{{cad.spigot_end_length_mm}}", parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-72.4789, -72.4789], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
-beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.step_dia_mm}}"], seat = "gripped across the step in the vise jaws, its front face on the stacked parallels", seat_mm = [0, "{{cad.step_dia_mm}}"] }
+vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.mandrel_dia_mm}}", along_jaws_mm = "{{process.mandrel_dia_mm}}", part_height_mm = "{{process.mandrel_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [-72.9869, -72.9869], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
+beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.step_dia_mm}}"], seat = "its front face on the flange mandrel's seat, clamped down on the spigot's end, the mandrel gripped in the vise jaws", seat_mm = [0, "{{process.mandrel_dia_mm}}"] }
 
 [[setups.operations]]
-instruction = "`G54` X0 Y0: the bore's axis, swept with the DTI in the bore."
-instruction_detailed = "Spindle stopped, the DTI in the collet, its ball in the bore about .10 below the spigot's end, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .025 mm (.001). Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
+instruction = "`G54` X0 Y0: the mandrel's pilot, swept with the DTI, the hub off it."
+instruction_detailed = "Mike the pilot first. Spindle stopped, the DTI in the collet, its ball on the pilot's O.D. about .10 below its top, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .025 mm (.001). Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
+inspection = "Pilot Ø{{process.mandrel_pilot_dia_min_mm:in.4dot}}–{{process.mandrel_pilot_dia_max_mm:in.4dot}}, micrometer: under the bore's least, so the bore's axis lies within .001 of X0 Y0."
+gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.mandrel_pilot_dia_min_mm}}", "{{process.mandrel_pilot_dia_max_mm}}"] }]
 
 [[setups.operations]]
-instruction = "`G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot and the holes."
-instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
+instruction = "Load the hub on the mandrel as Holding. `G54` Z0: the flange's rear face, the 3D probe at X0 Y.3150, clear of the spigot, the washer and the holes."
+instruction_detailed = "Mike the washer before it goes on. 3D probe in (console `M6 T99`), Z clear of the work and the screw's head; MDI `G0 X0 Y.3150`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
+inspection = "Washer {{process.clamp_washer_max_mm:in.3dot}} or under thick, micrometer: the moves between holes clear the screw's head over it. Thicker: take another from the pack."
+gauge_checks = [{ gauge = "micrometers", band_mm = [0.0, "{{process.clamp_washer_max_mm}}"] }]
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -662,7 +707,7 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia
 
 [[setups.operations]]
 instruction = "A hole the .067 pin does not enter in Op 260: run the #51 through that hole again. The .071 pin entering one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
-instruction_detailed = "A hole the .067 pin does not enter in Op 260: the #51 still in the chuck, set 2800, `M3`; MDI `G0 Z.3937`, then `G0` to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), `G0 Z.0394`, `G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8`, `G0 Z.3937`, `M5`; gauge again. The .071 pin entering one: scrapped; make another from Setup 1 with a new #51."
+instruction_detailed = "A hole the .067 pin does not enter in Op 260: the #51 still in the chuck, set 2800, `M3`; MDI `G0 Z{{process.flange_clear_mm:in.4dot}}` (over the clamp screw's head), then `G0` to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), `G0 Z.0394`, `G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8`, `G0 Z{{process.flange_clear_mm:in.4dot}}`, `M5`; gauge again. The .071 pin entering one: scrapped; make another from Setup 1 with a new #51."
 
 [[setups]]
 machine_kind = "other"

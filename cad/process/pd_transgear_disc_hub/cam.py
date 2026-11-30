@@ -6,8 +6,9 @@ part's exported ``features.toml`` and the plan/shop TOML, then runs
 checks the posted G-code against :func:`expectations`. The hub's sizes come
 from the feature export (the flange, the base step, the
 spigot, the faces' planes, the flange holes' centres, the set-screw tap's
-station, azimuth and reach); the parallels, the spots, the runs past the
-faces, the pecks and the feeds from ``plan.toml`` ``[parameters]`` and
+station, azimuth and reach); the parallels, the flange mandrel and its
+clamp, the spots, the runs past the faces, the pecks and the feeds from
+``plan.toml`` ``[parameters]`` and
 ``milling_cuts``; the drills' diameters and the speeds from the shop
 (``shop/``). Every path is written here (``rt.custom``): straight lines a
 recipe can state exactly. Typed here, because no record carries them: the
@@ -17,10 +18,15 @@ the approach, safe and clearance heights and the vise jaws' depth
 (keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the hub is turned, faced and its bore
-reamed on the lathe (no NC). Setup 3 stands it on its front face on two
-stacked parallels, gripped across the base step, the flange above the jaw
-tops: pd-transgear-disc-hub-01-flange-holes spots and drills the three #51
-holes through the flange into the air over the jaw tops. Setup 4 lays it
+reamed on the lathe (no NC). Since design F its base step is .150 long,
+less than the shop's least vise grip, so Setup 3 grips the shop-made flange
+mandrel instead (shop-equipment fixtures.pd-transgear-disc-hub-flange-
+mandrel): the hub stands on its front face on the mandrel's seat, its bore
+on the pilot, clamped down on the spigot's end by an #8-32 screw and a
+brass washer into the pilot's tap; the mandrel stands on 1 in parallels,
+gripped across the jaws, its seat just above the jaw tops.
+pd-transgear-disc-hub-01-flange-holes spots and drills the three #51 holes
+through the flange into the air over the jaw tops. Setup 4 lays the hub
 along the jaws, gripped across the base step on two parallels' inner top
 edges, the flange and the spigot out past the jaws' left face, turned until
 a pin in the flange hole 30° off the top reads its place:
@@ -30,9 +36,11 @@ pd-transgear-disc-hub-03-set-screw-tap brings the tap guide over it for
 tapping #0-80 by hand.
 
 Work frames (G54):
-- pd-transgear-disc-hub-01-flange-holes: X0 Y0 the bore's axis, Z0 the
-  flange's rear face, +Z up the spigot, the holes where the hub happens to
-  sit (their clocking is free until Setup 4 clocks the tap from them).
+- pd-transgear-disc-hub-01-flange-holes: X0 Y0 the mandrel's pilot, swept
+  before the hub goes on it (the bore's axis within half the pilot's
+  clearance in it), Z0 the flange's rear face, +Z up the spigot, the holes
+  where the hub happens to sit (their clocking is free until Setup 4 clocks
+  the tap from them).
 - pd-transgear-disc-hub-02-set-screw/-03-set-screw-tap: X0 the flange's rear
   face, +X along the hub toward its front face; Y0 the axis; Z0 the step's
   top line, the tap's side (the model's -Y) up.
@@ -108,7 +116,7 @@ PECK_REENTRY_MM = 0.5
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
 # The least air the recipe leaves between a drill and a shoulder it runs
-# beside, and the least seat of the hub's front face on the stacks.
+# beside, and the least seat of the hub's front face on the mandrel.
 AIR_MIN_MM = 0.2
 SEAT_MIN_MM = 0.5
 # Setup 1 (lathe): the blade's chuck-side face at least this far from the
@@ -424,17 +432,39 @@ def context(
             "stock": stock,
         }
 
-    # --- pd-transgear-disc-hub-01-flange-holes: upright, the hub front face
-    # on the stacks, gripped across the step; Z0 the flange's rear face. ----
-    _agree(plan, "flange_parallel_gap_mm", g["step_dia"] - 2 * thickness)
-    # The hub front face seats on both stacks' tops, between the bore's edge
-    # and the least step.
-    if g["step_band"][0] / 2 - max(step_r - thickness, g["bore_dia"] / 2) < SEAT_MIN_MM:
-        raise ValueError("the hub's front face does not seat on the stacks")
-    flange_jaw_top = g["front"] + p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
+    # --- pd-transgear-disc-hub-01-flange-holes: upright on the flange
+    # mandrel, its bore on the pilot, the hub front face on the seat, an
+    # #8-32 screw and washer down on the spigot's end; the mandrel on the
+    # 1 in parallels, gripped across the jaws. Z0 the flange's rear face. ---
+    mandrel_r = p["mandrel_dia_mm"] / 2
+    _agree(plan, "flange_parallel_gap_mm", p["mandrel_dia_mm"] - 2 * thickness)
+    _agree(plan, "mandrel_height_mm", p["mandrel_body_mm"] + p["mandrel_pilot_length_mm"])
+    # The pilot enters the least bore; its top stays under the spigot's end
+    # on the shortest hub, so the washer bears on the spigot, not the pilot.
+    bore_least = features["features"]["bore"]["dia"][0]
+    if p["mandrel_pilot_dia_max_mm"] >= bore_least:
+        raise ValueError("process.mandrel_pilot_dia_max_mm: the pilot does not enter the bore")
+    if not p["mandrel_pilot_dia_min_mm"] < p["mandrel_pilot_dia_max_mm"]:
+        raise ValueError("process.mandrel_pilot_dia_min_mm: not under the pilot's maximum")
+    overall_least = features["features"]["spigot_end"]["length"][0]
+    if p["mandrel_pilot_length_mm"] > overall_least - AIR_MIN_MM:
+        raise ValueError(
+            "process.mandrel_pilot_length_mm: the pilot stands up to the spigot's end"
+        )
+    # The hub front face seats on the mandrel's face, between the bore's
+    # edge and the least of the mandrel and the step.
+    if min(g["step_band"][0] / 2, mandrel_r) - bore_least / 2 < SEAT_MIN_MM:
+        raise ValueError("the hub's front face does not seat on the mandrel")
+    # The mandrel stands on the 1 in parallels across the jaws: its seat
+    # face (the hub front face) above the jaw tops, the grip on the mandrel
+    # at least the shop's least.
+    grip = p["vise_jaw_height_mm"] - p["parallel_height_mm"]
+    if grip < shop["limits"]["vise_grip_min_mm"]:
+        raise ValueError("process.parallel_height_mm: the jaws grip the mandrel under the shop's least")
+    flange_jaw_top = g["front"] + grip - p["mandrel_body_mm"]
     _agree(plan, "flange_jaw_top_mm", flange_jaw_top)
-    if flange_jaw_top <= g["step_front"]:
-        raise ValueError("process.parallel_stack_mm: the jaws do not reach the step")
+    if flange_jaw_top > g["front"] - AIR_MIN_MM:
+        raise ValueError("process.mandrel_body_mm: the jaw tops reach the hub's front face")
     flange_tip = g["flange_front"] - p["flange_drill_past_mm"] - _point(d51)
     _agree(plan, "flange_drill_tip_mm", flange_tip)
     # The 120° and 240° holes stand over the jaw tops: their points stop the
@@ -454,16 +484,32 @@ def context(
         )
     if stated["peck"] != "none":
         raise ValueError("'flange drill' is one feed: peck = \"none\"")
+    # The clamp: the washer pushed fully aside on the screw still bears on
+    # the spigot's end outside the largest bore and under the head; its rim
+    # then reaches clamp_r. The head's top stands on the thickest washer the
+    # traveler accepts.
+    washer_float = (p["clamp_washer_id_mm"] - p["clamp_screw_major_mm"]) / 2
+    clamp_r = p["clamp_washer_od_mm"] / 2 + washer_float
+    bore_most = features["features"]["bore"]["dia"][1]
+    if p["clamp_washer_od_mm"] / 2 - washer_float - bore_most / 2 < SEAT_MIN_MM:
+        raise ValueError("the clamp washer does not bear on the spigot's end")
+    if p["clamp_head_dia_mm"] / 2 - washer_float <= p["clamp_washer_id_mm"] / 2:
+        raise ValueError("the clamp screw's head does not cover the washer's hole")
+    clamp_top = g["spigot_end"] + p["clamp_washer_max_mm"] + p["clamp_head_height_mm"]
+    _agree(plan, "flange_clamp_top_mm", clamp_top)
     for x, y in g["holes"]:
         r = math.hypot(x, y)
         if r - CENTRE_DRILLS["spot"]["body_mm"] / 2 <= spigot_r:
             raise ValueError("the centre drill's body reaches the spigot")
+        if r - CENTRE_DRILLS["spot"]["body_mm"] / 2 < clamp_r + AIR_MIN_MM:
+            raise ValueError("the centre drill's body reaches the clamp washer")
         if r - d51 / 2 <= step_r_max + AIR_MIN_MM:
             raise ValueError("a flange hole's drill runs into the step")
-    flange_clear = max(flange_jaw_top, g["spigot_end"]) + CLEAR_MM
+    flange_clear = max(flange_jaw_top, clamp_top) + CLEAR_MM
+    _agree(plan, "flange_clear_mm", flange_clear)
     if p["flange_tool_out_min_in"] * IN < flange_clear - flange_tip:
         raise ValueError(
-            "process.flange_tool_out_min_in: the chuck reaches the spigot's end"
+            "process.flange_tool_out_min_in: the chuck reaches the clamp screw's head"
         )
     hole_xy = [[_r(x), _r(y)] for x, y in g["holes"]]
     upright_stock = (
@@ -514,16 +560,26 @@ def context(
             ],
         },
     ]
-    gap_half = step_r - thickness
+    gap_half = mandrel_r - thickness
+    mandrel_foot = g["front"] - p["mandrel_body_mm"]
     upright_boxes = [
-        _box("moving jaw", (-half_w, half_w), (-step_r - JAW_DEPTH_MM, -step_r), flange_jaw_top),
-        _box("fixed jaw", (-half_w, half_w), (step_r, step_r + JAW_DEPTH_MM), flange_jaw_top),
-        _box("moving-jaw stack", (-half_p, half_p), (-step_r, -gap_half), g["front"]),
-        _box("fixed-jaw stack", (-half_p, half_p), (gap_half, step_r), g["front"]),
+        _box(
+            "moving jaw",
+            (-half_w, half_w),
+            (-mandrel_r - JAW_DEPTH_MM, -mandrel_r),
+            flange_jaw_top,
+        ),
+        _box(
+            "fixed jaw", (-half_w, half_w), (mandrel_r, mandrel_r + JAW_DEPTH_MM), flange_jaw_top
+        ),
+        _box("moving-jaw parallel", (-half_p, half_p), (-mandrel_r, -gap_half), mandrel_foot),
+        _box("fixed-jaw parallel", (-half_p, half_p), (gap_half, mandrel_r), mandrel_foot),
     ]
     upright_circles = [
+        {"name": "clamp", "centre": [0.0, 0.0], "radius": clamp_r, "z_top": clamp_top},
         {"name": "spigot", "centre": [0.0, 0.0], "radius": spigot_r, "z_top": g["spigot_end"]},
         {"name": "step", "centre": [0.0, 0.0], "radius": step_r_max, "z_top": g["flange_front"]},
+        {"name": "mandrel", "centre": [0.0, 0.0], "radius": mandrel_r, "z_top": g["front"]},
     ]
 
     # --- pd-transgear-disc-hub-02-set-screw/-03-set-screw-tap: lying along
