@@ -4,15 +4,18 @@
   <text class="title" x="20" y="22">Setup 3 (sm-knife-mount-02-front), 4 px/mm: K down on 1.5 in stacks; face the front face F to the depth</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from S</text>
   <text class="title" x="520.0" y="50.0">Plan</text>
-  <rect class="fixture-vise" x="90.0" y="400.0" width="280.2" height="16.0"/>
-  <rect class="clamp" x="110.0" y="220.2" width="50.0" height="179.8"/>
+  <!-- Rule T22: a 1/8 in round (a 1/8 in drill's shank, 3.175 mm, 12.7 px) on a third 1.5 in stack (the two 3/4 in parallels, 12.7 px) against the moving jaw, along U's bottom edge; the moving jaw stands out by the round, the moving-side stack under the piece against that third stack. In the plan the round is drawn 2 in long (schematic), past both jaw ends. -->
+  <rect class="fixture-vise" x="77.3" y="400.0" width="292.9" height="16.0"/>
+  <rect class="clamp" x="97.3" y="220.2" width="50.0" height="179.8"/>
   <rect class="clamp" x="300.2" y="220.2" width="50.0" height="179.8"/>
   <rect class="fixture-support" x="160.0" y="247.6" width="12.7" height="152.4"/>
   <rect class="fixture-support" x="287.5" y="247.6" width="12.7" height="152.4"/>
+  <rect class="fixture-support" x="147.3" y="247.6" width="12.7" height="152.4"/>
+  <circle class="fixture-support" cx="153.65" cy="241.25" r="6.35"/>
   <rect class="part-kept" x="160.0" y="191.7" width="140.2" height="55.9"/>
   <rect class="part-removed" x="160.0" y="181.6" width="140.2" height="10.2"/>
   <path class="cutter" d="M290.05 178L290.05 106L286.42 109L282.79 106L279.17 109L275.54 106L271.91 109L268.28 106L264.65 109L261.02 106L257.39 109L253.77 106L250.14 109L246.51 106L242.88 109L239.25 106L239.25 178A25.4 6.1 0 0 0 290.05 178Z"/>
-  <text class="label-on-clamp" x="135.0" y="390.0" text-anchor="middle">moving</text>
+  <text class="label-on-clamp" x="122.3" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="325.2" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="300.2" y1="151.7" x2="300.2" y2="187.7"/>
   <text class="datum-label" x="304.2" y="161.7">Y0 (A)</text>
@@ -21,7 +24,8 @@
   <text class="label-halo" x="40.0" y="80.0">face to the depth .55: the front face F</text>
   <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on its first level, the pass at Y −.3499, fed +X</text>
   <rect class="clamp" x="490.0" y="115.0" width="176.8" height="25.0"/>
-  <rect class="clamp" x="490.0" y="280.2" width="176.8" height="25.0"/>
+  <rect class="clamp" x="490.0" y="292.9" width="176.8" height="25.0"/>
+  <rect class="fixture-support" x="476.8" y="280.2" width="203.2" height="12.7"/>
   <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="140.2"/>
   <circle class="cutter" cx="578.4" cy="175.55" r="25.4"/>
   <line class="arrow" x1="590" y1="175.55" x2="620" y2="175.55"/>
@@ -31,5 +35,9 @@
   <text class="label-halo" x="514.0" y="214.1" text-anchor="end">N</text>
   <text class="label-halo" x="642.8" y="214.1">S</text>
   <text class="label-on-clamp" x="578.4" y="132.0" text-anchor="middle">fixed jaw (A)</text>
-  <text class="label-on-clamp" x="578.4" y="297.2" text-anchor="middle">moving jaw</text>
+  <text class="label-on-clamp" x="578.4" y="309.9" text-anchor="middle">moving jaw</text>
+  <text class="label" x="420.0" y="345.0">1/8 in round at the moving jaw, on a third</text>
+  <text class="label" x="420.0" y="361.0">stack (the two 3/4 in parallels)</text>
+  <line class="leader" x1="676.0" y1="333.0" x2="676.0" y2="288.55"/>
+  <circle class="leader-dot" cx="676.0" cy="286.55" r="2"/>
 </svg>
