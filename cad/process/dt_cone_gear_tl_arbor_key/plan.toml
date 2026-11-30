@@ -14,7 +14,7 @@
 # hacksaw and files the sawn end to the .13-.15 cut length, calipered between
 # passes. Setup 3 at the bench breaks the cut ends and checks the length
 # (FINISH: as supplied). The kit (MHA-DT-03-TL-05) bonds it in the arbor's
-# keyseat, its micrometer check over the key the seated key's acceptance.
+# keyseat; a blank sliding over the bonded key is the seated key's acceptance.
 #
 # Stock: the 12 in bar of 1/16 undersized key stock (McMaster-Carr 98830A511,
 # the MHA-DT-VN-71 bar; its offcut serves) is to order
@@ -111,7 +111,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Clamp the bar B up 1/32 in above the jaw tops, the scribed inch in the jaws. The smooth file at 45° along one long edge of B, light strokes, down until the chamfer splits both of that edge's scribed lines."
-inspection = "Along the whole inch the chamfer's two edges split the two lines (look along it under a light).\nStop: Past a line: file the end off past the chamfer and lay out again (Ops 20 and 30)."
+inspection = "Along the whole inch the chamfer's two edges split the two lines (look along it under a light).\nStop: Past a line: saw the chamfered inch off with the junior hacksaw and lay out again (Ops 20 and 30)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -119,7 +119,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the other long edge of B the same way, down until its chamfer splits that edge's two scribed lines."
-inspection = "Along the whole inch the chamfer's two edges split the two lines.\nStop: Past a line: file the end off past the chamfers and repeat from Op 20."
+inspection = "Along the whole inch the chamfer's two edges split the two lines.\nStop: Past a line: saw the chamfered inch off with the junior hacksaw and repeat from Op 20."
 
 [[setups]]
 machine_kind = "other"

@@ -63,3 +63,8 @@ necessity:
     kind: trace
     reason: "flat's clock off the keyseat becomes the gears' tooth clock"
     source: "MHA-DT-03-TL-05 necessity N-01 (the flat's .0003 sweep sets the key's clock); a second setup re-clocks the flat by its own indicating, unbounded on the sheet; owner ruling A2, 2026-11-30"
+  - id: N-08
+    feature: "sheet 1, end view: the witness flat's .560 across, SEE NOTE 2"
+    kind: gap
+    reason: "flat must stay wider than the indicator's sweep"
+    source: "dt_cone_gear_tl_keyed_arbor_spec.WITNESS_FLAT_WIDTH_MIN (check register C-10): on the Ø.60 grip at .XXX the flat is .281 wide, over the .250 sweep and its .010 margins (.270); at .XX (.570) it is .262"

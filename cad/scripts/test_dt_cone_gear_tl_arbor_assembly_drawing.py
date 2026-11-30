@@ -112,13 +112,13 @@ def _flat(step: str) -> str:
 
 def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None:
     """Rule 22: numbered, at most six printed lines, one action each; rule
-    23: the bond's degrease, coat, cure and bench check; the key's clock set
-    on its own two side faces with item 1 gripped in the head's chuck and no
-    blank on it (an indicator zeroed on one, the head turned half a turn,
-    the other read at the same Z DRO height), checked with its band, its
-    remedy a separate step; the head locked while the blank, its collar and
-    the nut go on, a cone blank's tailstock centre after the nut, the clamp
-    checked; the index last. No step uses a rule-26 private phrase or a
+    23: the bond's degrease, coat, cure and bench checks; the seat's runout
+    read in the head's chuck; the key's clock set on item 1's witness flat
+    with no blank on it (an indicator zeroed on the flat, moved down it by Z
+    and read), checked with its band, its remedy a separate step; the head
+    locked while the blank, its collar and the nut go on, a cone blank's
+    tailstock centre after the nut, the clamp checked and the flat read
+    again; the index last. No step uses a rule-26 private phrase or a
     direction tied to the reader."""
     steps = _steps()
     assert [step.split(".", 1)[0] for step in steps] == [
@@ -241,16 +241,17 @@ def _turn_until(position: float, flat_deg: float, height: float) -> float:
     return (low + high) / 2.0
 
 
-def _run_clock_steps(start_error_deg: float) -> tuple[float, int]:
+def _run_clock_steps(start_error_deg: float, nut_slip_deg: float = 0.0) -> tuple[float, int]:
     """Act out the printed steps on item 1's witness flat, the head first
-    turned ``start_error_deg`` off upright, and return where the flat (and
-    the key in the keyseat it is square to) points when the index step
-    starts (degrees) and how many sweeps it took."""
+    turned ``start_error_deg`` off upright and the first tightening of item 6
+    turning it ``nut_slip_deg`` more, and return where the flat (and the key
+    in the keyseat it is square to) points when the index step starts
+    (degrees) and how many sweeps it took."""
     a = spec.BOM_ITEMS[spec.ARBOR]
     steps = [_flat(step).split(". ", 1)[1] for step in _steps()]
     above = spec.FLAT_SWEEP_SPAN / 2.0
     flat_deg = zero = height = reading = math.nan
-    passed = locked = False
+    passed = locked = slipped = False
     sweeps = 0
     index = 0
     for _ in range(200):
@@ -273,13 +274,24 @@ def _run_clock_steps(start_error_deg: float) -> tuple[float, int]:
             assert not locked
             flat_deg = _turn_until(zero + reading / 2.0, flat_deg, height)
             index = spec.ZERO_STEP - 1
-        elif step.startswith(f"FOR AN {spec.CONE_NUMBER} BLANK, CHECK: STEPS"):
-            # Item 6 tight: nothing turned, so the repeated sweep reads as before.
+        elif step.startswith(f"TIGHTEN ITEM {spec.BOM_ITEMS[spec.NUT]}"):
+            if not slipped:
+                flat_deg += nut_slip_deg
+                slipped = True
+        elif step == (
+            f"FOR AN {spec.CONE_NUMBER} BLANK, REPEAT STEPS {spec.ZERO_STEP} AND "
+            f"{spec.ZERO_STEP + 1}."
+        ):
             reading = _flat_at(flat_deg, above - spec.FLAT_SWEEP_SPAN) - _flat_at(
                 flat_deg, above
             )
+            sweeps += 1
+        elif step.startswith(f"FOR AN {spec.CONE_NUMBER} BLANK, CHECK: THE READING IS ZERO"):
             passed = abs(reading) <= spec.FLAT_SWEEP_READING
         elif step.startswith(f"IF STEP {spec.RECHECK_STEP} FAILS") and not passed:
+            # Undo back through the spindle lock: the blank, collar and nut
+            # come off and the head turns free again.
+            assert f"UNDO STEPS {spec.RECHECK_STEP - 3} TO {spec.LOCK_STEP}" in step
             locked = False
             index = spec.ZERO_STEP - 1
         elif step == "LOCK THE DIVIDING HEAD'S SPINDLE.":
@@ -306,7 +318,13 @@ def test_the_printed_steps_leave_the_key_on_the_cutters_radius() -> None:
         pointing, sweeps = _run_clock_steps(start_error)
         assert abs(pointing) <= spec.KEY_CLOCK_FROM_FLAT_DEG * 1.01, start_error
         assert abs(pointing) < arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0
-        assert sweeps <= 4, start_error
+        assert sweeps <= 5, start_error
+    # Item 6 turning the head as it tightens: the re-read after the clamp
+    # catches it and the undo re-levels the flat.
+    for slip in (-0.5, 0.5):
+        pointing, sweeps = _run_clock_steps(0.0, nut_slip_deg=slip)
+        assert abs(pointing) <= spec.KEY_CLOCK_FROM_FLAT_DEG * 1.01, slip
+        assert sweeps > 2, slip
     # The key is bare while the flat is set: the blank goes on after the
     # clock, and covers it from then on.
     flat = [_flat(step) for step in _steps()]

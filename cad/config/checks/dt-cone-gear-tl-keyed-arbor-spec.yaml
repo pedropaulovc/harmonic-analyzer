@@ -70,7 +70,7 @@ checks:
     check: "FLAT_JAW_ROOM_MIN"
     kind: gap
     reason: "the indicator cannot reach the flat past the jaws"
-    source: "FLAT_JAW_ROOM .25, the owned lever indicator's tip and arm clear of the jaws; the flat's start from the grip's length and the flat's length, both .XX, against the jaw face at the shoulder window's near end (kit step 9)"
+    source: "FLAT_JAW_ROOM .25, the owned lever indicator's tip and arm clear of the jaws; the flat's start from the grip's length and the flat's length, both .XX, against the jaw face at the shoulder window's near end (kit step 10)"
     basis: worst_case
   - id: C-12
     check: "a keyseat cut to the key leaves its analysis band"

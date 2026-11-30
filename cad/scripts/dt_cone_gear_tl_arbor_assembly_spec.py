@@ -275,8 +275,9 @@ SETUP_TABLE_ROWS: tuple[tuple[str, ...], ...] = tuple(
 # Fitting steps on sheet 2 beside the exploded view (rules 22, 23): one action
 # per step, each retention/setting followed by a check. Loctite 638 is applied to
 # the key only, wiped off the blank seat and out of the keyseat beyond the key,
-# and cured 24 h keyseat up so the key stays on the floor; a micrometer over the
-# key and the seat then shows it seated (two-model tooling panel 2026-11-30).
+# and cured 24 h keyseat up so the key stays on the floor; a blank sliding over
+# the key then shows it seated (two-model tooling panel 2026-11-30; machinist
+# review of farm 20261130T215242708Z: no four-place micrometer check).
 # Surfaces are named by features shown on the views (machinist review farm
 # 20261113T171903293Z).
 _K, _A, _N = (BOM_ITEMS[s] for s in (KEY, ARBOR, NUT))
