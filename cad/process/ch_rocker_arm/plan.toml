@@ -666,7 +666,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bench: deburr and inspect"
-uses = ["files"]
+uses = ["files", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished arm: the hub length across both ends, end G's height over its strap face (the strap's mid-plane), the F bore through the hub, the #47 at its distance from the bore." }
@@ -715,7 +715,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
-uses = ["steel-wool", "alcohol", "swabs"]
+uses = ["steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished arm, every surface to be blackened: the strap, the hub's outside and ends, the F bore and the #47 hole." }

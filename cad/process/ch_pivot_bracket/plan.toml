@@ -609,7 +609,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Foot end and the L step"
-uses = ["feelers"]
+uses = ["feelers", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -766,7 +766,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "square", "files", "air-chamfer-steel"]
+uses = ["deburr", "square", "files", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the front and the side: the seat, the foot top, the arch with its apex hole, the F-drilled bore, the hold-down hole in the foot, and where each is measured from." }
@@ -836,7 +836,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished bracket, every surface to be blackened: the faces, the arch, the bore, the hold-down hole and the apex hole." }

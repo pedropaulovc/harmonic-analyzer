@@ -158,7 +158,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "lathe"
 title = "4-jaw: face to thickness, drill V"
-uses = ["dead-centre"]
+uses = ["dead-centre", "dti"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"

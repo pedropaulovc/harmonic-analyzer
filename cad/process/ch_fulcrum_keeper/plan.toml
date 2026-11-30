@@ -629,7 +629,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Foot tip and the L step"
-uses = ["feelers"]
+uses = ["feelers", "stone"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -786,7 +786,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "square", "air-chamfer-steel"]
+uses = ["deburr", "square", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished keeper from the side and from above: the seat, the stepped foot top with its drilled foot hole, the crown with its tapped hole, the F-drilled bore, and where each is measured from." }
@@ -859,7 +859,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Blacken with Oxpho-Blue (the drawing's black oxide)"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/blacken.svg", alt = "The finished keeper, every surface to be blackened: the faces, the crown, the bore, the foot hole and the crown hole." }

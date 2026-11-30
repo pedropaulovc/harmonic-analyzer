@@ -1199,7 +1199,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect"
-uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775"]
+uses = ["hacksaw", "feelers", "files", "air-chamfer-steel", "reamer-0775", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "A finished rod: the ring with its bore, the stepped-down shank, the fork with its slot through the thickness and the pin hole across both tines." }
@@ -1256,7 +1256,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Black oxide: blacken with Oxpho-Blue"
-uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
+uses = ["sanding-roll", "steel-wool", "alcohol", "swabs", "stone"]
 machine = "Bench, ventilated"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished rod, as inspected, to be blackened all over: the ring, the shank, the fork, the bore, the slot and the pin hole." }
