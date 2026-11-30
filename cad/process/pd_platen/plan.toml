@@ -983,5 +983,5 @@ instruction = "One coat is this traveler's finish: do not repeat the Brass Black
 
 [[setups.operations]]
 instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
-inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
+inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and wipe on Barricade oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"
