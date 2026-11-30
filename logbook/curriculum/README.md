@@ -142,7 +142,7 @@ handbook.
    is unresolved pending build-year/nameplate verification and a matching
    manufacturer manual; see [M00](m00-safety-and-shop-setup.md#references).
    `references/pm-1127vf-lb-manual/` holds the 2015 DC-motor edition, which is
-   unconfirmed for the installed VFD lathe because its headstock-plate speeds differ.
+   unconfirmed for the installed VFD lathe because its belt speed ranges differ.
    `references/jet-bd-920n-operators-manual.pdf` is historical reference for the
    former JET only.
 3. `references/machinerys-handbook/`: as a lookup, never front to back

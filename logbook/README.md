@@ -69,7 +69,7 @@ All in [`references/`](../references/), which is a git submodule:
 - `gears-and-gear-cutting/`, whose ch. 12 forms cutters with a button tool (the Eureka device there only relieves them)
 - `jet-bd-920n-operators-manual.pdf`, historical reference for the former JET lathe only
 - `magxact-mx100m-mill-dro-manual/`, the mill's DRO
-- `pm-1127vf-lb-manual/`, the 2015 DC-motor edition of the PM-1127VF-LB manual (PDF plus page text). It is not confirmed for the installed VFD lathe: its headstock plate reads 70-380/380-2200 rpm, while the manual gives 50-850/110-1800 rpm (see below)
+- `pm-1127vf-lb-manual/`, the 2015 DC-motor edition of the PM-1127VF-LB manual (PDF plus page text). It is not confirmed for the installed VFD lathe, whose belt speed ranges (see [`cad/process/shop/`](../cad/process/shop/)) differ from the manual's 50-850/110-1800 rpm (see below)
 
 The installed lathe is the Precision Matthews PM-1127VF-LB. Its manual is
 unresolved: verify the machine's build year and nameplate, then obtain the
