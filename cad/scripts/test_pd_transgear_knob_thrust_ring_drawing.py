@@ -207,6 +207,40 @@ def test_the_diameters_are_dimensioned_on_the_section_right_of_the_rear_face() -
     assert drawing.SIDE_KEEP["RingLength"][1] > drawing.SIDE_CENTER[1] + half_od
 
 
+def _segment_y_at(start, end, x: float) -> float:
+    return start[1] + (end[1] - start[1]) * (x - start[0]) / (end[0] - start[0])
+
+
+def test_each_face_finish_leader_stays_clear_of_its_own_text() -> None:
+    """drawing-guidelines.md rule 14: machinist review of farm run
+    20261130T103659311Z found the front face's leader, rising at 1.08 from
+    the symbol below and left of the part, striking the "6" of its own
+    "Ra 63".  Each leader leaves 6.3 mm right of its anchor and runs to its
+    pick; it must pass under the text at the text's ends and keep off the
+    leg's dimension line left of the front face."""
+    left, bottom, right, _top = drawing.FINISH_TEXT_BOX_M
+    for key in ("front_face", "rear_face"):
+        pick, (x, y) = drawing.FACE_FINISHES[key]
+        start = (x + drawing.FINISH_LEADER_DX_M, y)
+        for text_x in (x + left, x + right):
+            if min(start[0], pick[0]) <= text_x <= max(start[0], pick[0]):
+                assert _segment_y_at(start, pick, text_x) < y + bottom - 0.0015, key
+    (pick, (x, y)) = drawing.FACE_FINISHES["front_face"]
+    start = (x + drawing.FINISH_LEADER_DX_M, y)
+    assert pick[1] > y  # it rises to the face
+    assert (pick[1] - y) / (pick[0] - start[0]) <= drawing.FRONT_LEADER_RISE + 1e-9
+    # The leg's dimension line stands left of the front face and runs down
+    # past the lower mouth; the symbol stays left of it and the leader
+    # crosses it well under the mouth.
+    leg_x = drawing.SIDE_KEEP["BoreMouthChamfer"][0]
+    lower_mouth = drawing.SIDE_CENTER[1] - spec.ID * drawing._S / 2000.0
+    assert x + right < leg_x - 0.003
+    assert y + drawing.FINISH_SYMBOL_HEIGHT_M < lower_mouth - 0.008
+    assert _segment_y_at(start, pick, leg_x) < lower_mouth - 0.010
+    # Above the SECTION caption, which hangs from its anchor.
+    assert drawing.SECTION_CAPTION_XY[1] + 0.008 < y
+
+
 def test_registry_row_is_the_turned_brass_mha_156() -> None:
     row = _config.parts(part.PART_NAME)
     assert row["number"] == "MHA-PD-15"
