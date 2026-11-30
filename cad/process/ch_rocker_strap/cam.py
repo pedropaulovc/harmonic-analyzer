@@ -1031,16 +1031,20 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         ream_job, ream_tc, "ream hub", hub, re_["z"], T + SAFE_MM, T + CLEAR_MM
     )
     # ch-rocker-strap-04-outline: the strap on the tape stack (its own model, raised by the stack). The
-    # fence-sliver rings (written by context()), then the top face's perimeter
+    # fence-sliver rings (written by context()), then the walls' perimeter
     # outside, anticlockwise (conventional), entered at the bottom arc's -X
-    # foot, away from the bushing; links clear the bushing's top.
+    # foot, away from the bushing; links clear the bushing's top. The top
+    # arc's edges carry their filed chamfers in the model, which pull the
+    # top face's perimeter inside the wall there: the job profiles the
+    # strap's walls stood straight through its thickness instead.
     ol = ctx["outline"]
     top4 = ol["top"]
     strap4 = rt.import_step(
         doc, "Strap on tape", ctx["step"], ol["origin"], ctx["model"]["axes"]
     )
+    walls4 = rt.wall_prism(doc, "Strap walls", strap4)
     stock4 = ((0, bl), (-bw, 0), (top4 - T, top4))  # the tape stack under the part
-    outline_job = rt.job(doc, "outline", [strap4], stock4)
+    outline_job = rt.job(doc, "outline", [walls4], stock4)
     otc = tool("em-eighth", ol["rpm"], ol["feed"], ol["plunge"], ol["dia"], flutes=3)
     ops["fence_sliver"] = rt.custom(
         outline_job, otc, "fence sliver", ol["sliver"]["gcode"]
