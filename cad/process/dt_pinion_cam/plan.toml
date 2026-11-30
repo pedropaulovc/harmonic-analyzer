@@ -229,6 +229,7 @@ diagram = { file = "diagrams/lathe.svg", alt = "Op 10, to scale: the 5/8 bar {{p
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 15.875, stock_diameter_mm = 15.875, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.cam_od_dia_mm}}", support = "none" }
 
 [[setups.operations]]
+fluid = "turn"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "turn"
@@ -244,7 +245,8 @@ speed_kind = "spindle"
 tool = "turn"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the O.D. {{process.turn_length_in:.2f}} in long: rough to Ø.585, then one finish pass at .002 in/rev power feed to Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}} (aim {{cad.cam_od_dia_in:.3dot}}); {{process.turn_rpm:d}} rpm, Tapmatic Gold."
+instruction = "Turn the O.D. {{process.turn_length_in:.2f}} in long: rough to Ø.585, then one finish pass at .002 in/rev power feed to Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}} (aim {{cad.cam_od_dia_in:.3dot}}); {{process.turn_rpm:d}} rpm."
+fluid = "turn"
 rpm = 1200
 feed = "0.002 in/rev"
 inspection = "O.D. Ø{{cad.cam_od_dia_min_in:.3dot}}–{{cad.cam_od_dia_max_in:.3dot}}, miked at both ends of the turned length; finish smooth to the eye and nail (Ra 63)."
@@ -265,7 +267,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off {{cad.cam_od_length_in:.3dot}} from face F (the blade's near side at {{cad.cam_od_length_in:.3dot}}, set with the calipers' depth rod from the face to the blade); {{process.part_rpm:d}} rpm, Tapmatic Gold, steady hand feed. Hands clear: let the cam fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Part off {{cad.cam_od_length_in:.3dot}} from face F (the blade's near side at {{cad.cam_od_length_in:.3dot}}, set with the calipers' depth rod from the face to the blade); {{process.part_rpm:d}} rpm, steady hand feed. Hands clear: let the cam fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+fluid = "form"
 diagram = { file = "diagrams/lathe-part.svg", alt = "Op 40, to scale: the O.D. turned; the P1 blade, its near side {{cad.cam_od_length_in:.3dot}} from face F, parting the first cam off; the second cam comes from the bar behind it." }
 rpm = 400
 feed = "cross-slide handwheel, steady"
@@ -273,6 +276,7 @@ inspection = "Length {{cad.cam_od_length_min_in:.3dot}}–{{cad.cam_od_length_ma
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cam_od_length_band_mm}}" }]
 
 [[setups.operations]]
+fluid = "turn"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "turn"
@@ -297,7 +301,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off {{cad.cam_od_length_in:.3dot}} from the new face F as op 40; {{process.part_rpm:d}} rpm, Tapmatic Gold. Hands clear: let the cam fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+instruction = "Part off {{cad.cam_od_length_in:.3dot}} from the new face F as op 40; {{process.part_rpm:d}} rpm. Hands clear: let the cam fall; pick it up from the bed or the chip tray only after the spindle has stopped."
+fluid = "form"
 rpm = 400
 feed = "cross-slide handwheel, steady"
 inspection = "Length {{cad.cam_od_length_min_in:.3dot}}–{{cad.cam_od_length_max_in:.3dot}}, calipers."
@@ -329,6 +334,7 @@ instruction = "`G54` Z0: the rear face, the 3D probe at X-.1575 Y0, clear of the
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y0` (on the flat rear face, clear of the parting pip at the axis); ball over the rear face: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -345,7 +351,8 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2`: C drill through in one feed (L/D 1.5), its full diameter {{process.drill_past_mm:in.3dot}} past face F; set 1000. Tapmatic Gold."
+instruction = "Same file, `M6 T2`: C drill through in one feed (L/D 1.5), its full diameter {{process.drill_past_mm:in.3dot}} past face F; set 1000."
+fluid = "drill"
 rpm = 1000
 feed = "{{process.drill_c_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.envelope_z_mm}}"
@@ -359,18 +366,19 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3`: .2510 reamer through, {{process.ream_past_mm:in.3dot}} past face F, fed in and fed back out with the spindle running; set 400. Plenty of Tapmatic Gold."
+instruction = "Same file, `M6 T3`: .2510 reamer through, {{process.ream_past_mm:in.3dot}} past face F, fed in and fed back out with the spindle running; set 400. Flood the reamer."
+fluid = "ream"
 diagram = { file = "diagrams/bore-ream.svg", alt = "dt-pinion-cam-01-bore T3, to scale: the .2510 reamer through the C hole, its end at Z{{process.bore_ream_tip_mm:in.4dot}}, {{process.ream_past_mm:in.3dot}} past face F." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "bore ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{cad.bore_eccentricity_mm}}" },
 ]
-inspection = "Before unclamping, chips blown out and the bore oiled: an MHA-DT-17 rod (or a length of its 1/4 ground stock) slides into the bore by hand and through it (.2510 REAM THRU, the rod is the gauge)."
+inspection = "Before unclamping, chips blown out and the bore wiped with {{fluid.fit}}: an MHA-DT-17 rod (or a length of its 1/4 ground stock) slides into the bore by hand and through it (.2510 REAM THRU, the rod is the gauge)."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The rod refused: T3 still in, spindle at 400, plenty of Tapmatic Gold, the same reamer once more: MDI `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0 Z.0394`, `M3 S400`, `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
+instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded with {{fluid.ream}}, the same reamer once more: MDI `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0 Z.0394`, `M3 S400`, `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
 
 [[setups.operations]]
 instruction = "Blow out the chips. Second cam: unclamp, load it the same way and repeat Setup 2 from op 90 with its own Y0 (its tagged O.D.) and its own X0 (both sides of its O.D.): the first cam's zero does not locate the second."
@@ -409,6 +417,7 @@ instruction = "`G54` X0: face F, the 3D probe toward +X on the face beside the b
 instruction_detailed = "3D probe toward +X on face F, at Y0, below the O.D.'s top line: `G10 L20 P1 X-.0549`. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`; ball over the O.D.'s top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -425,7 +434,8 @@ speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.set_screw_tap_dia_band_mm}}" }
-instruction = "Same file, `M6 T4`: #50 down into the bore, its full diameter to the bore's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), pecks of {{process.peck_50_mm:in.3dot}} with full retract; set 2800. Tapmatic Gold. At least 1.00 out of the chuck: it reaches {{process.tap_tip_below_jaw_top_mm:in.2dot}} below the jaw tops."
+instruction = "Same file, `M6 T4`: #50 down into the bore, its full diameter to the bore's axis ({{cad.set_screw_tap_into_axis_in:.3dot}} below the top line), pecks of {{process.peck_50_mm:in.3dot}} with full retract; set 2800. At least 1.00 out of the chuck: it reaches {{process.tap_tip_below_jaw_top_mm:in.2dot}} below the jaw tops."
+fluid = "drill"
 rpm = 2800
 feed = "{{process.drill_50_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.set_screw_tap_into_axis_mm}}"
@@ -453,7 +463,8 @@ speed_kind = "other"
 tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #2-56 by hand under the tap guide, spindle off, Tapmatic Gold: tap's point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #2 tap breaks easily: stop at any rise in effort and back out."
+instruction = "Tap #2-56 by hand under the tap guide, spindle off: tap's point in the hole, jog Z down until the guide's point is pushed fully home, then turn the wrench, a half turn back each turn; the spring follows the tap. To read, push the point fully home again: stop at the noted Z less {{cad.set_screw_tap_into_axis_mm:in.4dot}}, the point at the bore's axis. A #2 tap breaks easily: stop at any rise in effort and back out."
+fluid = "tap"
 diagram = { file = "diagrams/tap.svg", alt = "To scale across: the #2-56 tap in the T-handle wrench in the hole, its point at the bore's axis; the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -495,4 +506,4 @@ inspection = "Station {{cad.set_screw_tap_station_min_in:.3dot}}–{{cad.set_scr
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.set_screw_tap_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe on ISO VG 32 oil, into the tapped hole. Bag each cam with one ASME B18.3 #2-56 × 3/16 flat-point socket set screw, loose (drawing note 1)."
+instruction = "Wipe on {{fluid.finish}}, into the tapped hole. Bag each cam with one ASME B18.3 #2-56 × 3/16 flat-point socket set screw, loose (drawing note 1)."

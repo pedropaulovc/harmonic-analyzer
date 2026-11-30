@@ -208,7 +208,8 @@ speed_kind = "spindle"
 tool = "drill-v"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Drill V through from the tailstock, dry, feeding gently as the point breaks through (brass grabs): the hole is the mandrel's in Setup 3."
+fluid = "drill"
+instruction = "Drill V through from the tailstock, feeding gently as the point breaks through (brass grabs): the hole is the mandrel's in Setup 3."
 diagram = { file = "diagrams/block-drill.svg", alt = "Op 90, to scale: the V drill through the blank from the tailstock, its point breaking through the back face clear of the jaw steps." }
 settings = "lathe-drill-v-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"

@@ -41,6 +41,23 @@ PROVENANCE = re.compile(
     re.IGNORECASE,
 )
 OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
+# A fluid or lubricant the sheet does not name (owner 2026-11-30: every
+# traveler names the product, from cad/process/shop/fluids.toml by material
+# and operation; prechips prints it). The product names themselves pass:
+# "ISO VG 32 machine oil" and "Sta-Plex red grease" are not "machine oil" or
+# "grease" alone, and "degrease" is a cleaning step.
+VAGUE_FLUID = re.compile(
+    r"\bcutting (?:oil|fluid)s?\b"
+    r"|\btap(?:ping)? fluid\b"
+    r"|\blubricants?\b"
+    r"|\blight (?:machine[- ])?oil\b"
+    r"|(?<!VG 32 )\bmachine[- ]oil\b"
+    r"|\bbrush oil\b"
+    r"|\b(?:drop|dab|film|coat) of oil\b"
+    r"|\boil (?:the|it|its|each|every|them)\b"
+    r"|(?<!red )\bgreas(?:e|ed|es)\b",
+    re.IGNORECASE,
+)
 # The words a bare "hand" cell may add without naming what is used (the
 # lubricant is not what feeds the cut).
 _HAND_ONLY = frozenset(
@@ -136,7 +153,7 @@ def findings(sheet: str) -> list[str]:
     found = []
     for line in "".join(parser.text).splitlines():
         line = " ".join(html.unescape(line).split())
-        for pattern, what in ((PROVENANCE, "provenance"), (OWNER, "owner")):
+        for pattern, what in ((PROVENANCE, "provenance"), (OWNER, "owner"), (VAGUE_FLUID, "unnamed fluid")):
             if match := pattern.search(line):
                 found.append(f"{what} ({match[0]!r}): {line}")
     for cell in parser.settings:

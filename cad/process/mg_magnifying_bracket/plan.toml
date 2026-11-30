@@ -488,6 +488,7 @@ milling_cuts = [
 instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says and repeat this setup from its first op (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from Setup 1."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -504,7 +505,8 @@ speed_kind = "spindle"
 tool = "drill-37"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" }
-instruction = "Same file, `M6 T3`: #37 drill down from the seat at both holes, one plunge each, its full diameter {{process.mount_drill_past_mm:in.3dot}} past the foot's underside ({{cad.foot_underside_thickness_in:.3dot}} below the seat) into the waste the notch removes; set 2200. Cutting oil."
+instruction = "Same file, `M6 T3`: #37 drill down from the seat at both holes, one plunge each, its full diameter {{process.mount_drill_past_mm:in.3dot}} past the foot's underside ({{cad.foot_underside_thickness_in:.3dot}} below the seat) into the waste the notch removes; set 2200."
+fluid = "drill"
 diagram = { file = "diagrams/seat-drill.svg", alt = "The blank upright on the vise bed; the #37 drill, to scale, down from the seat at mounting hole 1, its full diameter .039 past the foot's underside into the notch's waste; the top of the blank enlarged; from above, the drill in hole 1." }
 rpm = 2200
 feed = "{{process.mount_drill_feed_per_min_mm:in.1f}} in/min"
@@ -708,6 +710,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -724,7 +727,8 @@ speed_kind = "spindle"
 tool = "drill-7"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-1-4-20" }
-instruction = "Same file, `M6 T4`: #7 drill down through the neck, one plunge, its full diameter {{process.tap_drill_past_mm:in.3dot}} below O (air: past the parallels); set 1150. Cutting oil. The part stays clamped for the check and the tap."
+instruction = "Same file, `M6 T4`: #7 drill down through the neck, one plunge, its full diameter {{process.tap_drill_past_mm:in.3dot}} below O (air: past the parallels); set 1150. The part stays clamped for the check and the tap."
+fluid = "drill"
 diagram = { file = "diagrams/nose-drill.svg", alt = "Looking at the moving jaw: the #7 drill, to scale, through the neck at the tap's centre, its full diameter .039 below O into the air past the jaws' right side and the parallels." }
 rpm = 1150
 feed = "{{process.tap_drill_feed_per_min_mm:in.1f}} in/min"
@@ -766,9 +770,10 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, Tapmatic Gold, a half turn back each turn. Read the depth with the guide's point pushed fully home: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs out through O."
-instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the tap's lead out past O."
+instruction = "Tap by hand under the tap guide, spindle off, a half turn back each turn. Read the depth with the guide's point pushed fully home: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}: the full thread runs out through O."
+instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring holds the tap square and follows it down. Turn the wrench, a half turn back each turn. To read, push the point fully home again: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the tap's lead out past O."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand; blow the hole out. Unclamp."
@@ -798,7 +803,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Inspect the bracket; record the readings. Each mounting hole's station: calipers over a pin in it, less half the pin's Ø (.051). The lever tap: a 1/4-20 screw through it by hand."
-inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through. A pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench (Tapmatic Gold), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap."
+inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through. A pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench ({{fluid.tap}}), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_station_band_mm}}" },
@@ -807,7 +812,7 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "In band: go on to the bluing. If it must wait, oil it lightly against rust (the stone lubricant) and bag it; the next setup cleans the oil off."
+instruction = "In band: go on to the bluing. If it must wait, wipe it with {{fluid.rust}} against rust and bag it; the next setup cleans it off."
 
 [[setups]]
 machine_kind = "other"
@@ -833,7 +838,7 @@ instruction = "Soak a thumb-sized cotton swab in Oxpho-Blue and cover the whole 
 instruction = "Let it work 60 seconds without drying, then wipe it nearly dry in one pass with a clean cloth. Fully dry: burnish with #0 steel wool."
 
 [[setups.operations]]
-instruction = "A thin darker coat: a small damp cotton pad of the solution over it, wipe dry, burnish with the steel wool. Repeat for a darker blue. Then a thin film of the stone lubricant (oil) against rust."
-inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole. Tight: run the 1/4-20 tap, or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and oil; try again. Still tight: scrap."
+instruction = "A thin darker coat: a small damp cotton pad of the solution over it, wipe dry, burnish with the steel wool. Repeat for a darker blue. Then a thin film of {{fluid.finish}} against rust."
+inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole. Tight: run the 1/4-20 tap ({{fluid.tap}}), or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and wipe on {{fluid.finish}}; try again. Still tight: scrap."
 gauge_checks = "other"
 

@@ -27,7 +27,7 @@ material_key = "lathe-c360"
 turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, lathe
-# speeds, coolant); nothing else in the old note was only this spacer's.
+# speeds, fluids); nothing else in the old note was only this spacer's.
 standing = true
 
 [cad]
@@ -204,4 +204,4 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
 instruction = "A spacer failing the hole check in Op 90 is scrapped, not reworked: make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the spacer clean and give it a light coat of light machine oil."
+instruction = "Finish (drawing: bright machined, oiled): wipe the spacer clean and give it a light coat of {{fluid.finish}}."

@@ -153,10 +153,12 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the piece's end square in a light skim."
 rpm = 1200
-feed = "by hand, a light skim, dry"
+feed = "by hand, a light skim"
+fluid = "copper_alloys.turn"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
 [[setups.operations]]
+fluid = "copper_alloys.drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "centre"
@@ -176,7 +178,8 @@ sizing = "other"
 instruction = "Drill E right through the piece from the tailstock in one steady feed (it is only 1.2 diameters deep), backing out once if chips pack."
 diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the E drill from the tailstock right through the brass piece, into the chuck's bore." }
 rpm = 1200
-feed = "tailstock quill by hand, light and steady, dry"
+feed = "tailstock quill by hand, light and steady"
+fluid = "copper_alloys.drill"
 cut_diameter_mm = 6.35
 hole_depth_mm = "{{process.bush_length_mm}}"
 peck = "none"
@@ -219,6 +222,7 @@ sizing = "other"
 instruction = "Spot the centre of the end from the tailstock with the No. 1 centre drill, only the point's cone, about Ø.04 across: under the 1/16 drill, so the drill removes it and the mouth keeps no countersink."
 settings = "lathe-centre-18-8"
 cut_diameter_mm = 1.0
+fluid = "drill"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -230,8 +234,9 @@ instruction = "Feed the 1/16 drill in until its lips just touch the spot's rim a
 settings = "lathe-drill-1-16-18-8"
 cut_diameter_mm = 1.5875
 hole_depth_mm = "{{process.drill_depth_mm}}"
+fluid = "drill"
 peck = { step_mm = 1.5875, retract = "full" }
-peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them and lets fresh oil in"
+peck_reason = "18-8 makes stringy chips that pack in a .0625 drill's flutes and snap it: backing fully out every .06 clears them"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -241,7 +246,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Shallow (under {{cad.end_hole_depth_min_in:.2dot}}): blow the chips out, oil, and run the same drill back in, spindle running, on the quill zero (the tailstock still locked), until the scale reads .130; then check again as the operation before."
+instruction = "Shallow (under {{cad.end_hole_depth_min_in:.2dot}}): blow the chips out, a drop of {{fluid.drill}} on the drill, and run the same drill back in, spindle running, on the quill zero (the tailstock still locked), until the scale reads .130; then check again as the operation before."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -265,4 +270,4 @@ sizing = "other"
 instruction = "Break the hole's mouth, a {{cad.chamfer_max_in:.3dot}} max chamfer, with a twist of the deburring set's countersink by hand, without touching the end face's flat (it bears on the MHA-DT-38 bushing)."
 
 [[setups.operations]]
-instruction = "Finish (drawing: as supplied, passivated): wash off the cutting oil and dry the screw; nothing else is applied."
+instruction = "Finish (drawing: as supplied, passivated): wash off the oil and dry the screw; nothing else is applied."

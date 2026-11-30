@@ -258,7 +258,8 @@ speed_kind = "spindle"
 tool = "end-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Put the 1/4 end mill in the tailstock drill chuck gripped on its shank only, all its flutes out of the jaws, tightened at all three key holes. Spindle running, touch its end on the faced end and zero the quill scale. Feed it in with the quill, light and steady with cutting oil, backing out to clear chips, until the scale reads .205."
+fluid = "mill"
+instruction = "Put the 1/4 end mill in the tailstock drill chuck gripped on its shank only, all its flutes out of the jaws, tightened at all three key holes. Spindle running, touch its end on the faced end and zero the quill scale. Feed it in with the quill, light and steady, backing out to clear chips, until the scale reads .205."
 settings = "lathe-endmill-1-4-plunge-1018"
 cut_diameter_mm = 6.35
 
@@ -380,4 +381,4 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}
 instruction = "If a cup is long in Op 180: back to Op 150 (a new L0, chucked, touched, preset and faced to Z0), then Op 160 (the far chamfer cut and checked again), Op 170 (the far end deburred again), then Op 180. If short in Op 180 or failing the hole check in Op 190: scrap it, no rework; make another from a new sawn piece (Setups 1 and 2)."
 
 [[setups.operations]]
-instruction = "Oil the pocket, the pocket-end face and the #20 hole lightly with light machine oil (drawing finish: bright turned, oiled), the faces that show in the handle's butt; leave the body and the far end dry and clean for the epoxy into the MHA-DT-08 counterbore. Tag it with the recorded counterbore: it goes to that handle."
+instruction = "Wipe a light film of {{fluid.finish}} on the pocket, the pocket-end face and the #20 hole (drawing finish: bright turned, oiled), the faces that show in the handle's butt; leave the body and the far end dry and clean for the epoxy into the MHA-DT-08 counterbore. Tag it with the recorded counterbore: it goes to that handle."

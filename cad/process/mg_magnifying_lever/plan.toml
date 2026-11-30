@@ -72,7 +72,7 @@ material_key = "lathe-c360"
 turning_material = "brass"
 
 # The shop's standing page carries what every traveler shares (units, lathe
-# speeds, coolant). The old note's O.D. rule prints where it applies: the
+# speeds, fluids). The old note's O.D. rule prints where it applies: the
 # stock line ("the lever's O.D. is the bar as bought"), the shim-wrap
 # Holdings, and the ops that leave the rod untouched and check the Ra 125
 # MHA-MG-02 screw seat.
@@ -278,7 +278,7 @@ uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Not turned round: draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the jaws; 3-jaw over the shim wrap there; the MT3 dead centre in the tailstock, its point oiled, in the stub's centre hole, the quill just snug and locked (the centre seated and locked in the quill's MT3 taper). Re-oil the point every few passes."
+holding = "Not turned round: draw the rod out of the spindle bore toward the tailstock until only the other end's .60 in (end A) is in the jaws; 3-jaw over the shim wrap there; the MT3 dead centre in the tailstock, a dab of {{fluid.centre}} on its point, in the stub's centre hole, the quill just snug and locked (the centre seated and locked in the quill's MT3 taper). Renew the {{fluid.centre}} every few passes."
 datum = "Z0 (carriage DRO) end B's plane, {{process.stub_in:.3dot}} in from the stub's faced end: the AR tool (Op 60) and the threading bit (Op 90) are touched on the stub's end and set to Z+{{process.stub_in:.3dot}}; the cutoff blade as Op 190 sets it on the pilot's shoulder."
 diagram = { file = "diagrams/centres.svg", alt = "To scale: the rod between the 3-jaw on end A and the dead centre in the stub; the 5/16 threading bit's point at Z+.40 over the Ø.18 pilot, cutting end B's thread .70–.72 toward the chuck." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.centre_stickout_mm}}", minimum_diameter_mm = "{{process.pilot_dia_mm}}", support = "tailstock" }
@@ -340,7 +340,7 @@ instruction = "Spindle stopped: seat the 20 TPI leaf of the 40-piece set's screw
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Only once Op 140 passes: back the cross slide fully off and the tailstock away; steady the rod near end B with one hand and screw the magnifying bracket MHA-MG-01 (make it first) over the pilot to the thread's end with the fingers only, no wrench, and off again: it runs the whole thread without forcing and without shake. Bring the dead centre back, oiled and snug."
+instruction = "Only once Op 140 passes: back the cross slide fully off and the tailstock away; steady the rod near end B with one hand and screw the magnifying bracket MHA-MG-01 (make it first) over the pilot to the thread's end with the fingers only, no wrench, and off again: it runs the whole thread without forcing and without shake. Bring the dead centre back, a dab of {{fluid.centre}} on its point, snug."
 
 [[setups.operations]]
 cut_kind = "other"

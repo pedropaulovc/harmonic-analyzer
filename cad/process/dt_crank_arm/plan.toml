@@ -365,7 +365,8 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-arm-01-hub-end (`M6 T1`, 3/8 in end mill; set 2800, flood or brush oil): the seat, a `G2` helix of {{process.seat_path_radius_mm:in.4dot}} radius about the seat's axis ({{process.hub_waste_mm:in.3dot}} + R.50 from X0, .50 below Y0), {{process.seat_helix_pitch_mm:in.4dot}} a turn down through the bar into air, one level turn at the bottom: Ø{{cad.hub_seat_dia_nominal_in:.2dot}}. Then the boss end's R.50 round about the seat's axis, conventional (`G3`), {{process.round_levels:d}} levels of {{process.round_level_mm:in.3dot}} through, each plunged in air beside the T edge."
+fluid = "mill"
+instruction = "Run dt-crank-arm-01-hub-end (`M6 T1`, 3/8 in end mill; set 2800): the seat, a `G2` helix of {{process.seat_path_radius_mm:in.4dot}} radius about the seat's axis ({{process.hub_waste_mm:in.3dot}} + R.50 from X0, .50 below Y0), {{process.seat_helix_pitch_mm:in.4dot}} a turn down through the bar into air, one level turn at the bottom: Ø{{cad.hub_seat_dia_nominal_in:.2dot}}. Then the boss end's R.50 round about the seat's axis, conventional (`G3`), {{process.round_levels:d}} levels of {{process.round_level_mm:in.3dot}} through, each plunged in air beside the T edge."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
@@ -375,6 +376,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -392,7 +394,8 @@ speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.anchor_tap_dia_band_mm}}" }
-instruction = "Same file, `M6 T3` (#50, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800, Tapmatic Gold): the anchor hole through, pecks of {{process.peck_50_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the underside, into air."
+fluid = "drill"
+instruction = "Same file, `M6 T3` (#50, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800): the anchor hole through, pecks of {{process.peck_50_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past the underside, into air."
 diagram = { file = "diagrams/hub-end-drill.svg", alt = "dt-crank-arm-01-hub-end T3, to scale: the seat and round cut; the #50 through the anchor hole {{cad.anchor_tap_station_in:.2dot}} from the seat's axis and {{cad.anchor_tap_edge_offset_in:.3dot}} below the T edge, between the jaws, its point at Z{{process.anchor_drill_tip_mm:in.4dot}}, into air left of the parallels." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -427,7 +430,8 @@ speed_kind = "other"
 tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #2-56 through by hand under the tap guide, spindle off, Tapmatic Gold: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show below the underside. A #2 tap breaks easily: stop at any rise in effort and back out."
+fluid = "tap"
+instruction = "Tap #2-56 through by hand under the tap guide, spindle off: tap's point in the hole, jog Z down until the guide's point is pushed fully home in the wrench, then turn the wrench, a half turn back each turn; the spring follows the tap. Stop when the tap's full threads show below the underside. A #2 tap breaks easily: stop at any rise in effort and back out."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through the anchor hole: the #2-56 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -474,6 +478,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -490,7 +495,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pivot_tap_dia_band_mm}}" }
-instruction = "Same file, `M6 T4` (#43, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800, Tapmatic Gold): the pivot hole through, pecks of {{process.peck_43_mm:in.3dot}} with full retract, into air."
+fluid = "drill"
+instruction = "Same file, `M6 T4` (#43, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 2800): the pivot hole through, pecks of {{process.peck_43_mm:in.3dot}} with full retract, into air."
 diagram = { file = "diagrams/handle-drill.svg", alt = "dt-crank-arm-03-handle-end T4, to scale: the handle end rounded; the #43 through the pivot hole {{cad.pivot_tap_station_in:.2dot}} from the seat's axis, its point at Z{{process.pivot_drill_tip_mm:in.4dot}}, into air." }
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
@@ -501,6 +507,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "sink"
 drilling = "none"
@@ -528,7 +535,8 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap #4-40 through by hand under the tap guide, spindle off, Tapmatic Gold, as Setup 2: a half turn back each turn, until the tap's full threads show below the underside."
+fluid = "tap"
+instruction = "Tap #4-40 through by hand under the tap guide, spindle off, as Setup 2: a half turn back each turn, until the tap's full threads show below the underside."
 diagram = { file = "diagrams/handle-tap.svg", alt = "To scale across, a section through the pivot: the #4-40 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -596,4 +604,4 @@ inspection = "Pivot {{cad.pivot_tap_station_min_in:.2dot}}–{{cad.pivot_tap_sta
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pivot_tap_station_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Wipe on ISO VG 32 oil all over and into the tapped holes ({{cad.finish}}). Bag the arm with its seat tag."
+instruction = "Wipe on {{fluid.finish}} all over and into the tapped holes ({{cad.finish}}). Bag the arm with its seat tag."

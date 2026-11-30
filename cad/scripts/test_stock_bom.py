@@ -389,20 +389,29 @@ def test_every_made_part_has_a_process_plan_or_a_reason() -> None:
     assert set(PLANLESS_MADE_PARTS) <= made
 
 
-def test_plan_availability_reads_each_used_item_as_prechips_derives_it() -> None:
+def test_plan_availability_reads_each_used_item_as_prechips_derives_it(tmp_path) -> None:
     # prechips availability lists each item a plan's setups use; the stock list
     # reads the same plan the same way, and every prechips:<stem> render
     # refuses a disagreement (prechips_traveler.availability_mismatch). An
     # indexable tool is its holder and its insert; a tool only ``uses`` names
     # counts; a gauge a check reads is the plan tool of that ref, else its own
-    # item; a tool no setup uses is no item.
+    # item; a tool no setup uses is no item. A fluid counts from an op's
+    # ``fluid`` (through the plan's material) else its setting's (through the
+    # setting's), and a ``{{fluid.*}}`` token in the plan's text or a setup's
+    # picture; dry is none.
+    (tmp_path / "rinse.svg").write_text("<svg><text>{{fluid.steel.finish}}</text></svg>", encoding="utf-8")
     shop = {
         "tools": {
             "ar": {"holder": "ar-holder", "insert": "ar-insert"},
             "jaws": {},
             "spare": {},
             "pins": {},
-        }
+        },
+        "settings": {"tap-brass": {"material": "c360", "fluid": "tap"}},
+        "cutting_fluids": {
+            "steel": {"materials": ["1018"], "drill": "venom", "tap": "venom", "mill": "dry", "fit": "wd", "finish": "vg32"},
+            "copper": {"materials": ["c360"], "tap": "magic"},
+        },
     }
     inventory = {
         "tools": {
@@ -412,9 +421,16 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it() -> None
             "spare": {"status": "on_hand"},
         },
         "gauges": {"pins": {"status": "not_received"}, "calipers": {"status": "on_hand"}},
+        "consumables": {
+            "venom": {"status": "on_hand"},
+            "magic": {"status": "not_received"},
+            "wd": {"status": "on_hand"},
+            "vg32": {"status": "to_order"},
+        },
     }
     stock = {"bar": stock_bom.StockRow("bar", "1/4 bar", TO_ORDER)}
     plan = {
+        "material_key": "1018",
         "stock_refs": ["bar"],
         "tools": [
             {"id": "ar", "ref": "ar"},
@@ -424,21 +440,33 @@ def test_plan_availability_reads_each_used_item_as_prechips_derives_it() -> None
             {"id": "own"},
         ],
         "setups": [
-            {"operations": [{"tool": "ar"}, {"tool": "own"}]},
+            {
+                "operations": [
+                    {"tool": "ar", "settings": "tap-brass"},
+                    {"tool": "own", "fluid": "mill"},
+                    {"tool": "own", "fluid": "drill"},
+                ]
+            },
             {
                 "uses": ["jaws"],
+                "diagram": {"file": "rinse.svg"},
                 "operations": [
-                    {"gauge_checks": [{"gauge": "pins"}, {"gauge": "calipers"}]}
+                    {"gauge_checks": [{"gauge": "pins"}, {"gauge": "calipers"}]},
+                    {"instruction": "Try the pin, {{fluid.fit}} on it."},
                 ],
             },
         ],
     }
-    assert stock_bom.plan_availability(plan, shop, inventory, stock) == {
+    assert stock_bom.plan_availability(plan, shop, inventory, stock, tmp_path) == {
         "ar-holder": "on_hand",
         "ar-insert": "to_order",
         "own": "unrecorded",
         "jaws": "to_order",
         "pins": "not_received",
         "calipers": "on_hand",
+        "venom": "on_hand",
+        "magic": "not_received",
+        "vg32": "to_order",
+        "wd": "on_hand",
         "bar": "to_order",
     }

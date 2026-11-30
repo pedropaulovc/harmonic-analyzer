@@ -487,6 +487,7 @@ instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm
 instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side, then again at the highest of the three: `G10 L20 P1 Z{{process.bar_skim_mm:in.4dot}}`. Probe out; console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
 
 [[setups.operations]]
+fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -501,6 +502,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "aluminium.mill"
 speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
@@ -529,7 +531,7 @@ uses = ["square", "ca-accelerator", "probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Blank bonded to the bar's skimmed top: ScotchBlue 2090 blue painter's tape on the bar and on face P, GH1200 thick CA glue between, the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} (miked). Face P down, B up, its left end on the scribed line, its FRONT edge flush with the bar's front edge, both within 1/16 in. Bar, blocks, jacks and clamps as Setup 2, untouched. Cuts on tape run dry or under a light air blast (wet paper tape lets go). A cut smokes or smells hot (CA softens with heat): Feed Hold, then Reset; jog Z up clear and let the work cool to a finger."
+holding = "Blank bonded to the bar's skimmed top: ScotchBlue 2090 blue painter's tape on the bar and on face P, GH1200 thick CA glue between, the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} (miked). Face P down, B up, its left end on the scribed line, its FRONT edge flush with the bar's front edge, both within 1/16 in. Bar, blocks, jacks and clamps as Setup 2, untouched. Cuts on tape take no flood or mist coolant and no water, at most a light air blast; where an op names a fluid, a drop on the tool only (wet paper tape lets go). A cut smokes or smells hot (CA softens with heat): Feed Hold, then Reset; jog Z up clear and let the work cool to a finger."
 datum = "Program pd-platen-03-face. `G54` X and Y as set in Setup 2 (not touched). Z0: the cut face, the top's high point less {{process.face_cut_mm:in.4dot}}, touched on the blank, so the tape stack under it does not enter. After homing again (the standing page says when): check that the blank has not moved on its bond, then `G54` X and Y on the fixture bar with the 3D probe: its left end between the two clamps reads X {{process.x_set_mm:in.4dot}}, its front edge at mid-length reads Y {{process.y_set_mm:in.4dot}}. One off: set it again as Setup 2's first operation. The blank moved: free it and bond it again. Then set Z0 again on a part of the face not yet cut."
 diagram = { file = "diagrams/bond.svg", alt = "To scale, plan and section: five blue tape strips along X on the bar, butted, from 1/4 in left of the scribed line; the blank B up on them, its own seams dashed half a strip off the bar's, its left end on the scribed line and its FRONT edge flush with the bar's front edge. Section: blue tape, CA glue, blue tape between bar and blank, the bar on its 1-2-3 block and screw jacks; the 1/2 in end mill on a middle pass of pd-platen-03-face along X, one cut {{process.face_cut_mm:in.4dot}} deep." }
 envelope = { x_span_mm = ["{{process.x0_from_bar_left_mm}}", "{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.blank_width_max_mm}}", "{{process.face_cutter_dia_mm}}", 7.62], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}", "{{process.tape_stack_max_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{process.bar_top_min_mm}}", "{{process.third_cut_min_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
@@ -589,7 +591,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`; set 2800), dry: one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold, then Reset (the spindle stops); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
+instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold, then Reset (the spindle stops); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
+fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
   { name = "face", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_cut_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
@@ -637,7 +640,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`; set 2800), dry: one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
   { name = "face 2", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_cut_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
@@ -679,7 +683,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`; set 2800), dry: one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+instruction = "Run pd-platen-03-face (`M6 T1`; set 2800): one level at Z0 over the whole blank. The blank shifts or lifts: as Setup 3."
+fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
   { name = "face 3", kind = "end", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_cut_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
@@ -742,7 +747,8 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-04-platen (`M6 T1`, 1/2 in end mill; set 2800), dry: face P down to {{process.thickness_target_mm:in.3dot}} in above the underside (Z0), one level, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
+instruction = "Run pd-platen-04-platen (`M6 T1`, 1/2 in end mill; set 2800): face P down to {{process.thickness_target_mm:in.3dot}} in above the underside (Z0), one level, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
+fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
   { name = "thickness", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.final_face_doc_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.length_target_mm}}"] },
@@ -762,6 +768,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -774,6 +781,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-50"
 drilling = "twist_drill"
@@ -792,6 +800,7 @@ milling_cuts = [
 # 3.658, so the band check would refuse the drill by .0004 mm of rounding.
 # cam.py checks the drill against the band to .001 mm instead.
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-27"
 drilling = "twist_drill"
@@ -807,6 +816,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
@@ -864,9 +874,10 @@ speed_kind = "other"
 tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
-instruction = "Tap {{cad.socket_a1_thread}} through by hand under the tap guide, spindle off, dry: half a turn on, a quarter back. Read the depth with the guide's point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}, the full thread through the plate and the point in the relief pocket."
+instruction = "Tap {{cad.socket_a1_thread}} through by hand under the tap guide, spindle off, a drop on the tap's flutes only, wiped so none runs to the tape: half a turn on, a quarter back. Read the depth with the guide's point pushed fully home, as the reference: stop when the DRO Z reads the noted Z − {{process.tap_point_depth_mm:in.3dot}}, the full thread through the plate and the point in the relief pocket."
 instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench gently, half a turn on and a quarter back to break the chip (a #2 tap snaps if forced). To read, push the point fully home: stop at the noted Z − {{process.tap_point_depth_mm:in.3dot}}."
 feed = "by hand, T-handle tap wrench"
+fluid = "tap"
 
 [[setups.operations]]
 instruction = "Jog Z up clear, back the tap out by hand and blow the hole out."
@@ -972,5 +983,5 @@ instruction = "One coat is this traveler's finish: do not repeat the Brass Black
 
 [[setups.operations]]
 instruction = "Wipe on Barricade oil; leave it overnight, then wipe off the excess."
-inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
+inspection = "An even black on both faces and every edge, no bare patch (else degrease, apply again, rinse, dry and wipe on Barricade oil); a #2-56 screw runs through each socket by hand. Tight: do not re-tap; wash the thread with the Cleaner-Degreaser and try again. Still tight: try a second screw; tight on both: the thread is torn: scrap it and make another from Setup 1."
 gauge_checks = "other"

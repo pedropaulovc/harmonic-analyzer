@@ -271,4 +271,4 @@ gauge_checks = "other"
 instruction = "A bore with chatter rings or tears in Op 130: scrapped, not reworked; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of light machine oil."
+instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of {{fluid.finish}}."

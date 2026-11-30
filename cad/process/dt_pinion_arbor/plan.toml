@@ -500,6 +500,7 @@ instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis."
 instruction_detailed = "MDI `G0 X.3543 Y0.000`: over the bar; ball over the bar's top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -516,7 +517,8 @@ speed_kind = "spindle"
 tool = "drill-c"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T2`: C drill through the bar in one feed (L/D 2.6), its full diameter {{process.drill_past_mm:in.3dot}} past the bar's underside; set 1000. Cutting oil."
+instruction = "Same file, `M6 T2`: C drill through the bar in one feed (L/D 2.6), its full diameter {{process.drill_past_mm:in.3dot}} past the bar's underside; set 1000."
+fluid = "drill"
 rpm = 1000
 feed = "{{process.drill_c_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.bar_dia_mm}}"
@@ -530,7 +532,8 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3`: .2510 reamer through the bar, {{process.ream_past_mm:in.3dot}} past its underside, fed in and fed back out with the spindle running; set 400. Plenty of cutting oil."
+instruction = "Same file, `M6 T3`: .2510 reamer through the bar, {{process.ream_past_mm:in.3dot}} past its underside, fed in and fed back out with the spindle running; set 400. Flood the reamer."
+fluid = "ream"
 diagram = { file = "diagrams/cross-ream.svg", alt = "dt-pinion-arbor-01-cross-hole T3, to scale: the .2510 reamer through the C hole, its end at Z{{process.cross_ream_tip_mm:in.4dot}}, {{process.ream_past_mm:in.3dot}} under the bar." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min"
@@ -551,7 +554,8 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Still tight: mike the rod; set the adjustable reamer's piece that spans it to the rod + {{process.cross_ream_over_rod_in:.3dot}} (micrometer over its blades). Spindle stopped and jogged clear: turn it through the cross hole by hand in the tap wrench, with cutting oil, and out the same way. Try the rod again: it enters now, the bond gap inside the callout's."
+instruction = "Still tight: mike the rod; set the adjustable reamer's piece that spans it to the rod + {{process.cross_ream_over_rod_in:.3dot}} (micrometer over its blades). Spindle stopped and jogged clear: turn it through the cross hole by hand in the tap wrench and out the same way. Try the rod again: it enters now, the bond gap inside the callout's."
+fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]
@@ -587,6 +591,7 @@ instruction = "`G54` Z0: the top of the bar, the 3D probe over the axis at X1.57
 instruction_detailed = "MDI `G0 X1.5748 Y0.000`: over the bar; ball over the bar's top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -603,7 +608,8 @@ speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.pin_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T4`: the 1/16 drill (at least {{process.drill_projection_min_mm:in.2f}} in out of the chuck) pecks the pin hole through the bar into the air under it, {{process.pin_peck_mm:in.3dot}} in pecks, full retract between; set 2800. Cutting oil."
+instruction = "Same file, `M6 T4`: the 1/16 drill (at least {{process.drill_projection_min_mm:in.2f}} in out of the chuck) pecks the pin hole through the bar into the air under it, {{process.pin_peck_mm:in.3dot}} in pecks, full retract between; set 2800."
+fluid = "drill"
 rpm = 2800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 peck = { step_mm = "{{process.pin_peck_mm}}", retract = "full" }
@@ -668,6 +674,7 @@ cut_kind = "other"
 instruction = "Sharp-nose tool. Spindle stopped: touch its left side on the faced head end, set DRO Z0 there (the AR tool's zero does not carry over), and mike its tip's width."
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -679,6 +686,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -765,7 +773,7 @@ uses = ["soft-jaws", "follow-rest", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw, follow rest"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 dead centre, a dab of grease on its point, the quill snug and locked. The follow rest bolts to the saddle's headstock side, its jaws a lead L ahead of the tool's left edge: it goes on only after the head-end stretch (the shoulder to Z+{{process.rest_joint_in:.2f}}) is finished, and every touch-off on the head's rear face is made with it lifted off (two bolts) and bolted back after, its jaws reset. Recheck the centre snug before each pass: the shaft lengthens as it warms."
+holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out of the jaw fronts and the shim (rule), the neck and the bar out of the jaws; the back end's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked. The follow rest bolts to the saddle's headstock side, its jaws a lead L ahead of the tool's left edge: it goes on only after the head-end stretch (the shoulder to Z+{{process.rest_joint_in:.2f}}) is finished, and every touch-off on the head's rear face is made with it lifted off (two bolts) and bolted back after, its jaws reset. Recheck the centre snug before each pass: the shaft lengthens as it warms."
 datum = "Z0 (carriage DRO) the head's rear face (faced with the sharp-nose tool in Setup 6), touched with each tool's left edge, the follow rest off; every station is +Z from it."
 diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 dead centre in the back end, Z0 the head's rear face; the AR tool roughs the head-end stretch from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF for this stretch." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = 241.8, minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
@@ -809,7 +817,8 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Only for a tight drum, or a back strap too large for it (the aims below): rule the adjustable reamer's reach past its blades: at least {{process.drum_ream_reach_in:.2dot}} (half the drum). Set it to the size the step names (micrometer over its blades); the drum in the bench vise's soft jaws, turn it in by hand in the tap wrench, cutting oil, to the middle from each end, and out. Short of that reach: make the drum again and measure it here."
+instruction = "Only for a tight drum, or a back strap too large for it (the aims below): rule the adjustable reamer's reach past its blades: at least {{process.drum_ream_reach_in:.2dot}} (half the drum). Set it to the size the step names (micrometer over its blades); the drum in the bench vise's soft jaws, turn it in by hand in the tap wrench to the middle from each end, and out. Short of that reach: make the drum again and measure it here."
+fluid = "copper_alloys.ream"
 feed = "by hand, T-handle tap wrench"
 
 # The drum slides over both journals (owner ruling 2026-11-25): each journal's
@@ -843,6 +852,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -939,7 +949,8 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Only if the reamer was set in the op before: the drum in the bench vise's aluminium soft jaws, its marked front end up; turn the reamer in by hand in the tap wrench, with cutting oil, until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
+instruction = "Only if the reamer was set in the op before: the drum in the bench vise's aluminium soft jaws, its marked front end up; turn the reamer in by hand in the tap wrench until its blades' full diameter stands {{process.drum_front_ream_depth_in:.2dot}} deep (past the .23 the drum's front end reaches onto the journal); turn it out the same way."
+fluid = "copper_alloys.ream"
 diagram = { file = "diagrams/drum-ream.svg", alt = "Schematic: the MHA-DT-01 drum in the bench vise's soft jaws, front end up; the adjustable reamer in a tap wrench, turned in by hand to about {{process.drum_front_ream_depth_in:.1f}} deep." }
 feed = "by hand, T-handle tap wrench"
 
@@ -973,6 +984,7 @@ cut_kind = "other"
 instruction = "Sharp-nose tool. Spindle stopped, the follow rest lifted off: touch its left side on the head's rear face, DRO Z0, and mike its tip's width; bolt the rest back, its jaws backed off."
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -983,6 +995,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -1110,4 +1123,4 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.neck_length_band_mm}}" }]
 instruction = "Out of any limit in the station and length checks above: the arbor is scrap; make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe on ISO VG 32 oil (FINISH: {{cad.finish}}). Bag the arbor with its number, the journals wrapped."
+instruction = "Wipe on {{fluid.finish}} (FINISH: {{cad.finish}}). Bag the arbor with its number, the journals wrapped."

@@ -27,13 +27,13 @@ shop = "../shop"
 stock_refs = ["key-stock-1-16-undersized"]
 
 # The shop's standing page carries the units; the setups print the bench
-# route. This job keeps the dry filing (the key is bonded).
+# route. This job keeps the key oil-free (it is bonded).
 standing = true
 
 [[notes]]
 title = "This job"
 rows = [
-  ["Dry", "Hand tools on the key stock, dry."],
+  ["Oil-free", "Hand tools on the key stock; no oil on it: the key is bonded."],
 ]
 
 [cad]

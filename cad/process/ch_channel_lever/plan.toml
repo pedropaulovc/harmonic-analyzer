@@ -579,6 +579,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.plate_near_face_offset_ba
 instruction = "Swap to the drill chuck: console `M6 T3`, the #1 centre drill (`G54` Z0 stays)."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -595,9 +596,10 @@ speed_kind = "spindle"
 tool = "drill-d"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T6`: D drill through each hub into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1200. Cutting oil."
+instruction = "Same file, `M6 T6`: D drill through each hub into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1200."
 rpm = 1200
 feed = "{{process.drill_d_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.hub_thickness_mm}}"
 peck = "none"
 milling_cuts = [
@@ -609,9 +611,10 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T7`: F drill through each D hole into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1185. Cutting oil."
+instruction = "Same file, `M6 T7`: F drill through each D hole into the spoil plate in one feed, its full diameter {{process.drill_past_mm:in.3dot}} into the spoil plate; set 1185."
 rpm = 1185
 feed = "{{process.drill_f_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.hub_thickness_mm}}"
 peck = "none"
 milling_cuts = [
@@ -624,6 +627,7 @@ inspection = "The offcut slides through each of the four bores. Tight in one: mi
 gauge_checks = "other"
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -640,9 +644,10 @@ speed_kind = "spindle"
 tool = "drill-47"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`: #47 drill through each pin hole into the spoil plate, pecks of .050 with full retract; set 2800. Cutting oil."
+instruction = "Same file, `M6 T4`: #47 drill through each pin hole into the spoil plate, pecks of .050 with full retract; set 2800."
 rpm = 2800
 feed = "{{process.drill_47_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.pocket_b_floor_mm}}"
 peck = { step_mm = 1.27, retract = "full" }
 peck_reason = "the #47 runs on through the web's A-side stock (pocketed later) into the spoil plate, about .25 deep in all, L/D over 3; full retracts clear its chips"
@@ -655,9 +660,10 @@ speed_kind = "spindle"
 tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T5`: #21 drill through each spring hole in one feed; set 1900. The tip is past the spoil plate's end: the drill breaks out into air. Cutting oil."
+instruction = "Same file, `M6 T5`: #21 drill through each spring hole in one feed; set 1900. The tip is past the spoil plate's end: the drill breaks out into air."
 rpm = 1900
 feed = "{{process.drill_21_feed_per_min_mm:in.1f}} in/min"
+fluid = "drill"
 hole_depth_mm = "{{process.pocket_b_floor_mm}}"
 peck = "none"
 milling_cuts = [
@@ -863,6 +869,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the lever nearly
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until each lever is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal: wipe on the stone lubricant (a light oil), leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe on {{fluid.finish}}, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black all over each lever, no bare spot and no coating wiping off. Fit after blackening: the 1/4 in ground bar offcut still slides through the bore. Tight: scrape any burr off the bore's mouths and try again; still tight: turn the F drill through the bore by hand, swab it with the solution as above and try again (never open the bore past F); still tight: that lever is scrap."
 gauge_checks = "other"

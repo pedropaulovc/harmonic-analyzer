@@ -17,6 +17,7 @@
 # engagement, the clamp's facing passes). 400 × 3.82 / .5 = 3056 rpm, over
 # the spindle's 2800 (machines.pm-30mv), so 2800 (367 ft/min).
 [settings.clamp-em-half-brass]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "clamp-brass-hex"
 rpm = 2800
@@ -37,16 +38,19 @@ feed_unit = "in/min"
 # - F (.257 in): 160-175 ft/min is 2378-2601 rpm: 2400 (161 ft/min); .257 is
 #   between the 1/4 and 1/2 in columns, .004 in/rev: 9.6 in/min.
 [settings.clamp-spot-brass]
+fluid = "drill"
 tool = "jig-spot"
 material = "clamp-brass-hex"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.clamp-drill-43-brass]
+fluid = "drill"
 tool = "jig-drill-43"
 material = "clamp-brass-hex"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.clamp-drill-f-brass]
+fluid = "drill"
 tool = "jig-drill-f"
 material = "clamp-brass-hex"
 rpm = 2400
@@ -75,9 +79,10 @@ diameter_mm = 6.6294
 # is reversed).
 # Turning the thread's major between the 3-jaw and the dead centre (the
 # 6.6 in rod on a plain centre): authored, at the low range's 300 rpm so the
-# oiled dead centre does not gall and the slender rod does not whip, at
+# greased dead centre does not gall and the slender rod does not whip, at
 # .0025 in/rev, the lathe's finest longitudinal power feed.
 [settings.mg-lathe-ar-c360-centre]
+fluid = "turn"
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 rpm = 300
@@ -87,7 +92,8 @@ feed_unit = "in/rev"
 tool = "threading-bits-lms-6685"
 material = "lathe-c360"
 rpm = 70
-feed = "compound at 29°, the bit on centre height and square to the axis; half-nuts on the 20 TPI gearbox setting; compound .003-.005 a pass, less near depth, dry"
+feed = "compound at 29°, the bit on centre height and square to the axis; half-nuts on the 20 TPI gearbox setting; compound .003-.005 a pass, less near depth"
+fluid = "form"
 
 # --- MHA-MG-06 output fixture (cad/process/mg_output_fixture/plan.toml) ------
 # C36000 7/16 hex bar: its lathe facing and turning take shop/lathe.toml
@@ -97,7 +103,7 @@ feed = "compound at 29°, the bit on centre height and square to the axis; half-
 # - #43 (.089 in) from the tailstock: LittleMachineShop "Cutting Speeds",
 #   Drilling & Reaming, row Brass (C35600, C37700, C36000, ...): 160-175
 #   ft/min (read 2026-11-17, as the clamp's rows above), taken at 160; fed by
-#   hand, pecking, dry.
+#   hand, pecking (fluid `drill`, shop/fluids.toml).
 # - Mill, the cross bore: the clamp's brass rows above (#2 centre drill 2800
 #   rpm × .001 in/rev = 2.8 in/min; F 2400 rpm × .004 in/rev = 9.6 in/min),
 #   restated under lathe-c360 for this plan.
@@ -105,24 +111,28 @@ feed = "compound at 29°, the bit on centre height and square to the axis; half-
 tool = "jig-drill-43"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, pecking every .06, dry"
+feed = "tailstock quill by hand, pecking every .06"
+fluid = "drill"
 # The output fixture's groove with the one full-radius groover (tool audit
 # 2026-11-23, MG-06's groove: "cut MG-06's FULL R groove with the one
 # full-radius groover bought for MG-05"): it cuts its whole .048 width at
 # once, so an authored 300 rpm (33 ft/min at the Ø.42 spigot), the parting
-# start of shop/lathe.toml's header, fed by hand, dry. No maker's figure: a
+# start of shop/lathe.toml's header, fed by hand (fluid `form`). No maker's figure: a
 # hand-fed form plunge.
 [settings.fixture-form-r024-c360]
 tool = "form-tool-r024"
 material = "lathe-c360"
 rpm = 300
-feed = "cross slide by hand, slow and steady, dry"
+feed = "cross slide by hand, slow and steady"
+fluid = "form"
 [settings.fixture-spot-c360]
+fluid = "drill"
 tool = "jig-spot"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.fixture-drill-f-c360]
+fluid = "drill"
 tool = "jig-drill-f"
 material = "lathe-c360"
 rpm = 2400
@@ -140,12 +150,14 @@ feed = "9.6 in/min"
 tool = "drill-v"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry; ease off as the scale nears the depth"
+feed = "tailstock quill by hand, steady; ease off as the scale nears the depth"
+fluid = "drill"
 [settings.lathe-drill-1-2-c360]
 tool = "drill-1-2"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 [tools.drill-1-2]  # Drills 1/2; MHA-MG-10 1/2 DRILL THRU
 description = "1/2 (.5000 in) drill, 115-piece index"
 diameter_mm = 12.7

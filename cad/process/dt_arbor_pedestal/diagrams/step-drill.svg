@@ -18,7 +18,7 @@
   <path class="cutter" d="M181.85 80L181.85 305.5L155.52 321.32L129.19 305.5L129.19 80L136.71 77L144.23 80L151.76 77L159.28 80L166.81 77L174.33 80Z"/>
   <line class="arrow" x1="112" y1="90" x2="112" y2="130"/>
   <text class="label" x="200" y="90">V drill (.377), one plunge, its full diameter {{process.bore_drill_past_mm:in.3dot}}</text>
-  <text class="label" x="200" y="106">below the stacks' top, between them; cutting oil</text>
+  <text class="label" x="200" y="106">below the stacks' top, between them; {{fluid.drill}}</text>
   <line class="leader" x1="196" y1="96" x2="182" y2="120"/>
   <circle class="leader-dot" cx="182" cy="120" r="2"/>
   <line class="leader" x1="250" y1="360" x2="157" y2="321.32"/>

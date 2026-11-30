@@ -22,5 +22,6 @@
   <line class="leader" x1="568.9" y1="318.66" x2="624.46" y2="273.33"/>
   <circle class="leader-dot" cx="568.9" cy="318.66" r="2"/>
   <text class="label" x="624.46" y="277.33">the hold-down hole</text>
-  <text class="label" x="20" y="385">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished, oiled.</text>
+  <text class="label" x="20" y="368">Every face, edge and hole: cleaned, brightened (not the bore or the holes), swabbed, burnished,</text>
+  <text class="label" x="20" y="385">sealed with {{fluid.finish}}.</text>
 </svg>

@@ -790,6 +790,7 @@ inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_heigh
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -806,7 +807,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the foot hole {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, pecks of {{process.peck_43_mm:in.3dot}} with full retract. Cutting oil."
+instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the foot hole {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, pecks of {{process.peck_43_mm:in.3dot}} with full retract."
+fluid = "drill"
 diagram = { file = "diagrams/seat-drill.svg", alt = "As Setup 5's picture: the #43 in the foot hole, {{cad.foot_tap_drill_depth_in:.3dot}} deep (full diameter) below SEAT, centred N–S." }
 rpm = 2800
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
@@ -845,7 +847,8 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Plug tap: tap by hand under the tap guide, spindle off, cutting oil, a half turn back each turn: the spring keeps the point in the wrench. Read with the point pushed fully home: stop when the DRO Z reads the noted Z − {{process.foot_plug_reach_mm:in.3dot}}. Jog Z up clear; back the tap out; blow the hole out."
+instruction = "Plug tap: tap by hand under the tap guide, spindle off, a half turn back each turn: the spring keeps the point in the wrench. Read with the point pushed fully home: stop when the DRO Z reads the noted Z − {{process.foot_plug_reach_mm:in.3dot}}. Jog Z up clear; back the tap out; blow the hole out."
+fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -853,6 +856,7 @@ instruction = "Bottoming tap's depth reference (when in hand), as the plug tap's
 instruction_detailed = "Bottoming tap's depth reference: MDI `G91 G0 X.2000`, `G90` (beside the hole, on SEAT). Stand the bottoming tap, in its wrench, on its point on SEAT; jog Z down until the guide's point is pushed fully home. Note its DRO Z. Jog Z up clear; MDI `G91 G0 X-.2000`, `G90` (back over the hole)."
 
 [[setups.operations]]
+fluid = "tap"
 speed_kind = "other"
 tool = "tap-4-40-bottoming"
 drilling = "none"
@@ -918,6 +922,7 @@ inspection = "Width {{cad.west_face_width_min_in:.3dot}}–{{cad.west_face_width
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.west_face_width_band_mm}}" }]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -934,7 +939,8 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the pinch hole through both halves, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past E, between the stacks. Cutting oil."
+instruction = "Same file, `M6 T3` (#43 drill; set 2800): drill the pinch hole through both halves, pecks of {{process.peck_43_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past E, between the stacks."
+fluid = "drill"
 diagram = { file = "diagrams/west-drill-43.svg", alt = "As Setup 6's picture: the #43 through both halves, its full diameter {{process.drill_past_mm:in.3dot}} past E, in the gap between the stacks." }
 rpm = 2800
 feed = "{{process.drill_43_feed_per_min_mm:in.1f}} in/min"
@@ -952,7 +958,8 @@ drilling = "twist_drill"
 # band's lower limit, .1285-.1325 in, which the export rounds up to 3.264 mm;
 # a twist drill cuts at or over its size.
 sizing = "other"
-instruction = "Same file, `M6 T4` (#30 drill; set 1800): open the pinch hole in the W half {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot, pecks of {{process.peck_mm:in.3dot}} with full retract. Cutting oil."
+instruction = "Same file, `M6 T4` (#30 drill; set 1800): open the pinch hole in the W half {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot, pecks of {{process.peck_mm:in.3dot}} with full retract."
+fluid = "drill"
 diagram = { file = "diagrams/west-drill-30.svg", alt = "As Setup 6's picture: the #30 in the W half, {{process.clearance_depth_mm:in.3dot}} deep (full diameter) from W, to the slot's place." }
 rpm = 1800
 feed = "{{process.drill_30_feed_per_min_mm:in.1f}} in/min"
@@ -1010,7 +1017,8 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, cutting oil, a half turn back each turn. Read with the point pushed fully home: stop at the noted Z − {{process.pinch_tap_reach_mm:in.3dot}}: the point is then inside W's #30, the full thread past the slot's place. Jog Z up clear; back the tap out; blow the hole out."
+instruction = "Tap by hand under the tap guide, spindle off, a half turn back each turn. Read with the point pushed fully home: stop at the noted Z − {{process.pinch_tap_reach_mm:in.3dot}}: the point is then inside W's #30, the full thread past the slot's place. Jog Z up clear; back the tap out; blow the hole out."
+fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -1059,6 +1067,7 @@ instruction = "`G54` Z0: .4400 below N, the 3D probe touched on N at the block's
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X1.0350 Y-.3350`. 3D probe, ball over N: `G10 L20 P1 Z.4400` (the nominal depth). dt-cone-tip-block-08-adjuster's `M6 T2` then measures the centre drill against it."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -1075,7 +1084,8 @@ speed_kind = "spindle"
 tool = "drill-3"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.adjuster_dia_band_mm}}" }
-instruction = "Same file, `M6 T5` (#3 drill; set 1200): drill the adjuster through, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the stacks. Cutting oil."
+instruction = "Same file, `M6 T5` (#3 drill; set 1200): drill the adjuster through, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the stacks."
+fluid = "drill"
 rpm = 1200
 feed = "{{process.drill_3_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{process.depth_target_mm}}"
@@ -1086,6 +1096,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
@@ -1126,7 +1137,8 @@ speed_kind = "other"
 tool = "tap-1-4-28"
 drilling = "none"
 sizing = "other"
-instruction = "Tap {{cad.adjuster_thread}} by hand under the tap guide, spindle off, cutting oil, a half turn back each turn. Read with the point pushed fully home: stop at the noted Z − {{process.adjuster_tap_reach_mm:in.3dot}}: the full thread is then through S. Jog Z up clear; back the tap out; blow the hole out."
+instruction = "Tap {{cad.adjuster_thread}} by hand under the tap guide, spindle off, a half turn back each turn. Read with the point pushed fully home: stop at the noted Z − {{process.adjuster_tap_reach_mm:in.3dot}}: the full thread is then through S. Jog Z up clear; back the tap out; blow the hole out."
+fluid = "tap"
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -1167,6 +1179,7 @@ instruction = "`G54` Z0: .4400 below S, the 3D probe touched on S at the block's
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-1.0350 Y-.3350`. 3D probe, ball over S: `G10 L20 P1 Z.4400` (the nominal depth). dt-cone-tip-block-10-south-csk's `M6 T6` then measures the chamfer mill against it."
 
 [[setups.operations]]
+fluid = "mill"
 speed_kind = "spindle"
 tool = "chamfer"
 drilling = "none"
@@ -1265,7 +1278,8 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100, in the L range): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops the spindle (`M0`). Cutting oil on the saw."
+instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100, in the L range): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP. Conventional: the saw turns clockwise right of TOP, so at the block its teeth run +Y, the way it is fed, and the cut pushes back against the feed (fed −Y it would grab and turn on the arbor). The file then lifts the saw clear and stops the spindle (`M0`)."
+fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1282,7 +1296,8 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Same file after Cycle Start (the saw; still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper into TOP, to {{process.slit_depth_mm:in.3dot}} REF: into the adjuster. Cutting oil on the saw."
+instruction = "Same file after Cycle Start (the saw; still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper into TOP, to {{process.slit_depth_mm:in.3dot}} REF: into the adjuster."
+fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1316,6 +1331,7 @@ beam = "other"
 instruction = "Hold: a block tagged AWAITING 4-40 BOTTOMING TAP goes back to Setup 5 (its last op) for the bottoming tap and the thread-depth check before anything here."
 
 [[setups.operations]]
+fluid = "tap"
 speed_kind = "other"
 tool = "tap-1-4-28"
 drilling = "none"
@@ -1344,11 +1360,11 @@ gauge_checks = "other"
 
 [[setups]]
 machine_kind = "other"
-title = "Black oxide + oil: blacken with Oxpho-Blue"
+title = "Black oxide: blacken with Oxpho-Blue, seal with {{fluid.finish}}"
 uses = ["sanding-roll", "steel-wool", "alcohol", "swabs"]
 machine = "Bench, ventilated"
 indexing = "none"
-diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with oil." }
+diagram = { file = "diagrams/finish.svg", alt = "The finished block, every face, the slit and the three tapped holes swabbed with the Oxpho-Blue, then sealed with {{fluid.finish}}." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -1372,6 +1388,6 @@ instruction = "Let it work 60 seconds without drying, then wipe the block nearly
 instruction = "Darken: a thin coat with a small cotton pad dampened in the solution, wipe dry, burnish with the steel wool and blow the strands out; repeat until the block is an even blue-black."
 
 [[setups.operations]]
-instruction = "Seal (the oil): wipe the stone lubricant (a light oil) over every face, into the slit and the holes, leave it a few minutes, wipe off the excess."
+instruction = "Seal: wipe {{fluid.finish}} over every face, into the slit and the holes, leave it a few minutes, wipe off the excess."
 inspection = "An even blue-black on every face, no bare or rusty patch (else steel-wool it, swab, wipe, burnish and seal again); the three screws still run in by hand."
 gauge_checks = "other"

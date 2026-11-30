@@ -21,7 +21,7 @@
   <path class="cutter" d="M155.33 305.8L155.33 170.08L161.68 170.08L161.68 305.8L158.5 302.8Z"/>
   <line class="arrow" x1="177.68" y1="273" x2="177.68" y2="243"/>
   <text class="label" x="250" y="300">P1 blade, its tailstock-side face at Z-{{process.part_z_in:.3dot}}: steady hand feed,</text>
-  <text class="label" x="250" y="316">cutting oil, down to about Ø.10, then the cut finished by hand</text>
+  <text class="label" x="250" y="316">{{fluid.form}}, down to about Ø.10, then the cut finished by hand</text>
   <line class="leader" x1="246" y1="296" x2="165.68" y2="255.8"/>
   <circle class="leader-dot" cx="165.68" cy="255.8" r="2"/>
   <text class="datum-label" x="740" y="100" text-anchor="end">Z0 F; MT3 dead centre</text>

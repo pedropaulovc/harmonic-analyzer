@@ -14,11 +14,13 @@
 # the .055 drill and the 3/64 pilot (under 1/16 takes that column's feed):
 # 2.8 in/min.
 [settings.pn-centre-drill-c360]
+fluid = "drill"
 tool = "centre-drills-carbide-60"
 material = "lathe-c360"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pn-drill-54-c360]
+fluid = "drill"
 tool = "drill-54"
 material = "lathe-c360"
 rpm = 2800
@@ -52,6 +54,7 @@ description = "Open-end wrench, 5/32 in (ignition size)"
 # 400 SFM is 3056 rpm on the 1/2 in and 12,224 on the 1/8 in: both run at
 # the spindle's 2800 (367 and 92 ft/min).
 [settings.pn-em-half-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-2"
 material = "pn-c360-flat"
 rpm = 2800
@@ -59,6 +62,7 @@ chip_load_mm_per_tooth = 0.10668  # .0042 in; 2800 × 3 × .0042 = 35.3 in/min
 flutes = 3
 feed_unit = "in/min"
 [settings.pn-em-eighth-c360]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
 material = "pn-c360-flat"
 rpm = 2800
@@ -75,11 +79,13 @@ feed_unit = "in/min"
 # - #43 (.089 in): 160 ft/min is 6870 rpm, so 2800 (65 ft/min); .089 lies
 #   between the 1/16 and 1/8 in columns, .001 in/rev: 2.8 in/min.
 [settings.pn-spot-c360]
+fluid = "drill"
 tool = "jig-spot"
 material = "pn-c360-flat"
 rpm = 2800
 feed = "2.8 in/min"
 [settings.pn-drill-43-c360]
+fluid = "drill"
 tool = "jig-drill-43"
 material = "pn-c360-flat"
 rpm = 2800
@@ -97,6 +103,7 @@ feed = "2.8 in/min"
 # .0011 in/tooth; 400 SFM is 6112 rpm on 1/4 in, so the spindle's 2800
 # (183 ft/min).
 [settings.pn-chamfer-1-4-c360]
+fluid = "mill"
 tool = "chamfer-mill-carbide-1-4-90"
 material = "pn-c360-flat"
 rpm = 2800
@@ -110,6 +117,7 @@ feed_unit = "in/min"
 #   of 107.7); .001 in/rev, the 1/16-1/8 in columns' lower row, kept for a
 #   clean finish: 2.8 in/min.
 [settings.pn-drill-30-c360]
+fluid = "drill"
 tool = "riser-drill-30"
 material = "pn-c360-flat"
 rpm = 2800
@@ -121,13 +129,15 @@ feed = "2.8 in/min"
 tool = "drill-3-64"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, pecking, dry"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 # The Ø.125 pivot turned off the 5 mm square, 4-jaw only: shop/lathe.toml
 # lathe-ar-c360's 1170 sfm at .0025 in/rev, the lathe's finest longitudinal
 # power feed, for both the rough and the finish passes: prechips'
 # turning_deflection passes the overhung pivot there (its .004 row feed
 # springs the pivot past the finish limit).
 [settings.pn-lathe-ar-c360-turn]
+fluid = "turn"
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170

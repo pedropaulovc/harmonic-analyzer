@@ -24,9 +24,11 @@
 # Parting: University of Florida EML2322L, "Parting Facts"
 # (https://web.mae.ufl.edu/designlab/Advanced%20Manufacturing/Lathe%20Parting/Parting%20Facts.pdf):
 # part at about 60 % of the turning speed and under 600 rpm, starting at
-# 300 rpm, fed by hand with cutting oil, backing out to clear chips. The
-# settings take the 300 rpm start for every material; brass is parted dry,
-# as it is drilled.
+# 300 rpm, fed by hand, backing out to clear chips. The settings take the
+# 300 rpm start for every material. The fluid each setting cuts with is its
+# `fluid` field, resolved by material in shop/fluids.toml (parting blade,
+# grooving tool and ball turner `form`; drills and centre drills `drill`;
+# the chamfer mill and the end-mill plunge `mill`).
 
 # The AR turning tool. Moved from ch.toml: the rocker hub (ch), washer (ch),
 # collar (dt), ferrule (dt), pinion cam (dt) and spacer (mg) plans read it,
@@ -139,6 +141,7 @@ short = "parting blade"
 description = "AXA (series 100) wedge-type quick-change tool post set, LMS 2280: holders No. 1 turning and facing, No. 2 boring, turning and facing, No. 4 heavy-duty boring (5/8 or 3/4 in round shanks), No. 7 parting blade, No. 10 knurling, facing and turning"
 
 [settings.lathe-ar-1018]
+fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
@@ -146,6 +149,7 @@ feed_mm_rev = 0.1016
 feed_unit = "in/rev"
 
 [settings.lathe-al-1018]
+fluid = "turn"
 tool = "lathe-al-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
@@ -153,6 +157,7 @@ feed_mm_rev = 0.1016
 feed_unit = "in/rev"
 
 [settings.lathe-ar-c360]
+fluid = "turn"
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
@@ -163,7 +168,8 @@ feed_unit = "in/rev"
 tool = "cutoff-blade-p1"
 material = "lathe-1018-cold-finished"
 rpm = 300
-feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
 
 # The P1 HSS blade at the Ø1.75 collar: 60 % of the LMS HSS turning speed for
 # 1018 (125-215 ft/min, so about 75 ft/min) is 164 rpm there; 300 rpm would
@@ -172,13 +178,15 @@ feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
 tool = "cutoff-blade-p1"
 material = "lathe-1018-cold-finished"
 rpm = 160
-feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
 
 [settings.lathe-part-c360]
 tool = "cutoff-blade-p1"
 material = "lathe-c360"
 rpm = 300
-feed = "cross-slide handwheel, steady, dry; back out to clear chips"
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
 
 # Centre drills at the drilling row, taken at the pilot; fed by hand.
 [settings.lathe-centre-1018]
@@ -186,24 +194,28 @@ tool = "centre-drills-carbide-60"
 material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand"
+fluid = "drill"
 
 [settings.lathe-centre-c360]
 tool = "centre-drills-carbide-60"
 material = "lathe-c360"
 sfm = 160
 feed = "tailstock quill by hand"
+fluid = "drill"
 
 [settings.lathe-drill-d-1018]
 tool = "drill-d"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, pecking, cutting oil"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 
 [settings.lathe-drill-l-1018]
 tool = "drill-l"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, steady, cutting oil"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 # MHA-DT-33's 5/16 bore, .80 deep from the tailstock in one feed: the
 # drilling row as the letter drills above.
@@ -211,19 +223,22 @@ feed = "tailstock quill by hand, steady, cutting oil"
 tool = "block-drill-5-16"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, steady, cutting oil"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 [settings.lathe-drill-n-c360]
 tool = "drill-n"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 [settings.lathe-drill-10-c360]
 tool = "drill-10"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, pecking, dry"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 
 # MHA-DT-26 end disc (C36000): the V hole through .11 of brass, in one
 # steady feed (no peck).
@@ -231,14 +246,16 @@ feed = "tailstock quill by hand, pecking, dry"
 tool = "drill-v"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, steady, dry; ease off as the point breaks through"
+feed = "tailstock quill by hand, steady; ease off as the point breaks through"
+fluid = "drill"
 
 # MHA-SM-05 end plug: #10-24 tap drill in 1018.
 [settings.lathe-drill-25-1018]
 tool = "drill-25"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, pecking, cutting oil"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 
 # MHA-DT-35 butt cup (1018): #20 through, #1 under the pocket (shallow, no
 # peck), the pocket plunged with the end mill below and the #20 hole's
@@ -247,19 +264,22 @@ feed = "tailstock quill by hand, pecking, cutting oil"
 tool = "drill-20"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, pecking, cutting oil"
+feed = "tailstock quill by hand, pecking"
+fluid = "drill"
 
 [settings.lathe-drill-1-steady-1018]
 tool = "drill-1"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, steady, cutting oil"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 [settings.lathe-chamfer-1-4-1018]
 tool = "chamfer-mill-330ch-1-4-90"
 material = "lathe-1018-cold-finished"
 sfm = 65
-feed = "tailstock quill by hand, a light plunge, cutting oil"
+feed = "tailstock quill by hand, a light plunge"
+fluid = "mill"
 
 # MHA-DT-35 pocket plunged with the owned 1/4 in carbide square end mill in
 # the tailstock drill chuck, the work turning (owner ruling 2026-11-23, tool
@@ -273,11 +293,13 @@ feed = "tailstock quill by hand, a light plunge, cutting oil"
 tool = "endmill-carbide-3fl-1-4"
 material = "lathe-1018-cold-finished"
 sfm = 350
-feed = "tailstock quill by hand, light and steady, under .005 in/rev, backing out for chips, cutting oil"
+feed = "tailstock quill by hand, light and steady, under .005 in/rev, backing out for chips"
+fluid = "mill"
 
 # MHA-CH-13-TL-02 hub plug (6061-T6511 round, to order); its H hole is
 # shallow, drilled without pecking.
 [settings.lathe-ar-6061]
+fluid = "turn"
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-6061"
 sfm = 2820
@@ -289,18 +311,21 @@ tool = "centre-drills-carbide-60"
 material = "lathe-6061"
 sfm = 350
 feed = "tailstock quill by hand"
+fluid = "drill"
 
 [settings.lathe-drill-7-6061]
 tool = "jig-drill-7"
 material = "lathe-6061"
 sfm = 350
-feed = "tailstock quill by hand, steady, cutting oil"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 [settings.lathe-part-6061]
 tool = "cutoff-blade-p1"
 material = "lathe-6061"
 rpm = 300
-feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
+feed = "cross-slide handwheel, steady; back out to clear chips"
+fluid = "form"
 
 # The turned shafts and pins (ch_fulcrum_shaft, dt_crank_pinion_pin,
 # dt_pinion_pivot_shaft and mg_wheel_axle plans; lathe-ar-o1 moved here from
@@ -309,7 +334,7 @@ feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
 # oil hardening tool steel O1, O2, O6, O7") turning carbide 590 ft/min,
 # drilling 45 ft/min (the O1 drill rod is bought annealed). The grooving
 # tool cuts on a full-width edge, as a parting blade does: it takes the
-# parting rule above, 300 rpm, fed by hand with cutting oil.
+# parting rule above, 300 rpm, fed by hand (fluid `form`, shop/fluids.toml).
 
 # The fulcrum shaft's flats, milled on the PM-30MV after its lathe setups: a
 # plan has one material_key, so the 1/8 in end mill's 1018 CF row at
@@ -318,6 +343,7 @@ feed = "cross-slide handwheel, steady, cutting oil; back out to clear chips"
 # 6G .0006 in/tooth is under prechips' feed-factor table) is repeated under
 # the lathe plans' key.
 [settings.endmill-carbide-3fl-1-8-lathe-1018]
+fluid = "mill"
 tool = "endmill-carbide-3fl-1-8"
 material = "lathe-1018-cold-finished"
 rpm = 2800
@@ -326,6 +352,7 @@ flutes = 3
 feed_unit = "in/min"
 
 [settings.lathe-ar-o1]
+fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-o1-drill-rod"
 sfm = 590
@@ -336,13 +363,15 @@ feed_unit = "in/rev"
 tool = "grooving-tool-020"
 material = "lathe-o1-drill-rod"
 rpm = 300
-feed = "cross-slide handwheel, light and steady, cutting oil"
+feed = "cross-slide handwheel, light and steady"
+fluid = "form"
 
 [settings.lathe-centre-o1]
 tool = "centre-drills-carbide-60"
 material = "lathe-o1-drill-rod"
 sfm = 45
 feed = "tailstock quill by hand"
+fluid = "drill"
 
 # The dome ends, swept (owner ruling 2026-11-23, tool audit Q5, option D: buy
 # the LittleMachineShop "Ball and Radius Turning Tool, Small", SKU 2569, "for
@@ -368,16 +397,19 @@ short = "ball turner"
 tool = "ball-radius-turner-lms-2569"
 material = "lathe-1018-cold-finished"
 rpm = 600
-feed = "inner frame swept by hand, cross slide in .003 a sweep at most, cutting oil"
+feed = "inner frame swept by hand, cross slide in .003 a sweep at most"
+fluid = "form"
 
 [settings.lathe-ball-turner-o1]
 tool = "ball-radius-turner-lms-2569"
 material = "lathe-o1-drill-rod"
 rpm = 600
-feed = "inner frame swept by hand, cross slide in .003 a sweep at most, cutting oil"
+feed = "inner frame swept by hand, cross slide in .003 a sweep at most"
+fluid = "form"
 
 [settings.lathe-ball-turner-c360]
 tool = "ball-radius-turner-lms-2569"
 material = "lathe-c360"
 rpm = 1000
-feed = "inner frame swept by hand, cross slide in .003 a sweep at most, dry"
+feed = "inner frame swept by hand, cross slide in .003 a sweep at most"
+fluid = "form"

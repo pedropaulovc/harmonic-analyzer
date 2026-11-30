@@ -529,14 +529,15 @@ inspection = "A zero off: set it again as its op above says. The blank moved bef
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Through this setup cut dry or with a light air blast: no flood or mist coolant and no water (the paper tape soaks and lets go); oil only where an op says, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, Feed Hold and let it cool."
+instruction = "Through this setup no flood or mist coolant and no water, at most a light air blast (the paper tape soaks and lets go); a fluid only where an op names one, a drop on the tool, never poured on the work. CA softens with heat: if the blank is too warm to hold a finger on, Feed Hold and let it cool."
 
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-01-holes (`M6 T1`, 3/8 in end mill; set 2800, dry: no oil reaches the tape): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
+instruction = "Run pd-transgear-arm-plate-01-holes (`M6 T1`, 3/8 in end mill; set 2800): face the rear face in two levels, the second at {{process.thickness_target_mm:in.4dot}} above face A, passes along X no wider than {{process.face_stepover_mm:in.3dot}}, each entered in air past the blank's end. One face only: any bow it leaves is checked and straightened once the plate is free (Setup 3)."
+fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
 feed = "{{process.em_feed_per_min_mm:in.1f}} in/min"
@@ -546,6 +547,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -558,6 +560,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-1"
 drilling = "twist_drill"
@@ -573,6 +576,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
@@ -592,7 +596,8 @@ speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.press_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, cutting oil on the reamer only, a drop, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
+instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, a drop on the reamer only, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. K is not gauged: MHA-PD-28's traveler turns the bush to this hole."
+fluid = "ream"
 diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate; the end goes over three times it under face A)." }
 rpm = 400
 feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -601,6 +606,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "sink"
 drilling = "none"
@@ -632,7 +638,8 @@ speed_kind = "spindle"
 tool = "em"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-03-outline (`M6 T1`, 3/8 in end mill; set 2800, dry): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
+instruction = "Run pd-transgear-arm-plate-03-outline (`M6 T1`, 3/8 in end mill; set 2800): first the end's corners, a half circle R{{process.rough_arc_radius_mm:in.3dot}} about K round the R end at each of {{process.outline_levels:d}} levels of {{process.outline_level_mm:in.3dot}}, down to {{process.outline_bottom_mm:in.3dot}} under face A."
+fluid = "mill"
 diagram = { file = "diagrams/bond-corners.svg", alt = "To scale, from above: the drilled, reamed and countersunk blank on the taped spoil block; the 3/8 in end mill on the half circle about K round the R end, the corners it clears hatched." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 rpm = 2800
@@ -738,4 +745,4 @@ inspection = "No sharp edge or burr anywhere."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "The plate leaves without the two Ø.1260 locating holes: MHA-PD-00 step 14A match-drills them with MHA-PD-18 and step 14E reams them; step 11K presses the MHA-PD-28 bush into K and step 11Q reams its bore. Wipe on ISO VG 32 oil all over and into K ({{cad.finish}}); bag the plate."
+instruction = "The plate leaves without the two Ø.1260 locating holes: MHA-PD-00 step 14A match-drills them with MHA-PD-18 and step 14E reams them; step 11K presses the MHA-PD-28 bush into K and step 11Q reams its bore. Wipe on {{fluid.finish}} all over and into K ({{cad.finish}}); bag the plate."

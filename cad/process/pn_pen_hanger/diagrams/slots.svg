@@ -28,7 +28,7 @@
   <!-- 1/8 in end mill at slot floor -->
   <path class="cutter" d="M312.8 149.02L312.8 99.08L310.2 101.58L307.6 99.08L304.9 101.58L302.3 99.08L302.3 149.02A5.25 1.26 0 0 0 312.8 149.02Z"/>
   <line class="arrow" x1="320.0" y1="101.5" x2="374.0" y2="101.5"/>
-  <text class="label" x="20" y="44">1/8 in end mill at slots' floor, cutting dry</text>
+  <text class="label" x="20" y="44">1/8 in end mill at slots' floor, cutting {{fluid.copper_alloys.mill}}</text>
   <text class="label" x="20" y="60">along X through both brass flanges in line</text>
   <line class="leader" x1="286" y1="40" x2="310.20" y2="125.0"/>
   <circle class="leader-dot" cx="310.20" cy="125.0" r="2"/>
@@ -40,5 +40,5 @@
   <text class="label" x="545.69" y="283">(about 4.3 in from the foot)</text>
   <text class="label" x="20" y="324">Side view from moving jaw: X0 foot end (left), Z0 flange free ends; slots ({{cad.slots_width_nominal_in:.3dot}}) x {{cad.slots_depth_mm:in.3dot}}</text>
   <text class="label" x="20" y="340">hatched, well clear of R.06 bends. Y0 fixed-side packing block inner face (U-guide outer side).</text>
-  <text class="label" x="20" y="356">T4 at least {{process.slot_projection_min_mm:in.2dot}} out (clears packing blocks); cut dry on C260 brass (air blast only, no oil).</text>
+  <text class="label" x="20" y="356">T4 at least {{process.slot_projection_min_mm:in.2dot}} out (clears packing blocks); cut {{fluid.copper_alloys.mill}} on C260 brass, air blast on the chips.</text>
 </svg>

@@ -138,7 +138,8 @@ diameter_mm = 4.7625
 tool = "endmill-carbide-3fl-3-16"
 material = "lathe-1018-cold-finished"
 sfm = 350
-feed = "carriage by hand, light passes to the floor, cutting oil"
+feed = "carriage by hand, light passes to the floor"
+fluid = "mill"
 [tools.reamer-3740]  # inventory tools.reamer-3740
 description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
@@ -166,12 +167,14 @@ description = "PM-1127VF-LB steady rest"
 tool = "drill-53"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, light and steady, dry; back fully out to clear chips"
+feed = "tailstock quill by hand, light and steady; back fully out to clear chips"
+fluid = "drill"
 [settings.lathe-ream-0615-c360]
 tool = "reamer-0615"
 material = "lathe-c360"
 sfm = 160
-feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle running"
+feed = "tailstock quill by hand, slow and light; withdraw with the spindle running"
+fluid = "ream"
 
 # --- MHA-DT-39 cone tip end screw (cad/process/dt_cone_tip_end_screw) --------
 # The bought 18-8 screw's pivot hole, drilled 1/16 (owner ruling 2026-11-24,
@@ -182,17 +185,19 @@ feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle 
 # (Austenitic) 201-348 (18-8 is 302/304): drilling 50-55 ft/min; it takes
 # the low end. The centre drill and the 1/16 drill ask over 3000 rpm and
 # clamp to the lathe's 2200. 18-8 work-hardens under a rubbing edge: a
-# steady positive feed and cutting oil.
+# steady positive feed, with the setting's fluid.
 [settings.lathe-centre-18-8]
 tool = "centre-drills-carbide-60"
 material = "lathe-18-8"
 sfm = 50
-feed = "tailstock quill by hand, a steady positive feed, cutting oil; never dwell"
+feed = "tailstock quill by hand, a steady positive feed; never dwell"
+fluid = "drill"
 [settings.lathe-drill-1-16-18-8]
 tool = "drill-1-16"
 material = "lathe-18-8"
 sfm = 50
-feed = "tailstock quill by hand, a steady positive feed, cutting oil; back fully out to clear chips, never dwell"
+feed = "tailstock quill by hand, a steady positive feed; back fully out to clear chips, never dwell"
+fluid = "drill"
 
 # --- MHA-DT-31 crank hub (cad/process/dt_crank_hub/plan.toml) ----------------
 # Facing, turning, the L drill and parting take shop/lathe.toml's 1018 rows.
@@ -207,7 +212,8 @@ feed = "tailstock quill by hand, a steady positive feed, cutting oil; back fully
 tool = "drill-3-8"
 material = "lathe-1018-cold-finished"
 sfm = 60
-feed = "tailstock quill by hand, steady, cutting oil"
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so
@@ -272,6 +278,7 @@ description = "C26000 cartridge brass, annealed (soft), round wire, .040 in"
 # HSS's speed in free-machining 12L14, and fed at .001 in/rev (2.8 in/min),
 # as the pen adjust screw's #54 in brass (pn.toml pn-drill-54-c360).
 [settings.dt-centre-drill-12l14]
+fluid = "drill"
 tool = "centre-drills-carbide-60"
 material = "mill-12l14"
 rpm = 2800
@@ -280,7 +287,8 @@ feed = "2.8 in/min"
 tool = "drill-45"
 material = "mill-12l14"
 rpm = 2800
-feed = "2.8 in/min, cutting oil"
+feed = "2.8 in/min"
+fluid = "drill"
 
 # --- MHA-DT-32 crank handle pivot screw (cad/process/dt_crank_handle_pivot_screw/plan.toml)
 # The 1018 rod turned between the 3-jaw and the MT3 dead centre (no live
@@ -290,6 +298,7 @@ feed = "2.8 in/min, cutting oil"
 # lathe's finest longitudinal power feed (owner ruling 2026-11-30: the rough
 # passes rescreened there).
 [settings.dt-lathe-ar-1018-centre]
+fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
@@ -300,6 +309,7 @@ feed_unit = "in/rev"
 # prechips turning_deflection bends both over its .005 mm finish limit (the
 # plan's finish_feed_mm_rev comment); .001 passes.
 [settings.dt-lathe-ar-1018-centre-finish]
+fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
@@ -314,6 +324,7 @@ feed_unit = "in/rev"
 # because a plan has one (as ms.toml's settings.ms-stick-em-half-brass faces
 # 6061 under the brass key).
 [settings.dt-arbor-pedestal-pad-slot]
+fluid = "aluminium.mill_hss"
 tool = "basebar-em-half"
 material = "rocker-1018-cold-finished"
 rpm = 1250
@@ -399,6 +410,7 @@ description = "Threaded split bush: Ø.50 x .45 C360 brass, tapped 1/4-20 throug
 # hard materials": half the low end, .001 in/rev, for the full-hard strip.
 # The 6061 cover above it drills at the same setting.
 [settings.dt-pinion-spring-drill-30]
+fluid = "drill"
 tool = "riser-drill-30"
 material = "mill-17-7-ph-c"
 rpm = 600

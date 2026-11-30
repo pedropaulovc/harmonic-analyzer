@@ -472,7 +472,7 @@ uses = ["feelers", "dead-centre", "pin-plugs"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw on 1.00 in of the blank's other end, F {{process.turn_stickout_mm:in.2f}} in out of the jaw fronts; F's centre hole on the MT3 dead centre, a dab of grease on its point, the quill snug and locked. Recheck the centre snug before each finishing pass: the shaft lengthens as it warms."
+holding = "Turned round: 3-jaw on 1.00 in of the blank's other end, F {{process.turn_stickout_mm:in.2f}} in out of the jaw fronts; F's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked. Recheck the centre snug before each finishing pass: the shaft lengthens as it warms."
 datum = "Z0 (carriage DRO) the faced end F, set by each tool on F before it cuts a station (this setup's first op for the AR tool); every station is −Z from F. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "Plan from above, 4 px/mm: the blank in the 3-jaw and on the dead centre in F, the finished shaft drawn inside the stock; the AR tool on its first {{process.rough_doc_in:.3dot}} roughing pass, from F toward the chuck; the part-off line past the stub's end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.turn_stickout_mm}}", minimum_diameter_mm = "{{cad.pinion_seat_dia_least_mm}}", support = "tailstock" }
@@ -554,7 +554,7 @@ cut_diameter_mm = "{{cad.pinion_seat_dia_ref_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Note 3 trials, spindle stopped: back the dead centre out of F and the tailstock clear. Slide MHA-DT-10 onto the pinion seat from F, then MHA-DT-05's crank bores over F onto the journal diameter; take each off. Bring the centre back into F, a dab of grease, the quill snug and locked."
+instruction = "Note 3 trials, spindle stopped: back the dead centre out of F and the tailstock clear. Slide MHA-DT-10 onto the pinion seat from F, then MHA-DT-05's crank bores over F onto the journal diameter; take each off. Bring the centre back into F, a dab of {{fluid.centre}} on its point, the quill snug and locked."
 inspection = "Each slides on by hand, no force: a cross-check of the readings; the acceptance is each diameter miked inside its written bore less .0010–.0023 (note 3)."
 gauge_checks = "other"
 
@@ -563,6 +563,7 @@ cut_kind = "other"
 instruction = "A mate that will not go on: mike that diameter and read its bore again as above. The diameter over its bore less {{cad.pinion_seat_diametral_clearance_min_in:.4dot}}: another .0002 a side, the centre back in, and try again. The diameter already inside its bore less .0010–.0023 yet refused: the bore's first reading was high; write the new reading as that bore and turn to it the same way, never below the new reading less {{cad.pinion_seat_diametral_clearance_max_in:.4dot}}."
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -574,6 +575,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -588,6 +590,7 @@ cut_kind = "other"
 instruction = "Spindle stopped: mike the pinion seat, touch the sharp-nose tool's nose on it and set the cross-slide DRO to that diameter. The seat step's face is cut down to that reading and no lower: no lip and no undercut on the seat."
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -598,6 +601,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -608,6 +612,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -618,6 +623,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -673,7 +679,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off with that face at Z-{{process.part_z_in:.3dot}}, steady hand feed, cutting oil, down to about Ø.10; then stop the spindle."
+fluid = "form"
+instruction = "Part off with that face at Z-{{process.part_z_in:.3dot}}, steady hand feed, down to about Ø.10; then stop the spindle."
 diagram = { file = "diagrams/turn-part.svg", alt = "As Setup 3's picture, every diameter finished: the P1 blade with its tailstock-side face at Z-{{process.part_z_in:.3f}}, fed in to about Ø.10, the dead centre in F." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
@@ -772,7 +779,7 @@ uses = ["feelers", "dead-centre"]
 machine = "PM-1127VF-LB lathe / 6 in 3-jaw"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the 4.00 slug blank, {{process.slug_stickout_mm:in.2f}} in out of the jaw fronts (rule); after the centre-drilling op, the faced end's centre hole on the MT3 dead centre, greased, the quill snug and locked."
+holding = "3-jaw on the 4.00 slug blank, {{process.slug_stickout_mm:in.2f}} in out of the jaw fronts (rule); after the centre-drilling op, the faced end's centre hole on the MT3 dead centre, a dab of {{fluid.centre}} on its point, the quill snug and locked."
 datum = "Z0 (carriage DRO) the slug's faced end, set by each tool on it; stations −Z."
 diagram = { file = "diagrams/slug.svg", alt = "Plan from above, 4 px/mm: the {{process.slug_blank_in:.2f}} in slug blank in the 3-jaw, {{process.slug_stickout_mm:in.2f}} in out; the AR tool facing its end square, feeding in toward the centre." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.slug_stickout_mm}}", minimum_diameter_mm = "{{cad.hub_shaft_dia_least_mm}}", support = "tailstock" }
@@ -811,6 +818,7 @@ power_feed = "longitudinal"
 cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -822,6 +830,7 @@ rpm = 400
 feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
+fluid = "form"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "sharp"
@@ -855,7 +864,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Part off with that face at Z-{{process.slug_part_z_in:.3dot}}, steady hand feed, cutting oil, down to about Ø.10; then stop the spindle."
+fluid = "form"
+instruction = "Part off with that face at Z-{{process.slug_part_z_in:.3dot}}, steady hand feed, down to about Ø.10; then stop the spindle."
 diagram = { file = "diagrams/slug-part.svg", alt = "As Setup 5's picture: the P1 blade with its tailstock-side face at Z-{{process.slug_part_z_in:.3f}}, fed in to about Ø.10, the dead centre in." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.hub_shaft_dia_ref_mm}}"
@@ -915,7 +925,8 @@ drilling = "none"
 sizing = "other"
 instruction = "Jig bore, the No. 1 centre drill in the 3-jaw: feed the jig onto it with the carriage handwheel to about Ø.10 across the countersink (the No. 1's body is Ø.125)."
 rpm = 2000
-feed = "carriage handwheel, light, cutting oil"
+feed = "carriage handwheel, light"
+fluid = "drill"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -923,9 +934,10 @@ speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The 27/64 drill in the 3-jaw: feed the jig onto it with the carriage, pecking every .25, cutting oil, to {{process.jig_ream_depth_in:.2f}} plus .10 deep (carriage DRO from the jig face)."
+instruction = "The 27/64 drill in the 3-jaw: feed the jig onto it with the carriage, pecking every .25, to {{process.jig_ream_depth_in:.2f}} plus .10 deep (carriage DRO from the jig face)."
 rpm = 500
-feed = "carriage handwheel, pecking, cutting oil"
+feed = "carriage handwheel, pecking"
+fluid = "drill"
 hole_depth_mm = 77.47
 peck = { step_mm = 6.35, retract = "full" }
 
@@ -935,10 +947,11 @@ speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
 sizing = "other"
-instruction = "The .4385 reamer in the 3-jaw: feed the jig onto it steadily to {{process.jig_ream_depth_in:.2f}} deep, and back off with the spindle running. Plenty of cutting oil."
+instruction = "The .4385 reamer in the 3-jaw: feed the jig onto it steadily to {{process.jig_ream_depth_in:.2f}} deep, and back off with the spindle running. Flood the reamer with {{fluid.ream}}."
 diagram = { file = "diagrams/jig-ream.svg", alt = "As Setup 7's picture: the .4385 reamer in the 3-jaw, the jig fed onto it to {{process.jig_ream_depth_in:.2f}} deep." }
 rpm = 150
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -965,6 +978,7 @@ cut_kind = "other"
 instruction = "Front and back apart by more than {{process.dti_x0_mm:.3f}} mm at either place: the stub is not square to the spindle; take the slug out, clean the bore and the journal, seat it again and sweep again."
 
 [[setups.operations]]
+fluid = "drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "spot-carbide"
@@ -980,10 +994,11 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The #43 drill {{process.drill_43_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.drill_43_tip_in:.3dot}} (full diameter at {{process.drill_43_depth_in:.3dot}}) in one steady feed (L/D 2), cutting oil."
+instruction = "The #43 drill {{process.drill_43_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.drill_43_tip_in:.3dot}} (full diameter at {{process.drill_43_depth_in:.3dot}}) in one steady feed (L/D 2)."
 diagram = { file = "diagrams/jig-drill-43.svg", alt = "Plan from above, 8 px/mm: the slug's journal in the jig bore, the 1/8 spacer gap behind the spigot; the #43 drill in the drill chuck, {{process.drill_43_stickout_in:.2f}} in out, {{process.pin_x_mm:in.4dot}} off the stub's axis, its tip at Z-{{process.drill_43_tip_in:.3dot}} from the spigot face." }
 rpm = 1800
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "drill"
 hole_depth_mm = 4.445
 peck = "none"
 
@@ -993,10 +1008,11 @@ speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
-instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.ream_tip_in:.4dot}} ({{cad.drive_pin_1_depth_in:.4dot}} plus .010 for its chamfer, proved below), fed in and back out with the spindle running. Cutting oil."
+instruction = "The .0930 reamer {{process.ream_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above: its tip to Z-{{process.ream_tip_in:.4dot}} ({{cad.drive_pin_1_depth_in:.4dot}} plus .010 for its chamfer, proved below), fed in and back out with the spindle running."
 diagram = { file = "diagrams/jig-ream-0930.svg", alt = "As Op 650's picture: the .0930 reamer, {{process.ream_stickout_in:.2f}} in out, its tip at Z-{{process.ream_tip_in:.4dot}} from the spigot face." }
 rpm = 600
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1007,7 +1023,8 @@ sizing = "other"
 instruction = "The #54 taper-length drill {{process.knockout_stickout_in:.2f}} in out of the drill chuck; Z set at X0 on the slug's end to +H. Each hole, moved to as above, from the reamed hole's floor on through the spigot into the gap behind it, its tip to Z-{{process.knockout_tip_in:.2dot}}, pecking .02."
 diagram = { file = "diagrams/jig-drill-54.svg", alt = "As Op 650's picture: the #54 drill, {{process.knockout_stickout_in:.2f}} in out, on through the spigot into the spacer gap, its tip at Z-{{process.knockout_tip_in:.2dot}}." }
 rpm = 2000
-feed = "carriage handwheel, pecking, cutting oil"
+feed = "carriage handwheel, pecking"
+fluid = "drill"
 hole_depth_mm = 8.128
 peck = { step_mm = 0.508, retract = "full" }
 
@@ -1070,6 +1087,7 @@ cut_kind = "other"
 instruction = "Out of the limit: take the shaft out, clean the bore and the journals, seat it again and sweep again."
 
 [[setups.operations]]
+fluid = "drill"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "spot-carbide"
@@ -1085,9 +1103,10 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "The shaft: the #43 as for the slug, Z set at X0 on the dome's apex to +H; each hole, its tip to Z-{{process.drill_43_tip_in:.3dot}} in one steady feed, cutting oil; the moves as above."
+instruction = "The shaft: the #43 as for the slug, Z set at X0 on the dome's apex to +H; each hole, its tip to Z-{{process.drill_43_tip_in:.3dot}} in one steady feed; the moves as above."
 rpm = 1800
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "drill"
 hole_depth_mm = 4.445
 peck = "none"
 
@@ -1099,7 +1118,8 @@ drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
 instruction = "The shaft: the .0930 reamer as for the slug, Z set at X0 on the dome's apex to +H; each hole, its tip to Z-({{cad.drive_pin_1_depth_in:.4dot}} + c, c written from the slug), fed in and back out running; the moves as above."
 rpm = 600
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1109,7 +1129,8 @@ drilling = "twist_drill"
 sizing = "other"
 instruction = "The shaft: the #54 as for the slug, Z set at X0 on the dome's apex to +H; each hole from the reamed floor through the spigot into the gap, its tip to Z-{{process.knockout_tip_in:.2dot}}, pecking .02; the moves as above."
 rpm = 2000
-feed = "carriage handwheel, pecking, cutting oil"
+feed = "carriage handwheel, pecking"
+fluid = "drill"
 hole_depth_mm = 8.128
 peck = { step_mm = 0.508, retract = "full" }
 
@@ -1153,7 +1174,8 @@ drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.drive_pin_1_dia_band_mm}}" }
 instruction = "Cross slide to that hole's proved target, the move ending in −X, gib locked, DRO re-read. Ream it again, its tip to Z-({{cad.drive_pin_1_depth_in:.4dot}} + c, as for the shaft), fed in and back out running; then gauge and read it again as above."
 rpm = 600
-feed = "carriage handwheel, steady, cutting oil"
+feed = "carriage handwheel, steady"
+fluid = "ream"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1208,6 +1230,7 @@ instruction = "`G54` Z0: the top of the stub, the 3D probe over its axis."
 instruction_detailed = "MDI `G0 X-4.7244 Y0.000`: over the stub; ball over the stub's top: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
+fluid = "drill"
 speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
@@ -1224,7 +1247,8 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}" }
-instruction = "Same file, `M6 T2`: the #9 through the stub in one feed (L/D 1.9), its full diameter {{process.drill_past_mm:in.3dot}} past the stub's underside; set 1000. Cutting oil."
+fluid = "drill"
+instruction = "Same file, `M6 T2`: the #9 through the stub in one feed (L/D 1.9), its full diameter {{process.drill_past_mm:in.3dot}} past the stub's underside; set 1000."
 rpm = 1000
 feed = "{{process.drill_9_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.hub_shaft_dia_ref_mm}}"
@@ -1279,4 +1303,4 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.cross_hole_dia_band_mm}
 instruction = "A raised burr on the stub: stone it off and mike again. The hole out of its band or station: the shaft is scrap; start again from Setup 1."
 
 [[setups.operations]]
-instruction = "Wipe on ISO VG 32 oil (FINISH: {{cad.finish}}). Bag the shaft with its number, the journals wrapped."
+instruction = "Wipe on {{fluid.finish}} (FINISH: {{cad.finish}}). Bag the shaft with its number, the journals wrapped."
