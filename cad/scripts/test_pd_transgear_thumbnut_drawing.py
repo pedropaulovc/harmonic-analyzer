@@ -224,7 +224,12 @@ def test_the_dish_dimensions_stack_clear_of_each_other_and_the_rim() -> None:
         assert 0.004 < offset < dia * drawing._S / 2000.0 - 0.003, name
 
     assert box("1.0", keep["DishDepth"]).xmax < rim_x
-    assert keep["DishDepth"][1] < drawing.HEAD_BOTTOM - 0.010
+    # Its measured lines are the sketch's, on A-A's upper half
+    # (FACE_VIEW_ANGLE), so the text stands above the knurl, under the
+    # overall length's lane.
+    assert keep["DishDepth"][1] - 0.00275 > drawing.HEAD_TOP + 0.004
+    overall_line = drawing.SECTION_KEEP["OverallLength"][1] - drawing.DIM_LINE_BELOW_TEXT
+    assert keep["DishDepth"][1] + 0.00075 < overall_line - 0.002
     # Negative control: the 6de7230aa anchor on the rim face.
     assert box("1.0", (rim_x, keep["DishDepth"][1])).xmax > rim_x
 
@@ -391,7 +396,7 @@ def test_the_section_lies_axis_horizontal_beside_the_face_view() -> None:
     horizontal centreline (third angle), cut on the face view's vertical
     centreline."""
     assert drawing.SECTION_CENTER[1] == drawing.FACE_CENTER[1]
-    assert drawing.FACE_VIEW_ANGLE == pytest.approx(math.pi / 2.0)
+    assert drawing.FACE_VIEW_ANGLE == pytest.approx(-math.pi / 2.0)
     (x0, y0), (x1, y1) = drawing.SECTION_LINE
     assert x0 == x1 == drawing.FACE_CENTER[0]
     assert y1 - y0 > 2.0 * drawing.HALF_HEAD
@@ -405,40 +410,79 @@ def test_the_section_lies_axis_horizontal_beside_the_face_view() -> None:
     assert max(x for x, _ in drawing.SECTION_KEEP.values()) + 0.035 < drawing.ISO_CENTER[0] - 0.035
 
 
+# SolidWorks prints a dimension's text with its top about 0.75 mm above the
+# anchor and its shelf 2.8 mm below it (run 20261130T123926464Z: SeatDia's
+# anchor y .119045, its text .11629-.11979, its shelf .11624).  A diameter
+# printed below the part runs its shelf, text above it, from its own line
+# the way its anchor stands off the measured points.
+_TEXT_ABOVE_ANCHOR = 0.00075
+_SHELF_BELOW_ANCHOR = 0.0028
+
+
+def _shelf_left_text(text: str, anchor: tuple[float, float]):
+    """The box of a diameter's value whose shelf runs left from its line at
+    the anchor's x, widened 15% (the width is an estimate)."""
+    from _layout_geometry import estimate_text_box
+
+    found = estimate_text_box(
+        text, anchor=(anchor[0], anchor[1] + _TEXT_ABOVE_ANCHOR), height=0.0035, reference=3
+    )
+    assert found is not None
+    return SimpleNamespace(
+        xmin=anchor[0] - 1.15 * (anchor[0] - found.xmin),
+        xmax=anchor[0],
+        ymin=anchor[1] - _SHELF_BELOW_ANCHOR,
+        ymax=found.ymax,
+    )
+
+
 def test_the_neck_diameters_print_across_their_own_stations() -> None:
     """Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the neck
     is one concave arc.  The seat Ø's line crosses the neck just inside the
     seat face, past the rear countersink's cone and short of the waist, so its
     extension lines run in the neck's hollow; the waist Ø's crosses at the
-    waist; both texts stand below the part, the waist's below the seat's."""
+    waist.  Machinist review of run 20261130T123926464Z: the waist Ø's line
+    ran through the seat value's Ø.  The two stand in separate tiers below the
+    part, both shelves run left: the waist's above, under the head, and the
+    seat's below, so neither line meets the other's text."""
     seat_x, seat_y = drawing.SECTION_KEEP["SeatDia"]
     waist_x, waist_y = drawing.SECTION_KEEP["WaistDia"]
-    assert _section_station(waist_x) == pytest.approx(spec.WAIST_Y)
+    waist_station_x = drawing._section_x(spec.WAIST_Y)
+    assert waist_x == pytest.approx(waist_station_x - drawing.WAIST_SHELF_OFFSET)
+    # The shelf turns left (dt_crank_handle's _SHELF): each anchor stands
+    # left of its measured points.
+    assert waist_x < waist_station_x - 0.001
+    assert seat_x < drawing.SEAT_X - 0.001
     station = _section_station(seat_x)
     assert spec.REAR_CSK_APEX_Y - spec.TAP_DRILL_DIA / 2.0 < station < spec.WAIST_Y / 2.0
     # The arc stands inside the seat Ø along the seat Ø's extension lines.
     cx, cy = spec.NECK_CENTRE
     arc_r = cx - math.sqrt(spec.NECK_RADIUS**2 - (station - cy) ** 2)
     assert arc_r < spec.SEAT_DIA / 2.0 - 0.5
-    assert seat_y < drawing._section_y(-spec.SEAT_DIA / 2.0) - 0.008
-    assert waist_y < seat_y - 0.008
-    # Each text clears the other's dimension line.
-    from _layout_geometry import estimate_text_box
-
-    def box(text: str, anchor: tuple[float, float]):
-        found = estimate_text_box(text, anchor=anchor, height=0.0035, reference=2)
-        assert found is not None
-        return found
-
-    assert box("Ø.55", (seat_x, seat_y)).xmin > waist_x + 0.002
-    assert box("Ø.40", (waist_x, waist_y)).xmax < drawing.SEAT_X
+    waist = _shelf_left_text("Ø.40", (waist_x, waist_y))
+    seat = _shelf_left_text("Ø.55", (seat_x, seat_y))
+    # The waist's tier above the seat's, the seat value wholly below the
+    # waist's shelf, where the waist's line ends.
+    assert seat.ymax < waist.ymin - 0.001
+    # The seat Ø's line passes the waist's tier right of the waist value.
+    assert waist.xmax < seat_x - 0.005
+    # The waist value runs left toward the head (run 20261130T123926464Z's
+    # shelves ran 14.3 mm, past the head's rear face from the waist): its
+    # tier stands below the head's bottom edge.
+    assert waist_x - 0.0143 < drawing._section_x(spec.HEAD_REAR_Y)
+    assert waist.ymax < drawing.HEAD_BOTTOM - 0.001
+    # Negative control: run 20261130T123926464Z's tiers, the seat's shelf
+    # above the waist's, put the waist's line through the seat value.
+    old_seat_y = drawing._section_y(-spec.SEAT_DIA / 2.0) - 0.010
+    old_waist_y = drawing.HEAD_BOTTOM - 0.010
+    old_seat = _shelf_left_text("Ø.55", (seat_x, old_seat_y))
+    assert old_seat.ymin > old_waist_y and old_seat.xmin < waist_station_x < old_seat.xmax
     # The cone diameter's line stands right of the seat face, its two rows
-    # below the seat's value and the waist's and above the caption; the seat
-    # value's text ends short of it.
+    # below both values and above the caption; the seat value ends short of it.
     dia = drawing.SECTION_KEEP["CountersinkDia"]
     assert drawing.SEAT_X < dia[0] < drawing.SEAT_X + 0.012
-    assert dia[1] < waist_y - 0.008
-    assert box("Ø.55", (seat_x, seat_y)).xmax < dia[0] - 0.003
+    assert dia[1] < seat_y - 0.008
+    assert seat.xmax < dia[0] - 0.003
     turned = set().union(
         *(spec.DRAWING_DIMENSIONS[feature] for feature in ("HeadProfile", "NeckProfile", "DishProfile"))
     )
@@ -448,28 +492,59 @@ def test_the_neck_diameters_print_across_their_own_stations() -> None:
 def test_the_neck_radius_prints_as_a_reference_in_the_hollow() -> None:
     """The arc's radius is fixed by the seat Ø, the waist Ø and the neck's
     length: the model drives it (a driven dimension), the sheet prints it in
-    parentheses, its text inside the arc's circle above the neck, clear of
-    the seat face's extension line, the head's rear face and the neck."""
+    parentheses.  Machinist review of run 20261130T123926464Z: its leader
+    ran from above the part across the hatching and the bore to the lower
+    arc, the sketch's.  The face view's clockwise quarter puts the sketch's
+    arc on top; the text stands inside that arc's circle in the hollow above
+    the neck, and its one radius line (centre, text, arc) stays in the
+    hollow, meeting the arc between the head and the waist Ø's arrow."""
     assert spec.DRAWING_DIMENSIONS["NeckProfile"] == {"SeatDia", "WaistDia", "NeckRadius"}
     assert drawing.DIMENSION_PREFIXES["NeckRadius"] == "(R" == spec.NECK_RADIUS_PREFIX
     assert drawing.DIMENSION_SUFFIXES["NeckRadius"] == ")" == spec.NECK_RADIUS_SUFFIX
     # The R.219 form: 7/32 in, a radius-gauge leaf.
     assert spec.NECK_RADIUS / 25.4 == pytest.approx(7.0 / 32.0, abs=5e-4)
+    # Inside, the arrow ends on the arc from the hollow; SolidWorks' outside
+    # arrow would hang its tail into the section.
+    assert "NeckRadius" in drawing.ARROWS_INSIDE
     from _layout_geometry import estimate_text_box
 
     x, y = drawing.SECTION_KEEP["NeckRadius"]
     cx, cy = spec.NECK_CENTRE
-    station = _section_station(x)
-    radius = (y - drawing.SECTION_CENTER[1]) * 1000.0 / drawing._S
-    assert math.hypot(radius - cx, station - cy) < spec.NECK_RADIUS - 1.0
-    text = estimate_text_box("(R.22)", anchor=(x, y), height=0.0035, reference=2)
-    assert text is not None
-    assert text.xmax < drawing.SEAT_X - 0.002
-    assert text.xmin > drawing._section_x(spec.HEAD_REAR_Y) + 0.002
-    assert text.ymin > drawing._section_y(spec.SEAT_DIA / 2.0) + 0.001
+    s = drawing._S / 1000.0
+    centre = (drawing._section_x(cy), drawing._section_y(cx))
+    radius = spec.NECK_RADIUS * s
+    assert math.dist((x, y), centre) < radius - 0.003
+    # Where the line from the centre through the text meets the arc: on it,
+    # between the head's rear face and the waist, clear of both ends and of
+    # the waist Ø's arrow.
+    angle = math.atan2(y - centre[1], x - centre[0])
+    meet = (centre[0] + radius * math.cos(angle), centre[1] + radius * math.sin(angle))
+    head_x = drawing._section_x(spec.HEAD_REAR_Y)
+    waist_arrow_x = drawing.SECTION_KEEP["WaistDia"][0]
+    assert head_x + 0.003 < meet[0] < waist_arrow_x - 0.004
+    assert meet[1] < y
+    # The text: estimated widths run short, so widen it 20% about the anchor.
+    found = estimate_text_box("(R.22)", anchor=(x, y), height=0.0035, reference=2)
+    assert found is not None
+    half = 1.2 * (found.xmax - found.xmin) / 2.0
+    text = SimpleNamespace(
+        xmin=x - half, xmax=x + half, ymin=y - _SHELF_BELOW_ANCHOR, ymax=y + _TEXT_ABOVE_ANCHOR
+    )
+    # Inside the head's rear face and short of the seat Ø's upper stub (its
+    # line, 6.35 mm past the seat face's top), above the waist Ø's upper
+    # stub, below the head's top edge.
+    stub = 0.00635
+    neck_top = drawing._section_y(spec.SEAT_DIA / 2.0)
+    assert text.xmin > head_x + 0.001
+    assert text.xmax < drawing.SECTION_KEEP["SeatDia"][0] - 0.002
+    waist_upper_arc = centre[1] - radius
+    assert text.ymin > waist_upper_arc + stub + 0.001
     assert text.ymax < drawing.HEAD_TOP
-    # Its leader meets the arc on the seat's side of the waist Ø's arrow.
-    assert station < spec.WAIST_Y
+    assert text.ymin > neck_top
+    # Negative control: run 20261130T123926464Z's text, 10 deg toward the
+    # seat, sat on the waist Ø's stub.
+    old = drawing._neck_radius_anchor(2.5, 10.0)
+    assert old[1] - _SHELF_BELOW_ANCHOR < waist_upper_arc + stub + 0.001
 
 
 def test_the_waist_wall_is_stated_once_on_the_sheet() -> None:
@@ -541,24 +616,118 @@ def test_lengths_read_from_the_seat_face() -> None:
     # Run 20261024T025840809Z: an outside arrow hung past the seat into
     # the cone diameter's "max."; the head's rear face holds its arrows
     # inside, and round 3's knurl diameter, whose outside tail ran under its
-    # callout.
-    assert drawing.ARROWS_INSIDE == ("HeadRearY", "HeadDia")
+    # callout; the neck radius's, inside its arc's circle, ends on the arc
+    # from the hollow.
+    assert drawing.ARROWS_INSIDE == ("HeadRearY", "HeadDia", "NeckRadius")
 
 
-def test_the_section_axis_is_sketched_at_the_sheet_scale() -> None:
-    """Round 3's gating finding: the projected axis passed straight into the
-    3:1 sheet sketch printed three times out, from the top border down onto
-    the isometric.  Sketch points are sheet points over the sheet scale, so
-    the printed line lands back on the section."""
-    end = (
-        drawing._section_x(-drawing.AXIS_OVERSHOOT_MM),
-        drawing.SECTION_CENTER[1],
+class _AxisSeat:
+    """A-A's sketch as the view-owned axis recipe meets it: sheet points map
+    into the view sketch turned a half and over the sheet scale, and the
+    drawn line reads back what was authored (or ``drift`` off it)."""
+
+    def __init__(self, outline: tuple[float, ...], drift: float = 0.0) -> None:
+        self.activated: list[str] = []
+        self.lines: list[tuple[float, ...]] = []
+        self.drift = drift
+        seat = self
+
+        class Point:
+            def __init__(self, data):
+                self.ArrayData = tuple(data)
+
+            def MultiplyTransform(self, _transform):
+                x, y, z = self.ArrayData
+                return Point(((0.209 - x) / drawing._S, (0.150 - y) / drawing._S, z))
+
+        def create_center_line(*coords):
+            seat.lines.append(coords)
+            start, end = coords[:3], coords[3:]
+
+            def point(values):
+                x, y, z = values
+                return SimpleNamespace(X=x + seat.drift, Y=y, Z=z)
+
+            return SimpleNamespace(
+                GetStartPoint2=lambda: point(start),
+                GetEndPoint2=lambda: point(end),
+                Color=0,
+                Style=0,
+            )
+
+        self.manager = SimpleNamespace(AddToDB=False, CreateCenterLine=create_center_line)
+        self.model = SimpleNamespace(
+            ActivateView=lambda name: self.activated.append(name) or True,
+            ClearSelection2=lambda _all: None,
+            SketchManager=self.manager,
+        )
+        self.section = SimpleNamespace(
+            GetSketch=lambda: SimpleNamespace(ModelToSketchTransform="transform"),
+            GetOutline=lambda: outline,
+        )
+        self.adapter = SimpleNamespace(
+            currentModel=self.model,
+            swApp=SimpleNamespace(
+                GetMathUtility=lambda: SimpleNamespace(CreatePoint=Point)
+            ),
+            _get_attr_or_call=lambda item, name: (
+                value() if callable(value := getattr(item, name)) else value
+            ),
+        )
+
+
+def _axis_seat(monkeypatch: pytest.MonkeyPatch, outline, drift: float = 0.0) -> _AxisSeat:
+    seat = _AxisSeat(outline, drift)
+    ends = iter(
+        [(drawing.SEAT_X + 0.003, drawing.SECTION_CENTER[1]), (drawing.RIM_X - 0.003, drawing.SECTION_CENTER[1])]
     )
-    sketch = drawing._sheet_sketch_point(end)
-    printed = (sketch[0] * drawing._S, sketch[1] * drawing._S)
-    assert printed == pytest.approx(end)
-    # Negative control: the unscaled point prints off the 431.8 mm sheet.
-    assert end[0] * drawing._S > 0.4318
+    monkeypatch.setattr(drawing, "_early_bound", lambda value, _kind: value)
+    monkeypatch.setattr(drawing, "model_point_in_view", lambda *_args, **_kwargs: next(ends))
+    monkeypatch.setattr(drawing, "view_name", lambda _adapter, _view: "Section View A-A")
+    monkeypatch.setattr(drawing, "rebuild_drawing", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(drawing, "double_array", list)
+    return seat
+
+
+# A-A's outline as run 20261129T103739606Z's correct sheet padded it (5.588
+# mm past the ink), and as run 20261130T123926464Z's stray sheet-scaled axis
+# grew it off the sheet's lower left.
+_PADDED = 0.005588
+_GOOD_OUTLINE = (
+    drawing.RIM_X - _PADDED,
+    drawing.HEAD_BOTTOM - _PADDED,
+    drawing.SEAT_X + _PADDED,
+    drawing.HEAD_TOP + _PADDED,
+)
+_RUN_2_OUTLINE = (-0.026749, -0.002794, 0.235543, 0.186449)
+
+
+def test_the_section_axis_is_drawn_in_the_section_where_it_was_authored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Run 20261130T123926464Z: the axis, sketched sheet-owned after
+    EditSheet, landed in A-A's sketch at sheet-sketch coordinates and printed
+    off the sheet; A-A's outline grew to hold it and dragged the SECTION A-A
+    caption below the sheet.  The axis is now authored in A-A's own sketch
+    through its ModelToSketchTransform and read back, and A-A's outline is
+    held to the profile's box."""
+    seat = _axis_seat(monkeypatch, _GOOD_OUTLINE)
+    drawing._add_section_axis(seat.adapter, seat.section)
+    assert seat.activated == ["Section View A-A"]
+    (line,) = seat.lines
+    # Each end is the sheet point through the view's transform, not over the
+    # sheet scale alone.
+    assert line[0] == pytest.approx((0.209 - drawing.SEAT_X - 0.003) / drawing._S)
+    assert line[3] == pytest.approx((0.209 - drawing.RIM_X + 0.003) / drawing._S)
+    assert seat.manager.AddToDB is False
+    # Negative controls: an endpoint snapped off where it was authored, and
+    # run 2's outline.
+    seat = _axis_seat(monkeypatch, _GOOD_OUTLINE, drift=1e-6)
+    with pytest.raises(RuntimeError, match="from where it was authored"):
+        drawing._add_section_axis(seat.adapter, seat.section)
+    seat = _axis_seat(monkeypatch, _RUN_2_OUTLINE)
+    with pytest.raises(RuntimeError, match="leaves its profile's box"):
+        drawing._add_section_axis(seat.adapter, seat.section)
 
 
 def test_the_waist_stays_inside_the_neck_at_every_printed_corner(monkeypatch) -> None:
@@ -671,6 +840,11 @@ def test_build_pins_the_sheet_before_the_section_and_writes_affixes_after_callou
     affixes = names.index("_set_dimension_affixes")
     callouts = [k for k, name in enumerate(names) if name == "set_dimension_callouts"]
     assert len(callouts) == 2 and max(callouts) < affixes < names.index("finalize_drawing")
+    # The caption is placed once A-A's ink is complete: after the axis and
+    # every annotation, just before the sheet is finished.
+    caption = names.index("position_section_caption")
+    assert names.index("_add_section_axis") < caption
+    assert names.index("add_note") < caption < names.index("finalize_drawing")
     # Rule 20: the waist's wall note, once.
     (note,) = seat.add_note.call_args_list
     assert note.args[1:] == (drawing.DRAWING_NOTES, *drawing.NOTES_XY)
