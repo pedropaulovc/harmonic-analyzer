@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, a section through the seat looking from the thread end, to scale at 500 px/in: the seat Ø.3758, the keyseat .0625 wide with its floor .333 from the seat's far side, the key MHA-DT-03-TL-06 (1/16 square, its bottom edges chamfered, schematic chamfer) on the floor; the micrometer's anvil and spindle (schematic) across the key's top and the seat's far side, reading R; S = R - K. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 5: the key dry-seated, chamfers down; the micrometer over the key and the seat's far side (to scale, 500 px/in)</text>
+  <circle class="part-kept" cx="300" cy="190" r="93.95"/>
+  <rect class="paper" x="372.55" y="174.38" width="23.4" height="31.25"/>
+  <path class="section" d="M372.55 178.38L376.55 174.38L403.55 174.38L403.55 205.62L376.55 205.62L372.55 201.62Z"/>
+  <rect class="clamp" x="403.55" y="130" width="50" height="120"/>
+  <rect class="clamp" x="156.05" y="130" width="50" height="120"/>
+  <text class="label" x="463.55" y="150">micrometer spindle on the key's top</text>
+  <text class="label" x="20" y="300">anvil on the seat's far side</text>
+  <text class="label" x="463.55" y="210">key, chamfered edges down, on the floor</text>
+  <line class="leader" x1="461.55" y1="206" x2="388.05" y2="190"/>
+  <circle class="leader-dot" cx="388.05" cy="190" r="2"/>
+  <text class="label" x="20" y="330">R over key and seat; S = R − K (K the key's height, miked first)</text>
+</svg>

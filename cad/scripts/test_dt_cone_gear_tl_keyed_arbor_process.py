@@ -1,0 +1,194 @@
+"""The keyed arbor's CAM recipe agrees with its model and plan.
+
+``cad/process/dt_cone_gear_tl_keyed_arbor/cam.py`` writes its witness flat,
+its keyseat roughing and its walls programs itself; its ``context`` runs here
+on the drawing's requirement manifest with no FreeCAD and no SolidWorks, and
+refuses any plan number that disagrees with the model, the shop or the
+holding. The posted programs are stood in for by the recipe's own lines under
+the grbl post's tool-change block, so every check the recipe declares runs on
+them, and seeded faults show each check catches what it guards.
+"""
+
+from __future__ import annotations
+
+import copy
+import tomllib
+from pathlib import Path
+
+import pytest
+
+import _cam_programs
+import _gcode
+import _process_plans
+import cam_nc
+import dt_cone_gear_tl_keyed_arbor_spec as spec
+import export_features
+
+STEM = "dt_cone_gear_tl_keyed_arbor"
+SHOP = _process_plans.load_shop()
+PLAN = tomllib.loads(_process_plans.plan_path(STEM).read_text(encoding="utf-8"))
+RECIPE = _cam_programs.load_recipe(STEM)
+FEATURES = export_features.requirement_manifest(STEM)
+IN = 25.4
+
+
+def _context(plan: dict | None = None) -> dict:
+    return RECIPE.context(FEATURES, plan or PLAN, SHOP, "arbor.step")
+
+
+@pytest.fixture(scope="module")
+def context() -> dict:
+    return _context()
+
+
+def _post(ctx: dict, out: Path) -> None:
+    """Each program as the runtime posts it: the grbl preamble, an M6 block
+    (M5, the operator's %msg, M6, M3) where the program loads its tool, else
+    the M3 alone, then its lines, the feeds in in/min."""
+    jobs = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
+    lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
+    for name, keys in RECIPE.PROGRAMS:
+        text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54"]
+        for key in keys:
+            job = jobs[key]
+            number = ctx["numbers"][job["tool"]]
+            if name in RECIPE.LOAD_FIRST_TOOL:
+                text += [
+                    "M5",
+                    f"%msg TOOL CHANGE: T{number} {ctx['names'][job['tool']]}, SET SPINDLE TO {job['rpm']:g} RPM",
+                    f"M6 T{number}",
+                ]
+            text.append(f"M3 S{job['rpm']:g}")
+            text += [
+                line.format(feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}")
+                for line in lines_of[key]
+            ]
+        text += ["M5", "G17 G90", "M2"]
+        (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
+
+
+def _findings(ctx: dict, out: Path) -> list:
+    return cam_nc.verify(RECIPE.expectations(ctx), out)
+
+
+def test_context_reads_the_model_and_the_shop(context) -> None:
+    assert context["numbers"] == {"em-quarter": 1, "em-one": 2}
+    names = [name for name, _keys in RECIPE.PROGRAMS]
+    assert names[:2] == [
+        "dt-cone-gear-tl-keyed-arbor-01-flat",
+        "dt-cone-gear-tl-keyed-arbor-02-keyseat",
+    ]
+    assert names[2:] == [
+        f"dt-cone-gear-tl-keyed-arbor-{k + 3:02d}-walls-{round(w * 10000):04d}"
+        for k, w in enumerate(PLAN["parameters"]["wall_widths_in"])
+    ]
+    # The walls step no wider than note 1's clearance band, so the first
+    # program the key enters leaves it inside the band.
+    steps = {
+        round(b - a, 6) for a, b in zip(RECIPE.WALL_WIDTHS_IN, RECIPE.WALL_WIDTHS_IN[1:])
+    }
+    assert steps == {round(spec.KEY_CLEARANCE_MM[1] / IN, 6)}
+    # The keyseat's floor gives S mid-band on the seat's nominal.
+    s_low, s_high = FEATURES["features"]["keyseat"]["s"]
+    floor = PLAN["parameters"]["keyseat_floor_z_mm"]
+    assert floor + spec.SEAT_DIA == pytest.approx((s_low + s_high) / 2, abs=1e-3)
+
+
+def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -> None:
+    _post(context, tmp_path)
+    assert _findings(context, tmp_path) == []
+    times = cam_nc.cycle_times(RECIPE.expectations(context), tmp_path)
+    assert set(times) == {name for name, _keys in RECIPE.PROGRAMS}
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "detail"),
+    [
+        ("arbor_length_mm", 76.0, "arbor_length_mm"),
+        ("grip_inset_mm", 50.0, "grip_inset_mm"),
+        ("jaw_top_over_seat_mm", 6.0, "jaw_top_over_seat_mm"),
+        ("flat_z_mm", 1.6, "flat_z_mm"),
+        ("neck_inprocess_max_in", 0.51, "neck"),
+        ("flat_entry_x_mm", -31.0, "flat_entry_x_mm"),
+        ("flat_pass_y_mm", 0.5, "flat_pass_y_mm"),
+        ("flat_pass_y_mm", 4.3, "flat_pass_y_mm"),
+        ("em_quarter_projection_mm", 8.0, "em_quarter_projection_mm"),
+        ("keyseat_floor_z_mm", -1.0, "keyseat_floor_z_mm"),
+        ("keyseat_entry_x_mm", -18.0, "keyseat_entry_x_mm"),
+        ("keyseat_level_count", 3, "keyseat_level_count"),
+        ("keyseat_level_mm", 0.36, "keyseat_level_mm"),
+        ("rough_width_mm", 1.55, "rough_width_mm"),
+        ("wall_widths_in", [0.0605, 0.0615], "wall_widths_in"),
+        ("em_one_projection_mm", 10.0, "em_one_projection_mm"),
+    ],
+)
+def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError, match=detail):
+        _context(plan)
+
+
+def _seed(ctx: dict, key: str, pick, change) -> dict:
+    """``ctx`` with the first line of operation ``key`` that ``pick`` accepts
+    replaced by ``change(line)``."""
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == key)
+    index = next(i for i, line in enumerate(lines) if pick(line))
+    lines[index] = change(lines[index])
+    return seeded
+
+
+@pytest.mark.parametrize(
+    ("key", "pick", "change", "check"),
+    [
+        # The flat run on past its end into the grip.
+        (
+            "flat",
+            lambda line: line.startswith("G1 X-39.751"),
+            lambda line: line.replace("X-39.751", "X-40.500"),
+            "keep_out",
+        ),
+        # The flat cut short of its end.
+        (
+            "flat",
+            lambda line: line.startswith("G1 X-39.751"),
+            lambda line: line.replace("X-39.751", "X-37.000"),
+            "cleared",
+        ),
+        # The keyseat's end radius run into the shoulder.
+        (
+            "keyseat",
+            lambda line: line.startswith("G1 X-22.860"),
+            lambda line: line.replace("X-22.860", "X-23.600"),
+            "keep_out",
+        ),
+        # A walls program's wall cut wider than its width.
+        (
+            "walls_0605",
+            lambda line: line.startswith("G1 X-15.240"),
+            lambda line: "G1 X-15.240 Y0.290 F{feed}",
+            "bounds",
+        ),
+        # The last level taken deeper than the floor.
+        (
+            "keyseat",
+            lambda line: line.startswith("G1 Z-1.092"),
+            lambda line: line.replace("Z-1.092", "Z-1.150"),
+            "depth",
+        ),
+        # The way down rapided into the pilot.
+        (
+            "keyseat",
+            lambda line: line.startswith("G1 Z-0.273"),
+            lambda line: "G0 Z-0.273",
+            "rapid",
+        ),
+    ],
+)
+def test_a_seeded_fault_in_a_program_is_caught(
+    context, tmp_path, key, pick, change, check
+) -> None:
+    seeded = _seed(context, key, pick, change)
+    _post(seeded, tmp_path)
+    assert check in {finding.check for finding in _findings(seeded, tmp_path)}

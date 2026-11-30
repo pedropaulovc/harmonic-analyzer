@@ -88,6 +88,16 @@ description = "24DP 20PA involute gear cutters #2 and #7"
 description = "1/16 HSS 2-flute DE end mill, 0/+.002"
 [tools.keyway-broach-1-16-a]  # F-keyway-broach
 description = "1/16 keyway broach, style A"
+# The owned 1.00 mm 2-flute end mills (inventory tools.endmills-1mm-2fl, a box
+# of four with green set collars): MHA-DT-03-TL-03's keyseat, roughed and its
+# walls cut to the key (owner ruling A2, 2026-11-30). The box label gives the
+# diameter and flutes only; flute_length_mm is the shortest a 1 mm end mill
+# is made with (2 D, stub length), over the keyseat's 1.09 mm depth.
+[tools.endmills-1mm-2fl]
+description = "1.00 mm 2-flute carbide end mill, 1/8 in shank, set collar"
+short = "1 mm end mill"
+diameter_mm = 1.0
+flute_length_mm = 2.0
 # Not bought (tool audit 2026-11-23, setting-mandrel-375): an offcut of the
 # 3/8 precision-ground bar ordered for MHA-DT-13 (stock-to-order.toml
 # stock.1018-or-1045-ground-round-3-8, +.0000/-.0008), ordered one mandrel

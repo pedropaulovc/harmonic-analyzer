@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 150 px/in. Top: from above (+X right, +Y up), the arbor between the vise jaws (schematic depth), its Ø.61 grip centred along them, X0 the thread end, Y0 the axis; the three passes of the 1/4 end mill over the flat (X-1.690 to -1.290) and the neck, dashed. Bottom left: from the front (looking +Y), the arbor on the 1 in parallel on edge (the vise bed at the bottom), the 1/4 end mill at Z+.067 over the grip, Z0 the seat's top; the fixed jaw behind, its top .2765 over Z0. Bottom right: a section through the flat (looking -X), the jaws on the grip at its equator, the parallel under it, the flat .05 deep. -->
+  <rect class="paper" x="0" y="0" width="760" height="440"/>
+  <text class="title" x="20" y="22">Setup 4, dt-cone-gear-tl-keyed-arbor-01-flat T1: the 1/4 end mill at the witness flat's plane (to scale, 150 px/in)</text>
+  <rect class="clamp" x="27.5" y="19.25" width="712.5" height="45"/>
+  <rect class="clamp" x="27.5" y="155.75" width="712.5" height="45"/>
+  <text class="label-on-clamp" x="35" y="34.25">fixed jaw (+Y)</text>
+  <text class="label-on-clamp" x="35" y="170.75">moving jaw</text>
+  <path class="part-kept" d="M560 91.47L489.88 91.47L489.88 96.5L480.5 96.5L480.5 89.38L452 89.38L452 81.81L420.5 81.81L420.5 84.5L417.5 84.5L417.5 72.88L366.5 72.88L366.5 64.25L113 64.25L113 155.75L366.5 155.75L366.5 147.12L417.5 147.12L417.5 135.5L420.5 135.5L420.5 138.19L452 138.19L452 130.62L480.5 130.62L480.5 123.5L489.88 123.5L489.88 128.53L560 128.53Z"/>
+  <rect class="part-removed" x="306.5" y="84.91" width="60" height="50.19"/>
+  <path class="hidden" d="M392 134L325.25 134"/>
+  <path class="hidden" d="M392 110L325.25 110"/>
+  <path class="hidden" d="M392 86L325.25 86"/>
+  <circle class="cutter" cx="325.25" cy="134" r="18.75"/>
+  <text class="datum-label" x="564" y="50">X0</text>
+  <line class="datum" x1="560" y1="56" x2="560" y2="80"/>
+  <path class="part-kept" d="M560 339.68L489.88 339.68L489.88 344.7L480.5 344.7L480.5 337.57L452 337.57L452 330.01L420.5 330.01L420.5 332.7L417.5 332.7L417.5 321.07L366.5 321.07L366.5 312.45L113 312.45L113 403.95L366.5 403.95L366.5 395.32L417.5 395.32L417.5 383.7L420.5 383.7L420.5 386.38L452 386.38L452 378.82L480.5 378.82L480.5 371.7L489.88 371.7L489.88 376.72L560 376.72Z"/>
+  <rect class="part-removed" x="306.5" y="312.45" width="60" height="7.5"/>
+  <rect class="fixture-support" x="-55" y="403.95" width="600" height="45"/>
+  <text class="label" x="-55" y="463.95">1 in parallel on edge (cut short), under the grip</text>
+  <path class="hidden" d="M27.5 288.52L740 288.52"/>
+  <text class="label" x="35" y="282.52">fixed jaw's top (behind, dashed)</text>
+  <rect class="cutter" x="306.5" y="249.95" width="37.5" height="70"/>
+  <text class="label" x="355.25" y="279.95">1/4 end mill, Z+{{process.flat_z_mm:in.4dot}}</text>
+  <line class="datum" x1="432.5" y1="330" x2="470" y2="330"/>
+  <text class="datum-label" x="477.5" y="334">Z0 the seat's top</text>
+</svg>

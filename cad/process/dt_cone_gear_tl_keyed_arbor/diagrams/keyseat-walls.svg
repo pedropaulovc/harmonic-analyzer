@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (+X right, +Y up), to scale at 500 px/in: the arbor from X-1.10 to X-.40 between the vise jaws (beyond the picture), the neck Ø.495, the shoulder at X-.950, the groove, the seat Ø.3758 to X-.720, the pilot Ø.275 to X-.530, the relief; the 1.00 mm end mill (Ø.0394) at the entry over the pilot, X-.600 on the -Y wall; its contour along the -Y wall, round the end radius centred at X-.900 and back along the +Y wall, dashed; the keyseat's outline .0625 wide. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 4, dt-cone-gear-tl-keyed-arbor-02-keyseat T2: the .0394 end mill's contour round the keyseat (to scale, 500 px/in)</text>
+  <path class="part-kept" d="M740 128.25L706.25 128.25L706.25 145L675 145L675 121.25L580 121.25L580 96.05L475 96.05L475 105L465 105L465 66.25L390 66.25L390 313.75L465 313.75L465 275L475 275L475 283.95L580 283.95L580 258.75L675 258.75L675 235L706.25 235L706.25 251.75L740 251.75Z"/>
+  <path class="part-removed" d="M580 174.38L490 174.38L474.38 190L490 205.62L580 205.62Z"/>
+  <path class="hidden" d="M640 195.28L490 195.28"/>
+  <path class="hidden" d="M490 195.28A5.28 5.28 0 0 1 490 184.72"/>
+  <path class="hidden" d="M490 184.72L640 184.72"/>
+  <circle class="cutter" cx="640" cy="195.28" r="9.84"/>
+  <line class="arrow" x1="615" y1="245" x2="515" y2="245"/>
+  <text class="label" x="640" y="70">.0394 end mill: down over the pilot at X{{process.keyseat_entry_x_mm:in.3dot}}</text>
+  <line class="leader" x1="640" y1="80" x2="640" y2="185.28"/>
+  <circle class="leader-dot" cx="640" cy="185.28" r="2"/>
+  <text class="label" x="400" y="340">end radius centred .050 from the shoulder (X-.9000)</text>
+  <line class="datum" x1="465" y1="25" x2="465" y2="55"/>
+  <text class="datum-label" x="469" y="30">shoulder X-.9500</text>
+</svg>
