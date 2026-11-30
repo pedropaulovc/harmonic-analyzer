@@ -1,9 +1,9 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 7
+major_version: 8
 ---
-# Traveler guidelines (machinist review v7)
+# Traveler guidelines (machinist review v8)
 
 The standard every process traveler (CNC setup sheet, manual-lathe traveler and
 saw/bench sheet) in this project is written to and reviewed against. Authors
@@ -514,6 +514,12 @@ paperwork and **not** a second engineering drawing:
     acceptance check, not provenance. `cad/scripts/printed_text.py` refuses
     both on every rendered sheet, text prechips prints from plan data
     included;
+    The sheet's shopping list is not provenance: the `To buy`, `Bought, not
+    received` and `To make` rows of the `This job` table, and the
+    `(to order)` / `(not received)` tag after a Tools-table item, are
+    derived from the shop inventory for every traveler and tell the builder
+    what the job still lacks before Setup 1. Never report them; an item on
+    hand prints no status at all;
   - sending the reader to the owner (owner 2026-11-29: "the machinist IS the
     owner"): "stop and tell the owner", "ask the owner", "owner decides". A
     failed check names the action (measure again, recut, scrap and remake,

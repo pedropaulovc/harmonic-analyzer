@@ -59,7 +59,7 @@ inventory = "../../config/shop-equipment"
 # cad/config/shop-equipment/measured-cuts.toml) prints ✓ (owner 2026-11-29:
 # mark the feed and speed, not an op per untested cut; Main 2026-11-29: the
 # mark is on the proven ones, derived, so a new measured record marks its ops).
-unproven_note = "Feeds and speeds without ✓ are starting values not yet proven on this machine; see the shop instructions, Chatter."
+unproven_note = "✓ = feed and speed proven on this machine; any other is a starting value (shop instructions, Chatter)."
 
 [standing]
 title = "Shop standing instructions"
@@ -77,7 +77,10 @@ rows = [
   ["Burrs", "File the burr off a milled or turned edge before that face goes down on parallels or against a jaw: a burr under the seat lifts the part and the next cut comes out thin."],
   # Owner 2026-11-29: the chatter sentence every untested cut's op repeated
   # moves here, once; the cut's speed is marked instead (unproven_note above).
-  ["Chatter / untested feeds and speeds", "Without ✓, a feed and speed is not yet proven here. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start (lathe: take the cut again) and note the cut and rpm in the logbook."],
+  # The sheet's unproven_note is the ✓ legend; this row gives only the chatter
+  # procedure and never re-defines ✓ (a traveler review read the two as a
+  # repeat under rule T18; Main 2026-11-30).
+  ["Chatter", "Listen through every run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start (lathe: take the cut again) and note the cut and rpm in the logbook."],
   # The finishing chemicals' hazards, once per product (owner 2026-11-29:
   # the maker's safety text belongs here, not in every op; a finishing op
   # prints only "Gloves, apron and goggles on"). Brownells Oxpho-Blue: its
