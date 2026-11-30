@@ -111,6 +111,9 @@ description = "MEDA 6045000 double-ended lathe boring bars for tool bits, 3/8 to
 description = "Shop-made keyed cutting arbor kit for the cone gears: MHA-DT-03-TL-03 arbor, TL-04 backing collars, TL-06 key and arbor nut"
 [tools.dt-cone-gear-round-arbor]  # MHA-DT-03 T024 TOOTH CUTTING SETUP; owner ruling 2026-11-20 (#2356, Option 2)
 description = "Shop-made round cutting arbor kit for T024: MHA-DT-03-TL-07 arbor, TL-08 backing collar and a McMaster 90480A009 #8-32 hex nut"
+[tools.dt-cone-gear-round-arbor-nut]  # inventory fixtures.dt-cone-gear-round-arbor-nut; MHA-DT-03-TL-07's #8-32 thread is accepted on it
+description = "#8-32 UNC hex machine screw nut, 11/32 across flats (McMaster 90480A009), the round arbor kit's nut"
+short = "#8-32 nut"
 [tools.dt-cone-gear-index-plate]  # MHA-DT-03 tooth indexing
 description = "Shop-made dividing-head index plate MHA-DT-03-TL-01 for the cone gears"
 [tools.dt-cone-tip-cutter-bar]  # MHA-DT-37 holder for the form cutter
