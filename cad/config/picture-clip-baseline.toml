@@ -42,7 +42,7 @@ findings = [
 [plans.dt_pinion_lift_rod]
 findings = [
   "LEADER | Op 120: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
-  "LEADER | Op 220: the far end crowned by the ball turner swept about its pivot on the axis. | Z0",
+  "LEADER | Op 210: the far end crowned by the ball turner swept about its pivot on the axis. | Z0",
 ]
 
 [plans.dt_pinion_pivot_block]
