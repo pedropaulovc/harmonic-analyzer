@@ -575,8 +575,8 @@ milling_cuts = [
 # per hole; the tool setter measures the tap guide at each file's M6, so no
 # program assumes its length.
 [[setups.operations]]
-instruction = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: stop; do not tap on this setup."
-instruction_detailed = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in, so the tap guide still reaches the wrench under the spindle. Over: stop; do not tap on this setup."
+instruction = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure each tap in the T-handle wrench from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in. Over: seat the tap's shank deeper in the wrench's jaws and measure again; still over, change to a shorter T-handle tap wrench with a centre hole in its top and repeat this check."
+instruction_detailed = "Stop check before ch-rocker-strap-tl-sub-plate-03-tap-clamp-1: measure the 4-40 and the #10-32 tap, each in the T-handle wrench, from its point to the wrench's centre hole (calipers or rule). Each must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in, so the tap guide still reaches the wrench under the spindle. Over: seat the tap's shank deeper in the wrench's jaws and measure again; still over, change to a shorter T-handle tap wrench with a centre hole in its top and repeat this check."
 
 [[setups.operations]]
 speed_kind = "other"

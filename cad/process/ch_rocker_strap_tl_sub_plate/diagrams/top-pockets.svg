@@ -24,14 +24,6 @@
   <line class="leader" x1="398" y1="136.2" x2="383" y2="136.2"/>
   <circle class="leader-dot" cx="383" cy="136.2" r="2"/>
   <text class="label-halo" x="400" y="140">counterbore (cut)</text>
-  <line class="leader" x1="62" y1="222" x2="65.4" y2="150"/>
-  <circle class="leader-dot" cx="65.4" cy="150" r="2"/>
-  <text class="label" x="20" y="234">jack (schematic) on a</text>
-  <text class="label" x="20" y="250">1-2-3 block lying flat</text>
-  <line class="leader" x1="672" y1="222" x2="674.6" y2="150"/>
-  <circle class="leader-dot" cx="674.6" cy="150" r="2"/>
-  <text class="label" x="740" y="234" text-anchor="end">jack (schematic) on a</text>
-  <text class="label" x="740" y="250" text-anchor="end">1-2-3 block on its 2 in side</text>
   <line class="leader" x1="228" y1="282" x2="118.5" y2="174"/>
   <circle class="leader-dot" cx="118.5" cy="174" r="2"/>
   <text class="label" x="230" y="290">1/8 in end mill, to scale, in clamp pocket 1 (X 1.0000)</text>

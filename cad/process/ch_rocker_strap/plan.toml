@@ -442,7 +442,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a nick in the other long edge 1/2 in from one end: the end mark. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer on both corners of the FENCE edge and both ends, and deburr the other edge: the blank seats flat, square to the fence and end stop (roots R.005 MAX)."
+instruction = "Saw {{process.quantity:d}} × {{process.blank_length_in:g}} in blanks from the {{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in flat, flat on the saw bed. Mark one long edge FENCE: it goes on the fence at every seating. File a nick in the other long edge 1/2 in from one end: the end mark. File a {{process.blank_edge_chamfer_min_in:.3dot}}–{{process.blank_edge_chamfer_max_in:.3dot}} × 45° chamfer on both corners of the FENCE edge and both ends, and deburr the other edge: the chamfers clear the fence's and end stop's R.005 MAX inside corners."
 feed = "saw arm lowered by hand"
 
 # ch-rocker-strap-01-rough-faces: face 1, M0 flip, face 2. Heights are fixed from the plate top (Z0), so
@@ -501,15 +501,13 @@ steps = [
   { kind = "action", text = "Mark the washer with a paint pen and keep it with the fixture: no other washer goes on the hub." },
 ]
 
-# Prove-out: the clamps, fence and end stop stand about .02 under the finish
-# face, and their heights are set by hand. One limit for all three, the
-# drawing's high limit on the fence and end stop. The clamp noses are read
-# with the first blank clamped, where they stand in use: an empty clamp
-# throws past where a blank stops it (panel review 2026-11-30).
-[[setups.operations]]
-steps = [
-  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air on the bare plate." },
-]
+# The clamps, fence and end stop stand about .02 under the finish face, and
+# their heights are set by hand. One limit for all three, the drawing's high
+# limit on the fence and end stop. The clamp noses are read with the first
+# blank clamped, where they stand in use: an empty clamp throws past where a
+# blank stops it (panel review 2026-11-30). Each file is proved in air on
+# its first blank by the standing instructions; no setup proves it
+# otherwise (traveler review r5).
 
 [[setups.operations]]
 steps = [
