@@ -160,6 +160,40 @@ status = "on_hand"
 pieces = 1
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 47: \"Lubricant for Polishing and Sharpening Stones, 4.5 FL. oz. Bottle\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\""]
 
+# Owned, added 2026-11-30 by the owner (Pedro): "add as also on hand", with
+# the three product pages linked. Each record states only what its page states.
+
+[consumables.vipers-venom]
+name = "Viper's Venom high-sulfur cutting oil, 12 oz"
+kind = "cutting_fluid"
+source = "https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz"
+sku = "6362"
+status = "on_hand"
+pieces = 1
+note = "High-sulfur, sulfur- and chlorine-fortified cutting oil for ferrous metals: tapping, threading, reaming and lathe work. Slightly stains ferrous metals."
+cite = ["LittleMachineShop, Cutting Oil, Vipers Venom, 12 oz., SKU 6362 (https://littlemachineshop.com/products/cutting-oil-vipers-venom-12-oz), read 2026-11-30: 'Superior high-sulfur cutting oil', 'For cutting all ferrous metals', 'Ideal for tapping, threading, reaming and lathe work', 'It is fortified with sulfur and chlorine to reduce metal pick-up, galling, and welding', 'It will cause only slight staining of ferrous metals'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
+[consumables.tap-magic-aluminum]
+name = "Tap Magic 20016A aluminum cutting fluid, 16 fl oz (454 ml), spout can"
+kind = "cutting_fluid"
+make = "Tap Magic"
+sku = "20016A"
+source = "https://www.amazon.com/dp/B00065VEUO"
+status = "on_hand"
+pieces = 1
+note = "Low-viscosity fluid for aluminium and other soft metals (non-staining); the page also says it serves drilling, tapping and milling on all metals."
+cite = ["Amazon B00065VEUO (https://www.amazon.com/dp/B00065VEUO), read 2026-11-30: 'Tap Magic 20016A' aluminum fluid with spout, 454 ml; Material 'Petroleum Distillate, Methyl Laurate, vegetable oil, Essential'; Viscosity 'Low viscosity'; 'Tap Magic Aluminum Cutting Fluid is an efficient choice for any work on aluminum. Unlike some other fluids on soft metals, it will not stain the surface of the work.'", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
+[consumables.grease-sta-plex-red]
+name = "Sta-Lube Sta-Plex Extreme Pressure premium red grease, 14 oz can"
+kind = "grease"
+make = "Sta-Lube"
+sku = "3191"
+source = "https://www.amazon.com/dp/B000M8O056"
+status = "on_hand"
+pieces = 1
+cite = ["Amazon B000M8O056 (https://www.amazon.com/dp/B000M8O056), read 2026-11-30: 'Sta-Lube Sta-Plex Extreme Pressure - 14-Ounce Can Premium Red Grease, 3191', Brand Sta-Lube", "Owner (Pedro) 2026-11-30: \"add as also on hand\""]
+
 [consumables.sanding-roll-soft-metals-220]
 name = "Clog- and water-resistant sanding roll for aluminum, soft metals and nonmetals, 2 in wide, 220 grit"
 kind = "abrasive_roll"
