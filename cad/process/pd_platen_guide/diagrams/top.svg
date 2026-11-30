@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" font-family="sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 650" width="780" height="650" font-family="sans-serif" font-size="13">
   <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 12.7000 mm across the jaws, 8.7630 mm above the stacks after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, shop endmill-carbide-3fl-1-2), drawn 28.45 mm out (half_mill_projection_mm) to a break line, the collet not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-guide-02-top's pass Y-6.850 (+X) at Z8.763, the same place in both views: its one level, from the thickest bar's top (height_raw_max_mm 9.0678); the pass least past the rail's edges (.500 mm past the moving-jaw side, 2.2 mm over that jaw's top); the first pass, Y1.950, hangs 8.30 mm over the fixed jaw. Hatched: what the cut takes, from 9.0678 mm above the stacks. The section is seen from the RIGHT end, the fixed jaw on the right. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 4 in long (fixtures.parallels-lms-6745), stacked 1 in + 1/2 in (riser_height_mm 38.1). -->
   <!-- Rule T22: the vise rod, 6 in of 1/8 in O1 drill rod (3.175 mm, 12.7 px), lies on a third 1.5 in stack (the two 3/4 in parallels, 12.7 px) against the moving jaw, along the blank's bottom edge; the moving jaw stands out by the rod, the moving-side 1 in + 1/2 in stack under the blank against that third stack. In the plan the rod is drawn to scale, 152.4 mm, centred in the jaws. -->
-  <rect class="paper" x="0" y="0" width="780" height="500"/>
+  <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-guide-02-top: U down, the top faced to the rough height (to scale, 4 px/mm)</text>
   <rect class="fixture-vise" x="146.5" y="470" width="243.5" height="14"/>
   <rect class="clamp" x="146.5" y="290.22" width="90" height="179.78"/>
@@ -49,4 +49,19 @@
   <circle class="leader-dot" cx="242.85" cy="430" r="2"/>
   <line class="leader" x1="438" y1="436" x2="246.85" y2="311.25"/>
   <circle class="leader-dot" cx="246.85" cy="311.25" r="2"/>
+  <!-- From the front, 1 px/mm: the vise (jaw and body schematic), the rail on its stacks, a jack screw (1/2 in body, schematic) on a 1-2-3 block (on its 1 x 3 face, 2 in high) under each end, .55 in (14 px) in. -->
+  <rect class="fixture-table" x="440" y="638" width="315.84" height="8"/>
+  <rect class="part-kept" x="460" y="517.83" width="275.84" height="8.76"/>
+  <rect class="fixture-vise" x="518.59" y="564.7" width="158.67" height="73.3"/>
+  <rect class="clamp" x="518.59" y="519.75" width="158.67" height="44.95"/>
+  <rect class="fixture-support" x="461.3" y="587.2" width="25.4" height="50.8"/>
+  <rect class="fixture-support" x="467.65" y="526.6" width="12.7" height="60.6"/>
+  <rect class="fixture-support" x="709.14" y="587.2" width="25.4" height="50.8"/>
+  <rect class="fixture-support" x="715.49" y="526.6" width="12.7" height="60.6"/>
+  <text class="title" x="20" y="521.83">From the front (1 px/mm): a jack screw</text>
+  <text class="label" x="20" y="537.83">on a 1-2-3 block under each end, .55 in</text>
+  <text class="label" x="20" y="553.83">in, run up finger-tight to the rail once</text>
+  <text class="label" x="20" y="569.83">the vise is closed</text>
+  <line class="leader" x1="300" y1="549.83" x2="467.65" y2="546.6"/>
+  <circle class="leader-dot" cx="467.65" cy="546.6" r="2"/>
 </svg>

@@ -116,6 +116,18 @@ SIZE_TOL_MM = 0.001
 TAPS = ("tap_1", "tap_2", "tap_3", "tap_4")
 
 
+def _printed_band(tap: dict[str, Any]) -> tuple[float, float]:
+    """A tap's station band as the drawing prints it: the nominal rounded to
+    the callout's places, plus and minus the half band. Tap 1's 2.0617 prints
+    as 2.06 ±.05, so its limits are 2.010-2.110, not the export's
+    2.0117-2.1117."""
+    lo, hi = tap["station"]
+    places = tap["precision"]["station"]
+    nominal = round(tap["station_nominal"] / IN, places) * IN
+    half = (hi - lo) / 2
+    return (nominal - half, nominal + half)
+
+
 def _plan_operations(plan: dict[str, Any]):
     for setup in plan["setups"]:
         yield from setup.get("operations", ())
@@ -368,7 +380,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "width": back["depth_ref"],
         "pitch": teeth["pitch_ref"],
         "xs": [tap["at"][0] for tap in taps],
-        "stations": [tap["station"] for tap in taps],
+        "stations": [_printed_band(tap) for tap in taps],
         "station_nominals": [tap["station_nominal"] for tap in taps],
         "inset": first["inset_nominal"],
         "inset_band": first["inset"],
@@ -473,12 +485,21 @@ def context(
     # Holds A and B leave the other end inside the jaws by this much.
     _agree(plan, "measure_inset_mm", p["measure_overhang_mm"] + jaw_w - length)
     # The windows the table prints: tap 1's tooth within half a pitch of its
-    # nominal station, inside its printed band.
-    _agree(plan, "tap_1_window_min_mm", g["station_nominals"][0] - half_pitch)
-    _agree(plan, "tap_1_window_max_mm", g["station_nominals"][0] + half_pitch)
+    # nominal station, cut back to its printed band where that is closer.
+    band_1 = g["stations"][0]
+    _agree(
+        plan,
+        "tap_1_window_min_mm",
+        max(g["station_nominals"][0] - half_pitch, band_1[0]),
+    )
+    _agree(
+        plan,
+        "tap_1_window_max_mm",
+        min(g["station_nominals"][0] + half_pitch, band_1[1]),
+    )
     if not (
-        g["stations"][0][0] <= p["tap_1_window_min_mm"]
-        and p["tap_1_window_max_mm"] <= g["stations"][0][1]
+        band_1[0] - SIZE_TOL_MM <= p["tap_1_window_min_mm"]
+        and p["tap_1_window_max_mm"] <= band_1[1] + SIZE_TOL_MM
     ):
         raise ValueError("tap 1's window is not inside its printed station band")
     for k, band in enumerate(g["stations"], 1):
@@ -553,8 +574,8 @@ def context(
     _agree(plan, "drill_tip_over_stack_mm", h_min + tip)
     if -tip >= h_min:
         raise ValueError("the drill's point breaks out through the tooth crest")
-    # The taps stop with their point at the drill's shallowest shoulder: the
-    # bottoming tap's 1-1.5 pitch lead leaves the full thread in its band.
+    # The plug tap stops with its point at the drill's shallowest shoulder;
+    # the bottoming tap's stop is the plan's .110 plus its counted chamfer.
     _agree(plan, "tap_point_depth_mm", g["drill_depth"][0])
     spot_rpm, spot_feed = _setting(plan, shop, "hole spot")
     drill_rpm, drill_feed = _setting(plan, shop, "hole drill")
