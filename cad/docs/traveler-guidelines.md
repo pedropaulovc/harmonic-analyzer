@@ -210,7 +210,8 @@ still asks of every hole whether the sheet's route drills it in solid.
   tag, mill cert or order against the material the Stock/Material line
   already names is such a repeat (owner 2026-11-30); the Stock/Material line
   carries the full spec (grade, condition or hardness, faces used as
-  supplied) instead.
+  supplied) instead. A reading a later op uses (a gauge pin's actual size
+  written down to set a bore's window) is not a re-check.
 
 ---
 
