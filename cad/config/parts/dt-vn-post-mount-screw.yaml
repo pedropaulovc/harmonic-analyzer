@@ -23,4 +23,6 @@ dt-vn-post-mount-screw:
   # dt_vn_post_mount_screw_spec owns the raised post's 3.74 in reference cut length.
   # Cut each screw to its matched post/platform hole, never proud;
   # a fixed 3.74 in batch cut is not the acceptance rule.
-  # Supplier thread length is not established; check actual engagement.
+  # Threaded full length as supplied (MSC's product photograph of 40923906 and
+  # the maker's 1464MSL "Fully Threaded" listings, read 2026-11-30; the MSC
+  # drawing's 1.500 is ASME B18.6.3's minimum full thread): see _msc_40923906.

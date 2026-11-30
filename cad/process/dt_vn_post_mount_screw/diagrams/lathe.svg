@@ -1,24 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, a section through the screw's axis from above (the cross-slide at the bottom), to scale at 300 px/in: the bought 1/4-20 x 4 fillister screw (MSC 40923906), the head Ø.414 x .237 (cad.head_dia_ref, cad.head_length_mm; MSC's largest), its dome drawn from the skirt's .80 of the head height, the slot not drawn; the plain 1/4 shank (process.shank_dia_mm) in the 6 in 3-jaw, the under-head face .45 (process.head_out_in, 135 px) out of the jaw fronts; the rest of the shank dashed, running on into the chuck and the spindle bore. The jaws' and the chuck body's sizes are schematic (not on record). The chamfer drawn at its .008 aim (2.4 px), hatched. The AL's TCMT insert, 1/4 IC (a .433 edge, 130 px), its nose on the near side of the under-head edge, its leading edge in the under-head face's plane, the holder's 3/8 shank below it ending in a break line; the insert's chuck-side corner .375 from the nose, so about .075 off the jaw fronts. -->
+  <!-- Hand picture, a section through the screw's axis from above (the cross-slide at the bottom), to scale at 300 px/in: the bought 1/4-20 x 4 fillister screw (MSC 40923906, threaded full length; the thread form is not drawn, the shank drawn at its 1/4 major, 75 px), the head Ø.414 x .237 (cad.head_dia_ref, cad.head_length_mm; MSC's largest), its dome drawn from the skirt's .80 of the head height, the slot not drawn. The threaded split bush Ø.50 x .45 (process.bush_dia_in, process.bush_length_in; 150 x 135 px), sectioned, the screw run into it with the under-head face .25 (process.head_gap_in, 75 px) off its face; the bush in the 6 in 3-jaw on .25 (process.bush_grip_in, 75 px), its face .20 (process.bush_out_in, 60 px) out of the jaw fronts, so the jaw fronts stand .45 (135 px) behind the under-head face. The rest of the screw dashed, running on into the chuck and the spindle bore. The jaws' and the chuck body's sizes are schematic (not on record). The chamfer drawn at its .008 aim (2.4 px), hatched. The AL's TCMT insert, 1/4 IC (a .433 edge, 130 px), its nose on the near side of the under-head edge, its leading edge in the under-head face's plane, the holder's 3/8 shank below it ending in a break line; the insert's chuck-side corner .375 from the nose, about .075 off the jaw fronts, and its trailing edge .348 off the axis over the bush's face, clear of the bush's .25 radius. -->
   <rect class="paper" x="0" y="0" width="760" height="460"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AL's nose on the head's under-head edge, compound at 45° (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 2, Op 80: the AL's nose on the head's under-head edge, compound at 45° (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="90" y="64" width="60" height="312"/>
   <line class="centre-line" x1="20" y1="220" x2="560" y2="220"/>
   <line class="hidden" x1="20" y1="182.5" x2="150" y2="182.5"/>
   <line class="hidden" x1="20" y1="257.5" x2="150" y2="257.5"/>
-  <rect class="clamp" x="150" y="85" width="150" height="97.5"/>
-  <rect class="clamp" x="150" y="257.5" width="150" height="97.5"/>
+  <rect class="clamp" x="150" y="85" width="150" height="60"/>
+  <rect class="clamp" x="150" y="295" width="150" height="60"/>
   <rect class="part-kept" x="150" y="182.5" width="285" height="75"/>
+  <rect class="clamp" x="225" y="145" width="135" height="37.5"/>
+  <rect class="clamp" x="225" y="257.5" width="135" height="37.5"/>
   <path class="part-kept" d="M435 160.3L437.4 157.9L491.9 157.9Q506.1 175 506.1 220Q506.1 265 491.9 282.1L437.4 282.1L435 279.7Z"/>
   <path class="part-removed" d="M435 157.9L437.4 157.9L435 160.3Z"/>
   <path class="part-removed" d="M435 282.1L437.4 282.1L435 279.7Z"/>
   <path class="cutter" d="M436 281.1L436 411.1L323.4 346.1Z"/>
   <path class="cutter" d="M323.4 346.1L436 411.1L436 430L430 436L442 442L436 448L323.4 448L329.4 442L317.4 436L323.4 430Z"/>
   <line class="arrow" x1="470" y1="340" x2="500" y2="370"/>
-  <line class="dims" x1="300" y1="70" x2="435" y2="70"/>
-  <line class="dims" x1="300" y1="62" x2="300" y2="78"/>
+  <line class="dims" x1="360" y1="70" x2="435" y2="70"/>
+  <line class="dims" x1="360" y1="62" x2="360" y2="78"/>
   <line class="dims" x1="435" y1="62" x2="435" y2="78"/>
-  <text class="label" x="367.5" y="56" text-anchor="middle">{{process.head_out_in:.2dot}} out of the jaw fronts</text>
+  <text class="label" x="397.5" y="58" text-anchor="middle">{{process.head_gap_in:.2dot}}</text>
+  <line class="dims" x1="300" y1="44" x2="360" y2="44"/>
+  <line class="dims" x1="300" y1="36" x2="300" y2="52"/>
+  <line class="dims" x1="360" y1="36" x2="360" y2="52"/>
+  <text class="label" x="330" y="40" text-anchor="middle">{{process.bush_out_in:.2dot}}</text>
+  <text class="label" x="450" y="56">{{process.head_gap_in:.2dot}}: under-head face to bush face</text>
+  <text class="label" x="450" y="72">{{process.bush_out_in:.2dot}}: bush face to jaw fronts</text>
   <text class="label" x="530" y="290">under-head edge {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}}</text>
   <text class="label" x="530" y="306">× 45°, hatched, all round</text>
   <line class="leader" x1="526" y1="286" x2="437" y2="281.5"/>
@@ -28,12 +36,12 @@
   <text class="label" x="520" y="420">AL, its nose on the edge</text>
   <line class="leader" x1="516" y1="416" x2="436" y2="395"/>
   <circle class="leader-dot" cx="436" cy="395" r="2"/>
-  <text class="label" x="20" y="46">3-jaw's jaws on the plain</text>
-  <text class="label" x="20" y="62">shank (schematic)</text>
-  <line class="leader" x1="150" y1="60" x2="210" y2="85"/>
-  <circle class="leader-dot" cx="210" cy="85" r="2"/>
-  <text class="label" x="20" y="430">shank on into the chuck and the spindle bore;</text>
-  <text class="label" x="20" y="446">its thread starts 2.50 under the head</text>
+  <text class="label" x="20" y="46">split bush tapped 1/4-20, in the</text>
+  <text class="label" x="20" y="62">3-jaw on {{process.bush_grip_in:.2dot}}, nick at jaw 1</text>
+  <line class="leader" x1="200" y1="66" x2="292" y2="160"/>
+  <circle class="leader-dot" cx="292" cy="160" r="2"/>
+  <text class="label" x="20" y="430">the screw, threaded full length, on into the chuck</text>
+  <text class="label" x="20" y="446">and the spindle bore; no jaw touches it</text>
   <line class="leader" x1="60" y1="418" x2="60" y2="257.5"/>
   <circle class="leader-dot" cx="60" cy="257.5" r="2"/>
 </svg>

@@ -78,9 +78,10 @@ THREAD_DIA_MM, STOCK_LENGTH_MM, HEAD_H_MM, _HEAD_DIA, _PITCH = FILLISTER_SIZE
 # Catalog-family recipe values (skirt .189600 in / 4.815840 mm, slot width
 # .055890 in / 1.419606 mm, depth .083835 in / 2.129409 mm) fall outside source
 # skirt/slot bands and are not relabeled with supplier limits on installed
-# surfaces. This part restores the plain shank above the 1.500 in factory
-# thread (FACTORY_THREAD_START_MM). Head OD .414, height .237, and stock length
-# 4.000 match source upper limits.
+# surfaces. The screw is threaded full length, as the recipe models it
+# (_msc_40923906: MSC's product photograph, the maker's 1464MSL listing); the
+# drawing's 1.500 thread is B18.6.3's minimum. Head OD .414, height .237, and
+# stock length 4.000 match source upper limits.
 SUPPLIER_STOCK_CONFIGURATION = "SupplierMaxLimitEnvelope"
 SUPPLIER_STOCK_FEATURE = "SupplierMaxLimitProfile"
 # Sheet 2 caption: supplier limits for reference only; sheet 1 controls the
@@ -144,7 +145,7 @@ SUPPLIER_PROFILE_DIMENSIONS = (
     ),
     SupplierProfileDimension(
         "SupplierThreadLength", SUPPLIER_THREAD_LENGTH, (14, 13), 11,
-        callout="FACTORY PARTIAL THREAD",
+        callout="MIN FULL THREAD",
     ),
 )
 # Nominal-designation carrier (not an eighth source size/band): measures the
@@ -221,12 +222,14 @@ FLOOR_HIGH_MM = (post.BLOCK_HEIGHT + _POST_HEIGHT_DEVIATIONS[1]) - (
     post.ATTACHMENT_CBORE_DEPTH + _CBORE_DEPTH_DEVIATIONS[0]
 )
 PLATE_THIN_MM = platform.PLATE_THICKNESS - PLATE_STOCK_BAND_MM
-# The factory thread runs SUPPLIER_THREAD_LENGTH up from the supplied tip; the
-# shank above it is plain.  Even on the lowest floor the plate's tapped hole
-# sits wholly below the thread start, so only full thread engages it.
-FACTORY_THREAD_START_MM = STOCK_LENGTH_MM - _T  # 2.500 in under the head
-if FACTORY_THREAD_START_MM >= FLOOR_LOW_MM:
-    raise ValueError("the plain shank reaches the platform's tapped hole")
+# The supplied screw is threaded full length (_msc_40923906).  B18.6.3 lets a
+# 4 in machine screw carry as little as SUPPLIER_THREAD_LENGTH of full thread
+# up from its tip, so a screw at that minimum starts its thread this far under
+# the head.  Even then, on the lowest floor the plate's tapped hole sits wholly
+# below the thread start, so only full thread engages it.
+MIN_THREAD_START_MM = STOCK_LENGTH_MM - _T  # 2.500 in under the head
+if MIN_THREAD_START_MM >= FLOOR_LOW_MM:
+    raise ValueError("a minimum-thread screw's plain shank reaches the platform's tapped hole")
 PLATE_THICK_MM = platform.PLATE_THICKNESS + PLATE_STOCK_BAND_MM
 
 # Rule 18 wants 1.5D and #1019's 0.90D target is not met; the owner ruling of

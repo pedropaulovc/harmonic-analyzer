@@ -95,13 +95,22 @@ def test_no_fixed_cut_length_fits_both_in_band_corners() -> None:
     assert spec.FIXED_CUT_LENGTH_EXISTS is False
 
 
-def test_only_the_factory_thread_reaches_the_tapped_plate() -> None:
-    """MSC threads 1.500 in up from the supplied tip; the shank above is plain.
-    Even on the lowest floor the plate's tapped hole lies below the thread
-    start, so the engagement chain counts full thread only."""
-    assert spec.FACTORY_THREAD_START_MM == pytest.approx((4.000 - 1.500) * IN)
-    assert spec.FACTORY_THREAD_START_MM < spec.FLOOR_LOW_MM
-    assert spec.FACTORY_THREAD_START_MM < spec.CUT_LENGTH_MM
+def test_even_a_minimum_thread_screw_puts_full_thread_in_the_plate() -> None:
+    """MSC threads the screw full length; B18.6.3 allows a 4 in screw as
+    little as 1.500 in of full thread up from its tip. Even then, on the
+    lowest floor the plate's tapped hole lies below the thread start, so the
+    engagement chain counts full thread only."""
+    assert spec.MIN_THREAD_START_MM == pytest.approx((4.000 - 1.500) * IN)
+    assert spec.MIN_THREAD_START_MM < spec.FLOOR_LOW_MM
+    assert spec.MIN_THREAD_START_MM < spec.CUT_LENGTH_MM
+
+
+def test_the_model_threads_the_whole_shank() -> None:
+    """The supplied screw is threaded full length (MSC's product photograph,
+    the maker's 1464MSL listing): the part keeps the recipe's full-shank
+    thread and restores no plain shank."""
+    assert "PlainShank" not in part.SUPPLIER_SOLID_FEATURES
+    assert "ThreadGroove" in part.SUPPLIER_SOLID_FEATURES
 
 
 def test_cut_length_prints_as_a_reference_without_a_band() -> None:

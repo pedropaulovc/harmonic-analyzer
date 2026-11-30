@@ -3,15 +3,18 @@ r"""MSC 40923906 -- 1/4-20 x 4 in zinc-plated steel slotted fillister screw.
 Value Collection, MSC Industrial Supply: SAE J82 steel, zinc, ASME B18.6.3.
 The selected catalog identity and 4 in under-head length come from MSC's
 primary search result for https://www.mscdirect.com/product/details/40923906.
-The direct product-page read returned HTTP 403; no manufacturer part
-number, threaded length, stock price or live inventory is asserted.
+The product page read live on 2026-11-30 gives Mfr# 1464MSL and no thread
+length; MSC's product photograph shows the thread running up to the head,
+and 1464MSL is listed "Fully Threaded" (``_msc_40923906``).  No stock price
+or live inventory is asserted.
 
 This is a catalog-only ideal native model, not vendor CAD or a measured
 replica.  The head retains the existing ASME B18.6.3 1/4 maxima (height
 0.237 in, diameter 0.414 in).  The supplied under-head length is 101.6 mm;
-MHA-DT-VN-61's builder alone cuts it to fit.  The 90280A* family laws for the
-head shape, slot, tip, runout and full-shank helical thread are retained as
-modeling conventions, not verified dimensions of the supplied screw.
+MHA-DT-VN-61's builder alone cuts it to fit.  The full-shank helical thread
+matches the supplied screw (threaded full length); the 90280A* family laws for
+the head shape, slot, tip and runout are retained as modeling conventions, not
+verified dimensions of the supplied screw.
 
 There is no vendor-model replica gate: the standalone run is catalog-only
 -- it builds the recipe, checks its mass properties are sane and saves it
