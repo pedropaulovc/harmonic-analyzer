@@ -94,6 +94,9 @@ CENTRE_DRILL = {
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
+# The Fisher tap guide's overall length, 3 1/8 in (its sellers' size,
+# cad/config/shop-equipment/ tools.tap-guide-fisher).
+TAP_GUIDE_OAL_MM = 3.125 * IN
 # Face passes start and finish with the cutter this far clear of the part's
 # ends, and end passes this far clear of its faces, so every plunge and
 # stepover link is in the air beside it.
@@ -669,6 +672,27 @@ def context(
     _agree(plan, "z_touch_right_x_mm", _mid(list(jaws_b_lo)))
     if not jaws_b_hi[0] <= p["z_touch_right_x_mm"] <= jaws_b_lo[1]:
         raise ValueError("mg-wheel-bar-04-right's Z touch-off is not over the jaws for every blank")
+    # Setup 3's hand taps under the spring tap guide: the stack's ceiling is
+    # the spindle-to-table maximum less the tool-change clearance, the vise
+    # bed, the stacks, the thickest bar and the collet's gauge, rounded down
+    # to .01 in; the tap's reach in its wrench is that less the guide's
+    # overall length, rounded down to .01 in.
+    machine = shop["machines"]["pm-30mv"]
+    stack = (
+        machine["spindle_to_table_mm"][1]
+        - shop["limits"]["tool_change_clearance_mm"]
+        - p["vise_bed_height_mm"]
+        - p["riser_height_mm"]
+        - depth_hi
+        - p["r8_collet_gauge_mm"]
+    )
+    stack = math.floor(stack / 0.254 + 1e-9) * 0.254
+    _agree(plan, "tap_stack_max_mm", stack)
+    _agree(
+        plan,
+        "tap_wrench_reach_max_mm",
+        math.floor((stack - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
+    )
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
