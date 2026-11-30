@@ -47,9 +47,15 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
+from _feature_requirements import part_metadata, requirement
+from _gtol_cylinder import CylinderFace
+from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
+from _printed_limits import limits
+from _printed_tolerance import printed_band_mm
 from _session import run_build
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -118,6 +124,263 @@ LENGTH_SPANS_Z: dict[str, tuple[float, float, int]] = {
 }
 LENGTH_BASE = 0.012
 LENGTH_TIER = 0.009
+
+# Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
+# part frame (axis +Z through origin; the grip's end face at z = 0 is the
+# length datum every printed station runs from; the thread's end at
+# ARBOR_END_Z). The diameters tile the arbor end to end: the grip (outer), the
+# Ø.40 neck, the seat (a REF matched to T024's bore, note 1), the pilot, the
+# thread relief and the #8-32 thread blank (its class 2A major, ASME B1.1, the
+# title block's THREADS UNC/UNF CLASS 2A/2B). The shoulder relief groove cuts
+# into the seat at the shoulder; the seat's end root is a fillet at its step
+# to the pilot. The groove's floor and the pilot share Ø.22: each selector
+# names the station its face spans.
+# The sheet's one manufacturing note, the seat's matched fit.
+DRAWING_NOTES = spec.SHEET_NOTES
+_P = spec.DRAWING_PRECISION_BY_NAME
+_U = spec.UNIT
+_Z = [0.0, 0.0, 1.0]
+_ON_AXIS = [0.0, 0.0, 0.0]
+# The thread runs from the relief's end to the arbor's end, both printed .XX
+# stations from the grip's end face: its length holds both bands.
+_XX = printed_band_mm(2, unit=_U)
+_THREAD_SPAN_BAND = (spec.THREAD_LENGTH - 2.0 * _XX, spec.THREAD_LENGTH + 2.0 * _XX)
+part_metadata(
+    model_sources=("SECTIONS", "SHOULDER_Z", "OVERALL_LENGTH"),
+    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+)
+requirement(
+    "datum_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, -1.0), 0.0),),
+    requirements=("plane",),
+    fields={
+        "plane": ({"frame": "model", "axis": "z", "value": 0.0}, ("SECTIONS",)),
+        "outward": ([0.0, 0.0, -1.0], ("SECTIONS",)),
+    },
+)
+requirement(
+    "far_end",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.ARBOR_END_Z),),
+    requirements=("length",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": spec.ARBOR_END_Z},
+            ("ARBOR_END_Z",),
+        ),
+        "outward": (_Z, ("ARBOR_END_Z",)),
+        "length": (
+            limits(spec.OVERALL_LENGTH, _P["Overall"], unit=_U),
+            ("OVERALL_LENGTH", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "length_nominal": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH",)),
+        "length_from": ("datum_end", ("OVERALL_LENGTH",)),
+    },
+    precision={"length": _P["Overall"]},
+)
+requirement(
+    "shoulder",
+    kind="face",
+    faces=(PlanarFace((0.0, 0.0, 1.0), spec.SHOULDER_Z),),
+    requirements=("station",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "z", "value": spec.SHOULDER_Z},
+            ("SHOULDER_Z",),
+        ),
+        "outward": (_Z, ("SHOULDER_Z",)),
+        "station": (
+            limits(spec.SHOULDER_Z, _P["Shoulder"], unit=_U),
+            ("SHOULDER_Z", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "station_nominal": (spec.SHOULDER_Z, ("SHOULDER_Z",)),
+        "station_from": ("datum_end", ("SHOULDER_Z",)),
+    },
+    precision={"station": _P["Shoulder"]},
+)
+requirement(
+    "outer",
+    kind="diameter",
+    faces=(CylinderFace(spec.GRIP_DIA),),
+    requirements=("dia", "length"),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": ([0.0, spec.GRIP_LENGTH], ("GRIP_LENGTH",)),
+        "dia": (
+            limits(spec.GRIP_DIA, _P["GripDia"], unit=_U),
+            ("GRIP_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.GRIP_DIA, ("GRIP_DIA",)),
+        "length": (
+            limits(spec.GRIP_LENGTH, _P["GripLength"], unit=_U),
+            ("GRIP_LENGTH", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "length_nominal": (spec.GRIP_LENGTH, ("GRIP_LENGTH",)),
+        "length_from": ("datum_end", ("GRIP_LENGTH",)),
+    },
+    precision={"dia": _P["GripDia"], "length": _P["GripLength"]},
+)
+requirement(
+    "step_neck",
+    kind="diameter",
+    faces=(CylinderFace(spec.STANDOFF_DIA),),
+    requirements=("dia",),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": ([spec.GRIP_LENGTH, spec.SHOULDER_Z], ("GRIP_LENGTH", "SHOULDER_Z")),
+        "dia": (
+            limits(spec.STANDOFF_DIA, _P["StandoffDia"], unit=_U),
+            ("STANDOFF_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.STANDOFF_DIA, ("STANDOFF_DIA",)),
+    },
+    precision={"dia": _P["StandoffDia"]},
+)
+requirement(
+    "step_seat",
+    kind="diameter",
+    faces=(CylinderFace(spec.SEAT_DIA),),
+    requirements=("dia_ref", "diametral_clearance"),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": ([spec.SHOULDER_Z, spec.SEAT_END_Z], ("SHOULDER_Z", "SEAT_END_Z")),
+        "dia_ref": (spec.SEAT_DIA, ("SEAT_DIA",)),
+        "mate": (spec.BLANK.number, ("BLANK", "SEAT_MATE_TEXT")),
+        "diametral_clearance": (
+            list(spec.SEAT_CLEARANCE_MM),
+            ("SEAT_CLEARANCE_MM", "SEAT_CLEARANCE_TEXT"),
+        ),
+        "callout": (spec.SEAT_NOTE_FLAG, ("SEAT_NOTE_FLAG", "CALLOUTS_BELOW")),
+        "note": (spec.SHEET_NOTES, ("SHEET_NOTES",)),
+    },
+    precision={"dia_ref": _P["SeatDia"]},
+)
+requirement(
+    "step_pilot",
+    kind="diameter",
+    faces=(
+        CylinderFace(
+            spec.PILOT_DIA, contains_z_mm=(spec.SEAT_END_Z + spec.PILOT_END_Z) / 2.0
+        ),
+    ),
+    requirements=("dia",),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": ([spec.SEAT_END_Z, spec.PILOT_END_Z], ("SEAT_END_Z", "PILOT_END_Z")),
+        "dia": (
+            limits(spec.PILOT_DIA, _P["PilotDia"], unit=_U),
+            ("PILOT_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.PILOT_DIA, ("PILOT_DIA",)),
+        "callout": (spec.CALLOUTS_BELOW["PilotDia"], ("CALLOUTS_BELOW",)),
+    },
+    precision={"dia": _P["PilotDia"]},
+)
+requirement(
+    "step_relief",
+    kind="diameter",
+    faces=(CylinderFace(spec.RELIEF_DIA),),
+    requirements=("dia",),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": (
+            [spec.PILOT_END_Z, spec.RELIEF_END_Z],
+            ("PILOT_END_Z", "RELIEF_END_Z"),
+        ),
+        "dia": (
+            limits(spec.RELIEF_DIA, _P["ReliefDia"], unit=_U),
+            ("RELIEF_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.RELIEF_DIA, ("RELIEF_DIA",)),
+        "callout": (spec.RELIEF_CALLOUT, ("RELIEF_CALLOUT",)),
+    },
+    precision={"dia": _P["ReliefDia"]},
+)
+requirement(
+    "step_thread",
+    kind="diameter",
+    faces=(CylinderFace(spec.THREAD_MAJOR),),
+    requirements=("dia", "thread_length"),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": (
+            [spec.RELIEF_END_Z, spec.ARBOR_END_Z],
+            ("RELIEF_END_Z", "ARBOR_END_Z"),
+        ),
+        "dia": (
+            [spec.THREAD_MAJOR_MIN, spec.THREAD_MAJOR_MAX],
+            ("THREAD_MAJOR_MIN", "THREAD_MAJOR_MAX"),
+        ),
+        "dia_nominal": (spec.THREAD_MAJOR, ("THREAD_MAJOR",)),
+        "thread": (spec.THREAD_CALLOUT, ("THREAD_CALLOUT",)),
+        "thread_length": (
+            list(_THREAD_SPAN_BAND),
+            ("THREAD_LENGTH", "RELIEF_END_Z", "OVERALL_LENGTH", "UNIT"),
+        ),
+        "thread_length_nominal": (spec.THREAD_LENGTH, ("THREAD_LENGTH",)),
+        "thread_end": ("far_end", ("THREAD_LENGTH_EXPRESSION",)),
+        "thread_process": ("single_point", ("THREAD_CALLOUT",)),
+    },
+    precision={"dia": 4, "thread_length": _P["ReliefEnd"]},
+)
+requirement(
+    "groove",
+    kind="groove",
+    faces=(
+        CylinderFace(
+            spec.SHOULDER_GROOVE_DIA,
+            contains_z_mm=spec.SHOULDER_Z + spec.SHOULDER_GROOVE_WIDTH / 2.0,
+        ),
+    ),
+    requirements=("dia", "width", "corner_radius_max"),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": (_ON_AXIS, ("SECTIONS",)),
+        "span": (
+            [spec.SHOULDER_Z, spec.SHOULDER_Z + spec.SHOULDER_GROOVE_WIDTH],
+            ("SHOULDER_Z", "SHOULDER_GROOVE_WIDTH"),
+        ),
+        "dia": (
+            limits(spec.SHOULDER_GROOVE_DIA, _P["ShoulderGrooveDia"], unit=_U),
+            ("SHOULDER_GROOVE_DIA", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "dia_nominal": (spec.SHOULDER_GROOVE_DIA, ("SHOULDER_GROOVE_DIA",)),
+        "width": (
+            limits(spec.SHOULDER_GROOVE_WIDTH, _P["ShoulderGrooveWidth"], unit=_U),
+            ("SHOULDER_GROOVE_WIDTH", "UNIT", "DRAWING_PRECISION_BY_NAME"),
+        ),
+        "width_nominal": (spec.SHOULDER_GROOVE_WIDTH, ("SHOULDER_GROOVE_WIDTH",)),
+        "corner_radius_max": (
+            spec.SHOULDER_GROOVE_R,
+            ("SHOULDER_GROOVE_R", "CORNER_R_SUFFIX", "CALLOUTS_ABOVE"),
+        ),
+    },
+    precision={
+        "dia": _P["ShoulderGrooveDia"],
+        "width": _P["ShoulderGrooveWidth"],
+        "corner_radius_max": _P["ShoulderGrooveR"],
+    },
+)
+requirement(
+    "fillet_seat_end",
+    kind="fillet",
+    faces=(TorusFace(spec.PILOT_DIA / 2.0 + spec.SEAT_END_R, spec.SEAT_END_R),),
+    requirements=("radius_max",),
+    fields={
+        "axis": (_Z, ("SECTIONS",)),
+        "at": ([0.0, 0.0, spec.SEAT_END_Z], ("SEAT_END_Z",)),
+        "radius_max": (spec.SEAT_END_R, ("SEAT_END_R", "CORNER_R_SUFFIX")),
+        "radius_nominal": (spec.SEAT_END_R, ("SEAT_END_R",)),
+    },
+    precision={"radius_max": _P["SeatEndR"]},
+)
 
 
 def _sheet_points(
