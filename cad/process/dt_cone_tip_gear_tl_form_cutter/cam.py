@@ -432,6 +432,7 @@ def context(
         [f"{name}@0", "cleared", {"points": flat_points, "radius": r_em, "z": _r(face_z)}],
         [f"{name}@0", "keep_out", {"radius": r_em, "boxes": boxes}],
         [f"{name}@1", "rapids_clear", {"z_top": _r(face_z)}],
+        [f"{name}@1", "air_feed", {"z_top": _r(face_z)}],
         [
             f"{name}@1",
             "cleared",
