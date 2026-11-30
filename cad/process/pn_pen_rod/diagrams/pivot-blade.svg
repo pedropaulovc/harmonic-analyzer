@@ -7,8 +7,6 @@
   <rect class="part-rest" x="180" y="108" width="120" height="32"/>
   <rect class="clamp" x="180" y="272" width="120" height="42"/>
   <rect class="part-rest" x="180" y="240" width="120" height="32"/>
-  <text class="label" x="70" y="390">4-jaw (schematic) on the flats over packing strips;</text>
-  <text class="label" x="70" y="406">indicate each pair of flats within {{process.indicate_tir_in:.3dot}} TIR</text>
   <path class="part-kept" d="M396.52 140L396.52 240L20 240L17 235.83L20 231.67L17 227.5L20 223.33L17 219.17L20 215L17 210.83L20 206.67L17 202.5L20 198.33L17 194.17L20 190L17 185.83L20 181.67L17 177.5L20 173.33L17 169.17L20 165L17 160.83L20 156.67L17 152.5L20 148.33L17 144.17L20 140Z"/>
   <rect class="part-kept" x="396.52" y="158.33" width="208.28" height="63.35"/>
   <line class="centre-line" x1="10" y1="190" x2="740" y2="190"/>

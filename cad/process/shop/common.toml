@@ -976,6 +976,8 @@ description = "Happich Simichrome metal polish, 50 g tube"
 description = "3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
 [tools.pn-pen-rod-try-rod]
 description = "Pen rod MHA-PN-04 (its own traveler)"
+[tools.pn-pen-v-block-try-block]
+description = "Pen V-block MHA-PN-05 (its own traveler)"
 # The sheet blanks are snipped off their sheet or strip (the comb's .020
 # sheet, moved here from dt.toml; the MHA-PD-03 clip's .032 strip).
 # Ownership: cad/config/shop-equipment/tools-hand.toml

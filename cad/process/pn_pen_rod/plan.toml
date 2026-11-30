@@ -8,7 +8,8 @@
 #   .067 TAP WALL): face the top end, spot, drill 3/64, tap #0-80 with the
 #   plug then the bottoming tap from the tailstock centre.
 # - Turned round in the 4-jaw over the strips, indicated again, the pivot end out: face to
-#   the overall length, turn the Ø.125 pivot, square its shoulder corner with
+#   the overall length, turn the pivot to the finished pen V-block MHA-PN-05's
+#   pivot bore (drawing note 1: CLEARANCE .0030-.0085), square its shoulder corner with
 #   the 1/16 P1 blade (R.008 MAX; the AR insert's R0.4 nose cannot) and
 #   plunge the set-screw groove with it in three overlapping plunges.
 # - Bench: deburr, check, oil (FINISH: square as supplied; ends, pivot
@@ -93,13 +94,9 @@ square_mm = 5.0
 overall_in = 4.82
 top_station_in = 4.41
 pivot_len_in = 0.41
-# The groove's width, its end station less its station (.310-.320 less
-# .160-.170): .140-.160, gauged with the owned gauge blocks (.140, and .110
-# wrung to .050 for .160).
+# The groove's width is not toleranced on the drawing (only its .165 and .315
+# stations are): the .140 gauge block stands in it to read both stations (Op 250).
 groove_width_min_in = 0.140
-groove_width_max_in = 0.160
-groove_width_min_mm = 3.556
-groove_width_max_mm = 4.064
 # The 3/64 drill's depth: its point zeroed on a .100 gauge block held flat
 # on the faced top face over the spot (the No. 1 centre drill's pilot is the
 # 3/64 size, so the drill's corners meet no cone to touch); full diameter
@@ -218,8 +215,13 @@ name = "Aluminium soft jaws for the bench vise, magnetic, 5 in"
 ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauge .040 minus"
+name = "Minus pin gauges: .040, and around the pivot bore's size"
 ref = "pin-gauges-minus"
+
+[[tools]]
+id = "v-block"
+name = "Pen V-block MHA-PN-05, its pivot bore read and tried"
+ref = "pn-pen-v-block-try-block"
 
 [[tools]]
 id = "feelers"
@@ -256,7 +258,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe; pick up the blank only after the blade has stopped. Deburr both sawn ends with the file."
+instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe. File the burr off the sawn end that will be the pivot end: Op 120 reads L to it and Setup 3 sets its stickout from it. The other end is faced first, in Setup 2."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -321,7 +323,7 @@ tool = "tap-0-80-plug"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Spindle off, in low range. Swap the drill chuck for the dead centre. Pencil-mark the plug tap {{process.plug_tap_reach_in:.2dot}} from its point. Start {{cad.stud_tap_thread}} with it in the T-handle tap wrench, the dead centre's point seated in the wrench's top centre hole. Hold the chuck still with one hand and turn the wrench with the other, a drop of {{fluid.tap}} on the tap, backing off every half turn, the quill following; stop when the mark reaches the top face."
+instruction = "Spindle off, belt A. Swap the drill chuck for the dead centre. Pencil-mark the plug tap {{process.plug_tap_reach_in:.2dot}} from its point. Start {{cad.stud_tap_thread}} with it in the T-handle tap wrench, the dead centre's point seated in the wrench's top centre hole. Hold the chuck still with one hand and turn the wrench with the other, a drop of {{fluid.tap}} on the tap, backing off every half turn, the quill following; stop when the mark reaches the top face."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/top-tap.svg", alt = "The #0-80 plug tap in the T-handle wrench in the drilled hole, its pencil mark .15 from its point at the top face; the dead centre's point in the wrench's top centre hole. The blank and the tap's diameter to scale; the wrench and the dead centre schematic." }
 
@@ -358,7 +360,7 @@ instruction = "L under {{process.overall_in:.2dot}} + .02: too short to face bot
 [[setups]]
 machine_kind = "lathe"
 title = "Pivot end: face to length, turn the pivot, groove"
-uses = ["feelers"]
+uses = ["feelers", "v-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -408,16 +410,16 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Finish the pivot over the same length to Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}, aiming at Ø{{process.pivot_aim_dia_mm:in.4dot}}, miking between light passes."
+instruction = "Read MHA-PN-05's pivot bore with the minus pin gauges: the largest pin that enters is B; write it down. Finish the pivot over the same length to Ø(B − .0075)–(B − .0030), miking between light passes (the pin's .001 step taken off the note's .0030–.0085 clearance)."
 settings = "pn-lathe-ar-c360-turn"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"
-inspection = "Pivot Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}."
+inspection = "Pivot Ø(B − .0075)–(B − .0030); it slides into MHA-PN-05's pivot bore."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pivot_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Pivot under {{cad.pivot_dia_min_in:.4dot}}: scrap the blank and make another from Setup 1. Over {{cad.pivot_dia_max_in:.4dot}}: another light pass."
+instruction = "If the pivot is under B − .0075: scrap the blank and make another from Setup 1. If over B − .0030: another light pass, then Op 170's check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -453,13 +455,13 @@ cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Read the groove's floor with the calipers' jaw tips. Gauge its width with the gauge blocks: the {{process.groove_width_min_in:.3dot}} block's edge drops between its walls, the {{process.groove_width_max_in:.3dot}} (.110 wrung to .050) does not."
-inspection = "Groove Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}, {{process.groove_width_min_in:.3dot}}–{{process.groove_width_max_in:.3dot}} wide."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }, { gauge = "gauge-blocks-mitutoyo", band_mm = ["{{process.groove_width_min_mm}}", "{{process.groove_width_max_mm}}"] }]
+instruction = "Read the groove's floor with the calipers' jaw tips."
+inspection = "Groove Ø{{cad.groove_dia_min_in:.3dot}}–{{cad.groove_dia_max_in:.3dot}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.groove_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Groove floor over {{cad.groove_dia_max_in:.3dot}}: plunge again at all three Op 220 stations, .002 deeper on the radius (the floor about .004 smaller), then read again as Op 230. Floor under {{cad.groove_dia_min_in:.3dot}}, or the width outside {{process.groove_width_min_in:.3dot}}–{{process.groove_width_max_in:.3dot}}: scrap the blank and make another from Setup 1."
+instruction = "Groove floor over {{cad.groove_dia_max_in:.3dot}}: plunge again at all three Op 220 stations, .002 deeper on the radius (the floor about .004 smaller), then read again as Op 230. Floor under {{cad.groove_dia_min_in:.3dot}}: scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"

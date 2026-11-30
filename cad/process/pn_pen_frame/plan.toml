@@ -460,7 +460,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The set's parallels are 1/8 thick; do not use a stack thicker than .20 (in Setup 7 the window cutters run .020 below the stacks' top, .24 from each jaw). The blank lying flat on them, BK up, gripped across its ends: B against the FIXED jaw, T against the moving jaw, L to the LEFT, centred on the jaws. Each stack sits under an end, inside its .24 rail. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_thick_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
+holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The set's parallels are 1/8 thick. The blank lying flat on them, BK up, gripped across its ends: B against the FIXED jaw, T against the moving jaw, L to the LEFT, centred on the jaws. Each stack sits under an end, inside its .24 rail. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_thick_mm:in.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
 datum = "Program pn-pen-frame-05-back-face. `G54`: X0 the left face L, Y0 the fixed jaw's face (B), Z0 the stacks' top; +Y toward the fixed jaw."
 diagram = { file = "diagrams/front.svg", alt = "To scale, from above and across the jaws: the blank lying on stacked 1 + 1/2 in parallels under its two ends, gripped on B (fixed jaw) and T; the 1/2 in end mill on a middle pass skims the face up, the back face BK." }
 envelope = { x_span_mm = ["{{cad.right_face_width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.top_face_height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_thick_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", 9.017], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
@@ -629,10 +629,9 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "The 4-40 tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-
-[[setups.operations]]
-instruction = "Stop check before the tap file: measure the 4-40 tap in the T-handle wrench from its point to the wrench's centre hole (calipers, or the combination square's 12 in blade). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this frame, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Put the 4-40 tap in the T-handle tap wrench with the centre hole in its top (the tap guide's point seats in it). Measure it from the tap's point to that hole with the calipers or the combination square's 12 in blade."
+inspection = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, this frame, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: push the tap's shank further into the wrench's chuck and measure again."
+gauge_checks = "other"
 
 [[setups.operations]]
 speed_kind = "other"

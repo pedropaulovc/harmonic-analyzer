@@ -35,7 +35,8 @@
   <circle class="leader-dot" cx="310.20" cy="125.0" r="2"/>
   <rect class="fixture-support" x="578.5" y="206.8" width="20" height="83.8"/>
   <rect class="fixture-vise" x="150" y="290.6" width="590" height="10"/>
-  <text class="label" x="600" y="223">strap</text>
+  <text class="label" x="620" y="228">strap</text>
+  <line class="leader" x1="633" y1="216" x2="633" y2="207"/>
   <text class="label-halo" x="240" y="255">support block</text>
   <text class="label" x="604" y="267">screw jack,</text>
   <text class="label" x="604" y="283">5.0 in from the foot</text>

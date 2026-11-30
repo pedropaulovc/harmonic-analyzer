@@ -90,7 +90,7 @@ shoulder_aim_in = 0.32
 # Setup 6: the die's chamfered face first stops at .60, aimed short because
 # no die record gives the start chamfer (authored): a 1.5-thread chamfer at
 # 80 TPI (.019) leaves about .58 of full thread, a 3-thread one (.0375)
-# about .56, and Op 250 runs the die on a quarter turn at a time into the
+# about .56, and Op 230 runs the die on a quarter turn at a time into the
 # drawing's .57-.59; never within .04 of the shoulder's fillet at .70.
 die_stop_in = 0.6
 die_stop_max_in = 0.66
@@ -362,7 +362,7 @@ title = "Spigot: step-turn toward the chuck"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Thread end out, as in Setup 3: the eye's burrs filed off first; 3-jaw over a brass shim wrap on the head, the wrap trimmed to stay behind the jaw fronts; the thread end set {{process.spigot_stickout_mm:in.3dot}} in out of the jaw fronts with the calipers' depth rod (3 × the head's least Ø.245, the shop's limit for a step-turned hold); the head end toward the chuck."
+holding = "Thread end out, as in Setup 3: 3-jaw over a brass shim wrap on the head, the wrap trimmed to stay behind the jaw fronts; the thread end set {{process.spigot_stickout_mm:in.3dot}} in out of the jaw fronts with the calipers' depth rod (3 × the head's least Ø.245, the shop's limit for a step-turned hold); the head end toward the chuck."
 datum = "Z0 (carriage DRO) the thread end, touched with the AR tool. The shoulder is at Z−(the Op 80 length − {{process.shoulder_aim_in:.3dot}}), .025–.045 in out of the jaw fronts."
 diagram = { file = "diagrams/spigot.svg", alt = "To scale: the head in the 3-jaw over a shim wrap, the thread end .735 in out; the spigot turned to Ø.058 in .080 in steps toward the chuck; the AR tool's square left edge at the shoulder, .025–.045 in clear of the jaw fronts." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{process.spigot_stickout_mm}}", minimum_diameter_mm = "{{cad.step_turn_min_mm}}", support = "none", load_diameter_mm = "{{process.head_load_dia_mm}}" }
@@ -399,11 +399,7 @@ settings = "lathe-ar-c360"
 feed = "cross-slide handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 load_diameter_mm = "{{process.head_load_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Spindle stopped: mike the spigot at the thread end, the middle and by the shoulder, before the die."
-inspection = "Spigot Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #0-80 class 2A major)."
+inspection = "Spindle stopped, miked at the thread end, the middle and by the shoulder: spigot Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #0-80 class 2A major)."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
 
 [[setups.operations]]
@@ -420,7 +416,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished screw: the .58 full #0-80 thread, the Ø.24 x .32 head with its #54 eye .16 from the head end, 1.02 overall." }
+diagram = { file = "diagrams/die.svg", alt = "Op 210: the head in the bench vise's soft jaws, the spigot up; the #0-80 die in its die stock cutting down the spigot, half a turn on and a quarter back." }
 
 [[setups.operations]]
 fluid = "thread"
@@ -437,19 +433,16 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 fluid = "thread"
-instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 250 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
+instruction = "Cut down, half a turn on and a quarter back, until the calipers' depth rod from the spigot's end to the die's top face reads {{process.die_stop_in:.2dot}} − T: the chamfered face is then {{process.die_stop_in:.2dot}} from the end, aimed short of {{cad.thread_length_in:.2dot}} of full thread (the die's chamfered start cuts no full thread; Op 230 runs it on). Never past {{process.die_stop_max_in:.2dot}} (the shoulder is about .70 from the end). Back the die off."
 feed = "by hand, die stock"
-
-[[setups.operations]]
-instruction = "Calipers from the thread end to where the full thread stops."
-inspection = "Full thread {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}."
+inspection = "Calipers from the thread end to where the full thread stops: {{cad.thread_length_min_in:.2dot}}–{{cad.thread_length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thread_length_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "Run the MHA-PN-VN-53 #0-80 nut (the screw's mate) on by hand to the full thread's end: it runs on without forcing and without shake."
 
 [[setups.operations]]
-instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 230 again. Tight on the nut: close the die's adjusting screw an eighth of a turn, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
+instruction = "Full thread short: run the die on a quarter turn at a time, never past {{process.die_stop_max_in:.2dot}}, and read Op 210's check again. Tight on the nut: close the die's adjusting screw an eighth of a turn, run the die down again to the same stop and try again. Shake, a torn thread or a full thread over {{cad.thread_length_max_in:.2dot}}: scrap the screw and make another from Setup 1."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -462,6 +455,7 @@ instruction = "Take the burrs off the eye's two ends and the thread's start; bre
 instruction = "A .055 pin gauge through the eye: calipers from the head end to the pin's far side read {{process.eye_far_side_min_in:.4dot}}–{{process.eye_far_side_max_in:.4dot}} (the eye's station plus half the pin, .0275). Then the calipers' outside jaws across the head end and the shoulder face, the spigot beside the jaw."
 inspection = "Eye {{cad.cross_hole_station_min_in:.2dot}}–{{cad.cross_hole_station_max_in:.2dot}} from the head end; head {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}} long."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.cross_hole_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
+diagram = { file = "diagrams/inspect.svg", alt = "The finished screw: the .58 full #0-80 thread, the Ø.24 x .32 head with its #54 eye .16 from the head end, 1.02 overall." }
 
 [[setups.operations]]
 instruction = "Eye or head out of its limits: scrap the screw and make another from Setup 1."

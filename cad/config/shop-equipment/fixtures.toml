@@ -633,3 +633,11 @@ kind = "fixture"
 status = "to_make"
 supply = "shop_made"
 note = "Not made: the MHA-PN-04 pen rod (cad/process/pn_pen_rod/plan.toml). MHA-PN-03 Setups 7 and 8 try the hanger's slots on it."
+
+# --- MHA-PN-04 pen rod: the pivot is turned to the pen V-block's pivot bore (cad/process/pn_pen_rod/plan.toml)
+[fixtures.pn-pen-v-block-try-block]
+name = "Pen V-block MHA-PN-05, made first by its own traveler"
+kind = "fixture"
+status = "to_make"
+supply = "shop_made"
+note = "Not made: the MHA-PN-05 pen V-block (cad/process/pn_pen_v_block/plan.toml). MHA-PN-04 Setup 3 reads its pivot bore and turns the pivot to it (drawing note 1)."

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- Setup 6, Op 210, the bench vise from the front, the screw to scale at 150 px/in: head Ø.245 (36.75 px) and .32 long (48 px), .20 of it above the soft jaws; the spigot Ø.058 (8.7 px) .70 long (105 px) up from the shoulder. The die stock (with the #0-80 die in it, 13/16 x 1/4 in: 122 x 37.5 px) and its handles are schematic: handles cut short on break lines. The spigot inside the die is dashed. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 6, Op 210: the #0-80 die in its die stock cutting down the spigot, the head in the soft jaws</text>
+  <path class="clamp" d="M240 300 L361.6 300 L361.6 390 L331 384 L301 396 L271 384 L240 390 Z"/>
+  <path class="clamp" d="M398.4 300 L520 300 L520 390 L490 384 L460 396 L430 384 L398.4 390 Z"/>
+  <text class="label-on-clamp" x="250" y="322">soft jaw</text>
+  <text class="label-on-clamp" x="408.4" y="322">soft jaw</text>
+  <rect class="part-kept" x="361.6" y="270" width="36.8" height="48"/>
+  <rect class="part-kept" x="375.65" y="222" width="8.7" height="48"/>
+  <rect class="part-threads" x="375.65" y="165" width="8.7" height="7"/>
+  <path class="cutter" d="M150 190 L286 190 L286 172 L474 172 L474 190 L610 190 L616 197 L604 204 L610 211 L474 211 L474 222 L286 222 L286 211 L150 211 L156 204 L144 197 Z"/>
+  <rect class="hidden" x="375.65" y="172" width="8.7" height="50"/>
+  <line class="centre-line" x1="380" y1="150" x2="380" y2="340"/>
+  <line class="arrow" x1="420" y1="140" x2="420" y2="165"/>
+  <line class="arrow" x1="520" y1="160" x2="580" y2="160"/>
+  <text class="label" x="490" y="146">half a turn on, a quarter back</text>
+  <text class="label" x="430" y="128">down the spigot</text>
+  <text class="label" x="20" y="250">die stock and its die (schematic),</text>
+  <text class="label" x="20" y="266">chamfered start side down</text>
+  <line class="leader" x1="232" y1="244" x2="300" y2="222"/>
+  <circle class="leader-dot" cx="300" cy="222" r="2"/>
+  <text class="label" x="540" y="280">head in the soft jaws,</text>
+  <text class="label" x="540" y="296">the spigot up and square</text>
+  <line class="leader" x1="536" y1="284" x2="398.4" y2="285"/>
+  <circle class="leader-dot" cx="398.4" cy="285" r="2"/>
+</svg>

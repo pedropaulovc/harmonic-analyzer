@@ -423,7 +423,7 @@ diagram = { file = "diagrams/plates-bend.svg", alt = "Op 140, to scale: the stri
 [[setups]]
 machine_kind = "other"
 title = "Break out, deburr and inspect strap"
-uses = ["hacksaw", "air-chamfer", "air-chamfer-steel"]
+uses = ["hacksaw", "air-chamfer", "air-chamfer-steel", "deburr"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/loose.svg", alt = "Strap off its frame with 2x #29 screw holes and bent C260 brass U-guide ready for bonding." }
@@ -436,7 +436,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Saw the strap off its 14 tabs with the 12 in hacksaw (flat on bench, never pry) and file every tab stub flush. Deburr all strap edges and screw-hole mouths (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max), keeping the strap front under the U-guide flat and foot corners crisp."
+instruction = "Saw the strap off its 14 tabs with the 12 in hacksaw (flat on bench, never pry) and file every tab stub flush. Break all strap edges with the air chamfer tool (its steel inserts) and the screw-hole mouths with the deburring set's countersink (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max), keeping the strap front under the U-guide flat and foot corners crisp."
 
 [[setups.operations]]
 instruction = "Inspect the strap: top width, foot width, both #29 screw holes, and both 1/16 pin pilot holes."

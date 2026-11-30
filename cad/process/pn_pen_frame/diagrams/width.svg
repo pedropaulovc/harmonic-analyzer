@@ -19,7 +19,8 @@
   <text class="datum-label" x="144" y="134.79" text-anchor="end">X0 (T)</text>
   <text class="label" x="356.66" y="134.79">B</text>
   <line class="datum" x1="20" y1="303" x2="146" y2="303"/>
-  <text class="datum-label" x="20" y="295">Z0 the parallels' top</text>
+  <text class="datum-label" x="20" y="458">Z0 the parallels' top</text>
+  <line class="leader" x1="40" y1="445" x2="40" y2="305"/>
   <text class="label" x="296.08" y="96">passes along X, two across the 3/8</text>
   <text class="label" x="545" y="120">L down on the parallels; T now LEFT.</text>
   <text class="label" x="545" y="136">Levels of {{process.face_step_max_mm:in.3dot}} max down to</text>
