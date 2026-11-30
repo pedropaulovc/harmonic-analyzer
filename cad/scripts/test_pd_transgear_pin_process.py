@@ -217,7 +217,9 @@ def test_the_tail_is_turned_and_die_cut_with_the_owned_die(
     die's major and cut #4-40 with the owned Drill America die, its stock
     squared on the tailstock quill, on the bar (Setup 1), then tried in the
     MHA-PD-29 nut; the die's runout is the drawing's; no groove, ring or shim
-    survives in the plan."""
+    survives in the plan. The die runs in two operations (rule T12: one was
+    eleven printed lines): to the shoulder, then turned over, its back face
+    leading, to take the full thread to within the drawing's runout."""
     tools = {tool["id"]: tool["ref"] for tool in plan["tools"]}
     assert tools["die"] == "dies-zoro-wb7365521946"
     assert tools["die-stock"] == "die-stock-13-16"
@@ -225,12 +227,17 @@ def test_the_tail_is_turned_and_die_cut_with_the_owned_die(
     bar = plan["setups"][0]
     assert "die-stock" in bar["uses"]
     dies = [op for op in bar["operations"] if op.get("tool") == "die"]
-    assert len(dies) == 1
-    assert "squared flat against the quill's face" in dies[0]["instruction"]
-    assert "turn the die over" in dies[0]["instruction"]
+    assert len(dies) == 2
+    first, second = dies
+    index = bar["operations"].index(first)
+    assert bar["operations"][index + 1] is second
+    assert "squared flat against the quill's face" in first["instruction"]
+    assert "Turn the die over" in second["instruction"]
+    assert "squared on the quill" in second["instruction"]
+    assert "{{cad.thread_incomplete_max_in:.2dot}}" in second["instruction"]
     ops = [op for setup in plan["setups"] for op in setup["operations"]]
     assert [op for op in ops if op.get("tool") == "die"] == dies
-    nut = bar["operations"][bar["operations"].index(dies[0]) + 1]
+    nut = bar["operations"][index + 2]
     assert "MHA-PD-29" in nut["instruction"]
     assert "{{cad.thread_incomplete_max_in:.2dot}}" in nut["inspection"]
     assert features["step"]["thread_incomplete_max"] == pytest.approx(0.04 * IN)
