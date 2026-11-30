@@ -51,4 +51,6 @@
   <text class="label" x="564.92" y="62">from face F</text>
   <line class="leader" x1="562.92" y1="50" x2="534.92" y2="70"/>
   <circle class="leader-dot" cx="534.92" cy="70" r="2"/>
+  <text class="label" x="10" y="431.06">the 1/4 orienting shank (ops 170–190)</text>
+  <text class="label" x="10" y="447.06">is out of the bore before the drill</text>
 </svg>
