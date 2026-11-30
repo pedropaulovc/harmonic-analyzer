@@ -7,16 +7,17 @@
 #      F's side, turn the .030 neck at F with the sharp-nose tool (R.004 MAX
 #      corners), the band to the .247 knurl blank, the stud to its 1/4-20
 #      blank.
-#   2. Knurl the band straight 40 TPI with the 1/2 x 3/16 bump wheel, its rear
-#      edge .005 in front of F (in the neck); its front edge ends .0075 short
-#      of the thread end's shortest station.
-#   3. Turn the Ø.170 relief from the knurl's front to the thread end, then
+#   2. Cut the 15T straight through the face before the band is knurled: the
+#      cutter runs out over the .247 blank (the raw crests, and even the
+#      turned crests, would stand within .001 of its root).
+#   3. Back in the front chucking: knurl the band straight 40 TPI with the
+#      1/2 x 3/16 bump wheel, its rear edge .005 in front of F (in the neck);
+#      its front edge ends .0075 short of the thread end's shortest station.
+#   4. Turn the Ø.170 relief from the knurl's front to the thread end, then
 #      single-point the 1/4-20 UNC-2A to it; spring passes; tip chamfer.
-#   4. Ream the finished MHA-PD-22 collar first; measure its bore with the
-#      plus and minus pin gauges and turn the crests LAST to it +.0010/+.0020.
-#   5. Cut the 15T straight through the face only after the crests are turned
-#      (the raw crests stand in the cutter's path); part off the sacrificial
-#      length.
+#   5. Ream the finished MHA-PD-22 collar first; measure its bore with the
+#      plus and minus pin gauges and turn the crests LAST to it +.0010/+.0025;
+#      part off the sacrificial length.
 #   6. Rear chucking: the journal, its R.004 MAX root, the .015 X 45 deg rear
 #      chamfer, #50 drill and #2-56 bottoming tap.
 title = "Transgear Knob Shaft"

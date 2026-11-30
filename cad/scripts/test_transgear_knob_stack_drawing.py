@@ -76,13 +76,13 @@ def test_the_knurl_presses_into_the_reamed_bore_and_the_stud_passes_it(
     monkeypatch,
 ) -> None:
     """The collar is reamed .2510 and the knurl's crests are turned to the
-    measured bore plus .0010-.0020 (#3902): the knurl's analysis band is the
+    measured bore plus .0010-.0025 (#3902): the knurl's analysis band is the
     bore's plus the press, and the largest 2A stud passes the smallest bore."""
     bore = tuple(collar.BORE_DIA + delta for delta in sorted(collar.BORE_DIA_BAND))
     knurl = tuple(shaft.KNURL_DIA + delta for delta in sorted(shaft.KNURL_DIA_BAND))
     press = shaft.KNURL_INTERFERENCE
     assert bore == pytest.approx((0.2510 * INCH, 0.2515 * INCH))
-    assert press == pytest.approx((0.0010 * INCH, 0.0020 * INCH))
+    assert press == pytest.approx((0.0010 * INCH, 0.0025 * INCH))
     # The largest knurl in the largest bore carries the press's largest end.
     assert knurl[1] == pytest.approx(bore[1] + press[1])
     assert knurl[0] == pytest.approx(bore[0] + press[0])
@@ -116,7 +116,7 @@ def test_fitted_rear_face_reacts_on_actual_f_at_every_printed_corner(
     )
     assert collar.BORE_EDGE_BREAK_MAX == pytest.approx(0.254)
     assert collar.FRONT_BEARING_INNER_RADIUS_MAX == pytest.approx(inner)
-    assert inner == pytest.approx(3.49885, abs=1e-6)
+    assert inner == pytest.approx(3.49845, abs=1e-6)
     areas = [
         shaft.gear_bearing_area_lower(profile, inner)
         for profile in shaft.manufactured_profiles()

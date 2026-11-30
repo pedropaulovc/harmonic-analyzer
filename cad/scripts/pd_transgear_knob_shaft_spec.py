@@ -285,24 +285,23 @@ if _STUD_STATION_BAND > printed_band_mm(TIP_STATION_PLACES, unit=UNIT):
 # KNURL_INTERFERENCE: ASSUMPTION, no table covers a knurled press (delegated
 # ruling 2026-11-29 (Main, for owner), no precedent, #2144): the crests are
 # narrow and plough the brass, so they take more than the plain ANSI FN2
-# press (.0005 minimum at this size), over a range of rule 4's .001.  Its
-# least value carries the torque basis
-# (pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM); its largest is
-# held to .0020 so the gear cutter's run-out over the crests keeps the shop's
-# .001 reading (KNURL_CUTTER_AIR_MIN; Codjiflo r1 P2 on #3914: .0025 left
-# .0009).
+# press (.0005 minimum at this size), and a range .0015 wide, over rule 4's
+# .001.  Its least value carries the torque basis
+# (pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM).
 # KNURL_DIA_BAND: the crests' ANALYSIS band, never printed: the collar's
 # reamed bore (REAM_H7, +.0005/0 over .2510) plus that interference.
 KNURL_TPI = 40
 KNURL_DESIGNATION = f"{KNURL_TPI} TPI"
 KNURL_BLANK_DIA = 6.2738  # .247, turned before knurling (process only)
+# The blank is a process size: charged at the title block's .XXX row.
+KNURL_BLANK_DIA_MAX = KNURL_BLANK_DIA + printed_band_mm(3, unit=UNIT)
 KNURL_DIA = 6.3754  # .2510 REF: the collar's reamer, line to line
 KNURL_DIA_PLACES = 4
-KNURL_INTERFERENCE = (0.0254, 0.0508)  # .0010-.0020 diametral, over the bore
+KNURL_INTERFERENCE = (0.0254, 0.0635)  # .0010-.0025 diametral, over the bore
 KNURL_DIA_BAND = (
     max(REAM_H7) + max(KNURL_INTERFERENCE),
     min(REAM_H7) + min(KNURL_INTERFERENCE),
-)  # +.0025/+.0010, analysis only: crests .2520-.2535
+)  # +.0030/+.0010, analysis only: crests .2520-.2540
 KNURL_DIA_MAX = KNURL_DIA + max(KNURL_DIA_BAND)
 KNURL_DIA_MIN = KNURL_DIA + min(KNURL_DIA_BAND)
 if KNURL_INTERFERENCE[1] - KNURL_INTERFERENCE[0] < 0.0254 - 1e-9:
@@ -310,24 +309,16 @@ if KNURL_INTERFERENCE[1] - KNURL_INTERFERENCE[0] < 0.0254 - 1e-9:
 # The collar passes the stud before it meets the crests.
 if max(THREAD_BLANK_LIMITS) >= KNURL_DIA + min(REAM_H7) - 1e-9:
     raise AssertionError("MHA-PD-08's largest 2A stud does not pass the collar's bore")
-# The drawing's frames print GEOMETRIC_TOLERANCES_IN; readers take the
-# derived mm.  The turned-shaft grade is the shared shaft_turned_runout_mm()
-# on the .001 in grid (asserted below).  The crests are turned last in the
-# journal's chucking, so they hold it to A; the collar seats the chain wheel
-# on them.
-GEOMETRIC_TOLERANCES_IN: dict[str, str] = {
-    "knurl_total_runout": ".002",
-}
-GEOMETRIC_TOLERANCES_MM: dict[str, float] = {
-    key: float(value) * MM_PER_IN for key, value in GEOMETRIC_TOLERANCES_IN.items()
-}
-KNURL_TOTAL_RUNOUT = GEOMETRIC_TOLERANCES_MM["knurl_total_runout"]
-if not math.isclose(
-    KNURL_TOTAL_RUNOUT,
-    round(shaft_turned_runout_mm() / MM_PER_IN, 3) * MM_PER_IN,
-    abs_tol=1e-9,
-):
-    raise AssertionError("knob shaft knurl runout is not the turned-shaft grade")
+# No frame on the knurl (Codjiflo r2 P2 on #3914): nothing fails without
+# one.  The gear's teeth are cut before the band is knurled, so the cutter
+# never meets the crests (KNURL_CUTTER_AIR_MIN below), and the collar's
+# stacks on the crests (its rear mouth over the neck's root corner, its rear
+# face's bearing on the gear) close by far more than the crests' runout.
+# Unframed, the crests are charged the shop's turned-shaft runout to A,
+# as every unframed turned section of this shaft is.
+GEOMETRIC_TOLERANCES_IN: dict[str, str] = {}
+GEOMETRIC_TOLERANCES_MM: dict[str, float] = {}
+KNURL_TOTAL_RUNOUT = shaft_turned_runout_mm()
 # Pattern runout is a toothspace inspection.
 TOOTH_SPACE_RUNOUT_TIR_MM = toothspace_runout_tir_mm()
 # The printed limit never exceeds the booked one: floored to the plain .001
@@ -615,29 +606,29 @@ CUP_FACE_Z = PINION_REAR_Z + CUP_FACE_STATION  # at the stack pose
 REAR_END_Z = FACE_WIDTH + JOURNAL_LENGTH
 OVERALL_LENGTH = REAR_END_Z - TIP_Z  # 2.552
 
-# The gear cutter runs out in front of F over the knurl, the largest section
-# in front of it (the stud's 2A blank stands under the crests, asserted
-# above): the crests' analysis maximum, their total runout to A, the
-# tooth-space TIR and the profile geometry error (#3902: "stud major .250
-# clears the 15T root").  The stud's blank is turned in the knurl's
-# chucking and carries no frame of its own: it is charged the shop's
-# turned-shaft runout to A (shaft_turned_runout_mm, the grade the knurl's
-# frame prints).  Each air holds at least the shop's .001 size reading
-# (tolerance-policy.md, "Checks in spec modules and tests"; Codjiflo r1 P2
-# on #3914).
+# The gear cutter runs out in front of F over the neck, the knurl's band and
+# the stud.  The teeth are cut before the band is knurled (the raw crests,
+# about Ø.259, and even the finished crests' analysis maximum would stand
+# within .001 of the cutter's root), so the cutter meets the band's turned
+# blank at its .XXX-row maximum.  Each section is charged the shop's
+# turned-shaft runout to A (none is framed), the tooth-space TIR and the
+# profile geometry error (#3902: "stud major .250 clears the 15T root"), and
+# each air holds at least the shop's .001 size reading (tolerance-policy.md,
+# "Checks in spec modules and tests"; Codjiflo r1 P2 on #3914).
+_TURNED_RUNOUT = shaft_turned_runout_mm()
+_PROFILE_ERROR = max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
 KNURL_CUTTER_AIR_MIN = (
-    ROOT_DIA_EXACT_MIN - KNURL_DIA_MAX
-    - KNURL_TOTAL_RUNOUT - TOOTH_SPACE_RUNOUT_TIR_MM
-) / 2.0 - max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+    ROOT_DIA_EXACT_MIN - KNURL_BLANK_DIA_MAX - _TURNED_RUNOUT - TOOTH_SPACE_RUNOUT_TIR_MM
+) / 2.0 - _PROFILE_ERROR
 STUD_CUTTER_AIR_MIN = (
-    ROOT_DIA_EXACT_MIN - max(THREAD_BLANK_LIMITS)
-    - shaft_turned_runout_mm() - TOOTH_SPACE_RUNOUT_TIR_MM
-) / 2.0 - max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+    ROOT_DIA_EXACT_MIN - max(THREAD_BLANK_LIMITS) - _TURNED_RUNOUT
+    - TOOTH_SPACE_RUNOUT_TIR_MM
+) / 2.0 - _PROFILE_ERROR
 FRONT_NECK_AIR_MIN = (
     ROOT_DIA_EXACT_MIN / 2.0 - FRONT_RELIEF_DIA_MAX / 2.0
-    - FRONT_CORNER_RADIUS_MAX - KNURL_TOTAL_RUNOUT / 2.0
+    - FRONT_CORNER_RADIUS_MAX - _TURNED_RUNOUT / 2.0
     - TOOTH_SPACE_RUNOUT_TIR_MM / 2.0
-    - max(p.geometry_error_bound_mm for p in _PROFILE_CORNERS)
+    - _PROFILE_ERROR
 )
 CUTTER_AIR_READING_MIN = 0.0254  # .001, the shop's size reading
 if FRONT_NECK_AIR_MIN < CUTTER_AIR_READING_MIN - 1e-9:
@@ -866,17 +857,10 @@ SURFACE_FINISHES: tuple[SurfaceFinishControl, ...] = (
     ),
 )
 
-# Standard full-length turned-core runout grade (cad/docs/tolerance-gdt-assessment.md
-# §5.2: total runout <= 0.05 mm TIR / .002 in).
 PART_DATUMS = (
     PartDatum("A", CylinderFace(JOURNAL_DIA, contains_z_mm=CUP_FACE_Z / 2.0)),
 )
-GEOMETRIC_CONTROLS = (
-    GeometricControl(
-        "knurl_total_runout", "total_runout", GEOMETRIC_TOLERANCES_IN["knurl_total_runout"],
-        CylinderFace(KNURL_DIA, contains_z_mm=(KNURL_FRONT_Z + KNURL_REAR_Z) / 2.0), ("A",),
-    ),
-)
+GEOMETRIC_CONTROLS: tuple[GeometricControl, ...] = ()
 
 # --- Marked-dimension contract ------------------------------------------------
 # ``StudProfile`` is the Right-plane revolve in front of F (the neck, the

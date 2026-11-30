@@ -23,18 +23,13 @@ pd-transgear-knob-shaft:
   # slot); both read live 2026-11-29:
   # https://www.travers.com/product/form-roll-knurl-30-901-240
   # https://www.travers.com/product/dorian-swfkt-50-d-bump-type-knurling-holder-55-370-947
-  process: "turned from bar, the tip carried on a tailstock centre in sacrificial length parted off after threading: the front neck .030 wide at F with its R.004 MAX corners (sharp-nose tool) and the band behind the thread end turned to a .247 knurl blank; the band straight-knurled 40 TPI with a 1/2 x 3/16 bump wheel set with its rear edge .005 in front of F, in the neck, its front edge ending .0075 short of the thread end's shortest station; the relief turned Ø.170 from the knurl's front to the thread end, removing the wheel's run-out; 1/4-20 UNC-2A thread single-pointed to the relief, finished with spring passes; the knurl's crests turned LAST to the finished MHA-PD-22 collar's .2510 reamed bore as measured with plus and minus pin gauges, plus .0010 to .0020, for the press at assembly; integral 15T 48DP PA20 teeth cut after the crests are turned (the raw crests stand in the cutter's path), straight at full depth through the face with stock #7 form cutter (14T master), with radial setting, tooth-span and all-space angular-index acceptance from the part specification; rear end chamfered .015 X 45 deg, drilled #50 and tapped #2-56 blind on the axis with a bottoming tap in the rear chucking, for the MHA-PD-VN-71 cup screw"
+  process: "turned from bar, the tip carried on a tailstock centre in sacrificial length parted off after the crests are turned: the front neck .030 wide at F with its R.004 MAX corners (sharp-nose tool) and the band behind the thread end turned to a .247 knurl blank; integral 15T 48DP PA20 teeth then cut before the band is knurled (the cutter runs out over the .247 blank, never over the crests), straight at full depth through the face with stock #7 form cutter (14T master), with radial setting, tooth-span and all-space angular-index acceptance from the part specification; the band straight-knurled 40 TPI with a 1/2 x 3/16 bump wheel set with its rear edge .005 in front of F, in the neck, its front edge ending .0075 short of the thread end's shortest station; the relief turned Ø.170 from the knurl's front to the thread end, removing the wheel's run-out; 1/4-20 UNC-2A thread single-pointed to the relief, finished with spring passes; the knurl's crests turned LAST to the finished MHA-PD-22 collar's .2510 reamed bore as measured with plus and minus pin gauges, plus .0010 to .0025, for the press at assembly; rear end chamfered .015 X 45 deg, drilled #50 and tapped #2-56 blind on the axis with a bottoming tap in the rear chucking, for the MHA-PD-VN-71 cup screw"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"
       where: "the tooth-space radial runout callout to the actual running bore"
       finding: "runout callout over-specified (rule 5)"
       reason: "tooth-space radial runout to the actual running bore is the owner gear-tooth critical class (owner-accepted)"
-    - id: "RV-02"
-      kind: "accept"
-      where: "detail B, the knurl's total runout frame .002 to A, the running journal"
-      finding: "runout frame over-specified (rule 5)"
-      reason: "finite stock-cutter clearance: the gear cutter runs out .0011 over the turned crests, over the shop's .001 reading (pd_transgear_knob_shaft_spec.KNURL_CUTTER_AIR_MIN), which charges the knurl's runout to the running journal (owner-accepted gear class; owner ruling 2026-11-29 (#3902, operation video 2:07/3:35))"
     - id: "RV-04"
       kind: "accept"
       where: "front view, gear tip Ø.3533 +.0000/-.0015, linked SEE GEAR DATA (MATES WITH: REDUCER DISC MHA-PD-06; SPAN MATCHED FIT: RUNS ON MATE WITH NO TIGHT SPOT)"

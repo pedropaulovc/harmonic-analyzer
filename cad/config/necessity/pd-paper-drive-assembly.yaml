@@ -74,7 +74,7 @@ necessity:
     reason: "a larger move binds the reducer mesh"
     source: "pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM (_trial_move): whole counts of the installed DRO (.0002 in inch mode, DRO_COUNT_MM), the pair nearest the ruled .001 along S-K whose setting, TRUE's .00078 error charged (TRUE_RADIAL_ERROR_MM), keeps N inside DETAIL K's -.001 and passes the no-bind gate (binds(): the two running fits pressed shut leave backlash; it fails below N -.00079) and every reducer mesh gate at the lowest N (TRIAL_LOWEST_MESH.require(): contact ratio 1.32 over its 1.2 floor, root clearance, interference). .0006 and .0006 are three counts each, .00085 along S-K, N no lower than -.00069. A plain .0005 is not a count the DRO shows (2.5 counts). Owner ruling 2026-11-24, fit audit part 2 C1: \"Yes, the trial may move the plate within those limits.\""
   - id: N-18
-    feature: "steps 22C and 22J, MHA-PD-08 knurl .0010 TO .0020 over the MHA-PD-22 bore"
+    feature: "steps 22C and 22J, MHA-PD-08 knurl .0010 TO .0025 over the MHA-PD-22 bore"
     kind: joint
     reason: "sets the knurled press that drives the knob shaft"
     source: "pd_transgear_knob_shaft_spec.KNURL_INTERFERENCE (the crests turned last to the measured .2510 ream, rule 4 form 2); pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM over KNURL_TORQUE_DEMAND_NMM (owner ruling 2026-11-29, #3902)"

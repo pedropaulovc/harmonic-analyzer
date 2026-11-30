@@ -24,6 +24,7 @@ from _drawing_contract import (
     PRECISION_MIGRATED_DRAWINGS,
     model_toleranced_dimensions,
 )
+from _gear_quality import shaft_turned_runout_mm
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_notes import property_link
 from _printed_tolerance import printed_band_mm
@@ -123,34 +124,24 @@ def test_all_accepted_corners_keep_genuine_finite_ground_tip_in_air() -> None:
 
 def test_front_neck_knurl_stud_and_journal_clear_the_straight_through_cutter() -> None:
     # #2034: straight full-depth gaps through the face, no rear endcut; the
-    # cutter runs out over the neck, the knurl and the stud at F and over the
-    # journal at the rear (#3902: "stud major .250 clears the 15T root").
+    # cutter runs out over the neck, the knurl's blank and the stud at F and
+    # over the journal at the rear (#3902: "stud major .250 clears the 15T
+    # root").  Each front section is charged the shop's turned-shaft runout
+    # (none is framed) and every air holds the shop's .001 reading.
     geometry = max(p.geometry_error_bound_mm for p in spec._PROFILE_CORNERS)
     tir = spec.TOOTH_SPACE_RUNOUT_TIR_MM
+    turned = shaft_turned_runout_mm()
+    assert spec.KNURL_BLANK_DIA_MAX == pytest.approx(0.252 * spec.MM_PER_IN)
     assert spec.KNURL_CUTTER_AIR_MIN == pytest.approx(
-        (spec.ROOT_DIA_EXACT_MIN - spec.KNURL_DIA_MAX - spec.KNURL_TOTAL_RUNOUT - tir) / 2
-        - geometry
+        (spec.ROOT_DIA_EXACT_MIN - spec.KNURL_BLANK_DIA_MAX - turned - tir) / 2 - geometry
     )
     assert spec.STUD_CUTTER_AIR_MIN == pytest.approx(
-        (
-            spec.ROOT_DIA_EXACT_MIN - max(spec.THREAD_BLANK_LIMITS)
-            - spec.shaft_turned_runout_mm() - tir
-        ) / 2
+        (spec.ROOT_DIA_EXACT_MIN - max(spec.THREAD_BLANK_LIMITS) - turned - tir) / 2
         - geometry
     )
-    # No air closes on less than the shop's .001 size reading (Codjiflo r1
-    # P2 on #3914).
+    assert spec.CUTTER_AIR_READING_MIN == pytest.approx(0.0254)
     for air in (spec.KNURL_CUTTER_AIR_MIN, spec.STUD_CUTTER_AIR_MIN, spec.FRONT_NECK_AIR_MIN):
-        assert air >= spec.CUTTER_AIR_READING_MIN == pytest.approx(0.001 * spec.MM_PER_IN)
-    # Negative control: the former .0025 top of the press leaves .0009.
-    source = Path(spec.__file__).read_text(encoding="utf-8")
-    current = "KNURL_INTERFERENCE = (0.0254, 0.0508)"
-    assert source.count(current) == 1
-    with pytest.raises(AssertionError, match="enters the knurl or the stud"):
-        exec(  # noqa: S102 - the spec's own source, one constant changed
-            compile(source.replace(current, "KNURL_INTERFERENCE = (0.0254, 0.0635)"), spec.__file__, "exec"),
-            {"__name__": "_knob_shaft_spec_wider_press"},
-        )
+        assert air >= spec.CUTTER_AIR_READING_MIN
     journal_max = spec.JOURNAL_DIA + max(spec.JOURNAL_DIA_BAND)
     assert spec.ROOT_DIA_EXACT_MIN > journal_max + tir
     assert spec.JOURNAL_CUTTER_AIR_MIN == pytest.approx(
@@ -164,10 +155,14 @@ def test_front_neck_knurl_stud_and_journal_clear_the_straight_through_cutter() -
     ):
         assert not hasattr(spec, retired), retired
     # Negative controls: the knurl's raw crests (~Ø.259 before they are
-    # turned to the bore) and a Ø6.7 journal both stand in the cutter's
-    # path, so the teeth are cut after the crests are turned.
+    # turned to the bore) stand in the cutter's path, and even the turned
+    # crests' analysis maximum closes under the shop's .001 reading, so the
+    # teeth are cut before the band is knurled; a Ø6.7 journal stands in it.
     raw_crests = 0.259 * spec.MM_PER_IN
-    assert spec.ROOT_DIA_EXACT_MIN - raw_crests - spec.KNURL_TOTAL_RUNOUT - tir < 0.0
+    assert spec.ROOT_DIA_EXACT_MIN - raw_crests - turned - tir < 0.0
+    assert (
+        spec.ROOT_DIA_EXACT_MIN - spec.KNURL_DIA_MAX - turned - tir
+    ) / 2 - geometry < spec.CUTTER_AIR_READING_MIN
     assert spec.ROOT_DIA_EXACT_MIN - 6.7 - tir < 0.0
 
 
@@ -179,7 +174,7 @@ def test_knurl_thread_and_inch_g6_source() -> None:
     assert spec.KNURL_DIA == 6.3754 and spec.KNURL_DIA_PLACES == 4  # .2510
     assert spec.KNURL_TPI == 40
     assert spec.KNURL_BLANK_DIA == pytest.approx(0.247 * inch)
-    assert spec.KNURL_INTERFERENCE == pytest.approx((0.0010 * inch, 0.0020 * inch))
+    assert spec.KNURL_INTERFERENCE == pytest.approx((0.0010 * inch, 0.0025 * inch))
     assert spec.KNURL_FRONT_FROM_F == pytest.approx(0.09 * inch)
     assert spec.KNURL_LENGTH == pytest.approx(0.060 * inch)
     # The stud's largest 2A blank passes the collar's ream to reach it.
@@ -596,7 +591,7 @@ def test_knurl_prints_reference_crests_with_its_press_fit_callout() -> None:
     assert rows == [
         "STRAIGHT KNURL 40 TPI",
         f"PRESS FIT IN {spec.DRIVE_COLLAR_NUMBER} BORE",
-        "CRESTS TO MEASURED BORE +.0010/+.0020",
+        "CRESTS TO MEASURED BORE +.0010/+.0025",
     ]
     assert drawing.PART_DIMENSION_CALLOUTS == {"KnurlDia": spec.KNURL_CALLOUT}
     for lane in (
@@ -633,14 +628,14 @@ def test_model_bands_and_source_linked_properties() -> None:
     assert spec.FACE_WIDTH_BAND == FIT_LENGTH_BAND_IN
     assert spec.FACE_WIDTH_BAND < printed_band_mm(spec.FACE_WIDTH_PLACES, unit=spec.UNIT)
     assert Path(drawing.__file__).name in PRECISION_MIGRATED_DRAWINGS
-    controls = {control.key: control for control in spec.GEOMETRIC_CONTROLS}
-    assert set(drawing.CONTROL_ATTACHMENTS) == set(controls) == {"knurl_total_runout"}
-    assert drawing.CONTROL_VIEWS == {"knurl_total_runout": "detail"}
-    control = controls["knurl_total_runout"]
-    assert control.datums == ("A",)
-    assert float(control.tolerance) * 25.4 == pytest.approx(spec.KNURL_TOTAL_RUNOUT)
-    assert control.face.diameter_mm == spec.KNURL_DIA
-    assert spec.KNURL_FRONT_Z < control.face.contains_z_mm < spec.KNURL_REAR_Z
+    # No frame on the knurl (Codjiflo r2 P2 on #3914): nothing fails
+    # without one; only datum A, for the tooth-space callout.
+    assert spec.GEOMETRIC_CONTROLS == ()
+    assert spec.GEOMETRIC_TOLERANCES_IN == spec.GEOMETRIC_TOLERANCES_MM == {}
+    assert spec.KNURL_TOTAL_RUNOUT == shaft_turned_runout_mm()
+    assert [datum.letter for datum in spec.PART_DATUMS] == ["A"]
+    for retired in ("CONTROL_ATTACHMENTS", "CONTROL_VIEWS", "KNURL_RUNOUT_FRAME"):
+        assert not hasattr(drawing, retired), retired
     assert not hasattr(spec, "ROOT_ACCEPTANCE")
     # The model value prints with the limit word after it: the circle is
     # the printed limit, floored from every accepted corner's root.  The
@@ -1013,7 +1008,7 @@ def test_neck_detail_fence_holds_every_detail_reference() -> None:
     # A crop drops a dimension whose reference it cuts away: FrontReliefDia
     # measures from the axis to the floor, FrontReliefWidth from F's origin
     # to the step, the corner R is its arc; both floors carry the Ø's arrows,
-    # and the knurl's runout frame lands on the knurl's top.
+    # and the placement is proved on the knurl's top.
     focus, radius = drawing.DETAIL_FOCUS_MM, drawing.DETAIL_RADIUS_MM
     floor = spec.FRONT_RELIEF_DIA / 2.0
     width = spec.FRONT_RELIEF_WIDTH
@@ -1030,30 +1025,17 @@ def test_neck_detail_fence_holds_every_detail_reference() -> None:
     ]
     for point in references:
         assert _inside(point, focus, radius), point
-    # Sheet: the crop is inside the sheet border, the frame over its upper
-    # right.
+    # Sheet: the crop is inside the sheet border.
     center, crop = drawing.DETAIL_CENTER, drawing.DETAIL_CROP_RADIUS
     assert crop == pytest.approx(radius * drawing.DETAIL_SCALE[0] / 1000.0)
     assert center[0] - crop > 0.0254 / 2 and center[1] + crop < 0.2667
-    frame_x, frame_top = drawing.KNURL_RUNOUT_FRAME
-    # The frame's box corner nearest the crop stands clear of the circle.
-    corner_xy = (frame_x, frame_top - drawing._FRAME_HEIGHT)
-    assert corner_xy[0] > center[0]
-    assert math.dist(corner_xy, center) - crop >= 0.002
-    assert frame_top <= 0.2667 - 0.004
     # The landing is on the knurl's top behind the neck step, inside the
-    # crop; the leader descends from the shoulder on the box's left.
-    landing = drawing.KNURL_RUNOUT_LANDING
+    # crop.
+    landing = drawing.KNURL_LANDING
     assert -spec.KNURL_FRONT_FROM_F < drawing.KNURL_LANDING_Z_MM < -width
     assert landing[1] == pytest.approx(drawing._detail_xy(0.0, knurl)[1])
     assert math.dist(landing, center) < crop - 0.0005
-    shoulder_x = frame_x - drawing._FRAME_SHOULDER
-    assert shoulder_x > landing[0]
-    assert frame_top - drawing._FRAME_HEIGHT / 2.0 > landing[1]
-    # The box stands over the knurl Ø's block and left of the relief's.
-    assert frame_top - drawing._FRAME_HEIGHT > drawing.KNURL_BLOCK.ymax + 0.010
-    assert frame_x + drawing._FRAME_WIDTH < _dia_block("ReliefDia")[1] - 0.002
-    # The Ø's line rises over the straight floor, left of the leader.
+    # The Ø's line rises over the straight floor.
     dia_x = drawing.DETAIL_KEEP["FrontReliefDia"][0]
     assert drawing._detail_xy(-corner, 0.0)[0] < dia_x < drawing._detail_xy(-(width - corner), 0.0)[0]
     assert dia_x < landing[0] - 0.001
@@ -1503,7 +1485,6 @@ class _BuildRecorder:
     def __init__(self, monkeypatch, tmp_path) -> None:
         self.calls: list[tuple[str, object]] = []
         self.made: dict[str, list[tuple[tuple, dict]]] = {}
-        self.frame_views: list[object] = []
         source = tmp_path / "pd-transgear-knob-shaft.SLDPRT"
         source.write_bytes(b"")
         monkeypatch.setattr(drawing, "SOURCE", source)
@@ -1515,7 +1496,7 @@ class _BuildRecorder:
             "check", "require_source_control", "stamp_drawing_summary",
             "set_hidden_lines_removed", "set_dimension_callouts",
             "assert_imported_precision", "add_view_centerline", "add_attached_note",
-            "add_surface_finish", "add_datum_feature", "add_feature_control_frame",
+            "add_surface_finish", "add_datum_feature",
             "add_toothspace_callout", "_mark_detail_on_side", "_label_views",
             "_add_sheet_note", "_add_view_arrow", "visible_circle_edge",
             "_set_dimension_suffixes", "_assert_part_callouts", "set_reference_dimension",
@@ -1556,8 +1537,6 @@ class _BuildRecorder:
             )
             self.calls.append((name, kwargs.get("label") or view))
             self.made.setdefault(name, []).append((args, kwargs))
-            if name == "add_feature_control_frame":
-                self.frame_views.append(view)
             return True
 
         return record
@@ -1598,16 +1577,10 @@ class _BuildRecorder:
         )
 
 
-def test_build_takes_its_controls_and_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
-    # Run 10: a silhouette hit-test on the 0.3 mm neck floor took a
-    # neighbour; each frame now lands on its resolved source FACE.
-
+def test_build_takes_its_callouts_from_the_spec(monkeypatch, tmp_path) -> None:
     seat = _BuildRecorder(monkeypatch, tmp_path)
     drawing.build(seat.adapter)
-    for (_args, kwargs) in seat.made["add_feature_control_frame"]:
-        key = kwargs["label"]
-        assert kwargs["entity_type"] == "FACE" and kwargs["entity"] == key
-        assert kwargs["leader_attach_xy"] == drawing.CONTROL_ATTACHMENTS[key][0]
+    assert "add_feature_control_frame" not in seat.made
     ((_args, callout),) = seat.made["add_toothspace_callout"]
     assert callout["profile"] is spec.STOCK_PROFILE
     assert callout["actual_pin_diameter_mm"] == spec.TOOTH_SPACE_GAUGE_PIN_DIA_MM

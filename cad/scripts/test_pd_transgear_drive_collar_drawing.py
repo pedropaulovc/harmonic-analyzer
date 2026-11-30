@@ -662,7 +662,7 @@ def test_the_rear_mouth_clears_the_neck_and_the_knurl_stays_in_the_body(monkeypa
         + shaft.KNURL_TOTAL_RUNOUT / 2.0
     )
     assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(spec.BORE_DIA / 2.0 - reach)
-    assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(0.0155 * inch)
+    assert spec.ROOT_CORNER_BORE_AIR_MIN == pytest.approx(0.3941, abs=1e-6)  # .0155
     # The rear face's bearing annulus on the gear starts outside the mouth,
     # its break, the knurl's runout and the gear's runout.
     assert spec.FRONT_BEARING_INNER_RADIUS_MAX > spec.BORE_DIA / 2.0 + spec.BORE_EDGE_BREAK_MAX

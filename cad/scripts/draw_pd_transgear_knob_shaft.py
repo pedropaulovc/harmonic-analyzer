@@ -66,7 +66,7 @@ from _drawing_dimensions import (
     set_reference_dimension,
 )
 from _drawing_finish import add_surface_finish
-from _drawing_gdt import add_datum_feature, add_feature_control_frame
+from _drawing_gdt import add_datum_feature
 from _drawing_leader_notes import add_attached_note, add_leader_note
 from _drawing_view_arrow import square_view_arrow
 from _drawing_projection import model_point_in_view
@@ -107,9 +107,6 @@ from pd_transgear_knob_shaft_spec import (
     KNURL_FRONT_Z,
     OUTSIDE_DIA,
     PRESSURE_ANGLE_DEG,
-    GEOMETRIC_CONTROLS,
-    GEOMETRIC_TOLERANCES_IN,
-    GEOMETRIC_TOLERANCES_MM,
     PART_DATUMS,
     REAR_END_Z,
     REAR_TAP_DEPTH_PLACES,
@@ -545,8 +542,7 @@ TOOTH_EDGE_NOTE_XY = (0.345, 0.200)
 
 # --- Detail B: the front neck at 10:1 -----------------------------------------
 # Cropped 10:1 *Right model view (native detail views failed to import model
-# dimensions) separating the .030 neck's Ø, width and corner R and the
-# knurl's runout frame.
+# dimensions) separating the .030 neck's Ø, width and corner R.
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1]
 DETAIL_LETTER = "B"  # A is the journal datum.
@@ -555,7 +551,7 @@ DETAIL_LABEL_TEXT = f"DETAIL {DETAIL_LETTER}\nSCALE {DETAIL_SCALE[0]} : {DETAIL_
 # 3.05 holds both neck floors (the Ø's two arrows land on drawn floor) and
 # the Ø's lower arrow tail, the neck step's corners, the axis and F origin
 # that FrontReliefDia and FrontReliefWidth reference, the corner arc, and
-# the knurl's top just behind the step, where its runout frame lands: a
+# the knurl's top just behind the step, where the placement is proved: a
 # crop drops a dimension whose reference it cuts away.
 DETAIL_FOCUS_MM = (-0.42, 0.27)
 _DETAIL_FOCUS_M = (0.0, DETAIL_FOCUS_MM[1] / 1000.0, DETAIL_FOCUS_MM[0] / 1000.0)
@@ -585,18 +581,12 @@ _CORNER_CENTER = _detail_xy(-FRONT_CORNER_RADIUS, _NECK_FLOOR_R + FRONT_CORNER_R
 _F_DETAIL_X = _detail_xy(0.0, 0.0)[0]
 _DETAIL_TOP = DETAIL_CENTER[1] + DETAIL_CROP_RADIUS
 _DETAIL_BOTTOM = DETAIL_CENTER[1] - DETAIL_CROP_RADIUS
-# The knurl's runout frame lands on the knurl's top just behind the neck
-# step, inside the crop, and stands right of its short leader over the
-# crop's upper right, under the top border.
-_FRAME_WIDTH = 0.0313
-_FRAME_HEIGHT = 0.007
-_FRAME_SHOULDER = 0.0063
+# Detail B's placement is proved on the knurl's top just behind the neck
+# step, inside the crop.
 KNURL_LANDING_Z_MM = -0.85
-KNURL_RUNOUT_LANDING = _detail_xy(KNURL_LANDING_Z_MM, KNURL_DIA / 2.0)
-KNURL_RUNOUT_FRAME = (KNURL_RUNOUT_LANDING[0] + _FRAME_SHOULDER + 0.002, 0.2620)
+KNURL_LANDING = _detail_xy(KNURL_LANDING_Z_MM, KNURL_DIA / 2.0)
 DETAIL_KEEP: dict[str, tuple[float, float]] = {
-    # Rises 0.20 from F, left of the frame's leader, its one-line text over
-    # the crop.
+    # Rises 0.20 from F, its one-line text over the crop.
     "FrontReliefDia": (_detail_xy(-0.20, 0.0)[0], _DETAIL_TOP + 0.0045),
     # Below the crop, left of F's witness line, over the rear view.
     "FrontReliefWidth": (_F_DETAIL_X - 0.0225, _DETAIL_BOTTOM - 0.0060),
@@ -632,13 +622,6 @@ DETAIL_LABEL_XY = (0.016, _CORNER_CENTER[1] - 0.014)
 # witness line and clear of the tooth-tip Ø lower arrow and mark circle.
 PARENT_LETTER_XY = (PINION_REAR_X + 0.007, SIDE_CENTER[1] - HALF_OD - 0.0025)
 
-# The FCF leader landing and frame position. Attaches to the spec control's
-# model FACE on the referenced part rather than a silhouette hit-test, which
-# can resolve onto the neck step beside it.
-CONTROL_ATTACHMENTS = {
-    "knurl_total_runout": (KNURL_RUNOUT_LANDING, KNURL_RUNOUT_FRAME),
-}
-CONTROL_VIEWS = {"knurl_total_runout": "detail"}
 # Lower right: the gauge gap is TOOTH_SPACE_GAP_INDEX pitches round from
 # the first, so its landing sits low right of the front view and the note's
 # leader climbs to it from below.
@@ -829,7 +812,7 @@ def _placed_detail_view(adapter: Any) -> Any:
     landing_m = (0.0, KNURL_DIA / 2000.0, KNURL_LANDING_Z_MM / 1000.0)
     return _moved_model_view(
         adapter, "*Right", DETAIL_CENTER, DETAIL_SCALE, _DETAIL_FOCUS_M,
-        (landing_m, KNURL_RUNOUT_LANDING, "knurl runout landing"),
+        (landing_m, KNURL_LANDING, "knurl landing"),
         label="neck detail",
     )
 
@@ -1301,8 +1284,8 @@ def build(adapter: Any) -> dict[str, str]:
         leader_attach_xy=JOURNAL_FINISH_PICK,
         char_height=0.0025,
     )
-    # The saved source owns datum/control semantics. The drawing attaches
-    # those same source declarations to the actual journal/knurl entities.
+    # The saved source owns datum semantics. The drawing attaches that same
+    # source declaration to the actual journal entity.
     journal_datum = PART_DATUMS[0]
     add_datum_feature(
         adapter,
@@ -1314,30 +1297,6 @@ def build(adapter: Any) -> dict[str, str]:
         label="knob running journal datum",
     )
     _add_rear_tap_callout(adapter, end)
-    controls = {control.key: control for control in GEOMETRIC_CONTROLS}
-    if set(controls) != set(GEOMETRIC_TOLERANCES_MM):
-        raise RuntimeError("knob shaft frames do not cover the spec's geometric controls")
-    control_faces = resolve_faces(
-        part_model,
-        {key: control.face for key, control in controls.items()},
-    )
-    views = {"side": side, "detail": detail}
-    for (key,) in (("knurl_total_runout",),):
-        control = controls[key]
-        landing, frame_xy = CONTROL_ATTACHMENTS[key]
-        add_feature_control_frame(
-            adapter,
-            views[CONTROL_VIEWS[key]],
-            entity=control_faces[key],
-            leader_attach_xy=landing,
-            frame_xy=frame_xy,
-            characteristic=control.characteristic,
-            tolerance=GEOMETRIC_TOLERANCES_IN[key],  # the printed inch text
-            datums=control.datums,
-            diameter=control.tolerance_zone == "diametral",
-            entity_type="FACE",
-            label=control.key,
-        )
     add_toothspace_callout(
         adapter, front, profile=STOCK_PROFILE,
         actual_pin_diameter_mm=TOOTH_SPACE_GAUGE_PIN_DIA_MM,

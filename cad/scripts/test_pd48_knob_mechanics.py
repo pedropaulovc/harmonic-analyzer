@@ -93,8 +93,8 @@ def test_actual_pin_is_supported_at_every_manufactured_corner():
         with pytest.raises(ValueError):
             shaft.tooth_space_gauge_contacts(diameter)
     assert shaft.TOOTH_SPACE_RUNOUT_TIR_MM == quality.toothspace_runout_tir_mm()
-    assert shaft.KNURL_TOTAL_RUNOUT == pytest.approx(0.0508)  # .002
-    assert shaft.KNURL_TOTAL_RUNOUT >= quality.shaft_turned_runout_mm()
+    # Unframed (Codjiflo r2 P2 on #3914): the shop's turned-shaft grade.
+    assert shaft.KNURL_TOTAL_RUNOUT == quality.shaft_turned_runout_mm()
     assert shaft.JOURNAL_DIA_BAND is fits.SHAFT_G6_3_TO_6_MM
     assert "TO A" in shaft.TOOTH_SPACE_CALLOUT
     assert shaft.TOOTH_SPACE_CALLOUT_POINT_MM[2] == 0.0
@@ -105,33 +105,32 @@ def test_true_front_disk_clears_the_knurl_the_stud_and_both_neck_corners():
     root_min = min(p.root_radius_min_mm for p in profiles)
     error = max(p.geometry_error_bound_mm for p in profiles)
     tir = shaft.TOOTH_SPACE_RUNOUT_TIR_MM
+    turned = quality.shaft_turned_runout_mm()
+    # The teeth are cut before the band is knurled: the cutter meets the
+    # .247 blank at its .XXX-row maximum, never the crests.
     knurl_air = root_min - (
-        shaft.KNURL_DIA_MAX / 2.0 + shaft.KNURL_TOTAL_RUNOUT / 2.0 + tir / 2.0
+        shaft.KNURL_BLANK_DIA_MAX / 2.0 + turned / 2.0 + tir / 2.0
     ) - error
     stud_air = root_min - (
-        max(shaft.THREAD_BLANK_LIMITS) / 2.0
-        + quality.shaft_turned_runout_mm() / 2.0 + tir / 2.0
+        max(shaft.THREAD_BLANK_LIMITS) / 2.0 + turned / 2.0 + tir / 2.0
     ) - error
     neck_air = root_min - (
         shaft.FRONT_RELIEF_DIA_MAX / 2.0 + shaft.FRONT_CORNER_RADIUS_MAX
-        + shaft.KNURL_TOTAL_RUNOUT / 2.0 + tir / 2.0
+        + turned / 2.0 + tir / 2.0
     ) - error
     assert knurl_air == pytest.approx(shaft.KNURL_CUTTER_AIR_MIN)
     assert stud_air == pytest.approx(shaft.STUD_CUTTER_AIR_MIN)
     assert neck_air == pytest.approx(shaft.FRONT_NECK_AIR_MIN)
-    # The knurl's turned crests are the thinnest air (.0011), at least the
-    # shop's .001 reading, so the teeth are cut after the crests are turned
-    # to the collar's bore (Codjiflo r1 P2 on #3914).
-    assert 0.001 * 25.4 <= knurl_air < stud_air < neck_air
-    # Negative control: crests grown to the printed root limit have no air
-    # once their runout and the tooth-space TIR are charged.
+    assert shaft.CUTTER_AIR_READING_MIN <= knurl_air < stud_air < neck_air
+    # Negative control: the turned crests' analysis maximum closes under the
+    # shop's .001 reading, which is why the teeth come before the knurl.
     assert root_min - (
-        shaft.ROOT_DIA_MIN / 2.0 + shaft.KNURL_TOTAL_RUNOUT / 2.0 + tir / 2.0
-    ) - error < 0.0
+        shaft.KNURL_DIA_MAX / 2.0 + turned / 2.0 + tir / 2.0
+    ) - error < shaft.CUTTER_AIR_READING_MIN
     for profile in profiles:
         lo, hi = cutter_end_volume_bounds_mm3(
             profile, shaft.CUTTER_DIA,
-            outer_radius_mm=(shaft.KNURL_DIA_MAX + shaft.KNURL_TOTAL_RUNOUT + tir) / 2.0,
+            outer_radius_mm=(shaft.KNURL_BLANK_DIA_MAX + turned + tir) / 2.0,
             inner_radius_mm=0.0, start_offset_mm=0.0, end_offset_mm=shaft.TIP_STATION,
             absolute_error_mm3=0.001,
         )
@@ -230,9 +229,10 @@ def test_bearing_material_charges_breaks_axis_error_and_loose_float():
     # Regression value, not a load floor: the spec's physical gate is a
     # positive face. It charges bore, edge break, bore-axis error at F and
     # half the 0.0508 tooth-space TIR, so it sits below the uncharged ring;
-    # the 15T tip's +0/-.0015 (owner ruling 2026-11-24, C3) trims it, and the
-    # .2510 bore (#3902) narrows it.
-    assert collar.FRONT_BEARING_AREA_MIN == pytest.approx(10.718501378049034, abs=1e-3)
+    # the 15T tip's +0/-.0015 (owner ruling 2026-11-24, C3) trims it, the
+    # .2510 bore (#3902) narrows it, and the unframed knurl's runout is the
+    # shop's turned-shaft grade (Codjiflo r2 P2 on #3914).
+    assert collar.FRONT_BEARING_AREA_MIN == pytest.approx(10.723510314148278, abs=1e-3)
     assert shaft.RING_TRANSVERSE_FLOAT_MAX >= (ring.ID + max(ring.ID_BAND) - shaft.JOURNAL_DIA_MIN) / 2.0
     assert shaft.RING_TRANSVERSE_FLOAT_MAX == pytest.approx(0.18802833069091696)
     assert collar.KNURL_LENGTH_MIN == shaft.KNURL_LENGTH_MIN
