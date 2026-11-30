@@ -202,14 +202,11 @@ lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-speed_kind = "spindle"
+speed_kind = "other"
 tool = "ar"
 drilling = "none"
 sizing = "other"
 instruction = "Mike the length at the outer rim; write it down (about {{cad.part_off_in:.3dot}} the first time). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's outer rim with a {{process.touch_leaf_in:.3dot}} feeler leaf between, until the leaf just drags; set DRO Z to that length less {{cad.length_nominal_in:.3dot}}, plus the leaf."
-settings = "lathe-ar-c360"
-feed = "carriage handwheel"
-cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"

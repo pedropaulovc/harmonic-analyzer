@@ -329,7 +329,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: run the carriage by hand to Z−(P + .10); the tool and its holder clear the jaw fronts by .15 or more (or stop: the stickout is short). Turn the whole stickout from the tip to Z−(P + .10) to Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}; cutting oil."
 settings = "dt-lathe-ar-1018-centre"
-feed = "carriage handwheel"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
 inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, miked."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }]
@@ -394,7 +394,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: back the quill until the centre clears the tip; the AR tool's point on the faced tip, the .002 feeler leaf between; set the DRO Z to +.002, and bring the centre back snug. Rough the thread blank from the tip to the seat at Z−{{process.seat_z_in:.3dot}} to Ø{{process.thread_rough_dia_mm:in.3dot}}, the seat face square."
 settings = "dt-lathe-ar-1018-centre"
-feed = "carriage handwheel"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{process.shoulder_aim_dia_mm}}"
 
 [[setups.operations]]

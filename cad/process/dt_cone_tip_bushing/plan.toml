@@ -68,7 +68,9 @@ regrip_grip_in = 0.1
 finish_allowance_in = 0.005
 rough_radial_doc_mm = 0.25
 finish_radial_doc_mm = 0.05
-turn_feed_mm_rev = 0.0508
+# The turning cuts are screened at the feed the sheet prints, the AR
+# setting's .004 in/rev longitudinal power feed (lathe-ar-c360).
+turn_feed_mm_rev = 0.1016
 turn_start_z_mm = 0.5
 # Both bore edges' break, the drawing's leader note BREAK .005-.008 BOTH BORE
 # EDGES (owner audit 2026-11-29, inside-corner seats: the south edge seats on

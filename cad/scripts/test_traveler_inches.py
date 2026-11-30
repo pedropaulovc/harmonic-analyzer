@@ -33,6 +33,7 @@ and the text of every picture beside it,
 
 from __future__ import annotations
 
+import functools
 import re
 import tomllib
 import xml.etree.ElementTree as ET
@@ -42,6 +43,7 @@ from pathlib import Path
 import pytest
 
 import _process_plans
+import _shop_equipment
 
 UNIT_WORD = re.compile(r"\bG2[01]\b")
 # FluidNC's offsets report and the offset set from it.
@@ -298,12 +300,23 @@ def test_every_shop_feed_prints_in_inches() -> None:
     assert found == []
 
 
-def lathe_feed_findings(plan: dict, shop: dict, finest_in_rev: dict[str, float]) -> list[str]:
+def _cut_feed_mm_rev(value: object, parameters: dict) -> float | None:
+    """A turning cut's screened feed: a number or a ``{{process.key}}`` binding."""
+    if isinstance(value, str):
+        match = re.fullmatch(r"\{\{process\.(\w+)\}\}", value)
+        value = parameters.get(match[1]) if match else None
+    return value if isinstance(value, (int, float)) else None
+
+
+def lathe_feed_findings(plan: dict, shop: dict, power_feeds_in_rev: dict[str, list[float]]) -> list[str]:
     """Each lathe op fed by a per-rev setting either authors its hand feed
     (naming the handwheel) or declares its power feed's motion, which the
-    lathe gives (at or above its finest feed) and the machine record says how
-    to set (a feed_chart row, or its fallback while the chart is untranscribed)."""
+    lathe gives (inside its power-feed range for that motion), which the
+    op's turning cuts were screened at (turning_deflection), and which the
+    machine record says how to set (a feed_chart row, or its fallback while
+    the chart is untranscribed)."""
     machine = shop["machines"][LATHE]
+    parameters = plan.get("parameters", {})
     found = []
     number = 0
     for setup_index, setup in enumerate(plan.get("setups", []), 1):
@@ -320,34 +333,46 @@ def lathe_feed_findings(plan: dict, shop: dict, finest_in_rev: dict[str, float])
                 if motion is not None:
                     found.append(f"{where}: power_feed beside an authored feed")
                 continue
-            if motion not in finest_in_rev:
+            if motion not in power_feeds_in_rev:
                 found.append(f"{where}: per-rev feed with no power_feed (or an authored hand feed)")
                 continue
             if operation.get("cut_kind") == "longitudinal_turning" and motion != "longitudinal":
                 found.append(f"{where}: longitudinal turning on the {motion} feed")
-            if setting["feed_mm_rev"] / 25.4 < finest_in_rev[motion] - 1e-9:
-                found.append(f"{where}: {setting['feed_mm_rev'] / 25.4:.4f} in/rev is finer than the lathe's {motion} power feed")
+            low, high = power_feeds_in_rev[motion]
+            feed_in = setting["feed_mm_rev"] / 25.4
+            if not low - 1e-9 <= feed_in <= high + 1e-9:
+                found.append(f"{where}: {feed_in:.4f} in/rev is outside the lathe's {motion} power feeds")
+            for cut in operation.get("turning_cuts", []):
+                screened = _cut_feed_mm_rev(cut.get("feed_mm_rev"), parameters)
+                if screened is None or screened < setting["feed_mm_rev"] - 1e-9:
+                    found.append(f"{where}: cut {cut.get('name')!r} is screened below the printed feed")
             if not any(row["motion"] == motion for row in machine.get("feed_chart", [])) and "feed_chart_fallback" not in machine:
                 found.append(f"{where}: machines.{LATHE} says nothing of how to set its {motion} feed")
     return found
 
 
+@functools.cache
+def _lathe_shop() -> tuple[dict, dict[str, list[float]]]:
+    record = _shop_equipment.load()["machines"][LATHE]
+    return _process_plans.load_shop(), {
+        "longitudinal": record["longitudinal_feed_in_rev"],
+        "cross": record["cross_feed_in_rev"],
+    }
+
+
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_every_lathe_power_feed_prints_its_gearbox_setting(stem: str) -> None:
-    record = tomllib.loads(
-        (_process_plans.CAD_ROOT / "config" / "shop-equipment" / "machines.toml").read_text(encoding="utf-8")
-    )["machines"][LATHE]
-    finest = {"longitudinal": record["longitudinal_feed_in_rev"][0], "cross": record["cross_feed_in_rev"][0]}
+    shop, power_feeds = _lathe_shop()
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
-    assert lathe_feed_findings(plan, _process_plans.load_shop(), finest) == []
+    assert lathe_feed_findings(plan, shop, power_feeds) == []
 
 
 def test_lathe_feed_findings_are_caught() -> None:
     shop = {
         "machines": {LATHE: {"feed_chart_fallback": "from the chart"}},
-        "settings": {"ar": {"feed_mm_rev": 0.1016}, "fine": {"feed_mm_rev": 0.0254}},
+        "settings": {"ar": {"feed_mm_rev": 0.1016}, "fine": {"feed_mm_rev": 0.0254}, "coarse": {"feed_mm_rev": 0.2032}},
     }
-    finest = {"longitudinal": 0.0025, "cross": 0.001}
+    power_feeds = {"longitudinal": [0.0025, 0.012], "cross": [0.001, 0.0056]}
     ops = [
         {"settings": "ar"},
         {"settings": "ar", "feed": "carriage handwheel", "power_feed": "cross"},
@@ -355,15 +380,19 @@ def test_lathe_feed_findings_are_caught() -> None:
         {"settings": "ar", "cut_kind": "longitudinal_turning", "power_feed": "cross"},
         {"settings": "ar", "power_feed": "longitudinal"},
         {"settings": "fine", "feed": "carriage handwheel, about .001 in/rev"},
+        {"settings": "coarse", "power_feed": "cross"},
+        {"settings": "ar", "power_feed": "longitudinal", "turning_cuts": [{"name": "rough", "feed_mm_rev": "{{process.turn_feed_mm_rev}}"}]},
     ]
-    plan = {"setups": [{"machine_ref": LATHE, "operations": ops}]}
-    assert lathe_feed_findings(plan, shop, finest) == [
+    plan = {"parameters": {"turn_feed_mm_rev": 0.0508}, "setups": [{"machine_ref": LATHE, "operations": ops}]}
+    assert lathe_feed_findings(plan, shop, power_feeds) == [
         "setup 1, Op 10: per-rev feed with no power_feed (or an authored hand feed)",
         "setup 1, Op 20: power_feed beside an authored feed",
-        "setup 1, Op 30: 0.0010 in/rev is finer than the lathe's longitudinal power feed",
+        "setup 1, Op 30: 0.0010 in/rev is outside the lathe's longitudinal power feeds",
         "setup 1, Op 40: longitudinal turning on the cross feed",
+        "setup 1, Op 70: 0.0080 in/rev is outside the lathe's cross power feeds",
+        "setup 1, Op 80: cut 'rough' is screened below the printed feed",
     ]
     del shop["machines"][LATHE]["feed_chart_fallback"]
-    assert lathe_feed_findings({"setups": [{"machine_ref": LATHE, "operations": [ops[4]]}]}, shop, finest) == [
+    assert lathe_feed_findings({"setups": [{"machine_ref": LATHE, "operations": [ops[4]]}]}, shop, power_feeds) == [
         "setup 1, Op 10: machines.pm-1127vf-lb says nothing of how to set its longitudinal feed"
     ]

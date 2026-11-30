@@ -32,7 +32,7 @@ drawings"), plus the shop's process equipment:
   and a `.200 in` mechanical edge finder. Spindle speed (`100–2800 rpm`
   on the low belt) is set by hand on the headstock knob; X and Y have
   ballscrews.
-- **Manual lathe:** a PM-1127VF-LB lathe (`70–380` and `380–2000 rpm`) with a
+- **Manual lathe:** a PM-1127VF-LB lathe (belt A `70–380`, belt B `380–2200 rpm`, set on a spindle rpm readout) with a
   two-axis DRO, chucks, live/dead centres and lathe boring bars; there is no
   milling boring head and no CNC lathe.
 - **Bench, hand tools and bore checks:** assume a well-equipped home shop —

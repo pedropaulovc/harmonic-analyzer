@@ -115,7 +115,9 @@ regrip_grip_in = 0.5
 finish_allowance_in = 0.01
 rough_radial_doc_mm = 0.5
 finish_radial_doc_mm = 0.05
-turn_feed_mm_rev = 0.0762
+# The turning cuts are screened at the feed the sheet prints, the AR
+# setting's .004 in/rev longitudinal power feed (lathe-ar-1018).
+turn_feed_mm_rev = 0.1016
 turn_start_z_mm = 0.5
 # Ops 160-180, the B hole's squareness to the shoulder over a gauge pin. The pin
 # is the largest minus pin of the set (gauges.toml pin-gauges, Class ZZ, .001
@@ -231,9 +233,9 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the sawn end square. Turn the first {{process.pilot_length_in:.2dot}} in of the end to Ø{{process.pilot_rough_dia_in:.4dot}} and mike it: the pilot, left over MHA-PD-19's hole for Op 20 to fit."
+instruction = "Face the sawn end square with the cross-slide handwheel. Turn the first {{process.pilot_length_in:.2dot}} in of the end to Ø{{process.pilot_rough_dia_in:.4dot}} and mike it: the pilot, left over MHA-PD-19's hole for Op 20 to fit."
 settings = "lathe-ar-1018"
-power_feed = "cross"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
