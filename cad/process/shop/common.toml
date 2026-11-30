@@ -865,6 +865,15 @@ resolution_mm = 0.0254
 [tools.feeler-gauges]  # inventory gauges.feeler-gauges
 description = "Pittsburgh SAE/metric feeler gauge set, 32 pieces"
 short = "feeler gauges"
+
+# The mill's zeroing probe (#3867): inventory gauges.touch-probe-3d (wiring,
+# holder) and cnc.toml cnc.touch-probe (its calibration). The tool-setter
+# puck (fixtures.tool-setter-sainsmart) stays parked for M6 and is named only
+# by the standing page, so it has no tool here.
+[tools.touch-probe-3d]  # inventory gauges.touch-probe-3d
+description = "3D touch probe, 1/8 in ball, 5/16 in shank, in the 5/16 R8 collet"
+diameter_mm = 3.18
+short = "3D probe"
 [tools.gauge-blocks-mitutoyo]  # inventory gauges.gauge-blocks-mitutoyo
 description = "Mitutoyo 81-piece inch gauge block set, shop grade"
 [tools.grooving-tool-020]  # MHA-PD-23 .020 +.002/.000 ring groove; MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.

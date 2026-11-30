@@ -36,7 +36,7 @@ The re-clamp (mg-wheel-bar-03-left/mg-wheel-bar-04-right): a centred hold leaves
 the 6.247 in jaws, too far for a hole drilled near an end; each hold keeps
 its holes within ``HOLE_OUT_MAX_MM`` of a jaw's side, and mg-wheel-bar-04-right's X0 is the
 same milled end mg-wheel-bar-03-left cut, standing at least ``PICKUP_ROOM_MIN_MM`` out past
-the jaws for the edge finder.
+the jaws for the 3D probe.
 
 Work frames (G54); X0 the finished left end in every one, +X along the bar:
 - mg-wheel-bar-02-top: Y0 the fixed jaw (F), Z0 the stacks' top (edge B), set from the
@@ -109,13 +109,11 @@ CLEAR_MM = 5.0
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
-# The .200 in edge finder's tip radius (tools.edge-finder).
-EDGE_FINDER_RADIUS_MM = 0.1 * IN
 # The re-clamp's limits (author's): a hole's centre at most this far out
 # past a jaw's side in its hold (the #15 .20 from the end, held 1.58 in out,
 # bends the bar .002 under its thrust, prechips' estimate; at .50 out the
 # cube of the reach makes it under a hundredth of that); the pickup end at
-# least this far out past the jaws, so the edge finder and the eye reach it.
+# least this far out past the jaws, so the 3D probe and the eye reach it.
 HOLE_OUT_MAX_MM = 0.5 * IN
 PICKUP_ROOM_MIN_MM = 1.0 * IN
 # The least the cutter's lowest face level stands over the jaw tops.
@@ -474,8 +472,10 @@ def context(
             f"leaves under 0.5 mm on the right end over the length {length:.3f}"
         )
     _agree(plan, "right_end_station_mm", left_skim + length)
-    _agree(plan, "length_dro_min_mm", g["length_band"][0] + EDGE_FINDER_RADIUS_MM)
-    _agree(plan, "length_dro_max_mm", g["length_band"][1] + EDGE_FINDER_RADIUS_MM)
+    # The right end touched from the right with the 3D probe: the length
+    # band plus its effective radius (test_traveler_zeroing pins it).
+    _agree(plan, "length_dro_min_mm", g["length_band"][0] + p["probe_radius_mm"])
+    _agree(plan, "length_dro_max_mm", g["length_band"][1] + p["probe_radius_mm"])
     # The top face's cut, B to T: the narrowest bar still loses a skim off
     # edge A, and mg-wheel-bar-05-height still takes a skim off edge B down to the height.
     top_w = p["top_width_mm"]

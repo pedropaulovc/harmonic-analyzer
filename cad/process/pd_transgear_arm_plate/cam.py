@@ -392,8 +392,10 @@ def context(
     if p["blank_length_min_mm"] < length_plate + wb:
         raise ValueError("the shortest blank is short of the plate")
     left_end_max = right_end - p["blank_length_max_mm"]
-    _agree(plan, "x_set_mm", right_end + 2.54)
-    _agree(plan, "y_set_mm", half + 2.54)
+    # The 3D probe's touches: its effective radius is the plan's
+    # (test_traveler_zeroing pins it to cnc.touch-probe).
+    _agree(plan, "x_set_mm", right_end + p["probe_radius_mm"])
+    _agree(plan, "y_set_mm", half + p["probe_radius_mm"])
     _agree(plan, "z_touch_x_mm", right_end - p["blank_length_in"] * IN / 2)
     _agree(plan, "z_touch_y_mm", -half + IN / 2)
 

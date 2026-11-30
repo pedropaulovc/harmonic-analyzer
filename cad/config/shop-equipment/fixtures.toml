@@ -63,17 +63,53 @@ note = "Not owned: to buy. One on each MHA-FR-03 column, under its MHA-FR-02 soc
 
 # --- measuring equipment on the mill -------------------------------------
 
-[fixtures.tool-setter-ets]
-name = "Electronic tool setter, Tormach PCNC pattern (BobberCycle, ETS only)"
+# The tool setter: the SainSmart Z-axis touch plate, a round aluminium puck in
+# a black insulating body with a red/black lead and an alligator clip. Owner
+# (Pedro) 2026-11-29, relayed by Main: on hand, Amazon B07Z5X9YHJ; the same
+# object as the puck with a clip in his 2025-06-28 drawer photo (session
+# 01a1ec3d-1388-736b-8b76-9ff8f5129d8a). Listing read live 2026-11-29
+# (scrapfly): "SainSmart CNC Router Z-Axis Tool Setting Touch Probe,
+# Compatible with Grbl/Mach 3"; ABS and aluminium; item dimensions 1.18 x 1.18
+# x 0.55 in; its Parameter table: diameter 1.38 in, thickness 0.79 in,
+# effective surface diameter 0.98 in, cable 43.3 in, 2-pin connector. Buyers'
+# reviews read it about 14 mm and uneven (13.8-14.1 mm); its thickness does not
+# enter any zero, because it never goes on the work.
+# Roles (owner 2026-11-29): the 3D probe sets X0, Y0 and Z0 on the work; this
+# puck only measures each tool's length at M6, parked at one fixed spot on the
+# table (workflow A). The probe is measured on it first as the reference
+# length, then touches Z0. Both touches stop on the probe's own trip (Pn:P), so
+# its 0.36 mm pretravel cancels: the owner's trip check (2026-11-29) proved the
+# ball touching the puck trips Pn:P only, never Pn:T. The repeatability it must
+# hold: the tool length it carries enters every Z a second tool cuts, so a
+# quarter of a ±.001 in Z band (owner to measure, #3905). The parked spot is
+# the machine position over the puck's centre after homing, entered in CNCjs's
+# tool change settings; the owner reports it, and it is recorded in cnc.toml
+# then. The 2026-11-20 session's "Z probe" is this puck: Pn:T
+# on 4.1.1 (the notes' "Pn:P" is 3.7.8's report, when the pins were ORed), and
+# G38.2 Z-10 F30 stopped with [PRB:-100.006,-20.000,-142.644:1].
+[fixtures.tool-setter-sainsmart]
+name = "SainSmart Z-axis touch plate (aluminium puck) with clip lead, used as the tool setter"
 kind = "tool_setter"
 status = "on_hand"
-contact = "normally open, dry contact"
-repeatability_mm = 0.002
-plate_dia_mm = 20.0
-sealing = "IP67"
-wiring = "to the controller's toolsetter_pin gpio.21 and GND"
-source = "https://bobbercycle.com/products/ets-electronic-tool-setter-fits-tormach-1100mx-770mx-1100m-770m-pcnc-1100-770-440"
-note = "Height and trigger travel not published. Tools probed on it must land on the 20 mm plate: the 2 in Tri Fly cannot and is touched off by hand (base-bar plan Setup 3)."
+source = "https://www.amazon.com/dp/B07Z5X9YHJ"
+purchase = "Amazon ASIN B07Z5X9YHJ ($11.99 list read live 2026-11-29); order not recorded"
+plate_dia_mm = 35.052
+contact_dia_mm = 24.892
+wiring = "puck lead to ESP32 gpio.21, the FluidNC toolsetter pin (gpio.21:low:pu), clip to GND: about 3.0 V apart, 0 V puck on clip; reported as Pn:T on FluidNC 4.1.1"
+role = "tool setter only: parked at a fixed spot on the table, where every M6 measures the tool in the spindle, the 3D probe first as the reference length"
+parked_spot = "a fixed table spot: after homing, the spindle jogged over the puck's centre, its machine position X and Y read and entered as the probe position in CNCjs's tool change settings; the owner reports it, then cnc.toml records it"
+repeatability_required_mm = 0.0127
+repeatability_check = "ten M6 measurements of one tool at the parked spot spread .0005 in or less (owner to measure, #3905)"
+probe_trip_check = "validated by the owner 2026-11-29: the 3D probe's ball lowered onto the puck with the clip off showed only Pn:P in CNCjs, never Pn:T (#3867)"
+note = "The clip goes on the tool being measured, never on the 3D probe. Check it before a measurement: tap the puck on the clip, not on the bit, and watch for the touch in CNCjs."
+cite = [
+  "Owner (Pedro) 2026-11-29, relayed by Main: on hand, SainSmart Z-axis touch plate, Amazon B07Z5X9YHJ; it is the aluminium puck with a clip in the 2025-06 drawer photo, one object; the 3D probe locates X0, Y0 and Z0 on the work; the puck is the tool probe at M6 only, parked at a fixed recorded table spot; the ETS is removed.",
+  "https://www.amazon.com/dp/B07Z5X9YHJ read live 2026-11-29 (scrapfly): item dimensions 1.18 x 1.18 x 0.55 in; Parameter table diameter 1.38\", thickness 0.79\", cable length 43.3\", effective surface diameter 0.98\"; ABS and aluminium; reviews: 'measures 14.0mm on one side and 13.8mm on the other', '~0.55in/14mm ... 13.98mm to 14.10'.",
+  "Session 01a1ec3d-1388-736b-8b76-9ff8f5129d8a (2026-11-18): the owner's drawer photo 20250628_224703534_iOS.heic shows the aluminium puck on a black insulating body with a coiled red/black lead, a red alligator clip, and the 3D probe.",
+  "Owner's shop notes, 2026-11-29, relayed verbatim by Main: plate -> ESP32 P21 (gpio.21), clip -> GND, toolsetter_pin gpio.21:low:pu; meter P21-GND ~3.0 V apart, 0 V plate on clip; tap the plate on the clip, not the bit.",
+  "Session 01a1fb3a-2b6f-70c0-bb45-f95f32b7c03a (2026-11-20): the Z probe on gpio.21 reads Pn:T; G38.2 Z-10 F30 -> [PRB:-100.006,-20.000,-142.644:1].",
+  "Owner (Pedro) 2026-11-29, relayed by Main: trip check validated, with the 3D probe's ball on the puck and the clip off only Pn:P appears; the Z0 method (probe touch, G10 L20 P1 Z0, no pre-travel correction) stands.",
+]
 
 # --- workholding ------------------------------------------------------------
 

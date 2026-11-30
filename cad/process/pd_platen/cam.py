@@ -13,8 +13,8 @@ path is written here (``rt.custom``): straight lines and one circle per
 counterbore, which a recipe can state exactly. Typed here, because no record
 carries them: the #1 centre drill's catalogue geometry (it sets the spot
 depth), the twist drills' 118° point, the machine's Z top for the tap files'
-retract, the approach, safe and clearance heights, the face overhang, the
-feeler leaf, the edge finder's radius and the clearances the checks below
+retract, the approach, safe and clearance heights, the face overhang and
+the clearances the checks below
 hold.
 
 Route (plan text in ``plan.toml``): the 1/4 × 6 × 11 in brass blank is
@@ -121,10 +121,9 @@ FACE_OVERHANG_MM = 0.5
 SAFE_MM = 1.0
 # Moves between cuts run this far above the stock top.
 CLEAR_MM = 5.0
-# The feeler leaf every Z zero is touched on (.002 in) and the edge finder's
-# radius (.100 in).
-FEELER_MM = 0.002 * IN
-FINDER_RADIUS_MM = 0.1 * IN
+# The 3D probe's effective radius is the plan's process.probe_radius_mm
+# (test_traveler_zeroing pins it to cnc.touch-probe); its Z touches enter
+# the face's height over Z0 with no allowance, so no recipe number carries one.
 # Authored clearances the checks hold. A gated blank leaves at least this
 # much on every edge; a step clamp's zone stays this far from the cutter;
 # the relief pocket stands this far round the tap and below its point; the
@@ -525,8 +524,9 @@ def context(
     x0_bar, y0_bar = blank_left + margin_x, margin_y + height
     _agree(plan, "x0_from_bar_left_mm", x0_bar)
     _agree(plan, "y0_from_bar_front_mm", y0_bar)
-    _agree(plan, "x_set_mm", -(x0_bar + FINDER_RADIUS_MM))
-    _agree(plan, "y_set_mm", -(y0_bar + FINDER_RADIUS_MM))
+    probe_r = p["probe_radius_mm"]
+    _agree(plan, "x_set_mm", -(x0_bar + probe_r))
+    _agree(plan, "y_set_mm", -(y0_bar + probe_r))
     # What each edge's margin can be, smallest and largest, over the gate
     # and the placement.
     margins = {
@@ -573,7 +573,6 @@ def context(
     if step_max > em / 2 + 1e-9:
         raise ValueError("the face stepover is over half the cutter")
     cut = p["face_cut_mm"]
-    _agree(plan, "face_z_set_mm", cut + FEELER_MM)
     _agree(plan, "third_cut_min_mm", t_min - 3 * cut)
     _agree(plan, "third_cut_max_mm", t_max - 3 * cut)
     third_max = t_max - 3 * cut
@@ -583,8 +582,8 @@ def context(
         raise ValueError(f"the thinnest blank leaves {last[0]:.3f} for the last face")
     # Setup 6's Z0: T1 touched over the spot Setup 5 mics, the middle of the
     # nominal blank's FRONT edge and the inset in from it, the tool's whole
-    # tip on the blank wherever it was placed. The entries after a reset: the
-    # faced P plus the leaf; the plate's own edges at the finder's radius.
+    # tip on the blank wherever it was placed. After a reset, X and Y on the
+    # plate's own edges at the probe's radius.
     inset = p["z_touch_inset_in"] * IN
     if inset - tol <= r:
         raise ValueError(
@@ -592,10 +591,8 @@ def context(
         )
     _agree(plan, "z_touch_x_mm", blank_left + blank_l / 2 - x0_bar)
     _agree(plan, "z_touch_y_mm", inset - y0_bar)
-    _agree(plan, "z_leaf_mm", FEELER_MM)
-    _agree(plan, "faced_z_set_mm", thick + FEELER_MM)
-    _agree(plan, "edge_x_set_mm", -FINDER_RADIUS_MM)
-    _agree(plan, "edge_y_set_mm", FINDER_RADIUS_MM)
+    _agree(plan, "edge_x_set_mm", -probe_r)
+    _agree(plan, "edge_y_set_mm", probe_r)
     face_rpm, face_feed = _setting(plan, shop, "face")
     for name in ("face", "face 2", "face 3", "thickness", "edge rough", "edge finish"):
         _same(plan, name, "cutter_dia_mm", "face_cutter_dia_mm")
@@ -611,7 +608,6 @@ def context(
     # cutter's edge clear of the clamps; four relief pockets under the
     # sockets.
     skim, skim_margin = p["bar_skim_mm"], p["bar_skim_margin_mm"]
-    _agree(plan, "bar_z_set_mm", skim + FEELER_MM)
     seat = (blank_x[0] - skim_margin, blank_x[1] + skim_margin)
     _agree(plan, "seat_left_mm", seat[0])
     _agree(plan, "seat_right_mm", seat[1])
@@ -1281,10 +1277,10 @@ def context(
         ]
 
     # The cutter's centre stays inside the machine's travel: every station
-    # and run end of every program, and the edge finder's two touches.
+    # and run end of every program, and the probe's two touches.
     reach = {
         "x": [
-            -(x0_bar + FINDER_RADIUS_MM),
+            -(x0_bar + probe_r),
             *seat,
             *face_x,
             *run_x,
@@ -1292,7 +1288,7 @@ def context(
             *edges["right"][1],
         ],
         "y": [
-            -(y0_bar + FINDER_RADIUS_MM),
+            -(y0_bar + probe_r),
             bar_lead,
             *bar_ys,
             *face_ys,

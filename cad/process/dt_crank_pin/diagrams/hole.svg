@@ -15,7 +15,7 @@
   <text class="datum-label" x="144" y="296.42" text-anchor="end">X0 the big end's rim</text>
   <line class="datum" x1="90" y1="150" x2="199.05" y2="150"/>
   <text class="datum-label" x="86" y="154" text-anchor="end">Z0 pin top</text>
-  <text class="label" x="200" y="40">#45 at {{cad.ring_hole_station_in:.3dot}} from the rim, on the axis (Y0, edge-found on both</text>
+  <text class="label" x="200" y="40">#45 at {{cad.ring_hole_station_in:.3dot}} from the rim, on the axis (Y0, probed on both</text>
   <text class="label" x="200" y="56">sides of the overhang), pecked through into air</text>
   <line class="leader" x1="198" y1="50" x2="175.05" y2="74"/>
   <circle class="leader-dot" cx="175.05" cy="74" r="2"/>

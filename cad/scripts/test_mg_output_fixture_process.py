@@ -99,7 +99,7 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
         ("cross_tip_height_mm", -3.0, "cross_tip_height_mm"),
         ("part_length_mm", 18.0, "part_length_mm"),
         ("cross_parallel_start_mm", 14.0, "under the bore"),
-        ("jaw_side_from_face_mm", 6.0, "edge finder"),
+        ("jaw_side_from_face_mm", 5.0, "3D probe"),
         ("corner_spot_dia_mm", 5.0, "not between the pilot"),
         ("bar_length_min_mm", 30.0, "too short"),
     ],

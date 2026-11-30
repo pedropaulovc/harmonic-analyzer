@@ -56,7 +56,8 @@
 #
 # Programs: pd-transgear-arm-01-holes (T1-T7), pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and
 # pd-transgear-arm-04-tap-pin (T10, the tap guide; spindle off), pd-transgear-arm-05-outline (T11). Setup 4
-# is manual (the lathe). Zeroing per setup is in each setup's datum line.
+# is manual (the lathe). Zeroing per setup is in each setup's datum line:
+# X, Y and Z the 3D probe, Setup 2's Z0 on a parallel's top.
 title = "Transgear arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -134,14 +135,15 @@ pivot_on_plate_x_mm = 18.0
 # pd-transgear-arm-05-outline's G54 X/Y is picked up on the arm itself, not the plate, so the screws'
 # clearance in the bores (up to ~.006 radial) does not move the outline off
 # the bores: pd-transgear-arm-01-holes put the pivot pivot_from_end_mm from the blank's left end
-# and on its centre line, .500 in from each ground edge. With the .200 edge
-# finder: from -X on the left end, X = pivot_on_plate_x_mm less
-# pivot_from_end_mm less its radius; from +Y on the ground edge nearer the
-# fixed jaw (the centre line at Y -1.500, the edge .500 above it), Y = that
-# edge plus its radius (cam.py checks both).
-edge_finder_dia_mm = 5.08
-arm_x_set_mm = 1.56
-arm_y_set_mm = -22.86
+# and on its centre line, .500 in from each ground edge. With the 3D probe
+# (probe_radius_mm, its effective radius: cnc.toml cnc.touch-probe, half
+# its 2.79 mm calibrated tip): from -X on the left end, X =
+# pivot_on_plate_x_mm less pivot_from_end_mm less its radius; from +Y on
+# the ground edge nearer the fixed jaw (the centre line at Y -1.500, the
+# edge .500 above it), Y = that edge plus its radius (cam.py checks both).
+probe_radius_mm = 1.395
+arm_x_set_mm = 2.705
+arm_y_set_mm = -24.005
 plate_jaw_top_mm = 6.845
 plate_drill_past_mm = 1.0
 # The arm on the plate along X: from the pivot round's back to the square end,
@@ -160,9 +162,9 @@ outline_through_mm = 0.254
 # Codjiflo r1 on #3876: re-running the outline with X0 shifted cuts the
 # tapered flanks too and plunges into solid past .010). G54 X is set on the
 # square end itself: end_x_set_mm is its station on the plate
-# (arm_end_on_plate_mm) plus the edge finder's .100 radius; end_cut_x_mm the
+# (arm_end_on_plate_mm) plus the probe's .0549 radius (probe_radius_mm); end_cut_x_mm the
 # cutter's centre touching it (plus the 1/4 in cutter's radius).
-end_x_set_mm = 149.44
+end_x_set_mm = 148.295
 end_cut_x_mm = 150.075
 outline_rough_offset_mm = 3.429
 outline_level_max_mm = 1.0
@@ -295,13 +297,19 @@ id = "pin-gauges"
 name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
 ref = "pin-gauges"
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-[[tools]]
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "feelers"
+name = "Feeler gauges"
+ref = "feeler-gauges"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 # --- Setup 1 ------------------------------------------------------------------
 [[setups]]
@@ -342,8 +350,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Holes: pivot bore, spot face, pin bore"
-uses = ["feelers", "pin-gauges", "drill-8"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["pin-gauges", "drill-8", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, each 1/8 thick, on the bed of the 6 in PM vise, one against each jaw: the 1.00 blank's holes at Y −.5000 stand .30 clear of each parallel. The blank on them face A down (the rear face up), along X, centred in the jaws' width; the jaws grip its two 1 in ground edges. Tap it down on the parallels with a soft hammer until neither parallel slides."
@@ -355,12 +363,12 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{process.blank_length_min
 
 [[setups.operations]]
 instruction = "Blank out of the vise: `G54` Z0 on the parallels' top and Y0 the fixed jaw's face."
-instruction_detailed = "Console `M6 T1` (the #1 centre drill in the drill chuck). The T1 tip just dragging a .002 feeler leaf on a parallel's top: `G10 L20 P1 Z.0020`. Edge finder (900 rpm) on the fixed jaw's face from −Y: `G10 L20 P1 Y-.1000`."
+instruction_detailed = "3D probe, ball over a parallel's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "Load and clamp the blank as in Holding; `G54` X0 on its left end."
-instruction_detailed = "Edge finder (900 rpm) on the blank's left end from the left, at its centre line (Y −.5000), the tip at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.1000`."
+instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0549`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -480,8 +488,8 @@ gauge_checks = [
 [[setups]]
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
-uses = ["stone", "feelers", "square", "tap-10-32", "tap-4-40", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["stone", "square", "tap-10-32", "tap-4-40", "pin-gauges", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
@@ -493,7 +501,7 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_
 
 [[setups.operations]]
 instruction = "Clamp the sub-plate as in Holding. `G54` Z0 on its top, Y0 the fixed jaw's face, X0 its left end."
-instruction_detailed = "Console `M6 T1` (the #1 centre drill). The T1 tip just dragging a .002 feeler leaf on the plate's top: `G10 L20 P1 Z.0020`. Edge finder (900 rpm) on the fixed jaw's face from −Y: `G10 L20 P1 Y-.1000`; on the plate's left end from the left: `G10 L20 P1 X-.1000`."
+instruction_detailed = "3D probe, ball over the sub-plate's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`; on the sub-plate's left end toward +X: `G10 L20 P1 X-.0549`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -576,7 +584,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Pick up `G54` X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
-instruction_detailed = "Edge finder (900 rpm), its tip at the arm's mid-thickness: on the blank's left end from −X, at Y −1.5000: `G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}`. On the blank's ground edge nearer the fixed jaw from +Y, 1/2 in in from the left end: `G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}`. Z0 stays the plate's top."
+instruction_detailed = "3D probe, its ball at the arm's mid-thickness: on the blank's left end toward +X, at Y −1.5000: `G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}`. On the blank's ground edge nearer the fixed jaw toward −Y, 1/2 in in from the left end: `G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}`. Probe out. Z0 stays the plate's top."
 feed = "hand"
 
 [[setups.operations]]
@@ -608,7 +616,7 @@ tool = "em-quarter"
 drilling = "none"
 sizing = "other"
 instruction = "Only if the station was over, by E: screw the arm down again as in Op 240. A DTI on the square end's face, traverse Y across it; swing the arm about the pivot screw until the reading holds, then tighten both screws. Set `G54` X on the square end and cut it back by E, a straight pass along Y with the 1/4 in end mill's side at full depth, at most .010 a pass; set 2800."
-instruction_detailed = "Edge finder (900 rpm) on the square end's face from +X at Y −1.5000, its tip at the arm's mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}`. Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`, `G0 X({{process.end_cut_x_mm:in.4dot}} less the cut so far) Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; repeat until the cut so far is E. `M5`."
+instruction_detailed = "3D probe on the square end's face toward −X at Y −1.5000, its ball at the arm's mid-thickness: `G10 L20 P1 X{{process.end_x_set_mm:in.4dot}}`. Console `M6 T11`; set 2800, `M3`; `G0 Z1.0000`, `G0 X({{process.end_cut_x_mm:in.4dot}} less the cut so far) Y-1.0500`, `G1 Z-.0100 F1.0`, `G1 Y-1.9500 F14.3`, `G0 Z1.0000`; repeat until the cut so far is E. `M5`."
 inspection = "Lift the arm off and check the station as in Op 290, then the width across the corners (the end widens about .085 x E along the flanks' taper): station {{cad.end_face_station_min_in:.2f}}–{{cad.end_face_station_max_in:.2f}}, width {{cad.end_face_width_min_in:.2f}}–{{cad.end_face_width_max_in:.2f}}. Still over: this op again. Station under or width over: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" },

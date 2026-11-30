@@ -104,7 +104,7 @@ NAMED_TOOLS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (r"\bcombination square\b", re.I, {"combination-square-starrett-c11h-12"}),
         (r"\bwork stop\b", re.I, {"work-stop-hhip-3900-2125"}),
         (r"\btap guide\b", re.I, {"tap-guide-fisher"}),
-        (r"\btouch probe\b", re.I, {"basebar-probe"}),
+        (r"\btouch probe\b|\b3D probe\b", re.I, {"touch-probe-3d"}),
         (r"\bfollow rest\b", re.I, {"follow-rest-pm-1127"}),
         (r"\bsteady rest\b", re.I, {"steady-rest-pm-1127"}),
         (r"\bdead centre\b", re.I, {"dead-centre-mt3"}),

@@ -251,6 +251,11 @@ id = "brass-black"
 name = "Birchwood Casey Brass Black"
 ref = "brass-black-birchwood-casey"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw and mic the blanks; the spoil plate"
@@ -292,8 +297,8 @@ gauge_checks = [{ gauge = "calipers", band_mm = [34.29, 35.56] }]
 [[setups]]
 machine_kind = "other"
 title = "Strap: 2x #29 screw holes, 2x 1/16 pin pilots and outline on tabs"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels on the vise bed against each jaw; the 6 in spoil plate on them; strap blank on the spoil plate, BACK up, gripped on its as-supplied edges, spoil plate left end .05–.15 inside blank left end. Close vise snug."
@@ -310,18 +315,18 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0 on the spoil plate's top: console `M6 T4` (1/8 in end mill, >= .55 in out of collet); spindle stopped, tip just dragging a .002 feeler leaf on the spoil plate."
-instruction_detailed = "Console `M6 T4`. Spindle stopped, T4 tip just dragging a .002 feeler leaf on the spoil plate's top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0 on the spoil plate's top: 3D probe."
+instruction_detailed = "3D probe, ball over the spoil plate's top: `G10 L20 P1 Z0`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Y0 the fixed jaw's face: edge finder (900 rpm) from −Y."
-instruction_detailed = "Edge finder (900 rpm), tip .10 below jaw top, touched on the fixed jaw's face from −Y: `G10 L20 P1 Y-.1000`."
+instruction = "`G54` Y0 the fixed jaw's face: 3D probe toward +Y."
+instruction_detailed = "3D probe, ball .10 below jaw top, touched on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Load the strap blank BACK up on the spoil plate (spoil plate left end .05–.15 inside blank left end), close vise snug, and set `G54` X0 on the blank left end with the edge finder (900 rpm) from −X."
-instruction_detailed = "Edge finder (900 rpm), tip .05 below blank top, on the blank's left end from −X: `G10 L20 P1 X-.1000`."
+instruction = "Load the strap blank BACK up on the spoil plate (spoil plate left end .05–.15 inside blank left end), close vise snug, and set `G54` X0 on the blank left end with the 3D probe toward +X."
+instruction_detailed = "3D probe, ball .05 below blank top, on the blank's left end toward +X: `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
@@ -481,8 +486,8 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Slots: both in line through brass U-guide, after 24 h cure"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from Setup 5: bonded hanger front up on support 1-2-3 block and screw jack, U-guide clamped between twin packing 1-2-3 blocks resting on 1-3/16 in parallel stacks (1/2 + 11/16 outer, 9/16 + 5/8 inner) clear above the flared strap edges."
@@ -493,13 +498,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = 113.792, along_jaws_mm = "{{p
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.guide_plates_reach_mm}}"], clamp_mm = 16.37, section_mm = { x = "{{cad.guide_plates_thickness_as_supplied_mm}}", y = "{{cad.slots_arm_width_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guide outer side): edge finder (900 rpm) from −Y. `G54` X0 foot end (lower flange outer face): edge finder from −X."
-instruction_detailed = "Edge finder (900 rpm) on fixed-side packing block's inner face from −Y: `G10 L20 P1 Y-.1000`. Then on lower flange outer face, tip .10 below flange end, from −X: `G10 L20 P1 X-.1000`."
+instruction = "`G54` Y0 fixed-side packing block's inner face (flush with U-guide outer side): 3D probe toward +Y. `G54` X0 foot end (lower flange outer face): 3D probe toward +X."
+instruction_detailed = "3D probe on fixed-side packing block's inner face toward +Y: `G10 L20 P1 Y-.0549`. Then on lower flange outer face, ball .10 below flange end, toward +X: `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Read strap rise and upper flange drop on the X DRO, touching the edge finder (900 rpm) on the strap top end from +X, then on the upper flange outer face from +X."
-inspection = "Rise (top end X less .100 edge-finder radius, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (top end X less upper flange X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
+instruction = "Read strap rise and upper flange drop on the X DRO, touching the 3D probe on the strap top end toward −X, then on the upper flange outer face toward −X."
+inspection = "Rise (top end X less .0549 probe radius, from foot X0) {{cad.foot_rise_min_in:.2f}}–{{cad.foot_rise_max_in:.2f}}; upper flange drop (top end X less upper flange X) {{cad.guide_plates_upper_drop_min_in:.2f}}–{{cad.guide_plates_upper_drop_max_in:.2f}}. Outside: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.foot_rise_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.guide_plates_upper_drop_band_mm}}" },
@@ -507,8 +512,8 @@ gauge_checks = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0 the flanges' far ends: console `M6 T4` (1/8 in end mill, >= .60 in out of collet); spindle stopped, tip just dragging a .002 feeler leaf on each flange end in turn; set Z0 on the higher one."
-instruction_detailed = "Console `M6 T4`. Spindle stopped, T4 tip just dragging a .002 feeler leaf on lower flange end (note machine Z), then upper flange end (note Z). On the higher one: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0 the flanges' far ends: 3D probe, its ball over the middle of each flange end in turn (clear of the packing blocks); set Z0 on the higher one. Then console `M6 T4` (1/8 in end mill, >= .60 in out of collet)."
+instruction_detailed = "3D probe, ball over the middle of the lower flange end (note machine Z), then of the upper flange end (note Z). On the higher one: `G10 L20 P1 Z0`. Then console `M6 T4` (1/8 in end mill, >= .60 in out of collet)."
 inspection = "The two noted flange heights differ by .008 at most (inside {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}). Over .008: do not cut the slots; scrap the hanger and make a new one from Setup 1."
 gauge_checks = "other"
 feed = "hand"
@@ -546,7 +551,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Deburr slot edges and flange tips (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max). Inspect slot depth, outer arm width, bond strength by hand, and fit on pen rod MHA-PN-04 with {{cad.slots_fit_feeler_in:.3dot}} feeler leaf."
 feed = "hand"
-inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}}; U-guide does not move by hand; pen rod MHA-PN-04 slides freely under own weight and does not enter with {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr the slot edges again and retry; still tight, loose, or U-guide moves: scrap the hanger and make a new one from Setup 1."
+inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}}; U-guide does not move by hand; pen rod MHA-PN-04 slides freely under own weight and does not enter with {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr again; still tight, loose, or U-guide moves: scrap it (new one from Setup 1)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.slots_arm_width_band_mm}}" },

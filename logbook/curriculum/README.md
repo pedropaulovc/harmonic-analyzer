@@ -19,7 +19,7 @@ they are aluminium or acetal, toleranced loosely enough for a first attempt,
 and nobody photographs them for the book.
 
 **The mill track is CNC; the lathe track is manual.** The PM-30MV is
-CNC-converted (FluidNC controller, CNCjs sender, electronic tool setter, 3D
+CNC-converted (FluidNC controller, CNCjs sender, Z touch plate as tool setter, 3D
 touch probe), and milled parts are cut from G-code posted with FreeCAD's CAM
 (owner ruling 2026-11-17: makerspace mill time costs too much to cut them by
 hand). The mill modules therefore teach what running a program needs:

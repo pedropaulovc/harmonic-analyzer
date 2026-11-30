@@ -18,7 +18,8 @@
 # .015 radial, 5.42 mm deep); .30 in past the jaws it is about 0.001. Then
 # two re-grips (holds A and B), each with the measured end 4.75 out past the
 # jaws: a rod (the #49 drill's shank) in the space on each tap tooth's left,
-# the edge finder on both its sides; the rod's middle plus half a pitch is
+# the edge finder on both its sides (the 3D probe's ball cannot reach the
+# rod's widest point over the crests); the rod's middle plus half a pitch is
 # that tooth's centre t. Taps 1-2 are measured from the milled LEFT end,
 # taps 3-4 from the milled RIGHT end (the left end cannot stand out while
 # they are clear of the jaws) and carried to the left end with L. Setup 3
@@ -34,7 +35,7 @@
 # between holes by MDI with no second M6. Setup 4 bench: deburr and check.
 #
 # The length's budget, pd-feed-rack-02-right from a fresh X0 on the milled left end: the
-# edge finder's .0002 plus the repeatability .0008 against ±.010.
+# 3D probe's .0002 plus the repeatability .0008 against ±.010.
 #
 # This departs from the standing page's single G54 per setup: each hole of
 # Setup 3 has its own X0, written in the plan's tables, never added in the
@@ -44,8 +45,8 @@
 # The tooth-centre error budget (Main's requirement; the drawing's ±.005 on
 # each tap's tooth centre), per hole, in inches:
 #   edge finder, the rod's middle (two touches)      .0002  usual figure
-#   edge finder, the end touched in Setup 2          .0002  usual figure
-#   edge finder, the end touched in Setup 3          .0002  usual figure
+#   3D probe, the end touched in Setup 2             .0002  usual figure
+#   3D probe, the end touched in Setup 3             .0002  usual figure
 #   rod roll-over in the space (allowance)            .0002  author's
 #   repeatability ±.0008 (0.02 mm) at 4 positions     .0032  cnc.pm-30mv (owner)
 #   on record, worst                                  .0040
@@ -56,7 +57,7 @@
 #   root sum of squares                               about .0018
 #   unknown, unpublished: the commercial strip's local tooth form (p. 1-193
 #     lists no accuracy for A 1B12-) and the 3/64 drill's walk off the spot.
-# The edge finder's .0002 is the usual figure, never measured in this shop
+# The edge finder's and the probe's .0002 are the usual figure, never measured in this shop
 # (as the dt_pinion_cam and pd_support_bar plans cite it). Measuring each
 # tooth removes the strip's accumulated pitch error and its lead from the
 # chain. Three checks with no extra setup back it: each t read twice from a
@@ -67,10 +68,10 @@
 #
 # Setup 3's X0 per hole from the DRO, not the controller's offsets report
 # (Main 2026-11-29: FluidNC reports the offsets in mm while an L2 offset is
-# read in the modal inches; the standing page's "Shifting a zero"). The edge
-# finder on the left end from the left, G10 L20 P1 X-.1000, puts X0 on that
-# end. On the right end from the right the work X DRO then reads R, so that
-# end lies at E = R - .1000 in the same frame (the left end at E = 0): the
+# read in the modal inches; the standing page's "Shifting a zero"). The 3D
+# probe on the left end toward +X, G10 L20 P1 X-.0549, puts X0 on that
+# end. On the right end toward -X the work X DRO then reads R, so that
+# end lies at E = R - .0549 in the same frame (the left end at E = 0): the
 # difference of the two ends' G54 X the report used to give. A hole's tooth
 # lies at E + t. MDI G0 X(E + t) stops the tool over it, and G10 L20 P1 X0
 # there stores the tool's position less 0 (FluidNC GCode.cpp: L20 stores
@@ -80,7 +81,7 @@
 # (gc_state.position), which a G0 sets to the commanded value, not the DRO's
 # rounded steps, so however often X0 goes out and back it lands where the
 # first touch put it. Holes 3 and 4 hang on the right-end touch alone, as
-# before: the left touch cancels out of (R - .1000) + t. The DRO checks that
+# before: the left touch cancels out of (R - .0549) + t. The DRO checks that
 # replace reading the offset back: after G0 X(E + t) it reads E + t over the
 # tooth, after G10 L20 P1 X0 0.0000, and after the return E + t.
 #
@@ -93,10 +94,10 @@
 # it again until both taps are done, so each reference and its four stops
 # read through one chucking and one tool offset. The chain, in mm:
 #   the last turn in eighths, 1/80 in a turn         0.040  #0-80 pitch
-#   Z0 on the .002 feeler leaf (allowance)           0.013  author's
-#   tool setter, the T2 and the T3 probes, 2 x .002  0.004  fixtures.tool-setter-ets
+#   Z0 on the 3D probe (allowance)                   0.013  author's
+#   tool setter, the T2 and the T3 probes, 2 x .0127 0.025  fixtures.tool-setter-sainsmart
 #   Z repeatability                                  0.020  cnc.pm-30mv (owner)
-#   worst                                            0.077  against 0.127
+#   worst                                            0.098  against 0.127
 #   unknown: the guide point's seating when pushed home, read the same way
 #     at the reference and at each stop.
 # A reference per hole per tap would take 8 chuckings, 8 references and 4
@@ -114,9 +115,15 @@
 # (tools.soft-jaws-aluminium-5). The rack is sawn with the 12 in hacksaw
 # (tools.hacksaw-12, on hand).
 #
-# Zeroing: every X/Y zero is the owned .200 in edge finder at 900 rpm
-# (logbook 2026-11-04, tools.edge-finder); every Z zero a tool on a .002
-# feeler leaf.
+# Zeroing (#3867): every end and face X/Y zero is the 3D probe, touched as
+# the standing page's Zeroing row says. The rod's two touches in holds A
+# and B keep the owned .200 in edge finder at 900 rpm (tools.edge-finder):
+# the rod's centre stands .008 over the crests, and the probe's 1/8 in ball
+# would meet the crests before the rod's widest point. Setup 3's Z0, the
+# flat top, is the probe too. Setup 2's Z0, the crests, stays the end mill
+# on a .002 feeler leaf: the ball would drop between the 32 DP crests
+# (.098 apart) unless it sat on one, and a crest's place along X is not
+# known there; the end mill's end spans several.
 #
 # NC (cam:pd_feed_rack, cad/process/pd_feed_rack/cam.py): pd-feed-rack-01-left,
 # pd-feed-rack-02-right, pd-feed-rack-03-spot, pd-feed-rack-04-drill, pd-feed-rack-05-tap. Program names, the [parameters] and the
@@ -183,11 +190,13 @@ section_max_mm = 4.9149
 # The length's target, the middle of 10.62 ±.01 (cam.py checks it).
 length_target_mm = 269.748
 # Setup 2: the left end's skim (a hand-sawn end's lean and burr; author's
-# choice); the length window on the work X DRO, the band plus the .200 edge
-# finder's radius (cam.py checks them).
+# choice); the length window on the work X DRO, the band plus the 3D
+# probe's effective radius (cnc.toml cnc.touch-probe, half its 2.79 mm
+# calibrated tip; cam.py checks them).
 left_end_skim_mm = 0.762
-length_dro_min_mm = 272.034
-length_dro_max_mm = 272.542
+probe_radius_mm = 1.395
+length_dro_min_mm = 270.889
+length_dro_max_mm = 271.397
 # Ends: the 1/4 in carbide end mill's side (shop endmill-carbide-3fl-1-4,
 # settings.rack-em-quarter-brass), one level from over the crests to .020
 # under the thickest strip's flat top (into the air past the stack), equal
@@ -254,9 +263,10 @@ tap_3_station_min_mm = 109.601
 tap_3_station_max_mm = 109.855
 tap_4_station_min_mm = 164.465
 tap_4_station_max_mm = 164.719
-# Setup 3's Y0: the edge finder on the front face from the operator's side
-# sets Y0 on the tap line, its radius plus the printed inset (cam.py).
-y_touch_mm = 4.92125
+# Setup 3's Y0: the 3D probe on the front face from the operator's side
+# sets Y0 on the tap line, its effective radius plus the printed inset
+# (cam.py).
+y_touch_mm = 3.77625
 # Holes: the #1 centre drill spots to Ø.060, the thread's basic major (a
 # .007 mouth chamfer, under the .010 edge break), to spot_depth_mm (cam.py);
 # then the 3/64 to the drill depth's nominal .129 at full diameter, pecked
@@ -355,6 +365,11 @@ id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the piece"
@@ -385,8 +400,8 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Ends to the length; measure each tap's tooth"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The set's 1 in parallel on its 9/16 in, one stack against the FIXED jaw, centred. The piece teeth up on it along the jaws, the front face against the FIXED jaw, the LEFT end to the left and {{process.end_overhang_mm:in.2dot}} in out past the jaws' left side (the calipers' depth rod). Tap it down onto the stack while closing the vise; the crests stay under the jaw tops."
@@ -402,13 +417,13 @@ vise_hold = [
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_length_max_mm}}"], clamp_mm = ["{{process.end_overhang_mm}}", "{{process.left_clamp_end_mm}}"], section_mm = { y = "{{process.section_min_mm}}", z = "{{process.section_min_mm}}" }, vise_left = "start", vise_hold = 1 }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the front face, X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the front face right of the jaws, from the fixed-jaw side, `G10 L20 P1 Y.1000`; on the LEFT end from the left, `G10 L20 P1 X-.1300` (its .100 radius plus the {{process.left_end_skim_mm:in.3dot}} skim: X0 is the finished end)."
+instruction = "`G54` Y0 the front face, X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
+instruction_detailed = "3D probe: the front face right of the jaws toward −Y, from the fixed-jaw side, `G10 L20 P1 Y.0549`; the LEFT end toward +X, `G10 L20 P1 X-.0849` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} skim: X0 is the finished end). Probe out."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the crests, touched with the end mill right of the jaws."
-instruction_detailed = "Console `M6 T1` (1/4 in end mill, {{process.em_projection_mm:in.3dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the crests right of the jaws: `G10 L20 P1 Z.0020`."
+instruction_detailed = "Console `M6 T1` (1/4 in end mill, {{process.em_projection_mm:in.3dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the crests right of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -427,8 +442,8 @@ instruction = "Unclamp; slide the piece left until its RIGHT end stands {{proces
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the edge finder left of the jaws; Z0 the crests there, with the end mill."
-instruction_detailed = "Edge finder (900 rpm): on the front face left of the jaws, from the fixed-jaw side, `G10 L20 P1 Y.1000`; on the milled LEFT end from the left, `G10 L20 P1 X-.1000`. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws: `G10 L20 P1 Z.0020`."
+instruction = "`G54` again: Y0 the front face, X0 the milled LEFT end, with the 3D probe left of the jaws; Z0 the crests there, with the end mill."
+instruction_detailed = "3D probe: the front face left of the jaws toward −Y, `G10 L20 P1 Y.0549`; the milled LEFT end toward +X, `G10 L20 P1 X-.0549`. Probe out. Console `M6 T1`; its tip just dragging a .002 feeler leaf on the crests left of the jaws (the probe's ball would drop between them): `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -444,11 +459,11 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped, the edge finder in: the length L on the work X DRO."
-instruction_detailed = "Edge finder (900 rpm) on the RIGHT end from the right: the work X DRO reads L + .1000 (X0 is the milled left end). Write L = that reading − .1000 here."
+instruction = "Still clamped, the 3D probe in: the length L on the work X DRO."
+instruction_detailed = "3D probe on the RIGHT end toward −X: the work X DRO reads L + .0549 (X0 is the milled left end). Write L = that reading − .0549 here."
 inspection = "DRO {{process.length_dro_min_mm:in.4dot}}–{{process.length_dro_max_mm:in.4dot}}: the length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, L − {{process.length_target_mm:in.4dot}}; with the axes stopped, `G10 L20 P1 X(the DRO X + the excess)` moves X0 toward −X by it; run pd-feed-rack-02-right again; after it ends, `G10 L20 P1 X(the DRO X − the excess)` moves X0 toward +X, back to the left end; check again. Under: scrap it and saw another piece (Setup 1)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
-table = { columns = ["DRO reading", "L = reading − .1000"], rows = [["____", "L = ____"]] }
+table = { columns = ["DRO reading", "L = reading − .0549"], rows = [["____", "L = ____"]] }
 
 [[setups.operations]]
 instruction = "Hold A: unclamp and slide the piece right until its LEFT end stands {{process.measure_overhang_mm:in.2f}} out past the jaws' left side (the right end {{process.measure_inset_mm:in.2f}} inside the jaws). Teeth up on the same stack, the front face at the FIXED jaw; tap it down while closing the vise."
@@ -459,9 +474,9 @@ speed_kind = "other"
 tool = "rod"
 drilling = "none"
 sizing = "other"
-instruction = "Taps 1 and 2 from the LEFT end, into the table: edge finder on the LEFT end, then the #49 drill's shank in the space on each tap tooth's left, the finder touching both sides of it."
-instruction_detailed = "Edge finder (900 rpm) on the LEFT end from the left: `G10 L20 P1 X-.1000`. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. Finder tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
-diagram = { file = "diagrams/measure-left.svg", alt = "To scale, from the front: hold A, the piece teeth up with its LEFT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank seated in the space on tap 1's tooth's left, the edge finder touching it from the left, its tip .008 over the crests; X0 the LEFT end." }
+instruction = "Taps 1 and 2 from the LEFT end, into the table: 3D probe on the LEFT end; then the #49 drill's shank in the space on each tap tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching both its sides."
+instruction_detailed = "3D probe on the LEFT end toward +X: `G10 L20 P1 X-.0549`. The #49 drill's shank (never its flutes) across the strip in the space nearest the row's aim. The edge finder (900 rpm), its tip .008 over the crests (set on a .008 leaf, leaf out): touch the rod from the left, write the X; cross over, touch from the right, write that X. t outside the aim's window: the rod one space toward the aim; read again."
+diagram = { file = "diagrams/measure-left.svg", alt = "To scale, from the front: hold A, the piece teeth up with its LEFT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank seated in the space on tap 1's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the left; X0 the LEFT end." }
 feed = "hand"
 table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "Middle = (left + right) ÷ 2", "t = middle + {{process.half_pitch_mm:in.4dot}}"], rows = [
   ["1", "t1 {{process.tap_1_window_min_mm:in.4dot}} to {{process.tap_1_window_max_mm:in.4dot}}", "____", "____", "____", "t1 = ____"],
@@ -469,7 +484,7 @@ table = { columns = ["Tap", "Aim", "Rod: left touch X", "Rod: right touch X", "M
 ] }
 
 [[setups.operations]]
-instruction = "Read taps 1 and 2 again from a fresh touch: the edge finder on the LEFT end again (`G10 L20 P1 X-.1000`), the rod lifted and laid back in each space, both sides touched, a second t for each."
+instruction = "Read taps 1 and 2 again from a fresh touch: the 3D probe on the LEFT end again (`G10 L20 P1 X-.0549`), the rod lifted and laid back in each space, both sides touched with the edge finder (900 rpm), its tip .008 over the crests, a second t for each."
 inspection = "Each tap's two t agree within .004: write their mean as t used. Over: a third reading; two of the three within .004: their mean; else seat the rod down in its space, touch the end again and read all three again."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_1_window_min_mm}}", "{{process.tap_1_window_max_mm}}"] }]
 table = { columns = ["Tap", "Again: t", "Third, if needed", "t used"], rows = [
@@ -487,8 +502,8 @@ tool = "rod"
 drilling = "none"
 sizing = "other"
 instruction = "Taps 3 and 4 from the RIGHT end, the same way: the rod in the space on each tooth's left (toward the LEFT end), each read twice from a fresh end touch."
-instruction_detailed = "Edge finder (900 rpm) on the RIGHT end from the right: `G10 L20 P1 X.1000` (X0 the right end; the strip lies at −X). Rod and touches as for taps 1 and 2; the aims and t are negative. Then the end touched again, the rod laid back, both read again."
-diagram = { file = "diagrams/measure-right.svg", alt = "To scale, from the front: hold B, the piece teeth up with its RIGHT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank in the space on tap 4's tooth's left, the edge finder touching it from the right; X0 the RIGHT end." }
+instruction_detailed = "3D probe on the RIGHT end toward −X: `G10 L20 P1 X.0549` (X0 the right end; the strip lies at −X). Rod and touches as for taps 1 and 2; the aims and t are negative. Then the end touched again, the rod laid back, both read again."
+diagram = { file = "diagrams/measure-right.svg", alt = "To scale, from the front: hold B, the piece teeth up with its RIGHT end {{process.measure_overhang_mm:in.2f}} in out past the jaws; the #49 drill's shank in the space on tap 4's tooth's left, the edge finder (900 rpm), its tip .008 over the crests, touching it from the right; X0 the RIGHT end." }
 feed = "hand"
 inspection = "Each tap's two t agree within .004, as taps 1 and 2."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.tap_3_station_min_mm}}", "{{process.tap_3_station_max_mm}}"] }]
@@ -516,8 +531,8 @@ table = { columns = ["Tap", "d from the LEFT end", "d − d1", "Band"], rows = [
 [[setups]]
 machine_kind = "other"
 title = "Spot, drill and tap the four holes, each on its tooth"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stack against the FIXED jaw. The strip teeth DOWN on it, flat top up, the front face toward you (the moving jaw), the LEFT end to the left, centred (both ends about 2.2 in out past the jaws). Tap it down onto the stack while closing the vise."
@@ -536,19 +551,19 @@ instruction = "Stop check before clamping: each tap in the T-handle wrench measu
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Clamp as Holding says. Every edge-finder touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
-instruction_detailed = "Edge finder (900 rpm): on the front face left of the jaws, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (its .100 radius plus the {{cad.tap_1_inset_in:.3dot}} inset). On the LEFT end from the left, `G10 L20 P1 X-.1000`: X0 is the LEFT end, E = 0 for holes 1 and 2. On the RIGHT end from the right, X0 left where it is: the DRO X less .1000 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
+instruction = "Clamp as Holding says. Every probe touch first: `G54` Y0 the tap line, X0 the LEFT end, then E for each end into the table."
+instruction_detailed = "3D probe: the front face left of the jaws toward +Y, from your side, `G10 L20 P1 Y-{{process.y_touch_mm:in.4dot}}` (its .0549 radius plus the {{cad.tap_1_inset_in:.3dot}} inset). The LEFT end toward +X, `G10 L20 P1 X-.0549`: X0 is the LEFT end, E = 0 for holes 1 and 2. The RIGHT end toward −X, X0 left where it is: the DRO X less .0549 is E for holes 3 and 4. Copy each t used from Setup 2; write E + t. X0 stays on the LEFT end between holes."
 feed = "hand"
 table = { columns = ["Hole", "End", "t used (Setup 2)", "E, the end from the LEFT end", "E + t: spot, drill, taps"], rows = [
   ["1", "LEFT", "t1 = ____", "0", "____"],
   ["2", "LEFT", "t2 = ____", "0", "____"],
-  ["3", "RIGHT", "t3 = ____", "DRO − .1000 = ____", "____"],
+  ["3", "RIGHT", "t3 = ____", "DRO − .0549 = ____", "____"],
   ["4", "RIGHT", "t4 = ____", "the same E", "____"],
 ] }
 
 [[setups.operations]]
-instruction = "`G54` Z0 the flat top: the centre drill on a .002 feeler leaf left of the jaws."
-instruction_detailed = "Console `M6 T2` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} out of it). Spindle stopped, its tip just dragging a .002 feeler leaf on the flat top left of the jaws: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0 the flat top: the 3D probe left of the jaws."
+instruction_detailed = "3D probe, ball over the flat top left of the jaws: `G10 L20 P1 Z0`. Probe out; console `M6 T2` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} out of it)."
 feed = "hand"
 
 [[setups.operations]]

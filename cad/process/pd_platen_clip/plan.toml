@@ -296,6 +296,11 @@ id = "pin-gauges"
 name = "Pin gauges"
 ref = "pin-gauges"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Bench: check the strip, saw two blanks"
@@ -346,11 +351,11 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "CNC mill: bond the blanks to the spoil plate; cut the clips and the former"
-uses = ["feelers", "plate", "accelerator"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["plate", "accelerator", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, room for the edge finder's touch and blank A's edge, and at the least stickout the collet's nose passes {{process.collet_over_jaw_mm:in.2dot}} over them at the cut. Blanks A and B bonded to its top: blue tape under their whole faces, on the plate and on each blank, and a zigzag CA bead between that runs under every part (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); both left ends flush with the plate's left end, A's back edge against a 1/8 in strip of the tape on the fixed jaw's face (so no glue reaches the jaw) and B's against A's front edge."
+holding = "Spoil plate on 1 in parallels across the vise jaws, its back edge on the fixed jaw, centred along the jaws: the jaw tops stand {{process.jaw_top_over_plate_mm:in.3dot}} above the plate top, room for the probe's touch and blank A's edge, and at the least stickout the collet's nose passes {{process.collet_over_jaw_mm:in.2dot}} over them at the cut. Blanks A and B bonded to its top: blue tape under their whole faces, on the plate and on each blank, and a zigzag CA bead between that runs under every part (stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}); both left ends flush with the plate's left end, A's back edge against a 1/8 in strip of the tape on the fixed jaw's face (so no glue reaches the jaw) and B's against A's front edge."
 # Y0 is the fixed jaw's bare face: blank A's back edge stands .005 off it on
 # the jaw's tape strip, which the program does not need (it cuts from G54).
 # After homing (owner 2026-11-29, soften scrap): a plate that moved in the
@@ -371,8 +376,8 @@ instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge 
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm). Y: its tip .10 below the jaw top, on the fixed jaw's face from the plate's side (−Y), `G10 L20 P1 Y-.1000`. X: its tip .10 below the plate top, on the plate's left end from the left, `G10 L20 P1 X-.1000`. Edge finder out."
+instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe, spindle off. Y: its ball .10 below the jaw top, touch the fixed jaw's face from the plate's side toward +Y, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, touch the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -413,7 +418,7 @@ speed_kind = "other"
 tool = "tape"
 drilling = "none"
 sizing = "other"
-instruction = "Tape the fixed jaw: knife a 1/8 in strip off the blue tape against a steel rule and lay it along the jaw's face over the plate's length, its lower edge down on the plate's tape. Glue squeezed out at blank A's back edge lands on it, not on jaw steel. It stays below the edge finder's touch (.10 below the jaw top) and above the plate's seat."
+instruction = "Tape the fixed jaw: knife a 1/8 in strip off the blue tape against a steel rule and lay it along the jaw's face over the plate's length, its lower edge down on the plate's tape. Glue squeezed out at blank A's back edge lands on it, not on jaw steel. It stays below the probe's touch (.10 below the jaw top) and above the plate's seat."
 feed = "hand"
 
 [[setups.operations]]
@@ -436,12 +441,12 @@ steps = [
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the bare plate top right of the tape: `G10 L20 P1 Z.0020`."
+instruction = "3D probe, ball over the spoil plate's bare top right of the tape: `G10 L20 P1 Z0`."
 feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "Check, stack (spindle stopped): drag the same leaf under the tip on each blank's top 1/2 in in from each end; read Z. Stack = reading − .002 (the leaf) − that end's op 70 thickness." },
+  { kind = "action", text = "Check, stack: 3D probe, ball over each blank's top 1/2 in in from each end; read Z. Stack = reading − that end's op 70 thickness. Probe out; console `M6 T1` (1/16 in end mill, {{process.em_projection_min_mm:in.2dot}}–{{process.em_projection_max_mm:in.2dot}} out of the collet)." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; each blank's two ends within .002 of each other." },
   { kind = "stop", text = "Out of band or ends apart by more: op 180, then this op again." },
 ]

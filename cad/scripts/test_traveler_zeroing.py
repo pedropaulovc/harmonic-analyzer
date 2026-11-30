@@ -1,0 +1,321 @@
+"""Every traveler zeroes X, Y and Z on the work with the 3D probe.
+
+Issue #3867 (owner 2026-11-29: the 3D touch probe is on hand, wired to the
+FluidNC probe pin and calibrated; the SainSmart puck on the toolsetter pin is
+the tool setter only, parked for every ``M6``, and never goes on the work):
+the mechanical edge finder and the end mill dragged on a feeler leaf gave way
+to touches the controller stops on. The shop's standing page (row "Zeroing")
+prints the touch once: an incremental ``G38.2`` toward the face at ``F3.0``,
+back to ``G90``, then the step's ``G10 L20 P1``. A side touch stops with the
+ball's centre the probe's effective radius short of the face, which is half
+the calibrated effective tip in the inventory (``cnc.toml``
+``cnc.touch-probe``); a plan whose recipe needs it carries it as
+``process.probe_radius_mm``. A Z touch sets the face's own height: the probe's
+reference length is taken on the puck by the same stylus trip, so its
+pre-travel cancels.
+
+Across every printed string of an enrolled plan, its pictures' text and the
+standing page:
+
+- no edge finder, unless the plan keeps it for a named reason in
+  :data:`KEEP_EDGE_FINDER` (the probe cannot reach there);
+- no Z zero set by a hand touch (a tool dragged on a feeler leaf or a gauge
+  block), unless kept for a named reason in :data:`KEEP_HAND_Z` (the probe
+  cannot reach there), and no plate or puck on the work;
+- every ``G38.2`` is the standing touch: incremental (``G91`` right before
+  it), back to ``G90`` right after, at the calibration feed, with no ``P``
+  word (FluidNC applies it raw in millimetres, with no tool length offset);
+- the probe radius the standing page and the plans print is the inventory's,
+  in inches to four places.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from collections.abc import Iterator
+
+import pytest
+
+import _process_plans
+import _shop_equipment
+from test_traveler_inches import picture_text, printed
+
+IN = 25.4
+
+EDGE_FINDER = re.compile(r"\bedge[- ]?find(?:er|ing)?\b|\bedge[- ]?found\b|\bthe finder\b|\bfinder's\b", re.IGNORECASE)
+# A Z zero set at a hand touch: a G10 L20 that is not a shift at the stopped
+# tool, in a string that drags a tool on a leaf or a block.
+HAND_TOUCH = re.compile(r"\bfeeler\b|\bleaf\b|\bdrag(?:s|ging)?\b", re.IGNORECASE)
+Z_SET = re.compile(r"G10 L20 P1 Z(?!\(the DRO Z)")
+# The puck is the tool setter, parked for M6: a plan never zeroes on it.
+PLATE_ON_WORK = re.compile(r"\b(?:Z|touch) plate\b|\bpuck\b|\bZ\(T\b", re.IGNORECASE)
+# The standing touch: `G91 G38.2 <axis><travel> F<feed>`, then `G90`.
+G38 = re.compile(r"G38\.\d")
+TOUCH = re.compile(r"`G91 G38\.2 ([XYZ])(-?\.\d{4}) F(\d+\.\d)`, `G90`")
+# A probe offset printed as a value: G10 L20 P1 X-.0549.
+RADIUS_WORD = re.compile(r"G10 L20 P1 [XY]([−-]?\.\d{4})\b")
+
+# Plans that keep the edge finder: {stem: {exact printed text: why the 3D
+# probe cannot do it}}. The text must still print, or the entry goes.
+_THIN_EDGE = "the stop plate is .040 thick: the probe's 1/8 in ball would reach the block's side under its locating edge"
+_LOW = "the end stop and fence stand only .074-.079 over the plate: the 1/8 in ball cannot get below their tops without riding on the plate"
+# N stands 1.17 below the jaw tops in a .94 slot between them: the probe's
+# body cannot reach it; the .200 edge finder's slim shank can. The probe's
+# stylus length and body diameter are not measured yet (#3906): this stays
+# until they are.
+_DEEP = "N stands 1.17 below the jaw tops between them, past the probe's stylus (its length and body diameter unmeasured, #3906): the edge finder's slim shank reaches it"
+KEEP_EDGE_FINDER: dict[str, dict[str, str]] = {
+    "ms_stop_plate": {
+        "the edge finder, then the 3D probe.": _THIN_EDGE,
+        "Edge finder (900 rpm) on the plate's locating edge from the left, its tip in the .040 plate only (too thin for the ball), `G10 L20 P1 X-.1000`.": _THIN_EDGE,
+    },
+    "ch_rocker_strap": {
+        "The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out": _LOW,
+    },
+    "ch_rocker_strap_tl_sub_plate": {
+        "the edge finder reads Y -.1000 on the cut fence face (too low for the probe's ball)": _LOW,
+        "(edge finder: they stand only .074 over the plate, too low for the probe's ball)": _LOW,
+        "Spindle off: tap guide out, the edge finder in the collet; MDI `M3`, set 900 rpm by hand. Finder on the cut fence face from the front: `G10 L20 P1 Y-.1000`; on the cut stop face from the right: `G10 L20 P1 X.1000` (its .100 radius).": _LOW,
+        "`M5`, spindle stopped: edge finder out, 3D probe in.": "the edge finder kept for the cut fence and stop faces comes out before the probe goes in: " + _LOW,
+    },
+    "dt_arbor_pedestal": {
+        "Edge finder (900 rpm), N standing 1.17 below the jaw tops, past the probe's stylus: on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; its tip about .10 in above the seat, on the foot, on N from the right, `G10 L20 P1 X.1000`.": _DEEP,
+        "the .200 edge finder, its tip on the foot above the parallels.": _DEEP,
+    },
+    "pd_feed_rack": {
+        "edge finder (900 rpm), its tip .008 over the crests": "the rod's centre stands .008 over the crests: the probe's 1/8 in ball would meet the crests before the rod's widest point",
+    },
+}
+# Plans that keep a hand Z touch: {stem: {exact printed text: why the 3D
+# probe cannot set that zero}}.
+# A saw's file loads no tool, so the saw is zeroed on its own tooth.
+_SAW_TOOTH = "the slitting saw is the tool and its file loads none: its own tooth is zeroed on the face, which the probe cannot stand in for"
+_SAW = "the Z0 is set at the slitting saw's own lower face, which the tool setter cannot measure, so the saw itself touches the work on the leaf"
+KEEP_HAND_Z: dict[str, dict[str, str]] = {
+    "ch_amplitude_bar": {
+        "until a .002 leaf just drags under the saw on that bar's top; `G10 L20 P1 Z(that bar's L-to-R reading + .0020)`": _SAW,
+    },
+    "ch_connecting_rod": {
+        "until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}`": _SAW,
+    },
+    "dt_cone_tip_block": {
+        "until a .002 leaf just drags under that tooth on W (the file loads no tool: the saw itself is zeroed); `G10 L20 P1 Z(the E-to-W reading taken before clamping + .0020)`.": _SAW_TOOTH,
+    },
+    "pd_feed_rack": {
+        "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 1/8 in ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
+    },
+}
+
+
+def probe() -> dict:
+    """The probe's calibration (inventory cnc.toml ``cnc.touch-probe``)."""
+    return _shop_equipment.load()["cnc"]["touch-probe"]
+
+
+def probe_radius_in() -> str:
+    """The effective radius as a traveler prints it: inches, four places."""
+    return f"{probe()['effective_tip_dia_mm'] / 2 / IN:.4f}".removeprefix("0")
+
+
+def touch_feed_in() -> float:
+    return round(probe()["touch_feed_mm_min"] / IN, 1)
+
+
+def standing_texts() -> Iterator[tuple[str, str]]:
+    path = _process_plans.SHOP_DIR / "standing.toml"
+    yield from printed(tomllib.loads(path.read_text(encoding="utf-8")), "standing")
+
+
+def plan_texts(stem: str) -> list[tuple[str, str]]:
+    path = _process_plans.plan_path(stem)
+    texts = list(printed(tomllib.loads(path.read_text(encoding="utf-8")), stem))
+    for svg in sorted((path.parent / "diagrams").glob("*.svg")):
+        texts += picture_text(svg)
+    return texts
+
+
+def _kept(text: str, kept: dict[str, str]) -> str:
+    for phrase in kept:
+        text = text.replace(phrase, "")
+    return text
+
+
+def findings(
+    texts: list[tuple[str, str]], keep_finder: dict[str, str], keep_hand_z: dict[str, str], plan: bool = True
+) -> list[str]:
+    found = []
+    radius, feed = probe_radius_in(), touch_feed_in()
+    for where, text in texts:
+        bare = _kept(text, keep_finder)
+        found += [f"{where}: …{bare[max(0, m.start() - 30):m.end() + 30]}… (the 3D probe)" for m in EDGE_FINDER.finditer(bare)]
+        bare = _kept(text, keep_hand_z)
+        if HAND_TOUCH.search(bare) and Z_SET.search(bare):
+            found.append(f"{where}: a Z zero set at a hand touch (the 3D probe): …{bare[:120]}…")
+        if plan:
+            found += [f"{where}: …{m[0]}… (the puck stays parked; the 3D probe sets Z0)" for m in PLATE_ON_WORK.finditer(text)]
+        touches = list(TOUCH.finditer(text))
+        if len(G38.findall(text)) != len(touches):
+            found.append(f"{where}: a G38 that is not `G91 G38.2 <axis><travel> F<feed>`, `G90`")
+        for m in touches:
+            if float(m[3]) != feed:
+                found.append(f"{where}: {m[0]} touches at F{m[3]}, not the calibration feed F{feed}")
+        bare = _kept(text, keep_finder)
+        # A probe offset within .003 of the radius that is not it (a
+        # stale calibration), the bare ball's radius, or the .200 edge
+        # finder's .1000 carried over. Sums such as radius + skim pass.
+        for m in RADIUS_WORD.finditer(bare):
+            value = m[1].lstrip("−-")
+            near = abs(float(value) - float(radius)) <= 0.003
+            if value != radius and (near or value in {".0625", ".0626", ".1000"}):
+                found.append(f"{where}: {m[0]} is not the probe's radius {radius}")
+    return found
+
+
+# A side touch leaves the ball beside the work, below its top: a rapid
+# across must come after a raise (Codjiflo #3879 r8). The touch may close
+# the op before (the next op's first rapid is then the move away).
+SIDE_TOUCH = re.compile(r"G10 L20 P1 [XY]|\btoward [+−-][XY]\b|\bfrom [+−-][XY]\b|\b[XY]0 (?:on|\()|\bX0 Y0\b|\b[XY]0 and [XY]0\b")
+RAPID_XY = re.compile(r"MDI (?:`G0[^`]*[XY]|the table's `G0`)")
+RAISE = re.compile(r"\braise\b|\bZ up\b|\bup clear\b|\bprobe out\b|\bclear of the (?:work|shank)\b|\bmachine top\b|\bback the probe off\b|\brun [a-z]+(?:-[a-z0-9]+)+", re.IGNORECASE)
+# A rapid to a bore's centre keeps the ball inside the bore it touched.
+RAPID_INSIDE = ("MDI `G0 X(half that reading)`", "MDI `G0 Y(half that reading)`")
+
+
+def unraised_rapids(stem: str) -> list[str]:
+    plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    found = []
+    for si, setup in enumerate(plan.get("setups", []), 1):
+        beside = False
+        for oi, op in enumerate(setup.get("operations", [])):
+            text = op.get("instruction_detailed") or op.get("instruction", "")
+            pos = 0
+            for m in RAPID_XY.finditer(text):
+                beside = _beside(beside, text[pos:m.start()])
+                pos = m.end()
+                if beside and not text.startswith(RAPID_INSIDE, m.start()):
+                    found.append(f"{stem} Setup {si} op {oi}: {text[max(0, m.start() - 60):m.end()]}… (raise Z first)")
+                beside = False
+            beside = _beside(beside, text[pos:])
+    return found
+
+
+def _beside(beside: bool, segment: str) -> bool:
+    """Whether the ball ends the segment beside the work: the later of the
+    last side touch and the last raise decides."""
+    touch = max((m.end() for m in SIDE_TOUCH.finditer(segment)), default=-1)
+    lift = max((m.end() for m in RAISE.finditer(segment)), default=-1)
+    if touch == lift == -1:
+        return beside
+    return touch > lift
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        "Raise it, cross over, lower it again and touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`. ",
+        "Repeat Setup 2's X0 Y0 (the blank was turned over), then ",
+        "3D probe Y0 on the fixed jaw and X0 on T, then ",
+    ],
+)
+def test_a_side_touch_after_a_raise_leaves_the_ball_beside(segment: str) -> None:
+    assert _beside(False, segment)
+
+
+def test_the_table_rapid_is_a_rapid() -> None:
+    assert RAPID_XY.search("MDI the table's `G0` for this half")
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_rapid_from_a_side_touch_without_a_raise(stem: str) -> None:
+    assert unraised_rapids(stem) == []
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_every_traveler_zeroes_with_the_probe(stem: str) -> None:
+    found = findings(plan_texts(stem), KEEP_EDGE_FINDER.get(stem, {}), KEEP_HAND_Z.get(stem, {}))
+    assert found == [], "\n".join(found)
+
+
+@pytest.mark.parametrize("table", [KEEP_EDGE_FINDER, KEEP_HAND_Z], ids=["edge-finder", "hand-z"])
+def test_every_kept_hand_method_still_prints_and_says_why(table: dict[str, dict[str, str]]) -> None:
+    stale = []
+    for stem, kept in table.items():
+        texts = [text for _, text in plan_texts(stem)]
+        for phrase, why in kept.items():
+            if not why.strip():
+                stale.append(f"{stem}: {phrase!r} keeps no reason")
+            if not any(phrase in text for text in texts):
+                stale.append(f"{stem}: {phrase!r} no longer prints")
+    assert stale == [], "\n".join(stale)
+
+
+def test_the_standing_page_prints_the_touch_and_the_radius() -> None:
+    texts = list(standing_texts())
+    zeroing = [text for _, text in texts if "G38.2" in text]
+    assert len(zeroing) == 1, "the standing page prints the touch once"
+    text = zeroing[0]
+    assert f"G10 L20 P1 X-{probe_radius_in()}" in text and f"stops {probe_radius_in()} short" in text
+    assert "`G10 L20 P1 Z0`" in text
+    assert {m[1] for m in TOUCH.finditer(text)} == {"X", "Z"}
+    assert findings(texts, {}, {}, plan=False) == []
+
+
+def test_plan_probe_radii_are_the_inventory_radius() -> None:
+    # A plan's {{process.*}} values are its [parameters] (a family plan's
+    # parts may carry their own).
+    wrong, seen = [], 0
+    for stem in _process_plans.TRAVELER_STEMS:
+        plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+        parts = plan.get("parts", [])
+        tables = [plan.get("parameters", {})] + [part.get("parameters", {}) for part in (parts.values() if isinstance(parts, dict) else parts)]
+        for table in tables:
+            for key, value in table.items():
+                if key.startswith("probe_radius") and key.endswith("_mm"):
+                    seen += 1
+                    if abs(value - probe()["effective_tip_dia_mm"] / 2) > 1e-9:
+                        wrong.append(f"{stem}: parameters.{key} = {value}")
+    assert seen, "no plan carries probe_radius_mm: the check would pass on nothing"
+    assert wrong == [], "\n".join(wrong)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Edge finder (900 rpm): on the fixed jaw's face, G10 L20 P1 Y-.1000.",
+        "the DRO X less the finder's .100 radius is the wall",
+        "Next piece: this setup again from its edge-find.",
+        "Console M6 T1. Spindle stopped, its tip just dragging a .002 feeler leaf on the top: G10 L20 P1 Z.0020.",
+        "T1, spindle off, just dragging on a .200 gauge block: G10 L20 P1 Z.2000.",
+        "Z plate on the plate's top, clip on T1: `G10 L20 P1 Z(T)`.",
+        "The puck on the table: `G10 L20 P1 Z.5000`.",
+        "3D probe on the face: `G38.2 X.2000 F3.0`, `G10 L20 P1 X-.0549`.",
+        "3D probe on the face: `G91 G38.2 X.2000 F6.0`, `G90`, `G10 L20 P1 X-.0549`.",
+        "3D probe on the face: `G91 G38.2 Z-.4000 F3.0 P.5000`, `G90`.",
+        "3D probe on the face from the left: `G10 L20 P1 X-.0550`.",
+        "3D probe on the face from the left: `G10 L20 P1 X-.0626`.",
+        "3D probe on the face from the left: `G10 L20 P1 X-.1000`.",
+    ],
+)
+def test_hand_zeroing_and_a_stray_touch_are_caught(text: str) -> None:
+    assert findings([("plan", text)], {}, {}) != []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3D probe on the fixed jaw's face from −Y: `G10 L20 P1 Y-.0549`.",
+        "3D probe, ball over the plate's top: `G10 L20 P1 Z0`.",
+        "3D probe, ball over the table: `G10 L20 P1 Z.5000`.",
+        "With the axes stopped, `G10 L20 P1 Z(the DRO Z + .0020)` lowers Z0 .0020; the .002 leaf then slides.",
+        "Touch: `G91 G38.2 Y-.2000 F3.0`, `G90`; on the right side read X, `G10 L20 P1 X(half that reading)`.",
+    ],
+)
+def test_probe_zeroing_passes(text: str) -> None:
+    assert findings([("plan", text)], {}, {}) == []
+
+
+def test_a_kept_hand_method_needs_its_exact_text() -> None:
+    text = "Edge finder (900 rpm) on the 1/16 in slot's wall: G10 L20 P1 X-.1000."
+    assert findings([("plan", text)], {text: "the slot is narrower than the ball's over-travel"}, {}) == []
+    assert findings([("plan", text)], {"Edge finder (900 rpm) on the slot": "why"}, {}) != []

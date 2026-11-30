@@ -136,12 +136,14 @@ flat_depth_mm = 1.016
 flat_from_mm = 2.543
 flat_to_mm = 8.639
 vise_jaw_to_x0_mm = 172.644
-# Both flats' Y0 pick-up on the O.D.: the .200 edge finder's radius, and the
-# shaft's axis that far plus the bought rod's radius off the O.D. it touches
-# (stock_dia_in, the stock record's Ø; cam.py recomputes it from the export's
-# as-supplied O.D. and refuses a mismatch).
-edge_finder_radius_mm = 2.54
-y0_edge_find_mm = 5.715
+# Both flats' Y0 pick-up on the O.D.: the 3D probe's effective radius
+# (cnc.toml cnc.touch-probe, half its 2.79 mm calibrated tip;
+# test_traveler_zeroing pins it), and the shaft's axis that far plus the
+# bought rod's radius off the O.D. it touches (stock_dia_in, the stock
+# record's Ø; cam.py recomputes it from the export's as-supplied O.D. and
+# refuses a mismatch).
+probe_radius_mm = 1.395
+y0_probe_mm = 4.57
 
 [[tools]]
 id = "saw"
@@ -176,6 +178,10 @@ ref = "dead-centre-mt3"
 id = "feelers"
 name = "Feeler gauges"
 ref = "feeler-gauges"
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -428,8 +434,8 @@ instruction = "Length under {{cad.faced_length_min_in:.3dot}}, a flat, ring or p
 [[setups]]
 machine_kind = "other"
 title = "Mill the datum-end flat"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The shaft lying on its top edge along the jaws, gripped on its O.D.: the datum-end tip {{process.vise_jaw_from_x0_mm:in.2dot}} in out past the left jaw side, the far-end tip just out past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The datum-end flat lies wholly left of the jaws."
@@ -440,13 +446,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the shaft's axis and X0 the datum-end tip: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the shaft's axis. Y: on the O.D. from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-{{process.y0_edge_find_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the .200 edge finder's; the rod is not miked, it is used as bought). X: on the datum-end tip from the left, Y0, `G10 L20 P1 X-{{process.edge_finder_radius_mm:in.4dot}}`."
+instruction = "`G54` Y0 the shaft's axis and X0 the datum-end tip: 3D probe."
+instruction_detailed = "3D probe, its ball level with the shaft's axis. Y: on the O.D. from the moving-jaw side toward +Y, left of the jaws, `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: on the datum-end tip toward +X, Y0, `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the O.D., touched with the end mill over the axis."
-instruction_detailed = "Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet). MDI `G0 X.1969 Y0.000`: over the O.D. left of the jaws, past the dome. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
+instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`. Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.3dot}} in out of the collet)."
 feed = "hand"
 
 [[setups.operations]]
@@ -471,8 +477,8 @@ instruction = "Across outside the band: the shaft is scrap; make another from Se
 [[setups]]
 machine_kind = "other"
 title = "Mill the far-end flat, in line with the datum-end one"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 6, reversed end for end: the far-end tip {{process.vise_jaw_from_x0_mm:in.2dot}} in out past the left jaw side, the datum-end flat up: the datum-end tip then stands about .05 in past the jaws' right side (6.85 less .55 less the 6.25 jaws), so that flat (.10–.34 from its tip) lies between the jaws at their right end. Close the vise snug, not tight, until Op 380."
@@ -494,13 +500,13 @@ instruction = "Readings further apart: raise the bit, roll the shaft a touch abo
 instruction = "Tighten the vise, tap the shaft down onto the parallel, and repeat Op 360's two readings: still within .001 in, else back to Op 370."
 
 [[setups.operations]]
-instruction = "`G54` Y0 the shaft's axis and X0 the far-end tip: edge finder (900 rpm), as Op 310."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the shaft's axis. Y: on the O.D. from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-{{process.y0_edge_find_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the .200 edge finder's; the rod is not miked, it is used as bought). X: on the far-end tip from the left, Y0, `G10 L20 P1 X-{{process.edge_finder_radius_mm:in.4dot}}`."
+instruction = "`G54` Y0 the shaft's axis and X0 the far-end tip: 3D probe, as Op 310."
+instruction_detailed = "3D probe, its ball level with the shaft's axis. Y: on the O.D. from the moving-jaw side toward +Y, left of the jaws, `G10 L20 P1 Y-{{process.y0_probe_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the probe's; the rod is not miked, it is used as bought). X: on the far-end tip toward +X, Y0, `G10 L20 P1 X-{{process.probe_radius_mm:in.4dot}}`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the O.D., touched with the end mill over the axis, as Op 320."
-instruction_detailed = "Console `M6 T1`. MDI `G0 X.1969 Y0.000`: over the O.D. left of the jaws, past the dome. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis, as Op 320."
+instruction_detailed = "3D probe. Raise Z clear of the work; MDI `G0 X.1969 Y0.000`: the ball over the O.D. left of the jaws, past the dome: `G10 L20 P1 Z0`."
 feed = "hand"
 
 [[setups.operations]]

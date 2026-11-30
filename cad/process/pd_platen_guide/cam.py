@@ -510,10 +510,11 @@ def context(
         )
     _agree(plan, "right_end_station_mm", left_skim + length)
     # The length is read on the work X DRO: the right end touched with the
-    # .200 edge finder from the right reads the length plus its radius.
-    finder_r = 0.1 * IN
-    _agree(plan, "length_dro_min_mm", g["length_band"][0] + finder_r)
-    _agree(plan, "length_dro_max_mm", g["length_band"][1] + finder_r)
+    # 3D probe toward −X reads the length plus its effective radius (the
+    # plan's; test_traveler_zeroing pins it to cnc.touch-probe).
+    probe_r = p["probe_radius_mm"]
+    _agree(plan, "length_dro_min_mm", g["length_band"][0] + probe_r)
+    _agree(plan, "length_dro_max_mm", g["length_band"][1] + probe_r)
 
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
     d43 = _shop_tool(plan, shop, "drill-43")["diameter_mm"]

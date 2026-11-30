@@ -170,14 +170,14 @@ name = "1/8 in carbide end mill"
 ref = "endmill-carbide-3fl-1-8"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
-
-[[tools]]
 id = "dead-centre"
 name = "MT3 dead centre"
 ref = "dead-centre-mt3"
+
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -389,8 +389,8 @@ instruction = "Apex under {{cad.faced_length_min_in:.3dot}}: the carriage moved 
 [[setups]]
 machine_kind = "other"
 title = "Mill both flats"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The rod lying on its top edge along the jaws, the crown to the LEFT, gripped on its O.D., centred on the jaws: the crown {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the front face as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The back flat lies on the overhang left of the jaws; the front flat runs just past the right jaw side; the cutter works down between the jaw faces, clear of them."
@@ -401,13 +401,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the rod's axis and X0 the crown's apex: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the rod's axis. Y: on the O.D. from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-(the miked O.D./2 + .1000)`; for .2500, Y-.2250. X: on the crown's apex from the left, Y0, `G10 L20 P1 X-.1000`."
+instruction = "`G54` Y0 the rod's axis and X0 the crown's apex: 3D probe."
+instruction_detailed = "3D probe, spindle off, its ball level with the rod's axis. Y: the O.D. toward +Y from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-(the miked O.D./2 + .0549)`; for .2500, Y-.1799. X: the crown's apex toward +X, Y0, `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the O.D., touched with the end mill over the axis."
-instruction_detailed = "Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.2dot}} in out of the collet). MDI `G0 X.3937 Y0.000`: over the O.D. left of the jaws, past the crown. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the O.D., the 3D probe over the axis. Then the end mill in."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.3937 Y0.000`: over the O.D. left of the jaws, past the crown; ball over the O.D. top: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.2dot}} in out of the collet)."
 feed = "hand"
 
 [[setups.operations]]

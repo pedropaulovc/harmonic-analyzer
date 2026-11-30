@@ -196,9 +196,9 @@ name = "Pin gauges .055 and .059"
 ref = "pin-gauges"
 
 [[tools]]
-id = "feelers"
-name = "Feeler gauges"
-ref = "feeler-gauges"
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -298,8 +298,8 @@ instruction = "Under {{cad.length_min_in:.2dot}}: scrap the blank and saw anothe
 [[setups]]
 machine_kind = "other"
 title = "Mill: the #54 eye"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 4 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the head end to the LEFT, set {{process.head_overhang_mm:in.2dot}} in out past the jaws' left face with the calipers' depth rod, never under .24; the 1 in offcut (Op 10) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise. Under the eye nothing but air."
@@ -310,13 +310,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.head_overhang_mm}}", "{{cad.length_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` Y0 the blank's axis from the fixed jaw, X0 the head end: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm, Ø.200). Y, before the blank goes in, the vise open: on the fixed jaw's face from the moving-jaw side, `G10 L20 P1 Y(the miked O.D./2 − .1000)`; for .2500, Y.0250. X, the blank clamped: its tip level with the blank's axis, on the head end from the left, `G10 L20 P1 X-.1000`."
+instruction = "`G54` Y0 the blank's axis from the fixed jaw, X0 the head end: 3D probe."
+instruction_detailed = "3D probe. Y, before the blank goes in, the vise open: on the fixed jaw's face toward +Y, `G10 L20 P1 Y(the miked O.D./2 − .0549)`; for .2500, Y.0701. X, the blank clamped: its ball level with the blank's axis, on the head end toward +X, `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the top of the O.D., touched with the centre drill over the axis."
-instruction_detailed = "Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it). MDI `G0 X.1181 Y0`: over the head end's overhang. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the top of the O.D., touched with the 3D probe over the axis."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X.1181 Y0`: over the head end's overhang. 3D probe, ball over the O.D.'s crown: `G10 L20 P1 Z0`. Console `M6 T1` (#1 centre drill in the drill chuck, at least {{process.spot_projection_min_mm:in.2dot}} in out of it)."
 feed = "hand"
 
 [[setups.operations]]

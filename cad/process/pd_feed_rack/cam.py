@@ -105,8 +105,8 @@ PECK_REENTRY_MM = 0.5
 # parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 4 * IN
-# The .200 in edge finder's radius (tools.edge-finder): touch-offs and the
-# length read on the DRO.
+# The .200 in edge finder's radius (tools.edge-finder): holds A and B's rod
+# touches, the finder's tip over the crests (the end touches are the probe's).
 FINDER_R_MM = 0.1 * IN
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
@@ -407,10 +407,13 @@ def context(
             f"the shortest blank less the skim, {blank_min - skim:.3f}, leaves under "
             f"0.5 mm on the right end over the length {length:.3f}"
         )
-    # The length read on the work X DRO: the right end touched with the
-    # .200 edge finder from the right, X0 set again on the milled left end.
-    _agree(plan, "length_dro_min_mm", g["length_band"][0] + FINDER_R_MM)
-    _agree(plan, "length_dro_max_mm", g["length_band"][1] + FINDER_R_MM)
+    # The length read on the work X DRO: the right end touched with the 3D
+    # probe from the right, X0 set again on the milled left end. Its
+    # effective radius is the plan's (test_traveler_zeroing pins it to
+    # cnc.touch-probe).
+    probe_r = p["probe_radius_mm"]
+    _agree(plan, "length_dro_min_mm", g["length_band"][0] + probe_r)
+    _agree(plan, "length_dro_max_mm", g["length_band"][1] + probe_r)
 
     # Holding: one stack of the parallels against the fixed jaw under the
     # strip (two 1/8 in parallels side by side would not fit a 3/16 strip),
@@ -481,9 +484,9 @@ def context(
     for k, band in enumerate(g["stations"], 1):
         _agree(plan, f"tap_{k}_station_min_mm", band[0])
         _agree(plan, f"tap_{k}_station_max_mm", band[1])
-    # Setup 3's Y0 touch: the finder on the front face, its radius plus the
-    # printed inset.
-    _agree(plan, "y_touch_mm", g["inset"] + FINDER_R_MM)
+    # Setup 3's Y0 touch: the 3D probe on the front face, its radius plus
+    # the printed inset.
+    _agree(plan, "y_touch_mm", g["inset"] + probe_r)
 
     # The ends: the 1/4 in end mill's side, one level from SAFE over the
     # crests to end_past_mm under the thickest strip's flat top, in equal

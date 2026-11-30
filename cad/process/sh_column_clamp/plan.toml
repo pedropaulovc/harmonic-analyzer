@@ -63,13 +63,12 @@
 # (wiki.fluidnc.com/en/features/single_block_mode), so each tap stop is its
 # own file ending M30 over its hole (sh-column-clamp-back-09-tap-1, sh-column-clamp-back-10-tap-2).
 #
-# Zeroing: the touch probe has no holder (its 6 mm R8 collet is off the buy
-# list, cad/config/shop-equipment/ gauges.touch-probe-diy0-tp05), so every
-# X/Y zero is the owned .200 in edge finder at 900 rpm (logbook 2026-11-04,
-# tools.edge-finder) and every Z zero the end mill on a .002 feeler leaf, as
-# the magnifying clamp plan does. The pair's Y0, the split line, is the
-# fixed jaw's face less the back's miked pre-face depth (Main, 2026-11-20):
-# the back's outside face is against that jaw.
+# Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
+# the shop's standing page prints its touch and loads it); its 1/8 in ball
+# sits on a 1/8 in parallel's or stack's top. The Z plate stays parked as the
+# tool setter. The pair's Y0, the split line, is the fixed jaw's face less
+# the back's miked pre-face depth (Main, 2026-11-20): the back's outside face
+# is against that jaw.
 #
 # NC (cam:sh_column_clamp, cad/process/sh_column_clamp/cam.py), posted once
 # for the pair into cad/out/nc/sh_column_clamp/: sh-column-clamp-01-first-end, sh-column-clamp-02-length,
@@ -457,6 +456,11 @@ id = "sanding-roll"
 name = "220 grit sanding roll"
 ref = "sanding-roll-220"
 
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blanks"
@@ -503,8 +507,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "First end"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The blank upright on them, a sawn end up, gripped across two opposite faces of the square, centred on the jaws. Tap it down onto both parallels with a soft mallet while closing the vise; both parallels pinned. The lower {{process.upright_grip_mm:in.2dot}} of it is in the jaws."
@@ -516,13 +520,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.blank_length_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "`G54` X0 Y0 the bar's axis: edge finder (900 rpm) on the left and right faces and on the fixed jaw."
-instruction_detailed = "Mic the first blank across the gripped faces. Edge finder, 900 rpm. Y: tip .10 below the jaw top, on the fixed jaw's face beside the blank, `G10 L20 P1 Y(half that mic reading − .1000)`; for .750, Y.2750. X: tip .10 below the sawn top, on the LEFT face from the left, `G10 L20 P1 X0`; on the RIGHT face from the right, `G10 L20 P1 X(half the DRO X reading)`."
+instruction = "`G54` X0 Y0 the bar's axis: 3D probe on the left and right faces and on the fixed jaw."
+instruction_detailed = "Mic the first blank across the gripped faces. 3D probe, spindle off. Y: ball .10 below the jaw top, touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y(half that mic reading − .0549)`; for .750, Y.3201. X: ball .10 below the sawn top, touch the LEFT face toward +X, `G10 L20 P1 X0`; the RIGHT face toward −X, `G10 L20 P1 X(half the DRO X reading)`."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced first end, the sawn top's high point less the {{process.end_skim_mm:in.3dot}} skim."
-instruction_detailed = "Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} in out of the collet). Spindle stopped, its tip just dragging a .002 feeler leaf on the highest point of the sawn top: `G10 L20 P1 Z.0220` (the {{process.end_skim_mm:in.3dot}} skim plus the .002 leaf)."
+instruction_detailed = "3D probe, ball over the sawn top near each corner and the middle; at the highest: `G10 L20 P1 Z.0200` (the {{process.end_skim_mm:in.3dot}} skim). Probe out; console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} in out of the collet)."
 feed = "hand"
 
 [[setups.operations]]
@@ -549,8 +553,8 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Other end to the width"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 2, the blank turned over: the faced first end down on both parallels, the sawn end up."
@@ -562,12 +566,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.upright_top_max_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{process.blank_section_mm}}", y = "{{process.blank_section_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
-instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, touched with the end mill on the fixed-jaw parallel. The vise holds no blank yet: beside a standing blank the spindle nose would meet its top before the tip reached the parallel."
-instruction_detailed = "Before the first blank goes in, the vise holding only the parallels: console `M6 T1`. Jog the cutter over the fixed-jaw parallel near its middle, its edge clear of the jaw. Spindle stopped, its tip just dragging a .002 feeler leaf on the parallel: `G10 L20 P1 Z.0020`. Raise Z to the top of its travel before loading the blank."
+instruction = "Before the first blank goes in: `G54` Z0 on the parallels' top, touched with the probe on the fixed-jaw parallel. The vise holds no blank yet: beside a standing blank the probe's body would meet its top before the ball reached the parallel."
+instruction_detailed = "Before the first blank goes in, the vise holding only the parallels: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z to the top of its travel before loading the blank."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Clamp the first blank as the Holding line says. Repeat Setup 2's edge-finder touch-off: X0 Y0 on the bar's axis (the blank was turned over). Z0 stands."
+instruction = "Clamp the first blank as the Holding line says. Repeat Setup 2's probe touch-off: X0 Y0 on the bar's axis (the blank was turned over). Z0 stands."
 feed = "hand"
 
 [[setups.operations]]
@@ -601,8 +605,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Bottom face B"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The 1 in and the 1/2 in parallels of the set stacked against each jaw (1.5 in). The blank lying on them along the jaws, gripped across two opposite cold-finished faces, centred on the jaws; the face up becomes the bottom face B. Tap it down onto both stacks while closing the vise. Its top stands {{process.blank_section_in:.3dot}} above the stacks, the lower {{process.lying_grip_mm:in.3dot}} of it in the jaws."
@@ -614,13 +618,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, `G10 L20 P1 Y-.1000`; on the blank's LEFT end from the left, `G10 L20 P1 X-.1000`."
+instruction = "`G54` X0 the blank's left end, Y0 the fixed jaw's face: 3D probe."
+instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; touch the blank's LEFT end toward +X, `G10 L20 P1 X-.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the blank."
-instruction_detailed = "Console `M6 T1`. MDI `G0 X-.5000 Y-.2697`: the cutter left of the blank, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the stacks' top, touched with the probe on the fixed-jaw stack left of the blank."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`: left of the blank, over the fixed jaw's stack. 3D probe, ball over the stack: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -651,8 +655,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Top face to the height"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 4, the blank turned over, its ends unchanged: B down on both stacks, N still at the LEFT end, gripped across the same two cold-finished faces, centred."
@@ -664,7 +668,7 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.blank_section_mm}}
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{process.blank_section_mm}}", z = "{{cad.height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "Repeat Setup 4's touch-off (the blank was re-gripped): edge finder Y0 on the fixed jaw and X0 on the left end, then `M6 T1` and the feeler Z.0020 on the fixed-jaw stack."
+instruction = "Repeat Setup 4's touch-off (the blank was re-gripped): 3D probe Y0 on the fixed jaw, X0 on the left end and Z0 on the fixed-jaw stack."
 feed = "hand"
 
 [[setups.operations]]
@@ -697,8 +701,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Mating face skim: a blank becomes a front or a back"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks. The blank lying along the jaws, gripped on B and the top: B against the FIXED jaw, the two cold-finished faces left horizontal; the face up becomes the mating face. A front (F1–F3): the N end at the LEFT. A back (K1–K3): the N end at the RIGHT. Centred on the jaws; tap it down onto both stacks while closing the vise."
@@ -712,17 +716,17 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_ja
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{process.blank_section_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the N end, Y0 the fixed jaw's face (B): edge finder (900 rpm), by the table's row for the half in the vise."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the blank, `G10 L20 P1 Y-.1000`; then on the blank's N end, from the side and with the entry in the table's row for the half in the vise."
+instruction = "`G54` X0 the N end, Y0 the fixed jaw's face (B): 3D probe, by the table's row for the half in the vise."
+instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; then the blank's N end, with the entry in the table's row for the half in the vise."
 feed = "hand"
-table = { columns = ["Half", "Program", "N end (X0)", "Edge finder on the N end", "Z0 touch: MDI, then the feeler"], rows = [
-  ["Front, F1–F3", "sh-column-clamp-front-05-mating", "LEFT; the part to +X", "from the left: `G10 L20 P1 X-.1000`", "`G0 X-.5000 Y-.2697` (the stack left of the blank)"],
-  ["Back, K1–K3", "sh-column-clamp-back-07-mating", "RIGHT; the part to −X", "from the right: `G10 L20 P1 X.1000`", "`G0 X.5000 Y-.2697` (the stack right of the blank)"],
+table = { columns = ["Half", "Program", "N end (X0)", "Probe on the N end", "Z0 touch: MDI, then the probe"], rows = [
+  ["Front, F1–F3", "sh-column-clamp-front-05-mating", "LEFT; the part to +X", "toward +X: `G10 L20 P1 X-.0549`", "`G0 X-.5000 Y-.0900` (the stack left of the blank)"],
+  ["Back, K1–K3", "sh-column-clamp-back-07-mating", "RIGHT; the part to −X", "toward −X: `G10 L20 P1 X.0549`", "`G0 X.5000 Y-.0900` (the stack right of the blank)"],
 ] }
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack beyond the N end."
-instruction_detailed = "Console `M6 T1`. MDI the table's `G0` for this half: the cutter beyond the N end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the stacks' top, touched with the probe on the fixed-jaw stack beyond the N end."
+instruction_detailed = "Raise Z clear of the work; MDI the table's `G0` for this half: beyond the N end, over the fixed jaw's stack. 3D probe, ball over the stack: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -754,8 +758,8 @@ feed = "hand"
 machine_kind = "other"
 part = "front"
 title = "Fronts: outside face to the depth; drill both ear holes"
-uses = ["feelers", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "pin-gauges", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks (1/8 in thick: the holes fall between them). A front, turned over end for end from Setup 6: the mating face down on both stacks, B against the FIXED jaw, gripped on B and the top, centred. Its RIGHT end is the near side N: the hole stations count from it."
@@ -767,13 +771,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_ja
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the RIGHT end (N, marked in Setup 4), Y0 the fixed jaw's face (B): edge finder (900 rpm). N, marked in Setup 4, is that end here."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's RIGHT end (N) from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the end). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
+instruction = "`G54` X0 the RIGHT end (N, marked in Setup 4), Y0 the fixed jaw's face (B): 3D probe. N, marked in Setup 4, is that end here."
+instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0549` (plus: the ball's centre is right of the end). N, scribed in Setup 4, is the right end here: it is the near side the stations and the bore count from, here and in the pair (Setup 9)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack left of the part."
-instruction_detailed = "Console `M6 T1`. MDI `G0 X-2.1811 Y-.2697`: the cutter left of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the stacks' top, touched with the probe on the fixed-jaw stack left of the part."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-2.1811 Y-.0900`: left of the part's far end, over the fixed jaw's stack. 3D probe, ball over the stack: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -847,8 +851,8 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.ear_height_band_mm}}"
 machine_kind = "other"
 part = "back"
 title = "Backs: outside face to the pre-face depth; drill and tap both ears"
-uses = ["feelers", "square", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "square", "pin-gauges", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same stacks (1/8 in thick: the holes fall between them). A back, turned over end for end from Setup 6: the mating face down on both stacks, B against the FIXED jaw, gripped on B and the top, centred. Its LEFT end is the near side N: the hole stations count from it."
@@ -860,13 +864,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_ja
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the LEFT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's LEFT end from the left, `G10 L20 P1 X-.1000`. N, scribed in Setup 4, is the left end here and in the pair."
+instruction = "`G54` X0 the LEFT end (N), Y0 the fixed jaw's face (B): 3D probe."
+instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; touch the part's LEFT end toward +X, `G10 L20 P1 X-.0549`. N, scribed in Setup 4, is the left end here and in the pair."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the stacks' top, touched with the end mill on the fixed-jaw stack right of the part."
-instruction_detailed = "Console `M6 T1`. MDI `G0 X2.1811 Y-.2697`: the cutter right of the part's far end, its edge .02 off the fixed jaw, over that jaw's stack. Spindle stopped, its tip just dragging a .002 feeler leaf on the stack: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the stacks' top, touched with the probe on the fixed-jaw stack right of the part."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X2.1811 Y-.0900`: right of the part's far end, over the fixed jaw's stack. 3D probe, ball over the stack: `G10 L20 P1 Z0`. Probe out."
 feed = "hand"
 
 [[setups.operations]]
@@ -988,8 +992,8 @@ feed = "hand"
 machine_kind = "other"
 part = "back"
 title = "Seat check, then the pair bore: each back bolted to its front"
-uses = ["stone", "deburr", "feelers", "work-stop", "sanding-roll"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["stone", "deburr", "work-stop", "sanding-roll", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The bolted pair in the vise: the back's outside face against the FIXED jaw; a 1-2-3 block standing on the vise bed on a 1 x 3 in face, 2 in tall, its 1 x 2 in face against the front's outside face centred between the screw heads ({{cad.block_head_clear_in:.3dot}} clear of each head); the MOVING jaw on the block's far 1 x 2 in face. Under the pair, the 1 in parallels: one under the front, against the block; one against the fixed jaw under the back's N end only, its end {{process.back_parallel_end_mm:in.3dot}} from the bore axis ({{cad.back_parallel_clear_in:.3dot}} clear of the bore)."
@@ -1042,13 +1046,13 @@ instruction = "Clamp the bolted pair as in Holding. Close the vise SNUG, NOT HAR
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` X0 the N ends, Y0 the split line: edge finder (900 rpm) on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
-instruction_detailed = "Edge finder (900 rpm), its tip .10 below the pair's top: on the N ends from the left, `G10 L20 P1 X-.1000`. On the fixed jaw's face beside the pair (right of it), `G10 L20 P1 Y(the mean of this back's two recorded pre-face depths − .1000)`. The split line is that depth from the jaw."
+instruction = "`G54` X0 the N ends, Y0 the split line: 3D probe on the N ends and on the fixed jaw, less this back's recorded pre-face depth."
+instruction_detailed = "3D probe, spindle off, its ball .10 below the pair's top: touch the N ends toward +X, `G10 L20 P1 X-.0549`. Touch the fixed jaw's face beside the pair (right of it) toward +Y, `G10 L20 P1 Y(the mean of this back's two recorded pre-face depths − .0549)`. The split line is that depth from the jaw."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the parallels' top, touched with the end mill on the front's parallel right of the pair."
-instruction_detailed = "Console `M6 T1`, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom). MDI `G0 X2.1811 Y-.4724`: the cutter right of the pair, over the front's parallel and clear of the block. Spindle stopped, its tip just dragging a .002 feeler leaf on that parallel: `G10 L20 P1 Z.0020`."
+instruction = "`G54` Z0: the parallels' top, touched with the probe on the front's parallel right of the pair."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X2.1811 Y-.4724`: right of the pair, clear of the block; jog Y until the ball is over the front's parallel. 3D probe, ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`, the 1/2 in end mill at least {{process.bore_mill_projection_min_mm:in.2dot}} out of the collet (the collet's face must clear the block and the fixed jaw at the bore's bottom)."
 feed = "hand"
 
 # sh-column-clamp-11-pair-bore runs outside the measured envelope of the 1/2 in end mill (shop
@@ -1109,8 +1113,8 @@ feed = "hand"
 machine_kind = "other"
 part = "back"
 title = "Backs: face the grip offset off the mating face"
-uses = ["feelers"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The back alone, on the stacks: the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward. Snug: the wall behind the bore is thin. Tap it down onto both stacks while closing the vise."
@@ -1122,13 +1126,13 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_ja
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "`G54` X0 the RIGHT end (N), Y0 the fixed jaw's face (B): edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the part, `G10 L20 P1 Y-.1000`; on the part's RIGHT end (N) from the right, `G10 L20 P1 X.1000`."
+instruction = "`G54` X0 the RIGHT end (N), Y0 the fixed jaw's face (B): 3D probe."
+instruction_detailed = "3D probe, spindle off: touch the fixed jaw's face beside the part toward +Y, `G10 L20 P1 Y-.0549`; touch the part's RIGHT end (N) toward −X, `G10 L20 P1 X.0549`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "`G54` Z0: the mating face as it stands, touched with the end mill on its N-end pad, beside the bore. A back written SHORT in Setup 9: Z0 then {{process.short_face_raise_mm:in.3dot}} higher, so the face-off takes {{process.short_face_off_mm:in.3dot}}."
-instruction_detailed = "Console `M6 T1`, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer). MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). Spindle stopped, its tip just dragging a .002 feeler leaf on the mating face: `G10 L20 P1 Z.0020`. A back written SHORT in Setup 9: then, the axes stopped, `G10 L20 P1 Z(the DRO Z − {{process.short_face_raise_mm:in.3dot}})` raises Z0 so the face-off takes {{process.short_face_off_mm:in.3dot}}."
+instruction = "`G54` Z0: the mating face as it stands, touched with the 3D probe on its N-end pad, beside the bore. A back written SHORT in Setup 9: Z0 then {{process.short_face_raise_mm:in.3dot}} higher, so the face-off takes {{process.short_face_off_mm:in.3dot}}."
+instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.1575 Y-.3150` (over the N-end pad, clear of the bore). 3D probe, ball over the pad: `G10 L20 P1 Z0`. A back written SHORT in Setup 9: then, the axes stopped, `G10 L20 P1 Z(the DRO Z − {{process.short_face_raise_mm:in.3dot}})` raises Z0 so the face-off takes {{process.short_face_off_mm:in.3dot}}. Probe out; console `M6 T1`, the 1/2 in end mill reset to {{process.half_mill_projection_mm:in.2dot}} in out of the collet, the facing set (the bore ran it longer)."
 feed = "hand"
 
 [[setups.operations]]

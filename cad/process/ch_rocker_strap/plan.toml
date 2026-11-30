@@ -392,6 +392,10 @@ ref = "feeler-gauges"
 id = "stone"
 name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
+[[tools]]
+id = "probe"
+name = "3D touch probe"
+ref = "touch-probe-3d"
 
 [[setups]]
 machine_kind = "other"
@@ -417,8 +421,8 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Rough both faces on the sub-plate"
-uses = ["feelers", "gauge-blocks", "dti", "fixture", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+uses = ["feelers", "dti", "fixture", "pin-gauges", "probe"]
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, the fence indicated within {{process.fence_sweep_max_in:.3dot}} along X and the plate top indicated within .001 over the 12 in under the blank; it stays there for every blank. Blank flat on the plate, one long edge against the fence, its left end against the end stop, pushed by the Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} from the end stop, each tightened to {{process.clamp_torque_in_lb:g}} in-lb. Clamp noses, fence and end-stop tops at most {{process.fence_height_mm:in.3dot}} above the plate, below the cut."
@@ -445,8 +449,12 @@ steps = [
 ]
 feed = "hand"
 
+# Z0 is the 3D probe on the bare plate top. X0 and Y0 keep the .200 edge
+# finder: the end stop and the fence stand at most fence_height_mm (.079)
+# over the plate, so the 3D probe's 1/8 in ball cannot get below their tops
+# without riding on the plate.
 [[setups.operations]]
-instruction = "Console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet). T1, spindle off, just dragging on a .200 gauge block on the plate top: `G10 L20 P1 Z.2000`. The .200 edge finder at 900 rpm on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time)."
+instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. The .200 edge finder at 900 rpm (the stop and fence stand only .08 over the plate) on the end stop's face: `G10 L20 P1 X.1000`; then at X {{cad.hub_x_in:.3f}} (the hub station), on the fence face: `G10 L20 P1 Y-.1000` (its .100 radius each time). Edge finder out; console `M6 T1` (the 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} in out of the collet)."
 feed = "hand"
 
 # Owner ruling 2026-11-23: "Pick one washer from the pack of 100 by
@@ -465,7 +473,7 @@ feed = "hand"
 # drawing's high limit on the fence and end stop.
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Edge finder out; console `M6 T1`; on the .200 block: `G10 L20 P1 Z-.8000` (Z0 1.000 in high). Run each file single block through its first plunges. Then `M6 T1` and `G10 L20 P1 Z.2000` on the block again." },
+  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. Axes stopped: `G10 L20 P1 Z(the DRO Z − 1.0000)` raises Z0 1.0000. Run each file single block through its first plunges. Then, axes stopped, `G10 L20 P1 Z(the DRO Z + 1.0000)` lowers Z0 1.0000 back." },
 ]
 feed = "hand"
 
@@ -498,7 +506,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Reseat; finish the first face"
 uses = ["fixture"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Release the blank, turn it over end for end (face 1, the first one roughed, up), the same long edge on the fence and the other end on the end stop, and clamp again at the same stations, {{process.clamp_torque_in_lb:g}} in-lb: the rough passes' stress is let go before the finish cuts."
@@ -526,7 +534,7 @@ milling_cuts = [
 machine_kind = "other"
 title = "Finish the second face; hub hole"
 uses = ["feelers", "fixture", "pin-gauges"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Turn the blank over end for end (face 1, finished, down; face 2 up), the same long edge on the fence and the other end on the end stop; clamp at X {{cad.clamp_stations_in}}, {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty: no plug in it."
@@ -636,7 +644,7 @@ feed = "hand"
 machine_kind = "other"
 title = "Bond to the plate; outline"
 uses = ["stone", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-accelerator"]
-machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
+machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the hub plug TL-02's pilot in the plate's counterbore (tape cut away there), the same long edge against the fence and the same end on the end stop as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps backed off clear of the blank."
@@ -713,8 +721,9 @@ feed = "hand"
 inspection = "A .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. It enters: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
 gauge_checks = "other"
 
-# The stack: the mill's own Z, the way Z0 was set (the .200 gauge block under
-# a stopped cutter). Work Z read there = .200 block + stack + blank, so
+# The stack: the mill's own Z, read with the .200 gauge block under a
+# stopped cutter (a reading at three places, not a zero). Work Z read there
+# = .200 block + stack + blank, so
 # stack = Z − .2000 − the blank's reading at that place (in, the console's).
 [[setups.operations]]
 instruction = "Console `M6 T2` (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − .2000 − the blank's reading there."
