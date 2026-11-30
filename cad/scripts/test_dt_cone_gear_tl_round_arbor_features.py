@@ -135,9 +135,10 @@ def test_printed_bands_are_the_sheets() -> None:
     assert _inch(features["outer"]["length"]) == [1.26, 1.28]
     assert _inch(features["step_neck"]["dia"]) == [0.39, 0.41]
     seat = features["step_seat"]
-    assert seat["requirements"] == ["dia_ref", "diametral_clearance"]
-    assert seat["dia_ref"] == pytest.approx(0.251 * IN)
-    assert _inch(seat["diametral_clearance"]) == [0.0, 0.0013]
+    assert seat["requirements"] == ["dia"]
+    # Note 1's window over T024's .2510-.2518 bore: the largest bore less
+    # the .0013 clearance, to the smallest bore.
+    assert _inch(seat["dia"]) == [0.2505, 0.251]
     assert seat["mate"] == "MHA-DT-03-T024"
     assert _inch(features["step_pilot"]["dia"]) == [0.215, 0.225]
     assert _inch(features["step_relief"]["dia"]) == [0.107, 0.117]

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
+  <!-- To scale, 200 px/in along and across the axis, from above (the cross-slide at the bottom): Z0 the thread's end plane at x=670; the Ø.625 piece (cad.stock_dia_mm), the jaw fronts at Z-2.805 (cad.jaw_z_mm), the stub (dotted) from Z0 to its faced end at Z+.300 (centre_stub_in), its pilot Ø.110 from Z+.100 (pilot_dia_in, pilot_end_z_in); grip Ø.61 to Z-1.290, neck Ø.40 to the shoulder at Z-.810, seat, pilot Ø.220 to Z-.390, relief Ø.112 to Z-.3275 (the blade's .0625), thread Ø.164 to Z0 (cad.*_far_out_*). The 3-jaw's body and jaws and the MT3 dead centre are schematic (their sizes are not on record); the piece's rest runs on into the chuck. The 5/16 threading bit to scale (threading-bits-lms-6685), 60° point, at Z-.150 on a pass from Z+.200 (turn_start_z_in) toward the relief; the thread (hatched) Ø.164 to the relief. -->
+  <rect class="paper" x="0" y="0" width="760" height="400"/>
+  <text class="title" x="20" y="22">Setup 2, Op 150: the threading bit single-points the #8-32 toward the chuck, backed out in the relief (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="12" y="67.5" width="57" height="265"/>
+  <rect class="clamp" x="69" y="107.5" width="40" height="30"/>
+  <rect class="clamp" x="69" y="262.5" width="40" height="30"/>
+  <path class="part-rest" d="M7 137.5L109 137.5L109 262.5L7 262.5L4 241.67L7 220.83L4 200L7 179.17L4 158.33Z"/>
+  <rect class="part-kept" x="109" y="139" width="45" height="122"/>
+  <rect class="part-kept" x="154" y="139" width="258" height="122"/>
+  <rect class="part-kept" x="412" y="160" width="96" height="80"/>
+  <rect class="part-kept" x="508" y="174" width="48" height="52"/>
+  <rect class="part-kept" x="556" y="178" width="36" height="44"/>
+  <rect class="part-kept" x="592" y="188.8" width="12.5" height="22.4"/>
+  <rect class="part-kept" x="604.5" y="184" width="65.5" height="32"/>
+  <rect class="part-waste" x="670" y="184" width="20" height="32"/>
+  <rect class="part-waste" x="690" y="189" width="40" height="22"/>
+  <rect class="paper" x="508" y="174" width="4" height="4"/>
+  <rect class="paper" x="508" y="222" width="4" height="4"/>
+  <rect class="part-threads" x="604.5" y="184" width="65.5" height="4"/>
+  <rect class="part-threads" x="604.5" y="212" width="65.5" height="4"/>
+  <rect class="part-threads" x="670" y="184" width="20" height="4"/>
+  <rect class="part-threads" x="670" y="212" width="20" height="4"/>
+  <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
+  <path class="clamp" d="M717.88 200L760 175.68L760 175.68L760 224.32L760 224.32Z"/>
+  <path class="cutter" d="M640 212L671.25 266.13L671.25 390L655.62 387L640 390L624.38 387L608.75 390L608.75 266.13Z"/>
+  <line class="arrow" x1="600" y1="360" x2="530" y2="360"/>
+  <line class="datum" x1="670" y1="50" x2="670" y2="92"/>
+  <text class="datum-label" x="664" y="60" text-anchor="end">Z0 the thread's end plane</text>
+  <text class="label" x="420" y="300" text-anchor="end">threading bit, 5/16: each pass from Z+.200 over</text>
+  <text class="label" x="420" y="316" text-anchor="end">the pilot, backed out at Z-.3250 in the relief</text>
+  <line class="leader" x1="423" y1="296" x2="606.75" y2="286.13"/>
+  <circle class="leader-dot" cx="606.75" cy="286.13" r="2"/>
+  <text class="label" x="750" y="110" text-anchor="end">dead centre in the</text>
+  <text class="label" x="750" y="126" text-anchor="end">pilot's centre hole</text>
+  <line class="leader" x1="742" y1="132" x2="742" y2="192"/>
+  <circle class="leader-dot" cx="742" cy="192" r="2"/>
+</svg>

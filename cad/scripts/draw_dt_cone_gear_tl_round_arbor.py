@@ -239,25 +239,30 @@ requirement(
     },
     precision={"dia": _P["StandoffDia"]},
 )
+# The seat: note 1's matched fit, .0000-.0013 clearance to T024's bore. Its
+# ``dia`` is the window that fit leaves over the bore's printed limits (the
+# largest bore less the most clearance, to the smallest bore), the
+# traveler's acceptance band: any seat in it slides in any T024 bore inside
+# its limits with .0000-.0013 clearance. The sheet prints Ø.251 SEE NOTE 1.
 requirement(
     "step_seat",
     kind="diameter",
     faces=(CylinderFace(spec.SEAT_DIA),),
-    requirements=("dia_ref", "diametral_clearance"),
+    requirements=("dia",),
     fields={
         "axis": (_Z, ("SECTIONS",)),
         "at": (_ON_AXIS, ("SECTIONS",)),
         "span": ([spec.SHOULDER_Z, spec.SEAT_END_Z], ("SHOULDER_Z", "SEAT_END_Z")),
-        "dia_ref": (spec.SEAT_DIA, ("SEAT_DIA",)),
-        "mate": (spec.BLANK.number, ("BLANK", "SEAT_MATE_TEXT")),
-        "diametral_clearance": (
-            list(spec.SEAT_CLEARANCE_MM),
-            ("SEAT_CLEARANCE_MM", "SEAT_CLEARANCE_TEXT"),
+        "dia": (
+            [spec.SEAT_DIA_MIN, spec.SEAT_DIA],
+            ("SEAT_DIA_MIN", "SEAT_DIA", "SEAT_CLEARANCE_MM", "SEAT_CLEARANCE_TEXT"),
         ),
+        "dia_nominal": (spec.SEAT_DIA, ("SEAT_DIA",)),
+        "mate": (spec.BLANK.number, ("BLANK", "SEAT_MATE_TEXT")),
         "callout": (spec.SEAT_NOTE_FLAG, ("SEAT_NOTE_FLAG", "CALLOUTS_BELOW")),
         "note": (spec.SHEET_NOTES, ("SHEET_NOTES",)),
     },
-    precision={"dia_ref": _P["SeatDia"]},
+    precision={"dia": 4},
 )
 requirement(
     "step_pilot",
