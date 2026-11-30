@@ -263,8 +263,8 @@ def test_each_depth_states_its_function_and_each_gear_is_named_once() -> None:
     for teeth in spec.GEARS:
         assert named.count(spec.gear_number(teeth)) == 1, teeth
     assert spec.EDGE_NOTE.splitlines() == [
-        "SEAT AND STEPS: BURRS OFF",
-        "ONLY, NO EDGE BREAK",
+        "BOTH ARMS' INNER EDGES: BURRS",
+        "OFF ONLY, NO EDGE BREAK",
     ]
     # The leader lands on the deepest level, under the note's left end.
     tip = drawing.front_xy(*spec.EDGE_NOTE_TIP_MM)

@@ -13,8 +13,9 @@
   <text class="datum-label" x="291" y="237" text-anchor="end">scribed line .010 down the side face</text>
   <text class="datum-label" x="317" y="208">scribed line .010 in from B's edge</text>
   <text class="label" x="362" y="240">B (up)</text>
-  <path class="cutter" d="M262 211L312 161L340 189L290 239Z"/>
-  <line class="arrow" x1="190" y1="150" x2="255" y2="150"/>
+  <path class="cutter" d="M304 234L318 220L300 202L286 216Z"/>
+  <line class="leader" x1="200" y1="156" x2="292" y2="214"/>
+  <circle class="leader-dot" cx="292" cy="214" r="2"/>
   <text class="label" x="20" y="132">8 in smooth file at 45° (section schematic),</text>
   <text class="label" x="20" y="148">stroked along the bar (into the page), light</text>
   <line class="dims" x1="359" y1="225" x2="499" y2="225"/>

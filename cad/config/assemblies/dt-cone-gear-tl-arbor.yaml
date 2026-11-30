@@ -18,3 +18,13 @@ free_dof: 0
 # drawing_unit: the fitting sheet, its TOL_* rows and the saved model's units
 #   are decimal inch, matching the arbor drawing.
 drawing_unit: in
+# machinist_exceptions: the fitting sheet's owner-declared machinist-review
+#   exceptions (drawing-simplicity-policy.md "Named exceptions"); read by
+#   machinist_exceptions.load_exceptions for dt_cone_gear_tl_arbor_assembly,
+#   ignored by the build.
+machinist_exceptions:
+  - id: "RV-01"
+    kind: "accept"
+    where: "sheet 2, fitting steps 17 and 25: CHECK: THE INDICATOR READS ZERO WITHIN .0003 (item 1's witness flat swept .250 by Z)"
+    finding: "a reading finer than the lever test indicator's .0005 the shop holds (drawing-guidelines, What the shop holds)"
+    reason: "Owner ruling 2026-11-30 (Pedro, relayed by Main): \"Take the reading route: flat swept to .0003 over .25 with the owned 0.001 mm lever indicator. It's a reading the instrument resolves (7-8 graduations)\". At .0005 the keyway clock stack reaches 1.007 deg against the gear sheets' 1.0 (necessity N-01)."

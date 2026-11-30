@@ -495,12 +495,24 @@ _GRIP_RADIUS_MIN = (GRIP_DIA - _XX) / 2.0
 WITNESS_FLAT_WIDTH_MIN = 2.0 * math.sqrt(
     _GRIP_RADIUS_MIN**2 - (WITNESS_FLAT_ACROSS + _XXX - _GRIP_RADIUS_MIN) ** 2
 )
-if WITNESS_FLAT_WIDTH_MIN < WITNESS_FLAT_SWEEP + 0.02 * INCH:
+# The indicator's tip stays .01 off each edge of the flat over its sweep.
+WITNESS_FLAT_EDGE_MARGIN = 0.01 * INCH
+if WITNESS_FLAT_WIDTH_MIN < WITNESS_FLAT_SWEEP + 2.0 * WITNESS_FLAT_EDGE_MARGIN:
     raise AssertionError("the witness flat is narrower than its sweep")
-if WITNESS_FLAT_X <= STANDOFF_DIA / 2.0:
-    raise AssertionError("the witness flat runs below the neck it ends at")
-if WITNESS_FLAT_START_Z - _XX - (SHOULDER_Z + _XX - CHUCK_STANDOFF_SET) < 0.25 * INCH:
-    raise AssertionError("the witness flat reaches the 3-jaw's face")
+# At the printed limits the flat's plane may stand .010 under the neck's top
+# (Ø.62 grip, .555 across, Ø.51 neck). The flat ends at the neck's step and
+# the neck lies past it, so no flat cut reaches the neck the kit indicates;
+# what is left is a ledge of the step face beside the flat, nothing bears on.
+# The indicator's lever, its body clear of the 3-jaw (about .25 for the owned
+# lever indicator's tip and arm), reads the flat from its start: the start
+# (the grip's length less the flat's, both .XX) stands that far past the jaw
+# face at its farthest (the shoulder's window from step 9).
+FLAT_JAW_ROOM = 0.25 * INCH
+FLAT_JAW_ROOM_MIN = (WITNESS_FLAT_START_Z - _PAIR) - (
+    SHOULDER_Z + _XX - CHUCK_STANDOFF_SET
+)
+if FLAT_JAW_ROOM_MIN < FLAT_JAW_ROOM:
+    raise AssertionError("the witness flat starts inside the indicator's room off the 3-jaw")
 
 
 def _collar_for(blank: Blank) -> int:

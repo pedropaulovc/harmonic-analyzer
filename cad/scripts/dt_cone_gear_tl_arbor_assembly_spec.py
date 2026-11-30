@@ -21,10 +21,8 @@ import textwrap
 
 import _config
 import cone_land_key
-import dt_cone_gear_spec as cone
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_cone_gear_tl_arbor_key_spec as key
-import dt_cone_gear_tl_index_plate_spec as index_plate
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
 import dt_cone_gear_tl_vn_arbor_nut_spec as nut
 import dt_crank_drive_gear_spec as crank
@@ -213,42 +211,8 @@ KEY_CLOCK_FROM_READING_DEG = KEY_CLOCK_FROM_FLAT_DEG + KEY_CLOCK_FROM_CENTRING_D
 if KEY_CLOCK_FROM_READING_DEG >= arbor.KEY_SETTING_ALLOWANCE_DEG / 2.0:
     raise AssertionError("the key's setting spends over half the clock allowance")
 
-# The whole keyway-to-tooth clock of each cut cone gear (error_budget
-# cone_flat_clock, the title block's angle), every term at its worst and summed:
-# - the blank turning on the key by half its keyway's side clearance
-#   (arbor.KEY_CLOCK_PLAY_DEG);
-# - the key's setting above (the flat's reading and the key's centring);
-# - the first index's pin and hole error at the gear, the drilled plate
-#   MHA-DT-03-TL-01's worst (index_plate.INDEX_ERROR_GEAR_DEG), which bounds
-#   the head's stock plates too;
-# - the blank's centre floating in the seat's play: an offset c across the key
-#   moves the cut tooth against the keyway by c * (1/r_bore - 1/r_pitch), the
-#   play's share at the keyway taken above;
-# - the cutter's centre plane off the head's axis by CUTTER_CENTRING (the
-#   gear travelers' touch-off, #3941), e / r_pitch at the tooth.
-CUTTER_CENTRING = 0.0005 * INCH
-INDEX_CLOCK_DEG = max(index_plate.INDEX_ERROR_GEAR_DEG.values())
-SEAT_FLOAT = arbor.SEAT_CLEARANCE_MM[1] / 2.0
-
-
-def cone_clock_stack_deg(teeth: int) -> float:
-    """One cut cone gear's keyway-to-tooth clock at its worst, degrees."""
-    pitch_radius = teeth / cone.DIAMETRAL_PITCH * INCH / 2.0
-    bore_radius = arbor.BORE_MIN_MM / 2.0
-    return (
-        arbor.KEY_CLOCK_PLAY_DEG
-        + KEY_CLOCK_FROM_READING_DEG
-        + INDEX_CLOCK_DEG
-        + math.degrees(SEAT_FLOAT * (1.0 / bore_radius - 1.0 / pitch_radius))
-        + math.degrees(CUTTER_CENTRING / pitch_radius)
-    )
-
-
-CONE_CLOCK_STACK_DEG: dict[int, float] = {
-    teeth: cone_clock_stack_deg(teeth) for teeth in cone.KEYED_TEETH
-}
-if max(CONE_CLOCK_STACK_DEG.values()) > arbor.KEY_CLOCK_TOLERANCE_DEG:
-    raise AssertionError("a cut cone gear's keyway clock stack exceeds its angle")
+# The whole keyway clock of each cut gear, this setting among its terms, is
+# dt_cone_gear_tl_arbor_clock_stack's (kept off the kit's build closure).
 
 # Phantom blank shown in views (rule 22): 64T blank seated on item 1's shoulder
 # under item 2 (matching MHA-DT-03-TL-00). Chamfered bore face goes toward
@@ -321,15 +285,15 @@ _READING = arbor.inch_text(FLAT_SWEEP_READING, 4)
 _FLAT_ABOVE = arbor.inch_text(FLAT_SWEEP_SPAN / 2.0, 3)
 _FLAT_RUN = arbor.inch_text(FLAT_SWEEP_SPAN, 3)
 # Over the key and the seat: the keyseat's S at its top limit plus the key
-# stock's top, both seated on the floor; the reading's .001 grid rounds down.
+# stock's top, both seated on the floor, read to the micrometer's .0001
+# (a .001 grid rounded down refused a nominal key on a nominal keyseat:
+# Codjiflo round 1 on #3940).
 OVER_KEY_MAX = (
     arbor.KEYSEAT_S
     + max(arbor.KEYSEAT_S_BAND)
     + max(cone_land_key.limits(cone_land_key.KEY_SIZE_MM, cone_land_key.KEY_STOCK_BAND))
 )
-_OVER_KEY_TEXT = arbor.inch_text(
-    math.floor(OVER_KEY_MAX / INCH * 1000.0 + 1e-9) / 1000.0 * INCH, 3
-)
+_OVER_KEY_TEXT = arbor.inch_text(OVER_KEY_MAX, 4)
 # The grip's window from the jaw faces (a rule reading): the shoulder at least
 # CHUCK_STANDOFF_SET clear of the jaws, the jaws on at least CHUCK_GRIP_MIN.
 GRIP_SHOULDER_MIN = arbor.CHUCK_STANDOFF_SET
@@ -379,6 +343,12 @@ _FITTING: tuple[str, ...] = (
     "LET THE BOND CURE 24 H.",
     f"CHECK: ITEM {_K} DOES NOT MOVE BY HAND, AND A MICROMETER OVER ITEM {_K} AND "
     f"ITEM {_A}'S SEAT READS {_OVER_KEY_TEXT} OR LESS.",
+)
+BOND_CHECK_STEP = len(_FITTING)
+# LOCTITE 638 lets go at 250 °C (Henkel technical data sheet, disassembly).
+_FITTING += (
+    f"IF STEP {BOND_CHECK_STEP} FAILS, HEAT ITEM {_K} TO 250 °C, PUSH IT OUT, CLEAN "
+    f"IT AND THE KEYSEAT AND REPEAT FROM STEP 1.",
     f"GRIP ITEM {_A}'S {_GRIP_TEXT} IN THE DIVIDING HEAD'S 3-JAW CHUCK, ITS "
     f"SHOULDER {arbor.inch_text(GRIP_SHOULDER_MIN, 2)} TO "
     f"{arbor.inch_text(GRIP_SHOULDER_MAX, 2)} FROM THE JAW FACES, ONLY ITEM {_K} "
@@ -389,14 +359,13 @@ RUNOUT_CHECK_STEP = len(_FITTING) + 1
 _FITTING += (
     f"CHECK: EACH READS {arbor.inch_text(SEAT_RUNOUT_READING, 4)} TOTAL OR LESS.",
     f"IF STEP {RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW AT THE HIGH READING WITH A "
-    "FEELER LEAF 1-1/2 X THE READING AND REPEAT FROM STEP "
+    "FEELER LEAF 3/4 X THE READING AND REPEAT FROM STEP "
     f"{RUNOUT_CHECK_STEP - 1}.",
 )
 CRANK_GATE_STEP = len(_FITTING) + 1
 _FITTING += (
     "",  # the gate's text cites the lock step, numbered below
-    f"TURN THE DIVIDING HEAD UNTIL ITEM {_A}'S FLAT FACES THE CUTTER, ROUGHLY "
-    "UPRIGHT.",
+    f"TURN THE DIVIDING HEAD UNTIL ITEM {_A}'S FLAT FACES THE CUTTER.",
     f"ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT {_FLAT_ABOVE} "
     "ABOVE ITS MIDDLE.",
 )
@@ -424,8 +393,9 @@ RECHECK_STEP = ZERO_STEP + len(_SETTING) + 1
 _SETTING += (
     f"FOR AN {CONE_NUMBER} BLANK, CHECK: STEPS {ZERO_STEP} AND {ZERO_STEP + 1} "
     f"REPEATED, THE INDICATOR READS ZERO WITHIN {_READING}.",
-    f"IF STEP {RECHECK_STEP} FAILS, LOOSEN ITEM {_N}, UNLOCK THE DIVIDING HEAD'S "
-    f"SPINDLE AND REPEAT FROM STEP {ZERO_STEP}.",
+    f"IF STEP {RECHECK_STEP} FAILS, BACK THE TAILSTOCK CENTRE OFF, TAKE ITEM {_N}, "
+    f"THE COLLAR AND THE BLANK OFF, UNLOCK THE DIVIDING HEAD'S SPINDLE AND REPEAT "
+    f"FROM STEP {ZERO_STEP}.",
     "UNLOCK THE DIVIDING HEAD'S SPINDLE.",
     "TURN THE DIVIDING HEAD BY THE BLANK'S FIRST INDEX (SETUP TABLE).",
 )
@@ -437,7 +407,7 @@ _FITTING = (
 )
 _STEPS: tuple[str, ...] = (*_FITTING, *_SETTING)
 INDEX_STEP = len(_STEPS)
-STEP_WIDTH = 66  # characters a printed line, inside the sheet's right border
+STEP_WIDTH = 72  # characters a printed line, inside the sheet's right border
 
 
 def _numbered(steps: tuple[str, ...]) -> tuple[str, ...]:

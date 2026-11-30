@@ -918,11 +918,13 @@ ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:2"
 # break an edge R.010, which on the .020 sheet rounds the whole edge and
 # moves the contact out along the flanks, past the T006 bond clock's few
 # hundred-thousandths of margin (two-model tooling panel 2026-11-30). The
-# stepped arm's inner edge is therefore left sharp, its burr only taken off
+# stepped arm's inner edge, and the spring arm's (the second T030 blade,
+# LEAN_MAX_RAD's other square edge: Codjiflo round 1 on #3940), are
+# therefore left sharp, their burr only taken off
 # (necessity register N-01). The requirement stands at a leader to the
 # deepest level in the slot (machinist review of farm 20261130T212233792Z: a
 # free-standing general note left the builder to find the edges by words).
-EDGE_NOTE = "SEAT AND STEPS: BURRS OFF\nONLY, NO EDGE BREAK"
+EDGE_NOTE = "BOTH ARMS' INNER EDGES: BURRS\nOFF ONLY, NO EDGE BREAK"
 # The leader's tip: the deepest level's middle on the stepped arm's inner edge.
 EDGE_NOTE_TIP_MM = (
     (BLADE_START_MM[GEARS[-1]] + LEVEL_END_MM) / 2.0,

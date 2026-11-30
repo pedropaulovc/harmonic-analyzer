@@ -237,9 +237,11 @@ def test_the_witness_flat_is_wider_than_its_sweep_and_clear_of_jaws_and_neck() -
         spec.GRIP_LENGTH
     )
     assert spec.WITNESS_FLAT_WIDTH_MIN > spec.WITNESS_FLAT_SWEEP + 0.02 * INCH
+    # Nominal flat above the neck it ends at; at the limits a ledge of the
+    # step face, the neck itself never cut (the flat stops at the step).
     assert spec.WITNESS_FLAT_X > spec.STANDOFF_DIA / 2.0
     jaw_face_max = spec.SHOULDER_Z + XX - spec.CHUCK_STANDOFF_SET
-    assert spec.WITNESS_FLAT_START_Z - XX > jaw_face_max
+    assert spec.WITNESS_FLAT_START_Z - 2.0 * XX - jaw_face_max >= spec.FLAT_JAW_ROOM
     assert spec.DRAWING_PRECISION_BY_NAME["WitnessFlatAcross"] == 3
     assert spec.KEY_CLEARANCE_MM == pytest.approx((0.0, 0.0005 * INCH))
 

@@ -4,7 +4,8 @@
 # review only. Two-model tooling panel 2026-11-30 (Fable, Gemini).
 #
 # dt_cone_gear_tl_phasing_comb_spec.PHASE_ERROR_MM proves each bonded gear's
-# phase against T030 with the blade and the seat square-edged: the play
+# phase against T030 with the blades, the seat and the spring arm's T030
+# blade (LEAN_MAX_RAD) square-edged: the play
 # window meets the tooth space at the edge's two corners. T006 phases to
 # 0.03406 mm pitch arc against the 0.03409 mm cone_tip_bond_clock
 # (error_budget.yaml). The title block's R.010 break, on the .020 sheet,
@@ -12,7 +13,7 @@
 # blade turns further in its space than the proof allows.
 necessity:
   - id: N-01
-    feature: "sheet 1, front view, leader note at the deepest level: SEAT AND STEPS: BURRS OFF ONLY, NO EDGE BREAK"
+    feature: "sheet 1, front view, leader note in the slot: BOTH ARMS' INNER EDGES: BURRS OFF ONLY, NO EDGE BREAK"
     kind: trace
     reason: "a broken edge widens the bonded tip gears' phase"
     source: "dt_cone_gear_tl_phasing_comb_spec.PHASE_ERROR_MM against BOND_CLOCK_TOLERANCE_MM (error_budget.yaml cone_tip_bond_clock), proved with square edges; T006 0.03406 of 0.03409 mm"

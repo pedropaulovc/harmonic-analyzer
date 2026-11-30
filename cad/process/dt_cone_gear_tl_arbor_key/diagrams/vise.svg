@@ -20,7 +20,7 @@
   <text class="label" x="507" y="264">gripped on two opposite flats</text>
   <text class="label" x="20" y="72">8 in smooth file (section schematic)</text>
   <text class="label" x="20" y="88">flat across the end, square to the flats</text>
-  <line class="leader" x1="200" y1="84" x2="220" y2="218"/>
+  <line class="leader" x1="230" y1="96" x2="220" y2="218"/>
   <circle class="leader-dot" cx="220" cy="218" r="2"/>
   <text class="label" x="365" y="408">the 1/16 square bar, the rest below the jaws (broken)</text>
 </svg>

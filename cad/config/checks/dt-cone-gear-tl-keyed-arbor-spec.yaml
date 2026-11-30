@@ -54,3 +54,27 @@ checks:
     reason: "the cutter's rim cuts the grip behind the neck"
     source: "two-model tooling panel 2026-11-30: the 48 DP cutter's .875 radius at T030's least root, run .05 past its near face, against the grip's Ø.61 top limit; the .010 is AIR_MIN, the backing rules' air"
     basis: worst_case
+  - id: C-09
+    check: "the jaws hold too little grip with the shoulder clear"
+    kind: gap
+    reason: "the 3-jaw holds too short a grip for the cut"
+    source: "CHUCK_GRIP_MIN .75 set by the spec (two-model tooling panel 2026-11-30): more than one grip diameter (Ø.61) in the jaws, at the shoulder's .XX low limit and the standoff set"
+    basis: worst_case
+  - id: C-10
+    check: "WITNESS_FLAT_WIDTH_MIN"
+    kind: gap
+    reason: "the flat is narrower than the indicator's sweep"
+    source: "owner ruling 2026-11-30 (A2, the reading route): the .250 sweep (WITNESS_FLAT_SWEEP) plus WITNESS_FLAT_EDGE_MARGIN .01 each side, at the Ø.61's .XX low limit and the .560 across's .XXX high limit"
+    basis: worst_case
+  - id: C-11
+    check: "FLAT_JAW_ROOM_MIN"
+    kind: gap
+    reason: "the indicator cannot reach the flat past the jaws"
+    source: "FLAT_JAW_ROOM .25, the owned lever indicator's tip and arm clear of the jaws; the flat's start from the grip's length and the flat's length, both .XX, against the jaw face at the shoulder window's near end (kit step 9)"
+    basis: worst_case
+  - id: C-12
+    check: "a keyseat cut to the key leaves its analysis band"
+    kind: gap
+    reason: "the keyseat's analyses stop covering the cut keyseat"
+    source: "owner ruling A2 2026-11-30: the key stock's top limit (cone_land_key KEY_STOCK_BAND) plus KEY_CLEARANCE_MM's .0005, inside cone_land_key.KEYSEAT_WIDTH_BAND's .0645 the edge-depth and end-set checks take"
+    basis: worst_case
