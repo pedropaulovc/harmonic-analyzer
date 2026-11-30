@@ -50,7 +50,7 @@ checks:
     check: "a plate screw's head can stand proud of the plate face"
     kind: gap
     reason: "the sector arms foul a screw head"
-    source: "owner facts 2026-11-24: \"screw head 0.1380 high\", \"below plate\"; counterbore depth .15 at the .XX grade rule 3 gives a counterbore callout (shallowest .14)"
+    source: "owner facts 2026-11-24: \"screw head 0.1380 high\", \"below plate\"; owner ruling 2026-11-29 (Pedro), TL-01 option A: counterbore depth .150 +.010/-.005, the head pushed to the wall and lifted .005 by the floor corner (CBORE_FLOOR_HEAD_LIFT) stays .002 below the face at the shallowest .145, against the .001 the shop reads"
     basis: worst_case
   - id: C-09
     check: "counterbore does not clear the plate screw's Ø.3235 head"

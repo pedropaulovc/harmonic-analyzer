@@ -441,15 +441,16 @@ def test_head_edge_requirement_exports_the_chamfer_limits() -> None:
 
 
 def test_head_edge_note_stands_clear_above_the_front() -> None:
-    """Up-left of the head, inside the border, left of the isometric and
-    above the head's top silhouette; its one line (~2.5 mm a capital) ends
-    short of the isometric."""
+    """Up-right of the landing (its leader leaves the note's start down-left,
+    off its letters), inside the border, left of the isometric and above the
+    head's top silhouette; its one line (~2.5 mm a capital) ends short of
+    the isometric."""
     x, y = drawing.HEAD_EDGE_NOTE_XY
     assert 0.0127 < x and y < 0.2794 - 0.0127 - 0.004
     assert y > drawing.FRONT_AXIS_MID[1] + part.HEAD_DIA / 2000.0 + 0.020
     assert x + len(spec.HEAD_EDGE_CHAMFER_CALLOUT) * 0.0025 < drawing.ISO_CENTER[0] - 0.060
     under_head_x = drawing.FRONT_AXIS_MID[0] - spec.CUT_LENGTH_MM / 2000.0
-    assert x < under_head_x
+    assert x > under_head_x + 0.010
     assert drawing.HEAD_EDGE_INNER_DIA_MM == pytest.approx(
         part.HEAD_DIA - 2.0 * spec.HEAD_EDGE_CHAMFER
     )

@@ -150,13 +150,14 @@ MID_TOL_M = 0.00005
 # the chamfer's inner circle where it meets the under-head face, the edge the
 # 1:1 Front shows edge-on as the under-head line, HEAD_EDGE_LANDING_INSET_MM
 # in from its upper end (the chamfer itself is .006 on the sheet).  The note
-# stands up-left of the head, over open sheet above the Front, left of the
-# isometric.
+# stands up-right of the landing, over open sheet above the shank and left of
+# the isometric, so its leader leaves the note's start down-left, clear of
+# its letters (farm machinist review: up-left, the leader struck the 'H').
 _HEAD_DIA = FILLISTER_SIZE[3]
 _HEAD_H = FILLISTER_SIZE[2]
 HEAD_EDGE_INNER_DIA_MM = _HEAD_DIA - 2.0 * HEAD_EDGE_CHAMFER
 HEAD_EDGE_LANDING_INSET_MM = 0.3
-HEAD_EDGE_NOTE_XY = (0.030, 0.228)
+HEAD_EDGE_NOTE_XY = (0.085, 0.228)
 
 
 def _head_edge_note(adapter: Any, front: Any) -> Any:

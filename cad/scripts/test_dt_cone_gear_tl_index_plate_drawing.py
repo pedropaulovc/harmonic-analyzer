@@ -144,7 +144,7 @@ def test_callouts_name_counts_and_the_counterbore() -> None:
     assert spec.CALLOUTS_ABOVE["MountHoleDia"] == "3X"
     assert spec.CALLOUTS_BELOW["MountHoleDia"].split("\n") == [
         "DRILL THRU",
-        "<HOLE-SPOT><MOD-DIAM>.35 <HOLE-DEPTH> .15",
+        "<HOLE-SPOT><MOD-DIAM>.35 <HOLE-DEPTH> .150 +.010/-.005",
         "FLOOR R.005 MAX",
         "BS-0 HEAD SCREWS",
         "WALL .03 MIN",
@@ -186,8 +186,8 @@ def test_the_measured_stock_plate_sets_the_envelope_and_the_screw_seat() -> None
     assert 0.234 * INCH <= spec.MOUNT_HOLE_DIA <= 15.0 / 64.0 * INCH
     assert spec.MOUNT_HOLE_DIA > spec.MOUNT_SCREW_BODY_DIA
     assert abs(spec.CBORE_DIA - 0.3455 * INCH) <= 0.005 * INCH + 1e-9
-    # Rule 3: a counterbore in a hole callout is toleranced at .XX (±.01)
-    # whatever places it prints; every guard on it takes that band.
+    # Rule 3: a counterbore's Ø in a hole callout is toleranced at .XX (±.01)
+    # whatever places it prints; its guards take that band.
     band = spec.CBORE_CALLOUT_BAND
     assert math.isclose(band, 0.01 * INCH)
     # Owner fact 2026-11-24: "head dia 0.3235; below plate; why do you care
@@ -196,10 +196,16 @@ def test_the_measured_stock_plate_sets_the_envelope_and_the_screw_seat() -> None
         spec.CBORE_DIA - band - spec.MOUNT_SCREW_HEAD_DIA, 0.0165 * INCH
     )
     assert math.isclose(spec.HEAD_RISE, 0.033 * INCH)
-    # Owner fact 2026-11-24: "screw head 0.1380 high": below the face even in
-    # the shallowest counterbore the print allows (.14).
+    # Owner ruling 2026-11-29 (Pedro), TL-01 option A: the depth prints
+    # .150 +.010/-.005, so the .138 head ("screw head 0.1380 high"), pushed to
+    # the wall and lifted .005 by the floor corner, stays .002 below the face
+    # in the shallowest counterbore (.145); the deepest stays .16.
+    deep, shallow = spec.CBORE_DEPTH_DEVIATIONS
+    assert math.isclose(deep, 0.010 * INCH)
+    assert math.isclose(shallow, -0.005 * INCH)
     assert math.isclose(
-        spec.CBORE_DEPTH - band - spec.MOUNT_SCREW_HEAD_HEIGHT, 0.002 * INCH
+        spec.CBORE_DEPTH + shallow - spec.MOUNT_SCREW_HEAD_HEIGHT - 0.005 * INCH,
+        0.002 * INCH,
     )
     assert math.isclose(spec.HEAD_BELOW_FACE_MIN, 0.002 * INCH, abs_tol=1e-9)
     # Owner ruling 2026-11-25 (option B): "B: plate .25 as supplied,
@@ -211,7 +217,7 @@ def test_the_measured_stock_plate_sets_the_envelope_and_the_screw_seat() -> None
     assert spec.SUPPLIED_THICKNESS_BAND <= 0.01 * INCH
     # The deepest counterbore in the thinnest plate leaves rule 17's .080.
     assert math.isclose(
-        (spec.THICKNESS - 0.01 * INCH) - (spec.CBORE_DEPTH + band), 0.080 * INCH
+        (spec.THICKNESS - 0.01 * INCH) - (spec.CBORE_DEPTH + deep), 0.080 * INCH
     )
     assert spec.CBORE_SEAT_MIN >= 0.080 * INCH - 1e-9
     assert math.isclose(spec.CBORE_SEAT, 0.10 * INCH)
