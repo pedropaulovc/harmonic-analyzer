@@ -1031,7 +1031,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "The adjuster: drill, countersink N, tap"
-uses = ["feelers"]
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -1157,7 +1157,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Countersink the adjuster at S"
-uses = ["feelers"]
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

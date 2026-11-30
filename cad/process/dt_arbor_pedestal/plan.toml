@@ -835,7 +835,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "The strap pad: measure the gap, face the pad to it"
-uses = ["feeler", "files"]
+uses = ["feeler", "files", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

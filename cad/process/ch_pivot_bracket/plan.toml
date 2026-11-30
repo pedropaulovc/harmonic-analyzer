@@ -678,7 +678,7 @@ feed = "hand"
 [[setups]]
 machine_kind = "other"
 title = "Apex hole: drill and tap 4-40 into the bore"
-uses = ["feelers", "square"]
+uses = ["feelers", "square", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"

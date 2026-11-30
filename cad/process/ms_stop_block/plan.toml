@@ -667,7 +667,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.far_end_length_band_mm
 [[setups]]
 machine_kind = "other"
 title = "Far end's roof chamfer"
-uses = ["feelers"]
+uses = ["feelers", "em-half"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
