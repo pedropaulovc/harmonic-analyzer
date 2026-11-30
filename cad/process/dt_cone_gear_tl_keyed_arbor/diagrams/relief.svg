@@ -9,5 +9,5 @@
   <text class="datum-label" x="606" y="92">Z0</text>
   <rect class="cutter" x="441" y="177" width="18.75" height="140"/>
   <line class="arrow" x1="489.75" y1="297" x2="489.75" y2="187"/>
-  <text class="label" x="141" y="337">P1 blade, tailstock-side face at Z-{{process.relief_z_in:.4dot}}, to Ø{{process.relief_aim_in:.2dot}}</text>
+  <text class="label" x="111" y="287">P1 blade, tailstock-side face at Z-{{process.relief_z_in:.4dot}}, to Ø{{process.relief_aim_in:.2dot}}</text>
 </svg>

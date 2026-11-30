@@ -41,7 +41,7 @@ STEM = "dt_cone_gear_tl_keyed_arbor"
 COMMENT = "MHA-DT-03-TL-03 keyed cone gear cutting arbor"
 IN = 25.4
 # The walls programs' widths (in): the key MHA-DT-03-TL-06's .0625 -.002 band
-# in .0005 steps, one more for a cutter running small (plan wall_widths_in).
+# in .0005 steps, one more for a cutter running small (plan wall_width_*_in).
 WALL_WIDTHS_IN = (0.0605, 0.061, 0.0615, 0.062, 0.0625, 0.063)
 
 
@@ -77,10 +77,12 @@ SAFE_MM = 1.0
 CLEAR_MM = 5.0
 # Keep-outs: each vise jaw's depth away from the grip it holds.
 JAW_DEPTH_MM = IN
-# The 1.00 mm end mill's slotting depth per level, a share of its diameter:
-# the low end of the usual .25-.5 D for a miniature carbide end mill slotting
-# steel, for a PCB-grade tool at 2800 rpm.
-LEVEL_FRACTION = 0.3
+# The .0394 end mill's depth per level, a share of its diameter: the maker's
+# chart for its chip load (shop record endmills-1mm-2fl, Kodiak micro end
+# mills, low alloy steels) slots at most 15 % of D deep and profiles at most
+# 35 % of D deep.
+LEVEL_FRACTION = 0.15
+WALL_LEVEL_FRACTION = 0.35
 # The roughing contour's width under the narrowest key, so the first walls
 # program takes at least .0005 a side.
 ROUGH_UNDER_MM = 0.001 * IN
@@ -309,8 +311,19 @@ def context(
         raise ValueError("'keyseat' axial_doc_mm is under one level's depth")
     levels = [_r(-step * (k + 1)) for k in range(count)]
     levels[-1] = _r(floor)
-    if tuple(p["wall_widths_in"]) != WALL_WIDTHS_IN:
-        raise ValueError("process.wall_widths_in is not the recipe's walls programs' widths")
+    wall_count = math.ceil(-floor / (WALL_LEVEL_FRACTION * d1) - 1e-9)
+    if wall_count != p["walls_level_count"]:
+        raise ValueError(f"process.walls_level_count {p['walls_level_count']}, the recipe computes {wall_count}")
+    wall_step = -floor / wall_count
+    _agree(plan, "walls_level_mm", wall_step)
+    if _cut(plan, "walls", "axial_doc_mm") + 1e-6 < wall_step:
+        raise ValueError("'walls' axial_doc_mm is under one level's depth")
+    wall_levels = [_r(-wall_step * (k + 1)) for k in range(wall_count)]
+    wall_levels[-1] = _r(floor)
+    stated = (p["wall_width_min_in"], p["wall_width_max_in"], p["wall_width_step_in"])
+    widths = (WALL_WIDTHS_IN[0], WALL_WIDTHS_IN[-1], WALL_WIDTHS_IN[1] - WALL_WIDTHS_IN[0])
+    if not all(math.isclose(a, b, abs_tol=1e-9) for a, b in zip(stated, widths)):
+        raise ValueError("process.wall_width_*_in are not the recipe's walls programs' widths")
     clearance = key["key_clearance"]
     step_in = WALL_WIDTHS_IN[1] - WALL_WIDTHS_IN[0]
     if step_in * IN > clearance[1] - clearance[0] + 1e-9:
@@ -375,7 +388,7 @@ def context(
         walls[w] = o
         jobs.append(
             job("em-one", d1, int(_cut(plan, "walls", "flutes")), walls_rpm, walls_feed, _walls_program(w),
-                f"keyseat walls {w:.4f}", _contour(entry_x, end_x, o, [_r(floor)], clear))
+                f"keyseat walls {w:.4f}", _contour(entry_x, end_x, o, wall_levels, clear))
         )
 
     tq, t1 = numbers["em-quarter"], numbers["em-one"]
@@ -428,7 +441,7 @@ def context(
         *slot_checks(PROGRAMS[1][0], rough_o, levels, True),
     ]
     for (name, _keys), w in zip(PROGRAMS[2:], WALL_WIDTHS_IN):
-        expect += slot_checks(name, walls[w], [_r(floor)], False)
+        expect += slot_checks(name, walls[w], wall_levels, False)
 
     return {
         "stem": STEM,

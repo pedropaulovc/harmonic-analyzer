@@ -92,12 +92,18 @@ description = "1/16 keyway broach, style A"
 # of four with green set collars): MHA-DT-03-TL-03's keyseat, roughed and its
 # walls cut to the key (owner ruling A2, 2026-11-30). The box label gives the
 # diameter and flutes only; flute_length_mm is the shortest a 1 mm end mill
-# is made with (2 D, stub length), over the keyseat's 1.09 mm depth.
+# is made with (2 D, stub length), over the keyseat's 1.09 mm depth. Chip
+# load: Kodiak Cutting Tools' micro carbide end mill chart (uncoated), Low
+# alloy steels 10XX, the .030-.045 in diameter column: .0005 in/tooth
+# (× 25.4), slotting at most 15 % of D axial, profiling at most 35 % of D
+# axial and 6 % of D radial.
 [tools.endmills-1mm-2fl]
-description = "1.00 mm 2-flute carbide end mill, 1/8 in shank, set collar"
-short = "1 mm end mill"
+description = ".0394 2-flute carbide end mill (box label 1.00 mm), 1/8 in shank, set collar"
+short = ".0394 end mill"
 diameter_mm = 1.0
 flute_length_mm = 2.0
+maker_chip_load_mm_per_tooth = { steel_1018 = 0.0127 }
+maker_chip_load_source = "Kodiak Cutting Tools, Micro End Mills - Carbide, uncoated (KodiakCuttingToolsMicroEndMillSpeedsandFeeds.pdf, read 2026-11-30): Low alloy steels 10XX, .030-.045 in diameter, .0005 in/tooth"
 # Not bought (tool audit 2026-11-23, setting-mandrel-375): an offcut of the
 # 3/8 precision-ground bar ordered for MHA-DT-13 (stock-to-order.toml
 # stock.1018-or-1045-ground-round-3-8, +.0000/-.0008), ordered one mandrel

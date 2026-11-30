@@ -80,7 +80,7 @@ def test_context_reads_the_model_and_the_shop(context) -> None:
     ]
     assert names[2:] == [
         f"dt-cone-gear-tl-keyed-arbor-{k + 3:02d}-walls-{round(w * 10000):04d}"
-        for k, w in enumerate(PLAN["parameters"]["wall_widths_in"])
+        for k, w in enumerate(RECIPE.WALL_WIDTHS_IN)
     ]
     # The walls step no wider than note 1's clearance band, so the first
     # program the key enters leaves it inside the band.
@@ -118,7 +118,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("keyseat_level_count", 3, "keyseat_level_count"),
         ("keyseat_level_mm", 0.36, "keyseat_level_mm"),
         ("rough_width_mm", 1.55, "rough_width_mm"),
-        ("wall_widths_in", [0.0605, 0.0615], "wall_widths_in"),
+        ("wall_width_step_in", 0.001, "wall_width"),
         ("em_one_projection_mm", 10.0, "em_one_projection_mm"),
     ],
 )

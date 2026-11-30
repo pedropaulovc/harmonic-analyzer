@@ -8,8 +8,8 @@
   <text class="datum-label" x="386" y="52">Z0 the faced end</text>
   <path class="cutter" d="M352 150.62L370.75 150.62L397.81 135L740 135L740 185L397.81 185L370.75 169.38L352 169.38Z"/>
   <line class="arrow" x1="620" y1="96" x2="520" y2="96"/>
-  <text class="label" x="440" y="280">No. 1 centre drill, the quill fed {{process.centre_quill_depth_in:.4dot}} from the pilot's touch:</text>
-  <text class="label" x="440" y="296">mouth about Ø{{process.centre_mouth_in:.4dot}} at the face</text>
-  <line class="leader" x1="436" y1="276" x2="380" y2="174.72"/>
+  <text class="label" x="150" y="255">No. 1 centre drill, the quill fed {{process.centre_quill_depth_in:.4dot}} from the pilot's touch:</text>
+  <text class="label" x="150" y="271">mouth about Ø{{process.centre_mouth_in:.4dot}} at the face</text>
+  <line class="leader" x1="370" y1="243" x2="380" y2="174.72"/>
   <circle class="leader-dot" cx="380" cy="174.72" r="2"/>
 </svg>

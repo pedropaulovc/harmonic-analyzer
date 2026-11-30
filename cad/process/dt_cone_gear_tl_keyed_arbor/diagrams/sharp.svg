@@ -11,8 +11,8 @@
   <text class="datum-label" x="606" y="92">Z0</text>
   <path class="cutter" d="M384 191.25L388.5 191.25L406 216.25L406 331.25L384 331.25Z"/>
   <line class="arrow" x1="424" y1="311.25" x2="424" y2="201.25"/>
-  <text class="label" x="184" y="351.25">sharp-nose tool, left side at Z-{{process.seat_end_z_in:.3dot}}: the seat's end,</text>
-  <text class="label" x="184" y="367.25">its root R.004 MAX (the nose)</text>
+  <text class="label" x="44" y="291.25">sharp-nose tool, left side at Z-{{process.seat_end_z_in:.3dot}}: the seat's end,</text>
+  <text class="label" x="44" y="307.25">its root R.004 MAX (the nose)</text>
   <text class="label" x="165" y="60">groove and shoulder at Z-.9300 / -.9500 next (dashed)</text>
   <line class="leader" x1="240" y1="64" x2="318" y2="99"/>
   <circle class="leader-dot" cx="318" cy="99" r="2"/>
