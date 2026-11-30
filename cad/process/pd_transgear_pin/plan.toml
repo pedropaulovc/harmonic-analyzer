@@ -533,7 +533,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle at the low range: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes only: the centre is gone and the pin stands on the bar. Keep the file off the tail's length."
 rpm = 200
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -541,7 +540,6 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.dome_far_leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.dome_far_leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
 inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: between the {{process.dome_far_leaf_radius_min_in:fraction}} (R{{process.dome_far_leaf_radius_min_in:.4dot}}) and {{process.dome_far_leaf_radius_max_in:fraction}} (R{{process.dome_far_leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
 gauge_checks = "other"
@@ -557,7 +555,7 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, in low range: bring the tailstock up, nothing in the quill. The #4-40 die in the die stock, opened by its adjusting screw to cut its largest, lettered face toward the tip. Never by hand alone: the die stock's back is held squared flat against the quill's face the whole way, the quill fed behind it, so the die starts and runs square and the pin takes only its torque. Start it on the filed dome, turning the die stock by hand with cutting oil, a half turn forward and a quarter back; run it on until it stops at the shoulder. Back it off, turn the die over in the stock (its back face, the less chamfered, toward the tip) and run it down again to the shoulder the same way, squared on the quill: the lead chamfer's incomplete turns would leave a longer runout. Back it off and back the tailstock away."
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"

@@ -680,16 +680,13 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.spigot_end_leng
 
 [[setups.operations]]
 instruction = "Mike the step across its O.D. as D and write it here; wring the spacer S = D from two gauge blocks to the nearest .0001 they make. Load the hub as Holding, S on the parallels at the jaws' right ends, its D across the jaws. Tap the hub down onto the parallels while snugging the vise; Ops 290–320 orient it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Y0: the axis, half of D from the fixed jaw, the 3D probe."
 instruction_detailed = "3D probe in (console `M6 T99`), on the fixed jaw's face right of the hub, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y(half of D − .0549)`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Orient: the largest pin of the set that enters it in the flange hole 30° off the top on the moving-jaw side, about 1 in out past the spigot's end, resting in the hole (do not lift it). The 3D probe on its −Y side toward +Y, then on its +Y side toward −Y, past the spigot's end; average the two DRO Y readings."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Average more than {{process.orient_band_mm:in.4dot}} from Y{{process.orient_pin_y_mm:in.4dot}}: loosen, turn the hub a touch by the pin ({{process.orient_band_mm:in.4dot}} of pin movement is 1° of turn), snug, and repeat Op 300."
@@ -729,7 +726,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Stop check before the tap file: measure the #0-80 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's opening less the vise, the parallels, this hub, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"

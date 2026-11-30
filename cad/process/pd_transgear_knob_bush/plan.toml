@@ -374,7 +374,6 @@ sizing = "other"
 instruction = "The same four readings at {{process.pin_far_in:.2dot}} out, and the same two differences. Pull the pin."
 inspection = "Each difference here less its Op 110 difference, either sign: at most {{process.pin_tilt_reading_max_mm:.3f}} mm on the 0.001 mm indicator (holds ⊥ Ø{{cad.bore_perpendicularity_in:.3dot}} to A with both planes at this limit together and the pin's fit charged; a full-swing difference reads twice the tilt)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_tilt_reading_max_mm}}"] }]
-feed = "hand"
 load_diameter_mm = "{{cad.outer_turn_min_mm}}"
 
 [[setups.operations]]
@@ -502,14 +501,12 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_boss_dia_band_mm}
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Boss over {{cad.step_boss_dia_max_in:.3dot}} in Op 220: another finish pass. Its step short of {{cad.shoulder_boss_min_in:.2dot}}: turn on to Z{{cad.step_boss_datum_out_far_z_mm:in.3dot}}. Boss under {{cad.step_boss_dia_min_in:.3dot}}, or its step past {{cad.shoulder_boss_max_in:.2dot}}: scrapped, not reworked; make another from Setup 2."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Unchuck; mike over the .350 block from the hub face, and across the faces."
 inspection = "Shoulder {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}} from the hub face (micrometer over the .350 block, less .350); length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} across the faces, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
