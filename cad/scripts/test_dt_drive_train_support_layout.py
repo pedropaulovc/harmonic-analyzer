@@ -1547,7 +1547,7 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # foot hole's station, about +/-0.67 mm, and the stop's stack fits it.
     from _external_thread_limits import shank_float_max_mm
     from _hole_spec import blind_cut_dia_mm
-    from _printed_tolerance import printed_deviations
+    from _printed_tolerance import drilled_oversize_mm, printed_deviations
 
     cos_lean = math.cos(math.radians(drive.STRAP_LEAN_DEG))
     east_room = []
@@ -1582,7 +1582,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
             BLOCK_EAST, 2, unit="in"
         )[1],
         "#4 screw float in the pad's clearance hole": shank_float_max_mm(
-            blind_cut_dia_mm(drive.SPR_HOLE_SPEC), drive.FSCREW_THREAD
+            blind_cut_dia_mm(drive.SPR_HOLE_SPEC) + drilled_oversize_mm(unit=drive.SPR_UNIT),
+            drive.FSCREW_THREAD,
         ),
     }
     assert sum(placement.values()) <= window
@@ -1734,6 +1735,7 @@ def test_spring_leaf_clears_the_lift_rod_envelope(monkeypatch) -> None:
     import dt_pinion_spring_geometry as leaf
     from _external_thread_limits import shank_float_max_mm
     from _hole_spec import blind_cut_dia_mm
+    from _printed_tolerance import drilled_oversize_mm
 
     west = max(
         drive.SPRING_FOOT_TAN_X,
@@ -1744,7 +1746,8 @@ def test_spring_leaf_clears_the_lift_rod_envelope(monkeypatch) -> None:
     )
     assert west >= drive.SPRING_CREST[0]  # the contact face is inside it
     shift = leaf.FORMED_BAND_MM + shank_float_max_mm(
-        blind_cut_dia_mm(leaf.HOLE_SPEC), drive.FSCREW_THREAD
+        blind_cut_dia_mm(leaf.HOLE_SPEC) + drilled_oversize_mm(unit=leaf.UNIT),
+        drive.FSCREW_THREAD,
     )
     envelope = drive.LIFT_X - (drive.CAM_ECC + drive.CAM_OD / 2.0)
     assert drive.SPRING_TO_LIFT_ROD == pytest.approx(envelope - west - shift)

@@ -4,6 +4,15 @@
 # is drilled and bonded (owner ruling 2026-11-24, fit audit question 11) and
 # the pinch clearance prints DRILL THIS JAW TO SLOT with no depth band, so
 # neither needs an entry.
+# FootTapX, the hold-down tap's station across the foot, prints .300 at the
+# .XXX row rather than #2697's .XX (owner ruling 2026-11-29 (Pedro)): the
+# block is set on MHA-DT-20 by that tap's screw, so the station's band is a
+# term of the cone tip's air to gear 19 (dt_cone_tip_air, "tip block foot
+# tap station") and of the dowel's +X-face web.  With the screw floats at
+# the thread class minimum, at .XX the bushing's worst-case air is 0.008 mm,
+# under a shop reading, step 23's .010 leaf rejects in-print builds (0.262
+# mm look air against 0.267) and the web is .0762, under the .080 target;
+# at .XXX they are 0.036 mm, 0.291 mm and .0812.
 # The axis height, made to the measured MHA-DT-05 journal axis height within
 # +/-.003 (note 2; fit audit 2026-11-23 F09, kept): T006's pivot runs in the
 # end screw's hole, and build_dt_drive_train_assembly books this residual
@@ -16,3 +25,8 @@ necessity:
     feature: "note 2, axis height made to the MHA-DT-05 journal within ±.003"
     kind: gap
     reason: "past .003 the tip pivot's vertical take-up runs out"
+  - id: N-02
+    feature: "bottom view, the hold-down foot tap's station .300 from the -X face (FootTapX, .XXX)"
+    kind: gap
+    reason: "keeps the bushing off gear 19, the dowel web"
+    source: "owner ruling 2026-11-29 (Pedro), superseding #2697's .XX for FootTapX: dt_cone_tip_air C-01 bushing air 0.008 -> 0.036 mm, C-02 look air 0.262 -> 0.291 mm against the .010 leaf's 0.267, dt_cone_tip_block_spec.WORST_DOWEL_WEBS_MM +X face .0762 -> .0812 (rule 17 target .080)"

@@ -220,10 +220,11 @@ def test_flange_settles_onto_the_shanks_by_the_spotted_holes_play() -> None:
     # Owner ruling 2026-11-08 (#2144 item 11.1): friction cannot hold the
     # least in-plane torque, so the flange is pre-settled nose down at assembly.
     # The settle play keeps the screws' nominal major, not the thread class
-    # minimum the position stacks take (owner ruling 2026-11-29 (Pedro);
-    # delegated 2026-11-30 (Main)): no limit reads it, since pen zero takes up
-    # the hook offset it leaves, and the arm check feeds MHA-HA-00's sheet,
-    # which converting it would re-key for no check.
+    # minimum the position stacks take (owner ruling 2026-11-29 (Pedro)):
+    # delegated ruling 2026-11-30 (Main), no precedent; owner review #2144.
+    # No limit reads it, since pen zero takes up the hook offset it leaves,
+    # and the arm check feeds MHA-HA-00's sheet, which converting it would
+    # re-key for no check.
     assert arm.JOINT_FRICTION_MOMENT < abs(arm.JOINT_MZ_MIN_TENSION) < abs(arm.JOINT_MZ)
     least, greatest = (math.degrees(angle) for angle in arm.SETTLE_ROTATION_RAD)
     assert least == pytest.approx(1.70, abs=0.01)

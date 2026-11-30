@@ -266,14 +266,16 @@ def test_foot_tap_along_station_prints_two_places() -> None:
     assert bdt.END_SCREW_ENGAGEMENT_WORST_MM - 1.5 * bdt._END_SCREW_MAJOR_MM >= 0.001 * 25.4
 
 
-def test_across_stations_print_two_places_with_room_in_the_post_turn() -> None:
-    """#2697: PassageCenter and FootTapX print .XX on the .01 grid, and the
-    post's turn on its screws still covers the tip's lateral error with a
-    further .XX band on each of them and on the platform's hold-down hole."""
+def test_across_stations_leave_room_in_the_post_turn() -> None:
+    """#2697: PassageCenter prints .XX on the .01 grid; FootTapX prints .300
+    at the title block's .XXX (owner ruling 2026-11-29 (Pedro), for the
+    cone tip's air to G19 and the dowel's web).  The post's turn on its
+    screws still covers the tip's lateral error with a further .XX band on
+    each of them and on the platform's hold-down hole."""
     import build_dt_drive_train_assembly as bdt
     import dt_cone_tip_block_spec as block
 
-    assert (bdt.TIP_PASSAGE_CENTER_PLACES, block.FOOT_TAP_X_PLACES) == (2, 2)
+    assert (bdt.TIP_PASSAGE_CENTER_PLACES, block.FOOT_TAP_X_PLACES) == (2, 3)
     for station in (block.BLOCK_X / 2.0, block.FOOT_TAP_X):
         assert station / 0.254 == pytest.approx(round(station / 0.254))
     error = bdt.TIP_LATERAL_ERROR_MM + 3.0 * block.printed_band_mm(2)
@@ -523,22 +525,18 @@ def test_cone_tip_keeps_air_to_g19_over_the_whole_swing() -> None:
 
 def test_step_23s_leaf_passes_every_in_print_build() -> None:
     """Delegated ruling 2026-11-25 (Main), no precedent; replaces D18's .020;
-    owner review #2144 (Codjiflo 3549-r4-13); .009 since the screw floats
-    take the thread class's minimum major (owner ruling 2026-11-29 (Pedro);
-    delegated ruling 2026-11-30 (Main), option A).  Step 23C's leaf, at the
-    working pose: (i) the worst in-print build, every source present at the
-    look at its worst, passes the leaf at its thickest (LEAF_TOLERANCE
-    charged); (ii) that build keeps positive air after the pivot's
-    transfer, the only sources that act after the look.  A build that just
-    passes the nominal leaf is no longer held clear after the transfer: the
-    look catches builds out of print, the arithmetic gate the rest.  The
-    3/64 drill shank and the .020 and .010 leaves would reject some in-print
-    builds."""
+    owner review #2144 (Codjiflo 3549-r4-13).  Both directions of step 23C's
+    .010 leaf, at the working pose: (i) the worst in-print build, every
+    source present at the look at its worst, passes the leaf at its thickest
+    (LEAF_TOLERANCE charged); (ii) a build that just passes the nominal leaf
+    keeps positive air after the pivot's transfer, the only sources that act
+    after the look.  The 3/64 drill shank and the .020 leaf would reject
+    some in-print builds."""
     import dt_cone_tip_air as air
     import dt_feeler_leaves
 
-    assert air.LOOK_LEAF_MM == pytest.approx(0.009 * 25.4)
-    assert 0.009 in dt_feeler_leaves.LEAVES_IN
+    assert air.LOOK_LEAF_MM == pytest.approx(0.010 * 25.4)
+    assert 0.010 in dt_feeler_leaves.LEAVES_IN
     assert air.AFTER_LOOK_SOURCES == {
         "pivot thread centring",
         "base pivot seat transferred through the platform bore",
@@ -549,10 +547,9 @@ def test_step_23s_leaf_passes_every_in_print_build() -> None:
     assert set(look) == set(after) == {fixed.name for fixed in air.DRUM_TIERS}
     # (i)
     assert min(look.values()) >= air.LOOK_LEAF_MM + dt_feeler_leaves.LEAF_TOLERANCE
-    assert min(look.values()) < (0.010 * 25.4 + dt_feeler_leaves.LEAF_TOLERANCE)
+    assert min(look.values()) < 0.020 * 25.4 < 3.0 / 64.0 * 25.4
     # (ii)
-    assert all(look[name] - after[name] > 0.0 for name in look)
-    assert not all(air.LOOK_LEAF_MM - transfer > 0.0 for transfer in after.values())
+    assert all(air.LOOK_LEAF_MM - transfer > 0.0 for transfer in after.values())
 
 
 def test_step_23c_prints_the_leaf_the_proof_sizes() -> None:
@@ -617,17 +614,17 @@ def test_the_bushing_air_and_the_look_fail_first(monkeypatch) -> None:
 
     monkeypatch.setattr(air, "LOOK_LEAF_MM", 3.0 / 64.0 * 25.4)
     with pytest.raises(ValueError, match="rejects an in-print build"):
-        air.full_sweep_proof(intervals=40)
+        air.full_sweep_proof()
     monkeypatch.undo()
+    # The control: unperturbed, the sweep is arithmetic.
+    assert {row["method"] for row in air.full_sweep_proof()} == {"arithmetic"}
     swing = dict(air.SWING_TERMS_MM)
     swing["pivot thread centring"] += 0.1
     monkeypatch.setattr(air, "SWING_TERMS_MM", swing)
-    assert {row["method"] for row in air.full_sweep_proof(intervals=40)} == {
-        "statistical"
-    }
+    assert {row["method"] for row in air.full_sweep_proof()} == {"statistical"}
     swing["pivot thread centring"] += 1.1
     with pytest.raises(ValueError, match="cone tip bushing can reach G19"):
-        air.full_sweep_proof(intervals=40)
+        air.full_sweep_proof()
 
 
 def test_block_shadow_is_the_exact_least_z_over_the_drum() -> None:

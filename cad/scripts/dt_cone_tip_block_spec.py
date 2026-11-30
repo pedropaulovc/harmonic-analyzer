@@ -17,7 +17,7 @@ import dt_vn_locating_pin_spec as locating_pin
 from _fit_deviations import deviations
 from _gtol_planar import PlanarFace
 from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
-from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
+from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
 from _surface_finish import SEAT_UM, SurfaceFinishControl
 from _title_block_units import LENGTH_UNITS, render_number
@@ -541,14 +541,19 @@ FOOT_BORE_SPEC = HoleSpec(
     overrides_mm={"ThreadDepth": FOOT_THREAD_DEPTH},
 )
 FOOT_BORE_DIA = blind_cut_dia_mm(FOOT_BORE_SPEC)
-# Foot tap stations: across block from -X (.XX, #2697) and along axis from
-# north face (.XX, #2726). Offset FOOT_TAP_OFFSET_X matches
+# Foot tap stations: across block from -X and along axis from north face
+# (.XX, #2726). Offset FOOT_TAP_OFFSET_X matches
 # dt_cone_swing_platform_spec.HOLDDOWN_LOCAL_X so the block centers on the cone
-# line; offset toward -X because width tolerance lands on +X.
+# line; offset toward -X because width tolerance lands on +X.  FootTapX prints
+# .300 at the title block's .XXX (owner ruling 2026-11-29 (Pedro), superseding
+# #2697's .XX for it alone): at .XX the cone tip bushing's worst-case air to
+# G19 falls under a shop reading (0.008 mm) once the screw floats take the
+# thread class minimum, and the dowel's +X-face web under the .080 target
+# (.076); at .XXX they are 0.036 mm and .0812 (necessity register N-01).
 FOOT_TAP_OFFSET_X = -1.016  # -.04
 FOOT_TAP_X = BLOCK_X / 2.0 + FOOT_TAP_OFFSET_X
 FOOT_TAP_Z = BLOCK_Z / 2.0
-FOOT_TAP_X_PLACES = 2
+FOOT_TAP_X_PLACES = 3
 FOOT_TAP_Z_PLACES = 2
 FOOT_TAP_X_TOL_MM = printed_band_mm(FOOT_TAP_X_PLACES)
 FOOT_TAP_Z_TOL_MM = printed_band_mm(FOOT_TAP_Z_PLACES)
@@ -593,8 +598,8 @@ DOWEL_Z = FOOT_TAP_Z
 DOWEL_X_PLACES = 3
 # Match-drilled from platform: web checks combine platform station band
 # (+/-.004) and hold-down screw float, the thinnest screw's: .00855 at the
-# 91251A108's class 3A minimum major (owner ruling 2026-11-29 (Pedro), DT-21
-# option A: book +/-.0126, no geometry change); unprinted since DOWEL_X is REF.
+# 91251A108's class 3A minimum major (owner ruling 2026-11-29 (Pedro)):
+# +/-.0126; unprinted since DOWEL_X is REF.
 # A copy (this part does not import the platform), asserted to cover the sum
 # in dt_cone_swing_platform_spec.
 DOWEL_X_TOL_MM = 0.32004  # +/-.0126
@@ -686,23 +691,16 @@ WORST_DOWEL_WEBS_MM = {
     - _dowel_r,
     "adjuster thread": _axis_limits[0] - ADJUSTER_ROOT_REF_DIA / 2.0 - _dowel_top_max,
 }
-# Owner ruling 2026-11-24, fit audit question 11, re-accepted by owner ruling
-# 2026-11-29 (Pedro), DT-21 option A: the drilled hole leaves the +X-face web
-# at .076 (was .078 on the nominal shank), under rule 17's .080 target; the
-# owner accepts it (registry wall exception), so these webs gate at the .060
-# floor and the shortfall prints on the callout (rule 20).
+# Every web keeps rule 17's .080 target with the foot tap at .XXX (owner
+# ruling 2026-11-29 (Pedro)); fit audit question 11's accepted .078
+# shortfall, and its WALL print, are retired.
 for _name, _web in WORST_DOWEL_WEBS_MM.items():
-    if round(_web, 6) < WALL_FLOOR_MM:
+    if round(_web, 6) < WALL_TARGET_MM:
         raise AssertionError(
-            f"locating dowel {_name} web is {_web:.3f} at the printed limits "
-            "(< the .060 in wall floor)"
+            f"locating dowel {_name} web is {_web:.4f} at the printed limits "
+            "(< the .080 in wall target)"
         )
 DOWEL_WEB_MIN_MM = min(WORST_DOWEL_WEBS_MM.values())
-DOWEL_WEB_PRINTED_IN = (
-    math.floor(round(DOWEL_WEB_MIN_MM / locating_pin.MM_PER_IN * 1000.0, 6)) / 1000.0
-)  # .076
-if DOWEL_WEB_MIN_MM >= WALL_TARGET_MM:
-    raise AssertionError("the dowel web meets the .080 target; drop its WALL print")
 
 SURFACE_FINISHES = (
     # This face locates the adjuster block on the swing platform. Everything
@@ -812,10 +810,8 @@ def printed_value_text(name: str, nominal: float) -> str:
     return length_text(nominal, DRAWING_PRECISION_BY_NAME[name])
 
 
-# The two printed limits the dowel hole's callout and note carry (rules 20
-# and 23), owned here with their values, not by the drawing
-# (test_drawing_specification_purity).
-DOWEL_WALL_TEXT = f"WALL {length_text(DOWEL_WEB_PRINTED_IN * 25.4, 3)} MIN"
+# The printed limit the dowel note carries (rule 23), owned here with its
+# value, not by the drawing (test_drawing_specification_purity).
 DOWEL_BOND_CLEARANCE_TEXT = (
     f"CLEARANCE {length_text(DOWEL_BOND_CLEARANCE_MAX_IN * 25.4, 3)} MAX"
 )

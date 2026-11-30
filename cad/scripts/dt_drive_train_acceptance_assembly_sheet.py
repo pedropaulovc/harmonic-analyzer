@@ -113,7 +113,7 @@ STOP_SCREW_TURNS = first_bite_turns(
 # Step 23C's look leaf: dt_cone_tip_air.LOOK_LEAF_MM, held here in lockstep
 # (test_step_23c_prints_the_leaf_the_proof_sizes) so the drawing does not
 # import the proof.
-TIP_LOOK_LEAF_MM = 0.009 * 25.4
+TIP_LOOK_LEAF_MM = 0.010 * 25.4
 # Owner ruling 2026-11-24, fit audit part 2 C6 ("Yes: set by feel, spot the
 # holes after, tripwire .015."): each pedestal's X reading at the feel set.
 PEDESTAL_X_TRIPWIRE_MM = 0.015 * 25.4

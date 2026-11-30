@@ -768,6 +768,7 @@ from dt_pinion_spring_geometry import (  # noqa: E402
     PIVOT_LX as SPR_PIVOT_LX,
     PRESET as SPR_PRESET,
     R_KINK as SPR_R_KINK,
+    UNIT as SPR_UNIT,
     YIELD_MPA as SPR_YIELD_MPA,
     contact_force as spr_contact_force,
     formed_contact as spr_formed_contact,
@@ -1577,10 +1578,9 @@ POST_SCREW_FLOAT_MM = shank_float_max_mm(
     POST_ATTACHMENT_THRU_DIA + _DRILLED_HOLE_PLUS_MM, POST_MOUNT_SPEC.size
 )
 # What turning the post on its screws can count on (TIP_LATERAL_CAPACITY_MM)
-# keeps the nominal shank: the class minimum would overstate that take-up.
-POST_SCREW_TAKE_UP_MM = (
-    POST_ATTACHMENT_THRU_DIA + _DRILLED_HOLE_PLUS_MM - POST_MOUNT_THREAD_DIA
-) / 2.0
+# is the least float: the hole drilled on size, the nominal shank.  The class
+# minimum and the drill's oversize would overstate that take-up.
+POST_SCREW_TAKE_UP_MM = (POST_ATTACHMENT_THRU_DIA - POST_MOUNT_THREAD_DIA) / 2.0
 _POST_MOUNT_X_BAND = tip_printed_band_mm(POST_DRAWING_PRECISION["MountWestX"])
 POST_BOSS_FACE_AXIAL_BAND_MM = (
     PLAT_POST_MOUNT_STATION_TOL_MM
@@ -2075,9 +2075,11 @@ LEVER_ENGAGED_TILT_DEG = LEVER_TILT_DEG + CAM_ENGAGE_ROTATION_DEG
 _CAM_SWEEP_R = CAM_ECC + CAM_OD / 2.0  # 9.3 mm
 SPRING_WEST_SHIFT_STACK = {
     "MHA-DT-24 formed profile band": SPR_FORMED_BAND,
-    # The thinnest screw: its class 2A minimum major (owner ruling 2026-11-29).
+    # The thinnest screw, its class 2A minimum major (owner ruling 2026-11-29),
+    # in the hole drilled to the DRILLED HOLES row's largest.
     "#4 screw float in the pad's clearance hole": shank_float_max_mm(
-        blind_cut_dia_mm(SPR_HOLE_SPEC), FSCREW_THREAD
+        blind_cut_dia_mm(SPR_HOLE_SPEC) + drilled_oversize_mm(unit=SPR_UNIT),
+        FSCREW_THREAD,
     ),
 }
 _SPR_WEST_X = max(

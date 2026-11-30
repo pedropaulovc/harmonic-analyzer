@@ -289,14 +289,15 @@ HOLDDOWN_STATION_TOL_MM = 0.127  # +/-.005
 # carried +/-.005 until machinist review r1 (farm run 20261124T125542720Z,
 # over-specification, gating) found no register entry for it, and none is
 # owed: re-derived 2026-11-24 with both stations at +/-.010, every check that
-# reads them still holds (the tip block's containment on the plate 0.764 mm
+# reads them still holds (the tip block's containment on the plate 0.826 mm
 # against 0.50, the hold-down and tip-dowel webs over .080, the end screw's
 # embed window, the tip lateral take-up, the pivot-head air), and the cone
 # tip's air to gear 19 still closes with HoldDownX at +/-.01: the bushing
-# tier's full-arithmetic least air 0.008 mm (0.036 at +/-.005), and step
-# 23's .009 leaf passes every in-print build (look air 0.262 mm; D18 as
-# amended 2026-11-25 and 2026-11-30, delegated rulings (Main), no
-# precedent; owner review #2144).
+# tier's full-arithmetic least air 0.036 mm (0.065 at +/-.005), and step
+# 23's .010 leaf passes every in-print build (look air 0.291 mm; D18 as
+# amended 2026-11-25, delegated ruling (Main), no precedent; owner review
+# #2144; screw floats at the thread class minimum and MHA-DT-21's FootTapX
+# at .XXX, owner ruling 2026-11-29 (Pedro)).
 HOLDDOWN_LATERAL_TOL_MM = printed_band_mm(2, unit=UNIT)  # +/-.01
 # The same stacks run through the post-mount taps, whose placement dimensions
 # (PostMountWestX/WestZ/EastX/EastZ) print .XXX, so the title-block grade is
@@ -418,9 +419,8 @@ if HOLDDOWN_CORNER_HEAD_LIFT > HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED + 1e-9:
 # the block's +X face need: with the drilled pair (fit audit question 11)
 # they stand at .0803 here (the Ø.210 counterbore at +/-.01, owner ruling
 # 2026-11-25: "C: counterbore Ø.210, web .080, no shortfall
-# (recommended)") and .076 in the foot, the value the owner accepted under
-# the .080 target (necessity register N-02; fit audit question 11, re-accepted
-# 2026-11-29 (Pedro), DT-21 option A, with the screw's 3A minimum shank).
+# (recommended)") and .0812 in the foot, with MHA-DT-21's FootTapX at .XXX
+# (owner ruling 2026-11-29 (Pedro); necessity register N-02).
 #
 # Why the controlling station stays chained to the hold-down hole, with the
 # pivot-bore axis station printed only as a REF (machinist review of round
@@ -428,14 +428,14 @@ if HOLDDOWN_CORNER_HEAD_LIFT > HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED + 1e-9:
 # the dowel-to-hold-down distance have almost no margin.  At print-worst
 # with the chained +/-.004 and the drilled holes (2026-11-25), the plate's
 # web to the Ø.210 hold-down counterbore at +/-.01 is .0803 in and
-# MHA-DT-21's web from the foot hole to its +X face .0762 in (the foot's
+# MHA-DT-21's web from the foot hole to its +X face .0812 in (the foot's
 # hole lands within this band plus the thinnest screw's .00855 float,
 # .0126, from its tap).
 # Located from the pivot at +/-.004 instead, with HoldDownX also +/-.004 from
 # the pivot, the dowel-to-hold-down distance takes both bands (+/-.008): the
 # counterbore web falls .0037 in under the .080 target, and the foot's
-# landing band grows to .0166, its +X face web to about .004 in under the
-# accepted .076.  No DOWEL_FROM_TAP closes both
+# landing band grows to .0166, its +X face web to about .003 in under it.
+# No DOWEL_FROM_TAP closes both
 # (the window is short by about .007 in), so the pivot-axis station prints
 # as a reference, TIP_DOWEL_LOCAL_X, and the chained station controls.
 TIP_DOWEL_FROM_HOLDDOWN = dt_cone_tip_block_spec.DOWEL_FROM_TAP  # .228
