@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="sans-serif" font-size="13">
+  <!-- Setup 2. Hand picture at 4 px/mm, across the jaws (left) and in plan (right); the blank drawn at its largest (blank_width_max_mm 35.052, blank_length_max_mm 29.21). The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (at least 1 in out of the collet, half_mill_projection_min_mm; the collet is not drawn). sm-knife-mount-01-back's pass at Y -8.887 (cutter centre), the first wholly over the blank, its tip at Z0 (back_skim_mm 0.762 off the top), fed +X; in plan at X 14.6, mid-length. The passes at Y +1.271, -3.808, -13.965, -19.044, -24.123 and -29.202 (5.079 apart) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="440"/>
   <text class="title" x="20" y="22">Setup 2 (sm-knife-mount-01-back), 4 px/mm: lying on 1.5 in stacks, gripped on the bar edges; skim the back face K</text>
   <text class="title" x="40.0" y="50.0">Across the jaws, looking from N</text>
@@ -10,7 +11,7 @@
   <rect class="fixture-support" x="287.5" y="247.6" width="12.7" height="152.4"/>
   <rect class="part-kept" x="160.0" y="181.6" width="140.2" height="66.0"/>
   <rect class="part-removed" x="160.0" y="178.5" width="140.2" height="3.0"/>
-  <rect class="cutter" x="204.7" y="128.5" width="50.8" height="40.0"/>
+  <path class="cutter" d="M290.05 175.5L290.05 106L286.42 109L282.79 106L279.17 109L275.54 106L271.91 109L268.28 106L264.65 109L261.02 106L257.39 109L253.77 106L250.14 109L246.51 106L242.88 109L239.25 106L239.25 175.5A25.4 6.1 0 0 0 290.05 175.5Z"/>
   <text class="label-on-clamp" x="135.0" y="390.0" text-anchor="middle">moving</text>
   <text class="label-on-clamp" x="325.2" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="300.2" y1="141.6" x2="300.2" y2="177.6"/>
@@ -18,9 +19,12 @@
   <line class="datum" x1="354.2" y1="181.6" x2="374.2" y2="181.6"/>
   <text class="datum-label" x="378.2" y="185.6">Z0 = K (faced top)</text>
   <text class="label-halo" x="40.0" y="80.0">skim .030: the back face K</text>
+  <text class="label-halo" x="40.0" y="98.0">1/2 in end mill on the pass at Y −.3499, fed +X</text>
   <rect class="clamp" x="490.0" y="115.0" width="176.8" height="25.0"/>
   <rect class="clamp" x="490.0" y="280.2" width="176.8" height="25.0"/>
   <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="140.2"/>
+  <circle class="cutter" cx="578.4" cy="175.55" r="25.4"/>
+  <line class="arrow" x1="590" y1="175.55" x2="620" y2="175.55"/>
   <line class="datum" x1="506.0" y1="140.0" x2="534.0" y2="140.0"/>
   <line class="datum" x1="520.0" y1="128.0" x2="520.0" y2="154.0"/>
   <text class="datum-label" x="520.0" y="108.0" text-anchor="middle">X0 Y0</text>

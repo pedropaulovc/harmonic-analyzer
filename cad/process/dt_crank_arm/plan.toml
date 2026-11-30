@@ -230,6 +230,7 @@ ref = "endmill-carbide-3fl-3-8"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-50"
@@ -270,6 +271,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburr"
 name = "Deburring tool"
+short = "deburring tool"
 ref = "deburring-set"
 [[tools]]
 id = "pin-gauges"

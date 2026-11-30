@@ -12,7 +12,12 @@
   <rect class="holes" x="465.35" y="232" width="9.3" height="9.3"/>
   <line class="centre-line" x1="320" y1="200" x2="572" y2="200"/>
   <line class="datum" x1="500" y1="60" x2="500" y2="100"/>
-  <rect class="cutter" x="465.2" y="50" width="9.6" height="105"/>
+  <!-- The setup's first cut: pd-transgear-disc-hub-02-pin-hole's 1/16 end mill (Kyocera 1800.0625.200, Ø1.5875 = 12.5 px) to scale, at the hole (x 470) with its end at the flat's floor, Z pin_flat_bottom_mm 4.256; its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line (.60-.80 out of the 1/8 in collet, endmill_out_min/max_in; the collet is not drawn). The #56, the #53 and the .0615 reamer after it are not drawn. -->
+  <path class="cutter" d="M476.25 164.99L476.25 50L473.12 53L470 50L466.88 53L463.75 50L463.75 164.99A6.25 1.5 0 0 0 476.25 164.99Z"/>
+  <line class="leader" x1="580" y1="146" x2="476.25" y2="160"/>
+  <circle class="leader-dot" cx="476.25" cy="160" r="2"/>
+  <text class="label" x="584" y="142">1/16 end mill first:</text>
+  <text class="label" x="584" y="158">the flat, floor Z{{process.pin_flat_bottom_mm:in.4dot}}</text>
   <line class="leader" x1="560" y1="200" x2="580" y2="200"/>
   <text class="datum-label" x="584" y="204">Z0: the hub's axis</text>
   <line class="leader" x1="500" y1="80" x2="580" y2="80"/>

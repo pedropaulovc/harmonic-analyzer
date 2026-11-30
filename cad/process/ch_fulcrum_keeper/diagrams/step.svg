@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 6: lying, I down, seat to the left (X0); ch-fulcrum-keeper-05-step faces the foot tip and mills the step to the lug. 1 in = 279.4 px. -->
+  <!-- Setup 6. Hand picture at 11 px/mm (1 in = 279.4 px), looking at the moving jaw (its outline only: the jaw tops, 6.845 mm over the stacks, lying_grip_mm). The part I down on the 1 in + 1/2 in stacks, the seat at X0 on the left, drawn 1.38 long less the seat skim (upright_top_max_mm 34.544), 19.05 I to the opposite face (blank_section_mm), the crown and the bore cut in Setup 5. ch-fulcrum-keeper-05-step's first cut: the foot tip's first level, Z 17.780 (face_step_max_mm 1.27 down from the top), on the pass at Y -8.120, the one least past the part's edges (F to N 0 to -13.970; its edge 0.5 past N), fed +X; drawn at X 20.0. The passes at Y +2.732, -0.885 and -4.503, the second level to the foot tip Z 16.510 and the step's levels after it (step_level_mm 1.1974 each, to the lug's outer face Z 8.128, the last pass's edge on the foot top X 5.766) are not drawn; their waste is hatched. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.12 in out of the collet (half_mill_projection_mm 28.45; the collet is not drawn, its size is not on record). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 6 (ch-fulcrum-keeper-05-step): the foot tip to the length, then the L step to the lug</text>
   <rect class="fixture-support" x="30" y="330" width="473.51" height="6"/>
@@ -25,7 +25,13 @@
   <line class="leader" x1="91.7" y1="198.7" x2="80" y2="100"/>
   <circle class="leader-dot" cx="91.7" cy="198.7" r="2"/>
   <text class="label" x="30" y="92">foot hole (opened)</text>
-  <line class="leader" x1="123.42" y1="225" x2="250" y2="100"/>
-  <circle class="leader-dot" cx="123.42" cy="225" r="2"/>
-  <text class="label" x="250" y="92">foot top X {{cad.foot_top_height_mm:in.3dot}}: the last pass's edge</text>
+  <line class="leader" x1="518" y1="196" x2="123.42" y2="196"/>
+  <circle class="leader-dot" cx="123.42" cy="196" r="2"/>
+  <text class="label" x="523.51" y="200">foot top X {{cad.foot_top_height_mm:in.3dot}}:</text>
+  <text class="label" x="523.51" y="216">the last pass's edge</text>
+  <path class="cutter" d="M349.85 117.66L349.85 34L345.97 37L342.09 34L338.21 37L334.33 34L330.45 37L326.57 34L322.69 37L318.81 34L314.93 37L311.04 34L307.16 37L303.28 34L299.4 37L295.52 34L291.64 37L287.76 34L283.88 37L280 34L276.12 37L272.24 34L268.36 37L264.48 34L260.6 37L256.72 34L252.84 37L248.96 34L245.07 37L241.19 34L237.31 37L233.43 34L229.55 37L225.67 34L221.79 37L217.91 34L214.03 37L210.15 34L210.15 117.66A69.85 16.76 0 0 0 349.85 117.66Z"/>
+  <line class="arrow" x1="358" y1="52" x2="394" y2="52"/>
+  <text class="label" x="402" y="56">1/2 in end mill on the foot tip's first level,</text>
+  <text class="label" x="402" y="72">fed +X: the foot tip across the whole part,</text>
+  <text class="label" x="402" y="88">then the step in levels down to the lug</text>
 </svg>

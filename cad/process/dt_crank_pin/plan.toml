@@ -138,6 +138,7 @@ y_pickup_x_mm = 2.54
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -148,6 +149,7 @@ ref = "drill-45"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

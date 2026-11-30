@@ -19,6 +19,10 @@
   <circle class="leader-dot" cx="176" cy="160" r="2"/>
   <rect class="part-kept" x="410" y="146.85" width="344" height="73.15"/>
   <circle class="holes" cx="526" cy="183.42" r="15.95"/>
+  <line class="hidden" x1="444.5" y1="146.85" x2="444.5" y2="220"/>
+  <line class="hidden" x1="495.5" y1="146.85" x2="495.5" y2="220"/>
+  <line class="hidden" x1="662.25" y1="146.85" x2="662.25" y2="220"/>
+  <line class="hidden" x1="725.75" y1="146.85" x2="725.75" y2="220"/>
   <line class="hidden" x1="470" y1="136.85" x2="470" y2="230"/>
   <text class="label" x="550" y="246">face A (the bottom edge)</text>
   <text class="label" x="470" y="90">follower seat Ø{{cad.follower_seat_dia_min_in:.4dot}}–{{cad.follower_seat_dia_max_in:.4dot}}, {{cad.follower_seat_depth_in:.2dot}} deep</text>

@@ -57,6 +57,7 @@ ref = "lathe-ar-tcmt-hfp"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[setups]]

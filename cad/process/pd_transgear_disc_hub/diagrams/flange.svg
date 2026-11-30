@@ -14,7 +14,8 @@
   <rect class="holes" x="423.7" y="120.9" width="10" height="14.1"/>
   <line class="centre-line" x1="380" y1="50" x2="380" y2="380"/>
   <line class="datum" x1="280" y1="120.9" x2="560" y2="120.9"/>
-  <rect class="cutter" x="423.7" y="40" width="10" height="78"/>
+  <!-- The #51 drill (Ø.067 = 10.05 px) to scale, 118 deg point, in the 240° hole at the end of its feed: its full diameter flange_drill_past_mm 1.0 past the flange's front face, its point at Z flange_drill_tip_mm -3.899. Drawn short to a break line (its chuck is not drawn). The centre drill's spot before it is not drawn. -->
+  <path class="cutter" d="M433.72 40L433.72 140.91L428.7 143.93L423.68 140.91L423.68 40L426.19 37L428.7 40L431.21 37Z"/>
   <line class="leader" x1="540" y1="120.9" x2="580" y2="110"/>
   <text class="datum-label" x="584" y="106">Z0: the flange's rear face</text>
   <line class="leader" x1="449" y1="280" x2="580" y2="280"/>

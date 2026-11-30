@@ -106,6 +106,7 @@ ref = "cutoff-blade-p1"
 [[tools]]
 id = "deburr"
 name = "Deburring countersink"
+short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]

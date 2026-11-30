@@ -169,11 +169,13 @@ ref = "lathe-ar-tcmt-hfp"
 [[tools]]
 id = "centre-3"
 name = "No. 3 carbide centre drill"
+short = "#3 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -204,6 +206,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "lathe-file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

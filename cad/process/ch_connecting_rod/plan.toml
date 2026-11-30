@@ -550,6 +550,7 @@ ref = "endmill-carbide-3fl-1-8"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-49"
@@ -611,6 +612,7 @@ ref = "air-chamfer-inserts-steel"
 [[tools]]
 id = "deburr"
 name = "Deburring tool"
+short = "deburring tool"
 ref = "deburring-set"
 
 [[tools]]
@@ -740,11 +742,7 @@ feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-connecting-rod-01-rough-2's cuts stay as they are, on the chart setting; this stop flags them.
-[[setups.operations]]
-instruction = "First load only: these ch-connecting-rod-01-rough-2 cuts at 2650 rpm have not been chatter-tested on this end mill: fork skim .010 deep x {{process.face_cutter_dia_mm:in.3dot}} wide, rows .025 deep x {{process.face_cutter_dia_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# ch-connecting-rod-01-rough-2's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -810,11 +808,7 @@ feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-connecting-rod-02-rough-1's cuts stay as they are, on the chart setting; this stop flags them.
-[[setups.operations]]
-instruction = "First load only: these ch-connecting-rod-02-rough-1 cuts at 2650 rpm have not been chatter-tested on this end mill: rows .015 deep x {{process.face_cutter_dia_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# ch-connecting-rod-02-rough-1's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -844,11 +838,7 @@ feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-connecting-rod-03-finish-1's cuts stay as they are, on the chart setting; this stop flags them.
-[[setups.operations]]
-instruction = "First load only: these ch-connecting-rod-03-finish-1 cuts at 2650 rpm have not been chatter-tested on this end mill: face and band passes {{process.floor_stock_mm:in.3dot}} deep x {{process.face_cutter_dia_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# ch-connecting-rod-03-finish-1's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -919,11 +909,7 @@ feed = "hand"
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-connecting-rod-05-finish-2's cuts stay as they are, on the chart setting; this stop flags them.
-[[setups.operations]]
-instruction = "First load only: these ch-connecting-rod-05-finish-2 cuts at 2650 rpm have not been chatter-tested on this end mill: face and band passes {{process.floor_stock_mm:in.3dot}} deep x {{process.face_cutter_dia_mm:in.3dot}} wide, end-zone levels .028 deep x {{process.face_cutter_dia_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# ch-connecting-rod-05-finish-2's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -958,11 +944,7 @@ gauge_checks = [
 
 # Not measured: owner (Pedro), 2026-11-22, on full-width passes: "same log
 # new dechatter issues to try full radial depth but shallow axial" (#3428).
-# ch-connecting-rod-06-bore's cuts stay as they are, on the chart setting; this stop flags them.
-[[setups.operations]]
-instruction = "First load only: these ch-connecting-rod-06-bore cuts at 2650 rpm have not been chatter-tested on this end mill: rough levels .030 deep, each a centre plunge {{process.face_cutter_dia_mm:in.3dot}} wide and a circle {{process.bore_rough_radius_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# ch-connecting-rod-06-bore's cuts stay as they are, on the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

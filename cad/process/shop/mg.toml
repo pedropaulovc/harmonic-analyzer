@@ -186,6 +186,7 @@ diameter_mm = 4.7625
 # record that holds the tool's ownership.
 [tools.form-tool-r024]  # MHA-MG-05 R.024 rim wire groove
 description = "HSS lathe grooving bit ground to a full R.024 (.048 wide) nose"
+short = "R.024 groover"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so

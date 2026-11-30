@@ -322,6 +322,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 
 [[tools]]
@@ -577,11 +578,7 @@ feed = "hand"
 # (cad/config/shop-equipment/measured-cuts.toml). Owner (Pedro), 2026-11-22,
 # for deep walls: "log new dechatter issues to try deep axial cuts but with
 # shallow radial depth" (#3427). Until then they keep the chart cut and
-# speed, with a stop on the first part.
-[[setups.operations]]
-instruction = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: pd-platen-guide-05-ends-drill's left and right end, {{process.end_axial_doc_mm:in.3dot}} deep × {{process.end_step_max_mm:in.4dot}} wide on the cutter's side. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# speed, printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

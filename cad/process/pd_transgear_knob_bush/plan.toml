@@ -194,11 +194,13 @@ ref = "dti"
 [[tools]]
 id = "blocks"
 name = "Gauge blocks (the .350)"
+short = ".350 gauge block"
 ref = "gauge-blocks-mitutoyo"
 
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]
@@ -209,6 +211,7 @@ ref = "sanding-roll-220"
 [[tools]]
 id = "deburr"
 name = "Deburring countersink"
+short = "hand countersink"
 ref = "deburring-set"
 
 [[setups]]

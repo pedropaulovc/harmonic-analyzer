@@ -59,6 +59,17 @@ PROVENANCE = re.compile(
     re.IGNORECASE,
 )
 OWNER = re.compile(r"\bowners?\b", re.IGNORECASE)
+# A cut's speed not proven on the machine, and what to do on chatter: the
+# standing page's one "Chatter / untested feeds and speeds" row says it, and
+# prechips marks each proven speed ✓ from the inventory's measured_cuts, with
+# the shop's one footnote on every sheet (owner 2026-11-29: "Remove it from
+# every op"; mark the feed and speed, not an op per untested cut). "Chatter
+# rings" in a bore's acceptance is a finish defect, not this.
+CHATTER = re.compile(
+    r"chatter-tested|\buntested\b|\bunproven\b|not yet proven|\blisten through\b|\bon chatter\b",
+    re.IGNORECASE,
+)
+CHATTER_ROW = "Chatter / untested feeds and speeds"
 
 # (what a step calls the tool, the shop ``tools`` records that satisfy it).
 # A plan that names the tool lists one of them, by ``ref`` in its Tools list
@@ -175,6 +186,30 @@ def test_a_traveler_prints_no_provenance(stem: str) -> None:
 def test_a_traveler_never_sends_the_machinist_to_the_owner(stem: str) -> None:
     found = _found(OWNER, printed(plan(stem), stem))
     assert not found, "printed 'owner' (the machinist is the owner: say what to do):\n" + "\n".join(found)
+
+
+@pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
+def test_no_op_says_a_speed_is_untested_or_what_to_do_on_chatter(stem: str) -> None:
+    found = _found(CHATTER, printed(plan(stem), stem))
+    assert not found, (
+        "printed chatter / untested-speed text (the standing page's Chatter row and the ✓ "
+        "prechips derives from measured_cuts say it):\n" + "\n".join(found)
+    )
+
+
+def test_the_standing_page_says_chatter_once_and_the_footnote_points_to_it() -> None:
+    shop = _process_plans.load_shop()
+    rows = [
+        (key, label, text)
+        for key, block in shop["notes"].items()
+        if key in shop["standing"]["notes"]
+        for label, text in block.get("rows", [])
+    ]
+    chatter = [row for row in rows if _found(CHATTER, iter([(row[0], row[2])]))]
+    assert [label for _, label, _ in chatter] == [CHATTER_ROW]
+    assert "On chatter: Feed Hold and stop the spindle" in chatter[0][2]
+    note = shop["sheet"]["unproven_note"]
+    assert "✓" in note and "Chatter" in note
 
 
 def test_the_shop_prints_no_provenance_and_no_owner() -> None:

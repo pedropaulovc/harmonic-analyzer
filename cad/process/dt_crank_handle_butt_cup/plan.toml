@@ -141,6 +141,7 @@ ref = "telescoping-gauges-starrett-s579gz"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[setups]]

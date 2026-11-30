@@ -18,6 +18,7 @@
 # listed as a tool where a plan indicates a face on the lathe.
 [tools.dti]
 description = "Lever (dial test) indicator, 0.001 mm graduation, on the magnetic base"
+short = "lever indicator"
 [settings.lathe-drill-f-c360]
 tool = "jig-drill-f"
 material = "lathe-c360"
@@ -93,6 +94,7 @@ description = ".5010 in HSS chucking reamer"
 diameter_mm = 12.7254
 [tools.tap-4-40-spiral-point]  # Owner ruling 2026-11-20, #2427: MHA-PD-11 and MHA-PD-27 #4-40 THRU taps
 description = "Spiral-point (gun) hand tap #4-40 UNC, HSS; T-handle tap wrench with a centre hole in its top"
+short = "#4-40 tap"
 # MHA-PD-27's traveler (cad/process/pd_platen_bottom_guide/plan.toml) drills
 # its holes with the #43 (.089 in, tools.jig-drill-43), the 4-40 tap drill.
 tap_drill_mm = 2.2606
@@ -111,12 +113,15 @@ description = "Straightedge"
 description = "Gauge pin .0625 in, class ZZ"
 [tools.dial-indicators]  # MHA-PD-13 compound set to the dish flank; inventory gauges.dial-indicators, gauges.mag-base
 description = ".001 in dial indicator on its magnetic base"
+short = "dial indicator"
 [tools.knurl-straight-25tpi]  # MHA-PD-13 STRAIGHT KNURL 25 TPI
 description = "Lathe knurling holder with straight 25 TPI wheel"
+short = "straight knurl"
 [tools.pd-latch-hook-former]  # MHA-PD-14 R3.13 ±.02, R.38 ±.02
 description = "Shop-made latch-hook former: R3.13 roll and R.38 tab form"
 [tools.pd-platen-clip-bow-former]  # MHA-PD-03 FORMED, 6X (R1.36), .06 BOW RISE
 description = "Platen-clip bow former: four laminations of the .032 strip, each split into a male and a female die half (cut by pd-platen-clip-01-sheet)"
+short = "bow former"
 [tools.pd-rack-pinion-cutting-arbor]  # inventory fixtures.pd-rack-pinion-cutting-arbor
 description = "Shop-made work arbor with two backing discs for cutting the MHA-PD-06 teeth"
 
@@ -288,6 +293,7 @@ feed = "2.8 in/min"
 # well under the table's figure; 2800 × .0005 = 1.4 in/min.
 [tools.endmill-kyocera-1800-1-16]
 description = "1/16 in (.0625) 4-flute carbide square end mill, .200 in LOC, 1-1/2 in OAL, 1/8 in shank (Kyocera 1800.0625.200)"
+short = "1/16 end mill"
 diameter_mm = 1.5875
 flute_length_mm = 5.08
 helix_deg = 30

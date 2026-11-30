@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 3: F down on the stacks, I at the fixed jaw; ch-fulcrum-keeper-02-width faces N to the width. -->
+  <!-- Setup 3. Hand picture at 5 px/mm. The blank F down on a 1 in + 1/2 in stack of parallels against each jaw (riser_height_mm 38.1, parallel_thickness_mm 3.175), I at the fixed jaw, the jaw tops 6.845 mm over the stacks (lying_grip_mm); F to the top 17.78 (Setup 2). Jaws' depth and the vise body are not on record: drawn schematic. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.12 in out of the collet (half_mill_projection_mm 28.45; the collet is not drawn, its size is not on record). ch-fulcrum-keeper-02-width's first level, Z 16.510 (face_step_max_mm 1.27 down from the top), on the pass at Y -8.312, the one wholly over the blank, fed +X (toward you); the other passes (4.888 apart, lying_stepover_mm) and the levels to Z 15.240 and 13.970 (the width, .550) are not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="20">Setup 3 (ch-fulcrum-keeper-02-width): the near side N to the width</text>
   <rect class="fixture-vise" x="100" y="360" width="275.25" height="18"/>
@@ -13,8 +13,10 @@
   <rect class="part-kept" x="190" y="99.65" width="95.25" height="69.85"/>
   <rect class="part-removed" x="190" y="80.6" width="95.25" height="19.05"/>
   <line class="active-face" x1="190" y1="99.65" x2="285.25" y2="99.65"/>
-  <rect class="cutter" x="205.88" y="22.6" width="63.5" height="48"/>
-  <text class="label" x="197.62" y="46.6" text-anchor="end">1/2 in end mill</text>
+  <path class="cutter" d="M275.44 79.33L275.44 34L271.47 37L267.5 34L263.53 37L259.56 34L255.6 37L251.63 34L247.66 37L243.69 34L239.72 37L235.75 34L231.78 37L227.81 34L223.85 37L219.88 34L215.91 37L211.94 34L211.94 79.33A31.75 7.62 0 0 0 275.44 79.33Z"/>
+  <line class="arrow" x1="205.94" y1="56" x2="181.94" y2="56"/>
+  <text class="label" x="290" y="38">1/2 in end mill, each pass along the blank,</text>
+  <text class="label" x="290" y="54">this one toward you (+X); stepping −Y</text>
   <line class="leader" x1="281.25" y1="90" x2="375.25" y2="71.6"/>
   <circle class="leader-dot" cx="281.25" cy="90" r="2"/>
   <text class="label" x="375.25" y="75.6">faced in levels to Z {{cad.far_side_width_mm:in.4dot}}</text>

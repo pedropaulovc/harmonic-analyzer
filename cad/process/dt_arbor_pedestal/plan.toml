@@ -356,6 +356,7 @@ tap_wrench_reach_max_mm = 177.038
 [[tools]]
 id = "em-half"
 name = "1/2 in carbide end mill"
+short = "1/2 carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
 [[tools]]
 id = "spot"
@@ -382,6 +383,7 @@ ref = "tap-guide-fisher"
 [[tools]]
 id = "em-slot"
 name = "1/2 in HSS end mill"
+short = "1/2 HSS end mill"
 ref = "basebar-em-half"
 [[tools]]
 id = "tap-4-40"
@@ -715,7 +717,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused: turn the V drill through the bore by hand in a tap wrench, forward only (as op 620), and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
+  { kind = "stop", text = "The arbor refused: blow the chips out, oil the bore and try again. Still refused: turn the V drill through the bore by hand in a tap wrench, forward only (as op 610), and try again. Still refused, or the bore torn: the part is scrap; mic the V drill before the next part." },
 ]
 feed = "hand"
 
@@ -978,14 +980,8 @@ feed = "hand"
 # 2026-11-22, on re-cutting them: deep walls, "log new dechatter issues to
 # try deep axial cuts but with shallow radial depth" (#3427); full-width
 # passes, "same log new dechatter issues to try full radial depth but
-# shallow axial" (#3428). Until those sessions run, the first part is
-# listened to.
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "First part only: these cuts at 2650 rpm have not been chatter-tested on this end mill: the outline finish {{process.outline_depth_mm:in.3dot}} deep x {{process.outline_finish_stock_mm:in.3dot}} wide, the outline rough {{process.outline_rough_level_mm:in.3dot}} deep x {{process.outline_rough_woc_mm:in.3dot}} wide, the far face {{process.far_face_level_mm:in.3dot}} deep x {{process.far_face_stepover_max_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook." },
-]
-feed = "hand"
-
+# shallow axial" (#3428). Until those sessions run, its speed prints
+# without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -1062,7 +1058,7 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 620 and try again. A 4-40 screw refused: run the tap through the apex hole by hand again. Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass. Then read again. Still refused, a crown under its band, or the bore height or a hole station outside: the pedestal is scrap; note its number and the reading in the logbook." },
+  { kind = "stop", text = "The arbor refused: turn the V drill through the bore again as op 610 and try again. A 4-40 screw refused: run the tap through the apex hole by hand again. Crown over its band: Setup 8 again (its hold, the pad, its zeros) and run dt-arbor-pedestal-08-outline again as a spring pass. Then read again. Still refused, a crown under its band, or the bore height or a hole station outside: the pedestal is scrap; note its number and the reading in the logbook." },
 ]
 feed = "hand"
 

@@ -212,6 +212,7 @@ quarter_mill_projection_min_mm = 19.05
 [[tools]]
 id = "spot"
 name = "#1 centre drill, carbide 60°"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-14"
