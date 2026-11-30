@@ -353,7 +353,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 instruction = "Before clamping: mic edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "Before clamping: mic B to A at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says. Its ball below the jaw tops, on the blank's LEFT end toward +X: `G10 L20 P1 X-.1149` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim)."
+instruction_detailed = "Before clamping: mic B to A at the blank's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball below the jaw tops, on the blank's LEFT end toward +X: `G10 L20 P1 X-.1149` (its .0549 radius plus the {{process.left_end_skim_mm:in.3dot}} end skim)."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (edge B), from that reading and the 3D probe touched on edge A at the blank's middle."
@@ -594,7 +594,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 
 [[setups.operations]]
 instruction = "Before clamping: mic T to edge B at the bar's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches T; lock it. X0 the milled LEFT end: 3D probe."
-instruction_detailed = "Before clamping: mic T to B at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says. Its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.0549`."
+instruction_detailed = "Before clamping: mic T to B at the bar's middle; write it down. 3D probe, the vise empty: on the fixed jaw's face toward +Y, `G10 L20 P1 Y-.0549`. Clamp it as Holding says; raise each jack until it just touches T and lock it. Its ball below the jaw tops, on the LEFT end toward +X: `G10 L20 P1 X-.0549`."
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (T), from that reading and the 3D probe touched on edge B at the bar's middle."
