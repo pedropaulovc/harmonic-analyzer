@@ -81,11 +81,13 @@ tip_pull_mm = 14.732
 finish_allowance_in = 0.002
 # The turning passes start just short of the centre's point, in the stub.
 turn_start_z_mm = 2.3
-# Light passes on the Ø.11 blank between the jaws and the centre, at the
-# centre setting's .002 in/rev feed (shop/mg.toml mg-lathe-ar-c360-centre).
+# Light passes on the Ø.11 blank between the jaws and the centre, on the
+# lathe's finest longitudinal power feed, .0025 in/rev (shop/mg.toml
+# mg-lathe-ar-c360-centre; owner ruling 2026-11-30: rescreened at .0025,
+# both passes inside turning_deflection's limits).
 rough_radial_doc_mm = 0.25
 finish_radial_doc_mm = 0.03
-turn_feed_mm_rev = 0.0508
+turn_feed_mm_rev = 0.0635
 # The tip's 45° chamfer runs down to the #4-40 basic minor (the drawing's
 # "TIP 45° CHAMFER TO MINOR Ø"; mg_rod_clamp_joint.THREAD_BASIC_MINOR,
 # checked by test_mg_magnifying_vertical_rod_process.py).
@@ -245,7 +247,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the thread blank from the stub's end to the shoulder at Z{{cad.step_datum_out_far_z_mm:in.3dot}} to Ø{{cad.step_rough_dia_mm:in.4dot}}, square shoulder, the tool clear of the centre at the start of each pass."
 settings = "mg-lathe-ar-c360-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -259,7 +261,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the blank over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking between light passes, spindle stopped, between Z0 and the shoulder; the shoulder at Z{{cad.step_datum_out_far_z_mm:in.3dot}} square."
 settings = "mg-lathe-ar-c360-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]

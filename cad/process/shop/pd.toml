@@ -159,15 +159,18 @@ fluid = "ream"
 # parting rule there (300 rpm, fed by hand). The Ø.1248-.1250
 # journal, about 2.1 in between the chuck and the tailstock centre, is roughed
 # with the AR at .002 in/rev and finished with the sharp-nose tool at .001
-# in/rev, in the passes turning_deflection's 0.10 and 0.005 mm screens allow
-# (the plan's rough_radial_doc_mm and finish_radial_doc_mm); every speed
+# in/rev, both fed with the carriage handwheel, in the passes
+# turning_deflection's 0.10 and 0.005 mm screens allow (the plan's
+# rough_radial_doc_mm and finish_radial_doc_mm; at the .0025 power feed both
+# bend over the screens). The head beside the chuck runs on this setting's
+# .0025 in/rev, the lathe's finest longitudinal power feed. Every speed
 # clamps to the lathe's 2200 rpm top speed at these diameters.
 [settings.lathe-ar-light-1018]
 fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 sfm = 800
-feed_mm_rev = 0.0508
+feed_mm_rev = 0.0635
 feed_unit = "in/rev"
 [settings.lathe-sharp-nose-1018]
 fluid = "form"

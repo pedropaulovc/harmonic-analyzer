@@ -295,7 +295,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Touch the AR tool on the stub's faced end, spindle stopped, and set DRO Z+{{process.stub_in:.3dot}}. Only if the rod read over {{process.thread_major_max_in:.4dot}}: turn from the pilot's shoulder (Z+.300) to Z-{{cad.thread_length_max_in:.3dot}} (the thread's length only; the rod beyond stays as bought) to {{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (the class 2A major), aiming .2460."
 settings = "mg-lathe-ar-c360-centre"
-feed = "carriage handwheel, about .002 in/rev"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

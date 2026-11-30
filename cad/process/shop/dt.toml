@@ -294,18 +294,20 @@ fluid = "drill"
 # The 1018 rod turned between the 3-jaw and the MT3 dead centre (no live
 # centre on record): authored, no source on record, at 560 rpm in the
 # lathe's high range (about 37 sfm on the 1/4 in bar) so the greased dead
-# centre does not gall over the 2.8 in of turning, at .002 in/rev (the
-# plan's finish passes run .001 for the shoulder's Ra 1.6 under the R0.4
-# nose).
+# centre does not gall over the 2.8 in of turning, at .0025 in/rev, the
+# lathe's finest longitudinal power feed (owner ruling 2026-11-30: the rough
+# passes rescreened there).
 [settings.dt-lathe-ar-1018-centre]
 fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
-feed_mm_rev = 0.0508
+feed_mm_rev = 0.0635
 feed_unit = "in/rev"
-# Its finish passes (the shoulder and the thread blank, Ops 100 and 140) at
-# the .001 in/rev the plan's turning_deflection check passed.
+# Its finish passes (the shoulder and the thread blank, Ops 110 and 150) at
+# .001 in/rev, fed with the carriage handwheel: at the .0025 power feed
+# prechips turning_deflection bends both over its .005 mm finish limit (the
+# plan's finish_feed_mm_rev comment); .001 passes.
 [settings.dt-lathe-ar-1018-centre-finish]
 fluid = "turn"
 tool = "lathe-ar-tcmt-hfp"
