@@ -15,17 +15,23 @@ checks:
     check: "the loosest feel set leaves the feed mesh"
     kind: mesh
     reason: "at the loosest station a tooth pair lets go"
-    source: "FEED_LOOSE_TERMS_MM by root sum square from the felt bind (FEED_FIRST_BIND_BACKLASH_MM): delegated ruling 2026-11-11 (Main), under the owner direction on #2416, owner review #2144; confirmed by owner ruling 2026-11-24 (tolerance-policy.md, 'After the setting': what is left after the setting may be combined by root sum square, the plain sum beside it). Contact ratio 1.167 over 1.0"
+    source: "FEED_LOOSE_TERMS_MM by root sum square from the felt bind (FEED_FIRST_BIND_BACKLASH_MM): delegated ruling 2026-11-11 (Main), under the owner direction on #2416, owner review #2144; confirmed by owner ruling 2026-11-24 (tolerance-policy.md, 'After the setting': what is left after the setting may be combined by root sum square, the plain sum beside it). Contact ratio 1.164 over 1.0"
     basis: after_setting
   - id: C-03
     check: "every loose term stacked leaves the feed mesh"
     kind: mesh
     reason: "every residual at its limit, a tooth pair lets go"
-    source: "delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4): the plain sum reported beside C-02 is also gated, so a build with every part inside its sheet passes step 28's steady-advance check without its rework. Contact ratio 1.028 over 1.0 with the crests level (C-04); 0.932 with the ±.002 band's .004 of drift"
+    source: "delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4): the plain sum reported beside C-02 is also gated, so a build with every part inside its sheet passes step 28's steady-advance check without its rework. Contact ratio 1.023 over 1.0 with the crests level (C-04); 0.928 with the ±.002 band's .004 of drift"
     basis: after_setting
   - id: C-04
     check: "LEVEL_RACK_CREST_DRIFT"
     kind: mesh
     reason: "one end's crests stand off; the feed mesh lets go"
     source: "one .001 division of the height gauge's test indicator, read at the first set (MHA-PD-00 step 3B) and at every re-set (28P): delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B4). C-03 needs it; the ±.002 band alone allows .004"
+    basis: after_setting
+  - id: C-05
+    check: "the platen-air leaf at its least is under the air's floor"
+    kind: gap
+    reason: "a passing leaf no longer proves the platen air"
+    source: "delegated ruling 2026-11-30 (Main), #3902, pending the owner: MHA-PD-00 accepts the disc-to-platen air on the .002 leaf of the owned Pittsburgh set, the thinnest single leaf (dt_feeler_leaves.smallest_setting) whose least, its etched size less dt_feeler_leaves.LEAF_TOLERANCE (.0005), stays at or over pd_cluster_air.PLATEN_AIR_MIN (.0012, D10): .0015; the .0015 leaf's .0010 does not. Its most (.0025) under the statistical air is checks/test-pd-paper-drive-assembly-stack.yaml C-02"
     basis: after_setting

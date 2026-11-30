@@ -40,7 +40,9 @@ from _mcmaster_90325a174 import NECK_FLAT_END
 import pd_transgear_pivot_spacer_spec as spacer
 import _sprocket_seat_geometry as removable
 import pd_transgear_pin_spec as pin
-import pd_vn_transgear_retaining_ring_spec as ring
+import pd_transgear_front_nut_spec as nut
+import pd_transgear_thrust_washer_spec as washer
+import transgear_cluster_fit as cluster_fit
 import pd_transgear_thumbnut_spec as thumbnut
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM
 
@@ -138,34 +140,46 @@ def test_rack_screw_rows_follow_the_strip_and_the_bottom_guide() -> None:
         assert allowed[pair] == pytest.approx(limit)
 
 
-def test_ring_row_is_the_free_state_grip_on_its_prong_arcs() -> None:
-    """MHA-PD-VN-61 is modelled at its free diameter, so its prongs grip
-    inside the MHA-PD-23 groove floor; the overlap is the prong arcs' share
-    of the groove-to-free annulus over the ring's thickness, plus the one
-    floor-corner fillet spandrel (R.005 MAX, owner audit 2026-11-29) its
-    square-edged model takes in against a wall."""
-    assert pin.GROOVE_DIA == ring.GROOVE_DIA
-    assert ring.FREE_DIA < pin.GROOVE_DIA
-    # The ring sits wholly in the groove, off the shank.
-    assert ring.THICKNESS + ring.THICKNESS_TOL <= pin.GROOVE_WIDTH
-    # Against one wall, its far face stops short of the far corner's fillet.
-    assert pin.GROOVE_WIDTH - ring.THICKNESS >= pin.GROOVE_CORNER_R_MAX - 1e-9
-    corner = pin.GROOVE_CORNER_R_MAX
-    assert _pd_paper_drive_interference._GROOVE_CORNER_R == corner
-    spandrel = (
-        (1.0 - math.pi / 4.0)
-        * corner**2
-        * 2.0
-        * math.pi
-        * (pin.GROOVE_DIA / 2.0 + corner * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi)))
+def test_front_nut_rows_follow_the_tail_the_nut_and_its_set_screw() -> None:
+    """Owner ruling 2026-11-30 (#3902, design F): the MHA-PD-29 nut on the
+    MHA-PD-23 pin's #4-40 tail, the tail plain at its major in the nut's tap
+    cut at the tap drill over the nut's whole length; the second MHA-PD-VN-73
+    plain at its #0-80 major in the nut's tap drill over its whole length,
+    and its cup in the spot drilled into the tail at fit-up, which the pin's
+    model does not carry, bounded by the screw's major over the spot's depth."""
+    import pd_vn_transgear_hub_set_screw_spec as set_screw
+
+    allowed = _allowed()
+    assert pin.TAIL_THREAD == nut.THREAD == "#4-40"
+    assert pin.TAIL_DIA == pytest.approx(THREAD_MAJOR_MM[nut.THREAD], abs=0.001)
+    assert nut.TAP_DRILL_DIA == pytest.approx(TAP_DRILL_MM[nut.THREAD])
+    assert allowed[_pair("pd-transgear-front-nut-1", "pd-transgear-pin-1")] == pytest.approx(
+        _annulus(pin.TAIL_DIA, nut.TAP_DRILL_DIA, nut.LENGTH)
     )
-    pair = _pair("pd-vn-transgear-retaining-ring-1", "pd-transgear-pin-1")
-    assert _allowed()[pair] == pytest.approx(
-        _pd_paper_drive_interference._RING_PRONG_SHARE
-        * (_annulus(pin.GROOVE_DIA, ring.FREE_DIA, ring.THICKNESS) + spandrel)
+    assert nut.SET_SCREW_NUMBER == "MHA-PD-VN-73"
+    assert set_screw.MAJOR_DIA == pytest.approx(THREAD_MAJOR_MM[nut.SET_SCREW_THREAD])
+    assert nut.SET_SCREW_TAP_DRILL_DIA == pytest.approx(TAP_DRILL_MM[nut.SET_SCREW_THREAD])
+    screw = "pd-vn-transgear-hub-set-screw-2"
+    assert allowed[_pair(screw, "pd-transgear-front-nut-1")] == pytest.approx(
+        _annulus(set_screw.MAJOR_DIA, nut.SET_SCREW_TAP_DRILL_DIA, set_screw.LENGTH)
     )
-    # Farm run 20261129T172818484Z measured 0.0172 mm^3 for this pair.
-    assert 0.0172 < _allowed()[pair]
+    assert allowed[_pair(screw, "pd-transgear-pin-1")] == pytest.approx(
+        _annulus(set_screw.MAJOR_DIA, 0.0, nut.SPOT_DEPTH)
+    )
+    # The cup stands the spot's depth inside the tail's crest, and the spot is
+    # no wider than the nut's tap drill it is drilled through.
+    assert nut.SPOT_DIA <= nut.SET_SCREW_TAP_DRILL_DIA
+    assert nut.SPOT_DEPTH < pin.TAIL_DIA / 2.0
+
+
+def test_thrust_washer_runs_clear_on_the_pin_with_no_row() -> None:
+    """MHA-PD-30 is loose: its #30 bore clears the pin's shank, and it bears
+    on the sleeve's nose face to face, which the gate reads as contact."""
+    assert washer.ID_MIN >= pin.DIA_MAX
+    assert cluster_fit.WASHER_REAR_Z == cluster_fit.NOSE_Z
+    allowed = _allowed()
+    for other in ("pd-transgear-pin-1", "pd-transgear-feed-pinion-1", "pd-transgear-front-nut-1"):
+        assert _pair("pd-transgear-thrust-washer-1", other) not in allowed
 
 
 def test_knob_stack_rows_follow_the_shaft_cup_collar_and_nut() -> None:
@@ -338,6 +352,10 @@ def test_retired_parts_have_no_rows() -> None:
         "pd-vn-transgear-knob-cup-pin",
         "pd-vn-transgear-hub-key-pin",
         "pd-vn-transgear-collar-flat-pin",
+        # Owner ruling 2026-11-30 (#3902, design F).
+        "pd-transgear-front-bushing",
+        "pd-vn-transgear-retaining-ring",
+        "pd-vn-transgear-cluster-shim",
     )
     named = {name.rsplit("-", 1)[0] for pair in _allowed() for name in pair}
     assert not named & set(retired)

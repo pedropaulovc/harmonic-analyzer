@@ -141,6 +141,7 @@ import pd_transgear_arm_geometry as arm_geometry
 import pd_transgear_arm_plate_geometry as plate_geometry
 import pd_transgear_disc_hub_geometry as hub_geometry
 import pd_transgear_disc_hub_spec as hub
+import pd_transgear_front_nut_spec as front_nut
 import pd_transgear_drive_collar_spec as collar
 import pd_transgear_knob_bush_geometry as knob_bush
 import pd_transgear_knob_shaft_spec as knob_shaft
@@ -455,9 +456,8 @@ CLUSTER_STEMS = frozenset(
         "pd-transgear-disc-hub",
         "pd-vn-transgear-hub-set-screw",
         explode.DISC_SCREW,
-        "pd-transgear-front-bushing",
-        "pd-vn-transgear-retaining-ring",
-        "pd-vn-transgear-cluster-shim",
+        "pd-transgear-thrust-washer",
+        "pd-transgear-front-nut",
     }
 )
 if not CLUSTER_STEMS < explode.TRANSGEAR_SHOWN_STEMS:
@@ -706,12 +706,12 @@ for _point in (knob_setting.S_XY, knob_setting.K_XY, KNOB_SETTING_TAP_XY):
     ) / 1000.0 >= KNOB_SETTING_RADIUS:
         raise AssertionError("the knob setting circle must frame S, T and K")
 
-# Sheet 6's DETAIL E: the cluster's shimmed ring gap, the assembly's hidden
+# Sheet 6's DETAIL E: the cluster's set nut gap, the assembly's hidden
 # ClusterFloatSetting line (pd_paper_drive_cluster_float_spec) between the
-# MHA-PD-VN-61 ring and the MHA-PD-25 front bushing on the pin, seen from the
+# MHA-PD-30 washer and the MHA-PD-29 nut on the pin, seen from the
 # side at 5:1 and cropped to a circle on the gap. It stands in sheet 6's left
 # field, under the knob stack's column and over the reference isometric's
-# caption; the shimming step on sheet 5 cites it.
+# caption; the nut-setting step on sheet 5 cites it.
 CLUSTER_FLOAT_VIEW_NAME = steps.CLUSTER_FLOAT_VIEW_NAME
 CLUSTER_FLOAT_SHEET = "ASSEMBLY AND FIT-UP (CONT.)"
 CLUSTER_FLOAT_ORIENTATION = "*Right"
@@ -722,21 +722,22 @@ CLUSTER_FLOAT_RADIUS = 0.030
 CLUSTER_FLOAT_MODEL_CENTRE = (
     cluster_float.AXIS_XY[0],
     cluster_float.LINE_Y,
-    cluster_fit.RING_REAR_Z + cluster_float.NOMINAL_MM / 2.0,
+    cluster_fit.NUT_REAR_Z + cluster_float.NOMINAL_MM / 2.0,
 )
 CLUSTER_FLOAT_INSTANCES = frozenset(
     {
         "pd-transgear-pin-1",
-        "pd-vn-transgear-retaining-ring-1",
-        "pd-transgear-front-bushing-1",
+        "pd-transgear-thrust-washer-1",
+        "pd-transgear-front-nut-1",
+        "pd-vn-transgear-hub-set-screw-2",
         "pd-transgear-feed-pinion-1",
     }
 )
 CLUSTER_FLOAT_ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
 CLUSTER_FLOAT_CAPTION = "\n".join(
     (
-        f"{CLUSTER_FLOAT_VIEW_NAME} 5:1 (STEP {steps.step_number('disc-cluster-shimmed')})",
-        f"RING TO FRONT BUSHING, {_config.parts('pd-transgear-feed-pinion')['number']} "
+        f"{CLUSTER_FLOAT_VIEW_NAME} 5:1 (STEP {steps.step_number('front-nut-locked')})",
+        f"WASHER TO NUT, {_config.parts('pd-transgear-feed-pinion')['number']} "
         "SLEEVE REARWARD",
     )
 )
@@ -750,7 +751,7 @@ _CLUSTER_FLOAT_TEXT_REACH_MM = math.dist(
 )
 _CLUSTER_FLOAT_M_PER_MM = CLUSTER_FLOAT_SCALE[0] / CLUSTER_FLOAT_SCALE[1] / 1000.0
 if _CLUSTER_FLOAT_TEXT_REACH_MM * _CLUSTER_FLOAT_M_PER_MM >= CLUSTER_FLOAT_RADIUS:
-    raise AssertionError("DETAIL E's circle must frame the ring gap's text")
+    raise AssertionError("DETAIL E's circle must frame the nut gap's text")
 # The step column over DETAIL E ends this far above its circle.
 CLUSTER_FLOAT_FIELD_TOP = CLUSTER_FLOAT_CENTER[1] + CLUSTER_FLOAT_RADIUS + 0.004
 
@@ -945,9 +946,8 @@ BOM_PART_NUMBERS = {
     "pd-transgear-feed-pinion": _config.parts("pd-transgear-feed-pinion")["number"],
     "pd-transgear-disc-hub": _config.parts("pd-transgear-disc-hub")["number"],
     "pd-vn-transgear-hub-set-screw": _config.parts("pd-vn-transgear-hub-set-screw")["number"],
-    "pd-transgear-front-bushing": _config.parts("pd-transgear-front-bushing")["number"],
-    "pd-vn-transgear-retaining-ring": _config.parts("pd-vn-transgear-retaining-ring")["number"],
-    "pd-vn-transgear-cluster-shim": _config.parts("pd-vn-transgear-cluster-shim")["number"],
+    "pd-transgear-thrust-washer": _config.parts("pd-transgear-thrust-washer")["number"],
+    "pd-transgear-front-nut": _config.parts("pd-transgear-front-nut")["number"],
     "pd-rack-pinion": _config.parts("pd-rack-pinion")["number"],
     "sh-vn-fillister-screw-91794a055": _config.parts(
         "sh-vn-fillister-screw-91794a055"
@@ -1002,12 +1002,6 @@ _SKU = {
         "supplier_skus"
     ][0],
     "pd-vn-transgear-hub-set-screw": _config.parts("pd-vn-transgear-hub-set-screw")[
-        "supplier_skus"
-    ][0],
-    "pd-vn-transgear-retaining-ring": _config.parts("pd-vn-transgear-retaining-ring")[
-        "supplier_skus"
-    ][0],
-    "pd-vn-transgear-cluster-shim": _config.parts("pd-vn-transgear-cluster-shim")[
         "supplier_skus"
     ][0],
     "sh-vn-sprocket-drive-pin": _config.parts("sh-vn-sprocket-drive-pin")[
@@ -1083,16 +1077,8 @@ BOM_DESCRIPTIONS = {
     "pd-vn-transgear-hub-set-screw": (
         f"CUP-POINT SET SCREW, MCMASTER {_SKU['pd-vn-transgear-hub-set-screw']}"
     ),
-    "pd-transgear-front-bushing": "TRANSGEAR FRONT BUSHING",
-    "pd-vn-transgear-retaining-ring": (
-        f"RETAINING RING, MCMASTER {_SKU['pd-vn-transgear-retaining-ring']}"
-    ),
-    # QTY counts the kit: the stack's nominal shims plus the spares stored in
-    # the spare T18's bore, so the fit-up's 0 to SHIM_COUNT_MAX (DETAIL E) is
-    # supplied (Codjiflo and machinist review, #2124).
-    "pd-vn-transgear-cluster-shim": (
-        f"SHIM, MCMASTER {_SKU['pd-vn-transgear-cluster-shim']}"
-    ),
+    "pd-transgear-thrust-washer": "TRANSGEAR THRUST WASHER",
+    "pd-transgear-front-nut": "TRANSGEAR FRONT NUT",
     "pd-rack-pinion": (
         f"REDUCER DISC, STOCK {disc.TEETH}T {disc.DIAMETRAL_PITCH:g}DP "
         f"PA{disc.PRESSURE_ANGLE_DEG:g}"
@@ -1146,12 +1132,11 @@ TRANSGEAR_QUANTITIES = {
     "pd-transgear-rear-bushing": 1,
     "pd-transgear-feed-pinion": 1,
     "pd-transgear-disc-hub": 1,
-    "pd-vn-transgear-hub-set-screw": 1,
-    "pd-transgear-front-bushing": 1,
-    "pd-vn-transgear-retaining-ring": 1,
-    # The kit: the stack's nominal count plus the spares (DETAIL E sets the
-    # fitted count).
-    "pd-vn-transgear-cluster-shim": cluster_fit.SHIM_COUNT_MAX,
+    # The hub's, on the sleeve's flat, and the front nut's, in the tail's
+    # spot (owner ruling 2026-11-30, #3902, design F).
+    "pd-vn-transgear-hub-set-screw": 2,
+    "pd-transgear-thrust-washer": 1,
+    "pd-transgear-front-nut": 1,
     "pd-rack-pinion": 1,
     explode.DISC_SCREW: hub_geometry.SCREW_COUNT,
     "pd-transgear-knob-shaft": 1,
@@ -1248,17 +1233,13 @@ BOM_CHAIN_ORDER_NOTE = (
 )
 if not set(TRANSGEAR_QUANTITIES) <= set(BOM_PART_NUMBERS):
     raise AssertionError("every transgear family is a BOM row")
-# The transgear views draw the mounted knob wheel and the stacked shims; the
-# crank wheel, the spare T18 and the spare shims in its bore are sheet 1's.
+# The transgear views draw the mounted knob wheel; the crank wheel and the
+# spare T18 are sheet 1's.
 TRANSGEAR_INSTANCE_ROWS = {
     name: key
     for key, count in TRANSGEAR_QUANTITIES.items()
     for name in row_instance_names(
-        key,
-        {
-            "pd-transgear-removable": 1,
-            "pd-vn-transgear-cluster-shim": cluster_fit.SHIM_COUNT_MODEL,
-        }.get(key, count),
+        key, {"pd-transgear-removable": 1}.get(key, count)
     )
 }
 TRANSGEAR_INSTANCES = frozenset(TRANSGEAR_INSTANCE_ROWS)
@@ -1266,13 +1247,15 @@ TRANSGEAR_INSTANCES = frozenset(TRANSGEAR_INSTANCE_ROWS)
 # 20261001T051043622Z found none for the feed sleeve: its extreme-point picks
 # missed, and its gear edges exceeded the fallback's edge budget. The rear
 # bushing behind the reducer disc and the knob drive and hanger hardware are
-# obscured by their neighbours. The pin, front bushing and retaining ring
-# attach within 3.5 mm of each other on the pin nose, so their three leaders
-# met there with overlapping arrowheads (machinist review, run
-# 20261024T124144759Z). The MHA-PD-VN-71 screw sits in the cup's
-# counterbore, and the hub's set
+# obscured by their neighbours. Leaders attaching within a few mm on the
+# pin's nose meet with overlapping arrowheads (machinist review, run
+# 20261024T124144759Z): the pin's tip, the MHA-PD-29 nut and the MHA-PD-30
+# washer, .060 thick behind the nut's equal O.D., so the nut alone is
+# ballooned there. The MHA-PD-VN-71 screw sits in the cup's
+# counterbore, the hub's set
 # screw on the underside of the hub's base step (#3902), out of the
-# isometric's sight; the MHA-PD-28 bush's hub stands under the thrust ring and in
+# isometric's sight, and the nut's set screw in its tap under the nut's
+# O.D.; the MHA-PD-28 bush's hub stands under the thrust ring and in
 # the arm, its stub under the cup (#2425). Sheet 3's explode shows and
 # balloons them all, with every other family it draws apart.
 ISO_HIDDEN_STEMS = frozenset(
@@ -1289,9 +1272,7 @@ ISO_HIDDEN_STEMS = frozenset(
         "pd-vn-transgear-latch-pin",
         "pd-transgear-rear-bushing",
         "pd-transgear-pin",
-        "pd-transgear-front-bushing",
-        "pd-vn-transgear-retaining-ring",
-        "pd-vn-transgear-cluster-shim",
+        "pd-transgear-thrust-washer",
     }
 )
 if not explode.TRANSGEAR_SHOWN_STEMS <= set(TRANSGEAR_QUANTITIES):
@@ -1567,11 +1548,6 @@ def _uncross_ring(
 # and the spare T18 on the base deck (the third removable inserted), whose
 # item sheet 2 balloons on the mounted knob wheel.
 SPARE_INSTANCE = "pd-transgear-removable-3"
-# The spare shims, inserted after the stack's, in the spare T18's bore.
-SPARE_SHIM_INSTANCES = frozenset(
-    f"pd-vn-transgear-cluster-shim-{index}"
-    for index in range(cluster_fit.SHIM_COUNT_MODEL + 1, cluster_fit.SHIM_COUNT_MAX + 1)
-)
 # The chain's loop stations count from the knob wheel (the builder's
 # _chain_station_point); station s is the link @<role>:s // 2 + 1, inner links
 # on even stations, and the connecting link closes the loop at the last. The
@@ -2228,6 +2204,7 @@ SETTING_ROW_KEYS = (
     "plate-screw-tips",
     "pivot-tip",
     "disc-screw-tips",
+    "nut-gap",
     "collar-pilot",
     "cup-set",
     "engaged-feed",
@@ -2236,6 +2213,7 @@ SETTING_ROW_KEYS = (
     "offset-accept",
     "stud-cut",
     "collar-disc-air",
+    "platen-air",
     "knob-end-float",
 )
 SETTING_ROW = {key: index for index, key in enumerate(SETTING_ROW_KEYS, start=1)}
@@ -2299,20 +2277,17 @@ def _step_text(
     def s(key: str, index: int) -> str:
         return sub_step(key, index)
 
-    shim_target = steps.inch_text(sum(cluster_fit.RING_FLOAT_RANGE) / 2.0, 3)
-    shim_thickness = steps.inch_text(cluster_fit.SHIM.THICKNESS, 3)
-    if cluster_fit.RING_FLOAT_RANGE[1] - cluster_fit.RING_FLOAT_RANGE[0] < (
-        cluster_fit.SHIM.THICKNESS
-    ):
-        raise AssertionError("a shim count to the nearest shim can miss DETAIL E")
-    # The bare stack's ring gap, widened outward to the .001 grid: its floor
-    # still holds the window's floor (never under) and the most shims, at
-    # their thinnest, still bring its top into the window.
-    _bare_in = (
-        math.floor(cluster_fit.UNSHIMMED_FLOAT_RANGE[0] / 25.4 * 1000.0 + 1e-9) / 1000.0,
-        math.ceil(cluster_fit.UNSHIMMED_FLOAT_RANGE[1] / 25.4 * 1000.0 - 1e-9) / 1000.0,
+    # Owner ruling 2026-11-30 (#3902, design F): the cluster is retained by
+    # the MHA-PD-30 washer and the MHA-PD-29 nut on the pin's tail, the nut
+    # locked by a second MHA-PD-VN-73 in a spot on the tail. Dismantling backs
+    # the set screw out, then spins the nut off with the pin spanner: the
+    # nut's own sub-step says so once, and every strip runs it backward.
+    nut = n["pd-transgear-front-nut"]
+    washer = n["pd-transgear-thrust-washer"]
+    cluster_stripped = (
+        f"STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
+        f"{s('disc-cluster-hung', 1)})"
     )
-    bare_gap = " TO ".join(steps.inch_text(limit * 25.4, 3) for limit in _bare_in)
     # Remedies that run back through joints made permanent by then (9G-9K
     # tapped disc) release and renew named parts. Owner ruling 2026-11-08
     # (auto-selected after timeout), pending owner confirmation (#2144):
@@ -2389,13 +2364,11 @@ def _step_text(
     # (the step-line budget), one action per sub-step (machinist reviews of
     # 592b20079f and 061b70f50d).
     sleeve_renewed = (
-        f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, STRIP THE CLUSTER "
-        f"({s('disc-cluster-hung', 4)} BACK TO {s('disc-cluster-hung', 1)}), "
-        "KEEPING ITS SHIMS.",
+        f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, {cluster_stripped}.",
         f"FOR IT, DO {s('trial-mesh-parts-renewed', 2)}-"
         f"{s('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
-        f"{steps.step_number('disc-cluster-shimmed')}.",
+        f"{steps.step_number('front-nut-locked')}.",
         f"FOR IT, REPEAT FROM {s('hanger-meshed', 0)}.",
     )
 
@@ -3108,50 +3081,29 @@ def _step_text(
         ),
         "disc-cluster-hung": (
             "OIL THE PIN WITH LIGHT MACHINE OIL.",
-            f"FIT THE {n['pd-transgear-rear-bushing']} BUSHING ON THE PIN.",
+            f"FIT THE {n['pd-transgear-rear-bushing']} BUSHING ON THE PIN, ON THE "
+            "ARM'S FRONT FACE.",
             f"FIT THE {n['pd-transgear-feed-pinion']} SLEEVE, HUB AND DISC ON IT, "
             f"ON THE PIN, {FEED_PINION} REARWARD.",
-            f"FIT THE {n['pd-transgear-front-bushing']} BUSHING ON THE SLEEVE'S "
-            "FRONT END, "
-            f"TRAPPING THE {n['pd-transgear-disc-hub']} HUB AND THE DISC.",
-            f"PUSH THE {n['pd-vn-transgear-retaining-ring']} RING SIDEWAYS INTO THE "
-            "PIN GROOVE, SEATED ON THE GROOVE'S FRONT WALL.",
+            f"FIT THE {washer} WASHER ON THE PIN, ON THE SLEEVE'S NOSE.",
+            f"RUN THE {nut} NUT ONTO THE TAIL, SPANNER HOLES FORWARD (OFF: SET SCREW "
+            "OUT, THEN SPIN IT OFF BY PIN SPANNER).",
         ),
-        "disc-cluster-shimmed": (
-            f"PUSH THE {n['pd-transgear-feed-pinion']} SLEEVE REARWARD, THE "
-            f"{n['pd-vn-transgear-retaining-ring']} "
-            "RING ON ITS GROOVE'S FRONT WALL.",
-            f"READ THE GAP BETWEEN THE {n['pd-transgear-front-bushing']} BUSHING AND "
-            f"THE {n['pd-vn-transgear-retaining-ring']} RING WITH FEELERS "
-            f"(WITH NO SHIMS IT READS {bare_gap}).",
-            # Machinist review rounds 8-10: the shims sit under the rear
-            # bushing, so the stack comes off to change them, either way, and
-            # goes back on to re-read. The bare stack is never under the
-            # window (transgear_cluster_fit.UNSHIMMED_FLOAT_RANGE), so an
-            # under gap is an overshoot: one shim comes off. The shims are
-            # sized to bring the gap to the window's middle. The check is the
-            # reading alone and the next sub-step names what it passes on
-            # (machinist review of fanout/integration 8fb7fb46f7: a bare-stack
-            # remark between them left "IF IT DOES" pointing at either). The
-            # bare gap's range and the shim's thickness print with the reading
-            # and the remedy, so the sheet shows that none to the most shims
-            # cover every stack and an under reading always has a shim to take
-            # off (review of the DETAIL E rename: the loop could stall).
-            f"CHECK: THE GAP READS {CLUSTER_FLOAT_VIEW_NAME} (SHEET {float_sheet}).",
-            f"IF THE GAP READS {CLUSTER_FLOAT_VIEW_NAME}, GO TO STEP "
-            f"{steps.step_number('disc-cluster-shimmed') + 1}.",
-            "IF NOT, REMOVE THE RING, THE "
-            f"{n['pd-transgear-front-bushing']} BUSHING, THE SLEEVE WITH HUB AND DISC, "
-            f"AND THE {n['pd-transgear-rear-bushing']} BUSHING.",
-            # #3106: the count is stated; to the nearest shim the gap lands
-            # within half a shim of the middle, inside DETAIL E's window
-            # (asserted where shim_target is set).
-            f"IF IT READ OVER, ADD {shim_thickness} {n['pd-vn-transgear-cluster-shim']} "
-            f"SHIMS AT THE ARM FACE, ONE PER {shim_thickness} OVER {shim_target} TO THE "
-            f"NEAREST, UP TO {cluster_fit.SHIM_COUNT_RANGE[1]} IN ALL.",
-            "IF IT READ UNDER, TAKE ONE SHIM OFF.",
-            f"REFIT PER {s('disc-cluster-hung', 1)}-{s('disc-cluster-hung', 4)}.",
-            f"REPEAT FROM {s('disc-cluster-shimmed', 0)}.",
+        # Owner ruling 2026-11-30 (#3902, design F): the nut is unseated, run
+        # up to DETAIL E's feeler gap off the washer with the cluster pushed
+        # rearward, then locked by a second MHA-PD-VN-73 seated in a spot
+        # drilled on the tail through the nut's tap; the gap is read again
+        # once the screw is tight. A gap lost to the lock is set again and the
+        # tail spotted afresh where the tap then stands.
+        "front-nut-locked": (
+            f"SLEEVE REARWARD, RUN THE {nut} NUT UP BY PIN SPANNER TILL THE GAP READS "
+            f"{CLUSTER_FLOAT_VIEW_NAME} (SHEET {float_sheet}) ON FEELERS "
+            f"{row_cite('nut-gap')}.",
+            f"SPOT THE TAIL {steps.inch_text(front_nut.SPOT_DEPTH, 2)} DEEP VIA THE "
+            f"{front_nut.SET_SCREW_THREAD} TAP, {front_nut.SPOT_DRILL} DRILL, PIN VISE.",
+            f"SET A {hub_screw} IN THE TAP, CUP IN THE SPOT, TO {HUB_SET_SCREW_TORQUE_TEXT}.",
+            f"CHECK: THE GAP STILL READS {CLUSTER_FLOAT_VIEW_NAME} {row_cite('nut-gap')}.",
+            f"IF NOT, BACK OUT THE SCREW AND REPEAT FROM {s('front-nut-locked', 0)}.",
         ),
         "collar-pins-pressed": (
             f"PRESS {TRANSGEAR_QUANTITIES['sh-vn-sprocket-drive-pin']} "
@@ -3428,9 +3380,7 @@ def _step_text(
             f"IF EVERY {s('fitup-pose-set', 3)}-{s('fitup-pose-set', 5)} CHECK NOW "
             f"PASSES, GO TO STEP {steps.step_number('collar-rear-faced-to-fit')}.",
             "TURN THE DISC ONE TURN BY THE CUP, NOTING WHERE IT FAULTS.",
-            "FOR A FAULT ONCE A DISC TURN (A DISC TOOTH), STRIP THE CLUSTER "
-            f"({s('disc-cluster-hung', 4)} BACK TO {s('disc-cluster-hung', 1)}), "
-            "KEEPING ITS SHIMS.",
+            f"FOR A FAULT ONCE A DISC TURN (A DISC TOOTH), {cluster_stripped}.",
             f"FOR A DISC TOOTH, {hub_slid_off}",
             # A new disc's thickness is its own, so the old screws' cut tips
             # no longer sit in their window under its rear face: new screws,
@@ -3442,7 +3392,7 @@ def _step_text(
             "SCREWS ON THE SAME HUB AND SET SCREW.",
             f"FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} AND "
             f"{steps.step_number('disc-cluster-hung')}-"
-            f"{steps.step_number('disc-cluster-shimmed')}.",
+            f"{steps.step_number('front-nut-locked')}.",
             f"FOR A LOOSE PLATE OR A FAULT EVERY KNOB TURN (A {KNOB_PINION} TOOTH), "
             f"{knob_cup_off_dry}",
             f"FOR EITHER, {knob_shaft_out}",
@@ -3455,8 +3405,7 @@ def _step_text(
             f"FOR ANY OF THE THREE, REPEAT FROM STEP {pose}.",
             f"FOR A FAULT ALL ROUND (ARM SETTING), REMOVE THE {n['pd-latch-hook']} "
             "HOOK.",
-            f"FOR THE ARM SETTING, STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} "
-            f"BACK TO {s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
+            f"FOR THE ARM SETTING, {cluster_stripped}.",
             f"FOR THE ARM SETTING, DO {s('hanger-pivoted', 16)}-"
             f"{s('hanger-pivoted', 17)}.",
             # The pivot renewal's rebuild set plus the knob stack's and the
@@ -3575,15 +3524,25 @@ def _step_text(
             # #2629 (machinist rule 22): a pass exit to the platen's refit, so
             # the re-face branch after it needs no carried condition.
             f"IF {s('collar-disc-air-inspected', 3)} PASSES, SKIP "
-            f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 18)}.",
+            f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 19)}.",
             "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0).",
+            # Delegated ruling 2026-11-30 (Main), #3902 (pending the owner):
+            # this acceptance carries the locked MHA-PD-29 nut's feeler window
+            # and its tilt on the tail; a short air is first taken out of the
+            # nut's gap, toward the window's floor, the step re-faced only for
+            # what the gap cannot give.
+            f"IF THE NUT GAP (SLEEVE REARWARD) LESS "
+            f"({steps.COLLAR_DISC_AIR_TEXT.split()[0]} LESS "
+            f"{s('collar-disc-air-inspected', 5)}) IS "
+            f"{steps.inch_text(cluster_fit.FLOAT_RANGE[0], 3)} OR MORE, RE-SET THE NUT TO "
+            f"IT AS {s('front-nut-locked', 0)}-{s('front-nut-locked', 4)} AND REPEAT FROM "
+            f"{s('collar-disc-air-inspected', 2)}.",
             knob_stack_off,
             # The pressed collar overlaps the disc, so the cluster comes off
             # only with the shaft out (#3902).
             knob_cup_off_cited,
             knob_shaft_out,
-            f"STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
-            f"{s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
+            f"{cluster_stripped}.",
             f"SLIDE THE HUB AND DISC OFF THE {n['pd-transgear-feed-pinion']} NOSE "
             f"AS ONE, THEIR SCREWS LEFT IN, THE {hub_screw} SCREW SLACKENED.",
             # The feeler check carries every feeler-accepted collar-air source:
@@ -3614,7 +3573,7 @@ def _step_text(
             "RE-DRILL THE HUB'S OIL HOLE INTO THE SLEEVE'S HOLE, AS STEP "
             f"{steps.step_number('oil-hole-drilled')}.",
             f"REPEAT STEPS {steps.step_number('disc-cluster-hung')}-"
-            f"{steps.step_number('disc-cluster-shimmed')} AND {knob_shaft_refit}.",
+            f"{steps.step_number('front-nut-locked')} AND {knob_shaft_refit}.",
             f"REPEAT {s('collar-disc-air-inspected', 2)}-"
             f"{s('collar-disc-air-inspected', 3)}.",
             # #3107 (Codjiflo P3 on 3e6318a026): each re-face takes the read
@@ -3622,9 +3581,28 @@ def _step_text(
             f"IF {s('collar-disc-air-inspected', 3)} STILL FAILS, REPEAT FROM "
             f"{s('collar-disc-air-inspected', 5)}.",
             f"REFIT THE PLATEN PER {s('platen-hung', 9)}-{s('guide-locks-set', 3)}.",
-            f"IF {s('collar-disc-air-inspected', 12)} RE-FACED THE STEP, REPEAT "
+            f"IF {s('collar-disc-air-inspected', 13)} RE-FACED THE STEP, REPEAT "
             f"{s('loaded-rack-geometry-checked', 1)}-"
             f"{s('loaded-rack-geometry-checked', 4)}.",
+        ),
+        # Delegated ruling 2026-11-30 (Main), #3902 (pending the owner): the
+        # hub's rock on the boss is a residual of its set screw's setting
+        # (tolerance-policy.md basis after_setting, owner ruling 2026-11-24),
+        # so MHA-PD-00 accepts the disc-to-platen air on the feeler set's
+        # thinnest leaf that proves the air's floor (D10) at its least
+        # (pd_paper_drive_assembly_steps.PLATEN_AIR_LEAF_MM). The leaf goes in from
+        # above: the disc's top rim overlaps the platen's front face below
+        # the paper, with nothing else between them (test_pd_paper_drive_
+        # assembly_stack). A nip once a disc turn is the disc's mount, re-set
+        # as the hub was; a nip all round is the platen's float on its locks.
+        "platen-air-accepted": (
+            "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN.",
+            f"CHECK {row_cite('platen-air')}: A {steps.PLATEN_AIR_LEAF_TEXT} FEELER, "
+            "SLIPPED DOWN THE PLATEN'S FACE BEHIND THE DISC'S TOP RIM, PASSES ALL ROUND.",
+            "IF NIPPED ONCE A TURN, SLACKEN THE HUB SCREW, RESEAT AS "
+            f"{s('disc-cluster-assembled', 1)}-{s('disc-cluster-assembled', 3)}; IF ALL "
+            f"ROUND, CHECK THE LOCK GAPS (STEP {steps.step_number('lock-gaps-checked')}); "
+            f"REPEAT FROM {s('platen-air-accepted', 0)}.",
         ),
         "fitup-accepted": (
             f"CHECK, IN STEP {pose}'S POSE, THE {knob}, HELD BACK ON ITS SEAT: ITS "
@@ -3642,7 +3620,7 @@ def _step_text(
             "CHECK: RAISED AND RELEASED, THE ARM SWINGS FREE ON ITS PIVOT.",
             f"LATCH THE ARM: LIFT IT UNTIL THE {n['pd-vn-transgear-latch-pin']} PIN "
             f"SNAPS INTO THE {n['pd-latch-hook']} HOOK'S PIN HOLE.",
-            f"CHECK: THE RING GAP READS {CLUSTER_FLOAT_VIEW_NAME} ON FEELERS.",
+            f"CHECK: THE NUT GAP READS {CLUSTER_FLOAT_VIEW_NAME} {row_cite('nut-gap')}.",
             "CHECK: THE DISC TURNS FREE.",
             "CHECK: COLLAR TO DISC CLEARANCE "
             f"{steps.COLLAR_DISC_AIR_TEXT}, AS "
@@ -3667,15 +3645,13 @@ def _step_text(
             f"AS {s('collar-shoulder-seated', 19)}-{s('collar-shoulder-seated', 20)}.",
             f"IF {s('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO {pivot_remedied}.",
             f"IF A {s('hanger-pivoted', 12)}-{s('hanger-pivoted', 14)} CHECK THEN FAILS, "
-            f"DO {s('collar-disc-air-inspected', 6)}-{s('collar-disc-air-inspected', 8)}, "
+            f"DO {s('collar-disc-air-inspected', 7)}-{s('collar-disc-air-inspected', 9)}, "
             f"THEN {s('fitup-mesh-remedied', 16)}-{s('fitup-mesh-remedied', 20)}.",
             f"FOR {s('fitup-accepted', 5)}, REPEAT {s('hook-pin-hole-match-drilled', 8)}-"
             f"{s('hook-pin-hole-match-drilled', 10)}, THEN FROM STEP {pose}.",
-            f"IF {s('fitup-accepted', 7)} OR {s('fitup-accepted', 8)} FAILS, DO "
-            f"{s('collar-disc-air-inspected', 6)}-{s('collar-disc-air-inspected', 8)}.",
-            f"FOR EITHER, REPEAT STEP {steps.step_number('disc-cluster-shimmed')} AND "
-            f"{knob_shaft_refit}, THEN FROM STEP "
-            f"{steps.step_number('collar-disc-air-inspected')}.",
+            f"IF {s('fitup-accepted', 7)} OR {s('fitup-accepted', 8)} FAILS, REPEAT "
+            f"STEP {steps.step_number('front-nut-locked')}, ITS SCREW OUT FIRST, THEN "
+            f"FROM STEP {steps.step_number('collar-disc-air-inspected')}.",
             f"IF {s('fitup-accepted', 9)} FAILS, REPEAT STEP "
             f"{steps.step_number('collar-disc-air-inspected')}.",
         ),
@@ -3852,6 +3828,15 @@ def setting_table_rows(
             DISC_SCREW_TIP_TEXT,
             "STRAIGHTEDGE LIES FLAT",
         ),
+        # Owner ruling 2026-11-30 (#3902, design F): set on the shop's
+        # Pittsburgh feeler set, read again after the lock and at acceptance.
+        "nut-gap": (
+            f"{s('front-nut-locked', 0)}, {s('front-nut-locked', 3)}, "
+            f"{s('fitup-accepted', 7)}",
+            f"{n['pd-transgear-front-nut']} NUT GAP, WASHER TO NUT, SLEEVE REARWARD",
+            steps.NUT_GAP_TEXT,
+            "FEELERS",
+        ),
         "collar-pilot": (
             s("pilot-faced-to-fit", 0),
             f"COLLAR PILOT PROUD OF EACH {n['pd-transgear-removable']} WHEEL",
@@ -3900,6 +3885,15 @@ def setting_table_rows(
             f"{s('collar-disc-air-inspected', 3)}, {s('fitup-accepted', 9)}",
             "COLLAR TO DISC, ALL ROUND THE OVERLAP",
             steps.COLLAR_DISC_AIR_TEXT,
+            "FEELER",
+        ),
+        # Delegated ruling 2026-11-30 (Main), #3902: the disc-to-platen air,
+        # over its floor (pd_cluster_air.PLATEN_AIR_MIN), on the set's
+        # thinnest leaf that proves that floor at its least.
+        "platen-air": (
+            s("platen-air-accepted", 1),
+            "DISC REAR FACE TO PLATEN, SLEEVE REARWARD, ONE DISC TURN",
+            f"{steps.PLATEN_AIR_LEAF_TEXT} PASSES",
             "FEELER",
         ),
         "knob-end-float": (
@@ -4167,8 +4161,7 @@ ASSEMBLED_CAPTIONS = {
                 textwrap.wrap(
                     f"ISOMETRIC{_scale_suffix(scale, SHEET_SCALES['ASSEMBLED VIEWS'])}: THE "
                     f"{sprocket_name(_SPARE_CONFIGS[0])} ON THE BASE DECK IS A "
-                    f"SPARE, STORED LOOSE WITH THE SPARE "
-                    f"{_N['pd-vn-transgear-cluster-shim']} SHIMS IN ITS BORE; "
+                    f"SPARE, STORED LOOSE; "
                     f"THE {sprocket_name(sprocket.KNOB_CONFIG, numbered=False)} IS ON "
                     f"THE KNOB, THE {sprocket.CRANK_TEETH}-TOOTH ON THE "
                     "CRANK. PLATEN AND SUPPORT ITEMS: SHEET "
@@ -5028,7 +5021,7 @@ def _place_assembled_sheet(adapter: Any) -> Any:
             view = set_drawing_view_instance_visibility(
                 adapter,
                 view,
-                frozenset({SPARE_INSTANCE, *SPARE_SHIM_INSTANCES}),
+                frozenset({SPARE_INSTANCE}),
                 mode="hide",
                 label=f"paper drive {orientation} spare",
             )
@@ -5817,8 +5810,8 @@ def _place_knob_setting_view(adapter: Any) -> None:
 
 def _place_cluster_float_view(adapter: Any) -> None:
     """Sheet 6's DETAIL E: the pin's front end from the side at 5:1, cropped on
-    the ring gap, carrying the assembly's shimmed ring-gap window
-    (pd_paper_drive_cluster_float_spec) that the shimming step cites."""
+    the nut gap, carrying the assembly's set nut-gap window
+    (pd_paper_drive_cluster_float_spec) that the nut-setting step cites."""
     label = "cluster float view"
     _activate_sheet(adapter, CLUSTER_FLOAT_SHEET)
     view = _early_bound(
@@ -5837,7 +5830,7 @@ def _place_cluster_float_view(adapter: Any) -> None:
         tuple(value / 1000.0 for value in point)
         for point in (CLUSTER_FLOAT_MODEL_CENTRE, cluster_float.TEXT_POINT)
     )
-    names = ("ring gap centre", "ring gap text")
+    names = ("nut gap centre", "nut gap text")
     centre = model_points_in_view(adapter, view, model[:1], label=label, names=names[:1])[0]
     _shift_view(
         adapter,
@@ -5847,7 +5840,7 @@ def _place_cluster_float_view(adapter: Any) -> None:
     )
     centre, text = model_points_in_view(adapter, view, model, label=label, names=names)
     if math.dist(centre, CLUSTER_FLOAT_CENTER) > 1e-4:
-        raise RuntimeError(f"{label}: the ring gap sits at {centre!r}")
+        raise RuntimeError(f"{label}: the nut gap sits at {centre!r}")
     _crop_to_circle(
         adapter, view, CLUSTER_FLOAT_CENTER, CLUSTER_FLOAT_RADIUS, label=label
     )
@@ -5878,7 +5871,7 @@ def _place_cluster_float_view(adapter: Any) -> None:
     )
     display.ArrowSide = CLUSTER_FLOAT_ARROWS_OUTSIDE
     if int(display.ArrowSide) != CLUSTER_FLOAT_ARROWS_OUTSIDE:
-        raise RuntimeError(f"{label}: the ring gap kept its arrows inside")
+        raise RuntimeError(f"{label}: the nut gap kept its arrows inside")
     rebuild_drawing(adapter, label=f"{label} arrows")
     _place_sheet_note(
         adapter,

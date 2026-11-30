@@ -113,10 +113,11 @@ CONTRACT_TRANSGEAR_QUANTITIES = {
     "pd-transgear-rear-bushing": 1,
     "pd-transgear-feed-pinion": 1,
     "pd-transgear-disc-hub": 1,
-    "pd-vn-transgear-hub-set-screw": 1,
-    "pd-transgear-front-bushing": 1,
-    "pd-vn-transgear-retaining-ring": 1,
-    "pd-vn-transgear-cluster-shim": cluster_fit.SHIM_COUNT_MAX,
+    # Owner ruling 2026-11-30 (#3902, design F): the second MHA-PD-VN-73 locks
+    # the MHA-PD-29 nut, which sits on the MHA-PD-30 washer's far side.
+    "pd-vn-transgear-hub-set-screw": 2,
+    "pd-transgear-thrust-washer": 1,
+    "pd-transgear-front-nut": 1,
     "pd-rack-pinion": 1,
     "sh-vn-fillister-screw-91794a055": 3,
     "pd-transgear-knob-shaft": 1,
@@ -139,6 +140,10 @@ RETIRED_FAMILIES = {
     "pd-latch-hook-bracket",
     "vn-latch-hook-rivet",
     "vn-transgear-collar-cross-pin",
+    # Owner ruling 2026-11-30 (#3902, design F).
+    "pd-transgear-front-bushing",
+    "pd-vn-transgear-retaining-ring",
+    "pd-vn-transgear-cluster-shim",
 }
 
 
@@ -524,11 +529,11 @@ def test_a_feed_sleeve_found_outside_after_hanging_has_a_renewal_route() -> None
     assert meshed[route : route + 4] == (
         f"FOR A {sleeve} FOUND OUTSIDE, STRIP THE CLUSTER "
         f"({drawing.sub_step('disc-cluster-hung', 4)} BACK TO "
-        f"{drawing.sub_step('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
+        f"{drawing.sub_step('disc-cluster-hung', 1)}).",
         f"FOR IT, DO {drawing.sub_step('trial-mesh-parts-renewed', 2)}-"
         f"{drawing.sub_step('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
-        f"{steps.step_number('disc-cluster-shimmed')}.",
+        f"{steps.step_number('front-nut-locked')}.",
         f"FOR IT, REPEAT FROM {drawing.sub_step('hanger-meshed', 0)}.",
     )
     # The sub-steps it names slide the sleeve off and fit a new one; the
@@ -1068,18 +1073,11 @@ def test_the_feed_setup_reference_uses_the_selected_ratios_and_reference_pitch()
     assert "30DP" not in text and "%" not in text
 
 
-def _transgear_drawn_count(stem: str) -> int:
-    """The transgear views draw the stacked shims, not the kit's spares."""
-    if stem == "pd-vn-transgear-cluster-shim":
-        return cluster_fit.SHIM_COUNT_MODEL
-    return CONTRACT_TRANSGEAR_QUANTITIES[stem]
-
-
 def test_sheet_two_shows_and_balloons_exactly_the_transgear() -> None:
     expected = {
         f"{stem}-{index}"
         for stem in CONTRACT_TRANSGEAR_QUANTITIES
-        for index in range(1, _transgear_drawn_count(stem) + 1)
+        for index in range(1, CONTRACT_TRANSGEAR_QUANTITIES[stem] + 1)
         if stem not in ("pd-transgear-removable", explode.DISC_SCREW)
     } | {"pd-transgear-removable-1", *DISC_SCREW_INSTANCES}
     assert drawing.TRANSGEAR_INSTANCES == expected
@@ -1314,9 +1312,10 @@ def test_the_isometric_ring_pair_from_run_082822_swaps() -> None:
 
 
 # The isometric never balloons these: farm run 20261001T051043622Z found no
-# reachable isometric ink for the sleeve; the pin, front bushing and retaining
-# ring meet on the pin nose; the knob bush stands under the ring and in the
-# arm, the cup screw in the cup (#2425). Sheet 3's explode balloons them.
+# reachable isometric ink for the sleeve; the MHA-PD-30 washer stands behind
+# the MHA-PD-29 nut's equal O.D., the pin under the nut but for its tip
+# (#3902, design F); the knob bush stands under the ring and in the arm, the
+# cup screw in the cup (#2425). Sheet 3's explode balloons them.
 HIDDEN_BY_THE_ISOMETRIC = {
     "pd-transgear-feed-pinion",
     "pd-transgear-knob-shaft",
@@ -1329,10 +1328,8 @@ HIDDEN_BY_THE_ISOMETRIC = {
     "pd-vn-transgear-latch-pin",
     "pd-transgear-rear-bushing",
     "pd-transgear-pin",
-    "pd-transgear-front-bushing",
-    "pd-vn-transgear-retaining-ring",
-    "pd-vn-transgear-cluster-shim",
-    # #3902: under the hub's base step.
+    "pd-transgear-thrust-washer",
+    # #3902: under the hub's base step, and in the nut's tap under its O.D.
     "pd-vn-transgear-hub-set-screw",
 }
 # Hidden in the arm's counterbore from the isometric; Section A-A balloons it.
@@ -1372,7 +1369,7 @@ def test_each_transgear_family_balloons_once_on_the_view_that_shows_it() -> None
     assert drawing.TRANSGEAR_EXPLODED_INSTANCES == {
         f"{stem}-{index}"
         for stem in exploded_stems - {"pd-transgear-removable", explode.DISC_SCREW}
-        for index in range(1, _transgear_drawn_count(stem) + 1)
+        for index in range(1, CONTRACT_TRANSGEAR_QUANTITIES[stem] + 1)
     } | {explode.KNOB_WHEEL_INSTANCE, *DISC_SCREW_INSTANCES}
     assert drawing.TRANSGEAR_EXPLODED_INSTANCES <= drawing.TRANSGEAR_INSTANCES
     # The pivot stack is SECTION A-A's; the latch hook stays on the bar.
@@ -1788,10 +1785,28 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
     assert texts[4] == (
         f"IF {drawing.sub_step('collar-disc-air-inspected', 3)} PASSES, SKIP "
         f"{drawing.sub_step('collar-disc-air-inspected', 5)}-"
-        f"{drawing.sub_step('collar-disc-air-inspected', 18)}."
+        f"{drawing.sub_step('collar-disc-air-inspected', 19)}."
     )
     assert texts[5] == "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0)."
-    assert texts[19].startswith("REFIT THE PLATEN PER ")
+    # Delegated ruling 2026-11-30 (Main), #3902 (1): the acceptance follows
+    # the nut's lock and carries its window and tilt; a short air re-sets the
+    # nut toward the window's .008 while the gap allows, the step re-faced
+    # only for the rest.
+    nut_reset = " ".join(texts[6].split())
+    assert nut_reset.startswith("IF THE NUT GAP ")
+    assert f"({feeler} LESS {drawing.sub_step('collar-disc-air-inspected', 5)})" in nut_reset
+    assert f"IS {steps.inch_text(cluster_fit.FLOAT_RANGE[0], 3)} OR MORE" in nut_reset
+    assert (
+        f"AS {drawing.sub_step('front-nut-locked', 0)}-"
+        f"{drawing.sub_step('front-nut-locked', 4)}" in nut_reset
+    )
+    assert nut_reset.endswith(
+        f"REPEAT FROM {drawing.sub_step('collar-disc-air-inspected', 2)}."
+    )
+    assert steps.step_number("front-nut-locked") < steps.step_number(
+        "collar-disc-air-inspected"
+    )
+    assert texts[20].startswith("REFIT THE PLATEN PER ")
     read = drawing.sub_step("collar-disc-air-inspected", 5)
     assert (
         f"RE-FACE THE {_number('pd-transgear-feed-pinion')} STEP FACE SQUARE BY "
@@ -1816,7 +1831,7 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
         f"{read}."
     )
     assert texts[-1].startswith(
-        f"IF {drawing.sub_step('collar-disc-air-inspected', 12)} RE-FACED THE STEP, REPEAT "
+        f"IF {drawing.sub_step('collar-disc-air-inspected', 13)} RE-FACED THE STEP, REPEAT "
     )
     assert steps.COLLAR_DISC_AIR_MIN == collar.COLLAR_DISC_AIR_MIN
     assert steps.COLLAR_DISC_AIR_TEXT in _step_body("fitup-accepted")
@@ -1824,6 +1839,7 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
         "hook-pin-hole-match-drilled",
         "collar-shoulder-seated",
         "collar-disc-air-inspected",
+        "platen-air-accepted",
         "fitup-accepted",
         "chain-closed",
     )
@@ -2126,7 +2142,7 @@ def test_the_collar_is_faced_and_shoulder_seated_before_stud_cut_and_acceptance(
 
 def test_the_cluster_float_and_pin_bands_print_their_spec_ranges() -> None:
     accepted = _step_body("fitup-accepted")
-    assert f"RING GAP READS {drawing.CLUSTER_FLOAT_VIEW_NAME}" in accepted
+    assert f"NUT GAP READS {drawing.CLUSTER_FLOAT_VIEW_NAME}" in accepted
     assert "DISC TURNS FREE" in accepted
     # Each press step prints its setting detail's limits: the part specs'
     # window rounded inward to the .001 grid and no narrower, so no
@@ -2174,105 +2190,64 @@ def test_an_over_pressed_or_slipping_latch_dowel_is_remade_with_its_arm() -> Non
     assert all(key != "latch-pin-pressed" for key, _ in drawing.LOCTITE_638_SUB_STEPS)
 
 
-def test_the_cluster_is_shimmed_to_view_e_after_it_is_hung() -> None:
-    """#2124: the ring gap is set with shims under the rear bushing to VIEW
-    E's model dimension; the step prints no value, and the window passes
-    every shimmed cluster and holds the floor."""
+def test_the_nut_is_set_and_locked_to_view_e_after_it_is_hung() -> None:
+    """Owner ruling 2026-11-30 (#3902, design F): the MHA-PD-29 nut is run up
+    by pin spanner to DETAIL E's feeler gap off the MHA-PD-30 washer, the
+    cluster pushed rearward, then locked by a second MHA-PD-VN-73 in a spot
+    drilled on the tail through its tap, and the gap read again. The step
+    prints no value; the window passes every set cluster and holds the
+    floor. Dismantling backs the set screw out, then spins the nut off."""
     import pd_paper_drive_cluster_float_spec as cluster_float
+    import pd_transgear_front_nut_spec as front_nut
 
     assert steps.step_number("disc-cluster-hung") + 1 == steps.step_number(
-        "disc-cluster-shimmed"
+        "front-nut-locked"
     )
-    shimmed = _step_body("disc-cluster-shimmed")
-    assert drawing._N["pd-vn-transgear-cluster-shim"] in shimmed
-    assert drawing._N["pd-transgear-rear-bushing"] in shimmed
-    assert drawing.CLUSTER_FLOAT_VIEW_NAME in shimmed and "FEELER" in shimmed
-    # Codjiflo (#2124): the gap is read with the ring on the groove's load
-    # wall, where transgear_cluster_fit puts it, not loose in its play.
-    assert "RING ON ITS GROOVE'S FRONT WALL" in " ".join(shimmed.split())
-    # DETAIL E's window prints there only; the step's one value at its floor
-    # is the bare gap's range below.
-    assert f"{disc.inch_text(cluster_fit.END_FLOAT_MIN, 3)} +" not in shimmed
-    # Codjiflo and machinist review (#2124): the step gives the fit-up's
-    # most shims, and the BOM's QTY is the whole kit, the stack's nominal
-    # shims plus the spares the model stores in the spare sprocket's bore.
-    low_count, high_count = cluster_fit.SHIM_COUNT_RANGE
-    assert f"UP TO {high_count} IN ALL" in " ".join(shimmed.split())
-    # Rounds 9-10: the gap is corrected either way, one action a sub-step. The
-    # bare stack is never under the window (transgear_cluster_fit), so an
-    # under gap is an overshoot and one shim comes off; shims target the
-    # window's middle. The check is the reading alone, and the sub-step after
-    # it names the reading it passes on (integration review at 8fb7fb46f7).
-    flat = " ".join(shimmed.split())
+    texts = drawing._step_text(operating_domain=_unit_operating_domain())
+    hung = [" ".join(text.split()) for text in texts["disc-cluster-hung"]]
+    nut, washer = _number("pd-transgear-front-nut"), _number("pd-transgear-thrust-washer")
+    assert hung[3].startswith(f"FIT THE {washer} WASHER ON THE PIN, ON THE SLEEVE'S NOSE")
+    assert hung[4].startswith(f"RUN THE {nut} NUT ONTO THE TAIL")
+    assert "OFF: SET SCREW OUT, THEN SPIN IT OFF BY PIN SPANNER" in hung[4]
+    locked = [" ".join(text.split()) for text in texts["front-nut-locked"]]
     view = drawing.CLUSTER_FLOAT_VIEW_NAME
-    next_step = steps.step_number("disc-cluster-shimmed") + 1
-    assert "NEVER READS UNDER" not in flat
-    assert f"THE GAP READS {view} (SHEET " in flat
-    assert f"IF THE GAP READS {view}, GO TO STEP {next_step}." in flat
-    assert "IF IT DOES" not in flat
-    assert "IF IT READ UNDER, TAKE ONE SHIM OFF." in flat
-    middle = disc.inch_text(sum(cluster_fit.RING_FLOAT_RANGE) / 2.0, 3)
-    shim = disc.inch_text(cluster_fit.SHIM.THICKNESS, 3)
-    assert f"ONE PER {shim} OVER {middle} TO THE NEAREST" in flat
-    assert cluster_fit.RING_FLOAT_RANGE[0] < sum(cluster_fit.RING_FLOAT_RANGE) / 2.0
-    assert cluster_fit.UNSHIMMED_FLOAT_RANGE[0] >= cluster_fit.RING_FLOAT_RANGE[0]
-    assert high_count <= cluster_fit.SHIM_COUNT_MAX
-    # The sheet shows the loop closes (review of the DETAIL E rename): the
-    # bare gap's printed range, the shim's thickness, and that range's floor
-    # in the window while its top, less the most shims at their thinnest,
-    # reaches the window.
-    assert "(WITH NO SHIMS IT READS .009 TO .031)." in flat
-    assert (
-        f"ADD {disc.inch_text(cluster_fit.SHIM.THICKNESS, 3)} "
-        f"{drawing._N['pd-vn-transgear-cluster-shim']} SHIMS" in flat
+    run_up, spot, screw, check, redo = locked
+    assert run_up.startswith("SLEEVE REARWARD, ") and "BY PIN SPANNER" in run_up
+    assert f"THE GAP READS {view} (SHEET " in run_up and "ON FEELERS" in run_up
+    assert f"{front_nut.SPOT_DRILL} DRILL, PIN VISE" in spot
+    assert f"{steps.inch_text(front_nut.SPOT_DEPTH, 2)} DEEP" in spot
+    assert f"{front_nut.SET_SCREW_THREAD} TAP" in spot
+    assert screw.startswith(f"SET A {front_nut.SET_SCREW_NUMBER} IN THE TAP, CUP IN THE SPOT")
+    assert screw.endswith(f"TO {drawing.HUB_SET_SCREW_TORQUE_TEXT}.")
+    assert check.startswith(f"CHECK: THE GAP STILL READS {view}")
+    assert redo == (
+        f"IF NOT, BACK OUT THE SCREW AND REPEAT FROM "
+        f"{drawing.sub_step('front-nut-locked', 0)}."
     )
-    bare_low, bare_high = 0.009 * 25.4, 0.031 * 25.4
-    assert bare_low <= cluster_fit.UNSHIMMED_FLOAT_RANGE[0]
-    assert cluster_fit.UNSHIMMED_FLOAT_RANGE[1] <= bare_high
-    assert bare_low >= cluster_fit.RING_FLOAT_RANGE[0] - 1e-9
-    assert bare_high - high_count * cluster_fit.SHIM.THICKNESS_MIN <= cluster_fit.RING_FLOAT_RANGE[1]
-    description = drawing.BOM_DESCRIPTIONS["pd-vn-transgear-cluster-shim"]
-    assert "SUPPLY" not in description
-    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-cluster-shim"] == (
-        cluster_fit.SHIM_COUNT_MAX
-    )
-    assert len(assembly.CLUSTER_SHIM_Z0S) == cluster_fit.SHIM_COUNT_MODEL
-    spares = cluster_fit.SHIM_COUNT_MAX - cluster_fit.SHIM_COUNT_MODEL
-    assert len(assembly.SPARE_SHIM_Y0S) == len(drawing.SPARE_SHIM_INSTANCES) == spares
-    stacked = {
-        name
-        for name in drawing.TRANSGEAR_INSTANCES
-        if name.startswith("pd-vn-transgear-cluster-shim-")
-    }
-    assert len(stacked) == cluster_fit.SHIM_COUNT_MODEL
-    assert not stacked & drawing.SPARE_SHIM_INSTANCES
-    # In the spare's bore, clear of its wall.
-    import pd_transgear_removable_spec as removable
-    import pd_vn_transgear_cluster_shim_spec as shim
-
-    assert shim.OD < removable.BORE_DIA
+    # DETAIL E and the setting table print the window; the step does not.
+    assert steps.NUT_GAP_TEXT == ".008 TO .014"
+    assert steps.NUT_GAP_TEXT not in " ".join(locked)
     low = cluster_float.NOMINAL_MM
     high = low + cluster_float.TOLERANCE_MM[1]
     assert cluster_float.TOLERANCE_MM[0] == 0.0
-    assert low == cluster_fit.END_FLOAT_MIN == cluster_fit.RING_FLOAT_RANGE[0]
-    assert (
-        cluster_fit.RING_FLOAT_RANGE[1] <= high < cluster_fit.RING_FLOAT_RANGE[1] + 0.0254
-    )
+    assert low == cluster_fit.END_FLOAT_MIN == cluster_fit.FLOAT_RANGE[0]
+    assert high == pytest.approx(cluster_fit.FLOAT_RANGE[1])
     assert cluster_float.DRAWING_DIMENSIONS == {
         cluster_float.FEATURE: {cluster_float.DIMENSION}
     }
+    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-hub-set-screw"] == 2
 
 
-def test_view_e_text_stands_forward_of_the_ring_over_the_bare_pin() -> None:
-    """The ring gap's text sits ahead of the ring (machine -Z), above the
-    ring's rim, where only the pin's shank runs below it: no bushing outline,
-    chamfer or extension line crosses it.  The circle still frames it."""
+def test_view_e_text_stands_forward_of_the_nut_rear_face_above_the_nut() -> None:
+    """The nut gap's text sits ahead of the nut's rear face (machine -Z),
+    above the nut's O.D., clear of the gap's extension lines and the washer's
+    outline.  The circle still frames it."""
     import pd_paper_drive_cluster_float_spec as cluster_float
-    import pd_vn_transgear_retaining_ring_spec as ring
+    import pd_transgear_front_nut_spec as front_nut
 
     _, y, z = cluster_float.TEXT_POINT
-    assert z < cluster_fit.RING_FRONT_Z - 2.0
-    assert y - cluster_float.AXIS_XY[1] > ring.OD / 2.0 + 0.5
+    assert z < cluster_fit.NUT_REAR_Z - 2.0
+    assert y - cluster_float.AXIS_XY[1] > front_nut.OD / 2.0 + 0.5
     reach = math.dist((y, z), drawing.CLUSTER_FLOAT_MODEL_CENTRE[1:])
     assert reach * drawing._CLUSTER_FLOAT_M_PER_MM < drawing.CLUSTER_FLOAT_RADIUS
 
@@ -2280,7 +2255,6 @@ def test_view_e_text_stands_forward_of_the_ring_over_the_bare_pin() -> None:
 def test_nothing_in_the_disc_cluster_is_faced_at_assembly() -> None:
     for key in (
         "hub-faced-to-nose",
-        "front-bushing-faced-to-fit",
         "rear-bushing-faced-to-fit",
     ):
         assert key not in steps.SEQUENCE
@@ -2288,22 +2262,20 @@ def test_nothing_in_the_disc_cluster_is_faced_at_assembly() -> None:
     assert "collar-rear-faced-to-fit" in steps.SEQUENCE
     assert "collar-disc-air-inspected" in steps.SEQUENCE
     hub = drawing._N["pd-transgear-disc-hub"]
-    bushings = (
-        drawing._N["pd-transgear-front-bushing"],
-        drawing._N["pd-transgear-rear-bushing"],
-    )
+    bushing = drawing._N["pd-transgear-rear-bushing"]
+    nut = drawing._N["pd-transgear-front-nut"]
+    washer = drawing._N["pd-transgear-thrust-washer"]
     for key in steps.SEQUENCE:
         body = _step_body(key)
-        assert "BLANK" not in body or not any(n in body for n in bushings), key
+        assert "BLANK" not in body or bushing not in body, key
         if "FACE" not in body:
             continue
-        for number in (hub, *bushings):
+        for number in (hub, bushing, nut, washer):
             assert f"FACE THE {number}" not in body, key
     hung = _step_body("disc-cluster-hung")
     assert "OIL THE PIN" in hung
-    for number in bushings:
+    for number in (bushing, washer, nut):
         assert number in hung
-    assert f"TRAPPING THE {drawing._N['pd-transgear-disc-hub']} HUB" in hung
     accepted = _step_body("fitup-accepted")
     assert f"STEP {steps.step_number('collar-disc-air-inspected')}" in accepted
     assert steps.step_number("disc-cluster-assembled") + 1 == steps.step_number(
@@ -2779,36 +2751,46 @@ def test_the_transgear_explode_moves_the_knob_wheel_but_not_the_crank_wheel() ->
     assert stems <= set(CONTRACT_TRANSGEAR_QUANTITIES)
     assert "pd-transgear-arm-1" not in moved
     # Every part moves along one machine axis, so it stays on its own axis
-    # seen from above; the cup pin leaves along X, out of its cross hole, and
-    # the hub's set screw along -Y, out of its tap (#3902).
+    # seen from above; the cup pin leaves along X, out of its cross hole, the
+    # hub's set screw along -Y, out of its tap (#3902), and the nut's along +Y
+    # (owner ruling 2026-11-30, #3902, design F).
     off_axis = {
         "cup pin out of the cup": "x",
         "hub set screw out": "y",
+        "nut set screw out": "y",
     }
     for step, _names in transgear:
         assert step.axis == off_axis.get(step.label, "z")
 
 
-def test_the_cluster_explode_spreads_pin_shims_bushing_and_sleeve_in_order() -> None:
-    """Round 11: along the pin, rear to front, the pin's head, the shims,
-    the rear bushing and the sleeve each stand a clear gap from the next."""
+def test_the_cluster_explode_spreads_the_cluster_along_the_pin_in_order() -> None:
+    """Round 11: along the pin, rear to front, the pin's head, the rear
+    bushing and the sleeve each stand a clear gap from the next; ahead of the
+    hub, the MHA-PD-30 washer and the MHA-PD-29 nut (owner ruling 2026-11-30,
+    #3902, design F) stand clear of the hub, of each other and of the pin's
+    tip."""
+    import pd_transgear_thrust_washer_spec as thrust_washer
 
     def throw(stem: str) -> float:
         return sum(s.distance_mm for s in explode.TRANSGEAR_STEPS if stem in s.stems)
 
     head = cluster_fit.ARM_REAR_Z + throw("pd-transgear-pin")
-    shims = throw("pd-vn-transgear-cluster-shim")
-    shims_rear = cluster_fit.SHIM_REAR_Z + shims
-    shims_front = cluster_fit.SHIM_REAR_Z - cluster_fit.SHIM_STACK_MODEL + shims
     bushing = throw("pd-transgear-rear-bushing")
     bushing_rear = cluster_fit.REAR_BUSHING_REAR_Z + bushing
     bushing_front = cluster_fit.SLEEVE_REAR_Z + bushing
     sleeve_rear = cluster_fit.SLEEVE_REAR_Z + throw("pd-transgear-feed-pinion")
-    gaps = (head - shims_rear, shims_front - bushing_rear, bushing_front - sleeve_rear)
+    gaps = (head - bushing_rear, bushing_front - sleeve_rear)
     assert all(gap >= 5.0 for gap in gaps), gaps
-    # The disc and everything ahead of it keep their places off the sleeve.
+    hub_front = cluster_fit.HUB_FRONT_Z + throw("pd-transgear-disc-hub")
+    washer = throw("pd-transgear-thrust-washer")
+    washer_rear = cluster_fit.WASHER_REAR_Z + washer
+    washer_front = washer_rear - thrust_washer.THICKNESS
+    nut_rear = cluster_fit.NUT_REAR_Z + throw("pd-transgear-front-nut")
+    tip = cluster_pin.TIP_MACHINE_Z + throw("pd-transgear-pin")
+    gaps = (hub_front - washer_rear, washer_front - nut_rear, tip - washer_rear)
+    assert all(gap >= 5.0 for gap in gaps), gaps
+    # The disc keeps its place off the sleeve.
     assert throw("pd-rack-pinion") == -26.0
-    assert throw("pd-vn-transgear-retaining-ring") == -72.0
 
 
 def test_the_explode_refuses_a_model_missing_a_shown_family() -> None:
@@ -2958,8 +2940,8 @@ def test_no_step_solders_and_the_rack_rework_resets_its_guide() -> None:
     )
     assert crest_row[-1] == "TEST INDICATOR, HEIGHT GAUGE"
     # Every term stacked, the level first set keeps the feed mesh's floor.
-    assert steps.FEED_WORST_CASE_MESH.contact_ratio_min == pytest.approx(1.0275, abs=1e-4)
-    assert steps.FEED_LOOSEST_MESH.contact_ratio_min == pytest.approx(1.1672, abs=1e-4)
+    assert steps.FEED_WORST_CASE_MESH.contact_ratio_min == pytest.approx(1.0228, abs=1e-4)
+    assert steps.FEED_LOOSEST_MESH.contact_ratio_min == pytest.approx(1.1637, abs=1e-4)
     assert steps.FEED_LOOSE_TERMS_MM["rack crest drift along the run"] == pytest.approx(
         2.0 * steps.LEVEL_RACK_CREST_DRIFT * math.tan(math.radians(20.0))
     )
@@ -3036,16 +3018,19 @@ def test_every_screwed_setting_has_a_holding_check() -> None:
     assert len(renewed) == 5
     assert not any("STAKE" in line for line in pivot + renewed)
     accepted = texts["fitup-accepted"]
-    # From 35 the reseat runs; a repeat failure takes the knob stack, its
-    # bonded cup and the pressed shaft off (34G-34J) and rebuilds the arm as
-    # 30S-30W, whose step 17 carries the renewal and the inspection
-    # (Codjiflo P2 on e8b4e199aa).
-    assert "IF 35F FAILS, ARM UNLATCHED, DO 16S-16V AND 16M-16Q." in accepted
+    # From fit-up acceptance the reseat runs; a repeat failure takes the knob
+    # stack, its bonded cup and the pressed shaft off (the collar step's) and
+    # rebuilds the arm as 30S-30W, whose step 17 carries the renewal and the
+    # inspection (Codjiflo P2 on e8b4e199aa).
     sub = drawing.sub_step
     assert (
+        f"IF {sub('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO 16S-16V AND 16M-16Q."
+        in accepted
+    )
+    assert (
         f"IF A {sub('hanger-pivoted', 12)}-{sub('hanger-pivoted', 14)} CHECK THEN "
-        f"FAILS, DO {sub('collar-disc-air-inspected', 6)}-"
-        f"{sub('collar-disc-air-inspected', 8)}, THEN "
+        f"FAILS, DO {sub('collar-disc-air-inspected', 7)}-"
+        f"{sub('collar-disc-air-inspected', 9)}, THEN "
         f"{sub('fitup-mesh-remedied', 16)}-{sub('fitup-mesh-remedied', 20)}."
     ) in accepted
     assert texts["fitup-mesh-remedied"][16].startswith(
@@ -3778,7 +3763,9 @@ def test_the_hub_set_screw_is_seated_on_the_flat_and_slackened_for_remedies() ->
     assert refit in texts["collar-disc-air-inspected"]
     bom = dict(drawing.BOM_PART_NUMBERS)
     assert bom["pd-vn-transgear-hub-set-screw"] == screw
-    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-hub-set-screw"] == 1
+    # Two: the hub's, and the one locking the MHA-PD-29 nut (owner ruling
+    # 2026-11-30, #3902, design F).
+    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-hub-set-screw"] == 2
 
 
 def test_the_collar_is_paired_to_the_knurl_then_faced_and_pressed() -> None:
@@ -3875,14 +3862,22 @@ def test_the_trial_stack_goes_together_at_the_located_step() -> None:
     heights are forward of the arm's rear face, the arm front up."""
     plate = drawing.plate_geometry
     arm_front = steps_arm.THICKNESS
-    # The cluster with no shims, on the rear bushing on the arm's face.
+    # The cluster resting on the rear bushing on the arm's face, no washer or
+    # nut yet (owner ruling 2026-11-30, #3902, design F).
     sleeve_rear = arm_front + cluster_fit.REAR_BUSHING_LENGTH
     disc_front = sleeve_rear + feed_pinion.DISC_FRONT_STATION
     disc_rear = disc_front - disc.FACE_WIDTH
     # The knob shaft's 15T on the loose ring on the bush's hub face (#2425).
     pinion_rear = knob_bush.HUB_LENGTH + cluster_fit.KNOB_RING.LENGTH
     pinion_front = pinion_rear + knob_shaft.FACE_WIDTH
-    slack = cluster_fit.F_BAND + cluster_fit.UNSHIMMED_FLOAT_BAND
+    # The disc's station from the arm's rear face: the arm, the bushing and
+    # the sleeve's disc station, each at its band.
+    slack = (
+        cluster_fit.F_BAND
+        + cluster_fit.AT[2]
+        + cluster_fit.LRB[2]
+        + feed_pinion.DISC_FRONT_STATION_BAND
+    )
     assert pinion_rear + slack < disc_rear and disc_front + slack < pinion_front
     # Nothing stands up into the disc: its own uncut screw tips over the
     # arm's face (they are cut at a later step), and at step 13 the uncut
@@ -5623,6 +5618,34 @@ def test_detail_h_text_stands_clear_of_its_extension_lines() -> None:
     line = drawing.SETTING_DETAILS_BY_LETTER["H"].lines[0]
     assert line.end[2] > line.start[2]
     assert line.text[2] - line.end[2] >= 1.0 + 1.0
+
+
+def test_the_platen_air_is_accepted_on_a_leaf_that_proves_its_floor() -> None:
+    """Delegated ruling 2026-11-30 (Main), #3902 (2): MHA-PD-00 accepts the
+    disc-to-platen air, cluster rearward and the disc turned a full turn, on
+    the .002 leaf (its .0015 least over the .0012 floor) slid down the
+    platen's face behind the disc's top rim; its
+    setting-table row exists and its step cites it, after the collar's
+    acceptance (whose re-face moves the disc) and before the fit-up's."""
+    order = steps.SEQUENCE.index
+    assert (
+        order("front-nut-locked")
+        < order("collar-disc-air-inspected")
+        < order("platen-air-accepted")
+        < order("fitup-accepted")
+    )
+    assert steps.PLATEN_AIR_LEAF_TEXT == ".002"
+    rows = drawing.setting_table_rows(operating_domain=_unit_operating_domain())
+    (row,) = (row for row in rows if row[2].startswith("DISC REAR FACE TO PLATEN"))
+    check = drawing.sub_step("platen-air-accepted", 1)
+    assert row[1] == check
+    assert row[3] == ".002 PASSES" and row[4] == "FEELER"
+    texts = drawing._step_text(operating_domain=_unit_operating_domain())
+    platen = [" ".join(text.split()) for text in texts["platen-air-accepted"]]
+    assert platen[0] == "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN."
+    assert platen[1].startswith(f"CHECK (ROW {row[0]}, SHEET ")
+    assert "A .002 FEELER" in platen[1] and "BEHIND THE DISC'S TOP RIM" in platen[1]
+    assert platen[-1].endswith(f"REPEAT FROM {drawing.sub_step('platen-air-accepted', 0)}.")
 
 
 def test_the_necessity_register_cites_only_steps_and_rows_the_sheet_prints() -> None:

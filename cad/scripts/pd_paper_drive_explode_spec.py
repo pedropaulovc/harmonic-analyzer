@@ -19,8 +19,8 @@ clear in front of its hole. The transgear sheet draws two views of the same
 presentation, the hanger and knob stack in one and the disc cluster in the
 other, so each axis's parts spread along it in the order they go on: the
 cup, plate screws, plate and dowels rearward of the arm, the knob stack
-forward of it, and along the pin the pin and its shims rearward of the
-rear bushing and the cluster forward of it.
+forward of it, and along the pin the pin rearward of the rear bushing and
+the cluster forward of it.
 """
 
 from __future__ import annotations
@@ -130,6 +130,11 @@ SHOWN_STEMS = STATIONARY_STEMS | frozenset(
 
 # The mounted knob wheel; the crank wheel and the spare share its family.
 KNOB_WHEEL_INSTANCE = "pd-transgear-removable-1"
+# The two MHA-PD-VN-73 set screws share a family: the hub's, inserted first,
+# and the MHA-PD-29 front nut's (owner ruling 2026-11-30, #3902, design F).
+# Each moves by its instance, with the part it sits in.
+HUB_SET_SCREW_INSTANCE = "pd-vn-transgear-hub-set-screw-1"
+NUT_SET_SCREW_INSTANCE = "pd-vn-transgear-hub-set-screw-2"
 # Gaps along each axis are a few millimetres between neighbours. The cluster
 # and the knob stack are drawn in separate views, so a wide part (the 120T
 # disc, the hub flange, the T24) never sits over the other axis's parts.
@@ -188,65 +193,73 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         40.0,
     ),
     # The disc cluster along its pin, in the order it goes on, each part a
-    # clear gap from the next (round 11 review: the pin, shims, rear bushing
-    # and sleeve read as one stack): the pin rearward out of the arm (which
-    # the cluster's view does not draw), the MHA-PD-VN-68 shims rearward off
-    # the arm's front face, the MHA-PD-24 rear bushing in place, then the
-    # sleeve with everything on it forward.  The pin's head is the view's
-    # rearmost point, so its throw grows the view's projected box: at 12 mm
-    # the ring stood 147.4 mm tall in a 147.0 mm field (round 12).
+    # clear gap from the next (round 11 review: the pin, rear bushing and
+    # sleeve read as one stack): the pin rearward out of the arm (which
+    # the cluster's view does not draw), the MHA-PD-24 rear bushing in place,
+    # then the sleeve with everything on it forward.  The pin's head is the
+    # view's rearmost point, so its throw grows the view's projected box: at
+    # 12 mm the ring stood 147.4 mm tall in a 147.0 mm field (round 12).
     ExplodeStep("pin rearward", ("pd-transgear-pin",), "z", 4.0),
-    ExplodeStep("shims rearward", ("pd-vn-transgear-cluster-shim",), "z", 5.5),
     ExplodeStep(
         "cluster forward",
         (
             "pd-transgear-feed-pinion",
             "pd-rack-pinion",
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
-            "pd-transgear-front-bushing",
-            "pd-vn-transgear-retaining-ring",
+            "pd-transgear-thrust-washer",
+            "pd-transgear-front-nut",
         ),
         "z",
         -6.0,
+        instances=(HUB_SET_SCREW_INSTANCE, NUT_SET_SCREW_INSTANCE),
     ),
     ExplodeStep(
         "disc off the sleeve",
         (
             "pd-rack-pinion",
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
-            "pd-transgear-front-bushing",
-            "pd-vn-transgear-retaining-ring",
+            "pd-transgear-thrust-washer",
+            "pd-transgear-front-nut",
         ),
         "z",
         -20.0,
+        instances=(HUB_SET_SCREW_INSTANCE, NUT_SET_SCREW_INSTANCE),
     ),
     ExplodeStep(
         "hub off the disc",
         (
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
-            "pd-transgear-front-bushing",
-            "pd-vn-transgear-retaining-ring",
+            "pd-transgear-thrust-washer",
+            "pd-transgear-front-nut",
         ),
         "z",
         -18.0,
+        instances=(HUB_SET_SCREW_INSTANCE, NUT_SET_SCREW_INSTANCE),
     ),
     ExplodeStep("disc screws forward", (DISC_SCREW,), "z", -14.0),
     # #3902: the hub's set screw out of its tap the way it went in, along its
     # own axis (machine -Y, outward from the sleeve's flat), clear of the hub.
-    ExplodeStep("hub set screw out", ("pd-vn-transgear-hub-set-screw",), "y", -10.0),
+    ExplodeStep("hub set screw out", (), "y", -10.0, instances=(HUB_SET_SCREW_INSTANCE,)),
     ExplodeStep(
-        "front bushing forward",
-        ("pd-transgear-front-bushing", "pd-vn-transgear-retaining-ring"),
+        "washer forward",
+        ("pd-transgear-thrust-washer", "pd-transgear-front-nut"),
         "z",
         -18.0,
+        instances=(NUT_SET_SCREW_INSTANCE,),
     ),
-    ExplodeStep("ring forward", ("pd-vn-transgear-retaining-ring",), "z", -10.0),
+    ExplodeStep(
+        "nut forward",
+        ("pd-transgear-front-nut",),
+        "z",
+        -10.0,
+        instances=(NUT_SET_SCREW_INSTANCE,),
+    ),
+    # The nut's set screw out of its tap along its own axis (machine +Y, up
+    # from the tail's spot), clear of the nut.
+    ExplodeStep("nut set screw out", (), "y", 10.0, instances=(NUT_SET_SCREW_INSTANCE,)),
     # The knob stack's front off the shaft's stud: collar with its drive
     # dowels off the knurl it was pressed over, then the knob wheel, then the
     # thumbnut.
@@ -281,11 +294,11 @@ TRANSGEAR_STATIONARY_STEMS = frozenset(
     }
 )
 # Every family the transgear-exploded sheet shows and balloons (the knob
-# wheel by its one instance).
+# wheel and the two set screws by their instances).
 TRANSGEAR_SHOWN_STEMS = (
     TRANSGEAR_STATIONARY_STEMS
     | frozenset(stem for step in TRANSGEAR_STEPS for stem in step.stems)
-    | frozenset({"pd-transgear-removable"})
+    | frozenset({"pd-transgear-removable", "pd-vn-transgear-hub-set-screw"})
 )
 
 EXPLODE_STEPS: tuple[ExplodeStep, ...] = PLATEN_STEPS + TRANSGEAR_STEPS

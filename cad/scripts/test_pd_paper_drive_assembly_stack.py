@@ -44,6 +44,11 @@ import pd_vn_transgear_hub_set_screw_spec as HUB_SET_SCREW
 import pd_vn_transgear_knob_cup_screw_spec as CUP_SCREW
 import sh_vn_sprocket_drive_pin_spec as KNOB_PIN
 import pd_vn_transgear_latch_pin_spec as LATCH_PIN
+import dt_feeler_leaves as LEAVES
+import pd_paper_drive_assembly_steps as STEPS
+import pd_rack_pinion_spec as DISC
+import pd_transgear_front_nut_spec as NUT
+import pd_transgear_thrust_washer_spec as WASHER
 import transgear_cluster_fit as CLUSTER
 import transgear_hanger_joints as HANGER
 
@@ -140,14 +145,17 @@ def _transgear_arm_and_latch(paper) -> None:
 
 
 def _cluster_stack_and_hub_set_screw(paper) -> None:
-    assert (
-        abs(paper.REAR_BUSHING_Z0 - (paper.ARM_Z0 - CLUSTER.SHIM_STACK_MODEL)) <= 1e-9
-    ), "the rear bushing is off the shims on the arm's front face"
+    # Owner ruling 2026-11-30 (#3902, design F): the cluster hangs rearward,
+    # the rear bushing on the arm's front face, the washer on the sleeve's
+    # nose, the nut its model gap ahead of the washer.
+    assert abs(paper.REAR_BUSHING_Z0 - paper.ARM_Z0) <= 1e-9, (
+        "the rear bushing is off the arm's front face"
+    )
     assert abs(paper.DISC_Z0 - CLUSTER.DISC_FRONT_Z) <= 1e-9, (
         "the disc is off the cluster stack's station"
     )
-    assert abs(paper.FRONT_BUSHING_Z0 - CLUSTER.FRONT_BUSHING_REAR_Z) <= 1e-9, (
-        "the front bushing is off the sleeve's nose"
+    assert abs(paper.WASHER_Z0 - (paper.FEED_Z0 - FEED.OVERALL_LENGTH)) <= 1e-9, (
+        "the thrust washer is off the sleeve's nose"
     )
     assert abs(paper.HUB_FRONT_Z - CLUSTER.HUB_FRONT_Z) <= 1e-9, (
         "the hub's front face is off the cluster stack's station"
@@ -156,11 +164,38 @@ def _cluster_stack_and_hub_set_screw(paper) -> None:
         "the hub's spigot end is off the sleeve's step face"
     )
     assert (
-        abs(paper.HUB_FRONT_Z - paper.FRONT_BUSHING_Z0 - CLUSTER.RECESS_NOMINAL) <= 1e-9
+        abs(paper.HUB_FRONT_Z - paper.WASHER_Z0 - CLUSTER.RECESS_NOMINAL) <= 1e-9
     ), "the hub's front face is off its nominal recess behind the nose"
-    assert abs(CLUSTER.RING_FRONT_Z - (paper.PIN_Z0 - PIN.GROOVE_STATION)) <= 1e-9, (
-        "the ring is off the pin groove's load wall"
+    assert (
+        abs(paper.NUT_Z0 - (paper.WASHER_Z0 - WASHER.THICKNESS - CLUSTER.FLOAT_MODEL))
+        <= 1e-9
+    ), "the nut's rear face is off the model gap ahead of the washer"
+    # The tail's shoulder lies inside the washer's bore, so the nut runs on
+    # the tail alone, and the domed tip stands proud of the nut's front face.
+    assert paper.WASHER_Z0 > PIN.TAIL_SHOULDER_MACHINE_Z > paper.NUT_Z0, (
+        "the pin's tail shoulder is not between the nose and the nut"
     )
+    assert (paper.NUT_Z0 - NUT.LENGTH) - PIN.TIP_MACHINE_Z == pytest.approx(
+        NUT.TIP_PROUD
+    ), "the pin's tip is off its stand-out past the nut"
+    # The second MHA-PD-VN-73 (owner ruling 2026-11-30, #3902): radial in the
+    # nut's tap on machine +Y (the nut's local +Y, Ry180 keeps it), its cup
+    # the spot's depth inside the tail's crest, its socket under the nut's
+    # O.D.; the key reaches it clear of the cluster and the knob stack.
+    assert NUT.SET_SCREW_AZIMUTH_DEG == 90.0
+    assert paper.NUT_SET_SCREW_ROT == paper.IDENTITY
+    assert paper.NUT_SET_SCREW_ORIGIN == pytest.approx(
+        (
+            paper.STUD_XY[0],
+            paper.STUD_XY[1] + PIN.TAIL_DIA / 2.0 - NUT.SPOT_DEPTH,
+            paper.NUT_Z0 - NUT.SET_SCREW_STATION,
+        ),
+        abs=1e-9,
+    ), "the nut set screw's cup is off the tail's spot"
+    assert paper.NUT_SET_SCREW_SOCKET_Y - paper.STUD_XY[1] < NUT.OD / 2.0, (
+        "the nut set screw's socket stands past the nut's O.D."
+    )
+    paper._assert_nut_set_screw_access()
     # The MHA-PD-VN-73 set screw (owner ruling 2026-11-29, #3902): on the hub's
     # axis line, its cup on the modelled flat FLAT_TO_AXIS below the axis
     # (contact, no row), its axis running outward along machine -Y.
@@ -278,7 +313,7 @@ def _knob_collar_and_drive_pins(paper) -> None:
     # bush's hub, thrust ring and 15T chain ahead of the arm's rear face.
     # The disc is not fitted to it: the cluster's stack places the disc from the
     # same rear face (transgear_cluster_fit), and the model's m is the cluster
-    # rearward, m_fwd plus the model's shimmed end float.
+    # rearward, m_fwd plus the model's end float at the nut's model gap.
     _F_FROM_ARM_Z = (
         paper.ARM_Z0
         + ARM.THICKNESS
@@ -310,9 +345,9 @@ def _platen_rack_and_chain_air(paper) -> None:
     # The MHA-PD-24 rear bushing's front face to the MHA-PD-26 strip's back face (its
     # Ø9 .X can reach the rack's crests radially): the arm forward on the
     # shortest spacer, the bar thinnest, the strip set rearmost at its widest,
-    # the bushing (and its
-    # shims) following the sleeve forward to the sleeve's most forward rear face,
-    # and the hanger's tilt at the bushing's far rim.
+    # the bushing following the sleeve forward to the sleeve's most forward
+    # rear face (the nut's gap at the window's top), and the hanger's tilt at
+    # the bushing's far rim.
     BUSHING_RACK_AIR_NOMINAL = (
         paper.REAR_BUSHING_Z0 - REAR_BUSHING.LENGTH - paper.RACK_BACK_Z
     )  # 3.03
@@ -321,11 +356,7 @@ def _platen_rack_and_chain_air(paper) -> None:
         - SPACER.LENGTH_BAND
         - BAR.BAR_DEPTH_REACH
         - paper._RACK_BACK_REARWARD_BAND
-        - (
-            CLUSTER.SLEEVE_REAR_FORWARD_FROM_ARM[1]
-            - REAR_BUSHING.LENGTH
-            - CLUSTER.SHIM_STACK_MODEL
-        )
+        - (CLUSTER.SLEEVE_REAR_FORWARD_FROM_ARM[1] - REAR_BUSHING.LENGTH)
         - HANGER.HANGER_TILT
         * (
             paper._P_TO_S
@@ -353,6 +384,54 @@ def _platen_rack_and_chain_air(paper) -> None:
         paper.KNOB_COLLAR_R_WORST + paper.KNOB_WHEEL_SEAT_FLOAT
         < paper.KNOB_CHAIN_INNER_R
     ), "knob drive collar reaches the knob chain plates' inner edge"
+
+
+def _cluster_settings_and_acceptances(paper) -> None:
+    """Owner ruling 2026-11-30 (#3902, design F) and the delegated rulings
+    2026-11-30 (Main), #3902: the nut is set and locked before MHA-PD-00's
+    collar acceptance reads the air its window and tilt close (1), and a
+    platen-air acceptance on the .002 leaf follows (2)."""
+    order = STEPS.SEQUENCE.index
+    assert order("front-nut-locked") == order("disc-cluster-hung") + 1
+    assert (
+        order("front-nut-locked")
+        < order("collar-disc-air-inspected")
+        < order("platen-air-accepted")
+        < order("fitup-accepted")
+    ), "an acceptance reads its air before the setting it accepts"
+    # Both airs clear their floors (statistical: pd_cluster_air.require_air).
+    assert paper.CLUSTER_AIRS["method"] == "statistical"
+    assert paper.CLUSTER_AIRS["collar_air"] == pytest.approx(0.2111, abs=5e-5)
+    assert paper.PLATEN_AIR.statistical_mm == pytest.approx(0.1020, abs=5e-5)
+    assert paper.PLATEN_AIR.statistical_mm >= CLUSTER_AIR.PLATEN_AIR_MIN
+    # The platen leaf: the owned set's thinnest single leaf that proves the
+    # floor at its least (etched size less LEAF_TOLERANCE), and whose most
+    # stays at or under the air the stack leaves, so a sound build passes it
+    # and a nip means a closed air (checks/test-pd-paper-drive-assembly-stack
+    # .yaml C-02; the least side is the steps module's guard, C-05 there).
+    leaf = STEPS.PLATEN_AIR_LEAF_MM
+    assert leaf == pytest.approx(0.002 * 25.4)
+    assert STEPS.PLATEN_AIR_LEAF_TEXT == ".002"
+    assert leaf - LEAVES.LEAF_TOLERANCE >= CLUSTER_AIR.PLATEN_AIR_MIN
+    thinner = [x * 25.4 for x in LEAVES.LEAVES_IN if x * 25.4 < leaf - 1e-9]
+    assert all(x - LEAVES.LEAF_TOLERANCE < CLUSTER_AIR.PLATEN_AIR_MIN for x in thinner)
+    PLATEN_LEAF_MOST = leaf + LEAVES.LEAF_TOLERANCE
+    assert PLATEN_LEAF_MOST <= paper.PLATEN_AIR.statistical_mm, (
+        "the platen-air leaf at its most is over the platen's statistical air"
+    )
+    # The leaf reaches the air: the disc's top rim overlaps the platen's
+    # front face below the clips (and the sheet under them), the 15T stands
+    # below the platen, and the disc's axis lies across the platen's width,
+    # so a leaf slid down the platen's face meets the disc's rear face with
+    # nothing between.
+    rim_top = paper.STUD_XY[1] + DISC.OUTSIDE_DIA / 2.0
+    assert paper.PLATE_Y0 < rim_top < paper.PLATE_Y0 + paper._CLIP_Y0_LOCAL, (
+        "the disc's top rim does not overlap the platen's face below the clips"
+    )
+    assert paper.KNOB_SHAFT_XY[1] + KNOB_SPEC.OUTSIDE_DIA / 2.0 < paper.PLATE_Y0, (
+        "the 15T stands in the leaf's path"
+    )
+    assert paper.PLATE_X0 < paper.STUD_XY[0] < paper.PLATE_X0 + paper.PLATE_WIDTH
 
 
 def _thumbnut(paper) -> None:
@@ -486,6 +565,7 @@ STACKS = (
     _platen,
     _transgear_arm_and_latch,
     _cluster_stack_and_hub_set_screw,
+    _cluster_settings_and_acceptances,
     _knob_collar_and_drive_pins,
     _platen_rack_and_chain_air,
     _thumbnut,

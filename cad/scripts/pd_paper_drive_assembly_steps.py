@@ -24,6 +24,8 @@ import math
 from pd_rack_pinion_spec import inch_ceil_mm, inch_floor_mm, inch_text
 
 import dt_drive_train_steps
+import dt_feeler_leaves as feeler_leaves
+import pd_cluster_air as cluster_air
 import pd_transgear_drive_collar_spec as collar
 import paper_drive_mesh_check as mesh_check
 import pd_transgear_feed_pinion_spec as feed_pinion
@@ -32,6 +34,7 @@ import pd_platen_bottom_guide_spec as bottom_guide
 import _gear_quality as gear_quality
 import paper_drive_geom as paper_geometry
 import _paper_drive_placement as paper_placement
+import transgear_cluster_fit as cluster_fit
 
 DRAWING_NUMBER = "MHA-PD-00"
 
@@ -65,9 +68,10 @@ SEQUENCE: tuple[str, ...] = (
     # Disc cluster, on the bench, before anything is fixed on the arm, so the
     # reducer's trial mesh can run on it (R9-68: the disc on the sleeve's seat
     # shoulder, the hub's bore on its boss, its set screw on the flat (#3902);
-    # R9-8, R9-9). Hub and bushings
+    # R9-8, R9-9). Hub and bushing
     # are printed lengths (transgear_cluster_fit); nothing is faced: the float
-    # is shimmed at assembly (owner ruling 2026-11-01, #2124).
+    # is set at assembly by the MHA-PD-29 front nut (owner ruling 2026-11-30,
+    # #3902, design F).
     # Centre and seat the disc to the sleeve's actual running-bore datum
     # before transfer-spotting; lock, re-indicate every space, then match-mark.
     # Ahead of the arm's steps, so an arm remedy that repeats from
@@ -109,11 +113,16 @@ SEQUENCE: tuple[str, ...] = (
     # (pd_transgear_disc_screw_spec.TIP_BELOW_REAR_FACE, CUT_END_BREAK_MAX).
     "disc-screws-cut",
     "oil-hole-drilled",
-    # R9-68: on the pin between the two bushings, as made, the ring last.
+    # R9-68: on the pin, the rear bushing on the arm's front face, then the
+    # sleeve, the MHA-PD-30 washer on its nose and the MHA-PD-29 nut run onto
+    # the pin's #4-40 tail by hand.
     "disc-cluster-hung",
-    # #2124: the ring gap read on a feeler, cluster rearward, and closed into
-    # DETAIL E's window with MHA-PD-VN-68 shims under the rear bushing.
-    "disc-cluster-shimmed",
+    # Owner ruling 2026-11-30 (#3902, design F): with the cluster pushed
+    # rearward the nut is run up to DETAIL E's feeler gap off the washer, the
+    # tail spotted through its #0-80 tap and the nut locked by a second
+    # MHA-PD-VN-73 in the spot, the gap read again.  The collar-to-disc and
+    # platen-air acceptances below read the cluster as this locks it.
+    "front-nut-locked",
     # Knob stack, front to rear (contract §1). R9-70 (N-A): the collar's pilot
     # faced on the bench to stand proud of every removable wheel, the
     # thumbnut's seat (pd_transgear_drive_collar_spec.PILOT_PROUD_RANGE); R9-70
@@ -143,7 +152,13 @@ SEQUENCE: tuple[str, ...] = (
     "stud-end-cut",
     # Inspect the actual loaded overlap with the trial platen off the bar,
     # without changing the arm's operating latch pose; refit and re-check.
+    # After the nut is locked: its feeler window and its tilt on the tail are
+    # accepted here (delegated ruling 2026-11-30 (Main), #3902).
     "collar-disc-air-inspected",
+    # The platen air is accepted after the last setting that moves the disc
+    # (the collar's re-face), on the set's thinnest leaf (delegated ruling
+    # 2026-11-30 (Main), #3902).
+    "platen-air-accepted",
     "fitup-accepted",
     # The chain closed over both wheels and run (contract §13.2, ch. 23).
     "chain-closed",
@@ -168,8 +183,8 @@ def step_ref(key: str) -> str:
 # The assembly sheet's enlargements of sheet 1's detail circles K and E
 # (rule 9: a detail is labelled DETAIL, not VIEW; integration review at
 # 8fb7fb46f7): K, the reducer's S-K setting, at which the arm and plate are
-# match-drilled (pd_paper_drive_knob_setting_spec); E, the cluster's shimmed
-# ring gap (pd_paper_drive_cluster_float_spec, whose own VIEW_NAME no sheet
+# match-drilled (pd_paper_drive_knob_setting_spec); E, the cluster's set nut
+# gap (pd_paper_drive_cluster_float_spec, whose own VIEW_NAME no sheet
 # reads any more: #2323).
 KNOB_SETTING_VIEW_NAME = "DETAIL K"
 CLUSTER_FLOAT_VIEW_NAME = "DETAIL E"
@@ -331,7 +346,7 @@ if not FEED_LOOSEST_MESH.contact_ratio_min >= FEED_CONTACT_RATIO_FLOOR:
     raise AssertionError(
         f"the loosest feel set leaves the feed mesh: {FEED_LOOSEST_MESH.summary}"
     )
-# With every term stacked the floor still holds (1.028), so a build with every
+# With every term stacked the floor still holds (1.023), so a build with every
 # part inside its sheet passes the steady-advance check
 # ("loaded-rack-geometry-checked"). Its rework re-sets the bottom guide, the
 # guide screws slackened, per the first set, crests level, before setting the
@@ -375,6 +390,27 @@ if max(map(abs, ACCEPTED_CHAIN_OFFSET_IN_SERVICE)) > collar.CHAIN_OFFSET_LIMIT:
 # physical criterion is inspected through a whole disc turn with all play
 # biased closing, as the collar's current assembly contract requires.
 COLLAR_DISC_AIR_MIN = collar.COLLAR_DISC_AIR_MIN
+
+# Owner ruling 2026-11-30 (#3902, design F): the MHA-PD-29 nut is run up to
+# a gap between the MHA-PD-30 washer and its rear face, cluster rearward,
+# read on the shop's Pittsburgh feeler set (cad/config/shop-equipment/
+# gauges.toml ``gauges.feeler-gauges``); DETAIL E dimensions the same window.
+NUT_GAP_TEXT = inch_window(cluster_fit.FLOAT_RANGE, 3, " TO ")
+# Delegated ruling 2026-11-30 (Main), #3902 (hub rock an after-setting
+# residual, tolerance-policy.md basis after_setting, owner ruling
+# 2026-11-24): MHA-PD-00 accepts the disc-to-platen air, cluster rearward and
+# the disc turned a full turn, on the set's thinnest leaf that still proves
+# the air's floor (pd_cluster_air.PLATEN_AIR_MIN, D10) at its least, its
+# etched size less the leaf's own error: the .002, whose .0015 least clears
+# .0012 where the .0015 leaf's .0010 does not.  Its most stays under the air
+# the stack leaves (test_pd_paper_drive_assembly_stack, which sees
+# build_pd_paper_drive_assembly.PLATEN_AIR), so a sound build passes it.
+PLATEN_AIR_LEAF_MM = feeler_leaves.smallest_setting(cluster_air.PLATEN_AIR_MIN, 0.0)
+if len(feeler_leaves.leaf_stack(PLATEN_AIR_LEAF_MM)) != 1:
+    raise AssertionError("the platen-air feeler is a stack, not one leaf")
+if PLATEN_AIR_LEAF_MM - feeler_leaves.LEAF_TOLERANCE < cluster_air.PLATEN_AIR_MIN:
+    raise AssertionError("the platen-air leaf at its least is under the air's floor")
+PLATEN_AIR_LEAF_TEXT = feeler_leaves.leaf_text(PLATEN_AIR_LEAF_MM)
 
 # The printed forms of those bands: a drawing script only places them.
 OFFSET_ACCEPT_TEXT = (

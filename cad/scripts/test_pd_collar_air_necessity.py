@@ -1,15 +1,16 @@
-"""The collar-to-disc air is one budget shared by five tight features.
+"""The collar-to-disc air is one budget shared by four tight features.
 
 Delegated ruling D21 (2026-11-25, Main, no precedent; owner review #2144):
 the MHA-PD-17 spigot length opened to the title block spends part of the
-air; the two Ø.126 REAMs keep it (either bore .002 looser closes the air
-under its floor), and the MHA-PD-28 hub face station and MHA-PD-00's seat
-feeler stay tight by accept entries, because each alone could still open
-but neither can with a bore.  The registers and the two accept entries quote
-these airs; this test derives every one of them from ``pd_cluster_air``, so
-a reason there is a checked number, not a narrated one (#3528: an earlier
-probe read 0.1105 mm for all five opened at once by patching the modules in
-the wrong order; the air is 0.0604 at the bands as they then stood).
+air; the MHA-PD-28 hub face station and MHA-PD-00's seat feeler stay tight
+by accept entries beside the MHA-PD-10 sleeve's Ø.126 REAM. Since the owner
+ruling 2026-11-30 (#3902, design F) the sleeve's is the cluster's one running
+bore in the budget: each of the three opens alone or with one other, and all
+three opened together close the air under its floor. The register and the two
+accept entries quote these airs; this test derives every one of them from
+``pd_cluster_air``, so a reason there is a checked number, not a narrated one
+(#3528: an earlier probe read 0.1105 mm for all five then tight features
+opened at once by patching the modules in the wrong order).
 """
 
 from __future__ import annotations
@@ -31,7 +32,6 @@ LOOSER = 0.002 * 25.4  # rule 4's necessity test: the feature .002 in loose
 HUB_STATION = FIT.PH[0]
 SEAT = FIT.PS[0]
 SLEEVE_COCK = "sleeve cocking on the pin"
-BUSHING_COCK = "front bushing and ring cocking on the pin"
 
 
 def _opened(*features: str) -> float:
@@ -42,38 +42,26 @@ def _opened(*features: str) -> float:
             # A printed band and a feeler limit: the term is the band itself.
             terms[feature] += LOOSER
             continue
-        # A running bore: its diametral clearance on the pin grows by .002
-        # and the part cocks over the same span.
-        clearance, cock, lever = {
-            SLEEVE_COCK: (
-                AIR.SLEEVE.BORE_DIAMETRAL_CLEARANCE[1],
-                AIR.SLEEVE_COCK,
-                AIR.DISC_TILT_LEVER,
-            ),
-            BUSHING_COCK: (
-                FIT.BORE_DIAMETRAL_CLEARANCE[1],
-                AIR.FRONT_BUSHING_COCK,
-                AIR.FRONT_BUSHING_COCK_REACH,
-            ),
-        }[feature]
-        span = clearance / math.tan(cock)
-        assert terms[feature] == pytest.approx(cock * lever)
-        terms[feature] = math.atan((clearance + LOOSER) / span) * lever
+        # The running bore: its diametral clearance on the pin grows by .002
+        # and the sleeve cocks over the same span.
+        assert feature == SLEEVE_COCK
+        clearance = AIR.SLEEVE.BORE_DIAMETRAL_CLEARANCE[1]
+        span = clearance / math.tan(AIR.SLEEVE_COCK)
+        assert terms[feature] == pytest.approx(AIR.SLEEVE_COCK * AIR.DISC_TILT_LEVER)
+        terms[feature] = math.atan((clearance + LOOSER) / span) * AIR.DISC_TILT_LEVER
     return AIR.AirStack("collar air, opened", FIT.M_FWD_NOMINAL, terms, AIR.COLLAR_AIR_MIN).statistical_mm
 
 
 # (features opened .002, the air in mm, whether it clears the floor)
 CASES = (
-    ((), 0.1391, True),
-    ((HUB_STATION,), 0.1252, True),
-    ((SEAT,), 0.1186, True),
-    ((HUB_STATION, SEAT), 0.1060, True),
-    ((SLEEVE_COCK,), 0.0700, False),
-    ((BUSHING_COCK,), 0.1014, False),
-    ((HUB_STATION, SLEEVE_COCK), 0.0561, False),
-    ((HUB_STATION, BUSHING_COCK), 0.0875, False),
-    ((SEAT, SLEEVE_COCK), 0.0495, False),
-    ((SEAT, BUSHING_COCK), 0.0809, False),
+    ((), 0.2111, True),
+    ((HUB_STATION,), 0.1991, True),
+    ((SEAT,), 0.1933, True),
+    ((HUB_STATION, SEAT), 0.1822, True),
+    ((SLEEVE_COCK,), 0.1274, True),
+    ((HUB_STATION, SLEEVE_COCK), 0.1153, True),
+    ((SEAT, SLEEVE_COCK), 0.1096, True),
+    ((HUB_STATION, SEAT, SLEEVE_COCK), 0.0984, False),
 )
 
 
@@ -84,16 +72,17 @@ def test_collar_air_with_each_tight_feature_opened(features, air, clears):
     assert (_opened(*features) >= AIR.COLLAR_AIR_MIN) is clears
 
 
-def test_spigot_length_is_at_the_title_block_and_no_wider_band_fits():
-    """The spigot spends the air: at the title block the air is 0.1391; the
-    hub face station cannot follow it there (0.1000, under the floor)."""
+def test_spigot_length_is_at_the_title_block():
+    """The spigot spends the air at the title block. The hub face station
+    could follow it there (0.1768); what the floor refuses is the three tight
+    features opened together (CASES)."""
     title_block = printed_band_mm(3, unit=HUB_GEOMETRY.UNIT)
     assert HUB_GEOMETRY.SPIGOT_LENGTH_BAND == pytest.approx(title_block)
     assert AIR.COLLAR_AIR.terms[FIT.SP[0]] == pytest.approx(title_block)
     terms = {**AIR.COLLAR_AIR.terms, HUB_STATION: title_block}
     both = AIR.AirStack("both lengths at the title block", FIT.M_FWD_NOMINAL, terms, AIR.COLLAR_AIR_MIN)
-    assert both.statistical_mm == pytest.approx(0.1000, abs=5e-5)
-    assert both.statistical_mm < AIR.COLLAR_AIR_MIN
+    assert both.statistical_mm == pytest.approx(0.1768, abs=5e-5)
+    assert both.statistical_mm >= AIR.COLLAR_AIR_MIN
 
 
 def _text(value: float) -> str:
@@ -114,22 +103,18 @@ def _exception(path: Path, entry_id: str) -> str:
     return entry["reason"]
 
 
-def test_the_registers_quote_the_derived_airs():
-    """Each REAM's register entry gives the air with its own bore opened."""
-    for stem, feature in (
-        ("pd-transgear-feed-pinion", SLEEVE_COCK),
-        ("pd-transgear-front-bushing", BUSHING_COCK),
-    ):
-        source = _necessity(stem, "N-01")
-        assert _text(_opened()) in source, stem
-        assert _text(_opened(feature)) in source, stem
-        assert _text(AIR.COLLAR_AIR_MIN) in source, stem
+def test_the_register_quotes_the_derived_airs():
+    """The sleeve REAM's register entry gives the air with its bore opened."""
+    source = _necessity("pd-transgear-feed-pinion", "N-01")
+    assert _text(_opened()) in source
+    assert _text(_opened(SLEEVE_COCK)) in source
+    assert _text(AIR.COLLAR_AIR_MIN) in source
 
 
 def test_the_accept_entries_quote_the_shared_budget():
     """The two features that stay tight by ruling say so with the numbers:
-    alone each opens, both open with 0.0044 mm over the floor, and neither
-    opens with a bore."""
+    alone, together, and each with the bore the air clears; all three opened
+    together close it."""
     entries = (
         (CONFIG / "parts" / "pd-transgear-knob-bush.yaml", "RV-05", HUB_STATION),
         (CONFIG / "assemblies" / "pd-paper-drive.yaml", "PD-00-bush-seat-feeler", SEAT),
@@ -138,12 +123,13 @@ def test_the_accept_entries_quote_the_shared_budget():
         reason = _exception(path, entry_id)
         assert "delegated ruling 2026-11-25 (Main), no precedent" in reason
         assert "issues/2144" in reason
+        assert "owner ruling 2026-11-30" in reason
         for opened in (
             (),
             (feature,),
             (HUB_STATION, SEAT),
             (feature, SLEEVE_COCK),
-            (feature, BUSHING_COCK),
+            (HUB_STATION, SEAT, SLEEVE_COCK),
         ):
             assert _text(_opened(*opened)) in reason, (entry_id, opened)
         assert _text(AIR.COLLAR_AIR_MIN) in reason

@@ -19,27 +19,6 @@ from _sprocket_seat_geometry import DRIVE_PIN_DIA as _SEAT_PIN_DIA
 from _sprocket_seat_geometry import DRIVE_PIN_HOLE_DIA as _SEAT_PIN_HOLE_DIA
 
 
-# MHA-PD-VN-61, McMaster 97431A240: three prong arcs on its free diameter,
-# atan(3/4) of the turn each (diag_build_97431A240's outline, the 97431A260
-# replica's law: the window prongs from 90 to 126.87 deg, the far one
-# +/-atan(1/3)).
-_RING_PRONG_SHARE = 3.0 * math.atan(0.75) / (2.0 * math.pi)
-# The MHA-PD-23 groove's floor corner at R.005 MAX (pd_transgear_pin_spec
-# .GROOVE_CORNER_R_MAX, 0.127): its (1 - pi/4) r^2 spandrel revolved at its
-# centroid, r (10 - 3 pi) / (3 (4 - pi)) out from the Ø2.413 floor.
-_GROOVE_CORNER_R = 0.127
-_GROOVE_CORNER_SPANDREL_MM3 = (
-    (1.0 - math.pi / 4.0)
-    * _GROOVE_CORNER_R**2
-    * 2.0
-    * math.pi
-    * (
-        2.413 / 2.0
-        + _GROOVE_CORNER_R * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
-    )
-)
-
-
 # Pattern instances are numbered by seed creation while the two backs and
 # guides are numbered by insertion order, so their suffixes cross or interleave.
 #
@@ -55,8 +34,9 @@ _GROOVE_CORNER_SPANDREL_MM3 = (
 # the MHA-PD-VN-73 set screw's cup seated on the sleeve's flat (#3902), the
 # one-diameter MHA-PD-23
 # pin bonded in the arm's Ø3.2004 ream (a slip fit, fit audit 2026-11-23:
-# nothing presses), the sleeve and both
-# bushings on the MHA-PD-23 pin (Ø3.175 in Ø3.2004), the disc bore on the boss (Ø9), the
+# nothing presses), the sleeve and the rear
+# bushing on the MHA-PD-23 pin (Ø3.175 in Ø3.2004), the MHA-PD-30 washer's
+# #30 bore round the pin and its rear face on the sleeve's nose, the disc bore on the boss (Ø9), the
 # knob journal in the MHA-PD-28 bush's bore (Ø6.3246), the bush pressed in
 # the plate's ream (both modelled line to line at Ø11.1379; owner ruling
 # 2026-11-20, #2425), the drive collar's reamed bore pressed over the
@@ -178,24 +158,14 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     frozenset(
         ("pd-vn-transgear-latch-pin-1", "pd-transgear-arm-1")
     ): smooth_annulus_limit_mm3(3.175, 3.1496, 8.5),
-    # MHA-PD-VN-61 (pd_vn_transgear_retaining_ring_spec, McMaster 97431A240)
-    # in the MHA-PD-23 groove: the ring as McMaster ships it, its prongs on
-    # the Ø2.3876 free diameter, 0.0127 inside the Ø2.413 groove floor: the
-    # grip, over the prong arcs (above) and the 0.381 thickness.  The
-    # prong-corner fillets only shorten the arcs (the 97431A260 replica's run
-    # 20261002T153039266Z read 0.72 of its bound).  The groove's floor
-    # corners print R.005 MAX, modelled at the limit (owner audit
-    # 2026-11-29): the catalogue ring's square-edged model, against one
-    # wall, also takes in that corner's whole fillet spandrel over its prong
-    # arcs (its far face stands the groove's .005 of play short of the other
-    # corner's); Rotor Clip's own R.005 groove limit says the real ring's
-    # edge clears it.  Farm run 20261129T172818484Z read 0.0172 of the
-    # 0.0206 this bound gives.
+    # The MHA-PD-29 front nut (pd_transgear_front_nut_spec) on the MHA-PD-23
+    # pin's #4-40 tail (owner ruling 2026-11-30, #3902, design F): the tail
+    # modelled plain at its turned Ø2.8448 (.112), the nut's thread cut at
+    # its #43 (2.261) tap drill, bounded over the nut's whole 5.588 (.22)
+    # length; the die's runout neck under the nut's rear end only takes less.
     frozenset(
-        ("pd-vn-transgear-retaining-ring-1", "pd-transgear-pin-1")
-    ): _RING_PRONG_SHARE * (
-        smooth_annulus_limit_mm3(2.413, 2.3876, 0.381) + _GROOVE_CORNER_SPANDREL_MM3
-    ),
+        ("pd-transgear-front-nut-1", "pd-transgear-pin-1")
+    ): smooth_annulus_limit_mm3(2.8448, TAP_DRILL_MM["#4-40"], 5.588),
     # MHA-SH-VN-59 91794A055 #0-80 x 1/4 (pd_transgear_disc_screw_spec)
     # through the hub flange's #51 (.067) clearance into the disc's 3/64 taps
     # (pd_rack_pinion_spec), cut at assembly (R9-47) to 5.2832 under the head:
@@ -215,6 +185,18 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     frozenset(
         ("pd-vn-transgear-hub-set-screw-1", "pd-transgear-disc-hub-1")
     ): smooth_annulus_limit_mm3(1.524, 1.191, 3.96875),
+    # The second MHA-PD-VN-73 (owner ruling 2026-11-30, #3902, design F), the
+    # same screw radial in the MHA-PD-29 nut's +Y #0-80 tap cut at its 3/64
+    # drill: bounded over its whole length as the hub's row. Its cup stands
+    # in the spot drilled 0.762 (.03) into the tail's crest at fit-up, which
+    # the pin's model does not carry: the screw's plain 1.524 major over
+    # that depth bounds what it takes of the tail.
+    frozenset(
+        ("pd-vn-transgear-hub-set-screw-2", "pd-transgear-front-nut-1")
+    ): smooth_annulus_limit_mm3(1.524, 1.191, 3.96875),
+    frozenset(
+        ("pd-vn-transgear-hub-set-screw-2", "pd-transgear-pin-1")
+    ): 1.10 * math.pi * 1.524**2 * 0.762 / 4.0,
     # MHA-PD-VN-71 #2-56 x 3/8 fillister, modelled plain at the thread major
     # (pd_vn_transgear_knob_cup_screw_spec, 91794A079) under-head on the
     # MHA-PD-16 cup web's rear face, 3.048 (.120)
