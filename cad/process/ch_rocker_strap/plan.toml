@@ -520,7 +520,13 @@ steps = [
 # knife-gap check and its shim: the parameters' clamp_knife_gap_max_in.
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Per blank: mic it, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
+  { kind = "action", text = "Per blank, before it goes in: mic it at both ends and mid-length." },
+  { kind = "check", text = "Every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}." },
+  { kind = "stop", text = "A reading outside: set that blank aside unused." },
+]
+
+[[setups.operations]]
+steps = [
   { kind = "action", text = "Lay it on the plate, end mark at the right (face 1 up), one long edge on the fence, the left end on the end stop; each clamp's back on its pocket wall, screw finger tight." },
   { kind = "check", text = "Each clamp: a {{process.clamp_knife_gap_max_in:.3dot}} feeler leaf does not enter at its knife." },
   { kind = "stop", text = "A leaf enters: shim behind that clamp, below the plate top: a .13 × .37 piece sawn off the leaf {{process.clamp_shim_under_in:.3dot}} under the thickest that enters (junior hacksaw, leaf between scraps; stone the burr). Check again." },
@@ -593,12 +599,17 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2450, display near 2485): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in: unclamp the blank and lift it off for the check, since the micrometer cannot reach under it on the plate."
-inspection = "Every blank's thickness acceptance: {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, micrometer at both ends and mid-length. Thick: stop the file; clean under the blank, reseat, reclamp and run ch-rocker-strap-03-finish-face-2-hub again from its start (the same Z). Thick again, or thin: the blank is scrap."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
+instruction = "Run ch-rocker-strap-03-finish-face-2-hub (`M6 T1` at its start, the 1/2 in end mill; 2450, display near 2485): the face at Z {{cad.thickness_in:.4dot}}. It stops at its `M6 T3`, before the centre drill goes in."
 settings = "em-half-carbide-1018-3439-face"
 milling_cuts = [
   { name = "face finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_finish_doc_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
+]
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Unclamp the blank and lift it off: the micrometer cannot reach under it on the plate." },
+  { kind = "check", text = "Thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, micrometer at both ends and mid-length." },
+  { kind = "stop", text = "Thick: clean under the blank, reseat, reclamp and run ch-rocker-strap-03-finish-face-2-hub again from its start (the same Z). Thick again, or thin: the blank is scrap." },
 ]
 
 # The reseat follows the check: prechips prints an op's Check after its
@@ -738,23 +749,23 @@ steps = [
 ]
 
 # The glue, the accelerator and the seating run inside the accelerator's
-# 10 seconds: one op. The press and the wait finish the bond, so the push
-# test that accepts it closes that op (traveler review r4, T12).
+# 10 seconds: one op. The press and the wait finish the bond, so the seating
+# check and the push test that accept it close the next op (traveler review
+# r4/r6, T12).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/4 inside the blank's place, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in Setup 4. The glue grabs at once: no sliding after." },
 ]
-inspection = "The end mark is on the end stop, and a .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. Otherwise: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
-gauge_checks = "other"
 
 [[setups.operations]]
 steps = [
   # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
   { kind = "action", text = "Press the blank down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
-  { kind = "check", text = "Push test: with the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail. No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: peel the blank off, clean both faces, re-tape and re-bond from the degrease. This test accepts the hold: there is no pull test." },
+  { kind = "check", text = "End mark on the end stop; a .002 feeler leaf enters neither at the fence nor at the end stop." },
+  { kind = "check", text = "Push test: heel of the hand, push the blank hard along and across; a thumbnail at each corner. No movement, no creak, no lifted corner." },
+  { kind = "stop", text = "Either fails: peel the blank off, clean both faces, re-tape and re-bond from the degrease. The push test accepts the hold: no pull test." },
 ]
 
 # The stack: the mill's own Z, read with the .200 gauge block under a
@@ -762,9 +773,11 @@ steps = [
 # = .200 block + stack + blank, so
 # stack = Z − .2000 − the blank's reading at that place (in, the console's).
 [[setups.operations]]
-instruction = "Console `M6 T2` (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − .2000 − the blank's reading there."
-inspection = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} at all three places, the two ends within .002 of each other. Outside the band, or the ends further apart: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Console `M6 T2` (the 1/8 in end mill). Spindle off: T2 just dragging on the .200 gauge block laid on the blank's top, near each end and beside the hub; read work Z at each. Stack = Z − .2000 − the blank's reading there." },
+  { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} at all three places, the two ends within .002 of each other." },
+  { kind = "stop", text = "Outside the band, or the ends further apart: peel the blank off, clean both faces, re-tape and re-bond from the degrease." },
+]
 
 [[setups.operations]]
 instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole: its rim even all round the hole. The button-head screw TL-VN-51 through it into the plate, snug. Look again after snugging: the rim still even all round."
