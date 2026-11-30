@@ -99,13 +99,15 @@ def plan_text(plan: dict, where: str) -> Iterator[tuple[str, str]]:
 
 def shop_text(shop: dict, where: str) -> Iterator[tuple[str, str]]:
     """Each string prechips prints from the shop directory: tool and stock
-    records, shared note blocks and the standing page."""
+    records, shared note blocks, and the standing page's intro and the
+    pointer every ``standing = true`` traveler prints (its title prints as
+    typed)."""
     for section in ("tools", "stock"):
         for key, record in shop.get(section, {}).items():
             if isinstance(record, dict):
                 yield from _record(record, f"{where}.{section}.{key}")
     yield from _notes(shop.get("notes", {}), f"{where}.notes")
-    yield from _fields(shop, ("intro",), where)
+    yield from _fields(shop.get("standing", {}), ("intro", "pointer"), f"{where}.standing")
 
 
 def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
@@ -148,4 +150,14 @@ def test_bare_commands_are_caught() -> None:
         "plan.setups[0].datum: 'cam:p' outside backticks",
         "plan.setups[0].operations[0].instruction: 'M6' outside backticks",
         "plan.setups[0].operations[1].steps[0]: 'G0' outside backticks",
+    ]
+    shop = {
+        "standing": {"title": "G-code page", "intro": "Home ($H) first.", "pointer": "See `$H`."},
+        "notes": {"mill": {"title": "Mill", "rows": [["Tool changes", "At an M6 the file stops."]]}},
+        "tools": {"saw": {"name": "Saw", "description": "M8 x 1.25 screw; M3 spindle"}},
+    }
+    assert findings(shop_text(shop, "shop")) == [
+        "shop.tools.saw.description: 'M3' outside backticks",
+        "shop.notes[mill].rows[0][1]: 'M6' outside backticks",
+        "shop.standing.intro: '$H' outside backticks",
     ]
