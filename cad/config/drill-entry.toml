@@ -1,0 +1,151 @@
+# How each traveler drills a hole that enters an open side or a sloped face.
+#
+# prechips_traveler.py refuses a traveler render (exit 2) when the part's
+# geometry has a drilled hole whose wall is open on one side along it (it
+# breaks into another hole, a bore, a slot or an edge) or that enters a curved
+# or inclined face, and this file does not declare how the plan deals with it
+# (cad/scripts/drill_entry.py; traveler rule T21). It also refuses a
+# declaration that the plan does not bear out, or one the geometry no longer
+# needs. List the hazards with
+#   uv run --frozen python cad/scripts/drill_entry.py [stem ...]
+#
+# Each [[declared]]: plan (the plan's stem), part (a family plan's part; else
+# omitted), hole (the feature in features.toml), condition ("side" or "entry",
+# as the gate reports it), mitigation, reason, and the tool ids (the plan's
+# [[tools]] ids, as its operations load them) the mitigation names. Every
+# twist-drill op loading `drill` carries the mitigation out; `setup` (1-based)
+# scopes that to one setup when the tool drills other holes too.
+#   drilled_first  drill, before: the op loading `drill` comes before every op
+#                  loading a tool in `before` (what the hole breaks into is cut
+#                  after it, by a larger tool). side only.
+#   plugged        drill, plug: the drill's setup uses `plug`, a snug plug of a
+#                  free-cutting material filling what the hole breaks into.
+#                  side only.
+#   milled         drill: no op loading `drill` is a twist drill.
+#   spotted        drill, spot: an op loading `spot` comes before the drill's op
+#                  in the same setup. entry only.
+#   flat           drill, flat: an op loading `flat` (an end mill plunging a
+#                  flat square to the hole) comes before it in the same setup.
+#                  entry only.
+#   ruling         ruling: the owner's ruling, quoted with its date (here only,
+#                  never printed on the sheet: rule T15).
+#   open           issue: a defect on main, tracked there. These only go: a new
+#                  hazard is fixed in the plan, never listed open.
+#
+# Recorded from main 379108f0c7, every enrolled plan's bundle, 2026-11-30.
+
+[[declared]]
+plan = "dt_crank_hub"
+hole = "pin_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-14"
+spot = "spot"
+reason = "The #14 cross hole enters the barrel's O.D.; the #2 centre drill spots it on the top line first (Setup 3)."
+
+[[declared]]
+plan = "dt_crankshaft"
+hole = "cross_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-9"
+spot = "spot"
+reason = "The #9 cross hole enters the stub's O.D.; the centre drill spots it on the stub's top first (Setup 8)."
+
+[[declared]]
+plan = "dt_pinion_arbor"
+hole = "cross_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-c"
+spot = "spot"
+reason = "The C drill enters the bar's O.D.; the centre drill spots it on the bar's top first (Setup 4)."
+
+[[declared]]
+plan = "dt_pinion_arbor_collar"
+hole = "pin_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-1-16"
+spot = "spot"
+reason = "The 1/16 pin hole enters the collar's O.D.; the #1 centre drill spots it on the axis first (Setup 3)."
+
+[[declared]]
+plan = "dt_pinion_cam"
+hole = "set_screw_tap"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-50"
+spot = "spot"
+reason = "The #50 tap drill enters the cam's O.D.; the centre drill's pilot point spots it on the top line first (Setup 3)."
+
+[[declared]]
+plan = "mg_magnifying_clamp"
+hole = "lever_bore"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-f"
+spot = "spot"
+reason = "The F drill crosses the hex through its corners, entering the top corner's ridge square to it; the centre drill spots that corner first (Setup 3)."
+
+[[declared]]
+plan = "mg_output_fixture"
+hole = "rod_bore"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-f"
+spot = "spot"
+reason = "The F drill crosses the hex through its corners, entering the top corner's ridge square to it; the centre drill spots that corner first (Setup 2)."
+
+[[declared]]
+plan = "pd_transgear_disc_hub"
+hole = "pin_knockout"
+condition = "entry"
+mitigation = "flat"
+drill = "drill-56"
+flat = "endmill"
+reason = "The #56 is drilled through the body first, from the flat the 1/16 end mill plunges where the chord meets the hub body's O.D. (Setup 4, Op 310); the knockout is its length past the ream's stop, leaving the O.D.'s underside."
+
+[[declared]]
+plan = "pd_transgear_disc_hub"
+hole = "pin_ream"
+condition = "entry"
+mitigation = "flat"
+drill = "drill-53"
+flat = "endmill"
+reason = "The #53 enters the hub body's O.D. at the flat the 1/16 end mill plunges first (Setup 4, Op 310)."
+
+[[declared]]
+plan = "pd_transgear_disc_hub"
+hole = "pin_ream"
+condition = "side"
+mitigation = "ruling"
+ruling = "Owner (Pedro), 2026-11-29: leave the hub's plan as it is (option 3); the hub will likely change in the redesign (#3899). The hazard stays tracked in #3896."
+reason = "The #56, the #53 and the .0615 reamer cut the chord hole along the bore reamed in Setup 2: open on one side over most of its length."
+
+[[declared]]
+plan = "pd_transgear_drive_collar"
+hole = "flat_pin_hole"
+condition = "side"
+mitigation = "drilled_first"
+drill = "drill-53"
+before = ["drill-11"]
+reason = "The #53 and the .0615 reamer cut the flat-pin hole in solid before the #11 drills the bore beside it (Setup 2; #3895)."
+
+[[declared]]
+plan = "pn_pen_adjust_screw"
+hole = "cross_hole"
+condition = "entry"
+mitigation = "spotted"
+drill = "drill-54"
+spot = "spot"
+reason = "The #54 eye enters the blank's O.D.; the #1 centre drill spots it on the axis first (Setup 4)."
+
+[[declared]]
+plan = "pn_pen_v_block"
+hole = "pivot_bore"
+condition = "side"
+mitigation = "drilled_first"
+drill = "drill-30"
+before = ["drill-43"]
+reason = "The #30 pivot bore is drilled in solid (Setup 7) before the #43 set-screw tap drill breaks into it (Setup 8)."

@@ -263,6 +263,8 @@ def test_prechips_traveler_nonrecording_span_preserves_exit_code(
     monkeypatch.setattr(wrapper, "browser", lambda: "browser-under-test")
     # No feature bundle under tmp_path: every part counts as current here.
     monkeypatch.setattr(wrapper._features_provenance, "features_current", lambda _stem, _out: [])
+    # ... and no geometry for the drill-entry gate to read (test_drill_entry).
+    monkeypatch.setattr(wrapper.drill_entry, "check", lambda _stem, _out: [])
     calls = []
 
     def run(cmd, **kwargs):

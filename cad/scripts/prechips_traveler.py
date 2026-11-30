@@ -44,6 +44,13 @@ built from this checkout's geometry (``_features_provenance``, #3668): a
 bundle copied in from another worktree, left by an older checkout or missing
 exits 2, every output removed, naming each changed input.
 
+Then ``drill_entry.check`` reads each part's geometry from that bundle for
+drilled holes whose wall is open on one side along them (a drill that would
+wander toward another hole, a bore or an edge) or that enter a curved or
+inclined face (rule T21): a hazard ``cad/config/drill-entry.toml`` does not
+declare, a declaration the plan's operations do not bear out, or one the
+geometry no longer needs exits 2, every output removed, each named.
+
 Only exit 0 from every run and every printed PDF is success. Every previous
 traveler is removed first, and a refusal from either run removes every output
 and returns that run's exit code (2 for a prechips refusal), so a refusal never
@@ -100,6 +107,7 @@ import _shop_equipment
 import stock_bom
 import _telemetry
 import _process_plans
+import drill_entry
 import picture_clip
 import work_lines
 
@@ -455,6 +463,17 @@ def main(argv: list[str] | None = None) -> int:
         try:
             _features_provenance.require_current(parts, args.out)
         except _features_provenance.StaleBundle as exc:
+            return _fail(root, args.stem, exc, 2, outputs)
+        try:
+            with _telemetry.span("drill_entry", stem=args.stem):
+                hazards = drill_entry.check(args.stem, args.out)
+        except Exception as exc:  # noqa: BLE001 - any gate error refuses the render, outputs removed
+            return _fail(root, args.stem, exc, 2, outputs)
+        if hazards:
+            exc = RuntimeError(
+                "drill entry (cad/scripts/drill_entry.py, traveler rule T21):\n  "
+                + "\n  ".join(hazards)
+            )
             return _fail(root, args.stem, exc, 2, outputs)
         try:
             uv = _uv()

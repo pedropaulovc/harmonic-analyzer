@@ -4090,6 +4090,9 @@ def test_prechips_task_shape_and_complete_dependency_closure(synthetic_prechips_
             source, diagram, shop, manifest,
             dodo.SCRIPTS_DIR / "prechips_traveler.py",
             dodo.SCRIPTS_DIR / "_process_plans.py",
+            # The drill-entry gate and its declarations.
+            dodo.SCRIPTS_DIR / "drill_entry.py",
+            dodo.REPO_ROOT / "cad" / "config" / "drill-entry.toml",
         )
     }
     assert expected <= deps

@@ -33,6 +33,8 @@ def process(tmp_path, monkeypatch):
     monkeypatch.setenv(wrapper.PRINT_LOCK_ENV, str(tmp_path / "locks" / "print.lock"))
     # The smoke plans name parts with no feature bundle: every bundle current.
     monkeypatch.setattr(wrapper._features_provenance, "features_current", lambda _stem, _out: [])
+    # ... and with no geometry to read, no drill-entry hazard (test_drill_entry).
+    monkeypatch.setattr(wrapper.drill_entry, "check", lambda _stem, _out: [])
 
     def author(stem: str) -> None:
         plans.plan_path(stem).parent.mkdir(parents=True)
@@ -226,6 +228,23 @@ def test_a_bundle_not_built_from_this_checkout_refuses_before_any_render(process
     monkeypatch.setattr(
         wrapper._features_provenance, "features_current",
         lambda stem, _out: [f"geometry input changed since the bundle was built: cad/scripts/build_{stem}.py"],
+    )
+    calls = _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert calls == []
+    assert not any(path.exists() for path in paths)
+
+
+def test_a_drill_entry_hazard_refuses_before_any_render(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    paths = plans.traveler_outputs("smoke_part", out)
+    paths[0].parent.mkdir(parents=True)
+    for path in paths:
+        path.write_text("previous success", encoding="utf-8")
+    monkeypatch.setattr(
+        wrapper.drill_entry, "check",
+        lambda stem, _out: [f"{stem}: flat_pin_hole open on one side to bore: undeclared"],
     )
     calls = _uv_stub(monkeypatch)
     assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
