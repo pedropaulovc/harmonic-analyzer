@@ -716,7 +716,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Once per batch: open the vise, lift the plate out and take the four blocks and both pairs out; the plate's width."
-inspection = "3.940–3.960 (the calipers across the plate, at both ends and the middle): under the narrowest pair (3.990), so the jaws grip the blanks and never the plate, and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand it between them and take the edge again as in the three ops before (touch, three passes, the table moving right), with the LEFT-end reading in place of W, and recheck. Under 3.940: saw a new plate and start again from milling its edge."
+inspection = "3.940–3.960, the calipers at both ends and the middle: under the narrowest pair (3.990), and at least .061 onto the 1/8 in moving parallel on the widest (4.004). Over 3.960: set the pairs and blocks back, stand the plate between them and take the edge again as in the three ops before, the LEFT-end reading in place of W; recheck. Under 3.940: saw a new plate and start again from milling its edge."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_min_mm}}", "{{process.support_plate_width_max_mm}}"] }]
 
 [[setups.operations]]
@@ -873,7 +873,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load, still clamped: the faces below D on both blanks (the shank's on the first load only: ch-connecting-rod-03-finish-1 cuts it from the ring face's Z0)."
-inspection = "Ring's face {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}} below D, and, first load, the shank's {{cad.shank_near_face_offset_min_in:.3dot}}–{{cad.shank_near_face_offset_max_in:.3dot}}, each from the uncut frame's top at D between the two blanks, beside it (the two blanks' edge strips meet there, about .14 in across; not the outer strip, whose jaw stands above D): the calipers' depth rod, read to .0005. Too shallow: `G10 L20 P1 Z(the DRO Z + the shortfall)`, which lowers Z0 by it, and run ch-connecting-rod-03-finish-1 again. Too deep: that blank is scrap."
+inspection = "Ring's face {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}} below D; first load, the shank's {{cad.shank_near_face_offset_min_in:.3dot}}–{{cad.shank_near_face_offset_max_in:.3dot}}: the calipers' depth rod, read to .0005, from the uncut frame's top at D where the two blanks' edge strips meet (not the outer strip). Too shallow: `G10 L20 P1 Z(the DRO Z + the shortfall)` lowers Z0 by it; run ch-connecting-rod-03-finish-1 again. Too deep: that blank is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.ring_near_face_offset_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.shank_near_face_offset_band_mm}}" },
@@ -981,7 +981,7 @@ feed = "hand"
 
 [[setups.operations]]
 instruction = "Every load, still clamped: each bore."
-inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: the telescoping gauge across it at two places 90° apart, each miked; a bright, even wall with no chatter rings or tears, by eye and fingernail (the Ra {{cad.strap_bore_finish_ra_uin:d}} µin finish is held by the finish circle and the spring pass). Under: run ch-connecting-rod-06-bore again, whole file, same tool and set (its levels cut air; the finish circle and the spring pass take the rest), once. Still under: fit a sharp T1 (the setter measures it at the `M6`), run the file again and measure again. Still under, or over, or rings: that rod is scrap; look T1's edges over before the next load."
+inspection = "Bore Ø{{cad.strap_bore_dia_min_in:.4dot}}–{{cad.strap_bore_dia_max_in:.4dot}}: telescoping gauge, two places 90° apart, each miked; a bright, even wall (Ra {{cad.strap_bore_finish_ra_uin:d}} µin), no chatter rings or tears by eye and fingernail. Under: run ch-connecting-rod-06-bore again, whole file, same tool and set, once. Still under: fit a sharp T1, run it again and measure. Still under, over, or rings: that rod is scrap; look T1's edges over before the next load."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.strap_bore_dia_band_mm}}" }]
 
 [[setups]]
@@ -1045,8 +1045,8 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 feed = "hand"
-instruction = "Every load (the taper never seats the arbor quite the same twice): the lever indicator on its magnetic base on the vise, its tip up against the saw's lower face 1/8 in in from the teeth. Turn the spindle one turn by hand: the needle's total swing, in mm, is A. Wipe off any old LOW mark; mark LOW on the tooth that is over the tip where that face stands lowest."
-inspection = "A ≤ ({{process.slot_saw_swept_max_mm:in.4dot}} − t) × {{process.saw_axial_reading_per_in_mm:.1f}} mm (t .0640: {{process.slot_saw_axial_nominal_mm:.3f}} mm): the saw's wobble then keeps the slot's width and the far tine in their bands. Over: take the arbor out, wipe its shank and the taper, mount it and read again. Still over: loosen the screw, wipe, turn the saw a quarter turn on the pilot, clamp to {{process.saw_clamp_torque_nm:.0f}} N·m, draw new witness lines and read again, then the tips' swing. Over after two such tries: the saw is bent: set it aside, fit another and start the first-load saw ops again."
+instruction = "Every load: the lever indicator on its magnetic base on the vise, tip up against the saw's lower face 1/8 in in from the teeth. Turn the spindle one turn by hand: the needle's total swing, in mm, is A. Wipe off any old LOW mark; mark LOW on the tooth over the tip where the face stands lowest."
+inspection = "A ≤ ({{process.slot_saw_swept_max_mm:in.4dot}} − t) × {{process.saw_axial_reading_per_in_mm:.1f}} mm (t .0640: {{process.slot_saw_axial_nominal_mm:.3f}} mm). Over: remount the arbor, shank and taper wiped; read again. Still over: loosen, wipe, turn the saw 1/4 turn, clamp to {{process.saw_clamp_torque_nm:.0f}} N·m, redraw witness lines; read A, then R. Over after two tries: saw bent: fit another; redo the first-load saw ops."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1056,7 +1056,7 @@ drilling = "none"
 sizing = "other"
 feed = "hand"
 instruction = "First load, and whenever the screw has been loosened: the .001 in dial indicator on its magnetic base, its plunger square on the tips of the teeth. Turn the spindle one turn backward by hand (counter-clockwise seen from above, so no tooth catches the plunger). The needle drops into every gullet: read its peaks, on the tips, only. R = the highest peak less the lowest."
-inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_saw_radial_tir_max_mm:in.3dot}} to {{process.slot_saw_radial_tir_max_mm:in.3dot}}: the file is posted for a {{process.saw_dia_mm:in.3dot}} saw, and the deepest tooth cuts the floor half that sum deeper, inside the slot's depth band. Over: re-seat the saw as for A and read both again. Over after two tries, or under: note D and R in the logbook, set this saw aside, fit another and start the first-load saw ops again."
+inspection = "R + (D − {{process.saw_dia_mm:in.3dot}}) from −{{process.slot_saw_radial_tir_max_mm:in.3dot}} to {{process.slot_saw_radial_tir_max_mm:in.3dot}} (the file is posted for a {{process.saw_dia_mm:in.3dot}} saw). Over: re-seat the saw as for A; read both again. Over after two tries, or under: log D and R, set the saw aside, fit another and redo the first-load saw ops."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1097,8 +1097,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Every load, after ch-connecting-rod-07-slot ends, spindle stopped, still clamped: the saw's witness lines, and the fork slot of the blank against the fixed jaw (its depth on the first load only: X is not moved after ch-connecting-rod-04-end-trim trims the crown)."
-inspection = "Witness lines unbroken. Width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters the slot, the .1080 does not. First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown: the calipers' depth rod. Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}} and far tine {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}}: the calipers' outside jaw tips across each tine at the crown. Width tight, the near tine in band: still clamped, `G10 L20 P1 Z(the DRO Z − s)` raises Z0 by s = .1040 − the largest set block that enters + .001; run ch-connecting-rod-07-slot again and check again. Depth shallow: `G10 L20 P1 X(the DRO X + the shortfall)` moves X0 toward −X by it; run ch-connecting-rod-07-slot again and check again, then `G10 L20 P1 X(the DRO X − the shortfall)` moves X0 back toward +X before ch-connecting-rod-08-pin. Width over, depth deep or a tine outside (its stock is gone): mark that rod REJECT, scrap it once unclamped and make another. A line broken (the saw slipped in the cut): do the first-load saw ops again before the next load."
+steps = [
+  { kind = "action", text = "Every load, ch-connecting-rod-07-slot ended, spindle stopped, still clamped: the witness lines and the slot of the fork against the fixed jaw." },
+  { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .1040 gauge block enters, the .1080 does not." },
+  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z(the DRO Z − s)` raises Z0, s = .1040 − the largest block that enters + .001; run ch-connecting-rod-07-slot again; check again. A line broken: redo the first-load saw ops before the next load." },
+]
+inspection = "First load: depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} from the crown (depth rod); near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips at the crown). Depth shallow: `G10 L20 P1 X(the DRO X + the shortfall)` (X0 toward −X), the slot file again, check; then `G10 L20 P1 X(the DRO X − the shortfall)` (X0 toward +X) before ch-connecting-rod-08-pin. Width over, depth deep or a tine out: mark it REJECT, scrap it once unclamped, make another."
 gauge_checks = [
   { gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
@@ -1156,7 +1160,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; the pin is pressed in only at assembly, MHA-CH-00). It enters: the rod is rejected: mark REJECT on it and leave the load clamped, so Setup 6 still finishes the other rod; once the load is unclamped, scrap the rejected rod; a new rod from a new blank replaces it. Both rods of the load enter: mic the reamer; worn or oversize, change it before the next load."
+inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so Setup 6 finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1237,8 +1241,12 @@ inspection = "The reamer by hand may have opened the hole: the same try as on th
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect each rod; the first rod of the batch in full."
-inspection = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (the micrometers; its near face and the bore were checked on the mill for every load); no tab stub standing proud. The first rod also: ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick and {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; the fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide and its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (the micrometers, the calipers); later rods hold these on the program's path. The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Ring over: rub its F face flat on the stone's 320 face (D carries the ring's offset) and mic again. Ring Ø or shank width over: file it back evenly into its band and measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
+steps = [
+  { kind = "action", text = "Inspect each rod; the first rod of the batch in full." },
+  { kind = "check", text = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud." },
+  { kind = "check", text = "First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick, {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, its step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from the crown (micrometers, calipers)." },
+]
+inspection = "The shank's four corners at the ring and the fork's step, R{{cad.shank_right_flank_corner_r_min_in:.3dot}}–{{cad.shank_right_flank_corner_r_max_in:.3dot}}: process-held by the 1/8 in end mill's R.0625 in Setup 6. Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ring_dia_band_mm}}" },
@@ -1250,7 +1258,7 @@ gauge_checks = [
 
 [[setups.operations]]
 instruction = "Each rod, once free: the spring check. On the surface plate, face D down: the fork's D face on the plate and, under the ring's near face at its far side from the shank, a stack of feeler leaves {{cad.ring_near_face_offset_in:.3dot}} thick (.015 and .020). Press lightly on the shank's middle."
-inspection = "The rod does not rock (no twist), and a .002 feeler leaf enters neither under the fork's D face nor between the ring's face and the stack (no bow): the ring's face is within .002 of its {{cad.ring_near_face_offset_in:.3dot}} below D once free, inside its {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}} band. Rocks, or the leaf enters: set it straight by hand on the surface plate, the fork held flat on it, bending the shank back a little at a time (never at the bore or the fork); then repeat this check. Still rocks or the leaf still enters: scrap it and make another."
+inspection = "No rock (twist); a .002 feeler leaf enters neither under the fork's D face nor between the ring's face and the stack (bow): the face then sits within .002 of {{cad.ring_near_face_offset_in:.3dot}} below D, inside {{cad.ring_near_face_offset_min_in:.4dot}}–{{cad.ring_near_face_offset_max_in:.4dot}}. Rocks or the leaf enters: straighten it by hand on the surface plate, fork held flat, bending the shank back a little at a time (never at the bore or fork); check again. Still out: scrap it; make another."
 gauge_checks = "other"
 
 [[setups]]

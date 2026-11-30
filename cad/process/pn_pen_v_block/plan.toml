@@ -426,7 +426,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.far_end_length_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.far_end_length_in:.3dot}} and run pn-pen-v-block-02-length again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.far_end_length_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.far_end_length_in:.3dot}} and run pn-pen-v-block-02-length again and measure again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 instruction_detailed = "Over {{cad.far_end_length_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}}))` lowers Z0 by the excess. Run pn-pen-v-block-02-length again and check again. Under {{cad.far_end_length_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
@@ -502,7 +502,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-04-front (`M6 T1`; set 2800): face the front down to Z {{cad.body_back_depth_mm:in.4dot}} in equal levels no deeper than {{process.face_step_max_mm:in.3dot}}, then cut the front neck step {{cad.neck_front_station_in:.3dot}} deep from P to {{cad.neck_steps_station_in:.3dot}}, one pass across the jaws (its floor .13 above the jaw tops). Then, still clamped, check the depth and the step."
 settings = "pn-em-half-c360"
-inspection = "Depth {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}}: the calipers' beam end on the front face, the depth rod down past the far end to the fixed-jaw stack's top, at the far end's two corners. Front step {{cad.neck_front_station_min_in:.3dot}}–{{cad.neck_front_station_max_in:.3dot}}: the depth rod from the front face down to the step's floor. Step face from P {{cad.neck_steps_station_min_in:.3dot}}–{{cad.neck_steps_station_max_in:.3dot}}: the depth rod from P along the floor to the step face."
+inspection = "Calipers' depth rod. Depth {{cad.body_back_depth_min_in:.3dot}}–{{cad.body_back_depth_max_in:.3dot}}: the beam end on the front face, the rod past the far end to the fixed-jaw stack's top, at both far corners. Front step {{cad.neck_front_station_min_in:.3dot}}–{{cad.neck_front_station_max_in:.3dot}}: front face to the step's floor. Step face from P {{cad.neck_steps_station_min_in:.3dot}}–{{cad.neck_steps_station_max_in:.3dot}}: from P along the floor."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.body_back_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.neck_front_station_band_mm}}" },
@@ -514,7 +514,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Depth over {{cad.body_back_depth_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.body_back_depth_in:.3dot}} and run pn-pen-v-block-04-front again (the step follows the face down). Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
+instruction = "Depth over {{cad.body_back_depth_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.body_back_depth_in:.3dot}} and run pn-pen-v-block-04-front again (the step follows the face down); check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 instruction_detailed = "Depth over {{cad.body_back_depth_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.body_back_depth_in:.3dot}}))` lowers Z0 by the excess. Run pn-pen-v-block-04-front again and check again. Under {{cad.body_back_depth_min_in:.3dot}}: the blank is scrap."
 feed = "hand"
 
@@ -599,9 +599,9 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T3`: the 1/8 in end mill (at least {{process.eighth_mill_projection_min_mm:in.3dot}} out of its collet) takes the slot's two corners at the step down to its own radius, R.0625, inside the drawing's R.065 (.060–.070), in levels of {{process.corner_step_max_mm:in.3dot}}; set 2800."
+instruction = "Same file, `M6 T3`: the 1/8 in end mill (at least {{process.eighth_mill_projection_min_mm:in.3dot}} out of its collet) takes the slot's two corners at the step down to its own radius, R.0625, inside the drawing's R.065 (.060–.070), in levels of {{process.corner_step_max_mm:in.3dot}}; set 2800. Then unclamp; stand the block on its FRONT face on the surface plate."
 settings = "pn-em-eighth-c360"
-inspection = "Unclamped: slot height {{cad.relief_height_min_in:.3dot}}–{{cad.relief_height_max_in:.3dot}} from B, the calipers' depth rod at the far end. V mouth edges from the front face {{cad.v_groove_mouth_near_min_in:.3dot}}–{{cad.v_groove_mouth_near_max_in:.3dot}} and {{cad.v_groove_mouth_far_min_in:.3dot}}–{{cad.v_groove_mouth_far_max_in:.3dot}}, the slot walls {{cad.relief_near_wall_min_in:.3dot}}–{{cad.relief_near_wall_max_in:.3dot}} and {{cad.relief_far_wall_min_in:.3dot}}–{{cad.relief_far_wall_max_in:.3dot}}: the block standing on its FRONT face on the surface plate, the height gauge's scriber on each edge at P (the V) and at the far end (the slot)."
+inspection = "The height gauge's scriber at P (the V) and at the far end (the slot): V mouth edges from the front face {{cad.v_groove_mouth_near_min_in:.3dot}}–{{cad.v_groove_mouth_near_max_in:.3dot}} and {{cad.v_groove_mouth_far_min_in:.3dot}}–{{cad.v_groove_mouth_far_max_in:.3dot}}, slot walls {{cad.relief_near_wall_min_in:.3dot}}–{{cad.relief_near_wall_max_in:.3dot}} and {{cad.relief_far_wall_min_in:.3dot}}–{{cad.relief_far_wall_max_in:.3dot}}. Slot height {{cad.relief_height_min_in:.3dot}}–{{cad.relief_height_max_in:.3dot}} from B: the calipers' depth rod at the far end."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.relief_height_band_mm}}" },
   { gauge = "height-gauge", band_mm = "{{cad.v_groove_mouth_near_band_mm}}" },

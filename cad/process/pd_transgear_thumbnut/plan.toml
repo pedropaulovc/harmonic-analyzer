@@ -333,7 +333,7 @@ sizing = "other"
 instruction = "Step the blade toward the chuck about half its width a plunge, each to the same Ø, until its chuck-side face meets the head's rear face: the DRO then reads Z-{{cad.shoulder_head_in:.3dot}} plus the miked width."
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.step_waist_dia_mm}}"
-inspection = "Waist Ø{{cad.step_waist_dia_min_in:.3dot}}–{{cad.step_waist_dia_max_in:.3dot}}, the tips of the calipers' outside jaws in the groove; flange length (seat face to the flange's rear face) {{cad.shoulder_flange_min_in:.3dot}}–{{cad.shoulder_flange_max_in:.3dot}} and seat face to the head's rear face {{cad.shoulder_head_min_in:.3dot}}–{{cad.shoulder_head_max_in:.3dot}}: the flange length with the calipers' outside jaws over the flange, the head's rear face with their depth rod from the seat face."
+inspection = "Calipers: waist Ø{{cad.step_waist_dia_min_in:.3dot}}–{{cad.step_waist_dia_max_in:.3dot}}, the outside jaws' tips in the groove; flange length (seat face to the flange's rear face) {{cad.shoulder_flange_min_in:.3dot}}–{{cad.shoulder_flange_max_in:.3dot}}, the outside jaws over the flange; seat face to the head's rear face {{cad.shoulder_head_min_in:.3dot}}–{{cad.shoulder_head_max_in:.3dot}}, the depth rod from the seat face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.step_waist_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_flange_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_head_band_mm}}" }]
 
 [[setups.operations]]
@@ -538,7 +538,7 @@ gauge_checks = "other"
 feed = "hand"
 
 [[setups.operations]]
-instruction = "A nut whose screw binds in Op 290: chase it again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. A marked knurl, or a check above that more cutting cannot bring into its band, is scrapped, not reworked: make another from Setup 1."
+instruction = "A nut whose screw binds in Op 290: chase it again from the rim end as Op 270, and from the seat end with the plug tap to its Op 140 mark, and recheck. A marked knurl, or a check above that more cutting cannot bring into its band: scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

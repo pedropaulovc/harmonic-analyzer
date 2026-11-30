@@ -377,7 +377,7 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.bore_dia_band_mm}
 feed = "hand"
 
 [[setups.operations]]
-instruction = "A cup long in Op 180 goes back to Op 150 (a new L0, chucked, touched, preset and faced to Z0), then Op 160 (the far chamfer cut and checked again), Op 170 (the far end deburred again), then Op 180. One short in Op 180 or failing the hole check in Op 190 is scrapped, not reworked: make another from a new sawn piece (Setups 1 and 2)."
+instruction = "If a cup is long in Op 180: back to Op 150 (a new L0, chucked, touched, preset and faced to Z0), then Op 160 (the far chamfer cut and checked again), Op 170 (the far end deburred again), then Op 180. If short in Op 180 or failing the hole check in Op 190: scrap it, no rework; make another from a new sawn piece (Setups 1 and 2)."
 feed = "hand"
 
 [[setups.operations]]

@@ -125,9 +125,12 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      slant distance vs. horizontal projection from a bore centre).
    - **Op readability & setup diagrams (rules T12, T13):** Count printed lines
      per op on `view_sheet` (Work cell at most 6, steps included; the op's own
-     Check paragraph at most 4). Flag fragmentation: an op carrying only part
-     of its neighbour's action (a lone stop or check split off the op whose
-     action it judges, one timed sequence cut across two ops). Check double-meaning
+     Check paragraph at most 4). Flag fragments, and only these: a lone stop
+     or check op split off the op whose action it judges, or one timed
+     sequence cut across ops. A conditional remedy op (opens with its
+     condition and a colon, gives the rework and where the route goes next,
+     e.g. `If over .502: one more light pass, then Op 120 again.`) is allowed;
+     flag a remedy op only when its condition or its way back is missing. Check double-meaning
      words (a Picture Key word that is also the part's name), and `crop` every setup
      and inspection diagram to check leader landings (including whether an edge
      height leader lands on the centreline station where the band applies),

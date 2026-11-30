@@ -387,7 +387,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-02-height again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-02-height again and measure again. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -457,7 +457,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-04-width again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.right_face_width_max_in:.3dot}}: reclamp as before and repeat the X and Y touch-offs only (keep `G54` Z: the parallels have not moved); with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}}))` lowers Z0 by the excess; run pn-pen-frame-04-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -555,25 +555,29 @@ milling_cuts = [
   { name = "window rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.window_cutter_dia_mm}}", axial_doc_mm = "{{process.window_step_mm}}", radial_woc_mm = "{{process.window_cutter_dia_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
 ]
 
-# Owner ruling 2026-11-29 (#3870 failure actions): a window short of its
-# band, or a rail long, has metal left on a wall: filed back inside the
-# drawing (the brass files cleanly); a window over or a rail short has none.
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop. Window finish: walls and corners to size, clockwise, at the slot's levels, taking the {{process.window_finish_stock_mm:in.3dot}} left on the walls and in the corners. Each corner turns on a small arc, so the corners come out round at R.0655 (the cutter's radius plus that stock; the drawing's R.065 allows .060–.070). Then lift the slug out from between the stacks, unclamp, blow the chips out and inspect the window."
+instruction = "Same file, no stop. Window finish: walls and corners to size, clockwise, at the slot's levels, taking the {{process.window_finish_stock_mm:in.3dot}} left on the walls and in the corners. Each corner turns on a small arc, so the corners come out round at R.0655 (the cutter's radius plus that stock; the drawing's R.065 allows .060–.070)."
 settings = "pn-em-eighth-c360"
-inspection = "Window width {{cad.window_width_min_in:.3dot}}–{{cad.window_width_max_in:.3dot}} and height {{cad.window_height_min_in:.3dot}}–{{cad.window_height_max_in:.3dot}}, the calipers' inside jaws, on both faces. The left rail (L to the window) {{cad.window_left_wall_min_in:.3dot}}–{{cad.window_left_wall_max_in:.3dot}} and the bottom rail (B to the window) {{cad.window_bottom_wall_min_in:.3dot}}–{{cad.window_bottom_wall_max_in:.3dot}}, the calipers' outside jaws across each rail. Width or height under, or a rail over: file a wall back, straight and square to both faces with a smooth file, the corners' radius left (the wall beside a rail that is over; else the one across from the rail), and measure again. Width or height over, or a rail under: the metal is gone: scrap it and make another from Setup 1."
+milling_cuts = [
+  { name = "window finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.window_cutter_dia_mm}}", axial_doc_mm = "{{process.window_step_mm}}", radial_woc_mm = "{{process.window_finish_stock_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
+]
+
+# Owner ruling 2026-11-29 (#3870 failure actions): a window short of its
+# band, or a rail long, has metal left on a wall: filed back inside the
+# drawing (the brass files cleanly); a window over or a rail short has none.
+[[setups.operations]]
+instruction = "The file ended: lift the slug out from between the stacks, unclamp and blow the chips out. Calipers on both faces: the inside jaws across the window; the outside jaws across the left rail (L to the window) and the bottom rail (B to the window)."
+feed = "hand"
+inspection = "Width {{cad.window_width_min_in:.3dot}}–{{cad.window_width_max_in:.3dot}}, height {{cad.window_height_min_in:.3dot}}–{{cad.window_height_max_in:.3dot}}; left rail {{cad.window_left_wall_min_in:.3dot}}–{{cad.window_left_wall_max_in:.3dot}}, bottom rail {{cad.window_bottom_wall_min_in:.3dot}}–{{cad.window_bottom_wall_max_in:.3dot}}. Width or height under, or a rail over: file a wall back straight and square to both faces with a smooth file, the corners' radius left (the wall beside a rail that is over; else the one across from the rail), and measure again. Width or height over, or a rail under: the metal is gone: scrap it and make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.window_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.window_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.window_left_wall_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.window_bottom_wall_band_mm}}" },
-]
-milling_cuts = [
-  { name = "window finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.window_cutter_dia_mm}}", axial_doc_mm = "{{process.window_step_mm}}", radial_woc_mm = "{{process.window_finish_stock_mm}}", traverse_mm = [0, "{{cad.right_face_width_mm}}"] },
 ]
 
 [[setups]]

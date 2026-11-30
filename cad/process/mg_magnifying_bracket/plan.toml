@@ -390,17 +390,11 @@ beam = "other"
 [[setups.operations]]
 instruction = "Mic the bar's thickness at three places along the blank's length, and calipers across its width."
 feed = "hand"
-inspection = "Thickness {{process.bar_thickness_min_in:.3dot}}–{{process.bar_thickness_max_in:.3dot}} everywhere (micrometers); width {{process.bar_width_min_in:.3dot}}–{{process.bar_width_max_in:.3dot}} (calipers). Every program assumes this bar."
+inspection = "Thickness {{process.bar_thickness_min_in:.3dot}}–{{process.bar_thickness_max_in:.3dot}} everywhere (micrometers); width {{process.bar_width_min_in:.3dot}}–{{process.bar_width_max_in:.3dot}} (calipers). Every program assumes this bar. Either outside its band: do not saw there; take the blank from a stretch of bar inside both bands."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.bar_thickness_min_mm}}", "{{process.bar_thickness_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.bar_width_min_mm}}", "{{process.bar_width_max_mm}}"] },
 ]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Thickness or width outside its band: do not saw there; take the blank from a stretch of bar inside both bands." },
-]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -454,7 +448,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-01-width again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap."
+instruction = "Over {{cad.outer_face_length_max_in:.3dot}}: reclamp as before; with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.outer_face_length_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-01-width again and measure again. Under {{cad.outer_face_length_min_in:.3dot}}: the blank is scrap; saw another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -582,7 +576,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A cold-finished patch left on H: still clamped, axes stopped, `G10 L20 P1 Z(the DRO Z + .002)` lowers Z0 .002; run mg-magnifying-bracket-03-notch again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap."
+instruction = "A cold-finished patch left on H: still clamped, axes stopped, `G10 L20 P1 Z(the DRO Z + .002)` lowers Z0 .002; run mg-magnifying-bracket-03-notch again; look again. At most {{process.high_relevel_max_mm:in.3dot}} in all: mg-magnifying-bracket-04-low faces L from H, so the mounting holes come out that much farther from L, inside their band. A patch still left: the part is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -628,7 +622,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.high_side_width_max_in:.3dot}}: reclamp as before. Pick up X0 again, edge finder (900 rpm) on O (the RIGHT side) from the right, its tip .10 below the blank's top: `G10 L20 P1 X.1000`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.high_side_width_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-04-low again. Under {{cad.high_side_width_min_in:.3dot}}: the part is scrap."
+instruction = "Over {{cad.high_side_width_max_in:.3dot}}: reclamp as before. Pick up X0 again, edge finder (900 rpm) on O (the RIGHT side) from the right, its tip .10 below the blank's top: `G10 L20 P1 X.1000`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.high_side_width_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-04-low again and measure again. Under {{cad.high_side_width_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -702,7 +696,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, edge finder (900 rpm) on the seat (the LEFT end) from the left, its tip .50 below the foot's top: `G10 L20 P1 X-.1000`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-05-neck again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap."
+instruction = "Over {{cad.neck_inner_face_thickness_max_in:.3dot}}: reclamp as before. Pick up X0 again, edge finder (900 rpm) on the seat (the LEFT end) from the left, its tip .50 below the foot's top: `G10 L20 P1 X-.1000`. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.neck_inner_face_thickness_in:.3dot}}))` lowers Z0 by the excess; run mg-magnifying-bracket-05-neck again and measure again. Under {{cad.neck_inner_face_thickness_min_in:.3dot}}: the part is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups]]
@@ -779,7 +773,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Still clamped: the largest pin gauge that enters the hole, held standing up through it. Mic from the nose's tip over the pin, just above the face; calipers from the seat over it."
-inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip: the mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R and the hole from L: the program's, one zero."
+inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip: the mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R and the hole from L: the program's, one zero. Either reading outside its band: the hole is out of position; do not tap: the part is scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lever_tap_from_tip_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.lever_tap_height_band_mm}}" },
@@ -788,16 +782,8 @@ feed = "hand"
 
 [[setups.operations]]
 steps = [
-  { kind = "stop", text = "Either reading outside its band: the hole is out of position; do not tap: the part is scrap." },
-]
-feed = "hand"
-
-[[setups.operations]]
-instruction = "Stop check before the tap file: the 1/4-20 tap in the T-handle wrench (centre hole in its top), point to the centre hole, at most {{process.tap_wrench_reach_max_mm:in.2f}} in (calipers or the 12 in rule)."
-feed = "hand"
-
-[[setups.operations]]
-steps = [
+  { kind = "action", text = "Before the tap file: the 1/4-20 tap in the T-handle wrench (centre hole in its top), point to the centre hole, calipers or the 12 in rule." },
+  { kind = "check", text = "At most {{process.tap_wrench_reach_max_mm:in.2f}} in." },
   { kind = "stop", text = "Over: do not tap on this setup; fit a shorter tap or wrench that measures inside it, then measure again." },
 ]
 feed = "hand"
@@ -854,21 +840,15 @@ inspection = "The seat on the surface plate: it does not rock. No burr stands pr
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Inspect the bracket; record the readings."
+instruction = "Inspect the bracket; record the readings. Each mounting hole's station: calipers over a pin in it, less half the pin's Ø (.051). The lever tap: a 1/4-20 screw through it by hand."
 feed = "hand"
-inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each. From F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}: calipers over the pin, less half its Ø (.051). Lever tap: a 1/4-20 screw runs through by hand."
+inspection = "Mounting holes: a {{cad.mounting_hole_1_dia_min_in:.3dot}} pin gauge enters each; from F {{cad.mounting_hole_1_station_min_in:.3dot}}–{{cad.mounting_hole_1_station_max_in:.3dot}} and {{cad.mounting_hole_2_station_min_in:.3dot}}–{{cad.mounting_hole_2_station_max_in:.3dot}}, from L {{cad.mounting_hole_1_lateral_min_in:.3dot}}–{{cad.mounting_hole_1_lateral_max_in:.3dot}}. The screw runs through. A pin will not enter: turn the #37 drill through by hand and gauge again. The screw binds: run the 1/4-20 tap through again by hand in its wrench (Tapmatic Gold), blow out, try again. A station or distance from L out of band: the hole is out of position: scrap."
 gauge_checks = [
   { gauge = "pin-gauges", band_mm = "{{cad.mounting_hole_1_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_2_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.mounting_hole_1_lateral_band_mm}}" },
 ]
-
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "A pin that will not enter: turn the #37 drill through that hole by hand and gauge it again. A screw that binds: run the 1/4-20 tap through again by hand in its wrench, Tapmatic Gold; blow it out and try again. A station or a distance from L outside its band: that hole is out of position: the bracket is scrap." },
-]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "In band: go on to the bluing. If it must wait, oil it lightly against rust (the stone lubricant) and bag it; the next setup cleans the oil off."
@@ -904,11 +884,6 @@ feed = "hand"
 [[setups.operations]]
 instruction = "A thin darker coat: a small damp cotton pad of the solution over it, wipe dry, burnish with the steel wool. Repeat for a darker blue. Then a thin film of the stone lubricant (oil) against rust."
 feed = "hand"
-inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole."
+inspection = "An even blue all over, no bare spot. A 1/4-20 screw still runs through the tap by hand and the {{cad.mounting_hole_1_dia_min_in:.3dot}} pin into each mounting hole. Tight: run the 1/4-20 tap, or turn the #37 drill, through that hole by hand; blow out, swab Oxpho-Blue in as above, wipe dry and oil; try again. Still tight: scrap."
 gauge_checks = "other"
 
-[[setups.operations]]
-steps = [
-  { kind = "stop", text = "Tight: run the 1/4-20 tap, or turn the #37 drill, through that hole by hand; blow it out, swab Oxpho-Blue into it as above, wipe it dry and oil it; try again. Still tight: the bracket is scrap." },
-]
-feed = "hand"

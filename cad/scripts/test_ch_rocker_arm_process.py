@@ -161,15 +161,15 @@ def test_the_bonded_pair_is_accepted_at_its_dry_fit_before_any_cut() -> None:
     assert bond < min(
         i for i, setup in enumerate(setups) if "machine_ref" in setup and i != makes
     )
-    # The dry fit reads the drawing's clearance and is followed by its stop.
+    # The dry fit reads the drawing's clearance and carries its own stop.
     ops = setups[bond]["operations"]
     dry = next(
-        i
-        for i, op in enumerate(ops)
+        op
+        for op in ops
         if "{{process.bond_clearance_min_in" in op.get("inspection", "")
         and "{{process.bond_clearance_max_in" in op["inspection"]
     )
-    assert any(step["kind"] == "stop" for step in ops[dry + 1].get("steps", []))
+    assert "never bond a pair that failed the dry fit" in dry["inspection"]
 
 
 def test_a_bond_saddle_holds_every_hub_within_the_bonds_offset() -> None:
