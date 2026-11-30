@@ -583,7 +583,7 @@ uses = ["feelers", "fixture", "pin-gauges", "torque-driver", "hex-bit"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Turn the blank over end for end (face 1, finished, down; face 2 up), the same long edge on the fence and the other end, the end mark, on the end stop; clamp at X {{cad.clamp_stations_in}}, {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty: no plug in it."
+holding = "Turn the blank over end for end (face 1, finished, down; face 2 up), the same long edge on the fence and the other end, the end mark, on the end stop; clamp at X {{cad.clamp_stations_in}}, {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub empty."
 datum = "Program ch-rocker-strap-03-finish-face-2-hub. `G54` unchanged: Z0 plate top, Y0 fence, X0 end stop; the hub hole is at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, over the plate's counterbore."
 diagram = { file = "diagrams/hub.svg", alt = "Plan of the sub-plate: blank against the fence and the end stop under the edge clamps; the 1/2 in end mill takes the finish pass over the full face; the hub hole at X {{cad.hub_x_in:.3f}} Y −{{cad.hub_y_in:.3f}}." }
 # Deepest: the drill and reamer tips in the counterbore; longest tool: the

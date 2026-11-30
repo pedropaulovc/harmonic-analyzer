@@ -36,9 +36,9 @@ relief.
   after the ream.
 - ch-rocker-strap-04-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
-  under the part; a stepped plug in the relief locates the reamed hub, a
-  screw and shouldered bushing hold it, the edge on the fence
-  sets its rotation. With the 1/8 in end mill: clear the waste between the
+  under the part; the fence and end stop locate it, a #10-32 screw and
+  washer through the reamed hub hold it down. With the 1/8 in end mill:
+  clear the waste between the
   outline and the fence under both tips (the fence is notched there), rough
   the outline at the finish stock down to the onion skin, finish the wall at
   size down to the skin, then cut through the skin at size into the stack.
