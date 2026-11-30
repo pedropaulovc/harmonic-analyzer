@@ -32,17 +32,12 @@
   <text class="label-halo" x="139.3" y="232" text-anchor="middle">lift bore</text>
   <line class="leader" x1="316" y1="219" x2="305" y2="205"/>
   <text class="label-halo" x="318" y="230">pivot bore</text>
-  <!-- Top face: both hold-downs from W and from the front face. -->
+  <!-- Top face: both hold-downs from the front face (their stations from W are checked in Setup 5). -->
   <rect class="part-kept" x="480" y="140" width="239" height="67"/>
   <circle class="holes" cx="585.2" cy="173.5" r="14.9"/>
   <circle class="holes" cx="685.7" cy="173.5" r="14.9"/>
-  <line class="centre-line" x1="585.2" y1="150" x2="585.2" y2="247"/>
-  <line class="centre-line" x1="685.7" y1="150" x2="685.7" y2="282"/>
-  <line class="dims" x1="480" y1="243" x2="585.2" y2="243"/>
-  <line class="dims" x1="480" y1="278" x2="685.7" y2="278"/>
-  <line class="dims" x1="480" y1="207" x2="480" y2="285"/>
-  <text class="label-halo" x="532" y="236" text-anchor="middle">west from W</text>
-  <text class="label-halo" x="635" y="271" text-anchor="middle">east from W</text>
+  <line class="centre-line" x1="585.2" y1="150" x2="585.2" y2="197"/>
+  <line class="centre-line" x1="685.7" y1="150" x2="685.7" y2="197"/>
   <line class="dims" x1="740" y1="173.5" x2="740" y2="207"/>
   <line class="dims" x1="700" y1="173.5" x2="746" y2="173.5"/>
   <line class="dims" x1="719" y1="207" x2="746" y2="207"/>
@@ -50,8 +45,7 @@
   <text class="label-halo" x="752" y="304" text-anchor="end">from front</text>
   <text class="label-halo" x="486" y="134">W</text>
   <text class="label-halo" x="600" y="222">front face</text>
-  <text class="label" x="480" y="340">Bores: MHA-DT-19 enters the pivot bore</text>
-  <text class="label" x="480" y="356">and turns; the .250 set pin in it and</text>
-  <text class="label" x="480" y="372">the .257 in the lift bore for positions;</text>
-  <text class="label" x="480" y="388">#9 drill's shank for the hold-downs'.</text>
+  <text class="label" x="480" y="340">Pins for positions: the .250 set pin</text>
+  <text class="label" x="480" y="356">in the pivot bore, the .257 in the lift</text>
+  <text class="label" x="480" y="372">bore, the #9 drill's shank in each hold-down.</text>
 </svg>

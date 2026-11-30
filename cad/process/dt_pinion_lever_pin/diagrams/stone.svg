@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from the side, to scale at 150 px/in: the .63 pin (cad.length_nominal_in, 94.5 px) Ø1/16 (process.stock_dia_in, 9.4 px) held at about 45° with one end edge on the 320-grit face of the 6 x 2 x 1 in two-grit stone (shop tools.sharpening-stone-two-grit: 1 in thick, 150 px; its 6 in length runs on to a break line). The fingers holding the pin are left out. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">Setup 2, Op 40: each end edge broken on the stone's 320 face (to scale, 150 px/in)</text>
+  <path class="cutter" d="M40 190L700 190L694 210L706 230L694 250L706 270L694 290L706 310L700 340L40 340Z"/>
+  <rect class="part-kept" x="0" y="-4.7" width="94.5" height="9.4" transform="translate(333 185) rotate(-135)"/>
+  <line class="arrow" x1="380" y1="160" x2="500" y2="160"/>
+  <text class="label" x="380" y="148">stroke along the stone, rolling the pin</text>
+  <text class="label" x="380" y="176">between finger and thumb as it goes</text>
+  <text class="label" x="40" y="70">the pin at about 45°, one end edge on the stone;</text>
+  <text class="label" x="40" y="86">R.010 or chamfer .010 max, each end in turn</text>
+  <line class="leader" x1="200" y1="92" x2="290" y2="140"/>
+  <circle class="leader-dot" cx="290" cy="140" r="2"/>
+  <text class="label" x="60" y="270">two-grit sharpening stone, 320 face up</text>
+</svg>
