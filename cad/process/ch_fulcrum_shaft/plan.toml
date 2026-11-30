@@ -432,20 +432,20 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2dot}} high). One 1 in parallel of the 1/8 in thick set standing on edge, centred between the jaws, 1/16 in clear of each. The shaft lying on its top edge along the jaws, gripped on its O.D., centred on the jaws: the datum tip {{process.vise_jaw_from_x0_mm:in.2dot}} in past the left jaw side, the far tip as far past the right. Tap it down onto the parallel while closing the vise. Its top stands {{process.jaw_top_over_od_mm:in.3dot}} under the jaw tops. The datum flat lies across the left jaw side, the far flat across the right; the cutter works down between the jaw faces, clear of them."
-datum = "Program ch-fulcrum-shaft-01-flats (cam:ch_fulcrum_shaft). G54: X0 the datum tip (the datum dome's apex), +X along the shaft; Y0 the shaft's axis; Z0 the top of the O.D. The file starts with an M6 for the end mill."
+datum = "Program ch-fulcrum-shaft-01-flats (`cam:ch_fulcrum_shaft`). `G54`: X0 the datum tip (the datum dome's apex), +X along the shaft; Y0 the shaft's axis; Z0 the top of the O.D. The file starts with an `M6` for the end mill."
 diagram = { file = "diagrams/flats.svg", alt = "The domed shaft lying along the vise jaws on a parallel; the 1/8 in end mill cuts both flats on top, down between the jaw faces." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.em_eighth_dia_mm}}"], y_span_mm = ["{{cad.stock_dia_mm}}", "{{process.em_eighth_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.stock_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.flat_datum_across_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_eighth_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.stock_dia_mm}}", along_jaws_mm = "{{cad.length_mm}}", part_height_mm = "{{cad.stock_dia_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_jaw_from_x0_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.vise_jaw_from_x0_mm}}", "{{process.vise_jaw_to_x0_mm}}"], section_mm = { diameter = "{{cad.stock_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 Y0 the shaft's axis and X0 the datum tip: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the shaft's axis. Y: on the O.D. from the moving-jaw side, left of the jaws, G10 L20 P1 Y-{{process.y0_edge_find_mm:in.4dot}} (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the .200 edge finder's; the rod is not miked, it is used as bought). X: on the datum tip from the left, Y0, G10 L20 P1 X-{{process.edge_finder_radius_mm:in.4dot}}."
+instruction = "`G54` Y0 the shaft's axis and X0 the datum tip: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm), its tip level with the shaft's axis. Y: on the O.D. from the moving-jaw side, left of the jaws, `G10 L20 P1 Y-{{process.y0_edge_find_mm:in.4dot}}` (the supplied Ø{{process.stock_dia_in:.4dot}} ground rod's radius plus the .200 edge finder's; the rod is not miked, it is used as bought). X: on the datum tip from the left, Y0, `G10 L20 P1 X-{{process.edge_finder_radius_mm:in.4dot}}`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the top of the O.D., touched with the end mill over the axis."
-instruction_detailed = "Console M6 T1 (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.2dot}} in out of the collet). MDI G0 X.1969 Y0.000: over the O.D. left of the jaws, past the dome. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the top of the O.D., touched with the end mill over the axis."
+instruction_detailed = "Console `M6 T1` (1/8 in end mill, at least {{process.em_eighth_projection_min_mm:in.2dot}} in out of the collet). MDI `G0 X.1969 Y0.000`: over the O.D. left of the jaws, past the dome. Spindle stopped, its tip just dragging a .002 feeler leaf on the O.D. top: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -453,7 +453,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-fulcrum-shaft-01-flats (M6 T1, 1/8 in end mill; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the datum flat {{process.flat_datum_from_mm:in.3dot}}–{{process.flat_datum_to_mm:in.3dot}} and the far flat {{process.flat_far_from_mm:in.3dot}}–{{process.flat_far_to_mm:in.3dot}} from the datum tip."
+instruction = "Run ch-fulcrum-shaft-01-flats (`M6 T1`, 1/8 in end mill; set 2800): each flat ramped in across its width, then cut {{process.flat_depth_mm:in.3dot}} deep in passes across it, the datum flat {{process.flat_datum_from_mm:in.3dot}}–{{process.flat_datum_to_mm:in.3dot}} and the far flat {{process.flat_far_from_mm:in.3dot}}–{{process.flat_far_to_mm:in.3dot}} from the datum tip."
 settings = "endmill-carbide-3fl-1-8-lathe-1018"
 milling_cuts = [
   { name = "flat_datum", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_eighth_dia_mm}}", axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.flat_stepover_max_mm}}", traverse_mm = ["{{process.flat_datum_from_mm}}", "{{process.flat_datum_to_mm}}"] },

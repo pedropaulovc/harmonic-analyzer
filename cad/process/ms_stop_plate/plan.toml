@@ -267,7 +267,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "A 1 in parallel against each jaw. The finished MHA-MS-02 block (from its traveler's Setup 11, all but its 2-56 taps) lying on them, its mating face up (the window open upward), its LOCATING END against the FIXED jaw. This plate on it, seating face down, its LOCATING END against the fixed jaw too. Close the jaws lightly across the .84 length, hold a 1-2-3 block against both locating edges and tap the plate until both edges touch it, then tighten. Never grip across the .56 height: it would bend the block's .09 window roof."
-datum = "Program ms-stop-plate-01-pair-pilot (cam:ms_stop_plate). G54: X0 the locating edges (RIGHT side), the pair to −X; Y0 the fixed jaw's face (the locating ends), +Y toward it; Z0 the plate's top at its nominal {{cad.outer_face_thickness_in:.3dot}} above the block face. Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X −{{cad.clearance_hole_1_height_in:.3f}}. The file starts with an M6 for the centre drill."
+datum = "Program ms-stop-plate-01-pair-pilot (`cam:ms_stop_plate`). `G54`: X0 the locating edges (RIGHT side), the pair to −X; Y0 the fixed jaw's face (the locating ends), +Y toward it; Z0 the plate's top at its nominal {{cad.outer_face_thickness_in:.3dot}} above the block face. Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X −{{cad.clearance_hole_1_height_in:.3f}}. The file starts with an `M6` for the centre drill."
 diagram = { file = "diagrams/pair.svg", alt = "The MHA-MS-02 block mating face up on two 1 in parallels with this plate on it, the two gripped across their length, locating ends on the fixed jaw; the #49 drill, to scale, at the end of its feed in the pilot by the locating ends, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} into the block; the 1-2-3 block that flushed the locating edges is taken away before drilling (not shown)." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.envelope_x_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}", "{{process.pilot_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_49_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.stack_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -278,13 +278,13 @@ instruction = "Before clamping, mike the block's and the plate's lengths. If the
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 X0 the locating edges, Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, its tip .10 below the jaw top, G10 L20 P1 Y-.1000; on the plate's and block's locating edges from the right, G10 L20 P1 X.1000 (plus: the finder's centre is right of the edges)."
+instruction = "`G54` X0 the locating edges, Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, its tip .10 below the jaw top, `G10 L20 P1 Y-.1000`; on the plate's and block's locating edges from the right, `G10 L20 P1 X.1000` (plus: the finder's centre is right of the edges)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the plate's top less its miked thickness over .040, so Z counts from the block face as if the plate were {{cad.outer_face_thickness_in:.3dot}}."
-instruction_detailed = "Console M6 T1 (#1 carbide centre drill). Spindle stopped, its point just dragging a .002 feeler leaf on the plate near the far end: G10 L20 P1 Z(.0020 + (the plate's miked thickness − .0400)); for a .041 plate, Z.0030."
+instruction = "`G54` Z0: the plate's top less its miked thickness over .040, so Z counts from the block face as if the plate were {{cad.outer_face_thickness_in:.3dot}}."
+instruction_detailed = "Console `M6 T1` (#1 carbide centre drill). Spindle stopped, its point just dragging a .002 feeler leaf on the plate near the far end: `G10 L20 P1 Z(.0020 + (the plate's miked thickness − .0400))`; for a .041 plate, Z.0030."
 feed = "hand"
 
 [[setups.operations]]
@@ -292,7 +292,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-plate-01-pair-pilot (M6 T1, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #49. Cutting oil not needed in brass."
+instruction = "Run ms-stop-plate-01-pair-pilot (`M6 T1`, #1 centre drill; set 2800): spot both holes Ø{{process.spot_dia_mm:in.3dot}} in the plate, under the #49. Cutting oil not needed in brass."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
@@ -304,7 +304,7 @@ speed_kind = "spindle"
 tool = "drill-49"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = [1.8542, 1.9558] }  # MHA-MS-02 2X Ø.073 +.004/0 (DRILLED HOLES)
-instruction = "Same file, M6 T2: #49 drill through the plate and into the block, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} below the block face (its full diameter; the point goes on), pecks of {{process.pilot_peck_mm:in.3dot}} with full retract; set 2800."
+instruction = "Same file, `M6 T2`: #49 drill through the plate and into the block, {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} below the block face (its full diameter; the point goes on), pecks of {{process.pilot_peck_mm:in.3dot}} with full retract; set 2800."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm}}"
@@ -323,7 +323,7 @@ inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
-instruction = "Only if Op 130 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then, with the axes stopped, enter G10 L20 P1 Z(the DRO Z + .0100), which lowers Z0 .010. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
+instruction = "Only if Op 130 found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #49 shank through both), repeat its X/Y/Z touch-offs, then, with the axes stopped, enter `G10 L20 P1 Z(the DRO Z + .0100)`, which lowers Z0 .010. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat Op 130."
 feed = "hand"
 
 [[setups]]
@@ -333,20 +333,20 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As Setup 3, but the plate turned over about its long axis: its seating face UP, its locating end still on the fixed jaw, its locating edge now on the LEFT, flush with the block's roof side: a 1-2-3 block held against both on the left, the plate tapped until both touch it. Its two pilots now stand over the block's open window (.336–.470 above the block's locating edge), so the #41 breaks into air. Look down each pilot before clamping: you see the window, not the block face."
-datum = "Program ms-stop-plate-02-open. G54: X0 the plate's locating edge (LEFT side), the plate to +X; Y0 the fixed jaw's face; Z0 the plate's top (its seating face). Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X +{{cad.clearance_hole_1_height_in:.3f}}."
+datum = "Program ms-stop-plate-02-open. `G54`: X0 the plate's locating edge (LEFT side), the plate to +X; Y0 the fixed jaw's face; Z0 the plate's top (its seating face). Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X +{{cad.clearance_hole_1_height_in:.3f}}."
 diagram = { file = "diagrams/open.svg", alt = "The plate turned over on the same block, gripped as before; its two pilots over the block's window; the #41 drill, to scale, at the end of its feed in the pilot by the locating ends, its point in the window, clear of the block." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.envelope_x_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}", "{{process.open_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_41_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_41_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.stack_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.envelope_x_mm}}", z = "{{process.stack_height_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "G54 X0 the plate's locating edge (now on the left), Y0 the fixed jaw's face: edge finder (900 rpm)."
-instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, G10 L20 P1 Y-.1000; on the plate's locating edge from the left, its tip in the plate's thickness only, G10 L20 P1 X-.1000."
+instruction = "`G54` X0 the plate's locating edge (now on the left), Y0 the fixed jaw's face: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm): on the fixed jaw's face beside the stack, `G10 L20 P1 Y-.1000`; on the plate's locating edge from the left, its tip in the plate's thickness only, `G10 L20 P1 X-.1000`."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Mike the #41 across its margins first: .094–.098 (else use another). G54 Z0: the plate's top, touched with the #41's point on a .002 feeler leaf."
-instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. Console M6 T3 (#41). Spindle stopped, its point just dragging a .002 feeler leaf on the plate between the holes: G10 L20 P1 Z.0020."
+instruction = "Mike the #41 across its margins first: .094–.098 (else use another). `G54` Z0: the plate's top, touched with the #41's point on a .002 feeler leaf."
+instruction_detailed = "Mike the #41 across its margins: .094–.098, else use another #41; note the reading for Ops 190–200. Console `M6 T3` (#41). Spindle stopped, its point just dragging a .002 feeler leaf on the plate between the holes: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -354,7 +354,7 @@ speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}" }
-instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre. Run ms-stop-plate-02-open (M6 T3, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
+instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.outer_face_thickness_mm}}"

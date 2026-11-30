@@ -340,7 +340,7 @@ machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, 
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1 in parallels, 1/8 in thick, one against each jaw, their LEFT ends {{process.cross_parallel_start_mm:in.2f}} in right of where the spigot face will be. The bar lies along the jaws, a corner straight UP and one DOWN, the spigot end to the LEFT, {{process.jaw_side_from_face_mm:in.2f}} in out past the jaws' left side (the calipers' depth rod from the jaw side to the spigot face): its lower diagonal flats rest on the parallels' inner top edges, gripped on the two vertical flats. Tap it down onto both edges while closing the vise. Under the bore nothing but air: the parallels start right of it."
-datum = "Program mg-output-fixture-01-cross-bore (cam:mg_output_fixture). G54: X0 the spigot face, +X along the bar to the right; Y0 the spigot's axis, +Y toward the fixed jaw; Z0 the top corner."
+datum = "Program mg-output-fixture-01-cross-bore (`cam:mg_output_fixture`). `G54`: X0 the spigot face, +X along the bar to the right; Y0 the spigot's axis, +Y toward the fixed jaw; Z0 the top corner."
 diagram = { file = "diagrams/cross.svg", alt = "The bar lying along the jaws, corner up, the spigot end .50 out past the jaws' left side, its lower diagonal flats on the parallels' inner edges from .75 in; the F drill, to scale, through both corners .49 from the spigot face, its point in the air left of the parallels (the centre drill's spot under it not drawn)." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", 4.7625], y_span_mm = ["{{cad.hex_af_mm}}", 4.7625], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_top_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.cross_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = "other"
@@ -351,13 +351,13 @@ instruction = "Bore gauges, before the setup: mike the F drill's shank, .2570–
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
-instruction_detailed = "Edge finder (900 rpm), its tip level with the spigot's middle. On the spigot's front side (toward the moving jaw), from the front: G10 L20 P1 Y0. On its back side, from the back: G10 L20 P1 Y(half the DRO Y reading). On the spigot face from the left, at Y0: G10 L20 P1 X-.1000 (minus: the edge finder's centre is left of the face)."
+instruction = "`G54` Y0 the spigot's axis, between two touches on its sides; X0 the spigot face."
+instruction_detailed = "Edge finder (900 rpm), its tip level with the spigot's middle. On the spigot's front side (toward the moving jaw), from the front: `G10 L20 P1 Y0`. On its back side, from the back: `G10 L20 P1 Y(half the DRO Y reading)`. On the spigot face from the left, at Y0: `G10 L20 P1 X-.1000` (minus: the edge finder's centre is left of the face)."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "G54 Z0: the top corner, touched with the centre drill at the bore's station."
-instruction_detailed = "Console M6 T1 (#2 centre drill). MDI G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: G10 L20 P1 Z.0020."
+instruction = "`G54` Z0: the top corner, touched with the centre drill at the bore's station."
+instruction_detailed = "Console `M6 T1` (#2 centre drill). MDI `G0 X{{cad.rod_bore_face_station_mm:in.4dot}} Y0`. Spindle stopped, its point just dragging a .002 feeler leaf on the top corner: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -365,7 +365,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-output-fixture-01-cross-bore (M6 T1, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.rod_bore_face_station_mm:in.4dot}}, on the axis."
+instruction = "Run mg-output-fixture-01-cross-bore (`M6 T1`, centre drill; set 2800): spot the top corner Ø{{process.corner_spot_dia_mm:in.3dot}} at X {{cad.rod_bore_face_station_mm:in.4dot}}, on the axis."
 settings = "fixture-spot-c360"
 milling_cuts = [
   { name = "corner spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.corner_spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = 12.446 },
@@ -376,7 +376,7 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.rod_bore_dia_band_mm}}" }
-instruction = "Same file, M6 T2: F drill through both corners in one feed, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air left of the parallels; set 2400. At least 1.10 out of its chuck: it reaches .94 below the jaw tops."
+instruction = "Same file, `M6 T2`: F drill through both corners in one feed, its full diameter {{process.cross_drill_past_mm:in.3dot}} past the lower corner, into the air left of the parallels; set 2400. At least 1.10 out of its chuck: it reaches .94 below the jaw tops."
 settings = "fixture-drill-f-c360"
 hole_depth_mm = "{{cad.hex_ac_mm}}"
 peck = "none"
