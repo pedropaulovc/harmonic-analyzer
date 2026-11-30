@@ -551,7 +551,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Deburr slot edges and flange tips (R{{cad.edge_break_in:.3dot}} / chamfer {{cad.chamfer_max_in:.3dot}} max). Inspect slot depth, outer arm width, bond strength by hand, and fit on pen rod MHA-PN-04 with {{cad.slots_fit_feeler_in:.3dot}} feeler leaf."
 feed = "hand"
-inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}}; U-guide does not move by hand; pen rod MHA-PN-04 slides freely under own weight and does not enter with {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr the slot edges again and retry; still tight, loose, or U-guide moves: scrap the hanger and make a new one from Setup 1."
+inspection = "Slot depth {{cad.slots_depth_min_in:.3dot}}–{{cad.slots_depth_max_in:.3dot}}, outer arm {{cad.slots_arm_width_min_in:.3dot}}–{{cad.slots_arm_width_max_in:.3dot}}; U-guide does not move by hand; pen rod MHA-PN-04 slides freely under own weight and does not enter with {{cad.slots_fit_feeler_in:.3dot}} feeler. Tight: deburr again; still tight, loose, or U-guide moves: scrap it (new one from Setup 1)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.slots_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.slots_arm_width_band_mm}}" },
