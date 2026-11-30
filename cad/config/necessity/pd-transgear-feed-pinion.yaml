@@ -15,7 +15,7 @@ necessity:
     feature: "sheet 1, section B-B, Ø.126 REAM THRU bore, MHA-PD-23 IS TURNED TO THIS BORE"
     kind: gap
     reason: "cocked on the pin, MHA-PD-06 closes its air to MHA-PD-22"
-    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.1366 as modelled; with this bore's clearance on the pin .002 looser the sleeve cocks further and the air is 0.0675, under the floor (test_pd_collar_air_necessity)"
+    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.1391 as modelled; with this bore's clearance on the pin .002 looser the sleeve cocks further and the air is 0.0700, under the floor (test_pd_collar_air_necessity)"
   - id: N-02
     feature: "sheet 1, section B-B, tooth length .535 ±.001 to the step (SEATS MHA-PD-17 SPIGOT)"
     kind: gap
@@ -27,10 +27,10 @@ necessity:
     reason: "term of hub recess and MHA-PD-25 end float stack"
     source: "transgear_cluster_fit.RECESS_CHAIN and SLEEVE_REAR_FORWARD_CHAIN (OL)"
   - id: N-04
-    feature: "sheet 1, VIEW E, flat .138 ±.002 from the axis (KEYS PIN MHA-PD-VN-69)"
+    feature: "sheet 1, VIEW E, flat .138 ±.002 from the axis (SET SCREW MHA-PD-VN-73)"
     kind: gap
-    reason: "keeps key pin MHA-PD-VN-69 gap; hub still slides on"
-    source: "pd_transgear_disc_hub_spec.KEY_PIN_FLAT_AIR (.0006 least)"
+    reason: "MHA-PD-VN-73 set screw's cup lands wholly on the flat"
+    source: "owner ruling 2026-11-29 (#3902, hub drive by set screw on the flat); pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN (.1399 least chord over the .033 cup) and SET_SCREW_FLAT_END_CLEARANCE_WORST (.100 ahead of the end wall)"
   - id: N-05
     feature: "sheet 1, end view, SPAN 2 TEETH .1523/.1515 (MATCHED FIT, SEE GEAR DATA)"
     kind: mesh

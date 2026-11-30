@@ -117,13 +117,13 @@ def test_a_root_larger_than_the_least_chamfer_is_refused() -> None:
 
 
 def test_mha024_ream_ligaments_meet_rule_12_at_the_printed_bands() -> None:
-    # CONTRACT-crank MHA-DT-31 in decimal inch (#290): the 5/16 seat, a .990
-    # overall, the ream station .53 from the faced outboard end and the .16
-    # chain-plate relief at the rear (lengthened for the floated wheel, PR1
-    # Codex review 2).  R9-38 sized the barrel at .XX for the arm shoulder's
-    # land.
+    # CONTRACT-crank MHA-DT-31 in decimal inch (#290): the 5/16 seat, a 1.100
+    # overall (owner ruling 2026-11-29, #3902), the ream station .53 from the
+    # faced outboard end and the .16 chain-plate relief at the rear
+    # (lengthened for the floated wheel, PR1 Codex review 2).  R9-38 sized
+    # the barrel at .XX for the arm shoulder's land.
     assert geometry.HUB_BARREL_DIA == pytest.approx(0.88 * 25.4)
-    assert geometry.HUB_LENGTH == pytest.approx(0.99 * 25.4)
+    assert geometry.HUB_LENGTH == pytest.approx(1.10 * 25.4)
     assert geometry.SERVICE_PIN_STATION == pytest.approx(0.53 * 25.4)
     assert geometry.HUB_BARREL_LENGTH == pytest.approx(
         geometry.HUB_LENGTH - geometry.HUB_SEAT_LENGTH - geometry.RELIEF_LENGTH
@@ -141,7 +141,7 @@ def test_mha024_ream_ligaments_meet_rule_12_at_the_printed_bands() -> None:
     assert geometry.SERVICE_PIN_SHOULDER_LIGAMENT_WORST_MM == pytest.approx(
         2.388, abs=1e-3
     )
-    assert geometry.SERVICE_PIN_REAR_LIGAMENT_WORST_MM == pytest.approx(4.077, abs=1e-3)
+    assert geometry.SERVICE_PIN_REAR_LIGAMENT_WORST_MM == pytest.approx(6.871, abs=1e-3)
     assert geometry.SERVICE_PIN_BARREL_WALL_WORST_MM == pytest.approx(8.268, abs=1e-3)
     assert min(
         geometry.SERVICE_PIN_SHOULDER_LIGAMENT_WORST_MM,
@@ -183,8 +183,10 @@ def test_hub_overall_band_is_one_sided_to_what_the_rear_face_stacks_hold() -> No
     # Machinist reviews of 19e33c6c2 and main 31cea0b73: only the long side
     # is functional.  At +.004 the drive-pin tips keep air to the rear face;
     # at the title block's -.010 the wheel floated onto it stays on its pins.
-    # The title block's +.010 closes the tip air against the crankshaft's
-    # collar stations and pin depth at their title-block rows (#2314).
+    # The +.004 is the owner's (2026-10-31) and stays; at the 1.10 hub
+    # (owner ruling 2026-11-29, #3902) the title block's +.010 would no longer
+    # close the tip air (0.432) or stack B (0.146): the numbers are pinned
+    # here so the margin the ruled band keeps stays visible.
     kwargs = dict(
         seat_face=dt_crankshaft_spec.SEAT_COLLAR,
         seat_face_band=dt_crankshaft_spec.SEAT_COLLAR_BAND,
@@ -193,18 +195,25 @@ def test_hub_overall_band_is_one_sided_to_what_the_rear_face_stacks_hold() -> No
         + min(seat_geometry.PLATE_BAND),
     )
     # The printed one-sided band holds (the check raises on a closed air) ...
-    dt_crankshaft_spec.drive_pin_front_clearances(
+    printed_air, printed_engagement = dt_crankshaft_spec.drive_pin_front_clearances(
         dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
         hub_rear_band=geometry.HUB_LENGTH_BAND,
         **kwargs,
     )
-    # ... and the title block's symmetric .XX band would not.
-    with pytest.raises(AssertionError, match="reaches the crank hub"):
-        dt_crankshaft_spec.drive_pin_front_clearances(
-            dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
-            hub_rear_band=(geometry.GENERAL_2PL_TOL_MM, -geometry.GENERAL_2PL_TOL_MM),
-            **kwargs,
-        )
+    assert printed_air == pytest.approx(0.584, abs=1e-3)
+    assert printed_engagement == pytest.approx(0.846, abs=1e-3)
+    # ... and the title block's symmetric .XX band would leave less.
+    title_block_air, _ = dt_crankshaft_spec.drive_pin_front_clearances(
+        dt_crankshaft_spec.DRIVE_PIN_PROUD_RANGE,
+        hub_rear_band=(geometry.GENERAL_2PL_TOL_MM, -geometry.GENERAL_2PL_TOL_MM),
+        **kwargs,
+    )
+    assert title_block_air == pytest.approx(0.432, abs=1e-3)
+    seat_forward = seat_geometry.SEAT_FACE_Z + min(dt_crankshaft_spec.SEAT_COLLAR_BAND)
+    plate_thick = seat_geometry.PLATE + max(seat_geometry.PLATE_BAND)
+    stack_b = seat_forward - plate_thick - (-183.0 + geometry.HUB_LENGTH)
+    assert stack_b - geometry.HUB_LENGTH_TOL == pytest.approx(0.299, abs=1e-3)
+    assert stack_b - geometry.GENERAL_2PL_TOL_MM == pytest.approx(0.146, abs=1e-3)
 
 
 def _stack_a(relief_length: float) -> dict[str, float]:
@@ -232,7 +241,7 @@ def test_chain_clears_the_relief_shoulder_with_the_wheel_floated_onto_the_hub() 
     airs = _stack_a(geometry.RELIEF_LENGTH)
     assert airs["floated_worst"] == pytest.approx(0.2235, abs=1e-9)
     assert airs["floated"] == pytest.approx(0.5775, abs=1e-9)
-    assert airs["seated"] == pytest.approx(1.3315, abs=1e-9)
+    assert airs["seated"] == pytest.approx(1.5075, abs=1e-9)
     # The floated pose governs, and the relief is the shortest .XX length
     # that holds the floor there (the seat set aft, as above, so the floated
     # pose is the only fault).

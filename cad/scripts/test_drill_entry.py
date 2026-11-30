@@ -1,9 +1,11 @@
 """The drill-entry gate (drill_entry.py, traveler rule T21).
 
-The geometry is MHA-PD-22's, from its spec: the .0615 flat-pin hole at .118
-from the #11 bore's axis breaks into the bore along its length, and the plan
-drilled it after the bore (owner 2026-11-29: "this should have been caught by
-machinist review"). Each test moves one thing and shows the gate follow it.
+The geometry is MHA-PD-22's as it was on main before #3902 (frozen below:
+the knurled press retired the flat pin, so the live spec no longer has it):
+the .0615 flat-pin hole at .118 from the #11 bore's axis breaks into the bore
+along its length, and the plan drilled it after the bore (owner 2026-11-29:
+"this should have been caught by machinist review"). Each test moves one
+thing and shows the gate follow it.
 """
 
 from __future__ import annotations
@@ -11,16 +13,26 @@ from __future__ import annotations
 import copy
 import math
 import tomllib
+from types import SimpleNamespace
 
 import pytest
 
 import _process_plans
 import drill_entry
-import pd_transgear_drive_collar_spec as collar
 from drill_entry import Cylinder, Hazard
 
 COLLAR = "pd_transgear_drive_collar"
 _Z = (0.0, 0.0, 1.0)
+# pd_transgear_drive_collar_spec at b9b6e3c016 (mm).
+collar = SimpleNamespace(
+    OD=17.5,
+    LENGTH=6.1722,
+    PILOT_LENGTH=2.9016,
+    BORE_DIA=4.8514,  # .191, the #11 drill
+    FLAT_PIN_CENTRE=2.9972,  # .118 from the bore axis, along local -Y
+    FLAT_PIN_HOLE_DIA=1.5621,  # .0615
+    FLAT_PIN_FLOOR=2.032,  # .08 behind the front face
+)
 
 
 def _collar(flat_pin_centre: float = collar.FLAT_PIN_CENTRE) -> list[Cylinder]:
@@ -34,6 +46,23 @@ def _collar(flat_pin_centre: float = collar.FLAT_PIN_CENTRE) -> list[Cylinder]:
             collar.FLAT_PIN_FLOOR, collar.LENGTH,
         ),
     ]
+
+
+def _collar_plan() -> dict:
+    """That collar plan's tool order (b9b6e3c016, after #3897): turned with no
+    hole, then on the mill the dowel holes, the flat-pin hole in solid and
+    the #11 bore last, then the bench."""
+    def ops(*tools: tuple[str, str]) -> list[dict]:
+        return [{"tool": tool, "drilling": drilling} for tool, drilling in tools]
+
+    return {"setups": [
+        {"operations": ops(("ar", "none"), ("cutoff", "none"))},
+        {"operations": ops(
+            ("spot", "none"), ("drill-43", "twist_drill"), ("reamer-0930", "none"),
+            ("drill-53", "twist_drill"), ("reamer-0615", "none"), ("drill-11", "twist_drill"),
+        )},
+        {"operations": ops(("files", "none"), ("reamer-0615", "none"), ("arbor-press", "none"))},
+    ]}
 
 
 def _only(found: list[Hazard]) -> Hazard:
@@ -220,7 +249,7 @@ def _drilled_first(plan: str = COLLAR) -> dict:
 
 def test_drilled_first_refuses_the_bore_drilled_before_the_flat_pin_hole():
     # The pre-#3897 order: the #11 bore drilled before the #53 beside it.
-    plan = copy.deepcopy(_plan(COLLAR))
+    plan = copy.deepcopy(_collar_plan())
     plan["setups"][0]["operations"].insert(0, {"tool": "drill-11", "drilling": "twist_drill"})
     problems = drill_entry.verify(_drilled_first(), plan)
     assert problems and all("comes before" in p and "'drill-11'" in p for p in problems)
@@ -234,13 +263,13 @@ def test_drilled_first_refuses_a_drill_named_before_itself():
 
 def test_a_setup_must_be_a_setup_number_not_a_flag():
     declared = {**_drilled_first(), "setup": True}
-    assert "is not one of the plan's" in drill_entry.verify(declared, _plan(COLLAR))[0]
+    assert "is not one of the plan's" in drill_entry.verify(declared, _collar_plan())[0]
 
 
 def test_drilled_first_needs_a_non_empty_before():
     for before in ([], "drill-11", [11]):
         declared = {**_drilled_first(), "before": before}
-        assert "non-empty list" in drill_entry.verify(declared, _plan(COLLAR))[0]
+        assert "non-empty list" in drill_entry.verify(declared, _collar_plan())[0]
 
 
 def test_every_twist_drill_op_loading_the_drill_must_carry_the_mitigation():
@@ -284,7 +313,7 @@ def test_a_family_part_is_checked_against_its_own_operations():
 
 
 def test_drilled_first_holds_when_the_bore_is_drilled_after():
-    plan = copy.deepcopy(_plan(COLLAR))
+    plan = copy.deepcopy(_collar_plan())
     for setup in plan["setups"]:
         for op in setup.get("operations", ()):
             if op.get("tool") == "drill-11":
@@ -319,7 +348,7 @@ def test_spotted_needs_the_spot_before_the_drill_in_its_setup():
 )
 def test_a_malformed_declaration_is_refused(change, message):
     declared = {k: v for k, v in {**_drilled_first(), **change}.items() if v is not None}
-    assert any(message in problem for problem in drill_entry.verify(declared, _plan(COLLAR)))
+    assert any(message in problem for problem in drill_entry.verify(declared, _collar_plan()))
 
 
 def _with_hazards(monkeypatch, found: list[Hazard]) -> None:

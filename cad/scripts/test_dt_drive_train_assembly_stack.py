@@ -57,7 +57,7 @@ import dt_swing_stop_screw_spec
 import dt_vn_cone_lock_knob_spec
 import dt_vn_cone_shaft_key_spec as cone_key
 import dt_vn_cone_tip_block_screw_spec
-import dt_vn_crank_seat_drive_pin_spec as SEAT_PIN
+import sh_vn_sprocket_drive_pin_spec as SEAT_PIN
 import dt_vn_cylinder_bank_spring_spec as BANK_SPRING
 import dt_vn_keeper_chain_screw_spec
 import dt_vn_keeper_chain_spec
@@ -189,15 +189,15 @@ def _crank_hub_and_sprocket_seat(drive) -> None:
     # sprocket pass inside the boss/barrel diameters (Main's ruling, 2026-09-30).
     CRANK_HUB_BARREL_REAR_Z = (
         drive.CRANK_HUB_REAR_Z - drive.HUB_RELIEF_LENGTH
-    )  # -161.65
+    )  # -159.124
     # The fitter lines the hub's front face up flush with the shaft's dome root
     # (CRANK_FACE_Z) before the match-ream, so the hub rear face is CRANK_FACE_Z
     # + the printed hub length; the arm's stock thickness is out of the stack.
     _HUB_REAR_Z_WORST = drive.CRANK_HUB_REAR_Z + dt_crank_hub_geometry.HUB_LENGTH_TOL
     _SEAT_FACE_Z_WORST = seat_geometry.SEAT_FACE_Z + min(drive.SEAT_COLLAR_BAND)
-    CHAIN_BARREL_AXIAL_AIR = drive._STACK_A["seated"]  # 1.0635
-    CHAIN_BARREL_AXIAL_AIR_WORST = drive._STACK_A["seated_worst"]  # 0.4135
-    CHAIN_BARREL_AXIAL_AIR_FLOATED_WORST = drive._STACK_A["floated_worst"]  # 0.2135
+    CHAIN_BARREL_AXIAL_AIR = drive._STACK_A["seated"]  # 1.5075
+    CHAIN_BARREL_AXIAL_AIR_WORST = drive._STACK_A["seated_worst"]  # 0.6223
+    CHAIN_BARREL_AXIAL_AIR_FLOATED_WORST = drive._STACK_A["floated_worst"]  # 0.2235
     _STACK_A_MODELLED = (
         seat_geometry.SEAT_FACE_Z
         - seat_geometry.CHAIN_REACH_FRONT
@@ -209,7 +209,7 @@ def _crank_hub_and_sprocket_seat(drive) -> None:
     # B: thickest wheel, seat forward, hub long.
     CRANK_HUB_SPROCKET_AIR_PRINT_WORST = (
         _SEAT_FACE_Z_WORST - (seat_geometry.PLATE + max(seat_geometry.PLATE_BAND))
-    ) - _HUB_REAR_Z_WORST  # 0.10
+    ) - _HUB_REAR_Z_WORST  # 0.2988
     for _what, _air in (
         ("chain / hub relief shoulder, wheel seated", CHAIN_BARREL_AXIAL_AIR_WORST),
         (
@@ -225,17 +225,18 @@ def _crank_hub_and_sprocket_seat(drive) -> None:
         assert _air > 0.0, f"{_what} axial air closes at print-worst: {_air:.4f}"
     assert (
         abs(
-            dt_crankshaft_spec.DRIVE_PIN_DEPTH
+            dt_crankshaft_spec.DRIVE_PIN_PRESSED_END
+            - dt_crankshaft_spec.SEAT_COLLAR
             - (SEAT_PIN.LENGTH - seat_geometry.DRIVE_PIN_PROUD)
         )
         <= 1e-9
-    ), "crank drive-pin depth left the pin length less its proud"
+    ), "crank drive-pin press depth left the pin length less its proud"
     assert (
         abs(drive.CRANK_DRIVE_PIN_Z0 - SEAT_PIN.LENGTH - seat_geometry.DRIVE_PIN_TIP_Z)
         <= 1e-9
     ), "crank drive-pin tips are off the removable's DRIVE_PIN_TIP_Z"
     assert abs(SEAT_PIN.DIA - seat_geometry.DRIVE_PIN_DIA) <= 1e-12, (
-        "crank-seat-drive-pin is not the removable's drive pin"
+        "sprocket-drive-pin is not the removable's drive pin"
     )
 
 

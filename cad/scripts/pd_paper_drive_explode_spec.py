@@ -203,7 +203,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
             "pd-transgear-feed-pinion",
             "pd-rack-pinion",
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-key-pin",
+            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
             "pd-transgear-front-bushing",
             "pd-vn-transgear-retaining-ring",
@@ -216,7 +216,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         (
             "pd-rack-pinion",
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-key-pin",
+            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
             "pd-transgear-front-bushing",
             "pd-vn-transgear-retaining-ring",
@@ -228,7 +228,7 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         "hub off the disc",
         (
             "pd-transgear-disc-hub",
-            "pd-vn-transgear-hub-key-pin",
+            "pd-vn-transgear-hub-set-screw",
             DISC_SCREW,
             "pd-transgear-front-bushing",
             "pd-vn-transgear-retaining-ring",
@@ -237,9 +237,9 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
         -18.0,
     ),
     ExplodeStep("disc screws forward", (DISC_SCREW,), "z", -14.0),
-    # #2409: the hub's key pin out of its chord ream the way it went in,
-    # along its own axis (machine +X, out of the reamed end), clear of the hub.
-    ExplodeStep("hub key pin out", ("pd-vn-transgear-hub-key-pin",), "x", 12.0),
+    # #3902: the hub's set screw out of its tap the way it went in, along its
+    # own axis (machine -Y, outward from the sleeve's flat), clear of the hub.
+    ExplodeStep("hub set screw out", ("pd-vn-transgear-hub-set-screw",), "y", -10.0),
     ExplodeStep(
         "front bushing forward",
         ("pd-transgear-front-bushing", "pd-vn-transgear-retaining-ring"),
@@ -248,30 +248,18 @@ TRANSGEAR_STEPS: tuple[ExplodeStep, ...] = (
     ),
     ExplodeStep("ring forward", ("pd-vn-transgear-retaining-ring",), "z", -10.0),
     # The knob stack's front off the shaft's stud: collar with its drive
-    # dowels, then the knob wheel, then the thumbnut.
+    # dowels off the knurl it was pressed over, then the knob wheel, then the
+    # thumbnut.
     ExplodeStep(
         "drive collar forward",
         (
             "pd-transgear-drive-collar",
-            "pd-vn-transgear-knob-drive-pin",
-            "pd-vn-transgear-collar-flat-pin",
+            "sh-vn-sprocket-drive-pin",
             "pd-transgear-thumbnut",
         ),
         "z",
         -30.0,
         instances=(KNOB_WHEEL_INSTANCE,),
-    ),
-    # The MHA-PD-VN-70 flat pin sits flush in the collar's rear blind hole,
-    # on the side the *Isometric does not see, so seated it was drawn nowhere
-    # and balloon 37 landed on the collar's pilot face (ENFORCE review of
-    # #2720's run 20261113T083323978Z, r1/r2). It comes out of the hole the
-    # way it went in, rearward along its own axis, then down below the
-    # collar's outline, where the camera sees it.
-    ExplodeStep(
-        "collar flat pin out rearward", ("pd-vn-transgear-collar-flat-pin",), "z", 8.0
-    ),
-    ExplodeStep(
-        "collar flat pin below the collar", ("pd-vn-transgear-collar-flat-pin",), "y", -12.0
     ),
     ExplodeStep(
         "knob wheel forward",

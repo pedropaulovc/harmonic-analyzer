@@ -4,14 +4,16 @@
 # The bore is rule 4, form 2: its mate is made to it. The outside diameter's
 # band and the tooth-space runout are gear data (rule 7), exempt from the
 # test; the taps' BREAK EDGES .004 MAX is a single limit.
-# The bore stays reamed although its mate is made to it: a 1/2 drilled hole
-# (+.004/0) leaves the MHA-PD-17 spigot, turned to it at .003-.005, a wall
-# of .0705 over that hub's bore, under the .071 MHA-PD-17 RV-02 keeps there
-# (delegated ruling 2026-11-12 inside the owner's .060-.080 thin-wall band,
-# #989; owner review #2144), and this disc's tap web .0635 (RV-03).
+# The bore stays reamed although its mate is made to it: no stock drill
+# lands between the walls it sets on both parts. A 15/32 drilled hole
+# (+.004/0) leaves the MHA-PD-17 spigot, turned to it at .003-.005, a
+# finished wall of .055 over that hub's bore, under the .060 floor
+# (MHA-PD-17 RV-02 holds .0605); a 31/64 drilled hole leaves this disc's
+# tap web .046, under the .049 the owner accepted (RV-03; owner ruling
+# 2026-11-29, #3902).
 necessity:
   - id: N-01
-    feature: "sheet 1, Ø.501 REAM THRU bore (note 1: the MHA-PD-17 spigot is turned to it)"
+    feature: "sheet 1, Ø.480 REAM THRU bore (note 1: the MHA-PD-17 spigot is turned to it)"
     kind: gap
-    reason: "a drilled hole thins the MHA-PD-17 spigot wall under .071"
-    source: "pd_rack_pinion_spec.BORE_BAND; pd_transgear_disc_hub_spec.BORE_WALLS_FINISHED; machinist_exceptions RV-03, pd-transgear-disc-hub RV-02"
+    reason: "a drilled hole thins the spigot wall or tap web"
+    source: "pd_rack_pinion_spec.BORE_BAND, TAP_TO_BORE_WALL_ACCEPTED_MIN; pd_transgear_disc_hub_spec.BORE_WALLS_FINISHED; machinist_exceptions RV-03, pd-transgear-disc-hub RV-02"

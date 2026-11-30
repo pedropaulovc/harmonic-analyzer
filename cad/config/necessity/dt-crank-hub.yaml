@@ -11,10 +11,10 @@
 # number changed; owner review #2144 (D27)).
 necessity:
   - id: N-02
-    feature: "sheet 1, .99 +.004 overall length"
+    feature: "sheet 1, 1.100 +.004 overall length"
     kind: gap
     reason: "long closes the air to T12 and pin tips"
-    source: "owner ruling 2026-10-31, machinist review of main 31cea0b73 (HUB_LENGTH_TOL)"
+    source: "owner ruling 2026-10-31, machinist review of main 31cea0b73 (HUB_LENGTH_TOL); kept at 1.10 (owner ruling 2026-11-29, #3902), where the title block's +.01 would still leave stack B 0.146 mm and the drive-pin tips 0.432 mm (dt_crank_hub_notes)"
   - id: N-03
     feature: "sheet 1, note 2, seat length +.000/-.010 to MHA-DT-06"
     kind: gap

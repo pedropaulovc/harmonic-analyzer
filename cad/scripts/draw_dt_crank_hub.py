@@ -120,7 +120,10 @@ _S = VIEW_SCALE[0] / 1000.0  # sheet metres per model millimetre
 # seam at six o'clock.
 SIDE_VIEW_ANGLE = math.pi / 2.0
 END_VIEW_ANGLE = math.pi
-SIDE_CENTER = (0.200, 0.160)
+# The 1.10 hub (owner ruling 2026-11-29, #3902) grew toward the inboard end:
+# the side view's centre moved left by half the .11 so the outboard end, and
+# every callout keyed to it, stays where the .99 hub's sheet had it.
+SIDE_CENTER = (0.1972, 0.160)
 END_CENTER = (0.295, SIDE_CENTER[1])
 # Raised 4 mm so ISO_NOTE clears the four-line pin-proud block below.
 ISO_CENTER = (0.380, 0.232)

@@ -312,27 +312,25 @@ FACE_WIDTH = 2.9972  # .118
 # sleeve nose, and that stack reads the disc thickness.
 FACE_WIDTH_PLACES = 3
 # Clears the hub's spigot (MHA-PD-17, pd_transgear_disc_hub_geometry): the
-# bore reamed with the .5010 chucking reamer (tools.reamer-5010, to order,
-# not owned) over the spigot turned under it.  The clearance is the
+# bore reamed with a .4800 chucking reamer (tools.reamer-4800, to order, not
+# owned) over the spigot turned under it.  The clearance is the
 # set-at-assembly route of the tooth space runout
 # (PART_TOOTH_SPACE_RUNOUT_TIR_MM below).  Owner ruling 2026-11-08 (Pedro),
 # #2144 item 3.1 (Q-PD06-1 option B: a clearance bore, disc set central at
-# assembly); the bore moved from .504 to the .501 reamer and the spigot from
-# .501 to .498 (#2412).
+# assembly).  Owner ruling 2026-11-29 (#3902, H2, refined for rules 17/18:
+# BC .70 per video .69, spigot/disc bore reduced): the bore goes from .501
+# to .480 and the spigot from .498 to .477, the smallest spigot whose
+# finished wall over the hub's bore holds the .060 floor, so the taps on
+# the video's Ø.70 circle keep as much web as that floor allows.
 # The sheet prints the reamer's size and no band (drawing-guidelines.md
 # rule 4, form 2): the hub's
 # spigot is turned to it (MHA-PD-17 note 4 prints the clearance, the
 # acceptance, once).  BORE_BAND is the ANALYSIS band, what
-# the reamer is taken to cut in the .118 sheet, never a printed limit; it
-# was a printed +.0005/0.  What fails if the hole is .002 looser: the #0-80
-# taps' finished web to the bore (TAP_TO_BORE_WALL_FINISHED below, already
-# under the .080 target) loses .001 and falls under the wall the taps' note
-# states (RV-03).  A 1/2 drilled hole (+.004/0) takes the web to .0635 and,
-# the spigot being made to the hole, the MHA-PD-17 spigot's own wall to
-# .0705, under the .071 MHA-PD-17 RV-02 keeps (delegated ruling 2026-11-12,
-# owner review #2144): the reamer stays until the owner rules on those walls
-# (fit-audit-2026-11-23/batch-pd/misc).
-BORE_DIA = 12.7254  # .501
+# the reamer is taken to cut in the .118 sheet, never a printed limit.
+# What fails if the hole is .002 looser: the #0-80 taps' finished web to
+# the bore (TAP_TO_BORE_WALL_FINISHED below, already the owner-accepted
+# shortfall RV-03) loses .001 more.
+BORE_DIA = 12.192  # .480
 BORE_BAND = (0.0508, 0.0)  # analysis (upper, lower) deviations: +.002/0
 BORE_PLACES = 3
 
@@ -440,17 +438,10 @@ TAP_TO_BORE_WALL_WORST = (
     - (TAP_MAJOR + TAP_MAJOR_ALLOWANCE) / 2.0
     - BORE_DIA_MAX / 2.0
 )
-if TAP_TO_BORE_WALL_WORST < WALL_FLOOR - 1e-9:
-    raise AssertionError(
-        f"MHA-PD-06 tap to bore wall {TAP_TO_BORE_WALL_WORST:.3f} worst < {WALL_FLOOR}"
-    )
 # Finished, the web also pays both mouths where it meets a face (Codjiflo,
 # #2124): at the front face the bore's .010 ±.005 chamfer (its .015 leg) and
 # the tap's .004 break, at the rear face the bore's title-block .010 break
-# and the tap's .004.  The front face's web lands between the .060 floor
-# and the .080 target: the bore (cleared for the centring at assembly) and
-# the bolt circle (the MHA-PD-17 flange holes') are the joint's, and the taps'
-# note states the least (rule 20; pd-rack-pinion.yaml RV-03).
+# and the tap's .004.
 TAP_TO_BORE_WALL_FINISHED = {
     "front face": TAP_TO_BORE_WALL_WORST
     - BORE_FRONT_CHAMFER_LIMITS[1]
@@ -460,10 +451,18 @@ TAP_TO_BORE_WALL_FINISHED = {
     - MOUTH_BREAK_MAX,
 }
 TAP_TO_BORE_WALL_FINISHED_MIN = min(TAP_TO_BORE_WALL_FINISHED.values())
-if TAP_TO_BORE_WALL_FINISHED_MIN < WALL_FLOOR_MM - 1e-9:
+# The web lands under the .060 floor: owner ruling 2026-11-29 (#3902, H2:
+# video-faithful disc hub, accept thin walls), pd-rack-pinion.yaml RV-03,
+# the value the taps' note states (rule 20).  The disc's bore can shrink no
+# further (the spigot's own wall holds the floor at .480,
+# pd_transgear_disc_hub_spec.BORE_WALLS_FINISHED), and the circle is the
+# video's.  The web may thin to that value, never break out: the accepted
+# value is the one the exception quotes.
+TAP_TO_BORE_WALL_ACCEPTED_MIN = 0.049 * 25.4  # .049 finished, RV-03
+if TAP_TO_BORE_WALL_FINISHED_MIN < TAP_TO_BORE_WALL_ACCEPTED_MIN - 1e-9:
     raise AssertionError(
         f"MHA-PD-06 tap to bore wall {TAP_TO_BORE_WALL_FINISHED_MIN:.3f} finished "
-        f"< {WALL_FLOOR_MM}"
+        f"< the owner-accepted {TAP_TO_BORE_WALL_ACCEPTED_MIN:.3f} (RV-03)"
     )
 TAP_WALL_TEXT = (
     f"WALL {inch_text(inch_floor_mm(TAP_TO_BORE_WALL_FINISHED_MIN, 3), 3)} MIN TO BORE"

@@ -28,7 +28,7 @@ recipes:
 | 90114A511 | `sh-vn-brass-fillister-screw` (MHA-SH-VN-51; shared by dt, fr and pd) | Brass Fillister Head Slotted Screw |
 | 90126A211 | — (the former `vn-knife-hanger-washer`, retired; diagnostic recipe removed 2026-11-16, #2886) | Zinc-Plated Steel SAE Washer |
 | 90145A299 | `sh-vn-pivot-pin` (MHA-SH-VN-58, `RodPin` and `BarPin`; catalogue-only; no vendor model) | 18-8 Stainless Steel Dowel Pin |
-| 90145A414 | `pd-vn-transgear-collar-flat-pin` (MHA-PD-VN-70; catalogue-only; no vendor model) | 18-8 Stainless Steel Dowel Pin |
+| 90145A414 | — (the former `pd-vn-transgear-collar-flat-pin`, MHA-PD-VN-70, retired 2026-11-29, #3902; `_mcmaster_90145a414.py` and diagnostic recipe removed) | 18-8 Stainless Steel Dowel Pin |
 | 90231A116 | — (retired TL-VN-85, 2026-11-17: oblique jig deleted; `_mcmaster_90231a116.py` removed) | Brass SAE Washer for Number 8 Screw Size |
 | 90280A108 | `sh-vn-fillister-screw-90280a108` (MHA-SH-VN-52; shared by the dt foot and swing-stop roles, the pd latch-hook screws and the pn pen-hanger screws) | Steel Narrow Fillister Head Slotted Screw |
 | 90280A194 | — (a former `ch-vn-frame-side-screw`; diagnostic recipe removed 2026-11-16, #2886) | Steel Narrow Fillister Head Slotted Screw |
@@ -69,6 +69,7 @@ recipes:
 | 91355A581 | — (retired TL-VN-66 source, 2026-11-04: TL-VN-66 retired; the TL-VN-84 kit's feed nut uses TL-VN-67's 91771A112; diagnostic recipe removed) | Black-Oxide Flanged Button Head Hex-Drive Screw, Alloy Steel |
 | 90325A174 | `pd-vn-transgear-pivot-screw` (catalogue-only; CAD download refused) | 18-8 Stainless Steel Precision Shoulder Screw, hex socket |
 | 91375A106 | `sh-vn-arbor-set-screw` (MHA-SH-VN-54; shared by ch, dt and pn) | Alloy Steel Cup-Tip Set Screw |
+| 91375A053 | `pd-vn-transgear-hub-set-screw` (MHA-PD-VN-73; catalogue-only; no vendor model; plain shank, #2886) | Alloy Steel Cup-Tip Set Screw |
 | 91375A942 | `ch-vn-fulcrum-set-screw` (catalogue-only; no vendor model) | Alloy Steel Cup-Tip Set Screw |
 | 91410A538 | — (`fr-vn-gooseneck-set-screw` until 2026-10-12; diagnostic recipe removed 2026-11-16, #2886) | Steel Square-Head Cup-Point Set Screw |
 | 91410A540 | `fr-vn-gooseneck-set-screw` (catalogue-only; no vendor model) | Steel Square-Head Cup-Point Set Screw |
@@ -118,10 +119,10 @@ recipes:
 | 98296A026 | — (former `vn-transgear-collar-cross-pin`, MHA-VN-037 retired; diagnostic recipe removed 2026-11-16, #2886) | 1050-1095 Spring Steel Slotted Spring Pin |
 | 98296A027 | `dt-vn-pinion-strap-pin` | 1050-1095 Spring Steel Slotted Spring Pin |
 | 98296A031 | — (retired `pd-vn-transgear-knob-cup-pin`, MHA-PD-VN-62, 2026-11-20, #2425: the MHA-PD-VN-71 screw holds the knob cup; spec, data and recipe removed) | 1050-1095 Spring Steel Slotted Spring Pin |
-| 98381A416 | `pd-vn-transgear-hub-key-pin` (MHA-PD-VN-69; catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
+| 98381A416 | — (retired `pd-vn-transgear-hub-key-pin`, MHA-PD-VN-69, 2026-11-29, #3902: the MHA-PD-VN-73 set screw drives the disc hub; spec, data and recipe removed) | Alloy Steel Dowel Pin |
 | 98381A417 | `dt-vn-locating-pin` (MHA-DT-VN-69; catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
-| 98381A433 | `pd-vn-transgear-knob-drive-pin` (catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
-| 98381A434 | `dt-vn-crank-seat-drive-pin` (crank only; catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
+| 98381A433 | `sh-vn-sprocket-drive-pin` (MHA-SH-VN-60, crank and knob seats; catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
+| 98381A434 | — (retired 2026-11-29, #3902: the crank seat takes 98381A433; recipe deleted) | Alloy Steel Dowel Pin |
 | 98381A435 | — (retired 2026-11-23, fit audit: MHA-PD-VN-64 takes the 1/8 x 5/16 98381A216; recipe renamed) | Alloy Steel Dowel Pin |
 | 98381A216 | `pd-vn-transgear-arm-plate-locating-pin` (MHA-PD-VN-64; catalogue-only; no vendor model) | Alloy Steel Dowel Pin |
 | 98381A473 | `sm-vn-knife-mount-dowel` | Alloy Steel Dowel Pin |
@@ -1294,21 +1295,24 @@ Catalog specifications checked on September 10, 2026:
   `diag_build_98830A511.py` models the plain nominal square bar and
   `build_dt_vn_cone_shaft_key.py` cuts it to `cone_land_key.KEY_LENGTH_MM`;
   catalogue-only, no vendor model, no replica gate.
-- [98381A434](https://www.mcmaster.com/98381A434/) (`dt-vn-crank-seat-drive-pin`,
-  MHA-DT-VN-67, crank only) was read live on September 30, 2026: alloy steel dowel pin,
-  unplated, 3/32 in diameter (+0.0001 to +0.0003 in), 1/4 in long, end shape
-  "Round x Chamfer". The page states neither the end radius nor the chamfer,
-  so `diag_build_98381A434.py` models the plain nominal cylinder. It is
-  catalogue-only: no vendor model is downloaded or kept, so it has no replica
-  gate, and its standalone diagnostic is a catalog-only run.
-- [98381A433](https://www.mcmaster.com/98381A433/) (`pd-vn-transgear-knob-drive-pin`,
-  MHA-PD-VN-54, the knob shaft's pair) was read live on September 30, 2026: alloy
-  steel dowel pin, unplated, 3/32 in diameter (+0.0001 to +0.0003 in), 3/16 in
-  long, end shape "Round x Chamfer". As for 98381A434, `diag_build_98381A433.py`
-  models the plain nominal cylinder; catalogue-only, no vendor model, no
-  replica gate.
-- [98381A416](https://www.mcmaster.com/98381A416/) (`pd-vn-transgear-hub-key-pin`,
-  MHA-PD-VN-69, quantity one; Main ruling 2026-11-11, #2409) was read live
+- [98381A434](https://www.mcmaster.com/98381A434/) (the retired
+  `dt-vn-crank-seat-drive-pin`, MHA-DT-VN-67) was read live on September 30,
+  2026: alloy steel dowel pin, unplated, 3/32 in diameter (+0.0001 to +0.0003
+  in), 1/4 in long, end shape "Round x Chamfer". Retired 2026-11-29 (#3902):
+  the shorter crank seat collar takes 98381A433, and its recipe is deleted.
+- [98381A433](https://www.mcmaster.com/98381A433/) (`sh-vn-sprocket-drive-pin`,
+  MHA-SH-VN-60, two in the crankshaft's seat collar and two in the knob drive
+  collar; MHA-PD-VN-54 until 2026-11-29) was read live on September 30, 2026:
+  alloy steel dowel pin, unplated, 3/32 in diameter (+0.0001 to +0.0003 in),
+  3/16 in long, end shape "Round x Chamfer". The page states neither the end
+  radius nor the chamfer, so `diag_build_98381A433.py` models the plain
+  nominal cylinder. It is catalogue-only: no vendor model is downloaded or
+  kept, so it has no replica gate, and its standalone diagnostic is a
+  catalog-only run.
+- [98381A416](https://www.mcmaster.com/98381A416/) (the former
+  `pd-vn-transgear-hub-key-pin`, MHA-PD-VN-69, retired 2026-11-29, #3902,
+  when the MHA-PD-VN-73 set screw took over the hub's drive; its spec, data
+  and recipe were removed; Main ruling 2026-11-11, #2409) was read live
   on November 11, 2026 (by DBore2409): alloy steel dowel pin, 1/16 in
   diameter (+0.0001 to +0.0003 in over nominal), 5/16 in long, end shape
   "Round x Chamfer", Rockwell C47 minimum, ASME B18.8.2, 750 lbf double
@@ -1317,18 +1321,32 @@ Catalog specifications checked on September 10, 2026:
   .0006 to .0013 in interference) until it stops on the step to the #56
   knockout hole; its side lies over the MHA-PD-10 feed sleeve's existing
   flat and bears across it, keying the hub now that its bore is plain
-  round. `diag_build_98381A416.py` models the plain nominal cylinder;
-  catalogue-only, no vendor model, no replica gate.
-- [90145A414](https://www.mcmaster.com/90145A414/) (`pd-vn-transgear-collar-flat-pin`,
-  MHA-PD-VN-70, quantity one; Main ruling 2026-11-11, #2409) was read live on
-  November 11, 2026: 18-8 stainless steel dowel pin, 1/16 in diameter
-  (0 to +0.0002 in), 3/16 in long, chamfered ends, hardness not rated,
-  standard tolerance rating. It is pressed to the floor of the MHA-PD-22
-  drive collar's blind .0615 ream, its crest forming the drive flat on the
-  MHA-PD-08 knob shaft's D-flat; unhardened, it is faced flush with the
-  collar's rear when that face is faced to fit (cut to length only).
-  `diag_build_90145A414.py` models the plain nominal cylinder;
-  catalogue-only, no vendor model, no replica gate.
+  round.
+- [91375A053](https://www.mcmaster.com/91375A053/) (`pd-vn-transgear-hub-set-screw`,
+  MHA-PD-VN-73, quantity one; owner ruling 2026-11-29, #3902) was read live
+  on November 29, 2026: "Alloy Steel Cup-Tip Set Screw, Black Oxide, 0-80
+  Thread, 5/32" Long", hex drive, cup tip, black-oxide alloy steel, drive
+  size **0.028 in**, Rockwell C45, screw size decimal equivalent
+  **0.060 in**, UNF fine thread, Unified Standard Class 3A, right hand,
+  ASME B18.3 and ASTM F912, $9.29 per pack of 10. It sits radial in the
+  MHA-PD-17 disc hub's base step, its cup on the MHA-PD-10 feed sleeve's
+  flat. 5/32 rather than the 1/8 91375A052 (same family, $9.88/10, also
+  read live that day): the shortest 1/8 screw on the deepest flat engages
+  1.36D of the step's full thread, under drawing-guidelines.md rule 18;
+  the 5/32 spans it (1.5D). The cup diameter (0.033 in max) and the
+  +/-0.01 in length band are ASME B18.3's, from MSC's "Inch Series Socket
+  Set Screws" table. `diagnostics.diag_build_91375A053` models the family's
+  socket, drill point and cup on a plain shank at the #0-80 major (#2886,
+  `diag_mcmaster_set_screw_plain`); catalogue-only, no vendor model, no
+  replica gate.
+- [90145A414](https://www.mcmaster.com/90145A414/) (the former
+  `pd-vn-transgear-collar-flat-pin`, MHA-PD-VN-70, quantity one; Main ruling
+  2026-11-11, #2409) was read live on November 11, 2026: 18-8 stainless
+  steel dowel pin, 1/16 in diameter (0 to +0.0002 in), 3/16 in long,
+  chamfered ends. It formed the MHA-PD-22 drive collar's drive flat on the
+  MHA-PD-08 knob shaft's D-flat until the 2026-11-29 owner ruling on #3902
+  pressed the shaft into the collar over a knurled band; retired, Number
+  never reissued, its catalogue module and diagnostic recipe removed.
 - [90231A116](https://www.mcmaster.com/90231A116/) (`ch-rocker-arm-tl-vn-oblique-hub-washer`,
   MHA-CH-06-TL-VN-85, quantity one; owner ruling 2026-11-13, #2448) was read
   live on November 13, 2026: brass SAE washer for #8 screw size, ID 0.188 in,

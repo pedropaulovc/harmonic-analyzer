@@ -129,20 +129,24 @@ def test_disc_tap_drill_cuts_a_2b_minor_at_about_80_percent_thread() -> None:
     assert thread_percent == pytest.approx(80.8, abs=0.5)
 
 
-def test_tap_to_bore_wall_meets_the_target_worst_case() -> None:
-    assert spec.TAP_TO_BORE_WALL_WORST >= 2.0
+def test_tap_to_bore_wall_unbroken_worst_case() -> None:
+    """Owner ruling 2026-11-29 (#3902, H2): the taps on the video's Ø.70
+    circle over the .480 bore leave .0685 of unbroken web at the worst case,
+    under the .080 target."""
+    assert spec.TAP_TO_BORE_WALL_WORST == pytest.approx(0.0685 * 25.4, abs=0.0001 * 25.4)
     assert spec.TAP_TO_BORE_WALL_WORST < spec.TAP_TO_BORE_WALL
 
 
 def test_finished_tap_web_pays_both_mouths_and_prints_its_least() -> None:
     """#2167 (Codjiflo on #2124): at the front face the web also loses the
-    bore's chamfer at its .015 leg and the tap's .004 break (.0640 with the
-    .501 reamer's analysis band +.002/0 and the hub spigot made to the bore
-    at .003-.005 clearance, fit audit 2026-11-23; it was .0630 with the
-    spigot's printed +.000/-.002 and .0650 at the printed +.0005
-    and -.001), at the rear the bore's .010 title-block break and the .004:
-    over the .060 floor, under the .080 target, and the taps' numbered note
-    (their callout links it) states the least (rule 20)."""
+    bore's chamfer at its .015 leg and the tap's .004 break, at the rear the
+    bore's .010 title-block break and the .004.  With the .4800 reamer's
+    analysis band +.002/0, the hub spigot made to the bore at .003-.005
+    clearance and the taps on the Ø.70 circle, the front web is .0495 and
+    the rear .0545: under the .060 floor, the owner-accepted thin wall
+    (owner ruling 2026-11-29, #3902, "video-faithful disc hub, accept thin
+    walls"; RV-03), and the taps' numbered note (their callout links it)
+    states the least (rule 20)."""
     inch = 25.4
     finished = spec.TAP_TO_BORE_WALL_FINISHED
     assert finished["front face"] == pytest.approx(
@@ -152,24 +156,27 @@ def test_finished_tap_web_pays_both_mouths_and_prints_its_least() -> None:
         spec.TAP_TO_BORE_WALL_WORST - 0.010 * inch - 0.004 * inch
     )
     assert spec.TAP_TO_BORE_WALL_FINISHED_MIN == finished["front face"]
-    assert 0.060 * inch <= spec.TAP_TO_BORE_WALL_FINISHED_MIN < 0.080 * inch
-    assert spec.TAP_TO_BORE_WALL_FINISHED_MIN == pytest.approx(0.0640 * inch, abs=1e-3)
-    # Never under the web the owner confirmed (#2144 item 3.1, RV-03), .063.
-    assert spec.TAP_TO_BORE_WALL_FINISHED_MIN >= 0.063 * inch
-    assert spec.TAP_WALL_TEXT == "WALL .064 MIN TO BORE"
+    assert spec.TAP_TO_BORE_WALL_FINISHED_MIN == pytest.approx(0.0495 * inch, abs=1e-3)
+    assert finished["rear face"] == pytest.approx(0.0545 * inch, abs=1e-3)
+    # Never under the web the owner accepted (RV-03), .049, and never broken.
+    assert spec.TAP_TO_BORE_WALL_ACCEPTED_MIN == pytest.approx(0.049 * inch)
+    assert spec.TAP_TO_BORE_WALL_FINISHED_MIN >= spec.TAP_TO_BORE_WALL_ACCEPTED_MIN
+    assert spec.TAP_WALL_TEXT == "WALL .049 MIN TO BORE"
     tap_note = callouts.DRAWING_NOTES.split(f"\n{callouts.TAP_NOTE}. ")[1]
     assert tap_note.rstrip(".").endswith(spec.TAP_WALL_TEXT)
 
 
 def test_the_package_declares_the_tap_web_the_sheet_prints() -> None:
-    """#2167: Main's delegated minor (option A, the geometry kept) names the
-    generated wall line the taps' note prints last (rule 20)."""
+    """RV-03 (owner ruling 2026-11-29, #3902: "video-faithful disc hub,
+    accept thin walls") names the generated wall line the taps' note prints
+    last (rule 20)."""
     exceptions = _config.parts("pd-rack-pinion")["machinist_exceptions"]
     (entry,) = [entry for entry in exceptions if entry["id"] == "RV-03"]
-    assert entry["kind"] == "minor"
+    assert entry["kind"] == "accept"
     assert spec.TAP_WALL_TEXT in entry["where"]
-    assert "Owner ruling 2026-11-08 (Pedro), #2144 item 3.1" in entry["reason"]
-    assert "#2144" in entry["reason"]
+    assert "#3902" in entry["reason"]
+    assert "video-faithful disc hub, accept thin walls" in entry["reason"]
+    assert entry["reason"].rstrip().endswith("(owner-accepted)")
     assert f"{spec.TAP_WALL_TEXT}." in callouts.DRAWING_NOTES
 
 
@@ -185,7 +192,7 @@ def test_the_runout_accept_names_the_sample_the_sheet_prints() -> None:
 
 
 def test_the_bore_clears_the_hub_spigot_for_centring_at_every_limit() -> None:
-    """The disc's reamed Ø.501 bore (no band printed; its analysis band is
+    """The disc's reamed Ø.480 bore (no band printed; its analysis band is
     what the reamer is taken to cut) and the MHA-PD-17 hub's spigot, turned
     to it at the clearance that hub prints, never bind and leave at least
     the clearance MHA-PD-00 centres the disc in; the fit note names the
@@ -195,7 +202,7 @@ def test_the_bore_clears_the_hub_spigot_for_centring_at_every_limit() -> None:
     import pd_transgear_disc_hub_spec as hub
 
     assert ("HubProfile", "SpigotDia") not in model_toleranced_dimensions(hub_part)
-    assert spec.BORE_DIA == pytest.approx(0.501 * 25.4)
+    assert spec.BORE_DIA == pytest.approx(0.480 * 25.4)
     assert spec.BORE_BAND == pytest.approx((0.002 * 25.4, 0.0))
     bore_upper, bore_lower = spec.BORE_BAND
     least, greatest = hub_geometry.SPIGOT_CLEARANCE

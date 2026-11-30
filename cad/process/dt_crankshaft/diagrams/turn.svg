@@ -17,8 +17,8 @@
   <rect class="part-kept" x="374.02" y="144.17" width="151.38" height="41.66"/>
   <rect class="part-kept" x="324.24" y="142.78" width="49.78" height="44.45"/>
   <rect class="part-kept" x="318.34" y="145.95" width="5.9" height="38.1"/>
-  <rect class="part-kept" x="290.7" y="130" width="27.64" height="70"/>
-  <rect class="part-kept" x="146.44" y="145.95" width="144.26" height="38.1"/>
+  <rect class="part-kept" x="302.59" y="130" width="15.75" height="70"/>
+  <rect class="part-kept" x="146.44" y="145.95" width="156.15" height="38.1"/>
   <path class="fixture-support" d="M690 165L714.25 151L750 151L747 158L750 165L747 172L750 179L714.25 179Z"/>
   <path class="cutter" d="M650 211.74L680 223.74L680 321.74L672 318.74L664 321.74L656 321.74L656 235.74Z"/>
   <line class="arrow" x1="640" y1="265.8" x2="580" y2="265.8"/>

@@ -50,13 +50,13 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "91375A942",
         material="Alloy Steel",
     ),
-    # #2409: a 1/16 x 5/16 hardened alloy dowel pressed along a chord of the
-    # MHA-PD-17 disc hub to its ream's stop, its side keying the hub on the
-    # MHA-PD-10 feed sleeve's flat.
-    "pd-vn-transgear-hub-key-pin": _stock(
-        "pd-vn-transgear-hub-key-pin",
-        "Alloy Steel Dowel Pin",
-        "98381A416",
+    # #3902 (owner ruling 2026-11-29): the same C45 black-oxide cup point,
+    # #0-80 x 5/32, radial in the MHA-PD-17 disc hub's base step onto the
+    # MHA-PD-10 feed sleeve's flat; it replaced the MHA-PD-VN-69 key pin.
+    "pd-vn-transgear-hub-set-screw": _stock(
+        "pd-vn-transgear-hub-set-screw",
+        "Alloy Steel Cup-Tip Set Screw",
+        "91375A053",
         material="Alloy Steel",
     ),
     "sh-vn-clamp-screw": _stock(
@@ -96,12 +96,6 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "18-8 Stainless Steel Fillister Head Slotted Screw",
         "91794A559",
         material="AISI 304",
-    ),
-    "dt-vn-crank-seat-drive-pin": _stock(
-        "dt-vn-crank-seat-drive-pin",
-        "Alloy Steel Dowel Pin",
-        "98381A434",
-        material="Alloy Steel",
     ),
     # MHA-DT-VN-70 (owner ruling 2026-11-08, #2144 item 9.2): the brass #2-56
     # x 1/4 binding head that clamps the 3603T354 keeper chain's end link to
@@ -281,20 +275,13 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         "Zinc-Plated Steel #10-24 Open Routing Eyebolt (Trimmed Shank)",
         "9490T1",
     ),
-    "pd-vn-transgear-knob-drive-pin": _stock(
-        "pd-vn-transgear-knob-drive-pin",
+    # Owner ruling 2026-11-29 (#3902): one shared 3/32 x 3/16 dowel, two in
+    # the crankshaft's seat collar and two in the MHA-PD-22 drive collar.
+    "sh-vn-sprocket-drive-pin": _stock(
+        "sh-vn-sprocket-drive-pin",
         "Alloy Steel Dowel Pin",
         "98381A433",
         material="Alloy Steel",
-    ),
-    # #2409: pressed into the MHA-PD-22 collar's blind hole; its crest is the
-    # collar's drive flat on the MHA-PD-08 knob shaft's D-flat. Unhardened
-    # 18-8, so the collar's rear-face facing to fit faces it flush.
-    "pd-vn-transgear-collar-flat-pin": _stock(
-        "pd-vn-transgear-collar-flat-pin",
-        "18-8 Stainless Steel Dowel Pin",
-        "90145A414",
-        material="AISI 304",
     ),
     # Three #0-80 x 1/4 disc screws cut to fit (#2410; the four rack screws
     # moved to 1/2 in 91794A060, MHA-PD-VN-72, in #3738).

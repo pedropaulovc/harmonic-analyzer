@@ -30,7 +30,6 @@ from typing import Any, Callable, Sequence
 
 from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
-    _SW_PREF_UNITS_LINEAR,
     add_note,
     auto_center_marks,
     dimension_name,
@@ -79,7 +78,6 @@ from _session import run_build
 from _surface_finish import surface_finish_by_key
 import _telemetry
 from build_dt_crankshaft import PINION_PIN_DIA, PINION_PIN_STATION_Y
-from dt_crank_drive_gear_spec import inch_text
 from dt_crankshaft_notes import (
     CENTRE_STUB_NOTE,
     CENTRES_NOTE,
@@ -90,12 +88,10 @@ from dt_crankshaft_notes import (
     COLLAR_SEAT_MATE,
     CROSS_HOLE_CALLOUT,
     DRIVE_PIN_CALLOUT,
-    DRIVE_PIN_DEPTH_BAND,
+    DRIVE_PIN_NUMBER,
     FIDUCIAL_NOTE,
     FIT_CALLOUT,
     JOURNAL_FIT,
-    KNOCKOUT_CALLOUT_ABOVE,
-    KNOCKOUT_CALLOUT_BELOW,
     NECKS,
     PINION_PIN_CALLOUT,
     SHAFT_LENGTH_MATE,
@@ -104,13 +100,9 @@ from dt_crankshaft_notes import (
     SPIGOT_CALLOUT,
 )
 from dt_crankshaft_spec import (
+    COLLAR_LENGTH,
     COLLAR_STATION_TOL,
-    DRIVE_PIN_DEPTH,
-    DRIVE_PIN_DEPTH_TOL,
     DRIVE_PIN_HOLE_BAND,
-    DRIVE_PIN_KNOCKOUT_LENGTH,
-    DRIVE_PIN_KNOCKOUT_PROCESS,
-    DRIVE_PIN_KNOCKOUT_RIM_WORST,
     DRIVE_PIN_OFFSET_TOL,
     DRIVE_PIN_SPIGOT_RIM_WORST,
     NECK_DIA_TOL,
@@ -126,10 +118,8 @@ from dt_crankshaft_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRIVE_PIN_CIRCLE_RADIUS,
-    DRIVE_PIN_FLOOR,
     DRIVE_PIN_HOLE_DIA,
     DRIVE_PIN_HOLE_PROCESS,
-    DRIVE_PIN_KNOCKOUT_DIA,
     FIDUCIAL_MODEL_DIA,
     HOLE_CALLOUT_PLACES,
     JOURNAL_DIA,
@@ -204,7 +194,7 @@ def _far_station(
 
 
 def _drive_pin_fields(z: float) -> dict[str, Any]:
-    """One reamed drive-pin hole, blind from the seat face at model ``z``."""
+    """One reamed drive-pin hole, through the collar from the seat face at model ``z``."""
     return {
         "at": ([0.0, SEAT_COLLAR, z], ("SEAT_COLLAR", "DRIVE_PIN_CIRCLE_RADIUS")),
         "axis": ([0.0, 1.0, 0.0], (_FRAME,)),
@@ -214,16 +204,8 @@ def _drive_pin_fields(z: float) -> dict[str, Any]:
         ),
         "nominal_dia": (DRIVE_PIN_HOLE_DIA, ("DRIVE_PIN_HOLE_DIA",)),
         "process": ("ream", ("DRIVE_PIN_HOLE_PROCESS",)),
-        "depth": (
-            limits(
-                DRIVE_PIN_DEPTH,
-                HOLE_CALLOUT_PLACES,
-                (DRIVE_PIN_DEPTH_TOL, -DRIVE_PIN_DEPTH_TOL),
-                unit=UNIT,
-            ),
-            ("DRIVE_PIN_DEPTH", "DRIVE_PIN_DEPTH_TOL", "HOLE_CALLOUT_PLACES"),
-        ),
-        "depth_nominal": (DRIVE_PIN_DEPTH, ("DRIVE_PIN_DEPTH",)),
+        "thru": (True, ("DRIVE_PIN_HOLE_PROCESS", "COLLAR_LENGTH")),
+        "length_nominal": (COLLAR_LENGTH, ("COLLAR_LENGTH",)),
         "offset": (
             limits(
                 DRIVE_PIN_CIRCLE_RADIUS,
@@ -236,30 +218,9 @@ def _drive_pin_fields(z: float) -> dict[str, Any]:
         "offset_nominal": (DRIVE_PIN_CIRCLE_RADIUS, ("DRIVE_PIN_CIRCLE_RADIUS",)),
         "offset_from": ("hub_shaft", ("DRIVE_PIN_CIRCLE_RADIUS",)),
         "offset_axis": ("z", (_FRAME,)),
+        "mate": (DRIVE_PIN_NUMBER, ((_NOTES, "DRIVE_PIN_NUMBER"),)),
         "callout": (DRIVE_PIN_CALLOUT, ((_NOTES, "DRIVE_PIN_CALLOUT"),)),
         "rim_min": (DRIVE_PIN_SPIGOT_RIM_WORST, ("DRIVE_PIN_SPIGOT_RIM_WORST",)),
-    }
-
-
-def _knockout_fields(z: float) -> dict[str, Any]:
-    """One #54 knockout, from its drive-pin hole's floor through the rear face."""
-    return {
-        "at": ([0.0, DRIVE_PIN_FLOOR, z], ("DRIVE_PIN_FLOOR", "DRIVE_PIN_CIRCLE_RADIUS")),
-        "axis": ([0.0, 1.0, 0.0], (_FRAME,)),
-        "dia": (
-            drilled_limits(DRIVE_PIN_KNOCKOUT_DIA, 3, unit=UNIT),
-            ("DRIVE_PIN_KNOCKOUT_DIA", "UNIT"),
-        ),
-        "nominal_dia": (DRIVE_PIN_KNOCKOUT_DIA, ("DRIVE_PIN_KNOCKOUT_DIA",)),
-        "process": ("drill", ("DRIVE_PIN_KNOCKOUT_PROCESS",)),
-        "drill": (DRIVE_PIN_KNOCKOUT_PROCESS, ("DRIVE_PIN_KNOCKOUT_PROCESS",)),
-        "length_nominal": (DRIVE_PIN_KNOCKOUT_LENGTH, ("DRIVE_PIN_KNOCKOUT_LENGTH",)),
-        "thru_to": ("collar_rear", ("DRIVE_PIN_KNOCKOUT_LENGTH",)),
-        "callout": (
-            f"{KNOCKOUT_CALLOUT_ABOVE}\n{KNOCKOUT_CALLOUT_BELOW}",
-            ((_NOTES, "KNOCKOUT_CALLOUT_ABOVE"), (_NOTES, "KNOCKOUT_CALLOUT_BELOW")),
-        ),
-        "wall_min": (DRIVE_PIN_KNOCKOUT_RIM_WORST, ("DRIVE_PIN_KNOCKOUT_RIM_WORST",)),
     }
 
 
@@ -576,41 +537,24 @@ requirement(
     },
     precision={"dia": 3, "station": _P["PinHoleStation"]},
 )
-# The two reamed drive-pin holes (pressed MHA-DT-VN-67 pins for the MHA-PD-09
-# sprocket), .2756 +/-.0009 either side of the axis along model Z, blind from
-# the seat face; each #54 knockout runs on from its floor through the rear
-# face.
+# The two reamed drive-pin holes (pressed MHA-SH-VN-60 pins for the MHA-PD-09
+# sprocket), .2756 +/-.0009 either side of the axis along model Z, through
+# the collar from the seat face to its rear face.
 requirement(
     "drive_pin_1",
     kind="hole",
     faces=(CylinderFace(DRIVE_PIN_HOLE_DIA, contains_z_mm=-DRIVE_PIN_CIRCLE_RADIUS),),
-    requirements=("dia", "depth", "offset"),
+    requirements=("dia", "thru", "offset"),
     fields=_drive_pin_fields(-DRIVE_PIN_CIRCLE_RADIUS),
-    precision={"dia": HOLE_CALLOUT_PLACES, "depth": HOLE_CALLOUT_PLACES, "offset": _P["DrivePinOffset1"]},
+    precision={"dia": HOLE_CALLOUT_PLACES, "offset": _P["DrivePinOffset1"]},
 )
 requirement(
     "drive_pin_2",
     kind="hole",
     faces=(CylinderFace(DRIVE_PIN_HOLE_DIA, contains_z_mm=DRIVE_PIN_CIRCLE_RADIUS),),
-    requirements=("dia", "depth", "offset"),
+    requirements=("dia", "thru", "offset"),
     fields=_drive_pin_fields(DRIVE_PIN_CIRCLE_RADIUS),
-    precision={"dia": HOLE_CALLOUT_PLACES, "depth": HOLE_CALLOUT_PLACES, "offset": _P["DrivePinOffset2"]},
-)
-requirement(
-    "knockout_1",
-    kind="knockout",
-    faces=(CylinderFace(DRIVE_PIN_KNOCKOUT_DIA, contains_z_mm=-DRIVE_PIN_CIRCLE_RADIUS),),
-    requirements=("dia",),
-    fields=_knockout_fields(-DRIVE_PIN_CIRCLE_RADIUS),
-    precision={"dia": 3},
-)
-requirement(
-    "knockout_2",
-    kind="knockout",
-    faces=(CylinderFace(DRIVE_PIN_KNOCKOUT_DIA, contains_z_mm=DRIVE_PIN_CIRCLE_RADIUS),),
-    requirements=("dia",),
-    fields=_knockout_fields(DRIVE_PIN_CIRCLE_RADIUS),
-    precision={"dia": 3},
+    precision={"dia": HOLE_CALLOUT_PLACES, "offset": _P["DrivePinOffset2"]},
 )
 # The centre-punched witness mark on the seat face (location not critical).
 requirement(
@@ -782,27 +726,21 @@ COLLAR_REAR_FINISH = (
     (COLLAR_REAR_X, _sheet_y(SPIGOT_DIA / 2.0 - 0.8)),
     (COLLAR_REAR_X + 0.0069, 0.1983),
 )
-# Drive-pin holes native REAM callout (depth band appended by _band_hole_depth)
-# sits above the end view and dome, left of the cross-hole callout. Because the
-# ~110 mm press row centers on this anchor, place_callout_clear shifts it inside
-# the inner border using its read-back bounding box.
+# Drive-pin holes native REAM THRU callout (REAM joined to the THRU row by
+# _join_thru_process) sits above the end view and dome, left of the
+# cross-hole callout. Because the ~110 mm press row centers on this anchor,
+# place_callout_clear shifts it inside the inner border using its read-back
+# bounding box.
 DRIVE_PIN_CALLOUT_XY = (0.066, 0.250)
 # Cross-hole callout sits upper-right of the hole so its leader drops at ~55 deg
 # cleanly across the station extension line; its left edge sets the leader slope
 # cleared by DIAMETER_POSITIONS below.
 HOLE_CALLOUT_XY = (PIN_X + 0.077, 0.251)
-# The Hole Wizard drills' (#9 cross-hole, #54 knockouts) native size prints
-# the title block's .XXX on the inch sheet.
+# The #9 cross-hole's Hole Wizard native size prints the title block's .XXX
+# on the inch sheet.
 WIZARD_CALLOUT_PRECISION = {"hw-diam": 3}
-# The knockouts' native callout (drill above, size, purpose below; ~44 mm
-# wide) centres under the end view, below the lower drive-pin location's
-# text and left of the dome's extension line (x 0.0897).
-# Its leader leaves the text's left end up-left to the lower hole's floor.
-KNOCKOUT_CALLOUT_XY = (0.064, 0.115)
-# Punch-mark note (~53 mm, anchored upper-left) sits below the knockout callout
-# (dropped 3 mm for its added WALL row, #1679 owner ruling 2026-11-13) and left
-# of the dome extension line, with its leader rising cleanly left of the knockout
-# leader to ~225 deg on the dome.
+# Punch-mark note (~53 mm, anchored upper-left) sits under the end view, left
+# of the dome extension line, with its leader rising to ~225 deg on the dome.
 FIDUCIAL_NOTE_XY = (0.022, 0.097)
 # 16T retention-pin hole is match-drilled at assembly through the seated pinion.
 # Because a radial hole in a round shaft has a saddle rim rather than a circle,
@@ -898,143 +836,59 @@ def _set_dimension_suffixes(
 _DEFINITION_TO_WRITABLE = {5: 1, 6: 2, 7: 3, 8: 4}
 
 
-def _depth_banded_definition(
-    definitions: dict[int, str], band: str, process: str
-) -> tuple[int, str]:
-    """The one format part ending on the callout's depth: ``process`` before
-    the depth, ``band`` after it.
+# The native through-depth token: the literal THRU (THRU ALL reads the same,
+# rule 26) or a Hole Wizard ``<hw-thru>`` variable, never
+# ``<hw-thruholedia>``.
+_THRU = re.compile(r"<hw-thru>|\bTHRU\b")
+
+
+def _thru_row_definition(definitions: dict[int, str], process: str) -> tuple[int, str]:
+    """The one format part carrying the native THRU, ``process`` before it.
 
     A native hole callout splits its text across the prefix, suffix and
     callout compartments; on the farm the drive-pin callout's prefix read
     ``2X <MOD-DIAM>`` and its depth sat in another part (run
-    20261001T011714683Z).  Exactly one part may carry ``<HOLE-DEPTH>``, once,
-    followed by the depth alone; anything else (no depth, two, text after it,
-    a band or the process already there) fails loud.  Rule 26 orders a hole
-    callout size, process, depth (``2X Ø.0930 +.0005/.0000 REAM ↧ .1555``;
-    round-3 machinist review: REAM before the size), so the process joins the
-    depth's part, after the native size and its band (draw_dt_cone_swing_
-    platform.process_after_size, the same order before THRU).
+    20261001T011714683Z).  Rule 26 orders a hole callout size, process,
+    depth (``2X Ø.0930 REAM THRU``; round-3 machinist review: REAM after the
+    size), so the process joins the THRU's part, after the native size
+    (draw_dt_cone_swing_platform.process_after_size, the same order).
+    Exactly one of the prefix, suffix and callout-above parts may carry THRU,
+    once, and no part the process; anything else fails loud.  The
+    callout-below part is rewritten by the press prose afterwards, so a THRU
+    there is refused rather than lost.
     """
     if set(definitions) != set(_DEFINITION_TO_WRITABLE):
         raise RuntimeError(f"unexpected hole callout parts: {definitions!r}")
-    holders = [part for part, text in definitions.items() if "<HOLE-DEPTH>" in text]
+    holders = [part for part, text in definitions.items() if _THRU.search(text)]
     joined = "\n".join(definitions.values())
-    if len(holders) != 1 or band in joined or re.search(rf"\b{re.escape(process)}\b", joined):
-        raise RuntimeError(f"hole callout has no single closing depth: {definitions!r}")
+    if (
+        holders not in ([5], [6], [7])
+        or len(_THRU.findall(definitions[holders[0]])) != 1
+        or re.search(rf"\b{re.escape(process)}\b", joined)
+    ):
+        raise RuntimeError(f"hole callout has no single THRU row: {definitions!r}")
     part = holders[0]
     definition = definitions[part]
-    head, _marker, tail = definition.rpartition("<HOLE-DEPTH>")
-    if "<HOLE-DEPTH>" in head or len(tail.split()) != 1:
-        raise RuntimeError(f"hole callout has no single closing depth: {definitions!r}")
-    # The leading space keeps the process off the native size's stacked band
-    # when the depth opens its own part.
-    return part, f"{head.rstrip()} {process} <HOLE-DEPTH>{tail.rstrip()} {band}"
+    match = _THRU.search(definition)
+    # The leading space keeps the process off the native size when THRU opens
+    # its own part.
+    return part, f"{definition[: match.start()].rstrip()} {process} {definition[match.start():]}"
 
 
-def _drop_coaxial_step(display: Any, step_dia: float, label: str) -> None:
-    """Clear the coaxial hole's step SolidWorks folds into a native callout.
-
-    Each pin hole and its knockout meet end to end, so a callout on either
-    reads the pair as one stepped hole: on the farm the drive-pin callout
-    carried ``<MOD-DIAM>1.40<HOLE-DEPTH>12.63`` in its callout-above part (run
-    20261018T110810560Z-720787ec).  Each hole has its own callout naming its
-    process, so the other's step is cleared.  Only a part holding nothing but
-    that step is cleared; the step anywhere else fails loud.  The stepped
-    reading also put a bare counterbore symbol (``<HOLE-SPOT>``) before the
-    size (machinist review of b5c02e5d6), so it goes with the step.  Read
-    back.
-    """
+def _join_thru_process(display: Any, process: str, label: str) -> None:
+    """Print the hole's process between the native size and THRU
+    (``_thru_row_definition``), where both stay associative.  ``SetText``
+    reports nothing, so it is read back like the prose."""
     display = _early_bound(display, "IDisplayDimension")
     definitions = {
         part: str(display.GetText(part) or "") for part in _DEFINITION_TO_WRITABLE
     }
-    holders = [
-        part for part, text in definitions.items() if _has_coaxial_step(text, step_dia)
-    ]
-    for part in holders:
-        if not _has_coaxial_step(definitions[part], step_dia, leading=True):
-            raise RuntimeError(f"{label}: coaxial step mixed into part {part}: {definitions!r}")
-        display.SetText(_DEFINITION_TO_WRITABLE[part], "")
-        if str(display.GetText(part) or ""):
-            raise RuntimeError(f"{label}: coaxial step in part {part} did not clear")
-    if not holders:
-        return
-    prefix = definitions[5]
-    if "<HOLE-SPOT>" in prefix:
-        bare = prefix.replace("<HOLE-SPOT>", "")
-        display.SetText(_DEFINITION_TO_WRITABLE[5], bare)
-        applied = str(display.GetText(5) or "")
-        if applied.replace("\r", "") != bare:
-            raise RuntimeError(f"{label}: counterbore symbol did not clear: {applied!r}")
-    _telemetry.info(f"{label}: cleared coaxial step from parts {holders}: {definitions!r}")
-
-
-# swLengthUnit_e.swINCHES: the unit ``set_units_inch`` writes.
-_SW_LENGTH_INCHES = 3
-# Every step SolidWorks folds into a callout prints as ``<MOD-DIAM>`` and a
-# decimal at the sheet's places.
-_STEP_SIZE = re.compile(r"<MOD-DIAM>(\d*\.\d+)")
-
-
-def _has_coaxial_step(text: str, step_dia: float, *, leading: bool = False) -> bool:
-    """Whether ``text`` prints ``step_dia`` (mm) as an inch ``<MOD-DIAM>``
-    size -- anywhere, or (``leading``) as its first characters."""
-    matches = [_STEP_SIZE.match(text)] if leading else _STEP_SIZE.finditer(text)
-    for match in matches:
-        if match is None:
-            continue
-        printed = match.group(1)
-        if printed == inch_text(step_dia, len(printed.partition(".")[2])):
-            return True
-    return False
-
-
-def _require_inch_sheet(draw: Any, label: str) -> None:
-    """Refuse unless the drawing's linear unit is the inch.
-
-    The depth band is typed text in inches: SolidWorks re-renders the
-    callout's native depth in the sheet's units but never the text after it,
-    so the band is only true on an inch sheet.  The callout has no native route for it:
-    ``GetHoleCalloutVariables`` raised DISP_E_BADVARTYPE on this cut-extrude
-    callout on the farm (run 20261003T001156794Z); every repo caller it works
-    for is a Hole Wizard feature.  Reads the document preference
-    ``set_units_inch`` writes (``IModelDoc2::GetUserPreferenceIntegerValue``).
-    """
-    doc = _early_bound(draw, "IModelDoc2")
-    unit = doc.GetUserPreferenceIntegerValue(_SW_PREF_UNITS_LINEAR)
-    if type(unit) is not int or unit != _SW_LENGTH_INCHES:
-        raise RuntimeError(
-            f"{label}: the typed depth band is inches, but the sheet's linear unit"
-            f" is {unit!r} (swLengthUnit_e; swINCHES = {_SW_LENGTH_INCHES})"
-        )
-
-
-def _band_hole_depth(display: Any, band: str, process: str, draw: Any, label: str) -> None:
-    """Print the hole's process before, and the part's depth band after, the
-    native callout's depth (``_depth_banded_definition``).
-
-    The cut's depth carries the band in the part, but the callout prints the
-    depth bare; the band joins the format text of the part holding the depth,
-    where the native size and depth stay associative.  Read back like the
-    prose.  The callout-below compartment is rewritten by the matched-fit
-    prose afterwards, so a depth there is refused rather than lost.  The band
-    is inch text, so the sheet must be inch (``_require_inch_sheet``).
-    """
-    _require_inch_sheet(draw, label)
-    display = _early_bound(display, "IDisplayDimension")
-    definitions = {
-        part: str(display.GetText(part) or "") for part in _DEFINITION_TO_WRITABLE
-    }
-    part, updated = _depth_banded_definition(definitions, band, process)
-    if part == 8:
-        raise RuntimeError(
-            f"{label}: depth is in the callout-below text: {definitions!r}"
-        )
+    part, updated = _thru_row_definition(definitions, process)
     display.SetText(_DEFINITION_TO_WRITABLE[part], updated)
     applied = str(display.GetText(part) or "")
     if applied.replace("\r", "") != updated.replace("\r", ""):
-        raise RuntimeError(f"{label}: depth band did not persist: {applied!r}")
-    _telemetry.info(f"{label}: process and depth band joined format part {part}: {updated!r}")
+        raise RuntimeError(f"{label}: process did not persist: {applied!r}")
+    _telemetry.info(f"{label}: process joined THRU format part {part}: {updated!r}")
 
 
 Box = tuple[float, float, float, float]
@@ -1188,23 +1042,6 @@ def _is_upper_seat_rim(edge: Any) -> bool:
         abs(cx) < 1e-3
         and abs(cy - SEAT_COLLAR) < 1e-3
         and abs(cz - DRIVE_PIN_CIRCLE_RADIUS) < 1e-3
-    )
-
-
-def _is_lower_knockout_floor(edge: Any) -> bool:
-    """Whether an edge is the -Z knockout's circle on its drive-pin hole floor.
-
-    The lower hole is the knockout callout's nearest; the floor circle, not
-    the knockout's exit on the collar's rear face, is what the end view sees.
-    """
-    curve = _early_bound(edge.GetCurve(), "ICurve")
-    if not curve.IsCircle():
-        return False
-    cx, cy, cz = (float(v) * 1000.0 for v in tuple(curve.CircleParams)[:3])
-    return (
-        abs(cx) < 1e-3
-        and abs(cy - DRIVE_PIN_FLOOR) < 1e-3
-        and abs(cz + DRIVE_PIN_CIRCLE_RADIUS) < 1e-3
     )
 
 
@@ -1633,17 +1470,10 @@ def build(adapter: Any) -> dict[str, str]:
             view_label="end",
             accept=_is_upper_seat_rim,
         ),
-        # Only the count leads; REAM follows the size (_band_hole_depth).
+        # Only the count leads; REAM follows the size (_join_thru_process).
         process="2X",
     )
-    _drop_coaxial_step(drive_pins, DRIVE_PIN_KNOCKOUT_DIA, "seat-collar drive-pin holes")
-    _band_hole_depth(
-        drive_pins,
-        DRIVE_PIN_DEPTH_BAND,
-        DRIVE_PIN_HOLE_PROCESS,
-        drawing_model,
-        "seat-collar drive-pin holes",
-    )
+    _join_thru_process(drive_pins, DRIVE_PIN_HOLE_PROCESS, "seat-collar drive-pin holes")
     _set_callout_text(drive_pins, 4, DRIVE_PIN_CALLOUT, "seat-collar drive-pin holes")
     place_callout_clear(
         adapter,
@@ -1651,25 +1481,6 @@ def build(adapter: Any) -> dict[str, str]:
         label="seat-collar drive-pin holes",
         below={},
         beside={},
-    )
-    knockouts = add_native_hole_callout(
-        adapter,
-        end,
-        callout_xy=KNOCKOUT_CALLOUT_XY,
-        label="drive-pin knockout holes",
-        edge=_visible_cross_hole_edge(
-            adapter,
-            end,
-            DRIVE_PIN_KNOCKOUT_DIA,
-            view_label="end",
-            accept=_is_lower_knockout_floor,
-        ),
-    )
-    _drop_coaxial_step(knockouts, DRIVE_PIN_HOLE_DIA, "drive-pin knockout holes")
-    _set_callout_text(knockouts, 3, KNOCKOUT_CALLOUT_ABOVE, "drive-pin knockout holes")
-    _set_callout_text(knockouts, 4, KNOCKOUT_CALLOUT_BELOW, "drive-pin knockout holes")
-    set_hole_callout_precision(
-        knockouts, WIZARD_CALLOUT_PRECISION, label="drive-pin knockout holes"
     )
     add_attached_note(
         adapter,

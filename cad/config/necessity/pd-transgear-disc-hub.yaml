@@ -5,33 +5,19 @@
 # MHA-PD-06 bore the requirement): no band. Its length .144 prints at the
 # title block's .XXX row (delegated ruling D21, 2026-11-25), no tighter, so
 # it takes no entry; its third place is functional (rule 3): at the .XX row
-# pd_cluster_air.COLLAR_AIR statistical is 0.0311 mm, under its 0.1016 floor
-# (0.1366 at .XXX), and the sheet links it to note 1, the stack it sets.
-# The ream's floor .160 from the axis (SECTION A-A) is also at the title
-# block: at .XX the pressed pin's end and the floor's corner break the O.D.
-# (pd_transgear_disc_hub_spec.KEY_PIN_END_RECESS_WORST); the .160 links
-# note 3, the fit note of the pin that seats on that floor.
+# pd_cluster_air.COLLAR_AIR statistical is 0.0344 mm, under its 0.1016 floor
+# (0.1391 at .XXX), and the sheet links it to note 1, the stack it sets.
 necessity:
   - id: N-01
     feature: "sheet 1, end view, Ø.3135 REAM THRU bore (note 2: MHA-PD-10 is turned to it)"
     kind: gap
     reason: "hub rock on MHA-PD-10 closes the MHA-PD-22 gap"
-    source: "pd_transgear_disc_hub_spec.BOSS_CLEARANCE_LIMITS, COLLAR_NUMBER; .002 looser, pd_cluster_air.COLLAR_AIR statistical is -0.0093 mm, under its 0.1016 floor (0.1366 as modelled, the spigot length at the title block)"
-  - id: N-02
-    feature: "sheet 1, SECTION A-A, Ø.0615 REAM for the key pin MHA-PD-VN-69 (note 3)"
-    kind: joint
-    reason: "the pressed pin holds with no bond or screw"
-    source: "pd_transgear_disc_hub_spec.KEY_PIN_HOLE_BAND; #2409"
-  - id: N-03
-    feature: "sheet 1, SECTION A-A, key pin chord offset .174 ±.002 from the bore axis"
-    kind: gap
-    reason: "pin clears the MHA-PD-10 flat; wall to O.D. stays .060"
-    source: "pd_transgear_disc_hub_spec.KEY_PIN_CHORD_BAND, KEY_PIN_WALL_WORST; machinist_exceptions RV-03, RV-04"
+    source: "pd_transgear_disc_hub_spec.BOSS_CLEARANCE_LIMITS, COLLAR_NUMBER; .002 looser, pd_cluster_air.COLLAR_AIR statistical is -0.0069 mm, under its 0.1016 floor (0.1391 as modelled, the spigot length at the title block)"
   - id: N-04
     feature: "sheet 1, side view, overall .539 ±.001 (note 1, disc cluster stack)"
     kind: gap
     reason: "keeps the hub's front face behind MHA-PD-10's nose"
-    source: "transgear_cluster_fit.RECESS_RANGE (LHUB): at ±.003 the hub stands .002 proud of the sleeve's nose; owner ruling 2026-11-01, #2124. The collar air does not need it (0.1225 mm at ±.003 against 0.1016, the spigot length at the title block)"
+    source: "transgear_cluster_fit.RECESS_RANGE (LHUB): at ±.003 the hub stands .002 proud of the sleeve's nose; owner ruling 2026-11-01, #2124. The collar air does not need it (0.1252 mm at ±.003 against 0.1016, the spigot length at the title block)"
   - id: N-05
     feature: "sheet 1, end view, bore callout 2X .006 MIN X 45° (both mouths)"
     kind: gap

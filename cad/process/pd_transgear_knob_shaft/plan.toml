@@ -1,6 +1,24 @@
 # Placeholder process plan (owner 2026-11-19): the tools this part needs, from
 # quotes-2026-11-17-rev3.xlsx, until its traveler is written. Not enrolled in
 # _process_plans.TRAVELER_STEMS; see cad/process/README.md, "Placeholder plans".
+# Route for the traveler (owner ruling 2026-11-29 (#3902, operation video
+# 2:07/3:35); cad/config/parts/pd-transgear-knob-shaft.yaml, process):
+#   1. Front chucking, tip on the tailstock centre in sacrificial length: face
+#      F's side, turn the .030 neck at F with the sharp-nose tool (R.004 MAX
+#      corners), the band to the .247 knurl blank, the stud to its 1/4-20
+#      blank.
+#   2. Knurl the band straight 40 TPI with the 1/2 x 3/16 bump wheel, its rear
+#      edge .005 in front of F (in the neck); its front edge ends .0075 short
+#      of the thread end's shortest station.
+#   3. Turn the Ø.170 relief from the knurl's front to the thread end, then
+#      single-point the 1/4-20 UNC-2A to it; spring passes; tip chamfer.
+#   4. Ream the finished MHA-PD-22 collar first; measure its bore with the
+#      plus and minus pin gauges and turn the crests LAST to it +.0010/+.0025.
+#   5. Cut the 15T straight through the face only after the crests are turned
+#      (the raw crests stand in the cutter's path); part off the sacrificial
+#      length.
+#   6. Rear chucking: the journal, its R.004 MAX root, the .015 X 45 deg rear
+#      chamfer, #50 drill and #2-56 bottoming tap.
 title = "Transgear Knob Shaft"
 part = "MHA-PD-08 Transgear Knob Shaft"
 revision = "placeholder"
@@ -22,17 +40,32 @@ ref = "gear-cutters-48dp-20pa"  # F-gear-cutter-10-289-487
 [[tools]]
 id = "pin-gauges"
 name = "Pin gauges .011-.500"
-ref = "pin-gauges"  # A1-pin-set-011-060
+ref = "pin-gauges"  # A1-pin-set-011-060; plus pins read the MHA-PD-22 collar's .2510 reamed bore (#3902)
+
+[[tools]]
+id = "pin-gauges-minus"
+name = "Minus pin gauges"
+ref = "pin-gauges-minus"  # owner ruling 2026-11-29 (#3902): with the plus pins, the collar's bore the knurl's crests are turned to
+
+[[tools]]
+id = "knurl-straight-40tpi"
+name = "Straight 40 TPI knurl wheel"
+ref = "knurl-straight-40tpi"  # owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): STRAIGHT KNURL 40 TPI
+
+[[tools]]
+id = "knurl-holder-bump-1-2"
+name = "Bump knurling holder"
+ref = "knurl-holder-bump-1-2"  # carries the 1/2 x 3/16 x 3/16 wheel in the AXA No. 1 holder
 
 [[tools]]
 id = "threading-bits-lms-6685"
 name = "5/16 HSS threading bit"
-ref = "threading-bits-lms-6685"  # drawing cross-check 2026-11-19: #8-32 UNC single-pointed (owner 2026-11-19)
+ref = "threading-bits-lms-6685"  # owner ruling 2026-11-29 (#3902): 1/4-20 UNC single-pointed (owner 2026-11-19: single-point, not die-cut)
 
 [[tools]]
 id = "lathe-tool-sharp-nose"
 name = "Sharp-nose turning tool"
-ref = "lathe-tool-sharp-nose"  # drawing cross-check 2026-11-19: R.004 max. corners, .016 neck; owner audit 2026-11-29: the journal's root at the pinion's rear face, R.004 MAX
+ref = "lathe-tool-sharp-nose"  # R.004 MAX corners of the .030 neck at F (owner ruling 2026-11-29, #3902); owner audit 2026-11-29: the journal's root at the pinion's rear face, R.004 MAX
 
 [[tools]]
 id = "drill-50"

@@ -4,35 +4,48 @@
 part's exported ``features.toml`` and the plan/shop TOML, then runs
 :func:`build` inside headless FreeCAD (``freecadcmd``) with that context and
 checks the posted G-code against :func:`expectations`. The hub's sizes come
-from the feature export (the flange, the hub body, the spigot, the faces'
-planes, the flange holes' centres, the key pin's chord, stop and station);
-the parallels, the spot, the runs past the faces, the flat, the pecks and
-the feeds from ``plan.toml`` ``[parameters]`` and ``milling_cuts``; the
-drills', the end mill's and the reamer's diameters and the speeds from the
-shop (``shop/``). Every path is written here (``rt.custom``): straight lines
-a recipe can state exactly. Typed here, because no record carries them: the
-#2 centre drill's catalogue geometry (it sets the spot depth), the twist
-drills' 118° point, the 1/16 end mill's 1/8 in shank and 1-1/2 in OAL
-(Kyocera 1800.0625.200, #3739), the approach, safe and clearance heights and
-the vise jaws' depth (keep-out shapes only).
+from the feature export (the flange, the base step, the hub body, the
+spigot, the faces' planes, the flange holes' centres, the set-screw tap's
+station, azimuth and reach); the parallels, the spots, the runs past the
+faces, the pecks and the feeds from ``plan.toml`` ``[parameters]`` and
+``milling_cuts``; the drills' diameters and the speeds from the shop
+(``shop/``). Every path is written here (``rt.custom``): straight lines a
+recipe can state exactly. Typed here, because no record carries them: the
+#2 and #1 centre drills' catalogue geometry (they set the spot depths), the
+twist drills' 118° point, the machine's Z top for the tap file's retract,
+the approach, safe and clearance heights and the vise jaws' depth
+(keep-out shapes only).
 
 Route (plan text in ``plan.toml``): the hub is turned, faced and its bore
-reamed on the lathe (no NC). Setup 3 stands it upright, the flange's front
-face on two stacked parallels, the body hanging between them: pd-transgear-disc-hub-01-flange-holes spots and
-drills the three #51 holes through the flange. Setup 4 lays it across the
-vise, gripped end to end, the body on a parallel against the fixed jaw:
-pd-transgear-disc-hub-02-pin-hole plunges a flat with the 1/16 end mill where the chord hole meets the
-sloping O.D., drills the #56 knockout through and the #53 to the stop;
-pd-transgear-disc-hub-03-pin-ream reams .0615 to the stop.
+reamed on the lathe (no NC). Setup 3 stands it on its front face on two
+stacked parallels, gripped across the base step, the flange above the jaw
+tops: pd-transgear-disc-hub-01-flange-holes spots and drills the three #51
+holes through the flange into the air over the jaw tops. Setup 4 lays it
+along the jaws, gripped across the base step on two parallels' inner top
+edges, the flange and the spigot out past the jaws' left face, turned until
+a pin in the flange hole 30° off the top reads its place:
+pd-transgear-disc-hub-02-set-screw spots with the #1 centre drill and drills
+3/64 down through the step into the bore;
+pd-transgear-disc-hub-03-set-screw-tap brings the tap guide over it for
+tapping #0-80 by hand.
 
-Work frames (G54): pd-transgear-disc-hub-01-flange-holes X0 Y0 the bore's axis, Z0 the flange's rear face,
-+Z up the spigot, the holes at 0°, 120° and 240° from +X (X along the
-jaws). pd-transgear-disc-hub-02-pin-hole/pd-transgear-disc-hub-03-pin-ream X0 the hub's axis (+X the chord's side), Y0 the hub front
-face on the fixed jaw (the hub toward -Y), Z0 the hub's axis, +Z the chord
-hole's entry side.
+Work frames (G54):
+- pd-transgear-disc-hub-01-flange-holes: X0 Y0 the bore's axis, Z0 the
+  flange's rear face, +Z up the spigot, the holes where the hub happens to
+  sit (their clocking is free until Setup 4 clocks the tap from them).
+- pd-transgear-disc-hub-02-set-screw/-03-set-screw-tap: X0 the flange's rear
+  face, +X along the hub toward its front face; Y0 the axis; Z0 the step's
+  top line, the tap's side (the model's -Y) up.
 
 Toolpath rules (owner rulings 2026-11-16): plunges at the cutting feed, real
-G0 above the stock; reamers fed in and fed out.
+G0 above the stock. The hole is tapped by hand (FluidNC cannot rigid-tap;
+owner, Pedro, 2026-11-17), the T-handle wrench's centre hole on the spring
+point of the Fisher tap guide in the 1/2 in R8 collet (owner, Pedro,
+2026-11-21), spindle off, the operator jogging Z down to push the point
+home. FluidNC refuses jogs while an M0 holds the program (FluidNC wiki,
+"Single Block Mode",
+http://wiki.fluidnc.com/en/features/single_block_mode), so the tap stop is
+a file of its own that ends with M30 over its hole.
 """
 
 from __future__ import annotations
@@ -43,37 +56,46 @@ from typing import Any
 
 STEM = "pd_transgear_disc_hub"
 COMMENT = "MHA-PD-17 transgear disc hub"
-# Programs in order, each listing its operation keys, one section per
-# group (a FreeCAD Job), joined at M6 tool changes.
+# Programs in order, each listing its operation keys. A program whose keys
+# are grouped in tuples is one section per group (a FreeCAD Job), joined at
+# M6 tool changes; the tap stop is a manual section, a file of its own.
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("pd-transgear-disc-hub-01-flange-holes", (("flange_spot",), ("flange_drill",))),
-    ("pd-transgear-disc-hub-02-pin-hole", (("pin_flat",), ("pin_knockout",), ("pin_pilot",))),
-    ("pd-transgear-disc-hub-03-pin-ream", (("pin_ream",),)),
+    ("pd-transgear-disc-hub-02-set-screw", (("tap_spot",), ("tap_drill",))),
+    ("pd-transgear-disc-hub-03-set-screw-tap", ("tap_stop",)),
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
-# list among these (the lathe tools, the gauges and the files are not).
-CAM_TOOLS = ("spot", "drill-51", "endmill", "drill-56", "drill-53", "reamer-0615")
+# list among these (the lathe tools, the tap, the gauges and the files are
+# not).
+CAM_TOOLS = ("spot", "drill-51", "spot-1", "drill-3-64", "tap-guide")
 IN = 25.4
-# ANSI #2 combined drill and countersink, 60° included, its pilot ground
-# with a 118° point: the shop record names the tool, not its geometry.
-CENTRE_DRILL = {
-    "body_mm": 3 / 16 * IN,
-    "pilot_mm": 5 / 64 * IN,
-    "pilot_length_mm": 5 / 64 * IN,
-    "point_deg": 60.0,
-    "pilot_point_deg": 118.0,
+# ANSI #2 and #1 combined drills and countersinks, 60° included, their
+# pilots ground with a 118° point: the shop records name the tools, not
+# their geometry.
+CENTRE_DRILLS = {
+    "spot": {
+        "body_mm": 3 / 16 * IN,
+        "pilot_mm": 5 / 64 * IN,
+        "pilot_length_mm": 5 / 64 * IN,
+        "point_deg": 60.0,
+        "pilot_point_deg": 118.0,
+    },
+    "spot-1": {
+        "body_mm": 1 / 8 * IN,
+        "pilot_mm": 3 / 64 * IN,
+        "pilot_length_mm": 3 / 64 * IN,
+        "point_deg": 60.0,
+        "pilot_point_deg": 118.0,
+    },
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
-# The 1/16 end mill's shank and OAL (Kyocera 1800.0625.200, read 2026-11-26,
-# #3739: 1/8 in shank, 1.500 in OAL, standard stop ring at 0.800 in from tip).
-ENDMILL_SHANK_MM = IN / 8
-ENDMILL_OAL_MM = 1.5 * IN
-ENDMILL_GRIP_MIN_MM = 0.7 * IN
-# The flat's floor this far under the O.D. at the end mill's outer edge.
-FLAT_UNDER_MM = 0.2
+# The tap file's first motion: G53 G0 to machine Z0, the homed top (owner,
+# Pedro, answered in person 2026-11-21: machine Z = 0 is the top of travel
+# after homing).
+MACHINE_Z_TOP_MM = 0.0
 # Plunges and drill R planes start this far above the stock top: real G0
 # brings the tool down to it.
 SAFE_MM = 1.0
@@ -82,17 +104,21 @@ CLEAR_MM = 5.0
 # Rapid re-entry into a pecked hole stops this far above the last peck.
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped part; the
-# parallels' length (6 in, shop-equipment fixtures.parallels-lms-6745).
+# parallels' length (4 in, shop-equipment fixtures.parallels-lms-6745).
 JAW_DEPTH_MM = IN
-PARALLEL_LENGTH_MM = 6 * IN
-# The hub body's least radial air to each stack's inner face (pd-transgear-disc-hub-01-flange-holes), and
-# the knockout's point's least height over the parallel (pd-transgear-disc-hub-02-pin-hole).
+PARALLEL_LENGTH_MM = 4 * IN
+# The least air the recipe leaves between a drill and a shoulder it runs
+# beside, and the least seat of the hub's front face on the stacks.
 AIR_MIN_MM = 0.2
+SEAT_MIN_MM = 0.5
 # Setup 1 (lathe): the blade's chuck-side face at least this far from the
 # jaw fronts when it parts the hub off.
 BLADE_ROOM_MM = 3.0
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# A drill against its hole's printed band: the shop records the 3/64's
+# nominal (1.190625), the band's floor is that size rounded to 1.191.
+SIZE_TOL_MM = 0.001
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -168,30 +194,26 @@ def _agree(plan: dict[str, Any], key: str, value: float) -> None:
         raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
 
 
-def _spot_depth(dia: float) -> float:
-    """Depth below the surface at which the #2 centre drill reaches ``dia``:
-    on its pilot's 118° point under the pilot's diameter, on its 60°
+def _spot_depth(tool: str, dia: float) -> float:
+    """Depth below the surface at which centre drill ``tool`` reaches
+    ``dia``: on its pilot's 118° point under the pilot's diameter, on its 60°
     countersink between the pilot and the body."""
-    pilot, body = CENTRE_DRILL["pilot_mm"], CENTRE_DRILL["body_mm"]
+    drill = CENTRE_DRILLS[tool]
+    pilot, body = drill["pilot_mm"], drill["body_mm"]
     if not 0 < dia <= body or math.isclose(dia, pilot, abs_tol=1e-6):
         raise ValueError(
             f"spot Ø{dia:.3f} is not a point spot under the pilot Ø{pilot:.3f} "
             f"nor between the pilot and the body Ø{body:.3f}"
         )
     if dia < pilot:
-        return dia / 2 / math.tan(math.radians(CENTRE_DRILL["pilot_point_deg"] / 2))
-    half = math.radians(CENTRE_DRILL["point_deg"] / 2)
-    return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
+        return dia / 2 / math.tan(math.radians(drill["pilot_point_deg"] / 2))
+    half = math.radians(drill["point_deg"] / 2)
+    return drill["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
 
 
 def _point(dia: float) -> float:
     """A twist drill's point length."""
     return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
-
-
-def _height(radius: float, x: float) -> float:
-    """The hub body's top (Z) at ``x`` from its axis, seen along the axis."""
-    return math.sqrt(radius**2 - x**2)
 
 
 def _plunge(xy: tuple[float, float], top: float, z: float, clear: float) -> list[str]:
@@ -203,20 +225,6 @@ def _plunge(xy: tuple[float, float], top: float, z: float, clear: float) -> list
         f"G0 Z{r_plane:.3f}",
         f"G1 Z{_r(z):.3f} F{{feed}}",
         f"G0 Z{r_plane:.3f}",
-        f"G0 Z{clear:.3f}",
-    ]
-
-
-def _fed(xy: tuple[float, float], top: float, z: float, clear: float) -> list[str]:
-    """A plunge fed in and fed back out to the R plane (a reamer: a rapid
-    out of a finished hole can score it)."""
-    clear, r_plane = _r(clear), _r(top + SAFE_MM)
-    return [
-        f"G0 Z{clear:.3f}",
-        f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
-        f"G0 Z{r_plane:.3f}",
-        f"G1 Z{_r(z):.3f} F{{feed}}",
-        f"G1 Z{r_plane:.3f} F{{feed}}",
         f"G0 Z{clear:.3f}",
     ]
 
@@ -246,9 +254,10 @@ def _pecked(
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:
     """The hub as the route assumes it: on the model Z axis, the flange's
-    rear face at z = 0, the spigot toward +Z, the hub front face toward -Z;
-    the flange holes through along Z on one circle; the key pin's chord
-    ream along -X from the +X side, offset on -Y, its knockout on through."""
+    rear face at z = 0, the spigot toward +Z, the base step, the body and
+    the hub front face toward -Z; the flange holes through along Z on one
+    circle; the set-screw tap radial from the step's O.D. into the bore on
+    the model's -Y, stationed from the flange's rear face."""
     f = features["features"]
 
     def plane(name: str) -> float:
@@ -261,9 +270,17 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         plane("flange_front_face"),
         plane("spigot_end"),
     )
-    if not front < flange_front < 0.0 < spigot_end:
-        raise ValueError("faces: expected front, flange front, rear, spigot end up Z")
-    for name in ("flange", "spigot", "hub_body", "bore"):
+    step, body, tap = f["step"], f["hub_body"], f["set_screw_tap"]
+    if step["length_from"] != "flange_rear_face":
+        raise ValueError("step: expected its length from the flange's rear face")
+    step_front = -step["length_nominal"]
+    if not front < step_front < flange_front < 0.0 < spigot_end:
+        raise ValueError(
+            "faces: expected front, step front, flange front, rear, spigot end up Z"
+        )
+    if not math.isclose(front + body["length_nominal"], step_front, abs_tol=1e-6):
+        raise ValueError("hub_body: expected from the front face to the step's front face")
+    for name in ("flange", "step", "spigot", "hub_body", "bore"):
         feature = f[name]
         if feature["at"][:2] != [0.0, 0.0] or abs(feature["axis"][2]) != 1.0:
             raise ValueError(f"{name}: expected on the model Z axis")
@@ -278,45 +295,45 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         if not low <= 2 * math.hypot(*hole["at"][:2]) <= high:
             raise ValueError(f"flange_hole_{k}: its centre lies off its printed circle")
         holes.append((hole["at"][0], hole["at"][1]))
-    ream, knockout = f["pin_ream"], f["pin_knockout"]
+    step_r = step["nominal_dia"] / 2
+    station = tap["station_nominal"]
     if (
-        ream["axis"] != [-1.0, 0.0, 0.0]
-        or knockout["axis"] != ream["axis"]
-        or knockout["at"] != ream["at"]
-        or not knockout["thru"]
-        or ream["chord_from"] != "bore"
-        or ream["chord_axis"] != "y"
-        or ream["station_from"] != "front_face"
+        tap["axis"] != [0.0, 1.0, 0.0]
+        or tap["at"][0] != 0.0
+        or not math.isclose(tap["at"][1], -step_r, abs_tol=1e-6)
+        or tap["angle_deg"] != 270.0
+        or tap["into"] != "bore"
     ):
         raise ValueError(
-            "pin_ream, pin_knockout: expected one chord hole along -X on -Y, "
-            "chorded from the bore and stationed from the front face"
+            "set_screw_tap: expected radial along +Y from the step's O.D. on -Y, into the bore"
         )
-    chord = -ream["at"][1]
-    station = ream["at"][2] - front
-    for key, value in (("chord", chord), ("station", station)):
-        low, high = ream[key]
-        if not low <= value <= high:
-            raise ValueError(f"pin_ream: its {key} {value:.4f} lies outside its band")
+    if tap["station_from"] != "flange_rear_face" or not math.isclose(
+        tap["at"][2], -station, abs_tol=1e-6
+    ):
+        raise ValueError("set_screw_tap: expected its station from the flange's rear face")
+    if not flange_front > -station > step_front:
+        raise ValueError("set_screw_tap: expected on the step")
     return {
         "front": front,
         "flange_front": flange_front,
+        "step_front": step_front,
         "spigot_end": spigot_end,
         "flange_dia": f["flange"]["nominal_dia"],
         "flange_least": f["flange"]["dia"][0],
         "spigot_dia": f["spigot"]["dia_ref"],
-        "body_dia": f["hub_body"]["nominal_dia"],
-        "body_band": f["hub_body"]["dia"],
-        "body_length": f["hub_body"]["length_nominal"],
+        "step_dia": step["nominal_dia"],
+        "step_band": step["dia"],
+        "body_band": body["dia"],
+        "body_length": body["length_nominal"],
+        "bore_dia": f["bore"]["nominal_dia"],
         "overall": f["spigot_end"]["length_nominal"],
         "holes": holes,
+        "hole_angles": [f[f"flange_hole_{k}"]["angle_deg"] for k in (1, 2, 3)],
+        "bolt_circle": f["flange_hole_1"]["bolt_circle_dia_nominal"],
         "flange_hole_dia": f["flange_hole_1"]["dia"],
-        "chord": chord,
         "station": station,
-        "ream_dia": ream["dia"],
-        "stop": ream["stop"],
-        "stop_nominal": ream["stop_nominal"],
-        "knockout_dia": knockout["dia"],
+        "tap_dia": tap["dia"],
+        "tap_angle": tap["angle_deg"],
     }
 
 
@@ -327,8 +344,9 @@ def context(
     p = plan["parameters"]
 
     # Lathe claims the traveler states (no NC): Setup 1's stickout holds the
-    # facing, the parted hub, its kerf and the blade's and the AR's room;
-    # Setup 2's regrip leaves the parted end out of the jaws.
+    # facing, the parted hub, its kerf and the blade's and the AR's room, and
+    # its step runs to the flange's front face; Setup 2's regrip on the step
+    # leaves the flange and the parted end out of the jaws.
     used = p["face_allowance_in"] + p["part_off_in"] + p["part_kerf_in"]
     if p["stickout_mm"] < used * IN + BLADE_ROOM_MM:
         raise ValueError(
@@ -340,66 +358,42 @@ def context(
         raise ValueError(
             "process.part_off_in is not the overall plus the regrip allowance"
         )
-    _agree(plan, "regrip_out_mm", p["part_off_in"] * IN - g["body_length"])
+    _agree(plan, "flange_front_z_mm", g["flange_front"] - g["front"])
+    _agree(plan, "regrip_out_mm", p["part_off_in"] * IN - (g["flange_front"] - g["front"]))
     if not math.isclose(p["bar_use_in"], used, abs_tol=0.01):
         raise ValueError("process.bar_use_in is not the faced, parted length and kerf")
     if p["flange_run_in"] < p["part_off_in"] + p["part_kerf_in"]:
         raise ValueError("process.flange_run_in stops short of the parting line")
 
-    # Tools: the spot under the #51; the #56 inside the flat; the #53 under
-    # the reamer; the reamer and the #51 inside their bands.
+    # Tools: the spots under their drills; the #51 and the 3/64 inside their
+    # bands.
     d51 = _shop_tool(plan, shop, "drill-51")["diameter_mm"]
-    d56 = _shop_tool(plan, shop, "drill-56")["diameter_mm"]
-    d53 = _shop_tool(plan, shop, "drill-53")["diameter_mm"]
-    dem = _shop_tool(plan, shop, "endmill")["diameter_mm"]
-    r615 = _shop_tool(plan, shop, "reamer-0615")["diameter_mm"]
+    d364 = _shop_tool(plan, shop, "drill-3-64")["diameter_mm"]
     for name, dia, band in (
         ("drill-51", d51, g["flange_hole_dia"]),
-        ("reamer-0615", r615, g["ream_dia"]),
-        ("drill-56", d56, g["knockout_dia"]),
+        ("drill-3-64", d364, g["tap_dia"]),
     ):
-        if not band[0] <= dia <= band[1]:
+        if not band[0] - SIZE_TOL_MM <= dia <= band[1]:
             raise ValueError(f"{name} Ø{dia} is outside its hole band {band}")
-    if not d56 <= dem or not d53 < r615 or not d56 < d53:
-        raise ValueError(
-            "the #56 is not inside the flat, or the #53 not between the #56 and the reamer"
-        )
-    for cut, dia in (
-        ("flange drill", d51),
-        ("pin flat", dem),
-        ("pin knockout", d56),
-        ("pin pilot", d53),
-        ("pin ream", r615),
-    ):
+    for cut, dia in (("flange drill", d51), ("tap drill", d364)):
         if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{cut}' cutter_dia_mm is not its tool's Ø{dia}")
-    spot_dia = p["flange_spot_dia_mm"]
-    if not math.isclose(
-        _cut(plan, "flange spot", "cutter_dia_mm"), spot_dia, abs_tol=1e-6
+    for cut, key, drill in (
+        ("flange spot", "flange_spot_dia_mm", d51),
+        ("tap spot", "tap_spot_dia_mm", d364),
     ):
-        raise ValueError(
-            "'flange spot' cutter_dia_mm is not process.flange_spot_dia_mm"
-        )
-    if spot_dia >= d51:
-        raise ValueError("the spot is not under the #51")
-    spot = _spot_depth(spot_dia)
+        if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), p[key], abs_tol=1e-6):
+            raise ValueError(f"'{cut}' cutter_dia_mm is not process.{key}")
+        if p[key] >= drill:
+            raise ValueError(f"the '{cut}' is not under its drill")
+    flange_spot = _spot_depth("spot", p["flange_spot_dia_mm"])
+    tap_spot = _spot_depth("spot-1", p["tap_spot_dia_mm"])
 
-    speeds = {
-        name: _setting(plan, shop, name)
-        for name in (
-            "flange spot",
-            "flange drill",
-            "pin flat",
-            "pin knockout",
-            "pin pilot",
-            "pin ream",
-        )
-    }
+    cuts = ("flange spot", "flange drill", "tap spot", "tap drill")
+    speeds = {name: _setting(plan, shop, name) for name in cuts}
     for names, key in (
-        (("flange spot",), "spot_feed_per_min_mm"),
-        (("flange drill", "pin knockout", "pin pilot"), "drill_feed_per_min_mm"),
-        (("pin flat",), "plunge_feed_per_min_mm"),
-        (("pin ream",), "ream_feed_per_min_mm"),
+        (("flange spot", "tap spot"), "spot_feed_per_min_mm"),
+        (("flange drill", "tap drill"), "drill_feed_per_min_mm"),
     ):
         for name in names:
             if not math.isclose(speeds[name][1], p[key], abs_tol=1e-3):
@@ -415,15 +409,13 @@ def context(
         raise ValueError(f"plan tools lack {missing}")
     half_w = p["vise_jaw_width_mm"] / 2
     half_p = PARALLEL_LENGTH_MM / 2
+    thickness = p["parallel_thickness_mm"]
+    step_r, step_r_max = g["step_dia"] / 2, g["step_band"][1] / 2
+    flange_r = g["flange_dia"] / 2
+    spigot_r = g["spigot_dia"] / 2
 
     def section(
-        tool: str,
-        dia: float,
-        shape: str,
-        cut: str,
-        tip: float | None,
-        frame: str,
-        stock,
+        tool: str, dia: float, shape: str, cut: str, tip: float | None, frame: str, stock
     ) -> dict[str, Any]:
         rpm, feed = speeds[cut]
         return {
@@ -438,22 +430,29 @@ def context(
             "stock": stock,
         }
 
-    # --- pd-transgear-disc-hub-01-flange-holes: upright on the stacks, Z0 the flange's rear face. ---------
-    flange_r = g["flange_dia"] / 2
-    thickness = p["parallel_thickness_mm"]
-    _agree(plan, "flange_parallel_gap_mm", g["flange_dia"] - 2 * thickness)
-    gap_half = g["flange_least"] / 2 - thickness
-    if g["body_band"][1] / 2 > gap_half - AIR_MIN_MM:
-        raise ValueError("the hub body does not hang clear between the stacks")
-    seat = g["flange_front"]
-    flange_jaw_top = p["vise_jaw_height_mm"] - p["parallel_stack_mm"] + seat
+    # --- pd-transgear-disc-hub-01-flange-holes: upright, the hub front face
+    # on the stacks, gripped across the step; Z0 the flange's rear face. ----
+    _agree(plan, "flange_parallel_gap_mm", g["step_dia"] - 2 * thickness)
+    # The hub front face seats on both stacks' tops, between the bore's edge
+    # and the least body.
+    if g["body_band"][0] / 2 - max(step_r - thickness, g["bore_dia"] / 2) < SEAT_MIN_MM:
+        raise ValueError("the hub's front face does not seat on the stacks")
+    flange_jaw_top = g["front"] + p["vise_jaw_height_mm"] - p["parallel_stack_mm"]
     _agree(plan, "flange_jaw_top_mm", flange_jaw_top)
-    flange_tip = seat - p["flange_drill_past_mm"] - _point(d51)
+    if flange_jaw_top <= g["step_front"]:
+        raise ValueError("process.parallel_stack_mm: the jaws do not reach the step")
+    flange_tip = g["flange_front"] - p["flange_drill_past_mm"] - _point(d51)
     _agree(plan, "flange_drill_tip_mm", flange_tip)
+    # The 120° and 240° holes stand over the jaw tops: their points stop the
+    # shop's jaw-clearance floor short of them.
+    import cam_nc
+
+    if flange_tip < flange_jaw_top + cam_nc.jaw_clearance_min_mm():
+        raise ValueError("process.flange_drill_tip_mm: the #51's point reaches the jaw tops")
     stated = _op_with_cut(plan, "flange drill")[0]
     if not math.isclose(
         float(stated["hole_depth_mm"]),
-        -seat + p["flange_drill_past_mm"],
+        -g["flange_front"] + p["flange_drill_past_mm"],
         abs_tol=PLAN_TOL_MM,
     ):
         raise ValueError(
@@ -463,19 +462,17 @@ def context(
         raise ValueError("'flange drill' is one feed: peck = \"none\"")
     for x, y in g["holes"]:
         r = math.hypot(x, y)
-        if abs(y) + d51 / 2 > gap_half - AIR_MIN_MM:
-            raise ValueError("a flange hole's drill reaches a stack")
-        if r - CENTRE_DRILL["body_mm"] / 2 <= g["spigot_dia"] / 2:
+        if r - CENTRE_DRILLS["spot"]["body_mm"] / 2 <= spigot_r:
             raise ValueError("the centre drill's body reaches the spigot")
-        if r - d51 / 2 <= g["body_band"][1] / 2:
-            raise ValueError("a flange hole's drill runs into the hub body")
+        if r - d51 / 2 <= step_r_max + AIR_MIN_MM:
+            raise ValueError("a flange hole's drill runs into the step")
     flange_clear = max(flange_jaw_top, g["spigot_end"]) + CLEAR_MM
     if p["flange_tool_out_min_in"] * IN < flange_clear - flange_tip:
         raise ValueError(
-            "process.flange_tool_out_min_in: the chuck reaches the jaw tops"
+            "process.flange_tool_out_min_in: the chuck reaches the spigot's end"
         )
     hole_xy = [[_r(x), _r(y)] for x, y in g["holes"]]
-    cm01_stock = (
+    upright_stock = (
         (-flange_r, flange_r),
         (-flange_r, flange_r),
         (g["front"], g["spigot_end"]),
@@ -484,12 +481,12 @@ def context(
         {
             **section(
                 "spot",
-                CENTRE_DRILL["body_mm"],
+                CENTRE_DRILLS["spot"]["body_mm"],
                 "drill",
                 "flange spot",
-                CENTRE_DRILL["point_deg"],
+                CENTRE_DRILLS["spot"]["point_deg"],
                 "upright",
-                cm01_stock,
+                upright_stock,
             ),
             "label": "flange spots",
             "ops": [
@@ -499,20 +496,15 @@ def context(
                     [
                         line
                         for xy in hole_xy
-                        for line in _plunge(xy, 0.0, -spot, flange_clear)
+                        for line in _plunge(xy, 0.0, -flange_spot, flange_clear)
                     ],
                 ]
             ],
         },
         {
             **section(
-                "drill-51",
-                d51,
-                "drill",
-                "flange drill",
-                DRILL_POINT_DEG,
-                "upright",
-                cm01_stock,
+                "drill-51", d51, "drill", "flange drill", DRILL_POINT_DEG, "upright",
+                upright_stock,
             ),
             "label": "flange drill",
             "ops": [
@@ -528,279 +520,218 @@ def context(
             ],
         },
     ]
-    cm01_boxes = [
-        _box(
-            "moving jaw",
-            (-half_w, half_w),
-            (-flange_r - JAW_DEPTH_MM, -flange_r),
-            flange_jaw_top,
-        ),
-        _box(
-            "fixed jaw",
-            (-half_w, half_w),
-            (flange_r, flange_r + JAW_DEPTH_MM),
-            flange_jaw_top,
-        ),
-        _box("moving-jaw stack", (-half_p, half_p), (-flange_r, -gap_half), seat),
-        _box("fixed-jaw stack", (-half_p, half_p), (gap_half, flange_r), seat),
+    gap_half = step_r - thickness
+    upright_boxes = [
+        _box("moving jaw", (-half_w, half_w), (-step_r - JAW_DEPTH_MM, -step_r), flange_jaw_top),
+        _box("fixed jaw", (-half_w, half_w), (step_r, step_r + JAW_DEPTH_MM), flange_jaw_top),
+        _box("moving-jaw stack", (-half_p, half_p), (-step_r, -gap_half), g["front"]),
+        _box("fixed-jaw stack", (-half_p, half_p), (gap_half, step_r), g["front"]),
     ]
-    cm01_circles = [
-        {
-            "name": "spigot",
-            "centre": [0.0, 0.0],
-            "radius": g["spigot_dia"] / 2,
-            "z_top": g["spigot_end"],
-        },
-        {
-            "name": "hub body",
-            "centre": [0.0, 0.0],
-            "radius": g["body_band"][1] / 2,
-            "z_top": seat,
-        },
+    upright_circles = [
+        {"name": "spigot", "centre": [0.0, 0.0], "radius": spigot_r, "z_top": g["spigot_end"]},
+        {"name": "step", "centre": [0.0, 0.0], "radius": step_r_max, "z_top": g["flange_front"]},
     ]
 
-    # --- pd-transgear-disc-hub-02-pin-hole/pd-transgear-disc-hub-03-pin-ream: lying, gripped end to end; Z0 the axis. -------------
-    body_r = g["body_dia"] / 2
-    r_max = g["body_band"][1] / 2
-    r_min = g["body_band"][0] / 2
-    axis_height = p["pin_parallel_height_mm"] + body_r
-    pin_jaw_top = p["vise_jaw_height_mm"] - axis_height
-    _agree(plan, "pin_jaw_top_mm", pin_jaw_top)
-    _agree(plan, "pin_flange_top_mm", flange_r)
-    chord, station = g["chord"], g["station"]
-    xy = [_r(chord), _r(-station)]
-    # The flat: the end mill's floor FLAT_UNDER_MM under the O.D. at its
-    # outer edge, so the #56 starts square; it stays under the least O.D.
-    flat = _height(body_r, chord + dem / 2) - FLAT_UNDER_MM
-    _agree(plan, "pin_flat_bottom_mm", flat)
-    if flat >= _height(r_min, chord + dem / 2):
+    # --- pd-transgear-disc-hub-02-set-screw/-03-set-screw-tap: lying along
+    # the jaws, gripped across the step on the parallels' inner top edges;
+    # Z0 the step's top line. -------------------------------------------------
+    gap = g["step_dia"] - 2 * thickness
+    drop = math.sqrt(step_r**2 - (gap / 2) ** 2)  # the axis above the parallels' tops
+    _agree(plan, "cross_axis_height_mm", drop)
+    cross_jaw_top = p["vise_jaw_height_mm"] - p["parallel_height_mm"] - drop - step_r
+    _agree(plan, "cross_jaw_top_mm", cross_jaw_top)
+    # The flange's front face on the jaws' left face: past it the flange and
+    # the spigot overhang.
+    _agree(plan, "cross_overhang_mm", g["spigot_end"] - g["flange_front"])
+    station = g["station"]
+    # The setup's beam runs from the spigot's end (its left end): the hole's
+    # station on it.
+    _agree(plan, "tap_beam_station_mm", g["spigot_end"] + station)
+    # The #1 centre drill's body, above its pilot, stays clear of the
+    # flange's front face beside the hole.
+    if station - CENTRE_DRILLS["spot-1"]["body_mm"] / 2 < -g["flange_front"] + AIR_MIN_MM:
+        raise ValueError("the #1 centre drill's body reaches the flange")
+    if station + d364 / 2 > -g["step_front"] - AIR_MIN_MM:
+        raise ValueError("the 3/64 runs off the step's front face")
+    # The tap stack's ceiling (-03-set-screw-tap, the same hold): spindle-to-
+    # table maximum less the tool-change clearance, the vise bed, the
+    # parallels, the step's top above them and the collet's gauge, rounded
+    # down to .01 in.
+    machine = shop["machines"]["pm-30mv"]
+    stack = (
+        machine["spindle_to_table_mm"][1]
+        - shop["limits"]["tool_change_clearance_mm"]
+        - p["vise_bed_height_mm"]
+        - p["parallel_height_mm"]
+        - (drop + step_r)
+        - p["r8_collet_gauge_mm"]
+    )
+    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    # The 3/64's full diameter runs to the bore's axis (the tap's point
+    # follows it there); its point stays off the bore's far wall.
+    tap_tip = -(step_r + _point(d364))
+    _agree(plan, "tap_drill_tip_mm", tap_tip)
+    if -tap_tip >= step_r + g["bore_dia"] / 2 - AIR_MIN_MM:
+        raise ValueError("the 3/64's point reaches the bore's far wall")
+    _agree(plan, "tap_tip_below_jaw_top_mm", cross_jaw_top - tap_tip)
+    stated = _op_with_cut(plan, "tap drill")[0]
+    if stated["hole_depth_mm"] != "{{cad.set_screw_tap_into_axis_mm}}":
         raise ValueError(
-            "the flat's floor is not under the least O.D. at its outer edge"
+            "'tap drill' hole_depth_mm is not {{cad.set_screw_tap_into_axis_mm}}"
         )
-    em_top = _height(r_max, chord - dem / 2)
-    shank_top = _height(r_max, chord - ENDMILL_SHANK_MM / 2)
-    if p["endmill_reach_min_in"] * IN < shank_top - flat:
+    if stated["peck"] != {"step_mm": p["peck_3_64_mm"], "retract": "full"}:
+        raise ValueError("'tap drill' peck is not process.peck_3_64_mm with full retract")
+    if p["peck_3_64_mm"] > d364 + 1e-6:
+        raise ValueError("process.peck_3_64_mm pecks over the 3/64's diameter")
+    # Setup 4 turns the hub about its axis until a pin in the flange hole
+    # nearest the tap's side reads its Y. The tap's azimuth carries the
+    # title block's angular tolerance, so the pin's Y may stray by the
+    # bolt circle radius × the cosine's change over that angle, the smaller
+    # side. Stated to 0.1 µm: the plan prints it.
+    tap_axis = math.radians(g["tap_angle"])
+    pin_angle = max(g["hole_angles"], key=lambda a: math.cos(math.radians(a) - tap_axis))
+    radius = g["bolt_circle"] / 2
+    pin_y = radius * math.cos(math.radians(pin_angle))
+    angular = features["general_tolerances"]["angular_deg"]
+    orient = min(
+        abs(radius * math.cos(math.radians(pin_angle + side * angular)) - pin_y)
+        for side in (-1, 1)
+    )
+    _agree(plan, "orient_pin_y_mm", pin_y)
+    if not math.isclose(p["orient_band_mm"], orient, abs_tol=1e-4):
         raise ValueError(
-            "process.endmill_reach_min_in: the end mill's shank reaches the body"
+            f"process.orient_band_mm {p['orient_band_mm']:g}, the recipe computes "
+            f"{orient:.4f} (bolt circle radius × the cosine's change over {angular:g}°)"
         )
-    # No neck: the flutes run from the tip to the shank, so the shop
-    # record's flute length is the end mill's reach.
-    flutes = _shop_tool(plan, shop, "endmill")["flute_length_mm"]
-    if flutes < p["endmill_reach_min_in"] * IN:
+    tap_xy = [_r(station), 0.0]
+    flange_top = flange_r - step_r
+    cross_clear = max(cross_jaw_top, flange_top) + CLEAR_MM
+    if p["tap_tool_out_min_in"] * IN < cross_clear - tap_tip:
         raise ValueError(
-            "process.endmill_reach_min_in: the end mill's flutes are shorter"
+            "process.tap_tool_out_min_in: the chuck reaches the jaw tops"
         )
-    # The knockout: its full diameter knockout_past_mm past the underside at
-    # the hole's inner edge; its point clear above the parallel (the body's
-    # underside at the axis) for the least body.
-    underside = -_height(body_r, chord - d56 / 2)
-    knockout_tip = underside - p["knockout_past_mm"] - _point(d56)
-    _agree(plan, "knockout_tip_mm", knockout_tip)
-    if knockout_tip + _point(d56) > -_height(r_max, chord - d56 / 2):
-        raise ValueError("the #56's full diameter does not leave the largest body")
-    if knockout_tip < -r_min + AIR_MIN_MM:
-        raise ValueError("the #56's point reaches the parallel")
-    stop = -g["stop_nominal"]
-    # The #53's full diameter ends at the nominal stop on purpose: its 118°
-    # cone below is the pin's firm seat. A corrective pd-transgear-disc-hub-03-pin-ream rerun (the stop
-    # short by the reamer's bevel, at most .010) is deliberately allowed to
-    # end-cut into that cone in free-machining C360, rather than drilling the
-    # #53 deeper and losing the seat; ops 350-360 take it in one rerun by the
-    # measured shortfall only.
-    pilot_tip = stop - _point(d53)
-    _agree(plan, "pilot_tip_mm", pilot_tip)
-    _agree(plan, "ream_tip_mm", stop)
-    # Blind: the posted ream ends at the #53's full diameter (the corrective
-    # rerun above is a hand MDI, outside this file).
-    import cam_nc
-
-    cam_nc.ream_end_face_clear("reamer-0615", stop, stop, -math.inf, -math.inf)
-    _agree(plan, "stop_shallow_mm", -g["stop"][0])
-    _agree(plan, "stop_deep_mm", -g["stop"][1])
-    pilot_top = _height(r_max, chord - d53 / 2)
-    ream_top = _height(r_max, chord - r615 / 2)
-    for key, depth, peck, dia in (
-        ("pin knockout", flat - knockout_tip, p["peck_56_mm"], d56),
-        ("pin pilot", flat - pilot_tip, p["peck_53_mm"], d53),
-    ):
-        stated = _op_with_cut(plan, key)[0]
-        if not math.isclose(float(stated["hole_depth_mm"]), depth, abs_tol=PLAN_TOL_MM):
-            raise ValueError(f"'{key}' hole_depth_mm is not {depth:.4f}")
-        if stated["peck"] != {"step_mm": peck, "retract": "full"}:
-            raise ValueError(f"'{key}' peck is not its process peck with full retract")
-        if peck > dia + 1e-6:
-            raise ValueError(f"'{key}' pecks over its drill's diameter")
-    if p["pin_flat_peck_mm"] > dem / 2:
-        raise ValueError(
-            "process.pin_flat_peck_mm plunges over half the end mill's diameter"
-        )
-    flange_y = (-(0.0 - g["front"]), -(g["flange_front"] - g["front"]))
-    pin_clear = max(flange_r, pin_jaw_top) + CLEAR_MM
-    out_min = p["endmill_out_min_in"] * IN
-    out_max = p["endmill_out_max_in"] * IN
-    if out_min > out_max + 1e-9:
-        raise ValueError(
-            "process.endmill_out_min_in exceeds process.endmill_out_max_in"
-        )
-    if out_min < pin_clear - flat:
-        raise ValueError(
-            "process.endmill_out_min_in: the 1/8 in collet reaches the flange's top"
-        )
-    if ENDMILL_OAL_MM - out_max < ENDMILL_GRIP_MIN_MM - 1e-9:
-        raise ValueError(
-            "process.endmill_out_max_in: leaves under .70 in in the 1/8 in collet"
-        )
-    deepest = min(knockout_tip, pilot_tip, stop)
-    if p["pin_tool_out_min_in"] * IN < pin_clear - deepest:
-        raise ValueError(
-            "process.pin_tool_out_min_in: the chuck reaches the flange's top"
-        )
-    # The hole's side is the work's +X: the model's -Y; down the hole the
-    # model's -X; the hub front face at Y0, the hub toward -Y.
+    lying_stock = (
+        (-g["spigot_end"], -g["front"]),
+        (-flange_r, flange_r),
+        (-step_r - flange_r, flange_top),
+    )
+    jobs += [
+        {
+            **section(
+                "spot-1",
+                CENTRE_DRILLS["spot-1"]["body_mm"],
+                "drill",
+                "tap spot",
+                CENTRE_DRILLS["spot-1"]["point_deg"],
+                "lying",
+                lying_stock,
+            ),
+            "label": "tap spot",
+            "ops": [
+                [
+                    "tap_spot",
+                    "spot the set-screw hole",
+                    _plunge(tap_xy, 0.0, -tap_spot, cross_clear),
+                ]
+            ],
+        },
+        {
+            **section(
+                "drill-3-64", d364, "drill", "tap drill", DRILL_POINT_DEG, "lying", lying_stock
+            ),
+            "label": "tap drill",
+            "ops": [
+                [
+                    "tap_drill",
+                    "drill 3/64 into the bore",
+                    _pecked(tap_xy, 0.0, tap_tip, p["peck_3_64_mm"], cross_clear),
+                ]
+            ],
+        },
+    ]
+    # The tap stop: the tap guide loaded by the file's own M6 (its %msg
+    # names the hole), Z to the machine's top in machine coordinates before
+    # any XY, over the hole, M30: the controller ends Idle, so the operator
+    # can jog the guide's point down into the wrench.
+    manual = {
+        "tap_stop": {
+            "tool": numbers["tap-guide"],
+            "label": names["tap-guide"],
+            "setting": "SPINDLE STAYS OFF. NEXT: 0-80 TAP IN THE SET-SCREW HOLE",
+            "gcode": [
+                f"G53 G0 Z{MACHINE_Z_TOP_MM:.3f}",
+                f"G0 X{tap_xy[0]:.3f} Y{tap_xy[1]:.3f}",
+                "(0-80 TAP IN THE SET-SCREW HOLE. JOG Z DOWN TO PUSH THE GUIDE POINT HOME IN THE WRENCH."
+                " TAP BY HAND TO THE NOTED DRO Z, READ WITH THE POINT PUSHED HOME. JOG Z UP CLEAR)",
+                "M30",
+            ],
+            "at": tap_xy,
+        }
+    }
+    # Keep-outs: the jaws across the step from the jaws' left face (the
+    # flange's front face) rightward, their tops cross_jaw_top above Z0; the
+    # parallels under it, their tops at the axis less the drop; the flange
+    # and the spigot past the jaws' left face.
+    jaws_x = (-g["flange_front"], -g["flange_front"] + p["vise_jaw_width_mm"])
+    par_top = -step_r - drop
+    lying_boxes = [
+        _box("moving jaw", jaws_x, (-step_r - JAW_DEPTH_MM, -step_r), cross_jaw_top),
+        _box("fixed jaw", jaws_x, (step_r, step_r + JAW_DEPTH_MM), cross_jaw_top),
+        _box("moving-jaw parallel", jaws_x, (-step_r, -gap / 2), par_top),
+        _box("fixed-jaw parallel", jaws_x, (gap / 2, step_r), par_top),
+        _box("flange", (0.0, -g["flange_front"]), (-flange_r, flange_r), flange_top),
+        _box("spigot", (-g["spigot_end"], 0.0), (-spigot_r, spigot_r), spigot_r - step_r),
+    ]
+    # Model point p -> axes · (p - origin): the flange's rear face X0, +X
+    # toward the hub front face (the model's -Z); Y0 the axis (the model's
+    # +X); Z0 the step's top line on the model's -Y, up.
     frames = {
         "upright": {
             "origin": [0.0, 0.0, 0.0],
             "axes": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
         },
         "lying": {
-            "origin": [0.0, 0.0, g["front"]],
-            "axes": [[0, -1, 0], [0, 0, -1], [1, 0, 0]],
+            "origin": [0.0, -step_r, 0.0],
+            "axes": [[0, 0, -1], [1, 0, 0], [0, -1, 0]],
         },
     }
-    lying_stock = ((-flange_r, flange_r), (-g["overall"], 0.0), (-flange_r, flange_r))
-    jobs += [
-        {
-            **section(
-                "endmill", dem, "endmill", "pin flat", None, "lying", lying_stock
-            ),
-            "label": "pin flat",
-            "ops": [
-                [
-                    "pin_flat",
-                    "plunge the flat",
-                    _pecked(xy, em_top, flat, p["pin_flat_peck_mm"], pin_clear),
-                ]
-            ],
-        },
-        {
-            **section(
-                "drill-56",
-                d56,
-                "drill",
-                "pin knockout",
-                DRILL_POINT_DEG,
-                "lying",
-                lying_stock,
-            ),
-            "label": "pin knockout",
-            "ops": [
-                [
-                    "pin_knockout",
-                    "drill #56 through",
-                    _pecked(xy, flat, knockout_tip, p["peck_56_mm"], pin_clear),
-                ]
-            ],
-        },
-        {
-            **section(
-                "drill-53",
-                d53,
-                "drill",
-                "pin pilot",
-                DRILL_POINT_DEG,
-                "lying",
-                lying_stock,
-            ),
-            "label": "pin pilot",
-            "ops": [
-                [
-                    "pin_pilot",
-                    "drill #53 to the stop",
-                    _pecked(xy, pilot_top, pilot_tip, p["peck_53_mm"], pin_clear),
-                ]
-            ],
-        },
-        {
-            **section(
-                "reamer-0615", r615, "reamer", "pin ream", None, "lying", lying_stock
-            ),
-            "label": "pin ream",
-            "ops": [
-                [
-                    "pin_ream",
-                    "ream .0615 to the stop",
-                    _fed(xy, ream_top, stop, pin_clear),
-                ]
-            ],
-        },
-    ]
-    cm02_boxes = [
-        _box("fixed jaw", (-half_w, half_w), (0.0, JAW_DEPTH_MM), pin_jaw_top),
-        _box(
-            "moving jaw",
-            (-half_w, half_w),
-            (-g["overall"] - JAW_DEPTH_MM, -g["overall"]),
-            pin_jaw_top,
-        ),
-        _box("parallel", (-half_p, half_p), (-thickness, 0.0), -r_min),
-        _box("flange", (-flange_r, flange_r), (min(flange_y), max(flange_y)), flange_r),
-    ]
 
     def hole_checks(
-        centres: list[list[float]],
-        top: float,
-        bottom: float,
-        radius: float,
-        boxes,
-        circles=(),
+        centres: list[list[float]], bottom: float, radius_: float, boxes, circles=()
     ) -> list[list[Any]]:
         return [
             ["holes", {"centres": centres, "z_bottom": _r(bottom)}],
-            ["rapids_clear", {"z_top": _r(top), "open_holes": centres}],
-            ["vertical_below_top", {"z_top": _r(top)}],
-            ["air_feed", {"z_top": _r(top)}],
-            ["keep_out", {"radius": radius, "boxes": boxes, "circles": list(circles)}],
+            ["rapids_clear", {"z_top": 0.0, "open_holes": centres}],
+            ["vertical_below_top", {"z_top": 0.0}],
+            ["air_feed", {"z_top": 0.0}],
+            ["keep_out", {"radius": radius_, "boxes": boxes, "circles": list(circles)}],
         ]
 
     t = numbers
     expect: list[list[Any]] = []
-    for name, tools, cuts, top, z_min, pauses_top in (
+    for name, tools, cuts_of, z_min, pauses_top in (
         (
             "pd-transgear-disc-hub-01-flange-holes",
             ("spot", "drill-51"),
             ("flange spot", "flange drill"),
-            flange_jaw_top,
             flange_tip,
             flange_clear - CLEAR_MM,
         ),
         (
-            "pd-transgear-disc-hub-02-pin-hole",
-            ("endmill", "drill-56", "drill-53"),
-            ("pin flat", "pin knockout", "pin pilot"),
-            flange_r,
-            knockout_tip,
-            pin_clear - CLEAR_MM,
-        ),
-        (
-            "pd-transgear-disc-hub-03-pin-ream",
-            ("reamer-0615",),
-            ("pin ream",),
-            flange_r,
-            stop,
-            pin_clear - CLEAR_MM,
+            "pd-transgear-disc-hub-02-set-screw",
+            ("spot-1", "drill-3-64"),
+            ("tap spot", "tap drill"),
+            tap_tip,
+            cross_clear - CLEAR_MM,
         ),
     ):
         expect += [
             [
                 name,
                 "tool_changes",
-                {
-                    "z_top": _r(pauses_top),
-                    "tools": [t[k] for k in tools],
-                    "loads_first": True,
-                },
+                {"z_top": _r(pauses_top), "tools": [t[k] for k in tools], "loads_first": True},
             ],
-            [name, "spindle", {"rpm": [[speeds[cut][0]] for cut in cuts]}],
+            [name, "spindle", {"rpm": [[speeds[cut][0]] for cut in cuts_of]}],
             [name, "pauses", {"z_top": _r(pauses_top), "count": 0}],
             [name, "depth", {"z_min": _r(z_min)}],
         ]
@@ -808,34 +739,42 @@ def context(
         (
             "pd-transgear-disc-hub-01-flange-holes@0",
             hole_xy,
-            0.0,
-            -spot,
-            CENTRE_DRILL["body_mm"],
-            cm01_boxes,
-            cm01_circles,
+            -flange_spot,
+            CENTRE_DRILLS["spot"]["body_mm"],
+            upright_boxes,
+            upright_circles,
         ),
         (
             "pd-transgear-disc-hub-01-flange-holes@1",
             hole_xy,
-            0.0,
             flange_tip,
             d51,
-            cm01_boxes,
-            cm01_circles,
+            upright_boxes,
+            upright_circles,
         ),
-        ("pd-transgear-disc-hub-02-pin-hole@0", [xy], em_top, flat, dem, cm02_boxes, ()),
-        ("pd-transgear-disc-hub-02-pin-hole@1", [xy], flat, knockout_tip, d56, cm02_boxes, ()),
-        ("pd-transgear-disc-hub-02-pin-hole@2", [xy], pilot_top, pilot_tip, d53, cm02_boxes, ()),
-        ("pd-transgear-disc-hub-03-pin-ream@0", [xy], ream_top, stop, r615, cm02_boxes, ()),
+        (
+            "pd-transgear-disc-hub-02-set-screw@0",
+            [tap_xy],
+            -tap_spot,
+            CENTRE_DRILLS["spot-1"]["pilot_mm"],
+            lying_boxes,
+            (),
+        ),
+        ("pd-transgear-disc-hub-02-set-screw@1", [tap_xy], tap_tip, d364, lying_boxes, ()),
     )
-    for program, centres, top, bottom, dia, boxes, circles in sections:
+    for program, centres, bottom, dia, boxes, circles in sections:
         expect += [
             [program, check, kwargs]
-            for check, kwargs in hole_checks(
-                centres, top, bottom, dia / 2, boxes, circles
-            )
+            for check, kwargs in hole_checks(centres, bottom, dia / 2, boxes, circles)
         ]
-    expect.append(["pd-transgear-disc-hub-03-pin-ream@0", "feed_out", {"z_top": _r(ream_top)}])
+    expect += [
+        [
+            "pd-transgear-disc-hub-03-set-screw-tap",
+            "tap_stop",
+            {"tool": t["tap-guide"], "at": tap_xy, "machine_top": MACHINE_Z_TOP_MM},
+        ],
+        ["pd-transgear-disc-hub-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
+    ]
 
     return {
         "stem": STEM,
@@ -845,9 +784,8 @@ def context(
         "names": names,
         "numbers": numbers,
         "jobs": jobs,
-        "manual": {},
+        "manual": manual,
         "expect": expect,
-        "spot_depth": _r(-spot),
     }
 
 
@@ -858,7 +796,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
 
 def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     """Runs inside freecadcmd with ``rt`` = ``_freecad_cam_runtime``. One Job per
-    section; returns {"ops": {operation key: operation}}."""
+    section; returns {"ops": {operation key: operation or manual section}}."""
     doc = rt.document()
     models = {
         key: rt.import_step(

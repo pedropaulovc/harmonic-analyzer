@@ -98,41 +98,6 @@ spot = "spot"
 reason = "The F drill crosses the hex through its corners, entering the top corner's ridge square to it; the centre drill spots that corner first (Setup 2)."
 
 [[declared]]
-plan = "pd_transgear_disc_hub"
-hole = "pin_knockout"
-condition = "entry"
-mitigation = "flat"
-drill = "drill-56"
-flat = "endmill"
-reason = "The #56 is drilled through the body first, from the flat the 1/16 end mill plunges where the chord meets the hub body's O.D. (Setup 4, Op 310); the knockout is its length past the ream's stop, leaving the O.D.'s underside."
-
-[[declared]]
-plan = "pd_transgear_disc_hub"
-hole = "pin_ream"
-condition = "entry"
-mitigation = "flat"
-drill = "drill-53"
-flat = "endmill"
-reason = "The #53 enters the hub body's O.D. at the flat the 1/16 end mill plunges first (Setup 4, Op 310)."
-
-[[declared]]
-plan = "pd_transgear_disc_hub"
-hole = "pin_ream"
-condition = "side"
-mitigation = "ruling"
-ruling = "Owner (Pedro), 2026-11-29: leave the hub's plan as it is (option 3); the hub will likely change in the redesign (#3899). The hazard stays tracked in #3896."
-reason = "The #56, the #53 and the .0615 reamer cut the chord hole along the bore reamed in Setup 2: open on one side over most of its length."
-
-[[declared]]
-plan = "pd_transgear_drive_collar"
-hole = "flat_pin_hole"
-condition = "side"
-mitigation = "drilled_first"
-drill = "drill-53"
-before = ["drill-11"]
-reason = "The #53 and the .0615 reamer cut the flat-pin hole in solid before the #11 drills the bore beside it (Setup 2; #3895)."
-
-[[declared]]
 plan = "pn_pen_adjust_screw"
 hole = "cross_hole"
 condition = "entry"

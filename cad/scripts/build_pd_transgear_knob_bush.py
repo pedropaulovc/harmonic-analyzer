@@ -1,24 +1,26 @@
 r"""Reproduction script: transgear knob bush (MHA-PD-28; ch. 23; 1 used).
 
 The turned steel bush pressed into the MHA-PD-19 arm plate (owner ruling
-2026-11-20 (Pedro), #2425): its hub stands in front of face A as the
-shoulder, the MHA-PD-15 thrust ring's seat; its press, turned to the
-plate's measured hole, runs through the
-plate and on to the rear face, the MHA-PD-16 cup's thrust face; its bore is
-reamed through after pressing for the MHA-PD-08 knob shaft's journal
-(``pd_transgear_knob_bush_geometry``).
+2026-11-20 (Pedro), #2425): its hub stands in front of face A, the Ø.64
+shoulder section on face A and the Ø.52 boss forward of it to the hub face,
+the MHA-PD-15 thrust ring's seat (owner ruling 2026-11-29 (#3902, operation
+video 2:07/3:35)); its press, turned to the plate's measured hole, runs
+through the plate and on to the rear face, the MHA-PD-16 cup's thrust face;
+its bore is reamed through after pressing for the MHA-PD-08 knob shaft's
+journal (``pd_transgear_knob_bush_geometry``).
 
 Layout: one turned half-section on the Front plane, revolved about local +Y:
-rear face, the axis, hub face, hub Ø, shoulder, the shoulder root's
-tangent arc and the press Ø, so both diameters, both lengths and the root's
-radius are its driving dimensions and all print on the drawing's axial
-section (a fillet feature's radius does not import there: farm r3).  The
-reamed bore is a Top-plane circle cut through, so its Ø prints on the face
-view, where the bore is a circle (the spec's DRAWING_DIMENSIONS).  The hub
-face is the Top Plane (y = 0), the shoulder y = HUB_LENGTH, the rear face
-y = LENGTH.  ``Axis1`` is the bush axis (Front Plane ∩ Right Plane).  The
-paper-drive assembly mates ``Axis1`` to the knob axis K and the shoulder to
-the plate's face A.
+rear face, the axis, hub face, boss Ø, the Ø.64 step, shoulder Ø,
+shoulder, the shoulder root's tangent arc and the press Ø, so every
+diameter, the lengths from the hub face and the root's radius are its
+driving dimensions and all print on the drawing's axial section (a fillet
+feature's radius does not import there: farm r3).  The reamed bore is a
+Top-plane circle cut through, so its Ø prints on the face view, where the
+bore is a circle (the spec's DRAWING_DIMENSIONS).  The hub face is the Top
+Plane (y = 0), the Ø.64 step y = BOSS_LENGTH, the shoulder y = HUB_LENGTH,
+the rear face y = LENGTH.  ``Axis1`` is the bush axis (Front Plane ∩ Right
+Plane).  The paper-drive assembly mates ``Axis1`` to the knob axis K and the
+shoulder to the plate's face A.
 
 Run (SolidWorks already open)::
 
@@ -63,12 +65,14 @@ from _part_pmi import author_part_pmi
 from _part_properties import part_drawing_unit
 from pd_transgear_knob_bush_geometry import (
     BORE_DIA,
+    BOSS_LENGTH,
     HUB_DIA,
     HUB_LENGTH,
     HUB_LENGTH_BAND,
     LENGTH,
     LENGTH_BAND,
     PRESS_DIA,
+    SHOULDER_DIA,
     SHOULDER_ROOT_R_MAX_MM,
 )
 from pd_transgear_knob_bush_spec import (
@@ -89,9 +93,17 @@ PART_NAME = "pd-transgear-knob-bush"
 MATERIAL = "Plain Carbon Steel"  # AISI 1018; see _appearance.apply_material
 
 HUB_R = HUB_DIA / 2.0
+SHOULDER_R = SHOULDER_DIA / 2.0
 PRESS_R = PRESS_DIA / 2.0
 BORE_R = BORE_DIA / 2.0
-V_TURNED = math.pi * (HUB_R**2 * HUB_LENGTH + PRESS_R**2 * (LENGTH - HUB_LENGTH))
+# The Ø.52 boss (hub face to the step), the Ø.64 shoulder section (the step
+# to face A) and the press (face A to the rear face), owner ruling
+# 2026-11-29 (#3902, operation video 2:07/3:35).
+V_TURNED = math.pi * (
+    HUB_R**2 * BOSS_LENGTH
+    + SHOULDER_R**2 * (HUB_LENGTH - BOSS_LENGTH)
+    + PRESS_R**2 * (LENGTH - HUB_LENGTH)
+)
 V_BUSH = V_TURNED - math.pi * BORE_R**2 * LENGTH
 # The bore's mid-plane cut from the hub face (the Top plane): half of it
 # reaches past the rear face, the other half cuts air.
@@ -173,6 +185,8 @@ def build(adapter) -> dict[str, str]:
     # document units.
     for name, value in (
         ("HubDia", HUB_DIA),
+        ("ShoulderDia", SHOULDER_DIA),
+        ("BossLength", BOSS_LENGTH),
         ("HubLength", HUB_LENGTH),
         ("PressDia", PRESS_DIA),
         ("BushLength", LENGTH),
@@ -183,11 +197,14 @@ def build(adapter) -> dict[str, str]:
 
     drive_jobs: list[tuple[str, str]] = []
 
-    # Turned half-section about local +Y: rear face, the axis, hub face, hub
-    # Ø, shoulder, then the root's tangent arc (concave, centred off the
-    # part, beyond the shoulder and the press) and the press Ø back to the
-    # rear face, so every outside diameter and the root radius are profile
-    # dimensions that print on the axial section (rule 11).
+    # Turned half-section about local +Y: rear face, the axis, hub face, boss
+    # Ø, the Ø.64 step, shoulder Ø, shoulder (face A), then the root's
+    # tangent arc (concave, centred off the part, beyond the shoulder and the
+    # press) and the press Ø back to the rear face, so every outside diameter
+    # and the root radius are profile dimensions that print on the axial
+    # section (rule 11).  The root stays at face A, now the Ø.64/press corner
+    # (owner ruling 2026-11-29 (#3902, operation video 2:07/3:35)); the
+    # Ø.64/Ø.52 step's corner is the title block's.
     root_r = SHOULDER_ROOT_R_MAX_MM
     root_center = (PRESS_R + root_r, HUB_LENGTH + root_r)
     root_on_press = (PRESS_R, HUB_LENGTH + root_r)
@@ -201,7 +218,9 @@ def build(adapter) -> dict[str, str]:
         (0.0, LENGTH),
         (0.0, 0.0),
         (HUB_R, 0.0),
-        (HUB_R, HUB_LENGTH),
+        (HUB_R, BOSS_LENGTH),
+        (SHOULDER_R, BOSS_LENGTH),
+        (SHOULDER_R, HUB_LENGTH),
         root_on_shoulder,
     ]
     lines = add_line_chain(adapter, points, close=False)
@@ -214,7 +233,7 @@ def build(adapter) -> dict[str, str]:
     )
     (press,) = add_line_chain(adapter, [root_on_press, points[0]], close=False)
     set_sketch_direct_db(adapter, False)
-    rear_face, axis_edge, hub_face, hub_od, shoulder = lines
+    rear_face, axis_edge, hub_face, boss_od, _step, shoulder_od, shoulder = lines
     for line, (u0, v0), (u1, v1) in (
         *zip(lines, points, points[1:], strict=False),
         (press, root_on_press, points[0]),
@@ -232,12 +251,32 @@ def build(adapter) -> dict[str, str]:
         adapter, f"{axis_edge}.end", 0.0, 0.0, "bush profile axis edge origin"
     )
     add_diametric_linear_dimension(
-        adapter, axis, hub_od, (HUB_R + 4.0, HUB_LENGTH / 2.0), "HubDia"
+        adapter, axis, boss_od, (HUB_R + 4.0, BOSS_LENGTH / 2.0), "HubDia"
     )
     profile.record("HubDia", '"HubDia"')
+    add_diametric_linear_dimension(
+        adapter,
+        axis,
+        shoulder_od,
+        (SHOULDER_R + 4.0, (BOSS_LENGTH + HUB_LENGTH) / 2.0),
+        "ShoulderDia",
+    )
+    profile.record("ShoulderDia", '"ShoulderDia"')
+    # The step's station on the boss line, which runs from the hub face.
     check(
+        "bush boss length",
+        adapter.add_sketch_dimension(boss_od, None, "linear", BOSS_LENGTH),
+    )
+    profile.record("BossLength", '"BossLength"')
+    # The shoulder's station from the hub face, between the two faces' outer
+    # corners, so its extension lines rise from the part's outline.
+    dimension_between(
+        adapter,
+        f"{hub_face}.end",
+        f"{shoulder_od}.end",
+        "vertical_distance",
+        HUB_LENGTH,
         "bush hub length",
-        adapter.add_sketch_dimension(hub_od, None, "linear", HUB_LENGTH),
     )
     profile.record("HubLength", '"HubLength"')
     add_diametric_linear_dimension(
@@ -284,7 +323,7 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "BushBody")
     volume_check(adapter, "turned bush", V_TURNED + V_ROOT, 0.005 * V_TURNED)
     bbox_extent_check(adapter, "bush length", "y", LENGTH)
-    bbox_extent_check(adapter, "bush hub O.D.", "x", HUB_DIA)
+    bbox_extent_check(adapter, "bush shoulder O.D.", "x", SHOULDER_DIA)
 
     # The reamed bore: one on-axis circle on the hub face, cut through both
     # ways, so its diameter is a circle's and prints where the bore is one.
@@ -334,8 +373,8 @@ def build(adapter) -> dict[str, str]:
     # The hub station and the overall length carry their stack bands.  The
     # press Ø is made to the plate's measured hole: a reference, no model
     # band.  The reamed running bore prints the reamer's size and no band
-    # (rule 4); the hub Ø is governed by its places (the spec's
-    # DRAWING_PRECISION): no model band.
+    # (rule 4); the boss and shoulder Ø and the Ø.64 step's station are
+    # governed by their places (the spec's DRAWING_PRECISION): no model band.
     _press_dia_reference(adapter)
     set_dimension_symmetric_tolerance(
         adapter, "BushProfile", "HubLength", HUB_LENGTH_BAND, display_unit=UNIT

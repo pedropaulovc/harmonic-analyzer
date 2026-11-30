@@ -1,0 +1,9 @@
+# What fails past each numeric check pd_transgear_thumbnut_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "WAIST_WALL_WORST"
+    kind: wall
+    reason: "the waist splits or bulges when the nut is tightened"
+    source: "owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): 1/4-20 stud and Ø.40 waist; guidelines rule 17's .060 floor (_inch_wall_limits.WALL_FLOOR_MM) under the .080 target, stated on the sheet as WAIST_WALL_NOTE (rule 20)"
+    basis: worst_case

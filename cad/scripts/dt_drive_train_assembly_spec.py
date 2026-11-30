@@ -89,7 +89,7 @@ CLUSTERS: dict[Cluster, tuple[str, ...]] = {
         "dt-crank-handle-pivot-screw",
         "dt-crank-hub",
         "dt-vn-crank-hub-pin",
-        "dt-vn-crank-seat-drive-pin",
+        "sh-vn-sprocket-drive-pin",
     ),
     "pinion-rig": (
         "dt-alignment-pinion",
@@ -255,12 +255,12 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
     # crank, step 4 order: the MHA-DT-10 pinion slides north off the
     # crankshaft with its MHA-DT-29 cross pin, which then drives out of the
     # boss along its own (pinion-local X, 14 deg off world X) axis; the two
-    # MHA-DT-VN-67 come south out of the collar holes.
+    # MHA-SH-VN-60 come south out of the collar's through reams.
     ExplodeStep(
         "crank pinion slides off", ("dt-crank-pinion", "dt-crank-pinion-pin"), "z", 35.0
     ),
     ExplodeStep("pinion pin drives out", ("dt-crank-pinion-pin",), "x", -20.0),
-    ExplodeStep("crank drive pins", ("dt-vn-crank-seat-drive-pin",), "z", -12.0),
+    ExplodeStep("crank drive pins", ("sh-vn-sprocket-drive-pin",), "z", -12.0),
     # step 6: the arm group comes off the crankshaft's front end
     ExplodeStep(
         "crank arm group",

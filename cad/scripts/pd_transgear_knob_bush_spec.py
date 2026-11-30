@@ -13,7 +13,8 @@ perpendicularity to A (RV-02) moved here from the plate with the bore
 (owner ruling 2026-11-20 (Pedro), #2425).
 
 Part frame (``pd_transgear_knob_bush_geometry``): axis local +Y, hub face
-y = 0, shoulder y = HUB_LENGTH, rear face y = LENGTH.
+y = 0, the Ø.64 step y = BOSS_LENGTH, shoulder y = HUB_LENGTH, rear face
+y = LENGTH.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ import textwrap
 
 import _config
 import paper_drive_arm_registration as REGISTRATION
+import pd_transgear_arm_geometry as ARM
 import pd_transgear_knob_bush_geometry as BUSH
 from _gtol_controls import GeometricControl, PartDatum
 from _gtol_cylinder import CylinderFace
@@ -175,7 +177,7 @@ PRESS_DIA_TEXT_SUFFIX = ")"
 # the disc cluster's stack (F, transgear_cluster_fit), and the stack's air
 # between the MHA-PD-22 drive collar and the MHA-PD-06 disc is what closes
 # when it is loose: at the title block's ±.005 the statistical air falls to
-# 0.0972 mm under its 0.1016 floor (pd_cluster_air.require_air; the
+# 0.1000 mm under its 0.1016 floor (pd_cluster_air.require_air; the
 # MHA-PD-17 spigot length at the title block, delegated ruling D21).
 # The hub-to-rear-face length places the bush's rear face on the knob shaft,
 # so its ±.002 is a term of the journal's stand-out behind it
@@ -203,11 +205,23 @@ DIMENSION_CALLOUTS: dict[str, dict[str, str]] = {
 SHOULDER_ROOT_TOL_TYPE = 0  # swTolType_e.swTolNONE
 SHOULDER_ROOT_SUFFIX = " MAX"
 
+# --- The Ø.64 step against the arm's front-face station (#3902) ---------------
+# Owner ruling 2026-11-29 (operation video 2:07): the Ø.64 section shows .14
+# forward of the 3/8 arm.  The step's station prints at .XX from the hub
+# face, so at nominal it stands STEP_FORWARD_OF_ARM_FRONT ahead of the arm's
+# front-face station (face A is the arm's rear face): .14 to the .XX row.
+STEP_FORWARD_OF_ARM_FRONT = BUSH.SHOULDER_SECTION_LENGTH - ARM.THICKNESS
+if abs(STEP_FORWARD_OF_ARM_FRONT - 0.14 * 25.4) > 0.005 * 25.4 + 1e-9:
+    raise AssertionError(
+        "MHA-PD-28's Ø.64 step no longer stands .14 forward of the arm's front face"
+    )
+
 # --- Marked dimensions and places ---------------------------------------------
-# The turned profile carries both diameters, both lengths from the hub face
-# and the shoulder root's radius, so all print on the axial section (rule
-# 11).  The stub (shoulder to rear face) follows from the two lengths and is
-# not printed.  The reamed bore is its own Top-plane circle, so its Ø and
+# The turned profile carries every diameter, the lengths from the hub face
+# (the Ø.64 step's, the shoulder's and the rear face's) and the shoulder
+# root's radius, so all print on the axial section (rule 11).  The stub
+# (shoulder to rear face) and the Ø.64 section's own length follow from them
+# and are not printed.  The reamed bore is its own Top-plane circle, so its Ø and
 # callout print on the face view, where the bore is a circle (rule 12; the
 # MHA-PD-25 bushing's end view): in A-A its dimension line, nested inside
 # the hub Ø's extension lines, had to cross one to reach its block (farm r6).
@@ -215,7 +229,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BoreSketch": {"BoreDia"},
     "BushProfile": {
         "HubDia",
+        "ShoulderDia",
         "PressDia",
+        "BossLength",
         "HubLength",
         "BushLength",
         "ShoulderR",
@@ -225,7 +241,9 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BoreSketch": {"BoreDia": BUSH.BORE_PLACES},
     "BushProfile": {
         "HubDia": BUSH.HUB_DIA_PLACES,
+        "ShoulderDia": BUSH.SHOULDER_DIA_PLACES,
         "PressDia": BUSH.PRESS_DIA_PLACES,
+        "BossLength": BUSH.BOSS_LENGTH_PLACES,
         "HubLength": BUSH.HUB_LENGTH_PLACES,
         "BushLength": BUSH.LENGTH_PLACES,
         "ShoulderR": BUSH.SHOULDER_ROOT_R_PLACES,

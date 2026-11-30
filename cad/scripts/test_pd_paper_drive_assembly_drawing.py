@@ -43,7 +43,7 @@ import pd_transgear_knob_shaft_spec as knob_shaft
 import pd_transgear_pin_spec as cluster_pin
 import pd_vn_transgear_arm_plate_locating_pin_spec as plate_locating_pin
 import _transgear_arm_plate_locating_interface as plate_locating_interface
-import pd_vn_transgear_knob_drive_pin_spec as drive_pin
+import sh_vn_sprocket_drive_pin_spec as drive_pin
 import pd_transgear_removable_spec as sprocket
 import _sprocket_seat_geometry as seat_geometry
 import transgear_cluster_fit as cluster_fit
@@ -113,7 +113,7 @@ CONTRACT_TRANSGEAR_QUANTITIES = {
     "pd-transgear-rear-bushing": 1,
     "pd-transgear-feed-pinion": 1,
     "pd-transgear-disc-hub": 1,
-    "pd-vn-transgear-hub-key-pin": 1,
+    "pd-vn-transgear-hub-set-screw": 1,
     "pd-transgear-front-bushing": 1,
     "pd-vn-transgear-retaining-ring": 1,
     "pd-vn-transgear-cluster-shim": cluster_fit.SHIM_COUNT_MAX,
@@ -121,8 +121,7 @@ CONTRACT_TRANSGEAR_QUANTITIES = {
     "sh-vn-fillister-screw-91794a055": 3,
     "pd-transgear-knob-shaft": 1,
     "pd-transgear-drive-collar": 1,
-    "pd-vn-transgear-knob-drive-pin": 2,
-    "pd-vn-transgear-collar-flat-pin": 1,
+    "sh-vn-sprocket-drive-pin": 2,
     "pd-transgear-removable": 3,
     "pd-transgear-thumbnut": 1,
     "pd-transgear-knob-thrust-ring": 1,
@@ -460,21 +459,24 @@ def test_shared_numbers_print_the_item_the_native_bom_gives(monkeypatch) -> None
 def test_a_dowel_that_slides_into_the_arm_is_bonded() -> None:
     """Owner ruling 2026-11-20 (Pedro), #2497: the arm's slipping dowel is
     bonded and read again once cured. Its re-pinning half lapsed with the
-    knob cup's cross pin (#2425): a cup taken off is renewed with its screw,
-    and only a faulty pinion renews the shaft."""
+    knob cup's cross pin (#2425). Before the collar's press the cup is dry
+    and goes back as found; after it, a cup taken off is renewed with its
+    screw (#3902), and only a faulty pinion renews the shaft."""
     texts = drawing._step_text(operating_domain=_unit_operating_domain())
-    renewed = (
-        f"REPEAT STEP {steps.step_number('knob-stack-fitted')} WITH A NEW "
-        f"{_number('pd-transgear-knob-cup')} CUP AND "
-        f"{_number('pd-vn-transgear-knob-cup-screw')} SCREW"
-    )
+    s = drawing.sub_step
     # The remedies' return is its own sub-step (machinist review of
-    # 061b70f50d, rule 22); the accepted step's still rides the renewal.
-    for key, end in (
-        ("fitup-mesh-remedied", "."),
-        ("fitup-accepted", f", THEN FROM STEP {steps.step_number('fitup-pose-set')}."),
-    ):
-        assert any(row.endswith(renewed + end) for row in texts[key]), key
+    # 061b70f50d, rule 22).
+    assert (
+        f"FOR EITHER, REPEAT STEP {steps.step_number('knob-stack-fitted')}."
+        in texts["fitup-mesh-remedied"]
+    )
+    renewed = (
+        f"REPEAT {s('knob-stack-fitted', 0)}-{s('knob-stack-fitted', 7)} ON A NEW CUP "
+        f"AND SCREW, THEN "
+        f"{s('collar-shoulder-seated', 5)}-{s('collar-shoulder-seated', 20)}"
+    )
+    assert any(renewed in row for row in texts["fitup-accepted"])
+    for key in ("fitup-mesh-remedied", "fitup-accepted"):
         assert not any("90\u00b0" in row or "2 HOLES" in row for row in texts[key]), key
     assert not any("2 HOLES" in row for row in texts["knob-stack-fitted"])
     assert any(
@@ -519,24 +521,22 @@ def test_a_feed_sleeve_found_outside_after_hanging_has_a_renewal_route() -> None
         for index, text in enumerate(meshed)
         if text.startswith(f"FOR A {sleeve} FOUND OUTSIDE")
     )
-    assert meshed[route : route + 5] == (
-        f"FOR A {sleeve} FOUND OUTSIDE, SLIDE THE COLLAR OFF.",
-        f"FOR IT, STRIP THE CLUSTER ({drawing.sub_step('disc-cluster-hung', 4)} BACK TO "
+    assert meshed[route : route + 4] == (
+        f"FOR A {sleeve} FOUND OUTSIDE, STRIP THE CLUSTER "
+        f"({drawing.sub_step('disc-cluster-hung', 4)} BACK TO "
         f"{drawing.sub_step('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
         f"FOR IT, DO {drawing.sub_step('trial-mesh-parts-renewed', 2)}-"
         f"{drawing.sub_step('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
-        f"{steps.step_number('disc-cluster-shimmed')} AND "
-        f"{drawing.sub_step('knob-stack-fitted', 21)}.",
+        f"{steps.step_number('disc-cluster-shimmed')}.",
         f"FOR IT, REPEAT FROM {drawing.sub_step('hanger-meshed', 0)}.",
     )
-    # The sub-steps it names slide the sleeve off and fit a new one.
+    # The sub-steps it names slide the sleeve off and fit a new one; the
+    # collar is not on the shaft before step 32 (#3902).
     renewed = texts["trial-mesh-parts-renewed"]
     assert renewed[2].startswith(f"FOR A {sleeve} FOUND OUTSIDE, SLIDE THE HUB AND DISC OFF")
     assert renewed[3].endswith("ON A NEW ONE.")
-    assert texts["knob-stack-fitted"][21].startswith(
-        f"SLIDE THE {_number('pd-transgear-drive-collar')} COLLAR ON"
-    )
+    assert _number("pd-transgear-drive-collar") not in _step_body("knob-stack-fitted")
     assert (
         f"OR {drawing.sub_step('hanger-meshed', route)}."
         in texts["loaded-rack-geometry-checked"][11]
@@ -575,7 +575,7 @@ def test_bom_sheet_lists_what_the_steps_use_up() -> None:
 
 def test_the_two_locating_dowels_are_not_the_two_knob_wheel_drive_dowels() -> None:
     locating = "pd-vn-transgear-arm-plate-locating-pin"
-    driving = "pd-vn-transgear-knob-drive-pin"
+    driving = "sh-vn-sprocket-drive-pin"
     assert plate_locating_pin.ASSEMBLY_QUANTITY == 2
     assert drawing.TRANSGEAR_QUANTITIES[locating] == plate_locating_pin.ASSEMBLY_QUANTITY
     assert drawing.TRANSGEAR_QUANTITIES[driving] == len(seat_geometry.PIN_HOLE_ANGLES_DEG)
@@ -1110,13 +1110,13 @@ def test_sheet_two_shows_and_balloons_exactly_the_transgear() -> None:
     offset = (math.degrees(math.atan2(y, x)) - shaft.GAP_AZIMUTH_DEG) % pitch
     assert offset == pytest.approx(pitch / 2.0, abs=1e-3)
     # *Isometric: sheet right -0.707 x + 0.707 z, up 0.408 x + 0.816 y +
-    # 0.408 z.  The tip stands lower right of the axis, more than the D-core
-    # radius off the axis's projected line, so the forward neck cannot hide it.
+    # 0.408 z.  The tip stands lower right of the axis, more than the knurl
+    # radius off the axis's projected line, so the forward stud cannot hide it.
     right, up = -0.7071 * x, 0.4082 * x + 0.8165 * y
     assert right > 0.0 and up < 0.0
     axis = (0.7071, 0.4082)
     along = (right * axis[0] + up * axis[1]) / math.hypot(*axis)
-    assert math.sqrt(right**2 + up**2 - along**2) > shaft.CORE_DIA / 2.0
+    assert math.sqrt(right**2 + up**2 - along**2) > shaft.KNURL_DIA / 2.0
     # The feed sleeve lands on its 12T tip land, forward of the rear face that
     # draws against the exploded rear bushing (#2551 machinist review).
     sx, sy, sz = drawing.TRANSGEAR_BALLOON_ANCHORS["pd-transgear-feed-pinion"].point_mm
@@ -1125,7 +1125,7 @@ def test_sheet_two_shows_and_balloons_exactly_the_transgear() -> None:
     )
     assert 0.0 < sz < drawing.feed_pinion.FACE_WIDTH
     # The collar lands on its front face's outer circle at local -X, lower
-    # right of its axis, never its lowest point beside the flat pin (#2831).
+    # right of its axis, never its lowest point (#2831).
     cx, cy, cz = drawing.TRANSGEAR_BALLOON_ANCHORS["pd-transgear-drive-collar"].point_mm
     assert (cx, cy, cz) == (pytest.approx(-drawing.collar.OD / 2.0, abs=1e-4), 0.0, 0.0)
     assert -0.7071 * cx > 0.0 and 0.4082 * cx < 0.0
@@ -1321,7 +1321,7 @@ HIDDEN_BY_THE_ISOMETRIC = {
     "pd-transgear-feed-pinion",
     "pd-transgear-knob-shaft",
     "pd-transgear-drive-collar",
-    "pd-vn-transgear-knob-drive-pin",
+    "sh-vn-sprocket-drive-pin",
     "pd-transgear-knob-bush",
     "pd-vn-transgear-knob-cup-screw",
     "pd-vn-transgear-arm-plate-screw",
@@ -1332,9 +1332,8 @@ HIDDEN_BY_THE_ISOMETRIC = {
     "pd-transgear-front-bushing",
     "pd-vn-transgear-retaining-ring",
     "pd-vn-transgear-cluster-shim",
-    # #2409: inside their hosts.
-    "pd-vn-transgear-collar-flat-pin",
-    "pd-vn-transgear-hub-key-pin",
+    # #3902: under the hub's base step.
+    "pd-vn-transgear-hub-set-screw",
 }
 # Hidden in the arm's counterbore from the isometric; Section A-A balloons it.
 BALLOONED_BY_SECTION_A_A = {"pd-vn-transgear-pivot-spring"}
@@ -1520,8 +1519,8 @@ def test_no_retired_part_is_named_on_the_sheet() -> None:
 
 
 def test_the_knob_stack_goes_on_front_to_rear() -> None:
-    """Contract §1: shaft through ring and bush, then the cup and its screw,
-    then the collar (#2425)."""
+    """Contract §1: shaft through ring and bush, then the cup and its screw
+    (#2425); the collar is pressed on the knurl at step 32 (#3902)."""
     body = _step_body("knob-stack-fitted")
     order = [
         "pd-transgear-knob-shaft",
@@ -1529,10 +1528,12 @@ def test_the_knob_stack_goes_on_front_to_rear() -> None:
         "pd-transgear-knob-bush",
         "pd-transgear-knob-cup",
         "pd-vn-transgear-knob-cup-screw",
-        "pd-transgear-drive-collar",
     ]
     positions = [body.index(_number(stem)) for stem in order]
     assert positions == sorted(positions)
+    assert steps.step_number("knob-stack-fitted") < steps.step_number(
+        "collar-shoulder-seated"
+    )
 
 
 def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
@@ -1787,10 +1788,10 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
     assert texts[4] == (
         f"IF {drawing.sub_step('collar-disc-air-inspected', 3)} PASSES, SKIP "
         f"{drawing.sub_step('collar-disc-air-inspected', 5)}-"
-        f"{drawing.sub_step('collar-disc-air-inspected', 16)}."
+        f"{drawing.sub_step('collar-disc-air-inspected', 18)}."
     )
     assert texts[5] == "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0)."
-    assert texts[17].startswith("REFIT THE PLATEN PER ")
+    assert texts[19].startswith("REFIT THE PLATEN PER ")
     read = drawing.sub_step("collar-disc-air-inspected", 5)
     assert (
         f"RE-FACE THE {_number('pd-transgear-feed-pinion')} STEP FACE SQUARE BY "
@@ -1815,7 +1816,7 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
         f"{read}."
     )
     assert texts[-1].startswith(
-        f"IF {drawing.sub_step('collar-disc-air-inspected', 10)} RE-FACED THE STEP, REPEAT "
+        f"IF {drawing.sub_step('collar-disc-air-inspected', 12)} RE-FACED THE STEP, REPEAT "
     )
     assert steps.COLLAR_DISC_AIR_MIN == collar.COLLAR_DISC_AIR_MIN
     assert steps.COLLAR_DISC_AIR_TEXT in _step_body("fitup-accepted")
@@ -1945,13 +1946,17 @@ def test_the_knob_bush_is_pressed_and_reamed_before_the_plate_is_set() -> None:
         assert body.count(f"{plate} PLATE,") == body.count(f"{plate} PLATE, {bush} BUSH,"), key
 
 
-def test_the_rear_cup_is_faced_bonded_and_screwed_and_the_nut_seats_on_the_faced_pilot() -> None:
+def test_the_rear_cup_is_faced_dry_and_bonded_once_the_collar_is_pressed() -> None:
     """#2425 (owner ruling 2026-11-20): the cup's front is faced to the
-    journal's stand-out less the end float, its pilot bonded on the journal
-    end with LOCTITE 641 and the MHA-PD-VN-71 screw seated on the axis; the
-    float is accepted on feelers at the bush's rear face. No pin, no
-    match-drill. R9-70's wheel-float fit remains; the front drive is a true D."""
-    texts = drawing._step_text(operating_domain=_unit_operating_domain())["knob-stack-fitted"]
+    journal's stand-out less the end float and tried dry at step 24; its
+    pilot is bonded on the journal end with LOCTITE 641 and the MHA-PD-VN-71
+    screw seated on the axis at step 32, once the collar is pressed on the
+    knurl and the shaft is back in its bush (owner ruling 2026-11-29,
+    #3902). The float is accepted on feelers at the bush's rear face. No
+    pin, no match-drill."""
+    every = drawing._step_text(operating_domain=_unit_operating_domain())
+    texts = every["knob-stack-fitted"]
+    seated_texts = every["collar-shoulder-seated"]
     knob = _step_body("knob-stack-fitted")
     s = drawing.sub_step
     float_text = disc.inch_text(knob_shaft.END_FLOAT, 3)
@@ -1980,47 +1985,58 @@ def test_the_rear_cup_is_faced_bonded_and_screwed_and_the_nut_seats_on_the_faced
         f"{s('knob-stack-fitted', 6)} UNTIL {s('knob-stack-fitted', 5)} PASSES, ON A NEW "
         f"{_number('pd-transgear-knob-cup')} CUP WHENEVER THE GAP READS OVER .010."
     )
+    assert texts[8] == (
+        f"FIT THE CUP DRY AS {s('knob-stack-fitted', 5)}; IT IS BONDED AT STEP "
+        f"{steps.step_number('collar-shoulder-seated')}."
+    )
+    assert len(texts) == 10
+    assert "LOCTITE" not in knob
+    # The shaft goes back in its bush after the press, then the bond.
+    assert seated_texts[5] == (
+        f"REFIT THE SHAFT AS {s('knob-stack-fitted', 0)}-{s('knob-stack-fitted', 1)}."
+    )
     # Rule 23's bond bullet: grade by number, degrease, the compound on the
     # journal (the pin), not the blind pilot, kept off the running land, set
     # at once, the cure before load, and a bench acceptance.
-    assert texts[8].startswith("DEGREASE ")
-    bond = texts[drawing.KNOB_CUP_BOND_SUB_STEP]
+    assert seated_texts[6].startswith("DEGREASE ")
+    bond = seated_texts[drawing.KNOB_CUP_BOND_SUB_STEP]
     assert "LOCTITE 641" in bond and "NOT THE CUP'S BLIND PILOT" in bond
     assert "OFF THE JOURNAL IN THE BUSH" in bond
-    assert texts[10].startswith("AT ONCE, ")
-    assert texts[11].startswith(f"SEAT THE {_number('pd-vn-transgear-knob-cup-screw')} SCREW")
-    assert f"CURE THE BOND {drawing.KNOB_CUP_BOND_CURE_H} H BEFORE" in texts[13]
-    assert texts[14].startswith(f"CHECK: SHAFT REARWARD AS {s('knob-stack-fitted', 1)}")
+    assert seated_texts[8].startswith("AT ONCE, ")
+    assert seated_texts[9].startswith(
+        f"SEAT THE {_number('pd-vn-transgear-knob-cup-screw')} SCREW"
+    )
+    assert f"CURE THE BOND {drawing.KNOB_CUP_BOND_CURE_H} H BEFORE" in seated_texts[11]
     # The bonded read names the dry trial's gap by its letter (24F).
-    assert texts[5].startswith("CHECK, DRY: ")
-    assert (
-        "THE CUP'S FRONT AND THE BUSH'S REAR FACE READS "
-        f"{drawing.KNOB_END_FLOAT_WINDOW} ON FEELERS"
-    ) in texts[5]
-    assert (
-        f"THE {s('knob-stack-fitted', 5)} GAP READS {drawing.KNOB_END_FLOAT_WINDOW} "
-        "ON FEELERS"
-    ) in texts[14]
+    assert seated_texts[12] == (
+        f"CHECK: SHAFT REARWARD AS {s('knob-stack-fitted', 1)}, THE "
+        f"{s('knob-stack-fitted', 5)} GAP READS {drawing.KNOB_END_FLOAT_WINDOW} ON "
+        f"FEELERS {drawing.row_cite('knob-end-float')}."
+    )
     assert drawing.KNOB_END_FLOAT_WINDOW == ".006 TO .010"
-    assert texts[15] == "CHECK: SHAFT HELD, THE CUP DOES NOT TURN OR SLIDE ON THE JOURNAL BY HAND."
-    assert texts[16] == (
-        f"IF BOTH CHECKS PASS, SKIP {s('knob-stack-fitted', 17)}-{s('knob-stack-fitted', 20)}."
+    assert seated_texts[13] == (
+        "CHECK: SHAFT HELD, THE CUP DOES NOT TURN OR SLIDE ON THE JOURNAL BY HAND."
+    )
+    assert seated_texts[14] == (
+        f"IF BOTH CHECKS PASS, SKIP {s('collar-shoulder-seated', 15)}-"
+        f"{s('collar-shoulder-seated', 18)}."
     )
     # The cured bond lets go only hot (rule 23); the heat is kept off the
     # bush's oil (codjiflo review, #2425).  The screw comes out in its own
     # sub-step, and the later strips cite the pair (machinist review r10).
-    assert texts[17] == f"UNSCREW THE {_number('pd-vn-transgear-knob-cup-screw')} SCREW."
-    assert texts[18] == (
+    assert seated_texts[15] == (
+        f"UNSCREW THE {_number('pd-vn-transgear-knob-cup-screw')} SCREW."
+    )
+    assert seated_texts[16] == (
         f"PULL THE {_number('pd-transgear-knob-cup')} CUP OFF THE JOURNAL HOT, ABOUT "
         f"250\u00b0C, THE HEAT KEPT OFF THE {_number('pd-transgear-knob-bush')} BUSH'S OIL."
     )
     cited = (
         f"TAKE THE {_number('pd-transgear-knob-cup')} CUP OFF AS "
-        f"{s('knob-stack-fitted', 17)}-{s('knob-stack-fitted', 18)}."
+        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 16)}."
     )
-    every = drawing._step_text(operating_domain=_unit_operating_domain())
-    # Steps 28 and 33, and the rear-faced collar's renewal (29).
-    assert sum(cited in row for rows in every.values() for row in rows) == 3
+    # Steps 34 and 35 take a bonded cup off; before 32 it comes off dry (24G).
+    assert sum(cited in row for rows in every.values() for row in rows) == 2
     assert sum("250\u00b0C" in row for rows in every.values() for row in rows) == 1
     for word in ("MATCH-DRILL", "PIN (PRESS FIT)", "FEELER AT THE PLATE"):
         assert word not in knob, word
@@ -2028,29 +2044,28 @@ def test_the_rear_cup_is_faced_bonded_and_screwed_and_the_nut_seats_on_the_faced
     assert "cup-pin-hole" not in drawing.SETTING_ROW_KEYS
     note = drawing.BOM_EXPENDABLES_NOTE.replace("\n", " ")
     assert (
-        f"LOCTITE 641 AT {s('knob-stack-fitted', drawing.KNOB_CUP_BOND_SUB_STEP)}; "
+        f"LOCTITE 641 AT {s('collar-shoulder-seated', drawing.KNOB_CUP_BOND_SUB_STEP)}; "
         f"CURE {drawing.KNOB_CUP_BOND_CURE_H} H."
     ) in note
     assert drawing.PIVOT_SPACER_BOND_CURE_H == drawing.KNOB_CUP_BOND_CURE_H
     # Each sub-step prints in at most six lines (rule 22).
-    assert all(
-        len(lines) <= 6 for lines in drawing._wrapped_sub_steps("knob-stack-fitted", texts)
-    )
+    for key in ("knob-stack-fitted", "collar-shoulder-seated"):
+        assert all(len(lines) <= 6 for lines in drawing._wrapped_sub_steps(key, every[key]))
     seq = steps.SEQUENCE
     assert seq.index("pilot-faced-to-fit") < seq.index("knob-stack-fitted")
     assert seq.index("pilot-faced-to-fit") < seq.index("collar-shoulder-seated")
     assert f"{collar.PILOT_PROUD_TEXT} PROUD" in _step_body("pilot-faced-to-fit")
     seated = _step_body("collar-shoulder-seated")
     assert "COLLAR'S PILOT" in seated
-    # The nut is a static clamp (the D-flat and dowels drive): rule 23's
-    # U-MHA-PD-13-no-lock holds only while nobody turns it to drive.
+    # The nut is a static clamp (the knurled press and dowels drive): rule
+    # 23's U-MHA-PD-13-no-lock holds only while nobody turns it to drive.
     assert "NEVER TURN IT TO DRIVE" in seated
 
 
 def test_the_knob_and_its_grip_are_defined_and_service_turns_the_crank() -> None:
     knob = _step_body("knob-stack-fitted")
     chain_step = steps.step_number("chain-closed")
-    assert f"TURN THE KNOB ONLY BY THE COLLAR UNTIL STEP {chain_step}" in knob
+    assert f"TURN THE KNOB ONLY BY THE CUP UNTIL STEP {chain_step}" in knob
     assert steps.SEQUENCE.index("knob-stack-fitted") < steps.SEQUENCE.index(
         "hanger-meshed"
     )
@@ -2065,8 +2080,9 @@ def test_the_fitted_collar_rear_face_reacts_on_the_actual_gear_shoulder() -> Non
         f"IN {_number('pd-transgear-drive-collar')}'S FITTED LIMITS"
     ) in faced
     seated = _step_body("collar-shoulder-seated")
-    assert "COLLAR ON THE SHAFT, ITS PIN ON THE D-FLAT" in seated
-    assert f"{_number('pd-transgear-knob-shaft')} PINION'S FRONT FACE" in seated
+    assert f"PRESS THE {_number('pd-transgear-drive-collar')} COLLAR" in seated
+    assert "DOWN THE SHAFT'S KNURL" in seated
+    assert f"{drawing.KNOB_PINION}'S FRONT FACE" in seated
     assert "ON THE DRIVE DOWELS" in seated
     assert collar.BODY_REAR_FACE_FROM_F == 0.0
     assert collar.LENGTH_FITTED_MIN <= collar.LENGTH <= collar.LENGTH_FITTED_MAX
@@ -2764,13 +2780,10 @@ def test_the_transgear_explode_moves_the_knob_wheel_but_not_the_crank_wheel() ->
     assert "pd-transgear-arm-1" not in moved
     # Every part moves along one machine axis, so it stays on its own axis
     # seen from above; the cup pin leaves along X, out of its cross hole, and
-    # the hub's key pin along X too, out of its chord ream (#2409). The
-    # collar's flat pin, drawn out of its blind ream along Z, drops along Y
-    # below the collar's outline so the isometric sees it.
+    # the hub's set screw along -Y, out of its tap (#3902).
     off_axis = {
         "cup pin out of the cup": "x",
-        "hub key pin out": "x",
-        "collar flat pin below the collar": "y",
+        "hub set screw out": "y",
     }
     for step, _names in transgear:
         assert step.axis == off_axis.get(step.label, "z")
@@ -3023,16 +3036,22 @@ def test_every_screwed_setting_has_a_holding_check() -> None:
     assert len(renewed) == 5
     assert not any("STAKE" in line for line in pivot + renewed)
     accepted = texts["fitup-accepted"]
-    # From 35 the reseat runs; a repeat failure takes the knob stack off
-    # (30G) and rebuilds the arm as 30T-30X, whose step 17 carries the
-    # renewal and the inspection (Codjiflo P2 on e8b4e199aa).
+    # From 35 the reseat runs; a repeat failure takes the knob stack, its
+    # bonded cup and the pressed shaft off (34G-34J) and rebuilds the arm as
+    # 30S-30W, whose step 17 carries the renewal and the inspection
+    # (Codjiflo P2 on e8b4e199aa).
     assert "IF 35F FAILS, ARM UNLATCHED, DO 16S-16V AND 16M-16Q." in accepted
-    assert "IF A 16N-16Q CHECK THEN FAILS, DO 30G AND 30T-30X." in accepted
-    assert texts["fitup-mesh-remedied"][6].startswith("REMOVE THE ")
-    assert texts["fitup-mesh-remedied"][17].startswith(
+    sub = drawing.sub_step
+    assert (
+        f"IF A {sub('hanger-pivoted', 12)}-{sub('hanger-pivoted', 14)} CHECK THEN "
+        f"FAILS, DO {sub('collar-disc-air-inspected', 6)}-"
+        f"{sub('collar-disc-air-inspected', 8)}, THEN "
+        f"{sub('fitup-mesh-remedied', 16)}-{sub('fitup-mesh-remedied', 20)}."
+    ) in accepted
+    assert texts["fitup-mesh-remedied"][16].startswith(
         "FOR A FAULT ALL ROUND (ARM SETTING)"
     )
-    assert texts["fitup-mesh-remedied"][21].startswith("SKIP STEPS ")
+    assert texts["fitup-mesh-remedied"][20].startswith("SKIP STEPS ")
     hook = texts["hook-pin-hole-match-drilled"]
     assert hook[4] == "TIGHTEN THE HOOK SCREWS."
     assert hook[5] == "CHECK: PUSHED BY HAND, THE HOOK DOES NOT MOVE ON THE BAR."
@@ -3062,7 +3081,7 @@ def test_every_failure_branch_has_a_pass_exit() -> None:
     texts = drawing._step_text(operating_domain=_unit_operating_domain())
     s = drawing.sub_step
     mesh = texts["fitup-mesh-remedied"]
-    pose_checks = f"{s('fitup-pose-set', 6)}-{s('fitup-pose-set', 8)}"
+    pose_checks = f"{s('fitup-pose-set', 3)}-{s('fitup-pose-set', 5)}"
     after = steps.step_number("collar-rear-faced-to-fit")
     assert mesh[0] == f"IF EVERY {pose_checks} CHECK PASSES, GO TO STEP {after}."
     assert mesh[4] == f"IF EVERY {pose_checks} CHECK NOW PASSES, GO TO STEP {after}."
@@ -3083,7 +3102,10 @@ def test_every_failure_branch_has_a_pass_exit() -> None:
     )
     assert run[4].startswith("OPEN THE ") and run[4].endswith(" LINK.")
     assert run[5] == "LIFT THE CHAIN OFF."
-    assert run[7].startswith("REPEAT STEPS ")
+    assert run[7] == (
+        f"AS FOR A FAILED {s('fitup-accepted', 0)}, DO {s('fitup-accepted', 12)}-"
+        f"{s('fitup-accepted', 14)}."
+    )
     located = texts["arm-plate-located"]
     assert located[17] == (
         f"IF {s('arm-plate-located', 12)} AND {s('arm-plate-located', 13)} PASSED, GO TO STEP "
@@ -3222,7 +3244,16 @@ def test_the_setting_and_the_acceptance_offsets_are_told_apart() -> None:
     assert collar.FIT_UP_OFFSET_SET_TEXT in setting
     assert steps.OFFSET_ACCEPT_TEXT in accepted
     assert collar.FIT_UP_OFFSET_SET_TEXT != steps.OFFSET_ACCEPT_TEXT
-    assert f"STEPS {steps.step_number('collar-rear-faced-to-fit')}-" in accepted
+    # A wrong offset after the press renews the pressed pair (#3902).
+    assert (
+        f"FOR {drawing.sub_step('fitup-accepted', 0)}, RENEW THE PAIR AS "
+        f"{drawing.sub_step('collar-shoulder-seated', 4)}."
+    ) in accepted
+    assert (
+        f"STEPS {steps.step_number('collar-pins-pressed')}-"
+        f"{steps.step_number('knob-stack-fitted')} WITH A NEW "
+        f"{_number('pd-transgear-drive-collar')} COLLAR"
+    ) in _step_body("collar-shoulder-seated")
     behind = steps.OFFSET_ACCEPT_TOL - collar.FIT_UP_OFFSET_TARGET
     assert behind > 0.0
 
@@ -3249,20 +3280,13 @@ def test_the_chain_plane_bands_spend_the_offset_budget_not_the_fitter() -> None:
 
 def test_the_knob_wheel_is_read_held_back_on_its_seat() -> None:
     """Codex P2 on b2eb9a0e1: read the wheel held back on its seat, not
-    floated forward under the nut. Its actual float is paid once in service."""
-    pose = _step_body("fitup-pose-set")
-    knob = drawing.sprocket_name(sprocket.KNOB_CONFIG)
-    assert f"{knob}, HELD BACK ON ITS SEAT" in " ".join(pose.split())
-    # Step 29 refits what is off as 27D-27F, the wheel held back there.
-    pose_set = drawing._step_text(operating_domain=_unit_operating_domain())[
-        "fitup-pose-set"
-    ]
-    assert "HELD BACK ON ITS SEAT" in pose_set[4]
-    assert (
-        f"AS {drawing.sub_step('fitup-pose-set', 3)}-{drawing.sub_step('fitup-pose-set', 5)}."
-        in " ".join(_step_body("collar-rear-faced-to-fit").split())
-    )
+    floated forward under the nut. Its actual float is paid once in service.
+    The collar is faced to a depth read with the wheel off (#3902), so only
+    the acceptance reads the wheel."""
     accepted = _step_body("fitup-accepted")
+    knob = drawing.sprocket_name(sprocket.KNOB_CONFIG)
+    assert f"{knob}, HELD BACK ON ITS SEAT" in " ".join(accepted.split())
+    assert knob not in " ".join(_step_body("fitup-pose-set").split())
     assert accepted.startswith(f"CHECK, IN STEP {steps.step_number('fitup-pose-set')}")
     low, high = steps.ACCEPTED_CHAIN_OFFSET_IN_SERVICE
     half_plate_spread = (max(seat_geometry.PLATE_BAND) - min(seat_geometry.PLATE_BAND)) / 2.0
@@ -3484,7 +3508,7 @@ def test_the_reducer_pose_sets_no_tooth_centring() -> None:
     2026-11-07, never confirmed by the owner) is deleted with its row: no
     gate reads the disc's phase, and the checks after it read every phase."""
     body = _step_body("fitup-pose-set")
-    assert "HELD BACK ON ITS SEAT" in " ".join(body.split())
+    assert "HELD BACK ON ITS SEAT" in " ".join(_step_body("fitup-accepted").split())
     assert "CENTRED" not in body and "GAUGE PIN" not in body
     assert "tooth-centred" not in drawing.SETTING_ROW_KEYS
     assert not hasattr(drawing, "REDUCER_CLOCK_TEXT")
@@ -3619,14 +3643,14 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
         f"{drawing.sub_step('pin-pressed', 14)} AND REPEAT FROM "
         f"{drawing.sub_step('arm-plate-located', 0)}.",
         "REPLACE A DISC FOUND OUTSIDE THROUGH "
-        f"{drawing.sub_step('disc-cluster-assembled', 2)}-"
+        f"{drawing.sub_step('disc-cluster-assembled', 0)}-"
         f"{drawing.sub_step('disc-taps-transferred', 17)} ON THE SAME HUB, ITS "
-        f"{_number('pd-vn-transgear-hub-key-pin')} PIN RIDING THE FLAT, AND {retrial}",
+        f"{_number('pd-vn-transgear-hub-set-screw')} SCREW SLACKENED, AND {retrial}",
         f"FOR A {_number('pd-transgear-feed-pinion')} FOUND OUTSIDE, SLIDE THE HUB "
-        "AND DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS "
+        "AND DISC OFF IT AS ONE, THE SET SCREW AND THE DISC SCREWS "
         "SLACKENED.",
         "FOR IT, REPEAT "
-        f"{drawing.sub_step('disc-cluster-assembled', 3)}-"
+        f"{drawing.sub_step('disc-cluster-assembled', 1)}-"
         f"{drawing.sub_step('disc-cluster-assembled', 4)}, "
         f"{drawing.sub_step('disc-taps-transferred', 0)}-"
         f"{drawing.sub_step('disc-taps-transferred', 2)}, "
@@ -3668,7 +3692,7 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
     assert f"THE DISC SHAKES {drawing.REDUCER_BACKLASH_DIAL_TEXT} AS " in " ".join(
         _step_body("fitup-pose-set").split()
     )
-    assert len(drawing._step_text(operating_domain=_unit_operating_domain())["fitup-pose-set"]) == 9
+    assert len(drawing._step_text(operating_domain=_unit_operating_domain())["fitup-pose-set"]) == 6
     rebuild = pose.index("FOR A FAULT ALL ROUND (ARM SETTING)")
     # The rebuild's parts are the pivot renewal's (17E), themselves the
     # doweled set's (15D) and the pivot's own, cited by letter (the step-line
@@ -3694,83 +3718,97 @@ def test_the_reducer_mesh_is_tried_before_the_plate_is_doweled() -> None:
         < rebuild
     )
     # The turn only finds the period; nothing on the rebuild is staked.
-    assert "TURN THE DISC ONE TURN BY THE COLLAR, NOTING WHERE IT FAULTS." in pose
+    assert "TURN THE DISC ONE TURN BY THE CUP, NOTING WHERE IT FAULTS." in pose
     assert "STAKING" not in pose
     assert f"DO {drawing.sub_step('hanger-pivoted', 16)}-{drawing.sub_step('hanger-pivoted', 17)}." in pose[rebuild:]
     # A new disc takes new screws, cut again to its own rear face, on the
-    # same hub, its key pin left in (#2409).
+    # same hub and set screw (#3902).
     assert (
         f"A NEW {_number('pd-rack-pinion')} DISC AND NEW "
-        f"{drawing._N[explode.DISC_SCREW]} SCREWS ON THE SAME HUB, ITS PIN LEFT "
-        f"IN AND RIDING THE FLAT. FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} "
+        f"{drawing._N[explode.DISC_SCREW]} SCREWS ON THE SAME HUB AND SET SCREW. "
+        f"FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} "
     ) in pose
 
 
-def test_the_hub_key_pin_and_collar_flat_pin_are_fitted_and_kept() -> None:
-    """#2409: the hub is keyed by a pin pressed along a chord of it to its
-    stop before the hub is fitted, its side over the sleeve's flat; every
-    remedy slides hub and disc off the nose and back with the pin riding the
-    flat, the pin never out of the hub; the collar's flat pin is pressed with
-    the drive dowels, one permanent unit with the collar, and its crest is
-    broken with the collar's rear bore mouth after facing."""
+def test_the_hub_set_screw_is_seated_on_the_flat_and_slackened_for_remedies() -> None:
+    """Owner ruling 2026-11-29 (#3902): the hub goes on spigot to the step
+    face, the sleeve's flat is turned under its tap and MHA-PD-VN-73 is
+    tightened onto it at the hub spec's seating torque; every remedy slackens
+    it to slide hub and disc off the nose, and the refit seats it again."""
     texts = drawing._step_text(operating_domain=_unit_operating_domain())
-    key_pin = _number("pd-vn-transgear-hub-key-pin")
-    assert key_pin == drawing.hub.KEY_PIN_NUMBER
+    screw = _number("pd-vn-transgear-hub-set-screw")
+    assert screw == drawing.hub.SET_SCREW_NUMBER
+    sleeve = _number("pd-transgear-feed-pinion")
     assembled = texts["disc-cluster-assembled"]
-    press = next(
-        i for i, row in enumerate(assembled) if row.startswith(f"PRESS THE {key_pin} PIN")
+    assert len(assembled) == 5
+    assert assembled[0].startswith(f"FIT THE {_number('pd-rack-pinion')} DISC ON THE ")
+    assert assembled[1].endswith(
+        f"BOSS FROM THE NOSE, SPIGOT TO THE {sleeve} STEP FACE."
     )
-    fit = next(
-        i
-        for i, row in enumerate(assembled)
-        if f"BORE ON THE {_number('pd-transgear-feed-pinion')} BOSS" in row
+    assert assembled[2].startswith("TURN THE SLEEVE UNTIL ITS FLAT LIES SQUARE UNDER")
+    # The spec's 1.0 lbf.in, printed in the in-lb the torque screwdriver reads.
+    assert drawing.hub.SET_SCREW_SEATING_TORQUE_NMM / (4.4482216152605 * 25.4) == (
+        pytest.approx(1.0)
     )
-    assert press < fit
-    assert "CROSS HOLE" in assembled[press] and assembled[press].endswith("UNTIL IT STOPS.")
-    assert assembled[press + 1].startswith("IF THE PIN SLIDES IN BY HAND, MAKE A NEW")
-    assert "FROM THE NOSE, THE PIN OVER THE FLAT" in assembled[fit]
-    assert assembled[-1].startswith("CHECK:")
-    assert "HUB DRIVES THE SLEEVE" in assembled[-1]
-    # No step re-pins: the knob cup's cross pin is retired (#2425) and the
-    # hub key pin is never renewed in place.
+    assert assembled[3] == (
+        f"TIGHTEN THE {screw} SET SCREW THROUGH THE TAP ONTO THE FLAT TO 1.0 IN-LB."
+    )
+    assert assembled[4] == "CHECK: TURNED EACH WAY, THE HUB DRIVES THE SLEEVE BY THE SCREW."
+    # No step presses or renews a hub key pin (#3896) or re-pins the knob cup
+    # (#2425).
     assert not any(
-        "DRIVEN INWARD" in row or "NEW PIN" in row
+        "DRIVEN INWARD" in row or "NEW PIN" in row or "KEY PIN" in row
         for rows in texts.values()
         for row in rows
     )
-    assert len(texts["oil-hole-drilled"]) == 1
+    # The oil hole is match-drilled opposite the screw, at its station.
+    oil = texts["oil-hole-drilled"]
+    assert len(oil) == 1
+    assert f"OPPOSITE THE {screw} SCREW, AT ITS STATION," in oil[0]
     for key in ("fitup-mesh-remedied", "collar-disc-air-inspected"):
         rows = texts[key]
-        slide = next(i for i, row in enumerate(rows) if "SLIDE THE HUB AND DISC" in row)
-        assert "NOSE AS ONE" in rows[slide] and "PIN RIDING THE FLAT" in rows[slide], key
-        assert not any("BACK THE" in row or "SET SCREW" in row for row in rows), key
+        slide = next(row for row in rows if "SLIDE THE HUB AND DISC" in row)
+        assert "NOSE AS ONE" in slide and slide.endswith(f"THE {screw} SCREW SLACKENED."), key
         assert not any("STAKING FRESH METAL AS" in row for row in rows), key
-    refit = texts["collar-disc-air-inspected"]
-    assert any(
-        row.startswith("SLIDE THE HUB'S BORE BACK ON THE BOSS") and "PIN RIDING THE FLAT" in row
-        for row in refit
+    refit = (
+        "REFIT THE HUB AND DISC ON THE BOSS AS "
+        f"{drawing.sub_step('disc-cluster-assembled', 1)}-"
+        f"{drawing.sub_step('disc-cluster-assembled', 3)}."
     )
-    pressed = texts["collar-pins-pressed"]
-    pin = _number("pd-vn-transgear-collar-flat-pin")
-    assert pin == collar.FLAT_PIN_NUMBER
-    # The pin is pressed on the collar's traveler (MHA-PD-08's D-flat is
-    # milled to it before the shaft is first used); the step checks it.
-    assert not any(row.startswith(f"PRESS THE {pin} PIN") for row in pressed)
-    check = next(row for row in pressed if row.startswith(f"CHECK: THE {pin} PIN"))
-    assert "DOES NOT MOVE BY HAND" in check
-    assert check.endswith("COLLAR AND PIN ARE ONE PERMANENT UNIT.")
-    # The check says how the pin got there, so the balloon and BOM row have
-    # a step that cites the joint, and every renewed collar passes it too.
-    made = f"PRESSED IN AS EVERY {_number('pd-transgear-drive-collar')} COLLAR IS MADE"
-    assert made in check
-    assert pressed[pressed.index(check) + 1].startswith("IF THE PIN MOVES, ")
-    from pathlib import Path
+    assert refit in texts["collar-disc-air-inspected"]
+    bom = dict(drawing.BOM_PART_NUMBERS)
+    assert bom["pd-vn-transgear-hub-set-screw"] == screw
+    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-hub-set-screw"] == 1
 
-    plan = (
-        Path(__file__).resolve().parent.parent
-        / "process" / "pd_transgear_drive_collar" / "plan.toml"
-    ).read_text(encoding="utf-8")
-    assert f"Press the {pin} pin into the flat pin's hole" in plan
+
+def test_the_collar_is_paired_to_the_knurl_then_faced_and_pressed() -> None:
+    """Owner ruling 2026-11-29 (#3902, folding in #3899): MHA-PD-VN-70 and
+    the D-flat are retired. The collar is paired with the shaft's knurl on
+    the bench, faced to the depth read in the pose with the collar off, then
+    pressed on in the arbor press; a pressed pair is never pressed apart."""
+    texts = drawing._step_text(operating_domain=_unit_operating_domain())
+    s = drawing.sub_step
+    pressed = texts["collar-pins-pressed"]
+    step = steps.step_number("collar-pins-pressed")
+    stack = steps.step_number("knob-stack-fitted")
+    pose = steps.step_number("fitup-pose-set")
+    shaft_no = _number("pd-transgear-knob-shaft")
+    collar_no = _number("pd-transgear-drive-collar")
+    assert "pd-vn-transgear-collar-flat-pin" not in drawing.BOM_PART_NUMBERS
+    assert "pd-vn-transgear-collar-flat-pin" not in drawing.TRANSGEAR_QUANTITIES
+    assert not any(
+        "D-FLAT" in row or "FLAT PIN" in row for rows in texts.values() for row in rows
+    )
+    window = steps.inch_window(knob_shaft.KNURL_INTERFERENCE, 4, " TO ")
+    assert window == ".0010 TO .0025"
+    assert pressed[2] == (
+        f"CHECK: THE {shaft_no} SHAFT'S KNURL READS {window} OVER THE COLLAR'S BORE, "
+        "MICROMETER AND PIN GAUGES."
+    )
+    assert pressed[3] == (
+        f"IF NOT, DO {s('collar-pins-pressed', 9)}-{s('collar-pins-pressed', 10)} "
+        "FOR THIS COLLAR."
+    )
     assert len(pressed) <= len(drawing.SUB_STEP_LETTERS)
     # A dowel that slides in by hand is rule 23's slip fit: the collar is
     # renewed, never bonded (the reamed holes print no band, so no bonded
@@ -3785,58 +3823,51 @@ def test_the_hub_key_pin_and_collar_flat_pin_are_fitted_and_kept() -> None:
     assert f"EACH OF THE 3 {wheel} WHEELS DROPS ON" in trial
     at = pressed.index(trial)
     assert pressed[at + 1] == "IF ONE WHEEL BINDS, RENEW IT."
-    step = steps.step_number("collar-pins-pressed")
     assert pressed[at + 2] == f"IF NO WHEEL BINDS, GO TO STEP {step + 1}."
-    # Every collar renewal re-fits or renews MHA-PD-08, whose core and
-    # D-flat were made to the old collar (Codjiflo P2 on #3485): one block
-    # of single actions, which the four remedies cite.
-    shaft_no = _number("pd-transgear-knob-shaft")
+    # Every collar renewal pairs MHA-PD-08's knurl with the new bore: one
+    # block of single actions, which the remedies cite.
     block = pressed[at + 3 :]
     assert len(block) == 5
-    assert block[0].endswith(f"MAKE A NEW {_number('pd-transgear-drive-collar')} COLLAR.")
-    assert block[1].startswith(f"CHECK: THE NEW COLLAR SLIDES ON THE {shaft_no} SHAFT'S CORE")
-    assert "NO SHAKE" in block[1] and "PIN ON THE D-FLAT" in block[1]
-    assert block[2].startswith("IF IT BINDS, CUT THE SHAFT'S CORE AND D-FLAT TO THE NEW COLLAR")
-    assert block[3] == f"IF IT SHAKES, MAKE A NEW {shaft_no} SHAFT TO THE NEW COLLAR."
+    assert block[0].endswith(f"MAKE A NEW {collar_no} COLLAR.")
+    assert block[1] == (
+        f"CHECK THE SHAFT'S KNURL ON THE NEW COLLAR AS {s('collar-pins-pressed', 2)}."
+    )
+    assert block[2].startswith("IF IT READS OVER, TURN THE KNURL'S CRESTS")
+    assert block[3] == f"IF IT READS UNDER, MAKE A NEW {shaft_no} SHAFT TO THE COLLAR."
     assert block[4] == f"REPEAT FROM {step}A WITH THE NEW COLLAR."
-    letters = drawing.SUB_STEP_LETTERS
-    cite = f"RENEW THE COLLAR PER {step}{letters[at + 3]}-{step}{letters[len(pressed) - 1]}."
+    cite = (
+        f"RENEW THE COLLAR PER {s('collar-pins-pressed', at + 3)}-"
+        f"{s('collar-pins-pressed', len(pressed) - 1)}."
+    )
     assert loose[0].endswith(cite)
-    assert pressed[pressed.index(check) + 1].endswith(cite)
     assert texts["pilot-faced-to-fit"][-1].endswith(cite)
-    assert not any(
-        "MAKE A NEW" in row and "COLLAR AND REPEAT" in row
-        for rows in texts.values()
-        for row in rows
-    )
+    # Faced before it is pressed, to the depth read with it off.
     rear = texts["collar-rear-faced-to-fit"]
-    new = next(i for i, row in enumerate(rear) if row.endswith("MAKE A NEW " + block[0].split("MAKE A NEW ")[1]))
-    assert rear[new + 1] == f"CHECK THE NEW COLLAR ON THE SHAFT AS {step}{letters[at + 4]}."
-    assert all(row.startswith("IF IT BINDS OR SHAKES, ") for row in rear[new + 2 : new + 5])
-    assert "CUP OFF AS" in rear[new + 2] and "SHAFT OUT FORWARD" in rear[new + 3]
-    assert rear[new + 4].endswith(f"DO {step}{letters[at + 5]}-{step}{letters[at + 6]}.")
-    assert rear[-1].startswith(f"REPEAT FROM STEP {step} WITH THE NEW COLLAR")
-    assert all("RE-DRILL" not in row for row in pressed)
-    # The pin rides the collar off the shaft, then (drawn apart only) leaves
-    # its blind ream the way it went in, rearward out of the open end, before
-    # any other move, so sheet 3's isometric can show it.
-    pin_stem = "pd-vn-transgear-collar-flat-pin"
-    own = [step for step in explode.TRANSGEAR_STEPS if step.stems == (pin_stem,)]
-    riding = next(
-        i for i, step in enumerate(explode.TRANSGEAR_STEPS)
-        if pin_stem in step.stems and "pd-transgear-drive-collar" in step.stems
+    assert rear[0].startswith(f"IN STEP {pose}'S POSE, READ THE DEPTH FROM A STRAIGHTEDGE")
+    assert "CUP OFF AS" in rear[2] and rear[3].endswith("SHAFT OUT FORWARD.")
+    assert (
+        f"{s('collar-rear-faced-to-fit', 0)}'S DEPTH LESS "
+        f"{s('collar-rear-faced-to-fit', 1)}'S PLATE, PLUS {collar.FIT_UP_OFFSET_SET_TEXT}"
+    ) in rear[4]
+    assert rear[6] == f"IF IT IS, GO TO STEP {steps.step_number('collar-shoulder-seated')}."
+    assert rear[-1] == (
+        f"REPEAT STEPS {step}-{stack} WITH THE NEW COLLAR, THEN FROM STEP {pose}."
     )
-    assert own and explode.TRANSGEAR_STEPS.index(own[0]) > riding
-    assert own[0].axis == "z" and own[0].distance_mm > collar.FLAT_PIN_LENGTH
-    faced = texts["collar-rear-faced-to-fit"]
-    face = next(i for i, row in enumerate(faced) if row.startswith("FACE THE COLLAR'S REAR"))
-    assert faced[face + 1].startswith("BREAK THE COLLAR'S REAR BORE MOUTH 45°")
-    assert f"THROUGH THE {pin} PIN'S CREST" in faced[face + 1]
-    bom = dict(drawing.BOM_PART_NUMBERS)
-    assert bom["pd-vn-transgear-hub-key-pin"] == key_pin
-    assert bom["pd-vn-transgear-collar-flat-pin"] == pin
-    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-hub-key-pin"] == 1
-    assert drawing.TRANSGEAR_QUANTITIES["pd-vn-transgear-collar-flat-pin"] == 1
+    assert all("BREAK THE COLLAR'S REAR" not in row for row in rear)
+    # Pressed in the owned arbor press, its seat and grip checked; a failed
+    # press renews the pair.
+    seated = texts["collar-shoulder-seated"]
+    assert "ARBOR PRESS" in seated[0]
+    assert "DOWN THE SHAFT'S KNURL" in seated[1] and "TUBE ON THE PILOT'S FACE" in seated[1]
+    assert seated[2].startswith("CHECK: NO FEELER ENTERS")
+    assert seated[3] == "CHECK: SHAFT HELD, THE COLLAR DOES NOT TURN ON IT BY HAND."
+    assert f"A NEW {collar_no} COLLAR AND A NEW {shaft_no} SHAFT MADE TO IT" in seated[4]
+    assert not any(
+        "COLLAR OFF" in row for rows in texts.values() for row in rows
+    )
+    assert not any(
+        "collar-flat-pin" in stem for st in explode.TRANSGEAR_STEPS for stem in st.stems
+    )
 
 
 def test_the_trial_stack_goes_together_at_the_located_step() -> None:

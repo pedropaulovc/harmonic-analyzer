@@ -107,7 +107,8 @@ def test_ring_bore_and_opposed_axial_faces_consume_the_new_interface() -> None:
     assert spec.OD_PLACES == bush.HUB_DIA_PLACES
     assert spec.ID == pytest.approx(6.5278)  # .257
     assert spec.ID_BAND == pytest.approx((0.1016, 0.0))
-    assert spec.LENGTH == pytest.approx(6.7818)  # .267, the 3/8 arm (#2019)
+    # Owner ruling 2026-11-29 (#3902, operation video 2:07): the ring is .21.
+    assert spec.LENGTH == pytest.approx(5.334)  # .210
     assert spec.LENGTH_TOL == pytest.approx(FIT_LENGTH_BAND_IN)
     assert part.V_RING == pytest.approx(
         math.pi * ((spec.OD / 2.0) ** 2 - (spec.ID / 2.0) ** 2) * spec.LENGTH

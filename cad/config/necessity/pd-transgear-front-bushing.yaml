@@ -14,7 +14,7 @@ necessity:
     feature: "sheet 1, end view, Ø.126 REAM THRU bore, MHA-PD-23 IS TURNED TO THIS BORE"
     kind: gap
     reason: "cocked on the pin, MHA-PD-06 closes its air to MHA-PD-22"
-    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.1366 as modelled; with this bore's clearance on the pin .002 looser the bushing and its ring cock further and the air is 0.0953, under the floor (test_pd_collar_air_necessity)"
+    source: "pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm: 0.1391 as modelled; with this bore's clearance on the pin .002 looser the bushing and its ring cock further and the air is 0.1014, under the floor (test_pd_collar_air_necessity)"
   - id: N-02
     feature: "sheet 1, side view, length .227 ±.001"
     kind: gap

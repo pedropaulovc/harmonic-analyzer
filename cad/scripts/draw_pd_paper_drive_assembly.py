@@ -453,7 +453,7 @@ CLUSTER_STEMS = frozenset(
         "pd-transgear-feed-pinion",
         "pd-rack-pinion",
         "pd-transgear-disc-hub",
-        "pd-vn-transgear-hub-key-pin",
+        "pd-vn-transgear-hub-set-screw",
         explode.DISC_SCREW,
         "pd-transgear-front-bushing",
         "pd-vn-transgear-retaining-ring",
@@ -944,7 +944,7 @@ BOM_PART_NUMBERS = {
     "pd-transgear-rear-bushing": _config.parts("pd-transgear-rear-bushing")["number"],
     "pd-transgear-feed-pinion": _config.parts("pd-transgear-feed-pinion")["number"],
     "pd-transgear-disc-hub": _config.parts("pd-transgear-disc-hub")["number"],
-    "pd-vn-transgear-hub-key-pin": _config.parts("pd-vn-transgear-hub-key-pin")["number"],
+    "pd-vn-transgear-hub-set-screw": _config.parts("pd-vn-transgear-hub-set-screw")["number"],
     "pd-transgear-front-bushing": _config.parts("pd-transgear-front-bushing")["number"],
     "pd-vn-transgear-retaining-ring": _config.parts("pd-vn-transgear-retaining-ring")["number"],
     "pd-vn-transgear-cluster-shim": _config.parts("pd-vn-transgear-cluster-shim")["number"],
@@ -954,10 +954,7 @@ BOM_PART_NUMBERS = {
     )["number"],
     "pd-transgear-knob-shaft": _config.parts("pd-transgear-knob-shaft")["number"],
     "pd-transgear-drive-collar": _config.parts("pd-transgear-drive-collar")["number"],
-    "pd-vn-transgear-knob-drive-pin": _config.parts("pd-vn-transgear-knob-drive-pin")["number"],
-    "pd-vn-transgear-collar-flat-pin": _config.parts("pd-vn-transgear-collar-flat-pin")[
-        "number"
-    ],
+    "sh-vn-sprocket-drive-pin": _config.parts("sh-vn-sprocket-drive-pin")["number"],
     "pd-transgear-thumbnut": _config.parts("pd-transgear-thumbnut")["number"],
     "pd-transgear-knob-thrust-ring": _config.parts("pd-transgear-knob-thrust-ring")["number"],
     "pd-transgear-knob-bush": _config.parts("pd-transgear-knob-bush")["number"],
@@ -1004,7 +1001,7 @@ _SKU = {
     "sh-vn-fillister-screw-90280a108": _config.parts("sh-vn-fillister-screw-90280a108")[
         "supplier_skus"
     ][0],
-    "pd-vn-transgear-hub-key-pin": _config.parts("pd-vn-transgear-hub-key-pin")[
+    "pd-vn-transgear-hub-set-screw": _config.parts("pd-vn-transgear-hub-set-screw")[
         "supplier_skus"
     ][0],
     "pd-vn-transgear-retaining-ring": _config.parts("pd-vn-transgear-retaining-ring")[
@@ -1013,10 +1010,7 @@ _SKU = {
     "pd-vn-transgear-cluster-shim": _config.parts("pd-vn-transgear-cluster-shim")[
         "supplier_skus"
     ][0],
-    "pd-vn-transgear-knob-drive-pin": _config.parts("pd-vn-transgear-knob-drive-pin")[
-        "supplier_skus"
-    ][0],
-    "pd-vn-transgear-collar-flat-pin": _config.parts("pd-vn-transgear-collar-flat-pin")[
+    "sh-vn-sprocket-drive-pin": _config.parts("sh-vn-sprocket-drive-pin")[
         "supplier_skus"
     ][0],
     "pd-vn-feed-rack-screw": _config.parts("pd-vn-feed-rack-screw")[
@@ -1086,8 +1080,8 @@ BOM_DESCRIPTIONS = {
         f"{feed_pinion.DIAMETRAL_PITCH:g}DP PA{feed_pinion.PRESSURE_ANGLE_DEG:g}"
     ),
     "pd-transgear-disc-hub": "TRANSGEAR DISC HUB",
-    "pd-vn-transgear-hub-key-pin": (
-        f"HUB KEY PIN, MCMASTER {_SKU['pd-vn-transgear-hub-key-pin']}"
+    "pd-vn-transgear-hub-set-screw": (
+        f"CUP-POINT SET SCREW, MCMASTER {_SKU['pd-vn-transgear-hub-set-screw']}"
     ),
     "pd-transgear-front-bushing": "TRANSGEAR FRONT BUSHING",
     "pd-vn-transgear-retaining-ring": (
@@ -1109,11 +1103,8 @@ BOM_DESCRIPTIONS = {
         f"{knob_shaft.DIAMETRAL_PITCH:g}DP PA{knob_shaft.PRESSURE_ANGLE_DEG:g}"
     ),
     "pd-transgear-drive-collar": "KNOB DRIVE COLLAR",
-    "pd-vn-transgear-knob-drive-pin": (
-        f"WHEEL DRIVE DOWEL, MCMASTER {_SKU['pd-vn-transgear-knob-drive-pin']}"
-    ),
-    "pd-vn-transgear-collar-flat-pin": (
-        f"COLLAR FLAT PIN, MCMASTER {_SKU['pd-vn-transgear-collar-flat-pin']}"
+    "sh-vn-sprocket-drive-pin": (
+        f"WHEEL DRIVE DOWEL, MCMASTER {_SKU['sh-vn-sprocket-drive-pin']}"
     ),
     "pd-transgear-thumbnut": "TRANSGEAR THUMBNUT",
     "pd-transgear-knob-thrust-ring": "KNOB THRUST RING",
@@ -1155,7 +1146,7 @@ TRANSGEAR_QUANTITIES = {
     "pd-transgear-rear-bushing": 1,
     "pd-transgear-feed-pinion": 1,
     "pd-transgear-disc-hub": 1,
-    "pd-vn-transgear-hub-key-pin": 1,
+    "pd-vn-transgear-hub-set-screw": 1,
     "pd-transgear-front-bushing": 1,
     "pd-vn-transgear-retaining-ring": 1,
     # The kit: the stack's nominal count plus the spares (DETAIL E sets the
@@ -1165,8 +1156,7 @@ TRANSGEAR_QUANTITIES = {
     explode.DISC_SCREW: hub_geometry.SCREW_COUNT,
     "pd-transgear-knob-shaft": 1,
     "pd-transgear-drive-collar": 1,
-    "pd-vn-transgear-knob-drive-pin": len(seat_geometry.PIN_HOLE_ANGLES_DEG),
-    "pd-vn-transgear-collar-flat-pin": 1,
+    "sh-vn-sprocket-drive-pin": len(seat_geometry.PIN_HOLE_ANGLES_DEG),
     "pd-transgear-removable": 3,  # two mounted wheels plus the loose T18 spare
     "pd-transgear-thumbnut": 1,
     "pd-transgear-knob-thrust-ring": 1,
@@ -1276,9 +1266,10 @@ TRANSGEAR_INSTANCES = frozenset(TRANSGEAR_INSTANCE_ROWS)
 # obscured by their neighbours. The pin, front bushing and retaining ring
 # attach within 3.5 mm of each other on the pin nose, so their three leaders
 # met there with overlapping arrowheads (machinist review, run
-# 20261024T124144759Z). The collar's flat pin and the hub's key pin sit
-# inside their hosts (#2409), as the MHA-PD-VN-71 screw sits in the cup's
-# counterbore; the MHA-PD-28 bush's hub stands under the thrust ring and in
+# 20261024T124144759Z). The MHA-PD-VN-71 screw sits in the cup's
+# counterbore, and the hub's set
+# screw on the underside of the hub's base step (#3902), out of the
+# isometric's sight; the MHA-PD-28 bush's hub stands under the thrust ring and in
 # the arm, its stub under the cup (#2425). Sheet 3's explode shows and
 # balloons them all, with every other family it draws apart.
 ISO_HIDDEN_STEMS = frozenset(
@@ -1286,9 +1277,8 @@ ISO_HIDDEN_STEMS = frozenset(
         "pd-transgear-feed-pinion",
         "pd-transgear-knob-shaft",
         "pd-transgear-drive-collar",
-        "pd-vn-transgear-knob-drive-pin",
-        "pd-vn-transgear-collar-flat-pin",
-        "pd-vn-transgear-hub-key-pin",
+        "sh-vn-sprocket-drive-pin",
+        "pd-vn-transgear-hub-set-screw",
         "pd-transgear-knob-bush",
         "pd-vn-transgear-knob-cup-screw",
         "pd-vn-transgear-arm-plate-screw",
@@ -1380,14 +1370,13 @@ FEED_SLEEVE_BALLOON_POINT_MM = (
     round(_FEED_TIP_R * math.sin(_FEED_CORNER_ANGLE), 4),
     FEED_SLEEVE_BALLOON_Z,
 )
-# Sheet 3's balloon 37 walked to the collar's lowest point, where the
-# MHA-PD-VN-70 flat pin, drawn just below it, ends, so its arrow read as the
-# pin's beside balloon 39's (#2831, machinist review of #2822's run
-# 20261115T133410689Z). It lands instead on the front face's outer circle at
-# local -X: the collar is placed unrotated about its axis (its flat pin at
-# local -Y draws below it), so -X draws lower right of the axis in the
-# *Isometric (sheet right -0.707 x), on the face the camera sees and clear
-# of the pin, the drive dowels (+-Y) and the knob wheel drawn down-left.
+# Sheet 3's balloon 37 once walked to the collar's lowest point, where a
+# pin drawn below it ended (#2831, machinist review of #2822's run
+# 20261115T133410689Z). It lands on the front face's outer circle at local
+# -X: the collar is placed unrotated about its axis, so -X draws lower right
+# of the axis in the *Isometric (sheet right -0.707 x), on the face the
+# camera sees and clear of the drive dowels (+-Y) and the knob wheel drawn
+# down-left.
 COLLAR_BALLOON_POINT_MM = (round(-collar.OD / 2.0, 4), 0.0, 0.0)
 _BALLOON_POINTS_MM = {
     "pd-transgear-disc-hub": HUB_BALLOON_POINT_MM,
@@ -1872,10 +1861,11 @@ KNOB_END_FLOAT_RANGE = (
 )
 # Rule 23's bond bullet for the cup on the journal end (#2425, owner ruling
 # 2026-11-20: LOCTITE 641, the removable grade, as the screw lock): the knob
-# stack's sub-step that coats the journal, which the BOM sheet's consumables
-# lines cite, and the cure before the knob is first turned, loaded or oiled
+# stack's sub-step that coats the journal (at the collar's press, step 32,
+# owner ruling 2026-11-29, #3902), which the BOM sheet's consumables lines
+# cite, and the cure before the knob is first turned, loaded or oiled
 # (Henkel's LOCTITE 641 TDS states its strength at 24 h, 22 °C).
-KNOB_CUP_BOND_SUB_STEP = 9
+KNOB_CUP_BOND_SUB_STEP = 7
 KNOB_CUP_BOND_CURE_H = 24
 # Rule 23's bond bullet for the MHA-PD-20 spacer on the MHA-PD-VN-57
 # shoulder (owner ruling 2026-11-24, fit audit question 6; LOCTITE 638,
@@ -2076,7 +2066,7 @@ BOM_EXPENDABLES_NOTE = (
     "#4-40 TRANSFER SCREWS, A SHOP TOOL.\n"
     f"LOCTITE 638 AT {', '.join(_LOCTITE_638_HEADS)};\n"
     f"CURE {PIN_BOND_CURE_H} H.\n"
-    f"LOCTITE 641 AT {sub_step('knob-stack-fitted', KNOB_CUP_BOND_SUB_STEP)}; "
+    f"LOCTITE 641 AT {sub_step('collar-shoulder-seated', KNOB_CUP_BOND_SUB_STEP)}; "
     f"CURE {KNOB_CUP_BOND_CURE_H} H."
 )
 BOM_SHEET_CAPTION = (
@@ -2107,6 +2097,12 @@ if abs(TAP_DRILL_MM["#0-80"] - 25.4 * 3.0 / 64.0) > 1e-3:
     raise AssertionError("the #0-80 tap drill is not 3/64")
 TAP_0_80_DRILL_TEXT = (
     f"{TAP_0_80_DRILL} (\u00d8{steps.inch_text(TAP_DRILL_MM['#0-80'], 3)})"
+)
+# The hub set screw's seating torque, in the in-lb a torque screwdriver reads
+# (pd_transgear_disc_hub_spec.SET_SCREW_SEATING_TORQUE_NMM, 1.0 lbf.in).
+_N_PER_LBF = 4.4482216152605
+HUB_SET_SCREW_TORQUE_TEXT = (
+    f"{hub.SET_SCREW_SEATING_TORQUE_NMM / (_N_PER_LBF * 25.4):.1f} IN-LB"
 )
 # The frame parts the bar is clamped to and set from (MHA-FR-03's four tubes
 # are the columns; MHA-FR-01 carries the base deck).
@@ -2287,7 +2283,6 @@ def _step_text(
     after_lock_gaps = steps.SEQUENCE[steps.SEQUENCE.index("lock-gaps-checked") + 1]
     teeth = KNOB_PINION
     knob = sprocket_name(sprocket.KNOB_CONFIG)
-    crank = sprocket_name(sprocket.CRANK_CONFIG)
     knob_short = sprocket_name(sprocket.KNOB_CONFIG, numbered=False)
     crank_short = sprocket_name(sprocket.CRANK_CONFIG, numbered=False)
     # The knob wheel floats collar.KNOB_FLOAT_RANGE forward of its seat (the
@@ -2319,19 +2314,22 @@ def _step_text(
     # tapped disc) release and renew named parts. Owner ruling 2026-11-08
     # (auto-selected after timeout), pending owner confirmation (#2144):
     # renew, 31E's cluster re-faced without renewal. The knob cup's LOCTITE
-    # 641 bond is the removable grade and its screw comes out (#2425).
+    # 641 bond is the removable grade and its screw comes out (#2425). The
+    # knurled press of collar on shaft (owner ruling 2026-11-29, #3902) is
+    # never pressed apart: the two leave the bush as one, and a pair that must
+    # change is renewed together.
     # The pivot screw is unlocked (owner ruling U-MHA-PD-VN-57-no-lock,
     # #1194); it comes out with the spacer bonded on its shoulder, and a
     # rebuild renews both.
     knob_stack_off = (
-        f"REMOVE THE {n['pd-transgear-thumbnut']} THUMBNUT, {knob_short} AND "
-        "COLLAR."
+        f"REMOVE THE {n['pd-transgear-thumbnut']} THUMBNUT AND {knob_short}."
     )
     # Each a pair of sub-steps, one action each (machinist review, #2417).
     # The cured LOCTITE 641 lets go only hot (rule 23: about 250 °C); the bush
     # runs in oil, so the heat is kept off it (codjiflo review, #2425).  The
-    # screw's removal is its own sub-step, and the strips at 30 and 35 cite
-    # the pair in step 24 (machinist review r10 of #2425: one action each).
+    # screw's removal is its own sub-step, and the strips at 34 and 35 cite
+    # the pair in step 32 (machinist review r10 of #2425: one action each).
+    # Before step 32 the cup is dry and comes off as 24G.
     knob_cup_off = (
         f"UNSCREW THE {n['pd-vn-transgear-knob-cup-screw']} SCREW.",
         f"PULL THE {n['pd-transgear-knob-cup']} CUP OFF THE JOURNAL HOT, ABOUT "
@@ -2339,9 +2337,19 @@ def _step_text(
     )
     knob_cup_off_cited = (
         f"TAKE THE {n['pd-transgear-knob-cup']} CUP OFF AS "
-        f"{s('knob-stack-fitted', 17)}-{s('knob-stack-fitted', 18)}."
+        f"{s('collar-shoulder-seated', 15)}-{s('collar-shoulder-seated', 16)}."
+    )
+    knob_cup_off_dry = (
+        f"TAKE THE {n['pd-transgear-knob-cup']} CUP OFF AS {s('knob-stack-fitted', 6)}."
     )
     knob_shaft_out = f"DRAW THE {n['pd-transgear-knob-shaft']} SHAFT OUT FORWARD."
+    # The shaft back in and the cup faced again and bonded, after the cup
+    # came off.
+    knob_shaft_refit = (
+        f"{s('knob-stack-fitted', 0)}-{s('knob-stack-fitted', 7)} ON A NEW CUP AND "
+        f"SCREW, THEN {s('collar-shoulder-seated', 5)}-{s('collar-shoulder-seated', 20)}"
+    )
+    knurl_interference = steps.inch_window(knob_shaft.KNURL_INTERFERENCE, 4, " TO ")
     # The bonded spacer holds the arm captive on the shoulder, so the arm
     # comes off the bar with the screw, not off the screw (Codjiflo r2 on
     # #3487).
@@ -2358,31 +2366,32 @@ def _step_text(
         f"{s('hanger-pivoted', 16)}-{s('hanger-pivoted', 19)} AND "
         f"{s('hanger-pivoted', 11)}-{s('hanger-pivoted', 14)}"
     )
-    # #2409: the hub is keyed to the sleeve's flat by its MHA-PD-VN-69 pin,
-    # pressed along a chord of the hub to its ream's stop before the hub is
-    # fitted, its side lying over the flat. The flat runs out at the nose, so
-    # a remedy slides hub and disc off and back on with the pin riding it;
-    # the pin stays in the hub, on any sleeve.
-    hub_pin = n["pd-vn-transgear-hub-key-pin"]
+    # Owner ruling 2026-11-29 (#3902, H2): the hub drives the sleeve through
+    # its MHA-PD-VN-73 cup-point set screw, seated on the sleeve's flat
+    # through the base step's tap with the spigot on the step face; it holds
+    # the hub axially and in rotation. A remedy slackens it and slides hub
+    # and disc off the nose as one; they go back on as disc-cluster-assembled
+    # puts them on, the screw seated again.
+    hub_screw = n["pd-vn-transgear-hub-set-screw"]
     hub_slid_off = (
         f"SLIDE THE HUB AND DISC OFF THE {n['pd-transgear-feed-pinion']} NOSE AS ONE, "
-        f"THE {hub_pin} PIN RIDING THE FLAT."
+        f"THE {hub_screw} SCREW SLACKENED."
     )
     # #3106: a feed sleeve found outside after the cluster is hung is renewed
-    # as the trial's remedy renews it, from the stripped cluster: the collar
-    # slid on at the knob stack comes off first, the hub's oil hole is
-    # drilled on into the new sleeve and the collar goes back on (the bonded
-    # cup stays, #2425). Written once at hanger-meshed and pointed to from
-    # loaded-rack-geometry-checked (the step-line budget), one action per
-    # sub-step (machinist reviews of 592b20079f and 061b70f50d).
+    # as the trial's remedy renews it, from the stripped cluster (the collar
+    # is not yet on the shaft, so the disc slides off past the stud), the
+    # hub's oil hole drilled on into the new sleeve (the cup stays). Written
+    # once at hanger-meshed and pointed to from loaded-rack-geometry-checked
+    # (the step-line budget), one action per sub-step (machinist reviews of
+    # 592b20079f and 061b70f50d).
     sleeve_renewed = (
-        f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE COLLAR OFF.",
-        f"FOR IT, STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
-        f"{s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
+        f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, STRIP THE CLUSTER "
+        f"({s('disc-cluster-hung', 4)} BACK TO {s('disc-cluster-hung', 1)}), "
+        "KEEPING ITS SHIMS.",
         f"FOR IT, DO {s('trial-mesh-parts-renewed', 2)}-"
         f"{s('trial-mesh-parts-renewed', 3)}.",
         f"FOR IT, REPEAT STEPS {steps.step_number('oil-hole-drilled')}-"
-        f"{steps.step_number('disc-cluster-shimmed')} AND {s('knob-stack-fitted', 21)}.",
+        f"{steps.step_number('disc-cluster-shimmed')}.",
         f"FOR IT, REPEAT FROM {s('hanger-meshed', 0)}.",
     )
 
@@ -2743,18 +2752,18 @@ def _step_text(
             f"REPLACE A {bush} BUSH FOUND OUTSIDE WITH A NEW BUSH AND "
             f"{n['pd-transgear-arm-plate']} PLATE PER {bush_made} AND REPEAT FROM "
             f"{s('arm-plate-located', 0)}.",
-            # #3106: the sub-steps by letter; 8A-8B press the hub's pin, which
-            # stays in.
+            # #3106: the sub-steps by letter; the hub comes off with its set
+            # screw slackened and the new disc goes on from 8A.
             "REPLACE A DISC FOUND OUTSIDE THROUGH "
-            f"{s('disc-cluster-assembled', 2)}-{s('disc-taps-transferred', 17)} ON THE "
-            f"SAME HUB, ITS {hub_pin} PIN RIDING THE FLAT, AND REPEAT FROM "
+            f"{s('disc-cluster-assembled', 0)}-{s('disc-taps-transferred', 17)} ON THE "
+            f"SAME HUB, ITS {hub_screw} SCREW SLACKENED, AND REPEAT FROM "
             f"{s('arm-plate-located', 4)}.",
             # The disc is screwed to the hub by then, so it is slackened before
             # it is centred again (codjiflo P3 on 593f4ee).
             f"FOR A {n['pd-transgear-feed-pinion']} FOUND OUTSIDE, SLIDE THE HUB AND "
-            "DISC OFF IT AS ONE, THE PIN RIDING THE FLAT, THE DISC SCREWS SLACKENED.",
+            "DISC OFF IT AS ONE, THE SET SCREW AND THE DISC SCREWS SLACKENED.",
             "FOR IT, REPEAT "
-            f"{s('disc-cluster-assembled', 3)}-{s('disc-cluster-assembled', 4)}, "
+            f"{s('disc-cluster-assembled', 1)}-{s('disc-cluster-assembled', 4)}, "
             f"{s('disc-taps-transferred', 0)}-"
             f"{s('disc-taps-transferred', 2)}, {s('disc-taps-transferred', 9)} AND "
             f"{s('disc-taps-transferred', 12)}-{s('disc-taps-transferred', 17)} ON A NEW "
@@ -3010,16 +3019,15 @@ def _step_text(
             f"{n['pd-vn-transgear-pivot-screw']} SCREW.",
         ),
         "disc-cluster-assembled": (
-            f"PRESS THE {hub_pin} PIN INTO THE {n['pd-transgear-disc-hub']} HUB'S "
-            "REAMED CROSS HOLE FROM ITS REAMED END UNTIL IT STOPS.",
-            _press_remedy(
-                "PIN", f"{n['pd-transgear-disc-hub']} HUB", "disc-cluster-assembled"
-            ),
-            f"FIT THE {n['pd-rack-pinion']} DISC ON THE HUB'S SPIGOT.",
+            f"FIT THE {n['pd-rack-pinion']} DISC ON THE {n['pd-transgear-disc-hub']} "
+            "HUB'S SPIGOT.",
             f"SLIDE THE HUB'S BORE ON THE {n['pd-transgear-feed-pinion']} BOSS FROM "
-            "THE NOSE, THE PIN OVER THE FLAT, SPIGOT TO THE "
+            "THE NOSE, SPIGOT TO THE "
             f"{n['pd-transgear-feed-pinion']} STEP FACE.",
-            "CHECK: TURNED EACH WAY, THE HUB DRIVES THE SLEEVE BY THE PIN.",
+            "TURN THE SLEEVE UNTIL ITS FLAT LIES SQUARE UNDER THE HUB'S SET-SCREW TAP.",
+            f"TIGHTEN THE {hub_screw} SET SCREW THROUGH THE TAP ONTO THE FLAT TO "
+            f"{HUB_SET_SCREW_TORQUE_TEXT}.",
+            "CHECK: TURNED EACH WAY, THE HUB DRIVES THE SLEEVE BY THE SCREW.",
         ),
         "disc-taps-transferred": (
             # #2418: not a Ø1/8 mandrel between centres, a precision tool of
@@ -3090,7 +3098,8 @@ def _step_text(
         ),
         "oil-hole-drilled": (
             f"DRILL THE \u00d8{steps.inch_text(hub.OIL_HOLE_DIA, hub.OIL_HOLE_PLACES)} "
-            "OIL HOLE CENTRED ON THE HUB BODY, THROUGH HUB AND SLEEVE IN ONE "
+            f"OIL HOLE IN THE HUB'S STEP OPPOSITE THE {hub_screw} SCREW, AT ITS "
+            "STATION, THROUGH HUB AND SLEEVE IN ONE "
             f"SETUP, AS {n['pd-transgear-disc-hub']} SHOWS.",
         ),
         "disc-cluster-hung": (
@@ -3141,8 +3150,8 @@ def _step_text(
             f"REPEAT FROM {s('disc-cluster-shimmed', 0)}.",
         ),
         "collar-pins-pressed": (
-            f"PRESS {TRANSGEAR_QUANTITIES['pd-vn-transgear-knob-drive-pin']} "
-            f"{n['pd-vn-transgear-knob-drive-pin']} DOWELS INTO THE "
+            f"PRESS {TRANSGEAR_QUANTITIES['sh-vn-sprocket-drive-pin']} "
+            f"{n['sh-vn-sprocket-drive-pin']} DOWELS INTO THE "
             f"{n['pd-transgear-drive-collar']} COLLAR TO A STOP, {drive_window} "
             f"PROUD OF ITS FRONT {detail_cite('collar-pins-pressed')}.",
             # The collar's pin holes are reamed to the bought dowels, which
@@ -3157,31 +3166,20 @@ def _step_text(
             # is this trial of the three wheels (owner ruling 2026-11-24, fit
             # audit question 8, applied to MHA-PD-22 only).
             # No easing drill is printed; a wheel that binds is renewed.
-            # A new collar has a fresh #11 bore and a fresh pin crest, and
-            # MHA-PD-08's core and D-flat were made to the old ones, so every
-            # collar renewal (here, the pilot's and the rear face's) runs
-            # through this step's last five sub-steps: the new collar is
-            # tried on the shaft, a shaft that binds is cut to it and one
-            # that shakes is renewed to it (Codjiflo P2 on #3485: the
-            # remedies broke the made-to-fit pair).  One action each.
+            # The collar's ream is the owned .2510 over/under set member and
+            # MHA-PD-08's knurl crests are turned last to the bore as measured
+            # (owner ruling 2026-11-29, #3902), so every collar is paired with
+            # the shaft here, on the bench, before it is faced or pressed: a
+            # renewed collar (here, the pilot's and the rear face's) runs
+            # through this step's last five sub-steps, and a pair out of the
+            # press window is made to fit by turning the crests or by a new
+            # shaft. One action each.
             "IF A DOWEL SLIDES IN BY HAND, RENEW THE COLLAR PER "
             f"{s('collar-pins-pressed', 7)}-{s('collar-pins-pressed', 11)}.",
-            # The flat pin is pressed on the collar's own traveler, so the
-            # collar arrives with it and MHA-PD-08's D-flat, milled to that
-            # pin (its note 2), is finished before the shaft is first used
-            # at the arm-plate-located step (Codjiflo P2 on #3485: the flat
-            # needed a pin pressed at this later step).  So no step here
-            # presses it: this one says how the pin got there, for the first
-            # collar and for every renewed one, which 20's renewal block
-            # sends back through it (machinist review of 1fcdca8ca6: the
-            # balloon and BOM row had no step that made or cited the joint),
-            # and checks the joint (rule 23: a bench acceptance).
-            f"CHECK: THE {n['pd-vn-transgear-collar-flat-pin']} PIN, PRESSED IN AS "
-            f"EVERY {n['pd-transgear-drive-collar']} COLLAR IS MADE, STANDS ON THE "
-            "BOTTOM OF ITS REAR BLIND HOLE AND DOES NOT MOVE BY HAND; "
-            "COLLAR AND PIN ARE ONE PERMANENT UNIT.",
-            "IF THE PIN MOVES, RENEW THE COLLAR PER "
-            f"{s('collar-pins-pressed', 7)}-{s('collar-pins-pressed', 11)}.",
+            f"CHECK: THE {n['pd-transgear-knob-shaft']} SHAFT'S KNURL READS "
+            f"{knurl_interference} OVER THE COLLAR'S BORE, MICROMETER AND PIN GAUGES.",
+            f"IF NOT, DO {s('collar-pins-pressed', 9)}-{s('collar-pins-pressed', 10)} "
+            "FOR THIS COLLAR.",
             f"CHECK: EACH OF THE {len(sprocket.CONFIGS)} "
             f"{n['pd-transgear-removable']} WHEELS DROPS ON THE COLLAR'S DOWELS "
             "FREELY AND LIFTS OFF.",
@@ -3190,12 +3188,11 @@ def _step_text(
             f"{steps.step_number('collar-pins-pressed') + 1}.",
             "ALL WHEELS BINDING, OR A COLLAR SENT HERE FOR RENEWAL: MAKE A NEW "
             f"{n['pd-transgear-drive-collar']} COLLAR.",
-            f"CHECK: THE NEW COLLAR SLIDES ON THE {n['pd-transgear-knob-shaft']} "
-            "SHAFT'S CORE BY HAND WITH NO SHAKE, ITS PIN ON THE D-FLAT.",
-            "IF IT BINDS, CUT THE SHAFT'S CORE AND D-FLAT TO THE NEW COLLAR PER "
+            f"CHECK THE SHAFT'S KNURL ON THE NEW COLLAR AS {s('collar-pins-pressed', 2)}.",
+            "IF IT READS OVER, TURN THE KNURL'S CRESTS TO THE COLLAR'S BORE PER "
             f"{n['pd-transgear-knob-shaft']}.",
-            f"IF IT SHAKES, MAKE A NEW {n['pd-transgear-knob-shaft']} SHAFT TO THE "
-            "NEW COLLAR.",
+            f"IF IT READS UNDER, MAKE A NEW {n['pd-transgear-knob-shaft']} SHAFT TO THE "
+            "COLLAR.",
             f"REPEAT FROM {s('collar-pins-pressed', 0)} WITH THE NEW COLLAR.",
         ),
         "pilot-faced-to-fit": (
@@ -3209,11 +3206,11 @@ def _step_text(
         # #2425 (owner ruling 2026-11-20): the end float is set at fit-up. The
         # shaft stands rearward (pinion on the ring, ring on the bush's hub
         # face), the journal's stand-out behind the bush is read, and the
-        # cup's front faced until its pilot depth is END_FLOAT less; the
-        # pilot is then bonded on the journal end with LOCTITE 641 and the
-        # MHA-PD-VN-71 screw seated on the axis (rule 23: the grade, degrease,
-        # the compound on the journal, not the blind pilot, kept off the bush
-        # bore the journal runs in, set at once, and the cure before load).
+        # cup's front faced until its pilot depth is END_FLOAT less. The cup
+        # stays dry here: the shaft comes out at step 31 for the collar's
+        # press, so the LOCTITE 641 bond and the MHA-PD-VN-71 screw's seat are
+        # step 32's (owner ruling 2026-11-29, #3902). Until then the collar
+        # is off and the knob is turned by its cup.
         "knob-stack-fitted": (
             f"PASS THE {n['pd-transgear-knob-shaft']} SHAFT THROUGH THE LOOSE "
             f"{n['pd-transgear-knob-thrust-ring']} RING INTO THE {bush} BUSH'S BORE "
@@ -3245,31 +3242,9 @@ def _step_text(
             f"{s('knob-stack-fitted', 6)} UNTIL {s('knob-stack-fitted', 5)} PASSES, ON A "
             f"NEW {n['pd-transgear-knob-cup']} CUP WHENEVER THE GAP READS OVER "
             f"{steps.inch_text(KNOB_END_FLOAT_RANGE[1], 3)}.",
-            "DEGREASE THE CUP'S PILOT, THE JOURNAL'S STAND-OUT AND REAR TAP, AND THE "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
-            "COAT THE JOURNAL'S REAR END WITH LOCTITE 641, NOT THE CUP'S BLIND "
-            "PILOT, KEEPING IT OFF THE JOURNAL IN THE BUSH.",
-            "AT ONCE, FIT THE CUP'S PILOT ON THE JOURNAL END.",
-            f"SEAT THE {n['pd-vn-transgear-knob-cup-screw']} SCREW THROUGH THE CUP "
-            "INTO THE JOURNAL'S TAP, ITS HEAD TIGHT IN THE CUP'S COUNTERBORE.",
-            "WIPE THE SQUEEZE-OUT OFF THE CUP'S FRONT, CLEAR OF THE BUSH.",
-            f"CURE THE BOND {KNOB_CUP_BOND_CURE_H} H BEFORE THE KNOB IS TURNED, "
-            "LOADED OR OILED.",
-            f"CHECK: SHAFT REARWARD AS {s('knob-stack-fitted', 1)}, THE "
-            f"{s('knob-stack-fitted', 5)} GAP READS {knob_window} ON FEELERS "
-            f"{row_cite('knob-end-float')}.",
-            "CHECK: SHAFT HELD, THE CUP DOES NOT TURN OR SLIDE ON THE JOURNAL BY HAND.",
-            f"IF BOTH CHECKS PASS, SKIP {s('knob-stack-fitted', 17)}-"
-            f"{s('knob-stack-fitted', 20)}.",
-            knob_cup_off[0],
-            knob_cup_off[1],
-            "CLEAN THE COMPOUND OFF THE JOURNAL END AND OUT OF ITS TAP.",
-            f"REPEAT FROM {s('knob-stack-fitted', 2)} WITH A NEW CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
-            f"SLIDE THE {n['pd-transgear-drive-collar']} COLLAR ON THE "
-            f"{n['pd-transgear-knob-shaft']} SHAFT, ITS PIN ON THE D-FLAT, ITS DOWELS "
-            "FORWARD, NOT YET FIXED TO THE SHAFT.",
-            "TURN THE KNOB ONLY BY THE COLLAR UNTIL STEP "
+            f"FIT THE CUP DRY AS {s('knob-stack-fitted', 5)}; IT IS BONDED AT STEP "
+            f"{steps.step_number('collar-shoulder-seated')}.",
+            "TURN THE KNOB ONLY BY THE CUP UNTIL STEP "
             f"{steps.step_number('chain-closed')}; FROM THEN ON, TURN THE CRANK.",
         ),
         "latch-hook-fitted": (
@@ -3403,15 +3378,12 @@ def _step_text(
             f"PUSH THE KNOB SHAFT REARWARD, {teeth} ON THE "
             f"{n['pd-transgear-knob-thrust-ring']} RING, THE RING ON THE "
             f"{bush} BUSH'S HUB FACE.",
-            f"SLIDE THE COLLAR BACK AGAINST THE {teeth}.",
-            f"FIT THE {knob}, HELD BACK ON ITS SEAT.",
-            f"FIT THE {n['pd-transgear-thumbnut']} THUMBNUT FINGER-TIGHT.",
             # No tooth-centring setting (delegated ruling 2026-11-26 (Main),
             # no precedent; owner review #2144; D48, fit audit part 2, B5).
             # Nothing reads the disc's phase: the two checks below cover every
             # phase in one turn, and 12P's eight places 45 deg apart (18.75
             # teeth) read four.
-            "CHECK: TURNED BY THE COLLAR, THE KNOB RUNS WITH NO TIGHT SPOT.",
+            "CHECK: TURNED BY THE CUP, THE KNOB RUNS WITH NO TIGHT SPOT.",
             "CHECK: THE KNOB HAS SHAKE AT EVERY TOOTH.",
             # The final confirmation reads the doweled reducer as the trial
             # (arm-plate-located) and the doweled re-read (arm-plate-fitted)
@@ -3443,16 +3415,15 @@ def _step_text(
         # its condition, so a builder whose checks pass, or whose fault is
         # another branch's, never reads on into a plain command.
         "fitup-mesh-remedied": (
-            f"IF EVERY {s('fitup-pose-set', 6)}-{s('fitup-pose-set', 8)} CHECK "
+            f"IF EVERY {s('fitup-pose-set', 3)}-{s('fitup-pose-set', 5)} CHECK "
             f"PASSES, GO TO STEP {steps.step_number('collar-rear-faced-to-fit')}.",
             "CHECK: ROCKED BY HAND, THE PLATE HAS NO SHAKE ON ITS DOWELS.",
             "CHECK: THE PLATE'S SCREWS ARE TIGHT.",
             f"IF SOUND, CLEAN THE {teeth} AND DISC AND "
-            f"REPEAT {s('fitup-pose-set', 2)}-{s('fitup-pose-set', 8)}.",
-            f"IF EVERY {s('fitup-pose-set', 6)}-{s('fitup-pose-set', 8)} CHECK NOW "
+            f"REPEAT {s('fitup-pose-set', 2)}-{s('fitup-pose-set', 5)}.",
+            f"IF EVERY {s('fitup-pose-set', 3)}-{s('fitup-pose-set', 5)} CHECK NOW "
             f"PASSES, GO TO STEP {steps.step_number('collar-rear-faced-to-fit')}.",
-            "TURN THE DISC ONE TURN BY THE COLLAR, NOTING WHERE IT FAULTS.",
-            knob_stack_off,
+            "TURN THE DISC ONE TURN BY THE CUP, NOTING WHERE IT FAULTS.",
             "FOR A FAULT ONCE A DISC TURN (A DISC TOOTH), STRIP THE CLUSTER "
             f"({s('disc-cluster-hung', 4)} BACK TO {s('disc-cluster-hung', 1)}), "
             "KEEPING ITS SHIMS.",
@@ -3461,24 +3432,20 @@ def _step_text(
             # no longer sit in their window under its rear face: new screws,
             # cut again (codjiflo P2 on 27438d7). The repeats and the return
             # are one action each (machinist review of 061b70f50d, rule 22).
-            f"FOR A DISC TOOTH, REPEAT {s('disc-cluster-assembled', 2)}-"
+            f"FOR A DISC TOOTH, REPEAT {s('disc-cluster-assembled', 0)}-"
             f"{s('disc-taps-transferred', 17)} WITH A NEW "
             f"{n['pd-rack-pinion']} DISC AND NEW {n[explode.DISC_SCREW]} "
-            "SCREWS ON THE SAME HUB, ITS PIN LEFT IN AND RIDING THE FLAT.",
+            "SCREWS ON THE SAME HUB AND SET SCREW.",
             f"FOR IT, REPEAT STEPS {steps.step_number('disc-screws-cut')} AND "
             f"{steps.step_number('disc-cluster-hung')}-"
             f"{steps.step_number('disc-cluster-shimmed')}.",
             f"FOR A LOOSE PLATE OR A FAULT EVERY KNOB TURN (A {KNOB_PINION} TOOTH), "
-            f"{knob_cup_off_cited}",
+            f"{knob_cup_off_dry}",
             f"FOR EITHER, {knob_shaft_out}",
             f"REFIT A LOOSE PLATE AS {s('arm-plate-fitted', 23)}.",
             f"FOR A {KNOB_PINION} TOOTH, MAKE A NEW {n['pd-transgear-knob-shaft']} "
             "SHAFT.",
-            # The cup, faced to its shaft's stand-out, and its screw are
-            # renewed whenever the cup comes off (#2425).
-            f"FOR EITHER, REPEAT STEP {steps.step_number('knob-stack-fitted')} WITH A NEW "
-            f"{n['pd-transgear-knob-cup']} CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
+            f"FOR EITHER, REPEAT STEP {steps.step_number('knob-stack-fitted')}.",
             # One return for the three faults above (the step-line budget):
             # each branch's sub-steps open with its own fault.
             f"FOR ANY OF THE THREE, REPEAT FROM STEP {pose}.",
@@ -3489,61 +3456,91 @@ def _step_text(
             f"FOR THE ARM SETTING, DO {s('hanger-pivoted', 16)}-"
             f"{s('hanger-pivoted', 17)}.",
             # The pivot renewal's rebuild set plus the knob stack's and the
-            # latch's own parts, cited by letter (the step-line budget).
+            # latch's own parts, cited by letter (the step-line budget). The
+            # cluster and the bar's hook taps are reused; a new shaft takes a
+            # new collar, its knurl made to it (from step 35 the old pair is
+            # pressed together).
             "FOR IT, REBUILD FROM STEP "
             f"{steps.step_number('latch-pin-pressed')} WITH "
             f"{s('hanger-pivot-renewed', 4)}'S PARTS, A NEW "
-            f"{n['pd-transgear-knob-shaft']} SHAFT, {n['pd-transgear-knob-cup']} CUP, "
+            f"{n['pd-transgear-drive-collar']} COLLAR, {n['pd-transgear-knob-shaft']} "
+            f"SHAFT, {n['pd-transgear-knob-cup']} CUP, "
             f"{n['pd-latch-hook']} HOOK AND {n['pd-vn-transgear-knob-cup-screw']} SCREW.",
-            # The cluster, the collar and the bar's hook taps are reused.
             f"SKIP STEPS {steps.step_number('disc-screws-cut')}-"
-            f"{steps.step_number('oil-hole-drilled')}, "
-            f"{steps.step_number('collar-pins-pressed')}-"
-            f"{steps.step_number('pilot-faced-to-fit')} AND "
+            f"{steps.step_number('oil-hole-drilled')} AND "
             f"{s('latch-hook-fitted', 1)}-{s('latch-hook-fitted', 4)} IN THE REBUILD.",
         ),
         "collar-rear-faced-to-fit": (
-            # #3106: step 31 is entered from 30 with the knob stack on (29D-29F)
-            # and from 33 and 35 with it off, so it starts by putting it on and
-            # takes all three off to face the collar.
-            f"IN STEP {pose}'S POSE, REFIT ANY OF THE COLLAR, {knob_short} AND "
-            f"THUMBNUT THAT IS OFF AS {s('fitup-pose-set', 3)}-{s('fitup-pose-set', 5)}.",
-            f"READ THE {knob_short}'S FRONT FACE AGAINST THE {crank}'S WITH A "
-            "STRAIGHTEDGE AND FEELERS.",
-            knob_stack_off,
-            "FACE THE COLLAR'S REAR UNTIL, REFITTED, THE "
-            f"{knob_short}'S FRONT FACE STANDS {collar.FIT_UP_OFFSET_SET_TEXT} FORWARD "
-            f"OF THE {crank_short}'S FRONT FACE {row_cite('offset-set')}.",
-            "BREAK THE COLLAR'S REAR BORE MOUTH 45° TO ITS SHEET'S SIZE, THROUGH THE "
-            f"{n['pd-vn-transgear-collar-flat-pin']} PIN'S CREST WITH IT.",
+            # Owner ruling 2026-11-29 (#3902): the collar is pressed on the
+            # shaft's knurl, so it is faced before it goes on, to the depth
+            # read with it off: the knob wheel's front face lands
+            # FIT_UP_OFFSET_TARGET forward of the crank wheel's when its
+            # rear face seats on the collar's front.
+            f"IN STEP {pose}'S POSE, READ THE DEPTH FROM A STRAIGHTEDGE ACROSS THE "
+            f"{crank_short}'S FRONT FACE DOWN TO THE {KNOB_PINION}'S FRONT FACE, "
+            "CALIPER DEPTH ROD.",
+            f"MIKE THE {knob_short}'S PLATE.",
+            knob_cup_off_dry,
+            knob_shaft_out,
+            f"FACE THE {n['pd-transgear-drive-collar']} COLLAR'S REAR UNTIL ITS BODY "
+            f"IS {s('collar-rear-faced-to-fit', 0)}'S DEPTH LESS "
+            f"{s('collar-rear-faced-to-fit', 1)}'S PLATE, PLUS "
+            f"{collar.FIT_UP_OFFSET_SET_TEXT} {row_cite('offset-set')}.",
             f"CHECK: THE COLLAR BODY IS IN "
             f"{n['pd-transgear-drive-collar']}'S FITTED LIMITS.",
-            # The shaft is in its bush here, its cup bonded on: a new collar
-            # that does not fit it takes the cup off and the shaft out
-            # before the shaft is cut or renewed to it (step 22's block).
-            f"IF NOT, OR IF THE {s('collar-rear-faced-to-fit', 1)} READING WAS "
-            f"ALREADY BEHIND {s('collar-rear-faced-to-fit', 3)}'S WINDOW, MAKE A NEW "
-            f"{n['pd-transgear-drive-collar']} COLLAR.",
-            "CHECK THE NEW COLLAR ON THE SHAFT AS "
-            f"{s('collar-pins-pressed', 8)}.",
-            f"IF IT BINDS OR SHAKES, {knob_cup_off_cited}",
-            f"IF IT BINDS OR SHAKES, {knob_shaft_out}",
-            f"IF IT BINDS OR SHAKES, DO {s('collar-pins-pressed', 9)}-"
-            f"{s('collar-pins-pressed', 10)}.",
-            # The cup's renewal is the repeat's condition, read before the
-            # repeat reaches it (machinist review of 061b70f50d, rule 22).
-            "IF THE CUP CAME OFF, TAKE A NEW "
-            f"{n['pd-transgear-knob-cup']} CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW FOR STEP "
-            f"{steps.step_number('knob-stack-fitted')}.",
-            f"REPEAT FROM STEP {steps.step_number('collar-pins-pressed')} WITH THE "
-            "NEW COLLAR.",
+            "IF IT IS, GO TO STEP "
+            f"{steps.step_number('collar-shoulder-seated')}.",
+            f"IF NOT, MAKE A NEW {n['pd-transgear-drive-collar']} COLLAR.",
+            f"REPEAT STEPS {steps.step_number('collar-pins-pressed')}-"
+            f"{steps.step_number('knob-stack-fitted')} WITH THE NEW COLLAR, THEN FROM "
+            f"STEP {pose}.",
         ),
+        # The shaft stands on its journal end in the owned arbor press and a
+        # tube on the pilot's face, clear of the stud and the dowels, presses
+        # the collar down the knurl until its rear seats on F; the press
+        # ends inside the body, never loading the pilot's wall beyond the
+        # push (owner ruling 2026-11-29, #3902). The bond the cup waited for
+        # follows with the shaft back in its bush (rule 23: the grade,
+        # degrease, the compound on the journal, not the blind pilot, kept off
+        # the bush bore the journal runs in, set at once, and the cure before
+        # load).
         "collar-shoulder-seated": (
-            f"SEAT THE {n['pd-transgear-drive-collar']} COLLAR ON THE SHAFT, ITS PIN ON "
-            "THE D-FLAT, "
-            f"ITS REAR FACE ON THE {n['pd-transgear-knob-shaft']} PINION'S FRONT "
-            "FACE.",
+            f"STAND THE {n['pd-transgear-knob-shaft']} SHAFT ON ITS JOURNAL END IN THE "
+            "ARBOR PRESS.",
+            f"PRESS THE {n['pd-transgear-drive-collar']} COLLAR, DOWELS UP, DOWN THE "
+            "SHAFT'S KNURL WITH A TUBE ON THE PILOT'S FACE UNTIL ITS REAR FACE SEATS ON "
+            f"THE {KNOB_PINION}'S FRONT FACE.",
+            "CHECK: NO FEELER ENTERS BETWEEN THE COLLAR'S REAR FACE AND THE "
+            f"{KNOB_PINION}.",
+            "CHECK: SHAFT HELD, THE COLLAR DOES NOT TURN ON IT BY HAND.",
+            f"IF EITHER FAILS, REPEAT STEPS {steps.step_number('collar-pins-pressed')}-"
+            f"{steps.step_number('knob-stack-fitted')} WITH A NEW "
+            f"{n['pd-transgear-drive-collar']} COLLAR AND A NEW "
+            f"{n['pd-transgear-knob-shaft']} SHAFT MADE TO IT, THEN FROM STEP {pose}.",
+            f"REFIT THE SHAFT AS {s('knob-stack-fitted', 0)}-"
+            f"{s('knob-stack-fitted', 1)}.",
+            "DEGREASE THE CUP'S PILOT, THE JOURNAL'S STAND-OUT AND REAR TAP, AND THE "
+            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW.",
+            "COAT THE JOURNAL'S REAR END WITH LOCTITE 641, NOT THE CUP'S BLIND "
+            "PILOT, KEEPING IT OFF THE JOURNAL IN THE BUSH.",
+            "AT ONCE, FIT THE CUP'S PILOT ON THE JOURNAL END.",
+            f"SEAT THE {n['pd-vn-transgear-knob-cup-screw']} SCREW THROUGH THE CUP "
+            "INTO THE JOURNAL'S TAP, ITS HEAD TIGHT IN THE CUP'S COUNTERBORE.",
+            "WIPE THE SQUEEZE-OUT OFF THE CUP'S FRONT, CLEAR OF THE BUSH.",
+            f"CURE THE BOND {KNOB_CUP_BOND_CURE_H} H BEFORE THE KNOB IS TURNED, "
+            "LOADED OR OILED.",
+            f"CHECK: SHAFT REARWARD AS {s('knob-stack-fitted', 1)}, THE "
+            f"{s('knob-stack-fitted', 5)} GAP READS {knob_window} ON FEELERS "
+            f"{row_cite('knob-end-float')}.",
+            "CHECK: SHAFT HELD, THE CUP DOES NOT TURN OR SLIDE ON THE JOURNAL BY HAND.",
+            f"IF BOTH CHECKS PASS, SKIP {s('collar-shoulder-seated', 15)}-"
+            f"{s('collar-shoulder-seated', 18)}.",
+            knob_cup_off[0],
+            knob_cup_off[1],
+            "CLEAN THE COMPOUND OFF THE JOURNAL END AND OUT OF ITS TAP.",
+            f"REPEAT {s('knob-stack-fitted', 2)}-{s('knob-stack-fitted', 7)} WITH A NEW "
+            f"CUP AND {n['pd-vn-transgear-knob-cup-screw']} SCREW, THEN FROM "
+            f"{s('collar-shoulder-seated', 6)}.",
             f"FIT THE {knob} ON THE DRIVE DOWELS.",
             f"TIGHTEN THE {n['pd-transgear-thumbnut']} THUMBNUT BY HAND ON THE "
             "COLLAR'S PILOT. IT CLAMPS ONLY: NEVER TURN IT TO DRIVE THE KNOB.",
@@ -3574,13 +3571,17 @@ def _step_text(
             # #2629 (machinist rule 22): a pass exit to the platen's refit, so
             # the re-face branch after it needs no carried condition.
             f"IF {s('collar-disc-air-inspected', 3)} PASSES, SKIP "
-            f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 16)}.",
+            f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 18)}.",
             "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0).",
             knob_stack_off,
+            # The pressed collar overlaps the disc, so the cluster comes off
+            # only with the shaft out (#3902).
+            knob_cup_off_cited,
+            knob_shaft_out,
             f"STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
             f"{s('disc-cluster-hung', 1)}), KEEPING ITS SHIMS.",
             f"SLIDE THE HUB AND DISC OFF THE {n['pd-transgear-feed-pinion']} NOSE "
-            f"AS ONE, THEIR SCREWS LEFT IN, THE {hub_pin} PIN RIDING THE FLAT.",
+            f"AS ONE, THEIR SCREWS LEFT IN, THE {hub_screw} SCREW SLACKENED.",
             # The feeler check carries every feeler-accepted collar-air source:
             # the MHA-PD-10 step face (Q1 C), the MHA-PD-17 spigot end ⊥ .001
             # (owner ruling 2026-11-08 (Pedro), #2144 item 3.2) and the
@@ -3602,15 +3603,14 @@ def _step_text(
             f"{s('collar-disc-air-inspected', 5)} READING; "
             f"THE {n['pd-transgear-disc-hub']} SPIGOT END SEATS ON IT, SO HUB AND "
             "DISC SET BACK BY THAT AMOUNT.",
-            "SLIDE THE HUB'S BORE BACK ON THE BOSS, ITS PIN RIDING THE FLAT, SPIGOT "
-            "TO THE STEP FACE, MATCH MARKS TOGETHER.",
+            f"REFIT THE HUB AND DISC ON THE BOSS AS {s('disc-cluster-assembled', 1)}-"
+            f"{s('disc-cluster-assembled', 3)}.",
             f"REPEAT {s('disc-taps-transferred', 1)} AND "
             f"{s('disc-taps-transferred', 12)}-{s('disc-taps-transferred', 16)}.",
             "RE-DRILL THE HUB'S OIL HOLE INTO THE SLEEVE'S HOLE, AS STEP "
             f"{steps.step_number('oil-hole-drilled')}.",
             f"REPEAT STEPS {steps.step_number('disc-cluster-hung')}-"
-            f"{steps.step_number('disc-cluster-shimmed')} AND "
-            f"{steps.step_number('collar-shoulder-seated')}.",
+            f"{steps.step_number('disc-cluster-shimmed')} AND {knob_shaft_refit}.",
             f"REPEAT {s('collar-disc-air-inspected', 2)}-"
             f"{s('collar-disc-air-inspected', 3)}.",
             # #3107 (Codjiflo P3 on 3e6318a026): each re-face takes the read
@@ -3618,13 +3618,14 @@ def _step_text(
             f"IF {s('collar-disc-air-inspected', 3)} STILL FAILS, REPEAT FROM "
             f"{s('collar-disc-air-inspected', 5)}.",
             f"REFIT THE PLATEN PER {s('platen-hung', 9)}-{s('guide-locks-set', 3)}.",
-            f"IF {s('collar-disc-air-inspected', 10)} RE-FACED THE STEP, REPEAT "
+            f"IF {s('collar-disc-air-inspected', 12)} RE-FACED THE STEP, REPEAT "
             f"{s('loaded-rack-geometry-checked', 1)}-"
             f"{s('loaded-rack-geometry-checked', 4)}.",
         ),
         "fitup-accepted": (
-            f"CHECK, IN STEP {pose}'S POSE: THE {knob_short}'S FRONT FACE STANDS "
-            f"{steps.OFFSET_ACCEPT_TEXT} FORWARD OF THE {crank_short}'S FRONT FACE "
+            f"CHECK, IN STEP {pose}'S POSE, THE {knob}, HELD BACK ON ITS SEAT: ITS "
+            f"FRONT FACE STANDS {steps.OFFSET_ACCEPT_TEXT} FORWARD OF THE "
+            f"{crank_short}'S FRONT FACE "
             f"(STRAIGHTEDGE AND FEELERS) {row_cite('offset-accept')}.",
             f"CHECK: KNOB END FLOAT {knob_window} {row_cite('knob-end-float')}.",
             # #2615: the knob wheel rides the collar's drive dowels and the nut
@@ -3646,32 +3647,30 @@ def _step_text(
             # follow-on sub-steps carry its check.
             "IF EVERY CHECK PASSES, GO TO STEP "
             f"{steps.step_number('chain-closed')}.",
-            # A collar refaced at step 31 comes off with the thumbnut and the
-            # knob first, and every step it sets is then redone (machinist
-            # review of ab77adcbac).
+            # The pressed pair leaves the bush as one with the cup off. A
+            # wrong offset needs a collar faced again, so the pair is renewed
+            # (never pressed apart, owner ruling 2026-11-29, #3902); a wrong
+            # float needs only a new cup (#2425).
             f"IF {s('fitup-accepted', 0)} OR {s('fitup-accepted', 1)} FAILS, "
             f"{knob_stack_off}",
-            f"FOR {s('fitup-accepted', 0)}, REPEAT STEPS "
-            f"{steps.step_number('collar-rear-faced-to-fit')}-"
-            f"{steps.step_number('fitup-accepted')}.",
-            f"FOR {s('fitup-accepted', 1)}, {knob_cup_off_cited}",
-            f"FOR {s('fitup-accepted', 1)}, {knob_shaft_out}",
-            # The shaft is sound; only the cup, faced to its stand-out, and
-            # its screw are renewed (#2425).
-            f"FOR {s('fitup-accepted', 1)}, REPEAT STEP "
-            f"{steps.step_number('knob-stack-fitted')} WITH A NEW "
-            f"{n['pd-transgear-knob-cup']} CUP AND "
-            f"{n['pd-vn-transgear-knob-cup-screw']} SCREW, THEN FROM STEP {pose}.",
-            f"IF {s('fitup-accepted', 2)} FAILS, REPEAT FROM STEP "
-            f"{steps.step_number('collar-shoulder-seated')}.",
+            f"FOR EITHER, {knob_cup_off_cited}",
+            f"FOR EITHER, {knob_shaft_out}",
+            f"FOR {s('fitup-accepted', 0)}, RENEW THE PAIR AS "
+            f"{s('collar-shoulder-seated', 4)}.",
+            f"FOR {s('fitup-accepted', 1)}, REPEAT {knob_shaft_refit}, THEN FROM "
+            f"STEP {steps.step_number('fitup-accepted')}.",
+            f"IF {s('fitup-accepted', 2)} FAILS, REFIT THE {knob_short} AND THUMBNUT "
+            f"AS {s('collar-shoulder-seated', 19)}-{s('collar-shoulder-seated', 20)}.",
             f"IF {s('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO {pivot_remedied}.",
-            f"IF A {s('hanger-pivoted', 12)}-{s('hanger-pivoted', 14)} CHECK THEN FAILS, DO "
-            f"{s('fitup-mesh-remedied', 6)} AND {s('fitup-mesh-remedied', 17)}-"
-            f"{s('fitup-mesh-remedied', 21)}.",
+            f"IF A {s('hanger-pivoted', 12)}-{s('hanger-pivoted', 14)} CHECK THEN FAILS, "
+            f"DO {s('collar-disc-air-inspected', 6)}-{s('collar-disc-air-inspected', 8)}, "
+            f"THEN {s('fitup-mesh-remedied', 16)}-{s('fitup-mesh-remedied', 20)}.",
             f"FOR {s('fitup-accepted', 5)}, REPEAT {s('hook-pin-hole-match-drilled', 8)}-"
             f"{s('hook-pin-hole-match-drilled', 10)}, THEN FROM STEP {pose}.",
-            f"IF {s('fitup-accepted', 7)} OR {s('fitup-accepted', 8)} FAILS, REPEAT "
-            f"STEP {steps.step_number('disc-cluster-shimmed')}, THEN FROM STEP "
+            f"IF {s('fitup-accepted', 7)} OR {s('fitup-accepted', 8)} FAILS, DO "
+            f"{s('collar-disc-air-inspected', 6)}-{s('collar-disc-air-inspected', 8)}.",
+            f"FOR EITHER, REPEAT STEP {steps.step_number('disc-cluster-shimmed')} AND "
+            f"{knob_shaft_refit}, THEN FROM STEP "
             f"{steps.step_number('collar-disc-air-inspected')}.",
             f"IF {s('fitup-accepted', 9)} FAILS, REPEAT STEP "
             f"{steps.step_number('collar-disc-air-inspected')}.",
@@ -3707,8 +3706,8 @@ def _step_text(
             f"OPEN THE {n['pd-vn-chain-connecting-link']} LINK.",
             "LIFT THE CHAIN OFF.",
             knob_stack_off,
-            f"REPEAT STEPS {steps.step_number('collar-rear-faced-to-fit')}-"
-            f"{steps.step_number('chain-run-accepted')}.",
+            f"AS FOR A FAILED {s('fitup-accepted', 0)}, DO {s('fitup-accepted', 12)}-"
+            f"{s('fitup-accepted', 14)}.",
             # As shipped: latched, the feed in mesh (delegated ruling
             # 2026-11-07 (Main), no precedent; owner review #2144; pending
             # owner confirmation).
@@ -3811,7 +3810,7 @@ def setting_table_rows(
         ),
         "reducer-shake": (
             f"{s('arm-plate-located', 13)}, {s('arm-plate-screws-cut', 1)}, "
-            f"{s('fitup-pose-set', 8)}",
+            f"{s('fitup-pose-set', 5)}",
             "DISC SHAKE AT THE TIP OF THE TOOTH IN MESH",
             f"THE NEEDLE MOVES, {steps.inch_max_text(REDUCER_SHAKE_MAX_MM, 3)}",
             f"DIAL INDICATOR, {REDUCER_DIAL_STATIONS} PLACES",
@@ -3876,10 +3875,10 @@ def setting_table_rows(
             "TEST INDICATOR, HEIGHT GAUGE",
         ),
         "offset-set": (
-            s("collar-rear-faced-to-fit", 3),
-            offset,
+            s("collar-rear-faced-to-fit", 4),
+            "COLLAR BODY: DEPTH LESS PLATE, PLUS",
             collar.FIT_UP_OFFSET_SET_TEXT,
-            "STRAIGHTEDGE AND FEELERS",
+            "MICROMETER",
         ),
         "offset-accept": (
             s("fitup-accepted", 0),
@@ -3900,7 +3899,7 @@ def setting_table_rows(
             "FEELER",
         ),
         "knob-end-float": (
-            f"{s('knob-stack-fitted', 5)}, {s('knob-stack-fitted', 14)}, "
+            f"{s('knob-stack-fitted', 5)}, {s('collar-shoulder-seated', 12)}, "
             f"{s('fitup-accepted', 1)}",
             f"KNOB END FLOAT, CUP TO {n['pd-transgear-knob-bush']} REAR FACE",
             KNOB_END_FLOAT_WINDOW,

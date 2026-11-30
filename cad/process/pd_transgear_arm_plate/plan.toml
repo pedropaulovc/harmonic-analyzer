@@ -19,7 +19,7 @@
 # round, the two tapers and the top edge with the 3/8 in end mill's side,
 # through into the spoil block: the whole waste goes to chips, the side edges
 # stay as supplied. Setup 3, bench: free the plate from the tape, then
-# chamfer K's face-A mouth .015 x 45° by hand with the owned deburring set's
+# chamfer K's face-A mouth .02 x 45° by hand with the owned deburring set's
 # RD16.5 RotoDrive 90° countersink, checked with the .450 pin (delegated
 # ruling 2026-11-22, Main, owner review #2144: option C; the owner may
 # overrule to re-bonding face A up on the spoil block). Setup 4, bench:
@@ -31,7 +31,7 @@
 # countersink (Noga_Deburring-2017.pdf, noga.com: p.27 blade table, RD16.5 /
 # BC1651, range 1-16.5 mm, angle 90°; p.53 lists RD16.5 in SP1007). Its
 # 1-16.5 mm (.039-.650) range spans K's .4385 mouth and the chamfer's
-# Ø.4585-.4785 rim; 90° is the chamfer's 45° each side. Nothing to buy.
+# Ø.4585-.4985 rim; 90° is the chamfer's 45° each side. Nothing to buy.
 #
 # Not made here (the feature export's made_at, MHA-PD-00): the two Ø.1260
 # locating holes are match-drilled #32 with MHA-PD-18 and reamed at assembly
@@ -253,9 +253,9 @@ screw_2_y_mm = 4.125
 # faced rear face (cam.py).
 sink_dia_mm = 7.9248
 sink_tip_mm = 0.4456
-# The press hole's chamfer (Setup 3, by hand at the bench): .015 x 45°, rim
-# Ø.4685 (chamfer_rim_dia_mm, cam.py).
-chamfer_rim_dia_mm = 11.8999
+# The press hole's chamfer (Setup 3, by hand at the bench): .02 x 45°, rim
+# Ø.4785 (chamfer_rim_dia_mm, cam.py).
+chamfer_rim_dia_mm = 12.1539
 # Speeds and feeds. The 3/8 in end mill: shop
 # settings.endmill-carbide-3fl-3-8-1018-cf, 2800 rpm, .0025 in/tooth x 3 =
 # 21.0 in/min (cam.py recomputes both). Holes: LittleMachineShop "Cutting
@@ -315,13 +315,13 @@ sink_pin_depth_mid_mm = 0.9058
 # K's chamfer rim: Ø.4385 plus twice the leg's band. The check: a .450 pin
 # (over the largest K the reamer is modelled to cut, under the smallest rim)
 # stands in the chamfer; its end sits half the rim less the pin below face
-# A. Its band is the sheet's .010-.020 leg on the printed Ø.4385 (.00425 to
-# .01425), no tighter than the drawing (traveler review r5, rule T15).
+# A. Its band is the sheet's .01-.03 leg on the printed Ø.4385 (.00425 to
+# .02425), no tighter than the drawing (traveler review r5, rule T15).
 chamfer_rim_min_mm = 11.6459
-chamfer_rim_max_mm = 12.1539
+chamfer_rim_max_mm = 12.6619
 chamfer_pin_dia_mm = 11.43
 chamfer_pin_depth_min_mm = 0.10795
-chamfer_pin_depth_max_mm = 0.36195
+chamfer_pin_depth_max_mm = 0.61595
 
 [[tools]]
 id = "em"
@@ -689,7 +689,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
-instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .015 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
+instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .02 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's miked length, is where its end sits."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
 

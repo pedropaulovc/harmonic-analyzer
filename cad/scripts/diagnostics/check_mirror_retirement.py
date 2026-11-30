@@ -1111,7 +1111,7 @@ expect(
 for i, (x, y) in enumerate(p.KNOB_DRIVE_PIN_XY):
     expect(
         PD,
-        f"pd-vn-transgear-knob-drive-pin-{i + 1}",
+        f"sh-vn-sprocket-drive-pin-{i + 1}",
         [x, y, p.KNOB_DRIVE_PIN_Z0],
         p.ROT_X_NEG90,
         f"knob drive pin {i + 1}",

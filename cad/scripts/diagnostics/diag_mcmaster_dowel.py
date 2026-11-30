@@ -5,11 +5,11 @@ headless browser (dt-logs transgear-evidence/mcmaster-skus.md R6): alloy
 steel, unplated, diameter +0.0001 to +0.0003 in over nominal, end shape
 "Round x Chamfer".  The pages state neither the end radius nor the chamfer.
 
-98381A433 and 98381A434 have no vendor .SLDPRT, so the recipe models them as
-the plain nominal cylinder (the ``diag_build_98296A027`` convention for
-unstated end forms) rather than inventing either end, and their standalone
-runs (``diag_build_98381A43*.py``) are catalog-only: they build the recipe,
-check the solid and save it under cad/out/reference.
+98381A433 has no vendor .SLDPRT, so the recipe models it as the plain
+nominal cylinder (the ``diag_build_98296A027`` convention for unstated end
+forms) rather than inventing either end, and its standalone run
+(``diag_build_98381A433.py``) is catalog-only: it builds the recipe, checks
+the solid and saves it under cad/out/reference.
 
 98381A473 (1/8 x 3/4) has a user-supplied vendor model
 (``cad/references/mcmaster/98381A473.SLDPRT``, harvested 2026-09-30 on amet

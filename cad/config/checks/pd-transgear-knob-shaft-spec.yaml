@@ -1,10 +1,36 @@
 # MHA-PD-08's checks (tolerance-policy.md, "Checks in spec modules and
 # tests"; cad/scripts/check_register.py). Entered for the journal's root
-# at the pinion's rear face (owner audit 2026-11-29, inside-corner seats).
+# at the pinion's rear face (owner audit 2026-11-29, inside-corner seats)
+# and the knurled band (owner ruling 2026-11-29 (#3902, operation video
+# 2:07/3:35)).
 checks:
   - id: C-01
     check: "MHA-PD-15's bore mouth rides MHA-PD-08's journal root"
     kind: gap
     reason: "the ring's bore edge rides the root and tilts"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): a 45° chamfer of leg c clears a root fillet of radius r once c >= r (the ring's bore pushed onto the journal leaves no radial clearance); MHA-PD-15's .006 MIN mouths (pd_transgear_knob_thrust_ring_spec.BORE_MOUTH_CHAMFER_LIMITS) against JOURNAL_CORNER_RADIUS_MAX, R.004, the sharp-nose tool's corner (cad/config/shop-equipment tools.lathe-tool-sharp-nose); JOURNAL_ROOT_MOUTH_MARGIN, .002, at least the shop's .001 size reading (tolerance-policy.md)"
+    basis: worst_case
+  - id: C-02
+    check: "the finite stock cutter enters the knurl or the stud"
+    kind: gap
+    reason: "the gear cutter's run-out nicks the knurl or thread"
+    source: "#3902 (stud major .250 clears the 15T root); pd_transgear_knob_shaft_spec.KNURL_CUTTER_AIR_MIN (.0009: the 15T's least exact root, ROOT_DIA_EXACT_MIN, less the crests' analysis maximum KNURL_DIA_MAX .2540, their KNURL_TOTAL_RUNOUT to A, the tooth-space TIR and the profile geometry error) and STUD_CUTTER_AIR_MIN (.0045, the largest 1/4-20 UNC-2A blank). The knurl's raw crests (about Ø.259 before they are turned) stand in the cutter's path, so the teeth are cut after the crests are turned to the collar's bore"
+    basis: worst_case
+  - id: C-03
+    check: "the finite stock cutter enters a front neck corner"
+    kind: gap
+    reason: "the gear cutter's run-out cuts into the neck corner"
+    source: "pd_transgear_knob_shaft_spec.FRONT_NECK_AIR_MIN (.019): the 15T's least exact root less the neck's .XX-row largest Ø.21, its R.004 MAX corner, half the knurl's runout and the tooth-space TIR"
+    basis: worst_case
+  - id: C-04
+    check: "the front neck leaves the knurl wheel no run-out"
+    kind: gap
+    reason: "the wheel's edge rolls a ridge against F"
+    source: "owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the straight wheel (Travers 30-901-240, 1/2 x 3/16, 40 pitch) is set with its rear edge .005 in front of F, inside the shortest .025 neck; the neck's largest Ø.21 (FRONT_RELIEF_DIA_MAX) stays under the .247 knurl blank (KNURL_BLANK_DIA), so the wheel's edge rolls no crest at F. Its front edge (F + .1925) ends inside the relief at the thread end's shortest station (.200), .0075 clear (test_pd_transgear_knob_shaft_drawing.test_the_knurl_wheel_ends_inside_the_relief)"
+    basis: worst_case
+  - id: C-05
+    check: "MHA-PD-08 thread relief must separate the knurl and full thread"
+    kind: gap
+    reason: "the thumbnut runs onto the knurl before it clamps"
+    source: "pd_transgear_knob_shaft_spec.RELIEF_WIDTH_MIN (.10: the thread end's .XX low limit, .20, less the knurl front's high limit, .10)"
     basis: worst_case

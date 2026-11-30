@@ -482,15 +482,16 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
                 6.35,
                 second_number=None,
             ),
-            # CONTRACT-crank: 2x MHA-DT-VN-67 3/32 dowel (2.38125) pressed into
-            # MHA-DT-11's .0930 (2.3622) reamed collar holes, 3.95 deep.
+            # CONTRACT-crank: 2x MHA-SH-VN-60 3/32 dowel (2.38125) pressed through
+            # MHA-DT-11's .0930 (2.3622) reamed collar holes, 2.3625 behind the
+            # seat face (owner ruling 2026-11-29, #3902).
             **_expected_numbered_pairs(
-                "dt-vn-crank-seat-drive-pin",
+                "sh-vn-sprocket-drive-pin",
                 range(1, 3),
                 "dt-crankshaft",
                 2.38125,
                 2.3622,
-                3.95,
+                2.3625,
             ),
         },
         "fr-frame": {
@@ -752,31 +753,26 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
             frozenset(("pd-vn-transgear-arm-plate-screw-2", "pd-transgear-arm-plate-1")): (
                 1.10 * 0.00809042475
             ),
-            # #8-32 nut on the collar's pilot, the collar's rear face on actual F:
-            # 23.876 - 6.1722 (the .243 nominal collar) - 2.9016 of the
-            # Ø4.064 (.160) stud's thread blank.
+            # MHA-PD-13's 1/4-20 tap drill (#7, 5.105) on MHA-PD-08's Ø6.223
+            # thread blank: 19.558 - 3.2004 (the .126 nominal collar) - 2.9016
+            # (the nut's seat in front of it) (owner ruling 2026-11-29, #3902).
             frozenset(
                 ("pd-transgear-thumbnut-1", "pd-transgear-knob-shaft-1")
-            ): _annulus_limit(4.064, 3.454, 23.876 - 6.1722 - 2.9016),
-            # MHA-PD-VN-54 3/32 x 3/16 dowels pressed 2.3625 into MHA-PD-22's .0930 reams.
+            ): _annulus_limit(6.223, 5.105, 19.558 - 3.2004 - 2.9016),
+            # MHA-SH-VN-60 3/32 x 3/16 dowels pressed 2.3625 into MHA-PD-22's .0930 reams.
             **_expected_numbered_pairs(
-                "pd-vn-transgear-knob-drive-pin",
+                "sh-vn-sprocket-drive-pin",
                 range(1, 3),
                 "pd-transgear-drive-collar",
                 2.38125,
                 2.3622,
                 2.3625,
             ),
-            # #2409: MHA-PD-VN-69 1/16 x 5/16 key pin pressed along the hub's
-            # .0615 chord ream over its whole length.
+            # #3902: MHA-PD-VN-73 #0-80 x 5/32 set screw, plain at its major in
+            # the hub's tap cut at the 3/64 drill, over its whole length.
             frozenset(
-                ("pd-vn-transgear-hub-key-pin-1", "pd-transgear-disc-hub-1")
-            ): _annulus_limit(1.5875, 1.5621, 7.9375),
-            # #2409: MHA-PD-VN-70 1/16 pin in the collar's .0615 blind ream,
-            # faced flush with the .243 model collar: 4.1402 long.
-            frozenset(
-                ("pd-vn-transgear-collar-flat-pin-1", "pd-transgear-drive-collar-1")
-            ): _annulus_limit(1.5875, 1.5621, 4.1402),
+                ("pd-vn-transgear-hub-set-screw-1", "pd-transgear-disc-hub-1")
+            ): _annulus_limit(1.524, 1.191, 3.96875),
         },
         "ha-harmonic-analyzer": {
             # Exact nested bearing contacts, NOT manufactured interference.

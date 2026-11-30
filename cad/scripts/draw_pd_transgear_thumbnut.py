@@ -3,17 +3,20 @@ r"""Create the manufacturing drawing for the transgear thumbnut (MHA-PD-13).
 The nut lies as it sits in the lathe, axis horizontal (drawing-guidelines.md
 rule 11; machinist review round 4).  The face view is the ``*Top``
 orientation turned a quarter, looking at the dished front face: it carries
-the native #8-32 UNC-2B through-thread callout and the cutting line, and
+the native 1/4-20 UNC-2B through-thread callout and the cutting line, and
 stands left of section A-A on one horizontal centreline, the rim end's view
 beside the rim end (third angle; knob-cup layout). Both entry cones print as one
-countersink callout in symbol form (``⌵ Ø.18 MAX X 90°  BOTH ENDS``,
+countersink callout in symbol form (``⌵ Ø.27 MAX X 90°  BOTH ENDS``,
 rule 26): the model-owned MAX diameter and the included angle.
 Section A-A uses the Front plane through the axis and two knurl crests, so the
-knurl diameter, the head, waist and flange, the overall length and the
-flange length from the seat face (the waist is their remainder) and the
-dish's rim and floor diameters and its depth to the floor print
-on solid cut edges.  No roughness symbol: the seat face clamps the wheel
-(drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).
+knurl diameter, the head's rear face and the overall length from the seat
+face, the concave neck (owner ruling 2026-11-29 (#3902, operation video
+2:07/3:35): its seat and waist diameters and its arc's reference radius) and
+the dish's rim and floor diameters and its depth to the floor print on solid
+cut edges.  The waist's wall over the thread, under the rule 17 target, is
+stated once as a sheet note (rule 20).  No roughness symbol: the seat face
+clamps the wheel (drawing-guidelines.md rule 6 (roughness symbols only where
+a surface runs, slides or locates)).
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
+    add_note,
     auto_center_marks,
     dimension_name,
     place_view,
@@ -55,6 +59,7 @@ from _gear_drawing_entities import visible_circle_edge
 from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
+from _gtol_torus import TorusFace
 from _hole_callout_thread_class import omit_title_block_thread_class
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
@@ -76,8 +81,6 @@ from pd_transgear_thumbnut_spec import (
     DISH_FLOOR_Y,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
-    FLANGE_DIA,
-    FLANGE_LENGTH,
     HEAD_DIA,
     HEAD_REAR_Y,
     KNURL_CALLOUT,
@@ -86,13 +89,21 @@ from pd_transgear_thumbnut_spec import (
     KNURL_ROOT_DIA,
     KNURL_TEETH,
     KNURL_TPI,
+    NECK_CENTRE,
+    NECK_RADIUS,
+    NECK_RADIUS_PREFIX,
+    NECK_RADIUS_SUFFIX,
     OVERALL_LENGTH,
     RIM_Y,
+    SEAT_DIA,
     TAP_DRILL_DIA,
     TAP_SPEC,
     THREAD,
     UNIT,
     WAIST_DIA,
+    WAIST_WALL_NOTE,
+    WAIST_WALL_WORST,
+    WAIST_Y,
 )
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -111,7 +122,7 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø.81 × .63 nut: 3:1 leaves room round the section for its nine
+# A Ø.81 × .55 nut: 3:1 leaves room round the section for its nine
 # dimensions and the knurl callout on the landscape sheet.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
@@ -153,9 +164,9 @@ HEAD_BOTTOM = _section_y(-HEAD_DIA / 2.0)
 # SolidWorks places a horizontal dimension line ~2.9 mm below its text anchor,
 # so length anchors sit DIM_LINE_BELOW_TEXT above each target lane.
 DIM_LINE_BELOW_TEXT = 0.0029
-# The baseline lengths' lines above the knurl, from the seat face: flange
-# (inner), the head's rear face, the overall length (outer).
-LENGTH_LANES = (0.009, 0.019, 0.029)
+# The baseline lengths' lines above the knurl, from the seat face: the
+# head's rear face (inner), the overall length (outer).
+LENGTH_LANES = (0.009, 0.019)
 
 
 def _length_anchor(station_mm: float, lane: float) -> tuple[float, float]:
@@ -168,22 +179,44 @@ def _length_anchor(station_mm: float, lane: float) -> tuple[float, float]:
 
 
 # HeadDia, DishDia, and DishFloorDia sit left of the rim (staggered vertically
-# with nested extension lines). FlangeDia and WaistDia sit centered on their
-# cuts with text below the part so extension lines do not cross adjacent
-# hatching. CountersinkDia sits right of the seat face; DishDepth below rim.
+# with nested extension lines). The neck's two diameters print across their
+# own stations with their text below the part: the seat Ø just inside the
+# seat face, its extension lines in the neck's hollow, and the waist Ø at
+# the waist; the seat's text above the waist's.  CountersinkDia sits right
+# of the seat face; DishDepth below the rim.
 HEAD_DIA_LINE_X = RIM_X - 0.054
 DISH_DIA_LINE_X = RIM_X - 0.018
 DISH_FLOOR_DIA_LINE_X = RIM_X - 0.008
-FLANGE_TEXT_Y = _section_y(-FLANGE_DIA / 2.0) - 0.010
+# The seat Ø's line, model mm in from the seat face: past the rear
+# countersink's cone, short of the waist.
+SEAT_DIA_STATION = 1.0
+SEAT_TEXT_Y = _section_y(-SEAT_DIA / 2.0) - 0.010
 WAIST_TEXT_Y = HEAD_BOTTOM - 0.010
 CSK_LINE_X = SEAT_X + 0.008
 CSK_TEXT_Y = HEAD_BOTTOM - 0.021
+# The neck radius's text inside the arc's circle, in the hollow above the
+# neck: NECK_RADIUS_TEXT_MM from the arc's centre, NECK_RADIUS_TEXT_DEG off
+# the line through the waist toward the seat, so its leader meets the arc
+# beside the waist Ø's arrow, not on it.
+NECK_RADIUS_TEXT_MM = 2.5
+NECK_RADIUS_TEXT_DEG = 10.0
 
 
-def _stem_dia_anchor(lo_mm: float, hi_mm: float, text_y: float) -> tuple[float, float]:
-    """Text anchor whose vertical dimension line runs mid-way along a stem
-    feature, its text below the part at ``text_y``."""
-    return (_section_x((lo_mm + hi_mm) / 2.0), text_y)
+def _neck_dia_anchor(station_mm: float, text_y: float) -> tuple[float, float]:
+    """Text anchor whose vertical dimension line crosses the neck at
+    ``station_mm``, its text below the part at ``text_y``."""
+    return (_section_x(station_mm), text_y)
+
+
+def _neck_radius_anchor(distance_mm: float, degrees: float) -> tuple[float, float]:
+    """Sheet point ``distance_mm`` from the upper neck arc's centre, turned
+    ``degrees`` from the axis-ward line through the waist toward the seat."""
+    centre_r, centre_y = NECK_CENTRE
+    angle = math.radians(degrees)
+    return (
+        _section_x(centre_y - distance_mm * math.sin(angle)),
+        _section_y(centre_r - distance_mm * math.cos(angle)),
+    )
 
 
 # Section A-A's caption hangs under the cone diameter's two rows.
@@ -195,16 +228,16 @@ SECTION_KEEP = {
     "DishDia": (DISH_DIA_LINE_X, SECTION_CENTER[1] - 0.006),
     "DishFloorDia": (DISH_FLOOR_DIA_LINE_X, SECTION_CENTER[1] + 0.006),
     "DishDepth": (RIM_X - 0.004, HEAD_BOTTOM - 0.016),
-    "FlangeLength": _length_anchor(FLANGE_LENGTH, LENGTH_LANES[0]),
-    "HeadRearY": _length_anchor(HEAD_REAR_Y, LENGTH_LANES[1]),
-    "OverallLength": _length_anchor(OVERALL_LENGTH, LENGTH_LANES[2]),
-    "FlangeDia": _stem_dia_anchor(0.0, FLANGE_LENGTH, FLANGE_TEXT_Y),
-    "WaistDia": _stem_dia_anchor(FLANGE_LENGTH, HEAD_REAR_Y, WAIST_TEXT_Y),
+    "HeadRearY": _length_anchor(HEAD_REAR_Y, LENGTH_LANES[0]),
+    "OverallLength": _length_anchor(OVERALL_LENGTH, LENGTH_LANES[1]),
+    "SeatDia": _neck_dia_anchor(SEAT_DIA_STATION, SEAT_TEXT_Y),
+    "WaistDia": _neck_dia_anchor(WAIST_Y, WAIST_TEXT_Y),
+    "NeckRadius": _neck_radius_anchor(NECK_RADIUS_TEXT_MM, NECK_RADIUS_TEXT_DEG),
     "CountersinkDia": (CSK_LINE_X, CSK_TEXT_Y),
 }
 # Keep arrows inside on wide spans so arrowheads do not extend past the seat
 # face or under the wide knurl callout.
-ARROWS_INSIDE = ("FlangeLength", "HeadRearY", "HeadDia")
+ARROWS_INSIDE = ("HeadRearY", "HeadDia")
 _DIM_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 # The native caption's top centre, under the countersink callout.
 SECTION_CAPTION_XY = (SECTION_CENTER[0], HEAD_BOTTOM - CAPTION_BELOW_HEAD)
@@ -217,10 +250,17 @@ DIMENSION_CALLOUTS_ABOVE = {"HeadDia": KNURL_CALLOUT}
 # the cone half-angle the part marks is not printed separately.  A custom
 # prefix replaces the native Ø glyph, so it carries SolidWorks' own token.
 DIMENSION_CALLOUTS_BELOW = {"CountersinkDia": "BOTH ENDS"}
-DIMENSION_PREFIXES = {"CountersinkDia": "<HOLE-SINK><MOD-DIAM>"}
+DIMENSION_PREFIXES = {
+    "CountersinkDia": "<HOLE-SINK><MOD-DIAM>",
+    "NeckRadius": NECK_RADIUS_PREFIX,
+}
+# The neck's radius is the form tool's, fixed by the two diameters and the
+# neck's length: a reference in parentheses (rule 10), its own "R" carried
+# in the prefix the custom text replaces.
 DIMENSION_SUFFIXES = {
     "HeadDia": KNURL_DIA_SUFFIX,
     "CountersinkDia": f"{CSK_DIA_SUFFIX} X {CSK_INCLUDED_ANGLE_DEG:.0f}°",
+    "NeckRadius": NECK_RADIUS_SUFFIX,
 }
 _DIMENSION_TEXT_PREFIX = 1  # swDimensionTextParts_e.swDimensionTextPrefix
 _DIMENSION_TEXT_SUFFIX = 2  # swDimensionTextParts_e.swDimensionTextSuffix
@@ -251,8 +291,13 @@ AXIS_OVERSHOOT_MM = 1.0
 # Feature-export declarations in model frame (axis +Y, seat datum face at
 # y = 0, rim at y = OVERALL_LENGTH; spans are model-Y extents). Turned sizes
 # use .XX, tap drill uses DRILLED HOLES, countersink half-angle uses angular
-# tolerance, countersink OD is MAX. No manufacturing notes appear on sheet.
-DRAWING_NOTES = ""
+# tolerance, countersink OD is MAX.  The sheet's one note states the waist's
+# wall over the thread (rule 20; owner ruling 2026-11-29 (#3902) 1/4-20
+# stud), under the name export_features reads a drawing's notes by.
+DRAWING_NOTES = WAIST_WALL_NOTE
+# Top-left of the note, under the face view, clear of the views and inside
+# the left border.
+NOTES_XY = (0.016, 0.085)
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_thumbnut"
 _KEEP = (_SELF, "SECTION_KEEP")
@@ -295,9 +340,9 @@ part_metadata(
         "OVERALL_LENGTH",
         "HEAD_DIA",
         "HEAD_REAR_Y",
-        "FLANGE_DIA",
-        "FLANGE_LENGTH",
+        "SEAT_DIA",
         "WAIST_DIA",
+        "NECK_RADIUS",
         "DISH_DIA",
         "DISH_FLOOR_DIA",
         "DISH_DEPTH",
@@ -365,64 +410,65 @@ requirement(
     },
     precision={"dia": _P["HeadDia"]},
 )
+# The concave neck (owner ruling 2026-11-29 (#3902, operation video
+# 2:07/3:35)): one toroidal face, the arc revolved about the axis, from the
+# seat face to the head's rear face.  Its least diameter is the waist (the
+# smallest the neck is turned); the seat Ø is the arc's end on the seat face;
+# the radius is the form's, a reference; the waist's wall over the thread is
+# the sheet's note (rule 20).
 requirement(
-    "step_flange",
+    "step_neck",
     kind="diameter",
-    faces=(CylinderFace(FLANGE_DIA),),
-    requirements=("dia",),
-    fields={
-        "axis": ([0.0, 1.0, 0.0], ("FLANGE_DIA",)),
-        "at": ([0.0, 0.0, 0.0], ("FLANGE_DIA",)),
-        "span": ([0.0, FLANGE_LENGTH], ("FLANGE_LENGTH",)),
-        "dia": (
-            limits(FLANGE_DIA, _P["FlangeDia"], unit=UNIT),
-            ("FLANGE_DIA", "UNIT", _KEEP),
-        ),
-        "dia_nominal": (FLANGE_DIA, ("FLANGE_DIA",)),
-    },
-    precision={"dia": _P["FlangeDia"]},
-)
-requirement(
-    "step_waist",
-    kind="diameter",
-    faces=(CylinderFace(WAIST_DIA),),
-    requirements=("dia",),
+    faces=(TorusFace(NECK_CENTRE[0], NECK_RADIUS),),
+    requirements=("dia", "seat_dia", "radius_ref", "wall_min"),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("WAIST_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("WAIST_DIA",)),
-        "span": ([FLANGE_LENGTH, HEAD_REAR_Y], ("FLANGE_LENGTH", "HEAD_REAR_Y")),
+        "span": ([0.0, HEAD_REAR_Y], ("HEAD_REAR_Y",)),
+        "profile": ("concave_arc", ("NECK_CENTRE", "NECK_RADIUS")),
         "dia": (
             limits(WAIST_DIA, _P["WaistDia"], unit=UNIT),
             ("WAIST_DIA", "UNIT", _KEEP),
         ),
         "dia_nominal": (WAIST_DIA, ("WAIST_DIA",)),
+        "dia_at": (WAIST_Y, ("WAIST_Y",)),
+        "seat_dia": (
+            limits(SEAT_DIA, _P["SeatDia"], unit=UNIT),
+            ("SEAT_DIA", "UNIT", _KEEP),
+        ),
+        "seat_dia_nominal": (SEAT_DIA, ("SEAT_DIA",)),
+        "radius_ref": (
+            NECK_RADIUS,
+            ("NECK_RADIUS", "NECK_RADIUS_PREFIX", "NECK_RADIUS_SUFFIX", _KEEP),
+        ),
+        "wall_min": (
+            WAIST_WALL_WORST,
+            ("WAIST_WALL_WORST", "WAIST_WALL_NOTE", (_SELF, "DRAWING_NOTES")),
+        ),
     },
-    precision={"dia": _P["WaistDia"]},
+    precision={
+        "dia": _P["WaistDia"],
+        "seat_dia": _P["SeatDia"],
+        "radius_ref": _P["NeckRadius"],
+    },
 )
-for _name, _normal, _station, _dimension in (
-    ("shoulder_flange", 1.0, FLANGE_LENGTH, "FlangeLength"),
-    ("shoulder_head", -1.0, HEAD_REAR_Y, "HeadRearY"),
-):
-    requirement(
-        _name,
-        kind="face",
-        faces=(PlanarFace((0.0, _normal, 0.0), _normal * _station),),
-        requirements=("station",),
-        fields={
-            "plane": (
-                {"frame": "model", "axis": "y", "value": _station},
-                ("FLANGE_LENGTH", "HEAD_REAR_Y"),
-            ),
-            "outward": ([0.0, _normal, 0.0], ("FLANGE_LENGTH", "HEAD_REAR_Y")),
-            "station": (
-                limits(_station, _P[_dimension], unit=UNIT),
-                ("FLANGE_LENGTH", "HEAD_REAR_Y", "UNIT", _KEEP),
-            ),
-            "station_nominal": (_station, ("FLANGE_LENGTH", "HEAD_REAR_Y")),
-            "station_from": ("datum_end", (_KEEP,)),
-        },
-        precision={"station": _P[_dimension]},
-    )
+requirement(
+    "shoulder_head",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), -HEAD_REAR_Y),),
+    requirements=("station",),
+    fields={
+        "plane": ({"frame": "model", "axis": "y", "value": HEAD_REAR_Y}, ("HEAD_REAR_Y",)),
+        "outward": ([0.0, -1.0, 0.0], ("HEAD_REAR_Y",)),
+        "station": (
+            limits(HEAD_REAR_Y, _P["HeadRearY"], unit=UNIT),
+            ("HEAD_REAR_Y", "UNIT", _KEEP),
+        ),
+        "station_nominal": (HEAD_REAR_Y, ("HEAD_REAR_Y",)),
+        "station_from": ("datum_end", (_KEEP,)),
+    },
+    precision={"station": _P["HeadRearY"]},
+)
 requirement(
     "recess",
     kind="recess",
@@ -619,7 +665,7 @@ def _omit_thread_class(display: Any) -> None:
             "thumbnut tap: only the title block's default class 2B may be "
             f"omitted, got {TAP_SPEC.thread_class!r}"
         )
-    omit_title_block_thread_class(display, label="thumbnut #8-32 tap")
+    omit_title_block_thread_class(display, label=f"thumbnut {THREAD} tap")
     native = _early_bound(display, "IDisplayDimension")
     resolved = [str(native.GetText(part) or "") for part in (1, 2, 3, 4)]
     if any(TAP_SPEC.thread_class in text for text in resolved):
@@ -852,6 +898,9 @@ def build(adapter: Any) -> dict[str, str]:
     set_hole_callout_precision(
         thread_callout, {"hw-thrutapdrldia": 3}, label=f"{THREAD} through thread"
     )
+    # Rule 20: the waist's wall over the thread, stated once as a fact.
+    if add_note(adapter, DRAWING_NOTES, *NOTES_XY) is None:
+        raise RuntimeError("failed to add the thumbnut's waist wall note")
 
     return finalize_drawing(
         adapter,

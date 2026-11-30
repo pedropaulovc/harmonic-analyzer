@@ -63,8 +63,8 @@ TIP_SET_SHIFT_MM = STACK_FEELER
 # Ø.0615 stem stock: T006's spigot and pivot, T018/T012 bores, the socket.
 # Owner direction 2026-11-28 (Pedro): one 1/16-family reamer; .0625 holes move
 # to the .0615 reamer (1/16 under) and MHA-DT-37's stems .001 smaller,
-# clearances unchanged.  The .0615 reamer is the one MHA-PD-17 and MHA-PD-22
-# already need for the bought MHA-PD-VN-70 pin.
+# clearances unchanged.  Since #3902 retired the paper drive's .0615 pin
+# holes (MHA-PD-17's key pin, MHA-PD-22's flat pin), these stems alone use it.
 STEM_DIA_MM = 1.5621  # .0615
 # The spigot is turned between centres (L/D 12) and bonded: -.0003/-.0013,
 # .0010 wide (half the turned-diameter row's ±.001; finished to the

@@ -83,9 +83,10 @@ def test_part_authors_every_callout_on_a_marked_dimension() -> None:
     assert callouts.BORE_CALLOUT.endswith(callouts.BORE_FIT_CALLOUT)
     for name in ("BossDia", "FaceWidth", "OverallLength"):
         assert spec.HUB_NUMBER in below[name], name
-    # #2409: the flat names the hub's key pin it keys; its end location
-    # prints its limits alone, the mate already named on the flat (r4).
-    assert callouts.HUB.KEY_PIN_NUMBER in below["FlatToAxis"]
+    # The flat names the hub's set screw whose cup lands on it (#3902); its
+    # end location prints its limits alone, the mate already named on the
+    # flat (r4).
+    assert callouts.HUB.SET_SCREW_NUMBER in below["FlatToAxis"]
     assert "FlatEnd" not in below
     assert below["OutsideDia"] == callouts.MESH_CALLOUT == "SEE GEAR DATA"
     # The span's band still controls (it sets the cutter's radial setting
@@ -147,8 +148,8 @@ def test_fits_take_standard_names_and_name_their_mates() -> None:
         assert "KEEPS" not in text, text
     assert not re.search(r"\.\d", callouts.BOSS_CALLOUT)
     assert hub.BOSS_CLEARANCE_LIMITS == pytest.approx((0.0, 0.001 * 25.4))
-    # #2409: the flat is no fit; it keys the hub's pin, named.
-    assert hub.KEY_PIN_NUMBER in callouts.FLAT_CALLOUT
+    # The flat is no fit; the hub's set screw lands on it, named (#3902).
+    assert hub.SET_SCREW_NUMBER in callouts.FLAT_CALLOUT
     assert not any(name in callouts.FLAT_CALLOUT for name in standard)
     # The matched (turned-to-bore) boss names the hub as the shop reads it.
     assert _config.parts("pd-transgear-disc-hub")["title"].upper().endswith(
@@ -183,8 +184,9 @@ def test_bands_come_from_named_spec_constants() -> None:
     # the disc cluster stack's +/-.001 lengths at three places and the tip
     # class at four, where the inch title block has no row, so each carries
     # its own explicit band.  The flat prints the shop's milled ±.002 row
-    # (the hub key pin's air, its pin named at the callout).  The boss is
-    # made to fit the hub's bore: REF at three places, no band.
+    # (the hub set screw's cup lands on it, the screw named at the
+    # callout).  The boss is made to fit the hub's bore: REF at three
+    # places, no band.
     assert spec.OVERALL_LENGTH_BAND == spec.FACE_WIDTH_BAND == FIT_LENGTH_BAND_IN
     by_name = spec.DRAWING_PRECISION_BY_NAME
     assert spec.STATION_PLACES == spec.FACE_WIDTH_PLACES == 3
@@ -231,13 +233,13 @@ def test_disc_front_stands_a_spigot_length_ahead_of_the_step() -> None:
     assert hub.DISC_STEP_GAP_WORST > 0.0
 
 
-def test_boss_takes_the_hub_bore_and_flat_the_hub_key_pin() -> None:
-    """One round size for the hub's plain bore; the flat takes the side of
-    the hub's chord key pin with air at every limit (#2409: chord axis
-    .174 ±.002 from the hub axis, the 1/16 pin's +.0001/+.0003, the flat's
-    .138 ±.002), so the hub slides on and off with the pin in it, and the
-    hub turns on the flat by no more than the play that air allows."""
+def test_boss_takes_the_hub_bore_and_flat_the_hub_set_screw() -> None:
+    """One round size for the hub's plain bore; the flat takes the cup of
+    the hub's MHA-PD-VN-73 radial set screw (owner ruling 2026-11-29,
+    #3902): at every limit of the flat's .138 ±.002 the flat's least chord,
+    on the boss's least round, holds the whole cup."""
     import pd_transgear_disc_hub_spec as hub
+    import pd_vn_transgear_hub_set_screw_spec as set_screw
 
     inch = 25.4
     # The boss is turned to the hub's reamed bore: the reamer's size is the
@@ -245,18 +247,13 @@ def test_boss_takes_the_hub_bore_and_flat_the_hub_key_pin() -> None:
     assert hub.BORE_DIA == pytest.approx(spec.BOSS_DIA + max(spec.BOSS_DIA_BAND))
     assert hub.BORE_DIA == pytest.approx(0.3135 * inch)
     assert hub.BOSS_CLEARANCE_LIMITS[0] >= 0.0
-    assert hub.KEY_PIN_CHORD_OFFSET == pytest.approx(0.174 * inch)
-    flat = sorted(spec.FLAT_TO_AXIS + band for band in spec.FLAT_TO_AXIS_BAND)
-    pin_r = sorted(d / 2.0 for d in hub.KEY_PIN.DIA_LIMITS_MM)
-    air = (
-        hub.KEY_PIN_CHORD_OFFSET - 0.002 * inch - pin_r[1] - flat[1],
-        hub.KEY_PIN_CHORD_OFFSET + 0.002 * inch - pin_r[0] - flat[0],
-    )
-    assert air == pytest.approx((0.0006 * inch, 0.0087 * inch), abs=1e-6)
-    assert hub.KEY_PIN_FLAT_AIR == pytest.approx(air)
-    # The play's lever is the pin's bearing half in the least bore (.0603).
-    assert hub.KEY_PIN_PLAY_DEG == pytest.approx(8.2707, abs=1e-3)
-    assert hub.KEY_PIN_FLAT_CHORD_MIN > max(hub.KEY_PIN.DIA_LIMITS_MM)
+    assert hub.SET_SCREW_NUMBER == _config.parts("pd-vn-transgear-hub-set-screw")["number"]
+    boss_r_min = (spec.BOSS_DIA + min(spec.BOSS_DIA_BAND)) / 2.0
+    flat_max = spec.FLAT_TO_AXIS + spec.FLAT_TO_AXIS_TOL
+    chord = 2.0 * math.sqrt(boss_r_min**2 - flat_max**2)
+    assert hub.SET_SCREW_FLAT_CHORD_MIN == pytest.approx(chord)
+    assert chord == pytest.approx(0.1399 * inch, abs=0.0001 * inch)
+    assert chord > set_screw.CUP_DIA
 
 
 def test_step_face_is_square_to_the_bore() -> None:
@@ -407,8 +404,8 @@ def test_cutter_stations_are_native_banded_model_dimensions() -> None:
 def test_flat_end_mill_reaches_the_end_wall_clear_of_the_hub() -> None:
     """The flat is cut by an end mill parallel to the sleeve axis, plunged
     from the nose: its flutes cover the longest flat with 0.5 to spare.  The
-    wall stops nothing: the hub's chord key pin lies wholly ahead of it at
-    every printed limit (#2409)."""
+    wall stops nothing: the hub's set screw's tap lies wholly ahead of it
+    and of its inside corner at every printed limit (#3902)."""
     import pd_transgear_disc_hub_spec as hub
 
     # The end mill reaches the MAX station on the longest sleeve; a longer
@@ -434,20 +431,22 @@ def test_flat_end_mill_reaches_the_end_wall_clear_of_the_hub() -> None:
     assert spec.FLAT_END_STATION - spec.FLAT_END_MIN > 2.0 * printed_band_mm(
         spec.FLAT_END_PLACES, unit="in"
     )
+    # The tap's axis in the sleeve's frame at the shortest stack: least
+    # tooth length, shortest spigot, the station's least.
+    corner = inside_corner_radius_mm(unit="in")
     worst = (
         spec.FACE_WIDTH
         - spec.FACE_WIDTH_BAND
-        + hub.HUB_LENGTH_MIN
-        - max(hub.KEY_PIN_STATION_RANGE)
-        - (hub.KEY_PIN_HOLE_DIA + max(hub.KEY_PIN_HOLE_BAND)) / 2.0
-        - (spec.FLAT_END_STATION + spec.STATION_TOL)
+        + hub.SPIGOT_LENGTH_MIN
+        + min(hub.SET_SCREW_STATION_RANGE)
+        - (hub.SET_SCREW_TAP_MAJOR + hub.SET_SCREW_TAP_MAJOR_ALLOWANCE) / 2.0
+        - (spec.FLAT_END_STATION + spec.STATION_TOL + corner)
     )
-    assert hub.KEY_PIN_FLAT_END_CLEARANCE_WORST == pytest.approx(worst)
     # codjiflo P2 on edb402b/482fbdc (#2006): the title block lets the
-    # flat's floor meet the wall in an inside corner up to its ceiling.  The
-    # key pin's section (#2409) lies wholly ahead of that blend, over the flat.
-    corner = inside_corner_radius_mm(unit="in")
-    assert worst > corner, (worst, corner)
+    # flat's floor meet the wall in an inside corner up to its ceiling; the
+    # tap's thread major stays ahead of that blend, over the flat.
+    assert hub.SET_SCREW_FLAT_END_CLEARANCE_WORST == pytest.approx(worst)
+    assert worst == pytest.approx(0.100 * 25.4, abs=0.0005 * 25.4)
 
 
 def test_flat_volume_is_the_boss_segment() -> None:
@@ -545,9 +544,10 @@ def test_sheet_text_names_the_right_parts() -> None:
     # at its printed station (2026-11-07 screen: a second mention was
     # narration).
     assert note.count(spec.HUB_NUMBER) == 1 and f"WITH {spec.HUB_NUMBER}" in drill
-    # #2409: the oil hole shares the key-pin hole's printed station.
-    assert hub.OIL_HOLE_SLEEVE_Z == hub.KEY_PIN_SLEEVE_Z
-    assert "KeyPinStation" in hub.DRAWING_PRECISION_BY_NAME
+    # #3902: the oil hole shares the set screw's printed station.
+    assert hub.OIL_HOLE_SLEEVE_Z == hub.SET_SCREW_SLEEVE_Z
+    assert hub.OIL_HOLE_SLEEVE_Z == pytest.approx(0.814 * 25.4)
+    assert "SetScrewStation" in hub.DRAWING_PRECISION_BY_NAME
     assert f"{spec.PIN_NUMBER} IS TURNED TO THIS BORE" in callouts.BORE_FIT_CALLOUT
     assert _config.parts("pd-transgear-front-bushing")["number"] == "MHA-PD-25"
 
@@ -567,8 +567,15 @@ _CAP_M = 0.0035
 _ADVANCE = 109.7 / (42 * 3.5)
 _LINE_SPACING = 16.8 * 25.4 / 72.0 / 3.5
 # The oil hole note's leader as r9's layout audit (head 8d001f57cb) measured
-# it: from the note's last row down to its landing on the hole's edge.
-_OIL_HOLE_LEADER = ((0.2568, 0.2500), (0.2610, 0.1683))
+# it: from the note's last row down to its landing on the hole's edge, with
+# the hole then at .924.  Note and landing are placed from the hole's edge,
+# so #3902's move to .814 carries the whole leader left by the station's
+# change at the section's 3:1 (not yet re-measured on a leaf).
+_OIL_HOLE_SHIFT_X = (0.814 - 0.924) * 25.4 * drawing.VIEW_SCALE[0] / 1000.0
+_OIL_HOLE_LEADER = (
+    (0.2568 + _OIL_HOLE_SHIFT_X, 0.2500),
+    (0.2610 + _OIL_HOLE_SHIFT_X, 0.1683),
+)
 # Section B-B's native view outline as r10's overlap audit (head ea0ca5ab77)
 # measured it.
 _SECTION_OUTLINE = Box(0.1832, 0.1365, 0.2768, 0.1835)
@@ -717,7 +724,7 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
     each other.  Every value with its band and callout keeps the layout
     audit's text air from every other text, clears every view, and stays
     inside the border; the inline diameters print between their own
-    extension lines and off the part, and the flat's value and its key pin
+    extension lines and off the part, and the flat's value and its set screw
     hang under VIEW E, the nose view, over its caption, right of the oil
     hole note's leader."""
     s = drawing.VIEW_SCALE[0] / 1000.0
@@ -814,7 +821,7 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
         assert boxes[name].ymax < axis_y + half, name
     assert inline["OutsideDia"][0] < rear_x
     assert inline["BossDia"][0] > nose_x
-    # The flat's value and key pin hang right of the nose view, its dimension
+    # The flat's value and set screw hang right of the nose view, its dimension
     # line right of the tooth tips and of the flat's witness (so its text
     # runs right), under the isometric and over the boss's upper extension
     # line; the caption centred under the view.
@@ -826,10 +833,10 @@ def test_section_values_and_bands_print_clear_of_each_other() -> None:
     # Leaf 20261124T014755Z (layout audit, shoulder-crosses-line): the text
     # stands on a shelf as long as its widest row, running right from the
     # dimension line, and the boss's inline diameter's dimension line
-    # stands at its text's x.  "KEYS MHA-PD-VN-69" ran the shelf across it.
+    # stands at its text's x.  A wider row ran the shelf across it.
     assert flat.xmax + ARROW_TEXT_CLEARANCE_M <= drawing.RIGHT_KEEP["BossDia"][0]
     assert max(len(row) for row in callouts.FLAT_CALLOUT.split("\n")) <= len(
-        callouts.HUB.KEY_PIN_NUMBER
+        callouts.HUB.SET_SCREW_NUMBER
     )
     assert part.FLAT_WITNESS_STATION > 0.0
     boss_line_y = axis_y + spec.BOSS_DIA / 2.0 * s

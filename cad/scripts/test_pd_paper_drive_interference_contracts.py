@@ -32,7 +32,7 @@ import transgear_hanger_joints as joints
 import pd_transgear_knob_bush_geometry as bush
 import pd_transgear_knob_cup_spec as cup
 import pd_vn_transgear_knob_cup_screw_spec as cup_screw
-import pd_vn_transgear_knob_drive_pin_spec as drive_pin
+import sh_vn_sprocket_drive_pin_spec as drive_pin
 import pd_transgear_knob_shaft_spec as shaft
 import pd_vn_transgear_latch_pin_spec as latch_pin
 import pd_vn_transgear_pivot_screw_spec as pivot_screw
@@ -200,9 +200,9 @@ def test_knob_stack_rows_follow_the_shaft_cup_collar_and_nut() -> None:
     assert not any("knob-cup-pin" in name for p in allowed for name in p)
     assert not any("knob-retaining-screw" in name for p in allowed for name in p)
 
-    # Stud tip less the nut's pilot seat on the .243 nominal collar, whose
+    # Stud tip less the nut's pilot seat on the .126 nominal collar, whose
     # rear reacts on F (its faced remainder is air at its front). The nominal
-    # overlap is all on the blank.
+    # overlap is all on the 1/4-20 blank (owner ruling 2026-11-29, #3902).
     collar = _collar()
     nut_engaged = shaft.TIP_STATION - collar.LENGTH - collar.PILOT_LENGTH
     assert collar.PILOT_LENGTH == pytest.approx(removable.PLATE + collar.PILOT_PROUD)
@@ -232,7 +232,7 @@ def test_head_seat_rows_admit_less_than_a_micron_of_sink() -> None:
 
 
 def test_drive_pins_press_into_the_collar_not_the_shaft() -> None:
-    """MHA-PD-VN-54's reams moved from the shaft's integral collar to MHA-PD-22; the
+    """MHA-SH-VN-60's reams moved from the shaft's integral collar to MHA-PD-22; the
     pins press over their length behind the seat face, inside the collar."""
     collar = _collar()
     allowed = _allowed()
@@ -240,35 +240,26 @@ def test_drive_pins_press_into_the_collar_not_the_shaft() -> None:
     assert drive_pin.PRESS_DEPTH <= collar.LENGTH
     limit = _annulus(drive_pin.DIA, collar.PIN_HOLE_DIA, drive_pin.PRESS_DEPTH)
     for n in (1, 2):
-        pin = f"pd-vn-transgear-knob-drive-pin-{n}"
+        pin = f"sh-vn-sprocket-drive-pin-{n}"
         assert allowed[_pair(pin, "pd-transgear-drive-collar-1")] == pytest.approx(limit)
         assert _pair(pin, "pd-transgear-knob-shaft-1") not in allowed
 
 
-def test_hub_key_pin_and_collar_flat_pin_rows_follow_their_specs() -> None:
-    """#2409: MHA-PD-VN-69 presses along the hub's chord ream over its whole
-    length; MHA-PD-VN-70 presses into the collar's blind ream over its faced
-    model length; neither pin's side or crest carries a row with the shafts,
-    each standing off the flat it keys."""
-    import pd_vn_transgear_collar_flat_pin_spec as flat_pin
-    import pd_vn_transgear_hub_key_pin_spec as key_pin
-    import pd_transgear_feed_pinion_spec as feed_pinion
+def test_hub_set_screw_row_follows_its_spec() -> None:
+    """Owner ruling 2026-11-29 (#3902): MHA-PD-VN-73 is modelled plain at its
+    #0-80 major in the hub's -Y tap, cut at its tap drill, and bounded over
+    its whole length; its cup seats on the sleeve's flat with no row."""
+    import pd_vn_transgear_hub_set_screw_spec as set_screw
 
-    collar = _collar()
     allowed = _allowed()
-    assert key_pin.DIA > hub.KEY_PIN_HOLE_DIA
-    key_limit = _annulus(key_pin.DIA, hub.KEY_PIN_HOLE_DIA, key_pin.LENGTH)
-    pair = _pair("pd-vn-transgear-hub-key-pin-1", "pd-transgear-disc-hub-1")
-    assert allowed[pair] == pytest.approx(key_limit)
-    assert _pair("pd-vn-transgear-hub-key-pin-1", "pd-transgear-feed-pinion-1") not in allowed
-    assert hub.KEY_PIN_CHORD_OFFSET - key_pin.DIA / 2.0 > feed_pinion.FLAT_TO_AXIS
-    assert flat_pin.DIA > collar.FLAT_PIN_HOLE_DIA
-    pin_limit = _annulus(flat_pin.DIA, collar.FLAT_PIN_HOLE_DIA, collar.FLAT_PIN_LENGTH)
-    pin = "pd-vn-transgear-collar-flat-pin-1"
-    assert allowed[_pair(pin, "pd-transgear-drive-collar-1")] == pytest.approx(pin_limit)
-    assert _pair(pin, "pd-transgear-knob-shaft-1") not in allowed
-    # The modelled crest stands off the modelled core flat.
-    assert collar.FLAT_PIN_CENTRE - flat_pin.DIA / 2.0 > shaft.CORE_FLAT_FROM_AXIS
+    assert set_screw.MAJOR_DIA == pytest.approx(THREAD_MAJOR_MM[set_screw.THREAD])
+    assert hub.SET_SCREW_TAP_DRILL_DIA == pytest.approx(TAP_DRILL_MM[set_screw.THREAD])
+    limit = _annulus(set_screw.MAJOR_DIA, hub.SET_SCREW_TAP_DRILL_DIA, set_screw.LENGTH)
+    screw = "pd-vn-transgear-hub-set-screw-1"
+    assert allowed[_pair(screw, "pd-transgear-disc-hub-1")] == pytest.approx(limit)
+    assert _pair(screw, "pd-transgear-feed-pinion-1") not in allowed
+    # The cup lands wholly on the flat's plane.
+    assert hub.SET_SCREW_FLAT_CHORD_MIN > set_screw.CUP_DIA
 
 
 def test_connecting_link_row_is_the_closing_link_mesh_on_the_t24() -> None:
@@ -318,7 +309,10 @@ def test_the_latch_pin_presses_into_the_arms_blind_ream() -> None:
 def test_pressed_and_slip_joints_without_a_row_do_not_overlap() -> None:
     """A row-less joint is modelled line to line or clear; a spec that turns
     one into a press needs a row here."""
-    assert shaft.CORE_DIA <= _collar().BORE_DIA
+    # #3902: the collar's ream is pressed over the knurl, modelled line to
+    # line at the crest diameter.
+    assert shaft.KNURL_DIA == _collar().BORE_DIA
+    assert _pair("pd-transgear-drive-collar-1", "pd-transgear-knob-shaft-1") not in _allowed()
     # The modelled pin stands on the hook hole's axis offset by the bearing lift.
     assert hook.PIN_BEARING_LIFT + latch_pin.DIA / 2.0 <= hook.PIN_HOLE_DIA / 2.0
     assert drive_pin.DIA <= removable.PIN_HOLE_DIA
@@ -342,6 +336,8 @@ def test_retired_parts_have_no_rows() -> None:
         "vn-latch-hook-rivet",
         "vn-transgear-collar-cross-pin",
         "pd-vn-transgear-knob-cup-pin",
+        "pd-vn-transgear-hub-key-pin",
+        "pd-vn-transgear-collar-flat-pin",
     )
     named = {name.rsplit("-", 1)[0] for pair in _allowed() for name in pair}
     assert not named & set(retired)

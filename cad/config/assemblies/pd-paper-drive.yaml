@@ -25,11 +25,11 @@ flip_invert:
   # disc" in the PR #196 real-train rework; same mate, same learned side.
   # Latent until 2026-07-07's full paper-drive rebuild re-keyed it.)
   - reducer disc axial
-  # The .243 collar's 0.0169 air, now at its front with the rear seated on F
-  # (#290, #2148). The same plane pair as the retired rear-gap mate (a
+  # The .126 collar's 0.0184 air, now at its front with the rear seated on F
+  # (#290, #2148; #3902). The same plane pair as the retired rear-gap mate (a
   # behind part's Front Plane against the part ahead's +Z RearFace, the
   # behind part moving), whose sign-rule side run 20261102T151544062Z showed
-  # lands 0.0169 inside, under the 0.5 mm flip-miss gate;
+  # lands inside the gap, under the 0.5 mm flip-miss gate;
   # _assert_knob_collar_capture checks the side.
   - drive collar front behind the knob wheel rear face
 allowed_free_stems:
@@ -46,14 +46,13 @@ allowed_free_stems:
   - pd-vn-feed-rack-screw  # MHA-PD-VN-72 rack screws ride the platen
   - pd-rack-pinion
   - pd-transgear-disc-hub  # disc cluster: hub, screws and feed pinion lock to the disc
-  - pd-vn-transgear-hub-key-pin  # MHA-PD-VN-69 rides the hub (lock-mated)
+  - pd-vn-transgear-hub-set-screw  # MHA-PD-VN-73 rides the hub (lock-mated)
   - sh-vn-fillister-screw-91794a055  # MHA-SH-VN-59 disc screws ride the disc
-  - pd-transgear-drive-collar  # shaft D-core coaxial and clocked; actual rear face seated on gear front F
-  - pd-vn-transgear-collar-flat-pin  # MHA-PD-VN-70 pressed in the drive collar
+  - pd-transgear-drive-collar  # pressed on the shaft's knurl, coaxial and clocked; actual rear face seated on gear front F
   - pd-transgear-feed-pinion
   - pd-transgear-knob-cup  # knob stack: rides the knob shaft (lock-mated)
   - pd-vn-transgear-knob-cup-screw  # MHA-PD-VN-71 holds the cup on the journal's tap (lock-mated)
-  - pd-vn-transgear-knob-drive-pin  # pair pressed in the drive collar
+  - sh-vn-sprocket-drive-pin  # MHA-SH-VN-60 pair pressed in the drive collar
   - pd-transgear-knob-shaft
   - pd-transgear-knob-thrust-ring
   - pd-transgear-removable
@@ -98,6 +97,11 @@ machinist_exceptions:
     where: "sheet 6, step 9 (9K FIX THE DISC WITH 3 MHA-SH-VN-59 SCREWS, the hand-torque check 9R after it) and sheet 8, step 18: MHA-PD-06 disc to MHA-PD-17 hub flange"
     finding: "disc-to-hub joint carries the reversing drive torque on seated #0-80 screws, which rule 23's drive-torque row does not list; no pin, bond or other drive means (rule 23)"
     reason: "Delegated ruling 2026-11-08 (Main), no precedent; owner review #2144; pending owner confirmation: joint_retention record pd-paper-drive/disc-screws classes this joint STATIC_CLAMP. Disc, hub and sleeve turn as one body; the drive torque acts about the pin axis and the three screws on the flange's bolt circle carry it as shear across their own axes, never as torque about them, so it is a clamped joint with no loosening torque on the screws. The step prints its bench acceptance (sleeve held, firm hand torque at the disc rim does not turn the disc on the hub) and a remedy"
+  - id: "PD-00-hub-set-screw-no-lock"
+    kind: "accept"
+    where: "step 8 (disc-cluster-assembled): the MHA-PD-VN-73 cup-point set screw tightened to 1.0 IN-LB through the MHA-PD-17 hub's base-step tap onto the MHA-PD-10 sleeve's flat, then the check that the hub, turned each way, drives the sleeve by the screw; no stake, jam screw or threadlocker"
+    finding: "MHA-PD-VN-73 set screw on a flat carries the reversing feed drive unstaked (rule 23, drive-torque row: a set screw on a flat counts only when staked)"
+    reason: "Delegated ruling 2026-11-30 (Main), #3902; owner review #2144 (threaded-joint-retention.md ruling PD-00-hub-set-screw-no-lock). The owner's H2 ruling (2026-11-29, #3902) chose this cup point on the flat as the hub's drive and left the lock open; it follows the owner precedents for a cup point tightened on a flat in a joint that opens for service, U-MHA-CH-VN-55-no-lock and U-MHA-SH-VN-54-in-CH-08-no-lock. No rule-23 lock fits: a stake needs a steel receiver and the hub is brass; red threadlocker is for #10 and larger and never on a joint that must open, and hub and disc slide off the sleeve in the remedies; LOCTITE 222 is never the lock. The seated cup holds 12.5 times the feed demand (pd_transgear_disc_hub_spec.SET_SCREW_TORQUE_MARGIN, floor 8)"
   - id: "PD-00-feed-mesh-by-feel"
     kind: "accept"
     where: "step 26 (hanger-meshed): the MHA-PD-10 feed pinion swung up into the MHA-PD-26 rack until the teeth are fully engaged without binding and clamped, a tight spot eased off at it, then the no-skip check; no feeler, gauge, stop or backlash value"
@@ -118,4 +122,4 @@ machinist_exceptions:
     kind: "accept"
     where: "step 11M and setting table row 7: MHA-PD-28 shoulder on MHA-PD-19, .002 FEELER DOES NOT ENTER"
     finding: "seat feeler finer than the collar-to-disc air needs on its own: a .004 leaf alone would still leave the air over its floor (rule 4, necessity test)"
-    reason: "delegated ruling 2026-11-25 (Main), no precedent, D21; owner review https://github.com/pedropaulovc/harmonic-analyzer/issues/2144. The MHA-PD-22 collar to MHA-PD-06 disc air is one budget shared by this seat, the MHA-PD-28 hub face station and the two Ø.126 running bores (pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm). With the MHA-PD-17 spigot length at the title block it is 0.1366. This seat opened to a .004 leaf alone leaves 0.1159, and with the hub face station also opened .002 leaves 0.1032, 0.0016 over the floor; opened with either bore .002 looser the air closes (0.0468 with MHA-PD-10's, 0.0745 with MHA-PD-25's). The budget was spent on the spigot length, so the .002 leaf stays; it is an owned leaf used as a single limit (assembly row of the shop table)"
+    reason: "delegated ruling 2026-11-25 (Main), no precedent, D21; owner review https://github.com/pedropaulovc/harmonic-analyzer/issues/2144. The MHA-PD-22 collar to MHA-PD-06 disc air is one budget shared by this seat, the MHA-PD-28 hub face station and the two Ø.126 running bores (pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm). With the MHA-PD-17 spigot length at the title block it is 0.1391. This seat opened to a .004 leaf alone leaves 0.1186, and with the hub face station also opened .002 leaves 0.1060, 0.0044 over the floor; opened with either bore .002 looser the air closes (0.0495 with MHA-PD-10's, 0.0809 with MHA-PD-25's). The budget was spent on the spigot length, so the .002 leaf stays; it is an owned leaf used as a single limit (assembly row of the shop table)"

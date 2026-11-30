@@ -805,9 +805,10 @@ def build(adapter) -> dict[str, str]:
     name_last_feature(adapter, "Bore")
     volume = check_one_solid_body_volume(adapter, "bore", volume - V_BORE, 0.01 * V_BORE)
 
-    # Oil hole (R9-8): Ø1.2 on +Y through the boss wall at OIL_HOLE_SLEEVE_Z, where
-    # the hub's own hole lands; match-drilled through both at assembly. Top
-    # plane sketch (u, v) = model (X, -Z); a reversed cut runs +Y, one wall.
+    # Oil hole (R9-8): the hub's #57 on +Y through the boss wall at
+    # OIL_HOLE_SLEEVE_Z (.814, the hub's set-screw station), where the hub's
+    # own hole lands; match-drilled through both at assembly. Top plane
+    # sketch (u, v) = model (X, -Z); a reversed cut runs +Y, one wall.
     oil = SketchDims()
     check("create_sketch oil hole", adapter.create_sketch("Top"))
     suppress_dimension_input(adapter)
@@ -877,7 +878,7 @@ def build(adapter) -> dict[str, str]:
 
     # Bands (pd_transgear_feed_pinion_spec), printed in inches: the reamed
     # bore, the boss's SHAFT_H under the hub's bore, the flat's ±.002 under
-    # the hub's key pin, the standard tip class, the root as a physical
+    # the hub's set screw's cup, the standard tip class, the root as a physical
     # MIN floor, the flat's end wall as LIMITS between the step and the hub's
     # flat; the cutter's full depth as a MIN (it covers the rack) and its
     # run-out as a MAX limit (R9-67).  The tooth length and the overall are

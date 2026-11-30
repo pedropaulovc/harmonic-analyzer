@@ -64,7 +64,7 @@ SEQUENCE: tuple[str, ...] = (
     "lock-gaps-checked",
     # Disc cluster, on the bench, before anything is fixed on the arm, so the
     # reducer's trial mesh can run on it (R9-68: the disc on the sleeve's seat
-    # shoulder, the hub's bore on its boss, its key pin over the flat (#2409);
+    # shoulder, the hub's bore on its boss, its set screw on the flat (#3902);
     # R9-8, R9-9). Hub and bushings
     # are printed lengths (transgear_cluster_fit); nothing is faced: the float
     # is shimmed at assembly (owner ruling 2026-11-01, #2124).

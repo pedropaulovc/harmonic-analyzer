@@ -24,7 +24,8 @@ import pd_transgear_disc_hub_geometry as joint
 import pd_transgear_disc_hub_spec as spec
 import transgear_cluster_fit as cluster_fit
 
-WALL_FLOOR = 0.080 * 25.4  # the .080 in wall target
+WALL_FLOOR = 0.060 * 25.4  # the .060 in wall floor
+WALL_TARGET = 0.080 * 25.4  # the .080 in wall target
 DRILL_PLUS = _printed_tolerance.drilled_oversize_mm(unit="in")
 IN = 25.4
 
@@ -36,6 +37,9 @@ def _row(places: int) -> float:
 
 def _places(name: str) -> int:
     return spec.DRAWING_PRECISION_BY_NAME[name]
+
+
+_VIEWS = (drawing.END_KEEP, drawing.SIDE_KEEP, drawing.VIEW_A_KEEP)
 
 
 def test_required_drawing_paths() -> None:
@@ -50,73 +54,83 @@ def test_required_drawing_paths() -> None:
 
 def test_every_marked_dimension_has_one_view_and_model_places() -> None:
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
-    views = (drawing.END_KEEP, drawing.SIDE_KEEP, drawing.SECTION_KEEP)
-    assert set().union(*map(set, views)) == marked
-    for a, b in itertools.combinations(views, 2):
+    assert set().union(*map(set, _VIEWS)) == marked
+    for a, b in itertools.combinations(_VIEWS, 2):
         assert not set(a) & set(b)
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked
     # Each callout rides a dimension the sheet keeps.
     assert set(drawing.DIMENSION_CALLOUTS_BELOW) <= marked
     assert set(drawing.DIMENSION_CALLOUTS_ABOVE) <= marked
-    assert set(drawing.SECTION_CALLOUTS_BELOW) <= set(drawing.SECTION_KEEP)
     # Each view proves only the places of what it keeps, and together they
     # prove every marked dimension's.
-    proofs = (
-        drawing._precision_of({**drawing.END_KEEP, **drawing.SIDE_KEEP}),
-        drawing._precision_of(drawing.SECTION_KEEP),
+    proofs = [drawing._precision_of(keep) for keep in _VIEWS]
+    for a, b in itertools.combinations(proofs, 2):
+        assert not set(a) & set(b)
+    assert {k: v for proof in proofs for k, v in proof.items()} == (
+        spec.DRAWING_PRECISION_BY_NAME
     )
-    assert not set(proofs[0]) & set(proofs[1])
-    assert {**proofs[0], **proofs[1]} == spec.DRAWING_PRECISION_BY_NAME
+    # The radial holes' station lives on the one hidden reference sketch.
+    assert spec.REFERENCE_SKETCHES == ("SetScrewReference",)
+    assert spec.DRAWING_DIMENSIONS["SetScrewReference"] == {"SetScrewStation"}
+    assert spec.DRAWING_DIMENSIONS["SetScrewTapProfile"] == {"SetScrewTapDia"}
 
 
-def test_the_sheet_prints_the_overall_and_the_flange_never_the_hub_body() -> None:
-    """R9-5: the overall (spigot end to hub front) is a +/-.001 term of the
-    disc cluster stack, .539 at 3 places; the flange .094 is a .XXX
-    length and the spigot .144 a stack term; the hub body is their
-    remainder and is not printed.  The key-pin hole's station, which the oil
-    hole shares, prints at .XX from the hub front face (machinist review:
-    "centred" located nothing); its ream and knockout at four places and its
-    chord offset and stop at three in A-A.  The bore is round: nothing
-    locates a flat."""
+def test_the_sheet_prints_the_stepped_profile_and_never_the_hub_body() -> None:
+    """Owner ruling 2026-11-29 (#3902, H2): the turned hub is a Ø.84 x .060
+    flange, a Ø.54 base step to .21 from the flange's rear face and a Ø.44
+    body to the hub front face, on a Ø.477 REF spigot .144 long.  The
+    overall (spigot end to hub front) is a +/-.001 term of the disc cluster
+    stack, .539 at 3 places; the hub body is the remainder and is not
+    printed.  The radial holes' station prints at .XXX from the flange's
+    rear face, the tap's drill at four places in VIEW A."""
     diameters = {
         "FlangeDia",
+        "StepDia",
         "HubDia",
         "SpigotDia",
         "BoreDia",
         "BoltCircleDia",
         "ScrewHoleDia",
         "OilHoleDia",
-        "KeyPinDia",
-        "KeyPinDrillDia",
+        "SetScrewTapDia",
     }
     lengths = set(spec.DRAWING_PRECISION_BY_NAME) - diameters
     assert lengths == {
         "HubLength",
         "FlangeThick",
+        "StepLength",
         "SpigotLength",
-        "KeyPinStation",
-        "KeyPinChord",
-        "KeyPinStop",
+        "SetScrewStation",
     }
-    assert _places("KeyPinStation") == 2
-    assert _places("KeyPinDia") == _places("KeyPinDrillDia") == 4
-    assert _places("KeyPinChord") == spec.KEY_PIN_LOCATION_PLACES == 3
     assert spec.REFERENCE_DIMENSIONS == frozenset({"SpigotDia"})
-    assert {"HubLength", "SpigotLength", "KeyPinStation"} < set(drawing.SIDE_KEEP)
-    assert set(drawing.SECTION_KEEP) == spec.DRAWING_DIMENSIONS["KeyPinProfile"]
+    assert {"HubLength", "SpigotLength", "StepLength", "SetScrewStation"} < set(
+        drawing.SIDE_KEEP
+    )
+    assert set(drawing.VIEW_A_KEEP) == {"SetScrewTapDia"}
     assert spec.HUB_LENGTH == cluster_fit.HUB_LENGTH == pytest.approx(0.539 * IN)
     assert _places("HubLength") == cluster_fit.LENGTH_PLACES == 3
-    assert spec.FLANGE_THICK == pytest.approx(0.094 * IN) and _places("FlangeThick") == 3
+    assert spec.FLANGE_THICK == pytest.approx(0.060 * IN) and _places("FlangeThick") == 3
     assert spec.SPIGOT_LENGTH == pytest.approx(0.144 * IN) and _places("SpigotLength") == 3
+    assert spec.STEP_LENGTH == pytest.approx(0.21 * IN) and _places("StepLength") == 2
+    assert spec.STEP_FRONT_Z == -spec.STEP_LENGTH
     # The bore prints the .3135 reamer's size; the sleeve's boss is turned to it.
     assert spec.BORE_DIA == pytest.approx(0.3135 * IN) and _places("BoreDia") == 4
     assert spec.DRAWING_DIMENSIONS["BoreProfile"] == {"BoreDia"}
-    assert spec.HUB_DIA == pytest.approx(0.540 * IN) and _places("HubDia") == 3
-    assert spec.SPIGOT_DIA == pytest.approx(0.498 * IN) and _places("SpigotDia") == 3
-    assert spec.FLANGE_DIA == pytest.approx(1.05 * IN) and _places("FlangeDia") == 2
-    assert joint.BOLT_CIRCLE_DIA == pytest.approx(0.75 * IN)
-    assert joint.BOLT_CIRCLE_PLACES == 2
-    assert spec.HUB_BODY_LENGTH == pytest.approx(0.301 * IN)
+    assert spec.HUB_DIA == pytest.approx(0.44 * IN) and _places("HubDia") == 2
+    assert spec.STEP_DIA == pytest.approx(0.54 * IN) and _places("StepDia") == 2
+    assert spec.SPIGOT_DIA == pytest.approx(0.477 * IN) and _places("SpigotDia") == 3
+    assert spec.FLANGE_DIA == pytest.approx(0.84 * IN) and _places("FlangeDia") == 2
+    assert spec.HUB_DIA < spec.STEP_DIA < spec.FLANGE_DIA
+    assert joint.BOLT_CIRCLE_DIA == pytest.approx(0.70 * IN)
+    assert joint.BOLT_CIRCLE_PLACES == _places("BoltCircleDia") == 2
+    assert spec.HUB_BODY_LENGTH == pytest.approx(0.185 * IN)
+    assert spec.HUB_FRONT_Z == pytest.approx(-0.395 * IN)
+    assert spec.SET_SCREW_STATION == pytest.approx(0.135 * IN)
+    assert _places("SetScrewStation") == spec.SET_SCREW_STATION_PLACES == 3
+    assert spec.SET_SCREW_Z == -spec.SET_SCREW_STATION
+    assert spec.SET_SCREW_TAP_DRILL_DIA == pytest.approx(3.0 / 64.0 * IN, abs=1e-3)
+    assert _places("SetScrewTapDia") == spec.SET_SCREW_TAP_PLACES == 4
+    assert _places("OilHoleDia") == 3
 
 
 def test_the_overall_and_the_spigot_are_terms_of_the_disc_cluster_stack() -> None:
@@ -161,7 +175,7 @@ def test_the_spigot_length_third_place_holds_the_collar_air(monkeypatch) -> None
 
     label = cluster_fit.SP[0]
     assert air.COLLAR_AIR.terms[label] == pytest.approx(_row(3))
-    assert air.COLLAR_AIR.statistical_mm == pytest.approx(0.1366, abs=5e-5)
+    assert air.COLLAR_AIR.statistical_mm == pytest.approx(0.1391, abs=5e-5)
     assert air.COLLAR_AIR.statistical_mm >= air.COLLAR_AIR_MIN == pytest.approx(0.1016)
     assert assembly.CLUSTER_AIRS["method"] == "statistical"
     assert assembly.CLUSTER_AIRS["collar_air"] == pytest.approx(
@@ -173,7 +187,7 @@ def test_the_spigot_length_third_place_holds_the_collar_air(monkeypatch) -> None
         {**air.COLLAR_AIR.terms, label: _row(2)},
         air.COLLAR_AIR_MIN,
     )
-    assert two_place.statistical_mm == pytest.approx(0.0311, abs=5e-5)
+    assert two_place.statistical_mm == pytest.approx(0.0344, abs=5e-5)
     assert two_place.statistical_mm < air.COLLAR_AIR_MIN
     # Negative control: the guard refuses the .XX stack.
     monkeypatch.setattr(air, "COLLAR_AIR", two_place)
@@ -181,22 +195,18 @@ def test_the_spigot_length_third_place_holds_the_collar_air(monkeypatch) -> None
         air.require_air(assembly.PLATEN_AIR)
 
 
-def test_the_overall_and_the_chord_carry_model_bands() -> None:
+def test_only_the_overall_carries_a_model_band() -> None:
     """Every other size is governed by its printed places and the holes by
-    the title block's DRILLED HOLES row.  The two reamed holes (the bore and
-    the key pin's) print their reamers' sizes and no band (rule 4, fit audit
-    2026-11-23): their mates are their gauges.  The spigot, made to the
-    disc's bore, prints REF with no band, its length and the ream's stop
-    take the title block's row."""
+    the title block's DRILLED HOLES row.  The reamed bore prints its
+    reamer's size and no band (rule 4, fit audit 2026-11-23): its mate is
+    its gauge.  The spigot, made to the disc's bore, prints REF with no band;
+    its length, the step's and the station take the title block's rows."""
     assert model_toleranced_dimensions(part) == {
         ("HubProfile", "HubLength"): "HUB_LENGTH_BAND",
-        ("KeyPinProfile", "KeyPinChord"): "KEY_PIN_CHORD_BAND",
     }
     assert not hasattr(part, "SPIGOT_LENGTH_BAND")
     assert not hasattr(spec, "SPIGOT_DIA_DEVIATIONS")
-    assert not hasattr(spec, "KEY_PIN_LOCATION_BAND")
-    for name in ("BORE_DEVIATIONS", "KEY_PIN_HOLE_DEVIATIONS"):
-        assert not hasattr(spec, name) and not hasattr(part, name)
+    assert not hasattr(spec, "BORE_DEVIATIONS") and not hasattr(part, "BORE_DEVIATIONS")
 
 
 def _printed_limits(build, spec_module, feature: str, name: str, nominal: float):
@@ -311,131 +321,436 @@ def test_boss_round_engagement_follows_the_live_sleeve() -> None:
     assert engagement > 0.0
 
 
-def test_the_key_pin_keys_the_hub_on_the_sleeve_flat() -> None:
-    """#2409: one MHA-PD-VN-69 1/16 x 5/16 hardened dowel lies on a chord
-    of the hub body over the MHA-PD-10 flat, pressed from +X into a .0615
-    REAM_H7 hole to its stop: its side keeps air to the flat at every
-    printed limit (the hub slides on), so the hub turns a stated play before
-    the pin bears; both ends stay under the O.D., each held in at least 1D
-    of wall beside the bore's window, gripped at both press extremes, and
-    the wall over the ream holds the .060 floor."""
-    import pd_vn_transgear_hub_key_pin_spec as pin
+def _sag(radius: float, half_width: float) -> float:
+    return radius - math.sqrt(radius * radius - half_width * half_width)
 
+
+def _set_screw_engagement(step_dia: float) -> float:
+    """Full-thread engagement (mm) of MHA-PD-VN-73 in a base step of
+    ``step_dia``, recomputed: the step's full thread over the bore (each at
+    its printed worst, less both rounds' sag across the major and the
+    one-pitch entry chamfer) overlapped with the screw's own full thread,
+    its cup on the flat at either limit, at either length limit."""
+    screw = spec.SET_SCREW
     sleeve = spec.SLEEVE
-    assert spec.KEY_PIN_NUMBER == _config.parts("pd-vn-transgear-hub-key-pin")["number"]
-    assert spec.KEY_PIN is pin
-    assert spec.KEY_PIN_HOLE_DIA == pytest.approx(0.0615 * IN)
-    hole_max = spec.KEY_PIN_HOLE_DIA + spec.KEY_PIN_HOLE_BAND[0]
-    hole_min = spec.KEY_PIN_HOLE_DIA + spec.KEY_PIN_HOLE_BAND[1]
-    assert (hole_min, hole_max) == pytest.approx((0.0615 * IN, 0.0620 * IN))
-    pin_min, pin_max = pin.DIA_LIMITS_MM
-    assert spec.KEY_PIN_INTERFERENCE == pytest.approx((pin_min - hole_max, pin_max - hole_min))
-    assert pin_min - hole_max > 0.0
-    assert spec.KEY_PIN_STATION == pytest.approx(0.15 * IN)
-    assert spec.KEY_PIN_Z == pytest.approx(spec.HUB_FRONT_Z + spec.KEY_PIN_STATION)
-    station = (
-        spec.KEY_PIN_STATION - _row(2),
-        spec.KEY_PIN_STATION + _row(2),
-    )
-    # The hole's whole section, at the shortest teeth and hub and the
-    # greatest station, ahead of the flat's end wall at its worst station.
-    teeth_min = sleeve.FACE_WIDTH - sleeve.FACE_WIDTH_BAND
-    hub_min = spec.HUB_LENGTH - FIT_LENGTH_BAND_IN
-    flat_end = sleeve.FLAT_END_STATION + sleeve.STATION_TOL
-    clearance = teeth_min + hub_min - station[1] - hole_max / 2.0 - flat_end
-    assert spec.KEY_PIN_FLAT_END_CLEARANCE_WORST == pytest.approx(clearance)
-    assert clearance > 0.0
-    assert spec.KEY_PIN_SLEEVE_Z == pytest.approx(0.924 * IN)
-    assert spec.KEY_PIN_SLEEVE_Z < sleeve.OVERALL_LENGTH
-    # The chord keeps its own band; the stop takes the title block's row
-    # (fit audit 2026-11-23: it printed the chord's +/-.002).
-    band = 0.002 * IN
-    assert spec.KEY_PIN_CHORD_BAND == pytest.approx(band)
-    chord = (spec.KEY_PIN_CHORD_OFFSET - band, spec.KEY_PIN_CHORD_OFFSET + band)
-    stop = (spec.KEY_PIN_STOP - _row(3), spec.KEY_PIN_STOP + _row(3))
-    assert spec.KEY_PIN_LOCATION_PLACES == 3
-    assert chord == pytest.approx((0.172 * IN, 0.176 * IN))
-    assert stop == pytest.approx((0.155 * IN, 0.165 * IN))
-    assert spec.KEY_PIN_CHORD_RANGE == pytest.approx(chord)
-    assert spec.KEY_PIN_STOP_RANGE == pytest.approx(stop)
-    assert spec.KEY_PIN_STOP_X == -spec.KEY_PIN_STOP
-    # The #56 knockout, drilled through, leaves a step the pin stops on.
-    assert spec.KEY_PIN_DRILL_DIA == pytest.approx(0.0465 * IN)
-    assert spec.KEY_PIN_DRILL_DIA + DRILL_PLUS < hole_min
-    # The pin's side never touches the flat: air at every printed limit.
-    flat = (
+    half = screw.MAJOR_DIA / 2.0
+    step_r = (step_dia - _row(_places("StepDia"))) / 2.0
+    bore_r = (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0
+    full = step_r - bore_r - _sag(step_r, half) - _sag(bore_r, half) - screw.PITCH
+    inner = bore_r + _sag(bore_r, half)
+    outer = inner + full
+    flats = (
         sleeve.FLAT_TO_AXIS + sleeve.FLAT_TO_AXIS_BAND[1],
         sleeve.FLAT_TO_AXIS + sleeve.FLAT_TO_AXIS_BAND[0],
     )
-    air = (chord[0] - pin_max / 2.0 - flat[1], chord[1] - pin_min / 2.0 - flat[0])
-    assert spec.KEY_PIN_FLAT_AIR == pytest.approx(air)
-    assert air[0] > 0.0
-    # It bears on the flat where it crosses the least bore, along the least
-    # flat chord; the play is the greatest air over the shorter lever, lost
-    # both ways on reversal at the 12T's pitch radius.
+    return min(
+        min(flat + length - screw.SOCKET_CHAMFER, outer)
+        - max(flat + screw.POINT_LENGTH, inner)
+        for flat in flats
+        for length in screw.LENGTH_LIMITS
+    )
+
+
+def test_the_set_screw_drives_the_hub_on_the_sleeve_flat() -> None:
+    """Owner ruling 2026-11-29 (#3902, ruling 5 refined for rules 17/18): one
+    MHA-PD-VN-73 #0-80 x 5/32 cup-point set screw (McMaster 91375A053) in a
+    radial #0-80 UNF-2B tap through the base step on -Y cups onto the
+    MHA-PD-10 D-flat and drives the hub; the oil hole is on +Y at the same
+    station.  The tap's 3/64 drill runs through into the bore."""
+    import pd_vn_transgear_hub_set_screw_spec as screw
+
+    assert spec.SET_SCREW is screw
+    assert spec.SET_SCREW_NUMBER == "MHA-PD-VN-73"
+    assert spec.SET_SCREW_NUMBER == _config.parts("pd-vn-transgear-hub-set-screw")["number"]
+    assert spec.SET_SCREW_THREAD == screw.THREAD == "#0-80"
+    assert spec.SET_SCREW_TAP_TEXT == "#0-80 UNF-2B"
+    assert spec.SET_SCREW_TAP_MAJOR == pytest.approx(0.060 * IN)
+    assert spec.SET_SCREW_TAP_DRILL_DIA == pytest.approx(1.191)  # 3/64
+    assert spec.SET_SCREW_TAP_DRILL_DIA < screw.MAJOR_DIA
+    # Clocked on the face view's centrelines: the tap on -Y over the flat,
+    # the oil hole opposite it on +Y, at one station.
+    assert spec.SET_SCREW_AZIMUTH_DEG == 270.0
+    assert spec.OIL_HOLE_AZIMUTH_DEG == 90.0
+    assert 0.0 in joint.SCREW_ANGLES_DEG
+    # The station, .135 +/-.005 from the flange's rear face, inside the base
+    # step: past the thickest flange, short of the shortest step.
+    band = _row(_places("SetScrewStation"))
+    assert spec.SET_SCREW_STATION_RANGE == pytest.approx(
+        (spec.SET_SCREW_STATION - band, spec.SET_SCREW_STATION + band)
+    )
+    assert spec.SET_SCREW_STATION_RANGE == pytest.approx((0.130 * IN, 0.140 * IN))
+    flange_front_max = spec.FLANGE_THICK + _row(_places("FlangeThick"))
+    step_min = spec.STEP_LENGTH - _row(_places("StepLength"))
+    assert flange_front_max < spec.SET_SCREW_STATION_RANGE[0]
+    assert spec.SET_SCREW_STATION_RANGE[1] < step_min
+
+
+def test_the_set_screw_holds_one_and_a_half_diameters_of_full_thread() -> None:
+    """Rule 18: the screw keeps 1.5D of full thread in the Ø.54 step at every
+    printed limit (1.515D); Ø.54 is the smallest .XX step that does."""
+    engagement = _set_screw_engagement(spec.STEP_DIA)
+    assert spec.SET_SCREW_ENGAGEMENT_WORST == pytest.approx(engagement)
+    assert spec.SET_SCREW_ENGAGEMENT_D == pytest.approx(
+        engagement / spec.SET_SCREW_TAP_MAJOR
+    )
+    assert spec.SET_SCREW_ENGAGEMENT_D == pytest.approx(1.515, abs=5e-4)
+    assert spec.SET_SCREW_ENGAGEMENT_FLOOR_D == 1.5
+    assert spec.SET_SCREW_ENGAGEMENT_D >= 1.5
+    one_row_less = _set_screw_engagement(spec.STEP_DIA - _row(_places("StepDia")))
+    assert one_row_less / spec.SET_SCREW_TAP_MAJOR < 1.5
+    assert spec.SET_SCREW_FULL_THREAD == pytest.approx(
+        sum(spec.SET_SCREW_WALL_TERMS.values())
+    )
+
+
+def test_the_set_screw_lands_on_the_flat_clear_of_its_end_and_the_nose() -> None:
+    """The hub's spigot seated on the step puts the tap's axis .814 along the
+    sleeve: the tap's major (+.002 allowance) stays .100 ahead of the flat's
+    end wall and its inside corner at the shortest stack, behind the nose at
+    the longest; the flat's least chord holds the whole cup."""
+    sleeve = spec.SLEEVE
+    assert spec.SET_SCREW_SLEEVE_Z == pytest.approx(
+        sleeve.FACE_WIDTH + spec.SPIGOT_LENGTH + spec.SET_SCREW_STATION
+    )
+    assert spec.SET_SCREW_SLEEVE_Z == pytest.approx(0.814 * IN)
+    teeth = (
+        sleeve.FACE_WIDTH - sleeve.FACE_WIDTH_BAND,
+        sleeve.FACE_WIDTH + sleeve.FACE_WIDTH_BAND,
+    )
+    station = spec.SET_SCREW_STATION_RANGE
+    sleeve_z = (
+        teeth[0] + spec.SPIGOT_LENGTH_MIN + station[0],
+        teeth[1] + spec.SPIGOT_LENGTH_MAX + station[1],
+    )
+    assert spec.SET_SCREW_SLEEVE_Z_RANGE == pytest.approx(sleeve_z)
+    # The tapped major's allowance over basic (contract §8, 0.025 radial).
+    assert spec.SET_SCREW_TAP_MAJOR_ALLOWANCE == 0.05
+    major_r = (spec.SET_SCREW_TAP_MAJOR + spec.SET_SCREW_TAP_MAJOR_ALLOWANCE) / 2.0
+    corner = _printed_tolerance.inside_corner_radius_mm(unit="in")
+    clearance = sleeve_z[0] - major_r - (
+        sleeve.FLAT_END_STATION + sleeve.STATION_TOL + corner
+    )
+    assert spec.SET_SCREW_FLAT_END_CLEARANCE_WORST == pytest.approx(clearance)
+    assert clearance == pytest.approx(0.100 * IN, abs=0.0005 * IN)
+    sleeve_min = sleeve.OVERALL_LENGTH - sleeve.OVERALL_LENGTH_BAND
+    assert spec.SET_SCREW_NOSE_CLEARANCE_WORST == pytest.approx(
+        sleeve_min - sleeve_z[1] - major_r
+    )
+    assert spec.SET_SCREW_NOSE_CLEARANCE_WORST > 0.0
     boss_min_r = (sleeve.BOSS_DIA + sleeve.BOSS_DIA_BAND[1]) / 2.0
-    flat_chord = 2.0 * math.sqrt(boss_min_r**2 - flat[1] ** 2)
-    assert spec.KEY_PIN_FLAT_CHORD_MIN == pytest.approx(flat_chord)
-    bore_min_r = (spec.BORE_DIA + spec.BORE_BAND[1]) / 2.0
-    bearing = math.sqrt(bore_min_r**2 - (chord[1] - pin_min / 2.0) ** 2)
-    lever = min(flat_chord / 2.0, bearing)
-    play = math.degrees(air[1] / lever)
-    assert spec.KEY_PIN_PLAY_DEG == pytest.approx(play)
-    assert spec.KEY_PIN_PAPER_LOST == pytest.approx(
-        2.0 * math.radians(play) * sleeve.PITCH_DIA / 2.0
-    )
-    # The pin spans x = -stop .. length - stop; both ends, the ream's corner
-    # at the deepest stop and the pin's rim at its farthest outer end, stay
-    # under the least O.D. on the farthest chord.
-    length_min, length_max = pin.LENGTH_LIMITS_MM
-    ends = (length_min - stop[1], length_max - stop[0])
-    assert spec.KEY_PIN_END_X_RANGE == pytest.approx(ends)
-    hub_r_min = (spec.HUB_DIA - _row(_places("HubDia"))) / 2.0
-    recess = hub_r_min - max(
-        math.hypot(stop[1], chord[1] + hole_max / 2.0),
-        math.hypot(ends[1], chord[1] + pin_max / 2.0),
-    )
-    assert spec.KEY_PIN_END_RECESS_WORST == pytest.approx(recess)
-    assert recess > 0.0
-    # Each end held in at least 1D of wall beside the largest bore's window.
-    bore_max_r = (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0
-    window = math.sqrt(bore_max_r**2 - (chord[0] - hole_max / 2.0) ** 2)
-    support = (stop[0] - window, ends[0] - window)
-    assert spec.KEY_PIN_SUPPORT_WORST == pytest.approx(support)
-    assert min(support) >= pin.DIA
-    # The wall over the ream: on the floor, under the target.
-    wall = hub_r_min - (chord[1] + hole_max / 2.0)
-    assert spec.KEY_PIN_WALL_WORST == pytest.approx(wall)
-    assert 0.060 * IN - 1e-9 <= wall < WALL_FLOOR
-    # The oil hole is match-drilled at the key pin's station, opposite it.
-    assert spec.OIL_HOLE_SLEEVE_Z == spec.KEY_PIN_SLEEVE_Z
-    # The sleeve flat's own wall over its bore keeps its floor.
-    flat_wall = (
-        sleeve.FLAT_TO_AXIS
-        + sleeve.FLAT_TO_AXIS_BAND[1]
-        - (sleeve.BORE_DIA + sleeve.BORE_DIA_BAND[0]) / 2.0
-    )
-    assert sleeve.FLAT_WALL_WORST == pytest.approx(flat_wall)
-    assert flat_wall >= sleeve.WALL_FLOOR
+    flat_max = sleeve.FLAT_TO_AXIS + sleeve.FLAT_TO_AXIS_BAND[0]
+    chord = 2.0 * math.sqrt(boss_min_r**2 - flat_max**2)
+    assert spec.SET_SCREW_FLAT_CHORD_MIN == pytest.approx(chord)
+    assert chord > spec.SET_SCREW.CUP_DIA
+    # Its socket may stand .041 proud of the least step, in free air .094
+    # from the nearest disc-screw head.
+    assert spec.SET_SCREW_PROUD_MAX == pytest.approx(0.041 * IN, abs=0.0005 * IN)
+    assert spec.SET_SCREW_TO_HEAD_AIR_WORST == pytest.approx(0.094 * IN, abs=0.0005 * IN)
+    assert spec.SET_SCREW_TO_HEAD_AIR_WORST > 0.0
 
 
-def test_the_package_declares_the_chord_wall_and_the_key_pin_play() -> None:
-    """Round 3: the .060 wall over the chord ream is a delegated minor in the
-    owner's thin-wall band (#2144 item 3.2), and the stated play a delegated
-    accept pending the owner's review."""
+def test_the_set_screw_holds_the_feed_torque_with_margin() -> None:
+    """The seated cup's holding power (50 lbf at its 1.0 lbf.in seating
+    torque) at the flat's least lever holds the platen's drag at the 12T
+    (pd_feed_drag) with the dynamic-load factor's upper end, 8."""
+    import pd_feed_drag as feed
+
+    lever = spec.SLEEVE.FLAT_TO_AXIS + spec.SLEEVE.FLAT_TO_AXIS_BAND[1]
+    capacity = 50.0 * 4.4482216152605 * lever
+    assert spec.SET_SCREW_TORQUE_CAPACITY_NMM == pytest.approx(capacity)
+    assert capacity == pytest.approx(768.3, abs=0.1)
+    assert spec.SET_SCREW_TORQUE_DEMAND_NMM == feed.FEED_TORQUE_AT_SLEEVE_NMM
+    assert spec.SET_SCREW_TORQUE_MARGIN == pytest.approx(
+        capacity / feed.FEED_TORQUE_AT_SLEEVE_NMM
+    )
+    assert spec.SET_SCREW_TORQUE_MARGIN >= spec.SET_SCREW_TORQUE_MARGIN_MIN == 8.0
+
+
+def _wall_line(text: str) -> str:
+    """The callout's WALL row."""
+    (line,) = [row for row in text.splitlines() if row.startswith("WALL ")]
+    return line
+
+
+def test_owner_accepted_shortfalls_hold_their_values_and_print_as_walls() -> None:
+    """Owner ruling 2026-11-29 (#3902): "video-faithful disc hub, accept thin
+    walls".  Each owner-accepted shortfall, recomputed at the printed worst
+    case, holds the value its exception quotes; each wall prints on its own
+    feature's callout as a WALL line, floored to three places (rule 20)."""
+    s = _places
+    bore_r = (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0
+    brk = 0.010 * IN
+    body = (spec.HUB_DIA - _row(s("HubDia"))) / 2.0 - bore_r - 2.0 * brk
+    screw_r = (spec.SCREW_HOLE_DIA + DRILL_PLUS) / 2.0
+    rim = (
+        (spec.FLANGE_DIA - _row(s("FlangeDia"))) / 2.0
+        - (joint.BOLT_CIRCLE_DIA / 2.0 + joint.BOLT_CIRCLE_POSITION_TOL)
+        - screw_r
+        - 2.0 * brk
+    )
+    station = spec.SET_SCREW_STATION_RANGE
+    step_min = spec.STEP_LENGTH - _row(s("StepLength"))
+    flange_max = spec.FLANGE_THICK + _row(s("FlangeThick"))
+
+    def to_faces(radius: float) -> tuple[float, float]:
+        return (step_min - station[1] - radius, station[0] - flange_max - radius)
+
+    tap = to_faces((spec.SET_SCREW_TAP_MAJOR + spec.SET_SCREW_TAP_MAJOR_ALLOWANCE) / 2.0)
+    oil = to_faces((spec.OIL_HOLE_DIA + DRILL_PLUS) / 2.0)
+    head = (
+        joint.BOLT_CIRCLE_DIA / 2.0
+        - joint.BOLT_CIRCLE_POSITION_TOL
+        - (spec.SCREW_HEAD_DIA + spec.SCREW_HEAD_DIA_ALLOWANCE) / 2.0
+        - (spec.STEP_DIA + _row(s("StepDia"))) / 2.0
+    )
+    assert spec.SET_SCREW_TAP_TO_STEP_FACES_WORST == pytest.approx(tap)
+    assert spec.OIL_HOLE_TO_STEP_FACES_WORST == pytest.approx(oil)
+    assert spec.HOLE_TO_RIM_WORST == pytest.approx(rim)
+    assert spec.HEAD_TO_STEP_WORST == pytest.approx(head)
+    assert spec.BORE_WALLS_FINISHED["hub wall over the bore"] == pytest.approx(body)
+    worst = {
+        "RV-05": (body, 0.038, spec.BORE_CALLOUT_BELOW),
+        "RV-06": (rim, 0.004, spec.SCREW_HOLE_CALLOUT_BELOW),
+        "RV-07": (min(tap), 0.029, spec.SET_SCREW_CALLOUT_BELOW),
+        "RV-08": (min(oil), 0.036, spec.OIL_HOLE_CALLOUT_BELOW),
+        "RV-09": (head, 0.021, None),
+    }
+    accepted = {row[0]: row[1:] for row in spec.OWNER_ACCEPTED_SHORTFALLS.values()}
+    assert set(accepted) == set(worst)
+    assert min(tap) == pytest.approx(0.029 * IN, abs=0.0005 * IN)
+    assert min(oil) == pytest.approx(0.0365 * IN, abs=0.0005 * IN)
+    assert body == pytest.approx(0.038 * IN, abs=0.0005 * IN)
+    assert rim == pytest.approx(0.0045 * IN, abs=0.0005 * IN)
+    assert head == pytest.approx(0.021 * IN, abs=0.0005 * IN)
+    for rv, (value, printed, callout) in worst.items():
+        spec_worst, spec_accepted = accepted[rv]
+        assert spec_worst == pytest.approx(value), rv
+        assert spec_accepted == pytest.approx(printed * IN), rv
+        assert 0.0 < spec_accepted <= value + 1e-9, rv
+        if callout is None:
+            continue
+        assert value < WALL_FLOOR, rv
+        line = _wall_line(callout)
+        assert line.startswith(f"WALL .{round(printed * 1000):03d} MIN"), (rv, line)
+    # Each callout the sheet hangs carries its WALL row last.
+    callouts = drawing.DIMENSION_CALLOUTS_BELOW
+    assert callouts["BoreDia"].splitlines()[-1] == spec.BORE_WALL_TEXT == "WALL .038 MIN"
+    assert callouts["ScrewHoleDia"].splitlines() == [
+        "DRILL THRU FLANGE, EQ SP",
+        "WALL .004 MIN TO RIM",
+    ]
+    assert callouts["SetScrewTapDia"].splitlines() == ["THRU INTO BORE", "WALL .029 MIN"]
+    assert drawing.DIMENSION_CALLOUTS_ABOVE["SetScrewTapDia"] == spec.SET_SCREW_TAP_TEXT
+    assert callouts["OilHoleDia"].splitlines() == [
+        f"MATCH-DRILL WITH {spec.SLEEVE_NUMBER}",
+        "INTO BORE",
+        "WALL .036 MIN",
+    ]
+
+
+def test_the_package_declares_each_owner_accepted_shortfall() -> None:
+    """pd-transgear-disc-hub.yaml carries each shortfall as an owner-accepted
+    exception quoting the value its callout prints; the retired drive's
+    RV-03 and RV-04 are gone (#3896)."""
     exceptions = {
         row["id"]: row
         for row in _config.parts(part.PART_NAME)["machinist_exceptions"]
     }
-    wall, play = exceptions["RV-03"], exceptions["RV-04"]
-    assert wall["kind"] == "minor"
-    assert "#2144 item 3.2" in wall["reason"]
-    assert play["kind"] == "accept"
-    assert play["reason"].startswith(
-        "Delegated ruling 2026-11-11 (Main), no precedent; owner review #2144"
+    for rv, text in (
+        ("RV-05", spec.BORE_WALL_TEXT),
+        ("RV-06", spec.SCREW_HOLE_RIM_WALL_TEXT),
+        ("RV-07", spec.SET_SCREW_TAP_WALL_TEXT),
+        ("RV-08", spec.OIL_HOLE_WALL_TEXT),
+    ):
+        assert exceptions[rv]["kind"] == "accept", rv
+        assert text in exceptions[rv]["where"], rv
+        assert exceptions[rv]["reason"].startswith("owner ruling 2026-11-29 (#3902)"), rv
+    assert ".021" in exceptions["RV-09"]["finding"]
+    assert not {"RV-03", "RV-04"} & set(exceptions)
+
+
+def test_walls_over_the_bore_and_to_the_holes_hold_at_the_worst_case() -> None:
+    """drawing-guidelines.md rule 17 (walls and webs), recomputed from the
+    title block's rows: the step's and the spigot's walls over the bore, the
+    screw holes to the bore and the oil hole to the sleeve's nose hold their
+    floors; the #51 holes stay off the base step and the heads wholly on the
+    flange."""
+    bore_max = spec.BORE_DIA + spec.BORE_BAND[0]
+    step_wall = ((spec.STEP_DIA - _row(_places("StepDia"))) - bore_max) / 2.0
+    spigot_wall = (spec.SPIGOT_DIA + spec.SPIGOT_DIA_BAND[1] - bore_max) / 2.0
+    screw_r = (spec.SCREW_HOLE_DIA + DRILL_PLUS) / 2.0
+    bc_r_min = joint.BOLT_CIRCLE_DIA / 2.0 - joint.BOLT_CIRCLE_POSITION_TOL
+    hole_to_bore = bc_r_min - screw_r - bore_max / 2.0
+    hole_to_step = bc_r_min - screw_r - (spec.STEP_DIA + _row(_places("StepDia"))) / 2.0
+    assert spec.STEP_WALL_WORST == pytest.approx(step_wall)
+    assert spec.SPIGOT_WALL_WORST == pytest.approx(spigot_wall)
+    assert spec.HOLE_TO_BORE_WORST == pytest.approx(hole_to_bore)
+    assert spec.HOLE_TO_STEP_WORST == pytest.approx(hole_to_step)
+    assert step_wall == pytest.approx(0.108 * IN)
+    assert spigot_wall == pytest.approx(0.0805 * IN)
+    assert hole_to_step == pytest.approx(0.0345 * IN)
+    for wall in (step_wall, spigot_wall, hole_to_bore):
+        assert wall >= WALL_TARGET - 1e-9
+    assert hole_to_step > 0.0
+    assert spec.HEADS_ON_FLANGE_WORST == pytest.approx(0.001 * IN, abs=0.0001 * IN)
+    assert spec.HEADS_ON_FLANGE_WORST >= 0.0
+
+
+def test_finished_walls_over_the_bore_pay_both_end_breaks() -> None:
+    """#2168 (Codjiflo on #2124): at the hub front face and at the spigot's
+    end the wall over the round bore also loses the OD's and the bore
+    mouth's .010 breaks: the Ø.44 body .058 -> .038 (owner-accepted, RV-05),
+    the spigot .0805 -> .0605, over the .060 floor.  The bore's callout
+    states the least (rule 20)."""
+    breaks = 2.0 * 0.010 * IN
+    finished = spec.BORE_WALLS_FINISHED
+    assert finished == pytest.approx(
+        {
+            "hub wall over the bore": spec.HUB_WALL_WORST - breaks,
+            "spigot wall over the bore": spec.SPIGOT_WALL_WORST - breaks,
+        }
     )
-    assert f"{spec.KEY_PIN_PLAY_DEG:.1f} deg" in play["finding"]
-    assert not any("rule 18" in row["finding"] for row in exceptions.values())
+    assert finished["hub wall over the bore"] == pytest.approx(0.038 * IN, abs=1e-4)
+    spigot = finished["spigot wall over the bore"]
+    assert spigot == pytest.approx(0.0605 * IN, abs=1e-4)
+    assert WALL_FLOOR - 1e-9 <= spigot < WALL_TARGET
+    assert spec.BORE_WALL_FINISHED_MIN == finished["hub wall over the bore"]
+    assert spec.BORE_WALL_TEXT == "WALL .038 MIN"
+    assert drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].split("\n")[-1] == (
+        spec.BORE_WALL_TEXT
+    )
+
+
+def test_the_flange_and_step_are_the_smallest_xx_sizes_that_hold() -> None:
+    """Ø.84 is the smallest .XX flange at the video's Ø.70 circle that keeps
+    the heads on the flange and the holes off its rim; Ø.54 the largest .XX
+    step whose head air holds the accepted .021 (one row more loses it) and
+    the smallest that keeps the set screw's 1.5D (above)."""
+    bc = joint.BOLT_CIRCLE_DIA
+    row = _row(2)
+    assert spec.heads_on_flange_worst(spec.FLANGE_DIA, bc) >= 0.0
+    assert spec.hole_to_rim_worst(spec.FLANGE_DIA, bc) > 0.0
+    smaller = spec.FLANGE_DIA - row
+    assert (
+        spec.heads_on_flange_worst(smaller, bc) < 0.0
+        or spec.hole_to_rim_worst(smaller, bc) <= 0.0
+    )
+    accepted_air = 0.021 * IN
+    assert spec.head_air_worst(bc, spec.STEP_DIA) >= accepted_air
+    assert spec.head_air_worst(bc, spec.STEP_DIA + row) < accepted_air
+    assert spec.head_air_worst(bc, spec.STEP_DIA) < spec.HEAD_AIR_MIN
+
+
+def _spec_fresh():
+    fresh_spec = importlib.util.spec_from_file_location("_hub_perturbed", spec.__file__)
+    fresh = importlib.util.module_from_spec(fresh_spec)
+    fresh_spec.loader.exec_module(fresh)
+    return fresh
+
+
+def test_the_native_bore_is_the_reamer_over_the_feed_boss(
+    monkeypatch,
+) -> None:
+    """The bore is the .3135 reamer's size, the boss's modelled largest: a
+    boss moved without the reamer is refused."""
+    assert _spec_fresh().BORE_DIA == pytest.approx(0.3135 * IN)
+    old_boss = spec.SLEEVE.BOSS_DIA
+    monkeypatch.setattr(spec.SLEEVE, "BOSS_DIA", old_boss - 0.1)
+    with pytest.raises(AssertionError, match="reamer is not the sleeve boss"):
+        _spec_fresh()
+
+
+def _coarser(monkeypatch, places: int, band_mm: float) -> None:
+    real = _printed_tolerance.printed_band_mm
+    monkeypatch.setattr(
+        _printed_tolerance,
+        "printed_band_mm",
+        lambda p, **unit: band_mm if p == places else real(p, **unit),
+    )
+
+
+def test_a_coarser_step_row_loses_the_set_screws_thread(monkeypatch) -> None:
+    # Positive control: the title block as it is.
+    assert _spec_fresh().SET_SCREW_ENGAGEMENT_D == pytest.approx(
+        spec.SET_SCREW_ENGAGEMENT_D
+    )
+    # Negative control: a looser .XX row thins the step under 1.5D.
+    _coarser(monkeypatch, 2, 0.3)
+    with pytest.raises(AssertionError, match=r"< 1\.5D"):
+        _spec_fresh()
+
+
+def test_a_coarser_station_row_thins_the_tap_past_its_accepted_wall(
+    monkeypatch,
+) -> None:
+    """An accepted shortfall may thin to its quoted value, never past it."""
+    assert min(_spec_fresh().SET_SCREW_TAP_TO_STEP_FACES_WORST) == pytest.approx(
+        min(spec.SET_SCREW_TAP_TO_STEP_FACES_WORST)
+    )
+    _coarser(monkeypatch, 3, 0.2)
+    with pytest.raises(AssertionError, match=r"owner-accepted 0\.029 \(RV-07\)"):
+        _spec_fresh()
+
+
+def test_the_oil_hole_shares_the_set_screws_station_through_the_step() -> None:
+    """R9-8: #57 (.043) on the drilled row, match-drilled through hub and
+    sleeve with the hub seated, on +Y opposite the set screw at its .135
+    station from the flange's rear face, through the base step into the
+    bore.  The sleeve drills it at .814; its ligament to the nose holds the
+    sleeve's .080 target."""
+    assert spec.OIL_HOLE_DIA == pytest.approx(0.043 * IN)
+    assert spec.OIL_HOLE_SLEEVE_Z == spec.SET_SCREW_SLEEVE_Z
+    sleeve = cluster_fit.SLEEVE
+    assert sleeve.FLAT_END_STATION < spec.OIL_HOLE_SLEEVE_Z < sleeve.OVERALL_LENGTH
+    oil_r = (spec.OIL_HOLE_DIA + DRILL_PLUS) / 2.0
+    sleeve_min = sleeve.OVERALL_LENGTH - sleeve.OVERALL_LENGTH_BAND
+    nose = sleeve_min - spec.SET_SCREW_SLEEVE_Z_RANGE[1] - oil_r
+    assert spec.OIL_HOLE_TO_NOSE_WORST == pytest.approx(nose)
+    assert nose >= sleeve.WALL_TARGET
+    assert spec.OIL_HOLE_TO_NOSE == pytest.approx(
+        sleeve.OVERALL_LENGTH - spec.OIL_HOLE_SLEEVE_Z - spec.OIL_HOLE_DIA / 2.0
+    )
+    # Its whole drill stays inside the step's length, as the tap's does.
+    station = spec.SET_SCREW_STATION_RANGE
+    assert station[0] - oil_r > spec.FLANGE_THICK + _row(_places("FlangeThick"))
+    assert station[1] + oil_r < spec.STEP_LENGTH - _row(_places("StepLength"))
+
+
+def _sheet_text() -> str:
+    return "\n".join(
+        (
+            *drawing.DIMENSION_CALLOUTS_BELOW.values(),
+            *drawing.DIMENSION_CALLOUTS_ABOVE.values(),
+            drawing.NOTES_TEXT,
+            drawing.VIEW_A_LABEL,
+            spec.SPIGOT_ROOT_CALLOUT,
+        )
+    )
+
+
+def test_every_mate_the_sheet_cites_is_named_with_its_own_number() -> None:
+    """drawing-guidelines.md rule 4 (tighten only for function, and name the
+    mate): every part number the sheet cites is a mate's own number: the
+    sleeve the bore slides on and the oil hole is match-drilled with, the
+    disc and its screws, the collar the stack sets."""
+    cited_mates = {
+        _config.parts(stem)["number"]
+        for stem in (
+            "pd-transgear-feed-pinion",
+            "sh-vn-fillister-screw-91794a055",
+            "pd-rack-pinion",
+            "pd-transgear-drive-collar",
+        )
+    }
+    printed = " ".join(_sheet_text().split())
+    cited = re.findall(r"MHA-(?!VN-)[A-Z]{2}-(?:[0-9]{2}(?:-TL-(?:[0-9]{2}|VN-[5-9][0-9]))?|VN-[5-9][0-9])(?:-T[0-9]{3})?(?![A-Z0-9-])", printed)
+    assert set(cited) == cited_mates
+
+
+def test_sheet_text_states_facts_not_governance() -> None:
+    for word in ("EXCEPTION", "ACCEPTED", "RULING", "POLICY", "BOOK FIDELITY"):
+        assert word not in _sheet_text().upper()
+    assert not hasattr(spec, "DRAWING_NOTES")
 
 
 def test_the_spigot_seats_on_the_step_square_and_clear_of_the_disc() -> None:
@@ -464,7 +779,7 @@ def test_the_spigot_seats_on_the_step_square_and_clear_of_the_disc() -> None:
             disc_bore[1] - joint.SPIGOT_CLEARANCE[0],
         )
     )
-    assert spigot == pytest.approx((0.496 * IN, 0.500 * IN))
+    assert spigot == pytest.approx((0.475 * IN, 0.479 * IN))
     assert ("HubProfile", "SpigotDia") not in model_toleranced_dimensions(part)
     assert drawing.DIMENSION_CALLOUTS_BELOW["SpigotDia"].splitlines() == [
         f"TURN TO {spec.DISC_NUMBER} BORE",
@@ -475,13 +790,21 @@ def test_the_spigot_seats_on_the_step_square_and_clear_of_the_disc() -> None:
     # the air under the spigot and over the flange face's frame.
     assert spec.SPIGOT_ROOT_CALLOUT == "R.004 MAX"
     assert "ROOT" not in drawing.NOTES_TEXT
+    # The upper corner: the row stands right of the spigot end's extension
+    # line, over the spigot Ø's upper extension line and under the flange
+    # Ø's, clear of every edge-view text.
+    s = drawing._S
     corner = drawing.SPIGOT_ROOT_XY
     assert corner == pytest.approx(
-        (drawing._side_x(0.0), drawing.AXIS_Y - spec.SPIGOT_DIA / 2.0 * drawing._S)
+        (drawing._side_x(0.0), drawing.AXIS_Y + spec.SPIGOT_DIA / 2.0 * s)
     )
     text = drawing.SPIGOT_ROOT_TEXT_XY
-    assert text[0] > corner[0] + 0.010
-    assert corner[1] - 0.009 < text[1] < corner[1] - 0.003
+    assert text[0] > drawing.SPIGOT_END_X + 0.003
+    root = _root_box()
+    assert root.ymin >= drawing.AXIS_Y + spec.SPIGOT_DIA / 2.0 * s + 0.003
+    assert root.ymax <= drawing.AXIS_Y + spec.FLANGE_DIA / 2.0 * s - 0.003
+    for name, anchor in drawing.SIDE_KEEP.items():
+        assert root.gap(_printed_box(name, anchor)) >= 0.003, name
     assert f"{spec.SPIGOT_NOTE}. {spec.SPIGOT_NOTE_TEXT}" in drawing.NOTES_TEXT
     # The common seat annulus at the actual partial-depth cutter end, with
     # every printed radial/tip/step/full-depth corner bounded by its owner.
@@ -627,11 +950,11 @@ def test_each_frame_lands_square_on_its_face_clear_of_corners_and_text() -> None
     assert axis_y - flange_r * s + 0.002 <= flange_box.ymin
     assert flange_box.ymax <= axis_y - spigot_r * s - 0.002
     assert flange_box.xmin > drawing.SPIGOT_END_X
-    # Section A-A's lower letter once stood on the flange's rear face, where
-    # the leader ran level through it (r4 layout audit); it now stands under
-    # the flange, well below the leader's landing.
-    lower_letter = drawing.section_letter_box(drawing.SECTION_LINE[0])
-    assert _nominal_landing(flange)[1] >= lower_letter.ymax + 0.006
+    # The spigot root's row stands above the spigot, clear over its end's
+    # frame; under the spigot the Ø.84 flange's frame leaves it no room.
+    root = _root_box()
+    assert root.gap(spigot_box) >= 0.004
+    assert root.gap(flange_box) >= 0.004
 
 
 def _circle(radius: float, z: float, *, x: float = 0.0, axis_z: float = 1.0):
@@ -686,256 +1009,6 @@ def test_face_landing_puts_the_leader_at_its_model_x_on_the_projected_line(
         )
 
 
-def _sheet_text() -> str:
-    return "\n".join(
-        (
-            *drawing.DIMENSION_CALLOUTS_BELOW.values(),
-            *drawing.DIMENSION_CALLOUTS_ABOVE.values(),
-            *drawing.SECTION_CALLOUTS_BELOW.values(),
-            drawing.NOTES_TEXT,
-        )
-    )
-
-
-def test_every_mate_the_sheet_cites_is_named_with_its_own_number() -> None:
-    """drawing-guidelines.md rule 4 (tighten only for function, and name the
-    mate): every part number the sheet cites is a mate's own number: the
-    sleeve the bore slides on, the key pin pressed into its hole, the disc and its
-    screws, the collar the stack sets."""
-    cited_mates = {
-        _config.parts(stem)["number"]
-        for stem in (
-            "pd-transgear-feed-pinion",
-            "sh-vn-fillister-screw-91794a055",
-            "pd-vn-transgear-hub-key-pin",
-            "pd-rack-pinion",
-            "pd-transgear-drive-collar",
-        )
-    }
-    printed = " ".join(_sheet_text().split())
-    cited = re.findall(r"MHA-(?!VN-)[A-Z]{2}-(?:[0-9]{2}(?:-TL-(?:[0-9]{2}|VN-[5-9][0-9]))?|VN-[5-9][0-9])(?:-T[0-9]{3})?(?![A-Z0-9-])", printed)
-    assert set(cited) == cited_mates
-    # The pin is named once, in its fit note; the ream's callout links it.
-    assert spec.KEY_PIN_NUMBER in spec.KEY_PIN_NOTE_TEXT
-    assert spec.KEY_PIN_NUMBER not in spec.KEY_PIN_CALLOUT_BELOW
-
-
-def test_walls_hold_at_the_worst_case_the_sheet_prints() -> None:
-    """drawing-guidelines.md rule 17 (walls and webs), recomputed from the title block's rows."""
-    hub_wall = (
-        (spec.HUB_DIA - _row(_places("HubDia"))) - (spec.BORE_DIA + spec.BORE_BAND[0])
-    ) / 2.0
-    oil_r = (spec.OIL_HOLE_DIA + DRILL_PLUS) / 2.0
-    pin_hole_r = (spec.KEY_PIN_HOLE_DIA + spec.KEY_PIN_HOLE_BAND[0]) / 2.0
-    # The key-pin hole and the oil hole share one axis at the printed
-    # station, on the shortest hub body the printed overall, the printed
-    # spigot and the printed flange leave: each keeps its ligament to the hub
-    # front face and to the flange face.
-    body_min = (
-        spec.HUB_LENGTH
-        - FIT_LENGTH_BAND_IN
-        - (spec.SPIGOT_LENGTH + _row(_places("SpigotLength")))
-        - (spec.FLANGE_THICK + _row(_places("FlangeThick")))
-    )
-    station = (
-        spec.KEY_PIN_STATION - _row(_places("KeyPinStation")),
-        spec.KEY_PIN_STATION + _row(_places("KeyPinStation")),
-    )
-    oil_ligament = min(station[0], body_min - station[1]) - oil_r
-    pin_ligament = min(station[0], body_min - station[1]) - pin_hole_r
-    spigot_wall = (
-        spec.SPIGOT_DIA + spec.SPIGOT_DIA_BAND[1] - (spec.BORE_DIA + spec.BORE_BAND[0])
-    ) / 2.0
-    screw_r = (spec.SCREW_HOLE_DIA + DRILL_PLUS) / 2.0
-    bc_r_min = joint.BOLT_CIRCLE_DIA / 2.0 - joint.BOLT_CIRCLE_POSITION_TOL
-    hole_to_bore = bc_r_min - screw_r - (spec.BORE_DIA + spec.BORE_BAND[0]) / 2.0
-    hole_to_rim = (
-        (spec.FLANGE_DIA - _row(_places("FlangeDia"))) / 2.0
-        - (joint.BOLT_CIRCLE_DIA / 2.0 + joint.BOLT_CIRCLE_POSITION_TOL)
-        - screw_r
-        # Finished: the rim's and the hole mouth's .010 breaks (Codjiflo, #2124).
-        - 2.0 * 0.010 * IN
-    )
-
-    assert oil_ligament == pytest.approx(0.1065 * IN, abs=0.005)
-    assert oil_ligament == pytest.approx(spec.OIL_HOLE_LIGAMENT_WORST)
-    assert pin_ligament == pytest.approx(0.099 * IN, abs=0.005)
-    assert hole_to_rim == pytest.approx(2.146, abs=0.005)
-    for wall in (
-        hub_wall,
-        oil_ligament,
-        pin_ligament,
-        hole_to_bore,
-        hole_to_rim,
-        spigot_wall,
-    ):
-        assert wall >= WALL_FLOOR - 1e-9
-    assert spec.SPIGOT_WALL_WORST == pytest.approx(spigot_wall, abs=1e-9)
-    assert spec.HUB_WALL_WORST == pytest.approx(hub_wall, abs=1e-9)
-    assert spec.OIL_HOLE_LIGAMENT_WORST == pytest.approx(oil_ligament, abs=1e-9)
-    assert spec.KEY_PIN_LIGAMENT_WORST == pytest.approx(pin_ligament, abs=1e-9)
-    assert spec.HOLE_TO_RIM_WORST == pytest.approx(hole_to_rim, abs=1e-9)
-
-
-def test_finished_walls_over_the_bore_pay_both_end_breaks() -> None:
-    """#2168 (Codjiflo on #2124): at the hub front face and at the spigot's
-    end the wall over the round bore also loses the OD's and the bore
-    mouth's .010 breaks: the Ø.540 body .1105 -> .0905, back over the target,
-    the spigot (.498 +.000/-.002) .0910 -> .0710, over the .060 floor (the bore and the spigot
-    are the cluster's fits).  The bore's callout states the least (rule
-    20)."""
-    breaks = 2.0 * 0.010 * IN
-    finished = spec.BORE_WALLS_FINISHED
-    assert finished == pytest.approx(
-        {
-            "hub wall over the bore": spec.HUB_WALL_WORST - breaks,
-            "spigot wall over the bore": spec.SPIGOT_WALL_WORST - breaks,
-        }
-    )
-    assert finished["hub wall over the bore"] == pytest.approx(0.0905 * IN, abs=1e-3)
-    assert finished["hub wall over the bore"] >= WALL_FLOOR
-    spigot = finished["spigot wall over the bore"]
-    assert spigot == pytest.approx(0.0710 * IN, abs=1e-4)
-    assert 0.060 * IN - 1e-9 <= spigot < WALL_FLOOR
-    assert not hasattr(spec, "FLAT_WALL_FINISHED")
-    assert spec.BORE_WALL_TEXT == "WALL .071 MIN"
-    assert drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].split("\n")[-1] == (
-        spec.BORE_WALL_TEXT
-    )
-
-
-def test_the_package_declares_the_bore_wall_the_callout_prints() -> None:
-    """#2168: Main's delegated minor (option A, the geometry kept) names the
-    generated wall line the bore callout prints last (rule 20)."""
-    exceptions = _config.parts("pd-transgear-disc-hub")["machinist_exceptions"]
-    (entry,) = [entry for entry in exceptions if entry["id"] == "RV-02"]
-    assert entry["kind"] == "minor"
-    assert spec.BORE_WALL_TEXT in entry["where"]
-    assert entry["reason"].startswith("Owner ruling 2026-11-08 (Pedro)")
-    assert "#2144" in entry["reason"]
-    assert drawing.DIMENSION_CALLOUTS_BELOW["BoreDia"].split("\n")[-1] == (
-        spec.BORE_WALL_TEXT
-    )
-
-
-def test_screw_heads_keep_a_millimetre_of_air_to_the_hub_body() -> None:
-    head = spec.SCREW_HEAD_DIA + spec.SCREW_HEAD_DIA_ALLOWANCE
-    bc_r_min = joint.BOLT_CIRCLE_DIA / 2.0 - joint.BOLT_CIRCLE_POSITION_TOL
-    clearance = bc_r_min - head / 2.0 - (spec.HUB_DIA + _row(_places("HubDia"))) / 2.0
-    assert clearance >= 1.0
-    assert spec.HEAD_TO_HUB_WORST == pytest.approx(clearance, abs=1e-9)
-
-
-def test_retained_outer_envelope_keeps_wall_driver_air_and_screw_margins() -> None:
-    """The smaller sleeve-matched bore does not resize the R9-68 envelope:
-    the spigot retains its diameter; the hub body is Ø.540 (.XXX, the title
-    block's +/-.005), which holds the .060 floor over the key pin's chord
-    ream where Ø.530 would not (#2409 rounds 3-4); the
-    flange is the smallest .XX size whose screw holes keep the wall to its
-    rim with the flange and the circle both at .XX (machinist review: no
-    .XXX held only to rescue that wall)."""
-    import pd_rack_pinion_spec as disc
-
-    assert spec.HUB_DIA == pytest.approx(0.540 * IN)
-    ream_out = spec.KEY_PIN_CHORD_RANGE[1] + (
-        spec.KEY_PIN_HOLE_DIA + spec.KEY_PIN_HOLE_BAND[0]
-    ) / 2.0
-    for hub_dia, holds in ((spec.HUB_DIA, True), (spec.HUB_DIA - 0.01 * IN, False)):
-        chord_wall = (hub_dia - _row(_places("HubDia"))) / 2.0 - ream_out
-        assert (chord_wall >= 0.060 * IN - 1e-9) is holds, hub_dia
-    assert spec.SPIGOT_DIA == pytest.approx(0.498 * IN)
-    assert spec.FLANGE_DIA == pytest.approx(1.05 * IN)
-    assert joint.BOLT_CIRCLE_DIA == pytest.approx(0.75 * IN)
-    round_wall = spec.body_wall_worst(spec.HUB_DIA)
-    assert min(round_wall, spec.SPIGOT_WALL_WORST) >= spec.WALL_FLOOR
-    bc = joint.BOLT_CIRCLE_DIA
-    assert spec.head_air_worst(bc, spec.HUB_DIA) >= spec.HEAD_AIR_MIN
-    assert disc.TAP_TO_BORE_WALL_WORST >= disc.WALL_FLOOR
-    assert spec.head_air_worst(16.4, 12.4) < spec.HEAD_AIR_MIN
-    assert spec.hole_to_rim_worst(spec.FLANGE_DIA, bc) >= spec.WALL_FLOOR
-    assert spec.hole_to_rim_worst(spec.FLANGE_DIA - 0.01 * IN, bc) < spec.WALL_FLOOR
-    assert spec.hole_to_rim_worst(21.0, 16.4) < spec.WALL_FLOOR
-
-
-def _spec_fresh():
-    fresh_spec = importlib.util.spec_from_file_location("_hub_perturbed", spec.__file__)
-    fresh = importlib.util.module_from_spec(fresh_spec)
-    fresh_spec.loader.exec_module(fresh)
-    return fresh
-
-
-def test_the_native_bore_is_the_reamer_over_the_feed_boss(
-    monkeypatch,
-) -> None:
-    """The bore is the .3135 reamer's size, the boss's modelled largest: a
-    boss moved without the reamer is refused."""
-    assert _spec_fresh().BORE_DIA == pytest.approx(0.3135 * IN)
-    old_boss = spec.SLEEVE.BOSS_DIA
-    monkeypatch.setattr(spec.SLEEVE, "BOSS_DIA", old_boss - 0.1)
-    with pytest.raises(AssertionError, match="reamer is not the sleeve boss"):
-        _spec_fresh()
-
-
-def test_the_wall_gate_refuses_a_coarser_printed_row(monkeypatch) -> None:
-    # Positive control: the title block as it is.
-    assert _spec_fresh().OIL_HOLE_LIGAMENT_WORST == pytest.approx(
-        spec.OIL_HOLE_LIGAMENT_WORST
-    )
-    # Negative control: rows loose enough to thin a wall under 2.0.
-    monkeypatch.setattr(
-        _printed_tolerance, "printed_band_mm", lambda _places, **_unit: 1.0
-    )
-    with pytest.raises(AssertionError, match="floor"):
-        _spec_fresh()
-
-
-def test_the_oil_hole_is_on_the_key_pin_axis_and_clears_both_body_ends() -> None:
-    """R9-8: #57 (.043) on the drilled row, match-drilled through hub and
-    sleeve with the hub seated, opposite the key pin on its printed .XX
-    station behind the hub front face; that band and the printed lengths'
-    leave both body ends."""
-    assert spec.OIL_HOLE_DIA == pytest.approx(0.043 * IN)
-    assert not hasattr(spec, "OIL_HOLE_STATION")
-    body = (
-        spec.HUB_LENGTH
-        - FIT_LENGTH_BAND_IN
-        - (spec.SPIGOT_LENGTH + _row(_places("SpigotLength")))
-        - (spec.FLANGE_THICK + _row(_places("FlangeThick"))),
-        spec.HUB_LENGTH
-        + FIT_LENGTH_BAND_IN
-        - (spec.SPIGOT_LENGTH - _row(_places("SpigotLength")))
-        - (spec.FLANGE_THICK - _row(_places("FlangeThick"))),
-    )
-    assert spec.HUB_BODY_LENGTH_RANGE == pytest.approx(body)
-    band = _row(_places("KeyPinStation"))
-    assert spec.KEY_PIN_STATION_RANGE == pytest.approx(
-        (spec.KEY_PIN_STATION - band, spec.KEY_PIN_STATION + band)
-    )
-    oil_r = (spec.OIL_HOLE_DIA + DRILL_PLUS) / 2.0
-    assert spec.KEY_PIN_STATION_RANGE[0] - oil_r >= WALL_FLOOR
-    assert body[0] - spec.KEY_PIN_STATION_RANGE[1] - oil_r >= WALL_FLOOR
-    # The sleeve drills the same hole: the spigot's end on the step, the
-    # hole the key pin's station behind the hub front face, over the flat.
-    sleeve = cluster_fit.SLEEVE
-    assert spec.OIL_HOLE_SLEEVE_Z == pytest.approx(
-        sleeve.FACE_WIDTH + spec.HUB_LENGTH - spec.KEY_PIN_STATION
-    )
-    assert sleeve.FLAT_END_STATION < spec.OIL_HOLE_SLEEVE_Z < sleeve.OVERALL_LENGTH
-    # Its ligament to the nose holds the sleeve's 2.0 target with the hub
-    # front face at its least recess behind the nose.
-    nose_worst = (
-        cluster_fit.RECESS_RANGE[0]
-        + spec.KEY_PIN_STATION_RANGE[0]
-        - (spec.OIL_HOLE_DIA + DRILL_PLUS) / 2.0
-    )
-    assert nose_worst >= sleeve.WALL_TARGET
-    assert spec.OIL_HOLE_TO_NOSE_WORST == pytest.approx(nose_worst)
-
-
-def test_sheet_text_states_facts_not_governance() -> None:
-    for word in ("EXCEPTION", "ACCEPTED", "RULING", "POLICY", "BOOK FIDELITY"):
-        assert word not in _sheet_text().upper()
-    assert not hasattr(spec, "DRAWING_NOTES")
 
 
 # Dimension text as the fleet's sheets print it: 3.5 mm caps, the advance and
@@ -945,35 +1018,31 @@ _ADVANCE = 109.7 / (42 * 3.5)
 _LINE_SPACING = 16.8 * 25.4 / 72.0 / 3.5
 _NOMINAL = {
     "FlangeDia": spec.FLANGE_DIA,
+    "StepDia": spec.STEP_DIA,
     "HubDia": spec.HUB_DIA,
     "SpigotDia": spec.SPIGOT_DIA,
     "HubLength": spec.HUB_LENGTH,
     "FlangeThick": spec.FLANGE_THICK,
+    "StepLength": spec.STEP_LENGTH,
     "SpigotLength": spec.SPIGOT_LENGTH,
+    "SetScrewStation": spec.SET_SCREW_STATION,
     "BoreDia": spec.BORE_DIA,
     "BoltCircleDia": joint.BOLT_CIRCLE_DIA,
     "ScrewHoleDia": spec.SCREW_HOLE_DIA,
     "OilHoleDia": spec.OIL_HOLE_DIA,
-    "KeyPinStation": spec.KEY_PIN_STATION,
-    "KeyPinDia": spec.KEY_PIN_HOLE_DIA,
-    "KeyPinDrillDia": spec.KEY_PIN_DRILL_DIA,
-    "KeyPinChord": spec.KEY_PIN_CHORD_OFFSET,
-    "KeyPinStop": spec.KEY_PIN_STOP,
+    "SetScrewTapDia": spec.SET_SCREW_TAP_DRILL_DIA,
 }
-# The reamed bore and key-pin hole print their reamers' sizes and no band;
-# the spigot prints in parentheses with none.
+# The reamed bore prints its reamer's size and no band; the spigot prints in
+# parentheses with none.
 _REFERENCE = spec.REFERENCE_DIMENSIONS
-# The disc cluster stack's printed overall and the chord hole's offset
-# carry their symmetric band; the spigot's length prints plain.
-_SYMMETRIC = {
-    "HubLength": spec.HUB_LENGTH_BAND,
-    "KeyPinChord": spec.KEY_PIN_CHORD_BAND,
-}
+# The disc cluster stack's printed overall carries its symmetric band; the
+# spigot's length prints plain.
+_SYMMETRIC = {"HubLength": spec.HUB_LENGTH_BAND}
 
 
 def _printed_box(name: str, anchor: tuple[float, float]) -> Box:
     """The estimated box of a kept dimension's whole text, centred on its
-    text point: value (the bore's with its upper limit) and callouts."""
+    text point: value and callouts."""
     value = f"{_NOMINAL[name] / IN:.{_places(name)}f}".lstrip("0")
     if name.endswith("Dia"):
         value = f"\u00d8{value}"
@@ -981,15 +1050,12 @@ def _printed_box(name: str, anchor: tuple[float, float]) -> Box:
         value = f"({value})"
     if name in _SYMMETRIC:
         value += f"\u00b1{_SYMMETRIC[name] / IN:.{_places(name)}f}".replace("0.", ".", 1)
-    value += drawing.SECTION_SUFFIXES.get(name, "")
     lines = [
         drawing.DIMENSION_CALLOUTS_ABOVE.get(name),
         value,
-        drawing.DIMENSION_CALLOUTS_BELOW.get(name)
-        or drawing.SECTION_CALLOUTS_BELOW.get(name),
+        drawing.DIMENSION_CALLOUTS_BELOW.get(name),
     ]
-    # SolidWorks prints the <HOLE-DEPTH> token as the one-character ↧.
-    text = "\n".join(line for line in lines if line).replace("<HOLE-DEPTH>", "\u21a7")
+    text = "\n".join(line for line in lines if line)
     box = estimate_text_box(
         text,
         anchor=anchor,
@@ -1002,10 +1068,44 @@ def _printed_box(name: str, anchor: tuple[float, float]) -> Box:
     return box
 
 
+def _note_box(text: str, top_left: tuple[float, float]) -> Box:
+    box = estimate_text_box(
+        text,
+        anchor=top_left,
+        height=_CAP_M,
+        reference=0,
+        advance_ratio=_ADVANCE,
+        line_spacing=_LINE_SPACING,
+    )
+    assert box is not None
+    return box
+
+
+def _root_box() -> Box:
+    """The spigot root's single-limit row, top-left anchored."""
+    return _note_box(spec.SPIGOT_ROOT_CALLOUT, drawing.SPIGOT_ROOT_TEXT_XY)
+
+
+def _all_boxes() -> dict[str, Box]:
+    return {
+        name: _printed_box(name, anchor)
+        for keep in _VIEWS
+        for name, anchor in keep.items()
+    }
+
+
+def _crossing_x(start, end, y: float) -> float:
+    """Where the straight leader from ``start`` to ``end`` crosses height ``y``."""
+    t = (y - start[1]) / (end[1] - start[1])
+    assert 0.0 <= t <= 1.0
+    return start[0] + t * (end[0] - start[0])
+
+
 def test_turned_diameters_print_inline_beside_their_own_step_on_the_edge_view() -> None:
-    """drawing-guidelines.md rule 11 (turned parts read like the lathe): the turned diameters sit on the edge view, not leader-
-    piled through the face view's centre, each inline between its own
-    extension lines and off the part; the face view keeps the bore and the
+    """drawing-guidelines.md rule 11 (turned parts read like the lathe): the
+    turned diameters sit on the edge view, not leader-piled through the face
+    view's centre, each inline between its own extension lines and off the
+    part, the body's inside the step's; the face view keeps the bore and the
     holes; no two texts on the sheet print over each other."""
     s = drawing._S
     axis_y = drawing.SIDE_CENTER[1]
@@ -1024,49 +1124,30 @@ def test_turned_diameters_print_inline_beside_their_own_step_on_the_edge_view() 
         nearest_y = min(max(cy, box.ymin), box.ymax)
         return math.hypot(nearest_x - cx, nearest_y - cy) - flange_r
 
-    assert set(drawing.END_KEEP) == {
-        "BoreDia",
-        "BoltCircleDia",
-        "ScrewHoleDia",
-    }
-    boxes = {
-        name: _printed_box(name, anchor)
-        for keep in (drawing.END_KEEP, drawing.SIDE_KEEP)
-        for name, anchor in keep.items()
-    }
+    assert set(drawing.END_KEEP) == {"BoreDia", "BoltCircleDia", "ScrewHoleDia"}
+    boxes = _all_boxes()
     for name, diameter in (
         ("HubDia", spec.HUB_DIA),
+        ("StepDia", spec.STEP_DIA),
         ("SpigotDia", spec.SPIGOT_DIA),
         ("FlangeDia", spec.FLANGE_DIA),
     ):
         half = diameter / 2.0 * s
         assert axis_y - half < boxes[name].ymin, name
         assert boxes[name].ymax < axis_y + half, name
+    # The body's size nearer the hub, the step's outside it, so the body's
+    # extension lines end before the step's dimension line.
+    assert boxes["StepDia"].xmax + 0.004 <= boxes["HubDia"].xmin
+    assert boxes["HubDia"].xmax <= drawing.HUB_FRONT_X - 0.004
     for name in drawing.SIDE_KEEP:
         assert boxes[name].gap(edge) >= 0.004, name
     for name in drawing.END_KEEP:
         assert face_gap(boxes[name]) >= 0.004, name
-    # The oil hole's size stands below-left of the hole, under the part, its
-    # block ending left of the hole, so its leader rises almost straight to
-    # the hole from the block's lower-right corner, inside the hub body's
-    # length, crossing no dimension line.  The flange thickness and its
-    # function stand below the part wholly right of the flange's extension
-    # lines.  The key-pin station shares the spigot's row above; the
-    # overall stands a row above those, its text right of the spigot's end.
-    hole_x = drawing._KEY_PIN_X
-    assert hole_x == pytest.approx(drawing._side_x(spec.KEY_PIN_Z))
-    shoulder = drawing._OIL_HOLE_SHOULDER
-    assert boxes["OilHoleDia"].ymax < edge.ymin
-    assert boxes["OilHoleDia"].xmax <= shoulder[0] + 1e-9 < hole_x
-    hub_bottom = axis_y - spec.HUB_DIA / 2.0 * s
-    t = (hub_bottom - shoulder[1]) / (axis_y - shoulder[1])
-    crossing_x = shoulder[0] + t * (hole_x - shoulder[0])
-    assert drawing.HUB_FRONT_X + 0.002 < crossing_x < drawing._side_x(-spec.FLANGE_THICK)
+    assert boxes["StepDia"].xmin >= drawing.DATUM_A_SYMBOL[0] + 0.010
+    # The flange thickness and its function stand below the part wholly
+    # right of the flange's extension lines.
     assert boxes["FlangeThick"].xmin > drawing._side_x(0.0) + 0.002
     assert boxes["FlangeThick"].ymax < edge.ymin
-    assert boxes["HubLength"].ymin > boxes["SpigotLength"].ymax
-    assert boxes["HubLength"].xmin > drawing.SPIGOT_END_X
-    assert drawing.SIDE_KEEP["KeyPinStation"][1] == drawing.SIDE_KEEP["SpigotLength"][1]
     # The spigot's text and callout end clear of the flange's dimension line.
     assert boxes["SpigotDia"].xmax < drawing.SIDE_KEEP["FlangeDia"][0] - 0.004
     clashes = [
@@ -1075,6 +1156,66 @@ def test_turned_diameters_print_inline_beside_their_own_step_on_the_edge_view() 
         if boxes[a].overlaps(boxes[b], tol=0.0)
     ]
     assert clashes == []
+
+
+def test_lengths_run_from_the_flange_rear_face_in_rows_above_the_part() -> None:
+    """Rule 10 and 11: the station, the step's length and the spigot's run
+    from the flange's rear face, the shorter inside: the station and the
+    spigot's length on the first row, the step's on the second, the overall
+    outermost on the third.  The station's text stands left of the step's
+    extension line, between it and the hub front face's, with air to both;
+    the step's text between its own extension lines."""
+    boxes = _all_boxes()
+    keep = drawing.SIDE_KEEP
+    rows = drawing._LENGTH_ROWS
+    assert keep["SetScrewStation"][1] == keep["SpigotLength"][1] == rows[0]
+    assert keep["StepLength"][1] == rows[1]
+    assert keep["HubLength"][1] == rows[2]
+    assert rows[0] < rows[1] < rows[2]
+    assert rows[0] > drawing.AXIS_Y + spec.FLANGE_DIA / 2.0 * drawing._S
+    station_x = drawing._side_x(spec.SET_SCREW_Z)
+    rear_x = drawing._side_x(0.0)
+    assert drawing._STATION_X == pytest.approx(station_x)
+    assert drawing.STEP_FRONT_X == pytest.approx(drawing._side_x(-spec.STEP_LENGTH))
+    assert drawing.HUB_FRONT_X < drawing.STEP_FRONT_X < station_x < rear_x
+    station = boxes["SetScrewStation"]
+    assert station.xmin >= drawing.HUB_FRONT_X + 0.0015
+    assert station.xmax <= drawing.STEP_FRONT_X - 0.0015
+    step = boxes["StepLength"]
+    assert drawing.STEP_FRONT_X + 0.002 <= step.xmin
+    assert step.xmax <= rear_x - 0.002
+    assert step.ymin >= station.ymax + 0.004
+    assert boxes["HubLength"].ymin >= step.ymax + 0.004
+    assert boxes["HubLength"].xmin > drawing.SPIGOT_END_X
+    assert boxes["HubLength"].ymin > boxes["SpigotLength"].ymax
+    assert boxes["SpigotLength"].xmin > drawing.SPIGOT_END_X
+    notes = _note_box(drawing.NOTES_TEXT, drawing.NOTES_XY)
+    for name in ("SetScrewStation", "StepLength", "HubLength"):
+        assert notes.gap(boxes[name]) >= 0.003, name
+
+
+def test_the_oil_hole_leader_rises_through_the_step_crossing_no_dimension() -> None:
+    """The oil hole's size stands below-left of the hole, under the part, its
+    block ending left of the hole, so its leader rises steeply to the hole
+    from the block's lower-right corner, entering through the base step's
+    underside, crossing no dimension line (the lengths all print above)."""
+    s = drawing._S
+    axis_y = drawing.AXIS_Y
+    boxes = _all_boxes()
+    hole = (drawing._STATION_X, axis_y)
+    shoulder = drawing._OIL_HOLE_SHOULDER
+    assert boxes["OilHoleDia"].ymax < axis_y - spec.FLANGE_DIA / 2.0 * s
+    assert boxes["OilHoleDia"].xmax <= shoulder[0] + 1e-9 < hole[0]
+    crossing = _crossing_x(shoulder, hole, axis_y - spec.STEP_DIA / 2.0 * s)
+    assert drawing.STEP_FRONT_X + 0.002 < crossing < drawing._side_x(-spec.FLANGE_THICK)
+    # Clear of the flange thickness's block and its dimension line's row.
+    assert boxes["FlangeThick"].xmin > hole[0]
+    below = {
+        name
+        for name, (_x, y) in drawing.SIDE_KEEP.items()
+        if y < axis_y - spec.FLANGE_DIA / 2.0 * s
+    }
+    assert below == {"OilHoleDia", "FlangeThick"}
 
 
 def _face_view_angle(point: tuple[float, float]) -> float:
@@ -1098,7 +1239,7 @@ def _line_gap(a: float, b: float) -> float:
 
 def test_the_bore_leader_runs_well_off_the_bolt_circle_diameter_line() -> None:
     """Machinist review 2026-11-24 (two runs of three; rule 14): hung
-    below-right, the Ø.3135 bore's leader left the bore beside the Ø.75
+    below-right, the Ø.3135 bore's leader left the bore beside the Ø.70
     diameter's line and the two ran almost on top of each other through the
     face view.  SolidWorks lands the bore's arrow on the ray from the bore's
     centre to the block's shoulder, and the diameter's line runs through
@@ -1136,334 +1277,106 @@ def test_the_bore_leader_runs_well_off_the_bolt_circle_diameter_line() -> None:
     assert box.xmax < title.title_block_left_m and box.ymin > title.title_block_top_m
 
 
-def test_section_a_a_cuts_across_the_chord_hole_at_its_station() -> None:
-    """drawing-guidelines.md rule 9: the chord hole runs through the wall
-    into the bore, internal shape, so SECTION A-A draws it in solid lines.
-    Its cutting plane is the hole profile's station plane, through the hub
-    body only (clear of the flange), drawn across the edge view at the
-    station and past the O.D. each side, so the cut closes and each letter
-    stands off the hub."""
-    (x0, y0, z0), (x1, y1, z1) = drawing.SECTION_LINE_MODEL
-    assert y0 == y1 == 0.0
-    assert z0 == z1 == spec.KEY_PIN_Z
-    hub_r = spec.HUB_DIA / 2.0
-    assert x0 < -hub_r < hub_r < x1
-    hole_r = spec.KEY_PIN_HOLE_DIA / 2.0
-    assert spec.HUB_FRONT_Z < spec.KEY_PIN_Z - hole_r
-    assert spec.KEY_PIN_Z + hole_r < -spec.FLANGE_THICK
-    # On the edge view (model -Z left, +X up) the plane is the vertical at
-    # the station; drawn bottom to top, its arrows point right, the sight
-    # along +Z.
-    assert drawing.SIDE_VIEW_ANGLE == pytest.approx(math.pi / 2.0)
-    (sx0, sy0), (sx1, sy1) = drawing.SECTION_LINE
-    assert sx0 == sx1 == pytest.approx(drawing._KEY_PIN_X)
-    s = drawing._S
-    assert sy0 < drawing.AXIS_Y - hub_r * s - 0.005
-    assert sy1 > drawing.AXIS_Y + hub_r * s + 0.005
-    # Laid with model +X up and +Y right, the chord hole on the left and its
-    # ream entering from the top.
-    xy = drawing._section_xy
-    assert xy(0.0, -spec.KEY_PIN_CHORD_OFFSET)[0] < drawing.SECTION_CENTER[0]
-    assert xy(hub_r, 0.0)[1] > xy(spec.KEY_PIN_STOP_X, 0.0)[1]
-    # The oil hole's leader leans off the cutting line it shares a station
-    # with.
-    assert drawing._OIL_HOLE_SHOULDER[0] <= drawing._KEY_PIN_X - 0.005
-
-
-# The r6 layout audit's native readback of A-A's lower arrow and letter
-# (IDrSection.GetArrowInfo tail, GetTextInfo upper-left origin, CharHeight).
-_R6_LOWER_TAIL = (0.2158941, 0.138426)
-_R6_LOWER_LETTER_ORIGIN = (0.2328981, 0.1403323)
-_R6_LETTER_HEIGHT = 0.00635
-# Ink near the letters outside the recipe's constants (r6 layout audit): the
-# overall's dimension line, the spigot length's, the flange thickness's
-# (with its outside arrow's tail), and the key-pin station's text.
-_OVERALL_LINE = Box(0.2045, 0.2254, 0.3138, 0.2254)
-_SPIGOT_LENGTH_LINE = Box(0.2346, 0.2084, 0.2838, 0.2084)
-_FLANGE_THICK_LINE = Box(0.2211, 0.1027, 0.2875, 0.1027)
-_STATION_TEXT = Box(0.2057, 0.2112, 0.2057 + 0.0090514, 0.2112 + 0.0035)
-
-
-def test_section_letters_stand_clear_of_the_flange_and_its_dimensions() -> None:
-    """r6 machinist review (rule 14): both cutting-plane letters stood on the
-    flange's rear-face line.  SolidWorks prints each letter just past its
-    arrow's tip, in the column of the rear face and the extension lines off
-    it, so the cutting line runs on until each letter clears that ink: the
-    upper under the overall's line, the lower under the flange thickness's
-    extension lines, neither on another dimension or text."""
-    # The letter model reproduces the r6 readback, where the letter struck
-    # the rear face (the positive control).
-    r6 = drawing.section_letter_box(_R6_LOWER_TAIL)
-    assert (r6.xmin, r6.ymax) == pytest.approx(_R6_LOWER_LETTER_ORIGIN, abs=1e-5)
-    assert drawing.SECTION_LETTER_HEIGHT == pytest.approx(_R6_LETTER_HEIGHT)
-    flange, rear_face_ink = drawing.flange_ink_boxes()
-    assert r6.gap(rear_face_ink) == 0.0
-    air = drawing.SECTION_LETTER_AIR
-    lower, upper = (drawing.section_letter_box(end) for end in drawing.SECTION_LINE)
-    neighbours = (_OVERALL_LINE, _SPIGOT_LENGTH_LINE, _FLANGE_THICK_LINE, _STATION_TEXT)
-    kept = [
-        _printed_box(name, anchor)
-        for keep in (drawing.END_KEEP, drawing.SIDE_KEEP)
-        for name, anchor in keep.items()
-    ]
-    for letter in (lower, upper):
-        assert letter.gap(flange) >= air - 1e-9, letter
-        assert letter.gap(rear_face_ink) >= air - 1e-9, letter
-        for box in (*neighbours, *kept):
-            assert letter.gap(box) >= 0.003, (letter, box)
-    assert lower.ymax < flange.ymin < flange.ymax < upper.ymin
-    assert upper.ymax < _OVERALL_LINE.ymin
-    title_top = DRAWING_TEMPLATES[drawing.SPEC.layout].title_block_top_m
-    assert lower.ymin >= title_top + 0.005
-    # The cutting line itself runs clear of the station's text beside it.
-    (cut_x, cut_low), (_x, cut_high) = drawing.SECTION_LINE
-    assert Box(cut_x, cut_low, cut_x, cut_high).gap(_STATION_TEXT) >= 0.001
-
-
-def test_the_chord_hole_dimensions_print_left_of_the_ring() -> None:
-    """Rule 26: the ream reads size, process, then depth with the Y14.5
-    symbol, a REF because the stop's .160 from the hub axis on the section
-    controls the floor; then the link to its fit note, which names the pin,
-    its press fit and what the stop's third place keeps clear (rules 3, 7).
-    The ream's and the knockout's blocks stand left of the ring, each
-    dimension line at its text's height crossing its own run of the hole;
-    the stop's text between its extension lines, between the two blocks;
-    the chord's above the ring right of the axis's extension line."""
-    callout = drawing.SECTION_CALLOUTS_BELOW["KeyPinDia"]
-    assert drawing.SECTION_SUFFIXES == {
-        "KeyPinDia": " REAM",
-        "KeyPinStop": f" SEE NOTE {spec.KEY_PIN_NOTE}",
-    }
-    assert "KeyPinStop" in drawing.SECTION_KEEP
-    assert _places("KeyPinStop") == spec.KEY_PIN_LOCATION_PLACES == 3
-    # The REF depth: along the hole's axis from where it meets the O.D.
-    # (on the chord) to the stop.
-    entry = math.sqrt((spec.HUB_DIA / 2.0) ** 2 - spec.KEY_PIN_CHORD_OFFSET**2)
-    assert spec.KEY_PIN_ENTRY_X == pytest.approx(entry)
-    assert spec.KEY_PIN_DEPTH_REF == pytest.approx(entry + spec.KEY_PIN_STOP)
-    assert spec.KEY_PIN_DEPTH_REF == pytest.approx(0.3665 * IN, abs=0.0005 * IN)
-    assert callout.splitlines() == [
-        "<HOLE-DEPTH> (.366)",
-        f"SEE NOTE {spec.KEY_PIN_NOTE}",
-    ]
-    assert "PAST AXIS" not in _sheet_text()
-    # The stop's .160 links the fit note (rule 7); the note keeps to the
-    # fit, its mate and its acceptance (an instruction and a reason in it
-    # were gated, review of 67b6a3879a).  That the third place keeps the
-    # pin's end under the O.D. is the spec's check: it holds at the .XXX row
-    # and breaks through at the .XX row's +/-.01.
-    assert spec.KEY_PIN_NOTE_TEXT == (
-        f"PRESS FIT ON {spec.KEY_PIN_NUMBER}: THE PIN PRESSES IN."
-    )
-    assert spec.KEY_PIN_END_RECESS_WORST > 0.0
-    assert len(f"{spec.KEY_PIN_NOTE}. {spec.KEY_PIN_NOTE_TEXT}") <= drawing._NOTE_WIDTH
-    assert not re.search(r"\.\d", spec.KEY_PIN_NOTE_TEXT)
-    assert f"{spec.KEY_PIN_NOTE}. {spec.KEY_PIN_NOTE_TEXT}" in drawing.NOTES_TEXT
-    assert spec.KEY_PIN_HOLE_BAND == pytest.approx((0.0005 * IN, 0.0))  # analysis
-    assert len(drawing.SECTION_CALLOUTS_BELOW["KeyPinDrillDia"].splitlines()) <= 2
-    assert set(drawing.SECTION_CALLOUTS_BELOW) == {"KeyPinDia", "KeyPinDrillDia"}
-    xy = drawing._section_xy
-    s = drawing._S
-    centre = drawing.SECTION_CENTER
-    ring_left = centre[0] - spec.HUB_DIA / 2.0 * s
-    ring_top = centre[1] + spec.HUB_DIA / 2.0 * s
-    stop_y = xy(spec.KEY_PIN_STOP_X, 0.0)[1]
-    reach = drawing._SECTION_REACH_MM
-    keep = drawing.SECTION_KEEP
-    boxes = {name: _printed_box(name, anchor) for name, anchor in keep.items()}
-    # The ream's line crosses the ream, the knockout's the knockout.
-    assert stop_y < keep["KeyPinDia"][1] < xy(reach, 0.0)[1]
-    assert xy(-reach, 0.0)[1] < keep["KeyPinDrillDia"][1] < stop_y
-    # The stop's text, its note link on the value's row, between its
-    # extension lines (the hub axis's level and the floor's), centred on the
-    # arrows' column.  Its arrows stand outside (run 20261124T013305458Z), so
-    # the ream's dimension line, at its block's foot, passes between the
-    # extension lines over the stop's text and under the axis's level; the
-    # ream's block ends left of the arrows.
-    arrow_x = drawing.SECTION_STOP_ARROW_X
-    assert keep["KeyPinStop"] == pytest.approx((arrow_x, (stop_y + centre[1]) / 2.0))
-    assert stop_y < boxes["KeyPinStop"].ymin < boxes["KeyPinStop"].ymax < centre[1]
-    assert boxes["KeyPinStop"].ymax + 0.002 <= boxes["KeyPinDia"].ymin
-    assert boxes["KeyPinDia"].ymin <= centre[1] - 0.0005
-    assert boxes["KeyPinDia"].xmax <= arrow_x - 0.002
-    assert boxes["KeyPinDrillDia"].ymax < stop_y
-    # The stop's lower arrow, 6.3 mm long under the floor's extension line
-    # (r 20261124T013305458Z), passes right of the knockout's size row and
-    # ends over its DRILL THRU row.
-    drill_x, drill_y = keep["KeyPinDrillDia"]
-    pitch = _CAP_M * _LINE_SPACING
-    size_row = estimate_text_box(
-        f"\u00d8{spec.KEY_PIN_DRILL_DIA / IN:.4f}".replace("0.", ".", 1),
-        anchor=(drill_x, drill_y + pitch / 2.0),
-        height=_CAP_M,
-        reference=2,
-        advance_ratio=_ADVANCE,
-    )
-    assert size_row is not None and size_row.xmax <= arrow_x - 0.004
-    drill_row_top = drill_y - pitch / 2.0 + _CAP_M / 2.0
-    assert drill_row_top <= stop_y - 0.0063 - 0.002
-    # Every size left of the ring, clear of it; the stop's row, nearest it,
-    # stands off the O.D. itself.
-    for name in ("KeyPinDia", "KeyPinDrillDia"):
-        assert boxes[name].xmax <= ring_left - 0.010, name
-    stop_box = boxes["KeyPinStop"]
-    nearest = (
-        min(max(centre[0], stop_box.xmin), stop_box.xmax),
-        min(max(centre[1], stop_box.ymin), stop_box.ymax),
-    )
-    assert math.dist(nearest, centre) - spec.HUB_DIA / 2.0 * s >= 0.004
-    # The chord above the ring, right of the hub axis's extension line.
-    assert boxes["KeyPinChord"].ymin >= ring_top + 0.002
-    assert boxes["KeyPinChord"].xmin >= centre[0] + 0.002
-    clashes = [
-        (a, b)
-        for a, b in itertools.combinations(sorted(boxes), 2)
-        if boxes[a].overlaps(boxes[b], tol=0.001)
-    ]
-    assert clashes == []
-
-
-# Ink outside the recipe's own constants, measured on the r4 render (run
-# 20261107T180459203Z): the isometric's shaded ink and the end of the
-# Ø1.05's lower extension line.
-_ISO_INK = Box(0.335, 0.147, 0.408, 0.224)
-_FLANGE_DIA_EXTENSION_END = (0.3355, 0.1248)
+# The sheet's inner border.
 _INNER_BORDER = Box(0.0127, 0.0127, 0.4191, 0.2667)
-# The native section caption's "SECTION" caps, 5.1 mm on the feed pinion's
-# B-B (run 20261107T121559938Z), its 11 characters 44 mm wide.
-_CAPTION_CAP_M = 0.0055
 
 
-def test_section_a_a_stands_in_the_free_field_clear_of_every_other_ink() -> None:
-    """The removed section, the chord hole's dimensions and the caption stand
-    right of the edge view's Ø1.05, under the isometric and over the title
-    block, inside the border, clear of every edge- and face-view text; the
-    caption under the centrelines' lowest end."""
-    s = drawing._S
-    centre = drawing.SECTION_CENTER
-    reach = drawing._SECTION_REACH_MM * s
-    hub_r = spec.HUB_DIA / 2.0 * s
-    ring = Box(centre[0] - hub_r, centre[1] - hub_r, centre[0] + hub_r, centre[1] + hub_r)
-    centrelines = Box(
-        centre[0] - reach, centre[1] - reach, centre[0] + reach, centre[1] + reach
+def _view_a_outline() -> list[Box]:
+    """VIEW A's turned silhouette, one box a diameter (model +X up, -Z
+    right)."""
+    xy = drawing._view_a_xy
+    spans = (
+        (spec.SPIGOT_DIA, 0.0, spec.SPIGOT_LENGTH),
+        (spec.FLANGE_DIA, -spec.FLANGE_THICK, 0.0),
+        (spec.STEP_DIA, -spec.STEP_LENGTH, -spec.FLANGE_THICK),
+        (spec.HUB_DIA, spec.HUB_FRONT_Z, -spec.STEP_LENGTH),
     )
-    texts = {
-        name: _printed_box(name, anchor)
-        for name, anchor in drawing.SECTION_KEEP.items()
-    }
-    caption = estimate_text_box(
-        "SECTION A-A",
-        anchor=drawing.SECTION_CAPTION_XY,
-        height=_CAPTION_CAP_M,
-        reference=5,
-        advance_ratio=_ADVANCE,
-    )
-    assert caption is not None
-    section_ink = [ring, centrelines, caption, *texts.values()]
-    title_top = DRAWING_TEMPLATES[drawing.SPEC.layout].title_block_top_m
-    for box in section_ink:
-        assert box.xmin >= _INNER_BORDER.xmin + 0.003, box
-        assert box.xmax <= _INNER_BORDER.xmax - 0.003, box
-        assert box.ymin >= title_top + 0.003, box
-        assert box.gap(_ISO_INK) >= 0.010, box
-        if box.xmin < _FLANGE_DIA_EXTENSION_END[0]:
-            assert box.ymax <= _FLANGE_DIA_EXTENSION_END[1] - 0.005, box
-    kept = {
-        name: _printed_box(name, anchor)
-        for keep in (drawing.END_KEEP, drawing.SIDE_KEEP)
-        for name, anchor in keep.items()
-    }
-    for name, box in kept.items():
-        for ink in section_ink:
-            assert box.gap(ink) >= 0.005, (name, ink)
-    for name, box in texts.items():
-        assert caption.gap(box) >= 0.003, name
-    assert caption.gap(ring) >= 0.003
-    assert caption.ymax < centrelines.ymin
+    boxes = []
+    for dia, z0, z1 in spans:
+        (xa, ya), (xb, yb) = xy(-dia / 2.0, z0), xy(dia / 2.0, z1)
+        boxes.append(Box(min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb)))
+    return boxes
 
 
-def test_section_centrelines_end_past_the_ring_clear_of_every_text() -> None:
-    """Machinist review r5 (rule 14): the horizontal centreline ran through
-    the ream callout's last line and the stop's text, the vertical through
-    the caption into the isometric.  Each drawn line ends 1 mm past the O.D.
-    and strikes no section text, the caption, the isometric or the title block."""
-    s = drawing._S
-    xy = drawing._section_xy
-    ring_r = spec.HUB_DIA / 2.0 * s
-    lines = []
-    for start, end in drawing.SECTION_CENTERLINES_MODEL:
-        (x0, y0), (x1, y1) = xy(*start), xy(*end)
-        lines.append(Box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
-    centre = drawing.SECTION_CENTER
-    overrun = drawing.SECTION_CENTERLINE_OVERRUN_MM * s
-    for line in lines:
-        # Each line is horizontal or vertical: its offset from the centre
-        # across it, and its half-length along it past where it meets the O.D.
-        vertical = line.xmax - line.xmin < 1e-12
-        offset = line.xmin - centre[0] if vertical else line.ymin - centre[1]
-        lo, hi = (line.ymin, line.ymax) if vertical else (line.xmin, line.xmax)
-        mid = centre[1] if vertical else centre[0]
-        crossing = math.sqrt(ring_r**2 - offset**2)
-        for half in (mid - lo, hi - mid):
-            assert half - crossing == pytest.approx(overrun), line
-    texts = {
-        name: _printed_box(name, anchor)
-        for name, anchor in drawing.SECTION_KEEP.items()
-    }
-    caption = estimate_text_box(
-        "SECTION A-A",
-        anchor=drawing.SECTION_CAPTION_XY,
-        height=_CAPTION_CAP_M,
-        reference=5,
-        advance_ratio=_ADVANCE,
-    )
-    assert caption is not None
-    title_top = DRAWING_TEMPLATES[drawing.SPEC.layout].title_block_top_m
-    for line in lines:
-        for name, box in (*texts.items(), ("caption", caption)):
-            assert line.gap(box) >= 0.002, (name, line)
-        assert line.gap(_ISO_INK) >= 0.010, line
-        assert line.ymin >= title_top + 0.003, line
-
-
-def test_the_hub_od_callout_states_the_wall_its_third_place_holds() -> None:
-    """Machinist review r5 (rule 3): Ø.540 at three places, finer than the
-    turned row, states its function under the size: the least wall over the
-    key pin's chord ream, floored at three places (rule 20)."""
-    callout = drawing.DIMENSION_CALLOUTS_BELOW["HubDia"].splitlines()
-    assert _places("HubDia") == 3
-    assert len(callout) <= 2
-    printed = float(callout[0].split()[1])
-    assert printed * IN <= spec.KEY_PIN_WALL_WORST + 1e-9
-    assert spec.KEY_PIN_WALL_WORST - printed * IN < 0.001 * IN
-    assert printed * IN >= spec.WALL_FLOOR_MM - 1e-9
-
-
-@pytest.mark.parametrize(
-    ("linked", "label_line"),
-    [
-        ("<VLNAME> <VLLABEL>\r\nSCALE <VLSCALE>", "<VLNAME> <VLLABEL>"),
-        (
-            "<VLNAME> <FONT size=3.5><VLLABEL>\r\n"
-            "<VLSCALE><FONT size=6.35> <FONT size=3.5><VLSCALEV><FONT size=6.35>",
-            "<VLNAME> <FONT size=3.5><VLLABEL>",
-        ),
-        ("<VLNAME> <VLLABEL>\r\nSCALE <VLSCALEV>\r\n", "<VLNAME> <VLLABEL>"),
-    ],
-)
-def test_section_caption_drops_only_its_scale_line(linked, label_line) -> None:
-    """Round 5 (rule 9): SECTION A-A is at the sheet's 3:1, so its caption
-    keeps its label line and loses the scale line SolidWorks links."""
+def test_view_a_is_the_projection_along_the_face_views_arrow() -> None:
+    """Rule 9: the tap on -Y shows in no principal view (the edge view sees
+    the oil hole on +Y at the same station), and a standard tap through into
+    the bore is fully defined by its callout, so a removed VIEW A, lettered
+    on the face view, sees it end-on; no section is cut.  The arrow lies on
+    the face view's horizontal centreline at the -Y side (model +Y right),
+    pointing right along the sight; the view stands as that projection
+    would, model +X up and the hub front to the right, at the sheet's
+    scale."""
+    assert drawing.VIEW_A_LABEL == "VIEW A"
     assert drawing.VIEW_SCALE == tuple(int(v) for v in drawing.SHEET_SCALE)
-    assert drawing.caption_without_scale(linked) == label_line
+    assert drawing.END_VIEW_ANGLE == pytest.approx(-math.pi / 2.0)
+    (letter_x, letter_y), tip = drawing.VIEW_A_ARROW
+    flange_r = spec.FLANGE_DIA / 2.0 * drawing._S
+    assert tip[1] == drawing.AXIS_Y
+    assert tip[0] == pytest.approx(drawing.END_CENTER[0] - flange_r - drawing.VIEW_ARROW_TIP_GAP)
+    assert letter_x + drawing.VIEW_LETTER_WIDTH + drawing.VIEW_ARROW_LEADER == pytest.approx(tip[0])
+    assert letter_y - drawing.VIEW_LETTER_HEIGHT / 2.0 == pytest.approx(tip[1])
+    assert letter_x >= _INNER_BORDER.xmin + 0.003
+    letter = Box(
+        letter_x, letter_y - drawing.VIEW_LETTER_HEIGHT,
+        letter_x + drawing.VIEW_LETTER_WIDTH, letter_y,
+    )
+    for name, box in _all_boxes().items():
+        assert letter.gap(box) >= 0.005, name
+    # The tap, end-on on the hub axis at its station, inside the step.
+    xy = drawing._view_a_xy
+    tap = xy(0.0, spec.SET_SCREW_Z)
+    assert tap[1] == drawing.VIEW_A_CENTER[1]
+    assert xy(0.0, spec.HUB_FRONT_Z)[0] > tap[0] > xy(0.0, spec.SPIGOT_LENGTH)[0]
+    assert xy(0.0, -spec.STEP_LENGTH)[0] > tap[0] > xy(0.0, -spec.FLANGE_THICK)[0]
+    assert xy(1.0, 0.0)[1] > xy(0.0, 0.0)[1]
 
 
-@pytest.mark.parametrize(
-    "linked",
-    ["<VLNAME> <VLLABEL> SCALE <VLSCALEV>", "<VLLABEL>\r\nSCALE <VLSCALEV>"],
-)
-def test_section_caption_of_unforeseen_form_is_left_alone(linked) -> None:
-    assert drawing.caption_without_scale(linked) is None
+def test_view_a_and_its_tap_callout_stand_in_the_free_field() -> None:
+    """VIEW A stands under the face view, between the bore's block and the
+    oil hole's, over the bottom border and left of the title block; the
+    tap's callout hangs right of it and under it, its leader rising from
+    the block's lower-left corner through the base step's underside short
+    of the step's front corner (crossing neither the body's line nor the
+    flange's) and right of the view's label."""
+    s = drawing._S
+    outline = _view_a_outline()
+    view = Box(
+        min(b.xmin for b in outline), min(b.ymin for b in outline),
+        max(b.xmax for b in outline), max(b.ymax for b in outline),
+    )
+    boxes = _all_boxes()
+    label = _note_box(drawing.VIEW_A_LABEL, drawing.VIEW_A_LABEL_XY)
+    tap_box = boxes["SetScrewTapDia"]
+    title = DRAWING_TEMPLATES[drawing.SPEC.layout]
+    for box in (view, label, tap_box):
+        assert box.xmin >= _INNER_BORDER.xmin + 0.003, box
+        assert box.ymin >= _INNER_BORDER.ymin + 0.003, box
+        assert box.xmax <= title.title_block_left_m - 0.005, box
+    face_bottom = drawing.AXIS_Y - spec.FLANGE_DIA / 2.0 * s
+    assert view.ymax <= face_bottom - 0.010
+    assert label.ymax <= view.ymin - 0.002
+    for name, box in boxes.items():
+        if name == "SetScrewTapDia":
+            continue
+        assert view.gap(box) >= 0.010, name
+        assert label.gap(box) >= 0.005, name
+    for part_box in outline:
+        assert tap_box.gap(part_box) >= 0.004, part_box
+    assert tap_box.gap(label) >= 0.004
+    # The leader, shoulder to tap.
+    xy = drawing._view_a_xy
+    tap = xy(0.0, spec.SET_SCREW_Z)
+    shoulder = drawing._SET_SCREW_TAP_SHOULDER
+    assert (tap_box.xmin, tap_box.ymin) == pytest.approx(shoulder, abs=0.002)
+    step_bottom = drawing.VIEW_A_CENTER[1] - spec.STEP_DIA / 2.0 * s
+    body_bottom = drawing.VIEW_A_CENTER[1] - spec.HUB_DIA / 2.0 * s
+    step_front_x = xy(0.0, -spec.STEP_LENGTH)[0]
+    flange_front_x = xy(0.0, -spec.FLANGE_THICK)[0]
+    enters = _crossing_x(shoulder, tap, step_bottom)
+    assert flange_front_x + 0.001 < enters < step_front_x - 0.001
+    assert _crossing_x(shoulder, tap, body_bottom) < step_front_x
+    assert _crossing_x(shoulder, tap, label.ymax) >= label.xmax + 0.003
 
 
 def test_registry_row_is_the_turned_brass_mha_159() -> None:
@@ -1528,7 +1441,7 @@ def _cylinder_face(
 
 def test_the_hub_declares_one_owner_per_face() -> None:
     """Every face the model carries, synthesised from the spec, has exactly
-    the owner its feature names; the chord ream's stop shoulder has none."""
+    the owner its feature names."""
     import export_features
 
     manifest = export_features.requirement_manifest("pd_transgear_disc_hub")
@@ -1540,17 +1453,19 @@ def test_the_hub_declares_one_owner_per_face() -> None:
         "flange_front_face",
         "flange",
         "spigot",
+        "step",
         "hub_body",
         "bore",
         "bore_mouths",
         "flange_hole_1",
         "flange_hole_2",
         "flange_hole_3",
-        "pin_ream",
-        "pin_knockout",
+        "set_screw_tap",
         "oil_hole",
     ]
-    body_mid = (spec.HUB_FRONT_Z - spec.FLANGE_THICK) / 2
+    step_r = spec.STEP_DIA / 2.0
+    wall_mid = (step_r + spec.BORE_DIA / 2.0) / 2.0
+    wall_half = (step_r - spec.BORE_DIA / 2.0) / 2.0
     faces = {
         "front_face": _plane_face((0.0, 0.0, -1.0), spec.HUB_FRONT_Z),
         "spigot_end": _plane_face((0.0, 0.0, 1.0), spec.SPIGOT_LENGTH),
@@ -1568,8 +1483,17 @@ def test_the_hub_declares_one_owner_per_face() -> None:
             (0, 0, spec.SPIGOT_LENGTH / 2),
             spec.SPIGOT_LENGTH / 2,
         ),
+        "step": _cylinder_face(
+            spec.STEP_DIA,
+            (0, 0, 1),
+            (0, 0, -(spec.FLANGE_THICK + spec.STEP_LENGTH) / 2),
+            (spec.STEP_LENGTH - spec.FLANGE_THICK) / 2,
+        ),
         "hub_body": _cylinder_face(
-            spec.HUB_DIA, (0, 0, 1), (0, 0, body_mid), spec.HUB_BODY_LENGTH / 2
+            spec.HUB_DIA,
+            (0, 0, 1),
+            (0, 0, (spec.HUB_FRONT_Z - spec.STEP_LENGTH) / 2),
+            spec.HUB_BODY_LENGTH / 2,
         ),
         "bore": _cylinder_face(
             spec.BORE_DIA,
@@ -1577,20 +1501,14 @@ def test_the_hub_declares_one_owner_per_face() -> None:
             (0, 0, spec.SPIGOT_LENGTH - spec.HUB_LENGTH / 2),
             spec.HUB_LENGTH / 2,
         ),
-        "pin_ream": _cylinder_face(
-            spec.KEY_PIN_HOLE_DIA,
-            (1, 0, 0),
-            (0, -spec.KEY_PIN_CHORD_OFFSET, spec.KEY_PIN_Z),
-            3.0,
-        ),
-        "pin_knockout": _cylinder_face(
-            spec.KEY_PIN_DRILL_DIA,
-            (1, 0, 0),
-            (-5.0, -spec.KEY_PIN_CHORD_OFFSET, spec.KEY_PIN_Z),
-            1.0,
+        "set_screw_tap": _cylinder_face(
+            spec.SET_SCREW_TAP_DRILL_DIA,
+            (0, 1, 0),
+            (0, -wall_mid, spec.SET_SCREW_Z),
+            wall_half,
         ),
         "oil_hole": _cylinder_face(
-            spec.OIL_HOLE_DIA, (0, 1, 0), (0, 5.0, spec.KEY_PIN_Z), 1.5
+            spec.OIL_HOLE_DIA, (0, 1, 0), (0, wall_mid, spec.SET_SCREW_Z), wall_half
         ),
     }
     for index, (x, y) in enumerate(joint.screw_centres(), 1):
@@ -1600,7 +1518,6 @@ def test_the_hub_declares_one_owner_per_face() -> None:
             (x, y, -spec.FLANGE_THICK / 2),
             spec.FLANGE_THICK / 2,
         )
-    stop_shoulder = _plane_face((1.0, 0.0, 0.0), -spec.KEY_PIN_STOP)
     selectors = export_features.feature_selectors("pd_transgear_disc_hub")
     from _gtol_face import FaceGeometry
 
@@ -1626,11 +1543,6 @@ def test_the_hub_declares_one_owner_per_face() -> None:
             if any(selector.matches(face) for selector in specs)
         ]
         assert owners == [name], name
-    assert not any(
-        selector.matches(stop_shoulder)
-        for specs in selectors.values()
-        for selector in specs
-    )
 
 
 def test_hub_feature_bands_are_the_printed_ones() -> None:
@@ -1648,68 +1560,78 @@ def test_hub_feature_bands_are_the_printed_ones() -> None:
         0.001 * IN
     )
     assert features["flange_rear_face"]["perpendicularity_datum"] == "A"
-    assert features["flange_front_face"]["thickness"] == band(0.089, 0.099)
-    assert features["flange"]["dia"] == band(1.04, 1.06)
+    assert features["flange_front_face"]["thickness"] == band(0.055, 0.065)
+    assert features["flange"]["dia"] == band(0.83, 0.85)
     assert "dia" not in features["spigot"]
-    assert features["spigot"]["dia_ref"] == pytest.approx(0.498 * IN)
+    assert features["spigot"]["dia_ref"] == pytest.approx(0.477 * IN)
     assert features["spigot"]["diametral_clearance"] == pytest.approx(
         [0.003 * IN, 0.005 * IN]
     )
     assert features["spigot"]["fit"] == "clearance"
     assert features["spigot"]["length"] == band(0.139, 0.149)
     assert features["spigot"]["root_radius_max"] == pytest.approx(0.004 * IN)
-    assert features["hub_body"]["dia"] == band(0.535, 0.545)
-    assert features["hub_body"]["pin_ream_wall_min"] == pytest.approx(0.060 * IN)
+    step = features["step"]
+    assert step["dia"] == band(0.53, 0.55)
+    assert step["length"] == band(0.20, 0.22)
+    # Its length is its front face's distance from the flange's rear face.
+    assert step["at"] == pytest.approx([0.0, 0.0, -spec.STEP_LENGTH])
+    assert step["axis"] == [0.0, 0.0, 1.0]
+    assert (step["length_from"], step["nominal_dia"]) == (
+        "flange_rear_face",
+        pytest.approx(spec.STEP_DIA),
+    )
+    assert features["hub_body"]["dia"] == band(0.43, 0.45)
+    assert features["hub_body"]["length_nominal"] == pytest.approx(0.185 * IN)
     bore = features["bore"]
-    # The reamed holes print no band: their bands are marked analysis-only.
+    # The reamed bore prints no band: its band is marked analysis-only.
     assert bore["dia"] == band(0.3135, 0.3140)
-    assert bore["dia_basis"] == features["pin_ream"]["dia_basis"] == "analysis"
+    assert bore["dia_basis"] == "analysis"
     assert (bore["process"], bore["thru"], bore["mate"], bore["datum"]) == (
         "ream",
         True,
         "MHA-PD-10",
         "A",
     )
-    assert bore["wall_min"] == pytest.approx(0.071 * IN)
+    assert bore["wall_min"] == pytest.approx(0.038 * IN)
     for index in (1, 2, 3):
         hole = features[f"flange_hole_{index}"]
         assert hole["dia"] == band(0.067, 0.071)
-        assert hole["bolt_circle_dia"] == band(0.74, 0.76)
+        assert hole["bolt_circle_dia"] == band(0.69, 0.71)
+        assert hole["rim_wall_min"] == pytest.approx(0.004 * IN)
         assert (hole["process"], hole["thru"], hole["count"]) == ("drill", True, 3)
         x, y, z = hole["at"]
-        assert math.hypot(x, y) == pytest.approx(0.375 * IN) and z == 0.0
-    ream = features["pin_ream"]
-    assert ream["dia"] == band(0.0615, 0.0620)
-    assert ream["chord"] == band(0.172, 0.176)
-    assert ream["stop"] == band(0.155, 0.165)
-    assert ream["station"] == band(0.14, 0.16)
-    assert (ream["process"], ream["mate"], ream["fit"]) == (
-        "ream",
-        "MHA-PD-VN-69",
-        "press",
+        assert math.hypot(x, y) == pytest.approx(0.35 * IN) and z == 0.0
+    tap = features["set_screw_tap"]
+    assert tap["thread"] == "#0-80 UNF-2B"
+    assert tap["dia"] == pytest.approx(
+        [spec.SET_SCREW_TAP_DRILL_DIA, spec.SET_SCREW_TAP_DRILL_DIA + DRILL_PLUS]
     )
-    entry = math.sqrt((spec.HUB_DIA / 2) ** 2 - spec.KEY_PIN_CHORD_OFFSET**2)
-    assert ream["at"] == pytest.approx(
-        [entry, -spec.KEY_PIN_CHORD_OFFSET, spec.KEY_PIN_Z]
-    )
-    assert ream["depth"] == pytest.approx([entry + 0.155 * IN, entry + 0.165 * IN])
-    knockout = features["pin_knockout"]
-    assert knockout["dia"] == band(0.0465, 0.0505)
-    assert (knockout["drill"], knockout["thru"]) == ("#56", True)
+    assert tap["station"] == band(0.130, 0.140)
+    assert tap["station_from"] == "flange_rear_face"
+    assert (tap["process"], tap["into"], tap["angle_deg"]) == ("drill", "bore", 270.0)
+    # Into the bore is its whole run (prechips: one of thru, into, drill_depth).
+    assert "thru" not in tap
+    assert tap["at"] == pytest.approx([0.0, -spec.STEP_DIA / 2.0, spec.SET_SCREW_Z])
+    assert tap["axis"] == [0.0, 1.0, 0.0]
+    assert tap["wall_min"] == pytest.approx(0.029 * IN)
+    assert tap["view"] == "VIEW A"
     oil = features["oil_hole"]
     assert oil["dia"] == band(0.043, 0.047)
-    assert (oil["made_at"], oil["into"], oil["mate"]) == (
+    assert (oil["made_at"], oil["into"], oil["mate"], oil["angle_deg"]) == (
         "assembly",
         "bore",
         "MHA-PD-10",
+        90.0,
     )
+    assert oil["at"] == pytest.approx([0.0, spec.STEP_DIA / 2.0, spec.SET_SCREW_Z])
+    assert oil["station_nominal"] == pytest.approx(spec.SET_SCREW_STATION)
+    assert oil["wall_min"] == pytest.approx(0.036 * IN)
     assert "process" not in oil
 
 
-def test_hub_drawing_notes_are_the_four_numbered_notes() -> None:
+def test_hub_drawing_notes_are_the_three_numbered_notes() -> None:
     """Rule 7: at most four lines of notes, each one line, numbered as the
-    callouts link them: the stack, then the bore's, the key pin's and the
-    spigot's fit."""
+    callouts link them: the stack, then the bore's and the spigot's fit."""
     import export_features
 
     manifest = export_features.requirement_manifest("pd_transgear_disc_hub")
@@ -1717,7 +1639,8 @@ def test_hub_drawing_notes_are_the_four_numbered_notes() -> None:
     assert manifest["notes"]["manufacturing"] == lines
     assert drawing.DRAWING_NOTES == drawing.NOTES_TEXT
     assert lines == [f"{n}. {text}" for n, text in spec.NOTE_TEXTS.items()]
-    assert list(spec.NOTE_TEXTS) == [1, 2, 3, 4]
+    assert list(spec.NOTE_TEXTS) == [1, 2, 3]
+    assert (spec.STACK_NOTE, spec.BORE_NOTE, spec.SPIGOT_NOTE) == (1, 2, 3)
     for name, note in (
         ("BoreDia", spec.BORE_NOTE),
         ("SpigotDia", spec.SPIGOT_NOTE),
@@ -1727,3 +1650,6 @@ def test_hub_drawing_notes_are_the_four_numbered_notes() -> None:
     # The spigot's length links the stack's note: it names the air its
     # third place holds (rule 3).
     assert drawing.DIMENSION_CALLOUTS_BELOW["SpigotLength"] == f"SEE NOTE {spec.STACK_NOTE}"
+    # No callout links a note the sheet does not print.
+    linked = set(re.findall(r"SEE NOTE (\d+)", _sheet_text()))
+    assert linked == {"1", "2", "3"}

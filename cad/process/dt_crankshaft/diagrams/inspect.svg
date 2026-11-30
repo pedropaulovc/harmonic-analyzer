@@ -11,14 +11,12 @@
   <rect class="part-kept" x="540" y="128" width="16" height="24"/>
   <rect class="part-kept" x="556" y="130" width="120" height="20"/>
   <rect class="holes" x="120" y="127" width="8" height="26"/>
-  <rect class="holes" x="190" y="116" width="16" height="6"/>
-  <rect class="holes" x="206" y="117" width="16" height="4"/>
-  <rect class="holes" x="190" y="158" width="16" height="6"/>
-  <rect class="holes" x="206" y="159" width="16" height="4"/>
+  <rect class="holes" x="190" y="116" width="32" height="6"/>
+  <rect class="holes" x="190" y="158" width="32" height="6"/>
   <line class="centre-line" x1="30" y1="140" x2="700" y2="140"/>
   <text class="label" x="20" y="70">#9 cross hole 4.53 from F</text>
   <line class="leader" x1="124" y1="74" x2="124" y2="127"/>
-  <text class="label" x="150" y="210">2X .0930 drive-pin holes, .2756 each side of the axis; knockouts through</text>
+  <text class="label" x="150" y="210">2X .0930 drive-pin holes reamed through, .2756 each side of the axis</text>
   <line class="leader" x1="187" y1="198" x2="197" y2="163"/>
   <text class="label" x="300" y="100">journals (Ø.4375)</text>
   <line class="leader" x1="320" y1="104" x2="260" y2="125"/>

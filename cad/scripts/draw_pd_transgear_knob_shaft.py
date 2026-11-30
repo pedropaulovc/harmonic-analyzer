@@ -6,24 +6,25 @@ arrow on the side view), and an isometric.
 The side view imports the source-owned turned sizes; each chucking's
 lengths run from its faced end: the stud's stations from the tip face, the
 controlled overall to the rear face, the journal a reference.  Each tight
-band names its mate once: the journal's running fit and the D-section's
-sliding fit are numbered notes their callouts link by "SEE NOTE n"
-(drawing-guidelines.md rule 4), and the mesh with the disc is the gear data
-block's, the span's matched fit accepted by its last row.  The front
-end view carries the D-flat's distance from the
-axis, where the flat shows true, and the leadered tooth-edge note.  VIEW C
-carries the gear's native acceptance dimensions: the span over two teeth
-(LIMITS) and the root envelope (MIN).  The rear view identifies the actual
-running journal datum and calls out the rear #2-56 tap natively.  The #8-32 thread callout belongs to its real thread
-blank.  Cutter identity and approved inspection controls are properties of
-the saved source, never values retyped here.
+band names its mate once (drawing-guidelines.md rule 4): the journal's
+running fit is a numbered note its callout links by "SEE NOTE n"; the
+knurled band's press fit in the MHA-PD-22 drive collar is the knurl Ø's own
+callout, authored on the part and read back here (owner ruling 2026-11-29
+(#3902, operation video 2:07/3:35)); the mesh with the disc is the gear
+data block's, the span's matched fit accepted by its last row.  The front
+end view carries the leadered tooth-edge note.  VIEW C carries the gear's
+native acceptance dimensions: the span over two teeth (LIMITS) and the root
+envelope (MIN).  The rear view identifies the actual running journal datum
+and calls out the rear #2-56 tap natively.  The 1/4-20 thread callout
+belongs to its real thread blank.  Cutter identity and approved inspection
+controls are properties of the saved source, never values retyped here.
 The source-linked formed-flank callout carries radial TIR, the paid
 pitch-index range at REF pitch diameter, all-space/wrap receiving and the
 certified pin. Neither span thickness nor a pin-centre radius substitutes
 for that independent index control.
-The rear end is tapped #2-56 for the MHA-PD-VN-71 cup screw; the front
-D-core has no crosshole. This script does not certify a native build or release a prototype
-toothspace runout grade.
+The rear end is tapped #2-56 for the MHA-PD-VN-71 cup screw. This script
+does not certify a native build or release a prototype toothspace runout
+grade.
 """
 
 from __future__ import annotations
@@ -84,8 +85,6 @@ from paper_drive_stock_drawing import add_toothspace_callout, require_source_con
 import pd_transgear_knob_bush_geometry as BUSH
 from pd_paper_drive_assembly_steps import step_ref
 from pd_transgear_knob_shaft_spec import (
-    CORE_DIA,
-    CORE_FRONT_Z,
     CUTTER_NUMBER,
     CUTTER_TOOTH_RANGE,
     FRONT_CORNER_RADIUS,
@@ -98,8 +97,12 @@ from pd_transgear_knob_shaft_spec import (
     FACE_WIDTH_CALLOUT,
     JOURNAL_DIA,
     JOURNAL_DIA_BAND,
+    KNURL_CALLOUT,
+    KNURL_DIA,
+    KNURL_DIA_TEXT_PREFIX,
+    KNURL_DIA_TEXT_SUFFIX,
+    KNURL_FRONT_Z,
     OUTSIDE_DIA,
-    PLAIN_CORE,
     PRESSURE_ANGLE_DEG,
     GEOMETRIC_CONTROLS,
     GEOMETRIC_TOLERANCES_IN,
@@ -124,6 +127,7 @@ from pd_transgear_knob_shaft_spec import (
     TOOTH_SPACE_CALLOUT_PROPERTY,
     TEETH,
     THREAD_CALLOUT,
+    THREAD_END_Z,
     TIP_CHAMFER,
     TIP_CHAMFER_CALLOUT,
     TIP_STATION,
@@ -152,9 +156,11 @@ PNG = OUTPUTS.png
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# Centred to balance the longer journal (#2019) between the GEAR DATA block
-# on the left and the tip chamfer callout and notes on the right.
-SIDE_CENTER = (0.181, 0.160)
+# The rear end and F keep the sheet places they had before the stud
+# shortened to the 1/4-20 (owner ruling 2026-11-29, #3902): the GEAR DATA
+# block on the left and the journal's callouts are laid out against them,
+# and the shorter stud leaves the right more room for the notes.
+SIDE_CENTER = (0.1745, 0.160)
 # Third-angle: rear face is the side view's left end, so the rear view sits
 # left of it on the shaft axis.
 END_CENTER = (0.045, SIDE_CENTER[1])
@@ -181,21 +187,23 @@ def _sheet_y(radius_mm: float) -> float:
 REAR_X = _sheet_x(REAR_END_Z)
 PINION_REAR_X = _sheet_x(FACE_WIDTH)
 F_X = _sheet_x(0.0)
-CORE_END_X = _sheet_x(CORE_FRONT_Z)
-THREAD_END_X = _sheet_x(-PLAIN_CORE)
+NECK_X = _sheet_x(-FRONT_RELIEF_WIDTH)
+KNURL_END_X = _sheet_x(KNURL_FRONT_Z)
+THREAD_END_X = _sheet_x(THREAD_END_Z)
 TIP_X = _sheet_x(TIP_Z)
 # Where the thread blank meets the tip chamfer.
 CHAMFER_START_X = _sheet_x(-(TIP_STATION - TIP_CHAMFER))
 HALF_OD = OUTSIDE_DIA * _S / 2000.0
 
 # Turned sizes stay beside their own axial regions. Baseline lengths nest
-# below F. The D-flat's distance from the axis reads in the end view from
-# the tip, where the flat shows true (END_KEEP).
+# below F.
 _ABOVE_Y = SIDE_CENTER[1] + HALF_OD + 0.016
 _ROW_PITCH = 0.010
 _ROW_Y = tuple(SIDE_CENTER[1] - HALF_OD - 0.016 - i * _ROW_PITCH for i in range(6))
 # Raise overall text 1.5 mm above its row to clear VIEW C's span text below.
 _OVERALL_LIFT = 0.0015
+# The face width's value and its two-row stack callout, ~58 mm wide.
+FACE_WIDTH_BLOCK_HALF_WIDTH = 0.029
 # Mates named once at their tight bands (drawing-guidelines rule 4), by the
 # config's part name (less the family's "TRANSGEAR") and number.
 THUMBNUT_NUMBER = _config.parts("pd-transgear-thumbnut")["number"]
@@ -218,15 +226,14 @@ JOURNAL_CLEARANCE_MM = (
     BUSH.BORE_DIA + min(BUSH.BORE_DIA_LIMITS) - (JOURNAL_DIA + max(JOURNAL_DIA_BAND)),
     BUSH.BORE_DIA + max(BUSH.BORE_DIA_LIMITS) - (JOURNAL_DIA + min(JOURNAL_DIA_BAND)),
 )
-# Numbered notes linked by "SEE NOTE n": journal running fit, D-section
-# sliding fit, D-flat seat and thread-end stations, and neck/flat-end mate.
-# Placed right of the overall's tip witness line above the title block (<=70
-# chars/line at 2.2 mm font height).
+# Numbered notes linked by "SEE NOTE n": the journal's running fit, the
+# knurl's engaged length in the collar (its F, knurl-front and neck
+# stations) and the thread's end.  The knurl's press fit is its own callout
+# (KNURL_CALLOUT).  Placed right of the overall's tip witness line above the
+# title block (<=70 chars/line at 2.2 mm font height).
 JOURNAL_FIT_NOTE = 1
-D_SECTION_FIT_NOTE = 2
-STATIONS_NOTE = 3
-NECK_NOTE = 4
-THREAD_NOTE = 5
+KNURL_LENGTH_NOTE = 2
+THREAD_NOTE = 3
 NOTES_LINE_CHARS_MAX = 70
 _COLLAR = _mate_name(_config.parts("pd-transgear-drive-collar"))
 NOTE_TEXTS = (
@@ -235,19 +242,9 @@ NOTE_TEXTS = (
         f"RUNNING FIT IN {_mate_name(_config.parts('pd-transgear-knob-bush'))}: "
         "TURN TO ITS REAMED BORE, TURNS FREE WITH NO SHAKE.",
     ),
-    # Made to fit (owner ruling 2026-11-24, fit audit Q7): collar bore is
-    # drilled and pin pressed first; core Ø and flat distance print REF and
-    # link this note. Core is tried from the pilot end clear of the pin crest.
-    (
-        D_SECTION_FIT_NOTE,
-        f"MADE TO FIT {_COLLAR}: CORE ENTERS ITS BORE FROM THE PILOT END UP TO "
-        "THE PIN BY HAND, NO SHAKE; D-FLAT: COLLAR WITH PIN PRESSED SLIDES ON BY "
-        "HAND.",
-    ),
-    (STATIONS_NOTE, f"D-FLAT SEAT UNDER {_COLLAR}."),
-    # Flat end prints .007 MAX from F with no lower limit; note states the
-    # tool stops short of F.
-    (NECK_NOTE, f"NECK AND D-FLAT END UNDER {_COLLAR}; GEAR FACE UNCUT."),
+    # Owner ruling 2026-11-29 (#3902, operation video 3:35): the knurl ends
+    # inside the collar's body, so the press never loads its pilot.
+    (KNURL_LENGTH_NOTE, f"KNURL LENGTH ENGAGED IN {_COLLAR} BODY."),
     (THREAD_NOTE, f"FULL THREAD FOR {_mate_name(_config.parts('pd-transgear-thumbnut'))}."),
 )
 # Rule 7: a note runs to four short lines at most.
@@ -264,9 +261,7 @@ NOTES = "\n".join(("NOTES:", *(line for lines in NOTE_LINES for line in lines)))
 if max(map(len, NOTES.splitlines())) > NOTES_LINE_CHARS_MAX:
     raise AssertionError("a numbered note line runs past the open field")
 JOURNAL_FIT_LINK = f"SEE NOTE {JOURNAL_FIT_NOTE}"
-D_SECTION_FIT_LINK = f"SEE NOTE {D_SECTION_FIT_NOTE}"
-STATIONS_LINK = f"SEE NOTE {STATIONS_NOTE}"
-NECK_LINK = f"SEE NOTE {NECK_NOTE}"
+KNURL_LENGTH_LINK = f"SEE NOTE {KNURL_LENGTH_NOTE}"
 THREAD_LINK = f"SEE NOTE {THREAD_NOTE}"
 
 # GEAR DATA block: cutting rows, mate (MHA-PD-06), and trial-mesh acceptance
@@ -294,40 +289,53 @@ GEAR_DATA_NOTE = "\n".join(
 # SolidWorks above-callouts print as one line only (newlines are ignored),
 # centred on the dimension text (~110.6 mm for 40 chars).
 ABOVE_CALLOUT_CHAR_WIDTH = 0.1106243 / 40
-_DIA_ROW_PITCH = 0.0205
-# The journal's row, 3 mm under the first row (its shoulder 10 mm over the
-# journal), so the staircase's top block stays 6 mm under the border.
-_DIA_ROW_Y = tuple(_ABOVE_Y - 0.003 + i * _DIA_ROW_PITCH for i in range(4))
+# The lowest row of the vertical Ø texts, 3 mm under the first above-row
+# (its shoulder 10 mm over the journal).
+_DIA_ROW_Y0 = _ABOVE_Y - 0.003
+# Estimated: a vertical Ø text runs 7.3 mm under its keep and 5.1 mm over
+# it; a one-line above-callout adds 7.2 mm over it and each below-callout
+# row 4.5 mm under it.
+DIA_TEXT_BELOW = 0.0073
+DIA_TEXT_ABOVE = 0.0051
+ABOVE_CALLOUT_ROW = 0.0072
+BELOW_CALLOUT_ROW = 0.0045
+# The knurl's Ø (KNURL_CALLOUT under it, three rows) climbs over the
+# tooth-tip Ø's block and the relief's climbs over the knurl's: each line's
+# left-hanging block passes over the lines to its left.
+_KNURL_DIA_Y = _DIA_ROW_Y0 + 0.038
+_RELIEF_DIA_Y = _KNURL_DIA_Y + 0.018
 # Vertical Ø texts climb in a staircase: journal hangs right of its line
 # (ending left of the pinion's line); all others hang left so lines to the
 # right rise clear of blocks to their left.
 SIDE_KEEP: dict[str, tuple[float, float]] = {
-    "OutsideDia": (F_X - 0.0015, _DIA_ROW_Y[1]),
-    "CoreDia": ((F_X + CORE_END_X) / 2.0, _DIA_ROW_Y[2]),
-    # Placed 19/20 along the relief (#2425) so its left-hanging text starts
-    # right of Detail B's core frame and F's witness line.
-    "ReliefDia": ((CORE_END_X + 19.0 * THREAD_END_X) / 20.0, _DIA_ROW_Y[3]),
+    "OutsideDia": (F_X - 0.0015, _DIA_ROW_Y0),
+    "KnurlDia": ((NECK_X + KNURL_END_X) / 2.0, _KNURL_DIA_Y),
+    # Placed 3/4 along the relief so its line rises 3 mm left of the thread
+    # callout.
+    "ReliefDia": ((KNURL_END_X + 3.0 * THREAD_END_X) / 4.0, _RELIEF_DIA_Y),
     # Placed 9 mm in from the chamfer so its left-hanging shoulder clears the
     # relief's line on the left and the thread callout leader on the right.
     "ThreadBlankDia": (CHAMFER_START_X - 0.009, _ABOVE_Y),
     # 1.5 mm left of mid-journal, right of detail B's crop: its one-line run
     # hangs right of the line, short of the pinion's line.
-    "JournalDia": ((PINION_REAR_X + REAR_X) / 2.0 - 0.0015, _DIA_ROW_Y[0]),
-    # Three-line block (~58 mm wide) sits outside right of F's witness line,
-    # left of the tip witness line and above the overall row.
-    "FaceWidth": (F_X + 0.030, _ROW_Y[4]),
+    "JournalDia": ((PINION_REAR_X + REAR_X) / 2.0 - 0.0015, _DIA_ROW_Y0),
+    # Three-line block (~58 mm wide) sits outside left of the pinion's rear
+    # witness line (the stud from F to the tip is shorter than it), right of
+    # the rear tap's callout and over the overall's text.
+    "FaceWidth": (PINION_REAR_X - 0.003 - FACE_WIDTH_BLOCK_HALF_WIDTH, _ROW_Y[3]),
     # The stud chucking's stations run from the faced tip (rule 11): the
-    # thread's end, the core's front and F stack outward on rows 0-2 from the
-    # tip's witness line; each starts right of the next one's foot, so no
-    # witness line crosses a dimension line.
+    # thread's end, the knurl's front and F stack outward on rows 0-2 from
+    # the tip's witness line; each starts right of the next one's foot, so
+    # no witness line crosses a dimension line.
     "ThreadEndFromTip": ((THREAD_END_X + TIP_X) / 2.0, _ROW_Y[0]),
-    "CoreFromTip": ((CORE_END_X + TIP_X) / 2.0, _ROW_Y[1]),
+    "KnurlFromTip": ((KNURL_END_X + TIP_X) / 2.0, _ROW_Y[1]),
     "TipStation": ((F_X + TIP_X) / 2.0, _ROW_Y[2]),
     # The journal, pinion rear face to rear end: controlled, .XX.
     "JournalLength": ((PINION_REAR_X + REAR_X) / 2.0, _ROW_Y[0]),
-    # Reference overall (.XX) on the last row, centred between the rear and
-    # pinion-rear witness lines; OVERALL_TEXT_* below checks both ends.
-    "OverallLength": ((REAR_X + PINION_REAR_X) / 2.0, _ROW_Y[5] + _OVERALL_LIFT),
+    # Reference overall (.XX) on the last row, between the rear and
+    # pinion-rear witness lines, left of the face width's block;
+    # OVERALL_TEXT_* below checks both ends.
+    "OverallLength": (REAR_X + 0.043, _ROW_Y[5] + _OVERALL_LIFT),
     # #2425: the rear chamfer's leg, under the rear end (REAR_CHAMFER_FUNCTION).
     "RearChamferSize": (REAR_X + 0.030, _sheet_y(-JOURNAL_DIA / 2.0) - 0.0065),
     # The journal's root at the pinion's rear face (the MHA-PD-15 ring's
@@ -336,12 +344,21 @@ SIDE_KEEP: dict[str, tuple[float, float]] = {
     # down to the corner.
     "JournalCornerRadius": (PINION_REAR_X - 0.016, _sheet_y(JOURNAL_DIA / 2.0) + 0.012),
 }
-END_KEEP: dict[str, tuple[float, float]] = {
-    # Flat distance from axis shown where the flat is true. Dimension line
-    # sits 5 mm right of the tooth tips; limits and note link hang right of
-    # it, above the tooth-space note.
-    "FlatToAxis": (FRONT_CENTER[0] + HALF_OD + 0.005, FRONT_CENTER[1] - 0.022),
-}
+# The knurl Ø's block: its rows hang left of its line, the widest a
+# callout row; detail B's crop stands left of it.
+KNURL_BLOCK_LEFT = SIDE_KEEP["KnurlDia"][0] - max(
+    map(len, KNURL_CALLOUT.splitlines())
+) * ABOVE_CALLOUT_CHAR_WIDTH
+KNURL_BLOCK_BOTTOM = (
+    _KNURL_DIA_Y - DIA_TEXT_BELOW - len(KNURL_CALLOUT.splitlines()) * BELOW_CALLOUT_ROW
+)
+KNURL_BLOCK_TOP = _KNURL_DIA_Y + DIA_TEXT_ABOVE
+if KNURL_BLOCK_BOTTOM < _DIA_ROW_Y0 + DIA_TEXT_ABOVE + ABOVE_CALLOUT_ROW + 0.002:
+    raise AssertionError("the knurl Ø's callout runs into the tooth-tip Ø's block")
+if _RELIEF_DIA_Y - DIA_TEXT_BELOW < KNURL_BLOCK_TOP + 0.0005:
+    raise AssertionError("the relief Ø's block runs into the knurl Ø's")
+if _RELIEF_DIA_Y + DIA_TEXT_ABOVE + ABOVE_CALLOUT_ROW > 0.2667 - 0.003:
+    raise AssertionError("the relief Ø's callout runs into the top border")
 # Callouts over the vertical Ø texts (a below-callout there would sit on
 # the Ø's own line unless it starts a space off it, as the journal's rear
 # chamfer row does), each one line.  Every kept tight band prints its
@@ -352,13 +369,12 @@ GEAR_DATA_LINK = "SEE GEAR DATA"
 DIMENSION_CALLOUTS_ABOVE = {
     "JournalDia": JOURNAL_FIT_LINK,
     "OutsideDia": GEAR_DATA_LINK,
-    "CoreDia": D_SECTION_FIT_LINK,
     "ReliefDia": f"CLEARS THUMBNUT {THUMBNUT_NUMBER}",
 }
 if any("\n" in text for text in DIMENSION_CALLOUTS_ABOVE.values()):
     raise AssertionError("an above-callout with a line break does not print")
-# Face width names the disc cluster stack (below row 5); flat links note 2;
-# span names matched fit and GEAR DATA.
+# Face width names the disc cluster stack; span names matched fit and GEAR
+# DATA.
 # #2425: rear .015 X 45° chamfer prints as its own JournalProfile sketch
 # dimension under the rear end (" X 45°" suffix, pilot-corner clearance below;
 # a native chamfer dimension on the toothed side view crashed SolidWorks).
@@ -371,28 +387,32 @@ REAR_CHAMFER_BLOCK_HALF_WIDTH = (
 SPAN_CALLOUT = f"MATCHED FIT,\n{GEAR_DATA_LINK}"
 DIMENSION_CALLOUTS_BELOW = {
     "FaceWidth": FACE_WIDTH_CALLOUT,
-    "FlatToAxis": D_SECTION_FIT_LINK,
     "ToothSpan": SPAN_CALLOUT,
     "RearChamferSize": REAR_CHAMFER_FUNCTION,
-    "FlatEnd": NECK_LINK,
 }
-# Suffixes: D-flat stations link note 3, thread end links note 5, Detail B's
-# neck Ø links note 4 inline (to clear top border), and single limits print
-# MAX/MIN as suffixes because SolidWorks native limits print lowercase.
+# The knurl's below-callout is authored on the part
+# (build_pd_transgear_knob_shaft._knurl_dia_reference) and only read back
+# here: text set from a drawing writes through to the part (fleet issue
+# #1942).
+PART_DIMENSION_CALLOUTS = {"KnurlDia": KNURL_CALLOUT}
+if set(PART_DIMENSION_CALLOUTS) & (
+    set(DIMENSION_CALLOUTS_ABOVE) | set(DIMENSION_CALLOUTS_BELOW)
+):
+    raise AssertionError("the sheet writes a callout the part authors")
+# Suffixes: the knurl-length stations link note 2, the thread end note 3, and
+# single limits print MAX/MIN as suffixes because SolidWorks native limits
+# print lowercase.
 DIMENSION_SUFFIXES = {
     "RearChamferSize": REAR_CHAMFER_SUFFIX,
     "ThreadEndFromTip": f" {THREAD_LINK}",
-    "CoreFromTip": f" {STATIONS_LINK}",
-    "TipStation": f" {STATIONS_LINK}",
-    "FrontReliefDia": f" {NECK_LINK}",
-    "FlatEnd": SINGLE_MAX_SUFFIX,
-    "FlatToolRadius": SINGLE_MAX_SUFFIX,
+    "KnurlFromTip": f" {KNURL_LENGTH_LINK}",
+    "TipStation": f" {KNURL_LENGTH_LINK}",
     "FrontCornerRadius": SINGLE_MAX_SUFFIX,
     "JournalCornerRadius": SINGLE_MAX_SUFFIX,
     "RootDia": SINGLE_MIN_SUFFIX,
-    # Neck width keeps .XXX (at .XX its min .006 falls under flat end .007)
-    # and links note 4.
-    "FrontReliefWidth": f" {NECK_LINK}",
+    # The neck width keeps .XXX (at .035 the knurl's engaged length in the
+    # collar is its least) and links note 2.
+    "FrontReliefWidth": f" {KNURL_LENGTH_LINK}",
 }
 # Overall prints .XX REF (journal length is the controlled dimension).
 # Text (~2.75 mm/char) clears both REAR_X and the face-width witness line.
@@ -406,15 +426,13 @@ if OVERALL_TEXT_LEFT < REAR_X + 0.005:
     raise AssertionError("the overall's text runs over the rear witness line")
 # Reference sizes (parenthesized): the overall (the journal's length
 # controls the rear end), the journal's Ø (made to fit the bush's reamed
-# bore, note 1), the thread blank the #8-32 UNC-2A class governs, and the
-# D-core's Ø and its flat's distance from the axis, both made to fit
-# MHA-PD-22 (note 2).  Name -> diameter glyph.
+# bore, note 1) and the thread blank the 1/4-20 UNC-2A class governs.  Name
+# -> diameter glyph.  The knurl's Ø prints its parentheses from the part
+# (KNURL_DIA_TEXT_PREFIX/SUFFIX), with its callout.
 REFERENCE_DIMENSIONS = {
     "OverallLength": False,
     "JournalDia": True,
     "ThreadBlankDia": True,
-    "CoreDia": True,
-    "FlatToAxis": False,
 }
 
 # Thread callout lands where thread blank meets tip chamfer, positioned so
@@ -484,27 +502,28 @@ TOOTH_EDGE_NOTE_XY = (0.345, 0.200)
 
 # --- Detail B: the front neck at 10:1 -----------------------------------------
 # Cropped 10:1 *Right model view (native detail views failed to import model
-# dimensions) separating the 0.400 neck's Ø, width, corner R, and runout FCF.
+# dimensions) separating the .030 neck's Ø, width and corner R and the
+# knurl's runout frame.
 DETAIL_SCALE = (10, 1)
 _DS = DETAIL_SCALE[0] / DETAIL_SCALE[1]
 DETAIL_LETTER = "B"  # A is the journal datum.
 DETAIL_LABEL_TEXT = f"DETAIL {DETAIL_LETTER}\nSCALE {DETAIL_SCALE[0]} : {DETAIL_SCALE[1]}"
-# The fence, model mm (z, y): mid-neck, 0.1 under the axis.  Radius 2.7
-# holds both neck floors (the Ø's two arrows land on drawn floor), the
-# core's top step corner (2.53 out), the Ø's lower arrow tail (2.6 under
-# the axis; 2.52 out), the axis and F origin that FrontReliefDia,
-# FrontReliefWidth and FlatEnd reference, and the D-flat tool's end arc
-# and its lower tangent point (2.13 out) that FlatEnd and FlatToolRadius
-# reference: a crop drops a dimension whose reference it cuts away.
-DETAIL_FOCUS_MM = (-FRONT_RELIEF_WIDTH / 2.0, -0.1)
+# The fence, model mm (z, y): over the neck, 0.27 above the axis.  Radius
+# 3.05 holds both neck floors (the Ø's two arrows land on drawn floor) and
+# the Ø's lower arrow tail, the neck step's corners, the axis and F origin
+# that FrontReliefDia and FrontReliefWidth reference, the corner arc, and
+# the knurl's top just behind the step, where its runout frame lands: a
+# crop drops a dimension whose reference it cuts away.
+DETAIL_FOCUS_MM = (-0.42, 0.27)
 _DETAIL_FOCUS_M = (0.0, DETAIL_FOCUS_MM[1] / 1000.0, DETAIL_FOCUS_MM[0] / 1000.0)
-DETAIL_RADIUS_MM = 2.7
+DETAIL_RADIUS_MM = 3.05
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS / 1000.0
-# Upper left above the journal, clearing the end view, journal Ø witness,
-# journal Ø text below, and top border above the neck Ø limit.
-DETAIL_CENTER = (0.105, 0.2215)
+# Upper left above the rear view and the journal, left of the knurl Ø's
+# left-hanging block (KNURL_BLOCK_LEFT, checked below) and under the top
+# border with the neck Ø's text over the crop.
+DETAIL_CENTER = (0.080, 0.225)
 CROP_NO_ERROR = 1  # swCropViewErrors_e.swCropViewErrors_NoError
-# The focus, and the neck landing that proves the view's scale and handing,
+# The focus, and the knurl landing that proves the view's scale and handing,
 # must land within 0.1 mm of where this script places them.
 DETAIL_POSITION_TOL_M = 1e-4
 
@@ -523,41 +542,24 @@ _CORNER_CENTER = _detail_xy(-FRONT_CORNER_RADIUS, _NECK_FLOOR_R + FRONT_CORNER_R
 _F_DETAIL_X = _detail_xy(0.0, 0.0)[0]
 _DETAIL_TOP = DETAIL_CENTER[1] + DETAIL_CROP_RADIUS
 _DETAIL_BOTTOM = DETAIL_CENTER[1] - DETAIL_CROP_RADIUS
-# Neck runout FCF sits right of its plumb leader from the straight neck
-# floor (0.27 from F), one shoulder right of the landing, above the core FCF
-# and 1.5 mm below the top border.
+# The knurl's runout frame lands on the knurl's top just behind the neck
+# step, inside the crop, and stands right of its short leader over the
+# crop's upper right, under the top border.
 _FRAME_WIDTH = 0.0313
 _FRAME_HEIGHT = 0.007
 _FRAME_SHOULDER = 0.0063
-NECK_LANDING_Z_MM = -0.27
-NECK_RUNOUT_LANDING = _detail_xy(NECK_LANDING_Z_MM, _NECK_FLOOR_R)
-NECK_RUNOUT_FRAME = (NECK_RUNOUT_LANDING[0] + _FRAME_SHOULDER, _DETAIL_TOP + 0.0152)
-# Core runout FCF also sits in Detail B to avoid crossing Ø lines in the
-# side view. Lands on the core's round top 0.8 behind F inside the crop and
-# sits right of the crop below the neck FCF, left of the relief callout (#2425).
-CORE_LANDING_Z_MM = -0.8
-CORE_RUNOUT_LANDING = _detail_xy(CORE_LANDING_Z_MM, CORE_DIA / 2.0)
-CORE_RUNOUT_FRAME = (
-    CORE_RUNOUT_LANDING[0] + _FRAME_SHOULDER + 0.0153,
-    _DETAIL_TOP + 0.007,
-)
+KNURL_LANDING_Z_MM = -0.85
+KNURL_RUNOUT_LANDING = _detail_xy(KNURL_LANDING_Z_MM, KNURL_DIA / 2.0)
+KNURL_RUNOUT_FRAME = (KNURL_RUNOUT_LANDING[0] + _FRAME_SHOULDER + 0.002, 0.2620)
 DETAIL_KEEP: dict[str, tuple[float, float]] = {
-    # Rises 0.14 from F (left of the neck FCF leader) with left-hanging text;
-    # note link rides inline as a suffix so the stacked LIMITS clear the border.
-    "FrontReliefDia": (_detail_xy(-0.14, 0.0)[0], _DETAIL_TOP + 0.0093),
-    # Below the crop, left of F's witness line above FlatEnd (checked by
-    # DETAIL_TEXT_* below).
+    # Rises 0.20 from F, left of the frame's leader, its one-line text over
+    # the crop.
+    "FrontReliefDia": (_detail_xy(-0.20, 0.0)[0], _DETAIL_TOP + 0.0045),
+    # Below the crop, left of F's witness line, over the rear view.
     "FrontReliefWidth": (_F_DETAIL_X - 0.0225, _DETAIL_BOTTOM - 0.0060),
-    # Left of the crop, leader entering the corner's quadrant 12-24 deg below
-    # level; text ends 2.5 mm clear of the crop circle.
-    "FrontCornerRadius": (_CORNER_CENTER[0] - 0.0365, _CORNER_CENTER[1] - 0.006),
-    # D-flat tool end from F below the crop, 9 mm under FrontReliefWidth,
-    # clearing the end view's teeth and journal outline below.
-    "FlatEnd": (_F_DETAIL_X - 0.025, _DETAIL_BOTTOM - 0.0160),
-    # Left of the crop, just over the tool's end arc (centre ~0.105, 0.2003):
-    # the leader enters the arc's own quadrant from the left, under the
-    # detail label.
-    "FlatToolRadius": (_F_DETAIL_X - 0.031, _DETAIL_BOTTOM + 0.0085),
+    # Left of the crop, leader entering the corner's quadrant from below
+    # level; text ends 2 mm clear of the crop circle.
+    "FrontCornerRadius": (_CORNER_CENTER[0] - 0.0385, _CORNER_CENTER[1] - 0.006),
 }
 # Estimated character width (m) for Detail B dimension text clearance checks.
 DETAIL_CHAR_WIDTH = 0.0026
@@ -569,35 +571,34 @@ _WIDTH_HALF = (
 DETAIL_TEXT_WIDTH_BOX = (
     _WIDTH_X - _WIDTH_HALF, _WIDTH_Y - 0.0028, _WIDTH_X + _WIDTH_HALF, _WIDTH_Y + 0.0015
 )
-DETAIL_TEXT_FLAT_END_TOP = DETAIL_KEEP["FlatEnd"][1] + 0.0043
 _left, _line, _right, _top = DETAIL_TEXT_WIDTH_BOX
 if _right > _F_DETAIL_X - 0.003:
     raise AssertionError("the neck width's text runs into F's witness line")
-if _line < DETAIL_TEXT_FLAT_END_TOP + 0.002:
-    raise AssertionError("the neck width's line runs into the flat end's limits")
 if math.dist((_right, _top), DETAIL_CENTER) < DETAIL_CROP_RADIUS + 0.003:
     raise AssertionError("the neck width's text runs into detail B's crop")
-if _left < END_CENTER[0] + HALF_OD + 0.002:
-    raise AssertionError("the neck width's text runs over the end view")
-# Top-left anchors. The label sits left of the crop, 3 mm under the corner R
-# text (whose limits extend 5 mm below its point).
-DETAIL_LABEL_XY = (0.042, _CORNER_CENTER[1] - 0.014)
+if _line < END_CENTER[1] + HALF_OD + 0.005:
+    raise AssertionError("the neck width's line runs into the rear view")
+if _left < 0.0127 + 0.005:
+    raise AssertionError("the neck width's text runs past the border")
+if DETAIL_CENTER[0] + DETAIL_CROP_RADIUS + 0.002 > KNURL_BLOCK_LEFT:
+    raise AssertionError("detail B's crop runs under the knurl Ø's block")
+# Top-left anchors. The label sits left of the crop, under the corner R's
+# text.
+DETAIL_LABEL_XY = (0.016, _CORNER_CENTER[1] - 0.014)
 # Detail-B mark letter sits under the pinion, right of the face-width rear
 # witness line and clear of the tooth-tip Ø lower arrow and mark circle.
 PARENT_LETTER_XY = (PINION_REAR_X + 0.007, SIDE_CENTER[1] - HALF_OD - 0.0025)
 
-# Each FCF leader landing and frame position. Attaches to the spec control's
+# The FCF leader landing and frame position. Attaches to the spec control's
 # model FACE on the referenced part rather than a silhouette hit-test, which
-# can resolve onto an adjacent corner torus on the 0.2 mm neck floor.
+# can resolve onto the neck step beside it.
 CONTROL_ATTACHMENTS = {
-    "core_total_runout": (CORE_RUNOUT_LANDING, CORE_RUNOUT_FRAME),
-    "front_neck_total_runout": (NECK_RUNOUT_LANDING, NECK_RUNOUT_FRAME),
+    "knurl_total_runout": (KNURL_RUNOUT_LANDING, KNURL_RUNOUT_FRAME),
 }
-CONTROL_VIEWS = {"core_total_runout": "detail", "front_neck_total_runout": "detail"}
+CONTROL_VIEWS = {"knurl_total_runout": "detail"}
 # Lower right: the gauge gap is TOOTH_SPACE_GAP_INDEX pitches round from
-# the first, so its landing sits low right of the front view, away from the
-# flat's witness lines, and the note's leader climbs to it from below
-# without crossing them.
+# the first, so its landing sits low right of the front view and the note's
+# leader climbs to it from below.
 TOOTH_SPACE_GAP_INDEX = 9
 TOOTHSPACE_NOTE_XY = (0.330, 0.115)
 
@@ -605,7 +606,7 @@ TOOTHSPACE_NOTE_XY = (0.330, 0.115)
 # Removed *Back view in the lower-left field (under the overall length, left
 # of the title block), named by a viewing arrow on the side view (rule 9).
 # Carries the native two-tooth span and root-envelope dimensions at 4:1 so
-# they stay clear of the bores, flat, and overall text.
+# they stay clear of the bores and overall text.
 ENLARGED_SCALE = (4, 1)
 _ES = ENLARGED_SCALE[0] / ENLARGED_SCALE[1]
 ENLARGED_CENTER = (0.160, 0.036)
@@ -747,11 +748,11 @@ def _moved_model_view(
 
 def _placed_detail_view(adapter: Any) -> Any:
     """Detail B, uncropped: a 10:1 *Right model view whose fence focus lands
-    on DETAIL_CENTER, proved by the neck landing (_detail_xy's mapping)."""
-    landing_m = (0.0, _NECK_FLOOR_R / 1000.0, NECK_LANDING_Z_MM / 1000.0)
+    on DETAIL_CENTER, proved by the knurl landing (_detail_xy's mapping)."""
+    landing_m = (0.0, KNURL_DIA / 2000.0, KNURL_LANDING_Z_MM / 1000.0)
     return _moved_model_view(
         adapter, "*Right", DETAIL_CENTER, DETAIL_SCALE, _DETAIL_FOCUS_M,
-        (landing_m, NECK_RUNOUT_LANDING, "neck runout landing"),
+        (landing_m, KNURL_RUNOUT_LANDING, "knurl runout landing"),
         label="neck detail",
     )
 
@@ -930,6 +931,28 @@ def _set_dimension_suffixes(adapter: Any, annotations: list[Any]) -> None:
         raise RuntimeError(f"dimension suffixes not applied: {sorted(remaining)}")
 
 
+def _assert_part_callouts(adapter: Any, annotations: list[Any]) -> None:
+    """Read back each PART_DIMENSION_CALLOUTS dimension's part-authored
+    below-callout and the knurl's reference parentheses; the sheet never
+    writes them (fleet issue #1942)."""
+    remaining = dict(PART_DIMENSION_CALLOUTS)
+    for raw in annotations:
+        annotation = _early_bound(raw, "IAnnotation")
+        name = dimension_name(adapter, annotation)
+        text = remaining.pop(name, None)
+        if text is None:
+            continue
+        display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+        got = str(display.GetText(4) or "").replace("\r\n", "\n")
+        if got != text:
+            raise RuntimeError(f"{name}: the part's callout {text!r} imported as {got!r}")
+        form = (str(display.GetText(1) or ""), str(display.GetText(2) or ""))
+        if name == "KnurlDia" and form != (KNURL_DIA_TEXT_PREFIX, KNURL_DIA_TEXT_SUFFIX):
+            raise RuntimeError(f"KnurlDia: the part's reference form imported as {form!r}")
+    if remaining:
+        raise RuntimeError(f"part callouts not on the sheet: {sorted(remaining)}")
+
+
 def _add_tooth_edge_note(adapter: Any, front: Any) -> None:
     """Leader the edge-break note to a tooth tip in the front end view
     (TOOTH_EDGE_NOTE_XY)."""
@@ -1103,7 +1126,8 @@ def build(adapter: Any) -> dict[str, str]:
             2: "Harmonic Analyzer Project",
             3: (
                 f"transgear knob shaft; steel; {TEETH}T {DIAMETRAL_PITCH:g}DP "
-                f"PA{PRESSURE_ANGLE_DEG:g}; finite stock #{CUTTER_NUMBER}; #8-32 stud; D-core"
+                f"PA{PRESSURE_ANGLE_DEG:g}; finite stock #{CUTTER_NUMBER}; 1/4-20 stud; "
+                "knurled press band"
             ),
             4: "Generated from the project-owned ASME B drawing standard",
         },
@@ -1116,9 +1140,9 @@ def build(adapter: Any) -> dict[str, str]:
     for view in (side, end, front, iso):
         set_hidden_lines_removed(adapter, view)
 
-    # Place and dimension Detail B first (uncropped, then cropped): its five
-    # dimensions share StudProfile/CoreFlatProfile with the side view, and
-    # SolidWorks skips dimensions already on the sheet on subsequent imports.
+    # Place and dimension Detail B first (uncropped, then cropped): its three
+    # dimensions share StudProfile with the side view, and SolidWorks skips
+    # dimensions already on the sheet on subsequent imports.
     detail = _placed_detail_view(adapter)
     set_hidden_lines_removed(adapter, detail)
     detail_annotations = _dimension_then_crop_detail(adapter, detail)
@@ -1141,16 +1165,7 @@ def build(adapter: Any) -> dict[str, str]:
         view_label="side",
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
-    end_annotations = curate_view_dimensions(
-        adapter,
-        front,
-        keep=END_KEEP,
-        view_label="front finite-form inspection",
-        dimensions_by_feature=DRAWING_DIMENSIONS,
-    )
-    annotations = [
-        *side_annotations, *end_annotations, *detail_annotations, *enlarged_annotations,
-    ]
+    annotations = [*side_annotations, *detail_annotations, *enlarged_annotations]
     set_dimension_callouts(
         adapter, annotations, DIMENSION_CALLOUTS_ABOVE, location="above"
     )
@@ -1158,6 +1173,7 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, annotations, DIMENSION_CALLOUTS_BELOW, location="below"
     )
     _set_dimension_suffixes(adapter, annotations)
+    _assert_part_callouts(adapter, annotations)
     for annotation in annotations:
         name = dimension_name(adapter, _early_bound(annotation, "IAnnotation"))
         if name in REFERENCE_DIMENSIONS:
@@ -1209,7 +1225,7 @@ def build(adapter: Any) -> dict[str, str]:
         char_height=0.0025,
     )
     # The saved source owns datum/control semantics. The drawing attaches
-    # those same source declarations to the actual journal/core entities.
+    # those same source declarations to the actual journal/knurl entities.
     journal_datum = PART_DATUMS[0]
     add_datum_feature(
         adapter,
@@ -1229,7 +1245,7 @@ def build(adapter: Any) -> dict[str, str]:
         {key: control.face for key, control in controls.items()},
     )
     views = {"side": side, "detail": detail}
-    for (key,) in (("core_total_runout",), ("front_neck_total_runout",)):
+    for (key,) in (("knurl_total_runout",),):
         control = controls[key]
         landing, frame_xy = CONTROL_ATTACHMENTS[key]
         add_feature_control_frame(

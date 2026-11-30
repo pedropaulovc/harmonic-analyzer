@@ -16,7 +16,14 @@ pd-transgear-knob-shaft:
   # accuracy are unpublished. Main's 2.25-module depth is a model premise,
   # provisional for physical admission, not published vendor ground geometry.
   # Pedro's owner ruling, 2026-11-05 (coordinator session): single-point, not die-cut.
-  process: "turned from bar, including the front neck and limited corner radius; the front D-core turned to slide by hand, with no shake, in the drilled bore of the finished MHA-PD-22 drive collar, tried from the collar's pilot end up to its pressed pin (the pin's crest stands in the bore behind that); integral 15T 48DP PA20 teeth cut straight at full depth through the face with stock #7 form cutter (14T master), with radial setting, tooth-span and all-space angular-index acceptance from the part specification; mill the front D-core flat last, to its specified physical rounded-tool-end limits, short of the gear face, coming down .001 at a time until the MHA-PD-22 collar with its MHA-PD-VN-70 pin pressed slides on by hand; #8-32 UNC-2A thread single-pointed on the lathe before the teeth are cut, the tip carried on a tailstock centre in sacrificial length parted off after threading, finished with spring passes; rear end chamfered .015 X 45 deg, drilled #50 and tapped #2-56 blind on the axis with a bottoming tap in the rear chucking, for the MHA-PD-VN-71 cup screw"
+  # Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the knurled band
+  # pressed into MHA-PD-22. Wheel Travers 30-901-240 (form roll EP 1/2 dia x 3/16
+  # wide x 3/16 hole, 40 pitch straight, HSS) in holder Travers 55-370-947 (Dorian
+  # SWFKT-50-D bump knurling holder, 1/2 sq shank, fits the AXA No.1 holder's 1/2
+  # slot); both read live 2026-11-29:
+  # https://www.travers.com/product/form-roll-knurl-30-901-240
+  # https://www.travers.com/product/dorian-swfkt-50-d-bump-type-knurling-holder-55-370-947
+  process: "turned from bar, the tip carried on a tailstock centre in sacrificial length parted off after threading: the front neck .030 wide at F with its R.004 MAX corners (sharp-nose tool) and the band behind the thread end turned to a .247 knurl blank; the band straight-knurled 40 TPI with a 1/2 x 3/16 bump wheel set with its rear edge .005 in front of F, in the neck, its front edge ending .0075 short of the thread end's shortest station; the relief turned Ø.170 from the knurl's front to the thread end, removing the wheel's run-out; 1/4-20 UNC-2A thread single-pointed to the relief, finished with spring passes; the knurl's crests turned LAST to the finished MHA-PD-22 collar's .2510 reamed bore as measured with plus and minus pin gauges, plus .0010 to .0025, for the press at assembly; integral 15T 48DP PA20 teeth cut after the crests are turned (the raw crests stand in the cutter's path), straight at full depth through the face with stock #7 form cutter (14T master), with radial setting, tooth-span and all-space angular-index acceptance from the part specification; rear end chamfered .015 X 45 deg, drilled #50 and tapped #2-56 blind on the axis with a bottoming tap in the rear chucking, for the MHA-PD-VN-71 cup screw"
   machinist_exceptions:
     - id: "RV-01"
       kind: "accept"
@@ -25,21 +32,11 @@ pd-transgear-knob-shaft:
       reason: "tooth-space radial runout to the actual running bore is the owner gear-tooth critical class (owner-accepted)"
     - id: "RV-02"
       kind: "accept"
-      where: "the core and front-relief runout frames to the running journal"
-      finding: "runout frames over-specified (rule 5)"
-      reason: "finite stock-cutter clearance requires runout control of the core and front relief to the running journal (owner-accepted gear class)"
+      where: "detail B, the knurl's total runout frame .002 to A, the running journal"
+      finding: "runout frame over-specified (rule 5)"
+      reason: "finite stock-cutter clearance: the gear cutter runs out .0009 over the turned crests (pd_transgear_knob_shaft_spec.KNURL_CUTTER_AIR_MIN), which charges the knurl's runout to the running journal (owner-accepted gear class; owner ruling 2026-11-29 (#3902, operation video 2:07/3:35))"
     - id: "RV-04"
       kind: "accept"
       where: "front view, gear tip Ø.3533 +.0000/-.0015, linked SEE GEAR DATA (MATES WITH: REDUCER DISC MHA-PD-06; SPAN MATCHED FIT: RUNS ON MATE WITH NO TIGHT SPOT)"
       finding: "band narrower than the turned-diameter row (rule 4)"
       reason: "Owner ruling 2026-11-24, audit part 2 question C3, in his words: \"Yes, O.D. +0/-.0015.\" and \"Print +0/-.0015 as ruled; the gate is read at three places (1.100 passes).\" A smaller tip shortens the reducer's path of contact: 1.284 at the nominal centre against 1.2, and 1.0997 (read 1.100) at the runout extreme at the set band's top against his 1.1 (paper_drive_mesh_check). The mesh route is the gear data's trial with the mate at the callout (owner ruling 2026-11-24, audit part 2 question C2: the feeler backlash row is deleted). It retires the delegated ruling of 2026-11-07 (Main) that kept the -.0008 fleet class"
-    - id: "RV-06"
-      kind: "accept"
-      where: "detail B, front neck Ø.155/.150 LIMITS, linked SEE NOTE 4 (NECK AND D-FLAT END UNDER DRIVE COLLAR MHA-PD-22.)"
-      finding: "neck relief limits over-specified; print at the title-block row or as a single MAX (rule 5)"
-      reason: "owner ruling, machinist review r8: the .155 maximum keeps the neck's crown out of the MHA-PD-22 torqued core-flat plane (the title-block .157 fails that air) and the .150 minimum keeps the section that carries the drive torque, so neither the row nor a single MAX holds both"
-    - id: "RV-07"
-      kind: "accept"
-      where: "sheet note 2: D-FLAT: COLLAR WITH PIN PRESSED SLIDES ON BY HAND (the flat .084 REF)"
-      finding: "the made-to-fit D-flat's acceptance stops a flat left too high but sets no loose-side limit: a flat cut too deep is not refused (rule 4, form 2; rule 21: a drive with play)"
-      reason: "delegated ruling 2026-11-24 (Main), D10 (owner question Q4, recommendation A: accept the play, no loose-side limit), no precedent; owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225). The flat is milled .001 a cut until the collar slides on, which leaves 0 to .002 of air under the pin; a cut too deep only adds lost motion, with the pin still driving on the flat: at .002 ±10.7° (MHA-PD-22 RV-04), at .004 ±15.2°, at .005 ±17.0°; the ±17.2° the flat's former printed band gave is reached at .0051, and the pin stays on the flat short of its edge throughout (edge margin .0066 at .005). The paper feeds one way while the crank turns, so the lash is taken up once and stays loaded (rule 4: play held against one side needs no tight form); no gauge reaches under the pin with the collar on. Derivation: fit-audit-2026-11-23/batch-pd/delegated/d10_q4_dflat_loose_side.py (centre charged the D6 reading bias)"

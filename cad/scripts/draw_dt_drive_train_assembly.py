@@ -166,6 +166,7 @@ import rocker_bank_layout as rockers
 import dt_vn_cone_lock_knob_spec as lock_knob
 import dt_vn_cone_pivot_screw_spec as pivot_screw
 import dt_vn_post_mount_screw_spec as post_screw
+import sh_vn_sprocket_drive_pin_spec as seat_pin
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -802,7 +803,7 @@ BOM_PART_NUMBERS = {
     "dt-crank-handle-pivot-screw": "MHA-DT-32",
     "dt-crank-hub": "MHA-DT-31",
     "dt-vn-crank-hub-pin": "MHA-DT-VN-59",
-    "dt-vn-crank-seat-drive-pin": "MHA-DT-VN-67",
+    "sh-vn-sprocket-drive-pin": "MHA-SH-VN-60",
     "dt-alignment-pinion": "MHA-DT-01",
     "dt-pinion-bracket": "MHA-DT-14",
     "dt-pinion-pivot-block": "MHA-DT-18",
@@ -863,7 +864,7 @@ BOM_DESCRIPTIONS = {
     "dt-crank-handle-pivot-screw": "CRANK HANDLE PIVOT SCREW",
     "dt-crank-hub": "CRANK HUB",
     "dt-vn-crank-hub-pin": "5/32 X 1/2 DOWEL PIN, MCMASTER 98381A487",
-    "dt-vn-crank-seat-drive-pin": "3/32 X 1/4 DOWEL PIN, MCMASTER 98381A434",
+    "sh-vn-sprocket-drive-pin": "3/32 X 3/16 DOWEL PIN, MCMASTER 98381A433",
     "dt-alignment-pinion": "ALIGNMENT PINION",
     "dt-pinion-bracket": "PINION BRACKET STRAP",
     "dt-pinion-pivot-block": "PINION PIVOT BLOCK",
@@ -1676,7 +1677,8 @@ CONE_CRANK_STEPS = _note_text(
         # Delegated ruling 2026-11-17 on #2481 (option B; precedent #2365 and
         # #2416; owner reviews it after the fact on #2144): 4J's full turn by
         # hand is the mesh's acceptance, and 4K-4L its tooth remedy.
-        # CONTRACT-crank: MHA-DT-VN-67 press to the blind-hole floor.  Owner
+        # CONTRACT-crank: MHA-SH-VN-60 pressed through to a stop (owner ruling
+        # 2026-11-29, #3902: the collar is reamed through, as MHA-PD-22).  Owner
         # ruling D1 (2026-10-15): no crank-seat washer -- the collar is held
         # hard on the boss's front face, the 16T set on its feeler off the
         # back face, and only then is its pin match-drilled (4E-4P).
@@ -1690,10 +1692,15 @@ CONE_CRANK_STEPS = _note_text(
         # T120 tips and the shoulder never overlaps T120 axially, so a look for
         # daylight through one turn replaces the .004 feeler and its two
         # fit-up cuts (band turned down, shoulder faced back).
-        "4. PRESS 2X MHA-DT-VN-67 TO THE FLOORS OF THE MHA-DT-11 COLLAR HOLES.",
+        # The pins enter the through holes from the seat face and only their
+        # front ends stand out (PRESS_DEPTH is short of the collar's back), so
+        # the window alone says where the press stops (one line: sheet 8's
+        # left note field has no spare line).
+        f"4. PRESS 2X MHA-SH-VN-60 INTO THE MHA-DT-11 COLLAR TO "
+        f"{inch_window(seat_pin.PROUD_RANGE, 3)} PROUD.",
         # Rule 23 (rubric sample round 5): the press fit's bench acceptance
         # and its slip-fit remedy, the sheet 1 LOCTITE 638 note.
-        "4A. CHECK THAT NEITHER MHA-DT-VN-67 TURNS OR PULLS OUT BY HAND.",
+        "4A. CHECK THAT NEITHER MHA-SH-VN-60 TURNS OR PULLS OUT BY HAND.",
         # Codjiflo r1 on #3721 (P1): 4C-4P oil, turn and hammer MHA-DT-11, so
         # a pin bonded here cures before 4C (the sheet 1 note: 24 h before
         # loading or oiling); 4S is MHA-DT-29's cure.
@@ -1736,8 +1743,8 @@ CONE_CRANK_STEPS = _note_text(
         # #2144 (D54; #3633, #3646): 4W turns DT-07
         # through MHA-DT-29, so a pin bonded at 4R cures first, and both
         # bonds are accepted cured; one that still moves is not held, so it
-        # comes out (MHA-DT-29, flush both sides, by a punch; MHA-DT-VN-67
-        # from its blind hole by hand, as it moves).
+        # comes out (MHA-DT-29, flush both sides, by a punch; MHA-SH-VN-60
+        # out of its through ream by a punch from the collar's rear face).
         f"4S. IF 4R BONDED {pinion.PIN_NUMBER}, LEAVE IT UNDISTURBED 24 H TO CURE.",
         "4T. CHECK A PIN BONDED AT 4B OR 4R DOES NOT TURN OR SLIDE BY HAND.",
         "4U. IF ONE DOES, TAKE IT OUT OF ITS HOLE.",
@@ -1745,7 +1752,7 @@ CONE_CRANK_STEPS = _note_text(
         "4W. TURN MHA-DT-07 ONE FULL REVOLUTION AGAIN: NO BINDING.",
         "4X. CHECK MHA-DT-11'S END IS NOT BELOW MHA-DT-10 (STRAIGHTEDGE).",
         "4Y. DO NOT FACE THAT END.",
-        f"5. SLIDE {CRANK_CHAIN_WHEEL} ON MHA-DT-11, HOLES OVER THE 2X MHA-DT-VN-67.",
+        f"5. SLIDE {CRANK_CHAIN_WHEEL} ON MHA-DT-11, HOLES OVER THE 2X MHA-SH-VN-60.",
         # U33 (user, 2026-09-23): crank hub MHA-DT-31 in the arm and
         # seam-pinned by MHA-DT-VN-59; the MHA-DT-09 cross-hole runs behind
         # the arm through the hub barrel. The seam's size and depth print
@@ -1779,8 +1786,8 @@ CONE_CRANK_STEPS = _note_text(
         # between the MHA-DT-11 seat collar and the MHA-DT-31 hub rear face
         # (build_dt_drive_train_assembly CRANK_HUB_SPROCKET_AIR, open at the
         # SeatCollar band); this is its bench acceptance.  Round 15 (#1, 2/3
-        # runs): the 2X MHA-DT-VN-67 stop it turning, so it only slides.
-        f"6K. CHECK THAT {CRANK_CHAIN_WHEEL} SLIDES FREELY ON THE 2X MHA-DT-VN-67 WITH END",
+        # runs): the 2X MHA-SH-VN-60 stop it turning, so it only slides.
+        f"6K. CHECK THAT {CRANK_CHAIN_WHEEL} SLIDES FREELY ON THE 2X MHA-SH-VN-60 WITH END",
         "   PLAY BETWEEN THE MHA-DT-11 COLLAR AND THE MHA-DT-31 HUB.",
         # Round 17 (#2): the ream's functional stop (Main's ruling): the
         # driven pin's MHA-DT-27 ring clears the hub (dt_crank_hub_notes,
@@ -2507,7 +2514,7 @@ INTERFACE_NOTES = _note_text(
         "{hold_down}X MHA-DT-VN-62.",
         f"PAPER DRIVE MHA-PD-00: {CRANK_CHAIN_WHEEL} CHAIN WHEEL ON MHA-DT-11,",
         # Rubric sample round 14 (rule 23): its retention and acceptance.
-        "   PINNED BY 2X MHA-DT-VN-67, HELD ENDWISE BY MHA-DT-31 (STEP "
+        "   PINNED BY 2X MHA-SH-VN-60, HELD ENDWISE BY MHA-DT-31 (STEP "
         f"{steps.step_number('crank-hub-fitted')}K).",
         # Rubric sample round 13 (rule 4): check 6's feed sense names it.
         f"   ITS {PLATEN_NUMBER} PLATEN FEEDS AS CHECK 6 STATES.",

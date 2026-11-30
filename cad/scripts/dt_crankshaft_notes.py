@@ -7,16 +7,13 @@ the part.
 
 from __future__ import annotations
 
+import _config
 from _surface_finish import surface_finish_by_key
 import dt_crank_hub_geometry as hub
 import dt_crank_pinion_spec as pinion
 from dt_crank_drive_gear_spec import inch_text
 from dt_crankshaft_spec import (
-    DRIVE_PIN_DEPTH_TOL,
-    DRIVE_PIN_KNOCKOUT_PROCESS,
-    DRIVE_PIN_KNOCKOUT_RIM_WORST,
     DRIVE_PIN_SPIGOT_RIM_WORST,
-    HOLE_CALLOUT_PLACES,
     JOURNAL_BORE_BAND,
     JOURNAL_BORE_DIA,
     JOURNAL_DIA,
@@ -26,6 +23,7 @@ from dt_crankshaft_spec import (
     SHAFT_DIA,
     SURFACE_FINISHES,
 )
+import sh_vn_sprocket_drive_pin_spec as dowel
 
 # Native roughness readback uses the same part-owned control as symbol authoring.
 # Keep manufacturing text derivation out of the presentation-only recipe.
@@ -165,35 +163,25 @@ NECKS = "2X"
 # #991, and 2026-11-13, #1679: accepted for good, as on the original).
 DRIVE_PIN_RIM_NOTE = f"DRIVE-PIN HOLE TO SPIGOT RIM {inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
 
-# Under the native REAM callout on the seat spigot's two blind holes (.0930
-# reamer, no band, pin is the gauge), two lines of words (rule 7): dowel
-# acceptance by feel, the driven sprocket (named once here since location
-# dimensions carry value and band only), and the rim wall (fit audit
-# 2026-11-23, MHA-DT-11.drive_pin_holes). Press depth belongs to MHA-DT-00
-# step 4 (rule 7).
+# Under the native 2X Ø.0930 REAM THRU callout on the seat spigot's two holes
+# (.0930 reamer, no band, the pin is the gauge; fit audit 2026-11-23,
+# MHA-DT-11.drive_pin_holes), two lines of words (rule 7): the dowel's press
+# fit and its acceptance by feel, then its fitted proud and the driven
+# sprocket (named once here, since location dimensions carry value and band
+# only); the rim wall follows as a stated shortfall.  Through holes set no
+# depth, so the fitter presses each pin in from the seat face to the shared
+# .094 +/-.005 proud (sh_vn_sprocket_drive_pin_spec.PROUD_RANGE, held by a
+# stop at MHA-DT-00), as the MHA-PD-22 drive collar's pins are.
+DRIVE_PIN_NUMBER = _config.parts("sh-vn-sprocket-drive-pin")["number"]
+DRIVE_PIN_PROUD_TEXT = (
+    f"{inch_text(dowel.PROUD_PRINTED, 3)}<MOD-PM>{inch_text(dowel.PROUD_TOLERANCE, 3)}"
+)
 DRIVE_PIN_CALLOUT = "\n".join(
     (
-        "MHA-DT-VN-67 PRESSES IN, NOT BY HAND; DRIVES MHA-PD-09",
+        f"{DRIVE_PIN_NUMBER} PRESSES IN FROM SEAT FACE, NOT BY HAND,",
+        f"{DRIVE_PIN_PROUD_TEXT} PROUD; DRIVES MHA-PD-09",
         DRIVE_PIN_RIM_NOTE,
     )
-)
-
-# The native REAM callout prints the hole depth bare, at the callout's four
-# places, which no title-block row covers, though the cut's depth carries the
-# .XXX row's +/-.005 (crankshaft_spec: pressed to the floor, the depth sets
-# the pin's proud length).  The band is appended to the depth at the end of the
-# callout's own format text, in inches at the callout's places:
-# draw_dt_crankshaft refuses any other sheet.
-DRIVE_PIN_DEPTH_BAND = f"<MOD-PM>{inch_text(DRIVE_PIN_DEPTH_TOL, HOLE_CALLOUT_PLACES)}"
-
-# The pins' knockouts (dt_crankshaft_spec DRIVE_PIN_KNOCKOUT_SPEC) print as a
-# native Hole Wizard callout on the lower hole's floor: the drill reads above
-# the native size so the three short rows fit the field under the end view.
-KNOCKOUT_CALLOUT_ABOVE = DRIVE_PIN_KNOCKOUT_PROCESS
-# Its wall to the spigot rim prints as a fact under the purpose (rules 17 and
-# 20; declaration dt-crankshaft RV-07, owner ruling 2026-11-13, #1679).
-KNOCKOUT_CALLOUT_BELOW = (
-    f"DRIVE-PIN KNOCKOUT\nWALL {inch_text(DRIVE_PIN_KNOCKOUT_RIM_WORST, 3)} MIN"
 )
 
 # Punched witness on the dome, flagged with a leader (drawing-guidelines.md

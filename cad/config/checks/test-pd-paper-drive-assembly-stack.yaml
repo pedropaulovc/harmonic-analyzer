@@ -1,0 +1,7 @@
+checks:
+  - id: C-01
+    check: "CHAIN_DISC_AXIAL_AIR_WORST"
+    kind: gap
+    reason: "the bought chain rubs the 150T disc face"
+    source: "test_pd_paper_drive_assembly_stack: DISC_Z0 less the seat face plus the chain floated rearmost on the thinnest knob wheel (_sprocket_seat_geometry CHAIN_REACH_REAR_WORST); bounds the .117 rearward chain-plane move, owner ruling 2026-11-29 (#3902, operation video 2:07/3:35)"
+    basis: worst_case

@@ -877,9 +877,8 @@ description = "Carbide 1/4 in 90° chamfering end mill, 2-flute (McMaster 3073A4
 short = "chamfer mill"
 diameter_mm = 6.35
 flute_length_mm = 3.175
-# Shared by MHA-PD-13 (countersinking #29 tap hole) and MHA-DT-35 (chamfering
-# the #20 floor hole inside the Ø.275 pocket, #3743); inventory
-# tools.chamfer-mill-330ch-1-4-90.
+# MHA-DT-35 chamfers the #20 floor hole inside the Ø.275 pocket with it
+# (#3743); inventory tools.chamfer-mill-330ch-1-4-90.
 [tools.chamfer-mill-330ch-1-4-90]
 description = "330CH 1/4 in 90° included 2-flute chamfer mill"
 short = "chamfer mill"
@@ -950,14 +949,14 @@ description = "Mitutoyo 81-piece inch gauge block set, shop grade"
 [tools.grooving-tool-020]  # MHA-PD-23 .020 +.002/.000 ring groove; MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.
 description = "HSS lathe grooving bit, .020 in wide or less, corners R.008 max."
 short = "grooving tool"
-[tools.lathe-tool-sharp-nose]  # MHA-PD-08 R.004 max. corners, .016 neck; MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder
+[tools.lathe-tool-sharp-nose]  # MHA-PD-08 R.004 max. corners, .030 neck (owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder
 description = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide"
 short = "sharp-nose tool"
 [tools.reamer-0930]  # MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band
 description = ".0930 in HSS chucking reamer"
 short = ".0930 reamer"
 diameter_mm = 2.3622
-[tools.reamer-0615]  # MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band; MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer); MHA-DT-12-TL-01 .0615 REAM .200 (owner ruling 2026-11-30)
+[tools.reamer-0615]  # MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer); MHA-DT-12-TL-01 .0615 REAM .200 (owner ruling 2026-11-30)
 description = ".0615 in HSS chucking reamer"
 short = ".0615 reamer"
 diameter_mm = 1.5621
@@ -970,7 +969,7 @@ short = "combination square"
 [tools.telescoping-gauges-starrett-s579gz]  # inventory gauges.telescoping-gauges-starrett-s579gz
 description = "Starrett S579Gz telescoping bore gauge set, 4 pieces"
 short = "telescoping gauges"
-[tools.threading-bits-lms-6685]  # MHA-DT-03-TL-03 1/4-28 UNF single-pointed (owner 2026-11-19); MHA-PD-08 #8-32 UNC single-pointed (owner 2026-11-19); MHA-MG-03 1/4-20 UNC single-pointed (owner 2026-11-19); MHA-DT-03-TL-07 #8-32 UNC single-pointed (drawing callout 2026-11-20, #2356)
+[tools.threading-bits-lms-6685]  # MHA-DT-03-TL-03 1/4-28 UNF single-pointed (owner 2026-11-19); MHA-PD-08 1/4-20 UNC single-pointed (owner ruling 2026-11-29, #3902); MHA-MG-03 1/4-20 UNC single-pointed (owner 2026-11-19); MHA-DT-03-TL-07 #8-32 UNC single-pointed (drawing callout 2026-11-20, #2356)
 description = "5/16 in HSS threading tool bit, set of two (LMS 6685)"
 short = "threading bit"
 

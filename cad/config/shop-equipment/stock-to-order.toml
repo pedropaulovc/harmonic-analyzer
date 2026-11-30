@@ -53,6 +53,15 @@ length_mm = 304.8
 status = "to_order"
 cite = ["OnlineMetals part 7467 https://www.onlinemetals.com/en/buy/carbon-steel/0-25-x-1-5-carbon-steel-rectangle-bar-1018-cold-finish/pid/7467 (search listing 2026-11-20: 1/4 x 1-1/2 1018 cold finish; price not read)", "cad/config/parts/pd-transgear-arm-plate.yaml material_specification", "cad/scripts/pd_transgear_arm_plate_geometry.py WIDTH, THICKNESS_OVER_ARM"]
 
+[stock.1018-round-3-4]
+form = "round_bar"
+material = "1018 cold-finish carbon steel"
+note = "To order: Online Metals part 4795, 3/4 in round 1018 CF (ASTM A108), 1 x 12 in, $6.09 (read live 2026-11-29). Allocation: MHA-PD-28 pd-transgear-knob-bush, a 4 in working piece (pd_transgear_knob_bush/plan.toml bar_length_in): its Ø.64 shoulder section (owner ruling 2026-11-29 (#3902, operation video 2:07/3:35)) does not come out of the 5/8 bar on hand. Not owned."
+dia_in = [0.75]
+length_in = [12]
+status = "to_order"
+cite = ["OnlineMetals part 4795 https://www.onlinemetals.com/en/buy/carbon-steel/0-75-carbon-steel-round-bar-1018-cold-finish/pid/4795 read live 2026-11-29: 3/4 in Carbon Steel Round Bar 1018 Cold Finish, ASTM-A108, 12 in $6.09", "cad/config/parts/pd-transgear-knob-bush.yaml material_specification", "cad/scripts/pd_transgear_knob_bush_geometry.py SHOULDER_DIA"]
+
 # Ground rod for the five Ø.2500/Ø.3750 +.0000/-.0008 shafts (owner ruling
 # 2026-11-20, #2346: "Buy ground rod; it costs little and leaves the fit
 # stacks alone"). Cold-finished round is about +.000/-.002 as drawn and can

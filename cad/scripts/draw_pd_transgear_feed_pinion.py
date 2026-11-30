@@ -410,16 +410,17 @@ REAR_KEEP: dict[str, tuple[float, float]] = {
 # as a chord (r8 machinist review: the flat showed only edge-on, as a step
 # in B-B; the end view and VIEW D look at the gear face, the teeth hiding the
 # hub).  It prints the flat's distance from the axis, imported from the
-# hidden FlatReference sketch, with the key pin it keys.  It stands in the
-# free field over B-B's nose, left of the isometric and right of the oil
-# hole note's leader.  SolidWorks prints a vertical distance's text on the
-# far side of its dimension line from the measured points (B-B's flat text
-# ran right of its line, run 20261027T032128736Z; r9's, its line left of
-# the view, ran left onto the oil hole's leader), so the line stands just
-# right of the tooth tips, the text running right under the isometric and
-# over the boss's upper extension line, the caption under the view.  The
-# view's native outline (the tips plus 6.25 mm, r10's View6) stands 3.5 mm
-# over B-B's (183.5 mm top, r10), which it overlapped at 204.5 mm.
+# hidden FlatReference sketch, with the hub's set screw that lands on it.
+# It stands in the free field over B-B's nose, left of the isometric and
+# right of the oil hole note's leader.  SolidWorks prints a vertical
+# distance's text on the far side of its dimension line from the measured
+# points (B-B's flat text ran right of its line, run 20261027T032128736Z;
+# r9's, its line left of the view, ran left onto the oil hole's leader), so
+# the line stands just right of the tooth tips, the text running right
+# under the isometric and over the boss's upper extension line, the caption
+# under the view.  The view's native outline (the tips plus 6.25 mm, r10's
+# View6) stands 3.5 mm over B-B's (183.5 mm top, r10), which it overlapped
+# at 204.5 mm.
 NOSE_VIEW_LETTER = "E"
 NOSE_CAPTION = f"VIEW {NOSE_VIEW_LETTER}"
 NOSE_CENTER = (0.292, 0.2105)

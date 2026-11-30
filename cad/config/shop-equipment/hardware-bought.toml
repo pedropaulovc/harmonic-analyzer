@@ -300,6 +300,7 @@ sku = "98381A434"
 status = "on_hand"
 pieces = 1
 unit = "pack"
+note = "Not a hardware.yaml key today: a retired identity in current-identity-map.json (2026-11-29, #3902: the crank seat takes the 3/16 dowel, hardware.yaml sh-vn-sprocket-drive-pin)."
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 25: \"Dowel Pin, Alloy Steel, 3/32\" Diameter, 1/4\" Long, Packs of 100\", 1 pack shipped; Your Part Number MHA-DT-VN-67", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\""]
 
 [hardware.dt-vn-cylinder-bank-spring]
@@ -568,6 +569,7 @@ sku = "98381A433"
 status = "on_hand"
 pieces = 1
 unit = "pack"
+note = "Not a hardware.yaml key today: a retired identity in current-identity-map.json. Same McMaster-Carr SKU as hardware.yaml sh-vn-sprocket-drive-pin."
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 49: \"Dowel Pin, Alloy Steel, 3/32\" Diameter, 3/16\" Long, Packs of 50\", 1 pack shipped; Your Part Number MHA-PD-VN-54", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\""]
 
 [hardware.pd-vn-transgear-latch-pin]

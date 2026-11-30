@@ -77,7 +77,7 @@ def test_actual_entry_cones_carry_model_owned_controls() -> None:
 def test_countersink_prints_in_symbol_form_with_its_included_angle() -> None:
     # Rule 26: size, then angle, with the countersink symbol; no separate
     # half-angle dimension and no words for the countersink.
-    assert drawing.DIMENSION_PREFIXES == {"CountersinkDia": "<HOLE-SINK><MOD-DIAM>"}
+    assert drawing.DIMENSION_PREFIXES["CountersinkDia"] == "<HOLE-SINK><MOD-DIAM>"
     assert drawing.DIMENSION_SUFFIXES["CountersinkDia"] == " MAX X 90°"
     assert drawing.DIMENSION_CALLOUTS_BELOW == {"CountersinkDia": "BOTH ENDS"}
     assert "CountersinkHalfAngle" not in drawing.SECTION_KEEP
@@ -96,11 +96,14 @@ def _thumbnut_spec_with(monkeypatch, module, name: str, value):
 
 
 def test_walls_over_the_thread_refuse_a_larger_thread(monkeypatch) -> None:
-    # Positive control: the actual #8-32 major re-executes clean.
+    # Positive control: the actual 1/4-20 major re-executes clean, the waist
+    # over the floor and every other wall over the target.
     clean = _thumbnut_spec_with(
         monkeypatch, _hole_spec, "THREAD_MAJOR_MM", dict(_hole_spec.THREAD_MAJOR_MM)
     )
-    assert min(worst for _nominal, worst in clean.WALLS.values()) >= clean.WALL_FLOOR
+    for name, (_nominal, worst) in clean.WALLS.items():
+        floor = clean.WALL_FLOOR_MM if name == clean.WAIST_WALL else clean.WALL_TARGET_MM
+        assert worst >= floor, name
     # A deliberately oversized thread crosses the waist's legal wall floor.
     majors = dict(_hole_spec.THREAD_MAJOR_MM)
     majors[spec.THREAD] = 7.0
@@ -110,7 +113,7 @@ def test_walls_over_the_thread_refuse_a_larger_thread(monkeypatch) -> None:
 
 def test_the_seat_face_bears_on_the_collar_pilot(monkeypatch) -> None:
     """R9-70: the nut seats on MHA-PD-22's faced pilot, not on the T24: its seat
-    bears on the pilot's annulus outside the rear countersink and its flange
+    bears on the pilot's annulus outside the rear countersink and its seat Ø
     covers the pilot all round, at the printed worst case."""
     import pd_transgear_drive_collar_spec as collar
 
@@ -119,7 +122,7 @@ def test_the_seat_face_bears_on_the_collar_pilot(monkeypatch) -> None:
         (pilot_min - spec.CSK_DIA) / 2.0
     )
     assert collar.NUT_PILOT_BEARING_WORST > 1.5
-    assert collar.NUT_FLANGE_OVER_PILOT_WORST > 0.0
+    assert collar.NUT_SEAT_OVER_PILOT_WORST > 0.0
     # A rear countersink as wide as the pilot leaves the nut nothing to bear on.
     monkeypatch.setattr(spec, "CSK_DIA", collar.PILOT_DIA)
     fresh_spec = importlib.util.spec_from_file_location(
@@ -132,7 +135,7 @@ def test_the_seat_face_bears_on_the_collar_pilot(monkeypatch) -> None:
 
 def test_countersinks_take_no_more_thread_than_the_engagement_deducts() -> None:
     """Actual MAX cone and the smallest printed half-angle charge both ends."""
-    assert spec.CSK_DIA == pytest.approx(4.572)  # .18
+    assert spec.CSK_DIA == pytest.approx(6.858)  # .27
     rear = (spec.CSK_DIA - spec.TAP_DRILL_DIA) / (
         2.0 * math.tan(math.radians(spec.CSK_HALF_ANGLE_MIN))
     )
@@ -168,7 +171,7 @@ def test_the_dish_ends_on_its_floor_at_every_printed_size() -> None:
         spec.DISH_DIA, spec.DISH_FLOOR_DIA, spec.DISH_DEPTH, spec.CSK_DIA
     ) == pytest.approx(
         {
-            "floor land outside the countersink": (8.89 - 0.254 - 4.572) / 2.0,
+            "floor land outside the countersink": (8.89 - 0.254 - 6.858) / 2.0,
             "cone from the rim to the floor": (14.986 - 0.254 - 8.89 - 0.254) / 2.0,
             "floor below the rim": 1.016 - 0.254,
         }
@@ -368,7 +371,7 @@ def test_the_shortest_nut_keeps_full_thread_for_the_stud() -> None:
     import pd_transgear_knob_shaft_spec as stud
 
     assert spec.OVERALL_LENGTH_LO == pytest.approx(-0.254)
-    assert collar.NUT_LENGTH_MIN == pytest.approx(15.748)
+    assert collar.NUT_LENGTH_MIN == pytest.approx(13.716)
     assert collar.THUMBNUT_ENGAGEMENT_WORST >= 1.5 * stud.THREAD_MAJOR
     # The nut's own full thread over its shortest length, the front
     # countersink on the deepest printed floor.
@@ -402,53 +405,129 @@ def test_the_section_lies_axis_horizontal_beside_the_face_view() -> None:
     assert max(x for x, _ in drawing.SECTION_KEEP.values()) + 0.035 < drawing.ISO_CENTER[0] - 0.035
 
 
-def test_the_stem_diameters_print_across_their_own_cut() -> None:
-    """Codex on 19e33c6c2: the stem's extension lines ran through the head's
-    hatching.  Each diameter's line runs at its own feature's middle, its
-    text below the part, so no extension line crosses another feature's
-    cut; round 4's Ø.43 line on the Ø.49 shoulder stays fixed."""
-    flange_bottom = drawing._section_y(-spec.FLANGE_DIA / 2.0)
-    for name, (lo, hi), floor in (
-        ("FlangeDia", (0.0, spec.FLANGE_LENGTH), flange_bottom),
-        ("WaistDia", (spec.FLANGE_LENGTH, spec.HEAD_REAR_Y), drawing.HEAD_BOTTOM),
-    ):
-        x, y = drawing.SECTION_KEEP[name]
-        assert _section_station(x) == pytest.approx((lo + hi) / 2.0), name
-        assert y < floor - 0.008, name
-    # The waist's line stands clear of the flange's shoulder and the head.
-    waist_x = drawing.SECTION_KEEP["WaistDia"][0]
-    gap = spec.WAIST_LENGTH * drawing._S / 2000.0
-    assert gap > 0.003
-    assert waist_x - drawing._section_x(spec.HEAD_REAR_Y) == pytest.approx(gap)
-    # The two values stagger: the waist's text below the flange's.
-    assert drawing.SECTION_KEEP["WaistDia"][1] < drawing.SECTION_KEEP["FlangeDia"][1] - 0.008
+def test_the_neck_diameters_print_across_their_own_stations() -> None:
+    """Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the neck
+    is one concave arc.  The seat Ø's line crosses the neck just inside the
+    seat face, past the rear countersink's cone and short of the waist, so its
+    extension lines run in the neck's hollow; the waist Ø's crosses at the
+    waist; both texts stand below the part, the waist's below the seat's."""
+    seat_x, seat_y = drawing.SECTION_KEEP["SeatDia"]
+    waist_x, waist_y = drawing.SECTION_KEEP["WaistDia"]
+    assert _section_station(waist_x) == pytest.approx(spec.WAIST_Y)
+    station = _section_station(seat_x)
+    assert spec.REAR_CSK_APEX_Y - spec.TAP_DRILL_DIA / 2.0 < station < spec.WAIST_Y / 2.0
+    # The arc stands inside the seat Ø along the seat Ø's extension lines.
+    cx, cy = spec.NECK_CENTRE
+    arc_r = cx - math.sqrt(spec.NECK_RADIUS**2 - (station - cy) ** 2)
+    assert arc_r < spec.SEAT_DIA / 2.0 - 0.5
+    assert seat_y < drawing._section_y(-spec.SEAT_DIA / 2.0) - 0.008
+    assert waist_y < seat_y - 0.008
+    # Each text clears the other's dimension line.
+    from _layout_geometry import estimate_text_box
+
+    def box(text: str, anchor: tuple[float, float]):
+        found = estimate_text_box(text, anchor=anchor, height=0.0035, reference=2)
+        assert found is not None
+        return found
+
+    assert box("Ø.55", (seat_x, seat_y)).xmin > waist_x + 0.002
+    assert box("Ø.40", (waist_x, waist_y)).xmax < drawing.SEAT_X
     # The cone diameter's line stands right of the seat face, its two rows
-    # below the waist's value and above the caption.
+    # below the seat's value and the waist's and above the caption; the seat
+    # value's text ends short of it.
     dia = drawing.SECTION_KEEP["CountersinkDia"]
     assert drawing.SEAT_X < dia[0] < drawing.SEAT_X + 0.012
-    assert dia[1] < drawing.SECTION_KEEP["WaistDia"][1] - 0.008
+    assert dia[1] < waist_y - 0.008
+    assert box("Ø.55", (seat_x, seat_y)).xmax < dia[0] - 0.003
     turned = set().union(
-        *(spec.DRAWING_DIMENSIONS[feature] for feature in ("HeadProfile", "StemProfile", "DishProfile"))
+        *(spec.DRAWING_DIMENSIONS[feature] for feature in ("HeadProfile", "NeckProfile", "DishProfile"))
     )
     assert len(turned) == 9
 
 
+def test_the_neck_radius_prints_as_a_reference_in_the_hollow() -> None:
+    """The arc's radius is fixed by the seat Ø, the waist Ø and the neck's
+    length: the model drives it (a driven dimension), the sheet prints it in
+    parentheses, its text inside the arc's circle above the neck, clear of
+    the seat face's extension line, the head's rear face and the neck."""
+    assert spec.DRAWING_DIMENSIONS["NeckProfile"] == {"SeatDia", "WaistDia", "NeckRadius"}
+    assert drawing.DIMENSION_PREFIXES["NeckRadius"] == "(R" == spec.NECK_RADIUS_PREFIX
+    assert drawing.DIMENSION_SUFFIXES["NeckRadius"] == ")" == spec.NECK_RADIUS_SUFFIX
+    # The R.219 form: 7/32 in, a radius-gauge leaf.
+    assert spec.NECK_RADIUS / 25.4 == pytest.approx(7.0 / 32.0, abs=5e-4)
+    from _layout_geometry import estimate_text_box
+
+    x, y = drawing.SECTION_KEEP["NeckRadius"]
+    cx, cy = spec.NECK_CENTRE
+    station = _section_station(x)
+    radius = (y - drawing.SECTION_CENTER[1]) * 1000.0 / drawing._S
+    assert math.hypot(radius - cx, station - cy) < spec.NECK_RADIUS - 1.0
+    text = estimate_text_box("(R.22)", anchor=(x, y), height=0.0035, reference=2)
+    assert text is not None
+    assert text.xmax < drawing.SEAT_X - 0.002
+    assert text.xmin > drawing._section_x(spec.HEAD_REAR_Y) + 0.002
+    assert text.ymin > drawing._section_y(spec.SEAT_DIA / 2.0) + 0.001
+    assert text.ymax < drawing.HEAD_TOP
+    # Its leader meets the arc on the seat's side of the waist Ø's arrow.
+    assert station < spec.WAIST_Y
+
+
+def test_the_waist_wall_is_stated_once_on_the_sheet() -> None:
+    """Rule 20: the Ø.40 waist over the 1/4-20 tap (owner ruling 2026-11-29
+    (#3902) 1/4-20 stud) leaves the wall under the .080 target and over the
+    .060 floor; the sheet states it as a plain fact, floored to three places,
+    and nothing argues for it."""
+    assert drawing.DRAWING_NOTES == spec.WAIST_WALL_NOTE == "WALL AT WAIST .069 MIN"
+    assert spec.WALL_FLOOR_MM <= spec.WAIST_WALL_WORST < spec.WALL_TARGET_MM
+    assert spec.WAIST_WALL_STATED_MIN * 25.4 <= spec.WAIST_WALL_WORST
+    for word in ("EXCEPTION", "ACCEPTED", "RULING", "POLICY", "RULE"):
+        assert word not in drawing.DRAWING_NOTES
+    neck = drawing._FEATURE_REQUIREMENTS["step_neck"]
+    assert neck.fields["wall_min"][0] == spec.WAIST_WALL_WORST
+    assert neck.fields["dia"][0] == pytest.approx(
+        [spec.WAIST_DIA - 0.254, spec.WAIST_DIA + 0.254]
+    )
+    assert neck.fields["radius_ref"][0] == spec.NECK_RADIUS
+    # The note stands inside the left border, under the face view.
+    assert drawing.NOTES_XY[0] > SHEET_INNER_LEFT
+    assert drawing.NOTES_XY[1] < drawing.FACE_CENTER[1] - drawing.HALF_HEAD
+
+
+def test_the_neck_volume_is_the_revolved_arc() -> None:
+    """The volume check's neck is the arc revolved exactly: the analytic
+    integral agrees with a midpoint sum of pi r(y)^2, and the arc meets the
+    seat Ø on the seat face and the neck top's Ø under the head."""
+    cx, cy = spec.NECK_CENTRE
+    radius = spec.NECK_RADIUS
+
+    def r(y: float) -> float:
+        return cx - math.sqrt(radius**2 - (y - cy) ** 2)
+
+    assert r(0.0) == pytest.approx(spec.SEAT_DIA / 2.0)
+    assert r(spec.HEAD_REAR_Y) == pytest.approx(spec.NECK_TOP_DIA / 2.0)
+    assert r(spec.WAIST_Y) == pytest.approx(spec.WAIST_DIA / 2.0)
+    steps = 20000
+    h = spec.HEAD_REAR_Y / steps
+    summed = sum(math.pi * r((k + 0.5) * h) ** 2 * h for k in range(steps))
+    assert part.V_NECK == pytest.approx(summed, rel=1e-7)
+    # Negative control: the neck's Ø.55 x .33 turned blank, before the form
+    # tool, is not the neck.
+    blank = math.pi * (spec.SEAT_DIA / 2.0) ** 2 * spec.HEAD_REAR_Y
+    assert part.V_NECK < blank - 100.0
+
+
 def test_lengths_read_from_the_seat_face() -> None:
-    """Machinist review: the 2.4 waist chained off the head's 8.7 shoulder.
-    The flange length and the head's rear face read from the faced seat face,
-    baseline with the overall length; the waist is their remainder and does
-    not print."""
+    """Machinist review: lengths chained off the head's shoulder.  The head's
+    rear face reads from the faced seat face, baseline with the overall
+    length; the neck runs between them and prints no length of its own."""
     assert spec.DRAWING_DIMENSIONS["HeadProfile"] == {"HeadDia", "HeadRearY", "OverallLength"}
-    stem = spec.DRAWING_DIMENSIONS["StemProfile"]
-    assert "FlangeLength" in stem and "WaistLength" not in stem
-    assert (spec.FLANGE_LENGTH, spec.HEAD_REAR_Y) == pytest.approx((5.08, 7.366))
-    assert spec.HEAD_REAR_Y - spec.FLANGE_LENGTH == pytest.approx(spec.WAIST_LENGTH)
-    # Three lanes above the knurl, flange inner, overall outer, each text
-    # mid-span from the seat and its line on its lane.
+    assert spec.HEAD_REAR_Y == pytest.approx(8.382)
+    # Two lanes above the knurl, the head's rear face inner, overall outer,
+    # each text mid-span from the seat and its line on its lane.
     lines = []
     for name, end, lane in zip(
-        ("FlangeLength", "HeadRearY", "OverallLength"),
-        (spec.FLANGE_LENGTH, spec.HEAD_REAR_Y, spec.OVERALL_LENGTH),
+        ("HeadRearY", "OverallLength"),
+        (spec.HEAD_REAR_Y, spec.OVERALL_LENGTH),
         drawing.LENGTH_LANES,
         strict=True,
     ):
@@ -460,9 +539,10 @@ def test_lengths_read_from_the_seat_face() -> None:
     assert all(b - a >= 0.009 for a, b in zip(lines, lines[1:]))
     assert lines[0] - drawing.HEAD_TOP >= 0.008
     # Run 20261024T025840809Z: an outside arrow hung past the seat into
-    # the cone diameter's "max."; both spans hold their arrows inside, and
-    # round 3's knurl diameter, whose outside tail ran under its callout.
-    assert drawing.ARROWS_INSIDE == ("FlangeLength", "HeadRearY", "HeadDia")
+    # the cone diameter's "max."; the head's rear face holds its arrows
+    # inside, and round 3's knurl diameter, whose outside tail ran under its
+    # callout.
+    assert drawing.ARROWS_INSIDE == ("HeadRearY", "HeadDia")
 
 
 def test_the_section_axis_is_sketched_at_the_sheet_scale() -> None:
@@ -481,27 +561,27 @@ def test_the_section_axis_is_sketched_at_the_sheet_scale() -> None:
     assert end[0] * drawing._S > 0.4318
 
 
-def test_the_waist_keeps_a_length_at_every_printed_corner(monkeypatch) -> None:
-    """codjiflo on 11fe6c440: chained from the rim and the seat, the waist
-    could close to 0. From the seat, the head's rear face at its lowest
-    stands clear above the flange's shoulder at its highest."""
+def test_the_waist_stays_inside_the_neck_at_every_printed_corner(monkeypatch) -> None:
+    """At the printed worst case the waist's largest Ø stays under the seat's
+    smallest, and the head's rear face at its lowest stays off the seat face,
+    so the neck keeps its hollow."""
     band = printed_band_mm(2, unit=spec.UNIT)
-    assert spec.WAIST_LENGTH_WORST == pytest.approx(
-        (spec.HEAD_REAR_Y - band) - (spec.FLANGE_LENGTH + band)
+    assert spec.WAIST_UNDER_SEAT_WORST == pytest.approx(
+        ((spec.SEAT_DIA - band) - (spec.WAIST_DIA + band)) / 2.0
     )
-    assert spec.WAIST_LENGTH_WORST == pytest.approx(1.778)
-    # The spec's own gate refuses a printed row wide enough to close the
-    # waist (two-place bands 5x wider; the walls still hold first).
+    assert spec.WAIST_UNDER_SEAT_WORST == pytest.approx(1.651)
+    # The spec's own gate refuses a head rear face whose printed row reaches
+    # the seat face (its low band alone widened; the walls read its high).
     import _printed_tolerance
 
     real = _printed_tolerance.printed_deviations
 
-    def wider(nominal: float, places: int, **kwargs) -> tuple[float, float]:
+    def reaching(nominal: float, places: int, **kwargs) -> tuple[float, float]:
         lo, hi = real(nominal, places, **kwargs)
-        return (lo * 5.0, hi * 5.0) if places == 2 else (lo, hi)
+        return (-nominal, hi) if nominal == spec.HEAD_REAR_Y else (lo, hi)
 
-    with pytest.raises(AssertionError, match="waist closes"):
-        _thumbnut_spec_with(monkeypatch, _printed_tolerance, "printed_deviations", wider)
+    with pytest.raises(AssertionError, match="neck has no waist"):
+        _thumbnut_spec_with(monkeypatch, _printed_tolerance, "printed_deviations", reaching)
 
 
 def test_the_section_caption_hangs_below_the_cone_diameter() -> None:
@@ -513,7 +593,7 @@ def test_the_section_caption_hangs_below_the_cone_diameter() -> None:
     caption = drawing.SECTION_CAPTION_XY
     assert caption[0] == drawing.SECTION_CENTER[0]
     cone = estimate_text_box(
-        "Ø.18 MAX X 90°\nBOTH ENDS",
+        "Ø.27 MAX X 90°\nBOTH ENDS",
         anchor=drawing.SECTION_KEEP["CountersinkDia"],
         height=0.0035,
         reference=2,
@@ -539,7 +619,7 @@ def test_dimension_affixes_are_written_and_read_back(monkeypatch) -> None:
 
     annotations = {
         name: SimpleNamespace(name=name, display=Display())
-        for name in ("HeadDia", "CountersinkDia")
+        for name in ("HeadDia", "CountersinkDia", "NeckRadius")
     }
     for annotation in annotations.values():
         annotation.GetSpecificAnnotation = lambda a=annotation: a.display
@@ -548,12 +628,13 @@ def test_dimension_affixes_are_written_and_read_back(monkeypatch) -> None:
     drawing._set_dimension_affixes(object(), list(annotations.values()))
     cone = annotations["CountersinkDia"].display.text
     assert cone == {1: "<HOLE-SINK><MOD-DIAM>", 2: " MAX X 90°"}
+    assert annotations["NeckRadius"].display.text == {1: "(R", 2: ")"}
     with pytest.raises(RuntimeError, match="no thumbnut dimension"):
         drawing._set_dimension_affixes(object(), [annotations["HeadDia"]])
 
 
 def test_the_thread_callout_stays_inside_the_left_border() -> None:
-    """The source #8 thread fits; a deliberate border-crossing anchor fails."""
+    """The source 1/4-20 thread fits; a deliberate border-crossing anchor fails."""
     from _layout_geometry import estimate_text_box
 
     text = f"{spec.THREAD} UNC - 2B THRU ALL"
@@ -590,3 +671,6 @@ def test_build_pins_the_sheet_before_the_section_and_writes_affixes_after_callou
     affixes = names.index("_set_dimension_affixes")
     callouts = [k for k, name in enumerate(names) if name == "set_dimension_callouts"]
     assert len(callouts) == 2 and max(callouts) < affixes < names.index("finalize_drawing")
+    # Rule 20: the waist's wall note, once.
+    (note,) = seat.add_note.call_args_list
+    assert note.args[1:] == (drawing.DRAWING_NOTES, *drawing.NOTES_XY)

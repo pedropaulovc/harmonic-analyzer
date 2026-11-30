@@ -1,38 +1,32 @@
 # Why each ream and each band tighter than the title block stays on MHA-PD-22
 # (drawing-guidelines rule 4; owner ruling 2026-11-24: the reason lives here,
-# not on the sheet).  The #11 drilled bore and the drive-pin offsets by trial
-# are owner ruling 2026-11-24, fit audit questions 7 and 8.  The flat-pin
-# centre's ±.002 (N-03) is not ruled; its over-pins reading's .0012 bias is
-# charged in the spec, not guarded at the bench (delegated ruling 2026-11-24
-# (Main), D6; owner review on #2144).
+# not on the sheet).  The drive-pin offsets by trial are owner ruling
+# 2026-11-24, fit audit question 8.  The .2510 reamed bore pressed on
+# MHA-PD-08's knurl, the collar's one torque path, is owner ruling 2026-11-29
+# (#3902, operation video 2:07/3:35).
 necessity:
   - id: N-01
     feature: "sheet 1, end view, Ø.0930 2X REAM THRU drive-pin holes"
     kind: gap
     reason: "a loose dowel spends the MHA-PD-09 wheels' hole slip"
-    source: "pd_transgear_drive_collar_spec.PIN_HOLE_DIA, _sprocket_seat_geometry slip budget (.0039 min); bought dowel MHA-PD-VN-54 (ASME B18.8.2 hardened 3/32, McMaster 98381A433, .09385-.09405); a 3/32 drill leaves the rim .016, under RV-01's .018. A pin in a hole .002 loose is not held: it shifts or drops out, and the MHA-PD-09 wheels it drives lose their place on the seat. Why Ø.0930: owner ruling 2026-11-28 (Pedro), option A, closing D9 (delegated ruling 2026-11-24 (Main), no precedent; owner review on #2144, https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225; accept entry RV-05): the bought dowel is oversize, so no size on rule 4 form 3's grid gives a usable press, and the .0930 is the necessary special size. The .0930 presses .00035-.00105, #290 row D14's window, whose upper end is the press's stated bound (checks/dt-crankshaft-spec.yaml C-01, dt_crankshaft_spec DRIVE_PIN_PRESS_INTERFERENCE). The hole is the shared #25 seat's (_sprocket_seat_geometry.DRIVE_PIN_HOLE_DIA, the MHA-DT-11 crank seat's too). The grid's candidates (D9's trial): changed on this collar alone, every candidate fails pd_transgear_drive_collar_spec's 'the collar rim is not the seat interface's rim'. Changed in the shared seat: the .0928 reamer (3/32 less .001) presses .00055-.00125, over D14's bound and near the top of ANSI B4.1 FN5 (.0003-.0013) into this .018 brass rim; the 3/32 reamer (.0938) presses -.0004 to +.0003, about line to line, and the .0948 -.0014 to -.0007, the #42 drill -.00365 to +.00055 and the 3/32 drill -.0039 to +.0003 ('the drive-pin hole band loses the press at its upper limit'; the rim falls to .017 or .016 under D7's .018); the #43 drill presses .00085-.00505 (over D14's bound). Trial: fit-audit-2026-11-23/batch-pd/delegated/d9_reamer_trial.txt. One reamer serves both seats (tools.reamer-0930)"
+    source: "pd_transgear_drive_collar_spec.PIN_HOLE_DIA, _sprocket_seat_geometry slip budget (.0039 min); bought dowel MHA-SH-VN-60 (McMaster 98381A433 alloy-steel 3/32 dowel, .09385-.09405); a 3/32 drill leaves the rim .016, under RV-01's .018. A pin in a hole .002 loose is not held: it shifts or drops out, and the MHA-PD-09 wheels it drives lose their place on the seat. Why Ø.0930: owner ruling 2026-11-28 (Pedro), option A, closing D9 (delegated ruling 2026-11-24 (Main), no precedent; owner review on #2144, https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225; accept entry RV-05): the bought dowel is oversize, so no size on rule 4 form 3's grid gives a usable press, and the .0930 is the necessary special size. The .0930 presses .00035-.00105, #290 row D14's window, whose upper end is the press's stated bound (checks/dt-crankshaft-spec.yaml C-01, dt_crankshaft_spec DRIVE_PIN_PRESS_INTERFERENCE). The hole is the shared #25 seat's (_sprocket_seat_geometry.DRIVE_PIN_HOLE_DIA, the MHA-DT-11 crank seat's too). The grid's candidates (D9's trial): changed on this collar alone, every candidate fails pd_transgear_drive_collar_spec's 'the collar rim is not the seat interface's rim'. Changed in the shared seat: the .0928 reamer (3/32 less .001) presses .00055-.00125, over D14's bound and near the top of ANSI B4.1 FN5 (.0003-.0013) into this .018 brass rim; the 3/32 reamer (.0938) presses -.0004 to +.0003, about line to line, and the .0948 -.0014 to -.0007, the #42 drill -.00365 to +.00055 and the 3/32 drill -.0039 to +.0003 ('the drive-pin hole band loses the press at its upper limit'; the rim falls to .017 or .016 under D7's .018); the #43 drill presses .00085-.00505 (over D14's bound). Trial: fit-audit-2026-11-23/batch-pd/delegated/d9_reamer_trial.txt. One reamer serves both seats (tools.reamer-0930)"
   - id: N-02
-    feature: "sheet 1, section A-A, Ø.0615 REAM blind flat-pin hole"
-    kind: gap
-    reason: "a loose pin's crest closes the gap to MHA-PD-08's stud"
-    source: "pd_transgear_drive_collar_spec.STUD_FLAT_PIN_AIR (.0019, the .0012 reading bias charged: D6); bought pin MHA-PD-VN-70"
+    feature: "sheet 1, end view, Ø.2510 REAM THRU bore, PRESS FIT ON MHA-PD-08 KNURL"
+    kind: joint
+    reason: "press on MHA-PD-08's knurl, holds the knob's torque"
+    source: "owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the knob shaft is pressed into this collar over a straight-knurled band, which alone carries the drive torque (no bond, pin, key or screw). pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM (about 4030 N mm, C36000 H02 shear 221 MPa, AZoM) holds KNURL_TORQUE_MARGIN_MIN 2 x HAND_TORQUE_ABUSE_NMM (0.8 N m, RoyMech) and the feed drag through 15:150 (KNURL_TORQUE_DEMAND_NMM, about 6 N mm). Rule 4 form 2: the bore is the .2510 member of the ordered over/under reamer set (shop record reamer-2510) and prints no band; MHA-PD-08's knurl crests are turned last to it as measured plus .0010-.0025, its callout the acceptance. At .002 loose the walls fail too: a .2535 bore leaves the undercut's floor .0597 over it, under the .060 floor (UNDERCUT_WALL_WORST .0607 at the reamer's analysis band, REAM_H7)"
   - id: N-03
-    feature: "sheet 1, section A-A, .118 ±.002 flat-pin hole centre from the bore axis"
-    kind: gap
-    reason: "keeps the pin crest's gap to MHA-PD-08's stud"
-    source: "pd_transgear_drive_collar_spec.STUD_FLAT_PIN_AIR (.0019 at ±.002 with the .0012 reading bias charged (D6), .0001 at ±.005 before it); FLAT_PIN_CONTACT_EDGE_MARGIN; FLAT_PIN_SHOULDER_WALL_WORST"
-  - id: N-04
     feature: "sheet 1, section A-A, Ø.689 +.000/-.004 collar seat diameter"
     kind: gap
     reason: "keeps the gap to chain MHA-SH-VN-50 on the 12-tooth wheel"
     source: "pd_transgear_drive_collar_spec.OD_BAND (_sprocket_seat_geometry.SPIGOT_DIA_BAND)"
-  - id: N-05
-    feature: "sheet 1, section A-A, undercut Ø.360 (three places, .XXX row)"
+  - id: N-04
+    feature: "sheet 1, section A-A, undercut Ø.378 (three places, .XXX row)"
     kind: gap
     reason: "at .XX the corner reaches the wheel's bore edge"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN (.0025 at ±.005; at the .XX row's ±.01 the corner reaches .1925, past the pilot's least .190) and UNDERCUT_WALL_WORST (.080 at ±.005, .0775 at ±.01)"
-  - id: N-06
-    feature: "sheet 1, detail B, R.005 MAX (the undercut's seat corner)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; owner ruling 2026-11-29 (#3902) 1/4-20 stud (Ø.378, was .360, over the .2510 bore); pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN (.001 at ±.005; at the .XX row's ±.01 the corner reaches .198, past the pilot's least .1965) and UNDERCUT_WALL_WORST (.0607 at ±.005, .058 at ±.01, under the .060 floor)"
+  - id: N-05
+    feature: "sheet 1, detail B, R.004 MAX (the undercut's seat corner)"
     kind: gap
     reason: "a larger corner lifts the MHA-PD-09 wheel off the face"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A: the P1 blade's ground corner; pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; owner ruling 2026-11-29 (#3902) 1/4-20 stud: R.004 MAX, the sharp-nose tool's (MHA-PD-08's neck precedent). At the P1 blade's R.005 the corner on the largest floor reaches .1965, the pilot's least radius, where the wheel's bore edge may stand, with none of the shop's .001 size reading to spare; pd_transgear_drive_collar_spec.UNDERCUT_CORNER_MARGIN (.001)"

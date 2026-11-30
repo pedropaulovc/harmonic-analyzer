@@ -325,13 +325,6 @@ kind = "drill"
 status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-FR-02 #51 DRILL 2X Ø.067 THRU FROM REAM POINT. fr_top_frame_spec.py: a jobber #51 falls short; Cleveland HSS taper length, MSC 63725519."
 
-[tools.drill-54-taper-length]
-purchase = "Fastenal 0306183: no price read (the listing shows none without an account). Same size, priced: McMaster-Carr 28965A825 (Dormer Pramet), #54 taper length, 1.75 in flute, 3 in overall, $7.89 (read live 2026-11-22)."
-kind = "drill"
-status = "to_order"
-note = "Not owned: to buy. MHA-DT-11 #54 DRILL 2X Ø.055 THRU ALL drive-pin knockouts, drilled from the reamed pin holes' floors on the lathe (owner ruling 2026-11-22, option C2): the cutter must stand over 40 mm out of the headstock chuck to clear the Ø.375 stub and its dome; a jobber #54 is too short."
-cite = ["Fastenal 0306183 (read 2026-11-22): #54 (.055 in) HSS 118° bright taper length drill, 3 in overall, 1.75 in flute, straight shank: https://www.fastenal.ca/product/details/0306183"]
-
 [tools.spot-drill-carbide-1-8]
 make = "Titan USA"
 sku = "TC18708"

@@ -10,7 +10,7 @@
 [tools.threading-bits-lms-6685]
 kind = "threading_tool_bit"
 status = "on_hand"
-note = "owner confirmed on hand 2026-11-19: LMS 6685, 5/16 in HSS threading tool bit, set of two; single-points MHA-MG-03 1/4-20, MHA-PD-08 #8-32 and MHA-DT-03-TL-03 1/4-28."
+note = "owner confirmed on hand 2026-11-19: LMS 6685, 5/16 in HSS threading tool bit, set of two; single-points MHA-MG-03 1/4-20, MHA-PD-08 1/4-20 (owner ruling 2026-11-29, #3902) and MHA-DT-03-TL-03 1/4-28."
 
 [tools.endmill-carbide-3fl-1-16-downcut]
 name = "Harvey Tool 896262 / 896262-C8 carbide downcut square end mill, 1/16 in (.0620), .186 length of cut, 3 flutes, 1/8 shank, 1-1/2 in overall"
@@ -33,13 +33,31 @@ kind = "knurling_tool"
 status = "to_order"
 note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-13 STRAIGHT KNURL 25 TPI."
 
+[tools.knurl-straight-40tpi]
+make = "Form Roll"
+sku = "30-901-240"
+source = "https://www.travers.com/product/form-roll-knurl-30-901-240"
+purchase = "One Travers 30-901-240, Form Roll EP HSS straight knurl wheel, 40 pitch, 1/2 in diameter x 3/16 in wide x 3/16 in hole, $15.05, 9 in stock (read live 2026-11-29), for the bump knurling holder tools.knurl-holder-bump-1-2. The owned AXA No. 10 holder takes 3/4 x 3/8 x 1/4 wheels; Travers 30-931-240 (3/4 x 3/8 x 1/4, 40 pitch, $19.23) fits it but at 3/8 wide rolls over MHA-PD-08's thread."
+kind = "knurling_tool"
+status = "to_order"
+note = "Not owned: to buy. Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): MHA-PD-08 STRAIGHT KNURL 40 TPI, the band pressed into MHA-PD-22. Set with its rear edge .005 in front of F, its 3/16 width ends .0075 short of the thread end's shortest station (cad/config/checks/pd-transgear-knob-shaft-spec.yaml C-04)."
+
+[tools.knurl-holder-bump-1-2]
+make = "Dorian"
+sku = "55-370-947"
+source = "https://www.travers.com/product/dorian-swfkt-50-d-bump-type-knurling-holder-55-370-947"
+purchase = "One Travers 55-370-947, Dorian SWFKT-50-D bump-type single-wheel knurling holder, 1/2 in square shank, for 1/2 x 3/16 x 3/16 knurls, centre height 1/2 in, $151.43, ships in 3-7 days (read live 2026-11-29); clamped in the owned AXA No. 1 turning holder (tools.qctp-axa-lms-2280)."
+kind = "knurling_tool"
+status = "to_order"
+note = "Not owned: to buy. Owner ruling 2026-11-29 (#3902): carries tools.knurl-straight-40tpi for MHA-PD-08's STRAIGHT KNURL 40 TPI."
+
 [tools.lathe-tool-sharp-nose]
 sku = "1965"
 source = "https://littlemachineshop.com/products/tool-bits-1-4-presharpened-individual-tool-bits"
 purchase = "LittleMachineShop 1965, Tool Bit 1/4 in Right Hand Presharpened (HSS), $7.95, available (read live 2026-11-22); two in the cart: one whose nose is stoned to R.004 or less in the shop, one ground into the .020 groover (tools.grooving-tool-020; owner 2026-11-24: \"also buy the $7.95 pre-sharpened HSS bit\"). No stock insert for the owned TCMT-21.51 holders reads R.004: LittleMachineShop's TCMT-21.50 (3416) states R.008."
 kind = "turning_tool"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-08 R.004 max. corners, .016 neck; MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder."
+note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-08 R.004 max. corners (the .030 neck at F since owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder."
 
 [tools.grooving-tool-020]
 kind = "grooving_tool"
@@ -52,6 +70,12 @@ kind = "form_tool"
 status = "to_make"
 supply = "shop_made"
 note = "Not owned: to make. Owner ruling 2026-11-24: \"Grind it by hand from an HSS blank.\" An R.024 full-radius groover, about .048 in wide, ground from an owned HSS blank (tools.hss-tool-bit-blanks) on the owned bench grinder (tools.bench-grinder-duracraft-60650): the MHA-MG-05 R.024 rim wire groove and the MHA-MG-06 groove (mg_output_fixture plan: \"the one groover MHA-MG-05's rim groove names\"; that plan's header still says to order). Check of the ground form (the coordinator's delegated method, 2026-11-24; not an owner ruling): mike the tool's width, .040-.058 in with a full radius, which is R.020-.029: the overlap of MHA-MG-05's R.019-.029 and MHA-MG-06's R.020 minimum (gauges.micrometers, owned), and sight the nose against the shank of the owned 3/64 in drill (tools.drill-3-64, .0469) held behind it against the light. No radius gauge on record reaches R.024 (gauges.radius-gauges starts at 1/32 in)."
+
+[tools.form-tool-r219]
+kind = "form_tool"
+status = "to_make"
+supply = "shop_made"
+note = "Not owned: to make, as the owner ruled for the R.024 groover (2026-11-24: \"Grind it by hand from an HSS blank.\"). MHA-PD-13's concave neck (owner ruling 2026-11-29, #3902): an R7/32 (.219) convex arc running the whole width of a .325-.330 in nose, ground from an owned 3/8 x 3/8 in HSS blank (tools.hss-tool-bit-blanks) on the owned bench grinder (tools.bench-grinder-duracraft-60650), both sides relieved square to the nose. Check of the ground form: mike the nose's width (gauges.micrometers) and see no light under the 7/32 concave leaf of the radius gauge set (gauges.radius-gauges). A bought 7/32 convex radius bit (Accupro ACC-RXL7, $74.53, Voomi Supply, read live 2026-11-29: https://voomisupply.com/products/accupro-acc-rxl7-convex-radius-cutting-tool-bit-7-32-in) is a full-radius form, wider than the .33 neck, and would cut into the head's rear face, so none is bought."
 
 [tools.needle-files-swiss]
 make = "TTC"

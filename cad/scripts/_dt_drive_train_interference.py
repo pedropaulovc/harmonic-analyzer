@@ -41,7 +41,7 @@ from sh_vn_arbor_set_screw_spec import LENGTH as _ARBOR_SET_SCREW_LENGTH
 from sh_vn_arbor_set_screw_spec import THREAD as _ARBOR_SET_SCREW_THREAD
 from _sprocket_seat_geometry import DRIVE_PIN_DIA as _SEAT_PIN_DIA
 from _sprocket_seat_geometry import DRIVE_PIN_HOLE_DIA as _SEAT_PIN_HOLE_DIA
-from dt_vn_crank_seat_drive_pin_spec import PRESS_DEPTH as _CRANK_SEAT_PIN_DEPTH
+from sh_vn_sprocket_drive_pin_spec import PRESS_DEPTH as _CRANK_SEAT_PIN_DEPTH
 
 
 # Crank taper pin in its PILOT holes (ch11 p.14): released drawings drill the
@@ -140,10 +140,10 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
         ),
         second_number=None,
     ),
-    # The two MHA-DT-VN-67 dowels pressed into MHA-DT-11's seat-collar holes
+    # The two MHA-SH-VN-60 dowels pressed through MHA-DT-11's seat-collar reams
     # (ø2.38125 pin in a ø2.3622 (.0930) ream over the press depth): the press fit.
     **numbered_pairs(
-        "dt-vn-crank-seat-drive-pin",
+        "sh-vn-sprocket-drive-pin",
         range(1, 3),
         "dt-crankshaft",
         smooth_annulus_limit_mm3(

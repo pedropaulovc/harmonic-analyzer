@@ -2,33 +2,35 @@ pd-transgear-knob-bush:
   title: Transgear Knob Bush
   number: MHA-PD-28
   material: AISI 1018 cold-finished steel
-  material_specification: AISI 1018 cold-finished steel round bar, ASTM A108, 5/8 in
+  material_specification: AISI 1018 cold-finished steel round bar, ASTM A108, 3/4 in
   finish: bright machined; protect with ISO VG 32 machine-oil film
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
   process: >-
-    Turned from the bought 5/8 in 1018 CF round bar, in one chucking with the
-    .238 (letter B) drill through: face the bar's end, read the measured
-    MHA-PD-19 hole by the pilot method (a short pilot on the bar's end
-    turned until the plate's reamed hole just slides on, and miked), face
-    the pilot off to make the rear face, turn the hub diameter, then the
-    press diameter to that reading plus the interference, the
-    shoulder with its R.005 MAX root, and finish the hub face at the cut-off.
-    Press into MHA-PD-19 from face A until the shoulder seats (a .002 feeler
-    does not enter under the shoulder), then ream the bore .249 through
-    before the plate is clamped to MHA-PD-18.
+    Turned from 3/4 in 1018 CF round bar (to order; the Ø.64 shoulder section
+    does not come out of the 5/8 bar, owner ruling 2026-11-29 (#3902,
+    operation video 2:07/3:35)): read the measured MHA-PD-19 hole by the
+    pilot method (a short pilot on the bar's end turned until the plate's
+    reamed hole just slides on, and miked), face the pilot off to make the
+    rear face, turn the Ø.64 shoulder section, drill .238 (letter B) through,
+    turn the press diameter to that reading plus the interference with the
+    shoulder and its R.005 MAX root, and part off long; turned round and
+    gripped on the Ø.64, face the hub face to its station and turn the Ø.52
+    boss back to its step. Press into MHA-PD-19 from face A until the
+    shoulder seats (a .002 feeler does not enter under the shoulder), then
+    ream the bore .249 through before the plate is clamped to MHA-PD-18.
   machinist_exceptions:
     - id: "RV-02"
       kind: "accept"
       where: "the bush bore's perpendicularity frame to datum A (shoulder face)"
       finding: "perpendicularity frame on a running bore (rule 5)"
-      reason: "owner ruling 2026-11-08 (Pedro), #2144 item 4.1: K stays a plain ⊥ Ø.002 A, no projected zone (rule 26). Knob axis K carried from the bore to the chain plane must stay inside the reducer's axis zone the air stacks and meshes charge, and this frame is what bounds it: Ø.002 over the shortest bore (28.47 mm) projects to 0.0748 mm at K_PROJECTED_HEIGHT_MM (41.94 mm, the 3/8 arm, #2019) against the 0.0832 mm zone (paper_drive_arm_registration.AXIS_PROJECTED_ZONE_DIAMETER_MM). The frame moved with the bore from MHA-PD-19 RV-02 to this bush under owner ruling 2026-11-20 (Pedro), #2425: \"Variant of C ; I noticed there was a missing screw and an extra pin in current design; updated: C:\\Users\\pedro\\Downloads\\TransgearArmPlate.png\""
+      reason: "owner ruling 2026-11-08 (Pedro), #2144 item 4.1: K stays a plain ⊥ Ø.002 A, no projected zone (rule 26). Knob axis K carried from the bore to the chain plane must stay inside the reducer's axis zone the air stacks and meshes charge, and this frame is what bounds it: Ø.002 over the shortest bore (29.92 mm) projects to 0.0662 mm at K_PROJECTED_HEIGHT_MM (38.96 mm, paper_drive_arm_registration) against the 0.0832 mm zone (paper_drive_arm_registration.AXIS_PROJECTED_ZONE_DIAMETER_MM). The frame moved with the bore from MHA-PD-19 RV-02 to this bush under owner ruling 2026-11-20 (Pedro), #2425: \"Variant of C ; I noticed there was a missing screw and an extra pin in current design; updated: C:\\Users\\pedro\\Downloads\\TransgearArmPlate.png\""
     - id: "RV-03"
       kind: "minor"
       where: "the bore callout's WALL .068 MIN (press section)"
       finding: "press-section wall below the .080 in target (rules 17, 20)"
-      reason: "Owner ruling 2026-11-01: thin walls above the .060 floor but under the .080 target, with no geometry escape, are accepted as package-specific minor exceptions. .068 MIN at the worst modelled limits (the press section at its thinnest, .4390, the least interference over the smallest hole the .4385 reamer is modelled to cut; the reamed bore at its .2495 upper limit, the title block's .010 edge break on both rims, and 0.3° drill run-off over the bore's longest 1.145) stays above the .060 floor (pd_transgear_knob_bush_geometry.WALLS); a wall between the floor and the target is advisory (rule 20). No geometry escape: the press in the plate and the Ø.249 journal bore are the owner's #2425 choices (there the press was Ø.4375 FN2; Ø.4385 REF is the size of the over/under set's reamer that cuts the plate's hole, which prints no band under rule 4, form 2, and it thickens this wall by .0005), and the stub must pass the press hole, since the bush is pressed stub-first from face A"
+      reason: "Owner ruling 2026-11-01: thin walls above the .060 floor but under the .080 target, with no geometry escape, are accepted as package-specific minor exceptions. .068 MIN at the worst modelled limits (the press section at its thinnest, .4390, the least interference over the smallest hole the .4385 reamer is modelled to cut; the reamed bore at its .2495 upper limit, the title block's .010 edge break on both rims, and 0.3° drill run-off over the bore's longest 1.202) stays above the .060 floor (pd_transgear_knob_bush_geometry.WALLS); a wall between the floor and the target is advisory (rule 20). No geometry escape: the press in the plate and the Ø.249 journal bore are the owner's #2425 choices (there the press was Ø.4375 FN2; Ø.4385 REF is the size of the over/under set's reamer that cuts the plate's hole, which prints no band under rule 4, form 2, and it thickens this wall by .0005), and the stub must pass the press hole, since the bush is pressed stub-first from face A"
     - id: "RV-04"
       kind: "accept"
       where: "the stub's (Ø.4385) PRESS FIT IN ARM PLATE MHA-PD-19 with its printed INTERFERENCE .0005-.0016, and the bore's REAM THRU AFTER PRESSING"
@@ -37,6 +39,6 @@ pd-transgear-knob-bush:
     # The reason's airs are derived by cad/scripts/test_pd_collar_air_necessity.py.
     - id: "RV-05"
       kind: "accept"
-      where: "SECTION A-A, the hub face station .809 ±.001 from the shoulder (datum A)"
+      where: "SECTION A-A, the hub face station .866 ±.001 from the shoulder (datum A)"
       finding: "band tighter than the collar-to-disc air needs on its own: at ±.003 alone the air is still over its floor (rule 4, necessity test)"
-      reason: "delegated ruling 2026-11-25 (Main), no precedent, D21; owner review https://github.com/pedropaulovc/harmonic-analyzer/issues/2144. The MHA-PD-22 collar to MHA-PD-06 disc air is one budget shared by this station, MHA-PD-00's seat feeler under this bush's shoulder and the two Ø.126 running bores (pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm). With the MHA-PD-17 spigot length at the title block it is 0.1366. This station opened to ±.003 alone leaves 0.1225, and with the seat feeler also opened .002 leaves 0.1032, 0.0016 over the floor; opened with either bore .002 looser the air closes (0.0535 with MHA-PD-10's, 0.0812 with MHA-PD-25's), and at the title block's ±.005 beside the spigot it closes too (0.0972). The budget was spent on the spigot length, so this band stays; the station also sets the chain-plane heights MHA-PD-18 and MHA-PD-19 print (paper_drive_arm_registration.KNOB_F_AXIAL_BAND_MM)"
+      reason: "delegated ruling 2026-11-25 (Main), no precedent, D21; owner review https://github.com/pedropaulovc/harmonic-analyzer/issues/2144. The MHA-PD-22 collar to MHA-PD-06 disc air is one budget shared by this station, MHA-PD-00's seat feeler under this bush's shoulder and the two Ø.126 running bores (pd_cluster_air.COLLAR_AIR, statistical, floor 0.1016 mm). With the MHA-PD-17 spigot length at the title block it is 0.1391. This station opened to ±.003 alone leaves 0.1252, and with the seat feeler also opened .002 leaves 0.1060, 0.0044 over the floor; opened with either bore .002 looser the air closes (0.0561 with MHA-PD-10's, 0.0875 with MHA-PD-25's), and at the title block's ±.005 beside the spigot it closes too (0.1000). The budget was spent on the spigot length, so this band stays; the station also sets the chain-plane heights MHA-PD-18 and MHA-PD-19 print (paper_drive_arm_registration.KNOB_F_AXIAL_BAND_MM)"

@@ -127,8 +127,8 @@ def test_each_rule_catches_its_round_9_step(printed: str, rule: str) -> None:
         "5. ZERO IT.\n5A. COSINES: TURN MHA-DT-01 UNTIL ALL NOTCHES POINT UP.",
         "5. TURN IT CLOCKWISE.",
         # A press, its hand check, then its slip-fit remedy.
-        "4. PRESS 2X MHA-DT-VN-67 TO THE FLOORS OF THE MHA-DT-11 COLLAR HOLES.\n"
-        "4A. CHECK THAT NEITHER MHA-DT-VN-67 TURNS OR PULLS OUT BY HAND.\n"
+        "4. PRESS 2X MHA-SH-VN-60 INTO THE MHA-DT-11 COLLAR TO .089-.099 PROUD.\n"
+        "4A. CHECK THAT NEITHER MHA-SH-VN-60 TURNS OR PULLS OUT BY HAND.\n"
         "4B. IF ONE DOES, BOND IT IN WITH LOCTITE 638 PER THE SHEET 1 NOTE.",
     ],
 )

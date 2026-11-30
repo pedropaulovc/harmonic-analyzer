@@ -1429,17 +1429,17 @@ air with no endcut. The feed 12T carries the stock #8 form, and its hub is shape
 runs out clear.
 The reducer disc is too thin (.118 in at Ø3.17) to take 150 gashes on its own stiffness. It is
 cut on the shop-made arbor in `cad/config/shop-equipment/fixtures.toml` (`fixtures.pd-rack-pinion-cutting-arbor`,
-#2412): the reamed Ø.501 bore slides on the arbor's journal between two Ø3.00 backing discs that
+#2412): the reamed Ø.480 bore slides on the arbor's journal between two Ø3.00 backing discs that
 stop .036 in under the least root, clamped by the arbor nut, and the arbor runs in the BS-0
-chuck with the tailstock centre in its end. The bore is reamed with the owned .501 reamer
-(the hub spigot is turned to Ø.498 to keep the centring clearance), so the journal is turned
-to slide in that bore. Before the arbor, hold the sawn Ø3.25 blank in the lathe chuck: face one
+chuck with the tailstock centre in its end. The bore is reamed with the .480 reamer, to order
+(owner ruling 2026-11-29, #3902: the hub spigot is turned to it, Ø.477 REF, to keep the centring
+clearance), so the journal is turned to slide in that bore. Before the arbor, hold the sawn Ø3.25 blank in the lathe chuck: face one
 side, bore and ream it, turn it over and face it to .118, so both faces are finished across the
 bore before the teeth are cut.
 The disc's blank is 1/8 × 4 in C360 flat (`stock.c360-flat-1-8x4` in `cad/config/shop-equipment/stock-to-order.toml`).
-The knob shaft's #8-32 stud is single-pointed before the 15T is cut, with the tip carried on a
-tailstock centre in sacrificial length parted off afterwards; the Ø.113 relief (.108 at its least) is the stud's
-least section under the tool (#2419).
+The knob shaft's 1/4-20 stud (owner ruling 2026-11-29, #3902) is single-pointed before the 15T is cut, with the tip carried on a
+tailstock centre in sacrificial length parted off afterwards; the Ø.170 relief (.165 at its least) is the stud's
+least section under the tool (#2419). Its 40 TPI knurl's crests are turned last, to the drive collar's measured bore plus the press.
 The rack is bought, not cut: SDP/SI A1B12-Y324, a 48 in brass 32DP 20° rack, 3/16 × 3/16 in
 (4.7625 mm) square ([product page](https://shop.sdp-si.com/a-1b12-y324.html),
 [D820 catalogue](https://sdp-si.com/D820/PDFS/Gears.pdf)), cut to the platen's printed 10.62 in

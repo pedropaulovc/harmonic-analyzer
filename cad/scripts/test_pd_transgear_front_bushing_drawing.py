@@ -98,18 +98,19 @@ def test_wall_holds_the_target_at_the_printed_worst_case() -> None:
 
 def test_the_rear_face_covers_the_hub_front_face_past_its_bore() -> None:
     """R9-68: the bushing traps the hub, so at the smallest printed O.D. its
-    rear face reaches a millimetre past the hub's largest bore, and stays
-    on the hub's front face (inside the smallest hub body)."""
+    rear face reaches a millimetre past the hub's largest bore.
+
+    Owner ruling 2026-11-29 (#3902, ruling 4) narrowed the hub body to Ø.44,
+    under the bushing's Ø.47, so the rear face now covers the hub's whole
+    front face and overhangs the body. It need not stay inside it: the face
+    bears on the sleeve's steel nose, the hub's front face sitting
+    ``RECESS_RANGE`` (.000-.006) behind it (R9-5), and only the overlap past
+    the bore traps the hub; the overhanging rim faces air."""
     od_r_min = (spec.OD - printed_band_mm(spec.OD_PLACES, unit=spec.UNIT)) / 2.0
     overlap = od_r_min - (hub.BORE_DIA + hub.BORE_BAND[0]) / 2.0
     assert spec.OD == pytest.approx(11.938) and spec.OD_PLACES == 2
     assert overlap >= 1.0
     assert spec.HUB_FACE_OVERLAP_WORST == pytest.approx(overlap)
-    hub_r_min = (
-        hub.HUB_DIA - printed_band_mm(hub.HUB_DIA_PLACES, unit=hub.UNIT)
-    ) / 2.0
-    od_r_max = (spec.OD + printed_band_mm(spec.OD_PLACES, unit=spec.UNIT)) / 2.0
-    assert od_r_max < hub_r_min
 
 
 def test_the_unchanged_bushing_bears_on_the_smaller_d_flat_sleeve_nose() -> None:

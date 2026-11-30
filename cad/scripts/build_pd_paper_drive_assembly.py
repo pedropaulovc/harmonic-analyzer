@@ -6,10 +6,10 @@ two-piece column clamps, hanging platen with guides and locks, swinging
 transgear hanger behind the bar, and the coupled power train:
 
     selected crank wheel -> (belt/chain, tooth ratio) -> selected knob wheel
-      -> (drive collar: 2 drive pins + flat pin on D-flat, Lock) -> knob shaft
+      -> (drive collar: 2 drive pins, pressed on the shaft's knurl, Lock) -> knob shaft
          with integral 15T 48DP PA20 reducer pinion
       -> (GEAR mate 15:150) -> 150T 48DP PA20 disc
-      -> (Lock: brass hub, chord key pin + feed sleeve) -> 12T 32DP PA20 feed pinion
+      -> (Lock: brass hub, set screw on the feed sleeve's flat) -> 12T 32DP PA20 feed pinion
       -> (RACK-PINION mate, reference pitch circumference) -> rack -> (Lock) -> platen
 
 Kinematics: the crank-end sprocket spin is the sole free operational DOF. Every
@@ -29,12 +29,13 @@ Subassembly groups:
   platen.
 * Transgear hanger (behind bar): arm on pivot spacer and shoulder pivot screw;
   stepped stud carrying the 12T 32DP PA20 feed sleeve, 150T disc, and brass hub
-  (MHA-PD-VN-69 chord key pin on sleeve flat) closed by the hub cap. The arm
+  (MHA-PD-VN-73 set screw on the sleeve's flat) closed by the hub cap. The arm
   plate carries pressed MHA-PD-28 bush boring the knob shaft (thrust ring +
-  faced knob cup + MHA-PD-VN-71 screw set end float). On the shaft's front
-  D-core, the drive collar (drive pins + MHA-PD-VN-70 flat pin) carries the
-  knob removable in the z = -155.7 chain plane, retained free by the knurled
-  thumbnut on the collar pilot (ch23 p. 58/59; R9-70).
+  faced knob cup + MHA-PD-VN-71 screw set end float). Pressed on the shaft's
+  front knurled band, the drive collar (drive pins) carries the knob removable
+  in the z = -152.73 chain plane, retained free by the knurled thumbnut on
+  the collar pilot on the 1/4-20 stud (ch23 p. 58/59; R9-70; owner ruling
+  2026-11-29, #3902).
 * Latch hook: formed brass strip screwed to bar back; arm latch pin rides in
   its hole.
 * ANSI #25 roller chain (native connected-linkage chain pattern) looping both
@@ -43,7 +44,7 @@ Subassembly groups:
 
 Cross-subassembly fits (checked at top level): column clamps ride O25.4 columns
 (fr-frame.SLDASM); roller chain spans knob shaft and drive-train crankshaft on
-z = -155.7.
+z = -152.73 (owner ruling 2026-11-29, #3902).
 
 Fix-all strategy (M6.2): structural parts placed and fixed at exact transforms;
 platen group and gear train left free and mated; transforms checked by readback;
@@ -470,8 +471,8 @@ def _latch_pin_placed_proud() -> float:
 
 # Disc cluster on pin MHA-PD-23 at S (R9-68), pressed into arm with head on
 # rear face (Ry180, stations along -Z). Stack rear-to-front: MHA-PD-VN-68 shims,
-# MHA-PD-24 rear bushing, MHA-PD-10 feed sleeve (carrying disc, hub, and chord
-# key pin), MHA-PD-25 front bushing, MHA-PD-VN-61 retaining ring. End float is
+# MHA-PD-24 rear bushing, MHA-PD-10 feed sleeve (carrying disc, hub and the
+# hub's set screw), MHA-PD-25 front bushing, MHA-PD-VN-61 retaining ring. End float is
 # shimmed at assembly (owner ruling 2026-11-01, #2124); model uses nominal
 # lengths and SHIM_COUNT_MODEL (transgear_cluster_fit), float open at ring.
 PIN_Z0 = PIN.HEAD_SEAT_MACHINE_Z  # -114.888: the head's underside (Ry180)
@@ -498,28 +499,25 @@ FRONT_BUSHING_Z0 = FEED_Z0 - FEED.OVERALL_LENGTH  # -157.44 (Ry180, to -162.76)
 HUB_FRONT_Z = DISC_Z0 + DISC_HUB.HUB_FRONT_Z
 
 
-# #2409 (round 3): the MHA-PD-VN-69 key pin pressed along the hub's local X
-# into its chord ream, KEY_PIN_CHORD_OFFSET below the axis on local -Y, where
-# the sleeve's flat faces (hub identity and sleeve Ry180 both keep machine
-# X and Y), KEY_PIN_Z in the hub frame. Pressed from +X, its lead end bottoms
-# on the ream's stop at KEY_PIN_STOP_X; its side lies along the flat, which
-# bears across it under torque. Its part frame has the lead end face at the
-# origin and +Y along the axis, so Rz(-90) runs it along machine +X.
-HUB_KEY_PIN_ROT = rot_z_rows(-90.0)
-HUB_KEY_PIN_Z = DISC_Z0 + DISC_HUB.KEY_PIN_Z
-HUB_KEY_PIN_ORIGIN = (
-    STUD_XY[0] + DISC_HUB.KEY_PIN_STOP_X,
-    STUD_XY[1] - DISC_HUB.KEY_PIN_CHORD_OFFSET,
-    HUB_KEY_PIN_Z,
+# Owner ruling 2026-11-29 (#3902, H2): the MHA-PD-VN-73 cup-point set screw,
+# radial in the hub's base step on local -Y at SET_SCREW_Z in the hub frame,
+# its cup on the sleeve's flat, FLAT_TO_AXIS below the axis (hub identity and
+# sleeve Ry180 both keep machine Y, so the flat faces machine -Y). Its part
+# frame has the cup end at the origin and +Y along the axis to the socket,
+# so Rx(180) runs it outward along machine -Y.
+HUB_SET_SCREW_ROT = ROT_X_180
+HUB_SET_SCREW_Z = DISC_Z0 + DISC_HUB.SET_SCREW_Z
+HUB_SET_SCREW_ORIGIN = (
+    STUD_XY[0],
+    STUD_XY[1] - FEED.FLAT_TO_AXIS,
+    HUB_SET_SCREW_Z,
 )
 
-import pd_vn_transgear_knob_drive_pin_spec as KNOB_PIN  # noqa: E402
-import pd_vn_transgear_collar_flat_pin_spec as FLAT_PIN  # noqa: E402
+import sh_vn_sprocket_drive_pin_spec as KNOB_PIN  # noqa: E402
 import pd_transgear_removable_spec as REMOVABLE  # noqa: E402
 import _sprocket_seat_geometry as seat_geometry  # noqa: E402
 import pd_transgear_knob_shaft_spec as KNOB_SPEC  # noqa: E402
 from pd_transgear_thumbnut_spec import (  # noqa: E402
-    FLANGE_DIA as THUMBNUT_FLANGE_DIA,
     HEAD_DIA as THUMBNUT_HEAD_DIA,
     OVERALL_LENGTH as THUMBNUT_LEN,
     THREAD as THUMBNUT_THREAD,
@@ -534,7 +532,7 @@ THIRD_FACE = KNOB_SPEC.FACE_WIDTH
 # Both mounted removables (knob and crank) share one axial band: front face
 # BAND_FRONT_Z, rear face SEAT_FACE_Z, chain mid-plane CHAIN_MID_Z
 # (_sprocket_seat_geometry). Placed on their front face (identity: pin holes on +/-Y).
-REMOVABLE_Z0 = seat_geometry.BAND_FRONT_Z  # -157.1
+REMOVABLE_Z0 = seat_geometry.BAND_FRONT_Z  # -154.13
 CHAIN_MID_Z = seat_geometry.CHAIN_MID_Z  # both selected wheels coplanar
 REMOVABLE_TIP_R = {
     name: REMOVABLE.outside_dia(teeth) / 2.0 for name, teeth in REMOVABLE.CONFIGS
@@ -546,21 +544,22 @@ CHAIN_PULLEY_DIA = {
 
 # Knob stack on K (front -> back): thumbnut | knob wheel | drive collar | 15T |
 # thrust ring | bush hub | plate (bush press) | bush stub | knob cup | cup screw.
-# Collar rear is faced at fit-up to meet F (transgear_cluster_fit.F_Z, step
-# collar-rear-faced-to-fit). The REF nominal model seats on F (step
-# collar-shoulder-seated), leaving the facing allowance as air behind the wheel
-# inside the wheel's float under the nut.
+# The collar is faced to the measured depth at fit-up, then pressed over the
+# shaft's knurl until its rear meets F (transgear_cluster_fit.F_Z, step
+# collar-shoulder-seated). The REF nominal model seats on F, leaving the
+# facing allowance as air behind the wheel inside the wheel's float under
+# the nut.
 KNOB_SHAFT_Z0 = CLUSTER.F_Z  # F
-KNOB_COLLAR_SEAT_Z = seat_geometry.SEAT_FACE_Z  # -154.3, the wheel's rear
+KNOB_COLLAR_SEAT_Z = seat_geometry.SEAT_FACE_Z  # -151.33, the wheel's rear
 KNOB_COLLAR_FITTED_LENGTH = KNOB_SHAFT_Z0 - KNOB_COLLAR_SEAT_Z
 KNOB_COLLAR_Z0 = KNOB_SHAFT_Z0 - COLLAR.LENGTH  # the REF nominal's front
 KNOB_COLLAR_REAR_Z = KNOB_COLLAR_Z0 + COLLAR.LENGTH  # on F
-# 0.0166 on the 3/8 arm (0.0039 on the 5/16 arm after the #290 column snap).
+# 0.0184 with the .126 collar (owner ruling 2026-11-29, #3902).
 KNOB_COLLAR_FRONT_GAP = KNOB_COLLAR_Z0 - KNOB_COLLAR_SEAT_Z
-# The two MHA-PD-VN-54 dowels pressed through the collar's holes (Rx-90: pin +Y ->
+# The two MHA-SH-VN-60 dowels pressed through the collar's holes (Rx-90: pin +Y ->
 # -Z), rounded ends DRIVE_PIN_PROUD in front of it, in the wheel's pin holes.
 KNOB_DRIVE_PIN_TIP_Z = KNOB_COLLAR_Z0 - COLLAR.DRIVE_PIN_PROUD
-KNOB_DRIVE_PIN_Z0 = KNOB_DRIVE_PIN_TIP_Z + KNOB_PIN.LENGTH  # -151.9206
+KNOB_DRIVE_PIN_Z0 = KNOB_DRIVE_PIN_TIP_Z + KNOB_PIN.LENGTH  # -148.9367
 # Behind the 15T (all Rx+90, local +Y rearward): the thrust ring to the
 # MHA-PD-28 bush's hub face, the bush pressed in the plate with its shoulder
 # on face A (owner ruling 2026-11-20, #2425), and the knob cup on the
@@ -714,6 +713,7 @@ RACK_FRONT_FROM_SLEEVE_REAR_WORST = (
 
 # Stack D: a bought #25 chain floated rearmost on the thinnest knob-wheel plate
 # reaches CHAIN_REACH_REAR_WORST behind the seat face and must clear the disc.
+# It bounds the chain plane's rearward move (owner ruling 2026-11-29, #3902).
 CHAIN_REACH_REAR_WORST = seat_geometry.CHAIN_REACH_REAR_WORST  # 3.587
 # Print-worst drive collar radius must clear the knob-wheel chain plates' inner
 # edge (CAD and ANSI) with the wheel floated by KNOB_WHEEL_SEAT_FLOAT.
@@ -740,20 +740,21 @@ KNOB_WHEEL_SEAT_FLOAT = min(
 )  # 0.177
 
 # Thumbnut MHA-PD-13 (ch23 p. 58/59 + video 4/4 "unscrew the nut that holds the
-# other gear in place"): outermost on the knob shaft, flange seated on the
-# collar pilot THUMBNUT_AIR proud of the wheel so the wheel floats free (R9-70,
-# N-A). Rx(-90): local +Y -> -Z, spanning THUMBNUT_Z0 .. THUMBNUT_Z0 - THUMBNUT_LEN.
-THUMBNUT_Z0 = KNOB_COLLAR_Z0 - COLLAR.PILOT_LENGTH  # -157.1847 (flange seat face)
+# other gear in place"): outermost on the knob shaft's 1/4-20 stud, its seat
+# face on the collar pilot THUMBNUT_AIR proud of the wheel so the wheel floats
+# free (R9-70, N-A). Rx(-90): local +Y -> -Z, spanning THUMBNUT_Z0 ..
+# THUMBNUT_Z0 - THUMBNUT_LEN.
+THUMBNUT_Z0 = KNOB_COLLAR_Z0 - COLLAR.PILOT_LENGTH  # -154.2132 (seat face)
 # Nominal proud less the faced remainder at the collar front.
-THUMBNUT_AIR = REMOVABLE_Z0 - THUMBNUT_Z0  # 0.0847
-THUMBNUT_FRONT_Z = THUMBNUT_Z0 - THUMBNUT_LEN  # -173.3 (rim)
-KNOB_SHAFT_FRONT_Z = KNOB_SHAFT_Z0 - KNOB_SPEC.TIP_STATION  # -172.0 (stud tip)
-THUMBNUT_ENGAGEMENT = THUMBNUT_Z0 - KNOB_SHAFT_FRONT_Z  # 14.8
+THUMBNUT_AIR = REMOVABLE_Z0 - THUMBNUT_Z0  # 0.0832
+THUMBNUT_FRONT_Z = THUMBNUT_Z0 - THUMBNUT_LEN  # -168.18 (rim)
+KNOB_SHAFT_FRONT_Z = KNOB_SHAFT_Z0 - KNOB_SPEC.TIP_STATION  # -167.67 (stud tip)
+THUMBNUT_ENGAGEMENT = THUMBNUT_Z0 - KNOB_SHAFT_FRONT_Z  # 13.46
 # Thumbnut head must radially clear the chain wrap ahead of the knob wheel.
 _chain_inner_wrap_r = KNOB_PITCH_R - CHAIN_PLATE_HALF_H
-# Bought chain floated frontmost reaches CHAIN_REACH_FRONT ahead of seat (-160.59);
+# Bought chain floated frontmost reaches CHAIN_REACH_FRONT ahead of seat (-157.62);
 # nut and shaft stay radially inside the ANSI plates' inner edge.
-CHAIN_FRONT_Z_WORST = seat_geometry.SEAT_FACE_Z - seat_geometry.CHAIN_REACH_FRONT  # -160.5865
+CHAIN_FRONT_Z_WORST = seat_geometry.SEAT_FACE_Z - seat_geometry.CHAIN_REACH_FRONT  # -157.6165
 
 # Latch hook MHA-PD-14 (contract §4.4): formed 0.8 brass, base on bar back
 # under two MHA-PD-VN-59 screws; part axes match machine axes (LOCAL_TO_MACHINE).
@@ -781,21 +782,6 @@ KNOB_DRIVE_PIN_XY = tuple(
     )
     for side in (1.0, -1.0)
 )  # local +Y first: DrivePinAxis1, even after the actual assembly spin
-# #2409: the MHA-PD-VN-70 pin pressed from the collar's rear to the floor of its
-# blind ream at collar-local (0, -FLAT_PIN_CENTRE), its front end FLAT_PIN_FLOOR
-# behind the collar's front face. Part frame: axis +Y from the end face at the
-# origin, so Rx+90 runs it rearward (+Z); its faced default configuration is
-# FLAT_PIN_LENGTH long, flush with the model collar's rear on F. Its crest,
-# the side nearest the axis, stands clear of the shaft's D-flat.
-KNOB_FLAT_PIN_ROT = compose_rows(ROT_X_POS90, KNOB_FRONT_STACK_ROT)
-KNOB_FLAT_PIN_XY = (
-    KNOB_SHAFT_XY[0] - COLLAR.FLAT_PIN_CENTRE * KNOB_FRONT_STACK_ROT[1][0],
-    KNOB_SHAFT_XY[1] - COLLAR.FLAT_PIN_CENTRE * KNOB_FRONT_STACK_ROT[1][1],
-)
-KNOB_FLAT_PIN_Z0 = KNOB_COLLAR_Z0 + COLLAR.FLAT_PIN_FLOOR
-KNOB_FLAT_PIN_CREST_AIR = (
-    COLLAR.FLAT_PIN_CENTRE - FLAT_PIN.DIA / 2.0 - KNOB_SPEC.CORE_FLAT_FROM_AXIS
-)
 # Feed sleeve (Ry180) has a tooth at +90 deg (3 * 30), so a rack gap centre
 # must land on the stud's X. Rack ends sit flush with the platen (MHA-PD-00,
 # #2410); shift PLATE_X0_PHOTO by <= half a pitch to align a gap (Rx180 teeth-down).
@@ -1151,7 +1137,7 @@ def _assert_fastener_stacks() -> None:
         DISC_SCREW.SHANK_DIA,
     )
 
-    # Knob stack: the thumbnut on the shaft's front thread, seated on the
+    # Knob stack: the thumbnut on the shaft's 1/4-20 stud, seated on the
     # collar's pilot (R9-70).
     raw_thumbnut = (
         KNOB_SPEC.TIP_STATION - COLLAR.LENGTH - COLLAR.PILOT_LENGTH
@@ -1857,14 +1843,14 @@ def _assert_knob_shaft_clearance() -> None:
         - bushing_r
         - max(
             REMOVABLE_TIP_R[REMOVABLE.KNOB_CONFIG],
-            max(THUMBNUT_HEAD_DIA, THUMBNUT_FLANGE_DIA) / 2.0,
+            THUMBNUT_HEAD_DIA / 2.0,
             KNOB_COLLAR_R_WORST,
         )
     )
     if bushing_air < 1.0:
         raise RuntimeError(f"front bushing to knob stack air {bushing_air:.2f} < 1.0")
     # Knob wheel overlaps the disc rim in XY; require axial Z separation.
-    z_gap = DISC_Z0 - seat_geometry.SEAT_FACE_Z  # 6.9
+    z_gap = DISC_Z0 - seat_geometry.SEAT_FACE_Z  # 4.108
     if z_gap < 2.0:
         raise RuntimeError(f"knob wheel/disc z gap {z_gap:.2f} < 2.0")
     # End float: the knob cup's front face behind the bush's rear face.
@@ -2688,13 +2674,12 @@ def _sprocket_revolute(adapter, name: str, label: str) -> None:
 
 
 def _assert_knob_collar_capture(adapter, collar: str, shaft: str, wheel: str) -> None:
-    """Observe native fitted metal on F and the flat-pin clock; lock mates
-    cannot stand in.
+    """Observe native fitted metal on F; lock mates cannot stand in.
 
     The collar's rear must touch gear front F (the thumbnut's clamp reacts
     there), and the facing's remainder must stand at its front, off the
-    knob wheel's rear face. The collar's local -Y, where its pressed
-    MHA-PD-VN-70 pin bears on the D-flat, must be the shaft's flat side."""
+    knob wheel's rear face. The knurled press sets no clock, so none is
+    checked."""
     from _gtol_planar import PlanarFace
     from _gtol_face_resolve import resolve_faces
 
@@ -2723,7 +2708,6 @@ def _assert_knob_collar_capture(adapter, collar: str, shaft: str, wheel: str) ->
     })
     resolve_faces(parts["shaft"], {
         "actual gear front F": PlanarFace((0.0, 0.0, -1.0), 0.0, tolerance_mm=1e-5),
-        "actual shaft D-flat": PlanarFace((0.0, -1.0, 0.0), KNOB_SPEC.CORE_FLAT_FROM_AXIS, tolerance_mm=1e-5),
     })
     rear = world_point(adapter, collar, [0.0, 0.0, length])
     front = world_point(adapter, shaft, [0.0, 0.0, 0.0])
@@ -2736,14 +2720,6 @@ def _assert_knob_collar_capture(adapter, collar: str, shaft: str, wheel: str) ->
             f"knob collar front is not {KNOB_COLLAR_FRONT_GAP:.4f} behind the wheel "
             f"rear: {collar_front=}, {wheel_rear=}"
         )
-    collar_o = world_point(adapter, collar, [0.0, 0.0, 0.0])
-    collar_flat = world_point(adapter, collar, [0.0, -1.0, 0.0])
-    shaft_flat = world_point(adapter, shaft, [0.0, -1.0, 0.0])
-    if math.dist(
-        tuple(collar_flat[i] - collar_o[i] for i in range(3)),
-        tuple(shaft_flat[i] - front[i] for i in range(3)),
-    ) > 1e-8:
-        raise RuntimeError("knob collar's flat-pin side is not clocked to the shaft's D-flat")
 
 
 def _assert_arm_plate_registered(adapter, arm: str, plate: str) -> None:
@@ -3346,7 +3322,7 @@ def build(adapter) -> dict[str, str]:
     )
     _sprocket_revolute(adapter, disc, "reducer disc")
     # Shifted 12T 32DP PA20 feed sleeve (Ry180, teeth forward, meshes teeth-down
-    # rack), hub, chord key pin, and three disc screws lock-mate to the disc.
+    # rack), hub, the hub's set screw and three disc screws lock-mate to the disc.
     feed = place_component(
         adapter,
         "pd-transgear-feed-pinion",
@@ -3375,23 +3351,22 @@ def build(adapter) -> dict[str, str]:
         named_ref(f"Front Plane@{disc}", "PLANE"),
         label="disc hub locked to the disc",
     )
-    # #2409: the MHA-PD-VN-69 key pin in the hub's chord ream (Rz(-90): lead
-    # end on the ream's stop at -X, the pin along +X with its side over the
-    # sleeve's flat), locked to the hub.
-    hub_key_pin = place_component(
+    # The MHA-PD-VN-73 set screw in the hub's -Y tap (Rx(180): cup on the
+    # sleeve's flat, socket outward along -Y), locked to the hub.
+    hub_set_screw = place_component(
         adapter,
-        "pd-vn-transgear-hub-key-pin",
-        list(HUB_KEY_PIN_ORIGIN),
-        euler_from_rows(HUB_KEY_PIN_ROT),
-        HUB_KEY_PIN_ROT,
+        "pd-vn-transgear-hub-set-screw",
+        list(HUB_SET_SCREW_ORIGIN),
+        [180.0, 0.0, 0.0],
+        HUB_SET_SCREW_ROT,
         ground=False,
-        label="transgear-hub-key-pin (chord ream, side over the feed sleeve flat, -Y)",
+        label="transgear-hub-set-screw (-Y tap, cup on the feed sleeve flat)",
     )
     lock_mate(
         adapter,
-        named_ref(f"Front Plane@{hub_key_pin}", "PLANE"),
+        named_ref(f"Front Plane@{hub_set_screw}", "PLANE"),
         named_ref(f"Front Plane@{hub}", "PLANE"),
-        label="hub key pin locked to the disc hub",
+        label="hub set screw locked to the disc hub",
     )
     # Rx(-90): heads on the flange's front face, shanks to +Z through the disc.
     for index, (angle, (x, y)) in enumerate(
@@ -3515,34 +3490,22 @@ def build(adapter) -> dict[str, str]:
             label=f"knob stack: {label} locked to the drive collar",
         )
 
-    # The two MHA-PD-VN-54 dowels pressed through the collar (Rx-90: rounded ends
+    # The two MHA-SH-VN-60 dowels pressed through the collar (Rx-90: rounded ends
     # forward in the knob wheel's pin holes), +Y first.
     for k, (x, y) in enumerate(KNOB_DRIVE_PIN_XY, start=1):
         knob_pin = place_component(
             adapter,
-            "pd-vn-transgear-knob-drive-pin",
+            "sh-vn-sprocket-drive-pin",
             [x, y, KNOB_DRIVE_PIN_Z0],
             euler_from_rows(KNOB_DRIVE_PIN_ROT),
             KNOB_DRIVE_PIN_ROT,
             ground=False,
-            label=f"MHA-PD-VN-54 knob drive pin #{k} (y{y:.1f})",
+            label=f"MHA-SH-VN-60 knob drive pin #{k} (y{y:.1f})",
         )
         _lock_to_collar(knob_pin, f"drive pin #{k}")
-    # #2409: the MHA-PD-VN-70 pin pressed to the floor of the collar's blind
-    # ream on its -Y side (Rx+90: rearward along +Z), its faced default flush
-    # with the collar's rear; its crest is the collar's drive flat.
-    flat_pin = place_component(
-        adapter,
-        "pd-vn-transgear-collar-flat-pin",
-        [KNOB_FLAT_PIN_XY[0], KNOB_FLAT_PIN_XY[1], KNOB_FLAT_PIN_Z0],
-        euler_from_rows(KNOB_FLAT_PIN_ROT),
-        KNOB_FLAT_PIN_ROT,
-        ground=False,
-        label=f"MHA-PD-VN-70 collar flat pin (crest air {KNOB_FLAT_PIN_CREST_AIR:.3f})",
-    )
-    _lock_to_collar(flat_pin, "flat pin")
     # Knob shaft MHA-PD-08 on its datum F (the 15T's front face), spun so a gap
-    # of its 15T faces the disc's tooth on the S -> K line.
+    # of its 15T faces the disc's tooth on the S -> K line; the collar pressed
+    # on its knurl (owner ruling 2026-11-29, #3902).
     knob_shaft = place_component(
         adapter,
         "pd-transgear-knob-shaft",
@@ -3555,7 +3518,7 @@ def build(adapter) -> dict[str, str]:
     coincident_mate(
         adapter, named_ref(f"Axis1@{knob_shaft}", "AXIS"),
         named_ref(f"Axis1@{collar}", "AXIS"),
-        label="integral knob D-core coaxial with collar",
+        label="integral knob knurl coaxial with the pressed collar",
         verify=(knob_shaft, shaft_o),
     )
     # F on the arm chain: the collar's rear reacts on it.
@@ -3568,7 +3531,7 @@ def build(adapter) -> dict[str, str]:
     parallel_mate(
         adapter, named_ref(f"Right Plane@{knob_shaft}", "PLANE"),
         named_ref(f"Right Plane@{collar}", "PLANE"),
-        label="integral knob D-flat clocked to the collar's flat-pin side",
+        label="knob shaft clocked to the pressed collar (the press sets any clock)",
         verify=(knob_shaft, shaft_o), witness_local=[0.0, -1.0, 0.0],
     )
     _assert_knob_collar_capture(adapter, collar, knob_shaft, knob_wheel)
@@ -3581,8 +3544,8 @@ def build(adapter) -> dict[str, str]:
             label=f"knob stack: {label} locked to the knob shaft",
         )
 
-    # Knurled thumbnut outermost on the front thread, seated on collar pilot so
-    # knob wheel floats free (ch23 p. 58/59; R9-70). Rx(-90): local +Y -> -Z.
+    # Knurled thumbnut outermost on the 1/4-20 stud, seated on the collar pilot
+    # so the knob wheel floats free (ch23 p. 58/59; R9-70). Rx(-90): +Y -> -Z.
     thumbnut = place_component(
         adapter,
         "pd-transgear-thumbnut",

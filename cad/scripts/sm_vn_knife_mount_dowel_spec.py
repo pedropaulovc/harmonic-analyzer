@@ -26,8 +26,8 @@ recommended hole size is stated; this module owns both holes' sizes.
 This module owns the pin's interface between the two parts it joins: the
 station of its axis from the screw axis, the press ream, its depth, the
 proud the pin is pressed to and the knife mount's slip hole and depth, as
-``dt_vn_crank_seat_drive_pin_spec`` owns its press depth for
-``dt_crankshaft_spec``.
+``sh_vn_sprocket_drive_pin_spec`` owns its press depth for the crankshaft
+and the knob drive collar.
 
 Part frame: axis local +Y through the origin; the pressed (chamfered) end
 face at y = 0, the rounded lead end at y = LENGTH.  The Front and Right

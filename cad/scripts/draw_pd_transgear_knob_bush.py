@@ -2,15 +2,16 @@ r"""Create the manufacturing drawing for the transgear knob bush (MHA-PD-28).
 
 Section A-A is the lathe view (drawing-guidelines.md rule 11): it cuts the
 bush on its axis through the Front plane, the plane of the turned profile,
-and lies axis-horizontal with the hub face on the left, so the hub and press
-diameters, the hub station and the overall length (both from the hub face)
-and the shoulder root print together on solid cut edges.  Datum A tags the
-shoulder face there, and both thrust faces carry their finish under a
-caption naming the part they bear on.  The face view, the ``*Top``
-orientation turned a quarter, carries the cutting plane and the reamed bore,
-a circle there: its Ø callout (rule 12, the MHA-PD-25 bushing's end view),
-its perpendicularity frame to A and its running finish.  Every callout row
-is authored on the part; the sheet reads them back.
+and lies axis-horizontal with the hub face on the left, so the boss, Ø.64
+shoulder section and press diameters, the Ø.64 step's and the shoulder's
+stations and the overall length (all from the hub face) and the shoulder
+root print together on solid cut edges.  Datum A tags the shoulder face
+there, and both thrust faces carry their finish under a caption naming the
+part they bear on.  The face view, the ``*Top`` orientation turned a
+quarter, carries the cutting plane and the reamed bore, a circle there: its
+Ø callout (rule 12, the MHA-PD-25 bushing's end view), its perpendicularity
+frame to A and its running finish.  Every callout row is authored on the
+part; the sheet reads them back.
 """
 
 from __future__ import annotations
@@ -61,6 +62,7 @@ from _gtol_planar import PlanarFace
 from _printed_limits import limits
 from pd_transgear_knob_bush_geometry import (
     BORE_DIA,
+    BOSS_LENGTH,
     HUB_DIA,
     HUB_LENGTH,
     HUB_LENGTH_BAND,
@@ -68,6 +70,7 @@ from pd_transgear_knob_bush_geometry import (
     LENGTH_BAND,
     PRESS_DIA,
     PRESS_INTERFERENCE,
+    SHOULDER_DIA,
     SHOULDER_ROOT_R_MAX_MM,
     UNIT,
     WALL_STATED_MIN,
@@ -103,7 +106,7 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# A Ø13.2 x 29.0 bush: 3:1 lays the section 87 mm long with room on both
+# A Ø16.3 x 30.5 bush: 3:1 lays the section 91 mm long with room on both
 # ends for the diameters' callouts on the landscape sheet.
 SHEET_SCALE = (3.0, 1.0)
 VIEW_SCALE = (3, 1)
@@ -112,12 +115,17 @@ _S = SHEET_SCALE[0] / SHEET_SCALE[1]
 # clear of the title block.
 FACE_CENTER = (0.060, 0.200)
 SECTION_CENTER = (0.200, 0.170)
-ISO_CENTER = (0.110, 0.064)
-# Measured isometric bounding size (m) about its centre.
-ISO_SIZE_M = (0.0396, 0.0922)
-# Half the bush's hub, press and bore Ø and its length on the sheet, and the
-# cutting line's overrun past the hub.
+ISO_CENTER = (0.110, 0.066)
+# The isometric's bounding size (m) about its centre: the shorter Ø.52 bush
+# measured (0.0396, 0.0922) on the farm; the Ø.64 section and the 1.200
+# length (owner ruling 2026-11-29, #3902) scale it to this estimate, to be
+# measured again on the next farm drawing run.
+ISO_SIZE_M = (0.0488, 0.0970)
+# Half the bush's boss, Ø.64 shoulder section, press and bore Ø and its
+# length on the sheet, and the cutting line's overrun past the Ø.64, the
+# outermost circle of the face view.
 HALF_HUB = HUB_DIA * _S / 2000.0
+HALF_SHOULDER = SHOULDER_DIA * _S / 2000.0
 HALF_PRESS = PRESS_DIA * _S / 2000.0
 HALF_BORE = BORE_DIA * _S / 2000.0
 HALF_LENGTH = LENGTH * _S / 2000.0
@@ -128,30 +136,40 @@ SECTION_LINE_OVERRUN = 0.005
 # layout).
 FACE_VIEW_ANGLE = math.pi / 2.0
 SECTION_LINE = (
-    (FACE_CENTER[0], FACE_CENTER[1] - HALF_HUB - SECTION_LINE_OVERRUN),
-    (FACE_CENTER[0], FACE_CENTER[1] + HALF_HUB + SECTION_LINE_OVERRUN),
+    (FACE_CENTER[0], FACE_CENTER[1] - HALF_SHOULDER - SECTION_LINE_OVERRUN),
+    (FACE_CENTER[0], FACE_CENTER[1] + HALF_SHOULDER + SECTION_LINE_OVERRUN),
 )
 # A-A lays the hub face on the left (``_orient_section``), as the bush sits
 # in the lathe with the rear face at the free end.
 HUB_FACE_X = SECTION_CENTER[0] - HALF_LENGTH
+STEP_X = HUB_FACE_X + BOSS_LENGTH * _S / 1000.0
 SHOULDER_X = HUB_FACE_X + HUB_LENGTH * _S / 1000.0
 REAR_FACE_X = SECTION_CENTER[0] + HALF_LENGTH
 # The native SECTION caption, top-centre anchored, under the section and
 # below datum A's tag.  Its scale row is dropped (``_drop_caption_scale``).
-CAPTION_XY = (SECTION_CENTER[0], SECTION_CENTER[1] - HALF_HUB - 0.045)
+CAPTION_XY = (SECTION_CENTER[0], SECTION_CENTER[1] - HALF_SHOULDER - 0.045)
 
-# Section A-A dimensions: each diameter sits between its own extension lines
-# (hub Ø left of hub face past its finish/caption; press Ø right of rear face
-# with outside arrows). Hub station and overall length stack above. Root
-# radius sits upper-right of the overall's rear witness so its leader rises
-# 13 deg clear of press Ø and crosses only that one extension line (rule 14).
+# Section A-A dimensions: the boss Ø sits between its own extension lines
+# left of the hub face, past its finish/caption; the press Ø right of the
+# rear face with outside arrows.  The Ø.64 section lies between the two, so
+# its Ø is dimensioned across the section between the step and face A, its
+# text below the part left of datum A's tag (no extension line to cross
+# another dimension's).  The step's station, the shoulder's and the overall
+# length stack above, shortest nearest.  Root radius sits upper-right of the
+# overall's rear witness so its leader rises 13 deg clear of press Ø and
+# crosses only that one extension line (rule 14).
 SECTION_KEEP = {
     "HubDia": (HUB_FACE_X - 0.060, SECTION_CENTER[1]),
+    "ShoulderDia": (STEP_X + 0.0105, SECTION_CENTER[1] - HALF_SHOULDER - 0.012),
+    "BossLength": (
+        (HUB_FACE_X + STEP_X) / 2.0,
+        SECTION_CENTER[1] + HALF_SHOULDER + 0.012,
+    ),
     "HubLength": (
         (HUB_FACE_X + SHOULDER_X) / 2.0,
-        SECTION_CENTER[1] + HALF_HUB + 0.022,
+        SECTION_CENTER[1] + HALF_SHOULDER + 0.026,
     ),
-    "BushLength": (SECTION_CENTER[0], SECTION_CENTER[1] + HALF_HUB + 0.050),
+    "BushLength": (SECTION_CENTER[0], SECTION_CENTER[1] + HALF_SHOULDER + 0.046),
     "PressDia": (REAR_FACE_X + 0.108, SECTION_CENTER[1]),
     "ShoulderR": (REAR_FACE_X + 0.0175, SECTION_CENTER[1] + HALF_PRESS + 0.0085),
 }
@@ -159,7 +177,7 @@ SECTION_KEEP = {
 # drops the leader from the shelf's left end onto the upper-left quarter,
 # clear of the cutting line and its top letter.
 FACE_KEEP = {
-    "BoreDia": (FACE_CENTER[0] + 0.015, FACE_CENTER[1] + HALF_HUB + 0.0265),
+    "BoreDia": (FACE_CENTER[0] + 0.015, FACE_CENTER[1] + HALF_SHOULDER + 0.0265),
 }
 _ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
 # Measured bore callout block size (m): 37-char max process row, 25 mm tall.
@@ -179,11 +197,8 @@ CAPTION_SIZE_M = (0.0375, 0.0081)
 # Thrust-face picks lie on the lower cut edges midway between bore and OD;
 # symbols sit slightly above and outboard inside each end's Ø witnesses with
 # captions above them, crossing no diameter or length extension lines.
-_HUB_PICK = (HUB_FACE_X, SECTION_CENTER[1] - (BORE_DIA + HUB_DIA) / 4.0 * _S / 1000.0)
-_REAR_PICK = (
-    REAR_FACE_X,
-    SECTION_CENTER[1] - (BORE_DIA + PRESS_DIA) / 4.0 * _S / 1000.0,
-)
+_HUB_PICK = (HUB_FACE_X, SECTION_CENTER[1] - (HALF_BORE + HALF_HUB) / 2.0)
+_REAR_PICK = (REAR_FACE_X, SECTION_CENTER[1] - (HALF_BORE + HALF_PRESS) / 2.0)
 _HUB_SYMBOL = (_HUB_PICK[0] - 0.0205, _HUB_PICK[1] + 0.0037)
 _REAR_SYMBOL = (_REAR_PICK[0] + 0.005, _REAR_PICK[1] + 0.0036)
 FACE_FINISHES = {
@@ -200,9 +215,9 @@ FACE_FINISHES = {
 }
 # Datum A attaches to the shoulder's lower cut line in A-A (outer rim is
 # hidden/overdrawn in the section). Edge-attached tags re-solve square to the
-# edge line, so placing the tag left of the line below the hub puts the
-# triangle on the shoulder's extension clear under hub Ø's lower witness.
-DATUM_A_XY = (SHOULDER_X - 0.012, SECTION_CENTER[1] - HALF_HUB - 0.010)
+# edge line, so placing the tag left of the line below the Ø.64 section puts
+# the triangle on the shoulder's extension, right of the Ø.64's text.
+DATUM_A_XY = (SHOULDER_X - 0.012, SECTION_CENTER[1] - HALF_SHOULDER - 0.010)
 
 # Cutting line A runs vertically with arrows/letters on the right, so bore
 # FCF, finish, and Ø leader all land on the bore's left half. The FCF
@@ -210,7 +225,7 @@ DATUM_A_XY = (SHOULDER_X - 0.012, SECTION_CENTER[1] - HALF_HUB - 0.010)
 # the finish symbol sits left above centre, leader falling onto the bore.
 FRAME_WIDTH_M = 0.0375
 FRAME_HEIGHT_M = 0.007
-FRAME_XY = (0.016, FACE_CENTER[1] - HALF_HUB - 0.012)
+FRAME_XY = (0.016, FACE_CENTER[1] - HALF_SHOULDER - 0.012)
 FRAME_LANDING_TOWARD = (FACE_CENTER[0] - 0.004, FACE_CENTER[1] - 0.010)
 BORE_FINISH_XY = (0.024, FACE_CENTER[1] + 0.008)
 FINISH_CHAR_HEIGHT = 0.0025
@@ -223,16 +238,19 @@ SECTION_POSITION_TOL_M = 1e-4
 # features-travelers.md): what this sheet prints, in the part frame
 # (pd_transgear_knob_bush_geometry: axis +Y; the hub face, the MHA-PD-15
 # ring's thrust face, at y = 0 is the datum end the lengths run from; the
-# shoulder (datum A) at y = HUB_LENGTH; the rear face, the MHA-PD-16 cup's
-# thrust face, at y = LENGTH). The hub takes the title block's .XX row; the
-# press prints (Ø.4385) REF, turned to the measured MHA-PD-19 hole for the
-# stated interference (its callout; declared as that reference and the
-# interference, so the traveler prints the fit to the measured mate with no
-# analysis band); the shoulder's station its ±.001 and its root R.005 MAX; the
-# length its ±.002; the bore its H7 band, reamed through after pressing in
-# MHA-PD-19 (MHA-PD-00), square to A, under the stated wall. Each ``span``
-# is a diameter's model-Y extent. The sheet's one numbered note is the
-# bore's fit statement.  The declarations print nothing.
+# Ø.64 step at y = BOSS_LENGTH; the shoulder (datum A) at y = HUB_LENGTH;
+# the rear face, the MHA-PD-16 cup's thrust face, at y = LENGTH). The Ø.64
+# shoulder section (``outer``, the largest turned diameter), the Ø.52 boss
+# (``step_boss``) and the step's station (``shoulder_boss``) take the title
+# block's .XX row (owner ruling 2026-11-29 (#3902, operation video
+# 2:07/3:35)); the press prints (Ø.4385) REF, turned to the measured
+# MHA-PD-19 hole for the stated interference (its callout; declared as that
+# reference and the interference, so the traveler prints the fit to the
+# measured mate with no analysis band); the shoulder's station its ±.001 and
+# its root R.005 MAX; the length its ±.002; the bore its H7 band, reamed
+# through after pressing in MHA-PD-19 (MHA-PD-00), square to A, under the
+# stated wall. Each ``span`` is a diameter's model-Y extent. The sheet's one
+# numbered note is the bore's fit statement.  The declarations print nothing.
 DRAWING_NOTES = BORE_NOTE
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_knob_bush"
@@ -241,7 +259,9 @@ part_metadata(
     model_sources=(
         (_GEOM, "LENGTH"),
         (_GEOM, "HUB_LENGTH"),
+        (_GEOM, "BOSS_LENGTH"),
         (_GEOM, "HUB_DIA"),
+        (_GEOM, "SHOULDER_DIA"),
         (_GEOM, "PRESS_DIA"),
         (_GEOM, "BORE_DIA"),
     ),
@@ -312,14 +332,54 @@ requirement(
     precision={"station": _P["HubLength"], "root_radius_max": _P["ShoulderR"]},
 )
 requirement(
+    "shoulder_boss",
+    kind="face",
+    faces=(PlanarFace((0.0, -1.0, 0.0), -BOSS_LENGTH),),
+    requirements=("station",),
+    fields={
+        "plane": (
+            {"frame": "model", "axis": "y", "value": BOSS_LENGTH},
+            ((_GEOM, "BOSS_LENGTH"),),
+        ),
+        "outward": ([0.0, -1.0, 0.0], ((_GEOM, "BOSS_LENGTH"),)),
+        "station": (
+            limits(BOSS_LENGTH, _P["BossLength"], unit=UNIT),
+            ((_GEOM, "BOSS_LENGTH"), (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
+        ),
+        "station_nominal": (BOSS_LENGTH, ((_GEOM, "BOSS_LENGTH"),)),
+        "station_from": ("datum_end", ((_SELF, "SECTION_KEEP"),)),
+    },
+    precision={"station": _P["BossLength"]},
+)
+requirement(
     "outer",
+    kind="diameter",
+    faces=(CylinderFace(SHOULDER_DIA),),
+    requirements=("dia",),
+    fields={
+        "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
+        "at": ([0.0, 0.0, 0.0], ("__frame__",)),
+        "span": (
+            [BOSS_LENGTH, HUB_LENGTH],
+            ((_GEOM, "BOSS_LENGTH"), (_GEOM, "HUB_LENGTH")),
+        ),
+        "dia": (
+            limits(SHOULDER_DIA, _P["ShoulderDia"], unit=UNIT),
+            ((_GEOM, "SHOULDER_DIA"), (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
+        ),
+        "dia_nominal": (SHOULDER_DIA, ((_GEOM, "SHOULDER_DIA"),)),
+    },
+    precision={"dia": _P["ShoulderDia"]},
+)
+requirement(
+    "step_boss",
     kind="diameter",
     faces=(CylinderFace(HUB_DIA),),
     requirements=("dia",),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
         "at": ([0.0, 0.0, 0.0], ("__frame__",)),
-        "span": ([0.0, HUB_LENGTH], ((_GEOM, "HUB_LENGTH"),)),
+        "span": ([0.0, BOSS_LENGTH], ((_GEOM, "BOSS_LENGTH"),)),
         "dia": (
             limits(HUB_DIA, _P["HubDia"], unit=UNIT),
             ((_GEOM, "HUB_DIA"), (_GEOM, "UNIT"), (_SELF, "SECTION_KEEP")),
@@ -491,8 +551,9 @@ def _shoulder_cut_line(adapter: Any, section: Any) -> Any:
 
     A-A shows its cut face's lines, in model mm on the Front plane
     (draw_fr_top_frame._cut_face_edge): the shoulder is the two short lines
-    at y = HUB_LENGTH, one each side of the axis, from the hub Ø in to the
-    root radius.  The one lower on the sheet is read, not assumed.
+    at y = HUB_LENGTH, one each side of the axis, from the Ø.64 section in to
+    the root radius (the Ø.64 step's lines lie at y = BOSS_LENGTH).  The one
+    lower on the sheet is read, not assumed.
     """
     lines = [
         item

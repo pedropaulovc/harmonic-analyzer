@@ -33,8 +33,8 @@ status = "on_hand"
 note = "Owner inventory 2026-11-13; lathe boring bar."
 
 # Owner inventory, 2026-11-13: the shop's 90 deg chamfer/countersinking cutter
-# (used on MHA-PD-13 and, after #3743 opened MHA-DT-35's pocket to Ø.275, inside
-# MHA-DT-35's pocket to chamfer the #20 floor hole; replaces Harvey 902345-C3).
+# (used, after #3743 opened MHA-DT-35's pocket to Ø.275, inside MHA-DT-35's
+# pocket to chamfer the #20 floor hole; replaces Harvey 902345-C3).
 # No 82 deg countersink is owned.
 [tools.chamfer-mill-330ch-1-4-90]
 name = "330CH 1/4 in 90 deg included 2-flute chamfer mill, 2-1/2 in OAL"
@@ -185,6 +185,20 @@ purchase = "Travers 07-055-036, M.A. Ford 61037502 3/8 in 82 deg HSS single-flut
 kind = "countersink"
 status = "to_order"
 note = "Not owned: to buy. The 3/8 in 82° countersink: MHA-PD-19 arm plate (Ø.312 x 82°) plan. (MHA-DT-03-TL-01 index plate left it: its screw seats are counterbores, owner fact 2026-11-24.)"
+
+# --- 90° countersink (MHA-PD-13 thumbnut) ------------------------------------
+
+# Same key as its prechips record in cad/process/shop/pd.toml. The thumbnut's
+# 1/4-20 thread (owner ruling 2026-11-29, #3902) takes a Ø.26 entry cone, Ø.27
+# MAX: past the owned 330CH 1/4 in chamfer mill's reach.
+[tools.countersink-90-3-8]
+make = "M.A. Ford"
+sku = "07-055-066"
+source = "https://www.penntoolco.com/m-a-ford-single-flute-uniflute-90-angle-h-s-s-countersink-3-8-size-1-4-shank-diameter-2-overall-length/"
+purchase = "Penn Tool Co. 07-055-066 (a Travers catalog item), M.A. Ford Uniflute 3/8 in 90 deg HSS single-flute countersink, 1/4 in shank, 2 in overall, $18.95, in stock (read live 2026-11-29)."
+kind = "countersink"
+status = "to_order"
+note = "Not owned: to buy. MHA-PD-13 Ø.27 MAX X 90° BOTH ENDS: both thread-entry cones of the 1/4-20 thumbnut, fed from the tailstock (cad/process/pd_transgear_thumbnut)."
 
 # --- McMaster-Carr PO 0803PCAMPOS (owned) ------------------------------------
 
@@ -668,7 +682,7 @@ flutes = 4
 shank_dia_in = 0.125
 oal_in = 1.5
 cite = ["Owner (Pedro) 2026-11-26 photo research/shop-evidence/2026-11-26/small-cutters.jpg: box label \"KYOCERA 1800.0625.200\", \"1/16\\\" ENDMILL-SE 0.800\\\"\", \"SIZE: 1/16\\\"\", \"DIA: 0.0625\", \"SERIES: 1800\", \"QTY 50\"", "Owner (Pedro) 2026-11-26: \"add any relevant to inventory on hand\"", "Kyocera Printed Circuit Board Catalog 2020-2021, End Mills pp. B1, B7, B11, Series 1800 Four Flute Square End Mills, read live 2026-11-26: \"Four flute end mill designed for routing or milling printed circuit boards\" (non-end-cutting PCB tools are separately designated \"No End style (Safe End)\" / \"designed for side routing\", Series 1730 p. B7), p. B11 tip photograph showing four square end-cutting teeth gashed across centre; 1800.0625.200, ØD 0.0625 in, L2 0.2000 in, 30 deg helix, 4 flutes, 1/8 in shank, 1.500 in OAL, ring set at 0.800 in"]
-note = "Diameter and flute length are cad/process/shop/pd.toml tools.endmill-kyocera-1800-1-16 (MHA-PD-17 pin-hole starting flat, #3739). Standard '.' part numbers carry a plastic stop ring set at 0.800 in from the tip (corroborated by \"0.800\\\"\" on the box label); the catalog table prints \"Square End Mills\" rather than a separate \"center cutting\" column, with the p. B11 tip photograph showing end-cutting teeth gashed to centre (MHA-PD-17 Op 300 sights the tip before loading); the box is printed QTY 50, how many it still holds is not visible in the photo."
+note = "Diameter and flute length are cad/process/shop/pd.toml tools.endmill-kyocera-1800-1-16 (#3739; MHA-PD-17's pin-hole starting flat, its first use, retired with MHA-PD-VN-69, owner ruling 2026-11-29, #3902). Standard '.' part numbers carry a plastic stop ring set at 0.800 in from the tip (corroborated by \"0.800\\\"\" on the box label); the catalog table prints \"Square End Mills\" rather than a separate \"center cutting\" column, with the p. B11 tip photograph showing end-cutting teeth gashed to centre; the box is printed QTY 50, how many it still holds is not visible in the photo."
 
 # Engraving bit for every MHA-MS-01 (ms-stick) graduation and numeral (#2433;
 # owner 2026-11-26, "switch if possible", in place of the 2L .005 in tip bit

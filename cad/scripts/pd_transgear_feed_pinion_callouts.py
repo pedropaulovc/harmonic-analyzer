@@ -82,19 +82,19 @@ HUB_NAME = "DISC HUB"
 BOSS_REF_PREFIX = "(<MOD-DIAM>"
 BOSS_REF_SUFFIX = ")"
 BOSS_CALLOUT = f"TURN TO {HUB_NAME} {HUB_NUMBER}: SLIDES ON, NO ROCK"
-# #2409: the flat takes the side of the hub's MHA-PD-VN-69 chord key pin,
-# which keys hub and disc to the sleeve; the hub's plain bore fits the boss
-# only.  The pin bears across the flat, so the pin is the mate it names.
-# Its ±.002 is under the title block's row for the pin's gap to the flat
-# (pd_transgear_disc_hub_spec.KEY_PIN_FLAT_AIR, .0006 least); the reason is
-# in the part's necessity file, not on the sheet (owner ruling 2026-11-24).
-# Two rows no wider than the pin's number: VIEW E prints the text right of
-# its dimension line on a shelf as long as its widest row, and the boss's
-# dimension line stands 40 mm right of it.  "KEYS MHA-PD-VN-69", five
-# characters wider, ran that shelf across the boss's line (leaf
-# 20261124T014755Z, layout audit shoulder-crosses-line: the drawing leaf
-# failed).
-FLAT_CALLOUT = "\n".join(("KEYS PIN", HUB.KEY_PIN_NUMBER))
+# The flat takes the cup of the hub's MHA-PD-VN-73 radial set screw, which
+# drives hub and disc on the sleeve (owner ruling 2026-11-29, #3902); the
+# hub's plain bore fits the boss only.  The screw bears on the flat, so the
+# screw is the mate it names.  The flat keeps the shop's milled ±.002 row:
+# the cup lands wholly on it at every limit
+# (pd_transgear_disc_hub_spec.SET_SCREW_FLAT_CHORD_MIN and
+# SET_SCREW_FLAT_END_CLEARANCE_WORST); the reason is in the part's necessity
+# file, not on the sheet (owner ruling 2026-11-24).  Two rows no wider than
+# the screw's number: VIEW E prints the text right of its dimension line on
+# a shelf as long as its widest row, and the boss's dimension line stands
+# 40 mm right of it (a wider row ran that shelf across the boss's line, leaf
+# 20261124T014755Z, layout audit shoulder-crosses-line).
+FLAT_CALLOUT = "\n".join(("SET SCREW", HUB.SET_SCREW_NUMBER))
 # The step seats the hub's spigot: the tooth length places hub and disc.  Its
 # ±band is a term of the disc cluster's printed stack (transgear_cluster_fit.TL):
 # it keeps the hub's front face .000-.006 behind the sleeve's nose

@@ -317,14 +317,6 @@ VIEWS: dict[str, View] = {
             Feature("bore", "rect", "holes", None, 0.0),
             Feature("dowel hole A", "rect", "holes", None, drive_collar.PIN_CIRCLE_RADIUS),
             Feature("dowel hole B", "rect", "holes", None, -drive_collar.PIN_CIRCLE_RADIUS),
-            Feature(
-                "flat pin's hole, its floor",
-                "rect",
-                "holes",
-                -drive_collar.FLAT_PIN_FLOOR,
-                -drive_collar.FLAT_PIN_CENTRE,
-                anchor="right",
-            ),
         ),
     ),
     # Comment: 3.2 px/mm, the bore's axis at (40, 80).

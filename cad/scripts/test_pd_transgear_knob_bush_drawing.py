@@ -50,16 +50,20 @@ def test_required_drawing_paths() -> None:
 
 
 def test_the_contract_dimensions_are_the_ruled_variant() -> None:
-    """#2425: hub Ø.52 x .809 to the shoulder, press Ø.4385 REF (the plate's
-    set reamer; fit audit 2026-11-23) on to the rear face, 1.143 overall,
-    bore .249 reamed after a .238 (B) drill."""
+    """#2425 as re-derived by owner ruling 2026-11-29 (#3902, operation
+    video 2:07/3:35): Ø.52 boss .35 long from the hub face, then a Ø.64
+    shoulder section on to the shoulder .866 from the hub face, press Ø.4385
+    REF (the plate's set reamer; fit audit 2026-11-23) on to the rear face,
+    1.200 overall, bore .249 reamed after a .238 (B) drill."""
     assert BUSH.HUB_DIA == pytest.approx(_in(0.52))
-    assert BUSH.HUB_LENGTH == pytest.approx(_in(0.809))
+    assert BUSH.SHOULDER_DIA == pytest.approx(_in(0.64))
+    assert BUSH.BOSS_LENGTH == pytest.approx(_in(0.35))
+    assert BUSH.HUB_LENGTH == pytest.approx(_in(0.866))
     assert BUSH.HUB_LENGTH_BAND == FIT_LENGTH_BAND_IN
     # .002: the coarsest feeler leaf that still closes the collar-to-disc
     # air (machinist review 20261124T013305458Z; fit audit 2026-11-23).
     assert BUSH.SHOULDER_SEAT_GAP_MAX == pytest.approx(_in(0.002))
-    assert BUSH.LENGTH == pytest.approx(_in(1.143))
+    assert BUSH.LENGTH == pytest.approx(_in(1.200))
     assert BUSH.LENGTH_BAND == pytest.approx(_in(0.002))
     assert BUSH.STUB_LENGTH == pytest.approx(_in(0.334))
     assert BUSH.PRESS_DIA == pytest.approx(_in(0.4385))
@@ -71,11 +75,13 @@ def test_the_contract_dimensions_are_the_ruled_variant() -> None:
     )
     assert (
         BUSH.HUB_DIA_PLACES,
+        BUSH.SHOULDER_DIA_PLACES,
+        BUSH.BOSS_LENGTH_PLACES,
         BUSH.HUB_LENGTH_PLACES,
         BUSH.LENGTH_PLACES,
         BUSH.PRESS_DIA_PLACES,
         BUSH.BORE_PLACES,
-    ) == (2, 3, 3, 4, 4)
+    ) == (2, 2, 2, 3, 3, 4, 4)
     assert BUSH.UNIT == "in"
 
 
@@ -127,16 +133,18 @@ def test_the_bands_live_on_the_model_from_named_constants() -> None:
 
 
 def test_every_marked_dimension_prints_with_model_places() -> None:
-    """Rule 11: the turner reads both diameters, both lengths from the hub
-    face and the shoulder root on A-A; rule 12: the reamed bore's Ø and
-    callout on the face view, where it is a circle."""
+    """Rule 11: the turner reads the three diameters, the three lengths from
+    the hub face and the shoulder root on A-A; rule 12: the reamed bore's Ø
+    and callout on the face view, where it is a circle."""
     marked = set().union(*spec.DRAWING_DIMENSIONS.values())
     assert (
         set(drawing.SECTION_KEEP)
         == spec.DRAWING_DIMENSIONS["BushProfile"]
         == {
             "HubDia",
+            "ShoulderDia",
             "PressDia",
+            "BossLength",
             "HubLength",
             "BushLength",
             "ShoulderR",
@@ -276,7 +284,7 @@ def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> No
     at_title_block = collar_air(title_block)
     assert printed == pytest.approx(air.COLLAR_AIR.air_mm("statistical"))
     assert (printed, loose, at_title_block) == pytest.approx(
-        (0.1366, 0.1225, 0.0972), abs=5e-4
+        (0.1391, 0.1252, 0.1000), abs=5e-4
     )
     assert at_title_block < air.COLLAR_AIR_MIN < loose < printed
     registry = yaml.safe_load(
@@ -287,12 +295,12 @@ def test_the_hub_station_stays_tight_by_ruling_not_by_the_necessity_test() -> No
     assert not [row for row in registry if "hub face station" in row["feature"]]
     exceptions = _config.parts("pd-transgear-knob-bush")["machinist_exceptions"]
     (accept,) = (row for row in exceptions if row["id"] == "RV-05")
-    assert accept["kind"] == "accept" and ".809 ±.001" in accept["where"]
+    assert accept["kind"] == "accept" and ".866 ±.001" in accept["where"]
 
 
 def _worst_walls_in() -> dict[str, float]:
     bore_r = (0.249 + 0.0005) / 2.0
-    run_off = (1.143 + 0.002) * math.tan(math.radians(0.3))
+    run_off = (1.200 + 0.002) * math.tan(math.radians(0.3))
     breaks = 2.0 * 0.010
     return {
         "press section over the bore": (0.4385 + 0.0005) / 2.0
@@ -305,16 +313,16 @@ def _worst_walls_in() -> dict[str, float]:
 
 def test_walls_hold_at_the_printed_worst_case() -> None:
     """Rule 17: the smallest press section (the least interference over the
-    smallest reamed hole) and hub (.XX) over the
-    largest reamed bore, less 0.3 deg run-off over the longest bore and the
-    title-block break on both rims: press .0688 (between the floor and the
-    target, stated on the sheet), hub .1043."""
+    smallest reamed hole) and the Ø.52 boss (.XX), the thinnest sections,
+    over the largest reamed bore, less 0.3 deg run-off over the longest bore
+    and the title-block break on both rims: press .0685 (between the floor
+    and the target, stated on the sheet), boss .1040."""
     expected = _worst_walls_in()
     assert set(BUSH.WALLS) == set(expected)
     for name, worst_in in expected.items():
         assert BUSH.WALLS[name][1] == pytest.approx(_in(worst_in), abs=1e-6), name
     assert BUSH.WALLS["press section over the bore"][1] / 25.4 == pytest.approx(
-        0.06875, abs=5e-5
+        0.06846, abs=5e-5
     )
     assert BUSH.WALLS["hub over the bore"][1] >= WALL_TARGET_MM
     assert WALL_FLOOR_MM <= BUSH.WALL_WORST < WALL_TARGET_MM
@@ -373,15 +381,15 @@ def test_the_wall_gate_refuses_a_wall_under_the_floor(monkeypatch) -> None:
 
 
 def test_the_shoulder_seats_past_the_plate_hole_mouth() -> None:
-    """The root's R.005 MAX sits inside the plate mouth's smallest .015 x 45°
-    leg, so the shoulder lands on face A; the flat land left is
-    informational."""
+    """The root's R.005 MAX sits inside the plate mouth's smallest .02 x 45°
+    leg (.01 at the .XX grade), so the Ø.64 shoulder lands on face A; the
+    flat land left is informational."""
     assert BUSH.SHOULDER_ROOT_R_MAX_MM == pytest.approx(_in(0.005))
-    assert BUSH.PRESS_HOLE_MOUTH_CHAMFER == pytest.approx(_in(0.015))
+    assert BUSH.PRESS_HOLE_MOUTH_CHAMFER == pytest.approx(_in(0.02))
     assert BUSH.PRESS_HOLE_MOUTH_CHAMFER_MIN == pytest.approx(_in(0.010))
-    assert BUSH.PRESS_HOLE_MOUTH_CHAMFER_MAX == pytest.approx(_in(0.020))
+    assert BUSH.PRESS_HOLE_MOUTH_CHAMFER_MAX == pytest.approx(_in(0.030))
     assert BUSH.PRESS_HOLE_MOUTH_CHAMFER_MIN >= BUSH.SHOULDER_ROOT_R_MAX_MM
-    land_in = (0.51 - 0.4390) / 2.0 - 0.020 - 0.010
+    land_in = (0.63 - 0.4390) / 2.0 - 0.030 - 0.010
     assert BUSH.SHOULDER_LAND_WORST == pytest.approx(_in(land_in), abs=1e-6)
     assert BUSH.SHOULDER_LAND_WORST > 0.0
     assert spec.SHOULDER_ROOT_SUFFIX == " MAX"
@@ -462,14 +470,22 @@ def test_running_and_thrust_faces_carry_their_finish() -> None:
 def test_the_section_cuts_the_bush_axis_hub_face_left() -> None:
     (x0, y0), (x1, y1) = drawing.SECTION_LINE
     assert x0 == x1 == drawing.FACE_CENTER[0]
-    assert y0 < drawing.FACE_CENTER[1] - drawing.HALF_HUB
-    assert y1 > drawing.FACE_CENTER[1] + drawing.HALF_HUB
+    assert y0 < drawing.FACE_CENTER[1] - drawing.HALF_SHOULDER
+    assert y1 > drawing.FACE_CENTER[1] + drawing.HALF_SHOULDER
     assert abs(math.remainder(drawing.FACE_VIEW_ANGLE, math.pi)) == pytest.approx(
         math.pi / 2.0
     )
-    assert drawing.HUB_FACE_X < drawing.SHOULDER_X < drawing.REAR_FACE_X
+    assert (
+        drawing.HUB_FACE_X
+        < drawing.STEP_X
+        < drawing.SHOULDER_X
+        < drawing.REAR_FACE_X
+    )
     assert drawing.REAR_FACE_X - drawing.HUB_FACE_X == pytest.approx(
         BUSH.LENGTH * drawing._S / 1000.0
+    )
+    assert drawing.STEP_X - drawing.HUB_FACE_X == pytest.approx(
+        BUSH.BOSS_LENGTH * drawing._S / 1000.0
     )
     assert drawing.SHOULDER_X - drawing.HUB_FACE_X == pytest.approx(
         BUSH.HUB_LENGTH * drawing._S / 1000.0
@@ -525,11 +541,12 @@ def test_the_face_view_leaders_stay_left_of_the_cutting_line() -> None:
     frame_landing = _bore_landing(drawing.FRAME_LANDING_TOWARD)
     assert frame_landing[0] < line_x - clearance
     assert frame_top < frame_landing[1] < cy
-    # The finish left of the hub circle, its text clear of it; its leader
-    # falls onto the bore and passes under its own text.
+    # The finish left of the face view's outermost circle (the Ø.64 behind
+    # the boss), its text clear of it; its leader falls onto the bore and
+    # passes under its own text.
     ink = _finish_ink(drawing.BORE_FINISH_XY)
     text_left, text_bottom, text_right, _top = ink["text"]
-    hub_r = drawing.HALF_HUB
+    hub_r = drawing.HALF_SHOULDER
     assert text_right < cx - math.sqrt(hub_r**2 - min(hub_r, text_bottom - cy) ** 2)
     assert ink["symbol"][1] > cy + 0.005  # above the horizontal centre line
     finish_landing = _bore_landing(drawing.BORE_FINISH_XY)
@@ -559,16 +576,26 @@ def test_the_face_view_leaders_stay_left_of_the_cutting_line() -> None:
 
 def test_the_section_texts_stay_inside_their_own_extension_lines() -> None:
     """Farm r6: the bore's dimension line ran out across the hub Ø's
-    extension line.  Each diameter's text now sits between its own lines,
-    the hub's left of the hub face and the press's right of the rear face
-    beyond the rear face's finish; both lengths above the part."""
+    extension line.  Each end diameter's text sits between its own lines,
+    the boss's left of the hub face and the press's right of the rear face
+    beyond the rear face's finish; the Ø.64 section's below the part between
+    the step and face A, left of datum A's tag; the three lengths above the
+    part, shortest nearest."""
     keep = drawing.SECTION_KEEP
     assert "BoreDia" not in keep
     assert keep["HubDia"][0] < drawing.HUB_FACE_X
     assert keep["HubDia"][1] == keep["PressDia"][1] == drawing.SECTION_CENTER[1]
     assert keep["PressDia"][0] > drawing.REAR_FACE_X
-    top = drawing.SECTION_CENTER[1] + drawing.HALF_HUB
-    assert top < keep["HubLength"][1] < keep["BushLength"][1]
+    assert drawing.STEP_X < keep["ShoulderDia"][0] < drawing.SHOULDER_X
+    assert keep["ShoulderDia"][0] < drawing.DATUM_A_XY[0]
+    assert keep["ShoulderDia"][1] < drawing.SECTION_CENTER[1] - drawing.HALF_SHOULDER
+    top = drawing.SECTION_CENTER[1] + drawing.HALF_SHOULDER
+    assert (
+        top
+        < keep["BossLength"][1]
+        < keep["HubLength"][1]
+        < keep["BushLength"][1]
+    )
 
 
 def test_the_thrust_face_finishes_stay_clear_of_lines_and_captions() -> None:
@@ -635,7 +662,7 @@ def test_datum_a_rides_the_shoulder_line_below_the_hub() -> None:
     extension under the lower extension line, clear of the section caption
     under it."""
     x, y = drawing.DATUM_A_XY
-    hub_bottom = drawing.SECTION_CENTER[1] - drawing.HALF_HUB
+    hub_bottom = drawing.SECTION_CENTER[1] - drawing.HALF_SHOULDER
     assert x < drawing.SHOULDER_X - 0.006
     assert drawing.CAPTION_XY[1] + 0.010 < y < hub_bottom - 0.006
 
@@ -671,7 +698,7 @@ def test_the_isometric_clears_the_title_block_and_the_section() -> None:
     )
     assert right < 0.216 or top < 0.066
     assert left > 0.0127 + 0.003 and bottom > 0.0127 + 0.003  # the border
-    assert top < drawing.SECTION_CENTER[1] - drawing.HALF_HUB - 0.010
+    assert top < drawing.SECTION_CENTER[1] - drawing.HALF_SHOULDER - 0.010
     assert top < drawing.FRAME_XY[1] - drawing.FRAME_HEIGHT_M - 0.010
     assert right < drawing.CAPTION_XY[0] - 0.030  # the SECTION caption
 
@@ -697,7 +724,7 @@ def test_registry_row_is_the_turned_steel_mha_pd_28() -> None:
     assert row["title"] == "Transgear Knob Bush"
     assert row["number"] == "MHA-PD-28"
     assert row["material"] == "AISI 1018 cold-finished steel"
-    assert "5/8" in row["material_specification"]
+    assert "3/4" in row["material_specification"]
     assert row["finish"] == _config.parts("pd-transgear-arm-plate")["finish"]
     assert int(row["quantity"]) == 1
     assert row["tolerance_class"] == "machined_block"
@@ -707,7 +734,9 @@ def test_registry_row_is_the_turned_steel_mha_pd_28() -> None:
         assert phrase in process, phrase
 
 
-def test_the_bush_is_cut_from_the_bought_five_eighths_bar() -> None:
+def test_the_bush_is_cut_from_the_three_quarter_bar_to_order() -> None:
+    """Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the Ø.64
+    shoulder section does not come out of the 5/8 bar on hand."""
     plan = tomllib.loads(
         (CAD_ROOT / "process" / "pd_transgear_knob_bush" / "plan.toml").read_text(
             encoding="utf-8"
@@ -717,17 +746,19 @@ def test_the_bush_is_cut_from_the_bought_five_eighths_bar() -> None:
         "{{cad.drawing_number}}",
         "{{cad.revision}}",
     )
-    assert plan["stock_refs"] == ["1018-round-5-8"]
+    assert plan["stock_refs"] == ["1018-round-3-4"]
     # The B drill only: MHA-PD-00 step 11 reams the bore after pressing.
     refs = {tool["ref"] for tool in plan["tools"]}
     assert "drill-b" in refs and "reamer-2490" not in refs
-    bar = _shop_equipment.load()["stock"]["1018-round-5-8"]
+    bar = _shop_equipment.load()["stock"]["1018-round-3-4"]
     assert "MHA-PD-28 pd-transgear-knob-bush" in bar["note"]
-    assert bar["dia_in"] == [0.625]
+    assert bar["dia_in"] == [0.75]
+    assert bar["dia_in"][0] * 25.4 > BUSH.SHOULDER_DIA
     assert part.V_BUSH == pytest.approx(
         math.pi
         * (
-            (BUSH.HUB_DIA / 2.0) ** 2 * BUSH.HUB_LENGTH
+            (BUSH.HUB_DIA / 2.0) ** 2 * BUSH.BOSS_LENGTH
+            + (BUSH.SHOULDER_DIA / 2.0) ** 2 * (BUSH.HUB_LENGTH - BUSH.BOSS_LENGTH)
             + (BUSH.PRESS_DIA / 2.0) ** 2 * BUSH.STUB_LENGTH
             - (BUSH.BORE_DIA / 2.0) ** 2 * BUSH.LENGTH
         )
@@ -778,7 +809,9 @@ def test_the_pilot_reading_guarantees_the_printed_interference() -> None:
     hole_max = (BUSH.PRESS_DIA + max(BUSH.PRESS_HOLE_BAND)) / 25.4
     assert params["pilot_rough_dia_in"] >= hole_max + 0.0005
     # The pilot is faced off in its own setup, so it adds nothing to the
-    # main setup's stick-out, which stays inside three press diameters.
+    # main setup's stick-out.  That setup's hold is step-turned: the Ø.64
+    # section is turned first and carries the load, so the stick-out stays
+    # inside three of its smallest diameters (prechips turning_step).
     stickout = (
         BUSH.LENGTH / 25.4
         + params["regrip_allowance_in"]
@@ -786,7 +819,10 @@ def test_the_pilot_reading_guarantees_the_printed_interference() -> None:
         + params["jaw_clearance_in"]
         + params["face_allowance_in"]
     )
-    assert stickout <= 3.0 * BUSH.PRESS_DIA_MIN / 25.4
+    shoulder_min = BUSH.SHOULDER_DIA - _printed_tolerance.printed_band_mm(
+        BUSH.SHOULDER_DIA_PLACES, unit=BUSH.UNIT
+    )
+    assert stickout <= 3.0 * shoulder_min / 25.4
     text = " ".join(
         op["instruction"] for setup in plan["setups"] for op in setup["operations"]
     )

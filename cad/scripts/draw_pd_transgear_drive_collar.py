@@ -1,10 +1,11 @@
 r"""Create the manufacturing drawing for the transgear drive collar (MHA-PD-22).
 
-The end view shows the round bore, the two axial drive holes and the flat
-pin's hole.  An axial section through the flat pin's hole shows that blind
-ream, the turned diameters and the fitted body/pilot lengths.  The saved
-body dimension is REF; its linked assembly step faces the actual rear
-reaction face on F.
+The end view shows the reamed bore and the two axial drive-pin holes.  An
+axial section through both drive-pin holes shows the turned diameters and
+the fitted body/pilot lengths; detail B enlarges the pilot's root undercut.
+The saved body dimension is REF; its linked assembly step faces the rear
+reaction face before the collar is pressed on MHA-PD-08's knurl and seated
+on F.
 No roughness symbol is added to these clamp faces (drawing-guidelines.md rule 6 (roughness symbols only where a surface runs, slides or locates)).
 """
 
@@ -48,14 +49,13 @@ from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
-from _gtol_cone import ConeFace
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _gtol_torus import TorusFace
 from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
-from _printed_limits import drilled_limits, limits
+from _printed_limits import limits
 from _section_axis import position_section_caption
 from _session import run_build
 import _config
@@ -65,25 +65,14 @@ from pd_transgear_drive_collar_spec import (
     BODY_BLANK_LENGTH_MIN,
     BODY_SUPPLY_NOTE,
     BORE_CALLOUT,
-    BORE_CORE_CLEARANCE,
     BORE_DIA,
+    BORE_DIA_BAND,
     DOWEL_NUMBER,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
     DRIVE_PIN_COLLAR_RIM_WORST,
-    FLAT_PIN_CENTRE,
-    FLAT_PIN_CENTRE_TOL,
-    FLAT_PIN_FLOOR,
-    FLAT_PIN_FLOOR_LIMITS,
-    FLAT_PIN_HOLE_BAND,
-    FLAT_PIN_HOLE_CALLOUT,
-    FLAT_PIN_HOLE_DEPTH_REF,
-    FLAT_PIN_HOLE_DIA,
-    FLAT_PIN_HOLE_SUFFIX,
-    FLAT_PIN_NUMBER,
-    FLAT_PIN_WEB_WORST,
     LENGTH,
     LENGTH_FITTED_MAX,
     LENGTH_FITTED_MIN,
@@ -102,10 +91,6 @@ from pd_transgear_drive_collar_spec import (
     PIN_HOLE_CALLOUT,
     PIN_HOLE_DIA,
     PIN_CENTRE_SHIFT_MAX,
-    REAR_BREAK,
-    REAR_BREAK_CALLOUT,
-    REAR_BREAK_LIMITS,
-    REAR_BREAK_SUFFIX,
     SHAFT_NUMBER,
     SPROCKET_NUMBER,
     TRIAL_NOTE,
@@ -132,13 +117,12 @@ SLDDRW = OUTPUTS.slddrw
 PDF = OUTPUTS.pdf
 PNG = OUTPUTS.png
 
-# 4:1 exposes the .0615 flat-pin ream in section and both axial dowel holes.
+# 4:1 reads the .0930 dowel holes and the pilot's thin wall in section.
 SHEET_SCALE = (4.0, 1.0)
 VIEW_SCALE = (4, 1)
 _S = SHEET_SCALE[0] / SHEET_SCALE[1]
-# 5 mm left of the sheet's middle-left: the section's flat-pin size block,
-# its 26-character mate row ending at its dimension line by the rear face,
-# needs that room clear of the end view's outline.
+# Left of the section, its dowel callout and pin locations inside the left
+# border.
 END_CENTER = (0.095, 0.165)
 SIDE_CENTER = (0.235, END_CENTER[1])
 # Right of the section, clear of the outside diameter's mate callout.
@@ -162,9 +146,7 @@ _PILOT_X = _SEAT_X + PILOT_LENGTH * _S / 1000.0
 # Each pin location reads left of the view, its text toward the outer witness
 # so its note link stays between the witnesses and clear of the rim. The -Y
 # text's top line stands clear under the axis, where the +Y dimension line
-# starts (run 20261031T205208603Z: that line struck it).  The bore's leader
-# from up and right leaves the bore lower left, clear of the flat pin's hole
-# straight below the axis.
+# starts (run 20261031T205208603Z: that line struck it).
 _BORE_TEXT_HALF = 0.017
 _PIN_TEXT_HALF = 0.022
 END_KEEP = {
@@ -184,38 +166,8 @@ END_KEEP = {
 # (baseline run 20261031T145011192Z). The overall reference reads above
 # the section. Both diameters read right of the pilot face, each mate
 # callout clear of the other.
-#
-# The flat pin's ream lies below the axis.  Its floor station reads on its
-# own row between the section and the fitted-length row (both drop 6 mm to
-# make room), its witnesses running down from the seat-face origin and the
-# floor; its text stands outside left of that 9 mm span, between the floor's
-# and the rear face's witnesses (run 20261111T212425353Z: centred in the span
-# it reached the seat-face witness).  Its size reads left of the rear face,
-# its process and REF depth after the value and two mate rows under it, the
-# whole block ending at its dimension line
-# (SOLIDWORKS sets a vertical dimension's outside text there, run
-# 20261111T234324465Z), clear of the end view; that line stands 2 mm short of
-# where the size's witnesses start, room for the 26-character mate row.  The
-# centre's span crosses the size's, so the centre's dimension line stands in
-# the 4 mm between the rear face and where the size's witnesses start (the ream's
-# sketch runs 1 mm past the face): neither crosses the other's witness (run
-# 20261111T212425353Z: the line struck the size's).  Its text reads outside
-# its span above the axis, under the rear break's witnesses.
-#
-# The rear mouth's break leg reads on one line, its angle as the suffix, up
-# and left of the +Y mouth, its two mate rows under it, the block ending at
-# its dimension line as it rises in air left of the rear face, under the
-# overall reference's row and clear of its rear witness; that line's lower
-# arrow runs down past its span, so it stands 4 mm clear of the centre's
-# text (run 20261111T234324465Z: the arrow touched ".118").
 _LENGTH_ROW_Y = SIDE_CENTER[1] - HALF_OD - 0.012
 SECTION_CAPTION_XY = (SIDE_CENTER[0], SIDE_CENTER[1] - HALF_OD - 0.025)
-_FLAT_PIN_Y = SIDE_CENTER[1] - FLAT_PIN_CENTRE * _S / 1000.0
-_BORE_EDGE_Y = SIDE_CENTER[1] + BORE_DIA * _S / 2000.0
-_FLAT_PIN_FLOOR_X = _SEAT_X - FLAT_PIN_FLOOR * _S / 1000.0
-# The ream's sketch line ends 1 mm (build_pd_transgear_drive_collar._OVERRUN)
-# past the rear face, where the size's witnesses start.
-_REAM_RUN_X = _REAR_X - 1.0 * _S / 1000.0
 SIDE_KEEP = {
     "PilotLength": (_PILOT_X + 0.019, _LENGTH_ROW_Y),
     "CollarLength": (_REAR_X - 0.018, _LENGTH_ROW_Y),
@@ -226,18 +178,11 @@ SIDE_KEEP = {
     # of d2c6f37: at +69 mm that line ran into the "C" of "CLEARS").
     "CollarDia": (_PILOT_X + 0.078, SIDE_CENTER[1] + 0.022),
     # The pilot's Ø stands 16 mm farther out than the undercut's (owner
-    # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.360 reads
+    # ruling (Pedro), 2026-11-29, option A), so the undercut's Ø.378 reads
     # on its own line between the pilot's front face and the pilot's
-    # three-row block: Ø.360 spans x 0.258..0.272, the block from 0.276.
+    # three-row block: Ø.378 spans x 0.258..0.272, the block from 0.276.
     "PilotDia": (_PILOT_X + 0.038, SIDE_CENTER[1]),
     "UndercutDia": (_PILOT_X + 0.012, SIDE_CENTER[1]),
-    "FlatPinFloor": ((_REAR_X + _FLAT_PIN_FLOOR_X) / 2.0, SIDE_CENTER[1] - HALF_OD - 0.005),
-    "FlatPinCentre": (_REAR_X - 0.0025, SIDE_CENTER[1] + 0.006),
-    # The block centres on its text point: its size row stands under the
-    # ream's lower witness (run 20261117T122426763Z, centred 3.5 mm higher
-    # with no row over the value: that witness struck "(.163)").
-    "FlatPinDia": (_REAR_X - 0.007, _FLAT_PIN_Y - 0.0095),
-    "RearBreak": (_REAR_X - 0.029, _BORE_EDGE_Y + 0.015),
 }
 OVERALL_TEXT_XY = ((_REAR_X + _SEAT_X) / 2.0, SIDE_CENTER[1] + HALF_OD + 0.010)
 # Physical annular end-face picks, inside the pilot and clear of the bore.
@@ -246,7 +191,8 @@ _OVERALL_PICK_Y = SIDE_CENTER[1] + PILOT_DIA * 3.0 * _S / 8000.0
 OVERALL_PICKS = ((_PILOT_X, _OVERALL_PICK_Y), (_REAR_X, _OVERALL_PICK_Y))
 # DETAIL B: the pilot-root undercut where the MHA-PD-09 wheel seats (owner
 # ruling (Pedro), 2026-11-29, option A).  At 4:1 the undercut is 6 mm wide
-# and its seat corner's R.005 half a millimetre, so its width and that
+# and its seat corner's R.004 (owner ruling 2026-11-29 (#3902) 1/4-20 stud)
+# under half a millimetre, so its width and that
 # corner print on their model dimensions in a 10:1 native detail of the +Y
 # root (draw_dt_crank_handle_pivot_screw's relief detail: the relief's Ø on
 # the side view, its lead in the detail); the undercut's Ø prints on the
@@ -296,7 +242,7 @@ def _detail_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
 # In detail B (as the section: the body left of the seat face, the pilot
 # right, open air above the floor and over the pilot): the width's line
 # 8 mm over the pilot, its ".06" centred between its two witnesses (15 mm
-# apart); the seat corner's "R.005 MAX" wholly outside the circle on its
+# apart); the seat corner's "R.004 MAX" wholly outside the circle on its
 # right (Codjiflo r2 on #3838: inside, the circle struck its "R"), between
 # it and the right border, 5 mm over the pilot, its leader running left
 # into the detail and down through the undercut's air onto the corner.
@@ -341,25 +287,17 @@ FIT_NOTES = "\n".join(
 )
 # The #25 chain the O.D. clears, by its drawing number (rule 4).
 CHAIN_NUMBER = _config.parts("sh-vn-chain-link")["number"]
-# The flat pin's block hangs left of its own dimension line and SOLIDWORKS
-# sets the widest row's last glyph against that line: run
-# 20261117T123054105Z put the ")" of "(.163)" on its arrowhead.  Two trailing
-# spaces on every row stop the ink short of it, as draw_ch_fulcrum_shaft and
-# draw_dt_crank_drive_gear do.
-_INK_AIR = "  "
-_FLAT_PIN_ROWS = "\n".join(
-    f"{row}{_INK_AIR}" for row in FLAT_PIN_HOLE_CALLOUT.splitlines()
-)
 # Rule 7: a callout carries its size and process lines plus at most two lines
 # of words, and a location dimension carries only its value and its note
 # link.  The dowel pattern names the dowel and the fit once, on its 2X
-# callout; general note REAM_NOTE, which both ream callouts link, makes the
+# callout; general note REAM_NOTE, which the dowel callout links, makes the
 # pins the reamed holes' gauges and note TRIAL_NOTE, which both REF offsets
-# link, the wheels their acceptance.  Each mate is named by drawing number:
-# the drilled bore's shaft, whose D-core is turned to it, the flat pin
-# pressed in its ream for good, and the rear break clearing the shaft's root
-# corner.  No callout prints why its size is tight: that is the necessity
-# registry's (cad/config/necessity/pd-transgear-drive-collar.yaml).
+# link, the wheels their acceptance.  The reamed bore names the shaft whose
+# knurl is pressed in it (owner ruling 2026-11-29 (#3902, operation video
+# 2:07/3:35)); its acceptance prints once, on MHA-PD-08's knurl (rule 4,
+# form 2: the member made last).  No callout prints why its size is tight:
+# that is the necessity registry's
+# (cad/config/necessity/pd-transgear-drive-collar.yaml).
 DIMENSION_CALLOUTS_BELOW = {
     "BoreDia": BORE_CALLOUT,
     "PinPosDia": PIN_HOLE_CALLOUT,
@@ -369,12 +307,8 @@ DIMENSION_CALLOUTS_BELOW = {
     "CollarDia": f"CLEARS CHAIN {CHAIN_NUMBER}\nON 12-TOOTH {SPROCKET_NUMBER}",
     "PilotLength": f"SEE NOTE {PILOT_NOTE}",
     "CollarLength": f"SEE NOTE {BODY_NOTE}",
-    "FlatPinDia": _FLAT_PIN_ROWS,
-    "RearBreak": REAR_BREAK_CALLOUT,
 }
 DIMENSION_SUFFIXES = {
-    "RearBreak": REAR_BREAK_SUFFIX,
-    "FlatPinDia": f"{FLAT_PIN_HOLE_SUFFIX}{_INK_AIR}",
     # The seat corner's single limit (rule 16): the model value is the MAX.
     "UndercutCornerR": " MAX",
 }
@@ -392,21 +326,16 @@ NOTES_TEXT = f"{property_link('Manufacturing Notes')}\n{FIT_NOTES}"
 # pilot to z = -PILOT_LENGTH).  The body and the pilot are supplied long and
 # faced to fit at assembly (the two fitted-length notes): each end face
 # carries its supply minimum, the fitted band its note prints and the note.
-# The bore's and the three reamed holes' "dia" and the dowels' "offset" are
-# the spec's ANALYSIS bands (what the drill and the reamers are taken to cut
-# and the scatter about the REF targets), bound for the traveler adapter
-# only: the sheet prints none of them, and the acceptances are the mates
-# (notes REAM_NOTE and TRIAL_NOTE, the bore's callout).  The 2X dowel reams
-# run through the body beside the pilot, entered here from the seat face;
-# the flat pin's ream is blind from the rear face, its floor stationed from
-# the seat face (.08, the controlling dimension; the (.163) depth is its
-# REF from the nominal fitted rear face).  The rear bore mouth's break is cut
-# at assembly through the pressed pin (MHA-PD-00 step 31), never by the
-# part's traveler; the front mouth takes the title block's edge break.  The
+# The bore's and the two reamed holes' "dia" and the dowels' "offset" are
+# the spec's ANALYSIS bands (what the reamers are taken to cut and the
+# scatter about the REF targets), bound for the traveler adapter only: the
+# sheet prints none of them, and the acceptances are the mates (notes
+# REAM_NOTE and TRIAL_NOTE; the bore's knurl, MHA-PD-08's callout).  The 2X
+# dowel reams run through the body beside the pilot, entered here from the
+# seat face; both bore mouths take the title block's edge break.  The
 # declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_drive_collar"
-_PIN = "pd_vn_transgear_collar_flat_pin_spec"
 part_metadata(
     model_sources=("LENGTH", "OD", "PILOT_DIA", "PILOT_LENGTH", "BORE_DIA"),
     precision_sources=("DRAWING_PRECISION_BY_NAME",),
@@ -523,10 +452,11 @@ requirement(
     },
     precision={"dia": _P["PilotDia"]},
 )
-# The pilot-root undercut (owner ruling (Pedro), 2026-11-29, option A): its
-# floor Ø.360 at the .XXX row on the section (SIDE_KEEP "UndercutDia"), .06
-# wide from the seat face at the .XX row and its seat corner R.005 MAX in
-# detail B (DETAIL_KEEP), each on its model dimension.
+# The pilot-root undercut (owner ruling (Pedro), 2026-11-29, option A; owner
+# ruling 2026-11-29 (#3902) 1/4-20 stud): its floor Ø.378 at the .XXX row on
+# the section (SIDE_KEEP "UndercutDia"), .06 wide from the seat face at the
+# .XX row and its seat corner R.004 MAX in detail B (DETAIL_KEEP), each on
+# its model dimension.
 requirement(
     "pilot_undercut",
     kind="groove",
@@ -577,14 +507,13 @@ requirement(
         "at": ([0.0, 0.0, -PILOT_LENGTH], ("PILOT_LENGTH",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
         "dia": (
-            drilled_limits(BORE_DIA, _P["BoreDia"], unit=UNIT),
+            limits(BORE_DIA, _P["BoreDia"], BORE_DIA_BAND, unit=UNIT),
             ("BORE_DIA", "BORE_DIA_BAND", "UNIT", (_SELF, "END_KEEP")),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
         "thru": (True, ("BORE_CALLOUT",)),
-        "process": ("drill", ("BORE_CALLOUT",)),
+        "process": ("ream", ("BORE_CALLOUT",)),
         "mate": (SHAFT_NUMBER, ("SHAFT_NUMBER", "BORE_CALLOUT")),
-        "diametral_clearance": (list(BORE_CORE_CLEARANCE), ("BORE_CORE_CLEARANCE",)),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
     precision={"dia": _P["BoreDia"]},
@@ -634,92 +563,6 @@ for _name, _sign, _station in (
         },
         precision={"dia": _P["PinPosDia"], "offset": _P[_station]},
     )
-requirement(
-    "flat_pin_hole",
-    kind="hole",
-    faces=(CylinderFace(FLAT_PIN_HOLE_DIA),),
-    requirements=("dia", "depth", "centre"),
-    fields={
-        "at": ([0.0, -FLAT_PIN_CENTRE, LENGTH], ("FLAT_PIN_CENTRE", "LENGTH")),
-        "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
-        "dia": (
-            limits(FLAT_PIN_HOLE_DIA, _P["FlatPinDia"], FLAT_PIN_HOLE_BAND, unit=UNIT),
-            (
-                (_PIN, "PRESS_HOLE_DIA"),
-                (_PIN, "PRESS_HOLE_BAND"),
-                "UNIT",
-                (_SELF, "SIDE_KEEP"),
-            ),
-        ),
-        "nominal_dia": (FLAT_PIN_HOLE_DIA, ((_PIN, "PRESS_HOLE_DIA"),)),
-        # From the nominal fitted rear face down to the floor's band: the
-        # (.163) REF; the floor's own station (flat_pin_floor) controls.
-        "depth": (
-            [LENGTH - max(FLAT_PIN_FLOOR_LIMITS), LENGTH - min(FLAT_PIN_FLOOR_LIMITS)],
-            ("LENGTH", "FLAT_PIN_FLOOR_LIMITS"),
-        ),
-        "depth_nominal": (FLAT_PIN_HOLE_DEPTH_REF, ("FLAT_PIN_HOLE_DEPTH_REF",)),
-        "process": ("ream", ("FLAT_PIN_HOLE_SUFFIX",)),
-        "centre": (
-            limits(
-                FLAT_PIN_CENTRE,
-                _P["FlatPinCentre"],
-                (FLAT_PIN_CENTRE_TOL, -FLAT_PIN_CENTRE_TOL),
-                unit=UNIT,
-            ),
-            ("FLAT_PIN_CENTRE", "FLAT_PIN_CENTRE_TOL", "UNIT", (_SELF, "SIDE_KEEP")),
-        ),
-        "centre_nominal": (FLAT_PIN_CENTRE, ("FLAT_PIN_CENTRE",)),
-        "centre_from": ("bore", ((_SELF, "SIDE_KEEP"),)),
-        "centre_axis": ("y", ((_SELF, "SIDE_KEEP"),)),
-        "mate": (FLAT_PIN_NUMBER, ("FLAT_PIN_NUMBER", "FLAT_PIN_HOLE_CALLOUT")),
-        "web_min": (FLAT_PIN_WEB_WORST, ("FLAT_PIN_WEB_WORST",)),
-        "callout": (
-            f"REAM \u21a7 {FLAT_PIN_HOLE_SUFFIX.split('<HOLE-DEPTH>')[1].strip()}\n"
-            f"{FLAT_PIN_HOLE_CALLOUT}",
-            ("FLAT_PIN_HOLE_SUFFIX", "FLAT_PIN_HOLE_CALLOUT"),
-        ),
-    },
-    precision={"dia": _P["FlatPinDia"], "depth": 3, "centre": _P["FlatPinCentre"]},
-)
-# The flat pin ream's full-diameter floor, its .08 station from the seat face.
-requirement(
-    "flat_pin_floor",
-    kind="face",
-    faces=(PlanarFace((0.0, 0.0, 1.0), FLAT_PIN_FLOOR),),
-    requirements=("station",),
-    fields={
-        "plane": (
-            {"frame": "model", "axis": "z", "value": FLAT_PIN_FLOOR},
-            ("FLAT_PIN_FLOOR",),
-        ),
-        "outward": ([0.0, 0.0, 1.0], ("FLAT_PIN_FLOOR",)),
-        "station": (
-            list(FLAT_PIN_FLOOR_LIMITS),
-            ("FLAT_PIN_FLOOR_LIMITS", (_SELF, "SIDE_KEEP")),
-        ),
-        "station_nominal": (FLAT_PIN_FLOOR, ("FLAT_PIN_FLOOR",)),
-        "station_from": ("seat_face", ((_SELF, "SIDE_KEEP"),)),
-        "floor_of": ("flat_pin_hole", ("FLAT_PIN_FLOOR",)),
-    },
-    precision={"station": _P["FlatPinFloor"]},
-)
-requirement(
-    "rear_break",
-    kind="chamfer",
-    faces=(ConeFace(45.0),),
-    requirements=("leg",),
-    fields={
-        "leg": (list(REAR_BREAK_LIMITS), ("REAR_BREAK_LIMITS", (_SELF, "SIDE_KEEP"))),
-        "leg_nominal": (REAR_BREAK, ("REAR_BREAK",)),
-        "angle_deg": (45.0, ("REAR_BREAK_SUFFIX",)),
-        "edge_of": ("bore", ("REAR_BREAK",)),
-        "at_end": ("rear_face", ("REAR_BREAK",)),
-        "made_at": ("assembly", ("REAR_BREAK",)),
-        "callout": (REAR_BREAK_CALLOUT, ("REAR_BREAK_CALLOUT",)),
-    },
-    precision={"leg": _P["RearBreak"]},
-)
 
 
 @_telemetry.traced("drive_collar.undercut_detail")
@@ -987,7 +830,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Transgear Drive Collar Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "transgear drive collar; round bore, pressed flat pin; fitted rear reaction face",
+            3: "transgear drive collar; reamed bore pressed on the knob shaft's knurl; fitted rear reaction face",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
@@ -998,7 +841,7 @@ def build(adapter: Any) -> dict[str, str]:
         line_start=(END_CENTER[0], END_CENTER[1] - HALF_OD - 0.005),
         line_end=(END_CENTER[0], END_CENTER[1] + HALF_OD + 0.005),
         view_xy=SIDE_CENTER, section_label="A", scale=VIEW_SCALE,
-        label="collar axial flat-pin section",
+        label="collar axial drive-pin section",
     )
     _orient_section(adapter, side)
     position_section_caption(

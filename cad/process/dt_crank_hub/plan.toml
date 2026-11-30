@@ -46,7 +46,7 @@ title = "Crank Hub"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "1018 cold-finished steel, 1 in round (drawing: {{cad.material_spec}})"
-stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe (1.25 out of the jaws, .50 in them), never the whole bar (it would run out past the spindle's rear end)."
+stock = "Lot: {{process.quantity:d}} hub. Ø{{process.bar_dia_in:.3dot}} bar; Setup 1 takes about {{process.bar_use_in:.2dot}} in of it: saw a 3 in piece off it for the lathe (1.36 out of the jaws, .50 in them), never the whole bar (it would run out past the spindle's rear end)."
 shop = "../shop"
 stock_refs = ["1018-round-1"]
 material_key = "lathe-1018-cold-finished"
@@ -72,16 +72,16 @@ part = "dt-crank-hub"
 [parameters]
 quantity = 1
 bar_dia_in = 1.0
-# Setup 1: .02 faced, the hub's 1.01 parted length and its kerf.
-bar_use_in = 1.11
+# Setup 1: .02 faced, the hub's 1.12 parted length and its kerf.
+bar_use_in = 1.22
 # The blank a hub is cut from (stock_fit: envelope X, Y, Z): the 1 in bar,
 # the hub's length plus the Setup 2 allowance.
 blank_x_in = 1.0
-blank_y_in = 1.03
+blank_y_in = 1.14
 blank_z_in = 1.0
-# Setup 1: out of the jaw fronts, the facing allowance, the hub's 1.01
+# Setup 1: out of the jaw fronts, the facing allowance, the hub's 1.12
 # parted length, its kerf and room for the blade to clear the jaws.
-stickout_mm = 31.75
+stickout_mm = 34.544
 face_allowance_in = 0.02
 # Left on the parted end for Setup 2 to face to length.
 regrip_allowance_in = 0.02
@@ -90,16 +90,16 @@ regrip_allowance_in = 0.02
 blade_width_in = 0.0625
 # Parting kerf: the blade's width plus .0125 (authored).
 part_kerf_in = 0.075
-# Setup 1 parts the hub off .02 over its .990 length.
-part_off_in = 1.01
+# Setup 1 parts the hub off .02 over its 1.100 length.
+part_off_in = 1.12
 # Setup 1 turns the barrel this far back from Z0, past the parting line.
-barrel_run_in = 1.12
+barrel_run_in = 1.23
 # Setup 2: the barrel in the jaws from the rear end, the rest out.
 regrip_grip_in = 0.4
-# And the parted end out of the jaw fronts: the 1.01 parted length less that.
-regrip_out_mm = 15.494
-# The overall length Setup 2 faces to: inside the .980-.994 band.
-length_target_in = 0.987
+# And the parted end out of the jaw fronts: the 1.12 parted length less that.
+regrip_out_mm = 18.288
+# The overall length Setup 2 faces to: inside the 1.090-1.104 band.
+length_target_in = 1.097
 # Mill, dt-crank-hub-01-pin-hole (shop records, as dt_pinion_cam): the PM 6 in vise.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
@@ -200,7 +200,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 datum = "Z0 (carriage DRO): the bar end, faced in Op 10: the hub's REAR face (the relief end)."
-diagram = { file = "diagrams/bar.svg", alt = "Op 10, to scale: the 1 in bar 1.25 out of the 3-jaw, the AR tool facing its end square, about {{process.face_allowance_in:.2dot}} off: Z0, the hub's rear face." }
+diagram = { file = "diagrams/bar.svg", alt = "Op 10, to scale: the 1 in bar 1.36 out of the 3-jaw, the AR tool facing its end square, about {{process.face_allowance_in:.2dot}} off: Z0, the hub's rear face." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 25.4, stock_diameter_mm = 25.4, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.relief_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -246,7 +246,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.relief_dia_band_mm}}" 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Barrel or relief over its band in Op 30 or Op 40: another finish pass, mike again; relief short: turn on to the length. Under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.75 long, 1.25 in out (rule), and start again at Op 10, keeping the T written in Op 20."
+instruction = "Barrel or relief over its band in Op 30 or Op 40: another finish pass, mike again; relief short: turn on to the length. Under a band, or a relief over {{cad.relief_length_max_in:.3dot}} long: part it off as scrap; chuck a fresh piece of the bar at least 1.86 long, 1.36 in out (rule), and start again at Op 10, keeping the T written in Op 20."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -331,11 +331,11 @@ speed_kind = "spindle"
 tool = "drill-l"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Feed the L drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through until it reads 1.15, backing fully out to clear chips every .29: the point breaks out of the rear face inside the jaws; ease off as it does."
-diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 130, to scale: the seat turned; the L drill from the tailstock, run 1.15 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
+instruction = "Feed the L drill in until its lips touch the spot's rim; zero the tailstock quill scale. Drill through until it reads 1.26, backing fully out to clear chips every .29: the point breaks out of the rear face inside the jaws; ease off as it does."
+diagram = { file = "diagrams/regrip-drill-l.svg", alt = "Op 130, to scale: the seat turned; the L drill from the tailstock, run 1.26 on the quill from the spot's rim: its point breaks out of the rear face inside the jaws." }
 settings = "lathe-drill-l-1018"
 cut_diameter_mm = 7.366
-hole_depth_mm = 29.21
+hole_depth_mm = 32.004
 peck = { step_mm = 7.366, retract = "full" }
 
 [[setups.operations]]
@@ -344,11 +344,11 @@ speed_kind = "spindle"
 tool = "drill-3-8"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}" }
-instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the L hole's edge, zero the quill scale, drill through until it reads 1.15, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
-diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 140, to scale: the 3/8 drill from the tailstock, run 1.15 on the quill from the L hole's edge, opening the bore through." }
+instruction = "Open it with the 3/8 drill (drawing: Ø.375 3/8 DRILL THRU): lips on the L hole's edge, zero the quill scale, drill through until it reads 1.26, backing fully out every .38; ease off as it breaks out of the rear face inside the jaws."
+diagram = { file = "diagrams/regrip-drill-38.svg", alt = "Op 140, to scale: the 3/8 drill from the tailstock, run 1.26 on the quill from the L hole's edge, opening the bore through." }
 settings = "lathe-drill-3-8-1018"
 cut_diameter_mm = 9.525
-hole_depth_mm = 29.21
+hole_depth_mm = 32.004
 peck = { step_mm = 9.525, retract = "full" }
 
 [[setups]]

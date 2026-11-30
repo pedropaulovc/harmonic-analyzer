@@ -64,16 +64,16 @@ def _opened(*features: str) -> float:
 
 # (features opened .002, the air in mm, whether it clears the floor)
 CASES = (
-    ((), 0.1366, True),
-    ((HUB_STATION,), 0.1225, True),
-    ((SEAT,), 0.1159, True),
-    ((HUB_STATION, SEAT), 0.1032, True),
-    ((SLEEVE_COCK,), 0.0675, False),
-    ((BUSHING_COCK,), 0.0953, False),
-    ((HUB_STATION, SLEEVE_COCK), 0.0535, False),
-    ((HUB_STATION, BUSHING_COCK), 0.0812, False),
-    ((SEAT, SLEEVE_COCK), 0.0468, False),
-    ((SEAT, BUSHING_COCK), 0.0745, False),
+    ((), 0.1391, True),
+    ((HUB_STATION,), 0.1252, True),
+    ((SEAT,), 0.1186, True),
+    ((HUB_STATION, SEAT), 0.1060, True),
+    ((SLEEVE_COCK,), 0.0700, False),
+    ((BUSHING_COCK,), 0.1014, False),
+    ((HUB_STATION, SLEEVE_COCK), 0.0561, False),
+    ((HUB_STATION, BUSHING_COCK), 0.0875, False),
+    ((SEAT, SLEEVE_COCK), 0.0495, False),
+    ((SEAT, BUSHING_COCK), 0.0809, False),
 )
 
 
@@ -85,14 +85,14 @@ def test_collar_air_with_each_tight_feature_opened(features, air, clears):
 
 
 def test_spigot_length_is_at_the_title_block_and_no_wider_band_fits():
-    """The spigot spends the air: at the title block the air is 0.1366; the
-    hub face station cannot follow it there (0.0972, under the floor)."""
+    """The spigot spends the air: at the title block the air is 0.1391; the
+    hub face station cannot follow it there (0.1000, under the floor)."""
     title_block = printed_band_mm(3, unit=HUB_GEOMETRY.UNIT)
     assert HUB_GEOMETRY.SPIGOT_LENGTH_BAND == pytest.approx(title_block)
     assert AIR.COLLAR_AIR.terms[FIT.SP[0]] == pytest.approx(title_block)
     terms = {**AIR.COLLAR_AIR.terms, HUB_STATION: title_block}
     both = AIR.AirStack("both lengths at the title block", FIT.M_FWD_NOMINAL, terms, AIR.COLLAR_AIR_MIN)
-    assert both.statistical_mm == pytest.approx(0.0972, abs=5e-5)
+    assert both.statistical_mm == pytest.approx(0.1000, abs=5e-5)
     assert both.statistical_mm < AIR.COLLAR_AIR_MIN
 
 
@@ -128,7 +128,7 @@ def test_the_registers_quote_the_derived_airs():
 
 def test_the_accept_entries_quote_the_shared_budget():
     """The two features that stay tight by ruling say so with the numbers:
-    alone each opens, both open with 0.0016 mm over the floor, and neither
+    alone each opens, both open with 0.0044 mm over the floor, and neither
     opens with a bore."""
     entries = (
         (CONFIG / "parts" / "pd-transgear-knob-bush.yaml", "RV-05", HUB_STATION),

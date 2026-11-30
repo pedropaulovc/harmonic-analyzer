@@ -19,12 +19,12 @@ necessity:
     reason: "sets the reducer mesh's centre distance"
     source: "pd_rack_pinion_spec.CENTRE_DISTANCE_SET_BAND_IN, CENTRE_DISTANCE_TRIAL_BAND_IN; owner ruling 2026-11-08, #2144 item 5.3; owner ruling 2026-11-24, fit audit part 2 C1 (the trial may move the plate within +.002/-.001)"
   - id: N-05
-    feature: "setting table row 10 (12P, 15B, 29J), disc shake (THE NEEDLE MOVES), .008 MAX at the tooth in mesh"
+    feature: "setting table row 10 (12P, 15B, 29F), disc shake (THE NEEDLE MOVES), .008 MAX at the tooth in mesh"
     kind: mesh
     reason: "sets the reducer mesh's backlash"
     source: "draw_pd_paper_drive_assembly.REDUCER_SHAKE_MAX_MM; owner ruling 2026-11-24, fit audit part 2 C2 (the .0005 floor retired)"
   - id: N-06
-    feature: "setting table row 23 (24F dry, 24Q, 35B), knob end float .006 TO .010"
+    feature: "setting table row 23 (24F dry, 32N, 35B), knob end float .006 TO .010"
     kind: gap
     reason: "keeps the knob shaft's end float open"
     source: "pd_transgear_knob_shaft_spec.END_FLOAT, END_FLOAT_SET_TOL; the dry trial 24F before the bond: delegated ruling 2026-11-26 (Main), no precedent; owner review #2144 (D48, fit audit part 2, B6)"
@@ -73,3 +73,8 @@ necessity:
     kind: mesh
     reason: "a larger move binds the reducer mesh"
     source: "pd_paper_drive_knob_setting_spec.TRIAL_MOVE_TOWARD_MM (_trial_move): whole counts of the installed DRO (.0002 in inch mode, DRO_COUNT_MM), the pair nearest the ruled .001 along S-K whose setting, TRUE's .00078 error charged (TRUE_RADIAL_ERROR_MM), keeps N inside DETAIL K's -.001 and passes the no-bind gate (binds(): the two running fits pressed shut leave backlash; it fails below N -.00079) and every reducer mesh gate at the lowest N (TRIAL_LOWEST_MESH.require(): contact ratio 1.32 over its 1.2 floor, root clearance, interference). .0006 and .0006 are three counts each, .00085 along S-K, N no lower than -.00069. A plain .0005 is not a count the DRO shows (2.5 counts). Owner ruling 2026-11-24, fit audit part 2 C1: \"Yes, the trial may move the plate within those limits.\""
+  - id: N-18
+    feature: "steps 22C and 22J, MHA-PD-08 knurl .0010 TO .0025 over the MHA-PD-22 bore"
+    kind: joint
+    reason: "sets the knurled press that drives the knob shaft"
+    source: "pd_transgear_knob_shaft_spec.KNURL_INTERFERENCE (the crests turned last to the measured .2510 ream, rule 4 form 2); pd_transgear_drive_collar_spec.KNURL_TORQUE_CAPACITY_NMM over KNURL_TORQUE_DEMAND_NMM (owner ruling 2026-11-29, #3902)"

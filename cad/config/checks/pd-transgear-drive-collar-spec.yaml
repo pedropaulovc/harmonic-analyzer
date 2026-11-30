@@ -1,34 +1,34 @@
 # MHA-PD-22's checks (tolerance-policy.md, "Checks in spec modules and
-# tests"; cad/scripts/check_register.py). Entered on Codjiflo r1 on #3569
-# for D6's reading bias and the shoulder wall.
+# tests"; cad/scripts/check_register.py). C-01 and C-02 were retired with
+# their feature: owner ruling 2026-11-29 (#3902, operation video 2:07/3:35).
 checks:
-  - id: C-01
-    check: "FLAT_PIN_CENTRE_READ_BIAS"
-    kind: gap
-    reason: "a true centre outside the band closes the stud gap"
-    source: "delegated ruling 2026-11-24 (Main), D6, following the owner's 2026-11-01 thin-wall ruling; owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144#issuecomment-7139937225): the bias is charged in the spec and the traveler accepts the printed .116-.120 as read. The .0012: the two set pins the traveler mikes over stand loose in their holes and up to .0002 under their marked sizes, and re-seating them does not remove it (the anvils push both toward each other). Every worst case that reads the flat pin's centre (crest, stud air .0019, edge margin .0060, the web .0746 and the shoulder wall) takes .118 ±.0032"
-    basis: worst_case
-  - id: C-02
-    check: "FLAT_PIN_SHOULDER_WALL_ACCEPTED"
-    kind: wall
-    reason: "pressing the pin breaks the hole out at the shoulder"
-    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); the declared value of registry exception RV-06, .068 MIN: owner ruling (Pedro, 2026-11-29), option A of the inside-corner seat audit, which undercuts the pilot's root Ø.360 ±.005 X .06 for the MHA-PD-09 wheel's seat and brings the wall's corner in to the undercut's smallest floor (.1775). It supersedes delegated ruling 2026-11-25 (Main)'s .075, taken to the pilot's own shoulder before the undercut, which had superseded D6's .0796 at the reamed floor's edge (the #53 pilot drill runs full diameter .005 past the floor and its point lies beyond). The worst case is .0687, printed .068 MIN (rule 20); a deeper floor would leave the pin's rear end out of the supplied body (FLAT_PIN_BLANK_INSET_MIN), so no geometry escape exists without moving the pin. The guard keeps the printed MIN at or over what RV-06 declares and the wall over the floor"
-    basis: worst_case
   - id: C-03
     check: "MHA-PD-09's bore edge lands on the undercut's root corner"
     kind: gap
     reason: "the wheel's bore edge rides the corner and tilts"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A: the wheel's drilled bore rides the pilot with no float to spare, so its edge may stand at the pilot's least radius (.190, the .XX row); the undercut's largest floor (.1825, Ø.360 at the .XXX row) plus its seat corner's R.005 MAX (the P1 blade's corner) reaches .1875: UNDERCUT_CORNER_MARGIN .0025, at least the shop's .001 size reading"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; owner ruling 2026-11-29 (#3902) 1/4-20 stud: the wheel's drilled bore rides the pilot with no float to spare, so its edge may stand at the pilot's least radius (.1965, Ø.398 at the .XXX row); the undercut's largest floor (.1915, Ø.378 at the .XXX row) plus its seat corner's R.004 MAX (the sharp-nose tool's) reaches .1955: UNDERCUT_CORNER_MARGIN .001, the shop's .001 size reading"
     basis: worst_case
   - id: C-04
     check: "the undercut's floor wall under the floor"
     kind: wall
     reason: "the undercut's floor breaks into the bore"
-    source: "rule 17's .060 floor (owner-ruled threshold): the undercut's smallest floor (Ø.355) over the largest #11 bore (Ø.195, DRILLED HOLES) leaves .080, the target itself, so no MIN prints; checked at the floor, .020 of margin"
+    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); owner ruling 2026-11-29 (#3902) 1/4-20 stud: the undercut's smallest floor (Ø.373) over the largest .2510 reamed bore (.2515, the reamer's analysis band REAM_H7) leaves .0607 (UNDERCUT_WALL_WORST), under the target and over the floor, stated on the sheet as UNDERCUT .060 MIN (note 4, PILOT_WALL_NOTE; rule 20)"
     basis: worst_case
   - id: C-05
     check: "the undercut leaves MHA-PD-09's bore no pilot to ride"
     kind: gap
     reason: "the wheel's bore loses its pilot and rocks"
     source: "owner ruling (Pedro, 2026-11-29), option A: the undercut's widest (.07, the .XX row) stays inside the thinnest wheel plate (THINNEST_PLATE, .106), so the wheel's bore still rides a full pilot over its front .036 at least"
+    basis: worst_case
+  - id: C-06
+    check: "KNURL_TORQUE_CAPACITY_NMM"
+    kind: joint
+    reason: "the knurled press slips and the knob turns free"
+    source: "owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): MHA-PD-08 pressed into this collar over a straight knurl, the drive's only joint. Capacity: the brass between the crests sheared along MHA-PD-08's shortest knurl (KNURL_LENGTH_MIN) at the bore's radius, C36000 H02 rod's shear strength 221 MPa (AZoM, UNS C36000 rod properties, https://www.azom.com/article.aspx?ArticleID=7266, read 2026-11-29), on half the cylinder and halved again for partial engagement at the least .0010 interference (ASSUMPTION): about 4030 N mm. Demand in service: pd_feed_drag.FEED_TORQUE_AT_SLEEVE_NMM through the 15:150 reducer (KNURL_TORQUE_DEMAND_NMM, about 6 N mm). Abuse: 0.8 N m by hand on the thumbnut (RoyMech's figure for a hand-turned knob of this size, Main 2026-11-29; HAND_TORQUE_ABUSE_NMM). The press must hold the larger with the repository's joint margin of 2 (KNURL_TORQUE_MARGIN_MIN); friction is given no credit"
+    basis: worst_case
+  - id: C-07
+    check: "pilot wall under the floor"
+    kind: wall
+    reason: "the pilot's wall over the bore breaks out"
+    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); owner ruling 2026-11-29 (#3902) 1/4-20 stud, the Ø.398 pilot at the .XXX row approved by Main 2026-11-29: the smallest pilot (Ø.393) over the largest .2510 reamed bore (.2515, REAM_H7) leaves .070 (PILOT_WALL_WORST), under the target and over the floor, stated on the sheet as PILOT .070 MIN (note 4, PILOT_WALL_NOTE; rule 20)"
     basis: worst_case

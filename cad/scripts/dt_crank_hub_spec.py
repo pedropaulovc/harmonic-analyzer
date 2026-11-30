@@ -58,7 +58,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         # The seat end is set flush with the arm's front face (the seat
         # callout's acceptance), so its length matches the 5/16 stock.
         "SeatLength": 2,
-        # Three places, .990 +.004/-.010 (HUB_LENGTH_BAND): an inch nominal
+        # Three places, 1.100 +.004/-.010 (HUB_LENGTH_BAND): an inch nominal
         # carries its tolerance's places.  The front face is set flush with
         # the crankshaft's dome root before the MHA-DT-09 ream, so this
         # length places the rear face against the removable.

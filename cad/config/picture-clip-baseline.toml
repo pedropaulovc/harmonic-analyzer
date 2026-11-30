@@ -85,11 +85,6 @@ findings = [
   "LEADER | To scale: the #31 drill from the tailstock, its full diameter at the quill reading .32, through the bushing and past the parting line. | Z0 to the part-off face at Z-.247",
 ]
 
-[plans.pd_transgear_knob_bush]
-findings = [
-  "LEADER | To scale: the 5/8 in bar in the 3-jaw, about 1 in out; the AR tool turning the pilot, the first .06 in of the end, to Ø.4400, left over MHA-PD-19's hole for Op 20 to fit. | with the 220 strip on the file, Op 40 faces it off",
-]
-
 [plans.pd_transgear_rear_bushing]
 findings = [
   "LEADER | To scale: the #31 drill from the tailstock, its full diameter at the quill reading .28, through the bushing and past the parting line. | Z0 to the part-off face at Z-.209",

@@ -5,15 +5,15 @@ SEAT_FEELER_MM off its north boss face. All axial stations are measured from
 the dome root in the model and printed from the far end.  Behind the crank
 hub an integral
 collar carries the removable sprocket MHA-PD-09's seat and its two pressed
-drive pins (ch. 23); its rear face bears on the post boss's south face (owner
-ruling D1, 2026-10-15: no crank-seat washer).
+drive pins (ch. 23) in holes reamed through it; its rear face bears on the
+post boss's south face (owner ruling D1, 2026-10-15: no crank-seat washer).
 """
 
 from __future__ import annotations
 
 import _config
 import cone_line
-from _hole_spec import HoleSpec, blind_cut_dia_mm, drill_process
+from _hole_spec import HoleSpec, drill_process
 from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _package_units import drawing_unit
 from _printed_tolerance import (
@@ -31,7 +31,7 @@ from dt_cone_pivot_post_spec import RUNNING_BORE_BAND as JOURNAL_BORE_BAND
 import dt_cone_pivot_post_spec
 import dt_crank_pinion_spec
 from dt_crank_drive_gear_spec import inch_text
-import dt_vn_crank_seat_drive_pin_spec
+import sh_vn_sprocket_drive_pin_spec
 import _sprocket_seat_geometry as seat_geometry
 from dt_crank_hub_geometry import (
     FIDUCIAL_MODEL_DEPTH,  # noqa: F401 (re-exported to drawing contract)
@@ -81,17 +81,21 @@ POST_BOSS_SOUTH = POST_BORE_END - dt_cone_pivot_post_spec.CRANK_BOSS_LENGTH
 SHAFT_LENGTH_SHORT_MM = 0.4064
 SHAFT_LENGTH_BAND = (0.00, -SHAFT_LENGTH_SHORT_MM)
 
-# The sprocket seat face's local station (28.7 behind the crank face, machine
-# -183.0 as the drive train's CRANK_FACE_Z, is SEAT_FACE_Z -154.3, which
+# The sprocket seat face's local station (31.67 behind the crank face, machine
+# -183.0 as the drive train's CRANK_FACE_Z, is SEAT_FACE_Z -151.33, which
 # build_dt_drive_train_assembly asserts from both sides), and the collar from
-# it back to the boss's south face, floored to its two-place print so the
+# it back to the boss's south face, floored to its three-place print so the
 # model's rear face stands at most .001 in short of the boss (the fitter
 # pulls it hard on).  Both collar faces print from the far end at three
 # places under the title block's .XXX +/-.005 (#2314: the hub air, the shaft
 # end's stand past the 16T and the bore-mouth land all hold at that row);
 # the seat face is the chain plane's, not an inch grid value, so its far-end
 # station prints rounded and every stack reads it at its printed limits.
-SEAT_COLLAR = 28.7
+# Owner ruling 2026-11-29 (#3902, operation video 2:07/3:35): the chain plane
+# came .117 (2.97) rearward, so the seat did too and the collar, between it
+# and the fixed post boss, is that much shorter; the crank face, arm and
+# handle stay.
+SEAT_COLLAR = 31.67
 COLLAR_STATION_PLACES = 3
 COLLAR_STATION_TOL = printed_band_mm(COLLAR_STATION_PLACES, unit=UNIT)
 COLLAR_LENGTH = _floor(
@@ -298,8 +302,13 @@ PIN_HOLE_HEIGHT = SERVICE_PIN_STATION
 # 3.59 behind seat). Shared interface owns the .689 +.000/-.004 band (#290 D2s).
 SPIGOT_DIA = 17.5006  # .689, seat_geometry.SEAT_SPIGOT_DIA
 SPIGOT_DIA_BAND = seat_geometry.SPIGOT_DIA_BAND
-# Two pressed MHA-DT-VN-67 dowels on the wheel pin circle (+/-Y on wheel ->
-# -/+Z on placed shaft); pressed ends bottom on the flat blind hole floors.
+# Two pressed MHA-SH-VN-60 dowels on the wheel pin circle (+/-Y on wheel ->
+# -/+Z on placed shaft).  Owner ruling 2026-11-29 (#3902): the chain plane's
+# move left the collar too short for a blind press depth and a floor wall
+# behind it, so the holes are reamed THROUGH the collar, as on MHA-PD-22, and
+# the fitter presses each pin from the seat face onto a stop that sets its
+# proud (sh_vn_sprocket_drive_pin_spec.PROUD_RANGE).  The through hole is its
+# own knockout: a pin punch from the rear face drives a pin back out.
 if seat_geometry.PIN_HOLE_ANGLES_DEG != (90.0, 270.0):
     raise AssertionError("the drive-pin holes are laid out on local +/-Z only")
 DRIVE_PIN_CIRCLE_RADIUS = seat_geometry.PIN_CIRCLE_RADIUS
@@ -307,10 +316,10 @@ DRIVE_PIN_CIRCLE_RADIUS = seat_geometry.PIN_CIRCLE_RADIUS
 DRIVE_PIN_OFFSET_TOL = seat_geometry.DRIVE_PIN_OFFSET_TOL
 DRIVE_PIN_OFFSET_PLACES = seat_geometry.DRIVE_PIN_OFFSET_PLACES
 DRIVE_PIN_HOLE_DIA = seat_geometry.DRIVE_PIN_HOLE_DIA
-DRIVE_PIN_DEPTH = dt_vn_crank_seat_drive_pin_spec.PRESS_DEPTH  # 3.95
-DRIVE_PIN_FLOOR = SEAT_COLLAR + DRIVE_PIN_DEPTH
-if not SEAT_COLLAR < DRIVE_PIN_FLOOR < COLLAR_REAR:
-    raise AssertionError("the blind drive-pin holes must end inside the collar")
+# The nominal pin's pressed end, behind the seat face (local station).
+DRIVE_PIN_PRESSED_END = SEAT_COLLAR + sh_vn_sprocket_drive_pin_spec.PRESS_DEPTH
+if not SEAT_COLLAR < DRIVE_PIN_PRESSED_END < COLLAR_REAR:
+    raise AssertionError("the pressed drive pins must end inside the collar")
 _PIN_HOLE_OUTER_R = DRIVE_PIN_CIRCLE_RADIUS + DRIVE_PIN_HOLE_DIA / 2.0
 if not _PIN_HOLE_OUTER_R < SPIGOT_DIA / 2.0:
     raise AssertionError("the spigot must enclose the pin holes")
@@ -322,19 +331,16 @@ if not _PIN_HOLE_OUTER_R < SPIGOT_DIA / 2.0:
 #   at WHEEL_SEAT_FLOAT, lower limit protects DRIVE_PIN_SPIGOT_RIM_WORST.
 # - Drive-pin offset band splits pin-hole slip clearance evenly between shaft
 #   and wheel (MHA-PD-09).
-# - Press depth (+/-.005 at hole-callout precision, #2314) plus dowel length
-#   grade (+/-.010) bounds proud pin height between hub clearance and wheel
-#   engagement.
+# - The stop sets each pin's proud within the shared .094 +/-.005
+#   (sh_vn_sprocket_drive_pin_spec.PROUD_RANGE), between hub clearance and
+#   wheel engagement; the dowel's length grade moves only the pressed end.
 SPIGOT_DIA_PLACES = 3
 # The drive-pin holes print through a native callout on their cut-extrude
-# (size and depth stay the model's), not as marked dimensions.  The shared
+# (size and THRU stay the model's), not as marked dimensions.  The shared
 # .0930 REAM_H7 hole needs four inch places to print its limits truthfully
 # (.0930 +.0005/.0000); a cut-extrude callout takes the sheet's document
 # places, so draw_dt_crankshaft opens the sheet at these.
 HOLE_CALLOUT_PLACES = 4
-# The title block has no four-place row, so the callout types the .XXX row's
-# band after the shared press depth's four places (RV-05).
-DRIVE_PIN_DEPTH_TOL = printed_band_mm(3, unit=UNIT)
 # The shared hole's band: .0930 REAM_H7 (#290 fit row D14).
 DRIVE_PIN_HOLE_BAND = seat_geometry.DRIVE_PIN_HOLE_BAND  # +.0005/-.0000
 # Local (dome-root) deviations of the seat face as (upper, lower): a station
@@ -350,7 +356,7 @@ SEAT_COLLAR_BAND = (
 )
 # The collar between its two far-end stations, shortest with the seat station
 # short and the rear station long.  The chain's rearmost reach to the post
-# boss and the wall under the blind drive-pin holes both read it.
+# boss and the pressed pins' inset from the rear face both read it.
 _REAR_STATION_UPPER = printed_deviations(
     SHAFT_LENGTH - COLLAR_REAR,
     COLLAR_STATION_PLACES,
@@ -359,8 +365,8 @@ _REAR_STATION_UPPER = printed_deviations(
 )[1]
 COLLAR_LENGTH_MIN = COLLAR_LENGTH + _SEAT_STATION_LOWER - _REAR_STATION_UPPER
 _DOWEL_OD = tuple(
-    dt_vn_crank_seat_drive_pin_spec.DIA + inch * dt_vn_crank_seat_drive_pin_spec.MM_PER_IN
-    for inch in dt_vn_crank_seat_drive_pin_spec.DIA_BAND_IN
+    sh_vn_sprocket_drive_pin_spec.DIA + inch * sh_vn_sprocket_drive_pin_spec.MM_PER_IN
+    for inch in sh_vn_sprocket_drive_pin_spec.DIA_BAND_IN
 )
 DRIVE_PIN_PRESS_INTERFERENCE = (
     _DOWEL_OD[0] - (DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[0]),
@@ -374,36 +380,31 @@ if min(DRIVE_PIN_PRESS_INTERFERENCE) <= 0.0:
 # D9: the .0930 is kept; the .0928 grid size would press .00055-.00125;
 # cad/config/checks/dt-crankshaft-spec.yaml C-01).
 if not all(
-    abs(have - want * dt_vn_crank_seat_drive_pin_spec.MM_PER_IN) <= 1e-6
+    abs(have - want * sh_vn_sprocket_drive_pin_spec.MM_PER_IN) <= 1e-6
     for have, want in zip(DRIVE_PIN_PRESS_INTERFERENCE, (0.00035, 0.00105))
 ):
     raise AssertionError(
         f"the drive-pin press {DRIVE_PIN_PRESS_INTERFERENCE} mm left the D14 window"
     )
-# A dowel pressed into a blind hole has no way out (drawing-guidelines.md
-# rule 16 (design for the cutter)): each drive-pin hole's floor is pierced by
-# a #54 knockout drilled through from the collar's rear face, so a 3/64 pin
-# punch drives a pin back out of the seat face.  The reamed hole keeps its
-# depth, so the pin still bottoms on the annular floor the knockout leaves,
-# and the knockout leaves the rear face inside the post boss's bearing ring,
-# clear of the bore mouth.
-DRIVE_PIN_KNOCKOUT_SPEC = HoleSpec("drilled_number", "#54")
-DRIVE_PIN_KNOCKOUT_DIA = blind_cut_dia_mm(DRIVE_PIN_KNOCKOUT_SPEC)  # 1.397
-DRIVE_PIN_KNOCKOUT_PROCESS = drill_process(DRIVE_PIN_KNOCKOUT_SPEC)
-DRIVE_PIN_KNOCKOUT_LENGTH = COLLAR_REAR - DRIVE_PIN_FLOOR
-_KNOCKOUT_DIA_MAX = DRIVE_PIN_KNOCKOUT_DIA + drilled_oversize_mm(unit=UNIT)
-DRIVE_PIN_FLOOR_LAND_WORST = (
-    DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[1] - _KNOCKOUT_DIA_MAX
-) / 2.0
-if DRIVE_PIN_FLOOR_LAND_WORST < 0.4:
-    raise AssertionError("the knockout leaves the pressed pin no floor to bottom on")
+# Where each through ream leaves the rear face it stays on the collar's flat
+# face, between the Ø.375 core's root corner (R.010 MAX) and the spigot's
+# edge break, so the face the fitter pulls onto the boss keeps its edge.  At
+# worst its inner edge may stand over the post bore's mouth break, where the
+# boss carries nothing.
+_PIN_HOLE_R_LIMITS = (
+    DRIVE_PIN_CIRCLE_RADIUS
+    - DRIVE_PIN_OFFSET_TOL
+    - (DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[0]) / 2.0,
+    DRIVE_PIN_CIRCLE_RADIUS
+    + DRIVE_PIN_OFFSET_TOL
+    + (DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[0]) / 2.0,
+)
 if (
-    DRIVE_PIN_CIRCLE_RADIUS - DRIVE_PIN_OFFSET_TOL - _KNOCKOUT_DIA_MAX / 2.0
-    <= JOURNAL_BORE_DIA / 2.0 + JOURNAL_BORE_BAND[0] + BORE_MOUTH_BREAK_MAX
-    or DRIVE_PIN_CIRCLE_RADIUS + DRIVE_PIN_OFFSET_TOL + _KNOCKOUT_DIA_MAX / 2.0
+    _PIN_HOLE_R_LIMITS[0] <= SHAFT_DIA / 2.0 + STEP_CORNER_RADIUS_MAX
+    or _PIN_HOLE_R_LIMITS[1]
     >= (SPIGOT_DIA + SPIGOT_DIA_BAND[1]) / 2.0 - BORE_MOUTH_BREAK_MAX
 ):
-    raise AssertionError("the knockout must leave the rear face on its bearing ring")
+    raise AssertionError("the through reams must leave the collar's rear face on its flat")
 _SPIGOT_R_WORST = (SPIGOT_DIA + SPIGOT_DIA_BAND[1]) / 2.0
 # The rear face's bearing ring on the post boss, between the bore mouth's
 # break and the collar's own edge break at their printed limits.  It carries
@@ -415,35 +416,31 @@ COLLAR_BEARING_RING_WORST = (
 )
 if COLLAR_BEARING_RING_WORST < WALL_TARGET_MM:
     raise AssertionError("the collar's rear face leaves the post boss too thin a bearing ring")
-# The collar left under each blind drive-pin hole, which its knockout pierces.
-DRIVE_PIN_FLOOR_WALL_WORST = COLLAR_LENGTH_MIN - (DRIVE_PIN_DEPTH + DRIVE_PIN_DEPTH_TOL)
-if DRIVE_PIN_FLOOR_WALL_WORST < WALL_FLOOR_MM:
-    raise AssertionError("the blind drive-pin holes leave under the wall floor behind them")
-_PIN_HOLE_OUTER_R_WORST = (
-    DRIVE_PIN_CIRCLE_RADIUS
-    + DRIVE_PIN_OFFSET_TOL
-    + (DRIVE_PIN_HOLE_DIA + DRIVE_PIN_HOLE_BAND[0]) / 2.0
+# The longest dowel set at the lowest proud: its pressed end stays inside the
+# shortest collar, short of the rear face that runs on the post boss.
+DRIVE_PIN_REAR_INSET_WORST = COLLAR_LENGTH_MIN - (
+    sh_vn_sprocket_drive_pin_spec.LENGTH
+    + seat_geometry.DRIVE_PIN_LENGTH_GRADE
+    - min(sh_vn_sprocket_drive_pin_spec.PROUD_RANGE)
 )
-# Pin hole to spigot rim: below the .060 in floor (RV-02), floored to .001 in
-# so the sheet never overstates worst-case rim thickness.
+if DRIVE_PIN_REAR_INSET_WORST <= 0.0:
+    raise AssertionError("a pressed drive pin reaches the collar's rear face")
+# The shortest dowel set at the highest proud: its press in the collar.
+DRIVE_PIN_PRESS_LENGTH_WORST = (
+    sh_vn_sprocket_drive_pin_spec.LENGTH
+    - seat_geometry.DRIVE_PIN_LENGTH_GRADE
+    - max(sh_vn_sprocket_drive_pin_spec.PROUD_RANGE)
+)
+_PIN_HOLE_OUTER_R_WORST = _PIN_HOLE_R_LIMITS[1]
+# Pin hole to spigot rim, the reams running the collar's whole length: below
+# the .060 in floor (RV-02), floored to .001 in so the sheet never overstates
+# worst-case rim thickness.
 DRIVE_PIN_SPIGOT_RIM = seat_geometry.SEAT_SPIGOT_RIM
 DRIVE_PIN_SPIGOT_RIM_WORST = _floor(_SPIGOT_R_WORST - _PIN_HOLE_OUTER_R_WORST, 3, UNIT)
 if DRIVE_PIN_SPIGOT_RIM_WORST >= WALL_FLOOR_MM:
     raise AssertionError("the rim meets the floor now: retire RV-02")
 if DRIVE_PIN_SPIGOT_RIM_WORST <= 0.0:
     raise AssertionError("the drive-pin holes break out of the spigot at print-worst")
-# Each knockout runs on its pin hole's axis through the rest of the collar,
-# so its wall to the same rim is thicker than the pin hole's but still under
-# the floor; the sheet prints it (owner ruling 2026-11-13, #1679, RV-07: the
-# pins at the collar rim are the original's design and the knockouts stay).
-DRIVE_PIN_KNOCKOUT_RIM_WORST = _floor(
-    _SPIGOT_R_WORST
-    - (DRIVE_PIN_CIRCLE_RADIUS + DRIVE_PIN_OFFSET_TOL + _KNOCKOUT_DIA_MAX / 2.0),
-    3,
-    UNIT,
-)
-if not DRIVE_PIN_SPIGOT_RIM_WORST < DRIVE_PIN_KNOCKOUT_RIM_WORST < WALL_FLOOR_MM:
-    raise AssertionError("the knockout's rim wall left its declared shortfall: revisit RV-07")
 # Pin spacing errors: this shaft's two centres and the wheel's two holes,
 # each pair at the shared location band.
 DRIVE_PIN_SPACING_ERROR_MAX = 2.0 * DRIVE_PIN_OFFSET_TOL
@@ -483,28 +480,15 @@ _WHEEL_BORE_FLOAT = (
     - (SHAFT_DIA + SHAFT_DIA_BAND[1])
 ) / 2.0
 WHEEL_SEAT_FLOAT = min(_WHEEL_PIN_FLOAT, _WHEEL_BORE_FLOAT)  # 0.156
-_PROUD = dt_vn_crank_seat_drive_pin_spec.LENGTH - DRIVE_PIN_DEPTH
-# The depth is the interface's (proud length), so it prints rounded.
-_DEPTH_LOWER, _DEPTH_UPPER = printed_deviations(
-    DRIVE_PIN_DEPTH,
-    HOLE_CALLOUT_PLACES,
-    (-DRIVE_PIN_DEPTH_TOL, DRIVE_PIN_DEPTH_TOL),
-    unit=UNIT,
-)
-DRIVE_PIN_PROUD_RANGE = (
-    _PROUD - _DEPTH_UPPER - seat_geometry.DRIVE_PIN_LENGTH_GRADE,
-    _PROUD - _DEPTH_LOWER + seat_geometry.DRIVE_PIN_LENGTH_GRADE,
-)
-if not 0.0 < DRIVE_PIN_PROUD_RANGE[0] < DRIVE_PIN_PROUD_RANGE[1]:
-    raise AssertionError("a pressed drive pin sinks below the seat face at print-worst")
+# The stop sets the tip (MHA-DT-00's crank step prints the band).
+DRIVE_PIN_PROUD_RANGE = sh_vn_sprocket_drive_pin_spec.PROUD_RANGE
 
 
 # Front clearance of proud drive-pin tips: crank hub rear face (Ø16.5 relief
 # end, flush with dome root at HUB_LENGTH + HUB_LENGTH_BAND) sits gap B ahead
-# of T12. Longest pin protruding past the thinnest wheel (2.754 > 2.7) into
-# that gap is harmless; check tip-to-hub clearance (seat forward, hub long) and
-# shortest-pin wheel engagement when the thinnest wheel floats forward onto the
-# hub (seat aft, hub short).
+# of T12.  The highest pin stays inside the thinnest wheel; check tip-to-hub
+# clearance (seat forward, hub long) and shortest-pin wheel engagement when
+# the thinnest wheel floats forward onto the hub (seat aft, hub short).
 def drive_pin_front_clearances(
     proud_range: tuple[float, float],
     *,
@@ -684,14 +668,16 @@ DIAMETER_REFERENCES = frozenset({"PinionPinHoleDia"} | _FIT_REFERENCES)
 # The native cross-hole callout's process prefix: the drill reads first; the
 # taper-ream prose under it lives in dt_crankshaft_notes (drawing-only).
 CROSS_HOLE_PROCESS = drill_process(PIN_HOLE_SPEC)
-# The drive-pin holes' process prefix; the press prose is in the notes.
+# The drive-pin holes' process; it joins the native THRU row after the size
+# (draw_dt_crankshaft), and the press prose is in the notes.
 DRIVE_PIN_HOLE_PROCESS = "REAM"
+# The through reams print no depth, so only their size takes the callout's
+# four places.
 HOLE_CALLOUT_PRECISION: dict[str, dict[str, int]] = {
     "DrivePinProfile": {
         "DrivePinHoleDia1": HOLE_CALLOUT_PLACES,
         "DrivePinHoleDia2": HOLE_CALLOUT_PLACES,
     },
-    "DrivePinHoles": {"DrivePinDepth": HOLE_CALLOUT_PLACES},
 }
 # The one general note is the shop's inside-corner ceiling at every shoulder
 # (drawing-guidelines.md rule 11 (turned parts read like the lathe)); the

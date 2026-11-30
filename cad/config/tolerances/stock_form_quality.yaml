@@ -2,7 +2,7 @@ stock_form_quality:
   # Ordinary hobby-shop limits (Main ruling 2026-10-10, tolerance reset):
   # tooth-space runout, the projected reducer axis zone and the reducer
   # setup clock take the shop's ordinary turned runout, 0.05 mm (as
-  # shaft_turned_runout_mm); the reducer centre and knob core/journal are
+  # shaft_turned_runout_mm); the reducer centre and knob knurl/journal are
   # sized to that TIR. Pinion index stays 0.010 (about 0.1 deg at these
   # radii, held by a dividing head). The measurement uncertainties are
   # internal method constants and are never printed.

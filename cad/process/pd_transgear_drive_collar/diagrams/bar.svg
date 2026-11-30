@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 250 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in), the jaw fronts .78 behind Z0 (stickout_mm 20.32 less the .02 faced off), the part-off face at Z-.44 (part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the collar's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The outside, the pilot and the part-off come later in the setup and are not drawn (the part-off's picture shows it); no hole is drilled in this setup (Setup 2 drills the bore last). -->
+  <!-- To scale, 250 px/in along and across the axis, from above (the cross-slide at the bottom): the Ø.875 bar (bar_dia_in), the jaw fronts .58 behind Z0 (stickout_mm 15.24 less the .02 faced off), the part-off face at Z-.325 (part_off_in) with the 1/16 blade's kerf behind it: the bar from Z0 back to the kerf's far face is the collar's stock. The 3-jaw's body and jaws are schematic (their sizes are not on record). The AR tool schematic (not on record), its point on Z0 part way in, facing toward the axis. Hatched: the face it takes off. The bore, the outside, the pilot and its undercut and the part-off come later in the setup and are not drawn (their own pictures show them). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the bar end to Z0, the pilot's front face (to scale, 250 px/in)</text>
-  <rect class="fixture-vise" x="209" y="58.62" width="56" height="302.75"/>
-  <path class="part-rest" d="M30 100.62L374.38 100.62L374.38 319.38L30 319.38L27 312.32L30 305.26L27 298.21L30 291.15L27 284.09L30 277.04L27 269.98L30 262.92L27 255.87L30 248.81L27 241.75L30 234.7L27 227.64L30 220.58L27 213.53L30 206.47L27 199.42L30 192.36L27 185.3L30 178.25L27 171.19L30 164.13L27 157.08L30 150.02L27 142.96L30 135.91L27 128.85L30 121.79L27 114.74L30 107.68Z"/>
-  <rect class="part-kept" x="374.38" y="100.62" width="125.62" height="218.75"/>
+  <rect class="fixture-vise" x="259" y="58.62" width="56" height="302.75"/>
+  <path class="part-rest" d="M30 100.62L403.12 100.62L403.12 319.38L30 319.38L27 312.32L30 305.26L27 298.21L30 291.15L27 284.09L30 277.04L27 269.98L30 262.92L27 255.87L30 248.81L27 241.75L30 234.7L27 227.64L30 220.58L27 213.53L30 206.47L27 199.42L30 192.36L27 185.3L30 178.25L27 171.19L30 164.13L27 157.08L30 150.02L27 142.96L30 135.91L27 128.85L30 121.79L27 114.74L30 107.68Z"/>
+  <rect class="part-kept" x="403.12" y="100.62" width="96.88" height="218.75"/>
   <rect class="part-removed" x="500" y="100.62" width="5" height="218.75"/>
-  <rect class="clamp" x="265" y="70.62" width="40" height="30"/>
-  <rect class="clamp" x="265" y="319.38" width="40" height="30"/>
+  <rect class="clamp" x="315" y="70.62" width="40" height="30"/>
+  <rect class="clamp" x="315" y="319.38" width="40" height="30"/>
   <line class="centre-line" x1="20" y1="210" x2="740" y2="210"/>
   <path class="cutter" d="M500 285L530 297L530 365L522 362L514 365L506 365L506 309Z"/>
   <line class="arrow" x1="544" y1="331" x2="544" y2="291"/>
@@ -17,16 +17,16 @@
   <line class="leader" x1="562" y1="380" x2="518" y2="357"/>
   <circle class="leader-dot" cx="518" cy="357" r="2"/>
   <text class="label" x="20" y="390">3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} out (before facing)</text>
-  <line class="leader" x1="120" y1="378" x2="285" y2="341.38"/>
-  <circle class="leader-dot" cx="285" cy="341.38" r="2"/>
+  <line class="leader" x1="120" y1="378" x2="335" y2="341.38"/>
+  <circle class="leader-dot" cx="335" cy="341.38" r="2"/>
   <text class="label" x="560" y="210">hatched: the face this pass</text>
-  <text class="label" x="560" y="226">takes off; the outside, the</text>
-  <text class="label" x="560" y="242">pilot and the part-off</text>
-  <text class="label" x="560" y="258">come later (no hole here)</text>
+  <text class="label" x="560" y="226">takes off; the bore, the</text>
+  <text class="label" x="560" y="242">outside, the pilot and the</text>
+  <text class="label" x="560" y="258">part-off come later</text>
   <line class="leader" x1="558" y1="206" x2="502.5" y2="135"/>
   <circle class="leader-dot" cx="502.5" cy="135" r="2"/>
   <text class="label" x="560" y="120">the collar's stock: Z0 back to</text>
   <text class="label" x="560" y="136">the part-off face at Z-{{process.part_off_in:.3dot}}</text>
-  <line class="leader" x1="558" y1="116" x2="425" y2="136.12"/>
-  <circle class="leader-dot" cx="425" cy="136.12" r="2"/>
+  <line class="leader" x1="558" y1="116" x2="441.88" y2="136.12"/>
+  <circle class="leader-dot" cx="441.88" cy="136.12" r="2"/>
 </svg>

@@ -124,7 +124,7 @@ RELIEF_LENGTH_TOL = GENERAL_2PL_TOL_MM
 # that pose): then the wheel's front face and the shoulder both ride the hub
 # rear face, the hub and seat stations cancel, and the air is the relief
 # plus the wheel's plate less the chain's reach ahead of the wheel's rear
-# face.  That pose governs (the seated one has stack B's 0.7 air on top), so
+# face.  That pose governs (the seated one has stack B's 0.93 air on top), so
 # the relief is the shortest .XX length whose worst floated air, thinnest
 # wheel and shortest relief, holds CHAIN_SHOULDER_AIR_MIN: the seated worst
 # PR1 accepted before the float was counted (Main, PR1 Codex review 2).
@@ -145,7 +145,10 @@ RELIEF_LENGTH = (
 # open, which the title block's +.01 would all but close.  Short, it only
 # opens those airs, so that side is the title block's (HUB_LENGTH_BAND;
 # owner ruling 2026-10-31, machinist review of main 31cea0b73).
-HUB_LENGTH = 25.146  # .99
+# Owner ruling 2026-11-29 (#3902): the chain plane and the crank seat came
+# .117 rearward, so the hub grew .99 -> 1.10 to keep retaining the wheel; the
+# crank face, arm and handle stay.
+HUB_LENGTH = 27.94  # 1.10
 HUB_LENGTH_TOL = 0.1016  # .004
 HUB_SHOULDER_TO_REAR = HUB_LENGTH - HUB_SEAT_LENGTH
 HUB_BARREL_LENGTH = round(HUB_SHOULDER_TO_REAR - RELIEF_LENGTH, 6)

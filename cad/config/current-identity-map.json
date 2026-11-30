@@ -628,8 +628,12 @@
       "new_identities": [
         {
           "parent": "pd-paper-drive",
-          "stem": "pd-vn-transgear-knob-drive-pin",
-          "number": "MHA-PD-VN-54"
+          "stem": "sh-vn-sprocket-drive-pin",
+          "number": "MHA-SH-VN-60",
+          "prior_stem": "pd-vn-transgear-knob-drive-pin",
+          "prior_number": "MHA-PD-VN-54",
+          "configuration": "Default",
+          "role": "SprocketDrivePin"
         }
       ]
     },
@@ -1436,8 +1440,12 @@
       "new_identities": [
         {
           "parent": "dt-drive-train",
-          "stem": "dt-vn-crank-seat-drive-pin",
-          "number": "MHA-DT-VN-67"
+          "stem": "sh-vn-sprocket-drive-pin",
+          "number": "MHA-SH-VN-60",
+          "prior_stem": "dt-vn-crank-seat-drive-pin",
+          "prior_number": "MHA-DT-VN-67",
+          "configuration": "Default",
+          "role": "SprocketDrivePin"
         }
       ]
     },
@@ -2396,30 +2404,6 @@
       ]
     },
     {
-      "old_stem": "pd-vn-transgear-hub-key-pin",
-      "old_number": null,
-      "introduced": "2026-11-11",
-      "new_identities": [
-        {
-          "parent": "pd-paper-drive",
-          "stem": "pd-vn-transgear-hub-key-pin",
-          "number": "MHA-PD-VN-69"
-        }
-      ]
-    },
-    {
-      "old_stem": "pd-vn-transgear-collar-flat-pin",
-      "old_number": null,
-      "introduced": "2026-11-11",
-      "new_identities": [
-        {
-          "parent": "pd-paper-drive",
-          "stem": "pd-vn-transgear-collar-flat-pin",
-          "number": "MHA-PD-VN-70"
-        }
-      ]
-    },
-    {
       "old_stem": "ch-rocker-arm-tl-vn-oblique-hub-washer",
       "old_number": null,
       "introduced": "2026-11-13",
@@ -2579,6 +2563,18 @@
         {
           "stem": "pn-pen-hanger-pin",
           "number": "MHA-PN-08"
+        }
+      ]
+    },
+    {
+      "old_stem": "pd-vn-transgear-hub-set-screw",
+      "old_number": null,
+      "introduced": "2026-11-29",
+      "new_identities": [
+        {
+          "parent": "pd-paper-drive",
+          "stem": "pd-vn-transgear-hub-set-screw",
+          "number": "MHA-PD-VN-73"
         }
       ]
     }
@@ -3308,6 +3304,32 @@
         }
       ],
       "status": "retired"
+    },
+    {
+      "old_stem": "pd-vn-transgear-collar-flat-pin",
+      "old_number": null,
+      "introduced": "2026-11-11",
+      "new_identities": [
+        {
+          "parent": "pd-paper-drive",
+          "stem": "pd-vn-transgear-collar-flat-pin",
+          "number": "MHA-PD-VN-70"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "pd-vn-transgear-hub-key-pin",
+      "old_number": null,
+      "introduced": "2026-11-11",
+      "new_identities": [
+        {
+          "parent": "pd-paper-drive",
+          "stem": "pd-vn-transgear-hub-key-pin",
+          "number": "MHA-PD-VN-69"
+        }
+      ],
+      "status": "retired"
     }
   ],
   "historical_current_aliases": [
@@ -3426,6 +3448,16 @@
         "BarPin"
       ],
       "neutral_export_configuration": "RodPin"
+    },
+    {
+      "stem": "sh-vn-sprocket-drive-pin",
+      "number": "MHA-SH-VN-60",
+      "supplier": "McMaster",
+      "supplier_sku": "98381A433",
+      "configurations": [
+        "Default"
+      ],
+      "neutral_export_configuration": "Default"
     }
   ],
   "configured_kits": [

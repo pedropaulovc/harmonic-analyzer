@@ -354,7 +354,7 @@ requirement(
 )
 # Datum B, the press hole on K: REAM THRU Ø.4385, no printed band, the press
 # for the MHA-PD-28 bush (turned to this hole as measured), its face-A mouth
-# .015 X 45° (the bush's lead-in).
+# .02 X 45° (the bush's lead-in).
 requirement(
     "press_hole",
     kind="hole",
@@ -713,7 +713,7 @@ def _assert_datum_b_on_press_hole(
     """Datum B is picked at its landing point (``_press_hole_landing``), so
     the helper's own check only proves the tag sits on what that hit-test
     returned; prove that entity IS the hole's cylinder edge, not its face-A
-    chamfer's outer rim .015 outside it within the pick aperture."""
+    chamfer's outer rim .02 outside it within the pick aperture."""
     _assert_attached_to(
         adapter, projected["datum:B"], press_hole_edge, entity_type="EDGE",
         what="datum B", label="plate press hole", expected_leaders=0,

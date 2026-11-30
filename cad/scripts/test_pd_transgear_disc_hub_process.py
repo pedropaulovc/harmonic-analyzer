@@ -12,6 +12,7 @@ them, and seeded faults show each check catches what it guards.
 from __future__ import annotations
 
 import copy
+import math
 import tomllib
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def ctx() -> dict:
 def _post(ctx: dict, out: Path) -> None:
     """Each program as the runtime posts it: the grbl preamble, then per
     section an M6 block (M5, the operator's %msg, M6, M3) and its lines, the
-    feeds in in/min."""
+    feeds in in/min; a tap stop's lines after its M6, ending with its M30."""
     sections = {op[0]: job for job in ctx["jobs"] for op in job["ops"]}
     lines_of = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
     for name, groups in RECIPE.PROGRAMS:
@@ -67,7 +68,17 @@ def _post(ctx: dict, out: Path) -> None:
             "G20",
             "G54",
         ]
-        for (key,) in groups:
+        keys = [group[0] if isinstance(group, tuple) else group for group in groups]
+        for key in keys:
+            if key in ctx["manual"]:
+                manual = ctx["manual"][key]
+                text += [
+                    "M5",
+                    f"%msg TOOL CHANGE: T{manual['tool']} {manual['label']}, {manual['setting']}",
+                    f"M6 T{manual['tool']}",
+                    *manual["gcode"],
+                ]
+                continue
             job = sections[key]
             number = ctx["numbers"][job["tool"]]
             text += [
@@ -83,7 +94,8 @@ def _post(ctx: dict, out: Path) -> None:
                     for line in lines_of[key]
                 ),
             ]
-        text += ["M5", "G17 G90", "M2"]
+        if not any(key in ctx["manual"] for key in keys):
+            text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, text)) + "\n", encoding="utf-8")
 
 
@@ -95,16 +107,20 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
     assert ctx["numbers"] == {
         "spot": 1,
         "drill-51": 2,
-        "endmill": 3,
-        "drill-56": 4,
-        "drill-53": 5,
-        "reamer-0615": 6,
+        "spot-1": 3,
+        "drill-3-64": 4,
+        "tap-guide": 5,
     }
     assert RECIPE.LOAD_FIRST_TOOL == (
         "pd-transgear-disc-hub-01-flange-holes",
-        "pd-transgear-disc-hub-02-pin-hole",
-        "pd-transgear-disc-hub-03-pin-ream",
+        "pd-transgear-disc-hub-02-set-screw",
+        "pd-transgear-disc-hub-03-set-screw-tap",
     )
+    # The tap stop stands over the set-screw hole, .135 from the flange's
+    # rear face on the step's top line.
+    stop = ctx["manual"]["tap_stop"]
+    assert stop["tool"] == 5 and stop["at"] == [3.429, 0.0]
+    assert stop["gcode"][0] == "G53 G0 Z0.000" and stop["gcode"][-1] == "M30"
 
 
 def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
@@ -114,24 +130,17 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
     tools = {t["id"] for t in PLAN["tools"]}
     by_id = {t["id"]: t for t in PLAN["tools"]}
     to_order = {key for key, status in _statuses().items() if status == "to_order"}
-    assert {by_id[i]["ref"] for i in ("sharp", "reamer-0615", "zz-3135")} <= to_order
-    # #3739: the 1/16 end mill is the owned Kyocera 1800.0625.200 (on_hand).
-    assert by_id["endmill"]["ref"] not in to_order
-    endmill = next(t for t in PLAN["tools"] if t["id"] == "endmill")
-    assert endmill["ref"] == "endmill-kyocera-1800-1-16"
-    assert "(" not in endmill["name"] and ")" not in endmill["name"]
-    z0_op = PLAN["setups"][3]["operations"][2]
-    for field in ("instruction", "instruction_detailed"):
-        assert "{{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out" in z0_op[field]
-        assert ".800 plastic stop ring" in z0_op[field]
-    # Fit audit 2026-11-23: the reamed holes print no band, so no Class ZZ
-    # pin gauges them; the ream's mate (the MHA-PD-VN-69 dowel) accepts it.
-    # The bore is the one exception (owner ruling 2026-11-26: the ZZ .3135
-    # plus GO, the set's .314 minus NO-GO); the chord ream keeps the rule.
-    assert "zz-0615" not in tools
+    assert {by_id[i]["ref"] for i in ("sharp", "zz-3135")} <= to_order
+    # The set-screw hole's drill, tap and guide are the shop's own.
+    assert {by_id[i]["ref"] for i in ("drill-3-64", "tap-0-80", "tap-guide")}.isdisjoint(
+        to_order
+    )
+    # The bore is the one Class ZZ check (owner ruling 2026-11-26: the ZZ
+    # .3135 plus GO, the set's .314 minus NO-GO); nothing else takes one.
     assert {t["ref"] for t in PLAN["tools"] if "zz-pins" in t.get("ref", "")} == {
         "zz-pins-3135-3140"
     }
+    assert "zz-0615" not in tools
     for index, setup in enumerate(PLAN["setups"]):
         if index == 1:  # Setup 2 reams and gauges the bore
             continue
@@ -141,11 +150,54 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
                 assert word not in words
 
 
+def test_the_key_pin_and_its_chord_hole_are_gone() -> None:
+    # Owner ruling 2026-11-29 (#3902, H2): the set screw drives the hub; the
+    # MHA-PD-VN-69 key pin, its chord ream and knockout are retired (#3896).
+    texts = {
+        "plan": _process_plans.plan_path(STEM).read_text(encoding="utf-8"),
+        "cam": Path(RECIPE.__file__).read_text(encoding="utf-8"),
+    }
+    for name, text in texts.items():
+        for word in (
+            "VN-69",
+            "key pin",
+            "chord",
+            "pin_ream",
+            "knockout",
+            "reamer-0615",
+            ".0615",
+            "drill-56",
+            "drill-53",
+            "endmill",
+        ):
+            assert word not in text, (name, word)
+    assert not (Path(RECIPE.__file__).parent / "diagrams" / "chord.svg").exists()
+    assert [setup["title"] for setup in PLAN["setups"]][2:4] == [
+        "Drill the three flange holes",
+        "Drill and tap the set-screw hole",
+    ]
+
+
+def test_the_tap_is_clocked_from_the_flange_holes() -> None:
+    # The sheet's VIEW A: the tap 90° from one flange hole, 30° from the
+    # next. With the tap up, the hole 30° off the top stands at the circle's
+    # radius × cos 240° across the jaws, and 1° of turn moves a pin in it by
+    # the band.
+    p = PLAN["parameters"]
+    radius = FEATURES["features"]["flange_hole_1"]["bolt_circle_dia_nominal"] / 2
+    assert p["orient_pin_y_mm"] == pytest.approx(radius * math.cos(math.radians(240)), abs=1e-3)
+    assert p["orient_band_mm"] == pytest.approx(
+        radius * (math.cos(math.radians(240)) - math.cos(math.radians(239))), abs=1e-4
+    )
+    orient = PLAN["setups"][3]["operations"][2]["instruction"]
+    assert "30° off the top on the moving-jaw side" in orient
+
+
 def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
     # Coordinator 2026-11-25 (D19 as amended): the bore is made to fit, so no
     # fixed reamer is bought for it. Owner ruling 2026-11-26 gauges it to the
     # printed Ø.3135: the ZZ .3135 plus GO (MHA-PD-10's boss wall) and the
-    # set's .314 minus NO-GO (the spigot's WALL .071 MIN at .3140).
+    # set's .314 minus NO-GO (the walls' WALL .038 MIN at .3140).
     text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
     assert "reamer-3135" not in text
     reamer = next(t for t in PLAN["tools"] if t["ref"] == "reamers-adjustable-lms-5948")
@@ -176,9 +228,9 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
 
 
 def test_the_flange_face_is_set_from_the_miked_length_not_the_spigot_nominal() -> None:
-    # Codjiflo #3592 r1: with the spigot at the title block's ±.005, a fixed
-    # Z-.144 leaves the flange .086-.102 against its .089-.099; Z-F (F = T
-    # less the flange's .094) keeps the flange at size and F inside .139-.149.
+    # Codjiflo #3592 r1: a fixed Z face spends the flange's band on the
+    # Setup 1 shoulder's; Z-F (F = T less the flange's .060) keeps the
+    # flange at size and F inside the spigot's .139-.149.
     sharp = next(op for op in PLAN["setups"][1]["operations"] if op.get("tool") == "sharp")
     assert "spigot_length_mm" not in sharp["instruction"]
     assert "less {{cad.flange_front_face_thickness_mm:in.3dot}}" in sharp["instruction"]
@@ -194,7 +246,7 @@ def test_the_flange_face_is_set_from_the_miked_length_not_the_spigot_nominal() -
 def test_the_traveler_leaves_the_assembly_work_to_pd_00() -> None:
     last = PLAN["setups"][-1]["operations"][-1]
     assert "tool" not in last
-    for step in ("MHA-PD-VN-69", "8A", "9G", "MHA-PD-10", "(19)"):
+    for step in ("MHA-PD-VN-73", "8D", "9G", "MHA-PD-10", "+Y", "(19)"):
         assert step in last["instruction"]
 
 
@@ -202,7 +254,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
-    assert set(times) == {"pd-transgear-disc-hub-01-flange-holes", "pd-transgear-disc-hub-02-pin-hole", "pd-transgear-disc-hub-03-pin-ream"}
+    assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
 @pytest.mark.parametrize(
@@ -210,35 +262,32 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     [
         ("stickout_mm", 15.0, "stickout_mm"),
         ("part_off_in", 0.55, "part_off_in"),
-        ("regrip_out_mm", 7.0, "regrip_out_mm"),
+        ("flange_front_z_mm", 7.6, "flange_front_z_mm"),
+        ("regrip_out_mm", 6.5, "regrip_out_mm"),
         ("bar_use_in", 0.5, "bar_use_in"),
         ("flange_run_in", 0.6, "flange_run_in"),
-        ("flange_parallel_gap_mm", 18.0, "flange_parallel_gap_mm"),
+        ("flange_parallel_gap_mm", 9.0, "flange_parallel_gap_mm"),
         ("parallel_thickness_mm", 6.35, "flange_parallel_gap_mm"),
-        ("flange_jaw_top_mm", 2.0, "flange_jaw_top_mm"),
-        ("parallel_stack_mm", 50.8, "flange_jaw_top_mm"),
-        ("flange_spot_dia_mm", 1.8, "under the #51"),
-        ("flange_drill_tip_mm", -5.0, "flange_drill_tip_mm"),
-        ("flange_drill_past_mm", 2.0, "flange_drill_tip_mm"),
+        ("flange_jaw_top_mm", -2.0, "flange_jaw_top_mm"),
+        ("parallel_stack_mm", 36.5125, "flange_jaw_top_mm"),
+        ("flange_spot_dia_mm", 1.8, "under its drill"),
+        ("flange_drill_tip_mm", -3.0, "flange_drill_tip_mm"),
+        ("flange_drill_past_mm", 1.5, "flange_drill_tip_mm"),
         ("flange_tool_out_min_in", 0.4, "flange_tool_out_min_in"),
-        ("pin_jaw_top_mm", 10.0, "pin_jaw_top_mm"),
-        ("pin_parallel_height_mm", 31.75, "pin_jaw_top_mm"),
-        ("pin_flange_top_mm", 12.0, "pin_flange_top_mm"),
-        ("pin_flat_bottom_mm", 5.0, "pin_flat_bottom_mm"),
-        ("pin_flat_peck_mm", 1.0, "pin_flat_peck_mm"),
-        ("endmill_reach_min_in", 0.05, "endmill_reach_min_in"),
-        ("endmill_out_min_in", 0.5, "collet reaches the flange's top"),
-        ("endmill_out_min_in", 0.85, "exceeds process.endmill_out_max_in"),
-        ("endmill_out_max_in", 0.55, "exceeds process.endmill_out_max_in"),
-        ("endmill_out_max_in", 0.9, "leaves under .70 in in the 1/8 in collet"),
-        ("knockout_tip_mm", -7.0, "knockout_tip_mm"),
-        ("knockout_past_mm", 1.5, "knockout_tip_mm"),
-        ("pilot_tip_mm", -4.0, "pilot_tip_mm"),
-        ("ream_tip_mm", -4.2, "ream_tip_mm"),
-        ("stop_shallow_mm", -4.064, "stop_shallow_mm"),
-        ("stop_deep_mm", -4.3, "stop_deep_mm"),
-        ("peck_56_mm", 2.0, "peck"),
-        ("pin_tool_out_min_in", 0.8, "pin_tool_out_min_in"),
+        ("cross_axis_height_mm", 6.0, "cross_axis_height_mm"),
+        ("cross_jaw_top_mm", 6.0, "cross_jaw_top_mm"),
+        ("parallel_height_mm", 31.75, "cross_jaw_top_mm"),
+        ("cross_overhang_mm", 4.0, "cross_overhang_mm"),
+        ("r8_collet_gauge_mm", 10.0, "tap_stack_max_mm"),
+        ("tap_stack_max_mm", 300.0, "tap_stack_max_mm"),
+        ("tap_spot_dia_mm", 1.3, "under its drill"),
+        ("tap_drill_tip_mm", -7.0, "tap_drill_tip_mm"),
+        ("tap_tip_below_jaw_top_mm", 13.0, "tap_tip_below_jaw_top_mm"),
+        ("peck_3_64_mm", 1.5, "peck_3_64_mm"),
+        ("orient_pin_y_mm", 4.445, "orient_pin_y_mm"),
+        ("orient_band_mm", 0.2, "orient_band_mm"),
+        ("tap_tool_out_min_in", 0.6, "tap_tool_out_min_in"),
+        ("tap_beam_station_mm", 6.0, "tap_beam_station_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -248,11 +297,19 @@ def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> N
         _context(plan)
 
 
-def test_an_end_mill_whose_flutes_are_shorter_than_its_reach_is_refused() -> None:
-    shop = copy.deepcopy(SHOP)
-    shop["tools"]["endmill-kyocera-1800-1-16"]["flute_length_mm"] = 2.3622
-    with pytest.raises(ValueError, match="flutes are shorter"):
-        _context(PLAN, shop)
+def test_a_flange_drill_run_inside_the_jaw_floor_is_refused() -> None:
+    # The 120° and 240° holes stand over the jaw tops: a longer run past the
+    # flange's front face, its tip restated to agree, brings the #51's point
+    # inside the shop's jaw-clearance floor over them.
+    plan = copy.deepcopy(PLAN)
+    p = plan["parameters"]
+    p["flange_drill_past_mm"] += 0.3
+    p["flange_drill_tip_mm"] -= 0.3
+    for op in plan["setups"][2]["operations"]:
+        if op.get("tool") == "drill-51":
+            op["hole_depth_mm"] += 0.3
+    with pytest.raises(ValueError, match="point reaches the jaw tops"):
+        _context(plan)
 
 
 def _with_cut(plan: dict, name: str, key: str, value: float) -> dict:
@@ -269,12 +326,12 @@ def test_a_cut_off_its_shop_tool_or_setting_is_refused() -> None:
     with pytest.raises(ValueError, match="not its tool's"):
         _context(_with_cut(PLAN, "flange drill", "cutter_dia_mm", 1.8))
     with pytest.raises(ValueError, match="not its setting's"):
-        _context(_with_cut(PLAN, "pin ream", "rpm", 2000))
+        _context(_with_cut(PLAN, "tap drill", "rpm", 2000))
 
 
-def test_a_reamer_off_its_hole_band_is_refused() -> None:
+def test_a_drill_off_its_hole_band_is_refused() -> None:
     shop = copy.deepcopy(SHOP)
-    shop["tools"]["reamer-0615"] = {**shop["tools"]["reamer-0615"], "diameter_mm": 1.6}
+    shop["tools"]["drill-3-64"] = {**shop["tools"]["drill-3-64"], "diameter_mm": 1.1}
     with pytest.raises(ValueError, match="outside its hole band"):
         _context(PLAN, shop)
 
@@ -292,17 +349,17 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
     ("key", "old", "new", "check"),
     [
         # A flange hole drilled off its circle.
-        ("flange_drill", "G0 X9.525 Y0.000", "G0 X9.000 Y0.000", "holes"),
-        # A flange hole moved across into the fixed jaw's stack.
-        ("flange_drill", "G0 X9.525 Y0.000", "G0 X9.525 Y10.000", "keep_out"),
-        # The #53 stopped short of the stop.
-        ("pin_pilot", "G1 Z-4.518 F{feed}", "G1 Z-3.900 F{feed}", "holes"),
-        # The knockout run down into the parallel.
-        ("pin_knockout", "G1 Z-6.344 F{feed}", "G1 Z-7.000 F{feed}", "depth"),
-        # The chord hole moved into the fixed jaw.
-        ("pin_knockout", "G0 X4.420 Y-3.810", "G0 X4.420 Y-0.300", "keep_out"),
-        # The reamer rapided out of its finished hole.
-        ("pin_ream", "G1 Z6.888 F{feed}", "G0 Z6.888", "feed_out"),
+        ("flange_drill", "G0 X8.890 Y0.000", "G0 X8.500 Y0.000", "holes"),
+        # A flange hole run down past its tip, toward the jaw tops.
+        ("flange_drill", "G1 Z-2.435 F{feed}", "G1 Z-3.500 F{feed}", "depth"),
+        # The 3/64 stopped short of the bore's axis.
+        ("tap_drill", "G1 Z-7.216 F{feed}", "G1 Z-6.000 F{feed}", "holes"),
+        # The 3/64 run on toward the bore's far wall.
+        ("tap_drill", "G1 Z-7.216 F{feed}", "G1 Z-8.000 F{feed}", "depth"),
+        # The set-screw hole moved into the fixed jaw.
+        ("tap_drill", "G0 X3.429 Y0.000", "G0 X3.429 Y8.000", "keep_out"),
+        # The set-screw hole moved into the flange.
+        ("tap_drill", "G0 X3.429 Y0.000", "G0 X1.000 Y0.000", "keep_out"),
     ],
 )
 def test_a_seeded_fault_in_the_program_is_caught(
