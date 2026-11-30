@@ -538,3 +538,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr both ends of the bore with a light twist of the deburring set's countersink by hand, no burr standing on a face; the ream at assembly finishes the bore."
+
+[[setups.operations]]
+instruction = "Finish (drawing: bright machined; protect with ISO VG 32 machine-oil film): wipe the bush clean and oil it with ISO VG 32 machine oil; wipe the press diameter and the bore dry before MHA-PD-00 step 11 presses and reams it."
