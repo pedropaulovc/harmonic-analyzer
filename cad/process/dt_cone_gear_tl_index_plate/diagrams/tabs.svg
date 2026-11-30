@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="sans-serif" font-size="13">
-  <!-- From above, 2.5 px/mm: the blank level, front face up, one edge of its frame in the bench vise (jaws schematic); the slot and four tabs as -03-outline leaves them; the hacksaw blade (12 in, drawn short) upright in the slot against the plate's edge at the right tab. -->
+  <!-- From above, 2.5 px/mm: the blank level, front face up, the frame's edge nearest the tab being sawn in the bench vise (jaws schematic); the slot and four tabs as -03-outline leaves them; the hacksaw blade (12 in, drawn short) upright in the slot against the plate's edge at that tab, .53 in from the jaws. -->
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="22">Setup 3: sawing the tabs, blank level in the bench vise, front face up</text>
   <rect class="clamp" x="110" y="50" width="40" height="337.5"/>
@@ -149,21 +149,22 @@
   <circle class="holes" cx="308.75" cy="258.75" r="7.43"/>
   <path class="holes" d="M332.28,198.75 A11.11,11.11 0 1 0 354.51,198.75 A11.11,11.11 0 1 0 332.28,198.75 Z"/>
   <circle class="holes" cx="343.4" cy="198.75" r="7.43"/>
-  <rect class="cutter" x="434.85" y="158.75" width="3" height="120"/>
-  <line class="arrow" x1="448.85" y1="198.75" x2="448.85" y2="163.75"/>
-  <line class="arrow" x1="448.85" y1="238.75" x2="448.85" y2="273.75"/>
+  <rect class="cutter" x="179.66" y="158.75" width="3" height="120"/>
+  <line class="arrow" x1="169.66" y1="198.75" x2="169.66" y2="163.75"/>
+  <line class="arrow" x1="169.66" y1="238.75" x2="169.66" y2="273.75"/>
   <text class="label" x="110" y="411.5">bench vise jaws on one edge of the frame</text>
-  <line class="leader" x1="560" y1="140" x2="437.85" y2="178.75"/>
-  <circle class="leader-dot" cx="437.85" cy="178.75" r="2"/>
+  <line class="leader" x1="560" y1="140" x2="182.66" y2="168.75"/>
+  <circle class="leader-dot" cx="182.66" cy="168.75" r="2"/>
   <text class="label" x="564" y="136">hacksaw blade, upright in the slot</text>
   <text class="label" x="564" y="152">against the plate's edge; short</text>
   <text class="label" x="564" y="168">strokes along the slot, cutting</text>
   <text class="label" x="564" y="184">down</text>
   <line class="leader" x1="560" y1="260" x2="439.85" y2="222.56"/>
   <circle class="leader-dot" cx="439.85" cy="222.56" r="2"/>
-  <text class="label" x="564" y="256">tab, .04–.06 thick at the back face</text>
-  <text class="label" x="564" y="272">(the slot above it .20 deep)</text>
-  <text class="label" x="564" y="320">turn the blank in the vise to</text>
-  <text class="label" x="564" y="336">reach each tab; hold the plate</text>
-  <text class="label" x="564" y="352">as the last one parts</text>
+  <text class="label" x="564" y="256">next tab, .04–.06 thick at the back</text>
+  <text class="label" x="564" y="272">face (the slot above it .20 deep)</text>
+  <text class="label" x="564" y="320">the tab sawn: the one nearest</text>
+  <text class="label" x="564" y="336">the jaws; re-grip by the edge</text>
+  <text class="label" x="564" y="352">nearest each tab in turn, and</text>
+  <text class="label" x="564" y="368">hold the plate as the last parts</text>
 </svg>

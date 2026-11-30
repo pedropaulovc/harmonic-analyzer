@@ -2,9 +2,9 @@
   <!-- Plan, fixed jaw at the top, 2.5 px/mm: G54 X0 (the blank's left end) at x 90.0, Y0 (the fixed jaw's face) at y 80.0, +Y up the page; the plate's centre at X63.5 Y-63.5 mm. The plate's holes from dt_cone_gear_tl_index_plate_spec (RING_PCDS, each circle's first hole on +Y; MOUNT_PCD at MOUNT_SEED_DEG). Section across the jaws at X 63.5 (the plate's centre), 3.5 px/mm, fixed jaw at the right: Y0 at x 600.0, the vise bed at y 700.0. The jaws' thickness is not on record (drawn 24 px in plan, 70 px in section, schematic); the parallels' length is not on record (hidden, schematic). -->
   <rect class="paper" x="0" y="0" width="760" height="780"/>
   <text class="title" x="20" y="22">Setup 2: dt-cone-gear-tl-index-plate-01-plate's #31 at its first hole (plan 2.5 px/mm; section 3.5 px/mm)</text>
-  <rect class="fixture-vise" x="50.41" y="56" width="396.68" height="24"/>
+  <rect class="clamp" x="50.41" y="56" width="396.68" height="24"/>
   <text class="label-on-clamp" x="60.41" y="73">fixed jaw (Y0)</text>
-  <rect class="fixture-vise" x="50.41" y="397.5" width="396.68" height="24"/>
+  <rect class="clamp" x="50.41" y="397.5" width="396.68" height="24"/>
   <text class="label-on-clamp" x="60.41" y="414.5">moving jaw</text>
   <rect class="part-waste" x="90" y="80" width="317.5" height="317.5"/>
   <rect class="hidden" x="58.25" y="83.97" width="381" height="309.56"/>
@@ -166,8 +166,8 @@
   <line class="leader" x1="478" y1="324" x2="420" y2="355"/>
   <circle class="leader-dot" cx="420" cy="355" r="2"/>
   <text class="title" x="40" y="470">Across the jaws at X 2.5000 (the plate's centre), fixed jaw at the right</text>
-  <rect class="fixture-vise" x="85.5" y="542.69" width="70" height="157.31"/>
-  <rect class="fixture-vise" x="600" y="542.69" width="70" height="157.31"/>
+  <rect class="clamp" x="85.5" y="542.69" width="70" height="157.31"/>
+  <rect class="clamp" x="600" y="542.69" width="70" height="157.31"/>
   <text class="label-on-clamp" x="635" y="558.69" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="120.5" y="558.69" text-anchor="middle">moving</text>
   <line class="dims" x1="65.5" y1="700" x2="690" y2="700"/>
