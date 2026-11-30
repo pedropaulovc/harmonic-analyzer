@@ -506,12 +506,12 @@ steps = [
 # throws past where a blank stops it (panel review 2026-11-30).
 [[setups.operations]]
 steps = [
-  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air. `G10 L20 P1 Z(the DRO Z − 1.0000)`. Run each file single block through its first plunges. Then `G10 L20 P1 Z(the DRO Z + 1.0000)`: Z0 is back." },
+  { kind = "action", text = "First blank only, before it goes in: prove ch-rocker-strap-01-rough-faces to ch-rocker-strap-04-outline in air on the bare plate." },
 ]
 
 [[setups.operations]]
 steps = [
-  { kind = "check", text = "Calipers' depth rod: fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate." },
+  { kind = "check", text = "Once per vise setup, no blank in: calipers' depth rod, fence and end-stop tops each ≤ {{process.fence_height_mm:in.3dot}} above the plate." },
   { kind = "stop", text = "Over: no blank goes in. Bring the fence or end stop to its drawing height and check again." },
 ]
 
@@ -647,6 +647,7 @@ tool = "hub-drill"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Same file, `M6 T4`: 25/64 drill through into the counterbore, no peck; set 600."
+diagram = { file = "diagrams/hub-drill.svg", alt = "Section across the jaws at the hub hole: the 25/64 drill, to scale, through the blank on the plate into the plate's counterbore, its point stopped above the counterbore's floor." }
 rpm = 600
 feed = "{{process.hub_drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -663,6 +664,7 @@ tool = "hub-reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}" }
 instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400. The file feeds the reamer in and feeds it back out, spindle running: no rapid leaves the bore. Leave the blank clamped for the check."
+diagram = { file = "diagrams/hub-ream.svg", alt = "Section across the jaws at the hub hole: the .4000 reamer, to scale, through the blank into the plate's counterbore, its end stopped above the counterbore's floor." }
 inspection = "Still clamped: the .400 minus pin of the pin-gauge set enters the hub hole by hand. Every hole; the first blank's before reaming any other."
 rpm = 400
 feed = "{{process.hub_ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -785,7 +787,7 @@ instruction = "The marked washer TL-VN-52 on the blank, centred on the hub hole 
 instruction = "For all of ch-rocker-strap-04-outline: a light air blast at most. No flood or mist coolant and no water: paper tape soaks and lets go. No oil on the work."
 
 [[setups.operations]]
-instruction = "CA softens with heat; never touch the work while ch-rocker-strap-04-outline runs. If the slot smokes or chips come off blue: Feed Hold, then Reset (the spindle stops). Jog Z up until T2 clears the blank top and the screw head, the spindle stopped; only then touch the blank. When it is cool enough to hold a finger on, run ch-rocker-strap-04-outline again from its start: the levels already cut pass in air."
+instruction = "CA softens with heat; never touch the work while ch-rocker-strap-04-outline runs. If the slot smokes or chips come off blue, stop the file as the shop instructions say; jog Z up until T2 clears the blank top and the screw head, the spindle stopped, and touch the blank only once it is cool enough to hold a finger on."
 
 # Every level starts with a straight plunge (feed: [parameters]); the plunge
 # pushes down onto the plate.
@@ -909,11 +911,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-steps = [
-  { kind = "action", text = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1." },
-  { kind = "check", text = "Hub hole: both edges sharp, no burr." },
-  { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: scrap." },
-]
+instruction = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the hub hole and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1."
 
 [[setups.operations]]
 speed_kind = "other"
