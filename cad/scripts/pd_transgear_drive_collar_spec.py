@@ -153,11 +153,12 @@ OD_BAND = SPIGOT_DIA_BAND
 # --- Pilot on the front face, through the wheel's bore (ruling 5) ------------
 # Owner ruling 2026-11-29 (#3902) 1/4-20 stud: the .2510 bore leaves the
 # former Ø.39 (.XX) pilot's wall .064 and its root undercut's floor under the
-# .060 floor, so the pilot grows to Ø.398 at the .XXX row (approved by Main
-# 2026-11-29): its maximum (.403) keeps .0015 radial air in the wheel's
-# drilled .406 bore (PILOT_BORE_CLEARANCE); its minimum (.393) leaves the
-# pilot's wall .070, stated under the .080 target (rule 20, PILOT_WALL_NOTE),
-# and the thumbnut's seat a wide annulus outside its countersink.
+# .060 floor, so the pilot grows to Ø.398 at the .XXX row (delegated ruling
+# 2026-11-29 (Main, for owner), no precedent, #2144): its maximum (.403)
+# keeps .0015 radial air in the wheel's drilled .406 bore
+# (PILOT_BORE_CLEARANCE); its minimum (.393) leaves the pilot's wall .070,
+# stated under the .080 target (rule 20, PILOT_WALL_NOTE), and the thumbnut's
+# seat a wide annulus outside its countersink.
 PILOT_DIA = 10.1092  # .398
 PILOT_DIA_PLACES = 3
 _PILOT_LO, _PILOT_HI = printed_deviations(PILOT_DIA, PILOT_DIA_PLACES, unit=UNIT)
@@ -188,13 +189,15 @@ if not PILOT_LENGTH_FITTED_MIN <= PILOT_LENGTH <= PILOT_LENGTH_FITTED_MAX:
 # (Pedro, 2026-11-29), option A: the pilot's root is undercut X .06, its
 # floor corner at the seat face held to a MAX, so the corner ends inside the
 # pilot's least radius, under any wheel bore edge.  Owner ruling 2026-11-29
-# (#3902) 1/4-20 stud, approved by Main 2026-11-29: over the .2510 bore the
-# undercut is Ø.378 (was .360) at three places, so its floor's wall holds the
-# .060 floor (.060, stated, rule 20), and its corner is R.004 MAX, the
-# sharp-nose tool's (MHA-PD-08's neck precedent; the P1 blade's R.005 would
-# leave the corner on the wheel's bore edge).  The width at two places
-# (±.01) leaves the wheel's bore a full pilot behind it.  The undercut's
-# other corner, at the pilot step, seats nothing: the title block's R.040 is
+# (#3902) 1/4-20 stud; delegated ruling 2026-11-29 (Main, for owner),
+# precedent the owner's option A above and the owner audit 2026-11-29's
+# R.004 MAX sharp-nose corner on MHA-PD-08's neck, #2144: over the .2510
+# bore the undercut is Ø.378 (was .360) at three places, so its floor's wall
+# holds the .060 floor (.060, stated, rule 20), and its corner is R.004 MAX,
+# the sharp-nose tool's (the P1 blade's R.005 would leave the corner on the
+# wheel's bore edge).  The width at two places (±.01) leaves the wheel's bore
+# a full pilot behind it.  The undercut's other corner, at the pilot step,
+# seats nothing: the title block's R.040 is
 # its cap.
 UNDERCUT_DIA = 9.6012  # .378
 UNDERCUT_DIA_PLACES = 3
@@ -544,7 +547,7 @@ for _ok, _what in (
 # sheet's (owner ruling 2026-11-24):
 # cad/config/necessity/pd-transgear-drive-collar.yaml.
 RIM_NOTE, REAM_NOTE, TRIAL_NOTE, WALL_NOTE = 1, 2, 3, 4
-BORE_CALLOUT = f"REAM THRU\nPRESS FIT ON {SHAFT_NUMBER} KNURL"
+BORE_CALLOUT = f"REAM THRU\nPRESS FIT; {SHAFT_NUMBER} KNURL\nIS TURNED TO THIS BORE"
 # The dowels' reams: the linked gauge note, then the dowel and its fit.
 PIN_HOLE_CALLOUT = (
     f"2X REAM THRU, SEE NOTE {REAM_NOTE}\nPRESS FIT, DOWEL {DOWEL_NUMBER}"

@@ -6,7 +6,7 @@ checks:
     check: "MHA-PD-09's bore edge lands on the undercut's root corner"
     kind: gap
     reason: "the wheel's bore edge rides the corner and tilts"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; owner ruling 2026-11-29 (#3902) 1/4-20 stud: the wheel's drilled bore rides the pilot with no float to spare, so its edge may stand at the pilot's least radius (.1965, Ø.398 at the .XXX row); the undercut's largest floor (.1915, Ø.378 at the .XXX row) plus its seat corner's R.004 MAX (the sharp-nose tool's) reaches .1955: UNDERCUT_CORNER_MARGIN .001, the shop's .001 size reading"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); owner ruling (Pedro, 2026-11-29), option A; owner ruling 2026-11-29 (#3902) 1/4-20 stud; delegated ruling 2026-11-29 (Main, for owner), the Ø.398 pilot no precedent, the Ø.378 undercut and its R.004 MAX corner precedent option A and the owner audit's R.004 MAX sharp-nose corner on MHA-PD-08's neck, #2144: the wheel's drilled bore rides the pilot with no float to spare, so its edge may stand at the pilot's least radius (.1965, Ø.398 at the .XXX row); the undercut's largest floor (.1915, Ø.378 at the .XXX row) plus its seat corner's R.004 MAX (the sharp-nose tool's) reaches .1955: UNDERCUT_CORNER_MARGIN .001, the shop's .001 size reading"
     basis: worst_case
   - id: C-04
     check: "the undercut's floor wall under the floor"
@@ -30,5 +30,5 @@ checks:
     check: "pilot wall under the floor"
     kind: wall
     reason: "the pilot's wall over the bore breaks out"
-    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); owner ruling 2026-11-29 (#3902) 1/4-20 stud, the Ø.398 pilot at the .XXX row approved by Main 2026-11-29: the smallest pilot (Ø.393) over the largest .2510 reamed bore (.2515, REAM_H7) leaves .070 (PILOT_WALL_WORST), under the target and over the floor, stated on the sheet as PILOT .070 MIN (note 4, PILOT_WALL_NOTE; rule 20)"
+    source: "rule 17's .060 floor and .080 target (owner-ruled thresholds); owner ruling 2026-11-29 (#3902) 1/4-20 stud; the Ø.398 pilot at the .XXX row by delegated ruling 2026-11-29 (Main, for owner), no precedent, #2144: the smallest pilot (Ø.393) over the largest .2510 reamed bore (.2515, REAM_H7) leaves .070 (PILOT_WALL_WORST), under the target and over the floor, stated on the sheet as PILOT .070 MIN (note 4, PILOT_WALL_NOTE; rule 20)"
     basis: worst_case
