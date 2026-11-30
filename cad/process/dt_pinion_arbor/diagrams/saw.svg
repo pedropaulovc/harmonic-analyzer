@@ -11,5 +11,4 @@
   <text class="label" x="619.6" y="81">(jaws schematic)</text>
   <rect class="cutter" x="529.6" y="100" width="3" height="80"/>
   <text class="label" x="40" y="118">blank {{process.blank_length_in:.2f}} in, sawn on the waste side of the line</text>
-  <text class="label" x="40" y="220">pick the blank up only after the blade has stopped; file the burrs off both sawn ends</text>
 </svg>

@@ -10,7 +10,7 @@
   <rect class="part-rest" x="534.5" y="137.78" width="127" height="79.38"/>
   <path class="hidden" d="M90 157.62L187.31 157.62L199.23 177.47L187.31 197.31L90 197.31"/>
   <rect class="holes" x="127.94" y="140" width="7.94" height="74.93"/>
-  <path class="cutter" d="M135.88 50L135.88 217.43L131.91 219.81L127.94 217.43L127.94 50L131.91 47Z"/>
+  <path class="cutter" d="M135.88 50L135.88 217.43L131.91 219.81L127.94 217.43L127.94 50L129.93 53L131.91 50L133.9 53Z"/>
   <line class="arrow" x1="149.91" y1="60" x2="149.91" y2="100"/>
   <line class="datum" x1="90" y1="110" x2="90" y2="244.93"/>
   <text class="datum-label" x="86" y="260.93">X0 face F</text>

@@ -82,12 +82,6 @@ milling_material = "steel_1018"
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["Inside corners", "Inside corners R.010 max: finish each shoulder's corner with the sharp-nose tool."],
-]
-
 [cad]
 file = "../../out/features/dt_pinion_arbor/features.toml"
 adapter = "drilled_block"
@@ -405,7 +399,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Mark {{process.blank_length_in:.2f}} in from the bar end with the rule and saw on the waste side of the line; pick the blank up only after the blade has stopped. File the burrs off both sawn ends."
+instruction = "Mark {{process.blank_length_in:.2f}} in from the bar end with the rule and saw on the waste side of the line."
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -573,12 +567,12 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", alo
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.part_length_mm}}"], clamp_mm = ["{{process.left_overhang_mm}}", "{{process.clamp_end_mm}}"], section_mm = { diameter = "{{process.bar_dia_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
-instruction = "The cross hole upright (the pin hole must run parallel to it, ±1°): the DTI in the spindle, its tip on the rod's −Y side above the bar; jog Z down .200: the reading changes by no more than {{process.pin_square_dti_mm:.3f}} mm (.0035 in over .200 is 1°). Write the reading."
-inspection = "Cross-hole rod upright within {{process.pin_square_dti_mm:.3f}} mm over .200 of Z (±1°)."
+instruction = "The cross hole upright (the pin hole must run parallel to it, ±1°): the DTI in the spindle, its tip on the rod's −Y side above the bar; jog Z down .200: the reading changes by no more than {{process.pin_square_dti_mm:in.4dot}} (1°). Write the reading."
+inspection = "Cross-hole rod upright within {{process.pin_square_dti_mm:in.4dot}} over .200 of Z (±1°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_square_dti_mm}}"] }]
 
 [[setups.operations]]
-instruction = "Over {{process.pin_square_dti_mm:.3f}} mm: open the vise a little, roll the bar toward the low reading, close it again and read the DTI again."
+instruction = "If over {{process.pin_square_dti_mm:in.4dot}}: open the vise a little, roll the bar toward the low reading, close it again and read the DTI again."
 
 [[setups.operations]]
 instruction = "Take the 1/4 rod out of the cross hole."
@@ -625,11 +619,11 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Still before unclamping: the 1/4 rod back in the cross hole, read it with the DTI over .200 of Z as in this setup's first op: the bar has not rolled while drilling."
-inspection = "Cross-hole rod upright within {{process.pin_square_dti_mm:.3f}} mm over .200 of Z (the holes parallel ±1°)."
+inspection = "Cross-hole rod upright within {{process.pin_square_dti_mm:in.4dot}} over .200 of Z (the holes parallel ±1°)."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.pin_square_dti_mm}}"] }]
 
 [[setups.operations]]
-instruction = "The MHA-DT-VN-63 pin enters the pin hole by hand, or the rod in the cross hole reads over {{process.pin_square_dti_mm:.3f}} mm: the arbor is scrap (a 1/16 hole cannot be made smaller or turned square by hand); start again from Setup 1."
+instruction = "The MHA-DT-VN-63 pin enters the pin hole by hand, or the rod in the cross hole reads over {{process.pin_square_dti_mm:in.4dot}}: the arbor is scrap (a 1/16 hole cannot be made smaller or turned square by hand); start again from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -865,7 +859,7 @@ feed = "carriage and cross-slide handwheels, light"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Bolt the follow rest on the saddle's headstock side. With the rule, measure its jaws' lead L ahead of the AR tool's left edge, and write it: it must lie under 2.75 (the jaws then stop clear of the neck). The jaws are set before each pass on the diameter that pass has not yet cut, and stop at Z+{{process.rest_joint_in:.2f}} − L, clear of the neck."
+instruction = "Bolt the follow rest on the saddle's headstock side. With the rule, measure its jaws' lead L ahead of the AR tool's left edge, and write it: it must lie under 2.75 (the jaws then stop clear of the neck); if not, slide the rest along the saddle until it does and measure again. The jaws are set before each pass on the diameter that pass has not yet cut, and stop at Z+{{process.rest_joint_in:.2f}} − L, clear of the neck."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -904,12 +898,12 @@ cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: mike the shaft at Z+2.2 and Z+8.6 (the journals) and at Z+1.0, Z+3.5, Z+7.5 and Z+9.2. Journals smooth to the nail, no chatter (Ra 63)."
-inspection = "Journals: the front AF and the back AB to .0004 under it, so .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); the journal whose aim is under A is skimmed to it as below. The bond lands (Z+3.5 and Z+7.5): at least .002 under D, else skim them as below. Elsewhere Ø{{cad.shaft_dia_min_in:.4dot}}–{{cad.shaft_dia_max_in:.4dot}}."
+inspection = "Journals: the front AF and the back AB to .0004 under it, so .001–.003 under its strap's SF or SB (note 1: turned to the measured strap bores); the journal whose aim is under A is skimmed to it as below. The bond lands (Z+3.5 and Z+7.5): at least .002 under D, else skim them as below. Elsewhere (the spans, REF): at A, an in-process aim; MHA-DT-33 accepts them in Setup 8."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shaft_dia_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A journal over its aim (AF or AB), or a span or land over its band's top: spindle stopped, the follow rest lifted off; the AR tool's left edge on the head's rear face, DRO Z0 again. Bolt the rest back (jaws on the finished diameter) unless the stretch lies under Z+{{process.rest_joint_in:.2f}}."
+instruction = "If a journal is over its aim (AF or AB), or a span or land over A: spindle stopped, the follow rest lifted off; the AR tool's left edge on the head's rear face, DRO Z0 again. Bolt the rest back (jaws on the finished diameter) unless the stretch lies under Z+{{process.rest_joint_in:.2f}}."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -917,14 +911,14 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Skim that stretch only to its aim, the cross slide in by half the miked excess per side: the front journal Z+{{cad.front_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to AF or the back Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.back_journal_end_station_in:.2dot}} to AB; a span or land, to A ({{process.journal_aim_in:.4dot}} where A is over it), from the journal's end to the next journal, shoulder or back end. Mike again."
+instruction = "After Op 570: skim that stretch only to its aim, the cross slide in by half the miked excess per side: the front journal Z+{{cad.front_journal_station_in:.2dot}} to Z+{{cad.front_journal_end_station_in:.2dot}} to AF or the back Z+{{cad.back_journal_station_in:.2dot}} to Z+{{cad.back_journal_end_station_in:.2dot}} to AB; a span or land, to A ({{process.journal_aim_in:.4dot}} where A is over it), from the journal's end to the next journal, shoulder or back end; then Op 560 again."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.shaft_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A journal more than .003 under its strap's reading: try the straps the other way round (each journal then .001–.003 under the other's reading, or over it by stock to skim), or make a strap pair again (its traveler) and fit one that reads .001–.003 over it. A strap's bore is .3125 at least: a journal under .3095, or any other reading under its band's bottom, leaves the arbor scrap; start again from Setup 1."
+instruction = "If a journal is more than .003 under its strap's reading: try the straps the other way round (each journal then .001–.003 under the other's reading, or over it by stock to skim), or make a strap pair again (its traveler) and fit one that reads .001–.003 over it. A strap's bore is .3125 at least: a journal under .3095 leaves the arbor scrap; start again from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -1052,7 +1046,7 @@ speed_kind = "spindle"
 tool = "lathe-file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle at the low range: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file's corner: the shoulder's outer edge at Z+{{cad.neck_length_in:.3dot}} and the relief's step edges at Z+{{cad.bond_relief_station_in:.2dot}} and Z+{{cad.bond_relief_end_station_in:.2dot}}. The file's flat never on the journals. The back crown's rim is broken after its check."
+instruction = "Spindle at the low range: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file's corner: the shoulder's outer edge at Z+{{cad.neck_length_in:.3dot}} and the relief's step edges at Z+{{cad.bond_relief_station_in:.2dot}} and Z+{{cad.bond_relief_end_station_in:.2dot}}. The back crown's rim is broken after its check."
 rpm = 200
 
 [[setups.operations]]

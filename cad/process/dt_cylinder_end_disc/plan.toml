@@ -165,8 +165,8 @@ diagram = { file = "diagrams/saw-corners.svg", alt = "Op 20, to scale, from abov
 feed = "saw arm lowered by hand"
 
 [[setups.operations]]
-instruction = "Mike the thickness at four places: {{cad.length_min_in:.3dot}} or over everywhere, else stop. Write the thinnest reading down: Op 70 faces from it."
-inspection = "Thickness at least {{cad.length_min_in:.3dot}} (micrometer, four places)."
+instruction = "Mike the thickness at four places: .112 or over everywhere (Op 70 needs at least .002 to face), else stop. Write the thinnest reading down: Op 70 faces from it."
+inspection = "Thickness at least .112 (micrometer, four places)."
 gauge_checks = "other"
 
 [[setups]]
@@ -176,7 +176,7 @@ uses = ["backing-plate", "dead-centre", "ca-accelerator"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face: blue tape on each, thick CA between, its punch mark held on the MT3 dead centre while the glue grabs. The plate lies under the whole cut and the drill ends in it."
+holding = "The backing plate in the 6 in 4-jaw on its four edges, seated flat on the jaw steps, the jaws tight. The blank bonded to the plate's front face: blue tape on each, thick CA between. The plate lies under the whole cut and the drill ends in it."
 datum = "The blank's back face, bonded to the plate; the out face is faced to the thickness from it."
 diagram = { file = "diagrams/block.svg", alt = "Op 70, to scale: a section through the 4-jaw, the backing plate on the jaw steps and the blank taped and glued to its front face; the AR tool faces the out face from the centre out to Ø2.25." }
 lathe_hold = "other"
@@ -199,7 +199,7 @@ instruction = "Thick CA on the plate's tape in a zigzag inside the blank's place
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn, then this check again."
+instruction = "Spindle off: set the AR tool's tip on the out face at about Ø2.25 (by rule) and turn the chuck a full turn by hand: no jaw may touch the tool or its holder. If one does: loosen the jaws, bring the plate out off the steps until they clear, tighten them in turn, then this check again."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -207,7 +207,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 mikes the freed disc."
+instruction = "Touch the AR tool's tip on the out face and zero the DRO Z. Face from the centre out to about Ø2.25 (Setup 3 turns off the ring outside it) in light skims, the last .002, down to Z minus (Op 30's reading less {{cad.length_in:.3dot}}): about {{cad.face_stock_in:.3dot}} comes off. The plate hides the back face: Op 100 mikes the freed disc."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
@@ -245,7 +245,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a reading is over {{cad.length_max_in:.3dot}}: bond the disc to the plate again (Ops 40–50), face off the excess from a fresh DRO Z zero (Op 70), then Op 100 again. Under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1."
+instruction = "If a reading is over {{cad.length_max_in:.3dot}}: bond the disc to the plate again as Ops 40–50, the dead centre's point in the V hole; zero the DRO Z on the out face and face to Z minus (the thinnest reading less {{cad.length_in:.3dot}}), then Op 100 again. Under {{cad.length_min_in:.3dot}}: scrap it and make another from Setup 1."
 
 [[setups]]
 machine_kind = "lathe"
@@ -256,7 +256,7 @@ indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "On the 3/8-16 x 1-1/2 in fully threaded bolt, head outboard: head, fender washer, the blank (its V hole on the bolt), fender washer, nut, the nut tight. The bolt's threaded end in the 3-jaw up to the nut, the jaws on the threads."
 datum = "The disc's faces between the washers; only the outside is cut."
-diagram = { file = "diagrams/mandrel.svg", alt = "Op 110, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
+diagram = { file = "diagrams/mandrel.svg", alt = "Op 120, to scale: the blank on the 3/8-16 bolt between fender washers, head outboard, the nut toward the chuck, the bolt's threads in the 3-jaw; the AR tool turns the outside to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bolt_dia_mm}}", stock_diameter_mm = "{{process.blank_swing_mm}}", stickout_mm = "{{process.mandrel_stickout_mm}}", minimum_diameter_mm = "{{process.bolt_root_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -265,7 +265,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Touch the tool's tip on the disc's out face and zero the DRO Z. Spindle off, the tip at Ø2.16 and Z −.15: turn the chuck by hand, nothing touches. Turn the outside across its thickness with the carriage handwheel, never past Z −.15, light cuts at the sawn flats' interruptions, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
+instruction = "Touch the tool's tip on the disc's out face and zero the DRO Z. Spindle off, the tip at Z −.15 and just inside the blank's sawn flats: turn the chuck by hand, nothing touches. Turn the outside across its thickness with the carriage handwheel, never past Z −.15, light cuts at the sawn flats' interruptions, to Ø{{cad.outer_dia_min_in:.2dot}}–{{cad.outer_dia_max_in:.2dot}}."
 settings = "lathe-ar-c360"
 feed = "carriage handwheel, light"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"

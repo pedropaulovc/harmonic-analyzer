@@ -22,12 +22,11 @@
 # pivot bores are reamed .2510 with no band, the MHA-DT-19 shaft their
 # gauge (it enters and turns by hand, Setup 2); the arbor bores are drilled
 # 5/16 and the MHA-DT-22 journals are turned to them on that part's
-# traveler. The follower seat keeps its Class ZZ pair (shop
-# zz-pins-1570-1600; tool audit Q8). Owner ruling 2026-11-23 (tool audit Q1,
-# re-answered on the corrected facts), verbatim: "ZZ singles per the record:
-# 29 pins (17 plus GO, 12 minus NO-GO), about $130. Accept that good holes
-# near a limit may be refused; the traveler mikes each pin so the real
-# window is known per pin."
+# traveler. The follower seat's .003 band is read with the .157 and .160
+# pins of the shop's .001-step minus set (rule T0: the set's step resolves
+# it; traveler review 2026-11-30 dropped the Class ZZ pair, shop
+# zz-pins-1570-1600). The .157 pin is miked once and its reading written
+# down: the seat's station and height checks add half of it.
 #
 # The cross hole is not drilled here. Owner ruling 2026-11-21 (Pedro, asked
 # in person): "Pinion bracket cross hole: match-drill at assembly". The
@@ -180,14 +179,6 @@ drill_c_feed_per_min_mm = 72.39
 drill_5_16_feed_per_min_mm = 57.15
 drill_26_feed_per_min_mm = 118.11
 ream_2510_feed_per_min_mm = 45.72
-# The seat's Class ZZ pins (owner ruling 2026-11-23, tool audit Q1): the GO
-# a plus pin at the band's low limit, true size the limit to .0002 over; the
-# NO-GO a minus pin at the high limit, .0002 under to the limit (one pin's
-# ZZ tolerance, the records' resolution_mm 0.00508). With both pins at those
-# extremes a seat is sure to pass only between the largest GO and the
-# smallest NO-GO below: .1572-.1598 of the seat's .003.
-seat_go_pin_max_in = 0.1572
-seat_nogo_pin_min_in = 0.1598
 # Holding (shop workholding.vise-pm-6 and fixtures.parallels-lms-6745, 1/8 in
 # thick): the set's 1 in and 1/2 in parallels stacked against each jaw (1.5
 # in), as the column clamp plans stack them, so the blank's face B and, on
@@ -280,9 +271,9 @@ id = "files"
 name = "Files"
 ref = "jig-files"
 [[tools]]
-id = "pins-1570"
-name = "Class ZZ pins: .157 plus (GO) and .160 minus (NO-GO)"
-ref = "zz-pins-1570-1600"
+id = "pin-gauges"
+name = "Pin gauge set, minus, .061–.250 in .001 steps"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "air-chamfer"
@@ -306,7 +297,7 @@ ref = "touch-probe-3d"
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank"
-uses = ["pins-1570"]
+uses = ["pin-gauges"]
 machine = "Saw / bench"
 indexing = "none"
 diagram = { file = "diagrams/saw.svg", alt = "Op 10, to scale: one blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} marked off the 3/8 x 1-1/4 flat, face A down, sawn with the kerf on the bar's side: both straps end to end." }
@@ -341,14 +332,8 @@ gauge_checks = [
 ]
 
 [[setups.operations]]
-instruction = "On the 0–1 in micrometer (reads .0001; trust a reading to ±.00005), mike the seat's two Class ZZ pins: {{cad.follower_seat_dia_min_in:.3dot}} plus and {{cad.follower_seat_dia_max_in:.3dot}} minus. Write each reading here and on its tag."
-inspection = "GO pin reads {{cad.follower_seat_dia_min_in:.4dot}}–{{process.seat_go_pin_max_in:.4dot}}; NO-GO pin {{process.seat_nogo_pin_min_in:.4dot}}–{{cad.follower_seat_dia_max_in:.4dot}}. A pin outside: replace it before Setup 2."
-gauge_checks = [
-  { gauge = "micrometers", band_mm = "{{cad.follower_seat_dia_band_mm}}" },
-]
-
-[[setups.operations]]
-instruction = "This sheet accepts a seat its GO pin enters and its NO-GO pin does not: GO reading ≤ seat < NO-GO reading. With the pins at their size limits only {{process.seat_go_pin_max_in:.4dot}}–{{process.seat_nogo_pin_min_in:.4dot}} is sure to pass; a good seat within .0002 of a band limit may be refused."
+uses = ["pin-gauges"]
+instruction = "Mike the .157 pin of the minus pin-gauge set on the 0–1 in micrometer and write the reading here: Ops 320 and 330 add half of it."
 
 [[setups]]
 machine_kind = "other"
@@ -502,7 +487,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it; deburr the slot's exit edges on face A and the bores' mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in Setup 4 and the seat flank takes the seat."
+instruction = "File each bridge's stub back to the arbor end's round, following the milled arc on either side of it; file the burrs flush off the slot's exit edges on face A and the bores' mouths, so face A seats in Setup 4 (Op 310 breaks the edges). Keep the seat flank and the far flank free of dings: the far flank seats on the parallels in Setup 4 and the seat flank takes the seat."
 inspection = "Each strap, the filed arbor end's radius {{cad.arbor_end_radius_min_in:.3dot}}–{{cad.arbor_end_radius_max_in:.3dot}}: the calipers' jaw tips closed on the wall between the arbor bore and the end's apex, plus half the bore (.3125). Over: file again. Under: measure again; still under, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.arbor_end_radius_band_mm}}" },
@@ -585,18 +570,18 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "Still clamped, blow the seat clean and gauge it: the .157 GO pin enters to the floor, the .160 NO-GO pin does not; the calipers' depth rod from the flank to the floor."
-inspection = "GO enters, NO-GO does not: seat Ø{{cad.follower_seat_dia_min_in:.3dot}}–{{cad.follower_seat_dia_max_in:.3dot}}. Depth {{cad.follower_seat_depth_min_in:.3dot}}–{{cad.follower_seat_depth_max_in:.3dot}}."
+instruction = "Still clamped, blow the seat clean and gauge it: the .157 pin enters to the floor, the .160 pin does not; the calipers' depth rod from the flank to the floor."
+inspection = ".157 enters, .160 does not: seat Ø{{cad.follower_seat_dia_min_in:.3dot}}–{{cad.follower_seat_dia_max_in:.3dot}}. Depth {{cad.follower_seat_depth_min_in:.3dot}}–{{cad.follower_seat_depth_max_in:.3dot}}."
 gauge_checks = [
-  { gauge = "zz-pins-1570-1600", band_mm = "{{cad.follower_seat_dia_band_mm}}" },
+  { gauge = "pin-gauges-minus", band_mm = "{{cad.follower_seat_dia_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.follower_seat_depth_band_mm}}" },
 ]
 
 [[setups.operations]]
-instruction = "GO pin refused: clear the chips and gauge again. Still refused, or the depth short: `G10 L20 P1 Z(the DRO Z + the depth's shortfall)` (skip this for the GO pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
+instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or the depth short: `G10 L20 P1 Z(the DRO Z + the depth's shortfall)` (skip this for the pin alone); run dt-pinion-bracket-04-edge again from its start: the end mill's second circles take out what sprang back. Gauge again."
 
 [[setups.operations]]
-instruction = "The NO-GO pin entering or the seat too deep (the metal is gone), or the GO pin still refused after the second run (the program's circle cuts no larger): that strap is scrap; make another from Setup 1. Check the seat drill and Z0 before the second strap."
+instruction = "If the .160 pin enters or the seat is too deep (the metal is gone), or the .157 pin is still refused after the second run (the program's circle cuts no larger): that strap is scrap; make another from Setup 1. Check the seat drill and Z0 before the second strap."
 
 [[setups.operations]]
 instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 again from its own apex and the radius written on its face B; Z0 touched again on its own seat flank (a Z0 lowered for the first strap's seat does not carry over)."
@@ -604,7 +589,7 @@ instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 a
 [[setups]]
 machine_kind = "other"
 title = "Deburr, inspect, oil"
-uses = ["air-chamfer-steel", "pins-1570"]
+uses = ["air-chamfer-steel", "pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "To scale: the finished strap, face A view: the reamed pivot bore and the 5/16 arbor bore {{cad.arbor_bore_center_distance_in:.2dot}} apart, the round ends; seat flank view: the follower seat {{cad.follower_seat_station_in:.3dot}} from face A and {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis. No cross hole: it is match-drilled at assembly." }
@@ -621,14 +606,14 @@ instruction = "Deburr the seat's mouth flush (no countersink); break every other
 
 [[setups.operations]]
 instruction = "Inspect each strap: the seat's station from face A."
-inspection = "Seat station {{cad.follower_seat_station_min_in:.3dot}}–{{cad.follower_seat_station_max_in:.3dot}} from face A: the calipers' jaw tips closed on the wall between face A and the seat on the seat flank, plus half the GO pin's written reading. Out: measure again; still out, that strap is scrap; make another from Setup 1."
+inspection = "Seat station {{cad.follower_seat_station_min_in:.3dot}}–{{cad.follower_seat_station_max_in:.3dot}} from face A: the calipers' jaw tips closed on the wall between face A and the seat on the seat flank, plus half the .157 pin's written reading (Op 40). Out: measure again; still out, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.follower_seat_station_band_mm}}" },
 ]
 
 [[setups.operations]]
 instruction = "Each strap: check the seat's height from the pivot bore's axis."
-inspection = "The seat's height {{cad.follower_seat_height_min_in:.3dot}}–{{cad.follower_seat_height_max_in:.3dot}}, the drawing's {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis: the calipers' outside jaws from the pivot end's apex to the far side of the .157 GO pin standing in the seat, less half its written reading and the pivot end's radius written on face B. Out: measure again; still out, that strap is scrap; make another from Setup 1."
+inspection = "The seat's height {{cad.follower_seat_height_min_in:.3dot}}–{{cad.follower_seat_height_max_in:.3dot}}, the drawing's {{cad.follower_seat_height_in:.3dot}} from the pivot bore's axis: the calipers' outside jaws from the pivot end's apex to the far side of the .157 pin standing in the seat, less half its written reading and the pivot end's radius written on face B. Out: measure again; still out, that strap is scrap; make another from Setup 1."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.follower_seat_height_band_mm}}" },
 ]
