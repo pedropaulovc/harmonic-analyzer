@@ -224,7 +224,7 @@ diameter_mm = 10.16
 # fixtures.strap-sub-plate. Its tape and glue, tools.tape-scotchblue-2090 and its neighbours, are in
 # common.toml (the MHA-MS-01 stick and the dt and pd sheet parts bond on it too).
 [tools.strap-sub-plate]
-description = "Fixture MHA-CH-13-TL-00: sub-plate TL-01 with its hub plug, washer, edge clamps and hub screw"
+description = "Fixture MHA-CH-13-TL-00: sub-plate TL-01 with its washer, edge clamps and hub screw"
 
 # --- MHA-CH-13-TL-01 rocker-strap sub-plate (cad/process/ch_rocker_strap_tl_sub_plate/plan.toml) ---
 # The 1/8 in carbide end mill on 6061 (fence notches, clamp pockets): The
@@ -308,5 +308,3 @@ description = "6061-T6511 aluminium, flat bar, 1/2 x 1 in, 24 in length"
 description = "6061-T6511 aluminium, flat bar, 1 x 3 in"
 [stock.6061-flat-5-8x4]
 description = "6061 aluminium, flat bar, 5/8 x 4 in"
-[stock.6061-round-9-16]
-description = "6061-T6511 aluminium, round bar, 9/16 in"

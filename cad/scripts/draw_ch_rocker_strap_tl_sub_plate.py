@@ -356,8 +356,8 @@ def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
     (part 7, printed first) the drill's Ø, DRILL and the native extent, then
     the thread on the same extent (spec.HUB_THREAD_ROW: the drill is the
     #10-32's, its thread cosmetic); the counterbore row (part 5, Ø and depth
-    as native variables) closing with the plug it holds; the thread's
-    stated shortfall below (part 8, rule 20). Four rows, the audit's limit."""
+    as native variables) as the wizard writes it; the thread's stated
+    shortfall below (part 8, rule 20). Four rows, the audit's limit."""
     if set(definitions) != {5, 6, 7, 8}:
         raise RuntimeError(f"unexpected hub hole callout parts: {definitions!r}")
     joined = "\n".join(definitions.values())
@@ -382,7 +382,6 @@ def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
             _THRU_TOKEN,
             f"{DRILL_PROCESS} {_THRU_TOKEN}\n{spec.HUB_THREAD_ROW} {_THRU_TOKEN}",
         ),
-        cbore[0]: f"{definitions[cbore[0]].rstrip()} {spec.HUB_CBORE_MATE}",
         8: (
             f"{below}\n{spec.HUB_ENGAGEMENT_STATEMENT}"
             if below
@@ -693,7 +692,6 @@ requirement(
             ("HUB_CBORE_DEPTH", "HUB_CBORE_BAND", "HUB_HOLE_SPEC", _HUB_CALLOUT),
         ),
         "floor_z": (spec.COUNTERBORE_FLOOR_Z, ("COUNTERBORE_FLOOR_Z",)),
-        "holds": (spec.PLUG_NUMBER, ("PLUG_NUMBER",)),
     },
     precision={
         "x": _P["HubX"],
@@ -1068,11 +1066,7 @@ def _hub_hole_callout(adapter: Any, top: Any) -> str:
     )
     if resolved.count(DRILL_PROCESS) != 1 or any(
         row not in resolved
-        for row in (
-            spec.HUB_THREAD_ROW,
-            spec.HUB_CBORE_MATE,
-            spec.HUB_ENGAGEMENT_STATEMENT,
-        )
+        for row in (spec.HUB_THREAD_ROW, spec.HUB_ENGAGEMENT_STATEMENT)
     ):
         raise RuntimeError(f"{label} callout text did not resolve: {resolved!r}")
     set_hole_callout_precision(

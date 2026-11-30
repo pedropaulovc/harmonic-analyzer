@@ -645,14 +645,13 @@ feed_unit = "in/min"
 range_mm = [6.5278, 6.6294]
 resolution_mm = 0.00254
 
-# --- 1/4-20 tapping (fr, dt, mg plans) and the MHA-CH-13-TL-02 hub plug's bore ---
+# --- 1/4-20 tapping (fr, dt, mg plans) ---
 
 # The 1/4-20 tap's drill: #7 (.201 in) is a member of the owned 115-piece
 # index (number drills #1-#60 among its 115, as jig-drill-11-32); nominal ×
 # 25.4. The 1/4-20 tap is owned (cad/config/shop-equipment/
 # tools.jig-tap-1-4-20-plug). The rocker-strap sub-plate's hub hole no longer
-# uses either (owner ruling 2026-11-23: #10-32, drill-21 and tap-10-32-plug);
-# its hub plug's bore is the #7 drill.
+# uses either (owner ruling 2026-11-23: #10-32, drill-21 and tap-10-32-plug).
 [tools.jig-drill-7]
 description = "#7 (.201 in) drill, 115-piece index"
 diameter_mm = 5.1054
@@ -772,6 +771,11 @@ description = "Torque wrench covering 20 N·m (15 ft·lb)"
 short = "torque wrench"
 [tools.hex-bit-5mm]  # inventory tools.hex-bit-5mm (on hand); the stepped saw arbor's M8 countersunk screw
 description = "5 mm hex bit for the torque wrench"
+[tools.torque-screwdriver]  # inventory tools.torque-screwdriver (to order); the MHA-CH-13-TL-VN-50 clamp screws at 6 in-lb
+description = "Torque screwdriver, 2-12 in-lb, 1/4 in hex drive"
+short = "torque screwdriver"
+[tools.hex-bit-3-32]  # inventory tools.hex-bit-3-32 (to order); the Pitbull clamps' #4-40 socket head screws
+description = "3/32 in hex bit, 1/4 in hex shank, for the torque screwdriver"
 [tools.gear-cutter-arbor-7-8]  # F-arbor-7-8
 description = "7/8 stub arbor, 3/4 straight shank"
 [tools.gear-cutters-48dp-20pa]  # F-gear-cutter-10-289-481 to -488

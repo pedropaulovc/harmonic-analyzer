@@ -5,9 +5,9 @@ PURE DATA, no SolidWorks/COM and no drawing imports. Shop tooling (owner ask
 13 in length of the owned 1/2 x 6 in 6061-T6511 flat milled to a 3.00 in
 strip, its fence and end stop milled integral with it (the top is milled down
 round them). Four Mitee-Bite Pitbull edge clamps MHA-CH-13-TL-VN-50 sit in
-pockets with #4-40 taps; the hub plug MHA-CH-13-TL-02 sits in the hub
-counterbore, and the #10-32 hub screw MHA-CH-13-TL-VN-51 runs into the tap
-under it (owner ruling 2026-11-17).
+pockets with #4-40 taps; the #10-32 hub screw MHA-CH-13-TL-VN-51 runs into
+the tap under the hub counterbore, the drill's and reamer's relief (owner
+rulings 2026-11-17 and 2026-11-30).
 
 Model frame = the strap programs' G54 (``cad/process/ch_rocker_strap``):
 X0 the end stop's face, Y0 the fence's face, Z0 the plate top the strap's
@@ -103,31 +103,47 @@ if CORNER_CUTTER_RADIUS > CORNER_RADIUS:
 CLAMP_STATIONS: tuple[float, ...] = (25.4, 107.95, 196.85, 279.4)
 POCKET_LENGTH = 14.224  # .56 along X
 # The pocket's back wall seats the clamp's heel; its knife reaches the blank's
-# edge at C = .375 from it. Explicit band (shop table: a milled step <= 6 in
-# from its datum, +/-.002): the clamp fits and grips only while the wall less
-# the blank's width lies within its .0075 total throw of C (Mitee-Bite
-# PITBULL-INST-0426), which the title block's +/-.005 alone overruns
-# (necessity register N-02).
-POCKET_BACK_WALL_Y = -47.625  # 1.875 from Y0
+# edge C = .375 in front of it. Explicit band (shop table: a milled step
+# <= 6 in from its datum, +/-.002): the clamp fits only while the wall less
+# the blank's width is at least C and grips while that excess stays inside
+# its .0075 total throw (Mitee-Bite PITBULL-INST-0426), which the title
+# block's +/-.005 alone overruns (necessity register N-02). Owner ruling
+# 2026-11-30 (#3730, option B): "wall 1.877 +/-.002 ... use a shim if
+# needed": the wall sits .002 past C so the low limit still admits the
+# clamp on a full-width bar, and a bar narrow enough to leave the knife
+# more than the strap plan's clamp_knife_gap_max_in off its edge gets a
+# feeler-leaf shim behind the clamp's heel.
+POCKET_BACK_WALL_Y = -47.6758  # 1.877 from Y0
 POCKET_BACK_WALL_TOL = 0.0508  # +/-.002
 # The near wall: the blank's edge line (the 1.50 in blank against the fence).
 BLANK_EDGE_Y = -38.1  # 1.50
 POCKET_NEAR_WALL_Y = BLANK_EDGE_Y
 POCKET_DEPTH = 3.556  # .140 from Z0: Pitbull B
 POCKET_FLOOR_Z = PLATE_TOP_Z - POCKET_DEPTH
-# The clamp's screw: A = .150 in front of the blank's edge (1.650 from Y0).
-CLAMP_SCREW_Y = -41.91
+# The clamp's screw (owner ruling 2026-11-30: the tap at the wall less .212,
+# at .XX): 1.66 from Y0, the .XX value whose whole band keeps the screw in
+# the clamp's slot (asserted below).
+CLAMP_SCREW_Y = -42.164
 CLAMP_TAP_THREAD = "#4-40"
 CLAMP_TAP_SPEC = HoleSpec("tapped", CLAMP_TAP_THREAD, end="through_all")
 CLAMP_TAP_DRILL = TAP_DRILL_MM[CLAMP_TAP_THREAD]  # #43, .089
 # The clamp as the catalogue gives it (Mitee-Bite 26000: A .150, B .140,
-# C .375, F .375 body width), mirrored from the TL-VN-50 contract.
+# C .375, F .375 body width, .0075 total throw; its through slot .130 wide
+# running .030 from the screw axis toward the heel, the #4-40's major
+# .112), mirrored from the TL-VN-50 contract.
 CLAMP_A = 3.81
 CLAMP_B = 3.556
 CLAMP_C = 9.525
 CLAMP_BODY_WIDTH = 9.525
+CLAMP_THROW = 0.1905
+CLAMP_SLOT_DIA = 3.302
+CLAMP_SLOT_TRAVEL = 0.762
+CLAMP_SCREW_MAJOR = 2.8448
+# The strap's bar: 1-1/2 in cold-finished 1018 flat, width +.000/-.004
+# (ASTM A108; #3730).
+BLANK_WIDTH_UNDER = 0.1016
 
-# --- Hub counterbore and tap (TL-02 plug, TL-VN-51 screw) ---------------------------
+# --- Hub counterbore and tap (TL-VN-51 screw) ----------------------------------------
 # The hub hole's position carries the shop table's +/-.002 for a milled step:
 # the hub screw stands in its tap and centres the washer TL-VN-52, which the
 # strap's outline program keeps its cutter clear of round its own hub centre,
@@ -266,13 +282,36 @@ POCKET_END_CLEARANCE = (
 ) / 2.0
 if POCKET_END_CLEARANCE <= 0.25:
     raise AssertionError("the clamp pocket does not clear the clamp body's corners")
-# Heel on the back wall, the knife reaches the blank's edge; the depth is B.
-if abs(POCKET_BACK_WALL_Y + CLAMP_C - BLANK_EDGE_Y) > 1e-9:
-    raise AssertionError(
-        "the pocket's back wall does not put the knife on the blank edge"
-    )
-if abs(BLANK_EDGE_Y - CLAMP_A - CLAMP_SCREW_Y) > 1e-9:
-    raise AssertionError("the clamp tap is not A in front of the blank edge")
+# Heel on the back wall: on a full-width bar at the wall's low limit the
+# knife just reaches the blank's edge (the clamp drops in); at the wall's
+# high limit on the narrowest bar it stands CLAMP_GAP_MAX off it, the most a
+# feeler reading ever finds (the fixture sheet's shim rule takes it:
+# ch_rocker_strap_tl_fixture_spec).
+CLAMP_GAP_MIN = -(POCKET_BACK_WALL_Y + POCKET_BACK_WALL_TOL) - CLAMP_C + BLANK_EDGE_Y
+CLAMP_GAP_MAX = (
+    -(POCKET_BACK_WALL_Y - POCKET_BACK_WALL_TOL)
+    - CLAMP_C
+    + BLANK_EDGE_Y
+    + BLANK_WIDTH_UNDER
+)  # .008
+if CLAMP_GAP_MIN < -1e-9:
+    raise AssertionError("the pocket's back wall does not admit the clamp")
+# The clamp's screw in its slot. Heel on the wall, the slot's axis end
+# stands C - A in front of the wall; thrown, the clamp moves toward the
+# fence by at most its throw past the narrowest blank's edge. The tap's .XX
+# band keeps the screw inside the slot from its fence end (play only) to
+# its heel end (play plus travel) at every limit.
+_SLOT_PLAY = (CLAMP_SLOT_DIA - CLAMP_SCREW_MAJOR) / 2.0
+_SCREW_TOWARD_HEEL_MIN = (
+    (POCKET_BACK_WALL_Y - POCKET_BACK_WALL_TOL) + (CLAMP_C - CLAMP_A)
+) - (CLAMP_SCREW_Y + XX)
+_SCREW_TOWARD_HEEL_MAX = (
+    (BLANK_EDGE_Y + BLANK_WIDTH_UNDER - CLAMP_A + CLAMP_THROW) - (CLAMP_SCREW_Y - XX)
+)
+if _SCREW_TOWARD_HEEL_MIN < -_SLOT_PLAY - 1e-9:
+    raise AssertionError("the clamp tap binds the screw at the slot's fence end")
+if _SCREW_TOWARD_HEEL_MAX > CLAMP_SLOT_TRAVEL + _SLOT_PLAY + 1e-9:
+    raise AssertionError("the clamp tap binds the screw at the slot's heel end")
 if POCKET_DEPTH != CLAMP_B:
     raise AssertionError("the clamp pocket's depth is not the clamp's B")
 
@@ -545,7 +584,6 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
 }
 HUB_CALLOUT_PLACES = 3
 CLAMP_NUMBER = "TL-VN-50"
-PLUG_NUMBER = "TL-02"
 STRAP_NUMBER = "MHA-CH-13"
 # The fence height's three-place reason holds only at .XXX (rule 3), checked
 # here: its top stays at or under the shop record's .079 (FENCE_TOP_LIMIT),
@@ -556,11 +594,11 @@ STRAP_NUMBER = "MHA-CH-13"
 FENCE_TOP_LIMIT = 0.079 * INCH
 if not FENCE_HEIGHT + XXX <= FENCE_TOP_LIMIT + 1e-9 < FENCE_HEIGHT + XX:
     raise AssertionError("the fence height's third place is not what holds .079")
-# The pocket's tight back-wall location (1.875 +/-.002) and its depth both
+# The pocket's tight back-wall location (1.877 +/-.002) and its depth both
 # serve the clamp's seat, so the clamp is named once, on one numbered note
 # both dimensions flag (rule 4: one feature with several tight dimensions
 # names its mate once; rule 7: SEE NOTE n links it; machinist review mr7:
-# named only on the depth, the 1.875's mate read as missing). Rule 4 names
+# named only on the depth, the back wall's mate read as missing). Rule 4 names
 # the fit: the back wall locates the clamp's heel and the floor its height,
 # so the clamp sits on a locating fit (machinist review r23: "SEAT" is no
 # standard fit name).
@@ -574,9 +612,9 @@ DIMENSION_CALLOUTS: dict[str, str] = {
 }
 # The taps' native callouts: DRILL after the drill's Ø, the clamp taps'
 # count. The hub hole's, four rows (the audit's limit): its drill, its
-# thread, its counterbore with the plug it holds (the plug floats in it, so
-# no fit is named: #3713), the thread's stated shortfall.
+# thread, its counterbore (the drill's and reamer's relief, with nothing in
+# it since the hub plug's retirement, owner ruling 2026-11-30), the thread's
+# stated shortfall.
 CLAMP_TAP_COUNT = f"{POCKET_COUNT}X"
-HUB_CBORE_MATE = f"FOR {PLUG_NUMBER}"
 DRAWING_NOTES = ""
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:4"

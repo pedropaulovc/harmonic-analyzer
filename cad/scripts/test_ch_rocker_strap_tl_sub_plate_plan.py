@@ -76,11 +76,14 @@ def test_shop_record_names_this_plate_and_its_clamps_pocket() -> None:
     clamp = fixtures["edge-clamps-low-profile"]
     assert clamp["slot_depth_mm"] == spec.POCKET_DEPTH == spec.CLAMP_B
     assert clamp["slot_width_mm"] == spec.CLAMP_C
-    assert clamp["slot_width_mm"] == pytest.approx(
-        spec.POCKET_NEAR_WALL_Y - spec.POCKET_BACK_WALL_Y
-    )
     assert clamp["screw_from_work_edge_mm"] == spec.CLAMP_A
-    assert clamp["screw_from_work_edge_mm"] == pytest.approx(
-        spec.BLANK_EDGE_Y - spec.CLAMP_SCREW_Y
+    # Owner ruling 2026-11-30 (#3730, option B): the pocket .002 over the
+    # catalogue's C and the tap at 1.66, .010 past its A; the clamp's slot
+    # takes the difference (asserted in the spec).
+    assert spec.POCKET_NEAR_WALL_Y - spec.POCKET_BACK_WALL_Y == pytest.approx(
+        clamp["slot_width_mm"] + 0.0508
+    )
+    assert spec.BLANK_EDGE_Y - spec.CLAMP_SCREW_Y == pytest.approx(
+        clamp["screw_from_work_edge_mm"] + 0.254
     )
     assert clamp["min_clamp_height_mm"] == PLAN["clamp_height_mm"]

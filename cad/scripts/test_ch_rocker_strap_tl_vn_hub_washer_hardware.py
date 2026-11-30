@@ -21,7 +21,6 @@ import _mcmaster_91255a267 as screw
 import build_ch_rocker_strap_tl_vn_hub_washer as part
 import ch_rocker_hub_fit
 import ch_rocker_strap_spec as strap
-import ch_rocker_strap_tl_hub_plug_spec as plug
 import ch_rocker_strap_tl_sub_plate_spec as plate
 import ch_rocker_strap_tl_vn_hub_washer_spec as spec
 import hardware_schedule
@@ -108,8 +107,6 @@ def test_mirrors_agree_with_their_authorities() -> None:
         strap.HOLE_DIA + ch_rocker_hub_fit.STRAP_HOLE_BAND[0]
     )
     assert spec.HUB_LOCATION_TOL == plate.HUB_LOCATION_TOL
-    assert plug.COUNTERBORE_LOCATION_TOL == plate.HUB_LOCATION_TOL
-    assert plug.WASHER_NUMBER == spec.PART_NUMBER
     assert part.SKU == spec.SKU
     # The selection limits' copies: the strap traveler and the fixture record.
     assert plan["washer_od_max_mm"] == pytest.approx(spec.SELECT_OD_MAX)

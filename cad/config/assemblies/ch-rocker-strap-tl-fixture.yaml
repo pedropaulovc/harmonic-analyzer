@@ -3,8 +3,7 @@ number: MHA-CH-13-TL-00
 # through cad/scripts/_assembly_contract.py. A shop fixture (2026-11-17 owner
 # ask): it never enters a machine assembly or BOM. Its components are the
 # sub-plate ch-rocker-strap-tl-sub-plate (MHA-CH-13-TL-01, fence and end stop
-# integral), the hub plug ch-rocker-strap-tl-hub-plug (MHA-CH-13-TL-02), the
-# hub washer ch-rocker-strap-tl-vn-hub-washer (MHA-CH-13-TL-VN-52, McMaster
+# integral), the hub washer ch-rocker-strap-tl-vn-hub-washer (MHA-CH-13-TL-VN-52, McMaster
 # 96659A104, one picked by measurement; owner ruling 2026-11-23), four edge
 # clamps ch-rocker-strap-tl-vn-edge-clamp (MHA-CH-13-TL-VN-50, Mitee-Bite
 # Pitbull 26000 with its 4-40 screw) and the hub screw

@@ -31,6 +31,17 @@
 # The reading is the shop's flatness/parallelism row (.001 total, lever test
 # indicator). Kept by the panel review of 2026-11-30 (TlRockerStrapFixture),
 # precedent: N-01 above, a .001 indicator setting on the same sheet.
+#
+# N-03: the knife-gap feeler check (sheet 2, step 16; strap plan
+# clamp_knife_gap_max_in). Each Pitbull 26000 (TL-VN-50) grips only within
+# its .0075 total throw past the point its knife meets the blank's edge
+# (PITBULL-INST-0426); the pocket's back wall (1.877 +/-.002, owner ruling
+# 2026-11-30, #3730) on a 1.496-1.500 bar leaves that knife 0-.008 off the
+# edge, heel on the wall. A .004 leaf that does not enter leaves at least
+# .0035 of throw for the knife to bite and hold; a gap the leaf enters is
+# shimmed (owner: "use a shim if needed"). At the title block's .010 the
+# check would pass a clamp with no throw left at all. Kept by owner ruling
+# 2026-11-30 (the shim and its feeler reading).
 necessity:
   - id: N-01
     feature: "sheet 1, fitting step 7: CHECK: THE INDICATOR READS WITHIN .001 (fence along X)"
@@ -42,3 +53,8 @@ necessity:
     kind: gap
     reason: "plate-top tilt wedges the MHA-CH-13 .098 +/-.001 thickness"
     source: "ch_rocker_arm_spec.ARM_THICKNESS and its +/-.001 band (MHA-CH-13 sliding fit in MHA-CH-03); the strap plan's plate_top_sweep_max_in: face 2 is cut on face 1 lying on the plate top, so the top's run-out over 12 in is the strap's end-to-end thickness wedge"
+  - id: N-03
+    feature: "sheet 2, step 16: CHECK: ... A .004 FEELER LEAF DOES NOT ENTER AT ITS CLAMPING EDGE"
+    kind: bought_seat
+    reason: "MHA-CH-13-TL-VN-50 grips only inside its .0075 throw"
+    source: "Mitee-Bite PITBULL-INST-0426 (26000: C .375, throw .0075); ch_rocker_strap_tl_sub_plate_spec.CLAMP_THROW and CLAMP_GAP_MAX (.008); ch_rocker_strap_tl_fixture_spec.KNIFE_GAP_MAX_IN and SHIM_UNDER_IN"

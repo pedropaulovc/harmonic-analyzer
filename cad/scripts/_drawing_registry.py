@@ -303,13 +303,6 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
-        name="ch_rocker_strap_tl_hub_plug",
-        part="ch_rocker_strap_tl_hub_plug",
-        artifact_stem="ch-rocker-strap-tl-hub-plug",
-        script_name="draw_ch_rocker_strap_tl_hub_plug.py",
-        layout=DrawingLayout.LANDSCAPE,
-    ),
-    DrawingSpec(
         name="ch_rocker_strap_tl_vn_edge_clamp",
         part="ch_rocker_strap_tl_vn_edge_clamp",
         artifact_stem="ch-rocker-strap-tl-vn-edge-clamp",

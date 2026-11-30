@@ -495,8 +495,8 @@ milling_cuts = [
   { name = "right notch", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = "{{cad.notch_right_beam_x_mm}}" },
 ]
 
-# T2's straight plunges: each pocket level starts with one at the pocket's
-# centre, each right-notch level at the notch's closed end, and the hub
+# T2's straight plunges: each pocket level starts with one on the pocket's
+# first lane, each right-notch level at the notch's closed end, and the hub
 # tap's spot is one; half the setting's chip load.
 [[setups.operations]]
 fluid = "mill"
@@ -519,7 +519,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's centre line, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}: the ring cuts the full cutter width on the long legs. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}: the ring cuts the full cutter width on the long legs. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },

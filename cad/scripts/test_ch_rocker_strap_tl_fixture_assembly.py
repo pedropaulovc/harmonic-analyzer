@@ -42,6 +42,8 @@ def test_mirrors_agree_with_the_strap_plan_and_the_rocker_arm(plan: dict) -> Non
     assert spec.CLAMP_TORQUE_IN_LB == pytest.approx(plan["clamp_torque_in_lb"])
     assert spec.FENCE_READING_IN == plan["fence_sweep_max_in"]
     assert spec.PLATE_TOP_READING_IN == plan["plate_top_sweep_max_in"]
+    assert spec.KNIFE_GAP_MAX_IN == plan["clamp_knife_gap_max_in"]
+    assert spec.SHIM_UNDER_IN == plan["clamp_shim_under_in"]
     assert plan["parallel_height_mm"] == pytest.approx(1.0 * INCH)
     assert "ON 1.00 IN PARALLELS" in spec.ASSEMBLY_STEPS.replace("\n", " ")
     assert spec.STRAP_THICKNESS == pytest.approx(arm.ARM_THICKNESS)
@@ -83,7 +85,11 @@ def test_interference_literals_match_the_parts() -> None:
         (plate.HUB_THREAD_MAJOR, plate.HUB_TAP_DRILL)
     )
     assert spec.hub_screw.MAJOR_DIA == pytest.approx(plate.HUB_THREAD_MAJOR)
-    assert spec.plug.BORE_DIA > spec.hub_screw.MAJOR_DIA
+    # The plate's mirrors of the clamp's catalogue (throw, slot, screw).
+    assert plate.CLAMP_SLOT_DIA == pytest.approx(spec.clamp.THROUGH_SLOT_DIA)
+    assert plate.CLAMP_SLOT_TRAVEL == pytest.approx(spec.clamp.SLOT_TRAVEL)
+    assert plate.CLAMP_SCREW_MAJOR == pytest.approx(spec.clamp.SCREW_MAJOR_DIA)
+    assert plate.CLAMP_THROW == pytest.approx(0.0075 * INCH)
     assert spec.washer.BORE_DIA > spec.hub_screw.MAJOR_DIA
     assert interference.CLAMP_SCREW_THREAD[1] == pytest.approx(0.089 * INCH)
     # Each screw reaches through the plate's underside, so its engaged length
@@ -173,11 +179,8 @@ def test_every_step_prints_in_at_most_six_lines() -> None:
 
 def test_exploded_items_clear_what_they_go_on() -> None:
     offsets = drawing.EXPLODE_OFFSETS_MM
-    plug_bottom = spec.PLUG_POSITION[2] + offsets[spec.PLUG][2]
-    assert plug_bottom >= spec.plate.FENCE_HEIGHT
-    plug_top = plug_bottom + spec.plug.OVERALL_LENGTH
     washer_bottom = spec.WASHER_POSITION[2] + offsets[spec.WASHER][2]
-    assert washer_bottom > plug_top
+    assert washer_bottom >= spec.plate.FENCE_HEIGHT
     screw_tip = spec.SCREW_POSITION[2] + offsets[spec.SCREW][2] - spec.HUB_SCREW_LENGTH
     assert screw_tip > washer_bottom + spec.washer.THICKNESS
     clamp_tip = (

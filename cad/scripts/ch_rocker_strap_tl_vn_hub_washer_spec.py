@@ -143,7 +143,7 @@ if not REACH_CENTRED_MAX <= PLAN_FLANGE_DIA / 2.0 + 1e-9:
 # the play, the runout and the tapped hole's offset from the programs' hub
 # centre, measured from the largest hub hole's edge. The hub hole lies at
 # that centre: the fence and end stop locate the blank as they did when it
-# was drilled (MHA-CH-13-TL-02 only floats in its counterbore).
+# was drilled.
 BEARING_LAND_CENTRED_MIN = (SELECT_OD_MIN - STRAP_HOLE_DIA_MAX) / 2.0  # 1.200
 BEARING_LAND_MIN = (
     BEARING_LAND_CENTRED_MIN - RADIAL_PLAY_MAX - RUNOUT_MAX - SCREW_AXIS_ERROR_MAX

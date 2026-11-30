@@ -2,8 +2,8 @@
 # (owner ruling 2026-11-17). Route, owner-chosen: 12 in blanks sawn from the
 # 1/8 x 1-1/2 in 1018 CF flat (OnlineMetals 4807), 20 off; a shop-made 6061
 # sub-plate gripped in the PM vise carries a fixed fence (Y0), an end stop (X0)
-# and four Mitee-Bite Pitbull 26000 edge clamps (to buy). The sub-plate, hub
-# plug, bought washer, clamps and hub screw are the fixture MHA-CH-13-TL-00, made
+# and four Mitee-Bite Pitbull 26000 edge clamps (to buy). The sub-plate,
+# bought washer, clamps and hub screw are the fixture MHA-CH-13-TL-00, made
 # beforehand to its drawings (cad/config/shop-equipment/
 # fixtures.strap-*); this traveler cuts only the strap. Per the part
 # registry's process text (cad/config/parts/ch-rocker-strap.yaml): rough both
@@ -14,7 +14,7 @@
 # bonded to the plate on blue painter's tape on both faces with CA glue
 # between (owner ruling 2026-11-23, R1: "for tape isnt it possible to use blue
 # painters tape on both sides and ca glue between them") and screwed down
-# through the reamed hub hole over a plug in the plate's counterbore; the
+# through the reamed hub hole over the plate's empty counterbore; the
 # edge clamps are taken out, since once the cut is through they would push
 # loose waste into the cutter, and the plate's tape runs over their pockets.
 # No tape is under the blank while its faces are
@@ -119,8 +119,21 @@ clamp_4_x_mm = 279.4
 # Clamp screw torque, reduced from the maker's 1.3 ft-lb maximum so the edge
 # load does not bow a .098 in strip off the plate (owner-adopted estimate,
 # 0.5 ft-lb, no source: confirm on the first article), printed in in-lb for
-# the torque screwdriver.
+# the torque screwdriver (owner ruling 2026-11-30: buy a 2-12 in-lb one,
+# tools.torque-screwdriver, with a 3/32 hex bit).
 clamp_torque_in_lb = 6
+# Each clamp's knife against the seated blank's edge, heel on the pocket's
+# back wall, screw finger tight: a leaf of clamp_knife_gap_max_in must not
+# enter, leaving the clamp most of its .0075 throw to bite with. A gap the
+# leaf enters is shimmed behind the heel with a piece of the feeler leaf
+# clamp_shim_under_in thinner than the thickest that enters (owner ruling
+# 2026-11-30, #3730: "wall 1.877 +/-.002 ... use a shim if needed"; the
+# fixture sheet mirrors both, ch_rocker_strap_tl_fixture_spec
+# KNIFE_GAP_MAX_IN and SHIM_UNDER_IN; why .004: the fixture's necessity
+# register, N-03). The piece is .13 tall, under the .140 pocket's top, and
+# .37 long, the clamp's width.
+clamp_knife_gap_max_in = 0.004
+clamp_shim_under_in = 0.002
 # Sub-plate MHA-CH-13-TL-01 (drawing ch_rocker_strap_tl_sub_plate), 13 × 3 ×
 # .490 in 6061: top flat and parallel to its drawing, with an integral fence
 # along its back and an end stop at the blank's left end standing .074 ±.005
@@ -159,8 +172,8 @@ plate_top_sweep_max_in = 0.001
 # #10-32 tapped hole through its floor. In ch-rocker-strap-03-finish-face-2-hub it is the relief the drill
 # and reamer run into: their tips stop relief_floor_clearance_mm above its
 # floor (25/64 drill: 118° point 2.98 mm long, so its full diameter is 1.0 mm
-# through the strap; the reamer's lead likewise). In ch-rocker-strap-04-outline the hub plug sits in
-# it. The hub hole may be drilled x_stop_tolerance_mm off the counterbore's
+# through the strap; the reamer's lead likewise). In ch-rocker-strap-04-outline it
+# stays empty (the hub plug TL-02 retired, owner ruling 2026-11-30). The hub hole may be drilled x_stop_tolerance_mm off the counterbore's
 # centre (setting X0 and Y0, and the fixture's own error): the author's
 # allowance, no source; Ø12.7 leaves 1.26 mm round the hub hole.
 hub_relief_dia_mm = 12.7
@@ -169,8 +182,8 @@ relief_floor_clearance_mm = 0.5
 x_stop_tolerance_mm = 0.5
 drill_tip_z_mm = -4.0
 ream_tip_z_mm = -4.0
-# Outline hold-down (fixture assembly MHA-CH-13-TL-00): the hub plug TL-02 in
-# the counterbore, its pilot slipping into the reamed hub hole, the washer
+# Outline hold-down (fixture assembly MHA-CH-13-TL-00): the reamed hub hole
+# over the empty counterbore, the washer
 # TL-VN-52 over the hole and the #10-32 × 5/8 button-head screw TL-VN-51
 # (McMaster 91255A267) through both into the plate. Owner ruling 2026-11-23:
 # "change the screw to #10-32. The sub-plate's tapped hole becomes #10-32 and
@@ -361,7 +374,7 @@ ref = "jig-files"
 id = "fixture"
 name = "Fixture MHA-CH-13-TL-00"
 ref = "strap-sub-plate"
-description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, hub plug TL-02, hub washer TL-VN-52 (a #10 SAE washer, McMaster 96659A104, picked by measurement in Setup 2), 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51 (McMaster 91255A267)"
+description = "Fixture MHA-CH-13-TL-00, made beforehand to its drawings: sub-plate TL-01, hub washer TL-VN-52 (a #10 SAE washer, McMaster 96659A104, picked by measurement in Setup 2), 4 Mitee-Bite Pitbull 26000 4-40 edge clamps TL-VN-50, #10-32 × 5/8 button-head screw TL-VN-51 (McMaster 91255A267)"
 [[tools]]
 id = "tape"
 name = "Blue painter's tape"
@@ -401,6 +414,18 @@ ref = "sharpening-stone-two-grit"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+[[tools]]
+id = "torque-driver"
+name = "Torque screwdriver, 2-12 in-lb"
+ref = "torque-screwdriver"
+[[tools]]
+id = "hex-bit"
+name = "3/32 hex bit"
+ref = "hex-bit-3-32"
+[[tools]]
+id = "junior-hacksaw"
+name = "Junior hacksaw"
+ref = "junior-hacksaw"
 
 [[setups]]
 machine_kind = "other"
@@ -426,7 +451,7 @@ feed = "saw arm lowered by hand"
 [[setups]]
 machine_kind = "other"
 title = "Rough both faces on the sub-plate"
-uses = ["feelers", "dti", "fixture", "pin-gauges", "probe"]
+uses = ["feelers", "dti", "fixture", "pin-gauges", "probe", "torque-driver", "hex-bit", "junior-hacksaw"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -495,7 +520,19 @@ steps = [
 [[setups.operations]]
 steps = [
   { kind = "check", text = "Per blank: mic it, {{process.blank_thickness_in:.3dot}} nominal, every reading {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, else stop." },
-  { kind = "action", text = "Lay it on the plate, the end mark at the right: the face up now is face 1. One long edge on the fence, the left end on the end stop; clamp, the blank held flat." },
+  { kind = "action", text = "Lay it on the plate, the end mark at the right: the face up now is face 1. One long edge on the fence, the left end on the end stop. Each clamp's back on its pocket wall, its screw finger tight." },
+]
+
+# The knife-gap check and its shim: the parameters' clamp_knife_gap_max_in.
+[[setups.operations]]
+steps = [
+  { kind = "check", text = "Each clamp, its back on the pocket wall: a {{process.clamp_knife_gap_max_in:.3dot}} feeler leaf does not enter between its knife and the blank's edge." },
+  { kind = "stop", text = "A leaf enters: find the thickest that enters. Saw a .13 × .37 piece off the tip of the leaf {{process.clamp_shim_under_in:.3dot}} thinner with the junior hacksaw, the leaf held between two scraps in the bench vise; stone the burr off. Stand it between that clamp's back and the pocket wall, below the plate top, and check again." },
+]
+
+[[setups.operations]]
+steps = [
+  { kind = "action", text = "Tighten each clamp screw to {{process.clamp_torque_in_lb:g}} in-lb with the torque screwdriver and the 3/32 hex bit, the middle two first, the blank held flat." },
   { kind = "check", text = "First blank, clamped: each clamp nose ≤ {{process.fence_height_mm:in.3dot}} above the plate (calipers' depth rod)." },
   { kind = "stop", text = "A nose over: clean that pocket's floor, reseat the clamp and check again." },
 ]
@@ -514,7 +551,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Reseat; finish the first face"
-uses = ["fixture"]
+uses = ["fixture", "torque-driver", "hex-bit"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -542,7 +579,7 @@ milling_cuts = [
 [[setups]]
 machine_kind = "other"
 title = "Finish the second face; hub hole"
-uses = ["feelers", "fixture", "pin-gauges"]
+uses = ["feelers", "fixture", "pin-gauges", "torque-driver", "hex-bit"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -571,7 +608,7 @@ milling_cuts = [
 # The reseat follows the check: prechips prints an op's Check after its
 # work, so it is the next op.
 # The hub hole is drilled where the fence and end stop put the blank, and
-# ch-rocker-strap-04-outline puts it back there to cut the outline round it (the plug only floats,
+# ch-rocker-strap-04-outline puts it back there to cut the outline round it (nothing in the counterbore locates it,
 # #3713; delegated ruling 2026-11-26 (Main), no precedent; owner review
 # #2144 (D55)): both seats are proved by the same .002 leaf, so the hole sits
 # on the outline's centre within .002 each way (the outline's profile band is
@@ -657,12 +694,12 @@ uses = ["stone", "feelers", "tape", "ca-glue", "gauge-blocks", "fixture", "ca-ac
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the hub plug TL-02's pilot in the plate's counterbore (tape cut away there), the same long edge against the fence and the end mark on the end stop, as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps out of their pockets."
+holding = "Blank bonded to the plate under its whole face: blue painter's tape on the plate and on the blank's face 1, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, miked). Face 1 down, the reamed hub hole over the plate's empty counterbore (tape cut away there), the same long edge against the fence and the end mark on the end stop, as in ch-rocker-strap-03-finish-face-2-hub; screwed down at the hub: the #10-32 × 5/8 button-head screw TL-VN-51 through the marked washer TL-VN-52, centred by eye, into the plate. Edge clamps out of their pockets."
 # Re-homed with a blank bonded on: the fence face is notched back outside
 # X .92-11.08 (ch_rocker_strap_tl_sub_plate_spec), so all the face Y0 is
-# set on lies behind the blank, and the captive hub plug TL-02's pilot fills
-# the hub hole (Codjiflo #3876 r1): no zero is probed through the blank.
-datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square; the plug only floats in the counterbore. After homing again with the blank bonded on, or the plate moved under it: X0 and Y0 cannot be checked with it on (it covers the fence's and the end stop's faces, and the hub plug fills its hub hole). Peel the blank off, set all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
+# set on lies behind the blank, and the bonded blank covers the hub
+# counterbore (Codjiflo #3876 r1): no zero is probed through the blank.
+datum = "Program ch-rocker-strap-04-outline. `G54` unchanged: Y0 fence, X0 end stop; Z0 the plate top; the file works {{process.tape_stack_mm:in.3dot}} above it for the tape stack (blue tape, CA glue, blue tape). The fence and the end stop put the hub hole back at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, where ch-rocker-strap-03-finish-face-2-hub drilled it, and set the blank square. After homing again with the blank bonded on, or the plate moved under it: X0 and Y0 cannot be checked with it on (it covers the fence's and the end stop's faces). Peel the blank off, set all three zeros again on the bare plate as Setup 2 does, then re-tape and re-bond it from the degrease."
 diagram = { file = "diagrams/outline.svg", alt = "Plan of the sub-plate: blank bonded to the plate (blue tape, CA glue, blue tape) against the fence, no edge clamps; screw and washer at the hub hole; the fence notched under both tips of the strap; the 1/8 in end mill's slot runs round the whole outline, top arc toward the fence." }
 # Top: the strap on the thickest stack; deepest: the through cut stops in
 # the stack, above the plate top.
@@ -671,7 +708,7 @@ vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.p
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "blank", kind = "part", area_mm2 = "{{cad.blank_bond_area_mm2}}", width_mm = "{{cad.blank_width_mm}}" }] } }
 
 # The drill and reamer leave their exit burr on face 1, which seats on the
-# tape and the plug pilot next: it comes off here, the edges kept sharp.
+# tape next: it comes off here, the edges kept sharp.
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Per blank. Rub each face of the reamed blank flat across the hub hole on the 320-grit face of the two-grit sharpening stone: the burr off, both edges left sharp." },
@@ -685,11 +722,11 @@ steps = [
 # blank's own thickness, miked first.
 # The clamps come out before the plate is taped (its second strip runs over
 # their pockets), and the counterbore, Setup 4's chip and oil sump, is
-# cleaned before the plug drops in (panel review 2026-11-30).
+# cleaned (panel review 2026-11-30).
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Mic the blank's thickness at both ends and at mid-length beside the hub hole; write the three readings down." },
-  { kind = "action", text = "Take the four edge clamps out, each with its screw and O-ring. Blow out and wipe the counterbore and its thread." },
+  { kind = "action", text = "Take the four edge clamps out, each with its screw, O-ring and any shim. Blow out and wipe the counterbore and its thread." },
   { kind = "action", text = "Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 
@@ -712,20 +749,17 @@ steps = [
   { kind = "stop", text = "A bubble or lifted edge: burnish it again; still lifted, replace that strip." },
 ]
 
-[[setups.operations]]
-instruction = "Drop the hub plug TL-02 into the counterbore, pilot up."
-
 # The glue, the accelerator and the seating run inside the accelerator's
 # 10 seconds: one op.
 [[setups.operations]]
 steps = [
   { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/4 inside the blank's place, clear of the counterbore, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
-  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, hub hole over the plug's pilot, the FENCE edge on the fence and the end mark on the end stop, as in Setup 4. The glue grabs at once: no sliding after." },
+  { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in Setup 4. The glue grabs at once: no sliding after." },
   # The glue cures in seconds with accelerator (the maker); the 1 + 5 minutes is the shop's margin.
   { kind = "action", text = "Press it down by hand over its whole face with a flat block, for 1 minute. Then wait 5 minutes." },
 ]
-inspection = "A .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. It enters: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
+inspection = "The end mark is on the end stop, and a .002 feeler leaf enters neither between the blank's long edge and the fence nor between its end and the end stop: the hub hole is back where ch-rocker-strap-03-finish-face-2-hub drilled it. Otherwise: peel the blank off, clean both faces, re-tape and re-bond from the degrease."
 gauge_checks = "other"
 
 # The stack: the mill's own Z, read with the .200 gauge block under a
@@ -868,7 +902,7 @@ steps = [
 instruction = "Lay the strap tape-up on the surface plate. Hold it down flat with one hand close to the peel line and peel its tape back on itself, low and slow, along the length. The strap is never lifted by an edge while tape still holds it."
 
 [[setups.operations]]
-instruction = "Residue: a CA spot on the strap or plate, acetone on a rag; the tape's adhesive film, isopropyl alcohol. Peel the plate's tape, lift the hub plug out and wipe the plate. Before the next blank: the four edge clamps back in their pockets, O-ring under each, screws finger tight."
+instruction = "Residue: a CA spot on the strap or plate, acetone on a rag; the tape's adhesive film, isopropyl alcohol. Peel the plate's tape and wipe the plate. Before the next blank: the four edge clamps back in their pockets, O-ring under each, screws finger tight."
 
 [[setups.operations]]
 speed_kind = "other"
