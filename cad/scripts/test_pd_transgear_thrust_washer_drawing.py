@@ -86,3 +86,13 @@ def test_registry_row_is_the_turned_steel_mha_pd_30() -> None:
     assert int(row["quantity"]) == 1
     assert row["material"] == part.MATERIAL
     assert row["tolerance_class"] == "machined_block"
+
+
+def test_thickness_prints_xx_and_the_drill_its_exact_decimal() -> None:
+    """The thickness is in no air stack (the nut is set on a feeler past it),
+    so it takes the title block's .XX; the #30 prints .1285 (rule 3)."""
+    assert spec.DRAWING_PRECISION_BY_NAME["WasherThickness"] == 2
+    assert drawing.BORE_CALLOUT_PRECISION == {"hw-diam": spec.BORE_PLACES}
+    assert f"{spec.BORE_DIA / 25.4:.{spec.BORE_PLACES}f}" == "0.1285"
+    assert nut.ENGAGEMENT_D >= nut.ENGAGEMENT_FLOOR_D
+    assert nut.TIP_PROUD_MIN >= 0.0

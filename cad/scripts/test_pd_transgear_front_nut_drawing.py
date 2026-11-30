@@ -172,7 +172,8 @@ def test_the_set_screw_pick_lies_on_its_rim_on_the_axis_line() -> None:
 
 def test_engagement_and_tip_hold_the_design_f_numbers() -> None:
     assert spec.ENGAGEMENT_D >= spec.ENGAGEMENT_FLOOR_D
-    assert spec.ENGAGEMENT_WORST == pytest.approx(0.176 * MM_PER_IN, abs=0.002 * MM_PER_IN)
+    # .171: the MHA-PD-30 washer's .XX thickness band moves the nut on the tail.
+    assert spec.ENGAGEMENT_WORST == pytest.approx(0.171 * MM_PER_IN, abs=0.002 * MM_PER_IN)
     assert spec.TIP_PROUD == pytest.approx(0.074 * MM_PER_IN, abs=1e-4)
     assert spec.THREAD == pin.TAIL_THREAD
 

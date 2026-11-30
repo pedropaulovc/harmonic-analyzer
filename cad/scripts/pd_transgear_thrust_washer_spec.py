@@ -49,14 +49,19 @@ OD = 11.43  # .45
 OD_PLACES = 2
 OD_MIN = OD - printed_band_mm(OD_PLACES, unit=UNIT)
 OD_MAX = OD + printed_band_mm(OD_PLACES, unit=UNIT)
-THICKNESS = 1.524  # .060
-THICKNESS_PLACES = 3
+THICKNESS = 1.524  # .06
+# .XX, the title block's row: the thickness is in no air stack (the nut is
+# set on a feeler past it, transgear_cluster_fit), and its ±.01 only moves
+# where the nut's rear face stands on the tail, which the nut's engagement
+# and the pin tip's proudness hold at that band (pd_transgear_front_nut_spec).
+THICKNESS_PLACES = 2
 THICKNESS_MIN = THICKNESS - printed_band_mm(THICKNESS_PLACES, unit=UNIT)
 THICKNESS_MAX = THICKNESS + printed_band_mm(THICKNESS_PLACES, unit=UNIT)
 # The bore: a #30 drill, .1285, free on the Ø1/8 shank and the Ø.112 tail
 # at the title block's DRILLED HOLES band; nothing locates on it.
 BORE_SPEC = HoleSpec("drilled_number", "#30")
 BORE_DIA = blind_cut_dia_mm(BORE_SPEC)  # .1285
+BORE_PLACES = 4  # the #30's exact decimal (rule 3)
 ID = BORE_DIA
 ID_MIN = BORE_DIA - drilled_undersize_mm(unit=UNIT)
 ID_MAX = BORE_DIA + drilled_oversize_mm(unit=UNIT)

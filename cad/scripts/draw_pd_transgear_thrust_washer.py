@@ -1,11 +1,13 @@
 r"""Create the manufacturing drawing for the transgear thrust washer (MHA-PD-30).
 
-A turned steel washer: Ø.45 O.D., .060 thick, a #30 drilled bore.  The end
+A turned steel washer: Ø.45 O.D., .06 thick, a #30 drilled bore.  The end
 view (``*Front``, looking along -Z at the nut face) carries the O.D. and the
-bore's native hole callout; the edge view (``*Top`` turned a quarter turn, as
-it sits in the lathe, model +Z to paper-left) carries the thickness and both
-faces' thrust finishes.  The sheet prints decimal inch (the part's
-``drawing_unit``); the model keeps its millimetre nominals.
+bore's native hole callout, each on a near-side leader that stops at its
+own rim (no line through the centre, so the two never cross); the edge view
+(``*Top`` turned a quarter turn, as it sits in the lathe, model +Z to
+paper-left) carries the thickness and both faces' thrust finishes.  The
+sheet prints decimal inch (the part's ``drawing_unit``); the model keeps its
+millimetre nominals.
 
 Run with SolidWorks open::
 
@@ -29,12 +31,14 @@ from _drawing_common import (
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import assert_imported_precision
 from _drawing_finish import add_surface_finish
 from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
+from _drawing_leaders import set_near_side_diameter
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -52,6 +56,7 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from pd_transgear_thrust_washer_spec import (
     BORE_DIA,
+    BORE_PLACES,
     BORE_SPEC,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -95,7 +100,8 @@ _PROFILE_BOTTOM = PROFILE_CENTER[1] - OD * _S / 2.0
 END_KEEP = {"WasherOd": (END_CENTER[0] + 0.040, END_CENTER[1] + 0.045)}
 PROFILE_KEEP = {"WasherThickness": (PROFILE_CENTER[0] + 0.020, _PROFILE_BOTTOM - 0.020)}
 BORE_CALLOUT_XY = (END_CENTER[0] - 0.045, END_CENTER[1] - 0.045)
-BORE_CALLOUT_PRECISION = {"hw-diam": 3}
+# The #30 prints its exact decimal, .1285 (rule 3).
+BORE_CALLOUT_PRECISION = {"hw-diam": BORE_PLACES}
 
 # Each face picked on its edge below the axis; the nut face's symbol left of
 # the profile, the nose face's right of it.
@@ -114,8 +120,8 @@ FINISH_CHAR_HEIGHT = 0.0025
 ISO_NOTE_XY = (0.305, 0.145)
 
 # Feature-export declarations in the part frame (extruded along +Z; nose
-# face at z = 0 the datum, nut face at z = THICKNESS).  O.D. .XX, thickness
-# .XXX, the bore the DRILLED HOLES row.
+# face at z = 0 the datum, nut face at z = THICKNESS).  O.D. and thickness
+# .XX, the bore the DRILLED HOLES row.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_thrust_washer"
@@ -177,7 +183,7 @@ requirement(
         "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
         "span": ([0.0, THICKNESS], ("THICKNESS",)),
         "dia": (
-            drilled_limits(BORE_DIA, 3, unit=UNIT),
+            drilled_limits(BORE_DIA, BORE_PLACES, unit=UNIT),
             ("BORE_DIA", "UNIT", (_SELF, "BORE_CALLOUT_XY")),
         ),
         "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
@@ -188,7 +194,7 @@ requirement(
             ("WALL_WORST",),
         ),
     },
-    precision={"dia": 3},
+    precision={"dia": BORE_PLACES},
 )
 
 
@@ -271,6 +277,12 @@ def build(adapter: Any) -> dict[str, str]:
     ):
         raise RuntimeError("the washer sheet did not import every marked dimension")
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    od_dimensions = [
+        item for item in end_annotations if dimension_name(adapter, item) == "WasherOd"
+    ]
+    if len(od_dimensions) != 1:
+        raise RuntimeError(f"expected one washer WasherOd, found {len(od_dimensions)}")
+    set_near_side_diameter(od_dimensions[0], "washer O.D. near-side leader")
     add_view_centerline(
         adapter,
         profile,
@@ -287,6 +299,13 @@ def build(adapter: Any) -> dict[str, str]:
         process=drill_process(BORE_SPEC),
     )
     set_hole_callout_precision(bore_callout, BORE_CALLOUT_PRECISION, label="washer bore")
+    # The drill's leader comes in from outside and stops on the bore's near
+    # rim, clear of the O.D.'s leader on the far quadrant.
+    set_near_side_diameter(
+        _early_bound(bore_callout, "IDisplayDimension").GetAnnotation(),
+        "washer bore near-side leader",
+    )
+    rebuild_drawing(adapter, label="washer near-side leaders")
 
     for key, label in (
         ("nut_face", "washer nut face finish"),
