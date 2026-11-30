@@ -26,8 +26,8 @@ import draw_dt_cone_swing_platform as drawing
 import pytest
 from _drawing_contract import model_toleranced_dimensions
 from _gtol_planar import PlanarFace
-from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, blind_cut_dia_mm
-from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
+from _hole_spec import CLEARANCE_MM, blind_cut_dia_mm
+from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _surface_finish import MACHINED_UM, SEAT_UM
 
@@ -1285,9 +1285,12 @@ def test_tip_dowel_slip_hole_clears_the_pin_on_the_hold_down_line() -> None:
     assert spec.TIP_DOWEL_STATION_TOL_MM == pytest.approx(0.004 * 25.4)
     assert spec.TIP_DOWEL_STATION_TOL_MM < spec.HOLDDOWN_STATION_TOL_MM
     assert spec.TIP_DOWEL_STATION_TOL_MM < spec.HOLDDOWN_LATERAL_TOL_MM
-    major = THREAD_MAJOR_MM[block.HOLDDOWN_THREAD]
+    # The thinnest MHA-DT-VN-60, class 3A (owner ruling 2026-11-29 (Pedro)).
+    import dt_vn_cone_tip_block_screw_spec as holddown_screw
+
+    assert holddown_screw.SHANK_DIA_MIN == pytest.approx(0.1069 * 25.4)
     drilled = drilled_oversize_mm(unit=spec.UNIT)
-    float_mm = (spec.HOLDDOWN_CLEARANCE_DIA + drilled - major) / 2.0
+    float_mm = (spec.HOLDDOWN_CLEARANCE_DIA + drilled - holddown_screw.SHANK_DIA_MIN) / 2.0
     assert spec.TIP_HOLDDOWN_SCREW_FLOAT_MM == pytest.approx(float_mm)
     assert spec.TIP_DOWEL_STATION_TOL_MM + float_mm <= block.DOWEL_X_TOL_MM + 1e-9
     # The pin's lower end, pressed to the foot's floor, stays inside the
@@ -1457,11 +1460,10 @@ def test_tip_dowel_stays_chained_for_the_stack() -> None:
         spec.TIP_DOWEL_STATION_TOL_MM + spec.HOLDDOWN_LATERAL_TOL_MM + spec.TIP_HOLDDOWN_SCREW_FLOAT_MM
     )
     plus_x = block.WORST_DOWEL_WEBS_MM["+X face"]
-    assert plus_x >= WALL_FLOOR_MM
-    # From the pivot the plate's web falls under the .080 target and
-    # MHA-DT-21's under the .078 the owner accepted (fit audit question 11).
+    assert plus_x >= WALL_TARGET_MM
+    # From the pivot both webs fall under the .080 target.
     assert web - spec.HOLDDOWN_LATERAL_TOL_MM < WALL_TARGET_MM
-    assert plus_x - (from_pivot_band - block.DOWEL_X_TOL_MM) < block.DOWEL_WEB_PRINTED_IN * 25.4
+    assert plus_x - (from_pivot_band - block.DOWEL_X_TOL_MM) < WALL_TARGET_MM
 
 
 def _tip_dowel_pivot_x_text_box() -> tuple[float, float, float, float]:

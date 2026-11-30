@@ -79,7 +79,7 @@ import dt_cone_tip_block_spec as tip
 import dt_cone_tip_bushing_spec as bushing
 import dt_cone_tip_end_screw_spec as end_screw
 import dt_cylinder_gear_spec as drum
-import dt_vn_cone_tip_block_screw_spec as holddown_screw
+from _external_thread_limits import shank_float_max_mm
 from _printed_tolerance import (
     angular_band_deg,
     drilled_oversize_mm,
@@ -221,14 +221,14 @@ DRUM_BORE_END_BREAK_MAX_MM = max(
 # --- printed fastener and location limits -------------------------------------
 # The same limits build_dt_drive_train_assembly books for the post boss face
 # (POST_BOSS_FACE_AXIAL_BAND_MM) and the tip tap (TIP_TAP_LATERAL_BAND_MM).
+# Each screw float takes the thinnest screw, its thread class's minimum major
+# (owner ruling 2026-11-29 (Pedro)): MHA-DT-VN-61 class 2A, MHA-DT-VN-60 3A.
 _DRILL_PLUS = drilled_oversize_mm(unit=post.UNIT)  # post and plate both print inch
 _ANGULAR_RAD = math.radians(angular_band_deg(unit=tip.UNIT))
-_POST_FLOAT = (
-    post.ATTACHMENT_THRU_DIA + _DRILL_PLUS - plate.POST_MOUNT_THREAD_DIA
-) / 2.0
-_TIP_FLOAT = (
-    plate.HOLDDOWN_CLEARANCE_DIA + _DRILL_PLUS - holddown_screw.SHANK_DIA
-) / 2.0
+_POST_FLOAT = shank_float_max_mm(
+    post.ATTACHMENT_THRU_DIA + _DRILL_PLUS, plate.POST_MOUNT_SPEC.size
+)
+_TIP_FLOAT = plate.HOLDDOWN_SCREW_FLOAT_MAX
 _JOURNAL_FLOAT = (
     post.BORE_DIA
     + post.JOURNAL_BORE_BAND[0]
@@ -379,14 +379,16 @@ if IN_SERVICE_CLEARANCES & INDEPENDENT_TOLERANCES:
 # (locked at step 3), and G19's cock and the post journal's running fits,
 # at their worst as the look is taken.  Only the pivot's transfer acts
 # after it (23E-23N): AFTER_LOOK_SOURCES, the three pivot-transfer terms.
-# At the working pose the least in-print air before the look is 0.278 mm
-# (tooth face) against the .010 leaf plus its tolerance, 0.267 mm (margin
-# 0.012 mm); the transfer terms total 0.249 mm, so a build that just passes
-# the nominal leaf keeps 0.005 mm after the transfer.  Known residual: a
-# leaf .0005 thin (still in LEAF_TOLERANCE) passes a build that is left
-# -0.008 mm after the transfer; the look does not cover that, the
-# arithmetic gate does (the bushing's air over every source, least
-# 0.024 mm: check register C-01, with the look's own guard C-02).
+# With the screw floats at the thread class minimum and MHA-DT-21's
+# FootTapX at .XXX (owner ruling 2026-11-29 (Pedro)), the least in-print
+# air before the look at the working pose is 0.291 mm (tooth face) against
+# the .010 leaf plus its tolerance, 0.267 mm (margin 0.024 mm); the
+# transfer terms total 0.249 mm, so a build that just passes the nominal
+# leaf keeps 0.005 mm after the transfer.  Known residual: a leaf .0005
+# thin (still in LEAF_TOLERANCE) passes a build that is left -0.008 mm
+# after the transfer; the look does not cover that, the arithmetic gate
+# does (the bushing's air over every source, least 0.036 mm: check
+# register C-01, with the look's own guard C-02).
 LOOK_LEAF_MM = 0.010 * 25.4
 LOOK_TIER = "bushing"
 AFTER_LOOK_SOURCES = frozenset(

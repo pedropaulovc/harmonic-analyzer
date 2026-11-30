@@ -2252,7 +2252,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
         # replaces D18's .020; owner review #2144 (Codjiflo 3549-r4-13): at
         # that pose, before the clamp, the bushing's air to gear 19 is looked
         # at with a .010 feeler leaf, which every build with its parts in
-        # print passes, the leaf's own tolerance charged (0.278 mm least
+        # print passes, the leaf's own tolerance charged (0.291 mm least
         # against 0.267, dt_cone_tip_air.look_in_print_air_mm, every source
         # present at the look booked); the 3/64 drill shank (1.191 mm) and
         # the .020 leaf rejected some.  The bushing keeps the full arithmetic
@@ -2372,7 +2372,7 @@ CHECKS = _note_text(
         # (0.249 mm, cone_set_stack) plus the DRO set band (0.10), 0.349 mm,
         # under the .015 (0.381) tripwire, which sends the fitter to that seat
         # (step 23F-23J).  Y is never adjusted in 4E: the front pedestal is
-        # snugged at its Y zero (N-01 row 2: 0.024 mm of bushing air).
+        # snugged at its Y zero (N-01 row 2: 0.036 mm of bushing air).
         "4C. EASE EACH MHA-DT-02'S HOLD-DOWN UNTIL IT MOVES UNDER LIGHT TAPS.",
         "4D. HOLD THE CONE SET SWUNG IN AT THE FIRST BIND.",
         "4E. TAP EACH MHA-DT-02 IN OR OUT UNTIL THE GEARS AT ITS END JUST BIND.",

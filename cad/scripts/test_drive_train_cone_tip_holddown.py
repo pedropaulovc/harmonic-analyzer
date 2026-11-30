@@ -249,7 +249,11 @@ def test_pushed_post_only_makes_the_embed_shallower() -> None:
 def test_foot_tap_along_station_prints_two_places() -> None:
     """Owner ruling 2026-11-20 (#2726): with the 3/4 end screw and the .44
     block, FootTapZ prints .22 at .XX and the end screw keeps 1.5 D and its
-    head air at every limit of the embed stack, with over 1 mm either side."""
+    head air at every limit of the embed stack.  The window's edges are
+    those two requirements (END_SCREW_EMBED_WINDOW: rule 18's 1.5D of full
+    thread at the shallow edge, the head bottoming or the floor at the deep
+    one), so the worst embeds keep the shop-reading margin, .001 in
+    (tolerance-policy.md), inside it."""
     import build_dt_drive_train_assembly as bdt
     import dt_cone_tip_block_spec as block
 
@@ -258,18 +262,20 @@ def test_foot_tap_along_station_prints_two_places() -> None:
     assert block.FOOT_TAP_Z / 25.4 == pytest.approx(0.22)
     low, high = bdt.END_SCREW_EMBED_WORST_MM
     window = block.END_SCREW_EMBED_WINDOW
-    assert min(low - window[0], window[1] - high) > 1.0
-    assert bdt.END_SCREW_ENGAGEMENT_WORST_D >= 1.5
+    assert min(low - window[0], window[1] - high) >= 0.001 * 25.4
+    assert bdt.END_SCREW_ENGAGEMENT_WORST_MM - 1.5 * bdt._END_SCREW_MAJOR_MM >= 0.001 * 25.4
 
 
-def test_across_stations_print_two_places_with_room_in_the_post_turn() -> None:
-    """#2697: PassageCenter and FootTapX print .XX on the .01 grid, and the
-    post's turn on its screws still covers the tip's lateral error with a
-    further .XX band on each of them and on the platform's hold-down hole."""
+def test_across_stations_leave_room_in_the_post_turn() -> None:
+    """#2697: PassageCenter prints .XX on the .01 grid; FootTapX prints .300
+    at the title block's .XXX (owner ruling 2026-11-29 (Pedro), for the
+    cone tip's air to G19 and the dowel's web).  The post's turn on its
+    screws still covers the tip's lateral error with a further .XX band on
+    each of them and on the platform's hold-down hole."""
     import build_dt_drive_train_assembly as bdt
     import dt_cone_tip_block_spec as block
 
-    assert (bdt.TIP_PASSAGE_CENTER_PLACES, block.FOOT_TAP_X_PLACES) == (2, 2)
+    assert (bdt.TIP_PASSAGE_CENTER_PLACES, block.FOOT_TAP_X_PLACES) == (2, 3)
     for station in (block.BLOCK_X / 2.0, block.FOOT_TAP_X):
         assert station / 0.254 == pytest.approx(round(station / 0.254))
     error = bdt.TIP_LATERAL_ERROR_MM + 3.0 * block.printed_band_mm(2)
@@ -282,8 +288,8 @@ def test_post_turn_takes_up_the_tip_lateral_error() -> None:
     import build_dt_drive_train_assembly as bdt
 
     assert bdt.TIP_LATERAL_ERROR_MM <= bdt.TIP_LATERAL_CAPACITY_MM
-    old_float = bdt.POST_SCREW_FLOAT_MM - (bdt.POST_ATTACHMENT_THRU_DIA - 9 / 32 * 25.4) / 2.0
-    old_capacity = bdt.TIP_LATERAL_CAPACITY_MM * old_float / bdt.POST_SCREW_FLOAT_MM
+    old_take_up = bdt.POST_SCREW_TAKE_UP_MM - (bdt.POST_ATTACHMENT_THRU_DIA - 9 / 32 * 25.4) / 2.0
+    old_capacity = bdt.TIP_LATERAL_CAPACITY_MM * old_take_up / bdt.POST_SCREW_TAKE_UP_MM
     with pytest.raises(AssertionError, match="lateral error"):
         bdt.require_tip_lateral_take_up(bdt.TIP_LATERAL_ERROR_MM, old_capacity)
 
@@ -503,7 +509,7 @@ def test_cone_tip_keeps_air_to_g19_over_the_whole_swing() -> None:
     D18)."""
     import dt_cone_tip_air as air
 
-    rows = air.full_sweep_proof(intervals=100)
+    rows = air.full_sweep_proof()
     assert {row["method"] for row in rows} == {"arithmetic"}
     assert {row["tier"] for row in rows} == set(air.TIER_NAMES)
     least = air.require_air()
@@ -585,14 +591,16 @@ def test_the_leaf_sees_what_comes_before_it(monkeypatch) -> None:
 
     look = air.look_in_print_air_mm()
     bushing = air.require_air()[air.LOOK_TIER]
+    # Inside the bushing's arithmetic margin, so the sweep stays arithmetic.
+    bump = bushing / 2.0
     terms = dict(air.AXIAL_TERMS_MM)
-    terms["shaft thrust collar width"] += 0.01
+    terms["shaft thrust collar width"] += bump
     monkeypatch.setattr(air, "AXIAL_TERMS_MM", terms)
     assert air.look_in_print_air_mm()["tooth_face"] < look["tooth_face"]
     assert air.require_air()[air.LOOK_TIER] < bushing
     monkeypatch.undo()
     swing = dict(air.SWING_TERMS_MM)
-    swing["pivot thread centring"] += 0.01
+    swing["pivot thread centring"] += bump
     monkeypatch.setattr(air, "SWING_TERMS_MM", swing)
     assert air.look_in_print_air_mm() == pytest.approx(look)
     assert air.require_air()[air.LOOK_TIER] < bushing
@@ -606,17 +614,17 @@ def test_the_bushing_air_and_the_look_fail_first(monkeypatch) -> None:
 
     monkeypatch.setattr(air, "LOOK_LEAF_MM", 3.0 / 64.0 * 25.4)
     with pytest.raises(ValueError, match="rejects an in-print build"):
-        air.full_sweep_proof(intervals=40)
+        air.full_sweep_proof()
     monkeypatch.undo()
+    # The control: unperturbed, the sweep is arithmetic.
+    assert {row["method"] for row in air.full_sweep_proof()} == {"arithmetic"}
     swing = dict(air.SWING_TERMS_MM)
     swing["pivot thread centring"] += 0.1
     monkeypatch.setattr(air, "SWING_TERMS_MM", swing)
-    assert {row["method"] for row in air.full_sweep_proof(intervals=40)} == {
-        "statistical"
-    }
+    assert {row["method"] for row in air.full_sweep_proof()} == {"statistical"}
     swing["pivot thread centring"] += 1.1
     with pytest.raises(ValueError, match="cone tip bushing can reach G19"):
-        air.full_sweep_proof(intervals=40)
+        air.full_sweep_proof()
 
 
 def test_block_shadow_is_the_exact_least_z_over_the_drum() -> None:

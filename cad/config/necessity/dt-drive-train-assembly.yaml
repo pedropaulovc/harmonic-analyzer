@@ -28,12 +28,12 @@ necessity:
     feature: "sheet 15, setting table row 2 (steps 8Q-8R): front MHA-DT-02 inner face, DRO Y W + 8.612 TO W + 8.619, W the MHA-DT-26 thickness as miked"
     kind: gap
     reason: "sets the bank datum; end rocker arms reach their ears"
-    source: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D28); first kept 'as tight as today' by delegated ruling 2026-11-24 (Main), no precedent; owner review #2144 (D3): test_channel_axial_budget end-arm follow 0.8353 against END_ARM_FOLLOW_MAX 0.8636, margin 0.028 mm, and dt_cone_tip_air C-01 bushing air 0.024 mm at today's ±0.10 mm; at the >6 in shop row printed .008 (±.0045, 0.1143 mm) 0.014 mm and 0.0097 mm"
+    source: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D28); first kept 'as tight as today' by delegated ruling 2026-11-24 (Main), no precedent; owner review #2144 (D3): test_channel_axial_budget end-arm follow 0.8353 against END_ARM_FOLLOW_MAX 0.8636, margin 0.028 mm, and dt_cone_tip_air C-01 bushing air 0.036 mm at today's ±0.10 mm (screw floats at the thread class minimum and MHA-DT-21's FootTapX at .XXX, owner ruling 2026-11-29 (Pedro)); at the >6 in shop row printed .008 (±.0045, 0.1143 mm) 0.014 mm and 0.022 mm"
   - id: N-02
     feature: "sheet 15, setting table row 1 (step 8E): gear 0 cam face to gear 19 back face, 5.997-6.003; the 6.0000 ±.0030 closed-gear-stack dimension"
     kind: gap
     reason: "keeps the cone tip bushing off gear 19"
-    source: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D28): dt_cone_tip_air C-01 'can reach G19' (worst case): bushing air 0.024 mm at today's ±0.10 mm (prints ±.003), -0.003 mm at the title block's ±.005"
+    source: "delegated ruling 2026-11-25 (Main), no precedent; owner review #2144 (D28): dt_cone_tip_air C-01 'can reach G19' (worst case): bushing air 0.036 mm at today's ±0.10 mm (prints ±.003; screw floats at the thread class minimum and MHA-DT-21's FootTapX at .XXX, owner ruling 2026-11-29 (Pedro)), 0.009 mm, under a shop reading, at the title block's ±.005"
   - id: N-03
     feature: "sheet 16, row 20 (step 1S; 1W records only): T024 tooth runout .0045 TIR MAX EACH SPACE"
     kind: mesh

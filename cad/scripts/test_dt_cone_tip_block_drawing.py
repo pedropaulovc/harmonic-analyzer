@@ -14,7 +14,7 @@ from _drawing_contract import model_toleranced_dimensions
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_types import DRAWING_TEMPLATES
 from _hole_spec import blind_cut_dia_mm
-from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
+from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import drilled_oversize_mm, printed_band_mm
 from _surface_finish import SEAT_UM
 
@@ -638,8 +638,8 @@ def test_r3_prints_no_two_place_dimension_it_does_not_need() -> None:
     assert grades["AxisHeight"] == 2
     assert "PinchRise" not in grades
     # Nothing prints .X: on the inch sheet its +/-.1 fails every web.  #2697:
-    # the bore's and the tap's stations across the block print .XX too, and
-    # owner ruling 2026-11-20 (#2726) the tap's along-axis station.
+    # the bore's station across the block prints .XX too, and owner ruling
+    # 2026-11-20 (#2726) the tap's along-axis station.
     assert {name for name, places in grades.items() if places == 2} == {
         "Width",
         "Depth",
@@ -649,7 +649,6 @@ def test_r3_prints_no_two_place_dimension_it_does_not_need() -> None:
         "SlitW",
         "AxisHeight",
         "PassageCenter",
-        "FootTapX",
         "FootTapZ",
     }
     # The pinch hole's station sits on the .01 grid (round-2 review of PR 2:
@@ -657,19 +656,23 @@ def test_r3_prints_no_two_place_dimension_it_does_not_need() -> None:
     assert dt_cone_tip_block_spec.PINCH_DEPTH_CENTER / 25.4 == pytest.approx(0.22)
 
 
-def test_no_station_prints_a_third_place_but_the_reference_dowel() -> None:
+def test_only_the_foot_tap_across_and_the_reference_dowel_print_three_places() -> None:
     """Rules 3/4 (machinist review of d84a42ca7): a three-place size given a
     function is a tight band.  Owner ruling 2026-11-20 (#2726): with the 3/4
     end screw and the .44 block the tap's along-axis station prints .22 at
-    .XX, so no functional three-place station is left.  The locating dowel's
-    station (rule-23 retention, owner ruling 2026-11-07) prints as a
-    reference with no band (round 6, #9), so it holds nothing and names
-    nothing.  #2697: the bore's location and the tap's station across the
-    block print .XX."""
+    .XX.  The tap's station across the block prints .300 (owner ruling
+    2026-11-29 (Pedro), necessity register N-02: the cone tip's air to G19
+    and the dowel's +X web).  The locating dowel's station (rule-23
+    retention, owner ruling 2026-11-07) prints as a reference with no band
+    (round 6, #9), so it holds nothing and names nothing.  #2697: the bore's
+    location across the block prints .XX."""
     grades = dt_cone_tip_block_spec.DRAWING_PRECISION_BY_NAME
     texts = {**drawing.DIMENSION_CALLOUTS, **drawing.DIMENSION_CALLOUTS_ABOVE}
     assert "PassageCenter" not in texts
-    assert {name for name, places in grades.items() if places == 3} == {"DowelX"}
+    assert {name for name, places in grades.items() if places == 3} == {
+        "DowelX",
+        "FootTapX",
+    }
     assert "DowelX" not in texts
     assert dt_cone_tip_block_spec.FOOT_TAP_Z / 25.4 == pytest.approx(0.22)
     # The width's band is its own, one-sided; its reason still names the edge.
@@ -910,7 +913,7 @@ _DOWEL_MUTATIONS = {
         "DOWEL_HOLE_DEPTH = 7.62",
     ),
     "station band eats the +X face web": (
-        "DOWEL_X_TOL_MM = 0.254",
+        "DOWEL_X_TOL_MM = 0.32004",
         "DOWEL_X_TOL_MM = 0.75",
     ),
     "dowel crowds the +X face": (
@@ -935,9 +938,9 @@ def test_locating_dowel_keeps_every_limit_at_the_printed_extremes() -> None:
     drilled hole's DRILLED HOLES row keeps the pin's bond inside LOCTITE
     638's gap, its shallowest floor grips 1.5D and keeps the longest pin's
     lower end inside the thinnest plate, the shortest pin still engages the
-    plate 1.5D, and the +X face keeps the .060 floor at the width's lower
-    limit and both station bands (.078, owner ruling 2026-11-24, fit audit
-    question 11), the value the callout prints."""
+    plate 1.5D, and the +X face keeps rule 17's .080 target at the width's
+    lower limit and both station bands (FootTapX at .XXX: owner ruling
+    2026-11-29 (Pedro)), so the callout prints no WALL."""
     import cone_tip_cluster
     import dt_vn_locating_pin_spec as pin
 
@@ -967,18 +970,21 @@ def test_locating_dowel_keeps_every_limit_at_the_printed_extremes() -> None:
     tap_high = _printed("FootTapX", spec.FOOT_TAP_X)[1]
     width_min = _printed("Width", spec.BLOCK_X)[0]
     plus_x_web = width_min - tap_high - (spec.DOWEL_FROM_TAP + spec.DOWEL_X_TOL_MM) - hole_max / 2.0
-    assert WALL_FLOOR_MM <= round(plus_x_web, 6) < WALL_TARGET_MM
+    assert WALL_TARGET_MM <= round(plus_x_web, 6)
     assert spec.WORST_DOWEL_WEBS_MM["+X face"] == pytest.approx(plus_x_web)
     assert min(spec.WORST_DOWEL_WEBS_MM.values()) == pytest.approx(plus_x_web)
-    assert spec.DOWEL_WEB_PRINTED_IN == pytest.approx(0.078)
+    assert spec.DOWEL_WEB_MIN_MM == pytest.approx(plus_x_web)
+    # At #2697's .XX the foot tap's band leaves the web under the target.
+    assert plus_x_web - (spec.printed_band_mm(2) - spec.printed_band_mm(3)) < WALL_TARGET_MM
 
 
-def test_dowel_hole_callout_gives_the_drill_its_wall_and_the_note_flag() -> None:
+def test_dowel_hole_callout_gives_the_drill_and_the_note_flag() -> None:
     """Under its untoleranced size the callout gives the drill with the native
-    depth symbol, the +X web's shortfall (rule 20) and the flag to note 1;
-    the note names the bond, its grade and clearance (rule 23), and where and
-    through what the hole is drilled (the step's own text points at this
-    callout).  No assembly instruction ("TO FLOOR") rides the part sheet."""
+    depth symbol and the flag to note 1 (its webs keep the .080 target, so
+    no WALL); the note names the bond, its grade and clearance (rule 23), and
+    where and through what the hole is drilled (the step's own text points at
+    this callout).  No assembly instruction ("TO FLOOR") rides the part
+    sheet."""
     import dt_drive_train_steps
 
     spec = dt_cone_tip_block_spec
@@ -986,7 +992,6 @@ def test_dowel_hole_callout_gives_the_drill_its_wall_and_the_note_flag() -> None
     assert drawing.DIMENSION_CALLOUTS["DowelHoleDia"] == callout
     assert callout.split("\n") == [
         f"1/16 DRILL <HOLE-DEPTH> {spec.length_text(spec.DOWEL_HOLE_DEPTH, 2)}",
-        "WALL .078 MIN",
         f"SEE NOTE {drawing.DOWEL_NOTE_NUMBER}",
     ]
     assert "DEEP" not in callout and "FLOOR" not in callout
@@ -1155,5 +1160,5 @@ def test_block_feature_bands_are_the_printed_ones() -> None:
     foot = features["foot_tap"]
     assert foot["drill_depth"] == pytest.approx([_in(0.43), _in(0.45)])
     assert foot["thread_depth"] == pytest.approx([_in(0.33), _in(0.35)])
-    assert foot["station"] == pytest.approx([_in(0.29), _in(0.31)])
+    assert foot["station"] == pytest.approx([_in(0.295), _in(0.305)])
     assert foot["depth_station"] == pytest.approx([_in(0.21), _in(0.23)])

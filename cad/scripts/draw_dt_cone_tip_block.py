@@ -79,8 +79,7 @@ from dt_cone_tip_block_spec import (
     DOWEL_HOLE_DIA,
     DOWEL_HOLE_PRINTED_TEXT,
     DOWEL_BOND_CLEARANCE_TEXT,
-    DOWEL_WALL_TEXT,
-    DOWEL_WEB_PRINTED_IN,
+    DOWEL_WEB_MIN_MM,
     DOWEL_X,
     DOWEL_X_PRINTED_TEXT,
     DRAWING_DIMENSIONS,
@@ -145,7 +144,6 @@ DOWEL_HOLE_DEPTH_TEXT = length_text(DOWEL_HOLE_DEPTH, DOWEL_HOLE_DEPTH_PLACES)
 DOWEL_HOLE_CALLOUT = "\n".join(
     (
         f"{DOWEL_HOLE_DRILL} DRILL <HOLE-DEPTH> {DOWEL_HOLE_DEPTH_TEXT}",
-        DOWEL_WALL_TEXT,
         f"SEE NOTE {DOWEL_NOTE_NUMBER}",
     )
 )
@@ -1999,9 +1997,9 @@ requirement(
     },
 )
 # The locating dowel's drilled hole up into the foot: Ø.0625, 1/16 DRILL
-# ↧ .16, WALL .078 MIN, SEE NOTE 1 (the pin bonded with its clearance;
-# drilled up through MHA-DT-20 at MHA-DT-00); its (.528) station off the -X
-# face is a reference.
+# ↧ .16, SEE NOTE 1 (the pin bonded with its clearance; drilled up through
+# MHA-DT-20 at MHA-DT-00); its webs keep the .080 target, so no WALL print;
+# its (.528) station off the -X face is a reference.
 requirement(
     "dowel_hole",
     kind="hole",
@@ -2017,10 +2015,7 @@ requirement(
         "nominal_dia": (DOWEL_HOLE_DIA, ("DOWEL_HOLE_DIA",)),
         "process": ("drill", ((_SELF, "DOWEL_HOLE_CALLOUT"),)),
         "drill": (DOWEL_HOLE_DRILL, ((_SELF, "DOWEL_HOLE_CALLOUT"),)),
-        "wall_min": (
-            DOWEL_WEB_PRINTED_IN * 25.4,
-            ("DOWEL_WEB_PRINTED_IN", "DOWEL_WALL_TEXT"),
-        ),
+        "wall_min": (DOWEL_WEB_MIN_MM, ("DOWEL_WEB_MIN_MM",)),
         "diametral_clearance": (
             list(DOWEL_BOND_CLEARANCE_MM),
             ("DOWEL_BOND_CLEARANCE_MM", "DOWEL_BOND_CLEARANCE_TEXT"),

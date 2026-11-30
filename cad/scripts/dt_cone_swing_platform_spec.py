@@ -18,10 +18,9 @@ from __future__ import annotations
 import math
 
 import _config
-from _external_thread_limits import shank_float_max_mm
 from _fit_deviations import deviations
 from _gtol_planar import PlanarFace
-from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
+from _hole_spec import CLEARANCE_MM, HoleSpec, blind_cut_dia_mm
 from _inch_wall_limits import WALL_TARGET_MM
 from _package_units import drawing_unit
 from _printed_tolerance import (
@@ -43,6 +42,7 @@ import dt_crank_drive_gear_spec as gear64
 import dt_post_mount_stack as post_mount
 import dt_cone_swing_platform_pivot_spec as _pivot
 import dt_vn_cone_pivot_screw_spec as _pivot_screw
+import dt_vn_cone_tip_block_screw_spec as holddown_screw
 from cone_land_key import seat_lift_mm
 from cone_stack_end_play import CONE_FLOAT_NORTH
 from gear_seat_fit import GEAR_SEAT_CLEARANCE
@@ -289,14 +289,15 @@ HOLDDOWN_STATION_TOL_MM = 0.127  # +/-.005
 # carried +/-.005 until machinist review r1 (farm run 20261124T125542720Z,
 # over-specification, gating) found no register entry for it, and none is
 # owed: re-derived 2026-11-24 with both stations at +/-.010, every check that
-# reads them still holds (the tip block's containment on the plate 0.764 mm
+# reads them still holds (the tip block's containment on the plate 0.826 mm
 # against 0.50, the hold-down and tip-dowel webs over .080, the end screw's
 # embed window, the tip lateral take-up, the pivot-head air), and the cone
 # tip's air to gear 19 still closes with HoldDownX at +/-.01: the bushing
-# tier's full-arithmetic least air 0.024 mm (0.053 at +/-.005), and step
-# 23's .010 leaf passes every in-print build (look air 0.278 mm; D18 as
+# tier's full-arithmetic least air 0.036 mm (0.065 at +/-.005), and step
+# 23's .010 leaf passes every in-print build (look air 0.291 mm; D18 as
 # amended 2026-11-25, delegated ruling (Main), no precedent; owner review
-# #2144).
+# #2144; screw floats at the thread class minimum and MHA-DT-21's FootTapX
+# at .XXX, owner ruling 2026-11-29 (Pedro)).
 HOLDDOWN_LATERAL_TOL_MM = printed_band_mm(2, unit=UNIT)  # +/-.01
 # The same stacks run through the post-mount taps, whose placement dimensions
 # (PostMountWestX/WestZ/EastX/EastZ) print .XXX, so the title-block grade is
@@ -367,21 +368,22 @@ if HOLDDOWN_LEDGE_RANGE[0] < WALL_TARGET_MM:
 # seats), where the 91251A108 head seats: R.005 MAX, the 1/8 end mill's own
 # square corner, in place of the title block's R.040.  The head's under-head
 # edge is unstated (taken sharp).  The thinnest #4-40 shank floats
-# HOLDDOWN_SCREW_FLOAT_HEAD in the largest drilled #4 hole, past the head's
+# HOLDDOWN_SCREW_FLOAT_MAX in the largest drilled #4 hole, past the head's
 # .0085 side gap in the narrowest pocket, so the head can lie against the
 # wall and the corner lifts that side by its whole radius.  The float takes
-# the class 2A minimum major (_external_thread_limits); the class 3A screw's
-# own minimum is no smaller, so that overstates the float, and the head
-# reaches the wall either way.  Owner ruling 2026-11-29 (Pedro), DT-20
+# the screw's class 3A minimum major (dt_vn_cone_tip_block_screw_spec.
+# SHANK_DIA_MIN).  Owner ruling 2026-11-29 (Pedro), DT-20
 # option A: accept up to .005 of lift with the thinnest screw fully pushed;
 # the head only clamps and the tip dowel (MHA-DT-VN-69) locates.  The check
 # holds the lift to that, so a larger corner reopens the ruling.
 HOLDDOWN_CBORE_CORNER_R_MAX = 0.127  # .005
-HOLDDOWN_SCREW_FLOAT_HEAD = shank_float_max_mm(
-    HOLDDOWN_CLEARANCE_DIA + _DRILL_OVERSIZE, dt_cone_tip_block_spec.HOLDDOWN_THREAD
-)
+if holddown_screw.THREAD != dt_cone_tip_block_spec.HOLDDOWN_THREAD:
+    raise AssertionError("MHA-DT-VN-60 is not the tip block's hold-down thread")
+HOLDDOWN_SCREW_FLOAT_MAX = (
+    HOLDDOWN_CLEARANCE_DIA + _DRILL_OVERSIZE - holddown_screw.SHANK_DIA_MIN
+) / 2.0
 HOLDDOWN_HEAD_WALL_GAP_MIN = max(
-    0.0, HOLDDOWN_CBORE_HEAD_CLEARANCE / 2.0 - HOLDDOWN_SCREW_FLOAT_HEAD
+    0.0, HOLDDOWN_CBORE_HEAD_CLEARANCE / 2.0 - HOLDDOWN_SCREW_FLOAT_MAX
 )
 HOLDDOWN_CORNER_HEAD_LIFT = seat_lift_mm(
     HOLDDOWN_CBORE_CORNER_R_MAX, 0.0, HOLDDOWN_HEAD_WALL_GAP_MIN
@@ -417,8 +419,8 @@ if HOLDDOWN_CORNER_HEAD_LIFT > HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED + 1e-9:
 # the block's +X face need: with the drilled pair (fit audit question 11)
 # they stand at .0803 here (the Ø.210 counterbore at +/-.01, owner ruling
 # 2026-11-25: "C: counterbore Ø.210, web .080, no shortfall
-# (recommended)") and .078 in the foot, the value the owner accepted under
-# the .080 target (necessity register N-02).
+# (recommended)") and .0812 in the foot, with MHA-DT-21's FootTapX at .XXX
+# (owner ruling 2026-11-29 (Pedro); necessity register N-02).
 #
 # Why the controlling station stays chained to the hold-down hole, with the
 # pivot-bore axis station printed only as a REF (machinist review of round
@@ -426,14 +428,14 @@ if HOLDDOWN_CORNER_HEAD_LIFT > HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED + 1e-9:
 # the dowel-to-hold-down distance have almost no margin.  At print-worst
 # with the chained +/-.004 and the drilled holes (2026-11-25), the plate's
 # web to the Ø.210 hold-down counterbore at +/-.01 is .0803 in and
-# MHA-DT-21's web from the foot hole to its +X face .0788 in (the foot's
-# hole lands within this band plus the screw's .006 float, .010, from its
-# tap).
+# MHA-DT-21's web from the foot hole to its +X face .0812 in (the foot's
+# hole lands within this band plus the thinnest screw's .00855 float,
+# .0126, from its tap).
 # Located from the pivot at +/-.004 instead, with HoldDownX also +/-.004 from
 # the pivot, the dowel-to-hold-down distance takes both bands (+/-.008): the
 # counterbore web falls .0037 in under the .080 target, and the foot's
-# landing band grows to .014, its +X face web to about .0032 in under the
-# accepted .078.  No DOWEL_FROM_TAP closes both
+# landing band grows to .0166, its +X face web to about .003 in under it.
+# No DOWEL_FROM_TAP closes both
 # (the window is short by about .007 in), so the pivot-axis station prints
 # as a reference, TIP_DOWEL_LOCAL_X, and the chained station controls.
 TIP_DOWEL_FROM_HOLDDOWN = dt_cone_tip_block_spec.DOWEL_FROM_TAP  # .228
@@ -475,12 +477,9 @@ if dt_cone_tip_block_spec.PLATE_STOCK_BAND_MM != PLATE_STOCK_BAND:
     raise AssertionError("MHA-DT-21's copy of the plate's mill band drifted")
 # The foot's hole is drilled from this one with the block on its screw, so
 # it lands from the foot tap within this hole's station band plus the
-# screw's float in its close-clearance hole: MHA-DT-21 prints that sum.
-TIP_HOLDDOWN_SCREW_FLOAT_MM = (
-    HOLDDOWN_CLEARANCE_DIA
-    + _DRILL_OVERSIZE
-    - THREAD_MAJOR_MM[dt_cone_tip_block_spec.HOLDDOWN_THREAD]
-) / 2.0
+# screw's float in its close-clearance hole (the thinnest screw,
+# HOLDDOWN_SCREW_FLOAT_MAX): MHA-DT-21 books that sum.
+TIP_HOLDDOWN_SCREW_FLOAT_MM = HOLDDOWN_SCREW_FLOAT_MAX
 if (
     TIP_DOWEL_STATION_TOL_MM + TIP_HOLDDOWN_SCREW_FLOAT_MM
     > dt_cone_tip_block_spec.DOWEL_X_TOL_MM + 1e-9

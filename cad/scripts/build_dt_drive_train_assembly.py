@@ -490,6 +490,7 @@ from fr_rocker_arm_support_spec import (  # noqa: E402
 )
 
 # Crankshaft seat datums (used for flip-free coincident mates in _seat_on_crank).
+from _external_thread_limits import shank_float_max_mm  # noqa: E402
 from _hole_spec import THREAD_MAJOR_MM, blind_cut_dia_mm  # noqa: E402
 from build_dt_crankshaft import (  # noqa: E402
     SHAFT_LENGTH as CS_SHAFT_LENGTH,
@@ -767,6 +768,7 @@ from dt_pinion_spring_geometry import (  # noqa: E402
     PIVOT_LX as SPR_PIVOT_LX,
     PRESET as SPR_PRESET,
     R_KINK as SPR_R_KINK,
+    UNIT as SPR_UNIT,
     YIELD_MPA as SPR_YIELD_MPA,
     contact_force as spr_contact_force,
     formed_contact as spr_formed_contact,
@@ -838,7 +840,7 @@ from dt_cone_tip_block_spec import (  # noqa: E402
     printed_band_mm as tip_printed_band_mm,
 )
 from dt_vn_cone_tip_block_screw_spec import (  # noqa: E402
-    SHANK_DIA as HOLDDOWN_SHANK_DIA,
+    SHANK_DIA_MIN as HOLDDOWN_SHANK_DIA_MIN,
     THREAD as HOLDDOWN_THREAD,
 )
 from dt_cone_tip_end_screw_spec import (  # noqa: E402
@@ -994,10 +996,12 @@ def tip_block_print_worst_containment_mm(half_widths: dict[str, float]) -> float
 
 # --- tip-block hold-down location stack (user ruling 2026-09-29) ------------
 # MHA-DT-VN-60 locates the block directly in the platform clearance hole
-# (HoldDownZ .XXX, HoldDownX .XX) with no fit-up sliding.
+# (HoldDownZ .XXX, HoldDownX .XX) with no fit-up sliding.  Its float takes the
+# thinnest screw, the class 3A minimum major (owner ruling 2026-11-29 (Pedro):
+# floats take the thread class's minimum, not the nominal).
 _DRILLED_HOLE_PLUS_MM = drilled_oversize_mm(unit=PLAT_UNIT)
 HOLDDOWN_SCREW_FLOAT_MM = (
-    PLAT_HOLDDOWN_CLEARANCE_DIA + _DRILLED_HOLE_PLUS_MM - HOLDDOWN_SHANK_DIA
+    PLAT_HOLDDOWN_CLEARANCE_DIA + _DRILLED_HOLE_PLUS_MM - HOLDDOWN_SHANK_DIA_MIN
 ) / 2.0
 TIP_NORTH_FACE_BAND_MM = (
     PLAT_HOLDDOWN_STATION_TOL_MM + HOLDDOWN_SCREW_FLOAT_MM + TIP_FOOT_TAP_Z_TOL_MM
@@ -1565,13 +1569,18 @@ PIVOT_BASE_THREAD_FIT = require_through_seat_fit(
 )
 # --- tip-block print-worst stacks (user ruling 2026-09-29) -------------------
 # Post axial band along the inclined cone axis: mount-hole tolerance (+/-0.10),
-# MHA-DT-VN-61 clearance float, MountWestX projected by sin(I), and north boss
-# face tolerance (owner ruling 2026-11-24, audit part 2 C9).
+# MHA-DT-VN-61 clearance float (the thinnest screw, its class 2A minimum major:
+# owner ruling 2026-11-29 (Pedro)), MountWestX projected by sin(I), and north
+# boss face tolerance (owner ruling 2026-11-24, audit part 2 C9).
 _SIN_INCLINE = math.sin(math.radians(INCLINE_DEG))
 _COS_INCLINE = math.cos(math.radians(INCLINE_DEG))
-POST_SCREW_FLOAT_MM = (
-    POST_ATTACHMENT_THRU_DIA + _DRILLED_HOLE_PLUS_MM - POST_MOUNT_THREAD_DIA
-) / 2.0
+POST_SCREW_FLOAT_MM = shank_float_max_mm(
+    POST_ATTACHMENT_THRU_DIA + _DRILLED_HOLE_PLUS_MM, POST_MOUNT_SPEC.size
+)
+# What turning the post on its screws can count on (TIP_LATERAL_CAPACITY_MM)
+# is the least float: the hole drilled on size, the nominal shank.  The class
+# minimum and the drill's oversize would overstate that take-up.
+POST_SCREW_TAKE_UP_MM = (POST_ATTACHMENT_THRU_DIA - POST_MOUNT_THREAD_DIA) / 2.0
 _POST_MOUNT_X_BAND = tip_printed_band_mm(POST_DRAWING_PRECISION["MountWestX"])
 POST_BOSS_FACE_AXIAL_BAND_MM = (
     PLAT_POST_MOUNT_STATION_TOL_MM
@@ -1667,7 +1676,7 @@ TIP_LATERAL_ERROR_MM = (
     + TIP_TAP_LATERAL_BAND_MM
     + tip_printed_band_mm(TIP_PASSAGE_CENTER_PLACES)
 )
-TIP_LATERAL_CAPACITY_MM = _POST_TO_TIP * POST_SCREW_FLOAT_MM / POST_ATTACHMENT_X
+TIP_LATERAL_CAPACITY_MM = _POST_TO_TIP * POST_SCREW_TAKE_UP_MM / POST_ATTACHMENT_X
 
 
 def require_tip_lateral_take_up(error_mm: float, capacity_mm: float) -> None:
@@ -2066,10 +2075,12 @@ LEVER_ENGAGED_TILT_DEG = LEVER_TILT_DEG + CAM_ENGAGE_ROTATION_DEG
 _CAM_SWEEP_R = CAM_ECC + CAM_OD / 2.0  # 9.3 mm
 SPRING_WEST_SHIFT_STACK = {
     "MHA-DT-24 formed profile band": SPR_FORMED_BAND,
-    "#4 screw float in the pad's clearance hole": (
-        blind_cut_dia_mm(SPR_HOLE_SPEC) - THREAD_MAJOR_MM[FSCREW_THREAD]
-    )
-    / 2.0,
+    # The thinnest screw, its class 2A minimum major (owner ruling 2026-11-29),
+    # in the hole drilled to the DRILLED HOLES row's largest.
+    "#4 screw float in the pad's clearance hole": shank_float_max_mm(
+        blind_cut_dia_mm(SPR_HOLE_SPEC) + drilled_oversize_mm(unit=SPR_UNIT),
+        FSCREW_THREAD,
+    ),
 }
 _SPR_WEST_X = max(
     SPRING_FOOT_TAN_X,  # foot up to bend

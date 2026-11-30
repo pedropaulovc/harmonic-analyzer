@@ -15,5 +15,5 @@ checks:
     check: "HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED"
     kind: gap
     reason: "the hold-down head lifts past the accepted .005"
-    source: "owner ruling 2026-11-29 (Pedro), DT-20 option A: accept up to .005 lift with the thinnest screw fully pushed (the head only clamps; the tip dowel MHA-DT-VN-69 locates); computed by HOLDDOWN_CORNER_HEAD_LIFT (cone_land_key.seat_lift_mm): the #4-40 at its class 2A minimum major floats .00895 in the largest #4 close hole, past the .0085 side gap, so the sharp-edged 91251A108 head lies on the wall and R.005 lifts it .005"
+    source: "owner ruling 2026-11-29 (Pedro), DT-20 option A: accept up to .005 lift with the thinnest screw fully pushed (the head only clamps; the tip dowel MHA-DT-VN-69 locates); computed by HOLDDOWN_CORNER_HEAD_LIFT (cone_land_key.seat_lift_mm): the 91251A108 #4-40 at its class 3A minimum major .1069 floats .00855 in the largest #4 close hole, past the .0085 side gap, so the sharp-edged head lies on the wall and R.005 lifts it .005"
     basis: worst_case

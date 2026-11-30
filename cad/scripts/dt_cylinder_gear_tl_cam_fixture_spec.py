@@ -268,9 +268,13 @@ AXIS_LATERAL = REGISTER_OFFSET + THROW_CORRECTION_MAX * math.sin(
 )
 
 # --- Clamp: one 10-32 SHCS into the dowel's tap, a #10 washer on the cam face --------
-# The screw centres in the dowel's thread; the washer floats on the screw.
+# The screw centres in the dowel's thread; the washer floats on the screw,
+# the thinnest one (owner ruling 2026-11-29 (Pedro): floats take the thread
+# class's minimum major): 91251A337 is class 3A, 10-32 UNF-3A major
+# .1900/.1840 (ASME B1.1).
 _THREAD_FLOAT = 0.002 * INCH  # 10-32 2B/3A pitch-diameter float, radial
-_WASHER_FLOAT = (WASHER_ID - SCREW.major_dia) / 2.0
+_SCREW_MAJOR_MIN = 0.184 * INCH
+_WASHER_FLOAT = (WASHER_ID - _SCREW_MAJOR_MIN) / 2.0
 _WASHER_OD_MAX = WASHER_OD + 0.005 * INCH  # commercial washer, no band given
 _WASHER_OD_MIN = WASHER_OD - 0.005 * INCH
 _STUB_FROM_AXIS_MAX = (THROW_STACK + THROW_GAP_ERROR_MAX) / 2.0
