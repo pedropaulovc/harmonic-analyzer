@@ -14,6 +14,7 @@ import _dt_cone_gear_tl_arbor_interference as interference
 import draw_dt_cone_gear_tl_arbor_assembly as drawing
 import dt_cone_gear_spec as cone
 import dt_cone_gear_tl_arbor_assembly_spec as spec
+import dt_cone_gear_tl_arbor_clock_stack as clock
 import dt_cone_gear_tl_arbor_collar_spec as collar
 import dt_cone_gear_tl_arbor_key_spec as key
 import dt_cone_gear_tl_keyed_arbor_spec as arbor
@@ -143,14 +144,16 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         f"PRESS ITEM {k} ONTO THE KEYSEAT'S FLOOR, ITEM {a} LYING KEYSEAT UP",
         "CURE 24 H",
         f"CHECK: ITEM {k} DOES NOT MOVE BY HAND, AND A MICROMETER OVER ITEM {k} AND "
-        f"ITEM {a}'S SEAT READS .397 OR LESS",
+        f"ITEM {a}'S SEAT READS .3975 OR LESS",
+        f"IF STEP {spec.BOND_CHECK_STEP} FAILS, HEAT ITEM {k} TO 250 °C",
         f"GRIP ITEM {a}'S Ø.61 IN THE DIVIDING HEAD'S 3-JAW CHUCK, ITS SHOULDER 1.26 "
         "TO 1.30 FROM THE JAW FACES",
         f"INDICATE ITEM {a}'S Ø.50 AND Ø.275 AS THE DIVIDING HEAD TURNS",
         "CHECK: EACH READS .0005 TOTAL OR LESS",
-        f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW",
+        f"IF STEP {spec.RUNOUT_CHECK_STEP} FAILS, SHIM THE JAW AT THE HIGH READING WITH A "
+        "FEELER LEAF 3/4 X THE READING",
         f"FOR AN {spec.SHOWN_BLANK.number} BLANK, GO TO STEP {spec.LOCK_STEP}",
-        f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER, ROUGHLY UPRIGHT",
+        f"UNTIL ITEM {a}'S FLAT FACES THE CUTTER.",
         "ZERO A TEST INDICATOR, HELD IN THE MILL SPINDLE, ON THE FLAT .125 ABOVE ITS "
         "MIDDLE",
         "MOVE THE INDICATOR .250 DOWN THE FLAT BY Z ONLY",
@@ -164,7 +167,7 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         "RUN THE TAILSTOCK CENTRE INTO ITEM",
         "CHECK: THE BLANK DOES NOT TURN OR SLIDE BY HAND",
         f"CHECK: STEPS {spec.ZERO_STEP} AND {spec.ZERO_STEP + 1} REPEATED",
-        f"IF STEP {spec.RECHECK_STEP} FAILS, LOOSEN ITEM {n}",
+        f"IF STEP {spec.RECHECK_STEP} FAILS, BACK THE TAILSTOCK CENTRE OFF, TAKE ITEM {n}",
         "UNLOCK THE DIVIDING HEAD'S SPINDLE",
         "FIRST INDEX (SETUP TABLE)",
     ]
@@ -205,9 +208,9 @@ def test_the_steps_do_one_thing_each_and_check_every_joint_and_setting() -> None
         assert words not in spec.ASSEMBLY_STEPS, words
     # The tailstock centre comes in only once item 6 is tight, and only for a
     # cone blank: the chuck alone holds item 1 from the clock to the nut.
-    tail = next(i for i, s in enumerate(flat) if "TAILSTOCK" in s)
+    tail = next(i for i, s in enumerate(flat) if "RUN THE TAILSTOCK" in s)
     assert f"FOR AN {spec.CONE_NUMBER} BLANK" in flat[tail]
-    assert sum("TAILSTOCK" in s for s in flat) == 1
+    assert sum("RUN THE TAILSTOCK" in s for s in flat) == 1
     assert tail > next(i for i, s in enumerate(flat) if f"TIGHTEN ITEM {n}" in s)
 
 
@@ -248,7 +251,7 @@ def _run_clock_steps(start_error_deg: float) -> tuple[float, int]:
     for _ in range(200):
         step = steps[index]
         index += 1
-        if step == f"TURN THE DIVIDING HEAD UNTIL ITEM {a}'S FLAT FACES THE CUTTER, ROUGHLY UPRIGHT.":
+        if step == f"TURN THE DIVIDING HEAD UNTIL ITEM {a}'S FLAT FACES THE CUTTER.":
             flat_deg = start_error_deg
         elif step.startswith("ZERO A TEST INDICATOR"):
             assert f"ON THE FLAT {arbor.inch_text(above, 3)} ABOVE ITS MIDDLE" in step
@@ -328,12 +331,12 @@ def test_every_cut_cone_gears_keyway_clock_closes_inside_its_angle() -> None:
     centre floating in the seat's play, cutter centring) sums inside the
     title block's angle, with the largest at the largest gear (the seat
     float's term grows with pitch radius faster than centring's falls)."""
-    stack = spec.CONE_CLOCK_STACK_DEG
+    stack = clock.CONE_CLOCK_STACK_DEG
     assert set(stack) == set(cone.KEYED_TEETH)
     assert max(stack.values()) <= arbor.KEY_CLOCK_TOLERANCE_DEG
     assert max(stack, key=stack.get) == max(cone.KEYED_TEETH)
     floor = (
-        arbor.KEY_CLOCK_PLAY_DEG + spec.KEY_CLOCK_FROM_READING_DEG + spec.INDEX_CLOCK_DEG
+        arbor.KEY_CLOCK_PLAY_DEG + spec.KEY_CLOCK_FROM_READING_DEG + clock.INDEX_CLOCK_DEG
     )
     assert all(value > floor for value in stack.values())
 
@@ -519,6 +522,10 @@ def test_the_frozen_rims_stand_mid_line_on_their_own_edges() -> None:
         assert math.hypot(x, y) == pytest.approx(radius) and at == z, stem
         assert x > 0.0, stem
         assert (radius - y) * scale >= 2.0 and abs(y - inner) * scale >= 2.0, stem
+    # Item 1's witness flat: the anchor stands on the arc past the flat, clear
+    # of the flat's long edges where they meet the step's line.
+    _x, y, _z = drawing.BALLOON_ANCHORS[spec.ARBOR].point_mm
+    assert (y - drawing.FLAT_EDGE_Y) * scale >= 2.0
 
 
 def test_the_kit_allows_no_interference_and_has_no_free_parts() -> None:

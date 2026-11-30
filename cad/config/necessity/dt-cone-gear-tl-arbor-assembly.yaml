@@ -11,7 +11,7 @@
 # cut on, so it adds no tooth runout and no lead, only the keyed cone gears'
 # keyway-to-tooth clock. The gear sheets hold that clock at the title block's
 # 1.0 deg (error_budget.yaml cone_flat_clock, a channel phase term). The whole
-# stack, every term at its worst (dt_cone_gear_tl_arbor_assembly_spec
+# stack, every term at its worst (dt_cone_gear_tl_arbor_clock_stack
 # CONE_CLOCK_STACK_DEG, computed from the sources):
 #   blank's play on the key 0.610 (KEY_CLOCK_PLAY_DEG)
 #   key setting 0.145: flat sweep .0003 over .250 0.069 + key centring 0.076
@@ -27,12 +27,12 @@
 # lever indicator.
 necessity:
   - id: N-01
-    feature: "sheet 2, fitting steps 16 and 24: CHECK: THE INDICATOR READS ZERO WITHIN .0003 (item 1's witness flat, swept .250 by Z)"
+    feature: "sheet 2, fitting steps 17 and 25: CHECK: THE INDICATOR READS ZERO WITHIN .0003 (item 1's witness flat, swept .250 by Z)"
     kind: trace
     reason: "flat's clock becomes the cone gears' tooth clock"
-    source: "cone_flat_clock (error_budget.yaml, 1.0 deg title-block keyway-to-tooth clock): dt_cone_gear_tl_arbor_assembly_spec.CONE_CLOCK_STACK_DEG, 0.940-0.961 deg over T030-T120 with the sweep at .0003 (KEY_CLOCK_FROM_FLAT_DEG 0.069) and the key's centring in its cut-to-key keyseat (0.076); at .0005 T066-T120 pass 1.0 deg (1.007 at T120); owner rulings 2026-11-30 (A2, the reading route)"
+    source: "cone_flat_clock (error_budget.yaml, 1.0 deg title-block keyway-to-tooth clock): dt_cone_gear_tl_arbor_clock_stack.CONE_CLOCK_STACK_DEG, 0.940-0.961 deg over T030-T120 with the sweep at .0003 (KEY_CLOCK_FROM_FLAT_DEG 0.069) and the key's centring in its cut-to-key keyseat (0.076); at .0005 T066-T120 pass 1.0 deg (1.007 at T120); owner rulings 2026-11-30 (A2, the reading route)"
   - id: N-02
-    feature: "sheet 2, fitting step 10: CHECK: EACH READS .0005 TOTAL OR LESS (item 1's Ø.50 and Ø.275 in the dividing head's 3-jaw chuck)"
+    feature: "sheet 2, fitting step 11: CHECK: EACH READS .0005 TOTAL OR LESS (item 1's Ø.50 and Ø.275 in the dividing head's 3-jaw chuck)"
     kind: mesh
     reason: "seat runout becomes the cut gears' tooth runout"
     source: "dt_cone_gear_tl_keyed_arbor_spec.SEAT_RUNOUT_ALLOWANCE_MM: the cut teeth's runout TOOTH_RUNOUT_TIR_MM less the seat's play on the blank's bore (SEAT_PLAY_TIR_MM) leaves .0007 TIR for the seat in the head; the neck and pilot are turned with the seat in one chucking, so their reading is the seat's. The reading is the lever test indicator's .0005 (drawing-guidelines, What the shop holds); at the title block a 3-jaw's .002-.003 would pass four times the allowance (dt_cone_gear_tl_arbor_assembly_spec.SEAT_RUNOUT_READING; two-model tooling panel 2026-11-30)"

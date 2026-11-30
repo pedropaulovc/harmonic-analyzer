@@ -57,7 +57,7 @@ necessity:
     feature: "sheet 1, note 1: KEYSEAT: CUT TO KEY MHA-DT-03-TL-06, CLEARANCE .0000-.0005"
     kind: trace
     reason: "key's offset in its keyseat becomes the gears' tooth clock"
-    source: "error_budget.yaml cone_flat_clock; dt_cone_gear_tl_arbor_assembly_spec.KEY_CLOCK_FROM_CENTRING_DEG (0.076 deg) and CONE_CLOCK_STACK_DEG; owner ruling A2, 2026-11-30"
+    source: "error_budget.yaml cone_flat_clock; dt_cone_gear_tl_arbor_assembly_spec.KEY_CLOCK_FROM_CENTRING_DEG (0.076 deg) and dt_cone_gear_tl_arbor_clock_stack.CONE_CLOCK_STACK_DEG; owner ruling A2, 2026-11-30"
   - id: N-07
     feature: "sheet 1, note 2: FLAT: IN THE KEYSEAT'S SETUP (witness flat .560 across, SEE NOTE 2)"
     kind: trace

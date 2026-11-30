@@ -188,18 +188,28 @@ BALLOON_ANCHORS = {stem: BalloonAnchor() for stem in BOM_COMPONENTS}
 # Turned edges appear edge-on in the side view, and SolidWorks snaps a leader
 # near a line endpoint onto the endpoint itself. Picking a rim point RIM_DEG
 # from +X toward +Y keeps each anchor mid-line on the viewer's half of the
-# circular edge (used for the Ø.61 grip's step and Ø1.00 collar).
+# circular edge (used for the Ø.61 grip's step and Ø1.00 collar). Item 1's
+# witness flat cuts the grip's rim at the step within acos(flat / radius) of
+# +X, and its two long edges meet the step's edge-on line at the flat's half
+# width: item 1's anchor stands round the rim to midway between that and the
+# neck's line, on the arc past the flat.
 RIM_DEG = 30.0
+FLAT_EDGE_Y = math.sqrt((arbor.GRIP_DIA / 2.0) ** 2 - arbor.WITNESS_FLAT_X**2)
+ARBOR_RIM_DEG = math.degrees(
+    math.asin((FLAT_EDGE_Y + arbor.STANDOFF_DIA / 2.0) / 2.0 / (arbor.GRIP_DIA / 2.0))
+)
 
 
-def rim_point(radius: float, z: float) -> tuple[float, float, float]:
-    """Part millimetres of the rim of ``radius`` at ``z``, RIM_DEG round."""
-    angle = math.radians(RIM_DEG)
+def rim_point(
+    radius: float, z: float, degrees: float = RIM_DEG
+) -> tuple[float, float, float]:
+    """Part millimetres of the rim of ``radius`` at ``z``, ``degrees`` round."""
+    angle = math.radians(degrees)
     return (radius * math.cos(angle), radius * math.sin(angle), z)
 
 
 BALLOON_ANCHORS[spec.ARBOR] = BalloonAnchor(
-    point_mm=rim_point(arbor.GRIP_DIA / 2.0, arbor.GRIP_LENGTH)
+    point_mm=rim_point(arbor.GRIP_DIA / 2.0, arbor.GRIP_LENGTH, ARBOR_RIM_DEG)
 )
 _C100 = spec.member(collar.CONFIGURATIONS[1])
 BALLOON_ANCHORS[_C100] = BalloonAnchor(
