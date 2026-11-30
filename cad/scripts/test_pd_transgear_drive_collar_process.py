@@ -98,6 +98,7 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         "reamer-0930": 3,
         "drill-53": 4,
         "reamer-0615": 5,
+        "drill-11": 6,
     }
     assert RECIPE.LOAD_FIRST_TOOL == ("pd-transgear-drive-collar-01-holes",)
 
@@ -146,7 +147,9 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
         ("rear_over_jaws_mm", 1.5, "rear_over_jaws_mm"),
         ("vise_jaw_height_mm", 50.0, "rear_over_jaws_mm"),
         ("spot_dia_mm", 1.6, "under both drills"),
-        ("spot_dia_mm", 1.2, "bore's edge"),
+        ("spot_bore_dia_mm", 4.5, "flat pin's hole"),
+        ("spot_bore_dia_mm", 5.0, "under the #11"),
+        ("bore_drill_tip_mm", -13.0, "bore_drill_tip_mm"),
         ("dowel_drill_tip_mm", -8.5, "dowel_drill_tip_mm"),
         ("drill_past_mm", 2.0, "dowel_drill_tip_mm"),
         ("flat_drill_tip_mm", -5.5, "flat_drill_tip_mm"),
@@ -158,7 +161,7 @@ def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> No
         ("pilot_supply_max_in", 0.15, "part_off_in"),
         ("part_off_in", 0.45, "part_off_in"),
         ("peck_43_mm", 3.0, "peck"),
-        ("tool_out_min_in", 0.5, "tool_out_min_in"),
+        ("tool_out_min_in", 0.7, "tool_out_min_in"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -183,6 +186,8 @@ def test_a_cut_off_its_shop_tool_or_setting_is_refused() -> None:
         _context(_with_cut(PLAN, "dowel drill", "cutter_dia_mm", 2.3))
     with pytest.raises(ValueError, match="not its setting's"):
         _context(_with_cut(PLAN, "flat ream", "rpm", 2000))
+    with pytest.raises(ValueError, match="not its setting's"):
+        _context(_with_cut(PLAN, "bore spot", "rpm", 2000))
 
 
 def test_a_reamer_off_its_hole_band_is_refused() -> None:
@@ -215,6 +220,8 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("dowel_drill", "G0 X7.000 Y0.000", "G0 X7.000 Y5.000", "keep_out"),
         # The dowel reamer rapided out of its finished hole.
         ("dowel_ream", "G1 Z1.000 F{feed}", "G0 Z1.000", "feed_out"),
+        # The bore drilled off the outside's axis.
+        ("bore_drill", "G0 X0.000 Y0.000", "G0 X0.500 Y0.000", "holes"),
     ],
 )
 def test_a_seeded_fault_in_the_program_is_caught(
@@ -258,3 +265,23 @@ def test_the_pilot_drill_stops_where_the_shoulder_wall_charges_it() -> None:
     assert lead * 25.4 == pytest.approx(SPEC.FLAT_PIN_PILOT_LEAD)
     assert SPEC.FLAT_PIN_PILOT_DRILL == "#53"
     assert any(tool["ref"] == "drill-53" for tool in PLAN["tools"])
+
+
+def test_the_flat_pin_hole_is_made_whole_before_the_bore_exists(ctx) -> None:
+    # Owner on the traveler, 2026-11-29: "T4 doesn't seem possible; drill
+    # will wander". The flat pin's hole breaks into the bore by design, so
+    # the #53 and its reamer run before any part of the bore is cut: the
+    # lathe drills no hole, the bore's spot stays clear of the small hole,
+    # and the #11 comes last in the file.
+    lathe = next(s for s in PLAN["setups"] if s["machine_kind"] == "lathe")
+    assert not any(op.get("drilling") == "twist_drill" for op in lathe["operations"])
+    order = [key for _name, groups in RECIPE.PROGRAMS for (key,) in groups]
+    assert order.index("bore_drill") > max(order.index("flat_drill"), order.index("flat_ream"))
+    assert order[-1] == "bore_drill"
+    p = PLAN["parameters"]
+    flat = FEATURES["features"]["flat_pin_hole"]
+    nearest_wall = min(flat["centre"]) - max(flat["dia"]) / 2
+    assert nearest_wall > p["spot_bore_dia_mm"] / 2
+    # Drilled after the bore, the small hole's wall would run open to it.
+    bore_r = FEATURES["features"]["bore"]["nominal_dia"] / 2
+    assert nearest_wall < bore_r

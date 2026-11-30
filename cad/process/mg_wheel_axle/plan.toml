@@ -132,6 +132,7 @@ ref = "lathe-ar-tcmt-hfp"
 [[tools]]
 id = "centre-drill"
 name = "Centre drill, carbide 60°, size 1"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -142,6 +143,7 @@ ref = "radius-gauges"
 [[tools]]
 id = "die"
 name = "#4-40 UNC round die in the 13/16 die stock"
+short = "#4-40 die"
 ref = "dies-zoro-wb7365521946"
 
 [[tools]]

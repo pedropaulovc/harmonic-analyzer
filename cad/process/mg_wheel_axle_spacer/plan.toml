@@ -83,6 +83,7 @@ ref = "cutoff-blade-p1"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 [[tools]]
 id = "pin-gauges"

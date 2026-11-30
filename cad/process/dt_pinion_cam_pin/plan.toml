@@ -136,6 +136,7 @@ ref = "radius-gauges"
 [[tools]]
 id = "centre-drill"
 name = "Centre drill, carbide 60°, size 1"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -156,6 +157,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "file"
 name = "Smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

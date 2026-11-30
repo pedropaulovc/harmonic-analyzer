@@ -240,6 +240,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "em-half-hss"
 name = "1/2 in HSS end mill"
+short = "1/2 HSS end mill"
 ref = "basebar-em-half"
 
 [[tools]]
@@ -255,6 +256,7 @@ ref = "gauge-blocks-mitutoyo"
 [[tools]]
 id = "em-half"
 name = "1/2 in carbide end mill"
+short = "1/2 carbide end mill"
 ref = "endmill-carbide-3fl-1-2"
 
 [[tools]]

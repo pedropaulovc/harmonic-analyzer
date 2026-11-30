@@ -233,6 +233,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "file"
 name = "8 in smooth file"
+short = "smooth file"
 ref = "jig-files"
 
 [[tools]]

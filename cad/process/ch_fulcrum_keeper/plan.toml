@@ -550,12 +550,8 @@ feed = "hand"
 # ch-fulcrum-keeper-04-crown-bore's crown stays on the chart setting, outside the measured envelope
 # (finish 9.128 deep x 0.508, rough 4.564 deep x 4.173 wide). Owner (Pedro),
 # 2026-11-22, on deep walls: "log new dechatter issues to try deep axial
-# cuts but with shallow radial depth" (#3427). No re-cut: the first blank
-# is listened to.
-[[setups.operations]]
-instruction = "First blank only: these crown cuts at 2650 rpm have not been chatter-tested on this end mill: the finish pass {{process.arch_depth_mm:in.3dot}} deep × {{process.arch_finish_stock_mm:in.3dot}} wide, the rough levels {{process.arch_rough_level_mm:in.3dot}} deep × up to {{process.arch_rough_woc_mm:in.3dot}} wide. Listen through the crown. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# cuts but with shallow radial depth" (#3427). No re-cut: its speed prints without ✓
+# (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -642,12 +638,8 @@ feed = "hand"
 # 2420-2490). Owner (Pedro), 2026-11-22: deep walls, "log new
 # dechatter issues to try deep axial cuts but with shallow radial depth"
 # (#3427); full-width passes, "same log new dechatter issues to try full
-# radial depth but shallow axial" (#3428). No re-cut: the first blank is
-# listened to.
-[[setups.operations]]
-instruction = "First blank only: these ch-fulcrum-keeper-05-step cuts at 2650 rpm have not been chatter-tested on this end mill: the wall pass .330 deep × {{process.wall_finish_woc_mm:in.3dot}} wide, the foot-tip and step passes {{process.face_step_max_mm:in.3dot}} and {{process.step_level_mm:in.3dot}} deep × .142 wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# radial depth but shallow axial" (#3428). No re-cut: its speed prints without ✓
+# (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

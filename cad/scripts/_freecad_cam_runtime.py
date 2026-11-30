@@ -110,6 +110,20 @@ def box(doc, name, x, y, z):
     return _feature(doc, name, Part.makeBox(x[1] - x[0], y[1] - y[0], z[1] - z[0], FreeCAD.Vector(x[0], y[0], z[0])))
 
 
+def wall_prism(doc, name, target):
+    """``target``'s walls standing straight through its height: its horizontal
+    section halfway up, extruded from its bottom to its top. A chamfer or round
+    on a broad face's edge pulls that face's perimeter inside the wall, so a
+    profile of the face itself would cut into the wall by the edge break; the
+    prism's top face runs along the wall. Only for parts whose walls are
+    vertical between their edge breaks."""
+    bounds = target.Shape.BoundBox
+    wires = target.Shape.slice(FreeCAD.Vector(0, 0, 1), (bounds.ZMin + bounds.ZMax) / 2)
+    section = Part.makeFace(wires, "Part::FaceMakerBullseye")
+    section.translate(FreeCAD.Vector(0, 0, bounds.ZMin - section.BoundBox.ZMin))
+    return _feature(doc, name, section.extrude(FreeCAD.Vector(0, 0, bounds.ZLength)))
+
+
 def job(doc, label, models, stock):
     """A Job over ``models`` whose stock is the box spanning ``stock``'s
     (min, max) ranges, with no tool controller yet. Its WCS is the model

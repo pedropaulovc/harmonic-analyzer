@@ -495,6 +495,7 @@ ref = "saw-arbor-r8-stepped"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
+short = "#4-40 plug tap"
 ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "tap-4-40-bottoming"
@@ -515,6 +516,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 [[tools]]
 id = "torque-wrench"

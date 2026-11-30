@@ -162,6 +162,7 @@ ref = "lathe-ar-tcgt-hal"
 [[tools]]
 id = "spot"
 name = "#1 carbide centre drill"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]
@@ -182,6 +183,7 @@ ref = "soft-jaws-aluminium-5"
 [[tools]]
 id = "die"
 name = "#0-80 UNF round die"
+short = "#0-80 die"
 ref = "dies-zoro-wb7365521946"
 
 [[tools]]

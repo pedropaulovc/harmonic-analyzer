@@ -1,6 +1,7 @@
 """Positive control through headless FreeCAD: real G0 rapids, zigzag faces and
-conventional edge passes from the CAM runtime and the ``grbl`` post, and
-sections joined into one file at an M0 speed stop and at M6 tool changes.
+conventional edge passes from the CAM runtime and the ``grbl`` post, sections
+joined into one file at an M0 speed stop and at M6 tool changes, and a
+chamfered plate profiled along its walls (``wall_prism``), not its top face.
 
 Not in any ``check:*`` gate (see ``dodo._UNGATED``): it
 runs the local FreeCAD install, which no build dependency tracks, and the
@@ -22,12 +23,15 @@ import cam_nc
 _PROGRAMS = (
     ("P1_face", ("face",)), ("P2_edges", ("edges",)), ("P3_two_speeds", (("front",), ("back",))),
     ("P4_three_tools", (("face",), ("probe",), ("front",))), ("P5_face_inset", ("face_inset",)),
+    ("P6_walls", ("walls",)), ("P7_chamfered_top", ("chamfered_top",)),
 )
 _MINI_RECIPE = f'''
 STEM = "mini"
 PROGRAMS = {_PROGRAMS!r}
 LOAD_FIRST_TOOL = ("P1_face", "P3_two_speeds")
 ''' + '''
+import FreeCAD
+import Part
 
 
 def build(ctx, rt):
@@ -54,10 +58,23 @@ def build(ctx, rt):
         job = rt.job(doc, name, [rt.box(doc, f"{name}_model", (-10, 110), (0, 50), (-10, 0))], ((0, 100), (-3, 53), (-10, 0)))
         tc1 = rt.tool_controller(doc, "1/2 in endmill", 1, "endmill", 12.7, rpm, 400, 63.5, flutes=2)
         sections[name] = rt.profile(job, tc1, name, rt.straight_edge(rt.model(job), y=y, z=0), "Outside", "CCW", 0, -5, 5, clearance=60)
+    # P6/P7: a 40 x 20 x 3 plate, its top edges chamfered 0.5 and a hole
+    # through it, profiled outside with a 6 mm end mill along its walls (P6)
+    # and, for contrast, along its chamfered top face (P7).
+    plate = Part.makeBox(40, 20, 3)
+    plate = plate.makeChamfer(0.5, [e for e in plate.Edges if e.BoundBox.ZMin > 3 - 1e-6])
+    plate = plate.cut(Part.makeCylinder(3, 3, FreeCAD.Vector(20, 10, 0)))
+    chamfered = doc.addObject("Part::Feature", "chamfered_plate")
+    chamfered.Shape = plate
+    plates = {}
+    for name, model in (("walls", rt.wall_prism(doc, "plate_walls", chamfered)), ("chamfered_top", chamfered)):
+        job = rt.job(doc, name, [model], ((-5, 45), (-5, 25), (0, 3)))
+        tc6 = rt.tool_controller(doc, "6 mm endmill", 3, "endmill", 6.0, 3000, 300, 100, flutes=2)
+        plates[name] = rt.profile(job, tc6, name, rt.top_face(rt.model(job), 3), "Outside", "CCW", 3, 0, 3, clearance=10)
     rt.generate(doc)
     # P4: a manual section (the recipe's own G-code, spindle off) between two tools.
     probe = {"tool": 8, "label": "probe", "setting": "SPINDLE OFF - PROBE IN", "gcode": ["G0 Z20.000"]}
-    return {"ops": {"face": face, "edges": edges, **sections, "probe": probe, "face_inset": face_inset}}
+    return {"ops": {"face": face, "edges": edges, **sections, "probe": probe, "face_inset": face_inset, **plates}}
 '''
 
 
@@ -72,7 +89,8 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
     recipe.write_text(_MINI_RECIPE, encoding="utf-8")
     result = cam_nc.run_freecad(recipe, {"comment": "positive control"}, _PROGRAMS, tmp_path, freecadcmd, tmp_path / "freecadcmd.log")
     assert sorted(Path(f).name for f in result["files"]) == [
-        "P1_face.nc", "P2_edges.nc", "P3_two_speeds.nc", "P4_three_tools.nc", "P5_face_inset.nc"]
+        "P1_face.nc", "P2_edges.nc", "P3_two_speeds.nc", "P4_three_tools.nc", "P5_face_inset.nc",
+        "P6_walls.nc", "P7_chamfered_top.nc"]
     assert Path(result["post"]).name == "grbl_post.py"
     face = _gcode.read_program(tmp_path / "P1_face.nc")
     assert any(m.motion is _gcode.Motion.RAPID and m.length > 0 for m in face.moves)
@@ -117,3 +135,11 @@ def test_freecad_posts_real_rapids_zigzag_faces_and_conventional_edges(tmp_path)
         assert _gcode.check_inches(_gcode.read_program(tmp_path / f"{name}.nc")) == [], name
     assert "G0 Z0.7874" in text.splitlines()
     assert "(T2 D=0.7500 3/4 in endmill)" in text.splitlines()
+    # The chamfer pulls the top face's perimeter 0.5 inside the walls: the
+    # walls' prism profiles the cutter centre 3 out from the walls, the top
+    # face 2.5; neither profiles the hole.
+    for name, reach in (("P6_walls", 3.0), ("P7_chamfered_top", 2.5)):
+        cut = [m.end for m in _gcode.read_program(tmp_path / f"{name}.nc").cutting if m.end[2] < 3 - 1e-3]
+        extents = (min(p[0] for p in cut), max(p[0] for p in cut), min(p[1] for p in cut), max(p[1] for p in cut))
+        assert extents == pytest.approx((-reach, 40 + reach, -reach, 20 + reach), abs=3e-3), name
+        assert not any(14 < p[0] < 26 and 4 < p[1] < 16 for p in cut), name

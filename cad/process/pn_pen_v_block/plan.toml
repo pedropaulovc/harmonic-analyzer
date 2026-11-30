@@ -263,6 +263,7 @@ ref = "tap-guide-fisher"
 [[tools]]
 id = "tap-4-40"
 name = "4-40 plug tap"
+short = "#4-40 plug tap"
 ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "tap-4-40-bottoming"

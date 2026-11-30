@@ -134,6 +134,7 @@ centre_drill_oal_mm = 31.75
 [[tools]]
 id = "spot"
 name = "T1 #1 carbide centre drill, 60°"
+short = "T1 #1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-49"
@@ -154,6 +155,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 
 [[tools]]

@@ -235,6 +235,7 @@ vise_centre_fraction_max = 0.3333
 # 19). No entry states the blade (HA #2084).
 [tools.saw-evolution-14]
 description = "14 in Evolution metal-cutting miter saw"
+short = "saw"
 # Owner's MT3 dead centre, in the PM-1127VF-LB tailstock (MT3); ownership is
 # cad/config/shop-equipment/, same key. No longer the mill's tap guide (owner
 # ruling 2026-11-21: tools.tap-guide-fisher).
@@ -254,9 +255,11 @@ description = "MT3 dead centre in the lathe tailstock"
 # fixtures, same key.
 [tools.work-stop-hhip-3900-2125]
 description = "HHIP 3900-2125 universal work stop, 3/8 x 10 in rod, bolted to the mill table beside the vise"
+short = "work stop"
 
 [tools.tap-guide-fisher]
 description = "Fisher spring tap guide No. 20 MTG (Shars 313-0073), 1/2 in shank in the 1/2 in R8 collet; its point seats in the tap wrench's centre hole"
+short = "tap guide"
 
 # Source: end-bracket.toml and feed-lever.toml; the 2026-11-02 interim
 # routes (MHA-CH-06-TL-28/TL-26 v47), the v48 manifest notes (#29 tap
@@ -269,9 +272,11 @@ description = "#29 (.136 in) drill"
 diameter_mm = 3.4544
 [tools.jig-tap-8-32-plug]
 description = "8-32 UNC plug tap; T-handle wrench"
+short = "#8-32 tap"
 tap_drill_mm = 3.4544
 [tools.jig-files]
 description = "10 in mill second-cut and 8 in smooth files"
+short = "file"
 
 # Source: ch_rocker_arm_tl_oblique_carrier/plan.toml (MHA-CH-06-TL-21 v49).
 # Number and letter drills are the 115-piece index's (jig-drill-11-32);
@@ -287,6 +292,7 @@ diameter_mm = 2.2606
 # wrench needs a centre hole in its top for the guide's point.
 [tools.jig-tap-4-40-plug]
 description = "4-40 UNC plug tap; T-handle tap wrench with a centre hole in its top"
+short = "#4-40 tap"
 tap_drill_mm = 2.2606
 
 # PM-30MV Y DRO scale read as a length gauge (carrier A2/B2 rows from the
@@ -306,12 +312,14 @@ resolution_mm = 0.005
 # index-plate and arm-plate plans also name it.
 [tools.riser-drill-30]
 description = "#30 (.1285 in) drill, 115-piece index"
+short = "#30 drill"
 diameter_mm = 3.2639
 [tools.riser-drill-9]
 description = "#9 (.1960 in) drill, 115-piece index"
 diameter_mm = 4.9784
 [tools.riser-countersink]
 description = "3/8 in 82° countersink"
+short = "82° countersink"
 
 # Source: ch_rocker_arm_tl_oblique_{pivot,feed}_block/plan.toml (MHA-CH-06-TL-22
 # and TL-32, v50). The blocks also use saw-evolution-14, jig-em-half (the LMS
@@ -342,6 +350,7 @@ diameter_mm = 7.9375
 # counterbores with it too (#2422).
 [tools.basebar-counterbore]
 description = "5/16 in centre-cutting 2-flute end mill"
+short = "5/16 end mill"
 diameter_mm = 7.9375
 
 # --- MHA-CH-06-TL-VN-84 leadscrew kit rework ---
@@ -410,21 +419,25 @@ body_diameter_mm = 160.0
 # prechips takes the axial force from it instead of axial_ratio 1.0.
 [tools.endmill-carbide-3fl-1-8]
 description = "1/8 in 3-flute uncoated carbide square end mill, 1-1/2 in OAL (McMaster 88815A18)"
+short = "1/8 end mill"
 diameter_mm = 3.175
 flute_length_mm = 12.7
 helix_deg = 30
 [tools.endmill-carbide-3fl-1-4]
 description = "1/4 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A43)"
+short = "1/4 end mill"
 diameter_mm = 6.35
 flute_length_mm = 28.575
 helix_deg = 30
 [tools.endmill-carbide-3fl-3-8]
 description = "3/8 in 3-flute uncoated carbide square end mill, 4 in OAL (McMaster 88815A56)"
+short = "3/8 end mill"
 diameter_mm = 9.525
 flute_length_mm = 44.45
 helix_deg = 30
 [tools.endmill-carbide-3fl-1-2]
 description = "1/2 in 3-flute uncoated carbide square end mill, 3 in OAL (McMaster 88815A45)"
+short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 25.4
 helix_deg = 30
@@ -626,6 +639,7 @@ description = "#7 (.201 in) drill, 115-piece index"
 diameter_mm = 5.1054
 [tools.jig-tap-1-4-20-plug]
 description = "1/4-20 UNC hand tap; T-handle wrench"
+short = "1/4-20 tap"
 tap_drill_mm = 5.1054
 
 # --- Placeholder process plans' tools (quotes-2026-11-17-rev3.xlsx) ----------
@@ -689,6 +703,7 @@ description = "C (.2420 in) drill, 115-piece index"
 diameter_mm = 6.1468
 [tools.drill-e]  # Drills E; MHA-FR-02 2X E DRILL THRU (owner ruling 2026-11-24, fit audit OQ19)
 description = "E (.2500 in) drill, 115-piece index"
+short = "E drill"
 diameter_mm = 6.35
 [tools.drill-n]  # Drills N
 description = "N (.3020 in) drill, 115-piece index"
@@ -698,34 +713,44 @@ description = "31/64 (.4844 in) drill, 115-piece index"
 diameter_mm = 12.303125
 [tools.reamer-4990]  # B-reamer-.4990
 description = ".4990 in HSS chucking reamer"
+short = ".4990 reamer"
 diameter_mm = 12.6746
 [tools.reamer-1240]  # B-reamer-.1240
 description = ".1240 in HSS chucking reamer"
 diameter_mm = 3.1496
 [tools.reamer-1260]  # B-reamer-.1260
 description = ".1260 in HSS chucking reamer"
+short = ".1260 reamer"
 diameter_mm = 3.2004
 [tools.tap-0-80-bottoming]  # F-tap-bottoming-0-80; Tap coverage #0-80 UNF
 description = "Bottoming hand tap #0-80 UNF, HSS"
+short = "#0-80 bottoming tap"
 [tools.tap-0-80-plug]  # Tap coverage #0-80 UNF
 description = "#0-80 UNF plug hand tap (OSG 1000100)"
+short = "#0-80 tap"
 # The 3/64 (.0469) tap drill MHA-PD-26 prints for it (pd_feed_rack_spec
 # TAP_DRILL_MM; cad.tap_1_dia), nominal × 25.4 (tools.drill-3-64).
 tap_drill_mm = 1.190625
 [tools.tap-10-24-plug]  # Tap coverage #10-24 UNC
 description = "#10-24 UNC plug hand tap (OSG 1024901)"
+short = "#10-24 tap"
 [tools.tap-2-56-bottoming]  # Tap coverage #2-56 UNC
 description = "#2-56 UNC bottoming hand tap (OSG 1011108)"
+short = "#2-56 bottoming tap"
 [tools.tap-2-56-plug]  # Tap coverage #2-56 UNC
 description = "#2-56 UNC plug hand tap (OSG 1011008)"
+short = "#2-56 tap"
 [tools.tap-4-40-bottoming]  # F-tap-bottoming-4-40; Tap coverage #4-40 UNC
 description = "Bottoming hand tap #4-40 UNC, HSS"
+short = "#4-40 bottoming tap"
 [tools.gear-cutter-arbor-1]  # F-arbor-1in-R8
 description = "1 in R8 stub arbor"
 [tools.saw-arbor-r8-stepped]  # inventory tools.saw-arbor-r8-stepped
 description = "R8 stepped slitting-saw arbor (no maker marking), spring-loaded pilot steps 1, 7/8, 3/4, 5/8, 1/2 in, not keyed; 1.25 x .50 cap; M8 x 1.25 countersunk hex-socket clamp screw, 5 mm key"
+short = "saw arbor"
 [tools.torque-wrench]  # inventory tools.torque-wrench (owner's, to be identified); the stepped saw arbor's clamp screw at 20 N·m
 description = "Torque wrench covering 20 N·m (15 ft·lb)"
+short = "torque wrench"
 [tools.hex-bit-5mm]  # inventory tools.hex-bit-5mm (on hand); the stepped saw arbor's M8 countersunk screw
 description = "5 mm hex bit for the torque wrench"
 [tools.gear-cutter-arbor-7-8]  # F-arbor-7-8
@@ -738,24 +763,31 @@ description = "Depth micrometer, inch"
 description = "Pin gauge sets .011-.500 in by .001, class ZZ, minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500) and plus"
 [tools.pin-gauges-minus]  # the minus boxes of A1-pin-set-011-060, -061-250 and -251-500; ownership: inventory gauges.pin-gauges-minus
 description = "Pin gauge sets .011-.500 in by .001, class ZZ minus (Shars 303-4501M0 .011-.060; Haas Tooling 09-0101 .061-.250 and 09-0116 .251-.500)"
+short = "minus pin gauges"
 [tools.protractor]  # F-protractor
 description = "Protractor"
+short = "protractor"
 [tools.arbor-press]  # F-arbor-press
 description = "Arbor press, 1 ton"
+short = "arbor press"
 [tools.centre-punch-starrett-18a]  # F-centre-punch-starrett-18A
 description = "Starrett 18A automatic centre punch"
+short = "centre punch"
 [tools.file-nicholson-10-second-cut]  # F-file-nicholson-10-mill-second-cut
 description = "Nicholson 10 in mill second-cut file"
 [tools.india-stone-ib8]  # F-stone-norton-IB8
 description = "Norton IB8 India combination stone"
 [tools.sharpening-stone-two-grit]  # inventory tools.sharpening-stone-two-grit (on hand); tool audit 2026-11-23 level 0: the owned stone stands in for the India stone
 description = "Aluminium oxide two-grit sharpening stone, 6 x 2 x 1 in, 100 and 320 grit (McMaster-Carr 4506A2)"
+short = "sharpening stone"
 [tools.heat-gun]  # inventory tools.heat-gun
 description = "Heat gun"
 [tools.pliers]  # F-pliers
 description = "Pliers"
+short = "pliers"
 [tools.steel-rule-48]  # F-steel-rule-48
 description = "Steel rule, 48 in, finest graduation 1/64 in (Insize 7110-1200)"
+short = "steel rule"
 # Tool audit 2026-11-23 (row transfer-punches): the fractional set only; a
 # number-size hole is spotted through with the same-number drill from the
 # 115-piece index (no plan names a number-size punch).
@@ -776,6 +808,7 @@ description = "Carbide 60° centre drills, trade sizes 1, 3 and 6"
 # 1/4 in mill diameter the 45° cone runs to a point.
 [tools.chamfer-mill-carbide-1-4-90]  # inventory tools.chamfer-mill-carbide-1-4-90
 description = "Carbide 1/4 in 90° chamfering end mill, 2-flute (McMaster 3073A46)"
+short = "chamfer mill"
 diameter_mm = 6.35
 flute_length_mm = 3.175
 # Shared by MHA-PD-13 (countersinking #29 tap hole) and MHA-DT-35 (chamfering
@@ -783,6 +816,7 @@ flute_length_mm = 3.175
 # tools.chamfer-mill-330ch-1-4-90.
 [tools.chamfer-mill-330ch-1-4-90]
 description = "330CH 1/4 in 90° included 2-flute chamfer mill"
+short = "chamfer mill"
 diameter_mm = 6.35
 # The set McMaster-Carr sells as 4289A78 is Noga's SP1007 (owner 2026-11-23,
 # tool audit Q12: "the mcmaster kit sold is actually noga sp1007"; "check Noga
@@ -791,6 +825,7 @@ diameter_mm = 6.35
 # range 1-16.5 mm, angle 90°. MHA-PD-19 chamfers K's mouth with it.
 [tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5)
 description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMaster 4289A78), with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
+short = "deburring set"
 # The mini air chamfer tool (inventory tools.air-chamfer-tool, bought by the
 # owner 2026-11-28) breaks the outside edges of the milled flat and square
 # bar parts at the bench: a 45° chamfer, depth set 0.1-0.9 mm (Amazon
@@ -803,14 +838,17 @@ description = "7-piece deburring scraper and countersink set, Noga SP1007 (McMas
 # deburring set.
 [tools.air-chamfer-tool]  # inventory tools.air-chamfer-tool (AMTOVL AVL055)
 description = "AMTOVL mini air chamfer tool (AVL055): 45° chamfer, depth 0.1–0.9 mm, 30,000 rpm, 1/4 in air inlet at 90 psi; its included C inserts cut aluminium and brass"
+short = "air chamfer tool"
 [tools.air-chamfer-inserts-steel]  # inventory tools.air-chamfer-inserts-steel (Amazon B0CJXPQ7C8)
 description = "Carbide triangular C inserts for steel, 10, for the mini air chamfer tool (Amazon B0CJXPQ7C8)"
+short = "steel inserts"
 [tools.die-stock-13-16]  # inventory holders.die-stock-13-16
 description = "Die stock for 13/16 in round dies (Drillco 3000DS1)"
 [tools.dies-zoro-wb7365521946]  # inventory tools.dies-zoro-wb7365521946
 description = "Round adjustable split dies, HSS, 13/16 in OD: #0-80 UNF and #4-40 UNC (Drill America DWTH1316-080, -440)"
 [tools.endmill-hss-2fl-1-4]  # inventory tools.endmill-hss-2fl-1-4; MHA-DT-16 and the MHA-PD-16 pilot's and head pocket's flat floors (#2425, #3741)
 description = "1/4 in HSS 2-flute square end mill, 5/8 in LOC (McMaster 3051A51)"
+short = "1/4 end mill"
 diameter_mm = 6.35
 [tools.drill-27-64]  # 115-piece index; MHA-DT-27 winding mandrel (shank) and the MHA-PD-19 press hole's pre-drill (#2425)
 description = "27/64 (.4219 in) drill, 115-piece index"
@@ -826,26 +864,35 @@ range_mm = [0.0381, 0.889]
 resolution_mm = 0.0254
 [tools.feeler-gauges]  # inventory gauges.feeler-gauges
 description = "Pittsburgh SAE/metric feeler gauge set, 32 pieces"
+short = "feeler gauges"
 [tools.gauge-blocks-mitutoyo]  # inventory gauges.gauge-blocks-mitutoyo
 description = "Mitutoyo 81-piece inch gauge block set, shop grade"
 [tools.grooving-tool-020]  # MHA-PD-23 .020 +.002/.000 ring groove; MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.
 description = "HSS lathe grooving bit, .020 in wide or less, corners R.008 max."
+short = "grooving tool"
 [tools.lathe-tool-sharp-nose]  # MHA-PD-08 R.004 max. corners, .016 neck; MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder
 description = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide"
+short = "sharp-nose tool"
 [tools.reamer-0930]  # MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band
 description = ".0930 in HSS chucking reamer"
+short = ".0930 reamer"
 diameter_mm = 2.3622
 [tools.reamer-0615]  # MHA-PD-17 Ø.0615 +.0005/.0000 REAM; MHA-PD-22 Ø.0615 REAM (.163), no band; MHA-DT-03 .0615 REAM THRU (T012, T018), MHA-DT-04 .0615 REAM .20, MHA-DT-38 .0615 REAM THRU (owner direction 2026-11-28: one 1/16-family reamer)
 description = ".0615 in HSS chucking reamer"
+short = ".0615 reamer"
 diameter_mm = 1.5621
 [tools.radius-gauges]  # inventory gauges.radius-gauges (ordered 2026-11-28, not received); MHA-PD-12 4X R.07 filed corners
 description = "Haas Tooling 09-0241 radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
+short = "radius gauges"
 [tools.combination-square-starrett-c11h-12]  # inventory tools.combination-square-starrett-c11h-12; MHA-PD-12 filed edges and ends square
 description = "Starrett C11H-12-4R 12 in combination square"
+short = "combination square"
 [tools.telescoping-gauges-starrett-s579gz]  # inventory gauges.telescoping-gauges-starrett-s579gz
 description = "Starrett S579Gz telescoping bore gauge set, 4 pieces"
+short = "telescoping gauges"
 [tools.threading-bits-lms-6685]  # MHA-DT-03-TL-03 1/4-28 UNF single-pointed (owner 2026-11-19); MHA-PD-08 #8-32 UNC single-pointed (owner 2026-11-19); MHA-MG-03 1/4-20 UNC single-pointed (owner 2026-11-19); MHA-DT-03-TL-07 #8-32 UNC single-pointed (drawing callout 2026-11-20, #2356)
 description = "5/16 in HSS threading tool bit, set of two (LMS 6685)"
+short = "threading bit"
 
 # --- Parts bonded to a plate on the CNC (ch, ms, dt, pd) ----------------------
 # The .020-.032 brass sheet parts (MHA-DT-03-TL-02 phasing comb, and the pd
@@ -859,8 +906,10 @@ description = "5/16 in HSS threading tool bit, set of two (LMS 6685)"
 description = "Spoil plate: a 5 in length of the 1/2 x 6 in 6061 flat, top as supplied, gripped in the vise on parallels"
 [tools.tape-scotchblue-2090]
 description = "ScotchBlue 2090 blue painter's tape, 1.41 in wide"
+short = "blue tape"
 [tools.ca-glue-gh1200]
 description = "GH1200 CA glue, the 1500 cps thick bottle"
+short = "CA glue"
 [tools.ca-accelerator-starbond]
 description = "Starbond CA accelerator spray"
 # Finishing supplies the blackening, paint and fill setups name; ownership:
@@ -896,12 +945,14 @@ description = "Pen rod MHA-PN-04 (its own traveler)"
 # tools.aviation-snips-straight, same key.
 [tools.aviation-snips-straight]
 description = "Aviation snips, straight cut"
+short = "aviation snips"
 
 # The 220 sanding roll: MHA-SM-01's polish and MHA-CH-06's scuff before
 # blackening, moved here from sm.toml. Ownership: cad/config/shop-equipment/
 # consumables.toml, same key (on hand).
 [tools.sanding-roll-220]
 description = "Sanding roll, 2 in wide, 220 grit (McMaster 4687A223)"
+short = "220 sanding roll"
 
 # The sheet parts' outline cutter, moved here from pd.toml: the MHA-PD-03
 # platen clip and the MHA-DT-03-TL-02 phasing comb (owner direction
@@ -919,6 +970,7 @@ description = "Sanding roll, 2 in wide, 220 grit (McMaster 4687A223)"
 # .0620 and .1860 × 25.4.
 [tools.endmill-carbide-3fl-1-16-downcut]
 description = "1/16 in (.0620) 3-flute carbide downcut square end mill, .186 length of cut, 1/8 shank (Harvey Tool 896262)"
+short = "1/16 end mill"
 diameter_mm = 1.5748
 flute_length_mm = 4.7244
 # Harvey's own speeds and feeds for the series (SF_896200, "Variable Helix End
@@ -957,6 +1009,7 @@ feed_unit = "in/min"
 # key (on hand, the dechatter v11 cutter).
 [tools.basebar-em-half]
 description = "1/2 in centre-cutting 2-flute HSS end mill; flutes ≥5/8 in"
+short = "1/2 end mill"
 diameter_mm = 12.7
 flute_length_mm = 15.875
 [settings.basebar-slot-rough-6061-t6511]
@@ -977,8 +1030,10 @@ feed = "5 in/min"
 # Ownership: cad/config/shop-equipment/tools-hand.toml, same keys.
 [tools.junior-hacksaw]
 description = "Junior hacksaw, 6 in blade, 32 TPI"
+short = "junior hacksaw"
 [tools.hacksaw-12]
 description = "Hacksaw, 12 in blade, 24 TPI bi-metal"
+short = "hacksaw"
 
 # The bench vise's soft jaws (owner ruling 2026-11-29: none owned; to buy).
 # One magnetic aluminium pair serves every traveler's bench-vise grip.

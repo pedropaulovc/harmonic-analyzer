@@ -68,9 +68,11 @@ diameter_mm = 6.3754
 # tools.reamer-4385 (ordered 2026-11-28, not received).
 [tools.reamer-4385]
 description = ".4385 in HSS chucking reamer (7/16 over, Shars 404-7303 set)"
+short = ".4385 reamer"
 diameter_mm = 11.1379
 [tools.tap-1-4-28-plug]  # Tap coverage 1/4-28 UNF
 description = "1/4-28 UNF plug hand tap (OSG 1120408)"
+short = "1/4-28 tap"
 [tools.broach-bushing-3-8-a]  # F-broach-bushing
 description = "Broach bushing 3/8 style A collared"
 [tools.cylinder-notch-saw]  # F-notch-saw
@@ -122,6 +124,7 @@ diameter_mm = 0.9271
 # floor corner inside R.015 MAX (inventory tools.endmill-carbide-3fl-3-16).
 [tools.endmill-carbide-3fl-3-16]
 description = "3/16 in 3-flute uncoated carbide square end mill, 2 in OAL (McMaster 88815A23), in the AXA No. 2 V-groove boring holder"
+short = "3/16 end mill"
 diameter_mm = 4.7625
 [settings.dt-lathe-bore-em-3-16-1018]
 tool = "endmill-carbide-3fl-3-16"
@@ -133,6 +136,7 @@ description = ".3740 in HSS chucking reamer (3/8 under, Shars 404-7303 set)"
 diameter_mm = 9.4996
 [tools.reamers-adjustable-lms-5948]  # inventory tools.reamers-adjustable-lms-5948
 description = "Adjustable reamer set, .250-.375 in, 4 pieces (LMS 5948)"
+short = "adjustable reamer"
 [tools.slitting-saw-1-032]  # inventory tools.slitting-saw-1-032; hole measured by the owner
 description = "Malco smooth-finish slitting saw, 1 in diameter, .032 in thick, .315 in hole (McMaster 3044A23)"
 diameter_mm = 25.4
@@ -310,6 +314,7 @@ feed = "5 in/min"
 # description only; the record is fixtures.shim-washers-1-4-id-arbor-19.
 [tools.shim-washers-1-4-id-arbor-19]
 description = "Steel arbor shim assortment, 1/4 in ID x 3/8 in OD, .001-.125 in, Precision Brand 25100"
+short = "shim washers"
 
 # --- MHA-DT-11 crankshaft (cad/process/dt_crankshaft/plan.toml) -------------
 # Drive-pin holes on the lathe (owner ruling 2026-11-22, option C2): the
@@ -321,9 +326,11 @@ description = "Steel arbor shim assortment, 1/4 in ID x 3/8 in OD, .001-.125 in,
 description = "1/2 in JT33 drill chuck on a 1/2 in straight-shank arbor (HHIP 9999-0013)"
 [tools.spot-drill-carbide-1-8]
 description = "1/8 in 90° solid carbide spotting drill, 2 in overall (Titan TC18708)"
+short = "1/8 spot drill"
 diameter_mm = 3.175
 [tools.drill-54-taper-length]
 description = "#54 (.0550 in) taper-length HSS drill, 1.75 in flute, 3 in overall (Fastenal 0306183)"
+short = "#54 drill"
 diameter_mm = 1.397
 # Bore .4385: owner ruling 2026-11-23, tool audit Q11 (it was .4500).
 [tools.dt-crankshaft-drive-pin-jig]

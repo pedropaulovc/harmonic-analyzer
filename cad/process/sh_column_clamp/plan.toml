@@ -1057,11 +1057,7 @@ feed = "hand"
 # 2026-11-22), no re-cut: for full-width passes "same log new dechatter
 # issues to try full radial depth but shallow axial" (#3428); for deep walls
 # "log new dechatter issues to try deep axial cuts but with shallow radial
-# depth" (GitHub issue #3427). It keeps the chart setting; the first pair is watched.
-[[setups.operations]]
-instruction = "First pair only: these sh-column-clamp-11-pair-bore cuts at 2650 rpm have not been chatter-tested on this end mill: rough helix {{process.helix_pitch_mm:in.3dot}} deep a turn x {{process.face_cutter_dia_mm:in.3dot}} wide, finish turn about .67 deep x {{process.bore_finish_stock_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
+# depth" (GitHub issue #3427). It keeps the chart setting, its speed printed without ✓ (standing page: Chatter).
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"
@@ -1080,10 +1076,6 @@ milling_cuts = [
 # sh-column-clamp-12-bore-open runs outside the measured envelope too: a 17.0 mm deep wall. Owner
 # ruling (Pedro, 2026-11-22), no re-cut: "log new dechatter issues to try
 # deep axial cuts but with shallow radial depth" (GitHub issue #3427).
-[[setups.operations]]
-instruction = "First pair that needs sh-column-clamp-12-bore-open only: this sh-column-clamp-12-bore-open cut at 2650 rpm has not been chatter-tested on this end mill: opening turn about .67 deep x {{process.bore_open_radial_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

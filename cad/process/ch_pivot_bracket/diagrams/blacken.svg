@@ -16,6 +16,8 @@
   <polygon class="part-kept" points="480,340 604.46,340 604.46,297.33 536.9,297.33 536.9,94.64 480,94.64"/>
   <polygon class="active-face" fill="none" points="480,340 604.46,340 604.46,297.33 536.9,297.33 536.9,94.64 480,94.64"/>
   <rect class="holes" x="551.12" y="297.33" width="32" height="42.67"/>
+  <rect class="holes" x="480" y="140.85" width="56.9" height="45.5"/>
+  <rect class="part-threads" x="500.54" y="94.64" width="15.82" height="47.96"/>
   <text class="label" x="480" y="50">Side:</text>
   <line class="leader" x1="567.12" y1="318.66" x2="624.46" y2="273.33"/>
   <circle class="leader-dot" cx="567.12" cy="318.66" r="2"/>

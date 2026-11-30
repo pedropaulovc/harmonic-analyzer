@@ -156,6 +156,7 @@ ref = "form-tool-r024"
 [[tools]]
 id = "centre"
 name = "Carbide 60° centre drill, size 1"
+short = "#1 centre drill"
 ref = "centre-drills-carbide-60"
 [[tools]]
 id = "drill-43"
@@ -168,6 +169,7 @@ ref = "dead-centre-mt3"
 [[tools]]
 id = "tap-plug"
 name = "4-40 plug tap"
+short = "#4-40 plug tap"
 ref = "jig-tap-4-40-plug"
 [[tools]]
 id = "tap-bottoming"

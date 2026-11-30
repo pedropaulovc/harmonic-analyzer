@@ -274,10 +274,12 @@ engraver_projection_mm = 15.24
 [[tools]]
 id = "em-half"
 name = "T1 1/2 in carbide end mill"
+short = "T1 1/2 end mill"
 ref = "endmill-carbide-3fl-1-2"
 [[tools]]
 id = "engraver"
 name = "T2 30° V engraving bit, 0.1 mm tip, ESAO"
+short = "T2 engraving bit"
 ref = "engravers-esao-30-0-1"
 [[tools]]
 id = "tape"

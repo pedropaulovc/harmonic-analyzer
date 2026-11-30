@@ -154,6 +154,7 @@ ref = "lathe-tool-sharp-nose"
 [[tools]]
 id = "centre"
 name = "No. 3 centre drill"
+short = "#3 centre drill"
 ref = "centre-drills-carbide-60"
 
 [[tools]]

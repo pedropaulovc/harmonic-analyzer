@@ -361,6 +361,7 @@ ref = "jig-files"
 [[tools]]
 id = "deburring-set"
 name = "Deburring scraper set"
+short = "deburring scraper"
 ref = "deburring-set"
 [[tools]]
 id = "pin-gauges"
@@ -525,10 +526,6 @@ feed = "hand"
 # mill's measured envelope (6.6 mm, settings.em-half-carbide-1018-v6-deep)
 # and runs at the chart's 2650 rpm. Owner, Pedro, 2026-11-22: "log new
 # dechatter issues to try deep axial cuts but with shallow radial depth".
-[[setups.operations]]
-instruction = "First part only: this cut at 2650 rpm has not been chatter-tested on this end mill: END A's side cut {{process.end_axial_doc_mm:in.3dot}} deep x {{process.end_step_max_mm:in.3dot}} wide. Listen through the run. On chatter: Feed Hold and stop the spindle; set the spindle about 10 % slower, run the file again from its start and note the cut and rpm in the logbook."
-feed = "hand"
-
 [[setups.operations]]
 speed_kind = "spindle"
 tool = "em-half"

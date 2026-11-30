@@ -227,6 +227,7 @@ ref = "saw-evolution-14"
 [[tools]]
 id = "deburr"
 name = "Deburring scraper"
+short = "deburring scraper"
 ref = "deburring-set"
 
 [[setups]]

@@ -1,30 +1,46 @@
 # Transgear drive collar MHA-PD-22, one off, from the 7/8 in C36000 bar on
 # hand (cad/config/shop-equipment/stock-bought.toml c360-round-7-8, a 7 in
 # piece shared with other parts). Turned on the manual PM-1127VF-LB (owner
-# ruling 2026-11-21: turned parts get lathe travelers, no NC), the
-# bore drilled #11 on the lathe; the three small axial holes drilled and
-# reamed on the PM-30MV CNC (pd-transgear-drive-collar-01-holes).
+# ruling 2026-11-21: turned parts get lathe travelers, no NC); the
+# three small axial holes and the #11 bore drilled (and the small ones
+# reamed) on the PM-30MV CNC (pd-transgear-drive-collar-01-holes).
 # Route, chosen for speed (owner ruling 2026-11-21: the agent picks):
 # - Setup 1, lathe, the bar in the 3-jaw, Z0 the faced pilot end: turn the
 #   outside Ø.687 back past the parting line, the pilot Ø.390 to its .140
-#   supply length (the shoulder faced square: the seat face), spot and drill
-#   #11 through past the parting line in the same chucking, part the body
-#   off at its .300 supply length. The body (.292 MIN) and the pilot
+#   supply length (the shoulder faced square: the seat face), cut the
+#   pilot's root undercut and part the body off solid at its .300 supply
+#   length. No hole is drilled here. The body (.292 MIN) and the pilot
 #   (.134 MIN) are supplied long: MHA-PD-00 faces both to fit (sheet notes 5
 #   and 6), so the parted rear face is not faced again.
 # - Setup 2, PM-30MV, vise: the collar seat face down on two stacked
 #   parallels against each jaw, the pilot hanging between them, gripped on
-#   the outside; G54 X0 Y0 swept true to the drilled bore with the DTI, Z0
-#   the rear face. pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X .0930 dowel holes
-#   through, then drills #53 and reams the .0615 flat-pin hole blind to its
-#   floor, all on one line through the axis.
-# - Setup 3, bench: deburr, clear the flat-pin breakthrough from the bore,
-#   check the flat pin's centre over pins and its floor, press the
-#   MHA-PD-VN-70 flat pin to the floor, oil. The pin is pressed here, not at
-#   MHA-PD-00: MHA-PD-08's D-flat is milled to this collar with its pin
-#   pressed (MHA-PD-08 note 2), and that shaft is needed finished before the
-#   collar's own assembly step (Codjiflo P2 on #3485). Collar and pin leave
-#   this traveler as one permanent pair.
+#   the outside; G54 X0 Y0 the turned outside's axis (edge finder on the
+#   outside and the two jaw faces), Z0 the rear face.
+#   pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X
+#   .0930 dowel holes through, drills #53 and reams the .0615 flat-pin hole
+#   blind to its floor, then drills the #11 bore through, all on one line
+#   through the axis.
+#   Why the bore comes last (owner on the traveler, 2026-11-29: "T4 doesn't
+#   seem possible; drill will wander"): the flat pin's hole (centre .118,
+#   Ø.0615) breaks into the Ø.191 bore by design, its pin's crest being the
+#   drive flat. Drilled after the bore, the #53's near edge (.0883 from the
+#   axis) stands .0072 inside the bore's wall (.0955): about 72° (20%) of
+#   its circumference, 21% of the reamer's, runs open to the bore over the
+#   hole's whole .22 length, and the drill walks into the bore with the
+#   reamer following it. Drilled first, the #53 and the reamer cut all round
+#   in solid brass (the bore's spot, Ø.125, stays .022 clear); the #11 then
+#   crosses the finished hole with about 23° (6%) of its own circumference
+#   open, a drill 3.2 times as wide and about 100 times as stiff. The bore
+#   is drilled at the very X0 Y0 the dowels and the flat pin are cut from,
+#   so the pickup error is common to all of them; the flat pin's centre is
+#   still read from the bore itself over pins (Setup 3).
+# - Setup 3, bench: deburr, clear the #11's sliver from the flat pin's hole,
+#   gauge the bore, check the flat pin's centre over pins and its floor,
+#   press the MHA-PD-VN-70 flat pin to the floor, oil. The pin is pressed
+#   here, not at MHA-PD-00: MHA-PD-08's D-flat is milled to this collar with
+#   its pin pressed (MHA-PD-08 note 2), and that shaft is needed finished
+#   before the collar's own assembly step (Codjiflo P2 on #3485). Collar and
+#   pin leave this traveler as one permanent pair.
 # Left to MHA-PD-00 (final op): the MHA-PD-VN-54 dowel presses (step 22A),
 # the pressed flat pin checked (22C), the three MHA-PD-09 wheels tried on
 # the dowels (22E), the pilot faced to fit (23A), the rear faced to fit (31D)
@@ -62,7 +78,7 @@
 # names, the [parameters] and the milling_cuts names are a contract with that
 # recipe. Tool numbers are the places in the tools list among the mill's
 # tools: T1 #2 centre drill, T2 #43, T3 .0930 reamer, T4 #53, T5 .0615
-# reamer.
+# reamer, T6 #11.
 title = "Transgear Drive Collar"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -119,10 +135,6 @@ body_min_in = 0.297
 body_max_in = 0.303
 # Setup 1 turns the outside this far back from Z0, past the parting line.
 outer_run_in = 0.55
-# The #11 runs its full diameter past the parting line, in pecks under its
-# own diameter.
-drill_run_in = 0.58
-peck_11_in = 0.18
 # The P1 cutoff blade's width: its record (cad/config/shop-equipment/
 # tools-cutting.toml tools.cutoff-blade-p1 width_in, the makers' 1/16 in).
 blade_width_in = 0.0625
@@ -143,14 +155,20 @@ parallel_stack_mm = 38.1
 parallel_thickness_mm = 3.175
 parallel_gap_mm = 11.0992
 rear_over_jaws_mm = 0.7747
-# Spots with the #2 centre drill, one size for all three holes: Ø.030 on
-# its pilot's point, under both the #53 (.0595) and the #43 (.089), and
-# .0055 clear of the largest drilled bore's edge (.195) beside the flat pin
-# (Ø.040 left .0005 there); cam.py checks both.
+# Spots with the #2 centre drill. The three small holes Ø.030 on its
+# pilot's point, under both the #53 (.0595) and the #43 (.089). The bore
+# Ø.125 on its 60° countersink, under the #11 (.191) and .0223 clear of the
+# flat pin's hole (its nearest centre .116 less its widest radius .0310,
+# .0848 from the axis), so T4 and T5 cut all round. cam.py checks each.
 spot_dia_mm = 0.762
+spot_bore_dia_mm = 3.175
 # Dowels: the #43's full diameter 1.0 mm past the seat face, the reamer's end
 # 1.5 mm past it (its full diameter past the face with the 45° bevel lead),
-# both into the gap between the stacks. Pecks under each drill's diameter.
+# both into the gap between the stacks. The bore: the #11's full diameter
+# the same 1.0 mm past the pilot's front face of the longest collar (body
+# and pilot at their windows' tops, .446), into the same gap. Pecks under
+# each small drill's diameter; the #11, under three diameters deep in
+# brass, in one feed.
 drill_past_mm = 1.0
 ream_past_mm = 1.5
 peck_43_mm = 2.032
@@ -168,9 +186,10 @@ dowel_drill_tip_mm = -9.2988
 dowel_ream_tip_mm = -9.12
 flat_drill_tip_mm = -6.2958
 flat_ream_tip_mm = -5.715
+bore_drill_tip_mm = -13.7859
 # Each tool at least this far out of the chuck: the deepest tip below Z0
-# plus 5 mm of clearance over the rear face (cam.py checks it).
-tool_out_min_in = 0.6
+# (the #11's) plus 5 mm of clearance over the rear face (cam.py checks it).
+tool_out_min_in = 0.75
 # The flat pin's centre over pins (Setup 3), with the .001-step set's pins
 # at their marked sizes: D, a dowel hole's centre from the bore's axis, is
 # the reading over the bore's pin (the largest that enters) and the .093
@@ -188,26 +207,17 @@ over_flat_half_sum_in = 0.077
 # with the pins re-seated.
 # Speeds and feeds: the shop settings (cad/process/shop/pd.toml, the
 # MHA-PD-22 block, sourced there): spot, #43 and #53 2800 rpm × .001 in/rev
-# = 2.8 in/min; the reamers 1400 × .001 = 1.4 in/min. cam.py refuses a feed
-# that is not its setting's.
+# = 2.8 in/min; the reamers 1400 × .001 = 1.4 in/min; the #11 2800 × .003
+# = 8.4 in/min. cam.py refuses a feed that is not its setting's.
 spot_feed_per_min_mm = 71.12
 drill_feed_per_min_mm = 71.12
 ream_feed_per_min_mm = 35.56
+bore_feed_per_min_mm = 213.36
 
 [[tools]]
 id = "ar"
 name = "AR turning tool"
 ref = "lathe-ar-tcgt-hal"
-
-[[tools]]
-id = "centre"
-name = "No. 3 centre drill"
-ref = "centre-drills-carbide-60"
-
-[[tools]]
-id = "drill-11"
-name = "#11 drill"
-ref = "drill-11"
 
 [[tools]]
 id = "cutoff"
@@ -240,6 +250,11 @@ name = ".0615 chucking reamer"
 ref = "reamer-0615"
 
 [[tools]]
+id = "drill-11"
+name = "#11 drill"
+ref = "drill-11"
+
+[[tools]]
 id = "pin-gauges"
 name = "Pin gauges, .001 steps: the bore's .191 and .195, the .093 and the .061"
 ref = "pin-gauges"
@@ -266,13 +281,13 @@ ref = "feeler-gauges"
 
 [[setups]]
 machine_kind = "lathe"
-title = "Bar: turn the outside and the pilot, drill the bore, part off"
+title = "Bar: turn the outside and the pilot, part off (no hole)"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "3-jaw on the Ø{{process.bar_dia_in:.3dot}} bar, {{process.stickout_mm:in.2dot}} in out of the jaw fronts (rule)."
 datum = "Z0 (carriage DRO): the bar end faced in Op 10, the pilot's front face."
-diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the rest of the setup's removal: the outside Ø.687, the pilot Ø.390 .140 long, the #11 bore and the parting kerf, {{process.part_off_in:.3dot}} from Z0." }
+diagram = { file = "diagrams/bar.svg", alt = "To scale: the 7/8 in bar in the 3-jaw; the AR tool facing the end to Z0, the pilot's front face; hatched, the rest of the setup's removal: the outside Ø.687, the pilot Ø.390 .140 long and the parting kerf, {{process.part_off_in:.3dot}} from Z0. No hole: the bore is drilled in Setup 2, last." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = 22.225, stock_diameter_mm = 22.225, stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.pilot_dia_least_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -317,41 +332,6 @@ feed = "hand"
 [[setups.operations]]
 cut_kind = "other"
 speed_kind = "spindle"
-tool = "centre"
-drilling = "none"
-sizing = "other"
-instruction = "Spot the centre from the tailstock with the No. 3 centre drill, about Ø.16 across: under the #11, so the drill removes it."
-settings = "lathe-centre-c360"
-cut_diameter_mm = 4.064
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
-tool = "drill-11"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "Feed the #11 in until its lips touch the spot's rim; zero the tailstock quill scale. Drill until it reads {{process.drill_run_in:.2dot}}, backing fully out to clear chips every {{process.peck_11_in:.2dot}}: blind into the bar past the parting line. This is the finished bore (the sheet's #11 DRILL THRU): a sharp drill, a light steady feed, no dwell."
-diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #11 drill from the tailstock, its full diameter at the quill reading {{process.drill_run_in:.2dot}}, past the parting line." }
-settings = "lathe-drill-11-c360"
-cut_diameter_mm = "{{cad.bore_dia_mm}}"
-hole_depth_mm = 14.732
-peck = { step_mm = 4.572, retract = "full" }
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Still chucked, the bore blown out and wiped: the set's .191 pin enters the full .44; the .195 pin does not enter. MHA-PD-08's D-core is turned to slide in this bore, so no closer size is read."
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (the title block's DRILLED HOLES row)."
-gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "The .191 pin refused in Op 70: clear the chips and run the #11 through once more by hand feed; gauge again. The .195 pin entering (no cut remedies it): part the turned length off as scrap and start again at Op 10 with another #11 or the same one resharpened."
-feed = "hand"
-
-[[setups.operations]]
-cut_kind = "other"
-speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
@@ -367,8 +347,8 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Unlock the carriage. Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}: the body {{process.body_supply_in:.3dot}} long behind the seat face. Hands clear: let the collar fall; pick it up from the bed or the chip tray only after the spindle has stopped."
-diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip at the bore." }
+instruction = "Unlock the carriage. Bring the blade's chuck-side face onto the faced end and set DRO Z there to the blade's width, miked across its cutting edge ({{process.blade_width_in:.4dot}} nominal): the DRO then reads its tailstock-side face. Part off with that face at Z-{{process.part_off_in:.3dot}}, the tip on centre height, to the centre: the body {{process.body_supply_in:.3dot}} long behind the seat face; Setup 2 drills the pip away. Hands clear: let the collar fall; pick it up only after the spindle has stopped."
+diagram = { file = "diagrams/bar-part.svg", alt = "To scale: the 1/16 P1 blade, its tailstock-side face at Z-{{process.part_off_in:.3dot}}, its tip at the centre: the bar is solid." }
 settings = "lathe-part-c360"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
@@ -381,31 +361,31 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "B outside {{process.body_min_in:.3dot}}–{{process.body_max_in:.3dot}} in Op 110: scrapped, not reworked (the flat pin's floor is drilled from the rear face); chuck the bar again {{process.stickout_mm:in.2dot}} out and start again at Op 10."
+instruction = "B outside {{process.body_min_in:.3dot}}–{{process.body_max_in:.3dot}} in Op 70: scrapped, not reworked (the flat pin's floor is drilled from the rear face); chuck the bar again {{process.stickout_mm:in.2dot}} out and start again at Op 10."
 feed = "hand"
 
 [[setups]]
 machine_kind = "other"
-title = "Drill and ream the dowel and flat-pin holes"
+title = "Drill and ream the dowel and flat-pin holes, then drill the bore"
 uses = ["feelers"]
 machine = "PM-30MV CNC (FluidNC, CNCjs with the electronic tool setter) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The PM 6 in vise (jaws {{process.vise_jaw_height_mm:in.2f}} tall above its seat). Against each jaw a stack of the 1 in and the 1/2 in parallels, 1/8 thick ({{process.parallel_stack_mm:in.3f}} tall). The collar seat face down on both stacks' tops, rear face up, the pilot hanging in the gap between them (about {{process.parallel_gap_mm:in.3dot}}); gripped on the outside, centred along the jaws. Tap it down onto both stacks while closing the vise: the rear face then stands {{process.rear_over_jaws_mm:in.3dot}} above the jaw tops."
-datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). `G54`: X0 Y0 the drilled bore's axis, swept with the DTI; Z0 the rear face. The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}, the flat pin's at X −{{cad.flat_pin_hole_centre_in:.3f}}. After homing again (the standing page says when): a zero off, set it again (Ops 130–140). The collar disturbed before any cut: seat it again and repeat Ops 130–140. Disturbed once a hole is spotted: seat it again, ease the vise and turn the collar until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 130–140 and run the file again (the dowel check in Op 170 follows the second ream)."
-diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the bore: the collar seat face down on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), rear face up, the pilot hanging in the gap; the #43 drill through dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the seat face. From above: the drill on the X axis, X0 Y0 the bore's axis." }
+datum = "Program pd-transgear-drive-collar-01-holes (`cam:pd_transgear_drive_collar`). `G54`: X0 Y0 the turned outside's axis, Y0 midway between the jaw faces and X0 midway across the outside (edge finder); Z0 the rear face. The bore is drilled at X0 Y0, last (T6). The holes lie on the X axis: dowels at X ±{{cad.dowel_a_offset_in:.4f}}, the flat pin's at X −{{cad.flat_pin_hole_centre_in:.3f}}. After homing again (the standing page says when): a zero off, set it again (Ops 90–100). The collar disturbed before any cut: seat it again and repeat Ops 90–100. Disturbed once a hole is spotted: seat it again, ease the vise and turn the collar until the centre drill's point, jogged to X{{cad.dowel_a_offset_in:.4f}} Y0 and lowered, centres in that hole's spot or mouth; close the vise, repeat Ops 90–100 and run the file again (the dowel check in Op 130 follows the second ream)."
+diagram = { file = "diagrams/mill.svg", alt = "To scale, a section along the X axis through the collar's axis: the collar seat face down on the fixed jaw's stack of parallels (the moving jaw's in front of the cut, not drawn), rear face up, the pilot hanging in the gap, no bore yet; the #43 drill through dowel hole A at X+{{cad.dowel_a_offset_in:.4dot}}, its full diameter {{process.drill_past_mm:in.3dot}} past the seat face. From above: the drill on the X axis, X0 Y0 the outside's axis." }
 envelope = "other"
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.outer_dia_mm}}", along_jaws_mm = "{{cad.outer_dia_mm}}", part_height_mm = 7.62, parallel_height_mm = "{{process.parallel_stack_mm}}", overhang_mm = [-70.5869, -70.5869], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "rod" }
 beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.outer_dia_mm}}"], seat = "gripped across the outside in the vise jaws, the seat face on the stacked parallels", seat_mm = [0, "{{cad.outer_dia_mm}}"] }
 
 [[setups.operations]]
-instruction = "`G54` X0 Y0: the drilled bore's axis, swept with the DTI in the bore."
-instruction_detailed = "Spindle stopped, the DTI in the collet, its ball in the bore about .05 below the rear face, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .013 mm (.0005): a drilled bore reads no closer, and the flat pin's centre has ±.002 from it. Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
+instruction = "`G54` Y0 midway between the jaw faces, X0 midway across the outside: edge finder (900 rpm)."
+instruction_detailed = "Edge finder (900 rpm), its tip about .10 below the jaw tops, about 1 in clear of the collar along X: touch the fixed jaw's face and write the DRO Y; touch the moving jaw's face and write the DRO Y. Jog to Y halfway between the two, `G10 L20 P1 Y0`. At Y0, its tip .10 below the rear face, between the jaws: touch the outside from −X and write the DRO X; touch it from +X and write the DRO X. Jog to X halfway between the two, `G10 L20 P1 X0`. Both jaws grip the turned outside, so X0 Y0 is its axis, the axis the pilot was turned on; the bore is drilled there in Op 180."
 feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rear face, the centre drill's point on a .002 feeler leaf."
-instruction_detailed = "Console `M6 T1` (#2 centre drill), at least {{process.tool_out_min_in:.2dot}} out of the chuck. MDI `G0 X.1969 Y0` (on the rear face, clear of the bore and the holes). Spindle stopped, its point just dragging a .002 leaf on the rear face: `G10 L20 P1 Z.0020`."
+instruction_detailed = "Console `M6 T1` (#2 centre drill), at least {{process.tool_out_min_in:.2dot}} out of the chuck. MDI `G0 X.1969 Y0` (on the rear face, clear of the holes, the bore and the parting pip at the centre). Spindle stopped, its point just dragging a .002 leaf on the rear face: `G10 L20 P1 Z.0020`."
 feed = "hand"
 
 [[setups.operations]]
@@ -413,10 +393,11 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-drive-collar-01-holes (`M6 T1`, #2 centre drill; set 2800): spot the two dowel holes and the flat pin's hole Ø{{process.spot_dia_mm:in.3dot}}, on the drill's pilot point, under each drill."
+instruction = "Run pd-transgear-drive-collar-01-holes (`M6 T1`, #2 centre drill; set 2800): spot the two dowel holes and the flat pin's hole Ø{{process.spot_dia_mm:in.3dot}}, on the drill's pilot point, under each drill; then the bore at X0 Y0 Ø{{process.spot_bore_dia_mm:in.3dot}}, on its countersink, under the #11 and clear of the flat pin's hole (it takes the parting pip with it)."
 settings = "pd-collar-spot-c360"
 milling_cuts = [
   { name = "spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.dowel_a_offset_mm}}", "{{cad.flat_pin_hole_centre_mm}}"] },
+  { name = "bore spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_bore_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = [0.0] },
 ]
 
 [[setups.operations]]
@@ -447,7 +428,7 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "A dowel entering a hole by hand in Op 170 (the hole is oversize; no cut remedies it): stop the file at its `M6 T4` stop. The collar is scrap; make another from Setup 1."
+instruction = "A dowel entering a hole by hand in Op 130 (the hole is oversize; no cut remedies it): stop the file at its `M6 T4` stop. The collar is scrap; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]
@@ -455,8 +436,8 @@ speed_kind = "spindle"
 tool = "drill-53"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4` (#53, at least {{process.tool_out_min_in:.2dot}} out of the chuck): the flat pin's hole blind from the rear face, its full diameter to {{process.flat_drill_station_in:.3dot}} from the seat face (the point at Z{{process.flat_drill_tip_mm:in.4dot}} in the file), pecks of {{process.peck_53_mm:in.3dot}} with full retract; set 2800. It breaks into the bore along its length, as drawn."
-diagram = { file = "diagrams/mill-drill-flat.svg", alt = "To scale, the same section: the #53 drill in the flat pin's hole at X-{{cad.flat_pin_hole_centre_in:.3f}}, blind, its full diameter {{process.flat_drill_station_in:.3dot}} from the seat face, breaking into the bore." }
+instruction = "Same file, `M6 T4` (#53, at least {{process.tool_out_min_in:.2dot}} out of the chuck): the flat pin's hole blind from the rear face, its full diameter to {{process.flat_drill_station_in:.3dot}} from the seat face (the point at Z{{process.flat_drill_tip_mm:in.4dot}} in the file), pecks of {{process.peck_53_mm:in.3dot}} with full retract; set 2800. No bore yet: the drill cuts all round in solid brass."
+diagram = { file = "diagrams/mill-drill-flat.svg", alt = "To scale, the same section: the #53 drill in the flat pin's hole at X-{{cad.flat_pin_hole_centre_in:.3f}}, blind, its full diameter {{process.flat_drill_station_in:.3dot}} from the seat face, all round in solid metal; the bore drawn dashed where T6 drills it later." }
 settings = "pd-collar-drill-53-c360"
 hole_depth_mm = 5.842
 peck = { step_mm = 1.27, retract = "full" }
@@ -469,8 +450,8 @@ speed_kind = "spindle"
 tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T5` (the .0615 reamer): ream the flat pin's hole blind, the reamer's end {{process.flat_ream_station_in:.3dot}} from the seat face (Z{{process.flat_ream_tip_mm:in.4dot}} in the file), fed in and fed out; set 1400. The file ends with the spindle stopped and the reamer raised clear. Still clamped, offer the MHA-PD-VN-70 pin to the hole's mouth by hand."
-diagram = { file = "diagrams/mill-ream-flat.svg", alt = "To scale, the same section: the .0615 reamer in the flat pin's hole, its end {{process.flat_ream_station_in:.3dot}} from the seat face; its lead chamfer drawn schematic (no size on record)." }
+instruction = "Same file, `M6 T5` (the .0615 reamer): ream the flat pin's hole blind, the reamer's end {{process.flat_ream_station_in:.3dot}} from the seat face (Z{{process.flat_ream_tip_mm:in.4dot}} in the file), fed in and fed out; set 1400. At the `M6 T6` stop, still clamped, offer the MHA-PD-VN-70 pin to the hole's mouth by hand."
+diagram = { file = "diagrams/mill-ream-flat.svg", alt = "To scale, the same section: the .0615 reamer in the flat pin's hole, its end {{process.flat_ream_station_in:.3dot}} from the seat face, all round in solid metal; its lead chamfer drawn schematic (no size on record)." }
 settings = "pd-collar-ream-0615-c360"
 inspection = "Flat pin's hole: the MHA-PD-VN-70 pin is the gauge. It does not enter by hand past its lead."
 gauge_checks = "other"
@@ -479,12 +460,26 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-instruction = "The pin entering by hand in Op 200 (the hole is oversize; no cut remedies it): the collar is scrap; make another from Setup 1."
+instruction = "The pin entering by hand in Op 160 (the hole is oversize; no cut remedies it): stop the file at its `M6 T6` stop. The collar is scrap; make another from Setup 1."
 feed = "hand"
+
+[[setups.operations]]
+speed_kind = "spindle"
+tool = "drill-11"
+drilling = "twist_drill"
+sizing = "other"
+instruction = "Same file, `M6 T6` (#11, at least {{process.tool_out_min_in:.2dot}} out of the chuck): the bore through at X0 Y0 from its spot in one steady feed, its full diameter {{process.drill_past_mm:in.3dot}} past the pilot's front face into the gap between the stacks (the point at Z{{process.bore_drill_tip_mm:in.4dot}} in the file); set 2800. It cuts across the side of the finished flat pin's hole, as drawn. This is the finished bore (the sheet's #11 DRILL THRU). The file ends with the spindle stopped and the drill raised clear."
+diagram = { file = "diagrams/mill-drill-bore.svg", alt = "To scale, the same section: the #11 drill through the bore at X0, its full diameter {{process.drill_past_mm:in.3dot}} past the pilot's front face, its edge crossing the reamed flat pin's hole." }
+settings = "pd-collar-drill-11-c360"
+hole_depth_mm = 12.3284
+peck = "none"
+milling_cuts = [
+  { name = "bore drill", kind = "drill", phase = "rough", cutter_dia_mm = 4.8514, flutes = 2, rpm = 2800, feed_mm_min = "{{process.bore_feed_per_min_mm}}", stations_mm = [0.0] },
+]
 
 [[setups]]
 machine_kind = "other"
-title = "Bench: deburr, clear the bore, check the flat pin's centre and floor, press the flat pin, oil"
+title = "Bench: deburr, clear the flat pin's hole, gauge the bore, check the flat pin's centre and floor, press the flat pin, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
 envelope = "other"
@@ -503,20 +498,20 @@ feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
-tool = "drill-11"
+tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
-instruction = "Clear the flat pin hole's breakthrough slivers inside the bore: grip the #11 drill's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws and turn the collar down over it by hand, always in the drill's cutting direction, through the full length; lift it off turning the same way. Blow out the bore and the holes."
+instruction = "Clear the #11's sliver from the flat pin's hole, where the bore crossed it: grip the .0615 reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, lower the collar onto it rear face down and turn it down over the reamer by hand, always in the reamer's cutting direction, to the hole's floor; lift it off turning the same way. It cuts nothing but the sliver. Blow out the bore and the holes."
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The set's .191 pin passes the full length of the bore, past the flat pin's hole; the .195 pin enters from neither end. Keep the largest pin that enters as the bore's pin for Op 250 and write its marked size here as Pb."
+instruction = "The set's .191 pin passes the full length of the bore, past the flat pin's hole; the .195 pin enters from neither end. Keep the largest pin that enters as the bore's pin for Op 220 and write its marked size here as Pb. MHA-PD-08's D-core is turned to slide in this bore, so no closer size is read."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} through (the title block's DRILLED HOLES row)."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The bore's pin through the bore and the set's .093 pin through the dowel hole beside the flat pin's hole, each standing about .3 out of the rear face. Mike over the two pins as M. That hole's centre from the bore's axis is D = M − (Pb + .093)/2: write D here. D feeds Op 260; it is not an acceptance."
+instruction = "The bore's pin through the bore and the set's .093 pin through the dowel hole beside the flat pin's hole, each standing about .3 out of the rear face. Mike over the two pins as M. That hole's centre from the bore's axis is D = M − (Pb + .093)/2: write D here. D feeds Op 230; it is not an acceptance."
 feed = "hand"
 
 [[setups.operations]]
@@ -526,13 +521,13 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.flat_pin_hole_centre_b
 feed = "hand"
 
 [[setups.operations]]
-instruction = "Measure the .061 pin's length with the calipers as P. Drop it into the flat pin's hole to the floor and read how far its end stands out of the rear face, calipers' depth rod, as S. The floor's station from the seat face is B − P + S (B from Op 110)."
+instruction = "Measure the .061 pin's length with the calipers as P. Drop it into the flat pin's hole to the floor and read how far its end stands out of the rear face, calipers' depth rod, as S. The floor's station from the seat face is B − P + S (B from Op 70)."
 inspection = "Flat pin floor {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} from the seat face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_pin_floor_station_band_mm}}" }]
 feed = "hand"
 
 [[setups.operations]]
-instruction = "The .191 pin refused in the bore in Op 240: repeat Op 230 once and gauge again. Still refused, or the .195 pin entering; the flat pin's centre outside {{cad.flat_pin_hole_centre_min_in:.3dot}}–{{cad.flat_pin_hole_centre_max_in:.3dot}} (Op 260); or its floor outside {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} (Op 270): scrapped, not reworked; make another from Setup 1."
+instruction = "The .191 pin refused in the bore in Op 210: grip the #11 drill's shank upright in the soft jaws' V-groove and turn the collar down over it by hand, in its cutting direction, through the full length; lift it off turning the same way; gauge again. Still refused, or the .195 pin entering; the flat pin's centre outside {{cad.flat_pin_hole_centre_min_in:.3dot}}–{{cad.flat_pin_hole_centre_max_in:.3dot}} (Op 230); or its floor outside {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} (Op 240): scrapped, not reworked; make another from Setup 1."
 feed = "hand"
 
 [[setups.operations]]

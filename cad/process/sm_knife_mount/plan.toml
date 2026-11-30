@@ -283,6 +283,7 @@ ref = "tap-guide-fisher"
 [[tools]]
 id = "tap-plug"
 name = "#10-24 plug tap"
+short = "#10-24 plug tap"
 ref = "tap-10-24-plug"
 [[tools]]
 id = "tap-bottom"
