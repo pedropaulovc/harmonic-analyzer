@@ -8,7 +8,7 @@
   <path class="part-rest" d="M113 125L372 125L372 275L113 275L110 250L113 225L110 200L113 175L110 150Z"/>
   <rect class="part-kept" x="372" y="125" width="188" height="150"/>
   <line class="centre-line" x1="10" y1="200" x2="750" y2="200"/>
-  <path class="cutter" d="M337.71 200L413.6 154.4L710 154.4L715 177.2L710 200L715 222.8L710 245.6L413.6 245.6Z"/>
+  <path class="cutter" d="M386.2 200L413.6 154.4L710 154.4L715 177.2L710 200L715 222.8L710 245.6L413.6 245.6Z"/>
   <line class="arrow" x1="640" y1="320" x2="580" y2="320"/>
   <line class="centre-line" x1="415" y1="115" x2="415" y2="285"/>
   <line class="datum" x1="560" y1="50" x2="560" y2="92"/>
