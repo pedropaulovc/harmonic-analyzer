@@ -252,9 +252,9 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Lay the blank on the spoil plate: press any curl at the snipped edges flat with a thumb, then file the burr off both snipped edges, the file flat on the plate's top, so the blank lies flat on the tape." },
-  { kind = "check", text = "The blank lies flat on the plate: no edge rocks or stands up when pressed." },
-  { kind = "stop", text = "An edge still stands up: snip a new blank from the sheet and try again (a strip snipped off this one would eat the margin the cutter needs)." },
+  { kind = "action", text = "Lay the blank on the spoil plate, press any curl at the snipped edges flat, then file the burr off both snipped edges, the file flat on the plate." },
+  { kind = "check", text = "It lies flat: no edge rocks or stands up when pressed." },
+  { kind = "stop", text = "An edge still stands: snip a new blank and try again (trimming this one eats the cutter's margin)." },
 ]
 feed = "hand"
 
@@ -340,7 +340,7 @@ feed = "hand"
 steps = [
   { kind = "action", text = "Check, stack: spindle stopped, the tip dragging the same leaf on the blank's top at op 60's three spots; read Z. Stack = reading − .0020 (the leaf) − that spot's op 60 thickness." },
   { kind = "check", text = "Every stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}; the two ends within .002 of each other." },
-  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 190–200 free the comb, peel the plate's tape; ops 70–120, then this op again." },
+  { kind = "stop", text = "Outside the band or ends differing more: Z up, plate left in the vise (`G54` stands); free the blank as ops 200–210 free the comb, peel the plate's tape; ops 70–120, then this op again." },
 ]
 feed = "hand"
 
@@ -348,7 +348,7 @@ feed = "hand"
 steps = [
   { kind = "action", text = "Check, push test: jog Z up 1 in clear. With the heel of the hand push the blank hard along and across; try to lift each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
-  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 190–200 free the comb, peel the plate's tape, then ops 70–120 and ops 140–150 again." },
+  { kind = "stop", text = "Any movement: the plate left in the vise, free the blank as ops 200–210 free the comb, peel the plate's tape, then ops 70–120 and ops 140–150 again." },
 ]
 feed = "hand"
 
@@ -375,6 +375,11 @@ milling_cuts = [
 steps = [
   { kind = "action", text = "CA softens with heat; never touch the work while dt-cone-gear-tl-phasing-comb-01-outline runs." },
   { kind = "stop", text = "The cut smokes or smells hot: Feed Hold, then Reset (the spindle stops); jog Z up clear and wait until the blank is cool to a finger." },
+]
+feed = "hand"
+
+[[setups.operations]]
+steps = [
   { kind = "check", text = "After homing again in this setup (a power cycle, an E-stop, an alarm or a crash): the blank has not moved or lifted on its bond." },
   { kind = "stop", text = "A zero off, or the plate moved before the outline: set `G54` again (ops 50 and 130). The blank moved before the outline: free and bond it again as op 150 says. Plate or blank moved once the outline has begun: scrap the blank and snip another (Setup 1)." },
 ]

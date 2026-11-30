@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import subprocess
 import threading
 import tomllib
@@ -40,16 +41,23 @@ def process(tmp_path, monkeypatch):
     return tmp_path / "out", author
 
 
-def _uv_stub(monkeypatch, *, probe=None, traveler=None, standing=None, printed=True, sheets=None):
+def _uv_stub(
+    monkeypatch, *, probe=None, traveler=None, standing=None, printed=True, sheets=None, lines=None,
+):
     """Route stubbed ``uv tool run`` calls: the ``@latest`` version probe, then
     each pinned ``prechips traveler`` run (writes its ``--out`` unless refused:
     ``sheets[profile]`` if given, else the profile's name) or ``prechips
     standing`` run. ``traveler(profile)`` and ``standing(cmd)`` return an exit
     code or ``(code, stderr)``. A browser call writes a PDF naming the sheet it
-    printed, unless ``printed`` is False."""
+    printed, unless ``printed`` is False. The browser's layout probe
+    (``work_lines``, not recorded in the calls) reports ``lines``: (op, count)
+    pairs, none by default."""
     calls = []
 
     def run(cmd, **kwargs):
+        if "--dump-dom" in cmd:
+            result = json.dumps(lines or [])
+            return subprocess.CompletedProcess(cmd, 0, f'<pre id="work-lines">{result}</pre>', "")
         calls.append(cmd)
         if cmd[0] != _UV:
             if printed:
@@ -324,6 +332,19 @@ def test_a_picture_gate_error_refuses_and_removes_every_output(process, monkeypa
     assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
     assert all(cmd[0] == _UV for cmd in calls)
     assert any("smoke_part: no element found" in message for message in errors)
+
+
+def test_an_operation_over_six_printed_lines_refuses_before_printing(process, monkeypatch):
+    out, author = process
+    author("smoke_part")
+    errors = []
+    monkeypatch.setattr(wrapper._telemetry, "error", lambda message, **_: errors.append(message))
+    calls = _uv_stub(monkeypatch, lines=[["10", 6], ["20", 7]])
+    assert wrapper.main(["smoke_part", "--out", str(out)]) == 2
+    assert not any(path.exists() for path in plans.traveler_outputs("smoke_part", out))
+    assert all(cmd[0] == _UV for cmd in calls)  # nothing printed
+    assert "Op 20: 7 printed lines in its Work cell" in errors[0]
+    assert "Op 10" not in errors[0]
 
 
 def test_missing_browser_fails_before_any_sheet(process, monkeypatch, tmp_path):
