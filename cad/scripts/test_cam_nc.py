@@ -289,6 +289,14 @@ def test_spot_depth_measured_from_the_counterbore_floor_is_caught(tmp_path):
     assert _gcode.check_holes(_program(tmp_path, "G0 X10 Y5 Z5\nG1 Z-3.015 F100\nG0 Z5\n"), [(10.0, 5.0)], -3.015) == []
 
 
+def test_a_hole_with_its_own_bottom_is_held_to_it(tmp_path):
+    # One spot drill, two depths: the deeper spot names its own bottom.
+    text = "G0 X10 Y5 Z5\nG1 Z-0.5 F100\nG0 Z5\nG0 X0 Y0\nG1 Z-3.0 F100\nG0 Z5\n"
+    assert _gcode.check_holes(_program(tmp_path, text), [(10.0, 5.0), (0.0, 0.0, -3.0)], -0.5) == []
+    findings = _gcode.check_holes(_program(tmp_path, text), [(10.0, 5.0), (0.0, 0.0, -2.0)], -0.5)
+    assert [f.check for f in findings] == ["holes"]
+
+
 def test_rapid_below_the_stock_top_is_caught_but_peck_reentry_is_not(tmp_path):
     entering = _program(tmp_path, "G0 X10 Y5 Z5\nG0 Z-0.5\nG1 Z-4 F100\nG0 Z5\n")
     assert [f.check for f in _gcode.check_rapids_clear(entering, 0.0, [(10.0, 5.0)])] == ["rapid"]

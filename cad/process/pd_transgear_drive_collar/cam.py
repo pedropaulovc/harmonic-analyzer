@@ -16,16 +16,21 @@ geometry (it sets the spot depths), the twist drills' 118° point, the
 approach, safe and clearance heights and the vise jaws' depth (keep-out
 shapes only).
 
-Route (plan text in ``plan.toml``): the collar is turned, its bore drilled #11
-and the body parted off long on the lathe (no NC). It then stands in the
-vise seat face down on two stacked parallels, the pilot hanging between
-them, rear face up: pd-transgear-drive-collar-01-holes spots, drills #43 and reams the 2X .0930 dowel
-holes through into the gap between the stacks, then drills #53 and reams
-the .0615 flat pin's hole blind to its floor.
+Route (plan text in ``plan.toml``): the collar is turned and the body parted
+off long on the lathe (no NC, no hole). It then stands in the vise seat face
+down on two stacked parallels, the pilot hanging between them, rear face up:
+pd-transgear-drive-collar-01-holes spots the three small holes and the bore,
+drills #43 and reams the 2X .0930 dowel holes through into the gap between
+the stacks, drills #53 and reams the .0615 flat pin's hole blind to its
+floor, and only then drills the #11 bore through. The flat pin's hole breaks
+into the bore by design; made before the bore exists, the #53 and its reamer
+cut all round in solid metal instead of running along the bore's open edge
+(owner, 2026-11-29: "T4 doesn't seem possible; drill will wander"), and the
+stiff #11 crosses the finished small hole.
 
-Work frame (G54): X0 Y0 the bore's axis (swept with the DTI), +X toward the
-dowel on the model's +Y; Z0 the rear face, the body's supply length above
-the seat face.
+Work frame (G54): X0 Y0 the turned outside's axis (picked up on the outside
+and the jaw faces; the bore is drilled there), +X toward the dowel on the
+model's +Y; Z0 the rear face, the body's supply length above the seat face.
 
 Toolpath rules (owner rulings 2026-11-16): plunges at the cutting feed, real
 G0 above the stock; reamers fed in and fed out.
@@ -50,6 +55,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
             ("dowel_ream",),
             ("flat_drill",),
             ("flat_ream",),
+            ("bore_drill",),
         ),
     ),
 )
@@ -57,7 +63,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the lathe tools, the gauges and the files are not).
-CAM_TOOLS = ("spot", "drill-43", "reamer-0930", "drill-53", "reamer-0615")
+CAM_TOOLS = ("spot", "drill-43", "reamer-0930", "drill-53", "reamer-0615", "drill-11")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included, its pilot ground
 # with a 118° point: the shop record names the tool, not its geometry.
@@ -181,7 +187,8 @@ def _point(dia: float) -> float:
     return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
 
 
-def _spot(xy: tuple[float, float], z: float, clear: float) -> list[str]:
+def _plunge(xy: tuple[float, float], z: float, clear: float) -> list[str]:
+    """One feed in to ``z`` and a rapid out: a spot, or a drill in one feed."""
     clear, r_plane = _r(clear), _r(SAFE_MM)
     return [
         f"G0 Z{clear:.3f}",
@@ -334,11 +341,14 @@ def context(
     # holes' gauges and the wheels' trial accepts the centres); they bound
     # this recipe's own consistency checks only.
     # Tools: each drill under its reamer, each reamer inside its band, each
-    # spot under its drill.
+    # spot under its drill; the bore is the #11's own size.
     d43 = _shop_tool(plan, shop, "drill-43")["diameter_mm"]
     d53 = _shop_tool(plan, shop, "drill-53")["diameter_mm"]
     r93 = _shop_tool(plan, shop, "reamer-0930")["diameter_mm"]
     r615 = _shop_tool(plan, shop, "reamer-0615")["diameter_mm"]
+    d11 = _shop_tool(plan, shop, "drill-11")["diameter_mm"]
+    if not math.isclose(d11, g["bore_dia"][0], abs_tol=1e-6):
+        raise ValueError(f"drill-11 Ø{d11} is not the drilled bore's Ø{g['bore_dia'][0]}")
     dowel_band = g["dowels"][0][1]
     for name, dia, band in (
         ("reamer-0930", r93, dowel_band),
@@ -353,18 +363,24 @@ def context(
         ("dowel ream", r93),
         ("flat drill", d53),
         ("flat ream", r615),
+        ("bore drill", d11),
     ):
         if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{cut}' cutter_dia_mm is not its tool's Ø{dia}")
-    if not math.isclose(
-        _cut(plan, "spot", "cutter_dia_mm"), p["spot_dia_mm"], abs_tol=1e-6
-    ):
-        raise ValueError("'spot' cutter_dia_mm is not process.spot_dia_mm")
+    for cut, key in (("spot", "spot_dia_mm"), ("bore spot", "spot_bore_dia_mm")):
+        if not math.isclose(_cut(plan, cut, "cutter_dia_mm"), p[key], abs_tol=1e-6):
+            raise ValueError(f"'{cut}' cutter_dia_mm is not process.{key}")
     if p["spot_dia_mm"] >= min(d43, d53):
         raise ValueError("the spot is not under both drills")
-    if abs(g["flat_y"]) - p["spot_dia_mm"] / 2 <= g["bore_dia"][1] / 2:
-        raise ValueError("the flat pin's spot runs into the bore's edge")
+    # The bore's spot: under the #11, and clear of the flat pin's hole at its
+    # nearest centre and widest size, so the #53 and its reamer cut all round
+    # in solid metal (the bore itself comes last).
+    if p["spot_bore_dia_mm"] >= d11:
+        raise ValueError("the bore's spot is not under the #11")
+    if g["flat_centre"][0] - g["flat_dia"][1] / 2 <= p["spot_bore_dia_mm"] / 2:
+        raise ValueError("the bore's spot runs into the flat pin's hole")
     spot = _spot_depth(p["spot_dia_mm"])
+    bore_spot = _spot_depth(p["spot_bore_dia_mm"])
 
     # Holding: the seat face on the stacks' tops, the pilot hanging in the
     # gap between them (printed at the outside's band middle, cleared at its
@@ -439,9 +455,18 @@ def context(
         raise ValueError("the #53 is not past the reamer, or its point leaves the body")
     if not g["flat_centre"][0] <= abs(g["flat_y"]) <= g["flat_centre"][1]:
         raise ValueError("the flat pin's centre lies outside its band")
+    # The bore: the #11 through at X0 Y0 from its spot, its full diameter
+    # drill_past_mm past the pilot's front face at the longest collar (the
+    # body and the pilot both at their windows' tops) into the gap.
+    if d11 / 2 >= gap / 2:
+        raise ValueError("the bore drill reaches the stacks")
+    bore_full = -(p["body_max_in"] + p["pilot_supply_max_in"]) * IN - p["drill_past_mm"]
+    bore_drill_tip = bore_full - _point(d11)
+    _agree(plan, "bore_drill_tip_mm", bore_drill_tip)
     for key, depth in (
         ("dowel drill", body + p["drill_past_mm"]),
         ("flat drill", body - drill_station),
+        ("bore drill", -bore_full),
     ):
         stated = _op_with_cut(plan, key)[0]
         if not math.isclose(float(stated["hole_depth_mm"]), depth, abs_tol=PLAN_TOL_MM):
@@ -455,18 +480,22 @@ def context(
             raise ValueError(f"'{key}' peck is not its process peck with full retract")
         if peck > dia + 1e-6:
             raise ValueError(f"'{key}' pecks over its drill's diameter")
-    deepest = -min(dowel_drill_tip, dowel_ream_tip, flat_drill_tip, flat_ream_tip)
+    # The #11 runs under three diameters deep (L/D 2.5): one feed, no peck.
+    if _op_with_cut(plan, "bore drill")[0]["peck"] != "none":
+        raise ValueError("'bore drill' is drilled in one feed: peck = \"none\"")
+    deepest = -min(
+        dowel_drill_tip, dowel_ream_tip, flat_drill_tip, flat_ream_tip, bore_drill_tip
+    )
     if p["tool_out_min_in"] * IN < deepest + CLEAR_MM:
         raise ValueError("process.tool_out_min_in does not reach the deepest tip")
 
-    speeds = {
-        name: _setting(plan, shop, name)
-        for name in ("spot", "dowel drill", "dowel ream", "flat drill", "flat ream")
-    }
+    cuts = ("spot", "dowel drill", "dowel ream", "flat drill", "flat ream", "bore drill")
+    speeds = {name: _setting(plan, shop, name) for name in cuts}
     for names, key in (
         (("spot",), "spot_feed_per_min_mm"),
         (("dowel drill", "flat drill"), "drill_feed_per_min_mm"),
         (("dowel ream", "flat ream"), "ream_feed_per_min_mm"),
+        (("bore drill",), "bore_feed_per_min_mm"),
     ):
         for name in names:
             if not math.isclose(speeds[name][1], p[key], abs_tol=1e-3):
@@ -509,6 +538,7 @@ def context(
     )
     dowel_xy = [[_r(y), 0.0] for y, _dia, _band in g["dowels"]]
     flat_xy = [_r(g["flat_y"]), 0.0]
+    bore_xy = [0.0, 0.0]
     clear = max(0.0, jaw_top) + CLEAR_MM
     jobs = [
         {
@@ -523,11 +553,12 @@ def context(
             "ops": [
                 [
                     "spot",
-                    "spot the three holes",
+                    "spot the three holes and the bore",
                     [
                         line
-                        for xy in dowel_xy + [flat_xy]
-                        for line in _spot(xy, -spot, clear)
+                        for xy, depth in [(xy, spot) for xy in dowel_xy + [flat_xy]]
+                        + [(bore_xy, bore_spot)]
+                        for line in _plunge(xy, -depth, clear)
                     ],
                 ]
             ],
@@ -580,6 +611,17 @@ def context(
                 ["flat_ream", "ream .0615 blind", _fed(flat_xy, flat_ream_tip, clear)]
             ],
         },
+        {
+            **section("drill-11", d11, "drill", "bore drill", DRILL_POINT_DEG),
+            "label": "bore drill",
+            "ops": [
+                [
+                    "bore_drill",
+                    "drill #11 through",
+                    _plunge(bore_xy, bore_drill_tip, clear),
+                ]
+            ],
+        },
     ]
 
     # Keep-outs: the jaws on the outside's equator across the jaws' width,
@@ -601,7 +643,7 @@ def context(
     ) -> list[list[Any]]:
         return [
             ["holes", {"centres": centres, "z_bottom": _r(bottom)}],
-            ["rapids_clear", {"z_top": 0.0, "open_holes": centres}],
+            ["rapids_clear", {"z_top": 0.0, "open_holes": [c[:2] for c in centres]}],
             ["vertical_below_top", {"z_top": 0.0}],
             ["air_feed", {"z_top": 0.0}],
             ["keep_out", {"radius": radius_, "boxes": boxes}],
@@ -610,10 +652,7 @@ def context(
     t = numbers
     top = max(0.0, jaw_top)
     name = "pd-transgear-drive-collar-01-holes"
-    rpms = [
-        speeds[cut][0]
-        for cut in ("spot", "dowel drill", "dowel ream", "flat drill", "flat ream")
-    ]
+    rpms = [speeds[cut][0] for cut in cuts]
     expect: list[list[Any]] = [
         [
             name,
@@ -622,15 +661,20 @@ def context(
         ],
         [name, "spindle", {"rpm": [[rpm] for rpm in rpms]}],
         [name, "pauses", {"z_top": top, "count": 0}],
-        [name, "depth", {"z_min": _r(min(dowel_drill_tip, dowel_ream_tip))}],
+        [name, "depth", {"z_min": _r(bore_drill_tip)}],
     ]
     for k, (centres, bottom, dia) in enumerate(
         (
-            (dowel_xy + [flat_xy], -spot, CENTRE_DRILL["body_mm"]),
+            (
+                dowel_xy + [flat_xy] + [[*bore_xy, _r(-bore_spot)]],
+                -spot,
+                CENTRE_DRILL["body_mm"],
+            ),
             (dowel_xy, dowel_drill_tip, d43),
             (dowel_xy, dowel_ream_tip, r93),
             ([flat_xy], flat_drill_tip, d53),
             ([flat_xy], flat_ream_tip, r615),
+            ([bore_xy], bore_drill_tip, d11),
         )
     ):
         expect += [
