@@ -472,8 +472,9 @@ VIEW_E_ARROW = (
 # note names the hub once; the hub's sheet sets its position (2026-11-07
 # screen: a second statement of the hub was narration).  Size first, then
 # the hole's least ligament to the nose (rule 20: the owner-accepted RV-10,
-# pd-transgear-disc-hub.yaml; the nose ends with the hub's front face,
-# delegated ruling 2026-11-30 (Main), #3902), then the process (rule 26).
+# pd-transgear-disc-hub.yaml, and this sheet's own RV-08 on its precedent,
+# delegated rulings 2026-11-30 (Main), #3902: the nose ends with the hub's
+# front face and no station serves both parts), then the process (rule 26).
 OIL_HOLE_NOTE = "\n".join(
     (
         f"\u00d8{inch_text(OIL_HOLE_DIA, 3)} INTO BORE",

@@ -555,6 +555,43 @@ def test_sheet_text_names_the_right_parts() -> None:
     assert f"{spec.PIN_NUMBER} IS TURNED TO THIS BORE" in callouts.BORE_FIT_CALLOUT
 
 
+def test_the_nose_ligament_is_a_filed_exception_no_station_can_clear() -> None:
+    # Machinist review, farm run 20261130T193011330Z (three runs of three):
+    # WALL .042 MIN TO NOSE is under rule 17's .060 floor. Moving the
+    # match-drilled pair back from the nose moves it toward the hub's flange
+    # by as much, so the hub's ligament to its step root and this one keep
+    # their sum: no station holds the hub's owner-accepted RV-08 and this
+    # sheet's floor together, so the ligament is filed as minor RV-08 here
+    # (delegated ruling 2026-11-30 (Main), precedent the hub's RV-10).
+    import pd_transgear_disc_hub_spec as hub
+
+    hub_root = hub.OIL_HOLE_TO_STEP_FACES_WORST[1]
+    nose = hub.OIL_HOLE_TO_NOSE_WORST
+    _rv08_id, _worst, hub_accepted = hub.OWNER_ACCEPTED_SHORTFALLS[
+        "#57 oil hole to the base step's faces"
+    ]
+    assert _rv08_id == "RV-08"
+    assert nose < spec.WALL_FLOOR
+    assert hub_root + nose < hub_accepted + spec.WALL_FLOOR
+    entry = next(
+        entry
+        for entry in _config.parts("pd-transgear-feed-pinion")["machinist_exceptions"]
+        if entry["id"] == "RV-08"
+    )
+    assert entry["kind"] == "minor"
+    assert drawing.OIL_HOLE_NOTE.split("\n")[1] in entry["where"]
+    assert f"{nose / 25.4:.4f}".lstrip("0") in entry["finding"]
+    for cite in ("Delegated ruling 2026-11-30 (Main", "RV-10", "#2144"):
+        assert cite in entry["reason"]
+    hub_entry = next(
+        entry
+        for entry in _config.parts("pd-transgear-disc-hub")["machinist_exceptions"]
+        if entry["id"] == "RV-10"
+    )
+    assert hub_entry["kind"] == "minor"
+    assert hub.OWNER_ACCEPTED_SHORTFALLS["#57 oil hole to the MHA-PD-10 nose"][0] == "RV-10"
+
+
 def test_part_record_and_finish() -> None:
     config = _config.parts("pd-transgear-feed-pinion")
     assert config["material_specification"] == "SAE 1018 CF bar, ASTM A108-24"
