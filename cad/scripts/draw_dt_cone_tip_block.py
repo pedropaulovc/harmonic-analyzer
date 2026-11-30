@@ -131,7 +131,7 @@ PNG = OUTPUTS.png
 
 # Rule-23 retention (owner rulings 2026-11-07, PR #2248; 2026-11-24, fit audit
 # Q11). Bottom-view dowel callout: drill + blind depth symbol (HLR with no
-# section), +X web shortfall under .080, and note flag.
+# section) and note flag; its webs keep the .080 target, so no WALL print.
 DOWEL_PIN_NUMBER = _config.parts("dt-vn-locating-pin")["number"]
 PLATFORM_NUMBER = _config.parts("dt-cone-swing-platform")["number"]
 TIP_GEAR_NUMBER = _config.parts("dt-cone-tip-gear")["number"]
@@ -285,7 +285,7 @@ DIMENSION_CALLOUTS = {
     # Matched axis height (AXIS_MATCH_NOTE); Depth (.43 at .XX) carries no note.
     "AxisHeight": AXIS_HEIGHT_CALLOUT,
     # Rule-23 retention (owner ruling 2026-11-07, PR #2248): locating dowel's
-    # drill/depth, web shortfall, and bonded-fit note flag.
+    # drill/depth and bonded-fit note flag.
     "DowelHoleDia": DOWEL_HOLE_CALLOUT,
 }
 DIMENSION_CALLOUTS_ABOVE = {
@@ -1942,7 +1942,7 @@ requirement(
     },
     precision={"dia": HOLE_CALLOUT_PLACES, "depth": HOLE_CALLOUT_PLACES},
 )
-# The hold-down tap up into the foot: Ø.089 ↧ .44, #4-40 UNC-2B ↧ .34; .30 off
+# The hold-down tap up into the foot: Ø.089 ↧ .44, #4-40 UNC-2B ↧ .34; .300 off
 # the -X face and .22 off the north face (BOTTOM_KEEP "FootTapX",
 # "FootTapZ").
 _FOOT_CALLOUT = (
