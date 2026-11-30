@@ -371,7 +371,7 @@ machine_kind = "other"
 title = "Bench: saw the tabs, deburr, inspect"
 machine = "Bench, bench vise"
 indexing = "none"
-diagram = { file = "diagrams/tabs.svg", alt = "From above: the blank level in the bench vise, front face up, the frame's edge nearest the tab being sawn in the jaws; the plate inside the frame on its four tabs; the hacksaw's blade, upright in the slot against the plate's edge at that tab, its strokes along the slot." }
+diagram = { file = "diagrams/tabs.svg", alt = "Front view: the blank upright in the bench vise, front face toward the viewer, the frame's edge nearest the tab being sawn .25 in into the jaws; the plate inside the frame on its four tabs; the hacksaw's blade level in the slot against the plate's edge at that tab, its strokes along the slot." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -381,7 +381,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "The frame's edge nearest the tab in the bench vise, the blank level, front face up: the tab .53 in from the jaws. Saw through the tab with the blade upright in the slot against the plate's edge, short strokes along the slot, cutting down; never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
+instruction = "The blank upright in the bench vise, front face toward you, the frame's edge nearest the tab .25 in into the jaws: the slot just above them. Saw through it, the blade level in the slot against the plate's edge, teeth toward the back face, short strokes along the slot; never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
 
 [[setups.operations]]
 speed_kind = "other"
