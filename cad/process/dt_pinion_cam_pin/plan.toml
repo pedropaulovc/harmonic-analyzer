@@ -190,7 +190,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the line; let the blank drop clear onto the saw base and pick it up only after the blade has stopped. Saw the second blank, then a {{process.trial_offcut_in:.2dot}} in trial offcut, the same way. File the burrs off the sawn ends."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -246,14 +246,12 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole, directly opposite the nick (midway between the other two jaws when the nick is at jaw 1)."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Break the slit's edges and the hole's two mouths with the smooth file, and push the #21 drill through the hole by hand to clear the burr. Wipe the hole clean: a chip left in it marks the ground O.D."
 inspection = "A trial offcut slides through the bush by hand with no burr dragging on it."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -436,7 +434,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer end A's edge 45°, {{cad.chamfer_end_a_leg_min_in:.3dot}}–{{cad.chamfer_end_a_leg_max_in:.3dot}} along the face, with the smooth file, turning the pin as you stroke (no less: end A seats in MHA-DT-14's follower seat, whose floor corners are R.008 max). Break the edge where the crown meets the O.D. R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the O.D. and the crown's face uncut."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Look along the O.D. under a light: no jaw mark or scratch on the Ra 63 cam contact (its size is the rod's, accepted in Op 10; nothing here cuts it)."

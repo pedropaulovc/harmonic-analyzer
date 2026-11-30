@@ -150,7 +150,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -167,7 +166,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Chamfer under {{cad.chamfer_datum_leg_min_in:.3dot}} in Op 40: take another light pass and check again. Over {{cad.chamfer_datum_leg_max_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -237,7 +235,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.length_max_in:.3dot}} in Op 100: chuck it again and repeat Op 100 from that reading. Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1. Only a part in the band goes on to Op 120."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -254,7 +251,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A far chamfer under {{cad.chamfer_far_leg_min_in:.3dot}} in Op 120: another light pass. Over {{cad.chamfer_far_leg_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -272,8 +268,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break both ends of the bore {{process.bore_break_min_in:.3dot}}–{{process.bore_break_max_in:.3dot}} with a twist of the deburring set's countersink by hand, no less: the bore's south end seats on MHA-DT-37's pivot root, R.004 max. Keep off the faces' flats and the bore's wall."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give its outside a light coat of light machine oil; keep the bore dry and oil-free for the Loctite 638 bond on MHA-DT-37's pivot."
-feed = "hand"

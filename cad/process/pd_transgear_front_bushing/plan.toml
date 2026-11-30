@@ -152,7 +152,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -169,7 +168,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A chamfer over {{cad.chamfer_datum_leg_max_in:.3dot}} in Op 40: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -242,7 +240,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.length_max_in:.4dot}} in Op 100: chuck it again and repeat Op 100 from that reading. Under {{cad.length_min_in:.4dot}}: scrapped, not reworked; make another from Setup 1. Only a part in the band goes on to the bench."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -260,18 +257,14 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break both ends of the bore and the nose face's outside edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, with a twist or a light stroke of the deburring set's countersink by hand, without touching the faces' flats or the bore's wall."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Look down the bore from each end against a light."
 inspection = "The bore's wall bright and smooth, no chatter rings or tears, by eye (Ra 63, held by the reamer). The bore's size is the .1260 reamer's; the running fit is accepted on the MHA-PD-23 pin (its traveler: the pin enters and turns free, no shake)."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bore with chatter rings or tears in Op 130: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the bushing clean and give it, bore included, a light coat of light machine oil."
-feed = "hand"

@@ -150,18 +150,14 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: file the parting burr off the parted face flat on the smooth file, break the outside edges and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}} across the faces, calipers."
 inspection = "Length {{cad.length_min_in:.2dot}}–{{cad.length_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A ferrule that fails the check in Op 70 is scrapped, not reworked: make another by repeating Setup 1 and Ops 60–70."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The ferrule leaves this traveler bare. Its outside skim to the installed diameter with {{cad.bore_mate}} after the bond cures (drawing note 1) and the drawing's clear-lacquer finish are both done there, after bonding, not here."
-feed = "hand"

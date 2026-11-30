@@ -17,7 +17,7 @@ that lays the cell out at the width it prints at.
 
 Work: every text line of the cell after the op number, including each step of
 a steps list and the step checks and stops inside it, but not the floated feed
-(``hand``) that shares the first line. Check: the op's own Check paragraph, a
+text that shares the first line. Check: the op's own Check paragraph, a
 ``div.text`` of the cell opening with ``<strong>Check:</strong>`` (a Stop line
 printed in that paragraph is part of it).
 

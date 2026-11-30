@@ -327,7 +327,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pilot_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside or pilot over its band in Op 20 or Op 30: another finish pass, mike again. The seat face under {{process.pilot_supply_min_in:.3dot}} from Z0: face the step again, a little deeper, and re-measure. Outside or pilot under its band, or the seat face over {{process.pilot_supply_max_in:.3dot}}: part the turned length off as scrap and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -357,12 +356,10 @@ cut_kind = "other"
 instruction = "Calipers across the outer rim, from the seat face to the parted rear face: write it on this sheet as B (about {{process.body_supply_in:.3dot}}). Setup 2 drills the flat pin's floor from the rear face."
 inspection = "Body B {{process.body_min_in:.3dot}}–{{process.body_max_in:.3dot}} (the sheet's supply {{cad.rear_face_supply_length_min_mm:in.3dot}} MIN), calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = [7.5438, 7.6962] }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "B outside {{process.body_min_in:.3dot}}–{{process.body_max_in:.3dot}} in Op 70: scrapped, not reworked (the flat pin's floor is drilled from the rear face); chuck the bar again {{process.stickout_mm:in.2dot}} out and start again at Op 10."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -381,12 +378,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.outer_dia_mm}}"], se
 [[setups.operations]]
 instruction = "`G54` Y0 midway between the jaw faces, X0 midway across the outside: the 3D probe."
 instruction_detailed = "3D probe in, spindle off, its ball about .10 below the jaw tops, about 1 in clear of the collar along X: touch the fixed jaw's face toward +Y, `G10 L20 P1 Y0`; jog across and touch the moving jaw's face toward −Y, `G10 L20 P1 Y(half the DRO's work Y)`. Raise Z clear of the work; jog to Y0 beside the collar. Its ball .10 below the rear face, between the jaws: touch the outside toward +X, `G10 L20 P1 X0`; raise Z clear of the work, cross over, lower and touch toward −X, `G10 L20 P1 X(half the DRO's work X)`. Both jaws grip the turned outside, so X0 Y0 is its axis, the axis the pilot was turned on; the bore is drilled there in Op 180."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the rear face, the 3D probe."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X.1969 Y0` (on the rear face, clear of the holes, the bore and the parting pip at the centre). 3D probe, ball over the rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.tool_out_min_in:.2dot}} out of the chuck."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -429,7 +424,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "A dowel entering a hole by hand in Op 130 (the hole is oversize; no cut remedies it): stop the file at its `M6 T4` stop. The collar is scrap; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -461,7 +455,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The pin entering by hand in Op 160 (the hole is oversize; no cut remedies it): stop the file at its `M6 T6` stop. The collar is scrap; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -494,7 +487,6 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the outside edges, the pilot's edges and the mouths of the bore, the dowel holes and the flat pin's hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching the seat face's flat."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -502,33 +494,27 @@ tool = "reamer-0615"
 drilling = "none"
 sizing = "other"
 instruction = "Clear the #11's sliver from the flat pin's hole, where the bore crossed it: grip the .0615 reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, lower the collar onto it rear face down and turn it down over the reamer by hand, always in the reamer's cutting direction, to the hole's floor; lift it off turning the same way. It cuts nothing but the sliver. Blow out the bore and the holes."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The set's .191 pin passes the full length of the bore, past the flat pin's hole; the .195 pin enters from neither end. Keep the largest pin that enters as the bore's pin for Op 220 and write its marked size here as Pb. MHA-PD-08's D-core is turned to slide in this bore, so no closer size is read."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} through (the title block's DRILLED HOLES row)."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The bore's pin through the bore and the set's .093 pin through the dowel hole beside the flat pin's hole, each standing about .3 out of the rear face. Mike over the two pins as M. That hole's centre from the bore's axis is D = M − (Pb + .093)/2: write D here. D feeds Op 230; it is not an acceptance."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The bore's pin out. The .093 pin in the same dowel hole, the set's .061 pin in the flat pin's hole, both standing out of the rear face. Mike over the two pins as R. The flat pin's centre from the bore's axis is D + {{process.over_flat_half_sum_in:.3dot}} − R."
 inspection = "Flat pin's centre {{cad.flat_pin_hole_centre_min_in:.3dot}}–{{cad.flat_pin_hole_centre_max_in:.3dot}} from the bore's axis. Within .001 of a limit: re-seat both pins and mike again."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.flat_pin_hole_centre_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Measure the .061 pin's length with the calipers as P. Drop it into the flat pin's hole to the floor and read how far its end stands out of the rear face, calipers' depth rod, as S. The floor's station from the seat face is B − P + S (B from Op 70)."
 inspection = "Flat pin floor {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} from the seat face."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_pin_floor_station_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The .191 pin refused in the bore in Op 210: grip the #11 drill's shank upright in the soft jaws' V-groove and turn the collar down over it by hand, in its cutting direction, through the full length; lift it off turning the same way; gauge again. Still refused, or the .195 pin entering; the flat pin's centre outside {{cad.flat_pin_hole_centre_min_in:.3dot}}–{{cad.flat_pin_hole_centre_max_in:.3dot}} (Op 230); or its floor outside {{cad.flat_pin_floor_station_min_in:.2dot}}–{{cad.flat_pin_floor_station_max_in:.2dot}} (Op 240): scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -536,14 +522,11 @@ tool = "arbor-press"
 drilling = "none"
 sizing = "other"
 instruction = "Press the MHA-PD-VN-70 pin into the flat pin's hole: the collar on the arbor press's plate on its pilot's front face, rear face up; start the pin's lead in the hole's mouth and press it flush with the ram, then on to the floor with a 3/64 pin punch under the ram, until it stops solid. Collar and pin are one permanent pair from here: MHA-PD-08's D-flat is milled to this pin."
-feed = "hand"
 inspection = "The pin's end lies below the rear face and does not move under the punch pushed by hand. It moves: the collar is scrap; make another from Setup 1."
 gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the collar clean and give it a light coat of light machine oil; wipe the dowel holes dry for their presses."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Left to MHA-PD-00, not done here: the two MHA-PD-VN-54 dowels pressed (step 22A); the three MHA-PD-09 wheels tried on the dowels (22E); the pilot faced to fit (23A, note 6); the rear face faced to fit (31D, note 7) and the rear bore mouth broken .008 X 45° (31E)."
-feed = "hand"

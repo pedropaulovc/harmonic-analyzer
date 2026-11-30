@@ -140,7 +140,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.bar_length_in:g}} in from the bar end and saw on the waste side of the line; let the piece drop clear and pick it up only after the blade has stopped. File the burrs off the sawn ends. The piece makes the one plug; never chuck the whole bar in the lathe (it would run out past the spindle's rear end)."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -210,7 +210,7 @@ tool = "tap-10-24-plug"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle off, in neutral. Pencil-mark the plug tap {{cad.tap_reach_min_in:.3dot}} from its point. Start {{cad.tap_thread}} with it in a tap wrench, its shank centre on the tailstock centre to keep it on axis; turn the wrench, backing off every half turn, cutting oil, and stop when the mark reaches the faced end: never bottom the tap."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -219,7 +219,7 @@ tool = "tap-10-24-bottoming"
 drilling = "none"
 sizing = "other"
 instruction = "Finish with the bottoming tap the same way until its point is {{cad.tap_reach_min_in:.3dot}}–{{cad.tap_reach_max_in:.3dot}} deep (a pencil mark on the tap): full thread {{cad.tap_thread_depth_min_in:.2dot}}–{{cad.tap_thread_depth_max_in:.2dot}}."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 inspection = "Full thread at least {{cad.tap_thread_depth_min_in:.2dot}} deep: mark a #10-24 screw {{cad.tap_thread_depth_min_in:.2dot}} from its end (calipers' depth rod against the screw, marker); it runs in by hand until the mark reaches the head-end face. The {{cad.tap_thread_depth_max_in:.2dot}} maximum is held by stopping the bottoming tap at its pencil mark."
 gauge_checks = "other"
 
@@ -250,7 +250,6 @@ cut_kind = "other"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 tool = "telescoping-gauges-starrett-s579gz"
 instruction = "Measure the MHA-SM-01 tube's bore at its end with a telescoping gauge and the micrometer and write it on this sheet: the spigot is that bore less {{cad.step_clearance_min_in:.3dot}}–{{cad.step_clearance_max_in:.3dot}} (drawing note 1). Before chucking the plug, mike its length with the micrometer's spindle on the parted end's outer rim, clear of any parting pip at its centre, and write it on this sheet as L0 (about {{cad.part_off_in:.2dot}})."
 
@@ -283,7 +282,6 @@ gauge_checks = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Sharp-nose tool on centre, spindle running, cutting oil. DRO X reads the diameter. Touch the nose on the finished spigot about .10 from the shoulder until it just marks and set DRO X there to the spigot's last miked Ø (Op 110). Back out to DRO X that Ø plus .080 (.040 a side: clear of the AR's R1/64 (.016) fillet, still under the head's rim, .068 a side above the spigot). Bring the tool's chuck-side flank onto the shoulder face until it just marks and lock the carriage."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -317,22 +315,17 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the outside edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and the thread's mouth; leave the spigot's diameter, the shoulder face and its sharp root otherwise untouched (they bond into MHA-SM-01, whose arm end seats on the shoulder)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the length across both ends. Measure the head length, from the head-end face to the shoulder face, with the calipers' outside jaws across the head."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}}; head length (head-end face to shoulder) {{cad.shoulder_min_in:.3dot}}–{{cad.shoulder_max_in:.3dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.shoulder_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Long overall (Op 160): mike a new L0 as in Op 90 (the bore record stands), then Op 100 with it (the shoulder untouched), Op 150 (the spigot end's edge broken again) and Op 160. Short overall or head length out (Op 160), or spigot under the recorded bore less {{cad.step_clearance_max_in:.3dot}} (Op 110): scrap; make another from a new sawn piece (Setups 1 and 2)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Wipe the plug clean and oil the head and the tapped hole lightly with light machine oil (finish: bare, oiled); leave the spigot and the shoulder dry and clean for the Loctite 638 bond."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Tag the plug with the recorded MHA-SM-01 bore: it goes to that tube (Loctite 638, at MHA-SM-00)."
-feed = "hand"

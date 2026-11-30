@@ -415,7 +415,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_body_dia_band_mm}}
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Flange or hub body over its band in Op 20 or Op 30: another finish pass, mike again; the step short: face on to Z-{{cad.hub_body_length_mm:in.3dot}}. A diameter under its band, or the step past Z-.3030: part the turned length off as scrap and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -482,12 +481,11 @@ sizing = "other"
 instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}}, the micrometer over two opposite blades (the set's piece whose range covers it). Its centre on the tailstock centre, a tap wrench on its square: turn it clockwise only, seen from the tailstock, winding the tailstock in to keep the centre seated, until the blades' back ends reach the face; draw it out still turning clockwise. Open it to {{process.ream_second_set_in:.4dot}}; ream again the same way."
 inspection = "Trial hole: the GO passes through, the NO-GO does not enter. Write the reamer's setting, miked over its blades, here as R."
 gauge_checks = "other"
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The GO refused in Op 90: open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the trial hole again and try both pins again. The NO-GO entering, at the first {{process.ream_second_set_in:.4dot}} setting or later: chuck a new offcut, repeat Ops 60–90 (the pins need no second miking) with the second setting {{process.ream_back_off_in:.4dot}} under the one that let it in, then open it {{process.ream_open_step_in:.4dot}} at a time as above."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -504,12 +502,10 @@ cut_kind = "other"
 instruction = "Spindle stopped: between two jaws, mike the flange end at its rim again, from the flange's front face to the faced end: T. The overall is T plus (L0 less T0); the hub front face is inside the chuck."
 inspection = "Overall (T plus L0 less T0) {{cad.spigot_end_length_min_in:.3dot}}–{{cad.spigot_end_length_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.spigot_end_length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Overall over {{cad.spigot_end_length_max_in:.3dot}} in Op 120: spindle running, touch the AR lightly on the spigot end's rim; set DRO Z to the excess (the Op 120 overall less {{process.length_target_in:.3dot}}); face in light skims to Z0; mike T again. Under {{cad.spigot_end_length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 (the bar holds a second)."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -536,7 +532,6 @@ gauge_checks = [{ gauge = "dti", band_mm = "{{cad.spigot_diametral_clearance_ban
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The disc not going on in Op 150: feed in .0005 (.001 off the diameter), a spring pass, try again. Its shake S under {{cad.spigot_diametral_clearance_min_in:.3dot}}: feed in half of ({{process.spigot_aim_shake_in:.3dot}} less S), a spring pass, try again. The face short of Z-{{cad.spigot_length_min_in:.3dot}} or the flange over {{cad.flange_front_face_thickness_max_in:.3dot}}: face on until the flange mikes {{cad.flange_front_face_thickness_mm:in.3dot}}, never past Z-{{cad.spigot_length_max_in:.3dot}}. The shake over {{cad.spigot_diametral_clearance_max_in:.3dot}}, the face past Z-{{cad.spigot_length_max_in:.3dot}}, the flange under {{cad.flange_front_face_thickness_min_in:.3dot}}, or still over {{cad.flange_front_face_thickness_max_in:.3dot}} with the face at Z-{{cad.spigot_length_max_in:.3dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -567,26 +562,23 @@ tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
 instruction = "In this chucking (the bore, the flange's rear face and the spigot's end cut in one: datum A), ream the bore by hand as Op 90: spindle stopped, the reamer set to {{process.ream_first_set_in:.3dot}}, through until the blades' back ends reach the spigot's end. Set it back to R, the Op 90 setting, by the micrometer and ream again. Leave it set: Op 410 uses it."
+feed = "by hand, T-handle tap wrench"
 inspection = "From the spigot's end: the GO passes through, the NO-GO does not enter: bore Ø{{cad.bore_dia_min_in:.4dot}} to under {{cad.bore_dia_max_in:.4dot}} (under it the spigot keeps its WALL {{cad.bore_wall_min_mm:in.3dot}} MIN; at the GO the MHA-PD-10 boss, turned last to the bore, keeps its wall)."
 gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The GO refused in Op 190: still chucked, spindle stopped, open the reamer {{process.ream_open_step_in:.4dot}} by the micrometer, ream the bore again as Op 190 and try both pins; refused again, repeat. The bore itself is the trial: it cut under the GO at the setting before. The NO-GO entering the bore: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Still chucked, the DTI on the carriage, its tip on the flange's rear face .05 in from the rim; turn the chuck one turn by hand and read the swing. Then the same on the spigot's end, .03 in from its rim."
 inspection = "Flange rear face and spigot end each swing {{cad.flange_rear_face_perpendicularity_max_mm:in.3dot}} TIR max (square to the bore within {{cad.spigot_end_perpendicularity_max_mm:in.3dot}}, datum {{cad.bore_datum}})."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{cad.flange_rear_face_perpendicularity_max_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A face over .001 TIR in Op 210: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -605,12 +597,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.flange_dia_mm}}"], s
 [[setups.operations]]
 instruction = "`G54` X0 Y0: the bore's axis, swept with the DTI in the bore."
 instruction_detailed = "Spindle stopped, the DTI in the collet, its ball in the bore about .10 below the spigot's end, preloaded to mid-range. Turn the spindle by hand and read at +X, −X, +Y and −Y; jog X and Y by half of each pair's difference and repeat until all four read within .025 mm (.001). Then `G10 L20 P1 X0 Y0`. Raise the DTI clear and remove it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the flange's rear face, the 3D probe at X0 Y.3937, clear of the spigot and the holes."
 instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work; MDI `G0 X0 Y.3937`, ball over the flange's rear face: `G10 L20 P1 Z0`. Probe out; console `M6 T1` (#2 centre drill), at least {{process.flange_tool_out_min_in:.2dot}} out of the chuck."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -641,7 +631,6 @@ gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.flange_hole_1_dia
 [[setups.operations]]
 instruction = "A hole the .067 pin does not enter in Op 260: run the #51 through that hole again. The .071 pin entering one: scrapped (the #51 drill is worn or bent); make another from Setup 1 with a new #51."
 instruction_detailed = "A hole the .067 pin does not enter in Op 260: the #51 still in the chuck, set 2800, `M3`; MDI `G0 Z.3937`, then `G0` to that hole's X Y (X{{cad.flange_hole_1_x_mm:in.4dot}} Y0; X{{cad.flange_hole_2_x_mm:in.4dot}} Y{{cad.flange_hole_2_y_mm:in.4dot}}; X{{cad.flange_hole_3_x_mm:in.4dot}} Y{{cad.flange_hole_3_y_mm:in.4dot}}), `G0 Z.0394`, `G1 Z{{process.flange_drill_tip_mm:in.4dot}} F2.8`, `G0 Z.3937`, `M5`; gauge again. The .071 pin entering one: scrapped; make another from Setup 1 with a new #51."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -660,17 +649,14 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{cad.flange_dia_mm}}"], s
 [[setups.operations]]
 instruction = "`G54` Y0: the fixed jaw's face, the 3D probe from the hub's side."
 instruction_detailed = "3D probe on the fixed jaw's face about 1 in left of the flange, its ball's centre about .20 below the jaw top, touched toward +Y: `G10 L20 P1 Y-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0: the hub's axis, midway between the body's left and right sides at Y−.1500, touched at one height."
 instruction_detailed = "3D probe at Y-.1500, its ball about .10 above the hub's axis; note the DRO Z. Touch the LEFT side toward +X: `G10 L20 P1 X0`. Raise Z clear of the flange, cross over, lower to the noted Z and touch the RIGHT side toward −X: `G10 L20 P1 X(half the DRO X reading)`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the hub's axis, the 3D probe on the body's top line at X0 Y−.1500, set to half D. Then the 1/16 end mill ({{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out of the 1/8 in collet; seat its .800 plastic stop ring on the collet face if fitted, and sight the tip's end gash to centre before loading)."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X0 Y-.1500`. 3D probe, ball over the body's top line: `G10 L20 P1 Z(D, the miked diameter from Holding, halved)`. Example only: D = .5400 gives Z.2700. Probe out. Sight the 1/16 end mill's tip to confirm its end-cutting gash reaches centre, then console `M6 T3` (1/16 end mill in the 1/8 in collet, {{process.endmill_out_min_in:.2dot}}–{{process.endmill_out_max_in:.2dot}} out; if its .800 plastic stop ring is fitted, seat the ring on the collet face)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -726,22 +712,18 @@ milling_cuts = [
 instruction = "The stop: mike the .061 pin's length as P. Drop it into the ream to the stop. Jog the reamer's end (spindle stopped) down onto a .002 leaf on the pin's top end; the DRO Z, less .0020 and less P, is the stop S (a negative Z)."
 inspection = "Stop {{cad.pin_ream_stop_min_in:.3dot}}–{{cad.pin_ream_stop_max_in:.3dot}} below the axis: S from Z{{process.stop_shallow_mm:in.4dot}} to Z{{process.stop_deep_mm:in.4dot}}."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350 (the reamer's bevel left the full size short): lift the pin out, lower Z0 by the shortfall, S + {{cad.pin_ream_stop_mm:in.4dot}}, rerun pd-transgear-disc-hub-03-pin-ream, put Z0 back and measure again (Op 350, the pin dropped back in)."
 instruction_detailed = "S above Z{{process.stop_shallow_mm:in.4dot}} in Op 350: spindle stopped, lift the pin out of the ream. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (S + {{cad.pin_ream_stop_mm:in.4dot}}))` lowers Z0 by the shortfall. Run pd-transgear-disc-hub-03-pin-ream. The axes stopped again, `G10 L20 P1 Z(the DRO Z − (S + {{cad.pin_ream_stop_mm:in.4dot}}))` raises Z0 back by it. Repeat Op 350, the pin dropped back in. S below Z{{process.stop_deep_mm:in.4dot}}: scrapped, not reworked; make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The pin still in the ream: the 3D probe on its left side toward +X, then on its right side toward −X, its ball's centre about .10 above the body; the DRO midpoint is the hole's centre. (Its station from the hub front face is checked at the bench, Op 430.)"
 inspection = "Hole centre X {{cad.pin_ream_chord_min_in:.3dot}}–{{cad.pin_ream_chord_max_in:.3dot}} from the axis, the DRO."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.pin_ream_chord_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The .061 pin not entering to the stop in Op 340: lift it out, blow out the chips, oil the reamer, run pd-transgear-disc-hub-03-pin-ream once more, `G54` unchanged; try it again. It now enters: Ops 350–370. Still refused: scrapped. The dowel entering the ream past the flat's floor by hand (the ream is too large for the press; no cut remedies it), or the centre outside its band in Op 370: scrapped. Either way make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -760,7 +742,6 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the outside edges, the flange holes' mouths and the chord hole's mouths, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the spigot's root corner as turned (sharp) and the flange's rear face and the spigot's end flat."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -768,7 +749,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's 2X .006 MIN X 45°, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. The spigot's end stays flat out to the mouth: no burr standing on it."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -776,28 +756,22 @@ tool = "reamers-adjustable-lms-5948"
 drilling = "none"
 sizing = "other"
 instruction = "Clear the chord hole's breakthrough slivers inside the bore: grip the adjustable reamer's shank upright in the vertical V-groove of the bench vise's aluminium soft jaws, still set as it last reamed the bore, and lower the hub's bore over it by hand, turning the hub clockwise as seen from above, never backwards, through the full length; lift it off still turning clockwise. Blow out the bore and the chord hole."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The chord ream after deburring: try the .061 pin in it, then offer the MHA-PD-VN-69 dowel to its mouth by hand (it is pressed at MHA-PD-00, step 8A)."
 inspection = "The .061 pin enters to the stop; the MHA-PD-VN-69 dowel does not enter the ream past the flat's floor by hand."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The .061 pin standing in the ream: calipers from the hub front face to the pin's far side; the station is the reading less half the pin's size (.0305)."
 inspection = "Station {{cad.pin_ream_station_min_in:.2dot}}–{{cad.pin_ream_station_max_in:.2dot}} from the hub front face (calipers read .171–.190)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pin_ream_station_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Station outside its band in Op 430, or the dowel entering the ream past the flat's floor by hand in Op 420: scrapped (the hole is reamed and cannot move or close); make another from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: {{cad.finish}}): wipe the hub clean and give it a light coat of light machine oil; wipe the ream dry for the pin's press."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Left to MHA-PD-00, not done here: the MHA-PD-VN-69 pin pressed into the ream to its stop (step 8A), the disc spot-drilled through the three flange holes (9G), and the Ø{{cad.oil_hole_dia_min_in:.3dot}} oil hole match-drilled with MHA-PD-10 into the bore (19)."
-feed = "hand"

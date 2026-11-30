@@ -190,7 +190,6 @@ sizing = "other"
 instruction = "Take the piece out. In the bench vise, saw one slit along its whole length with the junior hacksaw, through one wall into the hole. Break the slit's edges and the hole's mouths with the smooth file. Wipe the hole clean."
 inspection = "The screw's shank slides into the bush by hand, the thread catching nowhere."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -210,7 +209,6 @@ cut_kind = "other"
 instruction = "Dial in: lay the .100 gauge block flat on the thread crests across the axis, its edge flush with the screw's end (its .35 width bridges about ten pitches, so the thread form cannot move the needle), the DTI's tip on its top; turn the chuck slowly by hand, a fingertip keeping the block from turning, and bring the jaws in a pair at a time until the needle moves .0005 or less in a turn. Check again after the last jaw is tightened."
 inspection = "Thread crests run out .0005 or less, DTI on the .100 gauge block. The hole then sits within .00025 of the thread's axis: the wall has .0014 to spare against its .065 MIN."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -240,17 +238,14 @@ cut_kind = "other"
 instruction = "Still chucked, spindle stopped, the tailstock left locked and only the quill wound back, the hole blown clean: take the 1/16 drill from the chuck and push its shank end into the hole by hand to the bottom (the square end stops where the full diameter ends). Caliper the drill's length; with it at the bottom, read how far it stands out of the end face with the calipers' depth rod; its length less that is the depth."
 inspection = "The 1/16 shank enters to the bottom; {{cad.end_hole_depth_min_in:.2dot}}–{{cad.end_hole_depth_max_in:.2dot}} deep at full diameter."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_hole_depth_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Shallow (under {{cad.end_hole_depth_min_in:.2dot}}): blow the chips out, oil, and run the same drill back in, spindle running, on the quill zero (the tailstock still locked), until the scale reads .130; then check again as the operation before."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Deep (over {{cad.end_hole_depth_max_in:.2dot}}), or still shallow after the second pass: scrapped, not reworked; make another from a new screw."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -268,8 +263,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break the hole's mouth, a {{cad.chamfer_max_in:.3dot}} max chamfer, with a twist of the deburring set's countersink by hand, without touching the end face's flat (it bears on the MHA-DT-38 bushing)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: as supplied, passivated): wash off the cutting oil and dry the screw; nothing else is applied."
-feed = "hand"

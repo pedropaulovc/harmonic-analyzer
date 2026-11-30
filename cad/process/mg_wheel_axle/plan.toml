@@ -190,7 +190,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the rod end and saw on the waste side of the scribe. Deburr both sawn ends with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -289,7 +289,6 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle at the low range: file the steps off the dome with the smooth file, stroking from the apex out to the rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} face left at the apex into the dome, until the step corners are just gone. Light strokes: the end has no centre."
 rpm = 200
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -297,7 +296,6 @@ speed_kind = "other"
 tool = "radius"
 drilling = "none"
 sizing = "other"
-feed = "hand"
 instruction = "Spindle stopped. Screen the dome with the radius gauges' concave leaves held across it through the axis: the {{process.leaf_radius_min_in:fraction}} leaf rests on the rim with light at the apex, and the {{process.leaf_radius_max_in:fraction}} leaf touches at the apex with light at the rim; no flat at the apex, no step left."
 inspection = "Dome R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}: between the {{process.leaf_radius_min_in:fraction}} (R{{process.leaf_radius_min_in:.4dot}}) and {{process.leaf_radius_max_in:fraction}} (R{{process.leaf_radius_max_in:.4dot}}) leaves; no flat, no step."
 gauge_checks = "other"
@@ -313,7 +311,7 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped, in low range: take the dead centre out of the quill and bring the tailstock up. The #4-40 die in the die stock, lettered face toward the tip, its back squared against the quill's face. Start it on the filed dome, turning the die stock by hand with cutting oil, a half turn forward and a quarter back, the quill following; run it on until it stops at the shoulder. Back it off and back the tailstock away."
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -392,7 +390,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break the back end's edge and the shoulder's outer edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the shank's O.D. and the dome untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Read the thread from the shoulder face to the dome's apex with the calipers' depth rod: the beam's end on the apex, the rod down beside the thread onto the shoulder face. Look over the shank where the jaws held it."

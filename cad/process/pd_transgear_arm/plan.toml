@@ -328,7 +328,7 @@ tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw one blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} long off the 3/8 x 1 ground bar, aiming at 5.73, marked off with the tape. File the burrs off both ends; do not touch the ground faces."
-feed = "hand"
+feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_min_mm:in.2f}}–{{process.blank_length_max_mm:in.2f}} long (the calipers): shorter leaves no margin at an end; longer leaves a corner of scrap past the outline pass's reach. Outside: saw another."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
@@ -344,7 +344,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw a 3.0 in piece off the end of the 1/2 x 6 in 6061 flat: the sub-plate, 6 in along X and 3.0 in across the jaws. File its burrs; mark one 3.0 in edge LEFT."
 diagram = { file = "diagrams/saw-plate.svg", alt = "To scale: the 1/2 x 6 in 6061 flat with a 3.0 in piece marked off its end, one 3.0 in edge marked LEFT." }
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 # --- Setup 2 ------------------------------------------------------------------
 [[setups]]
@@ -364,12 +364,10 @@ beam = { axis = "x", hold = "solid", extent_mm = [0, "{{process.blank_length_min
 [[setups.operations]]
 instruction = "Blank out of the vise: `G54` Z0 on the parallels' top and Y0 the fixed jaw's face."
 instruction_detailed = "3D probe, ball over a parallel's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Load and clamp the blank as in Holding; `G54` X0 on its left end."
 instruction_detailed = "3D probe on the blank's left end toward +X, at its centre line (Y −.5000), the ball at mid-thickness (the station Setup 3 picks up again before pd-transgear-arm-05-outline): `G10 L20 P1 X-.0549`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -502,7 +500,6 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_
 [[setups.operations]]
 instruction = "Clamp the sub-plate as in Holding. `G54` Z0 on its top, Y0 the fixed jaw's face, X0 its left end."
 instruction_detailed = "3D probe, ball over the sub-plate's top: `G10 L20 P1 Z0`. The probe on the fixed jaw's face toward +Y: `G10 L20 P1 Y-.0549`; on the sub-plate's left end toward +X: `G10 L20 P1 X-.0549`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -547,13 +544,11 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The #10-32 plug tap goes in the T-handle tap wrench with the centre hole in its top: the tap guide's point seats in that hole."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Stop check before pd-transgear-arm-03-tap-pivot: measure the #10-32 tap and then the #4-40 tap in the T-handle wrench from the point to the wrench's centre hole (calipers, or the combination square's 12 in blade)."
 inspection = "Each at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the sub-plate, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: tap that hole with the plate out of the vise, flat on the table beside it (3.9 in more room), held by hand against the turn, the guide jogged over the hole; then clamp the plate again as in Holding and set Z0 on its top as in Op 160."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -562,7 +557,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pd-transgear-arm-03-tap-pivot: `M6 T10`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the pivot hole. Tap #10-32 through the plate by hand, the guide's point kept home in the wrench by jogging Z down as the tap feeds; tapping fluid, back off each half turn. Jog Z up clear."
 diagram = { file = "diagrams/tap.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #10-32 tap in its T-handle wrench through the sub-plate, the tap guide in the spindle above it, its point in the wrench's centre hole, spindle off." }
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -571,11 +566,10 @@ drilling = "none"
 sizing = "other"
 instruction = "Swap the wrench to the #4-40 plug tap. Run pd-transgear-arm-04-tap-pin: the guide stays in (`M6 T10` again), spindle off; the file ends Idle at the machine top over the pin hole. Tap #4-40 through the plate the same way. Jog Z up clear; blow the plate clean and stone its top flat of any raised thread. Both screws must run in by hand."
 diagram = { file = "diagrams/tap-pin.svg", alt = "To scale, the section at the pin station: the #4-40 tap in the wrench through the sub-plate, under the same tap guide, spindle off." }
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Stone face A flat of the bores' exit burrs (the 320-grit face of the two-grit sharpening stone, flat on the face): a burr would rock the arm on the plate. Screw the arm down: face A on the plate, the #10-32 x 5/8 through the pivot bore and the #4-40 x 5/8 through the pin bore, both finger-tight."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Square it: a DTI in the spindle on the blank's ground edge (the fixed jaw side), traverse X over the blank's length; swing the arm about the pivot screw until the reading holds, then tighten the #4-40 and the #10-32 (hex keys, firm, not heavy)."
@@ -585,7 +579,6 @@ gauge_checks = "other"
 [[setups.operations]]
 instruction = "Pick up `G54` X and Y on the arm, not the plate (the screws' clearance in the bores lets the arm sit up to .006 off the tapped holes; pd-transgear-arm-01-holes put the bores on the blank's end and edges)."
 instruction_detailed = "3D probe, its ball at the arm's mid-thickness: on the blank's left end toward +X, at Y −1.5000: `G10 L20 P1 X{{process.arm_x_set_mm:in.4dot}}`. On the blank's ground edge nearer the fixed jaw toward −Y, 1/2 in in from the left end: `G10 L20 P1 Y{{process.arm_y_set_mm:in.4dot}}`. Probe out. Z0 stays the plate's top."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -645,14 +638,12 @@ cut_kind = "other"
 instruction = "Before chucking: open each jaw clear of the chuck's 1-3/4 in through-bore, and look down the spindle from its outboard end: clear any swarf or bar end left in it. Push the arm, pivot end first, through the chuck into the spindle bore by hand: its 1.06 diagonal passes the 1-1/2 in bore with .44 to spare."
 inspection = "It slides freely to the square end. Tight: file any burr off the arm's edges and try again; still tight: Op 320."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Only if the arm still stops in Op 310: lay it face A down on the surface plate. Rocking, or a .005 feeler leaf passing under it anywhere, means it is bent: straighten it in the arbor press, the bow up on two bar pieces 3 in apart, a short piece of bar under the ram, clear of both bores; press in small steps, rechecking on the plate after each. Then push it through again as in Op 310."
 inspection = "Flat on the plate (no rock, the .005 leaf does not pass under) and it slides freely to the square end. A bend that will not press out flat: scrap it and make another from Setup 1."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -692,7 +683,6 @@ cut_kind = "other"
 instruction = "Still chucked, blow out the hole and wipe it dry. Offer an MHA-PD-VN-58 dowel (the 1/8 x 7/8 latch pin, clean and dry) to the hole by hand, chamfered end first; take it away again."
 inspection = "The dowel does not enter by hand past its chamfer (sheet note 3: press fit, does not enter by hand). It slides in: the hole is oversize; scrap the arm and make another from Setup 1. Depth, at least {{cad.latch_pin_hole_depth_min_in:.2f}} at full diameter: the reamer's quill reading in the op before ({{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer); a short reading: ream again to the reading before unchucking."
 gauge_checks = "other"
-feed = "hand"
 
 # --- Setup 5 ------------------------------------------------------------------
 [[setups]]
@@ -712,7 +702,6 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outline's edges with the smooth file and the 320-grit face of the two-grit sharpening stone (strokes along the edge, never across the ground faces), and the bores' and the latch hole's mouths with the deburring scraper: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Do not touch the pin bore's .008 break."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Inspect the pivot round and the latch hole's height."
@@ -740,8 +729,6 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "The drawing's finish: {{cad.finish}}. Wash off the cutting oil and marking fluid, dry, and wipe the arm all over with ISO VG 32 machine oil; bag it."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Not made here, left to the assembly (MHA-PD-00): the 2X Ø.1240 dowel holes (PD-00 step 14A drills pilots through the arm and the arm plate MHA-PD-19 together; 14D reams the arm's two, press fit), the 2X 8-32 tapped holes' match work (14R spots through the plate; 14T drills #29; 14U taps) and the MHA-PD-23 pin bonded into the pin bore (11A-11J). Send the arm to assembly with the plate."
-feed = "hand"

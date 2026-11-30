@@ -153,7 +153,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -224,7 +223,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Over {{cad.length_max_in:.3dot}} in Op 80: chuck it again as Op 70 and repeat Ops 70–80 from that reading. Under {{cad.length_min_in:.3dot}}: scrapped, not reworked; make another from Setup 1 on the bar."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -242,7 +240,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -250,18 +247,14 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Chamfer both ends of the bore with the deburring set's countersink by hand, a few twists at a time, until each mouth reads the bore plus .012–.020 across (the calipers' inside jaw tips): the sheet's .006 MIN X 45° each end, the title block's chamfer {{cad.chamfer_max_in:.3dot}} max. No burr standing on either face."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore: the {{cad.bore_dia_min_in:.3dot}} pin enters from both ends and the {{cad.bore_dia_max_in:.3dot}} pin enters from neither. Length again across the faces at three places round the rim."
 inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}; length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at every place."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A ring failing Op 120 is scrapped, not reworked: make another from Setup 1 on the bar."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish (drawing: bright machined, oiled): wipe the ring clean and give it a light coat of light machine oil."
-feed = "hand"

@@ -139,7 +139,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw a {{process.blank_side_in:g}} in length off the flat, the flat lying on the saw bed against the fence, clamped in the saw's vise: a {{process.blank_side_in:g}} in square. Scribe both diagonals and centre-punch where they cross. Mark each corner .8 in back along both edges."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -148,13 +148,12 @@ drilling = "none"
 sizing = "other"
 instruction = "Saw each corner off: the square flat on the bed, an edge on the fence, the head at 45°, the square clamped in the saw's vise, the blade on the marks. Deburr the sawn edges."
 diagram = { file = "diagrams/saw-corners.svg", alt = "Op 20, to scale, from above: the square flat on the bed, an edge on the fence, the head at 45°; a corner sawn off on the marks, the finished Ø2.17 disc inside the corners left." }
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups.operations]]
 instruction = "Mike the thickness at four places: {{cad.length_min_in:.3dot}} or over everywhere, else stop."
 inspection = "Thickness at least {{cad.length_min_in:.3dot}} (micrometer, four places)."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -171,17 +170,14 @@ lathe_hold = "other"
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle off: set the AR tool's tip on the out face at Ø2.25 and turn the chuck a full turn by hand. No jaw may touch the tool or its holder (the jaws' step depth is not on record). A jaw in the way: try Ø2.20, just over the finished Ø2.18."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A jaw in the way at Ø2.20 too: loosen the jaws and bring the blank out off the jaw steps until its out face stands {{process.face_proud_in:.2dot}} proud of every jaw front (the calipers' depth rod, the beam on the jaw front), the jaws on its four sawn edges {{process.face_grip_in:.3dot}} deep. Nothing goes behind it. The dead centre back in the punch mark; snug the jaws."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The DTI on its magnetic base on the carriage, its tip on the out face at Ø2.1: turn the chuck by hand and tap the blank with a soft hammer until it reads within .001; tighten the jaws a pair at a time and read again. Withdraw the tailstock. The tool's tip at Ø2.25, turn the chuck a full turn by hand: nothing touches."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -258,10 +254,8 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break both outside edges and both ends of the hole R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Check the hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"

@@ -188,7 +188,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Outside over {{cad.outer_dia_max_in:.3dot}} in Op 20: take another finish pass and mike again. Under {{cad.outer_dia_min_in:.3dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -217,12 +216,10 @@ cut_kind = "other"
 instruction = "Spindle stopped, the hole blown clear: try the {{cad.bore_mate}} screw in it, thread first; its shoulder slides in by hand. Mike the shoulder. Read the hole with the pin gauges: the largest pin that enters by hand."
 inspection = "The {{cad.bore_mate}} shoulder enters the hole by hand. Largest pin that enters, less the miked shoulder: {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} (the drawing's bonded clearance)."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A shoulder that will not enter in Op 60: break the burr at the hole's mouth, clear the chips and try again. Clearance outside {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}}: part the turned length off as scrap, pull the bar out to {{cad.stickout_in:.2dot}} in again and start again at Op 10 with a #11 drill that mikes .191 across its lands."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -285,19 +282,16 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Spacer off the lathe: deburr both ends of its hole with a light twist of the deburring set's countersink by hand, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, and file any parting burr off the parted face's rim, so neither stands proud of a face."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "The pusher: the 1 in piece sawn off the bar before Setup 1 (stock line). File its sawn end flat and break its edges; chuck the other end in the tailstock drill chuck."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Spindle stopped: start the spacer on the pilot, front face first (the face faced in Setup 1). Bring the pusher's flat end onto the parted face (the pilot's tip stands about .07 below it, so only the spacer is pushed) and wind the quill until the spacer seats on the shoulder; withdraw the tailstock."
 inspection = "Seated: a {{process.seat_leaf_in:.3dot}} leaf does not enter between the spacer and the shoulder."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -314,12 +308,10 @@ cut_kind = "other"
 instruction = "Spindle stopped: push the spacer off with the P1 blade's tailstock-side face on the rim where it overhangs the shoulder, a strip of paper between, winding the carriage toward the tailstock. Mike the length at four places round the rim, a quarter turn apart."
 inspection = "Length {{cad.length_min_in:.3dot}}–{{cad.length_max_in:.3dot}} at each of the four places, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.length_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "A reading over {{cad.length_max_in:.3dot}} in Op 160: wipe the pilot, the shoulder and the front face clean and push the spacer on again as Op 140. Touch the AR on the rear face and feed in by the amount the largest reading stands over {{cad.length_in:.3dot}}; face, then push off and mike again as Op 160. A reading under {{cad.length_min_in:.3dot}}: make another from Setup 1."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -337,14 +329,11 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr the outside edges with the smooth file: R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, without touching either face's flat. Break both ends of the hole again only if a burr stands, with a light twist of the countersink."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Try the {{cad.bore_mate}} screw's shoulder in the hole from both ends: it slides through by hand."
 inspection = "The {{cad.bore_mate}} shoulder passes through the hole by hand."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finish: wipe the spacer clean and dry, the hole free of oil: it is bonded on {{cad.bore_mate}} at assembly (MHA-PD-00), which degreases it again."
-feed = "hand"

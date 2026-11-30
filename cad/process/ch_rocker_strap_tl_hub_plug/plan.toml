@@ -250,16 +250,13 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: break the shoulder's outer edge and both ends of the hole, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the body and pilot diameters untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Check the hole: a Ø{{cad.bore_dia_min_in:.3dot}} pin gauge enters and a Ø{{cad.bore_dia_max_in:.3dot}} does not."
 inspection = "Hole Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}}."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.bore_dia_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Try the plug in the MHA-CH-13-TL-01 counterbore, clean and dry: it drops in to the floor by hand and rocks freely."
 inspection = "Plug drops into the counterbore to its floor by hand."
 gauge_checks = "other"
-feed = "hand"

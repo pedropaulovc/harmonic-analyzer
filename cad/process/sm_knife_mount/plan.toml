@@ -339,7 +339,6 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Check the bar's tag or the order against the drawing's material: 4140 or 4142, heat treated (pre-hardened) 28-32 HRC. Anything else: do not cut it; get bar of the drawing's material."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the bar before sawing: width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: do not saw there (the programs are proved for these); take the pieces from bar inside both."
@@ -348,7 +347,6 @@ gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.blank_width_min_mm}}", "{{process.blank_width_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.blank_thickness_min_mm}}", "{{process.blank_thickness_max_mm}}"] },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -356,17 +354,15 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Square the bar's end with one thin cut. Then saw three pieces {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off it, the bar flat in the saw's vise, each cut square across the 1-1/4 width: blanks 1 and 2 and the trial coupon T. The bar is hard steel: feed the blade down slowly and let it cut. File the burr off both sawn faces and the edges so each piece seats flat."
-feed = "hand"
+feed = "saw arm lowered by hand"
 inspection = "Each piece {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long across the sawn faces, calipers."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 [[setups.operations]]
 instruction = "Shorter: saw another piece from the bar; longer: saw it again. Every program assumes this length."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "With marking fluid on each piece: its number (1, 2 or T) on a 1-1/4 in wide face; A on one bar edge (the narrow 5/8 face along the length; it becomes the top seat A). Then, the numbered face toward you and A on top: S on the sawn end at your RIGHT (it becomes the end nearest datum B). Every later setup's holding depends on this hand."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -385,12 +381,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 instruction = "`G54` X0 the left end (S), Y0 the fixed jaw's face (A): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the piece's top, on S toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced K, the top's high point less the {{process.back_skim_mm:in.3dot}} skim."
 instruction_detailed = "3D probe, ball over the top's highest point: `G10 L20 P1 Z{{process.back_skim_mm:in.4dot}}` (Z0 the skim below the top). Console `M6 T1` (1/2 in end mill, at least 1.00 in out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -407,11 +401,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "An unfaced patch left: with the axes stopped, `G10 L20 P1 Z(the DRO Z + .0100)` lowers Z0 .010. Run sm-knife-mount-01-back again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face K. Next piece: this setup again from its probe touches."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -430,12 +422,10 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 instruction = "`G54` X0 the left end (N), Y0 the fixed jaw's face (A): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the piece toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the piece's top, on N toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (K), touched with the 3D probe on the fixed-jaw stack left of the piece."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3150 Y-.0900`: left of the piece, over the fixed jaw's stack, off the jaw. 3D probe, ball over the stack: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -453,11 +443,9 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Over {{cad.back_face_depth_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.back_face_depth_in:.3dot}} and run sm-knife-mount-02-front again. Under {{cad.back_face_depth_min_in:.3dot}}: the piece is scrap (the coupon: saw another from the bar)."
 instruction_detailed = "Over {{cad.back_face_depth_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.back_face_depth_in:.3dot}}))` lowers Z0 by the excess. Run sm-knife-mount-02-front again and check again. Under {{cad.back_face_depth_min_in:.3dot}}: the piece is scrap (the coupon: saw another from the bar)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face F, and write the piece's number (1, 2 or T) on it again: facing F took the first one off. The coupon T is done until Setup 8. Next piece: this setup again from its probe touches."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -476,12 +464,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_width
 [[setups.operations]]
 instruction = "`G54` X0 the left end (N), Y0 the fixed jaw's face (F): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the blank's top, on N toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the faced U, the top's high point less the {{process.bottom_skim_mm:in.3dot}} skim."
 instruction_detailed = "3D probe, ball over the highest point of the top: `G10 L20 P1 Z{{process.bottom_skim_mm:in.4dot}}` (the skim)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -498,11 +484,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "An unfaced patch left: lower Z0 .010 (as Setup 2), run sm-knife-mount-03-bottom again and check again by eye."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mark this face U."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -526,17 +510,14 @@ sizing = "other"
 instruction = "Square U before the cut, the vise snug: the square's head on the fixed jaw's top, its blade down along U. Tap the blank's top sideways until no light shows between the blade and U over its height; tighten the vise and look again. The saw's ends are not square: an end left leaning moves the bore off B."
 inspection = "No light between the square's blade and U, vise tight."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 the underside U (left), Y0 the fixed jaw's face (F): 3D probe."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below S, on U toward +X, `G10 L20 P1 X-.0549`."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the S end, its high point less the {{process.end_skim_mm:in.3dot}} skim."
 instruction_detailed = "3D probe, ball over the highest point of S: `G10 L20 P1 Z{{process.end_skim_mm:in.4dot}}` (the skim)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -553,11 +534,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "A sawn patch left: lower Z0 .010 (as Setup 2), run sm-knife-mount-04-s-end again and check again by eye."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mark the faced end S again."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -576,12 +555,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.end_top_max
 [[setups.operations]]
 instruction = "Before each blank goes back in, `G54` Z0: the parallels' top (S), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
 instruction_detailed = "Before each blank goes back in, the jaws open: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z. With the blank in, it covers the parallel."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the underside U (the RIGHT side), Y0 the fixed jaw's face (F): 3D probe."
 instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below N, on U toward −X, `G10 L20 P1 X.0549`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -599,11 +576,9 @@ milling_cuts = [
 [[setups.operations]]
 instruction = "Over {{cad.minus_x_side_width_max_in:.3dot}}: lower `G54` Z by the reading less {{cad.minus_x_side_width_in:.3dot}} and run sm-knife-mount-05-width again. Under {{cad.minus_x_side_width_min_in:.3dot}}: the blank is scrap."
 instruction_detailed = "Over {{cad.minus_x_side_width_max_in:.3dot}}: with the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.minus_x_side_width_in:.3dot}}))` lowers Z0 by the excess. Run sm-knife-mount-05-width again and check again. Under {{cad.minus_x_side_width_min_in:.3dot}}: the blank is scrap."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Unclamp; mark the faced end N."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -622,12 +597,10 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.top_top_max
 [[setups.operations]]
 instruction = "Before each blank goes in, `G54` Z0: the parallels' top (U), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
 instruction_detailed = "Before each blank goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel's outer half, clear of the jaw: `G10 L20 P1 Z0`. Raise Z. Not with the blank in: it covers the parallel."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The blank clamped as Holding says: `G54` X0 the S end (left), Y0 the fixed jaw's face (F): 3D probe."
 instruction_detailed = "The blank clamped as Holding says. 3D probe: on the fixed jaw's face beside the blank toward +Y, `G10 L20 P1 Y-.0549`; its ball .10 below the blank's top, on S toward +X, `G10 L20 P1 X-.0549`. S places datum B and the tap: probe it carefully."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -644,7 +617,6 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "Height over {{cad.bottom_face_height_max_in:.3dot}}: stop the file there. With the axes stopped, `G10 L20 P1 Z(the DRO Z + (the reading − {{cad.bottom_face_height_mm:in.4dot}}))` lowers Z0 by the excess. Run sm-knife-mount-06-top-holes again from its start and re-check. Under {{cad.bottom_face_height_min_in:.3dot}}: the blank is scrap."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -693,11 +665,9 @@ inspection = "B depth {{cad.dowel_hole_depth_min_in:.3dot}}–{{cad.dowel_hole_d
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_depth_band_mm}}" },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Datum B's pin, every blank: the largest pin of the minus and plus pin-gauge sets that enters B to the bottom. Write its size on this sheet beside the blank's number; it stands in B for every check below and for Setup 9's bore from B."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Datum B's stations, B's pin standing in B: calipers outside from S over the pin, less half the pin's written size; then from F the same way. Write each blank's B-from-S reading on this sheet beside its number: Setup 8 places the bore .300 from it. B's squareness to A (the drawing's ⊥) is held by this setup, not measured: A is faced and B drilled in the one clamping."
@@ -706,7 +676,6 @@ gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_side_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.dowel_hole_row_band_mm}}" },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The tap drill, every blank: the #25 drill's shank end down in it, its length less what stands above A (calipers). The first blank only, its spacing to B: calipers outside over B's pin and the #25 shank, less half the sum of the pin's written size and .1495. The tap's position (the drawing's Ø.005 to A|B|C) is held by the program, B and the tap drilled in this one clamping: the spacing catches a gross error only."
@@ -715,25 +684,20 @@ gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.stud_tap_drill_depth_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.tap_from_b_min_mm}}", "{{process.tap_from_b_max_mm}}"] },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if B read shallow, still clamped: s = the drawing's depth less the reading, plus any s B took here before (write s on the sheet). B's pin out of B. Console `M6 T3`, the #30 back in the drill chuck; set 1050; cutting oil. MDI: `M3 S1050`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `G0 X{{cad.dowel_hole_side_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G1 Z({{process.dowel_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_30_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `M5`. Read B's depth again as above; then its pin back in B."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the tap drill is to go deeper, still clamped: s = the depth it lacks, plus any s it took here before (write s on the sheet). B's pin out of B (the chuck passes over it). Console `M6 T4`, the #25 back in the drill chuck; set 900; cutting oil. MDI: `M3 S900`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `G0 X{{process.tap_x_mm:in.4dot}} Y-{{cad.dowel_hole_row_mm:in.4dot}}`, `G0 Z{{process.redrill_r_plane_mm:in.4dot}}`, `G1 Z({{process.tap_drill_tip_height_mm:in.4dot}} − s) F{{process.redrill_25_feed_per_min_mm:in.1f}}`, `G0 Z{{process.redrill_clear_mm:in.4dot}}`, `M5`. Read its depth again as above; then B's pin back in B."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Tap length, before the tap file: each #10-24 tap in the T-handle wrench with the centre hole in its top, from its point to the wrench's centre hole: at most {{process.tap_wrench_reach_max_mm:in.2f}} in. That is the mill's 17 in opening less the vise, the parallels, this part, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Longer: slide the tap farther into the wrench's chuck and measure again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The bottoming tap's chamfer, its point to the first full-height thread (calipers): note it as c. Over {{process.tap_chamfer_max_mm:in.3dot}}: its full thread reaches only D − c, D the tap drill's last depth reading. D − c at least {{cad.stud_tap_thread_depth_min_in:.3dot}}: at Op 510 stop at the noted Z less D instead. Less: deepen it by Op 440, lacking {{cad.stud_tap_thread_depth_min_in:.3dot}} + c − D, only if D plus that stays within {{cad.stud_tap_drill_depth_max_in:.3dot}}, and read D again; no room: get a #10-24 bottoming tap whose chamfer passes."
 inspection = "Bottoming tap's chamfer c at most {{process.tap_chamfer_max_mm:in.3dot}}, calipers; or, over it, D − c at least {{cad.stud_tap_thread_depth_min_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{process.tap_chamfer_max_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -746,7 +710,6 @@ diagram = { file = "diagrams/tap.svg", alt = "The block on edge in the vise, A u
 [[setups.operations]]
 instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on A beside the hole and the tap guide's point pushed fully home in the wrench."
 instruction_detailed = "MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}` (over solid A between B and the tap hole). Stand the #10-24 plug tap, in its wrench, on its point on A there; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X{{process.tap_x_mm:in.4dot}}` (over the tap hole)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -755,11 +718,10 @@ drilling = "none"
 sizing = "other"
 instruction = "Plug tap first, by hand under the tap guide, spindle off, Tapmatic Gold: a half turn back each turn (hard steel: break the chip often); push the guide's point home again before the tap has gone 1/2 in. Read with the point pushed fully home: stop when the DRO Z reads the noted Z less {{process.plug_tap_point_mm:in.3dot}}. Jog Z up clear, back the tap out, blow the hole out."
 instruction_detailed = "Tap's point in the hole, a drop of Tapmatic Gold; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.plug_tap_point_mm:in.3dot}}, short of the drill's full diameter. Jog Z up clear, back the tap out by hand, blow the hole out."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Bottoming tap reference: MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}`. Stand the bottoming tap, in its wrench, on its point on A there; jog Z down until the guide's point is pushed fully home in the wrench; note the DRO Z. Jog Z up clear, MDI `G0 X{{process.tap_x_mm:in.4dot}}`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -769,11 +731,10 @@ sizing = "other"
 instruction = "Bottoming tap, as the plug tap: stop when the DRO Z reads the noted Z less ({{cad.stud_tap_thread_depth_in:.3dot}} + c), or less D where Op 460 says: the full thread ends {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} deep (the drawing's; it sets the MHA-SM-VN-52 stud's tip clearance). Do not force it past: its point is then at the drill's full diameter. Jog Z up clear, back the tap out by hand; blow the hole out."
 inspection = "Thread full to {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} by the DRO at the stop; a #10-24 screw runs in by hand to the bottom without binding."
 gauge_checks = "other"
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 instruction = "Unclamp. The burr off the mouths of B and the tap hole: the scraper only. Next blank: this setup again from its probe touches."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -793,11 +754,9 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bottom_face_hei
 instruction = "Start only with the .4990 reamer and the .4985/.500 Class ZZ pins in hand. At the bench: mike the reamer's shank (the 7/16 collet holds it). Outside its band: do not use it; get a reamer whose shank is in band."
 inspection = "Reamer shank {{process.reamer_shank_min_mm:in.4dot}}–{{process.reamer_shank_max_mm:in.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.reamer_shank_min_mm}}", "{{process.reamer_shank_max_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The first time this reamer is used: measure its end chamfer's length along the reamer (calipers). Over .069: do not use it (its full diameter would stop short of K); get one with a shorter chamfer."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the GO pin (.4985 plus), the NO-GO pin (.500 minus) and the reamer (across two opposite margins at its front) on the .0001 micrometer, each to ±.00005. Write the readings on this sheet and each pin's reading on its tag. A pin outside its range is not used. The bore is accepted between the two pin readings (GO reading ≤ bore < NO-GO reading). If the reamer reads under the GO pin's reading, the coupon T, reamed first, shows whether the pins accept its holes."
@@ -806,17 +765,14 @@ gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.go_pin_min_mm}}", "{{process.go_pin_max_mm}}"] },
   { gauge = "micrometers", band_mm = ["{{process.nogo_pin_min_mm}}", "{{process.nogo_pin_max_mm}}"] },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 the top seat A (left), Y0 the fixed jaw's face (S) shifted by the blank's written B-from-S reading less .200, so the bore lands .300 from B: 3D probe. On the coupon: X0 on its A bar edge, Y0 on S unshifted."
 instruction_detailed = "3D probe: on the fixed jaw's face beside the block toward +Y, `G10 L20 P1` Y to −.0549 plus (the blank's written B-from-S reading less .200) (B at .205: Y-.0499; at .195: Y-.0599; the coupon: Y-.0549); its ball .10 below the block's top, on A toward +X, `G10 L20 P1 X-.0549`. A places the bore .824 from it and B its .300: probe both carefully."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` Z0: the stacks' top (K), touched with the 3D probe on the fixed-jaw stack left of the block."
 instruction_detailed = "Raise Z clear of the work; MDI `G0 X-.3150 Y-.0900`: left of the block, over the fixed jaw's stack, off the jaw. 3D probe, ball over the stack: `G10 L20 P1 Z0`."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -872,19 +828,15 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "The coupon T: GO enters and NO-GO does not: unclamp it; blanks 1 and 2 follow, each clamped as the Holding says and this setup run again from its probe touches (X0 on each blank's faced A)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "NO-GO enters the coupon (the reamer cuts oversize in this bar): do not ream the blanks with it; note the readings in the logbook and get a smaller reamer. GO refused: clear the chips, oil, one more pass by MDI (next op) and gauge again; still refused (the pins refuse this reamer's holes): do not ream the blanks with it; note the readings in the logbook and get a larger reamer."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "T6, the .4990 reamer, still in the 7/16 collet, its tool length active; set 190 by hand; cutting oil. Then MDI:\n1. `M3 S190`, `G0 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n2. `G0 X{{cad.knife_bore_y_from_max_mm:in.4dot}} Y-{{process.bore_y_mm:in.4dot}}`\n3. `G1 Z{{process.bore_ream_tip_height_mm:in.4dot}} F{{process.bore_ream_feed_per_min_mm:in.2dot}}`, `G1 Z{{process.bore_ream_r_plane_mm:in.4dot}}`\n4. `G0 Z{{process.bore_ream_clear_mm:in.4dot}}`, `G0 X-.3150 Y-.2697` (off the block, left of A), `M5`"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A blank 1 or 2 whose GO is refused: clear the chips, oil, re-ream it by the MDI above and gauge again; still refused: scrap it and make another from Setup 1. NO-GO enters a part (no cut remedies an oversize bore): scrap it, do not ream the other with this reamer; note the readings in the logbook and get a smaller reamer. Gauged: unclamp; the next blank from this setup's probe touches."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -903,7 +855,6 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr every edge and the mouths of the three holes, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, scraper and smooth file; in the bore and B the scraper only at the mouths, nothing inside. Wash off the oil with soap and water; dry."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore from A: B's pin out of B; the block A down on the surface plate, the bore's GO pin through the bore; the height gauge on top of the GO where it stands out past F, less half the GO pin's written reading."
@@ -911,7 +862,6 @@ inspection = "Bore from A {{process.bore_from_a_min_mm:in.4dot}}–{{process.bor
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_a_min_mm}}", "{{process.bore_from_a_max_mm}}"] },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore from B: the block stood on S on the surface plate, the bore's GO pin through the bore and B's pin (its size written at Setup 7) in B, both standing out sideways. Height gauge on top of each pin less half that pin's written size: the bore's reading less B's is the bore from B."
@@ -919,40 +869,32 @@ inspection = "Bore from B {{process.bore_from_b_min_mm:in.4dot}}–{{process.bor
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.bore_from_b_min_mm}}", "{{process.bore_from_b_max_mm}}"] },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Radial test, every block: dA = the bore from A less .824, dB = the bore from B less .300; r = √((|dA| + {{process.bore_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_err_b_mm:in.4dot}})²), each reading's pin play and gauge count added."
 inspection = "r at most .0040 (the drawing's Ø.008 position zone to A|B): a good bore, proven with each reading's error allowed; skip the finer check. Over: the gauges cannot prove it, but it may still be in the zone; do not scrap it: the finer check below decides."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finer check, only for a block the checks above do not prove. Bore from A: A down on the surface plate, the GO through the bore. Wring a gauge-block stack to the height gauge's reading on the GO's top (to .0001) and stand it by the block. The dial test indicator on the height gauge: zero it on the stack, sweep it across the GO's top past F and read the highest point (mm ÷ 25.4). Bore from A = the stack + that reading − half the GO's written reading."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finer check, bore from B: the block on S, the GO in the bore and B's pin in B, as above. Read each pin's top as from A, each against its own stack wrung to the height gauge's reading on it. Bore from B = (the GO's top − half its written reading) − (B's pin top − half its written size)."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Finer radial test: dA = the finer bore from A less .824, dB = the finer bore from B less .300; r = √((|dA| + {{process.bore_fine_err_a_mm:in.4dot}})² + (|dB| + {{process.bore_fine_err_b_mm:in.4dot}})²), the pins' play, the indicator's count and the stacks added."
 inspection = "r at most .0040 (the drawing's Ø.008 position zone to A|B): a good bore. Over: the bore is out of its zone, and a bore cannot be moved: scrap it and make another from Setup 1."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bore parallel to A: the block A down on the surface plate, the bore's GO pin through the bore; the dial test indicator on the height gauge, read on top of the GO in line with F and in line with K."
 inspection = "The two readings differ by at most {{process.bore_parallelism_mm:in.4dot}} (the drawing's ∥ to A). Over: scrap it and make another from Setup 1."
 gauge_checks = [{ gauge = "dti", band_mm = [0.0, "{{process.bore_parallelism_mm}}"] }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Fits, if the mating parts are at hand: the MHA-SM-03 trunnion turns freely in the bore; the MHA-SM-VN-53 dowel slides into B; the MHA-SM-VN-52 stud runs into the tap by hand. Tight: gauge that feature again: the GO pin through the bore its whole length, B's written pin to B's bottom, a #10-24 screw to the tap's bottom; it fails: blow out the chips, scrape the burr off its mouth, chase the tap by hand with the bottoming tap, and try again."
 inspection = "Each mate turns, slides or runs in by hand. Tight, the block's feature gauging good: the mating part is out of its own drawing: mike it against that drawing and remake it."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "The drawing's finish: {{cad.finish}}. Oil every surface, the bore and both holes, with the stone lubricant (a light honing oil, on the shelf); wipe off the excess and bag each block with its number."
-feed = "hand"

@@ -193,7 +193,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe; pick up the blank only after the blade has stopped. Then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr every sawn end with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -307,7 +307,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Start the die on the chamfer, turning the die stock by hand, dry, a half turn forward and a quarter back, the quill following; run it on until it stops at the shoulder, then back it off."
 diagram = { file = "diagrams/tip-die.svg", alt = "The 13/16 #4-40 die in its die stock started on the tip's chamfer, the tailstock quill's face square on its back, following it." }
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -316,12 +316,11 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 instruction = "Turn the die over (lettered face toward the shoulder) and run it on again to the shoulder the same way, so its lead's incomplete threads end in the relief. Back it off and back the tailstock away."
-feed = "hand"
+feed = "by hand, die stock"
 
 [[setups.operations]]
 cut_kind = "other"
 instruction = "Relief: the {{process.blade_width_in:.4dot}} cutoff blade (mike its width: {{cad.groove_width_min_in:.3dot}}–{{cad.groove_width_max_in:.3dot}}), on centre height and square to the axis. Spindle stopped: bring the blade's chuck-side face on the shoulder face, just gripping a cigarette paper, and lock the carriage there. Zero the cross-slide dial with the blade's tip touching the thread's crest."
-feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -517,7 +516,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break the shoulder's outer edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max; leave the body's O.D., the thread and the dome untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bag the rod (FINISH: machined)."

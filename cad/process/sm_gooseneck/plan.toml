@@ -277,13 +277,11 @@ beam = "other"
 instruction = "Mike the tube's O.D. 1 in from each end, two readings at each end, 90° apart."
 inspection = "Every reading {{cad.blank_od_min_in:.3dot}}–{{cad.blank_od_max_in:.3dot}}, else do not saw it: it is not the drawing's tube. Get another 48 in and mike it the same way."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.blank_od_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Caliper the wall at one end: the jaw tips across the wall at four places round it."
 inspection = "Every reading {{cad.blank_wall_min_in:.4dot}}–{{cad.blank_wall_max_in:.4dot}}, else do not saw it: it is not the drawing's tube. Get another 48 in and check it from Op 10."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.blank_wall_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -291,7 +289,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw {{process.blank_length_in:.1f}} in off one end of the tube (tape measure), the tube flat in the saw's vise. Keep the rest, the trial piece: it checks the form's grooves in Setups 3 and 4, then is the trial bend in Setup 5."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -299,7 +297,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr all four ends (the blank's two and the trial piece's two) inside and out: the tube's ends must slide in the form's channel."
-feed = "hand"
 
 # --- Setup 2: the form's plates ----------------------------------------------
 [[setups]]
@@ -318,7 +315,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw two {{process.plate_length_in:.1f}} in lengths off the 1/2 x 6 in bar, flat on the saw bed (tape measure). Mark one A and one B on a broad face: that face goes up on the mill."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -326,13 +323,11 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr every sawn edge of both plates: they lie flat on the blocks next."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike each plate's thickness at both ends."
 inspection = "Every reading {{process.plate_thickness_min_in:.3dot}}–{{process.plate_thickness_max_in:.3dot}} (the programs are posted for that band). A plate outside: mike the bar along its length and saw that plate again where it reads in the band."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.plate_thickness_min_mm}}", "{{process.plate_top_max_mm}}"] }]
-feed = "hand"
 
 # --- Setup 3: plate A ---------------------------------------------------------
 # One clamping. The form (left of the cut and inside the arc) sits on two
@@ -358,12 +353,10 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.plate_length_m
 
 [[setups.operations]]
 instruction = "Clamp plate A on its blocks as the setup's holding says, A face up, back edge toward the column; tighten each strap's nut."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the left end: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the left end toward +X, 1/2 in behind the front edge, clear of the left block: `G10 L20 P1 X{{process.x_set_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -407,15 +400,12 @@ steps = [
   { kind = "check", text = "It lies down in the channel its full length and does not rock." },
   { kind = "stop", text = "It rides on a ridge or burr: stone the groove's edge and lay it in again. It will not go in at all: the next op." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the trial piece will not go in: the calipers' depth rod down to the channel's bottom at its middle, from the plate top. Under {{process.groove_radius_mm:in.3dot}} by d: with the axes stopped, `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 by d; run sm-gooseneck-01-form-a again from its start (T1 retraces its cuts) and lay the trial piece in again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the channel reads {{process.groove_radius_mm:in.3dot}} deep or more and the trial piece still will not go in: mike the ball end mill across its ball. Under {{process.ball_cutter_dia_mm:in.4dot}}: it cut the channel narrow: fit one that mikes it, run the file again from its start and lay the trial piece in again. It mikes right: blow the chips out, stone any ridge left between the ball's steps and lay it in again; still not: re-cut this plate (Setup 2, then this setup)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -423,7 +413,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
-feed = "hand"
 
 # --- Setup 4: plate B (plate A mirrored) -------------------------------------
 [[setups]]
@@ -442,12 +431,10 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.plate_length_m
 
 [[setups.operations]]
 instruction = "Clamp plate B on its blocks as the setup's holding says, B face up, back edge toward the column; tighten each strap's nut."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the plate top: `G10 L20 P1 Z0`; on the right end: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}`. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
 instruction_detailed = "3D probe, ball over the plate top: `G10 L20 P1 Z0`. On the right end toward −X, 1/2 in behind the front edge, clear of the right block: `G10 L20 P1 X{{process.x_set_b_mm:in.4dot}}`; on the back edge toward −Y: `G10 L20 P1 Y{{process.y_set_mm:in.4dot}}` (entries allow for its .0549 radius). Probe out. Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -491,11 +478,9 @@ steps = [
   { kind = "check", text = "It lies down in the channel its full length and does not rock." },
   { kind = "stop", text = "It rides on a ridge or burr: stone the groove's edge and lay it in again. It will not go in at all: the next op." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the trial piece will not go in: the channel's depth as plate A's. Under {{process.groove_radius_mm:in.3dot}} by d: with the axes stopped, `G10 L20 P1 Z(the DRO Z + d)` lowers Z0 by d; run sm-gooseneck-02-form-b again from its start (T1 retraces its cuts) and lay the trial piece in again. {{process.groove_radius_mm:in.3dot}} or more: the ball end mill and the ridges as plate A's; still not: re-cut this plate (Setup 2, then this setup)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -503,7 +488,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Unclamp the form. Deburr the cut edges and both stud holes."
-feed = "hand"
 
 # --- Setup 5: the bend --------------------------------------------------------
 [[setups]]
@@ -521,11 +505,9 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Spindle off, Z raised to the top. Two T-nuts in the front T-slot under plate A's stud holes, a 3/8-16 stud in each up through A. A groove face up, the channel's closed end toward the column, the arc toward you."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the trial piece (Setup 1's rest) in A's channel, its end on the channel's closed end, the rest running out over the front of the table."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -534,15 +516,12 @@ steps = [
   { kind = "check", text = "Run a fingernail across the joint round the arc: no step either way." },
   { kind = "action", text = "Tighten both nuts." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A step at the joint: loosen the nuts, tap B along the back edges and feel again. A step that will not tap out (one way at the front of the arc, the other at the top): the channels do not stand alike from the back edges: the next op."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the step will not tap out: both plates off; the trial piece in each channel in turn, the calipers flat on the face from the back edge to the tube's far side, less half the tube's O.D.: aim {{process.form_section_y_mm:in.3dot}}. Re-cut the plate farther from it: saw another (Setup 2) and run its setup again (Setup 3 or 4), its back edge touched off with care; then fit the form again."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -550,35 +529,28 @@ tool = "form"
 drilling = "none"
 sizing = "other"
 instruction = "Trial bend: pull the trial piece round the arc on the form by hand, steadily, toward your right, until it stands square to the plates' long edges: 90° on the form. Let it go: it springs back."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Both nuts off, plate B off. Lift the trial piece out of A's channel."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Look along the trial's bend inside and out under a bright light."
 inspection = "No crease, ripple or wrinkle on the inside of the bend, no flat on its outside."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A kink in the trial: feel the groove for a ridge or burr and check B's arc meets A's; pull steadily, the tube held down in the cove; trial-bend the piece's other end. That kinks too: each channel's depth as in Setup 3, less half the tube's O.D.; over {{process.groove_snug_max_mm:in.3dot}}, the groove lets the tube flatten: re-cut that plate (Setups 2 to 4) and trial-bend a fresh length (another 48 in if none is left). Bend the blank only after a trial with no kink."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Zero the digital angle gauge on the table. Lay the trial's leg on the table, its outer side down, between two 1-2-3 blocks set against its sides, the arm up. Stand the gauge on the arm's top side, its face in the bend's plane; rock the arm a little either way and read it upright."
 inspection = "Springback (90° less the reading), in degrees: write it in the logbook. At most {{process.springback_max_deg:.0f}}°: it is the blank's overbend; bend on. Over: the next op."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only if the springback is over {{process.springback_max_deg:.0f}}°: stop; bend no part on this form, which overbends no farther than {{process.wrap_max_deg:.0f}}°. Make the form's plates again with the back edge {{process.recut_back_edge_angle_deg:.0f}}° above the arc's quarter point (Setups 2 to 4, from the programs posted for that edge), then trial-bend a fresh length again."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the blank in A's channel as the trial piece. Plate B on as before: back edges flush, no step at the arc, nuts tight."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -586,21 +558,17 @@ tool = "form"
 drilling = "none"
 sizing = "other"
 instruction = "Pull the blank round the arc on the form as the trial, until it stands square to the plates' long edges and then the trial's springback more (each degree about 1/4 in at 15 in out). Let it go: it springs back."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Both nuts off, plate B off. Lift the tube out of A's channel."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Read the bend's angle with the digital angle gauge as the trial's: zeroed on the table, the leg between the two 1-2-3 blocks, the gauge on the arm's top side."
 inspection = "Bend {{cad.bend_angle_min_deg:.0f}}–{{cad.bend_angle_max_deg:.0f}}° (digital angle gauge)."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight). Under: pull on 2° more. Over: push the leg back 1°. Then read it again as the op before."
-feed = "hand"
 
 # --- Setup 6: accept the bend -----------------------------------------------
 [[setups]]
@@ -617,15 +585,12 @@ beam = "other"
 instruction = "Look along the bend inside and out under a bright light."
 inspection = "{{cad.bend_callout}}: no crease, ripple or wrinkle on the inside of the bend, no flat on its outside."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Diagnostic for a kink starting: mike the O.D. at the middle of the bend across the bend's plane and square to it. A round bend's difference stays within {{process.ovality_max_mm:in.3dot}} ({{process.ovality_fraction_max:.0%}} of the O.D., ASME B31.3 §332.2.1); over it, look again for a kink."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A kink or a crease (the sheet's {{cad.bend_callout}}): scrap the tube. Order another 48 in of the tube (OnlineMetals 7322) and start again at Setup 1; the form is kept."
-feed = "hand"
 
 # --- Setup 7: the ends and the finish ---------------------------------------
 [[setups]]
@@ -643,7 +608,6 @@ beam = "other"
 
 [[setups.operations]]
 instruction = "Lay the leg on the table, its outer side down, between two 1-2-3 blocks set against its sides, the arm up. Set the height gauge's scriber to {{process.arm_line_mm:in.3f}}; rock the arm through upright and scribe the line on its side at the top of the swing."
-feed = "hand"
 diagram = { file = "diagrams/ends-reach.svg", alt = "The gooseneck lying on its leg on the table, the arm up: the height gauge over the arm's end reads the reach from the leg's outer side; the two 1-2-3 blocks against the leg's sides not drawn." }
 
 # Sawing the tail: D33 (delegated ruling 2026-11-25 (Main), no precedent,
@@ -662,7 +626,6 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 instruction = "Arm in the bench vise's aluminium soft jaws, turned so the bend lies between the jaws, in their plane: the arm at one end of the jaws, the bend sweeping out past that end, clear of the screw and slide below. A {{process.stock_od_in:.3dot}} packing (a piece of the trial tube) between the jaws at their other end keeps them square. The jaw tops just below the line. Saw the tail off just outside the line, square to the arm."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -672,11 +635,9 @@ sizing = "other"
 instruction = "File the arm's end flat and square to the arm, down to the line. Between strokes lay it back between the blocks as for the scribing; rock the arm through upright and take the highest height-gauge reading, until the reach is in its band."
 inspection = "Reach {{cad.arm_end_reach_min_in:.2f}}–{{cad.arm_end_reach_max_in:.2f}} (height gauge)."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.arm_end_reach_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Lay the gooseneck flat on the table. Hold a 1-2-3 block square across the arm's top; lay the steel rule along the leg from the block's face. Mark the leg at {{process.foot_line_mm:in.2f}}."
-feed = "hand"
 diagram = { file = "diagrams/ends-height.svg", alt = "The gooseneck flat on the table: a 1-2-3 block across the arm's top, the steel rule along the leg to the foot for the overall height." }
 
 [[setups.operations]]
@@ -685,7 +646,6 @@ tool = "hacksaw"
 drilling = "none"
 sizing = "other"
 instruction = "Leg in the bench vise's aluminium soft jaws. Saw the foot's end off just outside the mark, square to the leg."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -695,7 +655,6 @@ sizing = "other"
 instruction = "File the foot flat and square to the leg. Between strokes lay it back on the table with the block and the rule as for the marking, until the height is in its band."
 inspection = "Overall height {{cad.arm_height_min_in:.2f}}–{{cad.arm_height_max_in:.2f}} (steel rule)."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = "{{cad.arm_height_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -703,7 +662,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr both ends inside and out, all but the arm end's bore mouth (next op): R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 # The arm end's bore mouth (owner audit 2026-11-29, inside-corner seats):
 # MHA-SM-05's shoulder seats on the faced arm end, its root up to R.004, so
@@ -715,7 +673,6 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Arm end in the soft jaws. With the deburring set's 90° countersink blade (RD16.5), countersink the arm's bore mouth by hand, turning evenly, until the chamfer is an even ring all round: {{cad.arm_mouth_leg_min_in:.3dot}}–{{cad.arm_mouth_leg_max_in:.3dot}} X 45°, aim {{cad.arm_mouth_leg_nominal_in:.3dot}}. MHA-SM-05's shoulder seats on the faced end; the chamfer clears its root."
-feed = "hand"
 inspection = "Calipers' inside jaws: the bore just inside the mouth (B), then the mouth's Ø at the faced end (M). M less B is twice the leg: {{cad.arm_mouth_leg_min_in:.3dot}}–{{cad.arm_mouth_leg_max_in:.3dot}} a side. Under: countersink a little more; over: scrap (the end cannot be faced back without losing the reach)."
 gauge_checks = "other"
 
@@ -725,7 +682,6 @@ tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
 instruction = "Polish the tube all over with the 220 grit roll, along its length, until it is bright and even; wipe it clean."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -733,4 +689,3 @@ tool = "oil"
 drilling = "none"
 sizing = "other"
 instruction = "Wipe a thin film of Barricade oil over the whole tube; wipe off the excess. Bag the part with its number."
-feed = "hand"

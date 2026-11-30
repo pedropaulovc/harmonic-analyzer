@@ -306,7 +306,6 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.strip_thickness_band_m
 
 [[setups.operations]]
 instruction = "With a fine marker and the steel rule, mark the piece on the roll's corner: {{process.blank_length_in:.2dot}} in along the roll's length (the long edge) by {{process.blank_width_in:.2dot}} in across it. The bends go across the rolling direction (the drawing's note)."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -314,7 +313,6 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Clamp the roll's corner flat between the wood blocks, the {{process.blank_length_in:.2dot}} in line just above them, and saw along it with light strokes, the blade's kerf on the waste side. Turn the roll, clamp it again and saw the {{process.blank_width_in:.2dot}} in cross line."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -322,7 +320,6 @@ steps = [
   { kind = "check", text = "The piece lies flat on the plate: no end stands up when the middle is pressed." },
   { kind = "stop", text = "An end still stands up: press it flat between thumb and plate and check again; still up, saw a new piece off the roll (ops 20–40)." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -340,12 +337,10 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{p
 
 [[setups.operations]]
 instruction = "Spoil plate on the 1 in parallels across the jaws, its back edge on the fixed jaw, centred along the jaws; close the vise and tap the plate down onto the parallels."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "`G54` X0 the plate's left end, Y0 the fixed jaw's face: 3D probe."
 instruction_detailed = "3D probe. Y: its ball .10 below the jaw top, the fixed jaw's face toward +Y from the plate's side, `G10 L20 P1 Y-.0549`. X: its ball .10 below the plate top, the plate's left end toward +X, `G10 L20 P1 X-.0549`. Probe out."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Mike the cover across its 3/4 in height at both ends."
@@ -354,11 +349,9 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.cover_height_min_
 
 [[setups.operations]]
 instruction = "A cover outside {{process.cover_height_min_in:.3dot}}–{{process.cover_height_max_in:.3dot}}: the program's R plane does not fit it. Make another cover from the bar."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Clean: degrease the plate top, both faces of the piece and the cover's 1/2 x 1 in face with isopropyl alcohol on a clean rag; wipe each dry with a fresh rag."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -366,14 +359,12 @@ tool = "tape"
 drilling = "none"
 sizing = "other"
 instruction = "Tape the plate: one strip of the blue tape along the jaws against the fixed jaw, from the plate's left end (trimmed flush) to 3 in. Tape the piece's underside, its top over its left 1 1/4 in, and the cover's 1/2 x 1 in face, each trimmed flush with a knife."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
   { kind = "action", text = "Burnish every tape down hard with the round back of a screwdriver handle, edges included. No bubble or lifted edge." },
   { kind = "action", text = "With a marker and the steel rule, mark on the plate's tape the piece's left end, {{process.piece_x_mm:in.2dot}} from the plate's left end, and its back edge, {{process.piece_y_mm:in.2dot}} from the fixed jaw." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -384,7 +375,6 @@ steps = [
   { kind = "action", text = "Thick CA on the plate's tape in the marked corner, a zigzag bead about 1/16 wide from 1/8 in inside the piece's place to 1/4 in short of its far end; mist accelerator on the piece's underside tape, two or three sprays." },
   { kind = "action", text = "Within 10 seconds: the piece onto the marks, left end and back edge on the lines; press it flat with a block for 1 minute." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -396,11 +386,9 @@ steps = [
   { kind = "action", text = "Mist the accelerator on the cover's tape, two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: stand the cover on its taped face on the piece, its left end flush with the piece's (the steel rule across both), centred across it. Press it down for 1 minute; then wait 5 minutes." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "3D probe, ball over the bare plate top right of the tape: `G10 L20 P1 Z0`. Probe out. Console `M6 T1` (#30 drill, at least {{process.drill_30_projection_min_mm:in.2dot}} out of the drill chuck)."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -410,11 +398,9 @@ steps = [
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Out of band or any movement: op 160, then ops 90–150 again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Only after a Stop at op 150: jog Z up clear; the plate stays in the vise. Free the piece and the cover as Setup 3's first op does, peel all the tape and clean off the glue (acetone); then ops 90–150 again."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "spindle"
@@ -444,7 +430,6 @@ steps = [
   { kind = "stop", text = "Either moved: the hole may have wandered oval; do not drill it again. Setup 3's pins (op 200) decide the piece." },
   { kind = "action", text = "Take the plate out of the vise, the piece and the cover still bonded on it." },
 ]
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -464,7 +449,6 @@ steps = [
   { kind = "action", text = "Free the piece: slide a thin blade (single-edge razor or a .010 feeler) flat under the plate's tape at the piece's edge and work it along until the piece and its cover come off together with the tape." },
   { kind = "action", text = "Peel the piece's top tape back on itself, low and slow, so the cover comes off with it; then peel its underside tape. CA spots: acetone on a rag; tape adhesive film: isopropyl alcohol." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Gauge the hole: the {{process.hole_pin_min_in:.3dot}} pin enters it, the {{process.hole_pin_max_in:.3dot}} pin does not."
@@ -473,11 +457,9 @@ gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.hole_dia_band_mm}}" }]
 
 [[setups.operations]]
 instruction = "The {{process.hole_pin_min_in:.3dot}} pin does not enter or the {{process.hole_pin_max_in:.3dot}} pin enters: scrap the piece and start again from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "With the marker and the steel rule, mark the outline 1/32 outside the picture's, each line measured from the hole's centre (half the hole, .06, past its near edge): the pad's end {{process.mark_end_from_hole_in:.2dot}} on the pad's side; the pad's forward edge {{process.mark_edge_from_hole_in:.2dot}} and the aft edge {{process.mark_aft_from_hole_in:.2dot}}, either side; the wing's face {{process.mark_wing_from_hole_in:.2dot}} toward the tip, and the strip's forward edge {{process.mark_strip_edge_from_hole_in:.2dot}} forward of the centre, from the wing's face to the tip; the tip {{process.mark_tip_from_hole_in:.2dot}} from the centre."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -485,7 +467,6 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Saw just outside each line, the aft edge's first, the line just above the wood blocks and the waste above it."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -496,7 +477,6 @@ instruction = "File the pad's end square to the strip, the #30 drill's shank pus
 diagram = { file = "diagrams/readings.svg", alt = "To scale, the piece from above, pad end left: the #30 drill's shank in the hole and the calipers readings over it (the pad's end, its forward edge, the wing's face), the pad's and the strip's widths, the tip and the two bend marks from the pad's end." }
 inspection = "Reading {{process.end_reading_min_in:.3dot}}–{{process.end_reading_max_in:.3dot}}: the hole {{cad.hole_x_min_in:.2dot}}–{{cad.hole_x_max_in:.2dot}} from the pad's end."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hole_x_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -506,7 +486,6 @@ sizing = "other"
 instruction = "File the pad's forward edge straight along the piece, the shank in the hole, reading from that edge to the shank's far side; then file the aft edge straight along the whole length, reading the pad's width across both edges."
 inspection = "Forward-edge reading {{process.edge_reading_min_in:.3dot}}–{{process.edge_reading_max_in:.3dot}} (the hole {{cad.hole_z_min_in:.2dot}}–{{cad.hole_z_max_in:.2dot}} from that edge); pad width {{cad.pad_edge_width_min_in:.2dot}}–{{cad.pad_edge_width_max_in:.2dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hole_z_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.pad_edge_width_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -516,7 +495,6 @@ sizing = "other"
 instruction = "File the wing's face square across, the shank in the hole, reading from the face to the shank's far side; then the strip's forward edge from the wing to the tip, reading the strip's width from the aft edge. File the corner where they meet sharp with the file's edge."
 inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (the face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}} from the hole); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; the corner R{{cad.pad_relief_radius_max_in:.3dot}} MAX, sharp by eye."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -526,11 +504,9 @@ sizing = "other"
 instruction = "File the tip square across to its length from the pad's end, the strip's developed length."
 inspection = "Tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}} from the pad's end."
 gauge_checks = "other"
-feed = "hand"
 
 [[setups.operations]]
 instruction = "An edge filed past its band: scrap the piece and start again from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -538,11 +514,9 @@ tool = "stone"
 drilling = "none"
 sizing = "other"
 instruction = "Rub both faces flat on the 320-grit face of the stone to take the filing burr off; break every edge and both mouths of the hole with a light stroke of the file, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Set the calipers to {{process.kink_mark_from_end_in:.3dot}}, one jaw on the pad's end, and tick the aft edge with the fine marker at the other jaw's tip: the kink's mark. Tick it again at {{process.foot_mark_from_end_in:.3dot}}: the foot's mark. Lay the strip flat, pad end to your left and the wing away from you, and write I on the face up, near the pad's end: the inside of both bends."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -567,7 +541,6 @@ steps = [
   { kind = "check", text = "The I face toward the shank; the wing to your right, the ticked aft edge to your left." },
   { kind = "stop", text = "The wing to your left: the spring would bend to its mirror image. Turn the strip face for face, I toward the shank, and clamp it again." },
 ]
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -575,7 +548,6 @@ tool = "mandrel"
 drilling = "none"
 sizing = "other"
 instruction = "Press the blade over the shank toward the moving jaw with the flat of a 1/2 in parallel held close to the shank, never at the blade's end, to {{process.kink_on_shank_deg:.1f}}° from upright. Bend to 2° short of it first; let go, take the strip out and lay it on the template's kink (Setup 5); add a degree at a time."
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -583,7 +555,6 @@ tool = "protractor"
 drilling = "none"
 sizing = "other"
 instruction = "Read the blade with the protractor, its head on the jaw tops: {{process.kink_protractor_deg:.1f}}° from them at {{process.kink_on_shank_deg:.1f}}° from upright."
-feed = "hand"
 
 [[setups.operations]]
 steps = [
@@ -592,7 +563,6 @@ steps = [
   { kind = "stop", text = "The wing to your left: the strip is turned; turn it face for face, I toward the shank, and clamp it again." },
 ]
 diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, past square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
-feed = "hand"
 
 [[setups.operations]]
 speed_kind = "other"
@@ -600,11 +570,9 @@ tool = "mandrel"
 drilling = "none"
 sizing = "other"
 instruction = "Press the foot over the shank toward the moving jaw with the flat of the parallel to {{process.bend_on_shank_deg:.1f}}°: the foot just past square, its end dipping about .02 below its root. Bend to square first; let go and lay the spring on the template (Setup 5); add a little at a time."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bend closed past the template's band: scrap the piece and start again from Setup 1 (a full-hard bend opened again cracks)."
-feed = "hand"
 
 [[setups]]
 machine_kind = "other"
@@ -625,12 +593,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 instruction = "Stand the spring on its aft edge on the template, the foot's outside face on the foot line and the hole's centre over its mark; look straight down with a loupe at each band: the setup's inspection lines."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "A bend short of its band: back to Setup 4 for that bend, a degree more. A bend past it, or the kink's start outside its box: scrap the spring and start again from Setup 1."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Degrease the spring with isopropyl alcohol on a clean rag and wipe it dry (FINISH: {{cad.finish}}); bag it labelled with the drawing number."
-feed = "hand"

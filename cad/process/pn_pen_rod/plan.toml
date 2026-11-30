@@ -255,7 +255,7 @@ tool = "saw"
 drilling = "none"
 sizing = "other"
 instruction = "Scribe {{process.blank_length_in:.2dot}} in from the bar's end and saw on the waste side of the scribe; pick up the blank only after the blade has stopped. Deburr both sawn ends with the file."
-feed = "hand"
+feed = "saw arm lowered by hand"
 
 [[setups]]
 machine_kind = "lathe"
@@ -318,7 +318,7 @@ tool = "tap-0-80-plug"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle off, in low range. Swap the drill chuck for the dead centre. Pencil-mark the plug tap {{process.plug_tap_reach_in:.2dot}} from its point. Start {{cad.stud_tap_thread}} with it in the T-handle tap wrench, the dead centre's point seated in the wrench's top centre hole. Hold the chuck still with one hand and turn the wrench with the other, a drop of cutting oil, backing off every half turn, the quill following; stop when the mark reaches the top face."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/top-tap.svg", alt = "The #0-80 plug tap in the T-handle wrench in the drilled hole, its pencil mark .15 from its point at the top face; the dead centre's point in the wrench's top centre hole. The blank and the tap's diameter to scale; the wrench and the dead centre schematic." }
 
 [[setups.operations]]
@@ -328,7 +328,7 @@ tool = "tap-0-80-bottoming"
 drilling = "none"
 sizing = "other"
 instruction = "Finish with the bottoming tap the same way, pencil-marked {{process.bottoming_tap_reach_in:.2dot}} from its point; stop when the mark reaches the top face: never bottom the tap in the hole."
-feed = "hand"
+feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 cut_kind = "other"
@@ -481,7 +481,6 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Break the square's edges at both ends, the pivot end's edge and the groove's two edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, no burr left standing above the pivot's O.D.; leave the flats, the pivot's O.D. and the shoulder's corner otherwise untouched."
-feed = "hand"
 
 [[setups.operations]]
 instruction = "Read the top face's station from the shoulder face with the calipers, one jaw on each."
