@@ -1,9 +1,9 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 6
+major_version: 7
 ---
-# Traveler guidelines (machinist review v6)
+# Traveler guidelines (machinist review v7)
 
 The standard every process traveler (CNC setup sheet, manual-lathe traveler and
 saw/bench sheet) in this project is written to and reviewed against. Authors
@@ -203,6 +203,14 @@ still asks of every hole whether the sheet's route drills it in solid.
 - Rough-sawn blank lengths and other supply sizes carry no tolerance band
   unless printed arithmetic shows that ordinary sawing variation (`±1/16 in`)
   breaks clamping, stop contact or stock cleanup in a later setup.
+- No op re-checks what the traveler already specifies (the Stock/Material
+  line, a bought part's spec) or what an earlier op already guaranteed; a
+  check earns its op only where a real error can slip through at that point
+  (e.g. a size band the programs depend on). An op that checks the bar's
+  tag, mill cert or order against the material the Stock/Material line
+  already names is such a repeat (owner 2026-11-30); the Stock/Material line
+  carries the full spec (grade, condition or hardness, faces used as
+  supplied) instead.
 
 ---
 
@@ -607,6 +615,10 @@ numbers:
   followed by further machining of the part before the finish it prepares for.
 - **Repeated inspection:** a measurement repeated with nothing changed between
   (rule T10).
+- **Redundant check:** an op that re-checks what the traveler already
+  specifies or an earlier op already guaranteed (rule T4): checking the
+  bar's tag or order against the Stock/Material line, re-reading a bought
+  part's spec.
 
 **Not wasted (never report):** an early op that a later cut, seat or check
 depends on, even though a later op removes its surface: burrs filed off before

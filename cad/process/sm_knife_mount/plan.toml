@@ -35,7 +35,7 @@
 title = "Knife mount"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "4140/4142 HT alloy steel, pre-hardened 28-32 HRC, 5/8 × 1-1/4 in flat (drawing: {{cad.material_spec}})"
+material = "4140/4142 HT alloy steel, heat treated (pre-hardened) 28-32 HRC as supplied, 5/8 × 1-1/4 in flat, every face skimmed (drawing: {{cad.material_spec}})"
 stock = "5/8 × 1-1/4 in flat bar, 6 in; {{process.quantity:d}} blanks and 1 trial coupon, each {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in."
 shop = "../shop"
 stock_refs = ["4140-ht-flat-5-8x1-1-4"]
@@ -336,9 +336,6 @@ diagram = { file = "diagrams/saw.svg", alt = "The 5/8 x 1-1/4 in flat bar with t
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-
-[[setups.operations]]
-instruction = "Check the bar's tag or the order against the drawing's material: 4140 or 4142, heat treated (pre-hardened) 28-32 HRC. Anything else: do not cut it; get bar of the drawing's material."
 
 [[setups.operations]]
 instruction = "Mike the bar before sawing: width (the 1-1/4) {{process.blank_width_min_in:.3dot}}–{{process.blank_width_max_in:.3dot}} and thickness (the 5/8) {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}} where the pieces come from. Outside either: do not saw there (the programs are proved for these); take the pieces from bar inside both."
@@ -695,7 +692,7 @@ instruction = "Only if the tap drill is to go deeper, still clamped: s = the dep
 instruction = "Tap length, before the tap file: each #10-24 tap in the T-handle wrench with the centre hole in its top, from its point to the wrench's centre hole: at most {{process.tap_wrench_reach_max_mm:in.2f}} in. That is the mill's 17 in opening less the vise, the parallels, this part, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench. Longer: slide the tap farther into the wrench's chuck and measure again."
 
 [[setups.operations]]
-instruction = "The bottoming tap's chamfer, its point to the first full-height thread (calipers): note it as c. Over {{process.tap_chamfer_max_mm:in.3dot}}: its full thread reaches only D − c, D the tap drill's last depth reading. D − c at least {{cad.stud_tap_thread_depth_min_in:.3dot}}: at Op 510 stop at the noted Z less D instead. Less: deepen it by Op 440, lacking {{cad.stud_tap_thread_depth_min_in:.3dot}} + c − D, only if D plus that stays within {{cad.stud_tap_drill_depth_max_in:.3dot}}, and read D again; no room: get a #10-24 bottoming tap whose chamfer passes."
+instruction = "The bottoming tap's chamfer, its point to the first full-height thread (calipers): note it as c. Over {{process.tap_chamfer_max_mm:in.3dot}}: its full thread reaches only D − c, D the tap drill's last depth reading. D − c at least {{cad.stud_tap_thread_depth_min_in:.3dot}}: at Op 500 stop at the noted Z less D instead. Less: deepen it by Op 430, lacking {{cad.stud_tap_thread_depth_min_in:.3dot}} + c − D, only if D plus that stays within {{cad.stud_tap_drill_depth_max_in:.3dot}}, and read D again; no room: get a #10-24 bottoming tap whose chamfer passes."
 inspection = "Bottoming tap's chamfer c at most {{process.tap_chamfer_max_mm:in.3dot}}, calipers; or, over it, D − c at least {{cad.stud_tap_thread_depth_min_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = [0.0, "{{process.tap_chamfer_max_mm}}"] }]
 
@@ -728,7 +725,7 @@ speed_kind = "other"
 tool = "tap-bottom"
 drilling = "none"
 sizing = "other"
-instruction = "Bottoming tap, as the plug tap: stop when the DRO Z reads the noted Z less ({{cad.stud_tap_thread_depth_in:.3dot}} + c), or less D where Op 460 says: the full thread ends {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} deep (the drawing's; it sets the MHA-SM-VN-52 stud's tip clearance). Do not force it past: its point is then at the drill's full diameter. Jog Z up clear, back the tap out by hand; blow the hole out."
+instruction = "Bottoming tap, as the plug tap: stop when the DRO Z reads the noted Z less ({{cad.stud_tap_thread_depth_in:.3dot}} + c), or less D where Op 450 says: the full thread ends {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} deep (the drawing's; it sets the MHA-SM-VN-52 stud's tip clearance). Do not force it past: its point is then at the drill's full diameter. Jog Z up clear, back the tap out by hand; blow the hole out."
 inspection = "Thread full to {{cad.stud_tap_thread_depth_min_in:.3dot}}–{{cad.stud_tap_thread_depth_max_in:.3dot}} by the DRO at the stop; a #10-24 screw runs in by hand to the bottom without binding."
 gauge_checks = "other"
 feed = "by hand, T-handle tap wrench"
