@@ -314,7 +314,7 @@ uses = ["radius"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the front end back in the spindle bore."
+holding = "Flipped end for end: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, the front end back in the spindle bore."
 datum = "DRO Z touched on the far end with the facing tool before each skim (Op 160), and with the ball turner's tip in Op 190."
 diagram = { file = "diagrams/far.svg", alt = "The rod turned round in the 3-jaw over the shim wrap, the far end out: faced to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }

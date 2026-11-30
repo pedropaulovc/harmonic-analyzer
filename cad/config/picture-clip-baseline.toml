@@ -52,7 +52,7 @@ findings = [
 
 [plans.dt_pinion_pivot_shaft]
 findings = [
-  "LEADER | The shaft turned round again, end A out: crowned by the ball turner swept about its pivot on the axis. | Z0",
+  "LEADER | Op 310: end A crowned by the ball turner swept about its pivot on the axis. | Z0",
   "LEADER | The shaft turned round, end B out (faced first, Op 170): crowned by the ball turner swept about its pivot on the axis. | Z0",
   "LEADER | Op 130: the ball turner's pivot on the axis one radius behind the faced end, its bit swept from the apex toward you. | Z0",
 ]

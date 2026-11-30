@@ -193,7 +193,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the offcut round, {{process.end_stickout_in:.2dot}} in out over the shim wrap, and face its other end the same way."
+instruction = "Flip the offcut end for end, {{process.end_stickout_in:.2dot}} in out over the shim wrap, and face its other end the same way."
 settings = "lathe-ar-1018"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -246,7 +246,7 @@ instruction = "Between the last sweeps, spindle stopped, look at the apex under 
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Take the offcut out and stand it on its other faced end on the surface plate. Zero the height gauge's scriber on the apex; lower it until its tip, slid in across the top, just stops on the O.D.'s top edge (the crown's rim) and read it: the crown height. Note it: Op 170 uses it."
+instruction = "Take the offcut out and stand it on its other faced end on the surface plate. Zero the height gauge's scriber on the apex; lower it .001 at a time, each time sliding its tip in from outside the O.D.: the rim is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. That reading is the crown height; note it: Op 170 uses it."
 inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring at the apex."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
@@ -260,7 +260,7 @@ title = "End B (the far end): face to length, form crown B"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, end A back in the spindle bore."
+holding = "Flipped end for end: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, end A back in the spindle bore."
 datum = "DRO Z touched on end B with the facing tool before each skim (Op 170), and with the ball turner's tip in Op 200."
 diagram = { file = "diagrams/end-b.svg", alt = "The shaft turned round, end B out (faced first, Op 170): crowned by the ball turner swept about its pivot on the axis." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
@@ -311,23 +311,19 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_far_form_sweep_deg:.0f}}° and feed in as Op 130."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_far_form_sweep_deg:.0f}}° and feed in as Op 130. Between the last sweeps, spindle stopped, look at crown B's apex under the loupe; stop feeding in as Op 140."
+inspection = "No pip, flat or ring at the apex."
+gauge_checks = "other"
 settings = "lathe-ball-turner-1018"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Between the last sweeps, spindle stopped, look at crown B's apex under the loupe; stop feeding in as Op 140."
-inspection = "No pip, flat or ring at the apex."
-gauge_checks = "other"
+instruction = "If a flat is left at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001, then Op 230's look again. If a ring or point is left: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a flat is left at the apex: the pivot is short of the axis: one more sweep with the cross slide in .001 (Op 230), then Op 240 again. If a ring or point is left: scrap the shaft and make another from Setup 1."
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Take the shaft out and stand it on end A against the 1-2-3 block as Op 180. Zero the height gauge's scriber on crown B's apex. Lower it .001 at a time, each time sliding its tip in from outside the O.D.: the rim is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. That reading is crown B's height; note it: Op 350 uses it."
+instruction = "Take the shaft out and stand it on end A against the 1-2-3 block as Op 180. Zero the height gauge's scriber on crown B's apex. Lower it .001 at a time, each time sliding its tip in from outside the O.D.: the rim is the highest setting at which it catches on the cylindrical O.D. without riding onto the crown. That reading is crown B's height; note it: Op 330 uses it."
 inspection = "Crown B {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
@@ -341,9 +337,9 @@ title = "End A: form crown A"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "Turned round again: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, crown B back in the spindle bore."
-datum = "DRO Z zeroed with the ball turner's tip on end A (faced in Op 40) in Op 290."
-diagram = { file = "diagrams/end-a-crown.svg", alt = "The shaft turned round again, end A out: crowned by the ball turner swept about its pivot on the axis." }
+holding = "Flipped end for end again: 3-jaw over the shim wrap, {{process.end_stickout_in:.2dot}} in out, crown B back in the spindle bore."
+datum = "DRO Z zeroed with the ball turner's tip on end A (faced in Op 40) in Op 280."
+diagram = { file = "diagrams/end-a-chamfer.svg", alt = "The shaft flipped end for end again, end A out: its corner roughed off with a 45° chamfer." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.stock_dia_mm}}", stock_diameter_mm = "{{cad.stock_dia_mm}}", stickout_mm = "{{cad.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
 
 [[setups.operations]]
@@ -367,7 +363,7 @@ instruction = "Spindle stopped: cross slide out until the bit clears end A throu
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If an arm touches the jaws: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again over the shim wrap and repeat Ops 290–300."
+instruction = "If an arm touches the jaws: unlock the carriage, chuck the shaft {{process.end_stickout_in:.2dot}} in out again over the shim wrap and repeat Ops 280–290."
 
 [[setups.operations]]
 cut_kind = "other"
@@ -375,23 +371,20 @@ speed_kind = "spindle"
 tool = "ball"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_datum_form_sweep_deg:.0f}}° and feed in as Op 130."
-settings = "lathe-ball-turner-1018"
-cut_diameter_mm = "{{cad.stock_dia_mm}}"
-
-[[setups.operations]]
-cut_kind = "other"
-instruction = "Between the last sweeps, spindle stopped, look at crown A's apex under the loupe; stop feeding in as Op 140."
+instruction = "Spindle on. Cross slide in until the bit just touches the chamfer somewhere in the sweep, then sweep to {{cad.dome_datum_form_sweep_deg:.0f}}° and feed in as Op 130. Between the last sweeps, spindle stopped, look at crown A's apex under the loupe; stop feeding in as Op 140."
 inspection = "No pip, flat or ring at the apex."
 gauge_checks = "other"
+settings = "lathe-ball-turner-1018"
+cut_diameter_mm = "{{cad.stock_dia_mm}}"
+diagram = { file = "diagrams/end-a-crown.svg", alt = "Op 310: end A crowned by the ball turner swept about its pivot on the axis." }
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "If a flat is left at the apex: one more sweep with the cross slide in .001 (Op 320), then Op 330 again. If a ring or point is left: scrap the shaft and make another from Setup 1."
+instruction = "If a flat is left at the apex: one more sweep with the cross slide in .001, then Op 310's look again. If a ring or point is left: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "Stand the shaft on crown B's apex on the surface plate against the 1-2-3 block's face. Height gauge: read crown A's apex; then find crown A's rim as Op 260 (highest setting that catches the O.D.) and read it. Body = crown A's rim − crown B's height (Op 260); crown A = its apex − its rim."
+instruction = "Stand the shaft on crown B's apex on the surface plate against the 1-2-3 block's face. Height gauge: read crown A's apex; then find crown A's rim as Op 250 (highest setting that catches the O.D.) and read it. Body = crown A's rim − crown B's height (Op 250); crown A = its apex − its rim."
 inspection = "Body {{cad.body_length_min_in:.3dot}}–{{cad.body_length_max_in:.3dot}} rim to rim; crown A {{cad.dome_datum_height_min_in:.3dot}}–{{cad.dome_datum_height_max_in:.3dot}} high."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.body_length_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_datum_height_band_mm}}" }]
 
@@ -422,7 +415,7 @@ inspection = "No jaw mark or raised burr on the O.D."
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "If a jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 380 again; a mark still felt after that: scrap the shaft and make another from Setup 1."
+instruction = "If a jaw mark is raised: stone it flush, the stone flat along the O.D., then Op 360 again; a mark still felt after that: scrap the shaft and make another from Setup 1."
 
 [[setups.operations]]
 instruction = "Wipe the shaft with {{fluid.finish}}. It leaves without its two Ø{{cad.cross_hole_front_dia_min_in:.4dot}}–{{cad.cross_hole_front_dia_max_in:.4dot}} spring-pin holes: MHA-DT-00 match-drills them through the MHA-DT-14 straps at assembly."
