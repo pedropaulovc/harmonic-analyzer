@@ -716,7 +716,7 @@ gauge_checks = [
 # lowering adds to t, which the setup's last op takes back before the next
 # pedestal: Z0 is set on the stacks only before the first part.
 instruction = "Strap or foot over its band: reclamp as before (Z0 stays where this part left it) and pick X0 up again on the seat, as the setup's first op, the foot's excess right of the seat; lower `G54` Z by the strap's excess over its target; run dt-arbor-pedestal-04-step-bore to the `M6 T2` (its upper levels cut air). Mic and measure again."
-instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X(.0549 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))`; add it to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled)."
+instruction_detailed = "Strap or foot over: reclamp; 3D probe on the seat toward −X, `G10 L20 P1 X(.0549 − e)`, e the foot's reading less {{cad.foot_top_height_mm:in.4dot}} (0 with the foot in band): X0 moves e toward +X, the step's wall e toward the seat. The strap's target: {{process.step_floor_mm:in.4dot}} less s (s = 0 unmarked). `G10 L20 P1 Z(the DRO Z + (the strap reading − the target))`; add the strap reading − the target to t (the strap in band: skip it). Run dt-arbor-pedestal-04-step-bore; feed hold at the `M6 T2` and reset (the bore is drilled)."
 
 [[setups.operations]]
 steps = [

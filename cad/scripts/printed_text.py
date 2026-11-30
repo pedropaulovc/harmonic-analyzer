@@ -69,14 +69,18 @@ VAGUE_FLUID = re.compile(
 # off", a spray can's "well-ventilated space" and a probe offset's own
 # reason ("the probe's radius .0549 plus the .020 skim") all pass.
 _HOMING_EVENT = r"(?:an? )?(?:power cycle|controller (?:reset|restart)|E-stop|alarm|limit switch hit|stall|crash)"
-_SHIFT = r"G10 L20 P1 ([XYZ])\(the DRO \1[^`;]*?\)`?"  # the stopped-tool shift, code span or rendered
+# A shift's argument, one level of parentheses deep: it ends at its own
+# closing parenthesis, so on a rendered line (no backticks) it never runs on
+# into the next sentence.
+_ARGUMENT = r"(?:[^`;()]|\([^`;()]*\))*\)`?"
+_SHIFT = r"G10 L20 P1 ([XYZ])\(the DRO \1" + _ARGUMENT  # the stopped-tool shift, code span or rendered
 STANDING_REPEATS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(r"\bgloves(?:,? (?:and )?apron)?,? (?:and )?goggles on\b|(?<!well-)\bventilated\b|\bair moving\b", re.I),
         "Finishing chemicals (protective gear, air)",
     ),
     (
-        re.compile(r"\baxes stopped\b(?: again)?[,:]?\s*(?:enter\s+)?`?G10 L20\b|G10 L20 P1 [XYZ]\([^`;]*?\)`?,? (?:the )?axes stopped\b", re.I),
+        re.compile(r"\baxes stopped\b(?: again)?[,:]?\s*(?:enter\s+)?`?G10 L20\b|G10 L20 P1 [XYZ]\(" + _ARGUMENT + r",? (?:the )?axes stopped\b", re.I),
         "Shifting a zero (axes stopped)",
     ),
     (

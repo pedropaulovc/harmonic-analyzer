@@ -266,6 +266,9 @@ def test_a_standing_repeat_is_caught(text: str) -> None:
         "Spray outdoors or in a well-ventilated space, at 50–90 °F.",
         "read the highest point on the lever indicator (mm ÷ 25.4)",
         "X0 on the LEFT end, the axes stopped: MDI `G53 G0 Z0`, then `G0 X1.0000`.",
+        # A rendered line has no backticks: the shift ends at its own parenthesis.
+        "G10 L20 P1 Z(the DRO Z + .0100). Check the gap (the .002 shim) the axes stopped.",
+        "G10 L20 P1 Z(the DRO Z + .0100). Then the strap (the next load) moves X0 by hand.",
         "Bench",
     ],
 )
