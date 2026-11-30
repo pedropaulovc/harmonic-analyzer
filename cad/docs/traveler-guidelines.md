@@ -694,9 +694,11 @@ printed sizes and positions what is already cut when it is drilled:
   solid, before what it breaks into (the larger tool then crosses it);
   what it breaks into filled with a snug plug of a free-cutting material
   (brass or aluminium rod, never a hardened pin) that the drill cuts
-  through; an end mill or boring bar instead of a drill; or an owner ruling
-  quoted with its date. A larger drill crossing an earlier small hole, and a
-  hole exiting into a bore through its axis, are not this.
+  through; or an end mill or boring bar instead of a drill. A departure the
+  owner accepts is supplied to the review as a `machinist_exceptions` entry
+  (and declared to the `drill_entry` gate), never printed on the sheet (rule
+  T15). A larger drill crossing an earlier small hole, and a hole exiting
+  into a bore through its axis, are not this.
 - **Sloped entry (blocker):** the point first meets a curved face (a cross
   hole in a round, a set-screw hole in an O.D.), a corner or a face inclined
   to the hole, with no centre-drill spot on that point, or no flat milled

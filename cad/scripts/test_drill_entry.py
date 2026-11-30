@@ -101,6 +101,63 @@ def test_a_hole_drilled_at_assembly_is_not_the_traveler_s():
     assert drill_entry.hazards(COLLAR, cylinders, []) == []
 
 
+def test_a_hole_made_elsewhere_neither_hazards_nor_opens_another():
+    # A match-drilled (pair_drill) hole is drilled with the other part, and an
+    # assembly hole after the traveler: neither is cut when the collar's
+    # flat-pin hole is, so the flat-pin hole is no longer open to them.
+    for made_at in ("pair_drill", "assembly"):
+        cylinders = _collar()
+        cylinders[1] = Cylinder(**{**cylinders[1].__dict__, "made_at": made_at})
+        assert drill_entry.hazards(COLLAR, cylinders, []) == []
+
+
+def test_an_inclined_entry_is_an_entry_hazard_however_shallow():
+    # A Ø3 hole drilled into a face sloped 15° off square: the point meets
+    # the slope over 3·tan 15° = 0.8 mm, one-sided.
+    slope = math.radians(15)
+    normal = (0.0, -math.sin(slope), math.cos(slope))
+    face = drill_entry.Plane("HAF_F0001", normal, (0, 0, 0), (-10, -10, -3), (10, 10, 3))
+    hole = Cylinder("hole", "hole", (0, 0, -10.0), _Z, 1.5, 0.0, 10.0 + 1.5 * math.tan(slope))
+    hazard = _only(drill_entry.hazards("p", [hole], [face], {"HAF_F0001": "slope"}))
+    assert (hazard.condition, hazard.into) == ("entry", ("slope",))
+    assert hazard.length_mm == pytest.approx(3 * math.tan(slope), rel=0.1)
+
+
+def test_a_boss_elsewhere_on_the_part_does_not_blind_a_hole_beside_a_bore():
+    # A rocker-arm-like part: a hub boss at the origin and, 20 mm away, a hole
+    # breaking into a bore beside it. The hub bounds nothing out there.
+    hub = Cylinder("hub_od", "boss", (0, 0, 0), _Z, 6.0, 0.0, 10.0)
+    bore = Cylinder("rod_bore", "hole", (20.0, 0, 0), _Z, 2.0, 0.0, 10.0)
+    hole = Cylinder("rod_hole", "hole", (22.5, 0, 0), _Z, 1.0, 0.0, 10.0)
+    found = drill_entry.hazards("p", [hub, bore, hole], [])
+    hazard = _only([h for h in found if h.hole == "rod_hole"])
+    assert (hazard.condition, hazard.into) == ("side", ("rod_bore",))
+
+
+def test_a_hole_both_entering_a_slope_and_breaking_into_a_bore_has_both_hazards():
+    # pd_transgear_disc_hub's pin knockout: a sloped entry, then open to the
+    # reamed bore mid-run.
+    slope = math.radians(40)
+    normal = (0.0, -math.sin(slope), math.cos(slope))
+    face = drill_entry.Plane("HAF_F0001", normal, (0, 0, 0), (-10, -10, -10), (10, 10, 10))
+    bore = Cylinder("bore", "hole", (1.8, 0, -5.0), (0, 1.0, 0), 1.6, -20.0, 20.0)
+    hole = Cylinder("knockout", "hole", (0, 0, -12.0), _Z, 0.6, 0.0, 12.0 + 0.6 * math.tan(slope))
+    found = drill_entry.hazards("p", [bore, hole], [face], {"HAF_F0001": "slope"})
+    assert sorted((h.condition, h.into) for h in found if h.hole == "knockout") == [
+        ("entry", ("slope",)), ("side", ("bore",)),
+    ]
+
+
+def test_a_pattern_feature_is_one_cylinder_per_axis_line():
+    cylinder = lambda x: (  # noqa: E731
+        drill_entry.SURFACE_CYLINDER, (x, 0, 0, 0, 0, 1, 0.0005), None,
+        (x - 0.0005, -0.0005, 0, x + 0.0005, 0.0005, 0.002),
+    )
+    features = {"screw_holes": {"kind": "hole", "axis": [0, 0, 1], "faces": ["#1/F/HAF_F0001", "#2/F/HAF_F0002"]}}
+    holes, _planes, _owner = drill_entry.geometry(features, {"HAF_F0001": cylinder(0.0), "HAF_F0002": cylinder(0.01)})
+    assert [(h.name, h.origin[0]) for h in holes] == [("screw_holes[1]", 0.0), ("screw_holes[2]", 10.0)]
+
+
 def test_geometry_reads_the_face_inventory_in_metres():
     features = {
         "bore": {
@@ -145,15 +202,58 @@ def _ops_loading(plan: dict, tool: str) -> list[tuple[int, int]]:
     ]
 
 
-def test_the_collar_plan_does_not_bear_out_drilled_first():
-    plan = _plan(COLLAR)
-    # Unless the plan already drills the #53 first: then this test is moot.
-    first_11 = _ops_loading(plan, "drill-11")[0]
-    first_53 = _ops_loading(plan, "drill-53")[0]
-    if first_53 < first_11:
-        pytest.skip("the collar plan already drills the flat-pin hole before the bore")
+def test_drilled_first_refuses_the_bore_drilled_before_the_flat_pin_hole():
+    # The pre-#3897 order: the #11 bore drilled before the #53 beside it.
+    plan = copy.deepcopy(_plan(COLLAR))
+    plan["setups"][0]["operations"].insert(0, {"tool": "drill-11", "drilling": "twist_drill"})
     problems = drill_entry.verify(_drilled_first(), plan)
-    assert len(problems) == 1 and "comes before" in problems[0] and "'drill-11'" in problems[0]
+    assert problems and all("comes before" in p and "'drill-11'" in p for p in problems)
+
+
+def test_drilled_first_needs_a_non_empty_before():
+    for before in ([], "drill-11", [11]):
+        declared = {**_drilled_first(), "before": before}
+        assert "non-empty list" in drill_entry.verify(declared, _plan(COLLAR))[0]
+
+
+def test_every_twist_drill_op_loading_the_drill_must_carry_the_mitigation():
+    plan = {
+        "setups": [
+            {"operations": [{"tool": "spot"}, {"tool": "drill-1", "drilling": "twist_drill"}]},
+            {"operations": [{"tool": "drill-1", "drilling": "twist_drill"}]},
+        ]
+    }
+    declared = {
+        "plan": "p", "hole": "h", "condition": "entry", "mitigation": "spotted",
+        "drill": "drill-1", "spot": "spot", "reason": "spotted",
+    }
+    # The second op, in Setup 2, has no spot before it.
+    assert drill_entry.verify(declared, plan) == ["p/p:h: no op before Op 30 in its setup loads 'spot'"]
+    # Naming the setup the hole is drilled in scopes the check to it.
+    assert drill_entry.verify({**declared, "setup": 1}, plan) == []
+    assert "is not one of the plan's" in drill_entry.verify({**declared, "setup": 3}, plan)[0]
+
+
+def test_a_family_part_is_checked_against_its_own_operations():
+    plan = {
+        "parts": [
+            {"id": "front", "file": "../../out/features/x_front/features.toml"},
+            {"id": "back", "file": "../../out/features/x_back/features.toml"},
+        ],
+        "setups": [
+            {"part": "back", "operations": [{"tool": "drill-1", "drilling": "twist_drill"}]},
+            {"part": "front", "operations": [{"tool": "spot"}, {"tool": "drill-1", "drilling": "twist_drill"}]},
+        ],
+    }
+    declared = {
+        "plan": "x", "part": "x_front", "hole": "h", "condition": "entry", "mitigation": "spotted",
+        "drill": "drill-1", "spot": "spot", "reason": "spotted",
+    }
+    assert drill_entry.verify(declared, plan) == []
+    # The back's unspotted drilling is the back's, not the front's.
+    assert drill_entry.verify({**declared, "part": "x_back"}, plan) == [
+        "x/x_back:h: no op before Op 10 in its setup loads 'spot'"
+    ]
 
 
 def test_drilled_first_holds_when_the_bore_is_drilled_after():

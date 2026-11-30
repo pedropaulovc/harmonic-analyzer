@@ -91,7 +91,8 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      the opening and a reamer after it follows the wandered hole: a blocker
      unless the sheet prints the answer and its op order carries it out (the
      hole drilled first in solid, a free-cutting plug filling what it breaks
-     into, an end mill or boring bar instead of a drill, an owner ruling). A
+     into, an end mill or boring bar instead of a drill), or a supplied
+     `machinist_exceptions` entry accepts it (never asked for on the sheet). A
      sheet that says a hole "breaks into" an earlier hole, or clears
      "breakthrough slivers" from it, is telling you this happened, not
      answering it. A larger drill crossing an earlier small hole, or a hole
