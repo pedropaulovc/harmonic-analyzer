@@ -116,7 +116,7 @@ rpm = 2800
 feed = "2.8 in/min"
 # MHA-PN-04 pen rod (C36000 key stock): the #0-80 tap drill from the lathe's
 # tailstock, at the C360 drill rows' 160 sfm (shop/lathe.toml
-# lathe-drill-n-c360; the 3/64 runs at the lathe's 2000 rpm top), pecked.
+# lathe-drill-n-c360; the 3/64 runs at the lathe's 2200 rpm top), pecked.
 [settings.pn-lathe-drill-3-64-c360]
 tool = "drill-3-64"
 material = "lathe-c360"
@@ -131,11 +131,13 @@ tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.0508
+feed_unit = "in/rev"
 [settings.pn-lathe-ar-c360-finish]
 tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 sfm = 1170
 feed_mm_rev = 0.0254
+feed_unit = "in/rev"
 
 # --- Stock the process plans name (stock_refs) ---------------------------------
 # One record per cad/config/shop-equipment/stock-*.toml key a plan names, so

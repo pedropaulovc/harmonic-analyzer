@@ -161,7 +161,7 @@ description = "PM-1127VF-LB steady rest"
 # LittleMachineShop "Cutting Speeds" (read live 2026-11-22, lathe.toml header),
 # Drilling & Reaming, Brass (C36000): drilling and reaming both 160-175
 # ft/min. The low end asks about 10,000 rpm of the #53 drill and the .0615
-# reamer; both clamp to the lathe's 2000 rpm top speed.
+# reamer; both clamp to the lathe's 2200 rpm top speed.
 [settings.lathe-drill-53-c360]
 tool = "drill-53"
 material = "lathe-c360"
@@ -181,7 +181,7 @@ feed = "tailstock quill by hand, slow and light, dry; withdraw with the spindle 
 # Stainless steels
 # (Austenitic) 201-348 (18-8 is 302/304): drilling 50-55 ft/min; it takes
 # the low end. The centre drill and the 1/16 drill ask over 3000 rpm and
-# clamp to the lathe's 2000. 18-8 work-hardens under a rubbing edge: a
+# clamp to the lathe's 2200. 18-8 work-hardens under a rubbing edge: a
 # steady positive feed and cutting oil.
 [settings.lathe-centre-18-8]
 tool = "centre-drills-carbide-60"
@@ -294,6 +294,7 @@ tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
 feed_mm_rev = 0.0508
+feed_unit = "in/rev"
 # Its finish passes (the shoulder and the thread blank, Ops 100 and 140) at
 # the .001 in/rev the plan's turning_deflection check passed.
 [settings.dt-lathe-ar-1018-centre-finish]
@@ -301,6 +302,7 @@ tool = "lathe-ar-tcmt-hfp"
 material = "lathe-1018-cold-finished"
 rpm = 560
 feed_mm_rev = 0.0254
+feed_unit = "in/rev"
 
 # --- MHA-DT-02 arbor pedestal's strap pad (cad/process/dt_arbor_pedestal/plan.toml) ---
 # dt-arbor-pedestal-07-pad faces the 6061 pad blank between its gripped ends,

@@ -246,6 +246,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the stub's end square, about .035 in off, to the centre with no pip; set DRO Z0 on it."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -256,6 +257,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn Z0 to Z-{{process.pilot_length_in:.3dot}} to Ø{{process.pilot_dia_in:.3dot}} (±.005, calipers): the pilot the bracket passes over in Op 150."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -293,6 +295,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Touch the AR tool on the stub's faced end, spindle stopped, and set DRO Z+{{process.stub_in:.3dot}}. Only if the rod read over {{process.thread_major_max_in:.4dot}}: turn from the pilot's shoulder (Z+.300) to Z-{{cad.thread_length_max_in:.3dot}} (the thread's length only; the rod beyond stays as bought) to {{process.thread_major_min_in:.4dot}}–{{process.thread_major_max_in:.4dot}} (the class 2A major), aiming .2460."
 settings = "mg-lathe-ar-c360-centre"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -435,6 +438,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the offcut's end square, about .02 off, to the centre with no pip."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -445,6 +449,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the dome (a {{cad.dome_datum_form_chamfer_max_in:.3dot}} leg would touch it)."
 settings = "lathe-ar-c360"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -507,6 +512,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face end A square in light skims toward {{cad.faced_length_in:.2dot}}, reading the length between them (Op 370); stop inside {{cad.faced_length_min_in:.2dot}}–{{cad.faced_length_max_in:.2dot}}."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -527,6 +533,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough end A's corner off as Op 270, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-c360"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

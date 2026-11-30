@@ -182,6 +182,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the bar end square, about {{process.face_allowance_in:.2dot}} off, the last skim no more than .002 deep at the settings' feed: the front face, the thrust face on MHA-PD-28, Ra 63 (the AR's R.016 nose at that feed leaves about Ra 32), kept as is if MHA-PD-00 step 24 needs no facing. Set DRO Z0 on it."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = 22.225
 
 [[setups.operations]]
@@ -192,6 +193,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Turn the outside from Z0 back to Z-{{process.outside_run_in:.2dot}}, past the parting line: rough to Ø.45, then one finish pass to Ø{{cad.outside_dia_in:.2dot}}; mike it once."
 settings = "lathe-ar-c360"
+power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
 inspection = "Outside Ø{{cad.outside_dia_min_in:.3dot}}–{{cad.outside_dia_max_in:.3dot}}, micrometer."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outside_dia_band_mm}}" }]
@@ -284,6 +286,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Mike the length at the outer rim (about {{process.part_off_in:.3dot}}). Chuck it. Spindle stopped, bring the AR's tip onto the parted end's outer rim with the {{process.touch_leaf_in:.3dot}} leaf between, until it just drags; set DRO Z to that length less {{cad.rear_face_length_in:.2dot}}, plus the leaf. Leaf out, spindle running, face in light skims to Z0; unchuck and mike at the rim."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.outside_dia_mm}}"
 inspection = "Length {{cad.rear_face_length_min_in:.2dot}}–{{cad.rear_face_length_max_in:.2dot}} across the faces, micrometer (a supply size); write it down."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_length_band_mm}}" }]

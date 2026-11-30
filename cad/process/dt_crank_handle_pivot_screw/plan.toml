@@ -300,6 +300,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chuck the rod about .75 out of the jaw fronts, the rest into the chuck. Face the tip end square, about .03 in off, to the centre with no pip."
 settings = "lathe-ar-1018"
+power_feed = "cross"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -328,6 +329,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: run the carriage by hand to Z−(P + .10); the tool and its holder clear the jaw fronts by .15 or more (or stop: the stickout is short). Turn the whole stickout from the tip to Z−(P + .10) to Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}; cutting oil."
 settings = "dt-lathe-ar-1018-centre"
+feed = "carriage handwheel"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
 inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, miked."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.head_dia_band_mm}}" }]
@@ -347,6 +349,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the shoulder from the tip to Z−(U − .010) to Ø{{process.shoulder_rough_dia_mm:in.3dot}}, the tool clear of the centre at the start of each pass."
 settings = "dt-lathe-ar-1018-centre"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{process.head_aim_dia_mm}}"
 
 [[setups.operations]]
@@ -360,6 +363,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the shoulder over the same length to Ø{{cad.shoulder_dia_min_in:.4dot}}–{{cad.shoulder_dia_max_in:.4dot}}, aiming at Ø{{process.shoulder_aim_dia_mm:in.4dot}}, miking at both ends and the middle between light passes; one last pass at the same setting for the drawing's Ra 63 µin (1.6 µm) finish, no feed marks you can catch with a fingernail."
 settings = "dt-lathe-ar-1018-centre-finish"
+feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{process.shoulder_aim_dia_mm}}"
 inspection = "Shoulder Ø{{cad.shoulder_dia_min_in:.4dot}}–{{cad.shoulder_dia_max_in:.4dot}} at both ends and the middle."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.shoulder_dia_band_mm}}" }]
@@ -390,6 +394,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: back the quill until the centre clears the tip; the AR tool's point on the faced tip, the .002 feeler leaf between; set the DRO Z to +.002, and bring the centre back snug. Rough the thread blank from the tip to the seat at Z−{{process.seat_z_in:.3dot}} to Ø{{process.thread_rough_dia_mm:in.3dot}}, the seat face square."
 settings = "dt-lathe-ar-1018-centre"
+feed = "carriage handwheel"
 cut_diameter_mm = "{{process.shoulder_aim_dia_mm}}"
 
 [[setups.operations]]
@@ -403,6 +408,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the blank over the same length to Ø{{cad.thread_dia_min_in:.4dot}}–{{cad.thread_dia_max_in:.4dot}} (the {{cad.thread_thread}}-2A major), aiming at Ø{{process.thread_aim_dia_mm:in.4dot}}; the seat face square at Z−{{process.seat_z_in:.3dot}}."
 settings = "dt-lathe-ar-1018-centre-finish"
+feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{process.thread_aim_dia_mm}}"
 inspection = "Blank Ø{{cad.thread_dia_min_in:.4dot}}–{{cad.thread_dia_max_in:.4dot}}, miked."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thread_dia_band_mm}}" }]

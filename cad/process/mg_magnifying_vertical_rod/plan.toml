@@ -216,6 +216,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the tip end square, about .03 in off, to the centre with no pip. Set the DRO Z to +{{process.tip_stub_in:.3dot}} on it: Z0 is the tip's finished plane, the {{process.tip_stub_in:.2dot}} in beyond it a stub for the centre."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -244,6 +245,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the thread blank from the stub's end to the shoulder at Z{{cad.step_datum_out_far_z_mm:in.3dot}} to Ø{{cad.step_rough_dia_mm:in.4dot}}, square shoulder, the tool clear of the centre at the start of each pass."
 settings = "mg-lathe-ar-c360-centre"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -257,6 +259,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the blank over the same length to Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}} (the #4-40 UNC-2A major), miking between light passes, spindle stopped, between Z0 and the shoulder; the shoulder at Z{{cad.step_datum_out_far_z_mm:in.3dot}} square."
 settings = "mg-lathe-ar-c360-centre"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 inspection = "Blank Ø{{cad.step_dia_min_in:.4dot}}–{{cad.step_dia_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.step_dia_band_mm}}" }]
@@ -273,6 +276,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Withdraw the tailstock. Face the stub off in light skims, from the O.D. to the centre, down to Z0: the centre hole goes with it."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -293,6 +297,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer the tip 45° to the minor (the drawing's TO MINOR Ø, the #4-40 basic minor Ø{{process.tip_chamfer_minor_in:.3dot}}): swing the compound to 45°, bring the AR tool's point to the tip's O.D. corner and feed it in along the compound in light cuts until the flat left on the tip reads Ø{{process.tip_chamfer_minor_in:.3dot}} across with the calipers' jaw tips. The die starts on this chamfer."
 settings = "lathe-ar-c360"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 
 [[setups.operations]]
@@ -363,6 +368,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the offcut's end square, about .02 off, to the centre with no pip."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -373,6 +379,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the dome (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
 settings = "lathe-ar-c360"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -434,6 +441,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the end square in light skims toward {{cad.shoulder_in:.2dot}} from the shoulder face, reading the length between them (Op 320); stop inside {{cad.shoulder_min_in:.2dot}}–{{cad.shoulder_max_in:.2dot}}."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]
@@ -454,6 +462,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Compound at 45°: rough the dome end's corner off as Op 220, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-c360"
+feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 
 [[setups.operations]]

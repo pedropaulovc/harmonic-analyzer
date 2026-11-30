@@ -100,6 +100,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the rod end square, {{process.face_allowance_in:.2dot}} in off; set DRO Z0 on it."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{cad.outer_dia_mm}}"
 
 [[setups.operations]]

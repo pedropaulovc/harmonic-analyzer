@@ -38,13 +38,26 @@ travel_mm = { x = 584.2, y = 222.25, z = 355.6 }
 # HA: envelope spindle_to_table_min_in 2.46 (62.484 mm), max 17 in (431.8 mm).
 spindle_to_table_mm = [62.484, 431.8]
 
-# HA: the shop's installed lathe (Pedro 2026-10-15), from the deleted inventory
-# (45952b66bc:cad/process/shop/inventory.toml machines.PM-1127VF-LB), its two
-# spindle ranges as archived. MHA-PD-00 turns a stub mandrel in place in its
-# chuck (cad/scripts/ha_assembly_package.py, #2392).
+# HA: the shop's installed lathe (Pedro 2026-10-15). MHA-PD-00 turns a stub
+# mandrel in place in its chuck (cad/scripts/ha_assembly_package.py, #2392).
+# Spindle ranges: the owner read his headstock plate (Pedro 2026-11-30,
+# relayed by Main): belt A 70-380 rpm, belt B 380-2200 rpm, set on the
+# variable-speed knob against the lathe's digital spindle rpm readout
+# (cad/config/shop-equipment/machines.toml machines.pm-1127vf-lb). An rpm
+# both belts give (380) takes belt A, the first range. The PM-1127VF-LB
+# Operator's Manual 2015 (references/pm-1127vf-lb-manual, pp. 5, 12, 16:
+# 50-850 and 110-1800 rpm) is the DC-motor edition, not the installed VFD
+# lathe, so neither its speeds nor its p. 27 gearbox chart is taken as this
+# machine's.
 [machines.pm-1127vf-lb]
 kind = "lathe"
-rpm_ranges = [[70, 380], [380, 2000]]
+rpm_ranges = [[70, 380], [380, 2200]]
+rpm_range_settings = ["belt A", "belt B"]
+# The gearbox feed chart is not recorded yet: the owner is photographing the
+# installed lathe's feed/thread chart plate, to be transcribed as feed_chart
+# rows (motion, feed_mm_rev, the change gears and knob positions) in #3920.
+# Until then a power-fed operation prints its feed and this fallback.
+feed_chart_fallback = "set the gearbox from the headstock chart"
 # HA: envelope swing_over_bed_in 11, swing_over_cross_slide_in 6.66 and
 # between_centres_in 27.55 (45952b66bc inventory machines.PM-1127VF-LB), × 25.4;
 # read by the TL-VN-84 lathe setup's machine_capacity screen.

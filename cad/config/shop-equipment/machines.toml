@@ -105,12 +105,22 @@ tailstock_taper = "MT3"
 # The maker's product page, specifications table (Precision Matthews
 # PM-1127VF-LB; read 2026-11-23 from its Wayback copy of 2019-12-31, the live
 # page now 404): "Spindle Bore 1-1/2″", "Longitudinal Feeds .0025-.012 IPR",
-# "Cross Feeds .001-.0056 IPR". prechips has no field for them. The bore is
+# "Cross Feeds .001-.0056 IPR". prechips has no field for them (its
+# feed_chart takes the gearbox's discrete settings, common.toml, #3920); the
+# lathe plans' longitudinal power feeds stay at or above .0025, so a finer
+# per-rev setting is fed with the carriage handwheel
+# (cad/scripts/test_traveler_inches.py holds it). The bore is
 # the spindle's, and it, not the 4-jaw's 1-3/4 in through-bore
 # (fixtures.chuck-4jaw-6), limits bar through the headstock.
 spindle_bore_in = 1.5
 longitudinal_feed_in_rev = [0.0025, 0.012]
 cross_feed_in_rev = [0.001, 0.0056]
+# Spindle speed: the owner read the headstock plate (Pedro 2026-11-30, relayed
+# by Main): belt A 70-380 rpm, belt B 380-2200 rpm, set on the variable-speed
+# knob; the lathe has the digital spindle rpm readout. The ranges and belt
+# names are prechips fields (common.toml machines.pm-1127vf-lb); the readout
+# is not.
+spindle_rpm_readout = true
 # Bar behind the chuck (#3424; fleet rule, Main 2026-11-22). The change-gear
 # cover has a hole at the spindle's rear (owner, 2026-11-22), so bar CAN pass
 # out the back; what the spindle supports is only the length up to its rear

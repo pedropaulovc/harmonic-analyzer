@@ -131,6 +131,7 @@ material = "rocker-1018-cold-finished"
 sfm = 65
 chip_load_mm_per_tooth = 0.0254
 flutes = 4
+feed_unit = "in/min"
 
 # Riser (MHA-CH-06-TL-24) plan: the v49 notes.process names the #30 screw and
 # stop holes, the #9 CL/CR clearances and the 12 mm HUB relief; the 1/4 in
@@ -193,6 +194,7 @@ sfm = 50  # Below LMS 70 for hand feed in 304: ~400 rpm (machinist review 2026-1
 # the plan's milling_cuts declare; the feed prints from the calculated rpm.
 chip_load_mm_per_tooth = 0.0254
 flutes = 2
+feed_unit = "in/min"
 [settings.kit-flat-sus304]
 tool = "basebar-counterbore"
 material = "sus304"
@@ -201,6 +203,7 @@ sfm = 50  # Below LMS 70 for hand feed in 304: ~600 rpm (machinist review 2026-1
 # the plan's milling_cuts declare; the feed prints from the calculated rpm.
 chip_load_mm_per_tooth = 0.0254
 flutes = 2
+feed_unit = "in/min"
 
 # Hub hole Ø.4000 +.0005/0 REAM THRU. The 25/64 (.3906 in) drill is the
 # 115-piece index's (as tools.jig-drill-11-32), nominal × 25.4; it leaves

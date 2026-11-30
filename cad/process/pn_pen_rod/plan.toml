@@ -284,6 +284,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Face the top end square in light skims, about .05 in off, to the centre with no pip. Set the DRO Z to zero on it: Z0 is the top face."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{process.square_corners_mm}}"
 
 [[setups.operations]]
@@ -377,6 +378,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Touch the AR tool on the sawn end's high point and set the DRO Z to +(L − {{process.overall_in:.3dot}}). Face the end square in light skims down to Z0, to the centre with no pip."
 settings = "lathe-ar-c360"
+power_feed = "cross"
 cut_diameter_mm = "{{process.square_corners_mm}}"
 
 [[setups.operations]]
@@ -390,6 +392,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Rough the pivot from the end to Z−({{process.pivot_len_in:.3dot}} − .008) to Ø{{process.rough_dia_mm:in.3dot}}, the first passes interrupted on the square's corners: light, steady feed."
 settings = "pn-lathe-ar-c360-turn"
+feed = "carriage handwheel, about .002 in/rev"
 cut_diameter_mm = "{{process.square_corners_mm}}"
 
 [[setups.operations]]
@@ -403,6 +406,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Finish the pivot over the same length to Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}, aiming at Ø{{process.pivot_aim_dia_mm:in.4dot}}, miking between light passes."
 settings = "pn-lathe-ar-c360-finish"
+feed = "carriage handwheel, about .001 in/rev"
 cut_diameter_mm = "{{process.pivot_aim_dia_mm}}"
 inspection = "Pivot Ø{{cad.pivot_dia_min_in:.4dot}}–{{cad.pivot_dia_max_in:.4dot}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.pivot_dia_band_mm}}" }]

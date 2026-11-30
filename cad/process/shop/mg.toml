@@ -81,6 +81,7 @@ tool = "lathe-ar-tcgt-hal"
 material = "lathe-c360"
 rpm = 300
 feed_mm_rev = 0.0508
+feed_unit = "in/rev"
 [settings.lathe-thread-c360]
 tool = "threading-bits-lms-6685"
 material = "lathe-c360"
