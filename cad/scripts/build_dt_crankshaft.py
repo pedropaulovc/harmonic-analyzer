@@ -239,8 +239,7 @@ def _cut_annulus_inboard(
     """Turn a ``turned_dia`` section down to ``inner_dia`` inboard of ``start``.
 
     Cuts the annulus from ``<name>StartPlane`` using ``reverse_direction=True``
-    since mid-body blind cuts default back toward Top
-    (``memory/solidworks-modeling-pitfalls.md``). If ``witness_dim`` is given,
+    since mid-body blind cuts default back toward Top. If ``witness_dim`` is given,
     adds a construction circle at ``turned_dia`` (driven by ``"ShaftDia"``) so
     the drawing can import the bare-land diameter onto that shoulder. Returns
     removed volume.

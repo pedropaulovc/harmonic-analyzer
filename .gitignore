@@ -402,11 +402,8 @@ cad/comparisons/bench/out/
 .playwright-cli/
 
 # machine-local dev-tooling binaries (Jaeger + native Aspire dashboard + dotnet
-# runtime for local OTel trace/log viewing — see memory/otel-trace-local-viewing.md)
+# runtime for local OTel trace/log viewing)
 .tools/
-
-# Agent worktrees (transient, per-session; never an artefact of the repo)
-.claude/worktrees/
 
 # meshprobe inspection-session state (local tool cache, never versioned)
 .meshprobe/

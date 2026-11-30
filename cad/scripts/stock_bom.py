@@ -5,7 +5,10 @@ A part is made in the shop unless its stem names a vendor identity (``-vn-``,
 cad/docs/subsystem-identities.md): a vendor part is bought finished, cut to
 length at most, while bought hardware with added machining is a made part
 whatever its registry ``process`` text says (cad/config/parts/*.yaml through
-``_config.parts``). Parts
+``_config.parts``). A ``-vn-`` part with an enrolled process plan (not a
+placeholder) is a modified bought part and is made (owner ruling 2026-11-29
+(Pedro), DT-05 counterbores option C: MHA-DT-VN-61's head edge is turned on
+the lathe), its blank the registry SKU, as MHA-DT-39's is. Parts
 point at what they need from their process plans, never the other way round:
 every plan under cad/process (``<stem>/plan.toml``: the enrolled plans of
 ``_process_plans.TRAVELER_STEMS`` and the placeholder plans that only list a
@@ -46,9 +49,10 @@ Usage:
 ``xlsx`` writes a Readiness sheet and the table and needs ``--out``.
 
 Exits 2 when a stock row or an inventory record carries an unknown status, an
-inventory key sits in two ownership sections, or a plan names an unknown or
-vendor (``-vn-``) part, an unknown stock key, or a tool ``ref`` or gauge missing from
-the shop: the plans must not point at a retired or bought identity.
+inventory key sits in two ownership sections, or a plan names an unknown part,
+a vendor (``-vn-``) part by a placeholder plan, an unknown stock key, or a tool
+``ref`` or gauge missing from the shop: the plans must not point at a retired
+or bought identity.
 """
 
 from __future__ import annotations
@@ -130,6 +134,8 @@ class PlanRefs:
     stock_keys: tuple[str, ...]
     tools: tuple[ToolLine, ...]
     gauges: tuple[ToolLine, ...] = ()
+    # False for a placeholder plan (``revision = "placeholder"``).
+    enrolled: bool = True
 
 
 @dataclass(frozen=True)
@@ -369,15 +375,17 @@ def load_plans(
                 stock_keys=tuple(plan.get("stock_refs", ())),
                 tools=tuple(t for t in tools if t is not None),
                 gauges=tuple(g for g in gauges if g is not None),
+                enrolled=whole.get("revision") != _process_plans.PLACEHOLDER_REVISION,
             )
     if errors:
         raise InventoryError("; ".join(errors))
     return by_part
 
 
-def _is_made(stem: str) -> bool:
-    """Made unless ``stem`` is a vendor identity (``-vn-``): bought finished."""
-    return "-vn-" not in stem
+def _is_made(stem: str, plan: PlanRefs | None = None) -> bool:
+    """Made unless ``stem`` is a vendor identity (``-vn-``), bought finished;
+    a ``-vn-`` part with an enrolled plan is a modified bought part, made."""
+    return "-vn-" not in stem or (plan is not None and plan.enrolled)
 
 
 def _placeholder(
@@ -399,7 +407,9 @@ def build_bom(
     stock: dict[str, StockRow],
     plans: dict[str, PlanRefs],
 ) -> list[BomLine]:
-    made = {stem: row for stem, row in registry.items() if _is_made(stem)}
+    made = {
+        stem: row for stem, row in registry.items() if _is_made(stem, plans.get(stem))
+    }
     errors = [
         f"process plan for {'unknown' if stem not in registry else 'vendor (-vn-)'} part {stem!r}"
         for stem in plans

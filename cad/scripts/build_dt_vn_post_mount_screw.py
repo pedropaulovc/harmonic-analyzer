@@ -16,11 +16,14 @@ proves the dimension and the solid's cut end agree.
 The cut end carries no modelled break: the title block's edge break governs
 it, and the retained engagement stack spends that general maximum.
 
-The solid carries the modification too (Main's ruling on the cut end):
+The solid carries the modifications too (Main's ruling on the cut end):
 cutting to fit removes the factory-chamfered tip.  The shared catalog-only
 recipe builds the stock screw at its SUPPLIED 4 in length; this builder
 then trims it at CutLength (``CutToLength``), the cutter driven by an
-equation from that model dimension.  An analytic volume check proves the cut.
+equation from that model dimension, and chamfers the head's under-head
+outer edge at the printed minimum (``HeadUndersideChamfer``, .006 X 45°;
+owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C).  Analytic
+volume checks prove both cuts.
 """
 
 from __future__ import annotations
@@ -73,6 +76,7 @@ from dt_vn_post_mount_screw_spec import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     FACTORY_THREAD_START_MM,
+    HEAD_EDGE_CHAMFER,
     MAJOR_RADIUS_MM,
     MANUFACTURING_NOTES,
     REFERENCE_SKETCHES,
@@ -112,6 +116,26 @@ TRIM_OVERRUN_MM = SHANK_DIA
 # The sweep route under-removes ~0.4% of the groove
 # (diag_mcmaster_lib.thread_sweep_cut_modern): inside 0.5% of the trim.
 TRIM_VOLUME_TOL_MM3 = 0.005 * TRIM_REMOVED_MM3
+# The head's under-head outer edge, chamfered 45° at the printed minimum leg.
+# The recipe's head is a revolve: its under-head face (y = 0) meets the head
+# cylinder (radius HEAD_DIA / 2) in one circular edge, picked on the +X side.
+HEAD_EDGE_FEATURE = "HeadUndersideChamfer"
+HEAD_EDGE_POINT_MM = (HEAD_DIA / 2.0, 0.0, 0.0)
+
+
+def _chamfer_ring_mm3(leg_mm: float) -> float:
+    """A 45° chamfer of leg c on an outside edge of radius R removes a
+    right-triangle ring: area c²/2 at the centroid radius R - c/3 (Pappus),
+    so pi c² (R - c/3)."""
+    return math.pi * leg_mm**2 * (HEAD_DIA / 2.0 - leg_mm / 3.0)
+
+
+HEAD_EDGE_REMOVED_MM3 = _chamfer_ring_mm3(HEAD_EDGE_CHAMFER)
+# Half what a leg .001 (the shop's reading) smaller would leave on: a wrong
+# leg fails, mass-property noise on the threaded solid does not.
+HEAD_EDGE_VOLUME_TOL_MM3 = 0.5 * (
+    HEAD_EDGE_REMOVED_MM3 - _chamfer_ring_mm3(HEAD_EDGE_CHAMFER - 0.0254)
+)
 # Actual CURRENT catalogue-family solid features, in dependency order.
 # Do not substitute the paused corrected author's FactoryThreadSplit/BodyUnion:
 # this port preserves HeadSplit, full-shank ThreadGroove and both runout bosses;
@@ -119,6 +143,7 @@ TRIM_VOLUME_TOL_MM3 = 0.005 * TRIM_REMOVED_MM3
 SUPPLIER_SOLID_FEATURES = (
     "Body", "DriverSlot", "HeadSplit", "ThreadGroove", "RunoutFill",
     "RunoutTaper", "JunctionFillet", PLAIN_SHANK_FEATURE, TRIM_FEATURE,
+    HEAD_EDGE_FEATURE,
 )
 # The groove PlainShank fills lies between the major and the thread's root
 # radius (UNC basic: 5/8 of the fundamental triangle below the major).
@@ -212,12 +237,14 @@ def _volume_mm3(adapter) -> float:
     return float(mass.data.volume)
 
 
-def _check_removed(label: str, before: float, after: float, expected: float) -> None:
+def _check_removed(
+    label: str, before: float, after: float, expected: float, tolerance: float
+) -> None:
     removed = before - after
-    if abs(removed - expected) > TRIM_VOLUME_TOL_MM3:
+    if abs(removed - expected) > tolerance:
         raise RuntimeError(
             f"{label}: removed {removed:.4f} mm^3, analytic {expected:.4f} "
-            f"(+/- {TRIM_VOLUME_TOL_MM3:.4f})"
+            f"(+/- {tolerance:.4f})"
         )
     _telemetry.success(
         f"{label}: removed {removed:.4f} mm^3 (analytic {expected:.4f})"
@@ -281,13 +308,35 @@ def _trim_to_cut_length(adapter) -> None:
         drive_dimension(adapter, dimension, expression)
 
 
+def _chamfer_head_edge(adapter) -> None:
+    """Break the head's under-head outer edge: one native 45° chamfer
+    (IFeatureManager.InsertFeatureChamfer, swChamferAngleDistance, through
+    the adapter's add_chamfer), leg the printed minimum."""
+    check(
+        HEAD_EDGE_FEATURE,
+        adapter.add_chamfer(HEAD_EDGE_CHAMFER, [list(HEAD_EDGE_POINT_MM)]),
+    )
+    name_last_feature(adapter, HEAD_EDGE_FEATURE)
+
+
 def _modify_stock(adapter) -> None:
-    """Trim the supplied screw at CutLength."""
+    """Trim the supplied screw at CutLength, then chamfer the head's edge."""
     stock = _volume_mm3(adapter)
     _trim_to_cut_length(adapter)
     force_rebuild(adapter)
     trimmed = _volume_mm3(adapter)
-    _check_removed("trim to cut length", stock, trimmed, TRIM_REMOVED_MM3)
+    _check_removed(
+        "trim to cut length", stock, trimmed, TRIM_REMOVED_MM3, TRIM_VOLUME_TOL_MM3
+    )
+    _chamfer_head_edge(adapter)
+    force_rebuild(adapter)
+    _check_removed(
+        "head underside chamfer",
+        trimmed,
+        _volume_mm3(adapter),
+        HEAD_EDGE_REMOVED_MM3,
+        HEAD_EDGE_VOLUME_TOL_MM3,
+    )
 
 
 def _manufacturing_controls(adapter) -> None:

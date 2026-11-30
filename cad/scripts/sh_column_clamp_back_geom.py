@@ -27,7 +27,7 @@ DEPTH = 15.494  # .610
 GRIP_OFFSET = 0.508  # .020
 BLOCK_DEPTH = DEPTH - GRIP_OFFSET  # .590: mating face to back face
 # The Ø.164 clamp-screw shanks THREAD IN here (back arc = last in the stack):
-# tapped #8-32 through (nearest UNC to the ~Ø4 screw;
-# memory/fastener-policy-us-customary). The tapped length is BLOCK_DEPTH.
+# tapped #8-32 through (nearest UNC to the ~Ø4 screw; US customary fastener
+# policy). The tapped length is BLOCK_DEPTH.
 HOLE_SPEC = HoleSpec("tapped", "#8-32")
 TAP_DRILL_DIA = blind_cut_dia_mm(HOLE_SPEC)

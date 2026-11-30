@@ -116,7 +116,7 @@ LETTER_DRILL_MM = {  # letter drills cut diameter exactly
 }
 
 # Wizard kinds that cut a tap drill and carry thread metadata: every shop tap
-# is ANSI inch (memory/fastener-policy-us-customary.md).
+# is ANSI inch (US customary fastener policy).
 TAPPED_KINDS = ("tapped", "tapped_bottoming")
 
 # 118-degree drill point: tip height = r * cot(59 deg). A blind wizard hole's

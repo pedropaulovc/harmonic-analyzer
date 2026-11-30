@@ -143,7 +143,7 @@ def export_views(adapter, stem: str) -> dict[str, str]:
 
 
 # swUserPreferenceToggle_e ids, confirmed by a live swconst.tlb walk on an
-# R2026x seat (see ``memory/solidworks-center-rectangle-determinism.md``).
+# R2026x seat.
 _SW_SKETCH_AUTOMATIC_RELATIONS = 9
 _SW_SKETCH_INFER_FROM_MODEL = 95
 _SW_SKETCH_INFERENCE = 249

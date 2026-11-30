@@ -4178,7 +4178,7 @@ def build(adapter) -> dict[str, str]:
         seat_plane="CollarEndPlane",
     )
     # Key T120 seed, then replicate T114..T012 via CopyWithMates2 (#228;
-    # ~0.7 s/copy vs ~8.7 s authored, memory/v018-perf-review.md).
+    # ~0.7 s/copy vs ~8.7 s authored).
     _key_to_shaft(
         adapter,
         seed_cg,

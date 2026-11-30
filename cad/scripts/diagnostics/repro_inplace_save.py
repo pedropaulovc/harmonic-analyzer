@@ -18,11 +18,11 @@ calls in order and logging mtime, ``GetSaveFlag``, and error/warning codes::
 
     uv run python cad\scripts\diagnostics\repro_inplace_save.py
 
-Late-bound probe: this script drives SolidWorks through ``GetObject``/``Dispatch``
+LATE-BOUND PROBE: this script drives SolidWorks through ``GetObject``/``Dispatch``
 (or raw ``adapter.currentModel``) instead of the makepy wrapper, so ``[out]`` params
 land in the passed-in ``VT_BYREF`` VARIANTs. The build path uses ``_com._early_bound``,
 where ``[out]`` values return in the tuple; mixing the two conventions yields empty
-results without raising. See memory/sw-assembly-mate-diagnostics-api.md.
+results without raising.
 """
 
 from __future__ import annotations

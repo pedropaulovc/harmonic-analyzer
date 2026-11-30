@@ -30,7 +30,7 @@ handed and placed on its exact machine transform.
 
 Layout: bar axis along X, origin at the bar centre; height along Y,
 depth along Z (front face local z -4.5, back face +4.5; named plane
-``BackFace``). Dimensions: memory/paper-drive-rework.md E1/E2.
+``BackFace``). Dimensions: ``pd_support_bar_spec``.
 
 Run (SolidWorks already open)::
 
@@ -77,7 +77,8 @@ from _sketch import (
 )
 from _sketch_circle import define_circle
 from _sketch_rectangle import define_centered_rectangle
-from _hole_spec import HoleSpec, blind_cut_dia_mm
+from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
+from _hole_spec import THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
 from _holes import wizard_holes
 from _visibility import blank_reference_geometry
 from _drawing_prefix import set_dimension_prefix
@@ -96,6 +97,7 @@ from sh_column_clamp_fit import EAR_STATION_BAND as BACK_ARC_TAP_STATION_BAND
 from sh_vn_clamp_screw_spec import HEAD_DIA as CLAMP_HEAD_DIA
 from sh_vn_clamp_screw_spec import HEAD_H as CLAMP_HEAD_H
 from sh_vn_clamp_screw_spec import SHANK_DIA as CLAMP_SCREW_MAJOR
+from cone_land_key import seat_lift_mm
 from _column_clamp_interface import BAR_DEPTH
 from frame_column_stations import COLUMN_X  # frame column line (frame assembly)
 from pd_support_bar_spec import (
@@ -340,12 +342,23 @@ def clamp_slot_closure_margin(pitch_deviation: float) -> float:
     return capacity - demand
 
 
+# The clamp screw's thread (McMaster 90280A201, #8-32 UNC-2A). The slack and
+# closure stacks above take the shank at its basic major, the least float;
+# a head pushed toward a wall or a hole's edge takes the shank at its class
+# 2A minimum major, the most (owner ruling 2026-11-29 (Pedro), counterbore
+# floors with the head pushed to the wall).
+CLAMP_SCREW_THREAD = "#8-32"
+if abs(THREAD_MAJOR_MM[CLAMP_SCREW_THREAD] - CLAMP_SCREW_MAJOR) > 1e-3:
+    raise AssertionError("MHA-SH-VN-53's shank is not the #8-32 basic major")
+CLAMP_SCREW_MAJOR_MIN = THREAD_MAJOR_MIN_2A_MM[CLAMP_SCREW_THREAD]
+
+
 def clamp_head_bearing(widest_hole: float) -> float:
     """Least overlap of a clamp-screw head past the edge of a hole (or slot
     side) ``widest_hole`` across onto its counterbore floor: the shank pushed
     its full float across the hole, the head's far edge left nearest the
     hole's edge."""
-    float_across = (widest_hole - CLAMP_SCREW_MAJOR) / 2.0
+    float_across = (widest_hole - CLAMP_SCREW_MAJOR_MIN) / 2.0
     return CLAMP_HEAD_DIA / 2.0 - widest_hole / 2.0 - float_across
 
 
@@ -365,7 +378,7 @@ def clamp_slot_head_clearance() -> float:
         CLAMP_SLOT_CBORE_WIDTH_PLACES,
         CLAMP_SLOT_CBORE_WIDTH_LIMITS,
     )
-    float_across = (widest - CLAMP_SCREW_MAJOR) / 2.0
+    float_across = (widest - CLAMP_SCREW_MAJOR_MIN) / 2.0
     overrun = max(0.0, (longest_run - shortest_cbore_run) / 2.0)
     return narrowest_cbore / 2.0 - (CLAMP_HEAD_DIA / 2.0 + float_across + overrun)
 
@@ -382,7 +395,7 @@ def clamp_round_head_clearance() -> float:
     narrowest_cbore, _ = _printed_limits(
         CLAMP_CBORE_DIA, CLAMP_CBORE_DIA_PLACES, CLAMP_CBORE_DIA_LIMITS
     )
-    float_across = (widest - CLAMP_SCREW_MAJOR) / 2.0
+    float_across = (widest - CLAMP_SCREW_MAJOR_MIN) / 2.0
     return narrowest_cbore / 2.0 - (CLAMP_HEAD_DIA / 2.0 + float_across)
 
 
@@ -422,22 +435,33 @@ if clamp_round_head_clearance() < 0.0:
         f"{-clamp_round_head_clearance():.3f}"
     )
 # The counterbores' floor corners (owner audit 2026-11-29, inside-corner
-# seats): the stock head has no catalogue edge break (worst case 0), so it
-# seats flat only when the corner's fillet ends on the floor short of its
-# rim with the shank pushed its full float toward the narrowest wall (edge
-# break + least gap >= corner radius + the .001 the shop reads,
-# tolerance-policy.md "Checks in spec modules and tests";
-# pd_support_bar_drawing_spec prints each limit).
+# seats): the stock head has no catalogue edge break (worst case 0), so the
+# corner's fillet lifts its rim wherever the head, pushed its full float
+# toward the narrowest wall, stands inside the corner's radius
+# (pd_support_bar_drawing_spec prints each limit, R.005, the end mills' own
+# square corners). With the shank at its 2A minimum major the head stands
+# .0035 off both walls, .0015 inside R.005, and the fillet lifts its rim
+# .0002. Owner ruling 2026-11-29 (Pedro), counterbore floors with the head
+# pushed to the wall: "PD-07: no change (already pushed basis)", the .0002
+# from the 2A major tolerance taken as it stands. The check holds the lift
+# under the .001 the shop reads (tolerance-policy.md "Checks in spec modules
+# and tests"): a lift the shop can read reopens the ruling.
 CLAMP_CORNER_MARGIN_MIN = 0.0254  # .001
-if CLAMP_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_round_head_clearance() + 1e-9:
+CLAMP_ROUND_CORNER_HEAD_LIFT = seat_lift_mm(
+    CLAMP_CBORE_CORNER_R_MAX, 0.0, clamp_round_head_clearance()
+)
+CLAMP_SLOT_CORNER_HEAD_LIFT = seat_lift_mm(
+    CLAMP_SLOT_CBORE_CORNER_R_MAX, 0.0, clamp_slot_head_clearance()
+)
+if CLAMP_ROUND_CORNER_HEAD_LIFT >= CLAMP_CORNER_MARGIN_MIN - 1e-9:
     raise AssertionError(
         "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
-        f"R{CLAMP_CBORE_CORNER_R_MAX} + .001 over {clamp_round_head_clearance():.4f}"
+        f"lift {CLAMP_ROUND_CORNER_HEAD_LIFT:.4f} at R{CLAMP_CBORE_CORNER_R_MAX}"
     )
-if CLAMP_SLOT_CBORE_CORNER_R_MAX + CLAMP_CORNER_MARGIN_MIN > clamp_slot_head_clearance() + 1e-9:
+if CLAMP_SLOT_CORNER_HEAD_LIFT >= CLAMP_CORNER_MARGIN_MIN - 1e-9:
     raise AssertionError(
         "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
-        f"R{CLAMP_SLOT_CBORE_CORNER_R_MAX} + .001 over {clamp_slot_head_clearance():.4f}"
+        f"lift {CLAMP_SLOT_CORNER_HEAD_LIFT:.4f} at R{CLAMP_SLOT_CBORE_CORNER_R_MAX}"
     )
 
 

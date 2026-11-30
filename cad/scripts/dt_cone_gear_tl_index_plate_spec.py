@@ -89,6 +89,7 @@ from _printed_tolerance import (
     drilled_undersize_mm,
     printed_band_mm,
 )
+from cone_land_key import seat_lift_mm
 
 PART_NAME = "dt-cone-gear-tl-index-plate"
 UNIT = drawing_unit(
@@ -225,26 +226,27 @@ STOCK_CBORE_DIA = 0.3455 * INCH
 STOCK_CBORE_DEPTH = 0.183 * INCH
 # Rule 3 (drawing-guidelines): a counterbore's diameter and depth in a hole
 # callout are clearance pockets toleranced by the .XX grade whatever places
-# the callout prints. Every guard on the counterbore below takes this band.
+# the callout prints. The diameter's guards below take this band; the depth
+# prints its own (CBORE_DEPTH_DEVIATIONS).
 CBORE_CALLOUT_BAND = _XX
 CBORE_DIA = 0.35 * INCH  # stock .3455 on the .XX grid
 CBORE_PLACES = 2
-# Owner ruling 2026-11-25 (option B): plate .25, counterbore .35 x .15. With
-# ±.01 on the depth the shallowest counterbore (.14) still sinks the .138
-# head (owner fact 2026-11-24, verbatim: "screw head 0.1380 high"; on the
-# stock plate it sits "below plate"), so the sector arms pass over it; with
-# ±.01 on the thickness too, the deepest (.16) in the thinnest plate (.24)
-# leaves rule 17's .080 under the head. The seat is .10 against the stock
-# plate's .094, so the head's own screws engage the head .006 less of about
-# .43: nothing.
+# Owner ruling 2026-11-25 (option B): plate .25, counterbore .35 x .15
+# (owner fact 2026-11-24, verbatim: "screw head 0.1380 high"; on the stock
+# plate it sits "below plate", so the sector arms pass over it). With ±.01
+# on the thickness, the deepest counterbore (.16) in the thinnest plate
+# (.24) leaves rule 17's .080 under the head. The seat is .10 against the
+# stock plate's .094, so the head's own screws engage the head .006 less of
+# about .43: nothing. Owner ruling 2026-11-29 (Pedro), TL-01 option A: the
+# depth prints .150 +.010/-.005, so the shallowest (.145) still sinks the
+# .138 head lifted its .005 by the floor corner (CBORE_FLOOR_HEAD_LIFT
+# below) by .002, and the deepest stays .16.
 CBORE_DEPTH = 0.15 * INCH
-CBORE_DEPTH_PLACES = 2
+CBORE_DEPTH_PLACES = 3
+CBORE_DEPTH_DEVIATIONS = (_XX, -0.005 * INCH)  # +.010/-.005
 CBORE_SEAT = THICKNESS - CBORE_DEPTH  # .10; stock .2770 - .1830 = .094
 HEAD_RISE = STOCK_CBORE_DEPTH - CBORE_DEPTH
 MOUNT_SCREW_HEAD_HEIGHT = 0.138 * INCH
-HEAD_BELOW_FACE_MIN = (CBORE_DEPTH - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_HEIGHT
-if HEAD_BELOW_FACE_MIN < 0.0:
-    raise AssertionError("a plate screw's head can stand proud of the plate face")
 # Smallest counterbore over the head: .0165 on diameter.
 if (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA < 0.015 * INCH:
     raise AssertionError("counterbore does not clear the plate screw's Ø.3235 head")
@@ -252,16 +254,39 @@ if (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA < 0.015 * INCH:
 # seats): the screw head seats on the floor, and its underside edge is
 # shop equipment of unknown break, so take it sharp. Unprinted, the title
 # block's R.040 would lift the head; printed R.005 MAX (the square end
-# mill's corner), the fillet starts outside the head's edge in the smallest
-# counterbore by CBORE_FLOOR_R_AIR_MIN, the head centred on its screw in the
-# BS-0 head's tapped hole on the counterbore's axis (the bolt circle is the
-# head's own, above).
+# mill's corner). The plate is centred by its bore on the BS-0 hub, not by
+# its screws, so a screw stands anywhere its .192 body (owner measured)
+# reaches in the largest 15/64 hole: MOUNT_SCREW_FLOAT off the
+# counterbore's axis, past the head's side gap in the smallest counterbore.
+# The head can then lie against the wall, and the corner lifts that side by
+# its whole radius (CBORE_FLOOR_HEAD_LIFT); only a head centred on the
+# counterbore's axis clears the fillet. Owner ruling 2026-11-29 (Pedro),
+# TL-01 option A: accepted, the plate seats on its back face and the
+# head's own screws only clamp it. The check holds the lift to that .005.
 CBORE_FLOOR_R = 0.005 * INCH
-CBORE_FLOOR_R_AIR_MIN = (
-    (CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA
-) / 2.0 - CBORE_FLOOR_R
-if CBORE_FLOOR_R_AIR_MIN < 0.001 * INCH:
-    raise AssertionError("the counterbore's floor corner can lift a plate screw's head")
+MOUNT_SCREW_FLOAT = (
+    MOUNT_HOLE_DIA + drilled_oversize_mm(unit=UNIT) - MOUNT_SCREW_BODY_DIA
+) / 2.0
+CBORE_FLOOR_HEAD_GAP_MIN = max(
+    0.0,
+    ((CBORE_DIA - CBORE_CALLOUT_BAND) - MOUNT_SCREW_HEAD_DIA) / 2.0 - MOUNT_SCREW_FLOAT,
+)
+CBORE_FLOOR_HEAD_LIFT = seat_lift_mm(CBORE_FLOOR_R, 0.0, CBORE_FLOOR_HEAD_GAP_MIN)
+CBORE_FLOOR_HEAD_LIFT_ACCEPTED = 0.005 * INCH  # owner ruling 2026-11-29 (Pedro)
+if CBORE_FLOOR_HEAD_LIFT > CBORE_FLOOR_HEAD_LIFT_ACCEPTED + 1e-9:
+    raise AssertionError(
+        "the counterbore's floor corner lifts a plate screw's head past the accepted .005"
+    )
+# The sector arms pass over the plate face: the pushed head, lifted on its
+# wall side, stays below the face in the shallowest counterbore by the .001
+# the shop reads (owner ruling 2026-11-29 (Pedro), TL-01 option A).
+HEAD_BELOW_FACE_MIN = (
+    (CBORE_DEPTH + CBORE_DEPTH_DEVIATIONS[1])
+    - MOUNT_SCREW_HEAD_HEIGHT
+    - CBORE_FLOOR_HEAD_LIFT
+)
+if HEAD_BELOW_FACE_MIN < 0.001 * INCH - 1e-9:
+    raise AssertionError("a plate screw's head can stand proud of the plate face")
 # Seed hole at 150 degrees; the pattern adds 270 (on the vertical centreline)
 # and 30. Its row plane is the Top plane offset by the seed's +Y.
 MOUNT_SEED_DEG = 150.0
@@ -275,7 +300,8 @@ MOUNT_SEED = (
 # --- Printed precision --------------------------------------------------------
 # Places: OD and thickness at .XX; the bore (made to the hub), the bolt
 # circles (index arm reach, head taps) and the drill sizes at .XXX (rule 3:
-# drill diameters print three places). The counterbore prints .XX.
+# drill diameters print three places). The counterbore's Ø prints .XX; its
+# depth prints .150 +.010/-.005 (owner ruling 2026-11-29, TL-01 option A).
 
 if not MOUNT_SCREW_BODY_DIA < MOUNT_HOLE_DIA <= 15.0 / 64.0 * INCH:
     raise AssertionError("mounting hole is not the stock plate's 15/64 drill")
@@ -289,7 +315,7 @@ for _radius in (
         raise AssertionError("bolt circle disagrees with the owner's two readings")
 if abs(CBORE_SEAT - (STOCK_PLATE_THICKNESS - STOCK_CBORE_DEPTH)) > _XX:
     raise AssertionError("the plate under the screw head is not the stock plate's")
-CBORE_SEAT_MIN = (THICKNESS - _XX) - (CBORE_DEPTH + CBORE_CALLOUT_BAND)
+CBORE_SEAT_MIN = (THICKNESS - _XX) - (CBORE_DEPTH + CBORE_DEPTH_DEVIATIONS[0])
 if CBORE_SEAT_MIN < WALL_TARGET_MM - 1e-9:
     raise AssertionError("counterbore floor under rule 17's .080 target")
 
@@ -496,6 +522,8 @@ HEAD_NOTE = f"1. {HEAD}: PM BS-0 DIVIDING HEAD\n   (SHOP EQUIPMENT)."
 CBORE_CALLOUT = (
     f"<HOLE-SPOT><MOD-DIAM>{inch_text(CBORE_DIA, CBORE_PLACES)}"
     f" <HOLE-DEPTH> {inch_text(CBORE_DEPTH, CBORE_DEPTH_PLACES)}"
+    f" +{inch_text(CBORE_DEPTH_DEVIATIONS[0], CBORE_DEPTH_PLACES)}"
+    f"/-{inch_text(-CBORE_DEPTH_DEVIATIONS[1], CBORE_DEPTH_PLACES)}"
 )
 # The counterbore's floor corner limit, a size line under the counterbore's.
 CBORE_FLOOR_CALLOUT = f"FLOOR R{inch_text(CBORE_FLOOR_R, 3)} MAX"

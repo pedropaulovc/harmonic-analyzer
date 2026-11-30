@@ -7,19 +7,19 @@ checks:
     check: "MHA-SH-VN-53 heads reach past the round counterbores' walls"
     kind: gap
     reason: "a clamp-screw head fouls its counterbore wall"
-    source: "owner ruling 2026-11-29 (Pedro), reopening #2422, relayed by R040SeatAudit: \"MHA-PD-07 east round clamp counterbores Ø.320 +.010/0 (5/16 end mill plunge + .004 orbit), floor corner R.005 MAX (replaces the R.002); head gap .007, margin .002; depth/recess unchanged\", superseding #2422's 5/16 plunge Ø.3125 +.010/0 (owner ruling 2026-11-20 (Pedro), #2422): Ø.320 +.010/0; head Ø.270 (sh_vn_clamp_screw_spec.HEAD_DIA, McMaster 90280A201) on a .164 shank in the #8 Ø.196 at DRILLED HOLES +.004/0 (float .018); computed in build_pd_support_bar.clamp_round_head_clearance: +.007 at .320, +.002 at the .XX row's .310"
+    source: "owner ruling 2026-11-29 (Pedro), reopening #2422, relayed by R040SeatAudit: \"MHA-PD-07 east round clamp counterbores Ø.320 +.010/0 (5/16 end mill plunge + .004 orbit), floor corner R.005 MAX (replaces the R.002); head gap .007, margin .002; depth/recess unchanged\", superseding #2422's 5/16 plunge Ø.3125 +.010/0 (owner ruling 2026-11-20 (Pedro), #2422): Ø.320 +.010/0; head Ø.270 (sh_vn_clamp_screw_spec.HEAD_DIA, McMaster 90280A201) on the #8-32 shank at its class 2A minimum major .1571 (ASME B1.1, _external_thread_limits; owner ruling 2026-11-29 (Pedro): head floats take the thread class minimum major) in the #8 Ø.196 at DRILLED HOLES +.004/0 (float .0215); computed in build_pd_support_bar.clamp_round_head_clearance: +.0035 at .320; at the .XX row's .310 it would not clear"
     basis: worst_case
   - id: C-02
     check: "MHA-SH-VN-53 heads ride the round counterbores' floor corners: "
     kind: gap
     reason: "a clamp-screw head rides its floor corner and stands proud"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius + the .001 the shop reads (tolerance-policy.md; Codjiflo review 6103798267); the stock MHA-SH-VN-53 (90280A201) head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_CBORE_CORNER_R_MAX (R.005, the 5/16 square end mill's own corner) must stand .001 under clamp_round_head_clearance (.007 at the Ø.320 minimum): margin .002; owner ruling 2026-11-29 (Pedro), reopening #2422, relayed by R040SeatAudit: \"MHA-PD-07 east round clamp counterbores Ø.320 +.010/0 (5/16 end mill plunge + .004 orbit), floor corner R.005 MAX (replaces the R.002); head gap .007, margin .002; depth/recess unchanged\""
+    source: "owner ruling 2026-11-29 (Pedro), counterbore floors with the head pushed to the wall: \"PD-07: no change (already pushed basis)\": with the shank at its 2A minimum major the head pushed toward the Ø.320 narrowest wall stands .0035 off it, inside the R.005 corner (the 5/16 square end mill's own), and the fillet lifts the stock 90280A201 head's rim (no catalogue edge break, 0) by CLAMP_ROUND_CORNER_HEAD_LIFT .0002 (cone_land_key.seat_lift_mm); the guard holds it under the .001 the shop reads (tolerance-policy.md), so a lift the shop can read reopens the ruling; owner audit 2026-11-29 (inside-corner seats, R040SeatAudit)"
     basis: worst_case
   - id: C-03
     check: "MHA-SH-VN-53 heads ride the slot counterbores' floor corners: "
     kind: gap
     reason: "a clamp-screw head rides its slot floor corner"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit): edge break + gap >= corner radius + the .001 the shop reads (tolerance-policy.md); the stock MHA-SH-VN-53 head has no catalogue edge break (0), so pd_support_bar_drawing_spec.CLAMP_SLOT_CBORE_CORNER_R_MAX (R.005) must stand .001 under clamp_slot_head_clearance (.0070): margin .002"
+    source: "owner ruling 2026-11-29 (Pedro): \"PD-07: no change\": the head slid in the slot with the shank at its 2A minimum major stands .0035 off the .330 narrowest, shortest slot counterbore, inside the R.005 corner (the 1/8 end mill's own), and the fillet lifts the stock head's rim by CLAMP_SLOT_CORNER_HEAD_LIFT .0002; the guard holds it under the .001 the shop reads (tolerance-policy.md); owner audit 2026-11-29 (inside-corner seats, R040SeatAudit)"
     basis: worst_case
   - id: C-04
     check: "no flat counterbore floor is left under an MHA-SH-VN-53 head"

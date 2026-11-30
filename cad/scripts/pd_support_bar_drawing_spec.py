@@ -89,14 +89,15 @@ CLAMP_SLOT_CBORE_WIDTH_LIMITS = (-0.127, 0.254)  # -.005/+.010
 # seats). Left to the title block's INSIDE CORNERS R.040 MAX, the fillet
 # reaches under the stock MHA-SH-VN-53 head's rim, which has no catalogue
 # edge break (worst case 0): the head would ride it and stand up to the
-# front face the platen slides across. A head pushed its full float toward
-# the narrowest counterbore's wall still stands its least gap off it
-# (build_pd_support_bar.clamp_round_head_clearance, .007;
-# clamp_slot_head_clearance, .0070), so a corner no larger, with the .001
-# margin the shop reads, ends on the floor short of the rim: R.005 MAX for
-# both, each the square corner of the end mill that cuts the floor, the
-# round pair's the 5/16's (owner ruling 2026-11-29 (Pedro), reopening #2422), the slots' the 1/8's
-# (cad/process/pd_support_bar).
+# front face the platen slides across. R.005 MAX for both, each the square
+# corner of the end mill that cuts the floor, the round pair's the 5/16's
+# (owner ruling 2026-11-29 (Pedro), reopening #2422), the slots' the 1/8's
+# (cad/process/pd_support_bar). A head pushed its full float toward the
+# narrowest counterbore's wall, the shank at its class 2A minimum major,
+# stands .0035 off it (build_pd_support_bar.clamp_round_head_clearance,
+# clamp_slot_head_clearance), inside R.005: the fillet lifts the rim .0002
+# (CLAMP_ROUND_CORNER_HEAD_LIFT), under the .001 the shop reads. Owner ruling
+# 2026-11-29 (Pedro): "PD-07: no change (already pushed basis)".
 CLAMP_CBORE_CORNER_R_MAX = 0.127  # .005
 CLAMP_SLOT_CBORE_CORNER_R_MAX = 0.127  # .005
 # MHA-DT-14's seat callout form. The round pair's prints under its

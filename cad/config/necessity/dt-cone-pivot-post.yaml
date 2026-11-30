@@ -30,4 +30,4 @@ necessity:
     feature: "2X mounting counterbores, FLOOR CORNERS R.005 MAX"
     kind: gap
     reason: "a larger corner radius lifts the mounting screw heads"
-    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.MOUNT_CBORE_CORNER_R_MAX (the square end mill's own corner; the screw head's under-head edge is unstated)"
+    source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); dt_cone_pivot_post_spec.MOUNT_CBORE_CORNER_R_MAX (the square end mill's own corner); owner ruling 2026-11-29 (Pedro), DT-05 counterbores option C: MHA-DT-VN-61's HEAD UNDERSIDE EDGE .006 MIN X 45° clears it by .001 with the head pushed to the wall (dt_vn_post_mount_screw_spec.HEAD_EDGE_CORNER_MARGIN_MM)"

@@ -37,9 +37,10 @@
 # (transferred from MHA-PD-02) and the four Ø.067 rack-screw holes with
 # their Ø.125 counterbores (struck from MHA-PD-26) are made at MHA-PD-00
 # (made_at = "assembly" in the export); their tools (#51, 1/8 end mill,
-# transfer punches) are that sheet's. The 1/8 end mill's square corner
-# leaves the counterbores' floor corners inside the drawing's R.008 MAX
-# (owner audit 2026-11-29, inside-corner seats).
+# transfer punches) are that sheet's. The 1/8 square end mill's own corner
+# leaves the counterbores' floor corners inside the drawing's R.005 MAX
+# (owner audit 2026-11-29, inside-corner seats; R.005 since the owner's
+# 2026-11-29 ruling that head floats take the thread's 2A minimum major).
 #
 # Stock (cad/config/shop-equipment/ stock.1018-square-3-4, on hand, one
 # 36 in bar): its order note allocates it to MHA-CH-08, CH-07, SH-01 and

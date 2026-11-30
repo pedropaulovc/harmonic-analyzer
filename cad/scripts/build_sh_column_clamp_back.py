@@ -7,7 +7,7 @@ screw stack is bar -> front arc -> this shell). Depth .610 spans the
 column-axis plane to the back face, a .106 back wall past the Ø1.008 bore;
 the mating face stops .020 short of the column axis so the clamp grips
 (user ruling 2026-10-14; sh_column_clamp_fit).
-Geometry: _clamp_arc.py; layout: memory/paper-drive-rework.md E2.
+Geometry: _clamp_arc.py; layout: sh_column_clamp_back_geom.py.
 
 Run (SolidWorks already open)::
 

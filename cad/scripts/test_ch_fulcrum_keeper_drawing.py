@@ -89,7 +89,7 @@ def test_rule_12_worst_case_walls_and_thread() -> None:
     assert round(spec.SET_SCREW_WEB_MM, 3) == 2.629
     assert round(spec.FOOT_TIP_WALL_MM, 3) == 3.073
     assert round(spec.FOOT_SIDE_WALL_MM, 3) == 5.359
-    assert spec.FOOT_HEAD_LUG_CLEARANCE_MM == pytest.approx(1.1174, abs=1e-4)
+    assert spec.FOOT_HEAD_LUG_CLEARANCE_MM == pytest.approx(1.0577, abs=1e-4)
     assert round(spec.FOOT_SCREW_ENGAGEMENT_D, 2) == 2.39
     assert spec.FOOT_HOLE_PLACES == 3
     assert spec.FOOT_HOLE_CALLOUT_PRECISION == {"hw-diam": 3}

@@ -64,9 +64,9 @@ Manual UI reproduction (SW 2024-2026, using ``--visible`` geometry):
 6. Remedy: delete the copy's gear mate, rotate the copy back to match the seed,
    and add a fresh gear mate to C's axis. Ctrl-Q preserves the phase.
 
-Late-bound probe note: uses ``dynamic.Dispatch`` so ``[out]`` parameters land
+LATE-BOUND PROBE: uses ``dynamic.Dispatch`` so ``[out]`` parameters land
 in ``VT_BYREF`` VARIANTs (opposite of ``_com._early_bound`` in the build path,
-where outs return in tuples). See memory/sw-assembly-mate-diagnostics-api.md.
+where outs return in tuples).
 """
 
 from __future__ import annotations

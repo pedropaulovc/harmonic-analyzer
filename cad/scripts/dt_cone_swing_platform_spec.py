@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 
 import _config
+from _external_thread_limits import shank_float_max_mm
 from _fit_deviations import deviations
 from _gtol_planar import PlanarFace
 from _hole_spec import CLEARANCE_MM, THREAD_MAJOR_MM, HoleSpec, blind_cut_dia_mm
@@ -42,6 +43,7 @@ import dt_crank_drive_gear_spec as gear64
 import dt_post_mount_stack as post_mount
 import dt_cone_swing_platform_pivot_spec as _pivot
 import dt_vn_cone_pivot_screw_spec as _pivot_screw
+from cone_land_key import seat_lift_mm
 from cone_stack_end_play import CONE_FLOAT_NORTH
 from gear_seat_fit import GEAR_SEAT_CLEARANCE
 
@@ -364,11 +366,32 @@ if HOLDDOWN_LEDGE_RANGE[0] < WALL_TARGET_MM:
 # The counterbore's floor corner (owner audit 2026-11-29, inside-corner
 # seats), where the 91251A108 head seats: R.005 MAX, the 1/8 end mill's own
 # square corner, in place of the title block's R.040.  The head's under-head
-# edge is unstated (taken sharp) and the shank's float in the drilled #4
-# hole can spend the head's .0085 side gap, so the corner may still lift
-# one side of the head by under .003 (R.040 lifted it .026); no numeric
-# check is booked on a vendor edge the supplier does not state.
+# edge is unstated (taken sharp).  The thinnest #4-40 shank floats
+# HOLDDOWN_SCREW_FLOAT_HEAD in the largest drilled #4 hole, past the head's
+# .0085 side gap in the narrowest pocket, so the head can lie against the
+# wall and the corner lifts that side by its whole radius.  The float takes
+# the class 2A minimum major (_external_thread_limits); the class 3A screw's
+# own minimum is no smaller, so that overstates the float, and the head
+# reaches the wall either way.  Owner ruling 2026-11-29 (Pedro), DT-20
+# option A: accept up to .005 of lift with the thinnest screw fully pushed;
+# the head only clamps and the tip dowel (MHA-DT-VN-69) locates.  The check
+# holds the lift to that, so a larger corner reopens the ruling.
 HOLDDOWN_CBORE_CORNER_R_MAX = 0.127  # .005
+HOLDDOWN_SCREW_FLOAT_HEAD = shank_float_max_mm(
+    HOLDDOWN_CLEARANCE_DIA + _DRILL_OVERSIZE, dt_cone_tip_block_spec.HOLDDOWN_THREAD
+)
+HOLDDOWN_HEAD_WALL_GAP_MIN = max(
+    0.0, HOLDDOWN_CBORE_HEAD_CLEARANCE / 2.0 - HOLDDOWN_SCREW_FLOAT_HEAD
+)
+HOLDDOWN_CORNER_HEAD_LIFT = seat_lift_mm(
+    HOLDDOWN_CBORE_CORNER_R_MAX, 0.0, HOLDDOWN_HEAD_WALL_GAP_MIN
+)
+HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED = 0.127  # .005, owner ruling 2026-11-29 (Pedro)
+if HOLDDOWN_CORNER_HEAD_LIFT > HOLDDOWN_CORNER_HEAD_LIFT_ACCEPTED + 1e-9:
+    raise AssertionError(
+        "the hold-down counterbore's floor corner lifts the screw head past "
+        f"the accepted .005: {HOLDDOWN_CORNER_HEAD_LIFT:.4f}"
+    )
 # The webs from this hole to the pivot bore/relief, the post taps and the plate
 # outline are asserted in dt_cone_swing_platform_geometry, which owns the outline.
 

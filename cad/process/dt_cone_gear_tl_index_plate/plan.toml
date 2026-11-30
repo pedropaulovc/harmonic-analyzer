@@ -27,7 +27,7 @@ ref = "pin-gauges"  # A1-pin-set-061-250, A1-pin-set-061-500-combined
 [[tools]]
 id = "endmill-carbide-3fl-1-4"
 name = "1/4 end mill"
-ref = "endmill-carbide-3fl-1-4"  # 3X counterbore Ø.35 x .15 deep, interpolated (owner ruling 2026-11-25, option B); its square corner leaves the floor's FLOOR R.005 MAX (owner audit 2026-11-29, inside-corner seats)
+ref = "endmill-carbide-3fl-1-4"  # 3X counterbore Ø.35 x .150 +.010/-.005 deep, interpolated (owner ruling 2026-11-25, option B; depth band owner ruling 2026-11-29, TL-01 option A); its square corner leaves the floor's FLOOR R.005 MAX (owner audit 2026-11-29, inside-corner seats)
 
 [[tools]]
 id = "boring-bars-meda-6045000"

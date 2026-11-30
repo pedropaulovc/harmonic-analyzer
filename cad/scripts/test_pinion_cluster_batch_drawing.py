@@ -719,11 +719,24 @@ def test_drive_train_interference_contracts_use_fixed_runtime_oracles() -> None:
                 ("pd-vn-transgear-latch-pin-1", "pd-transgear-arm-1")
             ): _annulus_limit(3.175, 3.1496, 8.5),
             # MHA-PD-VN-61's three prong arcs, atan(3/4) of the turn each, at the
-            # Ø2.3876 free diameter inside the MHA-PD-23 Ø2.413 groove floor.
+            # Ø2.3876 free diameter inside the MHA-PD-23 Ø2.413 groove floor,
+            # plus one R.005 MAX (0.127) floor-corner fillet spandrel, the
+            # (1 - pi/4) r^2 section revolved at its centroid (owner audit
+            # 2026-11-29; farm run 20261129T172818484Z read 0.0172).
             frozenset(("pd-vn-transgear-retaining-ring-1", "pd-transgear-pin-1")): (
                 3.0 * math.atan(0.75) / (2.0 * math.pi)
             )
-            * _annulus_limit(2.413, 2.3876, 0.381),
+            * (
+                _annulus_limit(2.413, 2.3876, 0.381)
+                + (1.0 - math.pi / 4.0)
+                * 0.127**2
+                * 2.0
+                * math.pi
+                * (
+                    2.413 / 2.0
+                    + 0.127 * (10.0 - 3.0 * math.pi) / (3.0 * (4.0 - math.pi))
+                )
+            ),
             **_expected_numbered_pairs(
                 "sh-vn-fillister-screw-91794a055",
                 range(1, 4),
