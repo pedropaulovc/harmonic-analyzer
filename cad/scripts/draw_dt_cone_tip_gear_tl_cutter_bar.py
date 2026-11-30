@@ -212,9 +212,10 @@ VIEW_TURNS = {
 }
 ISO_CENTER = (0.320, 0.200)
 ISO_SCALE = VIEW_SCALE
-# The isometric prints at the sheet scale, so its label carries no scale.
+# The isometric prints at the sheet scale, so its label carries no scale. The
+# 2.50 bar at 2:1 reaches down to about y .143: the label sits under its end.
 ISO_NOTE = "ISOMETRIC VIEW"
-ISO_NOTE_XY = (0.290, 0.150)
+ISO_NOTE_XY = (0.302, 0.132)
 _R = part.BAR_RADIUS
 
 # Front view: BarDia above the bar at 0.6 length from cutting end, length below.
