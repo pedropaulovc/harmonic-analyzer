@@ -796,7 +796,8 @@ feed = "hand"
 
 [[setups.operations]]
 cut_kind = "other"
-instruction = "A strap over {{process.strap_bore_max_fit_in:.4dot}}: measure the MHA-DT-33 collar's bore the same way at each end, C the smaller: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). C under that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: open the collar right through to it (at most {{process.drilled_bore_max_in:.4dot}}) with the adjustable reamer, by hand in the soft jaws as the drum's front below; measure C again."
+instruction = "Only for a strap over {{process.strap_bore_max_fit_in:.4dot}} (otherwise skip): measure the MHA-DT-33 collar's bore the same way at each end and write C, the smaller."
+inspection = "C at least that strap's reading − {{process.mate_ream_under_strap_in:.4dot}}: that journal's cap is C − {{process.journal_drum_clearance_in:.4dot}} in place of {{process.journal_aim_in:.4dot}} (the collar still slides over it). Under: open the collar right through to it (at most {{process.drilled_bore_max_in:.4dot}}) with the adjustable reamer, by hand in the soft jaws as the drum's front below; measure C again."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 feed = "hand"
 

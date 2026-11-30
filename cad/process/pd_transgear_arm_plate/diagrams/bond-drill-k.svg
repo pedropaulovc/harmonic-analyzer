@@ -23,10 +23,10 @@
   <text class="label-halo" x="183.27" y="260.26" text-anchor="middle">6061 spoil block</text>
   <text class="title" x="20" y="44">section across the jaws at K (X0), from the RIGHT end, 4.5 px/mm</text>
   <path class="cutter" d="M378.39 56L378.39 219.4L354.27 233.89L330.16 219.4L330.16 56L338.2 53L346.24 56L354.27 53L362.31 56L370.35 53Z"/>
-  <line class="arrow" x1="308.27" y1="76" x2="308.27" y2="110"/>
+  <line class="arrow" x1="398.39" y1="76" x2="398.39" y2="110"/>
   <text class="label" x="20" y="74">27/64 drill, one plunge, the full diameter</text>
   <text class="label" x="20" y="90">{{process.k_drill_past_mm:in.3dot}} under face A: it leaves .016 for the reamer</text>
-  <line class="leader" x1="250" y1="88" x2="327.27" y2="120"/>
+  <line class="leader" x1="250" y1="98" x2="327.27" y2="120"/>
   <circle class="leader-dot" cx="327.27" cy="120" r="2"/>
   <rect class="clamp" x="520" y="106.53" width="168" height="16.8"/>
   <rect class="clamp" x="520" y="230.01" width="168" height="16.8"/>
