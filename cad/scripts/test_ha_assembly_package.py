@@ -171,8 +171,13 @@ def test_pen_step_cites_the_pen_sheets_screwing_and_pinning_runs():
     step_seven = [head for head in heads if head.rstrip("ABCDEFGHJKLMNPQRSTUVWXYZ") == "7"]
     assert pinned_last == step_seven[-1]
     lines = ha_sheet.step_lines("pen-hung")
-    assert sum(f"MHA-PN-00 STEPS {ha_sheet.PN_SCREWED_STEPS} " in line for line in lines) == 1
-    assert sum(f"MHA-PN-00 STEPS {ha_sheet.PN_PINNED_STEPS} " in line for line in lines) == 1
+    (screwed,) = (
+        i for i, line in enumerate(lines) if f"STEPS {ha_sheet.PN_SCREWED_STEPS} " in line
+    )
+    (pinned,) = (
+        i for i, line in enumerate(lines) if f"STEPS {ha_sheet.PN_PINNED_STEPS} " in line
+    )
+    assert screwed < pinned
 
 
 def test_bar_zero_step_cites_the_measuring_stick_setting_steps():
