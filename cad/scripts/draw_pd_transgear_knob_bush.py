@@ -9,7 +9,7 @@ root print together on solid cut edges.  Datum A tags the shoulder face
 there, and both thrust faces carry their finish under a caption naming the
 part they bear on.  The face view, the ``*Top`` orientation turned a
 quarter, carries the cutting plane and the reamed bore, a circle there: its
-Ø callout (rule 12, the MHA-PD-25 bushing's end view), its perpendicularity
+Ø callout (rule 12: a bore prints where it is a circle), its perpendicularity
 frame to A and its running finish.  Every callout row is authored on the
 part; the sheet reads them back.
 """
