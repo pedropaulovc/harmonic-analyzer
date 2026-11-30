@@ -4,7 +4,7 @@
   <text class="title" x="20" y="22">Setup 5: the key dry-seated, chamfers down; the micrometer over the key and the seat's far side (to scale, 500 px/in)</text>
   <circle class="part-kept" cx="300" cy="190" r="93.95"/>
   <rect class="paper" x="372.55" y="174.38" width="23.4" height="31.25"/>
-  <path class="section" d="M372.55 178.38L376.55 174.38L403.55 174.38L403.55 205.62L376.55 205.62L372.55 201.62Z"/>
+  <path class="part-rest" d="M372.55 178.38L376.55 174.38L403.55 174.38L403.55 205.62L376.55 205.62L372.55 201.62Z"/>
   <rect class="cutter" x="403.55" y="130" width="50" height="120"/>
   <rect class="cutter" x="156.05" y="130" width="50" height="120"/>
   <text class="label" x="463.55" y="150">micrometer spindle on the key's top</text>
