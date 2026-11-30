@@ -42,7 +42,7 @@ checks:
     check: "MHA-PD-17's set screw station leaves the base step"
     kind: wall
     reason: "the tap breaks out of the step's face"
-    source: "owner ruling 2026-11-29 (#3902), video t141/t194: the radial hole is in the base step; the .135 ±.0005 station sits between the thickest flange and the shortest step, its ligaments owner-accepted thin (RV-07, RV-08)"
+    source: "owner ruling 2026-11-29 (#3902), video t141/t194: the radial hole is in the base step; the .135 ±.005 station sits between the thickest flange and the shortest step, its ligaments owner-accepted thin (RV-07, RV-08)"
     basis: worst_case
   - id: C-08
     check: "OWNER_ACCEPTED_SHORTFALLS"
