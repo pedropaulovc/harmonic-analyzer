@@ -92,6 +92,12 @@ deterministic gates on the same plan the traveler prints from:
   recipe asks and an operator comment before each, a single probed work zero
   (`G38.2` then `G10 L20 P1`, spindle off), rapids above the stock top,
   program bounds and keep-out regions.
+- **`drill_entry`** (run by `prechips:<stem>` before any sheet renders)
+  reads the part's geometry (`features.toml` and the face inventory beside its
+  STEP) for drilled holes whose wall is open on one side along them, or whose
+  point meets a curved or inclined face, and refuses the render unless
+  `cad/config/drill-entry.toml` declares the answer and the plan's operation
+  order and tools bear it out (rule T21).
 
 Do not recompute what those checks own: cutting speeds and chip load,
 deflection, vise or chuck holding, machine travel, pecking, gauge resolution
@@ -105,7 +111,9 @@ and tape bond strength is not gated; judge it under rule T3. Rigidity is not
 gated either: `vise_holding`, `lathe_holding`, `milling_deflection` and
 `turning_deflection` screen the grip and the plan's declared beam or cuts
 statically, and never judge whether the work is supported and held where it
-is cut; rule T9 (Rigidity) asks that of every setup.
+is cut; rule T9 (Rigidity) asks that of every setup. Nor is drill entry
+pecking: `drill_entry` sees the geometry, not the printed sheet, so rule T21
+still asks of every hole whether the sheet's route drills it in solid.
 
 ---
 
@@ -662,3 +670,39 @@ on the sheet image:
   pass of a multi-pass face (one pass and the stepover arrow suffice), the
   same fixture labelled again in every later picture, dimensions the
   setup's text does not use.
+
+### Rule T21 — Every drill cuts in solid and enters square
+
+Owner 2026-11-29, on MHA-PD-22: "this should have been caught by machinist
+review". Its Setup 2 drilled the #53 for the .0615 flat-pin hole at .118 from
+the #11 bore Setup 1 had already drilled: .118 − .0595/2 = .088, under the
+bore's .0955 radius, so the hole broke into the bore along its whole length,
+the drill ran toward it and the reamer followed the wandered hole. The sheet
+said the hole "breaks into the bore" and cleared the slivers at the bench; it
+never answered it.
+
+A twist drill is steered by its point and steadied by its margins all round.
+For every drilled, reamed and tapped hole, in route order, work out from the
+printed sizes and positions what is already cut when it is drilled:
+
+- **Open side (blocker):** the hole runs beside a hole, bore, slot or edge an
+  earlier op cut, close enough that its wall is open on one side along its
+  length (centre distance less the drill's radius is under that hole's
+  radius, or the drill's radius is over its distance to the edge). The drill
+  and any reamer after it run toward the opening. The sheet answers it, and
+  its op order and tools carry the answer out: the hole drilled first, in
+  solid, before what it breaks into (the larger tool then crosses it);
+  what it breaks into filled with a snug plug of a free-cutting material
+  (brass or aluminium rod, never a hardened pin) that the drill cuts
+  through; an end mill or boring bar instead of a drill; or an owner ruling
+  quoted with its date. A larger drill crossing an earlier small hole, and a
+  hole exiting into a bore through its axis, are not this.
+- **Sloped entry (blocker):** the point first meets a curved face (a cross
+  hole in a round, a set-screw hole in an O.D.), a corner or a face inclined
+  to the hole, with no centre-drill spot on that point, or no flat milled
+  square to the hole where the slope is too steep for a spot, before it.
+
+The reviewer states both features, their printed sizes and positions, the
+arithmetic, the op that cut the earlier feature, the op that drills and the
+answer printed (or its absence). Words that only describe the hazard ("it
+breaks into the bore", "clear the breakthrough slivers") are not an answer.

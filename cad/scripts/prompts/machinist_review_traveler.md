@@ -80,6 +80,24 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      sparing `SHARP` edges, or printed text contradictions (such as leaving a
      plug in a relief bore while drilling through into it, or a hands-in step
      at an `M0` the sheet does not say is retracted with the spindle off).
+   - **Drill entry — mandatory, every drilled, reamed or tapped hole (rule
+     T21):** in route order, ask what the route has already cut when each
+     hole is drilled, from the printed sizes and positions (the setup text,
+     the `Datum` row, the pictures and the companion drawing). Work the
+     arithmetic: centre distance from each earlier hole, bore or slot less the
+     drill's radius, against that feature's radius; the drill's distance to
+     each edge, against its radius. Where the wall is open on one side along
+     the hole (it breaks into what an earlier op cut), the drill runs toward
+     the opening and a reamer after it follows the wandered hole: a blocker
+     unless the sheet prints the answer and its op order carries it out (the
+     hole drilled first in solid, a free-cutting plug filling what it breaks
+     into, an end mill or boring bar instead of a drill, an owner ruling). A
+     sheet that says a hole "breaks into" an earlier hole, or clears
+     "breakthrough slivers" from it, is telling you this happened, not
+     answering it. A larger drill crossing an earlier small hole, or a hole
+     exiting into a bore through its axis, is not this. Where the point first
+     meets a curved face, a corner or an inclined face, a spot or a flat
+     must come first. State both ops, the printed numbers and the result.
    - **Rigidity — mandatory, every machining setup (rule T9, Rigidity):**
      the build gates screen the grip and the plan's declared beam
      statically; they do not judge rigidity, so you must, from the printed
@@ -182,7 +200,8 @@ DO NOT ASK FOR
   posted depths and retract heights (`prechips` and `cam:<stem>` check these,
   traveler guidelines "Division of labour"). Still report any printed step
   that contradicts itself, the drawing or a safe stop, and always answer the
-  Rigidity question: the gates' holding and deflection numbers do not.
+  Rigidity and Drill entry questions: the gates' holding, deflection and
+  pecking numbers do not.
 - **Posted G-code internals:** do not ask for raw G-code listings, line
   numbers, lead-in/ramp coordinates, zigzag pass counts, safe-Z numbers or CAM
   simulations on the sheet.

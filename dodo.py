@@ -3970,6 +3970,9 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
             str(
                 (REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml").resolve()
             ),
+            # test_drill_entry checks every drill-entry declaration against
+            # its plan.
+            str((REPO_ROOT / "cad" / "config" / "drill-entry.toml").resolve()),
             # test_check_register reads every check and necessity register.
             *(
                 str(path.resolve())
@@ -4481,6 +4484,9 @@ def _prechips_task(stem: str) -> dict[str, Any]:
             str(
                 (REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml").resolve()
             ),
+            # The render refuses an undeclared drill-entry hazard, or a
+            # declaration its plan does not bear out (drill_entry.check).
+            str((REPO_ROOT / "cad" / "config" / "drill-entry.toml").resolve()),
             *_executed_closure(cmd),
         }),
         "task_dep": [f"package:manifest:{part}" for part in parts],
