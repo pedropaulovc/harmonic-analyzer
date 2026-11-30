@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the Ø.500 x .45 brass piece (process.bush_dia_in, process.bush_length_in; 150 x 135 px) in the 3-jaw on .25 (process.bush_grip_in, 75 px), .20 out of the jaw fronts (process.bush_out_in, 60 px); the jaws drawn .25 long and the chuck's body behind them schematic (their sizes are not on record). The nick at jaw 1 filed on the rim. The AR tool schematic (not on record), its point on the face. The hole drilled and tapped later in the setup is not drawn (the tap's picture shows it). -->
+  <!-- To scale, 300 px/in, from above (the cross-slide at the bottom): the Ø.500 brass piece (process.bush_dia_in) sawn .55 and drawn faced to its .45 length (process.bush_length_in; 150 x 135 px) in the 3-jaw on .25 (process.bush_grip_in, 75 px), .20 out of the jaw fronts once faced (process.bush_out_in, 60 px); the jaws drawn .25 long and the chuck's body behind them schematic (their sizes are not on record). The nick at jaw 1 filed on the rim. The AR tool schematic (not on record), its point on the face. The hole drilled and tapped later in the setup is not drawn (the drill and the tap have their own pictures). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the brass piece's end in a light skim (to scale, 300 px/in)</text>
+  <text class="title" x="20" y="22">Setup 1, Op 10: the AR tool faces the brass piece's end to length in light skims (to scale, 300 px/in)</text>
   <rect class="fixture-vise" x="234" y="70" width="56" height="260"/>
   <rect class="part-kept" x="290" y="125" width="135" height="150"/>
   <rect class="clamp" x="290" y="91" width="75" height="34"/>
@@ -13,15 +13,15 @@
   <line class="dims" x1="365" y1="70" x2="425" y2="70"/>
   <line class="dims" x1="365" y1="62" x2="365" y2="78"/>
   <line class="dims" x1="425" y1="62" x2="425" y2="78"/>
-  <text class="label" x="433" y="56">{{process.bush_out_in:.2dot}} out of the jaw fronts</text>
-  <text class="label" x="489" y="384">AR, a light skim</text>
+  <text class="label" x="433" y="56">{{process.bush_out_in:.2dot}} out of the jaw fronts, faced</text>
+  <text class="label" x="489" y="384">AR, light skims</text>
   <line class="leader" x1="487" y1="380" x2="443" y2="340"/>
   <circle class="leader-dot" cx="443" cy="340" r="2"/>
   <text class="label" x="520" y="120">the nick filed on the rim in line with</text>
   <text class="label" x="520" y="136">jaw 1: the bush goes back in with it there</text>
   <line class="leader" x1="518" y1="124" x2="423" y2="129"/>
   <circle class="leader-dot" cx="423" cy="129" r="2"/>
-  <text class="label" x="20" y="384">3-jaw on {{process.bush_grip_in:.2dot}} of the Ø{{process.bush_dia_in:.2dot}} x {{process.bush_length_in:.2dot}} brass piece</text>
+  <text class="label" x="20" y="384">3-jaw on {{process.bush_grip_in:.2dot}} of the Ø{{process.bush_dia_in:.2dot}} brass piece, faced {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long</text>
   <line class="leader" x1="120" y1="372" x2="328" y2="305"/>
   <circle class="leader-dot" cx="328" cy="305" r="2"/>
 </svg>

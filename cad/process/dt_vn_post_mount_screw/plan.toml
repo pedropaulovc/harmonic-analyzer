@@ -187,10 +187,10 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the piece's end square in light skims until it is {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long, calipered between skims with the spindle stopped. Then file a nick on its rim in line with jaw 1: the bush goes back into the chuck with the nick at jaw 1 every time."
+instruction = "Face the sawn end square in light skims to {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long: between skims, stop the spindle, slack the jaws, draw the piece out and caliper it across both faces, then push it back to {{process.bush_grip_in:.2dot}} in the jaws and close them. Then file a nick on its rim in line with jaw 1: the bush always goes back with the nick at jaw 1."
 rpm = 1200
-feed = "by hand, light skims, dry"
-inspection = "Bush {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long (calipers). Long: another skim. Short: saw another piece and start again."
+feed = "cross-slide handwheel, light skims, dry"
+inspection = "Bush {{process.bush_length_min_in:.2dot}}–{{process.bush_length_max_in:.2dot}} long (calipers, out of the jaws). Long: another skim. Short: saw another piece and start again."
 gauge_checks = "other"
 cut_diameter_mm = "{{process.bush_dia_mm}}"
 
@@ -212,6 +212,7 @@ tool = "drill-7"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Drill #7 right through the piece from the tailstock in one steady feed (it is under 2.5 diameters deep), backing out once if chips pack."
+diagram = { file = "diagrams/bush-drill.svg", alt = "To scale: the #7 drill from the tailstock right through the brass piece in the 3-jaw on {{process.bush_grip_in:.2dot}}, its full diameter just past the back face, in the chuck's bore." }
 rpm = 2000
 feed = "tailstock quill by hand, light and steady, dry"
 cut_diameter_mm = 5.1054
