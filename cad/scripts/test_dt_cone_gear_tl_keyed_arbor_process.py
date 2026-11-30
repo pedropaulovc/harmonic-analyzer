@@ -132,6 +132,10 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("rough_width_mm", 1.55, "rough_width_mm"),
         ("wall_width_step_in", 0.001, "wall_width"),
         ("em_one_projection_mm", 10.0, "em_one_projection_mm"),
+        ("centre_touch_z_mm", 2.0, "centre_touch_z_mm"),
+        ("centre_touch_y_mm", 4.9, "centre_touch_y_mm"),
+        ("centre_touch_y_mm", 5.8, "centre_touch_y_mm"),
+        ("centre_far_y_mm", 10.6, "centre_far_y_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
