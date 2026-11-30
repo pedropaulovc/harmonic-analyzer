@@ -24,6 +24,10 @@ hours_actual: 0
 - PM-1127VF-LB manufacturer manual: unresolved pending build-year/nameplate
   verification and a matching manufacturer manual. Use the
   [shop directory](../../cad/process/shop/) for installed equipment.
+- `references/pm-1127vf-lb-manual/`, a copy of the archived 2015 DC-motor
+  edition below, with page text. Applicability to the installed VFD lathe is
+  unconfirmed. Its headstock plate reads belt A 70-380 rpm and belt B
+  380-2200 rpm. The manual gives 50-850 and 110-1800 rpm.
 - `references/jet-bd-920n-operators-manual.pdf`, historical reference for the former JET only
 - `cad/docs/machining-dfm.md` (the fragile-feature list is the hazard list)
 
