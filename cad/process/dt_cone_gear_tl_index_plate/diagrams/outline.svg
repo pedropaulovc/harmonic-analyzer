@@ -2,9 +2,9 @@
   <!-- Plan, fixed jaw at the top, 2.5 px/mm: G54 X0 at x 90.0, Y0 at y 80.0, +Y up the page. The OD's slot (Ø3.94 + 2 x .25) cut; the four tabs .12 wide at 0, 90, 180 and 270 degrees. The 1/4 end mill on its last level, hopping the tab toward the fixed jaw (90 degrees) at Z-.20, its centre on the path r 2.0950 (outline_path_r_mm). Section across the jaws at X 63.5, 3.5 px/mm, fixed jaw at the right (Y0 at x 600.0, the bed at y 280.0): the slot at both ends of the plane, the tab toward the fixed jaw under the end mill, the one toward the moving jaw not yet reached by the last level. -->
   <rect class="paper" x="0" y="0" width="760" height="780"/>
   <text class="title" x="20" y="22">Setup 2: dt-cone-gear-tl-index-plate-03-outline's last level, over the tab toward the fixed jaw (plan 2.5 px/mm; section 3.5 px/mm)</text>
-  <rect class="fixture-vise" x="50.41" y="56" width="396.68" height="24"/>
+  <rect class="clamp" x="50.41" y="56" width="396.68" height="24"/>
   <text class="label-on-clamp" x="60.41" y="73">fixed jaw (Y0)</text>
-  <rect class="fixture-vise" x="50.41" y="397.5" width="396.68" height="24"/>
+  <rect class="clamp" x="50.41" y="397.5" width="396.68" height="24"/>
   <text class="label-on-clamp" x="60.41" y="414.5">moving jaw</text>
   <rect class="part-waste" x="90" y="80" width="317.5" height="317.5"/>
   <rect class="hidden" x="58.25" y="83.97" width="381" height="309.56"/>
@@ -166,8 +166,8 @@
   <text class="label" x="480" y="250">four tabs, .12 wide, left at the</text>
   <text class="label" x="480" y="266">plate's left, right, back and front</text>
   <text class="title" x="40" y="470">Across the jaws at X 2.5000 (the plate's centre), fixed jaw at the right</text>
-  <rect class="fixture-vise" x="85.5" y="542.69" width="70" height="157.31"/>
-  <rect class="fixture-vise" x="600" y="542.69" width="70" height="157.31"/>
+  <rect class="clamp" x="85.5" y="542.69" width="70" height="157.31"/>
+  <rect class="clamp" x="600" y="542.69" width="70" height="157.31"/>
   <text class="label-on-clamp" x="635" y="558.69" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="120.5" y="558.69" text-anchor="middle">moving</text>
   <line class="dims" x1="65.5" y1="700" x2="690" y2="700"/>

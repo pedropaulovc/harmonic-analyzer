@@ -2,8 +2,8 @@
   <!-- Section across the jaws at X 63.5 mm (the plate's centre), 3.5 px/mm, fixed jaw at the right: Y0 at x 600.0, the vise bed at y 280. The #31 holes this plane cuts (model Y of RING_PCDS/2 for the 57, 51 and 24 circles, and -RING_PCDS[24]/2) drilled; the 15/64 drill through mount hole 2 (MOUNT_PCD/2 below the centre), its full diameter 0.5 mm into the spoil plate. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">Setup 2: the 15/64 drill through the screw hole on the moving jaw's side (section, 3.5 px/mm)</text>
-  <rect class="fixture-vise" x="85.5" y="122.69" width="70" height="157.31"/>
-  <rect class="fixture-vise" x="600" y="122.69" width="70" height="157.31"/>
+  <rect class="clamp" x="85.5" y="122.69" width="70" height="157.31"/>
+  <rect class="clamp" x="600" y="122.69" width="70" height="157.31"/>
   <text class="label-on-clamp" x="635" y="138.69" text-anchor="middle">fixed</text>
   <text class="label-on-clamp" x="120.5" y="138.69" text-anchor="middle">moving</text>
   <line class="dims" x1="65.5" y1="280" x2="690" y2="280"/>

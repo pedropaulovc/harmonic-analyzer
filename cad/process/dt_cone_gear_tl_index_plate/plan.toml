@@ -324,7 +324,7 @@ milling_cuts = [
 
 [[setups.operations]]
 instruction = "When the file has ended, spindle stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
-inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}}. Under: op 130, then read again. Over: the plate would shake on the hub: scrap it and saw another blank (Setup 1)."
+inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: op 130, then read again. Over: scrap it and saw another blank (Setup 1)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
 [[setups.operations]]
@@ -364,7 +364,7 @@ machine_kind = "other"
 title = "Bench: saw the tabs, deburr, inspect"
 machine = "Bench, bench vise"
 indexing = "none"
-diagram = { file = "diagrams/tabs.svg", alt = "From above: the blank level in the bench vise, one edge of its frame in the jaws, front face up; the plate inside the frame on its four tabs; the hacksaw's blade, upright in the slot against the plate's edge at the tab on the right, its strokes along the slot." }
+diagram = { file = "diagrams/tabs.svg", alt = "From above: the blank level in the bench vise, front face up, the frame's edge nearest the tab being sawn in the jaws; the plate inside the frame on its four tabs; the hacksaw's blade, upright in the slot against the plate's edge at that tab, its strokes along the slot." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -374,7 +374,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "One edge of the blank's frame in the bench vise, the blank level, front face up. Saw through each tab with the blade upright in the slot against the plate's edge, short strokes along the slot, cutting down; never pry. Turn the blank in the vise to reach each tab; hold the plate as the last one parts."
+instruction = "The frame's edge nearest the tab in the bench vise, the blank level, front face up: the tab .53 in from the jaws. Saw through the tab with the blade upright in the slot against the plate's edge, short strokes along the slot, cutting down; never pry. Re-grip by the edge nearest each tab in turn; hold the plate as the last one parts."
 
 [[setups.operations]]
 speed_kind = "other"
