@@ -26,9 +26,9 @@
 # the 2026-11-21 Presto Black PC9 ruling. The last setup blackens the block
 # with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
 # (cad/config/shop-equipment/ consumables.oxpho-blue, which cites them), then
-# oils it; the gloves, apron and goggles are on hand
-# (consumables.chemical-gloves-eye-protection); the #0 steel wool, alcohol and
-# cotton swabs are to buy (none on record).
+# oils it; the gloves, apron, goggles, #0 steel wool, alcohol and cotton swabs are
+# on hand (consumables.chemical-gloves-eye-protection, steel-wool-0,
+# denatured-alcohol, cotton-swabs).
 #
 # Why this order: a face can only be faced across the jaws when it is up, and
 # side-milled faces would leave sawn lips at the gripped ends. Each face is

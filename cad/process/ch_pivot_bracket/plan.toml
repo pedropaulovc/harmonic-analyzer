@@ -27,8 +27,8 @@
 # Black PC9 ruling. The last setup blackens the bracket with it by the
 # maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
 # (cad/config/shop-equipment/ consumables.oxpho-blue, which cites them), then
-# oils it; the gloves, apron and goggles are on hand; the #0 steel wool, alcohol and
-# cotton swabs are to buy (none on record).
+# oils it; the gloves, apron, goggles, #0 steel wool, alcohol and cotton swabs are
+# on hand.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,

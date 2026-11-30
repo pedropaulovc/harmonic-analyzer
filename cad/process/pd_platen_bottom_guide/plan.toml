@@ -16,7 +16,7 @@
 # ends to the length with the cutter's side, spot and drill the four #43
 # holes through (pd-platen-bottom-guide-05-ends-drill), tap each by hand (pd-platen-bottom-guide-06-tap-1 to pd-platen-bottom-guide-09-tap-4); bench deburr and
 # inspect; black oxide + oil, in the shop with Brownells Oxpho-Blue (owner
-# ruling 2026-11-28; its supplies are to buy).
+# ruling 2026-11-28).
 # The heavy depth removal (.369) is split .175 off the front and .194 off
 # the rear, and the height's .126 .050/.076, so the cold-finished bar's skin
 # comes off both sides of each pair and the rail stays straight.
@@ -50,14 +50,14 @@
 # 10.85 + .125 kerf (5.5 in over) [INFERENCE: CH-07/CH-08 blanks under 1.50].
 #
 # Flagged, not owned: the spiral-point #4-40 tap (owner ruling 2026-11-20,
-# #2427; shop-equipment tools.tap-4-40-spiral-point, to_order); the black
-# oxide's #0 steel wool, alcohol and cotton swabs (none on record). Owner
+# #2427; shop-equipment tools.tap-4-40-spiral-point, to_order). Owner
 # (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is acceptable as
 # the drawing's black oxide, replacing the 2026-11-21 Presto Black PC9
 # ruling. Setup 8 follows its maker's sheet 076-200-546, "To Re-Blue Entire
 # Gun", steps 1-7 (shop-equipment consumables.oxpho-blue), then the oil, the
-# drawing's "+ oil"; the gloves, apron and goggles are on hand
-# (consumables.chemical-gloves-eye-protection).
+# drawing's "+ oil"; the gloves, apron, goggles, #0 steel wool, alcohol and
+# cotton swabs are on hand (consumables.chemical-gloves-eye-protection,
+# steel-wool-0, denatured-alcohol, cotton-swabs).
 #
 # Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
 # the shop's standing page prints its touch and loads it). The Z plate stays

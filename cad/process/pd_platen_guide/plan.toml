@@ -19,8 +19,7 @@
 # (pd-platen-guide-05-ends-drill), tap each by hand (pd-platen-guide-06-tap-1 to pd-platen-guide-14-tap-9); Setup 7 U down on taller stacks
 # (7/8 + 1/2 + the set's 5/32 shim, 1 17/32 in: the last level clears the jaw
 # tops by the shop's floor), face the top to the height (pd-platen-guide-15-height); bench deburr and inspect; black oxide
-# + oil, in the shop with Brownells Oxpho-Blue (owner ruling 2026-11-28;
-# its supplies are to buy).
+# + oil, in the shop with Brownells Oxpho-Blue (owner ruling 2026-11-28).
 # Why the holes come before the height: at the finished .29 the tap row
 # (.140 from U, its thread .056 each side) leaves .079 to either edge, less
 # than a 1/8 in parallel; at the rough .345 the one stack under the top's
@@ -51,14 +50,14 @@
 #
 # Flagged, not owned: the 3/8 x 1/2 bar (above); the spiral-point #4-40
 # tap (owner ruling 2026-11-20, #2427; shop-equipment
-# tools.tap-4-40-spiral-point, to_order); the black oxide's #0 steel wool,
-# alcohol and cotton swabs (none on record). Owner (Pedro) ruling
+# tools.tap-4-40-spiral-point, to_order). Owner (Pedro) ruling
 # 2026-11-28: Brownells Oxpho-Blue (on hand) is acceptable as the drawing's
 # black oxide, replacing the 2026-11-21 Presto Black PC9 ruling. Setup 9
 # follows its maker's sheet 076-200-546, "To Re-Blue Entire Gun", steps 1-7
 # (shop-equipment consumables.oxpho-blue), then the oil, the drawing's
-# "+ oil"; the gloves, apron and goggles are on hand
-# (consumables.chemical-gloves-eye-protection).
+# "+ oil"; the gloves, apron, goggles, #0 steel wool, alcohol and cotton
+# swabs are on hand (consumables.chemical-gloves-eye-protection,
+# steel-wool-0, denatured-alcohol, cotton-swabs).
 #
 # Zeroing: every X/Y and Z zero is the 3D probe (cnc.toml cnc.touch-probe;
 # the shop's standing page prints its touch and loads it). The Z plate stays

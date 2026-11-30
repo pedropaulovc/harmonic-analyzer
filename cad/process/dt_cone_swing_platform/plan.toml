@@ -92,8 +92,7 @@
 # bought part). For the REF branch's assembly: the steel shim washer
 # assortment, 1/4 ID x 3/8 OD, .001 steps (fixtures.shim-washers-1-4-id-
 # arbor-19, Precision Brand 25100, to_order; #3363). Before Setup 1: the
-# 48 in steel rule (tools.steel-rule-48, to_order). Before Setup 6: the #0
-# steel wool, alcohol and cotton swabs (none on record).
+# 48 in steel rule (tools.steel-rule-48, to_order).
 #
 # Black oxide: the drawing's finish, matte black oxide, oil sealed (the
 # #52 hole bare, oiled: made after it). Owner (Pedro) ruling 2026-11-28:
@@ -101,8 +100,9 @@
 # replacing the 2026-11-21 Presto Black PC9 ruling. Setup 6 blackens the
 # platform with it by the maker's sheet 076-200-546, "To Re-Blue Entire Gun",
 # steps 1-7 (cad/config/shop-equipment/ consumables.oxpho-blue, which cites
-# them), then oils it; the gloves, apron and goggles are on hand
-# (consumables.chemical-gloves-eye-protection).
+# them), then oils it; the gloves, apron, goggles, #0 steel wool, alcohol and
+# cotton swabs are on hand (consumables.chemical-gloves-eye-protection,
+# steel-wool-0, denatured-alcohol, cotton-swabs).
 #
 # Spoil plate: the freed 1/2 x 6 x 18 in 6061 bar (stock.6061-flat-1-2x6-
 # 18in, on hand), whole, its top the Z0 of Setups 3-4; it keeps its holes
