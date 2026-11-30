@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 110 px/in. Top: from above (+X right, +Y up), the arbor between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), its Ø.61 grip centred along them (2.28 in from their left side), X0 the thread end, Y0 the axis; the three passes of the 1/4 end mill over the flat (X-1.690 to -1.290) and the neck, dashed, the pass direction arrowed. Bottom: from the front (looking +Y), the arbor on the 1 in parallel on edge (4 in long, centred under the grip), the 1/4 end mill at Z+.067 over the grip, its end a shallow arc 12 % deep, drawn short to a break line (1.00 out of the collet), Z0 the seat's top; the fixed jaw's top behind, .2765 over Z0. -->
+  <!-- Hand picture, to scale at 110 px/in. Top: from above (+X right, +Y up), the arbor between the PM 6 in vise's jaws (their full 6.25 in length, schematic depth), its Ø.61 grip centred along them (2.28 in from their left side), X0 the thread end, Y0 the axis; the 1/4 end mill on the first of its three passes over the flat (X-1.690 to -1.290), the pass direction and the .16 stepover arrowed. Bottom: from the front (looking +Y), the arbor on the 1 in parallel on edge (4 in long, centred under the grip), the 1/4 end mill at Z+.067 over the grip, its end a shallow arc 12 % deep, drawn short to a break line (1.00 out of the collet), Z0 the seat's top; the fixed jaw's top behind, .2765 over Z0. -->
   <rect class="paper" x="0" y="0" width="760" height="560"/>
   <text class="title" x="20" y="22">Setup 4, dt-cone-gear-tl-keyed-arbor-01-flat T1: the 1/4 end mill at the witness flat's plane (to scale, 110 px/in)</text>
   <rect class="clamp" x="21.51" y="78.45" width="687.28" height="33"/>
@@ -8,11 +8,9 @@
   <text class="label-on-clamp" x="27.51" y="193.55">moving jaw</text>
   <path class="part-kept" d="M600 131.41L548.58 131.41L548.58 135.1L541.7 135.1L541.7 129.88L520.8 129.88L520.8 124.33L497.7 124.33L497.7 126.3L495.5 126.3L495.5 117.78L458.1 117.78L458.1 111.45L272.2 111.45L272.2 178.55L458.1 178.55L458.1 172.22L495.5 172.22L495.5 163.7L497.7 163.7L497.7 165.67L520.8 165.67L520.8 160.12L541.7 160.12L541.7 154.9L548.58 154.9L548.58 158.59L600 158.59Z"/>
   <rect class="part-removed" x="414.1" y="126.6" width="44" height="36.81"/>
-  <path class="hidden" d="M476.8 162.6L427.85 162.6"/>
-  <path class="hidden" d="M476.8 145L427.85 145"/>
-  <path class="hidden" d="M476.8 127.4L427.85 127.4"/>
   <circle class="cutter" cx="427.85" cy="162.6" r="13.75"/>
   <line class="arrow" x1="473.5" y1="172.5" x2="429.5" y2="172.5"/>
+  <line class="arrow" x1="468" y1="162.6" x2="468" y2="142.8"/>
   <text class="datum-label" x="604" y="101">X0</text>
   <line class="datum" x1="600" y1="105.4" x2="600" y2="123"/>
   <path class="part-kept" d="M600 387.1L548.58 387.1L548.58 390.78L541.7 390.78L541.7 385.56L520.8 385.56L520.8 380.01L497.7 380.01L497.7 381.98L495.5 381.98L495.5 373.45L458.1 373.45L458.1 367.13L272.2 367.13L272.2 434.23L458.1 434.23L458.1 427.91L495.5 427.91L495.5 419.38L497.7 419.38L497.7 421.35L520.8 421.35L520.8 415.81L541.7 415.81L541.7 410.58L548.58 410.58L548.58 414.26L600 414.26Z"/>

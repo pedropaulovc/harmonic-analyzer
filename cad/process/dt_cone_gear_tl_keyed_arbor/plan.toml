@@ -216,8 +216,9 @@ probe_radius_mm = 1.395
 # Rough Y0 (and Z0 over it): the fixed jaw's face stands the grip's nominal
 # radius from the axis, so Y0 is off by up to half the grip's band.
 probe_y_mm = 6.352
-# Y0 to the keyseat's .0005 centring (the kit's clock stack,
-# dt_cone_gear_tl_arbor_clock_stack.CUTTER_CENTRING): two touches on the
+# Y0 to the keyseat's centring (the kit's clock stack,
+# dt_cone_gear_tl_arbor_clock_stack: KEYSEAT_PROBE_AGREEMENT .0002, so
+# KEYSEAT_CENTRING .0001, half of it): two touches on the
 # seat's sides, at Z-.0900, where the 1/8 ball (3.18 mm, the owner's
 # gauges.touch-probe-3d) fits between the seat and the jaw; lowered at
 # Y∓.2175 in the rough frame, the far side at Y.4098 after the near touch
@@ -227,6 +228,8 @@ probe_ball_dia_mm = 3.18
 centre_touch_z_mm = -2.286
 centre_touch_y_mm = 5.5245
 centre_far_y_mm = 10.4089
+# Op 190's check: the two side readings equal and opposite within this.
+probe_agreement_in = 0.0002
 # X0: the ball touches the thread end .07 off the axis (outside the centre
 # hole's .0375 radius, inside the thread's root).
 probe_x_offset_y_mm = 1.778
@@ -499,17 +502,29 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.arbor_lengt
 instruction = "Stand the parallel; lay the arbor on it, grip end left, the grip centred along the jaws; close the vise, tapping the grip down onto the parallel."
 
 [[setups.operations]]
-instruction = "`G54` rough Y0, and Z0: 3D probe."
-instruction_detailed = "Y: the 3D probe's ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (the grip's nominal .305 radius less the probe's .0549; Op 190 centres it). Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+instruction = "`G54` rough Y0, and Z0: 3D probe in (console `M6 T99`)."
+instruction_detailed = "3D probe in (console `M6 T99`), spindle off. Y: its ball .10 below the jaw tops between the jaws, about .5 past the thread end: touch the fixed jaw's face toward +Y: `G10 L20 P1 Y{{process.probe_y_mm:in.4dot}}` (the grip's nominal .305 radius less the probe's .0549; Op 190 centres it). Raise clear of the jaws; MDI `G0 Y0`; over the seat's middle, touch its top: `G10 L20 P1 Z0`."
+tool = "probe"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
 
 [[setups.operations]]
 instruction = "`G54` X0 the thread end: 3D probe."
 instruction_detailed = "Raise; jog the ball to about .2 past the thread end, MDI `G0 Y{{process.probe_x_offset_y_mm:in.4dot}}`, then down to `G0 Z-.1880` (the axis's height, the ball off the centre hole). Touch the thread end toward −X: `G10 L20 P1 X{{process.probe_radius_mm:in.4dot}}`. Raise."
+tool = "probe"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
 
 [[setups.operations]]
 instruction = "`G54` Y0 the seat's axis: two touches on its sides, Y0 at the midpoint."
 instruction_detailed = "MDI `G0 X-.8000 Y-{{process.centre_touch_y_mm:in.4dot}}`, then down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`: the ball beside the seat, clear of the moving jaw. Touch the seat toward +Y: `G10 L20 P1 Y0`. Raise to `G0 Z.1000`; MDI `G0 Y{{process.centre_far_y_mm:in.4dot}}`, down to `G0 Z{{process.centre_touch_z_mm:in.4dot}}`; touch toward −Y: `G10 L20 P1 Y(half the DRO's work Y)`. Raise."
-inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within .0005. Not: centre again."
+inspection = "Touch both sides again, lowered at Y-{{process.centre_touch_y_mm:in.4dot}} and Y{{process.centre_touch_y_mm:in.4dot}}: the two readings equal and opposite within {{process.probe_agreement_in:.4dot}} (the DRO reads .0001). Not: centre again."
+tool = "probe"
+speed_kind = "other"
+drilling = "none"
+sizing = "other"
 gauge_checks = "other"
 
 [[setups.operations]]
