@@ -11,7 +11,7 @@
   <path class="cutter" d="M590 162.5L275 162.5L215 170.5L215 229.5L275 237.5L590 237.5Z"/>
   <rect class="cutter" x="590" y="171" width="25" height="58"/>
   <rect class="cutter" x="615" y="110" width="16" height="180"/>
-  <path class="fixture-vise" d="M631 200L668 182L740 182L740 218L668 218Z"/>
+  <path class="cutter" d="M631 200L668 182L740 182L740 218L668 218Z"/>
   <line class="datum" x1="425" y1="150" x2="425" y2="250"/>
   <line class="arrow" x1="700" y1="160" x2="650" y2="160"/>
   <text class="label" x="440" y="300">pencil mark: stop when it</text>

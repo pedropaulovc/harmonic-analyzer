@@ -57,7 +57,6 @@ standing = true
 title = "This job"
 rows = [
   ["As bought", "The screw's thread, slot, head and length are left as bought: only the head's under-head edge is cut here. The screw is threaded right up to the head."],
-  ["The thread", "No jaw ever touches the screw: it is held by its own thread in a brass bush tapped 1/4-20 (Setup 1), and the jaws grip the bush."],
   ["Cut to fit", "Each screw is cut to its own hole at MHA-DT-00 (the drawing's note 1), not on this traveler."],
 ]
 
@@ -238,7 +237,7 @@ speed_kind = "other"
 tool = "tap"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off, in its lowest back-gear range so the chuck is stiff to turn. Pencil-mark the tap {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
+instruction = "Spindle off. Pencil-mark the tap {{process.tap_mark_in:.2dot}} above the top of its lead and fit it in the T-handle tap wrench (centre hole in its top); the MT3 dead centre in the tailstock, its point in the wrench's centre hole to keep the tap on axis."
 feed = "by hand, T-handle tap wrench"
 fluid = "copper_alloys.tap"
 
@@ -281,11 +280,11 @@ speed_kind = "spindle"
 tool = "al"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°, parallel to the chamfer: its feed runs out from the axis and toward the tailstock. Spindle stopped: rock the chuck by hand to see the insert and holder clear the bush and the jaws. Spindle running: from the under-head face just inside the edge, feed the compound out past the head Ø; between passes move the carriage .002 toward the head, to a {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45° chamfer, aiming at {{cad.head_chamfer_in:.3dot}}."
+instruction = "Compound at 45°, its feed running out from the axis toward the tailstock. Spindle stopped, rock the chuck by hand: the insert and holder clear the bush and the jaws. Spindle running: touch the nose on the under-head edge and zero the carriage dial. Feed the compound out past the head Ø, the carriage .002 toward the head between passes, until the dial reads {{cad.head_chamfer_in:.3dot}}."
 settings = "lathe-al-1018"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.head_dia_ref}}"
-inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}}–{{cad.head_chamfer_max_in:.3dot}} × 45°, spindle stopped: the leg is half of the head Ø less the flat (the calipers' jaws flat on the under-head face either side of the shank, closed onto the chamfer). Small: another light pass; over {{cad.head_chamfer_max_in:.3dot}}: scrap the screw; make another."
+inspection = "Chamfer {{cad.head_chamfer_min_in:.3dot}} min × 45°: the leg is the carriage dial's move from the first touch, {{cad.head_chamfer_min_in:.3dot}} or more; an even ring all round the head.\nStop: Under: another .002 pass."
 gauge_checks = "other"
 
 [[setups.operations]]

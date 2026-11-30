@@ -858,7 +858,17 @@ inspection = "The shoulder enters the full depth by hand (drawing: MHA-DT-VN-52 
 gauge_checks = "other"
 
 [[setups.operations]]
-instruction = "Shoulder refused: blow out the chips and wet the bore with {{fluid.ream}}; Console `M6 T6` (the same reamer). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`, `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`. Try it again."
+speed_kind = "spindle"
+tool = "reamer"
+drilling = "none"
+sizing = "other"
+fluid = "ream"
+rpm = 600
+feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
+milling_cuts = [
+  { name = "pivot re-ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 600, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = 0.0 },
+]
+instruction = "If the shoulder is refused: blow out the chips and wet the bore with {{fluid.ream}}; console `M6 T6` (.2510 reamer, at least {{process.drill_projection_min_mm:in.2f}} out of the chuck; set 600). MDI: `G53 G0 Z0`, `G0 X0 Y0`, `M3 S600`, `G0 Z.5906`, `G1 Z{{process.ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.5906`, `G53 G0 Z0`, `M5`. Then the shoulder again (the op before)."
 
 [[setups.operations]]
 speed_kind = "other"
