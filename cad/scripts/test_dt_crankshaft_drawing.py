@@ -165,24 +165,38 @@ def test_spigot_rim_is_the_shortfall_the_sheet_states() -> None:
     rim = spec.DRIVE_PIN_SPIGOT_RIM_WORST
     assert worst - 0.0254 < rim <= worst
     assert 0.0 < rim < spec.WALL_FLOOR_MM
-    printed = re.search(r"SPIGOT RIM (\.\d{3}) MIN\.", notes.DRIVE_PIN_CALLOUT)
+    # Stated on note 5, which the holes' callout links (rule 7: at most two
+    # lines of words under the callout's size and process lines).
+    rim_note = notes.DRIVE_PIN_RIM_NOTE
+    printed = re.fullmatch(r"5\. DRIVE-PIN HOLE TO SPIGOT RIM (\.\d{3}) MIN\.", rim_note)
     assert printed
     assert float(printed.group(1)) * 25.4 == pytest.approx(rim)
+    assert rim_note in notes.SHEET_NOTES.splitlines()
+    assert notes.DRIVE_PIN_CALLOUT.splitlines()[-1] == "SEE NOTE 5"
+    assert "SPIGOT RIM" not in notes.DRIVE_PIN_CALLOUT
 
 
-def test_drive_pins_press_from_the_seat_face_to_the_printed_proud() -> None:
+def test_drive_pins_press_direction_and_proud_print_at_their_assembly_step() -> None:
     # Owner ruling 2026-11-29 (#3902): the holes are reamed through the
-    # collar, so no depth prints; the callout states the shared .094 +/-.005
-    # proud the stop sets, and the pressed ends stay inside the shortest
-    # collar while the shortest pin set highest keeps a press.
+    # collar, so no depth prints.  The press direction and the shared
+    # .094 +/-.005 proud stop are assembly instructions (rules 7 and 23):
+    # MHA-DT-00 step 4 and its sheet 16 row print them, from the one spec
+    # window; the part sheet keeps the hole, its mate and NOT BY HAND.  The
+    # pressed ends stay inside the shortest collar while the shortest pin
+    # set highest keeps a press.
+    import dt_drive_train_acceptance_assembly_sheet as acceptance
+    import dt_drive_train_steps as steps
+
     dowel = spec.sh_vn_sprocket_drive_pin_spec
     assert spec.DRIVE_PIN_PROUD_RANGE == dowel.PROUD_RANGE
     rows = notes.DRIVE_PIN_CALLOUT.splitlines()
-    assert rows[0] == "MHA-SH-VN-60 PRESSES IN FROM SEAT FACE, NOT BY HAND,"
-    proud = re.fullmatch(r"(\.\d{3})<MOD-PM>(\.\d{3}) PROUD; DRIVES MHA-PD-09", rows[1])
-    assert proud
-    printed, band = (float(v) * 25.4 for v in proud.groups())
-    assert (printed - band, printed + band) == pytest.approx(spec.DRIVE_PIN_PROUD_RANGE)
+    assert rows == ["MHA-SH-VN-60 PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09", "SEE NOTE 5"]
+    assert "PROUD" not in notes.DRIVE_PIN_CALLOUT and "SEAT FACE" not in notes.DRIVE_PIN_CALLOUT
+    (row,) = (row for row in acceptance.ACCEPTANCES if row[0] == "crank-seat-pins-proud")
+    assert row[1] == str(steps.step_number("crank-mesh-checked"))
+    assert row[3] == ".089-.099"
+    lo, hi = (float(v) * 25.4 for v in row[3].split("-"))
+    assert (lo, hi) == pytest.approx(spec.DRIVE_PIN_PROUD_RANGE)
     assert notes.DRIVE_PIN_NUMBER == "MHA-SH-VN-60"
     assert spec.DRIVE_PIN_REAR_INSET_WORST == pytest.approx(
         spec.COLLAR_LENGTH_MIN
@@ -641,5 +655,17 @@ def test_turned_fits_print_ref_and_the_holes_print_the_reamer() -> None:
     assert not toleranced & (fits | {"DrivePinHoleDia"})
     assert notes.FIT_NOTE.startswith("3. TURN EACH FIT TO ITS MATE'S BORE LESS .0010-.0023:")
     assert notes.DRIVE_PIN_CALLOUT.splitlines()[0] == (
-        "MHA-SH-VN-60 PRESSES IN FROM SEAT FACE, NOT BY HAND,"
+        "MHA-SH-VN-60 PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09"
     )
+
+
+def test_spigot_diameter_block_ends_left_of_the_journal_leader() -> None:
+    # Machinist review of farm run 20261130T103659311Z (rule 14): at +7.5 mm
+    # into the collar the Ø.689's stacked .000 overprinted 2X RUNNING FIT and
+    # SEE NOTE 2 touched the journal leader's shelf.  The dragged diameter's
+    # line stays on the collar, and its ~26 mm text block (measured on that
+    # sheet) ends at least 3 mm left of JournalDiaDim's line.
+    spigot_x, _ = drawing.DIAMETER_POSITIONS["SpigotDiaDim"]
+    journal_x, _ = drawing.DIAMETER_POSITIONS["JournalDiaDim"]
+    assert drawing.COLLAR_SEAT_X < spigot_x < drawing.COLLAR_REAR_X
+    assert journal_x - (spigot_x + 0.0265) >= 0.003

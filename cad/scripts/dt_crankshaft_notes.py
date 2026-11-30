@@ -23,7 +23,6 @@ from dt_crankshaft_spec import (
     SHAFT_DIA,
     SURFACE_FINISHES,
 )
-import sh_vn_sprocket_drive_pin_spec as dowel
 
 # Native roughness readback uses the same part-owned control as symbol authoring.
 # Keep manufacturing text derivation out of the presentation-only recipe.
@@ -139,8 +138,23 @@ CENTRE_STUB_NOTE = "\n".join(
     )
 )
 
+# Note 5: the thinnest wall round the drive-pin holes, to the seat spigot's
+# rim, at the printed worst case (crankshaft_spec rounds it down): stated as
+# the fact the shop holds (rule 20), on a flag note the holes' callout links
+# (rule 7: a callout carries at most two lines of words; machinist review of
+# farm run 20261130T103659311Z counted three under it).
+# Emits approved declaration dt-crankshaft RV-02 (owner rulings 2026-10-18,
+# #991, and 2026-11-13, #1679: accepted for good, as on the original).
+DRIVE_PIN_RIM_NOTE_NUMBER = 5
+DRIVE_PIN_RIM_NOTE = (
+    f"{DRIVE_PIN_RIM_NOTE_NUMBER}. DRIVE-PIN HOLE TO SPIGOT RIM "
+    f"{inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
+)
+
 # The sheet's numbered notes, in one block under the general note.
-SHEET_NOTES = "\n".join((CROSS_HOLE_NOTE, SPIGOT_NOTE, FIT_NOTE, CENTRE_STUB_NOTE))
+SHEET_NOTES = "\n".join(
+    (CROSS_HOLE_NOTE, SPIGOT_NOTE, FIT_NOTE, CENTRE_STUB_NOTE, DRIVE_PIN_RIM_NOTE)
+)
 
 # The Depth names its stack on its own row: a callout below would lift the
 # value into the row above.  No AIR (rule 26).  The two three-place far-end
@@ -156,31 +170,20 @@ SHAFT_LENGTH_MATE = " SETS CLEARANCE MHA-DT-31 TO MHA-PD-09"
 # machinist review), and nX names identical features (ASME Y14.5).
 NECKS = "2X"
 
-# The thinnest wall round the drive-pin holes, to the seat spigot's rim, at
-# the printed worst case (crankshaft_spec rounds it down): stated as the fact
-# the shop holds, under the holes' own callout.
-# Emits approved declaration dt-crankshaft RV-02 (owner rulings 2026-10-18,
-# #991, and 2026-11-13, #1679: accepted for good, as on the original).
-DRIVE_PIN_RIM_NOTE = f"DRIVE-PIN HOLE TO SPIGOT RIM {inch_text(DRIVE_PIN_SPIGOT_RIM_WORST, 3)} MIN."
-
 # Under the native 2X Ø.0930 REAM THRU callout on the seat spigot's two holes
 # (.0930 reamer, no band, the pin is the gauge; fit audit 2026-11-23,
 # MHA-DT-11.drive_pin_holes), two lines of words (rule 7): the dowel's press
-# fit and its acceptance by feel, then its fitted proud and the driven
-# sprocket (named once here, since location dimensions carry value and band
-# only); the rim wall follows as a stated shortfall.  Through holes set no
-# depth, so the fitter presses each pin in from the seat face to the shared
-# .094 +/-.005 proud (sh_vn_sprocket_drive_pin_spec.PROUD_RANGE, held by a
-# stop at MHA-DT-00), as the MHA-PD-22 drive collar's pins are.
+# fit, its acceptance by feel and the driven sprocket (named once here, since
+# location dimensions carry value and band only), then the link to note 5's
+# rim wall.  The press direction and its proud stop are assembly
+# instructions (rules 7 and 23: print it where it is made): MHA-DT-00 step 4
+# and its sheet 16 row carry them, at the shared
+# sh_vn_sprocket_drive_pin_spec.PROUD_RANGE.
 DRIVE_PIN_NUMBER = _config.parts("sh-vn-sprocket-drive-pin")["number"]
-DRIVE_PIN_PROUD_TEXT = (
-    f"{inch_text(dowel.PROUD_PRINTED, 3)}<MOD-PM>{inch_text(dowel.PROUD_TOLERANCE, 3)}"
-)
 DRIVE_PIN_CALLOUT = "\n".join(
     (
-        f"{DRIVE_PIN_NUMBER} PRESSES IN FROM SEAT FACE, NOT BY HAND,",
-        f"{DRIVE_PIN_PROUD_TEXT} PROUD; DRIVES MHA-PD-09",
-        DRIVE_PIN_RIM_NOTE,
+        f"{DRIVE_PIN_NUMBER} PRESS FIT, NOT BY HAND; DRIVES MHA-PD-09",
+        see_note(DRIVE_PIN_RIM_NOTE_NUMBER),
     )
 )
 

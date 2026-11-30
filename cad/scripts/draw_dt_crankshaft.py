@@ -89,6 +89,7 @@ from dt_crankshaft_notes import (
     CROSS_HOLE_CALLOUT,
     DRIVE_PIN_CALLOUT,
     DRIVE_PIN_NUMBER,
+    DRIVE_PIN_RIM_NOTE,
     FIDUCIAL_NOTE,
     FIT_CALLOUT,
     JOURNAL_FIT,
@@ -220,6 +221,7 @@ def _drive_pin_fields(z: float) -> dict[str, Any]:
         "offset_axis": ("z", (_FRAME,)),
         "mate": (DRIVE_PIN_NUMBER, ((_NOTES, "DRIVE_PIN_NUMBER"),)),
         "callout": (DRIVE_PIN_CALLOUT, ((_NOTES, "DRIVE_PIN_CALLOUT"),)),
+        "note": (DRIVE_PIN_RIM_NOTE, ((_NOTES, "DRIVE_PIN_RIM_NOTE"),)),
         "rim_min": (DRIVE_PIN_SPIGOT_RIM_WORST, ("DRIVE_PIN_SPIGOT_RIM_WORST",)),
     }
 
@@ -672,7 +674,12 @@ DIAMETER_POSITIONS = {
     "ReliefDiaDim": (RELIEF_START_X + 0.045, 0.212),
     # Raised 17 mm over the 16T pin cross-hole's REF Ø.
     "PinionSeatDiaDim": (SEAT_STEP_X + 0.002, 0.2295),
-    "SpigotDiaDim": (COLLAR_SEAT_X + 0.0075, 0.2215),
+    # 1.7 mm in from the seat face, so its ~26 mm text block (stacked .000
+    # over -.004, SEE NOTE 2 under) ends ~4 mm left of JournalDiaDim's leader
+    # and its 2X RUNNING FIT: at +7.5 mm the .000 overprinted the 2X and SEE
+    # NOTE 2 touched that leader's shelf (machinist review of farm run
+    # 20261130T103659311Z, rule 14).
+    "SpigotDiaDim": (COLLAR_SEAT_X + 0.0017, 0.2215),
     "NeckDiaDim": (JOURNAL_END_X + 0.0006, 0.230),
 }
 # Fit diameters place fit name above value and link note 3 below so blocks stay
