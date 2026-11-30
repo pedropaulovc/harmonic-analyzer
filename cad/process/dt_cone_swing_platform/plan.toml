@@ -518,6 +518,11 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "square"
+name = "12 in combination square"
+ref = "combination-square-starrett-c11h-12"
+
 [[setups]]
 machine_kind = "other"
 title = "Saw the blank, gate the bar"
@@ -552,7 +557,7 @@ gauge_checks = "other"
 [[setups]]
 machine_kind = "other"
 title = "Underside up: ends, holes, counterbore, post taps"
-uses = ["deburr", "probe"]
+uses = ["deburr", "probe", "square"]
 machine = "PM-30MV CNC (FluidNC, CNCjs) / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
