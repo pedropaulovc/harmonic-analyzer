@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import math
 
+import dt_cone_gear_spec as family
 import dt_cone_tip_gear_spec as tip
 import dt_cone_tip_gear_tl_cutter_bar_spec as bar
 import dt_cone_tip_gear_tl_form_cutter_spec as bit
@@ -120,47 +121,58 @@ TRAILING_REACH_EXCESS = max(
 if TRAILING_REACH_EXCESS >= 0.0:
     raise AssertionError("the clearance faces recut the tooth space")
 # (e) The bit's tail stays inside the bar's far side and under the screw; the
-#     tail never swings wider than the tip.
-TAIL_X_RANGE = tuple(bar.BAR_RADIUS + s - bit.BIT_LENGTH for s in STICK_OUT_WINDOW)
+#     tail never swings wider than the tip.  Booked across the bit length's
+#     title-block band: the longest bit at the shortest stick-out, the
+#     shortest at the longest.
+TAIL_X_RANGE = (
+    bar.BAR_RADIUS + STICK_OUT_WINDOW[0] - (bit.BIT_LENGTH + bit.BIT_LENGTH_TOL),
+    bar.BAR_RADIUS + STICK_OUT_WINDOW[1] - (bit.BIT_LENGTH - bit.BIT_LENGTH_TOL),
+)
 if not -bar.BAR_RADIUS < TAIL_X_RANGE[0] < TAIL_X_RANGE[1] < -set_screw.MAJOR_DIA:
     raise AssertionError("the bit's tail must stay inside the bar, past the screw")
 # (f) Seated on the bit, the screw keeps 1.5D of thread at the bar's shortest
-#     cross-hole station (its socket face then stands proudest).
+#     cross-hole station (its socket face then stands highest).
 if bar.SET_SCREW_ENGAGED_MIN < bar.SET_SCREW_MIN_ENGAGEMENT:
     raise AssertionError("the seated set screw must keep 1.5D of thread")
-# (g) The flat's .063 nominal (bit.FACE_HEIGHT, .0005 above the axis), its
-#     band (bit.FLAT_DEPTH_TOL, the title block's .XXX) and the rod's
-#     half-band set the face at most bit.FLAT_FACE_OFFSET_MAX off the bar
-#     axis.  At the shortest swing, on the form's deepest point, that turns
-#     the rake by RAKE_ERROR_DEG_MAX (1.40 deg) and moves each face point
-#     outward by sqrt(r^2 + e^2) - r: under .002 mm, near-uniform across the
-#     form, which the plunge to over-pins absorbs.  What changes the tooth
-#     space's shape is that shift's spread across the form's depth (.0002
-#     mm), held under half the MHA-DT-37 sheet 2 table's last place.
-#     The same offset slides the cutting edge along the relieved walls: the
-#     form widens or narrows uniformly by FACE_SHIFT_WIDTH_MAX (2 e tan(side)),
-#     which the plunge to over-pins also takes up, held under half the gear's
-#     tooth-thickness band so the plunge keeps the other half; and the edge
-#     runs forward by FACE_SHIFT_FORWARD_MAX (e tan(front)), still clear of
-#     the stems by the (a) runoff.
+# (g) The face's offset from the bar's axis: the flat's .063 nominal
+#     (bit.FACE_HEIGHT, .0005 above the bit's axis), its band
+#     (bit.FLAT_DEPTH_TOL, the title block's .XXX) and the rod's half-band
+#     (bit.FLAT_FACE_OFFSET_MAX), plus the cross hole off the bar's axis
+#     (bar.CROSS_HOLE_OFFSET_MAX).  The screw's push runs along the bar's
+#     axis, in the face's plane, and the hole's round top centres the bit
+#     across it, so the hole's slip adds nothing.  At the shortest swing, on
+#     the form's deepest point, the offset turns the rake by
+#     RAKE_ERROR_DEG_MAX, held under RAKE_ERROR_DEG_LIMIT: a zero-rake brass
+#     form tool cuts alike within 3 deg of rake.  Each face point moves
+#     outward by sqrt(r^2 + e^2) - r, near-uniform across the form, which the
+#     plunge to over-pins absorbs; what changes the tooth space's shape is
+#     that shift's spread across the form's depth, held under a quarter of
+#     the gear's form tolerance.
+#     The flat's own offset slides the cutting edge along the relieved walls
+#     against the model's form: the form widens or narrows uniformly by
+#     FACE_SHIFT_WIDTH_MAX (2 e tan(side)), which the plunge to over-pins
+#     also takes up, held under half the gear's tooth-thickness band so the
+#     plunge keeps the other half; and the edge runs forward by
+#     FACE_SHIFT_FORWARD_MAX (e tan(front)), still clear of the stems by the
+#     (a) runoff.  The hole's offset moves the whole bit, not the face on it.
 _SWING_MIN = bar.BAR_RADIUS + STICK_OUT_WINDOW[0]
 _FORM_R_MIN = _SWING_MIN - bit.FORM_DEPTH
 _FORM_R_MAX = _SWING_MIN + bit.FORM_X_MAX
+FACE_OFFSET_MAX = bit.FLAT_FACE_OFFSET_MAX + bar.CROSS_HOLE_OFFSET_MAX
 
 
 def _face_shift(radius: float) -> float:
-    offset = bit.FLAT_FACE_OFFSET_MAX
-    return math.hypot(radius, offset) - radius
+    return math.hypot(radius, FACE_OFFSET_MAX) - radius
 
 
-RAKE_ERROR_DEG_MAX = math.degrees(math.asin(bit.FLAT_FACE_OFFSET_MAX / _FORM_R_MIN))
-RAKE_ERROR_DEG_LIMIT = 1.5
+RAKE_ERROR_DEG_MAX = math.degrees(math.asin(FACE_OFFSET_MAX / _FORM_R_MIN))
+RAKE_ERROR_DEG_LIMIT = 3.0
 FORM_DISTORTION_MAX = _face_shift(_FORM_R_MIN) - _face_shift(_FORM_R_MAX)
-FORM_DISTORTION_LIMIT = 0.5 * INCH * 10.0**-bit.FORM_PLACES
+FORM_DISTORTION_LIMIT = 0.25 * family.CUSTOM_SIX_FORM_TOLERANCE_MM
 if RAKE_ERROR_DEG_MAX > RAKE_ERROR_DEG_LIMIT:
-    raise AssertionError("the flat's band lets the rake drift past its limit")
+    raise AssertionError("the face's offset lets the rake drift past its limit")
 if FORM_DISTORTION_MAX >= FORM_DISTORTION_LIMIT:
-    raise AssertionError("the flat's band would distort the tooth space")
+    raise AssertionError("the face's offset would distort the tooth space")
 FACE_SHIFT_WIDTH_MAX = 2.0 * bit.FLAT_FACE_OFFSET_MAX * bit.TAN_SIDE
 FACE_SHIFT_WIDTH_LIMIT = 0.5 * abs(
     tip.TOOTH_THICKNESS_BAND[1] - tip.TOOTH_THICKNESS_BAND[0]
@@ -170,6 +182,32 @@ if FACE_SHIFT_WIDTH_MAX >= FACE_SHIFT_WIDTH_LIMIT:
     raise AssertionError("the flat's band would move the form past the gear's band")
 if RUNOFF_OVER_STEMS - FACE_SHIFT_FORWARD_MAX < tip.CUTTER_RUNOFF_MM - 1e-9:
     raise AssertionError("a high face would carry the edge nearer the stems")
+# (h) Behind the flat the rod is full round, its half ahead of the face
+#     sweeping wider than the face's line: at the flat's title-block short end
+#     and the shortest stick-out it still clears the blank's OD with the
+#     plunge at the gear's deepest floor.
+PLUNGE_DEPTH_MAX = (tip.OUTSIDE_DIA - tip.FLOOR_LIMITS_MM[0]) / 2.0
+SHANK_SWEEP_CLEARANCE_MIN = min(
+    (bar.BAR_RADIUS + s - PLUNGE_DEPTH_MAX)
+    - math.hypot(
+        bar.BAR_RADIUS + s - (bit.FLAT_LENGTH - bit.FLAT_LENGTH_TOL), bit.BIT_RADIUS
+    )
+    for s in STICK_OUT_WINDOW
+)
+if SHANK_SWEEP_CLEARANCE_MIN < 0.25:
+    raise AssertionError("the round behind the flat would come within .010 of the blank")
+# (i) The spindle nose's face stands an inch over the gear's axis (the
+#     cross hole's): room under it for a tailstock centre and its quill on
+#     that axis (tl-panel CT-03: at a 1.75 bar it stood .3-.7 over it).
+NOSE_RISE_REQUIRED = 25.4
+if bar.NOSE_RISE_MIN < NOSE_RISE_REQUIRED:
+    raise AssertionError("the spindle nose would ride into the gear's workholding")
+# (j) The set screw's cup bears on soft shank: its nearest edge (a thread
+#     radius in from the bar's axis, at the shortest stick-out) lies past the
+#     bit's hardened end.
+CUP_FROM_P1_MIN = _SWING_MIN - set_screw.MAJOR_DIA / 2.0
+if CUP_FROM_P1_MIN - bit.HARDENED_LENGTH_MAX < 1.27:
+    raise AssertionError("the set screw's cup would bear on the hardened end")
 
 # --- Sheet words ---------------------------------------------------------------
 BOM_COMPONENTS = (BAR, BIT, SET_SCREW)
@@ -184,31 +222,35 @@ BOM_ITEMS = {BAR: "1", BIT: "2", SET_SCREW: "3"}
 # precedent; owner review on #2144
 # (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144).  It answers
 # farm run 20261117T111407559Z's blocker (r3: the screw on the round read as
-# the bit's only axial/torque retention); step 4 names the clamp it makes.
-# Steps 2 and 6 set and check the stick-out inside its dimension's limits on
-# the front view.  Ends and faces go by view names (rule 22): item 1's
-# cutting end is its bottom end in the front view.
+# the bit's only axial/torque retention); step 5 names the clamp it makes.
+# The screw starts first, snug, so the bit holds while the stick-out and
+# roll are set (tl-panel CT-08); the roll is read with item 1 stood on its
+# bottom end, its screw below that face (TL-02 SET_SCREW_PROUD_MAX).  Steps 3
+# and 7 set and check the stick-out inside its dimension's limits on the
+# front view.  Ends and faces go by view names (rule 22): item 1's cutting
+# end is its bottom end in the front view.
 ASSEMBLY_STEPS = "\n".join(
     (
         "FITTING",
         "1. SLIDE ITEM 2 INTO ITEM 1'S CROSS HOLE, FORM END RIGHT, FACE",
         "   TOWARD THE VIEWER (FRONT VIEW).",
-        "2. SET THE STICK-OUT INSIDE ITS LIMITS ON THE FRONT VIEW (CALIPER).",
-        "3. TURN ITEM 2 UNTIL ITS FACE IS PARALLEL TO ITEM 1'S AXIS: A",
-        "   SQUARE ON ITEM 1'S BOTTOM END (FRONT VIEW) SHOWS NO LIGHT",
-        "   BETWEEN ITS BLADE AND THE FACE.",
-        "4. TIGHTEN ITEM 3, CUP END FIRST, UP THROUGH ITEM 1'S BOTTOM END",
-        "   (FRONT VIEW) ONTO ITEM 2'S ROUND SHANK: A LIGHT-LOAD ADJUSTABLE",
-        "   CLAMP HOLDING THE STEP 2 AND 3 SETTINGS.",
-        "5. CHECK: ITEM 2 DOES NOT TURN OR SLIDE BY HAND.",
-        "6. CHECK: THE STICK-OUT IS STILL INSIDE ITS LIMITS ON THE FRONT",
-        "   VIEW (CALIPER).",
-        "7. IF STEP 5 OR 6 FAILS, LOOSEN ITEM 3 AND REPEAT FROM STEP 2.",
+        "2. START ITEM 3, CUP END FIRST, UP THROUGH ITEM 1'S BOTTOM END",
+        "   (FRONT VIEW) UNTIL IT TOUCHES ITEM 2: ITEM 2 STILL SLIDES.",
+        "3. SET THE STICK-OUT INSIDE ITS LIMITS ON THE FRONT VIEW (CALIPER).",
+        "4. STAND ITEM 1'S BOTTOM END (FRONT VIEW) ON A SURFACE PLATE; TURN",
+        "   ITEM 2 UNTIL ITS FACE LIES ON A 1-2-3 BLOCK STOOD ON THE PLATE:",
+        "   NO LIGHT BETWEEN THEM.",
+        "5. TIGHTEN ITEM 3 ONTO ITEM 2'S ROUND SHANK: A LIGHT-LOAD",
+        "   ADJUSTABLE CLAMP HOLDING THE STEP 3 AND 4 SETTINGS.",
+        "6. CHECK: ITEM 2 DOES NOT TURN OR SLIDE UNDER A FINGER ON ITS SHANK.",
+        "7. CHECK: THE STICK-OUT IS INSIDE ITS LIMITS (CALIPER) AND STEP 4",
+        "   STILL SHOWS NO LIGHT.",
+        "8. IF STEP 6 OR 7 FAILS, LOOSEN ITEM 3 AND REPEAT FROM STEP 3.",
     )
 )
-# Named above each value; steps 2 and 6 cite the stick-out's dimension.
+# Named above each value; steps 3 and 7 cite the stick-out's dimension.
 DIMENSION_CALLOUTS: dict[str, str] = {
     STICK_OUT_DIMENSION: "STICK-OUT",
     SWING_RADIUS_DIMENSION: "SWING RADIUS",
 }
-ISO_NOTE = "ISOMETRIC VIEW SCALE 2:1"
+ISO_NOTE = "ISOMETRIC VIEW SCALE 3:2"

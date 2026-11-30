@@ -60,7 +60,7 @@ OUTPUTS = DrawingOutputs(
 )
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 
-# A Ø.375 x 1.75 bar: 2:1 prints it 89 mm long and the .089 tap drill 4.5 mm.
+# A Ø.375 x 2.50 bar: 2:1 prints it 127 mm long and the .089 tap drill 4.5 mm.
 SHEET_SCALE = (2.0, 1.0)
 VIEW_SCALE = (2, 1)
 RATIO = VIEW_SCALE[0] / VIEW_SCALE[1]

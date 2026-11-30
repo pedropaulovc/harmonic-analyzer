@@ -190,6 +190,14 @@ def test_the_notes_state_facts_in_at_most_four_lines() -> None:
         assert method not in text, method
 
 
+def test_the_finish_prints_the_hardened_length_the_screw_needs() -> None:
+    """The title block's finish carries HARDENED_LENGTH_MAX, the length the
+    fixture's proof (j) keeps short of the set screw's cup."""
+    finish = _config.parts(part.STEM)["finish"]
+    assert f"{part.HARDENED_LENGTH_MAX / 25.4:.2f}".lstrip("0") in finish
+    assert "shank soft" in finish
+
+
 def test_the_draw_script_owns_placement_only() -> None:
     assert drawing.MACHINIST_REVIEW is MachinistReviewMode.ENFORCE
     assert drawing.SPEC.layout.name == "LANDSCAPE"

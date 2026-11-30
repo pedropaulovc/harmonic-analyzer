@@ -19,7 +19,11 @@ import sh_vn_arbor_set_screw_spec as set_screw
 from _fit_deviations import deviations
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _package_units import drawing_unit
-from _printed_tolerance import drilled_oversize_mm, drilled_undersize_mm
+from _printed_tolerance import (
+    drilled_oversize_mm,
+    drilled_undersize_mm,
+    printed_band_mm,
+)
 from dt_cone_tip_gear_tl_form_cutter_spec import (
     BIT_DIA_LIMITS,
     BIT_RADIUS,
@@ -37,13 +41,19 @@ INCH = 25.4
 SET_SCREW_NUMBER = str(_config.parts("sh-vn-arbor-set-screw")["number"])
 
 # --- The bar: 3/8 cold-finished round, as supplied ----------------------------
-# The shop's R8 collet set holds 3/8 (the travelers' 3/8 collet); the .XX
-# length leaves the collet a full grip above the cross hole.
+# The shop's R8 collet set holds 3/8 (the travelers' 3/8 collet).  The .XX
+# length stands the spindle nose clear of the gear's workholding: gripped
+# COLLET_GRIP_MAX deep, the nose rises NOSE_RISE_MIN over the cross hole's
+# axis, which the setting puts on the gear's axis (tl-panel CT-03: at 1.75
+# the nose sat .3-.7 over that axis, inside a tailstock centre's reach).
 BAR_DIA = 9.525  # .375
 BAR_DIA_PLACES = 3
 BAR_RADIUS = BAR_DIA / 2.0
-BAR_LENGTH = 44.45  # 1.75
+BAR_LENGTH = 63.5  # 2.50
 BAR_LENGTH_PLACES = 2
+# The bar enters the R8 collet at most this deep (the gear's traveler sets
+# it), so the nose face stands NOSE_RISE_MIN over the cross hole's axis.
+COLLET_GRIP_MAX = 25.4  # 1.00
 
 # --- The cross hole: a #30 drilled clearance for the 1/8 drill rod bit -------
 # The set screw bears the bit against one side of the hole, so the hole's
@@ -66,12 +76,17 @@ SLIP_CLEARANCE = (
 )
 if SLIP_CLEARANCE[0] <= 0.0:
     raise AssertionError("the largest bit must slide into the smallest drilled hole")
-# From the cutting end face to the hole's axis, .XX: the set screw seats on
-# the bit near flush with that face (the 1/4 screw over the bit's radius).
-CROSS_HOLE_STATION = 7.874  # .31
+# From the cutting end face to the hole's axis, .XX: the seated 1/4 set screw
+# sinks below that face across the station's band (SET_SCREW_PROUD_MAX < 0),
+# so the end face stays a clean seat for a square or the plate.
+CROSS_HOLE_STATION = 8.636  # .34
 CROSS_HOLE_STATION_PLACES = 2
 # The title block's .XX row the station is held to.
 CROSS_HOLE_STATION_TOL = 0.254  # +/-.01
+# The hole's axis lies on the bar's by the view (no dimension), held to the
+# title block's .XXX row, the bar's own places: off-axis by up to this, it
+# carries the bit's face that far off the bar's axis.
+CROSS_HOLE_OFFSET_MAX = printed_band_mm(BAR_DIA_PLACES, unit=UNIT)
 
 # --- The set-screw tap: #4-40 up the axis from the cutting end --------------
 # The tap breaks into the cross hole by design (its screw clamps the bit
@@ -98,10 +113,15 @@ if TAP_LENGTH < SET_SCREW_MIN_ENGAGEMENT:
 # end face (negative: below it).  On the bar's axis it sweeps nothing, so the
 # station's band only moves it; what it must keep is its full thread at both
 # ends of the band, the thread counted only up to the hole's lowest wall (on
-# the axis, at the largest reamed size): the shortest station stands it
-# proudest, the longest carries its socket face inside the bar.
+# the axis, at the largest drilled size): the shortest station stands it
+# highest, still below the end face; the longest sinks it deepest.
 SET_SCREW_PROUD = set_screw.LENGTH - (CROSS_HOLE_STATION - BIT_RADIUS)
 SET_SCREW_PROUD_MAX = SET_SCREW_PROUD + CROSS_HOLE_STATION_TOL
+if SET_SCREW_PROUD_MAX >= 0.0:
+    raise AssertionError("the seated set screw must stay below the end face")
+# The spindle nose's rise over the cross hole's axis, the bar gripped full
+# depth at the longest station.
+NOSE_RISE_MIN = BAR_LENGTH - COLLET_GRIP_MAX - _STATION_RANGE[1]
 
 
 def set_screw_engaged(station: float) -> float:

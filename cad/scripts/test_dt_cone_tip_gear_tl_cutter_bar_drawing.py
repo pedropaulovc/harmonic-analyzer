@@ -69,11 +69,12 @@ def test_the_set_screw_keeps_full_thread_and_meets_the_bit() -> None:
     assert part.TAP_DRILL_DIA == TAP_DRILL_MM[set_screw.THREAD]
     one_and_half_d = 1.5 * THREAD_MAJOR_MM[set_screw.THREAD]
     assert part.TAP_LENGTH >= one_and_half_d
-    # Its tip reaches the bit's top with its socket face near the end face;
-    # across the station's .XX band it keeps 1.5D of thread below the hole's
-    # lowest wall: proudest at the shortest, sunk at the longest.
+    # Its tip reaches the bit's top with its socket face below the end face
+    # across the station's .XX band, so that face stays a clean seat; it
+    # keeps 1.5D of thread below the hole's lowest wall: highest at the
+    # shortest station, sunk deepest at the longest.
     assert part.CROSS_HOLE_STATION_TOL == pytest.approx(0.254)
-    assert abs(part.SET_SCREW_PROUD) <= 0.1
+    assert part.SET_SCREW_PROUD_MAX < 0.0
     tol = part.CROSS_HOLE_STATION_TOL
     for station in (part.CROSS_HOLE_STATION - tol, part.CROSS_HOLE_STATION + tol):
         cup = station - bit.BIT_RADIUS

@@ -2,7 +2,7 @@
 
 Most nominal CAD solids must never overlap. The fixture's one intended
 overlap is the #4-40 x 1/4 set screw's modelled major diameter in the bar's
-tap, end face to the bit; the bit's slip fit in the reamed cross hole and the
+tap, end face to the bit; the bit's slip fit in the drilled cross hole and the
 screw's cup on the bit are contact or clearance. Only
 build_dt_cone_tip_gear_tl_cutter_assembly and verify_soundness:
 dt_cone_tip_gear_tl_cutter fold this module, so it imports only what its own
