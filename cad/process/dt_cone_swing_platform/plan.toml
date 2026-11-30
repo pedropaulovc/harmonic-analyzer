@@ -682,7 +682,7 @@ gauge_checks = [
 instruction = "Counterbore shallow, its Ø inside the band: `G10 L20 P1 Z(the DRO Z + the shortfall)` (no touch-off); run dt-cone-swing-platform-01-holes again from its start (its other cuts meet air or their own holes) and measure again. Its Ø under the band: run it again as it is. Ø over the band or too deep: the metal is gone: scrap the blank and make another from Setup 1."
 
 [[setups.operations]]
-instruction = "Stop check before the tap files: measure the 1/4-20 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: stop; do not tap on this setup."
+instruction = "Stop check before the tap files: measure the 1/4-20 tap in the T-handle wrench from its point to the wrench's centre hole (calipers). It must be at most {{process.tap_wrench_reach_max_mm:in.2f}} in (the mill's 17 in opening less the vise, the parallels, the bar, the collet, the tap guide's 3 1/8 in and 1 in to bring the point down onto the wrench). Over: skip Ops 180–200 here; after Op 210, tap both post holes at the bench: the blank U down flat in the bench vise, the tap held square against the combination square's blade, a half turn back each turn, the full threads through the top face. Then Setup 3."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -786,7 +786,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0254] }]
 
 [[setups.operations]]
 instruction = "Stand the B drill shank down in the pivot hole. 3D probe on its shank's two sides along X and along Y: `G54` X0 Y0 its axis. Lift the drill out; Z0 the plate's top beside the blank (3D probe). Console `M6 T1` (1/4 in end mill, at least {{process.quarter_projection_min_mm:in.2f}} out)."
-instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Same along Y, −Y then +Y: `G10 L20 P1 Y0`, then `Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out; console `M6 T1`."
+instruction_detailed = "The B drill shank down in the pivot hole. 3D probe on the shank from −X: `G10 L20 P1 X0`; raise Z clear of the shank, cross over, lower and touch from +X: `G10 L20 P1 X(half the DRO X)`. Same along Y, −Y then +Y: `G10 L20 P1 Y0`, then `Y(half the DRO Y)`. Raise Z clear; lift the drill out. MDI `G0 X.9843 Y0` (plate top past the blank's pivot end); ball over it: `G10 L20 P1 Z0`. Probe out."
 
 [[setups.operations]]
 fluid = "aluminium.drill"
