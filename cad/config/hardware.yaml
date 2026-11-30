@@ -223,14 +223,6 @@ pd-vn-transgear-arm-plate-screw:
   envelope:
     "head Ø": "pd_vn_transgear_arm_plate_screw_spec HEAD_DIA"
     "head H": "pd_vn_transgear_arm_plate_screw_spec HEAD_WHOLE_METAL_HEIGHT_MAX_MM"
-pd-vn-transgear-cluster-shim:
-  tier: 1
-  why: "commodity shim defined by ID, OD and thickness"
-  designation: "Shoulder-screw shim 1/8 ID x 1/4 OD x .005, 18-8 stainless"
-  standard: "—"
-  envelope:
-    "OD": "_mcmaster_94773a606 DIMS.od_max"
-    "T": "_mcmaster_94773a606 DIMS.thickness_max"
 pd-vn-transgear-hub-set-screw:
   tier: 1
   why: "ASME B18.3 socket set screw, used as supplied"
@@ -257,11 +249,6 @@ pd-vn-transgear-latch-pin:
   why: "ASME B18.8.2 hardened dowel pin, used as supplied"
   designation: "Ø1/8 x 7/8 hardened dowel pin, alloy steel"
   standard: "ASME B18.8.2"
-pd-vn-transgear-retaining-ring:
-  tier: 1
-  why: "commodity E-style external ring sized by its shaft"
-  designation: "E-style external retaining ring for Ø1/8 shaft, .015 ±.002 thick, for a .020 wide x Ø.095 groove, spring steel"
-  standard: "—"
 pn-vn-pen-adjust-nut:
   tier: 1
   why: "ASME B18.6.3 machine screw nut, used as supplied"

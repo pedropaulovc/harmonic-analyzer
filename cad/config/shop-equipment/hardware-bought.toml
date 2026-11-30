@@ -534,6 +534,7 @@ sku = "94773A606"
 status = "on_hand"
 pieces = 1
 unit = "pack"
+note = "Not a hardware.yaml key today: a retired identity in current-identity-map.json."
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 46: \"18-8 Stainless Steel Shims for Shortening 1/8\" Diameter Screw Shoulder, 0.005\" Thick, Packs of 10\", 1 pack shipped; Your Part Number MHA-PD-VN-68", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\""]
 
 [hardware.pd-vn-transgear-disc-screw]
@@ -614,6 +615,7 @@ sku = "97431A240"
 status = "on_hand"
 pieces = 1
 unit = "pack"
+note = "Not a hardware.yaml key today: a retired identity in current-identity-map.json."
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 53: \"Side-Mount External Retaining Rings for 1/8\" OD, Black Phosphate-Coated Carbon Steel, Packs of 100\", 1 pack shipped; Your Part Number MHA-PD-VN-61", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\""]
 
 [hardware.pn-vn-hanger-screw]

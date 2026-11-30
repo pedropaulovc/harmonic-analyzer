@@ -266,16 +266,6 @@
       ]
     },
     {
-      "old_stem": "pd-transgear-front-bushing",
-      "old_number": "MHA-PD-025",
-      "new_identities": [
-        {
-          "stem": "pd-transgear-front-bushing",
-          "number": "MHA-PD-25"
-        }
-      ]
-    },
-    {
       "old_stem": "ch-pivot-bracket",
       "old_number": "MHA-CH-008",
       "new_identities": [
@@ -533,17 +523,6 @@
           "parent": "pd-paper-drive",
           "stem": "pd-vn-transgear-pivot-spring",
           "number": "MHA-PD-VN-63"
-        }
-      ]
-    },
-    {
-      "old_stem": "vn-transgear-retaining-ring",
-      "old_number": "MHA-VN-047",
-      "new_identities": [
-        {
-          "parent": "pd-paper-drive",
-          "stem": "pd-vn-transgear-retaining-ring",
-          "number": "MHA-PD-VN-61"
         }
       ]
     },
@@ -2263,18 +2242,6 @@
       ]
     },
     {
-      "old_stem": "pd-vn-transgear-cluster-shim",
-      "old_number": null,
-      "introduced": "2026-11-01",
-      "new_identities": [
-        {
-          "parent": "pd-paper-drive",
-          "stem": "pd-vn-transgear-cluster-shim",
-          "number": "MHA-PD-VN-68"
-        }
-      ]
-    },
-    {
       "old_stem": "ch-rocker-arm-tl-vn-oblique-feed-nut",
       "old_number": null,
       "introduced": "2026-11-04",
@@ -2575,6 +2542,28 @@
           "parent": "pd-paper-drive",
           "stem": "pd-vn-transgear-hub-set-screw",
           "number": "MHA-PD-VN-73"
+        }
+      ]
+    },
+    {
+      "old_stem": "pd-transgear-front-nut",
+      "old_number": null,
+      "introduced": "2026-11-30",
+      "new_identities": [
+        {
+          "stem": "pd-transgear-front-nut",
+          "number": "MHA-PD-29"
+        }
+      ]
+    },
+    {
+      "old_stem": "pd-transgear-thrust-washer",
+      "old_number": null,
+      "introduced": "2026-11-30",
+      "new_identities": [
+        {
+          "stem": "pd-transgear-thrust-washer",
+          "number": "MHA-PD-30"
         }
       ]
     }
@@ -3327,6 +3316,42 @@
           "parent": "pd-paper-drive",
           "stem": "pd-vn-transgear-hub-key-pin",
           "number": "MHA-PD-VN-69"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "pd-transgear-front-bushing",
+      "old_number": "MHA-PD-025",
+      "new_identities": [
+        {
+          "stem": "pd-transgear-front-bushing",
+          "number": "MHA-PD-25"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "vn-transgear-retaining-ring",
+      "old_number": "MHA-VN-047",
+      "new_identities": [
+        {
+          "parent": "pd-paper-drive",
+          "stem": "pd-vn-transgear-retaining-ring",
+          "number": "MHA-PD-VN-61"
+        }
+      ],
+      "status": "retired"
+    },
+    {
+      "old_stem": "pd-vn-transgear-cluster-shim",
+      "old_number": null,
+      "introduced": "2026-11-01",
+      "new_identities": [
+        {
+          "parent": "pd-paper-drive",
+          "stem": "pd-vn-transgear-cluster-shim",
+          "number": "MHA-PD-VN-68"
         }
       ],
       "status": "retired"

@@ -37,7 +37,7 @@ def test_catalogue_and_recipe_are_the_verified_stock_screw() -> None:
     )
     assert stock.material == row["material"] == "Alloy Steel"
     assert row["number"] == "MHA-PD-VN-73"
-    assert int(row["quantity"]) == 1
+    assert int(row["quantity"]) == 2  # the hub's and the MHA-PD-29 nut's lock
     assert row["finish"] == "black oxide"
     assert row["process"] == "purchased"
     metadata = discovered_recipes()[spec.SKU]

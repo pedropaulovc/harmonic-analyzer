@@ -9,7 +9,11 @@ refined for rules 17/18: the #2-56 of the first ruling leaves 0.94D of full
 thread in the Ø.54 step; the #0-80 keeps 1.5D).  5/32 rather than 1/8: at
 the worst flat and the shortest 1/8 screw its full thread stops short of
 the hub's (1.36D), and the 5/32 spans the hub's whole full thread
-(pd_transgear_disc_hub_spec.SET_SCREW_ENGAGEMENT_WORST).
+(pd_transgear_disc_hub_spec.SET_SCREW_ENGAGEMENT_WORST).  The second screw
+(owner ruling 2026-11-30, #3902 design F) sits radial in the MHA-PD-29 front
+nut's #0-80 tap and locks the nut, its cup in a 3/64 spot drilled on the
+MHA-PD-23 pin's tail through that tap at fit-up
+(``pd_transgear_front_nut_spec``).
 
 Frame: axis +Y, cup end at y = 0, socket face at y = LENGTH (the
 91375A942 parts' frame); the assembly stands it cup-down on the flat.

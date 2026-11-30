@@ -1046,8 +1046,9 @@ for i, pos in enumerate(p.HOOK_BRACKET_SCREW_POS):
         p.ROT_X_POS90,
         f"latch-hook screw {i + 1}",
     )
-# Disc cluster on the MHA-PD-23 pin at S: pin and both bushings Ry(180), the
-# MHA-PD-VN-61 ring in the pin's groove.
+# Disc cluster on the MHA-PD-23 pin at S: the pin and the rear bushing Ry(180).
+# The MHA-PD-29 nut and MHA-PD-30 washer (#3902 design F) postdate the golden
+# pose dump, so they have no mirror expectation here.
 _S = [p.STUD_XY[0], p.STUD_XY[1]]
 expect(PD, "pd-transgear-pin-1", [*_S, p.PIN_Z0], p.ROT_Y_180, "pd-transgear-pin")
 expect(
@@ -1076,20 +1077,6 @@ for i, (x, y) in enumerate(p.DISC_SCREW_XY):
         f"disc screw {i + 1}",
         **_SOLV,
     )
-expect(
-    PD,
-    "pd-transgear-front-bushing-1",
-    [*_S, p.FRONT_BUSHING_Z0],
-    p.ROT_Y_180,
-    "front bushing",
-)
-expect(
-    PD,
-    "pd-vn-transgear-retaining-ring-1",
-    [*_S, p.CLUSTER.RING_REAR_Z],
-    p.ROT_Y_180,
-    "retaining ring",
-)
 # Knob stack at K: the T24 is inserted first (-1), then the crank T12 and the
 # T18 spare.
 expect(

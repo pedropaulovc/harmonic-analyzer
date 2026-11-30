@@ -25,7 +25,8 @@ The crank also drives the paper sideways, through a reduction, a chain, and a ra
 | `pd-transgear-feed-pinion` | TODO | TODO | TODO |
 | `pd-transgear-disc-hub` | TODO | TODO | TODO |
 | `pd-transgear-rear-bushing` | TODO | TODO | TODO |
-| `pd-transgear-front-bushing` | TODO | TODO | TODO |
+| `pd-transgear-thrust-washer` | TODO | TODO | TODO |
+| `pd-transgear-front-nut` | TODO | TODO | TODO |
 | `pd-transgear-knob-shaft` | TODO | TODO | TODO |
 | `pd-transgear-drive-collar` | TODO | TODO | TODO |
 | `pd-transgear-thumbnut` | TODO | TODO | TODO |
@@ -47,6 +48,10 @@ The crank also drives the paper sideways, through a reduction, a chain, and a ra
 ## What will fight you
 
 Two of the six translational gears are removable in three sizes, which is how the operator sets the horizontal scale. The engaged path in the CAD model is a documented kinematic coupling, not a geometric mesh; see `AGENTS.md` and `cad/docs/known-limitations.md` before you take the model's centre distances as gospel.
+
+The disc cluster is held on its MHA-PD-23 pin by a brass pin-spanner nut, MHA-PD-29, on a #4-40 tail turned on the pin's front end (owner ruling 2026-11-30, #3902, design F). A loose made-steel washer, MHA-PD-30, sits between the MHA-PD-10 sleeve's nose and the nut, so the thrust runs steel nose, steel washer, brass nut. The nut does not seat. With the cluster pushed rearward, run it up until a .008 feeler enters between the washer and its rear face and a .014 does not. Then drill a 3/64 spot about .03 deep on the tail through the nut's radial #0-80 tap with a pin vise, and lock the nut with a second MHA-PD-VN-73 cup-point set screw seated in that spot. To take it apart, back the set screw out, then spin the nut off with a shop-made pin spanner (two Ø1/16 pins on .28 centres). The pin keeps its rear head and its LOCTITE 638 bond. This nut replaces the MHA-PD-25 front bushing, the MHA-PD-VN-61 E-ring and the MHA-PD-VN-68 shims, which are retired.
+
+The tail is Ø.112 with a rounded tip that stands about .07 proud of the nut. The operation video shows a tail nearer Ø.16. The owner accepted the smaller tail when he chose design F.
 
 ## Making each part
 

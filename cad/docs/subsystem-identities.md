@@ -33,7 +33,7 @@ Components of a built-up part are the detail parts a finished part may be made f
 | `dt` / `DT` | Drive train | 37 | 13 |
 | `fr` / `FR` | Frame | 5 | 4 |
 | `mg` / `MG` | Magnifier | 10 | 4 |
-| `pd` / `PD` | Paper drive | 25 | 13 |
+| `pd` / `PD` | Paper drive | 26 | 11 |
 | `pn` / `PN` | Pen | 6 | 4 |
 | `ms` / `MS` | Measuring stick | 3 | 1 |
 | `sm` / `SM` | Summing | 4 | 6 |
@@ -47,6 +47,7 @@ The 2026-11-29 owner ruling (operation video 4/4 at 9:30) replaced the single re
 The 2026-11-29 owner ruling on #3902 moved the chain plane .117 rearward, which shortened the crankshaft's seat collar below the 1/4 crank dowel's press depth; the crank seat took the knob collar's 3/32 x 3/16 dowel, so McMaster 98381A433 became one shared `sh-vn-sprocket-drive-pin` (MHA-SH-VN-60) and MHA-DT-VN-67 and MHA-PD-VN-54 retired: DT vendor families went from 14 to 13, PD from 15 to 14 and SH from 9 to 10.
 The same ruling (folding in #3899) presses the MHA-PD-08 knob shaft into the MHA-PD-22 drive collar over a knurled band and retired the MHA-PD-VN-70 collar flat pin: PD vendor families went from 14 to 13.
 The same ruling (#3902, ruling 5) drives the MHA-PD-17 disc hub through the radial MHA-PD-VN-73 set screw on the feed sleeve's flat and retires the MHA-PD-VN-69 hub key pin: PD vendor families stay at 13.
+The 2026-11-30 owner ruling on #3902 (design F) closes the disc cluster with the brass MHA-PD-29 front pin-spanner nut on a #4-40 tail of the MHA-PD-23 pin, over a new made-steel MHA-PD-30 thrust washer, locked by a second MHA-PD-VN-73 set screw; it retires the MHA-PD-25 front bushing, the MHA-PD-VN-61 E-ring and the MHA-PD-VN-68 cluster shims: PD parts went from 25 to 26, and PD vendor families from 13 to 11.
 
 SH contains fabricated parts used directly by several assemblies, currently the front and back column clamps, `sh-column-clamp-front` (MHA-SH-01) and `sh-column-clamp-back` (MHA-SH-02), and the shared vendor parts listed under [Shared vendor families](#shared-vendor-families). Each keeps one shared identity. The wheel axle nut, `mg-vn-wheel-axle-nut`, is a vendor part by commercial-process evidence. HA holds the top assembly only: its two former parts, the measuring stick and its stop, moved into the MS category on 2026-10-09 when the stop was re-derived as a block, a plate and stock screws inside their own `ms-measuring-stick` sub-assembly.
 
@@ -250,7 +251,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | `transgear-drive-collar` | MHA-177 | `pd-transgear-drive-collar` | MHA-PD-022 | `pd-transgear-drive-collar` | MHA-PD-22 |
 | part | `transgear-pin` | MHA-179 | `pd-transgear-pin` | MHA-PD-023 | `pd-transgear-pin` | MHA-PD-23 |
 | part | `transgear-rear-bushing` | MHA-180 | `pd-transgear-rear-bushing` | MHA-PD-024 | `pd-transgear-rear-bushing` | MHA-PD-24 |
-| part | `transgear-front-bushing` | MHA-181 | `pd-transgear-front-bushing` | MHA-PD-025 | `pd-transgear-front-bushing` | MHA-PD-25 |
+| retired part | `transgear-front-bushing` | MHA-181 | `pd-transgear-front-bushing` | MHA-PD-025 | — (replaced by the nut `pd-transgear-front-nut`, MHA-PD-29) | MHA-PD-25 (retired 2026-11-30; never reissued) |
 | part | `pen-frame` | MHA-048 | `pn-pen-frame` | MHA-PN-001 | `pn-pen-frame` | MHA-PN-01 |
 | part | `pen-hanger` | MHA-049 | `pn-pen-hanger` | MHA-PN-002 | `pn-pen-hanger` | MHA-PN-02 |
 | retired part | `pen-marker` | MHA-050 | `pn-pen-marker` | MHA-PN-003 | — (replaced by `pn-vn-pen-marker`, MHA-PN-VN-56) | MHA-PN-03 (retired; never reissued) |
@@ -307,7 +308,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | retired vendor part | `crank-seat-drive-pin` | MHA-173 | `vn-crank-seat-drive-pin` | MHA-VN-044 | — (now the shared `sh-vn-sprocket-drive-pin`, MHA-SH-VN-60) | MHA-DT-VN-67 (retired 2026-11-29; never reissued) |
 | retired part | `latch-hook-rivet` | MHA-175 | `vn-latch-hook-rivet` | MHA-VN-045 | — | — (retired; MHA-VN-045 never reissued) |
 | part | `guide-lock-screw` | MHA-176 | `vn-guide-lock-screw` | MHA-VN-046 | `pd-vn-guide-lock-screw` | MHA-PD-VN-60 |
-| part | `transgear-retaining-ring` | MHA-182 | `vn-transgear-retaining-ring` | MHA-VN-047 | `pd-vn-transgear-retaining-ring` | MHA-PD-VN-61 |
+| retired vendor part | `transgear-retaining-ring` | MHA-182 | `vn-transgear-retaining-ring` | MHA-VN-047 | — (replaced by the nut `pd-transgear-front-nut`, MHA-PD-29) | MHA-PD-VN-61 (retired 2026-11-30; never reissued) |
 | retired vendor part | `transgear-knob-cup-pin` | MHA-183 | `vn-transgear-knob-cup-pin` | MHA-VN-048 | — (replaced by the screw `pd-vn-transgear-knob-cup-screw`, MHA-PD-VN-71) | MHA-PD-VN-62 (retired 2026-11-20; never reissued) |
 | part | `transgear-pivot-spring` | MHA-184 | `vn-transgear-pivot-spring` | MHA-VN-049 | `pd-vn-transgear-pivot-spring` | MHA-PD-VN-63 |
 | part | — | — | `vn-magnifying-bracket-screw` | MHA-VN-050 | `mg-vn-magnifying-bracket-screw` | MHA-MG-VN-53 |
@@ -334,7 +335,7 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | part | — | — | — | — | `sm-vn-gooseneck-shoulder-screw` | MHA-SM-VN-56 |
 | part | — | — | `vn-knife-hanger-washer` (new #10 family) | MHA-VN-060 | `sm-vn-knife-hanger-washer` | MHA-SM-VN-54 |
 | part | — | — | `vn-chain-connecting-link` | MHA-VN-068 | `pd-vn-chain-connecting-link` | MHA-PD-VN-66 |
-| part | — | — | — | — | `pd-vn-transgear-cluster-shim` | MHA-PD-VN-68 |
+| retired vendor part | — | — | — | — | — (retired: the MHA-PD-29 nut's feeler gap sets the float) | MHA-PD-VN-68 (retired 2026-11-30; never reissued) |
 | part | — | — | — | — | `dt-vn-keeper-chain-screw` | MHA-DT-VN-70 |
 | part | — | — | — | — | `dt-vn-locating-pin` | MHA-DT-VN-69 |
 | part | — | — | — | — | `dt-vn-cone-shaft-key` | MHA-DT-VN-71 |
@@ -346,6 +347,8 @@ The measuring-stick cutover is recorded here and in the current registries, not 
 | new part (2026-11-20) | — | — | — | — | `pd-vn-transgear-knob-cup-screw` | MHA-PD-VN-71 |
 | new part (2026-11-26) | — | — | — | — | `pd-vn-feed-rack-screw` | MHA-PD-VN-72 |
 | new part (2026-11-29) | — | — | — | — | `pd-vn-transgear-hub-set-screw` | MHA-PD-VN-73 |
+| new part (2026-11-30) | — | — | — | — | `pd-transgear-front-nut` | MHA-PD-29 |
+| new part (2026-11-30) | — | — | — | — | `pd-transgear-thrust-washer` | MHA-PD-30 |
 | part | `column-clamp-front` | MHA-105 | `sh-column-clamp-front` | MHA-SH-001 | `sh-column-clamp-front` | MHA-SH-01 |
 | part | `column-clamp-back` | MHA-106 | `sh-column-clamp-back` | MHA-SH-002 | `sh-column-clamp-back` | MHA-SH-02 |
 | retired tooling part | — | — | `ch-rocker-arm-tl-vise-stop` | MHA-CH-006-TL-01 | — | MHA-CH-06-TL-01 (retired; never reissued) |
@@ -757,3 +760,9 @@ A retired Number is never reused. A family added after a cutover takes the next 
 | retired | `pd-vn-transgear-hub-key-pin` | MHA-PD-VN-69 | Owner ruling 2026-11-29 ([#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902), ruling 5; resolves [#3896](https://github.com/pedropaulovc/harmonic-analyzer/issues/3896)): the MHA-PD-17 disc hub drives through the radial MHA-PD-VN-73 set screw on the MHA-PD-10 flat, so the 1/16 x 5/16 chord key pin (McMaster-Carr 98381A416) and its ream leave the hub; spec, data and recipe removed; no registry, builder or drawing; Number never reissued |
 | added | `pd-vn-transgear-hub-set-screw` | MHA-PD-VN-73 | Owner ruling 2026-11-29 ([#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902), ruling 5, refined for rules 17/18: #0-80 in place of #2-56): McMaster-Carr 91375A053 black-oxide alloy steel cup-point socket set screw, #0-80 x 5/32, x1; radial in the MHA-PD-17 hub's base step on its -Y side, cupped onto the MHA-PD-10 feed sleeve's D-flat, it drives the hub; read live 2026-11-29 |
 | retired | `pd-vn-transgear-collar-flat-pin` | MHA-PD-VN-70 | Owner ruling 2026-11-29 ([#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902), folding in [#3899](https://github.com/pedropaulovc/harmonic-analyzer/issues/3899)): the MHA-PD-08 knob shaft is pressed into the MHA-PD-22 drive collar's .2510 reamed bore over a straight-knurled band, which carries the drive torque; the collar's flat-pin hole and the shaft's D-flat are gone; no registry, builder or drawing; Number never reissued |
+| retired | `pd-transgear-front-bushing` | MHA-PD-25 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 5: the brass thrust ring in front of the disc cluster is replaced by the MHA-PD-29 front nut, a new part with a new Number; registry, spec, plan and necessity removed; Number never reissued |
+| retired | `pd-vn-transgear-retaining-ring` | MHA-PD-VN-61 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 2: the McMaster-Carr 97431A240 E-ring and the MHA-PD-23 pin's groove are retired; registry, spec and recipe removed; Number never reissued |
+| retired | `pd-vn-transgear-cluster-shim` | MHA-PD-VN-68 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 3: the McMaster-Carr 94773A606 float shims had no other job once the MHA-PD-29 nut's .008-.014 feeler gap sets the cluster's float; registry, spec, catalogue and recipe removed; Number never reissued |
+| added | `pd-transgear-front-nut` | MHA-PD-29 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, rulings 1 and 5: C36000 brass pin-spanner nut, OD .45 x .22, #4-40 UNC-2B through, on the MHA-PD-23 pin's #4-40 tail; run up to a .008-.014 feeler gap from the MHA-PD-30 washer, then locked by a second MHA-PD-VN-73 set screw cupped into a spot drilled on the tail through the nut's radial #0-80 tap at fit-up, x1 |
+| added | `pd-transgear-thrust-washer` | MHA-PD-30 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 4: made 12L14/1215 steel thrust washer, OD .45 x .060, #30 drilled bore, loose on the pin between the MHA-PD-10 nose and the MHA-PD-29 nut (steel nose, steel washer, brass nut); McMaster-Carr stocks no steel washer thicker than .047 near Ø7/16, so it is made, superseding for this part the 2026-10-15 "every washer purchased" ruling, x1 |
+| changed | `pd-vn-transgear-hub-set-screw` | MHA-PD-VN-73 | Owner ruling 2026-11-30 (Pedro), [#3902](https://github.com/pedropaulovc/harmonic-analyzer/issues/3902) design F, ruling 5: quantity 1 to 2; the second McMaster-Carr 91375A053 #0-80 cup-point set screw locks the MHA-PD-29 nut in a spot on the MHA-PD-23 pin's tail |

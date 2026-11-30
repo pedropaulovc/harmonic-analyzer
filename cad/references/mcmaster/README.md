@@ -109,12 +109,12 @@ recipes:
 | 93585A190 | `dt-vn-cone-lock-knob` | Stainless Steel High-Profile Knurled-Head Thumb Screw |
 | 94025A150 | — (`dt-vn-cone-tip-adjuster` until drawing-guidelines.md rule 18 (thread engagement) E11; diagnostic recipe removed 2026-11-16, #2886) | 18-8 Stainless Steel Slotted Cup-Tip Set Screw |
 | 94025A164 | — (retired MHA-DT-VN-55 `dt-vn-cone-tip-adjuster`, 2026-11-09, owner decision C1 keyed, PR #1992: the MHA-DT-39 end screw replaces it; diagnostic recipe removed) | 18-8 Stainless Steel Slotted Cup-Tip Set Screw |
-| 94773A606 | `pd-vn-transgear-cluster-shim` (MHA-PD-VN-68; catalogue-only, no vendor model) | Shim for Shortening Screw Shoulders, 18-8 Stainless Steel, 1/8" Shoulder |
+| 94773A606 | — (retired PD-VN-68, 2026-11-30, #3902 design F: the MHA-PD-29 nut's feeler gap sets the float; spec, catalogue and diagnostic removed) | Shim for Shortening Screw Shoulders, 18-8 Stainless Steel, 1/8" Shoulder |
 | 93600A189 | — (retired 2026-11-02, #290: MHA-PD-VN-64 takes 98381A435; recipe removed) | Passivated 316 Stainless Steel ISO 2338-m6 Dowel Pin |
 | 9666K142 | `sh-vn-music-wire` (MHA-SH-VN-56; `LeverWire` and `PenWire` configurations cut from one coil; catalogue-only, no vendor model) | Lubricated 1080 Spring Steel Wire, 0.008 in, 1/4 lb coil |
 | 9714K392 | `dt-vn-cylinder-bank-spring` (catalogue-only; no vendor model) | Wave Disc Spring |
 | 9715K43 | `pd-vn-transgear-pivot-spring` (catalogue-only; no vendor model) | Curved Disc Spring |
-| 97431A240 | `pd-vn-transgear-retaining-ring` (catalogue-only; CAD download refused) | Side-Mount External Retaining Ring |
+| 97431A240 | — (retired PD-VN-61, 2026-11-30, #3902 design F: the MHA-PD-29 nut on the pin's #4-40 tail replaces the E-ring and its groove; spec and diagnostic removed) | Side-Mount External Retaining Ring |
 | 97431A260 | — (retired 2026-10-31, #290: the 1/8 in pin takes 97431A240; replica recipe removed) | Side-Mount External Retaining Ring |
 | 98296A026 | — (former `vn-transgear-collar-cross-pin`, MHA-VN-037 retired; diagnostic recipe removed 2026-11-16, #2886) | 1050-1095 Spring Steel Slotted Spring Pin |
 | 98296A027 | `dt-vn-pinion-strap-pin` | 1050-1095 Spring Steel Slotted Spring Pin |
@@ -1323,14 +1323,18 @@ Catalog specifications checked on September 10, 2026:
   flat and bears across it, keying the hub now that its bore is plain
   round.
 - [91375A053](https://www.mcmaster.com/91375A053/) (`pd-vn-transgear-hub-set-screw`,
-  MHA-PD-VN-73, quantity one; owner ruling 2026-11-29, #3902) was read live
+  MHA-PD-VN-73, quantity two; owner rulings 2026-11-29 and 2026-11-30,
+  #3902) was read live
   on November 29, 2026: "Alloy Steel Cup-Tip Set Screw, Black Oxide, 0-80
   Thread, 5/32" Long", hex drive, cup tip, black-oxide alloy steel, drive
   size **0.028 in**, Rockwell C45, screw size decimal equivalent
   **0.060 in**, UNF fine thread, Unified Standard Class 3A, right hand,
-  ASME B18.3 and ASTM F912, $9.29 per pack of 10. It sits radial in the
+  ASME B18.3 and ASTM F912, $9.29 per pack of 10. One sits radial in the
   MHA-PD-17 disc hub's base step, its cup on the MHA-PD-10 feed sleeve's
-  flat. 5/32 rather than the 1/8 91375A052 (same family, $9.88/10, also
+  flat; the second (design F, 2026-11-30) sits radial in the MHA-PD-29
+  front nut's #0-80 tap, its cup in a 3/64 spot drilled on the MHA-PD-23
+  pin's tail through that tap at fit-up, and locks the nut. 5/32 rather
+  than the 1/8 91375A052 (same family, $9.88/10, also
   read live that day): the shortest 1/8 screw on the deepest flat engages
   1.36D of the step's full thread, under drawing-guidelines.md rule 18;
   the 5/32 spans it (1.5D). The cup diameter (0.033 in max) and the
@@ -1530,47 +1534,6 @@ Catalog specifications checked on September 10, 2026:
   replica gate, and its standalone diagnostic is a catalog-only run. Lost:
   316 stainless 93923A353 (same head and length, 80 ksi, three times the
   price).
-- [97431A240](https://www.mcmaster.com/97431A240/) (`pd-vn-transgear-retaining-ring`,
-  MHA-PD-VN-61, R9-68) is pushed sideways into the MHA-PD-23 pin's groove in front
-  of the MHA-PD-25 front bushing and closes the disc cluster's float. It
-  replaced 97431A260 (5/32 in shaft) when #290 took the pin from 3.9 mm to
-  1/8 in (owner ruling 2026-10-30). Its page was read live on October 31,
-  2026: side-mount E-style external ring for a 1/8 in shaft,
-  phosphate-coated carbon steel, Rockwell C47, groove Ø0.095 in 0/+0.002,
-  groove width 0.020 in 0/+0.002, ring O.D. 0.230 in, thickness 0.015 in
-  ±0.002, 60 lbf thrust. The CAD download and the 2-D PDF were refused
-  (HTTP 403), so it is catalogue-only with no replica gate. The page's
-  drawing (`97431A240_RingsX.GIF`, SHA-256
-  `439a4768c3d8a643a51fb30e74de18dfb79313963d196b126cc9130fb1643206`) gives
-  the free diameter 0.094 in; measured at 1582 px/in its relief radius,
-  prong radius, gap-corner angle and gap slope match the 97431A260 replica's
-  outline law (harvested on amet October 2, 2026, native SLDPRT SHA-256
-  `dc3d0f8549d8851713aa234e24f338e9f0d41dbc96550669c281c99c3d9f4cff`), so
-  `diag_build_97431A240.py` draws that law on this ring's catalogue circles.
-
-- [94773A606](https://www.mcmaster.com/94773A606/) (`pd-vn-transgear-cluster-shim`,
-  MHA-PD-VN-68, two in the model, 0 to 5 at fit-up; the family table's
-  caution that a stack of more than four may shift is for loose shims on a
-  screw shoulder, and these are captured on the pin) goes on the MHA-PD-23
-  pin between the MHA-PD-18 arm's front face and the MHA-PD-24 rear bushing;
-  the fitter stacks them until the ring gap matches the MHA-PD-00 setting
-  dimension, so no disc-cluster part is faced to fit (owner ruling
-  2026-11-01, #2124). The product page is login-walled; the values were read
-  live from the family table
-  (<https://www.mcmaster.com/products/arbor-shims/shoulder-diameter~1-8/>,
-  "Shims for Shortening Screw Shoulders", for a 1/8 in shoulder) on
-  November 1, 2026: 18-8 stainless steel, thickness 0.005 in ±0.0005,
-  I.D. 1/8 in 0/+0.012, O.D. 1/4 in −0.005/+0.002, Rockwell B70 minimum,
-  for No. 4 screws, pack of 10. Same-size alternates in that table: 90792A209
-  (316 stainless) and 91124A112 (spring steel, Rockwell C40). The 3/16 in O.D.
-  arbor shims (99040A305, 98126A019, 97022A873, 3088A143) were rejected:
-  they bear on a ring only about 0.02 in wide. The 1/8 in minimum I.D. is
-  the MHA-PD-23 pin's largest shank (.1250, +.0000/−.0002), so no shim
-  binds on the pin (line-on-line at the worst case; `transgear_cluster_fit`
-  checks it). Catalogue-only: no vendor model is downloaded, so it has no
-  replica gate; `diag_build_94773A606.py` draws the catalogue washer with
-  the I.D. at the catalogue's nominal 1/8.
-
 - [9715K43](https://www.mcmaster.com/9715K43/) (`pd-vn-transgear-pivot-spring`,
   MHA-PD-VN-63, one) sits on the MHA-PD-VN-57 pivot shoulder screw's shoulder, between
   its head and the floor of the MHA-PD-18 arm's spot face, and
