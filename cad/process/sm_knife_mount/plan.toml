@@ -706,8 +706,8 @@ instruction = "Run sm-knife-mount-07-stud-tap: `M6 T7`, the tap guide in the 1/2
 diagram = { file = "diagrams/tap.svg", alt = "The block on edge in the vise, A up; the #10-24 tap in the T-handle wrench in the tap hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the plug tap's point to go {{process.plug_tap_point_mm:in.3dot}} below A, then the bottoming tap's to {{cad.stud_tap_thread_depth_in:.3dot}} plus its chamfer c." }
 
 [[setups.operations]]
-instruction = "Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on A beside the hole and the tap guide's point pushed fully home in the wrench."
-instruction_detailed = "MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}` (over solid A between B and the tap hole). Stand the #10-24 plug tap, in its wrench, on its point on A there; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X{{process.tap_x_mm:in.4dot}}` (over the tap hole)."
+instruction = "B's pin out of B and kept with the blank (the tap stands on A beside it). Tap depth reference: the DRO's work Z, in inches, with the tap's point standing on A beside the hole and the tap guide's point pushed fully home in the wrench."
+instruction_detailed = "B's pin out of B and kept with the blank. MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}` (over solid A between B and the tap hole). Stand the #10-24 plug tap, in its wrench, on its point on A there; jog Z down until the guide's point is in the wrench's centre hole and pushed fully home. Note the DRO Z. Jog Z up clear, MDI `G0 X{{process.tap_x_mm:in.4dot}}` (over the tap hole)."
 
 [[setups.operations]]
 speed_kind = "other"
@@ -734,7 +734,7 @@ feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
 [[setups.operations]]
-instruction = "Unclamp; B's pin out of B (Setup 8's probe passes over A). Next blank: this setup again from its probe touches."
+instruction = "Unclamp. Next blank: this setup again from its probe touches."
 
 [[setups]]
 machine_kind = "other"
